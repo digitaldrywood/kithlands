@@ -42,6 +42,7 @@ func TestHomelandQuarries(t *testing.T) {
 			call := fieldCommand{Action: "make:call_" + h.ID}
 			visit := fieldCommand{Action: "story:visit:" + d.ID}
 			v := pulse(f, visit)
+			visitLevel := v.Story.Level
 			if card(v).CanMake || !strings.Contains(card(v).Description, h.Trail) || seen(v) {
 				t.Fatal("missing clue or premature summon", v.Message)
 			}
@@ -62,6 +63,9 @@ func TestHomelandQuarries(t *testing.T) {
 				t.Fatal("station locked")
 			}
 			v = pulse(f, call)
+			if v.Story.Level != h.Level {
+				t.Fatalf("hunt story level %d, want %d", v.Story.Level, h.Level)
+			}
 			if !seen(v) || !card(v).Hunting || card(v).CanMake || !strings.Contains(v.Story.Description, h.Trail) {
 				t.Fatal("no lead", v.Message, v.Story)
 			}
@@ -79,6 +83,9 @@ func TestHomelandQuarries(t *testing.T) {
 				t.Fatal("lost paid call")
 			}
 			e := f.foe(h.ID)
+			if v.Story.Level != e.Level {
+				t.Fatalf("reloaded hunt story level %d, enemy level %d", v.Story.Level, e.Level)
+			}
 			if d.Habitat != nil && (e.Model != d.Habitat.Model || e.Variant != "guardian") {
 				t.Fatal("missing native creature")
 			}
@@ -111,6 +118,9 @@ func TestHomelandQuarries(t *testing.T) {
 			reload()
 			if f.count(h.Claim) != before+1 || seen(f.frame(false)) {
 				t.Fatal("lost trophy")
+			}
+			if got := f.frame(false).Story.Level; got != visitLevel {
+				t.Fatalf("visit level after hunt %d, want %d", got, visitLevel)
 			}
 		})
 	}

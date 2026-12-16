@@ -109,14 +109,14 @@ func TestRestedVeteransAndBench(t *testing.T) {
 		t.Fatal(f.Lineup)
 	}
 	before := f.Progress.XP
-	f.grantXP(30, true)
-	if f.Progress.XP != before+60 || f.Masteries["brin"].Training != 30 || f.Masteries["mira"].Training != before+60 || f.restedView("alden").RestedXP != 300 {
+	f.grantXP(30, 11)
+	if f.Progress.XP != before+60 || f.Masteries["brin"].Training != 32 || f.Masteries["mira"].Training != before+60 || f.restedView("alden").RestedXP != 300 {
 		t.Fatal("stacked, transferred or consumed a bench reserve", f.Progress.XP, f.Masteries)
 	}
 	f.swap("alden")
 	f.awardXP(f.rules.Levels[14] - f.Masteries["mira"].Training - 5)
 	bench := f.Masteries["brin"].Training
-	f.grantXP(3, true)
+	f.grantXP(3, 14)
 	if v := f.restedView("mira"); v.RestedCap != 0 || v.RestedXP != 0 || f.Masteries["brin"].Training != bench {
 		t.Fatal("cap overflow", v, f.Masteries["brin"])
 	}

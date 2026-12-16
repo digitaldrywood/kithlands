@@ -337,8 +337,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		f.Rescue.Secured[e.ID] = true
 		e.Respawn = 0
 	}
-	xp := killXP(f.activeLevel(), e.Level, spec.XP)
-	bonus := f.grantXP(xp, true)
+	xp, bonus := f.grantXP(spec.XP, e.Level)
 	s := &f.Progress
 	s.Message = e.Name + " defeated • +" + strconv.Itoa(xp+bonus) + " XP"
 	if bonus > 0 {
@@ -760,7 +759,7 @@ func (e *foeState) endWindup() {
 func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
-	if f.Home != nil {
+	if strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
 		power = int(float64(power) * f.rules.Origin.Damage)
 	}
 	absorb := (m.ArmorAbsorb + armor) / 3
@@ -955,12 +954,16 @@ func (f *fieldSession) fight(dt float64) {
 }
 
 func (f *fieldSession) awardXP(n int) {
-	f.grantXP(n, false)
+	f.grantXP(n, 0)
 }
 
-func (f *fieldSession) grantXP(n int, kill bool) int {
-	if n <= 0 {
-		return 0
+func (f *fieldSession) grantXP(base, enemyLevel int) (int, int) {
+	if base <= 0 {
+		return 0, 0
+	}
+	n := base
+	if enemyLevel > 0 {
+		n = killXP(f.activeLevel(), enemyLevel, base)
 	}
 	s := &f.Progress
 	levels := f.heroLevels(f.Lineup, f.Masteries)
@@ -970,15 +973,23 @@ func (f *fieldSession) grantXP(n int, kill bool) int {
 	}
 	// Spend each hero's own reserve. The shared track receives the largest
 	// bonus once, keeping personal training <= lifetime company XP.
-	best := 0
-	for _, id := range f.Lineup[:s.Size] {
-		bonus := 0
-		if kill {
-			bonus = f.spendRest(id, n)
-			best = max(best, bonus)
+	best, earned, rested := 0, 0, 0
+	for i, id := range f.Lineup[:s.Size] {
+		personal, bonus := n, 0
+		if enemyLevel > 0 {
+			gap := max(0, s.XP-f.Masteries[id].Training)
+			personal = min(n+gap, killXP(levels[i], enemyLevel, base))
+			bonus = f.spendRest(id, personal, 2*n+gap-personal)
+			best = max(best, min(n, bonus))
 		}
-		f.gainMastery(id, n+bonus)
-		f.trainHero(id, n+bonus)
+		if personal == 0 {
+			continue
+		}
+		if i == f.Leader {
+			earned, rested = personal, bonus
+		}
+		f.gainMastery(id, personal+bonus)
+		f.trainHero(id, personal+bonus)
 	}
 	s.XP += n + best
 	f.restedBonus += best
@@ -996,7 +1007,7 @@ func (f *fieldSession) grantXP(n int, kill bool) int {
 		}
 	}
 	f.dirty = true
-	return best
+	return earned, rested
 }
 
 // counterHint decorates a freshly built snapshot. Never change the order

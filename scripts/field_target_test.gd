@@ -9,6 +9,11 @@ var count := 0
 
 
 func _initialize() -> void:
+	var mixed := {"level": 14, "leader": 0, "party": [{"level": 14}, {"level": 10}]}
+	assert(ART.target_color(mixed, 8) == Color("a6afb6"))
+	mixed.leader = 1
+	assert(ART.target_color(mixed, 8) == Color("ffe165"))
+	assert(ART.target_color({"level": 14}, 8) == Color("a6afb6"))
 	call_deferred("run")
 
 

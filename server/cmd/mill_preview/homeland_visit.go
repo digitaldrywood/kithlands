@@ -94,6 +94,7 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 		Action:      "use:shop_" + d.ID, Label: "Visit merchant", Instructor: "use:" + d.stepID(-2), Lesson: f.lesson(d.ID).Name,
 	}
 	if h := f.economy.Hunts.Homelands[d.ID]; f.Hunting[h.ID] > 0 {
+		frame.Story.Level = f.Hunting[h.ID]
 		frame.Story.Description = f.quarryHint(h.ID)
 		frame.Story.Objective = "Hunt " + h.Name
 		frame.Story.Label = "Search the trail"

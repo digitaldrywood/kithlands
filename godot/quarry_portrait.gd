@@ -20,12 +20,21 @@ static func patrol_slot(foe: Dictionary) -> int:
 	return PATROLS.find(id.get_slice("_", 0) + "_" + foe.kind)
 
 
+static func target_color(info: Dictionary, level: int) -> Color:
+	var party: Array = info.get("party", [])
+	var leader := int(info.get("leader", 0))
+	var rank := int(info.get("level", level))
+	if leader >= 0 and leader < party.size():
+		rank = int(party[leader].get("level", rank))
+	return preload("res://field_journal.gd").level_color(level, rank)
+
+
 static func draw(hud, origin: Vector2, foe: Dictionary) -> void:
 	var center := origin + Vector2(34, 32)
 	if not medallion(hud.sheet, center, foe, hud.info.get("focus", {}).get("elite", false)):
 		hud._text(Rect2(center - Vector2.ONE * 20, Vector2.ONE * 40), "?", 22, Color("efb363"))
 	var level := Rect2(origin + Vector2(11, 51), Vector2(46, 22))
-	var tint := preload("res://field_journal.gd").level_color(foe.level, hud.info.get("level", foe.level))
+	var tint := target_color(hud.info, foe.level)
 	hud._box(level, tint, Color("311623"), 5)
 	hud._text(level, "Lv %d" % foe.level, 13, tint)
 

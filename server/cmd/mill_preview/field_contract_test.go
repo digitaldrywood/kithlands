@@ -249,14 +249,19 @@ func TestContractKillExperience(t *testing.T) {
 				if (xp == 0) != gray {
 					t.Fatal("unexpected kill XP", company, wantLevel, xp)
 				}
-				bonus := min(xp, 3)
+				personal := killXP(f.heroLevel(id), wantLevel, spec.XP)
+				bonus := min(personal, 3)
 				f.hit(e, 0, e.HP, "link")
 				f.reply("reply:contract:claim")
 				if e.HP != 0 || f.Contract == nil || f.Contract.Ready != champion || f.Marks["contract:alden"] != tier || f.Gold != gold {
 					t.Fatalf("defeat paid a turn-in or failed to advance, tier %d champion %t", tier+1, champion)
 				}
-				if f.Progress.XP != before+xp+bonus || f.Masteries[id].Rested != track.Rested-int64(bonus)*restUnit {
-					t.Errorf("tier %d champion %t company %d got %d XP with %d rest left, want %d + %d XP and %d rest left", tier+1, champion, company, f.Progress.XP-before, f.Masteries[id].Rested/restUnit, xp, bonus, 3-bonus)
+				if got, want := f.Progress.XP-before, xp+min(xp, bonus); got != want {
+					t.Errorf("tier %d champion %t company %d earned %d XP, want %d", tier+1, champion, company, got, want)
+				}
+				after := f.Masteries[id]
+				if after.Training != track.Training+personal+bonus || after.Rested != track.Rested-int64(bonus)*restUnit {
+					t.Errorf("tier %d champion %t %s earned %d training with %d rest left, want %d and %d", tier+1, champion, id, after.Training-track.Training, after.Rested/restUnit, personal+bonus, 3-bonus)
 				}
 			}
 		}

@@ -200,6 +200,100 @@ func TestEveryJournalLevel(t *testing.T) {
 	t.Logf("%d journal entries across %d levels", len(expected), len(f.rules.Levels))
 }
 
+func TestHomelandDamageAcrossVisits(t *testing.T) {
+	f := fresh(t)
+	guardian := f.foe(f.story("alden").stepID(sentinel))
+	bat := f.foe("mill_bat")
+	if guardian == nil || bat == nil {
+		t.Fatal("missing patrols")
+	}
+	damage := func(e *foeState, home *homeTeam, heavy bool) int {
+		f.Home = home
+		hp := f.Progress.HP[0]
+		f.hurt(e, 0, 12, heavy)
+		loss := hp - f.Progress.HP[0]
+		f.Progress.HP[0] = hp
+		return loss
+	}
+	for _, heavy := range []bool{false, true} {
+		first, later := damage(guardian, &homeTeam{}, heavy), damage(guardian, nil, heavy)
+		vale := damage(bat, nil, heavy)
+		f.Contract = &contractRun{Backup: [2]foeState{*guardian, *bat}}
+		contract := damage(guardian, nil, heavy)
+		f.Contract = nil
+		if contract != vale {
+			t.Fatalf("contract inherited starter damage %d, want %d", contract, vale)
+		}
+		if first <= 0 || first != later || later >= vale || damage(bat, &homeTeam{}, heavy) != vale {
+			t.Fatalf("heavy %v first %d later %d vale %d", heavy, first, later, vale)
+		}
+	}
+}
+
+func TestMixedVeteranKillXP(t *testing.T) {
+	f := mentoringParty(t)
+	f.awardXP(f.rules.Levels[13])
+	f.swap("brin")
+	f.Leader = 0
+	for _, id := range f.Lineup {
+		track := f.Masteries[id]
+		track.Rested = 50 * restUnit
+		f.Masteries[id] = track
+	}
+	before, senior, bench := f.Progress.XP, f.Masteries["mira"], f.Masteries["alden"]
+	if f.heroLevel("brin") != 10 || f.heroLevel("mira") != 14 {
+		t.Fatal(f.Lineup, f.Masteries)
+	}
+	xp, rest := f.grantXP(21, 8)
+	if xp != 15 || rest != 15 || f.Masteries["brin"].Training != 30 || f.Masteries["brin"].Rested != 35*restUnit {
+		t.Fatal("catch-up training", xp, rest, f.Masteries["brin"])
+	}
+	if f.Progress.XP != before || f.Masteries["mira"] != senior || f.Masteries["alden"] != bench {
+		t.Fatal("gray kill paid the company, veteran or bench")
+	}
+	f.Leader = 1
+	if xp, rest := f.grantXP(21, 8); xp != 0 || rest != 0 || f.Masteries["brin"].Training != 60 {
+		t.Fatal("changing leaders altered training", xp, rest, f.Masteries)
+	}
+	path := filepath.Join(t.TempDir(), "mixed.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := f.newField(fieldShared, path)
+	if err != nil || g.Masteries["brin"] != f.Masteries["brin"] || g.Progress.XP != before {
+		t.Fatal("mixed party reload", err)
+	}
+}
+
+func TestVeteranCatchUpLimit(t *testing.T) {
+	f := mentoringParty(t)
+	f.awardXP(f.rules.Levels[13])
+	f.swap("brin")
+	f.Leader = 0
+	for _, gap := range []int{1, 2, 3, 10, 100} {
+		for _, level := range []int{8, 9, 14, 15} {
+			f.Progress.XP = f.rules.Levels[13]
+			track := f.Masteries["brin"]
+			track.Training = f.Progress.XP - gap
+			track.Rested = 50 * restUnit
+			f.Masteries["brin"] = track
+			before := f.Progress.XP
+			earned, bonus := f.grantXP(24, level)
+			after := f.Masteries["brin"]
+			company := killXP(14, level, 24)
+			if f.Progress.XP-before != company+min(company, bonus) || after.Training > f.Progress.XP {
+				t.Fatalf("gap %d level %d training %d lifetime %d", gap, level, after.Training, f.Progress.XP)
+			}
+			if after.Training-track.Training != earned+bonus || track.Rested-after.Rested != int64(bonus)*restUnit {
+				t.Fatalf("gap %d level %d personal %d bonus %d training %d reserve %d", gap, level, earned, bonus, after.Training, after.Rested)
+			}
+			if level == 8 && gap == 1 && (earned != 1 || bonus != 0 || f.heroLevel("brin") != 14) {
+				t.Fatal("rest spent after reaching the company level", earned, bonus, after)
+			}
+		}
+	}
+}
+
 func TestVeteranValeRewards(t *testing.T) {
 	f := fresh(t)
 	f.awardXP(f.rules.Levels[10])

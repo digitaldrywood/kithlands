@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Mixed parties and returning patrols
+
+On [Mac and Chrome](proofs/expedition-training-Eq8w2aIN/target.webp) F2 moved control from level-14 Alden to level-10 Rook during an isolated tier-two contract. The target stayed level eight and its level badge changed from gray to yellow. In a [second Chrome fight](proofs/expedition-training-Eq8w2aIN/kill.webp), Rook and Mira gained eight training each. Alden and the company stayed at 3,920 XP. Rest follows the individual. Shared kill credit uses company level and at most one matching bonus. Quest turn-ins retain their shared reward.
+
+Returning to an origin no longer increases ordinary patrol damage. The first check also reduced damage for contract waves using the same IDs. TestVeteranWipeMetrics caught this. The correction excludes contracts and hunts and passed three consecutive wipe checks. All nine rare hunts now show the quarry’s level through reload and restore the visit level afterward.
+
+The field suite passed 608 tests with 20 skips. TestVeteranCatchUpLimit separately checked 20 combinations of training gap and target level. Six combat and progression tests passed with the race detector. Data validation, balance simulation, Go vet and build, the other server packages, 14 historical saves and archived origin runs passed. Godot target, patrol portrait and journal checks passed. The mixed-party captures used a staged encounter. Full route acceptance remains open.
+
 ## December 15 · A working bread quay
 
 Kit’s tracker follows the current batch and names the destination when the basket is ready. The mill turns, flour falls into the sack and the oven lights up during work. Tested interrupted batches, saved supplies, three deliveries and the return to Kit. The preview suite passed 606 tests with 20 skips. Data validation, balance simulation, archived saves and 5,846 rig checks passed. Inspected [native work poses](proofs/expedition-quay-1JFMSvOL/work.webp) and [browser play](proofs/expedition-quay-1JFMSvOL/bread.webp) with isolated level-one saves positioned at each station. Browser clicks on wheat, mill and oven and F at Gull each sent one action without moving the hero. These checks cover individual interactions, not a fresh run across every homeland.
