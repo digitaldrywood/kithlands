@@ -2,8 +2,10 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"slices"
+	"strings"
 )
 
 func (f *fieldSession) canRecoverSupply(q questDef) bool {
@@ -62,6 +64,17 @@ func (f *fieldSession) fieldSupply(q questDef) questDef {
 	if !ok || !f.hasProfession(node.Profession) {
 		return q
 	}
+	q.Objective = f.harvestHint(site, q.Item, q.Goal-f.deliveryCount(q))
+	if f.Refill[q.To] > f.Elapsed && site.dist(f.anchor()) <= 12 {
+		q.Description = q.Objective + ". " + q.Description
+	}
+	return q
+}
+
+func (f *fieldSession) harvestHint(site fieldSite, item string, missing int) string {
+	if wait := f.Refill[site.ID] - f.Elapsed; wait > 0 && site.dist(f.anchor()) <= 12 {
+		return fmt.Sprintf("%s in %ds", site.Name, int(math.Ceil(wait)))
+	}
 	verb := "Gather"
 	switch site.Kind {
 	case "fish":
@@ -69,13 +82,7 @@ func (f *fieldSession) fieldSupply(q questDef) questDef {
 	case "mine":
 		verb = "Mine"
 	}
-	q.Objective = fmt.Sprintf("%s %s ×%d", verb, f.material(q.Item).Name, q.Goal-f.deliveryCount(q))
-	if f.Refill[q.To] > f.Elapsed && site.dist(f.anchor()) <= 12 {
-		wait := fmt.Sprintf("%s in %ds", site.Name, int(math.Ceil(f.Refill[q.To]-f.Elapsed)))
-		q.Objective = wait
-		q.Description = wait + ". " + q.Description
-	}
-	return q
+	return fmt.Sprintf("%s %s ×%d", verb, f.material(item).Name, missing)
 }
 
 func (f *fieldSession) supplyDirections(q questDef) questDef {
@@ -99,4 +106,82 @@ func (f *fieldSession) supplyDirections(q questDef) questDef {
 	q.Description += " " + q.Objective + ". Gathering requires " + node.Profession + "."
 	q.Objective = fmt.Sprintf("Buy %s ×%d at %s for %d gold", f.material(q.Item).Name, need, shop.Name, price*need)
 	return q
+}
+
+func (f *fieldSession) practiceRecipe(goal fieldRecipe) (fieldRecipe, bool) {
+	var fallback fieldRecipe
+	for _, r := range f.economy.Recipes {
+		if r.Profession != goal.Profession || r.Station != goal.Station || r.Provision || r.Quarry != "" || r.Level > f.tradeLevel(goal.Profession) || !f.knowsPattern(r) {
+			continue
+		}
+		if f.stocked(r) {
+			return r, true
+		}
+		if fallback.ID == "" {
+			fallback = r
+		}
+	}
+	return fallback, fallback.ID != ""
+}
+
+func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSite) fieldSite {
+	r, ok := f.questRecipe(q)
+	if !ok {
+		return station
+	}
+	trained := f.hasProfession(r.Profession)
+	if !trained && q.Commission == 0 {
+		return station
+	}
+	batches := q.Goal - f.progress(q)
+	if trained && f.tradeLevel(r.Profession) < r.Level {
+		lesson, ok := f.practiceRecipe(r)
+		if !ok {
+			return station
+		}
+		name, _, _ := strings.Cut(lesson.Name, " · ")
+		row.Objective = fmt.Sprintf("Practice %s to rank %d · %s", r.Profession, r.Level, name)
+		r, batches = lesson, 1
+	}
+	if f.stocked(r) {
+		if trained {
+			row.Recipe = r.ID
+		} else if f.Gold < q.Commission {
+			row.Objective = fmt.Sprintf("Earn %d more gold for %s", q.Commission-f.Gold, station.Name)
+		}
+		return station
+	}
+	items := slices.Sorted(maps.Keys(r.Needs))
+	var list []string
+	for _, id := range items {
+		if n := batches*r.Needs[id] - f.count(id); n > 0 {
+			list = append(list, fmt.Sprintf("%s ×%d", f.material(id).Name, n))
+		}
+	}
+	row.Description = row.Objective + "\nStill needed · " + strings.Join(list, ", ") + "\n" + row.Description
+	for _, id := range items {
+		missing := r.Needs[id] - f.count(id)
+		if missing <= 0 {
+			continue
+		}
+		source := f.economy.valeSources[id]
+		node, found := f.economy.Nodes[source]
+		shop := f.place("market")
+		price, sold := f.ask(f.economy.Exchange.Markets[shop.ID], id)
+		item := f.material(id).Name
+		if found && f.hasProfession(node.Profession) {
+			site := f.place(source)
+			row.Objective = f.harvestHint(site, id, missing)
+			if sold {
+				row.Description += fmt.Sprintf("\n%s also sells %s for %d gold each.", shop.Name, item, price)
+			}
+			return site
+		}
+		if sold {
+			row.Supply = id
+			row.Objective = fmt.Sprintf("Buy %s ×%d for %d gold", item, missing, price*missing)
+			return shop
+		}
+	}
+	return station
 }

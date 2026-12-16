@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Ingredients before the bench
+
+The journal points to a Vale source the leader knows how to use or to a merchant with the ingredient in stock. It lists what is missing for the remaining batches and offers the bench as soon as one batch is possible. Sol can train Cooking with a lower-rank dish before making the pies. Leaders without the requested primary trade can still bring supplies to the host for a commission. The tracker only gives directions.
+
+In isolated quest saves on Mac, Bram’s shop marked [mint](proofs/expedition-orders-TkSQOSjW/shop-station.webp) and then [sage](proofs/expedition-orders-TkSQOSjW/shop-after.webp) after a confirmed purchase. The kitchen opened on Sol’s recipe on [Mac](proofs/expedition-orders-TkSQOSjW/mac-station.webp) and [Chromium](proofs/expedition-orders-TkSQOSjW/web-station.webp). One click produced one pie and a new lead for the second batch on [Mac](proofs/expedition-orders-TkSQOSjW/mac-after.webp) and [Chromium](proofs/expedition-orders-TkSQOSjW/web-after.webp).
+
+Ran go vet . and go test -race . -run '^Test(VillageCommission|MemoryCommission|EveryJournalLevel|CraftQuestDirections|PinnedSupply|CompanionSupplyDirections|CompanionSupplyJournal|GathererRecovery|InvestigationAdvice)$' -count=1 in server/cmd/mill_preview and FIELD_PORT=21016 bash scripts/expedition.command build. The previous wayside race run passed all selected homeland, heritage, route, graveyard and journal tests.
+
 ## December 16 · Examine the trail marks
 
 Crossing a mark no longer adds a clue. Stand within 1.9 metres and press F when Examine is the first prompt, tap the prompt, click the mark or open Journal → Trails and select Examine. Already collected clues stay in the journal. The server checks the party’s current homeland, distance, leader health, gathering and combat before recording a clue. The first interaction at another nearby quest or gathering site keeps priority.

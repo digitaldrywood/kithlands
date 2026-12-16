@@ -61,6 +61,7 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Recipe      string        `json:"recipe,omitempty"`
 	Hunt        bool          `json:"hunt,omitempty"`
 	NextSite    string        `json:"next_site,omitempty"`
 	TrophySite  *fieldSite    `json:"trophy_site,omitempty"`
@@ -816,6 +817,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		active := !offer && !row.Ready
 		if active && dest.Kind == "merchant" {
 			row.Supply = q.Item
+		}
+		if active && !inside && strings.HasPrefix(q.Event, "craft:") {
+			dest = f.craftLead(q, &row, dest)
 		}
 		if court {
 			switch {

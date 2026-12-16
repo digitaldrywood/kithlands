@@ -1399,3 +1399,128 @@ func TestBondBossDirections(t *testing.T) {
 		})
 	}
 }
+
+func TestCraftQuestDirections(t *testing.T) {
+	nodes := map[string]string{
+		"iron": "iron", "sage": "well", "mint": "mint", "brook": "millrace",
+		"honey": "apiary", "apple": "apple", "trout": "crossing",
+	}
+	for _, id := range []string{"smith", "brew", "soup", "bond_alden_3", "bond_mira_3", "bond_kest_3", "bond_fenn_2", "bond_sol_3"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			var q questDef
+			for _, entry := range slices.Concat(f.questBook, f.memories) {
+				if entry.ID == id {
+					q = entry
+					break
+				}
+			}
+			index := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return q.Event == "craft:"+r.ID })
+			if index < 0 {
+				t.Fatal("missing craft order", id)
+			}
+			r := f.economy.Recipes[index]
+			if q.Companion != "" {
+				f.unlock(q.Companion)
+				f.swap(q.Companion)
+				f.Chapters = map[string]int{q.Companion: len(f.story(q.Companion).Steps)}
+				f.questItem("done:"+memoryID(q.Companion, 0), 1)
+			}
+			if q.After != "" && q.After != "opening" {
+				f.questItem("done:"+q.After, 1)
+			}
+			f.openSchool()
+			f.Gold = 100
+			row := func() journalEntry {
+				t.Helper()
+				var view fieldFrame
+				f.questRows(&view)
+				for _, item := range view.Quests {
+					if item.ID == id {
+						return item
+					}
+				}
+				t.Fatal("missing journal entry", id)
+				return journalEntry{}
+			}
+			f.warp(f.place(q.NPC).point)
+			if got := row(); !got.Offer || got.Action != "quest:accept:"+id || got.Supply != "" || got.Recipe != "" {
+				t.Fatal("supplies displaced the local offer", got)
+			}
+			if !f.questAction("quest:accept:" + id) {
+				t.Fatal("could not accept", id)
+			}
+			for item, n := range r.Needs {
+				f.setCount(item, n)
+			}
+			if r.Level > 1 {
+				got := row()
+				if got.Recipe == r.ID || !strings.Contains(got.Objective+" "+got.Description, r.Profession) {
+					t.Fatal("missing practice guidance", got)
+				}
+				lesson, found := f.practiceRecipe(r)
+				if !found {
+					t.Fatal("no practice recipe")
+				}
+				for item, n := range lesson.Needs {
+					f.give(item, n)
+				}
+				if got := row(); got.Recipe != lesson.ID || got.Action != "use:"+q.To || got.Ready {
+					t.Fatal("practice materials did not lead to a lesson", got)
+				}
+				f.warp(f.place(q.To).point)
+				pulse(f, fieldCommand{Action: "make:" + lesson.ID})
+				if f.progress(q) != 0 || f.tradeXP(r.Profession) == 0 {
+					t.Fatal("practice must train the trade without filling the order")
+				}
+				f.gainTrade(r.Profession, 5*(r.Level-1))
+			}
+			if q.Commission > 0 {
+				if got := row(); got.Action != "use:"+q.NPC || got.Recipe != "" || got.Supply != "" {
+					t.Fatal("expected a commission at the host", got)
+				}
+			}
+			leader := f.Lineup[f.Leader]
+			novice := f.Studies[leader]
+			trained := novice
+			trained.Primaries = []string{"Alchemy", "Blacksmithing"}
+			if r.Profession == "Enchanting" {
+				trained.Primaries[1] = r.Profession
+			}
+			for item, n := range r.Needs {
+				f.setCount(item, n-1)
+				f.Studies[leader] = novice
+				node := nodes[item]
+				if !f.hasProfession(f.economy.Nodes[node].Profession) {
+					if got := row(); got.Action != "use:market" || got.Supply != item || got.Ready {
+						t.Fatalf("expected market for %s, got %+v", item, got)
+					}
+				}
+				f.Studies[leader] = trained
+				if got := row(); node == "" || got.Action != "use:"+node || got.Supply != "" || got.Ready {
+					t.Fatalf("expected local source for %s, got %+v", item, got)
+				}
+				f.setCount(item, n)
+			}
+			for batch := range q.Goal {
+				if batch > 0 {
+					if got := row(); got.Ready || got.Action == "use:"+q.To {
+						t.Fatal("expected another supply run", got)
+					}
+					for item, n := range r.Needs {
+						f.give(item, n)
+					}
+				}
+				if got := row(); got.Action != "use:"+q.To || got.Recipe != r.ID || got.Supply != "" || got.Ready {
+					t.Fatal("expected the quest recipe at its station", got)
+				}
+				f.warp(f.place(q.To).point)
+				pulse(f, fieldCommand{Action: "make:" + r.ID})
+			}
+			f.warp(f.place(q.NPC).point)
+			if got := row(); !got.Ready || got.Action != "quest:"+id || got.Recipe != "" || got.Supply != "" {
+				t.Fatal("expected local hand-in", got)
+			}
+		})
+	}
+}

@@ -577,9 +577,14 @@ func show_page(id: String, destination := "") -> void:
 		if task.get("action") == "use:" + destination and items.has(supply):
 			_select(supply)
 			call_deferred("_reveal_selection")
-	if at_station and destination == bench_target and items.has(planned_recipe):
-		_select(planned_recipe)
-		call_deferred("_reveal_selection")
+	if at_station and destination:
+		var recipe := planned_recipe if destination == bench_target else ""
+		var task := Journal.tracked(state)
+		if recipe.is_empty() and task.get("action") == "use:" + destination and task.get("recipe"):
+			recipe = "craft/" + str(task.recipe)
+		if items.has(recipe):
+			_select(recipe)
+			call_deferred("_reveal_selection")
 	planned_recipe = ""
 	bench_target = ""
 
@@ -969,6 +974,7 @@ func _update() -> void:
 			rows[key].queue_free()
 			rows.erase(key)
 	var index := 0
+	var task := Journal.tracked(state) if page in ["shop", "craft"] else {}
 	for key in items:
 		var entry: Dictionary = items[key]
 		if not rows.has(key):
@@ -980,7 +986,7 @@ func _update() -> void:
 			list.move_child(row, index)
 		row.add_theme_stylebox_override("normal", highlight if key == selection else resting)
 		var art := _art(entry)
-		var caption := _subtitle(entry)
+		var caption := _subtitle(entry, task)
 		if page == "bag":
 			if SORT_KEYS[sort_order] == "value":
 				caption = "%d gold    ·    %s" % [entry.quantity * entry.value, caption]
@@ -1150,15 +1156,19 @@ func _art(e: Dictionary) -> Texture2D:
 	return HUD.RELICS.gear_icon(e, ART.get(e.get("icon", ""), ART.bag))
 
 
-func _subtitle(e: Dictionary) -> String:
+func _subtitle(e: Dictionary, task: Dictionary = {}) -> String:
 	match page:
 		"party":
 			return GUIDE.subtitle(e, state.level, category)
 		"quests":
 			return _quest_caption(e)
 		"craft":
+			if e.has("station") and task.get("recipe") == e.id:
+				return "Tracked quest   ·   %s Lv %d" % [e.profession, e.level]
 			return Exchange.caption(e, category)
 		"shop":
+			if category == 0 and task.get("supply") == e.id:
+				return "%d gold   ·   Tracked quest" % e.value
 			return (
 				e.progress
 				if category >= 3

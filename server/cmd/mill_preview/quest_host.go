@@ -549,10 +549,15 @@ func (f *fieldSession) commissionRecipe(q questDef) (fieldRecipe, bool) {
 	if q.Commission <= 0 {
 		return fieldRecipe{}, false
 	}
+	r, ok := f.questRecipe(q)
+	return r, ok && !f.hasProfession(r.Profession)
+}
+
+func (f *fieldSession) questRecipe(q questDef) (fieldRecipe, bool) {
 	id := strings.TrimPrefix(q.Event, "craft:")
 	for i := range f.economy.Recipes {
 		if r := &f.economy.Recipes[i]; r.ID == id {
-			return *r, !f.hasProfession(r.Profession)
+			return *r, true
 		}
 	}
 	return fieldRecipe{}, false

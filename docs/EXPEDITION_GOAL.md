@@ -121,6 +121,7 @@ it complete.
 - [x] Offer trained gatherers a local hunt during cooldowns. Prioritize existing drops, the pinned job and the earlier return. Compare [54 fresh starts](EXPEDITION_PROGRESS.md#december-16--harvest-and-hunt) across both pledges.
 - [x] Keep [Honeyhill](proofs/expedition-honeyhill-C8csmP5r/mac-empty.webp) visible between harvests and show the [active hive](proofs/expedition-honeyhill-C8csmP5r/web-full.webp) at the existing interaction point.
 - [x] Require local examination at all 26 wayside clues. Preserve partial sets, correct answers and trade bonuses. Check [keyboard](proofs/expedition-examine-7iJMsRP8/mac-before.webp), [journal](proofs/expedition-examine-7iJMsRP8/web-inside.webp), [mouse](proofs/expedition-examine-7iJMsRP8/shoal.webp) and [touch](proofs/expedition-examine-7iJMsRP8/touch-before.webp).
+- [x] Guide the three Vale and five companion crafting orders through missing materials, practice, crafting or commission and local return. Check the [shop](proofs/expedition-orders-TkSQOSjW/shop-after.webp) and [kitchen](proofs/expedition-orders-TkSQOSjW/web-station.webp) with the quest tracked.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
