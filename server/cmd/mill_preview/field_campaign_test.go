@@ -463,7 +463,7 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := &campaign{relaxed: relaxed, t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
+	c := &campaign{walkQuests: true, relaxed: relaxed, t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
 	c.visit("plot")
 	c.visit("mint")
 	for _, h := range f.heroes[:3] {

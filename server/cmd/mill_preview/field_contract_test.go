@@ -27,6 +27,11 @@ func TestFieldContracts(t *testing.T) {
 		t.Run(d.ID, func(t *testing.T) { runContract(t, d, 1) })
 	}
 }
+func TestFieldSecondContracts(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) { runContract(t, d, 2) })
+	}
+}
 func TestFieldVeteranContracts(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) { runContract(t, d, 3) })
@@ -76,7 +81,7 @@ func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
 	t.Helper()
 	if tier > 1 {
 		f.questItem("contract:"+d.ID, tier-1)
-		f.Progress.XP = f.rules.Levels[9]
+		f.Progress.XP = f.rules.Levels[contractLevel(tier)-1]
 		f.Progress.Weave = 4
 		f.rest(&f.Progress)
 		for _, id := range []string{"bracken", "starfall", "linden"} {
@@ -133,7 +138,15 @@ func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
 		} else if f.Contract.Ready {
 			cmd = contractTurnIn(t, f, v)
 		} else if f.pending == "" && f.Contract.Channel == 0 && f.Contract.Wave == 0 {
-			cmd.Action = v.Story.Action
+			goal := f.contractGoal()
+			if !f.near(goal) {
+				cmd = fieldCommand{Go: len(f.path) == 0, point: goal.point}
+			} else {
+				cmd.Action = v.Story.Action
+			}
+		}
+		if f.remoteQuestAction(cmd.Action) {
+			t.Fatal("out of reach", cmd.Action)
 		}
 		v = pulse(f, cmd)
 	}

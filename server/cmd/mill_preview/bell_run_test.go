@@ -21,7 +21,7 @@ func diverCrew(t *testing.T) *fieldSession {
 func TestBellReturn(t *testing.T) {
 	f := diverCrew(t)
 	f.Pinned = "bells"
-	c := campaign{t: t, f: f, low: 100}
+	c := campaign{t: t, f: f, low: 100, walkQuests: true}
 	c.tick("")
 	for turn := range 2 {
 		p := &f.reprise

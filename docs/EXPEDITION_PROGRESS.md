@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Contract and bell approaches
+
+Both ordinary and relaxed TestFieldCampaign now walk to remote quest sites. They reached Confluence at level 11 after 165 and 162 encounters respectively, with no downs. TestBellReturn walked both routes from a post-Queen fixture. All nine contracts passed on each of three tiers with parties starting at levels 6, 8 and 10, using explicit ground movement, local actions and a mid-combat reload. These are simulated runs.
+
+Passed go test ./cmd/mill_preview -count=1 -run '^Test(FieldCampaign.*|BellReturn|Field(Second|Veteran)?Contracts)$' -timeout 30m -v from server.
+
 ## December 16 · Far Roads supplies
 
 Inspected the patrol target at one of two night reeds and the resulting quest loot with auto-loot off on [Mac](proofs/expedition-reed-eIhIMupJ/native.webp) and [Chromium](proofs/expedition-reed-eIhIMupJ/browser.webp) using staged save copies. The browser fixture needed its world index restored before both checks passed. All four districts use the same supply check. It excludes items reserved for other deliveries.
