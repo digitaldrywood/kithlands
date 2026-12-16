@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Signs of a lost shipment
+
+The three supply patrols now have permanent landmarks. Compare Barley ford’s drying rack on [Metal](proofs/expedition-patrol-cargo-liwrcOaT/mac-barley_ford.webp) and [Chrome](proofs/expedition-patrol-cargo-liwrcOaT/web-barley_ford.webp), Reed bend’s mint baskets on [Metal](proofs/expedition-patrol-cargo-liwrcOaT/mac-reed_bend.webp) and [Chrome](proofs/expedition-patrol-cargo-liwrcOaT/web-reed_bend.webp), and the spilled ore on Quarry road on [Metal](proofs/expedition-patrol-cargo-liwrcOaT/mac-quarry_road.webp) and [Chrome](proofs/expedition-patrol-cargo-liwrcOaT/web-quarry_road.webp). Defeat the local patrol and collect the drop. The scenery has no interaction or collision.
+
+Ran FIELD_PORT=21025 bash scripts/expedition.command build and inspected all three sites at 1087 × 843 in both renderers with isolated saves.
+
 ## December 16 · Supplies without a trade
 
 Alden can recover sage at Barley ford, Kest can collect mint at Reed bend, and Rook and Brin can recover iron on Quarry road. [Tess’s offer on Mac](proofs/expedition-sage-2dMhOZq0/mac.webp) and [accepted quest in Chrome touch emulation](proofs/expedition-sage-2dMhOZq0/web.webp) show the hunt and optional purchase price. Approaching Bram brings up the cost for the missing quantity. A dropped quest item takes precedence over shopping.

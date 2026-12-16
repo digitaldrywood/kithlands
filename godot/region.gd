@@ -201,6 +201,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			_scenery(ferry)
 			_ferries[site.id] = ferry
 			continue
+		if site.id in ["barley_ford", "reed_bend", "quarry_road"]:
+			var cargo := preload("res://patrol_cargo.gd").new(site.id).mount(site, materials.Wood)
+			cargo.position.y = footing.height(cargo.position)
+			_scenery(cargo)
 		if site.id == "toll_road":
 			_toll_site = Vector3(site.x, 0., site.z)
 			for prop_data in world.get("decor", []):

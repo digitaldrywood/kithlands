@@ -1,0 +1,101 @@
+extends "res://wild_carving.gd"
+
+const OAK := "74462e"
+const CORD := "dbad66"
+const IRON := "455161"
+
+
+func mount(site: Dictionary, wood: Material) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.position = Vector3(site.x, 0., site.z)
+	match site.id:
+		"barley_ford":
+			item.position += Vector3(-2.9, 0., -1.6)
+			item.rotation.y = -.25
+			_dryer()
+		"reed_bend":
+			item.position += Vector3(2.25, 0., -.7)
+			item.rotation.y = -.48
+			_creel()
+		"quarry_road":
+			item.position += Vector3(.1, 0., -2.25)
+			item.rotation.y = .15
+			_cart()
+	item.mesh = finish()
+	item.material_override = wood
+	item.visibility_range_end = 39.
+	return item
+
+
+func _sprig(base: Vector3, axis: Vector3, color: String, bloom: String) -> void:
+	beam(base, base + axis, .018, "7a873e", .01, 4)
+	for i in 5:
+		var side := X.rotated(Y, i * 2.4)
+		var start := base + axis * (.18 + i * .116)
+		var middle := start + axis * .11 + side * .115
+		beam(start, middle, .015, color, .058, 4)
+		beam(middle, middle + axis * .12 + side * .065, .058, color, .005, 4)
+	beam(base + axis * .79, base + axis, .055, bloom, .016, 5)
+
+
+func _dryer() -> void:
+	for side in [-1., 1.]:
+		var top := Vector3(side * 1.24, 2.13, 0)
+		for foot in [-1., 1.]:
+			beam(Vector3(side * 1.29, -.09, foot * .53), top, .088, OAK, .061)
+		beam(top - Y * .24, top - Y * .12, .121, CORD, .096, 9)
+	beam(Vector3(-1.55, 1.93, 0), Vector3(1.55, 1.93, 0), .087, "a97544")
+	for i in 6:
+		var hook := Vector3((i - 2.5) * .4, 2.04, 0)
+		var knot := hook - Y * rng.randf_range(.29, .55)
+		beam(hook, knot, .026, CORD)
+		beam(knot, knot - Y * .075, .079, "c68336")
+		for j in 4:
+			var tip := X.rotated(Y, j * 1.57 + i) * .17 - Y * rng.randf_range(.54, .82)
+			_sprig(knot, tip, "94b89b" if j % 2 else "659387", "bc92de")
+	for i in 4:
+		slab(Vector3(.63, .06 + .124 * i, .13), Vector3(.96, .115, .68), "9a673d" if i % 2 else OAK)
+	slab(Vector3(.63, .505, .13), Vector3(.85, .035, .58), "352523")
+
+
+func _creel() -> void:
+	for i in 3:
+		var base := Vector3(.66 * (i - 1), 0., -.33 if i == 1 else .23)
+		var height := .49 + .15 * i
+		for row in 9:
+			var a := base + Y * height * row / 9.
+			beam(a, a + Y * height / 9., .26 + .012 * row, "c28345" if row % 2 else "90603a", .27 + .012 * row, 12)
+		for j in 8:
+			var side := X.rotated(Y, j * TAU / 8.)
+			beam(base + side * .26, base + Y * height + side * .37, .022, CORD, .022, 4)
+			_sprig(base + Y * height + side * .18, side * .19 + Y * rng.randf_range(.26, .53), "62ab61", "e8dce0")
+	for i in 14:
+		var base := Vector3(rng.randf_range(-1.1, 1.1), -.05, -.89)
+		var top := base + Y * rng.randf_range(1.16, 2.12) + X * rng.randf_range(-.4, .4)
+		beam(base, top, .026, "898e3b", .018, 4)
+		beam(top - Y * .32, top, .067, "974424", .048, 6)
+
+
+func _cart() -> void:
+	for side in [-1., 1.]:
+		var hub := Vector3(.23, .58, side * .75)
+		beam(hub - Z * .15, hub + Z * .15, .13, IRON)
+		for i in 16:
+			var spoke := X.rotated(Z, TAU * i / 16.) * .53
+			var next := spoke.rotated(Z, TAU / 16.)
+			if i % 2:
+				beam(hub, hub + spoke, .044, "ae763d")
+			beam(hub + spoke, hub + next, .078, IRON)
+		for i in 3:
+			slab(Vector3(0, .62 + i * .18, side * .59), Vector3(2., .165, .086), "9b5934" if i % 2 else OAK, 0., .19)
+		for end in [-.8, .8]:
+			slab(Vector3(end, .73 + end * .19, side * .655), Vector3(.091, .79, .08), IRON, 0., .19)
+		beam(Vector3(-2.45, .08, side * .46), Vector3(.77, .62, side * .46), .081, OAK)
+	slab(Vector3(0, .52, 0), Vector3(2., .12, 1.24), OAK, 0., .19)
+	for i in 26:
+		var x := rng.randf_range(-.81, .79)
+		var p := Vector3(x, .63 + x * .19, rng.randf_range(-.39, .39))
+		if i > 18:
+			p = Vector3(x - 1.9, 0., rng.randf_range(-.2, .86))
+		var height := rng.randf_range(.35, .64) if i <= 18 else rng.randf_range(.13, .29)
+		crag(p, Vector3(.25, height, .21), ["535569", "9a5b3d", "767686", "854428"], 6, .24)
