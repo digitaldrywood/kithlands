@@ -18,13 +18,16 @@ func TestFellowshipRoutes(t *testing.T) {
 				if c.v.Fellow == nil || c.v.Fellow.Active {
 					t.Fatal("unexpected mission")
 				}
-				c.turn("use:" + c.v.Fellow.Visit)
-				for range 15 {
-					if c.v.Council != nil {
-						break
+				visitGuide := func() {
+					c.turn("use:" + c.v.Fellow.Visit)
+					for range 15 {
+						if c.v.Council != nil {
+							break
+						}
+						c.turn("")
 					}
-					c.turn("")
 				}
+				visitGuide()
 				if c.v.Council == nil || len(c.v.Council.Replies) != 2 {
 					c.fail("missing conversation")
 				}
@@ -57,14 +60,16 @@ func TestFellowshipRoutes(t *testing.T) {
 					c.f = b
 					c.tick("")
 				}
+				var gold, xp int
 				checkpoint := false
 				for range 390 {
 					if c.v.Fellow == nil {
 						c.fail("left the homeland")
 					}
-					if c.v.Fellow.Result != "" {
+					if c.v.Fellow.Mode == "claim" || c.v.Fellow.Result != "" {
 						break
 					}
+					gold, xp = c.f.Gold, c.f.Progress.XP
 					if c.v.Combat {
 						c.fight()
 						continue
@@ -100,15 +105,60 @@ func TestFellowshipRoutes(t *testing.T) {
 					}
 					c.turn(c.v.Story.Action)
 				}
-				if !checkpoint || c.v.Fellow.Result != path.Outcome || c.f.fellowGift(d.ID) != path.Gift || c.f.count(path.Gift) < start+3 {
-					c.fail("missing outcome")
+				if !checkpoint || c.v.Fellow.Mode != "claim" {
+					c.fail("missing fellowship turn-in")
 				}
+				checkPending := func() {
+					if c.v.Fellow == nil || c.v.Fellow.Mode != "claim" || c.v.Fellow.Result != "" || c.f.fellowGift(d.ID) != "" || c.f.count(path.Gift) != start || c.f.Gold != gold || c.f.Progress.XP != xp {
+						c.fail("lost turn-in or paid before confirmation")
+					}
+				}
+				checkPending()
 				reload()
-				balance := c.f.count(path.Gift)
-				c.turn(reply)
-				if c.f.count(path.Gift) != balance || c.f.Chapters[d.ID] != 0 {
-					c.fail("duplicate reward or skipped chapter")
+				checkPending()
+				claim := "aid:claim:" + d.ID
+				c.turn("reply:" + claim)
+				checkPending()
+				guide := c.f.place(c.v.Fellow.Visit)
+				previous := c.f.place(fellowID(d.ID, path.Stops[len(path.Stops)-2].At))
+				c.input(fieldCommand{Go: true, point: previous.point})
+				for range 15 {
+					if !c.f.near(guide) {
+						break
+					}
+					c.tick("")
 				}
+				if c.f.near(guide) {
+					c.fail("still in conversation range")
+				}
+				c.turn("reply:" + claim)
+				checkPending()
+				visitGuide()
+				card := c.v.Council
+				rewardXP := c.f.questXP(d.Fellow.Level, d.Fellow.XP)
+				if d.Fellow.XP != 8 {
+					c.fail("unexpected base fellowship XP")
+				}
+				if card == nil || card.Errand == nil || card.Errand.Status != "ready" || len(card.Replies) != 1 || card.Replies[0].ID != claim {
+					c.fail("missing ready fellowship conversation")
+				}
+				if card.Errand.Gold != 12 || card.Errand.XP != rewardXP || card.Errand.Quantity != 3 || card.Errand.Item != c.f.material(path.Gift).Name {
+					c.fail("wrong fellowship reward preview")
+				}
+				checkPending()
+				c.turn("reply:" + claim)
+				checkPaid := func() {
+					if c.v.Fellow == nil || c.v.Fellow.Result != path.Outcome || c.f.fellowGift(d.ID) != path.Gift || c.f.count(path.Gift) != start+3 || c.f.Gold != gold+12 || c.f.Progress.XP != xp+rewardXP || c.f.Chapters[d.ID] != 0 {
+						c.fail("wrong fellowship outcome, payment or chapter")
+					}
+				}
+				checkPaid()
+				c.turn("reply:" + claim)
+				checkPaid()
+				reload()
+				c.turn(reply)
+				c.turn("reply:" + claim)
+				checkPaid()
 				c.turn("story:leave")
 				if c.v.Fellow != nil || c.f.fellowGift(d.ID) != path.Gift {
 					c.fail("lost consequence")

@@ -99,6 +99,7 @@ func _run() -> void:
 	check(actions == PackedStringArray(["reply:pledge:kest:1"]), "confirm once")
 	panel.handle_escape()
 	card = card.duplicate(true)
+	check(panel._path("aid:kest:1") and not panel._path("aid:claim:kest"), "only route choices require confirmation")
 	card.replies = [{"id":"aid:kest:1", "label":"Find the boat · Timber"}]
 	panel.refresh({"council":card})
 	panel.show_dialogue()

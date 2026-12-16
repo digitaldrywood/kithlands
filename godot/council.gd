@@ -262,7 +262,7 @@ func _layout() -> void:
 
 
 static func _path(id: String) -> bool:
-	return id.begins_with("pledge:") or id.begins_with("aid:")
+	return id.begins_with("pledge:") or (id.begins_with("aid:") and not id.begins_with("aid:claim:"))
 
 
 func _mark_choice() -> void:

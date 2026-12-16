@@ -15,6 +15,7 @@ import (
 // numbered story objective. Its travelling partner has a real nav position.
 type fellowshipDef struct {
 	Name, Model, Title, Clue, Question string
+	Level, XP, Gold, Quantity          int
 	Paths                              []fellowPath
 }
 type fellowPath struct {
@@ -26,10 +27,10 @@ type fellowStop struct {
 	Mode, Action, Note string
 }
 type fellowshipRun struct {
-	Guide         point
-	Path, Stage   int
-	Paused, Retry bool
-	Seconds       float64
+	Guide                  point
+	Path, Stage            int
+	Paused, Retry, Pending bool
+	Seconds                float64
 }
 type fellowshipView struct {
 	Guide  point  `json:"guide"`
@@ -60,7 +61,7 @@ func fellowID(id string, index int) string { return "aid_" + id + "_" + strconv.
 
 func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 	v := d.Fellow
-	if v == nil || v.Name == "" || v.Title == "" || v.Clue == "" || v.Question == "" || len(v.Paths) != 2 || !slices.Contains([]string{"Warden", "Hermit", "Courier", "Miner", "Trader", "Weaver"}, v.Model) {
+	if v == nil || v.Level != 1 || v.XP <= 0 || v.Gold <= 0 || v.Quantity <= 0 || v.Name == "" || v.Title == "" || v.Clue == "" || v.Question == "" || len(v.Paths) != 2 || !slices.Contains([]string{"Warden", "Hermit", "Courier", "Miner", "Trader", "Weaver"}, v.Model) {
 		return nil, fmt.Errorf("missing fellowship in %s", d.ID)
 	}
 	used := map[int]bool{0: true}
@@ -100,6 +101,9 @@ func (f *fieldSession) validateFellows(s *expedition) error {
 		if d.ID == "" || run == nil || run.Path < 0 || run.Path >= len(d.Fellow.Paths) || run.Stage < 0 || run.Stage > len(d.Fellow.Paths[run.Path].Stops) || run.Seconds < 0 || run.Seconds > 180 {
 			return fmt.Errorf("invalid fellowship progress for %s", id)
 		}
+		if run.Pending && (run.Stage != len(d.Fellow.Paths[run.Path].Stops)-1 || run.Retry || run.Seconds != 0) {
+			return fmt.Errorf("invalid fellowship turn-in for %s", id)
+		}
 		home := f.place(fellowID(id, 0))
 		projected, _ := f.mesh.project(run.Guide)
 		if projected.dist(run.Guide) > .01 || home.dist(run.Guide) > 90 {
@@ -114,14 +118,23 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 		return nil
 	}
 	v := d.Fellow
-	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: "A supply on every local contract", Replies: []answer{}}
+	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: fmt.Sprintf("Level %d · %d XP · %d gold · %d supplies and one per local contract", v.Level, f.questXP(v.Level, v.XP), v.Gold, v.Quantity), Replies: []answer{}}
 	if run := f.Fellows[d.ID]; run != nil {
 		path := v.Paths[run.Path]
-		if run.Stage < len(path.Stops) {
+		if run.Pending && !run.Paused && f.meeting.fellow == d.ID && !f.inBattle() {
+			item := f.material(path.Gift)
+			c.Quest = v.Title
+			c.Clue = path.Outcome
+			c.Question = "Collect your reward. Your guide will also send supplies on local contracts."
+			c.Errand = &errandDetails{Level: v.Level, Status: "ready", XP: f.questXP(v.Level, v.XP), Gold: v.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: v.Quantity, Count: len(path.Stops), Goal: len(path.Stops)}
+			c.Replies = []answer{{ID: "aid:claim:" + d.ID, Label: "Complete quest"}}
+			return c
+		}
+		if run.Stage < len(path.Stops) || f.meeting.fellow != d.ID {
 			return nil
 		}
 		c.Solved = true
-		c.Reward = f.material(path.Gift).Name + " ×3 + 12 gold"
+		c.Reward = "Contract supply · " + f.material(path.Gift).Name
 		c.Question = path.Label
 		c.Response = path.Outcome
 		return c
@@ -136,7 +149,23 @@ func (f *fieldSession) fellowReply(action string) {
 	id := f.soloID()
 	d := f.story(id)
 	c := f.fellowCard(d)
-	if c == nil || f.Fellows[id] != nil {
+	if c == nil {
+		return
+	}
+	if r := f.Fellows[id]; r != nil {
+		if !r.Pending || c.Errand == nil || action != "reply:"+c.Replies[0].ID {
+			return
+		}
+		path := d.Fellow.Paths[r.Path]
+		r.Pending = false
+		r.Stage++
+		f.meeting = questMeeting{}
+		f.give(path.Gift, c.Errand.Quantity)
+		f.Gold += c.Errand.Gold
+		f.awardXP(c.Errand.XP)
+		loot := fmt.Sprintf("%s ×%d", c.Errand.Item, c.Errand.Quantity)
+		f.receipt(c.Quest, c.Errand.XP, c.Errand.Gold, loot)
+		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", c.Quest, c.Errand.XP, c.Errand.Gold, loot)
 		return
 	}
 	for i, a := range c.Replies {
@@ -190,7 +219,7 @@ func (f *fieldSession) switchFellow(action string) bool {
 	if r.Paused {
 		// Leaving a timed leg returns its cargo, so paused movement cannot
 		// transport a perishable delivery without advancing its clock.
-		if path.Stops[r.Stage].Mode == "rush" {
+		if !r.Pending && path.Stops[r.Stage].Mode == "rush" {
 			r.Retry = true
 			r.Seconds = 0
 		}
@@ -204,6 +233,11 @@ func (f *fieldSession) switchFellow(action string) bool {
 
 func (r *fellowshipRun) target(path fellowPath) fellowStop {
 	s := path.Stops[r.Stage]
+	if r.Pending {
+		s.Mode = "claim"
+		s.Action = "Collect your reward"
+		return s
+	}
 	if r.Retry && r.Stage > 0 {
 		s.At = path.Stops[r.Stage-1].At
 		s.Action = "Return for a fresh parcel"
@@ -249,6 +283,9 @@ func (f *fieldSession) escort(dt float64) {
 		return
 	}
 	s := r.target(path)
+	if r.Pending {
+		return
+	}
 	pace := 4.85
 	if s.Mode == "lead" {
 		pace = 3.14
@@ -281,6 +318,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	}
 	r, path := f.activeFellow()
 	if r == nil {
+		f.meeting = questMeeting{fellow: f.soloID()}
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 		f.Progress.Message = site.Name
 		return
@@ -304,15 +342,18 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 		f.dirty = true
 		return
 	}
-	r.Stage++
-	f.Progress.Message = s.Note
-	f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: site.ID})
-	if r.Stage == len(path.Stops) {
-		f.give(path.Gift, 3)
-		f.Gold += 12
-		f.Progress.Message = path.Outcome + " • +3 " + f.material(path.Gift).Name + " • +12 gold"
+	if !r.Pending {
+		f.Progress.Message = s.Note
+		f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: site.ID})
+	}
+	if r.Stage+1 == len(path.Stops) {
+		r.Pending = true
+		r.Seconds = 0
+		r.Guide = site.point
+		f.meeting = questMeeting{fellow: f.soloID()}
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 	} else {
+		r.Stage++
 		f.startLeg(r, path.Stops[r.Stage])
 	}
 	f.dirty = true
@@ -355,9 +396,18 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	if r.Stage > 0 {
 		desc = path.Stops[r.Stage-1].Note
 	}
+	frame.Story.Offer = false
+	frame.Story.Level = v.Level
 	frame.Story.Name = v.Title
 	frame.Story.Description = path.Label + " · " + desc + " " + card.Cue + "."
 	frame.Story.Objective = s.Action
 	frame.Story.Action = "use:" + fellowID(d.ID, s.At)
 	frame.Story.Progress = fmt.Sprintf("%d / %d", r.Stage, len(path.Stops))
+	if r.Pending {
+		card.Ready = true
+		card.Cue = "Reward ready"
+		frame.Story.Description = path.Outcome
+		frame.Story.Objective = "Return to " + v.Name
+		frame.Story.Progress = fmt.Sprintf("%d / %d", len(path.Stops), len(path.Stops))
+	}
 }

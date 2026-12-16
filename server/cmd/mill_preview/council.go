@@ -162,6 +162,10 @@ func (f *fieldSession) reply(action string) {
 		f.lockReply(c, action)
 		return
 	}
+	if strings.HasPrefix(action, "reply:aid:") {
+		f.fellowReply(action)
+		return
+	}
 	if c.Quest != "" {
 		f.detourReply(c, action)
 		return
@@ -182,10 +186,6 @@ func (f *fieldSession) reply(action string) {
 	}
 	if strings.HasPrefix(action, "reply:lock:") {
 		f.lockReply(c, action)
-		return
-	}
-	if strings.HasPrefix(action, "reply:aid:") {
-		f.fellowReply(action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:vow:") {

@@ -14,6 +14,7 @@ type questTopic struct {
 }
 
 type questMeeting struct {
+	fellow         string
 	landing        bool
 	contract       string
 	liftOffer      bool
@@ -53,6 +54,13 @@ func (f *fieldSession) huntStatus(h wildHunt) string {
 
 func (f *fieldSession) questHosts() map[string]string {
 	hosts := make(map[string]string)
+	if id := f.soloID(); id != "" {
+		if run := f.Fellows[id]; run == nil {
+			hosts[fellowID(id, 0)] = "offer"
+		} else if run.Pending && !run.Paused {
+			hosts[fellowID(id, 0)] = "ready"
+		}
+	}
 	if f.Rescue.Active && f.Rescue.Ready {
 		hosts[f.frontierStage().ID] = "ready"
 	}

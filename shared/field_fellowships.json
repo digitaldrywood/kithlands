@@ -3,6 +3,7 @@
     "name": "Lockhand Bren",
     "model": "Courier",
     "title": "The Last Dry Boat",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "Two families share a ferry. We can launch it once before the water drops. Mother has the seed grain. My brothers have the boatwright’s tools.",
     "question": "Where do we row?",
     "paths": [
@@ -86,6 +87,7 @@
     "name": "Graft keeper Yara",
     "model": "Weaver",
     "title": "The Ember Tax",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "Our kiln consumes a year of fallen branches in a night. The foreman wants one last firing. Half the grove is already marked for cutting.",
     "question": "How do we spare the trees?",
     "paths": [
@@ -169,6 +171,7 @@
     "name": "Keeper Luce",
     "model": "Hermit",
     "title": "The Garden of Lost Sleep",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "Two beds of herbs need the same moonlit patch. One soothes children who wake screaming. The other keeps the night watch alert through dawn.",
     "question": "Which bed should take the moon?",
     "paths": [
@@ -252,6 +255,7 @@
     "name": "Surveyor Pell",
     "model": "Miner",
     "title": "Every Foot Accounted For",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "The fourth shift built a staircase without telling the foreman. Now their chalk marks stop halfway across a hollow floor. We have timber for one repair.",
     "question": "How should we reach them?",
     "paths": [
@@ -335,6 +339,7 @@
     "name": "Cliff runner Noll",
     "model": "Courier",
     "title": "The Nest Above the Gale",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "The updraft is swallowing mail, flags and chicks. A scout left two designs for a warning system. We have one roll of sailcloth.",
     "question": "What should the roost see first?",
     "paths": [
@@ -418,6 +423,7 @@
     "name": "Reef pilot Sela",
     "model": "Trader",
     "title": "The Blue Quarantine",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "A shoal of glass splinters has drifted into the fever ward. Our one remaining skiff can draw the shoal away or take the patients to the outer reef.",
     "question": "Which course should we steer?",
     "paths": [
@@ -501,6 +507,7 @@
     "name": "Copyist Neve",
     "model": "Weaver",
     "title": "A Name in Two Hands",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "One sister signed a winter debt for another. The collector plans to seize both homes. Only the seal survives, and we can use it once.",
     "question": "Where will their names be safe?",
     "paths": [
@@ -584,6 +591,7 @@
     "name": "Reed singer Dul",
     "model": "Hermit",
     "title": "A House That Swims",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "A reed dwelling broke loose with a family of tree frogs inside. It keeps circling the island, searching for a song it recognises.",
     "question": "Do we draw it in or give it a new home?",
     "paths": [
@@ -667,6 +675,7 @@
     "name": "Lamplighter Ota",
     "model": "Warden",
     "title": "What the Flame Owes",
+    "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "The tower light was seen from two places. The old quay wants a beacon for boats. The cloister wants a lamp for those who never came back.",
     "question": "Which flame do we carry?",
     "paths": [

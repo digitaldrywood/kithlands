@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Return to your guide
+
+[Rook chooses a route in Ashfall Orchard](proofs/expedition-guides-KbDpFpME/choice.webp). [Bren on Mac and Sela in Chrome](proofs/expedition-guides-KbDpFpME/rewards.webp) show the final offer, dismissal without payment and confirmation. Screen checks used prepared saves. All nine guides now pay a base 8 XP at quest level one, 12 gold and three supplies after confirmation. The final stop pauses the timer. Saving or pausing there leaves the payment available.
+
+TestFellowshipRoutes walked both routes in each homeland from solo spawn. The test saved and reloaded during delivery, before payment and after payment. It checked remote and duplicate replies, the displayed reward and later supply access. Three prepared completions saved with the previous Go code at 2d53c69b retained the contract supply and could not be paid again. TestSaveArchive also loaded 14 older solo saves. The field suite passed 589 tests with 20 optional skips. Go vet, build, non-field packages, data validation, balance simulation and the dialogue checks passed. Port 19728 served the verified build.
+
 ## December 15 · Experience from contract fights
 
 [Mac and Chrome at the sluice](proofs/expedition-contract-xp-9aogRSzu/rested.webp) show a prepared level-six party fighting a level-six Mill Bat. The first kill raised XP from 350 to 374 including 12 rested points. TestContractKillExperience covers eighteen combinations of company level, contract tier and opponent. Four gray cases awarded zero and preserved the reserve. Fourteen others now pay kill XP independently of the resident’s reward. The [vanilla level factors](https://vmangos.github.io/wiki/XP-and-Leveling/) apply to Kithlands’ own base amounts.
