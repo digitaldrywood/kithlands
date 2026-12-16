@@ -127,7 +127,7 @@ try {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   const start = await until((f) => f.attempt === 1, "drill");
-  assert.equal(start.level, 14);
+  assert.equal(start.level, 13);
   assert.deepEqual(
     start.party.map((p) => p[0]),
     ["alden", "rook", "mira"],
@@ -171,6 +171,23 @@ try {
   const again = await until((f) => f.attempt === 2, "retry");
   for (const key of ["party", "target", "bossHP", "level", "ready"])
     assert.deepEqual(again[key], start[key], key);
+  await until(
+    (f) => f.attempt === 2 && f.counter === "interrupt" && f.warning > 1,
+    "second opening",
+  );
+  await skill(5);
+  await until(
+    (f) =>
+      f.attempt === 2 &&
+      f.events.some(
+        ([a, k, t]) => a === "0" && k === "interrupt" && t === opening.target,
+      ),
+    "second Daze",
+  );
+  if (touch) await page.touchscreen.tap(72, 985);
+  else await page.keyboard.press("F8");
+  await page.waitForTimeout(400);
+  await shot("comparison");
   assert.deepEqual(readFileSync(save), original);
   assert.deepEqual(errors, []);
   console.log("PASS", flame.left, daze.left, release.bossHP);

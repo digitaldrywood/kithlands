@@ -73,5 +73,28 @@ func _run() -> void:
 		quit(1)
 		return
 	await _shot("timing")
+	var prior: String = game.shelf.drill.last_input
+	game.shelf.drill.retry.pressed.emit()
+	await scene_changed
+	while not current_scene or not current_scene.booted or not current_scene.shelf.drill:
+		await process_frame
+	game = current_scene
+	var drill = game.shelf.drill
+	if game.state.drill_attempt != 2 or drill.last_input or not drill.previous.text.ends_with(prior):
+		push_error("Retry did not separate the two attempts")
+		quit(1)
+		return
+	while not game.state.skills[4].get("counter", false):
+		await process_frame
+	game.order("interrupt")
+	while not game.state.get("events", []).any(func(e): return e.kind == "interrupt" and e.target == target):
+		await process_frame
+	game.shelf._open()
+	await create_timer(.35).timeout
+	if not drill.last_input or not drill.previous.text.ends_with(prior):
+		push_error("Second counter overwrote the previous attempt")
+		quit(1)
+		return
+	await _shot("comparison")
 	print("Black Flood passed, opening angle ", rad_to_deg(start), " degrees")
 	quit()

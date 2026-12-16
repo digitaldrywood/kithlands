@@ -4,6 +4,8 @@ extends Control
 const Folio := preload("res://folio.gd")
 var heading := Label.new()
 var timing := Label.new()
+var previous := Label.new()
+var last_input := ""
 var distance := Label.new()
 var reach := Label.new()
 var names: Array[Label] = []
@@ -59,12 +61,18 @@ func setup(shelf: Node) -> void:
 		health.append(value)
 	_label(distance, 157, 18, "", "b5eadc")
 	_label(reach, 191, 16, "", "fff1d6")
-	_label(timing, 237, 16, "Retry restores the original party and encounter.", "e2d4b9")
-	timing.clip_text = true
-	timing.position.x = 20
-	timing.size.x -= 40
-	timing.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_label(Label.new(), 261, 16, "Retry leaves your saved adventures untouched.", "e2d4b9")
+	_label(timing, 224, 16, "Use a highlighted counter during a warning.", "e2d4b9")
+	_label(previous, 248, 16, "Retry restores the party and encounter.", "c1d0da")
+	if get_tree().has_meta("previous_drill_input"):
+		var prior: String = get_tree().get_meta("previous_drill_input")
+		get_tree().remove_meta("previous_drill_input")
+		previous.text = "Previous input   ·   " + prior if prior else "No counter input last attempt"
+	for row in [timing, previous]:
+		row.clip_text = true
+		row.position.x = 20
+		row.size.x -= 40
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_label(Label.new(), 278, 15, "Practice leaves saved adventures untouched.", "e2d4b9")
 	var controls := [resume, options, retry]
 	for i in 3:
 		var button: Button = controls[i]
@@ -92,7 +100,8 @@ func record_input(id: String, hud: Node) -> void:
 	for skill in hud.skills:
 		if skill.id == id and skill.get("counter", false):
 			var clock := preload("res://field_action_bar.gd").countdown(remaining)
-			timing.text = "Last counter input    ·    %s    ·    %s s left" % [skill.name, clock]
+			last_input = "%s   ·   %s s left" % [skill.name, clock]
+			timing.text = "Latest input   ·   " + last_input
 			timing.add_theme_color_override("font_color", Color("89ead5"))
 			return
 
@@ -123,5 +132,6 @@ func refresh(frame: Dictionary) -> void:
 
 func _restart() -> void:
 	retry.disabled = true
+	get_tree().set_meta("previous_drill_input", last_input)
 	get_tree().set_meta("retry_drill", true)
 	get_tree().reload_current_scene()

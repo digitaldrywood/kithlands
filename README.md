@@ -132,8 +132,7 @@ next hit. The timer counts down to the hit. You can still take damage.
 If at least two heroes get caught, move out of the second circle. A red health bar with **Heal -30%**
 means the hero is wounded. [Compare all three responses](docs/proofs/expedition-wounds-xnB84o82/README.md).
 
-**Black Flood drill.command** puts you in charge of a level 14 party at
-the end of the third voyage. Wait for the Pilot's warning. Start Wildfire
+**Black Flood drill.command** starts at the end of the third voyage. Wait for the Pilot's warning. Start Wildfire
 with **3**, then press **5** while Rook is casting. Watch Alden interrupt
 the boss and Rook finish the spell. [See the experiment](docs/proofs/expedition-captain-jYrwE1SM/README.md)
 and try changing the order of the two actions. To find the rule in Go,
@@ -143,7 +142,7 @@ actions without replacing a teammate's spell.
 
 In any boss drill, press **F8** or tap **Drill** to pause and [check the
 party](docs/proofs/expedition-reprise-0S1ChHaj/touch.webp). **Retry fight** restores the original
-encounter, including health, equipment, position and the boss timer.
+encounter, including health, equipment, position and the boss timer. After a retry, compare the last highlighted counter you pressed in each attempt. The seconds show how much warning time remained when you pressed the skill. Watch the fight to see whether it landed.
 **Resume** keeps your current attempt. Practice fights and their settings live
 in memory until you close the server. The normal **Play** and **Practice**
 shortcuts still save adventures.

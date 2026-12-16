@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Compare counter inputs across retries
+
+[Native Metal](proofs/expedition-retry-uUUASk7W/native.webp), [Chrome keyboard](proofs/expedition-retry-uUUASk7W/browser.webp) and [portrait touch emulation](proofs/expedition-retry-uUUASk7W/touch.webp) show the last highlighted input of two attempts. Try Daze during Wildfire and then as soon as the warning appears. F8 shows the time remaining on each press. Only the previous attempt survives a retry. No timing information goes into saves.
+
+The current campaign reaches the Pilot at level 13 and finishes the voyage at 14. The briefing now describes the fight without promising a level. Across [28 scripted replays](proofs/expedition-retry-uUUASk7W/pilot.csv) of one opening, both counter rotations won with all seven profiles. Active skills without manual counters won three fights. Basic attacks lost all seven. None of the 28 trials triggered a follow-up. The full campaign encountered five. This does not establish human response times or outcomes on different gear rolls.
+
+Passed `KITHLANDS_PILOT_STUDY=1 KITHLANDS_PILOT_SAVE="$out/flood.json" go test . -run '^TestReturnVoyage$/^recover$' -count=1 -v` in server/cmd/mill_preview, `go test ./cmd/mill_preview -run '^Test(DrillReplay|CounterDuringChannel|WarningClock|WarningExpired|SingleWarningPress|CounterHint|ReckoningDrillSave)$' -count=1 -v` in server, `FIELD_PORT=20928 bash scripts/expedition.command build`, `node client/e2e/expedition-flood.mjs "$pkg" --desktop` and `--touch`. Both browser runs compared fixture bytes after retry. Native ran `godot --path godot --resolution 1280x720 --rendering-method forward_plus --rendering-driver metal --max-fps 60 --script "$PWD/scripts/field_flood_capture.gd"` with a separate drill server and fresh capture directory.
+
 ## December 16 · Fixed regional difficulty audit
 
 The [Classic zone list](https://warcraft.wiki.gg/wiki/Zones_by_level_%28Classic%29) shows overlapping level ranges. The [vanilla server reference](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) describes yellow enemies within two levels and the gray cutoff. The [quest XP reference](https://warcraft.wiki.gg/wiki/Experience_point) describes reduced returns for older work. Kithlands uses its own 15 levels, base awards, shared company progression and personal training. Candlefen, Hartwood, Sootscar and Cloudbreak have level 2, 4, 6 and 8 work respectively. Older saved summons retain their rolled level until defeated.
