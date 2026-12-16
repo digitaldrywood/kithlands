@@ -56,7 +56,7 @@ try {
   assert(Number(bound) > 0);
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: { width: 1280, height: 720 },
-    headless: false,
+    headless: !process.argv.includes("--headed"),
     hasTouch: true,
     ...(process.platform === "darwin"
       ? {

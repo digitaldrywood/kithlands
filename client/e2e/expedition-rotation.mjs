@@ -19,7 +19,7 @@ const browser = await chromium.launchPersistentContext(proof + "/profile", {
   viewport: portrait,
   hasTouch: true,
   isMobile: true,
-  headless: false,
+  headless: !process.argv.includes("--headed"),
   channel: "chrome",
 });
 try {

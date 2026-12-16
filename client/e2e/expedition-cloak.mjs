@@ -65,7 +65,7 @@ try {
   assert(Number(bound) > 0);
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: { width: 1280, height: 720 },
-    headless: process.argv.includes("--headless"),
+    headless: !process.argv.includes("--headed"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),

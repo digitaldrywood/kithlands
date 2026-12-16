@@ -54,7 +54,7 @@ async function capture(dir) {
       : { width: 1280, height: 720 },
     hasTouch: tablet,
     deviceScaleFactor: 1,
-    headless: false,
+    headless: !process.argv.includes("--headed"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),

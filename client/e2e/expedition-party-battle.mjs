@@ -141,7 +141,7 @@ try {
         ? { width: 740, height: 1120 }
         : { width: 840, height: 1020 }
       : { width: 1280, height: 720 },
-    headless: process.argv.includes("--headless"),
+    headless: !process.argv.includes("--headed"),
     hasTouch: portrait,
     ...(engine === chromium && process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }

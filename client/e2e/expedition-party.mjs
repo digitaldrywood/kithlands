@@ -82,7 +82,7 @@ try {
   const errors = [];
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: { width: 1280, height: 720 },
-    headless: process.argv.includes("--headless"),
+    headless: !process.argv.includes("--headed"),
     hasTouch: !process.argv.includes("--mouse"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
