@@ -171,7 +171,7 @@ func questRewardXP(hero, level, base int) int {
 		return 0
 	}
 	percent := max(10, 100-20*max(0, hero-level-5))
-	return max(1, (base*percent+50)/100)
+	return (base*percent + 99) / 100
 }
 
 func killXP(hero, level, base int) int {

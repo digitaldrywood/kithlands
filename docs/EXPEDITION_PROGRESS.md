@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Fractional quest payouts
+
+The [Classic server quest calculation](https://github.com/cmangos/mangos-classic/blob/master/src/game/Quests/QuestDef.cpp#L158-L190) rounds reduced XP up. A level 8 hero turning in a level 1 quest worth 12 XP now receives 8 instead of 7. Kithlands uses its own base rewards and level curve. Completed receipts remain unchanged.
+
+Passed `go test ./cmd/mill_preview -run '^Test(ReducedQuestXPRoundsUp|FixedDifficultyExperience|EveryJournalLevel|FixedWorldAcrossLevels)$' -count=1 -v`, `go vet ./cmd/mill_preview` and `make balance-sim`. The checks cover 86 journal entries and 178 patrols at levels 1 through 15.
+
 ## December 16 · A guardian kill survives the trip home
 
 [Metal](proofs/expedition-bell-AC7vYlK2/metal.webp) and [Chrome](proofs/expedition-bell-AC7vYlK2/chrome.webp) show the chapel bell before and after F. From the font, a solo Alden walked 132 m, survived three encounters with a low of 34% health and saved after Saltmaw. Chrome issued only use:brine_3. Alden stayed at (69, 160) while the tracker switched to Lio. The bell played two pitched voices on Metal.

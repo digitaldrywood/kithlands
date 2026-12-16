@@ -53,6 +53,18 @@ func TestFieldCurveMigration(t *testing.T) {
 	}
 }
 
+func TestReducedQuestXPRoundsUp(t *testing.T) {
+	for gap, want := range []int{12, 10, 8, 5, 3, 2, 2} {
+		hero := 6 + gap
+		if got := questRewardXP(hero, 1, 12); got != want {
+			t.Fatalf("level %d: got %d XP from 12, want %d", hero, got, want)
+		}
+		if got := questRewardXP(hero, 1, 0); got != 0 {
+			t.Fatalf("unexpected XP for unrewarded quest at level %d", hero)
+		}
+	}
+}
+
 func TestFixedDifficultyExperience(t *testing.T) {
 	for gap, want := range []int{100, 100, 100, 100, 100, 100, 80, 60, 40, 20, 10, 10} {
 		if got := questRewardXP(2+gap, 2, 100); got != want {
