@@ -168,6 +168,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		weather.surfaces.append(paving)
 		materials[id] = paving
 	weather.set_look(weather.current)
+	materials.Ground.set_shader_parameter("vale", true)
 	var soil := EARTH.instantiate()
 	add_child(soil)
 	for mesh in soil.find_children("*", "MeshInstance3D", true, false):
@@ -295,6 +296,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			place(kind, site.x, site.z - 0.46, 1, 0)
 	rng.seed = 507
 	woods()
+	_roadside(world.areas)
 	_riverbed()
 	settlements()
 	if world.has("vault"):
@@ -453,6 +455,53 @@ func woods() -> void:
 			continue
 		var kind: String = ["Tuft", "Fern", "Foxglove", "Litter"][rng.randi() % 4]
 		place(kind, x, z, rng.randf_range(0.33, 0.87), rng.randf() * TAU)
+
+
+func _roadside(areas: Array) -> void:
+	var verge := RandomNumberGenerator.new()
+	verge.seed = 3819
+	var lanes: Array[Rect2] = []
+	var widths := PackedFloat32Array()
+	for area in areas:
+		if area.has("story") or area.get("wild", false) or area.x >= 150:
+			continue
+		var half := Vector2(area.w, area.d) * .5
+		var origin := Vector2(area.x, area.z)
+		if half.x > half.y or minf(half.x, half.y) > 6.:
+			var road := Vector2(half.x, 1.94)
+			lanes.append(Rect2(origin - road, road * 2.))
+			widths.append(half.y)
+		if half.y > half.x or minf(half.x, half.y) > 6.:
+			var road := Vector2(1.94, half.y)
+			lanes.append(Rect2(origin - road, road * 2.))
+			widths.append(half.x)
+	for index in lanes.size():
+		var lane := lanes[index]
+		var center := lane.get_center()
+		var width := widths[index]
+		if width < 2.8 or center.x - center.y > 53.:
+			continue
+		var along_x := lane.size.x > lane.size.y
+		var length := maxf(lane.size.x, lane.size.y) * .5
+		var axis := Vector2.RIGHT if along_x else Vector2.DOWN
+		var across := Vector2.DOWN if along_x else Vector2.RIGHT
+		for i in int(length * 2.6):
+			var point := center + axis * verge.randf_range(-length, length)
+			var bend := .42 * sin(point.x * .5 if along_x else point.y * .47)
+			var bank := verge.randf_range(2.27, minf(3.3, width - .25)) - bend
+			point += across * bank * (-1. if i % 2 else 1.)
+			if absf(point.x) < 2.35 or contains(scatter, point) or contains(lanes, point):
+				continue
+			if absf(point.x + 34.) < 12. and absf(point.y) < 6.:
+				continue
+			if point.distance_squared_to(Vector2(_toll_site.x, _toll_site.z)) < 190.:
+				continue
+			var direction := verge.randf() * TAU
+			for j in verge.randi_range(2, 5):
+				var offset := Vector2.from_angle(direction + j * 2.4) * j * .19
+				var p := point + offset
+				var scale_factor := verge.randf_range(.46, 1.07) * (1. - .1 * j)
+				place("Tuft", p.x, p.y, scale_factor, direction + j)
 
 
 func _riverbed() -> void:

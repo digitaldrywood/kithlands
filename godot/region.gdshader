@@ -39,6 +39,7 @@ uniform float wind_strength = 1.0;
 uniform bool foliage;
 uniform bool timber;
 uniform bool ground;
+uniform bool vale;
 uniform vec2 toll;
 uniform bool pool;
 uniform bool lava;
@@ -391,7 +392,45 @@ void fragment(){
 		// the upland gravel on it obscures the sand and costs two taps.
 		vec4 relief=texture(moraine,p*.32);
 		float cover=0.;
-		// Vale meshes have no path UV. Follow the toll crossing in world space.
+		if(vale){
+			vec4 blade=texture(scatter,position.xz*.28+.018*stain);
+			vec4 gravel=texture(lithic,position.xz*1.17+.045*stain);
+			float track=COLOR.a*3.;
+			float soil=1.-smoothstep(.08,.46,position.y);
+			float verge=track+1.17*(stain-.5)+.57*(detail-.5)+.97*(blade.a-.56);
+			float green=smoothstep(.005,.046,COLOR.g-COLOR.b);
+			cover=smoothstep(1.21,2.25,verge)*soil*green;
+			float paving=1.-smoothstep(4.,6.,max(abs(position.x+34.)*.42,abs(position.z)));
+			float trail=soil*(1.-smoothstep(1.2,2.12,verge))*(1.-paving);
+			float rut=abs(track-.79+.26*(stain-.5)+.095*(detail-.5));
+			float groove=(1.-smoothstep(.039,.179,rut))*smoothstep(.16,.57,detail)*trail;
+			float lip=(1.-smoothstep(.0,.085,abs(rut-.158)))*trail;
+			float chips=(1.-cover)*(.44+.56*smoothstep(.68,1.84,track));
+			relief.rg+=(gravel.rg-.5)*.69*chips;
+			relief.b*=mix(1.,gravel.b,chips*.81);
+			relief=mix(relief,vec4(mix(blade.rg,relief.rg,.3),.92+.08*blade.a,.27+.45*blade.b),cover);
+			ALBEDO*=mix(vec3(1.),mix(vec3(.77,.82,.57),vec3(1.08,1.14,.91),blade.a),cover);
+			ALBEDO*=1.+.17*lip-.30*groove-.15*trail*sheen;
+			ROUGHNESS=mix(ROUGHNESS,gravel.a,.24*chips*(1.-sheen));
+			ROUGHNESS=mix(ROUGHNESS,.16,groove*damp);
+			SPECULAR+=groove*damp*.24;
+			if(damp>.84 && trail>0. && rut<.27){
+				float hollow=1.-smoothstep(.085,.215,rut+.07*(gravel.b-.65));
+				float water=hollow*trail*smoothstep(.84,1.,damp)*smoothstep(.5,.68,stain+.11*(detail-.5));
+				vec2 rain_uv=position.xz*2.2;
+				vec2 cell=floor(rain_uv);
+				float drop=fract(dot(cell,vec2(.347,.713)));
+				float age=fract(drop+TIME*1.47);
+				vec2 ripple=fract(rain_uv)-.5+.21*(fract(vec2(drop*7.,drop*11.))-.5);
+				float ring=length(ripple)-age*.36;
+				float wave=(1.-smoothstep(.014,.082,abs(ring)))*(1.-age)*smoothstep(0.,.12,age);
+				float sky=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+				relief=mix(relief,vec4(.5,.5,1.,.54)+vec4(ripple*wave,0.,0.),water);
+				ALBEDO=mix(ALBEDO,vec3(.062,.077,.089)*(.72+sky+.88*wave),water);
+				ROUGHNESS=mix(ROUGHNESS,.13,water);
+				SPECULAR=mix(SPECULAR,.57,water);
+			}
+		}
 		if(habitat==0 && toll.x!=0. && all(lessThan(abs(position.xz-toll+vec2(3.,0.)),vec2(16.5,12.)))){
 			vec2 lane=position.xz-toll;
 			vec2 lanes=abs(vec2(lane.x-4.-.17*sin(.65*lane.y),lane.y-.25*sin(.51*lane.x)));

@@ -269,6 +269,7 @@ Develop a reusable rendering and shader library covering:
 - [x] Macro and micro texture detail
 - [x] Triplanar mapping where appropriate
 - [x] Height and slope-based material transitions
+- [x] Check [Vale roadside growth, wheel tracks and rain pools](EXPEDITION_PROGRESS.md#december-16--vale-wheel-tracks) on Metal and in Chrome. Verify distances survive terrain export.
 - [ ] Wetness, weathering, erosion and surface accumulation · [Shell grit and cool ash pockets](proofs/expedition-kiln-8nIMRtfA/README.md) inspected in both benchmarks. [Ashfall kiln](proofs/expedition-kiln-hHPq2mw9/README.md) checked on Metal and Chrome. Other regions remain open.
 - [x] Dynamic lighting
 - [ ] Selective bloom and emissive materials · [Depth-tested bridge halos](proofs/expedition-lights-g714VZux/README.md) verified in both benchmarks. Other sources need review.

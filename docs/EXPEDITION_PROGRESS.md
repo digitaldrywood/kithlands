@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Vale wheel tracks
+
+Compare the [previous roads](#december-16--signs-of-a-lost-shipment) with Barley ford on [Mac](proofs/expedition-cartways-emKlnkrN/mac-barley_ford.webp) and [Chrome](proofs/expedition-cartways-emKlnkrN/web-barley_ford.webp), Quarry road on [Mac](proofs/expedition-cartways-emKlnkrN/mac-quarry_road.webp) and [Chrome](proofs/expedition-cartways-emKlnkrN/web-quarry_road.webp), and Reed bend on [Mac](proofs/expedition-cartways-emKlnkrN/mac-reed_bend.webp) and [Chrome](proofs/expedition-cartways-emKlnkrN/web-reed_bend.webp). The road distance travels in the fourth vertex color channel. The worn earth and raised grass use the existing stone and turf maps. In the rain preview on [Mac](proofs/expedition-cartways-emKlnkrN/mac-wet.webp) and [Chrome](proofs/expedition-cartways-emKlnkrN/web-wet.webp), look for broken stretches of water collected in the ruts. The reflection is a view-dependent approximation. Chrome has deeper shadows, especially in the quarry.
+
+Ran python3 scripts/rebuild_field_art.py --only region with Blender 4.2.2. All three files matched. Compared with 49942784 the terrain GLB shrank by 405,712 bytes as Blender wrote four normalized 16-bit color components instead of three floats. Position, normal and index buffers matched byte for byte. FIELD_PORT=21027 bash scripts/expedition.command build produced a 12,682,048 byte region pack (+39,286) and 11,573,832 byte main pack (+3,824). No additional terrain textures.
+
+Ran field_scene_test.gd with the exported main pack and matching web packs directory. All 46 scenes loaded. The 64 tiles contained 201,600 triangles, 2,441 samples within the wheel bands and 5,517 along the shoulders. Ran field_ground_weather_test.gd and field_road_test.gd on source and export. The latter used shared/field_wilderness.json and the archive from world_index.json. Passing the directory instead of the archive now fails immediately.
+
 ## December 16 · Homeland training previews
 
 A level 10 Alden replayed two level 1 turn-ins with a level 15 company. [Kit on Mac](proofs/expedition-home-training-Gf40LSjp/mac-kit.webp) and [Kit on Chrome](proofs/expedition-home-training-Gf40LSjp/web-kit-offer.webp) showed 5 training XP and 3 company XP. The [paid receipt](proofs/expedition-home-training-Gf40LSjp/web-kit-paid.webp) kept the same values after selecting gloves. [Bren on Mac](proofs/expedition-home-training-Gf40LSjp/mac-bren.webp) and [Bren on Chrome](proofs/expedition-home-training-Gf40LSjp/web-bren-offer.webp) showed 2 and 1. The Chrome test checked both paid values in Recent rewards after [claiming the flax](proofs/expedition-home-training-Gf40LSjp/web-bren-paid.webp).

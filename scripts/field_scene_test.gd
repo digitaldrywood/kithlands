@@ -72,16 +72,27 @@ func _initialize() -> void:
 		var parts := model.find_children("*", "MeshInstance3D", true, false)
 		_check(not parts.is_empty(), "Empty model " + file)
 		var triangles := 0
+		var wheel_tracks := 0
+		var shoulders := 0
 		for part: MeshInstance3D in parts:
 			if part.mesh == null:
 				_check(false, "Missing mesh in " + file)
 				continue
 			for i in part.mesh.get_surface_count():
 				_check(part.mesh.surface_get_array_len(i) > 0, "Empty surface in " + file)
+				if file.ends_with("valley_tiles.scn"):
+					var colors: PackedColorArray = part.mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]
+					for tint in colors:
+						if tint.a >= .22 and tint.a <= .31:
+							wheel_tracks += 1
+						elif tint.a >= .71 and tint.a <= .92:
+							shoulders += 1
 				triangles += part.mesh.surface_get_array_index_len(i) / 3
 				surfaces += 1
 		if file.ends_with("valley_tiles.scn"):
 			_check(parts.size() == 64 and triangles == 201600, "Valley geometry changed")
+			_check(wheel_tracks > 500 and shoulders > 500, "Lost Vale road distances")
+			print("Vale samples in ruts ", wheel_tracks, " and verges ", shoulders)
 		model.free()
 	print("Decoded ", files.size(), " scenes, ", surfaces, " surfaces in ",
 		Time.get_ticks_msec() - start, " ms. Failures ", failures)

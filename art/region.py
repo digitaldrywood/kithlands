@@ -78,6 +78,8 @@ def make_mesh(name, coords, faces, colors):
     color.layer_name = "Color"
     bsdf = tree.nodes.get("Principled BSDF")
     tree.links.new(color.outputs[0], bsdf.inputs["Base Color"])
+    if name == "Terrain":
+        tree.links.new(color.outputs["Alpha"], bsdf.inputs["Alpha"])
     bsdf.inputs["Roughness"].default_value = 0.85
     bsdf.inputs["Metallic"].default_value = 0
     mat.use_backface_culling = False
@@ -1026,6 +1028,7 @@ def ground():
     )
     land = mix(land, np.array(rgb("353d3d")), np.clip(dist * 0.48 + 0.45, 0, 1))
     land[:, :, :3] *= rng_grid.uniform(0.9, 1.12, x.shape)[:, :, None]
+    land[:, :, 3] = np.clip(road / 3.0, 0, 1)
     points = np.stack((x, -z, height), axis=-1).reshape(-1, 3)
     n = x.shape[1]
     faces = [(k, k + n, k + n + 1, k + 1) for k in range(x.size - n) if k % n != n - 1]
