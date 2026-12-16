@@ -1,0 +1,105 @@
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestContractTurnIn(t *testing.T) {
+	book := fresh(t).contractBook
+	if len(book) != 9 {
+		t.Fatalf("expected nine homelands, got %d", len(book))
+	}
+	for i, d := range book {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			tier := 1 + i%3
+			key := "contract:" + d.ID
+			f.questItem(key, tier-1)
+			f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+			pulse(f, fieldCommand{Action: key})
+			if f.Contract == nil || f.Contract.Tier != tier {
+				t.Fatal("contract not started")
+			}
+			claim := fieldCommand{Action: "reply:contract:claim"}
+			site := f.place(f.story(d.ID).stepID(-2))
+			gold, xp, count := f.Gold, f.Progress.XP, len(f.Equipment)
+			unpaid := func() {
+				t.Helper()
+				if f.Gold != gold || f.Progress.XP != xp || len(f.Equipment) != count || f.Marks[key] != tier-1 {
+					t.Fatal("contract paid before confirmation")
+				}
+			}
+			f.warp(site.point)
+			talk := fieldCommand{Action: "use:" + site.ID}
+			pulse(f, talk)
+			pulse(f, claim)
+			unpaid()
+			if f.Contract == nil || f.Contract.Ready {
+				t.Fatal("premature completion")
+			}
+			f.Contract.Index = len(d.Stages) - 1
+			end := f.contractGoal()
+			f.warp(end.point)
+			f.nextContractStage()
+			if f.Contract == nil || !f.Contract.Ready || f.Contract.Index != len(d.Stages)-1 || f.anchor() != end.point || f.contractGoal().ID != site.ID || !f.remoteQuestAction(talk.Action) {
+				t.Fatal("last stage should direct the party to the resident without travel")
+			}
+			pulse(f, claim)
+			unpaid()
+			path := filepath.Join(t.TempDir(), "return.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			gate := f.place(f.story(d.ID).stepID(-1))
+			f.warp(gate.point)
+			pulse(f, fieldCommand{Action: "use:" + gate.ID})
+			if f.Contract == nil || !f.Contract.Ready || f.anchor() != gate.point || !strings.Contains(f.Progress.Message, f.story(d.ID).Resident) {
+				t.Fatal("ordinary exit lost an unclaimed reward")
+			}
+			unpaid()
+			pulse(f, fieldCommand{Action: "contract:leave"})
+			if f.Contract != nil || f.anchor() != f.rules.Spawn {
+				t.Fatal("could not abandon")
+			}
+			unpaid()
+			var err error
+			f, err = testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if f.Contract == nil || !f.Contract.Ready || f.contractGoal().ID != site.ID || f.anchor() != end.point {
+				t.Fatal("lost return on reload")
+			}
+			f.warp(site.point)
+			pulse(f, claim)
+			unpaid()
+			card := pulse(f, talk).Council
+			if card == nil || card.Errand == nil || card.Errand.Status != "ready" || card.Name != f.story(d.ID).Resident {
+				t.Fatalf("missing resident offer %+v", card)
+			}
+			wantXP := []int{7, 29, 60}[tier-1]
+			_, wantGold, quality := f.contractReward(d, tier)
+			prize := f.heroPrize(d.ID, d.Relic)
+			offer := card.Errand
+			if offer.Level != contractLevel(tier) || offer.XP != wantXP || offer.Gold != wantGold || !strings.Contains(offer.Item, prize.Name) || offer.Icon != prize.Icon {
+				t.Fatalf("incorrect preview %+v for %s", offer, prize.Name)
+			}
+			f.Members[f.Leader] = end.point
+			pulse(f, claim)
+			unpaid()
+			f.warp(site.point)
+			pulse(f, talk)
+			pulse(f, claim)
+			pulse(f, claim)
+			if f.Contract != nil || f.anchor() != f.rules.Spawn || f.Marks[key] != tier || f.Progress.XP != xp+wantXP || f.Gold != gold+wantGold || len(f.Equipment) != count+1 {
+				t.Fatal("claim must pay once and return to camp")
+			}
+			gear := f.Equipment[count]
+			if gear.Level != offer.Level || gear.TemplateID != prize.ID || gear.Rarity != f.economy.Rarities[min(quality, len(f.economy.Rarities)-1)] {
+				t.Fatalf("unexpected reward %s level %d %s", gear.TemplateID, gear.Level, gear.Rarity)
+			}
+		})
+	}
+}

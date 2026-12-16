@@ -1250,7 +1250,7 @@ func _leave_mission() -> void:
 	elif state.get("frontier") and state.frontier.active:
 		_alternate("frontier:leave", "Back to camp")
 	elif state.get("contract_id", ""):
-		_alternate("contract:leave", "Leave contract")
+		_alternate("contract:leave", "Abandon contract")
 	else:
 		_alternate("story:leave", "Leave story")
 
@@ -1271,7 +1271,7 @@ func _contract_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if _story():
 		_leave_mission()
 		return
-	_action("contract:" + e.id, "Begin contract", e.available and state.get("can_swap", false))
+	_action("contract:" + e.id, "Accept & travel", e.available and state.get("can_swap", false))
 
 
 func _heritage(hero: Dictionary, lines: PackedStringArray) -> void:
@@ -1287,6 +1287,8 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("[color=#f3ce87]" + story.objective + "[/color]   " + str(story.progress))
 	if not state.get("contract_id", ""):
 		lines.append("You keep your progress if you leave.")
+	else:
+		lines.append("Abandoning the contract forfeits its reward.")
 	FELLOW.describe(state, lines)
 	HOUSE.describe(state, lines)
 	for hero in _array("roster"):

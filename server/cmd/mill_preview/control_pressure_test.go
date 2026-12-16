@@ -70,6 +70,8 @@ func TestControlPressure(t *testing.T) {
 							p.fight()
 						} else if p.v.Combat || f.pending != "" || p.v.Remaining > 0 || f.Contract != nil && f.Contract.Delay > 0 {
 							p.turn("")
+						} else if f.Contract != nil && f.Contract.Ready {
+							p.input(contractTurnIn(t, f, p.v))
 						} else {
 							p.turn(p.v.Story.Action)
 						}

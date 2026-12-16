@@ -1,5 +1,6 @@
 [
   {"id":"alden","name":"The cracked sluice","description":"A split timber has drawn a colony to the mill. Hold the wheel while the millers brace it.","relic":"bracken",
+   "thanks":"That pin of yours held when we raised the sluice. I’ve got flour on my ferry again.",
    "guardian":{"warning":"The Duchess slows the back rank. Spread out before her cry.","effect":{"farthest":true,"delay":0.55,"mana":0,"leech":0},
      "phases":[
        {"name":"Roostfall","threshold":100,"radius":2.2,"windup":2.09,"interval":2.04,"frequency":3,"power":0},
@@ -12,6 +13,7 @@
     {"room":3,"objective":"Hunt the rot feeder","kind":"slime","partner":"bat"},
     {"room":4,"objective":"Silence the colony","kind":"bat","elite":"The Rafter Duchess","livery":"994879"}]},
   {"id":"rook","name":"A fire without light","description":"Kiln newts have taken the orchard’s last embers. Follow their tracks through the cold ash.","relic":"starfall",
+   "thanks":"The coals you saved are hot enough to bake apples. We’ll bury the first one under the new hearth.",
    "guardian":{"warning":"The Collector drains mana from the front line. Save a guard for Quench.","effect":{"farthest":false,"delay":0,"mana":15,"leech":0},
      "phases":[
        {"name":"Ash rake","threshold":100,"radius":2.6,"windup":2.21,"interval":2.16,"frequency":3,"power":0},
@@ -24,6 +26,7 @@
     {"room":2,"objective":"Defend the new orchard","kind":"slime","waves":3},
     {"room":4,"objective":"Face the Cinder Collector","kind":"goblin","elite":"Cinder Collector","livery":"bf4925"}]},
   {"id":"mira","name":"The bitter spring","description":"A blue film has spread across the pools. Carry clean water back before the roots wither.","relic":"lantern",
+   "thanks":"Hear that low note under my voice? The spring you cleared is singing all the way down to the roots.",
    "guardian":{"warning":"The Bloom Eater heals on unguarded hits. Step off the roots.","effect":{"farthest":false,"delay":0,"mana":0,"leech":2},
      "phases":[
        {"name":"Root hunger","threshold":100,"radius":2.0,"windup":2.02,"interval":1.97,"frequency":3,"power":0},
@@ -36,6 +39,7 @@
     {"room":1,"objective":"Defend the fountain","kind":"bat","partner":"slime","waves":2},
     {"room":4,"objective":"Restore the spring","seconds":3}]},
   {"id":"brin","name":"Fault beneath the pass","description":"Cries echo through the quarry wall. Secure both exits and pull the trapped miners to safety.","relic":"stonecut",
+   "thanks":"I cut a notch for every miner who went down. Every last one rode your cage back up. Pull up a chair.",
    "guardian":{"warning":"The Foreman slows attacks. Interrupt the wide Cave-in.","effect":{"farthest":false,"delay":0.82,"mana":0,"leech":0},
      "phases":[
        {"name":"Shift bell","threshold":100,"radius":2.85,"windup":2.29,"interval":2.24,"frequency":3,"power":0},
@@ -48,6 +52,7 @@
     {"room":4,"objective":"Defeat the quarry tyrant","kind":"goblin","elite":"The Brass Foreman","livery":"edb649"},
     {"room":0,"objective":"Count the survivors","seconds":2}]},
   {"id":"kest","name":"The missing nest","description":"The new fledglings are gone. Rescue them from the pack stalking the high pines.","relic":"night",
+   "thanks":"The smallest chick you brought back just tore a hole in my glove. Fine strong beak on that one.",
    "guardian":{"warning":"The Runner feeds on whoever strays furthest. Move after the mark appears.","effect":{"farthest":true,"delay":0,"mana":0,"leech":1},
      "phases":[
        {"name":"Pale track","threshold":100,"radius":1.9,"windup":1.99,"interval":1.94,"frequency":3,"power":0},
@@ -60,6 +65,7 @@
     {"room":1,"objective":"Protect the rescued hatchlings","kind":"wolf","partner":"wolf"},
     {"room":0,"objective":"Return the chicks to the keeper","seconds":2}]},
   {"id":"fenn","name":"The antidote ledger","description":"Recover the lost formula before the fumes reach the village.","relic":"feather",
+   "thanks":"Your last dose cleared the fumes. I’ve etched the formula into the glass this time. Let’s see a mantis steal that.",
    "guardian":{"warning":"The Heart drains mana at the back. Draw the tide away from the party.","effect":{"farthest":true,"delay":0,"mana":13,"leech":0},
      "phases":[
        {"name":"Solvent","threshold":100,"radius":2.1,"windup":2.05,"interval":2.0,"frequency":3,"power":0},
@@ -72,6 +78,7 @@
     {"room":0,"objective":"Distill a counteragent","seconds":3},
     {"room":4,"objective":"Neutralize the last spill","kind":"slime","elite":"Quicksilver Heart","livery":"91cae9"}]},
   {"id":"vara","name":"Bells in the mist","description":"A smuggler’s bell calls a new watch to the ruins. Strike before they close the pass.","relic":"shard",
+   "thanks":"I checked the cargo you brought back. Even the customs seal was stolen. I’ll enjoy writing that report.",
    "guardian":{"warning":"The Mask steals time and mana from distant heroes. Leave room to dodge.","effect":{"farthest":true,"delay":0.42,"mana":8,"leech":0},
      "phases":[
        {"name":"False step","threshold":100,"radius":2.45,"windup":2.17,"interval":2.12,"frequency":3,"power":0},
@@ -84,6 +91,7 @@
     {"room":1,"objective":"Repel the returning watch","kind":"bat","partner":"goblin","waves":2},
     {"room":0,"objective":"Return the cargo","seconds":2}]},
   {"id":"oren","name":"A moonless fen","description":"The reeds have fallen silent. Carry a lantern through the marsh and drive away the shadows.","relic":"linden",
+   "thanks":"I steered home by your lantern. Halfway through the shallows I heard the reeds whistle again.",
    "guardian":{"warning":"The Hollow Moon steals life and mana. Guard the group or leave its roots.","effect":{"farthest":false,"delay":0,"mana":6,"leech":1},
      "phases":[
        {"name":"Pale sap","threshold":100,"radius":2.3,"windup":2.12,"interval":2.07,"frequency":3,"power":0},
@@ -96,6 +104,7 @@
     {"room":4,"objective":"Scatter the shadows","kind":"wolf","partner":"bat"},
     {"room":1,"objective":"Hang the lantern","seconds":3}]},
   {"id":"sol","name":"The last vigil","description":"The monastery’s fire has dimmed. Find the pilgrims and escort them through the last watch.","relic":"sunrise",
+   "thanks":"The last pilgrim is asleep by the fire you lit. I’ll keep the next watch. Rest your feet.",
    "guardian":{"warning":"The Sentinel slows the front line and feeds on unguarded hits. Interrupt Sunless hour.","effect":{"farthest":false,"delay":0.36,"mana":0,"leech":1},
      "phases":[
        {"name":"Evening toll","threshold":100,"radius":2.75,"windup":2.26,"interval":2.21,"frequency":3,"power":0},

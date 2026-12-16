@@ -137,6 +137,14 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 			return option{}, false
 		}
 		opt := option{ID: site.ID, Label: site.Name}
+		if f.Contract != nil && f.Contract.Ready && step == "-1" {
+			opt.Label = "Reward pending"
+			return opt, true
+		}
+		if f.Contract != nil && f.Contract.Ready && step == "-2" {
+			opt.Label = "Turn in contract"
+			return opt, true
+		}
 		if step == "-1" || step == "-2" {
 			return opt, true
 		}

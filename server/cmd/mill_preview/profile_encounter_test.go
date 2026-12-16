@@ -173,6 +173,7 @@ func TestGuardianSwaps(t *testing.T) {
 			cooldown[id] = remaining
 		}
 	}
+	claimGuardianVictory(t, f)
 	t.Logf("changes=%d handoffs=%d midcast=%d uses=%d elapsed=%.1f hp=%v clears=%d", changes, swaps, paid, casts, f.Elapsed, f.Progress.HP, f.Marks["contract:alden"])
 	if changes < 5 || swaps < 8 || paid < 1 || casts < 5 || f.Marks["contract:alden"] < 3 {
 		t.Fatal("incomplete guardian fight", f.Progress.Message)

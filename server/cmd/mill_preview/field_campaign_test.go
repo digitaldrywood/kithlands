@@ -300,6 +300,8 @@ func (c *campaign) attemptMission(kind, id string) bool {
 			c.fight()
 		case c.f.pending != "" || c.v.Remaining > 0 || c.f.Contract != nil && c.f.Contract.Delay > 0:
 			c.turn("")
+		case c.f.Contract != nil && c.f.Contract.Ready:
+			c.input(contractTurnIn(c.t, c.f, c.v))
 		case c.v.Trial != nil:
 			c.turn(c.v.Trial.Serial + "guide")
 		default:

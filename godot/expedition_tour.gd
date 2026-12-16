@@ -959,7 +959,9 @@ func return_contract(hero: String) -> bool:
 		var stage: String = (
 			frame.story.progress.replace(" / ", "-").replace(" • Wave ", "w").replace("/", "-")
 		)
-		if frame.combat:
+		if game.council.visible and frame.get("council") and frame.council.replies.any(func(r): return r.id == "contract:claim"):
+			await key(KEY_ENTER)
+		elif frame.combat:
 			if not seen.has(stage + "fight"):
 				seen[stage + "fight"] = true
 				await shot(label + "-" + stage + "-fight")
@@ -968,9 +970,11 @@ func return_contract(hero: String) -> bool:
 			if not seen.has(stage):
 				seen[stage] = true
 				await shot(label + "-" + stage)
+			if frame.nearby.any(func(option): return "use:" + option.id == frame.story.action):
 				game.order(frame.story.action)
-			elif tick % 5 == 0:
-				game.order(frame.story.action)
+			elif tick % 5 == 0 and not game.council.visible:
+				var site: Dictionary = game.sites[frame.story.action.trim_prefix("use:")]
+				game.navigate(Vector2(site.x, site.z))
 		await pause(.4)
 	return false
 

@@ -147,6 +147,9 @@ func TestResonanceTactics(t *testing.T) {
 			}
 		}
 		c.report(strategy)
+		if active {
+			claimGuardianVictory(t, f)
+		}
 		if strategy == "wedge" {
 			clustered = c.aftershocks
 		}

@@ -37,6 +37,41 @@ func runContract(t *testing.T, d contractDef, tier int) {
 	playContract(t, contractParty(t, d.ID), d, tier)
 }
 
+func contractTurnIn(t *testing.T, f *fieldSession, v fieldFrame) fieldCommand {
+	t.Helper()
+	host := f.place(f.story(f.Contract.ID).stepID(-2))
+	if f.contractGoal().ID != host.ID || v.Story.Action != "use:"+host.ID {
+		t.Fatalf("expected return to %s, got %s", host.ID, v.Story.Action)
+	}
+	if !f.near(host) {
+		return fieldCommand{Go: len(f.path) == 0, point: host.point}
+	}
+	if v.Council == nil {
+		return fieldCommand{Action: v.Story.Action}
+	}
+	for _, reply := range v.Council.Replies {
+		if reply.ID == "contract:claim" {
+			return fieldCommand{Action: "reply:" + reply.ID}
+		}
+	}
+	t.Fatal("missing contract turn-in")
+	return fieldCommand{}
+}
+
+func claimGuardianVictory(t *testing.T, f *fieldSession) {
+	t.Helper()
+	if f.Contract == nil || !f.Contract.Ready || f.Marks["contract:alden"] != 2 {
+		t.Fatal("guardian defeat should leave a pending third reward", f.Progress.Message)
+	}
+	v := f.frame(false)
+	for tick := 0; f.Contract != nil && tick < 900; tick++ {
+		v = pulse(f, contractTurnIn(t, f, v))
+	}
+	if f.Contract != nil {
+		t.Fatal("guardian turn-in stalled", f.Progress.Message)
+	}
+}
+
 func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
 	t.Helper()
 	if tier > 1 {
@@ -94,6 +129,8 @@ func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
 					cmd.Action = "spark"
 				}
 			}
+		} else if f.Contract.Ready {
+			cmd = contractTurnIn(t, f, v)
 		} else if f.pending == "" && f.Contract.Channel == 0 && f.Contract.Wave == 0 {
 			cmd.Action = v.Story.Action
 		}

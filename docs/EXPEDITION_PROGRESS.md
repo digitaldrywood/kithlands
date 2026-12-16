@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Returning to the contract giver
+
+[Kingfisher Weir on Mac and Ashfall Orchard in Chrome](proofs/expedition-contracts-dmRgIaHI/return.webp) show the resident, reward and payment. [Briarwell Garden on portrait Chrome](proofs/expedition-contracts-dmRgIaHI/touch.webp) uses taps for both dialogue and claim. [Sol’s gate](proofs/expedition-contracts-dmRgIaHI/gate.webp) points back to the speaker when a reward is pending. These screen checks start from prepared saves at the end of the contract.
+
+[The High Pines tracker check](proofs/expedition-contracts-dmRgIaHI/tracker.webp) starts at the final objective in a prepared save. Clicking the tracker opened the map without moving the leader or creating a path. A separate movement command brought the trio to Roost mother Sen. Closing and reopening the dialogue left the reward available. The seed 2048 grand campaign passed all three contract tiers with 45 saves throughout the journey.
+
+TestContractTurnIn covers nine residents, three tiers, saved progress, explicit abandonment, remote and repeated claims, XP and equipment. TestLootChampionReturnsToCamp checks champion drops at the fight and carries unclaimed loot to camp. TestGuardianSwaps and TestResonanceTactics now require the party to return before checking the clear count.
+
 ## December 15 · Senn’s rescue
 
 [Mac and Chrome](proofs/expedition-lift-oKZczAGZ/lift.webp) show the level-eight offer, the accepted quest at the surface and the arrival at the Pilot House. [Portrait Chrome](proofs/expedition-lift-oKZczAGZ/touch.webp) also shows the declined state. TestNinthLockOffer covers the reward preview, remote and repeated replies, saving at the surface and re-entry. TestNinthLockParty covers ordinary and regrouped rescues.

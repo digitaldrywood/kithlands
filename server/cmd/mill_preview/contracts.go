@@ -22,9 +22,9 @@ type contractGuardian struct {
 }
 
 type contractDef struct {
-	Guardian                     contractGuardian
-	ID, Name, Description, Relic string
-	Stages                       []contractStage
+	Guardian                             contractGuardian
+	ID, Name, Description, Relic, Thanks string
+	Stages                               []contractStage
 }
 type contractCard struct {
 	ID          string `json:"id"`
@@ -46,6 +46,7 @@ type contractView struct {
 // The party revisits a completed origin. Its original patrols are suspended
 // and restored on exit, even when a session resumes in the middle of a wave.
 type contractRun struct {
+	Ready             bool
 	ID                string
 	Tier, Index, Wave int
 	Backup            [2]foeState
@@ -68,7 +69,7 @@ func (f *fieldSession) initContracts(dir string) error {
 	casts := map[string]bool{}
 	for _, d := range f.contractBook {
 		hero := f.hero(d.ID)
-		if seen[d.ID] || hero.ID == "" || len(d.Stages) == 0 || !slices.ContainsFunc(f.economy.Equipment, func(m fieldItem) bool { return m.ID == d.Relic && m.Role == hero.Role }) {
+		if seen[d.ID] || hero.ID == "" || d.Thanks == "" || len(d.Stages) == 0 || !slices.ContainsFunc(f.economy.Equipment, func(m fieldItem) bool { return m.ID == d.Relic && m.Role == hero.Role }) {
 			return fmt.Errorf("invalid contract %q", d.ID)
 		}
 		seen[d.ID] = true
@@ -113,6 +114,9 @@ func (f *fieldSession) contract(id string) contractDef {
 	return contractDef{}
 }
 func (f *fieldSession) contractStage() contractStage {
+	if f.Contract.Ready {
+		return contractStage{Room: -2, Objective: "Return to " + f.story(f.Contract.ID).Resident}
+	}
 	return f.accordStage(f.contract(f.Contract.ID).Stages[f.Contract.Index])
 }
 func (f *fieldSession) contractGoal() fieldSite {
@@ -140,6 +144,9 @@ func (f *fieldSession) validateContract(s *expedition) error {
 	d := f.contract(c.ID)
 	if s.Home != nil || s.Progress.Size != 3 || c.Index < 0 || c.Index >= len(d.Stages) || c.Tier < 1 || c.Tier > 3 {
 		return errors.New("invalid active contract")
+	}
+	if c.Ready && (c.Index != len(d.Stages)-1 || c.Wave != 0 || c.Delay != 0 || c.Channel != 0) {
+		return errors.New("invalid contract turn-in")
 	}
 	for j, e := range c.Backup {
 		if e.ID != f.story(c.ID).stepID(1+2*j) || !slices.ContainsFunc(s.Foes, func(a foeState) bool { return a.ID == e.ID && f.rules.Foes[a.Kind].HP > 0 }) {
@@ -209,6 +216,14 @@ func (f *fieldSession) leaveContract(won bool) {
 		return
 	}
 	for i, e := range f.contractEnemies() {
+		if won && e.LootID != "" {
+			for j := range f.Drops {
+				if f.Drops[j].ID == e.LootID {
+					f.Drops[j].point = f.rules.Spawn.add(point{1, 0})
+					break
+				}
+			}
+		}
 		*e = c.Backup[i]
 	}
 	f.Contract = nil
@@ -240,13 +255,31 @@ func (f *fieldSession) nextContractStage() {
 	c.Wave = 0
 	c.Channel = 0
 	c.Delay = 0
-	c.Index++
-	if c.Index >= len(f.contract(c.ID).Stages) {
-		f.leaveContract(true)
-		return
+	if c.Index+1 >= len(f.contract(c.ID).Stages) {
+		c.Ready = true
+	} else {
+		c.Index++
 	}
 	f.Progress.Message = f.contractStage().Objective
 	f.dirty = true
+}
+
+func (f *fieldSession) contractCard() *councilCard {
+	c := f.Contract
+	if c == nil || !c.Ready || f.meeting.contract != c.ID || f.inBattle() || !f.near(f.contractGoal()) {
+		return nil
+	}
+	d := f.contract(c.ID)
+	xp, gold, quality := f.contractReward(d, c.Tier)
+	prize := f.heroPrize(c.ID, d.Relic)
+	count := len(d.Stages)
+	details := &errandDetails{Status: "ready", Level: contractLevel(c.Tier), Count: count, Goal: count, XP: xp, Gold: gold, Item: f.economy.Rarities[min(quality, len(f.economy.Rarities)-1)] + " " + prize.Name, Icon: prize.Icon, Quantity: 1}
+	for _, gift := range []string{f.watchSupplies(c.ID), f.fellowGift(c.ID)} {
+		if gift != "" {
+			details.Bonus += f.material(gift).Name + " ×1  "
+		}
+	}
+	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: f.story(c.ID).Resident, Clue: d.Thanks, Question: "Collect your reward and return to camp.", Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}}}
 }
 
 func (f *fieldSession) contractSite(s fieldSite) bool {
@@ -254,10 +287,19 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 		return false
 	}
 	if d := f.story(f.Contract.ID); s.ID == d.stepID(-2) {
-		f.Progress.Message = d.Resident + " • " + d.Greeting
+		if f.Contract.Ready && f.near(s) {
+			f.meeting = questMeeting{contract: f.Contract.ID}
+			f.events = append(f.events, fieldEvent{Kind: "council", Target: s.ID})
+		} else {
+			f.Progress.Message = d.Resident + " • " + d.Greeting
+		}
 		return true
 	}
 	if s.ID == f.story(f.Contract.ID).stepID(-1) {
+		if f.Contract.Ready {
+			f.Progress.Message = f.contractStage().Objective + " to collect your reward."
+			return true
+		}
 		f.contractAction("leave")
 		return true
 	}
@@ -320,24 +362,13 @@ func (f *fieldSession) contractKill(e *foeState) {
 		c.Delay = 2.5
 		f.Progress.Message = "Reinforcements approaching!"
 	} else {
-		// Completion restores the patrol in place and warps the party away.
-		// Bring only this champion's unclaimed drop along, still unopened.
-		dropID := e.LootID
 		f.nextContractStage()
-		if f.Contract == nil && dropID != "" {
-			for i := range f.Drops {
-				if f.Drops[i].ID == dropID {
-					f.Drops[i].point = f.anchor().add(point{1, 0})
-					break
-				}
-			}
-		}
 	}
 	f.dirty = true
 }
 func (f *fieldSession) contractTick(dt float64) {
 	c := f.Contract
-	if c == nil {
+	if c == nil || c.Ready {
 		return
 	}
 	if c.Delay > 0 {
@@ -366,7 +397,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		d := f.contract(c.ID)
 		stage := f.contractStage()
 		goal := f.contractGoal()
-		if f.helpedStage(d.Stages[c.Index]) {
+		if !c.Ready && f.helpedStage(d.Stages[c.Index]) {
 			f.envoy(f.story(d.ID), v, goal)
 		}
 		progress := fmt.Sprintf("%d / %d", c.Index, len(d.Stages))
@@ -375,6 +406,10 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		}
 		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning, Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
+		if c.Ready {
+			v.Story.Description = "Collect your reward and return to camp."
+			v.Story.Progress = fmt.Sprintf("%d / %d", len(d.Stages), len(d.Stages))
+		}
 		if stage.Elite != "" {
 			v.Story.Description = d.Guardian.Warning
 		}

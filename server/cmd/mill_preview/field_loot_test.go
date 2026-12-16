@@ -489,8 +489,21 @@ func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
 			f.hit(e, tank, e.HP, "link")
 		}
 	}
-	if f.Contract != nil || f.anchor() != f.rules.Spawn {
-		t.Fatal("expected automatic return to camp")
+	if f.Contract == nil || !f.Contract.Ready || f.anchor() == f.rules.Spawn {
+		t.Fatal("expected to stay at the champion until turn-in")
+	}
+	if !auto && (len(f.Drops) != 1 || !f.inReach(f.Drops[0].point)) {
+		t.Fatal("missing champion drop at the kill site")
+	}
+	v := f.frame(false)
+	for range 550 {
+		if f.Contract == nil {
+			break
+		}
+		v = pulse(f, contractTurnIn(t, f, v))
+	}
+	if f.Contract != nil || f.anchor() != f.rules.Spawn || f.Marks["contract:"+id] != 1 {
+		t.Fatal("expected return to camp after turn-in")
 	}
 	return f
 }

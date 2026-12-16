@@ -50,6 +50,7 @@ it complete.
 - [x] Let Oren [refill the cup at awakened trees](proofs/expedition-springs-BzAa4dHP/springs.webp). Check saved refills, [herbalist harvests](proofs/expedition-springs-BzAa4dHP/herbs.webp) and regrowth after turn-in.
 - [x] Check 76 journal levels and XP previews at every hero level. Verify fixed level, health and power for 178 patrols.
 - [x] Separate [review, acceptance and riding the Ninth Lock lift](proofs/expedition-lift-oKZczAGZ/lift.webp). Verify [declining on touch](proofs/expedition-lift-oKZczAGZ/touch.webp), reloading before descent and returning to an existing rescue.
+- [x] Require [local turn-in on all nine contracts](proofs/expedition-contracts-dmRgIaHI/return.webp). Check [touch controls](proofs/expedition-contracts-dmRgIaHI/touch.webp), saved rewards, [exit protection](proofs/expedition-contracts-dmRgIaHI/gate.webp) and uncollected champion loot.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

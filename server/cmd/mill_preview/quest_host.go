@@ -14,6 +14,7 @@ type questTopic struct {
 }
 
 type questMeeting struct {
+	contract       string
 	liftOffer      bool
 	brushSite      string
 	brush          *brushPuzzle
@@ -51,6 +52,9 @@ func (f *fieldSession) huntStatus(h wildHunt) string {
 
 func (f *fieldSession) questHosts() map[string]string {
 	hosts := make(map[string]string)
+	if f.Contract != nil && f.Contract.Ready {
+		hosts[f.contractGoal().ID] = "ready"
+	}
 	if d := f.story(f.soloID()); d.ID != "" && f.Chapters[d.ID] == 0 && d.Steps[0][0] == "npc" {
 		hosts[d.stepID(0)] = "offer"
 	}

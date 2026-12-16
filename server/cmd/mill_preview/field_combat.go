@@ -344,8 +344,6 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 				elite = false
 			}
 		}
-		// Resolve pickup at the kill site before the final stage returns
-		// the party to camp and restores the patrol in place.
 		if elite {
 			p := lootPile{point: e.point, Name: e.Name}
 			f.huntLoot(e, true, &p)
