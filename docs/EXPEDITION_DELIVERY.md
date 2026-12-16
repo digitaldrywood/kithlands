@@ -1,6 +1,12 @@
-# Play the December 15 expedition
+# Play the December 16 expedition
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
+
+## December 16 · Choosing a region
+
+Press J to compare quest levels. In the Vale, accept A bell beneath the river from Elin. Defeat a Moss Jelly at Barley ford and another at Lower spring. Return to Elin to unlock The night watch. On the Far Roads, try Candlefen at 2, Hartwood at 4, Sootscar at 6 and Cloudbreak at 8. Check your target before pulling a group. The same monsters will still be there at the same level when you come back.
+
+Each homeland’s first contract is level 6. Clear it to open level 8, then clear that to open level 10. Further runs stay at 10. A level 15 company starting its first contract in a new homeland still faces level 6 enemies. [See how quest and kill XP change](EXPEDITION.md#taking-and-finishing-quests).
 
 ## December 15 · Talking to residents
 

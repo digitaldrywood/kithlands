@@ -199,22 +199,59 @@ func TestEliteLivery(t *testing.T) {
 }
 
 func TestVeteranWaveLevels(t *testing.T) {
-	for _, tc := range []struct{ company, tier, want int }{{6, 1, 6}, {6, 2, 8}, {6, 3, 10}, {10, 3, 10}, {15, 1, 6}, {15, 2, 8}, {15, 3, 10}} {
-		f := contractParty(t, "alden")
-		f.Progress.XP = f.rules.Levels[tc.company-1]
-		f.questItem("contract:alden", tc.tier-1)
-		f.contractAction("alden")
-		if f.Contract == nil || f.Contract.Tier != tc.tier {
-			t.Fatal("failed to start tier", tc.tier)
-		}
-		for f.contractStage().Kind == "" {
-			f.Contract.Index++
-		}
-		f.spawnWave()
-		if got := f.contractEnemies()[0].Level; got != tc.want {
-			t.Errorf("company %d tier %d enemy %d, want %d", tc.company, tc.tier, got, tc.want)
+	book := fresh(t).contractBook
+	count := 0
+	for _, d := range book {
+		for cleared, level := range []int{6, 8, 10} {
+			f := contractParty(t, d.ID)
+			f.questItem("contract:"+d.ID, cleared)
+			f.contractAction(d.ID)
+			if f.Contract == nil || f.Contract.Tier != cleared+1 {
+				t.Fatal(d.ID, "failed to start tier", cleared+1)
+			}
+			for index := range d.Stages {
+				f.Contract.Index = index
+				stage := f.contractStage()
+				if stage.Kind == "" {
+					continue
+				}
+				for wave := range max(1, stage.Waves) {
+					count += checkContractWave(t, f, wave, level)
+				}
+			}
 		}
 	}
+	t.Logf("%d spawns in %d contract regions across three tiers", count, len(book))
+}
+
+func checkContractWave(t *testing.T, f *fieldSession, wave, level int) int {
+	t.Helper()
+	type strength struct{ health, power, xp int }
+	var baseline [2]strength
+	stage := f.contractStage()
+	kinds := []string{stage.Kind}
+	if stage.Partner != "" {
+		kinds = append(kinds, stage.Partner)
+	}
+	c := f.Contract
+	for company := 6; company <= len(f.rules.Levels); company++ {
+		f.Progress.XP = f.rules.Levels[company-1]
+		c.Wave = wave
+		f.spawnWave()
+		enemies := f.contractEnemies()
+		for slot, kind := range kinds {
+			e := enemies[slot]
+			spec := f.combatSpec(e.fieldEnemy)
+			got := strength{e.MaxHP, spec.Power, spec.XP}
+			if company == 6 {
+				baseline[slot] = got
+			}
+			if e.Kind != kind || e.Level != level || got != baseline[slot] || got.health <= 0 || got.power <= 0 {
+				t.Fatalf("%s tier %d stage %d wave %d company %d got %s level %d %+v, want %s level %d %+v", c.ID, c.Tier, c.Index, wave+1, company, e.Kind, e.Level, got, kind, level, baseline[slot])
+			}
+		}
+	}
+	return len(kinds)
 }
 
 func TestContractKillExperience(t *testing.T) {

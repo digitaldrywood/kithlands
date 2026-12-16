@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Fixed contract waves
+
+TestVeteranWaveLevels now checks every combat stage and wave in the nine homelands. It compares 180 enemy slots, including partners and champions, at company levels 6 through 15. The three tiers stay at 6, 8 and 10 with the same monster type, health, power and base XP. The test calls the wave spawner directly. The [play guide](EXPEDITION_DELIVERY.md#december-16--choosing-a-region) explains how to unlock each tier.
+
+The [Classic kill XP calculation](https://github.com/cmangos/mangos-classic/blob/master/src/game/Tools/Formulas.h#L319-L335) and [quest calculation](https://github.com/cmangos/mangos-classic/blob/master/src/game/Quests/QuestDef.cpp#L158-L190) are community implementations. Kithlands uses its own base payouts and level curve. Verified with `go vet ./cmd/mill_preview`, `go test ./cmd/mill_preview -run '^Test(VeteranWaveLevels|ContractKillExperience|EveryJournalLevel|RegionalQuestDifficulty|FixedWorldAcrossLevels|EveryQuarryAcrossLevels|FixedDifficultyExperience)$' -count=1 -v` and `make balance-sim`. The journal, patrol and quarry checks covered 86 entries, 178 patrols and 14 rare hunts across 15 levels. The full `make test` run passed with the Cloudbreak changes. It started before the test expansion, which also passed separately under `go test -race ./cmd/mill_preview -run '^TestVeteranWaveLevels$' -count=1 -v`.
+
 ## December 16 · The choir at Cloudbreak
 
 [Mac Metal](proofs/expedition-cloudbreak-jupiCeAT/metal.webp) compares the old lens and stair with the restored constellation and arch. [Chrome](proofs/expedition-cloudbreak-jupiCeAT/chrome.webp) shows the fork, lens and stair before and after pressing F on separate saves. Each interaction emitted one site cue and left the hero in place. The fork leads to the west stair hunting ground before the lens. The first browser test incorrectly expected to skip that hunt. The corrected test passed. The last interaction leaves the reward with Iria.
