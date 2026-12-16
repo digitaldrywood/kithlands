@@ -785,7 +785,7 @@ func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast s
 	if f.graveyards && amount > 0 {
 		copy(f.recentHits[:], f.recentHits[1:])
 		f.recentHits[len(f.recentHits)-1] = recoveryHit{
-			at: f.Elapsed, Enemy: e.Name, Hero: f.hero(f.Lineup[victim]).Name, Cast: cast, Damage: amount,
+			at: f.Elapsed, source: e.ID, Enemy: e.Name, Hero: f.hero(f.Lineup[victim]).Name, Cast: cast, Damage: amount,
 		}
 	}
 	if f.Progress.HP[victim] == 0 {

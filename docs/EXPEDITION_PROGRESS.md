@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · One cast, three heroes
+
+[Chrome at 412 × 915](proofs/expedition-shared-cast-BkCh5ZWi/portrait.webp) shows the previous recap, the updated card, the spirit return and five seconds of protection. In a staged low-health group the Queen’s Bell of dusk removed 11, 8 and 13 HP from Alden, Rook and Mira in one cast. The recap keeps separate damage amounts under one heading. The buttons grew from about 15 to 48 pixels high. Three taps sent release, walk and reclaim. [Mac Metal](proofs/expedition-shared-cast-BkCh5ZWi/metal.webp) shows the same saved defeat before and after using F. The Queen quest stayed pinned.
+
+Passed `go test ./cmd/mill_preview -run '^TestGraveyard' -count=1 -v`, `go test -race ./cmd/mill_preview -run '^TestGraveyard(SharedCast|Recap.*|Party|Revive)$' -count=1`, `go vet ./cmd/mill_preview`, `make balance-sim` and `FIELD_PORT=20948 bash scripts/expedition.command build`. TestGraveyardSharedCast keeps simultaneous hits from different enemies separate, even with matching names. Old saves without grouping data keep separate hits. Portrait testing used touch emulation in Chrome on Mac.
+
 ## December 16 · Last hits before a wipe
 
 The graveyard screen shows up to three hits from the last ten seconds of combat, with the announced cast, affected hero, timing and HP actually lost. The final hit is highlighted. Combat history stays in memory until defeat. A fallen save keeps its recap through reload and discards it on release or revival. Older saves with no recap still show the original choices.

@@ -9,6 +9,7 @@ var title := Label.new()
 var detail := Label.new()
 var recap := Control.new()
 var hits: Array = []
+var recap_height := 0
 var primary := Button.new()
 var revive := Button.new()
 var stage := ""
@@ -73,28 +74,57 @@ func _show_hits(recent: Array) -> void:
 	hits = recent
 	for child in recap.get_children():
 		child.free()
-	for i in hits.size():
+	recap_height = 0
+	var i := 0
+	while i < hits.size():
 		var hit: Dictionary = hits[i]
-		var final := i == hits.size() - 1
+		var end := i + 1
+		while end < hits.size() and hits[end].get("same_cast", false):
+			end += 1
+		var final := end == hits.size()
 		var row := Panel.new()
 		recap.add_child(row)
 		var fill := Color("452329") if final else Color("152736")
 		row.add_theme_stylebox_override("panel", _plate(fill, fill, 6))
-		_place(row, 0, i * 56, 478, 52)
-		var when := "Final hit" if final else "%.1fs before" % hit.get("ago", 0.)
+		var count := end - i
+		var height := 52 if count == 1 else 56 + 24 * count
+		_place(row, 0, recap_height, 478, height)
+		var ago := float(hit.get("ago", 0.))
+		var timing := "%.1fs before" % ago if ago >= .05 else "At defeat"
+		if final:
+			timing = "Final hit" if count == 1 else "Final cast"
 		_entry(row, hit.enemy, 12, 4, 280, 16, PAPER)
 		_entry(row, hit.get("cast", "Basic attack"), 12, 26, 180, 15, GOLD)
-		_entry(row, when, 194, 26, 105, 14, Color("c1cbd2"))
-		_entry(row, hit.hero, 296, 4, 170, 16, PAPER, true)
-		_entry(row, "−%d HP" % hit.damage, 299, 26, 167, 16, Color("ffa697"), true)
+		_entry(row, timing, 194, 26, 105, 14, Color("c1cbd2"))
+		if count == 1:
+			_entry(row, hit.hero, 296, 4, 170, 16, PAPER, true)
+			_entry(row, "−%d HP" % hit.damage, 299, 26, 167, 16, Color("ffa697"), true)
+		else:
+			_entry(row, "%d heroes hit" % count, 296, 4, 170, 16, PAPER, true)
+			for j in range(i, end):
+				var y := 52 + 24 * (j - i)
+				_entry(row, hits[j].hero, 12, y, 280, 16, PAPER)
+				_entry(row, "−%d HP" % hits[j].damage, 299, y, 167, 16, Color("ffa697"), true)
+		recap_height += height + 4
+		i = end
 
 
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	var extra := hits.size() * 56
-	var height := 160 + extra if departed() else 38
-	var factor := minf(1., minf((screen.x - 22.) / 510., (screen.y - 28.) / height))
-	panel.scale = Vector2.ONE * factor
+	var extra := recap_height
+	var touch: bool = get_parent().hud.touch or screen.y > screen.x
+	var button_height := 60 if touch else 46
+	var height := 114 + button_height + extra if departed() else 38
+	var limit := 1.
+	if touch:
+		limit = maxf(1., 1. / get_viewport().get_final_transform().get_scale().x)
+	var factor := minf(limit, minf((screen.x - 22.) / 510., (screen.y - 28.) / height))
+	if not is_equal_approx(panel.scale.x, factor):
+		panel.scale = Vector2.ONE * factor
+		for row in recap.get_children():
+			for line in row.get_children():
+				line.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
+				line.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	var y := 14. if stage == "spirit" else screen.y * .5 - height * factor * .5
 	if stage in ["weak", "protected"]:
 		y = screen.y - 165. * factor
@@ -102,8 +132,8 @@ func _layout() -> void:
 	_place(title, 8, 10 if departed() else 0, 494, 38)
 	_place(recap, 16, 48, 478, extra)
 	_place(detail, 16, 45 + extra, 478, 46)
-	_place(primary, 16, 98 + extra, 234, 46)
-	_place(revive, 260, 98 + extra, 234, 46)
+	_place(primary, 16, 98 + extra, 234, button_height)
+	_place(revive, 260, 98 + extra, 234, button_height)
 
 
 func refresh(data: Dictionary) -> void:
@@ -126,8 +156,8 @@ func refresh(data: Dictionary) -> void:
 				game.atlas.toggle()
 		game.hud.visible = not departed() and previous_hud
 		game.sky.visible = not departed() and previous_sky
-	_show_hits(info.get("hits", []) if stage == "fallen" else [])
 	visible = not stage.is_empty()
+	_show_hits(info.get("hits", []) if stage == "fallen" else [])
 	if not visible:
 		return
 	_layout()

@@ -103,6 +103,31 @@ func TestGraveyardRecapWindup(t *testing.T) {
 	}
 }
 
+func TestGraveyardSharedCast(t *testing.T) {
+	for _, separate := range []bool{false, true} {
+		f := marchingTrio(t)
+		f.graveyards = true
+		wolf := f.foe("ravens")
+		f.warp(wolf.point)
+		cast := f.rules.Foes[wolf.Kind].Cast
+		other := *wolf
+		other.ID += "_other"
+		f.hurtBy(&other, 0, 5000, true, cast)
+		f.hurtBy(wolf, 1, 5000, true, cast)
+		if separate {
+			f.Elapsed += combatStep
+		}
+		f.hurtBy(wolf, 2, 5000, true, cast)
+		if f.Afterlife == nil || len(f.Afterlife.Hits) != 3 {
+			t.Fatal("missing party recap")
+		}
+		hits := f.Afterlife.Hits
+		if hits[0].SameCast || hits[1].SameCast || hits[2].SameCast == separate {
+			t.Fatal("wrong cast grouping", hits)
+		}
+	}
+}
+
 func TestGraveyardRecapWindow(t *testing.T) {
 	f := fresh(t)
 	f.graveyards = true

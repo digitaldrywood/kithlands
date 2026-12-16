@@ -6,12 +6,14 @@ const weaknessDuration = 60
 const weaknessMessage = "Graveyard weakness • Deal 20% less damage for 60 seconds."
 
 type recoveryHit struct {
-	at     float64
-	Ago    float64 `json:"ago"`
-	Enemy  string  `json:"enemy"`
-	Hero   string  `json:"hero"`
-	Cast   string  `json:"cast,omitempty"`
-	Damage int     `json:"damage"`
+	at       float64
+	source   string
+	SameCast bool    `json:"same_cast,omitempty"`
+	Ago      float64 `json:"ago"`
+	Enemy    string  `json:"enemy"`
+	Hero     string  `json:"hero"`
+	Cast     string  `json:"cast,omitempty"`
+	Damage   int     `json:"damage"`
 }
 
 type fieldRecovery struct {
@@ -94,8 +96,12 @@ func (f *fieldSession) fall() bool {
 		return false
 	}
 	f.Afterlife = &fieldRecovery{Stage: "fallen", point: body, GraveX: grave.X, GraveZ: grave.Z}
+	var previous recoveryHit
 	for _, hit := range f.recentHits {
 		if hit.Damage > 0 && f.Elapsed-hit.at <= 10 {
+			hit.SameCast = hit.Cast != "" && hit.Cast == previous.Cast && hit.at == previous.at && hit.source != "" && hit.source == previous.source
+			previous = hit
+			hit.source = ""
 			hit.Ago = f.Elapsed - hit.at
 			hit.at = 0
 			f.Afterlife.Hits = append(f.Afterlife.Hits, hit)
