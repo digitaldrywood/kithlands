@@ -139,11 +139,7 @@ func TestPatternFieldwork(t *testing.T) {
 				t.Fatal("learned before completing round")
 			}
 			f.Elapsed += 50
-			f.skyAction(cmd + "follow")
-			if len(f.path) == 0 {
-				t.Fatal("no instructor path")
-			}
-			f.warp(f.path[len(f.path)-1])
+			walkToLesson(t, f)
 			f.skyAction(cmd + choice)
 			if !f.knowsPattern(early) || f.knowsPattern(late) || !strings.Contains(f.Progress.Message, early.Name) {
 				t.Fatal("lesson", f.Progress.Message)

@@ -7,6 +7,24 @@ import (
 	"testing"
 )
 
+func walkToLesson(t *testing.T, f *fieldSession) {
+	t.Helper()
+	v := f.skyReport().Instructor
+	if v == nil || !v.Active {
+		t.Fatal("missing accepted lesson")
+	}
+	goal := f.anchor().add(point{v.DX, v.DZ})
+	if v.Distance != int(math.Ceil(math.Hypot(v.DX, v.DZ))) {
+		t.Fatal("inconsistent lesson distance", v)
+	}
+	pulse(f, fieldCommand{Go: true, point: goal})
+	waitFor(t, f, func() bool { return len(f.path) == 0 })
+	arrival := f.skyReport().Instructor
+	if arrival == nil || !arrival.Active || f.anchor().dist(goal) > .1 || math.Hypot(arrival.DX, arrival.DZ) > .1 {
+		t.Fatal("lesson bearing did not track movement", goal, f.anchor(), arrival)
+	}
+}
+
 func TestGuildRounds(t *testing.T) {
 	for id := range fresh(t).almanac.rounds.Towns {
 		t.Run(id, func(t *testing.T) {
@@ -42,8 +60,8 @@ func TestGuildRounds(t *testing.T) {
 				}
 				xp, stock := f.Trades[w.Trade], f.count(w.Item)
 				pulse(f, fieldCommand{Action: "sky:" + cmd + "join"})
-				if !f.skyReport().Instructor.Active {
-					t.Fatal("join failed")
+				if !f.skyReport().Instructor.Active || len(f.path) != 0 || f.pending != "" || f.anchor() != center {
+					t.Fatal("join failed or moved the party")
 				}
 				f.skyAction(cmd + "supply")
 				f.skyAction(f.almanac.Watches[(i+1)%4].Name)
@@ -63,11 +81,14 @@ func TestGuildRounds(t *testing.T) {
 				if !v.Active || !v.Arrived || v.Watch != i || f.count(w.Item) != stock {
 					t.Fatalf("lost shift %+v", v)
 				}
-				f.skyAction(cmd + "follow")
-				if len(f.path) == 0 {
-					t.Fatalf("missing approach at %s", v.Stop)
+				if !v.Can {
+					f.skyAction(cmd + "train")
+					f.skyAction(cmd + "supply")
+					if !f.skyReport().Instructor.Active || f.Trades[w.Trade] != xp || f.count(w.Item) != stock {
+						t.Fatal("remote lesson payout")
+					}
 				}
-				f.warp(f.path[len(f.path)-1])
+				walkToLesson(t, f)
 				if !f.skyReport().Instructor.Can {
 					t.Fatalf("guide blocked at %s", v.Stop)
 				}
@@ -78,7 +99,7 @@ func TestGuildRounds(t *testing.T) {
 				if i%2 == 1 {
 					pick = "supply"
 				}
-				f.skyAction(cmd + pick)
+				pulse(f, fieldCommand{Action: "sky:" + cmd + pick})
 				f.skyAction(f.almanac.Watches[i].Name)
 				f.skyAction(cmd + "join")
 				f.skyAction(cmd + "train")
@@ -100,7 +121,7 @@ func TestGuildRounds(t *testing.T) {
 	}
 }
 
-func TestRoundFollowsWithoutTakingQuestPath(t *testing.T) {
+func TestRoundRejectsFollow(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.almanac.Places["vale"].center)
 	f.skyAction("day")
@@ -113,15 +134,21 @@ func TestRoundFollowsWithoutTakingQuestPath(t *testing.T) {
 	}
 	f.pending = ""
 	f.path = nil
-	f.skyAction("round:vale:1:follow")
-	if len(f.path) == 0 {
-		t.Fatal("missing follow path")
+	start := f.anchor()
+	v := f.skyReport().Instructor
+	w := f.almanac.rounds.Towns["vale"].Shifts[1]
+	if !v.Active || v.Arrived || start.add(point{v.DX, v.DZ}).dist(w.position(w.length)) > .001 {
+		t.Fatal("expected bearing to lesson while instructor is walking", v)
 	}
-	for i := 0; i < 240 && !f.skyReport().Instructor.Can; i++ {
-		pulse(f, fieldCommand{})
+	pulse(f, fieldCommand{Action: "sky:round:vale:1:follow"})
+	if len(f.path) != 0 || f.pending != "" || f.anchor() != start {
+		t.Fatal("obsolete follow action moved the party")
 	}
-	if !f.skyReport().Instructor.Can {
-		t.Fatalf("did not reach instructor %+v at %v", f.skyReport().Instructor, f.anchor())
+	walkToLesson(t, f)
+	waitFor(t, f, func() bool { return f.skyReport().Instructor.Can })
+	pulse(f, fieldCommand{Action: "sky:round:vale:1:train"})
+	if f.Rounds["vale"].Results[1] != 1 {
+		t.Fatal("missing local practice")
 	}
 }
 

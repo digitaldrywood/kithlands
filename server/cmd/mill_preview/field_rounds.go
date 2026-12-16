@@ -39,20 +39,21 @@ type roundWork struct {
 type roundView struct {
 	offset float64
 	point
-	Name     string `json:"name"`
-	Stop     string `json:"stop"`
-	Trade    string `json:"trade"`
-	Tip      string `json:"tip"`
-	Prize    string `json:"prize"`
-	Training int    `json:"training"`
-	Watch    int    `json:"watch"`
-	Active   bool   `json:"active"`
-	Arrived  bool   `json:"arrived"`
-	Can      bool   `json:"can"`
-	Result   int    `json:"result"`
-	Count    int    `json:"count"`
-	Distance int    `json:"distance"`
-	Follow   bool   `json:"follow"`
+	Name     string  `json:"name"`
+	Stop     string  `json:"stop"`
+	Trade    string  `json:"trade"`
+	Tip      string  `json:"tip"`
+	Prize    string  `json:"prize"`
+	Training int     `json:"training"`
+	Watch    int     `json:"watch"`
+	Active   bool    `json:"active"`
+	Arrived  bool    `json:"arrived"`
+	Can      bool    `json:"can"`
+	Result   int     `json:"result"`
+	Count    int     `json:"count"`
+	Distance int     `json:"distance"`
+	DX       float64 `json:"dx"`
+	DZ       float64 `json:"dz"`
 }
 
 func (f *fieldSession) initRounds(dir string) error {
@@ -182,10 +183,11 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 	offset = max(0, min(w.length, offset))
 	v.point = w.position(offset)
 	v.Arrived = offset >= w.length
-	v.Distance = int(math.Ceil(f.anchor().dist(w.position(w.length))))
+	displacement := w.position(w.length).sub(f.anchor())
+	v.DX, v.DZ = displacement.X, displacement.Z
+	v.Distance = int(math.Ceil(math.Hypot(v.DX, v.DZ)))
 	nearby := quiet && f.anchor().dist(v.point) <= 3.3 && f.mesh.clear(f.anchor(), v.point)
 	v.Can = v.Result == 0 && ((v.Active && v.Arrived && nearby) || (!v.Active && (r.Gather || nearby)))
-	v.Follow = v.Active && quiet && !v.Can && (v.Distance > 2 || !nearby) && v.Distance <= 48 && f.pending == "" && len(f.path) == 0
 	if w.pattern != "" && v.Result == 0 {
 		v.Tip = "Learn " + w.pattern + " with either reward. " + v.Tip
 	}
@@ -200,21 +202,6 @@ func (f *fieldSession) roundAction(r skyReport, action string) {
 	}
 	verb, ok := strings.CutPrefix(action, fmt.Sprintf("round:%s:%d:", r.Place, v.Watch))
 	if !ok {
-		return
-	}
-	if verb == "follow" && v.Follow {
-		w := f.almanac.rounds.Towns[r.Place].Shifts[v.Watch]
-		// Stop a step short of the instructor, not on the occupied interaction point.
-		goal := w.position(w.length)
-		// Tight doorways can put even a short step behind a blind corner.
-		for _, d := range []float64{1.25, 1, .75, .5} {
-			approach := w.position(max(0, w.length-d))
-			if f.mesh.clear(approach, goal) {
-				goal = approach
-				break
-			}
-		}
-		f.path = f.mesh.route(f.anchor(), goal)
 		return
 	}
 	if !v.Can {

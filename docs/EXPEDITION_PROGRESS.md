@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Guild lessons on foot
+
+The [Emberforge lesson on Mac and in Chrome](proofs/expedition-ecology-60D37F0O/lesson.webp) shows the bearing to the final stop as Pip walks ahead. Checking the almanac leaves the party in place. Old follow actions have no effect. TestGuildRounds walks all 40 town and watch combinations using ground input and checks local claims. Pattern and migration tests also passed.
+
 ## December 15 · Far Roads patrols
 
 Twenty patrols across four districts now have eight regional forms. Normal patrols use the district name, animated parts and portrait. Rare summons take precedence until defeat. The original 34 meshes remain unchanged. The 14 new parts add 2,916 triangles across all forms and about 45 KiB to the compressed field pack before portraits. The separate portrait source is 36 KiB. Regenerate with STUDIO_TARGETS=regional and STUDIO_OUT set to an absolute output directory when running godot --path godot --script "$PWD/art/creature_studies.gd" --rendering-method gl_compatibility.

@@ -15,10 +15,7 @@ wearer's usual class and level rules.
 
 1. Learn **Blacksmithing** under **Trades** at a rest area. This includes
    Mining. Press **L** to open the Almanac. In shelter you can wait for **Day**.
-2. In Ashfall Orchard choose **Guild rounds**, then **Join round** with
-   Cinder Pell. Follow the guide to the stop, or reopen the round and
-   choose **Walk to guide**. Take the XP or supplies once the guide arrives.
-   Both choices teach **Coalpicker’s mitts**.
+2. In Ashfall Orchard choose **Guild rounds**, then **Join round** with Cinder Pell. Follow the guide on foot. Reopen **Guild rounds** to check the direction and distance to the stop. Once you and Cinder arrive, choose XP or supplies. Both choices teach **Coalpicker’s mitts**.
 3. At the Cinder anvil or the Vale's Emberforge, use two Iron ore, one
    Amber and one Russet apple. Select **Craft**. The mitts are mail for
    a tank, at least uncommon, with one extra power.

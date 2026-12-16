@@ -93,11 +93,9 @@ func _lesson() -> void:
 	note.position.y = 308.
 	note.size = Vector2(582, 66)
 	note.text = guide.tip
-	choice_a.visible = guide.can or guide.follow
+	choice_a.visible = guide.can
 	choice_b.visible = guide.can and guide.active
 	choice_a.text = ("+%d %s XP" % [guide.training, guide.trade] if guide.active else "Join round")
-	if guide.follow:
-		choice_a.text = "Walk to guide"
 	choice_b.text = "Take " + guide.prize
 	paper.queue_redraw()
 
@@ -119,10 +117,10 @@ func _answer(index: int) -> void:
 		return
 	if teaching:
 		var guide: Dictionary = sky.instructor
+		if not guide.can:
+			return
 		var verb := "train" if index == 1 else "supply"
-		if guide.follow:
-			verb = "follow"
-		elif not guide.active:
+		if not guide.active:
 			verb = "join"
 		ordered.emit("sky:round:%s:%d:%s" % [sky.place, guide.watch, verb])
 		hide()
@@ -410,15 +408,14 @@ func _draw_page() -> void:
 		if guide.result > 0:
 			var prize: String = guide.trade + " practice" if guide.result == 1 else guide.prize
 			_text(24, 405, prize + " earned. Rest for another watch.", BRASS)
-		elif guide.follow:
-			_text(243, 405, "%d m   ·   Open the almanac on arrival." % guide.distance, BRASS)
 		elif not guide.can:
 			var hint := "Meet the guide or return to the arrival square when safe."
 			if guide.active:
-				hint = (
-					"Follow %s to work   ·   %d m   ·   Reopen here when safe."
-					% [guide.name, guide.distance]
-				)
+				var offset := Vector2(guide.dx, guide.dz)
+				var bearing := preload("res://quest_route.gd").bearing(offset)
+				hint = bearing + "   ·   Meet the guide and reopen Guild rounds."
+				if guide.distance <= 2 and not guide.arrived:
+					hint = "Wait here for " + guide.name + " to arrive."
 			_text(24, 405, hint, BRASS)
 		elif not guide.active:
 			_text(243, 405, guide.trade + " practice or " + guide.prize, BRASS)
