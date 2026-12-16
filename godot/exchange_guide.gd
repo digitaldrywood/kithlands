@@ -144,6 +144,18 @@ static func _tracking(bag, trades: Array, lines: PackedStringArray) -> void:
 				break
 
 
+static func _service(bag, id: String, merchant: bool, primary := false) -> void:
+	var nearby := not Journal.nearby(bag.state, id).is_empty()
+	var command := ("use:" if nearby else "locate:") + id
+	var caption := "Map merchant" if merchant else "Map station"
+	if nearby:
+		caption = "Trade" if merchant else "Open station"
+	if primary:
+		bag._action(command, "In combat" if bag.state.combat else caption, not bag.state.combat)
+	elif not bag.state.combat and bag.secondary_id.is_empty():
+		bag._alternate(command, caption)
+
+
 func ingredients(bag, e: Dictionary) -> String:
 	if notes.is_empty():
 		return e.get("ingredients", "")
@@ -197,8 +209,7 @@ func ingredients(bag, e: Dictionary) -> String:
 		if bill > bag.state.gold:
 			tip += "   ·   Earn %dg more from fights or sales." % (bill - bag.state.gold)
 		parts.append(tip)
-		if not bag.state.combat:
-			bag._alternate("use:" + local.shop, "Visit merchant")
+		_service(bag, local.shop, true)
 	return "\n".join(parts)
 
 
@@ -374,14 +385,12 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	elif elsewhere:
 		if local:
 			lines.append("%s   ·   %s" % [local.room, e.station_name])
-			if not bag.state.combat and bag.secondary_id.is_empty():
-				bag._alternate("use:" + local.bench, "Visit bench")
+			_service(bag, local.bench, false)
 		else:
 			var bench: Dictionary = bag.state.get("services", {}).get(e.station, {})
 			if bench:
 				lines.append("Make this at %s." % bench.name)
-				if not bag.state.combat and bag.secondary_id.is_empty():
-					bag._alternate("use:" + bench.id, "Walk to station")
+				_service(bag, bench.id, false)
 			else:
 				lines.append("Visit %s to make this recipe." % e.station_name)
 	if review_trade and not bag.state.combat:
@@ -429,19 +438,11 @@ static func empty_shop(bag, message: String) -> String:
 			return "Visit a merchant to trade."
 		bag.heading.text = shop.name
 		bag.subtitle.text = "Local merchant"
-		bag._action(
-			"use:" + shop.id,
-			"In combat" if bag.state.combat else "Walk to merchant",
-			not bag.state.combat
-		)
-		return "Follow the path to trade supplies, sell finds and check local orders."
+		_service(bag, shop.id, true, true)
+		return "Trade supplies, sell finds and check local orders at the merchant’s stall."
 	bag.heading.text = local.merchant
 	bag.subtitle.text = local.room
-	bag._action(
-		"use:" + local.shop,
-		"In combat" if bag.state.combat else "Visit merchant",
-		not bag.state.combat
-	)
+	_service(bag, local.shop, true, true)
 	return "Earn gold in fights and side trips. In Crafting, choose Here for local recipes."
 
 

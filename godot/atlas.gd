@@ -82,6 +82,7 @@ var shortcuts: Dictionary = {}
 var close := Rect2()
 var hover: Dictionary = {}
 var tracked: Dictionary = {}
+var service: Dictionary = {}
 var guide_arrow := Vector2.INF
 var compass := preload("res://wayfinder.gd").new()
 var options := preload("res://compass_options.gd").new()
@@ -125,9 +126,10 @@ func layout() -> void:
 	queue_redraw()
 
 
-func toggle() -> void:
+func toggle(requested: Dictionary = {}) -> void:
 	coaches.reset()
 	expanded = not expanded
+	service = requested if expanded and requested and _on_layer(requested) and not compass.resource(requested) else {}
 	wide_chart = false
 	preview = {}
 	district_tabs.clear()
@@ -307,6 +309,7 @@ func update_state(data: Dictionary) -> void:
 			story = section
 			break
 	if old != origin():
+		service = {}
 		sketches.clear()
 		if expedition.get("id") != "wild":
 			waypoint = null

@@ -104,12 +104,11 @@ try {
   const chest = sites.find((s) => s.id === box);
   // Pin the test to 1280x720 or 720x1280 and check the real movement request.
   // The final click lands beside the chest, outside direct interaction range of the trail.
-  const unit = 656 / home.d;
-  const label = touch
-    ? hero === "brin"
-      ? [106, 298]
-      : [609, 288]
-    : [approach.x < home.x ? 205 : 850, 360 + (approach.z - home.z) * unit];
+  const unit = (touch ? 599.46 : 656) / home.d;
+  const trail = [
+    (touch ? 360 : 530) + (approach.x - home.x) * unit,
+    (touch ? 485 : 360) + (approach.z - home.z) * unit,
+  ];
   const end = touch
     ? [hero === "brin" ? 234 : 486, 238]
     : hero === "sol"
@@ -126,7 +125,14 @@ try {
     (f) => f.party?.length === 1 && f.available.includes(box),
   );
   await page.waitForTimeout(900);
+  const mapCloseIcon = () =>
+    page.screenshot({
+      clip: touch
+        ? { x: 652, y: 128, width: 24, height: 26 }
+        : { x: 1101, y: 39, width: 20, height: 20 },
+    });
   await chart("unexplored");
+  const mapIcon = await mapCloseIcon();
   const moves = [];
   const captureMove = (request) => {
     if (!request.url().includes("/step?") || !request.postData()) return;
@@ -134,7 +140,7 @@ try {
     if (command.go || command.action?.startsWith("use:")) moves.push(command);
   };
   page.on("request", captureMove);
-  await press(label);
+  await press(trail);
   await shot("fog-click");
   await frame(() => true);
   page.off("request", captureMove);
@@ -192,12 +198,12 @@ try {
       (r) => r.url().includes("/step?") && r.postData() && r.postDataJSON().go,
       { timeout: 5000 },
     ),
-    press(label),
+    press(trail),
   ]);
   const cmd = request.postDataJSON();
   console.log("trail", cmd.x, cmd.z);
   assert(!cmd.action);
-  assert.deepEqual([cmd.x, cmd.z], [approach.x, approach.z]);
+  assert(Math.hypot(cmd.x - approach.x, cmd.z - approach.z) < 0.5);
   const dist = (f) => Math.hypot(f.party[0].x - cmd.x, f.party[0].z - cmd.z);
   await frame((f) => f.path?.length > 0);
   await chart("route");
@@ -210,7 +216,7 @@ try {
     await shot("combat");
     await fight(arrived);
     await chart("resume");
-    await press(label);
+    await press(trail);
     arrived = await frame((f) => dist(f) < 0.4 && !f.path?.length);
   }
   assert.equal(arrived.gold, start.gold);
@@ -238,7 +244,9 @@ try {
     if (touch) {
       await press([475, 1200]);
       await shot("satchel");
-      await press([400, 156]);
+      await press([546, 59]);
+      await shot("menus");
+      await press([114, 185]);
     } else await page.keyboard.press("k");
     await shot("recipe");
     if (!initial.learned) {
@@ -255,17 +263,37 @@ try {
       await press(touch ? [512, 1108] : [972, 579]);
       await shot("return");
     }
-    const [walk] = await Promise.all([
+    const bench = sites.find((s) => s.id === receipt.workshop.bench);
+    assert(bench);
+    const previewService = async (name, before) => {
+      page.on("request", captureMove);
+      await press(touch ? [512, 1108] : [972, 579]);
+      await shot(name);
+      assert((await mapCloseIcon()).equals(mapIcon), name + " did not open");
+      const preview = await frame(() => true);
+      assert(!preview.path?.length);
+      assert.equal(preview.pinned, before.pinned);
+      assert.equal(preview.survey_rev, before.survey_rev);
+      if (touch) await press([665, 142]);
+      else await page.keyboard.press("Escape");
+      await frame(() => true);
+      page.off("request", captureMove);
+      assert.deepEqual(moves, [], name + " started travel");
+      assert(!(await mapCloseIcon()).equals(mapIcon), name + " stayed open");
+    };
+    await previewService("bench-map", receipt);
+    const station = await scout(bench);
+    assert.equal(station.nearby?.[0]?.id, bench.id);
+    assert.equal(station.station, lesson.station);
+    await Promise.all([
       page.waitForRequest(
         (r) =>
           r.url().includes("/step?") &&
-          r.postDataJSON()?.action === "use:" + receipt.workshop.bench,
+          r.postDataJSON()?.action === "use:" + bench.id,
         { timeout: 6000 },
       ),
-      press(touch ? [512, 1108] : [972, 579]),
+      touch ? press([560, 1016]) : page.keyboard.press("f"),
     ]);
-    console.log("walk", walk.postDataJSON().action);
-    const station = await frame((f) => f.station === lesson.station);
     await shot("bench");
     const [made] = await Promise.all([
       frame((f) =>
@@ -288,6 +316,13 @@ try {
     assert.equal(made.gold, receipt.gold);
     console.log("crafted", made.message);
     await shot("crafted");
+    if (
+      !made.nearby.some((site) => site.id === made.workshop.shop) &&
+      !made.recipes.find((recipe) => recipe.id === lesson.id).stocked &&
+      Object.keys(lesson.needs).every((id) => made.workshop.prices[id])
+    ) {
+      await previewService("merchant-map", made);
+    }
   } else if (hero === "sol") {
     // The last map destination was directly above Recall on the hotbar.
     // A real movement inside that button should now reveal the skill.

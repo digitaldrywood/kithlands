@@ -205,6 +205,11 @@ func _ready() -> void:
 		if not atlas.expanded:
 			atlas.toggle()
 	)
+	bag.locate_service.connect(func(id: String):
+		if sites.has(id) and not atlas.expanded:
+			bag.handle_escape()
+			atlas.toggle(sites[id])
+	)
 	bag.show_map.connect(func():
 		bag.handle_escape()
 		if not atlas.expanded:

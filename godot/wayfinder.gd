@@ -53,6 +53,10 @@ func inspect(a) -> void:
 		action.substr(4) if action.begins_with("use:") else a.tracked.get("next_site", "")
 	)
 	trophy = a.tracked.get("trophy_site", {}) if a.options.objective and not a.frame.get("hide_objective") else {}
+	var locating: bool = a.expanded and not a.service.is_empty()
+	if locating:
+		trophy = {}
+		next = a.service.id
 	if trophy:
 		target_id = trophy.id
 		bearing = a.world_point(trophy) - a.center
@@ -61,7 +65,7 @@ func inspect(a) -> void:
 			continue
 		if resource(site):
 			resource_points.append(a.world_point(site))
-		elif a.options.objective and not a.frame.get("hide_objective") and next and next == site.id:
+		elif next and next == site.id and (locating or a.options.objective and not a.frame.get("hide_objective")):
 			target_id = next
 			bearing = a.world_point(site) - a.center
 

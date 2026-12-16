@@ -167,6 +167,29 @@ func _recipe_preview(bag: Satchel) -> void:
 	check("+1 armor" in bag.lore.text and "Empty slot" in bag.lore.text, "base stats and slot")
 	check(bag.illustration.texture.region == bag.equipment.emblem("wrists").region, "wrist recipe icon")
 	state.erase("world")
+	var previews := PackedStringArray()
+	bag.locate_service.connect(func(id): previews.append(id))
+	var previous := commands.duplicate()
+	state.services = {"craft": {"id": "bench", "name": "Camp workbench"}}
+	bag.refresh(state)
+	check(bag.secondary_id == "locate:bench", "map a distant bench")
+	bag._perform(true)
+	check(previews == PackedStringArray(["bench"]) and previous == commands, "preview without travel")
+	state.station = "craft"
+	state.nearby = [{"id": "bench", "label": "Open bench"}]
+	bag.refresh(state)
+	bag.show_page("craft", "bench")
+	check(bag.selection == "craft/bind", "restore the chosen recipe at the station")
+	state.erase("station")
+	state.erase("services")
+	state.nearby = [{"id": "shop", "label": "Trade"}]
+	bag.Exchange._service(bag, "shop", true, true)
+	check(bag.action_id == "use:shop", "trade locally")
+	state.nearby = []
+	bag.Exchange._service(bag, "shop", true, true)
+	check(bag.action_id == "locate:shop", "map a distant merchant")
+	bag.show_page("craft")
+	bag._select("craft/bind")
 	state.inventory = [{"equipped": true, "role": "Healer", "slot": "wrists", "name": "Old cuffs"}]
 	bag.refresh(state)
 	check("Old cuffs" in bag.lore.text and "Empty slot" not in bag.lore.text, "current equipment")

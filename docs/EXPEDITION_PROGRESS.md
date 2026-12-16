@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Directions from a recipe
+
+Press K or choose Bags → Menus → Crafting. Choose [Map station](proofs/expedition-services-ev6Ay9SQ/alden-recipe.webp) to see the [station and bearing](proofs/expedition-services-ev6Ay9SQ/alden-bench-map.webp). Close the map, walk there, then press F or tap the nearby action. The bench remembers the recipe. When [ingredients run low](proofs/expedition-services-ev6Ay9SQ/alden-crafted.webp), [Map merchant](proofs/expedition-services-ev6Ay9SQ/alden-merchant-map.webp) shows where to restock. The preview ends when the map closes. Nearby services open directly.
+
+Ran expedition-trails.mjs with sol --lesson and alden --touch --lesson in separate headless Chrome sessions. Sol cooked mint broth at the [Tidepool hearth](proofs/expedition-services-ev6Ay9SQ/sol-bench-map.webp) and checked [Salt wife Ione](proofs/expedition-services-ev6Ay9SQ/sol-merchant-map.webp). Alden cooked herbed trout at Millstone oven and checked Baker Lin. Both gained one bonus Cooking XP. The test checks that the atlas actually opened and closed, with no movement or use request, quest pin change or survey revision during each preview. The test supplied a separate movement command to approach the bench.
+
+Headless Godot passed atlas, trade and journal checks and decoded all 46 exported scenes. The client build and 22 journal, map and shop tests passed. The full Go suite for the preceding batch allocation change passed. Native visual comparison remains pending.
+
 ## December 16 · One batch per order
 
 When two quests need the same recipe, [pin one in the journal](proofs/expedition-orders-XT9GpLdl/journal.webp) to choose who gets the next batch. With neither pinned, village orders take priority. At [Hearthvale Kitchen](proofs/expedition-orders-XT9GpLdl/kitchen.webp), making one pot for Elin filled Something warm and left A seat at supper at zero of two. The [recipe panel](proofs/expedition-orders-XT9GpLdl/served.webp) switched to Alden’s order. [Pinning Alden’s quest first](proofs/expedition-orders-XT9GpLdl/companion.webp) instead credited one of two for Alden and zero of one for Elin. Both headless Chrome runs consumed one Brook trout and one River mint. Neither paid a quest reward.

@@ -6,6 +6,7 @@ signal ordered(id: String)
 signal closed
 signal stable_requested
 signal show_map
+signal locate_service(site_id: String)
 
 const MENU_KEYS := {
 	KEY_B: "bag", KEY_I: "equipment", KEY_K: "craft",
@@ -225,6 +226,12 @@ func _perform(alternate: bool) -> void:
 		_filter(0, id)
 		call_deferred("_reveal_selection")
 		return
+	if page == "craft" and items.has(selection) and (id.begins_with("locate:") or id.begins_with("use:")):
+		bench_target = id.get_slice(":", 1)
+		planned_recipe = selection
+	if id.begins_with("locate:"):
+		locate_service.emit(id.trim_prefix("locate:"))
+		return
 	if id == "show_map":
 		show_map.emit()
 		return
@@ -264,9 +271,6 @@ func _perform(alternate: bool) -> void:
 		review_ids = ""
 		_update()
 	if id:
-		if page == "craft" and id.begins_with("use:") and items.has(selection):
-			bench_target = id.trim_prefix("use:")
-			planned_recipe = selection
 		if id.begins_with("frontier:accept:") or id.begins_with("frontier:cancel:"):
 			_filter(Journal.Tab.RESCUE)
 		if page == "shop" and category == 1 and id.begins_with("sell:") and _quest_sale(Journal.tracked(state)) == id.trim_prefix("sell:"):

@@ -64,6 +64,17 @@ static func _label(a, pos: Vector2, word: String, pt: int, width: float, color: 
 
 
 static func _card(a, rect: Rect2):
+	if a.service:
+		a.journal = Rect2()
+		a.draw_rect(rect, Color("152831"))
+		a.draw_rect(rect, a.GOLD, false)
+		var middle := rect.get_center()
+		var pt := 20 if a.portrait else 16
+		var width := rect.size.x - 14
+		_label(a, middle - Vector2(0, 13), a.service.name, pt, width, a.GOLD)
+		var known: bool = a.fog.known(a.world_point(a.service))
+		_label(a, middle + Vector2(0, 13), "Marked on map" if known else "Unexplored", pt - 1, width, a.IVORY)
+		return
 	a.journal = rect
 	var hot: bool = rect.has_point(a.mouse)
 	var active: bool = a.options.objective and not a.tracked.is_empty()
@@ -147,7 +158,7 @@ static func _button(a, box: Rect2, site: Dictionary):
 	var icon: String = "leader" if site.id == "@local" else a._site_badge(site)
 	if active:
 		text = preload("res://quest_route.gd").bearing(a.compass.bearing)
-		if icon not in a.HOST_LABELS:
+		if not a.service and icon not in a.HOST_LABELS:
 			icon = "quest"
 	if not active and site.kind == "dial" and a.fog.known(a.world_point(site)):
 		var tree := _tree_status(site, int(a.frame.get("lights", 0)))
@@ -362,7 +373,7 @@ static func draw(a):
 static func _hint(a) -> String:
 	if a.hover:
 		if a.hover.id == a.compass.target_id and not a.fog.known(a.world_point(a.hover)):
-			return "Tracked objective"
+			return a.service.name if a.service else "Tracked objective"
 		var supply: String = a.supply_name(a.hover.id)
 		if supply:
 			return supply if a.hover.id == a.compass.target_id else "Track " + supply

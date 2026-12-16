@@ -330,6 +330,35 @@ func _host_proof(out: String) -> void:
 	stage.free()
 
 
+func _check_service_map() -> void:
+	var chart := ATLAS.new()
+	root.add_child(chart)
+	var kitchen := {"id": "hearth", "kind": "cook", "name": "Kitchen", "x": 36., "z": 2.}
+	var quest := {"id": "warden", "kind": "npc", "name": "Elin", "x": 4., "z": 2.}
+	chart.world = {"areas": [], "sites": [kitchen, quest]}
+	chart.tracked = {"action": "use:warden"}
+	chart.update_state({
+		"leader": 0, "party": [{"x": -1., "z": 2.}], "survey_rev": 1,
+		"surveyed": [[-1, 0]], "hide_objective": true
+	})
+	chart.toggle(kitchen)
+	chart.compass.inspect(chart)
+	check(chart.compass.target_id == kitchen.id, "Explicit map request with tracking off")
+	check(chart.compass.bearing == Vector2(37, 0), "Directions from current position")
+	check(not chart.fog.known(chart.world_point(kitchen)), "Directions never uncover terrain")
+	check(PANEL._rows(chart, false).front() == kitchen, "Station first on the map")
+	chart.toggle()
+	chart.compass.inspect(chart)
+	check(chart.compass.target_id == "" and chart.service.is_empty(), "Clear preview on close")
+	chart.frame.hide_objective = false
+	chart.options.objective = true
+	chart.compass.inspect(chart)
+	check(chart.compass.target_id == quest.id, "Restore existing quest")
+	chart.toggle({"id": "pool", "kind": "fish", "x": 3., "z": 4.})
+	check(chart.service.is_empty(), "Do not preview resources as stations")
+	chart.free()
+
+
 func _check_map_clicks() -> void:
 	var chart := ATLAS.new()
 	root.add_child(chart)
@@ -395,6 +424,7 @@ func _run() -> void:
 		await _host_proof(out)
 	_check_region_levels()
 	_check_map_clicks()
+	_check_service_map()
 	_check_vault()
 	_check_inlays()
 	_check_court()

@@ -5,7 +5,8 @@ extends RefCounted
 static func draw(chart, used: Array[Rect2]) -> void:
 	for pin in chart.pins:
 		if pin.site.id == chart.compass.target_id:
-			_place(chart, used, pin.at, "Objective", chart.GOLD, true)
+			var label: String = pin.site.name if chart.service else "Objective"
+			_place(chart, used, pin.at, label, chart.GOLD, true)
 	# Reserve both named walks before fitting the decorative district text.
 	var areas: Array = chart.world.areas
 	for i in areas.size():
