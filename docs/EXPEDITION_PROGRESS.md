@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Trading after the last fish
+
+Selling the last item used to select the next row and offer it for sale under the cursor. The Sell tab now waits for a selection. When selling a fish suggested by the tracked quest, the offer clears immediately, even before the next server frame. [After the sale](proofs/expedition-sales-WAQKYPqV/mac-sold.webp), View in Buy opens [the next ingredient](proofs/expedition-sales-WAQKYPqV/mac-preview.webp). In Chrome, [selling one Brook trout](proofs/expedition-sales-WAQKYPqV/web-sold.webp) and [opening the River mint preview](proofs/expedition-sales-WAQKYPqV/web-preview.webp) sent only use:market and sell:brook. The balance stayed at 13 gold and Brown trout stayed in the bag. Trade tests covered repeated activation, a depleted stack and another merchant. Field journal and all 46 exported scenes passed.
+
 ## December 16 · From the riverbank to Tess
 
 TestSoloFishingCommission starts with character creation and completes Alden’s homeland. At Tess’s offer he has ten gold. The [journal](proofs/expedition-trout-jjY8Ng7n/journal.webp) suggests fishing for the missing three. [Show on map](proofs/expedition-trout-jjY8Ng7n/map.webp) points to Kingfisher Camp without issuing a move. At the [bank](proofs/expedition-trout-jjY8Ng7n/mac-before.webp) press F. The [first catch](proofs/expedition-trout-jjY8Ng7n/web-caught.webp) moves the lead to Bram. Open [Sell](proofs/expedition-trout-jjY8Ng7n/mac-sell.webp) and choose [Sell one](proofs/expedition-trout-jjY8Ng7n/web-sold.webp). The ingredient list resumes once the shortfall is covered. No sale runs on opening the shop or changing tabs.

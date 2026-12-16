@@ -221,6 +221,10 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if id.begins_with("shop/"):
+		_filter(0, id)
+		call_deferred("_reveal_selection")
+		return
 	if id == "show_map":
 		show_map.emit()
 		return
@@ -265,6 +269,9 @@ func _perform(alternate: bool) -> void:
 			planned_recipe = selection
 		if id.begins_with("frontier:accept:") or id.begins_with("frontier:cancel:"):
 			_filter(Journal.Tab.RESCUE)
+		if page == "shop" and category == 1 and id.begins_with("sell:") and _quest_sale(Journal.tracked(state)) == id.trim_prefix("sell:"):
+			selection = ""
+			_update()
 		ordered.emit(id)
 		if (
 			id.begins_with("use:")
@@ -955,7 +962,7 @@ func _update() -> void:
 			var key := page + "/" + str(record.get("plot", record.get("id", record.name)))
 			items[key] = record
 	if not items.has(selection):
-		selection = "" if items.is_empty() else items.keys()[0]
+		selection = "" if items.is_empty() or (page == "shop" and category == 1) else items.keys()[0]
 		if page == "party" and category == 3:
 			for key in items:
 				if items[key].active:
@@ -1033,7 +1040,7 @@ func _update() -> void:
 			subtitle.text = Journal.heading(self, entry, caption) if page == "quests" else caption
 			_detail(entry)
 		index += 1
-	if items.is_empty():
+	if selection.is_empty():
 		shelf.hide()
 		compare.hide()
 		picker.refresh({}, state)
@@ -1070,6 +1077,7 @@ func _update() -> void:
 		if page == "craft" and category == 1 and not state.get("station", ""):
 			message = "Visit a crafting station or browse all recipes."
 		_action("", "")
+		secondary_id = ""
 		secondary.hide()
 		if page == "shop":
 			message = Exchange.empty_shop(self, message)

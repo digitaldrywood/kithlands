@@ -85,11 +85,33 @@ func _run() -> void:
 	bag._filter(1)
 	check(bag.selection == "shop/brook" and bag.action_id == "sell:brook", "select fish after choosing Sell")
 	check(commands == PackedStringArray(["lot:buy:test", "buy:mint"]), "no automatic sale")
+	bag._perform(false)
+	bag._perform(false)
+	var after_sale := PackedStringArray(["lot:buy:test", "buy:mint", "sell:brook"])
+	check(commands == after_sale, "one quest sale before the next frame")
+	trade.inventory = [item]
+	trade.gold += 3
+	trade.quests[0].erase("sale")
+	trade.quests[0].supply = "mint"
+	trade.quests[0].objective = "Buy River mint"
+	bag.refresh(trade)
+	check(bag.selection.is_empty() and bag.action_id == "shop/mint", "offer a purchase preview after funding")
+	bag._perform(false)
+	check(bag.category == 0 and bag.selection == "shop/mint" and commands == after_sale, "view without purchasing")
+	trade.quests[0].erase("supply")
+	trade.quests[0].sale = "brook"
+	trade.inventory = [item, fish]
 	trade.market = "Other market"
 	trade.nearby = [{"id": "other", "label": "Trade"}]
 	bag.refresh(trade)
 	bag._filter(1)
-	check(bag.selection == "shop/mint", "only highlight at the suggested market")
+	check(bag.selection.is_empty() and not bag.action.visible, "no default sale at another market")
+	bag._select("shop/brook")
+	check(bag.action_id == "sell:brook", "manual sale selection")
+	trade.inventory = [item]
+	bag.refresh(trade)
+	bag._perform(false)
+	check(bag.selection.is_empty() and bag.action_id.is_empty() and commands == after_sale, "never sell the next stack")
 	_recipe_preview(bag)
 	await _scaled_list(bag)
 	bag.queue_free()

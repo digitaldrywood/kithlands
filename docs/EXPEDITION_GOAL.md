@@ -695,7 +695,7 @@ Improve:
 - [x] [Spellbook](proofs/expedition-powers/README.md)
 - [x] [Quest journal](proofs/expedition-journal/README.md)
 - [x] [Crafting with an equipment preview](proofs/expedition-first-Xlwdq7iT/wrists.webp)
-- [x] [Trading](proofs/expedition-trade-review/README.md)
+- [x] [Trading](proofs/expedition-trade-review/README.md) · [Clear the sale selection after a stack runs out](proofs/expedition-sales-WAQKYPqV/web-sold.webp) and verify the next purchase still requires review.
 - [x] [Full item names in scrolling loot lists](proofs/expedition-panel-qIXYEKuk/README.md) at desktop and portrait sizes.
 - [x] [Loot windows](proofs/expedition-finds/README.md)
 - [x] [Dialogue](proofs/expedition-tales-LQL9IEXH/README.md) · Nine council previews, keyboard navigation, touch confirmation and Rook’s return to camp.

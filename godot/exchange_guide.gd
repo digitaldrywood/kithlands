@@ -1,6 +1,8 @@
 extends RefCounted
 ## Interpret the active station and merchant quotes supplied by the field.
 
+const Journal := preload("res://field_journal.gd")
+
 var notes: Dictionary = {}
 var gear: Dictionary = {}
 var expanded := ""
@@ -405,6 +407,19 @@ static func empty_shop(bag, message: String) -> String:
 	bag.review_ids = ""
 	if bag.state.get("vendor", false):
 		if bag.category == 1:
+			var task := Journal.tracked(bag.state)
+			var destination := str(task.get("action", "")).trim_prefix("use:")
+			if task.get("supply") and Journal.nearby(bag.state, destination):
+				for supply in bag._array("shop"):
+					if supply.id == task.supply:
+						bag.heading.text = supply.name
+						bag.illustration.texture = bag._art(supply)
+						bag.subtitle.text = "Next purchase   ·   Tracked quest"
+						bag._action("shop/" + supply.id, "View in Buy")
+						return task.objective
+			if not bag.items.is_empty():
+				bag.heading.text = "Choose an item"
+				return "Select an item to see how much the merchant will pay."
 			return "Nothing to sell yet. Collect loot from fights and keep your worn gear."
 		return message
 	var local: Dictionary = bag.state.get("workshop", {})

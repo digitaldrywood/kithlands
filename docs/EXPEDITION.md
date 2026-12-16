@@ -72,6 +72,8 @@ Exploring ahead won’t lock you out of a quest. If you’ve already rung a vaul
 
 When a companion needs sage, mint or iron and your leader lacks the gathering profession, track the request to see [Bram’s price for the missing amount](proofs/expedition-revisit-5cwbhFga/ingredients.webp). His shop selects the requested ingredient. Review the quantity and price before buying.
 
+For The blue bottles, check the journal before shopping. If you need gold, fish near Kingfisher Camp and take the catch to Bram’s Provisions. Choose Sell and check the highlighted fish. After the sale, [View in Buy](proofs/expedition-sales-WAQKYPqV/web-sold.webp) opens the next ingredient. Review the price before confirming. If you need to sell another fish, select it in the list.
+
 For Cloth for the ferryman, accept Tess’s order and gather two flax. Grow them, buy them at the market or use what you have. At the [camp workbench](proofs/expedition-awning-vS6N5cNd/bench.webp), press **F**, select **Awning patch** under **Here** and click **Craft**. This one-time recipe needs no profession. The journal keeps the patch until you return to Tess. If your older order still says “Bring Tess two flax,” take them straight to her.
 
 After [finishing the awning](proofs/expedition-awning-vS6N5cNd/paid.webp), ask Tess the Weaver about [A roof for the crossing](proofs/expedition-ferry-8nmbBez7/passage.webp). Accept the level 4 hunt before fighting. Defeat two level 4 Mill Bats at Ferry Landing and two level 5 Mill Bats in Briarwild, in either order. Return to Tess for 19 gold, up to 24 XP and free passage. Walk to Wheelhouse Landing or Sedgewater and click the boat or press F beside it. The crossing is instant and unavailable in combat.
