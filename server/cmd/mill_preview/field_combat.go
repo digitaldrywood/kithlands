@@ -464,7 +464,7 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 			spec.Power += f.rescue.Return.Tiers[f.tideIndex(f.Rescue)].Power
 		}
 		if f.frontierStage().Elite {
-			spec.Phases = f.rules.Foes["boss"].Phases
+			spec.Phases = f.rescue.elitePhases
 		}
 	}
 	if f.Contract.owns(e.ID) {

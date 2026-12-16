@@ -147,11 +147,11 @@
         {"name":"Undertow","threshold":30,"radius":3.9,"windup":1.7,"interval":1.55,"frequency":2,"power":2}
       ]
     },
-    "boss":{"name":"The Belfry Queen","monster":"mill_bat","cast":"Bell of dusk","hp":1900,"power":8,"aggro":6,"speed":2.8,"interval":2.1,"respawn":120,"xp":42,"gold":60,"boss":true,
+    "boss":{"release":"toll","name":"The Belfry Queen","monster":"mill_bat","cast":"Bell of dusk","hp":1900,"power":8,"aggro":6,"speed":2.8,"interval":2.1,"respawn":120,"xp":42,"gold":60,"boss":true,
       "phases":[
         {"name":"Bell of dusk","threshold":100,"radius":2.6,"windup":2.3,"interval":2.1,"frequency":3,"power":0},
-        {"name":"Shattered chime","threshold":65,"radius":3,"windup":1.9,"interval":1.9,"frequency":2,"power":2},
-        {"name":"Final toll","threshold":28,"radius":3.4,"windup":1.7,"interval":1.55,"frequency":2,"power":3}
+        {"name":"Shattered chime","release":"toll_shards","threshold":65,"radius":3,"windup":1.9,"interval":1.9,"frequency":2,"power":2},
+        {"name":"Final toll","release":"toll_final","threshold":28,"radius":3.4,"windup":1.7,"interval":1.55,"frequency":2,"power":3}
       ]
     }
   }

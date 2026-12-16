@@ -27,7 +27,9 @@ func _check_den() -> void:
 	var residents := preload("res://region_residents.gd").new()
 	root.add_child(residents)
 	var room := {"id": "hound", "x": 20., "z": 27., "w": 14., "d": 12.}
-	floor_grid.configure({"vault": [room]}, residents)
+	var belfry := {"id": "belfry", "x": 90., "z": 0., "w": 14., "d": 14.}
+	floor_grid.configure({"vault": [room, belfry]}, residents)
+	check(floor_grid.cast_bounds(Vector3(94., 0., 5.)) == Vector4(83., -7., 97., 7.), "Belfry walls")
 	var actor := preload("res://field_actor.gd").new()
 	root.add_child(actor)
 	actor.ground = floor_grid
@@ -92,6 +94,7 @@ func _run() -> void:
 			check(false, "Outside collar footprint " + str(p))
 			break
 	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "vent", "surge"]
+	labels.append_array(Wave.TOLL.TYPES.keys())
 	for label in labels:
 		for quiet in [false, true]:
 			var release := Wave.new()
@@ -101,6 +104,11 @@ func _run() -> void:
 			if label.begins_with("briar"):
 				check(release.mesh == collar, "Extra collar for " + label)
 				check(paint.get_shader_parameter("season") == labels.find(label) - 3, "Wrong season")
+			elif Wave.TOLL.TYPES.has(label):
+				check(release.mesh == Wave.TOLL.bell(), "Redundant bell mesh")
+				check(release.mesh.get_surface_count() == 1, "Extra bell draw")
+				check(release.mesh.get_faces().size() == 3024 * 3, "Unexpected bell geometry")
+				check(paint.get_shader_parameter("peal") == Wave.TOLL.TYPES[label], "Wrong bell phase")
 			elif label in ["vent","surge"]:
 				check(release.mesh == original, "Extra breaker")
 				check(paint.get_shader_parameter("sea") == (label == "surge"), "Wrong release")

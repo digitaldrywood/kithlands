@@ -553,6 +553,11 @@ func rupture(hit: Dictionary) -> void:
 	var at := Vector2(hit.x, hit.z)
 	# Keep one spatial voice per release so party hits have room in the mix.
 	match hit.label:
+		"toll", "toll_shards", "toll_final":
+			if not sounds.has("shell_bell"):
+				sounds["shell_bell"] = _station_voice(true)
+			var pitch: float = {"toll": .5, "toll_shards": .75, "toll_final": .334}[hit.label]
+			play_effect("shell_bell", at, -4., pitch)
 		"briar":
 			play_effect("briar", at, -4., .72)
 		"briar_fire":
@@ -676,6 +681,7 @@ func warm_combat(sky: Environment) -> void:
 		preload("res://danger.gdshader"),
 		preload("res://rupture.gdshader"),
 		preload("res://briar.gdshader"),
+		preload("res://toll.gdshader"),
 		preload("res://reckoning.gdshader"),
 		preload("res://support_bloom.gdshader"),
 		preload("res://cast_impact.gdshader"),
@@ -686,6 +692,8 @@ func warm_combat(sky: Environment) -> void:
 		paint.shader = shader
 		const Wave := preload("res://rupture.gd")
 		sample.mesh = Wave.breaker() if shader == Wave.SURFACE else _trail_mesh
+		if shader == Wave.TOLL.PROGRAM:
+			sample.mesh = Wave.TOLL.bell()
 		sample.material_override = paint
 		if shader != release:
 			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

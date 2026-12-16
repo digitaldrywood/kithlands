@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Bells in the Inverted Belfry
+
+Each cast resolves at its original warning center and radius even if the Queen changes phase. Bell of dusk rings in brass on [Mac](proofs/expedition-toll-6vbsL64y/mac-0.webp) and [Chrome](proofs/expedition-toll-6vbsL64y/web-0.webp). Shattered chime breaks into blue fragments on [Mac](proofs/expedition-toll-6vbsL64y/mac-1.webp) and [Chrome](proofs/expedition-toll-6vbsL64y/web-1.webp). Final toll rises into eight points on [Mac](proofs/expedition-toll-6vbsL64y/mac-2.webp) and [Chrome](proofs/expedition-toll-6vbsL64y/web-2.webp). Compare the [warning](proofs/expedition-toll-6vbsL64y/warning.webp) to the [reduced-motion release](proofs/expedition-toll-6vbsL64y/quiet.webp). One shared mesh uses 3,024 triangles and one surface. The low-motion version holds the rim near the floor and removes airborne fragments. Frontier elites that borrow the Queen’s timings keep their own effects.
+
+The three isolated saves used a party checkpoint with controlled health and positions and a server-generated windup saved 1.4 seconds before impact. Each ran on Metal and WebGL. TestQueenRelease, TestVesperRelease and TestQueenIsolation cover phase changes, dodges, interrupts, aftershocks and other encounters. Ran make validate-data, make balance-sim, go vet and targeted race tests. The Metal field_rupture_test.gd check also rendered all three effects with a second warning on a slope. The headless field_audio_test.gd verified pitch, position, routing, level and cleanup. Godot crashed on a threaded font import during the audio rebuild. A clean FIELD_PORT=21019 bash scripts/expedition.command build completed.
+
 ## December 16 · Ingredients before the bench
 
 The journal points to a Vale source the leader knows how to use or to a merchant with the ingredient in stock. It lists what is missing for the remaining batches and offers the bench as soon as one batch is possible. Sol can train Cooking with a lower-rank dish before making the pies. Leaders without the requested primary trade can still bring supplies to the host for a commission. The tracker only gives directions.

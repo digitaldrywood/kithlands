@@ -224,6 +224,19 @@ func run() -> void:
 		check(release.global_position == Vector3(-2, 1, 3), "marked ground")
 	await create_timer(1.4).timeout
 	check(fx.voices == 0, "native cue cleanup")
+	for row in [["toll", .5], ["toll_shards", .75], ["toll_final", .334]]:
+		var event := {"label": row[0], "x": 298., "z": 1.15}
+		var before := fx.voices
+		fx.rupture(event)
+		fx.rupture(event)
+		check(fx.voices == before + 1, row[0] + " duplicate toll")
+		var bell := fx.get_child(-1) as AudioStreamPlayer3D
+		check(bell.stream == fx.sounds.shell_bell and bell.bus == &"Effects", "bell routing")
+		check(is_equal_approx(bell.pitch_scale, row[1]), row[0] + " wrong overtone")
+		check(bell.max_db == bell.volume_db and bell.volume_db <= -11., "bell gain")
+		check(bell.global_position == Vector3(298., 1., 1.15), "bell position")
+	await create_timer(3.7).timeout
+	check(fx.voices == 0, "toll cleanup")
 	climate.queue_free()
 	sky.motes.free()
 	sky.sun.free()

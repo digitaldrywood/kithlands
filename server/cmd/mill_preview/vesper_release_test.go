@@ -5,11 +5,62 @@ import (
 	"testing"
 )
 
+type releaseCase struct {
+	name, cast, label string
+	hp, impactHP      int
+}
+
+func TestQueenIsolation(t *testing.T) {
+	f := fresh(t)
+	queen := f.rules.Foes["boss"].Phases
+	for i, stage := range f.rescue.Stages {
+		if !stage.Elite {
+			continue
+		}
+		f.Rescue.Active, f.Rescue.Index = true, i
+		idx := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == stage.Patrol })
+		if idx < 0 {
+			t.Fatal("missing elite", stage.Patrol)
+		}
+		spec := f.combatSpec(f.Foes[idx].fieldEnemy)
+		if len(spec.Phases) != len(queen) {
+			t.Fatalf("missing borrowed phases for %s", stage.Patrol)
+		}
+		for j, original := range queen {
+			original.Release = ""
+			if spec.Phases[j] != original {
+				t.Fatalf("unexpected elite phase at %s: %+v", stage.Patrol, spec.Phases[j])
+			}
+		}
+	}
+	for _, contract := range f.contractBook {
+		for _, stage := range contract.Stages {
+			if stage.Kind == "boss" || stage.Partner == "boss" {
+				t.Fatalf("unexpected Queen in contract %s", contract.ID)
+			}
+		}
+	}
+	for _, e := range f.Foes {
+		if (e.Kind == "boss") != (e.ID == f.reprise.Boss) {
+			t.Fatalf("unexpected Queen placement: %s", e.ID)
+		}
+	}
+}
+
+func TestQueenRelease(t *testing.T) {
+	testBossRelease(t, "boss", "toll", []releaseCase{
+		{"dusk", "Bell of dusk", "toll", 100, 100},
+		{"shards", "Shattered chime", "toll_shards", 50, 50},
+		{"final", "Final toll", "toll_final", 20, 20},
+		{"dusk_to_shards", "Bell of dusk", "toll", 100, 50},
+		{"shards_to_final", "Shattered chime", "toll_shards", 50, 20},
+		{"escape", "Shattered chime", "toll_shards", 50, 50},
+		{"interrupt", "Final toll", "", 20, 20},
+	})
+}
+
 func TestVesperRelease(t *testing.T) {
-	for _, tc := range []struct {
-		name, cast, label string
-		hp, impactHP      int
-	}{
+	testBossRelease(t, "warden_hound", "briar", []releaseCase{
 		{"briar", "Briar circle", "briar", 100, 100},
 		{"fire", "Wildfire", "briar_fire", 50, 50},
 		{"frost", "Snap of winter", "briar_frost", 20, 20},
@@ -17,19 +68,23 @@ func TestVesperRelease(t *testing.T) {
 		{"fire_to_frost", "Wildfire", "briar_fire", 50, 20},
 		{"escape", "Wildfire", "briar_fire", 50, 50},
 		{"interrupt", "Snap of winter", "", 20, 20},
-	} {
+	})
+}
+
+func testBossRelease(t *testing.T, kind, echo string, cases []releaseCase) {
+	t.Helper()
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			f := fresh(t)
 			f.unlock("rook")
 			f.unlock("mira")
 			f.Progress.XP = f.rules.Levels[9]
 			f.rest(&f.Progress)
-			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.Kind == "warden_hound" })
+			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.Kind == kind })
 			if i < 0 {
-				t.Fatal("missing Vesper in Amber Court")
+				t.Fatal("missing encounter", kind)
 			}
 			e := &f.Foes[i]
-			// The original court encounter is below the resonance threshold.
 			// Raise only the encounter level to exercise the follow-up cast.
 			e.Level = f.rules.Resonance.Level
 			f.warp(e.point)
@@ -86,7 +141,7 @@ func TestVesperRelease(t *testing.T) {
 			if !liveBlast(e) || !e.Aftershock {
 				t.Fatal("expected a new aftershock warning")
 			}
-			resolve("briar", true)
+			resolve(echo, true)
 		})
 	}
 }

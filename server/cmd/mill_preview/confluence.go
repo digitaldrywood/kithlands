@@ -21,6 +21,7 @@ type frontierStep struct {
 	Checkpoint, Repair, Elite, Escort, Forge, Keepsake  bool
 }
 type rescuePlan struct {
+	elitePhases []fieldPhase
 	WardenNames map[string]string
 	Boundary    int
 	Return      reckoningPlan
@@ -80,6 +81,10 @@ func (f *fieldSession) initConfluence(dir string) error {
 	}
 	if err := f.checkTidePrizes(); err != nil {
 		return err
+	}
+	f.rescue.elitePhases = slices.Clone(f.rules.Foes["boss"].Phases)
+	for i := range f.rescue.elitePhases {
+		f.rescue.elitePhases[i].Release = ""
 	}
 	f.rescue.Boundary = len(f.rescue.Stages)
 	f.rescue.Stages = append(f.rescue.Stages, f.rescue.Return.Stages...)

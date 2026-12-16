@@ -13,7 +13,7 @@ const DECKS := [
 	"PilgrimSpan"
 ]
 const SCALE := 8.
-var _den := Rect2()
+var _arenas: Array[Rect2] = []
 var grades: Array[RefCounted] = []
 var dressing: RefCounted
 var _town := {}
@@ -105,12 +105,11 @@ func sample(at: Vector3) -> float:
 func configure(world: Dictionary, residents: Node3D) -> void:
 	# The den is reached through a portal, with no adjoining corridor.
 	# Its low front wall can otherwise leave the spell floating over rubble.
-	_den = Rect2()
+	_arenas.clear()
 	for room in world.get("vault", []):
-		if room.id == "hound":
+		if room.id in ["hound", "belfry"]:
 			var size := Vector2(room.w, room.d)
-			_den = Rect2(Vector2(room.x, room.z) - size * .5, size)
-			break
+			_arenas.append(Rect2(Vector2(room.x, room.z) - size * .5, size))
 	for land in world.get("origins", []):
 		grades.append(preload("res://homeland_grade.gd").new(land.id, Vector2(land.x, land.z)))
 	residents.elevation = height
@@ -120,8 +119,9 @@ func configure(world: Dictionary, residents: Node3D) -> void:
 
 
 func cast_bounds(at: Vector3) -> Vector4:
-	if _den.has_point(Vector2(at.x, at.z)):
-		return Vector4(_den.position.x, _den.position.y, _den.end.x, _den.end.y)
+	for arena in _arenas:
+		if arena.has_point(Vector2(at.x, at.z)):
+			return Vector4(arena.position.x, arena.position.y, arena.end.x, arena.end.y)
 	return Vector4.ZERO
 
 
