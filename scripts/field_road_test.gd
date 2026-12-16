@@ -83,6 +83,8 @@ func verify() -> void:
 			var part: MeshInstance3D = entry.part
 			view.sync([{"id": district.id, "steps_done": index}])
 			view.follow(entry.pivot)
+			if entry.kind == "RoadFont":
+				check(view.basin.get_shader_parameter("wick") == Vector3.ZERO, "Light before reed")
 			var first := part.transform
 			var shown := part.visible
 			check(not entry.finished, site + " completed too soon")
@@ -90,6 +92,11 @@ func verify() -> void:
 			entry.since -= 2.0
 			view.follow(entry.pivot)
 			check(entry.finished and part.visible, site + " missing restoration")
+			if entry.kind == "RoadFont":
+				var drift: Vector3 = part.position - entry.pivot
+				var wick: Vector3 = view.basin.get_shader_parameter("wick")
+				check(wick.is_equal_approx(Vector3(drift.x, drift.z, 1.)), "Detached wake")
+				check(part.material_override.get_shader_parameter("raft"), "Missing lantern finish")
 			check(
 				(
 					part.transform.is_finite()
@@ -99,6 +106,9 @@ func verify() -> void:
 			)
 			view.sync([{"id": district.id, "steps_done": district.steps.size()}])
 			check(entry.finished and part.visible, site + " lost after turn-in")
+	view.sync([{"id": "brine", "steps_done": 0}])
+	check(not host.placed.RoadFontAct.visible, "Lantern leaked into a fresh quest")
+	check(view.basin.get_shader_parameter("wick") == Vector3.ZERO, "Wake survived a fresh quest")
 	host.free()
 	if not failed:
 		print("16 road landmarks and 32 meshes verified before, after and at turn-in in ", source)

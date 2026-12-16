@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The shell font at Candlefen
+
+[Mac Metal](proofs/expedition-font-FqKmwPj9/metal.webp) shows the old and new finishes, then an empty basin and a restored lantern. The water follows the floating raft, and a broken gold reflection extends east toward the bell. A staged copy of Alden’s harvest consumed one night reed and moved route:brine from 3 to 4. On reload the supply count stayed at zero and the light followed the raft in three samples. [Chromium](proofs/expedition-font-FqKmwPj9/web.webp) recorded one use of brine_2. The next action was brine_3 at the eastern bell. The leader stayed at (−63.1, 154.4) through a camera turn.
+
+Passed `FIELD_PORT=20973 bash scripts/expedition.command build` and `godot --headless --path godot --script "$PWD/scripts/field_road_test.gd" -- "$PWD/shared/field_wilderness.json"` against the source and with the exported frontier zip as the second argument. Added checks for the empty basin, the wake’s position and resetting the quest. The compressed browser package grew by 1,196 bytes.
+
 ## December 16 · The Cricket at Candlefen
 
 [Mac Metal](proofs/expedition-cricket-iSdTeUtf/cricket.webp) shows the wreck before and after, then from two other angles. The torn sail streams north toward Pearl Cut. Cork floats, a torn fishing net, a coil of line and tide debris remain when the lantern lights. [Chrome](proofs/expedition-cricket-iSdTeUtf/lantern.webp) recorded one use of brine_0 and a new objective to read the tide marks. The hero remained at (−69.1, 160.4) after the interaction and a camera turn. Both clients used isolated copies of an accepted quest. The Brotli browser package grew by 4,763 bytes.

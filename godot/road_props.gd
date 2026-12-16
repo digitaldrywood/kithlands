@@ -5,12 +5,20 @@ const MOVING := ["RoadMarks", "RoadBell", "RoadPress", "RoadValve"]
 const ANGLE := -.38
 var props: Array[Dictionary] = []
 var swarm: MultiMesh
+var basin: ShaderMaterial
 
 
 func mount(region: Node, site: Dictionary) -> void:
 	var kind: String = site.prop
 	var pivot := Vector3(site.x, 0, site.z - 1.74)
-	region.place(kind, pivot.x, pivot.z, 1, ANGLE)
+	if kind == "RoadFont":
+		var font: MeshInstance3D = region.prop(kind, pivot.x, pivot.z)
+		font.rotation.y = ANGLE
+		basin = ShaderMaterial.new()
+		basin.shader = preload("res://shell_font.gdshader")
+		font.material_override = basin
+	else:
+		region.place(kind, pivot.x, pivot.z, 1, ANGLE)
 	var detail: MeshInstance3D = region.prop(kind + "Act", pivot.x, pivot.z)
 	detail.rotation.y = ANGLE
 	var address := str(site.id).split("_")
@@ -40,6 +48,10 @@ func mount(region: Node, site: Dictionary) -> void:
 		"RoadLens":
 			detail.position.y = 1.847
 		"RoadFont":
+			var lantern := ShaderMaterial.new()
+			lantern.shader = basin.shader
+			lantern.set_shader_parameter("raft", true)
+			detail.material_override = lantern
 			detail.position.y = .561
 			_lantern(detail, Vector3(0, .399, .07), Color("ffad36"))
 		"RoadAntlers":
@@ -68,6 +80,8 @@ func sync(quests: Array) -> void:
 				prop.amount = float(finished)
 			if finished and not prop.finished:
 				prop.since = Time.get_ticks_msec() * .001
+			if prop.kind == "RoadFont" and not finished and prop.finished:
+				basin.set_shader_parameter("wick", Vector3.ZERO)
 			prop.finished = finished
 			prop.known = true
 			prop.part.visible = finished or prop.kind in MOVING
@@ -94,6 +108,8 @@ func follow(point: Vector3) -> void:
 					)
 				)
 				part.rotation.y = ANGLE + .37 * sin(t * .67)
+				var drift: Vector3 = part.position - prop.pivot
+				basin.set_shader_parameter("wick", Vector3(drift.x, drift.z, fraction))
 			"RoadBell":
 				part.rotation.z = (
 					.047 * sin(t) + fraction * .532 * sin(seconds * 6.) * exp(-.46 * seconds)
