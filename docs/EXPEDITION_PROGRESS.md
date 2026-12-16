@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Last hits before a wipe
+
+The graveyard screen shows up to three hits from the last ten seconds of combat, with the announced cast, affected hero, timing and HP actually lost. The final hit is highlighted. Combat history stays in memory until defeat. A fallen save keeps its recap through reload and discards it on release or revival. Older saves with no recap still show the original choices.
+
+Isolated runs resumed the solo Queen and Vesper quests at the speakers. Both fights ended in defeat with graveyards enabled. After saving and reloading, both runs reclaimed the body with five seconds of protection and the unfinished quest still pinned. [Mac Metal](proofs/expedition-recap-aVy8Dt8Q/spirit.webp) shows F to release, walk and reclaim after Vesper. [Chrome and an older Mac save](proofs/expedition-recap-aVy8Dt8Q/queen.webp) show the Queen’s 28 HP Bell of dusk, a final 2 HP hit, graveyard revival with weakness, and the same fight saved on the earlier build without a recap.
+
+Passed `go test ./cmd/mill_preview -run '^TestGraveyard' -count=1 -v`, `go test -race ./cmd/mill_preview -run '^TestGraveyard(Recap.*|Walk|Revive|Dungeon|Grace|Possessions)$' -count=1 -timeout=25m`, `go vet ./cmd/mill_preview`, `make balance-sim` and `FIELD_PORT=20944 bash scripts/expedition.command build`. The final non-race run includes a phase change during a lethal windup.
+
 ## December 16 · Preparing for the Queen and Vesper
 
 [Elin on Mac and Tor in Chrome](proofs/expedition-boss-party-B2RVzkRY/advice.webp) show a solo offer and a party returning with the quest active. Boss advice follows the current lineup in dialogue and in the journal. The offer stays open to solo heroes. TestBossQuestAdvice covers both bosses, a second recruit, full strength and post-kill turn-in. TestBondBossDirections checks the three companion versions.

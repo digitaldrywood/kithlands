@@ -360,6 +360,7 @@ type fieldSession struct {
 	vale              []fieldRect
 	rider             string
 	graveyards        bool
+	recentHits        [3]recoveryHit
 	school            tradeSchool
 	restedBonus       int
 	natives           map[string]*nativeEncounter

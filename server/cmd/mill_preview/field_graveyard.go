@@ -5,8 +5,18 @@ const graceMessage = "Protected for 5 seconds • Move to safety. Targeting, ski
 const weaknessDuration = 60
 const weaknessMessage = "Graveyard weakness • Deal 20% less damage for 60 seconds."
 
+type recoveryHit struct {
+	at     float64
+	Ago    float64 `json:"ago"`
+	Enemy  string  `json:"enemy"`
+	Hero   string  `json:"hero"`
+	Cast   string  `json:"cast,omitempty"`
+	Damage int     `json:"damage"`
+}
+
 type fieldRecovery struct {
-	Stage string `json:"stage"`
+	Hits  []recoveryHit `json:"hits,omitempty"`
+	Stage string        `json:"stage"`
 	point
 	GraveX     float64 `json:"grave_x"`
 	GraveZ     float64 `json:"grave_z"`
@@ -84,6 +94,14 @@ func (f *fieldSession) fall() bool {
 		return false
 	}
 	f.Afterlife = &fieldRecovery{Stage: "fallen", point: body, GraveX: grave.X, GraveZ: grave.Z}
+	for _, hit := range f.recentHits {
+		if hit.Damage > 0 && f.Elapsed-hit.at <= 10 {
+			hit.Ago = f.Elapsed - hit.at
+			hit.at = 0
+			f.Afterlife.Hits = append(f.Afterlife.Hits, hit)
+		}
+	}
+	f.recentHits = [3]recoveryHit{}
 	f.resetActions()
 	f.direction = point{}
 	f.interrupted = ""
@@ -119,6 +137,7 @@ func (f *fieldSession) recoverStep(c fieldCommand, dt float64) {
 		}
 		f.warp(grave)
 		r.Stage = "spirit"
+		r.Hits = nil
 		f.Progress.Message = "Return to your body to reclaim it."
 		return
 	case "recovery:revive", "recovery:reclaim":

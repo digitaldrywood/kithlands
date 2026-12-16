@@ -7,6 +7,8 @@ var shade := ColorRect.new()
 var panel := Panel.new()
 var title := Label.new()
 var detail := Label.new()
+var recap := Control.new()
+var hits: Array = []
 var primary := Button.new()
 var revive := Button.new()
 var stage := ""
@@ -30,6 +32,8 @@ func _ready() -> void:
 		panel.add_child(line)
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	panel.add_child(recap)
+	recap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label(title, 22, GOLD)
 	_label(detail, 16, PAPER)
 	detail.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -54,19 +58,52 @@ func departed() -> bool:
 	return stage in ["fallen", "spirit"]
 
 
+func _entry(parent: Control, text: String, x: int, y: int, width: int, pt: int, color: Color, right := false) -> void:
+	var line := Label.new()
+	parent.add_child(line)
+	_label(line, pt, color)
+	line.text = text
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT
+	_place(line, x, y, width, 22)
+
+
+func _show_hits(recent: Array) -> void:
+	if recent == hits:
+		return
+	hits = recent
+	for child in recap.get_children():
+		child.free()
+	for i in hits.size():
+		var hit: Dictionary = hits[i]
+		var final := i == hits.size() - 1
+		var row := Panel.new()
+		recap.add_child(row)
+		var fill := Color("452329") if final else Color("152736")
+		row.add_theme_stylebox_override("panel", _plate(fill, fill, 6))
+		_place(row, 0, i * 56, 478, 52)
+		var when := "Final hit" if final else "%.1fs before" % hit.get("ago", 0.)
+		_entry(row, hit.enemy, 12, 4, 280, 16, PAPER)
+		_entry(row, hit.get("cast", "Basic attack"), 12, 26, 180, 15, GOLD)
+		_entry(row, when, 194, 26, 105, 14, Color("c1cbd2"))
+		_entry(row, hit.hero, 296, 4, 170, 16, PAPER, true)
+		_entry(row, "−%d HP" % hit.damage, 299, 26, 167, 16, Color("ffa697"), true)
+
+
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	var factor := minf(1., (screen.x - 22.) / 510.)
+	var extra := hits.size() * 56
+	var height := 160 + extra if departed() else 38
+	var factor := minf(1., minf((screen.x - 22.) / 510., (screen.y - 28.) / height))
 	panel.scale = Vector2.ONE * factor
-	var height := 160 if departed() else 38
 	var y := 14. if stage == "spirit" else screen.y * .5 - height * factor * .5
 	if stage in ["weak", "protected"]:
 		y = screen.y - 165. * factor
 	_place(panel, (screen.x - 510. * factor) * .5, y, 510, height)
-	_place(title, 8, 0 if stage == "weak" else 10, 494, 38)
-	_place(detail, 16, 45, 478, 46)
-	_place(primary, 16, 98, 234, 46)
-	_place(revive, 260, 98, 234, 46)
+	_place(title, 8, 10 if departed() else 0, 494, 38)
+	_place(recap, 16, 48, 478, extra)
+	_place(detail, 16, 45 + extra, 478, 46)
+	_place(primary, 16, 98 + extra, 234, 46)
+	_place(revive, 260, 98 + extra, 234, 46)
 
 
 func refresh(data: Dictionary) -> void:
@@ -89,6 +126,7 @@ func refresh(data: Dictionary) -> void:
 				game.atlas.toggle()
 		game.hud.visible = not departed() and previous_hud
 		game.sky.visible = not departed() and previous_sky
+	_show_hits(info.get("hits", []) if stage == "fallen" else [])
 	visible = not stage.is_empty()
 	if not visible:
 		return

@@ -667,7 +667,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 					f.Cooldowns["wound:"+f.Lineup[j]] = f.rules.Resonance.WoundSeconds
 				}
 				hp := f.Progress.HP[j]
-				if f.hurt(e, j, spec.Power+e.Level+phase.Power, true) {
+				if f.hurtBy(e, j, spec.Power+e.Level+phase.Power, true, cast) {
 					return
 				}
 				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
@@ -757,6 +757,10 @@ func (e *foeState) endWindup() {
 // hurt returns true on party defeat so an area strike cannot hit the
 // newly restored company after a recall.
 func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
+	return f.hurtBy(e, victim, power, heavy, "")
+}
+
+func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast string) bool {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
@@ -778,6 +782,12 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	amount = f.absorbIntercede(victim, f.mitigate(victim, amount, heavy))
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
+	if f.graveyards && amount > 0 {
+		copy(f.recentHits[:], f.recentHits[1:])
+		f.recentHits[len(f.recentHits)-1] = recoveryHit{
+			at: f.Elapsed, Enemy: e.Name, Hero: f.hero(f.Lineup[victim]).Name, Cast: cast, Damage: amount,
+		}
+	}
 	if f.Progress.HP[victim] == 0 {
 		delete(f.Cooldowns, "wound:"+f.Lineup[victim])
 		delete(f.Cooldowns, f.rhythmKey(victim))
@@ -889,6 +899,8 @@ func (f *fieldSession) fight(dt float64) {
 	f.Recovery += dt
 	if closest != nil {
 		f.Recovery = 0
+	} else if f.recentHits[2].Damage > 0 {
+		f.recentHits = [3]recoveryHit{}
 	}
 	for i := range f.Progress.Size {
 		_, _, regen, haste, _ := f.memberBonuses(i)

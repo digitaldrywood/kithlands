@@ -25,6 +25,116 @@ func fallenCompany(t *testing.T) *fieldSession {
 	return f
 }
 
+func checkGraveyardHits(t *testing.T, f *fieldSession, want ...recoveryHit) {
+	t.Helper()
+	if f.Afterlife == nil || f.Afterlife.Stage != "fallen" || len(f.Afterlife.Hits) != len(want) {
+		t.Fatalf("wanted %d hits while fallen, got %+v", len(want), f.Afterlife)
+	}
+	for i, expected := range want {
+		got := f.Afterlife.Hits[i]
+		if got.Enemy != expected.Enemy || got.Hero != expected.Hero || got.Cast != expected.Cast || got.Damage != expected.Damage {
+			t.Fatalf("hit %d got %+v, want %+v", i, got, expected)
+		}
+	}
+}
+
+func TestGraveyardRecapParty(t *testing.T) {
+	f := marchingTrio(t)
+	f.graveyards = true
+	wolf, jelly := f.foe("ravens"), f.foe("bank")
+	f.warp(wolf.point)
+	f.hurt(jelly, f.Leader, 2, false)
+	var want []recoveryHit
+	for i, enemy := range []*foeState{wolf, jelly, wolf} {
+		victim := f.Leader
+		cast := f.rules.Foes[enemy.Kind].Cast
+		if i == 1 {
+			cast = ""
+		}
+		want = append(want, recoveryHit{
+			Enemy: enemy.Name, Hero: f.hero(f.Lineup[victim]).Name,
+			Cast: cast, Damage: f.Progress.HP[victim],
+		})
+		if cast == "" {
+			f.hurt(enemy, victim, 5000, false)
+		} else {
+			f.hurtBy(enemy, victim, 5000, true, cast)
+		}
+		if i == 0 {
+			f.hurt(jelly, victim, 5000, false)
+		}
+	}
+	checkGraveyardHits(t, f, want...)
+	path := filepath.Join(t.TempDir(), "fallen.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	next, err := f.game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkGraveyardHits(t, next, want...)
+	v := pulse(next, fieldCommand{Action: "recovery:revive"})
+	if v.Afterlife == nil || v.Afterlife.Stage != "weak" || len(v.Afterlife.Hits) != 0 {
+		t.Fatal("revival retained the previous defeat", v.Afterlife)
+	}
+}
+
+func TestGraveyardRecapWindup(t *testing.T) {
+	f := fresh(t)
+	f.graveyards = true
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "vault_belfry" })
+	if i < 0 {
+		t.Fatal("missing belfry")
+	}
+	e := &f.Foes[i]
+	f.warp(e.point)
+	f.Progress.HP[0] = 2
+	e.Chasing = true
+	spec := f.rules.Foes[e.Kind]
+	phase := spec.Phases[0]
+	f.markCast(e, phase.Name, phase.Windup, phase.Radius, f.anchor())
+	e.HP = 1
+	f.advanceFoe(i, e.Remaining)
+	checkGraveyardHits(t, f, recoveryHit{Enemy: e.Name, Hero: f.hero(f.Lineup[0]).Name, Cast: phase.Name, Damage: 2})
+	pulse(f, fieldCommand{Action: "recovery:release"})
+	if f.Afterlife == nil || f.Afterlife.Stage != "spirit" || len(f.Afterlife.Hits) != 0 {
+		t.Fatal("spirit retained hit history", f.Afterlife)
+	}
+}
+
+func TestGraveyardRecapWindow(t *testing.T) {
+	f := fresh(t)
+	f.graveyards = true
+	wolf, jelly := f.foe("ravens"), f.foe("bank")
+	f.warp(wolf.point)
+	hero := f.hero(f.Lineup[0]).Name
+	f.hurt(jelly, 0, 2, false)
+	f.Elapsed += .2
+	f.Shield = 1
+	before := f.Progress.HP[0]
+	f.hurt(wolf, 0, 12, false)
+	damage := before - f.Progress.HP[0]
+	if damage <= 0 || damage >= 12 {
+		t.Fatal("expected reduced incoming damage", damage)
+	}
+	f.Elapsed += 9.9
+	f.Shield = 0
+	before = f.Progress.HP[0]
+	f.hurt(jelly, 0, 5000, false)
+	checkGraveyardHits(t, f,
+		recoveryHit{Enemy: wolf.Name, Hero: hero, Damage: damage},
+		recoveryHit{Enemy: jelly.Name, Hero: hero, Damage: before},
+	)
+	if ago := f.Afterlife.Hits[0].Ago; ago < 9.89 || ago > 9.91 || f.Afterlife.Hits[1].Ago != 0 {
+		t.Fatal("incorrect timing", f.Afterlife.Hits)
+	}
+	pulse(f, fieldCommand{Action: "recovery:revive"})
+	before = f.Progress.HP[0]
+	f.hurt(wolf, 0, 5000, false)
+	checkGraveyardHits(t, f, recoveryHit{Enemy: wolf.Name, Hero: hero, Damage: before})
+}
+
 func TestGraveyardWalk(t *testing.T) {
 	f := fallenCompany(t)
 	path := filepath.Join(t.TempDir(), "test.json")
