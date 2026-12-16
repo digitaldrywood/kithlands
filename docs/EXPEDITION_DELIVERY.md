@@ -16,7 +16,7 @@ Each homeland’s first contract is level 6. Clear it to open level 8, then clea
 
 At a merchant, open Trade → Tools. If you meet the skill requirement but need gold, the tool shows [how much you lack and the best paying order you can fill here](proofs/expedition-orders-iJK4wcxX/funding.webp). Open Orders to check the ingredients and choose whether to trade. For a master charter, choose freight to get the quoted cash instead of equipment.
 
-Press Y near a fallen enemy to inspect its loot. If you prefer to collect as you walk, switch on Auto-loot in Bags (B). You still need to walk close to the drop. At a merchant, review Surplus for spare gear you can sell.
+Press Y to inspect a glowing drop. Press Y again to cycle through nearby drops. Shift+Y takes [the selected pile](proofs/expedition-quickloot-feP3y2uH/bat.webp) and [leaves the others alone](proofs/expedition-quickloot-feP3y2uH/single.webp). You can also Shift-click a nearby body or pouch to take its contents directly. Both shortcuts leave Auto-loot off if it was off. For continuous pickup, switch on Auto-loot in Bags (B). You still need to walk close to the drop. At a merchant, review Surplus for spare gear you can sell.
 
 ## December 15 · First session
 

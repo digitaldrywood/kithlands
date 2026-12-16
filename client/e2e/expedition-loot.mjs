@@ -234,6 +234,36 @@ try {
     await shot("live-cleared");
     assert.deepEqual(errors, []);
     console.log("PASS · Live combat, inspection and Loot all.");
+  } else if (process.argv.includes("--quick")) {
+    const [wolf, bat] = start.loot;
+    assert(wolf.near && bat.near && wolf.items.length === 1);
+    await page.keyboard.press("y");
+    await shot("inspect-wolf");
+    await page.keyboard.press("y");
+    await shot("inspect-bat");
+    const [single] = await Promise.all([
+      frame((f) => f.loot?.length === 1),
+      page.keyboard.press("Shift+y"),
+    ]);
+    assert.equal(single.loot[0].id, wolf.id);
+    assert.equal(single.gold, start.gold + bat.gold);
+    assert.equal(single.auto_loot, false);
+    await shot("bat-only");
+    await page.keyboard.down("Shift");
+    const [both] = await Promise.all([
+      frame((f) => !f.loot?.length),
+      page.mouse.click(717, 385, { button: "right" }),
+    ]);
+    await page.keyboard.up("Shift");
+    assert.equal(both.gold, single.gold + wolf.gold);
+    assert.equal(both.auto_loot, false);
+    assert.equal(
+      both.inventory.filter((item) => item.id === wolf.items[0].id).length,
+      1,
+    );
+    await shot("quick-pickup");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Shift+Y and Shift-click each took one pile.");
   } else {
     assert.equal(start.loot.length, 2);
     assert(start.loot.every((p) => p.near && p.gold > 0));

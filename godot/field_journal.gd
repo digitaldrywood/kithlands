@@ -97,7 +97,7 @@ const NOTES := [
 		"coffer",
 		"Collect your loot",
 		"Gold sparks",
-		"Click a glowing enemy or pouch. Y approaches the nearest loot.",
+		"Press Y to inspect loot. Shift-click or press Shift+Y to take one nearby pile.",
 		"Tap a fallen enemy or pouch with gold sparks to inspect it.",
 		(
 			"Take a row or choose Loot all. A pouch holds leftovers if the enemy"

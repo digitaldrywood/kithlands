@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -11,7 +12,8 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
-	walkQuests                                bool
+	walkQuests, collectNearby                 bool
+	pilesTaken, lootGold                      int
 	approaches                                int
 	techniqueHits                             map[string]int
 	onlySkill                                 string
@@ -170,6 +172,21 @@ func (c *campaign) slowDecision() bool {
 }
 
 func (c *campaign) turn(action string) {
+	if c.collectNearby && !c.v.Combat && c.v.Council == nil && c.f.pending == "" && len(c.f.path) == 0 {
+		for _, pile := range c.v.Loot {
+			if !pile.Near {
+				continue
+			}
+			gold := c.f.Gold
+			c.tick("loot:" + pile.ID + ":all")
+			if c.v.AutoLoot || c.f.Gold != gold+pile.Gold || slices.ContainsFunc(c.f.Drops, func(p lootPile) bool { return p.ID == pile.ID }) {
+				c.fail("manual pickup failed for " + pile.ID)
+			}
+			c.pilesTaken++
+			c.lootGold += pile.Gold
+			break
+		}
+	}
 	idle := 8
 	if c.slowDecision() {
 		idle = 14

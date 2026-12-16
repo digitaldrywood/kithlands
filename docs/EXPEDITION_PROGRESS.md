@@ -1,5 +1,21 @@
 # Expedition production ledger
 
+## December 16 · One pile at a time
+
+Press Y to inspect [the wolf](proofs/expedition-quickloot-feP3y2uH/wolf.webp), Y again to select [the bat](proofs/expedition-quickloot-feP3y2uH/bat.webp), then Shift+Y to take [only the bat’s seven gold](proofs/expedition-quickloot-feP3y2uH/single.webp). Shift-clicking the wolf brings the total to [18 gold and one item](proofs/expedition-quickloot-feP3y2uH/both.webp). Neither pickup changes Auto-loot. [A distant attempt](proofs/expedition-quickloot-feP3y2uH/range.webp) sent no command and left both the hero and the drops in place. [Metal](proofs/expedition-quickloot-feP3y2uH/mac.webp) took the wolf first and left the bat available.
+
+Three seed 57 campaigns used the same companion choices, local interaction rules and workshop goals. The table shows the wallet after selling surplus gear, before buying workshop supplies. The manual driver took one reachable pile at a time while stationary outside combat and conversations. It made 168 pickups worth 1,927 gold by that point. The quest route collected what it needed for objectives. Auto-loot collected drops within reach while the party travelled.
+
+| Collection | Gold before workshops | Unclaimed piles | Extra mining laps for all tools | Largest save in bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Quest objectives | 2,191 | 391 | 52 | 443,277 |
+| Manual | 4,307 | 228 | 16 | 303,710 |
+| Auto-loot | 6,954 | 9 | 0 | 201,133 |
+
+All three reached level 15, cleared Black Flood and finished all nine third contracts. Pickup timing changes combat and travel, so the differences include the extra work each party did. To repeat from server, run `KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=57/grand-alt KITHLANDS_PILGRIMAGE_LOOT=manual go test ./cmd/mill_preview -timeout=25m -run '^TestPilgrimage$' -count=1 -v` with manual, auto and quest in turn.
+
+Exported with `FIELD_PORT=21009 bash scripts/expedition.command build`. Ran `node client/e2e/expedition-loot.mjs 21009 --quick`, `node client/e2e/expedition-loot.mjs 21009 --cycle --inspect --return`, both Godot scripts `field_loot_select_test.gd` and `field_loot_window_test.gd` headlessly, and `go vet .` and `go test -race . -run '^Test(Loot.*|QuestLoot.*|RemoteQuestAction|QuestSiteReach)$' -count=1 -v` in the preview package. The fixture used its own disposable save.
+
 ## December 16 · Choosing a companion reward
 
 The journal now shows the two stat choices for a named trinket. Compare the Supper Token in the [Mac journal](proofs/expedition-prizes-Rm4rwajG/journal.webp) and [Chrome journal](proofs/expedition-prizes-Rm4rwajG/journal-web.webp) with [Tess’s offer](proofs/expedition-prizes-Rm4rwajG/choices.webp). In a 720 × 1280 touch browser, selecting [Minnow](proofs/expedition-prizes-Rm4rwajG/selected.webp) left the quest open. Confirming sent one claim and [paid the selected token](proofs/expedition-prizes-Rm4rwajG/paid.webp). At the Ninth Lock, [Senn’s reward](proofs/expedition-prizes-Rm4rwajG/senn.webp) and [receipt](proofs/expedition-prizes-Rm4rwajG/helmet.webp) use the head slot emblem. Mira’s vestment uses the equipment portrait on [Mac](proofs/expedition-prizes-Rm4rwajG/vestment.webp) and [Chrome](proofs/expedition-prizes-Rm4rwajG/vestment-web.webp). Exported with `FIELD_PORT=21008 bash scripts/expedition.command build`. The preview package passed `go vet .` and `go test -race . -count=1 -run '^Test(CareerRewards|ErrandGearAcrossCareers|NinthLockOffer|NinthDockCompass|ReadyQuestGearPreview|MemoryBranches|KeepsakeDelivery|ContractTurnIn|ValeConversation|QuestRewardSlots)$' -v`.

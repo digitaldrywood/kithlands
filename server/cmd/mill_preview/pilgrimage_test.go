@@ -148,7 +148,18 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		p.bonds = 2
 	}
 	p.turn("guide:seen")
-	if mode == "grand" {
+	loot := os.Getenv("KITHLANDS_PILGRIMAGE_LOOT")
+	switch loot {
+	case "":
+		if mode == "grand" {
+			loot = "auto"
+		}
+	case "manual", "auto", "quest":
+	default:
+		t.Fatalf("unknown loot setting %q", loot)
+	}
+	p.collectNearby = loot == "manual"
+	if loot == "auto" {
 		p.turn("loot-auto:on")
 		if !p.v.AutoLoot {
 			p.fail("could not enable auto-loot")
@@ -222,6 +233,7 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 			}
 		}
 		p.t.Logf("Equipment proceeds %d gold", p.f.Gold-before)
+		p.t.Logf("Before workshops: %d gold, %d unclaimed piles, %d manual pickups worth %d gold", p.f.Gold, len(p.f.Drops), p.pilesTaken, p.lootGold)
 		p.network(true)
 		p.t.Logf("FIRST CLEARS %.1fs in %d encounters with %d actions", p.f.Elapsed, p.encounters, p.actions)
 	}

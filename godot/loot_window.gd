@@ -1,7 +1,7 @@
 extends "res://satchel_theme.gd"
 ## A nearby pile is a server-owned inventory. Keep controls in place between
 ## snapshots so holding a row or scrolling cannot change the selected item.
-signal inspect(id: String)
+signal inspect(id: String, quick: bool)
 signal ordered(id: String)
 
 const Folio := preload("res://folio.gd")
@@ -90,6 +90,7 @@ func _ready() -> void:
 	_page.add_child(_take)
 	_page.add_child(_single)
 	_button(_take, "Loot all", _request.bind("all"))
+	_take.tooltip_text = "Take everything from this enemy (Shift+Y)"
 	_button(_single, "Take item", _take_selection)
 	for button in [_take, _single]:
 		button.add_theme_stylebox_override("normal", _plate(Color("214345"), GOLD))
@@ -119,7 +120,7 @@ func refresh(data: Dictionary) -> void:
 
 func _inspect() -> void:
 	if prompt.visible:
-		inspect.emit(prompt.get_meta("pile"))
+		inspect.emit(prompt.get_meta("pile"), Input.is_key_pressed(KEY_SHIFT))
 
 
 # One contextual action above the hotbar, even when several drops overlap.
@@ -142,6 +143,8 @@ func offer(origin: Vector2, touch: bool) -> void:
 	prompt.text = heading + "\n" + contents
 	prompt.accessibility_name = action + " " + pile.name + ", " + contents
 	prompt.tooltip_text = ("Walk over to collect " if _automatic else "Inspect ") + pile.name
+	if pile.near and not touch:
+		prompt.tooltip_text += "\nShift-click or Shift+Y to take this pile."
 	prompt.show()
 
 

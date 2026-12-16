@@ -51,7 +51,8 @@ func _run() -> void:
 	window.offer(Vector2.ZERO, false)
 	_check(
 		window.prompt.visible and window.prompt.text == "Y   Loot  bat\n1 gold"
-		and window.prompt.tooltip_text.ends_with("Orchard"),
+		and window.prompt.tooltip_text.contains("Keeper of the Orchard")
+		and window.prompt.tooltip_text.contains("Shift+Y"),
 		"Missing loot shortcut"
 	)
 	_check_layout(window.prompt)
@@ -73,7 +74,10 @@ func _run() -> void:
 	piles[3].x = 1.
 	piles[3].erase("quest_items")
 	window.offer(Vector2.ZERO, false)
-	window.inspect.connect(window.open)
+	window.inspect.connect(func(id: String, quick: bool):
+		_check(not quick, "Normal click took a pile")
+		window.open(id)
+	)
 	window.prompt.pressed.emit()
 	_check(window.selection() == "bat" and not window.prompt.visible, "Shortcut failed")
 	window.dismiss()
@@ -99,6 +103,8 @@ func _run() -> void:
 	for pile in piles:
 		pile.near = false
 	_check(window.choose(Vector2.ZERO).id == "blocked", "Wrong remote target")
+	window.offer(Vector2.ZERO, false)
+	_check(not window.prompt.tooltip_text.contains("Shift+Y"), "Quick loot offered out of range")
 	window.offer(Vector2(40., 40.), true)
 	_check(not window.prompt.visible, "Remote shortcut remained active")
 	window.refresh({"loot": []})

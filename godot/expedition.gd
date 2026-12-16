@@ -262,10 +262,18 @@ func show_bag(page: String = "bag") -> void:
 		bag.show_page(page)
 
 
-func _choose_loot(id := "") -> void:
+func _choose_loot(id := "", quick := false) -> void:
+	if quick and id == "" and spoils.visible:
+		id = spoils.selection()
 	var origin := point(state.party[int(state.leader)])
 	var chosen := spoils.choose(Vector2(origin.x, origin.z), id)
 	if chosen.is_empty():
+		return
+	if quick:
+		if chosen.near:
+			order("loot:" + str(chosen.id) + ":all")
+		else:
+			hud._notice(hud.ART.coffer, "Move closer to loot", chosen.name)
 		return
 	if chosen.near:
 		approaching = ""
@@ -503,8 +511,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE and not tactics.pending and _field_open() and not state.get("target") and shelf.trigger.visible:
 			shelf.trigger.pressed.emit()
 			return
-		if event.keycode == KEY_Y and not bag.visible and not atlas.expanded:
-			_choose_loot()
+		if event.keycode == KEY_Y and _field_open() and not tactics.pending:
+			_choose_loot("", event.shift_pressed)
 			return
 		if tactics.handle_key(event):
 			return
@@ -626,7 +634,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 		return
 	var pile := drops.pick(camera, mouse, hud.touch, prior)
 	if pile != "":
-		_choose_loot(pile)
+		_choose_loot(pile, event.shift_pressed)
 		return
 	if not state.combat:
 		var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
