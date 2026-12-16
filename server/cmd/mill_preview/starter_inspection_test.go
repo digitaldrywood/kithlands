@@ -13,7 +13,31 @@ func TestStarterInspection(t *testing.T) {
 				t.Fatalf("out-of-order inspection %+v", f.events)
 			}
 			first := story.stepID(0)
-			f.advanceStory(first, false)
+			if story.Steps[0][0] == "npc" {
+				s := f.place(first)
+				f.warp(s.point)
+				f.reply("reply:opening:" + story.ID)
+				if f.Chapters[story.ID] != 0 || f.questHosts()[first] != "offer" {
+					t.Fatal("opening advanced without a meeting")
+				}
+				f.advanceStory(first, false)
+				card := f.conversation()
+				if card == nil || card.Name != story.Opening.Speaker || card.Clue != story.Opening.Request || card.Errand == nil || card.Errand.Status != "offer" || len(f.events) != 1 || f.events[0].Kind != "council" {
+					t.Fatal("missing opening offer", card)
+				}
+				f.events = nil
+				f.reply("reply:opening:unknown")
+				if f.Chapters[story.ID] != 0 {
+					t.Fatal("accepted another hero's offer")
+				}
+				f.reply("reply:opening:" + story.ID)
+				f.reply("reply:opening:" + story.ID)
+				if f.Chapters[story.ID] != 1 || f.questHosts()[first] != "" {
+					t.Fatal("opening did not advance exactly once")
+				}
+			} else {
+				f.advanceStory(first, false)
+			}
 			if len(f.events) != 1 || f.events[0] != (fieldEvent{Kind: "inspect", Actor: "0", Target: first}) {
 				t.Fatalf("expected a single cue at %s, got %+v", first, f.events)
 			}

@@ -33,6 +33,27 @@ type councilCard struct {
 	Reward   string         `json:"reward"`
 }
 
+func (f *fieldSession) openingCard(d storyDef) *councilCard {
+	if d.ID == "" || f.meeting.opening != d.ID || f.Chapters[d.ID] != 0 || !f.near(f.place(d.stepID(0))) || f.inBattle() {
+		return nil
+	}
+	details := &errandDetails{Status: "offer", Level: 1, Work: "Rewards come at the end of your story."}
+	if !f.unlocked(d.ID) {
+		details.XP = f.questXP(1, 12)
+		details.Gold = 10
+	}
+	if f.Marks["heirloom:"+d.ID] == 0 {
+		h := f.hero(d.ID)
+		piece := f.fittedFor(f.classPiece(h, d.Chronicle.Reward), h)
+		details.Item, details.Icon, details.Quantity = piece.Name, piece.Icon, 1
+	}
+	return &councilCard{
+		HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: d.Opening.Request,
+		Question: d.Steps[1][1], Errand: details,
+		Replies: []answer{{ID: "opening:" + d.ID, Label: "Accept quest"}},
+	}
+}
+
 func (f *fieldSession) conversation() *councilCard {
 	// Walking past a resident on the way to a selected site must not
 	// offer that resident’s answers. interact clears pending on arrival.
@@ -52,6 +73,9 @@ func (f *fieldSession) conversation() *councilCard {
 		return c
 	}
 	d := f.story(f.soloID())
+	if c := f.openingCard(d); c != nil {
+		return c
+	}
 	if d.ID != "" && f.Chapters[d.ID] == homecoming && f.near(f.place(d.stepID(homecoming))) {
 		return f.homecomingCard(d)
 	}
@@ -103,6 +127,11 @@ func (f *fieldSession) reply(action string) {
 		return
 	}
 	if c == nil || c.Solved {
+		return
+	}
+	if f.meeting.opening != "" && c.HeroID == f.meeting.opening && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
+		f.meeting = questMeeting{}
+		f.finishChapter(f.story(c.HeroID), 0, false)
 		return
 	}
 	if c.Quest != "" {

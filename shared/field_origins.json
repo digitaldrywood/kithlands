@@ -1,6 +1,7 @@
 {"stories":[
   {
     "id": "alden",
+    "opening": {"speaker":"Warden Elin","request":"Hear that scraping? A bat’s tangled in the sluice rope. If the wheel catches now, it’ll tear the axle out. Drive the bat off, then help me reset the stone."},
     "jump": {"style": "alden", "height": 0.77, "duration": 0.73},
     "heritage": {"anchor": 2, "x": 0, "z": -1, "name": "The Ferry Winch", "mode": "sequence", "pattern": [2, 0, 1], "controls": ["Rope", "Drum", "Bell"], "hint": "Ring the bell before tying the rope. Wind the drum last.", "finish": "The ferry brings a cradle across the flood. Small knots mark the newborns.", "reward": "flax"},
     "technique": {"name": "Breadboat curing", "profession": "Cooking", "output": "riverhide", "bonus": "fly", "method": "Smoke a flax-wrapped catch over the bread oven. The cured hide binds leather gear."},
@@ -117,6 +118,7 @@
   },
   {
     "id": "vara",
+    "opening": {"speaker":"Court informant","request":"I saw them write your sister’s name in the ledger. The lookout keeps it under the broken clock. I can hold the door, but you’ll have to get past him."},
     "jump": {"style": "vara", "height": 0.98, "duration": 0.8},
     "heritage": {"anchor": 3, "x": 0, "z": 1, "name": "The Melt Registry", "mode": "links", "pattern": [0, 1, 1], "controls": ["Seal", "Ink", "Ice"], "hint": "Light all names. Seal also turns Ink. Ink also turns Ice. Ice turns alone.", "finish": "A second ledger shines through the ice. The debts were paid three winters ago.", "reward": "silver"},
     "technique": {"name": "Frost spinning", "profession": "Tailoring", "output": "mooncord", "bonus": "blotter", "method": "Draw silver across a crystal edge. The fine cord takes magical embroidery."},

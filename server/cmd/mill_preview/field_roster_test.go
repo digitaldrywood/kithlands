@@ -110,8 +110,8 @@ func TestFieldFirstStoryAuto(t *testing.T) {
 					var cmd fieldCommand
 					if trial := f.trialView(d); trial != nil {
 						cmd.Action = trial.Serial + "guide"
-					} else if i == homecoming {
-						cmd.Action = homecomingAction(d.ID, f.conversation())
+					} else if i == homecoming || i == 0 && d.Steps[0][0] == "npc" {
+						cmd.Action = chapterReply(d.ID, f.conversation())
 					}
 					v := pulse(f, cmd)
 					low = min(low, f.Progress.HP[0])
@@ -161,6 +161,8 @@ func TestFieldActiveObjective(t *testing.T) {
 		t.Fatal("resident advanced story")
 	}
 	use(t, f, d.stepID(0))
+	check(d.stepID(0))
+	pulse(f, fieldCommand{Action: chapterReply(d.ID, f.conversation())})
 	check(d.stepID(1))
 	f = contractParty(t, "alden")
 	f.contractAction("alden")

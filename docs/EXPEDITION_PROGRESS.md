@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Choosing the first quest
+
+[Alden on Metal and Vara in Chrome](proofs/expedition-opening-CGsNXewa/first.webp) show both opening offers. Selecting the nearby tracker, closing with Escape and reopening with F left each story at zero. Accepting advanced one step without moving. Kit’s bakery remains separate. The other seven founders begin with an inspection.
+
+The field suite passed 573 tests with 20 optional skips. TestCareerOrigins finished 38 fresh founder paths. TestResumeArchivedStories resumed 64 checkpoints. TestPilgrimage with 2048/grand reached level 15 with 45 saves. TestFixedWorldAcrossLevels checked 178 patrols and 12 initial journal entries at every level. The quest sheet, journal, atlas, 13 resident checks, shared data validation, balance simulation, Go vet, build and other server packages passed.
+
 ## December 15 · Discuss the selected quest
 
 [The Night Watch on Mac and Chrome](proofs/expedition-talk-zafssBMJ/topic.webp) shows the new question mark, journal and conversation. The browser sent talk:watch twice, once from each control, and paid only on reply:complete:watch. [Elin on portrait touch](proofs/expedition-talk-zafssBMJ/touch.webp) opened the selected offer with talk:letter and no other action. The field suite passed 573 tests with 20 optional skips. The journal, atlas, quest sheet and 13 resident checks passed. The fresh Alden story still needs an explicit opening conversation.

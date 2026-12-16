@@ -267,7 +267,7 @@ func (c *campaign) visit(id string) {
 	c.fail("timeout visiting " + id)
 }
 func (c *campaign) storyCommand() string {
-	if reply := homecomingAction(c.v.Story.ID, c.v.Council); reply != "" {
+	if reply := chapterReply(c.v.Story.ID, c.v.Council); reply != "" {
 		return reply
 	}
 	return c.v.Story.Action

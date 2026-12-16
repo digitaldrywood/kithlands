@@ -29,5 +29,13 @@ func TestFounderFirstReload(t *testing.T) {
 		t.Fatal("missing chapter state after founder reload")
 	}
 	pulse(f, fieldCommand{Action: v.Story.Action})
-	waitFor(t, f, func() bool { return f.Chapters["alden"] == 1 })
+	waitFor(t, f, func() bool { return f.pending == "" })
+	reply := chapterReply("alden", f.conversation())
+	if f.Chapters["alden"] != 0 || reply != "reply:opening:alden" {
+		t.Fatal("missing founder offer after reload", reply)
+	}
+	pulse(f, fieldCommand{Action: reply})
+	if f.Chapters["alden"] != 1 {
+		t.Fatal("founder offer did not advance")
+	}
 }

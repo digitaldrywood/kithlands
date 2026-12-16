@@ -14,6 +14,7 @@ type questTopic struct {
 }
 
 type questMeeting struct {
+	opening        string
 	host, selected string
 	paid           *councilCard
 }
@@ -46,6 +47,9 @@ func (f *fieldSession) huntStatus(h wildHunt) string {
 
 func (f *fieldSession) questHosts() map[string]string {
 	hosts := make(map[string]string)
+	if d := f.story(f.soloID()); d.ID != "" && f.Chapters[d.ID] == 0 && d.Steps[0][0] == "npc" {
+		hosts[d.stepID(0)] = "offer"
+	}
 	for _, q := range f.openBook() {
 		if !f.done(q.After) || f.done(q.ID) {
 			continue

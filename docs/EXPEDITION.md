@@ -10,6 +10,8 @@ Select a nearby instructor’s **Train** caption or press L to open the Almanac 
 
 ## Taking and finishing quests
 
+Alden starts with Warden Elin and Vara with the court informant. Click the person under the gold ! or press F nearby. You can choose Not now and come back. Accept quest reveals your first enemy’s location. The heirloom comes after the final chapter. The other seven stories begin with an object you inspect yourself.
+
 Press J and choose Offers to find work near your level. Active shows accepted quests and pending turn-ins. On explored ground, a gold exclamation mark means a resident has work. A silver question mark means the job is underway. A gold question mark means you can turn it in.
 
 Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Select the objective for a map while travelling. At the quest giver, Discuss quest or Discuss reward opens the conversation. Choose Accept quest or Complete quest inside it. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.

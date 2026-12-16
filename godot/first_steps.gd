@@ -70,10 +70,17 @@ func refresh(hud, at: Vector2) -> void:
 	title.text = "2 / 2    Find a quest giver" if advanced else "1 / 2    Take a few steps"
 	if advanced:
 		text.text = (
-			"Walk up to a gold ! and tap the person to hear their offer."
+			"Tap the person under the gold ! to hear their offer."
 			if hud.touch
-			else "Walk up to a gold ! and click the person or press F to talk."
+			else "Click the person under the gold ! or press F nearby."
 		)
+		if hud.tracked and hud.tracked == hud.info.get("story") and not hud.tracked.get("offer"):
+			title.text = "2 / 2    Inspect the marker"
+			text.text = (
+				"Walk to the marked object and tap it to inspect."
+				if hud.touch
+				else "Click the marked object or press F nearby to inspect."
+			)
 		help.text = "Open journal" if hud.touch else "Open journal   J"
 	else:
 		text.text = (

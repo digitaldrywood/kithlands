@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-func homecomingAction(id string, card *councilCard) string {
-	if card != nil && len(card.Replies) == 1 && card.Replies[0].ID == "homecoming:"+id {
+func chapterReply(id string, card *councilCard) string {
+	if card != nil && len(card.Replies) == 1 && (card.Replies[0].ID == "opening:"+id || card.Replies[0].ID == "homecoming:"+id) {
 		return "reply:" + card.Replies[0].ID
 	}
 	return ""
@@ -23,8 +23,8 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 		var cmd fieldCommand
 		if trial := f.trialView(d); trial != nil {
 			cmd.Action = trial.Serial + "guide"
-		} else if step == homecoming && f.near(s) && f.pending == "" && !f.inBattle() {
-			cmd.Action = homecomingAction(d.ID, f.conversation())
+		} else if (step == homecoming || step == 0 && d.Steps[0][0] == "npc") && f.near(s) && f.pending == "" && !f.inBattle() {
+			cmd.Action = chapterReply(d.ID, f.conversation())
 		} else if tick%6 == 0 {
 			if f.frame(false).Combat {
 				for _, skill := range f.frame(false).Skills {
@@ -123,7 +123,7 @@ func TestOriginHomecomingRequiresLocalConfirmation(t *testing.T) {
 		}
 	}
 	use(t, f, site)
-	if c := f.frame(false).Council; homecomingAction(d.ID, c) != action {
+	if c := f.frame(false).Council; chapterReply(d.ID, c) != action {
 		t.Fatal("missing local homecoming reply", c)
 	}
 	pulse(f, fieldCommand{Action: "reply:homecoming:alden"})
@@ -137,7 +137,7 @@ func TestOriginHomecomingRequiresLocalConfirmation(t *testing.T) {
 		t.Fatal(err)
 	}
 	f = next
-	if v := pulse(f, fieldCommand{Init: true}); homecomingAction(d.ID, v.Council) != action {
+	if v := pulse(f, fieldCommand{Init: true}); chapterReply(d.ID, v.Council) != action {
 		t.Fatal("missing pending homecoming after reload")
 	}
 	checkPending()

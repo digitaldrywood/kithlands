@@ -22,6 +22,7 @@ type jumpProfile struct {
 }
 
 type storyDef struct {
+	Opening                   struct{ Speaker, Request string }
 	Jump                      jumpProfile
 	Technique                 regionalTechnique
 	Habitat                   *storyHabitat
@@ -62,6 +63,7 @@ type storyView struct {
 	Story    storyCard              `json:"story"`
 }
 type storyCard struct {
+	Offer       bool   `json:"offer,omitempty"`
 	Level       int    `json:"level,omitempty"`
 	Instructor  string `json:"instructor,omitempty"`
 	Lesson      string `json:"lesson,omitempty"`
@@ -146,6 +148,9 @@ func (f *fieldSession) initStories(dir string) error {
 	for i, d := range book.Stories {
 		if seen[d.ID] || f.hero(d.ID).ID == "" || len(d.Steps) != 5 || len(d.Points) < 5 {
 			return fmt.Errorf("invalid origin %q", d.ID)
+		}
+		if d.Steps[0][0] == "npc" && (d.Opening.Speaker == "" || d.Opening.Request == "") {
+			return fmt.Errorf("missing opening conversation for %q", d.ID)
 		}
 		if d.Jump.Style != d.ID || d.Jump.Height <= 0 || d.Jump.Duration <= 0 {
 			return fmt.Errorf("invalid jump profile for %q", d.ID)
@@ -255,6 +260,9 @@ func (f *fieldSession) initStories(dir string) error {
 				prop = "trail"
 			}
 			name := step[1]
+			if j == 0 && prop == "npc" {
+				name = d.Opening.Speaker
+			}
 			if j == councilVisit {
 				name = d.Chronicle.Speaker
 			}
@@ -326,6 +334,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 		text = d.Steps[step-1][2]
 	}
 	frame.Story = storyCard{Level: 1, ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
+	frame.Story.Offer = step == 0 && d.Steps[0][0] == "npc"
 	frame.Story.Instructor = "use:" + d.stepID(-2)
 	frame.Story.Lesson = f.lesson(d.ID).Name
 	if step >= councilVisit {
@@ -453,6 +462,11 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	if combat != kill {
 		return
 	}
+	if i == 0 && d.Steps[0][0] == "npc" {
+		f.meeting = questMeeting{opening: d.ID}
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		return
+	}
 	if q, ok := d.trial(i); ok {
 		f.beginTrial(d, q)
 		return
@@ -465,6 +479,9 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	f.finishChapter(d, i, kill)
 }
 func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
+	if i == 0 {
+		f.FirstSteps = false
+	}
 	f.Chapters[d.ID] = i + 1
 	f.dirty = true
 	f.Progress.Message = d.Steps[i][2]
