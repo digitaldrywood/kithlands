@@ -58,33 +58,81 @@ def clump(n, extent):
         yield radial(angle) * extent * (i / n) ** 0.5, angle
 
 
+def nettle_leaf(root, angle, size, bend):
+    forward, side = radial(angle), radial(angle + pi / 2)
+    previous = None
+    for i in range(11):
+        t = i / 10
+        curve = sin(pi * t)
+        mid = root + size * (forward * (0.24 * t) + up * (0.063 * curve + bend * t))
+        width = size * (0.004 + 0.082 * curve**0.72 * (1 - 0.4 * t))
+        edge = mid - up * width * 0.45
+        if i % 2:
+            edge += forward * size * 0.014
+            width *= 1.23
+        tint = "385730" if i < 3 else "578035" if i < 7 else "82a33c"
+        row = [(edge - side * width, tint), (mid, "a0bc56"), (edge + side * width, tint)]
+        if previous:
+            for k in range(2):
+                strip = [previous[k], previous[k + 1], row[k + 1], row[k]]
+                face(tuple(c for _, c in strip), *(p for p, _ in strip))
+        previous = row
+
+
+def lantern(root, angle, scale):
+    outward = radial(angle)
+    elbow = root + (outward * 0.065 + up * 0.037) * scale
+    crown = elbow + (outward * 0.05 - up * 0.022) * scale
+    shaft(root, elbow, 0.005, "789235", 4)
+    shaft(elbow, crown, 0.005, "98ab40", 4)
+    rows = []
+    for depth, width, color in [
+        (0, 0.008, "738229"),
+        (0.017, 0.032, "c67216"),
+        (0.048, 0.039, "fba426"),
+        (0.083, 0.032, "ffcd47"),
+        (0.101, 0.046, "fff293"),
+        (0.088, 0.024, "ffa325"),
+    ]:
+        center = crown + (outward * 0.29 - up) * depth * scale
+        ring = []
+        for k in range(10):
+            axis = radial(angle + k * tau / 10)
+            lobe = k % 2 and depth == 0.101
+            offset = axis * width + up * (axis.dot(outward) * width * 0.29)
+            if lobe:
+                offset = offset * 0.73 + up * 0.016
+            ring.append((center + offset * scale, color))
+        rows.append(ring)
+    graded_skin(rows)
+
+
 def sprays(nettle):
+    variation = Random("Lantern nettle")
     for p, a in clump(6, 0.34):
         top = p + up * u(0.53, 0.82) + radial(a) * 0.13
-        shaft(p, top, 0.016, "61703d", 5, 0.009)
-        pair = ("456739", "88ae47") if nettle else ("7c9b82", "b3c799")
+        shaft(p, top, 0.012 if nettle else 0.016, "61703d", 5, 0.007 if nettle else 0.009)
         for j in range(4):
             tip = p.lerp(top, 0.2 + 0.16 * j)
             for turn in [0, pi]:
-                leaf(
-                    tip,
-                    a + j * 1.57 + turn,
-                    0.22 - 0.024 * j,
-                    0.018,
-                    0.084 - 0.009 * j,
-                    pair,
-                    0.074,
-                    nettle,
-                )
+                angle = a + j * (pi / 2 if nettle else 1.57) + turn
+                if nettle:
+                    nettle_leaf(tip, angle, 1.1 - 0.15 * j, variation.uniform(-0.06, 0.06))
+                else:
+                    leaf(
+                        tip,
+                        angle,
+                        0.22 - 0.024 * j,
+                        0.018,
+                        0.084 - 0.009 * j,
+                        ("7c9b82", "b3c799"),
+                        0.074,
+                    )
         for j in range(6):
-            tip = top - up * (j * 0.034)
-            end = tip + radial(a + j * 2.4) * (0.04 if not nettle else 0.087)
             if nettle:
-                shaft(tip, end, 0.009, "99a845", 4)
-                end -= up * 0.038
-                gem(end, 0.044, 0.075, "faab32")
-                gem(end - up * 0.044, 0.025, 0.045, "fff187")
+                lantern(top.lerp(p, j * 0.053), a + j * 2.4, 0.61 + 0.09 * j)
             else:
+                end = top - up * (j * 0.034) + radial(a + j * 2.4) * 0.04
                 gem(end, 0.037, 0.042, pick(["ceb3fd", "ac82d6", "ebe0ff"]))
     bake("moss" if nettle else "well")
 

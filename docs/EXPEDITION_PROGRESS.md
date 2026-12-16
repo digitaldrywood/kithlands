@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Lantern nettle in bloom
+
+[Before and after on Metal, then gathering in Chrome](proofs/expedition-lantern-lkkmcQb5/bells.webp) shows the hanging flowers, hooked stems and folded, toothed leaves. The recipe illustration uses the Long Road patch photographed in the game. Both patches were inspected at field distance and up close. In separate staged saves, pressing F at the Long Road advanced Tor’s quest from 1/2 to 2/2 and left Lantern Ruins available.
+
+Rebuilt with Blender 4.2.2 using `/Applications/Blender.app/Contents/MacOS/Blender -b -t 2 --factory-startup --python-exit-code 1 -P art/specimens.py` and compared the index and attribute buffers of all twelve models. Only moss changed. The GLB shrank from 1,410,736 to 1,387,120 bytes. Passed `godot --headless --path godot --import` and `FIELD_PORT=20935 bash scripts/expedition.command build`.
+
 ## December 16 · One nettle species, two patches
 
 The full suite caught a missing Herbalism illustration in TestRecipeGuide. The Long Road now references the Lantern Ruins specimen. The initial world response maps both to the moss illustration. The Vale renderer resolves the same specimen reference when it picks a mesh.
