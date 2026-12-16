@@ -196,8 +196,27 @@ func TestSoloPatrolArmor(t *testing.T) {
 			t.Errorf("levels %v heavy damage %d, want %d", pair, got, want)
 		}
 	}
-	f.Shield = 1
-	if damage(3, 3, true) != damage(3, 2, true) {
-		t.Error("guard lost armor protection")
+	for _, pair := range []struct {
+		size int
+		ally string
+	}{{1, ""}, {2, "rook"}, {3, "mira"}} {
+		if pair.ally != "" {
+			f.unlock(pair.ally)
+		}
+		if f.Progress.Size != pair.size || f.Lineup[0] != "alden" {
+			t.Fatal("unexpected group", f.Lineup)
+		}
+		f.Shield = 0
+		basic := damage(3, 3, false)
+		if got := damage(3, 3, true); got != basic*2+absorb {
+			t.Errorf("size %d patrol heavy hit %d, want %d", pair.size, got, basic*2+absorb)
+		}
+		if damage(3, 2, true) != basic*2 {
+			t.Error("starter patrol lost armor protection", pair.size)
+		}
+		f.Shield = 1
+		if damage(3, 3, true) != damage(3, 2, true) {
+			t.Error("guard lost armor protection", pair.size)
+		}
 	}
 }

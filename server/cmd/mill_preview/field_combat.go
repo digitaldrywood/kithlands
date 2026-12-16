@@ -767,7 +767,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	amount := max(1, power-absorb-cover)
 	if heavy {
 		amount *= 2
-		if f.Progress.Size == 1 && e.Level >= 3 && !f.guarded(victim) && !f.elite(e) {
+		if e.Level >= 3 && !f.guarded(victim) && !f.elite(e) {
 			amount = max(2, 2*(power-cover)-absorb)
 		}
 		amount -= (amount*ward + 50) / 100

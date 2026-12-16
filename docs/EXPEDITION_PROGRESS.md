@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 15 · Patrol armor and party size
+
+Adding Rook to Alden reduced an ordinary level 3 patrol’s heavy hit from 19 to 18 under identical gear. The party calculation subtracted armor twice. TestSoloPatrolArmor now checks solo, duo and trio outcomes, plus guard and level 2 protection. The change only affects unguarded heavy hits from ordinary level 3 and higher enemies. The enemy’s level, damage rating and health stay fixed. No elite or boss formula changed.
+
+[Mac Metal above and Chrome below](proofs/expedition-patrol-MNmX6LCH/guard.webp) show the Mill Bat’s Diving strike followed by Bulwark during the Copper Thief’s Rockfall. Two runs of the same lookout save per client used W to approach. In the second run, pressing 2 during the first warning showed Guard on all three portraits. The lowest observed Alden health went from 36 to 48 on Mac and 36 to 40 in Chrome. Input and capture timing differ. In the repeatable TestReedWatchCombat fixture the idle trio fell from a minimum of 25% to 22% and the active trio retained 67%. The solo results matched.
+
+KITHLANDS_FOUNDER_PRESSURE=1 with TestFounderPressure and TestThirdLevelPressure covered 38 builds. All won the single starter pull. At level 3 every build beat the wolf with active input and lost while idle. The slower slime was survivable idle on all 38, with average minimum health of 43% versus 74% with input.
+
+KITHLANDS_VETERAN_PRESSURE=1 with TestVeteranPressureMatrix ran 108 trials per revision across three seeds and nine boards. Normal cleared 27/27, the old Tempest opening 24/27, current Tempest in column 24/27 and mobile 27/27. Five column trials changed minimum health. No clear flipped. These runs use set gear and formations.
+
+TestPilgrimage on seed 2048 compared two decision cadences before and after the change. The regular profile finished 382 encounters at a minimum of 34% HP in both runs. With slower reactions the party skipped 92 interrupt opportunities before and 97 after, finishing 385 and 384 encounters respectively at a minimum of 46%. The slower runs diverged in timing and enemy pulls. Neither profile recorded a down or wipe. The optional profiles-only replay failed on both revisions. The controller left specials to companions and the Undertow Archivist wiped the party in encounter 245 at 4706.2 simulated seconds in both runs. This comparison does not establish a target wipe rate for human players.
+
+On codex/old-mill-3d, 616 field tests passed and 20 skipped across seven groups. Also passed make validate-data, make balance-sim, go vet ./..., go build ./..., the other server packages, TestSaveArchive and TestResumeArchivedStories. The separate runs used go test -c ./cmd/mill_preview with -test.run for the pressure tests and KITHLANDS_PILGRIMAGE set separately to 2048/profiles, 2048/profiles-relaxed and 2048/profiles-only.
+
 ## December 15 · Tess’s awning
 
 For new orders of Cloth for the ferryman, two flax reveal a [one-time recipe at the camp workbench](proofs/expedition-awning-vS6N5cNd/bench.webp). In Mac Metal and Chrome, F opened Here, clicking Craft consumed the flax and J showed the return to Tess. The server holds the finished patch as quest progress. It takes no bag space, teaches no profession and survives reloading. [Tess’s new dialogue and older orders](proofs/expedition-awning-vS6N5cNd/orders.webp) show the two handoff paths. [Chrome turn-in](proofs/expedition-awning-vS6N5cNd/paid.webp) paid a cloak, 18 gold and 15 XP at level 1. A roof for the crossing remained optional.
