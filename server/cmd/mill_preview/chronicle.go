@@ -282,7 +282,7 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	hero := f.hero(d.ID)
 	var rewards []string
 	if !f.unlocked(d.ID) {
-		rewards = append(rewards, hero.Name+" joins the company", fmt.Sprintf("%d XP · 10 gold", questRewardXP(f.level(), 1, 12)))
+		rewards = append(rewards, hero.Name+" joins the company", fmt.Sprintf("%d XP · 10 gold", f.originRewardXP()))
 	}
 	if f.Marks["heirloom:"+d.ID] == 0 {
 		if piece := f.classPiece(hero, d.Chronicle.Reward); piece.ID != "" {

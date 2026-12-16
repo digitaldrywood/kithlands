@@ -2,6 +2,26 @@ package main
 
 import "testing"
 
+func TestVeteranOpeningReward(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(f.rules.Levels[10])
+	for _, d := range f.storyDefs {
+		if f.unlocked(d.ID) || d.Steps[0][0] != "npc" {
+			continue
+		}
+		pulse(f, fieldCommand{Action: "story:" + d.ID})
+		first := d.stepID(0)
+		f.warp(f.place(first).point)
+		f.advanceStory(first, false)
+		card := f.conversation()
+		if f.activeLevel() != 1 || card == nil || card.Errand == nil || card.Errand.XP != 1 {
+			t.Fatal("expected company reward for a new recruit", f.activeLevel(), card)
+		}
+		return
+	}
+	t.Fatal("missing recruit with an opening conversation")
+}
+
 func TestStarterInspection(t *testing.T) {
 	for _, story := range fresh(t).storyDefs {
 		t.Run(story.ID, func(t *testing.T) {

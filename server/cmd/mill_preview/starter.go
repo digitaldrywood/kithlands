@@ -478,6 +478,10 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	}
 	f.finishChapter(d, i, kill)
 }
+func (f *fieldSession) originRewardXP() int {
+	return questRewardXP(f.level(), 1, 12)
+}
+
 func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	if i == 0 {
 		f.FirstSteps = false
@@ -498,7 +502,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		f.endSolo()
 		f.warp(f.rules.Spawn)
 		if first {
-			xp := f.questXP(1, 12)
+			xp := f.originRewardXP()
 			f.awardXP(xp)
 			f.Gold += 10
 			f.receipt(d.Name, xp, 10, reward)

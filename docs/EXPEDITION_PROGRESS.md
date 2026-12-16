@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Recruitment rewards
+
+[Vara’s veteran offer in Chrome](proofs/expedition-opening-CGsNXewa/veteran.webp) shows 1 XP and 10 gold for a level 11 company, even though Vara starts at level one. Opening, homecoming and payment now use the same company calculation. TestVeteranOpeningReward, TestVeteranOriginReceipt, TestStarterInspection, TestOriginHomecomingRequiresLocalConfirmation, TestFixedDifficultyExperience and TestFixedWorldAcrossLevels passed. The [vanilla XP tables](https://vmangos.github.io/wiki/XP-and-Leveling/) informed the percentages. Company XP and the 15-level curve remain specific to Kithlands.
+
 ## December 15 · Choosing the first quest
 
 [Alden on Metal and Vara in Chrome](proofs/expedition-opening-CGsNXewa/first.webp) show both opening offers. Selecting the nearby tracker, closing with Escape and reopening with F left each story at zero. Accepting advanced one step without moving. Kit’s bakery remains separate. The other seven founders begin with an inspection.

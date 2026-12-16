@@ -26,7 +26,9 @@ Before fighting the Belfry Queen, report the bells to Linn and accept The invert
 
 After the Ninth Lock, talk to Linn at the mine. Follow each name in the tracker and select the resident’s reply to record it. Return to the quest giver when the count reaches 2/2. Each completed chapter adds two paper boats to the river.
 
-Regional levels stay fixed. A quest pays full experience until you are more than five levels above it. Older quests then pay 80%, 60%, 40%, 20% and finally 10%. Gray enemies give no experience and leave rested experience untouched.
+For level-one patrols, start with Elin’s A bell beneath the river and The night watch. The Far Roads offer Candlefen at level 2, Hartwood at 4, Sootscar at 6 and Cloudbreak at 8. These numbers describe the quests. Check the target’s level before taking on a patrol.
+
+Regional levels stay fixed. A quest pays full experience until you are more than five levels above it. Older quests then pay 80%, 60%, 40%, 20% and finally 10%. Gray enemies give no experience and leave rested experience untouched. A new recruit earns personal experience while fighting alone. The final recruitment bonus goes to the company, so its level determines the XP shown in the offer.
 
 The Fifth Crossing starts at Tidemark with three heroes. Lead each shrine with a different hero, match its formation and listen for the bell order. Return to the Last Mooring after the Toll Collector. For a Bell Diver contract, take the lift after defeating the Queen and speak to Ys. In the Ninth Lock, release the counterweight and return to Senn’s chart. Leave through the exit when you’re ready.
 

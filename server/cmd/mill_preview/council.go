@@ -39,7 +39,7 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 	}
 	details := &errandDetails{Status: "offer", Level: 1, Work: "Rewards come at the end of your story."}
 	if !f.unlocked(d.ID) {
-		details.XP = f.questXP(1, 12)
+		details.XP = f.originRewardXP()
 		details.Gold = 10
 	}
 	if f.Marks["heirloom:"+d.ID] == 0 {
