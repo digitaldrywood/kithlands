@@ -85,10 +85,18 @@ func TestFixedWorldAcrossLevels(t *testing.T) {
 	quests := make(map[string]int)
 	check := func() {
 		t.Helper()
+		grayThrough := [...]int{0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 4, 5, 6, 7, 8, 9}
+		hero := f.activeLevel()
+		if hero >= len(grayThrough) {
+			t.Fatalf("missing gray threshold for hero level %d", hero)
+		}
 		for _, e := range f.Foes {
 			d := difficulty{e.Level, e.MaxHP, f.combatSpec(e.fieldEnemy).Power}
 			if previous, ok := patrols[e.ID]; d.level < 1 || ok && d != previous {
 				t.Fatalf("hero %d, patrol %s: got %v, expected %v", f.activeLevel(), e.ID, d, patrols[e.ID])
+			}
+			if xp := killXP(hero, e.Level, 100); (xp == 0) != (e.Level <= grayThrough[hero]) {
+				t.Fatalf("hero %d vs %s level %d earned %d%%, gray through %d", hero, e.ID, e.Level, xp, grayThrough[hero])
 			}
 			patrols[e.ID] = d
 		}
@@ -195,6 +203,7 @@ func TestEveryJournalLevel(t *testing.T) {
 	f.questItem("done:"+lockQuest, 1)
 	f.questItem("bells", 2)
 	f.questItem("kill:boss", 1)
+	payout := [...]int{100, 80, 60, 40, 20, 10}
 	type reward struct{ level, xp int }
 	crossing, delta := f.wild.Crossing, f.wild.Delta.Tale
 	expected := map[string]reward{
@@ -264,7 +273,8 @@ func TestEveryJournalLevel(t *testing.T) {
 			if q.Level < 1 || q.Level > len(f.rules.Levels) || q.Level != want.level {
 				t.Fatalf("hero %d, %s level %d, expected %d", i+1, q.ID, q.Level, want.level)
 			}
-			xp := questRewardXP(i+1, want.level, want.xp)
+			reduction := min(len(payout)-1, max(0, i+1-want.level-5))
+			xp := (want.xp*payout[reduction] + 99) / 100
 			if !strings.HasPrefix(q.Reward, fmt.Sprintf("%d XP", xp)) {
 				t.Fatalf("hero %d, %s expected %d XP, got %q", i+1, q.ID, xp, q.Reward)
 			}

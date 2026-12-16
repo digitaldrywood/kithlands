@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Independent checks for regional XP
+
+TestEveryJournalLevel now compares all 86 journal rewards at each level from 1 to 15 against a separate [quest payout table](https://vanilla-wow-archive.fandom.com/wiki/Experience_point). TestFixedWorldAcrossLevels checks the [gray enemy thresholds](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) for 178 patrols alongside fixed health, power and level. Both passed, as did regional quest difficulty, 14 rare hunts, contract kills and mixed-party rewards. Kithlands uses [fixed regional ranges](https://www.wowhead.com/classic/guide/classic-wow-leveling) with its own base XP amounts and rounds fractional quest XP up to whole points.
+
 ## December 16 · Closing distance on a patrol
 
 The target frame shows the distance to the enemy. Strike shows how much closer to move. On [Mac](proofs/expedition-approach-WGykVc8v/mac-short.webp) and [Chrome](proofs/expedition-approach-WGykVc8v/web-short.webp), Alden tried Strike from 3.9 m away. He stayed put until Enter ordered an [approach](proofs/expedition-approach-WGykVc8v/web-engaged.webp). Both runs ended with [Barley ford credit](proofs/expedition-approach-WGykVc8v/mac-after.webp) and a pointer to Lower spring. Chrome recorded no mana or cooldown cost on the failed attempt. The field notice and party lesson tests, 46 exported scenes and make test passed.
