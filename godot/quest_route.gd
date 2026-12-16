@@ -60,7 +60,10 @@ func refresh(hud, y: float) -> void:
 		or (errand and errand.host == destination)
 	):
 		order = "use:" + destination
-		caption = "Talk to %s  ›" % (errand.speaker if errand and errand.host == destination else site.name)
+		if site.get("kind") == "story" and site.get("prop") != "npc":
+			caption = "Inspect  ›"
+		else:
+			caption = "Talk to %s  ›" % (errand.speaker if errand and errand.host == destination else site.name)
 	else:
 		order = "map:" + destination
 		caption = bearing(offset) + "   ·   Show on map"

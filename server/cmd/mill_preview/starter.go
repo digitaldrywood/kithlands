@@ -149,7 +149,7 @@ func (f *fieldSession) initStories(dir string) error {
 		if seen[d.ID] || f.hero(d.ID).ID == "" || len(d.Steps) != 5 || len(d.Points) < 5 {
 			return fmt.Errorf("invalid origin %q", d.ID)
 		}
-		if d.Steps[0][0] == "npc" && (d.Opening.Speaker == "" || d.Opening.Request == "") {
+		if d.Opening.Speaker == "" || d.Opening.Request == "" {
 			return fmt.Errorf("missing opening conversation for %q", d.ID)
 		}
 		if d.Jump.Style != d.ID || d.Jump.Height <= 0 || d.Jump.Duration <= 0 {
@@ -260,7 +260,7 @@ func (f *fieldSession) initStories(dir string) error {
 				prop = "trail"
 			}
 			name := step[1]
-			if j == 0 && prop == "npc" {
+			if j == 0 {
 				name = d.Opening.Speaker
 			}
 			if j == councilVisit {
@@ -334,7 +334,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 		text = d.Steps[step-1][2]
 	}
 	frame.Story = storyCard{Level: 1, ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
-	frame.Story.Offer = step == 0 && d.Steps[0][0] == "npc"
+	frame.Story.Offer = step == 0
 	frame.Story.Instructor = "use:" + d.stepID(-2)
 	frame.Story.Lesson = f.lesson(d.ID).Name
 	if step >= councilVisit {
@@ -462,7 +462,7 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	if combat != kill {
 		return
 	}
-	if i == 0 && d.Steps[0][0] == "npc" {
+	if i == 0 {
 		f.meeting = questMeeting{opening: d.ID}
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
 		return

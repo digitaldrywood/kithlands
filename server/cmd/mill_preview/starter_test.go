@@ -23,7 +23,7 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 		var cmd fieldCommand
 		if trial := f.trialView(d); trial != nil {
 			cmd.Action = trial.Serial + "guide"
-		} else if (step == homecoming || step == 0 && d.Steps[0][0] == "npc") && f.near(s) && f.pending == "" && !f.inBattle() {
+		} else if (step == homecoming || step == 0) && f.near(s) && f.pending == "" && !f.inBattle() {
 			cmd.Action = chapterReply(d.ID, f.conversation())
 		} else if tick%6 == 0 {
 			if f.frame(false).Combat {

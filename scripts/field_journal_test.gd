@@ -50,6 +50,13 @@ func _check_tracking() -> void:
 	route.pressed_order = route.order
 	route.follow(hud)
 	assert(events == ["map", "use:inn"])
+	assert(route.caption == "Talk to Kit  ›")
+	hud.info.detour = {}
+	hud.info.quest_hosts = {"inn": "offer"}
+	hud.sites.inn.merge({"kind": "story", "prop": "treasure", "name": "Ember jar"}, true)
+	route.refresh(hud, 10)
+	assert(route.caption == "Inspect  ›" and route.order == "use:inn")
+	hud.info.quest_hosts = {}
 	hud.tracked.action = "quest:accept:one"
 	route.refresh(hud, 10)
 	route.pressed_order = route.order

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Offers at the first clue
+
+[Mac](proofs/expedition-openings-vFvPQGdj/native.webp) shows Rook, Brin and Fenn. [Chrome](proofs/expedition-openings-vFvPQGdj/browser.webp) shows Mira, Kest, Oren and Sol. Each prepared hero inspected the clue, dismissed the offer, reopened it and accepted. The first Chrome run for Kest sent Enter too soon. The rerun waited for the sheet to render and confirmed one acceptance.
+
+TestStarterInspection checks all nine heroes for explicit acceptance, including wrong replies and duplicate commands. TestFieldFirstStoryAuto completed all nine stories. TestSaveArchive loaded 14 historical saves. The full field suite passed 588 tests with 20 optional skips. The Godot journal check covers Inspect for the jar and Talk to Kit for the baker. Go vet, build, non-field packages, data validation and balance simulation passed.
+
 ## December 15 · A contract at camp
 
 [Mac and Chrome at Kingfisher Camp](proofs/expedition-depart-ZK9U12xl/contract.webp) show the offer, acceptance, cancellation and later departure for The cracked sluice. Both used a prepared level-six trio. Browser requests confirmed that the first three actions left the party in camp. Depart loaded Kingfisher Weir.

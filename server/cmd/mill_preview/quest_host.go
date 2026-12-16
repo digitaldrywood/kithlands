@@ -59,7 +59,7 @@ func (f *fieldSession) questHosts() map[string]string {
 	if f.Contract != nil && f.Contract.Ready {
 		hosts[f.contractGoal().ID] = "ready"
 	}
-	if d := f.story(f.soloID()); d.ID != "" && f.Chapters[d.ID] == 0 && d.Steps[0][0] == "npc" {
+	if d := f.story(f.soloID()); d.ID != "" && f.Chapters[d.ID] == 0 {
 		hosts[d.stepID(0)] = "offer"
 	}
 	for _, q := range f.openBook() {

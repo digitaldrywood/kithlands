@@ -10,7 +10,7 @@ Select a nearby instructor’s **Train** caption or press L to open the Almanac 
 
 ## Taking and finishing quests
 
-Alden starts with Warden Elin and Vara with the court informant. Click the person under the gold ! or press F nearby. You can choose Not now and come back. Accept quest reveals your first enemy’s location. The heirloom comes after the final chapter. The other seven stories begin with an object you inspect yourself.
+Every origin starts with a level-one offer. Follow the gold ! and press F nearby or click the marked person or object. Alden talks to Warden Elin and Vara to the court informant. The others inspect a clue, such as Rook’s ember jar or Fenn’s discarded vials. Not now leaves the offer open. Accept quest reveals the first enemy’s location. The heirloom comes after the final chapter.
 
 Press J and choose Offers to find work near your level. Active shows accepted quests and pending turn-ins. On explored ground, a gold exclamation mark means a resident has work. A silver question mark means the job is underway. A gold question mark means you can turn it in.
 

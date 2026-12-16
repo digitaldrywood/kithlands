@@ -19,6 +19,7 @@
   },
   {
     "id": "rook",
+    "opening": {"speaker":"Ember jar","request":"One of the mother tree’s three coals still warms the clay. Follow the ash prints before her roots freeze."},
     "jump": {"style": "rook", "height": 0.71, "duration": 0.68},
     "habitat": {"model": "kiln_newt", "motion": "vent", "warning": "Leave the ring, then back away from the newt", "recovery": 0.85, "pulse": {"name": "Cooling crust", "radius": 2.05, "windup": 1.65},
       "encounters": [
@@ -43,6 +44,7 @@
   },
   {
     "id": "mira",
+    "opening": {"speaker":"Speckled petals","request":"The speckles rub off on your fingers and smell of stagnant water. Trace the blight back to the well."},
     "jump": {"style": "mira", "height": 1.02, "duration": 0.82},
     "heritage": {"anchor": 2, "x": -1, "z": 0, "name": "The Hollow Well", "mode": "links", "pattern": [0, 1, 0], "controls": ["Rain", "Mist", "Root"], "hint": "Fill all three wells. Rain feeds Mist, Mist feeds Root. Root feeds only itself.", "finish": "Three notes join. A spring long thought dry stirs beneath your feet.", "reward": "sage"},
     "technique": {"name": "Wellflower pressing", "profession": "Alchemy", "output": "blueoil", "bonus": "blotter", "method": "Press moon petals between sage leaves. The blue oil fixes mirror dye."},
@@ -60,6 +62,7 @@
   },
   {
     "id": "brin",
+    "opening": {"speaker":"Rock face","request":"Three knocks answer yours through the stone. Get past the raiders and bring the children up in the lift."},
     "jump": {"style": "brin", "height": 0.58, "duration": 0.64},
     "heritage": {"anchor": 3, "x": 0, "z": -1, "name": "The Supper Lift", "mode": "sequence", "pattern": [1, 2, 0], "controls": ["Crank", "Chain", "Latch"], "hint": "Seat the chain, slide the latch, then turn the crank.", "finish": "The lift brings two copper bowls up from the sealed seam. Someone kept the table set.", "reward": "iron"},
     "technique": {"name": "Bell engraving", "profession": "Enchanting", "output": "ironink", "bonus": "filings", "method": "Collect conductive ink from the cuts in a silver bell. Use it to inscribe seals."},
@@ -77,6 +80,7 @@
   },
   {
     "id": "kest",
+    "opening": {"speaker":"Flattened bracken","request":"A kestrel feather clings to a boot print beside the empty nest. Follow the trail and bring the eggs home."},
     "jump": {"style": "kest", "height": 1.24, "duration": 0.94},
     "heritage": {"anchor": 6, "x": 0, "z": -1, "name": "The Returning Wind", "mode": "dials", "pattern": [1, 2, 2], "controls": ["Gale", "Wing", "Tail"], "hint": "One gust, two folded wings, two tail feathers. Set the kite to fly.", "finish": "A strip of blue cloth flutters on the line. The lost scout has seen your signal.", "reward": "honey"},
     "technique": {"name": "High pine waxing", "profession": "Logging", "output": "pitch", "bonus": "fly", "method": "Bind fern resin with honey. The waxed pitch protects wood and seals export staves."},
@@ -94,6 +98,7 @@
   },
   {
     "id": "fenn",
+    "opening": {"speaker":"Discarded vials","request":"A blue stain seeps from a cork marked for fever draught. Find out what’s in the vial before the dye reaches your gills."},
     "jump": {"style": "fenn", "height": 0.93, "duration": 0.79},
     "habitat": {"model": "reef_mantis", "motion": "surge", "travel": 0.42, "warning": "Leave the ring to strand the mantis", "recovery": 1.2,
       "encounters": [
@@ -136,6 +141,7 @@
   },
   {
     "id": "oren",
+    "opening": {"speaker":"Reed shrine","request":"The reeds whisper of a seed adrift in the moonlight. Keep it safe until it takes root."},
     "jump": {"style": "oren", "height": 0.66, "duration": 0.8},
     "heritage": {"anchor": 5, "x": 1, "z": 0, "name": "The Floating Cradle", "mode": "dials", "pattern": [2, 2, 1], "controls": ["Reed", "Vine", "Seed"], "hint": "Two rings of reed, two twists of vine and one seed will hold a new home.", "finish": "A reed island breaks free. Its roots carry the name of the newest child.", "reward": "reed"},
     "technique": {"name": "Sleeper’s varnish", "profession": "Weaving", "output": "mireoil", "bonus": "fly", "method": "Press reeds through warm honeycomb. The reed oil treats hides and carries infusions."},
@@ -153,6 +159,7 @@
   },
   {
     "id": "sol",
+    "opening": {"speaker":"Broken oath","request":"Only the last words of your oath survive the flood. Pass the guardian and find what remains of the cloister flame."},
     "jump": {"style": "sol", "height": 0.8, "duration": 0.78},
     "heritage": {"anchor": 4, "x": 0, "z": -1, "name": "The Hearth Choir", "mode": "links", "pattern": [1, 0, 1], "controls": ["Wick", "Oil", "Coal"], "hint": "Kindle every lamp. Wick also turns Oil. Oil also turns Coal. Coal turns alone.", "finish": "The bronze bell hums. Candlelight reaches the empty seats along the nave.", "reward": "sunroot"},
     "technique": {"name": "Cloister reduction", "profession": "Alchemy", "output": "rootgold", "bonus": "compost", "method": "Steep sunroot in sage at low tide. The golden sap seals hides and dresses a roast."},

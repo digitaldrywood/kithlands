@@ -53,6 +53,7 @@ it complete.
 - [x] Require [local turn-in on all nine contracts](proofs/expedition-contracts-dmRgIaHI/return.webp). Check [touch controls](proofs/expedition-contracts-dmRgIaHI/touch.webp), saved rewards, [exit protection](proofs/expedition-contracts-dmRgIaHI/gate.webp) and uncollected champion loot.
 - [x] Require an explicit claim at the [Return beacon](proofs/expedition-tide-HYoS3hZx/beacon.webp) and on all three return voyages. Save pending rewards and show the exact ring stats on [Mac and Chrome](proofs/expedition-tide-HYoS3hZx/rings.webp) and [portrait touch emulation](proofs/expedition-tide-HYoS3hZx/touch.webp).
 - [x] Separate [acceptance from travel for all nine contracts](proofs/expedition-depart-ZK9U12xl/contract.webp). Show the level and accepted status, preserve one pending trip per company and recheck departure eligibility at camp.
+- [x] Offer every origin story before progress. Verify the seven opening clues on [Mac](proofs/expedition-openings-vFvPQGdj/native.webp) and [Chrome](proofs/expedition-openings-vFvPQGdj/browser.webp), including dismissal and acceptance.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
