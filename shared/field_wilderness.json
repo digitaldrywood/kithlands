@@ -2211,6 +2211,7 @@
       "phases": [
         {
           "name": "Breaking wave",
+          "release": "surge",
           "threshold": 100,
           "radius": 2.2,
           "windup": 1.8,
@@ -2220,6 +2221,7 @@
         },
         {
           "name": "Shipwreck",
+          "release": "keel",
           "threshold": 40,
           "radius": 3.6,
           "windup": 2.6,
@@ -2258,7 +2260,7 @@
         },
         {
           "name": "Runaway swarm",
-          "release": "briar",
+          "release": "briar_swarm",
           "pursuit": 10,
           "impact": 5,
           "threshold": 40,

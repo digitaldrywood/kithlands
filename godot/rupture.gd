@@ -70,7 +70,7 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 		paint.shader = TOLL.PROGRAM
 		paint.set_shader_parameter("peal", TOLL.TYPES[hit.label])
 	elif BRIAR.TYPES.has(hit.label):
-		mesh = BRIAR.collar()
+		mesh = BRIAR.swarm() if hit.label == "briar_swarm" else BRIAR.collar()
 		paint.shader = BRIAR.PROGRAM
 		paint.set_shader_parameter("season", BRIAR.TYPES[hit.label])
 	elif SIGILS.has(hit.label):

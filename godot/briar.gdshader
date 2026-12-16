@@ -12,23 +12,38 @@ varying vec2 floor_pos;
 
 void vertex() {
 	float t = reduced ? .44 : age;
-	float lift = smoothstep(0., .32 + UV2.y * .12, t) * (1. - smoothstep(.52, 1., t));
-	float sprout = smoothstep(0., .24, t);
-	VERTEX.xz *= .85 + .15 * sprout;
-	// Wildfire curls around the collar. Frost draws the taller shoots
-	// inward, turning the rim into a row of long ice splinters.
-	float rise = max(0., VERTEX.y);
-	if (season == 1) {
-		float turn = .26 * rise * lift;
-		VERTEX.xz = mat2(vec2(cos(turn),sin(turn)),vec2(-sin(turn),cos(turn))) * VERTEX.xz;
-	} else if (season == 2) {
-		VERTEX.xz *= 1. - .16 * rise;
-		rise *= 1.28;
+	if (UV2.x > 2.5) {
+		float seed = UV2.y;
+		float drift = fract(seed * 31.7);
+		float a = TAU * seed + .49 * sin(6. * TAU * seed) + (.8 + .52 * drift) * t;
+		float r = .73 + .14 * sin(seed * 94. + 5. * t) + .062 * sin(seed * 223.);
+		vec2 ray = vec2(cos(a), sin(a));
+		float beat = sin(42. * t + 213. * seed);
+		vec2 local = VERTEX.xz;
+		float flap = step(3.5, UV2.x) * beat;
+		height = .23 + (.46 + .83 * drift) * sin(PI * t) + .14 * cos(9. * t + seed * 61.);
+		VERTEX.xz = r * ray + (vec2(-ray.y,ray.x) * local.x + ray * local.y * (1. - .36 * abs(flap))) / length(MODEL_MATRIX[0].xyz);
+		floor_pos = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
+		VERTEX.y = clamp(dot(floor_pos, shelf.xy) + shelf.z, 0., shelf.w) + height * (reduced ? .24 : 1.) + abs(local.y) * flap;
+	} else {
+		float lift = smoothstep(0., .32 + UV2.y * .12, t) * (1. - smoothstep(.52, 1., t));
+		float sprout = smoothstep(0., .24, t);
+		VERTEX.xz *= .85 + .15 * sprout;
+		// Wildfire curls around the collar. Frost draws the taller shoots
+		// inward, turning the rim into a row of long ice splinters.
+		float rise = max(0., VERTEX.y);
+		if (season == 1) {
+			float turn = .26 * rise * lift;
+			VERTEX.xz = mat2(vec2(cos(turn),sin(turn)),vec2(-sin(turn),cos(turn))) * VERTEX.xz;
+		} else if (season == 2) {
+			VERTEX.xz *= 1. - .16 * rise;
+			rise *= 1.28;
+		}
+		floor_pos = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
+		float ground = clamp(dot(floor_pos, shelf.xy) + shelf.z, 0., shelf.w);
+		height = rise;
+		VERTEX.y = ground + .07 + height * lift * (reduced ? .23 : 1.);
 	}
-	floor_pos = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
-	float ground = clamp(dot(floor_pos, shelf.xy) + shelf.z, 0., shelf.w);
-	height = rise;
-	VERTEX.y = ground + .07 + height * lift * (reduced ? .23 : 1.);
 }
 
 void fragment() {
@@ -48,7 +63,17 @@ void fragment() {
 	float fade = 1. - smoothstep(.47, 1., age);
 	vec3 color;
 	float opacity;
-	if (UV2.x > 1.5) {
+	if (UV2.x > 2.5) {
+		vec2 p = UV * 2. - 1.;
+		float d = dot(p,p);
+		float stripe = smoothstep(.13,.26,abs(fract(UV.x * 2.8) - .5));
+		color = mix(vec3(.074,.032,.006),vec3(1.64,.71,.045),stripe);
+		opacity = 1. - smoothstep(.61,1.,d);
+		if (UV2.x > 3.5) {
+			color = mix(vec3(1.36,.83,.21),vec3(1.85,1.72,.93),d);
+			opacity *= .78;
+		}
+	} else if (UV2.x > 1.5) {
 		// Two broken tendrils on the ground between the roots.
 		float a = TAU * UV.x;
 		float scroll = sin(7.*a + t*3.);
@@ -59,6 +84,12 @@ void fragment() {
 		} else if (season == 2) {
 			float facet = abs(fract(14.*UV.x) - .5);
 			d = abs(abs(UV.y - .5) - .34 + facet * .86);
+		}
+		if (season == 3) {
+			float cell = abs(fract(18. * UV.x) - .5);
+			d = abs(abs(UV.y - .5) - .27 + max(0.,cell-.24) * .92);
+			sap = vec3(1.2,.44,.05);
+			tip = vec3(1.84,1.31,.31);
 		}
 		float width = clamp(fwidth(d), .02, .14);
 		float thread = 1. - smoothstep(.013, .034 + width, d);

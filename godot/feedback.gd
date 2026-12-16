@@ -568,6 +568,8 @@ func rupture(hit: Dictionary) -> void:
 			play_effect("shell_bell", at, -4., pitch)
 		"briar":
 			play_effect("briar", at, -4., .72)
+		"briar_swarm":
+			play_effect("wings", at, -4., 1.58)
 		"briar_fire":
 			play_effect("fracture", at, -4., 1.14)
 		"briar_frost":

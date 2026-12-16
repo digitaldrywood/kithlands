@@ -34,13 +34,16 @@ func TestWildPursuit(t *testing.T) {
 						if liveBlast(e) || e.dist(mark) >= 5 {
 							t.Fatal("starter guardian should close to melee")
 						}
-						continue
+						mark = e.add(point{Z: 1.28})
+						f.Members[0] = mark
+						e.Hits = 1
+						f.advanceFoe(i, .1)
 					}
 					if e.Cast != phase.Name || e.Remaining != phase.Windup || e.AOEX != mark.X || e.AOEZ != mark.Z || e.Phase != n+1 {
-						t.Fatalf("missing ranged warning %s: %+v", phase.Name, e)
+						t.Fatalf("missing warning %s: %+v", phase.Name, e)
 					}
 					if mode == "dodge" {
-						f.Members[0] = origin
+						f.Members[0] = mark.add(point{Z: -5})
 					} else if mode == "guard" {
 						f.Shield = 5
 					}
@@ -52,10 +55,18 @@ func TestWildPursuit(t *testing.T) {
 					if (loss == 0) != (mode == "dodge") || mode == "guard" && loss >= unguarded {
 						t.Fatalf("%s %s lost %d", phase.Name, mode, loss)
 					}
-					if !slices.ContainsFunc(f.events, func(hit fieldEvent) bool {
-						return hit.Kind == "rupture" && hit.Label == phase.Release && hit.X == mark.X && hit.Z == mark.Z
-					}) {
-						t.Fatalf("%s impact moved or disappeared", phase.Name)
+					releases := 0
+					for _, hit := range f.events {
+						if hit.Kind != "rupture" {
+							continue
+						}
+						releases++
+						if hit.Actor != id || hit.Label == "" || hit.Label != phase.Release || hit.X != mark.X || hit.Z != mark.Z || hit.Radius != phase.Radius {
+							t.Fatalf("%s impact changed: %+v", phase.Name, hit)
+						}
+					}
+					if releases != 1 {
+						t.Fatalf("%s released %d times", phase.Name, releases)
 					}
 				}
 			}

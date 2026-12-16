@@ -93,7 +93,7 @@ func _run() -> void:
 		if not p.is_finite() or r > 1.001 or r < .4:
 			check(false, "Outside collar footprint " + str(p))
 			break
-	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "vent", "surge"]
+	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "surge"]
 	labels.append_array(Wave.TOLL.TYPES.keys())
 	labels.append_array(Wave.WAVES.keys())
 	for label in labels:
@@ -102,7 +102,12 @@ func _run() -> void:
 			root.add_child(release)
 			release.release({"x": center.x, "z": center.z, "radius": 3., "label": label}, ground, quiet)
 			var paint: ShaderMaterial = release.material_override
-			if label.begins_with("briar"):
+			if label == "briar_swarm":
+				check(release.mesh == Wave.BRIAR.swarm(), "Extra swarm mesh")
+				check(release.mesh.get_surface_count() == 1, "Extra swarm draw")
+				check(release.mesh.get_faces().size() == (Wave.BRIAR.BEES * 6 + 256) * 3, "Swarm budget")
+				check(paint.get_shader_parameter("season") == 3, "Missing swarm")
+			elif label.begins_with("briar"):
 				check(release.mesh == collar, "Extra collar for " + label)
 				check(paint.get_shader_parameter("season") == labels.find(label) - 3, "Wrong season")
 			elif Wave.WAVES.has(label):

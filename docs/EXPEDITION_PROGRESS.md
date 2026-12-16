@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Wilderness guardian impacts
+
+Saltmaw’s [Breaking wave](proofs/expedition-guardians-YouNJubs/mac-salt-0.webp) and [Shipwreck](proofs/expedition-guardians-YouNJubs/web-salt-1.webp) now show where the cast lands. The Hart of Ash follows [Stag Rush](proofs/expedition-guardians-YouNJubs/mac-rowan-0.webp) with a [swarm over a honeycomb ring](proofs/expedition-guardians-YouNJubs/web-rowan-1.webp) and a separate wing sound. [Reduced motion](proofs/expedition-guardians-YouNJubs/quiet-568.webp) keeps the swarm low. Inspected both phases for all four guardians on Metal and Chrome. TestWildPursuit checks one impact at the announced position and radius when staying, guarding or dodging. The Godot audio, rupture and exported scene tests passed.
+
+The progression checks covered 86 journal entries, 178 patrols and 14 rare hunts across levels 1–15, plus 180 contract spawns across nine regions. Kithlands uses its own base XP values with the [Classic level differences for kills](https://github.com/cmangos/mangos-classic/blob/master/src/game/Tools/Formulas.h#L282-L335) and [quest reward percentages](https://github.com/cmangos/mangos-classic/blob/master/src/game/Quests/QuestDef.cpp#L158-L190). The optional veteran pressure matrix was disabled.
+
 ## December 16 · Strafing under pressure
 
 Moving Alden sideways used to recall both companions into melee. In the [old Chrome run](proofs/expedition-strafe-VXrfKOZb/old.webp) the closest sampled distance was 1.39 m from Scrip. In the [new run](proofs/expedition-strafe-VXrfKOZb/web-strafe.webp) Rook and Mira stayed at least 6.37 m away and [finished on their original sides](proofs/expedition-strafe-VXrfKOZb/web-after.webp). The [Mac run](proofs/expedition-strafe-VXrfKOZb/mac-strafe.webp) reached 5.99 m with [no wing swap](proofs/expedition-strafe-VXrfKOZb/mac-after.webp). Both runs used Shift and E, Q, E in spread formation, with the Steward and scribe stunned and attacks delayed. These measurements isolate movement. They do not measure dodging an active boss.
