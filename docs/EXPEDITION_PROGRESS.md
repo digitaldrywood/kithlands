@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Quest equipment and Sunwash nettle
+
+[The Night Watch on Mac and Chrome](proofs/expedition-rewards-WS5wUPDY/gloves.webp) shows Elin offering uncommon gauntlets and handing over the same piece with a rolled bonus. Each of 32 equipment quests has a slot in field_economy.json. Class and armor proficiency determine the base piece. The journal shows the slot and rarity, the conversation shows the item and the receipt includes its bonus. Council and contract prizes also keep their assigned rarity.
+
+TestCareerRewards checked all 32 slots for each of 38 careers with level-one test items. TestQuestRewardSlots exercised leader and companion targeting. TestHomecomingWick reached the level-eight Sunwash nettle from empty inventory by gathering and by wolf loot. Both routes encountered eight groups. The Grand party already had nettle and used it.
+
+The field suite passed 571 tests with 20 optional skips. The Grand campaign and both boss retries passed. The final journal labels and reward icons were checked separately with the Vale, Sunwash, wilderness, crossing and Ninth Lock tests. The 188 affected historical saves passed TestSaveArchive. Other Go packages, vet, build, make validate-data and make balance-sim passed.
+
 ## December 15 · The missing names
 
 [Old Tor on Mac and Chrome](proofs/expedition-roll-AJHOXuWQ/tor.webp) records Ned’s name at 1/2 and sends the party to Tess. The final roll call brings the families and quarry shift to the bridge. Each response requires a conversation in person. Older accepted roll calls remain ready. Both TestNinthLockParty routes passed the save, reload and duplicate checks. The Grand expedition reached seven boats using normal inputs and finished all three return voyages. The run covered 122,630 simulation ticks and 45 saves. Reproduce from server with `KITHLANDS_PILGRIMAGE=2048/grand go test ./cmd/mill_preview -run '^TestPilgrimage$' -v -count=1`.

@@ -153,8 +153,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
 	var loot []string
 	if q.Quality > 0 {
-		loot = append(loot, f.economy.Rarities[q.Quality]+" equipment")
-		details.Icon = "coffer"
+		piece := f.questPiece(q.ID, q.Companion)
+		loot = append(loot, f.economy.Rarities[q.Quality]+" "+piece.Name)
+		details.Icon = piece.Icon
 	}
 	if q.ID == f.wild.Delta.Tale.ID {
 		loot = append(loot, "packet boats")
@@ -165,7 +166,9 @@ func (f *fieldSession) hostCard() *councilCard {
 		if bonus := f.memoryBonus(q, details.XP); bonus > 0 {
 			loot = append(loot, fmt.Sprintf("+%d mastery", bonus))
 		}
-		details.Icon = gift.Icon
+		if details.Icon == "" {
+			details.Icon = gift.Icon
+		}
 	}
 	if len(loot) > 0 {
 		details.Item = strings.Join(loot, " • ")

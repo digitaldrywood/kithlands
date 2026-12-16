@@ -64,7 +64,9 @@ func TestValeSalvage(t *testing.T) {
 	for _, id := range []string{"nettle", "wick"} {
 		t.Run(id, func(t *testing.T) {
 			f := fresh(t)
+			target, site, hint := "ruin", "abbey", "slime"
 			if id == "wick" {
+				target, site, hint = "sun_patrol6", "sun_moss", "wolf"
 				f = lockCampaign(t).f
 				f.Lock = &lockRun{Phase: "done", Leg: 3, Captains: f.Lineup}
 				f.questItem("done:"+lockQuest, 1)
@@ -73,13 +75,12 @@ func TestValeSalvage(t *testing.T) {
 			f.Studies = map[string]heroStudy{}
 			f.AutoLoot = false
 			f.warp(f.place("hermit").point)
-			e := f.foe("ruin")
+			e := f.foe(target)
 			var pile lootPile
 			f.salvageQuest(e, &pile)
 			if len(pile.Items) != 0 || !f.questAction("quest:accept:"+id) {
 				t.Fatal("acceptance required")
 			}
-			f.warp(e.point)
 			check := func(action, text string) {
 				t.Helper()
 				for _, q := range f.frame(false).Quests {
@@ -92,18 +93,40 @@ func TestValeSalvage(t *testing.T) {
 				}
 				t.Fatal("missing quest", id)
 			}
-			check("use:abbey", "slime")
+			if id == "wick" {
+				if e.Level != 8 || f.economy.Nodes[site].Item != "moss" {
+					t.Fatal("wrong Sunwash wolf or nettle patch")
+				}
+				for _, stop := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road"} {
+					check("use:"+stop, hint)
+					f.warp(f.place(stop).point)
+					if !f.wildSite(f.place(stop)) {
+						t.Fatal("missing route", stop)
+					}
+				}
+				f.salvageQuest(f.foe("ruin"), &pile)
+				if len(pile.Items) > 0 {
+					t.Fatal("abbey patrol supplied Sunwash nettle")
+				}
+			}
+			f.warp(e.point)
+			check("use:"+site, hint)
 			f.salvageQuest(f.foe("bank"), &pile)
 			if len(pile.Items) > 0 {
 				t.Fatal("unrelated patrol supplied nettle")
 			}
 			f.hit(e, 0, e.HP+100, "attack")
-			check("use:abbey", "Loot")
-			f.salvageQuest(f.foe("shadeleaf"), &pile)
+			check("use:"+site, "Loot")
+			f.salvageQuest(e, &pile)
 			if len(pile.Items) > 0 {
 				t.Fatal("duplicate drop")
 			}
 			f.takeLoot(e.LootID + ":moss")
+			if id == "wick" {
+				check("use:sun_back", "nettle")
+				f.warp(f.place("sun_back").point)
+				f.wildSite(f.place("sun_back"))
+			}
 			check("use:hermit", "nettle")
 			f.warp(f.place("hermit").point)
 			if !f.questAction("quest:"+id) || f.count("moss") != 0 || !f.done(id) || f.hasProfession("Herbalism") {
@@ -479,11 +502,20 @@ func TestValeConversation(t *testing.T) {
 		t.Fatal("remote turn-in")
 	}
 	f.warp(at)
-	check(step("use:warden"), "watch", "ready")
+	v = step("use:warden")
+	check(v, "watch", "ready")
+	shown := f.questPiece("watch", "")
+	if v.Council.Errand.Icon != shown.Icon || v.Council.Errand.Item != "uncommon "+shown.Name {
+		t.Fatal("wrong gloves preview", v.Council.Errand)
+	}
 	v = step("reply:complete:watch")
 	check(v, "watch", "done")
 	if len(f.Equipment) == 0 || v.Council.Errand.Item != f.Recent[0].Loot || v.Council.Errand.Item == "" {
 		t.Fatal("actual reward missing")
+	}
+	gloves := f.Equipment[len(f.Equipment)-1]
+	if gloves.Slot != "hands" || gloves.Rarity != "uncommon" || gloves.TemplateID != shown.ID || !strings.HasPrefix(v.Council.Errand.Item, shown.Name) {
+		t.Fatal("received different gloves", gloves)
 	}
 }
 

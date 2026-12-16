@@ -92,7 +92,10 @@ func (f *fieldSession) initQuests(dir string) error {
 	if err := f.checkHomecoming(known); err != nil {
 		return err
 	}
-	return f.initMemories(dir, known)
+	if err := f.initMemories(dir, known); err != nil {
+		return err
+	}
+	return f.checkQuestRewards()
 }
 func (f *fieldSession) migrateOffers() {
 	if f.ExplicitOffers {
@@ -400,7 +403,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			row.Description = q.Coda
 		}
 		if q.Quality > 0 {
-			row.Reward += " · equipment"
+			row.Reward += " · " + f.questGearLabel(q.ID, q.Quality)
 		}
 		dest := f.place(q.To)
 		row.Region = f.almanac.Places["vale"].Name
@@ -550,7 +553,7 @@ func (f *fieldSession) questAction(action string) bool {
 			f.Progress.Message = q.Coda
 		}
 		if q.Quality > 0 {
-			gear := f.rewardGear("", q.Quality, q.Level)
+			gear := f.questGear(q.ID, q.Companion, q.Quality, q.Level)
 			loot = append(loot, gear)
 			f.Progress.Message += "  •  " + gear
 		}

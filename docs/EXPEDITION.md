@@ -14,6 +14,8 @@ Press J and choose Offers to find work near your level. Active shows accepted qu
 
 Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.
 
+For equipment rewards, check the slot and rarity in J. Talk to the quest giver to see the piece for your current leader. Switch leaders before turning in the quest to change whose class it fits. Personal stories give gear for the companion instead. The quest sets the level and rarity. The bonus on the item can vary.
+
 For companion deliveries, keep that hero in the party. If the leader lacks the gathering trade, the journal names a local patrol and search area. Loot the marked supplies from fallen enemies with Y. They count toward the delivery immediately. Bring any remaining ordinary materials to the quest giver.
 
 Before fighting the Belfry Queen, report the bells to Linn and accept The inverted belfry from Elin. Before fighting Vesper, report the orchard lights to Tor and accept A collar of thorns. If you already defeated either boss, accepting the hunt brings that boss back. Only a victory during the hunt counts.
@@ -24,7 +26,7 @@ Regional levels stay fixed. A quest pays full experience until you are more than
 
 The Fifth Crossing starts at Tidemark with three heroes. Lead each shrine with a different hero, match its formation and listen for the bell order. Return to the Last Mooring after the Toll Collector. For a Bell Diver contract, take the lift after defeating the Queen and speak to Ys. In the Ninth Lock, release the counterweight and return to Senn’s chart. Leave through the exit when you’re ready.
 
-If a quest needs a gathering skill you lack, check the objective again. For Old Tor’s nettle, loot the wolves and slimes by the ruined abbey. In the Far Roads, hunt the local patrols until the material drops and loot it with Y. In Sunwash, follow the kiln stamp to the blue pot. If you spent its silver, take a market apple to the spring.
+If a quest needs a gathering skill you lack, check the objective again. For A light in the ruins, loot wolves and slimes by the ruined abbey. For Light enough for paper, take the Far Roads to Sunwash Delta and head west of Saffron Quay. Herbalists can pick lantern nettle there. Other heroes can loot it from the wolf by the patch. In the Far Roads, hunt the local patrols until the material drops and loot it with Y. In Sunwash, follow the kiln stamp to the blue pot. If you spent its silver, take a market apple to the spring.
 
 For The blue bottles, A sharper edge, An empty bunk and The second shipment, a trained hero can make the order. Other heroes can buy the ingredients at the market and commission one batch at a time at the quest giver. Each costs two gold, except Linn’s order, which costs three. The worker keeps the finished goods for the quest. Only making the recipe yourself grants trade experience.
 

@@ -393,22 +393,41 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	}
 	regions := slices.Clone(f.wild.Regions)
 	slices.SortStableFunc(regions, func(a, b wildRegion) int { return int(math.Abs(a.Z-pos.Z) - math.Abs(b.Z-pos.Z)) })
-	if inside {
-		home := f.place(regions[0].Exit)
-		if f.wild.Delta.Sunwash.inside(pos) {
-			home = f.place("sun_back")
+	local := f.wild.Delta.Sunwash.inside(pos)
+	home := f.place(regions[0].Exit)
+	if local {
+		home = f.place("sun_back")
+	}
+	for i := range frame.Quests {
+		q := &frame.Quests[i]
+		if q.Done {
+			continue
 		}
-		for i, q := range frame.Quests {
-			if !q.Done {
-				frame.Quests[i].Action = "use:" + home.ID
-				frame.Quests[i].Label = home.Name
+		dest := home
+		if strings.HasPrefix(q.Action, "use:sun_") {
+			q.Region = f.almanac.Places["delta"].Name
+			q.Local = local
+			if local {
+				continue
 			}
+			if !inside {
+				dest = f.place("roads")
+			} else {
+				dest = f.place(regions[0].ID + "_down")
+				if dest.ID == "" {
+					dest = f.place("sun_road")
+				}
+			}
+		} else if !inside {
+			continue
 		}
+		q.Action = "use:" + dest.ID
+		q.Label = dest.Name
 	}
 	rows := make([]journalEntry, 0, len(regions))
 	for _, r := range regions {
 		i := f.wildStep(r)
-		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", max(0, i-1), len(r.Steps)-2), Reward: fmt.Sprintf("%d XP · %d gold · %s gear", f.questXP(r.Level, r.XP), r.Gold, f.economy.Rarities[r.Quality]), Done: i == len(r.Steps)}
+		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", max(0, i-1), len(r.Steps)-2), Reward: fmt.Sprintf("%d XP · %d gold · %s", f.questXP(r.Level, r.XP), r.Gold, f.questGearLabel(r.ID, r.Quality)), Done: i == len(r.Steps)}
 		row.Region = r.Name
 		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos)
 		row.StepsDone = i
@@ -518,7 +537,7 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 	n := f.Marks["hunt:"+h.Host]
 	host := f.place(h.Host)
 	xp := f.questXP(r.Level, h.XP)
-	row := journalEntry{Region: r.Name, ID: h.Host, Level: r.Level, Name: h.Title, Description: h.Story, Reward: fmt.Sprintf("%d XP · %d gold · %s gear", xp, h.Gold, f.economy.Rarities[h.Quality]), StepsDone: n, Progress: fmt.Sprintf("%d / %d", n, h.Goal), Done: f.done(h.Host), Action: "use:" + h.Host}
+	row := journalEntry{Region: r.Name, ID: h.Host, Level: r.Level, Name: h.Title, Description: h.Story, Reward: fmt.Sprintf("%d XP · %d gold · %s", xp, h.Gold, f.questGearLabel(h.Host, h.Quality)), StepsDone: n, Progress: fmt.Sprintf("%d / %d", n, h.Goal), Done: f.done(h.Host), Action: "use:" + h.Host}
 	switch {
 	case row.Done:
 		row.Progress = "Complete"
@@ -578,7 +597,7 @@ func (f *fieldSession) payWildQuest(id, title string, level, baseXP, gold, quali
 	xp := f.questXP(level, baseXP)
 	f.awardXP(xp)
 	f.Gold += gold
-	prize := f.rewardGear("", quality, level)
+	prize := f.questGear(id, "", quality, level)
 	f.receipt(title, xp, gold, prize)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", title, xp, gold, prize)
 	if f.Pinned == id {

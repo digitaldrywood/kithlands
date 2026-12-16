@@ -1,6 +1,18 @@
 {
   "legacy_names": {"feather":"Goldfinch seal"},
-  "drops": {"opening":["main_hand","body"],"party_chance":80},
+  "drops": {
+    "opening":["main_hand","body"],
+    "party_chance":80,
+    "quest_slots":{
+      "watch":"hands","cloth":"cloak","waterline":"feet","nettle":"neck","drovers":"legs",
+      "bells":"off_hand","cache":"head","levy":"waist","orchard":"shoulders","queen":"main_hand","vesper":"body",
+      "brine":"wrists","brine_watch":"ring_1","rowan":"body","rowan_watch":"hands",
+      "clinker":"main_hand","clinker_watch":"off_hand","rime":"legs","rime_watch":"feet",
+      "sunwash":"cloak","fifth_crossing":"shoulders","ninth_lock":"head","launch":"ring_2",
+      "bond_alden_3":"charm","bond_rook_3":"charm","bond_mira_3":"charm","bond_brin_3":"charm",
+      "bond_kest_3":"charm","bond_fenn_3":"charm","bond_vara_3":"charm","bond_oren_3":"charm","bond_sol_3":"charm"
+    }
+  },
   "mounts": {
     "alden": {"model":"bay","name":"Riverfolk Bay","cost":100,"level":4,"vendor":"market","speed":1.45},
     "rook": {"model":"boar","name":"Ashfall Boar","cost":100,"level":4,"vendor":"market","speed":1.45},

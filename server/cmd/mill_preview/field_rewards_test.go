@@ -31,6 +31,14 @@ func TestCareerRewards(t *testing.T) {
 						t.Fatal("opening armor", item, h)
 					}
 				}
+				for quest, slot := range f.economy.Drops.QuestSlots {
+					shown := f.questPiece(quest, "")
+					name := f.questGear(quest, "", 1, 1)
+					item := f.Equipment[len(f.Equipment)-1]
+					if item.Slot != slot || item.Rarity != "uncommon" || item.TemplateID != shown.ID || !strings.HasPrefix(name, shown.Name) || f.proficiency(h, item) != "" {
+						t.Fatal("class quest reward mismatch", quest, h.Title, shown.Name, item)
+					}
+				}
 				story := f.story(h.ID)
 				n := len(f.Equipment)
 				if f.chronicleReward(story) == "" || len(f.Equipment) != n+1 || f.chronicleReward(story) != "" {
@@ -44,12 +52,42 @@ func TestCareerRewards(t *testing.T) {
 					shown := f.heroPrize(h.ID, id)
 					got := f.awardHeroPrize(h.ID, id, 1)
 					item := f.Equipment[len(f.Equipment)-1]
-					if !strings.HasPrefix(got, shown.Name) || item.TemplateID != shown.ID || f.proficiency(h, item) != "" || item.OwnerID != "" {
+					if item.Rarity != f.economy.Rarities[1] || !strings.HasPrefix(got, shown.Name) || item.TemplateID != shown.ID || f.proficiency(h, item) != "" || item.OwnerID != "" {
 						t.Fatal("class reward mismatch", id, got, item)
 					}
 				}
 			})
 		}
+	}
+}
+
+func TestQuestRewardSlots(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(f.rules.Levels[10])
+	for leader, id := range f.Lineup {
+		f.Leader = leader
+		for quest, slot := range f.economy.Drops.QuestSlots {
+			for _, companion := range []string{"", f.Lineup[(leader+1)%len(f.Lineup)]} {
+				wearer := id
+				if companion != "" {
+					wearer = companion
+				}
+				shown := f.questPiece(quest, companion)
+				before := len(f.Equipment)
+				name := f.questGear(quest, companion, 1, 1)
+				g := f.Equipment[before]
+				if g.Rarity != f.economy.Rarities[1] || g.Level != 1 || g.Slot != slot || g.TemplateID != shown.ID || !strings.HasPrefix(name, shown.Name) || f.proficiency(f.hero(wearer), g) != "" {
+					t.Fatal("quest reward mismatch", quest, wearer, name, g)
+				}
+				f.Equipment = f.Equipment[:before]
+			}
+		}
+	}
+	delete(f.economy.Drops.QuestSlots, "watch")
+	if f.checkQuestRewards() == nil {
+		t.Fatal("missing quest slot accepted")
 	}
 }
 

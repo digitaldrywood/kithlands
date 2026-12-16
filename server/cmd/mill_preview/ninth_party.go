@@ -117,7 +117,7 @@ func (f *fieldSession) lockCard() *councilCard {
 		return &councilCard{
 			Place: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader],
 			Clue: p.Finish, Question: "Three crews home · Counterweight released",
-			Reward:  fmt.Sprintf("%d XP · %d gold · equipment", f.questXP(p.Level, p.XP), p.Gold),
+			Reward:  fmt.Sprintf("%d XP · %d gold · %s", f.questXP(p.Level, p.XP), p.Gold, f.questGearLabel(lockQuest, p.Quality)),
 			Replies: []answer{{ID: "lock:claim", Label: "Complete quest"}},
 		}
 	}
@@ -174,7 +174,7 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 		xp := f.questXP(p.Level, p.XP)
 		f.awardXP(xp)
 		f.Gold += p.Gold
-		prize := f.rewardGear("", p.Quality, p.Level)
+		prize := f.questGear(lockQuest, "", p.Quality, p.Level)
 		f.receipt(p.Name, xp, p.Gold, prize)
 		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize)
 		if f.Pinned == lockQuest {

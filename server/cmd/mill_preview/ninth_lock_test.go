@@ -84,7 +84,7 @@ func (p *pilgrimage) lastLock() {
 		p.visit(q.NPC)
 		p.turn("quest:accept:" + q.ID)
 		if q.Item != "" && p.f.count(q.Item) < q.Goal {
-			p.visit(q.To)
+			p.collectWick(q)
 		}
 		for _, w := range q.Witnesses {
 			p.visit(w.NPC)
@@ -99,6 +99,49 @@ func (p *pilgrimage) lastLock() {
 	}
 	p.visit("camp")
 	p.checkpoint("Paper boats")
+}
+
+func (c *campaign) collectWick(q questDef) {
+	c.t.Helper()
+	for _, id := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road"} {
+		c.visit(id)
+	}
+	for range 15 {
+		if c.f.count(q.Item) >= q.Goal {
+			break
+		}
+		if !c.f.hasProfession("Herbalism") && c.f.foe(q.Salvage[0]) != nil {
+			c.turn("engage:" + q.Salvage[0])
+		}
+		c.visit(q.To)
+	}
+	if c.f.count(q.Item) < q.Goal {
+		c.fail("missing nettle at Sunwash")
+	}
+	c.visit("sun_back")
+}
+
+func TestHomecomingWick(t *testing.T) {
+	for _, trade := range []string{"Herbalism", "salvage"} {
+		t.Run(trade, func(t *testing.T) {
+			c := lockCampaign(t)
+			f := c.f
+			f.Lock = &lockRun{Phase: "done", Leg: 3, Captains: f.Lineup}
+			f.questItem("done:"+lockQuest, 1)
+			f.questItem("done:manifest", 1)
+			if trade == "salvage" {
+				f.Studies = map[string]heroStudy{}
+			}
+			f.AutoLoot = true
+			f.warp(f.place("hermit").point)
+			c.turn("quest:accept:wick")
+			q := f.court.Dock.Homecoming[1]
+			c.collectWick(q)
+			c.visit(q.NPC)
+			c.claim(q.ID)
+			c.report(trade)
+		})
+	}
 }
 
 func sailLock(t *testing.T, c *campaign, save string) {
