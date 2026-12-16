@@ -256,6 +256,6 @@ func (f *fieldSession) finishTownProject(d storyDef, choice int) {
 		f.give(d.Detour.Item, prize.Quantity)
 		result += fmt.Sprintf(" • %s ×%d", f.material(d.Detour.Item).Name, prize.Quantity)
 	}
-	f.receipt(d.Project.Title, 0, gold, result)
+	f.receipt(d.Project.Title, 0, gold, result, "")
 	f.Progress.Message = d.Project.Finish
 }

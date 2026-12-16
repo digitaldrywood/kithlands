@@ -206,10 +206,10 @@ func (f *fieldSession) fellowReply(action string) {
 		f.meeting = questMeeting{}
 		f.give(path.Gift, c.Errand.Quantity)
 		f.Gold += c.Errand.Gold
-		f.awardQuestXP(d.Fellow.Level, d.Fellow.XP)
+		xp, training := f.awardQuestXP(d.Fellow.Level, d.Fellow.XP)
 		loot := fmt.Sprintf("%s ×%d", c.Errand.Item, c.Errand.Quantity)
-		f.questReceipt(fellowID(id, 0), c.Quest, c.Errand.XP, c.Errand.Gold, loot)
-		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", c.Quest, c.Errand.XP, c.Errand.Gold, loot)
+		f.questReceipt(fellowID(id, 0), c.Quest, xp, c.Errand.Gold, loot, training)
+		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", c.Quest, xp, c.Errand.Gold, loot)
 		return
 	}
 	for i, a := range c.Replies {

@@ -776,7 +776,7 @@ func TestDetourHostConversation(t *testing.T) {
 			f.reply(prefix + "complete:" + choices[1].ID)
 			talk("done", "")
 			for i := range 8 {
-				f.receipt("Later adventure", i, i, "")
+				f.receipt("Later adventure", i, i, "", "")
 			}
 			if got := f.conversation().Errand; got.XP != reward || got.Received != choices[1].Name {
 				t.Fatal("incorrect receipt", got)
@@ -823,7 +823,7 @@ func TestDetourHistoricalRewards(t *testing.T) {
 				}
 			}
 			check(3, p.LegacyGold)
-			f.questReceipt(key, p.Name, 5, 7, "")
+			f.questReceipt(key, p.Name, 5, 7, "", "")
 			check(5, 7)
 		})
 	}

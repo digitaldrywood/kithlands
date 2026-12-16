@@ -273,13 +273,15 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		for row in e.receipts:
 			var details := PackedStringArray()
 			if row.get("xp"):
-				details.append("%d XP" % row.xp)
+				details.append("%d company XP" % row.xp if row.get("training") else "%d XP" % row.xp)
 			if row.get("gold"):
 				details.append("%d gold" % row.gold)
 			if row.get("loot"):
 				details.append(row.loot)
 			lines.append("[color=#f3ce87]%s[/color]" % row.name)
 			lines.append("  ·  ".join(details))
+			if row.get("training"):
+				lines.append("[color=#9edebc]Training   %s[/color]" % row.training)
 		book._action("open_log", "Return to journal")
 		return
 	if e.get("help"):

@@ -8,16 +8,20 @@ import (
 // Keep a short company history. The item name is the actual roll, even after
 // the player sells, equips or upgrades the original item.
 type questPayout struct {
-	Name string `json:"name"`
-	Loot string `json:"loot,omitempty"`
-	XP   int    `json:"xp,omitempty"`
-	Gold int    `json:"gold,omitempty"`
+	Training string `json:"training,omitempty"`
+	Name     string `json:"name"`
+	Loot     string `json:"loot,omitempty"`
+	XP       int    `json:"xp,omitempty"`
+	Gold     int    `json:"gold,omitempty"`
 }
 
 func (paid questPayout) summary() string {
 	text := fmt.Sprintf("%d XP · %d gold", paid.XP, paid.Gold)
 	if paid.Loot != "" {
 		text += " · " + paid.Loot
+	}
+	if paid.Training != "" {
+		text += "\nTraining · " + paid.Training
 	}
 	return text
 }
@@ -48,8 +52,8 @@ func (f *fieldSession) travelReward(id, loot string) string {
 	return loot + " · " + benefit
 }
 
-func (f *fieldSession) questReceipt(id, name string, xp, gold int, loot string) {
-	f.receipt(name, xp, gold, f.travelReward(id, loot))
+func (f *fieldSession) questReceipt(id, name string, xp, gold int, loot, training string) {
+	f.receipt(name, xp, gold, f.travelReward(id, loot), training)
 	f.recordPayout(id, f.Recent[0])
 }
 
@@ -105,8 +109,8 @@ func (f *fieldSession) paidRewards(rows []journalEntry) {
 	}
 }
 
-func (f *fieldSession) receipt(name string, xp, gold int, loot string) {
-	f.Recent = append([]questPayout{{name, loot, xp, gold}}, f.Recent[:min(7, len(f.Recent))]...)
+func (f *fieldSession) receipt(name string, xp, gold int, loot, training string) {
+	f.Recent = append([]questPayout{{Name: name, Loot: loot, XP: xp, Gold: gold, Training: training}}, f.Recent[:min(7, len(f.Recent))]...)
 	f.dirty = true
 }
 

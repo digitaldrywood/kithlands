@@ -187,6 +187,12 @@ func (f *fieldSession) memoryBranch(id string) int {
 	}
 	return 0
 }
+func (f *fieldSession) previewMemoryBonus(q questDef, companyXP int) int {
+	gap := max(0, f.Progress.XP-f.Masteries[q.Companion].Training)
+	personal := personalQuestXP(companyXP, gap, f.heroLevel(q.Companion), q.Level, q.XP)
+	return f.memoryBonus(q, personal)
+}
+
 func (f *fieldSession) memoryBonus(q questDef, pendingXP int) int {
 	ranks := f.rules.Mastery.Thresholds
 	return max(0, min(q.Training, ranks[len(ranks)-1]-f.Masteries[q.Companion].XP-pendingXP))

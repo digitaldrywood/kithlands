@@ -270,6 +270,7 @@ func (f *fieldSession) hostCard() *councilCard {
 		count = f.progress(q)
 	}
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
+	details.Training = f.questTraining(q.Level, q.XP)
 	if status == "offer" || status == "active" {
 		details.Work = f.questAdvice(q)
 	}
@@ -302,7 +303,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	if q.Companion != "" {
 		gift := f.material(f.memoryGift(q.Companion))
 		loot = append(loot, gift.Name)
-		if bonus := f.memoryBonus(q, details.XP); bonus > 0 {
+		if bonus := f.previewMemoryBonus(q, details.XP); bonus > 0 {
 			loot = append(loot, fmt.Sprintf("+%d mastery", bonus))
 		}
 		if details.Icon == "" {
@@ -476,6 +477,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	details.Choices = nil
 	details.Count = details.Goal
 	details.XP, details.Gold = paid.XP, paid.Gold
+	details.Training = paid.Training
 	details.Item, details.Description = paid.Loot, paid.Loot
 	c.Errand = &details
 	c.Solved = true

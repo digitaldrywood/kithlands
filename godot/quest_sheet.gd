@@ -346,7 +346,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	if data.get("gold", 0) > 0:
 		rewards.append("%d gold" % data.gold)
 	if data.get("xp", 0) > 0:
-		rewards.append("%d XP" % data.xp)
+		rewards.append("%d company XP" % data.xp if data.get("training") else "%d XP" % data.xp)
 	var prize := "     ·     ".join(rewards)
 	if item.visible:
 		item.position = Vector2(MARGIN + 2, y + 2)
@@ -360,6 +360,8 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		y = maxf(y, prize_y + 56)
 	else:
 		y = _write(prize, y, 18, INK)
+	if data.get("training"):
+		y = _write("Training   " + data.training, y + 6, 17, Color("31553d"))
 	if data.get("bonus"):
 		y = _write(data.bonus, y + 6, 17, Color("31553d"))
 	if data.get("received"):
@@ -383,11 +385,18 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	queue_redraw()
 
 
-func layout(view: Vector2, touch: bool) -> void:
+static func page_fit(view: Vector2, touch: bool) -> Vector2:
+	if view.y > view.x:
+		return Vector2(view.x * .91 / WIDTH, view.y * .94)
 	var inset := minf(22, view.x * .025)
-	var limit := 1.4 if touch or view.y > view.x else 1.
-	scale = Vector2.ONE * minf(limit, minf((view.x - 2 * inset) / WIDTH, (view.y - 24) / height))
-	position = Vector2(inset, (view.y - height * scale.y) * .5).round()
+	return Vector2(minf((view.x - 2 * inset) / WIDTH, 1.4 if touch else 1.), view.y - 24)
+
+
+func layout(view: Vector2, touch: bool) -> void:
+	var fit := page_fit(view, touch)
+	scale = Vector2.ONE * minf(fit.x, fit.y / height)
+	var left := (view.x - WIDTH * scale.x) * .5 if view.y > view.x else minf(22, view.x * .025)
+	position = Vector2(left, (view.y - height * scale.y) * .5).round()
 
 
 func _draw() -> void:

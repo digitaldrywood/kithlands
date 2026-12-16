@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Training on quest receipts
+
+Elin showed 2 company XP and 3 XP for Brin in the [preview](proofs/expedition-training-fKnZoouz/mac-after.webp) and [receipt](proofs/expedition-training-fKnZoouz/mac-paid.webp). Chrome showed the same [offer](proofs/expedition-training-fKnZoouz/web-after.webp) and [payment](proofs/expedition-training-fKnZoouz/web-paid.webp). After a reload, [Recent rewards](proofs/expedition-training-fKnZoouz/history.webp) retained the original split. Older receipts without a breakdown keep their existing values.
+
+Tess showed 4 training XP and 2 additional mastery with six points left before Alden’s cap. The [portrait panel](proofs/expedition-training-fKnZoouz/portrait.webp) now fits a tall screen with larger text and buttons. Chrome touch emulation at 720 × 1280 sent one talk command to [review the quest](proofs/expedition-training-fKnZoouz/touch-offer.webp) and one reply to [accept it](proofs/expedition-training-fKnZoouz/touch-accepted.webp). These checks used isolated saves with controlled training and party composition.
+
+Ran go vet . and go test -race . -run '^Test(MemoryTrainingPreview|MemoryBranches|PersonalTrainingReceipt|MixedVeteranQuestXP|PaidQuestJournal|ContractReceipts|DetourBakery|BakeryHarvest|RemoteQuestAction|QuestSiteReach|EveryJournalLevel)$' -count=1 in server/cmd/mill_preview. Ran scripts/field_dialogue_test.gd and scripts/quest_sheet_test.gd in headless Godot, then FIELD_PORT=21024 bash scripts/expedition.command build.
+
 ## December 16 · Working from the tracker
 
 Kit’s tracker offers [Cut wheat](proofs/expedition-bakery-5tzCyDBf/web-wheat-before.webp), [Grind flour](proofs/expedition-bakery-5tzCyDBf/web-mill-before.webp), [Bake bread](proofs/expedition-bakery-5tzCyDBf/web-oven-before.webp) and [Deliver bread](proofs/expedition-bakery-5tzCyDBf/web-deliver-before.webp) when the server lists those actions nearby. Movement between stations is manual. If the action changes between press and release, the click is ignored.

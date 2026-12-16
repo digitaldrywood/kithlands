@@ -8,6 +8,7 @@ import (
 
 type errandDetails struct {
 	rewardArt
+	Training    string         `json:"training,omitempty"`
 	Bonus       string         `json:"bonus,omitempty"`
 	Received    string         `json:"received,omitempty"`
 	Choices     []errandChoice `json:"choices,omitempty"`
@@ -680,10 +681,10 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		f.Gold += p.Gold
 		f.give(p.Item, 2)
 		delete(f.Marks, "track:"+key)
-		xp := f.awardQuestXP(p.Level, p.XP)
+		xp, training := f.awardQuestXP(p.Level, p.XP)
 		f.Marks["prize:"+key] = selected + 1
 		f.Marks["paid_xp:"+key] = xp
-		f.questReceipt(key, p.Name, xp, p.Gold, loot+" • "+gear.Name)
+		f.questReceipt(key, p.Name, xp, p.Gold, loot+" • "+gear.Name, training)
 		f.Progress.Message = p.Finish + " • +" + c.Reward + " • " + gear.Name
 	case action == "reply:detour:"+d.ID+":accept" || action == "reply:detour:"+d.ID+":refill":
 		if !f.trail(d).active {

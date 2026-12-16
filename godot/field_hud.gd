@@ -521,7 +521,7 @@ func _gain(data: Dictionary) -> void:
 			_notice(
 				RELICS.gear_icon(feature, ART.get(feature.get("icon", ""), ART.charm)),
 				"Complete   ·   " + q.name,
-				q.reward if names.is_empty() else "   ·   ".join(names)
+				q.reward.replace("\n", " · ") if names.is_empty() else "   ·   ".join(names)
 			)
 			break
 	if feature:

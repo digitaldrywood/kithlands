@@ -982,10 +982,31 @@ func (f *fieldSession) awardXP(n int) {
 	f.grantXP(n, 0)
 }
 
-func (f *fieldSession) awardQuestXP(level, base int) int {
+func personalQuestXP(company, gap, hero, level, base int) int {
+	return min(company+gap, questRewardXP(hero, level, base))
+}
+
+func (f *fieldSession) questTraining(level, base int) string {
+	company := f.questXP(level, base)
+	if company == base {
+		return ""
+	}
+	var entries []string
+	for _, id := range f.Lineup[:f.Progress.Size] {
+		gap := max(0, f.Progress.XP-f.Masteries[id].Training)
+		personal := personalQuestXP(company, gap, f.heroLevel(id), level, base)
+		if personal != company {
+			entries = append(entries, fmt.Sprintf("%s %d XP", f.hero(id).Name, personal))
+		}
+	}
+	return strings.Join(entries, " · ")
+}
+
+func (f *fieldSession) awardQuestXP(level, base int) (int, string) {
+	training := f.questTraining(level, base)
 	n := f.questXP(level, base)
 	f.distributeXP(n, base, level, false)
-	return n
+	return n, training
 }
 
 func (f *fieldSession) grantXP(base, enemyLevel int) (int, int) {
@@ -1017,7 +1038,7 @@ func (f *fieldSession) distributeXP(n, base, level int, kill bool) (int, int) {
 			bonus = f.spendRest(id, personal, 2*n+gap-personal)
 			best = max(best, min(n, bonus))
 		} else if level > 0 {
-			personal = min(n+gap, questRewardXP(levels[i], level, base))
+			personal = personalQuestXP(n, gap, levels[i], level, base)
 		}
 		if personal == 0 {
 			continue

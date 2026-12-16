@@ -302,7 +302,7 @@ func (f *fieldSession) leaveContract(won bool) {
 	d := f.contract(c.ID)
 	_, gold, quality := f.contractReward(d, c.Tier)
 	f.questItem("contract:"+d.ID, 1)
-	xp := f.awardQuestXP(contractLevel(c.Tier), contractBaseXP(c.Tier))
+	xp, training := f.awardQuestXP(contractLevel(c.Tier), contractBaseXP(c.Tier))
 	f.Gold += gold
 	reward := f.heroRewardAt(d.ID, d.Relic, quality, contractLevel(c.Tier))
 	if extra := f.watchSupplies(d.ID); extra != "" {
@@ -313,7 +313,7 @@ func (f *fieldSession) leaveContract(won bool) {
 		f.give(gift, 1)
 		reward += " • " + f.material(gift).Name
 	}
-	f.receipt(d.Name, xp, gold, reward)
+	f.receipt(d.Name, xp, gold, reward, training)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", d.Name, xp, gold, reward)
 }
 func (f *fieldSession) nextContractStage() {
@@ -340,6 +340,7 @@ func (f *fieldSession) contractCard() *councilCard {
 	prize := f.heroPrize(c.ID, d.Relic)
 	count := len(d.Stages)
 	details := &errandDetails{Status: "ready", Level: contractLevel(c.Tier), Count: count, Goal: count, XP: xp, Gold: gold}
+	details.Training = f.questTraining(details.Level, contractBaseXP(c.Tier))
 	f.previewTurnIn(details, prize, c.ID, quality)
 	for _, gift := range []string{f.watchSupplies(c.ID), f.fellowGift(c.ID)} {
 		if gift != "" {

@@ -168,7 +168,7 @@ func (f *fieldSession) readTrail(command string) {
 	f.questItem("manual:"+id, 1)
 	delete(f.Marks, "reread:"+id)
 	text := "+1 " + w.Trade + " XP per practice"
-	f.receipt(w.Title, 0, 0, text)
+	f.receipt(w.Title, 0, 0, text, "")
 	f.Progress.Message = "Learned   ·   " + text
 }
 

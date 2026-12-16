@@ -758,10 +758,10 @@ func (f *fieldSession) wildHostReply(host, action string) bool {
 }
 
 func (f *fieldSession) payWildQuest(id, title string, level, baseXP, gold, quality int) {
-	xp := f.awardQuestXP(level, baseXP)
+	xp, training := f.awardQuestXP(level, baseXP)
 	f.Gold += gold
 	prize := f.questGear(id, "", quality, level)
-	f.questReceipt(id, title, xp, gold, prize)
+	f.questReceipt(id, title, xp, gold, prize, training)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", title, xp, gold, prize)
 	if f.Pinned == id {
 		f.Pinned = ""

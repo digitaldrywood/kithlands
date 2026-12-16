@@ -388,7 +388,7 @@ func (f *fieldSession) advanceFrontier() {
 	if s.Escort && f.Marks["haul:"+s.ID] > 0 {
 		f.give(s.Cargo, 1)
 		prize := f.material(s.Cargo).Name
-		f.receipt(s.Objective, 0, 0, prize)
+		f.receipt(s.Objective, 0, 0, prize, "")
 		f.Progress.Message += " • " + prize
 	}
 	f.dirty = true
@@ -456,9 +456,9 @@ func (f *fieldSession) claimLanding(action string) {
 	f.Rescue.Ready = false
 	f.Rescue.Index++
 	f.exitFrontier()
-	xp := f.awardQuestXP(10, f.rescue.XP)
+	xp, training := f.awardQuestXP(10, f.rescue.XP)
 	f.Gold += f.rescue.Gold
-	f.receipt(f.rescue.Name, xp, f.rescue.Gold, f.rescue.Reward.Name)
+	f.receipt(f.rescue.Name, xp, f.rescue.Gold, f.rescue.Reward.Name, training)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, xp, f.rescue.Gold)
 }
 

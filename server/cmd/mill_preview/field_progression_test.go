@@ -360,7 +360,7 @@ func TestMixedVeteranQuestXP(t *testing.T) {
 		if f.heroLevel("brin") != 10 || f.heroLevel("mira") != 15 {
 			t.Fatal(f.Lineup, f.Masteries)
 		}
-		if xp := f.awardQuestXP(6, 10); xp != 2 || f.Progress.XP != before+2 || f.Masteries["mira"].Training != senior+2 {
+		if xp, training := f.awardQuestXP(6, 10); training != f.hero("brin").Name+" 10 XP" || xp != 2 || f.Progress.XP != before+2 || f.Masteries["mira"].Training != senior+2 {
 			t.Fatal("company reward", xp, f.Progress.XP-before, f.Masteries["mira"])
 		}
 		if f.Masteries["brin"].Training != track.Training+10 || f.Masteries["brin"].Rested != track.Rested {

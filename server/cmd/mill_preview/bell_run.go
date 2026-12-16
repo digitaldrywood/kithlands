@@ -243,11 +243,11 @@ func (f *fieldSession) claimBell() {
 	}
 	f.Replay = nil
 	f.Replays++
-	xp := f.awardQuestXP(p.Level, p.XP)
+	xp, training := f.awardQuestXP(p.Level, p.XP)
 	f.Gold += gold
 	f.give(w.Material, 1)
 	f.give(w.Supply, 2)
-	f.receipt(p.Name+" · "+w.Name, xp, gold, f.bellReward(w))
+	f.receipt(p.Name+" · "+w.Name, xp, gold, f.bellReward(w), training)
 	f.Progress.Message = fmt.Sprintf("%s · %dg · %s", w.Name, gold, f.bellReward(w))
 }
 

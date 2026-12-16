@@ -733,8 +733,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		q = f.questDirections(q)
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
-		q.XP = f.questXP(q.Level, q.XP)
-		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
+		companyXP := f.questXP(q.Level, q.XP)
+		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", companyXP, q.Gold)}
 		if q.Benefit != "" {
 			row.Reward += " · " + q.Benefit
 		}
@@ -742,7 +742,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			name := f.hero(q.Companion).Name
 			row.Companion = q.Companion
 			row.Reward += " · " + f.material(f.memoryGift(q.Companion)).Name
-			if bonus := f.memoryBonus(q, q.XP); bonus > 0 {
+			if bonus := f.previewMemoryBonus(q, companyXP); bonus > 0 {
 				row.Reward += fmt.Sprintf(" · +%d mastery", bonus)
 			}
 			row.Description = name + " • " + row.Description
@@ -971,9 +971,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		if f.Pinned == q.ID {
 			f.Pinned = ""
 		}
-		q.XP = f.awardQuestXP(q.Level, q.XP)
+		xp, training := f.awardQuestXP(q.Level, q.XP)
 		f.Gold += q.Gold
-		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, q.XP, q.Gold)
+		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, xp, q.Gold)
 		var loot []string
 		if q.Benefit != "" {
 			loot = append(loot, q.Benefit)
@@ -1001,7 +1001,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			loot = append(loot, gear)
 			f.Progress.Message += "  •  " + gear
 		}
-		f.questReceipt(q.ID, q.Name, q.XP, q.Gold, strings.Join(loot, " • "))
+		f.questReceipt(q.ID, q.Name, xp, q.Gold, strings.Join(loot, " • "), training)
 		return true
 	}
 	return false

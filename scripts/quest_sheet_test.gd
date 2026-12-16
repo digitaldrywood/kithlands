@@ -33,6 +33,12 @@ func _run() -> void:
 		sheet.layout(view, view.x < 1000)
 		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
 		assert(sheet.back.position.y > sheet.prize_y + 56)
+	for view in [Vector2(720, 1280), Vector2(1280, 2276)]:
+		sheet.layout(view, true)
+		var bounds := Rect2(sheet.position, sheet.size * sheet.scale)
+		assert(bounds.size.x >= view.x * .85 and bounds.size.x <= view.x * .95)
+		assert(absf(bounds.get_center().x - view.x * .5) < 1.)
+		assert(Rect2(Vector2.ZERO, view).encloses(bounds))
 	council._layout()
 	await _proof("offer")
 	sheet.accept.pressed.emit()
@@ -223,6 +229,17 @@ func _topics(council, orders: Array) -> void:
 		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
 	council._layout()
 	await _proof("equipment")
+	assert(not sheet.writing.get_children().any(func(label): return label.text.contains("company XP")))
+	card.errand.training = "Brin 10 XP · Rook 8 XP"
+	card.errand.xp = 2
+	council.refresh({"council": card.duplicate(true)})
+	council._process(1.)
+	assert(sheet.writing.get_children().any(func(label): return label.text.contains("2 company XP")))
+	assert(sheet.writing.get_children().any(func(label): return label.text.contains(card.errand.training)))
+	for view in [Vector2(1087, 843), Vector2(390, 844), Vector2(844, 390)]:
+		sheet.layout(view, view.x < 1000)
+		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
+		assert(sheet.back.position.y > sheet.prize_y + 56)
 	sheet.accept.pressed.emit()
 	assert(orders.back() == "reply:accept:" + quest.id)
 	card.topics = [topics[4]]

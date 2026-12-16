@@ -252,8 +252,8 @@ func _layout() -> void:
 	if gift.visible:
 		y += _fit(gift, 0, y + 4, width) + 12
 	panel.custom_minimum_size = Vector2(width, y)
-	var fit := minf((view.x - 2 * minf(22, view.x * .025)) / sheet.WIDTH, 1.4 if touch or view.y > view.x else 1.)
-	var body := minf(y, maxf(136, (view.y - 24) / fit - 196))
+	var fit := sheet.page_fit(view, touch)
+	var body := minf(y, maxf(136, fit.y / fit.x - 196))
 	_place(scroll, sheet.MARGIN, 102, width + 20, body)
 	sheet.height = body + 196
 	sheet.size = Vector2(sheet.WIDTH, sheet.height)

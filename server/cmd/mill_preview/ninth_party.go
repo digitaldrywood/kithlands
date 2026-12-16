@@ -138,6 +138,7 @@ func (f *fieldSession) lockCard() *councilCard {
 			Errand:  &errandDetails{rewardArt: piece.rewardArt(), Status: "offer", Level: p.Level, Goal: len(p.Wards), XP: f.questXP(p.Level, p.XP), Gold: p.Gold, Item: f.economy.Rarities[p.Quality] + " " + piece.Name, Icon: piece.Icon, Quantity: 1},
 			Replies: []answer{{ID: "lock:accept", Label: "Accept quest"}, {ID: "lock:decline", Label: "Not now"}},
 		}
+		card.Errand.Training = f.questTraining(p.Level, p.XP)
 		if f.Progress.Size < 3 {
 			card.Errand.Work = f.recruitmentHint()
 			card.Replies = card.Replies[1:]
@@ -153,6 +154,7 @@ func (f *fieldSession) lockCard() *councilCard {
 			return nil
 		}
 		details := &errandDetails{Status: "ready", Level: p.Level, Goal: len(p.Wards), Count: r.Leg, XP: f.questXP(p.Level, p.XP), Gold: p.Gold}
+		details.Training = f.questTraining(p.Level, p.XP)
 		f.previewTurnIn(details, f.questPiece(lockQuest, ""), "", p.Quality)
 		return &councilCard{
 			Quest: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader],
@@ -230,10 +232,10 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 		p := &f.court.Dock
 		r.Phase = "done"
 		f.questItem("done:"+lockQuest, 1)
-		xp := f.awardQuestXP(p.Level, p.XP)
+		xp, training := f.awardQuestXP(p.Level, p.XP)
 		f.Gold += p.Gold
 		prize := f.questGear(lockQuest, "", p.Quality, p.Level)
-		f.questReceipt(lockQuest, p.Name, xp, p.Gold, prize)
+		f.questReceipt(lockQuest, p.Name, xp, p.Gold, prize, training)
 		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize)
 		if f.Pinned == lockQuest {
 			f.Pinned = r.PreviousPin

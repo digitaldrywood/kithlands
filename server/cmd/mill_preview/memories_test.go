@@ -72,6 +72,42 @@ func investigateMemory(t *testing.T, f *fieldSession, q questDef) {
 	}
 }
 
+func TestMemoryTrainingPreview(t *testing.T) {
+	f := mentoringParty(t)
+	f.awardXP(f.rules.Levels[14])
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	f.questItem("pledge:alden:0", 1)
+	q := f.memories[0]
+	if q.Companion != "alden" || q.Level != 2 || q.XP != 10 {
+		t.Fatal("expected the first Vale memory")
+	}
+	track := f.Masteries["alden"]
+	track.Training = f.rules.Levels[9]
+	ranks := f.rules.Mastery.Thresholds
+	track.XP = ranks[len(ranks)-1] - 6
+	f.Masteries["alden"] = track
+	f.warp(f.place(q.NPC).point)
+	if !f.openQuestTopic(q.ID) {
+		t.Fatal("missing memory")
+	}
+	card := f.conversation()
+	if card.Errand.XP != 1 || !strings.Contains(card.Errand.Item, "+2 mastery") {
+		t.Fatal(card.Errand)
+	}
+	var v fieldFrame
+	f.questRows(&v)
+	for _, row := range v.Quests {
+		if row.ID == q.ID && strings.Contains(row.Reward, "+2 mastery") {
+			xp, _ := f.awardQuestXP(q.Level, q.XP)
+			if xp != 1 || f.memoryBonus(q, 0) != 2 {
+				t.Fatal("actual award differs from the preview")
+			}
+			return
+		}
+	}
+	t.Fatal("missing journal mastery bonus")
+}
+
 func TestMemoryBranches(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		for branch := range 2 {
