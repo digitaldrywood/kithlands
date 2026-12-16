@@ -15,7 +15,10 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 	elif a.expedition:
 		ids = [a.frame.get("frontier", {}).get("checkpoint", ""), "cf00"]
 	elif a.story:
-		ids = [a.frame.get("detour", {}).get("destination", "")]
+		for source in a.frame.get("fellow", {}).get("sources", []):
+			if a.supply_name(source.id):
+				ids.append(source.id)
+		ids.append(a.frame.get("detour", {}).get("destination", ""))
 		for pin in a.pins:
 			if pin.site.get("prop") == "gate" or pin.site.id.ends_with("_-2"):
 				ids.append(pin.site.id)
@@ -130,6 +133,9 @@ static func _button(a, box: Rect2, site: Dictionary):
 	var inset := 23 if a.portrait else 17
 	var ip := Vector2(box.position.x + inset, box.get_center().y)
 	var text: String = site.name
+	var supply: String = a.supply_name(site.id)
+	if supply:
+		text = "Track " + supply
 	if site.id == a.frame.get("mount", {}).get("vendor", ""):
 		text = "Trade & stable"
 	var icon: String = a._site_badge(site)
@@ -315,6 +321,9 @@ static func _hint(a) -> String:
 	if a.hover:
 		if a.hover.id == a.compass.target_id and not a.fog.known(a.world_point(a.hover)):
 			return "Tracked objective"
+		var supply: String = a.supply_name(a.hover.id)
+		if supply:
+			return supply if a.hover.id == a.compass.target_id else "Track " + supply
 		var status: String = a._host_status(a.hover)
 		if status:
 			return a.hover.name + " · " + a.HOST_LABELS[status]

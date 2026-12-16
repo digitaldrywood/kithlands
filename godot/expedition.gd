@@ -172,6 +172,7 @@ func _ready() -> void:
 	sky.layer = 3
 	sky.add_child(atlas)
 	atlas.destination.connect(navigate)
+	atlas.track_supply.connect(order)
 	atlas.open_journal.connect(show_bag.bind("quests"))
 	atlas.options.ordered.connect(order)
 	sky.add_child(notice)

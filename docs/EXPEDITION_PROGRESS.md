@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Choosing a supply on the map
+
+[Mac Metal and Chrome](proofs/expedition-bearings-sNkoslgm/map.webp) show the same objective before and after exploring the iron wedge site. The second Mac checkpoint uses the survey from a later pickup. The journal names the other material even when the site is unknown. The map offers a second shortcut once that ground is explored. [Portrait touch emulation](proofs/expedition-bearings-sNkoslgm/touch.webp) and desktop Chrome each sent only guide:track:aid_alden_5 and guide:track:aid_alden_2. The hero remained stationary and both materials stayed available. These captures use prepared saves.
+
+The atlas test checked discovery and both tracking switches. TestGuideSupplies checked selection, rejection of an unrelated target and preference recovery for all nine gathering routes. TestFellowshipRoutes, TestEveryJournalLevel, TestSaveArchive and TestResumeArchivedStories passed. Also passed FIELD_PORT=20872 bash scripts/expedition.command build, make validate-data, make balance-sim, go vet ./... and go build ./.... The full make test on 0b19a4d8 passed. A new run includes the guide materials and map controls.
+
 ## December 16 · Gathering on the guide routes
 
 [Route offers on Mac Metal and Chrome](proofs/expedition-supplies-JZC8S8Ed/routes.webp) show three flax for saving the grain and five iron ore for saving the tools. The lower row shows supplies in Fenn’s and Rook’s homelands on Mac. The nine longer paths require two local materials before one of the existing tasks. The materials belong to the quest and need no gathering profession. Older accepted routes retain the original work and three supplies. The contract bonus stays at one.

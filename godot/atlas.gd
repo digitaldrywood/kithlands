@@ -1,6 +1,7 @@
 extends Control
 
 signal open_journal
+signal track_supply(action: String)
 signal destination(point: Vector2)
 
 const PANEL := preload("res://atlas_panel.gd")
@@ -176,7 +177,18 @@ func _puzzle_station(site: Dictionary) -> bool:
 	return site.kind == "detour" and detour != null and site.id in detour.get("stations", [])
 
 
+func supply_name(id: String) -> String:
+	if not options.objective or frame.get("hide_objective") or not tracked.get("action", "").begins_with("use:aid_"):
+		return ""
+	for source in frame.get("fellow", {}).get("sources", []):
+		if source.id == id:
+			return source.name
+	return ""
+
+
 func _tracked_station(site: Dictionary) -> bool:
+	if site.kind == "aid" and supply_name(site.id):
+		return fog.known(world_point(site))
 	return (
 		_puzzle_station(site)
 		and options.objective and not frame.get("hide_objective")
@@ -201,6 +213,11 @@ func _on_layer(site: Dictionary) -> bool:
 	if expedition:
 		return site.kind == "frontier" or _in_frontier(world_point(site))
 	if story:
+		if site.kind == "aid" and site.get("story") == story.id and site.id in frame.available:
+			for source in frame.get("fellow", {}).get("sources", []):
+				if source.id == site.id:
+					var current: bool = tracked.get("action") == "use:" + site.id
+					return not supply_name(site.id).is_empty() and (current or fog.known(world_point(site)))
 		if _puzzle_station(site) and not fog.known(world_point(site)):
 			return false
 		return site.get("story", "") == story.id and site.id in frame.available
@@ -381,6 +398,10 @@ func _gui_input(event: InputEvent) -> void:
 				queue_redraw()
 			elif selected.get("id", "") == "@coach":
 				coaches.opened = true
+				queue_redraw()
+			elif selected and selected.id != compass.target_id and supply_name(selected.id):
+				track_supply.emit("guide:track:" + selected.id)
+				mouse = p
 				queue_redraw()
 			elif not selected.is_empty() or p.distance_to(guide_arrow) < 18:
 				mouse = p
@@ -668,6 +689,8 @@ func _site_badge(site: Dictionary) -> String:
 	var status := _host_status(site)
 	if status:
 		return status
+	if site.kind == "aid" and supply_name(site.id):
+		return "quest"
 	if _puzzle_station(site):
 		return "quest" if _tracked_station(site) else "house"
 	return "quest" if _verse_guard(site) else _badge(site.get("prop", site.kind))

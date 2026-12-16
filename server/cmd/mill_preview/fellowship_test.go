@@ -284,6 +284,23 @@ func TestGuideSupplies(t *testing.T) {
 						t.Fatal("legacy route changed")
 					}
 					r.Gather = true
+					alternate := fellowID(d.ID, work.Sources[1].At)
+					here := f.anchor()
+					pulse(f, fieldCommand{Action: "guide:track:" + alternate})
+					pulse(f, fieldCommand{Action: "guide:track:" + station.ID})
+					if f.frame(false).Story.Action != "use:"+alternate || f.anchor() != here || len(f.path) != 0 || f.gathering != "" || r.Collected != 0 {
+						t.Fatal("supply tracking started work or accepted an unrelated site")
+					}
+					preference := filepath.Join(t.TempDir(), "preference.json")
+					if err := f.save(preference); err != nil {
+						t.Fatal(err)
+					}
+					resumed, err := testGame(t).newField(fieldShared, preference)
+					if err != nil || resumed.frame(false).Story.Action != "use:"+alternate {
+						t.Fatal("lost supply preference", err)
+					}
+					f = resumed
+					r = f.Fellows[d.ID]
 					for n, pos := range []int{1, 0} {
 						if _, ok := f.fellowOption(station); ok {
 							t.Fatal("station accepted incomplete supplies")

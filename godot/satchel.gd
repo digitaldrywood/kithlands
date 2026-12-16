@@ -1305,6 +1305,9 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("[color=#f3ce87]" + story.objective + "[/color]   " + str(story.progress))
 	var guide: Dictionary = state.get("fellow", {})
 	if page == "quests" and guide.get("active"):
+		for source in guide.get("sources", []):
+			if "use:" + source.id != story.action:
+				lines.append("[url=guide:track:%s][color=#91dbef]Track %s instead[/color][/url]" % [source.id, source.name])
 		if guide.get("reward"):
 			lines.append("[color=#8de0b2]Reward[/color]   " + guide.reward)
 		if guide.get("mode") == "rush":

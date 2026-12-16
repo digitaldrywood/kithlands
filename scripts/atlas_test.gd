@@ -107,6 +107,34 @@ func _check_vault() -> void:
 	a.free()
 
 
+func _check_supplies() -> void:
+	var a := ATLAS.new()
+	var wood := {"id":"aid_alden_2", "story":"alden", "kind":"aid", "prop":"trail", "x":0, "z":0}
+	var iron := {"id":"aid_alden_5", "story":"alden", "kind":"aid", "prop":"trail", "x":40, "z":0}
+	a.story = {"id":"alden"}
+	a.world = {"sites":[wood, iron]}
+	a.frame = {"available":[wood.id, iron.id], "fellow":{"sources":[{"id":wood.id, "name":"Ash haft"}, {"id":iron.id, "name":"Iron wedge"}]}}
+	a.tracked = {"id":"alden", "action":"use:" + wood.id}
+	a.fog.receive({"survey_rev":1, "surveyed":[[0,0]]})
+	a.expanded = true
+	a.compass.inspect(a)
+	check(PANEL._rows(a, false) == [wood] and not a._on_layer(iron), "Hide unexplored alternate supply")
+	a.fog.receive({"survey_rev":2, "surveyed":[[10,0]]})
+	check(PANEL._rows(a, false) == [wood, iron] and a._tracked_station(iron), "Reveal both quest supplies")
+	a.tracked.action = "use:" + iron.id
+	a.compass.inspect(a)
+	check(PANEL._rows(a, false) == [iron, wood], "Prefer selected material")
+	a.frame.hide_objective = true
+	a.compass.inspect(a)
+	check(PANEL._rows(a, false).is_empty() and not a._on_layer(iron), "Respect tracking switch")
+	a.frame.hide_objective = false
+	a.options.objective = false
+	a.compass.inspect(a)
+	check(not a._on_layer(wood) and not a._on_layer(iron), "Respect compass filter")
+	a.options.free()
+	a.free()
+
+
 func _check_puzzle() -> void:
 	var a := ATLAS.new()
 	a.story = {"id":"vara"}
@@ -342,6 +370,7 @@ func _run() -> void:
 	_check_court()
 	_check_fog()
 	_check_puzzle()
+	_check_supplies()
 	_check_trail()
 	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)

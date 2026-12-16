@@ -122,6 +122,12 @@ static func describe(state: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func follow_link(meta: Variant, bag) -> void:
+	if str(meta).begins_with("guide:track:"):
+		for source in bag.state.get("fellow", {}).get("sources", []):
+			if meta == "guide:track:" + source.id:
+				bag.ordered.emit(meta)
+				return
+		return
 	if meta != "fellow" or not bag.state.has("fellow"):
 		return
 	var guide: Dictionary = bag.state.fellow

@@ -29,12 +29,13 @@ type fellowStop struct {
 	Sources            []guideSupply
 }
 type guideSupply struct {
-	At           int
-	Kind, Action string
+	At                 int
+	Kind, Name, Action string
 }
 type guideSourceView struct {
 	ID   string `json:"id"`
 	Kind string `json:"kind"`
+	Name string `json:"name"`
 }
 type fellowshipRun struct {
 	Guide                  point
@@ -42,6 +43,7 @@ type fellowshipRun struct {
 	Paused, Retry, Pending bool
 	Seconds                float64
 	Gather                 bool  `json:",omitempty"`
+	SecondFirst            bool  `json:",omitempty"`
 	Collected              uint8 `json:",omitempty"`
 }
 type fellowshipView struct {
@@ -95,7 +97,7 @@ func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 					return nil, fmt.Errorf("invalid supply task for %s", d.ID)
 				}
 				for _, source := range s.Sources {
-					if source.At <= 0 || source.At >= len(d.Points) || source.At == s.At || source.At == last || source.Action == "" || !slices.Contains([]string{"fiber", "ore", "wood", "herb", "shell"}, source.Kind) {
+					if source.At <= 0 || source.At >= len(d.Points) || source.At == s.At || source.At == last || source.Name == "" || source.Action == "" || !slices.Contains([]string{"fiber", "ore", "wood", "herb", "shell"}, source.Kind) {
 						return nil, fmt.Errorf("invalid supply source for %s", d.ID)
 					}
 					used[source.At] = true
@@ -132,7 +134,11 @@ func (f *fieldSession) validateFellows(s *expedition) error {
 			return fmt.Errorf("invalid fellowship progress for %s", id)
 		}
 		path := d.Fellow.Paths[run.Path]
-		if run.Gather && path.Extra == 0 || run.Collected != 0 && (!run.Gather || run.Collected > 3 || run.Pending || run.Retry || run.Stage == len(path.Stops) || len(path.Stops[run.Stage].Sources) != 2) {
+		collecting := run.Gather && run.Stage < len(path.Stops) && len(path.Stops[run.Stage].Sources) == 2 && !run.Pending && !run.Retry
+		if run.Gather && path.Extra == 0 || run.Collected > 3 || run.SecondFirst && run.Collected != 0 {
+			return fmt.Errorf("invalid guide supplies for %s", id)
+		}
+		if !collecting && (run.Collected != 0 || run.SecondFirst) {
 			return fmt.Errorf("invalid guide supplies for %s", id)
 		}
 		if run.Pending && (run.Stage != len(d.Fellow.Paths[run.Path].Stops)-1 || run.Retry || run.Seconds != 0) {
@@ -299,13 +305,30 @@ func (r *fellowshipRun) target(path fellowPath) fellowStop {
 		s.Mode = "retry"
 	} else if r.Gather {
 		for i, source := range s.Sources {
-			if r.Collected&(1<<i) == 0 {
+			if r.Collected&(1<<i) == 0 && (!r.SecondFirst || i == 1) {
 				s.At, s.Mode, s.Action = source.At, "collect", source.Action
 				break
 			}
 		}
 	}
 	return s
+}
+
+func (f *fieldSession) trackSupply(id string) {
+	r, path := f.activeFellow()
+	if r == nil || r.Collected != 0 || r.target(path).Mode != "collect" {
+		return
+	}
+	for i, source := range path.Stops[r.Stage].Sources {
+		if id == fellowID(f.soloID(), source.At) {
+			r.SecondFirst = i == 1
+			delete(f.Marks, "track:"+detourID(f.soloID()))
+			f.HideObjective = false
+			f.Progress.Message = "Tracking " + source.Name
+			f.dirty = true
+			return
+		}
+	}
 }
 
 func (f *fieldSession) fellowOption(site fieldSite) (option, bool) {
@@ -418,6 +441,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	case "collect":
 		for i, source := range s.Sources {
 			if site.ID == fellowID(f.soloID(), source.At) {
+				r.SecondFirst = false
 				r.Collected |= 1 << i
 				f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: site.ID})
 				f.Progress.Message = r.target(path).Action
@@ -551,7 +575,7 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	if s.Mode == "collect" {
 		for i, source := range s.Sources {
 			if r.Collected&(1<<i) == 0 {
-				card.Sources = append(card.Sources, guideSourceView{ID: fellowID(d.ID, source.At), Kind: source.Kind})
+				card.Sources = append(card.Sources, guideSourceView{ID: fellowID(d.ID, source.At), Kind: source.Kind, Name: source.Name})
 			}
 		}
 		card.Cue = "Materials 0/2 · Either order"

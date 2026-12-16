@@ -127,6 +127,10 @@ func (f *fieldSession) journalView() fieldJournal {
 }
 
 func (f *fieldSession) journalAction(action string) bool {
+	if id, ok := strings.CutPrefix(action, "guide:track:"); ok {
+		f.trackSupply(id)
+		return true
+	}
 	if cmd, ok := strings.CutPrefix(action, "trail:"); ok {
 		f.readTrail(cmd)
 		return true

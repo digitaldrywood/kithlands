@@ -67,8 +67,8 @@
             "mode": "care",
             "action": "Set the adze in its handle",
             "sources": [
-              {"at": 2, "kind": "wood", "action": "Cut a straight ash haft"},
-              {"at": 5, "kind": "ore", "action": "Salvage an iron wedge"}
+              {"at": 2, "kind": "wood", "name": "Ash haft", "action": "Cut a straight ash haft"},
+              {"at": 5, "kind": "ore", "name": "Iron wedge", "action": "Salvage an iron wedge"}
             ],
             "note": "Those initials belonged to the first woman to cross here."
           },
@@ -125,8 +125,8 @@
             "mode": "care",
             "action": "Seal the kiln with loam",
             "sources": [
-              {"at": 1, "kind": "ore", "action": "Break off fire clay"},
-              {"at": 6, "kind": "fiber", "action": "Strip dry kiln grass"}
+              {"at": 1, "kind": "ore", "name": "Fire clay", "action": "Break off fire clay"},
+              {"at": 6, "kind": "fiber", "name": "Kiln grass", "action": "Strip dry kiln grass"}
             ],
             "note": "Yara writes the firing time on a tile."
           },
@@ -251,8 +251,8 @@
             "mode": "care",
             "action": "Tie a bell beneath the stem",
             "sources": [
-              {"at": 1, "kind": "fiber", "action": "Strip a strand of flax"},
-              {"at": 2, "kind": "shell", "action": "Collect a hollow snail shell"}
+              {"at": 1, "kind": "fiber", "name": "Flax strand", "action": "Strip a strand of flax"},
+              {"at": 2, "kind": "shell", "name": "Snail shell", "action": "Collect a hollow snail shell"}
             ],
             "note": "The flower closes when a shadow passes."
           },
@@ -291,8 +291,8 @@
             "mode": "care",
             "action": "Wedge the split beam",
             "sources": [
-              {"at": 5, "kind": "wood", "action": "Split an oak shim"},
-              {"at": 6, "kind": "ore", "action": "Recover a rail spike"}
+              {"at": 5, "kind": "wood", "name": "Oak shim", "action": "Split an oak shim"},
+              {"at": 6, "kind": "ore", "name": "Rail spike", "action": "Recover a rail spike"}
             ],
             "note": "Pell hears four pairs of boots beneath us."
           },
@@ -380,8 +380,8 @@
             "mode": "care",
             "action": "Stitch the long tail",
             "sources": [
-              {"at": 3, "kind": "fiber", "action": "Gather ridge silk"},
-              {"at": 5, "kind": "herb", "action": "Cut a plume of wind grass"}
+              {"at": 3, "kind": "fiber", "name": "Ridge silk", "action": "Gather ridge silk"},
+              {"at": 5, "kind": "herb", "name": "Wind grass", "action": "Cut a plume of wind grass"}
             ],
             "note": "The seam follows the bend of a wing."
           },
@@ -475,8 +475,8 @@
             "mode": "care",
             "action": "Silver the lure",
             "sources": [
-              {"at": 2, "kind": "shell", "action": "Pry loose mother of pearl"},
-              {"at": 3, "kind": "herb", "action": "Pick binding kelp"}
+              {"at": 2, "kind": "shell", "name": "Mother of pearl", "action": "Pry loose mother of pearl"},
+              {"at": 3, "kind": "herb", "name": "Binding kelp", "action": "Pick binding kelp"}
             ],
             "note": "A single bright point draws the whole shoal."
           },
@@ -564,8 +564,8 @@
             "mode": "care",
             "action": "Take a charcoal rubbing",
             "sources": [
-              {"at": 7, "kind": "wood", "action": "Collect charred willow"},
-              {"at": 4, "kind": "fiber", "action": "Peel a sheet of bark"}
+              {"at": 7, "kind": "wood", "name": "Charred willow", "action": "Collect charred willow"},
+              {"at": 4, "kind": "fiber", "name": "Bark sheet", "action": "Peel a sheet of bark"}
             ],
             "note": "Neve folds the copy into her mitten."
           },
@@ -653,8 +653,8 @@
             "mode": "care",
             "action": "Wind a cradle rope",
             "sources": [
-              {"at": 3, "kind": "fiber", "action": "Strip long reed fibres"},
-              {"at": 5, "kind": "herb", "action": "Pick a stretch of bog vine"}
+              {"at": 3, "kind": "fiber", "name": "Reed fibres", "action": "Strip long reed fibres"},
+              {"at": 5, "kind": "herb", "name": "Bog vine", "action": "Pick a stretch of bog vine"}
             ],
             "note": "A knot for every head."
           },
@@ -736,8 +736,8 @@
             "mode": "care",
             "action": "Fit a lantern to the post",
             "sources": [
-              {"at": 2, "kind": "fiber", "action": "Twist a cotton wick"},
-              {"at": 3, "kind": "ore", "action": "Chip out a sunstone"}
+              {"at": 2, "kind": "fiber", "name": "Cotton wick", "action": "Twist a cotton wick"},
+              {"at": 3, "kind": "ore", "name": "Sunstone", "action": "Chip out a sunstone"}
             ],
             "note": "Ota seals it with a twist of grass."
           },
