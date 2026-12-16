@@ -5,6 +5,8 @@ real-time party combat.
 
 [Play and review the current build](EXPEDITION_DELIVERY.md). [Progress and validation](EXPEDITION_PROGRESS.md) track current work and local evidence. An open box can include partial work.
 
+Keep the desktop usable during unattended work. All agents must run Godot tests, imports and exports with --headless and use isolated headless browsers for visual checks. Run heavy jobs one at a time at low priority. Leave the player’s game and browser tabs alone. Ask before opening any visible test window and record pending native rendering checks.
+
 Treat this as a multi-hour autonomous game development initiative. Continue
 working through all phases until the acceptance criteria are satisfied.
 Do not stop after completing an individual milestone, producing a plan,
