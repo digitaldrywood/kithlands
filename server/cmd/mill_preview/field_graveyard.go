@@ -213,6 +213,12 @@ func (f *fieldSession) recoverStep(c fieldCommand, dt float64) {
 			f.ReturningGrace = reclaimProtection
 			f.Progress.Message = graceMessage
 		}
+		side := f.wingAxis()
+		for rank := 1; rank < f.Progress.Size; rank++ {
+			i := (f.Leader + rank) % f.Progress.Size
+			wing := side.mul(float64(2*rank - 3))
+			f.Members[i] = f.formationGoal(rank, wing)
+		}
 		for i := range f.Progress.Size {
 			f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
 			f.Mana[i] = 100

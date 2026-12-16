@@ -273,6 +273,44 @@ func TestGraveyardHomeland(t *testing.T) {
 	}
 }
 
+func TestGraveyardFormation(t *testing.T) {
+	f, _ := belfryTrial(t, 6)
+	f.graveyards = true
+	f.mesh = makeMesh([]fieldRect{{W: 20, D: 20}}, nil)
+	f.Facing = point{1, 0}
+	for _, formation := range []string{"column", "wedge", "spread"} {
+		f.Formation = formation
+		for leader := range 3 {
+			f.Leader = leader
+			for _, action := range []string{"recovery:revive", "recovery:reclaim"} {
+				f.warp(point{2, 0})
+				f.Afterlife = &fieldRecovery{Stage: "spirit", point: point{3, 0}, GraveX: -2}
+				f.ReturningGrace = 0
+				f.recoverStep(fieldCommand{Action: action}, 0)
+				want := point{-2, 0}
+				if action == "recovery:reclaim" {
+					want.X = 2
+				}
+				if f.anchor() != want || f.Leader != leader || len(f.path) != 0 {
+					t.Fatal(action, formation, leader, f.anchor())
+				}
+				before := f.Members
+				for i, p := range before {
+					for _, q := range before[:i] {
+						if p.dist(q) < 1 || !f.mesh.clear(p, q) {
+							t.Fatal(action, formation, leader, before)
+						}
+					}
+				}
+				f.move(combatStep)
+				if f.Members != before {
+					t.Fatal("formation drift", formation, before, f.Members)
+				}
+			}
+		}
+	}
+}
+
 func TestGraveyardParty(t *testing.T) {
 	f, _ := belfryTrial(t, 6)
 	first := f.Leader
@@ -294,9 +332,17 @@ func TestGraveyardParty(t *testing.T) {
 	}
 	pulse(f, fieldCommand{Action: "recovery:release"})
 	v := pulse(f, fieldCommand{Action: "recovery:revive"})
-	for _, m := range v.Party {
-		if m.HP != m.MaxHP || m.point != f.rules.Spawn {
+	if f.anchor() != f.rules.Spawn {
+		t.Fatal("leader missed graveyard", f.anchor())
+	}
+	for i, m := range v.Party {
+		if m.HP != m.MaxHP || m.dist(f.anchor()) > 3.3 || !f.mesh.clear(f.anchor(), m.point) {
 			t.Fatal("failed to restore party", m)
+		}
+		for _, other := range v.Party[:i] {
+			if m.dist(other.point) < .7 {
+				t.Fatal("companions overlap at graveyard", m.point, other.point)
+			}
 		}
 	}
 	if v.Leader == first || v.Party[first].Tactic.Switch != "auto" {
