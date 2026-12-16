@@ -4,13 +4,57 @@ import "strconv"
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
-	ShotReach float64 `json:"shot_reach,omitempty"`
-	Elite     bool    `json:"elite,omitempty"`
-	Pursued   string  `json:"pursued,omitempty"`
-	Distance  float64 `json:"distance"`
-	Reach     float64 `json:"reach"`
-	Clear     bool    `json:"clear"`
-	Closing   bool    `json:"closing"`
+	Quest     *focusQuest `json:"quest,omitempty"`
+	ShotReach float64     `json:"shot_reach,omitempty"`
+	Elite     bool        `json:"elite,omitempty"`
+	Pursued   string      `json:"pursued,omitempty"`
+	Distance  float64     `json:"distance"`
+	Reach     float64     `json:"reach"`
+	Clear     bool        `json:"clear"`
+	Closing   bool        `json:"closing"`
+}
+
+type focusQuest struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+	Goal  int    `json:"goal"`
+}
+
+func (f *fieldSession) focusCredit(e *foeState) *focusQuest {
+	if f.HideObjective {
+		return nil
+	}
+	var match *focusQuest
+	for _, book := range [][]questDef{f.questBook, f.memories} {
+		for _, q := range book {
+			if len(q.Patrols) == 0 && q.Event != "kill:"+e.Kind {
+				continue
+			}
+			if q.Companion != "" {
+				if !f.memoryActive(q) {
+					continue
+				}
+			} else if f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
+				continue
+			}
+			count, goal := f.progress(q), q.Goal
+			if len(q.Patrols) > 0 {
+				count, goal = f.patrolQuota(q, e.ID)
+			}
+			if count < goal {
+				match = &focusQuest{q.Name, count, goal}
+				if f.Pinned == q.ID {
+					return match
+				}
+			}
+		}
+	}
+	for _, r := range f.wild.Regions {
+		if count, goal := f.huntQuota(r, e); count < goal && (match == nil || f.Pinned == r.Hunt.Host) {
+			return &focusQuest{r.Hunt.Title, count, goal}
+		}
+	}
+	return match
 }
 
 func (f *fieldSession) attackReach(i int) float64 {
@@ -37,6 +81,7 @@ func (f *fieldSession) focusReadout() *focusReadout {
 	}
 	here := f.anchor()
 	view := &focusReadout{
+		Quest:     f.focusCredit(e),
 		ShotReach: f.basicSpec(e.fieldEnemy).Reach, Elite: f.elite(e),
 		Distance: e.dist(here), Reach: f.attackReach(f.Leader),
 		Clear: f.mesh.clear(e.point, here), Closing: f.engaging == e.ID,

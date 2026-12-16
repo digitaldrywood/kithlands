@@ -221,3 +221,48 @@ func TestFocusDistantInspection(t *testing.T) {
 		t.Fatal("expected a deliberate approach without firing early", v.Focus)
 	}
 }
+
+func TestFocusPatrolCredit(t *testing.T) {
+	f := fresh(t)
+	for _, q := range f.questBook {
+		if q.ID != "levy" {
+			continue
+		}
+		f.Target = q.Patrols[0]
+		if f.focusReadout().Quest != nil {
+			t.Fatal("unaccepted patrol")
+		}
+		f.questItem("done:"+q.After, 1)
+		f.warp(f.place(q.NPC).point)
+		if !f.questAction("quest:accept:" + q.ID) {
+			t.Fatal("accept patrol")
+		}
+		for i, id := range q.Patrols {
+			f.Target = id
+			e := f.foe(id)
+			other := *e
+			other.ID = "elsewhere"
+			if f.focusCredit(&other) != nil {
+				t.Fatal("wrong patrol")
+			}
+			f.HideObjective = true
+			if f.focusReadout().Quest != nil {
+				t.Fatal("hidden quest")
+			}
+			f.HideObjective = false
+			goal := (q.Goal + 1 - i) / 2
+			for n := range goal {
+				got := f.focusReadout().Quest
+				if got == nil || *got != (focusQuest{q.Name, n, goal}) {
+					t.Fatal(id, n, got)
+				}
+				f.questKill(e)
+			}
+			if f.focusReadout().Quest != nil {
+				t.Fatal("full patrol", id)
+			}
+		}
+		return
+	}
+	t.Fatal("missing patrol")
+}

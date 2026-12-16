@@ -317,20 +317,30 @@ func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
 	return name + " · " + site.Name
 }
 
-func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) {
-	first, second := f.patrolCounts(q)
-	if e.ID == q.Patrols[0] {
-		if first >= (q.Goal+1)/2 {
-			return
-		}
-		first++
-	} else {
-		if second >= q.Goal/2 {
-			return
-		}
-		second++
+func (f *fieldSession) patrolQuota(q questDef, id string) (int, int) {
+	if len(q.Patrols) != 2 {
+		return 0, 0
 	}
-	if e.ID == q.Patrols[0] && first < (q.Goal+1)/2 || e.ID == q.Patrols[1] && second < q.Goal/2 {
+	first, second := f.patrolCounts(q)
+	switch id {
+	case q.Patrols[0]:
+		return first, (q.Goal + 1) / 2
+	case q.Patrols[1]:
+		return second, q.Goal / 2
+	}
+	return 0, 0
+}
+
+func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) {
+	count, goal := f.patrolQuota(q, e.ID)
+	if count >= goal {
+		return
+	}
+	first, _ := f.patrolCounts(q)
+	if e.ID == q.Patrols[0] {
+		first++
+	}
+	if count+1 < goal {
 		e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
 	}
 	f.Marks["first:"+q.ID] = first

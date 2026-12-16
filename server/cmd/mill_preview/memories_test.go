@@ -146,6 +146,9 @@ func TestMemoryResume(t *testing.T) {
 		t.Fatal("missing chapter progress")
 	}
 	q := book[len(book)-1]
+	if got := g.focusCredit(g.foe(q.Patrols[1])); got == nil || got.Name != q.Name || got.Count != 1 {
+		t.Fatal("missing companion quota", got)
+	}
 	g.questKill(g.foe(q.Patrols[1]))
 	g.questKill(g.foe(q.Patrols[1]))
 	if g.progress(q) != 3 || g.hostStatus(q) != "active" {

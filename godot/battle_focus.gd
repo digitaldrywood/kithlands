@@ -97,6 +97,15 @@ static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
 	hud._text(row, status, 14, tone)
 
 
+static func _show_credit(hud) -> bool:
+	return (
+		not hud.foe.is_empty()
+		and not hud.foe.cast
+		and not hud.collapsed
+		and hud.info.get("focus", {}).has("quest")
+	)
+
+
 static func draw(hud) -> void:
 	var next: Rect2 = hud.target.get_rect()
 	hud._box(next, hud.GOLD if hud.target.is_hovered() else hud.BRASS)
@@ -130,6 +139,13 @@ static func draw(hud) -> void:
 	var aim: Dictionary = hud.info.get("focus", {})
 	_range_row(hud, Rect2(x + 64, y + 50, 195, 25), aim)
 	var alert := Rect2(x + 24, y + 84, 296, 27)
+	if _show_credit(hud):
+		var quest: Dictionary = aim.quest
+		var credit := Rect2(x + 24, y + 114, 296, 27)
+		hud._box(credit, hud.BRASS, Color("181711ef"), 4)
+		hud._text(Rect2(credit.position, Vector2(25, 27)), "!", 18, hud.GOLD)
+		hud._text(Rect2(x + 50, y + 114, 210, 27), quest.name, 15, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+		hud._text(Rect2(x + 260, y + 114, 58, 27), "%d/%d" % [quest.count, quest.goal], 16, hud.GOLD)
 	if foe.cast:
 		hud._cast(alert, foe, Color("d76224"))
 	elif aim and not hud.info.get("combat", false):
@@ -214,6 +230,8 @@ static func draw_notice(hud) -> void:
 	var rect := Rect2((size.x - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
 	if above:
 		var cast_space := 32 if not hud.foe.is_empty() else 0
+		if _show_credit(hud):
+			cast_space += 30
 		rect.position.y = hud.target.get_rect().end.y + cast_space + 9
 	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))

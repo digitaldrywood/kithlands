@@ -77,6 +77,7 @@ it complete.
 - [x] Keep [paused guide quests in Active](proofs/expedition-resume-D6PHKIhZ/escort.webp). Resume the tracker and preserve [parcel recovery and unpaid turn-ins](proofs/expedition-resume-D6PHKIhZ/parcel.webp) through reloads.
 - [x] Give all nine guides a [longer gathering route](proofs/expedition-supplies-JZC8S8Ed/routes.webp) and a shorter alternative. Check [manual pickup](proofs/expedition-supplies-JZC8S8Ed/quay.webp), either collection order, interruption, save recovery and payment.
 - [x] Let players [switch between both quest supplies](proofs/expedition-bearings-sNkoslgm/map.webp) without moving. Keep unexplored alternatives off the map and remember the selected supply on reload.
+- [x] Show [local patrol and species quotas](proofs/expedition-targets-zeNbaNAz/patrol.webp) on eligible selected enemies. Keep travel manual and respect hidden objectives.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

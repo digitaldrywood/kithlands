@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Which enemy counts?
+
+[The second toll on Mac and Chromium](proofs/expedition-targets-zeNbaNAz/patrol.webp) shows three Copper Thieves needed at this patrol and six across the quest. Tab selected the enemy without moving the hero. The first capture revealed a combat notice covering the count. The new layout leaves room for both and gives cast warnings priority.
+
+The server checks local patrol limits, companion availability and regional hunt species quotas. The indicator disappears when that part is full or tracking is hidden. This covers kill objectives, not chances of finding materials on corpses. No map markers or save fields were added.
+
+Passed go test ./cmd/mill_preview -run '^Test(FixedDifficulty|MixedVeteran|VeteranVale|Focus|Patrol|Quest|Memory|WildHunt|EveryJournalLevel|FixedWorldAcrossLevels|HuntFixedLevel|ValePatrol)' -count=1, go vet ./..., go build ./..., make balance-sim and FIELD_PORT=20875 bash scripts/expedition.command build. Both clients ran against independent copies of a test save.
+
 ## December 16 · Choosing a supply on the map
 
 [Mac Metal and Chrome](proofs/expedition-bearings-sNkoslgm/map.webp) show the same objective before and after exploring the iron wedge site. The second Mac checkpoint uses the survey from a later pickup. The journal names the other material even when the site is unknown. The map offers a second shortcut once that ground is explored. [Portrait touch emulation](proofs/expedition-bearings-sNkoslgm/touch.webp) and desktop Chrome each sent only guide:track:aid_alden_5 and guide:track:aid_alden_2. The hero remained stationary and both materials stayed available. These captures use prepared saves.

@@ -197,8 +197,17 @@ func TestWildHuntSpecies(t *testing.T) {
 			f.reply("reply:accept:" + host.ID)
 			key := "hunt:" + h.Host
 			first, second := h.Targets[0], h.Targets[1]
-			for range h.Goal {
-				f.wildHuntKill(f.foe(h.Patrols[0]))
+			target := f.foe(h.Patrols[0])
+			for n := range h.Goal {
+				got := f.focusCredit(target)
+				if n < first.Count {
+					if got == nil || *got != (focusQuest{h.Title, n, first.Count}) {
+						t.Fatal("wrong hunt quota", n, got)
+					}
+				} else if got != nil {
+					t.Fatal("full species quota", got)
+				}
+				f.wildHuntKill(target)
 			}
 			want := fmt.Sprintf("%s %d/%d · %s 0/%d", first.Name, first.Count, first.Count, second.Name, second.Count)
 			if row := f.huntNotice(r); row.Ready || row.StepsDone != first.Count || row.Objective != want || f.Marks[key] != first.Count || f.wildHostReply(host.ID, "complete") {

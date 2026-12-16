@@ -579,18 +579,27 @@ func (f *fieldSession) huntObjective(h wildHunt) string {
 	return strings.Join(parts, " · ")
 }
 
+func (f *fieldSession) huntQuota(r wildRegion, e *foeState) (int, int) {
+	h := r.Hunt
+	if f.huntStatus(h) != "active" || !slices.Contains(h.Patrols, e.ID) || !f.inHuntDistrict(r, e.point) {
+		return 0, 0
+	}
+	for i, t := range h.Targets {
+		if t.Kind == e.Kind {
+			return f.huntCounts(h)[i], t.Count
+		}
+	}
+	return 0, 0
+}
+
 func (f *fieldSession) wildHuntKill(e *foeState) {
 	for _, r := range f.wild.Regions {
-		h := r.Hunt
-		key := "hunt:" + h.Host
-		if f.Marks[h.Host] == 0 || f.done(h.Host) || f.Marks[key] >= h.Goal || !slices.Contains(h.Patrols, e.ID) || !f.inHuntDistrict(r, e.point) {
+		count, goal := f.huntQuota(r, e)
+		if count >= goal {
 			continue
 		}
-		counts := f.huntCounts(h)
-		i := slices.IndexFunc(h.Targets, func(t wildHuntTarget) bool { return t.Kind == e.Kind })
-		if i < 0 || counts[i] >= h.Targets[i].Count {
-			return
-		}
+		h := r.Hunt
+		key := "hunt:" + h.Host
 		f.Marks[key+":"+e.Kind]++
 		f.questItem(key, 1)
 		f.Progress.Message += " • " + f.huntObjective(h)
