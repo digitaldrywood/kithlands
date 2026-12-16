@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Far Roads supplies
+
+Inspected the patrol target at one of two night reeds and the resulting quest loot with auto-loot off on [Mac](proofs/expedition-reed-eIhIMupJ/native.webp) and [Chromium](proofs/expedition-reed-eIhIMupJ/browser.webp) using staged save copies. The browser fixture needed its world index restored before both checks passed. All four districts use the same supply check. It excludes items reserved for other deliveries.
+
+Passed go test ./cmd/mill_preview -run '^Test(WildSupplyRecovery|WildDistrictHunts|WildHuntSpecies|ValeSalvage|Focus|Loot|MemoryDeliverySalvage)' -v -count=1, go vet ./... and go build ./... from server.
+
 ## December 16 · Walking to each quest giver
 
 TestWildJourney took a fresh Alden through four Far Roads stories, all district hunts and caches, the Sunwash locks and the ferry. The party earned both companions, reached level 10 and fought 67 encounters. TestCareerOrigins passed all 38 starts. Archive checks loaded 14 save copies and resumed nine distinct starter checkpoints. These are headless Go simulations with known destinations.

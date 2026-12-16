@@ -287,22 +287,41 @@ func (f *fieldSession) routeStatus(r wildRegion) string {
 func (f *fieldSession) lostSupply(r wildRegion, item string) *lootPile {
 	for i := range f.Drops {
 		p := &f.Drops[i]
-		if slices.ContainsFunc(p.Items, func(m fieldItem) bool { return m.ID == item }) && f.inHuntDistrict(r, p.point) {
+		if slices.ContainsFunc(p.Items, func(m fieldItem) bool { return m.ID == item && m.Delivery == "" }) && f.inHuntDistrict(r, p.point) {
 			return p
 		}
 	}
 	return nil
 }
 
+func (f *fieldSession) missingSupply(r wildRegion) *wildStep {
+	i := f.wildStep(r)
+	if i == 0 || i >= len(r.Steps) {
+		return nil
+	}
+	step := &r.Steps[i]
+	if step.Item == "" || f.count(step.Item) > 0 {
+		return nil
+	}
+	return step
+}
+
+func (f *fieldSession) supplyTarget(r wildRegion, e *foeState) *wildStep {
+	if !slices.Contains(r.Hunt.Patrols, e.ID) || !f.inHuntDistrict(r, e.point) {
+		return nil
+	}
+	step := f.missingSupply(r)
+	if step == nil || f.lostSupply(r, step.Item) != nil {
+		return nil
+	}
+	return step
+}
+
 func (f *fieldSession) recoverSupply(e *foeState, pile *lootPile) {
 	for _, r := range f.wild.Regions {
-		i := f.wildStep(r)
-		if i == 0 || i >= len(r.Steps) || !slices.Contains(r.Hunt.Patrols, e.ID) {
+		step := f.supplyTarget(r, e)
+		if step == nil {
 			continue
-		}
-		step := r.Steps[i]
-		if step.Item == "" || f.count(step.Item) > 0 || !f.inHuntDistrict(r, e.point) || f.lostSupply(r, step.Item) != nil {
-			return
 		}
 		key := "recovery:" + step.Site
 		f.questItem(key, 1)

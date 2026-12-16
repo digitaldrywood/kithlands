@@ -263,6 +263,13 @@ func TestWildSupplyRecovery(t *testing.T) {
 					t.Fatal("pre-credited recovery")
 				}
 				f.Marks["route:"+r.ID] = i
+				reserved := f.lootMaterial(s.Item, 1)
+				reserved.Delivery = "other"
+				f.Drops = append(f.Drops, lootPile{point: e.point, Items: []fieldItem{reserved}})
+				if f.lostSupply(r, s.Item) != nil || f.neededLoot([]fieldItem{reserved}, f.openBook())[s.Item] != "" {
+					t.Fatal("reserved item counted toward district supply")
+				}
+				f.Drops = f.Drops[:len(f.Drops)-1]
 				away := *e
 				away.point = f.place("camp").point
 				f.recoverSupply(&away, &pile)
@@ -272,6 +279,10 @@ func TestWildSupplyRecovery(t *testing.T) {
 				for j := 0; j < s.Recovery; j++ {
 					e = f.foe(r.Hunt.Patrols[j])
 					f.warp(e.point)
+					got := f.focusCredit(e)
+					if got == nil || got.Count != j || got.Goal != s.Recovery || got.Name != "Recover · "+f.material(s.Item).Name {
+						t.Fatal("missing recovery preview", got)
+					}
 					dest, text := f.routeObjective(r, s)
 					if dest.ID != e.ID+"_ground" || !strings.Contains(text, r.Hunt.Objective) || f.Marks[key] != j {
 						t.Fatal("missing patrol guidance", text, j)
@@ -290,6 +301,9 @@ func TestWildSupplyRecovery(t *testing.T) {
 					t.Fatal("missing manual drop")
 				}
 				f.warp(p.point)
+				if f.focusCredit(e) != nil || f.neededLoot(p.Items, f.openBook())[s.Item] != r.Title {
+					t.Fatal("recovery did not switch to pickup")
+				}
 				_, text := f.routeObjective(r, s)
 				if !strings.HasPrefix(text, "Loot ") {
 					t.Fatal(text)

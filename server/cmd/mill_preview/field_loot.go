@@ -48,6 +48,21 @@ func (f *fieldSession) neededLoot(items []fieldItem, book []questDef) map[string
 			}
 		}
 	}
+	for _, r := range f.wild.Regions {
+		step := f.missingSupply(r)
+		if step == nil || needed[step.Item] != "" && f.Pinned != r.ID {
+			continue
+		}
+		for _, item := range items {
+			if item.ID == step.Item && item.Delivery == "" {
+				if needed == nil {
+					needed = map[string]string{}
+				}
+				needed[item.ID] = r.Title
+				break
+			}
+		}
+	}
 	return needed
 }
 
