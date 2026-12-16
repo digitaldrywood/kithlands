@@ -107,6 +107,74 @@ func TestFixedWorldAcrossLevels(t *testing.T) {
 	t.Logf("%d patrols and %d journal entries across %d levels", len(patrols), len(quests), len(f.rules.Levels))
 }
 
+func TestRegionalQuestDifficulty(t *testing.T) {
+	f := fresh(t)
+	levels := make(map[string]int)
+	for _, p := range f.world.Patrols {
+		levels[p.ID] = p.Level
+	}
+	check := func(name string, level int, patrols []string) {
+		t.Helper()
+		for _, id := range patrols {
+			enemy, ok := levels[id]
+			if !ok {
+				t.Fatalf("%s missing patrol %s", name, id)
+			}
+			if gap := enemy - level; gap < -2 || gap > 2 {
+				t.Errorf("%s (level %d) requires %s (level %d) outside its yellow range", name, level, id, enemy)
+			}
+		}
+	}
+	for _, book := range [][]questDef{f.questBook, f.court.Dock.Homecoming, f.memories} {
+		for _, q := range book {
+			check(q.Name, q.Level, q.Patrols)
+		}
+	}
+	for _, r := range f.wild.Regions {
+		check(r.Hunt.Title, r.Level, r.Hunt.Patrols)
+		for _, p := range f.world.Patrols {
+			if f.inHuntDistrict(r, p.point) {
+				check(r.Name, r.Level, []string{p.ID})
+			}
+		}
+	}
+}
+
+func TestEveryQuarryAcrossLevels(t *testing.T) {
+	type difficulty struct{ level, health, power, xp int }
+	baseline := make(map[string]difficulty)
+	levels := fresh(t).rules.Levels
+	for i, threshold := range levels {
+		f := fresh(t)
+		f.awardXP(threshold - f.Progress.XP)
+		if f.activeLevel() != i+1 {
+			t.Fatalf("expected level %d, got %d", i+1, f.activeLevel())
+		}
+		for id, h := range f.economy.Hunts.bySite {
+			f.callQuarry(id)
+			e := f.foe(id)
+			if e == nil || e.Level != h.baseLevel || e.MaxHP != h.Health || e.HP != e.MaxHP {
+				t.Fatalf("hero %d, expected %s at level %d with %d HP, got %+v", i+1, id, h.baseLevel, h.Health, e)
+			}
+			row := f.huntEntry(h, "", h.Ground)
+			if row.Level != e.Level || row.Action != "" {
+				t.Fatalf("hero %d, %s mismatch in journal %+v", i+1, id, row)
+			}
+			spec := f.combatSpec(e.fieldEnemy)
+			got := difficulty{e.Level, e.MaxHP, spec.Power, spec.XP}
+			if i == 0 {
+				baseline[id] = got
+			} else if got != baseline[id] {
+				t.Errorf("hero %d, %s got %v, expected %v", i+1, id, got, baseline[id])
+			}
+		}
+		if len(baseline) != len(f.economy.Hunts.Targets)+len(f.storyDefs) {
+			t.Fatal("incomplete hunt catalogue")
+		}
+	}
+	t.Logf("%d rare hunts across %d levels", len(baseline), len(levels))
+}
+
 func TestEveryJournalLevel(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Fixed regional difficulty audit
+
+The [Classic zone list](https://warcraft.wiki.gg/wiki/Zones_by_level_%28Classic%29) shows overlapping level ranges. The [vanilla server reference](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) describes yellow enemies within two levels and the gray cutoff. The [quest XP reference](https://warcraft.wiki.gg/wiki/Experience_point) describes reduced returns for older work. Kithlands uses its own 15 levels, base awards, shared company progression and personal training. Candlefen, Hartwood, Sootscar and Cloudbreak have level 2, 4, 6 and 8 work respectively. Older saved summons retain their rolled level until defeated.
+
+TestRegionalQuestDifficulty checks authored patrols, including dormant guardians, against quest and district levels. TestEveryQuarryAcrossLevels calls all 14 rare hunts at each level and checks journal level, health, power and base XP. These checks exercise combat data directly without bypassing prerequisites in play. The existing checks covered 178 patrols and 86 journal entries. The full `make test` run passed before adding these two tests. Passed `go test ./cmd/mill_preview -run '^Test(RegionalQuestDifficulty|EveryQuarryAcrossLevels|FixedDifficultyExperience|FixedWorldAcrossLevels|EveryJournalLevel|VeteranWaveLevels|ContractKillExperience|RemoteQuestAction|QuarryJournal|HomelandHuntGuide)$' -count=1 -v`, `go vet ./cmd/mill_preview` and `make balance-sim`. No runtime changes were needed for these checks.
+
 ## December 16 · Two rare silhouettes
 
 [Aurik](proofs/expedition-quarry-art-FmjAJqPR/mine-native.webp) carries stacks of coins and a crown. [The Walking Kiln](proofs/expedition-quarry-art-FmjAJqPR/clinker_pack2-native.webp) wears a brick shell with two chimneys that stay rigid as the body compresses. Native close views include posed attacks and falls. [Chrome combat](proofs/expedition-quarry-art-FmjAJqPR/browser.webp) shows both encounters with and without the HUD on isolated saves.
