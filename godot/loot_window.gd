@@ -215,6 +215,7 @@ func choose(origin: Vector2, id := "") -> Dictionary:
 		if not following.is_empty():
 			return following
 	var nearest := {}
+	var priority := -1
 	var best := INF
 	for pile in _piles:
 		if id != "":
@@ -222,9 +223,11 @@ func choose(origin: Vector2, id := "") -> Dictionary:
 				return pile
 			continue
 		var distance := origin.distance_squared_to(Vector2(pile.x, pile.z))
-		if nearest.is_empty() or (pile.near and not nearest.near) or (
-			pile.near == nearest.near and distance < best
-		):
+		var rank := 0
+		if pile.near:
+			rank = 2 if pile.get("quest_items") else 1
+		if rank > priority or (rank == priority and distance < best):
+			priority = rank
 			best = distance
 			nearest = pile
 	return nearest
@@ -384,6 +387,8 @@ func _present(pile: Dictionary) -> void:
 		var needed: String = pile.get("quest_items", {}).get(item.id, "")
 		if needed:
 			detail = "Quest · " + needed
+			if item.quantity > 1:
+				detail = "×%d · " % item.quantity + detail
 		elif item.get("delivery"):
 			detail = item.description
 		elif item.slot:

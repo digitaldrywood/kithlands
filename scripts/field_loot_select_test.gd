@@ -33,6 +33,19 @@ func _run() -> void:
 	_check(window._contents({"gold": 6, "items": [{"name": "Stonecut edge"}]}) == "6 gold · Stonecut edge", "Hidden single item")
 	_check(window._contents({"items": [{"name": "Bell ash", "quantity": 3}]}) == "Bell ash ×3", "Missing stack size")
 	_check(window._contents({"items": [{"name": "Stonecut edge of the Glasshouse Tidekeepers"}]}) == "1 item", "Long loot name clipped")
+	piles[3].quest_items = {"moss": "Lantern"}
+	piles[3].x = 2.
+	_check(window.choose(Vector2.ZERO).id == "rat", "Ignored reachable quest loot")
+	_check(window.choose(Vector2.ZERO, "bat").id == "bat", "Quest loot stole explicit selection")
+	window.open("rat")
+	_check(window.choose(Vector2.ZERO).id == "bat", "Quest priority broke cycling")
+	window.dismiss()
+	piles[3].near = false
+	_check(window.choose(Vector2.ZERO).id == "bat", "Distant quest loot caused travel")
+	piles[3].near = true
+	piles[3].x = 1.
+	piles[3].erase("quest_items")
+	window.offer(Vector2.ZERO, false)
 	window.inspect.connect(window.open)
 	window.prompt.pressed.emit()
 	_check(window.selection() == "bat" and not window.prompt.visible, "Shortcut failed")
@@ -78,6 +91,13 @@ func _run() -> void:
 	for id in ["jelly", "rat", "jelly"]:
 		current = lights.pick(camera, pixel, true, current)
 		_check(current == id, "Overlapping drops skipped " + id)
+	piles[2].quest_items = {"moss": "Lantern"}
+	lights.refresh({"loot": piles, "enemies": []}, func(_at): return 0., {})
+	_check(lights.pick(camera, pixel, false) == "rat", "Quest marker lost an overlapping click")
+	_check(lights.pick(camera, pixel, false, "rat") == "jelly", "Quest marker blocked cycling")
+	piles[2].erase("quest_items")
+	lights.refresh({"loot": piles, "enemies": []}, func(_at): return 0., {})
+	_check(not lights._drops.rat.badge.visible, "Badge lingered after quest pickup")
 	camera.free()
 	lights.free()
 	if not errors:

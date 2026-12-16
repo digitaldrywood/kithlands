@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Two drops within reach
+
+A [nearby pouch and Moss Jelly](proofs/expedition-loot-uJmMmlch/priority.webp) shared the same interaction radius on Mac. Y opened the farther quest drop first. In [Chromium](proofs/expedition-loot-uJmMmlch/cycle.webp), Y cycled to the pouch and back. Taking the nettle removed the badge and left both piles. [Portrait Chromium](proofs/expedition-loot-uJmMmlch/touch.webp) opened the Moss Jelly from a tap on the badge. These were copied fixture saves, with a synthetic pouch at the hero’s feet.
+
+Passed FIELD_PORT=20880 bash scripts/expedition.command build and Godot headless field_loot_select_test.gd, field_loot_pose_test.gd and field_loot_window_test.gd, including overlapping clicks, range priority, explicit choices, panel sizing and ten enemy families.
+
 ## December 16 · Lantern nettle on a Moss Jelly
 
 [Mac target and body prompt](proofs/expedition-nettle-SWMjwKcP/target.webp) and [Chromium before and after pickup](proofs/expedition-nettle-SWMjwKcP/pickup.webp) used separate test saves for the approach and the fallen enemy. With automatic loot disabled, Y opened the body. Taking only the nettle advanced A light in the ruins to 1/1 and left seven gold and the Stonecut edge of the Fox. The trigger for a guaranteed quest drop now also supplies the target preview. Loot labels use the active journal and disappear once enough materials are collected.

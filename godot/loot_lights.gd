@@ -2,6 +2,19 @@ extends Node3D
 ## A drop outlives its actor. Both surfaces are shared by all visible drops.
 class Marker extends MeshInstance3D:
 	var lift := 0.
+	var badge: Sprite3D
+
+	func show_quest(needed: bool) -> void:
+		if needed and not badge:
+			badge = Sprite3D.new()
+			badge.texture = preload("res://compass/quest.svg")
+			badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			badge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(badge)
+		if badge:
+			badge.visible = needed
+			badge.pixel_size = .0055 / scale.x
+			badge.position.y = .98
 
 
 var _drops: Dictionary[String, Marker] = {}
@@ -48,6 +61,7 @@ func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
 			marker.scale = Vector3.ONE
 			marker.lift = 0.
 			marker.position = at
+		marker.show_quest(not drop.get("quest_items", {}).is_empty())
 	for id in _drops.keys():
 		if not remaining.has(id):
 			_drops[id].hide()
@@ -79,6 +93,11 @@ func pick(camera: Camera3D, mouse: Vector2, touch: bool, current := "") -> Strin
 			tied.append(id)
 	if tied.is_empty():
 		return ""
+	if current not in tied:
+		for id in tied:
+			var badge := _drops[id].badge
+			if badge and badge.visible:
+				return id
 	return tied[(tied.find(current) + 1) % tied.size()]
 
 

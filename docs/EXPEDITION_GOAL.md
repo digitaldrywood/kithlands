@@ -79,6 +79,7 @@ it complete.
 - [x] Let players [switch between both quest supplies](proofs/expedition-bearings-sNkoslgm/map.webp) without moving. Keep unexplored alternatives off the map and remember the selected supply on reload.
 - [x] Show [local patrol and species quotas](proofs/expedition-targets-zeNbaNAz/patrol.webp) on eligible selected enemies. Keep travel manual and respect hidden objectives.
 - [x] Distinguish [quest drops](proofs/expedition-nettle-SWMjwKcP/target.webp) from kill credit and [identify the item](proofs/expedition-nettle-SWMjwKcP/pickup.webp) in the loot window before pickup.
+- [x] Mark [needed drops in the world](proofs/expedition-loot-uJmMmlch/touch.webp) and prioritize reachable quest loot without changing explicit picks or cycling order.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
