@@ -847,7 +847,8 @@ func TestValeConversation(t *testing.T) {
 	v = step("use:warden")
 	check(v, "watch", "ready")
 	shown := f.questPiece("watch", "")
-	if v.Council.Errand.Icon != shown.Icon || v.Council.Errand.Item != "uncommon "+shown.Name {
+	preview := v.Council.Errand.Item
+	if v.Council.Errand.Icon != shown.Icon || !strings.HasPrefix(preview, "uncommon "+shown.Name+" of the ") {
 		t.Fatal("wrong gloves preview", v.Council.Errand)
 	}
 	v = step("reply:complete:watch")
@@ -856,7 +857,7 @@ func TestValeConversation(t *testing.T) {
 		t.Fatal("actual reward missing")
 	}
 	gloves := f.Equipment[len(f.Equipment)-1]
-	if gloves.Slot != "hands" || gloves.Rarity != "uncommon" || gloves.TemplateID != shown.ID || !strings.HasPrefix(v.Council.Errand.Item, shown.Name) {
+	if preview != gloves.Rarity+" "+gloves.Name || gloves.Slot != "hands" || gloves.Rarity != "uncommon" || gloves.TemplateID != shown.ID || !strings.HasPrefix(v.Council.Errand.Item, shown.Name) {
 		t.Fatal("received different gloves", gloves)
 	}
 }

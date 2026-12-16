@@ -141,8 +141,7 @@ func (f *fieldSession) slotLabel(id string) string {
 	return ""
 }
 
-func (f *fieldSession) errandChoices(d storyDef) []errandChoice {
-	hero := f.hero(f.Lineup[f.Leader])
+func (f *fieldSession) rewardLoadout(hero fieldHero) gearLoadout {
 	kit := gearLoadout{worn: map[string]fieldItem{}}
 	for _, g := range f.Equipment {
 		if g.Equipped && g.OwnerID == hero.ID {
@@ -150,28 +149,44 @@ func (f *fieldSession) errandChoices(d storyDef) []errandChoice {
 			kit.worn[g.Slot] = g
 		}
 	}
+	return kit
+}
+
+func rewardComparison(change *gearChange) string {
+	var stats []string
+	for _, stat := range []struct {
+		name  string
+		value int
+	}{
+		{"power", change.Power}, {"armor", change.Armor}, {"mana/s", change.Mana}, {"haste", change.Haste}, {"ward", change.Ward},
+	} {
+		if stat.value != 0 {
+			stats = append(stats, fmt.Sprintf("%+d %s", stat.value, stat.name))
+		}
+	}
+	if len(stats) == 0 {
+		stats = append(stats, "No stat change")
+	}
+	if change.Gain != "" {
+		stats = append(stats, "+"+change.Gain)
+	}
+	if change.Loss != "" {
+		stats = append(stats, "−"+change.Loss)
+	}
+	return strings.Join(stats, "  ")
+}
+
+func (f *fieldSession) errandChoices(d storyDef) []errandChoice {
+	hero := f.hero(f.Lineup[f.Leader])
+	kit := f.rewardLoadout(hero)
 	var choices []errandChoice
 	for _, prize := range d.Detour.Rewards {
 		g := f.errandGear(d, hero, prize)
 		change := f.comparison(g, &kit)
-		var stats []string
-		for _, stat := range []struct {
-			name  string
-			value int
-		}{
-			{"power", change.Power}, {"armor", change.Armor}, {"mana/s", change.Mana}, {"haste", change.Haste}, {"ward", change.Ward},
-		} {
-			if stat.value != 0 {
-				stats = append(stats, fmt.Sprintf("%+d %s", stat.value, stat.name))
-			}
-		}
-		if len(stats) == 0 {
-			stats = append(stats, "No stat change")
-		}
 		choices = append(choices, errandChoice{
 			ID: g.Slot, Name: g.Name, Icon: g.Icon,
 			Summary:    strings.Join([]string{g.Rarity, g.ArmorType, f.slotLabel(g.Slot)}, " · "),
-			Comparison: strings.Join(stats, "  "),
+			Comparison: rewardComparison(change),
 		})
 	}
 	return choices

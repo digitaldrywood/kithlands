@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Quest gear comparisons
+
+[Elin’s turn-in on Mac](proofs/expedition-comparison-UfThXdy4/metal.webp) shows Alden’s gloves, +2 power and +2 armor before and after payment. [Chrome at 720 × 1280](proofs/expedition-comparison-UfThXdy4/touch.webp) used touch to speak, claim and pin Old Tor without travel. The preview uses the next equipment roll without consuming it. Leaving and collecting other gear before returning can change the next roll. The comparison includes set thresholds, the intended wearer, slot and any level minimum above one.
+
+Passed `go test -race ./cmd/mill_preview -run '^Test(ReadyQuestGearPreview|ValeConversation|MemoryBranches|WildDistrictHunts|WildStories|QuestRewardSlots|ErrandGearAcrossCareers|GearChangeMatchesActualStats|DetourHostConversation)$' -count=1 -v` and `go vet ./cmd/mill_preview` in server. TestReadyQuestGearPreview checked repeated inspection, the actual affixed award and equipped stats with an upgrade and a matching piece. The earlier `make test` through the navigation change passed in 664.477 seconds for mill_preview. A new full run includes the formation and quest changes.
+
 ## December 16 · Regrowth and patrol recovery
 
 [The Candlefen tracker](proofs/expedition-regrowth-1V1sQ5D2/tracker.webp) shows a trained herbalist after spending the last night reed. The top pair is Mac Metal and the lower pair is Chromium. Each started with six seconds left on the same harvest cooldown. The browser switched from Pearl Cut to the night reed without any player action. A dropped supply still takes priority until collected.

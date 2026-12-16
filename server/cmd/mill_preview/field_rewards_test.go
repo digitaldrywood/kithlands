@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -165,6 +166,79 @@ func TestQuestRewardSlots(t *testing.T) {
 	delete(f.economy.Drops.QuestSlots, "watch")
 	if f.checkQuestRewards() == nil {
 		t.Fatal("missing quest slot accepted")
+	}
+}
+
+func TestReadyQuestGearPreview(t *testing.T) {
+	for _, id := range []string{"watch", "waterline"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.Seed, f.Serial = 2048, 12
+			index := slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })
+			if index < 0 {
+				t.Fatal("missing patrol quest")
+			}
+			q := f.questBook[index]
+			f.questItem("done:"+q.After, 1)
+			f.warp(f.place(q.NPC).point)
+			if !f.questAction("quest:accept:" + id) {
+				t.Fatal("cannot accept patrol", f.Progress.Message)
+			}
+			for _, patrol := range q.Patrols {
+				for range q.Goal / len(q.Patrols) {
+					f.questKill(f.foe(patrol))
+				}
+			}
+			wearingMatch := id == "waterline"
+			if wearingMatch {
+				piece := f.questPiece(id, "")
+				current := f.gearAtSerial(piece.ID, q.Quality, q.Quality, q.Level, f.Serial+1)
+				current.ID = "matching-piece"
+				f.storeGear(current)
+				f.commerce("equip:" + current.ID)
+				if !f.Equipment[0].Equipped {
+					t.Fatal("cannot equip matching piece", f.Progress.Message)
+				}
+			}
+			serial, count := f.Serial, len(f.Equipment)
+			if !f.openQuestTopic(id) {
+				t.Fatal("cannot open quest host")
+			}
+			c := f.conversation()
+			if c == nil || c.Selected != id || c.Errand == nil || c.Errand.Status != "ready" {
+				t.Fatal("missing ready preview", c)
+			}
+			name, bonus := c.Errand.Item, c.Errand.Bonus
+			again := f.conversation()
+			if again == nil || again.Errand == nil || again.Errand.Item != name || again.Errand.Bonus != bonus || f.Serial != serial || len(f.Equipment) != count {
+				t.Fatal("reading the preview changed the reward")
+			}
+			if !strings.Contains(bonus, f.hero(f.Lineup[f.Leader]).Name) {
+				t.Fatal("missing wearer", bonus)
+			}
+			f.reply("reply:complete:" + id)
+			if !f.done(id) || len(f.Equipment) != count+1 || f.Serial != serial+1 {
+				t.Fatal("expected one reward roll", f.Progress.Message)
+			}
+			g := f.Equipment[count]
+			if g.Affix == "" || name != g.Rarity+" "+f.fitted(g).Name {
+				t.Fatal("preview differs from awarded gear", name, g)
+			}
+			p, a, m, h, w := f.memberBonuses(f.Leader)
+			f.commerce("equip:" + g.ID)
+			if !f.Equipment[count].Equipped {
+				t.Fatal("cannot equip reward", f.Progress.Message)
+			}
+			p2, a2, m2, h2, w2 := f.memberBonuses(f.Leader)
+			for stat, delta := range map[string]int{"power": p2 - p, "armor": a2 - a, "mana/s": m2 - m, "haste": h2 - h, "ward": w2 - w} {
+				if delta != 0 && !strings.Contains(bonus, fmt.Sprintf("%+d %s", delta, stat)) {
+					t.Fatalf("preview %q missing %d %s", bonus, delta, stat)
+				}
+			}
+			if strings.Contains(bonus, "No stat change") != wearingMatch {
+				t.Fatal("wrong comparison for current loadout", bonus)
+			}
+		})
 	}
 }
 
