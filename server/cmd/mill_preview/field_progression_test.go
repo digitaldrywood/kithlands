@@ -139,6 +139,7 @@ func TestEveryJournalLevel(t *testing.T) {
 	}
 	for _, d := range f.storyDefs {
 		expected[detourID(d.ID)] = reward{d.Detour.Level, d.Detour.XP}
+		expected[fellowID(d.ID, 0)] = reward{d.Fellow.Level, d.Fellow.XP}
 	}
 	for i, threshold := range f.rules.Levels {
 		f.awardXP(threshold - f.Progress.XP)
@@ -162,6 +163,8 @@ func TestEveryJournalLevel(t *testing.T) {
 		leader := f.Lineup[0]
 		for _, d := range f.storyDefs {
 			f.detourFrame(d, &view)
+			f.fellowEntry(d, &view)
+			checkReach(view.Quests[len(view.Quests)-1:])
 			f.Lineup[0] = d.ID
 			f.Marks["completed_origin:"+d.ID] = 1
 			for branch := range 2 {

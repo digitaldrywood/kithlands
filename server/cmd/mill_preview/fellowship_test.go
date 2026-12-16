@@ -18,6 +18,36 @@ func TestFellowshipRoutes(t *testing.T) {
 				if c.v.Fellow == nil || c.v.Fellow.Active {
 					t.Fatal("unexpected mission")
 				}
+				guideID := fellowID(d.ID, 0)
+				offer := func(v fieldFrame) journalEntry {
+					t.Helper()
+					for _, row := range v.Quests {
+						if row.ID == guideID {
+							return row
+						}
+					}
+					return journalEntry{}
+				}
+				row := offer(c.v)
+				if !row.Offer || row.Level != d.Fellow.Level || row.Action != "use:"+guideID || !strings.Contains(row.Description, c.f.material(path.Gift).Name) {
+					c.fail("missing guide offer")
+				}
+				homePin := c.f.Pinned
+				here := c.f.anchor()
+				c.tick("pin:" + guideID)
+				if !strings.Contains(c.v.Message, d.Fellow.Name) || c.v.Pinned != guideID || c.f.Pinned != homePin || c.f.anchor() != here || len(c.f.path) != 0 || c.f.Fellows[d.ID] != nil {
+					c.fail("guide tracking changed journey")
+				}
+				c.tick("pin:" + detourID(d.ID))
+				if c.v.Pinned != detourID(d.ID) {
+					c.fail("errand did not replace guide pin")
+				}
+				c.tick("pin:" + guideID)
+				c.tick("pin:auto")
+				if c.v.Pinned != homePin {
+					c.fail("unpin lost Vale objective")
+				}
+				c.tick("pin:" + guideID)
 				interact := func(action string) {
 					site := c.f.place(strings.TrimPrefix(action, "use:"))
 					if site.Kind != "aid" || c.f.remoteQuestAction(action) == c.f.near(site) {
@@ -54,7 +84,7 @@ func TestFellowshipRoutes(t *testing.T) {
 				}
 				reply := "reply:" + c.v.Council.Replies[index].ID
 				c.turn(reply)
-				if c.v.Fellow == nil || !c.v.Fellow.Active {
+				if c.v.Fellow == nil || !c.v.Fellow.Active || offer(c.v).ID != "" || c.v.Pinned != homePin {
 					c.fail("guide did not join")
 				}
 				c.turn("story:pause")
@@ -181,7 +211,7 @@ func TestFellowshipRoutes(t *testing.T) {
 				checkPaid()
 				key := fellowID(d.ID, 0)
 				want := questPayout{Name: d.Fellow.Title, XP: rewardXP, Gold: 12, Loot: card.Errand.Item + " ×3"}
-				if c.f.PaidQuests[key] != want {
+				if earned := offer(c.v); c.f.PaidQuests[key] != want || !earned.Done || earned.Reward != want.summary() {
 					c.fail("missing fellowship payout")
 				}
 				delete(c.f.PaidQuests, key)
@@ -215,6 +245,35 @@ func TestFellowshipRoutes(t *testing.T) {
 				t.Logf("%s / %.1fs / %.1fm / %d encounters / %d actions", path.Label, c.f.Elapsed, c.walked, c.encounters, c.actions)
 			})
 		}
+	}
+}
+
+func TestGuidePinResume(t *testing.T) {
+	f := fresh(t)
+	home := f.frame(false).Quests[0].ID
+	f.journalAction("pin:" + home)
+	f.storyAction("story:alden")
+	guide := fellowID("alden", 0)
+	f.journalAction("pin:" + guide)
+	save := filepath.Join(t.TempDir(), "guide.json")
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := g.story("alden").Fellow
+	if title, objective := g.resumeNote(); title != v.Title || objective != "Talk to "+v.Name || g.frame(false).Pinned != guide || g.Fellows["alden"] != nil {
+		t.Fatal("guide pin did not resume as an offer", title, objective)
+	}
+	g.storyAction("story:leave")
+	if g.frame(false).Pinned != home {
+		t.Fatal("guide pin displaced Vale quest")
+	}
+	g.journalAction("pin:" + guide)
+	if g.frame(false).Pinned != home {
+		t.Fatal("guide pinned outside homeland")
 	}
 }
 

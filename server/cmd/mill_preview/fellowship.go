@@ -179,6 +179,8 @@ func (f *fieldSession) fellowReply(action string) {
 		if f.Fellows == nil {
 			f.Fellows = make(map[string]*fellowshipRun)
 		}
+		delete(f.Marks, "track:"+fellowID(id, 0))
+		delete(f.Marks, "track:"+detourID(id))
 		f.Fellows[id] = &fellowshipRun{Path: i, Guide: f.place(fellowID(id, 0)).point}
 		f.Progress.Message = d.Fellow.Name + " • " + d.Fellow.Paths[i].Stops[0].Action
 		f.dirty = true
@@ -363,11 +365,47 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	f.dirty = true
 }
 
+func (f *fieldSession) guideOffer() string {
+	id := f.soloID()
+	if id == "" || f.Fellows[id] != nil {
+		return ""
+	}
+	return fellowID(id, 0)
+}
+
+func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
+	v := d.Fellow
+	id := fellowID(d.ID, 0)
+	row := journalEntry{ID: id, Name: v.Title, Level: v.Level, Region: f.almanac.Places[d.ID].Name}
+	if r := f.Fellows[d.ID]; r != nil {
+		path := v.Paths[r.Path]
+		if r.Stage < len(path.Stops) {
+			return
+		}
+		row.Done = true
+		row.Description = path.Label + " · " + path.Outcome + "\nLocal contract bonus · " + f.material(path.Gift).Name + " ×1"
+	} else {
+		row.Offer = true
+		row.Local = true
+		row.Action = "use:" + id
+		row.Label = "Talk to " + v.Name
+		row.Objective = row.Label
+		row.Reward = fmt.Sprintf("%d XP · %d gold", f.questXP(v.Level, v.XP), v.Gold)
+		row.Description = "Escort and timed delivery. Choose one route permanently."
+		for _, p := range v.Paths {
+			row.Description += fmt.Sprintf("\n%s · %s ×%d", p.Label, f.material(p.Gift).Name, v.Quantity)
+		}
+		row.Description += "\n+1 chosen supply per local contract."
+	}
+	frame.Quests = append(frame.Quests, row)
+}
+
 func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	v := d.Fellow
 	read := fellowID(d.ID, 0)
 	card := &fellowshipView{Name: v.Name, Title: v.Title, Visit: read, Guide: f.place(read).point}
 	frame.Fellow = card
+	f.fellowEntry(d, frame)
 	r := f.Fellows[d.ID]
 	if r == nil {
 		return

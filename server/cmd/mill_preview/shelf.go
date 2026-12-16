@@ -145,7 +145,7 @@ func (s *shelf) duplicate(current *fieldSession, raw string) error {
 func (f *fieldSession) resumeNote() (string, string) {
 	v := f.frame(false)
 	for _, q := range v.Quests {
-		if !q.Done && q.ID == v.Pinned && (v.Story.ID == "" || strings.HasPrefix(q.ID, "detour_")) {
+		if !q.Done && q.ID == v.Pinned && (v.Story.ID == "" || q.ID == f.guideOffer() || strings.HasPrefix(q.ID, "detour_")) {
 			return q.resumeNote()
 		}
 	}

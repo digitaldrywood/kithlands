@@ -120,6 +120,9 @@ func (f *fieldSession) journalView() fieldJournal {
 			view.Pinned = key
 		}
 	}
+	if guide := f.guideOffer(); guide != "" && f.Marks["track:"+guide] > 0 {
+		view.Pinned = guide
+	}
 	return view
 }
 
@@ -177,7 +180,7 @@ func (f *fieldSession) journalAction(action string) bool {
 			return true
 		}
 	default:
-		valid := f.canPinWild(id) || f.canPinDetour(id)
+		valid := f.canPinWild(id) || f.canPinDetour(id) || id == f.guideOffer()
 		for _, q := range f.openBook() {
 			if q.ID == id && f.done(q.After) && !f.done(id) {
 				valid = true
@@ -190,20 +193,31 @@ func (f *fieldSession) journalAction(action string) bool {
 	}
 	if name := f.errandID(); name != "" {
 		key := detourID(name)
-		if id == key {
+		guide := f.guideOffer()
+		if id == key || guide != "" && id == guide {
 			if f.Marks == nil {
 				f.Marks = map[string]int{}
 			}
-			f.Marks["track:"+key] = 1
+			delete(f.Marks, "track:"+key)
+			delete(f.Marks, "track:"+guide)
+			f.Marks["track:"+id] = 1
+			d := f.story(name)
+			if id == guide {
+				f.Progress.Message = d.Fellow.Title + " · Talk to " + d.Fellow.Name
+			} else {
+				f.Progress.Message = "Tracking " + d.Detour.Name
+			}
 			f.dirty = true
 			f.HideObjective = false
 			return true
 		}
-		if f.Marks["track:"+key] > 0 {
+		if f.Marks["track:"+key] > 0 || guide != "" && f.Marks["track:"+guide] > 0 {
 			delete(f.Marks, "track:"+key)
+			delete(f.Marks, "track:"+guide)
 			f.dirty = true
 			f.HideObjective = false
 			if id == "" {
+				f.Progress.Message = "Following the main story."
 				return true
 			}
 		}

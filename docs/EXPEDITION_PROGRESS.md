@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Finding the guides
+
+[The Last Dry Boat on Mac and Chrome](proofs/expedition-offers-UaeXLneF/guides.webp) shows the two supplies and the recurring bonus in the journal. At Kit’s quay the player pressed J, selected Bren’s offer and clicked Pin quest. The only action Chrome sent was pin:aid_alden_0. The HUD and map showed northwest at 53 metres. Pinning leaves the hero in place. The guide takes a decision only in person. Finished routes appear under Done. The nine offers have the same escort and timed delivery structure, with different paths and local outcomes.
+
+TestGuidePinResume checked an offer saved with a Vale pin underneath, the resume description and return to camp. TestFellowshipRoutes switched pins and checked the journal before and after all 18 choices. TestEveryJournalLevel checked 86 entries over 15 levels, up from 77 before adding the guides. TestSaveArchive and TestResumeArchivedStories passed on the 14 solo files. The Godot field_journal_test.gd script, FIELD_PORT=20858 bash scripts/expedition.command build, go vet ./... and go build ./... passed. The full make test run started before this change.
+
 ## December 16 · Returning to the guide
 
 [Lockhand Bren on Mac and Chrome](proofs/expedition-guides-mbyU0QDL/bren.webp) shows the chosen route, its outcome and the supply earned on future local contracts. The top row has a permanent receipt but no recent history. The lower row simulates an older save with neither record. F opened both conversations at 1087 × 843. Older saves with a matching recent receipt keep the original amount.

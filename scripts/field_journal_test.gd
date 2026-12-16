@@ -206,6 +206,11 @@ func _initialize() -> void:
 	state.town_work = {"route": {"id": "project"}}
 	assert(Journal.route_id(state) == "fenn")
 	state.erase("town_work")
+	state.pinned = "aid_fenn_0"
+	state.quests.append({"id": state.pinned, "done": false, "offer": true})
+	assert(Journal.route_id(state) == state.pinned)
+	state.quests.pop_back()
+	assert(Journal.route_id(state) == "fenn")
 	state.pinned = "detour_fenn"
 	state.quests.append({"id": state.pinned, "done": false})
 	assert(Journal.route_id(state) == state.pinned)

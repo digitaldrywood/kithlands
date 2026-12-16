@@ -73,6 +73,7 @@ it complete.
 - [x] Check browser glyphs for arrows in crafting, trails, trade, class selection and bag upgrades.
 - [x] Weave two flax into a [patch at the camp workbench](proofs/expedition-awning-vS6N5cNd/bench.webp) without a profession. Verify stored and bought flax, [older orders](proofs/expedition-awning-vS6N5cNd/orders.webp) and the [ferry follow-up](proofs/expedition-awning-vS6N5cNd/paid.webp).
 - [x] Walk all 18 fellowship routes from fresh solo starts with explicit ground input and local interactions. Check turn-in, [contract bonuses and original payments](proofs/expedition-guides-mbyU0QDL/bren.webp) after recent history clears and after loading older saves.
+- [x] List all nine optional guide offers in the journal. [Preview both supplies and pin a guide](proofs/expedition-offers-UaeXLneF/guides.webp) before choosing a route in person. Restore the Vale pin on return and confirm completed entries show the original payout.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

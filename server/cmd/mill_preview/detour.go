@@ -428,7 +428,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if p.Mode == "ferry" && t.active && t.load && !t.done && !t.ready {
 		frame.Detour.Cargo = d.ID
 	}
-	row := journalEntry{Offer: t.status() == "offer", Region: f.almanac.Places[d.ID].Name, Level: p.Level, ID: detourID(d.ID), Name: p.Name, Description: p.Hook, Objective: aim.Name, Progress: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(d), Done: t.done}
+	row := journalEntry{Local: true, Offer: t.status() == "offer", Region: f.almanac.Places[d.ID].Name, Level: p.Level, ID: detourID(d.ID), Name: p.Name, Description: p.Hook, Objective: aim.Name, Progress: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(d), Done: t.done}
 	if !t.done {
 		row.Reward += " • Choose " + f.slotLabel(p.Rewards[0].Slot) + " or " + f.slotLabel(p.Rewards[1].Slot)
 	}
@@ -666,6 +666,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 	case action == "reply:detour:"+d.ID+":accept" || action == "reply:detour:"+d.ID+":refill":
 		if !f.trail(d).active {
 			f.questItem(key, 1)
+			delete(f.Marks, "track:"+fellowID(d.ID, 0))
 			f.Marks["track:"+key] = 1
 		}
 		if p.Mode == "ferry" && p.Bakery == nil {
