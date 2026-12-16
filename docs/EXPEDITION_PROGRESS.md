@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Two rare silhouettes
+
+[Aurik](proofs/expedition-quarry-art-FmjAJqPR/mine-native.webp) carries stacks of coins and a crown. [The Walking Kiln](proofs/expedition-quarry-art-FmjAJqPR/clinker_pack2-native.webp) wears a brick shell with two chimneys that stay rigid as the body compresses. Native close views include posed attacks and falls. [Chrome combat](proofs/expedition-quarry-art-FmjAJqPR/browser.webp) shows both encounters with and without the HUD on isolated saves.
+
+Blender 4.2.2 preserved all 48 original mesh nodes, their transforms, material definitions and geometry buffers. The GLB grew by 192,392 bytes. The complete Brotli pack measured 10,756,445 bytes versus 10,773,763 in the previous build. Passed `FIELD_PORT=20923 bash scripts/expedition.command build` and `godot --headless --path godot --quit-after 600 --script "$PWD/scripts/field_motion_test.gd"` on source and staged game. The motion check covers rare variants returning to ordinary patrols.
+
 ## December 16 · Five apothecary hunts
 
 All five calls use authored search grounds. The journal preserves multiple active hunts and tracks the current crossing until the party reaches the right region. [Mac and Chrome maps](proofs/expedition-quarry-y663pG6g/route.webp) show Quarry road, the Far Roads ferry, the West stair trail and the Ice crown drop from staged saves. [Crafting](proofs/expedition-quarry-y663pG6g/craft.webp) lets the party track a paid call even after a leader change. Chrome selected the Crown of Sleet call and opened its map. The only command issued was `pin:hunt_rime_pack2`.

@@ -906,6 +906,199 @@ def road_oozes(joint):
             color *= 0.73 + 0.27 * cos(4.79 * i)
 
 
+def aurik():
+    targets = json.loads(data.with_name("field_hunts.json").read_text())["targets"]
+    color = next(t["livery"] for t in targets if t["id"] == "mine")
+    if any(p.name.startswith(f"E{color}_") for p in parts):
+        raise ValueError("Duplicate mint livery " + color)
+    crown = Piece(f"E{color}_Cowl_Still", (0, 0.938, 0.046))
+    pack = Piece(f"E{color}_Beast_Still", (0, 0.60, 0))
+    brass, copper, patina, leather = "e2a449", "95502c", "25605a", "552c20"
+
+    def coin(piece, center, normal, radius):
+        def face(depth):
+            return center + normal * (radius * depth)
+
+        piece.sweep(
+            [
+                (face(-0.22), radius * 0.89, radius * 0.89),
+                (face(-0.13), radius, radius),
+                (face(0.12), radius, radius),
+                (face(0.21), radius * 0.88, radius * 0.88),
+            ],
+            lambda j, a, p: [copper, brass, "ffdf8b", gold][j],
+            12,
+            1,
+        )
+        piece.line(patina, face(0.20), face(0.24), radius * 0.72, n=12, m=1)
+        piece.line(brass, face(0.23), face(0.30), radius * 0.51, n=4, m=1)
+
+    seat = V((0, 1.304, 0.031))
+    crown.sweep(
+        [
+            (seat - Y * 0.034, 0.253, 0.264),
+            (seat - Y * 0.015, 0.268, 0.276),
+            (seat + Y * 0.045, 0.256, 0.264),
+        ],
+        patina,
+        24,
+        1,
+    )
+    for h, w in [(-0.024, 0.265), (0.046, 0.256)]:
+        band(crown, brass, seat + Y * h, w, w + 0.01, 0.014)
+    for i in range(10):
+        a = tau * i / 10
+        out = X * sin(a) + Z * cos(a)
+        root = seat + out * 0.255
+        radius = 0.092 if i == 0 else 0.061 if i % 2 == 0 else 0.043
+        top = root + Y * (0.075 + radius * 1.74) + out * (radius * 0.78)
+        crown.sweep(
+            [
+                (root, 0.048, 0.048),
+                (root.lerp(top, 0.44), 0.026, 0.026),
+                (top, radius * 0.53, radius * 0.53),
+            ],
+            copper if i % 2 else brass,
+            6,
+            1,
+        )
+        coin(crown, top + out * 0.014, out, radius)
+        crown.line(gold, root, root + out * 0.037, 0.019, 0.012, 6, 1)
+
+    pack.sweep(
+        [
+            ((0, 0.502, -0.358), 0.28, 0.135),
+            ((0, 0.562, -0.358), 0.363, 0.202),
+            ((0, 0.853, -0.358), 0.389, 0.213),
+            ((0, 0.894, -0.358), 0.382, 0.209),
+        ],
+        lambda j, a, p: blend("321f20", leather, 0.59 + 0.28 * sin(a * 6)),
+        16,
+    )
+    for h, width in [(0.56, 0.36), (0.88, 0.39)]:
+        band(pack, copper, (0, h, -0.358), width, 0.212, 0.019, n=18)
+    for side, count in [(-1, 8), (1, 6)]:
+        base = V((side * 0.229, 0.833, -0.43))
+        for i in range(count):
+            at = base + Y * (i * 0.056) + X * (0.009 * sin(i * 2.1))
+            pack.line(copper, at, at + Y * 0.056, 0.144, n=12, m=1)
+            pack.line(
+                brass if i % 3 else gold,
+                at + Y * 0.006,
+                at + Y * 0.048,
+                0.152,
+                n=12,
+                m=1,
+            )
+        lip = base + Y * (count * 0.056)
+        band(pack, brass, lip, 0.144, 0.144, 0.013, n=12)
+        buckle = V((side * 0.206, 0.787, -0.554))
+        pack.sweep(
+            [
+                ((side * 0.16, 0.546, -0.51), 0.041, 0.018),
+                (buckle, 0.044, 0.024),
+                (base - Z * 0.164, 0.044, 0.019),
+                (lip - Z * 0.164, 0.044, 0.018),
+                (lip - Z * 0.13 + Y * 0.026, 0.044, 0.018),
+                (lip + Z * 0.128 + Y * 0.026, 0.044, 0.018),
+                ((side * 0.18, 0.932, -0.25), 0.043, 0.022),
+                ((side * 0.175, 0.87, -0.14), 0.043, 0.022),
+            ],
+            "754031",
+            8,
+        )
+        coin(pack, buckle - Z * 0.016, -Z, 0.057)
+        pack.line(leather, buckle, (0, 0.631, -0.586), 0.024, n=6)
+    coin(pack, V((0, 0.662, -0.582)), -Z, 0.103)
+    crown.pivot = V((0, 0, 0))
+    pack.pivot = V((0, 0, 0))
+
+
+def walking_kiln():
+    targets = json.loads(data.with_name("field_hunts.json").read_text())["targets"]
+    mark = next(t["livery"] for t in targets if t["id"] == "clinker_pack2")
+    if any(p.name.startswith(f"E{mark}_") for p in parts):
+        raise ValueError("Duplicate quarry marking " + mark)
+    kiln = Piece(f"E{mark}_Beast_Kiln", (0, 0, 0))
+    hearth = V((0.035, 0, -0.085))
+    clay = ("873e2d", "b65c39", "a54b30", "c47948", "904331")
+    basalt = ("312a2b", "41383b", "53474a", "352f34")
+
+    def course(count, offset, foot, cap, lo, hi, colors):
+        for i in range(count):
+            angle = tau * (i + offset) / count
+            if lo < 0.59 and sin(angle) > 0.62:
+                continue
+            hue = colors[(i * 3 + int(lo * 50)) % len(colors)]
+            span = pi / count - 0.014
+            drift = 0.013 * sin(i * 3.7 + lo * 15)
+            rows = []
+            for y, radius, bevel, tone in [
+                (lo, foot, 0.019, "251a1d"),
+                (lo + 0.026, foot, 0, hue),
+                (hi - 0.018, cap, 0, hue),
+                (hi, cap, 0.018, blend(hue, "d19968", 0.18)),
+            ]:
+                row = []
+                for side, depth in [(-1, 0), (1, 0), (1, 0.118), (-1, 0.118)]:
+                    a = angle + side * (span - bevel)
+                    radial = X * cos(a) + Z * sin(a)
+                    point = hearth + radial * (radius + drift - bevel - depth)
+                    row.append(kiln.vert(point + Y * (y + drift * side * 0.5), tone))
+                if rows:
+                    last = rows[-1]
+                    for k in range(4):
+                        kiln.face(0, last[k - 1], row[k - 1], row[k], last[k])
+                rows.append(row)
+            kiln.face(0, *rows[0])
+            kiln.face(0, *reversed(rows[-1]))
+            if (i + count) % 3 == 0:
+                rim = X * cos(angle + span) + Z * sin(angle + span)
+                a = hearth + rim * (foot + drift - 0.033) + Y * (lo + 0.014)
+                b = hearth + rim * (cap + drift - 0.033) + Y * (hi - 0.019)
+                kiln.line("ff8723", a, b, 0.011, 0.006, 5, 2)
+
+    course(13, 0.05, 0.595, 0.534, 0.274, 0.446, basalt)
+    course(12, 0.57, 0.551, 0.484, 0.44, 0.607, clay)
+    course(12, 0.08, 0.502, 0.421, 0.604, 0.763, clay)
+    course(10, 0.46, 0.44, 0.34, 0.758, 0.872, basalt)
+    band(kiln, "59443b", hearth + Y * 0.609, 0.486, 0.486, 0.019, n=20)
+    kiln.oval("422e29", hearth + Y * 0.792, 0.393, 0.104, 0.393, 14)
+
+    def flue(x, z, radius, height, lean):
+        axis = V((lean, 1, -0.12)).normalized()
+        left = axis.cross(Z).normalized()
+        out = left.cross(axis)
+        base = hearth + V((x, 0.757, z))
+        rows = []
+        for t, width, tone in [
+            (0, 1.27, "4f2921"),
+            (0.39, 0.97, "744635"),
+            (0.75, 0.83, "332c32"),
+            (0.8, 1.05, "59464a"),
+            (0.97, 1.05, "413b41"),
+            (1, 0.95, "75615b"),
+            (0.985, 0.68, "403234"),
+            (0.85, 0.63, "271618"),
+            (0.75, 0.56, "d04113"),
+        ]:
+            row = []
+            for i in range(9):
+                a = tau * i / 9
+                radial = left * cos(a) + out * sin(a)
+                p = base + axis * (height * t + 0.021 * sin(a * 4) * t)
+                row.append(kiln.vert(p + radial * (radius * width), tone))
+            if rows:
+                last = rows[-1]
+                for i in range(9):
+                    kiln.face(0, last[i - 1], row[i - 1], row[i], last[i])
+            rows.append(row)
+        kiln.face(2, *reversed(rows[-1]))
+
+    flue(-0.116, -0.078, 0.16, 0.584, -0.174)
+    flue(0.176, -0.032, 0.124, 0.404, 0.316)
+
+
 duchess()
 collectors()
 blooms()
@@ -928,4 +1121,6 @@ for p in parts:
     p.pivot -= V(pivot[p.name.split("_")[1]])
 wild_marks()
 road_coats()
+aurik()
+walking_kiln()
 emit("menagerie")

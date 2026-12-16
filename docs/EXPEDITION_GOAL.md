@@ -279,7 +279,7 @@ Improve:
 - [ ] Hands, feet and extremities · [Palm and webbing studies](proofs/expedition-joint-lM2T5hBO/README.md#hero-close-ups)
 - [ ] Skin, scales, bark, fur and other organic materials · [Shell growth bands and newt scales](proofs/expedition-tracks-uNxoUIJ6/README.md) checked in both renderers. Other families still need review.
 - [ ] Anatomically appropriate joints · [Independent mount foot placement](EXPEDITION_PROGRESS.md#december-15--riding-across-sailcloth-quay) verified at a ferry and on a stepped test surface.
-- [ ] Character silhouettes · [38 starting outfits and 10 hybrid fits](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) checked in Chrome and native Godot. Enemy silhouettes remain open.
+- [ ] Character silhouettes · [38 starting outfits and 10 hybrid fits](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) checked in Chrome and native Godot. [Aurik and the Walking Kiln](proofs/expedition-quarry-art-FmjAJqPR/browser.webp) now have distinct silhouettes. The full enemy review remains open.
 - [ ] Race-specific anatomy · [Throat and collar fitting](proofs/expedition-mantle-4eVFQWgr/README.md) reviewed across nine founders and 27 outfits.
 - [ ] Skeletal rigging
 - [ ] Skin weighting

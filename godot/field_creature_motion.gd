@@ -186,6 +186,8 @@ func advance(
 			_parts.PalpR.rotation = Vector3(-.12 * hit + .12 * bounce, gape, .14 * _opening)
 			body.rotation.y = .087 * sin(phase * 3.1) + hit * .16
 			body.rotation.z = .043 * sin(phase * 3.6) - .08 * flinch
+			if actor.kiln_shell:
+				_seat_kiln(actor, .45 * (stretch - 1.))
 		"wolf", "goblin":
 			var wolf := kind == "wolf"
 			_read_ground(actor)
@@ -364,6 +366,13 @@ func advance(
 
 # The actor already samples the grade spanning its shadow. Use that for
 # posture, then place each foot on its own side of the ramp/deck joint.
+func _seat_kiln(actor: Node3D, lift: float) -> void:
+	var joint: Basis = actor.body.basis
+	var undo: Vector3 = actor._rest_scale / actor.rig.scale
+	actor.kiln_shell.basis = joint.inverse() * Basis.from_scale(undo) * joint
+	actor.kiln_shell.position = joint.inverse() * (Vector3.UP * lift * undo.y)
+
+
 func _read_ground(actor: Node3D) -> void:
 	var plane: Basis = actor.shadow.basis
 	_slope = Vector3(plane.x.y, 0., plane.z.y)
@@ -640,6 +649,8 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var settle_axis := normal if _guardian or _native or _airborne else Vector3.UP
 	rig.quaternion = tilt * _start.basis.get_rotation_quaternion().slerp(end_pose, impact)
 	rig.scale = _start.basis.get_scale().lerp(size, scale_progress)
+	if actor.kiln_shell:
+		_seat_kiln(actor, -.22 * scale_progress)
 	rig.position = (
 		tilt
 		* (

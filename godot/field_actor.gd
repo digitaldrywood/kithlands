@@ -64,6 +64,7 @@ var _cast_light: OmniLight3D
 var warning: MeshInstance3D
 var _surge: MeshInstance3D
 var _livery := ""
+var kiln_shell: MeshInstance3D
 var _marked := false
 var _identity := ""
 var _battle_stage := 1
@@ -218,10 +219,6 @@ func set_headwear(style: String) -> void:
 
 
 func _coat(livery: String, identity := "", regional := false) -> void:
-	if kind == "slime":
-		var fronds := rig.find_child("Fronds", true, false) as Node3D
-		if fronds:
-			fronds.visible = not regional
 	_marked = false
 	_livery = livery
 	_identity = identity
@@ -235,8 +232,15 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 		HIDE_KIT.apply(rig, kind, "")
 	else:
 		HIDE_KIT.apply(rig, kind, "" if guardian else _livery, style)
+	if kind == "slime":
+		kiln_shell = rig.find_child("E*_Beast_Kiln", true, false) as MeshInstance3D
+		var fronds := rig.find_child("Fronds", true, false) as Node3D
+		if fronds:
+			fronds.visible = not regional and not kiln_shell
 	if hostile:
 		anchor_height = HEIGHTS[kind] * rig.scale.y
+		if kiln_shell:
+			anchor_height += .48 * rig.scale.y
 		# Keep cast labels above added antlers, pipes and forge chimneys.
 		var extra: float = (
 			{

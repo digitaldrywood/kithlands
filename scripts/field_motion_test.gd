@@ -62,6 +62,7 @@ func run() -> void:
 		check(not HideKit.variants.has("boss"), "rescue loaded sovereigns")
 		check(not HideKit.variants.has("Ed6e7f4"), "rescue loaded coats")
 	_check_coats()
+	_check_quarries()
 	var job = actor.bones.job
 	var site := {"kind": "gather", "x": 1.8, "z": 0.}
 	# The server has stopped at the node while the client is still catching up.
@@ -263,6 +264,45 @@ func _crownwater() -> void:
 
 # Vesper and the Pale Runner share the same base coat. Their equipment must
 # stay distinct, including when the party encounters Vesper first.
+func _check_quarries() -> void:
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
+	var kinds := {}
+	for source in ["field_world", "field_wilderness"]:
+		var world = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join(source + ".json")))
+		for patrol in world.patrols:
+			kinds[patrol.id] = patrol.kind
+	var hunts = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_hunts.json")))
+	for target in hunts.targets:
+		var foe := Actor.new()
+		root.add_child(foe)
+		foe.set_process(false)
+		var kind: String = kinds[target.id]
+		foe.spawn({"id": target.id, "kind": kind, "x": 0., "z": 0.}, true)
+		var key: String = "E" + target.livery
+		for cycle in 2:
+			foe._coat(target.livery, kind)
+			var pieces := foe.rig.find_children(key + "_*", "MeshInstance3D", true, false)
+			check(not pieces.is_empty() and pieces.size() == HideKit.variants.get(key, []).size(), "missing quarry detail " + key)
+			if kind == "slime":
+				check(foe.kiln_shell != null and not foe.rig.find_child("Fronds", true, false).visible, "kiln crest")
+				if foe.kiln_shell:
+					foe.motion = 1.
+					for i in 45:
+						foe._creature.advance(foe, Vector3(.04, 0, 0), .016, sin(i * PI / 45.), .12)
+						check(foe.kiln_shell.global_basis.get_scale().is_equal_approx(Vector3.ONE), "kiln wall flexes")
+					foe.loot_id = "test"
+					for i in 45:
+						foe._creature.fall(foe, .016)
+					check(foe.kiln_shell.global_basis.get_scale().is_equal_approx(Vector3.ONE), "collapsed kiln wall flexes")
+					foe.loot_id = ""
+					foe._creature.revive(foe.rig, foe._rest_scale)
+			foe._coat("", kind)
+			check(foe.rig.find_children(key + "_*", "MeshInstance3D", true, false).is_empty(), "patrol retained quarry gear")
+			if kind == "slime":
+				check(foe.kiln_shell == null and foe.rig.find_child("Fronds", true, false).visible, "missing patrol fronds")
+		foe.free()
+
+
 func _check_coats() -> void:
 	var order := ["wolf", "warden_hound"]
 	if "--boss-first" in OS.get_cmdline_user_args():
