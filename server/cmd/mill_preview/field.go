@@ -845,13 +845,25 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 	if f.near(site) {
 		return false
 	}
-	if site.questSite() || f.investigationAt(id) != nil || f.Marks["inspect:"+id] > 0 || site.Kind == "recruit" && f.lockReady() && f.Progress.Size < 3 {
+	if site.questSite() || f.activeQuestChest(site) || f.investigationAt(id) != nil || f.Marks["inspect:"+id] > 0 || site.Kind == "recruit" && f.lockReady() && f.Progress.Size < 3 {
 		return true
 	}
 	var journal fieldFrame
 	f.questRows(&journal)
 	for _, row := range journal.Quests {
 		if row.Action == action {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) activeQuestChest(site fieldSite) bool {
+	if site.Kind != "chest" {
+		return false
+	}
+	for _, q := range f.questBook {
+		if slices.Contains(q.Chests, site.ID) && f.hostStatus(q) == "active" {
 			return true
 		}
 	}
@@ -872,7 +884,7 @@ func (f *fieldSession) useSite(id string) {
 	}
 	for _, s := range f.world.Sites {
 		if s.ID == id {
-			if (s.Kind == "ceremony" || s.Kind == "ferry" || f.Marks["inspect:"+id] > 0) && !f.near(s) {
+			if (s.Kind == "ceremony" || s.Kind == "ferry" || f.activeQuestChest(s) || f.Marks["inspect:"+id] > 0) && !f.near(s) {
 				f.Progress.Message = "Move closer to interact."
 				return
 			}

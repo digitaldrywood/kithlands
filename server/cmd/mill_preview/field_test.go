@@ -221,6 +221,34 @@ func TestRemoteQuestAction(t *testing.T) {
 	}
 }
 
+func TestRemoteQuestChests(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("hermit").point)
+	if !f.questAction("quest:accept:cache") {
+		t.Fatal("missing watch chest offer")
+	}
+	for _, id := range []string{"abbey", "cache", "altar", "crown", "strongbox", "reliquary"} {
+		site := f.place(id)
+		action := "use:" + id
+		f.warp(site.point.add(point{X: 2.5}))
+		if !f.remoteQuestAction(action) {
+			t.Fatal("remote quest chest allowed", id)
+		}
+		f.useSite(id)
+		if f.pending != "" || len(f.path) != 0 {
+			t.Fatal("remote quest chest started travel", id)
+		}
+		f.warp(site.point)
+		if f.remoteQuestAction(action) {
+			t.Fatal("local quest chest blocked", id)
+		}
+		f.useSite(id)
+		if f.pending != id || len(f.path) != 0 {
+			t.Fatal("local quest chest requires movement", id)
+		}
+	}
+}
+
 func TestQuestSiteReach(t *testing.T) {
 	f := fresh(t)
 	for _, site := range f.world.Sites {
