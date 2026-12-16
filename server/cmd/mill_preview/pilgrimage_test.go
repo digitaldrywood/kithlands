@@ -778,6 +778,11 @@ func (p *pilgrimage) returnVoyage(tier int) {
 					p.fail("missing sentinel")
 				}
 				p.checkpoint(fmt.Sprintf("Voyage %d in combat", tier+1))
+				if tier == 1 && os.Getenv("KITHLANDS_SPAN_REPLAY") == "1" {
+					for _, formation := range []string{"column", "wedge", "spread"} {
+						p.replayWarnings(boss, formation, true)
+					}
+				}
 				if restored := p.f.foe(boss); restored == nil || restored.HP != enemy.HP || restored.MaxHP != enemy.MaxHP {
 					p.fail("sentinel reset")
 				}

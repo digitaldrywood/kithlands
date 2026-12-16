@@ -482,6 +482,8 @@ Watch the caster’s party frame. A gold progress bar replaces that hero’s man
 
 Enable **Dodge blasts** for a companion in **T → Party orders**. When a circle blocks the way to a safe destination, a mobile companion can skirt it to intercept an enemy or rejoin formation. **Hold** keeps the companion in place even during a warning. You control your own hero’s movement.
 
+At Ilyra’s span in High Water, press Shift+F until the party reads Spread. Compare [Column](proofs/expedition-ilyra-P42a6qdZ/web-column.webp) with [Spread](proofs/expedition-ilyra-P42a6qdZ/web-spread.webp). In Column, the same note can catch both ranged companions. Interrupt the cast or guard before the warning ends. The last refrain gives you only 1.8 seconds.
+
 Try changing from a tank to a healer during a warning circle. Let the tank interrupt while you heal, then switch back. Spread the party before a late guardian hits two heroes at once. If that happens, an Aftershock targets a distant ally. Move clear or interrupt its second warning.
 
 With a full party and signature abilities, an unguarded primary blast from a multi-phase guardian of level eight or higher [reduces incoming healing](proofs/expedition-wounds-xnB84o82/README.md) by 30% for four seconds. Check the red health bar and the timer beside the hero’s name. The next danger countdown takes priority if you need to move again. Guarding prevents a new wound, but it still counts as a hit for the second circle.

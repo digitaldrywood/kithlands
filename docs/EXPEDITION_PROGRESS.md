@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · High Water at Ilyra's span
+
+The first knockdown on both companion routes came when Rook and Mira stood together. On Mac, Shift+F moved the party from [Column](proofs/expedition-ilyra-P42a6qdZ/mac-column.webp) into [Spread](proofs/expedition-ilyra-P42a6qdZ/mac-spread.webp). Chrome showed the same [starting formation](proofs/expedition-ilyra-P42a6qdZ/web-column.webp) and [separation](proofs/expedition-ilyra-P42a6qdZ/web-spread.webp). Both checks used a copy of the seed 2048 in-combat checkpoint.
+
+[48 simulated fights](proofs/expedition-ilyra-P42a6qdZ/timing.csv) started from the High Water checkpoint on each seed. The party spent one tick selecting a formation and kept the same 900 ms attack cadence. On each warning the driver either ignored it or tried the highlighted counter once after the stated delay. In Column, six fights had knockdowns and four ended in a wipe. Wedge had four fights with knockdowns and no wipes. Spread had no knockdowns. Every formation survived without a knockdown when the counter check happened in the first 1.5 seconds. These measurements cover one trio with scripted inputs.
+
+From server/cmd/mill_preview, ran KITHLANDS_SPAN_REPLAY=1 KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=2048/bonds go test . -run '^TestPilgrimage$' -count=1 -v -timeout 45m and repeated with 9107/bonds-alt. Both campaigns finished. The original Archivist trial also passed with KITHLANDS_WARNING_DELAYS=single KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=2048/profiles-archivist. Ran go vet . and go test . -run '^Test(WarningClock|WarningExpired|AftershockDelay)$' -count=1.
+
 ## December 16 · Local recruitment and quest travel
 
 The recruitment simulation now checks the same distance rule as the live server before sending each interaction. All 38 recruits walked up to ten objectives each, returned to camp and rejoined after a reload. The same 38 choices finished from empty founder slots. Neither set recorded a knockdown.

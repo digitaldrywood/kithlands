@@ -87,6 +87,13 @@ func rotationWithoutCounters(v fieldFrame) string {
 
 // KITHLANDS_WARNING_DELAYS=1 KITHLANDS_PILGRIMAGE=2048/profiles-archivist,9107/profiles-archivist go test . -run '^TestPilgrimage$' -count=1 -v
 func (p *pilgrimage) warningDelays(single bool) {
+	p.replayWarnings("cf_boss", "", single)
+}
+
+func (p *pilgrimage) replayWarnings(boss, formation string, single bool) {
+	if formation != "" {
+		p.t.Logf("Boss %s, formation %s", boss, formation)
+	}
 	if single {
 		p.t.Log("SINGLE seed,team,delay_ms,warnings,no_hint,interrupts,guards,during_cast,damage,low_pct,downs,wipes,won")
 	} else {
@@ -103,9 +110,15 @@ func (p *pilgrimage) warningDelays(single bool) {
 			p.t.Fatal("unmatched warning replay")
 		}
 		c := campaign{t: p.t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
+		if formation != "" {
+			c.input(fieldCommand{Formation: formation})
+			if c.v.Formation != formation {
+				c.fail("formation change failed")
+			}
+		}
 		w := warningClock{delay: delay, single: single}
 		interrupts, guards, overlapping := 0, 0, 0
-		for c.ticks < 3600 && c.wipes == 0 && f.foe("cf_boss") != nil {
+		for c.ticks < 3600 && c.wipes == 0 && f.foe(boss) != nil {
 			action := w.counter(c.v, c.ticks)
 			if action != "" && c.v.Remaining > 0 {
 				overlapping++
@@ -124,7 +137,7 @@ func (p *pilgrimage) warningDelays(single bool) {
 			}
 			c.tick(action)
 		}
-		won := c.wipes == 0 && f.Rescue.Secured["cf_boss"]
+		won := c.wipes == 0 && f.Rescue.Secured[boss]
 		if single {
 			p.t.Logf("SINGLE %d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%t", f.Seed, strings.Join(f.Lineup[:], "-"), delay*100, w.warnings, w.unavailable, interrupts, guards, overlapping, c.guardianDamage, c.low, c.downs, c.wipes, won)
 		} else {
