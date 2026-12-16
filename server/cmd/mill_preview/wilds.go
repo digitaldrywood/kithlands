@@ -327,11 +327,16 @@ func (f *fieldSession) supplyTarget(r wildRegion, e *foeState) *wildStep {
 	return step
 }
 
-func (f *fieldSession) recoverSupply(e *foeState, pile *lootPile) {
+func (f *fieldSession) recoverSupply(e *foeState, pile *lootPile) bool {
 	for _, r := range f.wild.Regions {
 		step := f.supplyTarget(r, e)
 		if step == nil {
 			continue
+		}
+		show := !f.HideObjective
+		if f.Pinned == r.Hunt.Host {
+			count, goal := f.huntQuota(r, e)
+			show = show && count >= goal
 		}
 		key := "recovery:" + step.Site
 		f.questItem(key, 1)
@@ -340,9 +345,12 @@ func (f *fieldSession) recoverSupply(e *foeState, pile *lootPile) {
 			item := f.lootMaterial(step.Item, 1)
 			pile.Items = append(pile.Items, item)
 			f.Progress.Message += " • " + item.Name
+		} else if show {
+			f.Progress.Message += fmt.Sprintf(" • Recover %s %d/%d", f.material(step.Item).Name, f.Marks[key], step.Recovery)
 		}
-		return
+		return show
 	}
+	return false
 }
 
 func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, string) {
@@ -639,7 +647,7 @@ func (f *fieldSession) huntQuota(r wildRegion, e *foeState) (int, int) {
 	return 0, 0
 }
 
-func (f *fieldSession) wildHuntKill(e *foeState) {
+func (f *fieldSession) wildHuntKill(e *foeState) string {
 	for _, r := range f.wild.Regions {
 		count, goal := f.huntQuota(r, e)
 		if count >= goal {
@@ -649,12 +657,16 @@ func (f *fieldSession) wildHuntKill(e *foeState) {
 		key := "hunt:" + h.Host
 		f.Marks[key+":"+e.Kind]++
 		f.questItem(key, 1)
-		f.Progress.Message += " • " + f.huntObjective(h)
-		if f.Marks[key] == h.Goal {
-			f.Progress.Message += " • Return to " + f.place(h.Host).Name
+		if f.HideObjective {
+			return ""
 		}
-		return
+		notice := f.huntObjective(h)
+		if f.Marks[key] == h.Goal {
+			notice += " • Return to " + f.place(h.Host).Name
+		}
+		return notice
 	}
+	return ""
 }
 
 func (f *fieldSession) huntingGround(h wildHunt, counts []int) (fieldSite, string) {

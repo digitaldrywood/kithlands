@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Shared patrol credit
+
+A single Brine Wolf can advance both Night of the Lanterns and Before the nets go out. With the [supply quest pinned](proofs/expedition-candlefen-E1r8XyKd/route.webp), the notice shows one of two patrols toward a night reed. With the [hunt pinned](proofs/expedition-candlefen-E1r8XyKd/hunt.webp), it shows both species. With [tracking hidden](proofs/expedition-candlefen-E1r8XyKd/hidden.webp), the player still sees XP and loot. Belfry verse and boss notices now preserve the kill reward and honor hidden tracking too.
+
+Inspected these three fights in isolated headless Chrome profiles using a level six party near Candlefen’s level two patrol. TestWildSharedPatrolNotice, TestWildDistrictHunts and TestBellKillTracking failed on a640c9b3 and passed with the fix. The targeted Go run covered the four districts, both Bell routes, manual pickup, legacy hunts and the earlier keepsake change. Also ran go vet ./cmd/mill_preview, make balance-sim and headless field_notice_test.gd. The full make test run passed at a640c9b3. Native visual checks remain pending.
+
 ## December 16 · Keeping companion gifts
 
 All nine companion finales offer two keepsake choices. An ordinary charm with the same stats could put the chosen keepsake on the merchant’s surplus list. Bulk sale and salvage now skip the gift. Individual [sale review](proofs/expedition-candlefen-E1r8XyKd/sale.webp) and salvage still work and warn that the reward is unique. The rule uses the same names as save restoration, so existing gifts qualify.

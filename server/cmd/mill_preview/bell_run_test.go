@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -151,6 +152,32 @@ func TestBellSentryWaitsForAnswer(t *testing.T) {
 				t.Fatal("sentry did not resume patrol after tuning")
 			}
 		})
+	}
+}
+
+func TestBellKillTracking(t *testing.T) {
+	for _, tracking := range []string{"on", "off"} {
+		f := diverCrew(t)
+		f.Replay = &bellRun{}
+		f.journalAction("tracking:" + tracking)
+		check := func(id string) {
+			t.Helper()
+			f.Progress.Message = "Victory • +2 XP"
+			f.bellKill(id)
+			msg := f.Progress.Message
+			if !strings.HasPrefix(msg, "Victory • +2 XP") || strings.Contains(msg, f.bellTask().Objective) != (tracking == "on") {
+				t.Fatal(tracking, id, msg)
+			}
+		}
+		check(f.reprise.Verses[0].Guard)
+		if !f.Replay.Found[0] {
+			t.Fatal("missing verse")
+		}
+		f.Replay.Tuned = true
+		check(f.reprise.Boss)
+		if !f.Replay.Ready {
+			t.Fatal("lost boss credit")
+		}
 	}
 }
 

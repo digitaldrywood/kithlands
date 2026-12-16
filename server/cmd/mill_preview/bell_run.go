@@ -221,7 +221,9 @@ func (f *fieldSession) bellKill(id string) {
 		for i, v := range p.Verses {
 			if id == v.Guard && !r.Found[i] {
 				r.Found[i] = true
-				f.Progress.Message = v.Name + " verse · " + f.bellTask().Objective
+				if !f.HideObjective {
+					f.Progress.Message += " • " + v.Name + " verse · " + f.bellTask().Objective
+				}
 			}
 		}
 		return
@@ -231,7 +233,9 @@ func (f *fieldSession) bellKill(id string) {
 	}
 	r.Ready = true
 	f.dirty = true
-	f.Progress.Message = f.bellTask().Objective + " · " + p.Lift.Name
+	if !f.HideObjective {
+		f.Progress.Message += " • " + f.bellTask().Objective + " · " + p.Lift.Name
+	}
 }
 
 func (f *fieldSession) claimBell() {

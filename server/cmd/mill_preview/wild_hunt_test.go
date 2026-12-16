@@ -146,7 +146,16 @@ func TestWildDistrictHunts(t *testing.T) {
 				f.warp(e.point)
 				e.HP = e.MaxHP
 				e.Respawn = 0
+				hide := n == 0 || n == h.Goal-1
+				if hide {
+					f.journalAction("tracking:off")
+				} else {
+					f.journalAction("tracking:on")
+				}
 				f.hit(e, 0, e.HP, "link")
+				if msg := f.Progress.Message; msg == "" || strings.Contains(msg, f.huntObjective(h)) == hide || hide && strings.Contains(msg, "Return to ") {
+					t.Fatal("incorrect hunt notification", n, hide, msg)
+				}
 				f.hit(e, 0, e.MaxHP, "link")
 				if n == 1 {
 					reload()
@@ -155,6 +164,7 @@ func TestWildDistrictHunts(t *testing.T) {
 					t.Fatal("credit lost or duplicated", n, f.Marks[key])
 				}
 			}
+			f.journalAction("tracking:on")
 			f.wildHuntKill(e)
 			f.wildSite(host)
 			f.reply(complete)
@@ -183,6 +193,58 @@ func TestWildDistrictHunts(t *testing.T) {
 				t.Fatal("incorrect payout", f.Progress.Message, f.Gold, gold, f.Progress.XP, xp, len(f.Equipment), gear)
 			}
 		})
+	}
+}
+
+func TestWildSharedPatrolNotice(t *testing.T) {
+	for _, r := range fresh(t).wild.Regions {
+		for i, step := range r.Steps {
+			if step.Item == "" {
+				continue
+			}
+			h := r.Hunt
+			for _, pin := range []string{r.ID, h.Host, "", "hidden"} {
+				t.Run(step.Site+"/"+pin, func(t *testing.T) {
+					f := fresh(t)
+					f.AutoLoot = false
+					f.questItem("route:"+r.ID, i)
+					f.questItem(h.Host, 1)
+					f.Pinned = pin
+					if pin == "hidden" {
+						f.journalAction("tracking:off")
+					}
+					for j := range step.Recovery {
+						e := f.foe(h.Patrols[j])
+						f.warp(e.point)
+						preview := f.focusCredit(e)
+						f.hit(e, 0, e.HP+100, "attack")
+						msg := f.Progress.Message
+						if f.Marks["hunt:"+h.Host] != j+1 || !strings.Contains(msg, "XP") {
+							t.Fatal("lost kill", msg)
+						}
+						hunt := strings.Contains(msg, f.huntObjective(h))
+						supply := strings.Contains(msg, "Recover ")
+						switch pin {
+						case "hidden":
+							if preview != nil || hunt || supply {
+								t.Fatal("hidden objective leaked", preview, msg)
+							}
+						case h.Host:
+							if preview == nil || preview.Name != h.Title || !hunt || supply {
+								t.Fatal("hunt not prioritized", preview, msg)
+							}
+						default:
+							if preview == nil || preview.Count != j || preview.Goal != step.Recovery || hunt || supply != (j+1 < step.Recovery) {
+								t.Fatal("recovery mismatch", preview, msg)
+							}
+						}
+						if j+1 == step.Recovery && (f.lostSupply(r, step.Item) == nil || !strings.Contains(msg, f.material(step.Item).Name)) {
+							t.Fatal("lost supply drop", msg)
+						}
+					}
+				})
+			}
+		}
 	}
 }
 

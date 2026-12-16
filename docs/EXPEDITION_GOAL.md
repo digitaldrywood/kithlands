@@ -143,6 +143,7 @@ it complete.
 - [x] Verify first [homecoming rewards](EXPEDITION_PROGRESS.md#december-16--first-homecoming) on all 38 founder routes and [champion loot](EXPEDITION_PROGRESS.md#december-16--champion-pouches-after-reinforcements) across all nine contract regions.
 - [x] Show the exact heirloom and stat changes at [homecoming](EXPEDITION_PROGRESS.md#december-16--return-to-camp), keep Escape reversible and let the first movement input work on return.
 - [x] Match the [first Vale offer](EXPEDITION_PROGRESS.md#december-16--first-vale-leads) in the tracker and at the quest giver after returning from a level 2 starter story.
+- [x] Match district kill messages to the [pinned supply quest or hunt](EXPEDITION_PROGRESS.md#december-16--shared-patrol-credit). Preserve credit, XP and loot with tracking hidden.
 - [x] Show [local kill credit](EXPEDITION_PROGRESS.md#december-16--patrol-credit-after-combat) for split patrols, respect hidden tracking and direct players to the remaining ground or the quest giver.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
