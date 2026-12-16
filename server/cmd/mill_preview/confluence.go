@@ -30,6 +30,7 @@ type rescuePlan struct {
 	Stages      []frontierStep
 }
 type rescueState struct {
+	Booked    bool
 	Ready     bool
 	Follower  crewPlace
 	Reckoning bool
@@ -40,6 +41,10 @@ type rescueState struct {
 	Secured   map[string]bool
 }
 type rescueView struct {
+	Level          int       `json:"level"`
+	Offer          bool      `json:"offer"`
+	Accepted       bool      `json:"accepted"`
+	Cancel         string    `json:"cancel,omitempty"`
 	Crew           *crewDuty `json:"crew,omitempty"`
 	NextExpedition bool      `json:"next_expedition,omitempty"`
 	Active         bool      `json:"active"`
@@ -157,6 +162,20 @@ func (f *fieldSession) deployFrontier() {
 		e.point = f.world.Patrols[i].point
 	}
 }
+func (f *fieldSession) unstartedTrip() string {
+	r := f.Rescue
+	if r.Active || r.Reckoning {
+		return ""
+	}
+	if r.Index == 0 && r.Secured == nil {
+		return "rescue"
+	}
+	if r.Index == f.rescue.Boundary {
+		return "voyage"
+	}
+	return ""
+}
+
 func (f *fieldSession) frontierAction(action string) {
 	if strings.HasPrefix(action, "frontier:crew:") {
 		f.directCrew(action)
@@ -172,6 +191,23 @@ func (f *fieldSession) frontierAction(action string) {
 		f.exitFrontier()
 		return
 	}
+	trip := f.unstartedTrip()
+	if trip != "" {
+		if action == "frontier:cancel:"+trip && f.Rescue.Booked {
+			f.Rescue.Booked = false
+			f.dirty = true
+			f.Progress.Message = "Trip cancelled. You can accept it again at camp."
+			return
+		}
+		if !f.Rescue.Booked {
+			if action == "frontier:accept:"+trip && f.frontierAvailable() && f.canSwap() {
+				f.Rescue.Booked = true
+				f.dirty = true
+				f.Progress.Message = "Quest accepted. Depart from the Rescue tab when ready."
+			}
+			return
+		}
+	}
 	if action == "frontier:reckoning" && f.beginReturn() {
 		action = "frontier:go"
 	} else if f.Rescue.Index >= f.rescue.Boundary {
@@ -185,7 +221,9 @@ func (f *fieldSession) frontierAction(action string) {
 	if f.Rescue.Secured == nil {
 		f.Rescue.Secured = map[string]bool{}
 	}
+	f.Rescue.Booked = false
 	f.Rescue.Active = true
+	f.dirty = true
 	f.resetActions()
 	f.warp(f.place(f.frontierCheckpoint()).point)
 	f.deployFrontier()
@@ -424,6 +462,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 	plan := f.rescue
 	s := f.frontierStage()
 	r := rescueView{
+		Level:  10,
 		Active: f.Rescue.Active, Available: f.frontierAvailable(), Done: s.ID == "",
 		Stage: min(len(plan.Stages), f.Rescue.Index+1), Name: plan.Name,
 		Description: plan.Intro, Objective: s.Objective, Reward: fmt.Sprintf("%s • +1 mana/sec • %d XP • %d gold", plan.Reward.Name, f.questXP(10, plan.XP), plan.Gold),
@@ -477,13 +516,25 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		r.Objective = "Defeat the Belfry Queen and assemble three heroes."
 	case f.canSwap():
 		r.Action = "frontier:go"
-		r.Label = "Begin rescue"
+		r.Label = "Depart for Crownwater"
 		if f.Rescue.Index > 0 {
 			r.Label = "Resume rescue"
 		}
 	default:
 		r.Action = "use:camp"
 		r.Label = "Return to camp"
+	}
+	trip := f.unstartedTrip()
+	r.Accepted = trip == "" || f.Rescue.Booked
+	if r.Available && !r.Accepted {
+		r.Offer = true
+		if f.canSwap() {
+			r.Action = "frontier:accept:" + trip
+			r.Label = "Accept quest"
+		}
+	}
+	if f.Rescue.Booked {
+		r.Cancel = "frontier:cancel:" + trip
 	}
 	v.Frontier = r
 }

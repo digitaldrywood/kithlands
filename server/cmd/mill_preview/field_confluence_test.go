@@ -9,11 +9,24 @@ import (
 func (c *campaign) rescue() {
 	c.t.Helper()
 	c.visit("camp")
-	c.turn("frontier:go")
+	c.startFrontier("frontier:accept:rescue", "frontier:go")
 	if !c.v.Frontier.Active {
 		c.fail("Confluence start")
 	}
 	c.rescueRoute(false)
+}
+
+func (c *campaign) startFrontier(offer, departure string) {
+	c.t.Helper()
+	if c.v.Frontier.Action != offer {
+		c.fail("missing frontier offer " + offer)
+	}
+	at := c.f.anchor()
+	c.input(fieldCommand{Action: offer})
+	if c.f.Rescue.Active || c.f.anchor() != at || c.v.Frontier.Action != departure {
+		c.fail("acceptance should unlock departure at camp")
+	}
+	c.turn(c.v.Frontier.Action)
 }
 
 func (c *campaign) followFrontier() {
@@ -83,7 +96,15 @@ func TestFieldConfluenceGate(t *testing.T) {
 	f.Progress.Wins = 1
 	f.Progress.BossWins = 1
 	f.awardXP(1100)
-	v := pulse(f, fieldCommand{Action: "frontier:go"})
+	offer := pulse(f, fieldCommand{Action: "frontier:go"})
+	if f.Rescue.Active || offer.Frontier.Action != "frontier:accept:rescue" {
+		t.Fatal("entered rescue without accepting")
+	}
+	accepted := pulse(f, fieldCommand{Action: offer.Frontier.Action})
+	if f.Rescue.Active || accepted.Frontier.Action != "frontier:go" {
+		t.Fatal("rescue acceptance should leave party at camp")
+	}
+	v := pulse(f, fieldCommand{Action: accepted.Frontier.Action})
 	if !v.Frontier.Active || v.Story.ID != "confluence" || !slices.Contains(v.Available, "cf00") {
 		t.Fatal(v.Frontier)
 	}
@@ -180,6 +201,7 @@ func resumeStations(t *testing.T, proactive, recovery bool) {
 	f.awardXP(f.rules.Levels[9])
 	// This fixture enters without upgraded equipment. Fan out to avoid
 	// shared blasts and keep that order while reloading each station.
+	pulse(f, fieldCommand{Action: "frontier:accept:rescue"})
 	v := pulse(f, fieldCommand{Action: "frontier:go", Formation: "spread"})
 	c := campaign{t: t, f: f, v: v, low: 100}
 

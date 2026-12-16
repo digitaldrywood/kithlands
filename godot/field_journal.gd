@@ -289,7 +289,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if e.get("expedition"):
 		_expedition(book, e, lines)
-		if e.active or not e.available:
+		if e.active or not e.available or e.get("cancel", ""):
 			return
 	else:
 		_objective(e, lines)
@@ -369,6 +369,8 @@ static func _duty(e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
+	if e.get("cancel", ""):
+		lines.append("[color=#8de0b2]Accepted   ·   Depart from camp with three heroes.[/color]")
 	lines.append("[color=#f3ce87]" + e.objective + "[/color]")
 	if e.get("escort", ""):
 		lines.append(
@@ -392,7 +394,9 @@ static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
 			places.append(book.site_names.get(id, id))
 		lines.append(field.capitalize() + "    " + ", ".join(places))
 	objective_action(book, e)
-	if e.active and e.action != "frontier:leave":
+	if e.get("cancel", ""):
+		book._alternate(e.cancel, "Cancel trip")
+	elif e.active and e.action != "frontier:leave":
 		book._leave_mission()
 
 

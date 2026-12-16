@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Leave camp when ready
+
+[Crownwater Rescue on Mac and Second Tide in Chrome](proofs/expedition-departure-k0lg3MCy/rescue.webp) show acceptance, cancellation, a second acceptance and departure from prepared camp saves. [The Journal on Mac](proofs/expedition-departure-k0lg3MCy/journal.webp) shows the voyage under Offers and then Active. The first Mac check caught Pin quest replacing Cancel trip. The journal test now protects that second button.
+
+TestFrontierBooking and TestFrontierResumeWithoutBooking cover eligibility, commands from outside camp, pending saves, stale actions and earlier checkpoints. The field suite passed 591 tests with 20 optional skips. A separate seed 2048 grand pilgrimage completed the rescue, three voyages and 45 save checkpoints. Fourteen older solo saves loaded and nine distinct archived starts returned to camp. Go vet, build, non-field packages, balance simulation and the journal checks passed. The served executable, shared files and web pack matched the staged build.
+
 ## December 15 · Return to your guide
 
 [Rook chooses a route in Ashfall Orchard](proofs/expedition-guides-KbDpFpME/choice.webp). [Bren on Mac and Sela in Chrome](proofs/expedition-guides-KbDpFpME/rewards.webp) show the final offer, dismissal without payment and confirmation. Screen checks used prepared saves. All nine guides now pay a base 8 XP at quest level one, 12 gold and three supplies after confirmation. The final stop pauses the timer. Saving or pausing there leaves the payment available.

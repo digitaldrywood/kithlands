@@ -180,15 +180,13 @@ New gold appears briefly on the bag above your total.
    listed trade level and station. Trade with Bram.
    Talk to Warden Elin west of the mill for the village story.
 6. Enter the Sunken Vault through the mine with a full company, equipment and potions. Follow the [gold sun to Dawn and the blue crescent to Dusk](proofs/expedition-inlays-xHCHBxWk/doors.webp). Ring both bells and return to the Silent Door to enter the Belfry. A green coffer marks a treasure wing. Dimmed rooms on the map require a transfer before you can walk there. Track a completed bell or Queen quest to find the way back to the mine. In Amber Court, press M to check the lamps. Walk to each tree and press F to turn it. The map shows which lamps are lit.
-7. After the Queen, return to camp with all three roles. Press J and choose
-   Crownwater Rescue. Track the signals, escort three crews, recover parts
-   and repair the bridge. Defeat both wardens to break the Archivist’s shield.
+7. After the Queen, return to camp with three heroes. Press J and open Rescue. Choose Accept quest to add Crownwater Rescue to Active. You can save, cancel the trip or change your party before choosing Depart for Crownwater. Track the signals, escort three crews, recover parts and repair the bridge. Defeat both wardens to break the Archivist’s shield.
    On escort legs open J before the patrol notices you. Your crew reduces
    damage to allies within six metres and in sight. You can switch to hauling
    supplies instead. Orders lock on engagement and persist through reloads.
    Bring the crew within five metres of the destination to complete the leg.
    Craft the reefglass compass at the archive for permanent mana recovery. At the Return beacon, press F to [claim the rescue reward and return to camp](proofs/expedition-tide-HYoS3hZx/beacon.webp).
-8. On each return voyage, finish at Saltwind landing. [Compare the three rings](proofs/expedition-tide-HYoS3hZx/rings.webp) and pick one with 1–3 or by tapping its row. Check the role and stats because the order changes. Confirm to collect the ring, gold and XP and return to camp. Farewell leaves the reward waiting at the landing, even after saving and quitting.
+8. Accept each new return voyage from the Rescue tab and choose Depart when ready. A trip already underway resumes at its checkpoint without a second acceptance. Finish at Saltwind landing. [Compare the three rings](proofs/expedition-tide-HYoS3hZx/rings.webp) and pick one with 1–3 or by tapping its row. Check the role and stats because the order changes. Confirm to collect the ring, gold and XP and return to camp. Farewell leaves the reward waiting at the landing, even after saving and quitting.
 
 Use L for the Almanac. Review the local forecast, wait for a time of day
 when safe, and record wildlife. The outdoor light override changes the view

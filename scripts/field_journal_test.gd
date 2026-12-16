@@ -19,12 +19,24 @@ class Tracker:
 class Page:
 	var state := {}
 	var action := ""
+	var alternate := ""
+
+	func _alternate(id: String, _label: String) -> void:
+		alternate = id
 
 	func _action(id: String, _label: String) -> void:
 		action = id
 
 
 func _check_tracking() -> void:
+	var accepted := Page.new()
+	Journal.describe(accepted, {
+		"id": "confluence", "expedition": true, "available": true, "active": false,
+		"done": false, "action": "frontier:go", "label": "Depart for Crownwater",
+		"objective": "Read the call", "description": "", "reward": "", "checkpoint": "",
+		"cancel": "frontier:cancel:rescue"
+	}, PackedStringArray())
+	assert(accepted.action == "frontier:go" and accepted.alternate == "frontier:cancel:rescue")
 	assert(Journal.tracker_line({"progress": "Find the keeper", "objective": "Find Fen at Saffron Quay"}) == "Find Fen at Saffron Quay")
 	assert(Journal.tracker_line({"progress": "0 / 3 intakes", "objective": "Gather Silver"}) == "0/3    Gather Silver")
 	assert(Journal.tracker_line({"progress": "2 / 2", "ready": true, "label": "Return to Lio"}) == "2/2    Return to Lio")

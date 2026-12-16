@@ -11,6 +11,7 @@ import (
 func tideWindup(t *testing.T, kind string) (*fieldSession, int) {
 	t.Helper()
 	f := tideParty(t)
+	f.frontierAction("frontier:accept:voyage")
 	f.frontierAction("frontier:reckoning")
 	for ; f.Rescue.Index < len(f.rescue.Stages); f.Rescue.Index++ {
 		stage := f.frontierStage()

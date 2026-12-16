@@ -92,11 +92,11 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 	ready := false
 	path := filepath.Join(t.TempDir(), "voyage.json")
 	for tier := range f.rescue.Return.Tiers {
-		if !c.v.Frontier.Done || !c.v.Frontier.NextExpedition || c.v.Frontier.Action != "frontier:reckoning" {
+		if !c.v.Frontier.Done || !c.v.Frontier.NextExpedition {
 			c.fail("no return voyage")
 		}
 		prize := f.rescue.Return.Rewards[tier]
-		c.turn(c.v.Frontier.Action)
+		c.startFrontier("frontier:accept:voyage", "frontier:reckoning")
 		if !c.f.Rescue.Active || !c.f.Rescue.Reckoning || c.v.Frontier.Stage != 1 {
 			c.fail("did not set out")
 		}
@@ -216,6 +216,11 @@ func TestTideTactics(t *testing.T) {
 		t.Fatal("early voyage")
 	}
 	f = tideParty(t)
+	f.frontierAction("frontier:reckoning")
+	if f.Rescue.Active || f.Rescue.Reckoning {
+		t.Fatal("entered voyage without accepting")
+	}
+	f.frontierAction("frontier:accept:voyage")
 	f.frontierAction("frontier:reckoning")
 	f.Rescue.Index += 3
 	f.deployFrontier()

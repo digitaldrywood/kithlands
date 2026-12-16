@@ -263,6 +263,8 @@ func _perform(alternate: bool) -> void:
 		if page == "craft" and id.begins_with("use:") and items.has(selection):
 			bench_target = id.trim_prefix("use:")
 			planned_recipe = selection
+		if id.begins_with("frontier:accept:") or id.begins_with("frontier:cancel:"):
+			_filter(Journal.Tab.RESCUE)
 		ordered.emit(id)
 		if (
 			id.begins_with("use:")
@@ -270,7 +272,8 @@ func _perform(alternate: bool) -> void:
 			or id.begins_with("story:")
 			or id.begins_with("contract:depart:")
 			or id == "contract:leave"
-			or id.begins_with("frontier:")
+			or id in ["frontier:go", "frontier:reckoning", "frontier:leave"]
+			or id.begins_with("frontier:crew:")
 		):
 			handle_escape()
 
@@ -880,7 +883,7 @@ func _include(record: Dictionary) -> bool:
 			if category == Journal.Tab.DONE:
 				return record.done
 			if category == Journal.Tab.ACTIVE:
-				return not record.done and not record.get("offer") and (not record.get("expedition") or record.get("active"))
+				return not record.done and not record.get("offer") and (not record.get("expedition") or record.get("accepted"))
 			if category == Journal.Tab.OFFERS:
 				return record.get("offer", false) and not record.done
 		"craft":

@@ -729,11 +729,8 @@ func (p *pilgrimage) contracts(round int) {
 
 func (p *pilgrimage) returnVoyage(tier int) {
 	p.visit("camp")
-	if p.v.Frontier.Action != "frontier:reckoning" {
-		p.fail("return unavailable")
-	}
 	p.refit()
-	p.turn(p.v.Frontier.Action)
+	p.startFrontier("frontier:accept:voyage", "frontier:reckoning")
 	resumed := false
 	retried := false
 	for i := 0; i < 1300; i++ {
@@ -1066,7 +1063,7 @@ func TestPilgrimageProfilePacing(t *testing.T) {
 // Change one input at a time after loading the fight from disk.
 func (p *pilgrimage) archivistReplay() {
 	p.visit("camp")
-	p.turn("frontier:go")
+	p.startFrontier("frontier:accept:rescue", "frontier:go")
 	p.rescueRoute(true)
 	if p.f.Target != "cf_boss" || !p.v.Combat {
 		p.fail("did not reach the Archivist")

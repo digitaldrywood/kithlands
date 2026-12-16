@@ -1,0 +1,128 @@
+package main
+
+import (
+	"path/filepath"
+	"testing"
+)
+
+func TestFrontierBooking(t *testing.T) {
+	for _, trip := range []struct {
+		name, depart, other, wrongDeparture string
+	}{
+		{"rescue", "frontier:go", "voyage", "frontier:reckoning"},
+		{"voyage", "frontier:reckoning", "rescue", "frontier:go"},
+	} {
+		t.Run(trip.name, func(t *testing.T) {
+			f := tideParty(t)
+			voyage := trip.name == "voyage"
+			if !voyage {
+				f.Rescue = rescueState{}
+				f.take(f.rescue.Reward.ID, 1)
+			}
+			index, camp := f.Rescue.Index, f.anchor()
+			accept, cancel := "frontier:accept:"+trip.name, "frontier:cancel:"+trip.name
+			stay := func(action string) rescueView {
+				t.Helper()
+				before := f.anchor()
+				v := pulse(f, fieldCommand{Action: action})
+				if f.Rescue.Active || f.Rescue.Reckoning || f.Rescue.Index != index || f.anchor() != before || len(v.Path) != 0 || len(f.path) != 0 || f.pending != "" {
+					t.Fatalf("%q changed the expedition or started travel at %v: %+v", action, before, f.Rescue)
+				}
+				return v.Frontier
+			}
+			preview := func(action, want string) {
+				t.Helper()
+				view := stay(action)
+				wantCancel := ""
+				if want == trip.depart {
+					wantCancel = cancel
+				}
+				if !view.Available || view.Level != 10 || view.Action != want || view.Offer != (want == accept) || view.Accepted != (want == trip.depart) || view.Cancel != wantCancel {
+					t.Fatalf("%q expected %q at camp, got %+v", action, want, view)
+				}
+			}
+			preview("", accept)
+			preview(trip.depart, accept)
+			preview(cancel, accept)
+			preview("frontier:accept:"+trip.other, accept)
+			f.Progress.BossWins = 0
+			if stay(accept).Available {
+				t.Fatal("offered an expedition before defeating the Queen")
+			}
+			f.Progress.BossWins = 1
+			f.Progress.Size = 2
+			if stay(accept).Available {
+				t.Fatal("offered an expedition to a short party")
+			}
+			f.Progress.Size = 3
+			outside := f.place("warden").point
+			f.warp(outside)
+			stay(accept)
+			f.warp(camp)
+			preview("", accept)
+			preview(accept, trip.depart)
+			preview(accept, trip.depart)
+			preview("frontier:cancel:"+trip.other, trip.depart)
+			preview(trip.wrongDeparture, trip.depart)
+			preview(cancel, accept)
+			preview(trip.depart, accept)
+			preview(accept, trip.depart)
+			file := filepath.Join(t.TempDir(), "expedition.json")
+			if err := f.save(file); err != nil {
+				t.Fatal(err)
+			}
+			var err error
+			f, err = testGame(t).newField(fieldShared, file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			preview("", trip.depart)
+			f.warp(outside)
+			if v := stay(trip.depart); !v.Accepted || v.Cancel != cancel {
+				t.Fatal("remote departure lost the booking")
+			}
+			if v := stay(cancel); v.Accepted || v.Cancel != "" {
+				t.Fatal("remote cancellation retained the booking")
+			}
+			f.warp(camp)
+			preview("", accept)
+			preview(accept, trip.depart)
+			f.Progress.BossWins = 0
+			stay(trip.depart)
+			f.Progress.BossWins = 1
+			preview("", trip.depart)
+			pulse(f, fieldCommand{Action: trip.depart})
+			for _, action := range []string{"", accept, cancel, trip.depart} {
+				v := pulse(f, fieldCommand{Action: action})
+				if !f.Rescue.Active || f.Rescue.Booked || f.Rescue.Index != index || f.Rescue.Reckoning != voyage || !f.near(f.place(f.frontierCheckpoint())) || v.Frontier.Offer {
+					t.Fatalf("invalid expedition after departure and %q: %+v", action, f.Rescue)
+				}
+			}
+		})
+	}
+}
+
+func TestFrontierResumeWithoutBooking(t *testing.T) {
+	for _, depart := range []string{"frontier:go", "frontier:reckoning"} {
+		t.Run(depart, func(t *testing.T) {
+			f := tideParty(t)
+			if depart == "frontier:go" {
+				f.Rescue.Index = 1
+				f.take(f.rescue.Reward.ID, 1)
+			} else {
+				f.Rescue.Reckoning = true
+			}
+			index, voyage := f.Rescue.Index, f.Rescue.Reckoning
+			for _, action := range []string{"", "frontier:cancel:rescue", "frontier:cancel:voyage"} {
+				v := pulse(f, fieldCommand{Action: action})
+				if v.Frontier.Offer || !v.Frontier.Accepted || v.Frontier.Cancel != "" || v.Frontier.Action != depart || f.Rescue.Active || f.Rescue.Index != index || f.Rescue.Reckoning != voyage {
+					t.Fatalf("lost suspended expedition after %q: %+v", action, v.Frontier)
+				}
+			}
+			pulse(f, fieldCommand{Action: depart})
+			if !f.Rescue.Active || f.Rescue.Index != index || f.Rescue.Reckoning != voyage || !f.near(f.place(f.frontierCheckpoint())) {
+				t.Fatalf("failed to resume at checkpoint: %+v", f.Rescue)
+			}
+		})
+	}
+}

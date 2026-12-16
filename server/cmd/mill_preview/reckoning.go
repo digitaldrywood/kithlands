@@ -201,7 +201,7 @@ func (f *fieldSession) returnCard(r *rescueView) {
 		r.Label = "Return to camp"
 	default:
 		r.Action = "frontier:reckoning"
-		r.Label = "Begin " + b.TierNames[tier]
+		r.Label = "Depart for " + b.TierNames[tier]
 		if f.Rescue.Reckoning {
 			r.Label = "Resume voyage"
 		}

@@ -56,6 +56,7 @@ it complete.
 - [x] Offer every origin story before progress. Verify the seven opening clues on [Mac](proofs/expedition-openings-vFvPQGdj/native.webp) and [Chrome](proofs/expedition-openings-vFvPQGdj/browser.webp), including dismissal and acceptance.
 - [x] Award [kill XP in contract fights](proofs/expedition-contract-xp-9aogRSzu/rested.webp) using the regional XP curve and rested reserves. Verify patrols and guardians at fixed levels 6, 8 and 10 and keep the turn-in reward separate.
 - [x] Walk all 18 guide routes from the solo spawn. Require [route confirmation](proofs/expedition-guides-KbDpFpME/choice.webp) and [in-person turn-in](proofs/expedition-guides-KbDpFpME/rewards.webp), apply level-one XP and preserve earlier completions.
+- [x] Keep the party at camp during [rescue and return voyage acceptance](proofs/expedition-departure-k0lg3MCy/rescue.webp). Move accepted trips from [Offers to Active](proofs/expedition-departure-k0lg3MCy/journal.webp), remember them on reload and resume existing runs at their checkpoint.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
