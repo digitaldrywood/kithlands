@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · One sprig per patch
+
+On the Long Road, the [wolf's unclaimed sprig](proofs/expedition-sprig-Ersc4Jsx/web-before.webp) carried a quest marker. Pressing F at the plant gave the second sprig, sent the tracker back to Old Tor and [left the wolf's ten gold and Stonecut edge](proofs/expedition-sprig-Ersc4Jsx/web-after.webp) for manual pickup. Matched [before](proofs/expedition-sprig-Ersc4Jsx/mac-before.webp) and [after](proofs/expedition-sprig-Ersc4Jsx/mac-after.webp) on Metal. TestHarvestAfterQuestDrop reproduced the stale drop at Lantern Ruins before the fix. It now covers a mixed pile and a body with only a sprig left. Vale salvage, nettle, loot and memory delivery tests and make balance-sim passed.
+
 ## December 16 · Independent checks for regional XP
 
 TestEveryJournalLevel now compares all 86 journal rewards at each level from 1 to 15 against a separate [quest payout table](https://vanilla-wow-archive.fandom.com/wiki/Experience_point). TestFixedWorldAcrossLevels checks the [gray enemy thresholds](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) for 178 patrols alongside fixed health, power and level. Both passed, as did regional quest difficulty, 14 rare hunts, contract kills and mixed-party rewards. Kithlands uses [fixed regional ranges](https://www.wowhead.com/classic/guide/classic-wow-leveling) with its own base XP amounts and rounds fractional quest XP up to whole points.

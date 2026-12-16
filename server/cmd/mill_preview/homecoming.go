@@ -31,6 +31,9 @@ func (f *fieldSession) collectSource(id, site string) {
 		}
 		for _, s := range q.Sources {
 			if s.Site == site && !f.sourceTaken(q, s) {
+				if id == "" {
+					f.retireSourceDrop(q, s)
+				}
 				f.questItem("picked:"+q.ID+":"+site, 1)
 				f.questItem("delivery:"+q.ID, 1)
 				if !strings.HasSuffix(f.Progress.Message, " · "+s.Name) {
@@ -39,6 +42,21 @@ func (f *fieldSession) collectSource(id, site string) {
 				f.Progress.Message += fmt.Sprintf(" · %d / %d", f.progress(q), q.Goal)
 				return
 			}
+		}
+	}
+}
+
+func (f *fieldSession) retireSourceDrop(q questDef, source questSource) {
+	for i := range f.Drops {
+		p := &f.Drops[i]
+		count := len(p.Items)
+		p.Items = slices.DeleteFunc(p.Items, func(item fieldItem) bool {
+			return item.Delivery == q.ID && item.Source == source.Site
+		})
+		if len(p.Items) != count && len(p.Items) == 0 && p.Gold == 0 {
+			f.unlinkEmptyLoot(p)
+			f.Drops = slices.Delete(f.Drops, i, i+1)
+			return
 		}
 	}
 }

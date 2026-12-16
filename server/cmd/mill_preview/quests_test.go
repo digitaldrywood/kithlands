@@ -258,6 +258,54 @@ func TestNettleHarvest(t *testing.T) {
 	}
 }
 
+func TestHarvestAfterQuestDrop(t *testing.T) {
+	for _, leaveGold := range []bool{true, false} {
+		f := fresh(t)
+		f.AutoLoot = false
+		f.Studies = map[string]heroStudy{}
+		f.schoolAction("learn:Herbalism")
+		f.warp(f.place("hermit").point)
+		if !f.questAction("quest:accept:nettle") {
+			t.Fatal("missing nettle order")
+		}
+		e := f.foe("ruin")
+		f.warp(e.point)
+		f.hit(e, 0, e.HP+100, "attack")
+		if len(f.Drops) != 1 || f.Drops[0].Gold == 0 || f.frame(false).Loot[0].QuestItems["moss"] == "" {
+			t.Fatal("expected quest sprig and gold")
+		}
+		drop := f.Drops[0]
+		if !leaveGold {
+			f.takeLoot(drop.ID + ":gold")
+			for _, item := range drop.Items {
+				if item.Delivery == "" {
+					f.takeLoot(drop.ID + ":" + item.ID)
+				}
+			}
+		}
+		gold := f.Gold
+		site := f.place("moss")
+		f.warp(site.point)
+		if !f.useFacility(site, site.ID) || f.Marks["delivery:nettle"] != 1 || f.Gold != gold {
+			t.Fatal("expected one harvested sprig without looting")
+		}
+		if !leaveGold {
+			if len(f.Drops) != 0 || e.LootID != "" {
+				t.Fatal("empty quest pile still linked", f.Drops)
+			}
+			continue
+		}
+		if len(f.Drops) != 1 || e.LootID != drop.ID || f.Drops[0].Gold != drop.Gold || len(f.Drops[0].Items) != len(drop.Items)-1 || len(f.frame(false).Loot[0].QuestItems) != 0 {
+			t.Fatal("expected only ordinary loot after harvest", f.Drops)
+		}
+		f.warp(drop.point)
+		f.takeLoot(drop.ID + ":all")
+		if f.Gold != gold+drop.Gold || f.Marks["delivery:nettle"] != 1 || e.LootID != "" {
+			t.Fatal("ordinary pickup changed quest credit or left stale loot")
+		}
+	}
+}
+
 func TestValeSalvage(t *testing.T) {
 	for _, id := range []string{"nettle", "wick"} {
 		t.Run(id, func(t *testing.T) {

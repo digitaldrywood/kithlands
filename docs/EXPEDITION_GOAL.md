@@ -48,6 +48,7 @@ it complete.
 - [x] Show [light across the shell font](proofs/expedition-font-FqKmwPj9/metal.webp) after floating the night reed. Verify reload and [manual continuation in Chrome](proofs/expedition-font-FqKmwPj9/web.webp).
 - [x] Tie the [wreck of the Cricket](proofs/expedition-cricket-iSdTeUtf/cricket.webp) to the Pearl Cut clue. Check its lamp, sail and manual continuation on Metal and Chrome.
 - [x] Give night reeds a distinct silhouette beside ordinary rushes. Update the guide illustration and verify [harvesting in Candlefen](proofs/expedition-reedbed-uu1EC8e9/harvest.webp) on Mac and Chrome.
+- [x] Remove [redundant quest sprigs](proofs/expedition-sprig-Ersc4Jsx/mac-after.webp) when the matching patch is harvested. Retain ordinary loot and release empty bodies.
 - [x] Direct trained gatherers to [local patrols while a node regrows](proofs/expedition-regrowth-1V1sQ5D2/tracker.webp). Keep already dropped quest items ahead of both options.
 - [x] Give both Bell Diver routes [time to read the riddle](EXPEDITION_PROGRESS.md#december-16--time-to-read-the-bells) without losing the false note penalty.
 - [x] Keep Lockjaw defeated until the [Sunwash grate opens](proofs/expedition-sluice-979rXfXu/metal.webp), protect old drops, and separate [loot from quest interactions](proofs/expedition-sluice-979rXfXu/touch.webp) on portrait screens.
