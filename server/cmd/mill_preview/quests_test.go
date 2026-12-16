@@ -61,6 +61,133 @@ func TestVillageCommission(t *testing.T) {
 	}
 }
 
+func wickParty(t *testing.T) *fieldSession {
+	t.Helper()
+	f := partyAtLift(t)
+	f.Lock = &lockRun{Phase: "done", Leg: 3, Captains: f.Lineup}
+	f.questItem("done:"+lockQuest, 1)
+	f.questItem("done:manifest", 1)
+	f.warp(f.place("hermit").point)
+	return f
+}
+
+func TestWickHarvest(t *testing.T) {
+	f := wickParty(t)
+	f.Studies = map[string]heroStudy{}
+	f.schoolAction("learn:Herbalism")
+	f.give("moss", 4)
+	if !f.questAction("quest:accept:wick") || f.questAction("quest:wick") {
+		t.Fatal("stockpiled nettle must not complete a new order")
+	}
+	q := f.court.Dock.Homecoming[1]
+	if q.ID != "wick" || q.Goal != 3 || len(q.Sources) != 3 || !f.hasProfession("Herbalism") {
+		t.Fatal("expected three Sunwash sources and an herbalist")
+	}
+	harvest := func(id string, want int) {
+		t.Helper()
+		site := f.place(id)
+		f.warp(site.point)
+		delete(f.Refill, id)
+		if !f.useFacility(site, id) || f.Refill[id] <= f.Elapsed || f.progress(q) != want {
+			t.Fatalf("%s gave %d/%d, wanted %d", id, f.progress(q), q.Goal, want)
+		}
+	}
+	harvest("sun_sage", 0)
+	harvest("sun_moss_basin", 1)
+	harvest("sun_moss_basin", 1)
+	file := filepath.Join(t.TempDir(), "company.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.progress(q) != 1 || f.questDirections(q).To != "sun_moss" {
+		t.Fatal("lost the basin pickup or routed to a finished patch")
+	}
+	harvest("sun_moss_basin", 1)
+	e := f.foe("sun_patrol11")
+	f.warp(e.point)
+	pile := lootPile{point: e.point}
+	f.salvageQuest(e, &pile)
+	if len(pile.Items) != 1 || pile.Items[0].Source != "sun_moss_bend" || pile.Items[0].Delivery != q.ID || f.progress(q) != 1 {
+		t.Fatal("expected unclaimed bend sprig", pile)
+	}
+	f.collect(&pile, "moss")
+	if f.progress(q) != 2 {
+		t.Fatal("missing bend sprig after looting")
+	}
+	harvest("sun_moss_bend", 2)
+	harvest("sun_moss", 3)
+	stash := f.count("moss")
+	f.warp(f.place(q.NPC).point)
+	if stash < 4 || !f.questAction("quest:wick") || f.count("moss") != stash || f.questAction("quest:wick") {
+		t.Fatal("turn-in must consume only quest sprigs, once")
+	}
+}
+
+func TestWickEarlyHunt(t *testing.T) {
+	f := wickParty(t)
+	f.Studies = map[string]heroStudy{}
+	f.AutoLoot = false
+	q := f.court.Dock.Homecoming[1]
+	s := q.Sources[0]
+	e := f.foe(s.Foe)
+	f.warp(e.point)
+	f.hit(e, 0, e.HP+100, "attack")
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("missed Tor's offer")
+	}
+	f.warp(e.point)
+	if got := f.questDirections(q); got.To != s.Site || !strings.Contains(got.Objective, "returns in") || f.progress(q) != 0 {
+		t.Fatal("missing countdown after early exploration", got)
+	}
+	e.HP, e.Respawn = e.MaxHP, 0
+	f.hit(e, 0, e.HP+100, "attack")
+	file := filepath.Join(t.TempDir(), "company.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pile := g.sourcePile(q, s)
+	if pile == nil || g.progress(q) != 0 {
+		t.Fatal("missing unclaimed tip after reload")
+	}
+	g.takeLoot(pile.ID + ":" + q.Item)
+	if g.progress(q) != 1 || strings.Count(g.Progress.Message, s.Name) != 1 {
+		t.Fatal("expected one named pickup", g.Progress.Message)
+	}
+}
+
+func TestWickLegacyOrder(t *testing.T) {
+	f := wickParty(t)
+	f.questItem("accepted:wick", 1)
+	f.give("moss", 2)
+	file := filepath.Join(t.TempDir(), "company.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range g.openBook() {
+		if q.ID == "wick" {
+			if q.Goal != 1 || g.hostStatus(q) != "ready" || !g.questAction("quest:wick") || g.count("moss") != 1 {
+				t.Fatal("existing one-nettle order changed", q)
+			}
+			return
+		}
+	}
+	t.Fatal("lost existing order")
+}
+
 func TestValeSalvage(t *testing.T) {
 	for _, id := range []string{"nettle", "wick"} {
 		t.Run(id, func(t *testing.T) {
@@ -68,10 +195,7 @@ func TestValeSalvage(t *testing.T) {
 			target, site, hint := "ruin", "abbey", "slime"
 			if id == "wick" {
 				target, site, hint = "sun_patrol6", "sun_moss", "wolf"
-				f = lockCampaign(t).f
-				f.Lock = &lockRun{Phase: "done", Leg: 3, Captains: f.Lineup}
-				f.questItem("done:"+lockQuest, 1)
-				f.questItem("done:manifest", 1)
+				f = wickParty(t)
 			}
 			f.Studies = map[string]heroStudy{}
 			f.AutoLoot = false
@@ -124,6 +248,17 @@ func TestValeSalvage(t *testing.T) {
 			}
 			f.takeLoot(e.LootID + ":moss")
 			if id == "wick" {
+				for _, pair := range [][2]string{{"sun_moss_bend", "sun_patrol11"}, {"sun_moss_basin", "sun_patrol13"}} {
+					check("use:"+pair[0], hint)
+					wolf := f.foe(pair[1])
+					if wolf == nil || wolf.Level != 8 || f.economy.Nodes[pair[0]].Item != "moss" {
+						t.Fatal("missing level 8 wolf or patch", pair)
+					}
+					f.warp(wolf.point)
+					f.hit(wolf, 0, wolf.HP+100, "attack")
+					check("use:"+pair[0], "Loot")
+					f.takeLoot(wolf.LootID + ":moss")
+				}
 				check("use:sun_back", "nettle")
 				f.warp(f.place("sun_back").point)
 				f.wildSite(f.place("sun_back"))

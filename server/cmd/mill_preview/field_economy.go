@@ -14,6 +14,7 @@ import (
 
 type fieldItem struct {
 	itemAttributes
+	Source   string    `json:"source,omitempty"`
 	Delivery string    `json:"delivery,omitempty"`
 	Serve    string    `json:"serve,omitempty"`
 	Relic    string    `json:"relic,omitempty"`
@@ -1058,6 +1059,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		xp := f.practice(n.Profession, 1)
 		f.Refill[site.ID] = f.Elapsed + n.Delay
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
+		f.harvestSource(site.ID)
 		f.discover(n.Profession, n.Item)
 		f.gatherTimber(n.Item)
 		f.hook(site.ID)

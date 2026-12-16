@@ -101,7 +101,9 @@ func (f *fieldSession) collect(p *lootPile, what string) {
 		}
 		f.rider = ""
 		if m.Delivery != "" {
-			if !f.done(m.Delivery) {
+			if m.Source != "" {
+				f.collectSource(m.Delivery, m.Source)
+			} else if !f.done(m.Delivery) {
 				f.questItem("delivery:"+m.Delivery, m.Quantity)
 			}
 		} else if strings.HasPrefix(m.ID, "gear-") {

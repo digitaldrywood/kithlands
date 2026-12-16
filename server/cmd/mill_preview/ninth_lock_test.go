@@ -173,8 +173,8 @@ func (p *pilgrimage) lastLock() {
 	for _, q := range p.f.court.Dock.Homecoming {
 		p.visit(q.NPC)
 		p.turn("quest:accept:" + q.ID)
-		if q.Item != "" && p.f.count(q.Item) < q.Goal {
-			p.collectWick(q)
+		if q.Item != "" && p.f.progress(q) < q.Goal {
+			p.collectWick(q, false)
 		}
 		for _, w := range q.Witnesses {
 			p.visit(w.NPC)
@@ -191,21 +191,55 @@ func (p *pilgrimage) lastLock() {
 	p.checkpoint("Paper boats")
 }
 
-func (c *campaign) collectWick(q questDef) {
+func (c *campaign) collectWick(q questDef, harvest bool) {
 	c.t.Helper()
 	for _, id := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road"} {
 		c.visit(id)
 	}
-	for range 15 {
-		if c.f.count(q.Item) >= q.Goal {
-			break
-		}
-		if !c.f.hasProfession("Herbalism") && c.f.foe(q.Salvage[0]) != nil {
-			c.turn("engage:" + q.Salvage[0])
-		}
-		c.visit(q.To)
+	restoreLoot := c.f.AutoLoot
+	if restoreLoot {
+		c.turn("loot-auto:off")
 	}
-	if c.f.count(q.Item) < q.Goal {
+	for n, source := range q.Sources {
+		if harvest {
+			c.visit(source.Site)
+			if c.f.progress(q) != n+1 {
+				c.fail("missing harvest at " + source.Site)
+			}
+			continue
+		}
+		for range 180 {
+			if c.v.Combat {
+				c.fight()
+				continue
+			}
+			i := slices.IndexFunc(c.v.Loot, func(p lootView) bool {
+				return slices.ContainsFunc(p.Items, func(m fieldItem) bool { return m.Delivery == q.ID && m.Source == source.Site })
+			})
+			if i >= 0 {
+				pile := c.v.Loot[i]
+				if pile.Near {
+					c.turn("loot:" + pile.ID + ":" + q.Item)
+					break
+				}
+				c.turn("approach-loot:" + pile.ID)
+			} else if site := c.f.place(source.Site); c.f.anchor().dist(site.point) > 12 {
+				c.input(fieldCommand{Go: true, point: site.point})
+				c.turn("")
+			} else if c.f.engaging == "" && c.f.foe(source.Foe) != nil {
+				c.turn("engage:" + source.Foe)
+			} else {
+				c.turn("")
+			}
+		}
+		if c.f.progress(q) != n+1 {
+			c.fail("missing loot from " + source.Foe)
+		}
+	}
+	if restoreLoot {
+		c.turn("loot-auto:on")
+	}
+	if c.f.progress(q) != q.Goal {
 		c.fail("missing nettle at Sunwash")
 	}
 	c.visit("sun_back")
@@ -219,14 +253,18 @@ func TestHomecomingWick(t *testing.T) {
 			f.Lock = &lockRun{Phase: "done", Leg: 3, Captains: f.Lineup}
 			f.questItem("done:"+lockQuest, 1)
 			f.questItem("done:manifest", 1)
-			if trade == "salvage" {
-				f.Studies = map[string]heroStudy{}
+			f.Studies = map[string]heroStudy{}
+			if trade == "Herbalism" {
+				f.schoolAction("learn:Herbalism")
+				if !f.hasProfession(trade) {
+					t.Fatal("failed to learn Herbalism")
+				}
 			}
 			f.AutoLoot = true
 			f.warp(f.place("hermit").point)
 			c.turn("quest:accept:wick")
 			q := f.court.Dock.Homecoming[1]
-			c.collectWick(q)
+			c.collectWick(q, trade == "Herbalism")
 			c.visit(q.NPC)
 			c.claim(q.ID)
 			c.report(trade)
@@ -513,7 +551,28 @@ func testHomecoming(t *testing.T, f *fieldSession, save string) {
 			if f.questAction(action) {
 				t.Fatal("delivery without goods")
 			}
-			f.give(q.Item, q.Goal)
+			studies, auto := f.Studies, f.AutoLoot
+			f.Studies, f.AutoLoot = map[string]heroStudy{}, false
+			for n := range q.Sources {
+				source := q.Sources[len(q.Sources)-1-n]
+				e := f.foe(source.Foe)
+				if e == nil {
+					t.Fatal("missing wick patrol", source.Foe)
+				}
+				f.warp(e.point)
+				pile := lootPile{point: e.point, Name: source.Foe}
+				f.salvageQuest(e, &pile)
+				id := f.drop(pile)
+				if id == "" || f.progress(q) != n {
+					t.Fatal("expected an uncollected sprig", source.Site)
+				}
+				f.takeLoot(id + ":" + q.Item)
+				if f.progress(q) != n+1 {
+					t.Fatal("missing sprig", source.Site)
+				}
+			}
+			f.Studies, f.AutoLoot = studies, auto
+			f.warp(f.place(q.NPC).point)
 		}
 		for n, w := range q.Witnesses {
 			if f.progress(q) != n || f.questAction(action) || f.questDirections(q).To != w.NPC {

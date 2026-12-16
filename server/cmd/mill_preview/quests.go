@@ -21,7 +21,12 @@ type questRevisit struct {
 	Verb, Description, Objective string
 }
 
+type questSource struct {
+	Site, Foe, Name, Kind string
+}
 type questDef struct {
+	Sources                                                       []questSource
+	LegacyObjective, LegacyDescription                            string
 	Revisit                                                       *questRevisit
 	Witnesses                                                     []questWitness
 	LegacyCredit                                                  bool
@@ -179,6 +184,17 @@ func (f *fieldSession) migratePatrols() {
 
 func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
+	if len(q.Sources) > 0 {
+		if len(q.Sources) != q.Goal || q.Sources[0].Site != q.To || q.Item == "" || q.LegacyObjective == "" || q.LegacyDescription == "" || len(q.Salvage) > 0 {
+			return false
+		}
+		for i, source := range q.Sources {
+			e := f.foe(source.Foe)
+			if source.Name == "" || f.economy.Nodes[source.Site].Item != q.Item || e == nil || e.Kind != source.Kind || e.Level != q.Level || f.place(source.Site).dist(e.point) > salvageRadius || slices.ContainsFunc(q.Sources[:i], func(prev questSource) bool { return source.Site == prev.Site || source.Foe == prev.Foe }) {
+				return false
+			}
+		}
+	}
 	if len(q.Salvage) > 0 {
 		area := f.place(q.SearchArea)
 		if area.ID == "" || q.SearchTask == "" || q.Item == "" || f.economy.Nodes[q.To].Item != q.Item || q.Goal < 1 || q.Companion == "" && q.Goal != 1 {
@@ -318,6 +334,21 @@ func (f *fieldSession) salvageLoot(q questDef) *lootPile {
 
 func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
 	for _, q := range f.openBook() {
+		if len(q.Sources) > 0 && f.hostStatus(q) == "active" {
+			for _, source := range q.Sources {
+				if source.Foe == e.ID && !f.sourceTaken(q, source) && f.sourcePile(q, source) == nil {
+					item := f.lootMaterial(q.Item, 1)
+					item.Delivery = q.ID
+					item.Source = source.Site
+					item.Value = 0
+					item.Name += " · " + source.Name
+					item.Description = "Reserved for " + q.Name
+					p.Items = append(p.Items, item)
+					f.Progress.Message += " • " + item.Name
+					return
+				}
+			}
+		}
 		if !slices.Contains(q.Salvage, e.ID) || !f.done(q.After) || f.hostStatus(q) != "active" || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
 			continue
 		}
@@ -454,6 +485,9 @@ func (f *fieldSession) openedChests(q questDef) int {
 }
 
 func (f *fieldSession) deliveryCount(q questDef) int {
+	if len(q.Sources) > 0 {
+		return f.Marks["delivery:"+q.ID]
+	}
 	return f.count(q.Item) + f.Marks["delivery:"+q.ID]
 }
 
@@ -697,6 +731,9 @@ func (f *fieldSession) questAction(action string) bool {
 	}
 	for _, q := range f.openBook() {
 		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
+			if len(q.Sources) > 0 {
+				f.questItem("fresh:"+q.ID, 1)
+			}
 			f.beginInspection(q)
 			f.questItem("accepted:"+q.ID, 1)
 			f.startHunt(q)

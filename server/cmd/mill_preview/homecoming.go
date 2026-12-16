@@ -1,6 +1,96 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+)
+
+func (f *fieldSession) sourceTaken(q questDef, s questSource) bool {
+	return f.Marks["picked:"+q.ID+":"+s.Site] > 0
+}
+
+func (f *fieldSession) sourcePile(q questDef, s questSource) *lootPile {
+	for i := range f.Drops {
+		if slices.ContainsFunc(f.Drops[i].Items, func(item fieldItem) bool { return item.Delivery == q.ID && item.Source == s.Site }) {
+			return &f.Drops[i]
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) harvestSource(site string) {
+	for _, q := range f.court.Dock.Homecoming {
+		if len(q.Sources) > 0 {
+			f.collectSource(q.ID, site)
+		}
+	}
+}
+
+func (f *fieldSession) collectSource(id, site string) {
+	if f.Marks["fresh:"+id] == 0 || f.done(id) {
+		return
+	}
+	for _, q := range f.court.Dock.Homecoming {
+		if q.ID != id || f.hostStatus(q) != "active" {
+			continue
+		}
+		for _, s := range q.Sources {
+			if s.Site == site && !f.sourceTaken(q, s) {
+				f.questItem("picked:"+id+":"+site, 1)
+				f.questItem("delivery:"+id, 1)
+				if !strings.HasSuffix(f.Progress.Message, " · "+s.Name) {
+					f.Progress.Message += " • " + s.Name
+				}
+				f.Progress.Message += fmt.Sprintf(" · %d / %d", f.progress(q), q.Goal)
+				return
+			}
+		}
+	}
+}
+
+func (f *fieldSession) sourceDirections(q questDef) questDef {
+	status := f.hostStatus(q)
+	if status == "ready" {
+		q.Objective = "Bring " + f.material(q.Item).Name + " to " + f.place(q.NPC).Name
+		return q
+	}
+	if status != "active" {
+		return q
+	}
+	var next questSource
+	for _, s := range q.Sources {
+		if f.sourceTaken(q, s) {
+			continue
+		}
+		if pile := f.sourcePile(q, s); pile != nil {
+			q.To = s.Site
+			q.Objective = "Loot " + f.material(q.Item).Name + " from " + pile.Name + " · " + s.Name
+			return q
+		}
+		if next.Site == "" {
+			next = s
+		}
+	}
+	if next.Site != "" {
+		q.To = next.Site
+		name := strings.ToLower(f.rules.Foes[next.Kind].Name)
+		q.Objective = "Hunt the " + name + " · " + next.Name
+		if f.hasProfession(f.economy.Nodes[next.Site].Profession) && f.Refill[next.Site] <= f.Elapsed {
+			q.Objective = "Gather " + f.material(q.Item).Name + " · " + next.Name
+		} else if f.place(next.Site).dist(f.anchor()) <= 12 {
+			for i := range f.Foes {
+				e := &f.Foes[i]
+				if e.ID == next.Foe && e.HP == 0 && e.Respawn > 0 {
+					q.Objective = fmt.Sprintf("%s returns in %ds · %s", f.rules.Foes[next.Kind].Name, int(math.Ceil(e.Respawn)), next.Name)
+					break
+				}
+			}
+		}
+	}
+	return q
+}
 
 func (f *fieldSession) checkHomecoming(known map[string]bool) error {
 	after := lockQuest
@@ -35,6 +125,14 @@ func (f *fieldSession) addHomecoming(book []questDef) []questDef {
 	for i, q := range f.court.Dock.Homecoming {
 		if !f.done(q.After) {
 			break
+		}
+		if len(q.Sources) > 0 && f.Marks["accepted:"+q.ID] > 0 && f.Marks["fresh:"+q.ID] == 0 {
+			q.Goal = 1
+			q.Objective, q.Description = q.LegacyObjective, q.LegacyDescription
+			q.Salvage = []string{q.Sources[0].Foe}
+			q.SearchArea = q.To
+			q.SearchTask = "Loot " + f.material(q.Item).Name + " from the " + strings.ToLower(f.rules.Foes[q.Sources[0].Kind].Name) + " at " + q.Sources[0].Name
+			q.Sources = nil
 		}
 		id := f.Lock.Captains[i]
 		crew := f.court.Dock.Allies[id][f.Lock.Choices[i]]

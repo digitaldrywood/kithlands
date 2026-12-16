@@ -396,6 +396,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {
+	if len(q.Sources) > 0 {
+		return f.sourceDirections(q)
+	}
 	q = f.supplyDirections(q)
 	if f.revisiting(q) {
 		q.Description = q.Revisit.Description

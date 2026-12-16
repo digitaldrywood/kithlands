@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Three riverbanks
+
+[Tor’s new order](proofs/expedition-sunwash-2XhHjU5x/light.webp) needs one tip from each of three Sunwash banks. At level 10 with auto-loot disabled, the Herbalism party walked 480 metres and fought eight encounters. The company without a gathering profession walked 489 metres, fought nine encounters and looted each wolf. Both returned to Tor. On the first walk the clay basin plant was beyond the navigable ground. Moving it two metres west made both routes pass.
+
+[Browser loot and Mac gathering](proofs/expedition-sunwash-2XhHjU5x/river.webp) show the journal changing banks after a single item pickup and switching to the return route at 3/3. The screen checks used prepared saves. TestWickEarlyHunt checks the respawn hint after an early kill and reopens the save with a fresh tip still on the ground. TestWickHarvest combines gathering and salvage, revisits a bank and checks the bag after turn-in. TestWickLegacyOrder preserves accepted one-nettle jobs. TestHomecomingWick walks both routes with explicit profession choices. The level 13 campaign reached Paper boats in 288 seconds from the Iron Steward, compared with 166 seconds when the party could use stored materials.
+
 ## December 15 · From the Belfry to the Quarry
 
 [Elin and the lift](proofs/expedition-lock-liiFkbKd/lift.webp) show a fixed level 7 quest leading to level 8 work. A short company can review the rescue and see its missing roles. Three heroes must accept in person and choose when to ride. The [Classic leveling guide](https://www.wowhead.com/classic/guide/classic-wow-leveling) informed the regional progression and the [VMaNGOS XP reference](https://vmangos.github.io/wiki/XP-and-Leveling/) informed the relative rewards. Kithlands uses its own level range and XP budget.
