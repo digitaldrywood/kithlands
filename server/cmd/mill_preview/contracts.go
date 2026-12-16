@@ -281,15 +281,15 @@ func (f *fieldSession) leaveContract(won bool) {
 	if c == nil {
 		return
 	}
-	for i, e := range f.contractEnemies() {
-		if won && e.LootID != "" {
-			for j := range f.Drops {
-				if f.Drops[j].ID == e.LootID {
-					f.Drops[j].point = f.rules.Spawn.add(point{1, 0})
-					break
-				}
-			}
+	enemies := f.contractEnemies()
+	for i := range f.Drops {
+		p := &f.Drops[i]
+		if won && (p.ContractDrop || p.ID == enemies[0].LootID || p.ID == enemies[1].LootID) {
+			p.point = f.rules.Spawn.add(point{1, 0})
 		}
+		p.ContractDrop = false
+	}
+	for i, e := range enemies {
 		*e = c.Backup[i]
 	}
 	f.Contract = nil
@@ -408,6 +408,14 @@ func (f *fieldSession) spawnWave() {
 			name = stage.Elite
 		}
 		pos, _ := f.mesh.project(origin.add(point{1.6, float64(2*i-1) * 1.6}))
+		if e.LootID != "" {
+			for j := range f.Drops {
+				if f.Drops[j].ID == e.LootID {
+					f.Drops[j].ContractDrop = true
+					break
+				}
+			}
+		}
 		*e = foeState{fieldEnemy: fieldEnemy{ID: e.ID, point: pos, Kind: kind, Name: name, Livery: stage.Livery, Level: level, HP: hp, MaxHP: hp, Aggro: 7, Status: "Pursuing"}, Chasing: true, Timer: 1.2 + float64(i)*.6}
 		if i == 0 {
 			f.Target = e.ID

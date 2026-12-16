@@ -13,11 +13,12 @@ const lootSight = 36
 // Persist the actual rolls. Opening a pile never consumes another gear roll.
 type lootPile struct {
 	point
-	HuntLevel int         `json:"hunt_level,omitempty"`
-	ID        string      `json:"id"`
-	Name      string      `json:"name"`
-	Gold      int         `json:"gold"`
-	Items     []fieldItem `json:"items"`
+	ContractDrop bool        `json:"contract_drop,omitempty"`
+	HuntLevel    int         `json:"hunt_level,omitempty"`
+	ID           string      `json:"id"`
+	Name         string      `json:"name"`
+	Gold         int         `json:"gold"`
+	Items        []fieldItem `json:"items"`
 }
 
 type lootView struct {

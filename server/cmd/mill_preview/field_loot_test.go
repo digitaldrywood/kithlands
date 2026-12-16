@@ -468,6 +468,30 @@ func TestLootContractLink(t *testing.T) {
 	t.Fatal("no champion loot")
 }
 
+func TestLootAbandonedWave(t *testing.T) {
+	f := contractParty(t, "vara")
+	f.AutoLoot = false
+	f.contractAction("vara")
+	f.Contract.Index = slices.IndexFunc(f.contract("vara").Stages, func(s contractStage) bool { return s.Elite != "" })
+	f.spawnWave()
+	champion := f.contractEnemies()[0]
+	at := champion.point
+	f.hit(champion, tank, champion.HP, "link")
+	f.spawnWave()
+	if len(f.Drops) != 1 || !f.Drops[0].ContractDrop {
+		t.Fatal("missing previous wave loot")
+	}
+	f.leaveContract(false)
+	if len(f.Drops) != 1 || f.Drops[0].ContractDrop || f.Drops[0].point != at {
+		t.Fatal("abandoning should leave the pouch behind")
+	}
+	f.contractAction("vara")
+	f.leaveContract(true)
+	if f.Drops[0].point != at {
+		t.Fatal("a later run moved an abandoned pouch")
+	}
+}
+
 func TestLootContractBackupPickup(t *testing.T) {
 	f := contractParty(t, "alden")
 	id := f.story("alden").stepID(1)
@@ -562,20 +586,47 @@ func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
 	f := contractParty(t, id)
 	f.AutoLoot = auto
 	f.contractAction(id)
-	f.Contract.Index = len(f.contract(id).Stages) - 1
-	f.warp(f.contractGoal().point)
-	f.spawnWave()
-	f.Contract.Wave = max(1, f.contractStage().Waves)
-	for _, e := range f.contractEnemies() {
-		if f.Contract != nil && e.HP > 0 {
-			f.hit(e, tank, e.HP, "link")
+	stages := f.contract(id).Stages
+	start := slices.IndexFunc(stages, func(s contractStage) bool { return s.Elite != "" })
+	if start < 0 {
+		t.Fatal("no champion")
+	}
+	f.Contract.Index = start
+	for i, stage := range stages[start:] {
+		if f.Contract.Index != start+i {
+			t.Fatal("failed to reach", stage.Objective)
+		}
+		f.warp(f.contractGoal().point)
+		if stage.Seconds > 0 {
+			f.contractSite(f.contractGoal())
+			f.contractTick(stage.Seconds)
+			continue
+		}
+		for range max(1, stage.Waves) {
+			f.spawnWave()
+			for _, e := range f.contractEnemies() {
+				if e.HP > 0 {
+					f.hit(e, tank, e.HP, "link")
+				}
+			}
+		}
+		if i == 0 && !auto && (len(f.Drops) != 1 || !f.inReach(f.Drops[0].point)) {
+			t.Fatal("missing champion drop at the kill site")
 		}
 	}
 	if f.Contract == nil || !f.Contract.Ready || f.anchor() == f.rules.Spawn {
-		t.Fatal("expected to stay at the champion until turn-in")
+		t.Fatal("expected to stay in the region until turn-in")
 	}
-	if !auto && (len(f.Drops) != 1 || !f.inReach(f.Drops[0].point)) {
-		t.Fatal("missing champion drop at the kill site")
+	if !auto {
+		path := filepath.Join(t.TempDir(), "contract.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		resumed, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = resumed
 	}
 	v := f.frame(false)
 	for range 550 {
@@ -592,10 +643,7 @@ func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
 
 func TestLootChampionReturnsToCamp(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
-		last := d.Stages[len(d.Stages)-1]
-		if last.Elite == "" {
-			continue
-		}
+		champion := slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
 		t.Run(d.ID, func(t *testing.T) {
 			f := finishLootContract(t, d.ID, false)
 			ash := f.economy.Hunts.Ash.ID
@@ -603,7 +651,7 @@ func TestLootChampionReturnsToCamp(t *testing.T) {
 				t.Fatal("expected a sealed pouch in reach at camp", f.Drops)
 			}
 			p := f.Drops[0]
-			if p.Name != last.Elite || len(p.Items) != 1 || p.Items[0].ID != ash {
+			if p.Name != d.Stages[champion].Elite || len(p.Items) != 1 || p.Items[0].ID != ash {
 				t.Fatal(p)
 			}
 			f.takeLoot(p.ID + ":" + ash)

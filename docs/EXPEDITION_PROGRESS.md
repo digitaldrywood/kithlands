@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Champion pouches after reinforcements
+
+Mira, Kest, Vara and Oren could leave a champion’s pouch behind when later enemies took over its patrol slot. Unclaimed drops now stay at the kill site until successful turn-in, then move to camp. Abandoning the contract leaves its drops in the region. Older saves that had already lost the link to an earlier wave cannot reliably distinguish that loot from an abandoned run.
+
+All nine contracts passed TestLootChampionReturnsToCamp with a reload before manual turn-in and a separate auto-loot run. TestLootAbandonedWave verified that winning a later contract leaves an abandoned pouch alone. The race-enabled loot and contract suite passed 25 top-level tests.
+
+KITHLANDS_VETERAN_PRESSURE=1 go test . -run '^TestVeteranPressureMatrix$' -count=1 -v completed 108 runs. Vara was the only wipe on the current Tempest rules, in column formation with standard orders on all three seeds. A local test overlay separated the two tactical changes across 54 more runs. Spread alone kept the lowest health at 39–40% on Vara. Evasive orders alone kept it at 61–62%. Both together kept it at 78–79%.
+
 ## December 16 · Wilderness guardian impacts
 
 Saltmaw’s [Breaking wave](proofs/expedition-guardians-YouNJubs/mac-salt-0.webp) and [Shipwreck](proofs/expedition-guardians-YouNJubs/web-salt-1.webp) now show where the cast lands. The Hart of Ash follows [Stag Rush](proofs/expedition-guardians-YouNJubs/mac-rowan-0.webp) with a [swarm over a honeycomb ring](proofs/expedition-guardians-YouNJubs/web-rowan-1.webp) and a separate wing sound. [Reduced motion](proofs/expedition-guardians-YouNJubs/quiet-568.webp) keeps the swarm low. Inspected both phases for all four guardians on Metal and Chrome. TestWildPursuit checks one impact at the announced position and radius when staying, guarding or dodging. The Godot audio, rupture and exported scene tests passed.
