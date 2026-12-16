@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · First Vale leads
+
+The level 2 founder used to see a [crafting commission](proofs/expedition-return-hUMa7E3G/mac-ready.webp) before meeting Warden Elin. The [Mac](proofs/expedition-vale-offers-krbSG3uI/mac.webp) and [Chrome](proofs/expedition-vale-offers-krbSG3uI/web.webp) tracker now lead to her patrol offer. The same save showed one recommended offer and no pin or automatic acceptance. Movement remained manual.
+
+The five quests from A bell beneath the river to The inverted belfry take precedence over other offers once the hero reaches their authored level and for two levels afterward. The tracker still honors explicit pins, ready turn-ins and active quests in the same level band. TestCampaignOfferPriority checked levels 2–4 and a pinned cooking offer. TestWatchFollowupPriority kept the lower-level Waterline lead ahead of the level 4 mine at level 2. The journal, exported scenes, race-enabled priority checks, Vale tests, data validator and balance simulator passed.
+
 ## December 16 · Return to camp
 
 The last starter conversation now uses the quest sheet. [Ada on Mac](proofs/expedition-return-hUMa7E3G/mac-preview.webp) showed the exact rare ring, +2 power and +3 armor before confirmation. [Closing the sheet in Chrome](proofs/expedition-return-hUMa7E3G/web-declined.webp) left the hero at the mill. Reopening and pressing Enter submitted one reply, awarded 10 gold and returned the hero to [camp](proofs/expedition-return-hUMa7E3G/web-ready.webp). One W press [moved Rowan](proofs/expedition-return-hUMa7E3G/web-moved.webp) 1.11 metres. Story and contract introductions remain. Exiting either no longer puts a second panel over camp.

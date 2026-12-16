@@ -7,11 +7,20 @@ import (
 	"strings"
 )
 
+func (q questDef) recommended(level int) bool {
+	return q.Campaign && q.Level <= level && level-q.Level <= 2
+}
+
 type questTopic struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	Level  int    `json:"level"`
-	Status string `json:"status"`
+	recommended bool
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Level       int    `json:"level"`
+	Status      string `json:"status"`
+}
+
+func (q questDef) topic(status string, level int) questTopic {
+	return questTopic{ID: q.ID, Name: q.Name, Level: q.Level, Status: status, recommended: q.recommended(level)}
 }
 
 func (q questTopic) priority(level int, pinned string) int {
@@ -21,16 +30,23 @@ func (q questTopic) priority(level int, pinned string) int {
 	case q.ID == pinned:
 		return 1
 	}
-	rank := 2
-	if q.Level > level+2 {
-		rank = 6
-	} else if q.Level < level-2 {
-		rank = 4
+	offer := q.Status == "offer"
+	switch {
+	case q.Level > level+2 && offer:
+		return 8
+	case q.Level > level+2:
+		return 7
+	case q.Level < level-2 && offer:
+		return 6
+	case q.Level < level-2:
+		return 5
+	case !offer:
+		return 2
+	case q.recommended:
+		return 3
+	default:
+		return 4
 	}
-	if q.Status == "offer" {
-		rank++
-	}
-	return rank
 }
 
 func compareTopics(a, b questTopic, level int, pinned string) int {
@@ -228,7 +244,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	compare := func(a, b questTopic) int { return compareTopics(a, b, level, f.Pinned) }
 	var best questTopic
 	consider := func(q questDef, s string, n int) {
-		topic := questTopic{ID: q.ID, Name: q.Name, Level: q.Level, Status: s}
+		topic := q.topic(s, level)
 		topics = append(topics, topic)
 		if best.ID == "" || q.ID == m.selected || best.ID != m.selected && compare(topic, best) < 0 {
 			selected, status, count, best = q, s, n, topic
@@ -454,7 +470,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	if len(leads) > 0 {
 		level := f.activeLevel()
 		slices.SortStableFunc(leads, func(a, b questDef) int {
-			return compareTopics(questTopic{ID: a.ID, Level: a.Level, Status: "offer"}, questTopic{ID: b.ID, Level: b.Level, Status: "offer"}, level, "")
+			return compareTopics(a.topic("offer", level), b.topic("offer", level), level, "")
 		})
 		for _, next := range leads {
 			host := f.place(next.NPC).Name

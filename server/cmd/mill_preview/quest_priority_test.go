@@ -63,6 +63,27 @@ func TestInvestigationAdvice(t *testing.T) {
 	t.Fatal("missing Rook pledge")
 }
 
+func TestCampaignOfferPriority(t *testing.T) {
+	for _, tc := range []struct {
+		level     int
+		pin, want string
+	}{
+		{2, "", "letter"},
+		{3, "", "letter"},
+		{4, "", "soup"},
+		{2, "soup", "soup"},
+	} {
+		f := fresh(t)
+		f.awardXP(f.rules.Levels[tc.level-1])
+		f.Pinned = tc.pin
+		f.warp(f.place("warden").point)
+		card := pulse(f, fieldCommand{Action: "use:warden"}).Council
+		if card == nil || card.Selected != tc.want || card.Errand.Status != "offer" {
+			t.Fatalf("level %d pin %q expected %s, got %+v", tc.level, tc.pin, tc.want, card)
+		}
+	}
+}
+
 func TestQuestTopicPriority(t *testing.T) {
 	for _, tc := range []struct {
 		name          string

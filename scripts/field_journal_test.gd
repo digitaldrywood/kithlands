@@ -196,6 +196,20 @@ func _check_offers() -> void:
 	active.merge({"id": "active", "level": 4, "offer": false, "action": "use:abbey"}, true)
 	var ready := active.duplicate()
 	ready.merge({"id": "claim", "ready": true, "action": "quest:claim"}, true)
+	var patrol := easy.duplicate()
+	patrol.merge({"id": "patrol", "recommended": true}, true)
+	var craft := easy.duplicate()
+	craft.merge({"id": "craft", "level": 2}, true)
+	var camp := {"level": 2, "quests": [craft, patrol]}
+	assert(Journal.route_id(camp) == "patrol")
+	assert(Journal.ordered(camp.quests, 2) == [patrol, craft])
+	camp.pinned = "craft"
+	assert(Journal.route_id(camp) == "craft")
+	camp.erase("pinned")
+	camp.quests.append(active)
+	assert(Journal.route_id(camp) == "active")
+	camp.quests.append(ready)
+	assert(Journal.route_id(camp) == "claim")
 	var info := {"level": 1, "quests": [hard, active, easy]}
 	assert(Journal.route_id(info) == "easy")
 	info.level = 4

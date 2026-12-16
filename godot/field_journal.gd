@@ -198,6 +198,8 @@ static func before(a: Dictionary, b: Dictionary, level: int) -> bool:
 		return left < right
 	if left <= 2 or a.done:
 		return false
+	if a.get("recommended", false) != b.get("recommended", false):
+		return a.get("recommended", false)
 	var delta_a := int(a.get("level", level)) - level
 	var delta_b := int(b.get("level", level)) - level
 	if absi(delta_a) != absi(delta_b):

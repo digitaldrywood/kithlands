@@ -29,6 +29,7 @@ type questPreparation struct {
 }
 
 type questDef struct {
+	Campaign                                                      bool
 	guardName                                                     string
 	Landmark, Investigate, Finding                                string
 	Keepsake                                                      *memoryKeepsake
@@ -61,6 +62,7 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Recommended bool          `json:"recommended,omitempty"`
 	Recipe      string        `json:"recipe,omitempty"`
 	Hunt        bool          `json:"hunt,omitempty"`
 	NextSite    string        `json:"next_site,omitempty"`
@@ -795,6 +797,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		offer := f.hostStatus(q) == "offer"
 		if offer {
 			row.Offer = true
+			row.Recommended = q.recommended(f.activeLevel())
 			if q.Investigate != "" {
 				row.Description = f.hero(q.Companion).Name + " • " + row.Objective + ". " + q.Investigate + " at " + q.Landmark + "."
 			} else {
