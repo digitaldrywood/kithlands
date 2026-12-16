@@ -121,6 +121,10 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		campaign:    &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
 		path:        path,
 	}
+	p.walkQuests = os.Getenv("KITHLANDS_WALK_QUESTS") == "1"
+	if p.walkQuests {
+		defer func() { t.Logf("Local quest approaches: %d", p.approaches) }()
+	}
 	p.skipCounters = mode == "profiles-open"
 	p.holdBoss = mode == "profiles-hold"
 	p.relaxedParty = mode == "profiles-relaxed"

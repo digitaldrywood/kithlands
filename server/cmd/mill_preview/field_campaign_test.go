@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -10,6 +11,8 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	walkQuests                                bool
+	approaches                                int
 	techniqueHits                             map[string]int
 	onlySkill                                 string
 	counters                                  int
@@ -34,7 +37,36 @@ func (c *campaign) tick(action string) {
 	c.input(fieldCommand{Action: action})
 }
 
+func (c *campaign) approachQuest(action string) {
+	c.t.Helper()
+	id, ok := strings.CutPrefix(action, "use:")
+	site := c.f.place(id)
+	if !ok || site.ID == "" {
+		c.fail("no local interaction for " + action)
+	}
+	c.approaches++
+	for range 240 {
+		switch {
+		case c.v.Combat:
+			c.fight()
+		case c.f.near(site):
+			return
+		case len(c.f.path) == 0 || c.f.path[len(c.f.path)-1] != site.point:
+			c.input(fieldCommand{Go: true, point: site.point})
+		default:
+			c.turn("")
+		}
+	}
+	c.fail("could not approach " + id)
+}
+
 func (c *campaign) input(cmd fieldCommand) {
+	if c.walkQuests && c.f.remoteQuestAction(cmd.Action) {
+		c.approachQuest(cmd.Action)
+		if c.f.remoteQuestAction(cmd.Action) {
+			c.fail("remote action " + cmd.Action)
+		}
+	}
 	before := c.f.anchor()
 	v := pulse(c.f, cmd)
 	// Count each new windup once, even if it spans many snapshots.

@@ -29,8 +29,11 @@ func TestCareerOrigins(t *testing.T) {
 				if v.Level != 1 || v.Story.ID != h.ID || len(v.Party) != 1 || f.hero(h.ID).ClassID != path {
 					t.Fatal("invalid career", v.Message)
 				}
-				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100}}
+				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100, walkQuests: true}}
 				p.recruit(h.ID)
+				if p.approaches == 0 {
+					t.Fatal("no local quest approaches")
+				}
 				if !f.unlocked(h.ID) || f.soloID() != "" || f.Chapters[h.ID] != len(f.story(h.ID).Steps) || f.anchor() != f.rules.Spawn || !p.v.CanSwap || f.Lineup[0] != h.ID {
 					t.Fatal("incomplete founder handoff", f.Lineup, p.v.Message)
 				}

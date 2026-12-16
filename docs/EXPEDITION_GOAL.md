@@ -82,6 +82,7 @@ it complete.
 - [x] Mark [needed drops in the world](proofs/expedition-loot-uJmMmlch/touch.webp) and prioritize reachable quest loot without changing explicit picks or cycling order.
 - [x] Compare fixed patrol levels on [explored district tabs](proofs/expedition-districts-2lojWQVM/survey.webp) and [coach routes](proofs/expedition-districts-2lojWQVM/coach.webp) before choosing to travel.
 - [x] Keep [district previews](proofs/expedition-preview-tVYP07Rc/desktop.webp) read-only and let [touch players](proofs/expedition-preview-tVYP07Rc/touch.webp) return to their local chart without traveling.
+- [x] Walk all 38 founder starts and a fresh company through four Far Roads stories, their hunts, caches and Sunwash with local interaction checks. Resume nine distinct archived starter checkpoints.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

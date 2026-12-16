@@ -46,6 +46,12 @@ func TestSunwashJourney(t *testing.T) {
 	for _, id := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "sun_home"} {
 		c.visit(id)
 	}
+	c.finishSunwash()
+}
+
+func (c *campaign) finishSunwash() {
+	c.t.Helper()
+	t, f := c.t, c.f
 	if f.Marks[deltaStart] != 0 || c.v.Council == nil || c.v.Council.Errand.Status != "offer" {
 		c.fail("chart handed out without acceptance")
 	}
@@ -82,6 +88,8 @@ func TestSunwashJourney(t *testing.T) {
 			if loaded.deltaState() != f.deltaState() || loaded.Pinned != "sunwash" {
 				t.Fatal("lost locks or pin")
 			}
+			c.f, f = loaded, loaded
+			c.v = pulse(f, fieldCommand{Init: true})
 		}
 		c.visit(deltaLocks[f.deltaState().hint()])
 	}

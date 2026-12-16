@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Walking to each quest giver
+
+TestWildJourney took a fresh Alden through four Far Roads stories, all district hunts and caches, the Sunwash locks and the ferry. The party earned both companions, reached level 10 and fought 67 encounters. TestCareerOrigins passed all 38 starts. Archive checks loaded 14 save copies and resumed nine distinct starter checkpoints. These are headless Go simulations with known destinations.
+
+The first strict TestPilgrimage run skipped the Second Tide midfight save because the walking helper finished the battle. Returning control at combat entry preserved the assertion. With KITHLANDS_WALK_QUESTS=1, 2048/grand passed with 636 local approaches and 7331/grand-alt with 652, each with 45 saves. Both standard runs, regional route tests, go vet ./... and go build ./... passed.
+
 ## December 16 · Read-only district inspection
 
 On [Mac](proofs/expedition-preview-tVYP07Rc/native.webp), [Chromium](proofs/expedition-preview-tVYP07Rc/desktop.webp) and [portrait touch emulation](proofs/expedition-preview-tVYP07Rc/touch.webp), selecting explored terrain in the overview opened Sunwash Delta. The party stayed in Candlefen. Show my party restored the local chart. Preview ground cannot issue movement. The chart still accepts movement on known local ground.

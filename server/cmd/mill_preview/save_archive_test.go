@@ -297,7 +297,7 @@ func TestResumeArchivedStories(t *testing.T) {
 			} else if f.soloID() != id || v.Story.ID != id {
 				t.Fatal("lost active journey", v.Message)
 			}
-			p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100}, path: path}
+			p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100, walkQuests: true}, path: path}
 			p.recruit(id)
 			p.checkpoint("Archived journey")
 			if !p.f.unlocked(id) || !p.f.completedOrigin(id) || p.f.Home != nil || !p.v.CanSwap {

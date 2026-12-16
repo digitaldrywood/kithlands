@@ -42,6 +42,10 @@ For The names we carried, invite the families through Tess and the miners throug
 
 For level-one patrols, start with Elin’s A bell beneath the river and The night watch. The Far Roads offer Candlefen at level 2, Hartwood at 4, Sootscar at 6 and Cloudbreak at 8. These numbers describe the quests. Check the target’s level before taking on a patrol.
 
+One route from a new save is to finish Alden’s home story, take the Far Roads ferry and meet Lio in Candlefen. Accept the district hunt before searching the wreck so the wolves and bats you fight along the way count. After Candlefen, take the ferry back to the Vale and finish Rook’s and Mira’s home stories. Take the three of them to Hartwood, Sootscar, Cloudbreak and Sunwash Delta. In our playthrough the company reached those four stops at levels 5, 7, 8 and 10. Your arrival levels depend on what you do along the way.
+
+Press M in the Far Roads and choose All Far Roads. Select a revealed district to compare local patrol levels. Show my party returns to your current map. Looking at a distant district leaves the party in place. At camp or the inn, review the [coach fare and patrol levels](proofs/expedition-districts-2lojWQVM/coach.webp) before paying.
+
 When the job is ready, press J. Turn in names the person or place that pays you. Next stop shows the passage to take first. On [Tavi’s return route](proofs/expedition-handoff-XEvfhwL9/roads.webp), leave Sootscar for Hartwood and take the next passage to Candlefen. Walk to each passage and press F to travel. Opening the journal leaves you where you are.
 
 On a Far Roads hunt, check the two species counts in your tracker. Follow the bearing to a hunting ground and look around for your quarry. If all the remaining patrols are down, you’ll see a countdown within 12 metres of the marked ground. You can also search these grounds for supplies when you lack the gathering trade.
@@ -412,6 +416,15 @@ FIELD_PORT=18948 FIELD_PROOF="$prefix" FIELD_ORIGINS=rook,fenn \
 The tour creates a disposable save, sends ordinary player commands to the
 server, and writes local PNGs. Omit FIELD_ORIGINS for the bridge tour.
 Add FIELD_FILM=1 for timed JPEG captures. Proof media stays out of Git.
+
+To check the route from the character picker through the Sunwash ferry, run these commands from the repository root. The first checks a single company’s journey, including both species in each district hunt. The second checks every starting race and class pairing. The third takes both companion story branches in separate campaigns and uses ground movement before out-of-range quest interactions.
+
+```sh
+cd server
+go test ./cmd/mill_preview -run '^TestWildJourney$' -count=1 -v
+KITHLANDS_CAREERS=1 go test ./cmd/mill_preview -run '^TestCareerOrigins$' -count=1 -v
+KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=2048/grand,7331/grand-alt go test ./cmd/mill_preview -run '^TestPilgrimage$' -timeout=90m -count=1 -v
+```
 
 ## Local Mac application
 

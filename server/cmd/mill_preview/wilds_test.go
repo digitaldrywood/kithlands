@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestWildRoads(t *testing.T) {
@@ -316,36 +317,98 @@ func TestWildJourney(t *testing.T) {
 	if testing.Short() {
 		t.Skip("full field journey")
 	}
-	f := fresh(t)
-	f.unlock("rook")
-	f.unlock("mira")
-	f.awardXP(f.rules.Levels[2])
-	f.rest(&f.Progress)
-	c := campaign{t: t, f: f, low: 100}
-	c.visit("roads")
-	for _, r := range f.wild.Regions {
+	f, path := pilgrimWorld(t, 2048, "alden")
+	p := pilgrimage{path: path, prepared: true, campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}}
+	p.turn("guide:seen")
+	p.turn("loot-auto:on")
+	p.recruit("alden")
+	p.study("Herbalism", "Mining")
+	p.visit("roads")
+	for index, r := range p.f.wild.Regions {
+		if index == 1 {
+			p.visit("brine_back")
+			for _, id := range []string{"rook", "mira"} {
+				p.visit("camp")
+				p.recruit(id)
+			}
+			p.orders()
+			p.visit("roads")
+		}
+		if index > 0 {
+			p.visit(p.f.wild.Regions[index-1].ID + "_down")
+		}
+		p.report("Arrive " + r.Name)
+		p.visit(r.Hunt.Host)
+		p.turn("reply:accept:" + r.Hunt.Host)
+		if p.f.huntStatus(r.Hunt) != "active" {
+			p.fail("unaccepted hunt " + r.ID)
+		}
 		for i, step := range r.Steps {
-			if step.Item != "" {
-				c.visit(step.Source)
+			if step.Item != "" && p.f.count(step.Item) == 0 {
+				p.visit(step.Source)
 			}
-			c.visit(step.Site)
-			c.answerWildStory(r, i)
-			if f.wildStep(r) != i+1 {
-				c.fail("stage did not advance " + step.Site)
+			p.visit(step.Site)
+			p.answerWildStory(r, i)
+			if p.f.wildStep(r) != i+1 {
+				p.fail("stage did not advance " + step.Site)
+			}
+			if i == 2 {
+				p.checkpoint(r.Name + " midpoint")
 			}
 		}
-		c.visit(r.ID + "_hint")
-		c.visit(r.ID + "_cache")
-		if f.Marks["cache:"+r.ID+"_cache"] != 1 {
-			c.fail("no treasure in " + r.ID)
+		p.completeDistrictHunt(r)
+		p.visit(r.ID + "_hint")
+		p.visit(r.ID + "_cache")
+		if p.f.Marks["cache:"+r.ID+"_cache"] != 1 {
+			p.fail("no treasure in " + r.ID)
 		}
-		c.visit(r.ID + "_camp")
-		c.report(r.ID)
+		p.visit(r.ID + "_camp")
+		p.refit()
+		p.checkpoint(r.Name)
 	}
-	c.visit("rime_back")
-	if !f.near(f.place("roads")) {
-		c.fail("return failed")
+	p.route("sun_road", "sun_home")
+	p.report("Arrive Sunwash")
+	p.finishSunwash()
+	p.checkpoint("Sunwash ferry")
+	p.route("rowan_down", "clinker_down", "rime_back")
+	if !p.f.near(p.f.place("roads")) {
+		p.fail("return failed")
 	}
+}
+
+func (p *pilgrimage) completeDistrictHunt(r wildRegion) {
+	h := r.Hunt
+	for range 400 {
+		if p.v.Combat {
+			p.fight()
+			continue
+		}
+		row := p.f.huntNotice(r)
+		if row.Ready {
+			p.visit(h.Host)
+			p.turn("reply:complete:" + h.Host)
+			if p.f.done(h.Host) {
+				return
+			}
+			continue
+		}
+		id := strings.TrimPrefix(row.Action, "use:")
+		foe := strings.TrimSuffix(id, "_ground")
+		if foe == id {
+			p.fail("missing hunting ground " + row.Action)
+		}
+		switch {
+		case p.f.engaging != "", len(p.f.path) > 0:
+			p.turn("")
+		case !p.f.near(p.f.place(id)):
+			p.input(fieldCommand{Go: true, point: p.f.place(id).point})
+		case p.f.foe(foe) != nil:
+			p.turn("engage:" + foe)
+		default:
+			p.turn("")
+		}
+	}
+	p.fail("hunt timeout " + h.Host)
 }
 
 func (c *campaign) answerWildStory(r wildRegion, stage int) {

@@ -32,6 +32,19 @@ func (c *campaign) startFrontier(offer, departure string) {
 func (c *campaign) followFrontier() {
 	c.t.Helper()
 	if !c.f.Rescue.Ready {
+		if c.walkQuests && c.f.remoteQuestAction(c.v.Frontier.Action) {
+			site := c.f.place(c.f.frontierStage().ID)
+			if c.v.Frontier.Action != "use:"+site.ID {
+				c.fail("unexpected frontier destination")
+			}
+			if len(c.f.path) == 0 {
+				c.approaches++
+				c.input(fieldCommand{Go: true, point: site.point})
+			} else {
+				c.turn("")
+			}
+			return
+		}
 		c.turn(c.v.Frontier.Action)
 		return
 	}
