@@ -1,10 +1,56 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
+
+func puzzleStation(t *testing.T, d storyDef, v fieldFrame) string {
+	t.Helper()
+	view := v.Detour
+	p := d.Detour
+	if view.Status != "active" || p.Mode != "order" && p.Mode != "links" {
+		if len(view.Stations) != 0 {
+			t.Fatal("unexpected puzzle stations", view)
+		}
+		return view.Destination
+	}
+	stations := []string{stopID(d.ID, 1), stopID(d.ID, 2), stopID(d.ID, 3)}
+	q := v.Quests[0]
+	if view.Destination != "" || !slices.Equal(view.Stations, stations) || q.ID != detourID(d.ID) || q.Action != "" || q.Objective != p.Puzzle || p.Puzzle == "" || !strings.Contains(q.Description, p.Help) {
+		t.Fatalf("expected a clue and all three stations, got %+v and %+v", view, q)
+	}
+	if p.Mode == "order" {
+		notes := map[string][]string{
+			"brin": {"Release the brake", "Lower the cage", "Catch the cart"},
+			"fenn": {"Low buoy", "High buoy", "Low buoy", "Middle buoy"},
+		}[d.ID]
+		for n, name := range notes {
+			if q.Progress == fmt.Sprintf("%d / %d", n, len(notes)) {
+				for i, stop := range p.Stops[1:] {
+					if stop.Name == name {
+						return stations[i]
+					}
+				}
+			}
+		}
+		t.Fatal("unrecognized call", q.Progress)
+	}
+	priority := []int{0, 1, 2}
+	if d.ID == "rook" {
+		priority = []int{0, 2, 1}
+	}
+	for _, i := range priority {
+		if view.Lit&(1<<i) == 0 {
+			return stations[i]
+		}
+	}
+	t.Fatal("unreachable lights", view.Lit)
+	return ""
+}
 
 // Use normal actions and the server clock. These routes are optional, even on
 // a new character with no advanced skills, currency or party.
@@ -51,9 +97,9 @@ func TestDetourCampaign(t *testing.T) {
 					}
 					reloaded = true
 				}
-				if card := c.f.conversation(); card != nil && card.Quest != "" && len(card.Replies) == 1 {
+				if card := c.f.conversation(); card != nil && card.Quest != "" && len(card.Replies) == 1 && !strings.HasSuffix(card.Replies[0].ID, ":hint") {
 					c.turn("reply:" + card.Replies[0].ID)
-				} else if site := c.f.place(c.v.Detour.Destination); !c.f.near(site) {
+				} else if site := c.f.place(puzzleStation(t, d, c.v)); !c.f.near(site) {
 					c.input(fieldCommand{Go: true, point: site.point})
 				} else {
 					c.turn("use:" + site.ID)
@@ -286,7 +332,22 @@ func TestDetourHostConversation(t *testing.T) {
 			f.reply(prefix + "refill")
 			talk("offer", "accept")
 			f.reply(prefix + "accept")
-			talk("active", "")
+			if d.Detour.Mode == "order" || d.Detour.Mode == "links" {
+				talk("active", "hint")
+				old := f.trail(d)
+				at := f.anchor()
+				f.Progress.Message = ""
+				f.reply(prefix + "hint")
+				if f.trail(d) != old || f.Progress.Message == "" || f.pending != "" || len(f.path) != 0 || f.anchor() != at {
+					t.Fatal("hint should give advice without movement or credit", f.Progress.Message)
+				}
+				if hint := f.conversation(); hint == nil || !strings.Contains(hint.Errand.Work, d.Detour.Stops[old.next].Name) || len(hint.Replies) != 0 {
+					t.Fatal("missing station hint", hint)
+				}
+				puzzleStation(t, d, f.frame(false))
+			} else {
+				talk("active", "")
+			}
 			if d.Detour.Mode == "ferry" && d.Detour.Bakery == nil {
 				if !strings.Contains(f.conversation().Response, d.Detour.Carry) {
 					t.Fatal("missing cargo")
@@ -500,6 +561,7 @@ func TestLinkedStationRecovery(t *testing.T) {
 						t.Fatal("bad hint", initial, state)
 					}
 					visited |= 1 << state.next
+					puzzleStation(t, d, g.frame(false))
 					s := g.place(stopID(id, state.next))
 					g.warp(s.point)
 					g.visitDetour(s)
@@ -508,7 +570,8 @@ func TestLinkedStationRecovery(t *testing.T) {
 						t.Fatal("wrong feedback", state, next, g.Progress.Message)
 					}
 				}
-				if !g.trail(d).ready || g.trail(d).next != 0 || initial == 0 && visited != 14 {
+				solution := map[string]int{"rook": 1<<1 | 1<<2 | 1<<3, "vara": 1<<1 | 1<<3}[id]
+				if !g.trail(d).ready || g.trail(d).next != 0 || initial == 0 && visited != solution {
 					t.Fatal("incomplete route", initial, visited, g.trail(d))
 				}
 				g.warp(host.point)
@@ -517,7 +580,7 @@ func TestLinkedStationRecovery(t *testing.T) {
 					t.Fatal("missing reward", initial)
 				}
 			}
-			for _, bad := range [][]int{nil, {3, 7, 6}, {3, 2, 4}, {1, 1, 5}, {-1, 2, 6}, {3, 2, 14}} {
+			for _, bad := range [][]int{nil, {3, 7, 6}, {3, 3, 4}, {3, 6, 5}, {1, 1, 5}, {-1, 2, 6}, {3, 2, 14}} {
 				p := *d.Detour
 				p.Links = bad
 				if p.validLinks() {

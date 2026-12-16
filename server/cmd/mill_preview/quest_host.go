@@ -14,6 +14,7 @@ type questTopic struct {
 }
 
 type questMeeting struct {
+	puzzleHint     string
 	opening        string
 	host, selected string
 	paid           *councilCard

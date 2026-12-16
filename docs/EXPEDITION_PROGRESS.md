@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Clues at the four stations
+
+[Vara on Metal and Fenn in Chrome](proofs/expedition-stations-eqpGWPHX/stations.webp) compare explored and unexplored paths. The tracker, journal and atlas no longer identify the correct next station. Ask the speaker for one move. The reply changes neither position nor puzzle progress. Vara’s mirrors now affect their neighbors differently from Rook’s vents. Every saved combination remains solvable.
+
+TestDetourCampaign walked all nine errands with a reload. TestLinkedStationRecovery checked every starting mask for both puzzles. TestDetourHostConversation checked hints and turn-ins. The atlas, journal and quest sheet Godot tests passed.
+
 ## December 15 · Historical quest levels
 
 TestSaveArchive loaded, saved, played and resumed 856 historical expeditions on temporary copies. The 46 distinct journal quests represented in those saves each retained one level across the archive. The check now fails on a missing, out-of-range or inconsistent level. TestCareerOrigins and TestRecruitAcrossCareers both passed all 38 paths after the XP correction.

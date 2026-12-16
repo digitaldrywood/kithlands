@@ -107,6 +107,38 @@ func _check_vault() -> void:
 	a.free()
 
 
+func _check_puzzle() -> void:
+	var a := ATLAS.new()
+	a.story = {"id":"vara"}
+	var ids := ["detour_vara_1", "detour_vara_2", "detour_vara_3"]
+	a.world = {"sites":[]}
+	a.frame = {"available":ids, "detour":{"stations":ids, "destination":""}}
+	a.tracked = {"id":"detour_vara", "action":""}
+	for i in ids.size():
+		a.world.sites.append({"id":ids[i], "story":"vara", "kind":"detour", "prop":"trail", "x":i * 40, "z":0})
+	a.fog.receive({"survey_rev":1, "surveyed":[[0,0]]})
+	for expanded in [true, false]:
+		a.expanded = expanded
+		check(a._on_layer(a.world.sites[0]), "Known puzzle station")
+		check(not a._on_layer(a.world.sites[1]), "Puzzle station hidden by fog")
+	a.fog.receive({"survey_rev":3, "surveyed":[[10,0], [20,0]]})
+	a.compass.inspect(a)
+	check(not a.compass.target_id and a.compass.bearing == Vector2.ZERO, "No solution bearing")
+	for site in a.world.sites:
+		check(a._on_layer(site) and a._site_badge(site) == "quest", "Equal candidate markers")
+		a.options.objective = false
+		check(a._site_badge(site) != "quest", "No candidate with tracking off")
+		a.options.objective = true
+		a.frame.hide_objective = true
+		check(a._site_badge(site) != "quest", "No candidate with journal hidden")
+		a.frame.hide_objective = false
+		a.tracked.id = "vara"
+		check(a._site_badge(site) != "quest", "Unpinned puzzle")
+		a.tracked.id = "detour_vara"
+	a.options.free()
+	a.free()
+
+
 func _check_fog() -> void:
 	var a := ATLAS.new()
 	var gate := {"id":"gateway", "kind":"dungeon", "x":36., "z":2.}
@@ -309,6 +341,7 @@ func _run() -> void:
 	_check_inlays()
 	_check_court()
 	_check_fog()
+	_check_puzzle()
 	_check_trail()
 	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)

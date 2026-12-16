@@ -36,6 +36,10 @@ If a quest needs a gathering skill you lack, check the objective again. For A li
 
 For The blue bottles, A sharper edge, An empty bunk and The second shipment, a trained hero can make the order. Other heroes can buy the ingredients at the market and commission one batch at a time at the quest giver. Each costs two gold, except Linn’s order, which costs three. The worker keeps the finished goods for the quest. Only making the recipe yourself grants trade experience.
 
+## Homeland puzzles
+
+Ask Evre, Nell, Inne or Io about the local problem. Their directions and clues stay in the journal. Explore the paths yourself. When you pin the quest, the map highlights each station you’ve found. Return to the speaker and choose Ask for a hint to see one move from your current position in the puzzle. You can still finish it yourself and collect the full reward.
+
 ## Hidden routes
 
 Follow a side path out of the village. As you explore, press **M** or tap the minimap to see which stretches you’ve uncovered. A teal trail name appears once you’ve come within about 10 metres of its landing. Use the trail as a landmark and walk to the landing. Watch for local clues, then press **F** or tap **Open** beside the chest. Gathering still depends on your professions.

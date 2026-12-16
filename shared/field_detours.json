@@ -24,11 +24,12 @@
     "paths":[[[0,25],[0,42],[-13,39],[-28,48],[-19,58],[-4,65],[8,57],[30,58],[36,43],[25,25]],[[0,42],[8,57]]]
   },
   "rook": {
+    "puzzle":"Open all three vents",
     "host":"Evre", "name":"Breath of the caldera", "district":"Red Lung", "role":"Miner", "mode":"links", "links":[3,2,6], "litLabel":"open", "darkLabel":"closed", "tasks":[{"action":"Turn the valve","seconds":1.4}], "item":"amber", "gold":18, "level":1, "xp":18,
     "hook":"“I know the hum of every vent south of the orchard. Today I can hear the glass cooling on my bench.”",
     "active":"“I can hear the vents from here. We need all three humming together before I can open the kiln.”",
     "ready":"“Hear that low chord? All three vents are clear. I’ve saved you some of our best amber.”",
-    "help":"Open all three vents. The Cinder and Garnet valves each switch their own vent and Crown. The Crown valve controls only Crown. Look for steam.",
+    "help":"From Evre’s shelf, look west for Cinder, south for Crown and east for Garnet. Open all three vents. The Cinder and Garnet valves each switch their own vent and Crown. The Crown valve controls only Crown. Look for steam.",
     "finish":"“I can finally take this mask off. Look, the little ones are drawing in the steam on the nursery windows.”",
     "stops":[
       {"x":1,"z":42,"name":"Evre’s cooling shelf","model":"Anvil","line":"The lava is low. The western vent is safe to approach."},
@@ -61,11 +62,12 @@
     "paths":[[[0,-24],[0,-43],[-13,-33],[-32,-52],[-12,-55],[0,-43],[12,-55],[30,-51],[15,-34],[0,-43]], [[-12,-55],[0,-66],[12,-55]]]
   },
   "brin": {
+    "puzzle":"Recover the mine cart",
     "host":"Nell", "name":"Under the counting house", "district":"The Hanging Cut", "role":"Miner", "mode":"order", "item":"silver", "gold":15, "level":1, "xp":15,
     "hook":"“Dad’s cart still runs on the old incline south of the mine. I’ve kept his stop key for six winters.”",
     "active":"“I’m listening for the cart. If the brake catches again, start there and take it slow.”",
     "ready":"“You caught it! I can hear Dad’s lunchbox rattling. Let me settle up with you first.”",
-    "help":"Free the runaway cart in order. Release the brake, lower the cage, then catch the cart. A mistake returns the cart to the brake.",
+    "help":"The buffers lie south of Nell. The brake is west of her, and the cage is farther west. The cage won’t drop while the brake grips the cable. Catch the cart as it rolls out of the cage. A misstep locks the brake again.",
     "sequence":[2,1,3],
     "finish":"“I signed for Dad’s lunchbox, his pension book and six winters of back pay. I knew that rattle.”",
     "stops":[
@@ -99,11 +101,12 @@
     "paths":[[[-24,-24],[-26,-44],[-13,-51],[-34,-66]],[[-13,-51],[3,-58],[16,-45],[33,-65]],[[16,-45],[24,-24]]]
   },
   "fenn": {
+    "puzzle":"Play the four-note call",
     "host":"Inne", "name":"Names in the glass", "district":"The Sounding Banks", "role":"Weaver", "mode":"order", "item":"reed", "gold":17, "level":1, "xp":17,
     "hook":"“Three wreck buoys hang north of Glasshouse Hollow. I hear the oldest singing in my sleep. Will you answer it?”",
-    "active":"“I still hear those four notes. Low, high, low, then the note between them.”",
+    "active":"“Gran sang it on every dive. The deepest bell was her favorite. She rang it twice in every call.”",
     "ready":"“Four clear notes and the buoy’s coming up! Take your share before I dive.”",
-    "help":"Replay the call on the buoys. First a low note, then high, then low again and finally the middle note. A false note starts a new call.",
+    "help":"Look north of Inne’s raft. The high buoy is west, the low one east. Ring the buoys like the divers sang. Down to the seabed, up to the sky, back to the depths, then halfway home. A wrong note breaks the call.",
     "sequence":[3,1,3,2],
     "finish":"“I scraped the salt off the buoy. All forty divers’ names are here. I found Gran’s just below the rim.”",
     "stops":[
@@ -118,11 +121,12 @@
     "paths":[[[-24,-24],[-33,-36],[-31,-58],[-13,-63],[2,-65],[19,-60],[31,-53],[33,-38],[24,-24]],[[0,-24],[0,-39],[-12,-48],[-31,-58]],[[0,-39],[17,-43],[31,-53]]]
   },
   "vara": {
-    "host":"Io", "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "links":[5,6,4], "litLabel":"shining", "darkLabel":"dark", "tasks":[{"action":"Tilt the mirror","seconds":1.2}], "item":"crystal", "gold":18, "level":1, "xp":18,
+    "puzzle":"Light all three mirrors",
+    "host":"Io", "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "links":[3,6,4], "litLabel":"shining", "darkLabel":"dark", "tasks":[{"action":"Tilt the mirror","seconds":1.2}], "item":"crystal", "gold":18, "level":1, "xp":18,
     "hook":"“Ice shut the sun out of the southern court. I promised the readers downstairs I’d bring them a sunrise.”",
     "active":"“I’ve trimmed the library lamps. We’ll need them until all three mirrors catch the light.”",
     "ready":"“All three mirrors are shining. Come take your crystal while the light’s on it.”",
-    "help":"Light all three mirrors. Tilting Morning or Noon also flips Evening. Tilt Evening to change only its own reflection.",
+    "help":"Morning stands south of Io. Follow the east path to Noon and Evening. Each mirror flips its own light. Morning also flips Noon, and Noon also flips Evening. Get all three shining at once.",
     "finish":"“I’ve tended the library lamps for years. It took one shaft of sunlight to show me the ink was blue.”",
     "stops":[
       {"x":-24,"z":42,"name":"Io’s lantern room","model":"Silverleaf","line":"Io brushes the snow from your sleeves and opens the shutters."},

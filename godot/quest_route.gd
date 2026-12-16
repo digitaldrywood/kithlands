@@ -31,6 +31,11 @@ func refresh(hud, y: float) -> void:
 	if hud.collapsed or hud.info.combat or hud.info.get("hide_objective") or not quest:
 		hide()
 		return
+	if Journal.has_stations(hud.info, quest):
+		order = "map:" + quest.id
+		caption = "Map explored stations"
+		hud._place(self, 17, y, 276, 54, caption)
+		return
 	var talk := Journal.conversation(quest)
 	if talk:
 		order = talk

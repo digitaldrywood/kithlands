@@ -171,6 +171,20 @@ func _verse_guard(site: Dictionary) -> bool:
 	)
 
 
+func _puzzle_station(site: Dictionary) -> bool:
+	var detour = frame.get("detour")
+	return site.kind == "detour" and detour != null and site.id in detour.get("stations", [])
+
+
+func _tracked_station(site: Dictionary) -> bool:
+	return (
+		_puzzle_station(site)
+		and options.objective and not frame.get("hide_objective")
+		and tracked.get("id") == "detour_" + str(story.get("id", ""))
+		and fog.known(world_point(site))
+	)
+
+
 func _on_layer(site: Dictionary) -> bool:
 	if (
 		site.kind == "secret"
@@ -187,6 +201,8 @@ func _on_layer(site: Dictionary) -> bool:
 	if expedition:
 		return site.kind == "frontier" or _in_frontier(world_point(site))
 	if story:
+		if _puzzle_station(site) and not fog.known(world_point(site)):
+			return false
 		return site.get("story", "") == story.id and site.id in frame.available
 	if site.x > 150 or center.x > 150:
 		if site.x <= 150 or center.x <= 150 or _dungeon(world_point(site)) != _dungeon(center):
@@ -652,6 +668,8 @@ func _site_badge(site: Dictionary) -> String:
 	var status := _host_status(site)
 	if status:
 		return status
+	if _puzzle_station(site):
+		return "quest" if _tracked_station(site) else "house"
 	return "quest" if _verse_guard(site) else _badge(site.get("prop", site.kind))
 
 
@@ -724,7 +742,7 @@ func _arrange() -> void:
 		if _on_layer(site) and fog.known(world_point(site)) and not compass.resource(site):
 			if site.id == compass.target_id:
 				hosts.push_front(site)
-			elif _host_status(site):
+			elif _host_status(site) or _tracked_station(site):
 				hosts.append(site)
 			else:
 				visible_sites.append(site)
@@ -801,7 +819,7 @@ func _caption(at: Vector2, word: String, pt: int, c: Color, outline: int = 4) ->
 func _titles() -> void:
 	district_tabs.clear()
 	for pin in pins:
-		if pin.site.id == compass.target_id:
+		if pin.site.id == compass.target_id or _tracked_station(pin.site):
 			draw_circle(pin.at, 16, INK, false, 6, true)
 			draw_circle(pin.at, 16, GOLD, false, 3, true)
 	if wide_chart and expedition.get("id") == "wild":

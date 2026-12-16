@@ -318,8 +318,15 @@ static func conversation(entry: Dictionary) -> String:
 	return ""
 
 
+static func has_stations(state: Dictionary, entry: Dictionary) -> bool:
+	var detour = state.get("detour")
+	return detour and detour.get("stations") and detour.host == entry.get("id", "") + "_0"
+
+
 static func objective_action(book, entry: Dictionary) -> void:
 	if not entry.action:
+		if has_stations(book.state, entry) and route_id(book.state) == entry.id:
+			book._action("show_map", "Map explored stations")
 		return
 	var talk := conversation(entry)
 	if talk:

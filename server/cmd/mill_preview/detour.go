@@ -24,14 +24,15 @@ type errandDetails struct {
 }
 
 type detourView struct {
-	Work        string `json:"work,omitempty"`
-	Cargo       string `json:"cargo,omitempty"`
-	Speaker     string `json:"speaker"`
-	Host        string `json:"host"`
-	Status      string `json:"status"`
-	Destination string `json:"destination"`
-	Lit         int    `json:"lit"`
-	Complete    bool   `json:"complete"`
+	Stations    []string `json:"stations,omitempty"`
+	Work        string   `json:"work,omitempty"`
+	Cargo       string   `json:"cargo,omitempty"`
+	Speaker     string   `json:"speaker"`
+	Host        string   `json:"host"`
+	Status      string   `json:"status"`
+	Destination string   `json:"destination"`
+	Lit         int      `json:"lit"`
+	Complete    bool     `json:"complete"`
 }
 type trailState struct {
 	active, ready, done, load bool
@@ -313,6 +314,13 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Description = p.Finish
 		row.Progress = "Complete"
 		row.Objective = ""
+	} else if p.Puzzle != "" && t.status() == "active" {
+		frame.Detour.Destination = ""
+		for n := 1; n <= 3; n++ {
+			frame.Detour.Stations = append(frame.Detour.Stations, stopID(d.ID, n))
+		}
+		row.Objective = p.Puzzle
+		row.Description += " • Ask " + p.Host + " for a hint."
 	} else {
 		if p.Bakery != nil && t.status() == "active" && !t.load {
 			n, work := f.bakeryProgress(d)
@@ -398,6 +406,12 @@ func (f *fieldSession) detourCard() *councilCard {
 	case "active":
 		c.Clue = p.Active
 		switch {
+		case p.Puzzle != "":
+			if f.meeting.puzzleHint != "" {
+				c.Errand.Work = f.meeting.puzzleHint
+			} else {
+				reply("hint", "Ask for a hint")
+			}
 		case t.load:
 			c.Response += " • " + p.Carry
 		case p.Bakery != nil:
@@ -419,6 +433,9 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 	key := detourID(d.ID)
 	p := d.Detour
 	switch action {
+	case "reply:detour:" + d.ID + ":hint":
+		f.meeting.puzzleHint = "Try next • " + p.Stops[f.trail(d).next].Name
+		f.Progress.Message = p.Host + " • " + f.meeting.puzzleHint
 	case "reply:detour:" + d.ID + ":complete":
 		f.questItem("done:"+key, 1)
 		f.Gold += p.Gold

@@ -28,6 +28,7 @@ type detourTask struct {
 	Seconds float64
 }
 type detourPlan struct {
+	Puzzle                                   string
 	Tasks                                    []detourTask
 	Bakery                                   *bakeryPlan
 	XP, Level                                int
@@ -48,14 +49,18 @@ func (p *detourPlan) validLinks() bool {
 	if len(p.Links) != 3 || len(p.Tasks) != 1 || p.LitLabel == "" || p.DarkLabel == "" {
 		return false
 	}
-	all := 0
+	reachable := [8]bool{true}
 	for i, mask := range p.Links {
 		if mask < 1 || mask >= 7 || mask&(1<<i) == 0 {
 			return false
 		}
-		all ^= mask
+		for state, possible := range reachable {
+			if possible {
+				reachable[state^mask] = true
+			}
+		}
 	}
-	return all == 7
+	return !slices.Contains(reachable[:], false)
 }
 
 func readDetours(dir string) (map[string]*detourPlan, error) {
@@ -84,6 +89,9 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	}
 	if p.XP < 1 || p.Level < 1 {
 		return nil, fmt.Errorf("invalid quest reward for %s", d.ID)
+	}
+	if (p.Mode == "order" || p.Mode == "links") != (p.Puzzle != "") {
+		return nil, fmt.Errorf("invalid puzzle objective for %s", d.ID)
 	}
 	if !p.validLinks() {
 		return nil, fmt.Errorf("invalid linked stations for %s", d.ID)

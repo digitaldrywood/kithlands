@@ -55,6 +55,18 @@ func _check_tracking() -> void:
 	route.pressed_order = route.order
 	route.follow(hud)
 	assert(events.back() == "talk:one")
+	hud.tracked.action = ""
+	hud.info.detour = {"host":"one_0", "stations":["one_1", "one_2", "one_3"]}
+	route.refresh(hud, 10)
+	assert(route.caption == "Map explored stations")
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events.back() == "map")
+	var puzzle := Page.new()
+	puzzle.state = {"detour":hud.info.detour, "quests":[hud.tracked]}
+	Journal.objective_action(puzzle, hud.tracked)
+	assert(puzzle.action == "show_map")
+	assert(not Journal.has_stations(puzzle.state, {"id":"two"}))
 	hud.tracked.action = "use:inn"
 	route.free()
 	var page := Page.new()
