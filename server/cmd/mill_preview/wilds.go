@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -15,8 +16,8 @@ type wildStep struct {
 	Recovery                                      int
 }
 type wildHuntTarget struct {
-	Kind, Name string
-	Count      int
+	Kind, Name, Creature, Livery string
+	Count                        int
 }
 
 type wildHunt struct {
@@ -38,6 +39,7 @@ type wildSecret struct {
 	Quality          int
 }
 type wildRoads struct {
+	coats             map[string]wildHuntTarget
 	Coaches           []coachRoute
 	Delta             deltaWorld
 	Crossing          *crossingTale
@@ -77,6 +79,7 @@ func (f *fieldSession) checkWild() error {
 	if err := f.checkCoaches(); err != nil {
 		return err
 	}
+	f.wild.coats = make(map[string]wildHuntTarget)
 	w := f.wild
 	for id, src := range w.Resources {
 		node, ok := f.economy.Nodes[src]
@@ -117,8 +120,15 @@ func (f *fieldSession) checkWild() error {
 		}
 		total := 0
 		for _, target := range h.Targets {
-			if !kinds[target.Kind] || target.Count <= 0 || target.Name == "" {
+			if _, err := strconv.ParseUint(target.Livery, 16, 24); err != nil || len(target.Livery) != 6 || target.Creature == "" || !kinds[target.Kind] || target.Count <= 0 || target.Name == "" {
 				return fmt.Errorf("invalid hunt target %s in %s", target.Kind, r.ID)
+			}
+			for _, id := range h.Patrols {
+				e := f.foe(id)
+				if e.Kind == target.Kind {
+					e.Name = target.Creature
+					w.coats[id] = target
+				}
 			}
 			delete(kinds, target.Kind)
 			total += target.Count

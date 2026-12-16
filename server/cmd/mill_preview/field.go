@@ -688,6 +688,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Livery = spec.Livery
 		}
 		f.nativeAppearance(&e.fieldEnemy)
+		if coat, ok := f.wild.coats[e.ID]; ok && e.Livery == "" {
+			e.Livery = coat.Livery
+			e.Variant = "regional"
+		}
 		// Presentation only. Keep the saved Aftershock flag on foeState.
 		e.FollowUp = e.Aftershock && liveBlast(&e)
 		e.Lockdown = min(e.Lockdown, e.Bind)

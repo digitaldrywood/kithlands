@@ -7,6 +7,60 @@ import (
 	"testing"
 )
 
+func TestDistrictPatrolForms(t *testing.T) {
+	f := fresh(t)
+	colors := map[string]bool{}
+	check := func() {
+		t.Helper()
+		frame := f.frame(false)
+		seen := 0
+		for _, e := range frame.Enemies {
+			coat, ok := f.wild.coats[e.ID]
+			if !ok {
+				continue
+			}
+			if coat.Creature != e.Name || coat.Livery != e.Livery || e.Kind != coat.Kind || e.Model != "" || e.Variant != "regional" {
+				t.Fatalf("incorrect patrol form %+v", e)
+			}
+			seen++
+			colors[e.Livery] = true
+		}
+		if seen != 20 || len(colors) != 8 {
+			t.Fatal("missing patrol forms", seen, len(colors))
+		}
+	}
+	check()
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if _, ok := f.wild.coats[e.ID]; ok {
+			e.Name = f.rules.Foes[e.Kind].Name
+		}
+	}
+	file := filepath.Join(t.TempDir(), "old.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check()
+	for id, target := range f.economy.Hunts.bySite {
+		if _, ok := f.wild.coats[id]; !ok {
+			continue
+		}
+		f.callQuarry(id)
+		for _, e := range f.frame(false).Enemies {
+			if e.ID == id && (e.Name != target.Name || e.Livery != target.Livery || e.Variant == "regional") {
+				t.Fatal("patrol overwrote quarry", e)
+			}
+		}
+		f.huntLoot(f.foe(id), true, &lootPile{})
+		check()
+	}
+}
+
 func TestWildDistrictHunts(t *testing.T) {
 	for i, r := range fresh(t).wild.Regions {
 		t.Run(r.ID, func(t *testing.T) {

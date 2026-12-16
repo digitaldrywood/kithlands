@@ -38,20 +38,37 @@ func _run() -> void:
 		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
 	for kind in KINDS:
 		await _route(kind)
+	var args := OS.get_cmdline_user_args()
+	if args.size():
+		var roads: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+		var forms := 0
+		for region in roads.regions:
+			for target in region.hunt.targets:
+				await _route(target.kind, target.livery)
+				forms += 1
+		_check(forms == 8, "Expected eight regional forms")
 	print("Patrol re-entry checks ", comparisons, " mesh comparisons, ", failures, " failures")
 	quit(int(failures > 0))
 
 
-func _route(kind: String) -> void:
+func _route(kind: String, livery := "") -> void:
 	var actor := Actor.new()
 	var reference := Actor.new()
 	var data := {
 		"id": "study", "kind": kind, "hp": 16, "name": kind,
 		"level": 1, "x": 0., "z": 12., "cast": ""
 	}
+	if livery:
+		data.livery = livery
+		data.variant = "regional"
 	for a in [actor, reference]:
 		stage.add_child(a)
 		a.spawn(data, true)
+		if livery:
+			var pieces: Array = a.rig.find_children("E" + livery + "_*", "MeshInstance3D", true, false)
+			_check(not pieces.is_empty(), kind + " missing regional form " + livery)
+			if kind == "slime":
+				_check(not a.rig.find_child("Fronds", true, false).visible, "shoots through shell")
 		a.set_process(false)
 		a.shadow.basis = Basis(Vector3(1., .14, 0.), Vector3.UP, Vector3(0., -.09, 1.))
 	var eligible := kind in ["bat", "slime", "goblin", "wolf", "reef_mantis", "kiln_newt"]
@@ -99,6 +116,11 @@ func _route(kind: String) -> void:
 				comparisons += 1
 			if out and frame == 48 and eligible:
 				await _proof(actor, reference)
+	if livery:
+		actor._coat("", kind)
+		_check(actor.rig.find_children("E" + livery + "_*", "MeshInstance3D", true, false).is_empty(), "old form retained")
+		if kind == "slime":
+			_check(actor.rig.find_child("Fronds", true, false).visible, "missing shoots")
 	actor.free()
 	reference.free()
 

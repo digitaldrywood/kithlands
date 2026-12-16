@@ -2006,8 +2006,8 @@
         "story": "The night crews need a clear path between the split keel and the salt flats. Sweep the trails on both banks.",
         "objective": "Hunt in Candlefen",
         "targets": [
-          {"kind": "wolf", "name": "Wolves", "count": 2},
-          {"kind": "bat", "name": "Bats", "count": 2}
+          {"kind": "wolf", "name": "Brine Wolves", "creature": "Brine Wolf", "livery": "528d86", "count": 2},
+          {"kind": "bat", "name": "Tide Bats", "creature": "Tide Bat", "livery": "428597", "count": 2}
         ],
         "goal": 4,
         "xp": 24,
@@ -2079,8 +2079,8 @@
         "story": "A broken honey cart drew scavengers to both ends of the timber road. Keep the next wagon safe.",
         "objective": "Hunt in Hartwood",
         "targets": [
-          {"kind": "goblin", "name": "Goblins", "count": 3},
-          {"kind": "wolf", "name": "Wolves", "count": 2}
+          {"kind": "goblin", "name": "Hive Raiders", "creature": "Hive Raider", "livery": "76894b", "count": 3},
+          {"kind": "wolf", "name": "Burr Wolves", "creature": "Burr Wolf", "livery": "9a6b42", "count": 2}
         ],
         "goal": 5,
         "xp": 36,
@@ -2152,8 +2152,8 @@
         "story": "Our kiln has one load of fuel left. Clear the mine tracks for the charcoal runners. Check the bends again on your way back.",
         "objective": "Hunt in Sootscar",
         "targets": [
-          {"kind": "slime", "name": "Slimes", "count": 3},
-          {"kind": "goblin", "name": "Goblins", "count": 3}
+          {"kind": "slime", "name": "Cinder Oozes", "creature": "Cinder Ooze", "livery": "b94c27", "count": 3},
+          {"kind": "goblin", "name": "Flue Thieves", "creature": "Flue Thief", "livery": "88412e", "count": 3}
         ],
         "goal": 6,
         "xp": 50,
@@ -2225,8 +2225,8 @@
         "story": "The bell crews are stranded above the snow line. Patrol both ridges until the way down stays clear.",
         "objective": "Hunt in Cloudbreak",
         "targets": [
-          {"kind": "bat", "name": "Bats", "count": 4},
-          {"kind": "slime", "name": "Slimes", "count": 3}
+          {"kind": "bat", "name": "Rime Bats", "creature": "Rime Bat", "livery": "7493bd", "count": 4},
+          {"kind": "slime", "name": "Ice Floe Oozes", "creature": "Ice Floe Ooze", "livery": "60a8b8", "count": 3}
         ],
         "goal": 7,
         "xp": 66,

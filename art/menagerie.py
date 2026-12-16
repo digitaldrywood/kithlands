@@ -2,7 +2,7 @@
 
 Blender -b --factory-startup --python-exit-code 1 -P art/menagerie.py
 Only additional geometry ships. Author in rest space, export in bone space.
-Regenerate after any change to contract, hunt, chronicle or Ninth Lock livery.
+Regenerate after any change to contract, hunt, chronicle, Far Roads or Ninth Lock livery.
 """
 
 import json
@@ -641,6 +641,271 @@ def wild_marks():
         mesh.pivot = V((0, 0, 0))
 
 
+def road_coats():
+    regions = json.loads(data.with_name("field_wilderness.json").read_text())["regions"]
+    colors = {
+        (region["id"], target["kind"]): target["livery"]
+        for region in regions
+        for target in region["hunt"]["targets"]
+    }
+    existing = {p.name.split("_")[0] for p in parts}
+    if len(set(colors.values())) != len(colors) or any(
+        "E" + color in existing for color in colors.values()
+    ):
+        raise ValueError("Duplicate patrol livery")
+
+    first = len(parts)
+
+    def joint(region, family, name, origin):
+        return Piece(f"E{colors[region, family]}_{name}_Still", origin)
+
+    road_wolves(joint)
+    road_bats(joint)
+    road_goblins(joint)
+    road_oozes(joint)
+    for mesh in parts[first:]:
+        mesh.pivot = V((0, 0, 0))
+
+
+def horn(p, rows, shade, rim, sides=6):
+    taper(p, [(v, r, r * 0.82) for v, r in rows], shade, rim, n=sides)
+
+
+def road_wolves(joint):
+    shore = joint("brine", "wolf", "Snout", (0, 0.97, 0.47))
+    fin = joint("brine", "wolf", "Beast", (0, 0.68, 0))
+    burr = joint("rowan", "wolf", "Snout", (0, 0.97, 0.47))
+    mane = joint("rowan", "wolf", "Beast", (0, 0.68, 0))
+    for s in (-1, 1):
+        across = X * s
+        for i in range(5):
+            gill = V((s * 0.18, 1.21 - 0.053 * i, 0.70))
+            fan = V((s * (0.28 + 0.046 * sin(i)), 0.22 - 0.12 * i, -0.35))
+            shore.lock(gill, fan, Z, 0.109, "508779", "1e3b45")
+            shore.lock(gill + Z * 0.035, fan, Z, 0.028, "bfb394", "486859")
+            spine = V((s * 0.05, 1.08 - 0.038 * i, 0.32 - 0.17 * i))
+            keel = V((s * 0.14, 0.53 - 0.065 * i, -0.41))
+            fin.lock(spine, keel, across, 0.13, "408385", "163444")
+            fin.lock(spine + across * 0.065, keel * 0.98, across, 0.023, "b8c98c")
+        horn(
+            burr,
+            [
+                ((s * 0.12, 1.22, 0.75), 0.08),
+                ((s * 0.21, 1.42, 0.72), 0.064),
+                ((s * 0.40, 1.53, 0.54), 0.046),
+                ((s * 0.45, 1.66, 0.28), 0.027),
+                ((s * 0.40, 1.76, 0.18), 0.003),
+            ],
+            "512c24",
+            "d9b384",
+        )
+        for i in range(2):
+            base = V((s * (0.21 + 0.19 * i), 1.42 + 0.11 * i, 0.72 - 0.18 * i))
+            burr.line("c49362", base, base + Y * 0.23 + Z * 0.07, 0.039, 0.002)
+        for i in range(6):
+            root = V((s * 0.15, 1.12 - 0.064 * i, 0.38))
+            for j in range(3):
+                flow = V((s * (0.13 + 0.097 * j), 0.26 - 0.11 * i, -0.48 + 0.11 * j))
+                mane.lock(
+                    root,
+                    flow,
+                    across + Y,
+                    0.118,
+                    ["97532f", "a26536", "ab6934"][j],
+                    "47241a",
+                )
+
+
+def road_bats(joint):
+    tide = joint("brine", "bat", "Flitter", (0, 0, 0))
+    winter = joint("rime", "bat", "Flitter", (0, 0, 0))
+    for s, side in [(-1, "L"), (1, "R")]:
+        wing_origin = (s * 0.087, 1.09, 0)
+        ray = joint("brine", "bat", "Wing" + side, wing_origin)
+        flight = joint("rime", "bat", "Wing" + side, wing_origin)
+        for i in range(8):
+            u = i / 7
+            at = V((s * (0.50 + 0.48 * u), 1.43 - 0.07 * u, 0.158 - 0.27 * u))
+            flow = V((s * (0.13 + 0.14 * u), -0.44 + 0.29 * u, -0.66 + 0.33 * u))
+            flight.lock(
+                at, flow, Z + Y, 0.071, "89a5b8" if i % 2 else "7190ad", "253951"
+            )
+            flight.lock(at + Y * 0.025, flow * 0.47, Z + Y, 0.061, "9cb0b2", "537090")
+        for i in range(4):
+            base = V((s * 0.093, 1.15 - 0.064 * i, 0.113))
+            winter.lock(base, (s * 0.145, -0.09, -0.11), Z, 0.085, "99adb1", "829baa")
+            winter.lock(
+                (s * 0.09, 1.24, 0.105),
+                (s * (0.25 - i * 0.055), 0.17 + 0.053 * i, -0.13),
+                Z,
+                0.065,
+                "759bb3",
+                "44617e",
+            )
+            ray.lock(
+                (s * 0.51, 1.42, 0.167),
+                (s * (0.312 + 0.13 * i), 0.28 - 0.11 * i, -0.21),
+                Z,
+                0.081,
+                "4c9ea7",
+                "19384b",
+            )
+        horn(
+            tide,
+            [
+                ((s * 0.041, 0.90, -0.02), 0.066),
+                ((s * 0.108, 0.78, -0.23), 0.054),
+                ((s * 0.154, 0.77, -0.48), 0.037),
+                ((s * 0.28, 0.66, -0.79), 0.005),
+            ],
+            "184053",
+            "8dc6bd",
+        )
+        tide.lock((s * 0.14, 0.77, -0.46), (s * 0.24, -0.14, -0.46), Y, 0.094, "49a4ae")
+        for i in range(3):
+            tide.lock(
+                (s * 0.12, 1.22 - 0.04 * i, 0.14),
+                (s * 0.21, 0.13 - 0.083 * i, -0.16),
+                Z,
+                0.052,
+                "a2be96",
+                "215568",
+            )
+
+
+def road_goblins(joint):
+    beekeeper = joint("rowan", "goblin", "Cowl", (0, 0.938, 0.046))
+    flue = joint("clinker", "goblin", "Cowl", (0, 0.938, 0.046))
+    for s in (-1, 1):
+        across = X * s
+        feeler = V((s * 0.108, 1.37, 0.13))
+        bend = V((s * 0.15, 1.55, 0.195))
+        tip = V((s * 0.285, 1.63, 0.23))
+        horn(
+            beekeeper, [(feeler, 0.028), (bend, 0.018), (tip, 0.01)], "39251f", "e8b34a"
+        )
+        beekeeper.oval("9c7135", tip, 0.022, 0.037, 0.025, 6)
+        for i in range(4):
+            at = V((s * 0.185, 1.30 - i * 0.047, 0.09))
+            beekeeper.lock(
+                at,
+                (s * 0.143, 0.18 - 0.11 * i, -0.35),
+                across,
+                0.117,
+                "85964d",
+                "263c21",
+            )
+        curl = [
+            (
+                V(
+                    (
+                        s * (0.16 + i * 0.042),
+                        1.31 + 0.19 * sin(i * 0.78),
+                        0.145 * cos(i * 0.78),
+                    )
+                ),
+                0.10 - i * 0.012,
+            )
+            for i in range(9)
+        ]
+        horn(flue, curl, "2f2121", "b5633d", 8)
+        for i in [2, 4, 6]:
+            at, r = curl[i]
+            flue.line(
+                "be773d", at, at.lerp(curl[i + 1][0], 0.24), r + 0.009, r + 0.007, 8
+            )
+    for i in range(16):
+        a = tau * i / 16
+        radial = X * cos(a) + Z * sin(a)
+        beekeeper.lock(
+            Y * 1.36 + radial * 0.12,
+            radial * 0.263 - Y * 0.067,
+            Y,
+            0.098,
+            "705228" if i % 2 else "886c3c",
+            "473725",
+        )
+
+
+def road_oozes(joint):
+    cinder = joint("clinker", "slime", "Beast", (0, 0, 0))
+    floe = joint("rime", "slime", "Beast", (0, 0, 0))
+    for i in range(11):
+        a = tau * i / 11
+        radial = X * cos(a) + Z * sin(a)
+        offset = 0.043 * sin(5 * i)
+        if radial.z < 0.74:
+            vent = radial * 0.31 + Y * (0.585 + offset)
+            shell = radial * 0.238 - Y * (0.164 - offset)
+            taper(
+                cinder,
+                [
+                    (vent, 0.17, 0.119),
+                    (vent + shell * 0.85, 0.159, 0.125),
+                    (vent + shell, 0.133, 0.076),
+                ],
+                "6e3329",
+                "392e31",
+                n=6,
+            )
+            if i % 2 == 0:
+                cinder.line(
+                    "f69337",
+                    vent + shell * 0.75,
+                    vent + shell * 1.12,
+                    0.028,
+                    0.018,
+                    5,
+                    2,
+                )
+            crest = radial * 0.16 + Y * (0.59 + offset)
+            reach = radial * 0.49 + Y * (0.12 + offset * 2) - Z * 0.115
+            taper(
+                floe,
+                [
+                    (crest, 0.13, 0.095),
+                    (crest + reach * 0.75, 0.124, 0.101),
+                    (crest + reach, 0.009, 0.01),
+                ],
+                "183d62",
+                "8cc4cf",
+                n=5,
+            )
+        base = radial * 0.257 + Y * 0.687 - Z * 0.064
+        peak = base + radial * 0.1 + Y * (0.19 + 2.3 * offset)
+        taper(
+            cinder,
+            [
+                (base, 0.161, 0.145),
+                (peak, 0.115, 0.115),
+                (peak + Y * 0.058, 0.072, 0.052),
+            ],
+            "a84a2e",
+            "453d42",
+            n=5,
+        )
+        cinder.lock(peak, radial * 0.074 + Y * 0.14, radial, 0.076, "5a4644", "28252b")
+    cinder.oval("dc6233", (0, 0.838, -0.072), 0.176, 0.051, 0.176, 9)
+    for i in range(7):
+        radial = X * cos(i * 2.4) + Z * sin(i * 2.4)
+        root = radial * (0.044 * i) + Y * 0.67
+        facet = root + radial * 0.093 - Z * 0.19 + Y * (0.26 + 0.18 * cos(i * 4.4))
+        taper(
+            floe,
+            [
+                (root, 0.17, 0.14),
+                (facet, 0.129, 0.122),
+                (facet + Y * 0.09 - Z * 0.057, 0.11, 0.064),
+            ],
+            "255079",
+            "8fc2ce",
+            n=5,
+        )
+    for mesh in (cinder, floe):
+        for i, color in enumerate(mesh.shades):
+            color *= 0.73 + 0.27 * cos(4.79 * i)
+
+
 duchess()
 collectors()
 blooms()
@@ -662,4 +927,5 @@ for p in parts:
     }
     p.pivot -= V(pivot[p.name.split("_")[1]])
 wild_marks()
+road_coats()
 emit("menagerie")

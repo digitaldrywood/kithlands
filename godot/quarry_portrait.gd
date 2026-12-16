@@ -6,6 +6,18 @@ const FAMILIES := [
 	"lockjaw", "reef_mantis", "slime", "tollkeeper", "wolf"
 ]
 const ATLAS := preload("res://portraits/quarry.webp")
+const PATROL_ATLAS := preload("res://portraits/patrols.webp")
+const PATROLS := [
+	"brine_wolf", "brine_bat", "rowan_goblin", "rowan_wolf",
+	"clinker_slime", "clinker_goblin", "rime_bat", "rime_slime"
+]
+
+
+static func patrol_slot(foe: Dictionary) -> int:
+	if foe.get("variant", "") != "regional":
+		return -1
+	var id: String = foe.get("id", "")
+	return PATROLS.find(id.get_slice("_", 0) + "_" + foe.kind)
 
 
 static func draw(hud, origin: Vector2, foe: Dictionary) -> void:
@@ -13,19 +25,24 @@ static func draw(hud, origin: Vector2, foe: Dictionary) -> void:
 	if not medallion(hud.sheet, center, foe, hud.info.get("focus", {}).get("elite", false)):
 		hud._text(Rect2(center - Vector2.ONE * 20, Vector2.ONE * 40), "?", 22, Color("efb363"))
 	var level := Rect2(origin + Vector2(11, 51), Vector2(46, 22))
-	var tint := preload("res://field_journal.gd").level_color(foe.level, hud.info.level)
+	var tint := preload("res://field_journal.gd").level_color(foe.level, hud.info.get("level", foe.level))
 	hud._box(level, tint, Color("311623"), 5)
 	hud._text(level, "Lv %d" % foe.level, 13, tint)
 
 
 static func medallion(sheet: CanvasItem, center: Vector2, foe: Dictionary, elite: bool) -> bool:
-	var slot := FAMILIES.find(foe.get("model", foe.kind))
+	var slot := patrol_slot(foe)
+	var atlas := PATROL_ATLAS if slot >= 0 else ATLAS
+	if slot < 0:
+		slot = FAMILIES.find(foe.get("model", foe.kind))
 	var metal := Color("efb363")
 	Frames.roundel(sheet, center, 27, Color("271321"))
 	Frames.roundel(sheet, center, 24, Color("703433"))
 	if slot >= 0:
-		var region := Rect2(Vector2(slot % 5, floori(slot / 5.)) * 96, Vector2.ONE * 96)
-		sheet.draw_texture_rect_region(ATLAS, Rect2(center - Vector2.ONE * 25, Vector2.ONE * 50), region)
+		var columns := floori(atlas.get_width() / 96.)
+		var cell := Vector2(slot % columns, floori(slot / float(columns)))
+		var region := Rect2(cell * 96, Vector2.ONE * 96)
+		sheet.draw_texture_rect_region(atlas, Rect2(center - Vector2.ONE * 25, Vector2.ONE * 50), region)
 	Frames.roundel(sheet, center, 25, metal, true)
 	if elite:
 		# The same eligibility that activates Boss orders. Leave the eyes clear.

@@ -126,7 +126,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		elif info.has("model"):
 			rig.scale *= 1.52
 			anchor_height *= 1.52
-		_coat(info.get("livery", ""), info.kind)
+		_coat(info.get("livery", ""), info.kind, info.get("variant") == "regional")
 		_show_phase(info.get("phase", 1))
 	else:
 		bones = preload("res://field_skeleton.gd").new()
@@ -217,7 +217,11 @@ func set_headwear(style: String) -> void:
 	preload("res://headwear.gd").new().wear(rig, kind, style)
 
 
-func _coat(livery: String, identity := "") -> void:
+func _coat(livery: String, identity := "", regional := false) -> void:
+	if kind == "slime":
+		var fronds := rig.find_child("Fronds", true, false) as Node3D
+		if fronds:
+			fronds.visible = not regional
 	_marked = false
 	_livery = livery
 	_identity = identity
@@ -308,7 +312,7 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 			attack = 0.
 		_observed = true
 		if _livery != info.get("livery", "") or _identity != info.kind:
-			_coat(info.get("livery", ""), info.kind)
+			_coat(info.get("livery", ""), info.kind, info.get("variant") == "regional")
 			if ground:
 				_field_detail()
 		_show_phase(info.get("phase", 1))

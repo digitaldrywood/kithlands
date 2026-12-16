@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Far Roads patrols
+
+Twenty patrols across four districts now have eight regional forms. Normal patrols use the district name, animated parts and portrait. Rare summons take precedence until defeat. The original 34 meshes remain unchanged. The 14 new parts add 2,916 triangles across all forms and about 45 KiB to the compressed field pack before portraits. The separate portrait source is 36 KiB. Regenerate with STUDIO_TARGETS=regional and STUDIO_OUT set to an absolute output directory when running godot --path godot --script "$PWD/art/creature_studies.gd" --rendering-method gl_compatibility.
+
+Mac Forward+ and Chrome fights at 1087×843 show [Brine Wolf and Tide Bat](proofs/expedition-ecology-60D37F0O/brine.webp) ([web](proofs/expedition-ecology-60D37F0O/web-brine.webp)), [Hive Raider and Burr Wolf](proofs/expedition-ecology-60D37F0O/rowan.webp) ([web](proofs/expedition-ecology-60D37F0O/web-rowan.webp)), [Cinder Ooze and Flue Thief](proofs/expedition-ecology-60D37F0O/clinker.webp) ([web](proofs/expedition-ecology-60D37F0O/web-clinker.webp)) and [Rime Bat and Ice Floe Ooze](proofs/expedition-ecology-60D37F0O/rime.webp) ([web](proofs/expedition-ecology-60D37F0O/web-rime.webp)). Tests cover restored saves, summon overrides, unrelated regional identities, target highlighting, model visibility and portrait selection.
+
 ## December 15 · Vale quest counters
 
 The falls wolf interrupted Tor after 4.2 seconds. Three patrol routes now keep clear of Tor and Linn. The roads remain guarded. [Mira’s receipt in Chrome](proofs/expedition-ecology-60D37F0O/tor.webp) shows both orders and the separate claim. TestValePatrolClearance checks every point along the patrol segments near Vale services. TestTorTurnInStaysPeaceful checks 20 seconds at Tor and engagement on the road. A resumed patrol may still start from its old saved position.

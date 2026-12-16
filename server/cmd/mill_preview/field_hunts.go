@@ -184,6 +184,9 @@ func (f *fieldSession) huntLoot(e *foeState, elite bool, p *lootPile) {
 		e.Level = t.baseLevel
 		base := f.rules.Foes[e.Kind]
 		e.Name, e.Livery, e.MaxHP = base.Name, "", base.HP+12*(e.Level-1)
+		if coat, ok := f.wild.coats[e.ID]; ok {
+			e.Name = coat.Creature
+		}
 	} else if elite {
 		ash := f.economy.Hunts.Ash
 		p.Items = append(p.Items, f.lootMaterial(ash.ID, 1))

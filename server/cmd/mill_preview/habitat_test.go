@@ -147,7 +147,11 @@ func TestHabitatIdentity(t *testing.T) {
 			t.Fatal("contract mechanics overwritten", f.Foes[i])
 		}
 		for _, actor := range frame.Enemies {
-			if f.natives[actor.ID] == nil && actor.Variant != "" {
+			if coat, ok := f.wild.coats[actor.ID]; ok {
+				if actor.Variant != "regional" || actor.Livery != coat.Livery || actor.Name != coat.Creature {
+					t.Fatal("wrong regional form", actor)
+				}
+			} else if f.natives[actor.ID] == nil && actor.Variant != "" {
 				t.Fatal("leaked variation", actor)
 			}
 		}

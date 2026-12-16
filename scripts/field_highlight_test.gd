@@ -85,6 +85,8 @@ func _run() -> void:
 		second.update(other, true, 1., null)
 		_check(_skins(second) == lit, kind + " reused materials")
 		second.update(other, true, 35., null)
+		_check(second.visible and second.ring.visible and _skins(second) == lit, kind + " distant target")
+		second.update(other, false, 35., null)
 		_check(not second.visible and _skins(second) == plain, kind + " culled")
 		second.update(other, true, 1., null)
 		other.hp = 0
