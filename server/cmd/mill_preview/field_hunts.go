@@ -130,12 +130,16 @@ func (f *fieldSession) readHunts(dir string) error {
 	return f.installHomelandHunts()
 }
 
+func (f *fieldSession) quarryLevel(id string) int {
+	if level := f.Hunting[id]; level > 0 {
+		return level
+	}
+	return f.callLevel(id)
+}
+
 func (f *fieldSession) quarryHint(id string) string {
 	t := f.economy.Hunts.bySite[id]
-	level := f.Hunting[id]
-	if level == 0 {
-		level = f.callLevel(id)
-	}
+	level := f.quarryLevel(id)
 	return fmt.Sprintf("Lv %d · %s Trophy · %s", level, t.Trail, t.Trophy.Name)
 }
 

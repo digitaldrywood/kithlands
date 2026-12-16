@@ -64,6 +64,26 @@ func (f *fieldSession) installHomelandHunts() error {
 	return nil
 }
 
+type huntPreview struct {
+	Name   string `json:"name"`
+	Level  int    `json:"level"`
+	Trophy string `json:"trophy"`
+	Lead   string `json:"lead"`
+	Active bool   `json:"active,omitempty"`
+}
+
+func (f *fieldSession) huntPreview(id string) *huntPreview {
+	h := f.economy.Hunts.Homelands[id]
+	v := &huntPreview{Name: h.Name, Level: f.quarryLevel(h.ID), Trophy: h.Trophy.Name, Active: f.Hunting[h.ID] > 0}
+	if v.Active {
+		v.Lead = h.Trail
+	} else {
+		r := f.rareCall(f.story(id))
+		v.Lead = r.StationName + " · " + r.Ingredients
+	}
+	return v
+}
+
 func (f *fieldSession) rareCall(d storyDef) fieldRecipe {
 	b := &f.economy.Hunts
 	h := b.Homelands[d.ID]

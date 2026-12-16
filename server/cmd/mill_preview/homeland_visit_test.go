@@ -113,3 +113,52 @@ func TestHomelandVisitLocation(t *testing.T) {
 		t.Fatal("accepted unknown homeland")
 	}
 }
+
+func TestSurveyHomecoming(t *testing.T) {
+	for _, id := range []string{"kest", "sol"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			d := f.story(id)
+			c := campaign{walkQuests: true, t: t, f: f, low: 100}
+			c.tick("")
+			c.turn("story:" + id)
+			c.visit(stopID(id, 0))
+			prefix := "reply:detour:" + id + ":"
+			c.turn(prefix + "accept")
+			for _, n := range []int{1, 3} {
+				for range d.Detour.Tasks {
+					c.visit(stopID(id, n))
+				}
+			}
+			c.visit(stopID(id, 0))
+			if c.v.Council == nil || c.v.Council.Errand == nil || len(c.v.Council.Errand.Choices) == 0 {
+				t.Fatal("survey unavailable", c.v.Message)
+			}
+			c.turn(prefix + "complete:" + c.v.Council.Errand.Choices[0].ID)
+			c.turn("story:leave")
+			c.mission("story", id)
+			for _, other := range []string{"rook", "mira"} {
+				if f.Progress.Size < 3 {
+					c.mission("story", other)
+				}
+			}
+			c.turn("story:visit:" + id)
+			if f.Progress.Size != 3 || c.v.Visiting != id || c.v.Detour == nil || !c.v.Detour.Complete || c.v.Detour.Roost != stopID(id, 2) {
+				t.Fatal("lost survey on return", c.v.Visiting, c.v.Detour, f.Lineup, c.v.Message)
+			}
+			c.approachQuest("use:" + stopID(id, 2))
+			path := filepath.Join(t.TempDir(), "homecoming.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			v := g.frame(false)
+			if v.Detour == nil || v.Detour.Roost != stopID(id, 2) || !v.Detour.Complete || g.Lineup != f.Lineup {
+				t.Fatal("lost survey after reload", v.Detour)
+			}
+		})
+	}
+}

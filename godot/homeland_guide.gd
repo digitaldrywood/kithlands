@@ -37,7 +37,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if book.state.get("visiting", "") == e.id:
 		book._story_choices(book._story(), lines)
 		return
-	book._heritage(e, lines)
+	if book._story() or not e.get("visit_open", false):
+		book._heritage(e, lines)
 	if book._story():
 		lines.append("Return to camp before visiting another homeland.")
 		book._leave_mission()
@@ -46,8 +47,14 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("Finish %s’s story to open this homeland to your company." % e.name)
 		return
 	lines.append("[color=#f3ce87]Free visit[/color]   Keep your party and story progress.")
-	lines.append("Trade at the workshop, train or track a local errand in the journal.")
-	lines.append("Return to camp through the gate or this tab.")
+	lines.append("Trade, train or pick up work. Return through the gate or this tab.")
+	lines.append("")
+	var hunt: Dictionary = e.get("hunt", {})
+	if hunt:
+		var heading := "On the trail" if hunt.get("active") else "Rare hunt"
+		lines.append("[color=#f3ce87]%s   ·   Lv %d   %s[/color]" % [heading, hunt.level, hunt.name])
+		lines.append(hunt.lead)
+		lines.append("Trophy   ·   " + hunt.trophy)
 	if not book.state.get("can_swap", false):
 		lines.append("Gather at camp or an inn to travel.")
 	book._action("story:visit:" + e.id, "Visit homeland", book.state.get("can_swap", false))

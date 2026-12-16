@@ -13,6 +13,7 @@ type fieldHero struct {
 	Primaries []string `json:"primaries"`
 	restedView
 	ClassGuide
+	Hunt         *huntPreview    `json:"hunt,omitempty"`
 	VisitOpen    bool            `json:"visit_open,omitempty"`
 	Locker       *personalLocker `json:"locker,omitempty"`
 	StarterArmor string          `json:"starter_armor"`
@@ -380,6 +381,9 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
 		v.Roster[i].VisitOpen = f.visitReady(h.ID)
+		if v.Roster[i].VisitOpen {
+			v.Roster[i].Hunt = f.huntPreview(h.ID)
+		}
 		// A paused recruitment resumes on personal XP. An active legacy
 		// story can still use company level until it returns to camp.
 		if v.Roster[i].Available || v.Roster[i].Active {

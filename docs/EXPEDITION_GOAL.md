@@ -88,6 +88,7 @@ it complete.
 - [x] Preview the fitted gear, recipient and wear level in the [quest journal](proofs/expedition-prize-j6X107Z1/portrait.webp). Match [shortcuts](proofs/expedition-prize-j6X107Z1/crossing-web.webp) and [packet boats](proofs/expedition-prize-j6X107Z1/river-mac.webp) to their travel rewards on completion.
 - [x] Require both wheat plots for Kit’s nine sheaves. Check [cut rows and stubble](proofs/expedition-wheat-pDIU7DmE/native.webp), depletion, interrupted work, saved stock and tracker handoff.
 - [x] Keep the spared survey site visible after turn-in for Kest and Sol. [All six outcomes](proofs/expedition-roost-PxrtIqRe/stations.webp)
+- [x] Preview [rare hunt costs, levels and paid leads](proofs/expedition-homecoming-HfyfMcG8/hunts.webp) before travel. Verify [both survey homecomings](proofs/expedition-homecoming-HfyfMcG8/return.webp) with full parties after recruitment and reload.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

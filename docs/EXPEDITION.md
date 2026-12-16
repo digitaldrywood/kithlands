@@ -231,6 +231,8 @@ You can take on a local errand, train or visit a workshop. Return through
 the gate to resume your earlier Vale lead. **Play story** is the separate
 solo replay.
 
+Before leaving camp, press R and open Homelands. The [rare hunt](proofs/expedition-homecoming-HfyfMcG8/hunts.webp) lists the creature’s level, trophy and supplies. Bring those ingredients to the named workshop and craft the call. If you leave before the kill, check On the trail for a clue when you return. You only pay once per hunt.
+
 Bring a tank, damage dealer and healer to contribute to the local project. The Homelands page shows a compass direction and distance for each available job. Walk to each site, read the problem and choose the matching job. Return to the bench together when all three are done to choose payment.
 
 ## Identifying materials

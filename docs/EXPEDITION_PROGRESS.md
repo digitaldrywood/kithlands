@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Planning the return trip
+
+R → Homelands shows [the call ingredients and the paid trail](proofs/expedition-homecoming-HfyfMcG8/hunts.webp) on Mac and Chrome. Chrome selected Visit homeland in both states and arrived with three members at Kingfisher Weir. New hunts stay at level five across all nine homelands. An older paid call displays its saved level. The [survey return trips](proofs/expedition-homecoming-HfyfMcG8/return.webp) used Chrome copies of two campaign saves made by walking to the stations, claiming the reward, recruiting heroes and travelling back with a full party.
+
+Passed `go test ./cmd/mill_preview -run '^Test(SurveyHomecoming|HomelandHuntGuide|HomelandQuarries|TravelForRareHunts|HomelandVisit|HuntFixedLevelAndTiming)$' -count=1 -v`, `go vet ./...`, `go build ./...` in server, `make balance-sim` and `FIELD_PORT=20909 bash scripts/expedition.command build`.
+
 ## December 16 · The peak and gate you leave alone
 
 The saved survey marks determine which of three sites the birds occupy. The remaining site appears in the journal when the second mark is placed. No change to XP or rewards. Verified [all six sites](proofs/expedition-roost-PxrtIqRe/stations.webp) with staged saves on Mac. Native close views used simulated approaches for the [kestrel](proofs/expedition-roost-PxrtIqRe/kest2-native.webp) and [gull](proofs/expedition-roost-PxrtIqRe/sol2-native.webp). In Chromium, W and Q triggered takeoff and both birds returned to their eggs. See the [peak](proofs/expedition-roost-PxrtIqRe/kest2-web.webp) and [gate](proofs/expedition-roost-PxrtIqRe/sol2-web.webp). The birds stay perched with reduced motion.

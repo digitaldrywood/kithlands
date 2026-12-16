@@ -8,6 +8,48 @@ import (
 	"testing"
 )
 
+func TestHomelandHuntGuide(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			h := f.economy.Hunts.Homelands[d.ID]
+			f.awardXP(f.rules.Levels[len(f.rules.Levels)-1] - f.Progress.XP)
+			preview := func() *huntPreview {
+				t.Helper()
+				for _, hero := range f.frame(false).Roster {
+					if hero.ID == d.ID && hero.Hunt != nil {
+						return hero.Hunt
+					}
+				}
+				t.Fatal("missing rare hunt in homeland guide")
+				return nil
+			}
+			v := preview()
+			if v.Active || v.Level != h.Level || v.Name != h.Name || v.Trophy != h.Trophy.Name || !strings.Contains(v.Lead, d.Workshop.Bench) || !strings.Contains(v.Lead, f.rareCall(d).Ingredients) {
+				t.Fatal("wrong workshop lead", v)
+			}
+			if !f.travelHome(d.ID) {
+				t.Fatal(f.Progress.Message)
+			}
+			f.callQuarry(h.ID)
+			e := f.foe(h.ID)
+			if e.Level != h.Level || e.MaxHP != h.Health || f.frame(false).Story.Level != h.Level {
+				t.Fatal("hunt scaled to veteran party", e)
+			}
+			if !f.returnFromVisit() {
+				t.Fatal(f.Progress.Message)
+			}
+			if v = preview(); !v.Active || v.Lead != h.Trail || v.Level != h.Level {
+				t.Fatal("missing paid trail", v)
+			}
+			f.Hunting[h.ID]++
+			if v = preview(); v.Level != h.Level+1 {
+				t.Fatal("lost legacy hunt level", v)
+			}
+		})
+	}
+}
+
 func TestHomelandQuarries(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
