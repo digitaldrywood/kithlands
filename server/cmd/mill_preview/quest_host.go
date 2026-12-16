@@ -510,7 +510,7 @@ func (f *fieldSession) questDirections(q questDef) questDef {
 			q.Description += " " + q.Investigate + " at " + q.Landmark + " before returning."
 		}
 	}
-	q = f.supplyDirections(q)
+	q = f.fieldSupply(f.supplyDirections(q))
 	if f.revisiting(q) {
 		q.Description = q.Revisit.Description
 		q.Objective = q.Revisit.Objective
@@ -530,9 +530,8 @@ func (f *fieldSession) questDirections(q questDef) questDef {
 			q.To = q.SearchArea
 			q.pickup = pile
 			q.Objective = "Loot " + f.material(q.Item).Name + " from " + pile.Name
-		} else if !f.hasProfession(f.economy.Nodes[q.To].Profession) {
-			q.To = q.SearchArea
-			q.Objective = q.SearchTask
+		} else {
+			q = f.recoveryDirections(q)
 		}
 	}
 	if r, ok := f.commissionRecipe(q); ok && !f.done(q.ID) {

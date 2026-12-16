@@ -177,7 +177,10 @@
         "xp": 10,
         "training": 12,
         "quality": 0,
-        "item": "honey"
+        "item": "honey",
+        "salvage": ["bee"],
+        "searchArea": "honeyhill",
+        "searchTask": "Recover honey from Mill Bats at Honeyhill"
       },
       {
         "level": 3,
@@ -681,7 +684,10 @@
         "xp": 10,
         "training": 12,
         "quality": 0,
-        "item": "honey"
+        "item": "honey",
+        "salvage": ["bee"],
+        "searchArea": "honeyhill",
+        "searchTask": "Recover honey from Mill Bats at Honeyhill"
       },
       {
         "level": 5,

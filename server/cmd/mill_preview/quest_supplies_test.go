@@ -7,6 +7,82 @@ import (
 	"testing"
 )
 
+func TestGathererRecovery(t *testing.T) {
+	f := fresh(t)
+	f.Chapters = map[string]int{"mira": len(f.story("mira").Steps)}
+	f.Lineup[0] = "mira"
+	f.warp(f.place("farmer").point)
+	id := memoryID("mira", 0)
+	if !f.questAction("quest:accept:" + id) {
+		t.Fatal("missing honey quest")
+	}
+	book := f.openBook()
+	q := book[len(book)-1]
+	f.warp(f.place(q.To).point)
+	e := f.foe("bee")
+	if e == nil || q.ID != id || f.salvageFor(q, e).ID != "" || f.questDirections(q).To != q.To {
+		t.Fatal("ready hive should take priority")
+	}
+	if !f.useFacility(f.place(q.To), q.To) {
+		t.Fatal("could not harvest")
+	}
+	if got := f.questDirections(q); got.To != q.SearchArea || got.Objective != q.SearchTask || f.focusCredit(e) == nil {
+		t.Fatal("no local hunt after harvest", got.Objective)
+	}
+	e.HP, e.Respawn = 0, 11.3
+	if got := f.questDirections(q); got.To != q.SearchArea || !strings.Contains(got.Objective, "12s") {
+		t.Fatal("expected bat countdown", got.Objective)
+	}
+	f.Refill[q.To] = f.Elapsed + 6.3
+	if got := f.questDirections(q); got.To != q.To || !strings.Contains(got.Objective, "7s") {
+		t.Fatal("expected hive countdown", got.Objective)
+	}
+	e.HP, e.Respawn = e.MaxHP, 0
+	p := lootPile{point: f.anchor(), Name: e.Name}
+	f.salvageQuest(e, &p)
+	if len(p.Items) != 1 || p.Items[0].Delivery != id || p.Items[0].Value != 0 {
+		t.Fatal("expected reserved honey", p.Items)
+	}
+	f.AutoLoot = false
+	pile := f.drop(p)
+	if f.salvageFor(q, e).ID != "" {
+		t.Fatal("duplicate reserved honey")
+	}
+	f.Elapsed = f.Refill[q.To]
+	if got := f.questDirections(q); got.pickup == nil || got.pickup.ID != pile {
+		t.Fatal("refill lost the unclaimed drop")
+	}
+	before, stock := f.progress(q), f.count(q.Item)
+	f.takeLoot(pile + ":" + q.Item)
+	if f.progress(q) != before+1 || f.count(q.Item) != stock || f.salvageFor(q, e).ID != "" {
+		t.Fatal("quest credit or refill boundary changed")
+	}
+}
+
+func TestPinnedSupply(t *testing.T) {
+	f := fresh(t)
+	f.Progress.Size = 2
+	f.Lineup[0], f.Lineup[1] = "vara", "oren"
+	a, b := memoryID("vara", 1), memoryID("oren", 0)
+	for _, hero := range f.Lineup[:2] {
+		f.questItem("completed_origin:"+hero, 1)
+	}
+	f.questItem("pledge:vara:1", 1)
+	f.questItem("accepted:"+a, 1)
+	f.questItem("accepted:"+b, 1)
+	f.Refill["marsh"] = f.Elapsed + 30
+	e := f.foe("bog")
+	f.Pinned = b
+	q, item := f.salvageReward(e)
+	if q.ID != b || item.Delivery != b {
+		t.Fatal("wrong recipient for pinned quest", q.ID)
+	}
+	f.questItem("delivery:"+b, q.Goal)
+	if q, item = f.salvageReward(e); q.ID != a || item.Delivery != a {
+		t.Fatal("did not fall back to other active quest", q.ID)
+	}
+}
+
 func TestCompanionSupplyDirections(t *testing.T) {
 	f := fresh(t)
 	leader := f.Lineup[f.Leader]

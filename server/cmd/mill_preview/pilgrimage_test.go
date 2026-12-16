@@ -1059,10 +1059,10 @@ func (p *pilgrimage) trainCareer(id string) {
 func TestFounderInvestigations(t *testing.T) {
 	mode := os.Getenv("KITHLANDS_INVESTIGATIONS")
 	if mode == "" {
-		t.Skip("set KITHLANDS_INVESTIGATIONS to solo or guided")
+		t.Skip("set KITHLANDS_INVESTIGATIONS to solo, guided or mixed")
 	}
-	if mode != "solo" && mode != "guided" {
-		t.Fatal("expected solo or guided")
+	if mode != "solo" && mode != "guided" && mode != "mixed" {
+		t.Fatal("expected solo, guided or mixed")
 	}
 	for _, story := range fresh(t).memories {
 		if story.After != "" {
@@ -1075,7 +1075,7 @@ func TestFounderInvestigations(t *testing.T) {
 				p.bonds = 2
 			}
 			p.recruit(story.Companion)
-			if mode == "guided" {
+			if mode == "guided" || mode == "mixed" {
 				for _, id := range f.world.Approaches[story.NPC].Practice {
 					if f.approachAdvice(f.place(story.NPC)) == "" {
 						break
@@ -1096,19 +1096,19 @@ func TestFounderInvestigations(t *testing.T) {
 			p.visit(story.NPC)
 			p.acceptQuest(story.ID)
 			start, level := f.Elapsed, f.level()
-			p.harvestInvestigation(story)
+			p.harvestInvestigation(story, mode == "mixed")
 			p.approachQuest("use:" + story.To)
 			p.visit(story.To)
 			if f.hostStatus(story) != "ready" {
 				p.fail("did not investigate " + story.ID)
 			}
 			p.claim(story.ID)
-			t.Logf("%s accepted=%d authored=%d party=%d elapsed=%.1f low=%d downs=%d", story.ID, level, story.Level, f.Progress.Size, f.Elapsed-start, p.low, p.downs)
+			t.Logf("%s accepted=%d authored=%d party=%d elapsed=%.1f low=%d downs=%d pickups=%d", story.ID, level, story.Level, f.Progress.Size, f.Elapsed-start, p.low, p.downs, p.pilesTaken)
 		})
 	}
 }
 
-func (p *pilgrimage) harvestInvestigation(q questDef) {
+func (p *pilgrimage) harvestInvestigation(q questDef, mixed bool) {
 	f := p.f
 	trade := f.economy.Nodes[q.To].Profession
 	if trade != "" && !f.hasProfession(trade) {
@@ -1126,6 +1126,8 @@ func (p *pilgrimage) harvestInvestigation(q questDef) {
 			return
 		case p.v.Combat:
 			p.fight()
+		case mixed && len(q.Salvage) > 0 && p.followSupplyLead(q):
+			continue
 		case f.Refill[q.To] > f.Elapsed || bed.Watered && bed.Due > f.Elapsed:
 			p.turn("")
 		default:
@@ -1133,6 +1135,64 @@ func (p *pilgrimage) harvestInvestigation(q questDef) {
 		}
 	}
 	p.fail("did not gather " + q.Item)
+}
+
+func (p *pilgrimage) followSupplyLead(q questDef) bool {
+	index := slices.IndexFunc(p.v.Quests, func(row journalEntry) bool { return row.ID == q.ID })
+	if index < 0 {
+		p.fail("missing investigation " + q.ID)
+	}
+	row := p.v.Quests[index]
+	if row.TrophySite != nil {
+		p.collectSupply(q, row.TrophySite)
+		return true
+	}
+	if row.Action != "use:"+q.SearchArea {
+		return false
+	}
+	area := p.f.place(q.SearchArea)
+	switch {
+	case p.f.engaging != "":
+		p.turn("")
+	case !p.f.near(area):
+		p.approachQuest(row.Action)
+	default:
+		for _, id := range q.Salvage {
+			if e := p.f.foe(id); e != nil && e.dist(area.point) <= salvageRadius {
+				p.turn("engage:" + id)
+				return true
+			}
+		}
+		p.turn("")
+	}
+	return true
+}
+
+func (p *pilgrimage) collectSupply(q questDef, site *fieldSite) {
+	if p.f.anchor().dist(site.point) > lootSight {
+		p.input(fieldCommand{Go: true, point: site.point})
+		return
+	}
+	for _, pile := range p.v.Loot {
+		if pile.ID != site.ID {
+			continue
+		}
+		if pile.QuestItems[q.Item] != q.Name {
+			p.fail("unmarked supply for " + q.ID)
+		}
+		if !pile.Near {
+			p.turn("approach-loot:" + pile.ID)
+			return
+		}
+		before := p.f.deliveryCount(q)
+		p.turn("loot:" + pile.ID + ":" + q.Item)
+		if p.f.deliveryCount(q) <= before {
+			p.fail("missing pickup credit for " + q.ID)
+		}
+		p.pilesTaken++
+		return
+	}
+	p.fail("missing tracked pile for " + q.ID)
 }
 
 func TestPilgrimageProfilePacing(t *testing.T) {

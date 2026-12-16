@@ -1,5 +1,6 @@
 {
   "approaches": {
+    "fern": {"patrol": "stag"},
     "iron": {"patrol": "quarry"},
     "crystal": {"patrol": "quarry"},
     "barrow": {"patrol": "tomb"},
@@ -144,7 +145,8 @@
     {"id":"silver_saddle","name":"Silver Saddle","kind":"search","x":27,"z":-55},
     {"id":"barrow_ridge","name":"Barrow Ridge","kind":"search","x":-51,"z":57},
     {"id":"moon_pool","name":"Moon Pool","kind":"search","x":51,"z":36},
-    {"id":"black_fen","name":"Black Fen","kind":"search","x":49,"z":55}
+    {"id":"black_fen","name":"Black Fen","kind":"search","x":49,"z":55},
+    {"id":"honeyhill","name":"Honeyhill","kind":"search","x":-54,"z":-52}
   ],
   "patrols": [
     {"id":"mill_bat","kind":"bat","x":3.5,"z":0,"to_x":7.5,"to_z":0,"level":1},

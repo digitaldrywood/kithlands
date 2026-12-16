@@ -118,6 +118,7 @@ it complete.
 - [x] Support [one-time loot collection](proofs/expedition-quickloot-feP3y2uH/both.webp) without changing Auto-loot. Compare [three pickup strategies on the same campaign](EXPEDITION_PROGRESS.md#december-16--one-pile-at-a-time) through all workshop tools and third contracts.
 - [x] Require a field investigation after collecting supplies for each of the 18 companion openings. Check [the depleted mint bed](proofs/expedition-inquiries-CR3qkcVL/mac-before.webp), [the finding](proofs/expedition-inquiries-CR3qkcVL/web-found.webp) and the saved hand-in.
 - [x] Require fresh, local evidence for all 22 companion delivery quests. Compare [both pledges for every founder](EXPEDITION_PROGRESS.md#december-16--the-road-to-old-tor) solo and with journal advice. Check both full pledge routes through Black Flood.
+- [x] Offer trained gatherers a local hunt during cooldowns. Prioritize existing drops, the pinned job and the earlier return. Compare [54 fresh starts](EXPEDITION_PROGRESS.md#december-16--harvest-and-hunt) across both pledges.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

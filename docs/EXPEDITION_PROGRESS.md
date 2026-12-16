@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Harvest and hunt
+
+Fourteen companion deliveries now support a local hunt while a trained gatherer’s node replenishes. Near the site the journal compares actual timers. Check [the next source on Mac](proofs/expedition-supply-tSe8IpqB/mac-wait.webp) and [Chrome](proofs/expedition-supply-tSe8IpqB/web-wait.webp). A marked [Mac](proofs/expedition-supply-tSe8IpqB/mac-loot.webp) or [browser](proofs/expedition-supply-tSe8IpqB/web-loot.webp) drop takes priority until collected. The [final honey pickup on Mac](proofs/expedition-supply-tSe8IpqB/mac-next.webp) and [Chrome](proofs/expedition-supply-tSe8IpqB/web-next.webp) returns Mira to her investigation. A shared patrol supplies the pinned quest first. Reserved goods have no sale value.
+
+Run `KITHLANDS_INVESTIGATIONS=mixed go test . -run '^TestFounderInvestigations$' -count=1 -v` in server/cmd/mill_preview. Compare with guided and solo. All 54 starts on seed 2048 reached hand-in. With the same preparation, mixing 17 marked pickups on nine routes with gathering reduced total simulated time after acceptance from 2,412.6 to 1,752 seconds, a 27.4% reduction. Both groups had zero defeats. Mira’s honey delivery dropped from 147.9 to 74.3 seconds. A solo fern hunt in an earlier build exposed the level 3 wolf patrol. The revised journal recommends a companion on Pine Trail.
+
+Ran `make validate-data`, `make balance-sim`, `go vet .` and `go test -race . -run '^Test(GathererRecovery|PinnedSupply|CompanionSupply.*|CompanionSharedField|Memory.*|QuestSiteReach|EveryJournalLevel|Wick.*|.*Nettle.*|FieldRoutes|FieldSectionInvalidation|QuestTopicPriority|InvestigationAdvice|ApproachPractice|RemoteQuestAction)$' -count=1 -v`.
+
 ## December 16 · The road to Old Tor
 
 A level 3 Briar Wolf patrols the road to Tor. Rook’s apple quest now shows level 3. The journal suggests unfinished patrol work at Elin before the trip, then removes the warning at level 3 or on arrival. Compare [Mac](proofs/expedition-approaches-6R51nCMG/mac-apple.webp) and [Chrome](proofs/expedition-approaches-6R51nCMG/web-apple.webp). The other pledge sends Rook to the [level 5 quarry](proofs/expedition-approaches-6R51nCMG/web-iron.webp). A [solo warning](proofs/expedition-approaches-6R51nCMG/mac-iron.webp) names the fixed patrol at five guarded locations. These are recommendations. They do not lock a route, accept work, change an enemy or move the hero.

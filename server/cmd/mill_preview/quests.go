@@ -398,34 +398,48 @@ func (f *fieldSession) salvageLoot(q questDef) *lootPile {
 }
 
 func (f *fieldSession) salvageReward(e *foeState) (questDef, fieldItem) {
+	var selected questDef
+	var item fieldItem
 	for _, q := range f.openBook() {
-		for _, source := range q.Sources {
-			if source.Foe == e.ID && f.hostStatus(q) == "active" && !f.sourceTaken(q, source) && f.sourcePile(q, source) == nil {
-				item := f.lootMaterial(q.Item, 1)
-				item.Delivery = q.ID
-				item.Source = source.Site
-				item.Value = 0
-				item.Name += " · " + source.Name
-				item.Description = "Reserved for " + q.Name
-				return q, item
-			}
-		}
-		if !slices.Contains(q.Salvage, e.ID) || f.deliveryCount(q) >= q.Goal || !f.done(q.After) || f.hostStatus(q) != "active" || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
+		if item.ID != "" && q.ID != f.Pinned {
 			continue
 		}
-		item := f.lootMaterial(q.Item, 1)
-		if q.Companion != "" {
-			if !f.memoryActive(q) {
-				continue
+		if found := f.salvageFor(q, e); found.ID != "" {
+			selected, item = q, found
+			if q.ID == f.Pinned || f.Pinned == "" {
+				break
 			}
-			item.Delivery = q.ID
-			item.Value = 0
-			item.Name += " · Quest"
-			item.Description = "Reserved for " + q.Name
 		}
-		return q, item
 	}
-	return questDef{}, fieldItem{}
+	return selected, item
+}
+
+func (f *fieldSession) salvageFor(q questDef, e *foeState) fieldItem {
+	for _, source := range q.Sources {
+		if source.Foe == e.ID && f.hostStatus(q) == "active" && !f.sourceTaken(q, source) && f.sourcePile(q, source) == nil {
+			item := f.lootMaterial(q.Item, 1)
+			item.Delivery = q.ID
+			item.Source = source.Site
+			item.Value = 0
+			item.Name += " · " + source.Name
+			item.Description = "Reserved for " + q.Name
+			return item
+		}
+	}
+	if !slices.Contains(q.Salvage, e.ID) || f.deliveryCount(q) >= q.Goal || !f.done(q.After) || f.hostStatus(q) != "active" || !f.canRecoverSupply(q) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
+		return fieldItem{}
+	}
+	item := f.lootMaterial(q.Item, 1)
+	if q.Companion != "" {
+		if !f.memoryActive(q) {
+			return fieldItem{}
+		}
+		item.Delivery = q.ID
+		item.Value = 0
+		item.Name += " · Quest"
+		item.Description = "Reserved for " + q.Name
+	}
+	return item
 }
 
 func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
