@@ -29,6 +29,7 @@ type questPreparation struct {
 }
 
 type questDef struct {
+	Landmark, Investigate, Finding                                string
 	Keepsake                                                      *memoryKeepsake
 	pickup                                                        *lootPile
 	Prepare                                                       *questPreparation
@@ -393,7 +394,7 @@ func (f *fieldSession) salvageReward(e *foeState) (questDef, fieldItem) {
 				return q, item
 			}
 		}
-		if !slices.Contains(q.Salvage, e.ID) || !f.done(q.After) || f.hostStatus(q) != "active" || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
+		if !slices.Contains(q.Salvage, e.ID) || f.deliveryCount(q) >= q.Goal || !f.done(q.After) || f.hostStatus(q) != "active" || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
 			continue
 		}
 		item := f.lootMaterial(q.Item, 1)
@@ -702,7 +703,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
 		q.XP = f.questXP(q.Level, q.XP)
-		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q), Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
+		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
 		if q.Benefit != "" {
 			row.Reward += " · " + q.Benefit
 		}
@@ -746,7 +747,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				row.Description += "\n" + hint
 			}
 		}
-		if f.needsPreparation(q) && n == q.Goal {
+		if (f.needsPreparation(q) || f.needsInvestigation(q)) && n == q.Goal {
 			row.Progress = "0 / 1"
 		}
 		if row.Ready {
@@ -890,6 +891,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			}
 			if q.Prepare != nil {
 				f.questItem("prepare:"+q.ID, 1)
+			}
+			if q.Investigate != "" {
+				f.questItem("investigate:"+q.ID, 1)
 			}
 			f.beginInspection(q)
 			f.questItem("accepted:"+q.ID, 1)

@@ -860,6 +860,13 @@ func (p *pilgrimage) memories() {
 			switch {
 			case q.Item != "":
 				p.supply(q.Item, q.Goal)
+				if p.f.needsInvestigation(q) {
+					p.approachQuest("use:" + q.To)
+					p.visit(q.To)
+					if p.f.needsInvestigation(q) {
+						p.fail("missing finding " + q.ID)
+					}
+				}
 			case strings.HasPrefix(q.Event, "craft:"):
 				recipe := strings.TrimPrefix(q.Event, "craft:")
 				if recipe == "pie" {

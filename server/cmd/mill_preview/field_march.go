@@ -15,7 +15,7 @@ func (f *fieldSession) resumeMarch() {
 }
 
 func (f *fieldSession) siteRoute(site fieldSite) []point {
-	if (site.questSite() || site.Kind == "merchant" || site.Kind == "chest") && f.near(site) {
+	if (site.questSite() || site.Kind == "merchant" || site.Kind == "chest" || f.investigationAt(site.ID) != nil) && f.near(site) {
 		return nil
 	}
 	start := f.anchor()

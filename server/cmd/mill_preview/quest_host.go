@@ -66,7 +66,7 @@ func (f *fieldSession) hostStatus(q questDef) string {
 	switch {
 	case f.done(q.ID):
 		return "done"
-	case f.progress(q) >= q.Goal && !f.needsPreparation(q):
+	case f.progress(q) >= q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q):
 		return "ready"
 	case f.Marks["accepted:"+q.ID] > 0 || q.Companion != "" && f.memoryAccepted(q):
 		return "active"
@@ -234,6 +234,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
 	if status == "offer" || status == "active" {
 		details.Work = f.bossAdvice(q)
+	}
+	if f.needsInvestigation(q) && count >= q.Goal {
+		details.Count, details.Goal = 0, 1
 	}
 	if q.Prepare != nil && f.Marks["prepare:"+q.ID] > 0 && count >= q.Goal {
 		details.Count, details.Goal = 0, 1
@@ -456,6 +459,17 @@ func (f *fieldSession) questDirections(q questDef) questDef {
 			q.Objective = "Bring the " + strings.ToLower(p.Product) + " to " + f.place(q.NPC).Name
 		case f.count(q.Item) >= q.Goal:
 			q.To, q.Objective = p.Site, p.Action
+		}
+	}
+	if q.Investigate != "" && !f.done(q.ID) {
+		switch {
+		case f.Marks["investigate:"+q.ID] == 2:
+			q.Description = q.Finding
+		case f.needsInvestigation(q) && f.deliveryCount(q) >= q.Goal:
+			q.Objective = q.Investigate + " at " + q.Landmark
+			return q
+		case f.needsInvestigation(q) || !f.memoryAccepted(q):
+			q.Description += " " + q.Investigate + " at " + q.Landmark + " before returning."
 		}
 	}
 	q = f.supplyDirections(q)

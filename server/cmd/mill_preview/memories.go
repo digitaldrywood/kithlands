@@ -45,6 +45,9 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
 			}
 			q.ID = memoryID(id, i)
+			if i < len(story.Openings) && (strings.TrimSpace(q.Landmark) == "" || strings.TrimSpace(q.Investigate) == "" || strings.TrimSpace(q.Finding) == "" || q.Item == "" || f.economy.Nodes[q.To].Item != q.Item && f.economy.Plots[q.To] != q.Item) {
+				return fmt.Errorf("invalid investigation for %s", q.ID)
+			}
 			if i == len(story.Chapters)+1 {
 				k := q.Keepsake
 				if k == nil || k.Icon != "keepsake_"+id || strings.TrimSpace(k.Name) == "" || len(k.Affixes) != 2 || k.Affixes[0] == k.Affixes[1] || q.Quality == 0 || f.economy.Drops.QuestSlots[q.ID] != "charm" {
@@ -146,6 +149,30 @@ func (f *fieldSession) memoryAccepted(q questDef) bool {
 
 func (f *fieldSession) memoryActive(q questDef) bool {
 	return f.Home == nil && f.Contract == nil && !f.done(q.ID) && f.memoryAccepted(q) && f.memoryAvailable(q)
+}
+
+func (f *fieldSession) needsInvestigation(q questDef) bool {
+	return q.Investigate != "" && f.Marks["investigate:"+q.ID] == 1
+}
+
+func (f *fieldSession) investigationAt(site string) *questDef {
+	if _, ok := f.economy.Nodes[site]; !ok && f.economy.Plots[site] == "" {
+		return nil
+	}
+	var next *questDef
+	for i := range f.memories {
+		q := &f.memories[i]
+		if q.To != site || !f.needsInvestigation(*q) || !f.memoryActive(*q) || f.deliveryCount(*q) < q.Goal {
+			continue
+		}
+		if q.ID == f.Pinned {
+			return q
+		}
+		if next == nil {
+			next = q
+		}
+	}
+	return next
 }
 
 func (f *fieldSession) memoryBranch(id string) int {

@@ -651,7 +651,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame := fieldFrame{AutoLoot: f.AutoLoot, Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
 		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
-		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
+		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
 	frame.marketView = marketView{Inventory: make([]fieldItem, 0, len(f.Equipment)+len(f.economy.Materials)), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)), Professions: make([]profession, 0, len(f.economy.Professions))}
 	if f.gathering != "" {
 		frame.Gathering = f.gathering
@@ -785,6 +785,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 	}
 	slices.SortStableFunc(frame.Nearby, func(a, b fieldOption) int {
+		qa, qb := f.investigationAt(a.ID), f.investigationAt(b.ID)
+		if (qa != nil) != (qb != nil) {
+			if qa != nil {
+				return -1
+			}
+			return 1
+		}
 		return cmp.Compare(f.anchor().dist(f.place(a.ID).point), f.anchor().dist(f.place(b.ID).point))
 	})
 	switch {
@@ -834,7 +841,7 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 	if f.near(site) {
 		return false
 	}
-	if site.questSite() || f.Marks["inspect:"+id] > 0 || site.Kind == "recruit" && f.lockReady() && f.Progress.Size < 3 {
+	if site.questSite() || f.investigationAt(id) != nil || f.Marks["inspect:"+id] > 0 || site.Kind == "recruit" && f.lockReady() && f.Progress.Size < 3 {
 		return true
 	}
 	var journal fieldFrame

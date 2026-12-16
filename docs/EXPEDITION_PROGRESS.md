@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Investigating a companion’s lead
+
+All 18 companion openings require the named companion and a local action after assembling supplies. A merchant, an earlier harvest or a fallen enemy can provide ingredients. Only the investigation reveals the clue. Revisit the resident with the supplies to get paid. Previously accepted jobs retain their original requirements. Party changes, selling supplies, a shared crop plot, early inspection, depleted nodes and saves on either side of the finding have targeted coverage.
+
+Kest at the depleted mint bed on [Mac](proofs/expedition-inquiries-CR3qkcVL/mac-before.webp) and in [Chrome](proofs/expedition-inquiries-CR3qkcVL/web-before.webp). F on [Mac](proofs/expedition-inquiries-CR3qkcVL/mac-found.webp) and a click on the [browser prompt](proofs/expedition-inquiries-CR3qkcVL/web-found.webp) yielded the same finding. The journal preserved the clue and named Elin on [Mac](proofs/expedition-inquiries-CR3qkcVL/mac-journal.webp) and in [Chrome](proofs/expedition-inquiries-CR3qkcVL/web-journal.webp). The test used an isolated campaign checkpoint with a 25-second refill timer.
+
+Both fresh campaigns reached Black Flood and all third contracts with 29 save and reload checks each. Ran `KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=2048/bonds` and `2048/bonds-alt` with `go test . -run '^TestPilgrimage$' -count=1 -v` and a checkpoint capture overlay. Subsequent checks cover the final labels, suppression of surplus quest drops and the resource inspection poses. Ran `make validate-data`, `make balance-sim`, `FIELD_PORT=21011 bash scripts/expedition.command build`, `go vet .` and `go test -race . -run '^Test(Memory.*|CompanionSupply.*|CompanionSharedField|EveryJournalLevel|QuestSiteReach|RemoteQuestAction|.*Salvage.*|LegacyQuestActionsOpenDialogue)$' -count=1 -v` in the preview package.
+
 ## December 16 · Returning to a crowded market
 
 A level 15 party from seed 57 grand-alt left 888 piles on the ground with quest-only pickup. For the same stationary frame with 268 nearby piles, a warm response fell from 183,860 to 95,858 bytes uncompressed and from 37,125 to 23,985 bytes compressed. This measures response bodies only. Saves retain every unclaimed pile. Loading repairs stale drop counters, and collecting clears unused slice entries.

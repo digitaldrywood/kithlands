@@ -49,6 +49,29 @@ func claimMemory(t *testing.T, f *fieldSession, q questDef, index int) {
 	}
 }
 
+func investigateMemory(t *testing.T, f *fieldSession, q questDef) {
+	t.Helper()
+	site := f.place(q.To)
+	if f.hostStatus(q) != "active" || f.questAction("quest:"+q.ID) || f.questDirections(q).To != site.ID {
+		t.Fatal("stock bypassed investigation", q.ID)
+	}
+	f.warp(site.point)
+	f.Refill[site.ID] = f.Elapsed + 30
+	f.Progress.Picked = true
+	if opt, ok := f.siteAction(site); !ok || opt.Label != q.Investigate || f.missingGatherTrade(site.ID) != "" {
+		t.Fatal("missing investigation at depleted site", q.ID, opt)
+	}
+	start, count := f.anchor(), f.count(q.Item)
+	f.useSite(site.ID)
+	f.interact()
+	if f.anchor() != start || f.Progress.Message != q.Finding || f.hostStatus(q) != "ready" || f.investigationAt(site.ID) != nil {
+		t.Fatal("missing local finding", q.ID, f.Progress.Message)
+	}
+	if f.count(q.Item) != count || f.Refill[site.ID] != f.Elapsed+30 || !f.Progress.Picked {
+		t.Fatal("investigation changed stock", q.ID)
+	}
+}
+
 func TestMemoryBranches(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		for branch := range 2 {
@@ -96,6 +119,18 @@ func TestMemoryBranches(t *testing.T) {
 					f.reply("reply:accept:" + id)
 					if f.Pinned != id || f.questAction("quest:accept:"+id) {
 						t.Fatal("acceptance failed or repeated", id)
+					}
+					if chapter < 2 {
+						if !f.remoteQuestAction("use:" + q.To) {
+							t.Fatal("allowed remote inspection", id)
+						}
+						f.Lineup[0] = ""
+						if f.investigationAt(q.To) != nil {
+							t.Fatal("could investigate without companion")
+						}
+						f.Lineup[0] = h.ID
+						investigateMemory(t, f, q)
+						f.warp(f.place(q.NPC).point)
 					}
 					if q.Event != "" {
 						f.Lineup[0] = ""
@@ -219,7 +254,8 @@ func TestMemoryResume(t *testing.T) {
 	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
 	f.give("sage", 3)
 	f.warp(f.place("farmer").point)
-	if !f.questAction("quest:accept:bond_alden_0") || !f.questAction("quest:bond_alden_0") {
+	f.questItem("accepted:bond_alden_0", 1)
+	if !f.questAction("quest:bond_alden_0") {
 		t.Fatal("first claim")
 	}
 	f.Marks["memory:bond_alden_2"] = 2
@@ -475,6 +511,9 @@ func TestMemoryDeliverySalvage(t *testing.T) {
 				}
 			}
 			checkEmpty(e)
+			if q.Investigate != "" {
+				investigateMemory(t, f, q)
+			}
 			if f.hostStatus(q) != "ready" || f.questAction("quest:"+id) {
 				t.Fatal("expected local turn-in")
 			}

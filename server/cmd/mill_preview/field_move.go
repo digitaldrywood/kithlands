@@ -132,6 +132,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if strings.HasPrefix(site.ID, "rootbed_") && !f.springOpen(site.ID) {
 		return option{}, false
 	}
+	if q := f.investigationAt(site.ID); q != nil {
+		return option{ID: site.ID, Label: q.Investigate}, true
+	}
 	if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" {
 		return option{ID: site.ID, Label: site.Name}, f.Refill[site.ID] <= f.Elapsed
 	}
@@ -227,7 +230,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 }
 
 func (f *fieldSession) missingGatherTrade(id string) string {
-	if node, ok := f.economy.Nodes[id]; ok && !f.hasProfession(node.Profession) && !f.canLog(node.Item) {
+	if node, ok := f.economy.Nodes[id]; ok && !f.hasProfession(node.Profession) && !f.canLog(node.Item) && f.investigationAt(id) == nil {
 		return node.Profession
 	}
 	return ""
@@ -260,6 +263,14 @@ func (f *fieldSession) interact() {
 				f.Progress.Message = "Leave combat to interact."
 				return
 			}
+		}
+		if q := f.investigationAt(site.ID); q != nil {
+			f.gathering = ""
+			f.gatherCast = fieldCast{}
+			f.questItem("investigate:"+q.ID, 1)
+			f.Progress.Message = q.Finding
+			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: site.ID, Kind: "inspect"})
+			return
 		}
 		if site.Kind == "ferry" {
 			if !f.done(site.Requires) {

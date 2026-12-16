@@ -1217,6 +1217,13 @@ func play_event(hit: Dictionary) -> void:
 			if subject.kind in ["dial", "sigil", "chest"]:
 				subject = subject.duplicate()
 				subject.prop = "treasure" if subject.kind == "chest" else "gate"
+			elif subject.get("resource"):
+				subject = subject.duplicate()
+				subject.prop = "flower"
+				if subject.kind == "mine":
+					subject.prop = "ore"
+				elif subject.kind == "gather" and subject.id != "mint":
+					subject.prop = "treasure"
 			source.study_object(subject)
 		return
 	if hit.kind == "gather":
