@@ -70,6 +70,26 @@ func _run() -> void:
 	state.gold = 4
 	bag.refresh(state)
 	check(bag.action.disabled and "Need 1 more gold" == bag.action.text, "insufficient gold")
+	var trade := state.duplicate(true)
+	var fish := item.duplicate(true)
+	fish.merge({"id": "brook", "name": "Brook trout", "value": 3}, true)
+	fish.erase("lot")
+	trade.inventory = [item, fish]
+	trade.pinned = "brew"
+	trade.quests = [{"id": "brew", "action": "use:market", "sale": "brook", "done": false}]
+	trade.nearby = [{"id": "market", "label": "Trade"}]
+	trade.market += "  ·  Market notes"
+	bag.refresh(trade)
+	bag.show_page("shop", "market")
+	check(bag.category == 0 and bag.selection == "shop/mint", "keep opening on buy")
+	bag._filter(1)
+	check(bag.selection == "shop/brook" and bag.action_id == "sell:brook", "select fish after choosing Sell")
+	check(commands == PackedStringArray(["lot:buy:test", "buy:mint"]), "no automatic sale")
+	trade.market = "Other market"
+	trade.nearby = [{"id": "other", "label": "Trade"}]
+	bag.refresh(trade)
+	bag._filter(1)
+	check(bag.selection == "shop/mint", "only highlight at the suggested market")
 	_recipe_preview(bag)
 	await _scaled_list(bag)
 	bag.queue_free()

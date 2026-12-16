@@ -71,6 +71,7 @@ type journalEntry struct {
 	TurnIn      string        `json:"turn_in,omitempty"`
 	Subtask     bool          `json:"subtask,omitempty"`
 	Supply      string        `json:"supply,omitempty"`
+	Sale        string        `json:"sale,omitempty"`
 	Offer       bool          `json:"offer,omitempty"`
 	Region      string        `json:"region,omitempty"`
 	Level       int           `json:"level,omitempty"`

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · From the riverbank to Tess
+
+TestSoloFishingCommission starts with character creation and completes Alden’s homeland. At Tess’s offer he has ten gold. The [journal](proofs/expedition-trout-jjY8Ng7n/journal.webp) suggests fishing for the missing three. [Show on map](proofs/expedition-trout-jjY8Ng7n/map.webp) points to Kingfisher Camp without issuing a move. At the [bank](proofs/expedition-trout-jjY8Ng7n/mac-before.webp) press F. The [first catch](proofs/expedition-trout-jjY8Ng7n/web-caught.webp) moves the lead to Bram. Open [Sell](proofs/expedition-trout-jjY8Ng7n/mac-sell.webp) and choose [Sell one](proofs/expedition-trout-jjY8Ng7n/web-sold.webp). The ingredient list resumes once the shortfall is covered. No sale runs on opening the shop or changing tabs.
+
+The solo route covered 616 m and three encounters. Reloading after fishing kept the catch. Buying both herbs and paying Tess left zero gold. The separate turn-in and second reload ended at level three with 20 gold and no downs. Inspected native Metal and Chrome captures. Trade, journal, scene pack, solo route, quest supply and commission tests passed, along with go vet ./cmd/mill_preview and make balance-sim.
+
 ## December 16 · Paying for a crafting order
 
 Press J after accepting The blue bottles from Tess. A novice with seven gold needs eleven for herbs and two for the commission. Two Brook trout sold at Bram’s cover the six-gold gap. Inspected the [Mac journal](proofs/expedition-budget-aSqMWfvz/mac.webp) and [Chrome journal](proofs/expedition-budget-aSqMWfvz/web.webp) at 1087 × 843. The quote uses the current bag, professions and market prices. The fishing suggestion skips the recipe’s own fish. TestCommissionBudget caught and sold both fish, bought the herbs and paid the fee. TestCraftBudgetReservesIngredients checked the alternative fish for broth and the gatherer’s zero-cost route. The quest supply, solo patrol, abbey, orchard and commission tests passed, along with go vet ./cmd/mill_preview, make validate-data and make balance-sim.

@@ -133,7 +133,11 @@ func (f *fieldSession) practiceRecipe(goal fieldRecipe) (fieldRecipe, bool) {
 	return fallback, fallback.ID != ""
 }
 
-func (f *fieldSession) craftBudget(r fieldRecipe, fee int) string {
+type craftFunding struct {
+	text, objective, destination, sale string
+}
+
+func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 	shop := f.place("market")
 	market := f.economy.Exchange.Markets[shop.ID]
 	cost := 0
@@ -147,13 +151,13 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) string {
 		}
 		price, sold := f.ask(market, id)
 		if !sold {
-			return ""
+			return craftFunding{}
 		}
 		cost += price * missing
 	}
 	total := cost + fee
 	if total == 0 {
-		return ""
+		return craftFunding{}
 	}
 	line := fmt.Sprintf("Next batch · %d gold", total)
 	if cost == 0 {
@@ -163,7 +167,7 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) string {
 	}
 	short := total - f.Gold
 	if short <= 0 {
-		return line + "\n"
+		return craftFunding{text: line + "\n"}
 	}
 	line += fmt.Sprintf(" · %d short\n", short)
 	for _, tip := range f.economy.FishingIncome {
@@ -174,9 +178,38 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) string {
 			continue
 		}
 		quantity := (short + price - 1) / price
-		return line + fmt.Sprintf("Catch %s near %s. Sell %d at %s for %d gold.\n", fish.Name, f.place(tip.Landmark).Name, quantity, shop.Name, quantity*price)
+		sale := fmt.Sprintf("At %s, choose Sell. Sell %s ×%d for %d gold.\n", shop.Name, fish.Name, quantity, quantity*price)
+		missing := quantity - f.count(fish.ID)
+		if missing <= 0 {
+			return craftFunding{
+				text: line + sale, destination: shop.ID, sale: fish.ID,
+				objective: fmt.Sprintf("Sell %s ×%d at %s", fish.Name, quantity, shop.Name),
+			}
+		}
+		landmark := f.place(tip.Landmark)
+		hint := fmt.Sprintf("Catch %s ×%d near %s. Look for ripples at the bank.\n", fish.Name, missing, landmark.Name)
+		objective := fmt.Sprintf("Fish for gold · %s ×%d", fish.Name, missing)
+		spot := f.place(tip.Site)
+		if spot.dist(f.anchor()) <= 12 {
+			objective = "Look for ripples · " + fish.Name
+			if f.Refill[spot.ID] > f.Elapsed {
+				objective = f.harvestHint(spot, fish.ID, missing)
+			}
+		}
+		return craftFunding{text: line + hint + sale, objective: objective, destination: landmark.ID}
 	}
-	return line
+	return craftFunding{text: line}
+}
+
+func (f *fieldSession) fundingLead(row *journalEntry, budget craftFunding) fieldSite {
+	row.Objective = budget.objective
+	row.Sale = budget.sale
+	dest := f.place(budget.destination)
+	if dest.Kind == "merchant" || f.homelandID() != "" || f.anchor().X > 400 {
+		return dest
+	}
+	row.NextSite = dest.ID
+	return fieldSite{}
 }
 
 func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSite) fieldSite {
@@ -204,7 +237,10 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 	}
 	budget := f.craftBudget(r, fee)
 	if f.stocked(r) {
-		row.Description = budget + row.Description
+		row.Description = budget.text + row.Description
+		if budget.destination != "" {
+			return f.fundingLead(row, budget)
+		}
 		if trained {
 			row.Recipe = r.ID
 		} else if f.Gold < q.Commission {
@@ -223,7 +259,10 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 	if fee > 0 {
 		task = "Commission from " + station.Name + "\n"
 	}
-	row.Description = budget + "Still needed · " + strings.Join(list, ", ") + "\n" + task + row.Description
+	row.Description = budget.text + "Still needed · " + strings.Join(list, ", ") + "\n" + task + row.Description
+	if budget.destination != "" {
+		return f.fundingLead(row, budget)
+	}
 	for _, id := range items {
 		missing := r.Needs[id] - f.count(id)
 		if missing <= 0 {

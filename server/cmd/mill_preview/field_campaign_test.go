@@ -518,6 +518,59 @@ func TestSoloOrchardApproach(t *testing.T) {
 	}
 }
 
+func TestSoloFishingCommission(t *testing.T) {
+	f, path := pilgrimWorld(t, 2048, "alden")
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}, path: path, bonds: 1}
+	p.recruit("alden")
+	p.acceptQuest("brew")
+	order := func() journalEntry {
+		t.Helper()
+		for _, q := range p.v.Quests {
+			if q.ID == "brew" {
+				return q
+			}
+		}
+		p.fail("missing commission")
+		return journalEntry{}
+	}
+	if q := order(); p.f.Gold != 10 || q.NextSite != "camp" || q.Action != "" || q.Supply != "" || q.Sale != "" {
+		t.Fatal("expected a landmark without a travel command", q)
+	}
+	p.approachQuest("use:millrace")
+	if !strings.Contains(order().Objective, "ripples") {
+		p.fail("missing fishing clue")
+	}
+	p.visit("millrace")
+	p.checkpoint("First catch")
+	if q := order(); q.Sale != "brook" || q.Action != "use:market" || q.Supply != "" || q.NextSite != "" || p.f.count("brook") != 1 {
+		t.Fatal("expected a sale after fishing", q)
+	}
+	p.visit("market")
+	p.turn("sell:brook")
+	if q := order(); p.f.Gold != 13 || q.Supply != "mint" || q.Sale != "" {
+		t.Fatal("expected shopping list after selling fish", q)
+	}
+	p.turn("buy:mint")
+	p.turn("buy:sage")
+	if q := order(); q.Action != "use:farmer" || p.f.Gold != 2 || q.Ready {
+		t.Fatal("expected a funded commission", q)
+	}
+	p.visit("farmer")
+	p.tick("talk:brew")
+	if p.v.Council == nil || !slices.ContainsFunc(p.v.Council.Replies, func(a answer) bool { return a.ID == "commission:brew:0" }) {
+		p.fail("missing commission choice")
+	}
+	p.turn("reply:commission:brew:0")
+	if !order().Ready || p.f.Gold != 0 || p.f.done("brew") {
+		p.fail("commission must wait for turn-in")
+	}
+	p.claim("brew")
+	p.checkpoint("Paid")
+	if p.f.Gold != 20 || p.downs != 0 || p.wipes != 0 || p.f.Progress.Size != 1 {
+		p.fail("unexpected solo reward or recovery")
+	}
+}
+
 func TestSoloAbbeyRoute(t *testing.T) {
 	f := fresh(t)
 	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkQuests: true, low: 100}

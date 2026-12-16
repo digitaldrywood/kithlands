@@ -597,6 +597,11 @@ func _filter(index: int, preferred := "") -> void:
 	notebook.expanded = ""
 	review_ids = ""
 	selection = preferred
+	if page == "shop" and index == 1 and preferred.is_empty():
+		var sale := _quest_sale(Journal.tracked(state))
+		if sale:
+			selection = "shop/" + sale
+			call_deferred("_reveal_selection")
 	scroll.scroll_vertical = 0
 	for i in filters.get_child_count():
 		filters.get_child(i).add_theme_stylebox_override(
@@ -1156,6 +1161,13 @@ func _art(e: Dictionary) -> Texture2D:
 	return HUD.RELICS.gear_icon(e, ART.get(e.get("icon", ""), ART.bag))
 
 
+func _quest_sale(task: Dictionary) -> String:
+	var destination := str(task.get("action", "")).trim_prefix("use:")
+	if task.get("sale") and state.get("vendor") and Journal.nearby(state, destination):
+		return task.get("sale", "")
+	return ""
+
+
 func _subtitle(e: Dictionary, task: Dictionary = {}) -> String:
 	match page:
 		"party":
@@ -1167,6 +1179,8 @@ func _subtitle(e: Dictionary, task: Dictionary = {}) -> String:
 				return "Tracked quest   ·   %s Lv %d" % [e.profession, e.level]
 			return Exchange.caption(e, category)
 		"shop":
+			if category == 1 and _quest_sale(task) == e.id:
+				return "%d gold   ·   Sell for quest" % e.value
 			if category == 0 and task.get("supply") == e.id:
 				return "%d gold   ·   Tracked quest" % e.value
 			return (

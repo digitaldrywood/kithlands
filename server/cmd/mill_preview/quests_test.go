@@ -18,12 +18,12 @@ func TestCraftBudgetReservesIngredients(t *testing.T) {
 	if !ok {
 		t.Fatal("missing broth recipe")
 	}
-	hint := f.craftBudget(r, 0)
-	if !strings.Contains(hint, "5 short") || !strings.Contains(hint, "Brown trout near Pine Trail") || strings.Contains(hint, "Brook trout") {
+	hint := f.craftBudget(r, 0).text
+	if !strings.Contains(hint, "5 short") || !strings.Contains(hint, "Brown trout ×2 near Pine Trail") || strings.Contains(hint, "Brook trout") {
 		t.Fatal("expected to keep the fish needed for cooking", hint)
 	}
 	f.schoolAction("learn:Herbalism")
-	if hint := f.craftBudget(r, 0); hint != "" {
+	if hint := f.craftBudget(r, 0).text; hint != "" {
 		t.Fatal("herbalists can gather both ingredients", hint)
 	}
 }
@@ -44,7 +44,7 @@ func TestCommissionBudget(t *testing.T) {
 		f.questRows(&view)
 		for _, row := range view.Quests {
 			if row.ID == "brew" {
-				if !strings.Contains(row.Description, want) || strings.Contains(row.Description, "Catch Brook trout near Kingfisher Camp") != fishing {
+				if !strings.Contains(row.Description, want) || strings.Contains(row.Description, "Catch Brook trout") != fishing {
 					t.Fatalf("wanted %q, fishing=%t, got %s", want, fishing, row.Description)
 				}
 				return
@@ -53,7 +53,7 @@ func TestCommissionBudget(t *testing.T) {
 		t.Fatal("lost order")
 	}
 	check("Next batch · 13 gold (11 supplies + 2 fee) · 6 short", true)
-	check("Sell 2 at "+f.place("market").Name+" for 6 gold", true)
+	check("Sell Brook trout ×2 for 6 gold", true)
 	spot := f.place("millrace")
 	f.warp(spot.point)
 	for range 2 {
@@ -64,7 +64,7 @@ func TestCommissionBudget(t *testing.T) {
 	}
 	f.warp(f.place("market").point)
 	pulse(f, fieldCommand{Action: "sell:brook"})
-	check("3 short", true)
+	check("3 short", false)
 	pulse(f, fieldCommand{Action: "sell:brook"})
 	check("13 gold (11 supplies + 2 fee)", false)
 	pulse(f, fieldCommand{Action: "buy:mint"})
