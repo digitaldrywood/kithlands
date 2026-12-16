@@ -583,6 +583,23 @@ func _turn_view(yaw: float, pitch: float) -> void:
 	atlas.queue_redraw()
 
 
+static func pick_supply(view: Camera3D, mouse: Vector2, bases: Dictionary, touch: bool) -> String:
+	var best := INF
+	var front := INF
+	var chosen := ""
+	for id in bases:
+		var base: Vector3 = bases[id]
+		var gap := Pick._gap(view, mouse, base + Vector3.UP * .08, base + Vector3.UP * .45, .4, touch)
+		if gap == INF:
+			continue
+		var depth := -view.to_local(base).z
+		if gap < best or (is_equal_approx(gap, best) and depth < front):
+			chosen = id
+			best = gap
+			front = depth
+	return chosen
+
+
 func handle_click(event: InputEventMouseButton) -> void:
 	if tactics.pending:
 		tactics.position_member(event.position)
@@ -628,6 +645,18 @@ func handle_click(event: InputEventMouseButton) -> void:
 	if meeting and not state.combat:
 		order(meeting)
 		return
+	var supplies := {}
+	if not state.combat and not region.indoors():
+		for source in state.get("fellow", {}).get("sources", []):
+			if source.id in state.available and sites.has(source.id):
+				var base := point(sites[source.id])
+				base.y = region.footing.height(base)
+				if camera.global_position.distance_to(base) < 40.:
+					supplies[source.id] = base
+		var supply := pick_supply(camera, mouse, supplies, hud.touch)
+		if supply:
+			order("use:" + supply)
+			return
 	var site: String = ""
 	var nearest := 47.0 / lens
 	for id in resources:
@@ -655,9 +684,11 @@ func handle_click(event: InputEventMouseButton) -> void:
 			camera.unproject_position(marker.click_point()).distance_to(mouse),
 			camera.unproject_position(marker.position - Vector3.UP * 1.2).distance_to(mouse)
 		)
+		if id in supplies:
+			distance = INF
 		if marker.visible and marker.text and Sign.caption_bounds(camera, marker).has_point(mouse):
 			distance = 0.
-		if not marker.visible:
+		if not marker.visible and id not in supplies:
 			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
 				mouse
 			)

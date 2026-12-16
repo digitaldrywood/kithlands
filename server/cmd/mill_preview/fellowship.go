@@ -21,29 +21,42 @@ type fellowshipDef struct {
 type fellowPath struct {
 	Label, Gift, Outcome string
 	Stops                []fellowStop
+	Extra                int
 }
 type fellowStop struct {
 	At                 int
 	Mode, Action, Note string
+	Sources            []guideSupply
+}
+type guideSupply struct {
+	At           int
+	Kind, Action string
+}
+type guideSourceView struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind"`
 }
 type fellowshipRun struct {
 	Guide                  point
 	Path, Stage            int
 	Paused, Retry, Pending bool
 	Seconds                float64
+	Gather                 bool  `json:",omitempty"`
+	Collected              uint8 `json:",omitempty"`
 }
 type fellowshipView struct {
-	Guide  point  `json:"guide"`
-	Name   string `json:"name"`
-	Title  string `json:"title"`
-	Visit  string `json:"visit"`
-	Result string `json:"result,omitempty"`
-	Reward string `json:"reward,omitempty"`
-	Active bool   `json:"active"`
-	Paused bool   `json:"paused"`
-	Mode   string `json:"mode,omitempty"`
-	Cue    string `json:"cue,omitempty"`
-	Ready  bool   `json:"ready,omitempty"`
+	Guide   point             `json:"guide"`
+	Name    string            `json:"name"`
+	Title   string            `json:"title"`
+	Visit   string            `json:"visit"`
+	Result  string            `json:"result,omitempty"`
+	Reward  string            `json:"reward,omitempty"`
+	Sources []guideSourceView `json:"sources,omitempty"`
+	Active  bool              `json:"active"`
+	Paused  bool              `json:"paused"`
+	Mode    string            `json:"mode,omitempty"`
+	Cue     string            `json:"cue,omitempty"`
+	Ready   bool              `json:"ready,omitempty"`
 }
 
 func loadFellows(dir string) (map[string]*fellowshipDef, error) {
@@ -71,12 +84,28 @@ func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 			return nil, fmt.Errorf("incomplete fellowship in %s", d.ID)
 		}
 		last := 0
+		jobs := 0
 		for i, s := range path.Stops {
 			if s.At < 0 || s.At >= len(d.Points) || last == s.At || s.Action == "" || s.Note == "" || !slices.Contains([]string{"lead", "care", "rush", "pulse"}, s.Mode) || (i == 0 && s.Mode == "rush") {
 				return nil, fmt.Errorf("invalid stop %d for %s", i, d.ID)
 			}
+			if len(s.Sources) > 0 {
+				jobs++
+				if i == 0 || s.Mode != "care" || len(s.Sources) != 2 || s.Sources[0].At == s.Sources[1].At {
+					return nil, fmt.Errorf("invalid supply task for %s", d.ID)
+				}
+				for _, source := range s.Sources {
+					if source.At <= 0 || source.At >= len(d.Points) || source.At == s.At || source.At == last || source.Action == "" || !slices.Contains([]string{"fiber", "ore", "wood", "herb", "shell"}, source.Kind) {
+						return nil, fmt.Errorf("invalid supply source for %s", d.ID)
+					}
+					used[source.At] = true
+				}
+			}
 			last = s.At
 			used[s.At] = true
+		}
+		if jobs > 1 || path.Extra < 0 || (jobs == 1) != (path.Extra > 0) {
+			return nil, fmt.Errorf("invalid supply bonus for %s", d.ID)
 		}
 	}
 	var sites []json.RawMessage
@@ -102,6 +131,10 @@ func (f *fieldSession) validateFellows(s *expedition) error {
 		if d.ID == "" || run == nil || run.Path < 0 || run.Path >= len(d.Fellow.Paths) || run.Stage < 0 || run.Stage > len(d.Fellow.Paths[run.Path].Stops) || run.Seconds < 0 || run.Seconds > 180 {
 			return fmt.Errorf("invalid fellowship progress for %s", id)
 		}
+		path := d.Fellow.Paths[run.Path]
+		if run.Gather && path.Extra == 0 || run.Collected != 0 && (!run.Gather || run.Collected > 3 || run.Pending || run.Retry || run.Stage == len(path.Stops) || len(path.Stops[run.Stage].Sources) != 2) {
+			return fmt.Errorf("invalid guide supplies for %s", id)
+		}
 		if run.Pending && (run.Stage != len(d.Fellow.Paths[run.Path].Stops)-1 || run.Retry || run.Seconds != 0) {
 			return fmt.Errorf("invalid fellowship turn-in for %s", id)
 		}
@@ -119,7 +152,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 		return nil
 	}
 	v := d.Fellow
-	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: fmt.Sprintf("Level %d · %d XP · %d gold · %d supplies and one per local contract", v.Level, f.questXP(v.Level, v.XP), v.Gold, v.Quantity), Replies: []answer{}}
+	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: fmt.Sprintf("Level %d · %d XP · %d gold · +1 supply per local contract", v.Level, f.questXP(v.Level, v.XP), v.Gold), Replies: []answer{}}
 	if run := f.Fellows[d.ID]; run != nil {
 		path := v.Paths[run.Path]
 		if run.Pending && !run.Paused && f.meeting.fellow == d.ID && !f.inBattle() {
@@ -127,7 +160,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 			c.Quest = v.Title
 			c.Clue = path.Outcome
 			c.Question = "Collect your reward. Your guide will also send supplies on local contracts."
-			c.Errand = &errandDetails{Level: v.Level, Status: "ready", XP: f.questXP(v.Level, v.XP), Gold: v.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: v.Quantity, Count: len(path.Stops), Goal: len(path.Stops)}
+			c.Errand = &errandDetails{Level: v.Level, Status: "ready", XP: f.questXP(v.Level, v.XP), Gold: v.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: run.quantity(v), Count: len(path.Stops), Goal: len(path.Stops)}
 			c.Replies = []answer{{ID: "aid:claim:" + d.ID, Label: "Complete quest"}}
 			return c
 		}
@@ -145,7 +178,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 		return c
 	}
 	for i, p := range v.Paths {
-		c.Replies = append(c.Replies, answer{ID: "aid:" + d.ID + ":" + strconv.Itoa(i), Label: p.Label + " · " + f.material(p.Gift).Name, Preview: p.Stops[0].Action})
+		c.Replies = append(c.Replies, answer{ID: "aid:" + d.ID + ":" + strconv.Itoa(i), Label: fmt.Sprintf("%s · %s ×%d", p.Label, f.material(p.Gift).Name, v.Quantity+p.Extra), Preview: p.preview()})
 	}
 	return c
 }
@@ -182,7 +215,7 @@ func (f *fieldSession) fellowReply(action string) {
 		}
 		delete(f.Marks, "track:"+fellowID(id, 0))
 		delete(f.Marks, "track:"+detourID(id))
-		f.Fellows[id] = &fellowshipRun{Path: i, Guide: f.place(fellowID(id, 0)).point}
+		f.Fellows[id] = &fellowshipRun{Path: i, Gather: d.Fellow.Paths[i].Extra > 0, Guide: f.place(fellowID(id, 0)).point}
 		f.Progress.Message = d.Fellow.Name + " • " + d.Fellow.Paths[i].Stops[0].Action
 		f.dirty = true
 	}
@@ -239,6 +272,20 @@ func (f *fieldSession) switchFellow(action string) bool {
 	return true
 }
 
+func (path fellowPath) preview() string {
+	if path.Extra > 0 {
+		return "Gather two materials · " + path.Stops[0].Action
+	}
+	return path.Stops[0].Action
+}
+
+func (r *fellowshipRun) quantity(v *fellowshipDef) int {
+	if r.Gather {
+		return v.Quantity + v.Paths[r.Path].Extra
+	}
+	return v.Quantity
+}
+
 func (r *fellowshipRun) target(path fellowPath) fellowStop {
 	s := path.Stops[r.Stage]
 	if r.Pending {
@@ -250,6 +297,13 @@ func (r *fellowshipRun) target(path fellowPath) fellowStop {
 		s.At = path.Stops[r.Stage-1].At
 		s.Action = "Return for a fresh parcel"
 		s.Mode = "retry"
+	} else if r.Gather {
+		for i, source := range s.Sources {
+			if r.Collected&(1<<i) == 0 {
+				s.At, s.Mode, s.Action = source.At, "collect", source.Action
+				break
+			}
+		}
 	}
 	return s
 }
@@ -261,6 +315,14 @@ func (f *fieldSession) fellowOption(site fieldSite) (option, bool) {
 	}
 	if r, path := f.activeFellow(); r != nil {
 		stop := r.target(path)
+		if stop.Mode == "collect" {
+			for i, source := range stop.Sources {
+				if site.ID == fellowID(id, source.At) {
+					return option{ID: site.ID, Label: source.Action}, r.Collected&(1<<i) == 0
+				}
+			}
+			return option{}, false
+		}
 		return option{ID: site.ID, Label: stop.Action}, site.ID == fellowID(id, stop.At)
 	}
 	r := f.Fellows[id]
@@ -298,8 +360,28 @@ func (f *fieldSession) escort(dt float64) {
 	if s.Mode == "lead" {
 		pace = 3.14
 	}
-	if dist := r.Guide.dist(f.anchor()); dist > 1.25 {
-		r.Guide = f.mesh.approach(r.Guide, f.anchor(), min(dist-1.24, pace*dt))
+	goal, gap := f.anchor(), 1.24
+	if s.Mode == "collect" {
+		for i, source := range s.Sources {
+			if r.Collected&(1<<i) != 0 {
+				continue
+			}
+			site := f.place(fellowID(f.soloID(), source.At))
+			if site.dist(goal) > 2.4 {
+				continue
+			}
+			for _, offset := range []point{{0, -1.65}, {-1.65, 0}, {1.65, 0}, {0, 1.65}} {
+				side := site.add(offset)
+				if side.dist(goal) > 1.1 && f.mesh.clear(site.point, side) {
+					goal, gap = side, 0
+					break
+				}
+			}
+			break
+		}
+	}
+	if dist := r.Guide.dist(goal); dist > gap+.01 {
+		r.Guide = f.mesh.approach(r.Guide, goal, min(dist-gap, pace*dt))
 		f.dirty = true
 	}
 	if f.inBattle() {
@@ -333,6 +415,17 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	}
 	s := r.target(path)
 	switch s.Mode {
+	case "collect":
+		for i, source := range s.Sources {
+			if site.ID == fellowID(f.soloID(), source.At) {
+				r.Collected |= 1 << i
+				f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: site.ID})
+				f.Progress.Message = r.target(path).Action
+				f.dirty = true
+				return
+			}
+		}
+		return
 	case "lead":
 		if r.Guide.dist(site.point) > 3.45 || !f.mesh.clear(r.Guide, site.point) {
 			f.pending = site.ID
@@ -350,6 +443,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 		f.dirty = true
 		return
 	}
+	r.Collected = 0
 	if !r.Pending {
 		f.Progress.Message = s.Note
 		f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: site.ID})
@@ -375,8 +469,9 @@ func (f *fieldSession) guideOffer() string {
 	return fellowID(id, 0)
 }
 
-func (f *fieldSession) guideReward(v *fellowshipDef, path fellowPath) string {
-	return fmt.Sprintf("%d XP · %d gold · %s ×%d", f.questXP(v.Level, v.XP), v.Gold, f.material(path.Gift).Name, v.Quantity)
+func (f *fieldSession) guideReward(v *fellowshipDef, r *fellowshipRun) string {
+	path := v.Paths[r.Path]
+	return fmt.Sprintf("%d XP · %d gold · %s ×%d", f.questXP(v.Level, v.XP), v.Gold, f.material(path.Gift).Name, r.quantity(v))
 }
 
 func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
@@ -403,7 +498,7 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 			if r.Retry {
 				row.Description += "\nThe previous stop has a fresh parcel. The clock starts when you collect it."
 			}
-			row.Reward = f.guideReward(v, path)
+			row.Reward = f.guideReward(v, r)
 			frame.Quests = append(frame.Quests, row)
 			return
 		}
@@ -418,7 +513,10 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 		row.Reward = fmt.Sprintf("%d XP · %d gold", f.questXP(v.Level, v.XP), v.Gold)
 		row.Description = "Escort and timed delivery. Choose one route permanently."
 		for _, p := range v.Paths {
-			row.Description += fmt.Sprintf("\n%s · %s ×%d", p.Label, f.material(p.Gift).Name, v.Quantity)
+			row.Description += fmt.Sprintf("\n%s · %s ×%d", p.Label, f.material(p.Gift).Name, v.Quantity+p.Extra)
+			if p.Extra > 0 {
+				row.Description += " · Gather two materials"
+			}
 		}
 		row.Description += "\n+1 chosen supply per local contract."
 	}
@@ -440,7 +538,7 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 		card.Result = path.Outcome
 		return
 	}
-	card.Reward = f.guideReward(v, path)
+	card.Reward = f.guideReward(v, r)
 	if r.Paused {
 		card.Paused = true
 		return
@@ -450,6 +548,19 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	s := r.target(path)
 	card.Mode = s.Mode
 	card.Cue = map[string]string{"lead": "Escort your companion to the marker", "care": "Stand still while working", "retry": "Collect a new parcel at the previous stop"}[s.Mode]
+	if s.Mode == "collect" {
+		for i, source := range s.Sources {
+			if r.Collected&(1<<i) == 0 {
+				card.Sources = append(card.Sources, guideSourceView{ID: fellowID(d.ID, source.At), Kind: source.Kind})
+			}
+		}
+		card.Cue = "Materials 0/2 · Either order"
+		if len(card.Sources) == 1 {
+			card.Cue = "Materials 1/2 · One left"
+		}
+	} else if r.Collected == 3 {
+		card.Cue = "Materials 2/2 · Ready to work"
+	}
 	if s.Mode == "rush" {
 		card.Cue = fmt.Sprintf("Deliver in %.0f s", math.Ceil(r.Seconds))
 	}

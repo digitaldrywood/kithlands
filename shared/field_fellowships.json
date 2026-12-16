@@ -46,6 +46,7 @@
       },
       {
         "label": "Save the tools",
+        "extra": 2,
         "gift": "iron",
         "outcome": "A yard of apprentices launches a second boat. You have a share in their iron.",
         "stops": [
@@ -65,6 +66,10 @@
             "at": 4,
             "mode": "care",
             "action": "Set the adze in its handle",
+            "sources": [
+              {"at": 2, "kind": "wood", "action": "Cut a straight ash haft"},
+              {"at": 5, "kind": "ore", "action": "Salvage an iron wedge"}
+            ],
             "note": "Those initials belonged to the first woman to cross here."
           },
           {
@@ -93,6 +98,7 @@
     "paths": [
       {
         "label": "Build a sun kiln",
+        "extra": 2,
         "gift": "sunroot",
         "outcome": "Public ovens now draw heat from a sun shaft. The growers share their sunroot.",
         "stops": [
@@ -118,6 +124,10 @@
             "at": 4,
             "mode": "care",
             "action": "Seal the kiln with loam",
+            "sources": [
+              {"at": 1, "kind": "ore", "action": "Break off fire clay"},
+              {"at": 6, "kind": "fiber", "action": "Strip dry kiln grass"}
+            ],
             "note": "Yara writes the firing time on a tile."
           },
           {
@@ -214,6 +224,7 @@
       },
       {
         "label": "Raise watch flowers",
+        "extra": 2,
         "gift": "blossom",
         "outcome": "A living border wakes the watch at dusk. They share its blossoms.",
         "stops": [
@@ -239,6 +250,10 @@
             "at": 5,
             "mode": "care",
             "action": "Tie a bell beneath the stem",
+            "sources": [
+              {"at": 1, "kind": "fiber", "action": "Strip a strand of flax"},
+              {"at": 2, "kind": "shell", "action": "Collect a hollow snail shell"}
+            ],
             "note": "The flower closes when a shadow passes."
           },
           {
@@ -261,6 +276,7 @@
     "paths": [
       {
         "label": "Brace the stair",
+        "extra": 2,
         "gift": "iron",
         "outcome": "The new stair stays open to families. Miners keep a share of each iron load for you.",
         "stops": [
@@ -274,6 +290,10 @@
             "at": 2,
             "mode": "care",
             "action": "Wedge the split beam",
+            "sources": [
+              {"at": 5, "kind": "wood", "action": "Split an oak shim"},
+              {"at": 6, "kind": "ore", "action": "Recover a rail spike"}
+            ],
             "note": "Pell hears four pairs of boots beneath us."
           },
           {
@@ -345,6 +365,7 @@
     "paths": [
       {
         "label": "Launch the storm kite",
+        "extra": 2,
         "gift": "flax",
         "outcome": "The high roost sends weather reports by kite and gives you fine flax.",
         "stops": [
@@ -358,6 +379,10 @@
             "at": 2,
             "mode": "care",
             "action": "Stitch the long tail",
+            "sources": [
+              {"at": 3, "kind": "fiber", "action": "Gather ridge silk"},
+              {"at": 5, "kind": "herb", "action": "Cut a plume of wind grass"}
+            ],
             "note": "The seam follows the bend of a wing."
           },
           {
@@ -429,6 +454,7 @@
     "paths": [
       {
         "label": "Follow the current",
+        "extra": 2,
         "gift": "crystal",
         "outcome": "Glass fishers now clear the inlet each tide. They send polished crystals.",
         "stops": [
@@ -448,6 +474,10 @@
             "at": 7,
             "mode": "care",
             "action": "Silver the lure",
+            "sources": [
+              {"at": 2, "kind": "shell", "action": "Pry loose mother of pearl"},
+              {"at": 3, "kind": "herb", "action": "Pick binding kelp"}
+            ],
             "note": "A single bright point draws the whole shoal."
           },
           {
@@ -513,6 +543,7 @@
     "paths": [
       {
         "label": "Make the debt public",
+        "extra": 2,
         "gift": "silver",
         "outcome": "The registry publishes every paid debt. Its scribes send you a silver fee.",
         "stops": [
@@ -532,6 +563,10 @@
             "at": 3,
             "mode": "care",
             "action": "Take a charcoal rubbing",
+            "sources": [
+              {"at": 7, "kind": "wood", "action": "Collect charred willow"},
+              {"at": 4, "kind": "fiber", "action": "Peel a sheet of bark"}
+            ],
             "note": "Neve folds the copy into her mitten."
           },
           {
@@ -597,6 +632,7 @@
     "paths": [
       {
         "label": "Call the dwelling back",
+        "extra": 2,
         "gift": "reed",
         "outcome": "The rescued house becomes a floating school. Its students bundle reeds for you.",
         "stops": [
@@ -616,6 +652,10 @@
             "at": 6,
             "mode": "care",
             "action": "Wind a cradle rope",
+            "sources": [
+              {"at": 3, "kind": "fiber", "action": "Strip long reed fibres"},
+              {"at": 5, "kind": "herb", "action": "Pick a stretch of bog vine"}
+            ],
             "note": "A knot for every head."
           },
           {
@@ -681,6 +721,7 @@
     "paths": [
       {
         "label": "Light the boat road",
+        "extra": 2,
         "gift": "sunroot",
         "outcome": "The ferries run after dark again. The boat crews share sunroot from the marsh.",
         "stops": [
@@ -694,6 +735,10 @@
             "at": 7,
             "mode": "care",
             "action": "Fit a lantern to the post",
+            "sources": [
+              {"at": 2, "kind": "fiber", "action": "Twist a cotton wick"},
+              {"at": 3, "kind": "ore", "action": "Chip out a sunstone"}
+            ],
             "note": "Ota seals it with a twist of grass."
           },
           {

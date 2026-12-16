@@ -36,6 +36,23 @@ func _test_dials(camera: Camera3D) -> void:
 	assert(Pick.dial(camera, Vector2.ZERO, origin, "elm_key", true, true) == INF)
 
 
+func _test_supplies(camera: Camera3D) -> void:
+	const Expedition = preload("res://expedition.gd")
+	var bases := {"aid_first": Vector3(-2., .35, 0.), "aid_second": Vector3(2., -.4, 0.)}
+	for angle: float in [-.7, 0., 2.9]:
+		for distance: float in [4., 12.]:
+			camera.position = Vector3(0., 2., distance).rotated(Vector3.UP, angle)
+			camera.look_at(Vector3.ZERO)
+			for touch in [false, true]:
+				for id in bases:
+					var hit := camera.unproject_position(bases[id] + Vector3(.2, .12, 0.))
+					assert(Expedition.pick_supply(camera, hit, bases, touch) == id)
+				var ground := camera.unproject_position(Vector3.ZERO)
+				assert(Expedition.pick_supply(camera, ground, bases, touch).is_empty())
+	camera.look_at(camera.position + Vector3.BACK)
+	assert(Expedition.pick_supply(camera, Vector2.ZERO, bases, true).is_empty())
+
+
 func _test_host(camera: Camera3D) -> void:
 	var town := preload("res://region_residents.gd").new()
 	root.add_child(town)
@@ -95,6 +112,7 @@ func _test() -> void:
 		close.hostile = false
 		assert(Pick.enemy(camera, [close], spot, 1., false) == "")
 		close.hostile = true
+	_test_supplies(camera)
 	_test_dials(camera)
 	_test_host(camera)
 	print("Projected picking passed for desktop and touch across three camera angles")

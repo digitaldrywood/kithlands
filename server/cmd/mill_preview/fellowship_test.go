@@ -79,7 +79,8 @@ func TestFellowshipRoutes(t *testing.T) {
 				if c.v.Council == nil || len(c.v.Council.Replies) != 2 {
 					c.fail("missing conversation")
 				}
-				if c.v.Council.Replies[index].Preview != path.Stops[0].Action {
+				quantity := d.Fellow.Quantity + path.Extra
+				if !strings.Contains(c.v.Council.Replies[index].Preview, path.Stops[0].Action) || !strings.HasSuffix(c.v.Council.Replies[index].Label, fmt.Sprintf("×%d", quantity)) {
 					c.fail("guide preview does not match the first stop")
 				}
 				reply := "reply:" + c.v.Council.Replies[index].ID
@@ -210,13 +211,13 @@ func TestFellowshipRoutes(t *testing.T) {
 				if card == nil || card.Errand == nil || card.Errand.Status != "ready" || len(card.Replies) != 1 || card.Replies[0].ID != claim {
 					c.fail("missing ready fellowship conversation")
 				}
-				if card.Errand.Gold != 12 || card.Errand.XP != rewardXP || card.Errand.Quantity != 3 || card.Errand.Item != c.f.material(path.Gift).Name {
+				if card.Errand.Gold != 12 || card.Errand.XP != rewardXP || card.Errand.Quantity != quantity || card.Errand.Item != c.f.material(path.Gift).Name {
 					c.fail("wrong fellowship reward preview")
 				}
 				checkPending()
 				c.turn("reply:" + claim)
 				checkPaid := func() {
-					if c.v.Fellow == nil || c.v.Fellow.Result != path.Outcome || c.f.fellowGift(d.ID) != path.Gift || c.f.count(path.Gift) != start+3 || c.f.Gold != gold+12 || c.f.Progress.XP != xp+rewardXP || c.f.Chapters[d.ID] != 0 {
+					if c.v.Fellow == nil || c.v.Fellow.Result != path.Outcome || c.f.fellowGift(d.ID) != path.Gift || c.f.count(path.Gift) != start+quantity || c.f.Gold != gold+12 || c.f.Progress.XP != xp+rewardXP || c.f.Chapters[d.ID] != 0 {
 						c.fail("wrong fellowship outcome, payment or chapter")
 					}
 				}
@@ -228,7 +229,7 @@ func TestFellowshipRoutes(t *testing.T) {
 				c.turn("reply:" + claim)
 				checkPaid()
 				key := fellowID(d.ID, 0)
-				want := questPayout{Name: d.Fellow.Title, XP: rewardXP, Gold: 12, Loot: card.Errand.Item + " ×3"}
+				want := questPayout{Name: d.Fellow.Title, XP: rewardXP, Gold: 12, Loot: fmt.Sprintf("%s ×%d", card.Errand.Item, quantity)}
 				if earned := offer(c.v); c.f.PaidQuests[key] != want || !earned.Done || earned.Reward != want.summary() {
 					c.fail("missing fellowship payout")
 				}
@@ -262,6 +263,79 @@ func TestFellowshipRoutes(t *testing.T) {
 				}
 				t.Logf("%s / %.1fs / %.1fm / %d encounters / %d actions", path.Label, c.f.Elapsed, c.walked, c.encounters, c.actions)
 			})
+		}
+	}
+}
+
+func TestGuideSupplies(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for index, path := range d.Fellow.Paths {
+			for stage, work := range path.Stops {
+				if len(work.Sources) == 0 {
+					continue
+				}
+				t.Run(d.ID, func(t *testing.T) {
+					f := fresh(t)
+					f.storyAction("story:" + d.ID)
+					r := &fellowshipRun{Path: index, Stage: stage, Guide: f.place(fellowID(d.ID, 0)).point}
+					f.Fellows = map[string]*fellowshipRun{d.ID: r}
+					station := f.place(fellowID(d.ID, work.At))
+					if _, ok := f.fellowOption(station); !ok || r.quantity(d.Fellow) != 3 {
+						t.Fatal("legacy route changed")
+					}
+					r.Gather = true
+					for n, pos := range []int{1, 0} {
+						if _, ok := f.fellowOption(station); ok {
+							t.Fatal("station accepted incomplete supplies")
+						}
+						source := work.Sources[pos]
+						site := f.place(fellowID(d.ID, source.At))
+						f.warp(site.point)
+						c := campaign{t: t, f: f, low: 100}
+						c.turn("")
+						for i := 0; i < 100 && c.v.Combat; i++ {
+							c.fight()
+						}
+						if c.v.Combat || f.soloID() != d.ID {
+							c.fail("cannot recover supplies")
+						}
+						f.warp(site.point)
+						use := fieldCommand{Action: "use:" + site.ID}
+						pulse(f, use)
+						if f.gathering != site.ID {
+							t.Fatal("source did not start a channel", site.ID, f.Progress.Message, f.inBattle(), f.anchor())
+						}
+						pulse(f, fieldCommand{DX: 1})
+						if f.gathering != "" || len(f.frame(false).Fellow.Sources) != 2-n {
+							t.Fatal("movement granted credit")
+						}
+						pulse(f, use)
+						waitFor(t, f, func() bool { return f.gathering == "" })
+						if _, ok := f.fellowOption(site); ok || r.Stage != stage || len(f.frame(false).Fellow.Sources) != 1-n {
+							t.Fatal("source counted twice or skipped work", site.ID, f.Progress.Message, f.inBattle(), r.Collected)
+						}
+						if !f.switchFellow("pause") {
+							t.Fatal("cannot pause collection")
+						}
+						save := filepath.Join(t.TempDir(), "supplies.json")
+						if err := f.save(save); err != nil {
+							t.Fatal(err)
+						}
+						g, err := testGame(t).newField(fieldShared, save)
+						if err != nil {
+							t.Fatal(err)
+						}
+						f = g
+						r = f.Fellows[d.ID]
+						if !f.switchFellow("resume") || len(f.frame(false).Fellow.Sources) != 1-n {
+							t.Fatal("lost materials on resume")
+						}
+					}
+					if _, ok := f.fellowOption(station); !ok || r.quantity(d.Fellow) != 5 {
+						t.Fatal("missing assembly step or bonus")
+					}
+				})
+			}
 		}
 	}
 }

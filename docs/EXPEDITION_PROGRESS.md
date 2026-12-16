@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Gathering on the guide routes
+
+[Route offers on Mac Metal and Chrome](proofs/expedition-supplies-JZC8S8Ed/routes.webp) show three flax for saving the grain and five iron ore for saving the tools. The lower row shows supplies in Fenn’s and Rook’s homelands on Mac. The nine longer paths require two local materials before one of the existing tasks. The materials belong to the quest and need no gathering profession. Older accepted routes retain the original work and three supplies. The contract bonus stays at one.
+
+[Live clicks in Chrome](proofs/expedition-supplies-JZC8S8Ed/quay.webp) show the ash haft and the iron wedge before and after collection. Each view started from a separate checkpoint positioned beside the supply. The first run sent use:aid_alden_2 and the second sent use:aid_alden_5. Bren initially stood on top of the wood. The guide now moves aside at the work site. The five original meshes share a small pool of instances. The supply itself remains visible when tracking is off.
+
+TestFellowshipRoutes played all 18 choices from fresh solo starts, with real ground movement and local actions. The nine longer paths took 95.9 to 114.9 simulated seconds and the shorter paths took 62.4 to 80.4. TestGuideSupplies placed the player at each site in reverse order, handled fights, interrupted work, saved each pickup, resumed and checked the final task. The archive checks used 14 historical solo saves. The Godot pick, dialogue and journal checks passed, plus make validate-data, make balance-sim, go vet ./..., go build ./... and FIELD_PORT=20866 bash scripts/expedition.command build.
+
 ## December 16 · Taking a break from an escort
 
 [Mac Metal and Chrome at 1087 × 843](proofs/expedition-resume-D6PHKIhZ/escort.webp) show Bren’s escort before and after pausing. J → Active keeps the chosen supply, payout and objective visible. Resume quest follows the guide again, even if a local errand was pinned during the break. The roster still provides Leave story. [Two resumed saves](proofs/expedition-resume-D6PHKIhZ/parcel.webp) show Mira at 3/5 with instructions for a new parcel and Alden at 5/5 with the reward still waiting. After clicking Resume quest, the three browser sessions reported lead, retry and claim respectively.

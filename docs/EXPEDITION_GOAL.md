@@ -75,6 +75,7 @@ it complete.
 - [x] Walk all 18 fellowship routes from fresh solo starts with explicit ground input and local interactions. Check turn-in, [contract bonuses and original payments](proofs/expedition-guides-mbyU0QDL/bren.webp) after recent history clears and after loading older saves.
 - [x] List all nine optional guide offers in the journal. [Preview both supplies and pin a guide](proofs/expedition-offers-UaeXLneF/guides.webp) before choosing a route in person. Restore the Vale pin on return and confirm completed entries show the original payout.
 - [x] Keep [paused guide quests in Active](proofs/expedition-resume-D6PHKIhZ/escort.webp). Resume the tracker and preserve [parcel recovery and unpaid turn-ins](proofs/expedition-resume-D6PHKIhZ/parcel.webp) through reloads.
+- [x] Give all nine guides a [longer gathering route](proofs/expedition-supplies-JZC8S8Ed/routes.webp) and a shorter alternative. Check [manual pickup](proofs/expedition-supplies-JZC8S8Ed/quay.webp), either collection order, interruption, save recovery and payment.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

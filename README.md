@@ -199,11 +199,11 @@ Godot uses it to choose whose hands to animate.
 
 ### Find a guide in your homeland
 
-Press **J** and open **Offers**. In Alden’s homeland, choose **The Last Dry Boat** to see what Lockhand Bren needs. **Pin quest** shows a direction and distance. Press **M** to check the map, walk to Bren and press **F**. Saving the grain earns flax. Saving the tools earns iron ore. Confirming a route also chooses which supply you get from future local contracts.
+Press **J** and open **Offers**. In Alden’s homeland, choose **The Last Dry Boat** to see what Lockhand Bren needs. **Pin quest** shows a direction and distance. Press **M** to check the map, walk to Bren and press **F**. Saving the grain earns three flax. Saving the tools earns five iron ore. On the longer route, collect the ash haft and iron wedge in either order before repairing the tool. Click each supply or stand beside it and press **F**. You can gather these quest materials without a profession. Confirming a route also chooses which supply you get from future local contracts.
 
 Open **J** during the escort and select **Pause quest** to work on something else. In the same homeland, open **J → Active**, select the paused quest and choose **Resume quest**. If you paused during a timed delivery, return to the previous stop for a fresh parcel. Its timer starts when you collect it. After the last step, talk to the guide and choose **Complete quest** to get paid.
 
-To build a route, compare the two lists of stops in [field_fellowships.json](shared/field_fellowships.json). Each stop identifies a place and the work to do there. [Go](server/cmd/mill_preview/fellowship.go) checks the task and remembers your progress. [Godot](godot/field_fellow.gd) draws the guide and timing cues. [The route tests](server/cmd/mill_preview/fellowship_test.go) play both choices for every guide.
+To build a route, compare the two lists of stops in [field_fellowships.json](shared/field_fellowships.json). Each stop identifies a place and the work to do there. A repair can list two `sources` at separate locations. The route’s `extra` value adds supplies to the final reward. [Go](server/cmd/mill_preview/fellowship.go) checks the task and remembers your progress. [Godot](godot/field_fellow.gd) draws the guide and timing cues. [The route tests](server/cmd/mill_preview/fellowship_test.go) play both choices for every guide.
 
 ### Make a promise
 

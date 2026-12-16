@@ -184,7 +184,7 @@ func (f *fieldSession) chapterEncounter(e *foeState) bool {
 
 func (f *fieldSession) chapterChannel(site fieldSite) float64 {
 	if site.Kind == "aid" {
-		if r, path := f.activeFellow(); r != nil && r.target(path).Mode == "care" {
+		if r, path := f.activeFellow(); r != nil && path.Stops[r.Stage].Mode == "care" && !r.Pending && !r.Retry {
 			if _, ok := f.fellowOption(site); ok {
 				return 2.2
 			}
