@@ -76,6 +76,28 @@ func (f *fieldSession) questHosts() map[string]string {
 	return hosts
 }
 
+func (f *fieldSession) openQuestTopic(id string) bool {
+	for _, q := range f.openBook() {
+		if q.ID != id || !f.done(q.After) {
+			continue
+		}
+		status := f.hostStatus(q)
+		if status != "offer" && status != "ready" {
+			return false
+		}
+		if !f.near(f.place(q.NPC)) {
+			f.Progress.Message = "Move closer to interact."
+			return false
+		}
+		if !f.openQuestHost(q.NPC) {
+			return false
+		}
+		f.meeting.selected = id
+		return true
+	}
+	return false
+}
+
 func (f *fieldSession) openQuestHost(id string) bool {
 	if f.inBattle() || !f.near(f.place(id)) {
 		return false

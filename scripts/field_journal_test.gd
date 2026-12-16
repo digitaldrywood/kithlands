@@ -41,6 +41,21 @@ func _check_tracking() -> void:
 	route.pressed_order = route.order
 	route.follow(hud)
 	assert(events == ["map"])
+	hud.sites.inn.merge({"name": "Kit", "kind": "detour"})
+	hud.info.detour = {"speaker":"Kit", "host":"inn"}
+	hud.info.nearby = [{"id":"inn", "label":"Talk to Kit"}]
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events == ["map"])
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["map", "use:inn"])
+	hud.tracked.action = "quest:accept:one"
+	route.refresh(hud, 10)
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events.back() == "talk:one")
+	hud.tracked.action = "use:inn"
 	route.free()
 	var page := Page.new()
 	page.state = {"quests": [hud.tracked]}
@@ -52,6 +67,9 @@ func _check_tracking() -> void:
 	page.state.nearby = [{"id": "inn", "label": "Talk"}]
 	Journal.objective_action(page, hud.tracked)
 	assert(page.action == "use:inn")
+	for action in ["quest:accept:one", "quest:one"]:
+		Journal.objective_action(page, {"id":"one", "action":action, "ready":action == "quest:one"})
+		assert(page.action == "talk:one")
 
 
 func _check_optional_tasks() -> void:

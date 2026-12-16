@@ -15,8 +15,8 @@ const NOTES := [
 			+ " action when you reach a person. Zoom cycles camera distance."
 		),
 		(
-			"Pin a quest in the journal. Select the gold objective to see its map."
-			+ " Walk to the marker and click the quest giver to talk."
+			"Pin a quest in the journal. Select its objective to see the map. Once you’re"
+			+ " beside the quest giver, select the objective again to talk."
 		)
 	],
 	[
@@ -310,8 +310,20 @@ static func nearby(state: Dictionary, site_id: String) -> Dictionary:
 	return {}
 
 
+static func conversation(entry: Dictionary) -> String:
+	var id: String = entry.get("id", "")
+	var action: String = entry.get("action", "")
+	if id and not entry.get("done") and action in ["quest:" + id, "quest:accept:" + id]:
+		return "talk:" + id
+	return ""
+
+
 static func objective_action(book, entry: Dictionary) -> void:
 	if not entry.action:
+		return
+	var talk := conversation(entry)
+	if talk:
+		book._action(talk, "Discuss reward" if entry.get("ready") else "Discuss quest")
 		return
 	if not entry.action.begins_with("use:"):
 		book._action(entry.action, entry.label)

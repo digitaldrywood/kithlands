@@ -2,6 +2,7 @@ extends Button
 ## The title opens the journal. The route below it acts on the displayed
 ## objective only. Keep deliveries, choices and claims inside their menus.
 
+const Journal := preload("res://field_journal.gd")
 const BADGE := preload("res://compass/quest.svg")
 var tutor: Button
 var teacher := ""
@@ -16,6 +17,9 @@ func _ready() -> void:
 
 func follow(hud) -> void:
 	if visible and order and pressed_order == order:
+		if order.begins_with("talk:") or order.begins_with("use:"):
+			hud.ordered.emit(order)
+			return
 		hud.show_map.emit()
 		if hud.info.get("first_steps"):
 			hud.ordered.emit("guide:seen")
@@ -27,6 +31,12 @@ func refresh(hud, y: float) -> void:
 	if hud.collapsed or hud.info.combat or hud.info.get("hide_objective") or not quest:
 		hide()
 		return
+	var talk := Journal.conversation(quest)
+	if talk:
+		order = talk
+		caption = "Discuss reward  ›" if quest.get("ready") else "Discuss quest  ›"
+		hud._place(self, 17, y, 276, 54, caption)
+		return
 	var command: String = quest.get("action", "")
 	var destination: String = command.substr(4) if command.begins_with("use:") else quest.get("next_site", "")
 	var site: Dictionary = hud.sites.get(destination, {})
@@ -35,8 +45,20 @@ func refresh(hud, y: float) -> void:
 		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]
 	var offset := Vector2(site.x - leader.x, site.z - leader.z)
-	order = destination
-	caption = bearing(offset) + "   ·   Show on map"
+	var nearby := Journal.nearby(hud.info, destination)
+	var hosts = hud.info.get("quest_hosts")
+	var errand = hud.info.get("detour")
+	if nearby and (
+		site.get("kind") in ["npc", "council"]
+		or site.get("prop") == "npc"
+		or (hosts and hosts.has(destination))
+		or (errand and errand.host == destination)
+	):
+		order = "use:" + destination
+		caption = "Talk to %s  ›" % (errand.speaker if errand and errand.host == destination else site.name)
+	else:
+		order = "map:" + destination
+		caption = bearing(offset) + "   ·   Show on map"
 	hud._place(self, 17, y, 276, 54, caption)
 
 
@@ -52,7 +74,20 @@ func draw_goal(hud, objective: String) -> void:
 	var box := get_rect()
 	var shade := Color("193b41") if is_hovered() else Color("0b1b26ed")
 	hud._box(box, hud.GOLD if is_hovered() else hud.BRASS, shade)
-	hud.sheet.draw_texture_rect(BADGE, Rect2(box.position + Vector2(7, 11), Vector2(32, 32)), false)
+	var badge := Rect2(box.position + Vector2(7, 11), Vector2(32, 32))
+	if hud.tracked.get("offer"):
+		hud.sheet.draw_texture_rect(BADGE, badge, false)
+	else:
+		var c := badge.get_center()
+		var ready: bool = hud.tracked.get("ready", false)
+		var tint: Color = hud.GOLD if ready else Color("9bcfd4")
+		hud.sheet.draw_circle(c, 15, Color("0b141c"))
+		hud.sheet.draw_arc(c, 14, 0, TAU, 36, tint, 1.8, true)
+		if ready:
+			hud._text(badge, "?", 23, tint)
+		else:
+			hud.sheet.draw_arc(c, 9, 0, TAU, 4, tint, 1.8, true)
+			hud.sheet.draw_circle(c, 3, tint)
 	var line := Rect2(box.position + Vector2(45, 4), Vector2(225, 22))
 	var size := 15
 	while size > 13 and hud.font.get_string_size(objective, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > line.size.x:

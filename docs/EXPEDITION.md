@@ -12,7 +12,7 @@ Select a nearby instructor’s **Train** caption or press L to open the Almanac 
 
 Press J and choose Offers to find work near your level. Active shows accepted quests and pending turn-ins. On explored ground, a gold exclamation mark means a resident has work. A silver question mark means the job is underway. A gold question mark means you can turn it in.
 
-Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.
+Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Select the objective for a map while travelling. At the quest giver, Discuss quest or Discuss reward opens the conversation. Choose Accept quest or Complete quest inside it. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.
 
 On patrol quests, each hunting ground has its own count. You can start at either one. Near the site the tracker shows when the next enemy will arrive. Once you finish there, the marker points to the other site. Defeating extra enemies at the first site won’t fill the second count.
 

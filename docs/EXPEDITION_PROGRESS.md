@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Discuss the selected quest
+
+[The Night Watch on Mac and Chrome](proofs/expedition-talk-zafssBMJ/topic.webp) shows the new question mark, journal and conversation. The browser sent talk:watch twice, once from each control, and paid only on reply:complete:watch. [Elin on portrait touch](proofs/expedition-talk-zafssBMJ/touch.webp) opened the selected offer with talk:letter and no other action. The field suite passed 573 tests with 20 optional skips. The journal, atlas, quest sheet and 13 resident checks passed. The fresh Alden story still needs an explicit opening conversation.
+
 ## December 15 · Patrol routes and reinforcements
 
 Brin’s Air below now visits Starfall Cut and Barrow Ridge. Oren’s A silent spring visits Silver Saddle and Black Fen. Both quests are level five. The tracker points to the closer unfinished site. [Copper turn on Mac and Chrome](proofs/expedition-patrols-FftKPe8x/relief.webp) shows the countdown at 1/6 and the previous loot still on the ground when the next thief attacks.

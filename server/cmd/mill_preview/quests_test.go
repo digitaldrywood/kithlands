@@ -424,6 +424,58 @@ func TestValePatrolChain(t *testing.T) {
 	}
 }
 
+func TestQuestTopic(t *testing.T) {
+	f := fresh(t)
+	talk := func(id, status string) {
+		t.Helper()
+		at, pin, xp, gold := f.anchor(), f.Pinned, f.Progress.XP, f.Gold
+		v := pulse(f, fieldCommand{Action: "talk:" + id})
+		if f.anchor() != at || len(f.path) != 0 || f.pending != "" || f.Pinned != pin || f.Progress.XP != xp || f.Gold != gold {
+			t.Fatal("conversation changed movement, tracking or rewards", id)
+		}
+		if status == "" {
+			if f.meeting.host != "" {
+				t.Fatal("invalid conversation", id)
+			}
+			return
+		}
+		if v.Council == nil || v.Council.Selected != id || v.Council.Errand == nil || v.Council.Errand.Status != status {
+			t.Fatal("wrong topic", id, v.Council)
+		}
+	}
+	f.warp(f.place("camp").point)
+	talk("soup", "")
+	at := f.place("warden").point
+	f.warp(at)
+	talk("missing", "")
+	talk("watch", "")
+	f.Foes[0].Chasing = true
+	talk("letter", "")
+	f.Foes[0].Chasing = false
+	f.Pinned = "letter"
+	f.path = []point{f.place("camp").point}
+	talk("soup", "offer")
+	if f.Marks["accepted:soup"] != 0 {
+		t.Fatal("preview accepted soup")
+	}
+	f.reply("reply:accept:soup")
+	f.warp(at)
+	talk("soup", "")
+	f.questItem("craft:broth", 1)
+	f.Pinned = "letter"
+	talk("letter", "offer")
+	talk("soup", "ready")
+	if f.done("soup") {
+		t.Fatal("preview paid soup")
+	}
+	f.reply("reply:complete:soup")
+	if !f.done("soup") {
+		t.Fatal("missing reward")
+	}
+	f.warp(at)
+	talk("soup", "")
+}
+
 func TestValeConversation(t *testing.T) {
 	f := fresh(t)
 	at := f.place("warden").point

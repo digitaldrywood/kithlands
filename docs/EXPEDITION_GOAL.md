@@ -39,6 +39,7 @@ it complete.
 - [x] Require fresh [dungeon victories](proofs/expedition-hunts-tY5OMq8M/queen.webp) and [local witness replies](proofs/expedition-roll-AJHOXuWQ/tor.webp) for the two roll calls. Check all 178 initial patrols across 15 levels and reload affected historical saves.
 - [x] Match the level-eight nettle route to Sunwash and check both ways to collect it. Give equipment quests a fixed slot and rarity, preview the [class reward](proofs/expedition-rewards-WS5wUPDY/gloves.webp) and check the resulting item.
 - [x] Move Brin and Oren’s second hunts to level-five routes. Measure travel and downtime, verify the [local countdown](proofs/expedition-patrols-FftKPe8x/relief.webp) and preserve both site counts on reload.
+- [x] Open the [selected quest](proofs/expedition-talk-zafssBMJ/topic.webp) from the local tracker and journal without accepting or paying it. Test [touch](proofs/expedition-talk-zafssBMJ/touch.webp) in portrait.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

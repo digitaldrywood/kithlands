@@ -549,6 +549,15 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.takeLoot(request)
 	} else if id, ok := strings.CutPrefix(c.Action, "engage:"); ok {
 		f.engage(id)
+	} else if id, ok := strings.CutPrefix(c.Action, "talk:"); ok {
+		if f.openQuestTopic(id) {
+			f.direction = point{}
+			f.path = nil
+			f.pending = ""
+			f.engaging = ""
+			f.interrupted = ""
+			f.detourHost = ""
+		}
 	} else if id, ok := strings.CutPrefix(c.Action, "use:"); ok {
 		f.useSite(id)
 	} else if ticket, ok := strings.CutPrefix(c.Action, "coach:"); ok {

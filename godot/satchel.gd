@@ -266,6 +266,7 @@ func _perform(alternate: bool) -> void:
 		ordered.emit(id)
 		if (
 			id.begins_with("use:")
+			or id.begins_with("talk:")
 			or id.begins_with("story:")
 			or id.begins_with("contract:")
 			or id.begins_with("frontier:")
