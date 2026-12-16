@@ -33,7 +33,7 @@ func equipMixedParty(t *testing.T, f *fieldSession) {
 func TestHybridIntercede(t *testing.T) {
 	f := mixedParty(t)
 	f.Progress.HP[striker] = 1
-	forecast := f.mendAmounts(healer, f.level(), true)
+	forecast := f.mendAmounts(healer, f.level(), true, false)
 	f.castMend(f.level(), false)
 	key := "intercede:brin"
 	if f.Progress.HP[striker] != 1+forecast[striker] || forecast[striker] != 7+f.level() || f.Shield != 0 || f.Cooldowns[key] != 5 {

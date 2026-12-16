@@ -322,7 +322,25 @@ func (f *fieldSession) triage(i int) int {
 	return f.visiblePatient(i, critical)
 }
 
+func (f *fieldSession) mendPatient(i int, automatic bool) int {
+	if automatic && i != f.Leader {
+		_, plan := f.plan(i)
+		for _, move := range plan.Moves {
+			if move.Skill == "mend" && move.Trigger == "injury" {
+				if j := f.patientBelow(i, plan.Critical, move.Threshold); j >= 0 {
+					return j
+				}
+			}
+		}
+	}
+	return f.triage(i)
+}
+
 func (f *fieldSession) visiblePatient(i, critical int) int {
+	return f.patientBelow(i, critical, 100)
+}
+
+func (f *fieldSession) patientBelow(i, critical, threshold int) int {
 	stats := f.stats(f.Progress)
 	worst, remaining, capacity := -1, critical, 100
 	target, missing := -1, 0
@@ -332,7 +350,7 @@ func (f *fieldSession) visiblePatient(i, critical int) int {
 			continue
 		}
 		maxHP := f.game.member(stats, n).MaxHP
-		if hp >= maxHP || !f.aidVisible(i, n) {
+		if hp >= maxHP || hp*100 > threshold*maxHP || !f.aidVisible(i, n) {
 			continue
 		}
 		if hp*capacity < remaining*maxHP {

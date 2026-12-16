@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Rescue and Sustain
+
+With Alden at 16/35 and Rook at 11/25, only Rook was under Rescue’s 45% threshold. Mira used to choose Alden because he lacked 19 health to Rook’s 14. In a saved Barley ford encounter [before](proofs/expedition-rescue-6T4HgQrM/mac-before.webp) and [after](proofs/expedition-rescue-6T4HgQrM/mac-after.webp) on Mac, Mira healed Rook to 23/25. [Chrome](proofs/expedition-rescue-6T4HgQrM/web-before.webp) showed the [same result](proofs/expedition-rescue-6T4HgQrM/web-after.webp). The patrol was stunned to isolate the heal. The party uses the regular instant basic Mend. Manual casts still choose the biggest visible deficit.
+
+Ran go vet . and go test -race . -run '^Test(IncomingMend|TacticsMend|HybridIntercede|ProfileTarget)' -count=1 -v in server/cmd/mill_preview. TestTacticsMendThreshold compares Rescue, Sustain and Lifeline with manual control. TestIncomingMendRescue temporarily gives basic Mend a cast time to check the party frame forecast before payment lands.
+
 ## December 16 · Vale wheel tracks
 
 Compare the [previous roads](#december-16--signs-of-a-lost-shipment) with Barley ford on [Mac](proofs/expedition-cartways-emKlnkrN/mac-barley_ford.webp) and [Chrome](proofs/expedition-cartways-emKlnkrN/web-barley_ford.webp), Quarry road on [Mac](proofs/expedition-cartways-emKlnkrN/mac-quarry_road.webp) and [Chrome](proofs/expedition-cartways-emKlnkrN/web-quarry_road.webp), and Reed bend on [Mac](proofs/expedition-cartways-emKlnkrN/mac-reed_bend.webp) and [Chrome](proofs/expedition-cartways-emKlnkrN/web-reed_bend.webp). The road distance travels in the fourth vertex color channel. The worn earth and raised grass use the existing stone and turf maps. In the rain preview on [Mac](proofs/expedition-cartways-emKlnkrN/mac-wet.webp) and [Chrome](proofs/expedition-cartways-emKlnkrN/web-wet.webp), look for broken stretches of water collected in the ruts. The reflection is a view-dependent approximation. Chrome has deeper shadows, especially in the quarry.

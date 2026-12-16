@@ -491,10 +491,10 @@ func (f *fieldSession) guarded(i int) bool { return f.Shield > 0 && (i == tank |
 
 // Compute the health portion at impact, independently of mana, shield and
 // offensive effects. A queued cast uses the same triage and visibility rules.
-func (f *fieldSession) mendAmounts(i, level int, group bool) (amounts [enemyID]int) {
+func (f *fieldSession) mendAmounts(i, level int, group, automatic bool) (amounts [enemyID]int) {
 	trait := f.hero(f.Lineup[i]).Trait
 	if !group {
-		if target := f.triage(i); target >= 0 {
+		if target := f.mendPatient(i, automatic); target >= 0 {
 			amounts[target] = 10 + level
 			if level >= f.rules.ApprenticeLevel && trait == "spring" && f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
 				amounts[target] += f.rules.Apprentice[trait].Amount
@@ -555,7 +555,7 @@ func (f *fieldSession) castMend(level int, automatic bool) {
 			}
 		}
 	}
-	for target, amount := range f.mendAmounts(i, level, group) {
+	for target, amount := range f.mendAmounts(i, level, group, automatic) {
 		if amount == 0 {
 			continue
 		}

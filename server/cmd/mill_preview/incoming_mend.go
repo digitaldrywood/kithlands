@@ -19,7 +19,7 @@ func (f *fieldSession) incomingMend() (gain [enemyID]int) {
 	level := f.heroLevel(f.Lineup[i])
 	projected := f.Progress
 	nectar := f.incomingNectar(i, automatic)
-	for target, amount := range f.mendAmounts(i, level, f.signatures()) {
+	for target, amount := range f.mendAmounts(i, level, f.signatures(), automatic) {
 		if amount == 0 || projected.HP[target] <= 0 {
 			continue
 		}

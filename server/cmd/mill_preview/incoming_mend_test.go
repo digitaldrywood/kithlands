@@ -73,6 +73,24 @@ func TestIncomingMendBasic(t *testing.T) {
 	checkMendLanding(t, f, f.finishCast)
 }
 
+func TestIncomingMendRescue(t *testing.T) {
+	f := marchingTrio(t)
+	f.assignPlan(healer, 1)
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.Chasing = true
+	s := f.rules.BasicSkills["mend"]
+	s.Duration = 1
+	f.rules.BasicSkills["mend"] = s
+	f.Progress.HP[tank] = 16
+	f.Progress.HP[striker] = 11
+	f.assist(.1, e)
+	if got := mendSnapshot(t, f); got[tank] != 0 || got[striker] <= 0 {
+		t.Fatal("expected Rescue on the ally below 45 percent", got)
+	}
+	checkMendLanding(t, f, func() { f.assist(1, e) })
+}
+
 func TestIncomingMendGroup(t *testing.T) {
 	f := aidBehindWall(t)
 	f.Progress.HP[striker] = 1

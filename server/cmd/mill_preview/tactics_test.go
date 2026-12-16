@@ -123,3 +123,39 @@ func TestSentinelCoversAlly(t *testing.T) {
 		t.Fatal("ignored interrupt cooldown")
 	}
 }
+
+func TestTacticsMendThreshold(t *testing.T) {
+	for _, tc := range []struct {
+		mode      int
+		threshold int
+	}{
+		{1, 45},
+		{2, 80},
+		{3, 70},
+	} {
+		f := marchingTrio(t)
+		f.assignPlan(healer, tc.mode)
+		e := &f.Foes[0]
+		f.warp(e.point)
+		e.Chasing = true
+		tankMax := f.member(f.Progress, tank).MaxHP
+		strikerMax := f.member(f.Progress, striker).MaxHP
+		f.Progress.HP[tank] = tankMax*tc.threshold/100 + 1
+		f.Progress.HP[striker] = strikerMax * tc.threshold / 100
+		before := f.Progress.HP
+		if tankMax-before[tank] <= strikerMax-before[striker] || f.triage(healer) != tank {
+			t.Fatal("expected the tank to have the larger deficit", tc.mode, tankMax, strikerMax, before)
+		}
+		f.assist(.1, e)
+		if f.Progress.HP[tank] != before[tank] || f.Progress.HP[striker] <= before[striker] || f.Cooldowns["mend"] <= 0 {
+			t.Fatal("expected automatic Mend on the ally inside the threshold", tc.mode, tankMax, strikerMax, before, f.Progress.HP)
+		}
+		f.Progress.HP = before
+		f.Cooldowns["mend"] = 0
+		f.Cooldowns["recovery:"+f.Lineup[healer]] = 0
+		f.cast("mend")
+		if f.Progress.HP[tank] <= before[tank] || f.Progress.HP[striker] != before[striker] {
+			t.Fatal("manual Mend must still treat the larger deficit", tc.mode, before, f.Progress.HP)
+		}
+	}
+}
