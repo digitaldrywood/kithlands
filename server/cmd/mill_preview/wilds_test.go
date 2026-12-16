@@ -244,6 +244,60 @@ func checkPickupMarker(t *testing.T, f *fieldSession, id string, pile *lootPile,
 	t.Fatalf("missing journal entry %s", id)
 }
 
+func TestWildSupplyRegrowth(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	save := founderCamp(t, g, "alden")
+	f, err := g.newField(fieldShared, save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Herbalism", "Mining"} {
+		pulse(f, fieldCommand{Action: "trade:learn:" + name})
+	}
+	f.AutoLoot = false
+	for _, r := range f.wild.Regions {
+		for i, s := range r.Steps {
+			if s.Item == "" {
+				continue
+			}
+			f.Marks["route:"+r.ID] = i
+			source := f.place(s.Source)
+			spendHarvest := func() {
+				t.Helper()
+				f.warp(source.point)
+				checkPickupMarker(t, f, r.ID, nil, "use:"+source.ID)
+				f.useFacility(source, source.ID)
+				if n := f.count(s.Item); n == 0 || !f.take(s.Item, n) {
+					t.Fatal("could not spend gathered supply", r.ID)
+				}
+				if _, ok := f.siteAction(source); ok {
+					t.Fatal("source still harvestable", r.ID)
+				}
+			}
+			spendHarvest()
+			for j, id := range r.Hunt.Patrols[:s.Recovery] {
+				e := f.foe(id)
+				f.warp(e.point)
+				checkPickupMarker(t, f, r.ID, nil, "use:"+id+"_ground")
+				f.hit(e, 0, e.HP+100, "attack")
+				if j == 0 {
+					f.Elapsed = f.Refill[s.Source]
+					spendHarvest()
+				}
+			}
+			pile := f.lostSupply(r, s.Item)
+			if pile == nil {
+				t.Fatal("missing patrol supply", r.ID)
+			}
+			f.Elapsed = f.Refill[s.Source]
+			checkPickupMarker(t, f, r.ID, pile, "")
+			f.takeLoot(pile.ID + ":" + s.Item)
+			checkPickupMarker(t, f, r.ID, nil, "use:"+s.Site)
+		}
+	}
+}
+
 func TestWildSupplyRecovery(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true

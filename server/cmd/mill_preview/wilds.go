@@ -340,7 +340,7 @@ func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, s
 		return f.place(step.Site), step.Objective
 	}
 	pile := f.lostSupply(r, step.Item)
-	if pile == nil && f.hasProfession(f.economy.Nodes[step.Source].Profession) {
+	if pile == nil && f.Refill[step.Source] <= f.Elapsed && f.hasProfession(f.economy.Nodes[step.Source].Profession) {
 		source := f.place(step.Source)
 		return source, "Gather " + source.Name
 	}

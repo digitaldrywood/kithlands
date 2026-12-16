@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Regrowth and patrol recovery
+
+[The Candlefen tracker](proofs/expedition-regrowth-1V1sQ5D2/tracker.webp) shows a trained herbalist after spending the last night reed. The top pair is Mac Metal and the lower pair is Chromium. Each started with six seconds left on the same harvest cooldown. The browser switched from Pearl Cut to the night reed without any player action. A dropped supply still takes priority until collected.
+
+TestWildSupplyRegrowth reproduced the unavailable node before the fix. Passed `go test . -run '^Test(WildSupply|WildStories|JournalDistrict|FarRoadsTurnInWaypoints)' -count=1` in server/cmd/mill_preview including all four regions.
+
 ## December 16 · Regroup after revival
 
 The leader keeps the exact reclaim point or graveyard position. Companions take their normal formation slots immediately, with the usual fallback in confined spaces. [Mac Metal](proofs/expedition-regroup-z1KLABpv/metal.webp) shows Mira reclaiming and the same company after rotating the view. The travel camera hides Rook when he directly covers Mira. [Chrome touch emulation](proofs/expedition-regroup-z1KLABpv/touch.webp) shows the same cutaway, a keyboard camera turn and the retreat after protection expired. The Queen stayed out of combat and the quest stayed pinned. These isolated replays used the same low-health trio and separate save copies.

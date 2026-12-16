@@ -42,6 +42,7 @@ it complete.
 - [x] Open the [selected quest](proofs/expedition-talk-zafssBMJ/topic.webp) from the local tracker and journal without accepting or paying it. Test [touch](proofs/expedition-talk-zafssBMJ/touch.webp) in portrait.
 - [x] Require explicit acceptance for both starter conversations. Check [Alden on Mac and Vara in Chrome](proofs/expedition-opening-CGsNXewa/first.webp), all 38 founder paths and 64 archived story checkpoints.
 - [x] Give the four homeland puzzles clues and optional hints. Keep unexplored stations hidden and [mark explored stations equally](proofs/expedition-stations-eqpGWPHX/stations.webp). Verify every saved light pattern remains solvable.
+- [x] Direct trained gatherers to [local patrols while a node regrows](proofs/expedition-regrowth-1V1sQ5D2/tracker.webp). Keep already dropped quest items ahead of both options.
 - [x] Cover all 20 Far Roads hunting grounds with local search guidance, [respawn timing](proofs/expedition-stations-eqpGWPHX/grounds.webp) and guardian and patrol level checks.
 - [x] Let players compare and [choose one of two pieces of equipment](proofs/expedition-prize-Yd8tsI4b/prize.webp) on all nine homeland errands. Check all 38 starting careers and [portrait touch controls](proofs/expedition-prize-Yd8tsI4b/touch.webp).
 - [x] Give [Tal and Vael’s surveys](proofs/expedition-survey-yUHj67Q8/refuges.webp) six planting outcomes. Let the player choose which sites to visit and preview the result before committing.
