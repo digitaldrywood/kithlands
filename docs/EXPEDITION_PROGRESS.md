@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 16 · The road to Old Tor
+
+A level 3 Briar Wolf patrols the road to Tor. Rook’s apple quest now shows level 3. The journal suggests unfinished patrol work at Elin before the trip, then removes the warning at level 3 or on arrival. Compare [Mac](proofs/expedition-approaches-6R51nCMG/mac-apple.webp) and [Chrome](proofs/expedition-approaches-6R51nCMG/web-apple.webp). The other pledge sends Rook to the [level 5 quarry](proofs/expedition-approaches-6R51nCMG/web-iron.webp). A [solo warning](proofs/expedition-approaches-6R51nCMG/mac-iron.webp) names the fixed patrol at five guarded locations. These are recommendations. They do not lock a route, accept work, change an enemy or move the hero.
+
+The remaining four companion deliveries also need a finding. [Rook](proofs/expedition-approaches-6R51nCMG/rook.webp) listens for a resonance in the bark. [Vara](proofs/expedition-approaches-6R51nCMG/vara.webp) reveals the hidden lettering in the mould. [Sol](proofs/expedition-approaches-6R51nCMG/sol.webp) answers the flashes. [Oren](proofs/expedition-approaches-6R51nCMG/oren.webp) checks whether a floating lantern stays lit.
+
+In server/cmd/mill_preview run `KITHLANDS_INVESTIGATIONS=solo go test . -run '^TestFounderInvestigations$' -count=1 -v`, then replace solo with guided. Each test starts 18 new characters on seed 2048. Both routes finished every opening. The direct route recorded five defeats on Rook’s first pledge, nine on the second and one on Fenn’s first pledge. Following the recommended patrols and filling the party for guarded locations produced zero defeats. These are deterministic runs with the default classes. They do not establish a general player success rate.
+
+Both `KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=2048/bonds go test . -run '^TestPilgrimage$' -count=1 -v` and the bonds-alt variant finished Black Flood and all third contracts with 29 save checks each. Ran `make validate-data`, `make balance-sim`, `go vet .` and `go test -race . -run '^Test(ApproachPractice|InvestigationAdvice|SoloOrchardApproach|EveryJournalLevel|QuestTopicPriority|BossQuestAdvice|Memory.*|CompanionSupply.*|CompanionSharedField|RemoteQuestAction|RegionalQuestDifficulty|LegacyQuestActionsOpenDialogue)$' -count=1 -v` using an isolated copy of the same shared data. Full `make test` passed on f6bcdc9f.
+
 ## December 16 · Investigating a companion’s lead
 
 All 18 companion openings require the named companion and a local action after assembling supplies. A merchant, an earlier harvest or a fallen enemy can provide ingredients. Only the investigation reveals the clue. Revisit the resident with the supplies to get paid. Previously accepted jobs retain their original requirements. Party changes, selling supplies, a shared crop plot, early inspection, depleted nodes and saves on either side of the finding have targeted coverage.

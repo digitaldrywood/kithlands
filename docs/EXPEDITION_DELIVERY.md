@@ -2,6 +2,12 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 16 · A companion’s first lead
+
+Keep the companion in your active party and press J. Read the offer before you set out. A [warning on the road to Old Tor](proofs/expedition-approaches-6R51nCMG/web-apple.webp) points you to Elin’s patrol work while you are under level 3. The [iron vein](proofs/expedition-approaches-6R51nCMG/mac-iron.webp) has a different problem. A level 5 Mill Bat guards the quarry. Recruit help at the company banner before taking that path alone.
+
+Accept the job in person and gather the supplies. If you already have them, go straight to the landmark in the tracker. Press F or click the action when you reach it. You can inspect a picked plant or an empty vein without learning the trade. Your journal records [what the party noticed](proofs/expedition-inquiries-CR3qkcVL/web-journal.webp). Bring the supplies back to the resident to collect your reward.
+
 ## December 16 · Choosing a region
 
 Press J to compare quest levels. In the Vale, accept A bell beneath the river from Elin. Defeat a Moss Jelly at Barley ford and another at Lower spring. Return to Elin to unlock The night watch. On the Far Roads, try Candlefen at 2, Hartwood at 4, Sootscar at 6 and Cloudbreak at 8. Check your target before pulling a group. The same monsters will still be there at the same level when you come back.

@@ -45,8 +45,14 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
 			}
 			q.ID = memoryID(id, i)
-			if i < len(story.Openings) && (strings.TrimSpace(q.Landmark) == "" || strings.TrimSpace(q.Investigate) == "" || strings.TrimSpace(q.Finding) == "" || q.Item == "" || f.economy.Nodes[q.To].Item != q.Item && f.economy.Plots[q.To] != q.Item) {
+			if q.Item != "" && (strings.TrimSpace(q.Landmark) == "" || strings.TrimSpace(q.Investigate) == "" || strings.TrimSpace(q.Finding) == "" || f.economy.Nodes[q.To].Item != q.Item && f.economy.Plots[q.To] != q.Item) {
 				return fmt.Errorf("invalid investigation for %s", q.ID)
+			}
+			if road, ok := f.world.Approaches[q.To]; ok && q.Investigate != "" {
+				if q.Level != road.guard.Level {
+					return fmt.Errorf("investigation %s does not match patrol %s", q.ID, road.Patrol)
+				}
+				q.guardName = f.rules.Foes[road.guard.Kind].Name
 			}
 			if i == len(story.Chapters)+1 {
 				k := q.Keepsake

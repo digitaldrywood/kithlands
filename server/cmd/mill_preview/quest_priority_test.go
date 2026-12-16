@@ -6,6 +6,63 @@ import (
 	"testing"
 )
 
+func TestApproachPractice(t *testing.T) {
+	f := fresh(t)
+	for host, last := range map[string]string{"hermit": "watch", "shaft": "drovers"} {
+		npc := f.place(host)
+		f.warp(f.rules.Spawn)
+		road := f.world.Approaches[host]
+		if len(road.Practice) == 0 || road.Practice[len(road.Practice)-1] != last {
+			t.Fatal("missing practice route", host)
+		}
+		for _, id := range road.Practice {
+			index := slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })
+			if index < 0 || !strings.Contains(f.approachAdvice(npc), f.questBook[index].Name) {
+				t.Fatal("wrong practice quest", id, f.approachAdvice(npc))
+			}
+			f.questItem("accepted:"+id, 1)
+			if !strings.Contains(f.approachAdvice(npc), "Finish") {
+				t.Fatal("suggested restarting an accepted quest", id)
+			}
+			f.questItem("done:"+id, 1)
+		}
+		f.warp(npc.point)
+		if f.approachAdvice(npc) != "" {
+			t.Fatal("already at the destination")
+		}
+		for _, id := range road.Practice {
+			delete(f.Marks, "accepted:"+id)
+			delete(f.Marks, "done:"+id)
+		}
+	}
+}
+
+func TestInvestigationAdvice(t *testing.T) {
+	f := fresh(t)
+	for _, q := range f.memories {
+		if q.ID != memoryID("rook", 1) {
+			continue
+		}
+		guard := f.foe("quarry")
+		f.Progress.Size = 1
+		if guard == nil || q.Level != guard.Level || q.guardName != f.rules.Foes[guard.Kind].Name || !strings.Contains(f.questAdvice(q), q.Landmark) {
+			t.Fatal("missing quarry danger", f.questAdvice(q))
+		}
+		f.Progress.Size = 2
+		if f.questAdvice(q) != "" {
+			t.Fatal("party still asked to recruit")
+		}
+		f.Progress.Size = 1
+		f.questItem("accepted:"+q.ID, 1)
+		f.questItem("investigate:"+q.ID, 2)
+		if f.questAdvice(q) != "" {
+			t.Fatal("warning persisted after investigation")
+		}
+		return
+	}
+	t.Fatal("missing Rook pledge")
+}
+
 func TestQuestTopicPriority(t *testing.T) {
 	for _, tc := range []struct {
 		name          string

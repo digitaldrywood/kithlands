@@ -41,11 +41,18 @@ type patrol struct {
 	ToZ   float64 `json:"to_z"`
 }
 
+type questApproach struct {
+	guard    patrol
+	Patrol   string
+	Practice []string
+}
+
 type fieldWorld struct {
-	Areas   []fieldRect
-	Blocks  []fieldRect
-	Sites   []fieldSite
-	Patrols []patrol
+	Approaches map[string]questApproach
+	Areas      []fieldRect
+	Blocks     []fieldRect
+	Sites      []fieldSite
+	Patrols    []patrol
 }
 
 type fieldPhase struct {

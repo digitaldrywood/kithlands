@@ -29,6 +29,7 @@ type questPreparation struct {
 }
 
 type questDef struct {
+	guardName                                                     string
 	Landmark, Investigate, Finding                                string
 	Keepsake                                                      *memoryKeepsake
 	pickup                                                        *lootPile
@@ -136,6 +137,21 @@ func (f *fieldSession) initQuests(dir string) error {
 			inspections[id] = true
 		}
 		known[q.ID] = true
+	}
+	for host, road := range f.world.Approaches {
+		guard := f.approachGuard(road)
+		site := f.place(host)
+		_, node := f.economy.Nodes[host]
+		if guard.Level <= 0 || f.rules.Foes[guard.Kind].Name == "" || guard.dist(site.point) > salvageRadius || site.Kind != "npc" && !node || site.Kind == "npc" && len(road.Practice) == 0 {
+			return fmt.Errorf("invalid approach to %q", host)
+		}
+		road.guard = guard
+		f.world.Approaches[host] = road
+		for _, id := range road.Practice {
+			if id == "" || !known[id] {
+				return fmt.Errorf("unknown practice quest %q on approach to %q", id, host)
+			}
+		}
 	}
 	for _, site := range f.world.Sites {
 		if site.Kind != "ferry" {
@@ -742,11 +758,6 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			frame.Quests = append(frame.Quests, row)
 			continue
 		}
-		if !row.Ready {
-			if hint := f.bossAdvice(q); hint != "" {
-				row.Description += "\n" + hint
-			}
-		}
 		if (f.needsPreparation(q) || f.needsInvestigation(q)) && n == q.Goal {
 			row.Progress = "0 / 1"
 		}
@@ -769,9 +780,21 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		offer := f.hostStatus(q) == "offer"
 		if offer {
 			row.Offer = true
-			row.Description += " • " + row.Objective
+			if q.Investigate != "" {
+				row.Description = f.hero(q.Companion).Name + " • " + row.Objective + ". " + q.Investigate + " at " + q.Landmark + "."
+			} else {
+				row.Description += " • " + row.Objective
+			}
 			row.Objective = "Speak to " + npc.Name
+			if hint := f.approachAdvice(npc); hint != "" {
+				row.Description = hint + "\n" + row.Description
+			}
 			row.Progress = "Available"
+		}
+		if !row.Ready {
+			if hint := f.questAdvice(q); hint != "" {
+				row.Description = hint + "\n" + row.Description
+			}
 		}
 		if offer || row.Ready {
 			dest = npc

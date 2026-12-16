@@ -1,4 +1,13 @@
 {
+  "approaches": {
+    "iron": {"patrol": "quarry"},
+    "crystal": {"patrol": "quarry"},
+    "barrow": {"patrol": "tomb"},
+    "blossom": {"patrol": "shade"},
+    "marsh": {"patrol": "bog"},
+    "hermit": {"patrol": "stag", "practice": ["letter", "watch"]},
+    "shaft": {"patrol": "mine", "practice": ["letter", "watch", "waterline", "drovers"]}
+  },
   "areas": [
     {"id":"mill","name":"Old Mill","x":-8,"z":0,"w":12,"d":12},
     {"id":"landing","name":"Wheelhouse Landing","x":9,"z":0,"w":14,"d":16},

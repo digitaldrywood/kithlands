@@ -120,7 +120,7 @@ func TestMemoryBranches(t *testing.T) {
 					if f.Pinned != id || f.questAction("quest:accept:"+id) {
 						t.Fatal("acceptance failed or repeated", id)
 					}
-					if chapter < 2 {
+					if q.Item != "" {
 						if !f.remoteQuestAction("use:" + q.To) {
 							t.Fatal("allowed remote inspection", id)
 						}

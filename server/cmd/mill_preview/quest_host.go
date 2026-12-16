@@ -51,7 +51,45 @@ type questMeeting struct {
 	paid           *councilCard
 }
 
-func (f *fieldSession) bossAdvice(q questDef) string {
+func (f *fieldSession) approachGuard(road questApproach) patrol {
+	for _, guard := range f.world.Patrols {
+		if guard.ID == road.Patrol {
+			return guard
+		}
+	}
+	return patrol{}
+}
+
+func (f *fieldSession) approachAdvice(npc fieldSite) string {
+	road, ok := f.world.Approaches[npc.ID]
+	if !ok || f.near(npc) {
+		return ""
+	}
+	guard := road.guard
+	if f.activeLevel() >= guard.Level {
+		return ""
+	}
+	warning := fmt.Sprintf("A level %d %s patrols the road to %s.", guard.Level, f.rules.Foes[guard.Kind].Name, npc.Name)
+	for _, id := range road.Practice {
+		if f.done(id) {
+			continue
+		}
+		for _, q := range f.questBook {
+			if q.ID == id && f.done(q.After) {
+				if f.Marks["accepted:"+id] > 0 {
+					return warning + " Finish “" + q.Name + "” first."
+				}
+				return warning + " Ask " + f.place(q.NPC).Name + " about “" + q.Name + "” first."
+			}
+		}
+	}
+	return warning
+}
+
+func (f *fieldSession) questAdvice(q questDef) string {
+	if q.guardName != "" && f.Progress.Size == 1 && f.activeLevel() <= q.Level && (f.needsInvestigation(q) || !f.memoryAccepted(q)) {
+		return fmt.Sprintf("Level %d %s · Bring a companion to %s.", q.Level, q.guardName, q.Landmark)
+	}
 	kind, ok := strings.CutPrefix(q.Event, "kill:")
 	if !ok || !f.rules.Foes[kind].Boss {
 		return ""
@@ -233,7 +271,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	}
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
 	if status == "offer" || status == "active" {
-		details.Work = f.bossAdvice(q)
+		details.Work = f.questAdvice(q)
 	}
 	if f.needsInvestigation(q) && count >= q.Goal {
 		details.Count, details.Goal = 0, 1
@@ -422,7 +460,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			a := answer{ID: "track:" + next.ID, Label: next.Name, Preview: fmt.Sprintf("Lv %d · %s", next.Level, host)}
 			if len(leads) == 1 {
 				details.Work = fmt.Sprintf("Level %d · Ask %s about “%s”.", next.Level, host, next.Name)
-				if hint := f.bossAdvice(next); hint != "" {
+				if hint := f.questAdvice(next); hint != "" {
 					details.Work += "\n" + hint
 				}
 				a.Label = "Track next quest"

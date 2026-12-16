@@ -1056,6 +1056,85 @@ func (p *pilgrimage) trainCareer(id string) {
 	}
 }
 
+func TestFounderInvestigations(t *testing.T) {
+	mode := os.Getenv("KITHLANDS_INVESTIGATIONS")
+	if mode == "" {
+		t.Skip("set KITHLANDS_INVESTIGATIONS to solo or guided")
+	}
+	if mode != "solo" && mode != "guided" {
+		t.Fatal("expected solo or guided")
+	}
+	for _, story := range fresh(t).memories {
+		if story.After != "" {
+			continue
+		}
+		t.Run(story.ID, func(t *testing.T) {
+			f, path := pilgrimWorld(t, 2048, story.Companion)
+			p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}, path: path, bonds: 1}
+			if story.ID == memoryID(story.Companion, 1) {
+				p.bonds = 2
+			}
+			p.recruit(story.Companion)
+			if mode == "guided" {
+				for _, id := range f.world.Approaches[story.NPC].Practice {
+					if f.approachAdvice(f.place(story.NPC)) == "" {
+						break
+					}
+					p.patrolQuests(id)
+				}
+				if f.questAdvice(story) != "" {
+					for _, h := range f.heroes[:3] {
+						if f.roleIndex(f.roleOrder(h.Role)) < 0 {
+							p.visit("camp")
+							p.recruit(h.ID)
+						}
+					}
+					p.visit("camp")
+					p.orders()
+				}
+			}
+			p.visit(story.NPC)
+			p.acceptQuest(story.ID)
+			start, level := f.Elapsed, f.level()
+			p.harvestInvestigation(story)
+			p.approachQuest("use:" + story.To)
+			p.visit(story.To)
+			if f.hostStatus(story) != "ready" {
+				p.fail("did not investigate " + story.ID)
+			}
+			p.claim(story.ID)
+			t.Logf("%s accepted=%d authored=%d party=%d elapsed=%.1f low=%d downs=%d", story.ID, level, story.Level, f.Progress.Size, f.Elapsed-start, p.low, p.downs)
+		})
+	}
+}
+
+func (p *pilgrimage) harvestInvestigation(q questDef) {
+	f := p.f
+	trade := f.economy.Nodes[q.To].Profession
+	if trade != "" && !f.hasProfession(trade) {
+		for _, name := range slices.Sorted(maps.Keys(f.school.Primary)) {
+			if name == trade || slices.Contains(f.school.Primary[name], trade) {
+				p.turn("trade:learn:" + name)
+				break
+			}
+		}
+	}
+	for range 420 {
+		bed := f.Beds[q.To]
+		switch {
+		case f.deliveryCount(q) >= q.Goal:
+			return
+		case p.v.Combat:
+			p.fight()
+		case f.Refill[q.To] > f.Elapsed || bed.Watered && bed.Due > f.Elapsed:
+			p.turn("")
+		default:
+			p.visit(q.To)
+		}
+	}
+	p.fail("did not gather " + q.Item)
+}
+
 func TestPilgrimageProfilePacing(t *testing.T) {
 	for _, slow := range []bool{false, true} {
 		f, i := veteranGuardian(t)

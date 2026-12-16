@@ -475,6 +475,49 @@ func TestSoloDroverRoad(t *testing.T) {
 	}
 }
 
+func TestSoloOrchardApproach(t *testing.T) {
+	f, path := pilgrimWorld(t, 2048, "rook")
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}, path: path, bonds: 1}
+	p.recruit("rook")
+	id := memoryID("rook", 0)
+	p.turn("pin:" + id)
+	check := func(warn bool) {
+		t.Helper()
+		for _, row := range p.v.Quests {
+			if row.ID == id {
+				if row.Level != 3 || !row.Offer || strings.Contains(row.Description, "level 3") != warn || row.Action != "use:hermit" {
+					t.Fatal("incorrect advice on the road to Tor", row)
+				}
+				return
+			}
+		}
+		t.Fatal("missing orchard offer")
+	}
+	check(true)
+	p.patrolQuests("letter")
+	p.patrolQuests("watch")
+	check(false)
+	p.visit("hermit")
+	p.acceptQuest(id)
+	for range 160 {
+		if f.count("apple") >= 4 {
+			break
+		}
+		if p.v.Combat {
+			p.fight()
+		} else if f.Refill["apple"] > f.Elapsed {
+			p.turn("")
+		} else {
+			p.visit("apple")
+		}
+	}
+	p.visit("apple")
+	p.claim(id)
+	if p.downs != 0 || p.wipes != 0 || f.Progress.Size != 1 || !f.done(id) {
+		p.fail("unprepared orchard route")
+	}
+}
+
 func TestSoloAbbeyRoute(t *testing.T) {
 	f := fresh(t)
 	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkQuests: true, low: 100}
