@@ -48,6 +48,9 @@ func TestCareerOrigins(t *testing.T) {
 				if restored.creating || restored.Founder != h.ID || restored.hero(h.ID).ClassID != path || !restored.completedOrigin(h.ID) || restored.Lineup != f.Lineup || !restored.canSwap() {
 					t.Fatal("founder lost at camp")
 				}
+				if len(restored.Recent) == 0 || restored.Recent[0].Name != f.story(h.ID).Name || restored.Recent[0].Gold != 10 || restored.Recent[0].XP != originBaseXP || restored.Recent[0].Loot == "" {
+					t.Fatal("missing founder rewards at camp", restored.Recent)
+				}
 				t.Logf("CAREER %s %s %s ticks=%d combat=%d encounters=%d downs=%d low=%d level=%d", h.ID, path, f.hero(h.ID).Role, p.ticks, p.combat, p.encounters, p.downs, p.low, p.v.Level)
 				if p.encounters < 3 || p.v.Level < 2 || p.downs > 0 {
 					t.Fatal("starter balance")

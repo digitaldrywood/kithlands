@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · First homecoming
+
+The founder already belongs to the company, so the old recruitment check skipped XP and gold. The [opening offer in Chrome](proofs/expedition-homecoming-9yw68hFn/web-preview.webp) and the [return conversation on Mac](proofs/expedition-homecoming-9yw68hFn/mac-preview.webp) now show the heirloom, level-adjusted XP and 10 gold for the first completion. Declining in Chrome and reopening left the quest untouched until [acceptance](proofs/expedition-homecoming-9yw68hFn/web-ready.webp). Both the mouse and the 1 key completed the [Mac handoff](proofs/expedition-homecoming-9yw68hFn/mac-ready.webp) in separate saves.
+
+KITHLANDS_CAREERS=1 go test . -run '^TestCareerOrigins$' -count=1 -v confirmed all 38 founder combinations reached camp at level 2 and retained the 12 XP, 10 gold and heirloom receipt after reload. TestFounderFirstReload checked a full replay without a duplicate payout. Earlier completed stories do not pay retroactively.
+
 ## December 16 · Champion pouches after reinforcements
 
 Mira, Kest, Vara and Oren could leave a champion’s pouch behind when later enemies took over its patrol slot. Unclaimed drops now stay at the kill site until successful turn-in, then move to camp. Abandoning the contract leaves its drops in the region. Older saves that had already lost the link to an earlier wave cannot reliably distinguish that loot from an abandoned run.

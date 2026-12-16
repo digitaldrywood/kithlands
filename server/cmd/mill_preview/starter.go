@@ -481,6 +481,10 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 
 const originBaseXP = 12
 
+func (f *fieldSession) earnsOriginReward(id string) bool {
+	return !f.completedOrigin(id) && (id == f.Founder || !f.unlocked(id))
+}
+
 func (f *fieldSession) originRewardXP() int {
 	return questRewardXP(f.level(), 1, originBaseXP)
 }
@@ -489,6 +493,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	if i == 0 {
 		f.FirstSteps = false
 	}
+	pays := i+1 == len(d.Steps) && f.earnsOriginReward(d.ID)
 	f.Chapters[d.ID] = i + 1
 	f.dirty = true
 	f.Progress.Message = d.Steps[i][2]
@@ -500,17 +505,19 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	f.chronicleStep(d, i)
 	if i+1 == len(d.Steps) {
 		reward := f.chronicleReward(d)
-		first := !f.unlocked(d.ID)
+		joining := !f.unlocked(d.ID)
 		f.unlock(d.ID)
 		f.endSolo()
 		f.warp(f.rules.Spawn)
-		if first {
+		if pays {
 			xp, training := f.awardQuestXP(1, originBaseXP)
 			f.Gold += 10
 			f.receipt(d.Name, xp, 10, reward, training)
-			f.Progress.Message = fmt.Sprintf("%s joined the company  •  +%d XP  •  +10 gold", f.hero(d.ID).Name, xp)
-		}
-		if !first && reward != "" {
+			if joining {
+				f.Progress.Message = f.hero(d.ID).Name + " joined the company"
+			}
+			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +10 gold", xp)
+		} else if reward != "" {
 			f.receipt(d.Name, 0, 0, reward, "")
 		}
 		if reward != "" {
