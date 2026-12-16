@@ -926,31 +926,8 @@ func (p *pilgrimage) supply(item string, goal int) {
 
 func (p *pilgrimage) memoryHunt(q questDef) {
 	if len(q.Patrols) > 0 {
-		for range 1000 * q.Goal {
-			if p.v.Combat {
-				p.fight()
-				continue
-			}
-			if p.f.progress(q) >= q.Goal {
-				return
-			}
-			first, second := p.f.patrolCounts(q)
-			site, target := q.To, q.Patrols[0]
-			if first > second && second < q.Goal/2 {
-				site, target = q.Alternate, q.Patrols[1]
-			}
-			switch {
-			case p.f.engaging != "":
-				p.turn("")
-			case !p.f.near(p.f.place(site)):
-				p.visit(site)
-			case p.f.foe(target) != nil:
-				p.turn("engage:" + target)
-			default:
-				p.turn("")
-			}
-		}
-		p.fail("incomplete patrol " + q.ID)
+		p.followPatrol(q)
+		return
 	}
 	kind := strings.TrimPrefix(q.Event, "kill:")
 	var exit string

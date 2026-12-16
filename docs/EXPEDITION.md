@@ -14,6 +14,8 @@ Press J and choose Offers to find work near your level. Active shows accepted qu
 
 Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.
 
+On patrol quests, each hunting ground has its own count. You can start at either one. Near the site the tracker shows when the next enemy will arrive. Once you finish there, the marker points to the other site. Defeating extra enemies at the first site won’t fill the second count.
+
 For equipment rewards, check the slot and rarity in J. Talk to the quest giver to see the piece for your current leader. Switch leaders before turning in the quest to change whose class it fits. Personal stories give gear for the companion instead. The quest sets the level and rarity. The bonus on the item can vary.
 
 For companion deliveries, keep that hero in the party. If the leader lacks the gathering trade, the journal names a local patrol and search area. Loot the marked supplies from fallen enemies with Y. They count toward the delivery immediately. Bring any remaining ordinary materials to the quest giver.

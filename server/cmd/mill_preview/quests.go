@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -69,6 +70,9 @@ type questView struct {
 }
 
 func (f *fieldSession) initQuests(dir string) error {
+	if f.rules.PatrolRelief <= 0 {
+		return fmt.Errorf("invalid patrol relief interval")
+	}
 	b, err := os.ReadFile(filepath.Join(dir, "field_quests.json"))
 	if err != nil {
 		return err
@@ -214,20 +218,52 @@ func (f *fieldSession) patrolCounts(q questDef) (int, int) {
 	return first, total - first
 }
 
+func (f *fieldSession) patrolDestination(q questDef) fieldSite {
+	first, second := f.patrolCounts(q)
+	a, b := f.place(q.To), f.place(q.Alternate)
+	if second < q.Goal/2 && (first >= (q.Goal+1)/2 || b.dist(f.anchor()) < a.dist(f.anchor())) {
+		return b
+	}
+	return a
+}
+
 func (f *fieldSession) patrolObjective(q questDef) string {
 	first, second := f.patrolCounts(q)
 	return fmt.Sprintf("%s %d/%d · %s %d/%d", f.place(q.To).Name, first, (q.Goal+1)/2, f.place(q.Alternate).Name, second, q.Goal/2)
 }
 
-func (f *fieldSession) creditPatrol(q questDef, id, key string) {
+func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
+	name := f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name
+	if site.dist(f.anchor()) <= 12 && f.hostStatus(q) == "active" {
+		id := q.Patrols[0]
+		if site.ID == q.Alternate {
+			id = q.Patrols[1]
+		}
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.ID == id && e.HP == 0 && e.Respawn > 0 {
+				return fmt.Sprintf("%s returns in %ds", name, int(math.Ceil(e.Respawn)))
+			}
+		}
+	}
+	return name + " · " + site.Name
+}
+
+func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) {
 	first, second := f.patrolCounts(q)
-	if id == q.Patrols[0] {
+	if e.ID == q.Patrols[0] {
 		if first >= (q.Goal+1)/2 {
 			return
 		}
 		first++
-	} else if second >= q.Goal/2 {
-		return
+	} else {
+		if second >= q.Goal/2 {
+			return
+		}
+		second++
+	}
+	if e.ID == q.Patrols[0] && first < (q.Goal+1)/2 || e.ID == q.Patrols[1] && second < q.Goal/2 {
+		e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
 	}
 	f.Marks["first:"+q.ID] = first
 	f.questItem(key, 1)
@@ -269,12 +305,12 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.questItem("kill:"+e.Kind, 1)
 	for _, q := range f.questBook {
 		if slices.Contains(q.Patrols, e.ID) && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) {
-			f.creditPatrol(q, e.ID, "patrol:"+q.ID)
+			f.creditPatrol(q, e, "patrol:"+q.ID)
 		}
 	}
 	for _, q := range f.memories {
 		if slices.Contains(q.Patrols, e.ID) && f.memoryActive(q) {
-			f.creditPatrol(q, e.ID, "memory:"+q.ID)
+			f.creditPatrol(q, e, "memory:"+q.ID)
 		}
 	}
 	if _, ok := f.wild.Foes[e.Kind]; ok && f.guardianObjective(e.ID) && f.Marks["guardian:"+e.ID] == 0 {
@@ -347,7 +383,16 @@ func (f *fieldSession) progress(q questDef) int {
 
 func (f *fieldSession) startHunt(q questDef) {
 	kind, hunt := strings.CutPrefix(q.Event, "kill:")
-	if !hunt || len(q.Patrols) > 0 {
+	if len(q.Patrols) > 0 {
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.HP == 0 && slices.Contains(q.Patrols, e.ID) {
+				e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
+			}
+		}
+		return
+	}
+	if !hunt {
 		return
 	}
 	if q.Companion == "" {
@@ -414,12 +459,9 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
 		}
 		if len(q.Patrols) > 0 {
-			first, second := f.patrolCounts(q)
-			if second < q.Goal/2 && first > second {
-				dest = f.place(q.Alternate)
-			}
+			dest = f.patrolDestination(q)
 			row.Description += " • " + q.Objective + " • " + f.patrolObjective(q)
-			row.Objective = f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name + " · " + dest.Name
+			row.Objective = f.patrolHint(q, dest)
 		}
 		offer := f.hostStatus(q) == "offer"
 		if offer {

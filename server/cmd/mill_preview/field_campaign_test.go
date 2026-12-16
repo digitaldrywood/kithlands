@@ -359,30 +359,42 @@ func (c *campaign) patrolQuests(only string) {
 func (c *campaign) patrolQuest(q questDef) {
 	c.t.Helper()
 	c.acceptQuest(q.ID)
+	c.followPatrol(q)
+	c.claim(q.ID)
+}
+
+func (c *campaign) followPatrol(q questDef) {
+	c.t.Helper()
 	if len(q.Patrols) != 2 || q.Alternate == "" {
 		c.fail("expected two marked hunting grounds for " + q.ID)
 	}
-	for pass := 0; pass < 12*q.Goal && c.f.progress(q) < q.Goal; pass++ {
-		index := pass % 2
-		site := q.To
-		if index == 1 {
-			site = q.Alternate
+	for range 180 * q.Goal {
+		if c.v.Combat {
+			c.fight()
+			continue
 		}
-		c.visit(site)
 		if c.f.progress(q) >= q.Goal {
-			break
+			return
 		}
-		for _, enemy := range c.v.Enemies {
-			if enemy.ID == q.Patrols[index] && enemy.HP > 0 {
-				c.turn("engage:" + enemy.ID)
-				break
-			}
+		site := c.f.patrolDestination(q)
+		target := q.Patrols[0]
+		if site.ID == q.Alternate {
+			target = q.Patrols[1]
+		} else if site.ID != q.To {
+			c.fail("unknown patrol destination for " + q.ID)
+		}
+		switch {
+		case c.f.engaging != "":
+			c.turn("")
+		case !c.f.near(site):
+			c.visit(site.ID)
+		case c.f.foe(target) != nil:
+			c.turn("engage:" + target)
+		default:
+			c.turn("")
 		}
 	}
-	if c.f.progress(q) != q.Goal {
-		c.fail("incomplete patrol " + q.ID)
-	}
-	c.claim(q.ID)
+	c.fail("incomplete patrol " + q.ID)
 }
 
 func (c *campaign) report(label string) {

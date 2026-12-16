@@ -519,6 +519,55 @@ func TestValeConversation(t *testing.T) {
 	}
 }
 
+func TestPatrolRelief(t *testing.T) {
+	for _, reverse := range []bool{false, true} {
+		f := fresh(t)
+		var q questDef
+		for _, entry := range f.questBook {
+			if entry.ID == "levy" {
+				q = entry
+			}
+		}
+		f.questItem("done:"+q.After, 1)
+		a, b, id := f.place(q.To), f.place(q.Alternate), q.Patrols[0]
+		if reverse {
+			a, b, id = b, a, q.Patrols[1]
+		}
+		e := f.foe(id)
+		normal := f.rules.Foes[e.Kind].Respawn
+		f.hit(e, 0, e.HP+100, "attack")
+		if e.Respawn != normal {
+			t.Fatal("ordinary encounter shortened")
+		}
+		f.warp(f.place(q.NPC).point)
+		if !f.questAction("quest:accept:"+q.ID) || f.progress(q) != 0 || e.Respawn != f.rules.PatrolRelief {
+			t.Fatal("missing first patrol after acceptance")
+		}
+		f.warp(a.point)
+		for i := range 3 {
+			if f.patrolDestination(q).ID != a.ID || !strings.Contains(f.patrolHint(q, a), "returns in") {
+				t.Fatal("left an unfinished patrol", a.ID, i)
+			}
+			for j := range f.Foes {
+				if &f.Foes[j] == e {
+					f.advanceFoe(j, f.rules.PatrolRelief)
+					f.advanceFoe(j, 0.1)
+				}
+			}
+			if f.foe(id) == nil {
+				t.Fatal("missing patrol")
+			}
+			f.hit(e, 0, e.HP+100, "attack")
+			if i < 2 && e.Respawn != f.rules.PatrolRelief {
+				t.Fatal("slow reinforcement")
+			}
+		}
+		if f.progress(q) != 3 || f.patrolDestination(q).ID != b.ID || e.Respawn != normal {
+			t.Fatal("patrol failed to return to normal", a.ID)
+		}
+	}
+}
+
 func TestPatrolSplitSave(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:letter", 1)

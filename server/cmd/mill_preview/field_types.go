@@ -105,7 +105,8 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
-	Tracking struct {
+	PatrolRelief float64 `json:"patrol_relief_seconds"`
+	Tracking     struct {
 		Hunter  string
 		Animals []string
 	}

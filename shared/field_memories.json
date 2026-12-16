@@ -256,23 +256,23 @@
     ],
     "chapters": [
       {
-        "level": 2,
+        "level": 5,
         "name": "Air below",
         "npc": "warden",
         "goal": 6,
-        "to": "mill_span",
-        "alternate": "east_cut",
-        "objective": "Defeat three Mill Bats at Mill bridge and three at East road bend",
-        "description": "The tapping woke the roost. Clear both stretches of the road for Elin’s rescue crew.",
-        "coda": "The air carries a bell note from the buried vault.",
-        "gold": 18,
-        "xp": 17,
+        "to": "starfall_cut",
+        "alternate": "barrow_ridge",
+        "objective": "Defeat three Mill Bats each at Starfall Cut and Barrow Ridge",
+        "description": "Brin heard tapping through the rock. There’s a second way into the mine under the old graves. Clear the bats from both shafts so Elin can lower a lantern.",
+        "coda": "The flame bends toward the quarry. A bell rings somewhere between the shafts.",
+        "gold": 24,
+        "xp": 30,
         "training": 24,
         "quality": 0,
         "event": "kill:bat",
         "patrols": [
-          "mill_bat",
-          "stalker"
+          "quarry",
+          "tomb"
         ]
       },
       {
@@ -558,23 +558,23 @@
     ],
     "chapters": [
       {
-        "level": 2,
+        "level": 5,
         "name": "A silent spring",
         "npc": "hermit",
         "goal": 6,
-        "to": "reed_bend",
-        "alternate": "spring_run",
-        "objective": "Defeat three Moss Jellies at Reed bend and three at Lower spring",
-        "description": "Tor says a skin of slime has trapped the frogspawn. Clear both pools before the eggs hatch.",
+        "to": "silver_saddle",
+        "alternate": "black_fen",
+        "objective": "Defeat three Moss Jellies each at Silver Saddle and Black Fen",
+        "description": "The water runs clear at Silver Saddle until the jellies stir up the silt. Downstream in Black Fen, the eggs are buried in it. Clear both pools before they hatch.",
         "coda": "A bubble breaks the surface. Hundreds of tadpoles scatter into the reeds.",
-        "gold": 18,
-        "xp": 17,
+        "gold": 24,
+        "xp": 30,
         "training": 24,
         "quality": 0,
         "event": "kill:slime",
         "patrols": [
-          "reedling",
-          "bank"
+          "saddle",
+          "bog"
         ]
       },
       {

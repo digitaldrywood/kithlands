@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 15 · Patrol routes and reinforcements
+
+Brin’s Air below now visits Starfall Cut and Barrow Ridge. Oren’s A silent spring visits Silver Saddle and Black Fen. Both quests are level five. The tracker points to the closer unfinished site. [Copper turn on Mac and Chrome](proofs/expedition-patrols-FftKPe8x/relief.webp) shows the countdown at 1/6 and the previous loot still on the ground when the next thief attacks.
+
+The ordinary campaign reached the Vale patrol checkpoint in 1,538 simulated seconds and 4,930 metres before these changes. Choosing nearby targets alone took 1,830 seconds and 3,502 metres. With nine seconds between required opponents it took 1,268 seconds and 3,508 metres. The last kill at each site retains its normal timer. TestPilgrimage on 2048/grand finished all three return voyages in 117,266 simulation ticks with 45 saves.
+
+The archive contained no Brin or Oren second-chapter saves. A temporary test used the previous quest definitions and each hero’s completed origin to create 32 saves covering every pair of site counts from zero to three. All resumed, preserved both counts and paid once after the remaining work. TestSaveArchive passed on the same copies.
+
+The first TestPatrolRelief check attempted to hit a returning enemy one simulation tick too soon. After correcting the test, all 83 tests in that group were rerun. Combined results covered all 592 named tests with 572 passes and 20 opt-in skips. The other Go packages, vet, build, make validate-data and make balance-sim passed.
+
 ## December 15 · Quest equipment and Sunwash nettle
 
 [The Night Watch on Mac and Chrome](proofs/expedition-rewards-WS5wUPDY/gloves.webp) shows Elin offering uncommon gauntlets and handing over the same piece with a rolled bonus. Each of 32 equipment quests has a slot in field_economy.json. Class and armor proficiency determine the base piece. The journal shows the slot and rarity, the conversation shows the item and the receipt includes its bonus. Council and contract prizes also keep their assigned rarity.
