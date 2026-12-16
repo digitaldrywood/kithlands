@@ -414,6 +414,10 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 	frame.QuestHosts = f.questHosts()
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)
+	f.questRows(frame)
+}
+
+func (f *fieldSession) questRows(frame *fieldFrame) {
 	inside := f.anchor().X > 150 && f.anchor().X < 400
 	court := inside && f.anchor().X > 310
 	if court {

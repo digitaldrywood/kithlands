@@ -390,6 +390,11 @@ func handle_escape() -> void:
 	selected = ""
 	cursor = -1
 	if visible:
+		if sheet.visible and pending <= 0 and card.get("replies"):
+			for reply in card.replies:
+				if reply.id.ends_with(":decline"):
+					ordered.emit("reply:" + reply.id)
+					break
 		sheet.face.texture = null
 		host.clear()
 		hide()

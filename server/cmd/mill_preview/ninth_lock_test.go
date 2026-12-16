@@ -8,7 +8,8 @@ import (
 	"testing"
 )
 
-func lockCampaign(t *testing.T) *campaign {
+func partyAtLift(t *testing.T) *fieldSession {
+	t.Helper()
 	f := fresh(t)
 	f.unlock("rook")
 	f.unlock("mira")
@@ -27,6 +28,92 @@ func lockCampaign(t *testing.T) *campaign {
 			f.Foes[i].Respawn = 600
 		}
 	}
+	return f
+}
+
+func openLiftOffer(t *testing.T, f *fieldSession) {
+	t.Helper()
+	before, pin := f.anchor(), f.Pinned
+	v := pulse(f, fieldCommand{Action: "use:" + lift})
+	if f.Lock != nil || f.anchor() != before || f.Pinned != pin || len(v.Path) != 0 || v.Council == nil {
+		t.Fatal("expected lift offer without movement or acceptance", v.Message)
+	}
+	offer, plan := v.Council.Errand, f.court.Dock
+	if offer == nil || offer.Status != "offer" || offer.Level != plan.Level || offer.XP != f.questXP(plan.Level, plan.XP) || offer.Gold != plan.Gold || offer.Item == "" || offer.Icon == "" || offer.Goal != len(plan.Wards) || v.Council.Question != plan.Mission {
+		t.Fatalf("incomplete rescue offer %+v", offer)
+	}
+	for _, id := range []string{"lock:accept", "lock:decline"} {
+		if !slices.ContainsFunc(v.Council.Replies, func(a answer) bool { return a.ID == id && a.Label != "" }) {
+			t.Fatalf("missing %s in %+v", id, v.Council.Replies)
+		}
+	}
+}
+
+func acceptLiftOffer(t *testing.T, f *fieldSession) {
+	t.Helper()
+	openLiftOffer(t, f)
+	before := f.anchor()
+	v := pulse(f, fieldCommand{Action: "reply:lock:accept"})
+	if f.Lock == nil || f.Lock.Phase != "assign" || f.anchor() != before || len(v.Path) != 0 || v.Council != nil {
+		t.Fatal("accepting should leave the party at the lift", v.Message)
+	}
+	if !slices.ContainsFunc(v.Quests, func(q journalEntry) bool { return q.ID == lockQuest && !q.Offer && q.Action == "use:"+lift }) {
+		t.Fatal("accepted rescue missing from active journal")
+	}
+}
+
+func TestNinthLockOffer(t *testing.T) {
+	f := partyAtLift(t)
+	gate, pin := f.anchor(), f.Pinned
+	accept := fieldCommand{Action: "reply:lock:accept"}
+	pulse(f, accept)
+	if f.Lock != nil || f.anchor() != gate {
+		t.Fatal("accepted without opening the lift offer")
+	}
+	openLiftOffer(t, f)
+	v := pulse(f, fieldCommand{Action: "reply:lock:decline"})
+	if v.Council != nil || f.Lock != nil || f.Pinned != pin || f.anchor() != gate {
+		t.Fatal("declining changed the rescue")
+	}
+	pulse(f, accept)
+	if f.Lock != nil {
+		t.Fatal("accepted a declined offer")
+	}
+	openLiftOffer(t, f)
+	f.Members[f.Leader] = gate.add(point{X: 3})
+	v = pulse(f, accept)
+	if f.Lock != nil || v.Council != nil || f.Pinned != pin || len(v.Path) != 0 || f.inLock() {
+		t.Fatal("accepted from outside interaction range")
+	}
+	f.warp(gate)
+	acceptLiftOffer(t, f)
+	run := f.Lock
+	state := *run
+	pulse(f, accept)
+	if f.Lock != run || *run != state || f.anchor() != gate {
+		t.Fatal("duplicate acceptance restarted or entered the rescue")
+	}
+	save := filepath.Join(t.TempDir(), "accepted.json")
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Lock == nil || *loaded.Lock != state || !loaded.near(loaded.place(lift)) {
+		t.Fatal("lost accepted rescue before descent")
+	}
+	pulse(loaded, fieldCommand{Action: "use:" + lift})
+	if !loaded.inLock() || loaded.Pinned != lockQuest {
+		t.Fatal("could not enter accepted rescue directly after reload")
+	}
+}
+
+func lockCampaign(t *testing.T) *campaign {
+	t.Helper()
+	f := partyAtLift(t)
+	acceptLiftOffer(t, f)
 	v := pulse(f, fieldCommand{Action: "use:" + lift})
 	if f.Lock == nil || !f.inLock() {
 		t.Fatalf("entry failed %v, %s", f.anchor(), f.Progress.Message)
@@ -74,6 +161,9 @@ func lockPassage(t *testing.T, exerciseDefeat bool) {
 func (p *pilgrimage) lastLock() {
 	for n := 0; n < 5 && !p.f.inLock(); n++ {
 		p.visit(lift)
+		if p.f.Lock == nil && p.v.Council != nil {
+			p.turn("reply:lock:accept")
+		}
 	}
 	if !p.f.inLock() {
 		p.fail("could not reach lock")

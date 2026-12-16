@@ -126,6 +126,7 @@ func TestEveryJournalLevel(t *testing.T) {
 	for _, book := range [][]questDef{f.questBook, f.court.Dock.Homecoming, f.memories} {
 		for _, q := range book {
 			expected[q.ID] = reward{q.Level, q.XP}
+			f.questItem("accepted:"+q.ID, 1)
 			if q.Companion == "" && q.After != "" {
 				f.questItem("done:"+q.After, 1)
 			}
@@ -145,8 +146,19 @@ func TestEveryJournalLevel(t *testing.T) {
 			t.Fatalf("expected hero level %d", i+1)
 		}
 		view := fieldFrame{}
+		checkReach := func(rows []journalEntry) {
+			if i != 0 {
+				return
+			}
+			for _, q := range rows {
+				if id, ok := strings.CutPrefix(q.Action, "use:"); ok && !f.near(f.place(id)) && !f.remoteQuestAction(q.Action) {
+					t.Fatalf("%s allowed travel to %s", q.ID, id)
+				}
+			}
+		}
 		f.questFrame(&view)
 		f.wildFrame(&view)
+		checkReach(view.Quests)
 		leader := f.Lineup[0]
 		for _, d := range f.storyDefs {
 			f.detourFrame(d, &view)
@@ -155,7 +167,9 @@ func TestEveryJournalLevel(t *testing.T) {
 			for branch := range 2 {
 				f.Marks["done:"+memoryID(d.ID, branch)] = 1
 				f.Marks["done:"+memoryID(d.ID, 2)] = 1
+				start := len(view.Quests)
 				f.questFrame(&view)
+				checkReach(view.Quests[start:])
 				delete(f.Marks, "done:"+memoryID(d.ID, branch))
 				delete(f.Marks, "done:"+memoryID(d.ID, 2))
 			}

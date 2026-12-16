@@ -45,6 +45,10 @@ func (f *fieldSession) lockDest() string {
 func (f *fieldSession) lockOption(s fieldSite) (option, bool) {
 	o := option{ID: s.ID, Label: s.Name}
 	if s.ID == lift {
+		o.Label = "Review rescue"
+		if f.Lock != nil {
+			o.Label = "Ride lift"
+		}
 		return o, !f.done(lockQuest) && f.lockReady() && f.Progress.Size == 3 && f.soloID() == "" && f.Contract == nil
 	}
 	return o, f.Lock != nil && (s.ID == surface || s.ID == f.lockDest() || s.ID == dock)
@@ -106,6 +110,19 @@ func (f *fieldSession) lockAid(id string, w lockWard) (int, bool) {
 }
 func (f *fieldSession) lockCard() *councilCard {
 	r := f.Lock
+	if f.meeting.liftOffer && r == nil && !f.inBattle() {
+		gate := f.place(lift)
+		if _, ok := f.lockOption(gate); !ok || !f.near(gate) {
+			return nil
+		}
+		p := &f.court.Dock
+		piece := f.questPiece(lockQuest, "")
+		return &councilCard{
+			Quest: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader], Clue: p.Request, Question: p.Mission,
+			Errand:  &errandDetails{Status: "offer", Level: p.Level, Goal: len(p.Wards), XP: f.questXP(p.Level, p.XP), Gold: p.Gold, Item: f.economy.Rarities[p.Quality] + " " + piece.Name, Icon: piece.Icon, Quantity: 1},
+			Replies: []answer{{ID: "lock:accept", Label: "Accept quest"}, {ID: "lock:decline", Label: "Not now"}},
+		}
+	}
 	if r == nil || !f.inLock() || f.inBattle() {
 		return nil
 	}
@@ -161,7 +178,26 @@ func (f *fieldSession) lockCard() *councilCard {
 }
 func (f *fieldSession) lockReply(card *councilCard, action string) {
 	r := f.Lock
-	if r == nil || !f.inLock() || card == nil || f.inBattle() || !slices.ContainsFunc(card.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
+	if card == nil || f.inBattle() || !slices.ContainsFunc(card.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
+		return
+	}
+	if r == nil {
+		if !f.meeting.liftOffer || f.lockCard() == nil {
+			return
+		}
+		f.meeting = questMeeting{}
+		if action == "reply:lock:accept" {
+			f.Lock = &lockRun{Phase: "assign"}
+			if f.Pinned != lockQuest {
+				f.Lock.PreviousPin = f.Pinned
+			}
+			f.Pinned = lockQuest
+			f.dirty = true
+			f.Progress.Message = "Quest accepted • Ride the lift when ready."
+		}
+		return
+	}
+	if !f.inLock() {
 		return
 	}
 	if r.Leg == 3 {
@@ -260,7 +296,9 @@ func (f *fieldSession) visitLock(s fieldSite) {
 	}
 	if s.ID == lift {
 		if f.Lock == nil {
-			f.Lock = &lockRun{Phase: "assign"}
+			f.meeting = questMeeting{liftOffer: true}
+			f.events = append(f.events, fieldEvent{Kind: "council", Target: lift})
+			return
 		}
 		if f.Pinned != lockQuest {
 			f.Lock.PreviousPin = f.Pinned

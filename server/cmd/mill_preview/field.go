@@ -811,7 +811,20 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 		return false
 	}
 	site := f.place(id)
-	return site.questSite() && !f.near(site)
+	if f.near(site) {
+		return false
+	}
+	if site.questSite() {
+		return true
+	}
+	var journal fieldFrame
+	f.questRows(&journal)
+	for _, row := range journal.Quests {
+		if row.Action == action {
+			return true
+		}
+	}
+	return false
 }
 
 func (site fieldSite) questSite() bool {

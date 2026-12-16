@@ -14,6 +14,7 @@ type questTopic struct {
 }
 
 type questMeeting struct {
+	liftOffer      bool
 	brushSite      string
 	brush          *brushPuzzle
 	puzzleHint     string

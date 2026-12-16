@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Senn’s rescue
+
+[Mac and Chrome](proofs/expedition-lift-oKZczAGZ/lift.webp) show the level-eight offer, the accepted quest at the surface and the arrival at the Pilot House. [Portrait Chrome](proofs/expedition-lift-oKZczAGZ/touch.webp) also shows the declined state. TestNinthLockOffer covers the reward preview, remote and repeated replies, saving at the surface and re-entry. TestNinthLockParty covers ordinary and regrouped rescues.
+
+The standard campaign on seed 2048 passed with 20 saves. The extended route reached the Iron Steward at level 13, returned to Senn and finished Paper boats. These runs use a test driver. The manual control checks above use a prepared trio at the lift.
+
+The journal sweep now accepts the underlying orders in the test setup so it can check remote interactions at shared workstations, gathering spots and chests. The server compares the action with current journal directions before it allows a remote approach. TestEveryJournalLevel still verifies 76 level and XP previews over 15 levels.
+
 ## December 15 · Fixed quest levels and XP previews
 
 TestEveryJournalLevel checks 76 journal entries across all 15 hero levels, including both branches of each companion story. It sets prerequisites directly so that every entry appears. It compares each level and XP preview with the authored reward and the XP curve. TestFixedWorldAcrossLevels checks 178 patrols for changes in level, health and power. The [vanilla XP formulas](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) and [quest XP reference](https://warcraft.wiki.gg/wiki/Exp) describe the relative rewards. Kithlands keeps its own base amounts and rounds to whole XP. Walking each route and judging its objectives remain separate checks.

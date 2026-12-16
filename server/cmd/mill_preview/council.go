@@ -142,6 +142,10 @@ func (f *fieldSession) reply(action string) {
 		f.finishChapter(f.story(c.HeroID), 0, false)
 		return
 	}
+	if f.meeting.liftOffer && strings.HasPrefix(action, "reply:lock:") {
+		f.lockReply(c, action)
+		return
+	}
 	if c.Quest != "" {
 		f.detourReply(c, action)
 		return

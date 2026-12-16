@@ -24,6 +24,8 @@ For companion deliveries, keep that hero in the party. If the leader lacks the g
 
 Before fighting the Belfry Queen, report the bells to Linn and accept The inverted belfry from Elin. Before fighting Vesper, report the orchard lights to Tor and accept A collar of thorns. If you already defeated either boss, accepting the hunt brings that boss back. Only a victory during the hunt counts.
 
+After defeating the Belfry Queen, bring three heroes to the blue lift east of the vault gate. Choose Review rescue to see Senn’s request and the reward. Choose Not now to leave without taking the quest. Accept quest adds it to your journal. Use Ride lift when you’re ready to go down. You can save before riding and return without accepting again.
+
 After the Ninth Lock, talk to Linn at the mine. Follow each name in the tracker and select the resident’s reply to record it. Return to the quest giver when the count reaches 2/2. Each completed chapter adds two paper boats to the river.
 
 For level-one patrols, start with Elin’s A bell beneath the river and The night watch. The Far Roads offer Candlefen at level 2, Hartwood at 4, Sootscar at 6 and Cloudbreak at 8. These numbers describe the quests. Check the target’s level before taking on a patrol.
