@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · A trader on a slope
+
+Before turning to greet a visitor, a resident kept a flat stance even on a bank. All 48 sloped runs failed with up to 41.6 mm between a sampled sole and the plane. The new stance follows the grade from the first frame. The largest measured gap on either slope was 1.7 mm. [72 runs](proofs/expedition-stance-dgkFUqRS/contact.txt) include flat ground, opposite slopes and 30, 60 and 120 Hz on eight walking models. Fenn's swimming turns run separately.
+
+In a headless Chrome comparison scene, the previous Alden trader is on the left and the revised one on the right. [Standing](proofs/expedition-stance-dgkFUqRS/step-0.webp), [lifting](proofs/expedition-stance-dgkFUqRS/step-1.webp), [transferring weight](proofs/expedition-stance-dgkFUqRS/step-2.webp), [following through](proofs/expedition-stance-dgkFUqRS/step-3.webp) and [planting again](proofs/expedition-stance-dgkFUqRS/step-4.webp) are 11 frames apart at 60 Hz. Mirrored civilian shoes and sleeves now use reflected geometry with consistent surface orientation. Both boots show the grain of the leather. The trouser hem sits inside the cuff through the turn.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd"`, `FIELD_PORT=21149 bash scripts/expedition.command build`, the exported field_scene_test.gd on 46 scenes and `node client/e2e/expedition-council.mjs 21149 alden --visit` through [arrival](proofs/expedition-stance-dgkFUqRS/arrival.webp) and training. The close-up uses a controlled plane. Uneven steps, other lighting and native motion still need review.
+
 ## December 17 · The first available sprig
 
 On the Long Road a trained herbalist could see the wolf’s return time even when the nettle would grow back first. The tracker now shows the earlier usable source nearby. Unclaimed quest loot still takes priority. Older one-sprig saves show the earliest local patrol return when every eligible foe is down.

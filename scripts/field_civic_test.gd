@@ -61,8 +61,12 @@ func _inspect(id: String, role: String) -> void:
 			var boot: MeshInstance3D = body.get_node("Thigh" + side + "/Boot" + side)
 			check(not boot.mesh, label + " military boot retained")
 			var shoe := boot.get_child(0) as MeshInstance3D
+			check(shoe.basis.determinant() > 0., label + " reversed boot lighting")
 			var low := shoe.to_global(shoe.mesh.get_aabb().position)
 			check(absf(low.y) < .002, label + " floating sole %.4f" % low.y)
+	for side in ["L", "R"]:
+		var sleeve := body.get_node("Glove" + side + "/Sleeve") as MeshInstance3D
+		check(sleeve != null and sleeve.basis.determinant() > 0., label + " reversed sleeve lighting")
 	_contacts(person, id, label)
 	person.greeted = 1.
 	POSE.pose(rig, 2., false, 0., false)
@@ -334,7 +338,9 @@ func _swimmer_turn(hz: int, direction: float) -> void:
 	check(speed < 3.6 and acceleration < 16. and sweep > .2 and trail > .1, label)
 
 
-func _visitor_turn(id: String, hz: int) -> void:
+func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
+	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
+	var standing := 0.
 	residents._person(id, Vector3.ZERO, 0, "Trader")
 	var person: Dictionary = residents.locals.back()
 	var rig: Node3D = person.rig
@@ -359,6 +365,8 @@ func _visitor_turn(id: String, hz: int) -> void:
 			for key in ["heel_" + side, "toe_" + side]:
 				var marker: Vector4 = patch.ink.get_shader_parameter(key)
 				var at := patch.to_global(Vector3(marker.x, marker.z - WARDROBE.Contact.HEIGHT, marker.y))
+				if frame < hz:
+					standing = maxf(standing, absf(at.y - residents.elevation.call(at)))
 				if previous.has(key):
 					speed = maxf(speed, at.distance_to(previous[key]) * hz)
 				previous[key] = at
@@ -369,9 +377,10 @@ func _visitor_turn(id: String, hz: int) -> void:
 		drift = maxf(drift, support)
 		if frame == 3 * hz - 1 or frame == 5 * hz - 1:
 			check(absf(angle_difference(rig.rotation.y, yaw)) < .66, id + " missed visitor")
-	var label := "%s visitor %d Hz rate %.3f drift %.3f lift %.3f" % [id, hz, rate, drift, lift.min()]
+	residents.elevation = Callable()
+	var label := "%s visitor %d Hz on %s rate %.3f drift %.3f lift %.3f standing %.4f" % [id, hz, grade, rate, drift, lift.min(), standing]
 	print(label)
-	check(rate < 4. and drift < .12 and lift.min() > .02, label)
+	check(rate < 4. and drift < .12 and lift.min() > .02 and standing < .012, label)
 	person.guide = "visitor"
 	residents.fellow._guide = {"visit": "visitor", "guide": {"x": .5, "z": .3}}
 	check(residents._escort(person, Vector3.ZERO, 5., dt), id + " guide did not leave")
@@ -803,8 +812,8 @@ func _run() -> void:
 					_swimmer_turn(hz, direction)
 		else:
 			for hz in [30, 60, 120]:
-				_visitor_turn(id, hz)
 				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
+					_visitor_turn(id, hz, grade)
 					_footfalls(id, hz, grade)
 					_turns(id, hz, grade, false)
 					_turns(id, hz, grade, true)

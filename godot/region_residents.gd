@@ -450,9 +450,36 @@ func _clear_contact(data: Array) -> void:
 	data[Mesh.ARRAY_COLOR] = colors
 
 
-func _piece(parent: Node3D, key: String) -> MeshInstance3D:
+func _left_piece(key: String) -> Mesh:
+	var left := key + "Left"
+	if _mesh_cache.has(left):
+		return _mesh_cache[left]
+	var original: Mesh = _mesh_cache[key]
+	var reflected := ArrayMesh.new()
+	for surface in original.get_surface_count():
+		var arrays := original.surface_get_arrays(surface)
+		for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+			var vectors: PackedVector3Array = arrays[channel]
+			for i in vectors.size():
+				vectors[i].x *= -1.
+			arrays[channel] = vectors
+		if arrays[Mesh.ARRAY_TANGENT] != null:
+			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+			for i in range(0, tangents.size(), 4):
+				tangents[i] *= -1.
+				tangents[i + 3] *= -1.
+			arrays[Mesh.ARRAY_TANGENT] = tangents
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		indices.reverse()
+		arrays[Mesh.ARRAY_INDEX] = indices
+		reflected.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_mesh_cache[left] = reflected
+	return reflected
+
+
+func _piece(parent: Node3D, key: String, left := false) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()
-	piece.mesh = _mesh_cache[key]
+	piece.mesh = _left_piece(key) if left else _mesh_cache[key]
 	piece.material_override = _paint
 	parent.add_child(piece)
 	return piece
@@ -512,8 +539,9 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> Mes
 				cuff.set_surface_override_material(index, _work_hide)
 		if file not in ["fenn", "oren", "kest"]:
 			_footwear(body, side, width)
-		var sleeve := _piece(arm, role + "Sleeve")
-		sleeve.scale = Vector3((-1. if side == "L" else 1.) * sqrt(width), height, sqrt(width))
+		var sleeve := _piece(arm, role + "Sleeve", side == "L")
+		sleeve.name = "Sleeve"
+		sleeve.scale = Vector3(sqrt(width), height, sqrt(width))
 	var wrist: MeshInstance3D = body.get_node("GloveL/WristL")
 	var wares := role == "Trader" and (look >> 13) % 2 == 1
 	var carried := _piece(wrist, "ProduceWork" if wares else role + "Work")
@@ -538,11 +566,9 @@ func _footwear(body: Node3D, side: String, width: float) -> void:
 	boot.mesh = null
 	var reach := -boot.position.y
 	var trousers := _piece(thigh, "Breeches")
-	trousers.scale = Vector3(width, reach / .426, sqrt(width))
-	var shoe := _piece(boot, "StreetShoe")
-	shoe.scale = Vector3(
-		width if side == "R" else -width, (thigh.position.y - reach) / .47, sqrt(width)
-	)
+	trousers.scale = Vector3(width, reach / .45, sqrt(width))
+	var shoe := _piece(boot, "StreetShoe", side == "L")
+	shoe.scale = Vector3(width, (thigh.position.y - reach) / .47, sqrt(width))
 	shoe.name = "StreetShoe"
 	shoe.material_override = _work_hide
 
@@ -704,6 +730,12 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	if not grounded:
 		_swim_turn(entry, entry.rate, dt)
 		return
+	if not entry.has("stance") and not entry.has("turn_angle") and elevation.is_valid():
+		rig.position.y = elevation.call(rig.position)
+		var contact: Contact = entry.contact
+		contact.slope(rig, elevation)
+		if contact.gradient.length_squared() > .0001:
+			entry.turn_angle = 0.
 	if entry.has("turn_angle"):
 		_release_stance(entry)
 		_pivot_feet(entry)
@@ -843,7 +875,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 	if step_length > .5:
 		spread *= .90
 	var bend := sin(PI * pivot)
-	if turn_angle == 0.:
+	if turn_angle == 0. and facing != 0.:
 		body.rotation = Vector3(0., -body.rotation.y + facing * .09 * bend * bend, 0.)
 	else:
 		body.rotation.z = 0.
@@ -863,7 +895,8 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			var angle := floorf(pivot) + smoothstep(0., 1., swing)
 			var lift := sin(PI * swing)
 			var arc_angle := turn_angle if turn_angle != 0. else facing * PI * .5
-			leg.place(0., .032 * lift * lift, 0., bank, (angle - sweep) * arc_angle)
+			var support := smoothstep(.01, .10, Vector2(bank.x.y, bank.z.y).length()) if entry.has("turn_angle") else 0.
+			leg.place(0., .032 * lift * lift, 0., bank, (angle - sweep) * arc_angle, 0., support * (1. - lift * lift))
 			continue
 		var center := 2. * floorf((steps - i + 1.) * .5) + i
 		var start := maxf(0., center - swing_span)
