@@ -16,6 +16,7 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const benched = process.argv.includes("--benched");
 const reward = process.argv.includes("--reward");
+const patrol = process.argv.includes("--patrol");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
 const visit = process.argv.includes("--visit");
@@ -33,6 +34,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_HERO: hero,
     KITHLANDS_COUNCIL_BENCHED: benched ? "1" : "0",
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
+    KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
@@ -148,6 +150,30 @@ async function run() {
     await shot("paid");
     assert.deepEqual(errors, []);
     console.log("PASS", hero, council.errand.received);
+    return;
+  }
+  if (patrol) {
+    const first = await frame((f) => f.party?.length);
+    const hero = first.party[first.leader];
+    const offer = await open();
+    assert.equal(offer.selected, "watch");
+    assert.equal(offer.errand.status, "offer");
+    assert.match(
+      offer.question,
+      /Lv 1 · Mill bridge 0\/1\nLv 2 · East road bend 0\/1/,
+    );
+    await shot("patrol");
+    const accepted = frame((f) => f.council?.errand?.status === "active");
+    await page.mouse.click(151, 663);
+    const active = await accepted;
+    assert.equal(active.council.question, offer.question);
+    assert.equal(active.party[active.leader].x, hero.x);
+    assert.equal(active.party[active.leader].z, hero.z);
+    assert(!active.path?.length);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot("patrol-active");
+    assert.deepEqual(errors, []);
+    console.log("PASS patrol levels");
     return;
   }
   if (mounted) {

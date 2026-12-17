@@ -6,6 +6,58 @@ import (
 	"testing"
 )
 
+func TestPatrolLevelDirections(t *testing.T) {
+	f := fresh(t)
+	count := 0
+	for _, q := range slices.Concat(f.questBook, f.memories) {
+		if len(q.Patrols) == 0 {
+			continue
+		}
+		count++
+		levels := f.patrolLevels(q)
+		for i, id := range q.Patrols {
+			e := f.foe(id)
+			if e == nil || e.Level != levels[i] || levels[i] < 1 {
+				t.Fatal(q.ID, id, levels)
+			}
+			hp := e.HP
+			e.HP = 0
+			if f.patrolLevels(q) != levels {
+				t.Fatal("lost the fixed level during respawn", q.ID)
+			}
+			e.HP = hp
+		}
+	}
+	if count != 13 {
+		t.Fatal("missing patrols", count)
+	}
+	for _, id := range []string{"watch", "waterline"} {
+		f := fresh(t)
+		q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })]
+		f.questItem("done:"+q.After, 1)
+		f.warp(f.place(q.NPC).point)
+		if !f.questAction("quest:accept:" + id) {
+			t.Fatal(id)
+		}
+		low, high := f.place(q.To), f.place(q.Alternate)
+		if id == "waterline" {
+			low, high = high, low
+		}
+		f.warp(high.point)
+		if f.patrolDestination(q).ID != low.ID {
+			t.Fatal("recommended higher patrol", id)
+		}
+		f = reloadOrders(t, f)
+		if f.patrolDestination(q).ID != low.ID {
+			t.Fatal("lost guidance after reload", id)
+		}
+		f.awardXP(f.rules.Levels[1])
+		if f.patrolDestination(q).ID != high.ID {
+			t.Fatal("did not resume nearest patrol at level two", id)
+		}
+	}
+}
+
 func TestApproachPractice(t *testing.T) {
 	f := fresh(t)
 	for host, last := range map[string]string{"hermit": "watch", "shaft": "drovers"} {

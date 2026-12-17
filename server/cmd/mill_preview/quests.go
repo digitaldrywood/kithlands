@@ -372,10 +372,39 @@ func (f *fieldSession) patrolCounts(q questDef) (int, int) {
 	return first, total - first
 }
 
+func (f *fieldSession) patrolLevels(q questDef) [2]int {
+	var levels [2]int
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID == q.Patrols[0] {
+			levels[0] = e.Level
+		} else if e.ID == q.Patrols[1] {
+			levels[1] = e.Level
+		}
+		if levels[0] > 0 && levels[1] > 0 {
+			break
+		}
+	}
+	return levels
+}
+
 func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 	first, second := f.patrolCounts(q)
 	a, b := f.place(q.To), f.place(q.Alternate)
-	if second < q.Goal/2 && (first >= (q.Goal+1)/2 || b.dist(f.anchor()) < a.dist(f.anchor())) {
+	if second >= q.Goal/2 {
+		return a
+	}
+	if first >= (q.Goal+1)/2 {
+		return b
+	}
+	levels, level := f.patrolLevels(q), f.activeLevel()
+	if levels[0] <= level && level < levels[1] {
+		return a
+	}
+	if levels[1] <= level && level < levels[0] {
+		return b
+	}
+	if b.dist(f.anchor()) < a.dist(f.anchor()) {
 		return b
 	}
 	return a
@@ -383,7 +412,8 @@ func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 
 func (f *fieldSession) patrolObjective(q questDef) string {
 	first, second := f.patrolCounts(q)
-	return fmt.Sprintf("%s %d/%d · %s %d/%d", f.place(q.To).Name, first, (q.Goal+1)/2, f.place(q.Alternate).Name, second, q.Goal/2)
+	levels := f.patrolLevels(q)
+	return fmt.Sprintf("Lv %d · %s %d/%d\nLv %d · %s %d/%d", levels[0], f.place(q.To).Name, first, (q.Goal+1)/2, levels[1], f.place(q.Alternate).Name, second, q.Goal/2)
 }
 
 func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
@@ -891,7 +921,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 		} else if len(q.Patrols) > 0 {
 			dest = f.patrolDestination(q)
-			row.Description += " • " + q.Objective + " • " + f.patrolObjective(q)
+			row.Description += " • " + q.Objective + "\n" + f.patrolObjective(q)
 			row.Objective = f.patrolHint(q, dest)
 		}
 		offer := f.hostStatus(q) == "offer"

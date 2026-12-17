@@ -196,7 +196,10 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_BENCHED") == "1" {
+	if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {
+		f.questItem("done:letter", 1)
+		f.warp(f.place("warden").point.add(point{-1.62, .73}))
+	} else if os.Getenv("KITHLANDS_COUNCIL_BENCHED") == "1" {
 		f, _ = benchedContractPreview(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_MOUNTED") == "1" {
 		f = mountedVisitor(t)

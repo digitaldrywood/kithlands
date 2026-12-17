@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Patrol levels
+
+Warden Elin’s [quest offer](proofs/expedition-patrol-levels-2LckFQ8x/offer.webp) and [active quest](proofs/expedition-patrol-levels-2LckFQ8x/active.webp) show the level at each site. When only one unfinished patrol is at or below the hero’s level, the tracker recommends that site first. Otherwise it recommends the closer unfinished site. Either order earns credit.
+
+Run `node client/e2e/expedition-council.mjs 21249 alden --patrol` to check both layouts and confirm acceptance leaves the hero still. From server, `go test ./cmd/mill_preview -run '^TestPatrolLevelDirections$'` checks levels during respawn across 13 quests and checks directions after reload and level gain on The Night Watch and Waterline.
+
 ## December 17 · Turning into a throw
 
 The Copper Thief turns through the windup to face a crossing player. In [50 paired throws](proofs/expedition-throw-turn-G53km2wH/throws.csv), the highest turn rate fell from 49.68 to 18 radians per second. The largest facing error at release fell from 5.54 degrees to less than 0.1 degree. The stone left the hand on the same frame in every pair. Damage, range and targeting are unchanged.

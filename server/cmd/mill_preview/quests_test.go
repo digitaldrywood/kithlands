@@ -1440,7 +1440,7 @@ func TestPatrolSplitSave(t *testing.T) {
 	f.questKill(f.foe("stalker"))
 	for _, q := range f.frame(false).Quests {
 		if q.ID == "watch" {
-			if q.Ready || q.Action != "use:mill_span" || q.Objective != "Mill Bat · Mill bridge" || !strings.Contains(q.Description, "Mill bridge 0/1 · East road bend 1/1") {
+			if q.Ready || q.Action != "use:mill_span" || q.Objective != "Mill Bat · Mill bridge" || !strings.Contains(q.Description, "Lv 1 · Mill bridge 0/1\nLv 2 · East road bend 1/1") {
 				t.Fatal(q)
 			}
 			f.questKill(f.foe("mill_bat"))
