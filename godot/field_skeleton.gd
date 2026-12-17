@@ -105,6 +105,7 @@ var _work := 0.0
 var _hurt := 0.0
 var _hip := 0.9
 var _contact := 0.5
+var _sidestep := 0.
 var _stride := 1.24
 var _walk_weight := 0.
 var _run := 0.0
@@ -601,10 +602,12 @@ func _pace(dt: float, motion: float) -> void:
 		var heading := target if target.dot(_velocity) < 0. else _velocity
 		_direction = _direction.lerp(heading.normalized(), 1. - exp(-dt * 15.))
 	_run = smoothstep(1.7, 4.2, speed)
-	_contact = lerpf(0.5, 0.27, _run)
+	_sidestep = smoothstep(.48, .98, absf(_direction.x)) if not riding and not _swimmer else 0.
+	_contact = lerpf(0.5, .27 - .065 * _sidestep, _run)
 	# Slow, deliberate attack gestures mustn't stretch a running step
 	# beyond the reach of a planted ankle on the inside of a bend.
-	_stride = lerpf(0.54, 0.71, _run) / (_contact * maxf(.91, _style.cadence))
+	var travel := lerpf(.54, .71, _run) / maxf(.91, _style.cadence)
+	_stride = lerpf(travel, .325, _sidestep) / _contact
 	# A light stick deflection still needs a full transfer of weight.
 	# Shorten the distance between plants instead of shrinking the swing
 	# inside a full-length cycle, which carries both soles along the ground.
@@ -684,7 +687,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	reach += minf((1. - t) * _stride, .048) * smoothstep(.82, .97, t)
 	var lateral := _direction.x * reach
 	if lateral * leg.hip.x < 0.:
-		reach *= 1. - .58 * absf(_direction.x)
+		reach *= 1. - .58 * absf(_direction.x) * (1. - _sidestep)
 	var pace := 0. if _stopping < SETTLE_TIME else maxf(_move, _walk_weight)
 	var p := Vector3(leg.hip.x, 0.114, 0.018) + _direction * reach * pace
 	# Stagger the planted feet to support the torso turn; the IK still
@@ -692,13 +695,14 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	var side := -1.0 if index == 0 else 1.0
 	p.z -= side * _style.stance.y * (1.0 - pace) * .42
 	p.x += side * (1.0 - pace) * (.031 + _heft * .042)
+	p.x += side * (.23 - absf(leg.hip.x)) * _sidestep * pace
 	# A broad build travels lower through the knee. Lighter bodies
 	# fold the heel farther behind the hip when accelerating.
 	# The toe clears the ground promptly and stays up through the reach
 	# rather than skimming it before the planting frame.
 	var recovery := rise * (.068 + .08 * _run) + rise * rise * (.016 - .009 * _run)
 	recovery += lift * (.061 + .071 * _run)
-	p.y += recovery * pace * (1.08 - .18 * _heft)
+	p.y += recovery * pace * (1.08 - .18 * _heft) * (1. - .38 * _sidestep)
 	if _launch >= 0 and index != _launch:
 		p.y += .028 * sin(PI * clampf((t - .66) / .34, 0., 1.))
 

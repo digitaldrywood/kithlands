@@ -395,6 +395,56 @@ func opposition(id: String, hz: int, speed: float) -> void:
 	hero.free()
 
 
+func sidestep(id: String, hz: int, speed: float) -> void:
+	var hero := Actor.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	var sample := {"hero_id": id, "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
+	hero.spawn(sample, false)
+	var bones: Skeleton3D = hero.bones
+	var air := 0
+	var longest := 0
+	var contacts := [0, 0]
+	var drift := 0.
+	var anchors := {}
+	var spacing := INF
+	for tick in 6 * hz:
+		var forward := tick < 5 * hz / 2
+		hero.manual_heading = Vector3.RIGHT
+		if tick % (hz / 10) == 0:
+			if tick < 5 * hz:
+				sample.z += speed * (.1 if forward else -.1)
+			hero.update(sample, true, 0., null, true)
+		hero._process(1. / hz)
+		var support := false
+		var steady := tick >= hz and tick < 5 * hz and (forward or tick >= 7 * hz / 2)
+		var width := 0.
+		for i in 2:
+			var leg: Dictionary = bones._legs[i]
+			var ankle := bones.get_bone_global_pose(leg.foot).origin
+			width += ankle.x * (-1. if i == 0 else 1.)
+			if not leg.fixed:
+				anchors.erase(i)
+				continue
+			support = true
+			if steady:
+				contacts[i] += 1
+			var world := bones.to_global(ankle)
+			if anchors.has(i):
+				drift = maxf(drift, world.distance_to(anchors[i]))
+			else:
+				anchors[i] = world
+		spacing = minf(spacing, width)
+		air = air + 1 if steady and not support else 0
+		longest = maxi(longest, air)
+	var label := "%s %d Hz strafe %.1f air %.3f support %s drift %.4f spacing %.3f" % [id, hz, speed, float(longest) / hz, contacts, drift, spacing]
+	print(label)
+	check(longest <= ceili((.018 if speed < 2. else .135) * hz), label)
+	check(contacts.min() > hz * (.95 if speed < 2. else .46), label)
+	check(drift < .003 and spacing > .08 and hero.position == hero.goal, label)
+	hero.free()
+
+
 func manual_stop(id: String, hz: int) -> void:
 	var hero := Actor.new()
 	root.add_child(hero)
@@ -473,6 +523,12 @@ func changing_gait(id: String, hz: int) -> void:
 
 func run() -> void:
 	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren", "fenn"]:
+		if founder != "fenn":
+			for rate in [30, 60, 120]:
+				for speed in [1.5, 4.2]:
+					sidestep(founder, rate, speed)
+		if "--sidestep" in OS.get_cmdline_user_args():
+			continue
 		for rate in [30, 60, 120]:
 			if founder != "fenn":
 				for speed in [-4.2, -1.5, 1.5, 4.2]:
@@ -484,6 +540,9 @@ func run() -> void:
 				first_turn(founder, rate, -1.)
 		for rate in [30, 60]:
 			contacts(founder, rate)
+	if "--sidestep" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for hz in [30, 60, 120]:
 		short_turn(hz)
 	deck("fenn")

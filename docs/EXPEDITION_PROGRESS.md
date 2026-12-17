@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Sideways steps
+
+[Matched front views](proofs/expedition-sidestep-seVbk65p/front.webp) show Alden strafing at 4.2 m/s. Each column samples the same tick on both rigs, 50 ms apart. The old gait above spends much of the cycle airborne with legs spread wide. The new gait below shortens the stride, carries the feet lower and leaves room for the trailing boot. These are isolated poses in headless Chrome. The normal gameplay camera shows E and Q while moving and stopped [before](proofs/expedition-sidestep-seVbk65p/keys21289.webp) and [after](proofs/expedition-sidestep-seVbk65p/keys21290.webp) with expedition-turn.mjs --hero=alden --brake. Grass hides parts of the boots in those views.
+
+field_stride_test.gd --sidestep reverses direction then stops, measuring fixed ankle drift throughout and intervals without planted feet during steady travel. At 1.5 m/s the longest unsupported interval went from 200 ms to zero. At 4.2 m/s it went from 233 to 133 ms. Compare [48 original traces](proofs/expedition-sidestep-seVbk65p/2206.txt) with [48 revised traces](proofs/expedition-sidestep-seVbk65p/2207.txt) across eight walking races at 30, 60 and 120 Hz. The full headless stride, jump, landing and motion suites passed. The jump suite needs the shared data alongside the source project. Native visual checks and combined sloped strafing remain open.
+
 ## December 17 · Courier weight transfer
 
 [Matched poses in headless Chrome](proofs/expedition-stance-bcZvNwsA/stance.webp) compare the original walk above with the revised walk below. From left to right the couriers are Alden, Brin, Mira, Kest, Oren, Rook, Vara and Sol. Their hips now move toward the supporting boot while the shoulders lean back toward center and the head stays level. Fenn swims and uses a separate motion.
