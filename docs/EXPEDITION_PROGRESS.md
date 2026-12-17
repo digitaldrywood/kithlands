@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Light at Gull oven
+
+An upstairs window lights the shutters, timber frame, bread and paving as the family opens up. The light follows the uncovered width, fades out between 21 and 28 metres and uses no shadow map. The glass has a quieter amber glow and wider diagonal bars. A delivery or reset outside the camera range updates the shutters too.
+
+I replayed the first delivery with F in isolated Chrome saves at the same location and time of day. Compare the [closed shop](proofs/expedition-bakehouse-AuiQFulE/closed.webp), [previous rainy night](proofs/expedition-bakehouse-AuiQFulE/alden1409.webp) and [revised rainy night](proofs/expedition-bakehouse-AuiQFulE/alden1410.webp). The [previous morning](proofs/expedition-bakehouse-AuiQFulE/day1409.webp) and [revised morning](proofs/expedition-bakehouse-AuiQFulE/day1410.webp) show the effect in sunlight. The HUD advances to the next harvest in both cases.
+
+Headless Godot checked shutter clearance, brightness and reset in all three houses with field_oven_test.gd. Field_outpost_test.gd covered all eight signal combinations at nine outposts with the camera away. Field_scene_test.gd decoded 46 exported scenes and 1,620 surfaces. Native visual comparison remains open.
+
 ## December 17 · The last survey choice
 
 Kest and Sol can prepare two sites before finishing either. The old notice only explained the reward when preparing a site after finishing the first. The final action now shows the refuge, seed and Farming level until the player decides. Moving away leaves the choice open. Rewards still arrive at turn-in.

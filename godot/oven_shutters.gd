@@ -14,6 +14,7 @@ const TILE := [
 ]
 var leaves: Array[MeshInstance3D] = []
 var panes: MeshInstance3D
+var spill := OmniLight3D.new()
 
 
 func _part(form: Carving, finish: Material) -> MeshInstance3D:
@@ -36,7 +37,7 @@ func build(n: int) -> void:
 			var x := (i - 1.5) * .28
 			var p := Vector3(x, 2.69 + row * .4, -.726)
 			glass.slab(p, Vector3(.246, .363, .032), "fed481" if row else "e37c37")
-			frame.slab(p + Vector3(0, 0, .021), Vector3(.016, .4, .012), "6d3d22", 0., .57)
+			frame.slab(p + Vector3(0, 0, .026), Vector3(.027, .422, .019), "6d3d22", 0., .57 if (i + row) % 2 == 0 else -.57)
 	for sign_x: float in [-1., 1.]:
 		frame.slab(Vector3(sign_x * .626, 2.89, -.736), Vector3(.125, 1.04, .165), "683d25")
 		var wing := Carving.new("sash%d" % n)
@@ -50,9 +51,17 @@ func build(n: int) -> void:
 	amber.vertex_color_use_as_albedo = true
 	amber.emission_enabled = true
 	amber.emission = Color("e67729")
-	amber.emission_energy_multiplier = 1.8
+	amber.emission_energy_multiplier = 1.14
 	panes = _part(glass, amber)
 	panes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spill.position = Vector3(0., HINGE.y, HINGE.z + .78)
+	spill.light_color = Color("ffb25e")
+	spill.omni_range = 5.3
+	spill.omni_attenuation = 1.25
+	spill.distance_fade_enabled = true
+	spill.distance_fade_begin = 21.
+	spill.distance_fade_length = 7.
+	panes.add_child(spill)
 	pose(0.)
 
 
@@ -115,4 +124,6 @@ func _leaf(form: Carving, n: int) -> void:
 func pose(t: float) -> void:
 	leaves[0].rotation.y = -2.79 * t
 	leaves[1].rotation.y = 2.79 * t
-	panes.visible = t > .001
+	var opening := 1. - maxf(0., cos(leaves[1].rotation.y))
+	panes.visible = opening > .001
+	spill.light_energy = 3.9 * opening

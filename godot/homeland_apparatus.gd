@@ -130,7 +130,7 @@ func _process(delta: float) -> void:
 	_amount = move_toward(_amount, float(engaged), delta * 1.24)
 	var camera := get_viewport().get_camera_3d()
 	if not camera or camera.global_position.distance_squared_to(global_position) > 38. * 38.:
-		if previous != _amount and (ribbon or lamp or moths or spring):
+		if previous != _amount and (ribbon or lamp or moths or spring or shutters):
 			_pose(smoothstep(0., 1., _amount))
 		return
 	if not still:

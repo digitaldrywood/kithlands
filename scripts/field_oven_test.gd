@@ -42,11 +42,15 @@ func _run() -> void:
 		base.add_child(shutters)
 		shutters.build(n)
 		check(shutters.leaves.size() == 2 and shutters.get_child_count() == 4, "Expected four batches")
+		var spill := shutters.spill
+		check(spill.distance_fade_enabled and not spill.shadow_enabled, "Unbounded window light")
 		for step: int in [0, 1, 2, 1, 0]:
 			var t := step * .5
 			peel.position = Vector3(0, 1., .62 + .49 * t)
 			shutters.pose(t)
 			check(shutters.panes.visible == (step > 0), "Incorrect lit state")
+			check(spill.is_visible_in_tree() == (step > 0), "Light escaped closed shutters")
+			check(is_equal_approx(spill.light_energy, 3.9 * (1. - maxf(0., cos(2.79 * t)))), "Window light out of step")
 			for leaf in shutters.leaves:
 				var tip: Vector3 = leaf.to_global(Vector3(.611, 0., 0.))
 				check(tip.y > base.get_aabb().end.y, "Chimney blocks shutters")
