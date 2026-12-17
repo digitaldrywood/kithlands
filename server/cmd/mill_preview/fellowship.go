@@ -154,14 +154,14 @@ func (f *fieldSession) validateFellows(s *expedition) error {
 }
 
 func (f *fieldSession) fellowCard(d storyDef) *councilCard {
-	if d.ID == "" || !f.near(f.place(fellowID(d.ID, 0))) {
+	if d.ID == "" || f.meeting.fellow != d.ID || !f.near(f.place(fellowID(d.ID, 0))) {
 		return nil
 	}
 	v := d.Fellow
 	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: fmt.Sprintf("Level %d · %d XP · %d gold · +1 supply per local contract", v.Level, f.questXP(v.Level, v.XP), v.Gold), Replies: []answer{}}
 	if run := f.Fellows[d.ID]; run != nil {
 		path := v.Paths[run.Path]
-		if run.Pending && !run.Paused && f.meeting.fellow == d.ID && !f.inBattle() {
+		if run.Pending && !run.Paused && !f.inBattle() {
 			item := f.material(path.Gift)
 			c.Quest = v.Title
 			c.Clue = path.Outcome
@@ -171,7 +171,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 			c.Replies = []answer{{ID: "aid:claim:" + d.ID, Label: "Complete quest"}}
 			return c
 		}
-		if run.Stage < len(path.Stops) || f.meeting.fellow != d.ID {
+		if run.Stage < len(path.Stops) {
 			return nil
 		}
 		c.Solved = true
@@ -220,6 +220,7 @@ func (f *fieldSession) fellowReply(action string) {
 		if f.Fellows == nil {
 			f.Fellows = make(map[string]*fellowshipRun)
 		}
+		f.meeting = questMeeting{}
 		delete(f.Marks, "track:"+fellowID(id, 0))
 		delete(f.Marks, "track:"+detourID(id))
 		f.Fellows[id] = &fellowshipRun{Path: i, Gather: d.Fellow.Paths[i].Extra > 0, Guide: f.place(fellowID(id, 0)).point}

@@ -7,6 +7,44 @@ import (
 	"testing"
 )
 
+func TestFellowshipOptIn(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			guide := f.place(fellowID(d.ID, 0))
+			f.warp(guide.point)
+			reply := fieldCommand{Action: "reply:aid:" + d.ID + ":0"}
+			checkClosed := func() {
+				t.Helper()
+				v := pulse(f, reply)
+				if f.Fellows[d.ID] != nil || v.Council != nil {
+					t.Fatal("guide accepted an answer without a current conversation")
+				}
+			}
+			checkClosed()
+			talk := func() {
+				t.Helper()
+				v := pulse(f, fieldCommand{Action: "use:" + guide.ID})
+				if v.Council == nil || len(v.Council.Replies) != len(d.Fellow.Paths) {
+					t.Fatal("missing guide choices after interaction")
+				}
+			}
+			talk()
+			pulse(f, fieldCommand{DX: .1})
+			if !f.near(guide) {
+				t.Fatal("step left conversation range")
+			}
+			checkClosed()
+			talk()
+			pulse(f, reply)
+			if run := f.Fellows[d.ID]; run == nil || run.Path != 0 {
+				t.Fatal("explicit reply did not start the journey")
+			}
+		})
+	}
+}
+
 // Walk every fork from the real solo spawn with no grants, teleportation
 // or immunity. A rushed delivery must also be recoverable after a reload.
 func TestFellowshipRoutes(t *testing.T) {

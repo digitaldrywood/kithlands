@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Local guide conversations
+
+The server previously accepted a path choice while standing near a guide without speaking. TestFellowshipOptIn reproduced this in all nine origins. An offer now requires an interaction with that guide. Moving even a small step invalidates the previous answers. Accepting the quest clears the meeting. All 18 TestFellowshipRoutes journeys passed with the new requirement, as did the fellowship supply, save validation and receipt tests.
+
+Chrome ran node client/e2e/expedition-turn.mjs 21105 --guide with server movement to the guide position. Alden [arrived](proofs/expedition-guide-wuZvOW6r/alden-nearby.webp), opened the conversation with F, [previewed the first option](proofs/expedition-guide-wuZvOW6r/alden-preview.webp), pressed Escape, reopened it and [selected the second option](proofs/expedition-guide-wuZvOW6r/alden-second.webp). Only Enter [started the journey](proofs/expedition-guide-wuZvOW6r/alden-confirmed.webp). Fenn repeated [arrival](proofs/expedition-guide-wuZvOW6r/fenn-nearby.webp), [preview](proofs/expedition-guide-wuZvOW6r/fenn-preview.webp), [selection](proofs/expedition-guide-wuZvOW6r/fenn-second.webp) and [confirmation](proofs/expedition-guide-wuZvOW6r/fenn-confirmed.webp). Moving directly to the guide’s coordinates can overlap the models. Escape dismisses the interface locally. Explicit server dismissal without movement remains to be checked.
+
 ## December 17 · Changing direction on a mount
 
 On a quick reversal the next landing could cross the supporting foot. The turning leg now reserves space for the opposite foot. Long-legged mounts lead the turn by a smaller angle. [Before and after measurements](proofs/expedition-reversal-c4FE23iU/reversals.csv) cover 81 cases with alternating short and long frames, direction changes about every 0.37 seconds and both starting directions. Minimum distance between sole centers rose from under a millimeter to 0.180 m. Peak foot speed fell from 10.79 to 8.88 m/s. The checks measure the rig and do not rule out mesh clipping.

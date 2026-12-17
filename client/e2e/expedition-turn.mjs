@@ -87,6 +87,46 @@ for (const [hero, skill] of analog
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (process.argv.includes("--guide")) {
+      const shot = async (name) => {
+        await page.waitForTimeout(550);
+        await page.screenshot({ path: join(dir, name + ".png") });
+      };
+      const { guide, visit } = first.fellow;
+      const move = await fetch(base + "/step?slot=1", {
+        method: "POST",
+        body: JSON.stringify({ go: true, x: guide.x, z: guide.z }),
+      });
+      assert(move.ok);
+      const arrived = await page.waitForResponse(
+        async (r) => {
+          if (!r.ok() || !r.url().includes("/step?")) return false;
+          const f = await r.json();
+          return !f.path?.length && f.nearby?.[0]?.id === visit;
+        },
+        { timeout: 30000 },
+      );
+      assert(!(await arrived.json()).council);
+      await shot("nearby");
+      await page.keyboard.press("f");
+      await shot("talk");
+      await page.keyboard.press("1");
+      await shot("preview");
+      assert(!(await command("")).fellow.active);
+      await page.keyboard.press("Escape");
+      await shot("declined");
+      assert(!(await command("")).fellow.active);
+      await page.keyboard.press("f");
+      await page.waitForTimeout(600);
+      await page.keyboard.press("2");
+      await shot("second");
+      await page.keyboard.press("Enter");
+      await shot("confirmed");
+      assert((await command("")).fellow.active);
+      assert.deepEqual(errors, []);
+      console.log(hero, "guide journey accepted only on confirmation");
+      continue;
+    }
     if (process.argv.includes("--brake")) {
       await page.keyboard.press("h");
       await page.keyboard.press("z");
