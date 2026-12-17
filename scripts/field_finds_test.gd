@@ -78,6 +78,13 @@ func _run() -> void:
 	hud._open_find()
 	hud.finger = -1
 	check(opened.is_empty(), "movement or combat should block inspection")
+	hud.find_button.show()
+	hud.set_bag_open(true)
+	check(not hud.find_button.visible and not hud._find_available(), "bag hides the pickup target")
+	hud.set_bag_open(false)
+	hud._open_find()
+	check(opened.is_empty(), "opening bags cancels the pending pickup press")
+	hud.pressed_find = "stack"
 	hud.find_button.position = Vector2(350, 410)
 	hud.find_button.size = Vector2(58, 66)
 	hud.members[0].position = hud.find_button.position

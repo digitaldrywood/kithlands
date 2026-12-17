@@ -189,6 +189,7 @@ var touch_tip_left := 0.0
 var inspected_slot := -1
 var toast := ""
 var toast_left := 0.0
+var bag_open := false
 var font: Font
 var cameos := CAMEO.new()
 
@@ -1147,8 +1148,16 @@ func _guide() -> void:
 		area.position.y += 22
 
 
+func set_bag_open(value: bool) -> void:
+	bag_open = value
+	if value:
+		pressed_find = ""
+		find_button.hide()
+	overlay.queue_redraw()
+
+
 func _find_available() -> bool:
-	if hovered >= 0 or info.get("combat", false) or finger != -1:
+	if bag_open or hovered >= 0 or info.get("combat", false) or finger != -1:
 		return false
 	# Only the icon is interactive. Never take a press from a field control.
 	var hit := find_button.get_rect()
@@ -1296,12 +1305,12 @@ func _paint_overlay() -> void:
 	# In portrait mode the lower-left shortcut row shares this strip.
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
-	if toast_left > 0 and toast and hovered < 0:
+	if not bag_open and toast_left > 0 and toast and hovered < 0:
 		FOCUS.draw_notice(self)
 	else:
 		# The room guide occupies the same strip as the victory message.
 		preload("res://amber_court.gd").guide(self, w)
-	if reward_left > 0 and hovered < 0:
+	if not bag_open and reward_left > 0 and hovered < 0:
 		_reward()
 	BAR.tooltip(self)
 	canvas = sheet

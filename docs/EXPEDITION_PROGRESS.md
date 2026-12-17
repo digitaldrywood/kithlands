@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · One pickup notice
+
+Build 21168 shows a single result inside [Crafting](proofs/expedition-notices-hjRVJPBz/craft-receipt.webp), [Bags](proofs/expedition-notices-hjRVJPBz/crafted.webp) and [the equipped view](proofs/expedition-notices-hjRVJPBz/worn.webp). The field notification timer continues while the window is open. A fresh headless Chrome run grew two flax and equipped River bindings of the Kingfisher. The Godot pickup test also checked that the hidden icon cannot accept a click or complete a press started before opening Bags.
+
 ## December 17 · Inspecting crafted gear
 
 A fresh healer learned Weaving, grew two flax and made [River bindings](proofs/expedition-crafted-Yk0riYLx/craft-receipt.webp) at the camp workbench. View in Bags selected [the new pair](proofs/expedition-crafted-Yk0riYLx/crafted.webp) and Equip Alden put [the same item](proofs/expedition-crafted-Yk0riYLx/worn.webp) on the empty wrist slot. The roll added 3 Power, 1 Armor and 1 Mana per second. The headless Chrome run used build 21167. The exported scene check decoded 46 scenes and 1,620 surfaces. The HUD also repeated the pickup behind the open windows, which needs a separate fix.

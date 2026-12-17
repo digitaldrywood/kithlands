@@ -172,7 +172,7 @@ Finish and verify the following in ordinary play before expanding content. Keep 
 - [x] Give all nine homeland errand hosts [repeat conversations](proofs/expedition-quest-FbQ9Wdth/talk.webp), visible quest status and explicit acceptance and turn-in. Keep the current delivery on reload and let the player ask for directions.
 - [x] Let players click an NPC's body or label. Make the first harvest discoverable without permanent resource labels, including the required trade, learning it, gathering and receiving the item. [Walk up to mint and review Herbalism](proofs/expedition-mint-VXvN2WKo/trade.webp) from outside reach, reopen the [trained field guide](proofs/expedition-mint-VXvN2WKo/field-guide.webp) and [collect the herb](proofs/expedition-mint-VXvN2WKo/done.webp).
 - [x] [Inspect newly crafted gear](EXPEDITION_PROGRESS.md#december-17--inspecting-crafted-gear) directly from the workbench and equip the exact item.
-- [ ] Keep pickup notifications from peeking out behind Crafting and Bags.
+- [x] Keep [pickup notifications](EXPEDITION_PROGRESS.md#december-17--one-pickup-notice) from peeking out behind Crafting and Bags.
 - [x] [Search the current crafting tab](EXPEDITION_PROGRESS.md#december-17--searching-the-workbench) by name, ingredient, trade and station. Check desktop and portrait layouts, empty results and input isolation.
 - [x] Make crafting show known recipes, materials on hand, missing ingredients, required stations and the next useful action. Verify a fresh character can make and equip an upgrade unaided.
 - [x] Keep ordinary patrol armor protection consistent across party sizes. Check [Bulwark in the marsh](proofs/expedition-patrol-MNmX6LCH/guard.webp) in both clients and compare veteran encounters with and without evasive orders.

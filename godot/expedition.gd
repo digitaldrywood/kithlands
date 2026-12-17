@@ -197,6 +197,7 @@ func _ready() -> void:
 	council.ordered.connect(order)
 	bag.ordered.connect(order)
 	bag.visibility_changed.connect(feedback.play_effect.bind("page"))
+	bag.visibility_changed.connect(func(): hud.set_bag_open(bag.visible))
 	if hud.has_signal("powers"):
 		hud.connect("powers", show_bag.bind("powers"))
 	if hud.has_signal("journal"):
