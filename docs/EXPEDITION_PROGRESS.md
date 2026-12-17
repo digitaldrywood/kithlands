@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Select a fallen enemy to collect
+
+[Auto-loot now takes one selected drop](proofs/expedition-click-oljAbAzB/README.md). The receipt lists gold, names and quantities for about three seconds per page. Previous notes about automatic collection on approach describe older builds. Headless Chrome checked a live kill, two nearby drops, the preference toggle, partial pickup and a restart. TestLoot, go vet for mill_preview, the 46-scene export and make balance-sim passed.
+
 ## December 16 · Orders at the workshop
 
 [The first blade goes to Linn](proofs/expedition-orders-uRPb02xT/README.md). Workshop orders now reserve cooked dishes, iron ink and equipment as well as potions. All eight orders still give trade practice. A meal meant for a villager no longer heals or strengthens the party. The trade preview, two field campaigns and the seed 2048 pilgrimage passed before changing automatic pickup. Full make test passed for the preceding potion change.

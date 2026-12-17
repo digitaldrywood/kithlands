@@ -46,6 +46,12 @@ if (!camp && !battle && process.argv.includes("--long-name")) {
   item.name = "Stonecut edge of the " + item.affix;
   writeFileSync(save, JSON.stringify(sample));
 }
+const clickLoot = process.argv.includes("--click-loot");
+if (clickLoot) {
+  const sample = JSON.parse(readFileSync(save, "utf8"));
+  sample.auto_loot = true;
+  writeFileSync(save, JSON.stringify(sample));
+}
 let context, page, server, base;
 async function launch() {
   server = spawn(
@@ -167,7 +173,7 @@ try {
   }
 
   const start = await enter();
-  assert.equal(start.auto_loot, false);
+  assert.equal(start.auto_loot, clickLoot);
   if (camp) {
     assert.equal(start.loot.length, 1);
     const [pouch] = start.loot;
@@ -201,31 +207,45 @@ try {
     // Let the bat reach its resting pose before tapping its near wing.
     await page.waitForTimeout(650);
     await shot("live-drop");
-    if (process.argv.includes("--prompt")) await page.touchscreen.tap(640, 577);
-    else if (returning) await page.touchscreen.tap(728, 367);
-    else await page.keyboard.press("y");
-    await frame((f) => f.loot.some((p) => p.near));
-    await shot("live-panel");
-    if (returning) {
-      const partial = await choose(205, 101, (f) => f.gold > start.gold);
-      assert.equal(linked(partial), pile.id);
-      assert.equal(partial.loot[0].gold, 0);
-      await page.keyboard.press("Escape");
-      await shot("live-partial");
-      const resumed = await restart();
-      assert.equal(resumed.gold, partial.gold);
-      assert.equal(resumed.loot[0].id, pile.id);
-      assert.deepEqual(resumed.loot[0].items, pile.items);
-      // The initial snapshot can arrive while Godot is still preparing terrain.
-      // Wait for a playable step before capturing the pouch and sending input.
-      await frame((f) => f.loot.some((p) => p.id === pile.id && p.near));
-      await shot("live-pouch");
+    let picked;
+    if (clickLoot) {
+      const waiting = await frame((f) => linked(f) === pile.id);
+      assert.equal(waiting.gold, start.gold);
+      [picked] = await Promise.all([
+        frame((f) => !f.loot.length && f.loot_receipt?.length),
+        page.touchscreen.tap(728, 367),
+      ]);
+      assert(
+        picked.loot_receipt.some((line) => line.includes(pile.items[0].name)),
+      );
+    } else {
       if (process.argv.includes("--prompt"))
         await page.touchscreen.tap(640, 577);
+      else if (returning) await page.touchscreen.tap(728, 367);
       else await page.keyboard.press("y");
-      await shot("live-returned");
+      await frame((f) => f.loot.some((p) => p.near));
+      await shot("live-panel");
+      if (returning) {
+        const partial = await choose(205, 101, (f) => f.gold > start.gold);
+        assert.equal(linked(partial), pile.id);
+        assert.equal(partial.loot[0].gold, 0);
+        await page.keyboard.press("Escape");
+        await shot("live-partial");
+        const resumed = await restart();
+        assert.equal(resumed.gold, partial.gold);
+        assert.equal(resumed.loot[0].id, pile.id);
+        assert.deepEqual(resumed.loot[0].items, pile.items);
+        // The initial snapshot can arrive while Godot is still preparing terrain.
+        // Wait for a playable step before capturing the pouch and sending input.
+        await frame((f) => f.loot.some((p) => p.id === pile.id && p.near));
+        await shot("live-pouch");
+        if (process.argv.includes("--prompt"))
+          await page.touchscreen.tap(640, 577);
+        else await page.keyboard.press("y");
+        await shot("live-returned");
+      }
+      picked = await choose(310, 352, (f) => !f.loot.length);
     }
-    const picked = await choose(310, 352, (f) => !f.loot.length);
     assert.equal(linked(picked), undefined);
     assert.equal(picked.gold, start.gold + killed.loot[0].gold);
     assert(
@@ -233,7 +253,34 @@ try {
     );
     await shot("live-cleared");
     assert.deepEqual(errors, []);
-    console.log("PASS · Live combat, inspection and Loot all.");
+    console.log("PASS · Live combat and selected corpse pickup.");
+  } else if (clickLoot) {
+    const [wolf, bat] = start.loot;
+    assert(wolf.near && bat.near && wolf.items.length === 1);
+    await shot("waiting");
+    const untouched = await frame((f) => f.loot?.length === 2);
+    assert.equal(untouched.gold, start.gold);
+    const [one] = await Promise.all([
+      frame((f) => f.loot_receipt?.length),
+      page.mouse.click(717, 385, { button: "right" }),
+    ]);
+    assert.deepEqual(
+      one.loot.map((pile) => pile.id),
+      [bat.id],
+    );
+    assert.equal(one.gold, start.gold + wolf.gold);
+    assert.deepEqual(one.loot_receipt, [
+      "+" + wolf.gold + " gold",
+      wolf.items[0].name,
+    ]);
+    await shot("receipt");
+    await page.waitForTimeout(2700);
+    await shot("cleared");
+    const still = await frame((f) => f.loot?.length === 1);
+    assert(!still.loot_receipt);
+    assert.equal(still.gold, one.gold);
+    assert.deepEqual(errors, []);
+    console.log("PASS · One click collected only the selected drop.");
   } else if (process.argv.includes("--quick")) {
     const [wolf, bat] = start.loot;
     assert(wolf.near && bat.near && wolf.items.length === 1);
@@ -379,11 +426,15 @@ try {
 
     await page.keyboard.press("y");
     await shot("portrait-second");
-    const automatic = await choose(
-      95,
-      352,
-      (f) => f.auto_loot && !f.loot?.length,
-    );
+    const enabled = await choose(95, 352, (f) => f.auto_loot);
+    assert.deepEqual(enabled.loot, taken.loot);
+    assert.equal(enabled.gold, taken.gold);
+    await page.keyboard.press("Escape");
+    await shot("portrait-waiting");
+    const [automatic] = await Promise.all([
+      frame((f) => f.auto_loot && !f.loot?.length && f.loot_receipt?.length),
+      page.keyboard.press("y"),
+    ]);
     assert.equal(automatic.gold, gold.gold + other.gold);
     await shot("portrait-auto");
 

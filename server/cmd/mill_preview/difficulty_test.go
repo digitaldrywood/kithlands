@@ -104,6 +104,10 @@ func TestTempestPressureAndRewards(t *testing.T) {
 	before, mat := f.Gold, f.count(r.Material)
 	f.hit(e, 0, 100, "hit")
 	f.hit(e, 0, 100, "hit")
+	if e.LootID == "" || f.Gold != before || f.count(r.Material) != mat {
+		t.Fatal("boss reward collected without a click")
+	}
+	f.takeLoot(e.LootID + ":all")
 	if f.Gold != before+f.tempestGold(f.rules.Foes[e.Kind].Gold) || f.count(r.Material) != mat+r.Amount || slices.Index(f.economy.Rarities, f.Equipment[len(f.Equipment)-1].Rarity) < 3+r.Rarity {
 		t.Fatal("missing or repeated boss reward")
 	}

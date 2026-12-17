@@ -81,19 +81,15 @@ func _observe(data: Dictionary) -> void:
 			return
 		await _shot(actor.kind + str(step), actor)
 	# At the end of the normal animation a linked corpse must still be
-	# resting at the settled pose. Auto-looted or unlinked kills release.
+	# resting at the settled pose.
 	var loot_id := ""
 	for enemy in data.enemies:
-		if enemy.id == id and not data.get("auto_loot", false):
+		if enemy.id == id:
 			loot_id = enemy.get("loot_id", "")
 			break
 	if loot_id.is_empty():
-		if not data.get("auto_loot", false):
-			_fail("Missing drop for manual loot: " + id)
-			return
-		if actor.visible:
-			_fail("Failed to release at 860 ms")
-			return
+		_fail("Missing drop for pickup: " + id)
+		return
 	else:
 		var marker: MeshInstance3D = game.drops._drops.get(loot_id)
 		if actor.loot_id != loot_id or not actor.is_visible_in_tree() or not is_equal_approx(

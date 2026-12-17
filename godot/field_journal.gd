@@ -101,8 +101,8 @@ const NOTES := [
 		"Tap a fallen enemy or pouch with gold sparks to inspect it.",
 		(
 			"Take a row or choose Loot all. A pouch holds leftovers if the enemy"
-			+ " returns. Auto-loot collects nearby loot and"
-			+ " future drops. Switch it off in Bags."
+			+ " returns. With Auto-loot on, select a body or pouch to take everything from it."
+			+ " Toggle it in Bags."
 		)
 	],
 	[

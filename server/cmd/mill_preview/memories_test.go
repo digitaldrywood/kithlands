@@ -545,8 +545,13 @@ func TestMemoryDeliverySalvage(t *testing.T) {
 			for i := f.progress(q); i < q.Goal; i++ {
 				p := lootPile{point: e.point}
 				f.salvageQuest(e, &p)
-				if f.drop(p) != "" || f.progress(q) != i+1 {
-					t.Fatal("auto-loot failed")
+				drop := f.drop(p)
+				if drop == "" || f.progress(q) != i {
+					t.Fatal("unclaimed loot advanced the order")
+				}
+				f.takeLoot(drop + ":all")
+				if f.progress(q) != i+1 {
+					t.Fatal("selected pile did not advance the order")
 				}
 			}
 			checkEmpty(e)

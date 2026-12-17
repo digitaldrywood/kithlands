@@ -248,6 +248,7 @@ type fieldFrame struct {
 	StepLimit      float64        `json:"step_limit"`
 	DrillAttempt   int            `json:"drill_attempt,omitempty"`
 	Loot           []lootView     `json:"loot"`
+	LootReceipt    []string       `json:"loot_receipt,omitempty"`
 	AutoLoot       bool           `json:"auto_loot"`
 	Caster         string         `json:"caster,omitempty"`
 	PrimaryLimit   int            `json:"primary_limit"`

@@ -179,6 +179,7 @@ var reward_detail := ""
 var reward_color := GOLD
 var reward_duration := 2.8
 var reward_left := 0.0
+var receipt_lines := PackedStringArray()
 var gold_gain := 0
 var gold_left := 0.0
 var sites: Dictionary = {}
@@ -439,6 +440,7 @@ func notify(message: String) -> void:
 
 func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> void:
 	find_id = ""
+	receipt_lines.clear()
 	reward_art = art
 	reward_title = title
 	reward_detail = detail
@@ -526,9 +528,21 @@ func _gain(data: Dictionary) -> void:
 				q.reward.replace("\n", " · ") if names.is_empty() else "   ·   ".join(names)
 			)
 			break
+	if data.get("loot_receipt"):
+		var art: Texture2D = RELICS.gear_icon(feature, ART.get(feature.icon, ART.bag)) if feature else ART.coffer
+		_notice(art, "Loot collected", "", Color(RARITY.get(feature.get("rarity", ""), "f4d18c")))
+		var width := _reward_rect().size.x - 74
+		for entry in data.loot_receipt:
+			var remaining := str(entry).strip_edges()
+			while not remaining.is_empty():
+				var split := _lines(remaining, width, 14)
+				receipt_lines.append(split[0])
+				remaining = split[1]
+		reward_duration = 2.8 * ceilf(receipt_lines.size() / 4.)
+		reward_left = reward_duration
 	if feature:
 		find_id = feature.id
-		if feature.slot:
+		if feature.slot and receipt_lines.is_empty():
 			reward_duration = 5.0
 			reward_left = reward_duration
 		find_button.accessibility_name = "View " + feature.name
@@ -1119,14 +1133,15 @@ func _open_find() -> void:
 func _reward_rect() -> Rect2:
 	# Never cover the action rail, interaction prompts, casts or the centre of the field.
 	var size := sheet.size
+	var extra := clampi(receipt_lines.size() - 2, 0, 2) * 19
 	if touch or size.x < 940:
-		return Rect2(size.x - 300, 244, 282, 76)
-	return Rect2(16, size.y - 188, 314, 76)
+		return Rect2(size.x - 300, 244, 282, 76 + extra)
+	return Rect2(16, size.y - 188 - extra, 314, 76 + extra)
 
 
 func _reward() -> void:
 	var r := _reward_rect()
-	if not find_button.visible:
+	if not find_button.visible and receipt_lines.is_empty():
 		r.position.y += clampf((reward_left - 2.54) / 0.26, 0, 1) * 8
 	_box(r, reward_color)
 	if find_button.visible:
@@ -1137,6 +1152,13 @@ func _reward() -> void:
 	else:
 		canvas.draw_texture_rect(reward_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
 	var body := Rect2(r.position + Vector2(66, 5), Vector2(r.size.x - 74, 21))
+	if not receipt_lines.is_empty():
+		_text(body, reward_title, 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+		var first := floori((reward_duration - reward_left) / 2.8) * 4
+		for i in range(first, mini(first + 4, receipt_lines.size())):
+			body.position.y += 19
+			_text(body, receipt_lines[i], 14, reward_color, HORIZONTAL_ALIGNMENT_LEFT)
+		return
 	var lines := _lines(reward_title, body.size.x, 15)
 	if lines[1].is_empty():
 		body.position.y += 10

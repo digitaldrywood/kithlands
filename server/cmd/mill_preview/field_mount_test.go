@@ -236,8 +236,11 @@ func TestMountDismount(t *testing.T) {
 				f.warp(f.story("alden").Start)
 			case "loot":
 				f.AutoLoot = true
-				f.drop(lootPile{point: f.anchor(), Gold: 1})
-				f.sweepLoot()
+				id := f.drop(lootPile{point: f.anchor(), Gold: 1})
+				if id == "" || f.rider == "" {
+					t.Fatal("nearby loot dismounted rider before interaction")
+				}
+				pulse(f, fieldCommand{Action: "loot:" + id + ":all"})
 			}
 			if f.rider != "" {
 				t.Fatal("still riding", f.Progress.Message)
@@ -457,13 +460,11 @@ func TestMountLootApproach(t *testing.T) {
 				}
 			}
 			waitFor(t, f, func() bool { return f.inReach(at) })
-			if !f.AutoLoot {
-				pulse(f, fieldCommand{Action: "loot:" + id + ":gone"})
-				if f.rider != "alden" || f.Gold != gold {
-					t.Fatal("opening the pile should allow riding away")
-				}
-				pulse(f, fieldCommand{Action: "loot:" + id + ":all"})
+			pulse(f, fieldCommand{Action: "loot:" + id + ":gone"})
+			if f.rider != "alden" || f.Gold != gold || len(f.Drops) != 1 {
+				t.Fatal("approaching the pile should allow riding away")
 			}
+			pulse(f, fieldCommand{Action: "loot:" + id + ":all"})
 			if f.rider != "" || len(f.Drops) != 0 || f.Gold != gold+7 {
 				t.Fatal("expected dismount and payout on collection", f.rider, f.Gold)
 			}

@@ -268,7 +268,7 @@ func show_bag(page: String = "bag") -> void:
 
 
 func _choose_loot(id := "", quick := false) -> void:
-	if quick and id == "" and spoils.visible:
+	if (quick or state.get("auto_loot", false)) and id == "" and spoils.visible:
 		id = spoils.selection()
 	var origin := point(state.party[int(state.leader)])
 	var chosen := spoils.choose(Vector2(origin.x, origin.z), id)
@@ -282,11 +282,18 @@ func _choose_loot(id := "", quick := false) -> void:
 		return
 	if chosen.near:
 		approaching = ""
-		spoils.open(chosen.id)
+		_open_or_collect(chosen.id)
 	else:
 		spoils.dismiss()
 		approaching = chosen.id
 		link.enqueue("approach-loot:" + approaching)
+
+
+func _open_or_collect(id: String) -> void:
+	if state.get("auto_loot", false):
+		order("loot:" + id + ":all")
+	else:
+		spoils.open(id)
 
 
 func _loot_height(at: Vector3) -> float:
@@ -312,8 +319,9 @@ func _refresh_loot(data: Dictionary) -> void:
 	for pile in data.get("loot", []):
 		if pile.id == approaching:
 			if pile.near:
-				spoils.open(approaching)
+				var id := approaching
 				approaching = ""
+				_open_or_collect(id)
 			return
 	approaching = ""
 

@@ -24,6 +24,7 @@ func TestHuntFromBoss(t *testing.T) {
 		f.warp(e.point)
 		f.hit(e, tank, e.HP, "link")
 		f.hit(e, tank, e.MaxHP, "link")
+		f.takeLoot(e.LootID + ":all")
 	}
 	if f.count("bell_ash") != 2 {
 		t.Fatal("guardian trophy award")
@@ -54,6 +55,7 @@ func TestHuntFromBoss(t *testing.T) {
 	}
 	g.warp(rare.point)
 	g.hit(rare, tank, rare.MaxHP, "link")
+	g.takeLoot(rare.LootID + ":all")
 	if g.count("suncoin") != 1 || g.Hunting["mine"] > 0 || rare.Livery != "" || rare.Name != g.rules.Foes[rare.Kind].Name {
 		t.Fatal("trophy or ordinary spawn not restored")
 	}
@@ -79,6 +81,7 @@ func TestHuntCatalogue(t *testing.T) {
 		}
 		f.warp(e.point)
 		f.hit(e, tank, e.HP, "link")
+		f.takeLoot(e.LootID + ":all")
 		if f.count(h.Trophy.ID) != 1 {
 			t.Fatal(h.ID, "no trophy")
 		}
@@ -271,6 +274,9 @@ func TestHuntContractChampion(t *testing.T) {
 			if foe != nil && foe.HP > 0 {
 				f.warp(foe.point)
 				f.hit(foe, tank, foe.HP, "link")
+				if foe.LootID != "" {
+					f.takeLoot(foe.LootID + ":all")
+				}
 			}
 		}
 		if f.count("bell_ash") != 1 {
@@ -298,6 +304,7 @@ func TestHuntFixedLevelAndTiming(t *testing.T) {
 	}
 	f.warp(e.point)
 	f.hit(e, tank, e.HP, "link")
+	f.takeLoot(e.LootID + ":all")
 	if e.Level != 4 || e.MaxHP != 122 {
 		t.Fatal("original patrol not restored")
 	}

@@ -66,7 +66,7 @@ func _ready() -> void:
 
 	_page.add_child(_auto)
 	_auto.text = "Auto-loot"
-	_auto.tooltip_text = "Take all nearby loot now and collect future drops as you approach."
+	_auto.tooltip_text = "Take everything from the next body or pouch you select."
 	_auto.add_theme_font_size_override("font_size", 17)
 	_auto.add_theme_color_override("font_color", PAPER)
 	_auto.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -142,8 +142,8 @@ func offer(origin: Vector2, touch: bool) -> void:
 	prompt.size.x = clampf(ceilf(title_width), prompt.custom_minimum_size.x, 360.)
 	prompt.text = heading + "\n" + contents
 	prompt.accessibility_name = action + " " + pile.name + ", " + contents
-	prompt.tooltip_text = ("Walk over to collect " if _automatic else "Inspect ") + pile.name
-	if pile.near and not touch:
+	prompt.tooltip_text = ("Collect everything from " if _automatic else "Inspect ") + pile.name
+	if pile.near and not touch and not _automatic:
 		prompt.tooltip_text += "\nShift-click or Shift+Y to take this pile."
 	prompt.show()
 

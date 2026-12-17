@@ -110,13 +110,8 @@ func (f *fieldSession) nearbyLoot(kits map[string]*gearLoadout) []lootView {
 // Describe the actual outcome, including elite drops from contracts.
 func (f *fieldSession) enemyDrop(p lootPile) string {
 	id := f.drop(p)
-	switch {
-	case id != "" && f.AutoLoot:
-		f.Progress.Message += " • Approach to loot [Y]"
-	case id != "":
+	if id != "" {
 		f.Progress.Message += " • Loot [Y]"
-	case p.Gold > 0:
-		f.Progress.Message += fmt.Sprintf(" • +%d gold", p.Gold)
 	}
 	return id
 }
@@ -144,10 +139,6 @@ func (f *fieldSession) drop(p lootPile) string {
 		return ""
 	}
 	f.dirty = true
-	if f.AutoLoot && f.inReach(p.point) {
-		f.collect(&p, "all")
-		return ""
-	}
 	p.ID = f.nextLootID()
 	if p.Items == nil {
 		p.Items = []fieldItem{}
@@ -156,9 +147,11 @@ func (f *fieldSession) drop(p lootPile) string {
 	return p.ID
 }
 
-func (f *fieldSession) collect(p *lootPile, what string) {
+func (f *fieldSession) collect(p *lootPile, what string) []string {
+	var receipt []string
 	if (what == "all" || what == "gold") && p.Gold > 0 {
 		f.rider = ""
+		receipt = append(receipt, fmt.Sprintf("+%d gold", p.Gold))
 		f.Gold += p.Gold
 		p.Gold = 0
 		f.dirty = true
@@ -170,6 +163,14 @@ func (f *fieldSession) collect(p *lootPile, what string) {
 			continue
 		}
 		f.rider = ""
+		name := f.fitted(m).Name
+		if name == "" {
+			name = m.ID
+		}
+		if m.Quantity > 1 {
+			name += fmt.Sprintf(" ×%d", m.Quantity)
+		}
+		receipt = append(receipt, name)
 		if h := f.economy.Hunts.Homelands[f.Visiting]; h != nil && p.Name == h.Name && m.ID == h.Claim && f.Hunting[h.ID] == 0 {
 			delete(f.Marks, "track:"+h.ID)
 		}
@@ -192,6 +193,7 @@ func (f *fieldSession) collect(p *lootPile, what string) {
 		f.Pinned = ""
 	}
 	f.unlinkEmptyLoot(p)
+	return receipt
 }
 
 func (f *fieldSession) unlinkEmptyLoot(p *lootPile) {
@@ -213,7 +215,7 @@ func clearLootLink(foes []foeState, id string) {
 	}
 }
 
-func (f *fieldSession) takeLoot(request string) {
+func (f *fieldSession) takeLoot(request string) []string {
 	id, what, _ := strings.Cut(request, ":")
 	for i := range f.Drops {
 		p := &f.Drops[i]
@@ -222,43 +224,24 @@ func (f *fieldSession) takeLoot(request string) {
 		}
 		if !f.inReach(p.point) {
 			f.Progress.Message = "Move closer to loot."
-			return
+			return nil
 		}
-		if what == "all" || (what == "gold" && p.Gold > 0) {
-			f.Progress.Message = "Looted " + p.Name
-			if p.Gold > 0 {
-				f.Progress.Message += fmt.Sprintf(" • +%d gold", p.Gold)
-			}
+		lines := f.collect(p, what)
+		if len(lines) == 0 {
+			return nil
+		}
+		receipt := strings.Join(lines, " • ")
+		if p.Name != "" && (what == "all" || what == "gold") {
+			f.Progress.Message = "Looted " + p.Name + " • " + receipt
 		} else {
-			for _, m := range p.Items {
-				if m.ID == what {
-					f.Progress.Message = "Picked up " + m.Name
-					break
-				}
-			}
+			f.Progress.Message = "Picked up " + receipt
 		}
-		f.collect(p, what)
 		if p.Gold == 0 && len(p.Items) == 0 {
 			f.Drops = slices.Delete(f.Drops, i, i+1)
 		}
-		return
+		return lines
 	}
-}
-
-func (f *fieldSession) sweepLoot() {
-	if !f.AutoLoot || len(f.Drops) == 0 {
-		return
-	}
-	keep := f.Drops[:0]
-	for _, p := range f.Drops {
-		if f.inReach(p.point) {
-			f.collect(&p, "all")
-		} else {
-			keep = append(keep, p)
-		}
-	}
-	clear(f.Drops[len(keep):])
-	f.Drops = keep
+	return nil
 }
 
 func (f *fieldSession) approachLoot(id string) {

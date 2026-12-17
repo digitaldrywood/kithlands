@@ -492,7 +492,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.AutoLoot = c.Action == "loot-auto:on"
 		f.Progress.Message = "Auto-loot off"
 		if f.AutoLoot {
-			f.Progress.Message = "Auto-loot on"
+			f.Progress.Message = "Auto-loot on • Select a corpse to take all."
 		}
 		f.dirty = true
 		c.Action = ""
@@ -565,7 +565,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if id, ok := strings.CutPrefix(c.Action, "approach-loot:"); ok {
 		f.approachLoot(id)
 	} else if request, ok := strings.CutPrefix(c.Action, "loot:"); ok {
-		f.takeLoot(request)
+		receipt := f.takeLoot(request)
+		defer func() { result.LootReceipt = receipt }()
 	} else if id, ok := strings.CutPrefix(c.Action, "engage:"); ok {
 		f.engage(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "talk:"); ok {
@@ -631,9 +632,6 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.grow()
 	f.interact()
 	f.grow()
-	if f.ReturningGrace <= 0 {
-		f.sweepLoot()
-	}
 	frame := f.frame(c.Init)
 	f.fittingFrame(&frame, c.Fitting)
 	return frame

@@ -172,15 +172,16 @@ func (c *campaign) slowDecision() bool {
 }
 
 func (c *campaign) turn(action string) {
-	if c.collectNearby && !c.v.Combat && c.v.Council == nil && c.f.pending == "" && len(c.f.path) == 0 {
+	targetingLoot := strings.HasPrefix(action, "loot:") || strings.HasPrefix(action, "approach-loot:")
+	if c.collectNearby && !targetingLoot && !c.v.Combat && c.v.Council == nil && c.f.pending == "" && c.f.gathering == "" && len(c.f.path) == 0 {
 		for _, pile := range c.v.Loot {
 			if !pile.Near {
 				continue
 			}
-			gold := c.f.Gold
+			gold, automatic := c.f.Gold, c.v.AutoLoot
 			c.tick("loot:" + pile.ID + ":all")
-			if c.v.AutoLoot || c.f.Gold != gold+pile.Gold || slices.ContainsFunc(c.f.Drops, func(p lootPile) bool { return p.ID == pile.ID }) {
-				c.fail("manual pickup failed for " + pile.ID)
+			if c.v.AutoLoot != automatic || c.f.Gold != gold+pile.Gold || slices.ContainsFunc(c.f.Drops, func(p lootPile) bool { return p.ID == pile.ID }) {
+				c.fail("selected pickup failed for " + pile.ID)
 			}
 			c.pilesTaken++
 			c.lootGold += pile.Gold
@@ -757,8 +758,8 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 		t.Fatal(err)
 	}
 	initial.Seed = 2048
-	initial.AutoLoot = true // This route budgets the proceeds of each fight.
-	initial.Foes = nil      // Regenerate the first patrol positions using that same seed.
+	initial.AutoLoot = true
+	initial.Foes = nil // Regenerate the first patrol positions using that same seed.
 	if err = initial.save(tmp); err != nil {
 		t.Fatal(err)
 	}
@@ -766,7 +767,7 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := &campaign{walkQuests: true, relaxed: relaxed, t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
+	c := &campaign{walkQuests: true, collectNearby: true, relaxed: relaxed, t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
 	c.visit("plot")
 	c.visit("mint")
 	for _, h := range f.heroes[:3] {

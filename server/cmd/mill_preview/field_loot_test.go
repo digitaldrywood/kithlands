@@ -120,20 +120,25 @@ func TestLootLifecycle(t *testing.T) {
 	if f.Gold != start+p.Gold || len(f.Equipment) != n+1 || f.Equipment[n].ID != item.ID || len(f.Drops) != 0 {
 		t.Fatal("lost or duplicated gear")
 	}
-	f.drop(lootPile{point: f.anchor(), Gold: 4})
+	near := f.drop(lootPile{point: f.anchor(), Gold: 4})
 	f.step(fieldCommand{Action: "loot-auto:on"}, f.last)
 	reload()
-	if !f.AutoLoot || len(f.Drops) != 0 || f.Gold != start+p.Gold+4 {
-		t.Fatal("auto preference or sweep")
+	if !f.AutoLoot || len(f.Drops) != 1 || f.Gold != start+p.Gold {
+		t.Fatal("toggling or loading took unselected loot")
 	}
+	f.step(fieldCommand{Action: "loot:" + near + ":all"}, f.last)
 	id := f.drop(lootPile{point: bat.point, Gold: 9})
 	if id == "" || f.Gold != start+p.Gold+4 || len(f.Drops) != 1 {
 		t.Fatal("ranged drop paid before approach")
 	}
 	f.warp(bat.point)
 	f.step(fieldCommand{}, f.last)
+	if f.Gold != start+p.Gold+4 || len(f.Drops) != 1 {
+		t.Fatal("approach took unselected loot")
+	}
+	f.step(fieldCommand{Action: "loot:" + id + ":all"}, f.last)
 	if f.Gold != start+p.Gold+13 || len(f.Drops) != 0 {
-		t.Fatal("approach did not collect ranged drop")
+		t.Fatal("selected loot was not collected")
 	}
 	f.step(fieldCommand{Action: "loot-auto:off"}, f.last)
 	reload()
@@ -177,8 +182,6 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 		}
 	}
 
-	// Switching on auto-loot sweeps what is left of an open pile. A later
-	// drop takes the immediate path. Neither may discard or repay anything.
 	gold, potions := f.Gold, f.count("potion")
 	old, next := f.rollItem("", 1), f.rollItem("", 2)
 	want := append(slices.Clone(f.Equipment), old, next)
@@ -188,7 +191,26 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 		t.Fatal("expected only the gold to be taken")
 	}
 	f.step(fieldCommand{Action: "loot-auto:on"}, f.last)
-	f.drop(lootPile{point: f.anchor(), Gold: 4, Items: []fieldItem{next, f.lootMaterial("potion", 1)}})
+	second := f.drop(lootPile{point: f.anchor(), Name: "Scout", Gold: 4, Items: []fieldItem{next, f.lootMaterial("potion", 1)}})
+	if len(f.Drops) != 2 || f.Gold != gold+7 || f.count("potion") != potions {
+		t.Fatal("toggle or nearby drop took unselected loot")
+	}
+	choice := fieldCommand{Action: "loot:" + id + ":all"}
+	partial := f.step(choice, f.last)
+	if !slices.Equal(partial.LootReceipt, []string{f.fitted(old).Name, f.material("potion").Name + " ×2"}) || strings.Contains(f.Progress.Message, "gold") {
+		t.Fatal("partial pile receipt", f.Progress.Message)
+	}
+	if replay := f.step(choice, f.last); len(replay.LootReceipt) != 0 {
+		t.Fatal("replayed receipt", replay.LootReceipt)
+	}
+	if len(f.Drops) != 1 || f.Drops[0].ID != second || f.Gold != gold+7 || f.count("potion") != potions+2 {
+		t.Fatal("selection or replay affected another pile")
+	}
+	all := f.step(fieldCommand{Action: "loot:" + second + ":all"}, f.last)
+	lines := []string{"+4 gold", f.fitted(next).Name, f.material("potion").Name}
+	if !slices.Equal(all.LootReceipt, lines) || f.Progress.Message != "Looted Scout • "+strings.Join(lines, " • ") {
+		t.Fatal("combined loot receipt", f.Progress.Message)
+	}
 	check := func(g *fieldSession) {
 		t.Helper()
 		if !g.AutoLoot || len(g.Drops) != 0 || g.Gold != gold+11 || g.count("potion") != potions+3 {
@@ -199,6 +221,9 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 		}
 	}
 	check(f)
+	if v := f.step(fieldCommand{Init: true}, f.last); len(v.LootReceipt) != 0 {
+		t.Fatal("reconnect repeated receipt", v.LootReceipt)
+	}
 	path := filepath.Join(t.TempDir(), "full.json")
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
@@ -207,7 +232,9 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	loaded.step(fieldCommand{}, loaded.last)
+	if v := loaded.step(fieldCommand{}, loaded.last); len(v.LootReceipt) != 0 {
+		t.Fatal("save retained receipt", v.LootReceipt)
+	}
 	check(loaded)
 }
 
@@ -228,6 +255,9 @@ func TestLootClassPreview(t *testing.T) {
 				t.Fatal("wrong preview or mutated template", career, shown)
 			}
 			f.takeLoot(f.Drops[0].ID + ":all")
+			if f.Progress.Message != "Picked up "+shown.Name {
+				t.Fatal("wrong fitted name in receipt", career, f.Progress.Message)
+			}
 			found := false
 			for _, got := range f.frame(false).Inventory {
 				if got.ID == shown.ID {
@@ -259,6 +289,10 @@ func TestLootWaitsForPickupToRoute(t *testing.T) {
 	}
 	f.drop(lootPile{point: f.anchor(), Items: []fieldItem{f.rollItem("weirguard_head", 1)}})
 	f.step(fieldCommand{Action: "loot-auto:on"}, f.last)
+	if len(f.Drops) != 1 || len(f.Equipment) != 1 {
+		t.Fatal("toggle moved unselected gear")
+	}
+	f.takeLoot(f.Drops[0].ID + ":all")
 	if len(f.Equipment) != 2 || f.Equipment[1].PackID != "" {
 		t.Fatal("duplicate took a dedicated slot")
 	}
@@ -286,13 +320,18 @@ func TestLootDoesNotFollowRespawn(t *testing.T) {
 		t.Fatal("piles moved, merged or leaked from another area")
 	}
 	f.step(fieldCommand{Action: "loot-auto:on"}, f.last)
+	f.takeLoot(first.ID + ":all")
 	if len(f.Drops) != 1 || f.Drops[0].ID == first.ID || f.Gold != first.Gold || bat.LootID != f.Drops[0].ID {
 		t.Fatal("remote pile collected on toggle")
 	}
 	f.warp(bat.point)
 	f.step(fieldCommand{}, f.last)
+	if len(f.Drops) != 1 || bat.LootID != f.Drops[0].ID {
+		t.Fatal("returning removed unselected loot")
+	}
+	f.takeLoot(bat.LootID + ":all")
 	if len(f.Drops) != 0 || bat.LootID != "" {
-		t.Fatal("returning did not sweep the remaining gold and link")
+		t.Fatal("pickup did not clear the remaining gold and link")
 	}
 }
 
@@ -307,19 +346,23 @@ func TestLootAutoRangedKill(t *testing.T) {
 	}
 	p := f.Drops[0]
 	checkLootLink(t, f, bat.ID, p.ID)
-	if !strings.Contains(f.Progress.Message, "Approach") || strings.Contains(f.Progress.Message, " gold") {
+	if !strings.Contains(f.Progress.Message, "Loot [Y]") || strings.Contains(f.Progress.Message, " gold") {
 		t.Fatal(f.Progress.Message)
 	}
 	pulse(f, fieldCommand{Action: "approach-loot:" + p.ID})
-	waitFor(t, f, func() bool { return len(f.Drops) == 0 })
+	waitFor(t, f, func() bool { return f.inReach(p.point) })
 	pulse(f, fieldCommand{})
+	if len(f.Drops) != 1 || f.Gold != gold || len(f.Equipment) != gear {
+		t.Fatal("walking into range collected unselected loot")
+	}
+	pulse(f, fieldCommand{Action: "loot:" + p.ID + ":all"})
 	if !f.inReach(p.point) || f.Gold != gold+p.Gold || len(f.Equipment) != gear+1 {
-		t.Fatal("expected one gold and gear payout on approach")
+		t.Fatal("expected one gold and gear payout on selection")
 	}
 	checkLootLink(t, f, bat.ID, "")
 }
 
-func TestLootNoLink(t *testing.T) {
+func TestLootAutoMeleeKill(t *testing.T) {
 	f := fresh(t)
 	if id := f.drop(lootPile{}); id != "" {
 		t.Fatal("empty pile got an ID", id)
@@ -328,9 +371,14 @@ func TestLootNoLink(t *testing.T) {
 	bat := f.foe("mill_bat")
 	f.warp(bat.point)
 	f.hit(bat, tank, bat.HP, "link")
+	if len(f.Drops) != 1 || f.Gold != 0 {
+		t.Fatal("melee kill collected unselected loot")
+	}
+	checkLootLink(t, f, bat.ID, f.Drops[0].ID)
+	f.takeLoot(bat.LootID + ":all")
 	checkLootLink(t, f, bat.ID, "")
 	if len(f.Drops) != 0 || f.Gold == 0 {
-		t.Fatal("automatic collection left a pile or missed the payout")
+		t.Fatal("selected loot left a pile or missed the payout")
 	}
 }
 
@@ -388,9 +436,9 @@ func TestLootReleasesCollectedItems(t *testing.T) {
 	away := here.add(point{8, 0})
 	first := f.drop(lootPile{point: here, Items: []fieldItem{f.lootMaterial("potion", 1), f.rollItem("stonecut", 1)}})
 	second := f.drop(lootPile{point: away, Gold: 3})
-	f.drop(lootPile{point: here, Gold: 5})
+	third := f.drop(lootPile{point: here, Gold: 5})
 	fourth := f.drop(lootPile{point: away, Gold: 7})
-	f.drop(lootPile{point: here, Gold: 11})
+	fifth := f.drop(lootPile{point: here, Gold: 11})
 	items, piles := f.Drops[0].Items, f.Drops
 	gear := items[1]
 	f.takeLoot(first + ":potion")
@@ -403,7 +451,8 @@ func TestLootReleasesCollectedItems(t *testing.T) {
 	}
 	gold := f.Gold
 	f.AutoLoot = true
-	f.sweepLoot()
+	f.takeLoot(third + ":all")
+	f.takeLoot(fifth + ":all")
 	if len(f.Drops) != 2 || f.Drops[0].ID != second || f.Drops[1].ID != fourth || f.Gold != gold+16 {
 		t.Fatal("automatic collection changed order or payout")
 	}
@@ -610,7 +659,7 @@ func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
 				}
 			}
 		}
-		if i == 0 && !auto && (len(f.Drops) != 1 || !f.inReach(f.Drops[0].point)) {
+		if i == 0 && (len(f.Drops) != 1 || !f.inReach(f.Drops[0].point)) {
 			t.Fatal("missing champion drop at the kill site")
 		}
 	}
@@ -660,7 +709,10 @@ func TestLootChampionReturnsToCamp(t *testing.T) {
 				t.Fatal("manual pickup failed")
 			}
 			g := finishLootContract(t, d.ID, true)
-			g.sweepLoot()
+			if len(g.Drops) != 1 || g.count(ash) != 0 {
+				t.Fatal("champion pouch was collected without selection")
+			}
+			g.takeLoot(g.Drops[0].ID + ":all")
 			if len(g.Drops) != 0 || g.count(ash) != 1 {
 				t.Fatal("automatic pickup failed")
 			}

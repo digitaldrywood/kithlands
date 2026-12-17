@@ -155,7 +155,7 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	default:
 		t.Fatalf("unknown loot setting %q", loot)
 	}
-	p.collectNearby = loot == "manual"
+	p.collectNearby = loot == "manual" || loot == "auto"
 	if loot == "auto" {
 		p.turn("loot-auto:on")
 		if !p.v.AutoLoot {
@@ -230,7 +230,7 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 			}
 		}
 		p.t.Logf("Equipment proceeds %d gold", p.f.Gold-before)
-		p.t.Logf("Before workshops: %d gold, %d unclaimed piles, %d manual pickups worth %d gold", p.f.Gold, len(p.f.Drops), p.pilesTaken, p.lootGold)
+		p.t.Logf("Before workshops: %d gold, %d unclaimed piles, %d selected pickups worth %d gold", p.f.Gold, len(p.f.Drops), p.pilesTaken, p.lootGold)
 		p.network(true)
 		p.t.Logf("FIRST CLEARS %.1fs in %d encounters with %d actions", p.f.Elapsed, p.encounters, p.actions)
 	}

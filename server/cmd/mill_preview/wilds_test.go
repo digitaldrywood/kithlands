@@ -503,6 +503,7 @@ func TestWildJourney(t *testing.T) {
 	p := pilgrimage{path: path, prepared: true, campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}}
 	p.turn("guide:seen")
 	p.turn("loot-auto:on")
+	p.collectNearby = true
 	p.recruit("alden")
 	p.study("Herbalism", "Mining")
 	p.visit("roads")
