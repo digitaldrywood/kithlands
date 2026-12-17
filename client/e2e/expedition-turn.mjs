@@ -106,16 +106,30 @@ for (const [hero, skill] of analog
         },
         { timeout: 30000 },
       );
-      assert(!(await arrived.json()).council);
+      const arrival = await arrived.json();
+      assert(!arrival.council);
+      const at = arrival.party[arrival.leader];
+      assert(Math.hypot(at.x - guide.x, at.z - guide.z) >= 1.2);
       await shot("nearby");
       await page.keyboard.press("f");
       await shot("talk");
       await page.keyboard.press("1");
       await shot("preview");
       assert(!(await command("")).fellow.active);
+      const dismissed = page.waitForResponse(
+        (r) =>
+          r.ok() &&
+          r.url().includes("/step?") &&
+          r.request().postDataJSON()?.action ===
+            "reply:aid:" + hero + ":decline",
+        { timeout: 5000 },
+      );
       await page.keyboard.press("Escape");
+      const closed = await (await dismissed).json();
+      assert(!closed.council && !closed.fellow.active);
       await shot("declined");
-      assert(!(await command("")).fellow.active);
+      const stale = await command("reply:aid:" + hero + ":0");
+      assert(!stale.council && !stale.fellow.active);
       await page.keyboard.press("f");
       await page.waitForTimeout(600);
       await page.keyboard.press("2");

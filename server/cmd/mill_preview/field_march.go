@@ -14,13 +14,26 @@ func (f *fieldSession) resumeMarch() {
 	}
 }
 
+func (f *fieldSession) groundRoute(destination point) []point {
+	if id := f.soloID(); id != "" {
+		guide := f.place(fellowID(id, 0))
+		if guide.ID != "" && destination.dist(guide.point) < .8 {
+			if run, _ := f.activeFellow(); run == nil {
+				return f.siteRoute(guide)
+			}
+		}
+	}
+	return f.mesh.route(f.anchor(), destination)
+}
+
 func (f *fieldSession) siteRoute(site fieldSite) []point {
 	if (site.questSite() || site.Kind == "merchant" || site.Kind == "chest" || f.investigationAt(site.ID) != nil) && f.near(site) {
 		return nil
 	}
 	start := f.anchor()
 	path := f.mesh.route(start, site.point)
-	if site.Kind != "npc" && site.Kind != "merchant" && (site.Kind != "detour" || site.ID != stopID(f.errandID(), 0)) {
+	guide := site.Kind == "aid" && site.ID == fellowID(f.soloID(), 0)
+	if !guide && site.Kind != "npc" && site.Kind != "merchant" && (site.Kind != "detour" || site.ID != stopID(f.errandID(), 0)) {
 		return path
 	}
 	last := len(path) - 1

@@ -544,7 +544,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.path = nil
 		f.pending = ""
 	} else if c.Go {
-		f.path = f.mesh.route(f.anchor(), c.point)
+		f.path = f.groundRoute(c.point)
 		f.pending = ""
 	}
 	if f.direction != (point{}) || c.Go || strings.HasPrefix(c.Action, "use:") || c.Target != "" && c.Target != f.engaging {

@@ -130,6 +130,12 @@ func _run() -> void:
 	panel.refresh({"combat":true})
 	panel._commit()
 	check(actions.size() == 1 and not panel.visible, "combat cancels review")
+	panel.refresh({"council":card})
+	panel.show_dialogue()
+	panel._choose(0)
+	press(KEY_ESCAPE)
+	panel.handle_escape()
+	check(actions.size() == 2 and actions[-1] == "reply:aid:kest:decline", "dismiss guide once")
 	card.replies = [{"id":"kest-0", "label":"The bird has seen her prey"}]
 	panel.refresh({"council":card})
 	panel.show_dialogue()

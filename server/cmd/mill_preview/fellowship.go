@@ -193,6 +193,10 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 func (f *fieldSession) fellowReply(action string) {
 	id := f.soloID()
 	d := f.story(id)
+	if id != "" && f.meeting.fellow == id && action == "reply:aid:"+id+":decline" {
+		f.meeting = questMeeting{}
+		return
+	}
 	c := f.fellowCard(d)
 	if c == nil {
 		return

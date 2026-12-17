@@ -1,10 +1,16 @@
 # Expedition production ledger
 
+## December 17 · Stepping away from a guide
+
+Ground clicks at a waiting guide now use the same approach distance as a conversation with a merchant. All nine origins reached speaking range from their starter positions and stopped at least 1.2 meters away. Direct keyboard movement is unchanged. Escape and the close button dismiss a guide’s offer or unpaid reward on the server. Opening the conversation again is required before a new reply can take effect.
+
+Chrome ran node client/e2e/expedition-turn.mjs 21106 --guide. [Alden](proofs/expedition-conversation-AXk6Rm2S/alden.webp) and [Fenn](proofs/expedition-conversation-AXk6Rm2S/fenn.webp) walked to their guides without overlapping. The test observed the dismissal response, sent the old answer again and verified that the journey stayed inactive. F reopened the conversation and Enter confirmed the second path. Headless field_dialogue_test.gd verified a single dismissal. All 18 TestFellowshipRoutes cases closed the reward panel, tried an outdated claim, then reopened it and collected exactly once. Field routes, service approaches, detour and ranged quest approaches, guide saves, receipts and go vet ./cmd/mill_preview passed.
+
 ## December 17 · Local guide conversations
 
 The server previously accepted a path choice while standing near a guide without speaking. TestFellowshipOptIn reproduced this in all nine origins. An offer now requires an interaction with that guide. Moving even a small step invalidates the previous answers. Accepting the quest clears the meeting. All 18 TestFellowshipRoutes journeys passed with the new requirement, as did the fellowship supply, save validation and receipt tests.
 
-Chrome ran node client/e2e/expedition-turn.mjs 21105 --guide with server movement to the guide position. Alden [arrived](proofs/expedition-guide-wuZvOW6r/alden-nearby.webp), opened the conversation with F, [previewed the first option](proofs/expedition-guide-wuZvOW6r/alden-preview.webp), pressed Escape, reopened it and [selected the second option](proofs/expedition-guide-wuZvOW6r/alden-second.webp). Only Enter [started the journey](proofs/expedition-guide-wuZvOW6r/alden-confirmed.webp). Fenn repeated [arrival](proofs/expedition-guide-wuZvOW6r/fenn-nearby.webp), [preview](proofs/expedition-guide-wuZvOW6r/fenn-preview.webp), [selection](proofs/expedition-guide-wuZvOW6r/fenn-second.webp) and [confirmation](proofs/expedition-guide-wuZvOW6r/fenn-confirmed.webp). Moving directly to the guide’s coordinates can overlap the models. Escape dismisses the interface locally. Explicit server dismissal without movement remains to be checked.
+Chrome ran node client/e2e/expedition-turn.mjs 21105 --guide with server movement to the guide position. Alden [arrived](proofs/expedition-guide-wuZvOW6r/alden-nearby.webp), opened the conversation with F, [previewed the first option](proofs/expedition-guide-wuZvOW6r/alden-preview.webp), pressed Escape, reopened it and [selected the second option](proofs/expedition-guide-wuZvOW6r/alden-second.webp). Only Enter [started the journey](proofs/expedition-guide-wuZvOW6r/alden-confirmed.webp). Fenn repeated [arrival](proofs/expedition-guide-wuZvOW6r/fenn-nearby.webp), [preview](proofs/expedition-guide-wuZvOW6r/fenn-preview.webp), [selection](proofs/expedition-guide-wuZvOW6r/fenn-second.webp) and [confirmation](proofs/expedition-guide-wuZvOW6r/fenn-confirmed.webp). The original run exposed overlap and a local-only dismissal. Both are addressed in the follow-up above.
 
 ## December 17 · Changing direction on a mount
 

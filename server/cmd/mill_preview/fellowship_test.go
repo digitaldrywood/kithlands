@@ -13,7 +13,11 @@ func TestFellowshipOptIn(t *testing.T) {
 			f := fresh(t)
 			pulse(f, fieldCommand{Action: "story:" + d.ID})
 			guide := f.place(fellowID(d.ID, 0))
-			f.warp(guide.point)
+			pulse(f, fieldCommand{Go: true, point: guide.point})
+			waitFor(t, f, func() bool { return len(f.path) == 0 })
+			if !f.near(guide) || f.anchor().dist(guide.point) < 1.2 {
+				t.Fatalf("walk stopped %.2f m from guide", f.anchor().dist(guide.point))
+			}
 			reply := fieldCommand{Action: "reply:aid:" + d.ID + ":0"}
 			checkClosed := func() {
 				t.Helper()
@@ -30,6 +34,9 @@ func TestFellowshipOptIn(t *testing.T) {
 					t.Fatal("missing guide choices after interaction")
 				}
 			}
+			talk()
+			pulse(f, fieldCommand{Action: "reply:aid:" + d.ID + ":decline"})
+			checkClosed()
 			talk()
 			pulse(f, fieldCommand{DX: .1})
 			if !f.near(guide) {
@@ -253,6 +260,13 @@ func TestFellowshipRoutes(t *testing.T) {
 					c.fail("wrong fellowship reward preview")
 				}
 				checkPending()
+				c.turn("reply:aid:" + d.ID + ":decline")
+				if c.v.Council != nil {
+					c.fail("guide claim stayed open after dismissal")
+				}
+				c.turn("reply:" + claim)
+				checkPending()
+				visitGuide()
 				c.turn("reply:" + claim)
 				checkPaid := func() {
 					if c.v.Fellow == nil || c.v.Fellow.Result != path.Outcome || c.f.fellowGift(d.ID) != path.Gift || c.f.count(path.Gift) != start+quantity || c.f.Gold != gold+12 || c.f.Progress.XP != xp+rewardXP || c.f.Chapters[d.ID] != 0 {
