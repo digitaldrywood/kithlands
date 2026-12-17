@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Walking in the saddle
+
+Press F4 to ride a mount you own. Hold Shift and W to [walk](proofs/expedition-mounted-walk-cw1Axx11/walk.webp). Release Shift to run. On a touch screen, drag the stick a short distance to walk.
+
 ## December 17 · Inspect supplies
 
 With auto-loot off, open a corpse and tap the small i beside a supply. Check your bag count and recipes, then choose Take item or Back to loot. Quest deliveries show who needs them.

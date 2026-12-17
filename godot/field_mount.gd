@@ -109,6 +109,8 @@ var _grip := false
 var _landing_speed := 0.
 var _braking := -1.
 var _braced_jump := false
+var _walk := 0.
+var _gait_change := 0.
 var _moving := false
 var _recovering := 0.
 var _step_time := 0.
@@ -205,7 +207,7 @@ class Leg:
 		return home.rotated(Vector3.UP, yaw) + Vector3.UP * .13 * limb_scale * lift
 
 	func _plant(mount: Node3D, point: Vector3, recovery: float, reach: float) -> Vector3:
-		if not mount._grip:
+		if not mount._grip or (mount._walk > .5 and mount._weight < .5):
 			planted = false
 			correction = Vector3.ZERO
 			yaw = 0.
@@ -232,12 +234,15 @@ class Leg:
 		return target + correction
 
 	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
-		var step := fposmod(cycle - start * mount._spacing_scale, 1.)
-		var stance := .29
+		var walk: float = mount._walk
+		var offset := (.0 if leading else .5) + (.25 if fore else .0)
+		var strike := lerpf(start * mount._spacing_scale, offset, walk)
+		var step := fposmod(cycle - strike, 1.)
+		var stance := lerpf(.29, .61, walk)
 		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
 		var flex := sin(PI * recovery)
 		var reach := stride * (stance * .5 - step + smoothstep(0., 1., recovery))
-		var curl := flex * flex * (.33 if fore else .25) * limb_scale
+		var curl := flex * flex * (.33 if fore else .25) * limb_scale * (1. - .59 * walk)
 		var lateral := absf(direction.x)
 		var step_offset := direction * reach
 		step_offset.x += signf(rest.x) * lateral * .12
@@ -298,10 +303,10 @@ class Leg:
 			contact.y = lift
 			toe = lerpf(stop_toe, toe, leap.blend)
 			yaw = lerpf(stop_yaw, yaw, release)
-		if mount._recovering > 0.:
+		if mount._recovering > 0. or mount._gait_change > 0.:
 			var dt: float = mount._step_time
-			contact = last_contact.move_toward(contact, 9. * dt)
-			toe = move_toward(last_toe, toe, 15. * dt)
+			contact = last_contact.move_toward(contact, (7.5 if mount._gait_change > 0. else 9.) * dt)
+			toe = move_toward(last_toe, toe, (8. if mount._gait_change > 0. else 15.) * dt)
 			yaw = move_toward(last_yaw, yaw, 10. * dt)
 		goal = contact - sole
 		var tilt := Basis.IDENTITY
@@ -522,6 +527,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var distance := Vector2(travel.x, travel.z).length()
 	var speed := distance / maxf(dt, .001)
 	_step_time = dt
+	_gait_change = maxf(0., _gait_change - dt) if not leap and speed > .06 else 0.
 	_recovering = maxf(0., _recovering - dt)
 	if leap or distance > .95 or speed <= .06:
 		_recovering = 0.
@@ -556,11 +562,16 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_air_offset = _flight_offset(leap, dt)
 	var movement := global_position.distance_to(_previous_position)
 	_previous_position = global_position
-	_grip = (not leap or leap.flight >= 1.) and speed > 1. and movement > .0001 and movement < .95 and absf(turn * dt) < .35
+	_grip = (not leap or leap.flight >= 1.) and speed > .28 and movement > .0001 and movement < .95 and absf(turn * dt) < .35
 	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, 1.), -.5, .5) if _grip else 0., 1. - exp(-dt * 14.))
 	_turn_steps(turn, dt, not leap and not _moving and _braking < 0. and movement < .01)
 	_bearing = facing
-	var stride := lerpf(2.28, 3.48, smoothstep(2., 6.2, speed))
+	if speed > .06:
+		var target_walk := 1. - smoothstep(1.85, 2.95, speed)
+		if not leap and _weight >= .01 and absf(target_walk - _walk) > .01:
+			_gait_change = .21
+		_walk = target_walk if _weight < .01 else move_toward(_walk, target_walk, dt * 3.)
+	var stride := lerpf(lerpf(2.28, 3.48, smoothstep(2., 6.2, speed)), 1.44, _walk)
 	if distance > .00001:
 		var heading := Vector3(travel.x, 0., travel.z) / distance
 		_direction = _direction.lerp(heading, 1. - _weight * exp(-dt * 14.))
@@ -569,7 +580,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_spacing_scale = 1. - .28 * lateral
 	stride *= _gait.stride * (1. - .35 * lateral)
 	_landing_speed = speed
-	_weight = lerpf(_weight, smoothstep(.06, 1.32, speed), 1. - exp(-dt * 18.))
+	_weight = lerpf(_weight, smoothstep(.06, .68, speed), 1. - exp(-dt * 18.))
 	var progress := minf(distance, .95) / stride
 	var previous := _cycle
 	_cycle = fposmod(_cycle + progress, 1.)
@@ -580,7 +591,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var lift := leap.lift if leap else 0.
 	var gait := _weight * (1. - air)
 	var breath := .005 * sin(2.1 * _time) * (1. - gait)
-	var bounce := gait * (1. - .42 * lateral)
+	var bounce := gait * (1. - .42 * lateral) * (1. - .74 * _walk)
 	var rise: float = bounce * (_gait.rise * cos(beat + _gait.phase) - _gait.drop)
 	var brace := sin(PI * clampf(_braking / .31, 0., 1.)) * _pace
 	var shift := sin(_pivot * PI) if _pivot >= 0. else 0.
@@ -588,12 +599,17 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_barrel.rotation.x = .066 * sin(beat - 1.) * bounce + .055 * brace * _direction.z + (leap.pitch if leap else 0.)
 	seat = _barrel.transform * _saddle.transform
 	_pace = lerpf(_pace, smoothstep(1.5, 6.2, speed), 1. - exp(-dt * 6.))
-	var flex: float = .36 * _gait.rise * sin(beat + _gait.phase - .48) * gait
+	var flex: float = .36 * _gait.rise * sin(beat + _gait.phase - .48) * bounce
 	var turn_lean := _bend * gait
 	rider_balance = Vector3(.124 * _pace * _direction.z - .74 * _barrel.rotation.x + flex, -.32 * turn_lean, .65 * turn_lean)
+	var audible := not leap and speed > .2 and distance <= .95
+	var individual := _walk > 0. or _gait_change > 0.
 	for i in _legs.size():
 		var leg := _legs[i]
+		var raised := leg.contact.y > .0001
 		leg.pose(_barrel.transform, _cycle, _weight, leap, stride, _direction, self, incline)
+		if audible and individual and raised and leg.contact.y <= .0001:
+			hoofbeat.emit(false)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + .11 * air
 	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait
@@ -641,7 +657,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		var curl := .066 * sin(wave) + .04 * trail + .075 * air
 		_tendrils[i].rotation = Vector3(curl, .077 * cos(wave) + _bend * .42, 0.)
 	_shade.set_shader_parameter(&"lift", lift + (global_basis * _air_offset).y)
-	if not leap and speed > .2 and distance <= .95:
+	if audible and not individual:
 		for i in _strikes.size():
 			var before := previous - _strikes[i] * last_spacing
 			var change := progress + _strikes[i] * (last_spacing - _spacing_scale)

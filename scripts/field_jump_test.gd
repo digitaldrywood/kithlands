@@ -30,6 +30,14 @@ func _run() -> void:
 		quit(1)
 		return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if OS.get_cmdline_user_args().is_empty() or "--walk-only" in OS.get_cmdline_user_args():
+		for entry in economy.mounts.values():
+			for rate in [30, 60, 120]:
+				for speed in [.72, 1.47, 2.5]:
+					_mounted_walk(entry.model, rate, speed)
+		if "--walk-only" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--conversation-only" in OS.get_cmdline_user_args():
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)
@@ -589,6 +597,66 @@ func _balance(actor: ACTOR, model: String, rate: int) -> void:
 	for tick in rate:
 		saddle.advance(dt, Vector3.ZERO)
 	check(saddle.rider_balance.length() < .002, label + " did not settle")
+
+
+func _mounted_walk(model: String, rate: int, speed: float) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	check(mount.setup(model), model)
+	mount.advance(0., Vector3.ZERO)
+	var soles := {}
+	var previous := {}
+	var feet := {}
+	var sounds := [0, 0]
+	mount.hoofbeat.connect(func(pair: bool): sounds[int(pair)] += 1)
+	for leg in mount._legs:
+		soles[leg] = leg.contact - leg.rest
+	var support := 4
+	var slide := 0.
+	var height := Vector2(INF, -INF)
+	var strikes := 0
+	var dt := 1. / rate
+	for tick in rate * 5:
+		var travel := Vector3.BACK * speed * dt
+		mount.position += travel
+		mount.advance(dt, travel)
+		if tick < rate:
+			sounds.fill(0)
+			continue
+		height = _span(height, mount.seat.origin.y)
+		var down := 0
+		for leg in mount._legs:
+			var point: Vector3 = leg.foot.to_global(soles[leg])
+			if absf(point.y) < .0001:
+				down += 1
+				if previous.has(leg):
+					slide = maxf(slide, point.distance_to(previous[leg]) / dt)
+				elif tick > rate:
+					strikes += 1
+					feet[leg] = true
+				previous[leg] = point
+			else:
+				previous.erase(leg)
+		support = mini(support, down)
+	var label := "%s %d Hz %.2f m/s support %d slide %.4f seat %.3f contacts %d sounds %s" % [model, rate, speed, support, slide, height.y - height.x, strikes, sounds]
+	print(label)
+	check(feet.size() == 4 and slide < .02, label)
+	if speed < 2.:
+		check(support >= 2 and height.y - height.x < .06, label)
+	check(sounds[1] == 0 and absi(sounds[0] - strikes) <= 1, label)
+	var peak := 0.
+	for leg in mount._legs:
+		previous[leg] = leg.foot.to_global(soles[leg])
+	for tick in rate * 4:
+		var travel := Vector3.BACK * (6.67 if tick % rate < rate / 2 else speed) * dt
+		mount.position += travel
+		mount.advance(dt, travel)
+		for leg in mount._legs:
+			var point: Vector3 = leg.foot.to_global(soles[leg])
+			peak = maxf(peak, point.distance_to(previous[leg]) / dt)
+			previous[leg] = point
+	check(peak < 16., label + " gait change peak %.3f m/s" % peak)
+	mount.free()
 
 
 func _span(bounds: Vector2, value: float) -> Vector2:

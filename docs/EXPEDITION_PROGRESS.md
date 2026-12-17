@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Walking in the saddle
+
+All nine mounts used a gallop even at walking speed. A slow stride now has four separate footfalls and a longer planted interval. Releasing Shift blends back into a run. The sound cues follow individual contacts through the transition.
+
+[Measurements](proofs/expedition-mounted-walk-cw1Axx11/contacts.csv) cover level ground at 30, 60 and 120 simulated frames per second. In all 54 steady walks at 0.72 and 1.47 m/s the minimum number of planted feet rose from zero to two. The largest saddle excursion fell from 16.4 cm to 4.3 cm. An additional 27 cases at 2.5 m/s check intermediate gait contacts and sound events. Sound counts cover emitted cues, not speaker output. Each case also switches repeatedly between the sampled pace and 6.67 m/s.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --walk-only` for the gait checks. The full jump suite passed after separating gait changes from quick restarts. The focused suite passed again after the audio change. In Chrome, `node client/e2e/expedition-mount.mjs 21220 --walk --brake` checks the Shift input and shows [Alden walking](proofs/expedition-mounted-walk-cw1Axx11/walk.webp) and [running into a jump](proofs/expedition-mounted-walk-cw1Axx11/jump.webp). Other riders still need visual inspection at walking speed.
+
 ## December 17 · Inspect supplies
 
 The [Bell ash preview](proofs/expedition-supplies-5NiG0DxQ/review.webp) fits all five recipes. [Touch pickup](proofs/expedition-supplies-5NiG0DxQ/touch.webp) shows the item before inspection, the projected bag count and the receipt. Inspection leaves the inventory revision unchanged.

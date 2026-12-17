@@ -290,6 +290,21 @@ try {
   await page.mouse.move(558, 265, { steps: 16 });
   await page.keyboard.down("w");
   try {
+    if (process.argv.includes("--walk")) {
+      await page.keyboard.down("Shift");
+      try {
+        await page.waitForRequest((request) => {
+          if (!request.url().includes("/step?")) return false;
+          const { dx, dz } = request.postDataJSON();
+          return Math.abs(Math.hypot(dx, dz) - 0.22) < 0.001;
+        });
+        await shot("walk-start", 600);
+        await shot("walk-pass", 210);
+        await shot("walk-step", 210);
+      } finally {
+        await page.keyboard.up("Shift");
+      }
+    }
     await shot("side", 380);
     await page.keyboard.press("Space");
     await shot("jump", 495);
