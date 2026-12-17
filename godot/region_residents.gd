@@ -598,7 +598,13 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 	var beat := fmod(t, 4. + entry.phase * .16)
 	var shut := smoothstep(.0, .075, beat) * (1. - smoothstep(.086, .214, beat))
 	var focus := 0.
-	if target.length_squared() < 23. and target.length_squared() > .03:
+	if entry.has("listener"):
+		var face: MeshInstance3D = entry.eyes
+		var sight: Vector3 = entry.listener - face.to_global(face.get_aabb().get_center())
+		var local := face.global_basis.inverse() * sight
+		if local.z > .05:
+			focus = clampf(local.normalized().x * 2., -.88, .88)
+	elif target.length_squared() < 23. and target.length_squared() > .03:
 		var forward := rig.global_basis.z.normalized()
 		var turn := target.normalized()
 		if turn.dot(forward) > -.17:
@@ -608,7 +614,8 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 	var eyes: MeshInstance3D = entry.eyes
 	eyes.set_blend_shape_value(0, shut)
 	var old := eyes.get_blend_shape_value(3) - eyes.get_blend_shape_value(2)
-	var direction := lerpf(old, focus, minf(1., blend * 3.)) * (1. - shut)
+	var response := 1. - pow(1. - blend, 5.) if entry.has("listener") else minf(1., blend * 3.)
+	var direction := lerpf(old, focus, response) * (1. - shut)
 	eyes.set_blend_shape_value(2, maxf(-direction, 0.))
 	eyes.set_blend_shape_value(3, maxf(direction, 0.))
 
@@ -734,6 +741,13 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	entry.attention = attention
 	var listen := smoothstep(0., 1., attention)
 	entry.pause = entry.get("pause", 0.) + dt * listen
+	var pitch := 0.
+	if entry.has("listener"):
+		var eyes: MeshInstance3D = entry.eyes
+		var sight: Vector3 = entry.listener - eyes.to_global(eyes.get_aabb().get_center())
+		diff = entry.listener - entry.home
+		var local := rig.global_basis.inverse() * sight
+		pitch = clampf(-atan2(local.y, maxf(.6, Vector2(local.x, local.z).length())), -.65, .51)
 	var yaw := atan2(diff.x, diff.z) if distance < 66. or speaking else .46 * sin(.57 * t)
 	var offset := angle_difference(rig.rotation.y, yaw) if diff.x * diff.x + diff.z * diff.z > .06 else 0.
 	var grounded := not body.has_node("Tail")
@@ -756,6 +770,14 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	body.rotation.y += look * .36 * focus
 	var head: Node3D = body.get_node("Cowl")
 	head.rotation.y = lerp_angle(head.rotation.y, look - body.rotation.y, focus)
+	if entry.has("listener") or entry.has("inclination"):
+		var previous := float(entry.get("inclination", 0.))
+		var inclination := move_toward(previous, lerpf(previous, pitch, 1. - exp(-dt * 8.)), 3.6 * dt)
+		head.rotation.x = lerp_angle(head.rotation.x, inclination - body.rotation.x, listen)
+		if listen > 0.:
+			entry.inclination = inclination
+		else:
+			entry.erase("inclination")
 	if not grounded:
 		_swim_turn(entry, entry.rate, dt)
 		return

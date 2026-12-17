@@ -1578,6 +1578,8 @@ func _follow_party(dt: float) -> void:
 				visitors.append(region.residents.visitor_bounds(ally.position))
 				if ally.mount:
 					ally.mount.append_footprint(visitors)
+		if council.speaker and actor.bones:
+			council.speaker.listener = actor.bones.face_position()
 		region.follow(center, visitors)
 		frontier.follow(center, visitors)
 		wilderness.follow(center, visitors)

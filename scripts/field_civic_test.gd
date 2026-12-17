@@ -92,6 +92,7 @@ func _inspect(id: String, role: String) -> void:
 	check(hand.get_blend_shape_value(0) < .01 and hand.basis.is_equal_approx(Basis.IDENTITY), label + " wave stuck")
 	for hz in [30, 60, 120]:
 		_conversation(person, label, hz)
+		_eye_contact(person, label, hz)
 	if role == "Courier":
 		var item: MeshInstance3D = person.prop
 		var scroll := item.mesh
@@ -104,6 +105,41 @@ func _inspect(id: String, role: String) -> void:
 		if id in ["alden", "fenn"]:
 			for hz in [30, 60, 120]:
 				_courier_route(person, id, hz)
+
+
+func _eye_contact(person: Dictionary, label: String, hz: int) -> void:
+	var eyes: MeshInstance3D = person.eyes
+	var head: Node3D = eyes.get_parent()
+	var dt := 1. / hz
+	var camera_center := Vector3(-1., 0., 2.)
+	var visitor := Vector3(.8, 0., 2.)
+	var peak := 0.
+	var error := 0.
+	var travel := 0.
+	var face_y := eyes.to_global(eyes.get_aabb().get_center()).y
+	person.speaking = true
+	for i in 3 * hz:
+		var t := i * dt
+		if i < 2 * hz:
+			person.listener = visitor + Vector3.UP * (face_y + (1.25 if i < hz else -.65))
+		elif i == 2 * hz:
+			person.erase("speaking")
+			person.erase("listener")
+		var last := head.rotation.x
+		residents._glance(person, camera_center, .8, 1. - exp(-5. * dt))
+		residents._receive(person, camera_center, t, dt)
+		if i < 2 * hz:
+			peak = maxf(peak, eyes.get_blend_shape_value(3))
+			if i > 0:
+				travel = maxf(travel, absf(angle_difference(last, head.rotation.x)) / dt)
+		if i == hz - 1 or i == 2 * hz - 1:
+			var aim: Vector3 = person.listener - eyes.to_global(eyes.get_aabb().get_center())
+			error = maxf(error, head.global_basis.z.angle_to(aim))
+			check(eyes.get_blend_shape_value(2) + eyes.get_blend_shape_value(3) < .23, label + " lingering glance")
+	var result := "%s %d Hz aim %.4f eye %.4f speed %.4f" % [label, hz, error, peak, travel]
+	print(result)
+	check(error < .15 and peak > .22 and travel < 7., result)
+	check(not person.has("inclination"), label + " retained nod")
 
 
 func _conversation(person: Dictionary, label: String, hz: int) -> void:

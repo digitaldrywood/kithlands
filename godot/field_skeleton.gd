@@ -376,6 +376,12 @@ func _bone(label: String, rest: Transform3D, parent: String) -> int:
 	return index
 
 
+func face_position() -> Vector3:
+	if _eyes:
+		return _eyes.to_global(_eyes.get_aabb().get_center())
+	return to_global(get_bone_global_pose(_ids.Cowl).origin)
+
+
 func _register(node: Node3D, parent: String = "") -> void:
 	var index := _bone(node.name, node.transform, parent)
 	var link := BoneAttachment3D.new()

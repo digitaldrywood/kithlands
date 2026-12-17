@@ -12,6 +12,7 @@ const bridgeJump = process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
 const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
+const conversation = process.env.FIELD_CONVERSATION === "1";
 const glass = process.env.FIELD_GLASS === "1";
 const geology = process.env.FIELD_GEOLOGY === "1" || sweep;
 const orbit = process.env.FIELD_ORBIT === "1";
@@ -134,7 +135,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-climb\d+|-descend\d+|-(?:glasshouse|dispensary)-(?:entry|roof)|-atoll|-square\d+|-sweep\d+|-caldera|-basalt|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-climb\d+|-descend\d+|-(?:glasshouse|dispensary)-(?:entry|roof)|-atoll|-speaker\d+|-square\d+|-sweep\d+|-caldera|-basalt|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -157,6 +158,7 @@ async function capture(dir) {
         "/?benchmark=1" +
         (patrolSites ? "&patrol_sites=1" : "") +
         (air ? "&air=1" : "") +
+        (conversation ? "&conversation=1" : "") +
         (glass ? "&glass=1" : "") +
         (geology ? "&geology=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
@@ -220,6 +222,7 @@ async function capture(dir) {
             : garden
               ? 8
               : (bridgeJump ? 26 : orbit ? 12 : 4) +
+                (conversation ? 18 : 0) +
                 (glass ? 4 : 0) +
                 (geology ? 3 : 0) +
                 (sweep ? 16 : 0) +

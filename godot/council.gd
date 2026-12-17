@@ -414,6 +414,7 @@ func handle_escape() -> void:
 					break
 		sheet.face.texture = null
 		speaker.erase("speaking")
+		speaker.erase("listener")
 		speaker = {}
 		host.clear()
 		hide()

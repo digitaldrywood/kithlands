@@ -107,6 +107,7 @@ func _tour() -> void:
 	var bound := OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
+	var conversation := OS.get_environment("FIELD_CONVERSATION") == "1"
 	var glass := OS.get_environment("FIELD_GLASS") == "1"
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
 	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep
@@ -128,6 +129,7 @@ func _tour() -> void:
 		bound = "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		square = "square=1" in flags
+		conversation = "conversation=1" in flags
 		glass = "glass=1" in flags
 		sweep = "reef_sweep=1" in flags
 		geology = "geology=1" in flags or sweep
@@ -241,6 +243,8 @@ func _tour() -> void:
 			await _window(place + "-clean", 1600)
 			if OS.get_environment("FIELD_SEDIMENT") == "1":
 				await _sediment_study(place, landmark)
+			if conversation:
+				await _conversation_study(place)
 			if glass and place == "fenn":
 				await _glass_study(landmark)
 			if geology:
@@ -549,6 +553,44 @@ func _capture_motion(label: String, sample: Dictionary) -> void:
 	if not OS.has_feature("web") and OS.get_environment("PROFILE_OUT"):
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(OS.get_environment("PROFILE_OUT") + "-" + label + ".png")
+
+
+func _conversation_study(place: String) -> void:
+	var residents = game.region.residents
+	var hosts: Array = residents.locals.filter(func(a): return a.get("origin") == place and a.has("talk_site") and not a.has("guide"))
+	if hosts.is_empty():
+		_failed = true
+		push_error("Missing speaker in " + place)
+		return
+	var host: Dictionary = hosts.front()
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var rig: Node3D = host.rig
+	var eyes: MeshInstance3D = host.eyes
+	rig.show()
+	var ahead := rig.global_basis.z.normalized()
+	var right := rig.global_basis.x.normalized()
+	var visitor := rig.global_position + ahead * 2. + right * .69
+	residents._ground(host, visitor)
+	var center := eyes.to_global(eyes.get_aabb().get_center())
+	host.speaking = true
+	for frame in range(-40, 81):
+		var clock := 6. + frame / 60.
+		host.listener = Vector3(visitor.x, center.y + (1.22 if frame >= 0 and frame < 40 else -.58), visitor.z)
+		residents._glance(host, visitor, clock, 1. - exp(-5. / 60.))
+		residents._receive(host, visitor, clock, 1. / 60.)
+		if frame == -12:
+			center = eyes.to_global(eyes.get_aabb().get_center())
+			camera.position = center + ahead * 1.24 - right * .37
+			camera.look_at(center - Vector3.UP * .08)
+		await RenderingServer.frame_post_draw
+		if frame >= 0 and frame % 10 == 0:
+			_capture_motion(place + "-speaker%02d" % frame, {"frame": frame, "site": host.talk_site})
+	host.erase("listener")
+	host.erase("speaking")
+	if OS.has_feature("web"):
+		await get_tree().create_timer(.6).timeout
+	camera.transform = original
 
 
 func _square_study() -> void:

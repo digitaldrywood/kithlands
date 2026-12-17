@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Eye contact
+
+A resident speaking to the party now follows the current leader’s face. The eyes lead and recenter as the head turns. The neck compensates for the resident’s proportions, including Brin’s shorter build. Ending dialogue or entering combat releases the gaze. This applies to world characters linked to a conversation. The portrait keeps its own animation and motion preference.
+
+[Measurements](proofs/expedition-listeners-iwaYL2FY/gaze.csv) from field_civic_test.gd cover nine ancestries, six roles and 30, 60 and 120 Hz. The visitor stood 2 metres ahead and 0.8 metres to the side. The target moved from 1.25 metres above the resident’s eyes to 0.65 metres below while the camera target stayed on the other side. The largest head direction error at the ends of those two holds was 0.0612 radians (3.5 degrees). The highest measured pitch speed during tracking was 3.6 radians per second. The eye column records the peak blend weight. Field dialogue tests raised a hero rig by 1.25 metres and checked that the speaker looked up, then stopped tracking on combat or farewell.
+
+For the browser study, export with FIELD_PROFILE=1 and run expedition-benchmark.mjs with FIELD_CONVERSATION=1. The controlled visitor changes height at frames 0 and 40. Read the [Glasshouse Hollow](proofs/expedition-listeners-iwaYL2FY/fenn.webp) and [Ashfall Orchard](proofs/expedition-listeners-iwaYL2FY/rook.webp) stills from left to right, ten simulation ticks apart. Inspected both sequences and [the two regions with and without the HUD](proofs/expedition-listeners-iwaYL2FY/regions.webp). These are scripted poses. On regular build 21196, expedition-council.mjs --homecoming reopened the Rook reward with a mouse and the Fenn reward with touch emulation. These object interactions check the dialogue fallback. Native visual review and ordinary play with an actual mount remain open.
+
 ## December 17 · Quest captions
 
 [Sela’s prompt](proofs/expedition-tracker-X48LQyrF/sela.webp) used to run through the field guide beneath the quest tracker. World signs now reserve the same area as cast warnings, including the expanded guide and HUD scale. If only the gold marker fits, it remains clickable. The regular browser export passed expedition-council.mjs for Fenn with --homecoming both with --keyboard and with [touch emulation](proofs/expedition-tracker-X48LQyrF/touch.webp) at 1280 × 720. Both reopened the reward after dismissal. Headless field_sign_test.gd, field_reticle_test.gd and field_quest_hosts_test.gd passed, including 13 hosts with offers, active quests and completed objectives.
@@ -11,6 +19,8 @@ The Glasshouse and Dispensary used the cliff texture across the entire building.
 With FIELD_PROFILE=1 at export and FIELD_GLASS=1 in expedition-benchmark.mjs, headless Chrome recorded the four angles and [both regions with and without HUD](proofs/expedition-glass-3YsmQ2Vb/regions.webp). Draw calls held at 118, 106, 50 and 53 for the close views. Across all eight views the final median was 16.6–16.8 ms and p95 was 18.1–18.8 ms. First frame took 10,933 ms versus 8,693 ms before and the Fenn transition took 3,344 ms versus 2,109 ms. Repeating in reverse order with fresh browser profiles gave 8,329 ms and 2,076 ms with the change versus 8,349 ms and 2,023 ms without it. The earlier slowdown did not repeat. Native visual review remains open. The regular export decoded 46 scenes and 1,620 surfaces and passed the Fenn keyboard test for reopening the reward after reload. Headless field_exterior_test.gd checked all 27 roofs and material assignment. The full Go suite passed for starter rewards at 4161cebc.
 
 ## December 17 · The Vale ferry
+
+The full make test run at b8aa39ff passed, including 908.787 seconds in cmd/mill_preview.
 
 On seed 2048, Alden left the starter story with 10 gold. Two flax at the market cost 14. Completing Elin’s first patrol funded the purchase. The solo route continued through the workbench, Tess’s first reward, the watch patrol, both roosts and local turn-in. Six reloads preserved progress. Both crossings were free. At the end Alden was level 5 with 53 gold after 18 encounters, 1,190 metres walked and no downs.
 
