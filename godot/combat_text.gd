@@ -117,6 +117,8 @@ func _slot(point: Vector2, room: Vector2, game, unit: float) -> Vector2:
 	var marker := preload("res://field_reticle.gd").marker_rect(game)
 	if marker.has_area():
 		forbidden.append(marker.grow(8 * unit))
+	for mark in preload("res://field_reticle.gd").cast_marks(game):
+		forbidden.append(mark.box.grow(6 * unit))
 	for item in active:
 		forbidden.append(item.box)
 	for dx in [0, -1, 1]:

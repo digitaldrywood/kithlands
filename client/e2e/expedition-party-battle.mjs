@@ -81,6 +81,15 @@ if (enemyAim) {
   state.Foes.find((e) => e.id === "lock_captain").Timer = 3;
   writeFileSync(save, JSON.stringify(state));
 }
+const splitCast = process.argv.includes("--split-cast");
+if (splitCast) {
+  assert(!lane && !hybrids && !court && !detour && !reckoning);
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.Profiles.rook.boss.moves = ["spark"];
+  state.Cooldowns.spark = 2.5;
+  state.Foes.find((e) => e.id === "lock_captain").Threat[0] = 500;
+  writeFileSync(save, JSON.stringify(state));
+}
 const splitThreat = process.argv.includes("--split-threat");
 if (splitThreat) {
   assert(!court && !detour && !reckoning);
@@ -258,6 +267,7 @@ try {
       caster: f.caster,
       striker: striker.hero_id,
       channel: striker.tactic.channel?.cast,
+      castTarget: striker.tactic.cast_target,
       leader: f.leader,
       active: striker.tactic.active,
       priority: striker.priority,
@@ -337,6 +347,7 @@ try {
       last.counter !== entry.counter ||
       last.cast !== entry.cast ||
       last.channel !== entry.channel ||
+      last.castTarget !== entry.castTarget ||
       last.focus !== entry.focus ||
       last.active !== entry.active
     ) {
@@ -778,6 +789,27 @@ try {
     await lead(0);
     assert.deepEqual(errors, []);
     console.log("PASS · Scrip struck the tank while the healer led");
+  } else if (splitCast) {
+    const casting = await waitFor((f) => !!f.channel);
+    assert.equal(casting.castTarget, "lock_captain");
+    assert.equal(casting.focus, "lock_scribe");
+    await page.waitForTimeout(180);
+    await shot("split");
+    const impact = await waitFor((f) =>
+      f.hits.some(([actor, kind]) => actor === "1" && kind === "spark"),
+    );
+    assert.equal(impact.castTarget, undefined);
+    assert.equal(impact.focus, casting.focus);
+    assert(
+      impact.hits.some(
+        ([actor, kind, target]) =>
+          actor === "1" && kind === "spark" && target === casting.castTarget,
+      ),
+    );
+    await page.waitForTimeout(180);
+    await shot("resolved");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Rook struck the marked enemy without changing focus");
   } else if (splitThreat) {
     await strike(0, "lock_scribe", "boss");
     await shot("secured");
@@ -1089,6 +1121,8 @@ try {
     assert.equal(ordered.leader, 0);
     assert.equal(ordered.caster, ordered.striker);
     assert.equal(transferred.channel, ordered.cast);
+    assert.equal(ordered.castTarget, "lock_scribe");
+    assert.equal(transferred.castTarget, ordered.castTarget);
     assert.equal(transferred.caster, undefined);
     const resolved = await waitFor((f) => !f.channel);
     const impacts = resolved.hits.filter(

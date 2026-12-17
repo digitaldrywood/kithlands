@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Casting at a second enemy
+
+Companions face their own spell target. When that enemy differs from the selection, a small blue pointer shows the caster, spell icon and progress. The gold brackets stay on the selected enemy. The pointer clears at release or when the target dies, retreats or loses line of sight. It is omitted if no label fits beside the enemy. Damage numbers reserve space for the pointer label.
+
+In [desktop Chrome](proofs/expedition-cast-target-PdPZwpJG/1236.webp) and [touch emulation](proofs/expedition-cast-target-PdPZwpJG/1237.webp), Rook cast Wildfire at Scrip while Alden kept the Ink moth selected. The server confirmed the hit against Scrip and cleared the cast target. The [manual handoff](proofs/expedition-cast-target-PdPZwpJG/handoff.webp) kept the spell on the Ink moth after Mira took control. Reproduce with `node client/e2e/expedition-party-battle.mjs PORT --split-cast`, then add `--touch` or replace `--split-cast` with `--channel`.
+
+Headless checks covered labels at three screen sizes, Oathkeeper facing through release, recovery, missing targets, blocked sight, expired casts, non-hostile skills and changing orders during a cast. Native and physical touch review remain open.
+
 ## December 17 · Safe damage priorities
 
 A damage companion with threat protection enabled now checks the next eligible enemy when a preferred strike would pull aggro. For example, if Lowest health % picks a nearly dead enemy that the tank has yet to engage, the companion can cast on a safer wounded enemy or the current target. Leader’s target keeps the companion on the selected enemy. If every option is unsafe, the companion holds the cast and spends no mana.

@@ -604,7 +604,7 @@ fantasy RPG mechanics.
 Include:
 
 - [x] Automatic engagement within appropriate range
-- [x] Clear enemy targeting
+- [x] Clear enemy targeting. [Show a companion casting at a second enemy](EXPEDITION_PROGRESS.md#december-17--casting-at-a-second-enemy) without changing the player's selection.
 - [x] Target selection indicators
 - [x] Intelligent movement into attack range
 - [x] Visible movement paths

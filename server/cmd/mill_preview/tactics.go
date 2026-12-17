@@ -23,6 +23,7 @@ type supportCast struct {
 	Owner, ID, Target string
 }
 type tacticCard struct {
+	CastTarget     string   `json:"cast_target,omitempty"`
 	TargetOverride string   `json:"target_override,omitempty"`
 	Options        []string `json:"options"`
 	profilePair
@@ -137,8 +138,18 @@ func (f *fieldSession) tacticCard(i int) tacticCard {
 	if e := f.priorityTarget(i, f.foe(f.Target)); e != nil && e.Chasing {
 		c.Threat = f.threatPercent(i, e, 0)
 	}
+	var skill, target string
+	var manual bool
 	if cast := f.Support[i]; cast.Remaining > 0 && cast.Owner == f.Lineup[i] {
 		c.Channel = &cast.fieldCast
+		skill, target, manual = cast.ID, cast.Target, cast.Manual
+	} else if f.Casting.Remaining > 0 && f.gathering == "" && f.manualCaster() == i {
+		skill, target, manual = f.CastID, f.CastTarget, true
+	}
+	if target != "" && f.Progress.HP[i] > 0 && f.tacticSkill(skill).Range > 0 {
+		if e := f.foe(target); e != nil && (manual || e.Chasing) && f.mesh.clear(f.Members[i], e.point) {
+			c.CastTarget = e.ID
+		}
 	}
 	return c
 }

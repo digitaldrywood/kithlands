@@ -472,6 +472,8 @@ Open **Party orders** with **T**. Select a portrait to inspect a companion. **En
 4. Use **Save burst** to reserve offensive specials for bosses while allowing defensive skills, heals and interrupts. **Boss only** saves all specials, including heals. **Hold** leaves every special for manual use. Ordinary attacks and basic aid are separate. Save the profile. Use **Copy Normal** or **Copy Boss** to start from the other profile. **Undo copy** restores your draft. Only Save changes the selected profile. Prepare both sets before entering a dangerous area.
 5. Press **F1**, **F2** or **F3** or select a party frame to take control. The **YOU** badge moves to the controlled hero. A hero without an earlier choice resumes Auto when released. An explicit preset or pinned choice is respected. A cast already paid for stays with its caster. Inspect the hero's frame for their decision and threat. On touch, hold the frame to inspect.
 
+Your selected enemy keeps the gold brackets. When a companion casts at a different enemy, a blue pointer shows who’s casting, the spell icon and its progress. You can switch leaders during the cast without changing where it lands.
+
 ### Try a healer handoff
 
 In the [practice camp](EXPEDITION_DELIVERY.md), leave Alden in charge and open **T → Mira → Edit Normal**. Try [this setup](proofs/expedition-party/mira-normal-8cc44049.webp). Set **Heal below** to 60%, **Keep mana** to 40 MP and **Threat cap** to 75%. Turn on **Deal damage** and **Avoid aggro**, select **Save burst**, then **Save Normal**. Select **Use profile** if a target override is pinned. For a more cautious boss plan, edit Boss separately, raise the healing threshold and switch off damage. Save and enable **Auto for all** from Alden’s portrait.

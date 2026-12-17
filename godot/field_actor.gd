@@ -45,6 +45,7 @@ const LUNGE_PEAK := .69
 const ENEMY_ATTACK_RATE := 2.7
 const WOLF_TURN_RATE := 7.2
 var _strike_aim := Vector3.INF
+var spell_recipient: Node3D
 var _recovering_bite := false
 var attack := 0.0
 var recoil := 0.0
@@ -278,6 +279,14 @@ func _show_phase(stage: int) -> void:
 		piece.visible = piece.get_meta("stage", 1) == stage
 
 
+static func party_focus(member: Dictionary, enemies: Dictionary, fallback: Variant) -> Variant:
+	var id: String = member.get("tactic", {}).get("cast_target", "")
+	var recipient: Dictionary = enemies.get(id, {})
+	if recipient.get("hp", 0) > 0:
+		return Vector3(recipient.x, 0., recipient.z)
+	return fallback
+
+
 static func enemy_focus(info: Dictionary, party: Array) -> Variant:
 	if info.get("cast", "") and info.has("aoe_x") and info.has("aoe_z"):
 		return Vector3(info.aoe_x, 0., info.aoe_z)
@@ -297,6 +306,7 @@ func strike_at(at: Vector3) -> void:
 
 
 func _finish_strike() -> void:
+	spell_recipient = null
 	if _strike_aim.is_finite():
 		_strike_aim = Vector3.INF
 		melee_contact.emit(Vector3.INF)
@@ -609,6 +619,8 @@ func _process(dt: float) -> void:
 	# last walking bearing through arrival, until the pivot catches up.
 	if _strike_aim.is_finite():
 		direction = _strike_aim - position
+	elif attack > 0. and is_instance_valid(spell_recipient):
+		direction = spell_recipient.global_position - global_position
 	direction.y = 0.
 	var walking := not hostile and not down and not facing_target and not working
 	if walking and direction.length_squared() <= .0009:
@@ -731,6 +743,7 @@ func _process(dt: float) -> void:
 		if bones.support.released:
 			mend_release.emit(weave.origin, weave.tone)
 		if contact:
+			spell_recipient = null
 			spell_release.emit(weave.origin, weave.tone)
 	elif weave:
 		weave.clear()

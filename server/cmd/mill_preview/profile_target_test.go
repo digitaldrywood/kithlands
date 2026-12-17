@@ -60,11 +60,76 @@ func TestProfileTargetPreservesCast(t *testing.T) {
 		t.Fatal("failed to start on wounded enemy", queued)
 	}
 	mana := f.Mana[striker]
+	check := func(want string) {
+		t.Helper()
+		v := f.frame(false)
+		if v.Target != focus.ID || v.Party[striker].Tactic.CastTarget != want {
+			t.Fatal("wrong automated cast target", v.Target, v.Party[striker].Tactic.CastTarget, want)
+		}
+	}
+	check(other.ID)
 	f.command(fieldOrder{Mode: "focus", Hero: f.Lineup[striker]})
 	f.handoff(striker)
+	check(other.ID)
 	f.assist(queued.Remaining+.01, focus)
+	check("")
 	if f.Mana[striker] != mana || f.Support[striker].Remaining > 0 || other.HP >= 400 || f.Target != focus.ID {
 		t.Fatal("order redirected or repaid a channel", other.HP, focus.HP, f.Mana[striker])
+	}
+}
+
+func TestProfileCastTarget(t *testing.T) {
+	f, enemy := profileParty(t)
+	enemy.Chasing = false
+	f.cast("spark")
+	f.selectTarget("clear")
+	check := func(want string) {
+		t.Helper()
+		v := f.frame(false)
+		if v.Target != "" || v.Party[striker].Tactic.CastTarget != want || v.Party[tank].Tactic.CastTarget != "" || v.Party[healer].Tactic.CastTarget != "" {
+			t.Fatal("wrong manual cast target", v.Target, v.Party[striker].Tactic.CastTarget, want)
+		}
+	}
+	check(enemy.ID)
+	f.handoff(healer)
+	if !f.Support[striker].Manual || f.Casting.Remaining > 0 {
+		t.Fatal("manual cast did not transfer")
+	}
+	check(enemy.ID)
+	enemy.Returning = true
+	check("")
+	enemy.Returning = false
+	enemy.HP = 0
+	check("")
+	enemy.HP = 900
+	f.Support[striker].Remaining = 0
+	check("")
+}
+
+func TestProfileCastTargetVisibility(t *testing.T) {
+	f, enemy := profileParty(t)
+	cast := supportCast{fieldCast: fieldCast{"Casting", 1, 1}, Owner: f.Lineup[striker], ID: "spark", Target: enemy.ID}
+	f.Support[striker] = cast
+	f.Support[healer] = supportCast{fieldCast: cast.fieldCast, Owner: f.Lineup[healer], ID: "mend", Target: enemy.ID}
+	f.Support[tank] = supportCast{fieldCast: cast.fieldCast, Owner: f.Lineup[tank], ID: "guard", Target: enemy.ID}
+	if f.tacticCard(striker).CastTarget != enemy.ID || f.tacticCard(healer).CastTarget != "" || f.tacticCard(tank).CastTarget != "" {
+		t.Fatal("expected only the hostile cast to show a target")
+	}
+	enemy.Chasing = false
+	if f.tacticCard(striker).CastTarget != "" {
+		t.Fatal("automated cast retained disengaged enemy")
+	}
+	enemy.Chasing = true
+	at := enemy.point
+	f.mesh = makeMesh([]fieldRect{{at, 12, 12}}, []fieldRect{{at.add(point{2, 0}), 1, 4}})
+	f.Members[striker] = at.add(point{4, 0})
+	if f.tacticCard(striker).CastTarget != "" {
+		t.Fatal("cast revealed an enemy behind a wall")
+	}
+	f.Members[striker] = at
+	f.Progress.HP[striker] = 0
+	if f.tacticCard(striker).CastTarget != "" {
+		t.Fatal("fallen companion kept a cast target")
 	}
 }
 

@@ -152,10 +152,16 @@ func _check_origin(bones: Skeleton3D, prop: MeshInstance3D, point: Vector3, buil
 
 
 func _check_handoff(a: Node3D, build: String) -> void:
+	var recipient := Node3D.new()
+	root.add_child(recipient)
+	recipient.position = a.position + Vector3.BACK * 3.
+	a.facing_target = true
+	a.aim = a.position + Vector3.RIGHT * 4.
 	var releases: Array[Vector3] = []
 	var contacts: Array[Vector3] = []
 	var cast := func(at: Vector3, _tint: Color):
 		releases.append(at)
+		check(a.basis.z.normalized().dot(a.position.direction_to(recipient.position)) > .98, build + " turned away before release")
 		_check_origin(a.bones, a.attire.relics.harness._left, at, build)
 	var strike := func(at: Vector3): contacts.append(at)
 	a.spell_release.connect(cast)
@@ -165,12 +171,18 @@ func _check_handoff(a: Node3D, build: String) -> void:
 		contacts.clear()
 		check(a.casts("attack", shot) == (shot != ""), build + " attack mode")
 		a.gesture("attack", shot)
+		if shot:
+			a.rotation.y = 0.
+			a.spell_recipient = recipient
 		for frame in 30:
 			a._process(1. / 24.)
 		if shot:
 			check(releases.size() == 1 and contacts.is_empty(), build + " ranged attack")
 		else:
 			check(releases.is_empty() and contacts.size() == 1, build + " melee fallback")
+		check(a.spell_recipient == null and a.basis.z.x > .98, build + " did not recover focus")
+	recipient.free()
+	a.facing_target = false
 	a.spell_release.disconnect(cast)
 	a.melee_contact.disconnect(strike)
 

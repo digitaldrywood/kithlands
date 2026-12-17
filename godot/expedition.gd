@@ -980,8 +980,8 @@ func receive(data: Dictionary) -> void:
 				focus = Actor.enemy_focus(entity, data.party)
 				if focus == null and not data.combat and dist < 2.6:
 					focus = hero
-			elif data.combat:
-				focus = enemy_focus
+			else:
+				focus = Actor.party_focus(entity, nearby, enemy_focus if data.combat else null)
 			actors[entity.id].update(entity, selected, dist, focus, selected and not hostile and link.sent_movement)
 			if not hostile:
 				var ride: Dictionary = data.get("mount", {})
@@ -1286,6 +1286,7 @@ func play_event(hit: Dictionary) -> void:
 			source.mend_release.connect(launch, CONNECT_ONE_SHOT)
 			return
 		if target.hostile and hit.amount > 0 and source.attack == 1.:
+			source.spell_recipient = target
 			source.spell_release.connect(launch, CONNECT_ONE_SHOT)
 			return
 	# Casters above release from their animated hand. A creature's shot

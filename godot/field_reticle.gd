@@ -12,12 +12,16 @@ const SCARLET := Color("ee4930")
 
 
 func _process(_delta: float) -> void:
-	visible = hud.sheet.visible and (not hud.foe.is_empty() or hud.info.get("combat", false))
+	visible = hud.sheet.visible and (
+		not hud.foe.is_empty() or hud.info.get("combat", false) or hud.info.has("caster")
+	)
 	if visible:
 		queue_redraw()
 
 
 func _draw() -> void:
+	for mark in cast_marks(game):
+		_draw_cast(mark)
 	if hud.danger != 2 and hud.info.get("combat"):
 		_exposure()
 	var enemy = game.actors.get(hud.foe.get("id", ""))
@@ -181,6 +185,82 @@ static func marker_rect(scene) -> Rect2:
 	if area.end.y > chest.y - 12. or not Rect2(Vector2(4, 8), edge - Vector2(8, 124)).encloses(area):
 		return Rect2()
 	return Rect2(area.position * unit, area.size * unit)
+
+
+static func cast_marks(scene) -> Array[Dictionary]:
+	var marks: Array[Dictionary] = []
+	var overlay = scene.hud
+	var info: Dictionary = overlay.get("info", {})
+	var view: Camera3D = scene.camera
+	var reserved: Array[Rect2] = []
+	for member in info.get("party", []):
+		var plan: Dictionary = member.get("tactic", {})
+		var id: String = plan.get("cast_target", "")
+		if not id or id == info.get("target") or member.hp <= 0:
+			continue
+		var spell: Dictionary = plan.get("channel", info if info.get("caster") == member.hero_id else {})
+		var enemy = scene.actors.get(id)
+		if not enemy or enemy.down or not enemy.visible or spell.get("remaining", 0.) <= overlay.age or spell.get("duration", 0.) <= 0.:
+			continue
+		var at: Vector3 = enemy.global_position + Vector3.UP * enemy.anchor_height * .69
+		if view.is_position_behind(at):
+			continue
+		var unit: float = overlay.sheet.scale.x
+		var point := view.unproject_position(at) / unit
+		var screen := Rect2(Vector2.ZERO, overlay.sheet.size).grow(-8.).grow_side(SIDE_BOTTOM, -108.)
+		if not screen.has_point(point):
+			continue
+		if reserved.is_empty():
+			reserved.append(Rect2(0., 0., 306., guide_edge(overlay) + 8.))
+			reserved.append(Rect2(screen.end.x - 246., 0., 254., 245.))
+			reserved.append(overlay.target.get_rect().merge(overlay.pursue.get_rect()).grow(8.).grow_side(SIDE_BOTTOM, 90.))
+			var plaque := marker_rect(scene)
+			if plaque.has_area():
+				reserved.append(Rect2(plaque.position / unit, plaque.size / unit).grow(6.))
+			for actor in scene.actors.values():
+				var tag: Label3D = actor.badge
+				if tag.is_visible_in_tree() and tag.text:
+					var box := preload("res://field_sign.gd").caption_bounds(view, tag)
+					reserved.append(Rect2(box.position / unit, box.size / unit).grow(4.))
+		var side := -1. if point.x < screen.get_center().x else 1.
+		var size := Vector2(100, 34) * minf(1., 1.4 / unit)
+		for shift in [Vector2(side, -.5), Vector2(-side, -.5), Vector2(side, .5), Vector2(-side, .5), Vector2(0, -1.5)]:
+			var pos: Vector2 = point + shift * Vector2(size.x, size.y * 1.8)
+			var area := Rect2(pos.round() - size * .5, size)
+			if not screen.encloses(area) or reserved.any(func(rect: Rect2): return rect.intersects(area)):
+				continue
+			reserved.append(area.grow(5.))
+			marks.append({"box": Rect2(area.position * unit, area.size * unit), "point": point * unit,
+				"name": member.name, "spell": spell.get("cast", ""), "progress": 1. - (spell.remaining - overlay.age) / spell.duration})
+			break
+	return marks
+
+
+func _draw_cast(mark: Dictionary) -> void:
+	var box: Rect2 = mark.box
+	var unit := box.size.x / 100.
+	var tip: Vector2 = mark.point
+	var edge := Color("93edfc")
+	var origin := box.get_center()
+	var axis := origin.direction_to(tip)
+	tip -= axis * 10. * unit
+	draw_line(origin, tip, INK, 4. * unit, true)
+	draw_line(origin, tip, edge, 1.5 * unit, true)
+	Frames.roundel(self, tip, 4. * unit, INK)
+	Frames.roundel(self, tip, 2.5 * unit, edge)
+	draw_set_transform(box.position, 0., Vector2.ONE * unit)
+	hud.panels.draw(self, Rect2(0, 0, 100, 34), edge, Color("102436"), 6)
+	var inset := 7.
+	for skill in hud.skills:
+		if skill.name == mark.spell and hud.ICONS.has(skill.icon):
+			draw_texture_rect(hud.ICONS[skill.icon], Rect2(5, 4, 26, 26), false)
+			inset = 34.
+			break
+	var width := 93. - inset
+	draw_rect(Rect2(inset, 24, width, 4), Color("36546a"))
+	draw_rect(Rect2(inset, 24, width * clampf(mark.progress, 0., 1.), 4), edge)
+	draw_string(hud.font, Vector2(inset, 19), mark.name, HORIZONTAL_ALIGNMENT_CENTER, width, 15, Color.WHITE)
+	draw_set_transform(Vector2.ZERO)
 
 
 static func health_percent(hp: int, maximum: int) -> int:

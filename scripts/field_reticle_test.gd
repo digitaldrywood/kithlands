@@ -67,6 +67,43 @@ func _run() -> void:
 		hud.sheet.size = Vector2(size) / unit
 		var head := camera.unproject_position(Vector3.UP * selected.anchor_height)
 		var marker := Focus.marker_rect(scene)
+		var caster := {"name": "Rook", "hero_id": "rook", "hp": 70, "tactic": {"cast_target": "b", "channel": {"duration": 1., "remaining": .8}}}
+		hud.age = .2
+		hud.info.target = "a"
+		hud.info.party = [caster]
+		neighbor.position.x = -1.9
+		var marks := Focus.cast_marks(scene)
+		check(marks.size() == 1, "missing split target at " + str(size))
+		if marks:
+			var badge: Rect2 = marks[0].box
+			check(not badge.intersects(marker) and is_equal_approx(marks[0].progress, .4), "split target label")
+			var room := Vector2(60., 38.) * unit
+			var pos := numbers._slot(badge.get_center(), room, scene, unit)
+			check(pos.is_finite() and not Rect2(pos, room).intersects(badge), "damage obscured caster")
+		var fallback := Vector3(4., 0., 1.)
+		var other := {"b": {"x": -2., "z": 3., "hp": 1}}
+		var actor := preload("res://field_actor.gd")
+		check(actor.party_focus(caster, other, fallback) == Vector3(-2., 0., 3.), "caster faces selection")
+		other.b.hp = 0
+		check(actor.party_focus(caster, other, fallback) == fallback, "dead cast target")
+		hud.info.target = "b"
+		check(Focus.cast_marks(scene).is_empty(), "duplicate on selection")
+		hud.info.target = "a"
+		neighbor.down = true
+		check(Focus.cast_marks(scene).is_empty(), "lingering after death")
+		neighbor.down = false
+		hud.age = .81
+		check(Focus.cast_marks(scene).is_empty(), "expired cast")
+		hud.age = .2
+		hud.info.caster = "rook"
+		hud.info.remaining = .7
+		hud.info.duration = 1.
+		caster.tactic.erase("channel")
+		check(Focus.cast_marks(scene).size() == 1, "manual cast")
+		neighbor.position.z = 12.
+		check(Focus.cast_marks(scene).is_empty(), "cast behind camera")
+		neighbor.position = Vector3.ZERO
+		hud.info = {"combat": true}
 		check(marker.has_point(head), "anchor at " + str(size))
 		for i in 3:
 			var room := Vector2(64, 47) * unit
