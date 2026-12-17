@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Manual campaign through Black Flood
+
+From server run `KITHLANDS_PILGRIMAGE=2048/manual KITHLANDS_PILGRIMAGE_LOOT=manual go test ./cmd/mill_preview -timeout 35m -run '^TestPilgrimage$' -v -count=1`. The automated driver sent explicit nearby pickup commands with auto-loot disabled. The route unlocked all nine heroes, cleared every wild road and cache, finished Black Flood and completed all third contracts. It made 451 local quest approaches and 20 save and reload checks. The largest save was 200,385 bytes. The party finished at level 15 with individual levels from 10 to 15.
+
+The driver fought 386 encounters without a knockdown. Minimum health stayed at 68% through Amber Court and reached 19% later. Combat occupied 25.9% of simulated time. The party returned with 4,857 gold. Check ordinary player difficulty and currency sinks against additional routes. This one automated route does not establish quest quality, alternate choices, manual inventory UI coverage or compatibility with historical saves.
+
 ## December 17 · Changing target during a bite
 
 [Matched WebGL frames and live fight](proofs/expedition-aggro-FLxWN8CE/README.md). Wolves stay aligned through the initial recovery, then follow the new target. Peak measured toe speed stayed below 12 m/s for the normal wolf throughout the retarget tests. Both sizes and directions passed at 30, 60 and 120 Hz. The browser party interrupted Vesper and won. The server test suite, balance simulation and mill_preview vet passed on the targeting changes.
