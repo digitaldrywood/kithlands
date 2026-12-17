@@ -159,6 +159,12 @@ func _courier_route(person: Dictionary, id: String, hz: int) -> void:
 		var side := 0 if t < 5.5 else 1
 		var local := t - side * 5.5
 		var facing := 1. if side == 0 else -1.
+		if id == "fenn" and absf(local - 3.5) < .001:
+			var tail: Node3D = body.get_node("Tail")
+			var fin: Node3D = tail.get_node("Fluke")
+			var sweep := tail.rotation.y - .17 * sin((23. + t) * 5.4)
+			var trail := fin.rotation.y - .35 * sin((23. + t) * 5.4 - 1.25)
+			check(-sweep * facing > .18 and -trail * facing > .08, label + " missed shop turn")
 		var x := facing * rig.position.x
 		if local <= 0. or local >= 3.:
 			var stop := -1.5 if local <= 0. else 1.5
@@ -173,6 +179,43 @@ func _courier_route(person: Dictionary, id: String, hz: int) -> void:
 	check(peak_speed < 3.4, label + " joint jumped %.2f m/s" % peak_speed)
 	check(minf(crossing[0], crossing[1]) > (.23 if id == "fenn" else .7), label + " lost gait")
 	print("%s peak %.2f rad/s, %.2f m/s" % [label, peak_turn, peak_speed])
+
+
+func _swimmer_turn(hz: int, direction: float) -> void:
+	residents._person("fenn", Vector3.ZERO, 0, "Trader")
+	var person: Dictionary = residents.locals.back()
+	var rig: Node3D = person.rig
+	var tail: Node3D = person.body.get_node("Tail")
+	var fin: Node3D = tail.get_node("Fluke")
+	var speed := 0.
+	var acceleration := 0.
+	var previous := 0.
+	var dt := 1. / hz
+	var sweep := 0.
+	var trail := 0.
+	person.speaking = true
+	for frame in 5 * hz:
+		var t := frame * dt
+		var target := direction * (2.95 if t >= 1. and t < 3. else 0.)
+		var before := rig.rotation.y
+		residents._receive(person, Vector3(sin(target), 0., cos(target)) * 2., t, dt)
+		var rate := angle_difference(before, rig.rotation.y) * hz
+		speed = maxf(speed, absf(rate))
+		acceleration = maxf(acceleration, absf(rate - previous) * hz)
+		previous = rate
+		var hip := tail.rotation.y - .17 * sin(t * 5.4)
+		var tip := fin.rotation.y - .35 * sin(t * 5.4 - 1.25)
+		if frame == 3 * hz / 2:
+			sweep = -direction * hip
+			check(absf(hip) > absf(tip), "fluke led hips")
+		if frame == 7 * hz / 2:
+			trail = direction * tip
+		if frame == 3 * hz - 1 or frame == 5 * hz - 1:
+			check(absf(angle_difference(rig.rotation.y, target)) < .04, "swimmer missed visitor")
+			check(absf(hip) < .035 and absf(tip) < .035, "swimmer held turn")
+	var label := "Fenn %d Hz side %.0f speed %.3f acceleration %.3f tail %.3f fluke %.3f" % [hz, direction, speed, acceleration, sweep, trail]
+	print(label)
+	check(speed < 3.6 and acceleration < 16. and sweep > .2 and trail > .1, label)
 
 
 func _visitor_turn(id: String, hz: int) -> void:
@@ -409,7 +452,11 @@ func _run() -> void:
 	root.add_child(residents)
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		_flight(id)
-		if id != "fenn":
+		if id == "fenn":
+			for hz in [30, 60, 120]:
+				for direction in [-1., 1.]:
+					_swimmer_turn(hz, direction)
+		else:
 			for hz in [30, 60, 120]:
 				_visitor_turn(id, hz)
 				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:

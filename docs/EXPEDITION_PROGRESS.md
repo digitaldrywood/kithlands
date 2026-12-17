@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Swimming residents follow a turn
+
+[Fenn’s turn](proofs/expedition-fluke-SyrdElqX/README.md) now builds speed and trails the fluke behind the tail. The trader finishes facing a visitor who moves behind them. Across six headless visitor trials the highest measured angular speed fell from 11.264 to 3.300 radians per second. The courier also sweeps the tail toward both turns.
+
 ## December 16 · Turning toward a visitor
 
 [The trader’s stance](proofs/expedition-visitor-eY8JQpPD/README.md) stays steady as the head follows small changes in direction. A visitor moving behind the resident prompts alternating steps. The largest measured drift of the supporting foot fell from 3.135 to 0.088 m/s across 24 level-ground trials. The dialogue test also opens a portrait after the host turns.

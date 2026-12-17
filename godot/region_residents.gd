@@ -630,7 +630,6 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	var diff: Vector3 = point - entry.home
 	var distance := diff.length_squared()
 	var speaking: bool = entry.get("speaking", false)
-	var blend := 1. - exp(-dt * 5.)
 	var attention := move_toward(float(entry.get("attention", 0.)), 1. if speaking else 0., dt * 2.5)
 	entry.attention = attention
 	var listen := smoothstep(0., 1., attention)
@@ -646,18 +645,23 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 		entry.pivot = minf(1., entry.pivot + dt / .72)
 		rig.rotation.y = entry.start_yaw + entry.turn_angle * smoothstep(0., 1., entry.pivot)
 		offset = angle_difference(rig.rotation.y, yaw)
-	var target := clampf(offset, -.65, .65) if speaking or grounded else 0.
+	if not grounded:
+		var pace := clampf(offset * 5., -3.3, 3.3)
+		var rate := move_toward(float(entry.get("rate", 0.)), pace, 14. * dt)
+		entry.rate = rate
+		rig.rotation.y += rate * dt
+		offset -= rate * dt
+	var target := clampf(offset, -.65, .65)
 	var look := lerpf(entry.get("look", 0.), target, 1. - exp(-dt * 10.))
 	entry.look = look
-	if not grounded:
-		rig.rotation.y += (offset - target) * blend
 	Pose.pose(rig, t, false, 0., false)
 	_gesture(entry, t, listen)
 	var focus := maxf(listen, 1. - smoothstep(17., 66., distance))
 	body.rotation.y += look * .36 * focus
 	var head: Node3D = body.get_node("Cowl")
 	head.rotation.y = lerp_angle(head.rotation.y, look - body.rotation.y, focus)
-	if body.has_node("Tail"):
+	if not grounded:
+		_swim_turn(entry, entry.rate, dt)
 		return
 	if entry.has("turn_angle"):
 		_release_stance(entry)
@@ -674,6 +678,17 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	var upright := body.transform.affine_inverse()
 	for thigh in entry.stance:
 		thigh.transform = upright * entry.stance[thigh]
+
+
+func _swim_turn(entry: Dictionary, rate: float, dt: float) -> void:
+	var tail: Node3D = entry.body.get_node("Tail")
+	var fin: Node3D = tail.get_node("Fluke")
+	var sweep := lerpf(entry.get("sweep", 0.), -.115 * rate, 1. - exp(-dt * 8.))
+	var trail := lerpf(entry.get("trail", 0.), .72 * sweep, 1. - exp(-dt * 6.))
+	entry.sweep = sweep
+	entry.trail = trail
+	tail.rotation.y += sweep
+	fin.rotation.y += trail
 
 
 func _release_stance(entry: Dictionary) -> void:
@@ -715,7 +730,10 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int) -> void:
 	var swimmer: bool = entry.body.has_node("Tail")
 	var phase := stride * 2. * TAU if swimmer else stride * 3. * TAU + PI
 	Pose.traveler_pose(rig, t, phase, weight)
-	if not swimmer:
+	if swimmer:
+		var arc := fmod(pivot, 1.)
+		_swim_turn(entry, facing * PI * 3. * arc * (1. - arc) * cadence, dt)
+	else:
 		_place_steps(entry, stride * 6., weight, pivot, sweep, facing)
 	var check := smoothstep(3.72, 4.16, local_time) * (1.0 - smoothstep(4.34, 4.78, local_time))
 	var head: Node3D = entry.body.get_node("Cowl")

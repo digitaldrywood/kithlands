@@ -1,0 +1,6 @@
+Fenn 30 Hz side -1 speed 3.300 acceleration 14.000 tail 0.366 fluke 0.218
+Fenn 30 Hz side 1 speed 3.300 acceleration 14.000 tail 0.366 fluke 0.218
+Fenn 60 Hz side -1 speed 3.300 acceleration 14.001 tail 0.363 fluke 0.209
+Fenn 60 Hz side 1 speed 3.300 acceleration 14.001 tail 0.363 fluke 0.209
+Fenn 120 Hz side -1 speed 3.300 acceleration 14.001 tail 0.361 fluke 0.203
+Fenn 120 Hz side 1 speed 3.300 acceleration 14.001 tail 0.361 fluke 0.203
