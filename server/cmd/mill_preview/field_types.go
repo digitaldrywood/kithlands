@@ -371,6 +371,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	restoredMessage   string
 	explored          map[mapCell]bool
 	vale              []fieldRect
 	rider             string

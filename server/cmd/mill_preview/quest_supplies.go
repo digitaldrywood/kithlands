@@ -47,19 +47,57 @@ func (f *fieldSession) recoveryDirections(q questDef) questDef {
 	return q
 }
 
+func (f *fieldSession) cropDirections(q questDef, missing int) questDef {
+	var target fieldSite
+	bestRank, bestDistance := 3, math.Inf(1)
+	for _, site := range f.world.Sites {
+		if site.Kind != "plant" {
+			continue
+		}
+		bed := f.Beds[site.ID]
+		var rank int
+		switch {
+		case bed.ID == q.Item && bed.Due <= f.Elapsed:
+			rank = 0
+		case bed.ID == q.Item:
+			rank = 1
+		case bed.ID == "" && f.economy.Plots[site.ID] == q.Item:
+			rank = 2
+		default:
+			continue
+		}
+		distance := site.dist(f.anchor())
+		if rank < bestRank || rank == bestRank && distance < bestDistance {
+			target, bestRank, bestDistance = site, rank, distance
+		}
+	}
+	if target.ID != "" {
+		q.To = target.ID
+		q.Objective = fmt.Sprintf("%s · Need %d more", f.bedLabel(target.ID), missing)
+		return q
+	}
+	shop := f.place("market")
+	price, stocked := f.ask(f.economy.Exchange.Markets[shop.ID], q.Item)
+	if stocked && shop.Kind == "merchant" && f.Gold >= price*missing {
+		q.To = shop.ID
+		q.Objective = fmt.Sprintf("Buy %s ×%d at %s for %d gold", f.material(q.Item).Name, missing, shop.Name, price*missing)
+		return q
+	}
+	q.Objective = "Plant " + f.material(q.Item).Name + " after harvesting " + f.seed(f.Beds[q.To].ID).Name
+	return q
+}
+
 func (f *fieldSession) fieldSupply(q questDef) questDef {
-	if q.Investigate == "" || f.hostStatus(q) != "active" || f.deliveryCount(q) >= q.Goal {
+	if q.Item == "" || f.deliveryCount(q) >= q.Goal || f.hostStatus(q) != "active" {
+		return q
+	}
+	if f.economy.Plots[q.To] == q.Item {
+		return f.cropDirections(q, q.Goal-f.deliveryCount(q))
+	}
+	if q.Investigate == "" {
 		return q
 	}
 	site := f.place(q.To)
-	if f.economy.Plots[q.To] == q.Item {
-		if bed := f.Beds[q.To]; bed.ID != "" && bed.ID != q.Item {
-			q.Objective = "Plant " + f.material(q.Item).Name + " after harvesting " + f.seed(bed.ID).Name
-		} else {
-			q.Objective = f.bedLabel(q.To) + " · " + site.Name
-		}
-		return q
-	}
 	node, ok := f.economy.Nodes[q.To]
 	if !ok || !f.hasProfession(node.Profession) {
 		return q

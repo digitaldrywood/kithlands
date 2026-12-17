@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Finding flax for Tess
+
+Cloth for the ferryman used to point to Sunspool Fields even when the player had planted squash there and flax was ripe in the camp bed. The tracker now prefers ripe flax, then a growing crop, then the closest empty flax bed. If both default beds are occupied and there is no flax growing elsewhere, it checks whether the market can sell the remaining quantity within the player's budget. Otherwise it tells the player which crop to harvest first. Kest and Vara can use the same supply directions and still need to inspect the original field when they have enough flax.
+
+The [camp view](proofs/expedition-flax-xVRQPOBn/ripe.webp) and [journal](proofs/expedition-flax-xVRQPOBn/journal.webp) show the first harvest after reloading a staged save. Chrome used F to [pick one bundle](proofs/expedition-flax-xVRQPOBn/partial.webp), plant and water a second crop, then harvest it when ripe. The [workbench marker](proofs/expedition-flax-xVRQPOBn/weave.webp) appeared without moving the player. The server tests cover a reload with one bundle, weaving, turn-in, legacy deliveries, companion inspections and occupied beds. Existing save data keeps the previous message, but a restored session suppresses that old notification until new feedback arrives. Active resonance warnings remain visible. Targeted tests, vet and the balance simulator passed.
+
 ## December 17 · Room for mounts
 
 The courier could walk through a horse’s head while the rider stood a meter outside the lane. Couriers now account for the animated bounds of the mount’s torso, head, tail and appendages. The [overhead Chrome study](proofs/expedition-mount-clearance-26snUu2B/mounts.webp) shows the bay, drake and lynx without riders to expose the crossing. The old route in the upper row put the courier underneath each animal. The lower row shows where the courier waits with the new clearance checks.

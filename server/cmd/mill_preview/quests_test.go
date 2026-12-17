@@ -1586,6 +1586,77 @@ func weavePatch(t *testing.T, f *fieldSession) {
 	f.warp(f.place("farmer").point)
 }
 
+func TestValePatchFromGarden(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:cloth") {
+		t.Fatal("missing offer")
+	}
+	check := func(site, action, progress string) {
+		t.Helper()
+		start := f.anchor()
+		var frame fieldFrame
+		f.questRows(&frame)
+		for _, row := range frame.Quests {
+			if row.ID == "cloth" {
+				if row.Action != "use:"+site || !strings.Contains(row.Objective, action) || row.Progress != progress || start != f.anchor() {
+					t.Fatalf("wanted %s %s %s, got %s %s %s", site, action, progress, row.Action, row.Objective, row.Progress)
+				}
+				return
+			}
+		}
+		t.Fatal("missing cloth")
+	}
+	check("farm", "Plant Flax", "0 / 2")
+	f.warp(f.place("farm").point)
+	f.give("pumpkin_seed", 1)
+	f.commerce("seed:pumpkin")
+	if f.Beds["farm"].ID != "pumpkin" {
+		t.Fatal("missing squash")
+	}
+	check("plot", "Plant Flax", "0 / 2")
+	f.warp(f.place("plot").point)
+	f.commerce("seed:flax")
+	check("plot", "Water Flax", "0 / 2")
+	f.commerce("water:plot:flax")
+	check("plot", "Flax •", "0 / 2")
+	f.Elapsed = f.Beds["plot"].Due
+	f.grow()
+	f.warp(f.place("farm").point)
+	check("plot", "Harvest Flax", "0 / 2")
+	f.warp(f.place("plot").point)
+	f.commerce("harvest:plot:flax")
+	check("plot", "Need 1 more", "1 / 2")
+	path := filepath.Join(t.TempDir(), "flax.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.Progress.Message == "" || f.frame(true).Message != "" || f.frame(false).Message != "" {
+		t.Fatal("lost saved feedback or replayed previous harvest after reload", f.Progress.Message)
+	}
+	check("plot", "Plant Flax", "1 / 2")
+	f.commerce("seed:flax")
+	if !strings.Contains(f.frame(false).Message, "Flax planted") {
+		t.Fatal("new planting notice suppressed")
+	}
+	f.Elapsed = f.Beds["plot"].Due
+	f.grow()
+	f.commerce("harvest:plot:flax")
+	check("bench", "Weave", "0 / 1")
+	weavePatch(t, f)
+	f.warp(f.place("bench").point)
+	check("farmer", "awning patch", "1 / 1")
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:cloth") || f.questAction("quest:cloth") || f.Beds["farm"].ID != "pumpkin" {
+		t.Fatal("bad handoff or unrelated crop lost")
+	}
+}
+
 func TestValePatch(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("farmer").point)

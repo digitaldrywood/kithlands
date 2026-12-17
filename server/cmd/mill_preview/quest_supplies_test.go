@@ -119,18 +119,65 @@ func TestCompanionSupplyDirections(t *testing.T) {
 	}
 }
 
+func TestCropDirectionsOccupiedPlots(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:cloth") {
+		t.Fatal("missing offer")
+	}
+	f.Beds["farm"] = farmBed{ID: "pumpkin", Due: f.Elapsed + 12}
+	f.Beds["plot"] = farmBed{ID: "apple", Due: f.Elapsed + 10}
+	f.Gold = 0
+	f.give("flax", 1)
+	check := func(site, action string) {
+		t.Helper()
+		var frame fieldFrame
+		f.questRows(&frame)
+		for _, row := range frame.Quests {
+			if row.ID == "cloth" {
+				if row.Action != "use:"+site || !strings.Contains(row.Objective, action) || (site == "market") != (row.Supply == "flax") {
+					t.Fatal("incorrect crop directions", row)
+				}
+				return
+			}
+		}
+		t.Fatal("missing cloth")
+	}
+	check("farm", "after harvesting Golden squash")
+	f.Gold = 100
+	check("market", "Buy Flax ×1")
+	f.Beds["herbbed"] = farmBed{ID: "flax", Due: f.Elapsed + 5}
+	check("herbbed", "Water Flax")
+	f.Beds["plot"] = farmBed{ID: "flax", Due: f.Elapsed}
+	check("plot", "Harvest Flax")
+	if f.count("flax") != 1 || f.Gold != 100 {
+		t.Fatal("directions changed inventory")
+	}
+}
+
 func TestCompanionSharedField(t *testing.T) {
 	f := fresh(t)
 	f.Chapters = map[string]int{}
 	f.Progress.Size = 2
 	f.Lineup[0], f.Lineup[1] = "kest", "vara"
-	f.setCount("flax", 5)
+	f.Beds["plot"] = farmBed{ID: "flax", Due: f.Elapsed}
 	for _, hero := range f.Lineup[:2] {
 		f.Chapters[hero] = len(f.story(hero).Steps)
 		id := memoryID(hero, 0)
 		f.questItem("accepted:"+id, 1)
 		f.questItem("investigate:"+id, 1)
 		f.Pinned = id
+	}
+	for _, hero := range f.Lineup[:2] {
+		if !slices.ContainsFunc(f.openBook(), func(q questDef) bool {
+			return q.ID == memoryID(hero, 0) && q.To == "farm" && f.questDirections(q).To == "plot"
+		}) {
+			t.Fatal("missing camp harvest", hero)
+		}
+	}
+	f.setCount("flax", 5)
+	if f.investigationAt("plot") != nil {
+		t.Fatal("harvest bed replaced the inspection site")
 	}
 	f.warp(f.place("farm").point)
 	q := f.investigationAt("farm")

@@ -195,6 +195,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			return nil, err
 		}
 	case 2:
+		f.restoredMessage = saved.Progress.Message
 		if !f.validCalendar(saved.calendar) {
 			return nil, errors.New("invalid expedition calendar")
 		}
@@ -642,6 +643,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		return f.creationFrame(init, "")
 	}
 	s := f.Progress
+	if f.restoredMessage != "" {
+		if s.Message != f.restoredMessage {
+			f.restoredMessage = ""
+		} else if s.Message != f.rules.Resonance.Alert && s.Message != f.rules.Resonance.Warning {
+			s.Message = ""
+		}
+	}
 	gear := ""
 	if base := f.data.WeaponByID(f.weapon(s)); base != nil {
 		gear = base.Name
