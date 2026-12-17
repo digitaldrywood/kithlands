@@ -190,7 +190,7 @@ static func marker_rect(scene) -> Rect2:
 static func cast_marks(scene) -> Array[Dictionary]:
 	var marks: Array[Dictionary] = []
 	var overlay = scene.hud
-	var info: Dictionary = overlay.get("info", {})
+	var info: Dictionary = overlay.info
 	var view: Camera3D = scene.camera
 	var reserved: Array[Rect2] = []
 	for member in info.get("party", []):

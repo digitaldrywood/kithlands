@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Native cast markers
+
+The dictionary used in the reticle test accepted a second argument to get. The actual HUD node rejected it on native startup. Cast markers now read the HUD's info property directly. The headless field_reticle_test.gd runs the split-target placement against a real HUD at three viewport sizes. In headless Chrome, expedition-party-battle.mjs 21139 --split-cast showed [Rook casting at Scrip](proofs/expedition-cast-wtbgqwHi/split.webp) and [the marker clearing](proofs/expedition-cast-wtbgqwHi/resolved.webp) while Alden kept the Ink moth selected. Wildfire hit Scrip for 65. Native Metal appearance still needs inspection.
+
 ## December 17 · Pickup feedback
 
 In headless Chrome, Alden [harvested flax](proofs/expedition-pickups-cv9xzdz2/partial.webp), planted another crop, [watered it](proofs/expedition-pickups-cv9xzdz2/watered.webp) and harvested again to unlock the weaving step. The bag card shows the item once. The notice keeps the Farming gain and any seed bonus. The quest tracker and nearby action show the live timer.

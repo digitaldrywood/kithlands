@@ -56,6 +56,10 @@ func _run() -> void:
 	}
 	for node in [camera, selected, neighbor, numbers, hud.sheet, hud.target, hud.pursue, hud.journal_button]:
 		view.add_child(node)
+	var live_hud := preload("res://field_hud.gd").new()
+	live_hud.process_mode = Node.PROCESS_MODE_DISABLED
+	view.add_child(live_hud)
+	live_hud.hide()
 	var scene := {"camera":camera, "actors":{"a":selected, "b":neighbor}, "hud":hud}
 	camera.position = Vector3(0., selected.anchor_height, 7.)
 	for size in [Vector2i(1280, 720), Vector2i(1280, 1554), Vector2i(1280, 1937)]:
@@ -72,7 +76,13 @@ func _run() -> void:
 		hud.info.target = "a"
 		hud.info.party = [caster]
 		neighbor.position.x = -1.9
-		var marks := Focus.cast_marks(scene)
+		live_hud.info = hud.info
+		live_hud.age = hud.age
+		live_hud.foe = hud.foe
+		live_hud.sheet.scale = hud.sheet.scale
+		live_hud.sheet.size = hud.sheet.size
+		var marks := Focus.cast_marks({"camera":camera, "actors":scene.actors, "hud":live_hud})
+		live_hud.info = {}
 		check(marks.size() == 1, "missing split target at " + str(size))
 		if marks:
 			var badge: Rect2 = marks[0].box
