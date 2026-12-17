@@ -1556,7 +1556,7 @@ func _follow_party(dt: float) -> void:
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
 		if actor.jumping and not reduced:
-			airborne = actor.bones.leap.lift
+			airborne = actor.bones.leap.camera_lift()
 		# At portrait zoom a normal tracking delay can push a descending
 		# hero behind the journal or the skill bar. Keep the compass fixed.
 		var near := 0.

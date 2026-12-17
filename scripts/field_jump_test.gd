@@ -22,6 +22,32 @@ func check(ok: bool, issue: String) -> void:
 		push_error(issue)
 
 
+func _camera(profile: Dictionary, hz: int, riding: bool) -> void:
+	var jump := preload("res://field_jump.gd").new(profile, false)
+	if riding:
+		jump.saddle()
+	var previous := Vector2.ZERO
+	var speed := Vector2.ZERO
+	var peak := Vector2.ZERO
+	var acceleration := Vector2.ZERO
+	var height := 0.
+	for frame in ceili(jump._duration * hz) + 2:
+		var active := jump.advance(1. / hz)
+		var sample := Vector2(jump.lift, jump.camera_lift()) if active else Vector2.ZERO
+		var velocity := (sample - previous) * hz
+		peak = peak.max(velocity.abs())
+		acceleration = acceleration.max((velocity - speed).abs() * hz)
+		previous = sample
+		speed = velocity
+		height = maxf(height, sample.y)
+		check(sample.y >= 0. and sample.y <= jump._height + .0001, "camera outside jump")
+		check(absf(sample.x - sample.y) < .21, "jump outside camera framing")
+	var label := "%s %d Hz riding=%s speed %.2f to %.2f acceleration %.2f to %.2f" % [profile.style, hz, riding, peak.x, peak.y, acceleration.x, acceleration.y]
+	print(label)
+	check(peak.y < peak.x and acceleration.y < acceleration.x, label)
+	check(height > .98 * jump._height and previous == Vector2.ZERO, label)
+
+
 func _run() -> void:
 	var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
 	var data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
@@ -29,6 +55,14 @@ func _run() -> void:
 		push_error("Missing field origins")
 		quit(1)
 		return
+	if OS.get_cmdline_user_args().is_empty() or "--camera" in OS.get_cmdline_user_args():
+		for story in data.stories:
+			for hz in [30, 60, 120]:
+				_camera(story.jump, hz, false)
+				_camera(story.jump, hz, true)
+		if "--camera" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
 	if OS.get_cmdline_user_args().is_empty() or "--walk-only" in OS.get_cmdline_user_args():
 		for entry in economy.mounts.values():

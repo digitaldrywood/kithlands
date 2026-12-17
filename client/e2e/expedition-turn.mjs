@@ -327,8 +327,15 @@ for (const [hero, skill] of returning
       await shot("ground");
       const start = await position();
       await page.keyboard.press("Space");
-      await page.waitForTimeout(300);
-      await shot("airborne");
+      if (process.argv.includes("--arc")) {
+        for (let frame = 0; frame < 12; frame++) {
+          await shot("arc-" + frame);
+          await page.waitForTimeout(16);
+        }
+      } else {
+        await page.waitForTimeout(300);
+        await shot("airborne");
+      }
       await page.waitForTimeout(850);
       await shot("land");
       assert.deepEqual(await position(), start);
@@ -338,10 +345,17 @@ for (const [hero, skill] of returning
         await page.keyboard.press("Space");
         await page.waitForTimeout(320);
         await shot("leap");
+        if (process.argv.includes("--arc")) {
+          await page.keyboard.down("q");
+          await page.waitForTimeout(140);
+          await shot("steer");
+          await page.keyboard.up("q");
+        }
       } finally {
         await page.keyboard.up("w");
       }
       await page.waitForTimeout(900);
+      if (process.argv.includes("--arc")) await shot("settled");
       const [x, z] = await position();
       assert(Math.hypot(x - start[0], z - start[1]) > 0.5);
       assert.deepEqual(errors, []);

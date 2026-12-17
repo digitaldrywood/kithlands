@@ -170,6 +170,12 @@ func advance(dt: float) -> bool:
 	return t < 1.
 
 
+func camera_lift() -> float:
+	var progress := flight if mounted else inverse_lerp(TAKEOFF, TOUCHDOWN, _elapsed / _duration)
+	var edge := minf(progress, 1. - progress)
+	return _height * smoothstep(-.14 if mounted else -.095, .5, edge)
+
+
 func reach_ground(t: float) -> float:
 	var load := smoothstep(0., .07, _elapsed / _duration)
 	return load * (1. - smoothstep(0., .12, flight)) * smoothstep(.83, .95, t)

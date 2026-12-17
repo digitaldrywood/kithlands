@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Smoother jump camera
+
+At close zoom the camera used to follow the vertical velocity of the character, including the abrupt start and end of flight. It now eases toward the apex and back to rest. The character and mount retain their own timing, ground contacts and compression. Reduced motion still suppresses the jump camera.
+
+Headless Godot ran `scripts/field_jump_test.gd` with `-- --camera` and separately with `-- --contacts-only`. The [54 response measurements](proofs/expedition-jump-camera-3zQfFzMs/response.txt) compare the old and new vertical inputs before camera distance weighting, in meters per second and meters per second squared. At 60 Hz Alden’s peak input speed fell from 5.94 to 3.91 on foot and from 3.59 to 2.42 in the saddle. Every sampled camera curve reached at least 98% of the jump height.
+
+Headless Chrome ran `node client/e2e/expedition-turn.mjs 21233 --jump --arc` and repeated the route on 21232. [Alden](proofs/expedition-jump-camera-3zQfFzMs/alden.webp) and [Fenn](proofs/expedition-jump-camera-3zQfFzMs/fenn.webp) show a standing jump followed by travel, steering and a stop. The upper row shows the prior build. Captures vary in timing. [Side view in the saddle](proofs/expedition-jump-camera-3zQfFzMs/saddle.webp) uses `node client/e2e/expedition-mount.mjs 21233 --standing-jump --close --profile`. Native visual checks remain open.
+
 ## December 17 · Changing pace on a bend
 
 The renderer keeps the speed estimate through diagonal turns and starts a fresh estimate when the player changes pace. With alternating 67 and 133 ms updates at 60 Hz, a seven-second replay had [46 nearly stationary frames](proofs/expedition-bends-VYcuTKUr/before.txt) during continuous movement. The same route [had none after the change](proofs/expedition-bends-VYcuTKUr/after.txt). At the worst point in the 24 replays the actor trailed the latest server position by 0.85 m. Sharper turns beyond 60 degrees still reset the estimate.
