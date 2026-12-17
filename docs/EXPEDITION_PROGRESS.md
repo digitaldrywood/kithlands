@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Comparing the same warning
+
+[Black Flood counter review](proofs/expedition-counter-opeIZ9q2/README.md) now identifies the attack alongside elapsed and remaining time for both attempts. The headless clock check unloads the scene after the snapshot signal completes and allows audio playback to finish shutting down. Verbose and normal reruns exited cleanly.
+
+The full server suite passed on e892f726. The separate browser package initially failed TestCourtFixture twice. Its Vesper party attempted all four watch chests from out of range. The setup now walks to quest interactions. All seven browser fixtures then built successfully. The field export decoded 46 scenes and 1,620 surfaces with zero failures.
+
 ## December 16 · Turning on a hillside
 
 Ran nice -n 15 godot --headless --single-threaded-scene --path godot --script "$PWD/scripts/field_stride_test.gd". All 32 diagonal crossings passed. Each of eight booted starters walked, stopped, faced back up or down the incline, then ran to the far landing at 30 and 60 Hz. The lower boot vertices cleared the grade in every sampled frame. Maximum planted clearance was 7.6 mm and maximum ankle drift was 0.2 mm. A preliminary rectangular probe suggested penetration at corners outside the actual boots. No animation changes were needed. This checks the elevation profile alone. Deck decoration, gear variants, Fenn’s fins and visual review are separate.

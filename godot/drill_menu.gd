@@ -33,7 +33,7 @@ func setup(shelf: Node) -> void:
 	_label(heading, 48, 32, "", "fff1d6")
 	Folio.heading(heading)
 	for i in 3:
-		var y := 110 + 41 * i
+		var y := 92 + 30 * i
 		var hero := Label.new()
 		_label(hero, y, 17, "", "fff1d6")
 		hero.position.x = 32
@@ -59,14 +59,14 @@ func setup(shelf: Node) -> void:
 		value.size.x = 104
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		health.append(value)
-	_label(distance, 157, 18, "", "b5eadc")
-	_label(reach, 191, 16, "", "fff1d6")
-	_label(timing, 224, 16, "Use a highlighted counter during a warning.", "e2d4b9")
-	_label(previous, 248, 16, "Retry restores the party and encounter.", "c1d0da")
+	_label(distance, 122, 18, "", "b5eadc")
+	_label(reach, 152, 16, "", "fff1d6")
+	_label(timing, 183, 16, "Use a highlighted counter during a warning.", "e2d4b9")
+	_label(previous, 230, 16, "Retry restores the party and encounter.", "c1d0da")
 	if get_tree().has_meta("previous_drill_input"):
 		var prior: String = get_tree().get_meta("previous_drill_input")
 		get_tree().remove_meta("previous_drill_input")
-		previous.text = "Previous input   ·   " + prior if prior else "No counter input last attempt"
+		previous.text = "Previous   ·   " + prior if prior else "No counter input last attempt"
 	for row in [timing, previous]:
 		row.clip_text = true
 		row.position.x = 20
@@ -100,8 +100,15 @@ func record_input(id: String, hud: Node) -> void:
 	for skill in hud.skills:
 		if skill.id == id and skill.get("counter", false):
 			var clock := preload("res://field_action_bar.gd").countdown(remaining)
+			var duration := float(hud.foe.get("duration", 0.))
+			var warning := str(hud.foe.get("cast", ""))
 			last_input = "%s   ·   %s s left" % [skill.name, clock]
-			timing.text = "Latest input   ·   " + last_input
+			if duration > 0. and not warning.is_empty():
+				var elapsed := floorf(maxf(0., duration - remaining) * 10. + .00001) / 10.
+				last_input = "%s\n%s   ·   %.1f s in   ·   %s s left" % [
+					warning, skill.name, elapsed, clock
+				]
+			timing.text = "Latest   ·   " + last_input
 			timing.add_theme_color_override("font_color", Color("89ead5"))
 			return
 

@@ -146,7 +146,7 @@ Direct healing now checks for walls before and during the cast. Move around the 
 
 ## December 15 · Counter timing
 
-During a practice fight, press **F8** or tap **Drill** after using a highlighted counter. The menu shows how much of the warning was left on your screen when you pressed the button. Check the fight itself to see whether the interrupt landed. Retry moves the reading to Previous input. Compare it with your next counter on the same warning. Closing the drill clears both readings.
+During a practice fight, press **F8** or tap **Drill** after using a highlighted counter. The menu names the enemy attack and shows how far into its warning you pressed the button and how much time remained. Check the fight itself to see whether the interrupt landed. Retry moves the reading to Previous. Compare it with your next counter on the same warning. Closing the drill clears both readings.
 
 ## December 13 · Black Flood
 

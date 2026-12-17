@@ -58,11 +58,20 @@ func _run() -> void:
 		for hero in game.state.party:
 			assert(hero.status == "Guarded")
 		assert(hud.skills.any(func(s): return s.id == "guard" and s.get("counter", false)))
+	var cast: String = hud.foe.cast
+	var elapsed := snappedf(float(hud.foe.duration) - warning, .1)
 	game.order("guard")
+	var reading: String = game.shelf.drill.last_input
+	assert(reading.begins_with(cast + "\n"))
+	assert(reading.contains("%.1f s in" % elapsed))
+	assert(reading.ends_with(hud.BAR.countdown(warning - hud.age) + " s left"))
 	await link.snapshot
 	for hero in game.state.party:
 		assert(hero.get("impact_guarded", false))
 	assert(hud.foe.remaining < warning)
 	print("PASS: limit ", limit, ", frozen ", warning, ", next ", hud.foe.remaining)
 	await _capture("covered")
+	await process_frame
+	unload_current_scene()
+	await create_timer(.35).timeout
 	quit()
