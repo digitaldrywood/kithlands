@@ -338,6 +338,7 @@ func _apply() -> void:
 		letters += bindings.KEYS[int(values["action_%d" % i])]
 	game.hud.action_keys = letters
 	game.bag.action_keys = letters
+	game.spoils.set_shortcut_key(preload("res://field_journal.gd").loot_key(letters))
 	game.hud.danger = int(values.danger)
 	game.hud.high_contrast = values.contrast == 1
 	if bindings.visible:

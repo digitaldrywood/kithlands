@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Skill and loot keys
+
+[Before and after](proofs/expedition-bindings-vWrcL9R4/shortcut.webp) show Strike assigned to Y and the second slot assigned to 0. Build 21214 advertised Y twice and never sent Strike. In 21215 the saved bindings still work and the loot prompt shows 1. With two drops nearby, headless Chrome observed the Strike request with both drops untouched, then used 1 to [inspect and cycle between the bodies](proofs/expedition-bindings-vWrcL9R4/pickup.webp). Shift+1 took only the bat’s 7 gold. Shift-click took the wolf’s gear and gold.
+
+Run `node client/e2e/expedition-loot.mjs 21215 --quick --rebound`. Headless field_action_keys_test.gd, field_loot_select_test.gd and field_loot_window_test.gd cover the default, fallback, undo, guide, prompts and selection.
+
 ## December 17 · Residents on raised paths
 
 [Matched browser poses](proofs/expedition-deck-MAlsHwKe/contacts.webp) show Alden, Brin and Kest from top to bottom. The left column uses the terrain alone. The right includes the actual plank and stone meshes with neutral materials. Residents now stand on the deck and span a missing grid sample at a narrow seam when both neighbors support the foot. Leaving a region discards its cached heights.

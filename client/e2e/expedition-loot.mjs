@@ -47,6 +47,7 @@ if (!camp && !battle && process.argv.includes("--long-name")) {
   item.name = "Stonecut edge of the " + item.affix;
   writeFileSync(save, JSON.stringify(sample));
 }
+const rebound = process.argv.includes("--rebound");
 const clickLoot = process.argv.includes("--click-loot");
 if (clickLoot) {
   const sample = JSON.parse(readFileSync(save, "utf8"));
@@ -88,13 +89,20 @@ try {
     portrait = { width: 840, height: 1020 };
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: landscape,
-    hasTouch: true,
+    hasTouch: !rebound,
     headless: true,
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
   });
   page = context.pages()[0];
+  if (rebound) {
+    const prefs = await fetch(base + "/preferences", {
+      method: "POST",
+      body: JSON.stringify({ action_0: 13, action_1: 9 }),
+    });
+    assert(prefs.ok);
+  }
   const audio = clickLoot && process.argv.includes("--audio");
   if (audio) {
     const prefs = await fetch(base + "/preferences", {
@@ -354,13 +362,30 @@ try {
   } else if (process.argv.includes("--quick")) {
     const [wolf, bat] = start.loot;
     assert(wolf.near && bat.near && wolf.items.length === 1);
-    await page.keyboard.press("y");
+    const lootKey = rebound ? "1" : "y";
+    if (rebound) {
+      await shot("rebound-field");
+      const [cast] = await Promise.all([
+        page.waitForRequest(
+          (r) =>
+            r.url().startsWith(base + "/step?") &&
+            r.postDataJSON().action === start.skills[0].id,
+          { timeout: 5000 },
+        ),
+        page.keyboard.press("y"),
+      ]);
+      assert.equal(cast.postDataJSON().action, start.skills[0].id);
+      const untouched = await frame(() => true);
+      assert.deepEqual(untouched.loot, start.loot);
+      assert.equal(untouched.gold, start.gold);
+    }
+    await page.keyboard.press(lootKey);
     await shot("inspect-wolf");
-    await page.keyboard.press("y");
+    await page.keyboard.press(lootKey);
     await shot("inspect-bat");
     const [single] = await Promise.all([
       frame((f) => f.loot?.length === 1),
-      page.keyboard.press("Shift+y"),
+      page.keyboard.press("Shift+" + lootKey),
     ]);
     assert.equal(single.loot[0].id, wolf.id);
     assert.equal(single.gold, start.gold + bat.gold);
@@ -380,7 +405,9 @@ try {
     );
     await shot("quick-pickup");
     assert.deepEqual(errors, []);
-    console.log("PASS · Shift+Y and Shift-click each took one pile.");
+    console.log(
+      "PASS · Shift+" + lootKey + " and Shift-click each took one pile.",
+    );
   } else {
     assert.equal(start.loot.length, 2);
     assert(start.loot.every((p) => p.near && p.gold > 0));

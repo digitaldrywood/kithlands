@@ -23,6 +23,7 @@ var _piles: Array = []
 var _selected := ""
 var _shown: Dictionary = {}
 var _automatic := false
+var shortcut_key := "Y"
 
 
 func _ready() -> void:
@@ -76,7 +77,6 @@ func _ready() -> void:
 	_place(_auto, 19, 330, 116, 44)
 	_page.add_child(_next)
 	_button(_next, "Next", _cycle)
-	_next.tooltip_text = "Inspect the next nearby enemy (Y)"
 	_place(_next, 140, 330, 79, 44)
 	_page.add_child(_study)
 	_place(_study, 19, 72, 372, 250)
@@ -90,11 +90,17 @@ func _ready() -> void:
 	_page.add_child(_take)
 	_page.add_child(_single)
 	_button(_take, "Loot all", _request.bind("all"))
-	_take.tooltip_text = "Take everything from this enemy (Shift+Y)"
+	set_shortcut_key(shortcut_key)
 	_button(_single, "Take item", _take_selection)
 	for button in [_take, _single]:
 		button.add_theme_stylebox_override("normal", _plate(Color("214345"), GOLD))
 		_place(button, 229, 330, 162, 44)
+
+
+func set_shortcut_key(key: String) -> void:
+	shortcut_key = key
+	_next.tooltip_text = "Inspect the next nearby enemy (%s)" % key
+	_take.tooltip_text = "Take everything from this enemy (Shift+%s)" % key
 
 
 func _layout() -> void:
@@ -135,7 +141,7 @@ func offer(origin: Vector2, touch: bool) -> void:
 	prompt.set_meta("pile", pile.id)
 	# Keep the epithet in the tooltip and full inventory heading.
 	var action := "Collect" if _automatic else "Loot"
-	var heading := ("" if touch else "Y   ") + action + "  " + str(pile.name).get_slice(",", 0)
+	var heading := ("" if touch else shortcut_key + "   ") + action + "  " + str(pile.name).get_slice(",", 0)
 	# Keep room for the icon and the keyboard hint on longer titles.
 	var contents := _contents(pile)
 	var title_width := maxf(_text_width(heading), _text_width(contents)) + prompt.size.y + 20
@@ -144,7 +150,7 @@ func offer(origin: Vector2, touch: bool) -> void:
 	prompt.accessibility_name = action + " " + pile.name + ", " + contents
 	prompt.tooltip_text = ("Collect everything from " if _automatic else "Inspect ") + pile.name
 	if pile.near and not touch and not _automatic:
-		prompt.tooltip_text += "\nShift-click or Shift+Y to take this pile."
+		prompt.tooltip_text += "\nShift-click or Shift+%s to take this pile." % shortcut_key
 	prompt.show()
 
 

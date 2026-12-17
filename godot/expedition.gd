@@ -532,7 +532,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE and not tactics.pending and _field_open() and not state.get("target") and shelf.trigger.visible:
 			shelf.trigger.pressed.emit()
 			return
-		if event.keycode == KEY_Y and _field_open() and not tactics.pending:
+		if event.keycode == spoils.shortcut_key.unicode_at(0) and _field_open() and not tactics.pending:
 			_choose_loot("", event.shift_pressed)
 			return
 		if tactics.handle_key(event):

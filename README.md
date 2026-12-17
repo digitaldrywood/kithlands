@@ -249,7 +249,7 @@ original spot. Saving and reloading preserves the roll.
 **Auto-loot** starts off. Turn it on in the loot window or **B → Bags**.
 The prompt shows gold and the name of a single item or stack when it fits.
 For longer names or multiple items it counts the remaining units.
-Click or tap a fallen enemy or pouch, or press **Y**. With Auto-loot on, you take everything from that one target when you reach it. Walking past or switching the setting on leaves loot alone. A brief receipt lists the gold and items. A wall or a downed leader blocks pickup.
+Click or tap a fallen enemy or pouch, or press **Y**. If you bind Y to a skill, loot moves to the first unused digit from 0 through 9. Look for Loot in Action keys or check the prompt by the body. Hold Shift with the displayed key to collect just that pile. With Auto-loot on, you take everything from that one target when you reach it. Walking past or switching the setting on leaves loot alone. A brief receipt lists the gold and items. A wall or a downed leader blocks pickup.
 Each adventure remembers the setting. **Bag first** and **Packs first**
 choose where collected gear goes. [See the fight and pickup](docs/proofs/expedition-fallen-SX2uFAaF/README.md).
 

@@ -97,7 +97,7 @@ const NOTES := [
 		"coffer",
 		"Collect your loot",
 		"Gold sparks",
-		"Press Y to inspect loot. Shift-click or press Shift+Y to take one nearby pile.",
+		"Press {loot} to inspect loot. Shift-click or press Shift+{loot} to take one nearby pile.",
 		"Tap a fallen enemy or pouch with gold sparks to inspect it.",
 		(
 			"Take a row or choose Loot all. A pouch holds leftovers if the enemy"
@@ -149,15 +149,22 @@ const NOTES := [
 ]
 
 
+static func loot_key(actions: String) -> String:
+	for key in "Y0123456789":
+		if not actions.contains(key):
+			return key
+	return ""
+
+
 static func entries(book) -> Array:
 	if book.category == Tab.GUIDE:
-		return notes()
+		return notes(book.action_keys)
 	if book.category == Tab.TRAILS:
 		return book.trails.entries(book.state)
 	return book._journal()
 
 
-static func notes() -> Array:
+static func notes(actions := "") -> Array:
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	var rows := []
 	for topic in NOTES:
@@ -168,7 +175,7 @@ static func notes() -> Array:
 				"icon": topic[0],
 				"name": topic[1],
 				"caption": topic[2],
-				"description": topic[4 if touch else 3],
+				"description": topic[4 if touch else 3].replace("{loot}", loot_key(actions)),
 				"tip": topic[5]
 			}
 		)

@@ -96,15 +96,18 @@ func select(i: int) -> void:
 	chosen = i
 	var data: Array = settings.game.hud.skills
 	var owners := {}
+	var actions := ""
 	for j in 9:
 		var caption := _name_for(j)
 		var index := int(settings.values["action_%d" % j])
 		owners[index] = j
+		actions += KEYS[index]
 		var b := options[j]
 		b.set_pressed_no_signal(i == j)
 		b.icon = HUD.ICONS.get(data[j].get("icon", "")) if j < data.size() else null
 		b.text = KEYS[index] + "\n" + caption
 		b.accessibility_name = "Action %d, %s, key %s" % [j + 1, caption, KEYS[index]]
+	var loot := preload("res://field_journal.gd").loot_key(actions)
 	prompt.text = "Choose a key for " + _name_for(i)
 	for k in keys.size():
 		var b := keys[k]
@@ -113,6 +116,8 @@ func select(i: int) -> void:
 		b.disabled = current
 		b.set_pressed_no_signal(current)
 		var caption := _name_for(owner) if owner >= 0 else "Free"
+		if KEYS[k] == loot:
+			caption = "Loot"
 		b.text = KEYS[k] + "\n" + caption
 		b.add_theme_color_override("font_color", Color("a6dfd1" if owner < 0 else "f9f1dc"))
 		b.add_theme_color_override("font_disabled_color", Color("ffc65e"))

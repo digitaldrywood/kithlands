@@ -56,6 +56,12 @@ func _run() -> void:
 		"Missing loot shortcut"
 	)
 	_check_layout(window.prompt)
+	window.set_shortcut_key("0")
+	window.offer(Vector2.ZERO, false)
+	_check(window.prompt.text.begins_with("0   Loot") and "Shift+0" in window.prompt.tooltip_text, "stale prompt")
+	_check("(0)" in window._next.tooltip_text and "Shift+0" in window._take.tooltip_text, "stale loot controls")
+	window.set_shortcut_key("Y")
+	window.offer(Vector2.ZERO, false)
 	_check(window._contents({"items": [{}]}) == "1 item", "Gear without quantity")
 	_check(window._contents({"gold": 4, "items": [{}, {"quantity": 3}]}) == "4 gold   ·   4 items", "Stack count")
 	_check(window._contents({"gold": 6, "items": [{"name": "Stonecut edge"}]}) == "6 gold · Stonecut edge", "Hidden single item")
