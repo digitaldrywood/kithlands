@@ -27,6 +27,8 @@ type enrollment struct {
 	Supports []string `json:"supports"`
 	Reason   string   `json:"reason"`
 	Editable bool     `json:"editable"`
+	Loses    []string `json:"loses,omitempty"`
+	Keeps    []string `json:"keeps,omitempty"`
 }
 
 func (s tradeSchool) validate(e *economyRules) error {
@@ -86,11 +88,15 @@ func (f *fieldSession) hasProfession(name string) bool {
 	if f.Studies == nil {
 		return slices.Contains(f.economy.Professions, name)
 	}
-	if slices.Contains(f.school.Common, name) {
+	return f.school.grants(f.Studies[f.Lineup[f.Leader]].Primaries, name, "")
+}
+
+func (s tradeSchool) grants(choices []string, name, except string) bool {
+	if slices.Contains(s.Common, name) {
 		return true
 	}
-	for _, chosen := range f.Studies[f.Lineup[f.Leader]].Primaries {
-		if name == chosen || slices.Contains(f.school.Primary[chosen], name) {
+	for _, chosen := range choices {
+		if chosen != except && (name == chosen || slices.Contains(s.Primary[chosen], name)) {
 			return true
 		}
 	}
@@ -130,6 +136,15 @@ func (f *fieldSession) enrollment(name string, combat, atRest bool) enrollment {
 		card.Reason = "Leave combat to change professions."
 	case slices.Contains(choices, name):
 		card.Editable = atRest
+		if atRest {
+			for _, skill := range append([]string{name}, supports...) {
+				if f.school.grants(choices, skill, name) {
+					card.Keeps = append(card.Keeps, skill)
+				} else {
+					card.Loses = append(card.Loses, skill)
+				}
+			}
+		}
 		card.Reason = "Release at a rest stop. Earned ranks are kept."
 	case card.Learned && f.Studies != nil:
 		for _, parent := range choices {
@@ -152,6 +167,14 @@ func (f *fieldSession) enrollment(name string, combat, atRest bool) enrollment {
 
 func (f *fieldSession) schoolAction(arg string) {
 	op, name, found := strings.Cut(arg, ":")
+	if op == "forget" {
+		trade, hero, bound := strings.Cut(name, ":")
+		if bound && hero != f.Lineup[f.Leader] {
+			f.Progress.Message = "The party leader changed. Review the profession again."
+			return
+		}
+		name = trade
+	}
 	if _, ok := f.school.Primary[name]; !ok || !found || (op != "learn" && op != "forget") {
 		f.Progress.Message = "Choose a primary profession."
 		return

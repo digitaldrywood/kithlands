@@ -126,12 +126,54 @@ func _run() -> void:
 	bag.refresh(trade)
 	bag._perform(false)
 	check(bag.selection.is_empty() and bag.action_id.is_empty() and commands == after_sale, "never sell the next stack")
+	_release_review(bag)
 	_recipe_preview(bag)
 	await _scaled_list(bag)
 	bag.queue_free()
 	await process_frame
 	print("Trade review failures: ", failures)
 	quit(1 if failures else 0)
+
+
+func _release_review(bag: Satchel) -> void:
+	var trade := {
+		"name": "Leatherworking", "level": 2, "xp": 1, "icon": "armor", "specialty": "",
+		"editable": true, "learned": true, "primary": true, "supports": ["Logging", "Herbalism"],
+		"loses": ["Leatherworking", "Logging"], "keeps": ["Herbalism"]
+	}
+	var party := []
+	for id in ["alden", "rook"]:
+		party.append({"hero_id": id, "name": id.capitalize(), "primaries": ["Leatherworking", "Alchemy"]})
+	var data := {
+		"party": party, "leader": 0, "combat": false, "professions": [trade],
+		"gold": 10, "message": "", "inventory": [], "recipes": []
+	}
+	bag.hide()
+	bag.refresh(data)
+	bag.show_trade(trade.name)
+	var before := commands.duplicate()
+	var review_area := bag.action.get_rect()
+	bag._perform(false)
+	check(not review_area.intersects(bag.secondary.get_rect()), "confirmation clear of review button")
+	check("Logging" in bag.lore.text and "Still available" in bag.lore.text, "review shared gathering")
+	bag._perform(false)
+	check(commands == before and bag.review_ids.is_empty(), "repeat click keeps profession")
+	trade.choice = true
+	trade.path = "Maker"
+	bag.refresh(data)
+	bag.notebook.follow("release/Leatherworking", bag)
+	var stale: String = bag.secondary_id
+	data.leader = 1
+	bag.refresh(data)
+	bag.Exchange.handle_review(bag, stale)
+	check(commands == before and bag.review_ids.is_empty(), "discard release after handoff")
+	bag.notebook.follow("release/Leatherworking", bag)
+	var approved: String = bag.secondary_id
+	bag._perform(true)
+	bag.Exchange.handle_review(bag, approved)
+	before.append("trade:forget:Leatherworking:rook")
+	check(commands == before, "confirm once for the reviewed hero")
+	bag.hide()
 
 
 func _scaled_list(bag: Satchel) -> void:

@@ -241,6 +241,28 @@ try {
     await page.waitForTimeout(450);
     await page.mouse.click(913, 126);
     await shot("field-guide");
+    if (process.argv.includes("--release")) {
+      await page.mouse.dblclick(960, 582, { delay: 90 });
+      await shot("repeat-click");
+      assert.deepEqual((await step({ init: true })).party[0].primaries, [
+        "Herbalism",
+      ]);
+      await page.mouse.click(861, 582);
+      await shot("review-release");
+      await page.mouse.click(745, 582);
+      await shot("kept");
+      assert.deepEqual((await step({ init: true })).party[0].primaries, [
+        "Herbalism",
+      ]);
+      await page.mouse.click(861, 582);
+      await page.waitForTimeout(450);
+      await page.mouse.click(960, 527);
+      const released = await frame((f) => f.party[0].primaries.length === 0);
+      assert.equal(mint(released)?.missing_trade, "Herbalism");
+      await shot("released");
+      await page.mouse.click(861, 582);
+      await frame((f) => f.party[0].primaries.includes("Herbalism"));
+    }
     await page.keyboard.press("Escape");
     await page.waitForTimeout(450);
     const [harvest] = await Promise.all([

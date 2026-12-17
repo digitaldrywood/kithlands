@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Changing a profession
+
+At a rest stop, Review release shows the active hero, lost access and skills still covered by another trade. Confirm release sits above the original button. Clicking the same spot again keeps the profession. Specialty links use the same review. Changing leaders cancels the quote, and the server rejects a release meant for another hero.
+
+In Chrome, node client/e2e/expedition-gather.mjs 21100 --release used a disposable save to double-click the right edge, cancel a [review](proofs/expedition-professions-wtbFvr5I/review-release.webp), [release Herbalism](proofs/expedition-professions-wtbFvr5I/released.webp), relearn it and [gather mint](proofs/expedition-professions-wtbFvr5I/done.webp). TestReleasePreview covers shared gathering access. The headless field_trade_test.gd checks button overlap, specialty links, stale hero selection and repeated confirmation.
+
 ## December 17 · Hearing a pickup
 
 A confirmed loot receipt now plays one foreground sound. Gold or mixed pickups use a short coin sound. Item-only pickups use a leather strap. Both reuse existing audio on the Effects channel. A kill, a balance change without a receipt and a reconnect leave these cues silent. The headless field_audio_test.gd checks routing, voice count, mute and cleanup.

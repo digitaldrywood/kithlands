@@ -63,6 +63,42 @@ func TestPrimarySchoolNewHero(t *testing.T) {
 	}
 }
 
+func TestReleasePreview(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.warp(f.place("camp").point)
+	f.schoolAction("learn:Leatherworking")
+	f.schoolAction("learn:Alchemy")
+	f.gainTrade("Logging", 8)
+	card := f.enrollment("Leatherworking", false, true)
+	if !slices.Equal(card.Loses, []string{"Leatherworking", "Logging"}) || !slices.Equal(card.Keeps, []string{"Herbalism"}) {
+		t.Fatal("wrong overlap", card)
+	}
+	f.schoolAction("forget:Leatherworking:rook")
+	if !f.hasProfession("Logging") {
+		t.Fatal("stale leader release")
+	}
+	f.schoolAction("forget:Leatherworking:alden")
+	for _, name := range card.Loses {
+		if f.hasProfession(name) {
+			t.Fatal("still active", name)
+		}
+	}
+	if !f.hasProfession("Herbalism") || f.tradeXP("Logging") != 8 {
+		t.Fatal("lost shared skill or practice")
+	}
+	f.schoolAction("learn:Mining")
+	if len(f.enrollment("Mining", true, true).Loses) != 0 || len(f.enrollment("Mining", false, false).Loses) != 0 {
+		t.Fatal("release outside rest")
+	}
+	f.schoolAction("forget:Alchemy")
+	f.schoolAction("learn:Blacksmithing")
+	card = f.enrollment("Mining", false, true)
+	if !slices.Equal(card.Keeps, []string{"Mining"}) || len(card.Loses) != 0 {
+		t.Fatal("included skill mistaken for lost primary", card)
+	}
+}
+
 func TestGatherReviewOnApproach(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()

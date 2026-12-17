@@ -35,7 +35,7 @@ func follow(meta: Variant, bag) -> void:
 	if str(meta).begins_with("release/"):
 		var trade := str(meta).trim_prefix("release/")
 		if bag.category == 2 and bag.items.get(bag.selection, {}).get("name") == trade:
-			bag.ordered.emit("trade:forget:" + trade)
+			handle_review(bag, "review_release")
 		return
 	if str(meta).begins_with("sample/"):
 		var site := str(meta).trim_prefix("sample/")
@@ -267,6 +267,18 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			"[color=#f3ce87]%s   ·   %d/%d primary[/color]   %s"
 			% [leader.name, primaries.size(), bag.state.get("primary_limit", 2), titles]
 		)
+		if bag.review_ids.begins_with("release:"):
+			if bag.review_ids == _release_quote(bag, e):
+				lines.append("[color=#f3ce87]Free one primary slot?[/color]")
+				if e.get("loses"):
+					lines.append("[color=#ffb485]Lose access to " + ", ".join(e.loses) + "[/color]")
+				if e.get("keeps"):
+					lines.append("Still available   ·   " + ", ".join(e.keeps))
+				lines.append("Keep earned ranks, recipes and materials.")
+				bag._action("cancel_lot", "Keep profession")
+				bag._alternate(bag.review_ids, "Confirm release")
+				return
+			bag.review_ids = ""
 		if e.get("reason"):
 			lines.append(e.reason)
 		if e.get("editable"):
@@ -274,7 +286,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 				if e.get("choice"):
 					lines.append("[url=release/%s]Release %s[/url]" % [e.name, e.name])
 				else:
-					bag._action("trade:forget:" + e.name, "Release " + e.name)
+					bag._action("review_release", "Review release")
 			else:
 				bag._action("trade:learn:" + e.name, "Learn " + e.name)
 		if not e.get("learned") and e.get("primary"):
@@ -563,8 +575,28 @@ static func _purchase_quote(bag, e: Dictionary, held: int) -> String:
 	)
 
 
+static func _release_quote(bag, item: Dictionary) -> String:
+	if bag.page != "craft" or bag.category != 2 or not item.get("editable") or bag.state.combat:
+		return ""
+	var hero: Dictionary = bag.state.party[int(bag.state.leader)]
+	if item.name not in hero.get("primaries", []):
+		return ""
+	return "release:" + JSON.stringify([hero.hero_id, hero.primaries, item.name, item.get("loses"), item.get("keeps")])
+
+
 static func handle_review(bag, id: String) -> bool:
-	if id.begins_with("check_lot:"):
+	if id == "review_release" or id.begins_with("release:"):
+		var item: Dictionary = bag.items.get(bag.selection, {})
+		var quote := _release_quote(bag, item)
+		if id == "review_release":
+			bag.review_ids = quote
+		else:
+			var approved: bool = id == bag.review_ids and id == quote
+			bag.review_ids = ""
+			if approved:
+				var hero: Dictionary = bag.state.party[int(bag.state.leader)]
+				bag.ordered.emit("trade:forget:%s:%s" % [item.name, hero.hero_id])
+	elif id.begins_with("check_lot:"):
 		bag.review_ids = id.trim_prefix("check_lot:")
 	elif id.begins_with("purchase:"):
 		var item: Dictionary = bag.items.get(bag.selection, {})

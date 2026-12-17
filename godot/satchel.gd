@@ -292,7 +292,16 @@ func _perform(alternate: bool) -> void:
 
 
 func _place_actions() -> void:
+	if secondary.visible and secondary_id.begins_with("release:"):
+		_place(action, 21, details.size.y - 68, details.size.x - 42, 47)
+		_place(secondary, 21, details.size.y - 122, details.size.x - 42, 47)
+		lore.size.y = details.size.y - 255
+		return
 	_layout_actions(details.size, lore, action, secondary)
+	if action_id == "review_release" and secondary.visible and action.position.y < secondary.position.y:
+		var top := action.position
+		action.position = secondary.position
+		secondary.position = top
 	if shelf.visible:
 		_place(shelf, 21, details.size.y - 68, details.size.x - 42, 47)
 		lore.size.y = details.size.y - 201

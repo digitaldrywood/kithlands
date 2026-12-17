@@ -678,6 +678,7 @@ Include:
 Implement:
 
 - [x] Profession progression
+- [x] [Review profession removal](proofs/expedition-professions-wtbFvr5I/review-release.webp) before freeing a primary slot. Show which gathering skills remain and protect against repeat clicks and hero changes.
 - [x] Profession-specific tools
 - [x] Resource rarity
 - [x] Region-specific materials
