@@ -20,27 +20,39 @@ const TILES := {
 static var _shared := {}
 
 
-static func mirrored(original: Mesh) -> Mesh:
+static func _reflect_vectors(arrays: Array) -> void:
+	for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+		if arrays[channel] == null:
+			continue
+		var vectors: PackedVector3Array = arrays[channel]
+		for i in vectors.size():
+			vectors[i].x *= -1.
+		arrays[channel] = vectors
+	if arrays[Mesh.ARRAY_TANGENT] != null:
+		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+		for i in range(0, tangents.size(), 4):
+			tangents[i] *= -1.
+			tangents[i + 3] *= -1.
+		arrays[Mesh.ARRAY_TANGENT] = tangents
+
+
+static func mirrored(original: ArrayMesh) -> Mesh:
 	if original.has_meta(&"_mirrored_x"):
 		return original.get_meta(&"_mirrored_x")
 	var reflected := ArrayMesh.new()
+	reflected.blend_shape_mode = original.blend_shape_mode
+	for i in original.get_blend_shape_count():
+		reflected.add_blend_shape(original.get_blend_shape_name(i))
 	for surface in original.get_surface_count():
 		var arrays := original.surface_get_arrays(surface)
-		for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
-			var vectors: PackedVector3Array = arrays[channel]
-			for i in vectors.size():
-				vectors[i].x *= -1.
-			arrays[channel] = vectors
-		if arrays[Mesh.ARRAY_TANGENT] != null:
-			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
-			for i in range(0, tangents.size(), 4):
-				tangents[i] *= -1.
-				tangents[i + 3] *= -1.
-			arrays[Mesh.ARRAY_TANGENT] = tangents
+		_reflect_vectors(arrays)
+		var shapes := original.surface_get_blend_shape_arrays(surface)
+		for shape in shapes:
+			_reflect_vectors(shape)
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		indices.reverse()
 		arrays[Mesh.ARRAY_INDEX] = indices
-		reflected.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		reflected.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, shapes)
 		reflected.surface_set_material(surface, original.surface_get_material(surface))
 	original.set_meta(&"_mirrored_x", reflected)
 	return reflected

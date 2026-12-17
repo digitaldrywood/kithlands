@@ -4,6 +4,7 @@ extends Node3D
 const Circle := preload("res://street_circle.gd")
 const Pose = preload("res://pose.gd")
 const SHADOW = preload("res://contact.gdshader")
+const FOREARM := Vector3(.036, -.323, .132)
 const COURIER_RAMP := .28
 const COURIER_BRAKE := .26
 const SIZE := {
@@ -501,8 +502,7 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> Mes
 			# left mesh below the elbow, leaving its pose transform intact.
 			var palm := MeshInstance3D.new()
 			palm.name = "Palm"
-			palm.mesh = body.get_node("GloveL/WristL").mesh
-			palm.scale.x = -1.
+			palm.mesh = FINISH.mirrored(body.get_node("GloveL/WristL").mesh)
 			cuff.mesh = null
 			cuff.add_child(palm)
 			cuff = palm
@@ -911,6 +911,9 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 		if not guide:
 			rig.position = entry.home
 			return false
+		entry.hand.basis = Basis.IDENTITY
+		entry.hand.set_blend_shape_value(0, 0.)
+		entry.hand.set_blend_shape_value(1, 0.)
 		entry.stride = 0.
 	var at := Vector3(guide.x, rig.position.y, guide.z)
 	rig.visible = at.distance_squared_to(player) < 450.
@@ -1121,12 +1124,13 @@ func _gesture(entry: Dictionary, t: float, listen := 0.) -> void:
 			item.rotation.z = .078 * turn
 	# Uncurl the fingers and bring the palm outside the cheek rather
 	# than through the plane of the hat brim. Wave from the elbow.
+	entry.hand.basis = Basis(FOREARM.normalized(), 1.32 * wave)
 	entry.hand.set_blend_shape_value(0, .96 * wave)
 	entry.hand.set_blend_shape_value(1, (.62 - .38 * work) * (1. - wave))
 	arm.rotation.z = .56 * wave
 	arm.rotation.x -= wave * 1.37
 	wrist.rotation.x -= wave * 1.32
-	wrist.rotation.z = wave * .39 * sin(elapsed * 11.0)
+	wrist.rotation.z = wave * .29 * sin(elapsed * 9.6)
 	head.rotation.x += wave * .11 * sin(elapsed * 6.2)
 
 

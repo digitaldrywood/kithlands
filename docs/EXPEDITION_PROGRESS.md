@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Resident greetings
+
+The waving hand used to turn black as the arm rose. The right hand now reflects the finger shapes with the rest of the mesh and rotates around the forearm to show the open palm. Guides relax the hand when they leave mid-wave.
+
+Matched Chrome studies show the previous greeting on the left and the revised pose on the right at 0.48 and 1 second. Compare [Alden raising the hand](proofs/expedition-greeting-19Qr0BEY/wave-0.webp) and [waving](proofs/expedition-greeting-19Qr0BEY/wave-1.webp), [Mira raising the hand](proofs/expedition-greeting-19Qr0BEY/wave-2.webp) and [waving](proofs/expedition-greeting-19Qr0BEY/wave-3.webp), and [Rook raising the hand](proofs/expedition-greeting-19Qr0BEY/wave-4.webp) and [waving](proofs/expedition-greeting-19Qr0BEY/wave-5.webp). The [town visit](proofs/expedition-greeting-19Qr0BEY/arrival.webp) shows the production browser scene before the escort reset. Native visual comparison remains open.
+
+Headless Godot verified 54 civic fittings, 162 conversations, guide departures during greetings and 38 career fittings in field_civic_test.gd and field_mantle_test.gd. The browser council visit completed training with Mira.
+
 ## December 17 · Shoulder plates and wings
 
 Mirroring a double-sided surface through a negative scale left one side dark. The renderer now reflects the geometry, corrects winding and tangent orientation, keeps the original materials and reuses one reflection per mesh. The raw browser pack changed from 11,677,296 to 11,677,264 bytes. No second set of art files is shipped.

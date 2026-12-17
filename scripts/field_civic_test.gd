@@ -54,7 +54,19 @@ func _inspect(id: String, role: String) -> void:
 		else:
 			check(whiskers > 0, label + " original beard lost")
 	var hand: MeshInstance3D = person.hand
-	check(hand.mesh == body.get_node("GloveL/WristL").mesh, label + " duplicated grip")
+	var source_hand: ArrayMesh = body.get_node("GloveL/WristL").mesh
+	check(hand.mesh == WARDROBE.FINISH.mirrored(source_hand), label + " duplicated grip")
+	check(hand.basis.determinant() > 0., label + " reversed hand lighting")
+	for surface in source_hand.get_surface_count():
+		var keys := source_hand.surface_get_blend_shape_arrays(surface)
+		var mirrored := hand.mesh.surface_get_blend_shape_arrays(surface)
+		for key in keys.size():
+			var error := 0.
+			var points: PackedVector3Array = keys[key][Mesh.ARRAY_VERTEX]
+			var other: PackedVector3Array = mirrored[key][Mesh.ARRAY_VERTEX]
+			for i in points.size():
+				error = maxf(error, other[i].distance_to(points[i] * Vector3(-1, 1, 1)))
+			check(error < .001, label + " reflected fingers %.5f" % error)
 	check(hand.find_blend_shape_by_name("Release") == 0, label + " wrong open-palm shape")
 	if id not in ["oren", "kest", "fenn"]:
 		for side in ["L", "R"]:
@@ -72,9 +84,12 @@ func _inspect(id: String, role: String) -> void:
 	POSE.pose(rig, 2., false, 0., false)
 	residents._gesture(person, 2.)
 	check(hand.get_blend_shape_value(0) > .91, label + " did not wave")
+	var palm := rig.global_basis.inverse() * hand.global_basis
+	check(-palm.x.z > .65, label + " edge-on greeting %.3f" % -palm.x.z)
+	check((hand.basis * WARDROBE.FOREARM).is_equal_approx(WARDROBE.FOREARM), label + " palm left forearm")
 	POSE.pose(rig, 7., false, 0., false)
 	residents._gesture(person, 7.)
-	check(hand.get_blend_shape_value(0) < .01, label + " wave stuck")
+	check(hand.get_blend_shape_value(0) < .01 and hand.basis.is_equal_approx(Basis.IDENTITY), label + " wave stuck")
 	for hz in [30, 60, 120]:
 		_conversation(person, label, hz)
 	if role == "Courier":
@@ -381,10 +396,13 @@ func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 	var label := "%s visitor %d Hz on %s rate %.3f drift %.3f lift %.3f standing %.4f" % [id, hz, grade, rate, drift, lift.min(), standing]
 	print(label)
 	check(rate < 4. and drift < .12 and lift.min() > .02 and standing < .012, label)
+	person.greeted = 4.
+	residents._gesture(person, 5.)
 	person.guide = "visitor"
 	residents.fellow._guide = {"visit": "visitor", "guide": {"x": .5, "z": .3}}
 	check(residents._escort(person, Vector3.ZERO, 5., dt), id + " guide did not leave")
 	check(not person.has("turn_angle"), id + " guide still turning")
+	check(person.hand.basis.is_equal_approx(Basis.IDENTITY) and person.hand.get_blend_shape_value(0) == 0., id + " guide still waving")
 	residents.fellow._guide = {}
 	check(not residents._escort(person, Vector3.ZERO, 5. + dt, dt), id + " did not resume greeting")
 	for leg in person.legs:
