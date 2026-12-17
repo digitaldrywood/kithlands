@@ -17,7 +17,10 @@ const hero = process.argv[3] ?? "rook";
 const benched = process.argv.includes("--benched");
 const reward = process.argv.includes("--reward");
 const patrol = process.argv.includes("--patrol");
-const localStop = process.argv.includes("--local-stop");
+const localStop = process.argv.includes("--local-stop")
+  ? Number(process.argv.find((arg) => arg.startsWith("--stop="))?.slice(7) ?? 3)
+  : 0;
+assert([0, 1, 2, 3].includes(localStop));
 const firstOffer = process.argv.includes("--first-offer");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
@@ -36,7 +39,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_HERO: hero,
     KITHLANDS_COUNCIL_BENCHED: benched ? "1" : "0",
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
-    KITHLANDS_COUNCIL_LOCAL: localStop ? "1" : "0",
+    KITHLANDS_COUNCIL_LOCAL: localStop ? String(localStop) : "",
     KITHLANDS_COUNCIL_FIRST: firstOffer ? "1" : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
@@ -118,14 +121,23 @@ async function run() {
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
   if (localStop) {
-    const id = "detour_" + hero + "_3";
+    const id = "detour_" + hero + "_" + localStop;
+    const mask = 1 << (localStop - 1);
+    const following = "detour_" + hero + (localStop === 1 ? "_2" : "_1");
+    const stop = JSON.parse(
+      readFileSync(join(root, "shared/field_detours.json"), "utf8"),
+    )[hero].stops[localStop];
     const here = await frame((f) => f.nearby?.some((o) => o.id === id));
     assert.equal(here.detour.destination, id);
     const option = here.nearby.find((o) => o.id === id);
     assert(here.quests[0].objective.startsWith(option.label));
+    if (process.argv.includes("--close")) {
+      await page.mouse.move(600, 370);
+      for (let n = 0; n < 4; n++) await page.mouse.wheel(0, -100);
+    }
     await shot("local");
     const working = frame((f) =>
-      hero === "mira" ? f.council?.brush : f.detour?.lit === 4,
+      hero === "mira" ? f.council?.brush : f.detour?.lit === mask,
     );
     await press("f");
     const next = await working;
@@ -133,21 +145,31 @@ async function run() {
     await shot("choice");
     if (hero === "mira") {
       const brushed = frame((f) => f.detour?.work?.includes("Collect pollen"));
-      await press("3");
+      await press(String(stop.brush.correct + 1));
       await brushed;
       await shot("collect");
     } else {
       assert(!next.detour.cargo);
     }
     const resume = frame(
-      (f) =>
-        f.detour?.lit === 4 && f.detour.destination === "detour_" + hero + "_1",
+      (f) => f.detour?.lit === mask && f.detour.destination === following,
     );
     await press("f");
     const result = await resume;
     if (hero === "oren") assert.equal(result.detour.cargo, hero);
     assert.equal(result.quests[0].progress, "1 / 3");
+    await page.waitForTimeout(650);
     await shot("resume");
+    if (process.argv.includes("--reload")) {
+      await page.reload({ waitUntil: "commit" });
+      await page
+        .locator("#arrival")
+        .waitFor({ state: "detached", timeout: 120000 });
+      const restored = await frame((f) => f.party?.length, 60000);
+      assert.equal(restored.detour.lit, mask);
+      assert.equal(restored.detour.destination, following);
+      await shot("restored");
+    }
     await press("j");
     await shot("journal");
     assert.deepEqual(errors, []);

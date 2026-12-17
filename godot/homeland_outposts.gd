@@ -134,6 +134,9 @@ func pick(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> 
 			continue
 		var base := control.get_parent() as MeshInstance3D
 		var parts: Array[MeshInstance3D] = [base, control]
+		if control.moths:
+			for wing in control.get_children():
+				parts.append(wing)
 		if control.shutters:
 			for part in control.shutters.get_children():
 				parts.append(part)

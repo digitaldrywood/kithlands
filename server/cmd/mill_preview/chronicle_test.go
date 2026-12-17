@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -196,8 +197,12 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_LOCAL") == "1" {
-		f = startThirdStop(t, id)
+	if stop := os.Getenv("KITHLANDS_COUNCIL_LOCAL"); stop != "" {
+		n, err := strconv.Atoi(stop)
+		if err != nil || n < 1 || n > 3 {
+			t.Fatal("invalid local stop", stop)
+		}
+		f = startLocalStop(t, id, n)
 	} else if os.Getenv("KITHLANDS_COUNCIL_FIRST") == "1" {
 		f = firstOffer(t, testGame(t))
 	} else if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {

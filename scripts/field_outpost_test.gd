@@ -62,6 +62,28 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 				check(stations.pick(camera, target, [station.site_id], touch) == station.site_id, id + " station miss")
 				check(stations.pick(camera, target, [], touch) == "", id + " unavailable station")
 				check(stations.pick(camera, Vector2.ZERO, [station.site_id], touch) == "", id + " empty corner")
+		if id == "mira":
+			check(station.pollen.visible, "missing pollen before collection")
+			check(station.get_child_count() == 2, "missing articulated moth wings")
+			var wing := station.get_child(0) as MeshInstance3D
+			var tip := wing.to_global(wing.get_aabb().get_center())
+			camera.position = tip + Vector3(0., 1., 5.)
+			camera.look_at(tip)
+			for touch in [false, true]:
+				check(stations.pick(camera, target, [station.site_id], touch) == station.site_id, "moth wing miss")
+			var rest := wing.rotation.z
+			station._phase = .06
+			station._pose(0.)
+			check(absf(wing.rotation.z - rest) > .01, "rigid moth wing")
+			check(is_equal_approx(wing.rotation.z, -station.get_child(1).rotation.z), "asymmetric wing beat")
+			station.still = true
+			station._pose(0.)
+			var quiet := station.transform
+			var folded := wing.transform
+			station._phase = 1.36
+			station._pose(0.)
+			check(quiet.is_equal_approx(station.transform) and folded.is_equal_approx(wing.transform), "moving moth in still mode")
+			check(base.mesh.get_faces().size() < 24000, "garden lily geometry budget")
 		if id == "alden":
 			var pane := station.shutters.to_global(Vector3(0, 2.89, -.6))
 			camera.position = pane + base.global_basis.z * 7.
@@ -92,6 +114,7 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 				check(station.spring.visible == active and station.spring.get_parent() == station.get_parent(), "root spring")
 			if id == "mira":
 				check(station.moths.visible == active and station.moths.get_parent() == station.get_parent(), "garden pollinators")
+				check(station.pollen.visible != active, "pollen did not match saved collection")
 			if id == "sol":
 				check(station.visible, "missing lantern housing")
 				check(station.lamp.spill.visible == active and station.lamp.halo.visible == active and station.lamp.pool.visible == active, "gate illumination")

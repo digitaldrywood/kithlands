@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Mothveil in bloom
+
+[Compare all three flowers](proofs/expedition-mothveil-WTMwnkJf/flowers.webp) from top to bottom in Sunset, Midnight and Dawn order. Each row shows the earlier model, the new bloom and the same bloom after gathering. Sunset has clusters of pollen around its red petals. Midnight has silver threads and a hanging cocoon. Dawn has a nectar cup below the raised pollen. The hovering moth now beats its wings and banks as it circles. The [harvested flowers after reloading](proofs/expedition-mothveil-WTMwnkJf/restored.webp) have no pollen and draw two additional moths.
+
+Headless Chrome used `node client/e2e/expedition-council.mjs 21268 mira --local-stop --keyboard --close --reload --stop=1` and repeated with stops 2 and 3. Each run began with a separate accepted quest, completed one stop and verified the next destination on reload. The Brotli package grew by 6,110 bytes from build 21265. Native graphics still need visual review.
+
+The headless outpost test checked local meshes and web packs for all nine regions, including wing picking with mouse and touch, still poses and eight saved masks. Run `godot --headless --path client/tmp/expedition-21268/game --script "$PWD/scripts/field_outpost_test.gd" -- "$PWD/shared/field_detours.json" "$PWD/client/tmp/expedition-21268/web/packs"` and repeat without the packs argument. From server, `go test ./cmd/mill_preview -run '^Test(LocalDetourAction|DetourRootSprings|DetourUnfinishedBlooms|DetourPollenDecisions|DetourTaskChannels)$' -v -count=1` passed.
+
 ## December 17 · Staggered attacks
 
 Mira used to run toward a safe endpoint and get hit on the way there. Companions with evasion enabled now check where they will be when each attack lands. They favor routes with fewer hits and, on a tie, try to escape the earliest warning first. The calculation assumes their current speed until the next movement update.

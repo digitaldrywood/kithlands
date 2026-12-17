@@ -6,9 +6,10 @@ const CREAM := "fff8cd"
 const INK := "301f42"
 var _pair: Array[MeshInstance3D] = []
 var _offset := 0.
+var _scout: MeshInstance3D
 
 
-func build(n: int) -> void:
+func build(n: int, scout: MeshInstance3D) -> void:
 	_offset = n * 1.41
 	var body := Carving.new("garden silk")
 	body.beam(Vector3(0, 0, -.215), Vector3.ZERO, .008, "704755", .046)
@@ -23,13 +24,19 @@ func build(n: int) -> void:
 	silk.vertex_color_use_as_albedo = true
 	silk.cull_mode = BaseMaterial3D.CULL_DISABLED
 	silk.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	silk.albedo_color = Color(1.72, 1.72, 1.72)
+	silk.albedo_color = Color(.98, .98, .98)
 	var wings: Array[ArrayMesh] = []
 	for side: float in [-1., 1.]:
 		var wing := Carving.new("silk")
 		_lobe(wing, side, Vector2(.244, .105), .213, .147, .49, HUES[n - 1], false)
 		_lobe(wing, side, Vector2(.185, -.137), .159, .12, -.64, HUES[n - 1], true)
 		wings.append(wing.finish())
+	_scout = scout
+	_scout.mesh = thorax
+	_scout.material_override = silk
+	_scout.scale = Vector3.ONE * 1.36
+	for wing in wings:
+		_part(_scout, wing, silk)
 	for i in 2:
 		var moth := _part(self, thorax, silk)
 		for wing in wings:
@@ -71,12 +78,15 @@ func _lobe(form: Carving, side: float, center: Vector2, length: float, width: fl
 
 
 func pose(t: float, phase: float, still: bool) -> void:
+	var clock := 0. if still else phase
+	var flutter := .41 + .76 * sin(clock * 29. + _offset) + .09 * sin(clock * 58.)
+	_scout.get_child(0).rotation.z = -flutter
+	_scout.get_child(1).rotation.z = flutter
 	visible = t > .01
 	if not visible:
 		return
 	for i in _pair.size():
 		var moth := _pair[i]
-		var clock := 0. if still else phase
 		var a := _offset + i * PI + clock * 1.55 + i * .24 * sin(clock * .93)
 		var radius := .78 + t * (.51 + .15 * sin(2. * a + i))
 		var altitude := 1.68 + t * (.69 + .36 * i + .21 * sin(a * 3. + i))

@@ -1191,7 +1191,7 @@ func brushReply(t *testing.T, d storyDef, n int, card *councilCard) string {
 	return "reply:" + card.Replies[stop.Brush.Correct].ID
 }
 
-func startThirdStop(t *testing.T, id string) *fieldSession {
+func startLocalStop(t *testing.T, id string, n int) *fieldSession {
 	t.Helper()
 	f := fresh(t)
 	f.storyAction("story:" + id)
@@ -1199,14 +1199,14 @@ func startThirdStop(t *testing.T, id string) *fieldSession {
 	f.warp(host.point)
 	f.visitDetour(host)
 	f.reply("reply:detour:" + id + ":accept")
-	f.warp(f.place(stopID(id, 3)).point.add(point{-1, .7}))
+	f.warp(f.place(stopID(id, n)).point.add(point{-1, .7}))
 	return f
 }
 
 func TestLocalDetourAction(t *testing.T) {
 	for _, id := range []string{"mira", "oren"} {
 		t.Run(id, func(t *testing.T) {
-			f := startThirdStop(t, id)
+			f := startLocalStop(t, id, 3)
 			d := f.story(id)
 			site := f.place(stopID(id, 3))
 			verify := func() {

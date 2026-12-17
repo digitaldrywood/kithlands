@@ -14,6 +14,7 @@ var lamp: Lamp
 var ribbon: Ribbon
 const Moths := preload("res://garden_moths.gd")
 var moths: Moths
+var pollen: MeshInstance3D
 const Spring := preload("res://root_spring.gd")
 var spring: Spring
 var shutters: Shutters
@@ -69,7 +70,8 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 	if id == "mira":
 		moths = Moths.new()
 		stand.add_child(moths)
-		moths.build(n)
+		moths.build(n, self)
+		pollen = preload("res://garden_lily.gd").new("lily" + str(n)).grow(stand, n)
 	if id == "sol":
 		lamp = Lamp.new()
 		add_child(lamp)
@@ -96,6 +98,9 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 		mirror.build(n)
 	_pose(0.)
 	if mirror or lamp or ribbon:
+		return
+	if moths:
+		r.lamp(site.x + shift.x, site.y + shift.y, Color(Moths.HUES[n - 1][0]), .82, 3.12)
 		return
 	r.lamp(site.x + shift.x, site.y + shift.y, Color(r.BIOMES[id][2]), 2.2, 2.14)
 
@@ -150,8 +155,13 @@ func _pose(t: float) -> void:
 			vent.pose(t, _phase, still)
 		"mira":
 			moths.pose(t, _phase, still)
-			position = Vector3(cos(_phase) * .48, 2.43 + .22 * wave - .44 * t, sin(_phase) * .43)
-			rotation = Vector3(.31, sin(_phase) * .88, .15 * sin(_phase * 14.))
+			pollen.visible = t < .96
+			pollen.position.y = .36 * t
+			var clock := 0. if still else _phase
+			var a := clock * 1.31 + .28 * sin(clock * 2.1)
+			var radius := .61 - .33 * t
+			position = Vector3(cos(a) * radius, 2.61 + .17 * sin(clock * 2.62) - .22 * t, sin(a) * radius)
+			rotation = Vector3(-.16 * cos(clock * 2.62), -a, -.19)
 		"brin":
 			mine.set_state(t, still)
 			match _station:
