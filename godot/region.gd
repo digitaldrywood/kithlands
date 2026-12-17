@@ -112,6 +112,7 @@ var _unopened := {}
 var _chest_lights := {}
 var _hollow_lands := {}
 const LOOT_LIGHTS := preload("res://loot_lights.gd")
+const CHEST_REACH := .34
 const COFFER := preload("res://hollow_coffer.gd")
 var library: Dictionary = {}
 var materials: Dictionary = {}
@@ -729,11 +730,12 @@ func _update_chests(active: Array, opened: Array, now: int) -> void:
 			lid.rotation.x = -1.94
 		else:
 			var lift := lid.create_tween()
+			lift.tween_interval(CHEST_REACH)
 			lift.tween_property(lid, "rotation:x", -1.94, .46).set_trans(Tween.TRANS_SINE)
 			lift.parallel().tween_property(glow, "shader_parameter/opening", 1., 1.18)
 			lift.tween_callback(light.hide)
 		if taken:
-			_inspection_until[id] = now + 1500
+			_inspection_until[id] = now + 1800
 
 
 func ferry_hit(id: String, camera: Camera3D, mouse: Vector2) -> bool:

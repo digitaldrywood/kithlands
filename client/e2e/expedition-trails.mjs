@@ -284,10 +284,15 @@ async function run() {
   const receipt = await frame(
     (f) => f.gold === start.gold + 18 && !f.available.includes(box),
   );
+  const openings = receipt.events.filter((e) => e.kind === "unseal");
+  assert.equal(openings.length, 1);
+  assert.equal(openings[0].target, box);
+  assert.equal(openings[0].actor, near.party[near.leader].id);
   assert.equal(receipt.loot_receipt[0], "+18 gold");
   assert(receipt.loot_receipt[1]?.length);
   assert(receipt.message.includes(receipt.loot_receipt[1]));
   console.log("loot", receipt.loot_receipt);
+  await shot("reach");
   await shot("reward");
   if (process.argv.includes("--cover-receipt")) {
     await chart("reward-covered");

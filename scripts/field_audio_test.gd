@@ -97,6 +97,22 @@ func run() -> void:
 	check(fx.voices == 4 and fx.get_child(-1).stream == fx.sounds.strap and fx.get_child(-1).bus == &"Effects", "item pickup cue")
 	await create_timer(3).timeout
 	check(fx.voices == 0, "finished samples freed")
+	var chest := spoils.duplicate(true)
+	chest.events = [{"kind": "unseal", "x": -4., "z": 2.}]
+	var last_coin: int = fx.last_play["retuned:coins"]
+	fx.muted = true
+	fx.pickup(wallet, chest)
+	fx.muted = false
+	await create_timer(.45).timeout
+	check(not fx.last_play.has("retuned:detent") and fx.last_play["retuned:coins"] == last_coin, "muted chest must not replay")
+	var reach_start := Time.get_ticks_msec()
+	fx.pickup(wallet, chest, .34)
+	check(fx.voices == 0, "no sound before reaching the latch")
+	await create_timer(1.6).timeout
+	var latch: int = fx.last_play.get("retuned:detent", -1)
+	var hinge: int = fx.last_play.get("retuned:timber", -1)
+	check(latch >= reach_start + 280 and latch < hinge and hinge < fx.last_play["retuned:coins"], "latch, lid, then reward")
+	check(fx.voices == 0, "chest sound cleanup")
 	fx.play_effect("bark", Vector2(-4, 2))
 	var voice = fx.get_child(-1)
 	check(voice is AudioStreamPlayer3D and voice.global_position.x == -4, "world position")

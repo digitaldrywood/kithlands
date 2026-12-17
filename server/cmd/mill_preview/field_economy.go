@@ -1097,6 +1097,13 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 	return true
 }
 
+func (f *fieldSession) chestReceipt(site fieldSite, rewards ...string) {
+	f.lootReceipt = append(f.lootReceipt, rewards...)
+	f.events = append(f.events, fieldEvent{
+		Kind: "unseal", Actor: strconv.Itoa(f.Leader), Target: site.ID, X: site.X, Z: site.Z,
+	})
+}
+
 func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 	s := &f.Progress
 	switch {
@@ -1109,7 +1116,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.Gold += gold
 		message, supplies := f.hollowSupplies(site.ID)
 		coins, gear := fmt.Sprintf("+%d gold", gold), f.treasureGear(site, 2)
-		f.lootReceipt = append(f.lootReceipt, coins, gear)
+		f.chestReceipt(site, coins, gear)
 		f.lootReceipt = append(f.lootReceipt, supplies...)
 		s.Message = message + coins + " • " + gear
 		f.questItem("chest", 1)

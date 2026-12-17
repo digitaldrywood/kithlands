@@ -645,10 +645,25 @@ func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF, launched 
 	play_effect(cue_id, at)
 
 
-func pickup(previous: Dictionary, data: Dictionary) -> void:
-	if not data.get("loot_receipt"):
+func pickup(previous: Dictionary, data: Dictionary, reach := 0.) -> void:
+	if not data.get("loot_receipt") or muted or _closing:
 		return
-	if data.gold > previous.get("gold", data.gold):
+	var coins: bool = data.gold > previous.get("gold", data.gold)
+	for event in data.get("events", []):
+		if event.kind != "unseal":
+			continue
+		var at := Vector2(event.x, event.z)
+		var sequence := create_tween()
+		sequence.tween_interval(reach)
+		sequence.tween_callback(play_effect.bind("detent", at, -1., .83))
+		sequence.tween_callback(play_effect.bind("timber", at, -2., .73)).set_delay(.064)
+		sequence.tween_callback(_reward_sound.bind(coins)).set_delay(.24)
+		return
+	_reward_sound(coins)
+
+
+func _reward_sound(coins: bool) -> void:
+	if coins:
 		play_effect("coins", Vector2.INF, -3., 1.14)
 	else:
 		play_effect("strap", Vector2.INF, -2., .88)

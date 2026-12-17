@@ -867,6 +867,7 @@ Include:
 - [x] Spell effects
 - [x] Creature sounds
 - [x] Gathering and crafting sounds
+- [x] [Match the latch, lid and reward sounds to a confirmed chest opening](EXPEDITION_PROGRESS.md#december-17--reaching-for-the-latch) and preserve camera framing.
 - [x] Keep [loot receipts visible through skill gains](EXPEDITION_PROGRESS.md#december-17--pickup-feedback) and show crop quantities once with a live countdown while growing.
 - [x] UI feedback · [Pickup sounds](EXPEDITION_PROGRESS.md#december-17--hearing-a-pickup) follow the confirmed receipt. Check mixed and item-only pickups, mute and browser output.
 - [x] Exploration music

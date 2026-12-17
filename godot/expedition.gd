@@ -962,7 +962,7 @@ func receive(data: Dictionary) -> void:
 		feedback.fanfare()
 	var arriving := state.is_empty()
 	var was_fighting: bool = state.get("combat", false)
-	feedback.pickup(state, data)
+	feedback.pickup(state, data, 0. if shelf.settings.values.motion > 0 else region.CHEST_REACH)
 	state = data
 	region.still_apparatus = shelf.settings.values.motion > 0
 	region.refresh(data)
@@ -1318,9 +1318,19 @@ func play_event(hit: Dictionary) -> void:
 		return
 	var source = actors.get(hit.actor)
 	var target = actors.get(hit.target)
-	if hit.kind == "inspect":
+	if hit.kind in ["inspect", "unseal"]:
 		if source and source.visible and sites.has(hit.target):
 			var subject: Dictionary = sites[hit.target]
+			if hit.kind == "unseal":
+				subject = subject.duplicate()
+				subject.prop = "treasure"
+				var land = wilderness if subject.kind == "secret" else region
+				var chest: MeshInstance3D = land.harvest.get(hit.target)
+				if chest and chest.is_visible_in_tree():
+					subject.work_spot = chest.global_position
+				source.study_object(subject)
+				source.bones.job.preserve_framing = true
+				return
 			if subject.kind in ["dial", "sigil", "chest"]:
 				subject = subject.duplicate()
 				subject.prop = "treasure" if subject.kind == "chest" else "gate"

@@ -306,10 +306,13 @@ func TestWildSecrets(t *testing.T) {
 		}
 		open := fieldCommand{Action: "use:" + key}
 		claimed := pulse(f, open)
+		checkChestEvent(t, claimed, site, "0")
 		if len(f.Equipment) == 0 || !slices.Equal(claimed.LootReceipt, []string{f.fitted(f.Equipment[len(f.Equipment)-1]).Name, f.material(s.Item).Name + " ×2"}) {
 			t.Fatal("cache receipt", key, claimed.LootReceipt, f.Progress.Message)
 		}
-		if repeat := pulse(f, open); len(repeat.LootReceipt) != 0 {
+		repeat := pulse(f, open)
+		checkChestEvent(t, repeat, site, "")
+		if len(repeat.LootReceipt) != 0 {
 			t.Fatal("repeated cache receipt", key, repeat.LootReceipt)
 		}
 		if f.Serial != serial+1 || f.count(s.Item) != prior+2 {

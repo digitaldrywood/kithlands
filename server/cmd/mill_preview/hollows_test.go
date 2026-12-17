@@ -198,6 +198,23 @@ func TestHollowBranches(t *testing.T) {
 	}
 }
 
+func checkChestEvent(t *testing.T, frame fieldFrame, site fieldSite, actor string) {
+	t.Helper()
+	var count int
+	for _, e := range frame.Events {
+		if e.Kind != "unseal" {
+			continue
+		}
+		if e.Target != site.ID || e.Actor != actor || e.X != site.X || e.Z != site.Z {
+			t.Fatalf("unexpected chest event %+v", e)
+		}
+		count++
+	}
+	if (actor == "" && count != 0) || (actor != "" && count != 1) {
+		t.Fatalf("got %d chest events for %s, actor %q", count, site.ID, actor)
+	}
+}
+
 func TestChestPickupReceipt(t *testing.T) {
 	for _, automatic := range []bool{false, true} {
 		for _, d := range fresh(t).storyDefs {
@@ -229,11 +246,13 @@ func TestChestPickupReceipt(t *testing.T) {
 					want = append(want, strings.TrimSuffix(pattern, " • "))
 				}
 				want = append(want, lesson.Label+" supplies · +1 XP per craft")
+				checkChestEvent(t, v, f.place(id), "0")
 				if !slices.Equal(v.LootReceipt, want) {
 					t.Fatalf("%q want %q", v.LootReceipt, want)
 				}
 				for _, action := range []string{"", "use:" + id} {
 					next := pulse(f, fieldCommand{Action: action})
+					checkChestEvent(t, next, f.place(id), "")
 					if len(next.LootReceipt) != 0 || len(f.Equipment) != gear+1 || f.Gold != gold+18 {
 						t.Fatal("repeated chest reward", next.LootReceipt)
 					}
@@ -244,6 +263,7 @@ func TestChestPickupReceipt(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("abbey").point)
 	v := f.step(fieldCommand{Action: "use:abbey"}, f.last)
+	checkChestEvent(t, v, f.place("abbey"), "0")
 	if len(f.Equipment) != 1 || !slices.Equal(v.LootReceipt, []string{"+18 gold", f.fitted(f.Equipment[0]).Name}) {
 		t.Fatal("ordinary chest", v.LootReceipt, v.Message)
 	}

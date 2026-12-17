@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 17 · Reaching for the latch
+
+[Approach, reach and open lid](proofs/expedition-unseal-507koQel/open.webp) from headless Chrome running `node client/e2e/expedition-trails.mjs 21301 alden`. Alden turns toward the chest and bends as the lid starts to lift. The camera keeps its framing. The server awards loot immediately. Reduced motion skips the lid delay and swing.
+
+The opening event identifies the actor and chest on a successful award. TestChestPickupReceipt, TestWildSecrets and TestWatchChestInspections passed. The Godot audio test checked that the latch precedes the wooden lid and the reward, that mute suppresses the sequence and that the voices are released. These checks cover timing and routing. They do not measure perceived loudness.
+
+## December 17 · Fitted leg armor
+
+The [first pass](proofs/expedition-greaves-HQJorZJL/edge.webp) showed a sharp edge on the lower thigh in profile. The [revised fitting](proofs/expedition-greaves-HQJorZJL/fitted.webp) shows mail followed by leather at 25 and 106 degrees in a headless Chrome WebGL study using Alden’s equipment rig. The new thigh lining curves into a flexible cuff. The knee guard wraps around the joint. Rivets and straps stay rigid. Removing the greaves disconnects their pose updates.
+
+Headless Godot ran field_outfit_motion_test.gd across 38 outfits. It checked independent knee angles, cuff masks, gear removal, robe and fluke exceptions, and sole contact on a slope. Peak sole error was 2.42 mm. The gear and finish tests checked 2,098 models from 86 items and the starter wardrobe. The close-up covers two materials on one rig.
+
 [Portrait touch regression](proofs/expedition-greaves-HQJorZJL/touch.jpg) on the combined build. Headless Chrome ran `node client/e2e/expedition-trails.mjs 21300 alden --touch --cover-receipt`. The trail opened through exploration, the chest lit up and the two reward pages survived a map check. Touch was emulated.
 
 ## December 17 · Knee bends
@@ -9,12 +21,6 @@
 [Standing, jumping, landing and running jump](proofs/expedition-knees-62BBJBCx/jump.webp) from `node client/e2e/expedition-turn.mjs 21299 --hero=alden --jump --profile-view`. Build 21298 reported a mismatch between the new boot and the two bones of the resident rig. Build 21299 passed after the resident rig gained the corresponding bind. Headless Godot passed field_motion_storage_test.gd, field_stride_test.gd and field_civic_test.gd. This covers the shared default boots. Independently equipped greaves still use separate attachments.
 
 The full `make test` rerun passed with the cache combat and repeat pickup checks.
-
-## December 17 · Fitted leg armor
-
-The [first pass](proofs/expedition-greaves-HQJorZJL/edge.webp) showed a sharp edge on the lower thigh in profile. The [revised fitting](proofs/expedition-greaves-HQJorZJL/fitted.webp) shows mail followed by leather at 25 and 106 degrees in a headless Chrome WebGL study using Alden’s equipment rig. The new thigh lining curves into a flexible cuff. The knee guard wraps around the joint. Rivets and straps stay rigid. Removing the greaves disconnects their pose updates.
-
-Headless Godot ran field_outfit_motion_test.gd across 38 outfits. It checked independent knee angles, cuff masks, gear removal, robe and fluke exceptions, and sole contact on a slope. Peak sole error was 2.42 mm. The gear and finish tests checked 2,098 models from 86 items and the starter wardrobe. The close-up covers two materials on one rig.
 
 ## December 17 · Pointing at a gathering spot
 
