@@ -20,6 +20,7 @@ var _town := {}
 var _land := {}
 var _pending_town := {}
 var _pending_land := {}
+var _support: Dictionary[Vector2i, float] = {}
 
 
 class Deck:
@@ -32,6 +33,7 @@ class Deck:
 
 
 func unload() -> void:
+	_support.clear()
 	_land.clear()
 	_pending_land.clear()
 
@@ -41,6 +43,7 @@ func place(mesh: Mesh, transform: Transform3D, transient: bool) -> void:
 		return
 	# Faraway bridge triangles have no effect on the party's feet. A
 	# placement can overlap several four-metre tiles, but rasterizes once.
+	_support.clear()
 	var bounds := (transform * mesh.get_aabb()).grow(.001)
 	var pending := _pending_land if transient else _pending_town
 	var deck := Deck.new(mesh, transform)
@@ -102,6 +105,29 @@ func sample(at: Vector3) -> float:
 	return lerpf(near, lerpf(_height(cell), _height(cell + Vector2i.RIGHT), f.x), f.y)
 
 
+func _supported(cell: Vector2i) -> float:
+	if _support.has(cell):
+		return _support[cell]
+	var level := _height(cell)
+	if level == 0.:
+		for axis in [Vector2i.RIGHT, Vector2i.DOWN]:
+			var left := _height(cell - axis)
+			if left > 0.:
+				level = maxf(level, minf(left, _height(cell + axis)))
+	_support[cell] = level
+	return level
+
+
+func resident_height(at: Vector3) -> float:
+	var xy := Vector2(at.x, at.z) * SCALE
+	var cell := Vector2i(xy.floor())
+	var f := xy - Vector2(cell)
+	var near := lerpf(_supported(cell), _supported(cell + Vector2i.RIGHT), f.x)
+	cell += Vector2i.DOWN
+	var far := lerpf(_supported(cell), _supported(cell + Vector2i.RIGHT), f.x)
+	return height(at) + lerpf(near, far, f.y)
+
+
 func configure(world: Dictionary, residents: Node3D) -> void:
 	# The den is reached through a portal, with no adjoining corridor.
 	# Its low front wall can otherwise leave the spell floating over rubble.
@@ -112,7 +138,7 @@ func configure(world: Dictionary, residents: Node3D) -> void:
 			_arenas.append(Rect2(Vector2(room.x, room.z) - size * .5, size))
 	for land in world.get("origins", []):
 		grades.append(preload("res://homeland_grade.gd").new(land.id, Vector2(land.x, land.z)))
-	residents.elevation = height
+	residents.elevation = resident_height
 	residents._wildlife.elevation = height
 	residents._critters.elevation = height
 	residents.fellow.elevation = height

@@ -1,0 +1,9 @@
+alden deck 0.0258 error 0.0000 bounce 0.0000 sink 0.0000
+mira deck 0.0258 error 0.0000 bounce 0.0000 sink 0.0000
+kest deck 0.0258 error 0.0000 bounce 0.0000 sink 0.0000
+oren deck 0.0258 error 0.0000 bounce 0.0000 sink 0.0017
+fenn deck 0.0258 error 0.0000 bounce 0.0000 sink 0.0000
+rook deck 0.0180 error 0.0000 bounce 0.0000 sink 0.0048
+brin deck 0.0180 error 0.0000 bounce 0.0000 sink 0.0000
+sol deck 0.0180 error 0.0000 bounce 0.0000 sink 0.0000
+vara deck 0.0180 error 0.0000 bounce 0.0000 sink 0.0000

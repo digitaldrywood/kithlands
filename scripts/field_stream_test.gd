@@ -27,6 +27,59 @@ func check(ok: bool, issue: String) -> void:
 		push_error(issue)
 
 
+func _residents_on_decks(residents: Node3D) -> void:
+	var map := FloorMap.new()
+	var origin := Vector3(-200., 0., 0.)
+	map.configure({"origins": [{"id": "brin", "x": origin.x, "z": origin.z}]}, residents)
+	var vault := preload("res://assets/region_vault.glb").instantiate()
+	var common := load("res://assets/region_origins.glb").instantiate() as Node
+	for id in ["alden", "mira", "kest", "oren", "fenn", "rook", "brin", "sol", "vara"]:
+		var stone: bool = id in ["rook", "brin", "sol", "vara"]
+		var mesh: Mesh = (vault if stone else common).find_child("Flag2" if stone else "Planks", true, false).mesh
+		var scale_factor := 1. if stone else 1.04
+		var y := .023 if stone else -.098
+		var top := mesh.get_aabb().end.y * scale_factor + y
+		var start := origin + Vector3.RIGHT * 12.
+		check(is_equal_approx(residents.elevation.call(start), map.height(start)), id + " stale lane")
+		for direction in [-1, 1]:
+			for step in ([.5, 1.5, 2.5] if stone else [1.01]):
+				var at := start + Vector3(step * direction, y, 0.)
+				map.place(mesh, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale_factor), at), true)
+		var outside := start + Vector3.BACK * .75
+		check(is_equal_approx(residents.elevation.call(outside), map.height(outside)), id + " deck past edge")
+		if stone:
+			check(map.sample(start) < .001, id + " raw stone seam changed")
+		residents._person(id, start, 2, "Courier")
+		var courier: Dictionary = residents.locals.back()
+		var rig: Node3D = courier.rig
+		var patch := courier.contact as MeshInstance3D
+		var error := 0.
+		var sink := 0.
+		var bounce := 0.
+		var last := 0.
+		for frame in 330:
+			residents._courier(courier, frame / 60., 1. / 60., 1)
+			residents._ground(courier, rig.position)
+			var lift := rig.position.y - map.height(rig.position)
+			error = maxf(error, absf(lift - top))
+			if frame:
+				bounce = maxf(bounce, absf(lift - last))
+			last = lift
+			if id != "fenn":
+				for key in ["heel_l", "toe_l", "heel_r", "toe_r"]:
+					var marker: Vector4 = courier.contact.ink.get_shader_parameter(key)
+					var point := patch.to_global(Vector3(marker.x, marker.z - courier.contact.HEIGHT, marker.y))
+					sink = maxf(sink, map.height(point) + top - point.y)
+		var label := "%s deck %.4f error %.4f bounce %.4f sink %.4f" % [id, top, error, bounce, sink]
+		print(label)
+		check(error < .002 and bounce < .001 and sink < .006, label)
+		residents.unload(id)
+		map.unload()
+		check(is_equal_approx(residents.elevation.call(start), map.height(start)), id + " retained lane")
+	vault.free()
+	common.free()
+
+
 func _run() -> void:
 	var world := World.new()
 	root.add_child(world)
@@ -62,6 +115,7 @@ func _run() -> void:
 	residents.unload("fenn")
 	await process_frame
 	check(reference.get_ref() == null, "Resident template still pinned after unload")
+	_residents_on_decks(residents)
 	residents.free()
 	var map := FloorMap.new()
 	var eager := FloorMap.new()

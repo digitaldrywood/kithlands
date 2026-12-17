@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Residents on raised paths
+
+[Matched browser poses](proofs/expedition-deck-MAlsHwKe/contacts.webp) show Alden, Brin and Kest from top to bottom. The left column uses the terrain alone. The right includes the actual plank and stone meshes with neutral materials. Residents now stand on the deck and span a missing grid sample at a narrow seam when both neighbors support the foot. Leaving a region discards its cached heights.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_stream_test.gd"`. The test places the courier paths on a slope and samples each courier through 330 frames of walking and turning at 60 Hz. Across the eight walking models the deepest heel or toe marker went from [27.5 mm](proofs/expedition-deck-MAlsHwKe/before.txt) to [4.8 mm](proofs/expedition-deck-MAlsHwKe/after.txt) below the expected surface. Fenn’s check covers body height only. The test also checks the outer edge, unloading and 40,224 raw interpolation samples. It does not cover every approach to a deck or every plaza layout.
+
 ## December 17 · Courier boots on ramps
 
 [Three consecutive browser poses](proofs/expedition-crossings-HA2NlrZ5/steps.webp) show Brin on an 18% incline. The left column uses 0009ad3c and the right uses the new foot placement. Each row advances 12.5 mm. In the old version the front of the boot cuts through the ramp until the whole sole suddenly pitches up. The new version reads the height under each end of the boot where the grade changes and bends the knees to keep the leg within reach.
