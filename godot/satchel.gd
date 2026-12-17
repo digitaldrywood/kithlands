@@ -318,14 +318,26 @@ func _open_shortcut() -> void:
 		show_page("equipment")
 		equipment._packs()
 	elif page == "craft":
-		var preferred := ""
-		for trade in _array("professions"):
-			if trade.get("supports"):
-				if preferred.is_empty() or trade.get("learned"):
-					preferred = trade.name
-				if trade.get("learned"):
-					break
-		_focus_trade(preferred)
+		_focus_trade(_gather_trade())
+
+
+func _gather_trade() -> String:
+	for option in _array("nearby"):
+		if option.get("missing_trade"):
+			return option.missing_trade
+	var party := _array("party")
+	var leader := int(state.get("leader", 0))
+	var chosen: Array = party[leader].get("primaries", []) if leader >= 0 and leader < party.size() else []
+	var preferred := ""
+	for trade in _array("professions"):
+		if trade.name in chosen:
+			return trade.name
+		if trade.get("supports"):
+			if trade.get("learned"):
+				return trade.name
+			if preferred.is_empty():
+				preferred = trade.name
+	return preferred
 
 
 func show_trade(trade: String) -> void:

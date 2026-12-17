@@ -63,6 +63,39 @@ func TestPrimarySchoolNewHero(t *testing.T) {
 	}
 }
 
+func TestGatherReviewOnApproach(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Foes = nil
+	node := f.place("mint")
+	if f.near(node) {
+		t.Fatal("expected mint outside camp reach")
+	}
+	v := pulse(f, fieldCommand{Action: "use:mint"})
+	for i := 0; i < 60 && !f.near(node); i++ {
+		v = pulse(f, fieldCommand{})
+	}
+	var reviews int
+	for _, event := range v.Events {
+		if event.Kind == "review_trade" && event.Target == node.ID && event.Label == "Herbalism" {
+			reviews++
+		}
+	}
+	if reviews != 1 || !f.near(node) || f.count("mint") != 0 || f.hasProfession("Herbalism") {
+		t.Fatal("expected only a trade review on arrival", v.Events)
+	}
+	for _, event := range pulse(f, fieldCommand{}).Events {
+		if event.Kind == "review_trade" {
+			t.Fatal("reopened the trade review")
+		}
+	}
+	pulse(f, fieldCommand{Action: "trade:learn:Herbalism"})
+	use(t, f, "mint")
+	if f.count("mint") != 1 || f.tradeXP("Herbalism") == 0 {
+		t.Fatal("no mint or practice after learning")
+	}
+}
+
 func TestPrimarySchoolHandoffAndGathering(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

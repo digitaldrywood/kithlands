@@ -1212,6 +1212,9 @@ func play_event(hit: Dictionary) -> void:
 		var locals: Array = wilderness.residents.locals if sites.get(target, {}).get("wild", false) else region.residents.locals
 		council.show_dialogue(target, locals, shelf.settings.values.motion > 0)
 		return
+	if hit.kind == "review_trade":
+		bag.show_trade(hit.label)
+		return
 	if hit.kind == "open":
 		for site in world.sites:
 			if site.id == hit.target:

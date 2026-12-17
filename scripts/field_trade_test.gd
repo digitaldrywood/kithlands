@@ -20,6 +20,20 @@ func _run() -> void:
 	var bag := Satchel.new()
 	root.add_child(bag)
 	bag.ordered.connect(func(id): commands.append(id))
+	bag.state = {
+		"professions": [
+			{"name": "Blacksmithing", "supports": ["Mining"], "learned": false},
+			{"name": "Herbalism", "supports": [], "learned": true},
+			{"name": "Logging", "supports": [], "learned": true}
+		],
+		"party": [{"primaries": ["Herbalism"]}, {"primaries": ["Logging"]}],
+		"leader": 0
+	}
+	check(bag._gather_trade() == "Herbalism", "directly learned gathering")
+	bag.state.leader = 1
+	check(bag._gather_trade() == "Logging", "gathering after handoff")
+	bag.state.nearby = [{"id": "iron", "missing_trade": "Mining"}]
+	check(bag._gather_trade() == "Mining", "nearby resource requirement")
 	var item := {
 		"id": "mint", "name": "River mint", "slot": "", "description": "For weaving.",
 		"icon": "herb", "value": 5, "quantity": 1, "equipped": false,

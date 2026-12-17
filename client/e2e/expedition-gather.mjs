@@ -212,8 +212,7 @@ try {
   } else {
     assert(start.sky.gather);
     const mint = (f) => f.nearby.find((o) => o.id === "mint");
-    assert.equal(mint(start)?.missing_trade, "Herbalism");
-    const clickMint = () => page.mouse.click(814, 428);
+    assert(start.available.includes("mint") && !mint(start));
     await page.waitForTimeout(1250);
     await shot("camp");
     await page.mouse.click(212, 540);
@@ -222,7 +221,14 @@ try {
     await frame((f) => f.sky.mementos?.[start.sky.place] === 1);
     await page.keyboard.press("Escape");
     await shot("field");
-    await clickMint();
+    const [arrival] = await Promise.all([
+      frame((f) =>
+        f.events?.some((e) => e.kind === "review_trade" && e.target === "mint"),
+      ),
+      page.mouse.click(814, 428),
+    ]);
+    assert.equal(mint(arrival)?.missing_trade, "Herbalism");
+    assert.deepEqual(arrival.party[0].primaries, []);
     await shot("trade");
     await page.mouse.click(861, 582);
     const learned = await frame((f) =>
@@ -231,8 +237,16 @@ try {
     assert(mint(learned) && !mint(learned).missing_trade);
     await page.keyboard.press("Escape");
     await shot("learned");
-    await clickMint();
-    const harvest = await frame((f) => !f.available.includes("mint"));
+    await page.keyboard.press("k");
+    await page.waitForTimeout(450);
+    await page.mouse.click(913, 126);
+    await shot("field-guide");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(450);
+    const [harvest] = await Promise.all([
+      frame((f) => !f.available.includes("mint")),
+      page.mouse.click(770, 410, { button: "right" }),
+    ]);
     assert(!harvest.nearby.some((o) => o.id === "mint"));
     await shot("done");
     const saved = await step({ init: true });

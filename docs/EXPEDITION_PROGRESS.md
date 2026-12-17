@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Reaching the first mint
+
+From [Kingfisher Camp](proofs/expedition-mint-VXvN2WKo/field.webp), the first mint is about 2.09 m from Alden, outside the 1.9 m interaction radius. The old browser test assumed he could already reach it. Clicking the flower now brings up [Herbalism on arrival](proofs/expedition-mint-VXvN2WKo/trade.webp) and leaves both slots empty until the player confirms. The gathering shortcut checks nearby requirements and the current leader’s choices, including directly learned gathering professions. Chrome reopened the [field guide](proofs/expedition-mint-VXvN2WKo/field-guide.webp) and right-clicked the flower after the camera moved. [One mint](proofs/expedition-mint-VXvN2WKo/done.webp) reached the bag.
+
+Verified with node client/e2e/expedition-gather.mjs 21096, field_trade_test.gd, TestGatherReviewOnApproach, the school and gathering tests, go vet and 46 exported scene decodes. The server test checks that the review happens once, supplies no free herb and grants practice only after training and harvest.
+
 ## December 17 · The return trip
 
 [Instructors turn before leaving](proofs/expedition-return-puOIbOOO/README.md). At 30, 60 and 120 Hz, simulated backward travel across nine lineages dropped from a maximum of 0.447 m to below the recorded precision. The 40 shifts passed departure checks in both directions. A lesson accepted at home or on the way back now allows 2.4 seconds for turning. Active outward walks continue. Reloading during the first turn preserved position and heading in all ten settlements. The targeted Go tests, data validation, balance simulation, vet, headless civic suite, 880 client tests, client build, 46 scene decodes and browser pickup and restart flow passed.
