@@ -632,6 +632,8 @@ func _process(dt: float) -> void:
 			rotation.y = rotate_toward(rotation.y, target, dt * WOLF_TURN_RATE * release)
 		elif hostile or working or attack > 0.:
 			rotation.y = target
+		elif mount and not jumping and speed <= .06:
+			rotation.y = rotate_toward(rotation.y, target, dt * 2.6)
 		else:
 			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
 		if walking and absf(angle_difference(rotation.y, facing)) >= .002:

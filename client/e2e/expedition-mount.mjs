@@ -218,6 +218,35 @@ try {
   await page.mouse.move(820, 350);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
   await page.waitForTimeout(650);
+  if (process.argv.includes("--pivot")) {
+    if (process.argv.includes("--close")) {
+      await page.keyboard.press("h");
+      await page.keyboard.press("z");
+      await page.mouse.down();
+      await page.mouse.move(675, 370, { steps: 8 });
+      await shot("before-pivot", 900);
+    }
+    const still = await frame((f) => f.mount.riding);
+    const from = still.party[still.leader];
+    for (const key of ["a", "d"]) {
+      await page.keyboard.down(key);
+      try {
+        for (let i = 0; i < 4; i++) await shot("pivot-" + key + i, 95);
+      } finally {
+        await page.keyboard.up(key);
+      }
+      await shot("halt-" + key, 800);
+      const halted = await frame((f) => f.mount.riding);
+      const to = halted.party[halted.leader];
+      assert(Math.hypot(to.x - from.x, to.z - from.z) < 0.001);
+    }
+    if (process.argv.includes("--close")) {
+      await page.mouse.up();
+      await page.mouse.move(820, 350);
+      await page.keyboard.press("z");
+      await page.keyboard.press("h");
+    }
+  }
   if (process.argv.includes("--strafe")) await rideKeys("strafe", ["q", "e"]);
   const road = await frame((f) => f.mount.riding);
   const start = road.party[road.leader];

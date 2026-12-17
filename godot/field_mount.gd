@@ -84,6 +84,10 @@ var _step_time := 0.
 var _curvature := 0.
 var _bearing := 0.
 var _bend := 0.
+var _pivot := -1.
+var _pair := false
+var _lead := 0.
+var _finish := 0
 
 
 class Leg:
@@ -147,6 +151,15 @@ class Leg:
 		yaw = stop_yaw * (1. - blend)
 		toe = stop_toe * (1. - blend) + .26 * rise
 		return stop_from.lerp(home, blend) + Vector3.UP * .105 * limb_scale * rise
+
+	func _pivot_step(mount: Node3D, home: Vector3) -> Vector3:
+		var phase: float = mount._pivot if (rest.x * rest.z > 0.) == mount._pair else 0.
+		var lift := sin(PI * phase)
+		yaw = lerpf(angle_difference(mount._bearing, heading), mount._lead, smoothstep(0., 1., phase))
+		toe = .2 * lift
+		if phase >= 1.:
+			heading = mount._bearing + yaw
+		return home.rotated(Vector3.UP, yaw) + Vector3.UP * .13 * limb_scale * lift
 
 	func _plant(mount: Node3D, point: Vector3, recovery: float, reach: float) -> Vector3:
 		if not mount._grip:
@@ -224,7 +237,9 @@ class Leg:
 		var last_contact := contact
 		var last_toe := toe
 		var last_yaw := yaw
-		if mount._braking >= 0.:
+		if mount._pivot >= 0.:
+			contact = _pivot_step(mount, rest + sole)
+		elif mount._braking >= 0.:
 			contact = _settle(mount._braking, rest + sole)
 		else:
 			contact = _plant(mount, goal + sole, recovery, reach)
@@ -349,6 +364,37 @@ func setup(model: String) -> bool:
 	return true
 
 
+func _turn_steps(turn: float, dt: float, grounded: bool) -> void:
+	if not grounded or absf(turn * dt) > .35:
+		if _pivot >= 0.:
+			_recovering = .21
+			_pivot = -1.
+		return
+	var moving := absf(turn) > .035
+	if _pivot < 0.:
+		if not moving:
+			return
+		_pair = turn > 0.
+		_pivot = 0.
+		for leg in _legs:
+			leg.heading = _bearing
+	if moving:
+		_finish = 2
+	if _pivot >= 1.:
+		_pivot = 0.
+		_pair = not _pair
+		if _finish == 0:
+			_pivot = -1.
+			return
+	if _pivot == 0.:
+		_lead = clampf(turn / 15., -.18, .18) if moving else 0.
+		if not moving:
+			_finish -= 1
+	_pivot = minf(1., _pivot + dt * 7.5)
+	if _pivot > .999:
+		_pivot = 1.
+
+
 func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	if not _barrel:
 		return
@@ -381,13 +427,15 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			_weight = 0.
 			_braking = -1.
 	_moving = not leap and speed > .06
-	var facing := global_rotation.y
+	var level := Quaternion(global_basis.y.normalized(), Vector3.UP) * global_basis.z
+	var facing := atan2(level.x, level.z)
 	var turn := angle_difference(_bearing, facing) / maxf(dt, .001) if dt > 0. else 0.
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
 	var movement := global_position.distance_to(_previous_position)
 	_previous_position = global_position
 	_grip = (not leap or leap.flight >= 1.) and speed > 1. and movement > .0001 and movement < .95 and absf(turn * dt) < .35
 	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, 1.), -.5, .5) if _grip else 0., 1. - exp(-dt * 14.))
+	_turn_steps(turn, dt, not leap and not _moving and _braking < 0. and movement < .01)
 	_bearing = facing
 	var stride := lerpf(2.28, 3.48, smoothstep(2., 6.2, speed))
 	if distance > .00001:
@@ -412,7 +460,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var bounce := gait * (1. - .42 * lateral)
 	var rise: float = bounce * (_gait.rise * cos(beat + _gait.phase) - _gait.drop)
 	var brace := sin(PI * clampf(_braking / .31, 0., 1.)) * _pace
-	_barrel.position.y = _back.y + breath + rise + lift - .053 * brace
+	var shift := sin(_pivot * PI) if _pivot >= 0. else 0.
+	_barrel.position.y = _back.y + breath + rise + lift - .053 * brace + .014 * shift
 	_barrel.rotation.x = .066 * sin(beat - 1.) * bounce + .055 * brace * _direction.z + (leap.pitch if leap else 0.)
 	seat = _barrel.transform * _saddle.transform
 	_pace = lerpf(_pace, smoothstep(1.5, 6.2, speed), 1. - exp(-dt * 6.))

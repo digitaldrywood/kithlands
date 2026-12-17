@@ -30,6 +30,13 @@ func _run() -> void:
 		quit(1)
 		return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	for entry in economy.mounts.values():
+		for rate in [30, 60, 120]:
+			for surface in ["flat", "dock", "hill"]:
+				_pivot(entry.model, rate, surface)
+	if "--pivot-only" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	var profiles := {}
 	for story in data.stories:
 		profiles[story.id] = story.get("jump", {})
@@ -69,6 +76,72 @@ func _run() -> void:
 		actor.free()
 		print("%s jump %.3f m, reduced %.3f m" % [card.id, normal, reduced])
 	quit(1 if failed else 0)
+
+
+func _pivot(model: String, rate: int, surface: String) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	var dt := 1. / rate
+	var tilt := Basis.IDENTITY
+	if surface == "hill":
+		var slope := preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.))
+		mount.ground = preload("res://field_footing.gd").new()
+		mount.ground.grades.append(slope)
+		mount.position = Vector3(-198., slope.height(Vector2(-198., 0.)), 0.)
+		tilt = Basis(Quaternion(Vector3.UP, Vector3(-slope.gradient.x, 1., -slope.gradient.y).normalized()))
+		mount.basis = tilt
+	elif surface == "dock":
+		mount.ground = DockEdge.new()
+		mount.position.y = mount.ground.sample(mount.position)
+	if not mount.setup(model):
+		check(false, model + " missing pivot rig")
+		mount.free()
+		return
+	var soles := {}
+	for leg in mount._legs:
+		soles[leg] = leg.contact - leg.rest
+	var drift := 0.
+	var peak := 0.
+	var gap := INF
+	var lift := {}
+	var previous := {}
+	var prior := {}
+	var support := 4
+	var angle := 0.
+	for sign_turn in [1., -1.]:
+		lift.clear()
+		for frame in rate * 3:
+			if frame < rate * 2:
+				angle += sign_turn * 2.4 * dt
+				mount.basis = tilt * Basis(Vector3.UP, angle)
+			mount.advance(dt, Vector3.ZERO)
+			var down := 0
+			var feet := []
+			for leg in mount._legs:
+				var sole := leg.foot.to_global(soles[leg])
+				for other in feet:
+					gap = minf(gap, other.distance_to(sole))
+				feet.append(sole)
+				if prior.has(leg):
+					peak = maxf(peak, sole.distance_to(prior[leg]) / dt)
+				prior[leg] = sole
+				if leg.contact.y > .0001:
+					previous.erase(leg)
+					if leg.contact.y > .04:
+						lift[leg] = true
+					continue
+				down += 1
+				if previous.has(leg):
+					drift = maxf(drift, previous[leg].distance_to(sole) / dt)
+				previous[leg] = sole
+			support = mini(support, down)
+		check(lift.size() == 4, model + " missed pivot steps")
+		for leg in mount._legs:
+			check(leg.contact.distance_to(leg.rest + soles[leg]) < .002, model + " pivot still active")
+	var label := "%s %d Hz grade %s pivot drift %.4f m/s, gap %.3f m, peak %.2f m/s, support %d" % [model, rate, surface, drift, gap, peak, support]
+	print(label)
+	check(drift < .02 and gap > .105 and peak < 10. and support >= 2, label)
+	mount.free()
 
 
 func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:

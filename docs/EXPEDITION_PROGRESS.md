@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Mounts turn in place
+
+Stationary mounts step with alternating diagonal pairs. The outer feet move first so that a narrow stance has room for the next step. Holding A or D turns the rider with the saddle. Stopping returns each pair to its resting position. A sharp camera turn on a stationary mount now rotates the animal at up to 2.6 radians per second. Travel and jump steering are unchanged.
+
+[Foot measurements](proofs/expedition-steps-29BOaVvP/contacts.csv) cover both directions at 2.4 radians per second, nine mounts and 30, 60 and 120 Hz. Peak planted foot speed fell from 2.2963 m/s to below 0.0001 m/s on level ground and from 2.3072 to 0.0001 m/s at a dock edge. The new Kest incline cases reached 0.0055 m/s. At least two feet supported each pivot. Minimum distance between sole centers was 0.163 m. These are rig measurements, not mesh clearance guarantees.
+
+In Chrome, node client/e2e/expedition-mount.mjs 21103 --pivot checked the [play camera](proofs/expedition-steps-29BOaVvP/turn-1116.webp). Adding --close held a [fixed camera](proofs/expedition-steps-29BOaVvP/turn-1117.webp) while Rowan turned the Riverfolk Bay in both directions. The rider stayed in the saddle and the server position stayed within one millimeter. Rows show A and D, ending at rest. Both runs also covered riding, jumping, dismounting and remounting after reopening the save. Native visual review and close views of the other mounts remain open.
+
 ## December 17 · Facing after a strafe
 
 The renderer keeps the final movement response associated with the input that requested it. Releasing S, E or Q while that movement is still arriving no longer turns the leader toward the direction of travel. The next clicked route can still turn the party leader.
