@@ -185,7 +185,9 @@ func advance(
 	_cycle = fposmod(_cycle + step, 1.)
 	if _airborne:
 		# A wing or feeler trails a change in course by a fraction of a beat.
-		_draft = lerpf(_draft, _travel.x * motion, 1. - exp(-dt * 7.))
+		var lean := clampf(turn / maxf(.001, dt * 9.), -1., 1.)
+		var bank_target := clampf(_travel.x * motion + .64 * lean, -1., 1.)
+		_draft = lerpf(_draft, bank_target, 1. - exp(-dt * 7.))
 	if _native:
 		_native.travel(distance)
 	# Movement, opening, heading and secondary motion advance even while

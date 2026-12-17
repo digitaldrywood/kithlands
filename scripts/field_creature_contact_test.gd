@@ -15,6 +15,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for kind in ["bat", "boss", "archivist"]:
+		for rate in [12, 30, 60, 120]:
+			_flight(kind, rate, .035, PI / 2.)
+			_flight(kind, rate, .3, -3.)
+			_flight(kind, rate, .3, 3., true)
 	for rate in [30, 60, 120]:
 		for size in [1., 1.52]:
 			_stun(rate, size)
@@ -40,6 +45,40 @@ func _check(ok: bool, message: String) -> void:
 	if not ok and not failed:
 		push_error(message)
 		failed = true
+
+
+func _flight(kind: String, rate: int, distance: float, angle: float, retarget := false) -> void:
+	var flyer := ACTOR.new()
+	root.add_child(flyer)
+	flyer.set_process(false)
+	flyer.spawn({"id": "flyer", "kind": kind, "x": 0., "z": 0.}, true)
+	flyer.rotation.y = 0.
+	flyer.goal = flyer.position + Vector3.BACK.rotated(Vector3.UP, angle) * distance
+	var peak := 0.
+	var bank := 0.
+	for tick in rate:
+		if retarget and tick == ceili(.1 * rate):
+			flyer.facing_target = true
+			flyer.aim = flyer.goal + Vector3.LEFT
+		var prior := flyer.rotation.y
+		flyer._process(1. / rate)
+		peak = maxf(peak, absf(angle_difference(prior, flyer.rotation.y)) * rate)
+		bank = maxf(bank, signf(angle) * flyer._creature._draft)
+	var error := absf(angle_difference(flyer.rotation.y, -PI / 2. if retarget else angle))
+	var label := "%s %d Hz %.3fm retarget %s peak %.3f rad/s error %.3f deg" % [
+		kind, rate, distance, retarget, peak, rad_to_deg(error)
+	]
+	print(label)
+	_check(error < .01 and peak <= 10.01, label)
+	_check(bank > .1 and absf(flyer._creature._draft) < .05, label + " bank or recovery")
+	var contacts := []
+	flyer.melee_contact.connect(func(_edge): contacts.append(flyer.basis.z))
+	flyer.gesture("hit")
+	flyer.strike_at(flyer.position + Vector3.RIGHT)
+	for tick in rate:
+		flyer._process(1. / rate)
+	_check(contacts.size() == 1 and contacts[0].dot(Vector3.RIGHT) > .99, label + " missed strike")
+	flyer.free()
 
 
 func _track(rate: int, size: float, bite := false) -> void:

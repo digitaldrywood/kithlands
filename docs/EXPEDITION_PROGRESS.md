@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Turning in flight
+
+The bat, winged guardian and Archivist now lean into short turns and finish facing the direction of travel. A new target takes priority. Compare the [previous turn](proofs/expedition-flight-5ZYvuwQ5/before.webp) with the [new turn](proofs/expedition-flight-5ZYvuwQ5/after.webp). The rows show the three rigs in that order. Each column samples the same 30 cm reversal after 0, 6, 12, 21 and 50 ticks at 60 Hz in a separate headless Chrome scene. The old rigs stopped turning after six ticks, 31.4° short.
+
+In 36 headless Godot cases at 12, 30, 60 and 120 Hz, the largest final heading error fell from 67.794° to 0.113°. Peak turn speed outside attacks fell from 47.552 to 10 radians per second. The test also checks bank recovery and one aligned melee contact per strike. Run `godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd"` with the staged project. The patrol, motion and reactions scripts passed, including 1,645 patrol pose comparisons. The live [Mill Bat dive](proofs/expedition-flight-5ZYvuwQ5/dive.webp) passed in Chrome with `node client/e2e/expedition-party-battle.mjs 21264 --dive`. The hero partly obscures the bat during the attack.
+
 ## December 17 · Nearby flowers and trees
 
 Mira can [start at Dawn petal](proofs/expedition-local-1unoYKm5/mira-local.webp), [choose a stroke](proofs/expedition-local-1unoYKm5/mira-choice.webp) and [collect pollen](proofs/expedition-local-1unoYKm5/mira-collect.webp) before the tracker [suggests Sunset](proofs/expedition-local-1unoYKm5/mira-resume.webp). Her [journal](proofs/expedition-local-1unoYKm5/mira-journal.webp) records Dawn. Oren can [water the hazel mother first](proofs/expedition-local-1unoYKm5/oren-local.webp), [refill there](proofs/expedition-local-1unoYKm5/oren-choice.webp) and [continue to the alder](proofs/expedition-local-1unoYKm5/oren-resume.webp). His [journal](proofs/expedition-local-1unoYKm5/oren-journal.webp) records the awakened tree.

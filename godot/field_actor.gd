@@ -47,6 +47,7 @@ const THROW_PEAK := .48
 var throwing := false
 const ENEMY_ATTACK_RATE := 2.7
 const WOLF_TURN_RATE := 7.2
+const FLIGHT_TURN_RATE := {"bat": 10., "boss": 6.5, "archivist": 5.5}
 const BOW_TURN_RATE := 16.5
 const THROW_TURN_RATE := 18.
 var _strike_aim := Vector3.INF
@@ -639,6 +640,8 @@ func _process(dt: float) -> void:
 	elif attack > 0. and is_instance_valid(spell_recipient):
 		direction = spell_recipient.global_position - global_position
 	direction.y = 0.
+	var flying := hostile and FLIGHT_TURN_RATE.has(kind) and attack <= 0.
+	var continue_turn := flying and not facing_target
 	var walking := not hostile and not down and not facing_target and not working
 	var listening: bool = (
 		walking and bones.speaker.is_finite() and not jumping and not steering
@@ -659,7 +662,7 @@ func _process(dt: float) -> void:
 			turn = wrapf(turn + offset, -PI, PI)
 		if direction.length_squared() < .09 or absf(turn) < (.045 if mount else .14):
 			direction = Vector3.ZERO
-	elif walking and direction.length_squared() <= .0009:
+	elif (walking or continue_turn) and direction.length_squared() <= .0009:
 		direction = _pending_heading
 	_pending_heading = Vector3.ZERO
 	if not hostile:
@@ -689,13 +692,15 @@ func _process(dt: float) -> void:
 				target = lerp_angle(rotation.y, facing, 1. - pow(1. - portion, 1.6))
 			var turn_rate := THROW_TURN_RATE if throwing else BOW_TURN_RATE
 			rotation.y = rotate_toward(rotation.y, target, dt * turn_rate)
+		elif flying:
+			rotation.y = rotate_toward(rotation.y, target, dt * FLIGHT_TURN_RATE[kind])
 		elif hostile or working or attack > 0.:
 			rotation.y = target
 		elif listening or (mount and not jumping and speed <= .06):
 			rotation.y = rotate_toward(rotation.y, target, dt * 2.6)
 		else:
 			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
-		if walking and not listening and absf(angle_difference(rotation.y, facing)) >= .002:
+		if (walking or continue_turn) and not listening and absf(angle_difference(rotation.y, facing)) >= .002:
 			_pending_heading = direction
 	if ground:
 		_slope()
