@@ -97,10 +97,12 @@ func _inspect(id: String, role: String) -> void:
 		var item: MeshInstance3D = person.prop
 		var scroll := item.mesh
 		var grip := item.position
-		residents._shift(person, 8., 2, .74)
+		residents._shift(person, 8., 2, .74, 1. / 60.)
 		check(item.mesh != scroll and item.position == grip, label + " incorrect night grip")
 		check(absf(item.mesh.get_aabb().end.y) < .023, label + " detached lantern")
-		residents._shift(person, 12., 0, 0.)
+		for tick in 60:
+			POSE.traveler_pose(rig, 12. + tick / 60., 0., 0.)
+			residents._shift(person, 12. + tick / 60., 0, 0., 1. / 60.)
 		check(item.mesh == scroll and item.position == grip, label + " failed morning swap")
 		if id in ["alden", "fenn"]:
 			for hz in [30, 60, 120]:
@@ -1004,6 +1006,46 @@ func _crossings() -> void:
 	residents.elevation = Callable()
 
 
+func _handoff(id: String, hz: int, route: float, watch: int) -> void:
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	var person: Dictionary = residents.locals.back()
+	var item: MeshInstance3D = person.prop
+	var lamp: OmniLight3D = item.get_child(0)
+	var scroll := item.mesh
+	var grip := item.position
+	var arm: Node3D = person.body.get_node("GloveL")
+	var wrist: Node3D = arm.get_node("WristL")
+	var dt := 1. / hz
+	person.route = route
+	var previous := Vector3.ZERO
+	var energy := 0.
+	var rate := 0.
+	var brightness := 0.
+	var swaps := 0
+	var lantern := false
+	for frame in range(-1, hz + 1):
+		var current := (watch + 3) % 4 if frame < 0 else watch
+		residents._courier(person, frame * dt, dt, current)
+		var pose := Vector3(arm.rotation.x, arm.rotation.z, wrist.rotation.x)
+		var light := lamp.light_energy if lamp.visible else 0.
+		if frame >= 0:
+			rate = maxf(rate, pose.distance_to(previous) * hz)
+			brightness = maxf(brightness, absf(light - energy) * hz)
+			if lantern != lamp.visible:
+				swaps += 1
+		previous = pose
+		energy = light
+		lantern = lamp.visible
+		check(item.position == grip and lantern == (item.mesh != scroll), id + " detached prop")
+		if frame == -1 or frame == hz:
+			check(lantern == (current >= 2) and (energy > 1.) == lantern, id + " incorrect shift")
+	var label := "%s handoff %d Hz route %.2f watch %d arm %.3f rad/s light %.3f/s swaps %d" % [id, hz, route, watch, rate, brightness, swaps]
+	print(label)
+	check(rate < 7. and brightness < 11. and swaps == int(watch % 2 == 0), label)
+	residents.locals.pop_back()
+	person.rig.free()
+
+
 func _run() -> void:
 	for role in WARDROBE.CUTS:
 		var identities := {}
@@ -1016,6 +1058,15 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--crossings" not in OS.get_cmdline_user_args():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			for hz in [30, 60, 120]:
+				for route in [.5, 4.05]:
+					for watch in 4:
+						_handoff(id, hz, route, watch)
+	if "--handoff" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	_crossings()
 	if "--crossings" in OS.get_cmdline_user_args():
 		quit(1 if failed else 0)

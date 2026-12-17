@@ -425,7 +425,7 @@ Use the weight, responsiveness and coordination of classic fantasy MMO movement 
 - [x] [Talk to quest givers while mounted](EXPEDITION_PROGRESS.md#december-17--talking-from-the-saddle) in the Vale and check wilderness hunt acceptance. Keep combat, trade, loot and gathering dismounts.
 - [x] [Aim the speaking resident’s head and eyes at the controlled hero](EXPEDITION_PROGRESS.md#december-17--eye-contact) across changes in height. Check farewell and combat interruption.
 - [x] [Ease courier pace at dusk](EXPEDITION_PROGRESS.md#december-17--courier-pace-at-dusk) and through rainfall while yielding to visitors.
-- [ ] Ease the courier’s arm and light through the change between scroll and lantern at dusk and dawn.
+- [x] Ease the courier’s arm and light through the [lantern handoff](EXPEDITION_PROGRESS.md#december-17--lantern-handoff) at dusk and dawn.
 - [x] [Place residents on raised paths](EXPEDITION_PROGRESS.md#december-17--residents-on-raised-paths) and check stone seams, deck edges and unloading for nine courier models.
 - [x] Check [courier boots at both ends of ramps](EXPEDITION_PROGRESS.md#december-17--courier-boots-on-ramps) in both directions at four stride offsets for all eight walking lineages.
 - [x] [Handle a full second between guide positions](EXPEDITION_PROGRESS.md#december-17--longer-gaps-between-guide-positions) during reversals for all nine lineages and preserve the separate relocation check.

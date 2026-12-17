@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 17 · Lantern handoff
+
+Couriers lower their hand to change between scroll and lantern. Light fades as the hand lowers at dawn and builds as it rises at dusk. The two props still switch meshes at the low point. A newly visible courier starts with the appropriate light and grip.
+
+The [original](proofs/expedition-lantern-JSUXodXJ/before.txt) and [revised](proofs/expedition-lantern-JSUXodXJ/after.txt) runs cover all four watch changes, nine lineages, two starting positions and 30, 60 and 120 Hz. The largest combined rate of change of shoulder pitch, shoulder roll and wrist pitch fell from 134.518 to 3.860 rad/s. The largest change in visible lamp energy per second fell from 270.712 to 7.999. All 216 revised cases passed grip, switch count and final light checks.
+
+Each row shows two moments with dbfb7143 on the left of each pair. Compare [Alden at dusk](proofs/expedition-lantern-JSUXodXJ/study-0.webp), [Fenn at dawn](proofs/expedition-lantern-JSUXodXJ/study-6.webp) and [Brin at the shop](proofs/expedition-lantern-JSUXodXJ/study-12.webp) in headless Chrome. Native comparison remains open.
+
+Passed `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd"` and `node client/e2e/expedition-council.mjs 21256 fenn --visit`. The second run checked a separate conversation and training in Glasshouse Hollow. Append `-- --handoff` to the Godot command for the watch changes alone.
+
 ## December 17 · Courier pace at dusk
 
 Couriers ease into the next watch and adjust their pace when rain starts or clears. Across 54 crossings with changing conditions, peak acceleration fell from [45.291 m/s²](proofs/expedition-courier-zJesKKcX/before.txt) to [5.903 m/s²](proofs/expedition-courier-zJesKKcX/after.txt). The runs cover both directions for nine lineages at 30, 60 and 120 Hz. Waiting boots moved at most 0.00003 m. The swimmer has no boot check.

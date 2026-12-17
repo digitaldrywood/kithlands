@@ -925,7 +925,7 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors: Arra
 	var check := smoothstep(3.72, 4.16, local_time) * (1.0 - smoothstep(4.34, 4.78, local_time))
 	var head: Node3D = entry.body.get_node("Cowl")
 	head.rotation.y = 0.
-	_shift(entry, t, watch, check)
+	_shift(entry, t, watch, check, dt)
 	var lead := sin(PI * pivot)
 	head.rotation.y += facing * .42 * lead * lead
 
@@ -1143,43 +1143,49 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	var head: Node3D = entry.body.get_node("Cowl")
 	head.rotation.y = 0.
 	if not escorting:
-		_shift(entry, t, int(report.watch), check)
+		_shift(entry, t, int(report.watch), check, dt)
 	var look := clampf(angle_difference(rig.rotation.y, yaw), -.45, .45)
 	entry.look = lerpf(entry.get("look", 0.), look, 1. - exp(-dt * 10.))
 	head.rotation.y += entry.look
 
 
-func _shift(entry: Dictionary, t: float, watch: int, check: float) -> void:
+func _shift(entry: Dictionary, t: float, watch: int, check: float, dt: float) -> void:
 	var body: Node3D = entry.body
-	var night := watch >= 2
-	# After dark the runner lights the verge and checks the eaves.
 	var carried: MeshInstance3D = entry.prop
 	var light: OmniLight3D = carried.get_child(0)
-	light.light_energy = 1.54 + sin(t * 8.) * .14 + check * .81
+	var elapsed := minf(.1, dt)
+	var target := float(watch >= 2)
+	var phase := move_toward(entry.get("lantern", target), target, elapsed / .96)
+	entry.lantern = phase
+	var dawn := float(watch == 0)
+	var dusk := float(watch == 2)
+	entry.mail = move_toward(entry.get("mail", dawn), dawn, elapsed * 2.)
+	entry.patrol = move_toward(entry.get("patrol", dusk), dusk, elapsed * 2.)
+	var reading := smoothstep(0., 1., entry.mail)
+	var patrol := smoothstep(0., 1., entry.patrol)
+	var lamp := smoothstep(.5, 1., phase)
+	var scroll := 1. - smoothstep(0., .5, phase)
+	var stow := 1. - lamp - scroll
+	var night := phase >= .5
 	if light.visible != night:
 		carried.mesh = _mesh_cache.WardenWork if night else _mesh_cache.CourierWork
 		light.visible = night
+	light.light_energy = lamp * (1.54 + sin(t * 8.) * .14 + check * .81)
 	var arm: Node3D = body.get_node("GloveL")
-	var wrist: Node3D = body.get_node("GloveL/WristL")
-	if night:
-		arm.rotation.x = -.386 - (.74 if watch == 2 else .33) * check
-		arm.rotation.z = -.21
-		wrist.rotation.x = -.584 - .56 * check
-		carried.rotation.x = -arm.rotation.x - wrist.rotation.x + .143 * sin(t * 4.)
-		body.get_node("Cowl").rotation.y = .61 * sin(t) * check
-		body.get_node("Cowl").rotation.x -= .26 * check
-		return
-	if watch == 0:
-		carried.rotation.x = .34 * check
-		body.get_node("GloveR").rotation.x -= 1.52 * check
-		body.get_node("GloveR/WristR").rotation.x -= .62 * check
-		wrist.rotation.x -= .79 * check
-		return
-	carried.rotation.x = 0.
-	body.get_node("Cowl").rotation.y = -.35 * check
-	body.get_node("Cowl").rotation.x += .48 * check
-	wrist.rotation.x -= check * .83
-	arm.rotation.z = .16 * check
+	var wrist: Node3D = arm.get_node("WristL")
+	var head: Node3D = body.get_node("Cowl")
+	var letter := reading * scroll * check
+	var ledger := (1. - reading) * scroll * check
+	body.get_node("GloveR").rotation.x -= 1.52 * letter
+	body.get_node("GloveR/WristR").rotation.x -= .62 * letter
+	var raise_arm := .386 + (.33 + .41 * patrol) * check
+	var bend_wrist := .584 + .56 * check
+	arm.rotation.x = arm.rotation.x * scroll + .14 * stow - raise_arm * lamp
+	arm.rotation.z = .16 * ledger - .21 * lamp - .09 * stow
+	wrist.rotation.x = wrist.rotation.x * scroll - .79 * letter - .83 * ledger - .48 * stow - bend_wrist * lamp
+	carried.rotation.x = .34 * letter + .34 * stow + (raise_arm + bend_wrist + .143 * sin(t * 4.)) * lamp
+	head.rotation.y = .61 * sin(t) * check * lamp - .35 * ledger
+	head.rotation.x += .48 * ledger - .26 * check * lamp + .18 * stow
 
 
 func _gesture(entry: Dictionary, t: float, listen := 0.) -> void:
