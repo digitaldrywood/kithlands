@@ -609,7 +609,7 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 	eyes.set_blend_shape_value(3, maxf(direction, 0.))
 
 
-func follow(point: Vector3, night := false, visitor := Vector3.INF) -> void:
+func follow(point: Vector3, night := false, visitors := PackedVector3Array()) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
 	_wildlife.follow(point, clock, report)
@@ -654,7 +654,7 @@ func follow(point: Vector3, night := false, visitor := Vector3.INF) -> void:
 			continue
 		if entry.walking:
 			var watch := int(report.get("watch", 3 if night else 1))
-			_courier(entry, t, get_process_delta_time(), watch, visitor if visitor.is_finite() else point)
+			_courier(entry, t, get_process_delta_time(), watch, visitors)
 			_ground(entry, point)
 			continue
 		# One greeting on approach. Leave a dead band to avoid repeated waves.
@@ -751,39 +751,49 @@ func _release_stance(entry: Dictionary) -> void:
 	entry.erase("stance")
 
 
-func _courier_route(entry: Dictionary, visitor: Vector3, delta: float) -> float:
+func _courier_route(entry: Dictionary, visitors: PackedVector3Array, delta: float) -> float:
 	var route: float = entry.get("route", entry.phase)
 	var elapsed := fmod(route, 5.5)
 	var facing := 1. if route < 5.5 else -1.
-	var along: float = (visitor.x - entry.home.x) * facing + 1.5
-	var limit := INF
-	if elapsed < 3. and absf(visitor.z - entry.home.z) < .8 and along > 0. and along < 3.75:
-		var planted_step := floorf((along - .75) / .5 - .5) + .5
-		var at := COURIER_RAMP * .5 + planted_step * (3. - COURIER_RAMP) / 6. if planted_step > 0. else 0.
-		if not entry.has("route") and elapsed > at:
-			route -= elapsed - at
-			elapsed = at
-		if elapsed <= at + .00001:
-			limit = maxf(0., at - elapsed)
+	var stop := INF
+	if elapsed < 3.:
+		var traveled: float = (entry.rig.position.x - entry.home.x) * facing + 1.5
+		for visitor in visitors:
+			if absf(visitor.z - entry.home.z) >= .8:
+				continue
+			var along: float = (visitor.x - entry.home.x) * facing + 1.5
+			if along <= 0. or along >= 3.75 or (entry.has("route") and along <= traveled):
+				continue
+			var planted_step := floorf((along - .75) / .5 - .5) + .5
+			var at := COURIER_RAMP * .5 + planted_step * (3. - COURIER_RAMP) / 6. if planted_step > 0. else 0.
+			if entry.has("route") and elapsed > at + .00001:
+				var remaining := maxf(0., along - traveled - .56)
+				at = elapsed + remaining * (3. - COURIER_RAMP) / 3.
+			stop = minf(stop, at)
+	if not entry.has("route") and elapsed > stop:
+		route -= elapsed - stop
+		elapsed = stop
+	var limit := maxf(0., stop - elapsed)
 	var pace := minf(1., sqrt(2. * limit / COURIER_BRAKE))
 	pace = minf(pace, float(entry.get("pace", 1.)) + delta / COURIER_BRAKE)
 	entry.pace = pace
 	return fmod(route + minf(limit, delta * pace), 11.)
 
 
-func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitor := Vector3.INF) -> void:
+func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors := PackedVector3Array()) -> void:
 	_release_stance(entry)
 	var rig: Node3D = entry.rig
 	# Fast mail collection at dawn, slower lamp inspections before the evening patrol.
 	var cadence: float = [1.28, 1., .71, .83][watch]
 	if report.get("weather") in ["Rain", "Ash", "Snow"]:
 		cadence *= 1.18
-	entry.route = _courier_route(entry, visitor, minf(.1, dt) * cadence)
+	entry.route = _courier_route(entry, visitors, minf(.1, dt) * cadence)
 	var cycle: float = entry.route
 	var returning := cycle >= 5.5
 	var local_time := fmod(cycle, 5.5)
 	var edge := maxf(0., minf(local_time, 3. - local_time))
-	var weight := smoothstep(0., COURIER_RAMP, edge) * float(entry.pace)
+	var support := smoothstep(0., COURIER_RAMP, edge)
+	var weight := support * float(entry.pace)
 	var u := minf(edge / COURIER_RAMP, 1.)
 	var distance := maxf(0., edge - COURIER_RAMP) + COURIER_RAMP * u * u * u * (1. - .5 * u)
 	var stride := distance / (3. - COURIER_RAMP)
@@ -803,7 +813,7 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitor := Vec
 		var arc := fmod(pivot, 1.)
 		_swim_turn(entry, facing * PI * 3. * arc * (1. - arc) * cadence, dt)
 	else:
-		_place_steps(entry, stride * 6., weight, pivot, sweep, facing)
+		_place_steps(entry, stride * 6., support, pivot, sweep, facing)
 	var check := smoothstep(3.72, 4.16, local_time) * (1.0 - smoothstep(4.34, 4.78, local_time))
 	var head: Node3D = entry.body.get_node("Cowl")
 	head.rotation.y = 0.
@@ -858,6 +868,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		var arc := sin(PI * swing)
 		var amplitude := .32 if center == 0. or center == 6. else extension
 		var offset := (target - steps) * unit * extension
+		amplitude *= float(entry.get("pace", 1.))
 		var lift := .047 * arc * arc * amplitude
 		var pitch := .12 * sin(TAU * swing) * arc * amplitude
 		if step_length > .5 and (weight > .001 or entry.has("settle")):

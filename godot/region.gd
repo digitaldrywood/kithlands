@@ -621,7 +621,7 @@ func indoors() -> bool:
 	)
 
 
-func follow(point: Vector3, visitor := Vector3.INF) -> void:
+func follow(point: Vector3, visitors := PackedVector3Array()) -> void:
 	_stream_homeland(point)
 	# Load once on the approach. The other homelands do not pay the
 	# geometry cost of the Vale crossing during initial scene assembly.
@@ -631,7 +631,7 @@ func follow(point: Vector3, visitor := Vector3.INF) -> void:
 		flush()
 	if _apiary and point.distance_squared_to(_apiary.position) < 20. * 20.:
 		_apiary.swarm.pollinate(Time.get_ticks_msec() * .001)
-	residents.follow(point, _sky.current == 2, visitor)
+	residents.follow(point, _sky.current == 2, visitors)
 	if _active_land and is_instance_valid(_hall):
 		_hall.follow(point)
 		_heritage.follow(point)

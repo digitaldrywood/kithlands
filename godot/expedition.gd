@@ -1567,7 +1567,12 @@ func _follow_party(dt: float) -> void:
 			else actor.position
 		)
 		region.residents.river_gathering(memorial.visible and state.get("river_crowd", false))
-		region.follow(center, actor.position)
+		var visitors := PackedVector3Array()
+		for member in state.party:
+			var ally = actors.get(member.id)
+			if ally and not ally.down and ally.rig.is_visible_in_tree():
+				visitors.append(ally.position)
+		region.follow(center, visitors)
 		frontier.follow(center)
 		wilderness.follow(center)
 	weather.motes.position = center + Vector3.UP

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Crossing a courier route
+
+A visitor entering the lane after the last planned stop could pass straight through a courier. Couriers now check the visible, standing members of the party and brake for the closest obstruction ahead. During a short stop the knees stay bent while the raised foot comes down. In the [Chrome study](proofs/expedition-crossing-dAEcnsEw/couriers.webp), the top row shows the original overlap and the bottom shows Alden and Fenn stopping for the same visitor. The right column shows the route after the visitor steps aside.
+
+[216 headless checks](proofs/expedition-crossing-dAEcnsEw/routes.csv) cover all nine courier models at their street scale, both directions and 30, 60 and 120 Hz. The 54 late crossings include a second person ahead and another behind the route. Each courier stopped 56 cm short of the crossing visitor. Across the eight booted models, the largest measured heel or toe error during that wait was 0.00216 local units. Fenn uses a tail. The other 162 checks cover three stationary positions. The exported game also passed the Chrome party handoff check. After switching from Alden to Mira with F3, Alden resumed the boss profile. This checks the integrated party flow separately from the staged courier scene. These are center distances on level ground. A character walking directly into a stopped courier can still overlap, and the tests do not establish clearance for every backpack or mount.
+
 ## December 17 · Yielding to a visitor
 
 Plaza couriers now use the player’s position to slow down before an occupied part of the route. The [headless Chrome comparison](proofs/expedition-yield-f4HsBGrT/couriers.webp) shows the previous route above the revised route. Alden and Fenn wait clear of the visitor in the first two columns. In the third column the visitor has moved aside and Alden is back on the route. The comparison stages the two scripts with the same rigs and timing in an isolated WebGL scene.

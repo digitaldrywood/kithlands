@@ -85,9 +85,6 @@ func _inspect(id: String, role: String) -> void:
 		if id in ["alden", "fenn"]:
 			for hz in [30, 60, 120]:
 				_courier_route(person, id, hz)
-				for direction in [-1., 1.]:
-					for offset in [-.42, 0., .63]:
-						_courier_yield(person, id, hz, direction, offset)
 
 
 func _conversation(person: Dictionary, label: String, hz: int) -> void:
@@ -137,6 +134,50 @@ func _conversation(person: Dictionary, label: String, hz: int) -> void:
 	person.erase("speaking")
 
 
+func _courier_crossing(person: Dictionary, id: String, hz: int, direction: float) -> void:
+	var rig: Node3D = person.rig
+	var dt := 1. / hz
+	person.route = 0. if direction > 0. else 5.5
+	var previous := -1.5
+	var speed := 0.
+	var acceleration := 0.
+	var gap := INF
+	var drift := 0.
+	var held := {}
+	var sole_error := 0.
+	var patch: WARDROBE.Contact = person.contact
+	for frame in 6 * hz:
+		var t := frame * dt
+		var visitor := Vector3(.18 * direction, 0., maxf(0., .8 + (1. - t) * 3.))
+		if t >= 3.:
+			visitor.z = 1.4
+		var farther := Vector3(direction * 1.2, 0., 0. if t < 3. else 1.4)
+		var group := PackedVector3Array([farther, visitor, Vector3(-1.8 * direction, 0., 0.)])
+		if direction < 0.:
+			group.reverse()
+		residents._courier(person, t, dt, 1, group)
+		var x := direction * rig.position.x
+		if t < 3.:
+			gap = minf(gap, .18 - x)
+		if t >= 1.7 and t < 3. and id != "fenn":
+			residents._ground(person, rig.position)
+			for side in ["L", "R"]:
+				for part in ["heel_", "toe_"]:
+					var point: Vector4 = patch.ink.get_shader_parameter(part + side.to_lower())
+					sole_error = maxf(sole_error, absf(point.z))
+				var boot: Node3D = person.body.get_node("Thigh" + side + "/Boot" + side)
+				if not held.has(side):
+					held[side] = boot.global_position
+				drift = maxf(drift, boot.global_position.distance_to(held[side]))
+		var velocity := (x - previous) / dt
+		acceleration = maxf(acceleration, absf(velocity - speed) / dt)
+		previous = x
+		speed = velocity
+	var label := "%s crossing %d Hz direction %d gap %.3f acceleration %.3f drift %.5f sole %.5f" % [id, hz, direction, gap, acceleration, drift, sole_error]
+	print(label)
+	check(gap >= .559 and previous > 1.49 and acceleration < 10. and drift < .001 and sole_error < .006, label)
+
+
 func _courier_yield(person: Dictionary, id: String, hz: int, direction: float, offset: float) -> void:
 	var rig: Node3D = person.rig
 	var dt := 1. / hz
@@ -149,7 +190,7 @@ func _courier_yield(person: Dictionary, id: String, hz: int, direction: float, o
 	for frame in 6 * hz:
 		var t := frame * dt
 		var visitor := Vector3(direction * offset, 0., 0. if t < 3. else 1.2)
-		residents._courier(person, t, dt, 1, visitor)
+		residents._courier(person, t, dt, 1, PackedVector3Array([visitor]))
 		var x := direction * rig.position.x
 		if t < 3.:
 			closest = minf(closest, offset - x)
@@ -702,6 +743,14 @@ func _run() -> void:
 			_escort_route(id, hz)
 			_instructor_route(id, hz)
 			_instructor_return(id, hz)
+		residents._person(id, Vector3.ZERO, 2, "Courier")
+		var courier: Dictionary = residents.locals.back()
+		courier.contact.bind(courier.body)
+		for hz in [30, 60, 120]:
+			for direction in [-1., 1.]:
+				_courier_crossing(courier, id, hz, direction)
+				for offset in [-.42, 0., .63]:
+					_courier_yield(courier, id, hz, direction, offset)
 		_flight(id)
 		if id == "fenn":
 			for hz in [30, 60, 120]:
