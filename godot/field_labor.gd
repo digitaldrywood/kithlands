@@ -11,6 +11,7 @@ const SEW := ["weave", "stitch", "leather", "inscribe"]
 static var _library := {}
 var career := ""
 var focus := Vector3.ZERO
+var preserve_framing := false
 var weight := 0.
 var spine := Vector3.ZERO
 var hips := Vector3.ZERO
@@ -73,6 +74,7 @@ func handcraft(kind: String, target: Vector3, trade: String, deferred: bool) -> 
 
 func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> void:
 	_mode = kind
+	preserve_framing = false
 	if kind == "water" and not _pour:
 		_pour = WATER.new()
 		_tool.add_child(_pour)

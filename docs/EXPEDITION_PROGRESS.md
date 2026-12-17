@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Keep the seal in view
+
+[Seven headless Chrome runs](proofs/expedition-watchseal-mvN88bzh/README.md) covered all six watch chests and a second view at Lantern Ruins. A clear close view stays put while the hero crouches. If the hero blocks the seal the camera still moves to include it. The 46-scene export and nine-hero field_inspection_test.gd passed. Full make test passed after the chest state change.
+
 ## December 16 · Tor’s stamp under the lid
 
 [Opening and inspecting the Reliquary](proofs/expedition-watchseal-mvN88bzh/README.md) now look different. A chest with gold and equipment starts closed and swings open. A previously emptied chest that Tor wants checked starts open with his seal visible. Confirmed both with F in Chrome from isolated saves, including a December 15 save. The first yielded 18 gold and a rare item. The second gave quest credit only.

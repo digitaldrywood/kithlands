@@ -113,7 +113,9 @@ func _survey(hero: Node3D, id: String) -> void:
 	var right: Node3D = hero.rig.find_child("WristR", true, false)
 	var left: Node3D = hero.rig.find_child("WristL", true, false)
 	for prop in ["ore", "altar", "npc", "flower", "treasure"]:
+		hero.bones.job.preserve_framing = true
 		hero.study_object({"x": 0., "z": 1.6, "prop": prop})
+		check(not hero.bones.job.preserve_framing, id + " retained previous inspection framing")
 		var z := 1.6 if prop == "npc" else .94
 		check(is_equal_approx(hero.bones.job.focus.z, z), id + " study position " + prop)
 		var low := INF

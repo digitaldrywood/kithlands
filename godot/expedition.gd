@@ -1235,6 +1235,8 @@ func play_event(hit: Dictionary) -> void:
 				elif subject.kind == "gather" and subject.id != "mint":
 					subject.prop = "treasure"
 			source.study_object(subject)
+			if subject.kind == "chest" and region.harvest.has(hit.target):
+				source.bones.job.preserve_framing = _chest_in_view(source, region.harvest[hit.target])
 		return
 	if hit.kind == "gather":
 		if source and source.visible:
@@ -1492,6 +1494,19 @@ func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
 			entry.cue.hide()
 
 
+func _chest_in_view(actor: Node3D, chest: MeshInstance3D) -> bool:
+	var screen := get_viewport().get_visible_rect().size
+	var clear := Rect2(screen * Vector2(.15, .1), screen * Vector2(.7, .71))
+	var box := chest.mesh.get_aabb()
+	box = box.expand(Vector3(0., 1.35, -.95))
+	for i in 8:
+		var corner := chest.to_global(box.get_endpoint(i))
+		if camera.is_position_behind(corner) or not clear.has_point(camera.unproject_position(corner)):
+			return false
+	var seal := chest.to_global(Vector3(0., .87, -.54))
+	return not _blocks_view(camera.position, seal, actor.position, actor.rig.scale, false)
+
+
 func _follow_party(dt: float) -> void:
 	var reduced: bool = shelf.settings.values.motion > 0
 	var working := 0.
@@ -1511,7 +1526,8 @@ func _follow_party(dt: float) -> void:
 		if hud.visible and not state.get("combat", false):
 			near = 1. - smoothstep(.40, .63, lens)
 			if not reduced:
-				working = actor.bones.job.weight * near
+				if not actor.bones.job.preserve_framing:
+					working = actor.bones.job.weight * near
 				traveling = actor.motion * near
 				if near > 0. and (working > 0. or study_site):
 					var job = actor.bones.job
