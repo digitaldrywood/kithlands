@@ -274,11 +274,17 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 				continue
 			}
 			skill := f.readinessAt(ability, recipient, true)
-			if custom && !f.allowSkill(i, profile, m, skill, recipient) {
+			if custom && !f.allowSkill(i, profile, m, skill) {
 				continue
 			}
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
+			}
+			if custom && m.Trigger == "strike" && profile.Avoid && i == f.roleIndex(striker) {
+				recipient = f.safeStrikeTarget(i, profile, ability, recipient, focus)
+				if recipient == nil {
+					continue
+				}
 			}
 			reason := skill.Name
 			if !primary {

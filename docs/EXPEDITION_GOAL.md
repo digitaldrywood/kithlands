@@ -994,6 +994,7 @@ further progress.
 
 Added December 12 at the player's request. This work is part of the goal and must pass alongside the earlier acceptance checklist.
 
+- [x] Check [safe damage priorities](EXPEDITION_PROGRESS.md#december-17--safe-damage-priorities) against tank threat, chain attacks, Focus orders and mid-cast handoffs.
 - [x] Match [automatic basic healing](EXPEDITION_PROGRESS.md#december-16--rescue-and-sustain) to the preset threshold. Verify the forecast, actual patient and manual override.
 - [x] [Incoming healing](proofs/expedition-triage-t9R19hWr/README.md) follows the current patient through a leadership change and shows the caster’s remaining mana.
 - [x] [Check sight when choosing a patient and when direct healing lands](proofs/expedition-aidline-9rRsU4JI/README.md#healing-across-walls).

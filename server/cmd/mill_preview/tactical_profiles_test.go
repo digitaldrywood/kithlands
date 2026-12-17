@@ -10,7 +10,11 @@ import (
 
 func profileParty(t *testing.T) (*fieldSession, *foeState) {
 	t.Helper()
-	f := marchingTrio(t)
+	return startProfileFight(t, marchingTrio(t))
+}
+
+func startProfileFight(t *testing.T, f *fieldSession) (*fieldSession, *foeState) {
+	t.Helper()
 	f.awardXP(300)
 	f.rest(&f.Progress)
 	e := &f.Foes[0]

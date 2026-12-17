@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Safe damage priorities
+
+A damage companion with threat protection enabled now checks the next eligible enemy when a preferred strike would pull aggro. For example, if Lowest health % picks a nearly dead enemy that the tank has yet to engage, the companion can cast on a safer wounded enemy or the current target. Leader’s target keeps the companion on the selected enemy. If every option is unsafe, the companion holds the cast and spends no mana.
+
+TestProfileSafeStrike checks missing tank threat, the configured threat ceiling, ranked alternatives, caster priority, explicit Focus, no safe target, an unsafe chain bounce, a mana reserve and unrestricted attacks. The successful casts also change leaders halfway through to check the selected recipient and mana cost.
+
+The Black Flood [combat drill](proofs/expedition-strikes-8Blovslx/flood.webp) in Chrome checked manual control separately. Alden interrupted Borrowed Breath while Rook finished Wildfire. The [second attempt](proofs/expedition-strikes-8Blovslx/retry.webp) restored the original party and boss state. The drill save was unchanged. Target selection under threat was verified in Go.
+
 ## December 17 · Leaving room at the stall
 
 A returning guide now checks the path past the player. When a visitor stands in the way, the guide looks for space on either side within the walkable area. When the visitor occupies the destination, the guide waits nearby. In [Splitstone Pass](proofs/expedition-clearance-s0f8RWll/brin.webp), Pell waited 1.20 m from Brin, then finished the walk when Brin moved aside. The reward stayed complete throughout.

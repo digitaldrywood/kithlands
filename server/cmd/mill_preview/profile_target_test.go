@@ -68,6 +68,79 @@ func TestProfileTargetPreservesCast(t *testing.T) {
 	}
 }
 
+func TestProfileSafeStrike(t *testing.T) {
+	for _, tc := range []string{"unclaimed", "over-cap", "wounded", "caster", "focus", "no-safe", "unsafe-bounce", "reserve", "unrestricted"} {
+		t.Run(tc, func(t *testing.T) {
+			f := marchingTrio(t)
+			if tc == "unsafe-bounce" {
+				f.unlock("kest")
+				f.swap("kest")
+			}
+			f, focus := startProfileFight(t, f)
+			other := &f.Foes[1]
+			other.point, other.HP, other.MaxHP, other.Chasing = focus.point, 100, 900, true
+			focus.Threat[tank] = 500
+			p := f.profilePair(striker).Normal
+			p.Target, p.Moves, p.Cooldowns = "wounded", []string{"spark"}, "ready"
+			p.Damage, p.Avoid, p.Threat, p.Mana = true, true, 80, 0
+			want := focus
+			switch tc {
+			case "over-cap":
+				other.Threat[tank], other.Threat[striker] = 100, 100
+			case "wounded":
+				third := &f.Foes[2]
+				third.point, third.HP, third.MaxHP, third.Chasing = focus.point, 400, 900, true
+				third.Threat[tank] = 500
+				want = third
+			case "caster":
+				p.Target = "caster"
+				f.markCast(other, "Bell", 1, 2, focus.point)
+			case "focus":
+				f.command(fieldOrder{Mode: "focus", Hero: f.Lineup[striker]})
+				focus.Threat[tank], other.Threat[tank] = 0, 500
+				want = nil
+			case "unsafe-bounce":
+				if f.hero(f.Lineup[striker]).ClassID != "chain" || !f.signatures() || f.chainTarget(focus) != other {
+					t.Fatal("expected active focus with unsafe secondary")
+				}
+				want = nil
+			case "no-safe":
+				focus.Threat[tank] = 0
+				want = nil
+			case "reserve":
+				p.Mana = 99
+				want = nil
+			case "unrestricted":
+				p.Avoid = false
+				want = other
+			}
+			setProfile(t, f, striker, "normal", p)
+			mana := f.Mana[striker]
+			skill := f.readinessAt(f.ability(f.tacticSkill("spark")), focus, true)
+			f.assist(.1, focus)
+			cast := f.Support[striker]
+			if f.Target != focus.ID {
+				t.Fatal("changed player focus", f.Target)
+			}
+			if want == nil {
+				if cast.Remaining > 0 || f.Mana[striker] != mana || f.Cooldowns["spark"] > 0 {
+					t.Fatal("spent an unsafe strike", cast, f.Mana[striker])
+				}
+				return
+			}
+			if cast.Remaining <= 0 || cast.Target != want.ID || f.Mana[striker] != mana-float64(skill.Cost) {
+				t.Fatal("wrong strike", cast, want.ID, f.Mana[striker])
+			}
+			before := want.HP
+			f.handoff(striker)
+			f.assist(cast.Remaining+.01, focus)
+			if want.HP >= before || f.Target != focus.ID || f.Mana[striker] != mana-float64(skill.Cost) || f.Support[striker].Remaining > 0 {
+				t.Fatal("lost or repeated strike on handoff", want.HP, f.Target, f.Mana[striker])
+			}
+		})
+	}
+}
+
 func TestProfileTargetSave(t *testing.T) {
 	f := marchingTrio(t)
 	id := f.Lineup[healer]

@@ -323,7 +323,7 @@ func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int,
 	return true
 }
 
-func (f *fieldSession) allowSkill(i int, p tacticProfile, m tacticMove, s fieldSkill, e *foeState) bool {
+func (f *fieldSession) allowSkill(i int, p tacticProfile, m tacticMove, s fieldSkill) bool {
 	offense := m.Trigger == "strike"
 	if p.Cooldowns == "hold" || (p.Cooldowns == "boss" || offense && p.Cooldowns == "burst") && !f.bossEngaged() {
 		f.decisions[i] = "Saving cooldowns"
@@ -340,18 +340,36 @@ func (f *fieldSession) allowSkill(i int, p tacticProfile, m tacticMove, s fieldS
 		f.decisions[i] = "Saving mana"
 		return false
 	}
-	if i == f.roleIndex(striker) && p.Avoid {
-		level := f.heroLevel(f.Lineup[i])
+	return true
+}
+
+func (f *fieldSession) safeStrikeTarget(i int, p tacticProfile, ability fieldSkill, preferred, focus *foeState) *foeState {
+	level := f.heroLevel(f.Lineup[i])
+	chain := f.signatures() && f.hero(f.Lineup[i]).ClassID == "chain"
+	safe := func(e *foeState) bool {
 		if !f.threatSafe(i, p, e, f.sparkPower(i, e, level), "spark") {
 			return false
 		}
-		if f.signatures() && f.hero(f.Lineup[i]).ClassID == "chain" {
+		if chain {
 			if other := f.chainTarget(e); other != nil && !f.threatSafe(i, p, other, 15+level*2, "spark") {
 				return false
 			}
 		}
+		return true
 	}
-	return true
+	if safe(preferred) {
+		return preferred
+	}
+	allowed := func(e *foeState) bool {
+		return e != preferred && f.readinessAt(ability, e, true).Reason == "" && safe(e)
+	}
+	if best := f.rankTarget(i, nil, false, allowed); best != nil {
+		return best
+	}
+	if focus.HP > 0 && !focus.Returning && allowed(focus) {
+		return focus
+	}
+	return nil
 }
 
 func (f *fieldSession) allowBasic(i int, e *foeState, p tacticProfile) bool {
