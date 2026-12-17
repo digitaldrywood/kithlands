@@ -424,6 +424,7 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 		if existing:
 			return existing
 	var skin_mesh := ArrayMesh.new()
+	var forefoot := PackedVector3Array()
 	for i in boot.mesh.get_surface_count():
 		var surface := boot.mesh.surface_get_arrays(i)
 		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
@@ -433,6 +434,12 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 		weights.resize(vertices.size() * 4)
 		for j in vertices.size():
 			var k := j * 4
+			if vertices[j].y <= ankle.y - .105 and vertices[j].z > .10 and absf(vertices[j].x) > .074:
+				if forefoot.is_empty():
+					forefoot.resize(2)
+				var side := int(vertices[j].x > 0.)
+				if absf(vertices[j].x) > absf(forefoot[side].x):
+					forefoot[side] = vertices[j] - ankle
 			var bend := smoothstep(ankle.y, ankle.y + 0.094, vertices[j].y)
 			indices[k + 1] = 1
 			weights[k] = bend
@@ -441,6 +448,7 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 		surface[Mesh.ARRAY_WEIGHTS] = weights
 		skin_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		skin_mesh.surface_set_material(i, boot.get_active_material(i))
+	skin_mesh.set_meta(&"_forefoot", forefoot)
 	if stock:
 		source.set_meta(&"_weighted_boot", weakref(skin_mesh))
 	return skin_mesh
@@ -469,6 +477,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"upper_mesh": thigh,
 			"shoe": limb,
 			"full_boot": skin_mesh,
+			"forefoot": skin_mesh.get_meta(&"_forefoot"),
 			"slim_boot": null,
 			"hip": thigh.position,
 			"upper": boot.position,
@@ -901,6 +910,10 @@ func _surface(leg: Dictionary, at: Vector3, index: int) -> float:
 	leg.grade = Vector2(atan(slope.x), atan(slope.y))
 	var along := maxf(front + toe * slope.x, rear - heel * slope.x)
 	var across := maxf(outer - edge * slope.y, inner + edge * slope.y)
+	for point: Vector3 in leg.forefoot:
+		var corner: float = footing.call(at + frame.x * point.x + frame.z * point.z) * factor
+		var sole_height := point.y + .112 + point.x * slope.y - point.z * slope.x
+		across = maxf(across, corner - sole_height)
 	# Rotating the boot about its ankle shortens its vertical offset
 	# from the plane. Preserve the perpendicular clearance of its sole.
 	var clearance := .112 * (sqrt(1. + slope.length_squared()) - 1.)

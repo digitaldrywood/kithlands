@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Talons at ramp edges
+
+[Kest at the lower edge of the High Pines ramp](proofs/expedition-talon-QCPmiLGl/talon.webp) shows the same planted foot before and after in an isolated Chrome view. The outer talon on the left penetrated the ramp by 5.6 mm at 60 Hz. The revised contact check on the right uses the outermost low points of a wide forefoot, cached when weighting the mesh. The comparison hides the other boot and the selection ring. [Kest in the regular browser build](proofs/expedition-talon-QCPmiLGl/keys.webp) shows E and Q in the village, moving and stopped, using expedition-turn.mjs --hero=kest --brake.
+
+field_stride_test.gd --side-hills runs both strafe directions uphill and downhill on eight homeland grades at 30, 60 and 120 Hz. The actor walks, brakes, runs, briefly reverses and stops on the opposite shelf. [Original measurements](proofs/expedition-talon-QCPmiLGl/hill2215.txt) failed all three rates for Kest on one uphill approach. [All 96 revised crossings](proofs/expedition-talon-QCPmiLGl/stride2221.txt) passed. Across these runs the deepest remaining intersection was 1.2 mm and the largest supporting sole gap was 7.3 mm. A separate [144 angle checks](proofs/expedition-talon-QCPmiLGl/extra2219.txt) covered nine approach angles for Kest, Brin, Oren and Rook at 30 Hz. Native visual verification remains open.
+
 ## December 17 · Sideways steps
 
 [Matched front views](proofs/expedition-sidestep-seVbk65p/front.webp) show Alden strafing at 4.2 m/s. Each column samples the same tick on both rigs, 50 ms apart. The old gait above spends much of the cycle airborne with legs spread wide. The new gait below shortens the stride, carries the feet lower and leaves room for the trailing boot. These are isolated poses in headless Chrome. The normal gameplay camera shows E and Q while moving and stopped [before](proofs/expedition-sidestep-seVbk65p/keys21289.webp) and [after](proofs/expedition-sidestep-seVbk65p/keys21290.webp) with expedition-turn.mjs --hero=alden --brake. Grass hides parts of the boots in those views.

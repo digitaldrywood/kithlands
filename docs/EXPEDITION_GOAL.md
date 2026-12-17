@@ -421,6 +421,7 @@ Include elite enemies, uncommon creatures and memorable bosses.
 
 Use the weight, responsiveness and coordination of classic fantasy MMO movement as a quality reference. Compare original Kithlands animation with real gait and jumping footage. Judge the result in motion at normal play speed as well as frame by frame.
 
+- [x] [Check sideways steps on homeland slopes](EXPEDITION_PROGRESS.md#december-17--talons-at-ramp-edges) in both directions with a stop and a brief reversal. Include Kest’s outer talons at the start of a grade.
 - [x] [Shorten sideways steps](EXPEDITION_PROGRESS.md#december-17--sideways-steps) and check planted ankles through direction changes and braking at 30, 60 and 120 Hz across the eight walking races.
 - [x] [Reverse the arm swing when backpedaling](EXPEDITION_PROGRESS.md#december-17--arm-swing-while-backing-up) across eight walking races and verify forward motion at two speeds.
 - [ ] Review walking and running for every race. Check heel strike, roll through the foot, toe push-off, hip weight transfer, opposing arm swing and head stability. Keep planted feet fixed across turns, slopes, strafing, acceleration and braking. [First turns](EXPEDITION_PROGRESS.md#december-17--turning-before-the-first-step) checked in both directions for all eight walking races. [Manual stops](EXPEDITION_PROGRESS.md#december-17--facing-after-a-strafe) tested on all nine races, with browser comparisons for Alden and Fenn.

@@ -164,7 +164,7 @@ func support(id: String) -> void:
 	actor.free()
 
 
-func crossing(id: String, hz: int, reverse: bool) -> void:
+func crossing(id: String, hz: int, reverse: bool, strafe := 0.) -> void:
 	var field := preload("res://field_footing.gd").new()
 	var grade := preload("res://homeland_grade.gd").new(id, Vector2(-210., 0.))
 	field.grades.append(grade)
@@ -173,14 +173,14 @@ func crossing(id: String, hz: int, reverse: bool) -> void:
 	if reverse:
 		start += direction * (grade.rise / grade.gradient.length() + 2.)
 		direction = -direction
-	direction = direction.rotated(.64)
+	direction = direction.rotated(.64 if strafe == 0. else .34)
 	var sample := {"hero_id": id, "id": "0", "hp": 12, "x": start.x, "z": start.y}
 	var actor := Actor.new()
 	root.add_child(actor)
 	actor.ground = field
 	actor.spawn(sample, false)
 	actor.set_process(false)
-	actor.rotation.y = atan2(direction.x, direction.y)
+	actor.rotation.y = atan2(direction.x, direction.y) + strafe * PI * .5
 	var bones: Skeleton3D = actor.bones
 	bones.footing = actor.shoe
 	var soles := {}
@@ -202,18 +202,25 @@ func crossing(id: String, hz: int, reverse: bool) -> void:
 	var hillside := 0
 	var heading := actor.rotation.y
 	for frame in 7 * hz:
+		if strafe != 0.:
+			actor.manual_heading = Vector3(sin(heading), 0., cos(heading))
 		if frame % (hz / 10) == 0:
 			if frame >= hz / 2 and frame < hz * 6 and (frame < hz * 2 or frame >= hz * 3):
 				var step := direction * (.15 if frame < hz * 3 else .46)
+				if strafe != 0. and frame >= 4 * hz and frame < 4 * hz + hz / 5:
+					step = -step
 				sample.x += step.x
 				sample.z += step.y
 			var aim = null
-			if frame >= hz * 2 and frame < hz * 3:
+			if strafe == 0. and frame >= hz * 2 and frame < hz * 3:
 				aim = actor.position - Vector3(direction.x, 0., direction.y)
-			actor.update(sample, true, 0., aim)
+			actor.update(sample, true, 0., aim, strafe != 0.)
 		actor._process(1. / hz)
+		if strafe != 0.:
+			check(absf(angle_difference(heading, actor.rotation.y)) < .01, id + " strafe heading")
 		if frame == hz * 3 - 1:
-			check(absf(angle_difference(heading, actor.rotation.y)) > 3., id + " missed reversal")
+			if strafe == 0.:
+				check(absf(angle_difference(heading, actor.rotation.y)) > 3., id + " missed reversal")
 			check(actor.motion < .01, id + " failed to stop on slope")
 		for leg in bones._legs:
 			var boot := bones.global_transform * bones.get_bone_global_pose(leg.foot)
@@ -232,7 +239,7 @@ func crossing(id: String, hz: int, reverse: bool) -> void:
 				drift = maxf(drift, boot.origin.distance_to(anchors[leg.foot]))
 			else:
 				anchors[leg.foot] = boot.origin
-	var label := "%s %d Hz downhill=%s" % [id, hz, reverse]
+	var label := "%s %d Hz downhill=%s strafe=%.0f" % [id, hz, reverse, strafe]
 	var destination := 0. if reverse else grade.rise
 	check(absf(actor.position.y - destination) < .001, label + " missed far landing")
 	check(hillside > hz and plants > hz * 2, label + " insufficient supporting steps")
@@ -522,6 +529,15 @@ func changing_gait(id: String, hz: int) -> void:
 
 
 func run() -> void:
+	if "--sidestep" not in OS.get_cmdline_user_args():
+		for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
+			for rate in [30, 60, 120]:
+				for side in [-1., 1.]:
+					for downhill in [false, true]:
+						crossing(founder, rate, downhill, side)
+		if "--side-hills" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren", "fenn"]:
 		if founder != "fenn":
 			for rate in [30, 60, 120]:
