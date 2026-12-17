@@ -38,7 +38,7 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 		// Keep the file when it already provides a clear back line.
 		width, gap = 0, .8
 	case "spread":
-		width = 2.55
+		width, gap = 2.55, f.rules.Resonance.Radius+.1
 	}
 	depth := reach * .73
 	healing := f.roleOrder(f.Company[i].Role) == healer

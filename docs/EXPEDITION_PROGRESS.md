@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Spread at the chain bridge
+
+The full run after the counter deadline fix exposed an early wipe in TestReturnVoyage/recover. With Spread selected, the back line accepted the same minimum spacing as Wedge when terrain closed a lane. Rook and Mira stood 1.768 m apart. A Daze at the exact Aftershock deadline could previously save both. Spread now looks for sight lines with at least the aftershock radius plus 0.1 m between party members. The narrow passage fallback remains available. No changes to boss stats, deadlines or the recovery scenario.
+
+Loaded the same disposable level 13 save at 1239.1 simulation seconds in two isolated Chrome runs with no combat inputs. [Before](proofs/expedition-spacing-qslLkqHN/1389-21149-warning.webp), Hollow note hit Rook for 39 and Mira for 42, [triggering Aftershock](proofs/expedition-spacing-qslLkqHN/1389-21149-impact.webp). [After](proofs/expedition-spacing-qslLkqHN/1391-21150-warning.webp), they opened a 3.459 m gap before the mark. [Rook lost 39 and Mira stayed at 100](proofs/expedition-spacing-qslLkqHN/1391-21150-impact.webp). No Aftershock.
+
+From server, `go test ./cmd/mill_preview -v -count=1 -run '^Test(SpreadAtSpan|MobileFiringLane|Formation.*|ReturnVoyage|TideTactics|WildfireCounterDeadline)$'` passed, including all three return-voyage scenarios. TestSpreadAtSpan reproduced the 1.768 m spacing before the fix. It now checks separation, range, line of sight and stable positions. Go vet and make balance-sim passed.
+
 ## December 17 · A trader on a slope
 
 Before turning to greet a visitor, a resident kept a flat stance even on a bank. All 48 sloped runs failed with up to 41.6 mm between a sampled sole and the plane. The new stance follows the grade from the first frame. The largest measured gap on either slope was 1.7 mm. [72 runs](proofs/expedition-stance-dgkFUqRS/contact.txt) include flat ground, opposite slopes and 30, 60 and 120 Hz on eight walking models. Fenn's swimming turns run separately.

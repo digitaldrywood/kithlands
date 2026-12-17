@@ -2,6 +2,36 @@ package main
 
 import "testing"
 
+func TestSpreadAtSpan(t *testing.T) {
+	f := tideParty(t)
+	f.Formation = "spread"
+	f.warp(point{712.165, 120.011})
+	f.Members[striker] = point{708.223, 116.006}
+	f.Members[healer] = point{709.816, 115.240}
+	e := &f.Foes[0]
+	e.point, e.Chasing = point{712.417, 120.805}, true
+	f.Target = e.ID
+	for range 60 {
+		f.move(combatStep)
+	}
+	if gap := f.Members[striker].dist(f.Members[healer]); gap <= f.rules.Resonance.Radius {
+		t.Fatalf("shared aftershock at %.3fm: %v", gap, f.Members)
+	}
+	for _, i := range []int{striker, healer} {
+		at := f.Members[i]
+		if at.dist(e.point) >= f.attackReach(i) || !f.mesh.clear(at, e.point) || !f.mesh.clear(at, f.anchor()) {
+			t.Fatal("lost firing lane", i, at)
+		}
+	}
+	before := f.Members
+	for range 20 {
+		f.move(combatStep)
+	}
+	if before != f.Members {
+		t.Fatal("unstable spread", before, f.Members)
+	}
+}
+
 func TestMobileFiringLane(t *testing.T) {
 	f := marchingTrio(t)
 	f.mesh = makeMesh([]fieldRect{{W: 24, D: 24}}, []fieldRect{{point: point{1, -.8}, W: .6, D: .8}})
