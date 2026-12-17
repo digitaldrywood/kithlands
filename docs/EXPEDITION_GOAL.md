@@ -377,6 +377,17 @@ Include elite enemies, uncommon creatures and memorable bosses.
 
 ## 5. ANIMATION AND MOVEMENT
 
+### December 16 priority · Movement realism
+
+Use the weight, responsiveness and coordination of classic fantasy MMO movement as a quality reference. Compare original Kithlands animation with real gait and jumping footage. Judge the result in motion at normal play speed as well as frame by frame.
+
+- [ ] Review walking and running for every race. Check heel strike, roll through the foot, toe push-off, hip weight transfer, opposing arm swing and head stability. Keep planted feet fixed across turns, slopes, strafing, acceleration and braking.
+- [ ] Review standing and moving jumps for every race. Show anticipation, extension, a continuous arc, landing compression and a smooth return to stride. Preserve steering and the race’s own gestures.
+- [ ] Review wildlife, animal enemies and every mount family. Match footfall order, stride length, suspension, shoulder and hip motion, neck balance and tail follow-through to the creature’s anatomy. Blend walks, faster gaits, corners and stops without skating or snapping.
+- [ ] Review mount takeoff and landing. Show hindquarter drive, foreleg tuck, early foreleg reach before touchdown, staggered contacts and weight absorption through the legs and spine.
+- [ ] Review rider and mount together. Keep the seat aligned with the saddle, allow the pelvis to follow the gait, stabilize torso and head, maintain hand and foot contact, lean through turns and rise and settle with the jump. Check different rider builds, gear and exotic mounts.
+- [ ] Inspect matched before and after motion sequences from the side, rear and normal play camera. Check variable frame times and uneven terrain. Record contact slip, saddle separation, clipping and abrupt pose changes. Require headless browser proof and native comparisons when they can run without disrupting the desktop.
+
 Implement convincing, smoothly blended animations for:
 
 - [x] Idle breathing and looking around
@@ -910,7 +921,7 @@ This goal is complete only when:
 - [ ] Both benchmark regions demonstrate exceptional visual improvement.
 - [ ] The improved rendering pipeline is applied consistently across all
   playable regions.
-- [ ] Characters, equipment and enemies meet a cohesive visual standard.
+- [ ] Characters, equipment and enemies meet a cohesive visual standard, including the movement realism checks in section 5.
 - [x] Cloth, leather, mail and plate are physically distinguishable.
 - [x] Character creation and progression work from a clean starting state.
 - [x] Every supported starter campaign is playable.
