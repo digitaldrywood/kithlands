@@ -42,6 +42,8 @@ void fragment(){
 
 var ground: RefCounted
 var seat := Transform3D.IDENTITY
+var rider_balance := Vector3.ZERO
+var _pace := 0.
 var _barrel: Node3D
 var _saddle: Node3D
 var _crest: Node3D
@@ -252,6 +254,10 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_barrel.position.y = _back.y + breath + rise + lift
 	_barrel.rotation.x = .066 * sin(beat - 1.) * gait + (leap.pitch if leap else 0.)
 	seat = _barrel.transform * _saddle.transform
+	_pace = lerpf(_pace, smoothstep(1.5, 6.2, speed), 1. - exp(-dt * 6.))
+	var flex: float = .36 * _gait.rise * sin(beat + _gait.phase - .48) * gait
+	var turn_lean := _bend * gait
+	rider_balance = Vector3(.124 * _pace - .74 * _barrel.rotation.x + flex, -.32 * turn_lean, .65 * turn_lean)
 	for i in _legs.size():
 		var leg := _legs[i]
 		leg.pose(_barrel.transform, _cycle, _weight, leap, stride, self)

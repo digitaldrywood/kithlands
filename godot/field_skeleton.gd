@@ -32,6 +32,7 @@ var robed := false:
 var footing := Callable()
 var leap: JUMP
 var riding := false
+var rider_balance := Vector3.ZERO
 var wide_saddle := false
 var job := preload("res://field_labor.gd").new()
 var support := preload("res://field_support.gd").new()
@@ -1143,7 +1144,8 @@ func animate(
 	var balance_arms := leap != null and swing_clock <= 0. and charge < .01 and support.weight < .01
 	if riding:
 		balance_arms = false
-		angles = Vector3(.14 + (.43 * leap.tuck + .85 * leap.compression if leap else 0.), 0., 0.)
+		angles = rider_balance
+		angles.x += .14 + (.43 * leap.tuck + .85 * leap.compression if leap else 0.)
 		offset = Vector3.ZERO
 		goal_r = Vector3(.66, _hip - .475, .14) if wide_saddle else Vector3(.43, _hip - .60, .14)
 		goal_l = Vector3(-goal_r.x, goal_r.y, goal_r.z)
@@ -1180,7 +1182,7 @@ func animate(
 	set_bone_pose_rotation(_ids.Traveler, basis_pose.get_rotation_quaternion())
 	_rotation(
 		"Cowl",
-		Vector3(
+		Vector3(-.08 - .62 * (angles.x - rider_balance.x - .14) - .18 * rider_balance.x, angles.y, -.68 * angles.z) if riding else Vector3(
 			(
 				-lean * 0.53
 				+ support.nod
@@ -1339,8 +1341,8 @@ func animate(
 			grip = lerpf(grip, support.grip * (-.35 if lead else 1.), support.weight)
 		if riding:
 			var brace := leap.tuck if leap else 0.
-			arm = -.46 + .11 * brace
-			elbow = -.82 - .54 * brace
+			arm = -.46 + .11 * brace - .25 * rider_balance.x
+			elbow = -.82 - .54 * brace - 1.05 * rider_balance.x
 			spread = .14
 			rotation = -.34 * sign_side
 			grip = 0.

@@ -633,12 +633,14 @@ func _process(dt: float) -> void:
 	var hit: float = bones.effort(bones.swing_clock)
 	bones.robed = attire._armor == "Cloth"
 	bones.delivering = cargo != null and not (working or mount or down or _loss > 0. or attack > 0. or _charge or bones.support.weight > 0.)
-	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if mount:
 		mount.position.y = deck - PATCH_HEIGHT
 		var up := shadow.basis.z.cross(shadow.basis.x).normalized()
 		mount.basis = Basis(Quaternion(Vector3.UP, up))
 		mount.advance(dt, basis.inverse() * travel, bones.leap)
+		bones.rider_balance = mount.rider_balance
+	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
+	if mount:
 		var seat_height: float = .19 - .82 * _rest_scale.y if kind == "fenn" else .115 - bones._hip * _rest_scale.y
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * seat_height)
 	elif jumping:

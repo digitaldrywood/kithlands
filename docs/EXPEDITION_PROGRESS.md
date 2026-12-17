@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Rider balance at speed
+
+[Three matched stride positions](proofs/expedition-riding-PGKNfIoB/README.md) show Alden leaning into the faster gait while his elbows flex. The headless stride and jump suites passed. All nine riders absorbed saddle pitch at 30, 60 and 120 Hz. Hand and stirrup contact across every build still needs inspection.
+
 ## December 16 · A planted foot on the courier route
 
 [The old and new stride](proofs/expedition-footfalls-ZDr7UDhh/README.md) shows how the ankle now flexes through the step. The largest ground contact error measured at the sole markers dropped from 0.0813 local units in the earlier 60 Hz probe to 0.0039 across 24 tests at 30, 60 and 120 Hz. The headless Chrome comparison covers one side view. The new motion applies to walking couriers. Fenn retains the swimming motion. The headless stride and jump suites passed. Full make test passed on the preceding selection-based loot build.

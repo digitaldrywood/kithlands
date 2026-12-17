@@ -139,12 +139,54 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		_canter(actor, profile, model, rate, soles)
 		if model in ["moonclaw", "nightfin", "lynx", "groveback", "drake"]:
 			_turn(model, rate)
+	for rate in [30, 60, 120]:
+		_balance(actor, model, rate)
 	actor.set_mount("")
 	actor._process(.016)
 	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
 	actor.carry("", false)
 	check(actor.shadow.visible and not actor.bones.riding and not actor.bones.wide_saddle, model + " failed dismount")
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
+
+
+func _balance(actor: ACTOR, model: String, rate: int) -> void:
+	var dt := 1. / rate
+	var saddle = actor.mount
+	var bones = actor.bones
+	var seat_pitch := Vector2(INF, -INF)
+	var body_pitch := seat_pitch
+	var head_pitch := seat_pitch
+	var label := "%s %d Hz" % [model, rate]
+	for tick in 2 * rate:
+		saddle.advance(dt, Vector3.BACK * 6.67 * dt)
+		bones.rider_balance = saddle.rider_balance
+		bones.animate(dt, 0., 0., false, false, false)
+		if tick < rate:
+			continue
+		var back: Basis = saddle.seat.basis.orthonormalized()
+		var body: Basis = back * Basis(bones.get_bone_pose_rotation(bones._ids.Traveler))
+		var head: Basis = body * Basis(bones.get_bone_pose_rotation(bones._ids.Cowl))
+		seat_pitch = _span(seat_pitch, back.get_euler().x)
+		body_pitch = _span(body_pitch, body.get_euler().x)
+		head_pitch = _span(head_pitch, head.get_euler().x)
+	var swing := seat_pitch.y - seat_pitch.x
+	var torso := body_pitch.y - body_pitch.x
+	var gaze := head_pitch.y - head_pitch.x
+	check(swing > .1 and torso < swing * .72 and gaze < swing * .82, label + " failed to absorb saddle pitch")
+	print("%s pitch span %.4f seat %.4f torso %.4f head" % [label, swing, torso, gaze])
+	for direction in [1., -1.]:
+		for tick in rate / 2:
+			saddle.rotation.y += direction * 2. * dt
+			saddle.advance(dt, Vector3.BACK * 6.67 * dt)
+		check(direction * saddle.rider_balance.z < -.04, label + " failed to lean into turn")
+	saddle.rotation.y = 0.
+	for tick in rate:
+		saddle.advance(dt, Vector3.ZERO)
+	check(saddle.rider_balance.length() < .002, label + " did not settle")
+
+
+func _span(bounds: Vector2, value: float) -> Vector2:
+	return Vector2(minf(bounds.x, value), maxf(bounds.y, value))
 
 
 func _canter(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:
