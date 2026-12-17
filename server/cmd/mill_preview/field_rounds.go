@@ -11,9 +11,9 @@ import (
 )
 
 type roundBook struct {
-	Speed, Pause float64
-	Training     int
-	Towns        map[string]roundTown
+	Speed, Pause, Turn float64
+	Training           int
+	Towns              map[string]roundTown
 }
 type roundTown struct {
 	Guide      string
@@ -37,7 +37,9 @@ type roundWork struct {
 	Results [4]int  `json:"results"`
 }
 type roundView struct {
-	offset float64
+	offset   float64
+	outbound bool
+	Heading  *point `json:"heading,omitempty"`
 	point
 	Name     string  `json:"name"`
 	Stop     string  `json:"stop"`
@@ -65,7 +67,7 @@ func (f *fieldSession) initRounds(dir string) error {
 	if err = json.Unmarshal(data, b); err != nil {
 		return err
 	}
-	if b.Speed <= 0 || b.Pause <= 0 || b.Training < 1 || len(b.Towns) != 1+len(f.storyDefs) {
+	if b.Speed <= 0 || b.Turn <= 0 || b.Turn >= b.Pause || b.Training < 1 || len(b.Towns) != 1+len(f.storyDefs) {
 		return fmt.Errorf("invalid rounds")
 	}
 	for id, t := range b.Towns {
@@ -183,6 +185,27 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 	offset = max(0, min(w.length, offset))
 	v.point = w.position(offset)
 	v.Arrived = offset >= w.length
+	v.outbound = phase > b.Pause && phase < half
+	var direction float64
+	switch {
+	case v.Active && f.Elapsed <= j.Start && !v.Arrived:
+		direction = 1
+	case !v.Active && v.Result == 0:
+		until := b.Pause - phase
+		direction = 1
+		if phase >= half {
+			until += half
+			direction = -1
+		}
+		if until < 0 || until > b.Turn {
+			direction = 0
+		}
+	}
+	if direction != 0 {
+		ahead := w.position(max(0, min(w.length, offset+direction*.25)))
+		heading := ahead.sub(v.point)
+		v.Heading = &heading
+	}
 	displacement := w.position(w.length).sub(f.anchor())
 	v.DX, v.DZ = displacement.X, displacement.Z
 	v.Distance = int(math.Ceil(math.Hypot(v.DX, v.DZ)))
@@ -212,6 +235,9 @@ func (f *fieldSession) roundAction(r skyReport, action string) {
 	case !v.Active && verb == "join":
 		j.Pending = v.Watch + 1
 		j.Start, j.Offset = f.Elapsed, v.offset
+		if !v.Arrived && !v.outbound {
+			j.Start += f.almanac.rounds.Turn
+		}
 		f.Progress.Message = fmt.Sprintf("Meet %s at %s • L for guild rounds", v.Name, v.Stop)
 	case v.Active && verb == "train":
 		j.Results[v.Watch] = 1

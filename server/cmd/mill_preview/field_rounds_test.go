@@ -66,6 +66,7 @@ func TestGuildRounds(t *testing.T) {
 				f.skyAction(cmd + "supply")
 				f.skyAction(f.almanac.Watches[(i+1)%4].Name)
 				if i == 0 {
+					turn := f.skyReport().Instructor
 					file := filepath.Join(t.TempDir(), "round.json")
 					if err := f.save(file); err != nil {
 						t.Fatal(err)
@@ -74,6 +75,10 @@ func TestGuildRounds(t *testing.T) {
 					f, err = testGame(t).newField(fieldShared, file)
 					if err != nil {
 						t.Fatal(err)
+					}
+					resumed := f.skyReport().Instructor
+					if turn.Heading == nil || resumed == nil || resumed.Heading == nil || *turn.Heading != *resumed.Heading || turn.point != resumed.point {
+						t.Fatal("lost turn on reload", turn, resumed)
 					}
 				}
 				f.Elapsed += 50
@@ -118,6 +123,58 @@ func TestGuildRounds(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestRoundDepartures(t *testing.T) {
+	f := fresh(t)
+	b := f.almanac.rounds
+	for id, town := range b.Towns {
+		for watch := range town.Shifts {
+			t.Run(fmt.Sprintf("%s/%d", id, watch), func(t *testing.T) {
+				report := func(at float64) skyReport {
+					f.Elapsed = at
+					r := skyReport{Place: id, Watch: watch, Minute: f.almanac.Watches[watch].Hour*60 + int(at), Gather: true}
+					f.reportRound(&r, true)
+					return r
+				}
+				delete(f.Rounds, id)
+				if report(0).Instructor.Heading != nil {
+					t.Fatal("early turn")
+				}
+				w := town.Shifts[watch]
+				half := b.Pause + w.length/b.Speed
+				for _, departure := range []float64{b.Pause, half + b.Pause} {
+					wait := report(departure - b.Turn/2).Instructor
+					next := report(departure + .25/b.Speed).Instructor
+					if wait.Heading == nil || wait.add(*wait.Heading).dist(next.point) > .001 || next.Heading != nil {
+						t.Fatal("departure does not match route", wait, next)
+					}
+				}
+				for _, at := range []float64{1, b.Pause + .1, half + b.Pause + .1} {
+					delete(f.Rounds, id)
+					r := report(at)
+					f.roundAction(r, fmt.Sprintf("round:%s:%d:join", id, watch))
+					v := report(at + .1).Instructor
+					if !v.Active {
+						t.Fatal("lesson missing")
+					}
+					if at > b.Pause && at < half {
+						if v.Heading != nil || v.offset <= r.Instructor.offset {
+							t.Fatal("outbound instructor interrupted")
+						}
+						continue
+					}
+					if v.Heading == nil || v.point != r.Instructor.point || v.Can {
+						t.Fatal("expected turn before heading to lesson")
+					}
+					next := report(at + b.Turn + .25/b.Speed).Instructor
+					if v.add(*v.Heading).dist(next.point) > .001 {
+						t.Fatal("facing away from lesson")
+					}
+				}
+			})
+		}
 	}
 }
 

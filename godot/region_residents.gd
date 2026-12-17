@@ -673,9 +673,9 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 		thigh.transform = upright * entry.stance[thigh]
 
 
-func _pivot(entry: Dictionary, offset: float, dt: float) -> void:
+func _pivot(entry: Dictionary, offset: float, dt: float, threshold := .72) -> void:
 	var rig: Node3D = entry.rig
-	if not entry.has("pivot") and absf(offset) > .72:
+	if not entry.has("pivot") and absf(offset) > threshold:
 		entry.pivot = 0.
 		entry.start_yaw = rig.rotation.y
 		entry.turn_angle = clampf(offset, -PI * .5, PI * .5)
@@ -831,6 +831,8 @@ func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
 	var yaw := rig.rotation.y
 	if speed > .1:
 		yaw = atan2(velocity.x, velocity.z)
+	elif guide.has("heading"):
+		yaw = atan2(guide.heading.x, guide.heading.z)
 	elif change.length_squared() < .0001:
 		var turn := player - at
 		yaw = atan2(turn.x, turn.z) if distance < 20. else PI
@@ -840,7 +842,7 @@ func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
 		rig.rotation.y += clampf(offset, -3.8 * dt, 3.8 * dt)
 		entry.erase("pivot")
 	else:
-		_pivot(entry, offset, dt)
+		_pivot(entry, offset, dt, .01 if guide.has("heading") else .72)
 	Pose.traveler_pose(rig, t, entry.stride * PI + PI, weight)
 	if swimmer:
 		_swim_turn(entry, angle_difference(facing, rig.rotation.y) / dt, dt)

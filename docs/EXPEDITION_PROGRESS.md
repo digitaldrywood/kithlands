@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · The return trip
+
+[Instructors turn before leaving](proofs/expedition-return-puOIbOOO/README.md). At 30, 60 and 120 Hz, simulated backward travel across nine lineages dropped from a maximum of 0.447 m to below the recorded precision. The 40 shifts passed departure checks in both directions. A lesson accepted at home or on the way back now allows 2.4 seconds for turning. Active outward walks continue. Reloading during the first turn preserved position and heading in all ten settlements. The targeted Go tests, data validation, balance simulation, vet, headless civic suite, 880 client tests, client build, 46 scene decodes and browser pickup and restart flow passed.
+
 ## December 17 · Traveling instructors
 
 [Matched poses and measurements](proofs/expedition-instructors-QblQmeQP/README.md) cover a sloping walk, stop and quarter turn with position updates every 100 ms. Across eight walking lineages and three frame rates, peak support foot speed during steady travel fell from 3.960 to 0.087 m/s. The ninth lineage swims. Smoothing increased the worst measured distance behind a reported position to 0.364 m. Check reversals and irregular updates next. The headless civic suite, 880 client tests, client build and 46 web scene decodes passed.

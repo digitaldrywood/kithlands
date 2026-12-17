@@ -318,6 +318,49 @@ func _turns(id: String, hz: int, grade: Vector2, rain: bool) -> void:
 	check(gap < .008 and slip < .09 and rise.min() > .023 and rate < 2.4 * pace, label)
 
 
+func _instructor_return(id: String, hz: int) -> void:
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	residents._instructor(id)
+	var entry: Dictionary = residents.locals.back()
+	var rig: Node3D = entry.rig
+	rig.rotation.y = PI * .5
+	var player := Vector3(2., 0., 0.)
+	var guide := {"x": 0., "z": 0., "active": false, "result": 0, "name": "Guide", "can": true}
+	residents.report = {"place": id, "watch": 2, "instructor": guide}
+	var reverse := 0.
+	var lag := 0.
+	var peak := 0.
+	var at_departure := 0.
+	var dt := 1. / hz
+	var next := 0
+	var update := 0
+	for frame in 5 * hz:
+		var tick := frame * 30 / hz
+		if tick >= next:
+			next += [3, 2, 4, 3][update % 4]
+			update += 1
+			if tick >= 18 and tick < 90:
+				guide.heading = {"x": -1., "z": 0.}
+			else:
+				guide.erase("heading")
+			guide.x = -maxf(0., tick / 30. - 3.) * 2.25
+		var previous := rig.position
+		var yaw := rig.rotation.y
+		residents._round(entry, player, frame * dt, dt)
+		residents._ground(entry, player)
+		residents.captions.clear()
+		if frame == 3 * hz:
+			at_departure = absf(angle_difference(rig.rotation.y, -PI * .5))
+		if frame >= 3 * hz:
+			reverse += maxf(0., -(rig.position - previous).dot(rig.basis.z.normalized()))
+		peak = maxf(peak, absf(angle_difference(yaw, rig.rotation.y)) * hz)
+		lag = maxf(lag, absf(guide.x - rig.position.x))
+	var label := "%s return %d Hz backward %.3f m departure %.3f rad lag %.3f m yaw %.2f rad/s" % [id, hz, reverse, at_departure, lag, peak]
+	print(label)
+	check(reverse < .005 and at_departure < .02 and lag < .5 and peak < 4., label)
+	residents.report = {}
+
+
 func _instructor_route(id: String, hz: int) -> void:
 	var grade := Vector2(.1, -.06)
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
@@ -508,6 +551,7 @@ func _run() -> void:
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for hz in [30, 60, 120]:
 			_instructor_route(id, hz)
+			_instructor_return(id, hz)
 		_flight(id)
 		if id == "fenn":
 			for hz in [30, 60, 120]:
