@@ -20,8 +20,12 @@ func _run() -> void:
 			_track(rate, size)
 			_track(rate, size, true)
 			_reverse(rate, size)
+			_bite(rate, size, 0., false)
+			_bite(rate, size, 0., true)
 			for side in [-1., 1.]:
 				_retarget(rate, size, side)
+				_bite(rate, size, side, false)
+				_bite(rate, size, side, true)
 	for kind in ["wolf", "goblin", "lockjaw", "tollkeeper", "bat", "boss", "archivist", "slime"]:
 		for size in [1., 1.52]:
 			_sequence(kind, size)
@@ -150,6 +154,44 @@ func _retarget(rate: int, size: float, side: float) -> void:
 	_check(contacts.size() == 1 and contacts[0].dot(Vector3.BACK) > .99, label + " wrong bite")
 	_check(wolf.basis.z.dot(next) > .99, label + " ignored next target")
 	_check(speed < 12. * size and drift < .05, label + " snapped during recovery")
+	wolf.free()
+
+
+func _bite(rate: int, size: float, side: float, moving: bool) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	var record := {"id": "bite", "kind": "wolf", "x": 0., "z": 0.}
+	if size > 1.:
+		record.model = "wolf"
+	wolf.spawn(record, true)
+	wolf.rotation.y = side * (PI - .07)
+	wolf.facing_target = true
+	wolf.aim = wolf.basis.z
+	var dt := 1. / rate
+	for tick in rate:
+		if moving and tick % (rate / 10) == 0:
+			wolf._stride.sample()
+			wolf.goal += wolf.aim * .31
+		wolf._process(dt)
+	var mark := wolf.position + Vector3.BACK * 2.
+	var offsets := []
+	wolf.melee_contact.connect(func(_edge):
+		var jaw: Node3D = wolf._creature._parts.Jaw
+		var across := (mark - wolf.position).cross(Vector3.UP).normalized()
+		offsets.append(absf(across.dot(jaw.global_position - wolf.position)))
+	)
+	wolf.phase = 2. if side > 0. else (2.36 if side == 0. else 3.75)
+	wolf.gesture("hit")
+	wolf.strike_at(mark)
+	for tick in rate:
+		if moving and tick % (rate / 10) == 0:
+			wolf._stride.sample()
+			wolf.goal.z += .18
+		wolf._process(dt)
+	var label := "bite %d Hz scale %.2f side %d moving %s" % [rate, size, side, moving]
+	print("%s lateral %s" % [label, offsets])
+	_check(offsets.size() == 1 and offsets[0] < .025 * size, label + " jaw missed mark")
 	wolf.free()
 
 

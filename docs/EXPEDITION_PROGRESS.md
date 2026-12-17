@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Wolf bite alignment
+
+The wolf could face its target while the shoulders twisted and the snout still looked aside. During a targeted bite, the torso and snout now settle onto the attack line and ease back into the gait during recovery. The [original](proofs/expedition-bite-ADD8vlOI/1277.webp) and [revised](proofs/expedition-bite-ADD8vlOI/1278.webp) overhead browser studies freeze the large wolf at contact after a turn from each side and a straight attack. Each white line runs from the attacker toward its mark.
+
+[36 headless runs](proofs/expedition-bite-ADD8vlOI/contact.csv) checked two sizes, standing and moving, at 30, 60 and 120 Hz. The worst lateral offset of the jaw joint at contact fell from 25.7 cm to under 0.01 mm. Each strike emitted one contact. The creature and actor contact suites passed. The measurement covers level ground and a fixed mark. It does not measure how deeply the teeth meet a moving character or the height of the bite.
+
 ## December 17 · Boots and saddle contact
 
 Sol’s sole ran about 8 cm below the Moonclaw tread. Compare [before](proofs/expedition-stirrups-xT1s6kDj/old-moonclaw.webp) and [after](proofs/expedition-stirrups-xT1s6kDj/moonclaw.webp) at the brass footrest. All eight booted riders now place the ball of each foot on the corresponding tread. The pose accounts for rider proportions and Kest’s raised sole. Fenn’s [old pose](proofs/expedition-stirrups-xT1s6kDj/old-nightfin.webp) let the tail joint move 5.6 cm from its seat. The [new pose](proofs/expedition-stirrups-xT1s6kDj/nightfin.webp) pivots there and lets the fluke trail turns and lift on jumps. These are browser side views from separate stable visits. Timing and nearby actors vary.

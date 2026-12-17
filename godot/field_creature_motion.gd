@@ -227,13 +227,15 @@ func advance(
 			_plant = rig.position.z / size
 			body.rotation.y = .048 * gait - .16 * hit
 			if wolf:
+				var lock_on := smoothstep(0., .93, hit) if actor._recovering_bite else 0.
+				body.rotation.y *= 1. - lock_on
 				var hind := cos(angle - .46) * motion
 				var coil := _opening * (1. - hit)
 				body.rotation.x = .043 * motion * sin(angle * 2. + .4) - .106 * hit + .087 * coil
 				rig.position.z -= .094 * size * coil
 				_plant -= .094 * coil
 				body.rotation.z = (
-					.105 * flinch + (.083 if actor.actor_id == "vault_dawn" else .036) * gait
+					.105 * flinch + (.083 if actor.actor_id == "vault_dawn" else .036) * gait * (1. - lock_on)
 				)
 				_parts.Snout.rotation.z = (
 					-.22 * flinch
@@ -244,7 +246,8 @@ func advance(
 				rise -= .052 * coil
 				_parts.Brush.rotation.x = .15 * cos(phase * 3.7) + .17 * hind + .18 * hit
 				_parts.Brush.rotation.y = .24 * sin(phase * 3.7) - hind * .21
-				_parts.Snout.rotation.y = .18 * sin(phase * 1.9) * (1. - motion) - .11 * gait
+				var glance := .18 * sin(phase * 1.9) * (1. - motion) - .11 * gait
+				_parts.Snout.rotation.y = glance * (1. - lock_on)
 				_parts.Snout.rotation.x = (
 					.059 * sin(phase * 3) + .45 * hit - .044 * gait - .11 * flinch
 				)
