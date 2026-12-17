@@ -83,6 +83,7 @@ func _run() -> void:
 	actor.free()
 	_ramp_checks()
 	_enemy_contacts()
+	_stones()
 	quit(1 if failed else 0)
 
 
@@ -169,6 +170,62 @@ func _ramp_checks() -> void:
 				failed = true
 		actor.free()
 	_fox_grade(field, start)
+
+
+func _stones() -> void:
+	var victim := Node3D.new()
+	root.add_child(victim)
+	victim.position = Vector3.BACK * 5.4
+	for hz in [12, 24, 30, 60, 120]:
+		var enemy := ACTOR.new()
+		root.add_child(enemy)
+		var info := {"id":"watch", "kind":"goblin", "name":"Thief", "level":1, "x":0., "z":0., "hp":10, "cast":""}
+		enemy.spawn(info, true)
+		enemy.set_process(false)
+		enemy.rotation.y = 0.
+		var contacts := []
+		enemy.spell_release.connect(func(at: Vector3, _color: Color): contacts.append(at))
+		enemy.gesture("hit", "stone")
+		enemy.spell_recipient = victim
+		var windup := 0.
+		var released := false
+		for i in hz:
+			enemy._process(1. / hz)
+			var stone: MeshInstance3D = enemy._creature._stone
+			if not released and contacts.is_empty():
+				windup = minf(windup, stone.global_position.z)
+				if not stone.visible or enemy.attack <= ACTOR.THROW_PEAK:
+					failed = true
+			elif not released:
+				released = true
+				var at: Vector3 = contacts[0]
+				print("Throw ", hz, " Hz back ", windup, " release ", at)
+				if at.distance_to(stone.global_position) > .0001 or at.z < .8 or absf(at.x) > .15 or at.y < .8:
+					failed = true
+				if stone.visible or enemy.attack != ACTOR.THROW_PEAK:
+					failed = true
+		if contacts.size() != 1 or windup > -.24 or enemy.throwing:
+			failed = true
+		for cancel in ["hide", "down", "interrupt"]:
+			contacts.clear()
+			enemy.gesture("hit", "stone")
+			enemy._process(.075)
+			match cancel:
+				"hide":
+					enemy.hide()
+					enemy._process(.02)
+					enemy.show()
+				"down":
+					info.hp = 0
+					enemy.update(info, false, 4., null)
+					info.hp = 10
+					enemy.update(info, false, 4., null)
+				"interrupt":
+					enemy.gesture("hit")
+			if contacts != [Vector3.INF] or enemy.throwing or enemy._creature._stone.visible:
+				failed = true
+		enemy.free()
+	victim.free()
 
 
 func _enemy_contacts() -> void:

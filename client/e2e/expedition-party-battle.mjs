@@ -526,6 +526,8 @@ try {
     assert.deepEqual(errors, []);
     console.log("PASS Ricochet", event.flight);
   } else if (lane) {
+    const throwing = process.argv.includes("--throw");
+    if (throwing) await page.keyboard.press("z");
     for (const style of ["stone", "arrow"]) {
       const event = await waitFor((f) => f.shot === style);
       assert.equal(event.attempt, 1);
@@ -533,7 +535,12 @@ try {
         event.distance >= 5 && event.distance <= event.reach,
         JSON.stringify(event),
       );
-      await page.waitForTimeout(115);
+      if (throwing && style === "stone") {
+        for (let i = 0; i < 9; i++) {
+          await shot("throw-" + i);
+          await page.waitForTimeout(28);
+        }
+      } else await page.waitForTimeout(115);
       await shot(style);
       // The first response is authoritative. A short sequence records
       // the local hand release, contact and recoil on slower frames too.

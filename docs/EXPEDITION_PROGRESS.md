@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Throwing a stone
+
+The Copper Thief [draws its arm back and opens its hand](proofs/expedition-throw-MlSUIW5v/arm.webp) before the [stone crosses the road](proofs/expedition-throw-MlSUIW5v/lane.webp). Run node client/e2e/expedition-party-battle.mjs 21208 --lane --throw --headless to repeat the 5.4 meter exchange and retry. The stone’s sound and flight now start at the hand. Other enemies sharing the same model keep their melee attacks.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" to repeat throws at 12, 24, 30, 60 and 120 Hz. The hand moved at least 0.38 meters behind the body before release, with the release point 0.926 to 0.927 meters forward. Hiding, defeat and interruption retired pending launches. The full make test run for the Ricochet server change passed, including mill_preview in 769.763 seconds. A separate patrol re-entry test found 62 wolf pose mismatches in both the previous and current exports.
+
 ## December 17 · Nocking a longbow
 
 In the [Chrome comparison](proofs/expedition-fletching-GbEkUuRA/draw.webp), Kest previously pulled an empty string on the left. On the right a wooden arrow with feather vanes, bindings and a steel point sits above the bow hand. [Three frames](proofs/expedition-fletching-GbEkUuRA/loose.webp) follow the shaft as Kest lifts the bow, draws and opens the fingers. Run node client/e2e/expedition-party-battle.mjs 21207 --ricochet --draw --headless for the side view. These are individual captures of the draw. The projectile after release still uses the existing flight shader.

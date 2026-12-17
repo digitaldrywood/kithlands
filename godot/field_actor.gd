@@ -43,6 +43,8 @@ const PATCH_HEIGHT := .038
 var shadow := MeshInstance3D.new()
 var goal: Vector3
 const LUNGE_PEAK := .69
+const THROW_PEAK := .48
+var throwing := false
 const ENEMY_ATTACK_RATE := 2.7
 const WOLF_TURN_RATE := 7.2
 var _strike_aim := Vector3.INF
@@ -308,6 +310,11 @@ func strike_at(at: Vector3) -> void:
 
 
 func _finish_strike() -> void:
+	if throwing:
+		throwing = false
+		_creature.drop_stone()
+		if attack > THROW_PEAK:
+			spell_release.emit(Vector3.INF, Color.WHITE)
 	spell_recipient = null
 	if _strike_aim.is_finite():
 		_strike_aim = Vector3.INF
@@ -453,6 +460,7 @@ func gesture(event: String, projectile := "") -> void:
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		_finish_strike()
 		_recovering_bite = false
+		throwing = hostile and kind == "goblin" and projectile == "stone" and not down
 		attack = 1.
 
 
@@ -688,11 +696,18 @@ func _process(dt: float) -> void:
 	recoil = move_toward(recoil, 0.0, dt * 3.9)
 	var flinch := sin(PI * recoil) * recoil
 	if hostile:
-		var hit := smoothstep(0.0, LUNGE_PEAK, attack) * (1.0 - smoothstep(LUNGE_PEAK, 1.0, attack))
+		var releasing := throwing and previous > THROW_PEAK and attack <= THROW_PEAK
+		if releasing:
+			attack = THROW_PEAK
+		var peak := THROW_PEAK if throwing else LUNGE_PEAK
+		var hit := smoothstep(0.0, peak, attack) * (1.0 - smoothstep(peak, 1.0, attack))
 		var displacement := (basis.inverse() * travel) / _rest_scale
 		_deferred_pose = _outside_view()
 		_creature.advance(self, displacement, dt, hit, flinch, _deferred_pose, angle_difference(prior_yaw, rotation.y))
-		if attack <= LUNGE_PEAK:
+		if releasing:
+			spell_recipient = null
+			spell_release.emit(_creature.drop_stone(), Color("ff8063"))
+		if attack <= (0. if throwing else LUNGE_PEAK):
 			_finish_strike()
 		return
 	var was_fallen := _loss > 0.

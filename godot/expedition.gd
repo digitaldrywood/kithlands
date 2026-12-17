@@ -1284,8 +1284,8 @@ func play_event(hit: Dictionary) -> void:
 				shelf.settings.values.motion > 0
 			)
 	if (
-		source and source.bones and source.visible
-		and source.casts(hit.kind, hit.get("projectile", ""))
+		source and source.visible
+		and (source.throwing or (source.bones and source.casts(hit.kind, hit.get("projectile", ""))))
 		and not hit.get("passive", false)
 	):
 		# A warp can retire a recipient between wind-up and release.
@@ -1293,10 +1293,10 @@ func play_event(hit: Dictionary) -> void:
 		var recipient: int = target.get_instance_id()
 		var launch := func(point: Vector3, color: Color):
 			_launch(point, color, hit, source, instance_from_id(recipient))
-		if hit.kind == "mend" and source.bones.support.waiting():
+		if hit.kind == "mend" and source.bones and source.bones.support.waiting():
 			source.mend_release.connect(launch, CONNECT_ONE_SHOT)
 			return
-		if target.hostile and hit.amount > 0 and source.attack == 1.:
+		if (source.throwing or target.hostile) and hit.amount > 0 and source.attack == 1.:
 			source.spell_recipient = target
 			source.spell_release.connect(launch, CONNECT_ONE_SHOT)
 			return

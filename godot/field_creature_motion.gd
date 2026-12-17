@@ -4,6 +4,7 @@ extends RefCounted
 const FOOTPRINT := preload("res://creature_footprint.gd")
 const CONTACT := preload("res://creature_contact.gd")
 var _contact: CONTACT
+var _stone: MeshInstance3D
 var _guardian: RefCounted
 var _native: RefCounted
 var _airborne := false
@@ -37,6 +38,44 @@ var _loosened := {}
 var _vanish: ShaderMaterial
 var _surfaces := {}
 var _footprint: FOOTPRINT
+
+
+func drop_stone() -> Vector3:
+	if not _stone:
+		return Vector3.INF
+	_stone.hide()
+	return _stone.global_position
+
+
+func _throw(body: Node3D, clock: float, peak: float) -> void:
+	if not _stone:
+		_stone = MeshInstance3D.new()
+		var rock := SphereMesh.new()
+		rock.radius = .096
+		rock.height = .16
+		rock.radial_segments = 7
+		rock.rings = 4
+		var grit := StandardMaterial3D.new()
+		grit.albedo_color = Color("a27a55")
+		grit.roughness = .91
+		rock.material = grit
+		_stone.mesh = rock
+		_stone.position = Vector3(.022, .062, .366)
+		_parts.ElbowR.add_child(_stone)
+	_stone.visible = clock > peak
+	var windup := 1. - smoothstep(.73, 1., clock)
+	var cast := 1. - smoothstep(peak, .76, clock)
+	var follow := 1. - smoothstep(.23, peak, clock)
+	var blend := windup * smoothstep(0., .32, clock)
+	body.rotation.y = lerpf(body.rotation.y, .49 - .92 * cast, blend)
+	body.rotation.x = lerpf(body.rotation.x, -.17 + .41 * cast, blend)
+	_parts.Cowl.rotation.y = lerpf(_parts.Cowl.rotation.y, -body.rotation.y, blend)
+	var arm: Node3D = _parts.HandR
+	var elbow: Node3D = _parts.ElbowR
+	arm.rotation = arm.rotation.lerp(Vector3(.17 - 1.74 * cast + .56 * follow, -.14 * cast, 1.28 - 1.04 * cast), blend)
+	var forearm := Basis.from_euler(Vector3(-2.12 + 1.68 * cast + .76 * follow, -.08 - .17 * follow, .14))
+	elbow.quaternion = elbow.quaternion.slerp((arm.basis.inverse() * forearm).get_rotation_quaternion(), blend)
+	_parts.HandL.rotation.x = lerpf(_parts.HandL.rotation.x, -1.2 + 1.68 * cast, blend)
 
 
 func bind(body: Node3D) -> void:
@@ -306,10 +345,12 @@ func advance(
 				# through contact while the free arm counterbalances.
 				var pump := sin(angle - .33) * motion
 				_parts.HandR.rotation.x = -.48 * gait - hit * 1.29 + .34 * _opening
-				_parts.ElbowR.rotation.x = (
-					-.23 - .52 * flinch + .18 * pump - .68 * _opening + .38 * hit
+				_parts.ElbowR.rotation = Vector3(
+					-.23 - .52 * flinch + .18 * pump - .68 * _opening + .38 * hit, 0., 0.
 				)
 				_parts.ElbowL.rotation.x = -.18 - .19 * pump - .37 * _opening + .24 * hit
+				if actor.throwing:
+					_throw(body, actor.attack, actor.THROW_PEAK)
 				_parts.Chin.rotation.x = (
 					.062 + .045 * sin(phase * 3.4) + .34 * _opening + .12 * flinch
 				)
