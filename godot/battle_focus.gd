@@ -12,6 +12,12 @@ static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 			text = "" if text == pickup else text.trim_prefix(pickup + " • ")
 		if text.begins_with("Looted ") or text.begins_with("Picked up "):
 			text = ""
+		if text and data.get("loot_receipt"):
+			var remaining := PackedStringArray()
+			for entry in text.split("•", false):
+				if entry.strip_edges() not in data.loot_receipt:
+					remaining.append(entry.strip_edges())
+			text = " • ".join(remaining)
 		# The server often combines a destination and its first objective.
 		# Only remove details already visible on the tracked journal card.
 		if not hud.collapsed and not data.get("hide_objective", false):

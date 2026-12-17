@@ -134,7 +134,26 @@ func _run() -> void:
 	coins.loot_receipt = ["Fourth", "Fifth"]
 	hud._gain(coins)
 	check(is_equal_approx(hud.reward_duration, 9.0), "second page missing")
-	hud.reward_left = 4.8
+	hud._advance_reward(5.)
+	check(hud.reward_left == 9., "hidden HUD lost rewards")
+	hud.show()
+	hud.pressed_find = hud.find_id
+	hud._open_find()
+	hud._open_find()
+	check(opened.size() == 2 and opened[-1] == "stack", "receipt view should only open once")
+	check(hud.reward_left == 9., "inspection discarded the next page")
+	hud.set_bag_open(true)
+	hud._advance_reward(5.)
+	hud.set_bag_open(false)
+	hud.receipt_covered = true
+	hud._advance_reward(5.)
+	hud.receipt_covered = false
+	hud.hovered = 0
+	hud._advance_reward(5.)
+	hud.hovered = -1
+	check(hud.reward_left == 9., "covered page expired")
+	hud._advance_reward(4.2)
+	hud.hide()
 	coins.loot_receipt = ["Sixth"]
 	hud._gain(coins)
 	check(is_equal_approx(hud.reward_left, 4.8), "new loot stalled a full page")

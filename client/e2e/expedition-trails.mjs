@@ -289,6 +289,15 @@ async function run() {
   assert(receipt.message.includes(receipt.loot_receipt[1]));
   console.log("loot", receipt.loot_receipt);
   await shot("reward");
+  if (process.argv.includes("--cover-receipt")) {
+    await chart("reward-covered");
+    assert((await mapCloseIcon()).equals(mapIcon));
+    await page.waitForTimeout(4900);
+    if (touch) await press([664, 142]);
+    else await page.keyboard.press("m");
+    await shot("reward-resumed");
+    assert(!(await frame(() => true)).loot_receipt);
+  }
   if (receipt.loot_receipt.length > 4) {
     await page.waitForTimeout(4300);
     await shot("reward-next");

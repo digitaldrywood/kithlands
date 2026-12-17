@@ -182,6 +182,7 @@ var reward_left := 0.0
 const RECEIPT_SECONDS := 4.5
 const RECEIPT_ROWS := 4
 var receipt_lines := PackedStringArray()
+var receipt_covered := false
 var gold_gain := 0
 var gold_left := 0.0
 var sites: Dictionary = {}
@@ -756,6 +757,15 @@ func _redraw() -> void:
 	overlay.queue_redraw()
 
 
+func _advance_reward(delta: float) -> void:
+	if reward_left <= 0.:
+		return
+	if not receipt_lines.is_empty() and (receipt_covered or bag_open or hovered >= 0 or not sheet.is_visible_in_tree()):
+		return
+	reward_left = maxf(0., reward_left - delta)
+	overlay.queue_redraw()
+
+
 func _process(delta: float) -> void:
 	if gold_left > 0:
 		gold_left = maxf(0.0, gold_left - delta)
@@ -772,9 +782,7 @@ func _process(delta: float) -> void:
 		if touch_tip_left <= 0:
 			hovered = -1
 			_redraw()
-	if reward_left > 0:
-		reward_left -= delta
-		overlay.queue_redraw()
+	_advance_reward(delta)
 	if reward_left > 0 and find_id:
 		find_button.position = _reward_rect().position + Vector2(4, 4)
 		find_button.size = Vector2(58, 66)
@@ -1174,7 +1182,9 @@ func _find_available() -> bool:
 
 func _open_find() -> void:
 	if find_id and pressed_find == find_id and reward_left > 0 and _find_available():
-		reward_left = 0
+		if receipt_lines.size() <= RECEIPT_ROWS:
+			reward_left = 0
+		pressed_find = ""
 		find_button.hide()
 		overlay.queue_redraw()
 		view_find.emit(find_id)
@@ -1203,8 +1213,12 @@ func _reward() -> void:
 		canvas.draw_texture_rect(reward_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
 	var body := Rect2(r.position + Vector2(66, 5), Vector2(r.size.x - 74, 21))
 	if not receipt_lines.is_empty():
-		_text(body, reward_title, 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 		var first := _receipt_start()
+		var pages := ceili(float(receipt_lines.size()) / RECEIPT_ROWS)
+		var title := reward_title
+		if pages > 1:
+			title += "   %d/%d" % [1 + floori(float(first) / RECEIPT_ROWS), pages]
+		_text(body, title, 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 		for i in range(first, mini(first + RECEIPT_ROWS, receipt_lines.size())):
 			body.position.y += 19
 			_text(body, receipt_lines[i], 14, reward_color, HORIZONTAL_ALIGNMENT_LEFT)

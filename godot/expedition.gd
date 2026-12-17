@@ -1425,10 +1425,12 @@ func _process(dt: float) -> void:
 	link.axis = Vector2.ZERO
 	if mode != 2:
 		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	if not _field_open():
+	var field_open := _field_open()
+	hud.receipt_covered = not field_open
+	if not field_open:
 		_end_look()
 		travel_bearing = INF
-	if mode in [0, 3] and _field_open():
+	if mode in [0, 3] and field_open:
 		var horizontal := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
 		var strafe := float(Input.is_key_pressed(KEY_E))
 		if not hud.action_keys.contains("Q"):

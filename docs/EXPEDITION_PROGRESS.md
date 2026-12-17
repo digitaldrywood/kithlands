@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Reading loot after a map check
+
+[Portrait touch sequence](proofs/expedition-receipt-5d49VrG0/touch.webp) and [desktop pages](proofs/expedition-receipt-5d49VrG0/desktop.webp) show the first reward page returning after opening the map for longer than one page, followed by the pattern and cooking lesson. Chrome ran `node client/e2e/expedition-trails.mjs 21295 alden --cover-receipt` with and without `--touch`. The server sent the receipt once. Touch was emulated.
+
+Headless Godot passed the field finds, notice, loot order, window and selection tests. Bags, field menus, a hidden HUD and skill previews pause the receipt. Viewing gear keeps unread pages. The top notice omits entries already listed in the receipt while retaining separate warnings.
+
 ## December 17 · Opening a chest
 
 [The lockmaster’s chest before and during opening](proofs/expedition-chest-BzPsBYtc/open.webp) and [both pages of the receipt](proofs/expedition-chest-BzPsBYtc/rewards.webp) came from `node client/e2e/expedition-trails.mjs 21294 alden` in headless Chrome. The light now shares the chest’s visibility range. A shorter cutoff hid the stars at normal camera distance. Reduced motion keeps the stars still and opens the lid immediately.
