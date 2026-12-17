@@ -125,6 +125,40 @@ func _courier_route(person: Dictionary, id: String, hz: int) -> void:
 	print("%s peak %.2f rad/s, %.2f m/s" % [label, peak_turn, peak_speed])
 
 
+func _footfalls(id: String, hz: int) -> void:
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	var entry: Dictionary = residents.locals.back()
+	var rig: Node3D = entry.rig
+	var patch: WARDROBE.Contact = entry.contact
+	patch.bind(entry.body)
+	rig.rotation.y = PI * .5
+	entry.route = 0.
+	var last := {}
+	var peak := 0.
+	var slip := 0.
+	var count := 0
+	for frame in 3 * hz:
+		residents._courier(entry, frame / float(hz), 1. / hz, 1)
+		patch.project()
+		var step := (rig.position.x + 1.5) * 2.
+		for side in ["l", "r"]:
+			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
+			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
+			peak = maxf(peak, -minf(heel.z, toe.z))
+			if cos(PI * step) * (1. if side == "l" else -1.) >= -.02:
+				last.erase(side)
+				continue
+			peak = maxf(peak, maxf(heel.z, toe.z))
+			var foot := rig.to_global(Vector3(heel.x, heel.z, heel.y))
+			if last.has(side):
+				slip = maxf(slip, absf(foot.x - last[side].x) * hz)
+				count += 1
+			last[side] = foot
+	var label := "%s %d Hz sole error %.4f m, slide %.3f m/s" % [id, hz, peak, slip]
+	print(label)
+	check(count > hz * 2 and peak < .006 and slip < .07, label)
+
+
 func _contacts(person: Dictionary, id: String, label: String) -> void:
 	var rig: Node3D = person.rig
 	var patch: WARDROBE.Contact = person.contact
@@ -223,6 +257,9 @@ func _run() -> void:
 	root.add_child(residents)
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		_flight(id)
+		if id != "fenn":
+			for hz in [30, 60, 120]:
+				_footfalls(id, hz)
 		for role in WARDROBE.CUTS:
 			_inspect(id, role)
 		residents.unload(id)

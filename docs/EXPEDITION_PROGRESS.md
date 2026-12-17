@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · A planted foot on the courier route
+
+[The old and new stride](proofs/expedition-footfalls-ZDr7UDhh/README.md) shows how the ankle now flexes through the step. The largest ground contact error measured at the sole markers dropped from 0.0813 local units in the earlier 60 Hz probe to 0.0039 across 24 tests at 30, 60 and 120 Hz. The headless Chrome comparison covers one side view. The new motion applies to walking couriers. Fenn retains the swimming motion. The headless stride and jump suites passed. Full make test passed on the preceding selection-based loot build.
+
 ## December 16 · A smoother stop on the courier route
 
 [The old and new stop](proofs/expedition-dispatch-dSriHFLd/README.md) show the difference between straightening the leg in one frame and easing into the pause. Headless checks cover both directions at 30, 60 and 120 Hz, all 54 civic fittings and nine night shifts. Boot contact during the stride remains open.

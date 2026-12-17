@@ -396,7 +396,7 @@ func _apply() -> void:
 # Bone indices in the vertex buffer address the same two local Skin slots
 # for every copy. Keep Skin, material overrides and pose state on each
 # actor. A weak reference expires with the last wearer, including previews.
-func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
+static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 	var source := boot.mesh
 	var stock := true
 	for i in source.get_surface_count():

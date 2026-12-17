@@ -41,6 +41,57 @@ var _halo := PlaneMesh.new()
 var _soles := PlaneMesh.new()
 
 
+
+class CourierLeg extends Skeleton3D:
+	var thigh: Node3D
+	var shin: MeshInstance3D
+	var shoe: MeshInstance3D
+	var ankle: Vector3
+	var correction := Transform3D.IDENTITY
+	const SOLE_HEIGHT := .108
+	var aspect: float
+	var length: float
+	var reach: float
+	var rest: float
+
+	func fit(body: Node3D, side: String) -> void:
+		thigh = body.get_node("Thigh" + side)
+		shin = thigh.get_node("Boot" + side)
+		shoe = shin if shin.mesh else shin.get_node("StreetShoe")
+		var scale_y := shoe.transform.basis.y.length()
+		aspect = shoe.transform.basis.z.length() / scale_y
+		ankle = Vector3.UP * (shoe.get_aabb().position.y + SOLE_HEIGHT / scale_y)
+		length = shin.position.length()
+		reach = -ankle.y * scale_y
+		rest = atan2(shin.position.z, -shin.position.y)
+		name = "CourierAnkle"
+		shoe.add_child(self)
+		add_bone("Shin")
+		add_bone("Sole")
+		set_bone_parent(1, 0)
+		set_bone_rest(1, Transform3D(Basis.IDENTITY, ankle))
+		reset_bone_poses()
+		shoe.mesh = preload("res://field_skeleton.gd")._weighted_boot(shoe, ankle)
+		shoe.skin = create_skin_from_rest_transforms()
+		shoe.skeleton = NodePath("CourierAnkle")
+
+	func place(offset: float, lift: float, pitch: float) -> void:
+		var body := thigh.get_parent() as Node3D
+		var hip := body.transform * thigh.position
+		var down := hip.y - SOLE_HEIGHT - lift
+		var forward := offset + shin.position.z - hip.z
+		var d := sqrt(down * down + forward * forward)
+		var direction := atan2(forward, down)
+		var upper := direction + acos(clampf((length * length + d * d - reach * reach) / (2. * d * length), -1., 1.))
+		var lower := direction - acos(clampf((reach * reach + d * d - length * length) / (2. * d * reach), -1., 1.))
+		thigh.rotation = Vector3(rest - upper, -body.rotation.y, 0.)
+		shin.rotation.x = upper - rest - lower
+		var turn := atan2(sin(lower + pitch) * aspect, cos(lower + pitch))
+		var joint := Basis(Vector3.RIGHT, turn)
+		set_bone_pose_rotation(1, joint.get_rotation_quaternion())
+		correction = Transform3D(joint, ankle - joint * ankle)
+
+
 class Contact:
 	extends MeshInstance3D
 	const HEIGHT := .047
@@ -94,6 +145,9 @@ class Contact:
 				var foot := feet[i]
 				var box := foot.get_aabb()
 				var local := plane * foot.global_transform
+				var joint := foot.get_node_or_null("CourierAnkle") as CourierLeg
+				if joint:
+					local *= joint.correction
 				var base := Vector3(box.get_center().x, box.position.y, box.position.z)
 				heel = local * (base + Vector3.BACK * box.size.z * .12)
 				toe = local * (base + Vector3.BACK * box.size.z * .88)
@@ -594,9 +648,35 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int) -> void:
 	if local_time >= 5.28:
 		yaw = -facing * PI * .5
 	rig.rotation.y = lerp_angle(rig.rotation.y, yaw, 1. - exp(-dt * 5.))
-	Pose.traveler_pose(rig, t, stride * 2. * TAU, weight)
+	var swimmer: bool = entry.body.has_node("Tail")
+	var phase := stride * 2. * TAU if swimmer else stride * 3. * TAU + PI
+	Pose.traveler_pose(rig, t, phase, weight)
+	if not swimmer:
+		_place_steps(entry, stride * 6., weight)
 	var check := smoothstep(3.31, 3.92, local_time) * (1.0 - smoothstep(4.6, 5.28, local_time))
 	_shift(entry, t, watch, check)
+
+
+func _place_steps(entry: Dictionary, steps: float, weight: float) -> void:
+	var body: Node3D = entry.body
+	if not entry.has("legs"):
+		entry.legs = [CourierLeg.new(), CourierLeg.new()]
+		for i in 2:
+			entry.legs[i].fit(body, "L" if i == 0 else "R")
+	var unit: float = .5 / entry.rig.scale.z
+	var spread := sin(PI * steps)
+	body.rotation = Vector3(0., -body.rotation.y, 0.)
+	body.position.y = -(.029 * weight + .15 * unit * unit * spread * spread)
+	for i in 2:
+		var leg: CourierLeg = entry.legs[i]
+		var center := 2. * floorf((steps - i + 1.) * .5) + i
+		var start := maxf(0., center - .5)
+		var finish := minf(6., center + .5)
+		var swing := clampf((steps - start) / (finish - start), 0., 1.)
+		var target := lerpf(maxf(0., center - 1.), minf(6., center + 1.), smoothstep(0., 1., swing))
+		var arc := sin(PI * swing)
+		var amplitude := .32 if center == 0. or center == 6. else 1.
+		leg.place((target - steps) * unit, .047 * arc * arc * amplitude, .12 * sin(TAU * swing) * arc * amplitude)
 
 
 func _round(entry: Dictionary, player: Vector3, t: float, blend: float) -> void:
