@@ -42,6 +42,11 @@ func _run() -> void:
 			"Duplicated texture"
 		)
 		_check(not base.has_meta("exterior"), "Protected surface exposed for " + kind)
+	var glass: ShaderMaterial = materials.Conservatory
+	_check(glass.get_shader_parameter("conservatory") == true, "Missing conservatory finish")
+	_check(glass.has_meta("exterior") and glass.get_shader_parameter("natural_rock"), "Missing stone foundation")
+	_check(glass.get_shader_parameter("cleft") == materials.Rock.get_shader_parameter("cleft"), "Duplicated foundation texture")
+	_check(not materials.ExteriorRock.get_shader_parameter("conservatory"), "Glass on unrelated walls")
 	var kiln: ShaderMaterial = materials.KilnPaving
 	_check(kiln.get_shader_parameter("kiln") == true, "kiln finishes missing")
 	_check(kiln.get_shader_parameter("course") == Vector2.ZERO, "rectangular grout on wheel")
@@ -70,13 +75,22 @@ func _run() -> void:
 			var crossing := false
 			var basalt := 0
 			var kelp := 0
+			var glazed := {}
 			for mesh in active.find_children("*", "MultiMeshInstance3D", true, false):
+				if mesh.material_override == glass:
+					var model: Mesh = mesh.multimesh.mesh
+					_check(model.get_surface_count() == 1, "Split glass batch")
+					for kind in ["Glasshouse", "Dispensary"]:
+						if model == region.library.get(kind):
+							glazed[kind] = true
+					_check(model in [region.library.get("Glasshouse"), region.library.get("Dispensary")], "Unexpected glazed mesh")
 				if mesh.material_override == materials.LitSpan:
 					crossing = true
 				if mesh.material_override == materials.HotBasalt:
 					basalt += mesh.multimesh.instance_count
 				if mesh.material_override == materials.Kelp:
 					kelp += mesh.multimesh.instance_count
+			_check(glazed.size() == (2 if id == "fenn" else 0), id + " incorrect glass structures")
 			_check((basalt > 0) == (id == "rook"), id + " misplaced lava reflection")
 			if id == "fenn":
 				_check(kelp > 0, "Reef clearance removed the kelp beds")

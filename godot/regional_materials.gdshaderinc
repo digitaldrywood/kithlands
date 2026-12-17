@@ -17,6 +17,18 @@ bool dyed(vec3 color, vec3 pigment){
 const int LIME=5;
 const int GLASS_PANE=6;
 const int LINEN=7;
+const int SKYLIGHT=8;
+
+int conservatory_finish(vec3 c){
+	if(dyed(c,vec3(128.,242.,237.)) || dyed(c,vec3(84.,174.,185.)) ||
+			dyed(c,vec3(82.,140.,155.))) return GLASS_PANE;
+	if(dyed(c,vec3(54.,99.,133.)) || dyed(c,vec3(69.,127.,145.)) ||
+			dyed(c,vec3(65.,152.,136.)) || dyed(c,vec3(72.,157.,165.)) ||
+			dyed(c,vec3(96.,179.,184.))) return SKYLIGHT;
+	if(dyed(c,vec3(169.,112.,62.)) || dyed(c,vec3(200.,148.,66.)) ||
+			dyed(c,vec3(50.,112.,108.))) return ALLOY;
+	return CERAMIC;
+}
 
 int house_finish(vec3 c){
 	if(dyed(c,vec3(255.,180.,73.))) return GLASS_PANE;

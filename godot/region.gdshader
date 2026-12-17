@@ -5,6 +5,7 @@ render_mode cull_disabled;
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
+uniform bool conservatory;
 uniform bool spring;
 uniform bool basalt;
 uniform bool lava_bounce;
@@ -70,6 +71,7 @@ void vertex(){
 		cutting.z=1.;
 	}
 	if(framed) finish=house_finish(COLOR.rgb);
+	if(conservatory) finish=conservatory_finish(COLOR.rgb);
 	if(kelp){
 		// A shared wave moves through each bed, with the tips lagging
 		// the anchored bases. Displace in world space across rotated tufts.
@@ -491,6 +493,33 @@ void fragment(){
 		AO=relief.b;
 		ALBEDO*=(.61+.79*relief.a)*relief.b;
 		ROUGHNESS=clamp(ROUGHNESS+.28*(.52-relief.a)-.08*cover,.21,.97);
+	} else if(conservatory && (finish==GLASS_PANE || finish==SKYLIGHT)){
+		float grazing=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+		float fresnel=.045+.955*pow(grazing,4.);
+		vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
+		float warp=.006*(detail-.5)+.021*(stain-.5);
+		vec2 sky_uv=vec2(ray.x-.32*ray.z,ray.y+warp);
+		float ripples=texture(grain,sky_uv*vec2(.24,.48)+vec2(.006,-.003)*TIME,1.5).r;
+		float glint=smoothstep(.37,.82,ripples+.15*ray.y);
+		float band=1.-smoothstep(.015,.16,abs(ray.y-.61+.18*ray.x+warp+.12*(ripples-.5)));
+		float skylight=smoothstep(-.38,.82,ray.y+warp);
+		vec3 reflection=mix(vec3(.018,.062,.096),vec3(.29,.68,.77),skylight);
+		float crown=finish==SKYLIGHT ? 1. : 0.;
+		float sill=smoothstep(.73,1.15,cutting.w);
+		float transmission=(.35+.65*sill)*(.72+.36*stain);
+		vec3 tint=mix(COLOR.rgb,vec3(.047,.54,.55),.24);
+		ALBEDO=tint*(.31+.16*detail);
+		EMISSION=tint*transmission*(.69-.36*crown)+reflection*(fresnel+.17*glint+.26*band);
+		ROUGHNESS=.115+.12*stain;
+		SPECULAR=.5;
+	} else if(conservatory && finish==ALLOY){
+		float tarnish=smoothstep(.43,.75,.7*stain+.3*detail);
+		float edge=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+		ALBEDO=mix(COLOR.rgb*1.28,vec3(.024,.135,.12),.52*tarnish);
+		METALLIC=.73-.45*tarnish;
+		ROUGHNESS=.24+.31*tarnish;
+		SPECULAR=.49;
+		EMISSION=COLOR.rgb*(.075+.24*edge*edge);
 	} else if(natural_rock){
 		// Only natural rock needs three projections. Reconstruct each packed
 		// slope in world space before blending, so a ridge can turn a corner.

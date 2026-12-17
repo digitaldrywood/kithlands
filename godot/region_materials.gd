@@ -71,6 +71,11 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		surface.set_shader_parameter(key.to_lower(), true)
 		weather.surfaces.append(surface)
 		materials[key] = surface
+	var glass: ShaderMaterial = materials.Rock.duplicate(false)
+	glass.set_shader_parameter("conservatory", true)
+	glass.set_meta("exterior", true)
+	materials.Conservatory = glass
+	weather.surfaces.append(glass)
 	var hot: ShaderMaterial = materials.Basalt.duplicate(false)
 	hot.set_shader_parameter("lava_bounce", true)
 	materials.HotBasalt = hot

@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Reef glass
+
+At Glasshouse Hollow, turn the camera as you approach the [glass dome](proofs/expedition-glass-3YsmQ2Vb/glasshouse-roof.webp). Watch the highlights move across the panels between the bronze ribs. The [Dispensary windows](proofs/expedition-glass-3YsmQ2Vb/dispensary-entry.webp) use the same finish.
+
 ## December 17 · The Vale ferry
 
 Open the map with M. Hover over a sailboat or tap it to see [what Tess needs](proofs/expedition-landings-kPR7pFI1/locked.webp). Grow two flax or buy them for 14 gold total. If you need gold, take Warden Elin’s first patrol. Weave the patch at the camp workbench and return it to Tess. Accept A roof for the crossing, clear two bats at each roost and return to Tess again.

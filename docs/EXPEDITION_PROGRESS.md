@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Reef glass
+
+The Glasshouse and Dispensary used the cliff texture across the entire building. Their authored pigments now separate cool glass and bronze ribs from the rough foundation. The glass uses an opaque, view-dependent reflection with moving highlights. You cannot see through it. Compare the [Glasshouse entrance](proofs/expedition-glass-3YsmQ2Vb/glasshouse-entry.webp), [dome](proofs/expedition-glass-3YsmQ2Vb/glasshouse-roof.webp), [Dispensary entrance](proofs/expedition-glass-3YsmQ2Vb/dispensary-entry.webp) and [lantern](proofs/expedition-glass-3YsmQ2Vb/dispensary-roof.webp). Earlier views are on the left.
+
+With FIELD_PROFILE=1 at export and FIELD_GLASS=1 in expedition-benchmark.mjs, headless Chrome recorded the four angles and [both regions with and without HUD](proofs/expedition-glass-3YsmQ2Vb/regions.webp). Draw calls held at 118, 106, 50 and 53 for the close views. Across all eight views the final median was 16.6–16.8 ms and p95 was 18.1–18.8 ms. First frame took 10,933 ms versus 8,693 ms before and the Fenn transition took 3,344 ms versus 2,109 ms. Repeating in reverse order with fresh browser profiles gave 8,329 ms and 2,076 ms with the change versus 8,349 ms and 2,023 ms without it. The earlier slowdown did not repeat. Native visual review remains open. The regular export decoded 46 scenes and 1,620 surfaces and passed the Fenn keyboard test for reopening the reward after reload. Headless field_exterior_test.gd checked all 27 roofs and material assignment. The full Go suite passed for starter rewards at 4161cebc.
+
 ## December 17 · The Vale ferry
 
 On seed 2048, Alden left the starter story with 10 gold. Two flax at the market cost 14. Completing Elin’s first patrol funded the purchase. The solo route continued through the workbench, Tess’s first reward, the watch patrol, both roosts and local turn-in. Six reloads preserved progress. Both crossings were free. At the end Alden was level 5 with 53 gold after 18 encounters, 1,190 metres walked and no downs.

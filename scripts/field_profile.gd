@@ -107,6 +107,7 @@ func _tour() -> void:
 	var bound := OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
+	var glass := OS.get_environment("FIELD_GLASS") == "1"
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
 	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
@@ -127,6 +128,7 @@ func _tour() -> void:
 		bound = "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		square = "square=1" in flags
+		glass = "glass=1" in flags
 		sweep = "reef_sweep=1" in flags
 		geology = "geology=1" in flags or sweep
 		orbit = "orbit=1" in flags
@@ -239,6 +241,8 @@ func _tour() -> void:
 			await _window(place + "-clean", 1600)
 			if OS.get_environment("FIELD_SEDIMENT") == "1":
 				await _sediment_study(place, landmark)
+			if glass and place == "fenn":
+				await _glass_study(landmark)
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
 					await _geology_study(place, kind, landmark, sweep)
@@ -453,19 +457,45 @@ func _sediment_study(place: String, landmark: Vector3) -> void:
 	camera.transform = original
 
 
-func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool) -> void:
+func _nearest_instance(kind: String, landmark: Vector3) -> Transform3D:
 	var nearest := INF
-	var rock := Vector3.ZERO
+	var found := Transform3D(Basis.IDENTITY, Vector3.INF)
 	for node in game.region._landscape_root.get_children():
 		if not node is MultiMeshInstance3D or node.multimesh.mesh != game.region.library.get(kind):
 			continue
 		for i in node.multimesh.instance_count:
-			var p: Vector3 = node.global_transform * node.multimesh.get_instance_transform(i).origin
-			var distance := p.distance_squared_to(landmark)
+			var pose: Transform3D = node.global_transform * node.multimesh.get_instance_transform(i)
+			var distance := pose.origin.distance_squared_to(landmark)
 			if distance < nearest:
 				nearest = distance
-				rock = p
-	if nearest == INF:
+				found = pose
+	return found
+
+
+func _glass_study(landmark: Vector3) -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	for kind in ["Glasshouse", "Dispensary"]:
+		var building := _nearest_instance(kind, landmark)
+		if not building.is_finite():
+			push_error("Missing " + kind)
+			_failed = true
+			return
+		var clinic: bool = kind == "Dispensary"
+		for angle in ["entry", "roof"]:
+			var high: bool = angle == "roof"
+			var target := Vector3(0., 4.65 if clinic else 3.55, 0.) if high else Vector3(.3, 1.72, 1.3)
+			var view := Vector3(3.4, 2.95, 4.7) if high else Vector3(2.7, .58, 5.2)
+			camera.position = building * (target + view)
+			camera.look_at(building * target)
+			await get_tree().create_timer(.35).timeout
+			await _window("fenn-" + kind.to_lower() + "-" + angle, 900)
+	camera.transform = original
+
+
+func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool) -> void:
+	var rock := _nearest_instance(kind, landmark).origin
+	if not rock.is_finite():
 		push_error("Missing formation " + kind)
 		_failed = true
 		return
