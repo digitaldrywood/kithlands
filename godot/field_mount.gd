@@ -74,6 +74,9 @@ var _sapling: Node3D
 var _plumes: Array[Node3D] = []
 var _tail: Array[Node3D] = []
 var _tendrils: Array[Node3D] = []
+var _previous_position := Vector3.ZERO
+var _grip := false
+var _curvature := 0.
 var _bearing := 0.
 var _bend := 0.
 
@@ -86,6 +89,12 @@ class Leg:
 	var rest: Vector3
 	var socket: Vector3
 	var contact: Vector3
+	var planted := false
+	var anchor := Vector3.ZERO
+	var correction := Vector3.ZERO
+	var heading := 0.
+	var twist := 0.
+	var yaw := 0.
 	var start: float
 	var fore: bool
 	var limb_scale := 1.
@@ -111,6 +120,33 @@ class Leg:
 		b = foot.position.length()
 		upper = atan2(-shin.position.z, -shin.position.y)
 		lower = atan2(-foot.position.z, -foot.position.y)
+
+	func _plant(mount: Node3D, point: Vector3, recovery: float, reach: float) -> Vector3:
+		if not mount._grip:
+			planted = false
+			correction = Vector3.ZERO
+			yaw = 0.
+			twist = 0.
+			return point
+		var lead := clampf(mount._curvature * reach, -.21, .21)
+		var target := point + (rest.rotated(Vector3.UP, lead) - rest)
+		if point.y > .0001:
+			planted = false
+			var grip := 1. - smoothstep(0., 1., recovery)
+			yaw = lead + twist * grip
+			return target + correction * grip
+		if not planted:
+			anchor = mount.to_global(target)
+			heading = mount._bearing + lead
+			planted = true
+		var local := mount.to_local(anchor)
+		var up := mount.global_basis.transposed().y
+		local -= up * (local.y / up.y)
+		yaw = clampf(angle_difference(mount._bearing, heading), -.4, .4)
+		twist = yaw - lead
+		local.y = target.y
+		correction = (local - target).limit_length(.32)
+		return target + correction
 
 	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
 		var step := fposmod(cycle - start * mount._spacing_scale, 1.)
@@ -145,7 +181,8 @@ class Leg:
 			goal = goal.lerp(rest + target, blend)
 			flex *= 1. - blend
 		var sole := Vector3(0., -rest.y, .063)
-		contact = goal + sole
+		contact = _plant(mount, goal + sole, recovery, reach)
+		goal = contact - sole
 		var tilt := Basis.IDENTITY
 		if mount.ground:
 			var weight_on_ground := 1. - smoothstep(.01, .19, contact.y)
@@ -161,7 +198,9 @@ class Leg:
 					var normal := Vector3(-axis.x * slope, 1., -axis.y * slope).normalized()
 					var up := Vector3.UP.lerp(local * normal, weight_on_ground).normalized()
 					tilt = Basis(Quaternion(Vector3.UP, up))
-					goal += sole - tilt * sole
+		if yaw != 0.:
+			tilt *= Basis(Vector3.UP, yaw)
+		goal += sole - tilt * sole
 		var swivel := 0.
 		hip.position = socket
 		if not fore:
@@ -172,6 +211,10 @@ class Leg:
 		var base := body * hip.transform
 		var root := base.origin if fore else base * thigh.position
 		var delta := goal - root
+		var reach_axis := Vector3(delta.x, 0., delta.z)
+		var shift := reach_axis - reach_axis.limit_length(.88 * (a + b))
+		hip.position += body.basis.transposed() * shift
+		delta -= shift
 		var extension := sqrt(maxf(0., (a + b - .001) * (a + b - .001) - delta.z * delta.z - delta.x * delta.x))
 		var drop := maxf(0., -delta.y - extension)
 		hip.position += body.basis.inverse() * Vector3.DOWN * drop
@@ -268,6 +311,10 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var facing := global_rotation.y
 	var turn := angle_difference(_bearing, facing) / maxf(dt, .001) if dt > 0. else 0.
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
+	var movement := global_position.distance_to(_previous_position)
+	_previous_position = global_position
+	_grip = not leap and speed > 1. and movement > .0001 and movement < .95 and absf(turn * dt) < .35
+	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, 1.), -.5, .5) if _grip else 0., 1. - exp(-dt * 14.))
 	_bearing = facing
 	var stride := lerpf(2.28, 3.48, smoothstep(2., 6.2, speed))
 	if distance > .00001:

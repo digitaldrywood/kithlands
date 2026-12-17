@@ -149,6 +149,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	for rate in [30, 60, 120]:
 		_canter(actor, profile, model, rate, soles)
 		_directional(actor, model, rate, soles)
+		_bend_contact(actor, model, rate, soles)
 		if model in ["moonclaw", "nightfin", "lynx", "groveback", "drake"]:
 			_turn(model, rate)
 	for rate in [30, 60, 120]:
@@ -243,6 +244,46 @@ func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary
 	saddle.basis = Basis.IDENTITY
 	actor.ground = null
 	saddle.ground = null
+
+
+func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:
+	var dt := 1. / rate
+	var saddle = actor.mount
+	var start := actor.transform
+	var peak := 0.
+	var span := INF
+	for sign_turn in [-1., 1.]:
+		var previous := {}
+		var measured := {}
+		actor.rotation.y = sign_turn * (PI - 1.9)
+		for tick in rate * 2:
+			var travel := Vector3.BACK * 6.67 * dt
+			var yaw: float = sign_turn * 2.4 * dt
+			actor.rotation.y += yaw
+			actor.position += actor.basis * travel
+			saddle.advance(dt, travel)
+			if tick < rate / 2:
+				continue
+			var feet := []
+			for leg in saddle._legs:
+				var sole: Vector3 = leg.foot.to_global(soles[leg])
+				feet.append(sole)
+				if absf(leg.contact.y) > .00001:
+					previous.erase(leg)
+					continue
+				var toe: Vector3 = sole + leg.foot.global_basis.z * .075
+				if previous.has(leg):
+					peak = maxf(peak, sole.distance_to(previous[leg].center) / dt)
+					peak = maxf(peak, toe.distance_to(previous[leg].toe) / dt)
+					measured[leg] = true
+				previous[leg] = {"center":sole, "toe":toe}
+			for i in 2:
+				span = minf(span, feet[i].distance_to(feet[i + 2]))
+		check(measured.size() == 4, model + " missing turn contacts")
+	actor.transform = start
+	var label := "%s %d Hz turn slide %.4f m/s, clearance %.3f m" % [model, rate, peak, span]
+	print(label)
+	check(peak < .08 and span > .14, label)
 
 
 func _directional(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Mounted turns
+
+[The bay turning at a canter](proofs/expedition-bend-diLpZigA/README.md) keeps the planted forefoot inside the gold marker. The worst measured center drift was previously 3.1485 m/s. The new test includes the toe and peaks at 0.0012 m/s across all nine models and three frame rates. The fresh import, 46 scenes, headless jump suite and mounted Chrome test passed. The earlier import crash did not recur. Braking and transitions between turns remain open.
+
 ## December 16 · Hooves at the crest
 
 [Mount contact on inclines](proofs/expedition-crest-Y0Uebt7c/README.md) follows each foot across the start and end of a grade. The largest center marker gap fell from 77.93 mm to 0.01 mm in 7,706 samples. Headless Godot jump tests passed. A fresh import for build 21079 crashed at the start of asset import. Build 21080 reused the preceding import cache and passed 46 scene checks and the Chrome purchase, ride, strafe, jump and restart test. The import crash remains unexplained.

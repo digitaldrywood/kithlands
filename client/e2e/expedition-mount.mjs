@@ -100,6 +100,22 @@ async function frame(predicate, timeout = 8000) {
   );
   return response.json();
 }
+async function rideKeys(label, keys) {
+  for (const key of keys) {
+    const before = await frame((f) => f.mount.riding);
+    const from = before.party[before.leader];
+    await page.keyboard.down(key);
+    try {
+      await shot(label + "-" + key, 460);
+      const after = await frame((f) => f.mount.riding);
+      const to = after.party[after.leader];
+      assert(Math.hypot(to.x - from.x, to.z - from.z) > 0.5);
+    } finally {
+      await page.keyboard.up(key);
+    }
+  }
+}
+
 async function shot(name, delay = 360) {
   await page.waitForTimeout(delay);
   await page.screenshot({ path: join(dir, name + ".png") });
@@ -197,21 +213,7 @@ try {
   await page.mouse.move(820, 350);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
   await page.waitForTimeout(650);
-  if (process.argv.includes("--strafe")) {
-    for (const key of ["q", "e"]) {
-      const before = await frame((f) => f.mount.riding);
-      const from = before.party[before.leader];
-      await page.keyboard.down(key);
-      try {
-        await shot("strafe-" + key, 460);
-        const after = await frame((f) => f.mount.riding);
-        const to = after.party[after.leader];
-        assert(Math.hypot(to.x - from.x, to.z - from.z) > 0.5);
-      } finally {
-        await page.keyboard.up(key);
-      }
-    }
-  }
+  if (process.argv.includes("--strafe")) await rideKeys("strafe", ["q", "e"]);
   const road = await frame((f) => f.mount.riding);
   const start = road.party[road.leader];
   await page.mouse.down();
@@ -231,6 +233,14 @@ try {
   const end = moved.party[moved.leader];
   const distance = Math.hypot(end.x - start.x, end.z - start.z);
   assert(distance > 0.5, "Mounted hero did not move");
+  if (process.argv.includes("--turn")) {
+    await page.keyboard.down("w");
+    try {
+      await rideKeys("turn", ["a", "d"]);
+    } finally {
+      await page.keyboard.up("w");
+    }
+  }
   await toggle();
   await frame((f) => !f.mount.riding);
   await shot("dismounted");
