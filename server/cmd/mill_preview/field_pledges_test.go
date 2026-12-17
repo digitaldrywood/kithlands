@@ -33,6 +33,12 @@ func playVow(t *testing.T, f *fieldSession, d storyDef, branch int, recovering b
 	if c == nil || len(c.Replies) != 3 || c.Question != route.Question || !strings.Contains(c.Clue, route.Stops[0].Note) {
 		t.Fatal("no hearing", c)
 	}
+	pulse(f, fieldCommand{Action: "reply:vow:" + d.ID + ":decline"})
+	pulse(f, fieldCommand{Action: "reply:" + c.Replies[route.Correct].ID})
+	if f.conversation() != nil || f.Marks["kept:"+d.ID] != 0 {
+		t.Fatal("closed hearing still active")
+	}
+	use(t, f, d.stepID(councilVisit))
 	pulse(f, fieldCommand{Action: "reply:vow:" + d.ID + ":42"})
 	if f.Marks["repair:"+d.ID] != 0 || f.Marks["kept:"+d.ID] != 0 {
 		t.Fatal("unknown answer accepted")

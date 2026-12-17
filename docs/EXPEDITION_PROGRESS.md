@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Closing a story choice
+
+Rook [reviewed both promises](proofs/expedition-pledge-S4n6Cp9O/paths.webp) in Ashfall Orchard, highlighted the keeper and [closed the conversation](proofs/expedition-pledge-S4n6Cp9O/dismissed.webp). Chrome sent the keeper’s answer again. The server left the promise empty. Rook spoke to Seta again, chose the children, [received Sunfibre](proofs/expedition-pledge-S4n6Cp9O/answered.webp) and [checked the journal](proofs/expedition-pledge-S4n6Cp9O/journal.webp). Reproduce with node client/e2e/expedition-council.mjs 21107 rook --keyboard.
+
+TestChronicleChoices, TestGuardianAgreements and TestPledgeRecovery check dismissal, late replies and reopening across all nine origins. Existing completed pledges still load their original answer and journal reward. Headless field_dialogue_test.gd checked dismissal and confirmation. The exported pack decoded 46 scenes and 1,620 surfaces.
+
 ## December 17 · Stepping away from a guide
 
 Ground clicks at a waiting guide now use the same approach distance as a conversation with a merchant. All nine origins reached speaking range from their starter positions and stopped at least 1.2 meters away. Direct keyboard movement is unchanged. Escape and the close button dismiss a guide’s offer or unpaid reward on the server. Opening the conversation again is required before a new reply can take effect.

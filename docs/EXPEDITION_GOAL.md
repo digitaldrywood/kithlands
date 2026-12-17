@@ -151,6 +151,7 @@ it complete.
 - [x] [Keep the chosen path in the journal](proofs/expedition-promise-jgmxMcYe/README.md) through fieldwork, guardian encounters and second chances. Keep the next action independent of the preview.
 - [x] [Preserve an accepted companion opening](proofs/expedition-replay-lsdGj09V/README.md) if a player makes their first pledge during a replay. Check partial delivery, legacy progress, reload and completion.
 - [x] Require a local conversation before choosing a guide route. [Guide opt-in](EXPEDITION_PROGRESS.md#december-17--local-guide-conversations) covered all nine origins and both routes per guide. [Walking up and stepping away](EXPEDITION_PROGRESS.md#december-17--stepping-away-from-a-guide) checks distance and stale replies at both acceptance and payout.
+- [x] Require an active conversation for permanent pledges, guardian decisions and vow hearings. [Dismiss and reopen a pledge](EXPEDITION_PROGRESS.md#december-17--closing-a-story-choice) and reject late replies across all nine origins.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands.
 
 ## December 15 priority · Make the first session playable

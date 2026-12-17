@@ -96,6 +96,8 @@ func _run() -> void:
 			if touch:
 				check(panel.confirm.size.y * pixels >= 44., "small touch target at %s" % size)
 			panel.handle_escape()
+			check(actions == PackedStringArray(["reply:pledge:kest:decline"]), "close pledge without committing")
+			actions.clear()
 	panel.touch = previous_touch
 	root.size = previous_size
 	panel.refresh({"council":card})
@@ -111,6 +113,8 @@ func _run() -> void:
 	check(panel.cursor == 0 and panel.selected == "pledge:kest:0", "wrap down")
 	check(actions.is_empty() and "Sunfibre" in panel.confirm.text, "change selection")
 	panel.handle_escape()
+	check(actions == PackedStringArray(["reply:pledge:kest:decline"]), "dismiss preview once")
+	actions.clear()
 	panel.show_dialogue()
 	panel._commit()
 	check(actions.is_empty() and panel.selected.is_empty(), "leave without choosing")

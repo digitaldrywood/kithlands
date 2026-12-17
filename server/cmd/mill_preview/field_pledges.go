@@ -131,7 +131,7 @@ func (f *fieldSession) vowVisit(d storyDef, id string) bool {
 		return true
 	}
 	if target.Site == councilVisit {
-		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		f.openStoryChoice(id)
 		f.Progress.Message = d.Chronicle.Speaker
 	} else {
 		f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: id})

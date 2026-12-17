@@ -55,6 +55,7 @@ func compareTopics(a, b questTopic, level int, pinned string) int {
 }
 
 type questMeeting struct {
+	storySite      string
 	fellow         string
 	landing        bool
 	contract       string

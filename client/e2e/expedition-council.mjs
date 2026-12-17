@@ -106,7 +106,25 @@ try {
   await shot("paths");
   await press("ArrowUp");
   await shot("review");
+  const dismissed = page.waitForResponse(
+    (r) =>
+      r.ok() &&
+      r.url().includes("/step?") &&
+      r.request().postDataJSON()?.action ===
+        "reply:pledge:" + hero + ":decline",
+    { timeout: 5000 },
+  );
   await press("Escape");
+  const closed = await (await dismissed).json();
+  assert(!closed.council && !closed.story.promise);
+  const stale = await fetch(base + "/step?slot=1", {
+    method: "POST",
+    body: JSON.stringify({ action: "reply:" + card.replies[1].id }),
+  });
+  assert(stale.ok);
+  const rejected = await stale.json();
+  assert(!rejected.council && !rejected.story.promise);
+  await shot("dismissed");
   assert.equal((await open()).solved, false);
   await press("Enter");
   assert.equal((await frame((f) => f.council)).council.solved, false);

@@ -25,6 +25,12 @@ func TestGuardianAgreements(t *testing.T) {
 			if f.Marks[method] != 0 || c == nil || len(c.Replies) != 2 || c.Name != a.Voice {
 				t.Fatal("no decision", c)
 			}
+			act("reply:" + method + ":decline")
+			act(aid)
+			if f.Marks[method] != 0 || f.conversation() != nil {
+				t.Fatal("closed guardian choice still active")
+			}
+			use(t, f, d.stepID(fieldwork))
 			v := act(aid)
 			act("reply:" + method + ":watch")
 			if f.Marks[method] != offerAid || v.Envoy == nil || v.Story.Objective != a.Offer || f.foe(d.stepID(sentinel)) != nil || v.Council == nil || !v.Council.Solved {
@@ -128,6 +134,7 @@ func TestGuardianVictoryNotice(t *testing.T) {
 				pulse(f, fieldCommand{Action: "story:" + d.ID})
 				f.Chapters[d.ID] = sentinel
 				f.warp(f.place(d.stepID(fieldwork)).point)
+				use(t, f, d.stepID(fieldwork))
 				pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
 				e := f.foe(d.stepID(sentinel))
 				if e == nil {
@@ -165,6 +172,11 @@ func TestGuardianPatrol(t *testing.T) {
 	f.storyAction("story:" + d.ID)
 	f.Chapters[d.ID] = sentinel
 	f.warp(f.place(d.stepID(fieldwork)).point)
+	pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
+	if f.Marks["approach:"+d.ID] != 0 {
+		t.Fatal("guardian chosen by proximity")
+	}
+	use(t, f, d.stepID(fieldwork))
 	frame := pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
 	if frame.Council == nil || !frame.Council.Solved || frame.Envoy != nil || f.Marks["approach:"+d.ID] != standWatch {
 		t.Fatal("patrol choice was ignored")

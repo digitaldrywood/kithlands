@@ -56,6 +56,18 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 	}
 }
 
+func (f *fieldSession) openStoryChoice(id string) {
+	f.meeting = questMeeting{storySite: id}
+	f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+}
+
+func (f *fieldSession) storyChoice(site string, card *councilCard) *councilCard {
+	if card.Solved || f.meeting.storySite == site {
+		return card
+	}
+	return nil
+}
+
 func (f *fieldSession) conversation() *councilCard {
 	// Walking past a resident on the way to a selected site must not
 	// offer that resident’s answers. interact clears pending on arrival.
@@ -91,16 +103,16 @@ func (f *fieldSession) conversation() *councilCard {
 		return f.homecomingCard(d)
 	}
 	if c := f.approachCard(d); c != nil {
-		return c
+		return f.storyChoice(d.stepID(fieldwork), c)
 	}
 	if c := f.fellowCard(d); c != nil {
 		return c
 	}
 	if c := f.vowCard(d); c != nil {
-		return c
+		return f.storyChoice(d.stepID(councilVisit), c)
 	}
 	if d.ID != "" && f.Chapters[d.ID] == fieldwork && f.near(f.place(d.stepID(councilVisit))) {
-		return f.chronicleCard(d)
+		return f.storyChoice(d.stepID(councilVisit), f.chronicleCard(d))
 	}
 	if f.Visiting != "" {
 		d = f.story(f.Visiting)
@@ -139,6 +151,13 @@ func (f *fieldSession) reply(action string) {
 	}
 	if c == nil || c.Solved {
 		return
+	}
+	if f.meeting.storySite != "" && len(c.Replies) > 0 {
+		family, _, _ := strings.Cut(c.Replies[0].ID, ":")
+		if action == "reply:"+family+":"+c.HeroID+":decline" {
+			f.meeting = questMeeting{}
+			return
+		}
 	}
 	if c.Brush {
 		f.brushReply(c, action)

@@ -26,6 +26,12 @@ func TestChronicleChoices(t *testing.T) {
 					t.Fatal("preview does not match chosen route", i)
 				}
 			}
+			pulse(f, fieldCommand{Action: "reply:pledge:" + d.ID + ":decline"})
+			pulse(f, fieldCommand{Action: "reply:" + c.Replies[0].ID})
+			if f.conversation() != nil || f.Marks["vow:"+d.ID] != 0 {
+				t.Fatal("closed pledge still active")
+			}
+			use(t, f, d.stepID(councilVisit))
 			first, second := d.Chronicle.Choices[0][2], d.Chronicle.Choices[1][2]
 			pulse(f, fieldCommand{Action: "reply:pledge:unknown:1"})
 			pulse(f, fieldCommand{Action: "reply:" + c.Replies[1].ID})

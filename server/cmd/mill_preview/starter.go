@@ -446,12 +446,8 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	if !kill && f.vowVisit(d, id) {
 		return
 	}
-	if i == sentinel && id == d.stepID(fieldwork) && !kill {
-		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
-		return
-	}
-	if i == fieldwork && id == d.stepID(councilVisit) && !kill {
-		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+	if !kill && ((i == sentinel && id == d.stepID(fieldwork)) || (i == fieldwork && id == d.stepID(councilVisit))) {
+		f.openStoryChoice(id)
 		return
 	}
 	if id != d.stepID(i) {

@@ -254,7 +254,7 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 	c := d.Chronicle
 	switch i {
 	case councilVisit:
-		f.events = append(f.events, fieldEvent{Kind: "council", Target: d.stepID(i)})
+		f.openStoryChoice(d.stepID(i))
 	case sentinel:
 		f.resolveAccord(d)
 	case fieldwork, restoration:
@@ -271,7 +271,8 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 			}
 		}
 		if i == fieldwork {
-			f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: d.stepID(i)}, fieldEvent{Kind: "council", Target: d.stepID(i)})
+			f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: d.stepID(i)})
+			f.openStoryChoice(d.stepID(i))
 		} else {
 			f.tradeEvent("craft")
 		}
