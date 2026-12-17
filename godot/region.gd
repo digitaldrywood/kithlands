@@ -362,7 +362,9 @@ func flush() -> void:
 			)
 		elif "Trace" in kind or kind.ends_with("Hearth"):
 			instance.material_override = materials.Craft
-		elif kind in ["Kelp", "Cinder", "Spring"]:
+		elif kind == "Basalt" and _active_land == "rook":
+			instance.material_override = materials.HotBasalt
+		elif kind in ["Kelp", "Cinder", "Spring", "Basalt"]:
 			instance.material_override = materials[kind]
 		elif kind in CANOPY:
 			instance.material_override = materials.get("Crown", materials.Plant)
@@ -598,6 +600,8 @@ func _stream_homeland(point: Vector3) -> void:
 		_building_land = true
 		_broad_scatter = preload("res://graphics_profile.gd").lean_surface(get_viewport())
 		landscape(next, prologues[next])
+		if next == "fenn":
+			preload("res://homeland_shelves.gd").fit_kelp(batches, library.Atoll, library.Kelp)
 		preload("res://soil_contacts.gd").apply(self, next, prologues[next].center, batches)
 		for key in ["bed_area", "canopy_or_bed"]:
 			materials.Pool.set_shader_parameter(key, materials[next].get_shader_parameter(key))

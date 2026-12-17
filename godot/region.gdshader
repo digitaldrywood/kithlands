@@ -6,6 +6,8 @@ render_mode cull_disabled;
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
 uniform bool spring;
+uniform bool basalt;
+uniform bool lava_bounce;
 uniform bool crafted;
 uniform bool framed;
 uniform bool dressed;
@@ -93,6 +95,12 @@ bool foreground_growth(vec3 p,vec3 eye,vec2 pixel,mat4 projection){
 	if(along>.78) return false;
 	float amount=(1.-smoothstep(.61,.78,along))*smoothstep(-.54,.28,high);
 	return amount>fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
+}
+vec2 lava_flow(vec2 at, float clock){
+	vec2 stream=at*vec2(.26,.33);
+	float crust=texture(grain,stream+vec2(-.08,.11)*clock).r;
+	float heat=texture(grain,stream*.62+vec2(.09,-.05)*clock+crust*.31).r;
+	return vec2(crust,heat);
 }
 void fragment(){
 	if((foliage || thicket || spring) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
@@ -202,9 +210,9 @@ void fragment(){
 		}
 	}
 	if(lava){
-		vec2 stream=position.xz*vec2(0.26,0.33);
-		float crust=texture(grain,stream+vec2(-0.08,0.11)*TIME).r;
-		float heat=texture(grain,stream*0.62+vec2(0.09,-0.05)*TIME+crust*0.31).r;
+		vec2 flow=lava_flow(position.xz,TIME);
+		float crust=flow.x;
+		float heat=flow.y;
 		float edge=smoothstep(0.49,0.8,heat+crust*0.12);
 		vec4 raft=texture(geology,position.xz*.17+vec2(.012,-.017)*TIME+heat*.043);
 		float cooled=smoothstep(.36,.68,crust+.13*raft.g)*(1.-raft.r);
@@ -495,6 +503,19 @@ void fragment(){
 		vec3 bump = mat3(VIEW_MATRIX)*slope*1.36;
 		NORMAL = normalize(NORMAL+bump-NORMAL*dot(bump,NORMAL));
 		AO = surface.x;
+		if(basalt && COLOR.r>.98){
+			float heat=smoothstep(.17,.47,COLOR.g);
+			float crust=smoothstep(.28,.82,.58*surface.x+.42*detail);
+			vec3 core=mix(vec3(.29,.025,.004),vec3(1.28,.53,.073),heat);
+			EMISSION=core*mix(.21,1.,crust);
+		}
+		if(lava_bounce){
+			vec2 flow=lava_flow(position.xz,TIME);
+			float heat=smoothstep(.31,.74,flow.x+.18*flow.y);
+			float rise=max(0.,position.y+.244);
+			float bounce=(.32+.68*heat)*surface.x*(1.-.91*weights.y)/(1.+3.6*rise*rise);
+			EMISSION+=vec3(.27,.046,.009)*bounce*(.57+.86*detail);
+		}
 		ALBEDO *= surface.x*(1.24-.33*surface.y);
 		ROUGHNESS = clamp(surface.y-.48*sheen,.2,.97);
 		SPECULAR = .31;

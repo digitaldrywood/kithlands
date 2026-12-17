@@ -62,12 +62,18 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		materials[kind] = material
 	# Reuse the existing surface maps and sightline masks. A whole
 	# instanced bed or orchard only needs one material per growth form.
-	for key in ["Colony", "Kelp", "Cinder", "Spring"]:
-		var parent: String = {"Colony": "Thicket", "Kelp": "Plant", "Cinder": "Crown", "Spring": "Rock"}[key]
-		var growth: ShaderMaterial = materials[parent].duplicate(false)
-		growth.set_shader_parameter(key.to_lower(), true)
-		weather.surfaces.append(growth)
-		materials[key] = growth
+	var variants := {
+		"Colony": "Thicket", "Kelp": "Plant", "Cinder": "Crown", "Spring": "Rock", "Basalt": "Rock"
+	}
+	for key in variants:
+		var surface: ShaderMaterial = materials[variants[key]].duplicate(false)
+		surface.set_shader_parameter(key.to_lower(), true)
+		weather.surfaces.append(surface)
+		materials[key] = surface
+	var hot: ShaderMaterial = materials.Basalt.duplicate(false)
+	hot.set_shader_parameter("lava_bounce", true)
+	materials.HotBasalt = hot
+	weather.surfaces.append(hot)
 	# Interior floors, walls and furnishings use the originals. Share the
 	# shader and textures but keep deposits off the protected surfaces.
 	for kind in ["Wood", "Rock", "Deck", "Flag2", "Paving"]:

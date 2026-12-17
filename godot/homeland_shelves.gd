@@ -5,6 +5,66 @@ const PROFILE := preload("res://homeland_bluffs.gd")
 const LAND := preload("res://homeland_terrain.gd")
 
 
+static func _outline(mesh: Mesh) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for surface in mesh.get_surface_count():
+		var vertices: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for vertex in vertices:
+			points.append(Vector2(vertex.x, vertex.z))
+	return Geometry2D.convex_hull(points)
+
+
+static func fit_kelp(batches: Dictionary, atoll: Mesh, kelp: Mesh) -> void:
+	var ledge := _outline(atoll)
+	var width := 0.
+	for tip in _outline(kelp):
+		width = maxf(width, tip.length())
+	var reefs: Array[PackedVector2Array] = []
+	var bounds: Array[Rect2] = []
+	for key in batches:
+		if key[0] != "Atoll":
+			continue
+		for rock: Transform3D in batches[key]:
+			var shape := PackedVector2Array()
+			var rect := Rect2(Vector2(rock.origin.x, rock.origin.z), Vector2.ZERO)
+			for lip in ledge:
+				var p := rock * Vector3(lip.x, 0., lip.y)
+				shape.append(Vector2(p.x, p.z))
+				rect = rect.expand(shape[-1])
+			reefs.append(shape)
+			bounds.append(rect)
+	var surge := Vector2(.21, .086).length()
+	for key in batches.keys():
+		if key[0] != "Kelp":
+			continue
+		var fitted: Array[Transform3D] = []
+		for plant: Transform3D in batches[key]:
+			var root := Vector2(plant.origin.x, plant.origin.z)
+			var size := plant.basis.x.length()
+			var reach := size * (width + surge * size)
+			var gap := reach
+			for i in reefs.size():
+				if not bounds[i].grow(gap).has_point(root):
+					continue
+				var shelf := reefs[i]
+				if Geometry2D.is_point_in_polygon(root, shelf):
+					gap = 0.
+					break
+				for j in range(1, shelf.size()):
+					var edge := Geometry2D.get_closest_point_to_segment(root, shelf[j - 1], shelf[j])
+					gap = minf(gap, root.distance_to(edge))
+			if gap < reach:
+				var ratio := (gap - .035) / reach
+				if ratio < .32:
+					continue
+				plant.basis = plant.basis.scaled(Vector3.ONE * ratio)
+			fitted.append(plant)
+		if fitted.is_empty():
+			batches.erase(key)
+		else:
+			batches[key] = fitted
+
+
 static func build(
 	region: Node3D,
 	id: String,

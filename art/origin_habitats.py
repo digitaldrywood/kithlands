@@ -322,6 +322,29 @@ def tapping():
     bake("SapTap")
 
 
+def lava_seam(rings, i, radius, stone, heat, rim, seed):
+    rng = Random(seed * 17 + i + 971)
+    a, b = i - 1, i
+    base, low, high, collar, cap = rings
+    count = rng.randint(3, 6)
+    drift = rng.uniform(-0.31, 0.08)
+    path = [(low[a], high[a], heat)]
+    for step in range(1, count):
+        t = (step + rng.uniform(-0.33, 0.33)) / count
+        shift = sin(pi * t) * (drift + rng.uniform(-0.18, 0.18))
+        point = low[a].lerp(low[b], t) + up * (radius * shift)
+        width = radius * rng.uniform(0.012, 0.078)
+        tint = rng.choice(("ff5426", "ff6329", "ff8f38", "ff9c40"))
+        point.y = min(point.y, collar[a].lerp(collar[b], t).y - width - radius * 0.04)
+        path.append((point, point + up * width, tint))
+    path.append((low[b], high[b], heat))
+    face(stone, base[a], base[b], *(pair[0] for pair in reversed(path)))
+    for (p, q, start), (s, t, end) in zip(path, path[1:]):
+        face((start, end, end, start), p, s, t, q)
+    face("3a3039", *(pair[1] for pair in path), collar[b], collar[a])
+    face(rim, collar[a], collar[b], cap[b], cap[a])
+
+
 def basalt_column(base, top, foot, radius, stone, heat, seed):
     fracture = Random(seed).uniform
     strike = fracture(0, tau)
@@ -336,7 +359,8 @@ def basalt_column(base, top, foot, radius, stone, heat, seed):
         chip = fracture(0.11, 0.42)
         rings[0].append(base + edge * foot)
         rings[1].append(split)
-        rings[2].append(split + up * radius * fracture(0.04, 0.19))
+        width = fracture(0.025, 0.105) if heat == warm else fracture(0.04, 0.19)
+        rings[2].append(split + up * radius * width)
         rings[3].append(crest - up * radius * chip)
         rings[4].append(crest.lerp(lip, chip))
     face(stone, *reversed(rings[0]))
@@ -345,18 +369,7 @@ def basalt_column(base, top, foot, radius, stone, heat, seed):
         seam = heat if i in (0, 1, 3, 5) else "552c2b"
         rim = "70524a" if i % 3 == 0 else "483842"
         if heat == warm and seam == heat:
-            a, b = i - 1, i
-            low, high = rings[1], rings[2]
-            kink = low[a].lerp(low[b], fracture(0.27, 0.58))
-            kink -= up * radius * fracture(0.16, 0.51)
-            upper = kink + up * radius * fracture(0.025, 0.09)
-            face(stone, rings[0][a], rings[0][b], kink)
-            face(stone, rings[0][a], kink, low[a])
-            face(stone, rings[0][b], low[b], kink)
-            face((heat, "ff752e", "ff752e", heat), low[a], kink, upper, high[a])
-            face(("ff752e", heat, heat, "ff752e"), kink, low[b], high[b], upper)
-            face("3a3039", high[a], upper, high[b], rings[3][b], rings[3][a])
-            face(rim, rings[3][a], rings[3][b], rings[4][b], rings[4][a])
+            lava_seam(rings, i, radius, stone, heat, rim, seed)
             continue
         for j, tint in enumerate((stone, seam, "3a3039", rim)):
             lo, hi = rings[j], rings[j + 1]

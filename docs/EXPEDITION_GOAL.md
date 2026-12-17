@@ -258,7 +258,8 @@ Create a dramatic volcanic fantasy environment featuring:
 
 - [x] Flowing molten lava
 - [x] Procedural volcanic rock and obsidian · [fractured columns and reef shelves](proofs/expedition-geology-oQpIUqFI/README.md)
-- [ ] Compare the same seven geology views on native Metal. Reduce repeating angular fissures and kelp crossing the reef shelves.
+- [x] [Clear kelp from the reef shelves and vary the hot fissures](EXPEDITION_PROGRESS.md#december-17--kelp-clearance-and-reflected-lava). Review both benchmark arrivals, clean views and three close-ups in Chrome.
+- [ ] Compare the same seven geology views on native Metal. Review the dotted foreground fade and the cost of reflected lava.
 - [x] Emissive cracks and cooling lava
 - [x] Dynamic illumination from lava
 - [x] Drifting embers and ash

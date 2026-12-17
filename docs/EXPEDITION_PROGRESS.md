@@ -1,5 +1,25 @@
 # Expedition production ledger
 
+## December 17 · Kelp clearance and reflected lava
+
+Kelp used to grow through the [Glasshouse shelf](proofs/expedition-geology-oQpIUqFI/after-fenn-atoll.webp). Each bed now checks its root and full sway against the projected rock outline before the game bakes ground contact. A headless count in the original district found 527 clusters. Of those, 346 kept their size, 109 shrank at the same root and 72 had too little space to grow. A second pass produced the same transforms. The clearance test includes a rotated shelf, plants in another cell, reversed placement order, buried roots and room for wave motion.
+
+The first experiment softened the glow but emphasized the repeated V shape on the [original basalt](proofs/expedition-geology-oQpIUqFI/after-rook-basalt.webp). The revised seams vary in width, direction and temperature. Ashfall uses the lava flow to light the lower stone faces. The rocks remain faceted and the camera fade still leaves dots across some foreground objects.
+
+Inspected seven 1280 × 720 views with FIELD_GEOLOGY=1 node client/e2e/expedition-benchmark.mjs 21143 in isolated headless Chrome. Draw calls matched the earlier study. These short runs reached 59.9–60 FPS but some frames exceeded the 16.7 ms budget. The last column shows the 95th percentile frame interval. Native Metal comparison is still open.
+
+| View | Draw calls | Frame interval |
+| --- | ---: | ---: |
+| [Glasshouse Hollow](proofs/expedition-shores-jev2I9ob/fenn.webp) | 347 | 17.0 ms |
+| [Glasshouse without HUD](proofs/expedition-shores-jev2I9ob/fenn-clean.webp) | 265 | 17.1 ms |
+| [Reef shelf](proofs/expedition-shores-jev2I9ob/fenn-atoll.webp) | 168 | 18.3 ms |
+| [Ashfall Orchard](proofs/expedition-shores-jev2I9ob/rook.webp) | 287 | 18.4 ms |
+| [Ashfall without HUD](proofs/expedition-shores-jev2I9ob/rook-clean.webp) | 208 | 18.2 ms |
+| [Basalt](proofs/expedition-shores-jev2I9ob/rook-basalt.webp) | 73 | 18.4 ms |
+| [Steam vent](proofs/expedition-shores-jev2I9ob/rook-caldera.webp) | 79 | 19.2 ms |
+
+Blender 4.2.2 reproduced the GLB byte for byte with python3 scripts/rebuild_field_art.py --only region_origins. Basalt rose from 624 to 788 triangles. All 280 other meshes retained the same vertex and index buffers. The source grew by 4,728 bytes. The world index showed 1,315 additional download bytes for Ashfall and 826 for the frontier with ten unchanged archives. Headless field_botany_test.gd and field_exterior_test.gd passed the imported geometry, material isolation, weather and district checks.
+
 ## December 17 · Hearthvale fountain
 
 A bright triangle floated across the roof when the camera clipped the fountain. Removing only the spring at (−34, 2) from an isolated browser response identified the source. The spring now shares the high foreground fade while retaining its stone surface. The headless material check in field_botany_test.gd verified isolation from ordinary rock.

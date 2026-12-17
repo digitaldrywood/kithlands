@@ -68,10 +68,18 @@ func _run() -> void:
 			_check(region.bridge_lights == lights, id + " detached lamps")
 			_check_lamps(region.bridge_lights)
 			var crossing := false
+			var basalt := 0
+			var kelp := 0
 			for mesh in active.find_children("*", "MultiMeshInstance3D", true, false):
 				if mesh.material_override == materials.LitSpan:
 					crossing = true
-					break
+				if mesh.material_override == materials.HotBasalt:
+					basalt += mesh.multimesh.instance_count
+				if mesh.material_override == materials.Kelp:
+					kelp += mesh.multimesh.instance_count
+			_check((basalt > 0) == (id == "rook"), id + " misplaced lava reflection")
+			if id == "fenn":
+				_check(kelp > 0, "Reef clearance removed the kelp beds")
 			_check(crossing, id + " span material missing")
 		elif id == "vara":
 			_check(region.bridge_lights == null, "Lamps retained after departure")
