@@ -68,41 +68,119 @@ func arriveAtCourt(t *testing.T, team [3]string, seed int64) *pilgrimage {
 	return p
 }
 
+func courtReplay(t *testing.T, p *pilgrimage, mode string) *pilgrimage {
+	team := p.f.Lineup
+	g := testGame(t)
+	g.chooseFounder = true
+	run, err := g.newField(fieldShared, p.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run.graveyards = true
+	q := &pilgrimage{campaign: &campaign{
+		t: t, f: run, v: run.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100,
+		skipCounters: mode == "no-counter", relaxedParty: mode == "relaxed", companionsOnly: strings.HasPrefix(mode, "basic"),
+	}}
+	if run.Lineup != team || run.Progress.HP != p.f.Progress.HP || run.Members != p.f.Members || run.Elapsed != p.f.Elapsed || run.Mana != p.f.Mana {
+		t.Fatal("checkpoint drift")
+	}
+	// Change just the healer's Boss threshold before the first tick.
+	boss := run.profilePair(healer).Boss
+	switch mode {
+	case "basic-early":
+		boss.Heal = 90
+	case "basic-late":
+		boss.Heal = 60
+	}
+	if strings.HasPrefix(mode, "basic-") {
+		run.updateProfile(healer, fieldOrder{Mode: "profile", Slot: "boss", Hero: team[healer], Profile: &boss})
+	}
+	if pair := run.profilePair(healer); pair.Switch != "auto" || pair.Boss.Heal != boss.Heal {
+		t.Fatal("inactive healer profile")
+	}
+	if mode == "guard" || mode == "interrupt" {
+		q.onlySkill = mode
+	}
+	return q
+}
+
+func (w *warningClock) wildfireCounter(v fieldFrame, tick int) string {
+	for _, e := range v.Enemies {
+		if e.ID == "vault_hound" && e.ID == v.Target && e.Cast == "Wildfire" && e.Remaining > 0 {
+			return w.counter(v, tick)
+		}
+	}
+	w.cast = ""
+	return ""
+}
+
+func TestVesperWildfireDelay(t *testing.T) {
+	if os.Getenv("KITHLANDS_WILDFIRE_DELAYS") != "1" {
+		t.Skip("set KITHLANDS_WILDFIRE_DELAYS=1 for matched court replays")
+	}
+	for _, team := range [][3]string{
+		{"alden", "kest", "oren"}, {"alden", "rook", "oren"},
+		{"sol", "kest", "oren"}, {"sol", "rook", "oren"},
+		{"brin", "kest", "mira"}, {"brin", "rook", "mira"},
+	} {
+		t.Run(strings.Join(team[:], "-"), func(t *testing.T) {
+			p := arriveAtCourt(t, team, 9107)
+			type outcome struct {
+				warnings, ticks, downs, wipes, damage, healing, low int
+			}
+			var control outcome
+			for _, delay := range []int{-1, 0, 7, 15, 23, 27} {
+				name := "none"
+				if delay >= 0 {
+					name = strconv.Itoa(delay*100) + "ms"
+				}
+				t.Run(name, func(t *testing.T) {
+					q := courtReplay(t, p, "basic-late")
+					q.route("amber_arch", "engage:vault_hound")
+					w := warningClock{delay: delay, single: true}
+					interrupts, guards := 0, 0
+					for stop := q.ticks + 2700; q.ticks < stop && q.wipes == 0 && q.f.Marks["kill:warden_hound"] == 0; {
+						action := w.wildfireCounter(q.v, q.ticks)
+						switch action {
+						case "interrupt":
+							interrupts++
+						case "guard":
+							guards++
+						case "":
+						default:
+							q.fail("unexpected Wildfire counter")
+						}
+						q.tick(action)
+					}
+					won := q.f.Marks["kill:warden_hound"] == 1
+					result := outcome{w.warnings, q.ticks, q.downs, q.wipes, q.tankHits, q.tankHeals, q.low}
+					t.Logf("WILDFIRE team=%s delay=%s warnings=%d unavailable=%d interrupts=%d guards=%d won=%t downs=%d wipes=%d tank_damage=%d tank_healing=%d low=%d seconds=%.1f", strings.Join(team[:], "-"), name, w.warnings, w.unavailable, interrupts, guards, won, q.downs, q.wipes, q.tankHits, q.tankHeals, q.low, q.f.Elapsed-p.f.Elapsed)
+					if w.warnings == 0 || !won && q.wipes == 0 || q.counters != interrupts+guards || q.counters+w.unavailable > w.warnings {
+						q.fail("missing Wildfire, unresolved fight or unconfirmed press")
+					}
+					if delay < 0 {
+						control = result
+					}
+					if delay < 0 || delay == 27 {
+						if q.counters+w.unavailable != 0 || control.warnings > 0 && result != control {
+							t.Fatalf("late or disabled input changed the fight: got %+v, control %+v", result, control)
+						}
+					} else if delay == 0 && q.counters+w.unavailable != w.warnings {
+						q.fail("missed immediate Wildfire response")
+					}
+				})
+			}
+		})
+	}
+}
+
 func compareCourt(t *testing.T, team [3]string, seed int64) {
 	p := arriveAtCourt(t, team, seed)
 	for _, mode := range []string{"regular", "relaxed", "no-counter", "basic", "basic-early", "basic-late", "guard", "interrupt"} {
 		t.Run(mode, func(t *testing.T) {
-			g := testGame(t)
-			g.chooseFounder = true
-			run, err := g.newField(fieldShared, p.path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			run.graveyards = true
-			q := &pilgrimage{campaign: &campaign{
-				t: t, f: run, v: run.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100,
-				skipCounters: mode == "no-counter", relaxedParty: mode == "relaxed", companionsOnly: strings.HasPrefix(mode, "basic"),
-			}}
-			if run.Lineup != team || run.Progress.HP != p.f.Progress.HP || run.Members != p.f.Members || run.Elapsed != p.f.Elapsed || run.Mana != p.f.Mana {
-				t.Fatal("checkpoint drift")
-			}
-			// Change just the healer's Boss threshold before the first tick.
+			q := courtReplay(t, p, mode)
+			run := q.f
 			boss := run.profilePair(healer).Boss
-			switch mode {
-			case "basic-early":
-				boss.Heal = 90
-			case "basic-late":
-				boss.Heal = 60
-			}
-			if strings.HasPrefix(mode, "basic-") {
-				run.updateProfile(healer, fieldOrder{Mode: "profile", Slot: "boss", Hero: team[healer], Profile: &boss})
-			}
-			if pair := run.profilePair(healer); pair.Switch != "auto" || pair.Boss.Heal != boss.Heal {
-				t.Fatal("inactive healer profile")
-			}
-			if mode == "guard" || mode == "interrupt" {
-				q.onlySkill = mode
-			}
 			q.fightVesper()
 			if q.skipCounters && (q.skippedCounters == 0 || q.counters != 0) {
 				q.fail("expected counter opportunities without player counters")

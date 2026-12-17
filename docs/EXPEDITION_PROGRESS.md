@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Vesper’s Wildfire timing
+
+Six parties that struggled with Vesper on seed 9107 each earned a checkpoint through recruitment, crafting and travel. For each party we reloaded the same checkpoint six times, kept the boss healing threshold at 60%, and let the party fight with companion skills and the leader’s basic attack. The leader tried the first available counter once per Wildfire warning at the assigned delay. The [36 replays](proofs/expedition-vesper-delay-TQaOhQwq/results.csv) measure from the first visible warning in 100 ms simulation steps.
+
+All six parties won without knockdowns at 0, 700 and 1,500 ms. All six still won at 2,300 ms, though Alden and Sol each lost one party member with Kest and Oren. At 2,700 ms the 2.6-second cast had finished. All six wiped with the same timing and tank damage as their no-input controls. Earlier responses sometimes used Guard while Interrupt was unavailable. This selected sample measures the server’s response window. Human reaction time, network delay and other equipment rolls remain open.
+
+Run `KITHLANDS_WILDFIRE_DELAYS=1 go test ./cmd/mill_preview -run '^TestVesperWildfireDelay$' -count=1 -v -timeout=25m` from `server`.
+
 ## December 17 · Casting at a second enemy
 
 Companions face their own spell target. When that enemy differs from the selection, a small blue pointer shows the caster, spell icon and progress. The gold brackets stay on the selected enemy. The pointer clears at release or when the target dies, retreats or loses line of sight. It is omitted if no label fits beside the enemy. Damage numbers reserve space for the pointer label.
