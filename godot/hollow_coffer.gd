@@ -57,6 +57,32 @@ func build(id: String) -> ArrayMesh:
 	return finish()
 
 
+func contents(coins: bool) -> ArrayMesh:
+	_planks = []
+	slab(Y * .234, Vector3(.956, .174, .601), "512e27")
+	slab(Y * .313, Vector3(.935, .038, .59), "843d37")
+	for side: float in [-1., 1.]:
+		var start := Vector3(-.448, .404, side * .135)
+		beam(start, start + X * .404, .081, "cfa97a", .081, 10)
+		for offset: float in [.09, .311]:
+			var band := start + X * offset
+			beam(band, band + X * .031, .086, "60342a", .086, 10)
+			slab(band + Vector3(.016, .086, 0.), Vector3(.051, .012, .051), BRASS)
+	if coins:
+		for i in 6:
+			var stack := Vector3(.112 + .217 * (i % 2), .332, (floorf(i * .5) - 1.) * .19)
+			for j: int in [3, 5, 2, 4, 3, 1][i]:
+				var base := stack + Y * j * .026 + X * sin(i + j) * .009
+				beam(base, base + Y * .021, .082, BRASS, .082, 10)
+				beam(base + Y * .021, base + Y * .026, .082, GILT, .072, 10)
+	else:
+		slab(Vector3(.219, .397, 0.), Vector3(.428, .14, .515), "285364")
+		for side: float in [-1., 1.]:
+			slab(Vector3(.219, .4, .134 * side), Vector3(.437, .148, .043), "9f5e36")
+		slab(Vector3(.219, .467, 0.), Vector3(.054, .016, .52), "c28b4c")
+	return finish()
+
+
 func watch_body(id := "watch") -> ArrayMesh:
 	_planks = _wood(id)
 	var strap := COPPER if id == "rook" else BRASS

@@ -70,6 +70,8 @@ func _run() -> void:
 		roads._refresh_harvest({})
 		check(not cache.visible, "Claimed cache must disappear after inspection")
 	check(roads._chest_lights.size() == wild.secrets.size(), "Every secret needs a cache")
+	var sample: MeshInstance3D = roads.harvest[wild.secrets.keys()[0]]
+	await _check_contents(roads, sample)
 	for district in wild.regions:
 		for site in wild.sites:
 			if site.id in [district.hunt.host, district.steps[0].site]:
@@ -95,6 +97,29 @@ func _run() -> void:
 	if not failed:
 		print("Thirteen quest hosts checked for body picks, cues, portrait and visibility")
 	quit(int(failed))
+
+
+func _check_contents(roads: Node3D, sample: MeshInstance3D) -> void:
+	var before := sample.get_child_count()
+	var still: Tween = roads.reveal_contents(sample, false)
+	var supplies: MeshInstance3D = sample.get_child(-1)
+	check(supplies.get_child_count() == 0, "Reduced motion cache should not pulse")
+	roads.still_apparatus = false
+	var reveal: Tween = roads.reveal_contents(sample, true)
+	var coins: MeshInstance3D = sample.get_child(-1)
+	check(coins.mesh != supplies.mesh, "Secret cache should not show gold")
+	for item: MeshInstance3D in [coins, supplies]:
+		var bounds := item.mesh.get_aabb()
+		check(bounds.position.y > .14 and bounds.end.y <= .50, "Parcel crosses floor or lid")
+		check(bounds.size.x < 1. and bounds.size.z < .63, "Parcel crosses side boards")
+	var spill: OmniLight3D = coins.get_child(0)
+	check(spill.light_energy == 0. and not spill.shadow_enabled, "Chest lit before latch")
+	reveal.custom_step(.68)
+	check(spill.light_energy > 1., "Chest opening did not light nearby actors")
+	reveal.custom_step(1.)
+	still.custom_step(1.7)
+	await process_frame
+	check(sample.get_child_count() == before, "Opening effects persisted")
 
 
 func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: String) -> void:

@@ -701,6 +701,36 @@ func _hinge(id: String, item: MeshInstance3D, mesh: Mesh) -> void:
 	_lids[id] = lid
 
 
+func reveal_contents(chest: MeshInstance3D, coins: bool) -> Tween:
+	var key := "CoinParcel" if coins else "CacheParcel"
+	if not library.has(key):
+		library[key] = COFFER.new(key).contents(coins)
+	var parcel := MeshInstance3D.new()
+	parcel.mesh = library[key]
+	parcel.material_override = materials.Craft
+	parcel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	chest.add_child(parcel)
+	var reveal := parcel.create_tween()
+	if still_apparatus:
+		reveal.tween_interval(1.6)
+	else:
+		var spill := OmniLight3D.new()
+		spill.position = Vector3(0., .71, .07)
+		spill.light_color = Color("ffb956")
+		spill.light_energy = 0.
+		spill.light_specular = .52
+		spill.omni_range = 2.85
+		spill.omni_attenuation = 1.42
+		spill.light_bake_mode = Light3D.BAKE_DISABLED
+		spill.light_volumetric_fog_energy = 0.
+		parcel.add_child(spill)
+		reveal.tween_interval(CHEST_REACH)
+		reveal.tween_property(spill, "light_energy", 2.25, .35).set_trans(Tween.TRANS_SINE)
+		reveal.tween_property(spill, "light_energy", 0., .86).set_trans(Tween.TRANS_SINE)
+	reveal.tween_callback(parcel.queue_free)
+	return reveal
+
+
 func _update_chests(active: Array, opened: Array, now: int) -> void:
 	for id in _chest_lights:
 		var light: MeshInstance3D = _chest_lights[id]

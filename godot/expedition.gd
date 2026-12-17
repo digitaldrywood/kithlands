@@ -1328,6 +1328,7 @@ func play_event(hit: Dictionary) -> void:
 				var chest: MeshInstance3D = land.harvest.get(hit.target)
 				if chest and chest.is_visible_in_tree():
 					subject.work_spot = chest.global_position
+					land.reveal_contents(chest, subject.kind == "chest")
 				source.study_object(subject)
 				source.bones.job.preserve_framing = true
 				return

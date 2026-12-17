@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Inside the coffer
+
+[The lockmaster’s chest](proofs/expedition-coffer-x3QnmvrG/coins.webp) holds six stacks of coins and two tied rolls. [Widow’s Teeth](proofs/expedition-coffer-x3QnmvrG/cache.webp) holds a strapped parcel and rolls. A single temporary light brightens the lid, ground and nearby armor as the lid swings up. The props illustrate the type of cache. The receipt lists the actual award.
+
+Headless Chrome ran the Alden trail on build 21305 and a second run with a disposable revealed cache at Widow’s Teeth. Both openings were inspected. The cache run kept patrols on respawn. Godot field_quest_hosts_test.gd checked parcel bounds, light timing, reduced motion and removal. The web pack grew from 11,753,532 to 11,755,580 bytes. Native Metal appearance remains unverified.
+
 ## December 17 · Local Far Roads supplies
 
 [The Tide Bat and the shell font](proofs/expedition-supply-KRfsfyOt/reed.webp) in headless Chrome on build 21304. Alden already had one Night reed. The tracker and pickup prompt still identified the Tide Bat. Pressing Y with Auto-loot enabled raised the stack to two and showed the reed, girdle and six gold. The next objective was 22 metres away. The party stayed in place.
