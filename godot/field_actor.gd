@@ -33,6 +33,7 @@ const HEIGHTS = {
 var rig: Node3D
 var mount
 var _mount_model := ""
+var _seat_height := 0.
 var body: Node3D
 var kind: String
 var actor_id: String
@@ -561,6 +562,9 @@ func set_mount(model: String) -> void:
 			mount = null
 	bones.riding = mount != null
 	bones.wide_saddle = _mount_model == "groveback"
+	_seat_height = .19 - .82 * _rest_scale.y if kind == "fenn" else .115 - bones._hip * _rest_scale.y
+	var tread: Vector3 = mount.TREADS.get(model, Vector3.ZERO) if mount else Vector3.ZERO
+	bones.fit_stirrup(tread, _rest_scale, _seat_height, .09 if kind == "kest" else .108)
 	shadow.visible = not bones.riding
 
 
@@ -710,8 +714,7 @@ func _process(dt: float) -> void:
 		bones.rider_balance = mount.rider_balance
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if mount:
-		var seat_height: float = .19 - .82 * _rest_scale.y if kind == "fenn" else .115 - bones._hip * _rest_scale.y
-		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * seat_height)
+		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * _seat_height)
 		mount.hold_reins(bones)
 	elif jumping:
 		rig.position.y = bones.leap.lift

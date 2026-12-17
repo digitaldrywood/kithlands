@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Boots and saddle contact
+
+Sol’s sole ran about 8 cm below the Moonclaw tread. Compare [before](proofs/expedition-stirrups-xT1s6kDj/old-moonclaw.webp) and [after](proofs/expedition-stirrups-xT1s6kDj/moonclaw.webp) at the brass footrest. All eight booted riders now place the ball of each foot on the corresponding tread. The pose accounts for rider proportions and Kest’s raised sole. Fenn’s [old pose](proofs/expedition-stirrups-xT1s6kDj/old-nightfin.webp) let the tail joint move 5.6 cm from its seat. The [new pose](proofs/expedition-stirrups-xT1s6kDj/nightfin.webp) pivots there and lets the fluke trail turns and lift on jumps. These are browser side views from separate stable visits. Timing and nearby actors vary.
+
+[54 Godot contact runs](proofs/expedition-stirrups-xT1s6kDj/contact.csv) trace rest, running, jumping and turns in both directions. Every default pair ran at 30, 60 and 120 Hz. Three additional body builds per pair ran at 60 Hz. Both palms, sole targets and seat pivots stayed within 0.01 mm of their anchors. The 60 Hz checks also intersected the actual saddle and boot triangles within 2 and 3 mm of those points, respectively. Fenn has no stirrups. The test samples one point under each foot and does not rule out other mesh intersections. Jump, stride, archery and swimming suites passed. The native visual comparison, mounted terrain coverage across body builds and a foreground fade artifact near the spring remain open.
+
 ## December 17 · Holding the reins
 
 At 60 Hz the old running pose missed the grip by up to 16.7 cm on the stag and 13.6 cm on the bay. The forearms now follow each modeled cord through the neck, head or saddle joint that carries it. Headless Godot checked the grip against nearby mesh vertices and measured both palms at idle, at speed and through a moving jump. All nine pairs stayed within 0.01 mm of their grip centers at 30, 60 and 120 Hz. This measures the palm center, not individual fingers. The shared arm solver also passed the archery suite.

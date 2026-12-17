@@ -64,7 +64,9 @@ func _run() -> void:
 			var model: String = economy.mounts[card.id].model
 			_ride(actor, profile, model)
 			for rate in [30, 60, 120]:
-				_reins(card, profile, model, rate)
+				_rider_contact(card, profile, model, rate)
+			for appearance in ["100000", "200000", "300000"]:
+				_rider_contact(card, profile, model, 60, appearance)
 		if not actor.bones._swimmer:
 			for rate in [30, 60, 120]:
 				_running(profile, rate)
@@ -153,16 +155,34 @@ func _pivot(model: String, rate: int, surface: String, reversal: bool) -> void:
 	mount.free()
 
 
-func _reins(card: Dictionary, profile: Dictionary, model: String, rate: int) -> void:
+func _surface_error(mesh: Mesh, point: Vector3, upper: bool) -> float:
+	var faces := mesh.get_faces()
+	var error := INF
+	var cm := point * 100.
+	for i in range(0, faces.size(), 3):
+		var hit = Geometry3D.segment_intersects_triangle(
+			cm + Vector3.UP * 3., cm - Vector3.UP * 3.,
+			faces[i] * 100., faces[i + 1] * 100., faces[i + 2] * 100.
+		)
+		if hit != null:
+			error = minf(error, (cm.y - hit.y if upper else hit.y - cm.y) * .01)
+	return absf(error)
+
+
+func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: int, appearance := "000000") -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
 	actor.set_process(false)
-	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0., "appearance": appearance}, false)
 	actor.attire.refresh([], card.role, card.title, card)
 	actor.set_mount(model)
 	var bones: Skeleton3D = actor.bones
 	var bridle: MeshInstance3D = actor.mount._bridle
 	var grip: Vector3 = actor.mount._rein_grip
+	var tread: Vector3 = actor.mount.TREADS.get(model, Vector3.ZERO)
+	var saddle: MeshInstance3D = actor.mount._saddle
+	var legs: Array = actor.bones._legs
+	check(legs.is_empty() == (tread == Vector3.ZERO), model + " mismatched stirrups")
 	var wrists := [bones.find_bone("WristL"), bones.find_bone("WristR")]
 	for sign_x in [-1., 1.]:
 		var point := grip * Vector3(sign_x, 1., 1.)
@@ -171,19 +191,52 @@ func _reins(card: Dictionary, profile: Dictionary, model: String, rate: int) -> 
 			for vertex: Vector3 in bridle.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
 				nearest = minf(nearest, vertex.distance_to(point))
 		check(nearest < .019, model + " missing rein at " + str(point))
+		if not legs.is_empty() and rate == 60:
+			var offset := _surface_error(saddle.mesh, tread * Vector3(sign_x, 1., 1.), true)
+			var leg: Dictionary = legs[0 if sign_x < 0. else 1]
+			var ball: Vector3 = leg.lower + Vector3(0., -.09 if model == "drake" else -.108, .10 * leg.size)
+			var clearance := _surface_error(leg.shoe.mesh, ball, false)
+			check(clearance < .003, model + " missing sole surface " + str(clearance))
+			check(offset < .002, model + " missing stirrup surface " + str(offset))
 	var gap := 0.
-	for tick in 5 * rate:
+	var slip := 0.
+	var shift := 0.
+	var fin_lift := 0.
+	var fin_swing := Vector2.ZERO
+	var joint: int = bones.find_bone("Tail") if legs.is_empty() else bones.find_bone("Traveler")
+	var pivot: Vector3 = Vector3.ZERO if legs.is_empty() else Vector3.UP * actor.bones._hip
+	var seat := Vector3.UP * (.19 if legs.is_empty() else .115)
+	for tick in 7 * rate:
 		if tick >= rate * 2 and tick % (rate / 10) == 0:
-			actor.goal.z += .667
+			var angle := maxf(0., 1. - absf(float(tick) / rate - 6.)) * 2.8
+			actor.goal += Vector3.BACK.rotated(Vector3.UP, angle) * .667
 		if tick == 3 * rate:
 			check(actor.jump(profile, false), model + " moving jump blocked")
 		actor._process(1. / rate)
+		var contact := bones.to_global(bones.get_bone_global_pose(joint) * pivot)
+		shift = maxf(shift, contact.distance_to(saddle.to_global(seat)))
+		if legs.is_empty():
+			var fin := bones.get_bone_pose_rotation(bones.find_bone("Fluke")).get_euler()
+			if actor.jumping:
+				fin_lift = maxf(fin_lift, fin.x - .12 * sin(actor.bones._swimmer.cycle - .72))
+			if tick >= 5 * rate:
+				fin_swing.x = minf(fin_swing.x, fin.y + .11)
+				fin_swing.y = maxf(fin_swing.y, fin.y + .11)
 		for i in 2:
 			var flip := Vector3(-1. if i == 0 else 1., 1., 1.)
 			var wrist := bones.get_bone_global_pose(wrists[i])
 			var palm := bones.to_global(wrist * (Vector3(.024, -.323, .132) * flip))
 			gap = maxf(gap, palm.distance_to(bridle.to_global(grip * flip)))
-	print(model, " ", rate, " Hz maximum rein gap ", gap)
+			if not legs.is_empty():
+				var foot := bones.get_bone_global_pose(legs[i].foot)
+				var sole := bones.to_global(foot * Vector3(0., -.09 if model == "drake" else -.108, .10 * legs[i].size))
+				slip = maxf(slip, sole.distance_to(saddle.to_global(tread * flip)))
+	print(model, " ", appearance, " ", rate, " Hz maximum rein gap ", gap, " stirrup gap ", slip, " seat gap ", shift)
+	if legs.is_empty():
+		print("Mounted fluke lift ", fin_lift, " corner range ", fin_swing)
+		check(fin_lift > .06 and fin_swing.x < -.04 and fin_swing.y > .04, "Fluke missed jump or turn")
+	check(shift < .002, model + " seat slipped " + appearance)
+	check(slip < .002, model + " lost stirrup contact")
 	check(gap < .002, model + " lost rein contact")
 	actor.free()
 
@@ -281,6 +334,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
 	actor.carry("", false)
 	check(actor.shadow.visible and not actor.bones.riding and not actor.bones.wide_saddle, model + " failed dismount")
+	check(actor.bones.stirrup_ankle == Vector3.ZERO, model + " retained stirrup target")
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
 
 

@@ -27,6 +27,16 @@ const REINS := {
 	"drake": Vector3(.176, .448, .386),
 	"moonclaw": Vector3(.236, .577, .571),
 }
+const TREADS := {
+	"bay": Vector3(.434, -.577, .235),
+	"stag": Vector3(.404, -.624, .247),
+	"ram": Vector3(.517, -.472, .269),
+	"boar": Vector3(.432, -.581, .241),
+	"lynx": Vector3(.43, -.58, .239),
+	"groveback": Vector3(.655, -.462, .22),
+	"drake": Vector3(.414, -.526, .197),
+	"moonclaw": Vector3(.643, -.658, .239),
+}
 const HOOVES := [&"hoof0", &"hoof1", &"hoof2", &"hoof3"]
 const PATCH := """
 shader_type spatial;

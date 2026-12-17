@@ -34,6 +34,7 @@ var leap: JUMP
 var riding := false
 var rider_balance := Vector3.ZERO
 var wide_saddle := false
+var stirrup_ankle := Vector3.ZERO
 var job := preload("res://field_labor.gd").new()
 var support := preload("res://field_support.gd").new()
 var engaged := false
@@ -888,6 +889,18 @@ func _surface(leg: Dictionary, at: Vector3, index: int) -> float:
 	return maxf(center, maxf(along, across)) + clearance
 
 
+func fit_stirrup(tread: Vector3, scale_factor: Vector3, seat_height: float, sole_depth: float) -> void:
+	stirrup_ankle = Vector3.ZERO
+	if _swimmer or tread == Vector3.ZERO:
+		return
+	var ball := Vector3(0., -sole_depth, .10 * _legs[1].size)
+	stirrup_ankle = (tread - Vector3.UP * seat_height) / scale_factor - _riding_foot(1) * ball
+
+
+func _riding_foot(index: int) -> Quaternion:
+	return Quaternion.from_euler(Vector3(-.1, -.11 if index == 0 else .11, 0.))
+
+
 func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> void:
 	var hip: Vector3 = base * leg.hip
 	var chain := goal - hip
@@ -907,11 +920,9 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	# outward turn comes from the ankle while the planted heel stays fixed.
 	var outward := _yaw(leg, index)
 	var pitch: float = leg.roll + leg.grade.x
-	if riding:
-		pitch = -.1
-	elif leap:
+	if leap and not riding:
 		pitch = lerpf(pitch, .46, leap.tuck)
-	var foot := Quaternion.from_euler(Vector3(pitch, outward, leg.grade.y))
+	var foot := _riding_foot(index) if riding else Quaternion.from_euler(Vector3(pitch, outward, leg.grade.y))
 	set_bone_pose_rotation(leg.thigh, base.basis.get_rotation_quaternion().inverse() * thigh)
 	set_bone_pose_rotation(leg.shin, thigh.inverse() * calf)
 	set_bone_pose_rotation(leg.foot, calf.inverse() * foot)
@@ -1174,7 +1185,7 @@ func animate(
 		angles = rider_balance
 		angles.x += .14 + (.43 * leap.tuck + .85 * leap.compression if leap else 0.)
 		offset = Vector3.ZERO
-		goal_r = Vector3(.66, _hip - .475, .14) if wide_saddle else Vector3(.43, _hip - .60, .14)
+		goal_r = stirrup_ankle
 		goal_l = Vector3(-goal_r.x, goal_r.y, goal_r.z)
 	elif leap:
 		if balance_arms:
@@ -1186,7 +1197,7 @@ func animate(
 	if _swimmer and fallen > 0.:
 		angles = angles.lerp(Vector3(.57, -.15, .062), smoothstep(.18, .98, fallen))
 	var basis_pose := Basis.from_euler(angles)
-	var pivot := Vector3.UP * _hip
+	var pivot: Vector3 = _swimmer._tail if riding and _swimmer else Vector3.UP * _hip
 	var base := Transform3D(basis_pose, offset + pivot - basis_pose * pivot)
 	if _swimmer:
 		base = _swimmer.settle(self, base, dt, _work, attack, flinch)
