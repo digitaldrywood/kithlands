@@ -3,6 +3,7 @@ extends "res://satchel_theme.gd"
 ## The server supplies inventory IDs, costs, quest options and craft eligibility.
 ## Reuse row controls across simulation ticks so scrolling and presses survive refresh.
 signal ordered(id: String)
+signal review_loot
 signal closed
 signal stable_requested
 signal show_map
@@ -72,6 +73,7 @@ var filters := HBoxContainer.new()
 var ornament := TextureRect.new()
 var title := Label.new()
 var coins := Label.new()
+var last_loot := Button.new()
 var notice := Label.new()
 var close_button := Button.new()
 var scroll := ScrollContainer.new()
@@ -159,6 +161,9 @@ func _ready() -> void:
 	_label(title, 25, GOLD)
 	_label(coins, 19, GOLD)
 	coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	frame.add_child(last_loot)
+	_button(last_loot, "Last loot", _review_loot)
+	last_loot.hide()
 	_label(notice, 17, PAPER)
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	frame.add_child(crafted_button)
@@ -243,7 +248,7 @@ func _ready() -> void:
 	_button(secondary, "", _perform.bind(true))
 	_button(action, "", _perform.bind(false))
 	action.add_theme_stylebox_override("normal", highlight)
-	for control in [sort_mode, auto_pack, loot_route, action, secondary, chapter, compare, close_button]:
+	for control in [last_loot, sort_mode, auto_pack, loot_route, action, secondary, chapter, compare, close_button]:
 		control.focus_mode = Control.FOCUS_ALL
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -443,7 +448,7 @@ func _input(event: InputEvent) -> void:
 		else:
 			controls.append_array(filters.get_children())
 			controls.append_array(list.get_children())
-			controls.append_array([action, compare, secondary, shelf, auto_loot, loot_route, auto_pack, sort_mode])
+			controls.append_array([action, compare, secondary, last_loot, shelf, auto_loot, loot_route, auto_pack, sort_mode])
 		controls.append_array([shortcut, more, close_button])
 		controls = controls.filter(func(c): return c.is_visible_in_tree() and not c.disabled)
 		var index := controls.find(get_viewport().gui_get_focus_owner())
@@ -514,6 +519,12 @@ func _place_navigation() -> void:
 	_place(more, w - 118, 65, 98, 48)
 
 
+func _review_loot() -> void:
+	hide()
+	closed.emit()
+	review_loot.emit()
+
+
 func handle_escape() -> void:
 	if picker.visible and picker.body.visible:
 		picker._expand(false)
@@ -554,6 +565,7 @@ func _compact_layout(viewport: Vector2) -> void:
 	_place(subtitle, 78, 45, w - 120, 24)
 	_place(lore, 16, 72, w - 60, 93)
 	notice.add_theme_font_size_override("font_size", 14)
+	_place(last_loot, w - 130, h - 46, 116, 42)
 	_place(notice, 14, h - 45, w - 28, 42)
 	_place_actions()
 	_navigation(expanded_navigation)
@@ -1063,6 +1075,9 @@ func _update() -> void:
 	if crafted_id and (state.get("combat", false) or not _array("inventory").any(func(item): return item.id == crafted_id and item.get("slot", "") != "")):
 		crafted_id = ""
 	crafted_button.visible = page == "craft" and not crafted_id.is_empty()
+	last_loot.visible = compact_bag and not finds.last_loot.is_empty()
+	if compact_bag:
+		notice.size.x = frame.size.x - (150 if last_loot.visible else 28)
 	notice.visible = not crafted_button.visible
 	if crafted_button.visible:
 		crafted_button.text = "View in Bags   ·   " + state.message

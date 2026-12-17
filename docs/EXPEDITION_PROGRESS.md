@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Rereading a chest payout
+
+[Desktop](proofs/expedition-review-L4qBmRS2/desk2328.webp) and [emulated touch](proofs/expedition-review-L4qBmRS2/touch2328.webp) on build 21308. Open Bags and select Last loot to see the last pickup again. While a receipt is visible this restarts its current set of pages. After it fades the button replays the last server payout. It clears on world load and leaves saves unchanged.
+
+Headless Chrome ran node client/e2e/expedition-trails.mjs 21308 alden --review-loot with and without --touch. Both runs checked unchanged gold and no new pickup. Both pages were inspected. Headless Godot ran scripts/field_finds_test.gd to check the button, both pages, replacement by a notice and clearing on load.
+
 ## December 17 · Holding position on a handoff
 
 [Iron Steward and Scribe](proofs/expedition-handoff-jqFm9RbN/positions.webp) in headless Chrome on build 21306. F3, F2 and F1 moved the camera and controls between Mira, Rook and Alden. All three stayed in position across 28 updates. The disposable fixture stunned both enemies to isolate the effect of switching.

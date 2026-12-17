@@ -454,6 +454,17 @@ func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> vo
 	reward_left = reward_duration
 
 
+func review_loot() -> void:
+	if finds.last_loot.is_empty():
+		return
+	if reward_left > 0. and not receipt_lines.is_empty():
+		reward_left = reward_duration
+	else:
+		_show_loot(finds.last_loot, {})
+		reward_title = "Last loot"
+	_redraw()
+
+
 func _receipt_start() -> int:
 	return floori((reward_duration - reward_left) / RECEIPT_SECONDS) * RECEIPT_ROWS
 
@@ -515,6 +526,7 @@ func _gain(data: Dictionary) -> String:
 	var live_receipt := reward_left > 0 and not receipt_lines.is_empty()
 	var entries: Array = []
 	if data.get("loot_receipt"):
+		finds.last_loot = data.loot_receipt.duplicate()
 		entries.append_array(data.loot_receipt)
 	elif live_receipt and (learned or rank):
 		entries = Array(names)

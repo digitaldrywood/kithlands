@@ -1,6 +1,7 @@
 extends RefCounted
 ## Session-local arrival order. Retain only IDs still in this company's inventory.
 ## A new scene (including a save-slot switch) starts with an empty history.
+var last_loot: Array = []
 var recent := PackedStringArray()
 var latest_lesson := ""
 var new_lesson := false
@@ -38,6 +39,7 @@ func collect(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 	var gains: Array[Dictionary] = []
 	if before.is_empty() or after.has("world"):
 		recent.clear()
+		last_loot.clear()
 		latest_lesson = ""
 		new_lesson = false
 		return gains

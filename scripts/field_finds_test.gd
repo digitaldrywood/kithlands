@@ -164,6 +164,18 @@ func _run() -> void:
 	hud.reward_left = 0.
 	hud._gain(coins)
 	check(hud.receipt_lines == PackedStringArray(["Seventh"]), "expired pickup returned")
+	hud.reward_left = 0.
+	coins.loot_receipt = ["+18 gold", "Sword", "Trout", "Sage", "Pattern", "Lesson"]
+	hud._gain(coins)
+	hud._notice(null, "Another notice", "")
+	bag.review_loot.connect(hud.review_loot)
+	bag.show_page("bag")
+	check(bag.last_loot.is_visible_in_tree(), "missing Last loot button")
+	bag.last_loot.pressed.emit()
+	check(not bag.visible, "bag covers replay")
+	check(hud.receipt_lines == PackedStringArray(coins.loot_receipt), "review lost chest contents")
+	check(hud.reward_title == "Last loot" and hud.reward_left == 9., "review lost pages")
+	hud.reward_left = 0.
 	hud.info = base.duplicate(true)
 	hud.info.skills = [{"learned": false}]
 	var unlock := reward.duplicate(true)
@@ -188,6 +200,9 @@ func _run() -> void:
 	coins.world = {}
 	hud._gain(coins)
 	check(hud.gold_left == 0, "no receipt on load")
+	check(hud.finds.last_loot.is_empty(), "previous company loot available for review")
+	bag.show_page("bag")
+	check(not bag.last_loot.visible, "empty Last loot button")
 	check(hud.reward_left <= 0., "previous company loot still visible")
 	hud.info = {}
 	hud.queue_free()

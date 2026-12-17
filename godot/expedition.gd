@@ -200,6 +200,7 @@ func _ready() -> void:
 	council.ordered.connect(order)
 	council.visibility_changed.connect(_field_labels)
 	bag.ordered.connect(order)
+	bag.review_loot.connect(hud.review_loot)
 	bag.visibility_changed.connect(feedback.play_effect.bind("page"))
 	bag.visibility_changed.connect(func(): hud.set_bag_open(bag.visible))
 	if hud.has_signal("powers"):

@@ -307,6 +307,18 @@ async function run() {
     await page.waitForTimeout(4300);
     await shot("reward-next");
   }
+  if (process.argv.includes("--review-loot")) {
+    await page.waitForTimeout(5200);
+    await page.keyboard.press("b");
+    await shot("loot-bags");
+    await press(touch ? [610, 1228] : [1190, 680]);
+    await shot("loot-review");
+    const reviewed = await frame(() => true);
+    assert.equal(reviewed.gold, receipt.gold);
+    assert(!reviewed.loot_receipt);
+    await page.waitForTimeout(4400);
+    await shot("loot-review-next");
+  }
   if (process.argv.includes("--lesson")) {
     const lesson = receipt.recipes.find((r) => r.lesson_source);
     assert(lesson?.stocked && !lesson.can_make);
