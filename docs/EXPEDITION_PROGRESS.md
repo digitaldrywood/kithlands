@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Hearing a pickup
+
+A confirmed loot receipt now plays one foreground sound. Gold or mixed pickups use a short coin sound. Item-only pickups use a leather strap. Both reuse existing audio on the Effects channel. A kill, a balance change without a receipt and a reconnect leave these cues silent. The headless field_audio_test.gd checks routing, voice count, mute and cleanup.
+
+In Chrome, node client/e2e/expedition-loot.mjs 21097 --click-loot --audio used a disposable company with only Effects enabled. The browser analyser measured peak amplitudes of 0 before the right-click, 0.176 on pickup and 0 after the receipt cleared. A server restart retained the first pickup and left the bat’s gold available. No system volume changes were used.
+
+The full Go suite passed on the instructor revision, including 715 seconds for mill_preview. The gathering changes have a separate full run.
+
 ## December 17 · Reaching the first mint
 
 From [Kingfisher Camp](proofs/expedition-mint-VXvN2WKo/field.webp), the first mint is about 2.09 m from Alden, outside the 1.9 m interaction radius. The old browser test assumed he could already reach it. Clicking the flower now brings up [Herbalism on arrival](proofs/expedition-mint-VXvN2WKo/trade.webp) and leaves both slots empty until the player confirms. The gathering shortcut checks nearby requirements and the current leader’s choices, including directly learned gathering professions. Chrome reopened the [field guide](proofs/expedition-mint-VXvN2WKo/field-guide.webp) and right-clicked the flower after the camera moved. [One mint](proofs/expedition-mint-VXvN2WKo/done.webp) reached the bag.

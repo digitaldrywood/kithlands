@@ -902,6 +902,7 @@ func receive(data: Dictionary) -> void:
 		feedback.fanfare()
 	var arriving := state.is_empty()
 	var was_fighting: bool = state.get("combat", false)
+	feedback.pickup(state, data)
 	state = data
 	region.still_apparatus = shelf.settings.values.motion > 0
 	region.refresh(data)

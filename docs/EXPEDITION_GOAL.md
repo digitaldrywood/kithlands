@@ -771,7 +771,7 @@ Include:
 - [x] Spell effects
 - [x] Creature sounds
 - [x] Gathering and crafting sounds
-- [x] UI feedback
+- [x] UI feedback · [Pickup sounds](EXPEDITION_PROGRESS.md#december-17--hearing-a-pickup) follow the confirmed receipt. Check mixed and item-only pickups, mute and browser output.
 - [x] Exploration music
 - [x] Combat music
 - [x] Boss music

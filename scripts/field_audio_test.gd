@@ -80,10 +80,21 @@ func run() -> void:
 	fx.play_effect("owl")
 	check(fx.voices == 2, "throttle stacked events")
 	check(fx.get_child(-2).bus == &"Effects" and fx.get_child(-1).bus == &"Ambience", "routing")
+	var wallet := {"gold": 5}
+	var spoils := {"gold": 7, "loot_receipt": ["+2 gold", "Boots"]}
+	fx.pickup(wallet, {"gold": 7})
+	fx.pickup(wallet, {"gold": 5, "loot_receipt": []})
+	check(fx.voices == 2, "no pickup cue without a receipt")
 	fx.muted = true
+	fx.pickup(wallet, spoils)
+	fx.pickup(spoils, {"gold": 7, "loot_receipt": ["Boots"]})
 	fx.play_effect("equip")
 	check(fx.voices == 2 and AudioServer.is_bus_mute(0), "master mute")
 	fx.muted = false
+	fx.pickup(wallet, spoils)
+	check(fx.voices == 3 and fx.get_child(-1).stream == fx.sounds.coins and fx.get_child(-1).bus == &"Effects", "one coin cue for a mixed pile")
+	fx.pickup(spoils, {"gold": 7, "loot_receipt": ["Boots"]})
+	check(fx.voices == 4 and fx.get_child(-1).stream == fx.sounds.strap and fx.get_child(-1).bus == &"Effects", "item pickup cue")
 	await create_timer(3).timeout
 	check(fx.voices == 0, "finished samples freed")
 	fx.play_effect("bark", Vector2(-4, 2))

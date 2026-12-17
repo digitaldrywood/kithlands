@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { meter } from "./expedition-audio.mjs";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -94,6 +95,26 @@ try {
       : {}),
   });
   page = context.pages()[0];
+  const audio = clickLoot && process.argv.includes("--audio");
+  if (audio) {
+    const prefs = await fetch(base + "/preferences", {
+      method: "POST",
+      body: JSON.stringify({ Music: 0, Ambience: 0, Effects: 100 }),
+    });
+    assert(prefs.ok);
+    await meter(page);
+  }
+  async function peak(label) {
+    const value = await page.evaluate(() => {
+      const tap = window.gameMeter;
+      if (tap.context.state !== "running") throw Error(tap.context.state);
+      const samples = new Float32Array(tap.fftSize);
+      tap.getFloatTimeDomainData(samples);
+      return samples.reduce((a, b) => Math.max(a, Math.abs(b)), 0);
+    });
+    console.log(label, value);
+    return value;
+  }
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -257,6 +278,14 @@ try {
   } else if (clickLoot) {
     const [wolf, bat] = start.loot;
     assert(wolf.near && bat.near && wolf.items.length === 1);
+    if (audio) {
+      await page.keyboard.press("Shift");
+      await page.evaluate(() => {
+        window.gameMeter.fftSize = 32768;
+      });
+      await page.waitForTimeout(1100);
+      assert((await peak("Before pickup")) < 0.0001);
+    }
     await shot("waiting");
     const untouched = await frame((f) => f.loot?.length === 2);
     assert.equal(untouched.gold, start.gold);
@@ -273,6 +302,11 @@ try {
       "+" + wolf.gold + " gold",
       wolf.items[0].name,
     ]);
+    if (audio) {
+      await page.waitForTimeout(280);
+      const level = await peak("Pickup");
+      assert(level > 0.0001 && level < 1);
+    }
     await shot("receipt");
     if (process.argv.includes("--consecutive")) {
       const [both] = await Promise.all([
@@ -285,6 +319,7 @@ try {
     }
     await page.waitForTimeout(2700);
     await shot("cleared");
+    if (audio) assert((await peak("After pickup")) < 0.0001);
     const consecutive = process.argv.includes("--consecutive");
     const still = await frame(
       (f) => (f.loot?.length ?? 0) === (consecutive ? 0 : 1),

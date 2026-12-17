@@ -625,6 +625,15 @@ func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF) -> void:
 	play_effect(cue_id, at)
 
 
+func pickup(previous: Dictionary, data: Dictionary) -> void:
+	if not data.get("loot_receipt"):
+		return
+	if data.gold > previous.get("gold", data.gold):
+		play_effect("coins", Vector2.INF, -3., 1.14)
+	else:
+		play_effect("strap", Vector2.INF, -2., .88)
+
+
 func gather(site := {}) -> void:
 	var point := Vector2(site.x, site.z) if site else Vector2.INF
 	play_effect(TRADES.get(site.get("kind", ""), "gather"), point)
