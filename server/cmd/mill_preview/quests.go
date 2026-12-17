@@ -329,15 +329,27 @@ func (f *fieldSession) craftOrders(event string) []*questDef {
 	return orders
 }
 
-func (f *fieldSession) creditCraftOrders(event string, batches int) {
+type craftAllocation struct {
+	order   *questDef
+	batches int
+}
+
+func (f *fieldSession) craftAllocations(event string, batches int) []craftAllocation {
+	var plan []craftAllocation
 	for _, q := range f.craftOrders(event) {
-		key := q.craftOrderKey()
-		n := min(batches, q.Goal-f.Marks[key])
-		f.Marks[key] += n
+		n := min(batches, q.Goal-f.Marks[q.craftOrderKey()])
+		plan = append(plan, craftAllocation{q, n})
 		batches -= n
 		if batches == 0 {
 			break
 		}
+	}
+	return plan
+}
+
+func (f *fieldSession) creditCraftOrders(event string, batches int) {
+	for _, a := range f.craftAllocations(event, batches) {
+		f.Marks[a.order.craftOrderKey()] += a.batches
 	}
 }
 
@@ -777,7 +789,7 @@ func (f *fieldSession) describeCraftOrder(frame *fieldFrame, row *journalEntry) 
 	if row.ID == orders[0].ID {
 		for i := range frame.Recipes {
 			r := &frame.Recipes[i]
-			if r.ID == row.Recipe {
+			if r.ID == row.Recipe && r.Output != "potion" {
 				r.Description = strings.TrimSpace(hint + "\n" + r.Description)
 				break
 			}

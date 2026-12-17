@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Set aside the medicine
+
+[Juniper Apothecary](proofs/expedition-bottles-RmFoZcB1/README.md) now sets aside potion batches as it credits orders. A pinned order gets priority and only surplus potions land in bags. The preview names each recipient. Changing priority invalidates the previous bulk confirmation. Existing credits still count and turn-in leaves personal supplies alone.
+
+Headless Chrome confirmed a 3 / 6 / 3 split for Tess, Fenn and the company. Targeted order, commission and guild lot tests, go vet for mill_preview and make balance-sim passed.
+
 ## December 16 · Custom face shapes
 
 [27 portrait comparisons](proofs/expedition-contour-HtGu7aEY/README.md) show how the cheek, jaw and oval options affect each race. Custom faces now shade the changed surface during expressions. The jaw widens less at the ears, and the oval preserves more width at the mouth. The 38 fittings, grooming, inspections and exported scenes passed headless checks. Full make test passed for the preceding guardian change.

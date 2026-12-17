@@ -1940,3 +1940,70 @@ func TestCraftQuestDirections(t *testing.T) {
 		})
 	}
 }
+
+func TestPotionOrderReservation(t *testing.T) {
+	f, local, personal := overlappingOrders(t, "brew", "bond_fenn_2")
+	r, _ := f.questRecipe(local)
+	for id, n := range r.Needs {
+		f.setCount(id, 4*n)
+	}
+	f.warp(f.place(local.To).point)
+	f.setCount(r.Output, 5)
+	view := pulse(f, fieldCommand{Action: "pin:" + local.ID})
+	if !slices.ContainsFunc(view.Recipes, func(recipe fieldRecipe) bool {
+		return recipe.ID == r.ID && strings.Contains(recipe.Description, "Next batch for "+local.Name+". All 3 potions go to the order.")
+	}) {
+		t.Fatal("missing reservation preview")
+	}
+	f.commerce("make:" + r.ID)
+	if f.count(r.Output) != 5 || f.progress(local) != 1 || f.progress(personal) != 0 || !strings.Contains(f.Progress.Message, "3 potions set aside for "+local.Name) {
+		t.Fatal("expected only the new batch to be set aside for the village", f.Progress.Message)
+	}
+	f = reloadOrders(t, f)
+	f.warp(f.place(local.NPC).point)
+	if !f.questAction("quest:"+local.ID) || f.count(r.Output) != 5 || f.questAction("quest:"+local.ID) {
+		t.Fatal("turn-in must honor saved credit once without charging personal supplies")
+	}
+	f.warp(f.place(local.To).point)
+	for range 2 {
+		f.commerce("make:" + r.ID)
+	}
+	if f.count(r.Output) != 5 || f.progress(personal) != 2 {
+		t.Fatal("both companion batches must be set aside")
+	}
+	f.commerce("make:" + r.ID)
+	if f.count(r.Output) != 8 || f.Marks[local.Event] != 4 {
+		t.Fatal("surplus batch did not go into bags")
+	}
+}
+
+func TestPotionOrderLot(t *testing.T) {
+	f, local, personal := overlappingOrders(t, "brew", "bond_fenn_2")
+	r, _ := f.questRecipe(local)
+	for id, n := range r.Needs {
+		f.setCount(id, n*4)
+	}
+	f.warp(f.place(local.To).point)
+	before := f.count(r.Output)
+	lot := f.recipeLot(r, local.To)
+	if lot == nil || !strings.Contains(lot.Detail, "6 for "+personal.Name+"\n3 for "+local.Name+"\n3 for your bags") {
+		t.Fatal("missing split lot preview", lot)
+	}
+	pulse(f, fieldCommand{Action: "pin:" + local.ID})
+	f.commerce(lot.Command)
+	if f.count(r.Output) != before || f.progress(local) != 0 || f.progress(personal) != 0 || !strings.Contains(f.Progress.Message, "Offer changed") {
+		t.Fatal("stale lot consumed supplies", f.Progress.Message)
+	}
+	lot = f.recipeLot(r, local.To)
+	if lot == nil || !strings.Contains(lot.Detail, "3 for "+local.Name+"\n6 for "+personal.Name) {
+		t.Fatal("pin did not change the order", lot)
+	}
+	f.commerce(lot.Command)
+	if f.count(r.Output) != before+3 || f.progress(local) != 1 || f.progress(personal) != 2 || !strings.Contains(f.Progress.Message, "9 set aside · 3 for your bags") {
+		t.Fatal("lot did not match the review", f.Progress.Message)
+	}
+	f.commerce(lot.Command)
+	if f.count(r.Output) != before+3 || f.Marks[local.Event] != 4 {
+		t.Fatal("replayed lot")
+	}
+}

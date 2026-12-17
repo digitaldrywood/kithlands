@@ -16,6 +16,7 @@ type guildLot struct {
 	Label    string `json:"label"`
 	Detail   string `json:"detail"`
 	quantity int
+	result   string
 }
 
 func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string) *guildLot {
@@ -55,8 +56,20 @@ func (f *fieldSession) recipeLot(r fieldRecipe, bench string) *guildLot {
 		return nil
 	}
 	yield := f.cargoYield(r)
+	var reservations, summary, result string
 	if r.Output == "potion" {
-		yield = 3
+		yield = potionsPerBatch
+		reserved := 0
+		for _, a := range f.craftAllocations("craft:"+r.ID, n) {
+			amount := a.batches * yield
+			reserved += amount
+			reservations += fmt.Sprintf(":%s:%d", a.order.ID, amount)
+			summary += fmt.Sprintf("\n%d for %s", amount, a.order.Name)
+		}
+		if reserved > 0 {
+			summary += fmt.Sprintf("\n%d for your bags", n*yield-reserved)
+			result = fmt.Sprintf(" · %d set aside · %d for your bags", reserved, n*yield-reserved)
+		}
 	}
 	var parts []string
 	var held []string
@@ -72,8 +85,9 @@ func (f *fieldSession) recipeLot(r fieldRecipe, bench string) *guildLot {
 	}
 	return &guildLot{
 		quantity: n, Label: fmt.Sprintf("Craft ×%d", n),
-		Command: fmt.Sprintf("lot:make:%s:%s:%d:%d:%d:%s", r.ID, bench, f.Marks["craft:"+r.ID], n, yield, strings.Join(held, ",")),
-		Detail:  fmt.Sprintf("Make %d × %s in %d batches.\n\nUse from company bags\n%s", yield*n, m.Name, n, strings.Join(parts, "\n")) + bonus,
+		Command: fmt.Sprintf("lot:make:%s:%s:%d:%d:%d:%s", r.ID, bench, f.Marks["craft:"+r.ID], n, yield, strings.Join(held, ",")) + reservations,
+		result:  result,
+		Detail:  fmt.Sprintf("Make %d × %s in %d batches.%s\n\nUse from company bags\n%s", yield*n, m.Name, n, summary, strings.Join(parts, "\n")) + bonus,
 	}
 }
 func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
@@ -96,7 +110,7 @@ func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
 				f.makeBatch(r)
 			}
 			f.craftEvent(r.Profession)
-			f.Progress.Message = fmt.Sprintf("%s · %d batches", r.Name, q.quantity)
+			f.Progress.Message = fmt.Sprintf("%s · %d batches", r.Name, q.quantity) + q.result
 			return
 		}
 		return

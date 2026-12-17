@@ -572,6 +572,11 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if r.Pattern {
 			r.Learned = f.knowsPattern(r)
 		}
+		if r.Output == "potion" && f.hasProfession(r.Profession) {
+			if orders := f.craftOrders("craft:" + r.ID); len(orders) > 0 {
+				r.Description = strings.TrimSpace(fmt.Sprintf("Next batch for %s. All %d potions go to the order.\n%s", orders[0].Name, potionsPerBatch, r.Description))
+			}
+		}
 		v.Recipes = append(v.Recipes, r)
 	}
 	f.guideWorkshop(v, station)
@@ -992,6 +997,9 @@ func (f *fieldSession) makeRecipe(r fieldRecipe) {
 		f.craftEvent(r.Profession)
 	}
 }
+
+const potionsPerBatch = 3
+
 func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 	s := &f.Progress
 	if r.Output == "weave" {
@@ -1011,7 +1019,11 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 		case "hunt":
 			f.callQuarry(r.Quarry)
 		case "potion":
-			f.give(r.Output, 3)
+			if orders := f.craftOrders("craft:" + r.ID); len(orders) > 0 {
+				s.Message = fmt.Sprintf("%d potions set aside for %s", potionsPerBatch, orders[0].Name)
+			} else {
+				f.give(r.Output, potionsPerBatch)
+			}
 		case "restore":
 			for i := range s.Size {
 				s.HP[i] = f.member(*s, i).MaxHP
