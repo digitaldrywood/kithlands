@@ -2,13 +2,13 @@
 
 ## December 17 · Local Far Roads supplies
 
-[The Tide Bat and the shell font](docs/proofs/expedition-supply-KRfsfyOt/reed.webp) in headless Chrome on build 21304. Alden already had one Night reed. The tracker and pickup prompt still identified the Tide Bat. Pressing Y with Auto-loot enabled raised the stack to two and showed the reed, girdle and six gold. The next objective was 22 metres away. The party stayed in place.
+[The Tide Bat and the shell font](proofs/expedition-supply-KRfsfyOt/reed.webp) in headless Chrome on build 21304. Alden already had one Night reed. The tracker and pickup prompt still identified the Tide Bat. Pressing Y with Auto-loot enabled raised the stack to two and showed the reed, girdle and six gold. The next objective was 22 metres away. The party stayed in place.
 
 TestWildStories and TestWildSupplyRecovery caught old stock and unrelated drops bypassing local work. TestWildSupplyLegacy reloaded active routes with the older save layout in each district. TestWildSupplyRegrowth spent a harvest, added replacement stock and recovered a fresh supply from patrols. The full TestWild group, TestFarRoadsTurnInWaypoints, TestJournalDistrict and make balance-sim passed. The browser save came from TestWildSupplyRecovery with KITHLANDS_SUPPLY_FIXTURES set to a temporary directory.
 
 ## December 17 · Unclaimed hunt trophies
 
-A second call could spend the next lure and hide the previous trophy. The [recipe](docs/proofs/expedition-trophy-hQqxLGK2/card.webp) now offers to pin the trophy. After pinning, Show on map opened the [pickup bearing](docs/proofs/expedition-trophy-hQqxLGK2/map.webp) with fog intact. Headless Chrome ran build 21303 with a disposable TestHuntFromBoss save at the distillery. The hero had no Alchemy training after reload and could still track the coin.
+A second call could spend the next lure and hide the previous trophy. The [recipe](proofs/expedition-trophy-hQqxLGK2/card.webp) now offers to pin the trophy. After pinning, Show on map opened the [pickup bearing](proofs/expedition-trophy-hQqxLGK2/map.webp) with fog intact. Headless Chrome ran build 21303 with a disposable TestHuntFromBoss save at the distillery. The hero had no Alchemy training after reload and could still track the coin.
 
 TestHuntFromBoss and TestHomelandQuarries reproduced the lost lead before the fix. Both passed afterward with spare ingredients. All nine homeland cases leave the area, reload, try a second call and collect the first trophy before checking the recipe again. TestQuarryJournal checks the pickup instructions for each regional target. The targeted run also covered travel, recall and old hunt levels.
 

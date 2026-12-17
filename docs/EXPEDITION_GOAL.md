@@ -23,7 +23,7 @@ it complete.
 ## December 15 priority · Fixed regions and manual questing
 
 - [x] Give regions, monsters, hunts and quests fixed levels. Show danger in the journal, tracker, atlas and target panel. Reduce XP as heroes outgrow content and give no kill XP for gray enemies. [Regional and rare hunt checks](EXPEDITION_PROGRESS.md#december-16--fixed-regional-difficulty-audit).
-- [x] Keep defeated quarries on the [pickup route](docs/proofs/expedition-trophy-hQqxLGK2/map.webp) until the trophy is collected. Protect repeat call ingredients in the Vale and all nine homelands.
+- [x] Keep defeated quarries on the [pickup route](proofs/expedition-trophy-hQqxLGK2/map.webp) until the trophy is collected. Protect repeat call ingredients in the Vale and all nine homelands.
 - [x] Migrate older boosted hunts to authored difficulty, preserve partial damage and keep unclaimed trophies at the regional level. Compare [Aurik at company level 15](proofs/expedition-aurik-jpO3HRMK/hunt.webp) on Mac and Chrome.
 - [x] Compare all 180 contract spawns across company levels 6–15. Verify both enemy slots in every wave, all three tiers and all nine homelands. [Contract levels](EXPEDITION_DELIVERY.md#december-16--choosing-a-region).
 - [x] Calculate each active hero’s [quest training](EXPEDITION_PROGRESS.md#december-16--quest-training-in-mixed-parties) from their level and preserve the company reward shown at turn-in.
@@ -45,7 +45,7 @@ it complete.
 - [x] Extend parchment conversations to [origin choices](proofs/expedition-council-yVrdDfv9/pledge.webp), training, [local challenges and dungeon decisions](proofs/expedition-council-yVrdDfv9/voices.webp). Verify resident picking, decision previews, separate confirmation and [touch replies](proofs/expedition-council-yVrdDfv9/ulla.webp).
 - [x] Require all three stations on fresh vent and mirror errands. Check all saved configurations for a playable solution.
 - [x] Require local choices at Tidemark, the Last Mooring, Ys, Senn and the final station in all nine origins. Check the interaction prompt at both sides of the range limit.
-- [x] Require a [local harvest or recovered supply](docs/proofs/expedition-supply-KRfsfyOt/reed.webp) on new Far Roads journeys. Preserve stored supplies on earlier accepted routes and test spending, reloading and manual pickup.
+- [x] Require a [local harvest or recovered supply](proofs/expedition-supply-KRfsfyOt/reed.webp) on new Far Roads journeys. Preserve stored supplies on earlier accepted routes and test spending, reloading and manual pickup.
 - [x] Test untrained heroes on the four Far Roads supply steps, Sunwash, both nettle deliveries and the four village and companion commissions. Preserve the trained routes and separate payment from turn-in.
 - [x] Play through [both reward choices on all nine starter errands](EXPEDITION_PROGRESS.md#december-17--both-starter-rewards) with the server driver. Verify payment and replay protection after reload.
 - [x] Walk all nine starter errands from fresh saves with manual movement and reload during each. Check [Kit at range and nearby](proofs/expedition-ecology-60D37F0O/distance.webp), guild lessons and town assignments on Mac and Chrome.
