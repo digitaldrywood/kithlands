@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Aiming on the move
+
+An archer turning to a target behind them could swing through nearly 90 degrees in one frame at 24 Hz and still release facing slightly off target. The turn now follows the time left in the draw, with a speed limit through recovery. This changes the rendered pose only.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_volley_test.gd"`. The [63 paired trials](proofs/expedition-moving-draw-EBqUQMYR/aim.csv) use seven Pine Hunter and Skald builds at 24, 60 and 120 Hz. The archer moves at 3.5 m/s while strafing either way against a crossing target or retreating from a stationary target. Peak rotation dropped from 37.69–49.80 to 16.50 radians per second. Horizontal shaft error at release dropped from 0.62–2.33 degrees to below 0.1 degree. Each shot released once, within one rendered frame of the scheduled time. The full stride, support and motion tests passed.
+
+[Watch Kest draw and release while moving](proofs/expedition-moving-draw-EBqUQMYR/kest.webp). Headless Chrome ran `node client/e2e/expedition-party-battle.mjs 21246 --ricochet --draw --strafe --headless`. The test requires movement before and after the skill event and checks all three targets. The screenshot sequence shows the moving draw. The behind-the-archer turn is measured separately in Godot.
+
 ## December 17 · Landing near residents
 
 With the camera close behind the hero, a landing could leave the lens inside a resident. Interactive residents now step out of view when they cover the center of the hero or intersect the camera. The wider threshold still applies to ordinary pedestrians. A hidden quest giver’s body, contact shadow and quest marker disappear together, and the hidden body cannot take a click. Combat retains its previous visibility rules.

@@ -289,6 +289,7 @@ try {
     if (ricochet && f?.focus) {
       trace.push({
         leader: f.leader,
+        position: [f.party[f.leader].x, f.party[f.leader].z],
         flight: (f.events ?? [])
           .filter((e) => e.projectile === "arrow")
           .map((e) => [e.bounce_from ?? e.actor, e.target]),
@@ -620,8 +621,17 @@ try {
       await page.waitForTimeout(850);
     }
     await shot("ready");
+    const moving = process.argv.includes("--strafe");
+    if (moving) {
+      const [x, z] = trace.at(-1).position;
+      await page.keyboard.down("q");
+      await waitFor(
+        (f) =>
+          f.position && Math.hypot(f.position[0] - x, f.position[1] - z) > 0.2,
+      );
+    }
     await useSkill("3");
-    const event = await waitFor((f) => f.flight.length === 3);
+    const event = await waitFor((f) => f.flight?.length === 3);
     assert.deepEqual(event.flight, [
       ["1", "watch"],
       ["watch", "archer"],
@@ -629,6 +639,11 @@ try {
     ]);
     for (let i = 0; i < 17; i++) {
       await shot("bounce-" + i);
+      if (moving && i === 3) {
+        await page.keyboard.up("q");
+        const [x, z] = trace.at(-1).position;
+        assert(Math.hypot(x - event.position[0], z - event.position[1]) > 0.5);
+      }
       await page.waitForTimeout(40);
     }
     assert.deepEqual(errors, []);
