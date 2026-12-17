@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Custom face shapes
+
+[27 portrait comparisons](proofs/expedition-contour-HtGu7aEY/README.md) show how the cheek, jaw and oval options affect each race. Custom faces now shade the changed surface during expressions. The jaw widens less at the ears, and the oval preserves more width at the mouth. The 38 fittings, grooming, inspections and exported scenes passed headless checks. Full make test passed for the preceding guardian change.
+
 ## December 16 · The guardian reward
 
 [Guardian encounters](proofs/expedition-rescue-CKsWmxdt/README.md) now retain the combat XP, rested bonus and loot notice. The journal carries the story forward. Rescue puzzles show the one-time XP reward before the first move and distinguish it from the mastery earned for solving the puzzle without help. In Chrome, both Rook routes earned the promised 19 XP from the same save. The unaided solution added five mastery. Alden saw 13 XP including three rested points and could loot the potion.

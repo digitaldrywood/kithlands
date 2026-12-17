@@ -55,12 +55,17 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 			or mat.resource_name.ends_with("kest1")
 			or mat.resource_name.ends_with("Fan coral")
 		)
+		if face:
+			_contour_surface(surface, fit.x, face)
+		if (not skin or not tone) and (not crest or (style not in [1, 2] and not dye)):
+			result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
+			result.surface_set_material(i, mat)
+			continue
 		var verts: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		var colors: PackedColorArray = surface[Mesh.ARRAY_COLOR]
 		for j in verts.size():
 			var p := verts[j]
 			var height := p.y - fit.x
-			p = _contour(p, height, face)
 			var locks := crest and (height > .004 or p.z < 0 or absf(p.x) > fit.y * .75)
 			# Hold the hairline against the brow. Moving the entire cap
 			# backwards exposes the skull at the forehead and temples.
@@ -141,31 +146,28 @@ func _bead(center: Vector3, size: Vector3, col: Color) -> void:
 
 func _contour(p: Vector3, height: float, face: int) -> Vector3:
 	# Let the jaw taper into the throat without moving the collar attachment.
-	var jaw := smoothstep(.01, .105, -height) * (1. - smoothstep(.16, .23, -height))
-	var cheek := 1.0 - smoothstep(0, .06, absf(height + .04))
-	if face == 1:
-		p.x *= 1 + .18 * cheek
-		p.z += .013 * cheek * smoothstep(.025, .07, absf(p.x))
-	elif face == 2:
-		p.x *= 1 + .26 * jaw
-		p.z += .016 * jaw
-	elif face == 3:
-		p.x *= 1 - .14 * jaw
-		p.y -= .016 * jaw
-	return p
+	return _contour_frame(p, height, face).origin
 
 
 # Morph keys are normalized (absolute) vertex positions. Run the same contour
 # on all states so that blinking still meets the customized orbital rim.
 func _scale_eyes(eyes: MeshInstance3D, height: float, face: int, tone: int) -> void:
 	var origin := eyes.mesh as ArrayMesh
+	var key := StringName("_eye_contour_%d" % face)
+	var cached: ArrayMesh
+	if face and origin.has_meta(key):
+		cached = origin.get_meta(key).get_ref()
 	var shaped := ArrayMesh.new()
 	shaped.blend_shape_mode = origin.blend_shape_mode
 	for j in origin.get_blend_shape_count():
 		shaped.add_blend_shape(origin.get_blend_shape_name(j))
 	for i in origin.get_surface_count():
 		var surface := origin.surface_get_arrays(i)
-		var shapes := origin.surface_get_blend_shape_arrays(i)
+		var shapes := (cached if cached else origin).surface_get_blend_shape_arrays(i)
+		if cached:
+			var geometry := cached.surface_get_arrays(i)
+			for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
+				surface[channel] = geometry[channel]
 		if tone:
 			# Moving skin uses the fourth repeat of the grain tile. Keep the
 			# whites, iris, lashes and highlights independent of complexion.
@@ -175,20 +177,85 @@ func _scale_eyes(eyes: MeshInstance3D, height: float, face: int, tone: int) -> v
 				if uv[j].x > 3.:
 					colors[j] *= SKIN[tone]
 			surface[Mesh.ARRAY_COLOR] = colors
-		if face:
+		if face and not cached:
 			_contour_surface(surface, height, face)
 			for shape in shapes:
 				_contour_surface(shape, height, face)
 		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, shapes)
 		shaped.surface_set_material(i, origin.surface_get_material(i))
 	eyes.mesh = shaped
+	if face and not cached:
+		origin.set_meta(key, weakref(shaped))
+
+
+func _slope(low: float, high: float, value: float) -> float:
+	var t := clampf((value - low) / (high - low), 0., 1.)
+	return 6. * t * (1. - t) / (high - low)
+
+
+func _contour_frame(p: Vector3, height: float, face: int) -> Transform3D:
+	if face == 1:
+		var y := height + .04
+		var cheek := 1. - smoothstep(0., .06, absf(y))
+		var change := -signf(y) * _slope(0., .06, absf(y))
+		var width := 1. + .11 * cheek
+		var x := p.x * width
+		var ridge := smoothstep(.025, .07, absf(x))
+		var reach := .008 * cheek * signf(x) * _slope(.025, .07, absf(x))
+		var shear := p.x * .11 * change
+		return Transform3D(
+			Vector3(width, 0., width * reach),
+			Vector3(shear, 1., .008 * change * ridge + shear * reach),
+			Vector3.BACK,
+			Vector3(x, p.y, p.z + .008 * cheek * ridge)
+		)
+	if face != 2 and face != 3:
+		return Transform3D(Basis.IDENTITY, p)
+	var jaw := smoothstep(.01, .105, -height) * (1. - smoothstep(.16, .23, -height))
+	var change := _slope(.16, .23, -height) - _slope(.01, .105, -height)
+	var spread := .16 if face == 2 else -.085
+	var falloff := 1. / sqrt(1. + p.x * p.x / (.12 * .12))
+	var delta := Vector3(spread * p.x * falloff, 0., 0.)
+	if face == 2:
+		delta.z = .009
+	else:
+		delta.y = -.009
+	return Transform3D(
+		Vector3.RIGHT * (1. + spread * falloff * falloff * falloff * jaw),
+		Vector3.UP + delta * change,
+		Vector3.BACK,
+		p + delta * jaw
+	)
 
 
 func _contour_surface(surface: Array, height: float, face: int) -> void:
 	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL] if surface[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+	var tangents: PackedFloat32Array = surface[Mesh.ARRAY_TANGENT] if surface[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
 	for i in points.size():
-		points[i] = _contour(points[i], points[i].y - height, face)
+		var p := points[i]
+		var h := p.y - height
+		if h <= -.23 or h >= .02 or (face == 1 and h <= -.10) or (face != 1 and h >= -.01):
+			continue
+		var pose := _contour_frame(p, h, face)
+		points[i] = pose.origin
+		if normals.is_empty():
+			continue
+		var frame := pose.basis
+		var n: Vector3 = (frame.inverse().transposed() * normals[i]).normalized()
+		normals[i] = n
+		if not tangents.is_empty():
+			var k := i * 4
+			var t := Vector3(tangents[k], tangents[k + 1], tangents[k + 2])
+			t = (frame * t).slide(n).normalized()
+			tangents[k] = t.x
+			tangents[k + 1] = t.y
+			tangents[k + 2] = t.z
 	surface[Mesh.ARRAY_VERTEX] = points
+	if not normals.is_empty():
+		surface[Mesh.ARRAY_NORMAL] = normals
+	if not tangents.is_empty():
+		surface[Mesh.ARRAY_TANGENT] = tangents
 
 
 func _plait(fit: Vector3, x: float, hue: Color, kind: String) -> void:

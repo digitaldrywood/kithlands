@@ -22,8 +22,37 @@ func _check(ok: bool, why: String) -> void:
 		failed = true
 
 
+func _check_contour(style: RefCounted, face: int) -> void:
+	var up := Vector3(.19, .94, .12).normalized()
+	var across := up.cross(Vector3(.13, .05, .94)).normalized()
+	var n := across.cross(up)
+	for side: float in [-1., 1.]:
+		for height: float in [-.22, -.19, -.12, -.084, -.056, -.025, .002]:
+			var p := Vector3(.038 * side, height, .081)
+			var surface := []
+			surface.resize(Mesh.ARRAY_MAX)
+			surface[Mesh.ARRAY_VERTEX] = PackedVector3Array([p])
+			surface[Mesh.ARRAY_NORMAL] = PackedVector3Array([n])
+			surface[Mesh.ARRAY_TANGENT] = PackedFloat32Array([across.x, across.y, across.z, -1.])
+			style._contour_surface(surface, 0., face)
+			var normal: Vector3 = surface[Mesh.ARRAY_NORMAL][0]
+			var t: PackedFloat32Array = surface[Mesh.ARRAY_TANGENT]
+			var tangent := Vector3(t[0], t[1], t[2])
+			var label := "face %d at %s" % [face, p]
+			_check(normal.is_normalized() and tangent.is_normalized() and t[3] == -1., label)
+			for direction in [across, up]:
+				var a: Vector3 = p - direction * .00025
+				var b: Vector3 = p + direction * .00025
+				var delta: Vector3 = style._contour(b, b.y, face) - style._contour(a, a.y, face)
+				_check(absf(normal.dot(delta.normalized())) < .001, label + " light misses plane")
+				if direction == across:
+					_check(tangent.dot(delta.normalized()) > .99999, label + " grain misses plane")
+
+
 func _run() -> void:
 	var style := preload("res://lineage_style.gd").new()
+	for face in [1, 2, 3]:
+		_check_contour(style, face)
 	var sample := Vector3(.06, -.08, .055)
 	for face in [2, 3]:
 		_check(style._contour(sample, -.24, face) == sample, "collar moved with jaw")
@@ -41,6 +70,7 @@ func _run() -> void:
 		room.slot = "head"
 		room.current = hero
 		room._spawn()
+		_check_expression(style, room.actor)
 		for path in hero.paths:
 			var card: Dictionary = classes[path].duplicate()
 			card.starter_armor = card.get("starter_armor", card.armor_type)
@@ -64,6 +94,35 @@ func _run() -> void:
 	)
 	_check(count == 38, "Missing fittings")
 	quit(1 if failed else 0)
+
+
+func _check_expression(style: RefCounted, actor: Node3D) -> void:
+	var eyes := actor.rig.find_child("Expression", true, false) as MeshInstance3D
+	var source := eyes.mesh as ArrayMesh
+	var height: float = FIT[actor.kind].x
+	style._scale_eyes(eyes, height, 1, 3)
+	var tinted := eyes.mesh as ArrayMesh
+	eyes.mesh = source
+	style._scale_eyes(eyes, height, 1, 0)
+	var natural := eyes.mesh as ArrayMesh
+	eyes.mesh = source
+	var changed := false
+	var drift := 0.
+	for i in source.get_surface_count():
+		var original := source.surface_get_arrays(i)
+		var first := tinted.surface_get_arrays(i)
+		var second := natural.surface_get_arrays(i)
+		var colors := Mesh.ARRAY_COLOR
+		changed = changed or first[colors] != original[colors]
+		_check(second[colors] == original[colors], actor.kind + " inherited another complexion")
+		_check(first[Mesh.ARRAY_VERTEX] == second[Mesh.ARRAY_VERTEX], actor.kind + " expression drift")
+		var left: PackedVector3Array = first[Mesh.ARRAY_NORMAL]
+		var right: PackedVector3Array = second[Mesh.ARRAY_NORMAL]
+		for j in left.size():
+			drift = maxf(drift, left[j].distance_to(right[j]))
+		_check(natural.surface_get_blend_shape_arrays(i).size() == source.get_blend_shape_count(), actor.kind + " lost expressions")
+	_check(drift < .0002, actor.kind + " normal drift " + str(drift))
+	_check(changed == (actor.kind not in ["kest", "oren"]), actor.kind + " unexpected moving skin")
 
 
 func _inspect(room: Control, card: Dictionary, piece: Dictionary) -> void:
