@@ -89,6 +89,13 @@ func _initialize() -> void:
 		update.erase("loot_receipt")
 		FOCUS.refresh_notice(self, update)
 		assert(toast.is_empty(), "Reconnecting repeated " + pickup)
+	update.message = "+1 Flax • Farming +3 • Seed saved"
+	FOCUS.refresh_notice(self, update, "+1 Flax")
+	assert(toast == "Farming +3 • Seed saved")
+	FOCUS.refresh_notice(self, update, "+1 Flax seed")
+	assert(toast == update.message)
+	FOCUS.refresh_notice(self, update)
+	assert(toast == update.message)
 	update.message = "Victory"
 	FOCUS.refresh_notice(self, update)
 	assert(toast == "Victory")

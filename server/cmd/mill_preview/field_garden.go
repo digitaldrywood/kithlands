@@ -214,7 +214,7 @@ func (f *fieldSession) sow(plot, id string) {
 		if plot == "plot" {
 			f.Progress.Growth = 1
 		}
-		f.Progress.Message = fmt.Sprintf("%s planted • %.0fs • Water for speed or add compost in Garden › Crops.", s.Name, s.Duration)
+		f.Progress.Message = s.Name + " planted • Water for speed or add compost in Garden › Crops."
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: plot, Kind: "gather", Label: "sow"})
 		f.questItem("seed:"+id, 1)
 	}
@@ -236,7 +236,14 @@ func (f *fieldSession) tend(plot string) {
 			f.Beds[plot] = b
 			f.dirty = true
 		}
-		f.Progress.Message = f.bedLabel(plot)
+		switch {
+		case b.Due <= f.Elapsed:
+			f.Progress.Message = s.Name + " is ready to harvest."
+		case label == "water":
+			f.Progress.Message = s.Name + " watered."
+		default:
+			f.Progress.Message = s.Name + " is growing."
+		}
 	} else {
 		label = "harvest:" + s.ID
 		n := f.cropYield(s, b)

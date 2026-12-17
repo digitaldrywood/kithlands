@@ -3,11 +3,13 @@ extends RefCounted
 ## deliberately separate so the player can inspect threats without moving.
 
 
-static func refresh_notice(hud, data: Dictionary) -> void:
+static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 	if not hud.info.get("party") and data.get("detour", {}).get("cargo"):
 		return
 	if data.get("message", "") != hud.info.get("message", ""):
 		var text: String = data.get("message", "")
+		if pickup:
+			text = "" if text == pickup else text.trim_prefix(pickup + " • ")
 		if text.begins_with("Looted ") or text.begins_with("Picked up "):
 			text = ""
 		# The server often combines a destination and its first objective.

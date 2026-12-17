@@ -479,7 +479,7 @@ func _show_loot(entries: Array, feature: Dictionary) -> void:
 	reward_left = reward_duration - elapsed
 
 
-func _gain(data: Dictionary) -> void:
+func _gain(data: Dictionary) -> String:
 	# Several nearby kills may pay out across successive server frames.
 	if info.is_empty() or data.has("world"):
 		reward_left = 0.
@@ -497,13 +497,24 @@ func _gain(data: Dictionary) -> void:
 		reward_left = 0
 		find_id = ""
 	if info.is_empty():
-		return
+		return ""
 	if (
 		data.get("story", {}) != info.get("story", {})
 		and (info.get("story", {}).get("id", "") != data.get("story", {}).get("id", ""))
 	):
 		reward_left = 0
+	var feature: Dictionary = drops[0].item if drops else {}
+	var names := PackedStringArray()
+	for drop in drops:
+		names.append("+%d %s" % [drop.count, drop.item.name])
+	var rank := "Level %d" % data.level if data.level > info.level else ""
 	var learned := GUIDE.gains(info, data)
+	var live_receipt := reward_left > 0 and not receipt_lines.is_empty()
+	var entries: Array = []
+	if data.get("loot_receipt"):
+		entries.append_array(data.loot_receipt)
+	elif live_receipt and (learned or rank):
+		entries = Array(names)
 	if learned:
 		gains = learned
 		glow = 3.0
@@ -511,8 +522,17 @@ func _gain(data: Dictionary) -> void:
 		var title: String = (
 			power.name + (" +%d" % (learned.size() - 1) if learned.size() > 1 else "")
 		)
-		_notice(ICONS.get(power.icon, SCROLL), "Lv %d   ·   New power" % data.level, title)
-		return
+		if entries or live_receipt:
+			entries.append("Lv %d   ·   New power   ·   %s" % [data.level, title])
+			_show_loot(entries, feature)
+		else:
+			_notice(ICONS.get(power.icon, SCROLL), "Lv %d   ·   New power" % data.level, title)
+		return ""
+	if entries or (rank and live_receipt):
+		if rank:
+			entries.append(rank)
+		_show_loot(entries, feature)
+		return ""
 	if data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
 		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
@@ -521,16 +541,6 @@ func _gain(data: Dictionary) -> void:
 			m.name + " leads",
 			m.role + "   ·   " + skill
 		)
-	var names := PackedStringArray()
-	var feature: Dictionary = {}
-	for drop in drops:
-		if feature.is_empty():
-			feature = drop.item
-		names.append("+%d %s" % [drop.count, drop.item.name])
-	if data.get("loot_receipt"):
-		_show_loot(data.loot_receipt, feature)
-		return
-	var rank := "Level %d" % data.level if data.level > info.level else ""
 	if feature:
 		var rarity: String = feature.rarity
 		var caption: String = (
@@ -568,6 +578,9 @@ func _gain(data: Dictionary) -> void:
 			reward_duration = 5.0
 			reward_left = reward_duration
 		find_button.accessibility_name = "View " + feature.name
+		if reward_title == names[0]:
+			return reward_title
+	return ""
 
 
 func _frontier_active() -> bool:
@@ -577,11 +590,11 @@ func _frontier_active() -> bool:
 func refresh(data: Dictionary) -> void:
 	for member in data.party:
 		cameos.remember(member)
-	_gain(data)
+	var pickup := _gain(data)
 	if data.get("world") and data.world.get("sites"):
 		for site in data.world.sites:
 			sites[site.id] = site
-	FOCUS.refresh_notice(self, data)
+	FOCUS.refresh_notice(self, data, pickup)
 	if inspected_slot >= 0 and toast_left > 0:
 		var i := inspected_slot
 		if (

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Pickup feedback
+
+In headless Chrome, Alden [harvested flax](proofs/expedition-pickups-cv9xzdz2/partial.webp), planted another crop, [watered it](proofs/expedition-pickups-cv9xzdz2/watered.webp) and harvested again to unlock the weaving step. The bag card shows the item once. The notice keeps the Farming gain and any seed bonus. The quest tracker and nearby action show the live timer.
+
+With auto-loot enabled, a right-click on the wolf [left the bat untouched](proofs/expedition-pickups-cv9xzdz2/receipt.webp). Collecting the bat [kept both pickups visible](proofs/expedition-pickups-cv9xzdz2/combined.webp). The receipt cleared and stayed gone after reconnecting. Checked with expedition-loot.mjs 21138 --click-loot --consecutive. Separate headless Godot tests in field_finds_test.gd and field_notice_test.gd covered power unlocks during pickup, upgrades and level gains during a receipt, and matching the card to the exact pickup. TestValePatchFromGarden checked watering and the next quest step. The exported scene check decoded 46 scenes.
+
 ## December 17 · Using the garden for crafting orders
 
 With seven gold and sage in the garden, The blue bottles previously sent Alden fishing to cover a six-gold shortfall. The journal now checks planted quantities when estimating what the next batch will cost. Ripe ingredients lead to the bed. While they grow, the tracker can direct the party to other supplies. An empty plot does not count toward an order. Only harvested inventory can be spent.

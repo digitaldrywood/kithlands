@@ -780,6 +780,7 @@ Include:
 - [x] Spell effects
 - [x] Creature sounds
 - [x] Gathering and crafting sounds
+- [x] Keep [loot receipts visible through skill gains](EXPEDITION_PROGRESS.md#december-17--pickup-feedback) and show crop quantities once with a live countdown while growing.
 - [x] UI feedback · [Pickup sounds](EXPEDITION_PROGRESS.md#december-17--hearing-a-pickup) follow the confirmed receipt. Check mixed and item-only pickups, mute and browser output.
 - [x] Exploration music
 - [x] Combat music

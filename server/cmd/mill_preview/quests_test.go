@@ -1690,6 +1690,9 @@ func TestValePatchFromGarden(t *testing.T) {
 	f.commerce("seed:flax")
 	check("plot", "Water Flax", "0 / 2")
 	f.commerce("water:plot:flax")
+	if f.Progress.Message != "Flax watered." {
+		t.Fatal(f.Progress.Message)
+	}
 	check("plot", "Flax •", "0 / 2")
 	f.Elapsed = f.Beds["plot"].Due
 	f.grow()

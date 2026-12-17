@@ -61,8 +61,10 @@ func _run() -> void:
 	hud.view_find.connect(bag.show_find)
 	reward.inventory.pop_back()
 	hud.info = base
-	hud._gain(reward)
+	var pickup := hud._gain(reward)
+	check(pickup == "+3 First", "new card identifies the pickup")
 	hud.info = reward
+	check(hud._gain(reward).is_empty(), "a lingering card cannot hide another message")
 	bag.refresh(reward)
 	check(hud.find_id == "stack" and "+3" in hud.reward_title, "exact gained item")
 	hud.pressed_find = "first"
@@ -127,6 +129,26 @@ func _run() -> void:
 	hud.reward_left = 0.
 	hud._gain(coins)
 	check(hud.receipt_lines == PackedStringArray(["Seventh"]), "expired pickup returned")
+	hud.info = base.duplicate(true)
+	hud.info.skills = [{"learned": false}]
+	var unlock := reward.duplicate(true)
+	unlock.skills = [{"name": "Shield", "learned": true, "icon": "shield"}]
+	unlock.level = 2
+	hud.reward_left = 0.
+	hud._gain(unlock)
+	check(hud.receipt_lines[0] == "+6 gold" and hud.receipt_lines[1] == "First ×3", "loot lost on unlock")
+	check(hud.find_id == "stack" and "Shield" in hud.receipt_lines[-1], "inspect after unlock")
+	check(unlock.loot_receipt.size() == 2, "receipt mutated")
+	hud.info = unlock.duplicate(true)
+	unlock.erase("loot_receipt")
+	unlock.skills[0].upgraded = true
+	unlock.skills[0].name = "Guard"
+	hud._gain(unlock)
+	check(hud.receipt_lines[0] == "+6 gold" and "Guard" in hud.receipt_lines[-1], "upgrade erased loot")
+	hud.info = unlock.duplicate(true)
+	unlock.level = 3
+	hud._gain(unlock)
+	check(hud.receipt_lines[0] == "+6 gold" and hud.receipt_lines[-1] == "Level 3", "level erased loot")
 	coins.erase("loot_receipt")
 	coins.world = {}
 	hud._gain(coins)
