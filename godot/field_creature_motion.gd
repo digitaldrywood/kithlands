@@ -18,6 +18,9 @@ var _parts := {}
 var _opening := 0.
 var _last_hit := 0.
 var _pads := {}
+var _tracks := {}
+var _paw_heading := 0.
+var _paw_inverse := Transform3D.IDENTITY
 var _knees := {}
 var _boots := {}
 var _plant := 0.
@@ -96,6 +99,7 @@ func advance(
 	# Movement, opening, heading and secondary motion advance even while
 	# the camera looks away. Re-entry uses this frame's exact pose.
 	if defer_pose:
+		_tracks.clear()
 		return
 	var angle := _cycle * TAU
 	var gait := cos(angle) * motion
@@ -250,6 +254,10 @@ func advance(
 					- .09 * hit
 				)
 				body.quaternion = _tilt * body.quaternion
+				_paw_heading = actor.rotation.y
+				_paw_inverse = _frame.affine_inverse()
+				if motion < .04 or absf(_plant) > .001:
+					_tracks.clear()
 				_paw(_parts.HindL, .5 - .069, reach, contact, rise, motion, .69)
 				_paw(_parts.HindR, -.069, reach, contact, rise, motion, .69)
 			else:
@@ -380,7 +388,7 @@ func _read_ground(actor: Node3D) -> void:
 	_bank = (
 		actor.ground.grade(actor.position) if actor.ground and actor.position.x < -150. else null
 	)
-	if _bank:
+	if _bank or not _pads.is_empty():
 		_frame = actor.transform.scaled_local(actor._rest_scale)
 
 
@@ -425,6 +433,26 @@ func _paw(
 			roll += .35 * clampf(_plant / .19, 0., 1.)
 		_boot(body, part, shift, roll)
 		return
+	var yaw := 0.
+	var curl := .66 * sin(TAU * swing) * motion * sin(PI * swing)
+	if pad:
+		shift.y += maxf(0., .094 * (cos(curl) - 1.) + .105 * sin(curl) - lift)
+	if pad and motion >= .04 and absf(_plant) <= .001:
+		var point := body.position + part.position + anchor + shift
+		if swing <= 0. and (not _tracks.has(part) or _tracks[part].released):
+			_tracks[part] = {"at": _frame * point, "heading": _paw_heading, "released": false, "offset": Vector3.ZERO, "yaw": 0.}
+		if _tracks.has(part):
+			var mark: Dictionary = _tracks[part]
+			if swing <= 0.:
+				var delta: Vector3 = _paw_inverse * mark.at - point
+				delta.y = 0.
+				mark.offset = delta.limit_length(.32)
+				mark.yaw = clampf(angle_difference(_paw_heading, mark.heading), -.6, .6)
+			else:
+				mark.released = true
+			var grip := smoothstep(.04, .83, motion) * (1. - smoothstep(0., .86, swing))
+			shift += mark.offset * grip
+			yaw = mark.yaw * grip
 	shift.y += _grade(body.position + part.position + anchor + shift)
 	var goal := anchor + shift
 	var local := body.basis.inverse() * (goal + part.position) - part.position
@@ -434,10 +462,8 @@ func _paw(
 	part.quaternion = Quaternion((anchor * part.scale).normalized(), local.normalized())
 	if pad:
 		# Keep all four toes level through stance, then curl them off the ground.
-		var roll := .66 * sin(TAU * swing) * motion * sin(PI * swing)
-		pad.quaternion = (
-			(body.quaternion * part.quaternion).inverse() * _tilt * Quaternion(Vector3.RIGHT, roll)
-		)
+		var stance := Basis(_tilt) * Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, curl)
+		pad.basis = (body.basis * part.basis).inverse() * stance
 
 
 # Intersect the two link lengths with the target ankle in hip space.
@@ -480,6 +506,7 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
+	_tracks.clear()
 	_recede = 0.
 	for node in _surfaces:
 		if is_instance_valid(node):

@@ -15,6 +15,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for rate in [30, 60, 120]:
+		for size in [1., 1.52]:
+			_track(rate, size)
 	for kind in ["wolf", "goblin", "lockjaw", "tollkeeper", "bat", "boss", "archivist", "slime"]:
 		for size in [1., 1.52]:
 			_sequence(kind, size)
@@ -28,6 +31,59 @@ func _check(ok: bool, message: String) -> void:
 	if not ok and not failed:
 		push_error(message)
 		failed = true
+
+
+func _track(rate: int, size: float) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	var record := {"id": "runner", "kind": "wolf", "x": 0., "z": 0.}
+	if size > 1.:
+		record.model = "wolf"
+	actor.spawn(record, true)
+	var previous := {}
+	var plants := {}
+	var slip := 0.
+	var low := 0.
+	var speed := 0.
+	var drift := 0.
+	var moving := 0
+	var offsets := {"ForeL": 0., "ForeR": .5, "HindL": .431, "HindR": -.069}
+	var gait = actor._creature
+	for tick in rate * 6:
+		var time := float(tick) / rate
+		if tick % (rate / 10) == 0:
+			actor._stride.sample()
+			var bearing := clampf((time - 1.) * .85, 0., 1.7)
+			if time < 4.:
+				actor.goal += Vector3(-cos(bearing), 0., sin(bearing)) * (.14 if time < 2. else .35)
+		actor._process(1. / rate)
+		for key in offsets:
+			var leg = gait._parts[key]
+			var pad: Node3D = gait._pads[leg]
+			var sole := pad.to_global(Vector3(0., -.094, .075))
+			low = minf(low, sole.y)
+			var phase := fposmod(gait._cycle + offsets[key], 1.)
+			var planted := phase < lerpf(.59, .32, gait._running)
+			if previous.has(key):
+				var step := sole.distance_to(previous[key])
+				speed = maxf(speed, step * rate)
+				if time > 5.:
+					drift = maxf(drift, step * rate)
+			if time < .4 or time >= 4. or not planted:
+				plants.erase(key)
+			elif plants.has(key):
+				slip = maxf(slip, sole.distance_to(plants[key]))
+				if time >= 1. and time < 3.:
+					moving += 1
+			else:
+				plants[key] = sole
+			previous[key] = sole
+	var label := "wolf %d Hz scale %.2f" % [rate, size]
+	print("%s slip %.5f low %.5f speed %.3f rest %.5f support %d" % [label, slip, low, speed, drift, moving])
+	_check(moving > rate * 2 and slip < .003, label + " sliding in a turn")
+	_check(low > -.002 and speed < 13.6 * size and drift < .001, label + " uneven stride")
+	actor.free()
 
 
 func _sequence(kind: String, size: float) -> void:

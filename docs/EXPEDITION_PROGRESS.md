@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Wolf paw contact on bends
+
+[The same turn before and after](proofs/expedition-paw-VcdUtn6l/README.md) shows the front paw holding a marked point while the body turns. Headless checks at 30, 60 and 120 Hz found less than 0.01 mm of drift at the measured point during stance. The faster recovery swing remains open. Creature contact, contacts, motion and stride suites passed.
+
 ## December 16 · Uneven frames on slopes
 
 The headless scripts/field_jump_test.gd run added 192 uphill and downhill jumps with alternating 8.33 and 25 ms frames in both orders. The 81-degree turns and stops passed at early and late inputs. Peak ankle speed was 15.747 m/s, maximum landing gap was 7.33 mm and maximum fixed ankle drift was 0.17 mm. The suite now measures elapsed time for contact checks and per-frame speed. The 288 constant-rate slope cases and 384 straight jumps also passed.
