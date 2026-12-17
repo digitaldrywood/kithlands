@@ -445,7 +445,8 @@ func (f *fieldSession) surveyPreview(d storyDef, t trailState, n int, separator 
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	t := f.trail(d)
 	p := d.Detour
-	if p.Bakery != nil && t.load && t.status() == "active" {
+	flexible := p.Mode == "gather" || p.Mode == "ferry"
+	if flexible && t.status() == "active" && (p.Mode != "ferry" || t.load) {
 		for n := 1; n <= t.goal; n++ {
 			id := stopID(d.ID, n)
 			if slices.ContainsFunc(frame.Nearby, func(o fieldOption) bool { return o.ID == id }) {
@@ -474,7 +475,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	}
 	if t.active {
 		row.Description = p.Help
-		if frame.Detour.Work != "" {
+		if !flexible && frame.Detour.Work != "" {
 			separator := " • "
 			if p.Mode == "order" {
 				separator = "\n"
@@ -528,15 +529,17 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		}
 		if p.Spring != nil && t.status() == "active" && !t.load {
 			row.Objective = p.Spring.Action + " · " + aim.Name
+		} else if flexible && t.status() == "active" && p.Bakery == nil {
+			row.Objective = f.detourTask(d, dest).Action + " · " + aim.Name
 		}
 		row.Label = "Go to " + row.Objective
-		if p.Bakery != nil && t.active && !t.ready {
+		if flexible && t.active && !t.ready {
 			row.Label = row.Objective
 		}
 		row.Action = "use:" + dest
 		row.Ready = t.ready
 		if t.ready {
-			if p.Bakery != nil {
+			if flexible {
 				row.Description = p.Ready
 			}
 			row.TurnIn = p.Host
@@ -553,6 +556,8 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		if len(names) > 0 {
 			if p.Bakery != nil {
 				row.Description = "Delivered to " + strings.Join(names, ", ") + "\n" + row.Description
+			} else if flexible {
+				row.Description = "Completed · " + strings.Join(names, ", ") + "\n" + row.Description
 			} else {
 				row.Description += "  •  " + strings.Join(names, ", ")
 			}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Nearby flowers and trees
+
+Mira can [start at Dawn petal](proofs/expedition-local-1unoYKm5/mira-local.webp), [choose a stroke](proofs/expedition-local-1unoYKm5/mira-choice.webp) and [collect pollen](proofs/expedition-local-1unoYKm5/mira-collect.webp) before the tracker [suggests Sunset](proofs/expedition-local-1unoYKm5/mira-resume.webp). Her [journal](proofs/expedition-local-1unoYKm5/mira-journal.webp) records Dawn. Oren can [water the hazel mother first](proofs/expedition-local-1unoYKm5/oren-local.webp), [refill there](proofs/expedition-local-1unoYKm5/oren-choice.webp) and [continue to the alder](proofs/expedition-local-1unoYKm5/oren-resume.webp). His [journal](proofs/expedition-local-1unoYKm5/oren-journal.webp) records the awakened tree.
+
+Verified in headless Chrome with isolated saves staged at the third stop. Run `node client/e2e/expedition-council.mjs 21263 mira --local-stop --keyboard` and repeat with oren. From server, `go test ./cmd/mill_preview -run '^Test(LocalDetourAction|BakeryIslandOrder|Detour|FirstQuestOrientation)' -v -count=1` passed.
+
 ## December 17 · Out-of-order bread deliveries
 
 When you arrive with bread at an island that still needs it, the tracker offers the local delivery even if the suggested route pointed elsewhere. The handoff names the island and reports the total delivered. During preparation the round counter keeps the island total separate from the wheat count. The journal names the served islands before the instructions and replaces the recipe with Kit’s return message after the last basket.

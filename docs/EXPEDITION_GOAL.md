@@ -148,6 +148,7 @@ it complete.
 - [x] Check [homeland training previews](EXPEDITION_PROGRESS.md#december-16--homeland-training-previews) against personal and company payments at Kit and Bren.
 - [x] Verify first [homecoming rewards](EXPEDITION_PROGRESS.md#december-16--first-homecoming) on all 38 founder routes and [champion loot](EXPEDITION_PROGRESS.md#december-16--champion-pouches-after-reinforcements) across all nine contract regions.
 - [x] Show the exact heirloom and stat changes at [homecoming](EXPEDITION_PROGRESS.md#december-16--return-to-camp), keep Escape reversible and let the first movement input work on return.
+- [x] Track [nearby flowers and trees](EXPEDITION_PROGRESS.md#december-17--nearby-flowers-and-trees) through pollen collection and refilling, including visits out of order.
 - [x] Track [out-of-order bread deliveries](EXPEDITION_PROGRESS.md#december-17--out-of-order-bread-deliveries) at the island the player chose and keep delivery progress visible during preparation.
 - [x] Make [Kit’s bakery directions](EXPEDITION_PROGRESS.md#december-17--kits-bakery-directions) follow the work and verify the first three cuts in Chrome.
 - [x] Give [starter quest markers](EXPEDITION_PROGRESS.md#december-17--starter-quest-markers) a separate click target and distinct offer, progress and turn-in states.

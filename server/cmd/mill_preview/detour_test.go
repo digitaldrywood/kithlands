@@ -1191,6 +1191,49 @@ func brushReply(t *testing.T, d storyDef, n int, card *councilCard) string {
 	return "reply:" + card.Replies[stop.Brush.Correct].ID
 }
 
+func startThirdStop(t *testing.T, id string) *fieldSession {
+	t.Helper()
+	f := fresh(t)
+	f.storyAction("story:" + id)
+	host := f.place(stopID(id, 0))
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.reply("reply:detour:" + id + ":accept")
+	f.warp(f.place(stopID(id, 3)).point.add(point{-1, .7}))
+	return f
+}
+
+func TestLocalDetourAction(t *testing.T) {
+	for _, id := range []string{"mira", "oren"} {
+		t.Run(id, func(t *testing.T) {
+			f := startThirdStop(t, id)
+			d := f.story(id)
+			site := f.place(stopID(id, 3))
+			verify := func() {
+				t.Helper()
+				frame := f.frame(false)
+				q := frame.Quests[0]
+				option, ok := f.detourOption(site)
+				if !ok || frame.Detour.Destination != site.ID || q.Action != "use:"+site.ID || q.Objective != option.Label+" · "+site.Name {
+					t.Fatalf("at %s got %q for %s, wanted %q", site.Name, q.Objective, frame.Detour.Destination, option.Label)
+				}
+			}
+			verify()
+			f.visitDetour(site)
+			verify()
+			if id == "mira" {
+				f.reply(brushReply(t, d, 3, f.conversation()))
+				verify()
+			}
+			f.visitDetour(site)
+			view := f.frame(false)
+			if view.Detour.Destination != stopID(id, 1) || view.Detour.Lit != 4 || !strings.Contains(view.Quests[0].Description, site.Name) {
+				t.Fatal("served stop stayed selected or disappeared from record", view.Detour)
+			}
+		})
+	}
+}
+
 func TestDetourUnfinishedBlooms(t *testing.T) {
 	f := fresh(t)
 	f.storyAction("story:mira")

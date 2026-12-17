@@ -17,6 +17,7 @@ const hero = process.argv[3] ?? "rook";
 const benched = process.argv.includes("--benched");
 const reward = process.argv.includes("--reward");
 const patrol = process.argv.includes("--patrol");
+const localStop = process.argv.includes("--local-stop");
 const firstOffer = process.argv.includes("--first-offer");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
@@ -35,6 +36,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_HERO: hero,
     KITHLANDS_COUNCIL_BENCHED: benched ? "1" : "0",
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
+    KITHLANDS_COUNCIL_LOCAL: localStop ? "1" : "0",
     KITHLANDS_COUNCIL_FIRST: firstOffer ? "1" : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
@@ -115,6 +117,42 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (localStop) {
+    const id = "detour_" + hero + "_3";
+    const here = await frame((f) => f.nearby?.some((o) => o.id === id));
+    assert.equal(here.detour.destination, id);
+    const option = here.nearby.find((o) => o.id === id);
+    assert(here.quests[0].objective.startsWith(option.label));
+    await shot("local");
+    const working = frame((f) =>
+      hero === "mira" ? f.council?.brush : f.detour?.lit === 4,
+    );
+    await press("f");
+    const next = await working;
+    assert.equal(next.detour.destination, id);
+    await shot("choice");
+    if (hero === "mira") {
+      const brushed = frame((f) => f.detour?.work?.includes("Collect pollen"));
+      await press("3");
+      await brushed;
+      await shot("collect");
+    } else {
+      assert(!next.detour.cargo);
+    }
+    const resume = frame(
+      (f) =>
+        f.detour?.lit === 4 && f.detour.destination === "detour_" + hero + "_1",
+    );
+    await press("f");
+    const result = await resume;
+    if (hero === "oren") assert.equal(result.detour.cargo, hero);
+    assert.equal(result.quests[0].progress, "1 / 3");
+    await shot("resume");
+    await press("j");
+    await shot("journal");
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (firstOffer) {
     await frame((f) => f.first_steps);
     await shot("before");
