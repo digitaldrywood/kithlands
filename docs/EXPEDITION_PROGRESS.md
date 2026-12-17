@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Hooves at the crest
+
+[Mount contact on inclines](proofs/expedition-crest-Y0Uebt7c/README.md) follows each foot across the start and end of a grade. The largest center marker gap fell from 77.93 mm to 0.01 mm in 7,706 samples. Headless Godot jump tests passed. A fresh import for build 21079 crashed at the start of asset import. Build 21080 reused the preceding import cache and passed 46 scene checks and the Chrome purchase, ride, strafe, jump and restart test. The import crash remains unexplained.
+
 ## December 16 · Mounted strafing and reverse travel
 
 [The bay’s sidestep](proofs/expedition-sidestep-vug2dM4D/README.md) shows how the feet follow sideways movement. Peak planted drift across 27 steady travel checks fell from 9.4328 to 0.0052 m/s. The preview uses the same forward axis as the field. Headless jump tests, the 46 packed scenes and Chrome riding checks passed. Abrupt turns, uneven ground and sideways landings remain open.

@@ -6,7 +6,7 @@ var failed := false
 
 
 class DockEdge:
-	extends RefCounted
+	extends "res://field_footing.gd"
 
 	func sample(at: Vector3) -> float:
 		return .039 * smoothstep(-.3, .3, at.z)
@@ -136,8 +136,8 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		saddle.rotation.y = angle
 		saddle.advance(.016, Vector3.ZERO)
 		for leg in saddle._legs:
-			var ankle: Vector3 = leg.foot.global_position
-			var error := ankle.y - float(leg.rest.y) - deck.sample(ankle)
+			var sole: Vector3 = leg.foot.to_global(leg.contact - leg.rest)
+			var error := sole.y - deck.sample(sole)
 			check(absf(error) < .001, model + " missed the dock by " + str(error))
 	saddle.rotation.y = 0.
 	saddle.position.y = 0.
@@ -153,6 +153,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 			_turn(model, rate)
 	for rate in [30, 60, 120]:
 		_balance(actor, model, rate)
+	_mount_grade(actor, model, profile.style, soles)
 	actor.set_mount("")
 	actor._process(.016)
 	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
@@ -199,6 +200,49 @@ func _balance(actor: ACTOR, model: String, rate: int) -> void:
 
 func _span(bounds: Vector2, value: float) -> Vector2:
 	return Vector2(minf(bounds.x, value), maxf(bounds.y, value))
+
+
+func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary) -> void:
+	var field := preload("res://field_footing.gd").new()
+	var grade := preload("res://homeland_grade.gd").new(origin, Vector2(-210., 0.))
+	field.grades.append(grade)
+	var axis := grade.gradient.normalized()
+	var saddle = actor.mount
+	var start := actor.transform
+	var peak := 0.
+	var count := 0
+	var rim := 0.
+	actor.ground = field
+	saddle.ground = field
+	for angle in [0., PI, PI * .25, PI * .5]:
+		actor.rotation.y = atan2(axis.x, axis.y) + angle
+		var direction := actor.basis.inverse() * Vector3(axis.x, 0., axis.y)
+		for edge in [grade.offset, grade.offset + grade.rise]:
+			for frame in range(-45, 46):
+				var p: Vector2 = grade.center + axis * (edge / grade.gradient.length() + frame * .05)
+				actor.position = Vector3(p.x, grade.height(p), p.y)
+				actor._slope()
+				var up := actor.shadow.basis.z.cross(actor.shadow.basis.x).normalized()
+				saddle.basis = Basis(Quaternion(Vector3.UP, up))
+				saddle.advance(1. / 60., direction * .05)
+				for leg in saddle._legs:
+					if absf(leg.contact.y) > .00001:
+						continue
+					var sole: Vector3 = leg.foot.to_global(soles[leg])
+					peak = maxf(peak, absf(sole.y - field.height(sole)))
+					for end in [-.075, .075]:
+						var point: Vector3 = sole + leg.foot.global_basis.z * end
+						rim = maxf(rim, absf(point.y - field.height(point)))
+					count += 1
+	var label := "%s grade %d contacts, error %.2f mm, rim %.2f mm" % [model, count, peak * 1000., rim * 1000.]
+	print(label)
+	check(count > 600 and peak < .002 and rim < .008, label)
+	actor.transform = start
+	actor.shadow.basis = Basis.IDENTITY
+	actor.ring.basis = Basis.IDENTITY
+	saddle.basis = Basis.IDENTITY
+	actor.ground = null
+	saddle.ground = null
 
 
 func _directional(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:

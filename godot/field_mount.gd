@@ -19,8 +19,15 @@ const GAITS := {
 const HOOVES := [&"hoof0", &"hoof1", &"hoof2", &"hoof3"]
 const PATCH := """
 shader_type spatial;
-render_mode blend_mix, unshaded, depth_draw_never, cull_disabled;
+render_mode blend_mix, unshaded, depth_draw_never, cull_disabled, world_vertex_coords;
 uniform float lift;
+uniform vec4 shelf;
+uniform float deck;
+void vertex(){
+	if (shelf.w > 0.0) {
+		VERTEX.y = clamp(dot(VERTEX.xz, shelf.xy) + shelf.z, 0.0, shelf.w) + deck + .041;
+	}
+}
 uniform vec3 hoof0;
 uniform vec3 hoof1;
 uniform vec3 hoof2;
@@ -105,7 +112,7 @@ class Leg:
 		upper = atan2(-shin.position.z, -shin.position.y)
 		lower = atan2(-foot.position.z, -foot.position.y)
 
-	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D) -> void:
+	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
 		var step := fposmod(cycle - start * mount._spacing_scale, 1.)
 		var stance := .29
 		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
@@ -137,12 +144,24 @@ class Leg:
 			tuck *= blend
 			goal = goal.lerp(rest + target, blend)
 			flex *= 1. - blend
-		contact = goal + Vector3(0., -rest.y, .063)
+		var sole := Vector3(0., -rest.y, .063)
+		contact = goal + sole
+		var tilt := Basis.IDENTITY
 		if mount.ground:
 			var weight_on_ground := 1. - smoothstep(.01, .19, contact.y)
 			if weight_on_ground > 0.:
-				var deck: float = mount.ground.sample(mount.to_global(goal))
-				goal.y += (deck - mount.position.y) * weight_on_ground
+				var base_point := mount.to_global(Vector3(contact.x, 0., contact.z))
+				var surface: float = mount.ground.height(base_point) + mount.ground.sample(base_point)
+				var local := mount.global_basis.transposed()
+				goal += local.y * (surface - base_point.y) * weight_on_ground
+				if incline:
+					var center := Vector2(base_point.x, base_point.z)
+					var axis: Vector2 = incline.gradient.normalized()
+					var slope: float = (incline.height(center + axis * .075) - incline.height(center - axis * .075)) / .15
+					var normal := Vector3(-axis.x * slope, 1., -axis.y * slope).normalized()
+					var up := Vector3.UP.lerp(local * normal, weight_on_ground).normalized()
+					tilt = Basis(Quaternion(Vector3.UP, up))
+					goal += sole - tilt * sole
 		var swivel := 0.
 		hip.position = socket
 		if not fore:
@@ -168,7 +187,7 @@ class Leg:
 		thigh.basis = Basis(Vector3.RIGHT, -swivel) * body.basis.transposed() * plane * Basis(Vector3.RIGHT, angle - upper)
 		shin.rotation.x = calf - lower - (angle - upper)
 		var toe := (1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y)
-		foot.basis = Basis(Vector3.RIGHT, lower - calf) * plane.transposed() * Basis(Vector3.RIGHT, toe)
+		foot.basis = Basis(Vector3.RIGHT, lower - calf) * plane.transposed() * tilt * Basis(Vector3.RIGHT, toe)
 
 
 func setup(model: String) -> bool:
@@ -223,6 +242,8 @@ func setup(model: String) -> bool:
 	var patch := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1.78, 3.25)
+	plane.subdivide_width = 7
+	plane.subdivide_depth = 15
 	patch.mesh = plane
 	patch.position.y = .041
 	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -237,6 +258,10 @@ func setup(model: String) -> bool:
 func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	if not _barrel:
 		return
+	var incline: RefCounted = ground.grade(global_position) if ground else null
+	_shade.set_shader_parameter(&"shelf", incline.parameters() if incline else Vector4.ZERO)
+	if incline:
+		_shade.set_shader_parameter(&"deck", position.y)
 	_time += dt
 	var distance := Vector2(travel.x, travel.z).length()
 	var speed := distance / maxf(dt, .001)
@@ -274,7 +299,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	rider_balance = Vector3(.124 * _pace * _direction.z - .74 * _barrel.rotation.x + flex, -.32 * turn_lean, .65 * turn_lean)
 	for i in _legs.size():
 		var leg := _legs[i]
-		leg.pose(_barrel.transform, _cycle, _weight, leap, stride, _direction, self)
+		leg.pose(_barrel.transform, _cycle, _weight, leap, stride, _direction, self, incline)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + .11 * air
 	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait
