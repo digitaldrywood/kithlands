@@ -1,5 +1,23 @@
 # Expedition production ledger
 
+## December 17 · Both starter rewards
+
+From server, `go test ./cmd/mill_preview -run '^TestDetour(Campaign|Founders)$' -count=1 -v` passed 18 fresh reward routes and 38 founder career runs. Each reward route walks the errand, reloads during the work, reopens the conversation after a second reload at the host, chooses one item and reloads after payment. Repeating the reply must leave gear, materials, XP, gold and the stored receipt unchanged. The 38 career runs check the first choice with the mid-quest reload.
+
+These are the current level-one offers. Each includes two units of the listed material and one choice of gear. The earlier measured routes below used different rewards and fewer conversations. The server driver exercises gameplay actions and saves. It does not verify how the choice reads on screen.
+
+| Quest | XP | Gold | Material | Gear choices |
+| --- | ---: | ---: | --- | --- |
+| The last bread boat | 24 | 22 | Trout | Hands or feet |
+| Breath of the caldera | 18 | 18 | Amber | Wrists or shoulders |
+| A garden after dark | 20 | 16 | Blossom | Waist or hands |
+| Under the counting house | 15 | 15 | Silver | Head or wrists |
+| The wind census | 16 | 16 | Fern | Feet or shoulders |
+| Names in the glass | 19 | 20 | Reed | Hands or waist |
+| The second sunrise | 18 | 18 | Crystal | Shoulders or head |
+| A gift for the sleepers | 18 | 18 | Honey | Wrists or feet |
+| On both sides of the tide | 16 | 16 | Sage | Waist or head |
+
 ## December 17 · Mounted walking turns
 
 Holding Shift and steering through a corner used to drag the inside foot. Mounts now take shorter steps around the bend, move the free leg around the supporting foot and begin lifting earlier. Releasing the turn opens the stride again.
@@ -1544,7 +1562,7 @@ On codex/old-mill-3d, 615 field tests passed and 20 skipped. After adding checks
 
 [The journal on Mac and Chrome](proofs/expedition-sequence-h0lz0o14/journal.webp) shows Nell’s brake and cage, and Inne’s repeated low note. In each capture a saved attempt resumed at the station, F performed one step and J opened the journal. The first browser pass showed broken arrows. The final pass uses middle dots and fits each clue at 1087 × 843. TestDetourSequenceRecord reloads both attempts, checks the journal and host, then breaks the sequence and verifies the record clears.
 
-TestDetourCampaign took each local errand from acceptance through one reload and a return to the host. TestDetourFounders repeated the routes across all 38 race and class choices. These times count 100 ms server ticks on a known route, excluding reading and puzzle solving. Inputs include movement commands. Base XP and gold exclude equipment, materials and seeds.
+For current payouts see [both starter rewards](#december-17--both-starter-rewards). TestDetourCampaign took each local errand from acceptance through one reload and a return to the host. TestDetourFounders repeated the routes across all 38 race and class choices. These times count 100 ms server ticks on a known route, excluding reading and puzzle solving. Inputs include movement commands. Base XP and gold exclude equipment, materials and seeds.
 
 | Errand | Seconds | Inputs | Metres | XP | Gold |
 | --- | ---: | ---: | ---: | ---: | ---: |

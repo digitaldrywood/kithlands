@@ -60,11 +60,16 @@ func puzzleStation(t *testing.T, d storyDef, v fieldFrame) string {
 // a new character with no advanced skills, currency or party.
 func TestDetourCampaign(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
-		t.Run(d.ID, func(t *testing.T) {
-			c := campaign{t: t, f: fresh(t), low: 100}
-			c.tick("story:" + d.ID)
-			runErrand(t, testGame(t), d, &c)
-		})
+		if len(d.Detour.Rewards) != 2 {
+			t.Fatal("expected two prizes for", d.ID)
+		}
+		for _, prize := range d.Detour.Rewards {
+			t.Run(d.ID+"/"+prize.Slot, func(t *testing.T) {
+				c := campaign{t: t, f: fresh(t), low: 100}
+				c.tick("story:" + d.ID)
+				runErrand(t, testGame(t), d, &c, prize.Slot)
+			})
+		}
 	}
 }
 
@@ -83,13 +88,13 @@ func TestDetourFounders(t *testing.T) {
 				if c.v.Creating || c.v.Level != 1 || f.hero(hero.ID).ClassID != path {
 					t.Fatal("incorrect starting career", c.v.Message)
 				}
-				runErrand(t, g, f.story(hero.ID), &c)
+				runErrand(t, g, f.story(hero.ID), &c, "")
 			})
 		}
 	}
 }
 
-func runErrand(t *testing.T, g *game, d storyDef, c *campaign) {
+func runErrand(t *testing.T, g *game, d storyDef, c *campaign, slot string) {
 	t.Helper()
 	key := detourID(d.ID)
 	host := c.f.place(stopID(d.ID, 0))
@@ -97,7 +102,25 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign) {
 	if c.f.Marks[key] != 0 {
 		t.Fatal("remote visit accepted")
 	}
+	reload := func() {
+		t.Helper()
+		s := filepath.Join(t.TempDir(), "checkpoint.json")
+		if err := c.f.save(s); err != nil {
+			t.Fatal(err)
+		}
+		old := c.f.trail(d)
+		var err error
+		c.f, err = g.newField(fieldShared, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := c.f.trail(d); got != old {
+			t.Fatalf("reload %+v -> %+v", old, got)
+		}
+		c.v = c.f.frame(false)
+	}
 	reloaded := false
+	paidOnce := false
 	for range 240 {
 		if c.v.Detour == nil {
 			t.Fatal("lost mission", c.v.Message)
@@ -114,30 +137,39 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign) {
 			continue
 		}
 		if !reloaded && c.f.trail(d).count > 0 {
-			s := filepath.Join(t.TempDir(), "checkpoint.json")
-			if err := c.f.save(s); err != nil {
-				t.Fatal(err)
-			}
-			old := c.f.trail(d)
-			var err error
-			c.f, err = g.newField(fieldShared, s)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := c.f.trail(d); got != old {
-				t.Fatalf("reload %+v -> %+v", old, got)
-			}
+			reload()
 			reloaded = true
 		}
 		if card := c.f.conversation(); card != nil && card.Quest == d.Detour.Name && len(card.Replies) > 0 && !strings.HasSuffix(card.Replies[0].ID, ":hint") {
-			xp, gold := c.f.Progress.XP, c.f.Gold
-			c.turn("reply:" + card.Replies[0].ID)
-			if card.Errand != nil && card.Errand.Status == "ready" {
-				paid := c.f.PaidQuests[key]
-				if paid.Gold != card.Errand.Gold || paid.XP != card.Errand.XP || c.f.Gold-gold != paid.Gold || c.f.Progress.XP-xp != paid.XP {
-					t.Fatalf("offered %+v, recorded %+v, received %d XP and %d gold", card.Errand, paid, c.f.Progress.XP-xp, c.f.Gold-gold)
+			if card.Errand == nil || card.Errand.Status != "ready" {
+				c.turn("reply:" + card.Replies[0].ID)
+				continue
+			}
+			if paidOnce {
+				t.Fatal("host offered another payout")
+			}
+			reopen := func(status string) *councilCard {
+				t.Helper()
+				reload()
+				if !c.f.near(c.f.place(host.ID)) {
+					t.Fatal("lost host on reload", host.ID)
+				}
+				c.turn("use:" + host.ID)
+				got := c.f.conversation()
+				if got == nil || got.Quest != d.Detour.Name || got.Errand == nil || got.Errand.Status != status {
+					t.Fatalf("expected %s on return, got %+v", status, got)
+				}
+				return got
+			}
+			if slot != "" {
+				offer := card.Errand
+				card = reopen("ready")
+				if card.Errand.XP != offer.XP || card.Errand.Gold != offer.Gold || !slices.Equal(card.Errand.Choices, offer.Choices) {
+					t.Fatal("reward offer changed on reload")
 				}
 			}
+			payErrand(t, c, d, card, slot, reopen)
+			paidOnce = true
 		} else if card != nil && card.Brush {
 			c.turn(brushReply(t, d, c.f.trail(d).next, card))
 		} else if site := c.f.place(puzzleStation(t, d, c.v)); !c.f.near(site) {
@@ -146,7 +178,7 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign) {
 			c.turn("use:" + site.ID)
 		}
 	}
-	if !reloaded || !c.v.Detour.Complete || c.f.Chapters[d.ID] != 0 || c.v.Pinned == key {
+	if !reloaded || !paidOnce || c.v.Detour == nil || !c.v.Detour.Complete || c.f.Chapters[d.ID] != 0 || c.v.Pinned == key {
 		t.Fatalf("blocked %+v by %v after %d ticks %s, quest %+v", c.f.trail(d), c.f.anchor(), c.ticks, c.v.Message, c.v.Quests[0])
 	}
 	gold := c.f.Gold
@@ -155,6 +187,46 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign) {
 		t.Fatal("bad reward", gold, d.Detour.Item)
 	}
 	t.Logf("%s completed in %d ticks, %d actions, %.1fm", d.Detour.Name, c.ticks, c.actions, c.walked)
+}
+
+func payErrand(t *testing.T, c *campaign, d storyDef, card *councilCard, slot string, reopen func(string) *councilCard) {
+	t.Helper()
+	key := detourID(d.ID)
+	offer := card.Errand
+	i := 0
+	if slot != "" {
+		i = slices.IndexFunc(offer.Choices, func(choice errandChoice) bool { return choice.ID == slot })
+	}
+	if i < 0 || i >= len(offer.Choices) || i >= len(card.Replies) {
+		t.Fatal("missing quest prize", slot)
+	}
+	choice := offer.Choices[i]
+	action := "reply:" + card.Replies[i].ID
+	xp, gold := c.f.Progress.XP, c.f.Gold
+	gear, goods := len(c.f.Equipment), c.f.count(d.Detour.Item)
+	c.turn(action)
+	paid := c.f.PaidQuests[key]
+	check := func() {
+		t.Helper()
+		if paid.Name != d.Detour.Name || paid.Gold != offer.Gold || paid.XP != offer.XP || c.f.PaidQuests[key] != paid || c.f.Gold-gold != paid.Gold || c.f.Progress.XP-xp != paid.XP {
+			t.Fatalf("offered %+v, recorded %+v, received %d XP and %d gold", offer, paid, c.f.Progress.XP-xp, c.f.Gold-gold)
+		}
+		if c.f.count(d.Detour.Item) != goods+2 || len(c.f.Equipment) != gear+1 || !slices.ContainsFunc(c.f.Equipment, func(item fieldItem) bool {
+			return item.ID == "gear-"+key && item.Slot == choice.ID && item.Name == choice.Name
+		}) {
+			t.Fatal("missing or duplicated materials or gear", choice.Name)
+		}
+	}
+	check()
+	if slot != "" {
+		done := reopen("done")
+		if done.Errand.Received != choice.Name || len(done.Replies) != 0 {
+			t.Fatal("wrong prize on return", done.Errand)
+		}
+		check()
+		c.turn(action)
+		check()
+	}
 }
 
 // Also cover the unchosen survey branches and the return trip from each
