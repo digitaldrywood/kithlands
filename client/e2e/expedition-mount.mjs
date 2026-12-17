@@ -284,6 +284,31 @@ try {
   }
   if (sideJump || process.argv.includes("--strafe"))
     await rideKeys("strafe", ["q", "e"]);
+  if (process.argv.includes("--walk-jump")) {
+    const before = await frame((f) => f.mount.riding);
+    const origin = before.party[before.leader];
+    await page.keyboard.down("Shift");
+    await page.keyboard.down("e");
+    try {
+      await page.waitForRequest((request) => {
+        if (!request.url().includes("/step?")) return false;
+        const { dx, dz } = request.postDataJSON();
+        return Math.abs(Math.hypot(dx, dz) - 0.22) < 0.001;
+      });
+      await shot("sidestep", 450);
+      await page.keyboard.press("Space");
+      await shot("walk-rise", 350);
+      await shot("walk-reach", 220);
+      await shot("walk-recover", 230);
+      await shot("walk-resume", 240);
+      const after = await frame((f) => f.mount.riding);
+      const at = after.party[after.leader];
+      assert(Math.hypot(at.x - origin.x, at.z - origin.z) > 1);
+    } finally {
+      await page.keyboard.up("e");
+      await page.keyboard.up("Shift");
+    }
+  }
   const road = await frame((f) => f.mount.riding);
   const start = road.party[road.leader];
   await page.mouse.down();

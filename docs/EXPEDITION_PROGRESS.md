@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 17 · Landing into a sidestep
+
+Narrow mounts make room for their feet when landing sideways at a walk or changing gait. They keep planted feet anchored over a longer step and ease the hind foot through the middle of a long return swing. The jump arc and travel speed are unchanged.
+
+The [contact measurements](proofs/expedition-walk-landing-jkLf7KCJ/landings.csv) compare the mount code in 1dbdc2df with the revision. Each of 189 rows reports the worst result over eight directions, covering nine mounts at seven speeds and 30, 60 and 120 Hz. Minimum separation between paired sole points increased from 0.002 to 0.167 m. Peak planted slide fell from 0.6733 to 0.012 m/s and peak foot speed fell from 33.86 to 15.85 m/s. These are point measurements. They do not prove that every mesh clears every other mesh.
+
+Read each row as two successive pairs, original on the left and revised on the right. In Chrome compare the [bay from the front](proofs/expedition-walk-landing-jkLf7KCJ/study-0.webp), [drake](proofs/expedition-walk-landing-jkLf7KCJ/study-6.webp) and [bay from behind](proofs/expedition-walk-landing-jkLf7KCJ/study-12.webp) from 0.10 to 0.43 seconds after touchdown at 2.5 m/s. The [production browser run](proofs/expedition-walk-landing-jkLf7KCJ/ride.webp) uses Shift, E and Space and remounts after a save reload.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd"` for the full suite including turns between landing groups. Append `-- --walk-landings` for the seven speeds alone. The full run and `node client/e2e/expedition-mount.mjs 21253 --walk-jump` passed. Native visual comparison remains open.
+
 ## December 17 · Retrying the Archivist
 
 From server, `KITHLANDS_PILGRIMAGE=7331/profiles,7331/profiles-only KITHLANDS_PILGRIMAGE_LOOT=auto go test ./cmd/mill_preview -timeout 60m -run '^TestPilgrimage$' -v -count=1` compared [two fresh campaigns](proofs/expedition-7331-fka300lT/profiles.txt). The active player completed 384 encounters with no knockdowns. The basic attack run failed at encounter 245 against the Undertow Archivist. That driver expects a clear on the first attempt. The two runs arrived with different combat histories.

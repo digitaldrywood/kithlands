@@ -72,7 +72,9 @@ func _run() -> void:
 		if "--walk-only" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
-	if "--walk-turns" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+	var walking_landings := "--walk-landings" in OS.get_cmdline_user_args()
+	var walking_turns := "--walk-turns" in OS.get_cmdline_user_args()
+	if walking_landings or walking_turns or OS.get_cmdline_user_args().is_empty():
 		for card in CAREERS.roster():
 			var model: String = economy.mounts[card.id].model
 			var rider := ACTOR.new()
@@ -84,11 +86,16 @@ func _run() -> void:
 			var soles := {}
 			for leg in rider.mount._legs:
 				soles[leg] = leg.contact - leg.rest
+			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
 			for rate in [30, 60, 120]:
-				for speed in [1.4674, 2.5]:
-					_bend_contact(rider, model, rate, soles, speed)
+				if not walking_landings:
+					for speed in [1.4674, 2.5]:
+						_bend_contact(rider, model, rate, soles, speed)
+				if not walking_turns:
+					for speed in [.72, 1.4674, 2., 2.25, 2.5, 2.75, 2.9]:
+						_moving_landing(rider, profile, model, rate, soles, speed)
 			rider.free()
-		if "--walk-turns" in OS.get_cmdline_user_args():
+		if walking_landings or walking_turns:
 			quit(int(failed))
 			return
 	if "--conversation-only" in OS.get_cmdline_user_args():
@@ -797,7 +804,7 @@ func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary
 	saddle.ground = null
 
 
-func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:
+func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary, pace := 0.) -> void:
 	var dt := 1. / rate
 	var saddle = actor.mount
 	var start := actor.transform
@@ -806,14 +813,14 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 	var clearance := INF
 	for i in 8:
 		var axis := Vector3.BACK.rotated(Vector3.UP, i * PI / 4.)
-		var travel := axis * (3.4 if axis.z < -.1 else 6.67) * dt
+		var travel := axis * (pace if pace > 0. else (3.4 if axis.z < -.1 else 6.67)) * dt
 		var arc := preload("res://field_jump.gd").new(profile, false)
 		arc.saddle()
 		var last := {}
 		var planted := {}
 		var front := INF
 		var rear := INF
-		for tick in range(-rate, ceili(arc._duration * rate) + rate / 3):
+		for tick in range(-rate, ceili(arc._duration * rate) + (rate if pace > 0. else rate / 3)):
 			var jumping := tick >= 0 and tick * dt < arc._duration and arc.advance(dt)
 			actor.position += actor.basis * travel
 			saddle.advance(dt, travel, arc if jumping else null)
@@ -838,10 +845,11 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 						planted[leg] = true
 				last[leg] = {"sole":sole, "toe":toe, "down":down}
 			for pair in 2:
-				clearance = minf(clearance, feet[pair].distance_to(feet[pair + 2]))
-		check(planted.size() == 4 and rear - front > .055 and rear - front < .22, model + " landing order " + str(axis))
+				var separation: float = feet[pair].distance_to(feet[pair + 2])
+				clearance = minf(clearance, separation)
+		check(planted.size() == 4 and rear - front > .055 and rear - front < .22, "%s %.2f %d Hz landing order %s planted %d gap %.3f" % [model, pace, rate, axis, planted.size(), rear - front])
 	actor.transform = start
-	var label := "%s %d Hz landing slide %.4f m/s, peak %.2f m/s, spacing %.3f m" % [model, rate, slide, speed, clearance]
+	var label := "%s %d Hz landing slide %.4f m/s, peak %.2f m/s, spacing %.3f m, pace %.4f" % [model, rate, slide, speed, clearance, pace]
 	print(label)
 	check(slide < .08 and speed < 21. and clearance > .14, label)
 

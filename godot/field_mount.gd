@@ -219,6 +219,8 @@ class Leg:
 		if point.y > .0001:
 			planted = false
 			var grip := 1. - smoothstep(0., 1., recovery)
+			if correction.z < -.25 and mount._walk > 0.:
+				grip -= .12 * mount._walk * smoothstep(.25, .45, -correction.z) * sin(TAU * recovery) * sin(PI * recovery)
 			yaw = lead + twist * grip
 			target += correction * grip
 		if mount._walk > .5 and not planted:
@@ -242,7 +244,7 @@ class Leg:
 		yaw = clampf(angle_difference(mount._bearing, heading), -swivel, swivel)
 		twist = yaw - lead
 		local.y = target.y
-		correction = (local - target).limit_length(.32 + .13 * walk)
+		correction = (local - target).limit_length(.32 + .16 * walk)
 		return target + correction
 
 	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
@@ -258,8 +260,10 @@ class Leg:
 		var curl := flex * flex * (.33 if fore else .25) * limb_scale * (1. - .59 * walk)
 		var lateral := absf(direction.x)
 		var step_offset := direction * reach
+		var spread := lateral * maxf(0., .22 - absf(rest.x)) * walk
+		spread += lateral * clampf(.34 - absf(rest.x), 0., .13) * sin(PI * walk)
 		var widen := .055 * corner
-		step_offset.x += signf(rest.x) * (lateral * .12 + widen)
+		step_offset.x += signf(rest.x) * (lateral * .12 + widen + spread)
 		step_offset.y = curl * (1. - .32 * lateral) + widen * flex * flex
 		var goal := rest + step_offset * weight
 		var tuck := 0.
@@ -275,7 +279,7 @@ class Leg:
 			var recover := smoothstep(.76, 1., leap.flight) if fore else smoothstep(.65, 1. + .084 / leap.airtime, leap.flight)
 			target.z *= lerpf(liftoff * (1. - recover), 1., weight)
 			var landing := smoothstep(.56, .95, leap.flight) * weight
-			target.x += (direction.x * (.31 if fore else .21) + signf(rest.x) * lateral * .09) * landing
+			target.x += (direction.x * (.31 if fore else .21) + signf(rest.x) * (lateral * .09 + spread)) * landing
 			target.z *= 1. - .5 * lateral * landing
 			var reverse := maxf(0., -direction.z)
 			target.z = lerpf(target.z, -.16 if fore else -.12, reverse * landing)
