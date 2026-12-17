@@ -14,6 +14,7 @@ const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
+const reward = process.argv.includes("--reward");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
 const visit = process.argv.includes("--visit");
@@ -29,6 +30,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_HERO: hero,
+    KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
@@ -107,6 +109,36 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (reward) {
+    const card = await open();
+    assert.equal(card.errand.status, "ready");
+    assert.equal(card.errand.choices.length, 2);
+    await shot("rewards");
+    await page.setViewportSize({ width: 844, height: 390 });
+    await shot("wide");
+    const choose = async (key, x, y) => {
+      if (keyboard || hero !== "alden") await press(key);
+      else await page.touchscreen.tap(x, y);
+    };
+    await choose("1", 516, 198);
+    await shot("picked");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot("portrait");
+    await choose("2", 185, 628);
+    await shot("changed");
+    assert.equal(
+      (await frame((f) => f.council)).council.errand.status,
+      "ready",
+    );
+    const paid = frame((f) => f.council?.errand?.status === "done");
+    await choose("Enter", 125, 703);
+    const { council } = await paid;
+    assert.equal(council.errand.received, card.errand.choices[1].name);
+    await shot("paid");
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, council.errand.received);
+    return;
+  }
   if (mounted) {
     const first = await frame((f) => f.mount?.owned);
     const visitor = first.party[first.leader];

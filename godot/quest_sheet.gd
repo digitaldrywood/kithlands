@@ -26,6 +26,11 @@ var lead_buttons: Array[Button] = []
 var reward_buttons: Array[Button] = []
 var picking := false
 var reward_index := -1
+var awaiting_reply := false
+var reward_heading: Label
+var reward_top := 0.
+var stacked_height := 0.
+var split := false
 var hero_level := 1
 var topics: Array = []
 var selected := ""
@@ -175,10 +180,11 @@ func _turn(step: int) -> void:
 			color = Journal.level_color(topic.level, hero_level)
 		row.add_theme_color_override("font_color", color)
 		row.add_theme_color_override("font_disabled_color", color if current else CREAM.darkened(.35))
-		row.disabled = current or topic.status == "done" or accept.disabled
+		row.disabled = current or topic.status == "done" or awaiting_reply
 
 
 func set_pending(value: bool) -> void:
+	awaiting_reply = value
 	accept.disabled = value or (picking and reward_index < 0)
 	for button in lead_buttons:
 		button.disabled = value
@@ -293,6 +299,10 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 		child.free()
 	lead_buttons.clear()
 	reward_buttons.clear()
+	reward_heading = null
+	split = false
+	close.position = Vector2(WIDTH - 63, 24)
+	close.size = Vector2(42, 42)
 	reward_index = -1
 	picking = false
 	rules.clear()
@@ -341,6 +351,9 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 			y = _write(data[detail], y + 4, 17, RUST) + 4
 	y = _section("Rewards collected" if data.status == "done" else "Rewards", y + 8)
 	prize_y = y
+	if data.get("choices"):
+		reward_heading = writing.get_child(-1)
+		reward_top = rules.back()
 	item.visible = not str(data.get("item", "")).is_empty() and data.get("quantity", 0) > 0
 	var rewards := PackedStringArray()
 	if data.get("gold", 0) > 0:
@@ -380,6 +393,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	back.position = Vector2(280 if accept.visible else 146, y)
 	back.size = Vector2(158 if accept.visible else 168, 50)
 	height = y + 72
+	stacked_height = height
 	size = Vector2(WIDTH, height)
 	show()
 	queue_redraw()
@@ -392,10 +406,39 @@ static func page_fit(view: Vector2, touch: bool) -> Vector2:
 	return Vector2(minf((view.x - 2 * inset) / WIDTH, 1.4 if touch else 1.), view.y - 24)
 
 
+func _columns(wide: bool, split_height: float) -> void:
+	if split == wide:
+		return
+	split = wide
+	height = split_height if split else stacked_height
+	size = Vector2(WIDTH * (2 if split else 1), height)
+	close.position = Vector2(size.x - 82, 19) if split else Vector2(WIDTH - 63, 24)
+	close.size = Vector2.ONE * (60 if split else 42)
+	var offset := Vector2(WIDTH, 116 - prize_y) * (1 if split else -1)
+	for i in range(reward_heading.get_index() + 1, writing.get_child_count()):
+		writing.get_child(i).position += offset
+	reward_heading.position = Vector2(WIDTH + MARGIN, 36) if split else Vector2(MARGIN, reward_top + 9)
+	reward_heading.add_theme_color_override("font_color", GOLD if split else RUST)
+	if item.visible:
+		item.position += offset
+	for button in [accept, back]:
+		button.size.y = 60 if split else 50
+		button.position.y = height - (74 if split else 72)
+		button.position.x += offset.x
+	queue_redraw()
+
+
 func layout(view: Vector2, touch: bool) -> void:
 	var fit := page_fit(view, touch)
+	if reward_heading:
+		var split_height := maxf(reward_top + 98, stacked_height - prize_y + 116)
+		var two_columns := minf(minf(fit.x, (view.x - 44) / (2 * WIDTH)), fit.y / split_height)
+		var single := minf(fit.x, fit.y / stacked_height)
+		_columns(view.x > view.y and two_columns > single * 1.16, split_height)
+		if split:
+			fit.x = two_columns
 	scale = Vector2.ONE * minf(fit.x, fit.y / height)
-	var left := (view.x - WIDTH * scale.x) * .5 if view.y > view.x else minf(22, view.x * .025)
+	var left := (view.x - size.x * scale.x) * .5 if view.y > view.x else minf(22, view.x * .025)
 	position = Vector2(left, (view.y - height * scale.y) * .5).round()
 
 
@@ -408,12 +451,16 @@ func _draw() -> void:
 	draw_style_box(edge, Rect2(Vector2.ZERO, size))
 	draw_style_box(_style(Color("512f1c"), GOLD, 12), Rect2(Vector2.ONE * 4, size - Vector2.ONE * 8))
 	draw_style_box(_style(Color("33221b"), Color("9c6636"), 8), Rect2(Vector2.ONE * 9, size - Vector2.ONE * 18))
-	var paper := Rect2(14, 98, WIDTH - 28, height - 186)
+	var paper := Rect2(14, 98, size.x - 28, height - 186)
 	draw_rect(paper, Color("f7e3b4"))
 	draw_texture_rect(grain, paper, false, Color("89552f38"))
 	for i in 14:
 		draw_rect(paper.grow(-i), Color("713515", .16 * (1. - i / 14.)), false, 1.)
+	if split:
+		draw_line(Vector2(WIDTH, 98), Vector2(WIDTH, height - 88), Color("926237"), 2)
 	for y in rules:
+		if split and y == reward_top:
+			continue
 		draw_line(Vector2(MARGIN, y), Vector2(WIDTH - MARGIN, y), Color("926237"), 1)
 		var c := Vector2(WIDTH * .5, y)
 		draw_colored_polygon([c + Vector2(-11, 0), c + Vector2(0, -4), c + Vector2(11, 0), c + Vector2(0, 4)], RUST)
@@ -423,11 +470,11 @@ func _draw() -> void:
 		if point.y:
 			draw_polyline([p + Vector2(-6, -1), p + Vector2(-1, 5), p + Vector2(10, -8)], Color("275537"), 3, true)
 	if item.visible:
-		draw_style_box(_style(INK, Color("ac7231"), 7), Rect2(MARGIN - 2, prize_y - 2, 60, 60))
+		draw_style_box(_style(INK, Color("ac7231"), 7), Rect2(item.position - Vector2.ONE * 4, Vector2.ONE * 60))
 	draw_circle(FACE, 48, INK, true, -1, true)
 	draw_circle(FACE, 45, GOLD, false, 3, true)
 	draw_circle(FACE, 41, Color("bc894b"), false, 2, true)
-	for x in [12., WIDTH - 12.]:
+	for x in [12., size.x - 12.]:
 		for y in [12., 97., height - 88., height - 12.]:
 			var pin := Vector2(x, y)
 			draw_circle(pin, 6, INK, true, -1, true)

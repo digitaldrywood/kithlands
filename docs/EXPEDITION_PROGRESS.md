@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Comparing quest rewards
+
+The nine starter routes used normal movement, objectives and a mid-quest reload in TestCouncilFixture with KITHLANDS_COUNCIL_REWARD=1. Each reached its own host ready for payment. The browser test uses that saved state. With Kit at 844 × 390, [compare the old and new page](proofs/expedition-quest-layout-B2eNYOHw/landscape.webp). The claim button grew from 23 to 45 pixels high. The sheet uses two columns when they enlarge the content by more than 16% in landscape.
+
+Headless Chrome ran `node client/e2e/expedition-council.mjs 21223 alden --reward`. A tap [selected the gloves](proofs/expedition-quest-layout-B2eNYOHw/picked.webp). Rotation kept the selection. [Changing to boots and confirming](proofs/expedition-quest-layout-B2eNYOHw/touch.webp) paid Weirguard Reef sabatons of the Oak. Keyboard input also completed the claim. Headless Godot ran scripts/quest_sheet_test.gd, including topic changes before selection, pending replies, rotation and duplicate input. The web export decoded 46 scenes and 1,620 surfaces. Physical tablet verification remains open.
+
 ## December 17 · Both starter rewards
 
 From server, `go test ./cmd/mill_preview -run '^TestDetour(Campaign|Founders)$' -count=1 -v` passed 18 fresh reward routes and 38 founder career runs. Each reward route walks the errand, reloads during the work, reopens the conversation after a second reload at the host, chooses one item and reloads after payment. Repeating the reply must leave gear, materials, XP, gold and the stored receipt unchanged. The 38 career runs check the first choice with the mid-quest reload.

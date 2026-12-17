@@ -208,6 +208,15 @@ func TestCouncilFixture(t *testing.T) {
 			t.Fatal("cannot visit", id)
 		}
 		f.warp(f.place(d.stepID(-2)).point)
+	} else if os.Getenv("KITHLANDS_COUNCIL_REWARD") == "1" {
+		c := campaign{t: t, f: f, low: 100}
+		c.tick("story:" + id)
+		c.tick("guide:seen")
+		runErrand(t, testGame(t), d, &c, "", true)
+		f = c.f
+		if !f.near(f.place(stopID(id, 0))) || !f.trail(d).ready || f.FirstSteps {
+			t.Fatal("missing starter reward at", id)
+		}
 	} else {
 		if !f.storyAction("story:" + id) {
 			t.Fatal("invalid origin", id)

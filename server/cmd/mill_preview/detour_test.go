@@ -67,7 +67,7 @@ func TestDetourCampaign(t *testing.T) {
 			t.Run(d.ID+"/"+prize.Slot, func(t *testing.T) {
 				c := campaign{t: t, f: fresh(t), low: 100}
 				c.tick("story:" + d.ID)
-				runErrand(t, testGame(t), d, &c, prize.Slot)
+				runErrand(t, testGame(t), d, &c, prize.Slot, false)
 			})
 		}
 	}
@@ -88,13 +88,13 @@ func TestDetourFounders(t *testing.T) {
 				if c.v.Creating || c.v.Level != 1 || f.hero(hero.ID).ClassID != path {
 					t.Fatal("incorrect starting career", c.v.Message)
 				}
-				runErrand(t, g, f.story(hero.ID), &c, "")
+				runErrand(t, g, f.story(hero.ID), &c, "", false)
 			})
 		}
 	}
 }
 
-func runErrand(t *testing.T, g *game, d storyDef, c *campaign, slot string) {
+func runErrand(t *testing.T, g *game, d storyDef, c *campaign, slot string, stopAtReward bool) {
 	t.Helper()
 	key := detourID(d.ID)
 	host := c.f.place(stopID(d.ID, 0))
@@ -144,6 +144,9 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign, slot string) {
 			if card.Errand == nil || card.Errand.Status != "ready" {
 				c.turn("reply:" + card.Replies[0].ID)
 				continue
+			}
+			if stopAtReward {
+				return
 			}
 			if paidOnce {
 				t.Fatal("host offered another payout")

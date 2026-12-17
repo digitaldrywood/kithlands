@@ -142,6 +142,25 @@ func _rewards(council, orders: Array, card: Dictionary) -> void:
 	key.keycode = KEY_2
 	council._input(key)
 	assert(sheet.reward_index == 1 and orders.size() == start)
+	for view in [Vector2(1558, 720), Vector2(1280, 2770), Vector2(844, 390), Vector2(390, 844), Vector2(844, 390)]:
+		sheet.layout(view, true)
+		assert(sheet.reward_index == 1 and sheet.accept.text == "Claim reward 2")
+		assert(sheet.close.get_rect().end.x < sheet.size.x)
+		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
+		assert(sheet.accept.get_rect().end.x < sheet.back.position.x)
+		assert(sheet.accept.position.x == (sheet.WIDTH if sheet.split else 0) + 22)
+		if view.x == 1558:
+			for button in [sheet.close, sheet.accept, sheet.back]:
+				assert(button.size.y * sheet.scale.y * 390 / view.y >= 44.)
+		assert(sheet.reward_buttons[1].get_rect().end.y < sheet.accept.position.y)
+		if view.x > view.y:
+			assert(sheet.reward_buttons[0].position.x > sheet.WIDTH)
+			assert(sheet.accept.size.y * sheet.scale.y >= 32.)
+			assert(sheet.item.position.x > sheet.WIDTH)
+		else:
+			assert(sheet.reward_buttons[0].position.x < sheet.MARGIN)
+			assert(sheet.item.position.x < sheet.WIDTH)
+	council._layout()
 	await _proof("choice")
 	key.keycode = KEY_ENTER
 	council._input(key)
@@ -152,6 +171,22 @@ func _rewards(council, orders: Array, card: Dictionary) -> void:
 	await _click(sheet.reward_buttons[0])
 	await _click(sheet.accept)
 	assert(orders.back() == "reply:detour:alden:complete:feet")
+	council.handle_escape()
+
+	var multiple := card.duplicate(true)
+	multiple.topics = [
+		{"id":"a","name":"A","status":"ready","level":1},
+		{"id":"b","name":"B","status":"offer","level":1}
+	]
+	multiple.selected = "a"
+	council.refresh({"council":multiple})
+	council.show_dialogue()
+	council._process(1.)
+	assert(sheet.accept.disabled and sheet.rows[0].disabled and not sheet.rows[1].disabled)
+	start = orders.size()
+	await _click(sheet.rows[1])
+	assert(orders.size() == start + 1 and orders.back() == "reply:topic:b")
+	assert(sheet.rows[1].disabled and sheet.reward_buttons[0].disabled)
 	council.handle_escape()
 
 	var voyage: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_reckoning.json"))

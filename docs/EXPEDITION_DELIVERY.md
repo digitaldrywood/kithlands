@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Choosing quest gear
+
+Return to the quest giver and press F. Tap a reward or press 1 or 2. The check mark shows your choice. You can [rotate the screen and change your mind](proofs/expedition-quest-layout-B2eNYOHw/touch.webp) before pressing Enter or tapping Claim reward. Farewell leaves the reward with the quest giver.
+
 ## December 17 · Walking in the saddle
 
 Press F4 to ride a mount you own. Hold Shift and W to [walk](proofs/expedition-mounted-walk-cw1Axx11/walk.webp). Keep Shift and W held and tap A or D to [steer through a tight turn](proofs/expedition-walk-turn-3WH35V7C/turns.webp). Release Shift to run. On a touch screen, drag the stick a short distance to walk.
