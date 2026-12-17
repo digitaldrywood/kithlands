@@ -822,6 +822,7 @@ func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast s
 	impact := fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Kind: "hit"}
 	if !heavy {
 		impact.Projectile = f.basicSpec(e.fieldEnemy).Projectile
+		impact.Melee = impact.Projectile == ""
 	}
 	f.events = append(f.events, impact)
 	f.ripple(victim)

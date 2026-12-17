@@ -36,7 +36,7 @@ func TestEnemyBasicReach(t *testing.T) {
 				t.Fatalf("unexpected attack distance %.2fm", d)
 			}
 			if e.Hits != 1 || !slices.ContainsFunc(f.events, func(ev fieldEvent) bool {
-				return ev.Kind == "hit" && ev.Actor == e.ID && ev.Target == "0" && ev.Amount == hp-f.Progress.HP[0] && ev.Projectile == tc.shot
+				return ev.Kind == "hit" && ev.Actor == e.ID && ev.Target == "0" && ev.Amount == hp-f.Progress.HP[0] && ev.Projectile == tc.shot && ev.Melee == (tc.shot == "")
 			}) {
 				t.Fatalf("missing basic hit at %.2fm: %+v", d, f.events)
 			}
@@ -52,11 +52,47 @@ func TestEnemyBasicReach(t *testing.T) {
 				t.Fatal("missing second-attack windup")
 			}
 			f.advanceFoe(0, e.Remaining)
-			if !slices.ContainsFunc(f.events, func(ev fieldEvent) bool { return ev.Kind == "hit" && ev.Projectile == "" }) {
-				t.Fatal("area attack misreported as a projectile", f.events)
+			if !slices.ContainsFunc(f.events, func(ev fieldEvent) bool { return ev.Kind == "hit" && ev.Projectile == "" && !ev.Melee }) {
+				t.Fatal("area attack misreported as a basic attack", f.events)
 			}
 		})
 	}
+}
+
+func TestEnemyVictimSnapshot(t *testing.T) {
+	f, e := profileParty(t)
+	f.transferLeadership(healer)
+	e.Threat[tank] = 50
+	other := &f.Foes[1]
+	other.point, other.Chasing, other.HP = e.point, true, 50
+	other.Threat[striker] = 100
+	check := func(want, second string) {
+		t.Helper()
+		before, next := *e, *other
+		frame := f.frame(false)
+		if *e != before || *other != next || e.Victim != "" || other.Victim != "" {
+			t.Fatal("snapshot changed saved enemy state")
+		}
+		if frame.Enemies[0].Victim != want || frame.Enemies[1].Victim != second {
+			t.Fatalf("victims %q and %q, want %q and %q", frame.Enemies[0].Victim, frame.Enemies[1].Victim, want, second)
+		}
+		if frame.Focus != nil && frame.Focus.Pursued != want {
+			t.Fatal("selected target disagrees with enemy snapshot")
+		}
+	}
+	check("0", "1")
+	f.transferLeadership(striker)
+	check("0", "1")
+	f.Progress.HP[tank] = 0
+	e.Threat[healer] = 100
+	check("2", "1")
+	e.Stun, other.Remaining = 1, 1
+	check("", "")
+	e.Stun, other.Remaining = 0, 0
+	e.Chasing, other.Returning = false, true
+	check("", "")
+	e.Chasing, e.HP = true, 0
+	check("", "")
 }
 
 func TestEnemyShotRequiresSight(t *testing.T) {

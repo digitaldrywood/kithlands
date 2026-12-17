@@ -83,6 +83,17 @@ func (f *fieldSession) attackReach(i int) float64 {
 	}
 }
 
+func (f *fieldSession) enemyVictim(e foeState) string {
+	if !e.Chasing || e.HP <= 0 || e.Returning || e.Remaining > 0 || e.Stun > 0 {
+		return ""
+	}
+	i := f.threatTarget(&e, 0)
+	if i < 0 || i >= f.Progress.Size || f.Progress.HP[i] <= 0 {
+		return ""
+	}
+	return strconv.Itoa(i)
+}
+
 func (f *fieldSession) focusReadout() *focusReadout {
 	e := f.foe(f.Target)
 	if e == nil {
@@ -97,10 +108,7 @@ func (f *fieldSession) focusReadout() *focusReadout {
 	}
 	// Ground casts have committed to a position. A current threat target
 	// would point to the wrong party member after a dodge or taunt.
-	if e.Chasing && e.Remaining <= 0 && e.Stun <= 0 {
-		sample := *e
-		view.Pursued = strconv.Itoa(f.threatTarget(&sample, 0))
-	}
+	view.Pursued = f.enemyVictim(*e)
 	return view
 }
 

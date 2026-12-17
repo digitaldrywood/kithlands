@@ -973,9 +973,11 @@ func receive(data: Dictionary) -> void:
 				else entity.id == data.party[int(data.leader)].id
 			)
 			var focus: Variant = null
-			if hostile and dist < 2.6:
-				focus = hero
-			if not hostile and data.combat:
+			if hostile:
+				focus = Actor.enemy_focus(entity, data.party)
+				if focus == null and not data.combat and dist < 2.6:
+					focus = hero
+			elif data.combat:
 				focus = enemy_focus
 			actors[entity.id].update(entity, selected, dist, focus)
 			if not hostile:
@@ -1290,11 +1292,14 @@ func play_event(hit: Dictionary) -> void:
 		return
 	# Damage, health bars and logs remain on server time. Time the local
 	# reaction and sound to the pose, including every target of one swing.
+	var monster_swing: bool = source and source.hostile and not source.down and hit.get("melee", false) and not target.hostile
+	var hero_swing: bool = source and source.bones and source.bones.has_melee_pose() and target.hostile
 	if (
-		source and source.bones and source.visible and source.bones.has_melee_pose()
-		and target.hostile and hit.amount > 0 and not hit.get("passive", false)
+		(monster_swing or hero_swing) and source.visible and hit.amount > 0 and not hit.get("passive", false)
 		and source.attack == 1. and source.goal.distance_to(target.goal) <= 3.5
 	):
+		if monster_swing:
+			source.strike_at(target.goal)
 		# Bound methods compare equal even with different targets. Each
 		# area hit needs its own one-shot callback.
 		var recipient: int = target.get_instance_id()

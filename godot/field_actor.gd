@@ -41,6 +41,9 @@ var ground: RefCounted
 const PATCH_HEIGHT := .038
 var shadow := MeshInstance3D.new()
 var goal: Vector3
+const LUNGE_PEAK := .69
+const ENEMY_ATTACK_RATE := 2.7
+var _strike_aim := Vector3.INF
 var attack := 0.0
 var recoil := 0.0
 var phase := 0.0
@@ -272,6 +275,29 @@ func _show_phase(stage: int) -> void:
 		piece.visible = piece.get_meta("stage", 1) == stage
 
 
+static func enemy_focus(info: Dictionary, party: Array) -> Variant:
+	if info.get("cast", "") and info.has("aoe_x") and info.has("aoe_z"):
+		return Vector3(info.aoe_x, 0., info.aoe_z)
+	if info.get("status", "") == "Pursuing":
+		return null
+	var victim: String = info.get("victim", "")
+	if victim:
+		for member in party:
+			if member.id == victim and member.hp > 0:
+				return Vector3(member.x, 0., member.z)
+	return null
+
+
+func strike_at(at: Vector3) -> void:
+	_strike_aim = at
+
+
+func _finish_strike() -> void:
+	if _strike_aim.is_finite():
+		_strike_aim = Vector3.INF
+		melee_contact.emit(Vector3.INF)
+
+
 func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> void:
 	_stride.sample()
 	_previous_goal = goal
@@ -291,6 +317,7 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		_pending_heading = Vector3.ZERO
 		motion = 0.
 	if hostile and down:
+		_finish_strike()
 		if _marked:
 			HIDE_KIT.mark(rig, false)
 			_marked = false
@@ -404,6 +431,7 @@ func gesture(event: String, projectile := "") -> void:
 	else:
 		if bones:
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
+		_finish_strike()
 		attack = 1.
 
 
@@ -523,6 +551,7 @@ func _process(dt: float) -> void:
 		if down or not visible or gathering or _charge or not bones.leap.advance(dt):
 			bones.leap = null
 	if not visible:
+		_finish_strike()
 		# Retire a pending impact if a scene transition hides its source.
 		if bones and (attack > 0. or mend_release.has_connections()):
 			attack = 0.
@@ -569,6 +598,8 @@ func _process(dt: float) -> void:
 		bones.charge = _wind
 	# A short step can finish before the hips have turned. Keep the
 	# last walking bearing through arrival, until the pivot catches up.
+	if _strike_aim.is_finite():
+		direction = _strike_aim - position
 	direction.y = 0.
 	var walking := not hostile and not down and not facing_target and not working
 	if walking and direction.length_squared() <= .0009:
@@ -577,7 +608,10 @@ func _process(dt: float) -> void:
 	if direction.length_squared() > .0009 and not down:
 		var facing := atan2(direction.x, direction.z)
 		var target := lerp_angle(rotation.y, facing, 1.0 - exp(-dt * 17))
-		if hostile and kind == "wolf":
+		if _strike_aim.is_finite():
+			var remaining := maxf(attack - LUNGE_PEAK, .0001)
+			rotation.y = lerp_angle(rotation.y, facing, minf(1., dt * ENEMY_ATTACK_RATE / remaining))
+		elif hostile and kind == "wolf":
 			rotation.y = rotate_toward(rotation.y, target, dt * 9.)
 		elif hostile or working or attack > 0.:
 			rotation.y = target
@@ -590,7 +624,7 @@ func _process(dt: float) -> void:
 	phase += dt * (1.0 + 0.33 * motion)
 	if not hostile:
 		bones.career = attire._title
-	var rate: float = 2.7 if hostile else 2.38 * bones.tempo()
+	var rate: float = ENEMY_ATTACK_RATE if hostile else 2.38 * bones.tempo()
 	var previous := attack
 	attack = move_toward(attack, 0, dt * rate)
 	# Accelerate into the action, ease back through recovery. Damage timing
@@ -598,10 +632,12 @@ func _process(dt: float) -> void:
 	recoil = move_toward(recoil, 0.0, dt * 3.9)
 	var flinch := sin(PI * recoil) * recoil
 	if hostile:
-		var hit := smoothstep(0.0, 0.69, attack) * (1.0 - smoothstep(0.69, 1.0, attack))
+		var hit := smoothstep(0.0, LUNGE_PEAK, attack) * (1.0 - smoothstep(LUNGE_PEAK, 1.0, attack))
 		var displacement := (basis.inverse() * travel) / _rest_scale
 		_deferred_pose = _outside_view()
 		_creature.advance(self, displacement, dt, hit, flinch, _deferred_pose)
+		if attack <= LUNGE_PEAK:
+			_finish_strike()
 		return
 	var was_fallen := _loss > 0.
 	_loss = move_toward(_loss, float(down), dt * 1.65)

@@ -82,6 +82,7 @@ func _run() -> void:
 			failed = true
 	actor.free()
 	_ramp_checks()
+	_enemy_contacts()
 	quit(1 if failed else 0)
 
 
@@ -168,6 +169,63 @@ func _ramp_checks() -> void:
 				failed = true
 		actor.free()
 	_fox_grade(field, start)
+
+
+func _enemy_contacts() -> void:
+	var party := [{"id":"0", "hp":25, "x":1.2, "z":0.}, {"id":"1", "hp":15, "x":-1., "z":0.}]
+	for kind in ["wolf", "goblin"]:
+		var info := {"id":"hunter", "kind":kind, "name":"Hunter", "level":1, "x":0., "z":0., "hp":10, "cast":"", "victim":"0"}
+		var enemy := ACTOR.new()
+		root.add_child(enemy)
+		enemy.spawn(info, true)
+		enemy.set_process(false)
+		var contacts := []
+		enemy.melee_contact.connect(func(_edge): contacts.append(enemy.attack))
+		info.status = "Pursuing"
+		if ACTOR.enemy_focus(info, party) != null:
+			failed = true
+		info.status = "Attacking"
+		var victim := Vector3.RIGHT * 1.2
+		for rate in [30, 60, 120]:
+			var dt := 1. / float(rate)
+			contacts.clear()
+			enemy.rotation.y = -PI * .5
+			enemy.update(info, false, 1., ACTOR.enemy_focus(info, party))
+			if enemy.aim.distance_to(victim) > .001:
+				failed = true
+			enemy.gesture("hit")
+			enemy.strike_at(victim)
+			enemy.update(info, false, 1., Vector3.LEFT)
+			for tick in ceili(.115 * rate) - 1:
+				enemy._process(dt)
+			if contacts:
+				failed = true
+			enemy._process(dt)
+			var alignment := enemy.basis.z.dot(Vector3.RIGHT)
+			for tick in rate / 2:
+				enemy._process(dt)
+			print(kind, " ", rate, " Hz facing ", alignment, " contacts ", contacts)
+			if alignment < .99 or contacts.size() != 1:
+				failed = true
+		contacts.clear()
+		enemy.gesture("hit")
+		enemy.strike_at(victim)
+		enemy.hide()
+		enemy._process(.016)
+		enemy.show()
+		enemy.gesture("hit", "bolt")
+		enemy._process(.25)
+		if contacts.size() != 1:
+			failed = true
+		info.victim = "absent"
+		if ACTOR.enemy_focus(info, party) != null:
+			failed = true
+		info.cast = "Heavy"
+		info.aoe_x = 2.
+		info.aoe_z = 3.
+		if ACTOR.enemy_focus(info, party) != Vector3(2., 0., 3.):
+			failed = true
+		enemy.free()
 
 
 func _fox_grade(field: RefCounted, start: Vector3) -> void:

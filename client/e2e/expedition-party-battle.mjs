@@ -74,6 +74,13 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   env: { ...process.env, [destination]: save },
   stdio: "inherit",
 });
+const enemyAim = process.argv.includes("--enemy-aim");
+if (enemyAim) {
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.Attack.fill(12);
+  state.Foes.find((e) => e.id === "lock_captain").Timer = 3;
+  writeFileSync(save, JSON.stringify(state));
+}
 const splitThreat = process.argv.includes("--split-threat");
 if (splitThreat) {
   assert(!court && !detour && !reckoning);
@@ -271,6 +278,12 @@ try {
         .filter((e) => e.amount)
         .map((e) => [e.actor, e.kind, e.target, e.amount]),
     };
+    if (enemyAim) {
+      entry.victim = f.enemies.find((e) => e.id === "lock_captain")?.victim;
+      entry.swing = f.events?.find(
+        (e) => e.actor === "lock_captain" && e.kind === "hit",
+      );
+    }
     if (incoming) {
       entry.projection = f.party.map((h) => h.incoming_heal ?? 0);
       entry.support = f.party[2].tactic.channel?.cast;
@@ -751,6 +764,20 @@ try {
       guardian.release,
       "on the marked ground",
     );
+  } else if (enemyAim) {
+    const swap = await lead(2);
+    assert.equal(swap.victim, "0");
+    await shot("healer");
+    const hit = await waitFor((f) => f.swing);
+    assert.equal(hit.leader, 2);
+    assert.equal(hit.victim, "0");
+    assert.equal(hit.swing.target, hit.victim);
+    assert.equal(hit.swing.melee, true);
+    assert(!hit.swing.projectile);
+    await shot("impact");
+    await lead(0);
+    assert.deepEqual(errors, []);
+    console.log("PASS · Scrip struck the tank while the healer led");
   } else if (splitThreat) {
     await strike(0, "lock_scribe", "boss");
     await shot("secured");

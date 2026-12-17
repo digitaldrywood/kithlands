@@ -192,6 +192,7 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	Victim      string  `json:"victim,omitempty"`
 	AssistCount int     `json:"assist_count,omitempty"`
 	Lockdown    float64 `json:"lockdown,omitempty"`
 	FollowUp    bool    `json:"follow_up,omitempty"`
@@ -217,6 +218,7 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
+	Melee       bool    `json:"melee,omitempty"`
 	DrainedFrom string  `json:"drained_from,omitempty"`
 	Projectile  string  `json:"projectile,omitempty"`
 	Passive     bool    `json:"passive,omitempty"`

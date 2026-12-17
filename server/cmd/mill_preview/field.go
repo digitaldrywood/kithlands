@@ -716,6 +716,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Livery = coat.Livery
 			e.Variant = "regional"
 		}
+		e.Victim = f.enemyVictim(e)
 		// Presentation only. Keep the saved Aftershock flag on foeState.
 		e.FollowUp = e.Aftershock && liveBlast(&e)
 		e.Lockdown = min(e.Lockdown, e.Bind)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Enemy targeting during party handoffs
+
+[Browser fight and wolf comparison](proofs/expedition-aggro-FLxWN8CE/README.md). Scrip held Alden as his target after Mira took control. The moth dealt 14 and Scrip dealt 22, taking Alden from 89 to 53. Each foe now faces its own threat target while attacking, follows its path during pursuit and keeps aiming at committed ground casts. Basic melee reactions follow the lunge without moving server damage. The stepped wolf and goblin each fired once at 30, 60 and 120 Hz. The reversal study exposed a fast pivot with sliding paws. Native review remains open.
+
 ## December 17 · Moving landings and downhill braking
 
 [The bay’s lateral landing](proofs/expedition-touchdown-a2FF47ho/README.md) now reaches into the direction of travel before the forefoot plants. The largest planted slide in 216 fixed-heading jumps was 0.0116 m/s. All 54 downhill stops passed, along with the full Godot jump test, 46 packed scenes and Chrome riding flow. Midair turns, jumping over changes in grade and native visual review remain open.
