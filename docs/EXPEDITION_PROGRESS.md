@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Yielding to a visitor
+
+Plaza couriers now use the player’s position to slow down before an occupied part of the route. The [headless Chrome comparison](proofs/expedition-yield-f4HsBGrT/couriers.webp) shows the previous route above the revised route. Alden and Fenn wait clear of the visitor in the first two columns. In the third column the visitor has moved aside and Alden is back on the route. The comparison stages the two scripts with the same rigs and timing in an isolated WebGL scene.
+
+The [36 route checks](proofs/expedition-yield-f4HsBGrT/clearance.txt) cover three positions, both directions and 30, 60 and 120 Hz. Center distances at rest were 75, 83 and 88 cm. Alden’s boots held within 1 mm during the wait. Both couriers reached the far stop after the player cleared the lane. The civic suite also passed its unblocked route, grade, conversation and turn checks. A visitor entering after the last safe foothold, multiple walkers and narrow spaces still need review.
+
 ## December 17 · Wolf bite alignment
 
 The wolf could face its target while the shoulders twisted and the snout still looked aside. During a targeted bite, the torso and snout now settle onto the attack line and ease back into the gait during recovery. The [original](proofs/expedition-bite-ADD8vlOI/1277.webp) and [revised](proofs/expedition-bite-ADD8vlOI/1278.webp) overhead browser studies freeze the large wolf at contact after a turn from each side and a straight attack. Each white line runs from the attacker toward its mark.

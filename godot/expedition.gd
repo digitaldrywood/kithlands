@@ -1567,7 +1567,7 @@ func _follow_party(dt: float) -> void:
 			else actor.position
 		)
 		region.residents.river_gathering(memorial.visible and state.get("river_crowd", false))
-		region.follow(center)
+		region.follow(center, actor.position)
 		frontier.follow(center)
 		wilderness.follow(center)
 	weather.motes.position = center + Vector3.UP

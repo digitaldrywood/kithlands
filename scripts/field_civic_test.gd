@@ -85,6 +85,9 @@ func _inspect(id: String, role: String) -> void:
 		if id in ["alden", "fenn"]:
 			for hz in [30, 60, 120]:
 				_courier_route(person, id, hz)
+				for direction in [-1., 1.]:
+					for offset in [-.42, 0., .63]:
+						_courier_yield(person, id, hz, direction, offset)
 
 
 func _conversation(person: Dictionary, label: String, hz: int) -> void:
@@ -132,6 +135,38 @@ func _conversation(person: Dictionary, label: String, hz: int) -> void:
 	if person.role == "Weaver":
 		check(spin < .001 and resumed > .9, "%s spool paused %.4f resumed %.3f" % [label, spin, resumed])
 	person.erase("speaking")
+
+
+func _courier_yield(person: Dictionary, id: String, hz: int, direction: float, offset: float) -> void:
+	var rig: Node3D = person.rig
+	var dt := 1. / hz
+	person.route = 0. if direction > 0. else 5.5
+	var closest := INF
+	var previous := -1.5
+	var speed := 0.
+	var acceleration := 0.
+	var held := []
+	for frame in 6 * hz:
+		var t := frame * dt
+		var visitor := Vector3(direction * offset, 0., 0. if t < 3. else 1.2)
+		residents._courier(person, t, dt, 1, visitor)
+		var x := direction * rig.position.x
+		if t < 3.:
+			closest = minf(closest, offset - x)
+		if t >= 2. and t < 3. and id != "fenn":
+			for side in ["L", "R"]:
+				var boot: Node3D = person.body.get_node("Thigh" + side + "/Boot" + side)
+				if held.size() < 2:
+					held.append(boot.global_position)
+				else:
+					check(boot.global_position.distance_to(held[0 if side == "L" else 1]) < .001, "courier slid while waiting")
+		var velocity := (x - previous) / dt
+		acceleration = maxf(acceleration, absf(velocity - speed) / dt)
+		previous = x
+		speed = velocity
+	var label := "%s yield %d Hz direction %d offset %.2f gap %.3f acceleration %.3f" % [id, hz, direction, offset, closest, acceleration]
+	print(label)
+	check(closest >= .749 and previous > 1.49 and acceleration < 9., label)
 
 
 func _courier_route(person: Dictionary, id: String, hz: int) -> void:

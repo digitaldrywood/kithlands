@@ -4,6 +4,8 @@ extends Node3D
 const Circle := preload("res://street_circle.gd")
 const Pose = preload("res://pose.gd")
 const SHADOW = preload("res://contact.gdshader")
+const COURIER_RAMP := .28
+const COURIER_BRAKE := .26
 const SIZE := {
 	"brin": Vector3(1.16, 0.81, 1.14),
 	"sol": Vector3(1.41, 1.19, 1.33),
@@ -607,7 +609,7 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 	eyes.set_blend_shape_value(3, maxf(direction, 0.))
 
 
-func follow(point: Vector3, night := false) -> void:
+func follow(point: Vector3, night := false, visitor := Vector3.INF) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
 	_wildlife.follow(point, clock, report)
@@ -651,7 +653,8 @@ func follow(point: Vector3, night := false) -> void:
 			_ground(entry, point)
 			continue
 		if entry.walking:
-			_courier(entry, t, get_process_delta_time(), int(report.get("watch", 3 if night else 1)))
+			var watch := int(report.get("watch", 3 if night else 1))
+			_courier(entry, t, get_process_delta_time(), watch, visitor if visitor.is_finite() else point)
 			_ground(entry, point)
 			continue
 		# One greeting on approach. Leave a dead band to avoid repeated waves.
@@ -748,25 +751,42 @@ func _release_stance(entry: Dictionary) -> void:
 	entry.erase("stance")
 
 
-func _courier(entry: Dictionary, t: float, dt: float, watch: int) -> void:
+func _courier_route(entry: Dictionary, visitor: Vector3, delta: float) -> float:
+	var route: float = entry.get("route", entry.phase)
+	var elapsed := fmod(route, 5.5)
+	var facing := 1. if route < 5.5 else -1.
+	var along: float = (visitor.x - entry.home.x) * facing + 1.5
+	var limit := INF
+	if elapsed < 3. and absf(visitor.z - entry.home.z) < .8 and along > 0. and along < 3.75:
+		var planted_step := floorf((along - .75) / .5 - .5) + .5
+		var at := COURIER_RAMP * .5 + planted_step * (3. - COURIER_RAMP) / 6. if planted_step > 0. else 0.
+		if not entry.has("route") and elapsed > at:
+			route -= elapsed - at
+			elapsed = at
+		if elapsed <= at + .00001:
+			limit = maxf(0., at - elapsed)
+	var pace := minf(1., sqrt(2. * limit / COURIER_BRAKE))
+	pace = minf(pace, float(entry.get("pace", 1.)) + delta / COURIER_BRAKE)
+	entry.pace = pace
+	return fmod(route + minf(limit, delta * pace), 11.)
+
+
+func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitor := Vector3.INF) -> void:
 	_release_stance(entry)
 	var rig: Node3D = entry.rig
 	# Fast mail collection at dawn, slower lamp inspections before the evening patrol.
 	var cadence: float = [1.28, 1., .71, .83][watch]
 	if report.get("weather") in ["Rain", "Ash", "Snow"]:
 		cadence *= 1.18
-	entry.route = fmod(
-		entry.get("route", entry.phase) + minf(.1, dt) * cadence, 11.
-	)
+	entry.route = _courier_route(entry, visitor, minf(.1, dt) * cadence)
 	var cycle: float = entry.route
 	var returning := cycle >= 5.5
 	var local_time := fmod(cycle, 5.5)
-	const RAMP := .28
 	var edge := maxf(0., minf(local_time, 3. - local_time))
-	var weight := smoothstep(0., RAMP, edge)
-	var u := minf(edge / RAMP, 1.)
-	var distance := maxf(0., edge - RAMP) + RAMP * u * u * u * (1. - .5 * u)
-	var stride := distance / (3. - RAMP)
+	var weight := smoothstep(0., COURIER_RAMP, edge) * float(entry.pace)
+	var u := minf(edge / COURIER_RAMP, 1.)
+	var distance := maxf(0., edge - COURIER_RAMP) + COURIER_RAMP * u * u * u * (1. - .5 * u)
+	var stride := distance / (3. - COURIER_RAMP)
 	if local_time > 1.5:
 		stride = 1. - stride
 	var facing: float = -1.0 if returning else 1.0
