@@ -51,6 +51,7 @@ it complete.
 - [x] Match the level-eight nettle route to Sunwash and check both ways to collect it. Give equipment quests a fixed slot and rarity, preview the [class reward](proofs/expedition-rewards-WS5wUPDY/gloves.webp) and check the resulting item.
 - [x] Move Brin and Oren’s second hunts to level-five routes. Measure travel and downtime, verify the [local countdown](proofs/expedition-patrols-FftKPe8x/relief.webp) and preserve both site counts on reload.
 - [x] Open the [selected quest](proofs/expedition-talk-zafssBMJ/topic.webp) from the local tracker and journal without accepting or paying it. Test [touch](proofs/expedition-talk-zafssBMJ/touch.webp) in portrait.
+- [x] [Reopen the final starter reward](EXPEDITION_PROGRESS.md#december-17--returning-to-a-starter-reward) from the local tracker after closing or reloading. Verify the marker clears on confirmation for all nine origins.
 - [x] Require explicit acceptance for both starter conversations. Check [Alden on Mac and Vara in Chrome](proofs/expedition-opening-CGsNXewa/first.webp), all 38 founder paths and 64 archived story checkpoints.
 - [x] Give the four homeland puzzles clues and optional hints. Keep unexplored stations hidden and [mark explored stations equally](proofs/expedition-stations-eqpGWPHX/stations.webp). Verify every saved light pattern remains solvable.
 - [x] Show [light across the shell font](proofs/expedition-font-FqKmwPj9/metal.webp) after floating the night reed. Verify reload and [manual continuation in Chrome](proofs/expedition-font-FqKmwPj9/web.webp).

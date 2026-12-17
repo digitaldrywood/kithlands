@@ -166,6 +166,8 @@ func (f *fieldSession) questHosts() map[string]string {
 	if d := f.story(f.soloID()); d.ID != "" {
 		if f.Chapters[d.ID] == 0 {
 			hosts[d.stepID(0)] = "offer"
+		} else if f.Chapters[d.ID] == homecoming {
+			hosts[d.stepID(homecoming)] = "ready"
 		} else if site, _, kind := f.openDecision(d); site != "" {
 			hosts[site] = kind
 		}

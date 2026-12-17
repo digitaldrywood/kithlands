@@ -62,7 +62,7 @@ func refresh(hud, y: float) -> void:
 	):
 		order = "use:" + destination
 		if site.get("kind") == "story" and site.get("prop") != "npc":
-			caption = "Inspect  ›"
+			caption = "Review reward  ›" if hosts and hosts.get(destination) == "ready" else "Inspect  ›"
 		else:
 			caption = "Talk to %s  ›" % (errand.speaker if errand and errand.host == destination else site.name)
 	elif can_use and site.get("kind") in ["detour_work", "detour"] and nearby.get("label"):

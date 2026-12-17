@@ -14,6 +14,7 @@ const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
+const homecoming = process.argv.includes("--homecoming");
 const visit = process.argv.includes("--visit");
 const approach = process.argv.includes("--approach");
 const family = visit ? "resident" : approach ? "approach" : "pledge";
@@ -27,6 +28,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_HERO: hero,
+    KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
   },
@@ -50,7 +52,7 @@ const server = spawn(
   ],
   { stdio: ["ignore", "pipe", "inherit"] },
 );
-try {
+async function run() {
   const [bound] = await Promise.race([
     once(createInterface({ input: server.stdout }), "line"),
     once(server, "exit").then(() => {
@@ -105,6 +107,28 @@ try {
   await frame((f) => f.party?.length, 60000);
   await press("Space");
   await shot("arrival");
+  if (homecoming) {
+    for (const stage of ["resumed", "reopened"]) {
+      const state = await frame((f) => f.story?.id === hero && !f.council);
+      const site = state.story.action.slice(4);
+      assert.equal(state.quest_hosts?.[site], "ready");
+      assert(state.nearby.some((option) => option.id === site));
+      const arrived = frame((f) => f.council?.hero_id === hero);
+      if (keyboard) await page.mouse.click(132, 231);
+      else await page.touchscreen.tap(132, 231);
+      const { council } = await arrived;
+      assert.equal(council.errand.status, "ready");
+      assert.equal(council.replies[0].id, "homecoming:" + hero);
+      await shot(stage);
+      if (stage === "resumed") {
+        await press("Escape");
+        await shot("dismissed");
+      }
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, "homecoming");
+    return;
+  }
   const card = await open();
   assert.equal(card.hero_id, hero);
   if (visit) assert.equal(card.reward, "");
@@ -234,6 +258,9 @@ try {
     assert.deepEqual(errors, []);
     console.log("PASS", hero, result.reward);
   }
+}
+try {
+  await run();
 } catch (error) {
   await page?.screenshot({ path: join(dir, "failure.png") }).catch(() => {});
   throw error;

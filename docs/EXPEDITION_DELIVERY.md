@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Returning to a starter reward
+
+At the last objective of your starter story, look for the gold question mark. Click or tap **Review reward** in the tracker to see the item and recruitment details. **Farewell** keeps the story open. **Finish & return to camp** completes it. You can reopen the reward after a reload. See [Rook’s tracker](proofs/expedition-return-QKiiB2HS/rook-dismissed.webp) and [Mira’s reward](proofs/expedition-return-QKiiB2HS/mira-reopened.webp).
+
 ## December 17 · Jumping over the bridge
 
 Ride toward either end of the Kest crossing. Press Space about four metres before the slope changes. The mount should rise and land in one arc. Compare the [uphill jump](proofs/expedition-bridge-z9jaRtvf/climb.webp) and [downhill jump](proofs/expedition-bridge-z9jaRtvf/descend.webp).

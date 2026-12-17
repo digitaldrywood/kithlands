@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Returning to a starter reward
+
+All nine final locations lacked a ready marker. Closing the reward left a map button even within reach. TestHomecomingTracker reproduced this across the roster and now checks dismissal, reload, nearby interaction and marker removal on completion. TestOriginHomecomingRequiresLocalConfirmation checks stale replies and duplicate payment. Both passed with `go test ./cmd/mill_preview -run '^Test(HomecomingTracker|OriginHomecomingRequiresLocalConfirmation)$' -count=1` from server.
+
+On build 21186, `node client/e2e/expedition-council.mjs 21186 rook --homecoming --keyboard` clicked [Rook’s tracker](proofs/expedition-return-QKiiB2HS/rook-dismissed.webp) to [review the reward](proofs/expedition-return-QKiiB2HS/rook-reopened.webp). The same command with `mira --homecoming` tapped [Mira’s tracker](proofs/expedition-return-QKiiB2HS/mira-dismissed.webp) and [reopened the reward](proofs/expedition-return-QKiiB2HS/mira-reopened.webp). Both Chrome sessions resumed a saved final step and dismissed the first preview before reopening it.
+
 ## December 17 · Jumping across bridge edges
 
 A moving mount used to gain or lose vertical speed when the ground changed slope under it. The jump now follows a line between takeoff height and the predicted landing surface, with gravity applied above that line. If the player brakes, the mount adjusts its descent over the remaining flight. The shadow stays on the deck.

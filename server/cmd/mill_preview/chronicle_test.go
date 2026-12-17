@@ -125,6 +125,55 @@ func TestChronicleMigration(t *testing.T) {
 	}
 }
 
+func pendingHomecoming(t *testing.T, f *fieldSession, d storyDef) {
+	t.Helper()
+	if !f.storyAction("story:" + d.ID) {
+		t.Fatal("cannot start origin", d.ID)
+	}
+	for i := 0; i < homecoming; i++ {
+		playChapter(t, f, d, i)
+	}
+	use(t, f, d.stepID(homecoming))
+	if chapterReply(d.ID, f.conversation()) != "reply:homecoming:"+d.ID {
+		t.Fatal("missing homecoming")
+	}
+	pulse(f, fieldCommand{Action: "reply:homecoming:" + d.ID + ":decline"})
+}
+
+func TestHomecomingTracker(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			pendingHomecoming(t, f, d)
+			site := d.stepID(homecoming)
+			check := func() {
+				t.Helper()
+				v := pulse(f, fieldCommand{Init: true})
+				if v.Council != nil || v.QuestHosts[site] != "ready" || v.Story.Action != "use:"+site {
+					t.Fatalf("homecoming tracker %s, action %s, council %v", v.QuestHosts[site], v.Story.Action, v.Council != nil)
+				}
+				for _, option := range v.Nearby {
+					if option.ID == site && option.MissingTrade == "" {
+						return
+					}
+				}
+				t.Fatal("turn-in missing from nearby sites")
+			}
+			check()
+			f = reloadOrders(t, f)
+			check()
+			v := pulse(f, fieldCommand{Action: f.frame(false).Story.Action})
+			if chapterReply(d.ID, v.Council) != "reply:homecoming:"+d.ID {
+				t.Fatal("tracker failed to reopen homecoming")
+			}
+			v = pulse(f, fieldCommand{Action: chapterReply(d.ID, v.Council)})
+			if v.QuestHosts[site] != "" || !f.completedOrigin(d.ID) {
+				t.Fatal("homecoming still pending")
+			}
+		})
+	}
+}
+
 func TestHomecomingSpace(t *testing.T) {
 	f := fresh(t)
 	for _, d := range f.storyDefs {
@@ -147,7 +196,9 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_VISIT") == "1" {
+	if os.Getenv("KITHLANDS_COUNCIL_HOMECOMING") == "1" {
+		pendingHomecoming(t, f, d)
+	} else if os.Getenv("KITHLANDS_COUNCIL_VISIT") == "1" {
 		f = contractParty(t, id)
 		f.questItem("council:"+id, 1)
 		pulse(f, fieldCommand{Action: "story:visit:" + id})
