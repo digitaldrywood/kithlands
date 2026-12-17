@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Retrying the Archivist
+
+From server, `KITHLANDS_PILGRIMAGE=7331/profiles,7331/profiles-only KITHLANDS_PILGRIMAGE_LOOT=auto go test ./cmd/mill_preview -timeout 60m -run '^TestPilgrimage$' -v -count=1` compared [two fresh campaigns](proofs/expedition-7331-fka300lT/profiles.txt). The active player completed 384 encounters with no knockdowns. The basic attack run failed at encounter 245 against the Undertow Archivist. That driver expects a clear on the first attempt. The two runs arrived with different combat histories.
+
+For a controlled comparison, run `KITHLANDS_PILGRIMAGE=7331/profiles-archivist KITHLANDS_PILGRIMAGE_LOOT=auto go test ./cmd/mill_preview -timeout 60m -run '^TestPilgrimage$' -v -count=1`. [Four replays](proofs/expedition-7331-fka300lT/retry.txt) started with the same party, health, positions, mana and cooldowns. With active counters the lowest health was 60%. Skipping counters cost one knockdown. Basic attacks with companion skills led to a wipe. The same approach with the wound penalty disabled left 4% health at the lowest point.
+
+The retry saves the defeated party at camp, loads it again and checks the secured wardens. The player resumed at cf15, defeated the boss with active skills and finished with no further knockdowns. Repeating the claim left exactly one compass. This recovery rule applies to the rescue instance. The open world uses graveyards.
+
 ## December 17 · Safe Ricochet targets
 
 With threat avoidance on, Kest used to hold Ricochet whenever the first nearby enemy had no tank threat, even if another enemy was safe. Kest now skips unsafe targets both when choosing the cast and at impact. If all secondary targets are risky, Kest holds the cast. If that happens after paying for the shot, the primary still lands once. The player keeps their target.

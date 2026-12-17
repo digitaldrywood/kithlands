@@ -1286,6 +1286,7 @@ func (p *pilgrimage) archivistReplay() {
 		if f.Progress.HP != p.f.Progress.HP || f.Members != p.f.Members || f.Elapsed != p.f.Elapsed || f.Mana != p.f.Mana || !maps.Equal(f.Cooldowns, p.f.Cooldowns) {
 			p.t.Fatal("unmatched Archivist replay")
 		}
+		f.graveyards = true
 		if style == "previous" {
 			f.rules.Resonance.WoundPercent = 0
 		}
@@ -1305,12 +1306,51 @@ func (p *pilgrimage) archivistReplay() {
 		if !won && (c.wipes == 0 || style == "regular") {
 			c.fail("incomplete Archivist replay")
 		}
+		if p.companionsOnly && style == "basic" && c.wipes > 0 {
+			p.retryArchivist(f)
+		}
 	}
 	if p.companionsOnly && (p.f.Seed == 9107 || p.f.Seed == 2048) {
 		if downs["basic"] <= downs["previous"] || downs["regular"] != 0 {
 			p.t.Fatalf("lost counterplay on seed %d: %v", p.f.Seed, downs)
 		}
 	}
+}
+
+func (p *pilgrimage) retryArchivist(f *fieldSession) {
+	p.t.Helper()
+	if f.Rescue.Active || f.anchor() != f.rules.Spawn || f.Rescue.Index != p.f.Rescue.Index || f.Rescue.Secured["cf_boss"] {
+		p.t.Fatal("lost rescue stage after defeat", f.Rescue)
+	}
+	path := filepath.Join(p.t.TempDir(), "rescue.json")
+	if err := f.save(path); err != nil {
+		p.t.Fatal(err)
+	}
+	run, err := f.game.newField(fieldShared, path)
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	run.graveyards = true
+	c := campaign{t: p.t, f: run, v: run.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}
+	if c.v.Frontier.Action != "frontier:go" || run.Rescue.Index != f.Rescue.Index || !maps.Equal(run.Rescue.Secured, f.Rescue.Secured) {
+		c.fail("lost rescue on reload")
+	}
+	for _, id := range p.f.frontierStage().Wardens {
+		if !run.Rescue.Secured[id] {
+			c.fail("lost warden " + id)
+		}
+	}
+	checkpoint := run.frontierCheckpoint()
+	c.input(fieldCommand{Action: c.v.Frontier.Action})
+	if !run.Rescue.Active || run.anchor() != run.place(checkpoint).point {
+		c.fail("wrong rescue checkpoint")
+	}
+	c.rescueRoute(false)
+	c.input(fieldCommand{Action: "reply:frontier:claim"})
+	if c.wipes != 0 || !c.v.Frontier.Done || run.count(run.rescue.Reward.ID) != 1 {
+		c.fail("invalid rescue retry reward")
+	}
+	p.t.Logf("RESUMED seed=%d checkpoint=%s downs=%d compass=%d", run.Seed, checkpoint, c.downs, run.count(run.rescue.Reward.ID))
 }
 
 // All teams start from the same earned camp save after the first contracts.

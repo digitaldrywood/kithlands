@@ -1,0 +1,10 @@
+    pilgrimage_test.go:1305: ARCHIVIST seed=7331 team=alden-rook-mira style=previous won=true low=4 downs=0 wipes=0 hits=9 damage=344 seconds=44.1
+    field_campaign_test.go:160: FIRST DOWN hero=alden encounter=0 elapsed=4752.1s location={481.96584944668354 119.26146364140004} objective="Defeat the Undertow Archivist" target="cf_boss"
+    field_campaign_test.go:154: WIPE encounter=0 elapsed=4771.0s location={485.8589197159873 117.85905166769133} objective="Defeat the Undertow Archivist" target="cf_boss"
+    pilgrimage_test.go:1305: ARCHIVIST seed=7331 team=alden-rook-mira style=basic won=false low=0 downs=3 wipes=1 hits=11 damage=418 seconds=51.3
+    pilgrimage_test.go:1310: RESUMED seed=7331 checkpoint=cf15 downs=0 compass=1
+    field_campaign_test.go:160: FIRST DOWN hero=alden encounter=0 elapsed=4745.7s location={481.0297306625485 119.6131476216857} objective="Defeat the Undertow Archivist" target="cf_boss"
+    pilgrimage_test.go:1305: ARCHIVIST seed=7331 team=alden-rook-mira style=open won=true low=0 downs=1 wipes=0 hits=5 damage=191 seconds=28.8
+    pilgrimage_test.go:1305: ARCHIVIST seed=7331 team=alden-rook-mira style=regular won=true low=60 downs=0 wipes=0 hits=2 damage=47 seconds=25.2
+--- PASS: TestPilgrimage (57.47s)
+    --- PASS: TestPilgrimage/seed_7331_profiles-archivist (57.47s)

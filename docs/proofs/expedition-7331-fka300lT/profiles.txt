@@ -1,0 +1,16 @@
+=== RUN   TestPilgrimage/seed_7331_profiles
+    pilgrimage_test.go:624: Amber Court (+159.7s) 1112.8s / 178.4s combat, 53 encounters, 491 actions, 3134m walked, level 8 (765 XP), minimum HP 60%, 0 downs, 560 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:247: Confluence (+391.4s) 4752.0s / 856.8s combat, 247 encounters, 1872 actions, 13621m walked, level 12 (2533 XP), minimum HP 57%, 0 downs, 2623 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:838: Black Flood (+448.1s) 7143.6s / 1733.4s combat, 345 encounters, 2881 actions, 19193m walked, level 15 (5353 XP), minimum HP 43%, 0 downs, 3937 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:774: All third contracts · Home (+877.9s) 8021.5s / 2035.0s combat, 384 encounters, 3286 actions, 21161m walked, level 15 (6199 XP), minimum HP 43%, 0 downs, 4927 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:169: IMPACTS seed=7331 mode=profiles guardian_targets=32 damage=516 peak=42 two_or_less=0 tank_damage=4782 tank_healed=4782 skipped_counters=0
+    pilgrimage_test.go:170: PRESSURE seed=7331 mode=profiles encounters=384 downs=0 wipes=0 low=43 slow_turns=0 skipped_interrupts=0
+=== RUN   TestPilgrimage/seed_7331_profiles-only
+    pilgrimage_test.go:624: Amber Court (+185.0s) 1168.6s / 250.3s combat, 53 encounters, 403 actions, 3183m walked, level 8 (768 XP), minimum HP 4%, 0 downs, 553 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:160: FIRST DOWN hero=alden encounter=245 elapsed=4965.4s location={481.9662247142131 119.26246330720606} objective="Defeat the Undertow Archivist" target="cf_boss"
+    field_campaign_test.go:154: WIPE encounter=245 elapsed=4984.3s location={485.86000756101635 117.86203101406238} objective="Defeat the Undertow Archivist" target="cf_boss"
+    field_confluence_test.go:84: incomplete rescue at 4984.7s {-5 0}, "Explore the valley and hunt for relics" / "Defeated • Recovered at camp.", target "", HP [95 85 88], pending
+    pilgrimage_test.go:169: IMPACTS seed=7331 mode=profiles-only guardian_targets=20 damage=705 peak=45 two_or_less=0 tank_damage=4965 tank_healed=4862 skipped_counters=0
+    pilgrimage_test.go:170: PRESSURE seed=7331 mode=profiles-only encounters=245 downs=3 wipes=1 low=0 slow_turns=0 skipped_interrupts=0
+    --- PASS: TestPilgrimage/seed_7331_profiles (101.79s)
+    --- FAIL: TestPilgrimage/seed_7331_profiles-only (58.82s)
