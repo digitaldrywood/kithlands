@@ -134,6 +134,44 @@ func _conversation(person: Dictionary, label: String, hz: int) -> void:
 	person.erase("speaking")
 
 
+func _mounted_visitor(person: Dictionary, model: String, direction: float, fore: bool) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	mount.position.z = -1. if fore else 1.
+	check(mount.setup(model), model + " missing mount")
+	var rig: Node3D = person.rig
+	person.route = 0. if direction > 0. else 5.5
+	rig.position.x = -1.5 * direction
+	var closest := INF
+	var advance := 0.
+	var previous := -1.5
+	var dt := 1. / 60.
+	for frame in 360:
+		var t := frame * dt
+		mount.rotation.y = direction * .45 * (1. - smoothstep(0., .6, t))
+		mount.position.x = 5. * direction * smoothstep(2., 3., t)
+		mount.advance(dt, Vector3.ZERO)
+		var visitors: Array[Rect2] = [residents.visitor_bounds(mount.position)]
+		mount.append_footprint(visitors)
+		residents._courier(person, t, dt, 1, visitors)
+		var x := rig.position.x * direction
+		advance = maxf(advance, absf(x - previous) / dt)
+		previous = x
+		if frame == 110:
+			for part in mount._barrel.find_children("*", "MeshInstance3D", true, false):
+				var transform: Transform3D = part.global_transform
+				for surface in part.mesh.get_surface_count():
+					for vertex in part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+						var delta: Vector3 = transform * vertex - rig.position
+						if delta.y <= 2.:
+							closest = minf(closest, Vector2(delta.x, delta.z).length())
+			check(x < -.45, model + " walked through mount")
+	var label := "%s %s direction %d clearance %.3f speed %.3f" % [model, "head" if fore else "tail", direction, closest, advance]
+	print(label)
+	check(closest > .30 and previous > 1.49 and advance < 1.12, label)
+	mount.free()
+
+
 func _courier_crossing(person: Dictionary, id: String, hz: int, direction: float) -> void:
 	var rig: Node3D = person.rig
 	var dt := 1. / hz
@@ -152,7 +190,9 @@ func _courier_crossing(person: Dictionary, id: String, hz: int, direction: float
 		if t >= 3.:
 			visitor.z = 1.4
 		var farther := Vector3(direction * 1.2, 0., 0. if t < 3. else 1.4)
-		var group := PackedVector3Array([farther, visitor, Vector3(-1.8 * direction, 0., 0.)])
+		var group: Array[Rect2] = []
+		for at in [farther, visitor, Vector3(-1.8 * direction, 0., 0.)]:
+			group.append(residents.visitor_bounds(at))
 		if direction < 0.:
 			group.reverse()
 		residents._courier(person, t, dt, 1, group)
@@ -190,7 +230,7 @@ func _courier_yield(person: Dictionary, id: String, hz: int, direction: float, o
 	for frame in 6 * hz:
 		var t := frame * dt
 		var visitor := Vector3(direction * offset, 0., 0. if t < 3. else 1.2)
-		residents._courier(person, t, dt, 1, PackedVector3Array([visitor]))
+		residents._courier(person, t, dt, 1, [residents.visitor_bounds(visitor)])
 		var x := direction * rig.position.x
 		if t < 3.:
 			closest = minf(closest, offset - x)
@@ -746,6 +786,11 @@ func _run() -> void:
 		residents._person(id, Vector3.ZERO, 2, "Courier")
 		var courier: Dictionary = residents.locals.back()
 		courier.contact.bind(courier.body)
+		if id == "alden":
+			for model in preload("res://field_mount.gd").GAITS:
+				for direction in [-1., 1.]:
+					for fore in [true, false]:
+						_mounted_visitor(courier, model, direction, fore)
 		for hz in [30, 60, 120]:
 			for direction in [-1., 1.]:
 				_courier_crossing(courier, id, hz, direction)

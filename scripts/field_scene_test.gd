@@ -30,6 +30,9 @@ func _initialize() -> void:
 			return
 		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
 		if index.has("region"):
+			var entry := load("res://expedition.gd") as Script
+			_check(entry != null and entry.can_instantiate(), "Cannot start before loading the region")
+			_check(not ResourceLoader.has_cached("res://region_residents.gd"), "Residents loaded before region pack")
 			for file in deferred:
 				_check(not ResourceLoader.exists("res://" + file), "Still in core " + file)
 			for enemy in ENEMIES:

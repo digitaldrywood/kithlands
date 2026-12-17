@@ -1567,11 +1567,13 @@ func _follow_party(dt: float) -> void:
 			else actor.position
 		)
 		region.residents.river_gathering(memorial.visible and state.get("river_crowd", false))
-		var visitors := PackedVector3Array()
+		var visitors: Array[Rect2] = []
 		for member in state.party:
 			var ally = actors.get(member.id)
 			if ally and not ally.down and ally.rig.is_visible_in_tree():
-				visitors.append(ally.position)
+				visitors.append(region.residents.visitor_bounds(ally.position))
+				if ally.mount:
+					ally.mount.append_footprint(visitors)
 		region.follow(center, visitors)
 		frontier.follow(center)
 		wilderness.follow(center)

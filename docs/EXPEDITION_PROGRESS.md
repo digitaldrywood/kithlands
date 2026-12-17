@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Room for mounts
+
+The courier could walk through a horse’s head while the rider stood a meter outside the lane. Couriers now account for the animated bounds of the mount’s torso, head, tail and appendages. The [overhead Chrome study](proofs/expedition-mount-clearance-26snUu2B/mounts.webp) shows the bay, drake and lynx without riders to expose the crossing. The old route in the upper row put the courier underneath each animal. The lower row shows where the courier waits with the new clearance checks.
+
+[36 headless runs](proofs/expedition-mount-clearance-26snUu2B/clearance.csv) cover both walking directions with the front or rear of each mount across the lane. Each mount pivots into position, holds and moves clear. The courier resumed and reached the opposite stop in every run. At frame 110 the shortest horizontal distance from the courier’s center to a sampled mesh vertex below two meters was 32 cm beside the drake. This is a single pose measurement on level ground. It cannot rule out contact between clothing and a sweeping wing or a mount backing into a waiting courier.
+
+The first packaged build tried to load the town meshes before downloading the region archive. The startup check now tests for this dependency before mounting any archives. It failed on that build and passed with the lookup moved to the loaded region. Headless Chrome verified purchase, riding, turning, dismounting and remounting across reload with [Kest on the Cloudbreak Drake](proofs/expedition-mount-clearance-26snUu2B/drake.webp). The wing hides part of the tail in this view, so wall clearance remains unverified.
+
 ## December 17 · Crossing a courier route
 
 A visitor entering the lane after the last planned stop could pass straight through a courier. Couriers now check the visible, standing members of the party and brake for the closest obstruction ahead. During a short stop the knees stay bent while the raised foot comes down. In the [Chrome study](proofs/expedition-crossing-dAEcnsEw/couriers.webp), the top row shows the original overlap and the bottom shows Alden and Fenn stopping for the same visitor. The right column shows the route after the visitor steps aside.

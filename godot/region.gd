@@ -621,7 +621,7 @@ func indoors() -> bool:
 	)
 
 
-func follow(point: Vector3, visitors := PackedVector3Array()) -> void:
+func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	_stream_homeland(point)
 	# Load once on the approach. The other homelands do not pay the
 	# geometry cost of the Vale crossing during initial scene assembly.

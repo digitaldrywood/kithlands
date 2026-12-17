@@ -609,7 +609,11 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 	eyes.set_blend_shape_value(3, maxf(direction, 0.))
 
 
-func follow(point: Vector3, night := false, visitors := PackedVector3Array()) -> void:
+func visitor_bounds(at: Vector3) -> Rect2:
+	return Rect2(at.x - .25, at.z - .25, .5, .5)
+
+
+func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
 	_wildlife.follow(point, clock, report)
@@ -751,7 +755,7 @@ func _release_stance(entry: Dictionary) -> void:
 	entry.erase("stance")
 
 
-func _courier_route(entry: Dictionary, visitors: PackedVector3Array, delta: float) -> float:
+func _courier_route(entry: Dictionary, visitors: Array[Rect2], delta: float) -> float:
 	var route: float = entry.get("route", entry.phase)
 	var elapsed := fmod(route, 5.5)
 	var facing := 1. if route < 5.5 else -1.
@@ -759,15 +763,16 @@ func _courier_route(entry: Dictionary, visitors: PackedVector3Array, delta: floa
 	if elapsed < 3.:
 		var traveled: float = (entry.rig.position.x - entry.home.x) * facing + 1.5
 		for visitor in visitors:
-			if absf(visitor.z - entry.home.z) >= .8:
+			if absf(visitor.get_center().y - entry.home.z) >= .55 + visitor.size.y * .5:
 				continue
-			var along: float = (visitor.x - entry.home.x) * facing + 1.5
-			if along <= 0. or along >= 3.75 or (entry.has("route") and along <= traveled):
+			var center: float = (visitor.get_center().x - entry.home.x) * facing + 1.5
+			var along := center - visitor.size.x * .5
+			if center <= 0. or along >= 3.5 or (entry.has("route") and center <= traveled):
 				continue
-			var planted_step := floorf((along - .75) / .5 - .5) + .5
+			var planted_step := floorf((along - .5) / .5 - .5) + .5
 			var at := COURIER_RAMP * .5 + planted_step * (3. - COURIER_RAMP) / 6. if planted_step > 0. else 0.
 			if entry.has("route") and elapsed > at + .00001:
-				var remaining := maxf(0., along - traveled - .56)
+				var remaining := maxf(0., along - traveled - .31)
 				at = elapsed + remaining * (3. - COURIER_RAMP) / 3.
 			stop = minf(stop, at)
 	if not entry.has("route") and elapsed > stop:
@@ -780,7 +785,7 @@ func _courier_route(entry: Dictionary, visitors: PackedVector3Array, delta: floa
 	return fmod(route + minf(limit, delta * pace), 11.)
 
 
-func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors := PackedVector3Array()) -> void:
+func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors: Array[Rect2] = []) -> void:
 	_release_stance(entry)
 	var rig: Node3D = entry.rig
 	# Fast mail collection at dawn, slower lamp inspections before the evening patrol.

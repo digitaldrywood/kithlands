@@ -74,6 +74,7 @@ var rider_balance := Vector3.ZERO
 var _pace := 0.
 var _direction := Vector3.BACK
 var _spacing_scale := 1.
+var _clearance_parts: Array[MeshInstance3D] = []
 var _barrel: Node3D
 var _saddle: Node3D
 var _bridle: Node3D
@@ -382,6 +383,13 @@ func setup(model: String) -> bool:
 			var root := _barrel.get_node("Tendril%d" % i)
 			var wave := root.get_node("Wave%d" % i)
 			_tendrils.append_array([root, wave, wave.get_node("Tip%d" % i)])
+	_clearance_parts.assign([_barrel, _crest, _poll, _dock, _switch])
+	for parts in [_wings, _plumes, _tail, _tendrils, _fronds]:
+		for part in parts:
+			if part not in _clearance_parts:
+				_clearance_parts.append(part)
+	if _sapling:
+		_clearance_parts.append(_sapling)
 	_gait = GAITS[model]
 	var spacing: float = _gait.spacing
 	_strikes = PackedFloat64Array([0., spacing, 2. * spacing])
@@ -405,6 +413,12 @@ func setup(model: String) -> bool:
 	add_child(patch)
 	advance(0., Vector3.ZERO)
 	return true
+
+
+func append_footprint(visitors: Array[Rect2]) -> void:
+	for part in _clearance_parts:
+		var bounds := part.global_transform * part.get_aabb()
+		visitors.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 
 
 func hold_reins(bones: Skeleton3D) -> void:
