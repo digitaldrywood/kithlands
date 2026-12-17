@@ -218,16 +218,34 @@ try {
   await page.mouse.move(820, 350);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
   await page.waitForTimeout(650);
-  if (process.argv.includes("--pivot")) {
-    if (process.argv.includes("--close")) {
-      await page.keyboard.press("h");
-      await page.keyboard.press("z");
-      await page.mouse.down();
-      if (process.argv.includes("--profile"))
-        await page.mouse.move(455, 276, { steps: 12 });
-      else await page.mouse.move(675, 370, { steps: 8 });
-      await shot("before-pivot", 900);
-    }
+  const standingJump = process.argv.includes("--standing-jump");
+  const pivot = process.argv.includes("--pivot");
+  const close = (standingJump || pivot) && process.argv.includes("--close");
+  if (close) {
+    await page.keyboard.press("h");
+    await page.keyboard.press("z");
+    await page.mouse.down();
+    if (process.argv.includes("--profile"))
+      await page.mouse.move(455, 276, { steps: 12 });
+    else await page.mouse.move(675, 370, { steps: 8 });
+    await page.waitForTimeout(900);
+  }
+  if (standingJump) {
+    const idle = await frame((f) => f.mount.riding);
+    const from = idle.party[idle.leader];
+    await shot("ready", 350);
+    await page.keyboard.press("Space");
+    await shot("push", 115);
+    await shot("rise", 190);
+    await shot("extend", 185);
+    await shot("recover", 230);
+    await shot("settle", 650);
+    const settled = await frame((f) => f.mount.riding);
+    const at = settled.party[settled.leader];
+    assert(Math.hypot(at.x - from.x, at.z - from.z) < 0.001);
+  }
+  if (pivot) {
+    if (close) await shot("before-pivot", 0);
     const still = await frame((f) => f.mount.riding);
     const from = still.party[still.leader];
     if (process.argv.includes("--reverse")) {
@@ -256,12 +274,12 @@ try {
       const to = halted.party[halted.leader];
       assert(Math.hypot(to.x - from.x, to.z - from.z) < 0.001);
     }
-    if (process.argv.includes("--close")) {
-      await page.mouse.up();
-      await page.mouse.move(820, 350);
-      await page.keyboard.press("z");
-      await page.keyboard.press("h");
-    }
+  }
+  if (close) {
+    await page.mouse.up();
+    await page.mouse.move(820, 350);
+    await page.keyboard.press("z");
+    await page.keyboard.press("h");
   }
   if (process.argv.includes("--strafe")) await rideKeys("strafe", ["q", "e"]);
   const road = await frame((f) => f.mount.riding);

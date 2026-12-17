@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Standing mount jumps
+
+The bay slid its loaded hind feet about 43 cm backwards before a standing jump. Each leg now extends as it leaves the ground and comes back under the body before bearing weight. At speed the running stride takes over. The leading foreleg still reaches ahead before contact.
+
+In the paired Chrome studies each frame shows the old pose on the left and the new pose on the right. Read across each row from rest through push, ascent, descent, first contact and compression. Compare the [bay in profile](proofs/expedition-standing-X2LCMjsa/mount-0.webp), [ram from behind and to one side](proofs/expedition-standing-X2LCMjsa/mount-1.webp) and [drake from behind](proofs/expedition-standing-X2LCMjsa/mount-2.webp). These use matched animation times. The production export shows the rider in [ordinary play](proofs/expedition-standing-X2LCMjsa/field.webp) and [close profile](proofs/expedition-standing-X2LCMjsa/profile.webp). Those shots follow actual Space input, so capture times vary.
+
+The [contact traces](proofs/expedition-standing-X2LCMjsa/contacts.csv) cover nine mounts at 30, 60 and 120 Hz, full and reduced motion, plus an uneven sequence of 9, 21, 8 and 29 ms steps on a dock per mount. The largest measured drift at a planted sole rounded to 0.1 mm and peak slide to 0.0112 m/s. Only flat runs have a recorded baseline. The full headless field_jump_test.gd suite passed. Both expedition-mount.mjs 21157 --standing-jump and the same run with --close --profile --pivot passed, including a running jump, dismount and save reload. Native motion comparison remains open.
+
 ## December 17 · Light at Gull oven
 
 An upstairs window lights the shutters, timber frame, bread and paving as the family opens up. The light follows the uncovered width, fades out between 21 and 28 metres and uses no shadow map. The glass has a quieter amber glow and wider diagonal bars. A delivery or reset outside the camera range updates the shutters too.

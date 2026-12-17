@@ -245,6 +245,9 @@ class Leg:
 			if fore and not leading:
 				target.z -= .16 * split
 				target.y += .09 * split
+			var liftoff := smoothstep(-.08, .15, leap.flight) if fore else smoothstep(.0, .23, leap.flight)
+			var recover := smoothstep(.76, 1., leap.flight) if fore else smoothstep(.65, 1. + .084 / leap.airtime, leap.flight)
+			target.z *= lerpf(liftoff * (1. - recover), 1., weight)
 			var landing := smoothstep(.56, .95, leap.flight) * weight
 			target.x += (direction.x * (.31 if fore else .21) + signf(rest.x) * lateral * .09) * landing
 			target.z *= 1. - .5 * lateral * landing

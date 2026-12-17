@@ -62,6 +62,10 @@ func _run() -> void:
 		check(reduced > 0. and reduced < normal, card.id + " ignored reduced motion")
 		if economy.mounts.has(card.id):
 			var model: String = economy.mounts[card.id].model
+			for rate in [30, 60, 120]:
+				for restrained in [false, true]:
+					_standing_jump(model, profile, rate, restrained)
+			_standing_jump(model, profile, 60, false, true)
 			_ride(actor, profile, model)
 			for rate in [30, 60, 120]:
 				_rider_contact(card, profile, model, rate)
@@ -82,6 +86,61 @@ func _run() -> void:
 		actor.free()
 		print("%s jump %.3f m, reduced %.3f m" % [card.id, normal, reduced])
 	quit(1 if failed else 0)
+
+
+func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool, dock := false) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	if dock:
+		mount.ground = DockEdge.new()
+		mount.position.y = mount.ground.sample(mount.position)
+	if not mount.setup(model):
+		check(false, model + " missing standing jump rig")
+		mount.free()
+		return
+	var dt := 1. / rate
+	mount.advance(dt, Vector3.ZERO)
+	var home := {}
+	var last := {}
+	for leg in mount._legs:
+		var sole := leg.foot.to_global(leg.contact - leg.rest)
+		home[leg] = sole
+		last[leg] = sole
+	var leap := preload("res://field_jump.gd").new(profile, reduced)
+	leap.saddle()
+	var drift := 0.
+	var slide := 0.
+	var planted := {}
+	var speed := 0.
+	var extension := 0.
+	var drive := 0.
+	var contacts := 0
+	for tick in ceili(leap._duration * rate) + 2:
+		if dock:
+			dt = [.009, .021, .008, .029][tick % 4]
+		var active := leap.advance(dt)
+		mount.advance(dt, Vector3.ZERO, leap if active else null)
+		for leg in mount._legs:
+			var sole := leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
+			var offset: Vector3 = sole - home[leg]
+			var velocity := sole.distance_to(last[leg]) / dt
+			speed = maxf(speed, velocity)
+			last[leg] = sole
+			var grounded: bool = leg.contact.y < .0001
+			if grounded and planted.get(leg, false):
+				slide = maxf(slide, velocity)
+			planted[leg] = grounded
+			if grounded:
+				contacts += 1
+				drift = maxf(drift, offset.length())
+			elif leg.fore and leap.flight > .7 and leap.flight < .84:
+				extension = maxf(extension, offset.z / leg.limb_scale)
+			elif not leg.fore and leap.flight < .5:
+				drive = maxf(drive, -offset.z / leg.limb_scale)
+	var label := "%s %d Hz reduced %s standing drift %.4f m, peak %.2f m/s, reach %.3f, drive %.3f, slide %.4f m/s, dock %s" % [model, rate, reduced, drift, speed, extension, drive, slide, dock]
+	print(label)
+	check(contacts > rate and drift < .002 and slide < .08 and speed < 8. and extension > .32 and drive > .3, label)
+	mount.free()
 
 
 func _pivot(model: String, rate: int, surface: String, reversal: bool) -> void:
