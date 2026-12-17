@@ -171,7 +171,7 @@ func _present() -> void:
 		gift.text = ("Received   " if card.solved else "Reward   ") + gift.text
 	confirm.visible = not card.replies.is_empty() and _path(card.replies[0].id)
 	if confirm.visible:
-		response.text = "Choose a path. Once confirmed, it’s permanent."
+		response.text = "Confirmed choices are permanent."
 		if card.response:
 			response.text = card.response + "\n" + response.text
 	scroll.scroll_vertical = 0
@@ -234,11 +234,12 @@ func _layout() -> void:
 		sheet.layout(view, touch)
 		return
 	var width := sheet.BODY - 6
-	var y := 10.
+	var gap := 6. if confirm.visible else 10.
+	var y := gap
 	for line in [location, clue, question, response]:
 		line.visible = not line.text.is_empty()
 		if line.visible:
-			y += _fit(line, 0, y, width) + 10
+			y += _fit(line, 0, y, width) + gap
 	for b in replies:
 		if not b.visible:
 			continue
@@ -256,7 +257,10 @@ func _layout() -> void:
 		y += _fit(gift, 0, y + 4, width) + 12
 	panel.custom_minimum_size = Vector2(width, y)
 	var fit := sheet.page_fit(view, touch)
-	var body := minf(y, maxf(136, fit.y / fit.x - 196))
+	var scale_limit := fit.x
+	if confirm.visible and fit.y / (y + 196.) >= fit.x * .92:
+		scale_limit = minf(fit.x, fit.y / (y + 196.))
+	var body := minf(y, maxf(136, fit.y / scale_limit - 196))
 	_place(scroll, sheet.MARGIN, 102, width + 20, body)
 	sheet.height = body + 196
 	sheet.size = Vector2(sheet.WIDTH, sheet.height)

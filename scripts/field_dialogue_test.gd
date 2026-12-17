@@ -75,6 +75,25 @@ func _run() -> void:
 			{"id":"pledge:kest:1","label":"Leave a scent trail for the hounds  ·  Dewheart"}
 		]
 	}
+	var compact := card.duplicate(true)
+	compact.clue = "Three identical packs turned up along the north trail. One belongs to the missing scout."
+	compact.question = "How should we mark the trail for a safe return to the village?"
+	compact.replies[0].preview = "White ribbons · Follow the trees"
+	compact.replies[1].preview = "Scent marks · Follow the hounds"
+	var previous_size := root.size
+	var previous_touch := panel.touch
+	root.size = Vector2i(1280, 720)
+	panel.touch = false
+	panel.refresh({"council":compact})
+	panel.show_dialogue()
+	await process_frame
+	check_layout()
+	check(root.get_visible_rect().size == Vector2(1280, 720), "expected landscape viewport")
+	check(panel.panel.custom_minimum_size.y <= panel.scroll.size.y + 1., "short path choices need scrolling")
+	check(panel.sheet.scale.x >= .92, "path text too small")
+	panel.handle_escape()
+	panel.touch = previous_touch
+	root.size = previous_size
 	panel.refresh({"council":card})
 	panel.show_dialogue()
 	await process_frame

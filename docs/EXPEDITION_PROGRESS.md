@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Both paths visible at 720p
+
+[Diver Kes’s quest](proofs/expedition-choices-vGFZxctp/README.md) shows both explanations and the reward line at 1280 × 720. Confirmation stays separate. The new landscape test reproduced the earlier overflow and passed with the revised spacing.
+
 ## December 16 · Swimming residents follow a turn
 
 [Fenn’s turn](proofs/expedition-fluke-SyrdElqX/README.md) now builds speed and trails the fluke behind the tail. The trader finishes facing a visitor who moves behind them. Across six headless visitor trials the highest measured angular speed fell from 11.264 to 3.300 radians per second. The courier also sweeps the tail toward both turns.
