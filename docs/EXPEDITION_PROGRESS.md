@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Contract gear on the bench
+
+TestBenchedContractPreview equips Brin’s existing hammer, records a comparison at the reward’s quality, swaps Brin for Alden, saves and reloads the ready contract. The existing hammer remains assigned to Brin and contributes no stats to Alden. Its stats still count when comparing Brin’s reward.
+
+Headless Chrome ran `node client/e2e/expedition-council.mjs 21224 brin --benched` and opened Carver Tarn’s conversation. [Before](proofs/expedition-benched-BaGb5iEh/1738.webp), the Craghammer of the Kingfisher showed +8 power, +1 armor and +1 haste. [After](proofs/expedition-benched-BaGb5iEh/1739.webp), the same reward shows +1 power, +1 haste and −1 ward. TestContractBonusPreview, TestContractTurnIn for all nine regions and TestBenchedContractPreview passed.
+
 ## December 17 · Delayed guide updates
 
 With a 300 ms gap just after a reversal, the old guide [jumped 3.23 m in one frame at 60 Hz](proofs/expedition-delay-clePCpKr/before.txt). The first column in that trace counts 100 ms intervals. The renderer now distinguishes a large change between server positions from a guide catching up after a turn.

@@ -157,7 +157,7 @@ func (f *fieldSession) slotLabel(id string) string {
 func (f *fieldSession) rewardLoadout(hero fieldHero) gearLoadout {
 	kit := gearLoadout{worn: map[string]fieldItem{}}
 	for _, g := range f.Equipment {
-		if g.Equipped && g.OwnerID == hero.ID {
+		if g.OwnerID != "" && g.OwnerID == hero.ID {
 			kit.add(g)
 			kit.worn[g.Slot] = g
 		}

@@ -509,6 +509,7 @@ Develop:
 - [x] Item levels
 - [x] Primary and secondary attributes
 - [x] Meaningful stat comparisons
+- [x] [Compare contract gear against the intended wearer’s saved equipment](EXPEDITION_PROGRESS.md#december-17--contract-gear-on-the-bench) when they sit out the mission.
 - [x] Equipment set bonuses
 - [x] Magical properties
 - [x] Crafted equipment

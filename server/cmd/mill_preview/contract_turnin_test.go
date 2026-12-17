@@ -161,3 +161,52 @@ func TestContractTurnIn(t *testing.T) {
 		})
 	}
 }
+
+func benchedContractPreview(t *testing.T) (*fieldSession, *errandDetails) {
+	t.Helper()
+	f := contractParty(t, "brin")
+	d := f.contract("brin")
+	f.Equipment[0].Equipped = false
+	f.commerce("equip:" + f.Equipment[0].ID)
+	if g := f.Equipment[0]; !g.Equipped || g.OwnerID != d.ID || g.TemplateID != d.Relic {
+		t.Fatal("Brin must wear the existing relic", g)
+	}
+	_, quality := f.contractPrize(1, false)
+	active := &errandDetails{Level: contractLevel(1)}
+	f.previewTurnIn(active, f.heroPrize(d.ID, d.Relic), d.ID, quality)
+	f.swap("alden")
+	if g := f.Equipment[0]; g.Equipped || g.OwnerID != d.ID {
+		t.Fatal("Brin must retain the relic on the bench", g)
+	}
+	f.contractAction(d.ID)
+	if f.Contract == nil {
+		t.Fatal("could not start contract without Brin")
+	}
+	f.Contract.Index = len(d.Stages) - 1
+	f.nextContractStage()
+	site := f.contractGoal()
+	f.warp(site.point)
+	return f, active
+}
+
+func TestBenchedContractPreview(t *testing.T) {
+	f, active := benchedContractPreview(t)
+	path := filepath.Join(t.TempDir(), "benched.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	f, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g := f.Equipment[0]; g.Equipped || g.OwnerID != "brin" {
+		t.Fatal("loading must preserve the inactive relic", g)
+	}
+	card := pulse(f, fieldCommand{Action: "use:" + f.contractGoal().ID}).Council
+	if card == nil || card.Errand == nil || card.Errand.Item != active.Item {
+		t.Fatal("missing matching relic offer", card)
+	}
+	if card.Errand.Bonus != active.Bonus {
+		t.Fatalf("same relic compared against active %q and benched %q", active.Bonus, card.Errand.Bonus)
+	}
+}

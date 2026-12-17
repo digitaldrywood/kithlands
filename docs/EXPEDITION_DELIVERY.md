@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Contract rewards
+
+Check the name below the reward before you claim it. The numbers show what that hero would gain or lose by equipping the item, even if they stayed at camp. [Brin’s hammer](proofs/expedition-benched-BaGb5iEh/1739.webp) trades one point of ward for one power and one haste.
+
 ## December 17 · Choosing quest gear
 
 Return to the quest giver and press F. Tap a reward or press 1 or 2. The check mark shows your choice. You can [rotate the screen and change your mind](proofs/expedition-quest-layout-B2eNYOHw/touch.webp) before pressing Enter or tapping Claim reward. Farewell leaves the reward with the quest giver.

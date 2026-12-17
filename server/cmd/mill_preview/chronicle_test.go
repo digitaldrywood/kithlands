@@ -196,7 +196,9 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_MOUNTED") == "1" {
+	if os.Getenv("KITHLANDS_COUNCIL_BENCHED") == "1" {
+		f, _ = benchedContractPreview(t)
+	} else if os.Getenv("KITHLANDS_COUNCIL_MOUNTED") == "1" {
 		f = mountedVisitor(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_HOMECOMING") == "1" {
 		pendingHomecoming(t, f, d)

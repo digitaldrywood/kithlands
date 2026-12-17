@@ -14,6 +14,7 @@ const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
+const benched = process.argv.includes("--benched");
 const reward = process.argv.includes("--reward");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
@@ -30,6 +31,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_HERO: hero,
+    KITHLANDS_COUNCIL_BENCHED: benched ? "1" : "0",
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
@@ -109,6 +111,15 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (benched) {
+    const { errand } = await open();
+    await shot("benched");
+    console.log(errand.item, errand.bonus);
+    assert.equal(errand.status, "ready");
+    assert.match(errand.bonus, /Brin .*\+1 power.*-\d+ ward/);
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (reward) {
     const card = await open();
     assert.equal(card.errand.status, "ready");
