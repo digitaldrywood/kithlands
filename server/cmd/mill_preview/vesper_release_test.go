@@ -87,88 +87,110 @@ func testBossRelease(t *testing.T, kind, echo string, cases []releaseCase) {
 	t.Helper()
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			f := fresh(t)
-			f.unlock("rook")
-			f.unlock("mira")
-			f.Progress.XP = f.rules.Levels[9]
-			f.rest(&f.Progress)
-			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.Kind == kind })
-			if i < 0 {
-				t.Fatal("missing encounter", kind)
-			}
-			e := &f.Foes[i]
-			// Raise only the encounter level to exercise the follow-up cast.
-			e.Level = max(e.Level, f.rules.Resonance.Level)
-			if kind == "archivist" {
-				index := slices.IndexFunc(f.rescue.Stages, func(s frontierStep) bool { return s.Patrol == e.ID })
-				if index < 0 {
-					t.Fatal("missing archive stage")
-				}
-				f.Rescue = rescueState{Index: index, Active: true, Secured: map[string]bool{}}
-				for _, id := range f.frontierStage().Wardens {
-					f.Rescue.Secured[id] = true
-				}
-				f.deployFrontier()
-			}
-			f.warp(e.point)
-			for j := range f.Members {
-				f.Members[j] = e.add(point{0, 1})
-			}
-			e.Chasing, e.Hits, e.Timer = true, 1, 0
-			e.HP = e.MaxHP * tc.hp / 100
-			f.advanceFoe(i, .01)
-			if !liveBlast(e) || e.Cast != tc.cast {
-				t.Fatalf("expected %s warning, got %+v", tc.cast, e)
-			}
-			resolve := func(label string, evade bool) {
-				t.Helper()
-				duration := e.Remaining
-				want := fieldEvent{Actor: e.ID, Kind: "rupture", Label: label, X: e.AOEX, Z: e.AOEZ, Radius: e.Radius}
-				hp := f.Progress.HP
-				if evade {
-					for j := range f.Members {
-						f.Members[j].X = e.AOEX + e.Radius + 1
-					}
-				}
-				f.events = nil
-				if label == "" {
-					f.resolveCast("interrupt", e)
-				}
-				enemyHP := e.HP
-				f.advanceFoe(i, duration)
-				f.advanceFoe(i, .01)
-				var impacts []fieldEvent
-				for _, event := range f.events {
-					if event.Kind == "rupture" {
-						impacts = append(impacts, event)
-					}
-				}
-				if label == "" {
-					if len(impacts) != 0 {
-						t.Fatalf("interrupted cast released %+v", impacts)
-					}
-				} else if len(impacts) != 1 || impacts[0] != want {
-					t.Fatalf("wanted one %+v, got %+v", want, impacts)
-				}
-				if !evade && label != "" && f.Progress.HP == hp {
-					t.Fatal("release missed a party standing inside the mark")
-				}
-				if (evade || label == "") && (f.Progress.HP != hp || e.HP != enemyHP || liveBlast(e)) {
-					t.Fatal("avoided cast damaged the party or left a warning")
+			hp := bossReleaseHP(t, kind, echo, tc)
+			if tc.hp != tc.impactHP {
+				tc.impactHP = tc.hp
+				if want := bossReleaseHP(t, kind, echo, tc); hp != want {
+					t.Fatalf("%s changed damage across phase boundary: remaining HP %v, want %v", tc.cast, hp, want)
 				}
 			}
-			// Move one ally within the warning. The follow-up should land
-			// on a different spot, so swapping the two centers fails.
-			f.Members[2].X += 1
-			e.HP = e.MaxHP * tc.impactHP / 100
-			resolve(tc.label, tc.name == "escape")
-			if tc.name == "escape" || tc.name == "interrupt" {
-				return
-			}
-			if !liveBlast(e) || !e.Aftershock {
-				t.Fatal("expected a new aftershock warning")
-			}
-			resolve(echo, true)
 		})
 	}
+}
+
+func bossReleaseHP(t *testing.T, kind, echo string, tc releaseCase) [3]int {
+	t.Helper()
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.XP = f.rules.Levels[9]
+	f.rest(&f.Progress)
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.Kind == kind })
+	if i < 0 {
+		t.Fatal("missing encounter", kind)
+	}
+	e := &f.Foes[i]
+	// Raise only the encounter level to exercise the follow-up cast.
+	e.Level = max(e.Level, f.rules.Resonance.Level)
+	if kind == "archivist" {
+		index := slices.IndexFunc(f.rescue.Stages, func(s frontierStep) bool { return s.Patrol == e.ID })
+		if index < 0 {
+			t.Fatal("missing archive stage")
+		}
+		f.Rescue = rescueState{Index: index, Active: true, Secured: map[string]bool{}}
+		for _, id := range f.frontierStage().Wardens {
+			f.Rescue.Secured[id] = true
+		}
+		f.deployFrontier()
+	}
+	f.warp(e.point)
+	for j := range f.Members {
+		f.Members[j] = e.add(point{0, 1})
+	}
+	e.Chasing, e.Hits, e.Timer = true, 1, 0
+	e.HP = e.MaxHP * tc.hp / 100
+	f.advanceFoe(i, .01)
+	if !liveBlast(e) || e.Cast != tc.cast {
+		t.Fatalf("expected %s warning, got %+v", tc.cast, e)
+	}
+	resolve := func(label string, evade bool) {
+		t.Helper()
+		duration := e.Remaining
+		want := fieldEvent{Actor: e.ID, Kind: "rupture", Label: label, X: e.AOEX, Z: e.AOEZ, Radius: e.Radius}
+		hp := f.Progress.HP
+		if evade {
+			for j := range f.Members {
+				f.Members[j].X = e.AOEX + e.Radius + 1
+			}
+		}
+		f.events = nil
+		if label == "" {
+			f.resolveCast("interrupt", e)
+		}
+		enemyHP := e.HP
+		f.advanceFoe(i, duration)
+		f.advanceFoe(i, .01)
+		var impacts []fieldEvent
+		for _, event := range f.events {
+			if event.Kind == "rupture" {
+				impacts = append(impacts, event)
+			}
+		}
+		if label == "" {
+			if len(impacts) != 0 {
+				t.Fatalf("interrupted cast released %+v", impacts)
+			}
+		} else if len(impacts) != 1 || impacts[0] != want {
+			t.Fatalf("wanted one %+v, got %+v", want, impacts)
+		}
+		if !evade && label != "" && f.Progress.HP == hp {
+			t.Fatal("release missed a party standing inside the mark")
+		}
+		if (evade || label == "") && (f.Progress.HP != hp || e.HP != enemyHP || liveBlast(e)) {
+			t.Fatal("avoided cast damaged the party or left a warning")
+		}
+	}
+	// Move one ally within the warning. The follow-up should land
+	// on a different spot, so swapping the two centers fails.
+	f.Members[2].X += 1
+	e.HP = e.MaxHP * tc.impactHP / 100
+	if tc.hp != tc.impactHP {
+		before, warning := e.Phase, f.Progress.Message
+		f.advanceFoe(i, .05)
+		if e.Phase <= before || e.Cast != tc.cast || f.Progress.Message != warning {
+			t.Fatalf("phase %d replaced active %q warning with %q", e.Phase, tc.cast, f.Progress.Message)
+		}
+	}
+	resolve(tc.label, tc.name == "escape")
+	if kind == "archivist" && tc.cast == f.rules.Foes[kind].Cast && e.HP != e.MaxHP*tc.impactHP/100 {
+		t.Fatal("opening pulse gained life drain from the next phase")
+	}
+	if tc.name == "escape" || tc.name == "interrupt" {
+		return f.Progress.HP
+	}
+	if !liveBlast(e) || !e.Aftershock {
+		t.Fatal("expected a new aftershock warning")
+	}
+	resolve(echo, true)
+	return f.Progress.HP
 }

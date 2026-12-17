@@ -585,7 +585,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				if e.Phase > 1 {
 					e.Hits = 1
 					e.Timer = min(e.Timer, .5)
-					f.Progress.Message = e.Name + " • " + phase.Name
+					if e.Remaining <= 0 {
+						f.Progress.Message = e.Name + " • " + phase.Name
+					}
 				}
 			}
 		}
@@ -602,11 +604,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		phase.Interval /= haste
 		phase.Windup /= haste
 	}
+	bonusPower := 0
 	if f.tempestActive() {
 		rule := f.rules.Tempest
 		phase.Interval /= rule.Haste
 		phase.Frequency = min(phase.Frequency, rule.Frequency)
-		phase.Power += rule.Power
+		bonusPower = rule.Power
 	}
 	e.Bind = max(0, e.Bind-dt)
 	e.Lockdown = max(0, e.Lockdown-dt)
@@ -634,19 +637,16 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if echo {
 			// Crossing an HP phase must not alter the follow-up's strength.
 			phase.Power = f.rules.Resonance.Power
-			if f.tempestActive() {
-				phase.Power += f.rules.Tempest.Power
-			}
 		}
-		phase.Power += f.overlapPower(center, radius)
+		bonusPower += f.overlapPower(center, radius)
 		// Release the expired mark once, even on a clean dodge. A vent or
 		// aftershock can replace it with a new warning on the same tick.
 		release := spec.Release
 		// Resolve the announced cast even if damage crossed a health
 		// threshold mid-windup. Follow-ups keep the encounter default.
 		for _, announced := range spec.Phases {
-			if announced.Name == cast {
-				phase.Power += announced.Impact
+			if !echo && announced.Name == cast {
+				phase.Power = announced.Power + announced.Impact
 				if announced.Release != "" {
 					release = announced.Release
 				}
@@ -677,7 +677,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 					f.Cooldowns["wound:"+f.Lineup[j]] = f.rules.Resonance.WoundSeconds
 				}
 				hp := f.Progress.HP[j]
-				if f.hurtBy(e, j, spec.Power+e.Level+phase.Power, true, cast) {
+				if f.hurtBy(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast) {
 					return
 				}
 				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
@@ -745,7 +745,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 	}
 	e.Timer = phase.Interval
-	f.hurt(e, victim, spec.Power+e.Level+phase.Power, false)
+	f.hurt(e, victim, spec.Power+e.Level+phase.Power+bonusPower, false)
 }
 
 // Record who was in the original warning. Swapping control never changes
@@ -812,7 +812,7 @@ func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast s
 			f.CastID, f.CastTarget = "", ""
 		}
 	}
-	if e.Kind == "archivist" && e.Phase >= 2 && heavy {
+	if e.Kind == "archivist" && e.Phase >= 2 && heavy && cast != f.rules.Foes[e.Kind].Cast {
 		drained := min(amount, e.MaxHP-e.HP)
 		e.HP += drained
 		if drained > 0 {

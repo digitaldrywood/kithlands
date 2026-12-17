@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Damage follows the announced attack
+
+A health threshold during a windup previously changed damage without changing the warning. In the matched Briar Circle test, crossing into Wildfire left the three heroes at 50/39/42 HP versus 54/43/46 at the original phase. Six crossing cases failed on the previous code. Vesper, the Queen and the Archivist now keep the announced attack’s power, radius, effect and warning through release. The opening Flood pulse can no longer acquire life drain. Current phase timing still governs the next attack. Tempest and overlap remain additive.
+
+From server/cmd/mill_preview run `go test . -run '^Test((Vesper|Queen|Archivist)Release|FieldArchiveWard|GuardianResonance.*|TempestPressureAndRewards|WildPursuit|CourtFight)$' -count=1`. The matched cases compare HP to a second run that holds the boss at the original threshold. They also check a partial step inside the warning, clean escapes, interruptions and a distinct follow-up.
+
 ## December 17 · Impact markers under the party
 
 [Touch and desktop comparison](proofs/expedition-shields-q1Wd3Ecb/README.md). Each threatened hero has a separate countdown rim for the last two seconds and a shield when Guard covers impact. In portrait combat, instructions move beside the joystick. Tests covered three heroes sharing one point, Bulwark, an interrupted aftershock and a paused replay. All 880 client tests and the client build passed.
