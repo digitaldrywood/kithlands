@@ -600,7 +600,7 @@ func _pace(dt: float, motion: float) -> void:
 		_walk_weight = 0.
 	var step := minf(delta.length() / _stride, .23)
 	if leap and _flight and not riding and not _swimmer:
-		step = leap.landing_step(_phase, step, dt)
+		step = leap.stride_step(_phase, step, dt)
 	_phase = fposmod(_phase + step, 1.)
 
 
@@ -777,6 +777,10 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		leg.transfer = 1.
 	leg.pivot = _rig.to_global(Vector3(p.x, .114, p.z))
 	leg.roll = _toe_roll(leg, index)
+	if leap and _flight and not riding:
+		var reach_ground := leap.reach_ground(t)
+		p.y = lerpf(p.y, .114, reach_ground)
+		leg.roll *= 1. - reach_ground
 	# Roll about the toe on push-off, or heel when backing downhill.
 	# Pivoting in place at the ankle can drive the opposite end underground.
 	var length_z: float = (.209 if leg.roll > 0. else .087) * leg.size

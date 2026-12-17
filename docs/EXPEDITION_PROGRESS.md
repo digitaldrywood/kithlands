@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · A foot on the ground before takeoff
+
+[Compare Kest’s push-off](proofs/expedition-takeoff-eJRHy4yI/README.md). The running jump now adjusts the last step before takeoff as well as the first step after landing. The largest prelaunch sole gap across 384 straight running jumps dropped from 100.46 to 7.26 mm. The headless stride and jump suites passed.
+
 ## December 16 · Running jump contact
 
 [Matched touchdown frames](proofs/expedition-landing-k6BXaxGI/README.md) show the boot reaching the ground as the landing event fires. Across 192 running jumps, the largest measured sole gap dropped from 105.76 to 7.26 mm. The headless jump and stride suites passed.

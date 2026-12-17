@@ -338,6 +338,9 @@ func _running(profile: Dictionary, rate: int, variable := false) -> void:
 	var packet := rate / 10
 	var interval := ceili(rate * (profile.duration + .137))
 	var contacts := 0
+	var pushes := 0
+	var last_gap := INF
+	var launch_gap := 0.
 	var worst := 0.
 	var label := "%s %d Hz" % [profile.style, rate] + (" variable" if variable else "")
 	var soles := {}
@@ -350,27 +353,39 @@ func _running(profile: Dictionary, rate: int, variable := false) -> void:
 					points.append(local)
 		soles[leg.foot] = points
 	var events := []
-	for tick in rate + 6 * interval:
+	var next := rate
+	var jump_count := 0
+	for tick in rate * 2 + 12 * interval:
 		if tick % packet == 0:
 			runner._stride.sample()
 			runner.goal.x += .46
-		if tick >= rate and (tick - rate) % interval == 0:
-			check(runner.jump(profile, (tick - rate) / interval % 2 == 1), label + " running jump refused")
+		if tick == next and jump_count < 12:
+			next += interval + roundi(rate * maxi(0, jump_count - 6) * .047)
+			jump_count += 1
+			check(runner.jump(profile, jump_count % 2 == 0), label + " running jump refused")
 			runner.bones.leap.contact.connect(func(landing: bool): events.append(landing))
 		var frame := dt
 		if variable:
 			frame *= .5 if tick % 2 == 0 else 1.5
 		runner._process(frame)
-		if events.is_empty() or not events.pop_back():
+		if not runner.jumping and events.is_empty():
 			continue
-		contacts += 1
 		var gap := INF
 		for leg in runner.bones._legs:
 			var boot: Transform3D = runner.bones.global_transform * runner.bones.get_bone_global_pose(leg.foot)
 			for sole in boot * soles[leg.foot]:
 				gap = minf(gap, sole.y)
-		worst = maxf(worst, absf(gap))
-	check(contacts == 6 and worst < .009, label + " running landing gap " + str(worst))
+		if not events.is_empty():
+			if events.pop_back():
+				contacts += 1
+				worst = maxf(worst, absf(gap))
+			else:
+				pushes += 1
+				launch_gap = maxf(launch_gap, absf(last_gap))
+		last_gap = gap
+	check(pushes == 12 and launch_gap < .009, label + " launch gap " + str(launch_gap))
+	print("%s push gap %.5f" % [label, launch_gap])
+	check(contacts == 12 and worst < .009, label + " running landing gap " + str(worst))
 	print("%s running gap %.5f" % [label, worst])
 	runner.free()
 

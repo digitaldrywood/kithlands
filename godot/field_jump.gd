@@ -168,12 +168,23 @@ func advance(dt: float) -> bool:
 	return t < 1.
 
 
-func landing_step(phase: float, step: float, dt: float) -> float:
-	var remaining := _duration * TOUCHDOWN - _elapsed
-	if flight <= 0. or remaining <= -dt or dt <= 0. or step <= 0.:
+func reach_ground(t: float) -> float:
+	var load := smoothstep(0., .07, _elapsed / _duration)
+	return load * (1. - smoothstep(0., .12, flight)) * smoothstep(.83, .95, t)
+
+
+func stride_step(phase: float, step: float, dt: float) -> float:
+	var pushing := flight <= 0.
+	var remaining := _duration * (TAKEOFF if pushing else TOUCHDOWN) - _elapsed
+	if remaining <= -dt or dt <= 0. or step <= 0.:
 		return step
 	var frames := remaining / dt
 	var projected := phase + step * (1. + frames)
+	if pushing:
+		var plant := fposmod(projected, .5)
+		var target := clampf(plant, .095, .222) if plant < .32 else .565
+		var grounded_frames := 1. + floorf(frames)
+		return clampf(step + (target - plant) / grounded_frames, .15 * step, minf(.23, 2.45 * step))
 	var adjustment := wrapf(.025 - projected, -.25, .25)
 	var weight := smoothstep(.05, .43, flight)
 	return clampf(step + weight * adjustment / maxf(1., 1. + frames), .25 * step, 1.85 * step)
