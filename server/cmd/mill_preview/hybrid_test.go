@@ -254,3 +254,68 @@ func TestRangedExchange(t *testing.T) {
 		}
 	}
 }
+
+func TestRicochetDrill(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("kest")
+	f.swap("kest")
+	f.awardXP(510)
+	trainCore(t, f, "kest")
+	pulse(f, fieldCommand{Action: f.talentFrame("kest").Techniques[1].Action})
+	f.rest(&f.Progress)
+	first := f.foe("watch")
+	f.Leader, f.Target = striker, first.ID
+	f.warp(first.add(point{X: 5.4}))
+	second := f.foe("archer")
+	second.point = first.add(point{Z: 3})
+	for _, e := range []*foeState{first, second} {
+		e.Chasing, e.Timer = true, 12
+		e.Threat[tank] = 400
+	}
+	f.Attack = [3]float64{12, 12, 12}
+	dir := t.TempDir()
+	dest := os.Getenv("KITHLANDS_RICOCHET_FIXTURE")
+	if dest != "" {
+		work, err := os.MkdirTemp(filepath.Dir(dest), ".ricochet-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer os.RemoveAll(work)
+		dir = work
+	}
+	file := filepath.Join(dir, "ricochet.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(g, fieldCommand{Init: true})
+	for range 30 {
+		pulse(g, fieldCommand{})
+	}
+	if g.Leader != striker || g.Target != first.ID {
+		t.Fatal("Ricochet lost its starting target or shooter")
+	}
+	v := pulse(g, fieldCommand{Action: "spark"})
+	var hits []string
+	for range 18 {
+		for _, ev := range v.Events {
+			if ev.Actor == "1" && ev.Projectile == "arrow" {
+				hits = append(hits, ev.Target)
+			}
+		}
+		v = pulse(g, fieldCommand{})
+	}
+	if len(hits) != 3 || hits[0] != first.ID || hits[1] != second.ID || hits[2] != first.ID {
+		t.Fatal("expected Third flight to return to the first thrower", hits)
+	}
+	if dest != "" {
+		if err := os.Link(file, dest); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

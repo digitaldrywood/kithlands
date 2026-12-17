@@ -257,6 +257,24 @@ func TestTechniquePaidCastAndNoPhantomBounce(t *testing.T) {
 	if f.Casting.Remaining > 0 {
 		f.finishCast()
 	}
+	checkFlight := func(targets ...int) {
+		t.Helper()
+		from := ""
+		for _, e := range f.events {
+			if e.Kind != "spark" && e.Kind != "link" {
+				continue
+			}
+			if len(targets) == 0 || e.Target != f.Foes[targets[0]].ID || e.BounceFrom != from || e.Projectile != "arrow" {
+				t.Fatalf("unexpected flight %+v", f.events)
+			}
+			from = e.Target
+			targets = targets[1:]
+		}
+		if len(targets) != 0 {
+			t.Fatal("missing flight", f.events)
+		}
+	}
+	checkFlight(0, 1, 0)
 	links := 0
 	for _, e := range f.events {
 		if e.Kind == "link" {
@@ -270,8 +288,15 @@ func TestTechniquePaidCastAndNoPhantomBounce(t *testing.T) {
 		t.Fatal("bad bounce count", f.events)
 	}
 	f.events = nil
+	f.Foes[2].Chasing = true
+	f.Foes[1].HP = 1
+	f.resolveCast("spark", &f.Foes[0])
+	checkFlight(0, 1, 2)
+	f.events = nil
+	f.Foes[2].Chasing = false
 	f.Foes[1].Chasing = false
 	f.resolveCast("spark", &f.Foes[0])
+	checkFlight(0)
 	for _, e := range f.events {
 		if e.Kind == "technique" || e.Kind == "link" {
 			t.Fatal("no second enemy to bounce from", e)

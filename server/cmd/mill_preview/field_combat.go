@@ -318,6 +318,10 @@ func (f *fieldSession) wardedPatrol(e *foeState) bool {
 }
 
 func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
+	f.hitFrom(e, actor, amount, kind, "")
+}
+
+func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom string) {
 	if e.HP <= 0 || e.Returning {
 		return
 	}
@@ -337,7 +341,14 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	amount = min(e.HP, amount)
 	e.HP -= amount
-	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind, Projectile: f.shotStyle(actor, kind)})
+	shotKind := kind
+	if bounceFrom != "" {
+		shotKind = "spark"
+	}
+	f.events = append(f.events, fieldEvent{
+		Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind,
+		Projectile: f.shotStyle(actor, shotKind), BounceFrom: bounceFrom,
+	})
 	if e.HP > 0 {
 		return
 	}

@@ -1102,7 +1102,7 @@ func receive(data: Dictionary) -> void:
 	atlas.update_state(data)
 	link.survey_revision = atlas.fog.revision
 	draw_route(hero, data.path)
-	for hit in data.events:
+	for hit in Feedback.flights(data.events, actors):
 		play_event(hit)
 	if arriving:
 		link.reveal()
@@ -1332,6 +1332,11 @@ func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> v
 	if not point.is_finite() or not is_instance_valid(source):
 		return
 	if not is_instance_valid(target) or actors.get(hit.target) != target:
+		return
+	if hit.has("next_arrow"):
+		var contact := func(arrow: Dictionary, body: Node3D):
+			_land(Vector3.INF, arrow, source, body, true)
+		feedback.ricochet(point, hit, target, actors, contact, shelf.settings.values.motion > 0)
 		return
 	var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .55
 	# Resolve the presentation once for both flight and impact. Preserve

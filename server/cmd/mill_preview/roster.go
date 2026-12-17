@@ -652,7 +652,11 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 			if custom && (!profile.Damage || !f.threatSafe(i, profile, other, power, "spark")) {
 				return
 			}
-			f.hit(other, i, power, "spark")
+			from := ""
+			if target.HP < before {
+				from = target.ID
+			}
+			f.hitFrom(other, i, power, "spark", from)
 		}
 	}
 }

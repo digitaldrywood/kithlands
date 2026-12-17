@@ -18,7 +18,8 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
-const lane = process.argv.includes("--lane");
+const ricochet = process.argv.includes("--ricochet");
+const lane = ricochet || process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
 const court = process.argv.includes("--court");
 const briar = process.argv.includes("--briar");
@@ -68,9 +69,11 @@ const [fixture, destination] = reckoning
       ? ["TestCourtFixture", "KITHLANDS_COURT_FIXTURE"]
       : hybrids
         ? ["TestHybridDrill", "KITHLANDS_HYBRID_FIXTURE"]
-        : lane
-          ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
-          : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
+        : ricochet
+          ? ["TestRicochetDrill", "KITHLANDS_RICOCHET_FIXTURE"]
+          : lane
+            ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
+            : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: { ...process.env, [destination]: save },
@@ -222,6 +225,15 @@ try {
   page.on("response", async (r) => {
     if (!r.url().includes("/step?") || !r.ok()) return;
     const f = await r.json().catch(() => null);
+    if (ricochet && f?.focus) {
+      trace.push({
+        leader: f.leader,
+        flight: (f.events ?? [])
+          .filter((e) => e.projectile === "arrow")
+          .map((e) => [e.bounce_from ?? e.actor, e.target]),
+      });
+      return;
+    }
     if (lane && f?.focus) {
       for (const hit of f.events ?? [])
         if (hit.projectile)
@@ -488,7 +500,23 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (lane) {
+  if (ricochet) {
+    await waitFor((f) => f.leader === 1);
+    await shot("ready");
+    await useSkill("3");
+    const event = await waitFor((f) => f.flight.length === 3);
+    assert.deepEqual(event.flight, [
+      ["1", "watch"],
+      ["watch", "archer"],
+      ["archer", "watch"],
+    ]);
+    for (let i = 0; i < 17; i++) {
+      await shot("bounce-" + i);
+      await page.waitForTimeout(40);
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS Ricochet", event.flight);
+  } else if (lane) {
     for (const style of ["stone", "arrow"]) {
       const event = await waitFor((f) => f.shot === style);
       assert.equal(event.attempt, 1);

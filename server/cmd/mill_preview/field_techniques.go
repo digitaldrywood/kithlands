@@ -333,6 +333,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 	center := f.Members[k.actor]
 	radius, limit := 4.0, len(f.Foes)
+	bounceFrom := ""
 	switch k.Effect {
 	case "scatter":
 		center, limit = k.target.point, 2
@@ -341,6 +342,7 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 			return false
 		}
 		center, radius, limit = k.target.point, 5, 1
+		bounceFrom = second
 	case "prism":
 		radius, limit = 8, 3
 	case "roots":
@@ -368,7 +370,7 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 			e.Bind = k.value
 		} else {
 			hp := e.HP
-			f.hit(e, k.actor, int(k.value), "link")
+			f.hitFrom(e, k.actor, int(k.value), "link", bounceFrom)
 			if hp == e.HP {
 				continue
 			}
@@ -380,7 +382,7 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 	}
 	if changed == 0 && k.Effect == "volley" && k.target.HP > 0 {
 		before := k.target.HP
-		f.hit(k.target, k.actor, int(k.value), "link")
+		f.hitFrom(k.target, k.actor, int(k.value), "link", bounceFrom)
 		return k.target.HP < before
 	}
 	return changed > 0

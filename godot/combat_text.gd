@@ -37,7 +37,7 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 	Bloom.land(target, hit, reduced)
 	var incoming := Vector3.ZERO
 	if hit.get("projectile", ""):
-		var source: Node3D = game.actors.get(hit.actor)
+		var source: Node3D = game.actors.get(hit.get("bounce_from", hit.actor))
 		if is_instance_valid(source):
 			incoming = source.global_position - target.global_position
 	CastImpact.land(target, hit, game.state.party, reduced, incoming)

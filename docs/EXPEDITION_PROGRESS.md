@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Following the hunter’s arrow
+
+[Kest’s Third flight in Chrome](proofs/expedition-ricochet-MZhd5V60/kest.webp) shows the arrow leaving Kest, bouncing off the Copper Thief and returning from the second thrower. Run node client/e2e/expedition-party-battle.mjs 21205 --ricochet --headless after building that port. The test opens a disposable save, presses 3 and checks the three reported source and target pairs. The panels show frames 4, 7 and 9 from the second browser run. Damage still resolves immediately. Only the arrow, sound, local reaction and floating numbers follow the flight.
+
+The server includes the previous target ID on each bounce. The original hunter keeps credit for each hit. From server/cmd/mill_preview run go test . -run '^Test(RicochetDrill|Technique.*|RangedExchange|Hybrid.*)$' -count=1. The tests cover a lethal second hit followed by a third target, a return to the first enemy and a single hit with no bounce. Run godot --headless --path godot --script "$PWD/scripts/field_flight_test.gd" to step the actual tweens in both motion settings. Each leg starts at the previous moving target’s contact point. Warping or replacing a target cancels the remaining path. The test also counts one bowstring per chain and checks an unrelated spell in the same update.
+
 ## December 17 · Hearing an incoming shot
 
 The bowstring used to sound at the recipient when the arrow landed. Now the bowstring plays at release, and each arrow makes a shorter impact at its destination. Sling stones, acid and tide shots use pitched leather, splash and breaker sounds at their sources. The mixer reserves four of twelve voices for higher priority sounds by skipping new release cues when eight voices are busy. This change leaves server damage timing alone.

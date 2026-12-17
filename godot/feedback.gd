@@ -732,17 +732,57 @@ func warm_combat(sky: Environment) -> void:
 	RenderingServer.frame_post_draw.connect(stage.queue_free, CONNECT_ONE_SHOT)
 
 
+static func flights(events: Array, actors: Dictionary) -> Array:
+	if events.size() < 2:
+		return events
+	var ordered := []
+	var tails := {}
+	for hit in events:
+		if hit.get("projectile") != "arrow":
+			ordered.append(hit)
+			continue
+		var previous: Dictionary = tails.get(hit.actor, {})
+		var arrow: Dictionary = hit.duplicate()
+		if hit.get("bounce_from") and previous.get("target") == hit.bounce_from:
+			var body = actors.get(hit.target)
+			if is_instance_valid(body):
+				previous.next_arrow = arrow
+				previous.next_body = body.get_instance_id()
+		else:
+			ordered.append(arrow)
+		tails[hit.actor] = arrow
+	return ordered
+
+
+func ricochet(origin: Vector3, hit: Dictionary, body: Node3D, actors: Dictionary, land: Callable, quiet: bool) -> void:
+	var height: Vector3 = Vector3.UP * body.anchor_height * .55
+	var at := body.position + height
+	var arrival := func():
+		if not is_instance_valid(body) or actors.get(hit.target) != body:
+			return
+		land.call(hit, body)
+		if hit.has("next_arrow"):
+			var next: Dictionary = hit.next_arrow
+			var target = instance_from_id(hit.next_body)
+			if is_instance_valid(target) and actors.get(next.target) == target:
+				ricochet(body.position + height, next, target, actors, land, quiet)
+	if origin.distance_squared_to(at) < .04:
+		arrival.call()
+	else:
+		spell(origin, at, Color.WHITE, false, false, arrival, body, "arrow", false, quiet, hit.has("bounce_from"))
+
+
 func spell(
 	origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false,
 	arrival := Callable(), follow: Node3D = null,
-	projectile := "", hostile := false, quiet := false
+	projectile := "", hostile := false, quiet := false, bounced := false
 ) -> void:
 	_prepare_trail()
 	var paint := ShaderMaterial.new()
 	paint.shader = SHOT if projectile else _trail_program
 	var lift := 0.82 if healing else .04 if melee else 0.22
 	if projectile:
-		if listener and arrival.is_valid() and SHOT_RELEASE.has(projectile) and _travel_audible():
+		if not bounced and listener and arrival.is_valid() and SHOT_RELEASE.has(projectile) and _travel_audible():
 			var release: Array = SHOT_RELEASE[projectile]
 			play_effect(release[0], Vector2(origin.x, origin.z), -2. if projectile == "arrow" else -5., release[1])
 		var shot: Array = SHOTS.get(projectile, [tint, 0, .28])
