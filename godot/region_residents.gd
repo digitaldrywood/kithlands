@@ -588,7 +588,7 @@ func follow(point: Vector3, night := false) -> void:
 		if rig.visible:
 			_glance(entry, point, clock, blend)
 		if entry.has("duty"):
-			_round(entry, point, clock, blend)
+			_round(entry, point, clock, clampf(get_process_delta_time(), .0001, .1))
 			_ground(entry, point)
 			continue
 		if entry.has("guide"):
@@ -637,14 +637,10 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	var yaw := atan2(diff.x, diff.z) if distance < 66. or speaking else .46 * sin(.57 * t)
 	var offset := angle_difference(rig.rotation.y, yaw) if diff.x * diff.x + diff.z * diff.z > .06 else 0.
 	var grounded := not body.has_node("Tail")
-	if grounded and not entry.has("pivot") and absf(offset) > .72:
-		entry.pivot = 0.
-		entry.start_yaw = rig.rotation.y
-		entry.turn_angle = clampf(offset, -PI * .5, PI * .5)
-	if entry.has("pivot"):
-		entry.pivot = minf(1., entry.pivot + dt / .72)
-		rig.rotation.y = entry.start_yaw + entry.turn_angle * smoothstep(0., 1., entry.pivot)
-		offset = angle_difference(rig.rotation.y, yaw)
+	if grounded:
+		_pivot(entry, offset, dt)
+		if entry.has("pivot"):
+			offset = angle_difference(rig.rotation.y, yaw)
 	if not grounded:
 		var pace := clampf(offset * 5., -3.3, 3.3)
 		var rate := move_toward(float(entry.get("rate", 0.)), pace, 14. * dt)
@@ -665,10 +661,7 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 		return
 	if entry.has("turn_angle"):
 		_release_stance(entry)
-		var pivot: float = entry.get("pivot", 1.)
-		_place_steps(entry, 0., 0., pivot, smoothstep(0., 1., pivot), signf(entry.turn_angle), entry.turn_angle)
-		if pivot >= 1.:
-			entry.erase("pivot")
+		_pivot_feet(entry)
 		return
 	if not entry.has("stance"):
 		entry.stance = {}
@@ -678,6 +671,24 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	var upright := body.transform.affine_inverse()
 	for thigh in entry.stance:
 		thigh.transform = upright * entry.stance[thigh]
+
+
+func _pivot(entry: Dictionary, offset: float, dt: float) -> void:
+	var rig: Node3D = entry.rig
+	if not entry.has("pivot") and absf(offset) > .72:
+		entry.pivot = 0.
+		entry.start_yaw = rig.rotation.y
+		entry.turn_angle = clampf(offset, -PI * .5, PI * .5)
+	if entry.has("pivot"):
+		entry.pivot = minf(1., entry.pivot + dt / .72)
+		rig.rotation.y = entry.start_yaw + entry.turn_angle * smoothstep(0., 1., entry.pivot)
+
+
+func _pivot_feet(entry: Dictionary) -> void:
+	var pivot: float = entry.get("pivot", 1.)
+	_place_steps(entry, 0., 0., pivot, smoothstep(0., 1., pivot), signf(entry.turn_angle), entry.turn_angle)
+	if pivot >= 1.:
+		entry.erase("pivot")
 
 
 func _swim_turn(entry: Dictionary, rate: float, dt: float) -> void:
@@ -743,7 +754,7 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int) -> void:
 	head.rotation.y += facing * .42 * lead * lead
 
 
-func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float, turn_angle := 0.) -> void:
+func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float, turn_angle := 0., extension := 1., swing_span := .5) -> void:
 	var body: Node3D = entry.body
 	if not entry.has("legs"):
 		entry.legs = [CourierLeg.new(), CourierLeg.new()]
@@ -755,7 +766,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		rig.position.y = elevation.call(rig.position)
 	var bank := contact.slope(rig, elevation)
 	var unit: float = .5 / rig.scale.z
-	var spread := sin(PI * steps)
+	var spread := sin(PI * steps) * extension
 	var bend := sin(PI * pivot)
 	if turn_angle == 0.:
 		body.rotation = Vector3(0., -body.rotation.y + facing * .09 * bend * bend, 0.)
@@ -775,16 +786,16 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			leg.place(0., .032 * lift * lift, 0., bank, (angle - sweep) * arc_angle)
 			continue
 		var center := 2. * floorf((steps - i + 1.) * .5) + i
-		var start := maxf(0., center - .5)
-		var finish := minf(6., center + .5)
+		var start := maxf(0., center - swing_span)
+		var finish := minf(6., center + swing_span)
 		var swing := clampf((steps - start) / (finish - start), 0., 1.)
 		var target := lerpf(maxf(0., center - 1.), minf(6., center + 1.), smoothstep(0., 1., swing))
 		var arc := sin(PI * swing)
-		var amplitude := .32 if center == 0. or center == 6. else 1.
-		leg.place((target - steps) * unit, .047 * arc * arc * amplitude, .12 * sin(TAU * swing) * arc * amplitude, bank)
+		var amplitude := .32 if center == 0. or center == 6. else extension
+		leg.place((target - steps) * unit * extension, .047 * arc * arc * amplitude, .12 * sin(TAU * swing) * arc * amplitude, bank)
 
 
-func _round(entry: Dictionary, player: Vector3, t: float, blend: float) -> void:
+func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
 	var rig: Node3D = entry.rig
 	if entry.duty != report.get("place", "") or not report.has("instructor"):
 		rig.hide()
@@ -801,20 +812,49 @@ func _round(entry: Dictionary, player: Vector3, t: float, blend: float) -> void:
 		tag.text = str(guide.name).get_slice(" ", 0) + "  ·  Train" if guide.can else guide.name
 		captions.append(tag)
 	var change := at - rig.position
-	var moving := change.length() > .025 and change.length() < 3.
-	if moving:
-		var step := change * (1. - exp(-get_process_delta_time() * 16.))
-		rig.position += step
-		entry.stride += step.length() * .4
-		rig.rotation.y = lerp_angle(rig.rotation.y, atan2(change.x, change.z), blend * 1.2)
-	else:
+	var velocity: Vector3 = entry.get("velocity", Vector3.ZERO)
+	if change.length_squared() >= 9.:
 		rig.position = at
+		change = Vector3.ZERO
+		velocity = Vector3.ZERO
+	const RESPONSE := 17.
+	var decay := exp(-RESPONSE * dt)
+	var drive := velocity - change * RESPONSE
+	var step := change * (1. - decay) + drive * dt * decay
+	velocity = (velocity - drive * (RESPONSE * dt)) * decay
+	rig.position += step
+	entry.velocity = velocity
+	var speed := velocity.length()
+	var weight := smoothstep(.03, 1.65, speed)
+	entry.stride = fmod(entry.stride + step.length() * 2., 2.)
+	var swimmer: bool = entry.body.has_node("Tail")
+	var yaw := rig.rotation.y
+	if speed > .1:
+		yaw = atan2(velocity.x, velocity.z)
+	elif change.length_squared() < .0001:
 		var turn := player - at
-		var yaw := atan2(turn.x, turn.z) if distance < 20. else PI
-		rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
-	Pose.pose(rig, entry.stride if moving else t, moving, 0., false)
-	var check := 0. if moving else smoothstep(-.6, .9, sin(t * 1.5))
+		yaw = atan2(turn.x, turn.z) if distance < 20. else PI
+	var offset := angle_difference(rig.rotation.y, yaw)
+	var facing := rig.rotation.y
+	if swimmer or speed > .1:
+		rig.rotation.y += clampf(offset, -3.8 * dt, 3.8 * dt)
+		entry.erase("pivot")
+	else:
+		_pivot(entry, offset, dt)
+	Pose.traveler_pose(rig, t, entry.stride * PI + PI, weight)
+	if swimmer:
+		_swim_turn(entry, angle_difference(facing, rig.rotation.y) / dt, dt)
+	elif entry.has("pivot"):
+		_pivot_feet(entry)
+	else:
+		_place_steps(entry, entry.stride + 2., weight, 0., 0., 1., 0., weight, .41)
+	var check := (1. - weight) * smoothstep(-.6, .9, sin(t * 1.5))
+	var head: Node3D = entry.body.get_node("Cowl")
+	head.rotation.y = 0.
 	_shift(entry, t, int(report.watch), check)
+	var look := clampf(angle_difference(rig.rotation.y, yaw), -.45, .45)
+	entry.look = lerpf(entry.get("look", 0.), look, 1. - exp(-dt * 10.))
+	head.rotation.y += entry.look
 
 
 func _shift(entry: Dictionary, t: float, watch: int, check: float) -> void:

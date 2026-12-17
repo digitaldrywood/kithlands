@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Traveling instructors
+
+[Matched poses and measurements](proofs/expedition-instructors-QblQmeQP/README.md) cover a sloping walk, stop and quarter turn with position updates every 100 ms. Across eight walking lineages and three frame rates, peak support foot speed during steady travel fell from 3.960 to 0.087 m/s. The ninth lineage swims. Smoothing increased the worst measured distance behind a reported position to 0.364 m. Check reversals and irregular updates next. The headless civic suite, 880 client tests, client build and 46 web scene decodes passed.
+
 ## December 17 · Save and recovery audit
 
 [Expanded comparisons](SAVE_MIGRATION_SOAK.md#december-17-loot-and-recovery-checks) passed on all 856 snapshots and 64 starter checkpoints continued through handoff. The full-bag test now reloads before and after collection. All 12 Vesper rematches passed again with the stronger comparison on each fallen party. The full Go suite and balance simulation ran on the gameplay revision. Targeted loot, storage, graveyard, archive and Court runs and go vet covered the subsequent test changes.

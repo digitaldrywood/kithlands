@@ -318,6 +318,61 @@ func _turns(id: String, hz: int, grade: Vector2, rain: bool) -> void:
 	check(gap < .008 and slip < .09 and rise.min() > .023 and rate < 2.4 * pace, label)
 
 
+func _instructor_route(id: String, hz: int) -> void:
+	var grade := Vector2(.1, -.06)
+	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	residents._instructor(id)
+	var entry: Dictionary = residents.locals.back()
+	var rig: Node3D = entry.rig
+	var patch: WARDROBE.Contact = entry.contact
+	patch.bind(entry.body)
+	rig.rotation.y = PI * .5
+	var guide := {"x": 0., "z": 0., "active": true, "name": "Guide", "can": false}
+	residents.report = {"place": id, "watch": 1, "instructor": guide}
+	var last := {}
+	var gap := 0.
+	var slip := 0.
+	var speed := 0.
+	var lag := 0.
+	var spin := 0.
+	var dt := 1. / hz
+	for frame in 5 * hz:
+		var t := frame * dt
+		guide.x = minf(2., floorf(t * 10.) * .1) * 2.25
+		var before := rig.position
+		var yaw := rig.rotation.y
+		var player := Vector3(6., 0., 0.) if t < 2.8 else Vector3(4.5, 0., 2.)
+		residents._round(entry, player, t, dt)
+		residents._ground(entry, player)
+		residents.captions.clear()
+		speed = maxf(speed, absf(rig.position.x - before.x) * hz)
+		lag = maxf(lag, absf(guide.x - rig.position.x))
+		spin = maxf(spin, absf(angle_difference(yaw, rig.rotation.y)) * hz)
+		if id == "fenn":
+			continue
+		var support := INF
+		var drift := INF
+		for side in ["l", "r"]:
+			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
+			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
+			var error := maxf(absf(heel.z), absf(toe.z))
+			support = minf(support, error)
+			var at := patch.to_global(Vector3(heel.x, heel.z - patch.HEIGHT, heel.y))
+			if last.has(side):
+				drift = minf(drift, at.distance_to(last[side]) * hz)
+			last[side] = at
+		gap = maxf(gap, support)
+		if t >= .6 and t < 2.:
+			slip = maxf(slip, drift)
+	var label := "%s instructor %d Hz gap %.4f slip %.3f m/s peak %.2f m/s lag %.3f yaw %.2f rad/s" % [id, hz, gap, slip, speed, lag, spin]
+	print(label)
+	check(speed < 3. and lag < .5 and spin < 4. and gap < .009 and slip < .14, label)
+	check(absf(rig.position.x - 4.5) < .001 and absf(rig.rotation.y) < .02, label + " missed stop")
+	residents.elevation = Callable()
+	residents.report = {}
+
+
 func _footfalls(id: String, hz: int, grade: Vector2) -> void:
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
 	residents._person(id, Vector3.ZERO, 2, "Courier")
@@ -451,6 +506,8 @@ func _run() -> void:
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+		for hz in [30, 60, 120]:
+			_instructor_route(id, hz)
 		_flight(id)
 		if id == "fenn":
 			for hz in [30, 60, 120]:
