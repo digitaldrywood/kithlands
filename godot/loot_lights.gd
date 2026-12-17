@@ -20,6 +20,23 @@ class Marker extends MeshInstance3D:
 var _drops: Dictionary[String, Marker] = {}
 var _mesh: ArrayMesh
 var _glints: ArrayMesh
+var _focus: MeshInstance3D
+
+
+func focus_gathering(active: bool, spot := Vector3.ZERO, still := false) -> void:
+	if not active:
+		if _focus:
+			_focus.hide()
+		return
+	if not _focus:
+		_focus = _light()
+		_focus.scale = Vector3(.72, .53, .72)
+		add_child(_focus)
+	_focus.position = spot - Vector3.UP * .15
+	var glow := _focus.material_override as ShaderMaterial
+	if glow.get_shader_parameter("still") != still:
+		glow.set_shader_parameter("still", still)
+	_focus.show()
 
 
 func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
@@ -153,18 +170,23 @@ static var _chest_light: ArrayMesh
 static var _program: Shader
 
 
-static func chest_light(chest: MeshInstance3D) -> MeshInstance3D:
+static func _light() -> MeshInstance3D:
 	if not _chest_light:
 		_chest_light = _stars().commit()
 		_chest_light.custom_aabb = AABB(Vector3(-1., -.5, -1.), Vector3(2., 3., 2.))
 	var light := MeshInstance3D.new()
 	light.mesh = _chest_light
 	light.material_override = _chest_light.surface_get_material(0).duplicate()
+	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	light.hide()
+	return light
+
+
+static func chest_light(chest: MeshInstance3D) -> MeshInstance3D:
+	var light := _light()
 	light.material_override.set_shader_parameter("coffer", true)
 	light.visibility_range_end = chest.visibility_range_end
 	light.visibility_range_end_margin = chest.visibility_range_end_margin
-	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	light.hide()
 	chest.add_child(light)
 	return light
 

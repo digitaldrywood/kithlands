@@ -222,13 +222,27 @@ try {
     const mint = (f) => f.nearby.find((o) => o.id === "mint");
     assert(start.available.includes("mint") && !mint(start));
     await page.waitForTimeout(1250);
+    const cursor = () =>
+      page
+        .locator("#canvas")
+        .evaluate((canvas) => getComputedStyle(canvas).cursor);
     await shot("camp");
+    await page.mouse.move(212, 540);
+    await page.waitForTimeout(350);
+    assert.equal(await cursor(), "pointer");
     await page.mouse.click(212, 540);
     await shot("talk");
     await page.mouse.click(444, 501);
     await frame((f) => f.sky.mementos?.[start.sky.place] === 1);
     await page.keyboard.press("Escape");
     await shot("field");
+    await page.mouse.move(814, 428);
+    await shot("discover");
+    assert.equal(await cursor(), "pointer");
+    await page.mouse.move(636, 480);
+    await page.waitForTimeout(350);
+    assert.equal(await cursor(), "default");
+    assert((await step({ init: true })).available.includes("mint"));
     const [arrival] = await Promise.all([
       frame((f) =>
         f.events?.some((e) => e.kind === "review_trade" && e.target === "mint"),
@@ -273,12 +287,16 @@ try {
     }
     await page.keyboard.press("Escape");
     await page.waitForTimeout(450);
+    await page.mouse.move(770, 410);
+    await shot("gather");
+    assert.equal(await cursor(), "pointer");
     const [harvest] = await Promise.all([
       frame((f) => !f.available.includes("mint")),
       page.mouse.click(770, 410, { button: "right" }),
     ]);
     assert(!harvest.nearby.some((o) => o.id === "mint"));
     await shot("done");
+    assert.equal(await cursor(), "default");
     const saved = await step({ init: true });
     assert.equal(saved.inventory.find((i) => i.id === "mint")?.quantity, 1);
     assert.deepEqual(errors, []);

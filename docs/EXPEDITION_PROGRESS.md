@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Pointing at a gathering spot
+
+[River mint before hover, on hover, after training and after harvesting](proofs/expedition-pointer-7IRws7jD/first.webp). Desktop hover and clicks use the same target selection. A hand marks interactions and a small glint identifies the gathering spot under the pointer. Moving away clears it. Neither hovering nor learning Herbalism picked the mint.
+
+Headless Chrome ran `node client/e2e/expedition-gather.mjs 21297`. It checked the pointer on Kit and the sprig, the default cursor away from the plant and after gathering, and the single mint in the saved bag. Headless Godot passed projected picking, loot navigation and quest host tests on the staged export project.
+
 ## December 17 · Hidden wilderness caches
 
 [Widow’s Teeth](proofs/expedition-cache-TUQQY9Ql/cache.webp) in headless Chrome on build 21296. A temporary save started beside the revealed cache. The Tide Bat interrupted the first attempt. With enemies on respawn, F opened the lid and the receipt stayed after the chest disappeared. The test used a disposable save and did not change encounter settings.

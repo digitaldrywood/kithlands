@@ -78,6 +78,9 @@ var curtain := preload("res://story_curtain.gd").new()
 var booted := false
 var founding
 var resources := {}
+var _pointing := false
+var _mouse_inside := false
+var _pointer_delay := 0.
 var path := MeshInstance3D.new()
 var guide := ImmediateMesh.new()
 @onready var camera: Camera3D = $Camera
@@ -393,6 +396,9 @@ func _end_look() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
+		_mouse_inside = false
+		_clear_pointer()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		auto_run = false
 		_end_look()
@@ -416,6 +422,8 @@ func _drag_threshold_squared() -> float:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_mouse_inside = true
 	if view_button == MOUSE_BUTTON_NONE and orbit_finger < 0:
 		return
 	if not _field_open():
@@ -645,37 +653,60 @@ func handle_click(event: InputEventMouseButton) -> void:
 			if ground != null:
 				navigate(Vector2(ground.x, ground.z))
 		return
+	var hit := _pick_field(mouse, prior)
+	if hit.has("target"):
+		link.intent.target = hit.target
+		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == hit.target):
+			order("engage:" + hit.target)
+		return
+	if hit.has("pile"):
+		_choose_loot(hit.pile, event.shift_pressed)
+		return
+	if hit.has("page"):
+		almanac.open(hit.page)
+		return
+	if hit.has("order"):
+		order(hit.order)
+		return
+	var site: String = hit.get("site", "")
+	if site:
+		for option in hud.options:
+			if option.id == site and option.get("missing_trade"):
+				bag.show_trade(option.missing_trade)
+				return
+		order("use:" + site)
+		return
+	var point = region.footing.pick(
+		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
+	)
+	if point != null:
+		navigate(Vector2(point.x, point.z))
+
+
+func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	var target := Pick.enemy(
 		camera, actors.values(), mouse, lens, hud.touch
 	)
 	if target:
-		link.intent.target = target
-		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == target):
-			order("engage:" + target)
-		return
+		return {"target": target}
 	var pile := drops.pick(camera, mouse, hud.touch, prior)
 	if pile != "":
-		_choose_loot(pile, event.shift_pressed)
-		return
+		return {"pile": pile}
 	if not state.combat:
 		var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
 		if not host and wilderness.visible:
 			host = Pick.host(camera, wilderness.residents.locals, mouse, hud.touch)
 		if host:
-			order("use:" + host)
-			return
+			return {"order": "use:" + host}
 		var station: String = region._outposts.pick(camera, mouse, state.available, hud.touch)
 		if station:
-			order("use:" + station)
-			return
+			return {"order": "use:" + station}
 		var page := Sign.resident_page(region.residents.locals, camera, mouse)
 		if page:
-			almanac.open(page)
-			return
+			return {"page": page}
 	var meeting := envoy.pick(camera, mouse, 46.0 / lens)
 	if meeting and not state.combat:
-		order(meeting)
-		return
+		return {"order": meeting}
 	var supplies := {}
 	if not state.combat and not region.indoors():
 		for source in state.get("fellow", {}).get("sources", []):
@@ -689,12 +720,10 @@ func handle_click(event: InputEventMouseButton) -> void:
 				var mark := point(option.mark)
 				mark.y = region.footing.height(mark)
 				if Pick._gap(camera, mouse, mark, mark + Vector3.UP * .12, .5, hud.touch) < INF:
-					order(option.id)
-					return
+					return {"order": option.id}
 		var supply := pick_supply(camera, mouse, supplies, hud.touch)
 		if supply:
-			order("use:" + supply)
-			return
+			return {"order": "use:" + supply}
 	var site: String = ""
 	var nearest := 47.0 / lens
 	for id in resources:
@@ -745,18 +774,37 @@ func handle_click(event: InputEventMouseButton) -> void:
 		if distance < nearest:
 			nearest = distance
 			site = id
-	if site:
-		for option in hud.options:
-			if option.id == site and option.get("missing_trade"):
-				bag.show_trade(option.missing_trade)
-				return
-		order("use:" + site)
+	return {"site": site} if site else {}
+
+
+func _clear_pointer() -> void:
+	if _pointing:
+		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+		_pointing = false
+		drops.focus_gathering(false)
+
+
+func _field_pointer(dt: float, field_open: bool) -> void:
+	if (
+		not field_open or hud.touch or looking or tactics.pending or spirits.departed()
+		or spoils.visible or state.is_empty() or get_viewport().gui_get_hovered_control()
+		or not _mouse_inside
+	):
+		_clear_pointer()
 		return
-	var point = region.footing.pick(
-		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
-	)
-	if point != null:
-		navigate(Vector2(point.x, point.z))
+	_pointer_delay -= dt
+	if _pointer_delay > 0.:
+		return
+	_pointer_delay = .075
+	var hit := _pick_field(get_viewport().get_mouse_position(), "")
+	var site: String = hit.get("site", "")
+	if hit.is_empty() or hit.has("target") or (state.combat and not hit.has("pile")):
+		_clear_pointer()
+		return
+	if not _pointing:
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+		_pointing = true
+	drops.focus_gathering(resources.has(site), resources.get(site, Vector3.ZERO), region.still_apparatus)
 
 
 func setup_world(data: Dictionary) -> void:
@@ -1428,6 +1476,7 @@ func _process(dt: float) -> void:
 		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var field_open := _field_open()
 	hud.receipt_covered = not field_open
+	_field_pointer(dt, field_open)
 	if not field_open:
 		_end_look()
 		travel_bearing = INF

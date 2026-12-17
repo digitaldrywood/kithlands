@@ -785,6 +785,8 @@ Implement:
 - [x] Guide players by [nearby landmarks](proofs/expedition-garden-6OPtIfxr/plot-landmark.webp) and require a return to the soil for watering and harvest.
 - [x] Plant growth and harvesting · [Six species and apple save test](proofs/expedition-croplight-RQENFIt1/README.md)
 
+- [x] [Show a glint only on the gathering spot under the pointer](EXPEDITION_PROGRESS.md#december-17--pointing-at-a-gathering-spot) and clear it on departure or harvest.
+
 Gathering resources must be visually recognizable in the world without
 permanent floating text labels.
 
