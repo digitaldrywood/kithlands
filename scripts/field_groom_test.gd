@@ -17,7 +17,33 @@ func _check(ok: bool, issue: String) -> void:
 		failed = true
 
 
+func _studs(kind: String, face: int) -> void:
+	var rig: Node3D = load("res://assets/" + kind + ".glb").instantiate()
+	STYLE.new().sculpt(rig, kind, "0%d0002" % face)
+	var head := rig.find_child("Cowl", true, false) as MeshInstance3D
+	var surface := TriangleMesh.new()
+	surface.create_from_faces(head.mesh.get_faces())
+	var data: Array = head.get_node("Tresses").mesh.surface_get_arrays(0)
+	for side in [-1., 1.]:
+		var inner := Vector3.INF
+		var outer := Vector3.ZERO
+		for i in data[0].size():
+			var point: Vector3 = data[0][i]
+			if point.x * side <= 0. or data[4][i] != Vector2.ZERO:
+				continue
+			if absf(point.x) < absf(inner.x):
+				inner = point
+			if absf(point.x) > absf(outer.x):
+				outer = point
+		var supported := inner.is_finite() and not surface.intersect_segment(outer, inner).is_empty()
+		_check(supported, "%s face %d side %d unsupported stud" % [kind, face, side])
+	rig.free()
+
+
 func _run() -> void:
+	for kind in STYLE.FIT:
+		for face in 4:
+			_studs(kind, face)
 	await _check_clasp()
 	for id in HEADS:
 		var natural := _sample(id, "000000")

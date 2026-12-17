@@ -621,6 +621,8 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 		var local := face.global_basis.inverse() * sight
 		if local.z > .05:
 			focus = clampf(local.normalized().x * 2., -.88, .88)
+	elif entry.get("yielding", false):
+		focus = clampf(2. * (entry.look_target - entry.look_yaw), -.88, .88)
 	elif target.length_squared() < 23. and target.length_squared() > .03:
 		var forward := rig.global_basis.z.normalized()
 		var turn := target.normalized()
@@ -860,6 +862,8 @@ func _courier_route(entry: Dictionary, visitors: Array[Rect2], delta: float) -> 
 	var elapsed := fmod(route, 5.5)
 	var facing := 1. if route < 5.5 else -1.
 	var stop := INF
+	var nearest := INF
+	var bearing := 0.
 	if elapsed < 3.:
 		var traveled: float = (entry.rig.position.x - entry.home.x) * facing + 1.5
 		for visitor in visitors:
@@ -874,7 +878,11 @@ func _courier_route(entry: Dictionary, visitors: Array[Rect2], delta: float) -> 
 			if entry.has("route") and elapsed > at + .00001:
 				var remaining := maxf(0., along - traveled - .31)
 				at = elapsed + remaining * (3. - COURIER_RAMP) / 3.
-			stop = minf(stop, at)
+			if at < stop or (at == stop and along < nearest):
+				stop = at
+				nearest = along
+				var across: float = (entry.home.z - visitor.get_center().y) * facing
+				bearing = atan2(across, maxf(.45, center - traveled))
 	if not entry.has("route") and elapsed > stop:
 		route -= elapsed - stop
 		elapsed = stop
@@ -882,6 +890,10 @@ func _courier_route(entry: Dictionary, visitors: Array[Rect2], delta: float) -> 
 	var pace := minf(1., sqrt(2. * limit / COURIER_BRAKE))
 	pace = minf(pace, float(entry.get("pace", 1.)) + delta / COURIER_BRAKE)
 	entry.pace = pace
+	entry.yielding = limit < .25
+	entry.look_target = 0.
+	if entry.yielding:
+		entry.look_target = clampf(bearing, -.84, .84) * (1. - smoothstep(0., .25, limit))
 	return fmod(route + minf(limit, delta * pace), 11.)
 
 
@@ -927,7 +939,8 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors: Arra
 	head.rotation.y = 0.
 	_shift(entry, t, watch, check, dt)
 	var lead := sin(PI * pivot)
-	head.rotation.y += facing * .42 * lead * lead
+	entry.look_yaw = lerpf(entry.get("look_yaw", 0.), entry.look_target * .72, 1. - exp(-5. * elapsed))
+	head.rotation.y += facing * .42 * lead * lead + entry.look_yaw
 
 
 func _prepare_legs(entry: Dictionary) -> Basis:

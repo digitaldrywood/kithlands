@@ -115,10 +115,12 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 			preload("res://lineage_marks.gd").new().draw(details, kind, fit, sign_x, gem == 5)
 		elif gem:
 			var tint := Color(["", "ebc372", "ff892e", "47e3b0"][gem])
+			var stud := Vector3(x * .87, fit.x - .04, fit.z * .1)
+			_bead(stud, Vector3(fit.y * .19, .008, .009), Color("d6ab68"))
 			for j in gem:
 				details.set_uv(Vector2((j + 1) / 3., 2.))
 				_bead(
-					Vector3(x * .95, fit.x - .03 - j * .023, fit.z * .66),
+					Vector3(x, stud.y - .01 - j * .023, stud.z),
 					Vector3(.011, .016, .012),
 					tint
 				)

@@ -429,6 +429,7 @@ Use the weight, responsiveness and coordination of classic fantasy MMO movement 
 - [x] [Turn the controlled hero toward the speaker](EXPEDITION_PROGRESS.md#december-17--listening-to-residents) on foot and in the saddle, check the first turn from rest and release the pose on combat.
 - [x] [Talk to quest givers while mounted](EXPEDITION_PROGRESS.md#december-17--talking-from-the-saddle) in the Vale and check wilderness hunt acceptance. Keep combat, trade, loot and gathering dismounts.
 - [x] [Aim the speaking resident’s head and eyes at the controlled hero](EXPEDITION_PROGRESS.md#december-17--eye-contact) across changes in height. Check farewell and combat interruption.
+- [x] [Aim courier glances at the visitor blocking the lane](EXPEDITION_PROGRESS.md#december-17--couriers-yielding-to-visitors) and anchor the beads exposed by the turn.
 - [x] [Ease courier pace at dusk](EXPEDITION_PROGRESS.md#december-17--courier-pace-at-dusk) and through rainfall while yielding to visitors.
 - [x] Ease the courier’s arm and light through the [lantern handoff](EXPEDITION_PROGRESS.md#december-17--lantern-handoff) at dusk and dawn.
 - [x] [Place residents on raised paths](EXPEDITION_PROGRESS.md#december-17--residents-on-raised-paths) and check stone seams, deck edges and unloading for nine courier models.

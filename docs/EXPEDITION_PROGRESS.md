@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Couriers yielding to visitors
+
+Couriers turn their head and eyes toward the visitor blocking the lane and ease back to facing forward as they resume walking. The regression places a second visitor on the opposite side and swaps the order of the two visitors every frame. All 108 direction checks failed on the previous export. The current run passed both directions at 30, 60 and 120 Hz for nine lineages. Peak head speed during the sudden side change was 4.415 rad/s.
+
+The [headless Chrome study](proofs/expedition-glance-HGXJTCWt/studs.webp) shows the same Alden courier looking left, ahead and right. Both rows use the new gaze. The upper row exposed beads suspended in front of the hair. The lower row shows their new gold pins. Each pin intersects the head mesh on both sides across four face shapes and nine lineages with the two-bead style. The study used a separate camera and a local export with the resident assets included. Native motion review remains open.
+
+Ran headless Godot on the staged game with field_civic_test.gd, field_groom_test.gd, field_head_test.gd and field_outfit_motion_test.gd. The regular browser export passed `node client/e2e/expedition-council.mjs 21277 fenn --visit` through conversation, dismissal and training.
+
 ## December 17 · Tablet quest controls
 
 The target bar obscured both quest arrows in portrait. The arrow can now move farther down the model to clear that bar. In landscape the field notes scale down enough to expose the third answer before scrolling.

@@ -1046,6 +1046,38 @@ func _handoff(id: String, hz: int, route: float, watch: int) -> void:
 	person.rig.free()
 
 
+func _yield_glance(id: String, hz: int, facing: float) -> void:
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	var person: Dictionary = residents.locals.back()
+	person.route = 0. if facing > 0. else 5.5
+	var head: Node3D = person.body.get_node("Cowl")
+	var eyes: MeshInstance3D = person.eyes
+	var dt := 1. / hz
+	var peak := 0.
+	var previous := 0.
+	for frame in 3 * hz:
+		var t := frame * dt
+		var side := 1. if t < 1.5 else -1.
+		var group: Array[Rect2] = []
+		if t < 2.25:
+			group.append(residents.visitor_bounds(Vector3(.8 * facing, 0., -.5 * side)))
+			group.append(residents.visitor_bounds(Vector3(0., 0., .55 * side)))
+			if frame % 2:
+				group.reverse()
+		residents._courier(person, t, dt, 1, group)
+		residents._glance(person, Vector3(.8 * facing, 0., -.5 * side), t, 1. - exp(-5. * dt))
+		var yaw := head.rotation.y
+		peak = maxf(peak, absf(yaw - previous) / dt)
+		previous = yaw
+		if frame == roundi(1.4 * hz) or frame == roundi(2.2 * hz):
+			var aim := -side * facing
+			var gaze := eyes.get_blend_shape_value(3) - eyes.get_blend_shape_value(2)
+			check(aim * yaw > .22 and aim * gaze > .07, id + " missed the closer visitor")
+	check(absf(previous) < .02 and peak < 5., id + " snapped or held a glance")
+	print("%s yielding at %d Hz facing %d peak %.3f rad/s" % [id, hz, facing, peak])
+	residents.unload(id)
+
+
 func _run() -> void:
 	for role in WARDROBE.CUTS:
 		var identities := {}
@@ -1058,6 +1090,15 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--glance" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			for hz in [30, 60, 120]:
+				for facing in [-1., 1.]:
+					_yield_glance(id, hz, facing)
+				await process_frame
+		if "--glance" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--crossings" not in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [30, 60, 120]:
