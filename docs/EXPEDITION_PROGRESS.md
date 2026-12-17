@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Nocking a longbow
+
+In the [Chrome comparison](proofs/expedition-fletching-GbEkUuRA/draw.webp), Kest previously pulled an empty string on the left. On the right a wooden arrow with feather vanes, bindings and a steel point sits above the bow hand. [Three frames](proofs/expedition-fletching-GbEkUuRA/loose.webp) follow the shaft as Kest lifts the bow, draws and opens the fingers. Run node client/e2e/expedition-party-battle.mjs 21207 --ricochet --draw --headless for the side view. These are individual captures of the draw. The projectile after release still uses the existing flight shader.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_volley_test.gd" for the 38 career combinations. The seven Pine Hunter and Skald combinations also run at 24, 60 and 120 Hz. The test checks the nock against both string segments and the drawing hand, measures the shaft against the arrow rest and compares the world-space arrow tip with the release signal. It swaps to Stonecut during a draw and checks that the shaft and string are hidden. In the first pass the loose string followed the hand sideways after the fingers opened. The final pass keeps the shaft aligned with the rest as the string springs forward. The flight and support checks passed alongside 880 client tests and the production client build.
+
 ## December 17 · Following the hunter’s arrow
 
 [Kest’s Third flight in Chrome](proofs/expedition-ricochet-MZhd5V60/kest.webp) shows the arrow leaving Kest, bouncing off the Copper Thief and returning from the second thrower. Run node client/e2e/expedition-party-battle.mjs 21205 --ricochet --headless after building that port. The test opens a disposable save, presses 3 and checks the three reported source and target pairs. The panels show frames 4, 7 and 9 from the second browser run. Damage still resolves immediately. Only the arrow, sound, local reaction and floating numbers follow the flight.

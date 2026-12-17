@@ -66,13 +66,15 @@ func _swing(id: String, card: Dictionary) -> void:
 		vertices.append_array(hand.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
 	var releases: Array[Vector3] = []
 	actor.spell_release.connect(func(at: Vector3, _tint: Color): releases.append(at))
-	var tests := [60, 24] if hunter else [60]
+	var tests := [60, 24, 120] if hunter else [60]
 	for hz in tests:
 		for frame in 22:
 			actor._process(1. / hz)
 		releases.clear()
 		actor.attack = 1.
 		var count := 0
+		var draws := 0
+		var checked := false
 		for frame in hz:
 			actor._process(1. / hz)
 			# The test steps animation on demand without a normal render pass.
@@ -87,6 +89,20 @@ func _swing(id: String, card: Dictionary) -> void:
 					if radius < closest:
 						closest = radius
 						tick = frame
+			if hunter and volley._arrow.visible:
+				var nock: Vector3 = hand.to_global(volley._nock)
+				var tip: Vector3 = volley._arrow.to_global(Vector3.LEFT * volley.LENGTH)
+				var axis := (tip - nock).normalized()
+				var rest: Vector3 = hand.to_global(volley.REST)
+				_check(volley._arrow.global_position.distance_to(nock) < .0001, label + " loose arrow")
+				_check((rest - nock).cross(axis).length() < .015, label + " missed arrow rest")
+				_check(axis.dot(Vector3.BACK) > .985 and tip.z > rest.z + .15, label + " short draw")
+				draws += 1
+			if hunter and releases.size() == 1 and not checked:
+				var tip: Vector3 = hand.to_global(volley.tip())
+				_check(not volley._arrow.visible, label + " retained shaft")
+				_check(tip.distance_to(releases[0]) < .0001, label + " missed handoff")
+				checked = true
 			if not hunter or actor.attack < .49 or actor.attack > .77:
 				continue
 			var point := hand.to_global(volley._nock)
@@ -103,10 +119,15 @@ func _swing(id: String, card: Dictionary) -> void:
 				releases.size() == 1 and releases[0].is_finite(),
 				label + " expected one release at %d Hz" % hz
 			)
+			_check(draws >= 3 and checked, label + " incomplete draw")
 			_check(count >= 2 and slip < .0001, label + " lost palm contact")
 			_check(volley._nock == volley.CENTER and not volley._wisp.visible, label + " rest")
 	if hunter:
+		actor.attack = .6
+		actor._process(1. / 60.)
+		_check(volley._arrow.is_visible_in_tree(), label + " missing before class change")
 		relics.fit({"prop": "Stonecut"}, "Tank")
+		_check(not volley._arrow.visible, label + " arrow on class change")
 		for line: Node3D in volley._strings:
 			_check(not line.visible, label + " arc on class change")
 	_check(

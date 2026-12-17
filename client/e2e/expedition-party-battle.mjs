@@ -502,6 +502,15 @@ try {
   const interrupt = process.argv.includes("--interrupt");
   if (ricochet) {
     await waitFor((f) => f.leader === 1);
+    if (process.argv.includes("--draw")) {
+      await page.keyboard.press("h");
+      await page.keyboard.press("z");
+      await page.mouse.move(400, 350);
+      await page.mouse.down();
+      await page.mouse.move(812, 312, { steps: 14 });
+      await page.mouse.up();
+      await page.waitForTimeout(850);
+    }
     await shot("ready");
     await useSkill("3");
     const event = await waitFor((f) => f.flight.length === 3);

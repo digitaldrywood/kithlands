@@ -106,6 +106,7 @@ func follow(bones, hand: MeshInstance3D) -> void:
 		var seed: Vector3 = wrist * (hand.transform * bones.volley.spark())
 		light = smoothstep(.21, .49, t) * (1. - smoothstep(.61, .73, t))
 		present(bones, seed, Color("6cfbd5"), t, light, .12)
+		origin = bones.to_global(wrist * (hand.transform * bones.volley.tip()))
 		return
 	var palm: Transform3D = bones.get_bone_global_pose(bones.find_bone("WristL"))
 	var seed := palm * Vector3(-.024, -.323, .132)

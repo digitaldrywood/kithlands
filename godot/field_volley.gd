@@ -5,6 +5,12 @@ const RELEASE := .61
 const GRIP := Vector3(.024, -.323, .132)
 const CENTER := Vector3(.20, 0., 0.)
 const REACH := .76
+const REST := Vector3(0., .081, -.043)
+const LENGTH := .84
+const DRAW := .55
+static var _shaft: ArrayMesh
+var _arrow: MeshInstance3D
+var _loaded := false
 var active := false
 var _strings: Array[MeshInstance3D] = []
 var _wisp: MeshInstance3D
@@ -38,12 +44,62 @@ func fit(hand: MeshInstance3D, equipped: bool) -> void:
 		light.rings = 5
 		light.material = _shine("7ff9de", 1.7)
 		_wisp = _attach(hand, light)
+		if not _shaft:
+			_shaft = _make_arrow()
+		_arrow = _attach(hand, _shaft)
+	_loaded = false
+	if _arrow:
+		_arrow.hide()
 	if _wisp:
 		_wisp.hide()
 	for line in _strings:
 		line.visible = active
 	if active:
 		present(hand)
+
+
+static func _make_arrow() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	var rings := [
+		Vector3(0., .013, .013), Vector3(.044, .013, .013), Vector3(.055, .009, .009),
+		Vector3(.23, .009, .009), Vector3(.248, .011, .011), Vector3(.255, .009, .009),
+		Vector3(.651, .009, .009), Vector3(.663, .011, .011), Vector3(.674, .011, .011),
+		Vector3(.686, .014, .014), Vector3(.73, .014, .014),
+		Vector3(.703, .047, .012), Vector3(.719, .044, .014), Vector3(LENGTH, .001, .001)
+	]
+	var colors := [
+		"927750", "39221b", "875629", "293535", "be8e4a", "895429", "432d25",
+		"bd9156", "392623", "616369", "273138", "91a2ad", "5e727d"
+	]
+	for i in rings.size() - 1:
+		for j in 8:
+			var tint := Color(colors[i])
+			if i == rings.size() - 2 and j in [0, 3, 4, 7]:
+				tint = Color("a8b4b6")
+			surface.set_color(tint)
+			for k in [0, 1, 2, 1, 3, 2]:
+				var ring: Vector3 = rings[i + k % 2]
+				var angle := (j + floorf(k * .5)) * TAU / 8.
+				surface.add_vertex(Vector3(-ring.x, ring.y * cos(angle), ring.z * sin(angle)))
+	for j in 3:
+		var wing := Vector3.UP.rotated(Vector3.RIGHT, j * TAU / 3.)
+		var tint := Color("bc8d52" if j == 0 else "227666")
+		for barb in 12:
+			surface.set_color(tint.darkened(.5 if barb in [2, 3, 8] else .12 * (barb % 2)))
+			for k in [0, 1, 2, 1, 3, 2]:
+				var along := (barb + floorf(k * .5)) / 12.
+				var height := .041 - .033 * smoothstep(.46, 1., along)
+				var radius := height if k % 2 else .007
+				surface.add_vertex(Vector3.LEFT * (.064 + along * .166 - radius * .87) + wing * radius)
+	surface.generate_normals()
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+	finish.roughness = .49
+	surface.set_material(finish)
+	return surface.commit()
 
 
 func _attach(hand: MeshInstance3D, mesh: Mesh) -> MeshInstance3D:
@@ -63,6 +119,10 @@ func _shine(tint: Color, strength: float) -> StandardMaterial3D:
 	return finish
 
 
+func tip() -> Vector3:
+	return _nock + Vector3.LEFT * LENGTH
+
+
 func spark() -> Vector3:
 	return _nock - Vector3.RIGHT * .046
 
@@ -71,6 +131,7 @@ func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 	var t := 1. - clampf(clock, 0., 1.)
 	_weight = smoothstep(.01, .205, t) * (1. - smoothstep(.665, .98, t)) * freedom
 	_nock = CENTER
+	_loaded = t >= .205 and t < RELEASE and _weight > .95
 	_glow = 0.
 	if _weight < .001:
 		_weight = 0.
@@ -84,15 +145,18 @@ func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 	# Lift into a held sight line, then let the extended arm yield on release.
 	var pivot := middle + Vector3(-.104, -.095 + .267 * pull - .23 * settle, .36 + .30 * pull)
 	pivot += Vector3(.04, .021, .042) * loose
-	var finish := pivot - Vector3(0., 0., .2 + .35 * pull)
+	var upright := Basis(Vector3.UP, PI * .5) * Basis(Vector3.RIGHT, .245 - .18 * pull + .25 * settle)
+	var finish := pivot + upright * REST - Vector3(0., 0., lerpf(CENTER.x, DRAW, pull))
 	finish += Vector3(-.155, .046, -.091) * loose
 	var main := reach(bones, "R", pivot, Vector3(.46, -.73, .22), _weight)
 	var other := reach(bones, "L", finish, Vector3(-.89, .28, -.34), _weight)
-	var upright := Basis(Vector3.UP, PI * .5) * Basis(Vector3.RIGHT, .245 - .18 * pull + .25 * settle)
 	_frame = (main.basis.inverse() * upright).get_rotation_quaternion()
 	var local := upright.inverse() * (other.origin - main.origin)
 	var tension := smoothstep(.14, .21, t) * (1. - loose)
-	_nock = CENTER.lerp(local, tension)
+	var seat := smoothstep(.11, .2, t) * (1. - smoothstep(RELEASE, .73, t))
+	_nock = (CENTER + REST * seat).lerp(local, tension)
+	if t >= .525 and t <= RELEASE:
+		_nock = REST + Vector3.RIGHT * lerpf(DRAW, CENTER.x, loose)
 	_nock.x -= .033 * sin((t - .61) * 39.) * (1. - smoothstep(.61, .76, t)) * float(t > .61)
 	_glow = smoothstep(.24, .50, t) * (1. - smoothstep(.53, .69, t)) * freedom
 
@@ -136,7 +200,9 @@ func present(hand: MeshInstance3D) -> void:
 		line.position = _nock + delta * .5
 		line.quaternion = Quaternion(Vector3.UP, delta.normalized())
 		line.scale = Vector3(1., delta.length(), 1.)
+	_arrow.visible = _loaded
+	_arrow.position = _nock
 	_wisp.visible = _glow > .02
 	if _wisp.visible:
 		_wisp.position = spark()
-		_wisp.scale = Vector3(2.4, 1., 1.) * _glow
+		_wisp.scale = Vector3(1.45, .72, .72) * _glow
