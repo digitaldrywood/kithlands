@@ -484,7 +484,11 @@ Implement convincing, smoothly blended animations for:
 - [x] Crafting
 - [x] Interacting with objects
 - [x] Equipment inspection
-- [x] Celebration and emotes
+- [x] Party-wide Bow and Cheer through Party orders.
+- [ ] Add player-triggered social animations for the controlled hero. Start with /sit, /stand and /laugh. Include /wave, /bow, /cheer and /dance, with a discoverable /emotes list and a touch picker.
+- [ ] Let / open command entry and keep ? for the Field guide. Update the guide hints and automated tour. Prevent typed commands from firing movement, skills or menus. Escape cancels input.
+- [ ] Blend into a seated idle until /stand or movement. Play a distinct laugh with face, shoulder and torso motion. Adapt poses to each race, including Fenn’s tail. Keep feet, clothing, weapons and capes clear of the ground.
+- [ ] Verify that movement, jumps, combat and switching heroes interrupt emotes cleanly. Check mounted and downed states, slopes, reduced motion, keyboard and tablet controls. Inspect native and browser playback across all nine races.
 
 Address sliding feet, clipping, stiffness, floating equipment,
 unconvincing transitions and incorrect attachment positions.

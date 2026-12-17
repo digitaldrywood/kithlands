@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Social animation backlog
+
+Party orders currently triggers Bow and Cheer for living party members outside combat. The slash key currently opens the Field guide. Section 5 of the goal now tracks individual slash commands, starting with /sit and /laugh, and the guide shortcut change needed to support them.
+
 ## December 17 · Looking ahead over a jump
 
 [Riverfolk Bay](proofs/expedition-gaze-pykE4NE8/bay.webp) before and after, left to right. [Cragborn Ram](proofs/expedition-gaze-pykE4NE8/ram.webp) before and after, top to bottom. The standing jumps used the same side camera and capture delays in headless Chrome. Browser frames differ in jump phase. Compare the [running jump angles](proofs/expedition-gaze-pykE4NE8/pitch.csv) for synchronized motion. The head angle measures the head bone relative to vertical, not the pupils.
