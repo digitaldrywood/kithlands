@@ -851,6 +851,12 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 	var rig: Node3D = entry.rig
 	if not guide and not entry.has("stride"):
 		return false
+	if not guide and rig.visible and fellow.completed(entry.guide):
+		var home := Vector3(entry.home.x, rig.position.y, entry.home.z)
+		var speed: float = entry.get("velocity", Vector3.ZERO).length()
+		if rig.position.distance_squared_to(home) > .000001 or speed > .009 or entry.has("pivot"):
+			_pursue(entry, {}, home, player, t, dt, true)
+			return true
 	if not guide or not entry.has("stride"):
 		_release_stance(entry)
 		for key in ["turn_angle", "pivot", "start_yaw", "velocity", "rate", "stride", "settle", "destination"]:

@@ -14,6 +14,7 @@ import (
 // A local expedition may be put aside and resumed without changing a
 // numbered story objective. Its travelling partner has a real nav position.
 type fellowshipDef struct {
+	home                               point
 	Name, Model, Title, Clue, Question string
 	Level, XP, Gold, Quantity          int
 	Paths                              []fellowPath
@@ -47,18 +48,19 @@ type fellowshipRun struct {
 	Collected              uint8 `json:",omitempty"`
 }
 type fellowshipView struct {
-	Guide   point             `json:"guide"`
-	Name    string            `json:"name"`
-	Title   string            `json:"title"`
-	Visit   string            `json:"visit"`
-	Result  string            `json:"result,omitempty"`
-	Reward  string            `json:"reward,omitempty"`
-	Sources []guideSourceView `json:"sources,omitempty"`
-	Active  bool              `json:"active"`
-	Paused  bool              `json:"paused"`
-	Mode    string            `json:"mode,omitempty"`
-	Cue     string            `json:"cue,omitempty"`
-	Ready   bool              `json:"ready,omitempty"`
+	Returning bool              `json:"returning,omitempty"`
+	Guide     point             `json:"guide"`
+	Name      string            `json:"name"`
+	Title     string            `json:"title"`
+	Visit     string            `json:"visit"`
+	Result    string            `json:"result,omitempty"`
+	Reward    string            `json:"reward,omitempty"`
+	Sources   []guideSourceView `json:"sources,omitempty"`
+	Active    bool              `json:"active"`
+	Paused    bool              `json:"paused"`
+	Mode      string            `json:"mode,omitempty"`
+	Cue       string            `json:"cue,omitempty"`
+	Ready     bool              `json:"ready,omitempty"`
 }
 
 func loadFellows(dir string) (map[string]*fellowshipDef, error) {
@@ -119,6 +121,7 @@ func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 		name, prop := v.Title, "trail"
 		if i == 0 {
 			at = center.add(p).add(point{-2.75, -2.8})
+			v.home = at
 			name, prop = v.Name, "npc"
 		}
 		r, _ := json.Marshal(map[string]any{"story": d.ID, "id": fellowID(d.ID, i), "kind": "aid", "model": v.Model, "name": name, "prop": prop, "x": at.X, "z": at.Z})
@@ -374,22 +377,48 @@ func (f *fieldSession) startLeg(r *fellowshipRun, s fellowStop) {
 	r.Seconds = math.Ceil(r.Seconds*1.23) + 7
 }
 
+func (f *fieldSession) walkGuide(r *fellowshipRun, goal point, gap, step float64) {
+	dist := r.Guide.dist(goal)
+	if dist <= gap+step && f.mesh.clear(r.Guide, goal) {
+		step = dist - gap
+		if gap > 0 && step < .01 {
+			step = 0
+		}
+	}
+	if step > 0 {
+		next := f.mesh.approach(r.Guide, goal, step)
+		if next != r.Guide {
+			r.Guide = next
+			f.dirty = true
+		}
+	}
+}
+
 // The six-second cycle is local to this task. Time stops while in combat,
 // between expeditions or on pause. No real-time or catch-up penalty on load.
 func (f *fieldSession) escort(dt float64) {
-	r, path := f.activeFellow()
-	if r == nil {
+	id := f.soloID()
+	r := f.Fellows[id]
+	if r == nil || r.Paused {
+		return
+	}
+	v := f.story(id).Fellow
+	path := v.Paths[r.Path]
+	pace := 4.85
+	if r.Pending || r.Stage == len(path.Stops) {
+		if r.Guide != v.home {
+			f.walkGuide(r, v.home, 0, pace*dt)
+		}
 		return
 	}
 	s := r.target(path)
-	pace := 4.85
 	if s.Mode == "lead" {
 		pace = 3.14
 	}
 	goal, gap := f.anchor(), 1.24
-	if r.Pending || (s.Mode == "lead" && f.pending == fellowID(f.soloID(), s.At)) {
-		station := f.place(fellowID(f.soloID(), s.At))
-		if r.Pending || f.near(station) {
+	if s.Mode == "lead" && f.pending == fellowID(id, s.At) {
+		station := f.place(f.pending)
+		if f.near(station) {
 			goal, gap = station.point, 0
 		}
 	} else if s.Mode == "collect" {
@@ -411,22 +440,8 @@ func (f *fieldSession) escort(dt float64) {
 			break
 		}
 	}
-	dist := r.Guide.dist(goal)
-	step := pace * dt
-	if dist <= gap+step && f.mesh.clear(r.Guide, goal) {
-		step = dist - gap
-		if gap > 0 && step < .01 {
-			step = 0
-		}
-	}
-	if step > 0 {
-		next := f.mesh.approach(r.Guide, goal, step)
-		if next != r.Guide {
-			r.Guide = next
-			f.dirty = true
-		}
-	}
-	if r.Pending || f.inBattle() {
+	f.walkGuide(r, goal, gap, pace*dt)
+	if f.inBattle() {
 		return
 	}
 	switch s.Mode {
@@ -568,7 +583,7 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	v := d.Fellow
 	read := fellowID(d.ID, 0)
-	card := &fellowshipView{Name: v.Name, Title: v.Title, Visit: read, Guide: f.place(read).point}
+	card := &fellowshipView{Name: v.Name, Title: v.Title, Visit: read, Guide: v.home}
 	frame.Fellow = card
 	f.fellowEntry(d, frame)
 	r := f.Fellows[d.ID]
@@ -578,6 +593,10 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	path := v.Paths[r.Path]
 	if r.Stage == len(path.Stops) {
 		card.Result = path.Outcome
+		if !r.Paused && r.Guide != v.home {
+			card.Returning = true
+			card.Guide = r.Guide
+		}
 		return
 	}
 	card.Reward = f.guideReward(v, r)

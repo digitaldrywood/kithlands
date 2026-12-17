@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -13,6 +14,9 @@ func TestFellowshipOptIn(t *testing.T) {
 			f := fresh(t)
 			pulse(f, fieldCommand{Action: "story:" + d.ID})
 			guide := f.place(fellowID(d.ID, 0))
+			if d.Fellow.home != guide.point {
+				t.Fatal("guide home differs from station", d.Fellow.home, guide.point)
+			}
 			pulse(f, fieldCommand{Go: true, point: guide.point})
 			waitFor(t, f, func() bool { return len(f.path) == 0 })
 			if !f.near(guide) || f.anchor().dist(guide.point) < 1.2 {
@@ -132,6 +136,80 @@ func TestFellowshipWalkHome(t *testing.T) {
 	}
 	if r.Guide != home || !r.Pending || r.Retry || r.Seconds != 0 {
 		t.Fatal("lost pending reward or missed home", r)
+	}
+}
+
+func TestFellowshipClaimDuringReturn(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:brin")
+	site := f.place(fellowID("brin", 0))
+	v := f.story("brin").Fellow
+	path := v.Paths[1]
+	stage := len(path.Stops) - 1
+	start := f.place(fellowID("brin", path.Stops[stage-1].At)).point
+	f.warp(site.add(point{0, 1.65}))
+	r := &fellowshipRun{Path: 1, Stage: stage, Guide: start, Seconds: .1}
+	f.Fellows = map[string]*fellowshipRun{"brin": r}
+	f.visitFellow(site)
+	if !r.Pending || !f.switchFellow("pause") {
+		t.Fatal("could not pause pending reward")
+	}
+	f.escort(.05)
+	if r.Guide != start || !f.switchFellow("resume") {
+		t.Fatal("paused guide moved")
+	}
+	f.visitFellow(site)
+	gold := f.Gold
+	f.fellowReply("reply:aid:claim:brin")
+	check := func(at point, returning bool) {
+		t.Helper()
+		card := f.frame(false).Fellow
+		if card == nil || card.Active || card.Result != path.Outcome || card.Returning != returning || card.Guide != at || f.Gold != gold+v.Gold {
+			t.Fatal("incorrect guide position or reward", card, at, f.Gold)
+		}
+	}
+	check(start, true)
+	f.escort(.05)
+	saved := r.Guide
+	if saved == start || saved == site.point || !f.mesh.clear(start, saved) {
+		t.Fatal("missing first step home", start, saved)
+	}
+	check(saved, true)
+	file := filepath.Join(t.TempDir(), "return.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f = loaded
+	r = f.Fellows["brin"]
+	check(saved, true)
+	if dir := os.Getenv("KITHLANDS_RETURN_FIXTURE"); dir != "" {
+		if err := os.Mkdir(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := f.save(filepath.Join(dir, "return.json")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.fellowReply("reply:aid:claim:brin")
+	for range 400 {
+		before := r.Guide
+		f.escort(.05)
+		if before.dist(r.Guide) > .242501 || !f.mesh.clear(before, r.Guide) {
+			t.Fatal("invalid return step", before, r.Guide)
+		}
+		if r.Guide == site.point {
+			break
+		}
+	}
+	check(site.point, false)
+	f.dirty = false
+	f.escort(.05)
+	if f.dirty {
+		t.Fatal("settled guide dirtied save")
 	}
 }
 

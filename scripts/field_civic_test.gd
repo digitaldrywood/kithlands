@@ -351,11 +351,31 @@ func _escort_route(id: String, hz: int) -> void:
 	check(rate < 4. and lag < 1.2 and slowest > 1. and (id == "fenn" or (plants > 10 and gap < .012 and slip < .16)), label)
 	check(absf(rig.position.x - 7.99) < .002 and person.velocity.length() < .005, label + " missed stop")
 	target.x = -8.
+	target.z = 0.
 	residents._escort(person, Vector3.ZERO, 6., dt)
 	check(rig.position.x == -8. and person.velocity.is_zero_approx(), label + " relocation")
+	var report := {"visit": person.guide, "guide": target, "active": false, "result": "Done", "returning": true}
+	residents.fellow.refresh({"fellow": report}, false)
+	var peak := 0.
+	var arrival := -1.
+	var visitor := Vector3(1., 0., .2)
+	for frame in 3 * hz:
+		var elapsed := frame * dt
+		if frame % (hz / 10) == 0:
+			target.x = minf(0., -8. + 4.85 * elapsed)
+			report.returning = target.x < 0.
+			residents.fellow.refresh({"fellow": report}, false)
+		var before := rig.position
+		var escorting := residents._escort(person, visitor, 6. + elapsed, dt)
+		peak = maxf(peak, Vector2(rig.position.x - before.x, rig.position.z - before.z).length() * hz)
+		if not escorting:
+			arrival = elapsed
+			break
+	print("%s %d Hz home speed %.3f arrived %.3f" % [id, hz, peak, arrival])
+	check(peak < 6. and arrival > 1.7 and rig.position == person.home and not person.has("stride"), label + " return home")
+	check(not residents.fellow._ring.visible and not residents.fellow._label.visible, label + " stale objective")
 	residents.fellow._guide = {}
-	residents._escort(person, Vector3.ZERO, 6. + dt, dt)
-	check(rig.position == person.home and not person.has("stride"), label + " return home")
+	residents.fellow._paused = false
 	residents.elevation = Callable()
 
 

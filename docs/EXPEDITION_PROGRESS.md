@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 17 · Returning after a reward
+
+Claiming a reward while a guide is still walking leaves the quest complete. The server continues to send the guide’s position until arrival. The character finishes the last step and turns to greet the visitor. TestFellowshipClaimDuringReturn checked pause, resume, immediate payout, save and reload during the walk, a repeated claim and a clean idle save. No save format changed.
+
+[Headless Godot results](proofs/expedition-arrival-2qfvS3vR/arrival.txt) cover all nine lineages at 30, 60 and 120 Hz. The guide received position updates every 100 ms for an 8 m return at 4.85 m/s. Peak rendered speed was 5.134 m/s. Each guide resumed the home pose within 2.44 seconds and the quest label and ring stayed hidden.
+
+[Chrome frames](proofs/expedition-arrival-2qfvS3vR/brin.webp) show Surveyor Pell returning to Brin in Splitstone Pass after loading a test save. The first three frames cover approach and arrival. The final two show braking and turning. The test starts the player 1.65 m from the stall. It does not test collision when the player stands directly on the destination.
+
+To reproduce with an unused fixture directory, set KITHLANDS_RETURN_FIXTURE to the absolute path of client/tmp/expedition-PORT/arrival and run `go test ./cmd/mill_preview -run '^TestFellowshipClaimDuringReturn$' -count=1` from server. Run `node client/e2e/expedition-turn.mjs PORT --return-guide` from the repository root with the same export port. Chrome uses a private copy of the save.
+
 ## December 17 · Companions at corners
 
 A guide now rounds a wall even when the player is within the usual following distance on the opposite side. If the player has reached a lead objective and the guide cannot see it, the guide routes toward the station. Selecting the station at a distance keeps the guide with the player. At the last stop a guide can walk home with the reward already available and the delivery timer stopped.

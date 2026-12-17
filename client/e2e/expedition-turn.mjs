@@ -3,7 +3,7 @@
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { mkdtempSync } from "node:fs";
+import { copyFileSync, mkdtempSync } from "node:fs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,17 +17,22 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
-for (const [hero, skill] of analog
-  ? [
-      ["alden", "cleave"],
-      ["rook", "flame"],
-    ]
-  : [
-      ["alden", "cleave"],
-      ["fenn", "barrier"],
-    ]) {
+const returning = process.argv.includes("--return-guide");
+for (const [hero, skill] of returning
+  ? [["brin"]]
+  : analog
+    ? [
+        ["alden", "cleave"],
+        ["rook", "flame"],
+      ]
+    : [
+        ["alden", "cleave"],
+        ["fenn", "barrier"],
+      ]) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
+  const save = join(dir, "company.json");
+  if (returning) copyFileSync(join(build, "arrival", "return.json"), save);
   const server = spawn(
     join(build, "field"),
     [
@@ -35,7 +40,7 @@ for (const [hero, skill] of analog
       "0",
       "-report-port",
       "-field",
-      "-create",
+      ...(returning ? ["-save", save] : ["-create"]),
       "-shared",
       join(root, "shared"),
       "-web",
@@ -56,7 +61,9 @@ for (const [hero, skill] of analog
           body: JSON.stringify({ action }),
         })
       ).json();
-    const first = await command("create:" + hero + ":" + skill);
+    const first = await command(
+      returning ? "" : "create:" + hero + ":" + skill,
+    );
     assert.equal(first.story.id, hero);
     await command("guide:seen");
     context = await chromium.launchPersistentContext(join(dir, "profile"), {
@@ -87,6 +94,31 @@ for (const [hero, skill] of analog
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (returning) {
+      assert(first.fellow.returning && first.fellow.result);
+      const start = first.fellow.guide;
+      let last = start;
+      let count = 0;
+      for (let i = 0; i < 50; i++) {
+        const { fellow } = await command("");
+        assert(!fellow.active && fellow.result === first.fellow.result);
+        await page.screenshot({ path: join(dir, "home-" + i + ".png") });
+        last = fellow.guide;
+        console.log(i, last.x, last.z, Boolean(fellow.returning));
+        if (!fellow.returning) break;
+        count++;
+        await page.waitForTimeout(80);
+      }
+      assert(count > 1 && count < 50);
+      assert(Math.hypot(last.x - start.x, last.z - start.z) > 1);
+      await page.waitForTimeout(330);
+      await page.screenshot({ path: join(dir, "stopping.png") });
+      await page.waitForTimeout(900);
+      assert.deepEqual((await command("")).fellow.guide, last);
+      await page.screenshot({ path: join(dir, "home.png") });
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (process.argv.includes("--guide")) {
       const shot = async (name) => {
         await page.waitForTimeout(550);

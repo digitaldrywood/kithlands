@@ -71,9 +71,13 @@ func refresh(data: Dictionary, indoors: bool) -> void:
 
 
 func escort(id: String) -> Dictionary:
-	if _paused or _guide.get("visit") != id:
+	if _guide.get("visit") != id or (_paused and not _guide.get("returning", false)):
 		return {}
 	return _guide.guide
+
+
+func completed(id: String) -> bool:
+	return _guide.get("visit") == id and not _guide.get("result", "").is_empty()
 
 
 static func describe(state: Dictionary, lines: PackedStringArray) -> void:
