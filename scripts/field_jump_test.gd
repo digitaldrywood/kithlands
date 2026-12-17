@@ -38,6 +38,25 @@ func _run() -> void:
 		if "--walk-only" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if "--walk-turns" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for card in CAREERS.roster():
+			var model: String = economy.mounts[card.id].model
+			var rider := ACTOR.new()
+			root.add_child(rider)
+			rider.set_process(false)
+			rider.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+			rider.set_mount(model)
+			rider._process(.016)
+			var soles := {}
+			for leg in rider.mount._legs:
+				soles[leg] = leg.contact - leg.rest
+			for rate in [30, 60, 120]:
+				for speed in [1.4674, 2.5]:
+					_bend_contact(rider, model, rate, soles, speed)
+			rider.free()
+		if "--walk-turns" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--conversation-only" in OS.get_cmdline_user_args():
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)
@@ -389,7 +408,8 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var reference := Vector3.ZERO
 	var upright := Vector3.ZERO
 	var tilt := Vector3.ZERO
-	var start := rate * 7
+	var walk_start := rate * 7
+	var start := walk_start + rate * 4
 	for tick in start + 4 * rate:
 		if tick >= start:
 			var frame := (tick - start) % rate
@@ -404,6 +424,13 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			if frame == 0:
 				for rest in rate:
 					actor._process(1. / rate)
+		elif tick >= walk_start:
+			var walking_time := float(tick - walk_start) / rate
+			var angle := 2.4 * clampf(1. - absf(walking_time - 2.), 0., 1.)
+			actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, angle)
+			if tick % (rate / 10) == 0:
+				actor._stride.sample()
+				actor.goal += actor.manual_heading * .14674
 		elif tick >= rate * 2 and tick % (rate / 10) == 0:
 			var angle := maxf(0., 1. - absf(float(tick) / rate - 6.)) * 2.8
 			actor.goal += Vector3.BACK.rotated(Vector3.UP, angle) * .667
@@ -896,44 +923,70 @@ func _braking(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void
 	check(slide < .08 and peak < 9. and settled < .002 and supports > 3 * rate, label)
 
 
-func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:
+func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, speed := 6.67) -> void:
 	var dt := 1. / rate
 	var saddle = actor.mount
 	var start := actor.transform
 	var peak := 0.
 	var span := INF
+	var swing := 0.
+	var support := 4
 	for sign_turn in [-1., 1.]:
+		var last := {}
 		var previous := {}
 		var measured := {}
 		actor.rotation.y = sign_turn * (PI - 1.9)
-		for tick in rate * 2:
-			var travel := Vector3.BACK * 6.67 * dt
+		var bearing := actor.rotation.y
+		if speed < 6.67:
+			actor.goal = actor.position
+			actor._stride.reset(actor.position)
+		for tick in rate * (4 if speed < 6.67 else 2):
 			var yaw: float = sign_turn * 2.4 * dt
-			actor.rotation.y += yaw
-			actor.position += actor.basis * travel
-			saddle.advance(dt, travel)
+			if speed < 6.67:
+				if tick >= rate and tick < 3 * rate:
+					bearing += yaw
+				actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, bearing)
+				if tick % (rate / 10) == 0:
+					actor._stride.sample()
+					actor.goal += actor.manual_heading * speed * .1
+				actor._process(dt)
+			else:
+				var travel := Vector3.BACK * speed * dt
+				actor.rotation.y += yaw
+				actor.position += actor.basis * travel
+				saddle.advance(dt, travel)
 			if tick < rate / 2:
 				continue
 			var feet := []
+			var down := 0
 			for leg in saddle._legs:
 				var sole: Vector3 = leg.foot.to_global(soles[leg])
 				feet.append(sole)
+				if last.has(leg):
+					swing = maxf(swing, sole.distance_to(last[leg]) / dt)
+				last[leg] = sole
 				if absf(leg.contact.y) > .00001:
 					previous.erase(leg)
 					continue
+				down += 1
 				var toe: Vector3 = sole + leg.foot.global_basis.z * .075
 				if previous.has(leg):
 					peak = maxf(peak, sole.distance_to(previous[leg].center) / dt)
 					peak = maxf(peak, toe.distance_to(previous[leg].toe) / dt)
 					measured[leg] = true
 				previous[leg] = {"center":sole, "toe":toe}
+			support = mini(support, down)
 			for i in 2:
 				span = minf(span, feet[i].distance_to(feet[i + 2]))
 		check(measured.size() == 4, model + " missing turn contacts")
 	actor.transform = start
-	var label := "%s %d Hz turn slide %.4f m/s, clearance %.3f m" % [model, rate, peak, span]
+	var label := "%s %d Hz %.2f m/s turn slide %.4f m/s, clearance %.3f m, swing %.3f m/s" % [model, rate, speed, peak, span, swing]
 	print(label)
 	check(peak < .08 and span > .14, label)
+	if speed < 6.67:
+		check(swing < 12., label + " hoof snapped")
+	if speed < 2.:
+		check(support >= 2, label + " lost walking support")
 
 
 func _directional(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:

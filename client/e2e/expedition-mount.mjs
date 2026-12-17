@@ -301,6 +301,10 @@ try {
         await shot("walk-start", 600);
         await shot("walk-pass", 210);
         await shot("walk-step", 210);
+        if (process.argv.includes("--walk-turns")) {
+          await rideKeys("walk-turn", ["a", "d"]);
+          await shot("walk-straight", 350);
+        }
       } finally {
         await page.keyboard.up("Shift");
       }

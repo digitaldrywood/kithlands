@@ -1,12 +1,22 @@
 # Expedition production ledger
 
+## December 17 · Mounted walking turns
+
+Holding Shift and steering through a corner used to drag the inside foot. Mounts now take shorter steps around the bend, move the free leg around the supporting foot and begin lifting earlier. Releasing the turn opens the stride again.
+
+[Paired measurements](proofs/expedition-walk-turn-3WH35V7C/turns.csv) compare the previous browser staging tree at 3942ae4c with the new solver. The test uses the actual rider, 10 Hz position updates and continuous steering at 2.4 radians per second. Each row combines left and right turns with straight approaches and exits. Across nine models, two speeds and three simulated frame rates, peak planted sole or toe drift fell from 3.2359 to 0.0012 m/s. Minimum distance between opposite foot centers increased from 12.9 to 18.5 cm. The largest swing speed rose from 10.683 to 11.313 m/s. At Shift speed at least two feet stayed down. Run `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --walk-turns` to repeat.
+
+Straight walking views in Chrome on build 21220 show [Alden](proofs/expedition-mounted-walk-cw1Axx11/walk.webp), [Brin](proofs/expedition-walk-turn-3WH35V7C/brin.webp), [Fenn](proofs/expedition-walk-turn-3WH35V7C/fenn.webp), [Kest](proofs/expedition-walk-turn-3WH35V7C/kest.webp), [Mira](proofs/expedition-walk-turn-3WH35V7C/mira.webp), [Oren](proofs/expedition-walk-turn-3WH35V7C/oren.webp), [Rook](proofs/expedition-walk-turn-3WH35V7C/rook.webp), [Sol](proofs/expedition-walk-turn-3WH35V7C/sol.webp) and [Vara](proofs/expedition-walk-turn-3WH35V7C/vara.webp). Wings and foliage hide parts of the riders in profile. The rider contact test checks seat, reins and stirrups through the walk and both turns. The fountain obscures part of the stag’s stride.
+
+The full headless field_jump_test.gd suite passed, including 54 rider contact runs. Build 21221 passed the 46-scene check. [See the bay turn and straighten](proofs/expedition-walk-turn-3WH35V7C/turns.webp) in frames from `node client/e2e/expedition-mount.mjs 21221 --walk --walk-turns --brake`. The new solver still needs visual review on rough paths and the other eight mounts in turns.
+
 ## December 17 · Walking in the saddle
 
 All nine mounts used a gallop even at walking speed. A slow stride now has four separate footfalls and a longer planted interval. Releasing Shift blends back into a run. The sound cues follow individual contacts through the transition.
 
 [Measurements](proofs/expedition-mounted-walk-cw1Axx11/contacts.csv) cover level ground at 30, 60 and 120 simulated frames per second. In all 54 steady walks at 0.72 and 1.47 m/s the minimum number of planted feet rose from zero to two. The largest saddle excursion fell from 16.4 cm to 4.3 cm. An additional 27 cases at 2.5 m/s check intermediate gait contacts and sound events. Sound counts cover emitted cues, not speaker output. Each case also switches repeatedly between the sampled pace and 6.67 m/s.
 
-Run `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --walk-only` for the gait checks. The full jump suite passed after separating gait changes from quick restarts. The focused suite passed again after the audio change. In Chrome, `node client/e2e/expedition-mount.mjs 21220 --walk --brake` checks the Shift input and shows [Alden walking](proofs/expedition-mounted-walk-cw1Axx11/walk.webp) and [running into a jump](proofs/expedition-mounted-walk-cw1Axx11/jump.webp). Other riders still need visual inspection at walking speed.
+Run `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --walk-only` for the gait checks. The full jump suite passed after separating gait changes from quick restarts. The focused suite passed again after the audio change. In Chrome, `node client/e2e/expedition-mount.mjs 21220 --walk --brake` checks the Shift input and shows [Alden walking](proofs/expedition-mounted-walk-cw1Axx11/walk.webp) and [running into a jump](proofs/expedition-mounted-walk-cw1Axx11/jump.webp). See the mounted walking turns entry above for the remaining eight profiles.
 
 ## December 17 · Inspect supplies
 

@@ -213,13 +213,23 @@ class Leg:
 			yaw = 0.
 			twist = 0.
 			return point
-		var lead := clampf(mount._curvature * reach, -.21, .21)
+		var limit: float = .21 + .17 * mount._walk
+		var lead := clampf(mount._curvature * reach, -limit, limit)
 		var target := point + (rest.rotated(Vector3.UP, lead) - rest)
 		if point.y > .0001:
 			planted = false
 			var grip := 1. - smoothstep(0., 1., recovery)
 			yaw = lead + twist * grip
-			return target + correction * grip
+			target += correction * grip
+		if mount._walk > .5 and not planted:
+			var support: Leg = mount._legs[(2 if leading else 0) + int(fore)]
+			if support.planted:
+				var base := mount.to_local(support.anchor)
+				var side := signf(rest.x)
+				var clearance := PIVOT_CLEARANCE * (1. - smoothstep(.14, .32, absf(target.z - base.z)))
+				target.x += side * maxf(0., clearance - side * (target.x - base.x))
+		if point.y > .0001:
+			return target
 		if not planted:
 			anchor = mount.to_global(target)
 			heading = mount._bearing + lead
@@ -227,10 +237,12 @@ class Leg:
 		var local := mount.to_local(anchor)
 		var up := mount.global_basis.transposed().y
 		local -= up * (local.y / up.y)
-		yaw = clampf(angle_difference(mount._bearing, heading), -.4, .4)
+		var walk := smoothstep(0., .35, mount._walk)
+		var swivel := .4 + .52 * walk
+		yaw = clampf(angle_difference(mount._bearing, heading), -swivel, swivel)
 		twist = yaw - lead
 		local.y = target.y
-		correction = (local - target).limit_length(.32)
+		correction = (local - target).limit_length(.32 + .13 * walk)
 		return target + correction
 
 	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
@@ -238,15 +250,17 @@ class Leg:
 		var offset := (.0 if leading else .5) + (.25 if fore else .0)
 		var strike := lerpf(start * mount._spacing_scale, offset, walk)
 		var step := fposmod(cycle - strike, 1.)
-		var stance := lerpf(.29, .61, walk)
+		var corner := walk * smoothstep(.45, 1.45, absf(mount._curvature))
+		var stance := lerpf(.29, .61, walk) - .09 * corner
 		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
 		var flex := sin(PI * recovery)
 		var reach := stride * (stance * .5 - step + smoothstep(0., 1., recovery))
 		var curl := flex * flex * (.33 if fore else .25) * limb_scale * (1. - .59 * walk)
 		var lateral := absf(direction.x)
 		var step_offset := direction * reach
-		step_offset.x += signf(rest.x) * lateral * .12
-		step_offset.y = curl * (1. - .32 * lateral)
+		var widen := .055 * corner
+		step_offset.x += signf(rest.x) * (lateral * .12 + widen)
+		step_offset.y = curl * (1. - .32 * lateral) + widen * flex * flex
 		var goal := rest + step_offset * weight
 		var tuck := 0.
 		if leap:
@@ -563,7 +577,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var movement := global_position.distance_to(_previous_position)
 	_previous_position = global_position
 	_grip = (not leap or leap.flight >= 1.) and speed > .28 and movement > .0001 and movement < .95 and absf(turn * dt) < .35
-	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, 1.), -.5, .5) if _grip else 0., 1. - exp(-dt * 14.))
+	var curve_limit := .5 + 3. * _walk
+	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, .5), -curve_limit, curve_limit) if _grip else 0., 1. - exp(-dt * 14.))
 	_turn_steps(turn, dt, not leap and not _moving and _braking < 0. and movement < .01)
 	_bearing = facing
 	if speed > .06:
@@ -579,6 +594,10 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var last_spacing := _spacing_scale
 	_spacing_scale = 1. - .28 * lateral
 	stride *= _gait.stride * (1. - .35 * lateral)
+	if _walk > 0.:
+		var stance := lerpf(.29, .61, _walk)
+		var curve := maxf(absf(_curvature), minf(2.4, absf(turn)) / maxf(.5, speed))
+		stride = minf(stride, (.54 + .26 * _walk) / maxf(.1, curve * stance))
 	_landing_speed = speed
 	_weight = lerpf(_weight, smoothstep(.06, .68, speed), 1. - exp(-dt * 18.))
 	var progress := minf(distance, .95) / stride

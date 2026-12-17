@@ -4,7 +4,7 @@
 
 ## December 17 · Walking in the saddle
 
-Press F4 to ride a mount you own. Hold Shift and W to [walk](proofs/expedition-mounted-walk-cw1Axx11/walk.webp). Release Shift to run. On a touch screen, drag the stick a short distance to walk.
+Press F4 to ride a mount you own. Hold Shift and W to [walk](proofs/expedition-mounted-walk-cw1Axx11/walk.webp). Keep Shift and W held and tap A or D to [steer through a tight turn](proofs/expedition-walk-turn-3WH35V7C/turns.webp). Release Shift to run. On a touch screen, drag the stick a short distance to walk.
 
 ## December 17 · Inspect supplies
 
