@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Copper Thief Rockfall
+
+[Warning, hit and recovery](proofs/expedition-rockfall-4DppDHRc/sequence.webp) in Coldwater Reach. Standing inside the 2.35 m circle cost Alden 19 HP. [Stepping clear](proofs/expedition-rockfall-4DppDHRc/dodge.webp) left him at 35 HP. Both produced one impact at (11, −33). The [first version](proofs/expedition-rockfall-4DppDHRc/first.webp) had evenly spaced cracks. The revision breaks up the seams and sends 46 tumbling stones out through the dust. [Reduced motion](proofs/expedition-rockfall-4DppDHRc/reduced.webp) holds the dust and cracks still, omits the stones and fades out. The impact uses a single mesh surface and adds 1,614 bytes to the Brotli pack compared with build 21233.
+
+Run `node client/e2e/expedition-party-battle.mjs 21236 --rockfall`, then repeat with `--dodge` and `--dodge --reduced`. TestRockfallFixture checks an active cast across reload. TestRockfallRelease distinguishes a hit, dodge, basic throw, interrupt and Tempest. Headless Godot ran field_rupture_test.gd, field_audio_test.gd and field_audio_mix_test.gd. The fracture sound reached 0.1534 peak on the Effects bus. The rupture test now rejects a broken shader even when Godot still creates its material. Checked against a failing intermediate export. Native visual and listening checks remain open.
+
 ## December 17 · Smoother jump camera
 
 At close zoom the camera used to follow the vertical velocity of the character, including the abrupt start and end of flight. It now eases toward the apex and back to rest. The character and mount retain their own timing, ground contacts and compression. Reduced motion still suppresses the jump camera.

@@ -1,5 +1,8 @@
 extends MeshInstance3D
 
+const ROCKFALL := preload("res://rockfall.gdshader")
+const STONES := 46
+static var _rubble: ArrayMesh
 const ACID := preload("res://acid_surge.gdshader")
 const CURRENT := preload("res://undertow.gdshader")
 const WAVES := {"flood": 0, "drain": 1, "undertow": 2, "undertow_echo": 3}
@@ -54,6 +57,40 @@ static func breaker() -> ArrayMesh:
 	return _breaker
 
 
+static func rubble() -> ArrayMesh:
+	if _rubble:
+		return _rubble
+	var arrays := _plane().get_mesh_arrays()
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var tags := PackedVector2Array()
+	tags.resize(vertices.size())
+	var shard := PackedVector3Array([
+		Vector3(-1., 0., -.63), Vector3(.73, -.12, -.77), Vector3(.9, .13, .51),
+		Vector3(-.6, 0., .76), Vector3(.23, .86, -.2), Vector3(-.21, -.64, .16)
+	])
+	for i in STONES:
+		var start := vertices.size()
+		vertices.append_array(shard)
+		for point in shard:
+			uv.append(Vector2.ZERO)
+			tags.append(Vector2(1., (i + .5) / STONES))
+		for j in 4:
+			var a := start + j
+			var b := start + (j + 1) % 4
+			indices.append_array(PackedInt32Array([a, b, start + 4, b, a, start + 5]))
+	var buffers := []
+	buffers.resize(Mesh.ARRAY_MAX)
+	buffers[Mesh.ARRAY_VERTEX] = vertices
+	buffers[Mesh.ARRAY_TEX_UV] = uv
+	buffers[Mesh.ARRAY_TEX_UV2] = tags
+	buffers[Mesh.ARRAY_INDEX] = indices
+	_rubble = ArrayMesh.new()
+	_rubble.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, buffers)
+	return _rubble
+
+
 func release(hit: Dictionary, ground, reduced: bool) -> void:
 	position = Vector3(hit.x, 0, hit.z)
 	scale = Vector3(hit.radius, 1, hit.radius)
@@ -62,7 +99,10 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 	var paint := ShaderMaterial.new()
 	# The next warning can begin while this release is fading.
 	paint.render_priority = -1
-	if hit.label == "acid":
+	if hit.label == "rockfall":
+		mesh = rubble()
+		paint.shader = ROCKFALL
+	elif hit.label == "acid":
 		mesh = breaker()
 		paint.shader = ACID
 	elif WAVES.has(hit.label):
@@ -85,7 +125,7 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 		mesh = breaker()
 		paint.shader = SURFACE
 		paint.set_shader_parameter("sea", hit.label == "surge")
-	if paint.shader in [BRIAR.PROGRAM, TOLL.PROGRAM] and ground.has_method("cast_bounds"):
+	if paint.shader in [BRIAR.PROGRAM, TOLL.PROGRAM, ROCKFALL] and ground.has_method("cast_bounds"):
 		paint.set_shader_parameter("bounds", ground.cast_bounds(position))
 	paint.set_shader_parameter("reduced", reduced)
 	var bank: RefCounted = ground.grade(position)

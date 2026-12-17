@@ -45,6 +45,11 @@ func _check_den() -> void:
 	actor.telegraph({"aoe_x": 0., "aoe_z": 0., "radius": 2.})
 	check(paint.get_shader_parameter("bounds") == Vector4.ZERO, "Clipped distant warning")
 	effect.free()
+	var stones := Wave.new()
+	root.add_child(stones)
+	stones.release({"x": 20., "z": 32., "radius": 2.35, "label": "rockfall"}, floor_grid, false)
+	check(stones.material_override.get_shader_parameter("bounds") == bounds, "Rockfall over den wall")
+	stones.free()
 	actor.free()
 	residents.free()
 
@@ -93,7 +98,7 @@ func _run() -> void:
 		if not p.is_finite() or r > 1.001 or r < .4:
 			check(false, "Outside collar footprint " + str(p))
 			break
-	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "surge", "acid"]
+	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "surge", "acid", "rockfall"]
 	labels.append_array(Wave.TOLL.TYPES.keys())
 	labels.append_array(Wave.WAVES.keys())
 	for label in labels:
@@ -102,6 +107,7 @@ func _run() -> void:
 			root.add_child(release)
 			release.release({"x": center.x, "z": center.z, "radius": 3., "label": label}, ground, quiet)
 			var paint: ShaderMaterial = release.material_override
+			check(paint.shader.get_shader_uniform_list().any(func(info): return info.name == "age"), label + " missing shader animation")
 			if label == "briar_swarm":
 				check(release.mesh == Wave.BRIAR.swarm(), "Extra swarm mesh")
 				check(release.mesh.get_surface_count() == 1, "Extra swarm draw")
@@ -119,6 +125,10 @@ func _run() -> void:
 				check(release.mesh.get_surface_count() == 1, "Extra bell draw")
 				check(release.mesh.get_faces().size() == 3024 * 3, "Unexpected bell geometry")
 				check(paint.get_shader_parameter("peal") == Wave.TOLL.TYPES[label], "Wrong bell phase")
+			elif label == "rockfall":
+				check(release.mesh == Wave.rubble() and paint.shader == Wave.ROCKFALL, "Missing rockfall")
+				check(release.mesh.get_surface_count() == 1, "Extra rockfall draw")
+				check(release.mesh.get_faces().size() == 160 * 14 * 6 + Wave.STONES * 24, "Unexpected rockfall geometry")
 			elif label == "acid":
 				check(release.mesh == original and paint.shader == Wave.ACID, "Missing acid splash")
 				check(release.mesh.get_surface_count() == 1, "Extra acid draw")

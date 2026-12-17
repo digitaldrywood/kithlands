@@ -218,7 +218,7 @@ func run() -> void:
 	fx.play_effect("rime", Vector2.ZERO)
 	for row in [
 		["vent", "fracture", 0.], ["surge", "breaker", 0.], ["acid", "splash", .69], ["briar_swarm", "wings", 1.58],
-		["choir", "rime", .5], ["forge", "anvil", .8], ["keel", "breaker", .68],
+		["rockfall", "fracture", .79], ["choir", "rime", .5], ["forge", "anvil", .8], ["keel", "breaker", .68],
 	]:
 		var event := {"label": row[0], "x": -2., "z": 3.}
 		var before := fx.voices

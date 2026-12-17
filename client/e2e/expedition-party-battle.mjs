@@ -19,6 +19,22 @@ assert(
   "Provide the build's FIELD_PORT",
 );
 const acid = process.argv.includes("--acid");
+const rockfall = process.argv.includes("--rockfall");
+const groundSpell = rockfall
+  ? {
+      fixture: ["TestRockfallFixture", "KITHLANDS_ROCKFALL_FIXTURE"],
+      kind: "goblin",
+      cast: "Rockfall",
+      label: "rockfall",
+    }
+  : acid
+    ? {
+        fixture: ["TestAcidFixture", "KITHLANDS_ACID_FIXTURE"],
+        kind: "slime",
+        cast: "Acid surge",
+        label: "acid",
+      }
+    : null;
 const ricochet = process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
@@ -34,7 +50,8 @@ if (briar)
 const detour = process.argv.includes("--detour");
 const reckoning = process.argv.includes("--reckoning");
 assert(
-  [lane, hybrids, court, detour, reckoning, acid].filter(Boolean).length <= 1,
+  [lane, hybrids, court, detour, reckoning, acid, rockfall].filter(Boolean)
+    .length <= 1,
   "Choose one encounter fixture",
 );
 const guardianKind = process.env.FIELD_RECKONING_BOSS || "wake_lord";
@@ -74,9 +91,10 @@ const [fixture, destination] = reckoning
           ? ["TestRicochetDrill", "KITHLANDS_RICOCHET_FIXTURE"]
           : lane
             ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
-            : acid
-              ? ["TestAcidFixture", "KITHLANDS_ACID_FIXTURE"]
-              : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
+            : (groundSpell?.fixture ?? [
+                "TestPartyBattleFixture",
+                "KITHLANDS_BATTLE_FIXTURE",
+              ]);
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: { ...process.env, [destination]: save },
@@ -159,7 +177,7 @@ try {
       Number(bound) > 0 &&
       Number(bound) <= 65535,
   );
-  if (acid && process.argv.includes("--reduced")) {
+  if (groundSpell && process.argv.includes("--reduced")) {
     const prefs = await fetch("http://127.0.0.1:" + bound + "/preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -237,22 +255,22 @@ try {
   page.on("response", async (r) => {
     if (!r.url().includes("/step?") || !r.ok()) return;
     const f = await r.json().catch(() => null);
-    if (acid && f?.enemies) {
-      const jelly = f.enemies.find(
-        (e) => e.kind === "slime" && e.remaining > 0,
+    if (groundSpell && f?.enemies) {
+      const caster = f.enemies.find(
+        (e) => e.kind === groundSpell.kind && e.remaining > 0,
       );
       trace.push({
         received: Date.now(),
         hp: f.party[0].hp,
         position: [f.party[0].x, f.party[0].z],
-        warning: jelly && {
-          actor: jelly.id,
-          cast: jelly.cast,
-          x: jelly.aoe_x,
-          z: jelly.aoe_z,
-          radius: jelly.radius,
-          remaining: jelly.remaining,
-          followUp: jelly.follow_up ?? false,
+        warning: caster && {
+          actor: caster.id,
+          cast: caster.cast,
+          x: caster.aoe_x,
+          z: caster.aoe_z,
+          radius: caster.radius,
+          remaining: caster.remaining,
+          followUp: caster.follow_up ?? false,
         },
         waves: (f.events ?? []).filter((e) => e.kind === "rupture"),
       });
@@ -489,7 +507,7 @@ try {
     await page.evaluate(() => {
       window.combatProbe.arrival = performance.now();
     });
-  if (!acid && !lane && !hybrids && !court && !detour && !reckoning)
+  if (!groundSpell && !lane && !hybrids && !court && !detour && !reckoning)
     await waitFor((f) => f.active === "boss" && f.leader === 0);
   const useSkill = async (key) => {
     if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
@@ -533,9 +551,9 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (acid) {
+  if (groundSpell) {
     const warning = await openingWarning();
-    assert.equal(warning.cast, "Acid surge");
+    assert.equal(warning.cast, groundSpell.cast);
     assert(warning.radius > 0);
     const dodge = process.argv.includes("--dodge");
     const outside = ({ position: [x, z] }) =>
@@ -545,12 +563,15 @@ try {
     if (dodge) {
       const safe = await waitFor((f) => outside(f) || !f.warning);
       await page.keyboard.up("e");
-      assert(safe.warning && outside(safe), "did not clear the acid warning");
+      assert(
+        safe.warning && outside(safe),
+        `did not clear the ${warning.cast} warning`,
+      );
     }
     const released = await waitFor((f) => f.waves.length || !f.warning);
     assert.equal(released.waves.length, 1);
     const [wave] = released.waves;
-    assert.equal(wave.label, "acid");
+    assert.equal(wave.label, groundSpell.label);
     assert.equal(outside(released), dodge);
     assert.equal(released.hp < trace[0].hp, !dodge);
     for (const key of ["actor", "x", "z", "radius"])

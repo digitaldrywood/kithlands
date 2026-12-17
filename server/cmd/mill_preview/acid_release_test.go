@@ -8,31 +8,39 @@ import (
 )
 
 func TestAcidFixture(t *testing.T) {
-	path := os.Getenv("KITHLANDS_ACID_FIXTURE")
+	releaseFixture(t, os.Getenv("KITHLANDS_ACID_FIXTURE"), "bank", "Acid surge", "acid")
+}
+
+func TestRockfallFixture(t *testing.T) {
+	releaseFixture(t, os.Getenv("KITHLANDS_ROCKFALL_FIXTURE"), "slate", "Rockfall", "rockfall")
+}
+
+func releaseFixture(t *testing.T, path, patrol, cast, label string) {
+	t.Helper()
 	f := fresh(t)
 	f.journalAction("guide:seen")
-	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "bank" })
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == patrol })
 	if i < 0 {
-		t.Fatal("missing Moss Jelly")
+		t.Fatal("missing patrol", patrol)
 	}
 	e := &f.Foes[i]
 	f.warp(e.add(point{Z: 3}))
 	f.Target = e.ID
 	e.Chasing, e.Hits, e.Timer = true, 1, 0
 	f.advanceFoe(i, .01)
-	if e.Cast != "Acid surge" || !liveBlast(e) {
+	if e.Cast != cast || !liveBlast(e) {
 		t.Fatal("missing warning", e)
 	}
 	dir := t.TempDir()
 	if path != "" {
 		dir = filepath.Dir(path)
 	}
-	work, err := os.MkdirTemp(dir, ".acid-")
+	work, err := os.MkdirTemp(dir, "."+label+"-")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer os.RemoveAll(work)
-	candidate := filepath.Join(work, "acid.json")
+	candidate := filepath.Join(work, label+".json")
 	if err := f.save(candidate); err != nil {
 		t.Fatal(err)
 	}
@@ -49,13 +57,13 @@ func TestAcidFixture(t *testing.T) {
 	releases := 0
 	for range 20 {
 		for _, ev := range pulse(g, fieldCommand{}).Events {
-			if ev.Actor == e.ID && ev.Kind == "rupture" && ev.Label == "acid" {
+			if ev.Actor == e.ID && ev.Kind == "rupture" && ev.Label == label {
 				releases++
 			}
 		}
 	}
 	if releases != 1 {
-		t.Fatalf("expected one acid surge after reload, got %d", releases)
+		t.Fatalf("expected one %s after reload, got %d", cast, releases)
 	}
 	if path != "" {
 		if err := os.Link(candidate, path); err != nil {
@@ -65,9 +73,18 @@ func TestAcidFixture(t *testing.T) {
 }
 
 func TestAcidRelease(t *testing.T) {
+	checkRelease(t, "slime", "Acid surge", "acid")
+}
+
+func TestRockfallRelease(t *testing.T) {
+	checkRelease(t, "goblin", "Rockfall", "rockfall")
+}
+
+func checkRelease(t *testing.T, kind, cast, label string) {
+	t.Helper()
 	for _, mode := range []string{"hit", "dodge", "interrupt", "tempest"} {
 		t.Run(mode, func(t *testing.T) {
-			f, e := enemyLane(t, "slime", point{X: 3})
+			f, e := enemyLane(t, kind, point{X: 3})
 			f.advanceFoe(0, .1)
 			if e.Hits != 1 || slices.ContainsFunc(f.events, func(ev fieldEvent) bool { return ev.Kind == "rupture" }) {
 				t.Fatal("unexpected basic attack", f.events)
@@ -75,10 +92,10 @@ func TestAcidRelease(t *testing.T) {
 			f.events = nil
 			e.Timer = 0
 			f.advanceFoe(0, .1)
-			if !liveBlast(e) || e.Cast != "Acid surge" {
-				t.Fatal("missing acid warning", e)
+			if !liveBlast(e) || e.Cast != cast {
+				t.Fatal("missing warning", cast, e)
 			}
-			want := fieldEvent{Actor: e.ID, Kind: "rupture", Label: "acid", X: e.AOEX, Z: e.AOEZ, Radius: e.Radius}
+			want := fieldEvent{Actor: e.ID, Kind: "rupture", Label: label, X: e.AOEX, Z: e.AOEZ, Radius: e.Radius}
 			hp := f.Progress.HP
 			switch mode {
 			case "dodge":
@@ -105,7 +122,7 @@ func TestAcidRelease(t *testing.T) {
 					t.Fatal("wrong impact or damage", releases, want, hp, f.Progress.HP)
 				}
 			} else if len(releases) != 0 {
-				t.Fatal("unexpected acid impact", releases)
+				t.Fatal("unexpected impact", cast, releases)
 			}
 		})
 	}
