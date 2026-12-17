@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Changing pace on a bend
+
+The renderer keeps the speed estimate through diagonal turns and starts a fresh estimate when the player changes pace. With alternating 67 and 133 ms updates at 60 Hz, a seven-second replay had [46 nearly stationary frames](proofs/expedition-bends-VYcuTKUr/before.txt) during continuous movement. The same route [had none after the change](proofs/expedition-bends-VYcuTKUr/after.txt). At the worst point in the 24 replays the actor trailed the latest server position by 0.85 m. Sharper turns beyond 60 degrees still reset the estimate.
+
+Headless Godot ran `scripts/field_cadence_test.gd` and `scripts/field_stride_test.gd`. The 120 straight and 24 mixed replays passed at 30, 60 and 120 Hz. Gaps are in units of 1/30 second. Stalls count frames below 5% of requested speed. The [27 character replays](proofs/expedition-bends-VYcuTKUr/feet.txt) check unselected party members through departure, repeated diagonal turns, changes between walking and running, and arrival. The eight walkers kept planted ankle drift below 3 mm. The swimmer checks movement and arrival only.
+
+Headless Chrome ran `node client/e2e/expedition-turn.mjs 21232 --walk`. [Alden](proofs/expedition-bends-VYcuTKUr/alden.webp) and [Fenn](proofs/expedition-bends-VYcuTKUr/fenn.webp) show Shift movement, diagonal input, release into a run and rest. These captures check the live controls. The timing measurements come from the deterministic replays.
+
 ## December 17 · Longer gaps between guide positions
 
 A guide can cover more than three meters while the client waits for an update. The renderer now considers how long the position held before deciding whether to relocate the guide. In a one-second gap at 60 Hz the Vale guide previously [snapped 4.85 m in one frame](proofs/expedition-guide-gap-C5PLnCeB/before.txt). The guide now turns and runs back at up to 6.06 m/s.

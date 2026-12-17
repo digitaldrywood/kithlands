@@ -71,10 +71,9 @@ func _span(at: Vector3, target: Vector3) -> float:
 	var distance := step.length()
 	var previous := _previous
 	_previous = step
-	# Discard turns beyond 20 degrees, command bursts and stale packets.
 	if (
 		_first or _interval < MIN_INTERVAL or _interval > MAX_INTERVAL or distance < .001
-		or step.dot(previous) < .94 * distance * previous.length()
+		or step.dot(previous) < .5 * distance * previous.length()
 	):
 		_history.clear()
 		return _period
@@ -91,7 +90,8 @@ func _span(at: Vector3, target: Vector3) -> float:
 		var ratio := distance * total.y / (_interval * total.x)
 		if ratio < .43 or ratio > 2.3:
 			_history.clear()
-			return _period
+			_history.append(Vector2(distance, _interval))
+			return clampf(high, _period, _period + .065)
 	var current := Vector2(distance, _interval)
 	var count := _history.size() + 1
 	_history.append(current)

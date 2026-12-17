@@ -1,0 +1,24 @@
+BENDS 30 arrival [3] stalls 0 peak 4.600 lag 0.307
+BENDS 30 arrival [2, 4] stalls 0 peak 4.629 lag 0.596
+BENDS 30 arrival [4, 2] stalls 0 peak 4.934 lag 0.553
+BENDS 30 arrival [3, 4, 2, 3, 2, 4] stalls 0 peak 4.904 lag 0.724
+BENDS 30 server [3] stalls 0 peak 4.600 lag 0.307
+BENDS 30 server [2, 4] stalls 0 peak 4.700 lag 0.540
+BENDS 30 server [4, 2] stalls 0 peak 4.507 lag 0.539
+BENDS 30 server [3, 4, 2, 3, 2, 4] stalls 0 peak 4.685 lag 0.536
+BENDS 60 arrival [3] stalls 0 peak 4.600 lag 0.383
+BENDS 60 arrival [2, 4] stalls 0 peak 4.629 lag 0.673
+BENDS 60 arrival [4, 2] stalls 0 peak 4.934 lag 0.629
+BENDS 60 arrival [3, 4, 2, 3, 2, 4] stalls 0 peak 4.904 lag 0.806
+BENDS 60 server [3] stalls 0 peak 4.600 lag 0.383
+BENDS 60 server [2, 4] stalls 0 peak 4.700 lag 0.615
+BENDS 60 server [4, 2] stalls 0 peak 4.507 lag 0.614
+BENDS 60 server [3, 4, 2, 3, 2, 4] stalls 0 peak 4.685 lag 0.611
+BENDS 120 arrival [3] stalls 0 peak 4.600 lag 0.422
+BENDS 120 arrival [2, 4] stalls 0 peak 4.629 lag 0.712
+BENDS 120 arrival [4, 2] stalls 0 peak 4.934 lag 0.667
+BENDS 120 arrival [3, 4, 2, 3, 2, 4] stalls 0 peak 4.904 lag 0.847
+BENDS 120 server [3] stalls 0 peak 4.600 lag 0.422
+BENDS 120 server [2, 4] stalls 0 peak 4.700 lag 0.653
+BENDS 120 server [4, 2] stalls 0 peak 4.507 lag 0.652
+BENDS 120 server [3, 4, 2, 3, 2, 4] stalls 0 peak 4.685 lag 0.649

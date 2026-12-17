@@ -391,9 +391,55 @@ func manual_stop(id: String, hz: int) -> void:
 	hero.free()
 
 
+func changing_gait(id: String, hz: int) -> void:
+	var hero := Actor.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	var sample := {"hero_id": id, "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
+	hero.spawn(sample, false)
+	var bones: Skeleton3D = hero.bones
+	var anchors := {}
+	var drift := 0.
+	var plants := 0
+	var next := 0
+	var packet := 0
+	var stalls := 0
+	for tick in 6 * hz:
+		if tick == next:
+			if tick >= hz and tick < 5 * hz:
+				var distance := .46 * (.22 if packet % 24 < 12 else 1.)
+				var yaw := .25 * PI if packet % 6 < 3 else 0.
+				sample.x += sin(yaw) * distance
+				sample.z += cos(yaw) * distance
+			hero.update(sample, false, 1., null)
+			next += (2 if packet % 2 == 0 else 4) * hz / 30
+			packet += 1
+		var before := hero.position
+		hero._process(1. / hz)
+		if tick >= 2 * hz and tick < 5 * hz:
+			stalls += int(before.distance_to(hero.position) * hz < .05)
+		for leg in bones._legs:
+			if not leg.fixed or absf(leg.roll) > .01:
+				anchors.erase(leg.foot)
+				continue
+			var ankle := bones.global_transform * bones.get_bone_global_pose(leg.foot).origin
+			if anchors.has(leg.foot):
+				plants += 1
+				drift = maxf(drift, ankle.distance_to(anchors[leg.foot]))
+			else:
+				anchors[leg.foot] = ankle
+	var label := "%s %d Hz bends plants %d slip %.5f stalls %d" % [id, hz, plants, drift, stalls]
+	print(label)
+	check(stalls == 0 and hero.position == hero.goal, label)
+	if id != "fenn":
+		check(plants > hz and drift < .003, label)
+	hero.free()
+
+
 func run() -> void:
 	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren", "fenn"]:
 		for rate in [30, 60, 120]:
+			changing_gait(founder, rate)
 			manual_stop(founder, rate)
 			if founder != "fenn":
 				first_turn(founder, rate, 1.)

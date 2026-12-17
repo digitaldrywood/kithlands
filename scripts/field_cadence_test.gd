@@ -11,8 +11,52 @@ func _initialize() -> void:
 			for proportional in [false, true]:
 				for gaps in [[3], [9], [2, 4], [3, 4, 2, 3, 2, 4], [3, 3, 4, 3, 2, 3]]:
 					_run(hz, speed, proportional, gaps)
+		for proportional in [false, true]:
+			for gaps in [[3], [2, 4], [4, 2], [3, 4, 2, 3, 2, 4]]:
+				_bends(hz, proportional, gaps)
 	print("Timing failures ", failures)
 	quit(int(failures > 0))
+
+
+func _bends(hz: int, proportional: bool, gaps: Array) -> void:
+	var stride := Stride.new()
+	var at := Vector3.ZERO
+	var goal := at
+	var next := 0
+	var interval: int = gaps.back()
+	var packet := 0
+	var stalled := 0
+	var peak := 0.
+	var lag := 0.
+	var speed := 0.
+	var invalid := false
+	stride.reset(at)
+	for tick in 9 * hz:
+		if tick == next:
+			stride.sample()
+			if tick < 8 * hz:
+				speed = 4.6 * (.22 if packet % 24 < 12 else 1.)
+				var heading := PI * .25 if packet % 6 < 3 else 0.
+				goal += Vector3(sin(heading), 0., cos(heading)) * speed * (interval if proportional else 3) / 30.
+			interval = gaps[packet % gaps.size()]
+			next += interval * hz / 30
+			packet += 1
+		var before := at
+		at = stride.advance(at, goal, 1. / hz)
+		if before != goal and not at.is_equal_approx(Geometry3D.get_closest_point_to_segment(at, before, goal)):
+			invalid = true
+		if tick >= hz and tick < 8 * hz:
+			var pace := at.distance_to(before) * hz
+			stalled += int(pace < speed * .05)
+			peak = maxf(peak, pace)
+			lag = maxf(lag, goal.distance_to(at))
+		if tick >= 8 * hz + ceili(.21 * hz) and at != goal:
+			invalid = true
+	var label := "%d %s %s stalls %d peak %.3f lag %.3f" % [hz, "server" if proportional else "arrival", str(gaps), stalled, peak, lag]
+	print("BENDS ", label)
+	if invalid or stalled or peak > 6.5 or lag > 1.:
+		push_error(label)
+		failures += 1
 
 
 func _run(hz: int, speed: float, proportional: bool, gaps: Array) -> void:
