@@ -152,12 +152,23 @@ try {
   if (approach) {
     assert(reopened.approach);
     await shot("reopened");
+    const watch = process.argv.includes("--watch");
+    const mouse = click && !process.argv.includes("--key-answer");
+    if (mouse) await page.mouse.click(232, watch ? 530 : 420);
+    else await press(watch ? "2" : "1");
+    await shot("plan");
+    const pending = await frame((f) => f.council);
+    assert(!pending.council.solved && !pending.envoy);
     const done = frame((f) => f.council?.solved);
-    if (click && !process.argv.includes("--key-answer")) {
-      await page.mouse.click(232, 437);
-    } else await press("1");
+    if (mouse) await page.mouse.click(235, 650);
+    else await press("Enter");
     const result = await done;
-    assert(result.envoy && !result.quest_hosts?.[reviewSite]);
+    assert.equal(Boolean(result.envoy), !watch);
+    assert.equal(
+      result.council.reward,
+      reopened.replies[watch ? 1 : 0].preview,
+    );
+    assert(!result.quest_hosts?.[reviewSite]);
     await shot("agreed");
     await press("Escape");
     await shot("returned");

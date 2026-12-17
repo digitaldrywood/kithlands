@@ -141,6 +141,31 @@ func _run() -> void:
 	press(KEY_ESCAPE)
 	panel.handle_escape()
 	check(actions.size() == 2 and actions[-1] == "reply:aid:kest:decline", "dismiss guide once")
+	var plan := compact.duplicate(true)
+	plan.approach = true
+	plan.dismiss = "approach:kest:decline"
+	plan.reward = ""
+	plan.replies = [
+		{"id":"approach:kest:aid", "label":"Free the hounds  ·  Trial", "preview":"One fewer wave in local contracts"},
+		{"id":"approach:kest:watch", "label":"Defend the trail  ·  Combat", "preview":"Fern ×1 per local contract"},
+	]
+	panel.refresh({"council":plan})
+	panel.show_dialogue()
+	await process_frame
+	check_layout()
+	press(KEY_ENTER)
+	press(KEY_2)
+	check(actions.size() == 2 and "Confirm combat" in panel.confirm.text, "combat requires confirmation")
+	press(KEY_ESCAPE)
+	check(actions.size() == 3 and actions[-1] == "reply:approach:kest:decline", "leave plan undecided")
+	panel.show_dialogue()
+	press(KEY_2)
+	press(KEY_1)
+	check(actions.size() == 3 and "Confirm trial" in panel.confirm.text, "switch plans before committing")
+	press(KEY_ENTER)
+	press(KEY_ENTER)
+	check(actions.size() == 4 and actions[-1] == "reply:approach:kest:aid", "commit guardian plan once")
+	panel.handle_escape()
 	card.replies = [{"id":"kest-0", "label":"The bird has seen her prey"}]
 	panel.refresh({"council":card})
 	panel.show_dialogue()

@@ -154,6 +154,7 @@ it complete.
 - [x] Require an active conversation for permanent pledges, guardian decisions and vow hearings. [Dismiss and reopen a pledge](EXPEDITION_PROGRESS.md#december-17--closing-a-story-choice) and reject late replies across all nine origins.
 - [x] Reopen [resident lessons on return visits](EXPEDITION_PROGRESS.md#december-17--returning-to-a-teacher) across all nine origins. Keep first-time rewards in the original conversation. Preserve pending recruitment across reloads and require a fresh conversation to confirm it.
 - [x] Keep an [unanswered choice visible](EXPEDITION_PROGRESS.md#december-17--finding-an-unanswered-choice) at its original site without changing the tracked quest. Remove the marker once the player decides. Check all nine origins and play through mouse, keyboard and touch examples.
+- [x] Compare [trial and combat bonuses](EXPEDITION_PROGRESS.md#december-17--planning-a-guardian-encounter) before confirming a guardian approach. Verify dismissal, switching, the trial instructions and a single material bonus at contract turn-in in every homeland.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands.
 
 ## December 15 priority · Make the first session playable

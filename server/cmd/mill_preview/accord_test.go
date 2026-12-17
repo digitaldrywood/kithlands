@@ -25,6 +25,9 @@ func TestGuardianAgreements(t *testing.T) {
 			if f.Marks[method] != 0 || c == nil || len(c.Replies) != 2 || c.Name != a.Voice {
 				t.Fatal("no decision", c)
 			}
+			if c.Reward != "" || !strings.Contains(c.Replies[0].Preview, "fewer wave") || !strings.Contains(c.Replies[1].Preview, f.material(d.Chronicle.Resource).Name+" ×1") {
+				t.Fatal("missing contract comparison", c)
+			}
 			act("reply:" + method + ":decline")
 			act(aid)
 			if f.Marks[method] != 0 || f.conversation() != nil || f.questHosts()[d.stepID(fieldwork)] != "approach" {
@@ -35,6 +38,9 @@ func TestGuardianAgreements(t *testing.T) {
 			act("reply:" + method + ":watch")
 			if f.questHosts()[d.stepID(fieldwork)] != "" || f.Marks[method] != offerAid || v.Envoy == nil || v.Story.Objective != a.Offer || f.foe(d.stepID(sentinel)) != nil || v.Council == nil || !v.Council.Solved {
 				t.Fatal("approach not preserved")
+			}
+			if v.Council.Reward != c.Replies[0].Preview || v.Council.Response != a.Trial.Task {
+				t.Fatal("trial plan differs from preview", v.Council)
 			}
 			if h := d.Habitat; h != nil && (v.Envoy.Model != h.Model || v.Envoy.Variant != "guardian" || v.Envoy.Name != d.Chronicle.Guard) {
 				t.Fatal("wrong peaceful guardian", v.Envoy)
@@ -177,8 +183,9 @@ func TestGuardianPatrol(t *testing.T) {
 		t.Fatal("guardian chosen by proximity")
 	}
 	use(t, f, d.stepID(fieldwork))
+	preview := f.conversation().Replies[1].Preview
 	frame := pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
-	if frame.Council == nil || !frame.Council.Solved || frame.Envoy != nil || f.Marks["approach:"+d.ID] != standWatch {
+	if frame.Council == nil || !frame.Council.Solved || frame.Council.Reward != preview || frame.Envoy != nil || f.Marks["approach:"+d.ID] != standWatch {
 		t.Fatal("patrol choice was ignored")
 	}
 	playChapter(t, f, d, sentinel)

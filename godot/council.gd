@@ -173,7 +173,7 @@ func _present() -> void:
 	if gift.text and not card.get("approach"):
 		gift.text = ("Received   " if card.solved else "Reward   ") + gift.text
 	confirm.visible = not card.replies.is_empty() and _path(card.replies[0].id)
-	if confirm.visible:
+	if confirm.visible and not card.get("approach"):
 		response.text = "Confirmed choices are permanent."
 		if card.response:
 			response.text = card.response + "\n" + response.text
@@ -271,12 +271,12 @@ func _layout() -> void:
 
 
 static func _path(id: String) -> bool:
-	return id.begins_with("pledge:") or (id.begins_with("aid:") and not id.begins_with("aid:claim:"))
+	return id.begins_with("approach:") or id.begins_with("pledge:") or (id.begins_with("aid:") and not id.begins_with("aid:claim:"))
 
 
 func _mark_choice() -> void:
 	confirm.disabled = selected.is_empty() or pending > 0
-	confirm.text = "Select a path above"
+	confirm.text = "Choose trial or combat" if card.get("approach") else "Select a path above"
 	for i in card.replies.size():
 		var picked: bool = i == cursor
 		var button := replies[i]
@@ -287,7 +287,9 @@ func _mark_choice() -> void:
 			scroll.ensure_control_visible(button)
 			confirm.text = "Confirm path %d" % (i + 1)
 			var prize: String = button.get_child(2).text
-			if prize:
+			if card.get("approach"):
+				confirm.text = "Confirm " + prize.to_lower()
+			elif prize:
 				confirm.text += "    ·    " + prize
 			if not touch:
 				confirm.text += "    [Enter]"

@@ -58,20 +58,24 @@ func (f *fieldSession) approachCard(d storyDef) *councilCard {
 		return nil
 	}
 	a := d.Chronicle.Accord
+	trialBonus := "One fewer wave in local contracts"
+	combatBonus := f.material(d.Chronicle.Resource).Name + " ×1 per local contract"
 	c := &councilCard{Approach: true, HeroID: d.ID, Place: d.Chronicle.Title, Name: a.Voice, Clue: a.Clue,
-		Question: "Choose a local trial or face the guardian in combat. Your next contract will reflect the outcome.",
-		Reward:   "Close for combat", Replies: []answer{
-			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  One fewer wave"},
-			{ID: "approach:" + d.ID + ":watch", Label: d.Steps[sentinel][1] + "  ·  Extra " + f.material(d.Chronicle.Resource).Name},
+		Question: "Close to decide later. Winning the fight earns the combat bonus.",
+		Replies: []answer{
+			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  Trial", Preview: trialBonus},
+			{ID: "approach:" + d.ID + ":watch", Label: d.Steps[sentinel][1] + "  ·  Combat", Preview: combatBonus},
 		}}
 	if f.Marks["approach:"+d.ID] != 0 {
 		c.Solved = true
 		c.Replies = []answer{}
 		c.Response = a.Watch
-		c.Reward = "Combat   ·   Extra supplies"
+		c.Question = d.Steps[sentinel][1]
+		c.Reward = combatBonus
 		if d.preparing(&f.expedition) {
-			c.Response = a.Offer + " • " + a.Trial.Task
-			c.Reward = "Local trial   ·   One fewer wave"
+			c.Question = a.Offer
+			c.Response = a.Trial.Task
+			c.Reward = trialBonus
 		}
 	}
 	return c

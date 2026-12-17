@@ -115,6 +115,8 @@ func TestContractTurnIn(t *testing.T) {
 			unpaid()
 			serial := f.Serial
 			f.Marks["settled:"+d.ID] = standWatch
+			resource := f.story(d.ID).Chronicle.Resource
+			before := f.count(resource)
 			card := pulse(f, talk).Council
 			if card == nil || card.Errand == nil || card.Errand.Status != "ready" || card.Name != f.story(d.ID).Resident {
 				t.Fatalf("missing resident offer %+v", card)
@@ -144,6 +146,9 @@ func TestContractTurnIn(t *testing.T) {
 			pulse(f, claim)
 			if f.Contract != nil || f.anchor() != f.rules.Spawn || f.Marks[key] != tier || f.Progress.XP != xp+wantXP || f.Gold != gold+wantGold || len(f.Equipment) != count+1 {
 				t.Fatal("claim must pay once and return to camp")
+			}
+			if f.count(resource) != before+1 {
+				t.Fatal("combat bonus must pay exactly one local material", resource, f.count(resource)-before)
 			}
 			gear := f.Equipment[count]
 			if f.Serial != serial+1 {

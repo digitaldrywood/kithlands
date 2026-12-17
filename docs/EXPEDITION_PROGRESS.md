@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Planning a guardian encounter
+
+At Ada’s chart, selecting a response now highlights the plan. The player can switch plans or close the conversation before confirming. Closing leaves the decision open. Winning the encounter by force still earns the combat bonus. The [trial preview](proofs/expedition-plans-zGCoucFJ/1165-plan.webp) shows the reduction in contract waves and [confirmation](proofs/expedition-plans-zGCoucFJ/1165-agreed.webp) gives the puzzle instruction. The [combat preview](proofs/expedition-plans-zGCoucFJ/1166-plan.webp) and [confirmed plan](proofs/expedition-plans-zGCoucFJ/1166-agreed.webp) name the material paid on each local contract.
+
+Chrome ran node client/e2e/expedition-council.mjs 21111 alden --approach --keyboard for the trial and repeated it with --watch --click=650,194 for combat. Both checked that selecting a plan alone left the guardian unchanged. Headless field_dialogue_test.gd checked switching plans, dismissal and one confirmation. TestGuardianAgreements, TestGuardianVictoryNotice, TestGuardianPatrol, TestMoonfenGuardianOpener, TestContractBonusPreview, TestContractTurnIn and go vet ./cmd/mill_preview passed. The turn-in test compared material counts before and after two claim requests for each of the nine homelands.
+
 ## December 17 · Finding an unanswered choice
 
 After Escape, [Ada’s river chart](proofs/expedition-review-zMU2J604/1161-dismissed.webp) keeps a question mark and a clickable label while the tracker points to Siltbell. Clicking [Review your approach](proofs/expedition-review-zMU2J604/1161-reopened.webp) reopened the decision. Choosing [the local trial](proofs/expedition-review-zMU2J604/1161-agreed.webp) removed the marker. Rook returned to [an unanswered pledge](proofs/expedition-review-zMU2J604/1160-dismissed.webp) and confirmed [the keeper’s route](proofs/expedition-review-zMU2J604/1160-answered.webp) in portrait touch mode.
