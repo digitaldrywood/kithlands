@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Staggered attacks
+
+Mira used to run toward a safe endpoint and get hit on the way there. Companions with evasion enabled now check where they will be when each attack lands. They favor routes with fewer hits and, on a tie, try to escape the earliest warning first. The calculation assumes their current speed until the next movement update.
+
+The test places Mira 20 cm inside the first circle with 0.1 seconds to move. A second circle overlaps it and bursts after 0.8 seconds. Across 24 angles, Mira escaped both at normal speed. Repeating all 24 while casting, she escaped the first and took the second. The stationary leader took the first hit in every run. The field test resolves actual enemy damage. In a separate [Stormbreak browser run](proofs/expedition-evasion-CkzlqLEj/stormbreak.webp), Alden went around a single warning and reached Scrip while Rook remained under player control.
+
+From server, `go test ./cmd/mill_preview -run '^Test(Tactics|CombatPosition|BacklineCrossing|BacklineSteward|HabitatDodge|FieldTelegraphDodge|StormbreakInterception|PartyBattleFixture|ImpactWarnings|AftershockDelay|WildfireCounterDeadline)' -v -count=1` passed 34 tests. Run `go test ./cmd/mill_preview -run '^$' -bench '^BenchmarkDodgeRoute$' -benchtime=200ms -count=3` to compare movement decisions. On an M1 Max, median cost for overlapping marks rose from 2.09 to 3.46 microseconds per route and from 2.03 to 3.97 while casting. Both runs measured zero heap allocations. Also ran `make balance-sim` and `node client/e2e/expedition-party-battle.mjs 21265 --detour`.
+
 ## December 17 · Turning in flight
 
 The bat, winged guardian and Archivist now lean into short turns and finish facing the direction of travel. A new target takes priority. Compare the [previous turn](proofs/expedition-flight-5ZYvuwQ5/before.webp) with the [new turn](proofs/expedition-flight-5ZYvuwQ5/after.webp). The rows show the three rigs in that order. Each column samples the same 30 cm reversal after 0, 6, 12, 21 and 50 ticks at 60 Hz in a separate headless Chrome scene. The old rigs stopped turning after six ticks, 31.4° short.

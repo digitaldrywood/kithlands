@@ -109,7 +109,7 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 		next = f.followStep(at, goal, wing, step)
 	}
 	if dodge {
-		return f.evade(at, next, goal, step)
+		return f.evade(at, next, goal, step, f.moveSpeed(i))
 	}
 	return next
 }
@@ -134,7 +134,7 @@ func (f *fieldSession) blastAt(p point) *foeState {
 
 // Sample landing points on the earliest blast rim. Stay on the mesh and
 // within the normal walking budget. Pass around a warning only for a safe goal.
-func (f *fieldSession) evade(at, next, goal point, step float64) point {
+func (f *fieldSession) evade(at, next, goal point, step, speed float64) point {
 	e := f.blastAt(at)
 	if e == nil {
 		if block := f.blastAt(next); block != nil {
@@ -142,36 +142,56 @@ func (f *fieldSession) evade(at, next, goal point, step float64) point {
 		}
 		return next
 	}
-	best := f.escapeRim(at, next, e)
-	// One circle may lie entirely inside another. Try the outer rim
-	// only if the first one offers no exit.
-	if best == at {
-		for j := range f.Foes {
-			other := &f.Foes[j]
-			if other == e || !liveBlast(other) || at.dist(point{other.AOEX, other.AOEZ}) > other.Radius {
+	warnings := make([]*foeState, 1, 4)
+	warnings[0] = e
+	for i := range f.Foes {
+		if other := &f.Foes[i]; other != e && liveBlast(other) {
+			warnings = append(warnings, other)
+		}
+	}
+	best, cost, hits := at, math.Inf(1), math.MaxInt
+	for _, warning := range warnings {
+		center := point{warning.AOEX, warning.AOEZ}
+		if at.dist(center) > warning.Radius || !f.mesh.clear(center, at) {
+			continue
+		}
+		for k := range 24 {
+			s, c := math.Sincos(float64(k) * math.Pi / 12)
+			end := center.add(point{c, s}.mul(warning.Radius + .22))
+			lead := end.dist(f.anchor())
+			score := at.dist(end) + .12*next.dist(end) + .06*lead
+			if lead > 6.8 || hits == 0 && score >= cost {
 				continue
 			}
-			if best = f.escapeRim(at, next, other); best != at {
-				break
+			risk := f.escapeRisk(at, end, speed, warnings)
+			if risk < 0 || risk > hits || risk == hits && score >= cost || !f.mesh.clear(at, end) {
+				continue
 			}
+			best, cost, hits = end, score, risk
+		}
+		if hits == 0 {
+			break
 		}
 	}
 	return at.toward(best, step)
 }
 
-func (f *fieldSession) escapeRim(at, next point, e *foeState) point {
-	center := point{e.AOEX, e.AOEZ}
-	best, cost := at, math.Inf(1)
-	for k := range 24 {
-		s, c := math.Sincos(float64(k) * math.Pi / 12)
-		end := center.add(point{c, s}.mul(e.Radius + .22))
-		score := at.dist(end) + .12*next.dist(end) + .06*f.anchor().dist(end)
-		if score >= cost || end.dist(f.anchor()) > 6.8 || !f.mesh.clear(at, end) || f.blastAt(end) != nil {
-			continue
+func (f *fieldSession) escapeRisk(at, end point, speed float64, warnings []*foeState) int {
+	risk := 0
+	for i, e := range warnings {
+		center := point{e.AOEX, e.AOEZ}
+		if end.dist(center) <= e.Radius && f.mesh.clear(center, end) {
+			return -1
 		}
-		best, cost = end, score
+		position := at.toward(end, speed*e.Remaining)
+		if position.dist(center) <= e.Radius && f.mesh.clear(center, position) {
+			risk += 2
+			if i == 0 {
+				risk++
+			}
+		}
 	}
-	return best
+	return risk
 }
 
 // Move tangentially rather than cutting across the warning. The nearer

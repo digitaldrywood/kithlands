@@ -159,6 +159,89 @@ func TestTacticsOverlappingBlasts(t *testing.T) {
 	}
 }
 
+func TestTacticsStaggeredBlasts(t *testing.T) {
+	for n := range 48 {
+		f := marchingTrio(t)
+		f.mesh = makeMesh([]fieldRect{{W: 22, D: 22}}, nil)
+		f.Foes = f.Foes[:2]
+		f.world.Patrols = append([]patrol(nil), f.world.Patrols[:2]...)
+		for i := range f.Foes {
+			f.world.Patrols[i].point = point{}
+			f.Foes[i].point = point{}
+		}
+		f.Doctrine = map[string]int{"mira": 3}
+		before := f.Progress.HP
+		s, c := math.Sincos(float64(n) * math.Pi / 12)
+		axis := point{c, s}
+		f.warp(point{})
+		f.Members[healer] = axis.mul(1.8)
+		early, late := &f.Foes[n%2], &f.Foes[1-n%2]
+		early.Chasing, late.Chasing = true, true
+		f.markCast(early, "First", .1, 2, point{})
+		const ticks = 16
+		casting := n >= 24
+		if casting {
+			f.Support[healer].Remaining = 2
+		}
+		f.markCast(late, "Second", float64(ticks)*combatStep, 2.75, axis.mul(2.4))
+		for tick := range ticks {
+			at := f.Members[healer]
+			f.move(combatStep)
+			next := f.Members[healer]
+			if at.dist(next) > combatStep*f.moveSpeed(healer)+1e-6 || !f.mesh.clear(at, next) {
+				t.Fatal("illegal escape", n, tick, at, next)
+			}
+			for i := range f.Foes {
+				if f.Foes[i].Remaining > 0 {
+					f.advanceFoe(i, combatStep)
+				}
+			}
+			if hit := before[healer] > f.Progress.HP[healer]; hit != (casting && tick == ticks-1) {
+				t.Fatalf("angle %d casting=%t hit=%t at tick %d, position %v", n%24*15, casting, hit, tick+1, next)
+			}
+			if tick == 1 && (early.Remaining > 0 || late.Remaining <= 0 || f.Progress.HP[tank] >= before[tank]) {
+				t.Fatal("first impact did not hit the stationary leader", n)
+			}
+		}
+		if late.Remaining > 0 || !late.Chasing {
+			t.Fatal("second warning did not resolve", n)
+		}
+	}
+}
+
+func BenchmarkDodgeRoute(b *testing.B) {
+	game, err := loadGame(fieldShared)
+	if err != nil {
+		b.Fatal(err)
+	}
+	f, err := game.newField(fieldShared, "")
+	if err != nil {
+		b.Fatal(err)
+	}
+	f.unlock("rook")
+	f.unlock("mira")
+	f.mesh = makeMesh([]fieldRect{{W: 22, D: 22}}, nil)
+	f.warp(point{})
+	f.Members[healer] = point{X: 1.8}
+	early, late := &f.Foes[0], &f.Foes[1]
+	early.Chasing = true
+	f.markCast(early, "First", .1, 2, point{})
+	f.markCast(late, "Second", .8, 2.75, point{X: 2.4})
+	for _, name := range []string{"single", "overlap", "casting"} {
+		b.Run(name, func(b *testing.B) {
+			late.Chasing = name != "single"
+			if name == "casting" {
+				f.Support[healer].Remaining = 2
+			}
+			step := f.moveSpeed(healer) * combatStep
+			b.ReportAllocs()
+			for range b.N {
+				f.mobileStep(healer, 2, point{Z: 1}, step, nil, true)
+			}
+		})
+	}
+}
+
 func TestTacticsDuoWithoutTank(t *testing.T) {
 	f := marchingTrio(t)
 	f.Progress.Size = 2
