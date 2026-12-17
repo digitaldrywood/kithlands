@@ -10,6 +10,7 @@ const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
 const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
+const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const garden = process.env.FIELD_GARDEN === "1";
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
@@ -120,13 +121,15 @@ async function capture(dir) {
       if (!line.includes("PROFILE ")) return;
       evidence.push(line);
       console.log(line);
-      const match = death
-        ? line.match(
-            /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
-          )
-        : line.match(
-            /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
-          );
+      const match = patrolSites
+        ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
+        : death
+          ? line.match(
+              /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
+            )
+          : line.match(
+              /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+            );
       if (!match) return;
       const key = match[1] + (match[2] || "");
       if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
@@ -146,6 +149,7 @@ async function capture(dir) {
     await page.goto(
       origin +
         "/?benchmark=1" +
+        (patrolSites ? "&patrol_sites=1" : "") +
         (air ? "&air=1" : "") +
         (orbit ? "&orbit=1" : "") +
         (exposures ? "&exposures=1" : "") +
@@ -156,7 +160,7 @@ async function capture(dir) {
     );
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
-      timeout: death ? 300000 : 120000,
+      timeout: patrolSites ? 600000 : death ? 300000 : 120000,
     });
     await Promise.all(shots.values());
     timing = await page.evaluate(() => ({
@@ -184,11 +188,13 @@ async function capture(dir) {
     if (
       !finish.text().includes("finished") ||
       shots.size !==
-        (death
-          ? 18
-          : garden
-            ? 8
-            : (orbit ? 12 : 4) + (exposures ? 6 : 0) + (air ? 4 : 0))
+        (patrolSites
+          ? 27
+          : death
+            ? 18
+            : garden
+              ? 8
+              : (orbit ? 12 : 4) + (exposures ? 6 : 0) + (air ? 4 : 0))
     )
       errors.push("Missing complete benchmark windows");
     if (errors.length) throw Error(errors.join("\n"));

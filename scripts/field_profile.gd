@@ -108,6 +108,7 @@ func _tour() -> void:
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
 	var banks := OS.get_environment("FIELD_BANKS") == "1"
 	var garden := OS.get_environment("FIELD_GARDEN") == "1"
+	var patrol_sites := OS.get_environment("FIELD_PATROL_SITES") == "1"
 	var caches := OS.get_environment("FIELD_HOLLOW") == "all"
 	var hollow := caches or OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
@@ -122,6 +123,7 @@ func _tour() -> void:
 		exposures = "exposures=1" in flags
 		banks = "banks=1" in flags
 		garden = "garden=1" in flags
+		patrol_sites = "patrol_sites=1" in flags
 		caches = "hollow=all" in flags
 		hollow = caches or "hollow=1" in flags
 		crossing = "crossing=1" in flags
@@ -131,7 +133,7 @@ func _tour() -> void:
 			for flag in flags:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
-	benchmark = benchmark or banks or caches
+	benchmark = benchmark or banks or caches or patrol_sites
 	var wildlife := exhibit in ["1", "pack"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -166,7 +168,7 @@ func _tour() -> void:
 	var route := ["fenn", "rook"] if benchmark else ["alden", "mira", "alden"]
 	if banks:
 		route = ["alden", "rook", "oren", "sol"]
-	if caches:
+	if caches or patrol_sites:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
@@ -192,7 +194,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if caches:
+		if patrol_sites:
+			await _patrol_sites(place)
+		elif caches:
 			await _cache_study(snapshot, place)
 		elif banks:
 			await _bank_study(place, landmark)
@@ -240,6 +244,28 @@ func _tour() -> void:
 	print("PROFILE incomplete" if _failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(_failed))
+
+
+func _patrol_sites(place: String) -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	for site in game.region.prologues[place].evidence:
+		if site.prop != "trail":
+			continue
+		var model := game.region._landscape_root.get_node_or_null(site.id) as MeshInstance3D
+		if not model or not model.is_visible_in_tree():
+			push_error("Missing patrol scenery " + site.id)
+			_failed = true
+			continue
+		var aim := model.position + model.basis.x * .6 + Vector3.UP * .15
+		game.camera.position = aim + Vector3(-2.3, 4.8, 5.8)
+		game.camera.look_at(aim)
+		await get_tree().create_timer(.32).timeout
+		await _window(site.id, 750)
+	game.sky.show()
+	game.hud.show()
+	game.set_process(true)
 
 
 # Compare the playable plaza and its nearest exposed water or lava bank.

@@ -103,6 +103,7 @@ var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
 var _garden := GARDEN.new()
 var prologues: Dictionary = {}
+var story_patrols := {}
 var harvest: Dictionary = {}
 var _apiary: Node3D
 var _inspection_until := {}
@@ -147,6 +148,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	footing.configure(world, residents)
 	orchard = preload("res://amber_court.gd").new()
 	add_child(orchard)
+	for patrol in world.get("patrols", []):
+		if patrol.id.begins_with("origin_"):
+			story_patrols[patrol.id] = patrol
 	for story in world.get("origins", []):
 		prologues[story.id] = _outposts.chapter(story)
 	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
@@ -777,6 +781,28 @@ func chamber(room: Dictionary) -> void:
 			place("Column", edge, room.z + sz * 4, 1, 0)
 
 
+static func patrol_remains(site: Dictionary, patrol: Dictionary, grade: RefCounted) -> MeshInstance3D:
+	var carving
+	match site.story:
+		"alden", "mira", "kest":
+			carving = preload("res://mill_remains.gd").new(site.id)
+		"rook", "brin", "vara":
+			carving = preload("res://ember_remains.gd").new(site.id)
+		"fenn", "oren", "sol":
+			carving = preload("res://tide_remains.gd").new(site.id)
+		_:
+			return null
+	carving.build(site.story, int(site.id.get_slice("_", 2)))
+	var remains := MeshInstance3D.new()
+	remains.name = site.id
+	remains.mesh = carving.finish()
+	remains.position = Vector3(site.x, grade.height(Vector2(site.x, site.z)), site.z)
+	remains.rotation.y = -Vector2(patrol.to_x - patrol.x, patrol.to_z - patrol.z).angle()
+	remains.visibility_range_end = 30.
+	preload("res://harvest_contact.gd").attach(remains, grade)
+	return remains
+
+
 func story_site(site: Dictionary) -> void:
 	var x: float = site.x
 	var z: float = site.z
@@ -788,7 +814,11 @@ func story_site(site: Dictionary) -> void:
 		"npc":
 			prologues[site.story].residents.append(site)
 		"trail":
-			place("Tide" if site.story in ["oren", "sol"] else "Sun", x, z, 0.61, 0, 0.012)
+			if story_patrols.has(site.id):
+				var remains := patrol_remains(site, story_patrols[site.id], footing.dressing)
+				if remains:
+					remains.material_override = materials.Craft
+					_scenery(remains)
 		_:
 			var evidence: String = site.story + "Trace" + site.id.get_slice("_", 2)
 			if library.has(evidence):

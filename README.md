@@ -344,6 +344,7 @@ changing the spray width and see how the pattern changes at soil level.
 
 - **Storytelling** — Read [the first quests](shared/field_origins.json).
   JSON is a way to list names, clues and rewards so the game can read them.
+- **Telling a story with scenery** — [Compare 27 patrol routes](docs/proofs/expedition-patrols-PPtVjMuH/README.md). Find `_sluice` in [the mill models](godot/mill_remains.gd). The first fight has a broken gate. At the final fight the same function builds half a waterwheel. Try changing the number of spokes and see what happens to the spaces between them.
 - **Programming** — [Godot and GDScript](godot/expedition.gd) turn a tap into a
   request and draw what happens next. [Go](server/cmd/mill_preview) decides
   whether a hit lands, who earns treasure and what goes in the save file.

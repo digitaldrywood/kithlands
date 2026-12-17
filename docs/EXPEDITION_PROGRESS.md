@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · What happened along the patrol route?
+
+[All 27 starter sites](proofs/expedition-patrols-PPtVjMuH/README.md) now show parts of the local story in place of the sun and tide discs. The first pass put reeds and lily pads directly on top of Oren’s boardwalk. The second pass gives them shallow wooden tubs. The regular export grew by 23,211 compressed pack bytes since the camera fix, including the new surface lighting.
+
+Ran make test, the 22 client tests for the journal, settlement map and shop comparison, the client build and Prettier checks on both browser tests. Headless Godot verified 27 different patrol meshes against an isolated initialization response and decoded all 46 scenes. Inspected all 27 views twice in headless Chrome and checked attacks on fresh Rook and Fenn saves using node client/e2e/expedition-landmarks.mjs 21045 --battle. The new scenery does not change combat or quest credit. Native images for this change are pending.
+
 ## December 16 · Creature surface lighting
 
 The [guardians at both bridges](proofs/expedition-hide-suDwczOX/README.md) now keep the direction of each texture sample when a surface faces two or three axes. A seven-pixel WebGL check exercises the actual lighting function, including rotated and scaled meshes. The short headless Chrome comparisons held the same draw counts. Inspected both HUD and clean captures. Native frames are pending.
