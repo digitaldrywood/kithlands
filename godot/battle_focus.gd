@@ -100,7 +100,7 @@ static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
 			tone = Color("90e0bd")
 		if phase > 1:
 			status += " · Phase %d" % phase
-		elif not aim.closing:
+		elif not aim.closing and hud.foe.status != "Stunned":
 			status += " · " + str(hud.foe.status)
 	hud._text(row, status, 14, tone)
 
@@ -156,6 +156,10 @@ static func draw(hud) -> void:
 		hud._text(Rect2(x + 260, y + 114, 58, 27), "%d/%d" % [quest.count, quest.goal], 16, hud.GOLD)
 	if foe.cast:
 		hud._cast(alert, foe, Color("d76224"))
+	elif foe.get("stun_left", 0.) > hud.age:
+		var left: float = foe.stun_left - hud.age
+		hud._box(alert, Color("bca6ff"), Color("291f48f5"), 4)
+		hud._text(alert, "Stunned  ·  %s s" % hud.BAR.countdown(left), 16, Color("efe6ff"))
 	elif aim and not hud.info.get("combat", false):
 		var count := int(foe.get("assist_count", 0))
 		var accent: Color = Color("ffd494") if count > 0 else hud.LIGHT

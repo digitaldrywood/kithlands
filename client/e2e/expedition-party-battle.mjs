@@ -347,6 +347,7 @@ try {
       active: striker.tactic.active,
       priority: striker.priority,
       focus: f.target,
+      stunLeft: f.enemies.find((e) => e.id === f.target)?.stun_left ?? 0,
       elite: f.focus?.elite ?? false,
       objective: f.quests?.find(
         (q) => q.id === (court ? "vesper" : "ninth_lock"),
@@ -420,6 +421,7 @@ try {
       last.drop?.id !== entry.drop?.id ||
       last.drop?.near !== entry.drop?.near ||
       last.counter !== entry.counter ||
+      Boolean(last.stunLeft) !== Boolean(entry.stunLeft) ||
       last.cast !== entry.cast ||
       last.channel !== entry.channel ||
       last.castTarget !== entry.castTarget ||
@@ -1107,14 +1109,19 @@ try {
       await page.waitForTimeout(120);
       await shot("counter");
       await useSkill("5");
-      await waitFor((f) =>
+      const stunned = await waitFor((f) =>
         f.hits.some(
           ([actor, kind, target]) =>
             actor === "0" && kind === "interrupt" && target === "vault_hound",
         ),
       );
-      await waitFor((f) => !f.counter);
+      assert.equal(stunned.focus, "vault_hound");
+      assert(!stunned.counter && stunned.stunLeft > 0);
+      await page.waitForTimeout(150);
       await shot("broken");
+      await waitFor((f) => f.focus === stunned.focus && !f.stunLeft);
+      await page.waitForTimeout(150);
+      await shot("recovered");
     }
     const keys = ["1", "3", "2", "5", "1", "4"];
     const deadline = Date.now() + 70000;

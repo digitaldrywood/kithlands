@@ -662,6 +662,7 @@ Include:
 - [x] Healing over time
 - [x] Area-of-effect attacks
 - [x] Telegraphs for dangerous abilities
+- [x] [Show the remaining stun time after an interrupt](EXPEDITION_PROGRESS.md#december-17--enemy-stun-countdown) and restore the targeting alert on recovery.
 - [x] Meaningful movement during combat
 - [x] Keep ranged allies outside melee when the tank [sidesteps](EXPEDITION_PROGRESS.md#december-16--strafing-under-pressure). Hold flanks on reversals and recall the front line during a retreat.
 - [x] Check both impact phases of the [four wilderness guardians](EXPEDITION_PROGRESS.md#december-16--wilderness-guardian-impacts) on Metal and Chrome and distinguish Runaway swarm from Stag Rush.

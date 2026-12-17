@@ -786,7 +786,7 @@ func _process(delta: float) -> void:
 			overlay.queue_redraw()
 	if info.is_empty() or (age == previous and not gaining):
 		return
-	if foe.get("cast", "") or info.has("caster"):
+	if foe.get("cast", "") or info.has("caster") or foe.get("stun_left", 0.) > previous:
 		sheet.queue_redraw()
 	for member in info.party:
 		if member.get("tactic", {}).has("channel") or member.get("impact", 0.) > previous:

@@ -199,6 +199,7 @@ type fieldEnemy struct {
 	Victim      string  `json:"victim,omitempty"`
 	AssistCount int     `json:"assist_count,omitempty"`
 	Lockdown    float64 `json:"lockdown,omitempty"`
+	StunLeft    float64 `json:"stun_left,omitempty"`
 	FollowUp    bool    `json:"follow_up,omitempty"`
 	LootID      string  `json:"loot_id,omitempty"`
 	Variant     string  `json:"variant,omitempty"`

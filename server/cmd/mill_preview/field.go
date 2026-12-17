@@ -751,8 +751,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		// Presentation only. Keep the saved Aftershock flag on foeState.
 		e.FollowUp = e.Aftershock && liveBlast(&e)
 		e.Lockdown = min(e.Lockdown, e.Bind)
+		e.StunLeft = max(0, e.Stun)
 		if e.HP <= 0 || e.Returning || !e.Chasing {
 			e.Lockdown = 0
+			e.StunLeft = 0
 		}
 		if f.bellGuard(e.ID) {
 			e.Aggro = max(e.Aggro, f.reprise.GuardReach)

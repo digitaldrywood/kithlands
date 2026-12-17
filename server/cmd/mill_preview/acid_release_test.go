@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"slices"
@@ -144,6 +146,68 @@ func checkRelease(t *testing.T, kind, cast, label string) {
 			} else if len(releases) != 0 {
 				t.Fatal("unexpected impact", cast, releases)
 			}
+		})
+	}
+}
+
+func TestStunFrames(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		phase    int
+		duration float64
+	}{{"normal", 1, 2}, {"enraged", 2, .8}} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			e := &f.Foes[0]
+			f.warp(e.point)
+			e.Chasing = true
+			e.Phase = tc.phase
+			f.Target = e.ID
+			check := func(want float64) {
+				t.Helper()
+				data, err := json.Marshal(f.frame(false).Enemies[0])
+				if err != nil {
+					t.Fatal(err)
+				}
+				var wire map[string]any
+				if err := json.Unmarshal(data, &wire); err != nil {
+					t.Fatal(err)
+				}
+				if got, exists := wire["stun_left"]; exists != (want > 0) || exists && got != want {
+					t.Fatalf("stun_left = %v, wanted %v (zero omitted)", got, want)
+				}
+			}
+			check(0)
+			f.resolveCast("interrupt", e)
+			check(tc.duration)
+			f.advanceFoe(0, .1)
+			check(tc.duration - .1)
+			path := filepath.Join(t.TempDir(), "stun.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			data, err := os.ReadFile(path)
+			if err != nil || bytes.Contains(data, []byte(`"stun_left"`)) {
+				t.Fatalf("expected save without frame timer, read error %v", err)
+			}
+			f, err = testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			e = &f.Foes[0]
+			check(tc.duration - .1)
+			e.Chasing = false
+			check(0)
+			e.Chasing = true
+			e.Returning = true
+			check(0)
+			e.Returning = false
+			hp := e.HP
+			e.HP = 0
+			check(0)
+			e.HP = hp
+			f.advanceFoe(0, tc.duration)
+			check(0)
 		})
 	}
 }

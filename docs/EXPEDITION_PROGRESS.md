@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Enemy stun countdown
+
+Daze replaces the interrupted cast with a violet countdown in the [target panel](proofs/expedition-stun-nYHfm12F/broken.jpg). In the [Vesper sequence](proofs/expedition-stun-nYHfm12F/sequence.webp), Briar circle at 2.2 seconds gives way to 1.7 seconds of stun, then Vesper resumes targeting Rowan. Distance and quest credit stay legible. The server reports remaining time only for active enemies.
+
+Run `node client/e2e/expedition-party-battle.mjs 21238 --court --headless --counter` against the staged web build. From server, `go test ./cmd/mill_preview -run '^TestStunFrames$' -count=1` checks normal and enraged Daze, reload, inactive targets and expiry.
+
 ## December 17 · Diving strike and Howling leap
 
 A Mill Bat leaves twin wing trails and a Briar Wolf rakes three claw marks across the ground. The direction comes from the attacker’s approach. Both complete the attack gesture on a [clean dodge](proofs/expedition-pounce-z5Jo285t/dodge.webp) and release once at the center of the original 2.35 m warning. Alden kept 35 HP after stepping clear. [Standing inside](proofs/expedition-pounce-z5Jo285t/hit.webp) left him with 27 HP against the bat and 21 against the wolf. [Reduced motion](proofs/expedition-pounce-z5Jo285t/reduced.webp) removes the airborne fragments and holds the trails still as they fade.
