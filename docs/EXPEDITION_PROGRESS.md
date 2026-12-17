@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Uneven frames on slopes
+
+The headless scripts/field_jump_test.gd run added 192 uphill and downhill jumps with alternating 8.33 and 25 ms frames in both orders. The 81-degree turns and stops passed at early and late inputs. Peak ankle speed was 15.747 m/s, maximum landing gap was 7.33 mm and maximum fixed ankle drift was 0.17 mm. The suite now measures elapsed time for contact checks and per-frame speed. The 288 constant-rate slope cases and 384 straight jumps also passed.
+
 ## December 16 · Smoother steering on descent
 
 [Matched frames of Sol turning](proofs/expedition-steering-PVikOa6G/README.md) show the leading foot approaching its landing position over several frames. The highest ankle speed measured during late inputs at 120 Hz fell from 60.505 to 14.839 m/s. The headless jump and stride suites passed with the same maximum touchdown gap and planted ankle drift on slopes.

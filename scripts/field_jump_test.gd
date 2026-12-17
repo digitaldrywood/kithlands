@@ -61,6 +61,9 @@ func _run() -> void:
 					for late in [false, true]:
 						for turn in [-1, 0, 1]:
 							_hillside(profile, rate, reverse, turn, late)
+							if rate == 60:
+								_hillside(profile, rate, reverse, turn, late, .5)
+								_hillside(profile, rate, reverse, turn, late, -.5)
 			_running(profile, 60, true)
 		_interruptions(actor, profile)
 		actor.free()
@@ -346,7 +349,7 @@ func _soles(runner: ACTOR) -> Dictionary:
 	return soles
 
 
-func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: bool) -> void:
+func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: bool, jitter := 0.) -> void:
 	var stop := turn == 0
 	var field := preload("res://field_footing.gd").new()
 	var grade := preload("res://homeland_grade.gd").new(profile.style, Vector2(-210., 0.))
@@ -366,9 +369,12 @@ func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: b
 	var soles := _soles(runner)
 	var events := []
 	var label := "%s %d Hz downhill=%s turn=%d late=%s" % [profile.style, rate, reverse, turn, late]
+	if jitter != 0.:
+		label += " jitter=" + str(jitter)
 	var change := floori(profile.duration * runner.bones.JUMP.TOUCHDOWN * 10.) if late else 3
 	var landed := false
 	var touch_tick := -1
+	var since_contact := 0.
 	var recovery := 0.
 	var prior := {}
 	var peak_speed := 0.
@@ -389,14 +395,17 @@ func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: b
 		if tick == rate:
 			check(runner.jump(profile, false), label + " jump refused")
 			runner.bones.leap.contact.connect(func(landing: bool): events.append(landing))
-		runner._process(1. / rate)
+		var frame := (1. + (jitter if tick % 2 == 0 else -jitter)) / rate
+		runner._process(frame)
+		if landed:
+			since_contact += frame
 		if tick < rate:
 			continue
 		var gap := INF
 		for leg in runner.bones._legs:
 			var boot: Transform3D = runner.bones.global_transform * runner.bones.get_bone_global_pose(leg.foot)
-			if prior.has(leg.foot) and tick >= rate + change * (rate / 10) and (not landed or tick - touch_tick <= rate * .1):
-				var speed := boot.origin.distance_to(prior[leg.foot]) * rate
+			if prior.has(leg.foot) and tick >= rate + change * (rate / 10) and (not landed or since_contact <= .100001):
+				var speed := boot.origin.distance_to(prior[leg.foot]) / frame
 				if speed > peak_speed:
 					peak_speed = speed
 					peak_tick = tick
@@ -418,7 +427,7 @@ func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: b
 				check(runner.position.y > 0. and runner.position.y < grade.rise, label + " missed slope")
 			else:
 				gap_at_launch = last
-		if landed and tick - touch_tick <= rate * .05:
+		if landed and since_contact <= .050001:
 			recovery = maxf(recovery, absf(gap))
 		last = gap
 	print("%s speed %.3f tick %d touchdown %d" % [label, peak_speed, peak_tick, touch_tick])
