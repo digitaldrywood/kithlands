@@ -1,7 +1,6 @@
 extends Skeleton3D
 ## Field characters only. Keep the imported scene's pivot hierarchy intact for
-## attire. Bone attachments supply the evaluated rigid-part transforms, while
-## boots use two-point skinning around the ankle so the sole can remain flat.
+## attire. Bone attachments supply the evaluated rigid-part transforms.
 # Emitted by the rendered stance, independent of snapshot cadence.
 signal footfall(at: Vector3, swimming: bool)
 
@@ -409,9 +408,6 @@ func _apply() -> void:
 	job.line_after_pose(footing)
 
 
-# Bone indices in the vertex buffer address the same two local Skin slots
-# for every copy. Keep Skin, material overrides and pose state on each
-# actor. A weak reference expires with the last wearer, including previews.
 static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 	var source := boot.mesh
 	var stock := true
@@ -427,6 +423,8 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 	var forefoot := PackedVector3Array()
 	for i in boot.mesh.get_surface_count():
 		var surface := boot.mesh.surface_get_arrays(i)
+		var original := source.surface_get_material(i)
+		var flexible := original != null and original.resource_name in ["leather", "cloth", "skin"]
 		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		var indices := PackedInt32Array()
 		var weights := PackedFloat32Array()
@@ -441,9 +439,14 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 				if absf(vertices[j].x) > absf(forefoot[side].x):
 					forefoot[side] = vertices[j] - ankle
 			var bend := smoothstep(ankle.y, ankle.y + 0.094, vertices[j].y)
+			var cuff := 0.
+			if flexible:
+				cuff = .38 * smoothstep(-.085, .025, vertices[j].y) * bend
 			indices[k + 1] = 1
-			weights[k] = bend
+			indices[k + 2] = 2
+			weights[k] = bend - cuff
 			weights[k + 1] = 1.0 - bend
+			weights[k + 2] = cuff
 		surface[Mesh.ARRAY_BONES] = indices
 		surface[Mesh.ARRAY_WEIGHTS] = weights
 		skin_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
@@ -463,6 +466,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 	var binding := Skin.new()
 	binding.add_bind(shin, Transform3D.IDENTITY)
 	binding.add_bind(foot, Transform3D(Basis.IDENTITY, -ankle))
+	binding.add_bind(_ids[thigh.name], boot.transform)
 	var skin_mesh := _weighted_boot(boot, ankle)
 	var limb := MeshInstance3D.new()
 	limb.name = "ArticulatedBoot" + side
@@ -514,12 +518,17 @@ func _slim_boot(full: ArrayMesh) -> ArrayMesh:
 	for i in full.get_surface_count():
 		var surface := full.surface_get_arrays(i)
 		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var weights: PackedFloat32Array = surface[Mesh.ARRAY_WEIGHTS]
 		for j in vertices.size():
+			var k := j * 4
+			weights[k] += weights[k + 2]
+			weights[k + 2] = 0.
 			var fit := 1. - .32 * smoothstep(ankle, ankle + .132, vertices[j].y)
 			vertices[j].y -= .112 * smoothstep(ankle + .082, ankle + .36, vertices[j].y)
 			vertices[j].x *= fit
 			vertices[j].z *= fit
 		surface[Mesh.ARRAY_VERTEX] = vertices
+		surface[Mesh.ARRAY_WEIGHTS] = weights
 		boot.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		boot.surface_set_material(i, full.surface_get_material(i))
 	full.set_meta(&"_slim_boot", weakref(boot))

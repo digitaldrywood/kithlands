@@ -75,6 +75,8 @@ class CourierLeg extends Skeleton3D:
 		shoe.add_child(self)
 		add_bone("Shin")
 		add_bone("Sole")
+		add_bone("Thigh")
+		set_bone_parent(2, 0)
 		set_bone_parent(1, 0)
 		set_bone_rest(1, Transform3D(Basis.IDENTITY, ankle))
 		reset_bone_poses()
@@ -136,6 +138,7 @@ class CourierLeg extends Skeleton3D:
 		var lower := direction - acos(clampf((reach * reach + d * d - length * length) / (2. * d * reach), -1., 1.))
 		thigh.basis = body.basis.inverse() * foot * Basis(Vector3.BACK, roll) * Basis(Vector3.RIGHT, rest - upper)
 		shin.rotation.x = upper - rest - lower
+		set_bone_pose_rotation(2, Quaternion(Vector3.RIGHT, -shin.rotation.x))
 		var turn := atan2(sin(lower + pitch) * aspect, cos(lower + pitch))
 		var joint := Basis(Vector3.RIGHT, turn)
 		set_bone_pose_rotation(1, joint.get_rotation_quaternion())

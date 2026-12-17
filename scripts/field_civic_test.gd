@@ -455,6 +455,8 @@ func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 	residents.fellow._guide = {}
 	check(not residents._escort(person, Vector3.ZERO, 5. + dt, dt), id + " did not resume greeting")
 	for leg in person.legs:
+		check(leg.shoe.skin.get_bind_count() == 3 and leg.find_bone("Thigh") == 2, id + " missing cuff bind")
+		check(leg.get_bone_pose_rotation(2).is_equal_approx(Quaternion.IDENTITY), id + " retained knee bend")
 		check(leg.correction == Transform3D.IDENTITY and leg.thigh.rotation.y == 0., id + " retained twist")
 
 
