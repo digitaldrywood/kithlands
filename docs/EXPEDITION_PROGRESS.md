@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Heartwood camera clearance
+
+The low camera behind Heartwood Den’s wall could see through the wall, but a glowing trunk still hid Rowan and Vesper. [Compare the same angle before and after](proofs/expedition-heartwood-7J3GaSod/tree.webp). The bark now uses the party and target visibility masks. The upper branches remain visible throughout the [cast, stagger and recovery](proofs/expedition-heartwood-7J3GaSod/fight.webp).
+
+Run `node client/e2e/expedition-party-battle.mjs 21240 --court --counter --headless --profile-view --low` to repeat the fight in Chrome. Build 21239 supplied the obstructed view.
+
 ## December 17 · Wolf stagger
 
 [Watch Vesper lower the head and shoulders, then rise](proofs/expedition-stagger-NMtY5ROW/vesper.webp) as Daze wears off. The wolf rig bends the legs, pins the ears and quiets the tail. In headless Godot, the four paw contacts stayed within 3 mm per unit of scale during a stationary 0.8-second stun and recovery at 30, 60 and 120 Hz, at both normal and 1.52 scale. The test samples each paw from the first frame of the stun.

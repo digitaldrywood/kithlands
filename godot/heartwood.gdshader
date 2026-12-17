@@ -1,15 +1,19 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://sightline.gdshaderinc"
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 tint = vec3(1.0);
 uniform float glow = 1.0;
 varying float height;
+varying vec3 world_position;
 
 void vertex() {
 	height = VERTEX.y;
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 }
 
 void fragment() {
+	if (cuts_view(world_position, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
 	vec4 oak = texture(grain, UV);
 	NORMAL_MAP = vec3(oak.rg, 1.);
 	NORMAL_MAP_DEPTH = .82;

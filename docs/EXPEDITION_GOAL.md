@@ -261,6 +261,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] Detailed aquatic inhabitants and enemies
 - [x] Environmental storytelling
 - [x] A visually impressive combat encounter · [Tideglass surge and splash](proofs/expedition-rupture/README.md)
+- [x] [Clear obstructing Heartwood trunks](EXPEDITION_PROGRESS.md#december-17--heartwood-camera-clearance) at a low camera angle during Vesper’s cast, stagger and recovery.
 - [x] An adjustable cinematic gameplay camera. Verify [foreground fountain clearance](EXPEDITION_PROGRESS.md#december-17--hearthvale-fountain) with the same mounted position and camera drag.
 - [x] A compelling starting quest
 
