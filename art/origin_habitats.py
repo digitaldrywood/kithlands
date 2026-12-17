@@ -4,6 +4,7 @@ bark and sea glass use the normal world material and its weather response.
 """
 
 from math import cos, pi, sin, tau
+from random import Random
 
 from origin_masons import arched, bloom, lantern, vine
 from region import (
@@ -24,6 +25,7 @@ from region import (
     steel,
     u,
     up,
+    warm,
 )
 
 chalk = "dec4a3"
@@ -168,19 +170,42 @@ def pearl_bed():
     bake("PearlBed")
 
 
+def reef_ledge(center, radius, direction, shell, pool):
+    bottom, rim, basin = [], [], []
+    for k in range(12):
+        a = -tau * k / 12
+        edge = radial(a)
+        reach = 0.86 + 0.13 * cos(3 * a + direction) + 0.08 * sin(5 * a - direction)
+        swell = sin(2 * a + direction)
+        lip = center + edge * (radius * reach)
+        bottom.append(center.lerp(lip, 0.67) - up * (0.12 + 0.044 * swell))
+        rim.append(lip + up * (0.032 + 0.045 * swell))
+        basin.append(center.lerp(lip, 0.81) + up * (0.009 + 0.025 * swell))
+    for i in range(len(rim)):
+        face(
+            ("364e55", "364e55", shell, shell), bottom[i - 1], bottom[i], rim[i], rim[i - 1]
+        )
+        face(shell, rim[i - 1], rim[i], basin[i], basin[i - 1])
+        face(pool, basin[i - 1], basin[i], center)
+        face("334551", bottom[i], bottom[i - 1], center - up * 0.14)
+
+
 def shelf():
     # Layered limestone mesas with bowl coral and long soft polyps.
     for i in range(5):
         q = radial(i * 2.4) * u(0.13, 0.892) - up * 0.662
         h = u(0.719, 2.347)
         r = u(0.326, 0.716)
-        shaft(q, q + up * h, r, pick(["35575d", "355355", "324858"]), 7, r * 0.762)
+        shaft(q, q + up * (h - 0.05), r, pick(["35575d", "355355", "324858"]), 7, r * 0.762)
         for j in range(3):
             p = q + up * (h - j * 0.267) + radial(i * 2.4) * (0.09 + j * 0.166)
-            shaft(
-                p - up * 0.098, p, r * 0.69, pick(["998175", "e09986", "8db4a0"]), 8, r
+            reef_ledge(
+                p,
+                r,
+                i * 2.4 + j * 0.62,
+                pick(["998175", "e09986", "8db4a0"]),
+                pick(["417a78", "376369"]),
             )
-            shaft(p, p + up * 0.022, r * 0.81, pick(["417a78", "376369"]), 8)
         if i % 2:
             bryozoan(q + up * h, 0.87)
         else:
@@ -297,15 +322,54 @@ def tapping():
     bake("SapTap")
 
 
+def basalt_column(base, top, foot, radius, stone, heat, seed):
+    fracture = Random(seed).uniform
+    strike = fracture(0, tau)
+    slope = radial(strike) * fracture(0.18, 0.49)
+    lip = top + radial(strike + 1.3) * (radius * 0.17)
+    rings = [[] for _ in range(5)]
+    for i in range(6):
+        edge = radial(strike - i * tau / 6 + fracture(-0.09, 0.09))
+        edge *= fracture(0.85, 1.06)
+        crest = lip + (edge + up * edge.dot(slope)) * radius
+        split = crest - up * radius * fracture(0.58, 1.17)
+        chip = fracture(0.11, 0.42)
+        rings[0].append(base + edge * foot)
+        rings[1].append(split)
+        rings[2].append(split + up * radius * fracture(0.04, 0.19))
+        rings[3].append(crest - up * radius * chip)
+        rings[4].append(crest.lerp(lip, chip))
+    face(stone, *reversed(rings[0]))
+    face("56474a", *rings[-1])
+    for i in range(6):
+        seam = heat if i in (0, 1, 3, 5) else "552c2b"
+        rim = "70524a" if i % 3 == 0 else "483842"
+        if heat == warm and seam == heat:
+            a, b = i - 1, i
+            low, high = rings[1], rings[2]
+            kink = low[a].lerp(low[b], fracture(0.27, 0.58))
+            kink -= up * radius * fracture(0.16, 0.51)
+            upper = kink + up * radius * fracture(0.025, 0.09)
+            face(stone, rings[0][a], rings[0][b], kink)
+            face(stone, rings[0][a], kink, low[a])
+            face(stone, rings[0][b], low[b], kink)
+            face((heat, "ff752e", "ff752e", heat), low[a], kink, upper, high[a])
+            face(("ff752e", heat, heat, "ff752e"), kink, low[b], high[b], upper)
+            face("3a3039", high[a], upper, high[b], rings[3][b], rings[3][a])
+            face(rim, rings[3][a], rings[3][b], rings[4][b], rings[4][a])
+            continue
+        for j, tint in enumerate((stone, seam, "3a3039", rim)):
+            lo, hi = rings[j], rings[j + 1]
+            face(tint, lo[i - 1], lo[i], hi[i], hi[i - 1])
+
+
 def caldera():
     for i in range(7):
         r = radial(i * tau / 7)
         q = r * 0.692 - up * 0.947
         h = u(1.24, 2.23)
         p = q + up * h
-        shaft(q, p, 0.582, pick(slate), 6, 0.369)
-        shaft(p, p + up * 0.063, 0.349, "b34e2a", 6)
-        shaft(p + up * 0.063, p + up * 0.296, 0.362, "433b3d", 6, 0.237)
+        basalt_column(q, p + up * 0.296, 0.582, 0.369, pick(slate), "b34e2a", 30 + i)
         for k in range(2):
             x = q + r * 0.482 + up * (0.917 + 0.214 * k)
             gem(x, 0.064, 0.193, "fe923a")

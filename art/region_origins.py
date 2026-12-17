@@ -496,13 +496,14 @@ def reef():
     for i in range(10):
         p = radial(i * 2.4) * u(0.27, 1.26)
         h = u(0.5, 2.56)
-        shaft(p - up * 0.7, p + up * h, 0.391, pick(["312736", "2a2633", "392939"]), 6)
-        shaft(
-            p + up * (h - 0.25),
-            p + up * (h - 0.178),
-            0.399,
-            warm if i % 3 == 0 else "7b2e28",
-            6,
+        origin_habitats.basalt_column(
+            p - up * 0.7,
+            p + up * h,
+            0.419,
+            0.391,
+            pick(["312736", "2a2633", "392939"]),
+            warm if i % 3 == 0 else "a34029",
+            i,
         )
     bake("Basalt")
     for j in range(9):

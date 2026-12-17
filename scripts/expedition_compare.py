@@ -15,10 +15,14 @@ def build():
                 f"--{platform}-{stage}", required=True, type=Path,
                 help="Path prefix before -fenn.png or a folder containing fenn.png",
             )
+    parser.add_argument("--geology", action="store_true", help="Include FIELD_GEOLOGY formation views")
     parser.add_argument("--orbit", action="store_true", help="Include four FIELD_ORBIT views per scene")
     parser.add_argument("--air", action="store_true", help="Include FIELD_AIR shaft and vent views")
     parser.add_argument("--exposures", action="store_true", help="Include FIELD_EXPOSURES light and weather views")
     paths = vars(parser.parse_args())
+    formations = {}
+    if paths.pop("geology"):
+        formations = {"fenn": ["-atoll"], "rook": ["-basalt", "-caldera"]}
     exposures = paths.pop("exposures")
     air = paths.pop("air")
     orbit = paths.pop("orbit")
@@ -32,7 +36,7 @@ def build():
     sources = {}
     for group, path in paths.items():
         for region in ["fenn", "rook"]:
-            for suffix in suffixes:
+            for suffix in suffixes + formations.get(region, []):
                 view = f"{region}{suffix}.png"
                 src = path / view if path.is_dir() else Path(f"{path}-{view}")
                 with src.open("rb") as f:
@@ -47,7 +51,15 @@ def build():
     for name, src in sources.items():
         copyfile(src, dest / name)
     page = Path(__file__).with_suffix(".html").read_text()
-    if air or orbit or exposures:
+    if formations:
+        options = "".join(
+            f'<option data-land="{region}" value="{suffix}">{suffix[1:].title()}</option>'
+            for region, views in formations.items()
+            for suffix in views
+        )
+        arrival = '<option value="">Arrival</option>'
+        page = page.replace(arrival, arrival + options)
+    if air or orbit or exposures or formations:
         page = page.replace('id="angle" hidden', 'id="angle"')
     for group, enabled in [("orbit", orbit), ("air", air), ("exposures", exposures)]:
         if not enabled:

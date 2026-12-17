@@ -47,6 +47,10 @@ a{color:#f5d69b}label{gap:5px}input{accent-color:#dcaa5e}p{color:#9eb6bf;font-si
 <script>
 const el=id=>document.getElementById(id)
 function loadViews(){
+ for(const option of el('angle').querySelectorAll('[data-land]')){
+  option.hidden=option.dataset.land!==el('land').value
+  if(option.hidden && option.selected)el('angle').value=''
+ }
  const angle=el('angle').value
  const hud=el('hud')
  hud.disabled=!!angle

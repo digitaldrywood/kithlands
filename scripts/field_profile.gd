@@ -104,6 +104,7 @@ func _tour() -> void:
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
+	var geology := OS.get_environment("FIELD_GEOLOGY") == "1"
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
 	var banks := OS.get_environment("FIELD_BANKS") == "1"
@@ -119,6 +120,7 @@ func _tour() -> void:
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
 		air = "air=1" in flags
+		geology = "geology=1" in flags
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		banks = "banks=1" in flags
@@ -223,6 +225,9 @@ func _tour() -> void:
 			await _window(place + "-clean", 1600)
 			if OS.get_environment("FIELD_SEDIMENT") == "1":
 				await _sediment_study(place, landmark)
+			if geology:
+				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
+					await _geology_study(place, kind, landmark)
 			if orbit:
 				await _orbit_study(place)
 			if air:
@@ -362,6 +367,35 @@ func _sediment_study(place: String, landmark: Vector3) -> void:
 	camera.look_at(at)
 	await get_tree().create_timer(.32).timeout
 	await _window(place + "-deposit", 800)
+	camera.transform = original
+
+
+func _geology_study(place: String, kind: String, landmark: Vector3) -> void:
+	var nearest := INF
+	var rock := Vector3.ZERO
+	for node in game.region._landscape_root.get_children():
+		if not node is MultiMeshInstance3D or node.multimesh.mesh != game.region.library.get(kind):
+			continue
+		for i in node.multimesh.instance_count:
+			var p: Vector3 = node.global_transform * node.multimesh.get_instance_transform(i).origin
+			var distance := p.distance_squared_to(landmark)
+			if distance < nearest:
+				nearest = distance
+				rock = p
+	if nearest == INF:
+		push_error("Missing formation " + kind)
+		_failed = true
+		return
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var focus := rock + Vector3.UP * 0.85
+	var approach := (landmark - rock).slide(Vector3.UP).normalized()
+	if kind == "Atoll":
+		approach = -approach
+	camera.position = focus + approach * 4.6 + Vector3.UP * 2.8
+	camera.look_at(focus)
+	await get_tree().create_timer(.35).timeout
+	await _window(place + "-" + kind.to_lower(), 1200)
 	camera.transform = original
 
 

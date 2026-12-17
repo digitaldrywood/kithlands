@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Rock formations
+
+[Seven matched browser views](proofs/expedition-geology-oQpIUqFI/README.md) cover Glasshouse Hollow and Ashfall Orchard with and without the interface plus three close-ups. The reef has scalloped ledges and the basalt has sloping caps and broken seams. Foreground dithering, intersecting kelp, repeating fracture shapes and native Metal comparison remain open. The browser rebuilt all 11 world archives. Headless Godot verified 447 models and two guardian rigs and decoded 46 scenes with no failures. A second Blender build reproduced the source GLB byte for byte.
+
 ## December 17 · Vesper’s Wildfire timing
 
 Six parties that struggled with Vesper on seed 9107 each earned a checkpoint through recruitment, crafting and travel. For each party we reloaded the same checkpoint six times, kept the boss healing threshold at 60%, and let the party fight with companion skills and the leader’s basic attack. The leader tried the first available counter once per Wildfire warning at the assigned delay. The [36 replays](proofs/expedition-vesper-delay-TQaOhQwq/results.csv) measure from the first visible warning in 100 ms simulation steps.

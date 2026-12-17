@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const death = process.env.FIELD_DEATH === "1";
 const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
+const geology = process.env.FIELD_GEOLOGY === "1";
 const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
@@ -128,7 +129,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-atoll|-caldera|-basalt|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -151,6 +152,7 @@ async function capture(dir) {
         "/?benchmark=1" +
         (patrolSites ? "&patrol_sites=1" : "") +
         (air ? "&air=1" : "") +
+        (geology ? "&geology=1" : "") +
         (orbit ? "&orbit=1" : "") +
         (exposures ? "&exposures=1" : "") +
         crossing +
@@ -194,7 +196,10 @@ async function capture(dir) {
             ? 18
             : garden
               ? 8
-              : (orbit ? 12 : 4) + (exposures ? 6 : 0) + (air ? 4 : 0))
+              : (orbit ? 12 : 4) +
+                (geology ? 3 : 0) +
+                (exposures ? 6 : 0) +
+                (air ? 4 : 0))
     )
       errors.push("Missing complete benchmark windows");
     if (errors.length) throw Error(errors.join("\n"));

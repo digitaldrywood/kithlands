@@ -257,7 +257,8 @@ SECOND BENCHMARK — ASHFALL ORCHARD
 Create a dramatic volcanic fantasy environment featuring:
 
 - [x] Flowing molten lava
-- [x] Procedural volcanic rock and obsidian
+- [x] Procedural volcanic rock and obsidian · [fractured columns and reef shelves](proofs/expedition-geology-oQpIUqFI/README.md)
+- [ ] Compare the same seven geology views on native Metal. Reduce repeating angular fissures and kelp crossing the reef shelves.
 - [x] Emissive cracks and cooling lava
 - [x] Dynamic illumination from lava
 - [x] Drifting embers and ash
