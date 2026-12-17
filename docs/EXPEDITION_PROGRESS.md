@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Creature surface lighting
+
+The [guardians at both bridges](proofs/expedition-hide-suDwczOX/README.md) now keep the direction of each texture sample when a surface faces two or three axes. A seven-pixel WebGL check exercises the actual lighting function, including rotated and scaled meshes. The short headless Chrome comparisons held the same draw counts. Inspected both HUD and clean captures. Native frames are pending.
+
 ## December 16 · The courier in front of the camera
 
 At Starfall Hospice, pressing H then Z after the bell hunt put [a courier’s scroll](proofs/expedition-courier-nAEgFo7a/portrait624.webp) between the lens and the party. [The same frame](proofs/expedition-courier-nAEgFo7a/portrait627.webp) now shows the leader, Neri and the restored bells. Another resident’s hand remains at the right edge. Merchants and quest hosts stay available for interaction with the interface up.

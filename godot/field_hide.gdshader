@@ -44,6 +44,16 @@ void vertex(){
 	direction = abs(NORMAL);
 }
 
+vec3 relief_normal(vec3 n, mat3 axes, vec3 w, vec2 side, vec2 top, vec2 front, float strength) {
+	vec3 slope = vec3(0., side - .5) * w.x
+		+ vec3(top.x - .5, 0., top.y - .5) * w.y
+		+ vec3(front - .5, 0.) * w.z;
+	vec3 bump = normalize(axes[0]) * slope.x
+		+ normalize(axes[1]) * slope.y
+		+ normalize(axes[2]) * slope.z;
+	return normalize(n + (bump - n * dot(bump, n)) * strength);
+}
+
 void fragment(){
 	// Use the smooth authored silhouette before detail normals add fibre noise.
 	float grazing=abs(dot(NORMAL,VIEW));
@@ -53,9 +63,10 @@ void fragment(){
 	w /= max(0.0001, dot(w,vec3(1.0)));
 	vec2 stretch = pelt ? vec2(2.7, 1.06) : vec2(1.68);
 	if (newt) stretch = vec2(1.48, 1.19);
-	vec4 detail = texture(texture_field, p.yz*stretch)*w.x
-		+ texture(texture_field, p.xz*stretch)*w.y
-		+ texture(texture_field, p.xy*stretch)*w.z;
+	vec4 side = texture(texture_field, p.yz*stretch);
+	vec4 top = texture(texture_field, p.xz*stretch);
+	vec4 front = texture(texture_field, p.xy*stretch);
+	vec4 detail = side*w.x + top*w.y + front*w.z;
 	float value = dot(COLOR.rgb, vec3(.21,.72,.07));
 	vec3 hide = mix(vec3(value), COLOR.rgb, 0.81);
 	if (winter) hide = mix(hide, vec3(.76,.83,.94)*(.62+value*.56), smoothstep(.025,.13,value));
@@ -65,7 +76,7 @@ void fragment(){
 	ROUGHNESS = clamp(rough - variation*0.38,0.12,1.);
 	METALLIC = metal;
 	if (dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
-	vec2 tilt = (detail.rg - 0.5) * (pelt ? 0.46 : 0.19);
+	float strength = pelt ? 0.46 : 0.19;
 	// Both patterns use mesh space, so the markings turn with the limb.
 	// Attenuate at gameplay distances before the small bands alias.
 	if (newt || shell) {
@@ -78,7 +89,7 @@ void fragment(){
 			float fleck = smoothstep(.51, .91, spots + variation) * near_detail;
 			ALBEDO *= mix(.48, 1.12, ridge) * (1.0 + .16 * fold);
 			ALBEDO += vec3(.25, .072, .016) * fleck * ridge;
-			tilt *= 5.2;
+			strength *= 5.2;
 			ROUGHNESS = clamp(detail.a - .14*ridge, .32, .79);
 		} else {
 			// Thin pale growth lines and bands of deep blue at the shell edge.
@@ -89,12 +100,11 @@ void fragment(){
 			ALBEDO += vec3(.087,.14,.12) * bead;
 			ALBEDO *= 1.0 + .16 * stripe * near_detail;
 			ROUGHNESS = clamp(.36 + .09*stripe*near_detail - .48*variation, .22, .66);
-			tilt *= 1.85;
+			strength *= 1.85;
 			EMISSION += vec3(.012,.075,.084) * rim;
 		}
 	}
-	vec3 slope = vec3(0.,tilt)*w.x+vec3(tilt.x,0.,tilt.y)*w.y+vec3(tilt,0.)*w.z;
-	NORMAL = normalize(NORMAL+(VIEW_MATRIX*MODEL_MATRIX*vec4(slope,0.)).xyz);
+	NORMAL = relief_normal(NORMAL, mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX), w, side.rg, top.rg, front.rg, strength);
 	if(gel){
 		// Pale moss trapped behind the wet skin, with a grazing-angle sheen.
 		float edge = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
