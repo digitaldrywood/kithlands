@@ -260,6 +260,10 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var gap := 0.
 	var slip := 0.
 	var shift := 0.
+	var rise := 0.
+	var reduced_rise := 0.
+	var last_offset := Vector3.ZERO
+	var rise_speed := 0.
 	var fin_lift := 0.
 	var fin_swing := Vector2.ZERO
 	var joint: int = bones.find_bone("Tail") if legs.is_empty() else bones.find_bone("Traveler")
@@ -269,11 +273,23 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 		if tick >= rate * 2 and tick % (rate / 10) == 0:
 			var angle := maxf(0., 1. - absf(float(tick) / rate - 6.)) * 2.8
 			actor.goal += Vector3.BACK.rotated(Vector3.UP, angle) * .667
+		if tick == rate / 5:
+			check(actor.jump(profile, true), model + " standing jump blocked")
 		if tick == 3 * rate:
 			check(actor.jump(profile, false), model + " moving jump blocked")
 		actor._process(1. / rate)
 		var contact := bones.to_global(bones.get_bone_global_pose(joint) * pivot)
-		shift = maxf(shift, contact.distance_to(saddle.to_global(seat)))
+		var actual := saddle.to_local(contact) - seat
+		var expected := Vector3.ZERO
+		if actor.jumping and not legs.is_empty():
+			expected = actor.bones.stirrup_rise * actor.bones.leap.rider_rise * actor.rig.scale
+			if tick < rate * 2:
+				reduced_rise = maxf(reduced_rise, actual.y)
+			else:
+				rise = maxf(rise, actual.y)
+		shift = maxf(shift, actual.distance_to(expected))
+		rise_speed = maxf(rise_speed, actual.distance_to(last_offset) * rate)
+		last_offset = actual
 		if legs.is_empty():
 			var fin := bones.get_bone_pose_rotation(bones.find_bone("Fluke")).get_euler()
 			if actor.jumping:
@@ -294,6 +310,10 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	if legs.is_empty():
 		print("Mounted fluke lift ", fin_lift, " corner range ", fin_swing)
 		check(fin_lift > .06 and fin_swing.x < -.04 and fin_swing.y > .04, "Fluke missed jump or turn")
+	else:
+		check(absf(reduced_rise - rise * .44) < .002, model + " missed reduced rise")
+		print(model, " ", appearance, " ", rate, " Hz stirrup rise ", rise, " peak speed ", rise_speed)
+		check(rise > .012 and rise < .1 and rise_speed < .8, model + " missed jump rise")
 	check(shift < .002, model + " seat slipped " + appearance)
 	check(slip < .002, model + " lost stirrup contact")
 	check(gap < .002, model + " lost rein contact")
@@ -393,7 +413,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
 	actor.carry("", false)
 	check(actor.shadow.visible and not actor.bones.riding and not actor.bones.wide_saddle, model + " failed dismount")
-	check(actor.bones.stirrup_ankle == Vector3.ZERO, model + " retained stirrup target")
+	check(actor.bones.stirrup_ankle == Vector3.ZERO and actor.bones.stirrup_rise == Vector3.ZERO, model + " retained stirrup target")
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
 
 

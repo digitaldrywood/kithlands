@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Rising in the stirrups
+
+The rider now shifts forward and rises as the mount pushes off, then settles during landing compression. The saddle fitting accounts for the distance from the hip to the stirrup and keeps a small bend in the knee. Fenn has no stirrups and keeps a seated tail pivot. Compare the [previous fixed seat](proofs/expedition-standing-X2LCMjsa/profile.webp) and [new rise](proofs/expedition-rider-TmTPxsG4/profile.webp) from the production browser build. Both runs use the side camera and live Space input. Capture timing and positions vary.
+
+The [54 contact runs](proofs/expedition-rider-TmTPxsG4/riders.csv) cover nine riders at 30, 60 and 120 Hz and three additional builds each at 60 Hz. Full rise varied from 1.58 to 9.04 cm across booted riders. The short stag rider needed the smallest movement. A reduced standing jump reached 44% of the normal moving rise within 2 mm. Maximum hand, foot and pelvis deviations from their animated targets stayed below 0.01 mm. The swimmer has no boot or rise targets.
+
+Headless Godot passed field_jump_test.gd and the exported field_scene_test.gd. The headless Chrome run of expedition-mount.mjs 21158 --standing-jump --close --profile --pivot covered purchase, stationary and moving jumps, turns, dismount, reload and remount. Native visual review and broader outfit comparisons remain open.
+
 ## December 17 · Standing mount jumps
 
 The bay slid its loaded hind feet about 43 cm backwards before a standing jump. Each leg now extends as it leaves the ground and comes back under the body before bearing weight. At speed the running stride takes over. The leading foreleg still reaches ahead before contact.

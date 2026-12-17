@@ -35,6 +35,7 @@ var riding := false
 var rider_balance := Vector3.ZERO
 var wide_saddle := false
 var stirrup_ankle := Vector3.ZERO
+var stirrup_rise := Vector3.ZERO
 var job := preload("res://field_labor.gd").new()
 var support := preload("res://field_support.gd").new()
 var engaged := false
@@ -891,10 +892,17 @@ func _surface(leg: Dictionary, at: Vector3, index: int) -> float:
 
 func fit_stirrup(tread: Vector3, scale_factor: Vector3, seat_height: float, sole_depth: float) -> void:
 	stirrup_ankle = Vector3.ZERO
+	stirrup_rise = Vector3.ZERO
 	if _swimmer or tread == Vector3.ZERO:
 		return
 	var ball := Vector3(0., -sole_depth, .10 * _legs[1].size)
 	stirrup_ankle = (tread - Vector3.UP * seat_height) / scale_factor - _riding_foot(1) * ball
+	var leg := _legs[1]
+	var forward := .045 * _hip
+	var span: Vector3 = leg.hip + Vector3.BACK * forward - stirrup_ankle
+	var reach: float = leg.upper.length() + leg.lower.length() - .006
+	var rise := sqrt(maxf(0., reach * reach - span.x * span.x - span.z * span.z)) - span.y
+	stirrup_rise = Vector3(0., clampf(rise, 0., .08 * _hip), forward)
 
 
 func _riding_foot(index: int) -> Quaternion:
@@ -1185,6 +1193,8 @@ func animate(
 		angles = rider_balance
 		angles.x += .14 + (.43 * leap.tuck + .85 * leap.compression if leap else 0.)
 		offset = Vector3.ZERO
+		if leap and not _swimmer:
+			offset = stirrup_rise * leap.rider_rise
 		goal_r = stirrup_ankle
 		goal_l = Vector3(-goal_r.x, goal_r.y, goal_r.z)
 	elif leap:

@@ -8,6 +8,7 @@ const TOUCHDOWN := .825
 var mounted := false
 var flight := 0.
 var pitch := 0.
+var rider_rise := 0.
 var blend := 0.
 var fore := Vector3.ZERO
 var hind := Vector3.ZERO
@@ -133,6 +134,7 @@ func _bound(dt: float) -> bool:
 	var push := smoothstep(.06, _launch + .15, _elapsed)
 	tuck = _amount * push * (1. - smoothstep(.55, 1.12, flight))
 	pitch = _amount * (-.16 * push + .29 * smoothstep(.24, .91, flight)) * (1. - recovery)
+	rider_rise = _amount * smoothstep(.065, _launch + .12, _elapsed) * (1. - smoothstep(.56, 1. + _absorb / airtime, flight))
 	var fold := push * (1. - reach)
 	var gather := smoothstep(.03, .57, flight) * (1. - trailing)
 	var front_y := maxf(0., lift - _clearance * reach) + .38 * _amount * fold
