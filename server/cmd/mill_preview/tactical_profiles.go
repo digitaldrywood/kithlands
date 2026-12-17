@@ -236,6 +236,10 @@ func (f *fieldSession) handoff(next int) {
 		}
 	}
 	f.transferLeadership(next)
+	f.handoffLine = nil
+	if e := f.formationTarget(); e != nil {
+		f.handoffLine = &combatLine{f.Members, f.Formation, e.ID, e.point}
+	}
 }
 
 func (f *fieldSession) transferLeadership(next int) {

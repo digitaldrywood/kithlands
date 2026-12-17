@@ -396,6 +396,7 @@ type fieldSession struct {
 	reprise           bellPlan
 	court             amberPlan
 	posts             map[string]point
+	handoffLine       *combatLine
 	appearanceOptions []appearanceOption
 	headwear          []headwearOption
 	creating          bool

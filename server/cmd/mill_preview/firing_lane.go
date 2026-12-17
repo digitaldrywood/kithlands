@@ -1,5 +1,12 @@
 package main
 
+type combatLine struct {
+	members [3]point
+	shape   string
+	target  string
+	enemy   point
+}
+
 // Measure combat slots from the enemy, independent of the leader's last
 // movement direction. Near a wall try the flanks before shortening the lane.
 func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
@@ -15,7 +22,12 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 		side = side.mul(-1)
 	}
 	reach := f.attackReach(i)
+	at := f.Members[i]
+	keep := f.handoffLine != nil && f.handoffLine.target == e.ID
 	if reach <= 3 {
+		if keep && at.dist(lead) > .7 && e.dist(at) >= .8 && e.dist(at) < reach-.1 && f.mesh.clear(at, e.point) {
+			return at
+		}
 		// A second melee fighter attacks from the flank, leaving the
 		// shortest position to the tank or the designated substitute.
 		depth, offset := reach*.55, .55
@@ -83,6 +95,9 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 			}
 		}
 		return true
+	}
+	if keep && e.dist(at) >= 4.5 && clear(at) {
+		return at
 	}
 	row := func(d float64) (point, bool) {
 		center := e.add(back.mul(d))

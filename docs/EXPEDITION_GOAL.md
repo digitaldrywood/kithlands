@@ -697,6 +697,7 @@ Include:
 - [x] [Show the remaining stun time after an interrupt](EXPEDITION_PROGRESS.md#december-17--enemy-stun-countdown) and restore the targeting alert on recovery.
 - [x] Meaningful movement during combat
 - [x] Check [overlapping attacks with different deadlines](EXPEDITION_PROGRESS.md#december-17--staggered-attacks) at full movement speed and while casting.
+- [x] Hold safe positions when [switching heroes](proofs/expedition-handoff-jqFm9RbN/positions.webp) during combat. Respond to pursuit, retreat, hazards and flankers.
 - [x] Keep ranged allies outside melee when the tank [sidesteps](EXPEDITION_PROGRESS.md#december-16--strafing-under-pressure). Hold flanks on reversals and recall the front line during a retreat.
 - [x] Check both impact phases of the [four wilderness guardians](EXPEDITION_PROGRESS.md#december-16--wilderness-guardian-impacts) on Metal and Chrome and distinguish Runaway swarm from Stag Rush.
 - [x] [Give Diving strike and Howling leap directional impacts](EXPEDITION_PROGRESS.md#december-17--diving-strike-and-howling-leap) on hit and dodge. Check reduced motion, sound, interruption and reload.

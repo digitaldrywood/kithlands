@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Holding position on a handoff
+
+[Iron Steward and Scribe](proofs/expedition-handoff-jqFm9RbN/positions.webp) in headless Chrome on build 21306. F3, F2 and F1 moved the camera and controls between Mira, Rook and Alden. All three stayed in position across 28 updates. The disposable fixture stunned both enemies to isolate the effect of switching.
+
+Before the fix, nine handoffs could move the healer 9.66 metres in Spread. TestCombatPositionHandoff now checks Wedge, Column and Spread. The danger, flanker and orders cases cover pursuit, evasion, a wolf attacking the healer and a retreat with one ally on hold. The position snapshot lasts only in memory. Targeted Go tests and make balance-sim passed.
+
 ## December 17 · Inside the coffer
 
 [The lockmaster’s chest](proofs/expedition-coffer-x3QnmvrG/coins.webp) holds six stacks of coins and two tied rolls. [Widow’s Teeth](proofs/expedition-coffer-x3QnmvrG/cache.webp) holds a strapped parcel and rolls. A single temporary light brightens the lid, ground and nearby armor as the lid swings up. The props illustrate the type of cache. The receipt lists the actual award.

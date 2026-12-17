@@ -69,6 +69,83 @@ func TestCombatPositionRoles(t *testing.T) {
 	}
 }
 
+func TestCombatPositionHandoff(t *testing.T) {
+	for _, shape := range []string{"wedge", "column", "spread"} {
+		t.Run(shape, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Formation = shape
+			e := positionParty(f, point{X: 1.5})
+			settleParty(t, f)
+			start := f.Members
+			for range 3 {
+				for _, lead := range []int{healer, striker, tank} {
+					f.handoff(lead)
+					for range 45 {
+						f.move(.05)
+						if f.Members != start {
+							t.Fatal("switch moved the party", lead, start, f.Members)
+						}
+					}
+				}
+			}
+			f.handoff(healer)
+			e.point.X += 1.2
+			settleParty(t, f)
+			if f.Members[healer] != start[healer] || e.dist(f.Members[tank]) >= f.attackReach(tank) {
+				t.Fatal("tank did not pursue after switching", f.Members)
+			}
+		})
+	}
+}
+
+func TestCombatPositionHandoffDanger(t *testing.T) {
+	f := marchingTrio(t)
+	e := positionParty(f, point{X: 1.5})
+	settleParty(t, f)
+	f.Doctrine = map[string]int{f.Lineup[healer]: 3}
+	f.handoff(striker)
+	post := f.Members[healer]
+	e.fieldCast = fieldCast{"test", 1, 1}
+	e.AOEX, e.AOEZ, e.Radius = post.X, post.Z, 2.35
+	for range 20 {
+		f.move(.05)
+	}
+	if f.blastAt(f.Members[healer]) != nil {
+		t.Fatal("handoff stopped healer from dodging")
+	}
+}
+
+func TestCombatPositionHandoffFlanker(t *testing.T) {
+	f := marchingTrio(t)
+	e := positionParty(f, point{X: 1.5})
+	settleParty(t, f)
+	f.handoff(striker)
+	before := f.Members
+	add := *e
+	add.ID, add.Kind, add.point = "flanker", "wolf", before[healer]
+	f.Foes = append(f.Foes, add)
+	settleParty(t, f)
+	if f.Members[striker] != before[striker] || add.dist(f.Members[healer]) <= foeMeleeReach {
+		t.Fatal("handoff exposed healer to new threat", f.Members)
+	}
+}
+
+func TestCombatPositionHandoffOrders(t *testing.T) {
+	f := marchingTrio(t)
+	positionParty(f, point{X: 1.5})
+	settleParty(t, f)
+	f.handoff(healer)
+	before := f.Members
+	f.command(fieldOrder{Hero: f.Lineup[striker], Mode: "hold"})
+	f.direction = point{X: -1}
+	for range 6 {
+		f.move(.05)
+	}
+	if f.Members[tank].X >= before[tank].X || f.Members[striker] != before[striker] {
+		t.Fatal("retreat or explicit hold lost on switch", f.Members)
+	}
+}
+
 func TestCombatPositionStrafe(t *testing.T) {
 	for _, shape := range []string{"wedge", "spread", "column"} {
 		for _, click := range []bool{false, true} {
