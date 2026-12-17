@@ -257,10 +257,8 @@ func _layout() -> void:
 		y += _fit(gift, 0, y + 4, width) + 12
 	panel.custom_minimum_size = Vector2(width, y)
 	var fit := sheet.page_fit(view, touch)
-	var scale_limit := fit.x
-	if confirm.visible and fit.y / (y + 196.) >= fit.x * .92:
-		scale_limit = minf(fit.x, fit.y / (y + 196.))
-	var body := minf(y, maxf(136, fit.y / scale_limit - 196))
+	var minimum_scale := minf(fit.x, .92) if confirm.visible else fit.x
+	var body := minf(y, maxf(136, fit.y / minimum_scale - 196))
 	_place(scroll, sheet.MARGIN, 102, width + 20, body)
 	sheet.height = body + 196
 	sheet.size = Vector2(sheet.WIDTH, sheet.height)

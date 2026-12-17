@@ -118,7 +118,7 @@ try {
   assert.equal((await frame((f) => f.council)).council.solved, false);
   const done = frame((f) => f.council?.solved);
   if (keyboard) await press("Enter");
-  else await page.touchscreen.tap(411, 808);
+  else await page.touchscreen.tap(411, 980);
   const result = (await done).council;
   assert(card.replies[keyboard ? 0 : 1].label.endsWith(result.reward));
   await shot("answered");

@@ -82,16 +82,20 @@ func _run() -> void:
 	compact.replies[1].preview = "Scent marks · Follow the hounds"
 	var previous_size := root.size
 	var previous_touch := panel.touch
-	root.size = Vector2i(1280, 720)
-	panel.touch = false
-	panel.refresh({"council":compact})
-	panel.show_dialogue()
-	await process_frame
-	check_layout()
-	check(root.get_visible_rect().size == Vector2(1280, 720), "expected landscape viewport")
-	check(panel.panel.custom_minimum_size.y <= panel.scroll.size.y + 1., "short path choices need scrolling")
-	check(panel.sheet.scale.x >= .92, "path text too small")
-	panel.handle_escape()
+	for size in [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(840, 1080)]:
+		root.size = size
+		for touch in [false, true]:
+			panel.touch = touch
+			panel.refresh({"council":compact})
+			panel.show_dialogue()
+			await process_frame
+			check_layout()
+			check(panel.panel.custom_minimum_size.y <= panel.scroll.size.y + 1., "short paths scroll at %s touch %s" % [size, touch])
+			var pixels: float = size.y / root.get_visible_rect().size.y * panel.sheet.scale.y
+			check(panel.sheet.scale.x >= .92, "path text too small")
+			if touch:
+				check(panel.confirm.size.y * pixels >= 44., "small touch target at %s" % size)
+			panel.handle_escape()
 	panel.touch = previous_touch
 	root.size = previous_size
 	panel.refresh({"council":card})

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Starter paths on touch screens
+
+[Both choices and rewards](proofs/expedition-tablet-7EuFxc2q/README.md) fit for all nine starter stories in 108 headless layout checks. Headless Chrome completed second-path selections in Glasshouse Hollow and Ashfall Orchard with touch emulation. Fenn received Dewheart and Rook received Star slate.
+
 ## December 16 · Both paths visible at 720p
 
 [Diver Kes’s quest](proofs/expedition-choices-vGFZxctp/README.md) shows both explanations and the reward line at 1280 × 720. Confirmation stays separate. The new landscape test reproduced the earlier overflow and passed with the revised spacing.
