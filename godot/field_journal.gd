@@ -656,6 +656,8 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 				lines.append("[color=#f3ce87]%s[/color]" % e.label)
 	else:
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
+		if e.get("patrol_progress"):
+			lines.append(e.patrol_progress)
 		if e.reward:
 			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
 	if prize:

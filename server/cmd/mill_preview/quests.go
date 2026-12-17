@@ -62,6 +62,8 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	PatrolProgress string `json:"patrol_progress,omitempty"`
+
 	Recommended bool          `json:"recommended,omitempty"`
 	Recipe      string        `json:"recipe,omitempty"`
 	Hunt        bool          `json:"hunt,omitempty"`
@@ -921,7 +923,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 		} else if len(q.Patrols) > 0 {
 			dest = f.patrolDestination(q)
-			row.Description += " • " + q.Objective + "\n" + f.patrolObjective(q)
+			row.Description += " • " + q.Objective
+			row.PatrolProgress = f.patrolObjective(q)
 			row.Objective = f.patrolHint(q, dest)
 		}
 		offer := f.hostStatus(q) == "offer"
@@ -930,7 +933,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.Recommended = q.recommended(f.activeLevel())
 			if q.Investigate != "" {
 				row.Description = f.hero(q.Companion).Name + " • " + row.Objective + ". " + q.Investigate + " at " + q.Landmark + "."
-			} else {
+			} else if row.PatrolProgress == "" {
 				row.Description += " • " + row.Objective
 			}
 			row.Objective = "Speak to " + npc.Name

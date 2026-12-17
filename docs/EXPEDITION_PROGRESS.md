@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Patrol journal
+
+The [previous journal](proofs/expedition-journal-RnZJz6V9/1891.webp) left both enemy levels and site counts below the fold. The [updated journal](proofs/expedition-journal-RnZJz6V9/1892.webp) puts them above the reward at 1280 × 720. The server also omits the duplicate destination from unaccepted patrol descriptions.
+
+Run `node client/e2e/expedition-council.mjs 21250 alden --patrol` to compare Elin’s offer with the active quest and open the journal. Run `godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd"` to check display order. The Vale chain, split save, migration and journal tests passed.
+
 ## December 17 · Patrol levels
 
 Warden Elin’s [quest offer](proofs/expedition-patrol-levels-2LckFQ8x/offer.webp) and [active quest](proofs/expedition-patrol-levels-2LckFQ8x/active.webp) show the level at each site. When only one unfinished patrol is at or below the hero’s level, the tracker recommends that site first. Otherwise it recommends the closer unfinished site. Either order earns credit.

@@ -32,6 +32,10 @@ class Page:
 
 
 func _check_tracking() -> void:
+	var patrol := PackedStringArray()
+	var sites := "Lv 1 · Mill bridge 0/1\nLv 2 · East road bend 1/1"
+	Journal._objective({"done": false, "ready": false, "objective": "Mill Bat", "patrol_progress": sites, "reward": "16 XP", "description": "Night watch"}, patrol)
+	assert(patrol[1] == sites and patrol[2].ends_with("16 XP"))
 	var finish := {"done": false, "ready": true, "turn_in": "Elin", "description": "A new shift", "reward": "16 XP", "label": "Go to Vale ferry", "action": "use:ferry"}
 	var remote := PackedStringArray()
 	Journal._objective(finish, remote)
