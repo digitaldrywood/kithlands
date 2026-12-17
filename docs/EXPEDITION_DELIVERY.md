@@ -2,6 +2,12 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · The Vale ferry
+
+Open the map with M. Hover over a sailboat or tap it to see [what Tess needs](proofs/expedition-landings-kPR7pFI1/locked.webp). Grow two flax or buy them for 14 gold total. If you need gold, take Warden Elin’s first patrol. Weave the patch at the camp workbench and return it to Tess. Accept A roof for the crossing, clear two bats at each roost and return to Tess again.
+
+The [open ferry](proofs/expedition-landings-kPR7pFI1/free.webp) runs both ways between Wheelhouse Landing and Sedgewater. The map highlights the other landing if you’ve explored it. Walk to the boat and press F or click it to sail for free.
+
 ## December 17 · Returning to a starter reward
 
 At the last objective of your starter story, look for the gold question mark. Click or tap **Review reward** in the tracker to see the item and recruitment details. **Farewell** keeps the story open. **Finish & return to camp** completes it. You can reopen the reward after a reload. See [Rook’s tracker](proofs/expedition-return-QKiiB2HS/rook-dismissed.webp) and [Mira’s reward](proofs/expedition-return-QKiiB2HS/mira-reopened.webp).

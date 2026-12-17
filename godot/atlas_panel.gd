@@ -359,7 +359,6 @@ static func draw(a):
 			a._switch_at(Rect2(x - 100, top + (count - 1) * stride, 200, stride - 4))
 		var line := top + stride * count + 9.
 		_legend(a, Vector2(x, line), a.map.end.y - line - 39.)
-		a.hover = a._hit(a.mouse)
 		_label(
 			a,
 			Vector2(x, a.map.end.y - 18),
@@ -368,6 +367,49 @@ static func draw(a):
 			202,
 			a.GOLD
 		)
+
+
+static func ferry_details(a, site: Dictionary) -> Dictionary:
+	if site.get("kind") != "ferry" or not a.fog.known(a.world_point(site)):
+		return {}
+	if site.id in a.frame.get("open_ferries", []):
+		for landing in a.world.sites:
+			if landing.id == site.destination:
+				return {"to": landing.id, "status": "Free passage", "detail": "Sail to " + landing.name}
+	var lead: Dictionary = a.frame.get("ferry_leads", {}).get(site.requires, {})
+	if lead:
+		return {"to": lead.id, "status": "Closed · " + lead.label, "detail": lead.preview}
+	return {"to": "", "status": "Ferry closed", "detail": "Visit the landing"}
+
+
+static func ferry_card(a) -> void:
+	var details := ferry_details(a, a.hover)
+	if not details:
+		return
+	var origin := Vector2.INF
+	var target := Vector2.INF
+	for pin in a.pins:
+		if pin.site.id == a.hover.id:
+			origin = pin.at
+		elif pin.site.id == details.to:
+			target = pin.at
+	if not origin.is_finite():
+		return
+	var color: Color = a.AQUA if a.hover.id in a.frame.get("open_ferries", []) else a.GOLD
+	if target.is_finite():
+		a.draw_arc(target, 16, 0, TAU, 36, color, 2.5, true)
+	var width := minf(262., a.map.size.x - 8.)
+	var x := clampf(origin.x - width * .5, a.map.position.x + 4., a.map.end.x - width - 4.)
+	var above := origin.y - 107.
+	var below := origin.y + 22.
+	var y := above if above >= a.map.position.y and (target.y >= origin.y or below + 85. > a.map.end.y) else below
+	var box := Rect2(x, y, width, 85.)
+	a.draw_rect(box, Color("0b1722fa"))
+	a.draw_rect(box, color, false, 1.5, true)
+	var mid := box.position + Vector2(width * .5, 19.)
+	_label(a, mid, a.hover.name, 18, width - 14., a.IVORY)
+	_label(a, mid + Vector2.DOWN * 25., details.status, 16, width - 14., color)
+	_label(a, mid + Vector2.DOWN * 49., details.detail, 15, width - 14., a.IVORY)
 
 
 static func _hint(a) -> String:

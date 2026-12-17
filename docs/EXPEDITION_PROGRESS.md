@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · The Vale ferry
+
+On seed 2048, Alden left the starter story with 10 gold. Two flax at the market cost 14. Completing Elin’s first patrol funded the purchase. The solo route continued through the workbench, Tess’s first reward, the watch patrol, both roosts and local turn-in. Six reloads preserved progress. Both crossings were free. At the end Alden was level 5 with 53 gold after 18 encounters, 1,190 metres walked and no downs.
+
+Set KITHLANDS_FERRY_FIXTURES to an empty absolute directory. From server run `go test ./cmd/mill_preview -run '^Test(SoloFerryJourney|FerryPassage)$' -count=1 -v`. From the repository root with the same variable set, run `node client/e2e/expedition-trails.mjs 21187 alden --ferry=closed` and `node client/e2e/expedition-trails.mjs 21187 alden --ferry=open --touch`. Chrome showed the [quest and giver](proofs/expedition-landings-kPR7pFI1/locked.webp) and [free destination](proofs/expedition-landings-kPR7pFI1/free.webp) without issuing movement or boarding commands. The headless atlas test also checks that the far shore remains hidden until explored.
+
 ## December 17 · Returning to a starter reward
 
 All nine final locations lacked a ready marker. Closing the reward left a map button even within reach. TestHomecomingTracker reproduced this across the roster and now checks dismissal, reload, nearby interaction and marker removal on completion. TestOriginHomecomingRequiresLocalConfirmation checks stale replies and duplicate payment. Both passed with `go test ./cmd/mill_preview -run '^Test(HomecomingTracker|OriginHomecomingRequiresLocalConfirmation)$' -count=1` from server.

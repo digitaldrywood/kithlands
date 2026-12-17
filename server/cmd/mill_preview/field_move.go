@@ -82,6 +82,20 @@ func (f *fieldSession) move(dt float64) {
 	}
 }
 
+func (f *fieldSession) ferryLead(required string) fieldOption {
+	for i := len(f.questBook) - 1; i >= 0; i-- {
+		q := f.questBook[i]
+		if q.ID != required {
+			continue
+		}
+		if f.done(q.After) {
+			return fieldOption{ID: q.NPC, Label: f.place(q.NPC).Name, Preview: q.Name}
+		}
+		required = q.After
+	}
+	return fieldOption{}
+}
+
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "ceremony" {
 		_, ready := f.readyCeremony(site)
@@ -94,12 +108,8 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		if f.done(site.Requires) {
 			return option{ID: site.ID, Label: "Sail to " + f.place(site.Destination).Name}, true
 		}
-		for _, q := range f.questBook {
-			if q.ID == site.Requires {
-				return option{ID: site.ID, Label: "Ferry closed · Ask " + f.place(q.NPC).Name}, true
-			}
-		}
-		return option{}, false
+		lead := f.ferryLead(site.Requires)
+		return option{ID: site.ID, Label: "Ferry closed · Ask " + lead.Label}, lead.ID != ""
 	}
 	if site.ID == f.reprise.Chart.ID {
 		return option{ID: site.ID, Label: site.Name}, f.bellReady()
@@ -275,7 +285,7 @@ func (f *fieldSession) interact() {
 		if site.Kind == "ferry" {
 			if !f.done(site.Requires) {
 				opt, _ := f.siteAction(site)
-				f.Progress.Message = opt.Label
+				f.Progress.Message = opt.Label + " · " + f.ferryLead(site.Requires).Preview
 				return
 			}
 			dest := f.place(site.Destination)

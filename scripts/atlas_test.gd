@@ -266,6 +266,32 @@ func _check_region_levels() -> void:
 	chart.free()
 
 
+func _check_ferries() -> void:
+	var a := ATLAS.new()
+	var pier := {"id":"near", "kind":"ferry", "name":"Dock", "x":1., "z":3., "destination":"far", "requires":"roof"}
+	var far := {"id":"far", "kind":"ferry", "name":"Quay", "x":1., "z":43., "destination":"near", "requires":"roof"}
+	a.world = {"areas":[], "sites":[pier, far]}
+	var lead := {"id":"weaver", "label":"Weaver", "preview":"Cloth"}
+	var data := {"leader":0, "party":[{"x":1., "z":2.}], "ferry_leads":{"roof":lead}}
+	a.update_state(data)
+	check(PANEL.ferry_details(a, pier).is_empty(), "No ferry details in fog")
+	data.survey_rev = 1
+	data.surveyed = [[0,0]]
+	a.update_state(data)
+	check(a._site_badge(pier) == "ferry_closed", "Closed ferry badge")
+	check(PANEL.ferry_details(a, pier).detail == "Cloth", "First ferry requirement")
+	lead.preview = "Patch"
+	check(PANEL.ferry_details(a, pier).detail == "Patch", "Updated ferry requirement")
+	data.open_ferries = ["near", "far"]
+	data.erase("ferry_leads")
+	a.update_state(data)
+	check(a._site_badge(pier) == "ferry", "Open ferry badge")
+	check(PANEL.ferry_details(a, pier).detail == "Sail to Quay", "Show the free destination")
+	check(PANEL.ferry_details(a, far).is_empty(), "Opening a ferry cannot reveal the far shore")
+	a.options.free()
+	a.free()
+
+
 func _check_hosts() -> void:
 	var a := ATLAS.new()
 	var host := {"id":"warden", "kind":"npc", "name":"Elin", "x":1., "z":3.}
@@ -429,6 +455,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check_hosts()
+	_check_ferries()
 	var out := OS.get_environment("STUDIO_OUT")
 	if out and DisplayServer.get_name() != "headless":
 		await _host_proof(out)

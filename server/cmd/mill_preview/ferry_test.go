@@ -1,10 +1,63 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 )
+
+func TestSoloFerryJourney(t *testing.T) {
+	f, path := pilgrimWorld(t, 2048, "alden")
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}, path: path}
+	p.turn("guide:seen")
+	p.recruit("alden")
+	const id = "passage_roosts"
+	checkpoint := func(stage, title string) {
+		t.Helper()
+		p.checkpoint(stage)
+		if dir := os.Getenv("KITHLANDS_FERRY_FIXTURES"); dir != "" {
+			if err := os.Link(path, filepath.Join(dir, stage+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+		lead, locked := p.v.FerryLeads[id]
+		if title == "" {
+			if locked || len(p.v.OpenFerries) != 2 {
+				p.fail("missing ferry after turn-in")
+			}
+		} else if !locked || lead.ID != "farmer" || lead.Preview != title || len(p.v.OpenFerries) != 0 {
+			t.Fatalf("wrong ferry lead at %s: %+v", stage, lead)
+		}
+	}
+	p.approachQuest("use:weir_boat")
+	p.turn("use:weir_boat")
+	checkpoint("closed", "Cloth for the ferryman")
+	p.patrolQuests("letter")
+	p.acceptQuest("cloth")
+	p.route("market", "buy:flax", "buy:flax", "bench", "make:quest_cloth", "quest:cloth")
+	checkpoint("patched", "A roof for the crossing")
+	p.patrolQuests("watch")
+	p.acceptQuest(id)
+	for _, q := range p.f.questBook {
+		if q.ID == id {
+			p.followPatrol(q)
+		}
+	}
+	checkpoint("return", "A roof for the crossing")
+	p.claim(id)
+	p.approachQuest("use:weir_boat")
+	checkpoint("open", "")
+	for _, from := range []string{"weir_boat", "sedge_boat"} {
+		gold, xp := p.f.Gold, p.f.Progress.XP
+		p.turn("use:" + from)
+		if p.f.anchor() != p.f.place(p.f.place(from).Destination).point || p.f.Gold != gold || p.f.Progress.XP != xp {
+			p.fail("failed crossing from " + from)
+		}
+		checkpoint(from, "")
+	}
+}
 
 func TestFerryPassage(t *testing.T) {
 	const id = "passage_roosts"

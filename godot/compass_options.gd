@@ -13,6 +13,7 @@ const TEXTURES := {
 	"tune": preload("res://compass/tune.svg"),
 	"lens": preload("res://compass/lens.svg"),
 	"heritage": preload("res://compass/heritage.svg"),
+	"ferry": preload("res://compass/ferry.svg"),
 	"house": preload("res://compass/house.svg"),
 	"portal": preload("res://compass/portal.svg"),
 	"chest": preload("res://compass/chest.svg"),

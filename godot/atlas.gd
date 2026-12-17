@@ -711,6 +711,8 @@ func _host_status(site: Dictionary) -> String:
 
 
 func _site_badge(site: Dictionary) -> String:
+	if site.get("kind") == "ferry":
+		return "ferry" if site.id in frame.get("open_ferries", []) else "ferry_closed"
 	if site.get("prop") == "quest" or (site.id == compass.target_id and tracked.get("next_site") == site.id):
 		return "quest"
 	var status := _host_status(site)
@@ -794,7 +796,7 @@ func _arrange() -> void:
 		if _on_layer(site) and fog.known(world_point(site)) and not compass.resource(site):
 			if site.id == compass.target_id:
 				hosts.push_front(site)
-			elif _host_status(site) or _tracked_station(site):
+			elif _host_status(site) or _tracked_station(site) or site.kind == "ferry":
 				hosts.append(site)
 			else:
 				visible_sites.append(site)
@@ -978,6 +980,7 @@ func _draw() -> void:
 				draw_set_transform(Vector2.ZERO)
 		_arrange()
 		draw_rect(map, Color("b29a6e"), false, 1.5)
+		hover = _hit(mouse)
 		PANEL.draw(self)
 		_titles()
 		for pin in pins:
@@ -994,3 +997,5 @@ func _draw() -> void:
 	compass.controls(self)
 	if expanded and coaches.opened:
 		coaches.draw(self)
+	elif expanded:
+		PANEL.ferry_card(self)

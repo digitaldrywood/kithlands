@@ -314,6 +314,8 @@ type fieldFrame struct {
 	Available   []string        `json:"available"`
 	Combat      bool            `json:"combat"`
 	Path        []point         `json:"path"`
+
+	FerryLeads map[string]fieldOption `json:"ferry_leads,omitempty"`
 }
 
 type foeState struct {

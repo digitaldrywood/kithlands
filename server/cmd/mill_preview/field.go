@@ -776,8 +776,15 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			if site.Kind == "chest" && f.Marks["inspect:"+site.ID] > 0 {
 				frame.OpenChests = append(frame.OpenChests, site.ID)
 			}
-			if site.Kind == "ferry" && f.done(site.Requires) {
-				frame.OpenFerries = append(frame.OpenFerries, site.ID)
+			if site.Kind == "ferry" {
+				if f.done(site.Requires) {
+					frame.OpenFerries = append(frame.OpenFerries, site.ID)
+				} else if _, listed := frame.FerryLeads[site.Requires]; !listed {
+					if frame.FerryLeads == nil {
+						frame.FerryLeads = make(map[string]fieldOption)
+					}
+					frame.FerryLeads[site.Requires] = f.ferryLead(site.Requires)
+				}
 			}
 			f.surveySite(&frame, site)
 			if site.ID == f.interrupted && !frame.Combat && f.pending == "" && len(f.path) == 0 && f.anchor().dist(site.point) > 2.3 {

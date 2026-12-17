@@ -71,6 +71,12 @@ func inspect(a) -> void:
 
 
 func icon(a, kind: String, p: Vector2, d: float, tint := Color.WHITE) -> void:
+	if kind == "ferry_closed":
+		icon(a, "ferry", p, d, Color("abb2bf"))
+		var seal := p + Vector2(.34, .32) * d
+		a.draw_circle(seal, d * .25, INK, true, -1, true)
+		a.draw_line(seal - Vector2.RIGHT * d * .15, seal + Vector2.RIGHT * d * .15, GOLD, 2., true)
+		return
 	if kind in ["offer", "active", "ready"]:
 		var ink := Color("c1d0df") if kind == "active" else Color("ffdb55")
 		var radius := d * .5
@@ -214,7 +220,9 @@ func local(a) -> void:
 		var pos: Vector2 = a.project(a.world_point(site))
 		if not _visible(a, pos, 8):
 			continue
-		if a._host_status(site):
+		if site.kind == "ferry" and not a.fog.known(a.world_point(site)):
+			continue
+		if a._host_status(site) or site.kind == "ferry":
 			hosts.append(site)
 		else:
 			ordinary.append(site)

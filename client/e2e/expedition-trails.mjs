@@ -3,7 +3,7 @@
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,6 +25,19 @@ const skill = roster.find((h) => h.id === hero)?.trait;
 assert(skill, "Supply a founder ID");
 const dir = mkdtempSync(join(root, "client/tmp", hero + "-trail-"));
 console.log(dir);
+const ferry = process.argv.find((arg) => arg.startsWith("--ferry="))?.slice(8);
+const save = join(dir, "passage.json");
+if (ferry) {
+  assert(["closed", "open"].includes(ferry));
+  assert(
+    process.env.KITHLANDS_FERRY_FIXTURES,
+    "Run TestSoloFerryJourney with KITHLANDS_FERRY_FIXTURES first",
+  );
+  copyFileSync(
+    join(process.env.KITHLANDS_FERRY_FIXTURES, ferry + ".json"),
+    save,
+  );
+}
 const server = spawn(
   join(build, "field"),
   [
@@ -33,6 +46,7 @@ const server = spawn(
     "-report-port",
     "-field",
     "-create",
+    ...(ferry ? ["-save", save] : []),
     "-shared",
     join(root, "shared"),
     "-web",
@@ -41,7 +55,7 @@ const server = spawn(
   { stdio: ["ignore", "pipe", "inherit"] },
 );
 let context;
-try {
+async function run() {
   const lines = createInterface({ input: server.stdout });
   const bound = Number((await lines[Symbol.asyncIterator]().next()).value);
   assert(bound > 0);
@@ -55,10 +69,10 @@ try {
     return response.json();
   };
   const first = await step({
-    action: "create:" + hero + ":" + skill,
+    ...(ferry ? {} : { action: "create:" + hero + ":" + skill }),
     init: true,
   });
-  assert.equal(first.story.id, hero);
+  if (!ferry) assert.equal(first.story.id, hero);
   await step({ action: "guide:seen" });
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     headless: true,
@@ -96,6 +110,43 @@ try {
     else await page.keyboard.press("m");
     await shot(name);
   };
+  if (ferry) {
+    const open = ferry === "open";
+    if (open) assert(first.open_ferries.includes("weir_boat"));
+    else assert.equal(first.ferry_leads.passage_roosts.id, "farmer");
+    await page.goto(base + "/");
+    await page
+      .locator("#arrival")
+      .waitFor({ state: "detached", timeout: 90000 });
+    await frame(
+      (f) => f.party?.length === 1 && f.available.includes("weir_boat"),
+    );
+    await page.waitForTimeout(900);
+    await shot("landing");
+    await chart("map");
+    const moves = [];
+    page.on("request", (request) => {
+      if (!request.url().includes("/step?") || !request.postData()) return;
+      const cmd = request.postDataJSON();
+      if (cmd.go || cmd.action?.startsWith("use:")) moves.push(cmd);
+    });
+    const marker = touch ? [377, 530] : [549, 407];
+    const clip = touch
+      ? { x: 265, y: 440, width: 200, height: 46 }
+      : { x: 453, y: 303, width: 190, height: 36 };
+    const before = await page.screenshot({ clip });
+    if (touch) await press(marker);
+    else await page.mouse.move(...marker);
+    await shot("details");
+    assert(
+      !before.equals(await page.screenshot({ clip })),
+      "Ferry details did not appear",
+    );
+    assert.deepEqual(moves, [], "Reading a ferry pin moved the party");
+    assert.deepEqual(errors, []);
+    console.log("PASS", ferry);
+    return;
+  }
   const box = "relic_" + hero;
   const { origins, areas, sites } = first.world;
   const home = origins.find((s) => s.id === hero);
@@ -334,6 +385,9 @@ try {
   if (!process.argv.includes("--lesson")) await chart("after");
   assert.deepEqual(errors, []);
   console.log("PASS", hero);
+}
+try {
+  await run();
 } catch (err) {
   await context
     ?.pages()[0]
