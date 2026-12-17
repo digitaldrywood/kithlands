@@ -34,8 +34,9 @@ func _run() -> void:
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)
 			for rate in [30, 60, 120]:
-				for model in ["", economy.mounts[card.id].model]:
-					await _conversation(card, model, rate)
+				await _conversation(card, "", rate, -1.74)
+				for bearing in [-1.74, 0.44, 1.74]:
+					await _conversation(card, economy.mounts[card.id].model, rate, bearing)
 		quit(int(failed))
 		return
 	var bridge_only := "--bridge-only" in OS.get_cmdline_user_args()
@@ -109,7 +110,7 @@ func _run() -> void:
 	quit(1 if failed else 0)
 
 
-func _conversation(card: Dictionary, model: String, rate: int) -> void:
+func _conversation(card: Dictionary, model: String, rate: int, bearing: float) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
 	actor.set_process(false)
@@ -127,9 +128,12 @@ func _conversation(card: Dictionary, model: String, rate: int) -> void:
 	var slip := 0.
 	var index: int = bones.find_bone("Cowl")
 	var target := Vector3(.74, 1.56, 1.58)
+	var separation := INF
+	var skull: MeshInstance3D = actor.mount._poll if model else null
+	var vertices := skull.mesh.get_faces() if skull else PackedVector3Array()
 	var eyes: MeshInstance3D = bones._eyes
 	var socket := eyes.transform * eyes.get_aabb().get_center()
-	actor.rotation.y = -1.74
+	actor.rotation.y = bearing
 	for i in range(-rate, 4 * rate):
 		if i >= 0 and i < 3 * rate:
 			bones.speaker = target
@@ -160,9 +164,17 @@ func _conversation(card: Dictionary, model: String, rate: int) -> void:
 		if i >= rate * 2 and i < rate * 3:
 			check(not actor.attire.relics.hand.visible, card.id + " drawn weapon during dialogue")
 			error = maxf(error, forward.angle_to(target - face * socket))
+			if skull and i % (rate / 5) == 0:
+				var pose := skull.global_transform
+				for vertex in vertices:
+					var delta := pose * vertex - target
+					separation = minf(separation, Vector2(delta.x, delta.z).length())
 		last = forward
 	var label := "%s %s %d Hz error %.4f speed %.4f" % [card.id, model if model else "foot", rate, error, peak]
-	print(label, " slip %.5f" % slip)
+	print(label, " slip %.5f clearance %.4f bearing %.2f" % [slip, separation, bearing])
+	if model:
+		check(absf(actor.mount._glance) < .005, label + " retained glance")
+		check(separation > .48 and separation < INF, label + " crowded speaker")
 	check(error < .12 and peak < 9., label)
 	if not model and not bones._legs.is_empty():
 		check(minf(peaks.x, peaks.y) > .145 and slip < .006, label + " foot peaks %s slip %.4f" % [peaks, slip])

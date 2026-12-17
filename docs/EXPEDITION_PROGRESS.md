@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Room at the bridle
+
+In [Elin’s conversation](proofs/expedition-bridle-JvyNCTst/elin.webp), the old pose is on the left. On the right the bay stops at an angle and turns its head slightly toward Elin while Alden looks at her. The mount takes the shorter turn and keeps that side until the conversation ends. The angle tapers off between 1.7 and 2.65 meters. Run node client/e2e/expedition-council.mjs 21202 alden --mounted --keyboard after building on port 21202 to check speaking, dismissing and accepting a quest in Chrome.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --conversation-only for 27 standing and [81 mounted checks](proofs/expedition-bridle-JvyNCTst/clearance.csv). For a speaker 1.74 meters away, the test samples horizontal distances from the mounted animal’s head mesh vertices to the vertical line through the speaker’s eyes five times during the third second. The smallest sample across three approach angles and three frame rates was 0.5339 meters. Blank baseline cells indicate approaches omitted from the original 27 mounted checks. These measurements cover the settled pose at one distance. They do not measure collisions during a turn or include the speaker’s arms.
+
 ## December 17 · Listening to residents
 
 Alden [looks down from the saddle](proofs/expedition-turn-gjRW8Giy/mounted.webp) and [lowers his arms on foot](proofs/expedition-turn-gjRW8Giy/standing.webp) while Warden Elin speaks. The left side shows the previous build and the right shows the new one. The headless Chrome check used node client/e2e/expedition-council.mjs 21201 alden --mounted --keyboard and included clicking Elin, dismissing the conversation, speaking on foot, mounting again and accepting the offer. The weapon uses the same visibility change as gathering. There is no sheath animation yet.

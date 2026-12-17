@@ -76,6 +76,7 @@ var _marked := false
 var _identity := ""
 var _battle_stage := 1
 var _pending_heading := Vector3.ZERO
+var _conversation_side := 0.
 var manual_heading := Vector3.ZERO
 var _manual_segment := false
 var _stride := preload("res://field_stride.gd").new()
@@ -632,11 +633,20 @@ func _process(dt: float) -> void:
 		walking and bones.speaker.is_finite() and not jumping and not steering
 		and attack <= 0. and speed <= .06 and not _charge and not gathering
 	)
+	var offset := 0.
+	if not listening or not mount:
+		_conversation_side = 0.
 	if listening:
 		direction = bones.speaker - global_position
 		direction.y = 0.
 		var turn := angle_difference(rotation.y, atan2(direction.x, direction.z))
-		if direction.length_squared() < .09 or absf(turn) < .14:
+		if mount:
+			if _conversation_side == 0.:
+				_conversation_side = -1. if turn > 0. else 1.
+			offset = _conversation_side * .81 * (1. - smoothstep(1.7, 2.65, direction.length()))
+			direction = direction.rotated(Vector3.UP, offset)
+			turn = wrapf(turn + offset, -PI, PI)
+		if direction.length_squared() < .09 or absf(turn) < (.045 if mount else .14):
 			direction = Vector3.ZERO
 	elif walking and direction.length_squared() <= .0009:
 		direction = _pending_heading
@@ -724,6 +734,7 @@ func _process(dt: float) -> void:
 		mount.position.y = deck - PATCH_HEIGHT
 		var up := shadow.basis.z.cross(shadow.basis.x).normalized()
 		mount.basis = Basis(Quaternion(Vector3.UP, up))
+		mount.glance = -.28 * offset
 		mount.advance(dt, basis.inverse() * travel, bones.leap)
 		bones.rider_balance = mount.rider_balance
 		var seat_rotation: Quaternion = mount.seat.basis.orthonormalized().get_rotation_quaternion()

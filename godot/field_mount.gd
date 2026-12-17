@@ -81,6 +81,8 @@ var _bridle: Node3D
 var _rein_grip: Vector3
 var _crest: Node3D
 var _poll: Node3D
+var glance := 0.
+var _glance := 0.
 var _dock: Node3D
 var _switch: Node3D
 var _ears: Array[Node3D] = []
@@ -595,7 +597,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + .11 * air
 	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait
-	_poll.rotation.y = .061 * sin(_time * 1.04) * (1. - _weight)
+	_glance = lerpf(_glance, glance, 1. - exp(-dt * 5.))
+	_poll.rotation.y = _glance + .061 * sin(_time * 1.04) * (1. - _weight)
 	_ears[0].rotation.z = .26 * pow(maxf(.0, sin(_time * 2.82)), 12.)
 	_ears[1].rotation.z = -.35 * pow(maxf(.0, sin(_time * 1.71)), 16.)
 	if _wings:
