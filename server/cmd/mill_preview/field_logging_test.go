@@ -104,3 +104,38 @@ func TestLoggingSharedSites(t *testing.T) {
 		t.Fatal("accepted unknown woodlot output")
 	}
 }
+
+func TestLoggingRecipeTracking(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.openSchool()
+	pulse(f, fieldCommand{Action: "trade:learn:Logging"})
+	pulse(f, fieldCommand{Action: "trade:learn:Blacksmithing"})
+	var guide struct {
+		Notes map[string]materialNote `json:"material_notes"`
+	}
+	if err := json.Unmarshal(f.raw, &guide); err != nil {
+		t.Fatal(err)
+	}
+	timber := guide.Notes["deadfall"]
+	if timber.Trade != "Logging" || timber.Plate != "" || !strings.Contains(timber.Hint, timber.Trade) || !strings.Contains(timber.Hint, f.material("deadfall").Description) {
+		t.Fatal("missing timber trade or gathering instructions", timber)
+	}
+	v := pulse(f, fieldCommand{Action: "survey:" + timber.Trade + ":track"})
+	for _, item := range []string{"moss", "redcap"} {
+		note := guide.Notes[item]
+		if note.Trade != "Herbalism" || note.Also != timber.Trade || v.SurveyIcons[note.Plate] != "timber" {
+			t.Fatal("missing shared logging site", note, v.SurveyIcons)
+		}
+		f.warp(f.place(note.Plate).point)
+		use(t, f, note.Plate)
+		if f.count(item) != 0 || f.Refill[note.Plate] <= f.Elapsed {
+			t.Fatal("expected a timber-only harvest", item, f.Goods)
+		}
+	}
+	f.warp(f.place("bench").point)
+	f.commerce("make:split_plank")
+	if f.count("plank") != 1 || f.count("deadfall") != 0 {
+		t.Fatal("tracked timber did not produce a plank", f.Goods)
+	}
+}

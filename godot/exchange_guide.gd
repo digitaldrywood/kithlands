@@ -193,14 +193,13 @@ func ingredients(bag, e: Dictionary) -> String:
 			var hint: String = note.hint
 			if bag._array("seeds").any(func(seed): return seed.id == id):
 				hint = hint.replace("Garden", "[color=#8dd9ec][url=garden/%s]Garden[/url][/color]" % id)
-			for trade in [note.get("trade"), note.get("also")]:
-				if trade and hint.contains(trade):
-					var link := "[color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade, trade]
-					hint = hint.replace(trade, link)
+			var trade: String = note.get("trade", "")
+			if trade and hint.contains(trade):
+				var link := "[color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade, trade]
+				hint = hint.replace(trade, link)
 			line += "   [color=#bbcada]%s[/color]" % hint
 		if not enough:
 			missing.append(note.get("trade"))
-			missing.append(note.get("also"))
 			if not prices.has(id):
 				outside = true
 		parts.append(line)
@@ -231,7 +230,7 @@ func _samples(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	trades.append_array(e.get("supports", []))
 	var samples := PackedStringArray()
 	for note in notes.values():
-		if note.get("trade") in trades or note.get("also") in trades:
+		if note.get("plate") and (note.get("trade") in trades or note.get("also") in trades):
 			samples.append(_sample(note, 70, note.name))
 	if not samples.is_empty():
 		lines.append("[color=#f3ce87]In the field[/color]")

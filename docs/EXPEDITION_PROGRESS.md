@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Timber and nettles
+
+A logger without Herbalism could follow a recipe link to a nettle, harvest timber and spend the node’s cooldown without receiving the ingredient. Recipes now link only the trade that supplies the missing material. The Logging guide keeps the shared plants as visual references. Timber names the three sites as players see them in the game.
+
+In Chrome a fresh level 1 character learned Logging and Blacksmithing. At the workbench, K → Trades → Logging → Split fallen timber showed [Track Logging](proofs/expedition-logging-R5HyVsKM/stage10.webp). Clicking it sent a single survey command and confirmed [both maps](proofs/expedition-logging-R5HyVsKM/stage11.webp). The [Ashwing Wind veil](proofs/expedition-logging-R5HyVsKM/stage15.webp) linked Herbalism for Lantern nettle and explained what Logging would yield instead.
+
+TestLoggingRecipeTracking followed the timber markers to two plants, verified the timber-only harvest and made a plank. The headless trade test checks the specimen list, recipe links and filters. Go vet, the targeted Logging and recipe tests, data validation and the 46-scene export check passed.
+
 ## December 17 · Patrol warnings at turn-in
 
 A level 2 hero who finishes The night watch now sees the level 4 Copper Thief on the way to Miner Linn and the level 3 Briar Wolf on the way to Old Tor. Tess’s road has no warning. TestWatchFollowupPatrols checks that the wolf warning clears at 3 and the thief warning at 4. The patrols retain their own levels. TestWatchFollowupPriority checks order and tracking.

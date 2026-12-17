@@ -34,6 +34,19 @@ func _run() -> void:
 	check(bag._gather_trade() == "Logging", "gathering after handoff")
 	bag.state.nearby = [{"id": "iron", "missing_trade": "Mining"}]
 	check(bag._gather_trade() == "Mining", "nearby resource requirement")
+	bag.state.survey_filters = [{"name": "Logging", "learned": true}, {"name": "Herbalism", "learned": false}]
+	bag.notebook.notes = {
+		"moss": {"name": "Lantern nettle", "plate": "moss", "trade": "Herbalism", "also": "Logging", "hint": "Herbalism · Logging yields Fallen timber here."},
+		"deadfall": {"name": "Fallen timber", "trade": "Logging", "hint": "Logging · Gather at woodland sites."}
+	}
+	var nettle := bag.notebook.ingredients(bag, {"needs": {"moss": 1}})
+	check("trade/Herbalism" in nettle and "trade/Logging" not in nettle and "Track Logging" not in nettle, "nettle requires Herbalism")
+	var timber := bag.notebook.ingredients(bag, {"needs": {"deadfall": 2}})
+	check("trade/Logging" in timber and "survey/Logging/track" in timber, "track missing timber")
+	var specimens := PackedStringArray()
+	bag.notebook._samples(bag, {"name": "Logging"}, specimens)
+	check("sample/moss" in "".join(specimens) and "sample/deadfall" not in "".join(specimens), "shared woodland specimen")
+	bag.notebook.notes = {}
 	var item := {
 		"id": "mint", "name": "River mint", "slot": "", "description": "For weaving.",
 		"icon": "herb", "value": 5, "quantity": 1, "equipped": false,

@@ -37,7 +37,7 @@
     "Enchanting": {"title":"Runesmith","level":3,"discount":4}
   },
   "materials": [
-    {"id":"deadfall","name":"Fallen timber","icon":"timber","value":2,"rarity":"common","description":"Salvage windfall when gathering apples, redcaps or moss in the field. Split at the workbench or smoke a catch at the hearth."},
+    {"id":"deadfall","name":"Fallen timber","icon":"timber","value":2,"rarity":"common","description":"Gather at Russet apple, Coppercap or Lantern nettle sites. Split timber at the workbench or smoke a catch at the hearth."},
     {"id":"heartwood","name":"Golden heartwood","icon":"timber","value":15,"rarity":"rare","description":"Collect timber at different kinds of woodland site. Carve a crook or seal a cargo of planks."},
     {"id":"sawstrip","name":"Pruning saw strip","icon":"ore","value":3,"rarity":"uncommon","description":"Craft at the workbench. Prepare one before collecting timber from apple, redcap or moss sites to cut out resin pockets."},
     {"id":"pitch","name":"Pine pitch","icon":"herb","value":7,"rarity":"rare","description":"A resin pocket for waxed wood. Use at the bench for a protective treatment or a cargo of staves."},

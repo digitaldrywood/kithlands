@@ -678,7 +678,7 @@ Include:
 
 - [x] Herbalism · [Local regrowth and alternate hunts](EXPEDITION_PROGRESS.md#december-17--the-first-available-sprig)
 - [x] Mining
-- [x] Logging
+- [x] Logging · [Track the ingredient a site yields](EXPEDITION_PROGRESS.md#december-17--timber-and-nettles) and keep shared sites in the field guide.
 - [x] Fishing
 - [x] Farming
 - [x] Cooking

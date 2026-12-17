@@ -68,6 +68,10 @@ func (f *fieldSession) recipeGuide() error {
 					}
 				}
 			}
+			if id == e.Woodlot.Yield {
+				note.Trade = e.Woodlot.Trade
+				sources = append(sources, note.Trade+" · "+m.Description)
+			}
 			if note.Plate != "" && f.woodSource(id) {
 				note.Also = e.Woodlot.Trade
 			}
@@ -96,7 +100,7 @@ func (f *fieldSession) recipeGuide() error {
 			slices.Sort(sources)
 			note.Hint = strings.Join(slices.Compact(sources), " or ")
 			if note.Also != "" {
-				note.Hint += " · Gather in the field for " + f.material(e.Woodlot.Yield).Name
+				note.Hint += " · " + note.Also + " yields " + f.material(e.Woodlot.Yield).Name + " here."
 			}
 			if note.Hint == "" && note.Recipe == "" {
 				note.Hint = m.Description
