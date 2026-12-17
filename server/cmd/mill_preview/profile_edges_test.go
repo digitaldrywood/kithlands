@@ -239,3 +239,89 @@ func TestProfileInterruptOnHandoff(t *testing.T) {
 		t.Fatal("handoff repeated interrupt or lost channel")
 	}
 }
+
+func TestInterruptAnnouncedPhase(t *testing.T) {
+	f, i := bossWindup(t, "warden_hound", releaseCase{cast: "Briar circle", hp: 100})
+	e := &f.Foes[i]
+	briar := f.guardedImpactLimit(e)
+	e.HP = e.MaxHP / 2
+	if f.guardedImpactLimit(e) != briar {
+		t.Fatal("crossing into Wildfire changed an incoming Briar circle")
+	}
+	e.Cast = "Wildfire"
+	if f.guardedImpactLimit(e) <= briar {
+		t.Fatal("ignored additional Wildfire impact")
+	}
+}
+
+func TestProfileInterruptCoverage(t *testing.T) {
+	for _, tc := range []struct {
+		name                         string
+		level                        int
+		shield                       float64
+		mixed, far, manual, stopLate bool
+	}{
+		{"both exposed", 4, 0, false, false, false, false},
+		{"expires between hits", 4, 1, false, false, false, true},
+		{"critical tank", 4, 1, false, false, false, false},
+		{"both shielded", 4, 3, false, false, false, false},
+		{"personal guard", 3, 3, false, false, false, true},
+		{"partly protected group", 3, 3, true, false, false, false},
+		{"out of reach", 4, 1, false, true, false, false},
+		{"manual focus", 4, 1, false, false, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, early := profileParty(t)
+			f.Progress.XP = f.rules.Levels[tc.level-1]
+			f.rest(&f.Progress)
+			f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+			f.warp(point{})
+			f.Members[tank], f.Members[healer], f.Members[striker] = point{}, point{X: 4}, point{X: 5}
+			late := &f.Foes[1]
+			early.point, late.point, late.Chasing = point{X: 1}, point{X: 2}, true
+			if tc.far {
+				late.X = 8
+			}
+			f.Target = early.ID
+			f.Shield = tc.shield
+			if tc.name == "critical tank" {
+				f.Progress.HP[tank] = 1
+			}
+			radius := 1.0
+			if tc.mixed {
+				radius = 5
+			}
+			f.markCast(early, "first", .5, radius, f.Members[tank])
+			f.markCast(late, "second", 1.8, 1, f.Members[healer])
+			if tc.manual {
+				f.cast("interrupt")
+			} else {
+				p := f.profilePair(tank).Normal
+				p.Moves = []string{"interrupt"}
+				setProfile(t, f, tank, "normal", p)
+				f.handoff(healer)
+				f.assist(.1, early)
+			}
+			stopped, live := early, late
+			if tc.stopLate {
+				stopped, live = late, early
+			}
+			if stopped.Stun <= 0 || stopped.Remaining > 0 || live.Remaining <= 0 || f.Target != early.ID || f.Cooldowns["interrupt"] == 0 {
+				t.Fatalf("wrong counter: first %.1f, second %.1f, focus %s", early.Remaining, late.Remaining, f.Target)
+			}
+			if tc.stopLate {
+				f.world.Patrols[0].point = early.point
+				before := f.Progress.HP
+				limit := f.guardedImpactLimit(early)
+				for early.Remaining > 0 {
+					f.Shield -= combatStep
+					f.advanceFoe(0, combatStep)
+				}
+				damage := before[tank] - f.Progress.HP[tank]
+				if damage <= 0 || damage > limit || f.Progress.HP[healer] != before[healer] {
+					t.Fatal("expected only a guarded hit on the tank", damage, limit, f.Progress.HP)
+				}
+			}
+		})
+	}
+}

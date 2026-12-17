@@ -696,6 +696,7 @@ Include:
 - [x] Preserve [enemy health and incoming attacks](EXPEDITION_PROGRESS.md#december-17--pursuit-during-a-handoff) when switching to a distant healer while the tank is still fighting. Keep patrol boundaries intact.
 - [x] Melee and ranged combat · [Back-line movement and portrait handoffs](proofs/expedition-crossing-xvjHXmqz/README.md)
 - [x] Interruptible abilities
+- [x] Check [automatic interrupt priorities](EXPEDITION_PROGRESS.md#december-17--overlapping-casts-and-guard) when guard protects only the first attacker’s target, expires during a second cast or cannot prevent a knockdown. Preserve manual targeting.
 - [x] Cast times
 - [x] Cooldowns
 - [x] Global cooldowns where appropriate

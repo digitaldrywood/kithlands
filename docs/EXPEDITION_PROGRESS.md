@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Overlapping casts and guard
+
+Automatic tanks previously stopped the earliest reachable cast even if a shield covered it and another cast threatened an unprotected ally. Both expiry and personal guard failed TestProfileInterruptCoverage before the fix. The tank now stops the earliest exposed attack first and otherwise stops the earliest covered attack. A guarded hero at risk of falling still counts as exposed. The estimate uses the announced phase and a conservative damage ceiling before armor. Movement and healing can still change outcomes. Explicit manual commands retain the selected target.
+
+From server, go test -p 1 ./cmd/mill_preview -run '^Test(InterruptAnnouncedPhase|VesperRelease|ProfileInterrupt|GuardianProfilePriority|Bulwark|TacticsStaggered|SentinelCovers|CounterChannel|WildfireCounter|TempestPressure)' -count=1 passed. Eight coverage cases include a manual cast, a distant caster and a mixed group. Two run the remaining attack to impact. TestInterruptAnnouncedPhase checks Briar circle during the transition into Wildfire. The make balance-sim smoke check passed.
+
+KITHLANDS_FOUNDER_PRESSURE=1 go test -p 1 ./cmd/mill_preview -timeout=12m -v -run '^Test(FounderPressure|ThirdLevelPressure)$' -count=1 compared 38 race and class combinations in 380 solo fights. All cleared their first single enemy. Basic attacks alone won 19 of 38 doubled and 6 of 38 tripled encounters. Adding the first skill won 31 and 21 respectively. Those extra enemies were test duplicates. At level 3, all 38 beat the wolf with skill use and none beat it with basic attacks alone. All beat the jelly in either mode. This comparison used fixed starting gear and scripted inputs without tuning enemy stats.
+
 ## December 17 · Pursuit during a handoff
 
 A healer posted 10 m behind the tank could take control while a foe was 1.5 m in front of the tank. The old chase check restored all 900 HP and cleared the cast on the next tick. TestPursuitHandoff reproduced the reset before the fix. The same test now preserves damage, spends 0.1 s of the 1.5 s windup and resolves the hit against the stationary tank. TestPursuitBoundaries checks active and idle posts, walls, fallen heroes and the 14 m patrol limit.

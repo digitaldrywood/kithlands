@@ -213,10 +213,30 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 	return false
 }
 
+func (f *fieldSession) guardedImpactLimit(e *foeState) int {
+	spec := f.combatSpec(e.fieldEnemy)
+	extra := 0
+	if e.Aftershock {
+		extra = f.rules.Resonance.Power
+	} else {
+		for _, phase := range spec.Phases {
+			if phase.Name == e.Cast {
+				extra = phase.Power + phase.Impact
+				break
+			}
+			extra = max(extra, phase.Power+phase.Impact)
+		}
+	}
+	if f.tempestActive() {
+		extra += f.rules.Tempest.Power + f.overlapPower(point{e.AOEX, e.AOEZ}, e.Radius)
+	}
+	return max(1, (spec.Power+e.Level+extra)/2)
+}
+
 // An interrupt can protect a party member from a second attacker without
 // moving, changing the attack order or pulling a neutral patrol.
 func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill) *foeState {
-	var imminent *foeState
+	var imminent, protected *foeState
 	at := f.Members[i]
 	for k := range f.Foes {
 		e := &f.Foes[k]
@@ -226,12 +246,29 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill)
 		if at.dist(e.point) > skill.Range || !f.mesh.clear(at, e.point) {
 			continue
 		}
-		if f.threatensParty(e) {
-			imminent = e
+		center := point{e.AOEX, e.AOEZ}
+		limit := 0
+		if f.shieldCoversImpact(e) {
+			limit = f.guardedImpactLimit(e)
+		}
+		for j := range f.Progress.Size {
+			if !f.insideImpact(j, center, e.Radius) {
+				continue
+			}
+			if limit == 0 || !f.guarded(j) || f.Progress.HP[j] <= limit {
+				imminent = e
+				break
+			}
+			if protected == nil || e.Remaining < protected.Remaining {
+				protected = e
+			}
 		}
 	}
 	if imminent != nil {
 		return imminent
+	}
+	if protected != nil {
+		return protected
 	}
 	return focus
 }
