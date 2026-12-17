@@ -166,7 +166,7 @@ it complete.
 - [x] Keep [all three Night Watch follow-ups](EXPEDITION_PROGRESS.md#december-17--three-roads-after-the-night-watch) available from the completed journal page. Check level ordering, mouse and touch without travel or acceptance.
 - [x] Show [the spared refuge and seed](EXPEDITION_PROGRESS.md#december-17--the-last-survey-choice) before committing to the second site, including after split visits and reloads.
 - [x] [Show patrol levels](EXPEDITION_PROGRESS.md#december-17--patrol-levels) at both sites, [keep counts above rewards](EXPEDITION_PROGRESS.md#december-17--patrol-journal) and recommend an accessible fight first without requiring a particular order.
-- [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands.
+- [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
 

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Alternate pledges and Black Flood
+
+On 312bc51d, [seed 7331](proofs/expedition-7331-fka300lT/alternate.txt) completed all 27 steps of the nine alternate companion routes, all Vale quest book entries, the wild roads and caches, every cooperative and the third contracts. The driver approached quests locally 659 times. Its 45 save and reload checks reached a maximum save size of 307,679 bytes. From server run `KITHLANDS_PILGRIMAGE=7331/grand-alt KITHLANDS_PILGRIMAGE_LOOT=auto go test ./cmd/mill_preview -timeout 60m -run '^TestPilgrimage$' -v -count=1`.
+
+The party still had at least 47% health at its lowest point through High Water. Rook fell at Ilyra’s span on encounter 654, the only knockdown in 708 encounters. The party completed Black Flood and returned with 2,898 gold. The cooperative sequence reduced gold from 4,144 to 610. That sequence included supply collection and crafting. Combat occupied 16% of the entire run. This route used automated decisions and fresh saves. It leaves human difficulty, historical saves and the other pledge choices to check separately.
+
 ## December 17 · Patrol journal
 
 The [previous journal](proofs/expedition-journal-RnZJz6V9/1891.webp) left both enemy levels and site counts below the fold. The [updated journal](proofs/expedition-journal-RnZJz6V9/1892.webp) puts them above the reward at 1280 × 720. The server also omits the duplicate destination from unaccepted patrol descriptions.

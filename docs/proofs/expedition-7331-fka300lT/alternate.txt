@@ -1,0 +1,86 @@
+    pilgrimage_test.go:458: Founder (+138.6s) 138.6s / 14.8s combat, 3 encounters, 52 actions, 428m walked, level 2 (47 XP), minimum HP 94%, 0 downs, 30 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:474: Founding party (+278.4s) 417.0s / 45.6s combat, 9 encounters, 171 actions, 1184m walked, level 4 (152 XP), minimum HP 68%, 0 downs, 77 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:578: Valley trades (+420.8s) 837.8s / 78.4s combat, 31 encounters, 349 actions, 2456m walked, level 6 (484 XP), minimum HP 68%, 0 downs, 345 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:586: Both bells (+171.9s) 1009.7s / 100.1s combat, 47 encounters, 409 actions, 3061m walked, level 7 (633 XP), minimum HP 68%, 0 downs, 432 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:624: Amber Court (+158.0s) 1167.7s / 141.9s combat, 54 encounters, 479 actions, 3509m walked, level 8 (771 XP), minimum HP 47%, 0 downs, 569 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:643: All nine origins (+1331.4s) 2499.1s / 302.2s combat, 111 encounters, 996 actions, 7231m walked, level 10 (1358 XP), minimum HP 47%, 0 downs, 1234 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_alden_1 · The first silver fry
+    pilgrimage_test.go:891: Bond bond_alden_2 · Wire in the reeds
+    pilgrimage_test.go:891: Bond bond_alden_3 · A seat at supper
+    pilgrimage_test.go:944: Bonds alden (+179.1s) 2678.2s / 312.0s combat, 121 encounters, 1064 actions, 7752m walked, level 10 (1425 XP), minimum HP 47%, 0 downs, 1337 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_rook_1 · The kiln wakes
+    pilgrimage_test.go:891: Bond bond_rook_2 · A bark of glass
+    pilgrimage_test.go:891: Bond bond_rook_3 · The root remembers
+    pilgrimage_test.go:944: Bonds rook (+177.4s) 2855.6s / 340.8s combat, 132 encounters, 1139 actions, 8307m walked, level 10 (1516 XP), minimum HP 47%, 0 downs, 1449 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_mira_1 · A verse for Fern
+    pilgrimage_test.go:891: Bond bond_mira_2 · Green lanterns
+    pilgrimage_test.go:891: Bond bond_mira_3 · An empty bunk
+    pilgrimage_test.go:944: Bonds mira (+228.0s) 3083.6s / 353.8s combat, 146 encounters, 1213 actions, 8860m walked, level 10 (1557 XP), minimum HP 47%, 0 downs, 1544 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_brin_1 · An exit for the night shift
+    pilgrimage_test.go:891: Bond bond_brin_2 · Air below
+    pilgrimage_test.go:891: Bond bond_brin_3 · One more at roll call
+    pilgrimage_test.go:944: Bonds brin (+337.9s) 3421.5s / 414.9s combat, 173 encounters, 1346 actions, 9799m walked, level 11 (1684 XP), minimum HP 47%, 0 downs, 1691 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_kest_1 · The interrupted trail
+    pilgrimage_test.go:891: Bond bond_kest_2 · A whistle in the brush
+    pilgrimage_test.go:891: Bond bond_kest_3 · The long way home
+    pilgrimage_test.go:944: Bonds kest (+180.5s) 3602.0s / 438.1s combat, 186 encounters, 1430 actions, 10257m walked, level 11 (1714 XP), minimum HP 47%, 0 downs, 1794 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_fenn_1 · The wrong shade
+    pilgrimage_test.go:891: Bond bond_fenn_2 · The second shipment
+    pilgrimage_test.go:891: Bond bond_fenn_3 · Blue glass at the ford
+    pilgrimage_test.go:944: Bonds fenn (+321.6s) 3923.6s / 470.2s combat, 207 encounters, 1528 actions, 10942m walked, level 11 (1764 XP), minimum HP 47%, 0 downs, 1921 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_vara_1 · An archive in rain
+    pilgrimage_test.go:891: Bond bond_vara_2 · A ring without a hand
+    pilgrimage_test.go:891: Bond bond_vara_3 · The keeper’s promise
+    pilgrimage_test.go:944: Bonds vara (+423.2s) 4346.8s / 525.9s combat, 221 encounters, 1625 actions, 11563m walked, level 11 (1839 XP), minimum HP 47%, 0 downs, 2048 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_oren_1 · The wandering garden
+    pilgrimage_test.go:891: Bond bond_oren_2 · A silent spring
+    pilgrimage_test.go:891: Bond bond_oren_3 · A lantern for each boat
+    pilgrimage_test.go:944: Bonds oren (+390.8s) 4737.6s / 566.7s combat, 241 encounters, 1730 actions, 12314m walked, level 11 (1897 XP), minimum HP 47%, 0 downs, 2161 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:891: Bond bond_sol_1 · A beam across the bay
+    pilgrimage_test.go:891: Bond bond_sol_2 · The mirror code
+    pilgrimage_test.go:891: Bond bond_sol_3 · Food for the watch
+    pilgrimage_test.go:944: Bonds sol (+483.5s) 5221.1s / 590.8s combat, 257 encounters, 1834 actions, 13102m walked, level 11 (1937 XP), minimum HP 47%, 0 downs, 2187 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:748: Candlefen (+610.4s) 5831.5s / 634.8s combat, 301 encounters, 2037 actions, 15280m walked, level 11 (1948 XP), minimum HP 47%, 0 downs, 2521 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:748: Hartwood (+190.7s) 6022.2s / 648.5s combat, 310 encounters, 2078 actions, 16018m walked, level 11 (1994 XP), minimum HP 47%, 0 downs, 2580 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:748: Sootscar (+196.2s) 6218.4s / 663.6s combat, 319 encounters, 2126 actions, 16763m walked, level 11 (2133 XP), minimum HP 47%, 0 downs, 2783 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:748: Cloudbreak (+206.1s) 6424.5s / 680.9s combat, 328 encounters, 2172 actions, 17560m walked, level 12 (2332 XP), minimum HP 47%, 0 downs, 2946 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:776: Contracts 1 (+805.4s) 7229.9s / 908.5s combat, 367 encounters, 2536 actions, 19539m walked, level 12 (2593 XP), minimum HP 47%, 0 downs, 3403 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:247: Confluence (+365.2s) 7595.1s / 964.2s combat, 383 encounters, 2639 actions, 20745m walked, level 12 (2803 XP), minimum HP 47%, 0 downs, 3613 gold, 0 aftershocks (0 hits)
+    field_crossing_test.go:142: Candlefen witness (+17.4s) 7612.5s / 964.2s combat, 383 encounters, 2647 actions, 20802m walked, level 12 (2803 XP), minimum HP 47%, 0 downs, 3613 gold, 0 aftershocks (0 hits)
+    field_crossing_test.go:142: Hartwood witness (+39.9s) 7652.4s / 964.6s combat, 384 encounters, 2651 actions, 20976m walked, level 12 (2803 XP), minimum HP 47%, 0 downs, 3613 gold, 0 aftershocks (0 hits)
+    field_crossing_test.go:142: Sootscar witness (+49.9s) 7702.3s / 966.8s combat, 386 encounters, 2657 actions, 21184m walked, level 12 (2803 XP), minimum HP 47%, 0 downs, 3613 gold, 0 aftershocks (0 hits)
+    field_crossing_test.go:151: Second note (+61.9s) 7764.2s / 968.7s combat, 388 encounters, 2671 actions, 21432m walked, level 12 (2809 XP), minimum HP 47%, 0 downs, 3613 gold, 0 aftershocks (0 hits)
+    field_crossing_test.go:157: The Toll Collector (+3.8s) 7768.0s / 968.7s combat, 388 encounters, 2674 actions, 21445m walked, level 12 (2809 XP), minimum HP 47%, 0 downs, 3613 gold, 0 aftershocks (0 hits)
+    field_crossing_test.go:179: Ferry released (+17.3s) 7785.3s / 979.5s combat, 389 encounters, 2687 actions, 21460m walked, level 12 (2923 XP), minimum HP 47%, 0 downs, 3668 gold, 0 aftershocks (0 hits)
+    field_crossing_test.go:188: Home by the fifth crossing (+14.6s) 7799.9s / 979.5s combat, 389 encounters, 2691 actions, 21518m walked, level 12 (2923 XP), minimum HP 47%, 0 downs, 3668 gold, 0 aftershocks (0 hits)
+    ninth_lock_test.go:197: Iron Steward (+195.2s) 7995.1s / 1028.2s combat, 399 encounters, 2779 actions, 22040m walked, level 13 (3218 XP), minimum HP 47%, 0 downs, 3783 gold, 0 aftershocks (0 hits)
+    ninth_lock_test.go:219: Paper boats (+307.6s) 8302.7s / 1050.0s combat, 420 encounters, 2924 actions, 23142m walked, level 13 (3361 XP), minimum HP 47%, 0 downs, 3944 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:271: Before workshops: 4144 gold, 243 unclaimed piles, 157 selected pickups worth 1822 gold
+    network_test.go:387: Installed tools (+2841.4s) 11144.1s / 1145.9s combat, 573 encounters, 3571 actions, 31853m walked, level 13 (3361 XP), minimum HP 47%, 0 downs, 1092 gold, 0 aftershocks (0 hits)
+    network_test.go:35: Crew supplies (+0.0s) 11144.1s / 1145.9s combat, 573 encounters, 3571 actions, 31853m walked, level 13 (3361 XP), minimum HP 47%, 0 downs, 1092 gold, 0 aftershocks (0 hits)
+    network_test.go:253: Master paper mill (+25.1s) 11169.2s / 1145.9s combat, 573 encounters, 3594 actions, 31922m walked, level 13 (3361 XP), minimum HP 47%, 0 downs, 912 gold, 0 aftershocks (0 hits)
+    network_test.go:276: Guild pair 1 (+76.0s) 11245.2s / 1145.9s combat, 573 encounters, 3658 actions, 32101m walked, level 13 (3361 XP), minimum HP 47%, 0 downs, 855 gold, 0 aftershocks (0 hits)
+    network_test.go:276: Guild pair 2 (+77.8s) 11323.0s / 1145.9s combat, 573 encounters, 3730 actions, 32256m walked, level 13 (3361 XP), minimum HP 47%, 0 downs, 1159 gold, 0 aftershocks (0 hits)
+    network_test.go:276: Guild pair 3 (+81.4s) 11404.4s / 1145.9s combat, 573 encounters, 3806 actions, 32410m walked, level 13 (3361 XP), minimum HP 47%, 0 downs, 1463 gold, 0 aftershocks (0 hits)
+    network_test.go:44: All cooperatives (+64.0s) 11468.4s / 1145.9s combat, 573 encounters, 3867 actions, 32540m walked, level 13 (3361 XP), minimum HP 47%, 0 downs, 610 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:776: Contracts 2 (+865.5s) 12333.9s / 1435.3s combat, 612 encounters, 4272 actions, 34511m walked, level 14 (4012 XP), minimum HP 47%, 0 downs, 1330 gold, 1 aftershocks (0 hits)
+    pilgrimage_test.go:812: Voyage 1 in combat (+78.1s) 12412.0s / 1450.5s combat, 617 encounters, 4294 actions, 34751m walked, level 14 (4062 XP), minimum HP 47%, 0 downs, 1330 gold, 1 aftershocks (0 hits)
+    pilgrimage_test.go:838: Second Tide (+389.5s) 12801.5s / 1600.7s combat, 630 encounters, 4433 actions, 35684m walked, level 14 (4664 XP), minimum HP 47%, 0 downs, 1516 gold, 5 aftershocks (4 hits)
+    pilgrimage_test.go:812: Voyage 2 in combat (+79.9s) 12881.4s / 1618.1s combat, 634 encounters, 4457 actions, 35925m walked, level 14 (4714 XP), minimum HP 47%, 0 downs, 1516 gold, 5 aftershocks (4 hits)
+    pilgrimage_test.go:838: High Water (+418.4s) 13299.8s / 1794.2s combat, 650 encounters, 4622 actions, 36860m walked, level 15 (5290 XP), minimum HP 47%, 0 downs, 1711 gold, 10 aftershocks (10 hits)
+    pilgrimage_test.go:812: Voyage 3 in combat (+82.6s) 13382.4s / 1813.8s combat, 654 encounters, 4648 actions, 37101m walked, level 15 (5325 XP), minimum HP 47%, 0 downs, 1711 gold, 10 aftershocks (10 hits)
+    field_campaign_test.go:160: FIRST DOWN hero=rook encounter=654 elapsed=13399.6s location={714.5862494876657 119.97266189419247} objective="Silence Ilyra at the span" target="cf_tide_03_0"
+    pilgrimage_test.go:838: Black Flood (+457.2s) 13839.6s / 2028.4s combat, 669 encounters, 4837 actions, 38038m walked, level 15 (5812 XP), minimum HP 0%, 1 downs, 1908 gold, 15 aftershocks (14 hits)
+    pilgrimage_test.go:774: All third contracts · Home (+902.5s) 14742.1s / 2357.5s combat, 708 encounters, 5268 actions, 40008m walked, level 15 (6658 XP), minimum HP 0%, 1 downs, 2898 gold, 24 aftershocks (16 hits)
+    pilgrimage_test.go:347: alden • personal level 15, training 5342, mastery XP 250, path valor
+    pilgrimage_test.go:347: rook • personal level 15, training 5653, mastery XP 250, path valor
+    pilgrimage_test.go:347: mira • personal level 15, training 5836, mastery XP 250, path valor
+    pilgrimage_test.go:347: brin • personal level 12, training 2714, mastery XP 250, path valor
+    pilgrimage_test.go:347: kest • personal level 10, training 1553, mastery XP 250, path valor
+    pilgrimage_test.go:347: fenn • personal level 11, training 1709, mastery XP 250, path valor
+    pilgrimage_test.go:347: vara • personal level 11, training 2132, mastery XP 250, path valor
+    pilgrimage_test.go:347: oren • personal level 11, training 1697, mastery XP 250, path valor
+    pilgrimage_test.go:347: sol • personal level 10, training 1305, mastery XP 250, path valor
+    pilgrimage_test.go:350: TOTAL seed=7331 ticks=147426 wall=3m40.733s ticks/s=667.9 save_count=45 largest_save=307679 bytes save_total=408ms reload_total=4.89s combat=16.0%
+    pilgrimage_test.go:162: Local quest approaches: 659
+--- PASS: TestPilgrimage (220.73s)
