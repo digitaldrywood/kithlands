@@ -102,6 +102,7 @@ var _stride := 1.24
 var _walk_weight := 0.
 var _run := 0.0
 var _direction := Vector3.BACK
+var _landing_velocity := Vector3.ZERO
 var _swimming_forward := false
 var _swimmer: RefCounted
 var _moved := false
@@ -568,6 +569,7 @@ func _pace(dt: float, motion: float) -> void:
 	if not _moved:
 		delta = Vector3.BACK * motion * dt * 2.15
 	var target := delta / maxf(dt, .001)
+	_landing_velocity = target
 	if _swimmer:
 		_swimming_forward = _moved and target.length_squared() > .001
 	elif _moved:
@@ -701,6 +703,12 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	var pivot_phase := clampf((_pivot_step - step_start) * 2., .0, 1.)
 	var shuffle := sin(PI * pivot_phase)
 	shuffle *= (1. - _plant) * _pivot_weight * (1. - pace) * (1. - _work) * (1. - fallen)
+	if leap and not riding and _flight and leap.flight > .75 and _landing_velocity.x * side > 0.:
+		var steer := smoothstep(.75, .98, leap.flight) * smoothstep(.025, .36, absf(_landing_velocity.x / 4.6 - _direction.x))
+		var step := _landing_velocity.limit_length(4.6) * .057
+		var lead := smoothstep(.70, .98, t) if t > .5 else 1. - smoothstep(.09, .29, t)
+		p.x = lerpf(p.x, leg.hip.x + step.x, steer * lead)
+		p.z = lerpf(p.z, step.z, steer * lead)
 	# A sideways landing must start inside the support limits below.
 	# Leave a small margin for the round trip through world coordinates.
 	p.x = side * clampf(p.x * side, .045, absf(leg.hip.x) + .315)
@@ -714,12 +722,16 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		if not first:
 			p.y = lerpf(p.y, .114, smoothstep(0., .066, _stopping))
 		p.y += .066 * sin(PI * u) * span
+	elif leap and not riding and leap.flight > 0. and leap.flight < 1.:
+		leg.fixed = false
+		leg.transfer = 1.
+		leg.release = Vector3.ZERO
 	elif t < support and _moved and (pace > .67 or _launch == index):
 		if not leg.fixed:
 			leg.fixed = true
 			# A low, trailing heel may have touched on the previous tick.
 			# Keep that mark when the gait clock wraps into stance.
-			var planted: bool = leg.last_goal.y > 0. and leg.last_goal.y <= .122 and t < .115
+			var planted: bool = (not leap or leap.flight <= 0.) and leg.last_goal.y > 0. and leg.last_goal.y <= .122 and t < .115
 			if planted and leg.pivot.distance_squared_to(_rig.to_global(p)) < .018:
 				leg.anchor = leg.pivot
 			else:
@@ -781,6 +793,10 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		var reach_ground := leap.reach_ground(t)
 		p.y = lerpf(p.y, .114, reach_ground)
 		leg.roll *= 1. - reach_ground
+	elif leap and not riding and _stopping < SETTLE_TIME and index != _landing_leg:
+		var settle := smoothstep(.85, 1., leap.flight) * (1. - smoothstep(.16, .26, _stopping))
+		p.y = lerpf(p.y, .114, settle)
+		leg.roll *= 1. - settle
 	# Roll about the toe on push-off, or heel when backing downhill.
 	# Pivoting in place at the ankle can drive the opposite end underground.
 	var length_z: float = (.209 if leg.roll > 0. else .087) * leg.size

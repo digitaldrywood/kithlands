@@ -57,6 +57,10 @@ func _run() -> void:
 		if not actor.bones._swimmer:
 			for rate in [30, 60, 120]:
 				_running(profile, rate)
+				for reverse in [false, true]:
+					for late in [false, true]:
+						for turn in [-1, 0, 1]:
+							_hillside(profile, rate, reverse, turn, late)
 			_running(profile, 60, true)
 		_interruptions(actor, profile)
 		actor.free()
@@ -329,6 +333,95 @@ func _arc(actor: ACTOR, profile: Dictionary, reduced: bool) -> float:
 	return peak
 
 
+func _soles(runner: ACTOR) -> Dictionary:
+	var soles := {}
+	for leg in runner.bones._legs:
+		var points := PackedVector3Array()
+		for i in leg.full_boot.get_surface_count():
+			for vertex in leg.full_boot.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+				var local: Vector3 = vertex - leg.lower
+				if local.y <= -.075 and not points.has(local):
+					points.append(local)
+		soles[leg.foot] = points
+	return soles
+
+
+func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: bool) -> void:
+	var stop := turn == 0
+	var field := preload("res://field_footing.gd").new()
+	var grade := preload("res://homeland_grade.gd").new(profile.style, Vector2(-210., 0.))
+	field.grades.append(grade)
+	var direction := grade.gradient.normalized()
+	var start: Vector2 = grade.center + direction * (grade.offset / grade.gradient.length() - 2.)
+	if reverse:
+		start += direction * (grade.rise / grade.gradient.length() + 4.)
+		direction = -direction
+	var runner := ACTOR.new()
+	root.add_child(runner)
+	runner.set_process(false)
+	runner.ground = field
+	runner.spawn({"hero_id": profile.style, "id": "0", "x": start.x, "z": start.y}, false)
+	runner.rotation.y = atan2(direction.x, direction.y)
+	runner.bones.footing = runner.shoe
+	var soles := _soles(runner)
+	var events := []
+	var label := "%s %d Hz downhill=%s turn=%d late=%s" % [profile.style, rate, reverse, turn, late]
+	var change := floori(profile.duration * runner.bones.JUMP.TOUCHDOWN * 10.) if late else 3
+	var landed := false
+	var touch_tick := -1
+	var recovery := 0.
+	var low := 0.
+	var drift := 0.
+	var anchors := {}
+	var gap_at_landing := INF
+	var gap_at_launch := INF
+	var last := INF
+	for tick in 2 * rate:
+		if tick % (rate / 10) == 0:
+			runner._stride.sample()
+			var moved := direction
+			if tick >= rate + change * (rate / 10):
+				moved = Vector2.ZERO if stop else direction.rotated(PI * .45 * turn)
+			runner.goal += Vector3(moved.x, 0., moved.y) * .46
+		if tick == rate:
+			check(runner.jump(profile, false), label + " jump refused")
+			runner.bones.leap.contact.connect(func(landing: bool): events.append(landing))
+		runner._process(1. / rate)
+		if tick < rate:
+			continue
+		var gap := INF
+		for leg in runner.bones._legs:
+			var boot: Transform3D = runner.bones.global_transform * runner.bones.get_bone_global_pose(leg.foot)
+			for sole in boot * soles[leg.foot]:
+				gap = minf(gap, sole.y - field.height(sole))
+			if not landed or not leg.fixed or absf(leg.roll) > .01:
+				anchors.erase(leg.foot)
+			elif anchors.has(leg.foot):
+				drift = maxf(drift, boot.origin.distance_to(anchors[leg.foot]))
+			else:
+				anchors[leg.foot] = boot.origin
+		low = minf(low, gap)
+		if not events.is_empty():
+			if events.pop_back():
+				landed = true
+				touch_tick = tick
+				gap_at_landing = gap
+				check(runner.position.y > 0. and runner.position.y < grade.rise, label + " missed slope")
+			else:
+				gap_at_launch = last
+		if landed and tick - touch_tick <= rate * .05:
+			recovery = maxf(recovery, absf(gap))
+		last = gap
+	check(recovery < .01, label + " lost contact after landing " + str(recovery))
+	if stop:
+		check(runner.motion < .05, label + " still moving")
+	else:
+		check(-turn * angle_difference(atan2(direction.x, direction.y), runner.rotation.y) > 1.2, label + " missed turn")
+	print("%s launch %.5f land %.5f low %.5f slip %.5f" % [label, gap_at_launch, gap_at_landing, low, drift])
+	check(absf(gap_at_launch) < .01 and absf(gap_at_landing) < .01 and low > -.002 and drift < .003, label + " bad support")
+	runner.free()
+
+
 func _running(profile: Dictionary, rate: int, variable := false) -> void:
 	var runner := ACTOR.new()
 	root.add_child(runner)
@@ -343,15 +436,7 @@ func _running(profile: Dictionary, rate: int, variable := false) -> void:
 	var launch_gap := 0.
 	var worst := 0.
 	var label := "%s %d Hz" % [profile.style, rate] + (" variable" if variable else "")
-	var soles := {}
-	for leg in runner.bones._legs:
-		var points := PackedVector3Array()
-		for i in leg.full_boot.get_surface_count():
-			for vertex in leg.full_boot.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
-				var local: Vector3 = vertex - leg.lower
-				if local.y <= -.075 and not points.has(local):
-					points.append(local)
-		soles[leg.foot] = points
+	var soles := _soles(runner)
 	var events := []
 	var next := rate
 	var jump_count := 0

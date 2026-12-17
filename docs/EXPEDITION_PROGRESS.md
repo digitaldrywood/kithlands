@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Turning and stopping midair
+
+[Compare Mira’s landing](proofs/expedition-hillside-osLtueWx/README.md). A jump now releases old foot anchors and takes the new heading into account before planting. The jump suite passed 288 slope cases and 384 straight running jumps. The headless stride suite also passed. The largest touchdown gap on the grades fell from 37.73 to 7.33 mm.
+
 ## December 16 · A foot on the ground before takeoff
 
 [Compare Kest’s push-off](proofs/expedition-takeoff-eJRHy4yI/README.md). The running jump now adjusts the last step before takeoff as well as the first step after landing. The largest prelaunch sole gap across 384 straight running jumps dropped from 100.46 to 7.26 mm. The headless stride and jump suites passed.
