@@ -56,14 +56,26 @@ func _run() -> void:
 	assert(marker.text == "" and marker.badge.visible)
 	var errand := {"speaker": "Kit", "status": "offer"}
 	marker.present(camera, site, "", false, areas, Rect2(), errand)
-	assert(marker.text == "!  Talk to Kit" and marker.offset.y > 0.)
+	assert(marker.text == "Talk to Kit" and marker.offset.y > 0.)
+	assert(marker.quest_mark.visible and marker.quest_mark.text == "!")
+	assert(marker.click_point().is_equal_approx(marker.quest_mark.global_position))
 	errand.status = "active"
 	marker.present(camera, site, "", true, [], Rect2(), errand)
-	assert(marker.text == "?  Tap to talk to Kit" and marker.offset.is_zero_approx())
+	assert(marker.text == "Kit  ·  In progress" and marker.offset.y > 0.)
+	assert(marker.quest_mark.visible and marker.quest_mark.text == "?")
 	var active_color := marker.modulate
 	errand.status = "ready"
 	marker.present(camera, site, "", false, [], Rect2(), errand)
-	assert(marker.text == "?  Talk to Kit" and marker.modulate != active_color)
+	assert(marker.text == "Talk to Kit" and marker.modulate != active_color)
+	assert(marker.quest_mark.visible and marker.quest_mark.text == "?")
+	camera.position.z = 20.
+	marker.present(camera, site, "", true, [], Rect2(), errand)
+	assert(marker.quest_mark.visible and marker.text.is_empty())
+	assert(marker.click_point().is_equal_approx(marker.quest_mark.global_position))
+	camera.position.z = 4.
+	errand.status = "done"
+	marker.present(camera, site, "", true, [], Rect2(), errand)
+	assert(not marker.quest_mark.visible and marker.text == "Tap to talk to Kit")
 	var opening := {"kind": "story", "prop": "treasure", "x": 0., "z": 0., "name": "Vials"}
 	var offer := {"speaker": opening.name, "status": "offer", "local": true}
 	marker.present(camera, opening, "", false, [], Rect2(), offer)

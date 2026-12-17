@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Starter quest markers
+
+Starter errands now use the same separate marker as other quest hosts. Offers show a gold exclamation point, work in progress a pale question mark, and returns a gold question mark. A completed errand has no quest symbol. The marker stays clickable when distance hides the caption.
+
+Compare the previous and updated signs in [desktop Chrome](proofs/expedition-starter-mark-1bYTh8Tr/desktop.webp) and [touch emulation](proofs/expedition-starter-mark-1bYTh8Tr/touch.webp). Each row shows the previous sign on the left. After accepting, a click on the question mark [reopened the active errand](proofs/expedition-starter-mark-1bYTh8Tr/reopened.webp) in both layouts.
+
+Passed `godot --headless --path godot --script "$PWD/scripts/field_sign_test.gd"`, `godot --headless --path godot --script "$PWD/scripts/field_quest_hosts_test.gd" -- "$PWD/shared"` and `node client/e2e/expedition-council.mjs 21258 alden --first-offer` with and without `--keyboard`. The host suite checks 13 additional hosts.
+
 ## December 17 · First quest acceptance
 
 The starter tutorial ends when a player accepts an errand, chooses a guide route or accepts work in the Vale. Browsing an offer or declining the guide keeps the tutorial available. Loading a save with an accepted quest or a chosen guide clears a stale tutorial flag.

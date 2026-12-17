@@ -225,6 +225,7 @@ func present(
 	camera: Camera3D, site: Dictionary, objective: String, touch: bool,
 	areas: Array[Rect2] = [], head := Rect2(), errand: Dictionary = {}
 ) -> void:
+	var previous_target := click_point()
 	if quest_mark:
 		quest_mark.hide()
 	var depth := -camera.to_local(position).z
@@ -240,7 +241,7 @@ func present(
 		return
 	var px := world_height / screen.size.y
 	var cursor := viewport.get_mouse_position()
-	var over := not touch and cursor.distance_to(camera.unproject_position(click_point())) < 28
+	var over := not touch and cursor.distance_to(camera.unproject_position(previous_target)) < 28
 	if not touch and not over:
 		var body := camera.unproject_position(position - Vector3.UP * 1.2)
 		over = cursor.distance_to(body) < 26
@@ -257,7 +258,7 @@ func present(
 		else:
 			caption = ("Tap to talk to " if touch else "Talk to ") + errand.speaker
 		pixel_size = px * (22. if touch else 18.) / font_size
-		if errand.get("local"):
+		if errand.get("local") or errand.status in ["offer", "active", "ready"]:
 			if not quest_mark:
 				quest_mark = QuestMark.new()
 				add_child(quest_mark)

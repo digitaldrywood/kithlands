@@ -130,6 +130,9 @@ async function run() {
     assert.equal(active.pinned, "detour_alden");
     await press("Escape");
     await shot("tracking");
+    const reopened = await open([710, 220]);
+    assert.equal(reopened.errand.status, "active");
+    await shot("reopened");
     assert.deepEqual(errors, []);
     console.log("PASS first offer", active.detour.work);
     return;
