@@ -769,6 +769,9 @@ func TestDetourHostConversation(t *testing.T) {
 					t.Fatalf("cargo on %s: got %q, want %q", action, v.Detour.Cargo, cargo)
 				}
 				want := map[string]string{"offer": p.Hook, "active": p.Active, "ready": p.Ready, "done": p.Finish}
+				if p.Bakery != nil && !old.load {
+					want["active"] = p.Bakery.Sites[0].Hint
+				}
 				if c.Clue == "" || c.Clue != want[status] || (c.Question == "") != (status == "ready" || status == "done") {
 					t.Fatalf("unexpected dialogue for %s: %+v", status, c)
 				}
@@ -1016,6 +1019,21 @@ func TestDetourBakery(t *testing.T) {
 		t.Fatal("accepted without work")
 	}
 	station := func(n int) fieldSite { return f.place(workID(id, n)) }
+	askKit := func(n int) {
+		t.Helper()
+		at := host.point
+		if n == 1 {
+			at.X += 1
+		}
+		f.warp(at)
+		f.visitDetour(host)
+		card := f.detourCard()
+		if card == nil || card.Clue != d.Detour.Bakery.Sites[n].Hint || card.Question != f.bakeryObjective(d, n) {
+			t.Fatalf("wrong bakery directions for station %d: %+v", n, card)
+		}
+	}
+	askKit(0)
+	askKit(1)
 	work := func(n int) {
 		t.Helper()
 		site := station(n)
@@ -1077,6 +1095,7 @@ func TestDetourBakery(t *testing.T) {
 	for i := range 7 {
 		work(i % 2)
 	}
+	askKit(2)
 	tracker(0, station(2).ID, "Grind flour", "Wheat 9 · Flour 0")
 	for flour := range 3 {
 		for field := range 2 {
@@ -1091,6 +1110,7 @@ func TestDetourBakery(t *testing.T) {
 		t.Fatal("reused wheat")
 	}
 	for delivered := range 3 {
+		askKit(3)
 		tracker(delivered, station(3).ID, "Bake bread", fmt.Sprintf("Wheat 0 · Flour %d", 3-delivered))
 		work(3)
 		if delivered == 1 {
@@ -1106,6 +1126,11 @@ func TestDetourBakery(t *testing.T) {
 		}
 		stop := f.place(stopID(id, delivered+1))
 		tracker(delivered, stop.ID, "Deliver to "+stop.Name, "")
+		f.warp(host.point)
+		f.visitDetour(host)
+		if card := f.detourCard(); card == nil || card.Clue != d.Detour.Active || card.Question != "Deliver to "+stop.Name {
+			t.Fatalf("wrong delivery directions: %+v", card)
+		}
 		f.warp(stop.point)
 		f.visitDetour(stop)
 		if f.trail(d).load || f.trail(d).count != delivered+1 {

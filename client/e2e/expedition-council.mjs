@@ -132,7 +132,28 @@ async function run() {
     await shot("tracking");
     const reopened = await open([710, 220]);
     assert.equal(reopened.errand.status, "active");
+    assert.match(reopened.clue, /sickle/);
     await shot("reopened");
+    if (keyboard) {
+      await press("Escape");
+      const bed = active.detour.destination;
+      const nearby = frame(
+        (f) => !f.path?.length && f.nearby?.some((s) => s.id === bed),
+      );
+      await page.mouse.click(455, 590);
+      await shot("approach-bed");
+      await nearby;
+      for (let count = 1; count <= 3; count++) {
+        const gathered = frame((f) => f.detour?.harvest?.[bed] === count);
+        await press("f");
+        if (count === 1) await shot("cutting");
+        const next = await gathered;
+        if (count === 3) {
+          assert.match(next.quests[0].objective, /Grind flour/);
+          await shot("mill");
+        }
+      }
+    }
     assert.deepEqual(errors, []);
     console.log("PASS first offer", active.detour.work);
     return;

@@ -653,10 +653,14 @@ func (f *fieldSession) detourCard() *councilCard {
 				reply("hint", "Ask for a hint")
 			}
 		case t.load:
+			if p.Bakery != nil {
+				c.Question = "Deliver to " + p.Stops[t.next].Name
+			}
 			c.Response += " • " + p.Carry
 		case p.Bakery != nil:
 			n, work := f.bakeryProgress(d)
 			c.Errand.Work = work
+			c.Clue = p.Bakery.Sites[n].Hint
 			c.Question = f.bakeryObjective(d, n)
 			c.Response += " • " + c.Errand.Work
 		case p.Spring != nil:

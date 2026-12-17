@@ -3,10 +3,10 @@
     "rewards":[{"slot":"hands","affix":"Fox"},{"slot":"feet","affix":"Oak"}],
     "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":22, "legacyGold":14, "level":1, "xp":24,
     "bakery":{"sheaves":3,"capacity":5,"sites":[
-      {"x":-5,"z":44,"name":"West wheat","model":"Wheat","action":"Cut wheat","seconds":1.2},
-      {"x":5,"z":45,"name":"East wheat","model":"Wheat","action":"Cut wheat","seconds":1.2},
-      {"x":-4,"z":38,"name":"Quay mill","model":"Bushel","action":"Grind flour","seconds":1.8},
-      {"x":4,"z":39,"name":"Bread oven","model":"Kettle","action":"Bake bread","seconds":2.4}
+      {"x":-5,"z":44,"name":"West wheat","model":"Wheat","action":"Cut wheat","hint":"“See the gold stalks west of my stall? Use my sickle there and stand still until you finish each cut. Three sheaves make one basket.”","seconds":1.2},
+      {"x":5,"z":45,"name":"East wheat","model":"Wheat","action":"Cut wheat","hint":"“Try the wheat east of my stall. Use my sickle and stand still for each cut. You’ll need three sheaves for a basket.”","seconds":1.2},
+      {"x":-4,"z":38,"name":"Quay mill","model":"Bushel","action":"Grind flour","hint":"“Take your wheat to the round millstone behind my stall. Grind three sheaves into a sack of flour, then take it to the oven.”","seconds":1.8},
+      {"x":4,"z":39,"name":"Bread oven","model":"Kettle","action":"Bake bread","hint":"“The brick oven is hot. Bake a sack of flour into a basket of loaves and take it to any island still waiting for bread.”","seconds":2.4}
     ]},
     "hook":"“The flood took our flour. I’ve got grain on both sides of the quay and three hungry islands. Will you bake for us?”",
     "active":"“Watch the shutters across the water. I’ve told each family to open theirs when the bread arrives.”",

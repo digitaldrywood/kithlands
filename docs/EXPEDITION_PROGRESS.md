@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Kit’s bakery directions
+
+Ask Kit about an active bread delivery and the answer now follows your work. Kit points to an available wheat bed, explains the mill or oven, then names the next waiting island when you have bread. The shutters dialogue appears while carrying a basket. The three deliveries can still be made in any order.
+
+Headless Chrome checked [Kit’s directions](proofs/expedition-sickle-TH8IzIV7/reopened.webp) and [touch layout](proofs/expedition-sickle-TH8IzIV7/touch.webp). On desktop the player walked to the wheat, used F for [three cuts](proofs/expedition-sickle-TH8IzIV7/cutting.webp) and saw the tracker [switch to the mill](proofs/expedition-sickle-TH8IzIV7/mill.webp). This run used a new founder placed beside Kit.
+
+Passed `make validate-data`, `godot --headless --path godot --script "$PWD/scripts/field_quay_test.gd"` and `node client/e2e/expedition-council.mjs 21259 alden --first-offer` with and without `--keyboard`. From server, `go test ./cmd/mill_preview -run '^Test(Detour|FirstQuestOrientation)' -v -count=1` passed 17 top-level tests, including checks at both wheat beds, the mill, the oven and each delivery after loading a basket.
+
 ## December 17 · Starter quest markers
 
 Starter errands now use the same separate marker as other quest hosts. Offers show a gold exclamation point, work in progress a pale question mark, and returns a gold question mark. A completed errand has no quest symbol. The marker stays clickable when distance hides the caption.

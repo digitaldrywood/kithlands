@@ -23,9 +23,9 @@ type detourStop struct {
 }
 type bakerySite struct {
 	point
-	Remaining           int `json:"-"`
-	Name, Model, Action string
-	Seconds             float64
+	Remaining                 int `json:"-"`
+	Name, Model, Action, Hint string
+	Seconds                   float64
 }
 type bakeryPlan struct {
 	Sheaves, Capacity int
@@ -130,7 +130,7 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 			return nil, fmt.Errorf("invalid bakery for %s", d.ID)
 		}
 		for n, site := range b.Sites {
-			if site.Action == "" || site.Model == "" || site.Name == "" || site.Seconds <= 0 || math.Abs(site.X-p.Stops[0].X) > 7 || math.Abs(site.Z-p.Stops[0].Z) > 6 {
+			if site.Action == "" || site.Hint == "" || site.Model == "" || site.Name == "" || site.Seconds <= 0 || math.Abs(site.X-p.Stops[0].X) > 7 || math.Abs(site.Z-p.Stops[0].Z) > 6 {
 				return nil, fmt.Errorf("invalid bakery site %d for %s", n, d.ID)
 			}
 			s, _ := json.Marshal(map[string]any{"id": workID(d.ID, n), "name": site.Name, "story": d.ID, "kind": "detour_work", "prop": site.Model, "model": site.Model, "index": n, "x": center.X + site.X, "z": site.Z})
