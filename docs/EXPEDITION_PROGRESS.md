@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Wolf animation cost
+
+Against build 21209, reusing paw contact data cut median offscreen update time from 15.27 to 11.39 microseconds while moving and from 8.93 to 2.58 while idle. Visible walking went from 30.60 to 26.33. These are headless simulation timings per wolf. Run `godot --headless --path godot --script "$PWD/scripts/field_patrol_test.gd" -- "$PWD/shared/field_wilderness.json" --timing` to repeat. All 8,760 sampled transforms had the same combined hash across versions. All 1,645 patrol comparisons passed. Build 21210 decoded 46 scenes and passed the browser Vesper fight with counter and result frames inspected.
+
 ## December 17 · Paws on reentry
 
 A wolf walking behind the camera used to forget where it planted its paws. Keeping those contact positions current fixed 62 mismatches in the original 945 comparisons, including the first frames of collapse. The expanded test adds a stop and reversal with alternating 30, 120 and 60 Hz samples and eight regional forms. It also checks that the offscreen front limb keeps its mesh transform until the camera returns.

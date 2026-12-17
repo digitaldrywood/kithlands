@@ -11,6 +11,8 @@ var camera := Camera3D.new()
 var stage := SubViewport.new()
 var failures := 0
 var comparisons := 0
+var poses := HashingContext.new()
+var samples := 0
 var out := OS.get_environment("STUDIO_OUT")
 
 
@@ -36,11 +38,12 @@ func _run() -> void:
 		DirAccess.make_dir_recursive_absolute(out)
 		camera.fov = 16.
 		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+	poses.start(HashingContext.HASH_SHA256)
 	for kind in KINDS:
 		await _route(kind)
 	await _route("wolf", "", true)
 	var args := OS.get_cmdline_user_args()
-	if args.size():
+	if args.size() and args[0] != "--timing":
 		var roads: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
 		var forms := 0
 		for region in roads.regions:
@@ -48,8 +51,35 @@ func _run() -> void:
 				await _route(target.kind, target.livery)
 				forms += 1
 		_check(forms == 8, "Expected eight regional forms")
+	print("Wolf transforms ", samples, " SHA256 ", poses.finish().hex_encode())
+	if args.has("--timing"):
+		for moving in [false, true]:
+			for deferred in [true, false]:
+				_timing(moving, deferred)
 	print("Patrol re-entry checks ", comparisons, " mesh comparisons, ", failures, " failures")
 	quit(int(failures > 0))
+
+
+func _timing(moving: bool, deferred: bool) -> void:
+	var actor := Actor.new()
+	stage.add_child(actor)
+	actor.spawn({"id": "hunt", "kind": "wolf", "x": 0., "z": 0.}, true)
+	actor.set_process(false)
+	actor.rotation.y = 0.
+	actor.motion = .8 if moving else 0.
+	var travel := Vector3.BACK * .025 if moving else Vector3.ZERO
+	var times := PackedFloat64Array()
+	for batch in 8:
+		var start := Time.get_ticks_usec()
+		for i in 3000:
+			actor.position += travel
+			actor.phase += STEP
+			actor._creature.advance(actor, travel, STEP, 0., 0., deferred)
+		if batch > 0:
+			times.append((Time.get_ticks_usec() - start) / 3000.)
+	times.sort()
+	print("Moving ", moving, " deferred ", deferred, " median us ", times[3])
+	actor.free()
 
 
 func _route(kind: String, livery := "", braking := false) -> void:
@@ -106,6 +136,10 @@ func _route(kind: String, livery := "", braking := false) -> void:
 		var before := paw.transform if paw else Transform3D.IDENTITY
 		for a in [actor, reference]:
 			a._process(delta)
+		if paw:
+			for part: Node3D in reference.rig.find_children("*", "MeshInstance3D", true, false):
+				poses.update(var_to_bytes(part.global_transform))
+				samples += 1
 		if paw and actor._deferred_pose:
 			_check(before.is_equal_approx(paw.transform), "Offscreen paw updated its mesh")
 		_check(actor.position.is_equal_approx(reference.position), kind + " lost position")

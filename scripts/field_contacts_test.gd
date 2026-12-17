@@ -268,12 +268,12 @@ func _enemy_contacts() -> void:
 					peak = maxf(peak, absf(angle_difference(heading, enemy.rotation.y)) * rate)
 					if kind == "wolf" and enemy.attack == 1.:
 						var gait = enemy._creature
-						for joint in gait._tracks:
-							var mark: Dictionary = gait._tracks[joint]
+						for mark in gait._tracks:
+							var joint: Node3D = mark.joint
 							if mark.released:
 								previous.erase(joint)
 								continue
-							var pad: Node3D = gait._pads[joint]
+							var pad: Node3D = mark.pad
 							if previous.has(joint):
 								slip = maxf(slip, pad.global_position.distance_to(previous[joint]))
 								samples += 1

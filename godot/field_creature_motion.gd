@@ -19,7 +19,8 @@ var _parts := {}
 var _opening := 0.
 var _last_hit := 0.
 var _pads := {}
-var _tracks := {}
+var _tracks: Array[PawTrack] = []
+var _tracking := false
 var _paw_heading := 0.
 const PIVOT_ARC := .88
 var _pivot := 0.
@@ -38,6 +39,37 @@ var _loosened := {}
 var _vanish: ShaderMaterial
 var _surfaces := {}
 var _footprint: FOOTPRINT
+
+
+class PawTrack:
+	var joint: Node3D
+	var pad: Node3D
+	var phase: float
+	var anchor: Vector3
+	var chest: Vector3
+	var base: Vector3
+	var side: float
+	var direction: float
+	var last: Vector3
+	var at: Vector3
+	var stop := Vector3.INF
+	var offset := Vector3.ZERO
+	var released := true
+	var heading := 0.
+	var yaw := 0.
+	var turn := 0.
+	var lift := 0.
+	var curl := 0.
+
+	func _init(part: Node3D, foot: Node3D, cycle: float) -> void:
+		joint = part
+		pad = foot
+		phase = cycle
+		anchor = foot.position
+		chest = (part.get_parent() as Node3D).position
+		base = chest + part.position + anchor
+		side = signf(part.position.x)
+		direction = signf(part.position.z)
 
 
 func drop_stone() -> Vector3:
@@ -103,11 +135,13 @@ func bind(body: Node3D) -> void:
 					if part.name in [&"Chin", &"ElbowL", &"ElbowR"]:
 						_parts[str(part.name)] = part
 		if _parts.has("Snout"):
-			for key in ["ForeL", "ForeR", "HindL", "HindR"]:
+			var phases := {"HindL": .5 - .069, "HindR": -.069, "ForeL": 0., "ForeR": .5}
+			for key in phases:
 				var joint: Node3D = _parts[key]
 				var pad := joint.get_node_or_null(key + "Pad") as Node3D
 				if pad:
 					_pads[joint] = pad
+					_tracks.append(PawTrack.new(joint, pad, phases[key]))
 			for part in _parts.Snout.get_children():
 				if part.name in [&"Jaw", &"PinnaL", &"PinnaR"]:
 					_parts[str(part.name)] = part
@@ -139,7 +173,7 @@ func advance(
 		var was_turning := _pivot * signf(turn) > .04
 		_pivot = signf(turn) * smoothstep(.45, 3., absf(turn) / maxf(dt, .001)) * (1. - smoothstep(.05, .65, motion))
 		if absf(_pivot) > .9 and not was_turning and motion < .04:
-			_tracks.clear()
+			_tracking = false
 			_cycle = 0.
 		step = maxf(step, absf(turn) * absf(_pivot) / PIVOT_ARC)
 		motion = maxf(motion, absf(_pivot))
@@ -459,20 +493,21 @@ func _wolf_step(
 	reach: float, contact: float, rise: float, defer_pose: bool
 ) -> void:
 	var yaw := angle_difference(_paw_heading, actor.rotation.y) / maxf(dt, .001)
-	_turn_rate = lerpf(_turn_rate, clampf(yaw, -2., 2.) if not _tracks.is_empty() else 0., 1. - exp(-dt * 13.))
+	_turn_rate = lerpf(_turn_rate, clampf(yaw, -2., 2.) if _tracking else 0., 1. - exp(-dt * 13.))
 	_paw_heading = actor.rotation.y
 	_paw_step = lerpf(7.4, 9.6, absf(_pivot)) * dt * actor._rest_scale.y
 	_paw_inverse = _frame.affine_inverse()
-	if distance > .0001 or absf(_pivot) > .04 or absf(_plant) > .001 or _tracks.is_empty():
+	if distance > .0001 or absf(_pivot) > .04 or absf(_plant) > .001 or not _tracking:
 		_braking = 0.
 	else:
 		_braking += dt
 	if motion < .0001 or (motion < .04 and _braking == 0.):
-		_tracks.clear()
-	_paw(_parts.HindL, .5 - .069, reach, contact, rise, motion, .69, defer_pose)
-	_paw(_parts.HindR, -.069, reach, contact, rise, motion, .69, defer_pose)
-	_paw(_parts.ForeL, 0., reach, contact, rise, motion, .69, defer_pose)
-	_paw(_parts.ForeR, .5, reach, contact, rise, motion, .69, defer_pose)
+		_tracking = false
+		if defer_pose:
+			return
+	for mark in _tracks:
+		_paw(mark.joint, mark.phase, reach, contact, rise, motion, .69, defer_pose, mark)
+	_tracking = motion >= .04 or (_tracking and _braking > 0.)
 
 
 func _paw(
@@ -483,17 +518,18 @@ func _paw(
 	rise: float,
 	motion: float,
 	height: float,
-	defer_pose := false
+	defer_pose := false,
+	mark: PawTrack = null
 ) -> void:
-	if _pivot * part.position.x * part.position.z > 0.:
+	if mark and _pivot * mark.side * mark.direction > 0.:
 		contact = lerpf(contact, .43, absf(_pivot))
 	var t := fposmod(_cycle + offset, 1.)
 	var swing := clampf((t - contact) / (1. - contact), 0., 1.)
 	var travel := (.5 - minf(t / contact, 1.) + smoothstep(0., 1., swing)) * reach * motion
 	var lift := sin(PI * swing) * sin(PI * swing) * motion * (.062 + .066 * _running)
-	var pad: Node3D = _pads.get(part)
-	var anchor := pad.position if pad else Vector3.DOWN * height
-	var back := part.position.z < 0. and pad != null
+	var pad: Node3D = mark.pad if mark else null
+	var anchor := mark.anchor if mark else Vector3.DOWN * height
+	var back := mark != null and mark.direction < 0.
 	var brace := _plant * (1. if back or not pad else .29)
 	if pad:
 		lift += .06 * sin(PI * clampf(_plant / .28, 0., 1.)) if not back else 0.
@@ -508,25 +544,23 @@ func _paw(
 		var arc := Vector3.UP.cross(part.position + anchor) * signf(_pivot)
 		stride = stride.lerp(arc * (travel * contact * PIVOT_ARC / reach), absf(_pivot))
 	var shift := Vector3(stride.x, -rise + lift, stride.z - brace)
-	var body := part.get_parent() as Node3D
-	if _knees.has(part):
+	if not mark:
 		var roll := .39 * sin(TAU * swing) * motion * sin(PI * swing)
 		if part == _parts.ForeR:
 			roll += .35 * clampf(_plant / .19, 0., 1.)
-		_boot(body, part, shift, roll)
+		_boot(part.get_parent() as Node3D, part, shift, roll)
 		return
 	var yaw := 0.
 	var curl := lerpf(.66, .18, absf(_pivot)) * sin(TAU * swing) * motion * sin(PI * swing)
 	if pad:
 		shift.y += maxf(0., .094 * (cos(curl) - 1.) + .105 * sin(curl) - lift)
-	if pad and _braking > 0. and _tracks.has(part):
-		var mark: Dictionary = _tracks[part]
-		if not mark.has("stop"):
+	if _braking > 0. and _tracking:
+		if not mark.stop.is_finite():
 			mark.stop = mark.last
 			mark.released = true
 			mark.offset = Vector3.ZERO
 			mark.yaw = 0.
-		var remaining: Vector3 = _paw_inverse * mark.stop - body.position - part.position - anchor
+		var remaining: Vector3 = _paw_inverse * mark.stop - mark.chest - part.position - anchor
 		remaining.y = 0.
 		var first_pair := fposmod(_cycle - .0345, 1.) >= .5
 		var early := first_pair == (offset <= 0.)
@@ -536,18 +570,20 @@ func _paw(
 		shift.y = -rise + mark.lift * weight + .083 * sin(PI * u) * smoothstep(0., .048, remaining.length())
 		curl = mark.curl * weight
 		yaw = mark.turn * weight
-		mark.last = _frame * (body.position + part.position + anchor + shift)
+		mark.last = _frame * (mark.base + shift)
 	elif pad and motion >= .04:
-		var side := signf(part.position.x)
-		var inside := _turn_rate * side * signf(part.position.z)
+		var side := mark.side
+		var inside := _turn_rate * side * mark.direction
 		var spread := lerpf(minf(.18, .24 * maxf(0., inside)), .043, absf(_pivot)) * motion
 		shift.x += side * spread * (smoothstep(.06, .86, swing) if swing > 0. else 1.)
-		var point := body.position + part.position + anchor + shift + Vector3.BACK * _plant
+		var point := mark.base + shift + Vector3.BACK * _plant
 		var world := _frame * point
-		if not _tracks.has(part):
-			_tracks[part] = {"last": world, "released": true, "offset": Vector3.ZERO, "yaw": 0.}
-		var mark: Dictionary = _tracks[part]
-		mark.erase("stop")
+		if not _tracking:
+			mark.last = world
+			mark.offset = Vector3.ZERO
+			mark.yaw = 0.
+			mark.released = true
+		mark.stop = Vector3.INF
 		var planting: bool = swing <= 0. and mark.released
 		if swing <= 0.:
 			if planting:
@@ -580,7 +616,8 @@ func _paw(
 		mark.turn = yaw
 	if defer_pose:
 		return
-	shift.y += _grade(body.position + part.position + anchor + shift)
+	var body := part.get_parent() as Node3D
+	shift.y += _grade(mark.base + shift)
 	var goal := anchor + shift
 	var local := body.basis.inverse() * (goal + part.position) - part.position
 	# Only the long axis stretches. Preserve the fixed pad offset on Z.
@@ -633,7 +670,7 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
-	_tracks.clear()
+	_tracking = false
 	_braking = 0.
 	_recede = 0.
 	for node in _surfaces:
