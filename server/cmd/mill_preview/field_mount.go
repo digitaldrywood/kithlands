@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 )
 
 type mountOffer struct {
@@ -112,6 +113,20 @@ func (f *fieldSession) mountCard(vendor string, combat bool) *mountCard {
 		card.BuyBlocked = fmt.Sprintf("Need %d more gold.", m.Cost-f.Gold)
 	}
 	return card
+}
+
+func (f *fieldSession) mountedAction(action string) bool {
+	verb, _, hasArgument := strings.Cut(action, ":")
+	if !hasArgument {
+		return action == ""
+	}
+	switch verb {
+	case "use", "approach-loot", "loot", "talk", "quest":
+		return true
+	case "reply":
+		return f.meeting.host != ""
+	}
+	return false
 }
 
 func (f *fieldSession) mountAction(request string) {

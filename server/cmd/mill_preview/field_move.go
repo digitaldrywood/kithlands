@@ -263,7 +263,9 @@ func (f *fieldSession) interact() {
 		}
 		f.path = nil
 		f.pending = ""
-		f.rider = ""
+		if f.rider != "" && site.Kind != "npc" && !(site.Kind == "wild" && f.questHosts()[site.ID] != "") {
+			f.rider = ""
+		}
 		if site.Kind == "search" {
 			f.Progress.Message = site.Name + " • Search the surrounding area."
 			return

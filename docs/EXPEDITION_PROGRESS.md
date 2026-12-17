@@ -1,12 +1,18 @@
 # Expedition production ledger
 
+## December 17 · Talking from the saddle
+
+The first server reproduction dismounted Alden on use:warden. Riding now continues through conversations with Vale NPCs and wilderness quest hosts, topic changes, acceptance, reward collection and tracking a follow-up. The normal range, combat and riding area checks still apply. The server tests include all district hunt hosts. The mount suite and TestValeConversation passed, along with go vet and make balance-sim.
+
+In headless Chrome, run node client/e2e/expedition-council.mjs 21197 alden --mounted --keyboard against a regular export on that port. The isolated save starts beside Warden Elin with a Riverfolk Bay already owned. The test uses F4, clicks Elin, dismisses her offer, dismounts and reopens it with F. It mounts again and clicks Accept quest. [Elin looks up at the rider and levels her head when he dismounts](proofs/expedition-saddle-4pYhcMnk/elin.webp). [The quest changes to In progress while Alden stays mounted](proofs/expedition-saddle-4pYhcMnk/accepted.webp). Both captures show the previous field prompts.
+
 ## December 17 · Eye contact
 
 A resident speaking to the party now follows the current leader’s face. The eyes lead and recenter as the head turns. The neck compensates for the resident’s proportions, including Brin’s shorter build. Ending dialogue or entering combat releases the gaze. This applies to world characters linked to a conversation. The portrait keeps its own animation and motion preference.
 
 [Measurements](proofs/expedition-listeners-iwaYL2FY/gaze.csv) from field_civic_test.gd cover nine ancestries, six roles and 30, 60 and 120 Hz. The visitor stood 2 metres ahead and 0.8 metres to the side. The target moved from 1.25 metres above the resident’s eyes to 0.65 metres below while the camera target stayed on the other side. The largest head direction error at the ends of those two holds was 0.0612 radians (3.5 degrees). The highest measured pitch speed during tracking was 3.6 radians per second. The eye column records the peak blend weight. Field dialogue tests raised a hero rig by 1.25 metres and checked that the speaker looked up, then stopped tracking on combat or farewell.
 
-For the browser study, export with FIELD_PROFILE=1 and run expedition-benchmark.mjs with FIELD_CONVERSATION=1. The controlled visitor changes height at frames 0 and 40. Read the [Glasshouse Hollow](proofs/expedition-listeners-iwaYL2FY/fenn.webp) and [Ashfall Orchard](proofs/expedition-listeners-iwaYL2FY/rook.webp) stills from left to right, ten simulation ticks apart. Inspected both sequences and [the two regions with and without the HUD](proofs/expedition-listeners-iwaYL2FY/regions.webp). These are scripted poses. On regular build 21196, expedition-council.mjs --homecoming reopened the Rook reward with a mouse and the Fenn reward with touch emulation. These object interactions check the dialogue fallback. Native visual review and ordinary play with an actual mount remain open.
+For the browser study, export with FIELD_PROFILE=1 and run expedition-benchmark.mjs with FIELD_CONVERSATION=1. The controlled visitor changes height at frames 0 and 40. Read the [Glasshouse Hollow](proofs/expedition-listeners-iwaYL2FY/fenn.webp) and [Ashfall Orchard](proofs/expedition-listeners-iwaYL2FY/rook.webp) stills from left to right, ten simulation ticks apart. Inspected both sequences and [the two regions with and without the HUD](proofs/expedition-listeners-iwaYL2FY/regions.webp). These are scripted poses. On regular build 21196, expedition-council.mjs --homecoming reopened the Rook reward with a mouse and the Fenn reward with touch emulation. These object interactions check the dialogue fallback. The mounted check above covers Alden in the Vale. Native visual review remains open.
 
 ## December 17 · Quest captions
 

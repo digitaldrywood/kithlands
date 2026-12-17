@@ -14,6 +14,7 @@ const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
+const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
 const visit = process.argv.includes("--visit");
 const approach = process.argv.includes("--approach");
@@ -28,6 +29,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_HERO: hero,
+    KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
@@ -105,6 +107,46 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (mounted) {
+    const first = await frame((f) => f.mount?.owned);
+    const visitor = first.party[first.leader];
+    assert(first.nearby.some((o) => o.id === "warden"));
+    await press("z");
+    await page.mouse.move(820, 350);
+    await page.mouse.down();
+    await page.mouse.move(700, 276, { steps: 10 });
+    await page.mouse.up();
+    for (const riding of [true, false]) {
+      const mode = riding ? "mounted" : "standing";
+      const changed = frame((f) => f.mount?.riding === riding);
+      await press("F4");
+      await changed;
+      await shot(mode);
+      const offer = await open(riding && [901, 390]);
+      assert.equal(offer.selected, "letter");
+      await shot(mode + "-talk");
+      const current = await frame((f) => f.council?.selected === "letter");
+      assert.equal(current.mount.riding, riding);
+      assert.equal(current.party[current.leader].x, visitor.x);
+      assert.equal(current.party[current.leader].z, visitor.z);
+      await press("Escape");
+      await shot(mode + "-closed");
+      assert.equal((await frame((f) => f.mount)).mount.riding, riding);
+    }
+    await press("F4");
+    await frame((f) => f.mount?.riding);
+    await open();
+    await page.waitForTimeout(550);
+    const accepted = frame((f) => f.council?.errand?.status === "active");
+    await page.mouse.click(151, 625);
+    const progress = await accepted;
+    assert(progress.mount.riding);
+    assert.equal(progress.council.selected, "letter");
+    await shot("mounted-accepted");
+    assert.deepEqual(errors, []);
+    console.log("PASS mounted conversation");
+    return;
+  }
   await press("Space");
   await shot("arrival");
   if (homecoming) {

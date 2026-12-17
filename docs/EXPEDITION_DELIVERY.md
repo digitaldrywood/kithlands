@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Talking from the saddle
+
+Once you own a mount, press F4 in the Vale. Ride up to Warden Elin and click her or press F. You can switch topics, accept a quest and collect a reward without dismounting. Combat, gathering, looting and shopping still put you on foot.
+
 ## December 17 · Reef glass
 
 At Glasshouse Hollow, turn the camera as you approach the [glass dome](proofs/expedition-glass-3YsmQ2Vb/glasshouse-roof.webp). Watch the highlights move across the panels between the bronze ribs. The [Dispensary windows](proofs/expedition-glass-3YsmQ2Vb/dispensary-entry.webp) use the same finish.

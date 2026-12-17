@@ -265,6 +265,61 @@ func TestMountMovement(t *testing.T) {
 	}
 }
 
+func mountedVisitor(t *testing.T) *fieldSession {
+	t.Helper()
+	f := fresh(t)
+	f.questItem("mount:"+f.Lineup[f.Leader], 1)
+	f.warp(f.place("warden").point.add(point{-1.62, .73}))
+	return f
+}
+
+func TestMountConversation(t *testing.T) {
+	f := mountedVisitor(t)
+	start := f.anchor()
+	for _, action := range []string{"mount:ride:" + f.Lineup[f.Leader], "use:warden", "reply:topic:soup", "talk:letter", "reply:accept:letter"} {
+		v := pulse(f, fieldCommand{Action: action})
+		if v.Mount == nil || !v.Mount.Riding || f.anchor() != start {
+			t.Fatalf("%s moved or dismounted visitor at %v: %+v", action, f.anchor(), v.Mount)
+		}
+		if action == "use:warden" && (v.Council == nil || v.Council.Selected != "letter") {
+			t.Fatal("missing mounted offer", v.Message)
+		}
+		if action == "reply:topic:soup" && (v.Council == nil || v.Council.Selected != "soup") {
+			t.Fatal("cannot switch topics")
+		}
+	}
+	if f.Marks["accepted:letter"] == 0 {
+		t.Fatal("missing accepted quest")
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	for _, action := range []string{"use:warden", "reply:complete:letter", "reply:track:watch"} {
+		if v := pulse(f, fieldCommand{Action: action}); !v.Mount.Riding || f.anchor() != start {
+			t.Fatal("dismounted at turn-in", action, v.Message)
+		}
+	}
+	if !f.done("letter") || f.Pinned != "watch" {
+		t.Fatal("missing reward or follow-up")
+	}
+}
+
+func TestMountHuntHosts(t *testing.T) {
+	f := mountedVisitor(t)
+	for _, district := range f.wild.Regions {
+		host := district.Hunt.Host
+		f.warp(f.place(host).point)
+		for _, action := range []string{"mount:ride:" + f.Lineup[f.Leader], "use:" + host, "reply:accept:" + host} {
+			v := pulse(f, fieldCommand{Action: action})
+			if !v.Mount.Riding {
+				t.Fatal(host, action, v.Message)
+			}
+		}
+		if f.Marks[host] == 0 {
+			t.Fatal("missing hunt", host)
+		}
+	}
+}
+
 func TestMountDismount(t *testing.T) {
 	for _, tc := range []string{"aggro", "attack", "merchant", "gather", "fall", "warp", "loot"} {
 		t.Run(tc, func(t *testing.T) {

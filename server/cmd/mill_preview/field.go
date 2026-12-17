@@ -526,8 +526,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if request, ok := strings.CutPrefix(c.Action, "mount:"); ok {
 		f.mountAction(request)
 		c.Action = ""
-	} else if c.Action != "" && !strings.HasPrefix(c.Action, "use:") &&
-		!strings.HasPrefix(c.Action, "approach-loot:") && !strings.HasPrefix(c.Action, "loot:") {
+	} else if f.rider != "" && !f.mountedAction(c.Action) {
 		f.rider = ""
 	}
 	if id, ok := strings.CutPrefix(c.Action, "quest:"); ok {
