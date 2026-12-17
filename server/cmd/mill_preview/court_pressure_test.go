@@ -54,7 +54,7 @@ func eachDefaultTrio(t *testing.T, run func(*testing.T, [3]string)) {
 func arriveAtCourt(t *testing.T, team [3]string, seed int64) *pilgrimage {
 	f, path := pilgrimWorld(t, seed, team[tank])
 	p := &pilgrimage{
-		campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
+		campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true},
 		profiles: true, path: path,
 	}
 	p.turn("guide:seen")
