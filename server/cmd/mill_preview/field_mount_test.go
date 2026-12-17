@@ -168,6 +168,72 @@ func TestMountOwnershipFollowsRider(t *testing.T) {
 	}
 }
 
+func TestMountHouseClearance(t *testing.T) {
+	f := mountCompany(t)
+	f.Foes = nil
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	ride := fieldCommand{Action: "mount:ride:alden"}
+	off := fieldCommand{Action: "mount:off"}
+	f.warp(point{-36.9, 7.32})
+	wall := point{-38.983, 7.32}
+	f.path = f.groundRoute(wall)
+	if len(f.path) == 0 || f.path[len(f.path)-1] != wall {
+		t.Fatal("walking approach blocked", f.path)
+	}
+	if !pulse(f, ride).Mount.Riding {
+		t.Fatal("cannot mount on approach")
+	}
+	for range 10 {
+		pulse(f, fieldCommand{})
+	}
+	if math.Abs(f.anchor().X-(-37.035)) > 1e-6 {
+		t.Fatal("mounted route did not stop at the lodge boundary", f.anchor())
+	}
+	pulse(f, off)
+	if !pulse(f, ride).Mount.Riding {
+		t.Fatal("cannot remount on the boundary")
+	}
+	pulse(f, fieldCommand{DX: -1})
+	if f.anchor().X < -37.035-1e-6 {
+		t.Fatal("stepped through wall clearance", f.anchor())
+	}
+	pulse(f, off)
+	f.warp(wall)
+	if m := pulse(f, ride).Mount; m.Riding || m.RideBlocked == "" {
+		t.Fatal("mounted against the lodge", m)
+	}
+}
+
+func TestMountVillageRoutes(t *testing.T) {
+	f := mountCompany(t)
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	if !pulse(f, fieldCommand{Action: "mount:ride:alden"}).Mount.Riding {
+		t.Fatal("mount at market")
+	}
+	if len(f.rideWalls) != 10 {
+		t.Fatal("unexpected building count", len(f.rideWalls))
+	}
+	lane := point{-36.6, -8.5}
+	foot, _ := f.mesh.project(lane)
+	mounted, _ := f.travelMesh().project(lane)
+	if foot != lane || mounted == lane {
+		t.Fatal("inn lane should only fit a pedestrian", foot, mounted)
+	}
+	for _, id := range []string{"inn", "smith", "distillery", "hearth", "apple", "farm", "farmer", "herbbed", "orchard"} {
+		site := f.place(id)
+		at := f.anchor()
+		for _, next := range f.siteRoute(site) {
+			if !f.travelMesh().clear(at, next) {
+				t.Fatalf("%s crosses a wall from %v to %v", id, at, next)
+			}
+			at = next
+		}
+		if at.dist(site.point) > 1.9 || !f.mesh.clear(at, site.point) {
+			t.Errorf("%s unreachable at %v, distance %.3f", id, at, at.dist(site.point))
+		}
+	}
+}
+
 func TestMountMovement(t *testing.T) {
 	f := mountCompany(t)
 	pulse(f, fieldCommand{Action: "mount:buy:alden"})
@@ -437,7 +503,37 @@ func TestMountCatalog(t *testing.T) {
 			if v := pulse(f, fieldCommand{Action: "mount:ride:" + id}); !v.Mount.Riding || v.Mount.Model != offer.Model || v.Mount.Hero != id {
 				t.Fatal("incorrect mount", v.Mount)
 			}
+			if !pulse(f, fieldCommand{Action: "use:inn"}).Mount.Riding {
+				t.Fatal("dismounted before reaching the inn")
+			}
+			waitFor(t, f, func() bool { return f.pending == "" })
+			if f.rider != "" || !f.near(f.place("inn")) {
+				t.Fatal("failed to ride to the inn", f.anchor(), f.Progress.Message)
+			}
 		})
+	}
+}
+
+func TestMountLootInNarrowLane(t *testing.T) {
+	f := mountCompany(t)
+	f.Foes = nil
+	f.AutoLoot = true
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	pulse(f, fieldCommand{Action: "mount:ride:alden"})
+	lane := point{-36.6, -8.5}
+	id := f.drop(lootPile{point: lane, Gold: 7})
+	gold := f.Gold
+	if !pulse(f, fieldCommand{}).Mount.Riding || f.Gold != gold {
+		t.Fatal("unrequested loot or dismount")
+	}
+	pulse(f, fieldCommand{Action: "approach-loot:" + id})
+	waitFor(t, f, func() bool { return len(f.path) == 0 })
+	if f.rider != "" || !f.inReach(lane) || f.Gold != gold {
+		t.Fatal("failed to approach the pile on foot", f.anchor(), f.rider)
+	}
+	v := pulse(f, fieldCommand{Action: "loot:" + id + ":all"})
+	if f.Gold != gold+7 || len(v.LootReceipt) == 0 {
+		t.Fatal("missing payout or receipt")
 	}
 }
 

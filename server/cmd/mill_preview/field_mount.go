@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"slices"
 )
 
@@ -34,6 +35,31 @@ func (f *fieldSession) checkMounts() error {
 	return nil
 }
 
+func (f *fieldSession) ridingClearance() {
+	const turnRadius = 2.25
+	const trim = .45
+	for _, building := range f.world.Decor {
+		wall := building.fieldRect
+		if wall.W > 0 && wall.D > 0 {
+			extra := max(0, building.Porch-trim)
+			wall.W += 2 * (turnRadius + trim)
+			wall.D += 2*(turnRadius+trim) + extra
+			wall.Z += extra / 2
+			f.rideWalls = append(f.rideWalls, wall)
+		}
+	}
+}
+
+func (f *fieldSession) travelMesh() navMesh {
+	if f.rider == "" {
+		return f.mesh
+	}
+	if f.rideMesh == nil {
+		f.rideMesh = makeMesh(f.world.Areas, append(slices.Clone(f.world.Blocks), f.rideWalls...))
+	}
+	return f.rideMesh
+}
+
 func (f *fieldSession) ridingGround() bool {
 	if f.Home != nil || f.Visiting != "" || f.Contract != nil || f.Rescue.Active || f.Replay != nil {
 		return false
@@ -62,6 +88,12 @@ func (f *fieldSession) mountCard(vendor string, combat bool) *mountCard {
 	}
 	card.BuyBlocked, card.RideBlocked = blocked, blocked
 	if card.Owned {
+		if blocked == "" && !card.Riding && slices.ContainsFunc(f.rideWalls, func(wall fieldRect) bool {
+			p := f.anchor()
+			return math.Abs(p.X-wall.X) < wall.W/2-1e-7 && math.Abs(p.Z-wall.Z) < wall.D/2-1e-7
+		}) {
+			card.RideBlocked = "Move away from the building to mount."
+		}
 		card.BuyBlocked = "Already owned."
 		return card
 	}
@@ -107,6 +139,7 @@ func (f *fieldSession) mountAction(request string) {
 				return
 			}
 			f.rider = card.Hero
+			f.resumeMarch()
 			f.Progress.Message = "Riding " + card.Name + "."
 			return
 		}

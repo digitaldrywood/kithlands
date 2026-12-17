@@ -10,7 +10,7 @@ func (f *fieldSession) resumeMarch() {
 		f.gatherCast = fieldCast{}
 		f.path = f.siteRoute(f.place(f.pending))
 	} else if len(f.path) > 0 {
-		f.path = f.mesh.route(f.anchor(), f.path[len(f.path)-1])
+		f.path = f.travelMesh().route(f.anchor(), f.path[len(f.path)-1])
 	}
 }
 
@@ -23,7 +23,7 @@ func (f *fieldSession) groundRoute(destination point) []point {
 			}
 		}
 	}
-	return f.mesh.route(f.anchor(), destination)
+	return f.travelMesh().route(f.anchor(), destination)
 }
 
 func (f *fieldSession) siteRoute(site fieldSite) []point {
@@ -31,7 +31,7 @@ func (f *fieldSession) siteRoute(site fieldSite) []point {
 		return nil
 	}
 	start := f.anchor()
-	path := f.mesh.route(start, site.point)
+	path := f.travelMesh().route(start, site.point)
 	guide := site.Kind == "aid" && site.ID == fellowID(f.soloID(), 0)
 	if !guide && site.Kind != "npc" && site.Kind != "merchant" && (site.Kind != "detour" || site.ID != stopID(f.errandID(), 0)) {
 		return path

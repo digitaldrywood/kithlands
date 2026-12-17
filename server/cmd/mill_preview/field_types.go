@@ -51,8 +51,12 @@ type fieldWorld struct {
 	Approaches map[string]questApproach
 	Areas      []fieldRect
 	Blocks     []fieldRect
-	Sites      []fieldSite
-	Patrols    []patrol
+	Decor      []struct {
+		fieldRect
+		Porch float64 `json:"porch"`
+	}
+	Sites   []fieldSite
+	Patrols []patrol
 }
 
 type fieldPhase struct {
@@ -402,11 +406,13 @@ type fieldSession struct {
 	questBook         []questDef
 	memories          []questDef
 	*game
-	rules    fieldRules
-	world    fieldWorld
-	services serviceDirectory
-	raw      json.RawMessage
-	mesh     navMesh
+	rules     fieldRules
+	world     fieldWorld
+	services  serviceDirectory
+	raw       json.RawMessage
+	mesh      navMesh
+	rideMesh  navMesh
+	rideWalls []fieldRect
 	expedition
 	last, saved time.Time
 	path        []point

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Riding past Hearthvale houses
+
+The [previous bay landing](proofs/expedition-pushoff-zYem4d5F/wall.webp) put its head through the lodge. The [bay](proofs/expedition-walls-3d04RQf0/bay.webp) and [Moonclaw](proofs/expedition-walls-3d04RQf0/moonclaw.webp) now finish the same Chrome ride outside the wall. Both runs bought the mount, backed away, jumped in place, pivoted both ways, jumped while moving, dismounted and remounted. The lodge’s east edge for riders is x = −37.035. The two landings finished at −37.035 and −37.013 respectively, rounded to the nearest millimetre.
+
+Ten houses have mounted clearance based on a 2.25 m turning radius, trim and the two projecting porches. Bram now stands 1.3 m farther into the square. A player saved against a building can walk away to mount. The clearance covers heads and bodies. Extended wings and tails can reach farther. Walking routes and lines of sight still use the original obstacles.
+
+TestMountCatalog rides all nine mounts from Bram to the inn. TestMountHouseClearance checks the lodge on foot and mounted, including switching mid-route and remounting on the boundary. TestMountVillageRoutes checks nine destinations and the pedestrian lane. TestMountLootInNarrowLane reproduced a stop over four metres from the pile. If the mounted route cannot reach a clicked pile, the rider dismounts and walks there. In Chrome, expedition-loot.mjs 21160 --click-loot left both piles alone until a click, showed the selected gold and gear briefly, and preserved the other pile through the first pickup.
+
 ## December 17 · Starting with a healer or damage dealer
 
 TestBacklineFounderJourney starts two fresh companies on seed 2048. Mira recruits Rook first. Rook recruits Mira first. Both add Alden last, so the tank takes the first party slot while the original founder stays in command. The test plays each introduction locally, saves and reloads after each recruitment, checks role order and leadership, applies party orders and follows the Vale route through the first guardian.

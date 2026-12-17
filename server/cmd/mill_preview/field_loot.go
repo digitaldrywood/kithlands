@@ -28,7 +28,11 @@ type lootView struct {
 }
 
 func (f *fieldSession) inReach(p point) bool {
-	return f.Progress.HP[f.Leader] > 0 && f.anchor().dist(p) <= 2.5 && f.mesh.clear(f.anchor(), p)
+	return f.Progress.HP[f.Leader] > 0 && f.canLootFrom(f.anchor(), p)
+}
+
+func (f *fieldSession) canLootFrom(at, pile point) bool {
+	return at.dist(pile) <= 2.5 && f.mesh.clear(at, pile)
 }
 
 func (f *fieldSession) neededLoot(items []fieldItem, book []questDef) map[string]string {
@@ -248,7 +252,11 @@ func (f *fieldSession) approachLoot(id string) {
 	for _, p := range f.Drops {
 		if p.ID == id && f.anchor().dist(p.point) <= lootSight {
 			f.pending, f.engaging = "", ""
-			f.path = f.mesh.route(f.anchor(), p.point)
+			f.path = f.travelMesh().route(f.anchor(), p.point)
+			if f.rider != "" && (len(f.path) == 0 || !f.canLootFrom(f.path[len(f.path)-1], p.point)) {
+				f.rider = ""
+				f.path = f.mesh.route(f.anchor(), p.point)
+			}
 			return
 		}
 	}

@@ -34,6 +34,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	f.vale = slices.Clone(f.world.Areas)
+	f.ridingClearance()
 	rules, err := os.ReadFile(filepath.Join(dir, "field_combat.json"))
 	if err != nil {
 		return nil, err
