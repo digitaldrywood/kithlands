@@ -673,6 +673,58 @@ func _instructor_route(id: String, hz: int) -> void:
 	residents.report = {}
 
 
+func _square_steps(id: String, hz: int, festival: bool, uneven := false) -> float:
+	if uneven:
+		residents.elevation = func(at: Vector3) -> float: return .06 * at.x - .09 * at.z
+	residents._person(id, Vector3.ZERO, 1, "Trader")
+	var actor: Dictionary = residents.locals.back()
+	var patch: WARDROBE.Contact = actor.contact
+	WARDROBE.Circle.join(actor, id, {"hours": [{"act": "pass"}]}, 1.)
+	actor.custom = {"watch": 0}
+	var report := {"watch": 0, "place": id, "openings": [id] if festival else []}
+	var clock := -1.
+	var point := Vector3.BACK * 5.
+	var last := {}
+	var peak := 0.
+	var lifted := 0.
+	var slip := 0.
+	var samples := 0
+	var average := 0.
+	var prior := 0.
+	for frame in range(-hz, 8 * hz):
+		var dt := (1. if not uneven else (.55 if frame % 2 == 0 else 1.45)) / hz
+		clock += dt
+		residents._work_shift(actor, point, clock, dt, report)
+		residents._ground(actor, point)
+		if frame < 0:
+			prior = actor.weight
+			continue
+		average += actor.weight * dt / 8.
+		peak = maxf(peak, absf(actor.weight - prior) / dt)
+		prior = actor.weight
+		if id == "fenn":
+			continue
+		for i in 2:
+			var heel: Vector4 = patch.ink.get_shader_parameter("heel_l" if i == 0 else "heel_r")
+			lifted = maxf(lifted, heel.z)
+			if actor.get("swing", -1) == i:
+				last.erase(i)
+				continue
+			var foot := patch.to_global(Vector3(heel.x, heel.z - WARDROBE.Contact.HEIGHT, heel.y))
+			if last.has(i):
+				slip = maxf(slip, foot.distance_to(last[i]))
+				samples += 1
+			else:
+				last[i] = foot
+	residents.elevation = Callable()
+	var label := "%s %d Hz festival %s uneven %s weight %.3f rate %.3f lift %.3f drift %.4f" % [id, hz, festival, uneven, average, peak, lifted, slip]
+	print(label)
+	check(average > .03 and peak < 11., label)
+	if id != "fenn":
+		check(samples > 6 * hz and lifted > .04 and slip < .005, label)
+	return average
+
+
 func _footfalls(id: String, hz: int, grade: Vector2) -> void:
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
 	residents._person(id, Vector3.ZERO, 2, "Courier")
@@ -832,6 +884,17 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+		for festival in [false, true]:
+			var baseline := _square_steps(id, 30, festival)
+			check(absf(_square_steps(id, 60, festival, true) - baseline) < .01, id + " uneven square steps")
+			for hz in [60, 120]:
+				check(absf(_square_steps(id, hz, festival) - baseline) < .01, id + " rate-dependent square steps")
+		residents.unload(id)
+		await process_frame
+	if "--square" in OS.get_cmdline_user_args():
+		quit(1 if failed else 0)
+		return
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for hz in [30, 60, 120]:
 			_escort_route(id, hz)

@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 17 · Workers in the square
+
+The previous animation required 2 mm of travel in one frame. At 0.20 m/s a worker stepped at 60 Hz and slid at 120 Hz. Workers now blend their motion by speed, keep breathing as they reverse direction and take short steps when their stance stretches or twists. The boots stay planted between steps. The weaver’s and miner’s trousers also fit inside their coats during the exchange.
+
+[Compare the original on the left with the revision on the right](proofs/expedition-square-qx5AtmH8/square.webp). Both headless Chrome captures use the same Ashfall Orchard festival watch with 16 samples from four seconds of motion. In the [72 headless simulations](proofs/expedition-square-qx5AtmH8/contacts.csv), the eight booted races showed at most 2.3 mm of heel drift during a single plant. The swimmer has no heel measurements. Each race traded and performed the festival exchange at 30, 60 and 120 Hz, then on a slope with frame intervals alternating between 55% and 145% of a 60 Hz frame. The full civic test passed, including 54 fittings and 162 conversations. Other workers, camera angles, crowds and native rendering still need visual review.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --square` for the isolated regression. On an isolated profile export run `FIELD_SQUARE=1 node client/e2e/expedition-benchmark.mjs PORT` for the orchard comparison.
+
+## December 17 · Camera motion through the reef
+
+The [headless Chrome sweep](proofs/expedition-square-qx5AtmH8/reef.webp) moves the camera from 3.5 to 5 metres from the foreground coral over 181 rendered frames. The 16 samples show the whole colony coming into view gradually. The stone ledges remain visible until the branches physically cover them. The transition still uses a dotted pattern within the fade band. Run `FIELD_REEF_SWEEP=1 node client/e2e/expedition-benchmark.mjs PORT` on an isolated profile export to repeat it. The native comparison remains open.
+
 ## December 17 · Reef visibility
 
 The canopy fade left [holes through the stone and coral](proofs/expedition-reef-view-O3EzYOuB/atoll-1350.webp). Giving shelves and sea arches their own material [restored the rock](proofs/expedition-reef-view-O3EzYOuB/atoll-1460.webp). Making the coral fully opaque [blocked the camera](proofs/expedition-reef-view-O3EzYOuB/atoll-1461.webp). The [revised view](proofs/expedition-reef-view-O3EzYOuB/atoll-1464.webp) fades each coral colony together as the camera crosses a 0.65 m band around it. Close walls and the line of sight to party members and targets still use the shared clearance shader.

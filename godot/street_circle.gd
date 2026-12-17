@@ -40,8 +40,9 @@ static func join(actor: Dictionary, id: String, circle: Dictionary, side: float)
 
 
 static func advance(
-	a: Dictionary, point: Vector3, t: float, blend: float, report: Dictionary
+	a: Dictionary, point: Vector3, t: float, dt: float, report: Dictionary
 ) -> void:
+	var blend := 1. - exp(-dt * 5.)
 	var side: float = a.side
 	var c: Dictionary = a.watchlist
 	var watch := int(report.get("watch", 1))
@@ -77,16 +78,18 @@ static func advance(
 	var previous_z := rig.position.z
 	var orbit := maxf(0., rhythm * side) if festival else 0.
 	rig.position.z = lerpf(previous_z, h.z + .68 * orbit, blend)
-	var stride := Vector2(rig.position.x - last, rig.position.z - previous_z).length()
-	a.path = a.get("path", 0.) + stride
+	var shift := Vector3(rig.position.x - last, 0., rig.position.z - previous_z)
+	a.velocity = shift / maxf(dt, .0001)
+	a.path = a.get("path", 0.) + shift.length()
+	a.weight = lerpf(a.get("weight", 0.), smoothstep(.025, .79, a.velocity.length()), 1. - exp(-dt * 12.))
 	var near := point.distance_squared_to(h) < 3.4
 	var yaw := (
 		atan2(point.x - h.x, point.z - h.z) if near else -side * (1.4 if trade or speaking else .82)
 	)
 	if festival and not near:
 		yaw = lerp_angle(-side * 1.48, -side * 2.36, orbit)
-	rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
-	POSE.pose(rig, a.path * .4 if stride > .002 else t, stride > .002, 0., false)
+	rig.rotation.y = rotate_toward(rig.rotation.y, lerp_angle(rig.rotation.y, yaw, blend), 3. * dt)
+	POSE.traveler_pose(rig, t, a.path * PI / .31, a.weight)
 	var body: Node3D = a.body
 	var head: Node3D = body.get_node("Cowl")
 	var l: Node3D = body.get_node("GloveL")

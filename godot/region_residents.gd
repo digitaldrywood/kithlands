@@ -511,7 +511,7 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> Mes
 			if source and source.resource_name in ["steel", "leather"]:
 				cuff.set_surface_override_material(index, _work_hide)
 		if file not in ["fenn", "oren", "kest"]:
-			_footwear(body, side, width)
+			_footwear(body, side, width, role)
 		var sleeve := _piece(arm, role + "Sleeve", side == "L")
 		sleeve.name = "Sleeve"
 		sleeve.scale = Vector3(sqrt(width), height, sqrt(width))
@@ -532,14 +532,19 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> Mes
 
 # Measure the original hip and knee pivots, preserving their gait and
 # shin reach. Bird talons, flukes and root feet keep their authored form.
-func _footwear(body: Node3D, side: String, width: float) -> void:
+func _footwear(body: Node3D, side: String, width: float, role: String) -> void:
 	var thigh := body.get_node("Thigh" + side) as MeshInstance3D
 	var boot := thigh.get_node("Boot" + side) as MeshInstance3D
 	thigh.mesh = null
 	boot.mesh = null
 	var reach := -boot.position.y
 	var trousers := _piece(thigh, "Breeches")
-	trousers.scale = Vector3(width, reach / .45, sqrt(width))
+	var covered := .62 if role in ["Weaver", "Hermit"] else .24 if role == "Miner" else 0.
+	trousers.position.y = -covered * reach
+	trousers.scale = Vector3(width, (1. - covered) * reach / .45, sqrt(width))
+	if covered > 0.:
+		trousers.scale.x *= .85
+		trousers.scale.z *= .86
 	var shoe := _piece(boot, "StreetShoe", side == "L")
 	shoe.scale = Vector3(width, (thigh.position.y - reach) / .47, sqrt(width))
 	shoe.name = "StreetShoe"
@@ -650,7 +655,7 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			continue
 		var t: float = clock + entry.phase
 		if entry.has("square"):
-			Circle.advance(entry, point, clock, blend, report)
+			_work_shift(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), report)
 			if entry.has("cue") and entry.cue.visible:
 				captions.append(entry.cue)
 			_ground(entry, point)
@@ -666,6 +671,57 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			entry.close = true
 		_receive(entry, point, t, get_process_delta_time())
 		_ground(entry, point)
+
+
+func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Dictionary) -> void:
+	Circle.advance(entry, point, t, dt, sky)
+	var body: Node3D = entry.body
+	if body.has_node("Tail"):
+		return
+	var rig: Node3D = entry.rig
+	var bank := _prepare_legs(entry)
+	var legs: Array = entry.legs
+	var swing := int(entry.get("swing", -1))
+	var furthest := .104
+	var next := -1
+	for i in 2:
+		var leg: CourierLeg = legs[i]
+		var rest := rig.transform * Vector3(leg.thigh.position.x, 0., leg.shin.position.z)
+		if not leg.planted.is_finite():
+			leg.planted = rest
+			leg.plant_yaw = rig.rotation.y
+		var error := rest.distance_to(leg.planted) + .13 * absf(angle_difference(leg.plant_yaw, rig.rotation.y))
+		if error > furthest:
+			furthest = error
+			next = i
+	if swing < 0 and next >= 0:
+		swing = next
+		entry.swing = swing
+		entry.step_time = 0.
+	var phase := 0.
+	if swing >= 0:
+		entry.step_time += dt
+		phase = minf(1., entry.step_time / .19)
+	var arc := sin(phase * PI) ** 2
+	body.position.y = -.025 - .017 * arc - .18 * absf(bank.x.y) - .15 * absf(bank.z.y)
+	for i in 2:
+		var leg: CourierLeg = legs[i]
+		var pivot := angle_difference(rig.rotation.y, leg.plant_yaw)
+		var at := leg.planted
+		var lift := 0.
+		if i == swing:
+			var target := rig.transform * Vector3(leg.thigh.position.x, 0., leg.shin.position.z)
+			target += entry.velocity.limit_length(.9) * .09
+			var reach := smoothstep(0., 1., phase)
+			at = at.lerp(target, reach)
+			pivot *= 1. - reach
+			lift = .061 * arc
+			if phase >= 1.:
+				leg.planted = at
+				leg.plant_yaw = rig.rotation.y
+				entry.swing = -1
+		var local := Basis(Vector3.UP, -pivot) * (rig.transform.affine_inverse() * at)
+		leg.place(local.z - leg.shin.position.z, lift, 0., bank, pivot, local.x - leg.thigh.position.x, 1.)
 
 
 func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
@@ -832,7 +888,7 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors: Arra
 	head.rotation.y += facing * .42 * lead * lead
 
 
-func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float, turn_angle := 0., extension := 1., swing_span := .5, step_length := .5) -> void:
+func _prepare_legs(entry: Dictionary) -> Basis:
 	var body: Node3D = entry.body
 	if not entry.has("legs"):
 		entry.legs = [CourierLeg.new(), CourierLeg.new()]
@@ -842,7 +898,13 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 	var contact: Contact = entry.contact
 	if elevation.is_valid():
 		rig.position.y = elevation.call(rig.position)
-	var bank := contact.slope(rig, elevation)
+	return contact.slope(rig, elevation)
+
+
+func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float, turn_angle := 0., extension := 1., swing_span := .5, step_length := .5) -> void:
+	var body: Node3D = entry.body
+	var rig: Node3D = entry.rig
+	var bank := _prepare_legs(entry)
 	var unit: float = step_length / rig.scale.z
 	var spread := sin(PI * steps) * extension
 	if step_length > .5:

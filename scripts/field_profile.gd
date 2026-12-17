@@ -104,7 +104,9 @@ func _tour() -> void:
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
-	var geology := OS.get_environment("FIELD_GEOLOGY") == "1"
+	var square := OS.get_environment("FIELD_SQUARE") == "1"
+	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
+	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
 	var banks := OS.get_environment("FIELD_BANKS") == "1"
@@ -120,7 +122,9 @@ func _tour() -> void:
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
 		air = "air=1" in flags
-		geology = "geology=1" in flags
+		square = "square=1" in flags
+		sweep = "reef_sweep=1" in flags
+		geology = "geology=1" in flags or sweep
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		banks = "banks=1" in flags
@@ -227,7 +231,9 @@ func _tour() -> void:
 				await _sediment_study(place, landmark)
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
-					await _geology_study(place, kind, landmark)
+					await _geology_study(place, kind, landmark, sweep)
+			if square and place == "rook":
+				await _square_study()
 			if orbit:
 				await _orbit_study(place)
 			if air:
@@ -370,7 +376,7 @@ func _sediment_study(place: String, landmark: Vector3) -> void:
 	camera.transform = original
 
 
-func _geology_study(place: String, kind: String, landmark: Vector3) -> void:
+func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool) -> void:
 	var nearest := INF
 	var rock := Vector3.ZERO
 	for node in game.region._landscape_root.get_children():
@@ -396,6 +402,76 @@ func _geology_study(place: String, kind: String, landmark: Vector3) -> void:
 	camera.look_at(focus)
 	await get_tree().create_timer(.35).timeout
 	await _window(place + "-" + kind.to_lower(), 1200)
+	if sweep and kind == "Atoll":
+		await _reef_sweep(camera, focus)
+	camera.transform = original
+
+
+func _reef_sweep(camera: Camera3D, focus: Vector3) -> void:
+	var nearest := INF
+	var center := Vector3.ZERO
+	for node in game.region._landscape_root.get_children():
+		if not node is MultiMeshInstance3D or node.multimesh.mesh != game.region.library.get("Coral"):
+			continue
+		for i in node.multimesh.instance_count:
+			var base: Vector3 = node.global_transform * node.multimesh.get_instance_transform(i).origin
+			var point := base + Vector3.UP * 1.6
+			var distance := camera.global_position.distance_to(point)
+			if distance < nearest and not camera.is_position_behind(point):
+				nearest = distance
+				center = point
+	if nearest == INF:
+		push_error("Missing foreground coral")
+		_failed = true
+		return
+	var arm := (camera.global_position - center).normalized()
+	for frame in range(181):
+		camera.global_position = center + arm * lerpf(3.5, 5., frame / 180.)
+		camera.look_at(focus)
+		await RenderingServer.frame_post_draw
+		if frame % 12 != 0:
+			continue
+		var label := "fenn-sweep%02d" % (frame / 12)
+		_capture_motion(label, {"distance": camera.global_position.distance_to(center)})
+	if OS.has_feature("web"):
+		await get_tree().create_timer(.6).timeout
+
+
+func _capture_motion(label: String, sample: Dictionary) -> void:
+	print("PROFILE ", label, " ", JSON.stringify(sample))
+	if not OS.has_feature("web") and OS.get_environment("PROFILE_OUT"):
+		var image := get_viewport().get_texture().get_image()
+		image.save_png(OS.get_environment("PROFILE_OUT") + "-" + label + ".png")
+
+
+func _square_study() -> void:
+	var residents = game.region.residents
+	var pair: Array = residents.locals.filter(func(a): return a.get("square") == "rook")
+	if pair.size() != 2 or not pair[0].has("custom"):
+		_failed = true
+		push_error("Missing orchard workers")
+		return
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var focus: Vector3 = (pair[0].home + pair[1].home) * .5 + Vector3.UP
+	camera.position = focus + Vector3(.3, .42, 3.75)
+	camera.look_at(focus)
+	var visitor := focus + Vector3.BACK * 5.
+	var report := {"watch": pair[0].custom.watch, "openings": ["rook"], "place": "rook"}
+	for frame in range(-60, 241):
+		var clock := (frame / 60. - absf(pair[0].home.z) * .17 / 1.54)
+		for worker in pair:
+			worker.rig.show()
+			residents._work_shift(worker, visitor, clock, 1. / 60., report)
+			residents._ground(worker, visitor)
+		if frame < 0:
+			continue
+		await RenderingServer.frame_post_draw
+		if frame % 16 == 0:
+			var label := "rook-square%02d" % (frame / 16)
+			_capture_motion(label, {"frame": frame})
+	if OS.has_feature("web"):
+		await get_tree().create_timer(.6).timeout
 	camera.transform = original
 
 
