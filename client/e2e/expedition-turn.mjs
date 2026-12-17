@@ -199,13 +199,14 @@ for (const [hero, skill] of returning
       assert(accepted.fellow.active);
       if (process.argv.includes("--escort")) {
         const start = accepted.fellow.guide;
-        if (process.argv.includes("--bend")) {
+        const reverse = process.argv.includes("--reverse");
+        if (reverse || process.argv.includes("--bend")) {
           const points = [start];
-          for (const key of ["w", "e"]) {
+          for (const key of reverse ? ["w", "e", "q"] : ["w", "e"]) {
             await page.keyboard.down(key);
             try {
-              for (let i = 0; i < 6; i++) {
-                await page.waitForTimeout(125);
+              for (let i = 0; i < (key === "q" ? 12 : 6); i++) {
+                await page.waitForTimeout(key === "q" ? 75 : 125);
                 await page.screenshot({ path: join(dir, key + i + ".png") });
               }
               points.push((await command("")).fellow.guide);
@@ -225,6 +226,11 @@ for (const [hero, skill] of returning
           const [a, b, c] = points;
           const area = (b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x);
           assert(Math.abs(area) > 1);
+          if (reverse) {
+            const d = points[3];
+            const dot = (c.x - b.x) * (d.x - c.x) + (c.z - b.z) * (d.z - c.z);
+            assert(dot < -1, "escort did not reverse direction");
+          }
           assert(
             Math.hypot(stopped.x - waiting.x, stopped.z - waiting.z) < 0.05,
           );

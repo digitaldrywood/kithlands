@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Escort reversals
+
+Headless Godot ran scripts/field_civic_test.gd. Nine guides at 30, 60 and 120 Hz chased a target moving at 4.85 m/s with position reports every 100 ms. On a sudden reversal, [backward travel of 0.780 to 0.831 m](proofs/expedition-escort-turn-ojLWq7mQ/before.txt) fell to [zero at all three rates](proofs/expedition-escort-turn-ojLWq7mQ/after.txt). The guide pauses to pivot, increasing peak separation from 1.016 m to 2.405 m. All 27 reached the final position within 5 mm. The longest separation still needs review under delayed network updates.
+
+Headless Chrome ran `node client/e2e/expedition-turn.mjs 21223 --guide --escort --reverse` and the same route on build 21222. The [Vale courier](proofs/expedition-escort-turn-ojLWq7mQ/alden.webp) and [reef guide](proofs/expedition-escort-turn-ojLWq7mQ/fenn.webp) follow a forward run, a right strafe and a left reversal. The upper row shows the earlier build. Screenshots vary in timing and route, so the distances above come from the controlled Godot test. Native visual review remains open.
+
 ## December 17 · Comparing quest rewards
 
 The nine starter routes used normal movement, objectives and a mid-quest reload in TestCouncilFixture with KITHLANDS_COUNCIL_REWARD=1. Each reached its own host ready for payment. The browser test uses that saved state. With Kit at 844 × 390, [compare the old and new page](proofs/expedition-quest-layout-B2eNYOHw/landscape.webp). The claim button grew from 23 to 45 pixels high. The sheet uses two columns when they enlarge the content by more than 16% in landscape.

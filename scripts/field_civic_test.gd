@@ -445,6 +445,38 @@ func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 		check(leg.correction == Transform3D.IDENTITY and leg.thigh.rotation.y == 0., id + " retained twist")
 
 
+func _escort_reversal(id: String, hz: int) -> void:
+	residents._person(id, Vector3.ZERO, 1, "Trader")
+	var person: Dictionary = residents.locals.back()
+	person.guide = "route"
+	var rig: Node3D = person.rig
+	person.contact.bind(person.body)
+	var target := {"x": 0., "z": 0.}
+	residents.fellow._guide = {"visit": person.guide, "guide": target}
+	var reverse := 0.
+	var speed := 0.
+	var lag := 0.
+	var rate := 0.
+	var dt := 1. / hz
+	for frame in 4 * hz:
+		var t := frame * dt
+		if frame % (hz / 10) == 0:
+			target.z = (1. - absf(minf(t, 3.) - 1.)) * 4.85
+		var previous := rig.position
+		var yaw := rig.rotation.y
+		residents._escort(person, Vector3(0., 0., target.z - 1.), t, dt)
+		residents._ground(person, Vector3.ZERO)
+		var step := rig.position - previous
+		reverse += maxf(0., -step.dot(rig.basis.z.normalized()))
+		speed = maxf(speed, step.length() * hz)
+		rate = maxf(rate, absf(angle_difference(yaw, rig.rotation.y)) * hz)
+		lag = maxf(lag, absf(target.z - rig.position.z))
+	var label := "%s reversal %d Hz backward %.3f m speed %.3f lag %.3f yaw %.3f" % [id, hz, reverse, speed, lag, rate]
+	print(label)
+	check(reverse < .05 and speed < 6.5 and lag < 2.6 and rate < 7. and absf(rig.position.z - target.z) < .005, label)
+	residents.fellow._guide = {}
+
+
 func _escort_route(id: String, hz: int) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .09 * at.x - .06 * at.z
 	residents._person(id, Vector3.ZERO, 1, "Trader")
@@ -985,6 +1017,7 @@ func _run() -> void:
 		return
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for hz in [30, 60, 120]:
+			_escort_reversal(id, hz)
 			_escort_route(id, hz)
 			_instructor_route(id, hz)
 			_instructor_return(id, hz)
