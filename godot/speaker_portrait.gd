@@ -6,6 +6,7 @@ var head: MeshInstance3D
 var eyes: MeshInstance3D
 var elapsed := 0.
 var next_frame := 0.
+var answered := -1.
 var phase := 0.
 
 
@@ -37,6 +38,7 @@ func present(resident: Dictionary, still: bool) -> void:
 	head = figure.get_node("Cowl")
 	eyes = head.get_node("Expression")
 	phase = resident.phase
+	answered = -1.
 	elapsed = 0.
 	next_frame = 0.
 	_pose()
@@ -57,15 +59,32 @@ func _process(delta: float) -> void:
 	stage.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+func acknowledge() -> void:
+	if stage and is_processing():
+		answered = elapsed
+
+
 func _pose() -> void:
 	var beat := fmod(elapsed + .44, 3.6 + phase * .18)
 	var blink := smoothstep(.0, .09, beat) * (1. - smoothstep(.1, .23, beat))
 	var glance := smoothstep(.9, 1.23, beat) * (1. - smoothstep(1.6, 1.9, beat))
 	var nod := smoothstep(.18, .42, elapsed) * (1. - smoothstep(.43, .8, elapsed))
-	head.rotation = Vector3(.11 * nod + .024 * sin(2.1 * elapsed + phase), -.17 + .11 * glance, .032 * sin(1.6 * elapsed))
+	var since := elapsed - answered
+	var reply := smoothstep(0., .23, since) * (1. - smoothstep(.27, .64, since))
+	var focus := smoothstep(.15, .49, elapsed) * (1. - smoothstep(1.6, 2., elapsed))
+	if answered >= 0.:
+		focus *= 1. - smoothstep(0., .36, since)
+		glance *= 1. - reply
+	var gaze := lerpf(-.32, .5, glance) * (1. - blink)
+	head.rotation = Vector3(
+		maxf(.11 * nod, .16 * reply) + .024 * sin(2.1 * elapsed + phase),
+		-.17 + .11 * glance - .05 * reply,
+		.032 * sin(1.6 * elapsed) + .043 * focus
+	)
 	eyes.set_blend_shape_value(0, blink)
-	eyes.set_blend_shape_value(2, .32 * (1. - glance))
-	eyes.set_blend_shape_value(3, .5 * glance)
+	eyes.set_blend_shape_value(1, .46 * focus)
+	eyes.set_blend_shape_value(2, maxf(0., -gaze))
+	eyes.set_blend_shape_value(3, maxf(0., gaze))
 
 
 func clear() -> void:

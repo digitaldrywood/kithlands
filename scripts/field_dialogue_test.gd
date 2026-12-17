@@ -172,6 +172,7 @@ func _run() -> void:
 	card.replies = [{"id":"detour:kest:accept", "label":"Accept quest"}]
 	panel.refresh({"council":card})
 	for still in [false, true]:
+		people.locals[0].eyes.set_blend_shape_value(1, .9)
 		panel.show_dialogue("host", people.locals, still)
 		await process_frame
 		check_layout()
@@ -180,12 +181,37 @@ func _run() -> void:
 		check(panel.host.visible and panel.host.is_processing() != still, "resident motion preference")
 		check(panel.host.head != original and panel.host.head.mesh == original.mesh, "resident geometry")
 		check(panel.sheet.face.texture == panel.host.texture, "live speaker portrait")
+		check(panel.host.eyes.get_blend_shape_value(1) < .2, "portrait inherited work focus")
+		check(people.locals[0].eyes.get_blend_shape_value(1) > .89, "portrait changed field focus")
+		if not still:
+			panel.host.elapsed = 3.6 + panel.host.phase * .18 - .345
+			panel.host._pose()
+			check(panel.host.eyes.get_blend_shape_value(0) > .99, "missing blink")
+			for i in [2, 3]:
+				check(panel.host.eyes.get_blend_shape_value(i) < .01, "glance during blink")
+			panel.host.elapsed = 1.
+			panel.host._pose()
+			check(panel.host.eyes.get_blend_shape_value(1) > .4, "listening focus")
+		var initial: Transform3D = panel.host.head.transform
+		var answer := card.duplicate(true)
+		answer.solved = true
+		answer.replies = []
+		panel.refresh({"council":answer})
+		if still:
+			check(panel.host.answered < 0. and panel.host.head.transform == initial, "still portrait reacted")
+		else:
+			panel.host._process(.25)
+			check(panel.host.head.rotation.x > .13, "missing reply nod")
+			panel.host._process(.55)
+			check(absf(panel.host.head.rotation.x) < .04, "reply nod did not settle")
+			check(panel.host.eyes.get_blend_shape_value(1) < .01, "reply focus did not settle")
 		var view: WeakRef = weakref(panel.host.stage)
 		panel.handle_escape()
 		await process_frame
 		check(not view.get_ref() and not panel.host.texture, "resident viewport released")
 		check(not people.locals[0].get("speaking", false), "resident still waiting after farewell")
 		check(original.transform == field_pose, "resident pose unchanged")
+		panel.refresh({"council":card})
 	card = card.duplicate(true)
 	card.quest = "The wind census"
 	card.replies = [{"id":"detour:kest:claim", "label":"Complete quest"}]

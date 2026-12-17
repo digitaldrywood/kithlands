@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Speaker reactions
+
+[Five speakers in Chrome](proofs/expedition-speaker-nJqTUBaI/README.md) relax their work expression when addressed and nod when a council choice resolves. Still portraits remain fixed. The headless dialogue test and all 46 packed scenes passed. Fenn confirmed Dewheart in Chrome. Native visual review remains open.
+
 ## December 16 · Replay keeps the accepted companion quest
 
 [Alden’s journal](proofs/expedition-replay-lsdGj09V/README.md) retains one of three wild sage and the pinned Water on credit after choosing a different pledge on replay. Completed quests take priority, then accepted or partially completed openings. New openings still follow the chosen pledge. The fix reads existing save markers.

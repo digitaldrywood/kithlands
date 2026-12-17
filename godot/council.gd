@@ -119,6 +119,8 @@ func refresh(data: Dictionary) -> void:
 		handle_escape()
 	selected = ""
 	cursor = -1
+	if visible and update.get("solved", false) and not card.get("solved", false):
+		host.acknowledge()
 	card = update
 	hero = {}
 	for h in data.get("roster", []) if data.get("roster") else []:
