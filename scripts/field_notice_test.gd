@@ -81,6 +81,14 @@ func _initialize() -> void:
 	update.message = update.court
 	FOCUS.refresh_notice(self, update)
 	assert(toast.is_empty())
+	for pickup in ["Looted Scout • +4 gold", "Picked up Stonecut edge"]:
+		update.message = pickup
+		update.loot_receipt = ["Stonecut edge"]
+		FOCUS.refresh_notice(self, update)
+		assert(toast.is_empty())
+		update.erase("loot_receipt")
+		FOCUS.refresh_notice(self, update)
+		assert(toast.is_empty(), "Reconnecting repeated " + pickup)
 	update.message = "Victory"
 	FOCUS.refresh_notice(self, update)
 	assert(toast == "Victory")

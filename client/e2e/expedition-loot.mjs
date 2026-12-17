@@ -291,6 +291,15 @@ try {
     );
     assert(!still.loot_receipt);
     assert.equal(still.gold, one.gold + (consecutive ? bat.gold : 0));
+    const resumed = await restart();
+    assert.equal(resumed.gold, still.gold);
+    assert.equal(resumed.auto_loot, true);
+    assert(!resumed.loot_receipt);
+    assert.deepEqual(
+      (resumed.loot ?? []).map((pile) => pile.id),
+      (still.loot ?? []).map((pile) => pile.id),
+    );
+    await shot("reconnected");
     assert.deepEqual(errors, []);
     console.log("PASS · One click collected only the selected drop.");
   } else if (process.argv.includes("--quick")) {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Pickup messages after reconnecting
+
+A saved pickup message could appear as an ordinary notice on login after the original receipt had faded. The headless notice test reproduced the duplicate and now checks both pickup formats. [Chrome before and after a server restart](proofs/expedition-click-oljAbAzB/README.md) shows the receipt only on pickup, with the nearby bat still available. The 880 client tests, client build and 46 scene decodes passed.
+
 ## December 17 · Returning to the Amber Court
 
 [Second seed and graveyard rematches](proofs/expedition-wildfire-9KGReY4T/README.md#recovery-after-defeat) covered 216 fights on seed 9107 followed by both recovery choices for each of the six defeated parties. The campaign driver now counts entry into the fallen state once and the Court test enables the same graveyard rules as live adventures. Twelve rematches passed without a knockdown. The archive check on 8cb0114e resumed 856 historical saves and checked 57 fixed quest levels.

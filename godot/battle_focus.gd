@@ -8,7 +8,7 @@ static func refresh_notice(hud, data: Dictionary) -> void:
 		return
 	if data.get("message", "") != hud.info.get("message", ""):
 		var text: String = data.get("message", "")
-		if data.get("loot_receipt") and (text.begins_with("Looted ") or text.begins_with("Picked up ")):
+		if text.begins_with("Looted ") or text.begins_with("Picked up "):
 			text = ""
 		# The server often combines a destination and its first objective.
 		# Only remove details already visible on the tracked journal card.
