@@ -175,6 +175,53 @@ func _courier_route(person: Dictionary, id: String, hz: int) -> void:
 	print("%s peak %.2f rad/s, %.2f m/s" % [label, peak_turn, peak_speed])
 
 
+func _visitor_turn(id: String, hz: int) -> void:
+	residents._person(id, Vector3.ZERO, 0, "Trader")
+	var person: Dictionary = residents.locals.back()
+	var rig: Node3D = person.rig
+	var patch: WARDROBE.Contact = person.contact
+	var dt := 1. / hz
+	var previous := {}
+	var drift := 0.
+	var rate := 0.
+	var lift := [0., 0.]
+	person.speaking = true
+	for frame in 5 * hz:
+		var yaw := 0. if frame < hz else (2.95 if frame < 3 * hz else .1)
+		var before := rig.rotation.y
+		residents._receive(person, Vector3(sin(yaw), 0., cos(yaw)) * 2., frame * dt, dt)
+		residents._ground(person, rig.position)
+		rate = maxf(rate, absf(angle_difference(before, rig.rotation.y)) * hz)
+		var support := INF
+		for i in 2:
+			var side := "l" if i == 0 else "r"
+			var speed := 0.
+			var gap := 0.
+			for key in ["heel_" + side, "toe_" + side]:
+				var marker: Vector4 = patch.ink.get_shader_parameter(key)
+				var at := patch.to_global(Vector3(marker.x, marker.z - WARDROBE.Contact.HEIGHT, marker.y))
+				if previous.has(key):
+					speed = maxf(speed, at.distance_to(previous[key]) * hz)
+				previous[key] = at
+				gap = maxf(gap, absf(marker.z))
+				lift[i] = maxf(lift[i], marker.z)
+			if gap < .012:
+				support = minf(support, speed)
+		drift = maxf(drift, support)
+		if frame == 3 * hz - 1 or frame == 5 * hz - 1:
+			check(absf(angle_difference(rig.rotation.y, yaw)) < .66, id + " missed visitor")
+	var label := "%s visitor %d Hz rate %.3f drift %.3f lift %.3f" % [id, hz, rate, drift, lift.min()]
+	print(label)
+	check(rate < 4. and drift < .12 and lift.min() > .02, label)
+	person.guide = "visitor"
+	residents.fellow._guide = {"visit": "visitor", "guide": {"x": .5, "z": .3}}
+	check(residents.fellow.advance(person, Vector3.ZERO, 5.), id + " guide did not leave")
+	check(not person.has("turn_angle"), id + " guide still turning")
+	for leg in person.legs:
+		check(leg.correction == Transform3D.IDENTITY and leg.thigh.rotation.y == 0., id + " retained twist")
+	residents.fellow._guide = {}
+
+
 func _turns(id: String, hz: int, grade: Vector2, rain: bool) -> void:
 	residents.report = {"weather": "Rain"} if rain else {}
 	var pace := 1.28 * 1.18 if rain else 1.
@@ -364,6 +411,7 @@ func _run() -> void:
 		_flight(id)
 		if id != "fenn":
 			for hz in [30, 60, 120]:
+				_visitor_turn(id, hz)
 				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
 					_footfalls(id, hz, grade)
 					_turns(id, hz, grade, false)

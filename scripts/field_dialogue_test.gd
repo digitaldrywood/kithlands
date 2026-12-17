@@ -138,6 +138,9 @@ func _run() -> void:
 	root.add_child(people)
 	people.populate("kest", [{"id":"host","kind":"story","prop":"npc","model":"Courier","x":2.,"z":0.}], [])
 	people.townsfolk("Trader", Vector3.RIGHT, "neighbor")
+	for frame in 60:
+		people._receive(people.locals[0], Vector3(4., 0., 0.), frame / 60., 1. / 60.)
+	check(people.locals[0].has("legs"), "host did not turn toward visitor")
 	var original: Node3D = people.locals[0].body.get_node("Cowl")
 	var field_pose := original.transform
 	card = card.duplicate(true)

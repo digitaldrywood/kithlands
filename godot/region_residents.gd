@@ -81,7 +81,7 @@ class CourierLeg extends Skeleton3D:
 		var hip := foot.inverse() * (body.transform * thigh.position)
 		var plane := bank * foot
 		var slope := plane.z.y
-		var lateral := thigh.position.x - hip.x if pivot != 0. else 0.
+		var lateral := thigh.position.x - hip.x
 		var height := plane.x.y * (hip.x + lateral) + slope * (offset + shin.position.z)
 		var down := hip.y - SOLE_HEIGHT * sqrt(1. + slope * slope) - lift - height
 		pitch -= atan(slope)
@@ -526,7 +526,7 @@ func _ground(entry: Dictionary, point: Vector3) -> void:
 	var rig: Node3D = entry.rig
 	if not rig.visible:
 		return
-	if elevation.is_valid() and not entry.has("legs"):
+	if elevation.is_valid() and not (entry.walking and entry.has("legs")):
 		rig.position.y = elevation.call(rig.position)
 	var contact: Contact = entry.contact
 	if rig.position.distance_squared_to(point) > 144.:
@@ -637,16 +637,34 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	entry.pause = entry.get("pause", 0.) + dt * listen
 	var yaw := atan2(diff.x, diff.z) if distance < 66. or speaking else .46 * sin(.57 * t)
 	var offset := angle_difference(rig.rotation.y, yaw) if diff.x * diff.x + diff.z * diff.z > .06 else 0.
-	var target := clampf(offset, -.65, .65) if speaking else 0.
+	var grounded := not body.has_node("Tail")
+	if grounded and not entry.has("pivot") and absf(offset) > .72:
+		entry.pivot = 0.
+		entry.start_yaw = rig.rotation.y
+		entry.turn_angle = clampf(offset, -PI * .5, PI * .5)
+	if entry.has("pivot"):
+		entry.pivot = minf(1., entry.pivot + dt / .72)
+		rig.rotation.y = entry.start_yaw + entry.turn_angle * smoothstep(0., 1., entry.pivot)
+		offset = angle_difference(rig.rotation.y, yaw)
+	var target := clampf(offset, -.65, .65) if speaking or grounded else 0.
 	var look := lerpf(entry.get("look", 0.), target, 1. - exp(-dt * 10.))
 	entry.look = look
-	rig.rotation.y += (offset - target) * blend
+	if not grounded:
+		rig.rotation.y += (offset - target) * blend
 	Pose.pose(rig, t, false, 0., false)
 	_gesture(entry, t, listen)
-	body.rotation.y += look * .36 * listen
+	var focus := maxf(listen, 1. - smoothstep(17., 66., distance))
+	body.rotation.y += look * .36 * focus
 	var head: Node3D = body.get_node("Cowl")
-	head.rotation.y = lerp_angle(head.rotation.y, look - body.rotation.y, listen)
+	head.rotation.y = lerp_angle(head.rotation.y, look - body.rotation.y, focus)
 	if body.has_node("Tail"):
+		return
+	if entry.has("turn_angle"):
+		_release_stance(entry)
+		var pivot: float = entry.get("pivot", 1.)
+		_place_steps(entry, 0., 0., pivot, smoothstep(0., 1., pivot), signf(entry.turn_angle), entry.turn_angle)
+		if pivot >= 1.:
+			entry.erase("pivot")
 		return
 	if not entry.has("stance"):
 		entry.stance = {}
@@ -707,7 +725,7 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int) -> void:
 	head.rotation.y += facing * .42 * lead * lead
 
 
-func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float) -> void:
+func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float, turn_angle := 0.) -> void:
 	var body: Node3D = entry.body
 	if not entry.has("legs"):
 		entry.legs = [CourierLeg.new(), CourierLeg.new()]
@@ -721,18 +739,22 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 	var unit: float = .5 / rig.scale.z
 	var spread := sin(PI * steps)
 	var bend := sin(PI * pivot)
-	body.rotation = Vector3(0., -body.rotation.y + facing * .09 * bend * bend, 0.)
+	if turn_angle == 0.:
+		body.rotation = Vector3(0., -body.rotation.y + facing * .09 * bend * bend, 0.)
+	else:
+		body.rotation.z = 0.
 	var clearance := absf(bank.x.y) * .18 + absf(bank.z.y) * unit * .5 * spread * spread
 	body.position.y = -(.029 * weight + .15 * unit * unit * spread * spread + clearance + .022 * bend * bend)
 	for i in 2:
 		var leg: CourierLeg = entry.legs[i]
-		if pivot > 0. and pivot < 2.:
+		if turn_angle != 0. or (pivot > 0. and pivot < 2.):
 			var inside := 1 if facing > 0. else 0
 			var delay := 0. if i == inside else .5
 			var swing := clampf((fmod(pivot, 1.) - delay) * 2., 0., 1.)
 			var angle := floorf(pivot) + smoothstep(0., 1., swing)
 			var lift := sin(PI * swing)
-			leg.place(0., .032 * lift * lift, 0., bank, facing * (angle - sweep) * PI * .5)
+			var arc_angle := turn_angle if turn_angle != 0. else facing * PI * .5
+			leg.place(0., .032 * lift * lift, 0., bank, (angle - sweep) * arc_angle)
 			continue
 		var center := 2. * floorf((steps - i + 1.) * .5) + i
 		var start := maxf(0., center - .5)

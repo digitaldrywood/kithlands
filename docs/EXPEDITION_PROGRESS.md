@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Turning toward a visitor
+
+[The trader’s stance](proofs/expedition-visitor-eY8JQpPD/README.md) stays steady as the head follows small changes in direction. A visitor moving behind the resident prompts alternating steps. The largest measured drift of the supporting foot fell from 3.135 to 0.088 m/s across 24 level-ground trials. The dialogue test also opens a portrait after the host turns.
+
 ## December 16 · Residents pause to talk
 
 [Six residents before and during dialogue](proofs/expedition-listening-2cuBK6nB/README.md) show how the selected speaker stops work and turns toward the visitor. The civic test covered 162 combinations of ancestry, role and frame rate. Rook spoke to Kiln Keeper Seta, dismissed the conversation, returned and collected Sunfibre in headless Chrome.

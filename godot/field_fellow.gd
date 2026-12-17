@@ -77,6 +77,13 @@ func advance(entry: Dictionary, origin: Vector3, clock: float) -> bool:
 		rig.position = entry.home
 		entry.mileage = 0.
 		return false
+	if entry.erase("turn_angle"):
+		entry.erase("pivot")
+		entry.erase("start_yaw")
+		for leg in entry.legs:
+			leg.thigh.rotation = Vector3.ZERO
+			leg.reset_bone_poses()
+			leg.correction = Transform3D.IDENTITY
 	var goal := Vector3(_guide.guide.x, .02, _guide.guide.z)
 	var travel := goal - rig.position
 	travel.y = 0.
