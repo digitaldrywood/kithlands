@@ -52,6 +52,89 @@ func TestFellowshipOptIn(t *testing.T) {
 	}
 }
 
+func TestFellowshipCorner(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	site := f.place(fellowID("alden", 1))
+	at := site.point
+	f.mesh = makeMesh([]fieldRect{{at, 14, 14}}, []fieldRect{{at.add(point{-2.25, 0}), 4, 4}})
+	r := &fellowshipRun{Guide: at.add(point{-.7, 2.25})}
+	f.Fellows = map[string]*fellowshipRun{"alden": r}
+	f.warp(at.add(point{0, 5}))
+	start := r.Guide
+	r.Guide = f.anchor().add(point{0, -1})
+	f.useSite(site.ID)
+	waiting := r.Guide
+	f.escort(.05)
+	if f.pending != site.ID || r.Guide != waiting {
+		t.Fatal("guide ran ahead to distant station", r.Guide)
+	}
+	f.pending, f.path = "", nil
+	f.warp(at.add(point{0, 1.55}))
+	r.Guide = start
+	if f.mesh.clear(start, f.anchor()) || start.dist(f.anchor()) >= 1.24 || !f.near(site) {
+		t.Fatal("invalid corner")
+	}
+	step := func() {
+		t.Helper()
+		before := r.Guide
+		f.escort(.05)
+		if before.dist(r.Guide) > .157001 || !f.mesh.clear(before, r.Guide) {
+			t.Fatal("guide cut corner", before, r.Guide)
+		}
+	}
+	for range 30 {
+		step()
+	}
+	if !f.mesh.clear(r.Guide, f.anchor()) || r.Guide == start {
+		t.Fatal("guide stopped behind corner", r.Guide)
+	}
+	r.Guide = at.add(point{-.4, 2.35})
+	if !f.mesh.clear(r.Guide, f.anchor()) || f.mesh.clear(r.Guide, at) {
+		t.Fatal("expected sight of player only")
+	}
+	f.visitFellow(site)
+	if f.pending != site.ID {
+		t.Fatal("expected guide to be out of sight of station", r.Guide)
+	}
+	for range 30 {
+		step()
+		if f.mesh.clear(r.Guide, at) {
+			break
+		}
+	}
+	f.interact()
+	if r.Stage != 1 {
+		t.Fatal("lead did not finish", r.Guide, f.Progress.Message)
+	}
+}
+
+func TestFellowshipWalkHome(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:brin")
+	site := f.place(fellowID("brin", 0))
+	home := site.point
+	f.mesh = makeMesh([]fieldRect{{home, 16, 16}}, []fieldRect{{home.add(point{-2, 0}), 2, 4}})
+	f.warp(home.add(point{1.5, 0}))
+	start := home.add(point{-4, 0})
+	r := &fellowshipRun{Path: 1, Stage: len(f.story("brin").Fellow.Paths[1].Stops) - 1, Guide: start, Seconds: .1}
+	f.Fellows = map[string]*fellowshipRun{"brin": r}
+	f.visitFellow(site)
+	if !r.Pending || r.Guide != start || f.fellowCard(f.story("brin")) == nil {
+		t.Fatal("parcel turn-in moved guide or delayed reward", r)
+	}
+	for range 100 {
+		before := r.Guide
+		f.escort(.05)
+		if before.dist(r.Guide) > .242501 || !f.mesh.clear(before, r.Guide) {
+			t.Fatal("guide crossed wall", before, r.Guide)
+		}
+	}
+	if r.Guide != home || !r.Pending || r.Retry || r.Seconds != 0 {
+		t.Fatal("lost pending reward or missed home", r)
+	}
+}
+
 // Walk every fork from the real solo spawn with no grants, teleportation
 // or immunity. A rushed delivery must also be recoverable after a reload.
 func TestFellowshipRoutes(t *testing.T) {

@@ -382,15 +382,17 @@ func (f *fieldSession) escort(dt float64) {
 		return
 	}
 	s := r.target(path)
-	if r.Pending {
-		return
-	}
 	pace := 4.85
 	if s.Mode == "lead" {
 		pace = 3.14
 	}
 	goal, gap := f.anchor(), 1.24
-	if s.Mode == "collect" {
+	if r.Pending || (s.Mode == "lead" && f.pending == fellowID(f.soloID(), s.At)) {
+		station := f.place(fellowID(f.soloID(), s.At))
+		if r.Pending || f.near(station) {
+			goal, gap = station.point, 0
+		}
+	} else if s.Mode == "collect" {
 		for i, source := range s.Sources {
 			if r.Collected&(1<<i) != 0 {
 				continue
@@ -409,11 +411,22 @@ func (f *fieldSession) escort(dt float64) {
 			break
 		}
 	}
-	if dist := r.Guide.dist(goal); dist > gap+.01 {
-		r.Guide = f.mesh.approach(r.Guide, goal, min(dist-gap, pace*dt))
-		f.dirty = true
+	dist := r.Guide.dist(goal)
+	step := pace * dt
+	if dist <= gap+step && f.mesh.clear(r.Guide, goal) {
+		step = dist - gap
+		if gap > 0 && step < .01 {
+			step = 0
+		}
 	}
-	if f.inBattle() {
+	if step > 0 {
+		next := f.mesh.approach(r.Guide, goal, step)
+		if next != r.Guide {
+			r.Guide = next
+			f.dirty = true
+		}
+	}
+	if r.Pending || f.inBattle() {
 		return
 	}
 	switch s.Mode {
@@ -481,7 +494,6 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	if r.Stage+1 == len(path.Stops) {
 		r.Pending = true
 		r.Seconds = 0
-		r.Guide = site.point
 		f.meeting = questMeeting{fellow: f.soloID()}
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 	} else {

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Companions at corners
+
+A guide now rounds a wall even when the player is within the usual following distance on the opposite side. If the player has reached a lead objective and the guide cannot see it, the guide routes toward the station. Selecting the station at a distance keeps the guide with the player. At the last stop a guide can walk home with the reward already available and the delivery timer stopped.
+
+TestFellowshipCorner checks a distant selection, a blocked approach less than 1.24 m from the player and a station hidden around a corner. TestFellowshipWalkHome checks the return of a timed parcel through a walled test map. Both tests check the speed limit and clearance of each movement segment. All 18 authored routes passed TestFellowshipRoutes. These checks cover obstacles on the server navigation mesh. Decorative props and the final transition after accepting a reward still need visual review.
+
 ## December 17 · Escort turns and stops
 
 Walking guides keep a supporting foot in place as their bodies turn, then take a short settling step when they stop. The test follows both ends of each sole on the same sloping route at 30, 60 and 120 Hz. Across 24 walking runs, peak horizontal drift fell from 3.679 to 0.110 m/s through the bend and from 4.396 to 0.200 m/s during braking. See the [prior build](proofs/expedition-corners-rVo0h0qC/before.txt) and [new build](proofs/expedition-corners-rVo0h0qC/after.txt).
