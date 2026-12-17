@@ -140,6 +140,38 @@ for (const [hero, skill] of analog
       assert(accepted.fellow.active);
       if (process.argv.includes("--escort")) {
         const start = accepted.fellow.guide;
+        if (process.argv.includes("--bend")) {
+          const points = [start];
+          for (const key of ["w", "e"]) {
+            await page.keyboard.down(key);
+            try {
+              for (let i = 0; i < 6; i++) {
+                await page.waitForTimeout(125);
+                await page.screenshot({ path: join(dir, key + i + ".png") });
+              }
+              points.push((await command("")).fellow.guide);
+            } finally {
+              await page.keyboard.up(key);
+            }
+          }
+          await shot("landed");
+          const stopped = (await command("")).fellow.guide;
+          await shot("waiting");
+          const waiting = (await command("")).fellow.guide;
+          console.log(
+            hero,
+            "bend",
+            [...points, stopped, waiting].map(({ x, z }) => [x, z]),
+          );
+          const [a, b, c] = points;
+          const area = (b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x);
+          assert(Math.abs(area) > 1);
+          assert(
+            Math.hypot(stopped.x - waiting.x, stopped.z - waiting.z) < 0.05,
+          );
+          assert.deepEqual(errors, []);
+          continue;
+        }
         const goal = first.party[0];
         const walkBack = await fetch(base + "/step?slot=1", {
           method: "POST",

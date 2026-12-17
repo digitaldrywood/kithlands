@@ -282,6 +282,11 @@ func _escort_route(id: String, hz: int) -> void:
 	var slip := 0.
 	var gap := 0.
 	var plants := 0
+	var corner := 0.
+	var braking := 0.
+	var peak_gap := 0.
+	var counts := [0, 0]
+	var previous := {}
 	var last := {}
 	var next := 0.
 	var update := 0
@@ -310,6 +315,25 @@ func _escort_route(id: String, hz: int) -> void:
 			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
 			var at := patch.to_global(Vector3(heel.x, heel.z - patch.HEIGHT, heel.y))
 			var phase := fposmod(person.stride + (1. if side == "r" else 0.), 2.)
+			var bend := t >= 2. and t <= 2.65
+			var slowing := (t >= 3. and t <= 3.55) or (t >= 5. and t <= 5.55)
+			var on_ground := maxf(absf(heel.z), absf(toe.z)) < .01
+			if (bend and absf(phase - 1.) < .32) or (slowing and on_ground):
+				var tip := patch.to_global(Vector3(toe.x, toe.z - patch.HEIGHT, toe.y))
+				peak_gap = maxf(peak_gap, maxf(absf(heel.z), absf(toe.z)))
+				if previous.has(side):
+					var heel_delta: Vector3 = at - previous[side][0]
+					var toe_delta: Vector3 = tip - previous[side][1]
+					var drift := maxf(Vector2(heel_delta.x, heel_delta.z).length(), Vector2(toe_delta.x, toe_delta.z).length()) * hz
+					if bend:
+						corner = maxf(corner, drift)
+						counts[0] += 1
+					else:
+						braking = maxf(braking, drift)
+						counts[1] += 1
+				previous[side] = [at, tip]
+			else:
+				previous.erase(side)
 			if steady and absf(phase - 1.) < .32:
 				gap = maxf(gap, maxf(absf(heel.z), absf(toe.z)))
 				if last.has(side):
@@ -320,6 +344,10 @@ func _escort_route(id: String, hz: int) -> void:
 				last.erase(side)
 	var label := "%s escort %d Hz lag %.3f yaw %.3f slowest %.3f gap %.4f slip %.3f plants %d" % [id, hz, lag, rate, slowest, gap, slip, plants]
 	print(label)
+	if id != "fenn":
+		var measure := "%s %d Hz corner %.3f braking %.3f gap %.4f samples %d %d" % [id, hz, corner, braking, peak_gap, counts[0], counts[1]]
+		print(measure)
+		check(counts.min() > 3 and corner < .24 and braking < .24 and peak_gap < .012, measure)
 	check(rate < 4. and lag < 1.2 and slowest > 1. and (id == "fenn" or (plants > 10 and gap < .012 and slip < .16)), label)
 	check(absf(rig.position.x - 7.99) < .002 and person.velocity.length() < .005, label + " missed stop")
 	target.x = -8.

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Escort turns and stops
+
+Walking guides keep a supporting foot in place as their bodies turn, then take a short settling step when they stop. The test follows both ends of each sole on the same sloping route at 30, 60 and 120 Hz. Across 24 walking runs, peak horizontal drift fell from 3.679 to 0.110 m/s through the bend and from 4.396 to 0.200 m/s during braking. See the [prior build](proofs/expedition-corners-rVo0h0qC/before.txt) and [new build](proofs/expedition-corners-rVo0h0qC/after.txt).
+
+The bend measurement covers 672 paired samples in the middle of stance. Braking uses consecutive frames with both ends of a shoe within 10 mm of the surface. The new step lifts the feet clear for longer, leaving 2,208 qualifying pairs compared with 2,600 before. The swimming rig has no shoe measurements.
+
+Headless Chrome ran expedition-turn.mjs --guide --escort --bend for [Alden](proofs/expedition-corners-rVo0h0qC/alden.webp) and [Fenn](proofs/expedition-corners-rVo0h0qC/fenn.webp). Each strip shows the prior build above the new one, using W then E. Frame timing varies. Both guides changed direction and stopped. Alden’s guide overlaps the banner in projection and the stall obscures the final pose. The strips alone cannot establish clearance or measure foot slip. Native motion review remains open.
+
 ## December 17 · Walking with a guide
 
 Active guides now use the instructor’s distance-based stepping and turn limits with a longer stride. A guide slows as reports settle, turns in place when waiting and releases the walking pose on return to the original post. Fenn’s guide uses the tail and fluke through the turn. The server still owns routes and success conditions.
