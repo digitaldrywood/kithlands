@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Wolf recovery steps and braking
+
+[Compare the lunge and stop](proofs/expedition-lunge-nvwvW1XM/README.md). The larger wolf’s peak paw speed on the attack route at 120 Hz fell from 32.317 to 16.157 m/s. Both scales passed the turn and stop checks with and without the lunge. Headless creature contact, contacts, motion and stride tests passed.
+
 ## December 16 · Wolf paw contact on bends
 
 [The same turn before and after](proofs/expedition-paw-VcdUtn6l/README.md) shows the front paw holding a marked point while the body turns. Headless checks at 30, 60 and 120 Hz found less than 0.01 mm of drift at the measured point during stance. The faster recovery swing remains open. Creature contact, contacts, motion and stride suites passed.

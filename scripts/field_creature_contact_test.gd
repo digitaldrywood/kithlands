@@ -18,6 +18,7 @@ func _run() -> void:
 	for rate in [30, 60, 120]:
 		for size in [1., 1.52]:
 			_track(rate, size)
+			_track(rate, size, true)
 	for kind in ["wolf", "goblin", "lockjaw", "tollkeeper", "bat", "boss", "archivist", "slime"]:
 		for size in [1., 1.52]:
 			_sequence(kind, size)
@@ -33,7 +34,7 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
-func _track(rate: int, size: float) -> void:
+func _track(rate: int, size: float, bite := false) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
 	actor.set_process(false)
@@ -48,6 +49,11 @@ func _track(rate: int, size: float) -> void:
 	var speed := 0.
 	var drift := 0.
 	var moving := 0
+	var peak := ""
+	var braking := 0.
+	var drag := 0.
+	var strike := 0.
+	var lunge := 0.
 	var offsets := {"ForeL": 0., "ForeR": .5, "HindL": .431, "HindR": -.069}
 	var gait = actor._creature
 	for tick in rate * 6:
@@ -57,7 +63,10 @@ func _track(rate: int, size: float) -> void:
 			var bearing := clampf((time - 1.) * .85, 0., 1.7)
 			if time < 4.:
 				actor.goal += Vector3(-cos(bearing), 0., sin(bearing)) * (.14 if time < 2. else .35)
+		if bite and tick == rate * 2:
+			actor.gesture("attack")
 		actor._process(1. / rate)
+		lunge = maxf(lunge, actor.rig.position.z)
 		for key in offsets:
 			var leg = gait._parts[key]
 			var pad: Node3D = gait._pads[leg]
@@ -67,10 +76,19 @@ func _track(rate: int, size: float) -> void:
 			var planted := phase < lerpf(.59, .32, gait._running)
 			if previous.has(key):
 				var step := sole.distance_to(previous[key])
-				speed = maxf(speed, step * rate)
+				if step * rate > speed:
+					speed = step * rate
+					peak = "%s %.4f t=%.3f" % [key, time, phase]
+				if time >= 4.:
+					braking = maxf(braking, step * rate)
+					var before: Vector3 = previous[key]
+					if maxf(sole.y, before.y) < .005 * size:
+						drag = maxf(drag, step * rate)
+				if bite and time >= 2. and time < 2.6:
+					strike = maxf(strike, step * rate)
 				if time > 5.:
 					drift = maxf(drift, step * rate)
-			if time < .4 or time >= 4. or not planted:
+			if time < .4 or time >= 4. or not planted or (bite and time >= 2. and time < 2.6):
 				plants.erase(key)
 			elif plants.has(key):
 				slip = maxf(slip, sole.distance_to(plants[key]))
@@ -79,10 +97,13 @@ func _track(rate: int, size: float) -> void:
 			else:
 				plants[key] = sole
 			previous[key] = sole
-	var label := "wolf %d Hz scale %.2f" % [rate, size]
+	var label := "wolf %d Hz scale %.2f" % [rate, size] + (" lunge" if bite else "")
 	print("%s slip %.5f low %.5f speed %.3f rest %.5f support %d" % [label, slip, low, speed, drift, moving])
+	print("peak ", peak, " brake %.3f bite %.3f drag %.4f" % [braking, strike, drag])
 	_check(moving > rate * 2 and slip < .003, label + " sliding in a turn")
-	_check(low > -.002 and speed < 13.6 * size and drift < .001, label + " uneven stride")
+	_check(braking < 5. * size and drag < .4 * size, label + " slid during braking")
+	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
+	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
 	actor.free()
 
 

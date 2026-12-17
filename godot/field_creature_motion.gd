@@ -20,6 +20,8 @@ var _last_hit := 0.
 var _pads := {}
 var _tracks := {}
 var _paw_heading := 0.
+var _paw_step := 0.
+var _braking := 0.
 var _paw_inverse := Transform3D.IDENTITY
 var _knees := {}
 var _boots := {}
@@ -255,8 +257,13 @@ func advance(
 				)
 				body.quaternion = _tilt * body.quaternion
 				_paw_heading = actor.rotation.y
+				_paw_step = 7.4 * dt * size
 				_paw_inverse = _frame.affine_inverse()
-				if motion < .04 or absf(_plant) > .001:
+				if distance > .0001 or absf(_plant) > .001 or _tracks.is_empty():
+					_braking = 0.
+				else:
+					_braking += dt
+				if motion < .0001 or (motion < .04 and _braking == 0.):
 					_tracks.clear()
 				_paw(_parts.HindL, .5 - .069, reach, contact, rise, motion, .69)
 				_paw(_parts.HindR, -.069, reach, contact, rise, motion, .69)
@@ -437,22 +444,57 @@ func _paw(
 	var curl := .66 * sin(TAU * swing) * motion * sin(PI * swing)
 	if pad:
 		shift.y += maxf(0., .094 * (cos(curl) - 1.) + .105 * sin(curl) - lift)
-	if pad and motion >= .04 and absf(_plant) <= .001:
-		var point := body.position + part.position + anchor + shift
-		if swing <= 0. and (not _tracks.has(part) or _tracks[part].released):
-			_tracks[part] = {"at": _frame * point, "heading": _paw_heading, "released": false, "offset": Vector3.ZERO, "yaw": 0.}
-		if _tracks.has(part):
-			var mark: Dictionary = _tracks[part]
-			if swing <= 0.:
-				var delta: Vector3 = _paw_inverse * mark.at - point
-				delta.y = 0.
-				mark.offset = delta.limit_length(.32)
-				mark.yaw = clampf(angle_difference(_paw_heading, mark.heading), -.6, .6)
-			else:
-				mark.released = true
-			var grip := smoothstep(.04, .83, motion) * (1. - smoothstep(0., .86, swing))
-			shift += mark.offset * grip
-			yaw = mark.yaw * grip
+	if pad and _braking > 0. and _tracks.has(part):
+		var mark: Dictionary = _tracks[part]
+		if not mark.has("stop"):
+			mark.stop = mark.last
+			mark.released = true
+			mark.offset = Vector3.ZERO
+			mark.yaw = 0.
+		var remaining: Vector3 = _paw_inverse * mark.stop - body.position - part.position - anchor
+		remaining.y = 0.
+		var first_pair := fposmod(_cycle - .0345, 1.) >= .5
+		var early := first_pair == (offset <= 0.)
+		var u := clampf((_braking - (0. if early else .13)) / .14, 0., 1.)
+		var weight := 1. - smoothstep(.08, .92, u)
+		shift = remaining * weight
+		shift.y = -rise + mark.lift * weight + .083 * sin(PI * u) * smoothstep(0., .048, remaining.length())
+		curl = mark.curl * weight
+		yaw = mark.turn * weight
+		mark.last = _frame * (body.position + part.position + anchor + shift)
+	elif pad and motion >= .04:
+		var point := body.position + part.position + anchor + shift + Vector3.BACK * _plant
+		var world := _frame * point
+		if not _tracks.has(part):
+			_tracks[part] = {"last": world, "released": true, "offset": Vector3.ZERO, "yaw": 0.}
+		var mark: Dictionary = _tracks[part]
+		mark.erase("stop")
+		var planting: bool = swing <= 0. and mark.released
+		if swing <= 0.:
+			if planting:
+				mark.at = world
+				mark.heading = _paw_heading
+			var delta: Vector3 = _paw_inverse * mark.at - point
+			delta.y = 0.
+			mark.offset = delta.limit_length(.32)
+			mark.yaw = clampf(angle_difference(_paw_heading, mark.heading), -.6, .6)
+		mark.released = swing > 0.
+		var grip := smoothstep(.04, .83, motion) * (1. - smoothstep(0., 1., swing))
+		if not back:
+			grip *= 1. - smoothstep(.0, .28, maxf(0., _plant))
+		var aim: Vector3 = world + _frame.basis * mark.offset * grip
+		var previous: Vector3 = mark.last
+		previous.y = aim.y
+		if previous.distance_squared_to(aim) < .64 and _paw_step > 0.:
+			aim = previous.move_toward(aim, _paw_step)
+		if planting:
+			mark.at = aim
+		mark.last = aim
+		shift += _paw_inverse.basis * (aim - world)
+		yaw = mark.yaw * grip
+		mark.lift = shift.y + rise
+		mark.curl = curl
+		mark.turn = yaw
 	shift.y += _grade(body.position + part.position + anchor + shift)
 	var goal := anchor + shift
 	var local := body.basis.inverse() * (goal + part.position) - part.position
@@ -507,6 +549,7 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 func revive(rig: Node3D, size: Vector3) -> void:
 	_tracks.clear()
+	_braking = 0.
 	_recede = 0.
 	for node in _surfaces:
 		if is_instance_valid(node):
