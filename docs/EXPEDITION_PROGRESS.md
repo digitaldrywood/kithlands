@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Overlapping attacks
+
+When an attack is due during a server update, Guard can still cover a second warning that remains active. The first hit resolves before the shield goes up. A single expired attack or two warnings expiring together cost no mana and start no cooldown.
+
+In `TestOverlappingGuard` the first attack had 50 ms left and the second had 800 ms left. With a 100 ms update the first dealt 8 damage with or without Guard. After save and reload, the second dealt 14 without Guard and 3 with Guard. The targeted counter regressions and `make balance-sim` passed. Headless Chrome defeated Vesper in build 21215 using `node client/e2e/expedition-party-battle.mjs 21215 --court --counter --headless`. The Go fixture isolates the two deadlines.
+
 ## December 17 · Skill and loot keys
 
 [Before and after](proofs/expedition-bindings-vWrcL9R4/shortcut.webp) show Strike assigned to Y and the second slot assigned to 0. Build 21214 advertised Y twice and never sent Strike. In 21215 the saved bindings still work and the loot prompt shows 1. With two drops nearby, headless Chrome observed the Strike request with both drops untouched, then used 1 to [inspect and cycle between the bodies](proofs/expedition-bindings-vWrcL9R4/pickup.webp). Shift+1 took only the bat’s 7 gold. Shift-click took the wolf’s gear and gold.

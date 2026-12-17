@@ -563,6 +563,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.gatherCast = fieldCast{}
 	}
 	f.selectTarget(c.Target)
+	var pendingGuard []string
 	if id, ok := strings.CutPrefix(c.Action, "approach-loot:"); ok {
 		f.approachLoot(id)
 	} else if request, ok := strings.CutPrefix(c.Action, "loot:"); ok {
@@ -608,7 +609,12 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	} else if strings.Contains(c.Action, ":") {
 		f.commerce(c.Action)
 	} else if f.expiredCounter(c.Action, dt) {
-		f.Progress.Message = "Too late to counter."
+		if c.Action == "guard" {
+			pendingGuard = f.pendingGuardTargets(dt)
+		}
+		if len(pendingGuard) == 0 {
+			f.Progress.Message = "Too late to counter."
+		}
 	} else if c.Action != "" {
 		f.cast(c.Action)
 	}
@@ -624,6 +630,12 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.contractTick(h)
 		f.frontierTick(h)
 		dt -= h
+	}
+	for _, id := range pendingGuard {
+		if f.guardNeeded(f.foe(id), f.ability(f.tacticSkill("guard"))) {
+			f.cast("guard")
+			break
+		}
 	}
 	if f.gathering != "" {
 		if f.pending == "" {

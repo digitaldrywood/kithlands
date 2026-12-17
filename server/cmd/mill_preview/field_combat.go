@@ -185,6 +185,25 @@ func (f *fieldSession) expiredCounter(id string, dt float64) bool {
 	return false
 }
 
+func (f *fieldSession) guardNeeded(e *foeState, guard fieldSkill) bool {
+	return e != nil && f.threatensParty(e) && !f.shieldCoversImpact(e) && f.guardCoversCast(guard, e)
+}
+
+func (f *fieldSession) pendingGuardTargets(dt float64) []string {
+	guard := f.readiness(f.ability(f.tacticSkill("guard")))
+	if guard.Reason != "" {
+		return nil
+	}
+	var targets []string
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.Remaining > dt+impactTolerance && f.guardNeeded(e, guard) {
+			targets = append(targets, e.ID)
+		}
+	}
+	return targets
+}
+
 func (f *fieldSession) cast(id string) {
 	if s := f.ancestralAbility(); s.ID == id {
 		f.useHeritage(s)
@@ -1120,7 +1139,7 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 			skills[i].Counter = true
 			return
 		case "guard":
-			if !f.shieldCoversImpact(e) && f.guardCoversCast(s, e) {
+			if f.guardNeeded(e, s) {
 				fallback = i
 			}
 		}

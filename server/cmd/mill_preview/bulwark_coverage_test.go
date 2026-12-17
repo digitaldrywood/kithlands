@@ -111,3 +111,78 @@ func TestShieldThroughImpact(t *testing.T) {
 		})
 	}
 }
+
+func TestOverlappingGuard(t *testing.T) {
+	damages := map[bool][2]int{}
+	for _, tc := range []struct {
+		name               string
+		second             float64
+		trigger, wantGuard bool
+	}{
+		{"control", .8, false, false},
+		{"later warning", .8, true, true},
+		{"same deadline", .1, true, false},
+		{"single warning", 0, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, first := profileParty(t)
+			f.Cooldowns["interrupt"] = 4
+			f.markCast(first, "Sweep", .05, 3, f.anchor())
+			if tc.second > 0 {
+				second := &f.Foes[1]
+				second.point, second.Chasing = first.point, true
+				f.markCast(second, "Burst", tc.second, 3, f.anchor())
+				f.Target = second.ID
+			}
+			s := []fieldSkill{f.readiness(f.ability(f.tacticSkill("guard")))}
+			f.counterHint(s)
+			if !s[0].Counter {
+				t.Fatal("missing guard hint", s)
+			}
+			action := ""
+			if tc.trigger {
+				action = "guard"
+			}
+			before := f.Progress.HP[tank]
+			frame := pulse(f, fieldCommand{Action: action})
+			hit, guards := false, 0
+			for _, event := range frame.Events {
+				if event.Actor == first.ID && event.Kind == "hit" && event.Target == "0" {
+					hit = true
+				}
+				if event.Kind == "guard" {
+					guards++
+					if !hit || guards > 1 {
+						t.Fatal("retroactive or repeated guard", frame.Events)
+					}
+				}
+			}
+			if !hit || (guards == 1) != tc.wantGuard {
+				t.Fatal(frame.Events)
+			}
+			if before <= f.Progress.HP[tank] || first.Remaining > 0 || (f.Shield > 0) != tc.wantGuard || (f.Cooldowns["guard"] > 0) != tc.wantGuard || (f.Mana[tank] < 100) != tc.wantGuard {
+				t.Fatalf("shield %.3f cooldown %.3f mana %.3f", f.Shield, f.Cooldowns["guard"], f.Mana[tank])
+			}
+			if tc.second == .8 {
+				g := reloadOrders(t, f)
+				if g.Shield != f.Shield || g.Cooldowns["guard"] != f.Cooldowns["guard"] || g.Mana[tank] != f.Mana[tank] || g.Foes[1].Remaining != f.Foes[1].Remaining {
+					t.Fatal("guard state changed on reload")
+				}
+				g.step(fieldCommand{Init: true}, f.last)
+				for range 7 {
+					pulse(g, fieldCommand{})
+				}
+				if g.Foes[1].Remaining > 0 {
+					t.Fatal("missing second hit")
+				}
+				damages[tc.trigger] = [2]int{before - f.Progress.HP[tank], f.Progress.HP[tank] - g.Progress.HP[tank]}
+			}
+		})
+	}
+	if len(damages) == 2 {
+		control, guarded := damages[false], damages[true]
+		if control[0] != guarded[0] || guarded[1] <= 0 || guarded[1] >= control[1] {
+			t.Fatalf("incoming damage with guard %v, without %v", guarded, control)
+		}
+	}
+}
