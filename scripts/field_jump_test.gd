@@ -408,6 +408,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		_braking(actor, model, rate, soles)
 		_restart(actor, model, rate, soles)
 		_moving_landing(actor, profile, model, rate, soles)
+		_braking_jump(actor, profile, model, rate, soles)
 	actor.set_mount("")
 	actor._process(.016)
 	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
@@ -577,6 +578,43 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 	var label := "%s %d Hz landing slide %.4f m/s, peak %.2f m/s, spacing %.3f m" % [model, rate, slide, speed, clearance]
 	print(label)
 	check(slide < .08 and speed < 21. and clearance > .14, label)
+
+
+func _braking_jump(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:
+	var dt := 1. / rate
+	var saddle = actor.mount
+	var start := actor.transform
+	var peak := 0.
+	var slide := 0.
+	var contacts := 0
+	for pause in [0., .04, .10, .15, .21, .3]:
+		for axis in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT]:
+			var travel: Vector3 = axis * (3.4 if axis.z < 0. else 6.67) * dt
+			for tick in rate / 2:
+				actor.position += actor.basis * travel
+				saddle.advance(dt, travel)
+			for tick in roundi(pause * rate):
+				saddle.advance(dt, Vector3.ZERO)
+			var last := {}
+			for leg in saddle._legs:
+				last[leg] = leg.foot.to_global(soles[leg])
+			var leap := preload("res://field_jump.gd").new(profile, false)
+			leap.saddle()
+			while leap.advance(dt):
+				saddle.advance(dt, Vector3.ZERO, leap)
+				for leg in saddle._legs:
+					var sole: Vector3 = leg.foot.to_global(soles[leg])
+					var previous: Vector3 = last[leg]
+					var speed := sole.distance_to(previous) / dt
+					peak = maxf(peak, speed)
+					if maxf(previous.y, sole.y) < actor.position.y + .0001:
+						contacts += 1
+						slide = maxf(slide, speed)
+					last[leg] = sole
+	actor.transform = start
+	var label := "%s %d Hz braking jump peak %.2f m/s, slide %.4f m/s" % [model, rate, peak, slide]
+	print(label)
+	check(peak < 12. and slide < .08 and contacts > 6 * rate, label)
 
 
 func _restart(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:

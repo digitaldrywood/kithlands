@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Jumping during a stop
+
+Pressing Space while a mount slowed down discarded the current foot placements. The bay could move a grounded foot about 39 cm in one frame at 60 Hz. The legs now keep their braking positions and rotate out of the loaded pose as each pair lifts.
+
+The [Chrome side view](proofs/expedition-pushoff-zYem4d5F/bay.webp) compares the previous pose on the left of each pair with the corrected pose on the right. Read across the rows. The bay stopped for 100 ms before jumping. Compare the last braking frame with the next 120 Hz step, then the crouch, push and two airborne poses. These matched frames use isolated rigs.
+
+The [paired measurements](proofs/expedition-pushoff-zYem4d5F/braking.csv) use the same starting pose for each revision. The full field_jump_test.gd run also tested after the other movement cases. Both checks covered nine mounts, three frame rates, forward, reverse and lateral travel, and six delays between releasing movement and jumping. The full run measured at most 0.0118 m/s of planted slide. The previous Go regression run passed all packages, including mill_preview in 747.737 seconds.
+
 ## December 17 · Rising in the stirrups
 
 The rider now shifts forward and rises as the mount pushes off, then settles during landing compression. The saddle fitting accounts for the distance from the hip to the stirrup and keeps a small bend in the knee. Fenn has no stirrups and keeps a seated tail pivot. Compare the [previous fixed seat](proofs/expedition-standing-X2LCMjsa/profile.webp) and [new rise](proofs/expedition-rider-TmTPxsG4/profile.webp) from the production browser build. Both runs use the side camera and live Space input. Capture timing and positions vary.
@@ -7,6 +15,8 @@ The rider now shifts forward and rises as the mount pushes off, then settles dur
 The [54 contact runs](proofs/expedition-rider-TmTPxsG4/riders.csv) cover nine riders at 30, 60 and 120 Hz and three additional builds each at 60 Hz. Full rise varied from 1.58 to 9.04 cm across booted riders. The short stag rider needed the smallest movement. A reduced standing jump reached 44% of the normal moving rise within 2 mm. Maximum hand, foot and pelvis deviations from their animated targets stayed below 0.01 mm. The swimmer has no boot or rise targets.
 
 Headless Godot passed field_jump_test.gd and the exported field_scene_test.gd. The headless Chrome run of expedition-mount.mjs 21158 --standing-jump --close --profile --pivot covered purchase, stationary and moving jumps, turns, dismount, reload and remount. Native visual review and broader outfit comparisons remain open.
+
+The production browser check with expedition-mount.mjs 21159 --standing-jump --close --profile --pivot passed through remount. In the moving jump sequence the [bay’s head crossed a house wall](proofs/expedition-pushoff-zYem4d5F/wall.webp) after the turn. The rider remained outside. Check collision clearance separately from the camera fade.
 
 ## December 17 · Standing mount jumps
 

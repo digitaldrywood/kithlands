@@ -102,6 +102,7 @@ var _previous_position := Vector3.ZERO
 var _grip := false
 var _landing_speed := 0.
 var _braking := -1.
+var _braced_jump := false
 var _moving := false
 var _recovering := 0.
 var _step_time := 0.
@@ -283,6 +284,14 @@ class Leg:
 		else:
 			contact = _plant(mount, goal + sole, recovery, reach)
 			toe = (1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y)
+		if mount._braced_jump:
+			var release := smoothstep(-.07 if fore else 0., .3, leap.flight)
+			var height := leap.fore.y if fore else leap.hind.y
+			var lift := lerpf(stop_from.y, height, leap.blend)
+			contact = stop_from.lerp(contact, release)
+			contact.y = lift
+			toe = lerpf(stop_toe, toe, leap.blend)
+			yaw = lerpf(stop_yaw, yaw, release)
 		if mount._recovering > 0.:
 			var dt: float = mount._step_time
 			contact = last_contact.move_toward(contact, 9. * dt)
@@ -482,6 +491,12 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		_recovering = 0.
 	elif _braking >= 0. or (_moving and _direction.dot(travel) < .5 * distance):
 		_recovering = .21
+	if not leap or leap.flight >= .3:
+		_braced_jump = false
+	elif speed <= .06 and (_moving or _braking >= 0. or _pivot >= 0.):
+		_braced_jump = true
+		for leg in _legs:
+			leg.prepare_stop(true)
 	if leap or speed > .06:
 		_braking = -1.
 	elif _moving and _weight > .05:
