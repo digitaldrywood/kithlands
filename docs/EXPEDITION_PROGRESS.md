@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · The last survey choice
+
+Kest and Sol can prepare two sites before finishing either. The old notice only explained the reward when preparing a site after finishing the first. The final action now shows the refuge, seed and Farming level until the player decides. Moving away leaves the choice open. Rewards still arrive at turn-in.
+
+In isolated headless Chrome sessions, both heroes resumed from staged saves at the second site. Sol [lit the lamp](proofs/expedition-refuges-rV1gx3co/sol-choice.webp) with F and [returned to the Vael objective](proofs/expedition-refuges-rV1gx3co/sol-spared.webp). Kest [tapped the ribbon prompt](proofs/expedition-refuges-rV1gx3co/kest-choice.webp) in portrait orientation and [received the return instruction](proofs/expedition-refuges-rV1gx3co/kest-spared.webp). Both server responses identified the advertised third site as the refuge.
+
+The Go detour tests covered all 38 founders and 12 survey routes across both visit orders. Each choice survived reloading, paid once and yielded a usable seed. Headless Godot checked overlapping loot controls, notices and the exported scene pack. The first Chrome pass shortened Moonblossom seeds on desktop. The final label fits the Farming level as well.
+
 ## December 17 · Resident greetings
 
 The waving hand used to turn black as the arm rose. The right hand now reflects the finger shapes with the rest of the mesh and rotates around the forearm to show the open palm. Guides relax the hand when they leave mid-wave.
@@ -19,6 +27,8 @@ In the isolated Chrome study, each row shows the old model on the left and the s
 Ran `godot --headless --path godot --script "$PWD/scripts/field_mantle_test.gd"`, the same command with field_civic_test.gd, `FIELD_PORT=21151 bash scripts/expedition.command build`, field_scene_test.gd on the exported pack and `node client/e2e/expedition-headwear.mjs 21151 --paths` through creation, entry, save and reload. Checked positions and normals on both sides of every winged flock and all 38 mantle fittings.
 
 ## December 17 · Spread at the chain bridge
+
+Follow-up at 47e5915d fixed a back wall case where the full Spread gap ruled out every flank. Allies now try a tighter flank before shortening their shot. TestCombatPositionBackWall, TestSpreadAtSpan and all three TestReturnVoyage scenarios passed.
 
 The full run after the counter deadline fix exposed an early wipe in TestReturnVoyage/recover. With Spread selected, the back line accepted the same minimum spacing as Wedge when terrain closed a lane. Rook and Mira stood 1.768 m apart. A Daze at the exact Aftershock deadline could previously save both. Spread now looks for sight lines with at least the aftershock radius plus 0.1 m between party members. The narrow passage fallback remains available. No changes to boss stats, deadlines or the recovery scenario.
 

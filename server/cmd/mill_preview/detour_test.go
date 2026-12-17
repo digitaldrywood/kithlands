@@ -185,8 +185,10 @@ func TestDetourPaths(t *testing.T) {
 
 func TestDetourSurveyRefuges(t *testing.T) {
 	for _, id := range []string{"kest", "sol"} {
-		for spared := 1; spared <= 3; spared++ {
-			t.Run(fmt.Sprintf("%s/spare_%d", id, spared), func(t *testing.T) {
+		for route := range 6 {
+			spared := route%3 + 1
+			interleaved := route >= 3
+			t.Run(fmt.Sprintf("%s/spare_%d/interleaved_%t", id, spared, interleaved), func(t *testing.T) {
 				f := fresh(t)
 				f.storyAction("story:" + id)
 				d := f.story(id)
@@ -227,7 +229,13 @@ func TestDetourSurveyRefuges(t *testing.T) {
 				f.warp(host.point)
 				f.visitDetour(host)
 				f.reply(prefix + "accept")
-				for _, n := range []int{spared%3 + 1, (spared+1)%3 + 1} {
+				second := (spared+1)%3 + 1
+				if interleaved {
+					site := f.place(stopID(id, second))
+					f.warp(site.point)
+					f.visitDetour(site)
+				}
+				for _, n := range []int{spared%3 + 1, second} {
 					frame := f.frame(false)
 					if frame.Detour.Roost != "" {
 						t.Fatal("nest before the second station was marked")
@@ -235,7 +243,16 @@ func TestDetourSurveyRefuges(t *testing.T) {
 					puzzleStation(t, d, frame)
 					site := f.place(stopID(id, n))
 					f.warp(site.point)
-					for i := range p.Tasks {
+					for i := f.Marks["work:"+site.ID]; i < len(p.Tasks); i++ {
+						if n == second && i == len(p.Tasks)-1 {
+							reload()
+							options := f.frame(false).Nearby
+							index := slices.IndexFunc(options, func(o fieldOption) bool { return o.ID == site.ID })
+							want := fmt.Sprintf("Spare %s\n%s · Farming %d", p.Stops[spared].Name, f.material(bonus).Name, f.refugeSeed(bonus).Level)
+							if index < 0 || options[index].Preview != want {
+								t.Fatalf("last choice after reload %v, want %q", options, want)
+							}
+						}
 						f.visitDetour(site)
 						if i == 0 && f.trail(d).count == 1 && (!strings.Contains(f.Progress.Message, p.Stops[spared].Name) || !strings.Contains(f.Progress.Message, f.material(bonus).Name)) {
 							t.Fatal("missing last choice preview", f.Progress.Message)

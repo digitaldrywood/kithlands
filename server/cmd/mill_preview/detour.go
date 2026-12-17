@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math/bits"
+	"slices"
 	"strings"
 )
 
@@ -263,10 +264,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 			action := f.detourTask(d, site.ID).Action
 			f.Progress.Message = site.Name + " • " + action
 			if p.Mode == "survey" && t.count == 1 {
-				t.mask |= 1 << (n - 1)
-				t.ready = true
-				item, preview := f.refugeReward(d, t)
-				f.Progress.Message = fmt.Sprintf("%s here to spare %s (Farming %d)", action, preview, f.refugeSeed(item).Level)
+				f.Progress.Message = action + " here to spare " + f.surveyPreview(d, t, n, " · ")
 			}
 			f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
 			return
@@ -413,6 +411,10 @@ func (f *fieldSession) refugeSeed(stock string) seedKind {
 }
 
 func (f *fieldSession) refugeReward(d storyDef, t trailState) (string, string) {
+	return f.refugeOptions(d, t, " · ")
+}
+
+func (f *fieldSession) refugeOptions(d storyDef, t trailState, separator string) (string, string) {
 	if d.Detour.Mode != "survey" || t.done && f.Marks["refuge:"+detourID(d.ID)] == 0 {
 		return "", ""
 	}
@@ -421,13 +423,20 @@ func (f *fieldSession) refugeReward(d storyDef, t trailState) (string, string) {
 	for i, stop := range d.Detour.Stops[1:] {
 		if t.mask&(1<<i) == 0 {
 			item = stop.Refuge
-			options = append(options, stop.Name+" · "+f.material(item).Name)
+			options = append(options, stop.Name+separator+f.material(item).Name)
 		}
 	}
 	if len(options) == 1 && t.ready {
 		return item, options[0]
 	}
 	return "", strings.Join(options, "\n")
+}
+
+func (f *fieldSession) surveyPreview(d storyDef, t trailState, n int, separator string) string {
+	t.mask |= 1 << (n - 1)
+	t.ready = true
+	item, preview := f.refugeOptions(d, t, separator)
+	return fmt.Sprintf("%s · Farming %d", preview, f.refugeSeed(item).Level)
 }
 
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
@@ -479,6 +488,14 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		}
 		if p.Survey != "" {
 			row.Objective = p.Survey
+			if t.count == 1 {
+				for i, site := range frame.Nearby {
+					n := slices.Index(frame.Detour.Stations, site.ID)
+					if n >= 0 && f.Marks["work:"+site.ID] == len(p.Tasks)-1 {
+						frame.Nearby[i].Preview = "Spare " + f.surveyPreview(d, t, n+1, "\n")
+					}
+				}
+			}
 			_, options := f.refugeReward(d, t)
 			row.Description += "\n" + options
 		} else {

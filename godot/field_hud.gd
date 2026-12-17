@@ -719,8 +719,13 @@ func _layout() -> void:
 			nearby[i].hide()
 		else:
 			nearby[i].set_meta("site_id", options[i].id)
-			_place(nearby[i], w - 283, base - (i + 1) * 49, 265, 45, "")
-			nearby[i].accessibility_name = preload("res://site_prompt.gd").describe(options[i], sites)
+			var label := preload("res://site_prompt.gd").describe(options[i], sites)
+			if options[i].get("preview"):
+				label += "\n" + options[i].preview
+			var height := 45 + maxi(0, label.count("\n") - 1) * 20
+			base -= height + 4
+			_place(nearby[i], w - 283, base, 265, height, "")
+			nearby[i].accessibility_name = label
 	_layout_loot()
 	_redraw()
 
@@ -1216,18 +1221,23 @@ func _prompt(i: int) -> void:
 	var r := b.get_rect()
 	_box(r, GOLD if b.is_hovered() else BRASS)
 	if i == 0 and not touch:
-		_box(Rect2(r.position + Vector2(8, 9), Vector2(27, 27)), BRASS)
-		_text(Rect2(r.position + Vector2(8, 9), Vector2(27, 27)), "F", 15, GOLD)
+		var key := Rect2(r.position + Vector2(8, (r.size.y - 27) * .5), Vector2(27, 27))
+		_box(key, BRASS)
+		_text(key, "F", 15, GOLD)
 		r.position.x += 35
 		r.size.x -= 35
 	var label := b.accessibility_name
-	var lines := label.split("\n", true, 1) if label.contains("\n") else _lines(label, r.size.x - 10, 15)
+	var lines := label.split("\n") if label.contains("\n") else _lines(label, r.size.x - 10, 15)
 	var line := Rect2(r.position + Vector2(5, 2), Vector2(r.size.x - 10, 20))
 	if lines[1].is_empty():
 		line.position.y += 10
 	_text(line, lines[0], 15, GOLD if options[i].get("missing_trade") else LIGHT)
-	line.position.y += 20
-	_text(line, lines[1], 15, LIGHT)
+	for j in range(1, lines.size()):
+		line.position.y += 20
+		var pt := 15
+		while pt > 12 and font.get_string_size(lines[j], HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > line.size.x:
+			pt -= 1
+		_text(line, lines[j], pt, GOLD if j == 2 else LIGHT)
 
 
 func _paint() -> void:
