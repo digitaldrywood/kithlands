@@ -546,6 +546,14 @@ try {
     else await page.mouse.click(522, 180, { button: "right" });
     await waitFor((f) => f.active === "boss");
     await shot("engaged");
+    if (process.argv.includes("--profile-view")) {
+      const low = process.argv.includes("--low");
+      await page.mouse.move(low ? 820 : 450, low ? 350 : 320);
+      await page.mouse.down();
+      await page.mouse.move(low ? 500 : 730, low ? 270 : 358, { steps: 10 });
+      await page.mouse.up();
+      for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
+    }
     return opening;
   }
   async function openingWarning() {
@@ -1119,6 +1127,10 @@ try {
       assert(!stunned.counter && stunned.stunLeft > 0);
       await page.waitForTimeout(150);
       await shot("broken");
+      if (process.argv.includes("--profile-view")) {
+        await page.waitForTimeout(460);
+        await shot("stagger");
+      }
       await waitFor((f) => f.focus === stunned.focus && !f.stunLeft);
       await page.waitForTimeout(150);
       await shot("recovered");

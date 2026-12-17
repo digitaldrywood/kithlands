@@ -369,6 +369,7 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direc
 			recoil = 0.
 			attack = 0.
 		_observed = true
+		_creature.stun_left = info.get("stun_left", 0.)
 		if _livery != info.get("livery", "") or _identity != info.kind:
 			_coat(info.get("livery", ""), info.kind, info.get("variant") == "regional")
 			if ground:

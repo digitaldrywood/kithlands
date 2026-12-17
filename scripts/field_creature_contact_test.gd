@@ -17,6 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	for rate in [30, 60, 120]:
 		for size in [1., 1.52]:
+			_stun(rate, size)
 			_track(rate, size)
 			_track(rate, size, true)
 			_reverse(rate, size)
@@ -112,6 +113,35 @@ func _track(rate: int, size: float, bite := false) -> void:
 	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
 	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
 	actor.free()
+
+
+func _stun(rate: int, size: float) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	var record := {"id": "dazed", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "", "name": "Wolf"}
+	if size > 1.:
+		record.model = "wolf"
+	wolf.spawn(record, true)
+	var feet := {}
+	var drift := 0.
+	for tick in range(-rate / 2, rate * 2):
+		if tick == 0:
+			record.stun_left = .8
+			wolf.update(record, true, 2., null)
+		wolf._process(1. / rate)
+		if tick < 0:
+			continue
+		for pad in wolf._creature._pads.values():
+			var foot: Vector3 = pad.to_global(Vector3(0., -.094, .075))
+			if tick == 0:
+				feet[pad] = foot
+			drift = maxf(drift, feet[pad].distance_to(foot))
+		if tick == rate / 2:
+			_check(wolf.rig.position.y < -.07 and wolf._creature._parts.Snout.rotation.x > .22, "Missing stagger")
+	_check(feet.size() == 4 and drift < .003 * size, "Stun paw drift %.5f" % drift)
+	_check(absf(wolf.rig.position.y) < .001 and absf(wolf._creature._parts.Snout.rotation.x) < .061, "Stuck stagger")
+	wolf.free()
 
 
 func _retarget(rate: int, size: float, side: float) -> void:

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Wolf stagger
+
+[Watch Vesper lower the head and shoulders, then rise](proofs/expedition-stagger-NMtY5ROW/vesper.webp) as Daze wears off. The wolf rig bends the legs, pins the ears and quiets the tail. In headless Godot, the four paw contacts stayed within 3 mm per unit of scale during a stationary 0.8-second stun and recovery at 30, 60 and 120 Hz, at both normal and 1.52 scale. The test samples each paw from the first frame of the stun.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd"`. The staged patrol, motion and reaction scripts also passed. Headless Chrome defeated Vesper using `node client/e2e/expedition-party-battle.mjs 21239 --court --counter --headless --profile-view`. Adding `--low` revealed an obstructing tree.
+
 ## December 17 · Enemy stun countdown
 
 Daze replaces the interrupted cast with a violet countdown in the [target panel](proofs/expedition-stun-nYHfm12F/broken.jpg). In the [Vesper sequence](proofs/expedition-stun-nYHfm12F/sequence.webp), Briar circle at 2.2 seconds gives way to 1.7 seconds of stun, then Vesper resumes targeting Rowan. Distance and quest credit stay legible. The server reports remaining time only for active enemies.

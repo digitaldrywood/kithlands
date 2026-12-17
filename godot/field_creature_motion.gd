@@ -16,6 +16,8 @@ var _fall := 0.
 var _start := Transform3D.IDENTITY
 var _travel := Vector3.BACK
 var _parts := {}
+var stun_left := 0.
+var _sag := 0.
 var _opening := 0.
 var _last_hit := 0.
 var _pads := {}
@@ -169,6 +171,9 @@ func advance(
 	var contact := lerpf(.59, .32, _running)
 	var reach := lerpf(.47, .708, _running) if kind == "wolf" else lerpf(.291, .362, _running)
 	var step := distance * contact / reach
+	if kind == "wolf":
+		stun_left = maxf(0., stun_left - dt)
+		_sag = lerpf(_sag, smoothstep(0., .23, stun_left), 1. - exp(-dt * 13.))
 	if kind == "wolf" and not _pads.is_empty():
 		var was_turning := _pivot * signf(turn) > .04
 		_pivot = signf(turn) * smoothstep(.45, 3., absf(turn) / maxf(dt, .001)) * (1. - smoothstep(.05, .65, motion))
@@ -289,6 +294,7 @@ func advance(
 			var rise := motion * (.008 + .033 * _running) * sin(angle * 2. - .81)
 			if wolf:
 				# Couch into the uphill shoulder and load the hindquarters before push-off.
+				rise -= .083 * _sag
 				rise -= motion * (.235 * absf(_slope.z) + .018 * _running)
 			# Front feet step into a lunge, hind feet hold a longer brace.
 			# Recoil folds the legs before the weight returns to centre.
@@ -334,7 +340,14 @@ func advance(
 				# Hunting ears track independently, flatten against the skull
 				# in a rush, and relax while the jaw closes around a bite.
 				var prick := pow(maxf(0., sin(phase * 2.7)), 16.)
-				var pin := .26 * motion + .31 * hit + .08 * float(elite)
+				if _sag > .001:
+					body.rotation.x += .076 * _sag
+					_parts.Snout.rotation.x += (.31 + .027 * sin(phase * 5.)) * _sag
+					_parts.Snout.rotation.z -= .145 * _sag
+					_parts.Brush.rotation.x -= .23 * _sag
+					_parts.Brush.rotation.y *= 1. - .82 * _sag
+					prick *= 1. - _sag
+				var pin := .26 * motion + .31 * hit + .08 * float(elite) + .53 * _sag
 				_parts.PinnaL.rotation = Vector3(-pin, .14 * prick, .25 * prick + .19 * hit)
 				_parts.PinnaR.rotation = Vector3(
 					-pin, -.14 * prick, -.18 * hit + .095 * sin(phase * 3.3)
@@ -670,6 +683,8 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
+	_sag = 0.
+	stun_left = 0.
 	_tracking = false
 	_braking = 0.
 	_recede = 0.
