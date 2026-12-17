@@ -534,7 +534,7 @@ func _gain(data: Dictionary) -> String:
 			entries.append(rank)
 		_show_loot(entries, feature)
 		return ""
-	if data.leader != info.leader and data.party.size() == info.party.size():
+	if not live_receipt and data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
 		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
 		_notice(

@@ -120,6 +120,15 @@ func _run() -> void:
 	hud._gain(coins)
 	check(hud.receipt_lines == PackedStringArray(["+6 gold", "First ×3", "+4 gold"]), "lost first pickup")
 	check(hud.find_id == "stack", "gold hid item inspection")
+	var handoff := coins.duplicate(true)
+	handoff.erase("loot_receipt")
+	handoff.party = [{"name": "First"}, {"name": "Second", "role": "Healer"}]
+	hud.info = handoff.duplicate(true)
+	handoff.leader = 1
+	hud.reward_left = 1.4
+	hud._gain(handoff)
+	check(hud.receipt_lines == PackedStringArray(["+6 gold", "First ×3", "+4 gold"]), "handoff erased loot")
+	check(hud.find_id == "stack" and is_equal_approx(hud.reward_left, 1.4), "handoff changed inspection or timer")
 	hud.info = coins
 	coins = coins.duplicate(true)
 	coins.loot_receipt = ["Fourth", "Fifth"]

@@ -308,6 +308,20 @@ try {
       assert(level > 0.0001 && level < 1);
     }
     await shot("receipt");
+    if (process.argv.includes("--handoff")) {
+      assert.equal(one.leader, 0);
+      const [changed] = await Promise.all([
+        frame((f) => f.leader === 1),
+        page.keyboard.press("F2"),
+      ]);
+      assert.equal(changed.gold, one.gold);
+      assert.deepEqual(
+        changed.loot.map((pile) => pile.id),
+        [bat.id],
+      );
+      assert(!changed.loot_receipt);
+      await shot("handoff");
+    }
     if (process.argv.includes("--consecutive")) {
       const [both] = await Promise.all([
         frame((f) => !f.loot?.length && f.loot_receipt?.length),

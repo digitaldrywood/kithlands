@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Loot during a party switch
+
+[Before F2, after F2 and after expiry](proofs/expedition-click-oljAbAzB/qkGwbW-handoff.webp) show Alden handing control to Rook while the list still shows 11 gold and the Stonecut edge of the Kingfisher. The bat’s 7 gold remained on the ground. The party frame marks the new leader while the receipt has priority. The headless field_finds_test.gd case failed on 21210 and passed on 21211. Headless Chrome passed `node client/e2e/expedition-loot.mjs 21211 --click-loot --handoff` including save and restart.
+
 ## December 17 · Wolf animation cost
 
 Against build 21209, reusing paw contact data cut median offscreen update time from 15.27 to 11.39 microseconds while moving and from 8.93 to 2.58 while idle. Visible walking went from 30.60 to 26.33. These are headless simulation timings per wolf. Run `godot --headless --path godot --script "$PWD/scripts/field_patrol_test.gd" -- "$PWD/shared/field_wilderness.json" --timing` to repeat. All 8,760 sampled transforms had the same combined hash across versions. All 1,645 patrol comparisons passed. Build 21210 decoded 46 scenes and passed the browser Vesper fight with counter and result frames inspected.
