@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · The first available sprig
+
+On the Long Road a trained herbalist could see the wolf’s return time even when the nettle would grow back first. The tracker now shows the earlier usable source nearby. Unclaimed quest loot still takes priority. Older one-sprig saves show the earliest local patrol return when every eligible foe is down.
+
+Headless Chrome with the 21147 server and unchanged web export loaded a disposable level 3 herbalist at 1/2. The tracker [counted down nine seconds](proofs/expedition-regrowth-PCrICNBv/waiting.webp), [offered gathering when the plant appeared](proofs/expedition-regrowth-PCrICNBv/ready.webp) and [pointed back to Old Tor at 2/2](proofs/expedition-regrowth-PCrICNBv/collected.webp) after F. The pickup notice confirmed one nettle.
+
+From server, `go test ./cmd/mill_preview -run '^Test(Nettle.*|Wick.*|ValeSalvage|LegacyNettlePatrolReturn|GathererRecovery|CompanionSupply.*|LegacySprigDrops)$' -count=1` and `go vet ./cmd/mill_preview` passed.
+
 ## December 17 · Wildfire at the deadline
 
 A Daze received 100 ms after impact could erase Wildfire. The old late-response simulation stopped sending inputs when the warning disappeared. TestWildfireCounterDeadline sends Daze and Guard through the field command path at 2300, 2500, 2599, 2600 and 2700 ms, with 150, 200 and 300 ms between the prior snapshot and the command. The encounter level is raised to exercise aftershocks. A command arriving at the 2600 ms deadline or later leaves the hit and follow-up intact without spending mana or starting a cooldown. The server uses elapsed simulation time. An ordinary Daze when no wind-up is active still stuns.

@@ -94,13 +94,19 @@ func (f *fieldSession) sourceDirections(q questDef) questDef {
 		q.To = next.Site
 		name := strings.ToLower(f.rules.Foes[next.Kind].Name)
 		q.Objective = "Hunt the " + name + " · " + next.Name
-		if f.hasProfession(f.economy.Nodes[next.Site].Profession) && f.Refill[next.Site] <= f.Elapsed {
+		trained := f.hasProfession(f.economy.Nodes[next.Site].Profession)
+		regrowth := f.Refill[next.Site] - f.Elapsed
+		if trained && regrowth <= 0 {
 			q.Objective = "Gather " + f.material(q.Item).Name + " · " + next.Name
 		} else if f.place(next.Site).dist(f.anchor()) <= 12 {
 			for i := range f.Foes {
 				e := &f.Foes[i]
 				if e.ID == next.Foe && e.HP == 0 && e.Respawn > 0 {
-					q.Objective = fmt.Sprintf("%s returns in %ds · %s", f.rules.Foes[next.Kind].Name, int(math.Ceil(e.Respawn)), next.Name)
+					if trained && regrowth <= e.Respawn {
+						q.Objective = fmt.Sprintf("%s in %ds · %s", f.material(q.Item).Name, int(math.Ceil(regrowth)), next.Name)
+					} else {
+						q.Objective = fmt.Sprintf("%s returns in %ds · %s", f.rules.Foes[next.Kind].Name, int(math.Ceil(e.Respawn)), next.Name)
+					}
 					break
 				}
 			}

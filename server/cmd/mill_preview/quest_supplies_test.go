@@ -8,6 +8,67 @@ import (
 	"testing"
 )
 
+func TestNettleReturnDirections(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.warp(f.place("hermit").point)
+	if !f.questAction("quest:accept:nettle") {
+		t.Fatal("missing nettle quest")
+	}
+	f.harvestSource("moss")
+	f.warp(f.place("moss_east").point)
+	wolf := f.foe("shadeleaf")
+	wolf.HP, wolf.Respawn = 0, 14.4
+	f.Refill["moss_east"] = f.Elapsed + 4.1
+	check := func(want string) {
+		t.Helper()
+		for _, row := range f.frame(false).Quests {
+			if row.ID == "nettle" {
+				if !strings.Contains(row.Objective, want) || !strings.Contains(row.Objective, "Long Road") {
+					t.Fatalf("wanted %q on Long Road, got %q", want, row.Objective)
+				}
+				return
+			}
+		}
+		t.Fatal("missing journal entry")
+	}
+	check("returns in 15s")
+	f.schoolAction("learn:Herbalism")
+	check("in 5s")
+	f.Refill["moss_east"] = f.Elapsed + 20
+	check("returns in 15s")
+	f.Refill["moss_east"] = f.Elapsed
+	check("Gather")
+	wolf.HP, wolf.Respawn = wolf.MaxHP, 0
+	f.Refill["moss_east"] = f.Elapsed + 5
+	check("Hunt")
+}
+
+func TestLegacyNettlePatrolReturn(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.questItem("accepted:nettle", 1)
+	f.warp(f.place("abbey").point)
+	for _, q := range f.openBook() {
+		if q.ID != "nettle" {
+			continue
+		}
+		for i, id := range q.Salvage {
+			e := f.foe(id)
+			e.HP, e.Respawn = 0, 19.5-float64(i)
+		}
+		if got := f.questDirections(q); got.To != q.SearchArea || !strings.Contains(got.Objective, "returns in 18s") {
+			t.Fatal("expected earliest nearby patrol", got.Objective)
+		}
+		f.warp(f.place("hermit").point)
+		if got := f.questDirections(q); got.Objective != q.SearchTask {
+			t.Fatal("distant patrol countdown", got.Objective)
+		}
+		return
+	}
+	t.Fatal("missing legacy quest")
+}
+
 func TestGathererRecovery(t *testing.T) {
 	f := fresh(t)
 	f.Chapters = map[string]int{"mira": len(f.story("mira").Steps)}

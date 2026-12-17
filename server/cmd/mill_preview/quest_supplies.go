@@ -17,7 +17,7 @@ func (f *fieldSession) recoveryDirections(q questDef) questDef {
 		return q
 	}
 	area := f.place(q.SearchArea)
-	if q.Companion != "" && f.hostStatus(q) == "active" && area.dist(f.anchor()) <= 12 {
+	if f.hostStatus(q) == "active" && area.dist(f.anchor()) <= 12 {
 		var next *foeState
 		for i := range f.Foes {
 			e := &f.Foes[i]

@@ -672,7 +672,7 @@ Build a connected, rewarding profession and economy system.
 
 Include:
 
-- [x] Herbalism
+- [x] Herbalism · [Local regrowth and alternate hunts](EXPEDITION_PROGRESS.md#december-17--the-first-available-sprig)
 - [x] Mining
 - [x] Logging
 - [x] Fishing
