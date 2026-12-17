@@ -81,6 +81,7 @@ var illustration := TextureRect.new()
 var heading := Label.new()
 var subtitle := Label.new()
 var lore := RichTextLabel.new()
+var journal_stage := []
 var action := Button.new()
 var action_id := ""
 var secondary := Button.new()
@@ -1645,6 +1646,10 @@ func _detail(e: Dictionary) -> void:
 			else:
 				_hero_details(e, lines)
 		"quests":
+			var stage := [e.id, e.get("offer", false), e.get("ready", false), e.get("done", false)]
+			if stage != journal_stage:
+				journal_stage = stage
+				lore.get_v_scroll_bar().value = 0
 			Journal.describe(self, e, lines)
 		"party":
 			if category == 3:

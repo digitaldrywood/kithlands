@@ -139,6 +139,17 @@ func (f *fieldSession) detourTask(d storyDef, siteID string) detourTask {
 }
 
 func (f *fieldSession) detourWork(d storyDef, t trailState) string {
+	if t.status() == "active" && d.Detour.Mode == "survey" {
+		var steps []string
+		for i, stop := range d.Detour.Stops[1:] {
+			action := "Completed"
+			if t.mask&(1<<i) == 0 {
+				action = f.detourTask(d, stopID(d.ID, i+1)).Action
+			}
+			steps = append(steps, stop.Name+" · "+action)
+		}
+		return strings.Join(steps, "\n")
+	}
 	if t.active && !t.done && d.Detour.Mode == "order" && t.count > 0 {
 		var steps []string
 		for _, n := range d.Detour.Sequence[:min(t.count, t.goal)] {
@@ -414,7 +425,11 @@ func (f *fieldSession) refugeSeed(stock string) seedKind {
 }
 
 func (f *fieldSession) refugeReward(d storyDef, t trailState) (string, string) {
-	return f.refugeOptions(d, t, " · ")
+	item, options := f.refugeOptions(d, t, " · ")
+	if options != "" && !t.ready {
+		options = "Seed for the site you spare\n" + options
+	}
+	return item, options
 }
 
 func (f *fieldSession) refugeOptions(d storyDef, t trailState, separator string) (string, string) {
@@ -477,7 +492,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Description = p.Help
 		if !flexible && frame.Detour.Work != "" {
 			separator := " • "
-			if p.Mode == "order" {
+			if p.Mode == "order" || p.Mode == "survey" {
 				separator = "\n"
 				if t.ready {
 					row.Description = p.Ready
@@ -539,14 +554,14 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Action = "use:" + dest
 		row.Ready = t.ready
 		if t.ready {
-			if flexible {
+			if flexible || p.Mode == "survey" {
 				row.Description = p.Ready
 			}
 			row.TurnIn = p.Host
 			row.Label = "Return to " + p.Host
 		}
 	}
-	if t.active && (p.Mode == "links" || p.Mode == "survey" || p.Mode == "gather" || p.Mode == "ferry") {
+	if t.active && (p.Mode == "links" || p.Mode == "survey" && t.ready || flexible) {
 		var names []string
 		for i, stop := range p.Stops[1:] {
 			if t.mask&(1<<i) != 0 {
@@ -556,7 +571,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		if len(names) > 0 {
 			if p.Bakery != nil {
 				row.Description = "Delivered to " + strings.Join(names, ", ") + "\n" + row.Description
-			} else if flexible {
+			} else if flexible || p.Mode == "survey" {
 				row.Description = "Completed · " + strings.Join(names, ", ") + "\n" + row.Description
 			} else {
 				row.Description += "  •  " + strings.Join(names, ", ")
@@ -566,7 +581,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if p.Mode == "survey" && t.ready && t.count == t.goal {
 		n := bits.TrailingZeros(uint(7^t.mask)) + 1
 		frame.Detour.Roost = stopID(d.ID, n)
-		row.Description = p.Nest + " " + p.Stops[n].Name + ". " + row.Description
+		row.Description = p.Nest + " " + p.Stops[n].Name + ".\n" + row.Description
 	}
 	frame.Quests = append([]journalEntry{row}, frame.Quests...)
 }

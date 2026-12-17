@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Survey journals
+
+[Sol in landscape](proofs/expedition-survey-tWuqLNlG/sol-stage.webp) and [Kest in portrait](proofs/expedition-survey-tWuqLNlG/kest-stage.webp) each resumed a split visit in headless Chrome. Each strip shows the three sites, the seed choices after scrolling and the return entry after finishing the second site with F. The first pass left [Vael](proofs/expedition-survey-tWuqLNlG/sol.webp) and [Tal](proofs/expedition-survey-tWuqLNlG/kest.webp) above the viewport. The journal now resets the detail scroll when the quest or its stage changes.
+
+TestDetourSurveyJournal checks host and journal agreement after preparing all three sites out of order. TestDetourSurveyRefuges covers reloads, all spared sites and single payouts. The headless field_journal_test.gd and Web export passed. These captures use disposable saves and keyboard input in both layouts.
+
 ## December 17 · Branching basalt seams
 
 [Compare the fractures](proofs/expedition-fissures-HcZtS9Eg/seams.webp) before on the left and after on the right. Eight tapered branches now split from the hot seams in each ten-column formation. Each branch shares edges with the surrounding stone. Two early triangles tilted away from their lighting normals. Aligning the base of each hot column under its split fixed both. The headless field_botany_test.gd rejected that intermediate mesh and passed the original and revised versions.

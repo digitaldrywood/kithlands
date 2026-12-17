@@ -258,6 +258,55 @@ func TestDetourPaths(t *testing.T) {
 	}
 }
 
+func TestDetourSurveyJournal(t *testing.T) {
+	for _, id := range []string{"kest", "sol"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + id)
+			d := f.story(id)
+			p := d.Detour
+			visit := func(n int) {
+				site := f.place(stopID(id, n))
+				f.warp(site.point)
+				f.visitDetour(site)
+			}
+			visit(0)
+			f.reply("reply:detour:" + id + ":accept")
+			first, second := p.Tasks[0].Action, p.Tasks[1].Action
+			expected := [3]string{first, first, first}
+			for _, n := range []int{3, 1, 2, 1, 3} {
+				visit(n)
+				if expected[n-1] == first {
+					expected[n-1] = second
+				} else {
+					expected[n-1] = "Completed"
+				}
+				v := f.frame(false)
+				if expected[2] == "Completed" {
+					if v.Detour.Status != "ready" || v.Detour.Work != "" || !strings.Contains(v.Quests[0].Description, p.Ready) || strings.Contains(v.Quests[0].Description, p.Help) {
+						t.Fatal("stale work after choosing a refuge", v.Quests[0])
+					}
+					continue
+				}
+				puzzleStation(t, d, v)
+				visit(0)
+				card := f.detourCard()
+				if card == nil || card.Errand.Work != v.Detour.Work || !strings.Contains(v.Quests[0].Description, card.Errand.Bonus) {
+					t.Fatal("host and journal disagree", v.Detour, card)
+				}
+				for i, stop := range p.Stops[1:] {
+					complete := expected[i] == "Completed"
+					line := stop.Name + " · " + expected[i]
+					seed := stop.Name + " · " + f.material(stop.Refuge).Name
+					if !strings.Contains(v.Detour.Work, line) || !strings.Contains(v.Quests[0].Description, line) || strings.Contains(card.Errand.Bonus, seed) == complete {
+						t.Fatal("incorrect survey record", line, seed, v.Quests[0])
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestDetourSurveyRefuges(t *testing.T) {
 	for _, id := range []string{"kest", "sol"} {
 		for route := range 6 {
