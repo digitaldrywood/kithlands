@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Conversation view
+
+The minimap covered part of Elin’s hat at close range and the game kept asking the player to talk to her while the quest was open. The [conversation view](proofs/expedition-saddle-4pYhcMnk/speaker.webp) clears the field controls, minimap, quest markers and selection rings while retaining the current camera angle. [Dismissal restores the controls](proofs/expedition-saddle-4pYhcMnk/controls.webp). Verified in headless Chrome on build 21199 with expedition-council.mjs using alden --mounted --keyboard and fenn --homecoming. The touch run reopened the reward through the restored tracker.
+
 ## December 17 · Talking from the saddle
 
 The first server reproduction dismounted Alden on use:warden. Riding now continues through conversations with Vale NPCs and wilderness quest hosts, topic changes, acceptance, reward collection and tracking a follow-up. The normal range, combat and riding area checks still apply. The server tests include all district hunt hosts. The mount suite and TestValeConversation passed, along with go vet and make balance-sim.

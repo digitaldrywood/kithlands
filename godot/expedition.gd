@@ -148,7 +148,7 @@ func _ready() -> void:
 	add_child(hud)
 	# Labels and selection rings live in 3D. Culling them with the HUD
 	# keeps photo mode clean without changing targeting or actor state.
-	hud.visibility_changed.connect(func(): camera.set_cull_mask_value(Sign.HUD_LAYER, hud.visible))
+	hud.visibility_changed.connect(_field_labels)
 	hud.add_child(impacts)
 	hud.move_child(impacts, 0)
 	hud.ordered.connect(order)
@@ -195,6 +195,7 @@ func _ready() -> void:
 	trial.ordered.connect(order)
 	add_child(council)
 	council.ordered.connect(order)
+	council.visibility_changed.connect(_field_labels)
 	bag.ordered.connect(order)
 	bag.visibility_changed.connect(feedback.play_effect.bind("page"))
 	bag.visibility_changed.connect(func(): hud.set_bag_open(bag.visible))
@@ -340,6 +341,12 @@ func _select_member(slot: int) -> void:
 	hud.incoming_hero = state.party[slot].hero_id
 	link.intent.leader = slot
 	link.delay = 0.
+
+
+func _field_labels() -> void:
+	camera.set_cull_mask_value(Sign.HUD_LAYER, hud.visible and not council.visible)
+	hud.sheet.visible = not council.visible
+	atlas.visible = not council.visible
 
 
 func order(id: String) -> void:
