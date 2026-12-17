@@ -119,11 +119,16 @@ try {
   const done = frame((f) => f.council?.solved);
   if (keyboard) await press("Enter");
   else await page.touchscreen.tap(411, 980);
-  const result = (await done).council;
+  const { council: result, story } = await done;
+  assert(card.replies[keyboard ? 0 : 1].preview.startsWith(story.promise));
+  assert(story.path_reward && story.action);
   assert(card.replies[keyboard ? 0 : 1].label.endsWith(result.reward));
   await shot("answered");
   await press("Enter");
   await shot("returned");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await press("j");
+  await shot("journal");
   assert.deepEqual(errors, []);
   console.log("PASS", hero, result.reward);
 } catch (error) {

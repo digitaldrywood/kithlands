@@ -600,6 +600,8 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	if r.Stage > 0 {
 		desc = path.Stops[r.Stage-1].Note
 	}
+	frame.Story.Promise = ""
+	frame.Story.PathReward = ""
 	frame.Story.Offer = false
 	frame.Story.Level = v.Level
 	frame.Story.Name = v.Title

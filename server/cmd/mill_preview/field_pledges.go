@@ -96,6 +96,12 @@ func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 		}
 		return
 	}
+	if f.Chapters[d.ID] < fieldwork || f.Chapters[d.ID] > restoration {
+		return
+	}
+	c.Promise = v.Title
+	gift := f.material(v.Gift).Name
+	c.PathReward = fmt.Sprintf("Up to %s ×2  ·  %s practice", gift, v.Trade)
 	target, ok := f.vowTarget(d)
 	if !ok {
 		return
@@ -111,6 +117,7 @@ func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	if f.Marks["repair:"+d.ID] > 0 {
 		c.Description = "The first attempt went wrong. " + v.Repair.Action + " to keep your word."
 		c.Progress = "Second chance"
+		c.PathReward = fmt.Sprintf("%s ×1  ·  %s practice", gift, v.Trade)
 	}
 }
 

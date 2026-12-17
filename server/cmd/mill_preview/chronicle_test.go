@@ -33,6 +33,10 @@ func TestChronicleChoices(t *testing.T) {
 			if f.count(second) != 1 || f.count(first) != 0 || !f.conversation().Solved {
 				t.Fatal("choice missing or duplicated")
 			}
+			selected := f.frame(false).Story
+			if selected.Promise != d.Chronicle.Vows[1].Title || selected.Action != "use:"+d.stepID(fieldwork) {
+				t.Fatal("choice missing or displaced current objective", selected)
+			}
 			path := filepath.Join(t.TempDir(), "chronicle.json")
 			if err := f.save(path); err != nil {
 				t.Fatal(err)
@@ -43,6 +47,10 @@ func TestChronicleChoices(t *testing.T) {
 			}
 			if g.Chapters[d.ID] != fieldwork || g.conversation() == nil || !g.conversation().Solved || g.conversation().Response != d.Chronicle.Choices[1][1] {
 				t.Fatal("lost pledge")
+			}
+			restored := g.frame(false).Story
+			if restored.Promise != selected.Promise || restored.PathReward != selected.PathReward || restored.Action != selected.Action {
+				t.Fatal("lost journal path after reload", restored)
 			}
 			g.warp(g.place(d.stepID(fieldwork)).point)
 			cmd := fieldCommand{Action: "use:" + d.stepID(fieldwork)}

@@ -63,6 +63,8 @@ type storyView struct {
 	Story    storyCard              `json:"story"`
 }
 type storyCard struct {
+	Promise     string `json:"promise,omitempty"`
+	PathReward  string `json:"path_reward,omitempty"`
 	Offer       bool   `json:"offer,omitempty"`
 	Level       int    `json:"level,omitempty"`
 	Instructor  string `json:"instructor,omitempty"`

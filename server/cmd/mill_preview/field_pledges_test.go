@@ -17,6 +17,9 @@ func playVow(t *testing.T, f *fieldSession, d storyDef, branch int, recovering b
 	}
 	for i, s := range route.Stops {
 		frame := f.frame(false)
+		if frame.Story.Promise != route.Title || !strings.Contains(frame.Story.PathReward, f.material(route.Gift).Name+" ×2") || !strings.Contains(frame.Story.PathReward, route.Trade) {
+			t.Fatal("missing path or reward", frame.Story)
+		}
 		if frame.Story.Objective != s.Action || frame.Story.Action != "use:"+d.stepID(s.Site) {
 			t.Fatalf("wrong evidence marker %s at %d", frame.Story.Action, i)
 		}
@@ -46,9 +49,15 @@ func playVow(t *testing.T, f *fieldSession, d storyDef, branch int, recovering b
 		if f.Marks["kept:"+d.ID] != 0 || f.frame(false).Story.Objective != route.Repair.Action {
 			t.Fatal("no second chance")
 		}
+		if !strings.Contains(f.frame(false).Story.PathReward, f.material(route.Gift).Name+" ×1") {
+			t.Fatal("recovery still shows full reward")
+		}
 		use(t, f, d.stepID(route.Repair.Site))
 	}
 	frame := f.frame(false)
+	if frame.Story.Promise != "" || frame.Story.PathReward != "" {
+		t.Fatal("completed promise still advertised")
+	}
 	if f.count(route.Gift) != before+want || f.Trades[route.Trade] < xp+want*2 || !strings.Contains(frame.Story.Description, route.Outcome) || frame.Story.Action != "use:"+d.stepID(restoration) {
 		t.Fatal("missing reward or story continuation", f.Progress.Message, frame.Story)
 	}
@@ -77,7 +86,7 @@ func TestPledgeReload(t *testing.T) {
 	f.storyAction("story:" + d.ID)
 	f.Chapters[d.ID] = restoration
 	f.questItem("pledge:alden:0", 1)
-	if f.frame(false).Story.Action != "use:"+d.stepID(restoration) {
+	if f.frame(false).Story.Promise != "" || f.frame(false).Story.Action != "use:"+d.stepID(restoration) {
 		t.Fatal("retroactive pledge on a legacy save")
 	}
 	f.questItem("vow:alden", 1)
