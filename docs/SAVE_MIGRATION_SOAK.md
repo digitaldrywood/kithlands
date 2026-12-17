@@ -20,6 +20,12 @@ The regression tests for both conditions run in the regular Go suite. The archiv
 
 The corrected archive run completed in 555.565 seconds. Local logs are `client/tmp/archive-repaired-1797097167.log`, `client/tmp/archive-veteran-1797096801.log` and `client/tmp/archive-tempest-1797096873.log`.
 
+## December 17 watch chest credit
+
+Before explicit quest offers, saves counted chest openings. Some saves also recorded which watch chests were opened. Loading those saves now remembers those locations until Tor’s offer is accepted. Unknown locations retain their original numeric credit. A chest opened after migration still needs a local inspection if the quest is unfinished. Tor pays only once. This cannot reconstruct lost locations in a file already converted by the previous migration.
+
+`TestWatchChestOfferMigration` exercises five synthetic save histories with partial and complete progress through repeated reloads, acceptance, a later opening and payment. `TestWatchChestInspections`, `TestOfferMigration` and `TestValeChests` check current and older rules. A separate `TestSaveArchive` run resumed 14 archived solo saves, moved the character, saved and reloaded. The synthetic cases provide the evidence for this specific migration.
+
 ## December 17 loot and recovery checks
 
 The archive comparison now includes unclaimed loot with item quantities and gold, the next loot and gear serials, Auto-loot and routing preferences, vault gear, bag tiers, filters, order, shelves, graveyard state and protection time. Across 856 snapshots, both reloads matched and the same 57 quest levels stayed fixed. During the short play sample, 169 adventures saw combat, 716 moved and the driver issued 426 skill actions.

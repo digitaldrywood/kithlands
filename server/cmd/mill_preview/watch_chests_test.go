@@ -7,6 +7,79 @@ import (
 	"testing"
 )
 
+func TestWatchChestOfferMigration(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		count, known int
+	}{
+		{"counter only", 3, 0},
+		{"partial locations", 3, 1},
+		{"complete locations", 3, 3},
+		{"unfinished with locations", 2, 2},
+		{"unfinished mixed", 2, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			var q questDef
+			for _, entry := range f.questBook {
+				if entry.ID == "cache" {
+					q = entry
+					break
+				}
+			}
+			if len(q.Chests) < 4 || q.Goal != 3 {
+				t.Fatal("missing watch quest")
+			}
+			f.ExplicitOffers = false
+			f.questItem(q.Event, tc.count)
+			for _, id := range q.Chests[:tc.known] {
+				f.Refill[id] = 1
+			}
+			f = reloadOrders(t, f)
+			later := q.Chests[tc.known]
+			if !f.useFacility(f.place(later), later) {
+				t.Fatal("could not open a new chest before accepting")
+			}
+			f = reloadOrders(t, f)
+			f.warp(f.place(q.NPC).point)
+			if f.hostStatus(q) != "offer" || f.questAction("quest:"+q.ID) || !f.questAction("quest:accept:"+q.ID) {
+				t.Fatal("old credit must still require accepting Tor’s offer")
+			}
+			f = reloadOrders(t, f)
+			if got := f.progress(q); got != tc.count {
+				t.Fatalf("kept %d of %d previous openings", got, tc.count)
+			}
+			for _, id := range q.Chests[:tc.known] {
+				if _, ok := f.siteAction(f.place(id)); ok {
+					t.Fatal("already credited location offered again", id)
+				}
+			}
+			if _, available := f.siteAction(f.place(later)); available != (tc.count < q.Goal) {
+				t.Fatal("unexpected inspection after accepting the watch quest", later)
+			}
+			if tc.count < q.Goal {
+				site := f.place(later)
+				f.warp(site.point)
+				gold, serial := f.Gold, f.Serial
+				pulse(f, fieldCommand{Action: "use:" + later})
+				if f.Gold != gold || f.Serial != serial || f.progress(q) != q.Goal {
+					t.Fatal("inspecting a more recent opening should award credit without new loot")
+				}
+			}
+			f = reloadOrders(t, f)
+			f.warp(f.place(q.NPC).point)
+			gold := f.Gold
+			if f.hostStatus(q) != "ready" || !f.questAction("quest:"+q.ID) || f.Gold != gold+q.Gold {
+				t.Fatal("missing watch reward")
+			}
+			f = reloadOrders(t, f)
+			if !f.done(q.ID) || f.questAction("quest:"+q.ID) || f.Gold != gold+q.Gold {
+				t.Fatal("watch reward changed on reload")
+			}
+		})
+	}
+}
+
 func TestWatchChestInspections(t *testing.T) {
 	for _, tc := range []struct {
 		name           string

@@ -191,6 +191,13 @@ func (f *fieldSession) migrateOffers() {
 		}
 		switch {
 		case len(q.Chests) > 0 && f.Marks[q.Event] > 0:
+			if f.Marks["accepted:"+q.ID] == 0 {
+				for _, id := range q.Chests {
+					if f.Refill[id] != 0 {
+						f.Marks["legacy:opened:"+id] = 1
+					}
+				}
+			}
 			if extra := min(q.Goal, f.Marks[q.Event]) - f.openedChests(q); extra > 0 {
 				f.questItem("legacy:"+q.ID, extra)
 			}
@@ -595,7 +602,9 @@ func (f *fieldSession) revisiting(q questDef) bool {
 
 func (f *fieldSession) beginInspection(q questDef) {
 	for _, id := range q.Chests {
-		if f.Refill[id] != 0 {
+		if f.Marks["legacy:opened:"+id] > 0 {
+			delete(f.Marks, "legacy:opened:"+id)
+		} else if f.Refill[id] != 0 {
 			f.questItem("inspect:"+id, 1)
 		}
 	}
@@ -1035,6 +1044,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			}
 			f.beginInspection(q)
 			f.questItem("accepted:"+q.ID, 1)
+			f.finishInspections(q)
 			f.startHunt(q)
 			if len(q.Witnesses) > 0 {
 				f.Marks["witness:"+q.ID] = 0
