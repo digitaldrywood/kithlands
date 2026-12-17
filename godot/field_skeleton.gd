@@ -598,7 +598,10 @@ func _pace(dt: float, motion: float) -> void:
 		_walk_weight = move_toward(_walk_weight, smoothstep(0., .1, slow), dt * 9.)
 	else:
 		_walk_weight = 0.
-	_phase = fposmod(_phase + minf(delta.length() / _stride, 0.23), 1.0)
+	var step := minf(delta.length() / _stride, .23)
+	if leap and _flight and not riding and not _swimmer:
+		step = leap.landing_step(_phase, step, dt)
+	_phase = fposmod(_phase + step, 1.)
 
 
 # A stopped root no longer advances the gait clock. Let the high boot

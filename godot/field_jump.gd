@@ -168,6 +168,17 @@ func advance(dt: float) -> bool:
 	return t < 1.
 
 
+func landing_step(phase: float, step: float, dt: float) -> float:
+	var remaining := _duration * TOUCHDOWN - _elapsed
+	if flight <= 0. or remaining <= -dt or dt <= 0. or step <= 0.:
+		return step
+	var frames := remaining / dt
+	var projected := phase + step * (1. + frames)
+	var adjustment := wrapf(.025 - projected, -.25, .25)
+	var weight := smoothstep(.05, .43, flight)
+	return clampf(step + weight * adjustment / maxf(1., 1. + frames), .25 * step, 1.85 * step)
+
+
 func ankle(leg: Dictionary, side: float, goal: Vector3, robed: bool) -> Vector3:
 	var front := side == _side
 	var bend := _reach if front else _fold

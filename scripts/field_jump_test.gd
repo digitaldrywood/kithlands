@@ -54,6 +54,10 @@ func _run() -> void:
 		check(reduced > 0. and reduced < normal, card.id + " ignored reduced motion")
 		if economy.mounts.has(card.id):
 			_ride(actor, profile, economy.mounts[card.id].model)
+		if not actor.bones._swimmer:
+			for rate in [30, 60, 120]:
+				_running(profile, rate)
+			_running(profile, 60, true)
 		_interruptions(actor, profile)
 		actor.free()
 		print("%s jump %.3f m, reduced %.3f m" % [card.id, normal, reduced])
@@ -323,6 +327,52 @@ func _arc(actor: ACTOR, profile: Dictionary, reduced: bool) -> float:
 	check(not actor.jumping and actor.rig.position.y == 0., label + " failed to land")
 	check(contacts == [false, true], label + " missing or duplicate jump sound")
 	return peak
+
+
+func _running(profile: Dictionary, rate: int, variable := false) -> void:
+	var runner := ACTOR.new()
+	root.add_child(runner)
+	runner.set_process(false)
+	runner.spawn({"id": "0", "hero_id": profile.style, "x": 0., "z": 0.}, false)
+	var dt := 1. / rate
+	var packet := rate / 10
+	var interval := ceili(rate * (profile.duration + .137))
+	var contacts := 0
+	var worst := 0.
+	var label := "%s %d Hz" % [profile.style, rate] + (" variable" if variable else "")
+	var soles := {}
+	for leg in runner.bones._legs:
+		var points := PackedVector3Array()
+		for i in leg.full_boot.get_surface_count():
+			for vertex in leg.full_boot.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+				var local: Vector3 = vertex - leg.lower
+				if local.y <= -.075 and not points.has(local):
+					points.append(local)
+		soles[leg.foot] = points
+	var events := []
+	for tick in rate + 6 * interval:
+		if tick % packet == 0:
+			runner._stride.sample()
+			runner.goal.x += .46
+		if tick >= rate and (tick - rate) % interval == 0:
+			check(runner.jump(profile, (tick - rate) / interval % 2 == 1), label + " running jump refused")
+			runner.bones.leap.contact.connect(func(landing: bool): events.append(landing))
+		var frame := dt
+		if variable:
+			frame *= .5 if tick % 2 == 0 else 1.5
+		runner._process(frame)
+		if events.is_empty() or not events.pop_back():
+			continue
+		contacts += 1
+		var gap := INF
+		for leg in runner.bones._legs:
+			var boot: Transform3D = runner.bones.global_transform * runner.bones.get_bone_global_pose(leg.foot)
+			for sole in boot * soles[leg.foot]:
+				gap = minf(gap, sole.y)
+		worst = maxf(worst, absf(gap))
+	check(contacts == 6 and worst < .009, label + " running landing gap " + str(worst))
+	print("%s running gap %.5f" % [label, worst])
+	runner.free()
 
 
 func _interruptions(actor: ACTOR, profile: Dictionary) -> void:

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Running jump contact
+
+[Matched touchdown frames](proofs/expedition-landing-k6BXaxGI/README.md) show the boot reaching the ground as the landing event fires. Across 192 running jumps, the largest measured sole gap dropped from 105.76 to 7.26 mm. The headless jump and stride suites passed.
+
 ## December 16 · Rider balance at speed
 
 [Three matched stride positions](proofs/expedition-riding-PGKNfIoB/README.md) show Alden leaning into the faster gait while his elbows flex. The headless stride and jump suites passed. All nine riders absorbed saddle pitch at 30, 60 and 120 Hz. Hand and stirrup contact across every build still needs inspection.
