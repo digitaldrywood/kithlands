@@ -1,0 +1,90 @@
+"""Retain a rollback export and protect active or modified build folders."""
+
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+
+ROOT = Path(__file__).resolve().parents[1] / "client/tmp"
+STAMP = ".expedition-build"
+RESERVE = 2 * 1024**3
+
+
+def fingerprint(folder):
+    digest = hashlib.sha256()
+    for path in sorted(folder.rglob("*")):
+        if path.is_symlink():
+            return None
+        if path == folder / STAMP or path.is_dir():
+            continue
+        if not path.is_file():
+            return None
+        stat = path.stat()
+        digest.update(os.fsencode(path.relative_to(folder)))
+        digest.update(f"\0{stat.st_size}:{stat.st_mtime_ns}\0".encode())
+    return digest.hexdigest()
+
+
+def stamp(folder):
+    if not (folder / "web/index.pck").is_file() or not (folder / "field").is_file():
+        raise ValueError("Expected a completed browser build")
+    value = fingerprint(folder)
+    if value:
+        with (folder / STAMP).open("x") as marker:
+            marker.write(value)
+
+
+def prune(root, current, processes, now):
+    candidates = []
+    for path in root.glob("expedition-*/" + STAMP):
+        folder = path.parent
+        if folder.is_symlink() or path.is_symlink() or not path.is_file():
+            continue
+        if not re.fullmatch(r"expedition-[0-9]{4,5}", folder.name):
+            continue
+        if folder == current or folder.name in processes:
+            continue
+        candidates.append((path.stat().st_mtime, path))
+    for modified, path in sorted(candidates, reverse=True)[1:]:
+        if now - modified < 3600:
+            continue
+        if path.read_text() == fingerprint(path.parent):
+            shutil.rmtree(path.parent)
+            print("Retired temporary build", path.parent.name)
+
+
+def main():
+    action, port = sys.argv[1:]
+    if not re.fullmatch(r"[0-9]{4,5}", port) or ROOT.resolve() != ROOT:
+        raise SystemExit("Invalid expedition build location")
+    ROOT.mkdir(exist_ok=True)
+    folder = ROOT / ("expedition-" + port)
+    if folder.is_symlink():
+        raise SystemExit("Expected a local expedition directory")
+    if action == "stamp":
+        stamp(folder)
+        return
+    if action != "prepare":
+        raise SystemExit("Expected prepare or stamp")
+    processes = subprocess.check_output(["ps", "-axo", "command="], text=True)
+    prune(ROOT, folder, processes, time.time())
+    if shutil.disk_usage(ROOT).free < RESERVE:
+        raise SystemExit("Expedition export needs at least 2 GiB free")
+    marker = folder / STAMP
+    if marker.is_symlink():
+        raise SystemExit("Invalid expedition build marker")
+    if marker.exists():
+        if marker.read_text() != fingerprint(folder):
+            raise SystemExit("Build folder changed. Use a different FIELD_PORT.")
+        if folder.name in processes:
+            raise SystemExit("This build is running. Use a different FIELD_PORT.")
+        marker.unlink()
+
+
+if __name__ == "__main__":
+    main()

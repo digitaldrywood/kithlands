@@ -21,6 +21,9 @@ export FIELD_PORT=${FIELD_PORT:-$port}
 if [[ ! "$FIELD_PORT" =~ ^[1-9][0-9]{3,4}$ ]] || (( FIELD_PORT > 65535 )); then exit 2; fi
 if [[ "$FIELD_PORT" == 18767 ]]; then echo "Reserved for the Old Mill." >&2; exit 1; fi
 out="$PWD/client/tmp/expedition-$FIELD_PORT"
+managed=0
+if [[ "$mode" == build && ( ! -e "$out" || -f "$out/.expedition-build" ) ]]; then managed=1; fi
+python3 scripts/expedition_storage.py prepare "$FIELD_PORT"
 mkdir -p "$out/game" "$out/web"
 save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
@@ -143,7 +146,10 @@ if [[ "$mode" != mac ]]; then
     fi
     rm -f "$asset.br.tmp"
   done
-  if [[ "$mode" == build ]]; then exit 0; fi
+  if [[ "$mode" == build ]]; then
+    if [[ "$managed" == 1 ]]; then python3 scripts/expedition_storage.py stamp "$FIELD_PORT"; fi
+    exit 0
+  fi
   exec "$out/field" "${args[@]}" -web "$out/web"
 fi
 # A process may still be reading a save when a fixed delay expires.

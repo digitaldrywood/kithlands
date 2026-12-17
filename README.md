@@ -105,6 +105,8 @@ the one you picked.
 
 To build the Mac browser shortcuts, run the following in the project folder.
 
+The launcher checks for 2 GiB free before building. It keeps one previous idle build for rollback and retires older temporary browser builds after an hour on the next launch. It skips running builds, modified folders and folders without a build marker. Packaged shortcuts and character saves stay separate.
+
 ```sh
 FIELD_PORT=20125 ./scripts/expedition.command build
 bash scripts/expedition_browser.sh 20125
