@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Courier boots on sloping roads
+
+[Matched uphill steps](proofs/expedition-grade-vPCcoEGG/README.md) show Brin’s trailing boot following the incline. The gait uses the same terrain samples as the contact shadow to adjust ankle pitch, leg reach and hip height. Across 72 headless crossings the worst heel or toe error fell from 0.0964 to 0.0052 in rig coordinates. These checks cover planar grades and straight travel.
+
 ## December 16 · Solo story training
 
 [Brin’s homecoming](proofs/expedition-training-1HV0roDe/README.md) now grants the participant personal training before restoring the party. The offer and journal distinguish that award from the veteran company’s reduced XP. TestReserveHomecomingTraining reproduced zero training before the fix and verified 12 personal XP and 2 company XP after it. Previously claimed rewards stay claimed.

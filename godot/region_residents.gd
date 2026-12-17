@@ -75,10 +75,13 @@ class CourierLeg extends Skeleton3D:
 		shoe.skin = create_skin_from_rest_transforms()
 		shoe.skeleton = NodePath("CourierAnkle")
 
-	func place(offset: float, lift: float, pitch: float) -> void:
+	func place(offset: float, lift: float, pitch: float, bank: Basis) -> void:
 		var body := thigh.get_parent() as Node3D
 		var hip := body.transform * thigh.position
-		var down := hip.y - SOLE_HEIGHT - lift
+		var slope := bank.z.y
+		var height := bank.x.y * hip.x + slope * (offset + shin.position.z)
+		var down := hip.y - SOLE_HEIGHT * sqrt(1. + slope * slope) - lift - height
+		pitch -= atan(slope)
 		var forward := offset + shin.position.z - hip.z
 		var d := sqrt(down * down + forward * forward)
 		var direction := atan2(forward, down)
@@ -114,7 +117,7 @@ class Contact:
 				var boot: MeshInstance3D = body.get_node("Thigh" + side + "/Boot" + side)
 				feet.append(boot if boot.mesh else boot.get_node("StreetShoe"))
 
-	func slope(rig: Node3D, elevation: Callable) -> void:
+	func slope(rig: Node3D, elevation: Callable) -> Basis:
 		var at := rig.position
 		if sampled != at:
 			sampled = at
@@ -128,7 +131,7 @@ class Contact:
 		var bank := Basis.IDENTITY
 		bank.x.y = gradient.dot(rig.basis.x) / rig.scale.y
 		bank.z.y = gradient.dot(rig.basis.z) / rig.scale.y
-		basis = bank
+		return bank
 
 	func project() -> void:
 		var plane := global_transform.affine_inverse()
@@ -518,7 +521,7 @@ func _ground(entry: Dictionary, point: Vector3) -> void:
 	var rig: Node3D = entry.rig
 	if not rig.visible:
 		return
-	if elevation.is_valid():
+	if elevation.is_valid() and not entry.has("legs"):
 		rig.position.y = elevation.call(rig.position)
 	var contact: Contact = entry.contact
 	if rig.position.distance_squared_to(point) > 144.:
@@ -532,7 +535,7 @@ func _ground(entry: Dictionary, point: Vector3) -> void:
 	if contact.mesh != _soles:
 		contact.mesh = _soles
 		contact.material_override = contact.ink
-	contact.slope(rig, elevation)
+	contact.basis = contact.slope(rig, elevation)
 	contact.project()
 
 
@@ -663,10 +666,16 @@ func _place_steps(entry: Dictionary, steps: float, weight: float) -> void:
 		entry.legs = [CourierLeg.new(), CourierLeg.new()]
 		for i in 2:
 			entry.legs[i].fit(body, "L" if i == 0 else "R")
-	var unit: float = .5 / entry.rig.scale.z
+	var rig: Node3D = entry.rig
+	var contact: Contact = entry.contact
+	if elevation.is_valid():
+		rig.position.y = elevation.call(rig.position)
+	var bank := contact.slope(rig, elevation)
+	var unit: float = .5 / rig.scale.z
 	var spread := sin(PI * steps)
 	body.rotation = Vector3(0., -body.rotation.y, 0.)
-	body.position.y = -(.029 * weight + .15 * unit * unit * spread * spread)
+	var clearance := absf(bank.x.y) * .18 + absf(bank.z.y) * unit * .5 * spread * spread
+	body.position.y = -(.029 * weight + .15 * unit * unit * spread * spread + clearance)
 	for i in 2:
 		var leg: CourierLeg = entry.legs[i]
 		var center := 2. * floorf((steps - i + 1.) * .5) + i
@@ -676,7 +685,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float) -> void:
 		var target := lerpf(maxf(0., center - 1.), minf(6., center + 1.), smoothstep(0., 1., swing))
 		var arc := sin(PI * swing)
 		var amplitude := .32 if center == 0. or center == 6. else 1.
-		leg.place((target - steps) * unit, .047 * arc * arc * amplitude, .12 * sin(TAU * swing) * arc * amplitude)
+		leg.place((target - steps) * unit, .047 * arc * arc * amplitude, .12 * sin(TAU * swing) * arc * amplitude, bank)
 
 
 func _round(entry: Dictionary, player: Vector3, t: float, blend: float) -> void:

@@ -125,7 +125,8 @@ func _courier_route(person: Dictionary, id: String, hz: int) -> void:
 	print("%s peak %.2f rad/s, %.2f m/s" % [label, peak_turn, peak_speed])
 
 
-func _footfalls(id: String, hz: int) -> void:
+func _footfalls(id: String, hz: int, grade: Vector2) -> void:
+	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
 	residents._person(id, Vector3.ZERO, 2, "Courier")
 	var entry: Dictionary = residents.locals.back()
 	var rig: Node3D = entry.rig
@@ -139,7 +140,7 @@ func _footfalls(id: String, hz: int) -> void:
 	var count := 0
 	for frame in 3 * hz:
 		residents._courier(entry, frame / float(hz), 1. / hz, 1)
-		patch.project()
+		residents._ground(entry, rig.position)
 		var step := (rig.position.x + 1.5) * 2.
 		for side in ["l", "r"]:
 			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
@@ -154,7 +155,8 @@ func _footfalls(id: String, hz: int) -> void:
 				slip = maxf(slip, absf(foot.x - last[side].x) * hz)
 				count += 1
 			last[side] = foot
-	var label := "%s %d Hz sole error %.4f m, slide %.3f m/s" % [id, hz, peak, slip]
+	residents.elevation = Callable()
+	var label := "%s %d Hz sole error %.4f local, slide %.3f m/s on %s" % [id, hz, peak, slip, grade]
 	print(label)
 	check(count > hz * 2 and peak < .006 and slip < .07, label)
 
@@ -259,7 +261,8 @@ func _run() -> void:
 		_flight(id)
 		if id != "fenn":
 			for hz in [30, 60, 120]:
-				_footfalls(id, hz)
+				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
+					_footfalls(id, hz, grade)
 		for role in WARDROBE.CUTS:
 			_inspect(id, role)
 		residents.unload(id)
