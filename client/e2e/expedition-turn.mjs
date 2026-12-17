@@ -3,7 +3,7 @@
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { copyFileSync, mkdtempSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,17 +19,26 @@ const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
 const returning = occupied || process.argv.includes("--return-guide");
-for (const [hero, skill] of returning
-  ? [["brin"]]
-  : analog
-    ? [
-        ["alden", "cleave"],
-        ["rook", "flame"],
-      ]
-    : [
-        ["alden", "cleave"],
-        ["fenn", "barrier"],
-      ]) {
+const roster = process.argv.includes("--roster");
+const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
+const subjects =
+  roster || founder
+    ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
+        .filter(({ id }) => !founder || id === founder)
+        .map(({ id, trait }) => [id, trait])
+    : returning
+      ? [["brin"]]
+      : analog
+        ? [
+            ["alden", "cleave"],
+            ["rook", "flame"],
+          ]
+        : [
+            ["alden", "cleave"],
+            ["fenn", "barrier"],
+          ];
+assert(subjects.length);
+for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
@@ -293,6 +302,32 @@ for (const [hero, skill] of returning
       console.log(hero, "guide journey accepted only on confirmation");
       continue;
     }
+    const profileView = async () => {
+      await page.mouse.move(820, 356);
+      await page.mouse.down();
+      await page.mouse.move(558, 277, { steps: 10 });
+    };
+    if (process.argv.includes("--backpedal")) {
+      await page.keyboard.press("h");
+      await page.keyboard.press("z");
+      await page.waitForTimeout(1200);
+      const [x, z] = await position();
+      await profileView();
+      await page.keyboard.down("s");
+      try {
+        await page.waitForTimeout(370);
+        for (let frame = 0; frame < 8; frame++)
+          await page.screenshot({ path: join(dir, "back-" + frame + ".png") });
+      } finally {
+        await page.keyboard.up("s");
+        await page.mouse.up();
+      }
+      const [a, b] = await position();
+      assert(Math.hypot(a - x, b - z) > 0.5);
+      assert.deepEqual(errors, []);
+      console.log("PASS", hero, "backpedal");
+      continue;
+    }
     if (process.argv.includes("--brake")) {
       await page.keyboard.press("h");
       await page.keyboard.press("z");
@@ -324,6 +359,11 @@ for (const [hero, skill] of returning
       await page.waitForTimeout(850);
       await page.keyboard.press("z");
       await page.waitForTimeout(850);
+      if (process.argv.includes("--profile-view")) {
+        await profileView();
+        await page.mouse.up();
+        await page.waitForTimeout(400);
+      }
       await shot("ground");
       const start = await position();
       await page.keyboard.press("Space");

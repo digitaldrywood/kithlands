@@ -360,6 +360,41 @@ func first_turn(id: String, hz: int, side: float) -> void:
 	hero.free()
 
 
+func opposition(id: String, hz: int, speed: float) -> void:
+	var hero := Actor.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	var sample := {"hero_id": id, "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
+	hero.spawn(sample, false)
+	var skeleton: Skeleton3D = hero.bones
+	var wrists := [skeleton.find_bone("WristL"), skeleton.find_bone("WristR")]
+	var sums := [Vector2.ZERO, Vector2.ZERO]
+	var squares := [Vector2.ZERO, Vector2.ZERO]
+	var products := [0., 0.]
+	for frame in 3 * hz:
+		hero.manual_heading = Vector3.RIGHT
+		if frame % (hz / 10) == 0:
+			sample.x += speed * .1
+			hero.update(sample, true, 0., null, true)
+		hero._process(1. / hz)
+		if frame < hz:
+			continue
+		for i in 2:
+			var wrist := skeleton.get_bone_global_pose(wrists[i]).origin.z
+			var boot := skeleton.get_bone_global_pose(skeleton._legs[i].foot).origin.z
+			var pair := Vector2(wrist, boot)
+			sums[i] += pair
+			squares[i] += pair * pair
+			products[i] += wrist * boot
+	for i in 2:
+		var variation: Vector2 = squares[i] - sums[i] * sums[i] / (2. * hz)
+		var covariance: float = products[i] - sums[i].x * sums[i].y / (2. * hz)
+		var correlation := covariance / sqrt(maxf(1.e-9, variation.x * variation.y))
+		print("opposition %s %d %.2f %d %.4f" % [id, hz, speed, i, correlation])
+		check(correlation < -.85, id + " arm and boot moving together")
+	hero.free()
+
+
 func manual_stop(id: String, hz: int) -> void:
 	var hero := Actor.new()
 	root.add_child(hero)
@@ -439,6 +474,9 @@ func changing_gait(id: String, hz: int) -> void:
 func run() -> void:
 	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren", "fenn"]:
 		for rate in [30, 60, 120]:
+			if founder != "fenn":
+				for speed in [-4.2, -1.5, 1.5, 4.2]:
+					opposition(founder, rate, speed)
 			changing_gait(founder, rate)
 			manual_stop(founder, rate)
 			if founder != "fenn":

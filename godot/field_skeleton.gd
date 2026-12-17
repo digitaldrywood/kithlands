@@ -1067,7 +1067,8 @@ func animate(
 	# Keep the gait on the legs. Approaching an enemy at a run must
 	# not steer the contact point with the current arm swing.
 	var lock := hit if not gathering else 0.
-	var stride := sin(beat) * _move * (1. - lock)
+	var longitudinal := 1. if riding or _swimmer else _direction.z
+	var stride := sin(beat) * _move * longitudinal * (1. - lock)
 	var sway := cos(beat) * _move
 	var attack := 0.0 if gathering else hit
 	# Different arcs on extension and recovery. Both meet at peak effort.
@@ -1354,7 +1355,7 @@ func animate(
 			spread += (.19 + _move * (.29 + .14 * sin(_swimmer.cycle))) * (1. - attack * .77)
 			arm += .27 * cos(_swimmer.cycle) * _move * (1. - attack)
 		# Arm swing trails the step and folds at the elbow on the return.
-		elbow += .14 * sign_side * sin(beat - .62) * _move * (1. - attack)
+		elbow += .14 * sign_side * sin(beat - .62) * _move * longitudinal * (1. - attack)
 		if magic and not lead:
 			rotation += .37 * attack + .15 * sweep
 			spread += .098 * sweep

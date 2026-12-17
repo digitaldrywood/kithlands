@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Arm swing while backing up
+
+Alden’s sword hand used to swing forward with the boot on the same side when backing up. [Compare the original top row with the corrected lower row](proofs/expedition-backstep-JdMhzP1P/steps.webp). The shoulder, elbow and torso now follow the forward component of the smoothed direction, so a reversal passes through neutral. The swimmer and mounted poses retain their own timing.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_stride_test.gd"`. The [192 comparisons](proofs/expedition-backstep-JdMhzP1P/hands.csv) measure wrist and ankle movement along the actor’s forward axis after a second of travel. Across eight walking races, both sides, 30, 60 and 120 Hz, and speeds of 1.5 and 4.2 m/s, all 96 backward correlations changed from above +0.97 to below −0.97. All 96 forward correlations stayed below −0.97. For the side view run `node client/e2e/expedition-turn.mjs 21241 --backpedal --hero=alden`. The original used 21240.
+
 ## December 17 · Heartwood camera clearance
 
 The low camera behind Heartwood Den’s wall could see through the wall, but a glowing trunk still hid Rowan and Vesper. [Compare the same angle before and after](proofs/expedition-heartwood-7J3GaSod/tree.webp). The bark now uses the party and target visibility masks. The upper branches remain visible throughout the [cast, stagger and recovery](proofs/expedition-heartwood-7J3GaSod/fight.webp).
