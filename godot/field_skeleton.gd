@@ -703,12 +703,16 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	var pivot_phase := clampf((_pivot_step - step_start) * 2., .0, 1.)
 	var shuffle := sin(PI * pivot_phase)
 	shuffle *= (1. - _plant) * _pivot_weight * (1. - pace) * (1. - _work) * (1. - fallen)
-	if leap and not riding and _flight and leap.flight > .75 and _landing_velocity.x * side > 0.:
-		var steer := smoothstep(.75, .98, leap.flight) * smoothstep(.025, .36, absf(_landing_velocity.x / 4.6 - _direction.x))
-		var step := _landing_velocity.limit_length(4.6) * .057
-		var lead := smoothstep(.70, .98, t) if t > .5 else 1. - smoothstep(.09, .29, t)
-		p.x = lerpf(p.x, leg.hip.x + step.x, steer * lead)
-		p.z = lerpf(p.z, step.z, steer * lead)
+	if leap and not riding and _flight and leap.flight > .65 and not leg.fixed:
+		var lead := smoothstep(.68, .97, t) if t > .5 else 1. - smoothstep(.09, .29, t)
+		var running := maxf(_run, smoothstep(1.6, 3.4, _landing_velocity.length()))
+		var load := smoothstep(.65, .96, leap.flight) * running * lead
+		var steer := smoothstep(.1, .9, _landing_velocity.normalized().x * side)
+		var target := Vector2(leg.hip.x + side * (.15 + .11 * steer), .105 - .072 * steer)
+		var prior := Vector2(leg.last_goal.x, leg.last_goal.z)
+		var step := prior.move_toward(target, dt * 5.5)
+		p.x = lerpf(p.x, step.x, load)
+		p.z = lerpf(p.z, step.y, load)
 	# A sideways landing must start inside the support limits below.
 	# Leave a small margin for the round trip through world coordinates.
 	p.x = side * clampf(p.x * side, .045, absf(leg.hip.x) + .315)

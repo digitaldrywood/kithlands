@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Smoother steering on descent
+
+[Matched frames of Sol turning](proofs/expedition-steering-PVikOa6G/README.md) show the leading foot approaching its landing position over several frames. The highest ankle speed measured during late inputs at 120 Hz fell from 60.505 to 14.839 m/s. The headless jump and stride suites passed with the same maximum touchdown gap and planted ankle drift on slopes.
+
 ## December 16 · Turning and stopping midair
 
 [Compare Mira’s landing](proofs/expedition-hillside-osLtueWx/README.md). A jump now releases old foot anchors and takes the new heading into account before planting. The jump suite passed 288 slope cases and 384 straight running jumps. The headless stride suite also passed. The largest touchdown gap on the grades fell from 37.73 to 7.33 mm.

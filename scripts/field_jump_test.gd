@@ -370,6 +370,9 @@ func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: b
 	var landed := false
 	var touch_tick := -1
 	var recovery := 0.
+	var prior := {}
+	var peak_speed := 0.
+	var peak_tick := 0
 	var low := 0.
 	var drift := 0.
 	var anchors := {}
@@ -392,6 +395,12 @@ func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: b
 		var gap := INF
 		for leg in runner.bones._legs:
 			var boot: Transform3D = runner.bones.global_transform * runner.bones.get_bone_global_pose(leg.foot)
+			if prior.has(leg.foot) and tick >= rate + change * (rate / 10) and (not landed or tick - touch_tick <= rate * .1):
+				var speed := boot.origin.distance_to(prior[leg.foot]) * rate
+				if speed > peak_speed:
+					peak_speed = speed
+					peak_tick = tick
+			prior[leg.foot] = boot.origin
 			for sole in boot * soles[leg.foot]:
 				gap = minf(gap, sole.y - field.height(sole))
 			if not landed or not leg.fixed or absf(leg.roll) > .01:
@@ -412,6 +421,8 @@ func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: b
 		if landed and tick - touch_tick <= rate * .05:
 			recovery = maxf(recovery, absf(gap))
 		last = gap
+	print("%s speed %.3f tick %d touchdown %d" % [label, peak_speed, peak_tick, touch_tick])
+	check(peak_speed < 16., label + " ankle snapped " + str(peak_speed))
 	check(recovery < .01, label + " lost contact after landing " + str(recovery))
 	if stop:
 		check(runner.motion < .05, label + " still moving")
