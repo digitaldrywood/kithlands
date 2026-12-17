@@ -107,6 +107,9 @@ var story_patrols := {}
 var harvest: Dictionary = {}
 var _apiary: Node3D
 var _inspection_until := {}
+var _lids := {}
+var _unopened := {}
+const COFFER := preload("res://hollow_coffer.gd")
 var library: Dictionary = {}
 var materials: Dictionary = {}
 var batches: Dictionary = {}
@@ -293,6 +296,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.kind in ["mine", "chest", "herbs", "gather", "plant"]:
 			harvest[site.id] = prop(kind, site.x, site.z - 0.46)
+			if site.kind == "chest":
+				_watch_chest(site.id, harvest[site.id])
 			preload("res://harvest_contact.gd").attach(harvest[site.id])
 			if site.id == "apiary":
 				_apiary = preload("res://honeyhill.gd").new()
@@ -654,6 +659,37 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 	return item
 
 
+func _watch_chest(id: String, item: MeshInstance3D) -> void:
+	if not library.has("WatchChest"):
+		library.WatchChest = COFFER.new("watch").watch_body()
+		library.WatchLid = COFFER.new("watch").watch_lid()
+	item.mesh = library.WatchChest
+	item.material_override = materials.Craft
+	var lid := MeshInstance3D.new()
+	lid.mesh = library.WatchLid
+	lid.material_override = materials.Craft
+	lid.position = COFFER.HINGE
+	lid.visibility_range_end = item.visibility_range_end
+	item.add_child(lid)
+	_lids[id] = lid
+
+
+func _update_chests(active: Array, opened: Array, now: int) -> void:
+	for id in _lids:
+		var lid: MeshInstance3D = _lids[id]
+		if id in active:
+			if id in opened:
+				lid.rotation.x = -1.94
+				_unopened.erase(id)
+			else:
+				lid.rotation.x = 0.
+				_unopened[id] = true
+		elif _unopened.erase(id):
+			_inspection_until[id] = now + 1500
+			var lift := lid.create_tween()
+			lift.tween_property(lid, "rotation:x", -1.94, .46).set_trans(Tween.TRANS_SINE)
+
+
 func ferry_hit(id: String, camera: Camera3D, mouse: Vector2) -> bool:
 	return _ferries.has(id) and _ferries[id].hit(camera, mouse)
 
@@ -670,6 +706,7 @@ func refresh(data: Dictionary) -> void:
 		_outposts.refresh(data.get("detour", {}), still_apparatus, data.get("gathering", ""), data.party)
 	var active: Array = data.get("available", [])
 	var now := Time.get_ticks_msec()
+	_update_chests(active, data.get("open_chests", []), now)
 	for hit in data.get("events", []):
 		if hit.kind == "inspect" and harvest.has(hit.target):
 			_inspection_until[hit.target] = now + 1500

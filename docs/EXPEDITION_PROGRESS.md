@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Tor’s stamp under the lid
+
+[Opening and inspecting the Reliquary](proofs/expedition-watchseal-mvN88bzh/README.md) now look different. A chest with gold and equipment starts closed and swings open. A previously emptied chest that Tor wants checked starts open with his seal visible. Confirmed both with F in Chrome from isolated saves, including a December 15 save. The first yielded 18 gold and a rare item. The second gave quest credit only.
+
 ## December 16 · Walking the full campaign by default
 
 KITHLANDS_PILGRIMAGE=2048 go test . -run '^TestPilgrimage$' -count=1 previously stalled at Tor after the queen because the test driver tried the watch chests out of range. With ground movement enabled by default, the same route passed with 442 local approaches, all nine origins, Black Flood, all third contracts and 20 save checks. The party reached level 15 with one knockdown during 375 encounters. This is an automated assisted run. Player movement and quest rules are unchanged.

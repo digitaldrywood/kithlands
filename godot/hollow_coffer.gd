@@ -9,6 +9,7 @@ const EMBER := "e98548"
 const OPENING := "211922"
 const SPRING := Vector3(0., .49, 0.)
 const BOARDS := 11
+const HINGE := Vector3(0., .49, -.393)
 var _planks: Array
 
 
@@ -45,6 +46,55 @@ func build(id: String) -> ArrayMesh:
 	slab(Y * .459, Vector3(1.16, .053, .802), STEEL)
 	slab(Y * .493, Vector3(1.17, .019, .806), strap)
 	_lid(wood, strap)
+	_fittings(strap)
+	_hasp(id, strap)
+	return finish()
+
+
+func watch_body() -> ArrayMesh:
+	_planks = ["6d3823", "915634", "7c422a", "47271c"]
+	slab(Y * .083, Vector3(1.16, .062, .8), STEEL)
+	slab(Y * .115, Vector3(1.15, .012, .795), BRASS)
+	for i in 6:
+		slab(Vector3((i - 2.5) * .171, .13, 0.), Vector3(.166, .03, .66), _planks[3])
+	for side: float in [-1., 1.]:
+		for i in 3:
+			var y := .171 + .109 * i
+			slab(Vector3(0., y, side * .351), Vector3(1.124, .106, .068), _planks[i])
+			slab(Vector3(side * .527, y, 0.), Vector3(.07, .106, .635), _planks[i])
+		slab(Vector3(0., .459, side * .36), Vector3(1.16, .053, .082), STEEL)
+		slab(Vector3(side * .539, .459, 0.), Vector3(.082, .053, .64), STEEL)
+		slab(Vector3(0., .49, side * .362), Vector3(1.17, .015, .082), BRASS)
+		slab(Vector3(side * .544, .49, 0.), Vector3(.082, .015, .642), BRASS)
+		var hinge := HINGE + X * side * .387
+		beam(hinge - X * .086, hinge + X * .086, .039, BRASS, .039, 10)
+	_fittings(BRASS)
+	return finish()
+
+
+func watch_lid() -> ArrayMesh:
+	_planks = ["6d3823", "915634", "7c422a", "47271c"]
+	_lid(_planks, BRASS)
+	_hasp("watch", BRASS)
+	for i in 7:
+		slab(Vector3(0., .521, (i - 3) * .101), Vector3(1.12, .045, .098), _planks[3])
+	for side: float in [-1., 1.]:
+		slab(Vector3(.387 * side, .496, 0.), Vector3(.061, .018, .74), STEEL)
+		for z: float in [-.29, 0., .29]:
+			var p := Vector3(.387 * side, .488, z)
+			beam(p, p - Y * .007, .017, GILT, .013, 8)
+	beam(SPRING + Y * .012, SPRING - Y * .012, .176, BRASS, .169, 16)
+	beam(SPRING - Y * .012, SPRING - Y * .023, .149, "972e23", .143, 16)
+	for i in 8:
+		var ray := Z.rotated(Y, i * PI * .25)
+		var start := SPRING - Y * .025
+		beam(start, start + ray * (.134 if i % 2 == 0 else .084), .028, GILT, .003, 4)
+	for i in _points.size():
+		_points[i] -= HINGE
+	return finish()
+
+
+func _fittings(strap: String) -> void:
 	for side: float in [-1., 1.]:
 		var x := side * .387
 		for face: float in [-1., 1.]:
@@ -54,6 +104,9 @@ func build(id: String) -> ArrayMesh:
 				_stud(Vector3(x, h, face * .416), Z * face, .019, GILT)
 		_handle(side, strap)
 	_lock(strap)
+
+
+func _hasp(id: String, strap: String) -> void:
 	# The hasp wraps over the lip and returns into the third lid plank.
 	# Its inclined face backs the regional crest above the lock.
 	var heel := Vector3(0., .495, .411)
@@ -67,7 +120,6 @@ func build(id: String) -> ArrayMesh:
 			_kiln()
 		_:
 			_stud(Vector3(0., .576, .384), Vector3(0., .4, .917).normalized(), .084, strap)
-	return finish()
 
 
 func _arc(a: float, offset: float) -> Vector3:

@@ -2,6 +2,7 @@ package main
 
 import (
 	"maps"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -93,11 +94,18 @@ func TestWatchChestInspections(t *testing.T) {
 				if opt, ok := f.siteAction(site); !ok || !strings.HasPrefix(opt.Label, verb) {
 					t.Fatalf("expected %s for %s, got %+v", verb, id, opt)
 				}
+				before := pulse(f, fieldCommand{})
+				if slices.Contains(before.OpenChests, id) != (verb == "Inspect") || !slices.Contains(before.Available, id) {
+					t.Fatal("wrong lid before interaction", id, before.OpenChests)
+				}
 				gold, serial, gear, opened := f.Gold, f.Serial, len(f.Equipment), f.Marks["chest"]
 				goods := maps.Clone(f.Goods)
 				for attempt := range 2 {
 					v := pulse(f, fieldCommand{Action: "use:" + id})
 					check(i + 1)
+					if slices.Contains(v.OpenChests, id) || slices.Contains(v.Available, id) {
+						t.Fatal("credited chest still active", id)
+					}
 					if f.anchor() != approach || len(v.Path) != 0 {
 						t.Fatal("moved to check chest", id)
 					}

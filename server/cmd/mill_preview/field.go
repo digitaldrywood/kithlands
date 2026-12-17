@@ -763,6 +763,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	for _, site := range f.world.Sites {
 		if action, ok := f.siteAction(site); ok {
 			frame.Available = append(frame.Available, site.ID)
+			if site.Kind == "chest" && f.Marks["inspect:"+site.ID] > 0 {
+				frame.OpenChests = append(frame.OpenChests, site.ID)
+			}
 			if site.Kind == "ferry" && f.done(site.Requires) {
 				frame.OpenFerries = append(frame.OpenFerries, site.ID)
 			}
