@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Wolf turns before a bite
+
+[Matched WebGL frames](proofs/expedition-aggro-FLxWN8CE/pivot.webp) show a reversal over 436 ms with alternating paw support. Aligned bites still reach contact in 115 ms. The stationary tests cover both turn directions from rest and one reaction per bite at 30, 60 and 120 Hz. Moving reversals passed for both tested wolf sizes. Interrupted turns, other animal families and native visual review remain open.
+
 ## December 17 · Enemy targeting during party handoffs
 
 [Browser fight and wolf comparison](proofs/expedition-aggro-FLxWN8CE/README.md). Scrip held Alden as his target after Mira took control. The moth dealt 14 and Scrip dealt 22, taking Alden from 89 to 53. Each foe now faces its own threat target while attacking, follows its path during pursuit and keeps aiming at committed ground casts. Basic melee reactions follow the lunge without moving server damage. The stepped wolf and goblin each fired once at 30, 60 and 120 Hz. The reversal study exposed a fast pivot with sliding paws. Native review remains open.

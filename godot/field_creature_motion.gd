@@ -20,6 +20,8 @@ var _last_hit := 0.
 var _pads := {}
 var _tracks := {}
 var _paw_heading := 0.
+const PIVOT_ARC := .88
+var _pivot := 0.
 var _turn_rate := 0.
 var _paw_step := 0.
 var _braking := 0.
@@ -73,7 +75,7 @@ func bind(body: Node3D) -> void:
 
 
 func advance(
-	actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch: float, defer_pose := false
+	actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch: float, defer_pose := false, turn := 0.
 ) -> void:
 	var rig: Node3D = actor.rig
 	var body: Node3D = actor.body
@@ -93,7 +95,16 @@ func advance(
 	_running = lerpf(_running, smoothstep(1.47, 3.8, distance / maxf(.001, dt)), 1. - exp(-dt * 9.))
 	var contact := lerpf(.59, .32, _running)
 	var reach := lerpf(.47, .708, _running) if kind == "wolf" else lerpf(.291, .362, _running)
-	_cycle = fposmod(_cycle + distance * contact / reach, 1.)
+	var step := distance * contact / reach
+	if kind == "wolf" and not _pads.is_empty():
+		var was_turning := _pivot * signf(turn) > .04
+		_pivot = signf(turn) * smoothstep(.45, 3., absf(turn) / maxf(dt, .001)) * (1. - smoothstep(.05, .65, motion))
+		if absf(_pivot) > .9 and not was_turning and motion < .04:
+			_tracks.clear()
+			_cycle = 0.
+		step = maxf(step, absf(turn) * absf(_pivot) / PIVOT_ARC)
+		motion = maxf(motion, absf(_pivot))
+	_cycle = fposmod(_cycle + step, 1.)
 	if _airborne:
 		# A wing or feeler trails a change in course by a fraction of a beat.
 		_draft = lerpf(_draft, _travel.x * motion, 1. - exp(-dt * 7.))
@@ -260,9 +271,9 @@ func advance(
 				var yaw := angle_difference(_paw_heading, actor.rotation.y) / maxf(dt, .001)
 				_turn_rate = lerpf(_turn_rate, clampf(yaw, -2., 2.) if not _tracks.is_empty() else 0., 1. - exp(-dt * 13.))
 				_paw_heading = actor.rotation.y
-				_paw_step = 7.4 * dt * size
+				_paw_step = lerpf(7.4, 11.5, absf(_pivot)) * dt * size
 				_paw_inverse = _frame.affine_inverse()
-				if distance > .0001 or absf(_plant) > .001 or _tracks.is_empty():
+				if distance > .0001 or absf(_pivot) > .04 or absf(_plant) > .001 or _tracks.is_empty():
 					_braking = 0.
 				else:
 					_braking += dt
@@ -419,6 +430,8 @@ func _paw(
 	motion: float,
 	height: float
 ) -> void:
+	if _pivot * part.position.x * part.position.z > 0.:
+		contact = lerpf(contact, .43, absf(_pivot))
 	var t := fposmod(_cycle + offset, 1.)
 	var swing := clampf((t - contact) / (1. - contact), 0., 1.)
 	var travel := (.5 - minf(t / contact, 1.) + smoothstep(0., 1., swing)) * reach * motion
@@ -435,7 +448,11 @@ func _paw(
 	else:
 		# Let the rear boot roll onto its toe as the heel lifts.
 		lift += .094 * maxf(0., _plant / .19)
-	var shift := Vector3(_travel.x * travel, -rise + lift, _travel.z * travel - brace)
+	var stride := _travel * travel
+	if pad and _pivot != 0.:
+		var arc := Vector3.UP.cross(part.position + anchor) * signf(_pivot)
+		stride = stride.lerp(arc * (travel * contact * PIVOT_ARC / reach), absf(_pivot))
+	var shift := Vector3(stride.x, -rise + lift, stride.z - brace)
 	var body := part.get_parent() as Node3D
 	if _knees.has(part):
 		var roll := .39 * sin(TAU * swing) * motion * sin(PI * swing)
@@ -468,7 +485,7 @@ func _paw(
 	elif pad and motion >= .04:
 		var side := signf(part.position.x)
 		var inside := _turn_rate * side * signf(part.position.z)
-		var spread := minf(.18, .24 * maxf(0., inside)) * motion
+		var spread := lerpf(minf(.18, .24 * maxf(0., inside)), .043, absf(_pivot)) * motion
 		shift.x += side * spread * (smoothstep(.06, .86, swing) if swing > 0. else 1.)
 		var point := body.position + part.position + anchor + shift + Vector3.BACK * _plant
 		var world := _frame * point

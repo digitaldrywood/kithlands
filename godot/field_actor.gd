@@ -43,6 +43,7 @@ var shadow := MeshInstance3D.new()
 var goal: Vector3
 const LUNGE_PEAK := .69
 const ENEMY_ATTACK_RATE := 2.7
+const WOLF_TURN_RATE := 7.2
 var _strike_aim := Vector3.INF
 var attack := 0.0
 var recoil := 0.0
@@ -605,14 +606,21 @@ func _process(dt: float) -> void:
 	if walking and direction.length_squared() <= .0009:
 		direction = _pending_heading
 	_pending_heading = Vector3.ZERO
+	var attack_dt := dt
+	var prior_yaw := rotation.y
 	if direction.length_squared() > .0009 and not down:
 		var facing := atan2(direction.x, direction.z)
 		var target := lerp_angle(rotation.y, facing, 1.0 - exp(-dt * 17))
 		if _strike_aim.is_finite():
 			var remaining := maxf(attack - LUNGE_PEAK, .0001)
-			rotation.y = lerp_angle(rotation.y, facing, minf(1., dt * ENEMY_ATTACK_RATE / remaining))
+			var to_contact := remaining / ENEMY_ATTACK_RATE
+			if kind == "wolf":
+				var turn_time := absf(angle_difference(rotation.y, facing)) / WOLF_TURN_RATE
+				attack_dt = maxf(0., dt - maxf(0., turn_time - to_contact))
+				to_contact = maxf(to_contact, turn_time)
+			rotation.y = lerp_angle(rotation.y, facing, minf(1., dt / to_contact))
 		elif hostile and kind == "wolf":
-			rotation.y = rotate_toward(rotation.y, target, dt * 9.)
+			rotation.y = rotate_toward(rotation.y, target, dt * WOLF_TURN_RATE)
 		elif hostile or working or attack > 0.:
 			rotation.y = target
 		else:
@@ -626,7 +634,7 @@ func _process(dt: float) -> void:
 		bones.career = attire._title
 	var rate: float = ENEMY_ATTACK_RATE if hostile else 2.38 * bones.tempo()
 	var previous := attack
-	attack = move_toward(attack, 0, dt * rate)
+	attack = move_toward(attack, 0, attack_dt * rate)
 	# Accelerate into the action, ease back through recovery. Damage timing
 	# and hit results are already settled by the server.
 	recoil = move_toward(recoil, 0.0, dt * 3.9)
@@ -635,7 +643,7 @@ func _process(dt: float) -> void:
 		var hit := smoothstep(0.0, LUNGE_PEAK, attack) * (1.0 - smoothstep(LUNGE_PEAK, 1.0, attack))
 		var displacement := (basis.inverse() * travel) / _rest_scale
 		_deferred_pose = _outside_view()
-		_creature.advance(self, displacement, dt, hit, flinch, _deferred_pose)
+		_creature.advance(self, displacement, dt, hit, flinch, _deferred_pose, angle_difference(prior_yaw, rotation.y))
 		if attack <= LUNGE_PEAK:
 			_finish_strike()
 		return

@@ -186,27 +186,54 @@ func _enemy_contacts() -> void:
 			failed = true
 		info.status = "Attacking"
 		var victim := Vector3.RIGHT * 1.2
-		for rate in [30, 60, 120]:
-			var dt := 1. / float(rate)
-			contacts.clear()
-			enemy.rotation.y = -PI * .5
-			enemy.update(info, false, 1., ACTOR.enemy_focus(info, party))
-			if enemy.aim.distance_to(victim) > .001:
-				failed = true
-			enemy.gesture("hit")
-			enemy.strike_at(victim)
-			enemy.update(info, false, 1., Vector3.LEFT)
-			for tick in ceili(.115 * rate) - 1:
+		for start in [-PI * .5, -1.54, -1.6, PI * .5]:
+			for rate in [30, 60, 120]:
+				var dt := 1. / float(rate)
+				contacts.clear()
+				enemy.rotation.y = start
+				enemy.aim = enemy.basis.z
+				for rest in rate / 2:
+					enemy._process(dt)
+				enemy.update(info, false, 1., ACTOR.enemy_focus(info, party))
+				if enemy.aim.distance_to(victim) > .001:
+					failed = true
+				enemy.gesture("hit")
+				enemy.strike_at(victim)
+				enemy.update(info, false, 1., Vector3.LEFT)
+				var duration := maxf(.115, absf(angle_difference(start, PI * .5)) / ACTOR.WOLF_TURN_RATE) if kind == "wolf" else .115
+				var peak := 0.
+				var slip := 0.
+				var previous := {}
+				var samples := 0
+				for tick in ceili(duration * rate) - 1:
+					var heading := enemy.rotation.y
+					enemy._process(dt)
+					peak = maxf(peak, absf(angle_difference(heading, enemy.rotation.y)) * rate)
+					if kind == "wolf" and enemy.attack == 1.:
+						var gait = enemy._creature
+						for joint in gait._tracks:
+							var mark: Dictionary = gait._tracks[joint]
+							if mark.released:
+								previous.erase(joint)
+								continue
+							var pad: Node3D = gait._pads[joint]
+							if previous.has(joint):
+								slip = maxf(slip, pad.global_position.distance_to(previous[joint]))
+								samples += 1
+							previous[joint] = pad.global_position
+				if kind == "wolf" and duration > .115:
+					print("Pivot ", rate, " Hz peak ", peak, " slip ", slip, " samples ", samples)
+					if peak > ACTOR.WOLF_TURN_RATE + .01 or samples < 3 or slip > .003:
+						failed = true
+				if contacts:
+					failed = true
 				enemy._process(dt)
-			if contacts:
-				failed = true
-			enemy._process(dt)
-			var alignment := enemy.basis.z.dot(Vector3.RIGHT)
-			for tick in rate / 2:
-				enemy._process(dt)
-			print(kind, " ", rate, " Hz facing ", alignment, " contacts ", contacts)
-			if alignment < .99 or contacts.size() != 1:
-				failed = true
+				var alignment := enemy.basis.z.dot(Vector3.RIGHT)
+				for tick in rate / 2:
+					enemy._process(dt)
+				print(kind, " ", rate, " Hz facing ", alignment, " contacts ", contacts)
+				if alignment < .99 or contacts.size() != 1:
+					failed = true
 		contacts.clear()
 		enemy.gesture("hit")
 		enemy.strike_at(victim)
