@@ -20,6 +20,7 @@ var _last_hit := 0.
 var _pads := {}
 var _tracks := {}
 var _paw_heading := 0.
+var _turn_rate := 0.
 var _paw_step := 0.
 var _braking := 0.
 var _paw_inverse := Transform3D.IDENTITY
@@ -256,6 +257,8 @@ func advance(
 					- .09 * hit
 				)
 				body.quaternion = _tilt * body.quaternion
+				var yaw := angle_difference(_paw_heading, actor.rotation.y) / maxf(dt, .001)
+				_turn_rate = lerpf(_turn_rate, clampf(yaw, -2., 2.) if not _tracks.is_empty() else 0., 1. - exp(-dt * 13.))
 				_paw_heading = actor.rotation.y
 				_paw_step = 7.4 * dt * size
 				_paw_inverse = _frame.affine_inverse()
@@ -463,6 +466,10 @@ func _paw(
 		yaw = mark.turn * weight
 		mark.last = _frame * (body.position + part.position + anchor + shift)
 	elif pad and motion >= .04:
+		var side := signf(part.position.x)
+		var inside := _turn_rate * side * signf(part.position.z)
+		var spread := minf(.18, .24 * maxf(0., inside)) * motion
+		shift.x += side * spread * (smoothstep(.06, .86, swing) if swing > 0. else 1.)
 		var point := body.position + part.position + anchor + shift + Vector3.BACK * _plant
 		var world := _frame * point
 		if not _tracks.has(part):
@@ -485,8 +492,12 @@ func _paw(
 		var aim: Vector3 = world + _frame.basis * mark.offset * grip
 		var previous: Vector3 = mark.last
 		previous.y = aim.y
-		if previous.distance_squared_to(aim) < .64 and _paw_step > 0.:
+		if previous.distance_squared_to(aim) < 1.44 and _paw_step > 0.:
 			aim = previous.move_toward(aim, _paw_step)
+		var lateral := (_paw_inverse * aim).x * side
+		if lateral < .09:
+			aim += _frame.basis.x * side * (.09 - lateral)
+			shift.y += .083 * smoothstep(0., .17, .09 - lateral)
 		if planting:
 			mark.at = aim
 		mark.last = aim

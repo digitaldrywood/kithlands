@@ -19,6 +19,7 @@ func _run() -> void:
 		for size in [1., 1.52]:
 			_track(rate, size)
 			_track(rate, size, true)
+			_reverse(rate, size)
 	for kind in ["wolf", "goblin", "lockjaw", "tollkeeper", "bat", "boss", "archivist", "slime"]:
 		for size in [1., 1.52]:
 			_sequence(kind, size)
@@ -105,6 +106,63 @@ func _track(rate: int, size: float, bite := false) -> void:
 	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
 	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
 	actor.free()
+
+
+func _reverse(rate: int, size: float) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	var record := {"id": "chase", "kind": "wolf", "x": 0., "z": 0.}
+	if size > 1.:
+		record.model = "wolf"
+	wolf.spawn(record, true)
+	var previous := {}
+	var speed := 0.
+	var peak_tick := 0
+	var turn := 0.
+	var low := 0.
+	var narrow := INF
+	var attacks := 0
+	var striking := false
+	var gait = wolf._creature
+	for tick in 4 * rate:
+		var time := float(tick) / rate
+		if tick % (rate / 10) == 0:
+			wolf._stride.sample()
+			if time < 1. or (time >= 2.1 and time < 3.):
+				wolf.goal.x -= .31
+			elif time < 2.:
+				wolf.goal.x += .31
+		if tick in [rate, rate + rate / 2, 2 * rate, 3 * rate]:
+			wolf.gesture("attack")
+		var before := wolf.rotation.y
+		wolf._process(1. / rate)
+		turn = maxf(turn, absf(angle_difference(before, wolf.rotation.y)) * rate)
+		if wolf.rig.position.z > .2 * size:
+			if not striking:
+				attacks += 1
+			striking = true
+		else:
+			striking = false
+		for key in ["ForeL", "ForeR", "HindL", "HindR"]:
+			var pad: Node3D = gait._pads[gait._parts[key]]
+			var sole := pad.to_global(Vector3(0., -.094, .075))
+			low = minf(low, sole.y)
+			narrow = minf(narrow, wolf.to_local(pad.global_position).x * (-1. if key.ends_with("L") else 1.) / size)
+			if previous.has(key):
+				var velocity := sole.distance_to(previous[key]) * rate
+				if velocity > speed:
+					speed = velocity
+					peak_tick = tick
+			previous[key] = sole
+		if tick == rate + rate / 2 or tick == 3 * rate:
+			_check(wolf.basis.z.x * (1. if time < 2. else -1.) > .98, "wolf missed reversal")
+	var label := "chase %d Hz scale %.2f" % [rate, size]
+	_check(turn < 9.01 and speed < 12. * size, label + " abrupt reversal")
+	_check(low > -.002 and narrow > .08, label + " buried or crossed paws")
+	_check(attacks == 4, label + " interrupted lunge")
+	print("%s speed %.3f tick %d turn %.3f low %.5f narrow %.4f attacks %d" % [label, speed, peak_tick, turn, low, narrow, attacks])
+	wolf.free()
 
 
 func _sequence(kind: String, size: float) -> void:

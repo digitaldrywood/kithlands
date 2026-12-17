@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · A wider step through a reversal
+
+[Wolf pursuit in Chrome](proofs/expedition-chase-uwcpPlhV/README.md) shows the slower turn. Both sizes kept each paw on its own side through two reversals and four attacks at three frame rates. The contact, motion and stride suites passed.
+
 ## December 16 · Wolf recovery steps and braking
 
 [Compare the lunge and stop](proofs/expedition-lunge-nvwvW1XM/README.md). The larger wolf’s peak paw speed on the attack route at 120 Hz fell from 32.317 to 16.157 m/s. Both scales passed the turn and stop checks with and without the lunge. Headless creature contact, contacts, motion and stride tests passed.

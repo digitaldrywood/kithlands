@@ -577,7 +577,9 @@ func _process(dt: float) -> void:
 	if direction.length_squared() > .0009 and not down:
 		var facing := atan2(direction.x, direction.z)
 		var target := lerp_angle(rotation.y, facing, 1.0 - exp(-dt * 17))
-		if hostile or working or attack > 0.:
+		if hostile and kind == "wolf":
+			rotation.y = rotate_toward(rotation.y, target, dt * 9.)
+		elif hostile or working or attack > 0.:
 			rotation.y = target
 		else:
 			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
