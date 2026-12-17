@@ -393,6 +393,10 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		} else {
 			v.Roster[i].StoryLevel = f.recruitLevel(f.Masteries[h.ID].Training)
 		}
+		if v.Roster[i].VisitOpen {
+			d := f.story(h.ID)
+			v.Roster[i].Description = d.Chronicle.Title + "\n" + d.Steps[homecoming][2] + "\n\n" + v.Roster[i].Description
+		}
 		if f.Marks["kept:"+h.ID] > 0 {
 			if vow := f.vow(f.story(h.ID)); vow != nil {
 				v.Roster[i].Description += "\n\n" + vow.Title + " · " + vow.Outcome

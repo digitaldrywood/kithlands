@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Hero endings at camp
+
+The recruitment notice used to replace the last line of a hero’s story. The ending now precedes the placement and reward at camp. Roster → Hero stories shows the chapter title and ending for completed heroes, including reserves. Existing completion marks supply the history without a save migration.
+
+From server, go test -p 1 ./cmd/mill_preview -run 'Test(OriginsAsFirstUnlock|ReserveHomecomingTraining|RecruitOpenRole|OriginHomecomingRequiresLocalConfirmation)$' -count=1 passed. All nine origins check for spoilers, completion and persistence after reload. Inspected [Brin’s camp return](proofs/expedition-endings-WZyeQjM4/step2.webp) and [reserve story](proofs/expedition-endings-WZyeQjM4/step4.webp) in headless Chrome at 1087×843. The temporary roster footer truncates long reward names. The camp notice and item card show the full roll.
+
 ## December 17 · Party recruitment and story returns
 
 Leaving a solo story used to fill open slots from the entire reserve. In the regression case, Brin took Kest’s earned DPS slot. Returning now restores the previous party and only assigns a newly earned hero to an open role. Replays preserve deliberate reserve choices. The camp guide stays available until the party grows or the player dismisses it.

@@ -149,6 +149,20 @@ func TestOriginsAsFirstUnlock(t *testing.T) {
 			if v.Story.ID != story.ID || v.Party[0].HeroID != story.ID || len(v.Party) != 1 {
 				t.Fatal("failed to enter prologue", v.Story, v.Message)
 			}
+			ending := story.Steps[homecoming][2]
+			checkEnding := func(frame fieldFrame, complete bool) {
+				t.Helper()
+				for _, hero := range frame.Roster {
+					if hero.ID == story.ID {
+						if strings.Contains(hero.Description, ending) != complete {
+							t.Fatal("unexpected story ending in roster", hero.Description)
+						}
+						return
+					}
+				}
+				t.Fatal("missing hero", story.ID)
+			}
+			checkEnding(v, false)
 			f.advanceStory(story.stepID(4), false)
 			if f.Chapters[story.ID] != 0 {
 				t.Fatal("out-of-order objective")
@@ -173,6 +187,19 @@ func TestOriginsAsFirstUnlock(t *testing.T) {
 			if !f.unlocked(story.ID) || f.soloID() != "" || f.anchor() != f.rules.Spawn {
 				t.Fatal("failed to return with recruit")
 			}
+			if !strings.Contains(f.Progress.Message, ending) {
+				t.Error("missing ending at camp", f.Progress.Message)
+			}
+			checkEnding(f.frame(false), true)
+			path := filepath.Join(t.TempDir(), "camp.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			reloaded, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkEnding(reloaded.frame(false), true)
 			f.swap(story.ID)
 			ok := false
 			for _, m := range f.frame(false).Party {
