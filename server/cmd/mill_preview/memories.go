@@ -113,6 +113,30 @@ func (f *fieldSession) memoryAvailable(q questDef) bool {
 	return q.After == "" && q.ID == memoryID(id, branch) || q.After != "" && f.done(q.After)
 }
 
+func (f *fieldSession) awayBonds(frame *fieldFrame) {
+	for _, q := range f.memories {
+		done := f.done(q.ID)
+		if (!done && !f.memoryAccepted(q)) || slices.Contains(f.Lineup[:f.Progress.Size], q.Companion) {
+			continue
+		}
+		row := journalEntry{
+			ID: q.ID, Level: q.Level, Name: q.Name, Icon: q.Icon, Companion: q.Companion,
+			Description: q.Description, Done: done, Away: true, Progress: "Complete",
+		}
+		if done {
+			if q.Coda != "" {
+				row.Description = q.Coda
+			}
+		} else {
+			row.Label = f.hero(q.Companion).Name
+			row.Progress = fmt.Sprintf("%d / %d", min(f.progress(q), q.Goal), q.Goal)
+			row.Objective = q.Objective
+		}
+		frame.AwayBonds = append(frame.AwayBonds, row)
+	}
+	f.paidRewards(frame.AwayBonds)
+}
+
 func (f *fieldSession) openBook() []questDef {
 	book := slices.Clip(f.questBook)
 	book = f.addHomecoming(book)

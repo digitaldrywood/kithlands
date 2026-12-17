@@ -260,6 +260,14 @@ func _check_offers() -> void:
 
 
 func _initialize() -> void:
+	var bond := {"away": true, "companion": "alden", "label": "Alden", "done": false, "progress": "1 / 3", "objective": "Gather sage", "description": "A bitter smell."}
+	var bond_book := Page.new()
+	var lines_bond := PackedStringArray()
+	Journal.describe(bond_book, bond, lines_bond)
+	assert(Journal.caption(bond).contains("Paused") and bond_book.action == "bond_hero:alden")
+	assert("\n".join(lines_bond).contains("1 / 3"))
+	bond.done = true
+	assert(Journal.caption(bond) == "Complete")
 	var paused := {"id": "aid_alden_0", "action": "story:resume", "label": "Resume quest", "done": false, "ready": false, "objective": "Meet the guide", "reward": "8 XP", "description": "Guide", "progress": "2 / 5"}
 	var guide_book := Page.new()
 	assert(Journal.heading(guide_book, paused, "").begins_with("Paused"))

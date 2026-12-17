@@ -350,6 +350,71 @@ func TestMemoryLegacyBranchPriority(t *testing.T) {
 	}
 }
 
+func TestMemoryReserveHistory(t *testing.T) {
+	f := fresh(t)
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	f.unlock("brin")
+	accept := func(id string) questDef {
+		t.Helper()
+		for _, q := range f.openBook() {
+			if q.ID == id {
+				f.warp(f.place(q.NPC).point)
+				if !f.questAction("quest:accept:" + id) {
+					t.Fatal("cannot accept memory", id)
+				}
+				return q
+			}
+		}
+		t.Fatal("missing memory", id)
+		return questDef{}
+	}
+	opening := accept("bond_alden_0")
+	f.give(opening.Item, opening.Goal)
+	investigateMemory(t, f, opening)
+	f.warp(f.place(opening.NPC).point)
+	if !f.questAction("quest:" + opening.ID) {
+		t.Fatal("cannot complete opening")
+	}
+	paid := f.Recent[0].summary()
+	hunt := accept("bond_alden_2")
+	f.questKill(f.foe(hunt.Patrols[0]))
+	f.warp(f.rules.Spawn)
+	f.swap("brin")
+	f.questKill(f.foe(hunt.Patrols[1]))
+	away := f.frame(false)
+	if len(away.AwayBonds) != 2 || away.AwayBonds[0].ID == away.AwayBonds[1].ID || f.progress(hunt) != 1 {
+		t.Fatal("unexpected reserve history or inactive credit", away.AwayBonds, f.progress(hunt))
+	}
+	for _, row := range away.AwayBonds {
+		if row.Companion != "alden" || row.Action != "" || row.Ready || row.Offer {
+			t.Fatal("actionable reserve entry", row)
+		}
+		switch row.ID {
+		case opening.ID:
+			if !row.Done || !strings.Contains(row.Description, opening.Coda) || row.Reward != paid {
+				t.Fatal("lost ending or actual payout", row, paid)
+			}
+		case hunt.ID:
+			if row.Done || strings.Contains(row.Description, hunt.Coda) {
+				t.Fatal("premature ending", row)
+			}
+		default:
+			t.Fatal("unexpected chapter", row)
+		}
+	}
+	f.swap("alden")
+	back := f.frame(false)
+	if len(back.AwayBonds) != 0 || !slices.ContainsFunc(back.Quests, func(row journalEntry) bool {
+		return row.ID == hunt.ID && row.Progress == "1 / 5" && !row.Offer
+	}) {
+		t.Fatal("missing resumed hunt", back.AwayBonds, f.progress(hunt))
+	}
+	f.questKill(f.foe(hunt.Patrols[1]))
+	if f.progress(hunt) != 2 {
+		t.Fatal("hunt did not resume")
+	}
+}
+
 func TestMemoryResume(t *testing.T) {
 	f := fresh(t)
 	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}

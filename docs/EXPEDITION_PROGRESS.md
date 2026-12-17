@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Companion stories in reserve
+
+Journal → Bonds retains accepted chapters for absent heroes. Paused entries show the objective, count and a link to that hero’s roster card. Finished chapters keep the ending and recorded reward in Bonds and Done. Reserve entries stay outside the active quest list, so they cannot claim rewards, appear on the map or replace an active objective.
+
+From server, go test -p 1 ./cmd/mill_preview -run '^TestMemory' -count=1 passed, including TestMemoryReserveHistory for swaps and kill credit. The staged Godot headless field_journal_test.gd passed. Inspected the saved party in headless Chrome at 1087×843. [Paused at 1 of 5](proofs/expedition-bonds-NsHQl4gN/step2.webp), [previous ending and reward](proofs/expedition-bonds-NsHQl4gN/step3.webp), [roster link](proofs/expedition-bonds-NsHQl4gN/step4.webp), [resumed patrol and pin](proofs/expedition-bonds-NsHQl4gN/step6.webp).
+
 ## December 17 · Hero endings at camp
 
 The recruitment notice used to replace the last line of a hero’s story. The ending now precedes the placement and reward at camp. Roster → Hero stories shows the chapter title and ending for completed heroes, including reserves. Existing completion marks supply the history without a save migration.

@@ -275,6 +275,13 @@ static func rewards(recent: Array) -> Dictionary:
 
 
 static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
+	if paused_bond(e):
+		lines.append("[color=#f3ce87]Paused   ·   %s[/color]" % e.progress)
+		lines.append(e.objective)
+		lines.append("At camp or an inn, add %s to your party to continue." % e.label)
+		lines.append(e.description)
+		book._action("bond_hero:" + e.companion, "View %s in roster" % e.label)
+		return
 	if e.has("trail"):
 		book.trails.describe(book, e, lines)
 		return
@@ -471,6 +478,12 @@ static func _connections(book, entry: Dictionary, lines: PackedStringArray) -> v
 
 
 static func open_chapter(book, command: String) -> bool:
+	if command.begins_with("bond_hero:"):
+		book.show_page("roster")
+		book._filter(0)
+		book._select("roster/" + command.trim_prefix("bond_hero:"))
+		book._reveal_selection()
+		return true
 	if command == "open_log":
 		book._filter(0)
 		return true
@@ -553,7 +566,13 @@ static func tracker_line(entry: Dictionary) -> String:
 	return objective if objective else progress
 
 
+static func paused_bond(e: Dictionary) -> bool:
+	return e.get("away", false) and not e.done
+
+
 static func caption(e: Dictionary) -> String:
+	if paused_bond(e):
+		return "Paused   ·   " + e.label
 	if e.done:
 		return "Complete"
 	var label: String = e.get("label", "")

@@ -792,7 +792,10 @@ func _story() -> Dictionary:
 
 
 func _journal() -> Array:
-	var quests := Journal.ordered(_array("quests"), state.get("level", 1))
+	var rows := _array("quests")
+	if category in [Journal.Tab.BONDS, Journal.Tab.DONE]:
+		rows = rows + _array("away_bonds")
+	var quests := Journal.ordered(rows, state.get("level", 1))
 	if category == Journal.Tab.DONE and state.get("recent"):
 		quests = [Journal.rewards(state.recent)] + quests
 	if category == Journal.Tab.BONDS:

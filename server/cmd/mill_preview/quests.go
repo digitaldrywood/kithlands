@@ -62,6 +62,7 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Away           bool   `json:"away,omitempty"`
 	PatrolProgress string `json:"patrol_progress,omitempty"`
 
 	Recommended bool          `json:"recommended,omitempty"`
@@ -102,6 +103,7 @@ type questView struct {
 	Court      string            `json:"court,omitempty"`
 	Lights     int               `json:"lights,omitempty"`
 	Council    *councilCard      `json:"council,omitempty"`
+	AwayBonds  []journalEntry    `json:"away_bonds,omitempty"`
 	Quests     []journalEntry    `json:"quests"`
 	Dialogue   string            `json:"dialogue"`
 }
@@ -845,6 +847,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)
 	f.questRows(frame)
+	f.awayBonds(frame)
 }
 
 func (f *fieldSession) questRows(frame *fieldFrame) {
