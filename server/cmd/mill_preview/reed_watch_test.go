@@ -48,6 +48,120 @@ func pullReeds(t *testing.T, size int) (*fieldSession, *foeState, *foeState) {
 	return nil, nil, nil
 }
 
+func lanternLookout(t *testing.T, size int) (*fieldSession, *foeState, *foeState) {
+	t.Helper()
+	f := fresh(t)
+	if size >= 2 {
+		f.unlock("rook")
+	}
+	if size >= 3 {
+		f.unlock("mira")
+	}
+	f.Progress.XP = f.rules.Levels[2]
+	f.rest(&f.Progress)
+	f.warp(point{-40, 32})
+	jelly, wolf := f.foe("ruin"), f.foe("shadeleaf")
+	f.selectTarget(wolf.ID)
+	for range 1200 {
+		if f.inBattle() {
+			t.Fatal("ambushed at lantern lookout")
+		}
+		if wolf.dist(f.anchor()) < 6.3 && jelly.dist(f.anchor()) < 7.8 {
+			for _, enemy := range f.frame(false).Enemies {
+				if enemy.ID == wolf.ID && enemy.AssistCount == 1 {
+					return f, jelly, wolf
+				}
+			}
+		}
+		f.fight(combatStep)
+	}
+	t.Fatal("no linked warning at lantern lookout", jelly.point, wolf.point)
+	return nil, nil, nil
+}
+
+func pullLanternRuins(t *testing.T, size int) (*fieldSession, *foeState, *foeState) {
+	t.Helper()
+	f, jelly, wolf := lanternLookout(t, size)
+	for range 16 {
+		pulse(f, fieldCommand{DX: 1, DZ: 1})
+		if jelly.Chasing && wolf.Chasing {
+			if jelly.dist(f.anchor()) <= jelly.Aggro {
+				t.Fatal("jelly joined within its own detection range")
+			}
+			return f, jelly, wolf
+		}
+	}
+	t.Fatal("missing linked pursuit", jelly.point, wolf.point, f.anchor())
+	return nil, nil, nil
+}
+
+func TestLanternRuinsRetreat(t *testing.T) {
+	f, jelly, wolf := pullLanternRuins(t, 1)
+	for range 70 {
+		v := pulse(f, fieldCommand{DX: 1, DZ: -1})
+		if f.anchor() == f.rules.Spawn || f.Progress.HP[0] == 0 || v.Afterlife != nil {
+			t.Fatal("solo explorer fell during retreat")
+		}
+		if !v.Combat && !jelly.Chasing && !wolf.Chasing && jelly.HP > 0 && wolf.HP > 0 {
+			return
+		}
+	}
+	t.Fatal("could not escape lantern patrol", f.anchor(), jelly.point, wolf.point)
+}
+
+func TestLanternRuinsSplit(t *testing.T) {
+	f := fresh(t)
+	f.Progress.XP = f.rules.Levels[2]
+	f.rest(&f.Progress)
+	f.warp(f.place("moss").point)
+	jelly, wolf := f.foe("ruin"), f.foe("shadeleaf")
+	c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:ruin"}), low: 100}
+	for c.ticks < 500 && jelly.HP > 0 && c.wipes == 0 {
+		if wolf.Chasing {
+			t.Fatal("wolf joined western pull")
+		}
+		if c.v.Combat {
+			c.fight()
+		} else {
+			c.tick("")
+		}
+	}
+	if jelly.HP > 0 || c.wipes != 0 || wolf.Chasing || wolf.HP != wolf.MaxHP {
+		t.Fatal("could not isolate jelly", jelly.HP, wolf.HP, c.wipes)
+	}
+}
+
+func TestLanternRuins(t *testing.T) {
+	for size := 1; size <= 3; size++ {
+		passiveLow := 100
+		for _, active := range []bool{false, true} {
+			f, jelly, wolf := pullLanternRuins(t, size)
+			c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:ruin"}), low: 100}
+			for c.ticks < 500 && c.v.Combat {
+				if active {
+					c.fight()
+				} else {
+					c.tick("")
+				}
+			}
+			if c.v.Combat || (c.wipes == 0 && (jelly.HP > 0 || wolf.HP > 0)) {
+				t.Fatalf("unresolved lantern pull at size %d active=%t", size, active)
+			}
+			if active {
+				if c.downs != 0 || c.wipes != 0 || c.counters == 0 || c.low <= passiveLow {
+					t.Errorf("active play failed to protect the party at size %d", size)
+				}
+			} else {
+				passiveLow = c.low
+				if size == 1 && c.wipes != 1 {
+					t.Error("idle solo survived the pair")
+				}
+			}
+			t.Logf("size=%d active=%t wipes=%d downs=%d low=%d ticks=%d counters=%d remaining=%d/%d", size, active, c.wipes, c.downs, c.low, c.ticks, c.counters, jelly.HP, wolf.HP)
+		}
+	}
+}
+
 func TestReedWatchRetreat(t *testing.T) {
 	f, bat, thief := pullReeds(t, 1)
 	for range 70 {

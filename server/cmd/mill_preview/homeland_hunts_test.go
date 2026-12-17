@@ -270,32 +270,34 @@ func TestTravelForRareHunts(t *testing.T) {
 					c.turn("")
 				}
 			}
-			// Find the actual trophy among any earlier patrol drops. Walk to it
-			// and pick that row, leaving the other items on the ground.
-			if f.count(h.Claim) != 0 {
-				c.fail("trophy collected before looting")
-			}
-			for _, pile := range c.v.Loot {
-				if !slices.ContainsFunc(pile.Items, func(m fieldItem) bool { return m.ID == h.Claim }) {
-					continue
-				}
-				if !pile.Near {
-					c.tick("approach-loot:" + pile.ID)
-					for range 100 {
-						if slices.ContainsFunc(c.v.Loot, func(v lootView) bool { return v.ID == pile.ID && v.Near }) {
-							break
-						}
-						c.tick("")
-					}
-				}
-				c.tick("loot:" + pile.ID + ":" + h.Claim)
-				break
-			}
+			c.collectTrophy(h.Claim)
 			if f.Hunting[h.ID] != 0 || f.count(h.Claim) != 1 || !slices.ContainsFunc(c.v.Enemies, func(e fieldEnemy) bool { return e.ID == h.ID && e.HP == 0 }) {
 				c.fail("missing trophy or death state")
 			}
 			t.Logf("%s: %.1fs, %d encounters, %d downs, lowest %d%%", h.Name, f.Elapsed, c.encounters, c.downs, c.low)
 		})
+	}
+}
+
+func (c *campaign) collectTrophy(claim string) {
+	if c.f.count(claim) != 0 {
+		c.fail("trophy collected before looting")
+	}
+	for _, pile := range c.v.Loot {
+		if !slices.ContainsFunc(pile.Items, func(m fieldItem) bool { return m.ID == claim }) {
+			continue
+		}
+		if !pile.Near {
+			c.tick("approach-loot:" + pile.ID)
+			for range 100 {
+				if slices.ContainsFunc(c.v.Loot, func(v lootView) bool { return v.ID == pile.ID && v.Near }) {
+					break
+				}
+				c.tick("")
+			}
+		}
+		c.tick("loot:" + pile.ID + ":" + claim)
+		break
 	}
 }
 

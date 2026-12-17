@@ -62,14 +62,14 @@ func TestControlPressure(t *testing.T) {
 							p.fail("no call")
 						}
 					}
-					active := policy == "manual" || policy == "assisted"
+					p.companionsOnly = policy == "passive" || policy == "auto"
 					for range 600 {
-						if p.v.Story.ID == "" || !veteran && f.Hunting[rarePrefix+d.ID] == 0 {
+						if p.wipes > 0 || p.v.Story.ID == "" || !veteran && f.Hunting[rarePrefix+d.ID] == 0 {
 							break
 						}
-						if p.v.Combat && active {
+						if p.v.Combat {
 							p.fight()
-						} else if p.v.Combat || f.pending != "" || p.v.Remaining > 0 || f.Contract != nil && f.Contract.Delay > 0 {
+						} else if f.pending != "" || p.v.Remaining > 0 || f.Contract != nil && f.Contract.Delay > 0 {
 							p.turn("")
 						} else if f.Contract != nil && f.Contract.Ready {
 							p.input(contractTurnIn(t, f, p.v))
@@ -79,10 +79,14 @@ func TestControlPressure(t *testing.T) {
 					}
 					ok := f.Marks["contract:"+d.ID] == 3
 					if !veteran {
-						ok = f.count(f.economy.Hunts.Homelands[d.ID].Claim) > 0
+						h := f.economy.Hunts.Homelands[d.ID]
+						if p.wipes == 0 && f.Hunting[h.ID] == 0 {
+							p.collectTrophy(h.Claim)
+						}
+						ok = f.count(h.Claim) == 1
 					}
-					t.Logf("PRESSURE %s %s %s clear=%t downs=%d low=%d combat=%d encounters=%d", task, policy, d.ID, ok, p.downs, p.low, p.combat, p.encounters)
-					if !ok && p.downs < 3 {
+					t.Logf("PRESSURE %s %s %s clear=%t downs=%d low=%d combat=%d encounters=%d wipes=%d", task, policy, d.ID, ok, p.downs, p.low, p.combat, p.encounters, p.wipes)
+					if !ok && p.wipes == 0 {
 						p.fail("stalled run")
 					}
 				}

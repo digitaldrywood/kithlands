@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Lantern Ruins
+
+At level three, the Moss Jelly can cover the Briar Wolf near the eastern nettle. From the southwest approach, targeting the wolf shows an assist while the jelly is close enough to join. The western patch allows a split pull. Moving northeast on the map breaks pursuit in the retreat test. Levels and individual enemy stats are unchanged.
+
+In `TestLanternRuins`, an idle solo hero wiped, a duo lost one member and a trio reached 19% minimum health. With active defense and attacks the same parties won at 34%, 70% and 82% minimum health. The tests set up the initial positions. They do not measure how often a new player will take the risky path.
+
+The control comparison now orders pursuit against stationary shooters and selects the dropped trophy. From server, `KITHLANDS_CONTROL_PRESSURE=1 go test ./cmd/mill_preview -run '^TestControlPressure$' -count=1 -timeout 15m -v` covered 144 runs. In Tempest veteran contracts, basic attacks with companion profiles cleared one of nine, manual specials cleared seven and assisted play cleared nine. All three cleared nine ordinary veteran contracts. These results cover the prepared company in the fixture.
+
 ## December 17 · Rigid arrows in flight
 
 [The previous ribbon on the left and the modeled arrow on the right](proofs/expedition-arrow-FPH6BJ1F/angle.webp) show the same six-meter shot halfway through its arc at three angles in headless Chrome. The arrow now uses the same mesh as the one in the bow. The shaft stays rigid and the glow narrows as it approaches the camera. Each flying arrow adds one mesh instance until the trail expires.
