@@ -988,6 +988,10 @@
     }
   ],
   "blocks": [
+    {"x":1.45,"z":158,"w":2.8,"d":1.46,"wild":true,"house":"NetLoft","hunt":"brine_watch","yaw":0.13},
+    {"x":-25.3,"z":235.52,"w":2.9,"d":1.7,"wild":true,"house":"HoneyCart","hunt":"rowan_watch","yaw":0.12},
+    {"x":24.9,"z":320.35,"w":2.9,"d":1.7,"wild":true,"house":"KilnFuel","hunt":"clinker_watch","yaw":-0.12},
+    {"x":0.37,"z":395.62,"w":2.9,"d":1.7,"wild":true,"house":"RimeChimes","hunt":"rime_watch","yaw":-0.09},
     {
       "x": -9,
       "z": 151,
@@ -1902,6 +1906,7 @@
         "host": "brine_watch",
         "title": "Before the nets go out",
         "story": "The night crews need a clear path between the split keel and the salt flats. Sweep the trails on both banks.",
+        "finish": "See the green thread? My daughter mended that tear. Those fish are her first catch.",
         "objective": "Hunt in Candlefen",
         "targets": [
           {"kind": "wolf", "name": "Brine Wolves", "creature": "Brine Wolf", "livery": "528d86", "count": 2},
@@ -1976,6 +1981,7 @@
         "host": "rowan_watch",
         "title": "Honey on the road",
         "story": "A broken honey cart drew scavengers to both ends of the timber road. Keep the next wagon safe.",
+        "finish": "I asked the cooper for a barrel hoop. He fitted it round the split wheel while I tied down the hives.",
         "objective": "Hunt in Hartwood",
         "targets": [
           {"kind": "goblin", "name": "Hive Raiders", "creature": "Hive Raider", "livery": "76894b", "count": 3},
@@ -2050,6 +2056,7 @@
         "host": "clinker_watch",
         "title": "The charcoal run",
         "story": "Our kiln has one load of fuel left. Clear the mine tracks for the charcoal runners. Check the bends again on your way back.",
+        "finish": "Hear the charcoal settling? Three crews made it through. Brann can fire the kiln again tonight.",
         "objective": "Hunt in Sootscar",
         "targets": [
           {"kind": "slime", "name": "Cinder Oozes", "creature": "Cinder Ooze", "livery": "b94c27", "count": 3},
@@ -2124,6 +2131,7 @@
         "host": "rime_watch",
         "title": "Silence on the ridge",
         "story": "The bell crews are stranded above the snow line. Patrol both ridges until the way down stays clear.",
+        "finish": "Three bells, three crews home. The little one came down the pass in a shepherd’s coat.",
         "objective": "Hunt in Cloudbreak",
         "targets": [
           {"kind": "bat", "name": "Rime Bats", "creature": "Rime Bat", "livery": "7493bd", "count": 4},

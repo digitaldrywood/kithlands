@@ -36,6 +36,48 @@ func _initialize() -> void:
 	call_deferred("verify")
 
 
+func _workshops(world: Dictionary, host: Display) -> void:
+	var road := EXHIBITS.new()
+	var bounds := {}
+	for block in world.blocks:
+		if block.has("hunt"):
+			bounds[block.hunt] = Vector2(block.w, block.d) * .5
+			road.workshop(host, block)
+	check(road.workshops.size() == world.regions.size(), "Expected one workshop per district")
+	for region in world.regions:
+		var key: String = region.hunt.host
+		if not road.workshops.has(key):
+			check(false, "No workshop for " + key)
+			continue
+		var stand: Node3D = road.workshops[key].stand
+		check(stand.get_child_count() == 0, key + " built before first approach")
+		var before := PackedVector3Array()
+		for done in [false, true, false]:
+			road.sync([{"id": key, "steps_done": region.hunt.goal, "done": done}])
+			road.follow(stand.position)
+			await process_frame
+			check(stand.get_child_count() == 1, "Wrong mesh count at " + key)
+			var model: MeshInstance3D = stand.get_child(0)
+			var data := model.mesh.surface_get_arrays(0)
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var triangles := int(data[Mesh.ARRAY_INDEX].size() / 3.)
+			print(key, " restored=", done, " triangles=", triangles, " ", model.mesh.get_aabb())
+			check(triangles > 0 and triangles <= 3500, "Workshop triangle budget at " + key)
+			check(model.has_node("GroundContact"), "Missing contact shadow at " + key)
+			var floor_y := model.mesh.get_aabb().position.y
+			check(floor_y >= -.06 and floor_y <= 0., "Floating or buried workshop at " + key)
+			for vertex in points:
+				var local := stand.basis * vertex
+				if not local.is_finite() or absf(local.x) > bounds[key].x or absf(local.z) > bounds[key].y:
+					check(false, "Workshop extends beyond collision at " + key)
+					break
+			if before.is_empty():
+				before = points
+			check((points != before) == done, "Wrong restoration state at " + key)
+			road.follow(stand.position)
+			check(stand.get_child(0) == model, "Rebuilt unchanged mesh at " + key)
+
+
 func verify() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not args:
@@ -58,6 +100,7 @@ func verify() -> void:
 	for piece: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		host.meshes[str(piece.name)] = piece.mesh
 	scene.free()
+	await _workshops(world, host)
 	var view := EXHIBITS.new()
 	for site in world.sites:
 		if site.kind != "search" and site.prop.begins_with("Road"):

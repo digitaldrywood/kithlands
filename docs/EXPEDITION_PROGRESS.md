@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · What the hunters brought home
+
+[Four workshop comparisons](proofs/expedition-workshops-jfrqmDX8/README.md) show the first catch, honey cart, kiln delivery and ridge bells. Completed journal entries keep each host’s closing words. Existing saves use the original completion marks. TestHuntWorkshopAccess covers saves inside the new obstacles and a route back to each host.
+
+Ran TestWildJourney with a test overlay to capture pre-payment saves. The scripted party reached the ferry after 5,658 m and 67 encounters with no downs. Also checked TestWildDistrictHunts, TestWildHuntingGrounds, TestWildSharedPatrolNotice, TestWildStories, TestWildSecrets and TestFarRoadsTurnInWaypoints, go vet ./cmd/mill_preview, make validate-data balance-sim, 22 client tests and the client build. Headless Godot checked road geometry and decoded 46 scenes. The compressed core pack grew by 21,636 bytes. One Chrome startup timed out before the first Sootscar interaction. A fresh isolated run passed. Cloudbreak’s Z view revealed a foreground character blocking the hero. Native inspection remains pending.
+
 ## December 16 · Shared patrol credit
 
 A single Brine Wolf can advance both Night of the Lanterns and Before the nets go out. With the [supply quest pinned](proofs/expedition-candlefen-E1r8XyKd/route.webp), the notice shows one of two patrols toward a night reed. With the [hunt pinned](proofs/expedition-candlefen-E1r8XyKd/hunt.webp), it shows both species. With [tracking hidden](proofs/expedition-candlefen-E1r8XyKd/hidden.webp), the player still sees XP and loot. Belfry verse and boss notices now preserve the kill reward and honor hidden tracking too.

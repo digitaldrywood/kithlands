@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -58,6 +59,65 @@ func TestDistrictPatrolForms(t *testing.T) {
 		}
 		f.huntLoot(f.foe(id), true, &lootPile{})
 		check()
+	}
+}
+
+func TestHuntWorkshopAccess(t *testing.T) {
+	f := fresh(t)
+	var world struct {
+		Blocks []struct {
+			fieldRect
+			Hunt string
+		}
+	}
+	if err := json.Unmarshal(f.raw, &world); err != nil {
+		t.Fatal(err)
+	}
+	posts := map[string]fieldRect{}
+	for _, b := range world.Blocks {
+		if b.Hunt == "" {
+			continue
+		}
+		if _, exists := posts[b.Hunt]; exists {
+			t.Fatal("duplicate workshop", b.Hunt)
+		}
+		posts[b.Hunt] = b.fieldRect
+	}
+	if len(posts) != len(f.wild.Regions) {
+		t.Fatal("expected one workshop in each district")
+	}
+	for _, r := range f.wild.Regions {
+		t.Run(r.ID, func(t *testing.T) {
+			host := f.place(r.Hunt.Host)
+			post, ok := posts[host.ID]
+			if !ok || post.dist(host.point) > 4 || f.mesh.clear(host.point, post.point) {
+				t.Fatal("missing workshop collision near host", host.ID)
+			}
+			for _, s := range f.world.Sites {
+				if post.inside(s.point) {
+					t.Fatal("workshop obstructs interaction", s.ID)
+				}
+			}
+			path := filepath.Join(t.TempDir(), "prior.json")
+			f.warp(post.point)
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			back, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			start := back.anchor()
+			if start == post.point || start.dist(post.point) > 1.1 {
+				t.Fatal("could not safely restore older position", start)
+			}
+			for _, p := range []point{start, r.Arrival} {
+				route := back.mesh.route(p, host.point)
+				if len(route) == 0 || route[len(route)-1] != host.point {
+					t.Fatal("cannot reach hunt host", p, host.ID)
+				}
+			}
+		})
 	}
 }
 
@@ -182,11 +242,17 @@ func TestWildDistrictHunts(t *testing.T) {
 			}
 			f.reply(complete)
 			paid := card("done")
+			if paid.Clue != h.Finish || paid.Clue == h.Story {
+				t.Fatal("hunt still asks for help after payment", paid.Clue)
+			}
 			if !paid.Solved || len(paid.Replies) != 1 || paid.Replies[0].ID != "track:"+r.ID || paid.Errand.XP != award {
 				t.Fatal("missing receipt", paid)
 			}
 			f.reply(complete)
 			reload()
+			if row := f.huntNotice(r); !row.Done || row.Description != h.Finish {
+				t.Fatal("lost hunt ending", row.Description)
+			}
 			f.wildSite(host)
 			f.reply(complete)
 			if !f.done(host.ID) || f.Pinned != "" || f.Gold != gold+h.Gold || f.Progress.XP != xp+award || len(f.Equipment) != gear+1 || f.wildStep(r) != 0 {

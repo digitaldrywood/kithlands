@@ -420,9 +420,12 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		if !f.routeReply(f.wild.Regions[route], verb) {
 			return
 		}
-	} else if _, wild := f.nearbyHunt(m.host); wild {
+	} else if district, wild := f.nearbyHunt(m.host); wild {
 		if !f.wildHostReply(m.host, verb) {
 			return
+		}
+		if verb == "complete" {
+			c.Clue = district.Hunt.Finish
 		}
 	} else {
 		cmd := "quest:" + id

@@ -68,6 +68,8 @@ bring the subject into view. **H** hides the interface for a portrait.
 Turn on reduced motion to keep the camera steady.
 [See the Last Bloom example](docs/proofs/expedition-frame-gypWeMLU/README.md).
 
+[Watch four workshops change after a hunt](docs/proofs/expedition-workshops-jfrqmDX8/README.md). To trace one change, search for `brine_watch` in [the world data](shared/field_wilderness.json). The net and Tavi’s hunt share that ID. [Go](server/cmd/mill_preview/wilds.go) tells the journal when the hunt is done. [Godot](godot/road_props.gd) uses the same answer to draw [a torn net or the first catch](godot/net_loft.gd). Try changing the color of the repaired thread and returning to Tavi.
+
 These steps use a Mac. Ask a grown-up to help with installing tools and
 connecting a tablet. Open Terminal in the folder that contains this README.
 

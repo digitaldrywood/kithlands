@@ -519,6 +519,7 @@ Develop substantial, explorable regions containing:
 - [x] Environmental puzzles
 - [x] [Rare encounters](proofs/expedition-homeland-hunts/README.md) · nine opt-in quarry trails
 - [x] Regional bosses
+- [x] Restore [four district workshops](proofs/expedition-workshops-jfrqmDX8/README.md) on local hunt turn-in and retain the changes after reloading in Chrome.
 - [ ] Interesting landmarks · [Brokenwatch toll crossing](proofs/expedition-watch-TEp2JUWE/README.md). [Ice reader and bell founder](proofs/expedition-frost-Gex7W2kC/README.md) reviewed alongside all nine homeland caches in Mac and Chrome. [Nine browser trips to the chests and nine server journeys through crafting](proofs/expedition-trails-ff7XRNb4/README.md) verified. Unaided discovery still needs player feedback.
 
 Use handcrafted world composition combined with controlled procedural

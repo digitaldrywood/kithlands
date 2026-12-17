@@ -71,6 +71,10 @@ func _initialize_land() -> void:
 	for block in _world.blocks:
 		if not block.get("wild") or block.get("delta"):
 			continue
+		if block.has("hunt"):
+			evidence.workshop(self, block)
+			scatter.append(_rectangle(block).grow(.4))
+			continue
 		place(block.house, block.x, block.z, 0.81, block.yaw)
 		var side := 1 if block.yaw == 0 else -1
 		place("Banner", block.x + 2.33, block.z + side * 2.3, 0.98, 0.16)

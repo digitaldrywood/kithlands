@@ -22,10 +22,10 @@ type wildHuntTarget struct {
 }
 
 type wildHunt struct {
-	Targets                       []wildHuntTarget
-	Host, Title, Story, Objective string
-	Goal, XP, Gold, Quality       int
-	Patrols                       []string
+	Targets                               []wildHuntTarget
+	Host, Title, Story, Objective, Finish string
+	Goal, XP, Gold, Quality               int
+	Patrols                               []string
 }
 type wildRegion struct {
 	Hunt                         wildHunt
@@ -116,7 +116,7 @@ func (f *fieldSession) checkWild() error {
 		}
 		h := r.Hunt
 		host := f.place(h.Host)
-		if host.Kind != "wild" || !f.inHuntDistrict(r, host.point) || h.Title == "" || h.Story == "" || h.Objective == "" || h.Goal < 1 || h.XP < 1 || h.Gold < 1 || h.Quality < 1 || h.Quality >= len(f.economy.Rarities) || len(h.Patrols) == 0 {
+		if host.Kind != "wild" || !f.inHuntDistrict(r, host.point) || h.Title == "" || h.Story == "" || strings.TrimSpace(h.Finish) == "" || h.Objective == "" || h.Goal < 1 || h.XP < 1 || h.Gold < 1 || h.Quality < 1 || h.Quality >= len(f.economy.Rarities) || len(h.Patrols) == 0 {
 			return fmt.Errorf("invalid wilderness hunt %s", r.ID)
 		}
 		kinds := make(map[string]bool)
@@ -711,6 +711,7 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 	f.previewQuestGear(&row, h.Quality)
 	switch {
 	case row.Done:
+		row.Description = h.Finish
 		row.Progress = "Complete"
 		row.Action = ""
 	case f.Marks[h.Host] == 0:

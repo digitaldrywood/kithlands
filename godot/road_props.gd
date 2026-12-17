@@ -3,12 +3,50 @@ extends RefCounted
 ## counter determines the lasting state even after leaving a district.
 const MOVING := ["RoadMarks", "RoadBell", "RoadPress", "RoadValve"]
 const ANGLE := -.38
+const WORKSHOPS := {
+	"NetLoft": preload("res://net_loft.gd"),
+	"HoneyCart": preload("res://honey_cart.gd"),
+	"KilnFuel": preload("res://kiln_fuel.gd"),
+	"RimeChimes": preload("res://rime_chimes.gd")
+}
+var workshops := {}
 var props: Array[Dictionary] = []
 var swarm := preload("res://pollinators.gd").new()
 var basin: ShaderMaterial
 var glass: ShaderMaterial
 var smoke: MultiMeshInstance3D
 var pipes: ShaderMaterial
+
+
+func workshop(region: Node3D, block: Dictionary) -> void:
+	var stand := Node3D.new()
+	stand.name = block.house
+	stand.position = Vector3(block.x, 0, block.z)
+	stand.rotation.y = block.yaw
+	region.add_child(stand)
+	workshops[block.hunt] = {
+		"stand": stand, "kind": block.house, "material": region.materials.Craft, "done": false, "shown": null
+	}
+
+
+func _show_workshop(post: Dictionary) -> void:
+	if post.shown == post.done:
+		return
+	var stand: Node3D = post.stand
+	var carving = WORKSHOPS[post.kind].new(post.kind)
+	carving.build(post.done)
+	var model := MeshInstance3D.new()
+	model.mesh = carving.finish()
+	model.material_override = post.material
+	model.visibility_range_end = 34.
+	preload("res://harvest_contact.gd").attach(model)
+	if post.kind == "KilnFuel":
+		carving.light_cage(model)
+		_lantern(model, carving.LAMP + Vector3(-.25, .06, .23), Color("ffbe78"))
+	if stand.get_child_count():
+		stand.get_child(0).queue_free()
+	stand.add_child(model)
+	post.shown = post.done
 
 
 func connect_foundry(region: Node, blocks: Array) -> void:
@@ -114,6 +152,9 @@ func mount(region: Node, site: Dictionary) -> void:
 
 func sync(quests: Array) -> void:
 	for quest in quests:
+		if workshops.has(quest.id):
+			workshops[quest.id].done = quest.get("done", false)
+			continue
 		if not quest.id in ["brine", "rowan", "clinker", "rime"]:
 			continue
 		var progress := int(quest.get("steps_done", 0))
@@ -142,6 +183,10 @@ func sync(quests: Array) -> void:
 
 
 func follow(point: Vector3) -> void:
+	for id in workshops:
+		var post: Dictionary = workshops[id]
+		if point.distance_squared_to(post.stand.position) < 55. * 55.:
+			_show_workshop(post)
 	var t := Time.get_ticks_msec() * .001
 	for prop in props:
 		var part: MeshInstance3D = prop.part
