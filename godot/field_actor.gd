@@ -714,6 +714,9 @@ func _process(dt: float) -> void:
 		mount.basis = Basis(Quaternion(Vector3.UP, up))
 		mount.advance(dt, basis.inverse() * travel, bones.leap)
 		bones.rider_balance = mount.rider_balance
+		var seat_rotation: Quaternion = mount.seat.basis.orthonormalized().get_rotation_quaternion()
+		var level := seat_rotation.inverse() * Quaternion(up, Vector3.UP) * seat_rotation
+		bones.rider_level = Quaternion(Vector3.UP, ((level * Vector3.UP) / _rest_scale).normalized())
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if mount:
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * _seat_height)

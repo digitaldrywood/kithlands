@@ -33,6 +33,7 @@ var footing := Callable()
 var leap: JUMP
 var riding := false
 var rider_balance := Vector3.ZERO
+var rider_level := Quaternion.IDENTITY
 var wide_saddle := false
 var stirrup_ankle := Vector3.ZERO
 var stirrup_rise := Vector3.ZERO
@@ -1210,6 +1211,8 @@ func animate(
 	if _swimmer and fallen > 0.:
 		angles = angles.lerp(Vector3(.57, -.15, .062), smoothstep(.18, .98, fallen))
 	var basis_pose := Basis.from_euler(angles)
+	if riding:
+		basis_pose = Basis(Quaternion.IDENTITY.slerp(rider_level, .65)) * basis_pose
 	var pivot: Vector3 = _swimmer._tail if riding and _swimmer else Vector3.UP * _hip
 	var base := Transform3D(basis_pose, offset + pivot - basis_pose * pivot)
 	if _swimmer:
@@ -1254,6 +1257,10 @@ func animate(
 			-roll * 0.5
 		)
 	)
+	if riding:
+		var torso := basis_pose.get_rotation_quaternion()
+		var steady := torso.inverse() * Quaternion.IDENTITY.slerp(rider_level, .23) * torso
+		set_bone_pose_rotation(_ids.Cowl, steady * get_bone_pose_rotation(_ids.Cowl))
 	# Mantle drag trails acceleration, bank and the shoulders' recoil.
 	var fabric := Vector3(
 		(

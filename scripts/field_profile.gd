@@ -104,6 +104,7 @@ func _tour() -> void:
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
+	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1"
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
 	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep
@@ -122,6 +123,7 @@ func _tour() -> void:
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
 		air = "air=1" in flags
+		riding = "rider_grade=1" in flags
 		square = "square=1" in flags
 		sweep = "reef_sweep=1" in flags
 		geology = "geology=1" in flags or sweep
@@ -172,6 +174,8 @@ func _tour() -> void:
 		await _groups("field")
 	var previous := ""
 	var route := ["fenn", "rook"] if benchmark else ["alden", "mira", "alden"]
+	if riding:
+		route = ["kest"]
 	if banks:
 		route = ["alden", "rook", "oren", "sol"]
 	if caches or patrol_sites:
@@ -192,6 +196,8 @@ func _tour() -> void:
 				for member in snapshot.party:
 					member.x = zone.x + offset + 1.2 * int(member.id)
 					member.z = zone.z + offset
+		if riding:
+			snapshot.mount = {"model": "bay", "riding": true}
 		game.receive(snapshot)
 		while game.region._active_land != place:
 			await get_tree().process_frame
@@ -200,7 +206,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if patrol_sites:
+		if riding:
+			await _rider_grade(snapshot, landmark)
+		elif patrol_sites:
 			await _patrol_sites(place)
 		elif caches:
 			await _cache_study(snapshot, place)
@@ -255,6 +263,43 @@ func _tour() -> void:
 	print("PROFILE incomplete" if _failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(_failed))
+
+
+func _rider_grade(snapshot: Dictionary, landmark: Vector3) -> void:
+	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
+	var actor = game.actors[lead.id]
+	var bank = actor.ground.grade(landmark)
+	var nearest := INF
+	var center := Vector3.ZERO
+	for node in game.region._landscape_root.get_children():
+		if not node is MultiMeshInstance3D or node.multimesh.mesh != game.region.library.get(bank.span):
+			continue
+		for i in node.multimesh.instance_count:
+			var p: Vector3 = node.global_transform * node.multimesh.get_instance_transform(i).origin
+			var distance := absf(p.x - landmark.x - 12.5)
+			if distance < nearest:
+				nearest = distance
+				center = p
+	if nearest > 2. or not actor.mount:
+		push_error("Missing mounted rider or bridge deck")
+		_failed = true
+		return
+	lead.x = center.x
+	lead.z = center.z
+	game.receive(snapshot)
+	game.center = actor.goal
+	await get_tree().create_timer(1.).timeout
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	actor._pending_heading = Vector3.ZERO
+	var focus := center + Vector3.UP * 1.75
+	for view in ["front", "rear", "uphill", "downhill"]:
+		actor.rotation.y = 0. if view == "front" else PI if view == "rear" else PI * .5 if view == "uphill" else -PI * .5
+		game.camera.position = focus + Vector3(0., .38, 5.35)
+		game.camera.look_at(focus)
+		await get_tree().create_timer(.8).timeout
+		await _window("kest-" + view, 800)
 
 
 func _patrol_sites(place: String) -> void:

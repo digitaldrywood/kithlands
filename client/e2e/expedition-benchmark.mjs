@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const death = process.env.FIELD_DEATH === "1";
 const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
+const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
 const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
 const geology = process.env.FIELD_GEOLOGY === "1" || sweep;
@@ -131,7 +132,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-atoll|-square\d+|-sweep\d+|-caldera|-basalt|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-atoll|-square\d+|-sweep\d+|-caldera|-basalt|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -157,6 +158,7 @@ async function capture(dir) {
         (geology ? "&geology=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
         (square ? "&square=1" : "") +
+        (riderGrade ? "&rider_grade=1" : "") +
         (orbit ? "&orbit=1" : "") +
         (exposures ? "&exposures=1" : "") +
         crossing +
@@ -169,6 +171,12 @@ async function capture(dir) {
       timeout: patrolSites ? 600000 : death ? 300000 : 120000,
     });
     await Promise.all(shots.values());
+    if (riderGrade) {
+      for (const angle of ["front", "rear", "uphill", "downhill"]) {
+        if (!shots.has("kest-" + angle))
+          errors.push("Missing mounted grade view " + angle);
+      }
+    }
     timing = await page.evaluate(() => ({
       // Includes bootstrap, transfers, fixed sampling windows and transitions.
       // Compare identical tours so shifting work between phases stays visible.

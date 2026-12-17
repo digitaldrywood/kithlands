@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Rider balance on slopes
+
+On the Kest crossing the saddle tilts 10.64°. The old rider followed that tilt with the whole body. The rider now counters the grade at the hips and neck while retaining the lean into turns and the saddle motion during a jump. In the [front](proofs/expedition-rider-grade-su8HwYMs/front.webp), [rear](proofs/expedition-rider-grade-su8HwYMs/rear.webp), [uphill](proofs/expedition-rider-grade-su8HwYMs/uphill.webp) and [downhill](proofs/expedition-rider-grade-su8HwYMs/downhill.webp) comparisons the original is on the left. Both versions used Alden on the bay in isolated headless Chrome sessions. The camera and crop match within each pair.
+
+The [measurements](proofs/expedition-rider-grade-su8HwYMs/measurements.csv) cover nine default pairs on 226e566d and 54 runs on the revised version. The default pairs ran at 30, 60 and 120 Hz. Three more builds per race ran at 60 Hz. After the standing and moving jumps and the turning run, the test sampled the two edges of the slope at four headings, resetting the confirmed position for each sample. It measured deviations from the flat stance in world space. The largest torso tilt was 4.04° and the largest head tilt was 1.42°. Maximum gaps at the rein, stirrup and expected seat position stayed under 0.05 mm, including the jump sequence. These are rig measurements. They do not rule out visual clipping with every outfit.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd"` for the full test or append `-- --contacts-only` for the default pairs at 60 Hz. On an isolated profile export run `FIELD_RIDER_GRADE=1 node client/e2e/expedition-benchmark.mjs PORT`. Continuous riding over uneven ground, moving jumps on grades and native camera comparisons remain open.
+
 ## December 17 · Workers in the square
 
 The previous animation required 2 mm of travel in one frame. At 0.20 m/s a worker stepped at 60 Hz and slid at 120 Hz. Workers now blend their motion by speed, keep breathing as they reverse direction and take short steps when their stance stretches or twists. The boots stay planted between steps. The weaver’s and miner’s trousers also fit inside their coats during the exchange.

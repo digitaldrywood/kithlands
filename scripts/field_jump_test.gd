@@ -30,7 +30,10 @@ func _run() -> void:
 		quit(1)
 		return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	var contacts_only := "--contacts-only" in OS.get_cmdline_user_args()
 	for entry in economy.mounts.values():
+		if contacts_only:
+			break
 		for rate in [30, 60, 120]:
 			for surface in ["flat", "dock", "hill"]:
 				_pivot(entry.model, rate, surface, false)
@@ -48,11 +51,15 @@ func _run() -> void:
 		if profile.get("style") != card.id or profile.get("height", 0.) <= 0. or profile.get("duration", 0.) <= 0.:
 			check(false, card.id + " missing jump profile")
 			continue
+		card.starter_armor = card.get("starter_armor", card.armor_type)
+		if contacts_only:
+			if economy.mounts.has(card.id):
+				_rider_contact(card, profile, economy.mounts[card.id].model, 60)
+			continue
 		var actor := ACTOR.new()
 		root.add_child(actor)
 		actor.set_process(false)
 		actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
-		card.starter_armor = card.get("starter_armor", card.armor_type)
 		actor.attire.refresh([], card.role, card.title, card)
 		for tick in 15:
 			actor._process(1. / 60.)
@@ -269,8 +276,29 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var joint: int = bones.find_bone("Tail") if legs.is_empty() else bones.find_bone("Traveler")
 	var pivot: Vector3 = Vector3.ZERO if legs.is_empty() else Vector3.UP * actor.bones._hip
 	var seat := Vector3.UP * (.19 if legs.is_empty() else .115)
-	for tick in 7 * rate:
-		if tick >= rate * 2 and tick % (rate / 10) == 0:
+	var field := preload("res://field_footing.gd").new()
+	field.grades.append(preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.)))
+	var head := bones.find_bone("Cowl")
+	var torso := bones.find_bone("Traveler")
+	var reference := Vector3.ZERO
+	var upright := Vector3.ZERO
+	var tilt := Vector3.ZERO
+	var start := rate * 7
+	for tick in start + 4 * rate:
+		if tick >= start:
+			var frame := (tick - start) % rate
+			var heading := (tick - start) / rate
+			actor.ground = field
+			actor.mount.ground = field
+			actor.position = Vector3(-204. + 13. * frame / rate, 0., 0.)
+			actor.goal = actor.position
+			actor._stride.reset(actor.position)
+			actor._pending_heading = Vector3.ZERO
+			actor.rotation.y = heading * PI * .5
+			if frame == 0:
+				for rest in rate:
+					actor._process(1. / rate)
+		elif tick >= rate * 2 and tick % (rate / 10) == 0:
 			var angle := maxf(0., 1. - absf(float(tick) / rate - 6.)) * 2.8
 			actor.goal += Vector3.BACK.rotated(Vector3.UP, angle) * .667
 		if tick == rate / 5:
@@ -278,6 +306,15 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 		if tick == 3 * rate:
 			check(actor.jump(profile, false), model + " moving jump blocked")
 		actor._process(1. / rate)
+		if tick >= start:
+			var look := (bones.global_basis * bones.get_bone_global_pose(head).basis).y.normalized()
+			var body := (bones.global_basis * bones.get_bone_global_pose(torso).basis).y.normalized()
+			if (tick - start) % rate == 0:
+				reference = look
+				upright = body
+			tilt.x = maxf(tilt.x, Vector3.UP.angle_to(saddle.global_basis.y))
+			tilt.y = maxf(tilt.y, upright.angle_to(body))
+			tilt.z = maxf(tilt.z, reference.angle_to(look))
 		var contact := bones.to_global(bones.get_bone_global_pose(joint) * pivot)
 		var actual := saddle.to_local(contact) - seat
 		var expected := Vector3.ZERO
@@ -306,6 +343,8 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 				var foot := bones.get_bone_global_pose(legs[i].foot)
 				var sole := bones.to_global(foot * Vector3(0., -.09 if model == "drake" else -.108, .10 * legs[i].size))
 				slip = maxf(slip, sole.distance_to(saddle.to_global(tread * flip)))
+	print(model, " ", appearance, " ", rate, " Hz slope seat torso head ", tilt)
+	check(tilt.x > .17 and tilt.y < .09 and tilt.z < .06, model + " rider followed grade " + str(tilt))
 	print(model, " ", appearance, " ", rate, " Hz maximum rein gap ", gap, " stirrup gap ", slip, " seat gap ", shift)
 	if legs.is_empty():
 		print("Mounted fluke lift ", fin_lift, " corner range ", fin_swing)

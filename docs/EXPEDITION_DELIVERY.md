@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Riding on a slope
+
+Stop on the Kest crossing and turn across the slope. The saddle should tilt with the mount while the rider keeps their head nearly level. [Compare the front view](proofs/expedition-rider-grade-su8HwYMs/front.webp) and [the downhill posture](proofs/expedition-rider-grade-su8HwYMs/downhill.webp).
+
 ## December 17 · Town square movement
 
 Watch the pair in the Ashfall Orchard square as they pass goods or celebrate. Their boots should stay in place while they lean, then lift to catch up as they turn. [Compare the old and new steps side by side](proofs/expedition-square-qx5AtmH8/square.webp).
