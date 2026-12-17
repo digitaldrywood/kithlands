@@ -401,9 +401,10 @@ func handle_escape() -> void:
 	selected = ""
 	cursor = -1
 	if visible:
-		var family: String = card.replies[0].id.get_slice(":", 0) if card.get("replies") else ""
-		if pending <= 0 and family in ["aid", "pledge", "approach", "vow"]:
-			ordered.emit("reply:" + family + ":" + card.hero_id + ":decline")
+		if pending <= 0 and card.get("dismiss"):
+			ordered.emit("reply:" + card.dismiss)
+		elif pending <= 0 and card.get("replies") and card.replies[0].id.begins_with("aid:"):
+			ordered.emit("reply:aid:" + card.hero_id + ":decline")
 		elif sheet.visible and pending <= 0 and card.get("replies"):
 			for reply in card.replies:
 				if reply.id.ends_with(":decline"):

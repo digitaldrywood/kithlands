@@ -217,6 +217,7 @@ func TestReserveHomecomingTraining(t *testing.T) {
 		pulse(f, fieldCommand{Init: true})
 	}
 	reload()
+	use(t, f, d.stepID(homecoming))
 	before := f.Masteries[d.ID]
 	card := f.conversation()
 	if card == nil || card.Errand == nil || card.Errand.XP != 2 || card.Errand.Training != f.hero(d.ID).Name+" 12 XP" {
@@ -284,8 +285,19 @@ func TestOriginHomecomingRequiresLocalConfirmation(t *testing.T) {
 		t.Fatal(err)
 	}
 	f = next
-	if v := pulse(f, fieldCommand{Init: true}); chapterReply(d.ID, v.Council) != action {
-		t.Fatal("missing pending homecoming after reload")
+	if v := pulse(f, fieldCommand{Init: true}); v.Council != nil {
+		t.Fatal("resumed a conversation without interaction")
+	}
+	pulse(f, fieldCommand{Action: action})
+	checkPending()
+	use(t, f, site)
+	if chapterReply(d.ID, f.conversation()) != action {
+		t.Fatal("missing pending homecoming after reopening")
+	}
+	pulse(f, fieldCommand{Action: "reply:homecoming:" + d.ID + ":decline"})
+	pulse(f, fieldCommand{Action: action})
+	if f.conversation() != nil {
+		t.Fatal("closed homecoming still active")
 	}
 	checkPending()
 	pulse(f, fieldCommand{Action: "story:leave"})

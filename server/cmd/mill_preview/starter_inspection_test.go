@@ -47,6 +47,12 @@ func TestStarterInspection(t *testing.T) {
 			if card == nil || card.Name != story.Opening.Speaker || card.Clue != story.Opening.Request || card.Errand == nil || card.Errand.Status != "offer" || len(f.events) != 1 || f.events[0].Kind != "council" {
 				t.Fatal("missing opening offer", card)
 			}
+			f.reply("reply:" + card.Dismiss)
+			f.reply("reply:opening:" + story.ID)
+			if f.Chapters[story.ID] != 0 || f.conversation() != nil {
+				t.Fatal("closed opening still active")
+			}
+			f.advanceStory(first, false)
 			f.events = nil
 			f.reply("reply:opening:unknown")
 			if f.Chapters[story.ID] != 0 {

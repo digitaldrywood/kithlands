@@ -16,6 +16,7 @@ type answer struct {
 	Preview string `json:"preview,omitempty"`
 }
 type councilCard struct {
+	Dismiss  string         `json:"dismiss,omitempty"`
 	Topics   []questTopic   `json:"topics,omitempty"`
 	Selected string         `json:"selected,omitempty"`
 	Errand   *errandDetails `json:"errand,omitempty"`
@@ -35,7 +36,7 @@ type councilCard struct {
 }
 
 func (f *fieldSession) openingCard(d storyDef) *councilCard {
-	if d.ID == "" || f.meeting.opening != d.ID || f.Chapters[d.ID] != 0 || !f.near(f.place(d.stepID(0))) || f.inBattle() {
+	if d.ID == "" || f.meeting.storySite != d.stepID(0) || f.Chapters[d.ID] != 0 || !f.near(f.place(d.stepID(0))) || f.inBattle() {
 		return nil
 	}
 	details := &errandDetails{Status: "offer", Level: 1, Work: "Rewards come at the end of your story."}
@@ -50,7 +51,7 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 		details.Item, details.Icon, details.Quantity = piece.Name, piece.Icon, 1
 	}
 	return &councilCard{
-		HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: d.Opening.Request,
+		Dismiss: "opening:" + d.ID + ":decline", HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: d.Opening.Request,
 		Question: d.Steps[1][1], Errand: details,
 		Replies: []answer{{ID: "opening:" + d.ID, Label: "Accept quest"}},
 	}
@@ -62,10 +63,14 @@ func (f *fieldSession) openStoryChoice(id string) {
 }
 
 func (f *fieldSession) storyChoice(site string, card *councilCard) *councilCard {
-	if card.Solved || f.meeting.storySite == site {
-		return card
+	if !card.Solved && f.meeting.storySite != site {
+		return nil
 	}
-	return nil
+	if len(card.Replies) > 0 {
+		family, _, _ := strings.Cut(card.Replies[0].ID, ":")
+		card.Dismiss = family + ":" + card.HeroID + ":decline"
+	}
+	return card
 }
 
 func (f *fieldSession) conversation() *councilCard {
@@ -100,7 +105,7 @@ func (f *fieldSession) conversation() *councilCard {
 		return c
 	}
 	if d.ID != "" && f.Chapters[d.ID] == homecoming && f.near(f.place(d.stepID(homecoming))) {
-		return f.homecomingCard(d)
+		return f.storyChoice(d.stepID(homecoming), f.homecomingCard(d))
 	}
 	if c := f.approachCard(d); c != nil {
 		return f.storyChoice(d.stepID(fieldwork), c)
@@ -117,16 +122,17 @@ func (f *fieldSession) conversation() *councilCard {
 	if f.Visiting != "" {
 		d = f.story(f.Visiting)
 	}
-	if d.ID == "" || !f.near(f.place(d.stepID(-2))) {
+	if d.ID == "" || f.meeting.storySite != d.stepID(-2) || !f.near(f.place(d.stepID(-2))) {
 		return nil
 	}
 	cfg := d.Council
-	c := &councilCard{HeroID: d.ID, Name: d.Resident, Clue: d.Greeting, Question: cfg.Question, Replies: []answer{}, Solved: f.Marks["council:"+d.ID] > 0}
-	c.Reward = f.heroPrize(d.ID, cfg.Item).Name
+	c := &councilCard{Dismiss: "resident:" + d.ID + ":decline", HeroID: d.ID, Name: d.Resident, Clue: d.Greeting, Question: cfg.Question, Replies: []answer{}, Solved: f.Marks["council:"+d.ID] > 0}
 	if c.Solved {
+		c.Reward = f.meeting.residentReward
 		c.Response = cfg.Response
 		return c
 	}
+	c.Reward = f.heroPrize(d.ID, cfg.Item).Name
 	for i, label := range cfg.Answers {
 		id := d.ID + "-" + strconv.Itoa(i)
 		if f.Marks["tried:"+id] != 0 {
@@ -149,21 +155,21 @@ func (f *fieldSession) reply(action string) {
 		f.hostReply(c, action)
 		return
 	}
-	if c == nil || c.Solved {
+	if c == nil {
 		return
 	}
-	if f.meeting.storySite != "" && len(c.Replies) > 0 {
-		family, _, _ := strings.Cut(c.Replies[0].ID, ":")
-		if action == "reply:"+family+":"+c.HeroID+":decline" {
-			f.meeting = questMeeting{}
-			return
-		}
+	if c.Dismiss != "" && action == "reply:"+c.Dismiss {
+		f.meeting = questMeeting{}
+		return
+	}
+	if c.Solved {
+		return
 	}
 	if c.Brush {
 		f.brushReply(c, action)
 		return
 	}
-	if f.meeting.opening != "" && c.HeroID == f.meeting.opening && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
+	if f.meeting.storySite != "" && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
 		f.meeting = questMeeting{}
 		f.finishChapter(f.story(c.HeroID), 0, false)
 		return
@@ -222,7 +228,8 @@ func (f *fieldSession) reply(action string) {
 			return
 		}
 		f.questItem("council:"+c.HeroID, 1)
-		f.Progress.Message = c.Name + " • " + f.heroRewardAt(c.HeroID, cfg.Item, 1, 1)
+		f.meeting.residentReward = f.heroRewardAt(c.HeroID, cfg.Item, 1, 1)
+		f.Progress.Message = c.Name + " • " + f.meeting.residentReward
 		return
 	}
 }

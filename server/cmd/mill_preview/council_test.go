@@ -29,7 +29,7 @@ func TestResidents(t *testing.T) {
 			if pulse(f, wrong).Council.Solved || len(f.Equipment) != 0 {
 				t.Fatal("wrong response gave reward")
 			}
-			if !pulse(f, cmd).Council.Solved || len(f.Equipment) != 1 || f.Equipment[0].Role != f.hero(d.ID).Role {
+			if earned := pulse(f, cmd).Council; !earned.Solved || earned.Reward == "" || len(f.Equipment) != 1 || f.Equipment[0].Role != f.hero(d.ID).Role {
 				t.Fatal("missing or wrong reward")
 			}
 			path := filepath.Join(t.TempDir(), "resume.json")
@@ -40,7 +40,11 @@ func TestResidents(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !pulse(g, cmd).Council.Solved || len(g.Equipment) != 1 {
+			if pulse(g, cmd).Council != nil || len(g.Equipment) != 1 {
+				t.Fatal("resumed a lesson without speaking")
+			}
+			use(t, g, d.stepID(-2))
+			if returned := pulse(g, cmd).Council; !returned.Solved || returned.Reward != "" || len(g.Equipment) != 1 {
 				t.Fatal("duplicate reward")
 			}
 		})

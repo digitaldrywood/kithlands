@@ -29,6 +29,15 @@ func TestHomelandVisit(t *testing.T) {
 			if card == nil || len(card.Replies) != 2 {
 				t.Fatal("trainer not available", f.Progress.Message)
 			}
+			pulse(f, fieldCommand{Action: "reply:" + card.Dismiss})
+			pulse(f, fieldCommand{Action: card.Replies[0].ID})
+			if f.lesson(d.ID).Name != "" || f.conversation() != nil {
+				t.Fatal("learned from a closed trainer")
+			}
+			reopened := pulse(f, fieldCommand{Action: "use:" + d.stepID(-2)})
+			if reopened.Council == nil || len(reopened.Events) == 0 || reopened.Events[0].Kind != "council" {
+				t.Fatal("trainer did not reopen", reopened.Events)
+			}
 			pulse(f, fieldCommand{Action: card.Replies[0].ID})
 			if f.lesson(d.ID).Name == "" {
 				t.Fatal("lesson did not register")

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Returning to a teacher
+
+A visiting party can now open the local trainer’s dialogue. Returning to [Ferryman Ivo](proofs/expedition-tutor-Ythyxcog/paths.webp) shows the available techniques without announcing a second equipment reward. The first conversation reports the actual item awarded. Closing a lesson, opening offer or homecoming ends that conversation. Reloading preserves recruitment progress and leaves the final reward with the quest giver.
+
+Chrome ran node client/e2e/expedition-council.mjs 21109 alden --visit --keyboard. F opened training, Escape dismissed it, an outdated lesson request had no effect and F reopened the panel. Pressing 1 [taught Hold the ford](proofs/expedition-tutor-Ythyxcog/trained.webp). TestResidents, TestHomelandVisit, TestHomelandTraining, TestStarterInspection, TestReserveHomecomingTraining and TestOriginHomecomingRequiresLocalConfirmation cover local selection, late replies, saved training, the opening offer and recruitment after loading. Headless field_dialogue_test.gd and the 46-scene pack check passed.
+
 ## December 17 · Closing a story choice
 
 Rook [reviewed both promises](proofs/expedition-pledge-S4n6Cp9O/paths.webp) in Ashfall Orchard, highlighted the keeper and [closed the conversation](proofs/expedition-pledge-S4n6Cp9O/dismissed.webp). Chrome sent the keeper’s answer again. The server left the promise empty. Rook spoke to Seta again, chose the children, [received Sunfibre](proofs/expedition-pledge-S4n6Cp9O/answered.webp) and [checked the journal](proofs/expedition-pledge-S4n6Cp9O/journal.webp). Reproduce with node client/e2e/expedition-council.mjs 21107 rook --keyboard.

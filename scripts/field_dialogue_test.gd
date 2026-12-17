@@ -66,7 +66,7 @@ func _run() -> void:
 	root.add_child(panel)
 	panel.ordered.connect(func(id): actions.append(id))
 	var card := {
-		"hero_id":"kest", "name":"Scout Yara", "place":"The High Pines",
+		"dismiss":"pledge:kest:decline", "hero_id":"kest", "name":"Scout Yara", "place":"The High Pines",
 		"clue":"A broken branch points north. A second trail turns toward the village. ".repeat(3),
 		"question":"How will the lost patrol find the way back?",
 		"response":"", "reward":"Rare material + local quest", "solved":false,
@@ -127,6 +127,7 @@ func _run() -> void:
 	panel.handle_escape()
 	card = card.duplicate(true)
 	check(panel._path("aid:kest:1") and not panel._path("aid:claim:kest"), "only route choices require confirmation")
+	card.erase("dismiss")
 	card.replies = [{"id":"aid:kest:1", "label":"Find the boat · Timber"}]
 	panel.refresh({"council":card})
 	panel.show_dialogue()

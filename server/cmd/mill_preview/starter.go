@@ -422,6 +422,7 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 			f.returnFromVisit()
 		}
 		if id == d.stepID(-2) {
+			f.openStoryChoice(id)
 			f.Progress.Message = d.Resident + "  •  " + d.Greeting
 		}
 		return
@@ -431,7 +432,7 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 		return
 	}
 	if id == d.stepID(-2) {
-		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		f.openStoryChoice(id)
 		f.Progress.Message = d.Resident
 		return
 	}
@@ -467,8 +468,7 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 		return
 	}
 	if i == 0 {
-		f.meeting = questMeeting{opening: d.ID}
-		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		f.openStoryChoice(id)
 		return
 	}
 	if q, ok := d.trial(i); ok {
@@ -476,7 +476,7 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 		return
 	}
 	if i == homecoming {
-		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		f.openStoryChoice(id)
 		f.Progress.Message = d.Steps[i][1]
 		return
 	}

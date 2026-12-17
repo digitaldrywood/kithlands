@@ -56,6 +56,7 @@ func compareTopics(a, b questTopic, level int, pinned string) int {
 
 type questMeeting struct {
 	storySite      string
+	residentReward string
 	fellow         string
 	landing        bool
 	contract       string
@@ -63,7 +64,6 @@ type questMeeting struct {
 	brushSite      string
 	brush          *brushPuzzle
 	puzzleHint     string
-	opening        string
 	host, selected string
 	paid           *councilCard
 }

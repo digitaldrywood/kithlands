@@ -142,12 +142,22 @@ func TestCouncilFixture(t *testing.T) {
 	}
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
-	if !f.storyAction("story:" + id) {
-		t.Fatal("invalid origin", id)
-	}
 	d := f.story(id)
-	f.Chapters[id] = councilVisit
-	f.warp(f.place(d.stepID(councilVisit)).point)
+	if os.Getenv("KITHLANDS_COUNCIL_VISIT") == "1" {
+		f = contractParty(t, id)
+		f.questItem("council:"+id, 1)
+		pulse(f, fieldCommand{Action: "story:visit:" + id})
+		if f.Visiting != id {
+			t.Fatal("cannot visit", id)
+		}
+		f.warp(f.place(d.stepID(-2)).point)
+	} else {
+		if !f.storyAction("story:" + id) {
+			t.Fatal("invalid origin", id)
+		}
+		f.Chapters[id] = councilVisit
+		f.warp(f.place(d.stepID(councilVisit)).point)
+	}
 	dir, err := os.MkdirTemp(filepath.Dir(path), ".council-")
 	if err != nil {
 		t.Fatal(err)
