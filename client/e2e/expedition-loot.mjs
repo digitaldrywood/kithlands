@@ -274,11 +274,23 @@ try {
       wolf.items[0].name,
     ]);
     await shot("receipt");
+    if (process.argv.includes("--consecutive")) {
+      const [both] = await Promise.all([
+        frame((f) => !f.loot?.length && f.loot_receipt?.length),
+        page.keyboard.press("y"),
+      ]);
+      assert.equal(both.gold, one.gold + bat.gold);
+      assert.deepEqual(both.loot_receipt, ["+" + bat.gold + " gold"]);
+      await shot("combined");
+    }
     await page.waitForTimeout(2700);
     await shot("cleared");
-    const still = await frame((f) => f.loot?.length === 1);
+    const consecutive = process.argv.includes("--consecutive");
+    const still = await frame(
+      (f) => (f.loot?.length ?? 0) === (consecutive ? 0 : 1),
+    );
     assert(!still.loot_receipt);
-    assert.equal(still.gold, one.gold);
+    assert.equal(still.gold, one.gold + (consecutive ? bat.gold : 0));
     assert.deepEqual(errors, []);
     console.log("PASS · One click collected only the selected drop.");
   } else if (process.argv.includes("--quick")) {

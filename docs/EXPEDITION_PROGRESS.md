@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Consecutive pickups
+
+[The wolf and bat receipts](proofs/expedition-pickups-shJ7znhf/README.md) now share the panel when looted in quick succession. Gold keeps the previous item available for inspection. Full pages advance on schedule. The Go loot suite, headless HUD test, 46 packed scenes and Chrome selection test passed.
+
 ## December 16 · Speaker reactions
 
 [Five speakers in Chrome](proofs/expedition-speaker-nJqTUBaI/README.md) relax their work expression when addressed and nod when a council choice resolves. Still portraits remain fixed. The headless dialogue test and all 46 packed scenes passed. Fenn confirmed Dewheart in Chrome. Native visual review remains open.

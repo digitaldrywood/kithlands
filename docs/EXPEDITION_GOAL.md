@@ -480,7 +480,7 @@ Develop:
 - [x] Equipment tooltips
 - [x] [Preview the remaining loot and recover a champion’s pouch after automatic travel](proofs/expedition-aidline-9rRsU4JI/README.md). Keep manual pickup as the default and remember Auto-loot per adventure.
 - [x] [Loot a glowing fallen enemy](proofs/expedition-fallen-SX2uFAaF/README.md) with a pouch fallback for respawn, travel and older saves.
-- [x] Require selection even with Auto-loot on. [Click a corpse or pouch](proofs/expedition-click-oljAbAzB/README.md) to collect that drop and briefly list the items and gold. Walking past, killing and toggling Auto-loot leave all drops untouched.
+- [x] Require selection even with Auto-loot on. [Click a corpse or pouch](proofs/expedition-click-oljAbAzB/README.md) to collect that drop and briefly list the items and gold. Walking past, killing and toggling Auto-loot leave all drops untouched. [Consecutive pickups](proofs/expedition-pickups-shJ7znhf/README.md) keep the earlier items visible.
 - [x] [Enemy loot inspection, partial pickup and optional Auto-loot](proofs/expedition-loot-vDg2eOYN/README.md) · [Proximity and visible remaining contents](proofs/expedition-loot-kZsY9G/README.md) · [Gold pickup indicator](proofs/expedition-coins-L1RA5Vpg/README.md)
 - [x] [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md) with Y or Next, including partial pickup and overlapping drops.
 - [x] Inventory sorting and filtering

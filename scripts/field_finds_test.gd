@@ -103,9 +103,35 @@ func _run() -> void:
 	coins.gold += 4
 	hud._gain(coins)
 	check(hud.gold_gain == 10 and hud.find_id == "stack", "combine pickups without losing item")
+	hud.info = base
+	reward.loot_receipt = ["+6 gold", "First ×3"]
+	hud._gain(reward)
+	hud.info = reward
+	coins.loot_receipt = ["+4 gold"]
+	hud._gain(coins)
+	check(hud.receipt_lines == PackedStringArray(["+6 gold", "First ×3", "+4 gold"]), "lost first pickup")
+	check(hud.find_id == "stack", "gold hid item inspection")
+	hud.info = coins
+	coins = coins.duplicate(true)
+	coins.loot_receipt = ["Fourth", "Fifth"]
+	hud._gain(coins)
+	check(is_equal_approx(hud.reward_duration, 5.6), "second page missing")
+	hud.reward_left = 3.1
+	coins.loot_receipt = ["Sixth"]
+	hud._gain(coins)
+	check(is_equal_approx(hud.reward_left, 3.1), "new loot stalled a full page")
+	hud.reward_left = 2.3
+	coins.loot_receipt = ["Seventh"]
+	hud._gain(coins)
+	check(hud.receipt_lines == PackedStringArray(["Fifth", "Sixth", "Seventh"]), "replayed read page")
+	hud.reward_left = 0.
+	hud._gain(coins)
+	check(hud.receipt_lines == PackedStringArray(["Seventh"]), "expired pickup returned")
+	coins.erase("loot_receipt")
 	coins.world = {}
 	hud._gain(coins)
 	check(hud.gold_left == 0, "no receipt on load")
+	check(hud.reward_left <= 0., "previous company loot still visible")
 	hud.info = {}
 	hud.queue_free()
 	bag.queue_free()
