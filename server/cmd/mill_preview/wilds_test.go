@@ -294,10 +294,23 @@ func TestWildSecrets(t *testing.T) {
 		f.warp(f.place(s.Clue).point)
 		f.wildSite(f.place(s.Clue))
 		f.warp(site.point)
-		f.wildSite(site)
-		f.wildSite(site)
-		if len(f.Equipment) == 0 || !slices.Equal(f.lootReceipt, []string{f.fitted(f.Equipment[len(f.Equipment)-1]).Name, f.material(s.Item).Name + " ×2"}) {
-			t.Fatal("cache receipt", key, f.lootReceipt)
+		f.Foes[0].Chasing = true
+		f.pending = key
+		f.interact()
+		if len(f.lootReceipt) != 0 || f.Marks["cache:"+key] != 0 || f.Progress.Message != "Leave combat to interact." {
+			t.Fatal("cache during combat", key, f.lootReceipt, f.Progress.Message)
+		}
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			e.HP, e.Respawn, e.Chasing = 0, 30, false
+		}
+		open := fieldCommand{Action: "use:" + key}
+		claimed := pulse(f, open)
+		if len(f.Equipment) == 0 || !slices.Equal(claimed.LootReceipt, []string{f.fitted(f.Equipment[len(f.Equipment)-1]).Name, f.material(s.Item).Name + " ×2"}) {
+			t.Fatal("cache receipt", key, claimed.LootReceipt, f.Progress.Message)
+		}
+		if repeat := pulse(f, open); len(repeat.LootReceipt) != 0 {
+			t.Fatal("repeated cache receipt", key, repeat.LootReceipt)
 		}
 		if f.Serial != serial+1 || f.count(s.Item) != prior+2 {
 			t.Fatal("wrong cache reward", key)
