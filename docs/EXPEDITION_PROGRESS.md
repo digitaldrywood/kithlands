@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Hearing an incoming shot
+
+The bowstring used to sound at the recipient when the arrow landed. Now the bowstring plays at release, and each arrow makes a shorter impact at its destination. Sling stones, acid and tide shots use pitched leather, splash and breaker sounds at their sources. The mixer reserves four of twelve voices for higher priority sounds by skipping new release cues when eight voices are busy. This change leaves server damage timing alone.
+
+Run godot --headless --audio-driver Dummy --path godot --script "$PWD/scripts/field_audio_mix_test.gd" for the [channel measurements](proofs/expedition-stereo-aUbMxg93/channels.csv). Each shot travels between points five meters to the left and right of the listener and one meter ahead. Negative side means left. The first 270 ms of each release produced about 2.95 times as much energy on the shooter’s side as on the opposite side. The second window includes the impact and any remaining release tail. A simultaneous ricochet checks for one bowstring and separate impact players four meters to either side. The flight test separately covers moving targets, warps and disappearing targets.
+
+Chrome exchanged arrows and stones at 5.4 meters and repeated the opening shot after a retry in node client/e2e/expedition-party-battle.mjs 21204 --lane --headless. Before the ricochet adjustment, node client/e2e/expedition-party.mjs 21203 --audio verified the channel switches, field mute and restored output. Stereo measurements come from Godot’s mixer, not the browser.
+
 ## December 17 · Room at the bridle
 
 In [Elin’s conversation](proofs/expedition-bridle-JvyNCTst/elin.webp), the old pose is on the left. On the right the bay stops at an angle and turns its head slightly toward Elin while Alden looks at her. The mount takes the shorter turn and keeps that side until the conversation ends. The angle tapers off between 1.7 and 2.65 meters. Run node client/e2e/expedition-council.mjs 21202 alden --mounted --keyboard after building on port 21202 to check speaking, dismissing and accepting a quest in Chrome.

@@ -113,12 +113,53 @@ func _jumps(fx: Feedback) -> void:
 	await create_timer(.5).timeout
 
 
+func _shots(fx: Feedback) -> void:
+	var capture: AudioEffectCapture = captures.Effects
+	var cues := {"arrow": "bow", "stone": "strap", "acid": "splash", "tide": "breaker"}
+	for kind in cues:
+		for side in [-1., 1.]:
+			var origin := Vector3(side * 5., 1., -1.)
+			var target := Vector3(-origin.x, 1., -1.)
+			var hit := {"actor": "test", "projectile": kind, "kind": "attack" if kind == "arrow" else "hit", "amount": 3}
+			var contact := fx.impact.bind(hit, Vector2(target.x, target.z), Vector2(origin.x, origin.z), true)
+			capture.clear_buffer()
+			fx.spell(origin, target, Color.WHITE, false, false, contact, null, kind, kind != "arrow")
+			var voice := fx.get_child(-2) as AudioStreamPlayer3D
+			_check(voice and voice.global_position == origin and voice.stream == fx.sounds[cues[kind]], kind + " release")
+			await create_timer(.27).timeout
+			var energy := Vector2.ZERO
+			for sample in capture.get_buffer(capture.get_frames_available()):
+				energy += sample * sample
+			print("%s from %d energy %s" % [kind, side, energy])
+			_check((energy.x if side < 0 else energy.y) > 1.5 * maxf(.001, energy.y if side < 0 else energy.x), kind + " direction")
+			await create_timer(.15).timeout
+			var impact := fx.get_child(-1) as AudioStreamPlayer3D
+			_check(impact and impact.global_position == target and impact.stream == fx.sounds.hit, kind + " impact")
+			await _listen(kind + " landing", "Effects", .44)
+			await _released(fx, kind)
+	var origin := Vector3(0., 1., -2.)
+	var volley := {"actor": "test", "projectile": "arrow", "kind": "spark", "amount": 5}
+	for side in [-1., 1.]:
+		var at := Vector2(side * 4., -2.)
+		var contact := fx.impact.bind(volley, at, Vector2(0., -2.), true)
+		fx.spell(origin, Vector3(at.x, 1., at.y), Color.WHITE, false, false, contact, null, "arrow")
+	_check(fx.voices == 1, "ricochet doubled the bowstring")
+	await create_timer(.27).timeout
+	var contacts := []
+	for player in fx.get_children():
+		if player is AudioStreamPlayer3D and player.stream == fx.sounds.hit:
+			contacts.append(player.global_position.x)
+	_check(contacts.size() == 2 and -4. in contacts and 4. in contacts, "missing ricochet contact")
+	await _released(fx, "ricochet")
+
+
 func _signatures(fx: Feedback) -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	fx.listener = AudioListener3D.new()
 	fx.add_child(fx.listener)
 	fx.listener.make_current()
+	await _shots(fx)
 	await _jumps(fx)
 	var caster := Vector3(2, 0, -3)
 	fx.play_signature("spring", caster)

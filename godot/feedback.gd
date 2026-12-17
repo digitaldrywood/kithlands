@@ -91,6 +91,12 @@ const VOICES := {
 }
 # A single view-facing strip. UV.x travels from the tail to the bright head.
 const SHOT := preload("res://basic_shot.gdshader")
+const SHOT_RELEASE := {
+	"arrow": ["bow", 1.0],
+	"stone": ["strap", 1.23],
+	"acid": ["splash", 1.65],
+	"tide": ["breaker", 1.42],
+}
 # Tint, silhouette and arc height. The event supplies the visual identity.
 const SHOTS := {
 	"arrow": [Color("87ffdc"), 1, .26],
@@ -484,7 +490,9 @@ func signal_station(
 				play_effect(key, Vector2.INF, -4., [1., 1.18921, 1.49831][i])
 
 
-func play_effect(id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.) -> void:
+func play_effect(
+	id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0., independent := false
+) -> void:
 	if _closing or muted or voices >= 12:
 		return
 	# Sol's distant chimes and a puzzle confirmation use the same sample.
@@ -503,7 +511,7 @@ func play_effect(id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.) -
 		cooldown += str(fixed_pitch)
 	var now := Time.get_ticks_msec()
 	var interval := 55 if id in ["hoof", "hooves", "pad", "pads"] else 110
-	if now - int(last_play.get(cooldown, -500)) < interval:
+	if not independent and now - int(last_play.get(cooldown, -500)) < interval:
 		return
 	last_play[cooldown] = now
 	if not sounds.has(id):
@@ -594,7 +602,10 @@ func play_signature(id: String, world_position: Vector3) -> void:
 		play_effect(id, Vector2(world_position.x, world_position.z), 0., 1.)
 
 
-func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF) -> void:
+func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF, launched := false) -> void:
+	if launched and hit.get("projectile", "") == "arrow":
+		play_effect("hit", at, -3., 1.28, true)
+		return
 	var origin: String = calls.get(hit.get("actor", ""), "")
 	var cue_id := "spark"
 	if hit.amount < 0:
@@ -731,6 +742,9 @@ func spell(
 	paint.shader = SHOT if projectile else _trail_program
 	var lift := 0.82 if healing else .04 if melee else 0.22
 	if projectile:
+		if listener and arrival.is_valid() and SHOT_RELEASE.has(projectile) and _travel_audible():
+			var release: Array = SHOT_RELEASE[projectile]
+			play_effect(release[0], Vector2(origin.x, origin.z), -2. if projectile == "arrow" else -5., release[1])
 		var shot: Array = SHOTS.get(projectile, [tint, 0, .28])
 		tint = shot[0]
 		lift = .08 if quiet else shot[2]

@@ -799,6 +799,7 @@ Include:
 - [x] Footsteps appropriate to terrain · [Ankle and tail timing](proofs/expedition-turn-GiQJiIiw/README.md)
 - [x] Equipment movement
 - [x] Combat impacts
+- [x] [Separate the sound of the shooter from the impact](EXPEDITION_PROGRESS.md#december-17--hearing-an-incoming-shot) for arrows, stones, acid and tide shots. Test both stereo directions and two simultaneous ricochet contacts.
 - [x] Spell effects
 - [x] Creature sounds
 - [x] Gathering and crafting sounds

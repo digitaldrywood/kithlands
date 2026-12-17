@@ -1379,7 +1379,8 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 		feedback.impact(
 			hit,
 			Vector2(target.position.x, target.position.z),
-			Vector2(source.position.x, source.position.z) if is_instance_valid(source) else Vector2.INF
+			Vector2(source.position.x, source.position.z) if is_instance_valid(source) else Vector2.INF,
+			launched
 		)
 	impacts.impact(self, hit, target, tint)
 
