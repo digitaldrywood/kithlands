@@ -5,6 +5,7 @@ const Circle := preload("res://street_circle.gd")
 const Pose = preload("res://pose.gd")
 const SHADOW = preload("res://contact.gdshader")
 const FOREARM := Vector3(.036, -.323, .132)
+const GUIDE_CATCHUP_SPEED := 6.5
 const COURIER_RAMP := .28
 const COURIER_BRAKE := .26
 const SIZE := {
@@ -1004,7 +1005,7 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 			return true
 	if not guide or not entry.has("stride"):
 		_release_stance(entry)
-		for key in ["turn_angle", "pivot", "start_yaw", "reversal", "last_report", "velocity", "rate", "stride", "settle", "destination"]:
+		for key in ["turn_angle", "pivot", "start_yaw", "reversal", "last_report", "report_age", "velocity", "rate", "stride", "settle", "destination"]:
 			entry.erase(key)
 		for leg in entry.get("legs", []):
 			leg.thigh.rotation = Vector3.ZERO
@@ -1051,8 +1052,13 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	var relocated := change.length_squared() >= 9.
 	if escorting:
 		var reported_position := Vector2(at.x, at.z)
+		var age := minf(1., float(entry.get("report_age", 0.)) + dt)
 		if entry.has("last_report"):
-			relocated = relocated and reported_position.distance_squared_to(entry.last_report) >= 9.
+			var displacement := reported_position.distance_to(entry.last_report)
+			relocated = relocated and displacement >= maxf(3., GUIDE_CATCHUP_SPEED * age)
+			if displacement > 0.:
+				age = 0.
+		entry.report_age = age
 		entry.last_report = reported_position
 	if relocated:
 		for leg in entry.get("legs", []):

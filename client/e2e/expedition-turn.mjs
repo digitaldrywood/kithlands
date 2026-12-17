@@ -200,6 +200,7 @@ for (const [hero, skill] of returning
       if (process.argv.includes("--escort")) {
         const start = accepted.fellow.guide;
         if (process.argv.includes("--delayed")) {
+          const gap = process.argv.includes("--long-gap") ? 10 : 5;
           let last = -Infinity;
           let report = -1;
           const samples = new Set();
@@ -207,8 +208,8 @@ for (const [hero, skill] of returning
             const response = await route.fetch();
             const state = await response.json();
             const now = performance.now();
-            if (now - last >= (report === 10 ? 500 : 90)) {
-              report = report === 10 ? 15 : Math.min(report + 1, 25);
+            if (now - last >= (report === 10 ? gap * 100 : 90)) {
+              report = report === 10 ? 10 + gap : Math.min(report + 1, 25);
               last = now;
             }
             const guide = state.fellow.guide;
@@ -219,7 +220,7 @@ for (const [hero, skill] of returning
           });
           await position();
           while (!samples.has(10)) await position();
-          await page.waitForTimeout(300);
+          await page.waitForTimeout(gap * 100 - 200);
           for (let n = 0; n < 15; n++) {
             await page.screenshot({ path: join(dir, "delay" + n + ".png") });
             await page.waitForTimeout(50);
@@ -228,7 +229,7 @@ for (const [hero, skill] of returning
           await shot("settled");
           await page.unrouteAll({ behavior: "wait" });
           console.log(hero, "guide reports", [...samples]);
-          assert(samples.has(10) && samples.has(15) && samples.has(25));
+          assert(samples.has(10) && samples.has(10 + gap) && samples.has(25));
           assert.deepEqual(errors, []);
           continue;
         }

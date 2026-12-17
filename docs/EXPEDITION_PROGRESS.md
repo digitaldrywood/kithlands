@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Longer gaps between guide positions
+
+A guide can cover more than three meters while the client waits for an update. The renderer now considers how long the position held before deciding whether to relocate the guide. In a one-second gap at 60 Hz the Vale guide previously [snapped 4.85 m in one frame](proofs/expedition-guide-gap-C5PLnCeB/before.txt). The guide now turns and runs back at up to 6.06 m/s.
+
+Headless Godot ran `scripts/field_civic_test.gd` with [135 reversals](proofs/expedition-guide-gap-C5PLnCeB/after.txt) across nine lineages at 30, 60 and 120 Hz. The existing 100, 300 and 500 ms gaps still allow one second to settle. The new 800 and 1,000 ms cases allow 1.5 seconds after the target stops. All finished within 4 mm. Peak separation reached 6.69 m during the longest delay. A separate 9 m relocation still took effect immediately.
+
+Headless Chrome ran `node client/e2e/expedition-turn.mjs 21231 --guide --escort --delayed --long-gap` and the same route on 21229. The [Vale courier](proofs/expedition-guide-gap-C5PLnCeB/alden.webp) and [reef swimmer](proofs/expedition-guide-gap-C5PLnCeB/fenn.webp) show the earlier build above the new one. The test holds the guide’s position in game responses for a second. Frame timing varies between captures. Native visual review is still open.
+
 ## December 17 · Returning to a saved hero
 
 When slot one has a hero and Chrome downloads the engine, the browser starts loading shared scenery after both core files finish. Godot consumes the same response and checks the archive digest. The request starts around 7.7 seconds instead of 12 seconds on the connection below. No archive request appeared on warm reload. A cold engine download is a hint and can occur even if the player still has the scenery on disk.

@@ -459,7 +459,8 @@ func _escort_reversal(id: String, hz: int, interval: int) -> void:
 	var rate := 0.
 	var dt := 1. / hz
 	var report_frames := int(hz / 10.)
-	for frame in 4 * hz:
+	var frames := 4 * hz + (hz / 2 if interval > 5 else 0)
+	for frame in frames:
 		var t := frame * dt
 		if frame % report_frames == 0 and (frame <= hz or frame >= hz + interval * report_frames):
 			target.z = (1. - absf(minf(t, 3.) - 1.)) * 4.85
@@ -476,7 +477,7 @@ func _escort_reversal(id: String, hz: int, interval: int) -> void:
 	print(label)
 	check(reverse < .05 and speed < 6.5 and lag < 2.6 + (interval - 1) * .485 and rate < 7. and absf(rig.position.z - target.z) < .005, label)
 	target.x += 9.
-	residents._escort(person, Vector3.ZERO, 4., dt)
+	residents._escort(person, Vector3.ZERO, frames * dt, dt)
 	check(absf(rig.position.x - target.x) < .001 and person.velocity == Vector3.ZERO, id + " missed a relocation")
 	residents.fellow._guide = {}
 
@@ -1021,7 +1022,7 @@ func _run() -> void:
 		return
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for hz in [30, 60, 120]:
-			for interval in [1, 3, 5]:
+			for interval in [1, 3, 5, 8, 10]:
 				_escort_reversal(id, hz, interval)
 			_escort_route(id, hz)
 			_instructor_route(id, hz)
