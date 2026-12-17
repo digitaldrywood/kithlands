@@ -445,7 +445,7 @@ func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 		check(leg.correction == Transform3D.IDENTITY and leg.thigh.rotation.y == 0., id + " retained twist")
 
 
-func _escort_reversal(id: String, hz: int) -> void:
+func _escort_reversal(id: String, hz: int, interval: int) -> void:
 	residents._person(id, Vector3.ZERO, 1, "Trader")
 	var person: Dictionary = residents.locals.back()
 	person.guide = "route"
@@ -458,9 +458,10 @@ func _escort_reversal(id: String, hz: int) -> void:
 	var lag := 0.
 	var rate := 0.
 	var dt := 1. / hz
+	var report_frames := int(hz / 10.)
 	for frame in 4 * hz:
 		var t := frame * dt
-		if frame % (hz / 10) == 0:
+		if frame % report_frames == 0 and (frame <= hz or frame >= hz + interval * report_frames):
 			target.z = (1. - absf(minf(t, 3.) - 1.)) * 4.85
 		var previous := rig.position
 		var yaw := rig.rotation.y
@@ -471,9 +472,12 @@ func _escort_reversal(id: String, hz: int) -> void:
 		speed = maxf(speed, step.length() * hz)
 		rate = maxf(rate, absf(angle_difference(yaw, rig.rotation.y)) * hz)
 		lag = maxf(lag, absf(target.z - rig.position.z))
-	var label := "%s reversal %d Hz backward %.3f m speed %.3f lag %.3f yaw %.3f" % [id, hz, reverse, speed, lag, rate]
+	var label := "%s reversal %d Hz %d ms backward %.3f m speed %.3f lag %.3f yaw %.3f final %.4f" % [id, hz, interval * 100, reverse, speed, lag, rate, absf(rig.position.z - target.z)]
 	print(label)
-	check(reverse < .05 and speed < 6.5 and lag < 2.6 and rate < 7. and absf(rig.position.z - target.z) < .005, label)
+	check(reverse < .05 and speed < 6.5 and lag < 2.6 + (interval - 1) * .485 and rate < 7. and absf(rig.position.z - target.z) < .005, label)
+	target.x += 9.
+	residents._escort(person, Vector3.ZERO, 4., dt)
+	check(absf(rig.position.x - target.x) < .001 and person.velocity == Vector3.ZERO, id + " missed a relocation")
 	residents.fellow._guide = {}
 
 
@@ -1017,7 +1021,8 @@ func _run() -> void:
 		return
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for hz in [30, 60, 120]:
-			_escort_reversal(id, hz)
+			for interval in [1, 3, 5]:
+				_escort_reversal(id, hz, interval)
 			_escort_route(id, hz)
 			_instructor_route(id, hz)
 			_instructor_return(id, hz)

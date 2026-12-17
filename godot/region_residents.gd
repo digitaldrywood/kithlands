@@ -1004,7 +1004,7 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 			return true
 	if not guide or not entry.has("stride"):
 		_release_stance(entry)
-		for key in ["turn_angle", "pivot", "start_yaw", "reversal", "velocity", "rate", "stride", "settle", "destination"]:
+		for key in ["turn_angle", "pivot", "start_yaw", "reversal", "last_report", "velocity", "rate", "stride", "settle", "destination"]:
 			entry.erase(key)
 		for leg in entry.get("legs", []):
 			leg.thigh.rotation = Vector3.ZERO
@@ -1048,7 +1048,13 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	var rig: Node3D = entry.rig
 	var change := at - rig.position
 	var velocity: Vector3 = entry.get("velocity", Vector3.ZERO)
-	if change.length_squared() >= 9.:
+	var relocated := change.length_squared() >= 9.
+	if escorting:
+		var reported_position := Vector2(at.x, at.z)
+		if entry.has("last_report"):
+			relocated = relocated and reported_position.distance_squared_to(entry.last_report) >= 9.
+		entry.last_report = reported_position
+	if relocated:
 		for leg in entry.get("legs", []):
 			leg.planted = Vector3.INF
 		entry.erase("settle")
@@ -1061,7 +1067,7 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	var previous_speed := velocity.length()
 	var response := 12. if escorting else 17.
 	var decay := exp(-response * dt)
-	var pursuit := change.limit_length(1.) if escorting else change
+	var pursuit := change.limit_length(1.06) if escorting else change
 	var drive := velocity - pursuit * response
 	var step := pursuit * (1. - decay) + drive * dt * decay
 	velocity = (velocity - drive * (response * dt)) * decay

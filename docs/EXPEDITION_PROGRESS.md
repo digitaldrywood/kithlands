@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Delayed guide updates
+
+With a 300 ms gap just after a reversal, the old guide [jumped 3.23 m in one frame at 60 Hz](proofs/expedition-delay-clePCpKr/before.txt). The first column in that trace counts 100 ms intervals. The renderer now distinguishes a large change between server positions from a guide catching up after a turn.
+
+Headless Godot ran scripts/field_civic_test.gd with [81 reversals](proofs/expedition-delay-clePCpKr/routes.txt) covering all nine guides at 30, 60 and 120 Hz and gaps of 100, 300 and 500 ms. Peak speed stayed below 6.21 m/s with zero backward travel. Every route finished within 4 mm of its target and honored a separate 9 m relocation. During a half-second gap the guide can temporarily trail by 4.26 m. A single server displacement of 3 m or more can still trigger relocation.
+
+Headless Chrome ran `node client/e2e/expedition-turn.mjs 21224 --guide --escort --delayed` and repeated the same test on build 21223. The test injects guide coordinates into live responses after accepting an escort and holds one position for at least half a second. Compare [the courier](proofs/expedition-delay-clePCpKr/alden.webp) and [the swimmer](proofs/expedition-delay-clePCpKr/fenn.webp). Each image shows two rows before and two rows after. Frame spacing varies, so timing measurements come from the Godot test.
+
 ## December 17 · Escort reversals
 
 Headless Godot ran scripts/field_civic_test.gd. Nine guides at 30, 60 and 120 Hz chased a target moving at 4.85 m/s with position reports every 100 ms. On a sudden reversal, [backward travel of 0.780 to 0.831 m](proofs/expedition-escort-turn-ojLWq7mQ/before.txt) fell to [zero at all three rates](proofs/expedition-escort-turn-ojLWq7mQ/after.txt). The guide pauses to pivot, increasing peak separation from 1.016 m to 2.405 m. All 27 reached the final position within 5 mm. The longest separation still needs review under delayed network updates.

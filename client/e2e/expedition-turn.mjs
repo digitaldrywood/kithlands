@@ -199,6 +199,39 @@ for (const [hero, skill] of returning
       assert(accepted.fellow.active);
       if (process.argv.includes("--escort")) {
         const start = accepted.fellow.guide;
+        if (process.argv.includes("--delayed")) {
+          let last = -Infinity;
+          let report = -1;
+          const samples = new Set();
+          await page.route("**/step?*", async (route) => {
+            const response = await route.fetch();
+            const state = await response.json();
+            const now = performance.now();
+            if (now - last >= (report === 10 ? 500 : 90)) {
+              report = report === 10 ? 15 : Math.min(report + 1, 25);
+              last = now;
+            }
+            const guide = state.fellow.guide;
+            guide.x = start.x + (5 - Math.abs(report - 10)) * 0.485;
+            guide.z = start.z;
+            samples.add(report);
+            await route.fulfill({ response, json: state });
+          });
+          await position();
+          while (!samples.has(10)) await position();
+          await page.waitForTimeout(300);
+          for (let n = 0; n < 15; n++) {
+            await page.screenshot({ path: join(dir, "delay" + n + ".png") });
+            await page.waitForTimeout(50);
+          }
+          while (!samples.has(25)) await position();
+          await shot("settled");
+          await page.unrouteAll({ behavior: "wait" });
+          console.log(hero, "guide reports", [...samples]);
+          assert(samples.has(10) && samples.has(15) && samples.has(25));
+          assert.deepEqual(errors, []);
+          continue;
+        }
         const reverse = process.argv.includes("--reverse");
         if (reverse || process.argv.includes("--bend")) {
           const points = [start];
