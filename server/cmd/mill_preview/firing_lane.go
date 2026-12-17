@@ -102,16 +102,22 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 	// If a wall cuts off both rows, fan out on the leader's side of
 	// the foe before settling for a shorter shot. Each pair is a unit
 	// direction (back, side), so both wings keep the same attack radius.
-	for _, radius := range [...]float64{depth, 4.5} {
-		for _, arc := range [...]point{{.8, .6}, {.6, .8}, {.28, .96}, {0, 1}} {
-			center := e.add(back.mul(radius * arc.X))
-			offset := side.mul(radius * arc.Z)
-			for _, p := range [...]point{center.add(offset), center.sub(offset)} {
-				if clear(p) {
-					return p
+	for {
+		for _, radius := range [...]float64{depth, 4.5} {
+			for _, arc := range [...]point{{.8, .6}, {.6, .8}, {.28, .96}, {0, 1}} {
+				center := e.add(back.mul(radius * arc.X))
+				offset := side.mul(radius * arc.Z)
+				for _, p := range [...]point{center.add(offset), center.sub(offset)} {
+					if clear(p) {
+						return p
+					}
 				}
 			}
 		}
+		if gap <= 1.35 {
+			break
+		}
+		gap = 1.35
 	}
 	for _, d := range [...]float64{depth - 1.8, 3.5, 2.65} {
 		if p, ok := row(d); ok {
