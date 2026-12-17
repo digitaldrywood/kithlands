@@ -72,6 +72,14 @@ static func host(camera: Camera3D, residents: Array, mouse: Vector2, touch: bool
 	return chosen
 
 
+static func workbench(camera: Camera3D, mouse: Vector2, origin: Vector3, touch: bool) -> bool:
+	var bounds := AABB(Vector3(-1., 0., -.57), Vector3(2., 2.33, 1.11))
+	if touch:
+		bounds = bounds.grow(.12)
+	var start := camera.project_ray_origin(mouse) - origin
+	return bounds.intersects_ray(start, camera.project_ray_normal(mouse)) != null
+
+
 static func dial(camera: Camera3D, mouse: Vector2, origin: Vector3, tree: String, lit: bool, touch: bool) -> float:
 	var prism := origin + Vector3(0., 0., -.36)
 	var best := _gap(camera, mouse, prism, prism + Vector3.UP * (2.2 if lit else 1.32), .24, touch)

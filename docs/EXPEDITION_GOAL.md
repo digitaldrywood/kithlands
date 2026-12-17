@@ -695,6 +695,7 @@ Implement:
 - [x] Selling and buying
 - [x] Resource storage · [Stack count and total value](proofs/expedition-stacks-1OCOLe/README.md) · [Shared stacks and saved trade shelves](proofs/expedition-shelves-OGXRl91V/README.md)
 - [x] Farming plots
+- [x] [Tend the camp plot with F](proofs/expedition-workbench-QVLRtWJQ/harvest.webp), click the workbench model and [equip the first woven upgrade](proofs/expedition-workbench-QVLRtWJQ/worn.webp) without automatic travel from the map.
 - [x] Guide players by [nearby landmarks](proofs/expedition-garden-6OPtIfxr/plot-landmark.webp) and require a return to the soil for watering and harvest.
 - [x] Plant growth and harvesting · [Six species and apple save test](proofs/expedition-croplight-RQENFIt1/README.md)
 

@@ -161,12 +161,16 @@ try {
     await click(860, 580);
     for (const n of [1, 2]) {
       if (n === 2) {
+        assert.equal((await step({ init: true })).nearby[0]?.id, "plot");
         await key("f");
-        await frame((f) => plot(f)?.id === "flax");
+        await frame(
+          (f) => plot(f)?.id === "flax" && f.nearby[0]?.id === "plot",
+        );
         await key("f");
       }
       await frame((f) => plot(f)?.watered);
       await frame((f) => plot(f)?.ripe && f.nearby[0]?.id === "plot", 65000);
+      if (n === 1) await shot("harvest");
       await key("f");
       await frame((f) => !plot(f));
       assert.equal(
@@ -178,6 +182,10 @@ try {
     await click(706, 183);
     await shot("stocked");
     await click(965, 580);
+    await shot("station-map");
+    await key("Escape");
+    await shot("workshop");
+    await click(475, 365);
     await frame((f) => f.station === "craft" && !f.path?.length);
     await shot("bench");
     await click(859, 580);

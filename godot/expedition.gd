@@ -723,6 +723,8 @@ func handle_click(event: InputEventMouseButton) -> void:
 			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
 				mouse
 			)
+		if id == "bench" and camp.is_visible_in_tree() and Pick.workbench(camera, mouse, camp.global_position, hud.touch):
+			distance = 0.
 		if sites[id].kind == "ferry" and region.ferry_hit(id, camera, mouse):
 			distance = 0.
 		if sites[id].get("prop") == "Sluice" and id in state.available and wilderness._sunwash:

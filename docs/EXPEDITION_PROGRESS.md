@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · From flax to wrist armor
+
+F offers watering or harvest ahead of Rest when both are in reach at Kingfisher Camp. Rest remains clickable. The standing point for crafting sits southwest of the [table](proofs/expedition-workbench-QVLRtWJQ/workshop.webp). Clicks on the table or awning now use the model’s position, while arrival and crafting still use the server’s standing point.
+
+Chrome passed node client/e2e/expedition-gather.mjs 21101 --craft on a new healer. The player learned Weaving, tracked herbs, grew two flax, [harvested](proofs/expedition-workbench-QVLRtWJQ/harvest.webp), checked the map, clicked the table, [made River bindings](proofs/expedition-workbench-QVLRtWJQ/bench.webp) and [equipped the result](proofs/expedition-workbench-QVLRtWJQ/worn.webp). TestGardenCampPrompt checks the order of nearby actions. Headless field_pick_test.gd checks the table and awning from three angles and misses outside the model.
+
+The prior gathering and pickup revision passed make test, make balance-sim and go vet ./cmd/mill_preview. The new camp changes have a separate run.
+
 ## December 17 · Changing a profession
 
 At a rest stop, Review release shows the active hero, lost access and skills still covered by another trade. Confirm release sits above the original button. Clicking the same spot again keeps the profession. Specialty links use the same review. Changing leaders cancels the quote, and the server rejects a release meant for another hero.

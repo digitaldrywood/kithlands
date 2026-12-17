@@ -5,6 +5,30 @@ import (
 	"testing"
 )
 
+func TestGardenCampPrompt(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	prompt := func(want string) {
+		t.Helper()
+		options := f.frame(false).Nearby
+		if len(options) < 2 || options[0].ID != want || (want == "plot" && options[1].ID != "camp") {
+			t.Fatalf("expected %s first, got %v", want, options)
+		}
+	}
+	prompt("camp")
+	pulse(f, fieldCommand{Action: "seed:flax"})
+	prompt("plot")
+	pulse(f, fieldCommand{Action: f.tendCommand("plot")})
+	prompt("camp")
+	f.Elapsed = f.Beds["plot"].Due
+	prompt("plot")
+	pulse(f, fieldCommand{Action: f.tendCommand("plot")})
+	prompt("camp")
+	if f.count("flax") != 1 {
+		t.Fatal("expected a single flax")
+	}
+}
+
 func TestFieldGarden(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil

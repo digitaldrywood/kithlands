@@ -797,6 +797,15 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		return cmp.Compare(f.anchor().dist(f.place(a.ID).point), f.anchor().dist(f.place(b.ID).point))
 	})
+	if len(frame.Nearby) > 1 && f.place(frame.Nearby[0].ID).Kind == "rest" && f.investigationAt(frame.Nearby[0].ID) == nil {
+		for i, option := range frame.Nearby {
+			if f.tendCommand(option.ID) != "" {
+				copy(frame.Nearby[1:i+1], frame.Nearby[:i])
+				frame.Nearby[0] = option
+				break
+			}
+		}
+	}
 	switch {
 	case frame.Combat:
 		frame.Objective = "Watch enemy casts • Guard or interrupt"

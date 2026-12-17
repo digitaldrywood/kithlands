@@ -114,6 +114,14 @@ func _test() -> void:
 		close.hostile = true
 	_test_supplies(camera)
 	_test_dials(camera)
+	var bench := Vector3(-6, 0, -1.65)
+	for angle: float in [0., 1.57, 3.14]:
+		camera.position = bench + Vector3(0, 5., 8.).rotated(Vector3.UP, angle)
+		camera.look_at(bench)
+		for spot in [Vector3(-.76, .9, .32), Vector3(.9, 2., .4)]:
+			assert(Pick.workbench(camera, camera.unproject_position(bench + spot), bench, false))
+		var away := camera.unproject_position(bench + camera.global_basis.x * 2.4)
+		assert(not Pick.workbench(camera, away, bench, true))
 	_test_host(camera)
 	print("Projected picking passed for desktop and touch across three camera angles")
 	quit()
