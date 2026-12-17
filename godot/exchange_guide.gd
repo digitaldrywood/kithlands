@@ -89,6 +89,8 @@ func starters(recipes: Array, state: Dictionary) -> Array:
 		return recipes
 	var simple := {}
 	for recipe in recipes:
+		if recipe.get("reserved"):
+			continue
 		var piece: Dictionary = gear.get(recipe.get("output"), {})
 		if not piece or not wearers.has(piece.fit) or recipe.level != 1:
 			continue
@@ -304,7 +306,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if not history.is_empty():
 		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
-	if gear.has(e.get("output")):
+	if not e.get("reserved") and gear.has(e.get("output")):
 		_gear_preview(bag, gear[e.output], lines)
 	if e.get("pattern"):
 		var learned := "Learned" if e.get("learned") else "Discover"
@@ -397,7 +399,9 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		bag._action("notebook/trade/" + e.profession, "Review trade")
 		return
 	var caption := "Call quarry" if e.get("quarry") else "Craft"
-	if e.get("provision"):
+	if e.get("reserved"):
+		caption = "Fill order"
+	elif e.get("provision"):
 		caption = "Pack meal"
 	if not e.can_make:
 		caption = "At station only" if e.get("stocked") else "Missing supplies"

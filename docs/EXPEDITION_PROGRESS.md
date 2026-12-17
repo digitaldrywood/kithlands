@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Orders at the workshop
+
+[The first blade goes to Linn](proofs/expedition-orders-uRPb02xT/README.md). Workshop orders now reserve cooked dishes, iron ink and equipment as well as potions. All eight orders still give trade practice. A meal meant for a villager no longer heals or strengthens the party. The trade preview, two field campaigns and the seed 2048 pilgrimage passed before changing automatic pickup. Full make test passed for the preceding potion change.
+
 ## December 16 · Set aside the medicine
 
 [Juniper Apothecary](proofs/expedition-bottles-RmFoZcB1/README.md) now sets aside potion batches as it credits orders. A pinned order gets priority and only surplus potions land in bags. The preview names each recipient. Changing priority invalidates the previous bulk confirmation. Existing credits still count and turn-in leaves personal supplies alone.

@@ -1931,13 +1931,74 @@ func TestCraftQuestDirections(t *testing.T) {
 					t.Fatal("expected the quest recipe at its station", got)
 				}
 				f.warp(f.place(q.To).point)
-				pulse(f, fieldCommand{Action: "make:" + r.ID})
+				f.Progress.HP[0], f.Mana[0] = 1, 1
+				gear, stock, meal := len(f.Equipment), f.count(r.Output), f.PackedMeal
+				training := f.tradeXP(r.Profession)
+				var preview fieldFrame
+				f.economyFrame(&preview)
+				if !slices.ContainsFunc(preview.Recipes, func(card fieldRecipe) bool {
+					return card.ID == r.ID && card.CanMake && card.Reserved &&
+						strings.HasPrefix(card.Description, "Next batch for "+q.Name) &&
+						!strings.Contains(card.Name, " · ") && !strings.Contains(card.Description, "Party gains")
+				}) {
+					t.Fatal("missing delivery preview", r.ID)
+				}
+				f.step(fieldCommand{Action: "make:" + r.ID}, f.last)
+				if f.progress(q) != batch+1 || f.tradeXP(r.Profession) <= training || !strings.Contains(f.Progress.Message, q.Name) {
+					t.Fatal("missing order credit or practice", f.Progress.Message)
+				}
+				if len(f.Equipment) != gear || f.count(r.Output) != stock || f.PackedMeal != meal || f.Buffs[r.Output] > f.Elapsed || f.Progress.HP[0] != 1 || f.Mana[0] != 1 {
+					t.Fatal("order also paid personal output", r.ID)
+				}
 			}
 			f.warp(f.place(q.NPC).point)
 			if got := row(); !got.Ready || got.Action != "quest:"+id || got.Recipe != "" || got.Supply != "" {
 				t.Fatal("expected local hand-in", got)
 			}
 		})
+	}
+}
+
+func TestInkOrderLot(t *testing.T) {
+	f := fresh(t)
+	index := slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == "bond_mira_3" })
+	if index < 0 {
+		t.Fatal("missing ink order")
+	}
+	q := f.memories[index]
+	f.unlock(q.Companion)
+	f.swap(q.Companion)
+	f.Chapters = map[string]int{q.Companion: len(f.story(q.Companion).Steps)}
+	f.questItem("done:"+memoryID(q.Companion, 0), 1)
+	f.questItem("done:"+q.After, 1)
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("could not accept ink order")
+	}
+	r, ok := f.questRecipe(q)
+	if !ok {
+		t.Fatal("missing ink recipe")
+	}
+	project := f.economy.Projects[r.Profession]
+	f.questItem("craft:"+project.Recipe.ID, 1)
+	for id, n := range r.Needs {
+		f.setCount(id, n*3)
+	}
+	f.warp(f.place(q.To).point)
+	stock, bonus := f.count(r.Output), f.count(project.Grant)
+	lot := f.recipeLot(r, q.To)
+	if lot == nil || !strings.Contains(lot.Detail, "2 for "+q.Name+"\n1 for your bags") {
+		t.Fatal("missing ink order split", lot)
+	}
+	f.commerce(lot.Command)
+	if f.progress(q) != 2 || f.count(r.Output) != stock+1 || f.count(project.Grant) != bonus+3 {
+		t.Fatal("ink split or project bonus changed", f.Progress.Message)
+	}
+	f = reloadOrders(t, f)
+	f.warp(f.place(q.NPC).point)
+	claimMemory(t, f, q, 0)
+	if !f.done(q.ID) || f.count(r.Output) != stock+1 {
+		t.Fatal("ink turn-in consumed personal supplies")
 	}
 }
 

@@ -1021,7 +1021,7 @@ func _update() -> void:
 		row.get_child(1).text = title
 		row.get_child(1).add_theme_color_override("font_color", color)
 		row.get_child(2).text = caption
-		if page == "craft" and category in [0, 1, 4] and notebook.gear.has(entry.get("output")):
+		if page == "craft" and category in [0, 1, 4] and not entry.get("reserved") and notebook.gear.has(entry.get("output")):
 			var piece: Dictionary = notebook.gear[entry.output]
 			var wearer: String = state.get("craft_wearers", {}).get(piece.fit, "")
 			if wearer:
@@ -1159,7 +1159,7 @@ func _art(e: Dictionary) -> Texture2D:
 		return _quest_icon(e)
 	if page == "craft" or (page in ["shop", "garden"] and category >= 3):
 		var fallback := ART.get(e.get("icon", ""), ART.gem) as Texture2D
-		if page == "craft" and notebook.gear.has(e.get("output")):
+		if page == "craft" and not e.get("reserved") and notebook.gear.has(e.get("output")):
 			var piece: Dictionary = notebook.gear[e.output]
 			if piece.slot == "main_hand":
 				for member in _array("party"):

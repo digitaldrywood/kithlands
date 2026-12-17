@@ -59,17 +59,17 @@ func (f *fieldSession) recipeLot(r fieldRecipe, bench string) *guildLot {
 	var reservations, summary, result string
 	if r.Output == "potion" {
 		yield = potionsPerBatch
-		reserved := 0
-		for _, a := range f.craftAllocations("craft:"+r.ID, n) {
-			amount := a.batches * yield
-			reserved += amount
-			reservations += fmt.Sprintf(":%s:%d", a.order.ID, amount)
-			summary += fmt.Sprintf("\n%d for %s", amount, a.order.Name)
-		}
-		if reserved > 0 {
-			summary += fmt.Sprintf("\n%d for your bags", n*yield-reserved)
-			result = fmt.Sprintf(" · %d set aside · %d for your bags", reserved, n*yield-reserved)
-		}
+	}
+	reserved := 0
+	for _, a := range f.craftAllocations("craft:"+r.ID, n) {
+		amount := a.batches * yield
+		reserved += amount
+		reservations += fmt.Sprintf(":%s:%d", a.order.ID, amount)
+		summary += fmt.Sprintf("\n%d for %s", amount, a.order.Name)
+	}
+	if reserved > 0 {
+		summary += fmt.Sprintf("\n%d for your bags", n*yield-reserved)
+		result = fmt.Sprintf(" · %d set aside · %d for your bags", reserved, n*yield-reserved)
 	}
 	var parts []string
 	var held []string

@@ -521,11 +521,8 @@ func (p *pilgrimage) vale() {
 	p.route("hearth", "make:broth", "warden", "quest:soup")
 	p.acceptQuest("smith")
 	p.acceptQuest("brew")
-	p.route("market", "buy:mint", "buy:sage", "buy:iron", "buy:iron", "smith", "make:oreblade")
-	if p.f.Trades["Blacksmithing"] == 0 || len(p.f.Equipment) == 0 {
-		p.fail("first smithing")
-	}
-	p.turn("equip:" + p.f.Equipment[len(p.f.Equipment)-1].ID)
+	p.route("market", "buy:mint", "buy:sage")
+	p.forgeStonecut(p.visit)
 	p.study("Alchemy", "Blacksmithing")
 	p.route("distillery", "make:brew", "well")
 	p.study("Leatherworking", "Blacksmithing")

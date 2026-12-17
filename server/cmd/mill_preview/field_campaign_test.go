@@ -709,6 +709,39 @@ func (c *campaign) report(label string) {
 	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
 }
 
+func (c *campaign) forgeStonecut(visit func(string)) {
+	c.t.Helper()
+	f := c.f
+	price, ok := f.ask(f.economy.Exchange.Markets["market"], "iron")
+	needed := max(0, 4-f.count("iron"))
+	if !ok || f.Gold < price*needed {
+		c.fail("cannot afford iron for Linn and the party")
+	}
+	for range needed {
+		c.turn("buy:iron")
+	}
+	visit("smith")
+	count := len(f.Equipment)
+	c.turn("make:oreblade")
+	if len(f.Equipment) != count || f.Marks["order:smith"] != 1 {
+		c.fail("first Stonecut edge should be set aside for Linn")
+	}
+	c.turn("make:oreblade")
+	if len(f.Equipment) != count+1 || f.Trades["Blacksmithing"] == 0 {
+		c.fail("expected one personal blade after two crafts")
+	}
+	blade := f.Equipment[count]
+	if blade.TemplateID != "stonecut" || blade.ID == "" || blade.Equipped {
+		c.fail("expected a new Stonecut edge in bags")
+	}
+	c.turn("equip:" + blade.ID)
+	if !slices.ContainsFunc(f.Equipment, func(item fieldItem) bool {
+		return item.ID == blade.ID && item.Equipped && item.OwnerID != "" && item.OwnerID == f.wearer(blade)
+	}) {
+		c.fail("party did not equip the newly forged Stonecut edge")
+	}
+}
+
 func TestFieldCampaign(t *testing.T)        { runFieldCampaign(t, false) }
 func TestFieldCampaignRelaxed(t *testing.T) { runFieldCampaign(t, true) }
 func runFieldCampaign(t *testing.T, relaxed bool) {
@@ -760,14 +793,7 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.visit("market")
 	c.turn("buy:mint")
 	c.turn("buy:sage")
-	c.turn("buy:iron")
-	c.turn("buy:iron")
-	c.visit("smith")
-	c.turn("make:oreblade")
-	if f.Trades["Blacksmithing"] == 0 {
-		c.fail("failed to forge")
-	}
-	c.turn("equip:" + f.Equipment[len(f.Equipment)-1].ID)
+	c.forgeStonecut(c.visit)
 	c.visit("distillery")
 	c.turn("make:brew")
 	c.visit("well")

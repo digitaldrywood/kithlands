@@ -180,6 +180,18 @@ func _recipe_preview(bag: Satchel) -> void:
 	bag.refresh(state)
 	bag.show_page("craft", "bench")
 	check(bag.selection == "craft/bind", "restore the chosen recipe at the station")
+	var order := starter.duplicate(true)
+	order.reserved = true
+	order.can_make = true
+	order.description = "Next batch for the weaver."
+	state.recipes = [first, harder, order]
+	bag.refresh(state)
+	check(bag.action.text == "Fill order" and bag.action_id == "make:bind", "order action")
+	check(order.description in bag.lore.text and "Alden" not in bag.lore.text, "order recipient")
+	check("Cloth Wrists" not in bag.lore.text and "+1 armor" not in bag.lore.text, "no personal gear for an order")
+	state.recipes = recipes
+	bag.refresh(state)
+	check("Cloth Wrists" in bag.lore.text and "Alden" in bag.lore.text, "personal preview after delivery")
 	state.erase("station")
 	state.erase("services")
 	state.nearby = [{"id": "shop", "label": "Trade"}]

@@ -56,6 +56,7 @@ type fieldRecipe struct {
 	Learned      bool           `json:"learned,omitempty"`
 	Source       string         `json:"source,omitempty"`
 	Technique    *techniqueView `json:"technique,omitempty"`
+	Reserved     bool           `json:"reserved,omitempty"`
 	Provision    bool           `json:"provision,omitempty"`
 	Full         bool           `json:"full,omitempty"`
 	Trophy       string         `json:"trophy,omitempty"`
@@ -386,7 +387,7 @@ func (f *fieldSession) tradeLevel(name string) int {
 	return 1 + f.tradeXP(name)/5
 }
 func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
-	return f.hasProfession(r.Profession) && f.knowsPattern(r) && (!r.Provision || f.PackedMeal == "") && (r.Quarry == "" || f.Hunting[r.Quarry] == 0) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
+	return f.hasProfession(r.Profession) && f.knowsPattern(r) && (!r.Provision || f.PackedMeal == "" || len(f.craftOrders("craft:"+r.ID)) > 0) && (r.Quarry == "" || f.Hunting[r.Quarry] == 0) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
 }
 func (f *fieldSession) stocked(r fieldRecipe) bool {
 	for id, n := range r.Needs {
@@ -509,6 +510,13 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		card.Choice = card.Choice && card.Learned
 		v.Professions = append(v.Professions, card)
 	}
+	next := map[string]*questDef{}
+	for _, q := range f.craftOrders("") {
+		id := strings.TrimPrefix(q.Event, "craft:")
+		if next[id] == nil {
+			next[id] = q
+		}
+	}
 	fitNotes := map[string]string{}
 	v.CraftWearers = map[string]string{}
 	for _, r := range f.economy.Recipes {
@@ -545,6 +553,18 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if r.CanMake {
 			r.Lot = f.recipeLot(r, station.ID)
 		}
+		if order := next[r.ID]; order != nil && f.hasProfession(r.Profession) {
+			r.Reserved = true
+			r.Full = false
+			r.fittedOutput = nil
+			r.Name, _, _ = strings.Cut(r.Name, " · ")
+			r.Description = "Next batch for " + order.Name + "."
+			if r.Output == "potion" {
+				r.Description += fmt.Sprintf(" All %d potions go to the order.", potionsPerBatch)
+			} else {
+				r.Description += " Craft again after filling orders to keep the result."
+			}
+		}
 		f.projectView(&r, station)
 		if piece := r.fittedOutput; piece != nil {
 			key := piece.craftFitKey()
@@ -571,11 +591,6 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		if r.Pattern {
 			r.Learned = f.knowsPattern(r)
-		}
-		if r.Output == "potion" && f.hasProfession(r.Profession) {
-			if orders := f.craftOrders("craft:" + r.ID); len(orders) > 0 {
-				r.Description = strings.TrimSpace(fmt.Sprintf("Next batch for %s. All %d potions go to the order.\n%s", orders[0].Name, potionsPerBatch, r.Description))
-			}
 		}
 		v.Recipes = append(v.Recipes, r)
 	}
@@ -1000,6 +1015,46 @@ func (f *fieldSession) makeRecipe(r fieldRecipe) {
 
 const potionsPerBatch = 3
 
+func (f *fieldSession) keepBatch(r fieldRecipe) {
+	s := &f.Progress
+	s.Message = r.Name
+	switch r.Output {
+	case "hunt":
+		f.callQuarry(r.Quarry)
+	case "potion":
+		f.give(r.Output, potionsPerBatch)
+	case "restore":
+		for i := range s.Size {
+			s.HP[i] = f.member(*s, i).MaxHP
+			f.Mana[i] = 100
+		}
+	default:
+		if r.Provision {
+			f.PackedMeal = r.ID
+			s.Message = "Packed " + r.Name + " · Serve from Bags between fights."
+		} else if effect, ok := f.economy.Effects[r.Output]; ok {
+			f.Buffs[r.Output] = f.Elapsed + f.boonDuration(r.Profession, effect)
+		} else if m := f.material(r.Output); m.ID != "" {
+			n := f.cargoYield(r)
+			f.give(m.ID, n)
+			s.Message = fmt.Sprintf("Made %s ×%d", m.Name, n)
+		} else {
+			s.Message = "Crafted " + f.rollGear(r.Output, f.craftQuality(r))
+			piece := &f.Equipment[len(f.Equipment)-1]
+			f.craftPrice(r, piece)
+			f.finishPattern(r, piece)
+			if d := f.economy.Hunts.byRecipe[r.ID]; d != nil {
+				piece.Relic = r.ID
+				piece.Description = d.perk()
+				f.questItem("relics", 1)
+				piece.Name = d.Recipe.Name + " of the " + piece.Affix
+				piece.Locked = true
+				s.Message = "Crafted " + piece.Name + " • Locked"
+			}
+		}
+	}
+}
+
 func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 	s := &f.Progress
 	if r.Output == "weave" {
@@ -1014,45 +1069,13 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 		for key, n := range r.Needs {
 			f.take(key, n)
 		}
-		s.Message = r.Name
-		switch r.Output {
-		case "hunt":
-			f.callQuarry(r.Quarry)
-		case "potion":
-			if orders := f.craftOrders("craft:" + r.ID); len(orders) > 0 {
+		if orders := f.craftOrders("craft:" + r.ID); len(orders) > 0 {
+			s.Message = "Batch set aside for " + orders[0].Name
+			if r.Output == "potion" {
 				s.Message = fmt.Sprintf("%d potions set aside for %s", potionsPerBatch, orders[0].Name)
-			} else {
-				f.give(r.Output, potionsPerBatch)
 			}
-		case "restore":
-			for i := range s.Size {
-				s.HP[i] = f.member(*s, i).MaxHP
-				f.Mana[i] = 100
-			}
-		default:
-			if r.Provision {
-				f.PackedMeal = r.ID
-				s.Message = "Packed " + r.Name + " · Serve from Bags between fights."
-			} else if effect, ok := f.economy.Effects[r.Output]; ok {
-				f.Buffs[r.Output] = f.Elapsed + f.boonDuration(r.Profession, effect)
-			} else if m := f.material(r.Output); m.ID != "" {
-				n := f.cargoYield(r)
-				f.give(m.ID, n)
-				s.Message = fmt.Sprintf("Made %s ×%d", m.Name, n)
-			} else {
-				s.Message = "Crafted " + f.rollGear(r.Output, f.craftQuality(r))
-				piece := &f.Equipment[len(f.Equipment)-1]
-				f.craftPrice(r, piece)
-				f.finishPattern(r, piece)
-				if d := f.economy.Hunts.byRecipe[r.ID]; d != nil {
-					piece.Relic = r.ID
-					piece.Description = d.perk()
-					f.questItem("relics", 1)
-					piece.Name = d.Recipe.Name + " of the " + piece.Affix
-					piece.Locked = true
-					s.Message = "Crafted " + piece.Name + " • Locked"
-				}
-			}
+		} else {
+			f.keepBatch(r)
 		}
 	}
 	f.practice(r.Profession, 2)
