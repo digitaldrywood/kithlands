@@ -231,6 +231,14 @@ func _recipe_preview(bag: Satchel) -> void:
 	bag.refresh(state)
 	bag.show_page("craft")
 	check(bag._source() == [first, starter, harder] and recipes[1] == harder, "simple wearable recipe first")
+	bag.notebook.notes = {"mint": {"name": "River mint", "hint": "Herbalism"}, "flax": {"name": "Flax", "hint": "Garden"}}
+	bag._search_craft("  MINT  Weav bench ")
+	check(bag.items.keys() == ["craft/second"] and bag.selection == "craft/second", "ingredient, profession and station search")
+	bag._search_craft("unmatched")
+	check(bag.items.is_empty() and bag.heading.text == "No matches" and bag.action_id == "", "empty craft search")
+	bag._filter(0)
+	bag.notebook.notes = {}
+	check(bag.items.size() == 3 and bag.search_terms.is_empty(), "reset search on tab change")
 	bag._select("craft/bind")
 	check("Cloth Wrists" in bag.lore.text and "Alden" in bag.lore.text, "armor type and wearer")
 	check("+1 armor" in bag.lore.text and "Empty slot" in bag.lore.text, "base stats and slot")

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Searching the workbench
+
+The Crafting header now filters the current tab by name, trade, station and ingredient. All words must match, in any order. Enter or Escape leaves text entry without discarding the results. Clearing the text or switching tabs restores the list.
+
+Headless Chrome at the camp bench found three recipes for “TiMbEr logging” on [desktop](proofs/expedition-search-MruGVdLM/keys1451-timber.webp) and [portrait](proofs/expedition-search-MruGVdLM/portrait1451-timber.webp). “nettle ashwing” returned the Wind veil and Ember trousers on [desktop](proofs/expedition-search-MruGVdLM/keys1451-nettle.webp) and [portrait](proofs/expedition-search-MruGVdLM/portrait1451-nettle.webp). A miss cleared the selected recipe and action on [desktop](proofs/expedition-search-MruGVdLM/keys1451-empty.webp) and [portrait](proofs/expedition-search-MruGVdLM/portrait1451-empty.webp). Neither run sent gameplay commands during typing. Portrait used touch to focus and simulated keyboard input. A physical tablet keyboard remains untested.
+
+The trade test covers mixed case, extra spaces, combined ingredient, profession and station terms, an empty result and a tab reset. Headless bag navigation, bag order and exported scene checks passed.
+
 ## December 17 · Timber and nettles
 
 A logger without Herbalism could follow a recipe link to a nettle, harvest timber and spend the node’s cooldown without receiving the ingredient. Recipes now link only the trade that supplies the missing material. The Logging guide keeps the shared plants as visual references. Timber names the three sites as players see them in the game.

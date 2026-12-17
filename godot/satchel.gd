@@ -63,6 +63,8 @@ var compact_bag: bool:
 var more := Button.new()
 var expanded_navigation := false
 var shortcut := Button.new()
+var craft_search := LineEdit.new()
+var search_terms := PackedStringArray()
 var filters := HBoxContainer.new()
 var ornament := TextureRect.new()
 var title := Label.new()
@@ -112,6 +114,19 @@ func _ready() -> void:
 	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for control in [ornament, title, coins, close_button, tabs, filters, scroll, details, notice]:
 		frame.add_child(control)
+	frame.add_child(craft_search)
+	craft_search.accessibility_name = "Search crafting by name, ingredient, trade or station"
+	craft_search.clear_button_enabled = true
+	craft_search.max_length = 64
+	craft_search.add_theme_font_size_override("font_size", 17)
+	craft_search.add_theme_color_override("font_color", PAPER)
+	craft_search.add_theme_color_override("caret_color", GOLD)
+	var search_box := _plate(Color("0b1622"), BRASS)
+	search_box.content_margin_left = 10
+	search_box.content_margin_right = 10
+	craft_search.add_theme_stylebox_override("normal", search_box)
+	craft_search.text_changed.connect(_search_craft)
+	craft_search.text_submitted.connect(func(_text): craft_search.release_focus())
 	frame.add_child(equipment)
 	equipment.hide()
 	equipment.ordered.connect(ordered.emit)
@@ -370,8 +385,42 @@ func _focus_trade(trade: String) -> void:
 	call_deferred("_reveal_selection")
 
 
+func _search_craft(query: String) -> void:
+	search_terms = query.to_lower().split(" ", false)
+	scroll.scroll_vertical = 0
+	selection = ""
+	notebook.history.clear()
+	notebook.expanded = ""
+	review_ids = ""
+	_update()
+
+
+func _matches_craft(record: Dictionary) -> bool:
+	if search_terms.is_empty():
+		return true
+	var words := PackedStringArray([record.name, record.get("profession", ""), record.get("station_name", "")])
+	for id in record.get("needs", {}):
+		words.append(notebook.notes.get(id, {}).get("name", id))
+	var text := " ".join(words).to_lower()
+	for term in search_terms:
+		if term not in text:
+			return false
+	return true
+
+
 func _input(event: InputEvent) -> void:
-	if not visible or not compact_bag or not event is InputEventKey or not event.pressed:
+	if not visible or not event is InputEventKey or not event.pressed:
+		return
+	if page == "craft":
+		if event.keycode == KEY_ESCAPE and craft_search.has_focus():
+			craft_search.release_focus()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_F and event.is_command_or_control_pressed():
+			craft_search.grab_focus()
+			craft_search.select_all()
+			get_viewport().set_input_as_handled()
+		return
+	if not compact_bag:
 		return
 	if event.keycode == KEY_ESCAPE and expanded_navigation:
 		_toggle_navigation()
@@ -531,6 +580,13 @@ func _layout() -> void:
 	heading.add_theme_font_size_override("font_size", 17 if compact_bag else 20)
 	subtitle.add_theme_font_size_override("font_size", 15 if compact_bag else 17)
 	tracking.visible = page == "quests"
+	craft_search.visible = page == "craft"
+	coins.visible = page != "craft" or w >= 670
+	if craft_search.visible:
+		var right := w - (226. if coins.visible else 82.)
+		var width := minf(415., right - 224.)
+		craft_search.placeholder_text = "Search recipes, trades or ingredients" if width >= 340. else "Search"
+		_place(craft_search, right - width, 12, width, 42)
 	ornament.visible = page != "bag"
 	if compact_bag:
 		_compact_layout(viewport)
@@ -634,6 +690,9 @@ func show_page(id: String, destination := "") -> void:
 
 
 func _filter(index: int, preferred := "") -> void:
+	craft_search.release_focus()
+	craft_search.text = ""
+	search_terms.clear()
 	category = index
 	if page == "party":
 		filters.get_child(index).grab_focus()
@@ -949,6 +1008,7 @@ func _include(record: Dictionary) -> bool:
 		"craft":
 			return (
 				(category != 1 or Exchange.here(state, record))
+				and _matches_craft(record)
 				and (category != 3 or record.level >= 5)
 				and (category != 4 or record.get("stocked", false))
 				and (category != 5 or record.has("project"))
@@ -1113,6 +1173,9 @@ func _update() -> void:
 			message = "Gather the ingredients for a recipe to see it here."
 		if page == "craft" and category == 1 and not state.get("station", ""):
 			message = "Visit a crafting station or browse all recipes."
+		if page == "craft" and not search_terms.is_empty():
+			heading.text = "No matches"
+			message = "Try a shorter name or switch tabs to clear the search."
 		_action("", "")
 		secondary_id = ""
 		secondary.hide()

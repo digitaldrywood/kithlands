@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Finding a recipe
+
+Press K, pick Recipes for the full list or Here for your current station, then click or tap Search. Combine a material and a trade, such as “timber logging”, or a name and an ingredient, such as “ashwing nettle”. Use the × inside the search box to clear it. Changing tabs also clears the search. Escape leaves the text field first, then closes Crafting.
+
 ## December 17 · Choosing a road
 
 After you turn in The night watch, read the three leads on Elin’s quest sheet. The first level belongs to the quest. If a stronger creature patrols the road, the next line gives its name and level. At level 2, Tess offers the safest of the three leads. Click a lead or press 1, 2 or 3 to track it. Travel there and speak to the quest giver to accept it.
