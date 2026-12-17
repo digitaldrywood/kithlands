@@ -209,6 +209,10 @@ func _draw_marker(area: Rect2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+static func impact_fraction(remaining: float, age: float) -> float:
+	return clampf((remaining - age) / 2., 0., 1.)
+
+
 # The server accounts for line of sight and overlapping casts. A displaced
 # marker keeps a short pointer to the actual ground contact in a tight group.
 func _exposure() -> void:
@@ -226,19 +230,35 @@ func _exposure() -> void:
 		var foot := camera.unproject_position(actor.global_position)
 		if not area.has_point(foot):
 			continue
-		var spot := _free_spot(foot, taken, area.grow(-r - 4.), r)
+		var spot := exposure_spot(foot, taken, area, r, hud.danger == 1)
 		if not spot.is_finite():
 			continue
 		taken.append(spot)
+		var covered: bool = member.get("impact_guarded", false)
 		var edge := Color("fff2a9") if hud.danger == 1 else GOLD
+		if covered:
+			edge = Color("9ff5ff")
 		draw_line(foot, spot, INK, 5., true)
 		draw_line(foot, spot, edge, 2., true)
 		Frames.roundel(self, foot, 3., edge)
-		Frames.roundel(self, spot, r + 4., INK)
-		Frames.roundel(self, spot, r + 2., SCARLET)
+		Frames.roundel(self, spot, r + 6., INK)
+		Frames.roundel(self, spot, r + 4., Color("155266") if covered else Color("812112"))
 		var face: Texture2D = hud.portrait(member.hero_id, hud.CRESTS[i])
 		draw_texture_rect(face, Rect2(spot - Vector2.ONE * r, Vector2.ONE * r * 2.), false)
-		Frames.roundel(self, spot, r, edge, true)
+		Frames.roundel(self, spot, r, Color("36a8cc") if covered else SCARLET, true)
+		var arc := TAU * impact_fraction(member.impact, hud.age)
+		if arc > .001:
+			draw_arc(spot, r + 3., -PI * .5, arc - PI * .5, 40, edge, 3., true)
+		if covered:
+			var crest := spot + Vector2.DOWN * r
+			var shield := PackedVector2Array([
+				crest + Vector2(-6, -4), crest + Vector2(0, -6), crest + Vector2(6, -4),
+				crest + Vector2(5, 3), crest + Vector2(0, 7), crest + Vector2(-5, 3), crest + Vector2(-6, -4)
+			])
+			draw_colored_polygon(shield, Color("155266"))
+			draw_polyline(shield, INK, 4., true)
+			draw_polyline(shield, edge, 2., true)
+			draw_line(crest + Vector2.UP * 3., crest + Vector2.DOWN * 4., edge, 2., true)
 		if hud.danger == 1:
 			var flag := spot + Vector2.RIGHT * r
 			Frames.roundel(self, flag, 10., INK)
@@ -247,11 +267,13 @@ func _exposure() -> void:
 			Frames.roundel(self, flag + Vector2.DOWN * 4., 1.7, Color.WHITE)
 
 
-func _free_spot(foot: Vector2, taken: Array[Vector2], bounds: Rect2, radius: float) -> Vector2:
-	for axis in [Vector2.DOWN, Vector2(1., .55), Vector2(-1., .55), Vector2.UP]:
-		var point: Vector2 = foot + axis * radius * 2.
+static func exposure_spot(foot: Vector2, taken: Array[Vector2], area: Rect2, radius: float, prominent: bool) -> Vector2:
+	var margin := radius + (10. if prominent else 9.)
+	var bounds := area.grow(-margin)
+	for axis in [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.ONE, Vector2(-1., 1.), Vector2(1., -1.), -Vector2.ONE]:
+		var point: Vector2 = foot + axis * margin * 1.55
 		if not bounds.has_point(point):
 			continue
-		if taken.all(func(p): return p.distance_to(point) > radius * 2.65):
+		if taken.all(func(p): return p.distance_to(point) > margin * 2.):
 			return point
 	return Vector2.INF

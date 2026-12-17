@@ -227,7 +227,17 @@ static func draw_notice(hud) -> void:
 	# Reserve the strip below the target card for instructions. A foe
 	# approaching from the foreground otherwise disappears behind them.
 	var above: bool = size.x >= 940 and size.y >= 535
-	if above:
+	var inset := 0.
+	var beside_stick: bool = (
+		not above and size.y > size.x * 1.25 and hud.info.get("combat", false)
+		and hud.options.is_empty() and not (hud.loot_button and hud.loot_button.visible)
+	)
+	if beside_stick:
+		if hud.joystick.visible:
+			inset = hud.joystick.get_rect().end.x + 6.
+			width = minf(width, size.x - inset - 52.)
+		bottom = size.y - 172.
+	elif above:
 		width = minf(width, size.x - 634.)
 	elif size.x < 940:
 		bottom -= 128 + hud.options.size() * 49
@@ -250,7 +260,7 @@ static func draw_notice(hud) -> void:
 		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(hint)
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
-	var rect := Rect2((size.x - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
+	var rect := Rect2((size.x + inset - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
 	if above:
 		var cast_space := 32 if not hud.foe.is_empty() else 0
 		if _show_credit(hud):

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Impact markers under the party
+
+[Touch and desktop comparison](proofs/expedition-shields-q1Wd3Ecb/README.md). Each threatened hero has a separate countdown rim for the last two seconds and a shield when Guard covers impact. In portrait combat, instructions move beside the joystick. Tests covered three heroes sharing one point, Bulwark, an interrupted aftershock and a paused replay. All 880 client tests and the client build passed.
+
 ## December 17 · Manual campaign through Black Flood
 
 From server run `KITHLANDS_PILGRIMAGE=2048/manual KITHLANDS_PILGRIMAGE_LOOT=manual go test ./cmd/mill_preview -timeout 35m -run '^TestPilgrimage$' -v -count=1`. The automated driver sent explicit nearby pickup commands with auto-loot disabled. The route unlocked all nine heroes, cleared every wild road and cache, finished Black Flood and completed all third contracts. It made 451 local quest approaches and 20 save and reload checks. The largest save was 200,385 bytes. The party finished at level 15 with individual levels from 10 to 15.

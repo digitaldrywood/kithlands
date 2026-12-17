@@ -293,7 +293,7 @@ try {
         briar ? e.id === "vault_hound" : e.kind === guardianKind,
       );
       if (briar) entry.received = Date.now();
-      if (pauseClock)
+      if (reckoning)
         entry.guarded = f.party.map((m) => m.impact_guarded ?? false);
       if (boss?.remaining > 0) {
         entry.warning = {
@@ -562,9 +562,9 @@ try {
       assert(defend && !replay);
       await shot("primary");
     }
-    if (pauseClock) assert(trace.at(-1).guarded.every((covered) => !covered));
+    if (defend) assert(trace.at(-1).guarded.every((covered) => !covered));
     await useSkill(defend ? "2" : "5");
-    if (pauseClock) {
+    if (defend) {
       await waitFor((f) => f.guarded.every(Boolean));
       await page.waitForTimeout(140);
       await shot("covered");

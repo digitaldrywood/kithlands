@@ -27,6 +27,18 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	check(Focus.impact_fraction(2.6, .2) == 1., "long warning")
+	check(Focus.impact_fraction(1.25, .25) == .5, "last second")
+	check(Focus.impact_fraction(.05, .1) == 0., "expired warning")
+	for prominent in [false, true]:
+		var placed: Array[Vector2] = []
+		var area := Rect2(0., 0., 720., 1280.)
+		for i in 3:
+			var spot := Focus.exposure_spot(area.get_center(), placed, area, 18., prominent)
+			check(spot.is_finite(), "missing warning on stacked hero " + str(i))
+			for previous in placed:
+				check(spot.distance_to(previous) > 54., "overlapping party warnings")
+			placed.append(spot)
 	check(Focus.health_percent(0, 1944) == 0, "defeated")
 	check(Focus.health_percent(1, 1944) == 1, "living target rounded to zero")
 	check(Focus.health_percent(124, 1944) == 6, "elite")
