@@ -80,6 +80,49 @@ func _inspect(id: String, role: String) -> void:
 		check(absf(item.mesh.get_aabb().end.y) < .023, label + " detached lantern")
 		residents._shift(person, 12., 0, 0.)
 		check(item.mesh == scroll and item.position == grip, label + " failed morning swap")
+		if id in ["alden", "fenn"]:
+			for hz in [30, 60, 120]:
+				_courier_route(person, id, hz)
+
+
+func _courier_route(person: Dictionary, id: String, hz: int) -> void:
+	var rig: Node3D = person.rig
+	var body: Node3D = person.body
+	var joint: Node3D = body if id == "fenn" else body.get_node("ThighL/BootL")
+	var dt := 1. / hz
+	var label := "%s courier at %d Hz" % [id, hz]
+	var peak_turn := 0.
+	var peak_speed := 0.
+	var crossing := [0., 0.]
+	var previous := 0.
+	var mark := Vector3.ZERO
+	person.route = 10.5 - dt
+	for frame in range(11 * hz + 1):
+		var t := frame * dt - .5
+		residents._courier(person, 23. + t, dt, 1)
+		var angle := joint.rotation.x
+		var at := rig.to_local(joint.global_position)
+		if frame > 0:
+			peak_turn = maxf(peak_turn, absf(angle - previous) / dt)
+			peak_speed = maxf(peak_speed, mark.distance_to(at) / dt)
+		previous = angle
+		mark = at
+		var side := 0 if t < 5.5 else 1
+		var local := t - side * 5.5
+		var facing := 1. if side == 0 else -1.
+		var x := facing * rig.position.x
+		if local <= 0. or local >= 3.:
+			var stop := -1.5 if local <= 0. else 1.5
+			check(absf(x - stop) < .001, label + " missed stop")
+			check(absf(angle - (.03 if id == "fenn" else 0.)) < .001, label + " failed to settle")
+		else:
+			crossing[side] = maxf(crossing[side], angle)
+			if absf(local - 1.5) < .001:
+				check(absf(x) < .001, label + " changed pace")
+	check(peak_turn < (1.3 if id == "fenn" else 4.5), label + " snapped %.2f rad/s" % peak_turn)
+	check(peak_speed < 3.4, label + " joint jumped %.2f m/s" % peak_speed)
+	check(minf(crossing[0], crossing[1]) > (.23 if id == "fenn" else .7), label + " lost gait")
+	print("%s peak %.2f rad/s, %.2f m/s" % [label, peak_turn, peak_speed])
 
 
 func _contacts(person: Dictionary, id: String, label: String) -> void:

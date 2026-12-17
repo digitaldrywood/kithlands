@@ -550,7 +550,7 @@ func follow(point: Vector3, night := false) -> void:
 			_ground(entry, point)
 			continue
 		if entry.walking:
-			_courier(entry, t, blend, int(report.get("watch", 3 if night else 1)))
+			_courier(entry, t, get_process_delta_time(), int(report.get("watch", 3 if night else 1)))
 			_ground(entry, point)
 			continue
 		# One greeting on approach. Leave a dead band to avoid repeated waves.
@@ -566,28 +566,35 @@ func follow(point: Vector3, night := false) -> void:
 		_ground(entry, point)
 
 
-func _courier(entry: Dictionary, t: float, blend: float, watch: int) -> void:
+func _courier(entry: Dictionary, t: float, dt: float, watch: int) -> void:
 	var rig: Node3D = entry.rig
 	# Fast mail collection at dawn, slower lamp inspections before the evening patrol.
 	var cadence: float = [1.28, 1., .71, .83][watch]
 	if report.get("weather") in ["Rain", "Ash", "Snow"]:
 		cadence *= 1.18
 	entry.route = fmod(
-		entry.get("route", entry.phase) + minf(.1, get_process_delta_time()) * cadence, 11.
+		entry.get("route", entry.phase) + minf(.1, dt) * cadence, 11.
 	)
 	var cycle: float = entry.route
 	var returning := cycle >= 5.5
 	var local_time := fmod(cycle, 5.5)
-	var stride := clampf(local_time / 3.0, 0.0, 1.0)
+	const RAMP := .28
+	var edge := maxf(0., minf(local_time, 3. - local_time))
+	var weight := smoothstep(0., RAMP, edge)
+	var u := minf(edge / RAMP, 1.)
+	var distance := maxf(0., edge - RAMP) + RAMP * u * u * u * (1. - .5 * u)
+	var stride := distance / (3. - RAMP)
+	if local_time > 1.5:
+		stride = 1. - stride
 	var facing: float = -1.0 if returning else 1.0
 	# The walk phase is tied to horizontal displacement. At either end,
 	# face the shop and briefly check the dispatch bag before setting off.
 	rig.position.x = entry.home.x + facing * (stride - .5) * 3.0
 	var yaw := facing * PI * .5 if local_time < 3.0 else PI
-	rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
-	Pose.pose(
-		rig, stride * 2.0 * TAU / 10.5 if local_time < 3.0 else t, local_time < 3.0, 0.0, false
-	)
+	if local_time >= 5.28:
+		yaw = -facing * PI * .5
+	rig.rotation.y = lerp_angle(rig.rotation.y, yaw, 1. - exp(-dt * 5.))
+	Pose.traveler_pose(rig, t, stride * 2. * TAU, weight)
 	var check := smoothstep(3.31, 3.92, local_time) * (1.0 - smoothstep(4.6, 5.28, local_time))
 	_shift(entry, t, watch, check)
 

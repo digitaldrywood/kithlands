@@ -13,9 +13,12 @@ static func pose(actor: Node3D, time: float, walking: bool, attack: float, bat: 
 		body.get_node("WingR").rotation.z = beat * 0.65
 		return
 
+	traveler_pose(actor, time, time * 10.5, 1. if walking else 0., attack)
+
+
+static func traveler_pose(actor: Node3D, time: float, phase: float, weight: float, attack := 0.) -> void:
 	var traveler := actor.find_child("Traveler", true, false) as Node3D
-	var phase := time * 10.5
-	var step := sin(phase) if walking else 0.0
+	var step := sin(phase) * weight
 	var breath := sin(time * 3.2)
 	traveler.position.y = -0.072 * step * step
 	traveler.rotation.y = step * 0.08 - attack * 0.31
@@ -23,15 +26,15 @@ static func pose(actor: Node3D, time: float, walking: bool, attack: float, bat: 
 	var tail := traveler.get_node_or_null("Tail") as Node3D
 	if tail:
 		traveler.position.y = 0.12 + breath * 0.055
-		traveler.rotation.x = 0.24 if walking else 0.03
-		tail.rotation.y = sin(time * 5.4) * (0.39 if walking else 0.17)
+		traveler.rotation.x = lerpf(.03, .24, weight)
+		tail.rotation.y = sin(time * 5.4) * lerpf(.17, .39, weight)
 		tail.rotation.x = 0.08 + breath * 0.075
 		tail.get_node("Fluke").rotation.y = sin(time * 5.4 - 1.25) * 0.35
 		tail.get_node("Fluke").rotation.x = cos(time * 4.8) * 0.18
 	for side in ["L", "R"]:
 		var sign_side := 1.0 if side == "L" else -1.0
 		var stride := step * sign_side
-		var bend := maxf(0, cos(phase) * sign_side) * 0.72 if walking else 0.0
+		var bend := maxf(0, cos(phase) * sign_side) * 0.72 * weight
 		if not tail:
 			var thigh := traveler.get_node("Thigh" + side) as Node3D
 			thigh.rotation.x = stride * 0.44 - bend * 0.6

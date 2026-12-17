@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · A smoother stop on the courier route
+
+[The old and new stop](proofs/expedition-dispatch-dSriHFLd/README.md) show the difference between straightening the leg in one frame and easing into the pause. Headless checks cover both directions at 30, 60 and 120 Hz, all 54 civic fittings and nine night shifts. Boot contact during the stride remains open.
+
 ## December 16 · Select a fallen enemy to collect
 
 [Auto-loot now takes one selected drop](proofs/expedition-click-oljAbAzB/README.md). The receipt lists gold, names and quantities for about three seconds per page. Previous notes about automatic collection on approach describe older builds. Headless Chrome checked a live kill, two nearby drops, the preference toggle, partial pickup and a restart. TestLoot, go vet for mill_preview, the 46-scene export and make balance-sim passed.
