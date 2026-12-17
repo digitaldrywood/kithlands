@@ -125,9 +125,7 @@ static func build(
 		for i in pieces.size():
 			mm.set_instance_transform(i, pieces[i])
 		cluster.multimesh = mm
-		# Close sea arches and rock faces can block the whole approach,
-		# exactly like an overhanging branch. Clear their near side too.
-		cluster.material_override = region.materials.Thicket
+		cluster.material_override = region.materials.Shelf if id == "fenn" else region.materials.Thicket
 		cluster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		cluster.visibility_range_end = 57.
 		cluster.visibility_range_end_margin = 4.

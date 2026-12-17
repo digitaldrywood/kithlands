@@ -371,7 +371,9 @@ func flush() -> void:
 		elif kind in ["Elder", "Caldera", "Atoll"] or kind in bank_kinds:
 			if kind == "Elder":
 				instance.material_override = materials.Grove
-			elif kind in ["Atoll", "Pollard"]:
+			elif kind == "Atoll":
+				instance.material_override = materials.Shelf
+			elif kind == "Pollard":
 				instance.material_override = materials.Thicket
 			instance.lod_bias = 0.53
 			instance.visibility_range_end = 31

@@ -37,7 +37,17 @@ func _initialize() -> void:
 	var weather := TestWeather.new()
 	var materials := {}
 	preload("res://region_materials.gd").create(materials, weather)
-	var masks := {"Colony": "thicket", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock", "Basalt": "natural_rock"}
+	for kind in ["Shelf", "Colony"]:
+		var surface: ShaderMaterial = materials[kind]
+		if (
+			surface not in weather.surfaces
+			or surface.get_shader_parameter("thicket")
+			or surface.get_shader_parameter("foliage")
+		):
+			return fail("Reef surfaces need weather without canopy fading on " + kind)
+	if not materials.Thicket.get_shader_parameter("thicket"):
+		return fail("Lost thicket fading")
+	var masks := {"Colony": "colony", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock", "Basalt": "natural_rock"}
 	for kind in masks:
 		if not materials[kind].get_shader_parameter(masks[kind]) or materials[kind] not in weather.surfaces:
 			return fail("Lost sightline mask or weather on " + kind)

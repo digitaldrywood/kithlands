@@ -54,6 +54,10 @@ void vertex(){
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
 	cutting = vec4(0.,0.,0.,VERTEX.y);
+	if(colony && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
+		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,1.6,0.);
+		cutting.z=1.-smoothstep(3.9,4.55,distance(CAMERA_POSITION_WORLD,center));
+	}
 	if(dressed || deck){
 		cutting.xy=fract(MODEL_MATRIX[3].xz*vec2(.391,.623) + COLOR.rb*vec2(17.,31.));
 		cutting.zw=VERTEX.xz;
@@ -103,6 +107,7 @@ vec2 lava_flow(vec2 at, float clock){
 	return vec2(crust,heat);
 }
 void fragment(){
+	if(colony && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((foliage || thicket || spring) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if(!ground && !pool && cuts_view(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);

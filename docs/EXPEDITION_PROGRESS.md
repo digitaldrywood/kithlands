@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Reef visibility
+
+The canopy fade left [holes through the stone and coral](proofs/expedition-reef-view-O3EzYOuB/atoll-1350.webp). Giving shelves and sea arches their own material [restored the rock](proofs/expedition-reef-view-O3EzYOuB/atoll-1460.webp). Making the coral fully opaque [blocked the camera](proofs/expedition-reef-view-O3EzYOuB/atoll-1461.webp). The [revised view](proofs/expedition-reef-view-O3EzYOuB/atoll-1464.webp) fades each coral colony together as the camera crosses a 0.65 m band around it. Close walls and the line of sight to party members and targets still use the shared clearance shader.
+
+Inspected [Glasshouse Hollow](proofs/expedition-reef-view-O3EzYOuB/fenn.webp) and [Ashfall Orchard](proofs/expedition-reef-view-O3EzYOuB/rook.webp) in headless Chrome, including HUD on and off, three geology close-ups and four camera rotations per region. The hero stayed visible at all eight angles. The reef close-up used 168 draw calls with a 16.7 ms median frame interval on both runs. These samples do not measure the full cost of lava reflections. The material test and the exported scene check passed. Native Metal comparison and continuous camera motion through the fade band remain open.
+
 ## December 17 · One pickup notice
 
 Build 21168 shows a single result inside [Crafting](proofs/expedition-notices-hjRVJPBz/craft-receipt.webp), [Bags](proofs/expedition-notices-hjRVJPBz/crafted.webp) and [the equipped view](proofs/expedition-notices-hjRVJPBz/worn.webp). The field notification timer continues while the window is open. A fresh headless Chrome run grew two flax and equipped River bindings of the Kingfisher. The Godot pickup test also checked that the hidden icon cannot accept a click or complete a press started before opening Bags.
