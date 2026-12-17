@@ -175,7 +175,7 @@ func _process(dt: float) -> void:
 			var clearance := maxf(0., leap.lift) * .85 if leap else 0.
 			camera.size = studio_size + clearance
 			camera.position.y = studio_height + clearance * .5
-			var travel := Vector3.FORWARD * dt * PREVIEW_RUN_SPEED if running else Vector3.ZERO
+			var travel := Vector3.BACK * dt * PREVIEW_RUN_SPEED if running else Vector3.ZERO
 			preview.advance(dt, travel, leap)
 		if current != offer or pending and not game.link.in_flight and game.link.orders.is_empty():
 			pending = false

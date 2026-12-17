@@ -148,6 +148,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		soles[leg] = leg.contact - leg.rest
 	for rate in [30, 60, 120]:
 		_canter(actor, profile, model, rate, soles)
+		_directional(actor, model, rate, soles)
 		if model in ["moonclaw", "nightfin", "lynx", "groveback", "drake"]:
 			_turn(model, rate)
 	for rate in [30, 60, 120]:
@@ -198,6 +199,38 @@ func _balance(actor: ACTOR, model: String, rate: int) -> void:
 
 func _span(bounds: Vector2, value: float) -> Vector2:
 	return Vector2(minf(bounds.x, value), maxf(bounds.y, value))
+
+
+func _directional(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:
+	var saddle = actor.mount
+	var dt := 1. / rate
+	var peak := 0.
+	var clearance := INF
+	for axis in [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT, Vector3(1, 0, 1), Vector3(-1, 0, -1)]:
+		var travel: Vector3 = axis.normalized() * (3.4 if axis.z < 0 else 6.67) * dt
+		var previous := {}
+		var measured := {}
+		for tick in rate * 2:
+			saddle.advance(dt, travel)
+			if tick < rate:
+				continue
+			var feet := []
+			for leg in saddle._legs:
+				var sole: Vector3 = saddle.to_local(leg.foot.to_global(soles[leg]))
+				feet.append(sole)
+				if absf(leg.contact.y) > .00001:
+					previous.erase(leg)
+					continue
+				if previous.has(leg):
+					peak = maxf(peak, (sole + travel).distance_to(previous[leg]) / dt)
+					measured[leg] = true
+				previous[leg] = sole
+			for i in 2:
+				clearance = minf(clearance, feet[i].distance_to(feet[i + 2]))
+		check(measured.size() == 4, model + " missing stance samples " + str(axis))
+	var label := "%s %d Hz directional slide %.4f m/s, clearance %.3f m" % [model, rate, peak, clearance]
+	print(label)
+	check(peak < .08 and clearance > .14, label)
 
 
 func _canter(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:

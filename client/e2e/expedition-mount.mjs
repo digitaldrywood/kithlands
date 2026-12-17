@@ -183,6 +183,7 @@ try {
   const vendor = mounted.party[mounted.leader];
   await page.keyboard.down("s");
   try {
+    await shot("reverse", 420);
     await frame((f) => {
       const rider = f.party[f.leader];
       return (
@@ -196,6 +197,21 @@ try {
   await page.mouse.move(820, 350);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
   await page.waitForTimeout(650);
+  if (process.argv.includes("--strafe")) {
+    for (const key of ["q", "e"]) {
+      const before = await frame((f) => f.mount.riding);
+      const from = before.party[before.leader];
+      await page.keyboard.down(key);
+      try {
+        await shot("strafe-" + key, 460);
+        const after = await frame((f) => f.mount.riding);
+        const to = after.party[after.leader];
+        assert(Math.hypot(to.x - from.x, to.z - from.z) > 0.5);
+      } finally {
+        await page.keyboard.up(key);
+      }
+    }
+  }
   const road = await frame((f) => f.mount.riding);
   const start = road.party[road.leader];
   await page.mouse.down();

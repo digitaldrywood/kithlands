@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Mounted strafing and reverse travel
+
+[The bay’s sidestep](proofs/expedition-sidestep-vug2dM4D/README.md) shows how the feet follow sideways movement. Peak planted drift across 27 steady travel checks fell from 9.4328 to 0.0052 m/s. The preview uses the same forward axis as the field. Headless jump tests, the 46 packed scenes and Chrome riding checks passed. Abrupt turns, uneven ground and sideways landings remain open.
+
 ## December 16 · Consecutive pickups
 
 [The wolf and bat receipts](proofs/expedition-pickups-shJ7znhf/README.md) now share the panel when looted in quick succession. Gold keeps the previous item available for inspection. Full pages advance on schedule. The Go loot suite, headless HUD test, 46 packed scenes and Chrome selection test passed.
