@@ -147,6 +147,7 @@ it complete.
 - [x] Show [local kill credit](EXPEDITION_PROGRESS.md#december-16--patrol-credit-after-combat) for split patrols, respect hidden tracking and direct players to the remaining ground or the quest giver.
 - [x] Show [when an early kill returns](proofs/expedition-early-Vj4DgynT/README.md) in every starter story. Preserve loot, require a fresh kill and distinguish object inspection from conversation.
 - [x] Show [guardian rewards](proofs/expedition-rescue-CKsWmxdt/README.md) for both resolutions in all nine starter campaigns. Preview rescue XP and distinguish guided completion from earned mastery.
+- [x] [Award solo story training to the recruit](proofs/expedition-training-1HV0roDe/README.md) even when the home party is full. Check the preview, journal and repeat turn-in after reload.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

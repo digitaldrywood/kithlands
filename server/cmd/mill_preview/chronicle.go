@@ -286,6 +286,7 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	}
 	if f.earnsOriginReward(d.ID) {
 		details.XP, details.Gold = f.originRewardXP(), 10
+		details.Training = f.questTrainingFor(details.XP, details.Level, originBaseXP)
 	}
 	if f.Marks["heirloom:"+d.ID] == 0 {
 		if piece := f.classPiece(hero, d.Chronicle.Reward); piece.ID != "" {

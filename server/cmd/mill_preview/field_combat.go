@@ -989,7 +989,10 @@ func personalQuestXP(company, gap, hero, level, base int) int {
 }
 
 func (f *fieldSession) questTraining(level, base int) string {
-	company := f.questXP(level, base)
+	return f.questTrainingFor(f.questXP(level, base), level, base)
+}
+
+func (f *fieldSession) questTrainingFor(company, level, base int) string {
 	if company == base {
 		return ""
 	}

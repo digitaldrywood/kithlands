@@ -41,6 +41,7 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 	details := &errandDetails{Status: "offer", Level: 1, Work: "Rewards come at the end of your story."}
 	if f.earnsOriginReward(d.ID) {
 		details.XP = f.originRewardXP()
+		details.Training = f.questTrainingFor(details.XP, details.Level, originBaseXP)
 		details.Gold = 10
 	}
 	if f.Marks["heirloom:"+d.ID] == 0 {

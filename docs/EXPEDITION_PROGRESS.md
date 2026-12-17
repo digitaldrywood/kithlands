@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Solo story training
+
+[Brin’s homecoming](proofs/expedition-training-1HV0roDe/README.md) now grants the participant personal training before restoring the party. The offer and journal distinguish that award from the veteran company’s reduced XP. TestReserveHomecomingTraining reproduced zero training before the fix and verified 12 personal XP and 2 company XP after it. Previously claimed rewards stay claimed.
+
 ## December 16 · A wider step through a reversal
 
 [Wolf pursuit in Chrome](proofs/expedition-chase-uwcpPlhV/README.md) shows the slower turn. Both sizes kept each paw on its own side through two reversals and four attacks at three frame rates. The contact, motion and stride suites passed.

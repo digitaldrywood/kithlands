@@ -538,11 +538,15 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	if i+1 == len(d.Steps) {
 		reward := f.chronicleReward(d)
 		joining := !f.unlocked(d.ID)
+		xp := f.originRewardXP()
+		training := f.questTrainingFor(xp, 1, originBaseXP)
+		if pays {
+			f.distributeXP(xp, originBaseXP, 1, false)
+		}
 		f.unlock(d.ID)
 		f.endSolo()
 		f.warp(f.rules.Spawn)
 		if pays {
-			xp, training := f.awardQuestXP(1, originBaseXP)
 			f.Gold += 10
 			f.receipt(d.Name, xp, 10, reward, training)
 			if joining {

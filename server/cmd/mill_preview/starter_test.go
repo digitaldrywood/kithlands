@@ -187,6 +187,70 @@ func TestOriginsAsFirstUnlock(t *testing.T) {
 	}
 }
 
+func TestReserveHomecomingTraining(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(f.rules.Levels[10])
+	home := f.Lineup
+	d := f.story("brin")
+	if f.Progress.Size != 3 || f.unlocked(d.ID) {
+		t.Fatal("expected a full company and an untrained recruit")
+	}
+	pulse(f, fieldCommand{Action: "story:" + d.ID})
+	for i := 0; i < homecoming; i++ {
+		playChapter(t, f, d, i)
+	}
+	use(t, f, d.stepID(homecoming))
+	action := "reply:homecoming:" + d.ID
+	reload := func() {
+		t.Helper()
+		path := filepath.Join(t.TempDir(), "home.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		next, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = next
+		pulse(f, fieldCommand{Init: true})
+	}
+	reload()
+	before := f.Masteries[d.ID]
+	card := f.conversation()
+	if card == nil || card.Errand == nil || card.Errand.XP != 2 || card.Errand.Training != f.hero(d.ID).Name+" 12 XP" {
+		t.Fatal("missing company and personal homecoming rewards", card)
+	}
+	xp := f.Progress.XP
+	var training [3]int
+	for i, id := range home {
+		training[i] = f.Masteries[id].Training
+	}
+	pulse(f, fieldCommand{Action: action})
+	verify := func() {
+		t.Helper()
+		if !f.unlocked(d.ID) || f.Lineup != home || f.Progress.XP != xp+2 {
+			t.Fatal("wrong company after recruitment", f.Lineup, f.Progress.XP-xp)
+		}
+		if len(f.Recent) == 0 || f.Recent[0].Training != card.Errand.Training || f.Recent[0].XP != card.Errand.XP {
+			t.Fatal("homecoming journal differs from offer", f.Recent)
+		}
+		if got := f.Masteries[d.ID].Training - before.Training; got != originBaseXP {
+			t.Fatalf("reserve earned %d training, want %d", got, originBaseXP)
+		}
+		for i, id := range home {
+			if got := f.Masteries[id].Training - training[i]; got != 0 {
+				t.Fatalf("%s earned %d training while at home", id, got)
+			}
+		}
+	}
+	verify()
+	reload()
+	pulse(f, fieldCommand{Action: action})
+	verify()
+}
+
 func TestOriginHomecomingRequiresLocalConfirmation(t *testing.T) {
 	f := fresh(t)
 	d := f.story("rook")
