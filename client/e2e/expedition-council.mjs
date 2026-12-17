@@ -124,6 +124,7 @@ async function run() {
       await shot(mode);
       const offer = await open(riding && [901, 390]);
       assert.equal(offer.selected, "letter");
+      await page.waitForTimeout(850);
       await shot(mode + "-talk");
       const current = await frame((f) => f.council?.selected === "letter");
       assert.equal(current.mount.riding, riding);

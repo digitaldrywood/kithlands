@@ -4,7 +4,7 @@
 
 ## December 17 · Talking from the saddle
 
-Once you own a mount, press F4 in the Vale. Ride up to Warden Elin and click her or press F. You can switch topics, accept a quest and collect a reward without dismounting. Combat, gathering, looting and shopping still put you on foot. The map and action bar step out of view during [dialogue](proofs/expedition-saddle-4pYhcMnk/speaker.webp). Press Escape or use the close button to bring them back.
+Once you own a mount, press F4 in the Vale. Ride up to Warden Elin and click her or press F. Your hero turns toward [Elin](proofs/expedition-turn-gjRW8Giy/mounted.webp). You can switch topics, accept a quest and collect a reward without dismounting. Combat, gathering, looting and shopping still put you on foot. The map and action bar step out of view during [dialogue](proofs/expedition-saddle-4pYhcMnk/speaker.webp). Press Escape or use the close button to bring them back.
 
 ## December 17 · Reef glass
 

@@ -1,12 +1,20 @@
 # Expedition production ledger
 
+## December 17 · Listening to residents
+
+Alden [looks down from the saddle](proofs/expedition-turn-gjRW8Giy/mounted.webp) and [lowers his arms on foot](proofs/expedition-turn-gjRW8Giy/standing.webp) while Warden Elin speaks. The left side shows the previous build and the right shows the new one. The headless Chrome check used node client/e2e/expedition-council.mjs 21201 alden --mounted --keyboard and included clicking Elin, dismissing the conversation, speaking on foot, mounting again and accepting the offer. The weapon uses the same visibility change as gathering. There is no sheath animation yet.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --conversation-only for the [54 measurements](proofs/expedition-turn-gjRW8Giy/turns.csv). Each hero started facing away from a fixed speaker on foot and on their own mount at 30, 60 and 120 Hz. The test measures the angle between the head’s forward axis and the speaker from the eye mesh during the third second. The maximum was 0.0626 radians (3.6 degrees). For the earlier build the same target was measured without the new listening input. The old character stayed facing away. The ankle columns measure horizontal and vertical displacement between consecutive planted samples for walking rigs. They are blank for mounts and the swimmer. An intermediate version rotated without stepping. The test now requires both feet to lift in turn, one foot to stay planted, and the turn to finish before the final hold. It also checks attachment alignment, weapon visibility, dismissal and combat interruption.
+
+The stride, dialogue and --contacts-only jump checks passed. The regular export decoded 46 scenes and 1,620 surfaces. Native rendered review and mounted clearance at very short conversation distances remain open.
+
 ## December 17 · Conversation view
 
 The minimap covered part of Elin’s hat at close range and the game kept asking the player to talk to her while the quest was open. The [conversation view](proofs/expedition-saddle-4pYhcMnk/speaker.webp) clears the field controls, minimap, quest markers and selection rings while retaining the current camera angle. [Dismissal restores the controls](proofs/expedition-saddle-4pYhcMnk/controls.webp). Verified in headless Chrome on build 21199 with expedition-council.mjs using alden --mounted --keyboard and fenn --homecoming. The touch run reopened the reward through the restored tracker.
 
 ## December 17 · Talking from the saddle
 
-The first server reproduction dismounted Alden on use:warden. Riding now continues through conversations with Vale NPCs and wilderness quest hosts, topic changes, acceptance, reward collection and tracking a follow-up. The normal range, combat and riding area checks still apply. The server tests include all district hunt hosts. The mount suite and TestValeConversation passed, along with go vet and make balance-sim.
+The first server reproduction dismounted Alden on use:warden. Riding now continues through conversations with Vale NPCs and wilderness quest hosts, topic changes, acceptance, reward collection and tracking a follow-up. The normal range, combat and riding area checks still apply. The server tests include all district hunt hosts. The mount suite and TestValeConversation passed, along with go vet, make balance-sim and the full make test run for 4acd0ec0.
 
 In headless Chrome, run node client/e2e/expedition-council.mjs 21197 alden --mounted --keyboard against a regular export on that port. The isolated save starts beside Warden Elin with a Riverfolk Bay already owned. The test uses F4, clicks Elin, dismisses her offer, dismounts and reopens it with F. It mounts again and clicks Accept quest. [Elin looks up at the rider and levels her head when he dismounts](proofs/expedition-saddle-4pYhcMnk/elin.webp). [The quest changes to In progress while Alden stays mounted](proofs/expedition-saddle-4pYhcMnk/accepted.webp). Both captures show the previous field prompts.
 

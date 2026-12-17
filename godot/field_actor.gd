@@ -607,7 +607,6 @@ func _process(dt: float) -> void:
 		direction = manual_heading
 	manual_heading = Vector3.ZERO
 	if not hostile:
-		bones.steering = steering
 		var covered := is_instance_valid(_work_menu) and _work_menu.visible
 		# Arrival interpolation can lag behind a completed gather event.
 		# Only actual departure from the server-side endpoint interrupts it.
@@ -629,7 +628,17 @@ func _process(dt: float) -> void:
 		direction = spell_recipient.global_position - global_position
 	direction.y = 0.
 	var walking := not hostile and not down and not facing_target and not working
-	if walking and direction.length_squared() <= .0009:
+	var listening: bool = (
+		walking and bones.speaker.is_finite() and not jumping and not steering
+		and attack <= 0. and speed <= .06 and not _charge and not gathering
+	)
+	if listening:
+		direction = bones.speaker - global_position
+		direction.y = 0.
+		var turn := angle_difference(rotation.y, atan2(direction.x, direction.z))
+		if direction.length_squared() < .09 or absf(turn) < .14:
+			direction = Vector3.ZERO
+	elif walking and direction.length_squared() <= .0009:
 		direction = _pending_heading
 	_pending_heading = Vector3.ZERO
 	var attack_dt := dt
@@ -650,11 +659,11 @@ func _process(dt: float) -> void:
 			rotation.y = rotate_toward(rotation.y, target, dt * WOLF_TURN_RATE * release)
 		elif hostile or working or attack > 0.:
 			rotation.y = target
-		elif mount and not jumping and speed <= .06:
+		elif listening or (mount and not jumping and speed <= .06):
 			rotation.y = rotate_toward(rotation.y, target, dt * 2.6)
 		else:
 			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
-		if walking and absf(angle_difference(rotation.y, facing)) >= .002:
+		if walking and not listening and absf(angle_difference(rotation.y, facing)) >= .002:
 			_pending_heading = direction
 	if ground:
 		_slope()
@@ -704,6 +713,9 @@ func _process(dt: float) -> void:
 	var brace := smoothstep(.04, .45, _loss) * (1. - smoothstep(.6, 1., _loss))
 	bones.push_up = move_toward(bones.push_up, 0. if down else brace, dt * 7.)
 	bones.engaged = facing_target
+	bones.steering = steering or listening
+	if not listening:
+		bones.speaker = Vector3.INF
 	var contact: bool = bones.sample_swing(previous, attack)
 	var hit: float = bones.effort(bones.swing_clock)
 	bones.robed = attire._armor == "Cloth"
@@ -736,7 +748,7 @@ func _process(dt: float) -> void:
 	if kind == "fenn" and attire.relics.volley.active:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
-	attire.relics.animate(dt, phase, motion, hit, working or mount != null or _loss > stow, bones.flourish)
+	attire.relics.animate(dt, phase, motion, hit, working or listening or mount != null or _loss > stow, bones.flourish)
 	if cargo:
 		cargo.visible = bones.delivering
 		if cargo.visible:

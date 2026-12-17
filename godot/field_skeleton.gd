@@ -61,6 +61,9 @@ var _look_due := 0.
 var _look_delay := 0.
 var portrait_yaw := 0.
 var portrait_weight := 0.
+var speaker := Vector3.INF
+var _attention := 0.
+var _listening_pose := Quaternion.IDENTITY
 var _transfer := 0.
 var _counter := 0.
 var _style := Stance.new()
@@ -1010,6 +1013,12 @@ func animate(
 	_time += dt
 	if study:
 		study.advance(dt)
+	if (
+		leap or engaged or gathering or fallen > 0. or swing_clock > 0. or charge > .01
+		or support.weight > 0. or job.weight > 0. or motion > .18
+	):
+		_attention = 0.
+		speaker = Vector3.INF
 	_pace(dt, motion)
 	_work = smoothstep(0., 1., job.weight)
 	_step_action(magic)
@@ -1267,6 +1276,8 @@ func animate(
 		var torso := basis_pose.get_rotation_quaternion()
 		var steady := torso.inverse() * Quaternion.IDENTITY.slerp(rider_level, .23) * torso
 		set_bone_pose_rotation(_ids.Cowl, steady * get_bone_pose_rotation(_ids.Cowl))
+	if speaker.is_finite() or _attention > 0.:
+		_listen(dt, basis_pose)
 	# Mantle drag trails acceleration, bank and the shoulders' recoil.
 	var fabric := Vector3(
 		(
@@ -1403,6 +1414,13 @@ func animate(
 			spread = lerpf(spread, arm_pose.z, support.weight)
 			rotation = lerpf(rotation, support.swivel * (-.4 if lead else 1.), support.weight)
 			grip = lerpf(grip, support.grip * (-.35 if lead else 1.), support.weight)
+		if _attention > 0. and not riding and not delivering and support.weight == 0.:
+			var ease := smoothstep(0., 1., _attention) * (1. - attack) * (1. - fallen)
+			arm = lerpf(arm, -.06 + .035 * breath, ease)
+			elbow = lerpf(elbow, -.26, ease)
+			spread = lerpf(spread, .14 + .06 * mass, ease)
+			rotation = lerpf(rotation, 0., ease)
+			grip = lerpf(grip, 0., ease)
 		if riding:
 			var brace := leap.tuck if leap else 0.
 			arm = -.46 + .11 * brace - .25 * rider_balance.x
@@ -1430,6 +1448,27 @@ func animate(
 		volley.solve(self, swing_clock, (1. - _work) * (1. - fallen))
 
 
+func _listen(dt: float, torso: Basis) -> void:
+	var active := speaker.is_finite()
+	var rest := get_bone_pose_rotation(_ids.Cowl)
+	if _attention == 0.:
+		_listening_pose = rest
+	_attention = move_toward(_attention, 1. if active else 0., dt * 3.)
+	if _attention == 0.:
+		return
+	if active:
+		var local := (global_basis * torso).inverse() * (speaker - face_position())
+		var pitch := -atan2(local.y, maxf(.55, Vector2(local.x, local.z).length()))
+		var yaw := atan2(local.x, local.z)
+		var aim := Quaternion.from_euler(Vector3(clampf(pitch, -.5, .68), clampf(yaw, -.88, .88), 0.))
+		var gap := _listening_pose.angle_to(aim)
+		var step := minf(1. - exp(-dt * 14.), 3.2 * dt / maxf(.0001, gap))
+		_listening_pose = _listening_pose.slerp(aim, step).normalized()
+	var weight := .94 if active else .94 * smoothstep(0., 1., _attention)
+	set_bone_pose_rotation(_ids.Cowl, rest.slerp(_listening_pose, weight))
+	speaker = Vector3.INF
+
+
 # Shape keys on the small expression mesh keep the cowl and crest static.
 func _express(dt: float, attack: float, flinch: float, magic: bool, breath: float) -> void:
 	if not _eyes:
@@ -1453,6 +1492,9 @@ func _express(dt: float, attack: float, flinch: float, magic: bool, breath: floa
 	var glance := lerpf(_look, portrait_yaw, portrait_weight)
 	var rest := (1. - _move) * (1. - _guard) * (1. - charge)
 	var target := clampf(_bank * 5.5 + (.91 * glance - .38 * _scan) * rest, -.92, .92)
+	if speaker.is_finite():
+		var sight := _eyes.global_basis.inverse() * (speaker - face_position())
+		target = clampf(sight.normalized().x * 2., -.88, .88)
 	_gaze = lerpf(_gaze, target * (1. - attack) * (1. - _work), 1. - exp(-dt * 25.))
 	_eyes.set_blend_shape_value(2, maxf(-_gaze, 0.) * (1. - blink))
 	_eyes.set_blend_shape_value(3, maxf(_gaze, 0.) * (1. - blink))

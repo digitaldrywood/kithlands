@@ -30,6 +30,14 @@ func _run() -> void:
 		quit(1)
 		return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if "--conversation-only" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			for rate in [30, 60, 120]:
+				for model in ["", economy.mounts[card.id].model]:
+					await _conversation(card, model, rate)
+		quit(int(failed))
+		return
 	var bridge_only := "--bridge-only" in OS.get_cmdline_user_args()
 	var contacts_only := "--contacts-only" in OS.get_cmdline_user_args()
 	for entry in economy.mounts.values():
@@ -99,6 +107,78 @@ func _run() -> void:
 		actor.free()
 		print("%s jump %.3f m, reduced %.3f m" % [card.id, normal, reduced])
 	quit(1 if failed else 0)
+
+
+func _conversation(card: Dictionary, model: String, rate: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.attire.refresh([], card.role, card.title, card)
+	if model:
+		actor.set_mount(model)
+	var bones = actor.bones
+	var dt := 1. / rate
+	var error := 0.
+	var peak := 0.
+	var last := Vector3.ZERO
+	var planted := {}
+	var peaks := Vector2.ZERO
+	var slip := 0.
+	var index: int = bones.find_bone("Cowl")
+	var target := Vector3(.74, 1.56, 1.58)
+	var eyes: MeshInstance3D = bones._eyes
+	var socket := eyes.transform * eyes.get_aabb().get_center()
+	actor.rotation.y = -1.74
+	for i in range(-rate, 4 * rate):
+		if i >= 0 and i < 3 * rate:
+			bones.speaker = target
+		actor._process(dt)
+		if not model and not bones._legs.is_empty():
+			var low := INF
+			for j in 2:
+				var foot: Vector3 = bones.get_bone_global_pose(bones._legs[j].foot).origin
+				low = minf(low, foot.y)
+				peaks[j] = maxf(peaks[j], foot.y)
+				if foot.y <= .12:
+					var at: Vector3 = bones.to_global(foot)
+					if planted.has(j):
+						slip = maxf(slip, at.distance_to(planted[j]))
+					planted[j] = at
+				else:
+					planted.erase(j)
+			check(low <= .12, card.id + " unsupported while turning")
+		var face: Transform3D = bones.global_transform * bones.get_bone_global_pose(index)
+		if i == rate * 2 or i == 3 * rate - 1:
+			await process_frame
+			await process_frame
+			check(bones.face_position().distance_to(face * socket) < .005, card.id + " head attachment")
+			check(actor.mount._pivot < 0. if model else bones._pivot_step == 1., card.id + " continued pivot")
+		var forward := face.basis.z.normalized()
+		if i >= 0:
+			peak = maxf(peak, last.angle_to(forward) * rate)
+		if i >= rate * 2 and i < rate * 3:
+			check(not actor.attire.relics.hand.visible, card.id + " drawn weapon during dialogue")
+			error = maxf(error, forward.angle_to(target - face * socket))
+		last = forward
+	var label := "%s %s %d Hz error %.4f speed %.4f" % [card.id, model if model else "foot", rate, error, peak]
+	print(label, " slip %.5f" % slip)
+	check(error < .12 and peak < 9., label)
+	if not model and not bones._legs.is_empty():
+		check(minf(peaks.x, peaks.y) > .145 and slip < .006, label + " foot peaks %s slip %.4f" % [peaks, slip])
+	if not model and actor.attire.relics.hand.mesh:
+		check(actor.attire.relics.hand.visible, label + " weapon stayed hidden")
+	check(bones._attention == 0. and not bones.speaker.is_finite(), label + " retained speaker")
+	check(actor.position.length() < .001, label + " moved visitor")
+	for i in rate / 2:
+		bones.speaker = target
+		actor._process(dt)
+	check(bones._attention > .9, label + " failed to reengage")
+	actor.facing_target = true
+	actor.aim = Vector3.LEFT * 2.
+	actor._process(dt)
+	check(bones._attention == 0., label + " combat did not interrupt conversation")
+	actor.free()
 
 
 func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool, dock := false) -> void:
