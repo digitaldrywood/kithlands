@@ -163,7 +163,7 @@ func _show_region(p: Vector2) -> bool:
 	return visible
 
 
-func follow(point: Vector3) -> void:
+func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	var p := Vector2(point.x, point.z)
 	if not _show_region(p):
 		return
@@ -196,7 +196,7 @@ func follow(point: Vector3) -> void:
 		else:
 			actor.home = crew.home
 			actor.rig.position = crew.home
-	residents.follow(point)
+	residents.follow(point, false, visitors)
 	_stream(p)
 	var t := Time.get_ticks_msec() * 0.001
 	if walking:

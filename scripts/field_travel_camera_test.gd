@@ -62,6 +62,8 @@ func _run() -> void:
 	_check(game.lens == .315 and game.orbit == align, "Changed manual camera controls")
 	_bystanders(game)
 	_touch_view(game)
+	unload_current_scene()
+	await create_timer(.35).timeout
 	print("Travel sightline checks complete")
 	quit(int(failed))
 

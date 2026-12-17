@@ -1575,8 +1575,8 @@ func _follow_party(dt: float) -> void:
 				if ally.mount:
 					ally.mount.append_footprint(visitors)
 		region.follow(center, visitors)
-		frontier.follow(center)
-		wilderness.follow(center)
+		frontier.follow(center, visitors)
+		wilderness.follow(center, visitors)
 	weather.motes.position = center + Vector3.UP
 	weather.track(state, actors)
 	# Keep the same compass heading as the camera lowers to eye level.

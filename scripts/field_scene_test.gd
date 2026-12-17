@@ -53,6 +53,9 @@ func _initialize() -> void:
 		_check(asset != null, "Missing field asset " + file)
 		if file.ends_with(".ogg"):
 			_check(asset is AudioStream and asset.get_length() > 0, "Empty audio " + file)
+	for region in ["region", "frontier", "wilderness"]:
+		var script := load("res://" + region + ".gd") as Script
+		_check(script != null and script.can_instantiate(), "Cannot load " + region)
 	var tile := load("res://surfaces/strandline.png") as Texture2D
 	_check(tile != null and tile.get_size() == Vector2(512, 512), "Missing fragment tile")
 	if tile:

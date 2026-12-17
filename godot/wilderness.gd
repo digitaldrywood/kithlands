@@ -160,7 +160,7 @@ func _sync() -> void:
 		harvest[id].visible = id in _progress.get("available", [])
 
 
-func follow(point: Vector3) -> void:
+func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	var p := Vector2(point.x, point.z)
 	if not _show_region(p):
 		return
@@ -174,7 +174,7 @@ func follow(point: Vector3) -> void:
 	if _sunwash:
 		_sunwash.follow(point, _progress)
 	residents.report = _progress.get("sky", {})
-	residents.follow(point, _weather.current == 2)
+	residents.follow(point, _weather.current == 2, visitors)
 	evidence.follow(point)
 	_stream(p)
 

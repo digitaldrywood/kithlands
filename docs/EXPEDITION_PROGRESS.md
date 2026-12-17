@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Loading the travel camera
+
+Native Godot rejected the frontier and wilderness scripts because their follow methods lacked the visitor bounds accepted by the base region. Both now pass the party and mount footprints to residents. The exported field_scene_test.gd loads all three scripts and verifies they can be instantiated in addition to decoding the 46 scenes.
+
+Ran field_travel_camera_test.gd on the imported stage with a disposable TestMountFixture after buying Alden's mount. The headless test passed bystander clearance, camera rotation, dismount, touch and handoff. It now unloads the scene before exit. The same isolated server supplied the init frame for field_exterior_test.gd, which passed 27 roof checks, district transitions, previews and interior protection. Both verbose logs were clear of script errors and shutdown leaks. Native rendering remains unverified.
+
 ## December 17 · Native cast markers
 
 The dictionary used in the reticle test accepted a second argument to get. The actual HUD node rejected it on native startup. Cast markers now read the HUD's info property directly. The headless field_reticle_test.gd runs the split-target placement against a real HUD at three viewport sizes. In headless Chrome, expedition-party-battle.mjs 21139 --split-cast showed [Rook casting at Scrip](proofs/expedition-cast-wtbgqwHi/split.webp) and [the marker clearing](proofs/expedition-cast-wtbgqwHi/resolved.webp) while Alden kept the Ink moth selected. Wildfire hit Scrip for 65. Native Metal appearance still needs inspection.
