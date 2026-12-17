@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Moss Jelly acid surge
+
+[Warning, impact and recovery](proofs/expedition-acid-FAkEjNKd/sequence.webp) in headless Chrome on Roundroot Lane. Holding E until clear of the 2.35 m mark [left Alden at 35 HP](proofs/expedition-acid-FAkEjNKd/dodge.webp). Standing still took him to 27 HP. Both runs saw one impact at (−10, 20). The [first pass](proofs/expedition-acid-FAkEjNKd/1745.webp) had an overly bright continuous rim. [The revision](proofs/expedition-acid-FAkEjNKd/1747.webp) breaks the highlights into smaller patches. [Reduced motion](proofs/expedition-acid-FAkEjNKd/1749.webp) omits flying drops and holds a low profile. The effect reuses one indexed mesh, fades within 620 ms and adds 1,687 bytes to the Brotli web pack measured against build 21224.
+
+Run `node client/e2e/expedition-party-battle.mjs 21226 --acid`, then repeat with `--dodge` and `--reduced`. TestAcidFixture checks an in-progress save and TestAcidRelease covers a basic shot, hit, dodge, interrupt and Tempest replacement. The Godot rupture, audio, audio mix and 46-scene export tests passed headless. The isolated splash reached 0.1471 peak on the Effects bus. Native visual and listening checks remain open.
+
 ## December 17 · Contract gear on the bench
 
 TestBenchedContractPreview equips Brin’s existing hammer, records a comparison at the reward’s quality, swaps Brin for Alden, saves and reloads the ready contract. The existing hammer remains assigned to Brin and contributes no stats to Alden. Its stats still count when comparing Brin’s reward.

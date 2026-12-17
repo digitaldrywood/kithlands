@@ -1,0 +1,112 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+func TestAcidFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_ACID_FIXTURE")
+	f := fresh(t)
+	f.journalAction("guide:seen")
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "bank" })
+	if i < 0 {
+		t.Fatal("missing Moss Jelly")
+	}
+	e := &f.Foes[i]
+	f.warp(e.add(point{Z: 3}))
+	f.Target = e.ID
+	e.Chasing, e.Hits, e.Timer = true, 1, 0
+	f.advanceFoe(i, .01)
+	if e.Cast != "Acid surge" || !liveBlast(e) {
+		t.Fatal("missing warning", e)
+	}
+	dir := t.TempDir()
+	if path != "" {
+		dir = filepath.Dir(path)
+	}
+	work, err := os.MkdirTemp(dir, ".acid-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(work)
+	candidate := filepath.Join(work, "acid.json")
+	if err := f.save(candidate); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, candidate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	initial := pulse(g, fieldCommand{Init: true})
+	if initial.Creating || !initial.Combat || g.FirstSteps || !liveBlast(g.foe(e.ID)) {
+		t.Fatal("lost warning after reload", g.foe(e.ID))
+	}
+	releases := 0
+	for range 20 {
+		for _, ev := range pulse(g, fieldCommand{}).Events {
+			if ev.Actor == e.ID && ev.Kind == "rupture" && ev.Label == "acid" {
+				releases++
+			}
+		}
+	}
+	if releases != 1 {
+		t.Fatalf("expected one acid surge after reload, got %d", releases)
+	}
+	if path != "" {
+		if err := os.Link(candidate, path); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestAcidRelease(t *testing.T) {
+	for _, mode := range []string{"hit", "dodge", "interrupt", "tempest"} {
+		t.Run(mode, func(t *testing.T) {
+			f, e := enemyLane(t, "slime", point{X: 3})
+			f.advanceFoe(0, .1)
+			if e.Hits != 1 || slices.ContainsFunc(f.events, func(ev fieldEvent) bool { return ev.Kind == "rupture" }) {
+				t.Fatal("unexpected basic attack", f.events)
+			}
+			f.events = nil
+			e.Timer = 0
+			f.advanceFoe(0, .1)
+			if !liveBlast(e) || e.Cast != "Acid surge" {
+				t.Fatal("missing acid warning", e)
+			}
+			want := fieldEvent{Actor: e.ID, Kind: "rupture", Label: "acid", X: e.AOEX, Z: e.AOEZ, Radius: e.Radius}
+			hp := f.Progress.HP
+			switch mode {
+			case "dodge":
+				f.Members[0].Z += e.Radius + .5
+			case "interrupt":
+				f.resolveCast("interrupt", e)
+				if liveBlast(e) || e.Stun == 0 {
+					t.Fatal("failed interrupt")
+				}
+			case "tempest":
+				r := f.rules.Tempest.Opening
+				f.markCast(e, r.Name, r.Windup, r.Radius, f.anchor())
+			}
+			f.advanceFoe(0, e.Remaining)
+			f.advanceFoe(0, .1)
+			var releases []fieldEvent
+			for _, ev := range f.events {
+				if ev.Kind == "rupture" {
+					releases = append(releases, ev)
+				}
+			}
+			if mode == "hit" || mode == "dodge" {
+				if len(releases) != 1 || releases[0] != want || (hp != f.Progress.HP) != (mode == "hit") {
+					t.Fatal("wrong impact or damage", releases, want, hp, f.Progress.HP)
+				}
+			} else if len(releases) != 0 {
+				t.Fatal("unexpected acid impact", releases)
+			}
+		})
+	}
+}

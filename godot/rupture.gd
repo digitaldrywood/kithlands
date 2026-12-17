@@ -1,5 +1,6 @@
 extends MeshInstance3D
 
+const ACID := preload("res://acid_surge.gdshader")
 const CURRENT := preload("res://undertow.gdshader")
 const WAVES := {"flood": 0, "drain": 1, "undertow": 2, "undertow_echo": 3}
 const TOLL := preload("res://toll.gd")
@@ -61,7 +62,10 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 	var paint := ShaderMaterial.new()
 	# The next warning can begin while this release is fading.
 	paint.render_priority = -1
-	if WAVES.has(hit.label):
+	if hit.label == "acid":
+		mesh = breaker()
+		paint.shader = ACID
+	elif WAVES.has(hit.label):
 		mesh = breaker()
 		paint.shader = CURRENT
 		paint.set_shader_parameter("current", WAVES[hit.label])

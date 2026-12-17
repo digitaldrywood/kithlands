@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Dodging Acid surge
+
+Fight a Moss Jelly on Roundroot Lane. Hold Q or E to strafe out of the gold circle before the cast ends. [The green splash](proofs/expedition-acid-FAkEjNKd/dodge.webp) shows where the attack landed. You can step back in as soon as it splashes.
+
 ## December 17 · Contract rewards
 
 Check the name below the reward before you claim it. The numbers show what that hero would gain or lose by equipping the item, even if they stayed at camp. [Brin’s hammer](proofs/expedition-benched-BaGb5iEh/1739.webp) trades one point of ward for one power and one haste.

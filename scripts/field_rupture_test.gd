@@ -93,7 +93,7 @@ func _run() -> void:
 		if not p.is_finite() or r > 1.001 or r < .4:
 			check(false, "Outside collar footprint " + str(p))
 			break
-	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "surge"]
+	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "surge", "acid"]
 	labels.append_array(Wave.TOLL.TYPES.keys())
 	labels.append_array(Wave.WAVES.keys())
 	for label in labels:
@@ -119,6 +119,9 @@ func _run() -> void:
 				check(release.mesh.get_surface_count() == 1, "Extra bell draw")
 				check(release.mesh.get_faces().size() == 3024 * 3, "Unexpected bell geometry")
 				check(paint.get_shader_parameter("peal") == Wave.TOLL.TYPES[label], "Wrong bell phase")
+			elif label == "acid":
+				check(release.mesh == original and paint.shader == Wave.ACID, "Missing acid splash")
+				check(release.mesh.get_surface_count() == 1, "Extra acid draw")
 			elif label in ["vent","surge"]:
 				check(release.mesh == original, "Extra breaker")
 				check(paint.get_shader_parameter("sea") == (label == "surge"), "Wrong release")

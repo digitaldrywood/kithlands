@@ -18,6 +18,7 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
+const acid = process.argv.includes("--acid");
 const ricochet = process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
@@ -33,7 +34,7 @@ if (briar)
 const detour = process.argv.includes("--detour");
 const reckoning = process.argv.includes("--reckoning");
 assert(
-  [lane, hybrids, court, detour, reckoning].filter(Boolean).length <= 1,
+  [lane, hybrids, court, detour, reckoning, acid].filter(Boolean).length <= 1,
   "Choose one encounter fixture",
 );
 const guardianKind = process.env.FIELD_RECKONING_BOSS || "wake_lord";
@@ -73,7 +74,9 @@ const [fixture, destination] = reckoning
           ? ["TestRicochetDrill", "KITHLANDS_RICOCHET_FIXTURE"]
           : lane
             ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
-            : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
+            : acid
+              ? ["TestAcidFixture", "KITHLANDS_ACID_FIXTURE"]
+              : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: { ...process.env, [destination]: save },
@@ -156,6 +159,15 @@ try {
       Number(bound) > 0 &&
       Number(bound) <= 65535,
   );
+  if (acid && process.argv.includes("--reduced")) {
+    const prefs = await fetch("http://127.0.0.1:" + bound + "/preferences", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ motion: 1 }),
+    });
+    assert.equal(prefs.status, 200);
+    assert.equal((await prefs.json()).motion, 1);
+  }
   browser = await engine.launchPersistentContext(join(dir, "profile"), {
     viewport: portrait
       ? tall
@@ -225,6 +237,27 @@ try {
   page.on("response", async (r) => {
     if (!r.url().includes("/step?") || !r.ok()) return;
     const f = await r.json().catch(() => null);
+    if (acid && f?.enemies) {
+      const jelly = f.enemies.find(
+        (e) => e.kind === "slime" && e.remaining > 0,
+      );
+      trace.push({
+        received: Date.now(),
+        hp: f.party[0].hp,
+        position: [f.party[0].x, f.party[0].z],
+        warning: jelly && {
+          actor: jelly.id,
+          cast: jelly.cast,
+          x: jelly.aoe_x,
+          z: jelly.aoe_z,
+          radius: jelly.radius,
+          remaining: jelly.remaining,
+          followUp: jelly.follow_up ?? false,
+        },
+        waves: (f.events ?? []).filter((e) => e.kind === "rupture"),
+      });
+      return;
+    }
     if (ricochet && f?.focus) {
       trace.push({
         leader: f.leader,
@@ -456,7 +489,7 @@ try {
     await page.evaluate(() => {
       window.combatProbe.arrival = performance.now();
     });
-  if (!lane && !hybrids && !court && !detour && !reckoning)
+  if (!acid && !lane && !hybrids && !court && !detour && !reckoning)
     await waitFor((f) => f.active === "boss" && f.leader === 0);
   const useSkill = async (key) => {
     if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
@@ -500,7 +533,41 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (ricochet) {
+  if (acid) {
+    const warning = await openingWarning();
+    assert.equal(warning.cast, "Acid surge");
+    assert(warning.radius > 0);
+    const dodge = process.argv.includes("--dodge");
+    const outside = ({ position: [x, z] }) =>
+      Math.hypot(x - warning.x, z - warning.z) > warning.radius;
+    if (dodge) await page.keyboard.down("e");
+    await shot("warning");
+    if (dodge) {
+      const safe = await waitFor((f) => outside(f) || !f.warning);
+      await page.keyboard.up("e");
+      assert(safe.warning && outside(safe), "did not clear the acid warning");
+    }
+    const released = await waitFor((f) => f.waves.length || !f.warning);
+    assert.equal(released.waves.length, 1);
+    const [wave] = released.waves;
+    assert.equal(wave.label, "acid");
+    assert.equal(outside(released), dodge);
+    assert.equal(released.hp < trace[0].hp, !dodge);
+    for (const key of ["actor", "x", "z", "radius"])
+      assert.equal(wave[key], warning[key]);
+    for (const [ms, name] of [
+      [200, "release"],
+      [850, "settled"],
+    ]) {
+      await page.waitForTimeout(
+        Math.max(0, released.received + ms - Date.now()),
+      );
+      await shot(name);
+    }
+    assert.equal(trace.flatMap((f) => f.waves).length, 1);
+    assert.deepEqual(errors, []);
+    console.log("PASS", warning.cast, wave);
+  } else if (ricochet) {
     await waitFor((f) => f.leader === 1);
     if (process.argv.includes("--draw")) {
       await page.keyboard.press("h");

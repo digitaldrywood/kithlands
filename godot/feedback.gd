@@ -589,6 +589,8 @@ func rupture(hit: Dictionary) -> void:
 			play_effect("anvil", at, -3., .8)
 		"keel":
 			play_effect("breaker", at, -4., .68)
+		"acid":
+			play_effect("splash", at, -4., .69)
 		"surge":
 			play_effect("breaker", at, -3.)
 		_:
@@ -710,6 +712,7 @@ func warm_combat(sky: Environment) -> void:
 		preload("res://signature_aura.gdshader"),
 		preload("res://danger.gdshader"),
 		preload("res://rupture.gdshader"),
+		preload("res://acid_surge.gdshader"),
 		preload("res://undertow.gdshader"),
 		preload("res://briar.gdshader"),
 		preload("res://toll.gdshader"),
@@ -722,7 +725,7 @@ func warm_combat(sky: Environment) -> void:
 		var paint := ShaderMaterial.new()
 		paint.shader = shader
 		const Wave := preload("res://rupture.gd")
-		sample.mesh = Wave.breaker() if shader in [Wave.SURFACE, Wave.CURRENT] else _trail_mesh
+		sample.mesh = Wave.breaker() if shader in [Wave.SURFACE, Wave.CURRENT, Wave.ACID] else _trail_mesh
 		if shader == Wave.TOLL.PROGRAM:
 			sample.mesh = Wave.TOLL.bell()
 		sample.material_override = paint
