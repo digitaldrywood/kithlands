@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Paws on reentry
+
+A wolf walking behind the camera used to forget where it planted its paws. Keeping those contact positions current fixed 62 mismatches in the original 945 comparisons, including the first frames of collapse. The expanded test adds a stop and reversal with alternating 30, 120 and 60 Hz samples and eight regional forms. It also checks that the offscreen front limb keeps its mesh transform until the camera returns.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_patrol_test.gd" -- "$PWD/shared/field_wilderness.json". The expanded test found 248 mismatches in 1,645 comparisons on both a9369d34 and fcc8f30a. The new source and staged export both passed all 1,645. In a headless timing check of three batches of 3,000 straight walking steps, median cost per moving wolf increased from 1.7 to 15.7 microseconds offscreen. Evaluating the full pose took 31.5 microseconds. This measures one rig without rendering. Check frame rates separately in crowded scenes.
+
+The landing, reaction, contact, stride and motion scripts passed. In Chrome, node client/e2e/expedition-party-battle.mjs 21209 --court --counter --headless captured the [Briar Circle warning and defeat](proofs/expedition-patrol-KuOmAfu9/vesper.webp) and verified the interrupt. That encounter checks combat on the wolf rig. The camera reentry comparison runs headlessly.
+
 ## December 17 · Throwing a stone
 
 The Copper Thief [draws its arm back and opens its hand](proofs/expedition-throw-MlSUIW5v/arm.webp) before the [stone crosses the road](proofs/expedition-throw-MlSUIW5v/lane.webp). Run node client/e2e/expedition-party-battle.mjs 21208 --lane --throw --headless to repeat the 5.4 meter exchange and retry. The stone’s sound and flight now start at the hand. Other enemies sharing the same model keep their melee attacks.

@@ -152,7 +152,10 @@ func advance(
 	# Movement, opening, heading and secondary motion advance even while
 	# the camera looks away. Re-entry uses this frame's exact pose.
 	if defer_pose:
-		_tracks.clear()
+		if kind == "wolf" and not _pads.is_empty():
+			_frame = actor.transform.scaled_local(actor._rest_scale)
+			_plant = -.094 * _opening
+			_wolf_step(actor, dt, distance, motion, reach, contact, 0., true)
 		return
 	var angle := _cycle * TAU
 	var gait := cos(angle) * motion
@@ -310,19 +313,7 @@ func advance(
 					- .09 * hit
 				)
 				body.quaternion = _tilt * body.quaternion
-				var yaw := angle_difference(_paw_heading, actor.rotation.y) / maxf(dt, .001)
-				_turn_rate = lerpf(_turn_rate, clampf(yaw, -2., 2.) if not _tracks.is_empty() else 0., 1. - exp(-dt * 13.))
-				_paw_heading = actor.rotation.y
-				_paw_step = lerpf(7.4, 9.6, absf(_pivot)) * dt * size
-				_paw_inverse = _frame.affine_inverse()
-				if distance > .0001 or absf(_pivot) > .04 or absf(_plant) > .001 or _tracks.is_empty():
-					_braking = 0.
-				else:
-					_braking += dt
-				if motion < .0001 or (motion < .04 and _braking == 0.):
-					_tracks.clear()
-				_paw(_parts.HindL, .5 - .069, reach, contact, rise, motion, .69)
-				_paw(_parts.HindR, -.069, reach, contact, rise, motion, .69)
+				_wolf_step(actor, dt, distance, motion, reach, contact, rise, false)
 			else:
 				var glance := sin(phase * 1.97) * .22 + .07 * sin(phase * 4.)
 				var brace := .07 if elite else 0.
@@ -354,11 +345,9 @@ func advance(
 				_parts.Chin.rotation.x = (
 					.062 + .045 * sin(phase * 3.4) + .34 * _opening + .12 * flinch
 				)
-			if not wolf:
 				body.quaternion = Quaternion.IDENTITY.slerp(_tilt, .55) * body.quaternion
-			var length := .69 if wolf else .44
-			_paw(_parts.ForeL, 0., reach, contact, rise, motion, length)
-			_paw(_parts.ForeR, .5, reach, contact, rise, motion, length)
+				_paw(_parts.ForeL, 0., reach, contact, rise, motion, .44)
+				_paw(_parts.ForeR, .5, reach, contact, rise, motion, .44)
 		"archivist":
 			# Draw up over the book, pitch forward, then trail the arms.
 			rig.position.y = .265 + .112 * sin(phase * 2) - hit * .115 + flinch * .23
@@ -465,6 +454,27 @@ func _grade(point: Vector3) -> float:
 	return (_bank.height(Vector2(at.x, at.z)) - _frame.origin.y) / _frame.basis.y.length()
 
 
+func _wolf_step(
+	actor: Node3D, dt: float, distance: float, motion: float,
+	reach: float, contact: float, rise: float, defer_pose: bool
+) -> void:
+	var yaw := angle_difference(_paw_heading, actor.rotation.y) / maxf(dt, .001)
+	_turn_rate = lerpf(_turn_rate, clampf(yaw, -2., 2.) if not _tracks.is_empty() else 0., 1. - exp(-dt * 13.))
+	_paw_heading = actor.rotation.y
+	_paw_step = lerpf(7.4, 9.6, absf(_pivot)) * dt * actor._rest_scale.y
+	_paw_inverse = _frame.affine_inverse()
+	if distance > .0001 or absf(_pivot) > .04 or absf(_plant) > .001 or _tracks.is_empty():
+		_braking = 0.
+	else:
+		_braking += dt
+	if motion < .0001 or (motion < .04 and _braking == 0.):
+		_tracks.clear()
+	_paw(_parts.HindL, .5 - .069, reach, contact, rise, motion, .69, defer_pose)
+	_paw(_parts.HindR, -.069, reach, contact, rise, motion, .69, defer_pose)
+	_paw(_parts.ForeL, 0., reach, contact, rise, motion, .69, defer_pose)
+	_paw(_parts.ForeR, .5, reach, contact, rise, motion, .69, defer_pose)
+
+
 func _paw(
 	part: Node3D,
 	offset: float,
@@ -472,7 +482,8 @@ func _paw(
 	contact: float,
 	rise: float,
 	motion: float,
-	height: float
+	height: float,
+	defer_pose := false
 ) -> void:
 	if _pivot * part.position.x * part.position.z > 0.:
 		contact = lerpf(contact, .43, absf(_pivot))
@@ -567,6 +578,8 @@ func _paw(
 		mark.lift = shift.y + rise
 		mark.curl = curl
 		mark.turn = yaw
+	if defer_pose:
+		return
 	shift.y += _grade(body.position + part.position + anchor + shift)
 	var goal := anchor + shift
 	var local := body.basis.inverse() * (goal + part.position) - part.position

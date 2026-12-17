@@ -38,6 +38,7 @@ func _run() -> void:
 		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
 	for kind in KINDS:
 		await _route(kind)
+	await _route("wolf", "", true)
 	var args := OS.get_cmdline_user_args()
 	if args.size():
 		var roads: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
@@ -51,7 +52,7 @@ func _run() -> void:
 	quit(int(failures > 0))
 
 
-func _route(kind: String, livery := "") -> void:
+func _route(kind: String, livery := "", braking := false) -> void:
 	var actor := Actor.new()
 	var reference := Actor.new()
 	var data := {
@@ -75,8 +76,9 @@ func _route(kind: String, livery := "") -> void:
 	camera.rotation.y = 0.
 	for frame in 146:
 		if frame % 6 == 0:
-			data.x += .19
-			data.z += .14 * sin(frame * .09)
+			if not braking or frame < 18 or frame >= 42:
+				data.x += -.19 if braking and frame >= 42 else .19
+				data.z += .14 * sin(frame * .09)
 			if frame == 132:
 				data.hp = 0
 			for a in [actor, reference]:
@@ -99,8 +101,13 @@ func _route(kind: String, livery := "") -> void:
 		if frame == 60:
 			camera.position = Vector3.ZERO
 			camera.rotation = Vector3.ZERO
+		var delta: float = [1. / 30., 1. / 120., STEP][frame % 3] if braking else STEP
+		var paw: Node3D = actor._creature._parts.ForeL if kind == "wolf" else null
+		var before := paw.transform if paw else Transform3D.IDENTITY
 		for a in [actor, reference]:
-			a._process(STEP)
+			a._process(delta)
+		if paw and actor._deferred_pose:
+			_check(before.is_equal_approx(paw.transform), "Offscreen paw updated its mesh")
 		_check(actor.position.is_equal_approx(reference.position), kind + " lost position")
 		_check(actor.phase == reference.phase, kind + " lost clock")
 		if frame in [24, 125]:
@@ -114,7 +121,7 @@ func _route(kind: String, livery := "") -> void:
 				var b: Transform3D = targets[i].global_transform
 				_check(a.is_equal_approx(b), "%s frame %d %s pose mismatch" % [kind, frame, parts[i].name])
 				comparisons += 1
-			if out and frame == 48 and eligible:
+			if out and frame == 48 and eligible and not braking:
 				await _proof(actor, reference)
 	if livery:
 		actor._coat("", kind)
