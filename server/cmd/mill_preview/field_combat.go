@@ -167,6 +167,24 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 	return s
 }
 
+const impactTolerance = 1e-9
+
+func (f *fieldSession) expiredCounter(id string, dt float64) bool {
+	switch id {
+	case "interrupt":
+		e := f.foe(f.Target)
+		return e != nil && liveBlast(e) && e.Remaining <= dt+impactTolerance
+	case "guard":
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.Remaining > 0 && e.Remaining <= dt+impactTolerance && f.threatensParty(e) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (f *fieldSession) cast(id string) {
 	if s := f.ancestralAbility(); s.ID == id {
 		f.useHeritage(s)
@@ -625,8 +643,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if native != nil && native.habitat.Motion == "surge" && e.Cast == native.Cast {
 			f.surge(e, native, dt)
 		}
-		e.Remaining = max(0, e.Remaining-dt)
-		if e.Remaining > 0 {
+		e.Remaining -= dt
+		if e.Remaining > impactTolerance {
 			return
 		}
 		e.Timer = phase.Interval

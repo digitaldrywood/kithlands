@@ -22,6 +22,8 @@ const lane = process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
 const court = process.argv.includes("--court");
 const briar = process.argv.includes("--briar");
+const wildfire = process.argv.includes("--wildfire");
+if (wildfire) assert(briar, "Use --wildfire with --court --briar");
 if (briar)
   assert(
     court && !process.argv.includes("--rewards"),
@@ -865,7 +867,8 @@ try {
       spec.phases.map((p) => [p.name, p.release ?? spec.release]),
     );
     const seen = new Set();
-    const stop = process.argv.includes("--counter");
+    const stop = wildfire || process.argv.includes("--counter");
+    let interrupted = false;
     const deadline = Date.now() + 70000;
     while (Date.now() < deadline && seen.size < labels.size) {
       const opening = await waitFor((f) => f.warning || !f.foes[0]?.[1]);
@@ -878,8 +881,17 @@ try {
       const label = labels.get(warning.cast);
       assert(label && warning.radius > 0);
       if (!seen.has(label)) await shot(label + "-warning");
-      if (stop) {
-        if (!opening.counter) await waitFor((f) => f.counter === "interrupt");
+      if (stop && (!wildfire || label === "briar_fire")) {
+        const from = cursor - 1;
+        const prompt = wildfire
+          ? await waitFor(
+              (f) =>
+                f.warning?.cast !== warning.cast || f.warning.remaining <= 0.7,
+            )
+          : opening;
+        assert.equal(prompt.warning?.cast, warning.cast);
+        assert.equal(prompt.counter, "interrupt");
+        console.log("Daze", warning.cast, prompt.warning.remaining, "s left");
         await useSkill("5");
         const broken = await waitFor((f) =>
           f.hits.some(
@@ -893,13 +905,12 @@ try {
           (f) => f.received > opening.received + warning.remaining * 1000 + 350,
         );
         assert(
-          trace.slice(0, cursor).every((f) => !f.waves.length),
+          trace.slice(from, cursor).every((f) => !f.waves.length),
           "Interrupted warning released a wave",
         );
         await shot("briar-suppressed");
-        console.log(
-          "PASS · Interrupted the first briar warning without a release",
-        );
+        console.log(`PASS · Interrupted ${warning.cast} without a release`);
+        interrupted = true;
         break;
       }
       // Aid the tank without interrupting the warning.
@@ -939,7 +950,8 @@ try {
         );
       }
     }
-    if (!stop) {
+    if (stop) assert(interrupted, "Missing requested counter");
+    else {
       assert.deepEqual(seen, new Set(labels.values()));
       console.log(
         "PASS · Vesper released all three announced marks on the live party",

@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"slices"
 	"testing"
+	"time"
 )
 
 type releaseCase struct {
@@ -98,7 +100,45 @@ func testBossRelease(t *testing.T, kind, echo string, cases []releaseCase) {
 	}
 }
 
-func bossReleaseHP(t *testing.T, kind, echo string, tc releaseCase) [3]int {
+func TestWildfireCounterDeadline(t *testing.T) {
+	for _, action := range []string{"interrupt", "guard"} {
+		for _, ms := range []int{2300, 2500, 2599, 2600, 2700} {
+			for _, gap := range []int{150, 200, 300} {
+				t.Run(fmt.Sprintf("%s_%dms_gap%d", action, ms, gap), func(t *testing.T) {
+					f, i := bossWindup(t, "warden_hound", releaseCase{cast: "Wildfire", hp: 50})
+					e := &f.Foes[i]
+					f.Target = e.ID
+					f.Attack = [3]float64{10, 10, 10}
+					for left := ms - gap; left > 0; left -= 100 {
+						f.step(fieldCommand{}, f.last.Add(time.Duration(min(left, 100))*time.Millisecond))
+					}
+					if e.Cast != "Wildfire" || !liveBlast(e) {
+						t.Fatalf("missing warning before input: %+v", e.fieldCast)
+					}
+					hp, mana := f.Progress.HP, f.Mana[0]
+					frame := f.step(fieldCommand{Action: action}, f.last.Add(time.Duration(gap)*time.Millisecond))
+					hits := 0
+					for _, event := range frame.Events {
+						if event.Actor == e.ID && event.Kind == "rupture" && event.Label == "briar_fire" {
+							hits++
+						}
+					}
+					if ms < 2600 {
+						interrupted := action == "interrupt" && e.Stun > 0 && !liveBlast(e)
+						guarded := action == "guard" && f.Shield > 0 && liveBlast(e)
+						if (!interrupted && !guarded) || hits != 0 || f.Cooldowns[action] <= 0 || f.Mana[0] >= mana {
+							t.Fatalf("early counter failed: hits=%d stun=%v mana=%v message=%q", hits, e.Stun, f.Mana[0], f.Progress.Message)
+						}
+					} else if hits != 1 || hp == f.Progress.HP || !e.Aftershock || e.Stun > 0 || f.Shield > 0 || f.Cooldowns[action] > 0 || f.Mana[0] < mana {
+						t.Fatalf("late counter: hits=%d hp=%v -> %v aftershock=%t stun=%v mana=%v", hits, hp, f.Progress.HP, e.Aftershock, e.Stun, f.Mana[0])
+					}
+				})
+			}
+		}
+	}
+}
+
+func bossWindup(t *testing.T, kind string, tc releaseCase) (*fieldSession, int) {
 	t.Helper()
 	f := fresh(t)
 	f.unlock("rook")
@@ -133,6 +173,13 @@ func bossReleaseHP(t *testing.T, kind, echo string, tc releaseCase) [3]int {
 	if !liveBlast(e) || e.Cast != tc.cast {
 		t.Fatalf("expected %s warning, got %+v", tc.cast, e)
 	}
+	return f, i
+}
+
+func bossReleaseHP(t *testing.T, kind, echo string, tc releaseCase) [3]int {
+	t.Helper()
+	f, i := bossWindup(t, kind, tc)
+	e := &f.Foes[i]
 	resolve := func(label string, evade bool) {
 		t.Helper()
 		duration := e.Remaining

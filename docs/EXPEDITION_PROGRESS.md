@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Wildfire at the deadline
+
+A Daze received 100 ms after impact could erase Wildfire. The old late-response simulation stopped sending inputs when the warning disappeared. TestWildfireCounterDeadline sends Daze and Guard through the field command path at 2300, 2500, 2599, 2600 and 2700 ms, with 150, 200 and 300 ms between the prior snapshot and the command. The encounter level is raised to exercise aftershocks. A command arriving at the 2600 ms deadline or later leaves the hit and follow-up intact without spending mana or starting a cooldown. The server uses elapsed simulation time. An ordinary Daze when no wind-up is active still stuns.
+
+In the unmodified level 7 court, [keyboard](proofs/expedition-deadline-wT5FqThZ/1365-briar_fire-warning.webp) and [portrait touch emulation](proofs/expedition-deadline-wT5FqThZ/1366-briar_fire-warning.webp) let the first phase hit, then used the highlighted fifth slot with 0.60 and 0.70 seconds left on Wildfire. The [keyboard](proofs/expedition-deadline-wT5FqThZ/1365-briar-broken.webp) and [touch](proofs/expedition-deadline-wT5FqThZ/1366-briar-broken.webp) casts removed the warning. No second wave arrived through the original deadline plus 350 ms on [desktop](proofs/expedition-deadline-wT5FqThZ/1365-briar-suppressed.webp) or [portrait](proofs/expedition-deadline-wT5FqThZ/1366-briar-suppressed.webp).
+
+Run `node client/e2e/expedition-party-battle.mjs 21146 --court --briar --wildfire` and repeat with `--tall`. The isolated server used the rebuilt Go binary and unchanged 21145 web export. The timing cases cover server behavior, with automated browser input for successful counters. Human reaction time and physical tablets remain open.
+
 ## December 17 · Three roads after the night watch
 
 Elin offered The tainted shallows at level 2, but the completed journal page showed only the first two entries in the data file, levels 4 and 6. The journal now uses its usual quest ordering and shows all three levels. Viewing a quest opens its details. Acceptance still happens in person.

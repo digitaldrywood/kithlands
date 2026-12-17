@@ -607,6 +607,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.reply(c.Action)
 	} else if strings.Contains(c.Action, ":") {
 		f.commerce(c.Action)
+	} else if f.expiredCounter(c.Action, dt) {
+		f.Progress.Message = "Too late to counter."
 	} else if c.Action != "" {
 		f.cast(c.Action)
 	}
