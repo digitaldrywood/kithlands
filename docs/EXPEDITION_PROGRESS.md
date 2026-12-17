@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Walking with a guide
+
+Active guides now use the instructor’s distance-based stepping and turn limits with a longer stride. A guide slows as reports settle, turns in place when waiting and releases the walking pose on return to the original post. Fenn’s guide uses the tail and fluke through the turn. The server still owns routes and success conditions.
+
+Headless field_civic_test.gd ran [27 escort routes](proofs/expedition-escort-QdOHg9Xg/contacts.txt) across the nine lineages at 30, 60 and 120 Hz on a grade. Position reports arrived at intervals of 100, 133 and 67 ms. The route included a right-angle turn, speeds of 3.14 and 4.85 m/s, a stop, restart and relocation. Peak turn rate was 3.8 rad/s and peak lag was 1.038 m. During straight runs the largest measured planted sole gap was 6.2 mm and peak heel drift was 0.142 m/s across 1,928 paired samples. Those contact measurements exclude bends, starts, stops and the swimmer.
+
+Chrome ran node client/e2e/expedition-turn.mjs with ports 21113 and 21114 and flags --guide --escort. [Alden](proofs/expedition-escort-QdOHg9Xg/alden.webp) and [Fenn](proofs/expedition-escort-QdOHg9Xg/fenn.webp) each show the prior build above the new build. These are normal camera crops of the first three samples of a 1.65 m return, with independent browser frame timing. Side, rear and native comparisons remain open.
+
 ## December 17 · Finding a decision on the map
 
 An unanswered pledge or guardian plan now has a separate [journal map link](proofs/expedition-notes-WvOAGCrE/1174-decision.webp). The [pin and map card](proofs/expedition-notes-WvOAGCrE/1174-location.webp) use the name from the conversation. The party stays put and the prior objective remains tracked. Choosing a plan replaces the link with the [trial](proofs/expedition-notes-WvOAGCrE/1171-contract.webp) or [combat](proofs/expedition-notes-WvOAGCrE/1174-contract.webp) contract bonus. Later clues can change the description without erasing the bonus.

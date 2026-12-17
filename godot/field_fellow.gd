@@ -1,7 +1,6 @@
 extends Node3D
 ## The guide has a position in the Go simulation. These local effects
 ## provide readable movement and timing cues without deciding success.
-const POSE := preload("res://pose.gd")
 var elevation: Callable
 var _label := Label.new()
 var _ring := MeshInstance3D.new()
@@ -71,33 +70,10 @@ func refresh(data: Dictionary, indoors: bool) -> void:
 	_ring.scale = Vector3.ONE * (1.26 if active else 1.)
 
 
-func advance(entry: Dictionary, origin: Vector3, clock: float) -> bool:
-	var rig: Node3D = entry.rig
-	if _paused or _guide.visit != entry.guide:
-		rig.position = entry.home
-		entry.mileage = 0.
-		return false
-	if entry.erase("turn_angle"):
-		entry.erase("pivot")
-		entry.erase("start_yaw")
-		for leg in entry.legs:
-			leg.thigh.rotation = Vector3.ZERO
-			leg.reset_bone_poses()
-			leg.correction = Transform3D.IDENTITY
-	var goal := Vector3(_guide.guide.x, .02, _guide.guide.z)
-	var travel := goal - rig.position
-	travel.y = 0.
-	var distance := travel.length()
-	var walking := distance > .04 and distance < 4.
-	var blend := 1. - exp(-get_process_delta_time() * 18.)
-	rig.position = rig.position.lerp(goal, blend) if walking else goal
-	rig.visible = rig.position.distance_squared_to(origin) < 450.
-	if rig.visible:
-		var look := travel if walking else origin - rig.position
-		rig.rotation.y = lerp_angle(rig.rotation.y, atan2(look.x, look.z), blend)
-		entry.mileage = entry.get("mileage", 0.) + (distance * blend if walking else 0.)
-		POSE.pose(rig, entry.mileage * .4 if walking else clock, walking, 0., false)
-	return true
+func escort(id: String) -> Dictionary:
+	if _paused or _guide.get("visit") != id:
+		return {}
+	return _guide.guide
 
 
 static func describe(state: Dictionary, lines: PackedStringArray) -> void:

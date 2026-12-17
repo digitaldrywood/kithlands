@@ -136,7 +136,28 @@ for (const [hero, skill] of analog
       await shot("second");
       await page.keyboard.press("Enter");
       await shot("confirmed");
-      assert((await command("")).fellow.active);
+      const accepted = await command("");
+      assert(accepted.fellow.active);
+      if (process.argv.includes("--escort")) {
+        const start = accepted.fellow.guide;
+        const goal = first.party[0];
+        const walkBack = await fetch(base + "/step?slot=1", {
+          method: "POST",
+          body: JSON.stringify({ go: true, x: goal.x, z: goal.z }),
+        });
+        assert(walkBack.ok);
+        let farthest = 0;
+        for (let i = 0; i < 12; i++) {
+          await page.waitForTimeout(110);
+          const state = await command("");
+          const { x, z } = state.fellow.guide;
+          farthest = Math.max(farthest, Math.hypot(start.x - x, start.z - z));
+          await page.screenshot({ path: join(dir, "follow-" + i + ".png") });
+        }
+        await shot("stopped");
+        console.log(hero, "escort travelled", farthest);
+        assert(farthest > 1);
+      }
       assert.deepEqual(errors, []);
       console.log(hero, "guide journey accepted only on confirmation");
       continue;

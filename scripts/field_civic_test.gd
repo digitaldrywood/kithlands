@@ -258,11 +258,77 @@ func _visitor_turn(id: String, hz: int) -> void:
 	check(rate < 4. and drift < .12 and lift.min() > .02, label)
 	person.guide = "visitor"
 	residents.fellow._guide = {"visit": "visitor", "guide": {"x": .5, "z": .3}}
-	check(residents.fellow.advance(person, Vector3.ZERO, 5.), id + " guide did not leave")
+	check(residents._escort(person, Vector3.ZERO, 5., dt), id + " guide did not leave")
 	check(not person.has("turn_angle"), id + " guide still turning")
+	residents.fellow._guide = {}
+	check(not residents._escort(person, Vector3.ZERO, 5. + dt, dt), id + " did not resume greeting")
 	for leg in person.legs:
 		check(leg.correction == Transform3D.IDENTITY and leg.thigh.rotation.y == 0., id + " retained twist")
+
+
+func _escort_route(id: String, hz: int) -> void:
+	residents.elevation = func(at: Vector3) -> float: return .09 * at.x - .06 * at.z
+	residents._person(id, Vector3.ZERO, 1, "Trader")
+	var person: Dictionary = residents.locals.back()
+	person.guide = "route"
+	var rig: Node3D = person.rig
+	var patch: WARDROBE.Contact = person.contact
+	patch.bind(person.body)
+	var target := {"x": 0., "z": 0.}
+	residents.fellow._guide = {"visit": person.guide, "guide": target}
+	var rate := 0.
+	var lag := 0.
+	var slowest := INF
+	var slip := 0.
+	var gap := 0.
+	var plants := 0
+	var last := {}
+	var next := 0.
+	var update := 0
+	var dt := 1. / hz
+	for frame in 6 * hz:
+		var t := frame * dt
+		if t >= next:
+			target.z = minf(t, 2.) * 3.14
+			target.x = clampf(t - 2., 0., 1.) * 4.85 + clampf(t - 4., 0., 1.) * 3.14
+			next += [.1, .133, .067][update % 3]
+			update += 1
+		var player := Vector3(target.x + 1., 0., target.z + 1.)
+		var before := rig.position
+		var yaw := rig.rotation.y
+		residents._escort(person, player, t, dt)
+		residents._ground(person, player)
+		rate = maxf(rate, absf(angle_difference(yaw, rig.rotation.y)) * hz)
+		lag = maxf(lag, Vector2(rig.position.x - target.x, rig.position.z - target.z).length())
+		var steady := (t > .6 and t < 2.) or (t > 2.65 and t < 3.) or (t > 4.65 and t < 5.)
+		if steady:
+			slowest = minf(slowest, rig.position.distance_to(before) * hz)
+		if id == "fenn":
+			continue
+		for side in ["l", "r"]:
+			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
+			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
+			var at := patch.to_global(Vector3(heel.x, heel.z - patch.HEIGHT, heel.y))
+			var phase := fposmod(person.stride + (1. if side == "r" else 0.), 2.)
+			if steady and absf(phase - 1.) < .32:
+				gap = maxf(gap, maxf(absf(heel.z), absf(toe.z)))
+				if last.has(side):
+					plants += 1
+					slip = maxf(slip, at.distance_to(last[side]) * hz)
+				last[side] = at
+			else:
+				last.erase(side)
+	var label := "%s escort %d Hz lag %.3f yaw %.3f slowest %.3f gap %.4f slip %.3f plants %d" % [id, hz, lag, rate, slowest, gap, slip, plants]
+	print(label)
+	check(rate < 4. and lag < 1.2 and slowest > 1. and (id == "fenn" or (plants > 10 and gap < .012 and slip < .16)), label)
+	check(absf(rig.position.x - 7.99) < .002 and person.velocity.length() < .005, label + " missed stop")
+	target.x = -8.
+	residents._escort(person, Vector3.ZERO, 6., dt)
+	check(rig.position.x == -8. and person.velocity.is_zero_approx(), label + " relocation")
 	residents.fellow._guide = {}
+	residents._escort(person, Vector3.ZERO, 6. + dt, dt)
+	check(rig.position == person.home and not person.has("stride"), label + " return home")
+	residents.elevation = Callable()
 
 
 func _turns(id: String, hz: int, grade: Vector2, rain: bool) -> void:
@@ -550,6 +616,7 @@ func _run() -> void:
 	root.add_child(residents)
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for hz in [30, 60, 120]:
+			_escort_route(id, hz)
 			_instructor_route(id, hz)
 			_instructor_return(id, hz)
 		_flight(id)

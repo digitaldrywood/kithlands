@@ -592,8 +592,7 @@ func follow(point: Vector3, night := false) -> void:
 			_ground(entry, point)
 			continue
 		if entry.has("guide"):
-			_release_stance(entry)
-			if fellow.advance(entry, point, clock):
+			if _escort(entry, point, clock, clampf(get_process_delta_time(), .0001, .1)):
 				entry.erase("talk_site")
 				_ground(entry, point)
 				continue
@@ -754,7 +753,7 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int) -> void:
 	head.rotation.y += facing * .42 * lead * lead
 
 
-func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float, turn_angle := 0., extension := 1., swing_span := .5) -> void:
+func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float, turn_angle := 0., extension := 1., swing_span := .5, step_length := .5) -> void:
 	var body: Node3D = entry.body
 	if not entry.has("legs"):
 		entry.legs = [CourierLeg.new(), CourierLeg.new()]
@@ -765,15 +764,18 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 	if elevation.is_valid():
 		rig.position.y = elevation.call(rig.position)
 	var bank := contact.slope(rig, elevation)
-	var unit: float = .5 / rig.scale.z
+	var unit: float = step_length / rig.scale.z
 	var spread := sin(PI * steps) * extension
+	if step_length > .5:
+		spread *= .82
 	var bend := sin(PI * pivot)
 	if turn_angle == 0.:
 		body.rotation = Vector3(0., -body.rotation.y + facing * .09 * bend * bend, 0.)
 	else:
 		body.rotation.z = 0.
 	var clearance := absf(bank.x.y) * .18 + absf(bank.z.y) * unit * .5 * spread * spread
-	body.position.y = -(.029 * weight + .15 * unit * unit * spread * spread + clearance + .022 * bend * bend)
+	var crouch := .046 if step_length > .5 else .029
+	body.position.y = -(crouch * weight + .15 * unit * unit * spread * spread + clearance + .022 * bend * bend)
 	for i in 2:
 		var leg: CourierLeg = entry.legs[i]
 		if turn_angle != 0. or (pivot > 0. and pivot < 2.):
@@ -795,6 +797,30 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		leg.place((target - steps) * unit * extension, .047 * arc * arc * amplitude, .12 * sin(TAU * swing) * arc * amplitude, bank)
 
 
+func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
+	var guide: Dictionary = fellow.escort(entry.guide)
+	var rig: Node3D = entry.rig
+	if not guide and not entry.has("stride"):
+		return false
+	if not guide or not entry.has("stride"):
+		_release_stance(entry)
+		for key in ["turn_angle", "pivot", "start_yaw", "velocity", "rate", "stride"]:
+			entry.erase(key)
+		for leg in entry.get("legs", []):
+			leg.thigh.rotation = Vector3.ZERO
+			leg.reset_bone_poses()
+			leg.correction = Transform3D.IDENTITY
+		if not guide:
+			rig.position = entry.home
+			return false
+		entry.stride = 0.
+	var at := Vector3(guide.x, rig.position.y, guide.z)
+	rig.visible = at.distance_squared_to(player) < 450.
+	if rig.visible:
+		_pursue(entry, guide, at, player, t, dt, true)
+	return true
+
+
 func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
 	var rig: Node3D = entry.rig
 	if entry.duty != report.get("place", "") or not report.has("instructor"):
@@ -811,22 +837,28 @@ func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
 	if tag.visible:
 		tag.text = str(guide.name).get_slice(" ", 0) + "  ·  Train" if guide.can else guide.name
 		captions.append(tag)
+	_pursue(entry, guide, at, player, t, dt, false)
+
+
+func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3, t: float, dt: float, escorting: bool) -> void:
+	var rig: Node3D = entry.rig
 	var change := at - rig.position
 	var velocity: Vector3 = entry.get("velocity", Vector3.ZERO)
 	if change.length_squared() >= 9.:
 		rig.position = at
 		change = Vector3.ZERO
 		velocity = Vector3.ZERO
-	const RESPONSE := 17.
-	var decay := exp(-RESPONSE * dt)
-	var drive := velocity - change * RESPONSE
+	var response := 12. if escorting else 17.
+	var decay := exp(-response * dt)
+	var drive := velocity - change * response
 	var step := change * (1. - decay) + drive * dt * decay
-	velocity = (velocity - drive * (RESPONSE * dt)) * decay
+	velocity = (velocity - drive * (response * dt)) * decay
 	rig.position += step
 	entry.velocity = velocity
 	var speed := velocity.length()
 	var weight := smoothstep(.03, 1.65, speed)
-	entry.stride = fmod(entry.stride + step.length() * 2., 2.)
+	var step_length := 1.14 if escorting else .5
+	entry.stride = fmod(entry.stride + step.length() / step_length, 2.)
 	var swimmer: bool = entry.body.has_node("Tail")
 	var yaw := rig.rotation.y
 	if speed > .1:
@@ -835,12 +867,13 @@ func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
 		yaw = atan2(guide.heading.x, guide.heading.z)
 	elif change.length_squared() < .0001:
 		var turn := player - at
-		yaw = atan2(turn.x, turn.z) if distance < 20. else PI
+		yaw = atan2(turn.x, turn.z) if at.distance_squared_to(player) < 20. else PI
 	var offset := angle_difference(rig.rotation.y, yaw)
 	var facing := rig.rotation.y
 	if swimmer or speed > .1:
 		rig.rotation.y += clampf(offset, -3.8 * dt, 3.8 * dt)
 		entry.erase("pivot")
+		entry.erase("turn_angle")
 	else:
 		_pivot(entry, offset, dt, .01 if guide.has("heading") else .72)
 	Pose.traveler_pose(rig, t, entry.stride * PI + PI, weight)
@@ -849,11 +882,12 @@ func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
 	elif entry.has("pivot"):
 		_pivot_feet(entry)
 	else:
-		_place_steps(entry, entry.stride + 2., weight, 0., 0., 1., 0., weight, .41)
+		_place_steps(entry, entry.stride + 2., weight, 0., 0., 1., 0., weight, .64 if escorting else .41, step_length)
 	var check := (1. - weight) * smoothstep(-.6, .9, sin(t * 1.5))
 	var head: Node3D = entry.body.get_node("Cowl")
 	head.rotation.y = 0.
-	_shift(entry, t, int(report.watch), check)
+	if not escorting:
+		_shift(entry, t, int(report.watch), check)
 	var look := clampf(angle_difference(rig.rotation.y, yaw), -.45, .45)
 	entry.look = lerpf(entry.get("look", 0.), look, 1. - exp(-dt * 10.))
 	head.rotation.y += entry.look
