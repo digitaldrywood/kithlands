@@ -137,6 +137,7 @@ func _run() -> void:
 	var people := preload("res://region_residents.gd").new()
 	root.add_child(people)
 	people.populate("kest", [{"id":"host","kind":"story","prop":"npc","model":"Courier","x":2.,"z":0.}], [])
+	people.townsfolk("Trader", Vector3.RIGHT, "neighbor")
 	var original: Node3D = people.locals[0].body.get_node("Cowl")
 	var field_pose := original.transform
 	card = card.duplicate(true)
@@ -149,6 +150,7 @@ func _run() -> void:
 		await process_frame
 		check_layout()
 		check(panel.farewell.text == "Farewell", "leave a conversation")
+		check(people.locals[0].get("speaking", false) and not people.locals.back().get("speaking", false), "only the selected host should pause")
 		check(panel.host.visible and panel.host.is_processing() != still, "resident motion preference")
 		check(panel.host.head != original and panel.host.head.mesh == original.mesh, "resident geometry")
 		check(panel.sheet.face.texture == panel.host.texture, "live speaker portrait")
@@ -156,6 +158,7 @@ func _run() -> void:
 		panel.handle_escape()
 		await process_frame
 		check(not view.get_ref() and not panel.host.texture, "resident viewport released")
+		check(not people.locals[0].get("speaking", false), "resident still waiting after farewell")
 		check(original.transform == field_pose, "resident pose unchanged")
 	card = card.duplicate(true)
 	card.quest = "The wind census"
@@ -166,6 +169,11 @@ func _run() -> void:
 	check(not panel.host.visible and not panel.host.stage, "missing host uses plain banner")
 	panel.refresh({"combat":true})
 	check(not panel.visible, "combat dismisses conversation")
+	panel.refresh({"council":card})
+	panel.show_dialogue("host", people.locals)
+	check(people.locals[0].get("speaking", false), "missing speaker before combat")
+	panel.refresh({"combat":true})
+	check(not people.locals[0].get("speaking", false), "combat left resident waiting")
 	var curtain := preload("res://story_curtain.gd").new()
 	root.add_child(curtain)
 	var camp := {"roster":[{"id":"alden", "name":"Rowan", "title":"Warden"}]}

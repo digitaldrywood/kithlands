@@ -27,6 +27,7 @@ var normal := _style(Color("503425"), Color("986539"))
 var hover := _style(Color("72452c"), GOLD)
 var chosen := _style(RUST, GOLD)
 var replies: Array[Button] = []
+var speaker: Dictionary = {}
 var card: Dictionary = {}
 var hero: Dictionary = {}
 var pending := 0.0
@@ -134,6 +135,8 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 	if target:
 		for resident in residents:
 			if resident.get("talk_site", resident.get("guide")) == target:
+				speaker = resident
+				speaker.speaking = true
 				host.present(resident, still)
 				break
 	show()
@@ -399,6 +402,8 @@ func handle_escape() -> void:
 					ordered.emit("reply:" + reply.id)
 					break
 		sheet.face.texture = null
+		speaker.erase("speaking")
+		speaker = {}
 		host.clear()
 		hide()
 		set_process(false)

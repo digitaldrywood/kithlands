@@ -592,6 +592,7 @@ func follow(point: Vector3, night := false) -> void:
 			_ground(entry, point)
 			continue
 		if entry.has("guide"):
+			_release_stance(entry)
 			if fellow.advance(entry, point, clock):
 				entry.erase("talk_site")
 				_ground(entry, point)
@@ -619,16 +620,54 @@ func follow(point: Vector3, night := false) -> void:
 		if distance < 17.0 and not entry.close:
 			entry.greeted = t
 			entry.close = true
-		var diff := point - p
-		var yaw := atan2(diff.x, diff.z) if distance < 66.0 else .46 * sin(.57 * t)
-		if distance > .06:
-			rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
-		Pose.pose(rig, t, false, 0.0, false)
-		_gesture(entry, t)
+		_receive(entry, point, t, get_process_delta_time())
 		_ground(entry, point)
 
 
+func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
+	var rig: Node3D = entry.rig
+	var body: Node3D = entry.body
+	var diff: Vector3 = point - entry.home
+	var distance := diff.length_squared()
+	var speaking: bool = entry.get("speaking", false)
+	var blend := 1. - exp(-dt * 5.)
+	var attention := move_toward(float(entry.get("attention", 0.)), 1. if speaking else 0., dt * 2.5)
+	entry.attention = attention
+	var listen := smoothstep(0., 1., attention)
+	entry.pause = entry.get("pause", 0.) + dt * listen
+	var yaw := atan2(diff.x, diff.z) if distance < 66. or speaking else .46 * sin(.57 * t)
+	var offset := angle_difference(rig.rotation.y, yaw) if diff.x * diff.x + diff.z * diff.z > .06 else 0.
+	var target := clampf(offset, -.65, .65) if speaking else 0.
+	var look := lerpf(entry.get("look", 0.), target, 1. - exp(-dt * 10.))
+	entry.look = look
+	rig.rotation.y += (offset - target) * blend
+	Pose.pose(rig, t, false, 0., false)
+	_gesture(entry, t, listen)
+	body.rotation.y += look * .36 * listen
+	var head: Node3D = body.get_node("Cowl")
+	head.rotation.y = lerp_angle(head.rotation.y, look - body.rotation.y, listen)
+	if body.has_node("Tail"):
+		return
+	if not entry.has("stance"):
+		entry.stance = {}
+		for side in ["L", "R"]:
+			var thigh: Node3D = body.get_node("Thigh" + side)
+			entry.stance[thigh] = thigh.transform
+	var upright := body.transform.affine_inverse()
+	for thigh in entry.stance:
+		thigh.transform = upright * entry.stance[thigh]
+
+
+func _release_stance(entry: Dictionary) -> void:
+	if not entry.has("stance"):
+		return
+	for thigh in entry.stance:
+		thigh.transform = entry.stance[thigh]
+	entry.erase("stance")
+
+
 func _courier(entry: Dictionary, t: float, dt: float, watch: int) -> void:
+	_release_stance(entry)
 	var rig: Node3D = entry.rig
 	# Fast mail collection at dawn, slower lamp inspections before the evening patrol.
 	var cadence: float = [1.28, 1., .71, .83][watch]
@@ -771,22 +810,24 @@ func _shift(entry: Dictionary, t: float, watch: int, check: float) -> void:
 	arm.rotation.z = .16 * check
 
 
-func _gesture(entry: Dictionary, t: float) -> void:
+func _gesture(entry: Dictionary, t: float, listen := 0.) -> void:
 	var body: Node3D = entry.body
 	var head: Node3D = body.get_node("Cowl")
 	var arm: Node3D = body.get_node("GloveR")
 	var wrist: MeshInstance3D = arm.get_node("WristR")
 	var elapsed: float = t - entry.greeted
 	var wave := smoothstep(.12, .62, elapsed) * (1.0 - smoothstep(1.56, 2.25, elapsed))
+	wave *= 1. - listen
 	head.rotation.y = .14 * sin(1.3 * t)
-	var work := smoothstep(-.65, .65, sin(t * .76)) * (1. - wave)
+	var task := t - float(entry.get("pause", 0.))
+	var work := smoothstep(-.65, .65, sin(task * .76)) * (1. - wave) * (1. - listen)
 	if report.get("watch") == 3 and entry.role != "Warden":
 		work *= .19
-		head.rotation.x += .24 * (1. - wave)
+		head.rotation.x += .24 * (1. - wave) * (1. - listen)
 	var left: Node3D = body.get_node("GloveL")
 	var fore: Node3D = left.get_node("WristL")
 	var item: Node3D = entry.prop
-	var turn := sin(3.7 * t)
+	var turn := sin(3.7 * task)
 	var settle := sin(1.67 * t + entry.phase) * (1. - wave)
 	body.rotation.y = settle * .058 - .092 * work
 	body.rotation.z = .022 * settle
@@ -808,7 +849,7 @@ func _gesture(entry: Dictionary, t: float) -> void:
 			wrist.rotation.x -= work * (1.05 + .29 * turn)
 		"Weaver":
 			# Turn a spool while measuring out the next length.
-			item.rotation.y = t * 2.4
+			item.rotation.y = task * 2.4
 			arm.rotation.x = -.34 * work
 			arm.rotation.y -= turn * .42 * work
 			wrist.rotation.x -= work * (.97 + .23 * turn)

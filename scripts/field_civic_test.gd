@@ -71,6 +71,8 @@ func _inspect(id: String, role: String) -> void:
 	POSE.pose(rig, 7., false, 0., false)
 	residents._gesture(person, 7.)
 	check(hand.get_blend_shape_value(0) < .01, label + " wave stuck")
+	for hz in [30, 60, 120]:
+		_conversation(person, label, hz)
 	if role == "Courier":
 		var item: MeshInstance3D = person.prop
 		var scroll := item.mesh
@@ -83,6 +85,53 @@ func _inspect(id: String, role: String) -> void:
 		if id in ["alden", "fenn"]:
 			for hz in [30, 60, 120]:
 				_courier_route(person, id, hz)
+
+
+func _conversation(person: Dictionary, label: String, hz: int) -> void:
+	var rig: Node3D = person.rig
+	var body: Node3D = person.body
+	var head: Node3D = body.get_node("Cowl")
+	var wrist: Node3D = body.get_node("GloveL/WristL")
+	var tool: Node3D = person.prop
+	var dt := 1. / hz
+	var marks := {}
+	var pause := 0.
+	var spin := 0.
+	var drift := 0.
+	var error := 0.
+	var resumed := 0.
+	var speed := 0.
+	rig.rotation.y = 0.
+	person.greeted = .5
+	for frame in 4 * hz:
+		var t := frame * dt
+		var yaw := .48 * sin(t * 2.5) if t >= 1. else 0.
+		var visitor := Vector3(sin(yaw), 0., cos(yaw)) * 2.
+		person.speaking = t >= .75 and t < 3.
+		var before := wrist.rotation.x
+		residents._receive(person, visitor, t, dt)
+		if frame:
+			speed = maxf(speed, absf(before - wrist.rotation.x) * hz)
+		if t >= 1.5 and t < 3.:
+			if frame == hz * 3 / 2:
+				pause = tool.rotation.y
+			spin = maxf(spin, absf(angle_difference(pause, tool.rotation.y)))
+			var gaze := rig.rotation.y + body.rotation.y + head.rotation.y
+			error = maxf(error, absf(angle_difference(yaw, gaze)))
+			for side in ["L", "R"]:
+				var boot := body.get_node_or_null("Thigh" + side + "/Boot" + side) as Node3D
+				if not boot:
+					continue
+				var toe := boot.to_global(Vector3(0., -.47, .18))
+				if marks.has(side):
+					drift = maxf(drift, toe.distance_to(marks[side]))
+				marks[side] = toe
+		if t > 3.5:
+			resumed = maxf(resumed, absf(angle_difference(pause, tool.rotation.y)))
+	check(error < .14 and drift < .001 and speed < 8., "%s %d Hz gaze %.3f drift %.4f wrist %.2f" % [label, hz, error, drift, speed])
+	if person.role == "Weaver":
+		check(spin < .001 and resumed > .9, "%s spool paused %.4f resumed %.3f" % [label, spin, resumed])
+	person.erase("speaking")
 
 
 func _courier_route(person: Dictionary, id: String, hz: int) -> void:
@@ -327,6 +376,6 @@ func _run() -> void:
 	check(residents.locals.is_empty(), "residents retained after departure")
 	if not failed:
 		print(
-			"54 civic fittings, sole contacts, greetings, nine night shifts and ten flocks verified."
+			"54 civic fittings, 162 conversations, sole contacts, greetings, nine night shifts and ten flocks verified."
 		)
 	quit(1 if failed else 0)

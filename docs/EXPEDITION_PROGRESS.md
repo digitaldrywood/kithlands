@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Residents pause to talk
+
+[Six residents before and during dialogue](proofs/expedition-listening-2cuBK6nB/README.md) show how the selected speaker stops work and turns toward the visitor. The civic test covered 162 combinations of ancestry, role and frame rate. Rook spoke to Kiln Keeper Seta, dismissed the conversation, returned and collected Sunfibre in headless Chrome.
+
 ## December 16 · Stepping into a turn
 
 [Brin facing the shop](proofs/expedition-pivot-RIn5uf9D/README.md) shows the head and shoulders leading two alternating steps. Couriers settle before checking their dispatch and step back into the return direction. Across 144 headless route trials, the largest measured drift of a supporting boot on flat ground at daytime pace fell from 1.801 m/s to 0.054 m/s. The existing 72 straight crossings passed alongside the new turns.
