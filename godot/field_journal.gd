@@ -432,15 +432,21 @@ static func _connections(book, entry: Dictionary, lines: PackedStringArray) -> v
 		if q.id == entry.get("previous", ""):
 			previous = q
 	if entry.done:
-		for i in mini(2, children.size()):
+		children = ordered(children, book.state.get("level", 1))
+		for i in children.size():
 			var child: Dictionary = children[i]
-			var caption := "Read" if child.done else "Continue"
+			var caption := "Read" if child.done else ("View" if child.get("offer") else "Continue")
 			var command := "chapter:" + str(child.id)
-			var text := caption + "  ·  " + str(child.name)
-			if i == 0:
-				book._action(command, text)
-			else:
-				book._alternate(command, text)
+			var text := caption + "  ·  " + ranked_name(child)
+			match i:
+				0:
+					book._action(command, text)
+				1:
+					book._alternate(command, text)
+				2:
+					book._chapter(command, text)
+				_:
+					lines.append("[url=%s][color=#91dbef]%s[/color][/url]" % [command, text])
 	if previous:
 		lines.append(
 			(

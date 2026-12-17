@@ -76,8 +76,42 @@ func _run() -> void:
 	items.erase(bag.items[selected])
 	bag.refresh(bag.state)
 	check(bag.selection != selected and not bag.rows.has(selected), "Discard missing selection")
+	_check_chapters()
 	check(commands.is_empty(), "Browsing must not submit actions")
 	bag.queue_free()
 	await process_frame
 	print("Bag navigation failures: ", failures)
 	quit(int(failures > 0))
+
+
+func _check_chapters() -> void:
+	var watch := {
+		"id": "watch", "name": "Watch", "level": 1, "done": true, "ready": false,
+		"icon": "guard", "action": "", "description": "Three roads", "reward": "16 XP"
+	}
+	var quests := [watch]
+	for branch in [["mine", 4], ["orchard", 6], ["waterline", 2]]:
+		var offer := watch.duplicate()
+		offer.merge({
+			"id": branch[0], "name": branch[0], "previous": "watch", "level": branch[1],
+			"done": false, "offer": true, "objective": "Speak to a local"
+		}, true)
+		quests.append(offer)
+	bag.state.merge({"quests": quests, "level": 2, "pinned": "mine"}, true)
+	bag.show_page("quests")
+	var buttons := [bag.action, bag.secondary, bag.chapter]
+	for i in buttons.size():
+		bag._filter(bag.Journal.Tab.DONE, "quests/watch")
+		var choice: Button = buttons[i]
+		check(choice.visible and choice.text.contains("Lv %d" % (2 + i * 2)), "Follow-up level")
+		check(not choice.get_rect().intersects(bag.lore.get_rect()), "Follow-up covers rewards")
+		choice.pressed.emit()
+		check(bag.selection == "quests/" + ["waterline", "mine", "orchard"][i], "Follow-up selection")
+		check(not bag.chapter.visible and bag.state.pinned == "mine", "Follow-up changed tracking")
+	check(quests[1].id == "mine" and quests[2].id == "orchard", "Changed quest data order")
+	bag.state.level = 6
+	bag._filter(bag.Journal.Tab.DONE, "quests/watch")
+	check(bag.action_id == "chapter:orchard", "Level 6 offer missing")
+	quests[2].done = true
+	bag._filter(bag.Journal.Tab.DONE, "quests/watch")
+	check(bag.action_id == "chapter:mine" and bag.chapter_id == "chapter:orchard", "Completed follow-up first")

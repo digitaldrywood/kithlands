@@ -156,6 +156,7 @@ it complete.
 - [x] Keep an [unanswered choice visible](EXPEDITION_PROGRESS.md#december-17--finding-an-unanswered-choice) at its original site without changing the tracked quest. Remove the marker once the player decides. Check all nine origins and play through mouse, keyboard and touch examples.
 - [x] Compare [trial and combat bonuses](EXPEDITION_PROGRESS.md#december-17--planning-a-guardian-encounter) before confirming a guardian approach. Verify dismissal, switching, the trial instructions and a single material bonus at contract turn-in in every homeland.
 - [x] Let players [locate an unanswered decision from the journal](EXPEDITION_PROGRESS.md#december-17--finding-a-decision-on-the-map) while preserving the active objective and fog. Keep the selected contract bonus alongside later pledge evidence.
+- [x] Keep [all three Night Watch follow-ups](EXPEDITION_PROGRESS.md#december-17--three-roads-after-the-night-watch) available from the completed journal page. Check level ordering, mouse and touch without travel or acceptance.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands.
 
 ## December 15 priority · Make the first session playable

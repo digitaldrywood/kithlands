@@ -81,6 +81,8 @@ var action := Button.new()
 var action_id := ""
 var secondary := Button.new()
 var secondary_id := ""
+var chapter := Button.new()
+var chapter_id := ""
 var compare := Button.new()
 var pair := {}
 var bag_selection := ""
@@ -170,7 +172,7 @@ func _ready() -> void:
 	for l in [heading, subtitle]:
 		l.add_theme_constant_override("outline_size", 4)
 		l.add_theme_color_override("font_outline_color", Color("0c1018"))
-	for control in [panorama, illustration, heading, subtitle, lore, action, secondary, compare]:
+	for control in [panorama, illustration, heading, subtitle, lore, action, secondary, chapter, compare]:
 		details.add_child(control)
 	details.add_child(training)
 	training.ordered.connect(ordered.emit)
@@ -211,10 +213,12 @@ func _ready() -> void:
 	shelf.item_selected.connect(_set_shelf)
 	_button(compare, "", _compare)
 	compare.hide()
+	_button(chapter, "", func(): Journal.open_chapter(self, chapter_id))
+	chapter.hide()
 	_button(secondary, "", _perform.bind(true))
 	_button(action, "", _perform.bind(false))
 	action.add_theme_stylebox_override("normal", highlight)
-	for control in [sort_mode, auto_pack, loot_route, action, secondary, compare, close_button]:
+	for control in [sort_mode, auto_pack, loot_route, action, secondary, chapter, compare, close_button]:
 		control.focus_mode = Control.FOCUS_ALL
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -292,6 +296,12 @@ func _perform(alternate: bool) -> void:
 
 
 func _place_actions() -> void:
+	if chapter.visible:
+		var gap := clampf((details.size.y - 206.) / 3., 36., 49.)
+		for i in 3:
+			_place([action, secondary, chapter][i], 21, details.size.y - 14 - gap * (3 - i), details.size.x - 42, gap - 6)
+		lore.size.y = details.size.y - 141 - 3 * gap
+		return
 	if secondary.visible and secondary_id.begins_with("release:"):
 		_place(action, 21, details.size.y - 68, details.size.x - 42, 47)
 		_place(secondary, 21, details.size.y - 122, details.size.x - 42, 47)
@@ -1106,6 +1116,7 @@ func _update() -> void:
 		_action("", "")
 		secondary_id = ""
 		secondary.hide()
+		chapter.hide()
 		if page == "shop":
 			message = Exchange.empty_shop(self, message)
 		_place_actions()
@@ -1315,6 +1326,12 @@ func _equipment(role: String, slot: String) -> Dictionary:
 	return {}
 
 
+func _chapter(id: String, caption: String) -> void:
+	chapter_id = id
+	chapter.text = caption
+	chapter.show()
+
+
 func _alternate(id: String, caption: String) -> void:
 	secondary_id = id
 	secondary.text = caption
@@ -1510,6 +1527,8 @@ func _detail(e: Dictionary) -> void:
 	picker.refresh(e if page == "roster" and category == 0 else {}, state)
 	action_id = ""
 	secondary_id = ""
+	chapter_id = ""
+	chapter.hide()
 	secondary.disabled = false
 	var lines := PackedStringArray()
 	var hero_page: bool = page == "roster" or e.get("prologue", false) or e.get("expedition", false)
@@ -1581,7 +1600,7 @@ func _detail(e: Dictionary) -> void:
 		(
 			(
 				"\n"
-				if hero_page or e.get("slot") or page == "party" and category in [0, 1] or page == "craft"
+				if chapter.visible or hero_page or e.get("slot") or page == "party" and category in [0, 1] or page == "craft"
 				else "\n\n"
 			)
 			. join(lines)

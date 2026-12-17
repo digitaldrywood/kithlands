@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Three roads after the night watch
+
+Elin offered The tainted shallows at level 2, but the completed journal page showed only the first two entries in the data file, levels 4 and 6. The journal now uses its usual quest ordering and shows all three levels. Viewing a quest opens its details. Acceptance still happens in person.
+
+In isolated headless Chrome, reopened [The night watch](proofs/expedition-branches-pqxVoUQV/waterline-parent.webp) under J → Done on a level 2 save. Clicked [The tainted shallows](proofs/expedition-branches-pqxVoUQV/waterline.webp), The missing shift and A hive without bees. In [portrait touch emulation](proofs/expedition-branches-pqxVoUQV/portrait.webp), tapped [the level 6 offer](proofs/expedition-branches-pqxVoUQV/portrait-orchard.webp). The coordinates and pin stayed unchanged. All three remained offers. No movement or action requests were sent while browsing.
+
+TestWatchFollowupPriority checked the original offer order. Headless field_bag_navigation_test.gd clicked all three buttons with an existing pin, changed the level and marked one follow-up complete. The journal, equipment comparison and 46-scene export checks passed. The pending full Go regression run also passed, including mill_preview in 1,093 seconds.
+
 ## December 17 · Kelp clearance and reflected lava
 
 Kelp used to grow through the [Glasshouse shelf](proofs/expedition-geology-oQpIUqFI/after-fenn-atoll.webp). Each bed now checks its root and full sway against the projected rock outline before the game bakes ground contact. A headless count in the original district found 527 clusters. Of those, 346 kept their size, 109 shrank at the same root and 72 had too little space to grow. A second pass produced the same transforms. The clearance test includes a rotated shelf, plants in another cell, reversed placement order, buried roots and room for wave motion.
