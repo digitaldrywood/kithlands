@@ -551,6 +551,7 @@ Develop:
 - [x] [Loot a glowing fallen enemy](proofs/expedition-fallen-SX2uFAaF/README.md) with a pouch fallback for respawn, travel and older saves.
 - [x] [Keep loot visible across party switches](EXPEDITION_PROGRESS.md#december-17--loot-during-a-party-switch) without resetting the timer or losing item inspection.
 - [x] [Pause a pickup receipt while covered](EXPEDITION_PROGRESS.md#december-17--reading-loot-after-a-map-check) and show the page count on narrow and wide screens.
+- [x] Keep [wilderness caches](EXPEDITION_PROGRESS.md#december-17--hidden-wilderness-caches) hidden until the clue, then show the glints and opening animation.
 - [x] [Sparkle before chest interaction and list the actual rewards](EXPEDITION_PROGRESS.md#december-17--opening-a-chest) with either Auto-loot setting.
 - [x] Require selection even with Auto-loot on. [Click a corpse or pouch](proofs/expedition-click-oljAbAzB/README.md) to collect that drop and briefly list the items and gold. Walking past, killing and toggling Auto-loot leave all drops untouched. [Consecutive pickups](proofs/expedition-pickups-shJ7znhf/README.md) keep the earlier items visible.
 - [x] [Enemy loot inspection, partial pickup and optional Auto-loot](proofs/expedition-loot-vDg2eOYN/README.md) · [Proximity and visible remaining contents](proofs/expedition-loot-kZsY9G/README.md) · [Gold pickup indicator](proofs/expedition-coins-L1RA5Vpg/README.md)

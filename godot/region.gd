@@ -750,6 +750,11 @@ func refresh(data: Dictionary) -> void:
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
 		_outposts.refresh(data.get("detour", {}), still_apparatus, data.get("gathering", ""), data.party)
+	_refresh_harvest(data)
+	_garden.refresh(beds, library, materials, data)
+
+
+func _refresh_harvest(data: Dictionary) -> void:
 	var active: Array = data.get("available", [])
 	var now := Time.get_ticks_msec()
 	_update_chests(active, data.get("open_chests", []), now)
@@ -762,7 +767,6 @@ func refresh(data: Dictionary) -> void:
 	for id in harvest:
 		var item: MeshInstance3D = harvest[id]
 		item.visible = id in active or _inspection_until.has(id)
-	_garden.refresh(beds, library, materials, data)
 
 
 func lamp(x: float, z: float, tint: Color, energy: float = 1.4, height: float = 2.06) -> void:

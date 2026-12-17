@@ -120,6 +120,8 @@ func _station(site: Dictionary) -> void:
 		else:
 			model = site.prop
 		harvest[site.id] = prop(model, site.x, site.z - 0.46)
+		if site.kind == "secret":
+			_watch_chest(site.id, harvest[site.id])
 		preload("res://harvest_contact.gd").attach(harvest[site.id])
 	elif site.has("emblem"):
 		place("Bell", site.x, site.z - 1.3, 1.06, 0)
@@ -156,8 +158,7 @@ func refresh(data: Dictionary) -> void:
 
 func _sync() -> void:
 	evidence.sync(_progress.get("quests", []))
-	for id in harvest:
-		harvest[id].visible = id in _progress.get("available", [])
+	_refresh_harvest(_progress)
 
 
 func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:

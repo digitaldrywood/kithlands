@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Hidden wilderness caches
+
+[Widow’s Teeth](proofs/expedition-cache-TUQQY9Ql/cache.webp) in headless Chrome on build 21296. A temporary save started beside the revealed cache. The Tide Bat interrupted the first attempt. With enemies on respawn, F opened the lid and the receipt stayed after the chest disappeared. The test used a disposable save and did not change encounter settings.
+
+Headless Godot ran field_quest_hosts_test.gd with shared data for all four caches. They stay hidden until the clue, light up when available and disappear after opening. Reduced motion skips the lid swing. TestWildSecrets checked the reward and repeat interaction.
+
 ## December 17 · Reading loot after a map check
 
 [Portrait touch sequence](proofs/expedition-receipt-5d49VrG0/touch.webp) and [desktop pages](proofs/expedition-receipt-5d49VrG0/desktop.webp) show the first reward page returning after opening the map for longer than one page, followed by the pattern and cooking lesson. Chrome ran `node client/e2e/expedition-trails.mjs 21295 alden --cover-receipt` with and without `--touch`. The server sent the receipt once. Touch was emulated.

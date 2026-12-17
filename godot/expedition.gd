@@ -919,6 +919,7 @@ func receive(data: Dictionary) -> void:
 	region.still_apparatus = shelf.settings.values.motion > 0
 	region.refresh(data)
 	frontier.refresh(data)
+	wilderness.still_apparatus = region.still_apparatus
 	wilderness.refresh(data)
 	var hero := point(data.party[int(data.leader)])
 	feedback.indoors = region.has_method("indoors") and region.indoors()

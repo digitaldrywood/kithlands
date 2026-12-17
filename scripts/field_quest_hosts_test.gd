@@ -49,6 +49,27 @@ func _run() -> void:
 			roads._station(site)
 			grounds += 1
 	check(grounds > 0 and roads.scatter.size() == before, "Hunting grounds must leave scenery intact")
+	roads.library.Cache = BoxMesh.new()
+	roads.materials.Rock = StandardMaterial3D.new()
+	roads.materials.Craft = StandardMaterial3D.new()
+	roads.still_apparatus = true
+	for site in wild.sites:
+		if site.kind != "secret":
+			continue
+		site.resource = false
+		roads._station(site)
+		roads._refresh_harvest({})
+		var cache: MeshInstance3D = roads.harvest[site.id]
+		var glint: MeshInstance3D = roads._chest_lights[site.id]
+		check(not cache.visible and not glint.visible, "Hidden cache revealed before clue")
+		roads._refresh_harvest({"available": [site.id]})
+		check(cache.visible and glint.visible, "Clue must reveal a sparkling cache")
+		roads._refresh_harvest({})
+		check(cache.visible and not glint.visible and roads._lids[site.id].rotation.x < -1., "Claimed cache must open without motion")
+		roads._inspection_until[site.id] = 0
+		roads._refresh_harvest({})
+		check(not cache.visible, "Claimed cache must disappear after inspection")
+	check(roads._chest_lights.size() == wild.secrets.size(), "Every secret needs a cache")
 	for district in wild.regions:
 		for site in wild.sites:
 			if site.id in [district.hunt.host, district.steps[0].site]:
