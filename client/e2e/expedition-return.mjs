@@ -15,6 +15,15 @@ const buildPort = Number(process.argv[2]);
 assert(Number.isInteger(buildPort) && buildPort > 1023 && buildPort < 65536);
 const build = join(root, "client/tmp/expedition-" + buildPort);
 const hero = process.argv[3] ?? "fenn";
+const tablet = process.argv.includes("--tablet");
+const network = tablet
+  ? {
+      offline: false,
+      latency: 60,
+      downloadThroughput: 2500000,
+      uploadThroughput: 625000,
+    }
+  : null;
 const career = new Map([
   ["fenn", "barrier"],
   ["rook", "flame"],
@@ -59,7 +68,10 @@ try {
   }
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     headless: true,
-    viewport: { width: 1280, height: 720 },
+    hasTouch: tablet,
+    viewport: tablet
+      ? { width: 1024, height: 640 }
+      : { width: 1280, height: 720 },
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
@@ -68,15 +80,17 @@ try {
   const errors = [];
   const retry = process.argv.includes("--retry");
   // Routing disables Chromium's HTTP cache. Keep timing runs unmodified.
-  const timing = process.argv.includes("--timing");
+  const timing = tablet || process.argv.includes("--timing");
   assert(!(timing && retry), "Use --retry separately from --timing");
-  const region = JSON.parse(
+  const worlds = JSON.parse(
     readFileSync(join(build, "game/world_index.json"), "utf8"),
-  )[hero];
+  );
+  const region = worlds[hero];
   const pack = base + "/packs/" + region.hash + ".zip";
   let requests = 0;
   if (timing) {
     await page.addInitScript(() => {
+      performance.setResourceTimingBufferSize(1000);
       const observer = new MutationObserver(() => {
         if (document.getElementById("arrival")?.style.opacity !== "0") return;
         performance.mark("field-reveal");
@@ -110,11 +124,16 @@ try {
       errors.push("Incorrect startup landscape");
   });
   page.on("pageerror", (e) => errors.push(e.message));
+  if (tablet)
+    page.on("requestfailed", (r) =>
+      console.log("Request failed", new URL(r.url()).pathname, r.failure()),
+    );
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
     if (m.text().includes("Landscape")) console.log(m.text());
   });
   const cdp = await context.newCDPSession(page);
+  if (network) await cdp.send("Network.emulateNetworkConditions", network);
   let frames = [];
   cdp.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
     frames.push({ stamp: Math.round(metadata.timestamp * 1000), data });
@@ -130,9 +149,19 @@ try {
         maxHeight: 360,
         everyNthFrame: 1,
       });
+    if (tablet && run === "reload") {
+      const menu = page.waitForResponse(
+        (r) => r.ok() && new URL(r.url()).searchParams.get("list") === "1",
+      );
+      await page.keyboard.press("F8");
+      await (await menu).finished();
+    }
     const started = Date.now();
     const first = page.waitForResponse(
-      (r) => r.url().startsWith(base + "/step?") && r.ok(),
+      (r) =>
+        r.url().startsWith(base + "/step?") &&
+        r.ok() &&
+        r.request().postDataJSON()?.init === true,
       { timeout: 120000 },
     );
     if (run === "cold") await page.goto(base + "/");
@@ -158,19 +187,66 @@ try {
       const reveal = await page.evaluate(() =>
         Math.round(performance.getEntriesByName("field-reveal")[0].startTime),
       );
+      if (tablet && run === "cold")
+        await page.waitForFunction(
+          (url) =>
+            performance.getEntriesByName(url).some((r) => r.responseEnd > 0),
+          base + "/packs/" + worlds.score.hash + ".zip",
+          { timeout: 30000 },
+        );
       const resources = await page.evaluate(() =>
-        performance.getEntriesByType("resource").map((r) => ({
-          path: new URL(r.name).pathname,
-          start: Math.round(r.startTime),
-          end: Math.round(r.responseEnd),
-          transferred: r.transferSize,
-          decoded: r.decodedBodySize,
-        })),
+        [
+          ...performance.getEntriesByType("navigation"),
+          ...performance.getEntriesByType("resource"),
+        ]
+          .filter((r) => new URL(r.name).origin === location.origin)
+          .map((r) => ({
+            path: new URL(r.name).pathname,
+            start: Math.round(r.startTime),
+            end: Math.round(r.responseEnd),
+            transferred: r.transferSize,
+            encoded: r.encodedBodySize,
+            decoded: r.decodedBodySize,
+          })),
       );
+      const totals = { transferred: 0, encoded: 0, decoded: 0 };
+      for (const entry of resources)
+        for (const key of Object.keys(totals)) totals[key] += entry[key];
+      const atReveal = resources
+        .filter((r) => r.end <= reveal)
+        .reduce((sum, r) => sum + r.transferred, 0);
+      console.log(run, "bytes", totals, "by reveal", atReveal);
       writeFileSync(
         join(dir, run + ".json"),
-        JSON.stringify({ reveal, handoff, resources }, null, 2),
+        JSON.stringify(
+          { hero, network, reveal, handoff, atReveal, totals, resources },
+          null,
+          2,
+        ),
       );
+      if (tablet) {
+        const snapshots = resources.filter(
+          (r) => r.path === "/step" && r.decoded > 8192,
+        );
+        assert(snapshots.length >= 2, "missing initial or resumed field state");
+        for (const snapshot of snapshots)
+          assert(
+            snapshot.encoded > 0 && snapshot.encoded < snapshot.decoded / 2,
+            "uncompressed game state",
+          );
+        const originPack = resources.filter(
+          (r) => r.path === new URL(pack).pathname,
+        );
+        if (run === "cold") {
+          assert.equal(originPack.length, 1);
+          assert.equal(originPack[0].decoded, region.bytes);
+        }
+        const archives = resources.filter((r) => r.path.startsWith("/packs/"));
+        assert.equal(
+          archives.some((r) => r.transferred > 0),
+          run === "cold",
+        );
+      }
       for (const ext of [".js", ".wasm", ".pck"]) {
         const core = resources.filter(
           (r) =>

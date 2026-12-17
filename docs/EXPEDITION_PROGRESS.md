@@ -1,5 +1,18 @@
 # Expedition production ledger
 
+## December 17 · Browser game state compression
+
+Chrome loaded a saved hero with an empty cache and reloaded from the F8 menu. The shell requests gzip from the existing Go endpoint, then hands Godot the decoded stream without the compressed length or encoding. The native client keeps its own decoder. TestFieldWireGzip, TestLootSectionInvalidation and TestFieldSectionInvalidation passed. The browser workshop test covered [crafting and reloaded bags](proofs/expedition-transfer-CVm0zrLG/work.webp), gathering, trades and saved filters.
+
+| Saved region | First state bytes before → after | Median subsequent state bytes before → after on cold run | MB by reveal cold / reload | Seconds to reveal cold / reload |
+| --- | ---: | ---: | ---: | ---: |
+| [Glasshouse Hollow](proofs/expedition-transfer-CVm0zrLG/fenn1762.webp) | 500,919 → 105,208 | 76,651 → 18,180 | 33.24 / 0.12 | 23.69 / 7.52 |
+| [Ashfall Orchard](proofs/expedition-transfer-CVm0zrLG/rook1763.webp) | 501,930 → 105,224 | 76,643 → 18,193 | 32.56 / 0.12 | 23.05 / 7.30 |
+
+Run `node client/e2e/expedition-return.mjs 21227 fenn --tablet` and repeat with rook. These are individual headless Chrome runs with touch emulation at 1024 × 640 and 20 Mbps down, 5 Mbps up and 60 ms latency on a Mac running other tests. Timing includes rendering and compilation. Resource Timing counts completed same-origin transfers at the start of the reveal. The full logs also include later game updates and background music. The cold runs waited for the score before opening the save menu. Refreshing mid-request in an earlier run produced a fetch error during navigation. The save-menu path passed. Physical Android performance and recovery during forced refresh need separate checks.
+
+[Reef before](proofs/expedition-transfer-CVm0zrLG/fenn-plain-cold.json) · [reload](proofs/expedition-transfer-CVm0zrLG/fenn-plain-reload.json) · [reef after](proofs/expedition-transfer-CVm0zrLG/fenn-gzip-cold.json) · [reload](proofs/expedition-transfer-CVm0zrLG/fenn-gzip-reload.json) · [orchard before](proofs/expedition-transfer-CVm0zrLG/rook-plain-cold.json) · [reload](proofs/expedition-transfer-CVm0zrLG/rook-plain-reload.json) · [orchard after](proofs/expedition-transfer-CVm0zrLG/rook-gzip-cold.json) · [reload](proofs/expedition-transfer-CVm0zrLG/rook-gzip-reload.json)
+
 ## December 17 · Moss Jelly acid surge
 
 [Warning, impact and recovery](proofs/expedition-acid-FAkEjNKd/sequence.webp) in headless Chrome on Roundroot Lane. Holding E until clear of the 2.35 m mark [left Alden at 35 HP](proofs/expedition-acid-FAkEjNKd/dodge.webp). Standing still took him to 27 HP. Both runs saw one impact at (−10, 20). The [first pass](proofs/expedition-acid-FAkEjNKd/1745.webp) had an overly bright continuous rim. [The revision](proofs/expedition-acid-FAkEjNKd/1747.webp) breaks the highlights into smaller patches. [Reduced motion](proofs/expedition-acid-FAkEjNKd/1749.webp) omits flying drops and holds a low profile. The effect reuses one indexed mesh, fades within 620 ms and adds 1,687 bytes to the Brotli web pack measured against build 21224.

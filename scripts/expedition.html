@@ -153,7 +153,17 @@ window.fetch = (url, init) => {
         return send(url, retrying ? {...init, cache: 'reload'} : init).then(packBlocks);
     }
     if (init?.method === 'POST' && typeof url === 'string' && url.startsWith(fieldURL)) {
-        return send(url, {...init, keepalive: true});
+        const headers = new Headers(init.headers);
+        headers.set('X-Field-Compression', 'gzip');
+        return send(url, {...init, headers, keepalive: true}).then(response => {
+            if (response.headers.get('Content-Encoding') !== 'gzip') return response;
+            const decoded = new Headers(response.headers);
+            decoded.delete('Content-Encoding');
+            decoded.delete('Content-Length');
+            return new Response(response.body, {
+                headers: decoded, status: response.status, statusText: response.statusText
+            });
+        });
     }
     return send(url, init);
 };

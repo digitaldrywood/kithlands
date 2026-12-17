@@ -1,0 +1,147 @@
+{
+  "hero": "rook",
+  "network": {
+    "offline": false,
+    "latency": 60,
+    "downloadThroughput": 2500000,
+    "uploadThroughput": 625000
+  },
+  "reveal": 22843,
+  "handoff": 23449,
+  "atReveal": 32953139,
+  "totals": {
+    "transferred": 35807979,
+    "encoded": 35803179,
+    "decoded": 69113457
+  },
+  "resources": [
+    {
+      "path": "/",
+      "start": 0,
+      "end": 74,
+      "transferred": 15783,
+      "encoded": 15483,
+      "decoded": 15483
+    },
+    {
+      "path": "/kith-4587f8b09e02c9d78f1acc96cae2dc957dc546ef909a3bf235212aeb906d3376.js",
+      "start": 81,
+      "end": 183,
+      "transferred": 64809,
+      "encoded": 64509,
+      "decoded": 280187
+    },
+    {
+      "path": "/kith-4587f8b09e02c9d78f1acc96cae2dc957dc546ef909a3bf235212aeb906d3376.wasm",
+      "start": 230,
+      "end": 6039,
+      "transferred": 6902899,
+      "encoded": 6902599,
+      "decoded": 39514754
+    },
+    {
+      "path": "/kith-94225284aec33c3973997525d5462228a3d5729e077e2292e9b41a5dc1db6568.pck",
+      "start": 230,
+      "end": 7833,
+      "transferred": 11236419,
+      "encoded": 11236119,
+      "decoded": 11718564
+    },
+    {
+      "path": "/compass.svg",
+      "start": 237,
+      "end": 307,
+      "transferred": 1987,
+      "encoded": 1687,
+      "decoded": 1687
+    },
+    {
+      "path": "/preferences",
+      "start": 11095,
+      "end": 11168,
+      "transferred": 302,
+      "encoded": 2,
+      "decoded": 2
+    },
+    {
+      "path": "/step",
+      "start": 11111,
+      "end": 11383,
+      "transferred": 502230,
+      "encoded": 501930,
+      "decoded": 501930
+    },
+    {
+      "path": "/packs/327ebd95be2d2aa3d508051904c58cf284efbbe97fabaef280cda1a78e4e0b6d.zip",
+      "start": 11497,
+      "end": 17741,
+      "transferred": 12682329,
+      "encoded": 12682029,
+      "decoded": 12682029
+    },
+    {
+      "path": "/packs/e60699a8ffe7c8b6310624c0098eb9df2c0471d7b7a9d5f730e915ebe4f71980.zip",
+      "start": 11497,
+      "end": 12558,
+      "transferred": 928194,
+      "encoded": 927894,
+      "decoded": 927894
+    },
+    {
+      "path": "/packs/ddc7fe80e76245348fa5b06c33fb43187b5c1b4ead6532d97d652fa5f7de4f3f.zip",
+      "start": 11497,
+      "end": 12311,
+      "transferred": 618187,
+      "encoded": 617887,
+      "decoded": 617887
+    },
+    {
+      "path": "/packs/987dbff13a1ee60568d00f507353f824f5d232e74d4b85fde6909455c997fcb9.zip",
+      "start": 22855,
+      "end": 24148,
+      "transferred": 2470490,
+      "encoded": 2470190,
+      "decoded": 2470190
+    },
+    {
+      "path": "/step",
+      "start": 22935,
+      "end": 23065,
+      "transferred": 76947,
+      "encoded": 76647,
+      "decoded": 76647
+    },
+    {
+      "path": "/step",
+      "start": 23153,
+      "end": 23273,
+      "transferred": 76939,
+      "encoded": 76639,
+      "decoded": 76639
+    },
+    {
+      "path": "/step",
+      "start": 23390,
+      "end": 23514,
+      "transferred": 76943,
+      "encoded": 76643,
+      "decoded": 76643
+    },
+    {
+      "path": "/step",
+      "start": 23608,
+      "end": 23733,
+      "transferred": 76948,
+      "encoded": 76648,
+      "decoded": 76648
+    },
+    {
+      "path": "/step",
+      "start": 23924,
+      "end": 24046,
+      "transferred": 76573,
+      "encoded": 76273,
+      "decoded": 76273
+    }
+  ]
+}
