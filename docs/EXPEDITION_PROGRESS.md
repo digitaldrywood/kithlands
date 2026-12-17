@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Safe Ricochet targets
+
+With threat avoidance on, Kest used to hold Ricochet whenever the first nearby enemy had no tank threat, even if another enemy was safe. Kest now skips unsafe targets both when choosing the cast and at impact. If all secondary targets are risky, Kest holds the cast. If that happens after paying for the shot, the primary still lands once. The player keeps their target.
+
+From server run `go test ./cmd/mill_preview -run '^Test(ProfileChainLateArrival|ProfileSafeStrike|TechniquePaidCastAndNoPhantomBounce)$' -count=1`. This covers an eligible third enemy, an over-cap second enemy, targets entering or losing tank coverage mid-cast, handoffs, and mana accounting. The profile, technique, hybrid, tactics and relic tests and `make balance-sim` also passed. In [manual play](proofs/expedition-safe-flight-FHopPzOb/manual.webp), `node client/e2e/expedition-party-battle.mjs 21251 --ricochet --headless` verified all three flight segments. The automatic selection cases ran in Go.
+
 ## December 17 · Alternate pledges and Black Flood
 
 On 312bc51d, [seed 7331](proofs/expedition-7331-fka300lT/alternate.txt) completed all 27 steps of the nine alternate companion routes, all Vale quest book entries, the wild roads and caches, every cooperative and the third contracts. The driver approached quests locally 659 times. Its 45 save and reload checks reached a maximum save size of 307,679 bytes. From server run `KITHLANDS_PILGRIMAGE=7331/grand-alt KITHLANDS_PILGRIMAGE_LOOT=auto go test ./cmd/mill_preview -timeout 60m -run '^TestPilgrimage$' -v -count=1`.

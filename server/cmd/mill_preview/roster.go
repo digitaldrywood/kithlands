@@ -598,14 +598,21 @@ func (f *fieldSession) sparkPower(i int, target *foeState, level int) int {
 	}
 }
 
-func (f *fieldSession) chainTarget(target *foeState) *foeState {
+func (f *fieldSession) chainTarget(target *foeState, actor, power int, profile *tacticProfile) (secondary *foeState, blocked bool) {
+	decision := f.decisions[actor]
 	for j := range f.Foes {
 		e := &f.Foes[j]
-		if e != target && e.HP > 0 && e.Chasing && e.dist(target.point) <= 5 && f.mesh.clear(e.point, target.point) {
-			return e
+		if e == target || e.HP <= 0 || !e.Chasing || e.Returning || e.dist(target.point) > 5 || !f.mesh.clear(e.point, target.point) {
+			continue
 		}
+		if profile != nil && !f.threatSafe(actor, *profile, e, power, "spark") {
+			blocked = true
+			continue
+		}
+		f.decisions[actor] = decision
+		return e, false
 	}
-	return nil
+	return nil, blocked
 }
 
 func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
@@ -629,10 +636,11 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	// Select the plan before a lethal primary hit can end Boss mode.
 	// The original target is paid for, but a bounce can find a new add
 	// during the cast. Check the actual second target at impact.
-	var profile tacticProfile
-	var custom bool
+	var profile *tacticProfile
 	if automatic && signature && f.hero(f.Lineup[i]).ClassID == "chain" {
-		profile, custom = f.activeProfile(i)
+		if p, custom := f.activeProfile(i); custom {
+			profile = &p
+		}
 	}
 	before := target.HP
 	f.hit(target, i, f.sparkPower(i, target, level), "spark")
@@ -647,11 +655,11 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 		}
 	}
 	if signature && f.hero(f.Lineup[i]).ClassID == "chain" {
-		if other := f.chainTarget(target); other != nil {
-			power := 15 + level*2
-			if custom && (!profile.Damage || !f.threatSafe(i, profile, other, power, "spark")) {
-				return
-			}
+		if profile != nil && !profile.Damage {
+			return
+		}
+		power := 15 + level*2
+		if other, _ := f.chainTarget(target, i, power, profile); other != nil {
 			from := ""
 			if target.HP < before {
 				from = target.ID

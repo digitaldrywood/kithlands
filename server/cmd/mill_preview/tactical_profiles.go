@@ -351,9 +351,8 @@ func (f *fieldSession) safeStrikeTarget(i int, p tacticProfile, ability fieldSki
 			return false
 		}
 		if chain {
-			if other := f.chainTarget(e); other != nil && !f.threatSafe(i, p, other, 15+level*2, "spark") {
-				return false
-			}
+			_, blocked := f.chainTarget(e, i, 15+level*2, &p)
+			return !blocked
 		}
 		return true
 	}

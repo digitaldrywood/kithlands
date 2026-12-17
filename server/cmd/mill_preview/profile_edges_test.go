@@ -5,7 +5,7 @@ import "testing"
 // An add can join after approval and before a chained strike lands. The
 // paid primary hit survives the handoff. A bounce is a fresh targeting choice.
 func TestProfileChainLateArrival(t *testing.T) {
-	for _, scenario := range []string{"unclaimed", "claimed", "tank-down", "manual", "risk", "handoff"} {
+	for _, scenario := range []string{"unclaimed", "claimed", "tank-down", "manual", "risk", "handoff", "safe-alternative", "late-alternative", "lost-alternative", "over-cap"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := marchingTrio(t)
 			f.unlock("kest")
@@ -21,7 +21,16 @@ func TestProfileChainLateArrival(t *testing.T) {
 			e.HP, e.MaxHP, e.Chasing, e.Threat[tank] = 900, 900, true, 250
 			add.point = e.point
 			add.HP, add.MaxHP, add.Chasing = 400, 400, false
+			third := &f.Foes[2]
+			third.point, third.HP, third.MaxHP = e.point, 500, 500
+			third.Threat[tank] = 250
+			third.Chasing = scenario == "safe-alternative" || scenario == "lost-alternative" || scenario == "over-cap"
+			add.Chasing = third.Chasing
+			if scenario == "over-cap" {
+				add.Threat[tank], add.Threat[striker] = 100, 100
+			}
 			p := f.profilePair(striker).Normal
+			p.Target = "focus"
 			p.Cooldowns = "ready"
 			p.Avoid = scenario != "risk"
 			setProfile(t, f, striker, "normal", p)
@@ -37,6 +46,10 @@ func TestProfileChainLateArrival(t *testing.T) {
 			paid := f.Mana[striker]
 			add.Chasing = true
 			switch scenario {
+			case "late-alternative":
+				third.Chasing = true
+			case "lost-alternative":
+				third.Threat[tank] = 0
 			case "claimed":
 				add.Threat[tank] = 200
 			case "tank-down":
@@ -49,6 +62,13 @@ func TestProfileChainLateArrival(t *testing.T) {
 			f.assist(2, e)
 			if e.HP >= 900 || f.Mana[striker] != paid || f.Support[striker].ID != "" {
 				t.Fatal("lost or double-charged primary", e.HP, f.Mana[striker])
+			}
+			wantThird := scenario == "safe-alternative" || scenario == "late-alternative" || scenario == "over-cap"
+			if wantThird && (f.decisions[striker] == "Waiting for tank" || f.decisions[striker] == "Holding for threat") {
+				t.Fatal("stale threat warning", f.decisions)
+			}
+			if (third.HP < 500) != wantThird || f.Target != e.ID {
+				t.Fatalf("alternative hp=%d focus=%s decisions=%v", third.HP, f.Target, f.decisions)
 			}
 			want := scenario == "claimed" || scenario == "manual" || scenario == "risk"
 			if (add.HP < 400) != want {

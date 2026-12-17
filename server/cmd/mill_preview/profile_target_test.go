@@ -165,7 +165,8 @@ func TestProfileSafeStrike(t *testing.T) {
 				focus.Threat[tank], other.Threat[tank] = 0, 500
 				want = nil
 			case "unsafe-bounce":
-				if f.hero(f.Lineup[striker]).ClassID != "chain" || !f.signatures() || f.chainTarget(focus) != other {
+				bounce, _ := f.chainTarget(focus, striker, 0, nil)
+				if f.hero(f.Lineup[striker]).ClassID != "chain" || !f.signatures() || bounce != other {
 					t.Fatal("expected active focus with unsafe secondary")
 				}
 				want = nil
