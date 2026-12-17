@@ -135,11 +135,19 @@ async function run() {
       await page.mouse.move(600, 370);
       for (let n = 0; n < 4; n++) await page.mouse.wheel(0, -100);
     }
+    const interact = async () => {
+      if (!process.argv.includes("--pointer")) return press("f");
+      assert.equal(localStop, 3);
+      assert(!process.argv.includes("--close"));
+      const y = hero === "mira" ? 84 : 135;
+      if (keyboard) await page.mouse.click(724, y, { button: "right" });
+      else await page.touchscreen.tap(724, y);
+    };
     await shot("local");
     const working = frame((f) =>
       hero === "mira" ? f.council?.brush : f.detour?.lit === mask,
     );
-    await press("f");
+    await interact();
     const next = await working;
     assert.equal(next.detour.destination, id);
     await shot("choice");
@@ -154,7 +162,7 @@ async function run() {
     const resume = frame(
       (f) => f.detour?.lit === mask && f.detour.destination === following,
     );
-    await press("f");
+    await interact();
     const result = await resume;
     if (hero === "oren") assert.equal(result.detour.cargo, hero);
     assert.equal(result.quests[0].progress, "1 / 3");

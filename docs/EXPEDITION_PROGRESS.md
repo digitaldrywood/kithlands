@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Pointing at quest objects
+
+The tracked objective points to the actual outpost model. The old interaction point could be two meters away. Right-click or tap the downward arrow to interact. A notice that would cover it moves above the action bar. Check Dawn petal with [mouse](proofs/expedition-pointer-ctUJTXxy/dawn-mouse.webp) and [touch](proofs/expedition-pointer-ctUJTXxy/dawn-touch.webp), then the hazel mother with [mouse](proofs/expedition-pointer-ctUJTXxy/hazel-mouse.webp) and [touch](proofs/expedition-pointer-ctUJTXxy/hazel-touch.webp).
+
+Headless Chrome ran `node client/e2e/expedition-council.mjs 21272 mira --local-stop --pointer --keyboard` and repeated with oren, then both without `--keyboard` for touch emulation. The pointer opened the flower inspection and collected the pollen after a keyboard brush choice. At the tree it watered the roots and refilled the cup.
+
+Godot checked 27 stations from three angles with mouse and touch sizes using local and streamed models. Ran the staged project's main script with `--check-only` and the headless field_outpost, field_sign, field_quest_hosts, field_reticle, field_action_tip and field_target tests. The browser checks cover landscape mode.
+
 ## December 17 · Mothveil in bloom
 
 [Compare all three flowers](proofs/expedition-mothveil-WTMwnkJf/flowers.webp) from top to bottom in Sunset, Midnight and Dawn order. Each row shows the earlier model, the new bloom and the same bloom after gathering. Sunset has clusters of pollen around its red petals. Midnight has silver threads and a hanging cocoon. Dawn has a nectar cup below the raised pollen. The hovering moth now beats its wings and banks as it circles. The [harvested flowers after reloading](proofs/expedition-mothveil-WTMwnkJf/restored.webp) have no pollen and draw two additional moths.

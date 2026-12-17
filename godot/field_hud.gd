@@ -188,6 +188,7 @@ var sites: Dictionary = {}
 var touch_tip_left := 0.0
 var inspected_slot := -1
 var toast := ""
+var objective_pointer := Rect2()
 var toast_left := 0.0
 var bag_open := false
 var font: Font

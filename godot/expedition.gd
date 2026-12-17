@@ -1043,6 +1043,7 @@ func receive(data: Dictionary) -> void:
 		if head.has_area():
 			areas.append(head)
 	study_site = {}
+	hud.objective_pointer = Rect2()
 	sign_index.follow(hero, self)
 	for id in markers:
 		var marker = markers[id]
@@ -1085,6 +1086,16 @@ func receive(data: Dictionary) -> void:
 				and site.prop in ["flower", "ore", "altar", "treasure"]
 			):
 				study_site = site
+			if objective and not cue and site.kind in ["detour", "detour_work"]:
+				var anchor: Vector3 = region._outposts.objective_anchor(id)
+				if anchor.is_finite():
+					for button in [hud.target, hud.pursue]:
+						if button.is_visible_in_tree():
+							areas.append((button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, button.size)).grow(4.))
+					marker.point_to(camera, anchor, hud.touch, areas)
+					if marker.badge and marker.badge.visible:
+						hud.objective_pointer = hud.sheet.get_global_transform_with_canvas().affine_inverse() * areas.back()
+					continue
 			marker.present(camera, site, objective, hud.touch, areas, head, cue)
 	herbs.visible = data.herbs
 	bag.refresh(data)

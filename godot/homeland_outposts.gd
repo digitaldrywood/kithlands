@@ -113,6 +113,26 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 		lights.append(light)
 
 
+func objective_anchor(id: String) -> Vector3:
+	var base: MeshInstance3D
+	var height := 0.
+	if worksites.has(id) and is_instance_valid(worksites[id]):
+		base = worksites[id].stand
+	else:
+		for control in apparatus:
+			if is_instance_valid(control) and control.site_id == id:
+				base = control.get_parent() as MeshInstance3D
+				if control.moths:
+					height = 3.1
+				break
+	if not base or not base.is_visible_in_tree():
+		return Vector3.INF
+	var bounds := base.get_aabb()
+	var anchor := bounds.get_center()
+	anchor.y = maxf(height, bounds.end.y)
+	return base.to_global(anchor)
+
+
 func pick(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> String:
 	if not available:
 		return ""

@@ -7,6 +7,7 @@ const HUD_MASK := 1 << (HUD_LAYER - 1)
 const PERSON := preload("res://compass/folk.svg")
 const TRAVEL := preload("res://compass/portal.svg")
 const TRADER := preload("res://compass/chest.svg")
+const POINTER := preload("res://compass/route.svg")
 const OBJECTIVE := preload("res://compass/quest.svg")
 
 const QuestMark := preload("res://quest_hosts.gd")
@@ -221,6 +222,44 @@ func click_point() -> Vector3:
 	return badge.global_position if badge and badge.visible else global_position
 
 
+func _emblem(texture: Texture2D) -> void:
+	if not badge:
+		badge = Sprite3D.new()
+		badge.layers = layers
+		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		badge.shaded = false
+		add_child(badge)
+	badge.texture = texture
+	badge.flip_v = texture == POINTER
+
+
+func point_to(camera: Camera3D, anchor: Vector3, touch: bool, areas: Array[Rect2]) -> void:
+	text = ""
+	if quest_mark:
+		quest_mark.hide()
+	if badge:
+		badge.hide()
+	var depth := -camera.to_local(anchor).z
+	if depth <= camera.near:
+		return
+	var screen := camera.get_viewport().get_visible_rect()
+	var point := camera.unproject_position(anchor)
+	var radius := 18. if touch else 14.
+	for gap: float in [5., 15., 28., -28., -54.]:
+		var target := point + Vector2.UP * (radius + gap)
+		var box := Rect2(target, Vector2.ZERO).grow(radius)
+		if not screen.grow(-4.).encloses(box) or not _clear(box, areas):
+			continue
+		_emblem(POINTER)
+		var pixels := 2. * depth * tan(deg_to_rad(camera.fov * .5)) / screen.size.y
+		badge.pixel_size = pixels * 2. * radius / POINTER.get_width()
+		badge.global_position = camera.project_position(target, depth)
+		badge.no_depth_test = true
+		badge.show()
+		areas.append(box)
+		return
+
+
 func present(
 	camera: Camera3D, site: Dictionary, objective: String, touch: bool,
 	areas: Array[Rect2] = [], head := Rect2(), errand: Dictionary = {}
@@ -302,13 +341,7 @@ func present(
 		if badge:
 			badge.hide()
 		return
-	if not badge:
-		badge = Sprite3D.new()
-		badge.layers = layers
-		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		badge.shaded = false
-		add_child(badge)
-	badge.texture = OBJECTIVE if objective else _icon(site)
+	_emblem(OBJECTIVE if objective else _icon(site))
 	badge.pixel_size = minf(.0065, px * (30 if touch else 24) / badge.texture.get_width())
 	var radius := badge.pixel_size * badge.texture.get_width() * .5 / px
 	var box := Rect2(point, Vector2.ZERO).grow(radius)

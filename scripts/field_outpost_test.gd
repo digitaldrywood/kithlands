@@ -1,6 +1,7 @@
 extends SceneTree
 ## Pass shared/field_detours.json, then optionally the exported pack directory.
 ## The same station and progress checks exercise native and streamed geometry.
+const Sign := preload("res://field_sign.gd")
 const Stations := preload("res://homeland_outposts.gd")
 const Mechanism := preload("res://homeland_apparatus.gd")
 var failed := false
@@ -53,12 +54,27 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 		check(shift.length() > 1.86, id + " stand too near interaction point")
 		station._pose(0.)
 		var parked := station.transform
+		var marker := Sign.new()
+		region.add_child(marker)
+		marker.prepare({"x": at.x, "z": at.y})
+		var anchor := stations.objective_anchor(station.site_id)
+		check(anchor.is_finite() and base.to_local(anchor).y >= base.get_aabb().end.y - .001, id + " anchor below stand")
 		var focus := base.to_global(base.get_aabb().get_center())
 		var target := camera.get_viewport().get_visible_rect().get_center()
 		for angle in [-.9, 0., .84]:
 			camera.position = focus + Vector3(0, 4., 7.).rotated(Vector3.UP, angle)
 			camera.look_at(focus)
 			for touch in [false, true]:
+				var areas: Array[Rect2] = []
+				marker.show()
+				marker.point_to(camera, anchor, touch, areas)
+				check(areas.size() == 1 and marker.badge and marker.badge.visible and marker.badge.flip_v, id + " missing station pointer")
+				var projected := camera.unproject_position(anchor)
+				var pin := camera.unproject_position(marker.click_point())
+				check(absf(pin.x - projected.x) < 1. and pin.y < projected.y, id + " pointer misses stand")
+				areas.assign([camera.get_viewport().get_visible_rect()])
+				marker.point_to(camera, anchor, touch, areas)
+				check(not marker.badge.visible and areas.size() == 1, id + " pointer overlaps HUD")
 				check(stations.pick(camera, target, [station.site_id], touch) == station.site_id, id + " station miss")
 				check(stations.pick(camera, target, [], touch) == "", id + " unavailable station")
 				check(stations.pick(camera, Vector2.ZERO, [station.site_id], touch) == "", id + " empty corner")

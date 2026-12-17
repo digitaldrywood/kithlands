@@ -31,6 +31,17 @@ func _run() -> void:
 	var areas := Sign.clearances(camera, party, actors)
 	marker.present(camera, site, objective, true, areas)
 	assert(marker.text == "" and marker.badge.visible and not marker.badge.no_depth_test)
+	var spot := Vector3(0., 1.5, 0.)
+	var projected := camera.unproject_position(spot)
+	var panel := Rect2(projected - Vector2(46., 55.), Vector2(92., 55.))
+	var panels: Array[Rect2] = [panel]
+	marker.point_to(camera, spot, true, panels)
+	assert(panels.size() == 2 and not panel.intersects(panels[1]))
+	assert(panels[1].has_point(camera.unproject_position(marker.click_point())))
+	marker.point_to(camera, camera.position + Vector3.BACK, true, panels)
+	assert(not marker.badge.visible and panels.size() == 2)
+	marker.present(camera, site, objective, true, areas)
+	assert(marker.badge.visible and not marker.badge.flip_v and marker.badge.texture == Sign.OBJECTIVE)
 	actor.add_child(actor.rig)
 	actor.rig.position.y = .8
 	actor.mount = true
