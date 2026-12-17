@@ -712,6 +712,7 @@ func _process(dt: float) -> void:
 	if mount:
 		var seat_height: float = .19 - .82 * _rest_scale.y if kind == "fenn" else .115 - bones._hip * _rest_scale.y
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * seat_height)
+		mount.hold_reins(bones)
 	elif jumping:
 		rig.position.y = bones.leap.lift
 	if was_fallen or _loss > 0.:

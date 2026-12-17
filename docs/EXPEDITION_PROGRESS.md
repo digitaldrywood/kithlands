@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Holding the reins
+
+At 60 Hz the old running pose missed the grip by up to 16.7 cm on the stag and 13.6 cm on the bay. The forearms now follow each modeled cord through the neck, head or saddle joint that carries it. Headless Godot checked the grip against nearby mesh vertices and measured both palms at idle, at speed and through a moving jump. All nine pairs stayed within 0.01 mm of their grip centers at 30, 60 and 120 Hz. This measures the palm center, not individual fingers. The shared arm solver also passed the archery suite.
+
+Headless browser checks cover the [original stag](proofs/expedition-reins-zTTKe23U/old-stag.webp), [revised stag](proofs/expedition-reins-zTTKe23U/stag.webp), [bay](proofs/expedition-reins-zTTKe23U/bay.webp) and [Nightfin](proofs/expedition-reins-zTTKe23U/nightfin.webp). The stable route verified purchase, mounting, turning, jumping, dismounting and reloading. The roof partly obscured the airborne view. Native Metal and closer views of the other six pairs remain open.
+
 ## December 17 · Rock formations
 
 [Seven matched browser views](proofs/expedition-geology-oQpIUqFI/README.md) cover Glasshouse Hollow and Ashfall Orchard with and without the interface plus three close-ups. The reef has scalloped ledges and the basalt has sloping caps and broken seams. Foreground dithering, intersecting kelp, repeating fracture shapes and native Metal comparison remain open. The browser rebuilt all 11 world archives. Headless Godot verified 447 models and two guardian rigs and decoded 46 scenes with no failures. A second Blender build reproduced the source GLB byte for byte.

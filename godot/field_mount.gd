@@ -16,6 +16,17 @@ const GAITS := {
 	"boar": {"spacing": .192, "stride": .89, "limb": .82, "rise": .048, "phase": .77, "drop": .046},
 	"stag": {"spacing": .19, "stride": 1.04, "limb": 1.04, "rise": .09, "phase": .74, "drop": .05},
 }
+const REINS := {
+	"bay": Vector3(.246, .542, -.112),
+	"stag": Vector3(.21, -.138, -.498),
+	"ram": Vector3(.246, .486, .04),
+	"boar": Vector3(.28, .597, -.132),
+	"lynx": Vector3(.214, .58, -.144),
+	"nightfin": Vector3(.191, .796, -.217),
+	"groveback": Vector3(.273, .359, .479),
+	"drake": Vector3(.176, .448, .386),
+	"moonclaw": Vector3(.236, .577, .571),
+}
 const HOOVES := [&"hoof0", &"hoof1", &"hoof2", &"hoof3"]
 const PATCH := """
 shader_type spatial;
@@ -55,6 +66,8 @@ var _direction := Vector3.BACK
 var _spacing_scale := 1.
 var _barrel: Node3D
 var _saddle: Node3D
+var _bridle: Node3D
+var _rein_grip: Vector3
 var _crest: Node3D
 var _poll: Node3D
 var _dock: Node3D
@@ -330,6 +343,14 @@ func setup(model: String) -> bool:
 	_saddle = _barrel.get_node("Saddle")
 	_crest = _barrel.get_node("Crest")
 	_poll = _crest.get_node("Poll")
+	_rein_grip = REINS[model]
+	match model:
+		"stag":
+			_bridle = _poll
+		"groveback", "drake", "moonclaw":
+			_bridle = _saddle
+		_:
+			_bridle = _crest
 	_dock = _barrel.get_node("Dock")
 	_switch = _dock.get_node("Switch")
 	if model == "drake":
@@ -374,6 +395,17 @@ func setup(model: String) -> bool:
 	add_child(patch)
 	advance(0., Vector3.ZERO)
 	return true
+
+
+func hold_reins(bones: Skeleton3D) -> void:
+	if not _bridle:
+		return
+	var frame := bones.global_transform.affine_inverse() * _bridle.global_transform
+	for side in ["L", "R"]:
+		var mirror := Vector3(-1. if side == "L" else 1., 1., 1.)
+		var goal := frame * (_rein_grip * mirror)
+		var pole := Vector3(.24, -.85, -.35) * mirror
+		preload("res://field_volley.gd").reach(bones, side, goal, pole)
 
 
 func _turn_steps(turn: float, dt: float, grounded: bool) -> void:

@@ -86,10 +86,8 @@ func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 	pivot += Vector3(.04, .021, .042) * loose
 	var finish := pivot - Vector3(0., 0., .2 + .35 * pull)
 	finish += Vector3(-.155, .046, -.091) * loose
-	var main := _reach(bones, "R", pivot, Vector3(.46, -.73, .22), GRIP)
-	var other := _reach(
-		bones, "L", finish, Vector3(-.89, .28, -.34), Vector3(-GRIP.x, GRIP.y, GRIP.z)
-	)
+	var main := reach(bones, "R", pivot, Vector3(.46, -.73, .22), _weight)
+	var other := reach(bones, "L", finish, Vector3(-.89, .28, -.34), _weight)
 	var upright := Basis(Vector3.UP, PI * .5) * Basis(Vector3.RIGHT, .245 - .18 * pull + .25 * settle)
 	_frame = (main.basis.inverse() * upright).get_rotation_quaternion()
 	var local := upright.inverse() * (other.origin - main.origin)
@@ -101,9 +99,10 @@ func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 
 # Solve the two articulated segments in the shoulder frame. Interpolate
 # authored local poses so interrupting a cast preserves the elbows' lengths.
-func _reach(
-	bones: Skeleton3D, side: String, goal: Vector3, pole: Vector3, palm: Vector3
+static func reach(
+	bones: Skeleton3D, side: String, goal: Vector3, pole: Vector3, weight := 1.
 ) -> Transform3D:
+	var palm := GRIP if side == "R" else Vector3(-GRIP.x, GRIP.y, GRIP.z)
 	var arm := bones.find_bone("Glove" + side)
 	var wrist := bones.find_bone("Wrist" + side)
 	var parent := bones.get_bone_global_pose(bones.get_bone_parent(arm)).basis
@@ -122,8 +121,8 @@ func _reach(
 	var lower := Quaternion(palm.normalized(), (axis * distance - elbow).normalized())
 	var shoulder := parent.get_rotation_quaternion().inverse() * upper
 	var forearm := upper.inverse() * lower
-	bones.set_bone_pose_rotation(arm, bones.get_bone_pose_rotation(arm).slerp(shoulder, _weight))
-	bones.set_bone_pose_rotation(wrist, bones.get_bone_pose_rotation(wrist).slerp(forearm, _weight))
+	bones.set_bone_pose_rotation(arm, bones.get_bone_pose_rotation(arm).slerp(shoulder, weight))
+	bones.set_bone_pose_rotation(wrist, bones.get_bone_pose_rotation(wrist).slerp(forearm, weight))
 	var pose := bones.get_bone_global_pose(wrist)
 	return Transform3D(pose.basis, pose * palm)
 

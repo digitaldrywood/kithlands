@@ -61,7 +61,10 @@ func _run() -> void:
 		check(absf(normal - profile.height) < .002, card.id + " missed configured height")
 		check(reduced > 0. and reduced < normal, card.id + " ignored reduced motion")
 		if economy.mounts.has(card.id):
-			_ride(actor, profile, economy.mounts[card.id].model)
+			var model: String = economy.mounts[card.id].model
+			_ride(actor, profile, model)
+			for rate in [30, 60, 120]:
+				_reins(card, profile, model, rate)
 		if not actor.bones._swimmer:
 			for rate in [30, 60, 120]:
 				_running(profile, rate)
@@ -148,6 +151,41 @@ func _pivot(model: String, rate: int, surface: String, reversal: bool) -> void:
 	print(label)
 	check(drift < .02 and gap > .15 and peak < 10. and support >= 2, label)
 	mount.free()
+
+
+func _reins(card: Dictionary, profile: Dictionary, model: String, rate: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.attire.refresh([], card.role, card.title, card)
+	actor.set_mount(model)
+	var bones: Skeleton3D = actor.bones
+	var bridle: MeshInstance3D = actor.mount._bridle
+	var grip: Vector3 = actor.mount._rein_grip
+	var wrists := [bones.find_bone("WristL"), bones.find_bone("WristR")]
+	for sign_x in [-1., 1.]:
+		var point := grip * Vector3(sign_x, 1., 1.)
+		var nearest := INF
+		for surface in bridle.mesh.get_surface_count():
+			for vertex: Vector3 in bridle.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				nearest = minf(nearest, vertex.distance_to(point))
+		check(nearest < .019, model + " missing rein at " + str(point))
+	var gap := 0.
+	for tick in 5 * rate:
+		if tick >= rate * 2 and tick % (rate / 10) == 0:
+			actor.goal.z += .667
+		if tick == 3 * rate:
+			check(actor.jump(profile, false), model + " moving jump blocked")
+		actor._process(1. / rate)
+		for i in 2:
+			var flip := Vector3(-1. if i == 0 else 1., 1., 1.)
+			var wrist := bones.get_bone_global_pose(wrists[i])
+			var palm := bones.to_global(wrist * (Vector3(.024, -.323, .132) * flip))
+			gap = maxf(gap, palm.distance_to(bridle.to_global(grip * flip)))
+	print(model, " ", rate, " Hz maximum rein gap ", gap)
+	check(gap < .002, model + " lost rein contact")
+	actor.free()
 
 
 func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
