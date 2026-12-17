@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The guardian reward
+
+[Guardian encounters](proofs/expedition-rescue-CKsWmxdt/README.md) now retain the combat XP, rested bonus and loot notice. The journal carries the story forward. Rescue puzzles show the one-time XP reward before the first move and distinguish it from the mastery earned for solving the puzzle without help. In Chrome, both Rook routes earned the promised 19 XP from the same save. The unaided solution added five mastery. Alden saw 13 XP including three rested points and could loot the potion.
+
+All nine TestGuardianAgreements and TestGuardianVictoryNotice cases failed on the previous implementation and passed after the change. The targeted run also passed patrols, the Moonfen opener, early kills, veteran receipts, first unlocks and trial controls. field_trial_input_test.gd, the 46-scene check, go vet for mill_preview and make balance-sim passed.
+
 ## December 16 · Keep the seal in view
 
 [Seven headless Chrome runs](proofs/expedition-watchseal-mvN88bzh/README.md) covered all six watch chests and a second view at Lantern Ruins. A clear close view stays put while the hero crouches. If the hero blocks the seal the camera still moves to include it. The 46-scene export and nine-hero field_inspection_test.gd passed. Full make test passed after the chest state change.

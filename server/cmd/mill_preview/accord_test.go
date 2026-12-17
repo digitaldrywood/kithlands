@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -37,8 +39,12 @@ func TestGuardianAgreements(t *testing.T) {
 			if v.Trial == nil || v.Trial.Title != a.Trial.Title || v.Combat {
 				t.Fatal("failed to approach", v.Story, v.Message)
 			}
+			preview := v.Trial.XP
+			if preview <= 0 || v.Trial.Award == 0 {
+				t.Fatal("missing rescue preview", v.Trial)
+			}
 			v = act(v.Trial.Serial + "guide")
-			if v.Trial == nil || v.Trial.Count != 1 {
+			if v.Trial == nil || v.Trial.Count != 1 || v.Trial.XP != preview || v.Trial.Award != 0 {
 				t.Fatal("guide failed")
 			}
 			reload := func() {
@@ -54,18 +60,29 @@ func TestGuardianAgreements(t *testing.T) {
 				v = pulse(f, fieldCommand{Init: true})
 			}
 			reload()
-			if v.Trial == nil || v.Trial.Count != 1 {
+			if v.Trial == nil || v.Trial.Count != 1 || v.Trial.XP != preview || v.Trial.Award != 0 {
 				t.Fatal("lost guardian trial")
 			}
+			xp := f.Progress.XP
+			f.HideObjective = true
 			for n := 0; n < trialLimit && v.Trial != nil; n++ {
 				v = act(v.Trial.Serial + "guide")
 			}
 			if f.Chapters[d.ID] != restoration || f.Marks[settled] != offerAid || f.Marks[method] != 0 || f.Progress.Wins != before || v.Envoy != nil {
 				t.Fatal("unresolved rescue", v.Message, f.Marks[settled])
 			}
+			gain := f.Progress.XP - xp
+			if gain != preview || !strings.HasPrefix(v.Message, fmt.Sprintf("+%d XP", gain)) || !strings.Contains(v.Message, a.Result) {
+				t.Fatal("missing rescue reward", gain, v.Message)
+			}
 			reload()
 			if f.Marks[settled] != offerAid || f.Marks["rescueXP:"+d.ID] != 1 {
 				t.Fatal("lost agreement")
+			}
+			f.questItem(method, offerAid)
+			f.resolveAccord(d)
+			if f.Progress.XP != xp+gain || f.Progress.Message != a.Result {
+				t.Fatal("repeated rescue reward", f.Progress.XP, f.Progress.Message)
 			}
 			for _, step := range []int{restoration, homecoming} {
 				playChapter(t, f, d, step)
@@ -99,6 +116,45 @@ func TestGuardianAgreements(t *testing.T) {
 			}
 			party.leaveContract(false)
 			playContract(t, party, party.contract(d.ID), 1)
+		})
+	}
+}
+
+func TestGuardianVictoryNotice(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			for _, hide := range []bool{false, true} {
+				f := fresh(t)
+				pulse(f, fieldCommand{Action: "story:" + d.ID})
+				f.Chapters[d.ID] = sentinel
+				f.warp(f.place(d.stepID(fieldwork)).point)
+				pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
+				e := f.foe(d.stepID(sentinel))
+				if e == nil {
+					t.Fatal("missing guardian")
+				}
+				id := f.Lineup[0]
+				track := f.Masteries[id]
+				track.Rested = 3 * restUnit
+				f.Masteries[id] = track
+				f.HideObjective = hide
+				f.Progress.Wins = 2
+				before := f.Progress.XP
+				f.hit(e, 0, e.MaxHP*10, "link")
+				v := f.frame(false)
+				gain := f.Progress.XP - before
+				if f.Chapters[d.ID] != restoration || gain <= 0 || e.LootID == "" {
+					t.Fatal("guardian outcome", gain, v.Story)
+				}
+				for _, want := range []string{e.Name, fmt.Sprintf("+%d XP", gain), "3 rested XP", "Potion"} {
+					if !strings.Contains(v.Message, want) {
+						t.Fatalf("missing %q in %q", want, v.Message)
+					}
+				}
+				if strings.Contains(v.Message, d.Steps[restoration][1]) == hide || !strings.Contains(v.Story.Description, d.Steps[sentinel][2]) {
+					t.Fatal("lost story or ignored tracking", v.Message, v.Story)
+				}
+			}
 		})
 	}
 }

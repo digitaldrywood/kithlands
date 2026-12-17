@@ -261,7 +261,13 @@ func refresh(frame: Dictionary) -> void:
 	message.text = (
 		data.note if data.note else "Leave at any time. Interact with the site to continue."
 	)
-	if data.guided:
+	if data.get("xp", 0) > 0:
+		reward.text = "+%d XP for the rescue" % data.xp
+		if data.guided:
+			reward.text += "\nGuided play   ·   No mastery"
+		elif data.award:
+			reward.text += "\n+%d mastery without a guide" % data.award
+	elif data.guided:
 		reward.text = "Guided play   ·   Story credit"
 	elif data.award:
 		reward.text = "+%d mastery on your own. A guide gives story credit only." % data.award

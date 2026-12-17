@@ -25,6 +25,7 @@ type trialView struct {
 	Needle int    `json:"needle"`
 	Note   string `json:"note"`
 	Award  int    `json:"award"`
+	XP     int    `json:"xp,omitempty"`
 }
 
 func (d storyDef) trial(i int) (trialDef, bool) {
@@ -109,7 +110,11 @@ func (f *fieldSession) trialView(d storyDef) *trialView {
 		caps := f.rules.Mastery.Thresholds
 		award = max(0, min(q.Mastery, caps[len(caps)-1]-f.Masteries[d.ID].XP))
 	}
-	return &trialView{trialDef: q, Board: board, Serial: fmt.Sprintf("trial:%s:%d:", site, t.Serial), Count: len(t.Trace), Guided: t.Guide, Manual: t.Hand > 0, Needle: needle, Note: t.Note, Award: award}
+	xp := 0
+	if d.preparing(&f.expedition) && f.Marks["rescueXP:"+d.ID] == 0 {
+		xp = f.questXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
+	}
+	return &trialView{trialDef: q, XP: xp, Board: board, Serial: fmt.Sprintf("trial:%s:%d:", site, t.Serial), Count: len(t.Trace), Guided: t.Guide, Manual: t.Hand > 0, Needle: needle, Note: t.Note, Award: award}
 }
 
 func (f *fieldSession) trialAction(action string) {

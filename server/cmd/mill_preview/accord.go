@@ -107,12 +107,13 @@ func (f *fieldSession) resolveAccord(d storyDef) {
 	if f.Marks["approach:"+d.ID] == offerAid {
 		// No fabricated kill, loot roll or kill-quest credit. The first rescue
 		// teaches as much as the corresponding encounter, including guided play.
+		f.Progress.Message = d.Chronicle.Accord.Result
 		if f.Marks["rescueXP:"+d.ID] == 0 {
 			f.questItem("rescueXP:"+d.ID, 1)
-			f.awardQuestXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
+			xp, _ := f.awardQuestXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
+			f.Progress.Message = fmt.Sprintf("+%d XP • %s", xp, f.Progress.Message)
 		}
 		f.Marks[key] = offerAid
-		f.Progress.Message = d.Chronicle.Accord.Result
 		f.tradeEvent("chime")
 	} else {
 		if f.Marks == nil {

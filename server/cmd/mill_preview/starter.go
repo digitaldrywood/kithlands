@@ -526,7 +526,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	f.Chapters[d.ID] = i + 1
 	f.resumeStoryPatrol(d)
 	f.dirty = true
-	if !kill || !f.earlyStoryPatrol(d, i) {
+	if !kill {
 		f.Progress.Message = d.Steps[i][2]
 	}
 	// Early solo sites complete immediately or at the end of a trial.

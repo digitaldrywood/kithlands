@@ -23,14 +23,14 @@ func key(code: Key) -> void:
 		root.push_input(input)
 
 
-func snapshot(serial: int, needle: int = 0) -> void:
+func snapshot(serial: int, needle: int = 0, xp := 0, guided := false) -> void:
 	trial.refresh({
 		"story": {"id": "oren", "name": "Test"},
 		"trial": {
 			"serial": "trial:origin_oren_0:%d:" % serial, "kind": "signal",
 			"needle": needle, "manual": true, "goal": "421", "board": "", "count": 0,
 			"tint": "b5e38a", "title": "A woven cradle", "task": "Catch",
-			"note": "", "guided": false, "award": 3,
+			"note": "", "guided": guided, "award": 0 if guided else 3, "xp": xp,
 		}
 	})
 
@@ -68,5 +68,12 @@ func _run() -> void:
 	key(KEY_3)
 	snapshot(11)
 	check(commands.size() == 8, "Drop pending inputs after an unrelated board revision")
+	check(not trial.reward.text.contains("XP"), "Ordinary trials must not promise XP")
+	snapshot(12, 0, 19)
+	check(trial.reward.text.contains("+19 XP") and trial.reward.text.contains("+3 mastery"), "Show rescue rewards")
+	snapshot(13, 0, 19, true)
+	check(trial.reward.text.contains("+19 XP") and trial.reward.text.contains("No mastery"), "Keep guided XP")
+	snapshot(14, 0, 0, true)
+	check(not trial.reward.text.contains("XP"), "Clear paid rescue XP")
 	print("Trial input failures: ", failures)
 	quit(failures)
