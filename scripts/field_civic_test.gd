@@ -824,10 +824,22 @@ func _footfalls(id: String, hz: int, grade: Vector2) -> void:
 	var peak := 0.
 	var slip := 0.
 	var count := 0
+	var head_sway := 0.
+	var transfer := [0., 0.]
+	var body: Node3D = entry.body
+	var crown: Node3D = body.get_node("Cowl")
+	var hip_height: float = body.get_node("ThighR").position.y
 	for frame in 3 * hz:
 		residents._courier(entry, frame / float(hz), 1. / hz, 1)
 		residents._ground(entry, rig.position)
 		var step := (rig.position.x + 1.5) * 2.
+		var hip := (body.transform * (Vector3.UP * hip_height)).x
+		var head := body.transform * crown.position
+		head_sway = maxf(head_sway, absf(head.x))
+		var stance := cos(PI * step)
+		var leg := 0 if stance < 0. else 1
+		transfer[leg] = maxf(transfer[leg], hip * signf(stance))
+		check(hip * stance >= -.001, id + " shifted onto swinging leg")
 		for side in ["l", "r"]:
 			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
 			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
@@ -838,12 +850,14 @@ func _footfalls(id: String, hz: int, grade: Vector2) -> void:
 			peak = maxf(peak, maxf(heel.z, toe.z))
 			var foot := rig.to_global(Vector3(heel.x, heel.z, heel.y))
 			if last.has(side):
-				slip = maxf(slip, absf(foot.x - last[side].x) * hz)
+				slip = maxf(slip, Vector2(foot.x - last[side].x, foot.z - last[side].z).length() * hz)
 				count += 1
 			last[side] = foot
 	residents.elevation = Callable()
 	var label := "%s %d Hz sole error %.4f local, slide %.3f m/s on %s" % [id, hz, peak, slip, grade]
+	label += " transfer %.4f / %.4f head %.4f" % [transfer[0], transfer[1], head_sway]
 	print(label)
+	check(transfer.min() > .026 and transfer.max() < .042 and head_sway < .020, label)
 	check(count > hz * 2 and peak < .006 and slip < .07, label)
 
 
@@ -1090,6 +1104,15 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--footfalls" in OS.get_cmdline_user_args():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "vara", "sol"]:
+			for hz in [30, 60, 120]:
+				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
+					_footfalls(id, hz, grade)
+			residents.unload(id)
+			await process_frame
+		quit(int(failed))
+		return
 	if "--glance" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [30, 60, 120]:

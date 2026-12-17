@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Courier weight transfer
+
+[Matched poses in headless Chrome](proofs/expedition-stance-bcZvNwsA/stance.webp) compare the original walk above with the revised walk below. From left to right the couriers are Alden, Brin, Mira, Kest, Oren, Rook, Vara and Sol. Their hips now move toward the supporting boot while the shoulders lean back toward center and the head stays level. Fenn swims and uses a separate motion.
+
+The new field_civic_test.gd --footfalls check rejected all 72 [original walks](proofs/expedition-stance-bcZvNwsA/base2203.txt) for zero hip travel. The [revised walks](proofs/expedition-stance-bcZvNwsA/civic2199.txt) cover flat ground and two opposite slopes at 30, 60 and 120 Hz. Maximum sole height error fell from 0.0052 to 0.0013 local units. Peak horizontal heel speed in stance remained 0.053 m/s. A trial that dropped the sole correction on entering a pivot caused a jump on slopes. Continuing it through the turn passed all 144 turn cases and the full civic suite. The regular Web export passed a separate touch investigation at Barley Lane. Native visual review remains open.
+
 ## December 17 · Search districts
 
 [Water on credit at Sunspool Farm](proofs/expedition-search-14U3h0m2/field.webp) shows the pinned objective and journal opened with the mouse. The clue uses the same area boundaries as the compass. No resource bearing or map marker is added. [At Barley Lane](proofs/expedition-search-14U3h0m2/inspect.webp), tapping the objective and the investigation on a portrait viewport revealed the finding and changed the route to Tess. The patch was depleted in the disposable save. Headless Chrome, Web export and the Godot atlas, journal and bag comparison tests passed.

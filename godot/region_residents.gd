@@ -972,6 +972,14 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		body.rotation = Vector3(0., -body.rotation.y + facing * .09 * bend * bend, 0.)
 	else:
 		body.rotation.z = 0.
+	var courier := entry.has("pace")
+	if courier:
+		var hip: Vector3 = entry.legs[1].thigh.position
+		var transfer := hip.x * .29 * cos(PI * steps) * weight
+		var lean := transfer * .88
+		body.position.x = transfer + hip.y * sin(lean)
+		body.rotation.z = lean
+		body.get_node("Cowl").rotation.z = -lean
 	var clearance := absf(bank.x.y) * .18 + absf(bank.z.y) * unit * .5 * spread * spread
 	var crouch := .062 if step_length > .5 else .029
 	if entry.has("settle"):
@@ -989,6 +997,8 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			var lift := sin(PI * swing)
 			var arc_angle := turn_angle if turn_angle != 0. else facing * PI * .5
 			var support := smoothstep(.01, .10, Vector2(bank.x.y, bank.z.y).length()) if entry.has("turn_angle") else 0.
+			if courier:
+				support = 1.
 			leg.place(0., .032 * lift * lift, 0., bank, (angle - sweep) * arc_angle, 0., support * (1. - lift * lift))
 			continue
 		var center := 2. * floorf((steps - i + 1.) * .5) + i
@@ -1005,7 +1015,8 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		if step_length > .5 and (weight > .001 or entry.has("settle")):
 			leg.run_step(rig, 1. - absf(steps - center), offset, lift, pitch, bank, entry.get("settle", -1.), entry.get("destination", rig.position))
 		else:
-			leg.place(offset, lift, pitch, bank)
+			var contact := 1. - arc * arc if courier else 0.
+			leg.place(offset, lift, pitch, bank, 0., 0., contact)
 
 
 func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
