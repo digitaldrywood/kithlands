@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -152,6 +152,84 @@ async function run() {
           assert.match(next.quests[0].objective, /Grind flour/);
           await shot("mill");
         }
+      }
+      if (process.argv.includes("--bread")) {
+        const { alden } = JSON.parse(
+          readFileSync(join(root, "shared/field_detours.json"), "utf8"),
+        );
+        const offset = active.party[active.leader].x + 1.1;
+        const walk = async ({ x, z }) => {
+          const held = new Set();
+          try {
+            for (let step = 0; step < 200; step++) {
+              const state = await frame((f) => f.party?.length);
+              const at = state.party[state.leader];
+              const dx = x + offset - at.x;
+              const dz = z - at.z;
+              const gap = Math.hypot(dx, dz);
+              if (gap < 1.1) return;
+              const a = Math.round(
+                (Math.atan2(dz, dx) - 0.361) / (Math.PI / 4),
+              );
+              const keys = ["e", "es", "s", "qs", "q", "qw", "w", "ew"][
+                (a + 8) % 8
+              ];
+              for (const key of held) {
+                if (!keys.includes(key)) {
+                  await page.keyboard.up(key);
+                  held.delete(key);
+                }
+              }
+              for (const key of keys) {
+                if (!held.has(key)) {
+                  await page.keyboard.down(key);
+                  held.add(key);
+                }
+              }
+            }
+            await shot("blocked");
+            assert.fail("Could not reach " + JSON.stringify({ x, z }));
+          } finally {
+            for (const key of held) await page.keyboard.up(key);
+          }
+        };
+        const job = async (site, name) => {
+          await walk(site);
+          await shot(name + "-arrival");
+          const started = frame((f) => f.gathering === f.detour.destination);
+          await press("f");
+          const work = await started;
+          const done = frame((f) => f.detour.destination !== work.gathering);
+          await shot(name);
+          return done;
+        };
+        const flour = await job(alden.bakery.sites[2], "grinding");
+        assert.match(flour.quests[0].objective, /Bake bread/);
+        const bread = await job(alden.bakery.sites[3], "baking");
+        assert.equal(bread.detour.cargo, "alden");
+        await shot("basket");
+        const kitchen = alden.stops[2];
+        assert.equal(bread.detour.destination, "detour_alden_1");
+        for (const [x, z] of alden.paths[1]) await walk({ x, z });
+        await walk(kitchen);
+        await shot("island");
+        const local = await frame(
+          (f) => f.detour?.destination === "detour_alden_2",
+        );
+        assert.equal(local.quests[0].objective, "Deliver to " + kitchen.name);
+        const delivered = frame((f) => f.detour?.lit === 2);
+        await press("f");
+        const receipt = await delivered;
+        assert(!receipt.detour.cargo);
+        assert.equal(receipt.quests[0].progress, "1 / 3");
+        assert(
+          receipt.quests[0].description.includes(
+            "Delivered to " + kitchen.name,
+          ),
+        );
+        await shot("delivered");
+        await press("j");
+        await shot("delivery-journal");
       }
     }
     assert.deepEqual(errors, []);

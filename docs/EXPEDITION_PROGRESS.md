@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Out-of-order bread deliveries
+
+When you arrive with bread at an island that still needs it, the tracker offers the local delivery even if the suggested route pointed elsewhere. The handoff names the island and reports the total delivered. During preparation the round counter keeps the island total separate from the wheat count. The journal names the served islands before the instructions and replaces the recipe with Kit’s return message after the last basket.
+
+In headless Chrome a fresh Alden started beside Kit, cut wheat, [ground flour](proofs/expedition-island-IeArhB6e/grinding.webp), [baked bread](proofs/expedition-island-IeArhB6e/baking.webp) and took the eastern path to [Driftwood kitchen](proofs/expedition-island-IeArhB6e/island.webp) first. The [open shutters and tracker](proofs/expedition-island-IeArhB6e/delivered.webp) and [journal](proofs/expedition-island-IeArhB6e/delivery-journal.webp) show the first delivery. Run `node client/e2e/expedition-council.mjs 21261 alden --first-offer --keyboard --bread`.
+
+Passed `make validate-data`, `godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd"` and, from server, `go test ./cmd/mill_preview -run '^Test(DetourBakery|BakeryIslandOrder|DetourCargoReload|DetourHostConversation|DetourPin)$' -count=1 -v`. The island order test reloads at Little Lock, Driftwood kitchen and Gull oven in that order. It supplies baskets directly while the separate bakery test covers all three bakes.
+
 ## December 17 · Kit’s bakery directions
 
 Ask Kit about an active bread delivery and the answer now follows your work. Kit points to an available wheat bed, explains the mill or oven, then names the next waiting island when you have bread. The shutters dialogue appears while carrying a basket. The three deliveries can still be made in any order.

@@ -97,6 +97,8 @@ func draw_goal(hud, objective: String) -> void:
 		hud.sheet.draw_arc(c, 14, 0, TAU, 36, tint, 1.8, true)
 		if ready:
 			hud._text(badge, "?", 23, tint)
+		elif hud.tracked.get("subtask", false) and hud.tracked.get("progress"):
+			hud._text(badge, hud.tracked.progress.replace(" ", ""), 13, tint)
 		else:
 			hud.sheet.draw_arc(c, 9, 0, TAU, 4, tint, 1.8, true)
 			hud.sheet.draw_circle(c, 3, tint)

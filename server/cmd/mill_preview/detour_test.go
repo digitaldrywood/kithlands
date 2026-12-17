@@ -1005,6 +1005,48 @@ func TestBakeryHarvest(t *testing.T) {
 	}
 }
 
+func TestBakeryIslandOrder(t *testing.T) {
+	g := testGame(t)
+	f := fresh(t)
+	const id = "alden"
+	f.storyAction("story:" + id)
+	host := f.place(stopID(id, 0))
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.reply("reply:detour:alden:accept")
+	path := filepath.Join(t.TempDir(), "quay.json")
+	d := f.story(id)
+	for delivered, n := range []int{3, 2, 1} {
+		f.Marks["load:"+detourID(id)] = 1
+		if v := f.frame(false); v.Detour.Destination != stopID(id, 1) {
+			t.Fatal("previous island still tracked", v.Detour)
+		}
+		stop := f.place(stopID(id, n))
+		f.warp(stop.point)
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		f, err = g.newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		v := f.frame(false)
+		if v.Detour.Destination != stop.ID || v.Quests[0].Action != "use:"+stop.ID || v.Quests[0].Objective != "Deliver to "+stop.Name {
+			t.Fatalf("nearby delivery missing at %s: %+v", stop.Name, v.Quests[0])
+		}
+		f.visitDetour(stop)
+		v = f.frame(false)
+		if v.Detour.Cargo != "" || !strings.Contains(v.Message, fmt.Sprintf("%d/3 delivered", delivered+1)) || !strings.Contains(v.Quests[0].Description, "Delivered to "+stop.Name) {
+			t.Fatalf("missing confirmation for %s: %s %s", stop.Name, v.Message, v.Quests[0].Description)
+		}
+	}
+	row := f.frame(false).Quests[0]
+	if !row.Ready || !strings.Contains(row.Description, d.Detour.Ready) || strings.Contains(row.Description, d.Detour.Help) {
+		t.Fatalf("expected return instructions: %+v", row)
+	}
+}
+
 func TestDetourBakery(t *testing.T) {
 	f := fresh(t)
 	const id = "alden"

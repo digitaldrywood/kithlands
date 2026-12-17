@@ -302,6 +302,9 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		f.Marks["lit:"+key] |= bit
 		if p.Mode == "ferry" {
 			delete(f.Marks, "load:"+key)
+			if p.Bakery != nil {
+				line = fmt.Sprintf("%s · %d/%d delivered. %s", site.Name, t.count+1, t.goal, line)
+			}
 			if p.Spring != nil && t.count+1 < t.goal {
 				line += " • " + p.Spring.Action
 			}
@@ -442,6 +445,15 @@ func (f *fieldSession) surveyPreview(d storyDef, t trailState, n int, separator 
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	t := f.trail(d)
 	p := d.Detour
+	if p.Bakery != nil && t.load && t.status() == "active" {
+		for n := 1; n <= t.goal; n++ {
+			id := stopID(d.ID, n)
+			if slices.ContainsFunc(frame.Nearby, func(o fieldOption) bool { return o.ID == id }) {
+				t.next = n
+				break
+			}
+		}
+	}
 	aim := p.Stops[t.next]
 	dest := stopID(d.ID, t.next)
 	frame.Detour = &detourView{Work: f.detourWork(d, t), Speaker: p.Host, Host: stopID(d.ID, 0), Status: t.status(), Destination: dest, Lit: t.mask, Complete: t.done}
@@ -524,6 +536,9 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Action = "use:" + dest
 		row.Ready = t.ready
 		if t.ready {
+			if p.Bakery != nil {
+				row.Description = p.Ready
+			}
 			row.TurnIn = p.Host
 			row.Label = "Return to " + p.Host
 		}
@@ -536,7 +551,11 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			}
 		}
 		if len(names) > 0 {
-			row.Description += "  •  " + strings.Join(names, ", ")
+			if p.Bakery != nil {
+				row.Description = "Delivered to " + strings.Join(names, ", ") + "\n" + row.Description
+			} else {
+				row.Description += "  •  " + strings.Join(names, ", ")
+			}
 		}
 	}
 	if p.Mode == "survey" && t.ready && t.count == t.goal {
