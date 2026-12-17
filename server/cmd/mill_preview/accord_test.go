@@ -33,13 +33,17 @@ func TestGuardianAgreements(t *testing.T) {
 			if f.Marks[method] != 0 || f.conversation() != nil || f.questHosts()[d.stepID(fieldwork)] != "approach" {
 				t.Fatal("closed guardian choice still active")
 			}
+			pending := f.frame(false).Story
+			if pending.ChoiceSite != d.stepID(fieldwork) || pending.ChoiceName != a.Voice || pending.Action != "use:"+d.stepID(sentinel) || pending.ContractBonus != "" {
+				t.Fatal("review link replaced the guardian objective", pending)
+			}
 			use(t, f, d.stepID(fieldwork))
 			v := act(aid)
 			act("reply:" + method + ":watch")
 			if f.questHosts()[d.stepID(fieldwork)] != "" || f.Marks[method] != offerAid || v.Envoy == nil || v.Story.Objective != a.Offer || f.foe(d.stepID(sentinel)) != nil || v.Council == nil || !v.Council.Solved {
 				t.Fatal("approach not preserved")
 			}
-			if v.Council.Reward != c.Replies[0].Preview || v.Council.Response != a.Trial.Task {
+			if v.Story.ChoiceSite != "" || v.Story.ContractBonus != c.Replies[0].Preview || v.Council.Reward != c.Replies[0].Preview || v.Council.Response != a.Trial.Task {
 				t.Fatal("trial plan differs from preview", v.Council)
 			}
 			if h := d.Habitat; h != nil && (v.Envoy.Model != h.Model || v.Envoy.Variant != "guardian" || v.Envoy.Name != d.Chronicle.Guard) {
@@ -88,7 +92,7 @@ func TestGuardianAgreements(t *testing.T) {
 				t.Fatal("missing rescue reward", gain, v.Message)
 			}
 			reload()
-			if f.Marks[settled] != offerAid || f.Marks["rescueXP:"+d.ID] != 1 {
+			if v.Story.ContractBonus != c.Replies[0].Preview || f.Marks[settled] != offerAid || f.Marks["rescueXP:"+d.ID] != 1 {
 				t.Fatal("lost agreement")
 			}
 			f.questItem(method, offerAid)
@@ -185,7 +189,7 @@ func TestGuardianPatrol(t *testing.T) {
 	use(t, f, d.stepID(fieldwork))
 	preview := f.conversation().Replies[1].Preview
 	frame := pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
-	if frame.Council == nil || !frame.Council.Solved || frame.Council.Reward != preview || frame.Envoy != nil || f.Marks["approach:"+d.ID] != standWatch {
+	if frame.Story.ContractBonus != preview || frame.Council == nil || !frame.Council.Solved || frame.Council.Reward != preview || frame.Envoy != nil || f.Marks["approach:"+d.ID] != standWatch {
 		t.Fatal("patrol choice was ignored")
 	}
 	playChapter(t, f, d, sentinel)

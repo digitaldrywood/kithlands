@@ -1386,6 +1386,10 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		_alternate("story:pause", "Pause quest")
 		secondary.disabled = state.get("combat", false)
 		return
+	if story.get("choice_site"):
+		lines.append("[url=choice:%s][color=#91dbef]Show %s on map[/color][/url]" % [story.choice_site, story.choice_name])
+	if story.get("contract_bonus"):
+		lines.append("[color=#8de0b2]Contract bonus[/color]   " + story.contract_bonus)
 	if story.get("promise"):
 		if story.name != story.promise:
 			lines.append("[color=#91dbef]Upcoming path[/color]   " + story.promise)

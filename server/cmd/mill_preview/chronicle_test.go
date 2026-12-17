@@ -31,6 +31,10 @@ func TestChronicleChoices(t *testing.T) {
 			if f.conversation() != nil || f.Marks["vow:"+d.ID] != 0 || f.questHosts()[d.stepID(councilVisit)] != "pledge" {
 				t.Fatal("closed pledge still active")
 			}
+			pending := f.frame(false).Story
+			if pending.ChoiceSite != d.stepID(councilVisit) || pending.ChoiceName != d.Chronicle.Speaker || pending.Action != "use:"+d.stepID(fieldwork) {
+				t.Fatal("review link replaced the fieldwork objective", pending)
+			}
 			use(t, f, d.stepID(councilVisit))
 			first, second := d.Chronicle.Choices[0][2], d.Chronicle.Choices[1][2]
 			pulse(f, fieldCommand{Action: "reply:pledge:unknown:1"})
@@ -40,7 +44,7 @@ func TestChronicleChoices(t *testing.T) {
 				t.Fatal("choice missing or duplicated")
 			}
 			selected := f.frame(false).Story
-			if selected.Promise != d.Chronicle.Vows[1].Title || selected.Action != "use:"+d.stepID(fieldwork) {
+			if selected.ChoiceSite != "" || selected.Promise != d.Chronicle.Vows[1].Title || selected.Action != "use:"+d.stepID(fieldwork) {
 				t.Fatal("choice missing or displaced current objective", selected)
 			}
 			path := filepath.Join(t.TempDir(), "chronicle.json")

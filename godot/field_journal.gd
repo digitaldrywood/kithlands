@@ -363,7 +363,11 @@ static func objective_action(book, entry: Dictionary) -> void:
 
 
 static func direct_crew(meta: Variant, book) -> void:
-	if str(meta).begins_with("chapter:"):
+	if str(meta).begins_with("choice:"):
+		var story: Dictionary = book._story()
+		if story.get("choice_site") and meta == "choice:" + story.choice_site:
+			book.locate_service.emit(story.choice_site)
+	elif str(meta).begins_with("chapter:"):
 		open_chapter(book, str(meta))
 	elif str(meta).begins_with("frontier:crew:"):
 		book.ordered.emit(str(meta))

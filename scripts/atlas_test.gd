@@ -354,6 +354,16 @@ func _check_service_map() -> void:
 	chart.options.objective = true
 	chart.compass.inspect(chart)
 	check(chart.compass.target_id == quest.id, "Restore existing quest")
+	chart.frame.story = {"choice_site": kitchen.id, "choice_name": "River chart"}
+	chart.toggle(kitchen)
+	chart.compass.inspect(chart)
+	var pin := chart._map_site(kitchen)
+	check(chart.service == pin and pin.name == "River chart" and chart._site_badge(pin) == "quest", "Decision name and symbol match the map card")
+	check(kitchen.name == "Kitchen" and not chart.fog.known(chart.world_point(kitchen)), "Preview preserves the original site and fog")
+	chart.toggle()
+	chart.frame.story = {}
+	chart.compass.inspect(chart)
+	check(chart._map_site(kitchen) == kitchen and chart.compass.target_id == quest.id, "Restore site and tracking after a decision")
 	chart.toggle({"id": "pool", "kind": "fish", "x": 3., "z": 4.})
 	check(chart.service.is_empty(), "Do not preview resources as stations")
 	chart.free()

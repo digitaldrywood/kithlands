@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Finding a decision on the map
+
+An unanswered pledge or guardian plan now has a separate [journal map link](proofs/expedition-notes-WvOAGCrE/1174-decision.webp). The [pin and map card](proofs/expedition-notes-WvOAGCrE/1174-location.webp) use the name from the conversation. The party stays put and the prior objective remains tracked. Choosing a plan replaces the link with the [trial](proofs/expedition-notes-WvOAGCrE/1171-contract.webp) or [combat](proofs/expedition-notes-WvOAGCrE/1174-contract.webp) contract bonus. Later clues can change the description without erasing the bonus.
+
+Chrome ran node client/e2e/expedition-council.mjs 21113 alden --approach --keyboard --watch --locate=760,386. The test clicked the journal link, checked that the original action survived with no conversation or walking path, closed the map and confirmed combat. The keyboard trial ran on export 21112. Headless atlas_test.gd, field_journal_test.gd and field_dialogue_test.gd passed. TestGuardianAgreements and TestChronicleChoices checked both return links across nine origins. Guardian victories, patrols, the Moonfen opener, pledge recovery, contract previews, turn-ins and go vet ./cmd/mill_preview passed.
+
 ## December 17 · Planning a guardian encounter
 
 At Ada’s chart, selecting a response now highlights the plan. The player can switch plans or close the conversation before confirming. Closing leaves the decision open. Winning the encounter by force still earns the combat bonus. The [trial preview](proofs/expedition-plans-zGCoucFJ/1165-plan.webp) shows the reduction in contract waves and [confirmation](proofs/expedition-plans-zGCoucFJ/1165-agreed.webp) gives the puzzle instruction. The [combat preview](proofs/expedition-plans-zGCoucFJ/1166-plan.webp) and [confirmed plan](proofs/expedition-plans-zGCoucFJ/1166-agreed.webp) name the material paid on each local contract.

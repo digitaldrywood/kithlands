@@ -53,13 +53,37 @@ func (d storyDef) preparing(s *expedition) bool {
 	return s.Chapters[d.ID] == sentinel && s.Marks["approach:"+d.ID] == offerAid
 }
 
+func (f *fieldSession) openDecision(d storyDef) (site, name, kind string) {
+	switch f.Chapters[d.ID] {
+	case fieldwork:
+		if f.Marks["vow:"+d.ID] == 0 {
+			return d.stepID(councilVisit), d.Chronicle.Speaker, "pledge"
+		}
+	case sentinel:
+		if f.Marks["approach:"+d.ID] == 0 {
+			return d.stepID(fieldwork), d.Chronicle.Accord.Voice, "approach"
+		}
+	}
+	return "", "", ""
+}
+
+func (f *fieldSession) guardianBonus(d storyDef, decision int) string {
+	switch decision {
+	case offerAid:
+		return "One fewer wave in local contracts"
+	case standWatch:
+		return f.material(d.Chronicle.Resource).Name + " ×1 per local contract"
+	}
+	return ""
+}
+
 func (f *fieldSession) approachCard(d storyDef) *councilCard {
 	if d.ID == "" || f.Chapters[d.ID] != sentinel || !f.near(f.place(d.stepID(fieldwork))) {
 		return nil
 	}
 	a := d.Chronicle.Accord
-	trialBonus := "One fewer wave in local contracts"
-	combatBonus := f.material(d.Chronicle.Resource).Name + " ×1 per local contract"
+	trialBonus := f.guardianBonus(d, offerAid)
+	combatBonus := f.guardianBonus(d, standWatch)
 	c := &councilCard{Approach: true, HeroID: d.ID, Place: d.Chronicle.Title, Name: a.Voice, Clue: a.Clue,
 		Question: "Close to decide later. Winning the fight earns the combat bonus.",
 		Replies: []answer{
@@ -132,6 +156,7 @@ func (f *fieldSession) accordStory(d storyDef, v *fieldFrame) {
 	a := d.Chronicle.Accord
 	switch f.Chapters[d.ID] {
 	case sentinel:
+		v.Story.ContractBonus = f.guardianBonus(d, f.Marks["approach:"+d.ID])
 		if d.preparing(&f.expedition) {
 			v.Story.Objective = a.Offer
 			v.Story.Description = a.Clue + " " + a.Trial.Task
@@ -140,6 +165,7 @@ func (f *fieldSession) accordStory(d storyDef, v *fieldFrame) {
 			v.Story.Description += " Return to the fieldwork site before the fight to try another approach."
 		}
 	case restoration, homecoming:
+		v.Story.ContractBonus = f.guardianBonus(d, f.Marks["settled:"+d.ID])
 		switch f.Marks["settled:"+d.ID] {
 		case offerAid:
 			if f.Chapters[d.ID] == restoration {

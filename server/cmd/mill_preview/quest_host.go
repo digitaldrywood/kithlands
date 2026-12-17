@@ -162,17 +162,10 @@ func (f *fieldSession) questHosts() map[string]string {
 		hosts[f.contractGoal().ID] = "ready"
 	}
 	if d := f.story(f.soloID()); d.ID != "" {
-		switch f.Chapters[d.ID] {
-		case 0:
+		if f.Chapters[d.ID] == 0 {
 			hosts[d.stepID(0)] = "offer"
-		case fieldwork:
-			if f.Marks["vow:"+d.ID] == 0 {
-				hosts[d.stepID(councilVisit)] = "pledge"
-			}
-		case sentinel:
-			if f.Marks["approach:"+d.ID] == 0 {
-				hosts[d.stepID(fieldwork)] = "approach"
-			}
+		} else if site, _, kind := f.openDecision(d); site != "" {
+			hosts[site] = kind
 		}
 	}
 	for _, q := range f.openBook() {

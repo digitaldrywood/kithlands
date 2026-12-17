@@ -63,19 +63,22 @@ type storyView struct {
 	Story    storyCard              `json:"story"`
 }
 type storyCard struct {
-	Promise     string `json:"promise,omitempty"`
-	PathReward  string `json:"path_reward,omitempty"`
-	Offer       bool   `json:"offer,omitempty"`
-	Level       int    `json:"level,omitempty"`
-	Instructor  string `json:"instructor,omitempty"`
-	Lesson      string `json:"lesson,omitempty"`
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Objective   string `json:"objective"`
-	Progress    string `json:"progress"`
-	Action      string `json:"action"`
-	Label       string `json:"label"`
+	ChoiceSite    string `json:"choice_site,omitempty"`
+	ChoiceName    string `json:"choice_name,omitempty"`
+	ContractBonus string `json:"contract_bonus,omitempty"`
+	Promise       string `json:"promise,omitempty"`
+	PathReward    string `json:"path_reward,omitempty"`
+	Offer         bool   `json:"offer,omitempty"`
+	Level         int    `json:"level,omitempty"`
+	Instructor    string `json:"instructor,omitempty"`
+	Lesson        string `json:"lesson,omitempty"`
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	Description   string `json:"description"`
+	Objective     string `json:"objective"`
+	Progress      string `json:"progress"`
+	Action        string `json:"action"`
+	Label         string `json:"label"`
 }
 
 func (d storyDef) stepID(i int) string { return fmt.Sprintf("origin_%s_%d", d.ID, i) }
@@ -360,6 +363,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	if q, ok := d.trial(step - 1); ok && f.Marks["trial:"+d.stepID(step-1)] > 0 {
 		frame.Story.Description += " Mastered " + q.Title + "."
 	}
+	frame.Story.ChoiceSite, frame.Story.ChoiceName, _ = f.openDecision(d)
 	f.accordStory(d, frame)
 	f.vowStory(d, &frame.Story)
 	f.fellowFrame(d, frame)

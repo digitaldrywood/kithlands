@@ -145,7 +145,23 @@ try {
   const reviewSite = Object.keys(rejected.quest_hosts ?? {}).find(
     (key) => rejected.quest_hosts[key] === family,
   );
-  if (!visit) assert(reviewSite);
+  if (!visit) {
+    assert(reviewSite);
+    assert.equal(rejected.story.choice_site, reviewSite);
+    assert.equal(rejected.story.choice_name, card.name);
+    assert.notEqual(rejected.story.action, "use:" + reviewSite);
+    await press("j");
+    await shot("decision");
+    const locate = process.argv.find((a) => a.startsWith("--locate="));
+    if (locate) {
+      await page.mouse.click(...locate.slice(9).split(",").map(Number));
+      await shot("location");
+      const mapped = await frame((f) => f.story?.choice_site === reviewSite);
+      assert.equal(mapped.story.action, rejected.story.action);
+      assert(!mapped.council && !mapped.path?.length);
+    }
+    await press("Escape");
+  }
   const click = process.argv.find((a) => a.startsWith("--click="));
   const reopened = await open(click && click.slice(8).split(",").map(Number));
   assert.equal(reopened.solved, visit);
@@ -169,9 +185,13 @@ try {
       reopened.replies[watch ? 1 : 0].preview,
     );
     assert(!result.quest_hosts?.[reviewSite]);
+    assert(!result.story.choice_site);
+    assert.equal(result.story.contract_bonus, result.council.reward);
     await shot("agreed");
     await press("Escape");
     await shot("returned");
+    await press("j");
+    await shot("contract");
     assert.deepEqual(errors, []);
     console.log("PASS", hero, result.council.reward);
   } else if (visit) {
@@ -203,7 +223,7 @@ try {
     else await page.touchscreen.tap(411, 980);
     const { council: result, story } = await done;
     assert(card.replies[keyboard ? 0 : 1].preview.startsWith(story.promise));
-    assert(story.path_reward && story.action);
+    assert(story.path_reward && story.action && !story.choice_site);
     assert(card.replies[keyboard ? 0 : 1].label.endsWith(result.reward));
     await shot("answered");
     await press("Enter");

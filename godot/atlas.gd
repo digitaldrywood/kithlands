@@ -126,10 +126,20 @@ func layout() -> void:
 	queue_redraw()
 
 
+func _map_site(site: Dictionary) -> Dictionary:
+	var chapter = frame.get("story")
+	if chapter and site.id == chapter.get("choice_site"):
+		var choice := site.duplicate()
+		choice.name = chapter.choice_name
+		choice.prop = "quest"
+		return choice
+	return site
+
+
 func toggle(requested: Dictionary = {}) -> void:
 	coaches.reset()
 	expanded = not expanded
-	service = requested if expanded and requested and _on_layer(requested) and not compass.resource(requested) else {}
+	service = _map_site(requested) if expanded and requested and _on_layer(requested) and not compass.resource(requested) else {}
 	wide_chart = false
 	preview = {}
 	district_tabs.clear()
@@ -701,7 +711,7 @@ func _host_status(site: Dictionary) -> String:
 
 
 func _site_badge(site: Dictionary) -> String:
-	if site.id == compass.target_id and tracked.get("next_site") == site.id:
+	if site.get("prop") == "quest" or (site.id == compass.target_id and tracked.get("next_site") == site.id):
 		return "quest"
 	var status := _host_status(site)
 	if status:
@@ -813,7 +823,7 @@ func _arrange() -> void:
 				break
 		if not free:
 			continue
-		pins.append({"site": site, "at": candidate})
+		pins.append({"site": _map_site(site), "at": candidate})
 		draw_line(pos, candidate, Color("f9de9fbd"), 1.3, true)
 
 
