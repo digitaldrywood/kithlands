@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Knee bends
+
+[Original and weighted cuffs at 58 and 103 degrees](proofs/expedition-knees-62BBJBCx/bend.webp) in a separate WebGL study. Each pair starts with the original. At 103 degrees the old leather corner cut through the back of the trouser leg. The cuff now follows the thigh through part of the bend. The metal guard and ornaments keep their rigid shape. The lower boot under a robe ends below the joint, so it keeps the shin and sole weights.
+
+[Standing, jumping, landing and running jump](proofs/expedition-knees-62BBJBCx/jump.webp) from `node client/e2e/expedition-turn.mjs 21299 --hero=alden --jump --profile-view`. Build 21298 reported a mismatch between the new boot and the two bones of the resident rig. Build 21299 passed after the resident rig gained the corresponding bind. Headless Godot passed field_motion_storage_test.gd, field_stride_test.gd and field_civic_test.gd. This covers the shared default boots. Independently equipped greaves still use separate attachments.
+
+The full `make test` rerun passed with the cache combat and repeat pickup checks.
+
 ## December 17 · Pointing at a gathering spot
 
 [River mint before hover, on hover, after training and after harvesting](proofs/expedition-pointer-7IRws7jD/first.webp). Desktop hover and clicks use the same target selection. A hand marks interactions and a small glint identifies the gathering spot under the pointer. Moving away clears it. Neither hovering nor learning Herbalism picked the mint.

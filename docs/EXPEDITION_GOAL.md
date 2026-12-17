@@ -384,7 +384,7 @@ Improve:
 - [ ] Character silhouettes · [Shoulder lighting on all 38 outfits](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [38 starting outfits and 10 hybrid fits](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) checked in Chrome and native Godot. [Aurik and the Walking Kiln](proofs/expedition-quarry-art-FmjAJqPR/browser.webp) now have distinct silhouettes. The full enemy review remains open.
 - [ ] Race-specific anatomy · [Throat and collar fitting](proofs/expedition-mantle-4eVFQWgr/README.md) reviewed across nine founders and 27 outfits.
 - [ ] Skeletal rigging
-- [ ] Skin weighting
+- [ ] Skin weighting · [Flexible boot cuffs on the eight walking rigs](EXPEDITION_PROGRESS.md#december-17--knee-bends) checked with both robe cuts. Separate fitted greaves still need review.
 - [ ] Clothing deformation · [Nine mantle fits, turns and sprint recovery](proofs/expedition-drape-pZ6PBEwn/README.md)
 - [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
 - [x] Equipment attachment
