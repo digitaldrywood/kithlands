@@ -180,7 +180,8 @@ func TestBossQuestAdvice(t *testing.T) {
 	}
 }
 
-func TestWatchFollowupPriority(t *testing.T) {
+func watchReceipt(t *testing.T, level int) (*fieldSession, *councilCard) {
+	t.Helper()
 	f := fresh(t)
 	at := f.place("warden").point
 	f.warp(at)
@@ -194,14 +195,46 @@ func TestWatchFollowupPriority(t *testing.T) {
 	}
 	f.questKill(f.foe("mill_bat"))
 	f.questKill(f.foe("stalker"))
+	if level > 2 {
+		f.awardXP(f.rules.Levels[level-1] - f.Progress.XP)
+	}
 	pulse(f, fieldCommand{Action: "use:warden"})
 	card := pulse(f, fieldCommand{Action: "reply:complete:watch"}).Council
-	if f.activeLevel() != 2 || !f.done("watch") || card == nil || card.Selected != "watch" || card.Errand == nil || card.Errand.Status != "done" {
-		t.Fatalf("expected level 2 watch receipt, got level %d and %+v", f.activeLevel(), card)
+	if f.activeLevel() != level || !f.done("watch") || card == nil || card.Selected != "watch" || card.Errand == nil || card.Errand.Status != "done" {
+		t.Fatalf("expected level %d watch receipt, got level %d and %+v", level, f.activeLevel(), card)
 	}
 	if len(card.Replies) != 3 {
 		t.Fatalf("expected three follow-ups, got %+v", card.Replies)
 	}
+	return f, card
+}
+
+func TestWatchFollowupPatrols(t *testing.T) {
+	for _, level := range []int{2, 3, 4} {
+		_, card := watchReceipt(t, level)
+		want := map[string]string{
+			"track:waterline": "Lv 2 · Tess the Weaver",
+			"track:mine":      "Lv 4 · Miner Linn",
+			"track:orchard":   "Lv 6 · Old Tor",
+		}
+		if level < 4 {
+			want["track:mine"] += "\nRoad patrol · Lv 4 Copper Thief"
+		}
+		if level < 3 {
+			want["track:orchard"] += "\nRoad patrol · Lv 3 Briar Wolf"
+		}
+		for _, reply := range card.Replies {
+			if preview, ok := want[reply.ID]; !ok || reply.Preview != preview {
+				t.Errorf("level %d %s preview %q, want %q", level, reply.ID, reply.Preview, preview)
+			}
+			delete(want, reply.ID)
+		}
+	}
+}
+
+func TestWatchFollowupPriority(t *testing.T) {
+	f, card := watchReceipt(t, 2)
+	at := f.place("warden").point
 	for i, id := range []string{"waterline", "mine", "orchard"} {
 		if a := card.Replies[i]; a.ID != "track:"+id || a.Label == "" || a.Preview == "" {
 			t.Fatalf("expected %s in slot %d, got %+v", id, i, a)

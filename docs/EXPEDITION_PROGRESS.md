@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Patrol warnings at turn-in
+
+A level 2 hero who finishes The night watch now sees the level 4 Copper Thief on the way to Miner Linn and the level 3 Briar Wolf on the way to Old Tor. Tess’s road has no warning. TestWatchFollowupPatrols checks that the wolf warning clears at 3 and the thief warning at 4. The patrols retain their own levels. TestWatchFollowupPriority checks order and tracking.
+
+The [first Chrome check](proofs/expedition-patrols-aYmYZBSG/wide1445.webp) showed part of Elin’s closing line and the reward twice. The HUD now skips an exact match when the quest receipt already shows both. The [keyboard run](proofs/expedition-patrols-aYmYZBSG/wide1447.webp) used 2 to track the mine. The [portrait touch run](proofs/expedition-patrols-aYmYZBSG/touch1447.webp) tapped the orchard. Both used separate copies of the same ready-to-turn-in save and sent only the interaction, completion and selected tracking commands. Headless field_notice_test.gd also checks that a different message and combat feedback still appear.
+
 ## December 17 · Turning before the first step
 
 A or D used to spin both boots on the ground until the character walked or engaged an enemy. Manual steering now starts a pivot before either event. The trailing foot finishes its step when the player releases the key. The character stays in place and keeps a relaxed stance. Mounted turns use the mount’s footwork.

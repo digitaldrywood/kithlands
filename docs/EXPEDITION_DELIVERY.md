@@ -1,6 +1,12 @@
-# Play the December 16 expedition
+# Play the December 17 expedition
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
+
+## December 17 · Choosing a road
+
+After you turn in The night watch, read the three leads on Elin’s quest sheet. The first level belongs to the quest. If a stronger creature patrols the road, the next line gives its name and level. At level 2, Tess offers the safest of the three leads. Click a lead or press 1, 2 or 3 to track it. Travel there and speak to the quest giver to accept it.
+
+Press F4 to ride or dismount once you own a mount. If you’re too close to a building to mount, walk out into the street. A click on a glowing corpse in a narrow lane can dismount you to finish the approach. Auto-loot still waits for you to select a corpse and briefly shows what you collected.
 
 ## December 16 · A companion’s first lead
 

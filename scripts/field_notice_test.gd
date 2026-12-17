@@ -96,6 +96,19 @@ func _initialize() -> void:
 	assert(toast == update.message)
 	FOCUS.refresh_notice(self, update)
 	assert(toast == update.message)
+	update.council = {"clue": "Three roads", "errand": {"status": "done", "item": "Gloves"}}
+	for line in ["Three roads", "Three roads  •  Gloves"]:
+		update.message = line
+		FOCUS.refresh_notice(self, update)
+		assert(toast.is_empty())
+	update.message = "Three roads  •  Bags full"
+	FOCUS.refresh_notice(self, update)
+	assert(toast == update.message)
+	update.combat = true
+	update.message = "Three roads"
+	FOCUS.refresh_notice(self, update)
+	assert(toast == update.message)
+	update.erase("council")
 	update.message = "Victory"
 	FOCUS.refresh_notice(self, update)
 	assert(toast == "Victory")

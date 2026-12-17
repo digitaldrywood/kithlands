@@ -77,15 +77,17 @@ func (f *fieldSession) approachGuard(road questApproach) patrol {
 	return patrol{}
 }
 
-func (f *fieldSession) approachAdvice(npc fieldSite) string {
+func (f *fieldSession) guardedApproach(npc fieldSite) (questApproach, bool) {
 	road, ok := f.world.Approaches[npc.ID]
-	if !ok || f.near(npc) {
+	return road, ok && f.activeLevel() < road.guard.Level && !f.near(npc)
+}
+
+func (f *fieldSession) approachAdvice(npc fieldSite) string {
+	road, warn := f.guardedApproach(npc)
+	if !warn {
 		return ""
 	}
 	guard := road.guard
-	if f.activeLevel() >= guard.Level {
-		return ""
-	}
 	warning := fmt.Sprintf("A level %d %s patrols the road to %s.", guard.Level, f.rules.Foes[guard.Kind].Name, npc.Name)
 	for _, id := range road.Practice {
 		if f.done(id) {
@@ -481,14 +483,16 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			return compareTopics(a.topic("offer", level), b.topic("offer", level), level, "")
 		})
 		for _, next := range leads {
-			host := f.place(next.NPC).Name
-			a := answer{ID: "track:" + next.ID, Label: next.Name, Preview: fmt.Sprintf("Lv %d · %s", next.Level, host)}
+			host := f.place(next.NPC)
+			a := answer{ID: "track:" + next.ID, Label: next.Name, Preview: fmt.Sprintf("Lv %d · %s", next.Level, host.Name)}
 			if len(leads) == 1 {
-				details.Work = fmt.Sprintf("Level %d · Ask %s about “%s”.", next.Level, host, next.Name)
+				details.Work = fmt.Sprintf("Level %d · Ask %s about “%s”.", next.Level, host.Name, next.Name)
 				if hint := f.questAdvice(next); hint != "" {
 					details.Work += "\n" + hint
 				}
 				a.Label = "Track next quest"
+			} else if road, warn := f.guardedApproach(host); warn {
+				a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, f.rules.Foes[road.guard.Kind].Name)
 			}
 			c.Replies = append(c.Replies, a)
 		}

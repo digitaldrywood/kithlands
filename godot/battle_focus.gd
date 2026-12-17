@@ -25,6 +25,13 @@ static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 		# leaves a toast over the boss after the player selects a target.
 		if text and text == data.get("court", ""):
 			text = ""
+		if text and data.get("council") and not data.get("combat", false):
+			var card: Dictionary = data.council
+			if card.get("errand") and card.errand.status == "done":
+				var clue: String = card.get("clue", "")
+				var item: String = card.errand.get("item", "")
+				if text == clue or text == clue + "  •  " + item:
+					text = ""
 		hud.notify(text)
 	# A distance notice belongs to the specific ability and enemy that
 	# produced it. Follow the server's live range without renewing its timer.
