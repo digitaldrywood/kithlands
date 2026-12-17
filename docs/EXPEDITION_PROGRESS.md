@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Changing direction on a mount
+
+On a quick reversal the next landing could cross the supporting foot. The turning leg now reserves space for the opposite foot. Long-legged mounts lead the turn by a smaller angle. [Before and after measurements](proofs/expedition-reversal-c4FE23iU/reversals.csv) cover 81 cases with alternating short and long frames, direction changes about every 0.37 seconds and both starting directions. Minimum distance between sole centers rose from under a millimeter to 0.180 m. Peak foot speed fell from 10.79 to 8.88 m/s. The checks measure the rig and do not rule out mesh clipping.
+
+Chrome ran node client/e2e/expedition-mount.mjs 21104 --pivot --close --reverse on [Oren’s Elder Groveback](proofs/expedition-reversal-c4FE23iU/turn-1127.webp) and added --profile for [Mira’s Brightleaf Stag](proofs/expedition-reversal-c4FE23iU/turn-1132.webp). The camera stayed fixed while the rider changed direction four times. Both mounts held position through the turns and could jump, dismount and remount after reload. The stag’s side view shows the leg motion better than the rear view of the Groveback. Native captures remain open.
+
+The previous camp and profession revision passed make test, make balance-sim and go vet ./cmd/mill_preview. The mill_preview run took 1,103 seconds including pauses while the desktop was running browser checks.
+
 ## December 17 · Mounts turn in place
 
 Stationary mounts step with alternating diagonal pairs. The outer feet move first so that a narrow stance has room for the next step. Holding A or D turns the rider with the saddle. Stopping returns each pair to its resting position. A sharp camera turn on a stationary mount now rotates the animal at up to 2.6 radians per second. Travel and jump steering are unchanged.

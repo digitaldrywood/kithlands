@@ -33,7 +33,8 @@ func _run() -> void:
 	for entry in economy.mounts.values():
 		for rate in [30, 60, 120]:
 			for surface in ["flat", "dock", "hill"]:
-				_pivot(entry.model, rate, surface)
+				_pivot(entry.model, rate, surface, false)
+				_pivot(entry.model, rate, surface, true)
 	if "--pivot-only" in OS.get_cmdline_user_args():
 		quit(int(failed))
 		return
@@ -78,7 +79,7 @@ func _run() -> void:
 	quit(1 if failed else 0)
 
 
-func _pivot(model: String, rate: int, surface: String) -> void:
+func _pivot(model: String, rate: int, surface: String, reversal: bool) -> void:
 	var mount := preload("res://field_mount.gd").new()
 	root.add_child(mount)
 	var dt := 1. / rate
@@ -111,8 +112,13 @@ func _pivot(model: String, rate: int, surface: String) -> void:
 	for sign_turn in [1., -1.]:
 		lift.clear()
 		for frame in rate * 3:
+			var direction: float = sign_turn
+			if reversal:
+				dt = (.55 if frame % 2 else 1.45) / rate
+				if int(frame / (.37 * rate)) % 2:
+					direction *= -1.
 			if frame < rate * 2:
-				angle += sign_turn * 2.4 * dt
+				angle += direction * (2.6 if reversal else 2.4) * dt
 				mount.basis = tilt * Basis(Vector3.UP, angle)
 			mount.advance(dt, Vector3.ZERO)
 			var down := 0
@@ -138,9 +144,9 @@ func _pivot(model: String, rate: int, surface: String) -> void:
 		check(lift.size() == 4, model + " missed pivot steps")
 		for leg in mount._legs:
 			check(leg.contact.distance_to(leg.rest + soles[leg]) < .002, model + " pivot still active")
-	var label := "%s %d Hz grade %s pivot drift %.4f m/s, gap %.3f m, peak %.2f m/s, support %d" % [model, rate, surface, drift, gap, peak, support]
+	var label := "%s %d Hz grade %s pivot drift %.4f m/s, gap %.3f m, peak %.2f m/s, support %d" % [model, rate, surface + ("-reverse" if reversal else ""), drift, gap, peak, support]
 	print(label)
-	check(drift < .02 and gap > .105 and peak < 10. and support >= 2, label)
+	check(drift < .02 and gap > .15 and peak < 10. and support >= 2, label)
 	mount.free()
 
 

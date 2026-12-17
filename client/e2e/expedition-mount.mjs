@@ -223,11 +223,27 @@ try {
       await page.keyboard.press("h");
       await page.keyboard.press("z");
       await page.mouse.down();
-      await page.mouse.move(675, 370, { steps: 8 });
+      if (process.argv.includes("--profile"))
+        await page.mouse.move(455, 276, { steps: 12 });
+      else await page.mouse.move(675, 370, { steps: 8 });
       await shot("before-pivot", 900);
     }
     const still = await frame((f) => f.mount.riding);
     const from = still.party[still.leader];
+    if (process.argv.includes("--reverse")) {
+      for (const [index, key] of ["a", "d", "a", "d"].entries()) {
+        await page.keyboard.down(key);
+        try {
+          await shot("reverse-" + index, 175);
+        } finally {
+          await page.keyboard.up(key);
+        }
+      }
+      await shot("settled", 800);
+      const stopped = await frame((f) => f.mount.riding);
+      const at = stopped.party[stopped.leader];
+      assert(Math.hypot(at.x - from.x, at.z - from.z) < 0.001);
+    }
     for (const key of ["a", "d"]) {
       await page.keyboard.down(key);
       try {

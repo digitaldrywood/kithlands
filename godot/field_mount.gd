@@ -91,6 +91,10 @@ var _finish := 0
 
 
 class Leg:
+	const PIVOT_CLEARANCE := .18
+	const SOLE_FORWARD := .063
+	var pivot_room: float
+	var pivot_lead_scale: float
 	var hip: Node3D
 	var thigh: Node3D
 	var shin: Node3D
@@ -130,6 +134,9 @@ class Leg:
 		rest = body.position + hip.position + shin.position + foot.position
 		if not fore:
 			rest += thigh.position
+		var home := Vector2(absf(rest.x), absf(rest.z + SOLE_FORWARD))
+		pivot_room = 2. * (atan2(home.x, home.y) - asin(PIVOT_CLEARANCE / (2. * home.length())))
+		pivot_lead_scale = 1. - .55 * smoothstep(.7, .93, home.length())
 		a = shin.position.length()
 		b = foot.position.length()
 		upper = atan2(-shin.position.z, -shin.position.y)
@@ -155,7 +162,12 @@ class Leg:
 	func _pivot_step(mount: Node3D, home: Vector3) -> Vector3:
 		var phase: float = mount._pivot if (rest.x * rest.z > 0.) == mount._pair else 0.
 		var lift := sin(PI * phase)
-		yaw = lerpf(angle_difference(mount._bearing, heading), mount._lead, smoothstep(0., 1., phase))
+		var support: Leg = mount._legs[(2 if leading else 0) + int(fore)]
+		var side := signf(home.x * home.z)
+		var planted := angle_difference(mount._bearing, support.heading)
+		var lead: float = mount._lead * pivot_lead_scale
+		var target := side * maxf(side * lead, side * planted - pivot_room)
+		yaw = lerpf(angle_difference(mount._bearing, heading), target, smoothstep(0., 1., phase))
 		toe = .2 * lift
 		if phase >= 1.:
 			heading = mount._bearing + yaw
@@ -233,7 +245,7 @@ class Leg:
 			tuck *= blend
 			goal = goal.lerp(rest + target, blend)
 			flex *= 1. - blend
-		var sole := Vector3(0., -rest.y, .063)
+		var sole := Vector3(0., -rest.y, SOLE_FORWARD)
 		var last_contact := contact
 		var last_toe := toe
 		var last_yaw := yaw
