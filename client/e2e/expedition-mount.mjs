@@ -337,7 +337,25 @@ try {
     await shot("side", 380);
     await page.keyboard.press("Space");
     await shot("jump", 495);
-    await shot("reach", 155);
+    if (process.argv.includes("--steer-jump")) {
+      const apex = await frame((f) => f.mount.riding);
+      const pivot = apex.party[apex.leader];
+      await page.keyboard.up("w");
+      await page.keyboard.down("s");
+      try {
+        await shot("reach", 155);
+        await shot("reverse-landing", 170);
+        await shot("reverse-settle", 330);
+        const reversed = await frame((f) => f.mount.riding);
+        const at = reversed.party[reversed.leader];
+        const dot =
+          (pivot.x - start.x) * (at.x - pivot.x) +
+          (pivot.z - start.z) * (at.z - pivot.z);
+        assert(dot < 0, "Mount did not reverse after jump");
+      } finally {
+        await page.keyboard.up("s");
+      }
+    } else await shot("reach", 155);
   } finally {
     await page.keyboard.up("w");
     await page.mouse.up();

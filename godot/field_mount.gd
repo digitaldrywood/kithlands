@@ -72,6 +72,7 @@ var ground: RefCounted
 var seat := Transform3D.IDENTITY
 var rider_balance := Vector3.ZERO
 var _pace := 0.
+var _rider_lean := 0.
 var _direction := Vector3.BACK
 var _spacing_scale := 1.
 var _clearance_parts: Array[MeshInstance3D] = []
@@ -206,7 +207,7 @@ class Leg:
 			heading = mount._bearing + yaw
 		return home.rotated(Vector3.UP, yaw) + Vector3.UP * .13 * limb_scale * lift
 
-	func _plant(mount: Node3D, point: Vector3, recovery: float, reach: float) -> Vector3:
+	func _plant(mount: Node3D, point: Vector3, recovery: float, reach: float, landing: bool) -> Vector3:
 		if not mount._grip or (mount._walk > .5 and mount._weight < .5):
 			planted = false
 			correction = Vector3.ZERO
@@ -244,7 +245,7 @@ class Leg:
 		yaw = clampf(angle_difference(mount._bearing, heading), -swivel, swivel)
 		twist = yaw - lead
 		local.y = target.y
-		correction = (local - target).limit_length(.32 + .16 * walk)
+		correction = (local - target).limit_length(.55 if landing else .32 + .16 * walk)
 		return target + correction
 
 	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
@@ -282,7 +283,8 @@ class Leg:
 			target.x += (direction.x * (.31 if fore else .21) + signf(rest.x) * (lateral * .09 + spread)) * landing
 			target.z *= 1. - .5 * lateral * landing
 			var reverse := maxf(0., -direction.z)
-			target.z = lerpf(target.z, -.16 if fore else -.12, reverse * landing)
+			var redirect := maxf(reverse, .5 * (1. - direction.z - lateral))
+			target.z = lerpf(target.z, -.16 if fore else -.12, redirect * landing)
 			if fore and elapsed > 0.:
 				target -= direction * minf(.82 * limb_scale, elapsed * mount._landing_speed) * weight
 			elif not fore and elapsed > .1:
@@ -311,7 +313,7 @@ class Leg:
 		elif mount._braking >= 0.:
 			contact = _settle(mount._braking, rest + sole)
 		else:
-			contact = _plant(mount, goal + sole, recovery, reach)
+			contact = _plant(mount, goal + sole, recovery, reach, leap != null and leap.flight >= 1.)
 			toe = (1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y)
 		if mount._braced_jump:
 			var release := smoothstep(-.07 if fore else 0., .3, leap.flight)
@@ -624,7 +626,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_pace = lerpf(_pace, smoothstep(1.5, 6.2, speed), 1. - exp(-dt * 6.))
 	var flex: float = .36 * _gait.rise * sin(beat + _gait.phase - .48) * bounce
 	var turn_lean := _bend * gait
-	rider_balance = Vector3(.124 * _pace * _direction.z - .74 * _barrel.rotation.x + flex, -.32 * turn_lean, .65 * turn_lean)
+	_rider_lean = move_toward(_rider_lean, .124 * _pace * _direction.z, (.7 if leap else 1.4) * dt)
+	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, -.32 * turn_lean, .65 * turn_lean)
 	var audible := not leap and speed > .2 and distance <= .95
 	var individual := _walk > 0. or _gait_change > 0.
 	for i in _legs.size():

@@ -74,7 +74,9 @@ func _run() -> void:
 			return
 	var walking_landings := "--walk-landings" in OS.get_cmdline_user_args()
 	var walking_turns := "--walk-turns" in OS.get_cmdline_user_args()
-	if walking_landings or walking_turns or OS.get_cmdline_user_args().is_empty():
+	var steering := "--steer-landings" in OS.get_cmdline_user_args()
+	var all := OS.get_cmdline_user_args().is_empty()
+	if walking_landings or walking_turns or steering or all:
 		for card in CAREERS.roster():
 			var model: String = economy.mounts[card.id].model
 			var rider := ACTOR.new()
@@ -88,14 +90,18 @@ func _run() -> void:
 				soles[leg] = leg.contact - leg.rest
 			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
 			for rate in [30, 60, 120]:
-				if not walking_landings:
+				if walking_turns or all:
 					for speed in [1.4674, 2.5]:
 						_bend_contact(rider, model, rate, soles, speed)
-				if not walking_turns:
+				if walking_landings or all:
 					for speed in [.72, 1.4674, 2., 2.25, 2.5, 2.75, 2.9]:
 						_moving_landing(rider, profile, model, rate, soles, speed)
+			if steering or all:
+				for rate in [30, 60, 120]:
+					for phase in [.5, .8, .96, .99]:
+						_moving_landing(rider, profile, model, rate, soles, 0., phase)
 			rider.free()
-		if walking_landings or walking_turns:
+		if not all:
 			quit(int(failed))
 			return
 	if "--conversation-only" in OS.get_cmdline_user_args():
@@ -804,13 +810,15 @@ func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary
 	saddle.ground = null
 
 
-func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary, pace := 0.) -> void:
+func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary, pace := 0., steer_at := 0.) -> void:
 	var dt := 1. / rate
 	var saddle = actor.mount
 	var start := actor.transform
 	var slide := 0.
 	var speed := 0.
 	var clearance := INF
+	var pitch_rate := Vector2.ZERO
+	var socket_shift := 0.
 	for i in 8:
 		var axis := Vector3.BACK.rotated(Vector3.UP, i * PI / 4.)
 		var travel := axis * (pace if pace > 0. else (3.4 if axis.z < -.1 else 6.67)) * dt
@@ -820,10 +828,24 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 		var planted := {}
 		var front := INF
 		var rear := INF
+		var previous := Vector2.ZERO
 		for tick in range(-rate, ceili(arc._duration * rate) + (rate if pace > 0. else rate / 3)):
 			var jumping := tick >= 0 and tick * dt < arc._duration and arc.advance(dt)
-			actor.position += actor.basis * travel
-			saddle.advance(dt, travel, arc if jumping else null)
+			var step := Vector3.BACK * 6.67 * dt if steer_at > 0. and arc.flight < steer_at else travel
+			actor.position += actor.basis * step
+			saddle.advance(dt, step, arc if jumping else null)
+			if steer_at > 0. and arc.flight >= .32 and arc.flight < 1.:
+				var bones = actor.bones
+				bones.rider_balance = saddle.rider_balance
+				bones.leap = arc
+				bones.animate(dt, 1., 0., false, false, false)
+				var body: Basis = saddle.seat.basis.orthonormalized() * Basis(bones.get_bone_pose_rotation(bones._ids.Traveler))
+				var head: Basis = body * Basis(bones.get_bone_pose_rotation(bones._ids.Cowl))
+				var pose := Vector2(body.get_euler().x, head.get_euler().x)
+				if previous != Vector2.ZERO:
+					pitch_rate = pitch_rate.max((pose - previous).abs() / dt)
+				previous = pose
+				bones.leap = null
 			if arc.flight < .85:
 				continue
 			var feet := []
@@ -831,6 +853,7 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 				var sole: Vector3 = leg.foot.to_global(soles[leg])
 				var toe: Vector3 = sole + leg.foot.global_basis.z * .075
 				feet.append(sole)
+				socket_shift = maxf(socket_shift, leg.hip.position.distance_to(leg.socket))
 				var down := absf(sole.y - actor.position.y) < .0001
 				if down:
 					if leg.fore:
@@ -850,6 +873,9 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 		check(planted.size() == 4 and rear - front > .055 and rear - front < .22, "%s %.2f %d Hz landing order %s planted %d gap %.3f" % [model, pace, rate, axis, planted.size(), rear - front])
 	actor.transform = start
 	var label := "%s %d Hz landing slide %.4f m/s, peak %.2f m/s, spacing %.3f m, pace %.4f" % [model, rate, slide, speed, clearance, pace]
+	if steer_at > 0.:
+		label += ", steer %.2f, torso %.3f head %.3f rad/s, socket %.3f m" % [steer_at, pitch_rate.x, pitch_rate.y, socket_shift]
+		check(pitch_rate.x < 2.6 and pitch_rate.y < 1.4 and socket_shift < .37, label)
 	print(label)
 	check(slide < .08 and speed < 21. and clearance > .14, label)
 

@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 17 · Steering in flight
+
+When a rider reverses near touchdown, the mount now redirects its front legs earlier and the rider eases into the change. The [measurements](proofs/expedition-air-turn-CwwiKwkh/landings.csv) compare b5210743 and the revised motion over 864 landings each. Each row takes the worst result over eight headings after a forward approach. Nine mounts switched direction at 50%, 80%, 96% and 99% of flight at 30, 60 and 120 Hz.
+
+Peak planted slide fell from 4.9155 to 0.0118 m/s. During the measured airborne interval, peak torso pitch rate fell from 5.260 to 2.403 rad/s and head pitch rate fell from 3.535 to 1.202 rad/s. Peak joint displacement from the socket increased from 0.339 to 0.357 m and peak foot speed from 19.63 to 20.12 m/s. Minimum sole spacing held at 0.225 m.
+
+Each row shows two moments with the original on the left of each pair. Compare the [bay](proofs/expedition-air-turn-CwwiKwkh/study-0.webp), [drake](proofs/expedition-air-turn-CwwiKwkh/study-6.webp) and [opposite side](proofs/expedition-air-turn-CwwiKwkh/study-12.webp) in headless Chrome during a late reversal. The [mounted browser run](proofs/expedition-air-turn-CwwiKwkh/rider.webp) switches from W to S after Space and checks the change in travel direction. Native visual comparison remains open.
+
+Passed `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd"` and `node client/e2e/expedition-mount.mjs 21254 --steer-jump`. Append `-- --steer-landings` to the Godot command for steering alone.
+
 ## December 17 · Landing into a sidestep
 
 Narrow mounts make room for their feet when landing sideways at a walk or changing gait. They keep planted feet anchored over a longer step and ease the hind foot through the middle of a long return swing. The jump arc and travel speed are unchanged.
