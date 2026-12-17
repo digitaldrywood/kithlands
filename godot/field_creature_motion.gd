@@ -271,7 +271,7 @@ func advance(
 				var yaw := angle_difference(_paw_heading, actor.rotation.y) / maxf(dt, .001)
 				_turn_rate = lerpf(_turn_rate, clampf(yaw, -2., 2.) if not _tracks.is_empty() else 0., 1. - exp(-dt * 13.))
 				_paw_heading = actor.rotation.y
-				_paw_step = lerpf(7.4, 11.5, absf(_pivot)) * dt * size
+				_paw_step = lerpf(7.4, 9.6, absf(_pivot)) * dt * size
 				_paw_inverse = _frame.affine_inverse()
 				if distance > .0001 or absf(_pivot) > .04 or absf(_plant) > .001 or _tracks.is_empty():
 					_braking = 0.
@@ -461,7 +461,7 @@ func _paw(
 		_boot(body, part, shift, roll)
 		return
 	var yaw := 0.
-	var curl := .66 * sin(TAU * swing) * motion * sin(PI * swing)
+	var curl := lerpf(.66, .18, absf(_pivot)) * sin(TAU * swing) * motion * sin(PI * swing)
 	if pad:
 		shift.y += maxf(0., .094 * (cos(curl) - 1.) + .105 * sin(curl) - lift)
 	if pad and _braking > 0. and _tracks.has(part):

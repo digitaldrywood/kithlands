@@ -45,6 +45,7 @@ const LUNGE_PEAK := .69
 const ENEMY_ATTACK_RATE := 2.7
 const WOLF_TURN_RATE := 7.2
 var _strike_aim := Vector3.INF
+var _recovering_bite := false
 var attack := 0.0
 var recoil := 0.0
 var phase := 0.0
@@ -291,6 +292,7 @@ static func enemy_focus(info: Dictionary, party: Array) -> Variant:
 
 func strike_at(at: Vector3) -> void:
 	_strike_aim = at
+	_recovering_bite = kind == "wolf"
 
 
 func _finish_strike() -> void:
@@ -433,6 +435,7 @@ func gesture(event: String, projectile := "") -> void:
 		if bones:
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		_finish_strike()
+		_recovering_bite = false
 		attack = 1.
 
 
@@ -620,7 +623,8 @@ func _process(dt: float) -> void:
 				to_contact = maxf(to_contact, turn_time)
 			rotation.y = lerp_angle(rotation.y, facing, minf(1., dt / to_contact))
 		elif hostile and kind == "wolf":
-			rotation.y = rotate_toward(rotation.y, target, dt * WOLF_TURN_RATE)
+			var release := 1. - smoothstep(.16, .46, attack) if _recovering_bite else 1.
+			rotation.y = rotate_toward(rotation.y, target, dt * WOLF_TURN_RATE * release)
 		elif hostile or working or attack > 0.:
 			rotation.y = target
 		else:

@@ -20,6 +20,8 @@ func _run() -> void:
 			_track(rate, size)
 			_track(rate, size, true)
 			_reverse(rate, size)
+			for side in [-1., 1.]:
+				_retarget(rate, size, side)
 	for kind in ["wolf", "goblin", "lockjaw", "tollkeeper", "bat", "boss", "archivist", "slime"]:
 		for size in [1., 1.52]:
 			_sequence(kind, size)
@@ -106,6 +108,49 @@ func _track(rate: int, size: float, bite := false) -> void:
 	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
 	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
 	actor.free()
+
+
+func _retarget(rate: int, size: float, side: float) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	var record := {"id": "turn", "kind": "wolf", "x": 0., "z": 0.}
+	if size > 1.:
+		record.model = "wolf"
+	wolf.spawn(record, true)
+	wolf.rotation.y = 0.
+	wolf.facing_target = true
+	var contacts := []
+	wolf.melee_contact.connect(func(_edge): contacts.append(wolf.basis.z))
+	var speed := 0.
+	var peak := ""
+	var previous := {}
+	var drift := 0.
+	var next := Vector3.FORWARD.rotated(Vector3.UP, .07 * side)
+	for tick in range(-rate / 2, rate * 2):
+		var dt := 1. / rate
+		wolf.aim = Vector3.BACK if tick < 0 else next
+		if tick == 0:
+			wolf.gesture("hit")
+			wolf.strike_at(Vector3.BACK)
+		wolf._process(dt)
+		if contacts and wolf.attack > .46:
+			drift = maxf(drift, absf(wolf.rotation.y))
+		for joint in wolf._creature._pads:
+			var pad: Node3D = wolf._creature._pads[joint]
+			var foot := pad.to_global(Vector3(0., -.094, .075))
+			if previous.has(joint):
+				var velocity := foot.distance_to(previous[joint]) / dt
+				if velocity > speed:
+					speed = velocity
+					peak = "%s at %d" % [joint.name, tick]
+			previous[joint] = foot
+	var label := "retarget %d Hz scale %.2f" % [rate, size]
+	print("%s peak %.3f %s drift %.4f" % [label, speed, peak, drift])
+	_check(contacts.size() == 1 and contacts[0].dot(Vector3.BACK) > .99, label + " wrong bite")
+	_check(wolf.basis.z.dot(next) > .99, label + " ignored next target")
+	_check(speed < 12. * size and drift < .05, label + " snapped during recovery")
+	wolf.free()
 
 
 func _reverse(rate: int, size: float) -> void:

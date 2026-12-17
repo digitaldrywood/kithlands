@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Changing target during a bite
+
+[Matched WebGL frames and live fight](proofs/expedition-aggro-FLxWN8CE/README.md). Wolves stay aligned through the initial recovery, then follow the new target. Peak measured toe speed stayed below 12 m/s for the normal wolf throughout the retarget tests. Both sizes and directions passed at 30, 60 and 120 Hz. The browser party interrupted Vesper and won. The server test suite, balance simulation and mill_preview vet passed on the targeting changes.
+
 ## December 17 · Wolf turns before a bite
 
 [Matched WebGL frames](proofs/expedition-aggro-FLxWN8CE/pivot.webp) show a reversal over 436 ms with alternating paw support. Aligned bites still reach contact in 115 ms. The stationary tests cover both turn directions from rest and one reaction per bite at 30, 60 and 120 Hz. Moving reversals passed for both tested wolf sizes. Interrupted turns, other animal families and native visual review remain open.
