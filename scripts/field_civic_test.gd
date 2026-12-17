@@ -114,7 +114,8 @@ func _courier_route(person: Dictionary, id: String, hz: int) -> void:
 		if local <= 0. or local >= 3.:
 			var stop := -1.5 if local <= 0. else 1.5
 			check(absf(x - stop) < .001, label + " missed stop")
-			check(absf(angle - (.03 if id == "fenn" else 0.)) < .001, label + " failed to settle")
+			if id == "fenn" or (local >= 4. and local <= 4.5) or local == 0. or local == 3.:
+				check(absf(angle - (.03 if id == "fenn" else 0.)) < .001, label + " failed to settle")
 		else:
 			crossing[side] = maxf(crossing[side], angle)
 			if absf(local - 1.5) < .001:
@@ -123,6 +124,59 @@ func _courier_route(person: Dictionary, id: String, hz: int) -> void:
 	check(peak_speed < 3.4, label + " joint jumped %.2f m/s" % peak_speed)
 	check(minf(crossing[0], crossing[1]) > (.23 if id == "fenn" else .7), label + " lost gait")
 	print("%s peak %.2f rad/s, %.2f m/s" % [label, peak_turn, peak_speed])
+
+
+func _turns(id: String, hz: int, grade: Vector2, rain: bool) -> void:
+	residents.report = {"weather": "Rain"} if rain else {}
+	var pace := 1.28 * 1.18 if rain else 1.
+	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	var person: Dictionary = residents.locals.back()
+	var rig: Node3D = person.rig
+	var patch: WARDROBE.Contact = person.contact
+	var slip := 0.
+	var gap := 0.
+	var rise := [0., 0., 0., 0., 0., 0., 0., 0.]
+	var rate := 0.
+	for end in 2:
+		var dt := 1. / hz
+		rig.rotation.y = PI * (.5 if end == 0 else -.5)
+		person.route = end * 5.5 + 3. - dt * pace
+		var previous := {}
+		for frame in range(floori(2.5 * hz / pace) + 1):
+			var yaw := rig.rotation.y
+			residents._courier(person, 21. + frame * dt, dt, 0 if rain else 1)
+			var phase := frame * dt * pace
+			if phase >= 1. and phase <= 1.5:
+				check(absf(angle_difference(rig.rotation.y, PI)) < .001, id + " missed shop")
+			residents._ground(person, rig.position)
+			rate = maxf(rate, absf(angle_difference(yaw, rig.rotation.y)) * hz)
+			var support := INF
+			var drift := INF
+			for i in 2:
+				var side := "l" if i == 0 else "r"
+				var speed := 0.
+				var height := 0.
+				for key in ["heel_" + side, "toe_" + side]:
+					var marker: Vector4 = patch.ink.get_shader_parameter(key)
+					var at := patch.to_global(Vector3(marker.x, marker.z - WARDROBE.Contact.HEIGHT, marker.y))
+					height = maxf(height, absf(marker.z))
+					gap = maxf(gap, -marker.z)
+					if previous.has(key):
+						speed = maxf(speed, at.distance_to(previous[key]) * hz)
+					previous[key] = at
+				var step := end * 4 + (2 if phase > 1.25 else 0) + i
+				rise[step] = maxf(rise[step], height)
+				support = minf(support, height)
+				if height < .008:
+					drift = minf(drift, speed)
+			gap = maxf(gap, support)
+			slip = maxf(slip, drift)
+	residents.elevation = Callable()
+	residents.report = {}
+	var label := "%s %d Hz on %s turn gap %.4f, drift %.3f m/s, lift %.3f, yaw %.2f rad/s at %.2fx" % [id, hz, grade, gap, slip, rise.min(), rate, pace]
+	print(label)
+	check(gap < .008 and slip < .09 and rise.min() > .023 and rate < 2.4 * pace, label)
 
 
 func _footfalls(id: String, hz: int, grade: Vector2) -> void:
@@ -263,6 +317,8 @@ func _run() -> void:
 			for hz in [30, 60, 120]:
 				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
 					_footfalls(id, hz, grade)
+					_turns(id, hz, grade, false)
+					_turns(id, hz, grade, true)
 		for role in WARDROBE.CUTS:
 			_inspect(id, role)
 		residents.unload(id)

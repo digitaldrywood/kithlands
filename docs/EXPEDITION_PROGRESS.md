@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Stepping into a turn
+
+[Brin facing the shop](proofs/expedition-pivot-RIn5uf9D/README.md) shows the head and shoulders leading two alternating steps. Couriers settle before checking their dispatch and step back into the return direction. Across 144 headless route trials, the largest measured drift of a supporting boot on flat ground at daytime pace fell from 1.801 m/s to 0.054 m/s. The existing 72 straight crossings passed alongside the new turns.
+
 ## December 16 · Courier boots on sloping roads
 
 [Matched uphill steps](proofs/expedition-grade-vPCcoEGG/README.md) show Brin’s trailing boot following the incline. The gait uses the same terrain samples as the contact shadow to adjust ankle pitch, leg reach and hip height. Across 72 headless crossings the worst heel or toe error fell from 0.0964 to 0.0052 in rig coordinates. These checks cover planar grades and straight travel.
