@@ -89,6 +89,7 @@ const VOICES := {
 	"Ember Mage": "spark",
 	"Springkeeper": "briar"
 }
+const VOLLEY := preload("res://field_volley.gd")
 # A single view-facing strip. UV.x travels from the tail to the bright head.
 const SHOT := preload("res://basic_shot.gdshader")
 const SHOT_RELEASE := {
@@ -819,6 +820,14 @@ func spell(
 	stream.custom_aabb = AABB(Vector3.ZERO, target - origin).abs().grow(3. if follow else 1.35)
 	add_child(stream)
 	stream.position = origin
+	var arrow: MeshInstance3D
+	if projectile == "arrow":
+		arrow = MeshInstance3D.new()
+		arrow.mesh = VOLLEY.shaft()
+		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arrow.transform = VOLLEY.flight(target - origin, lift, 0.)
+		arrow.visible = not bounced
+		stream.add_child(arrow)
 	var motion := stream.create_tween()
 	var duration := .14 if melee else .32
 	if projectile:
@@ -833,21 +842,28 @@ func spell(
 	var age := func(t: float): paint.set_shader_parameter("age", t)
 	var advance := func(t: float):
 		age.call(t)
-		if not tracking or not stream.visible:
+		if not stream.visible:
 			return
-		# A despawn or warp breaks continuity. Retire this cosmetic shot
-		# without playing its local reaction on a new or distant body.
-		var body := instance_from_id(tracking) as Node3D
-		if not body or body.position.distance_squared_to(start) >= 9.:
-			stream.hide()
-			return
-		paint.set_shader_parameter("travel", target + (body.position - start) - origin)
+		var travel := target - origin
+		if tracking:
+			var body := instance_from_id(tracking) as Node3D
+			if not body or body.position.distance_squared_to(start) >= 9.:
+				stream.hide()
+				return
+			travel += body.position - start
+			paint.set_shader_parameter("travel", travel)
+		if arrow:
+			var progress := minf(t * 1.36, 1.)
+			arrow.transform = VOLLEY.flight(travel, lift, progress)
+			arrow.visible = progress < 1. and (not bounced or travel.length() * progress > .33)
 	if arrival.is_valid():
 		# Stop steering exactly when the shader's head reaches the target.
 		# Only opacity and tail length change after this point.
 		const CONTACT := 1. / 1.36
 		motion.tween_method(advance, 0., CONTACT, duration * CONTACT)
 		motion.tween_callback(func():
+			if arrow:
+				arrow.hide()
 			if stream.visible and arrival.is_valid():
 				arrival.call()
 		)

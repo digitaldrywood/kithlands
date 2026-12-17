@@ -46,9 +46,7 @@ func fit(hand: MeshInstance3D, body: Node3D, equipped: bool) -> void:
 		light.rings = 5
 		light.material = _shine("7ff9de", 1.7)
 		_wisp = _attach(hand, light)
-		if not _shaft:
-			_shaft = _make_arrow()
-		_arrow = _attach(hand, _shaft)
+		_arrow = _attach(hand, shaft())
 		if not _case:
 			_case = _make_quiver()
 		quiver = _attach(body, _case)
@@ -79,6 +77,21 @@ func mount(body: Node3D) -> void:
 		quiver.position -= mantle.position
 		quiver.position.z -= .061
 		quiver.rotate_object_local(Vector3.UP, -.51)
+
+
+static func shaft() -> ArrayMesh:
+	if not _shaft:
+		_shaft = _make_arrow()
+	return _shaft
+
+
+static func flight(travel: Vector3, lift: float, progress: float) -> Transform3D:
+	var tip_at := travel * progress + Vector3.UP * (4. * lift * progress * (1. - progress))
+	var tangent := travel + Vector3.UP * (4. * lift * (1. - 2. * progress))
+	var forward := tangent.normalized() if tangent.length_squared() > .000001 else Vector3.FORWARD
+	var up := Vector3.UP if absf(forward.y) < .999 else Vector3.BACK
+	var side := up.cross(forward).normalized()
+	return Transform3D(Basis(-forward, forward.cross(side), side), tip_at - forward * LENGTH)
 
 
 static func _make_arrow() -> ArrayMesh:

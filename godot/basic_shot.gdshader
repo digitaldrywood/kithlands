@@ -23,10 +23,12 @@ void vertex() {
 	vec2 side = vec2(-forward.y, forward.x);
 	vec2 sun = vec2(-.48, .88);
 	key_light = vec2(-dot(forward, sun), dot(side, sun));
-	float t = clamp(head - span / max(length(heading), .1), 0., 1.);
+	float extent = shape == 1 ? length(tangent) : length(heading);
+	float t = clamp(head - span / max(extent, .1), 0., 1.);
 	vec3 p = travel * t;
 	p.y += 4. * lift * t * (1. - t);
-	VERTEX = p + mat3(INV_VIEW_MATRIX) * vec3(side * width, 0.);
+	float profile = shape == 1 ? clamp(length(heading) / max(extent, .1), .23, 1.) : 1.;
+	VERTEX = p + mat3(INV_VIEW_MATRIX) * vec3(side * width * profile, 0.);
 	local = vec2(span, width);
 }
 
@@ -42,21 +44,9 @@ void fragment() {
 	float glint = exp(-42. * length(p - .048 * key_light));
 	vec3 body = hue * (1.5 - 5. * r) + vec3(.91) * exp(-r * r * 165.);
 	if (shape == 1) {
-		// Two bevels on the point catch light from opposite sides. A narrow
-		// varnished shaft separates the head from a pair of cut vanes.
-		float tip = max(y - .32 * x, x + .92 * y - .264);
-		float shaft = max(y - .017, max(.13 - x, x - 1.08));
-		float vane = max(y - .069, abs(x - .924 - y * 1.78) - .086);
-		d = min(tip, min(shaft, vane));
-		float lit = smoothstep(-a, a, local.y * key_light.y);
-		body = vec3(.55,.31,.12) + vec3(.42,.45,.43) * lit;
-		if (tip < shaft) {
-			body = mix(vec3(.24,.35,.41), vec3(.9,.98,1.), lit);
-			body += vec3(.42) * exp(-y * 107.);
-		} else if (vane < shaft) {
-			float barb = smoothstep(-.2,.2,sin(147. * (x - y * 1.78)));
-			body = hue * (.42 + .38 * lit + .2 * barb);
-		}
+		float flare = length(vec2((x - .082) * .63, y));
+		d = flare - .017;
+		body = mix(hue, vec3(1.), exp(-flare * 30.));
 	} else if (shape == 2) {
 		// Tumble a chipped stone, keeping a sunlit upper facet as it turns.
 		float t = quiet ? 0. : age * 4.;
@@ -105,6 +95,11 @@ void fragment() {
 	vec3 ink = mix(hue, outline, rim);
 	ink = mix(ink, body, core);
 	float alpha = max(rim, (.59 * halo + .75 * streak) * (quiet ? .33 : 1.));
+	if (shape == 1) {
+		ink = body;
+		float wake = smoothstep(0., .42, min(age * 1.36, 1.) * length(travel) - x);
+		alpha = (.85 * halo + .68 * streak * wake) * (quiet ? .34 : .81);
+	}
 	ALBEDO = ink;
 	ALPHA = min(alpha, 1.) * fade * smoothstep(0.,.10,tail) * smoothstep(-.15,0.,x);
 }

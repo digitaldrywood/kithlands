@@ -700,6 +700,7 @@ Include:
 - [x] [Follow crossing targets during enemy throws](EXPEDITION_PROGRESS.md#december-17--turning-into-a-throw) and preserve release timing.
 - [x] [Turn into a moving bow shot](EXPEDITION_PROGRESS.md#december-17--aiming-on-the-move) and check shaft direction, turn rate and release time across seven bow builds.
 - [x] [Find a safe Ricochet target](EXPEDITION_PROGRESS.md#december-17--safe-ricochet-targets) when the first bounce would pull threat. Recheck at impact and preserve the paid primary hit.
+- [x] [Carry the nocked arrow through flight](EXPEDITION_PROGRESS.md#december-17--rigid-arrows-in-flight) and check its point against moving targets on each bounce.
 - [x] [Follow Ricochet from enemy to enemy](EXPEDITION_PROGRESS.md#december-17--following-the-hunters-arrow) including Third flight, directional impacts, returning shots and cancellation on despawn.
 - [x] Distinct impact feedback
 - [x] [Appropriate combat audio](proofs/expedition-rupture/README.md#hearing-a-dodge) · distinct windup, release, contact and score cues

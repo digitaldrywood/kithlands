@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Rigid arrows in flight
+
+[The previous ribbon on the left and the modeled arrow on the right](proofs/expedition-arrow-FPH6BJ1F/angle.webp) show the same six-meter shot halfway through its arc at three angles in headless Chrome. The arrow now uses the same mesh as the one in the bow. The shaft stays rigid and the glow narrows as it approaches the camera. Each flying arrow adds one mesh instance until the trail expires.
+
+[Moving shot in the Ninth Lock](proofs/expedition-arrow-FPH6BJ1F/ricochet.webp) from `node client/e2e/expedition-party-battle.mjs 21293 --ricochet --strafe` shows Kest moving through the shot. The three contacts arrived in order. Headless Godot passed `scripts/field_flight_test.gd`, `scripts/field_volley_test.gd` and `scripts/field_audio_mix_test.gd`. Flight checks include the tip at moving contacts, interrupted chains, reduced motion and 105 poses including vertical and coincident endpoints. Native rendering and the cost of simultaneous arrows remain unchecked.
+
 ## December 17 · Longbow quivers
 
 [Front and rear views](proofs/expedition-quiver-ymgtBfVi/outfits.webp) show Alden, Mira and Kest as Pine Hunters, followed by Brin, Fenn, Vara and Oren as Skalds. A leather case with five fletched arrows follows the torso or the moving mantle. The first rear pass exposed the cape cutting through the case. After moving the mount, I checked all seven outfits from the front, side and back in headless Chrome on build 21292. The quiver is cosmetic and adds no ammunition cost. The Brotli base pack grew by 2,565 bytes compared with build 21291.

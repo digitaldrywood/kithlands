@@ -29,7 +29,15 @@ func check(ok: bool, message: String) -> void:
 
 
 func _run() -> void:
-	for kind in ["stone", "mend"]:
+	for delta in [Vector3.UP, Vector3.DOWN, Vector3.ZERO, Vector3(.01, 3., .01), Vector3(3., -2., 1.)]:
+		for step in 21:
+			var t := step / 20.
+			var pose := Feedback.VOLLEY.flight(delta, .26, t)
+			var tip := pose * (Vector3.LEFT * Feedback.VOLLEY.LENGTH)
+			var arc: Vector3 = delta * t + Vector3.UP * 4. * .26 * t * (1. - t)
+			check(pose.is_finite() and is_equal_approx(pose.basis.determinant(), 1.), "Invalid shaft basis")
+			check(tip.distance_to(arc) < .0001, "Shaft left flight path")
+	for kind in ["arrow", "stone", "mend"]:
 		for quiet in [true, false]:
 			for mode in ["move", "warp", "disappear"]:
 				_case(kind, quiet, mode)
@@ -73,6 +81,8 @@ func _chain(quiet: bool, mode: String) -> void:
 		var before := hits.size()
 		motion.custom_step(.04)
 		check(before == hits.size(), "early impact")
+		var shaft := stream.get_child(0) as MeshInstance3D
+		check(shaft.is_visible_in_tree(), "missing shaft in flight " + id)
 		if mode == "replace":
 			bodies.b = Mark.new()
 			feedback.add_child(bodies.b)
@@ -83,6 +93,8 @@ func _chain(quiet: bool, mode: String) -> void:
 			break
 		check(hits.size() == before + 1 and hits.back() == id, "out of order " + id)
 		start = bodies[id].position + Vector3.UP * 1.1
+		var tip := shaft.to_global(Vector3.LEFT * Feedback.VOLLEY.LENGTH)
+		check(not shaft.visible and tip.distance_to(start) < .0001, "missed bounce " + id)
 	check(feedback.draws == 1, "expected one bow release per chain")
 	feedback.free()
 
@@ -110,6 +122,17 @@ func _case(kind: String, quiet: bool, mode: String) -> void:
 		check(is_equal_approx(paint.get_shader_parameter("lift"), .08 if quiet else .82), "Arc " + label)
 		if quiet:
 			check(paint.get_shader_parameter("quiet") == true, "Animated heal " + label)
+	if kind == "arrow":
+		var shaft := stream.get_child(0) as MeshInstance3D
+		var volley := preload("res://field_volley.gd")
+		check(shaft.mesh == volley.shaft(), "Changed arrow mesh " + label)
+		var progress: float = paint.get_shader_parameter("age") * 1.36
+		var lift: float = paint.get_shader_parameter("lift")
+		var tip := Vector3.RIGHT * 6. * progress + Vector3.UP * 4. * lift * progress * (1. - progress)
+		var travel := Vector3.RIGHT * 6. + Vector3.UP * 4. * lift * (1. - 2. * progress)
+		check(shaft.visible and shaft.basis.orthonormalized().is_equal_approx(shaft.basis), "Rigid flight " + label)
+		check(shaft.to_global(Vector3.LEFT * volley.LENGTH).is_equal_approx(origin + tip), "Tip " + label)
+		check((-shaft.basis.x).is_equal_approx(travel.normalized()), "Tangent " + label)
 	if mode == "disappear":
 		actor.free()
 	else:
@@ -120,6 +143,11 @@ func _case(kind: String, quiet: bool, mode: String) -> void:
 			break
 	if mode == "move":
 		check(contacts == [actor.position], "Contact count " + label)
+		if kind == "arrow":
+			var landed := stream.get_child(0) as MeshInstance3D
+			check(not landed.visible, "Shaft lingered after impact " + label)
+			var point := landed.to_global(Vector3.LEFT * Feedback.VOLLEY.LENGTH)
+			check(point.distance_to(origin + actor.position) < .0001, "Missed point " + label)
 		var at := actor.position
 		check(paint.get_shader_parameter("travel") == at, "Missed moving target " + label)
 		actor.position.z += .45
