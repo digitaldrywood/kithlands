@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Starting with a healer or damage dealer
+
+TestBacklineFounderJourney starts two fresh companies on seed 2048. Mira recruits Rook first. Rook recruits Mira first. Both add Alden last, so the tank takes the first party slot while the original founder stays in command. The test plays each introduction locally, saves and reloads after each recruitment, checks role order and leadership, applies party orders and follows the Vale route through the first guardian.
+
+Both companies reached Amber Court at level 8 with 283 gold and no downs or wipes. Mira led 52 encounters over 2,964 metres with a low of 43% health. Rook led 54 over 2,969 metres with a low of 44%. This covers the two default backline starts on one seed. The 38-start recruitment check still ends at camp.
+
 ## December 17 · Jumping during a stop
 
 Pressing Space while a mount slowed down discarded the current foot placements. The bay could move a grounded foot about 39 cm in one frame at 60 Hz. The legs now keep their braking positions and rotate out of the loaded pose as each pair lifts.

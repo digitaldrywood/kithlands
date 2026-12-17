@@ -107,6 +107,44 @@ func pilgrimWorld(t *testing.T, seed int64, founder string) (*fieldSession, stri
 	return loaded, path
 }
 
+func TestBacklineFounderJourney(t *testing.T) {
+	if testing.Short() {
+		t.Skip("founder journeys to Amber Court")
+	}
+	for _, order := range [][3]string{{"mira", "rook", "alden"}, {"rook", "mira", "alden"}} {
+		founder := order[0]
+		t.Run(founder, func(t *testing.T) {
+			f, path := pilgrimWorld(t, 2048, founder)
+			p := &pilgrimage{
+				campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true},
+				profiles: true, path: path,
+			}
+			p.turn("guide:seen")
+			team := [3]string{"alden", "rook", "mira"}
+			lineups := [3][3]string{{founder}, {"rook", "mira"}, team}
+			for i, id := range order {
+				if i > 0 {
+					p.visit("camp")
+				}
+				p.recruit(id)
+				p.checkpoint("Recruited " + id)
+				if p.f.Founder != founder || p.f.Lineup != lineups[i] || len(p.v.Party) != i+1 || p.v.Party[p.f.Leader].HeroID != founder || !p.v.CanSwap {
+					t.Fatalf("after %s: founder %s, lineup %v, leader %d, can swap %t", id, p.f.Founder, p.f.Lineup, p.f.Leader, p.v.CanSwap)
+				}
+				if i == 0 {
+					p.route("trade:learn:Weaving", "plot", "mint")
+				}
+			}
+			p.orders()
+			p.vale()
+			p.reachCourt()
+			if p.f.Founder != founder || p.f.Lineup != team || p.f.Lineup[p.f.Leader] != founder || p.f.Progress.BossWins != 1 || p.wipes != 0 {
+				p.fail("backline founder journey")
+			}
+		})
+	}
+}
+
 func runPilgrimage(t *testing.T, seed int64, mode string) {
 	start := time.Now()
 	loaded, path := pilgrimWorld(t, seed, "alden")
