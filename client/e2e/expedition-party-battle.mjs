@@ -301,6 +301,7 @@ try {
         if (hit.projectile)
           trace.push({
             shot: hit.projectile,
+            position: [f.party[f.leader].x, f.party[f.leader].z],
             attempt: f.drill_attempt,
             distance: f.focus.distance,
             reach: f.focus.shot_reach,
@@ -649,7 +650,9 @@ try {
     assert.deepEqual(errors, []);
     console.log("PASS Ricochet", event.flight);
   } else if (lane) {
-    const throwing = process.argv.includes("--throw");
+    const crossing = process.argv.includes("--crossing");
+    const throwing = crossing || process.argv.includes("--throw");
+    let origin;
     if (throwing) await page.keyboard.press("z");
     for (const style of ["stone", "arrow"]) {
       const event = await waitFor((f) => f.shot === style);
@@ -658,11 +661,24 @@ try {
         event.distance >= 5 && event.distance <= event.reach,
         JSON.stringify(event),
       );
+      if (crossing && style === "arrow") {
+        const [x, z] = event.position;
+        assert(
+          Math.abs(z - origin[1]) > 0.35,
+          JSON.stringify({ x, z, origin }),
+        );
+      }
       if (throwing && style === "stone") {
+        origin = event.position;
+        if (crossing) await page.keyboard.down("w");
+        const stop = crossing
+          ? page.waitForTimeout(230).then(() => page.keyboard.up("w"))
+          : Promise.resolve();
         for (let i = 0; i < 9; i++) {
           await shot("throw-" + i);
           await page.waitForTimeout(28);
         }
+        await stop;
       } else await page.waitForTimeout(115);
       await shot(style);
       // The first response is authoritative. A short sequence records

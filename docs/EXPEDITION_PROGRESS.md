@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Turning into a throw
+
+The Copper Thief turns through the windup to face a crossing player. In [50 paired throws](proofs/expedition-throw-turn-G53km2wH/throws.csv), the highest turn rate fell from 49.68 to 18 radians per second. The largest facing error at release fell from 5.54 degrees to less than 0.1 degree. The stone left the hand on the same frame in every pair. Damage, range and targeting are unchanged.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd"` for five starting angles, both crossing directions at 4.6 m/s and 12, 24, 30, 60 and 120 Hz. The volley, creature contact and reaction suites also passed. In Chrome, [Alden crosses the road as the stone arrives](proofs/expedition-throw-turn-G53km2wH/crossing.webp). Run `node client/e2e/expedition-party-battle.mjs 21247 --lane --crossing --headless` to check movement, a return arrow and another opening throw after retry.
+
 ## December 17 · Aiming on the move
 
 An archer turning to a target behind them could swing through nearly 90 degrees in one frame at 24 Hz and still release facing slightly off target. The turn now follows the time left in the draw, with a speed limit through recovery. This changes the rendered pose only.

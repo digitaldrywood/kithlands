@@ -48,6 +48,7 @@ var throwing := false
 const ENEMY_ATTACK_RATE := 2.7
 const WOLF_TURN_RATE := 7.2
 const BOW_TURN_RATE := 16.5
+const THROW_TURN_RATE := 18.
 var _strike_aim := Vector3.INF
 var spell_recipient: Node3D
 var _recovering_bite := false
@@ -680,12 +681,14 @@ func _process(dt: float) -> void:
 		elif hostile and kind == "wolf":
 			var release := 1. - smoothstep(.16, .46, attack) if _recovering_bite else 1.
 			rotation.y = rotate_toward(rotation.y, target, dt * WOLF_TURN_RATE * release)
-		elif not hostile and attack > 0. and attire.relics.volley.active:
+		elif throwing or (not hostile and attack > 0. and attire.relics.volley.active):
 			if is_instance_valid(spell_recipient):
-				var left: float = attack - (1. - bones.release_phase())
+				var release: float = THROW_PEAK if throwing else 1. - bones.release_phase()
+				var left := attack - release
 				var portion := minf(1., dt * rate / maxf(.0001, left))
 				target = lerp_angle(rotation.y, facing, 1. - pow(1. - portion, 1.6))
-			rotation.y = rotate_toward(rotation.y, target, dt * BOW_TURN_RATE)
+			var turn_rate := THROW_TURN_RATE if throwing else BOW_TURN_RATE
+			rotation.y = rotate_toward(rotation.y, target, dt * turn_rate)
 		elif hostile or working or attack > 0.:
 			rotation.y = target
 		elif listening or (mount and not jumping and speed <= .06):

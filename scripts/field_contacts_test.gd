@@ -206,6 +206,32 @@ func _stones() -> void:
 					failed = true
 		if contacts.size() != 1 or windup > -.24 or enemy.throwing:
 			failed = true
+		for bearing in [-PI, -PI / 2., 0., PI / 2., PI]:
+			for speed in [-4.6, 4.6]:
+				contacts.clear()
+				enemy.rotation.y = bearing
+				victim.position = Vector3.BACK * 5.4
+				enemy.gesture("hit", "stone")
+				enemy.spell_recipient = victim
+				var peak := 0.
+				var miss := INF
+				var launch := -1
+				for frame in hz:
+					victim.position.x += speed / hz
+					var yaw := enemy.rotation.y
+					enemy._process(1. / hz)
+					peak = maxf(peak, absf(angle_difference(yaw, enemy.rotation.y)) * hz)
+					if launch < 0 and not contacts.is_empty():
+						launch = frame
+						miss = rad_to_deg(enemy.basis.z.angle_to(victim.position - enemy.position))
+						var at: Vector3 = contacts[0]
+						if at.distance_to(enemy._creature._stone.global_position) > .0001:
+							failed = true
+				var expected := (1. - ACTOR.THROW_PEAK) / ACTOR.ENEMY_ATTACK_RATE
+				print("Crossing %d %.3f %.1f %.3f %.3f %d" % [hz, bearing, speed, peak, miss, launch])
+				if contacts.size() != 1 or miss > .1 or peak > 18.1 or absf((launch + 1.) / hz - expected) >= 1. / hz:
+					failed = true
+		victim.position = Vector3.BACK * 5.4
 		for cancel in ["hide", "down", "interrupt"]:
 			contacts.clear()
 			enemy.gesture("hit", "stone")
