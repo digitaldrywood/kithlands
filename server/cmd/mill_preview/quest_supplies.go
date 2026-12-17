@@ -47,8 +47,11 @@ func (f *fieldSession) recoveryDirections(q questDef) questDef {
 	return q
 }
 
-func (f *fieldSession) cropDirections(q questDef, missing int) questDef {
+func (f *fieldSession) cropSource(item string, allowPlanting bool) fieldSite {
 	var target fieldSite
+	if !allowPlanting && len(f.Beds) == 0 {
+		return target
+	}
 	bestRank, bestDistance := 3, math.Inf(1)
 	for _, site := range f.world.Sites {
 		if site.Kind != "plant" {
@@ -57,11 +60,11 @@ func (f *fieldSession) cropDirections(q questDef, missing int) questDef {
 		bed := f.Beds[site.ID]
 		var rank int
 		switch {
-		case bed.ID == q.Item && bed.Due <= f.Elapsed:
+		case bed.ID == item && bed.Due <= f.Elapsed:
 			rank = 0
-		case bed.ID == q.Item:
+		case bed.ID == item:
 			rank = 1
-		case bed.ID == "" && f.economy.Plots[site.ID] == q.Item:
+		case allowPlanting && bed.ID == "" && f.economy.Plots[site.ID] == item:
 			rank = 2
 		default:
 			continue
@@ -71,6 +74,11 @@ func (f *fieldSession) cropDirections(q questDef, missing int) questDef {
 			target, bestRank, bestDistance = site, rank, distance
 		}
 	}
+	return target
+}
+
+func (f *fieldSession) cropDirections(q questDef, missing int) questDef {
+	target := f.cropSource(q.Item, true)
 	if target.ID != "" {
 		q.To = target.ID
 		q.Objective = fmt.Sprintf("%s · Need %d more", f.bedLabel(target.ID), missing)
@@ -212,6 +220,14 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 		if node, ok := f.economy.Nodes[f.economy.valeSources[id]]; ok && f.hasProfession(node.Profession) {
 			continue
 		}
+		for _, bed := range f.Beds {
+			if bed.ID == id {
+				missing -= f.cropYield(f.seed(id), bed)
+			}
+		}
+		if missing <= 0 {
+			continue
+		}
 		price, sold := f.ask(market, id)
 		if !sold {
 			return craftFunding{}
@@ -332,11 +348,21 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 		}
 		return station
 	}
-	items := slices.Sorted(maps.Keys(r.Needs))
-	var list []string
-	for _, id := range items {
-		if n := batches*r.Needs[id] - f.count(id); n > 0 {
+	var list, unplanted []string
+	var crop fieldSite
+	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+		held := f.count(id)
+		if n := batches*r.Needs[id] - held; n > 0 {
 			list = append(list, fmt.Sprintf("%s ×%d", f.material(id).Name, n))
+		}
+		if held >= r.Needs[id] {
+			continue
+		}
+		site := f.cropSource(id, false)
+		if site.ID == "" {
+			unplanted = append(unplanted, id)
+		} else if crop.ID == "" || f.Beds[site.ID].Due < f.Beds[crop.ID].Due {
+			crop = site
 		}
 	}
 	task := row.Objective + "\n"
@@ -344,14 +370,21 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 		task = "Commission from " + station.Name + "\n"
 	}
 	row.Description = budget.text + "Still needed · " + strings.Join(list, ", ") + "\n" + task + row.Description
+	if crop.ID != "" {
+		bed := f.Beds[crop.ID]
+		seed := f.seed(bed.ID)
+		landmark := f.place(f.economy.PlotGuides[crop.ID].Landmark)
+		row.Description = fmt.Sprintf("Harvest %s ×%d near %s\n", seed.Name, f.cropYield(seed, bed), landmark.Name) + row.Description
+		if bed.Due <= f.Elapsed {
+			row.Objective = f.bedLabel(crop.ID)
+			return crop
+		}
+	}
 	if budget.destination != "" {
 		return f.fundingLead(row, budget)
 	}
-	for _, id := range items {
+	for _, id := range unplanted {
 		missing := r.Needs[id] - f.count(id)
-		if missing <= 0 {
-			continue
-		}
 		source := f.economy.valeSources[id]
 		node, found := f.economy.Nodes[source]
 		shop := f.place("market")
@@ -370,6 +403,10 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 			row.Objective = fmt.Sprintf("Buy %s ×%d for %d gold", item, missing, price*missing)
 			return shop
 		}
+	}
+	if crop.ID != "" {
+		row.Objective = f.bedLabel(crop.ID)
+		return crop
 	}
 	return station
 }

@@ -217,6 +217,77 @@ func TestCommissionSpareCatch(t *testing.T) {
 	}
 }
 
+func TestCraftBudgetGardenYield(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Gold = 30
+	f.setCount("sage", 1)
+	r := fieldRecipe{Needs: map[string]int{"sage": 4}}
+	f.Beds["farm"] = farmBed{ID: "sage", Due: f.Elapsed + 30}
+	f.Beds["plot"] = farmBed{ID: "apple", Due: f.Elapsed}
+	if b := f.craftBudget(r, 2); !strings.Contains(b.text, "8 gold (6 supplies + 2 fee)") {
+		t.Fatal("expected to buy only the shortfall", b)
+	}
+	f.Beds["orchard"] = farmBed{ID: "sage", Due: f.Elapsed}
+	if b := f.craftBudget(r, 2); !strings.Contains(b.text, "Commission fee · 2 gold") || f.stocked(r) {
+		t.Fatal("incorrect forecast or unharvested stock", b)
+	}
+}
+
+func TestCommissionGarden(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Gold = 7
+	f.setCount("mint", 0)
+	f.setCount("sage", 0)
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:brew") {
+		t.Fatal("missing order")
+	}
+	check := func(site, objective, cost string) {
+		t.Helper()
+		var frame fieldFrame
+		f.questRows(&frame)
+		for _, row := range frame.Quests {
+			if row.ID == "brew" {
+				if row.Action != "use:"+site || !strings.Contains(row.Objective, objective) || !strings.Contains(row.Description, cost) || strings.Contains(row.Description, "short") || row.Sale != "" {
+					t.Fatal("wrong supply directions", row)
+				}
+				return
+			}
+		}
+		t.Fatal("missing order")
+	}
+	f.warp(f.place("orchard").point)
+	f.commerce("seed:sage")
+	check("market", "Buy River mint ×1", "7 gold (5 supplies + 2 fee)")
+	f.warp(f.place("market").point)
+	f.commerce("buy:mint")
+	check("orchard", "Water Wild sage", "Commission fee · 2 gold")
+	f.warp(f.place("orchard").point)
+	f.commerce("water:orchard:sage")
+	check("orchard", "Wild sage •", "Commission fee · 2 gold")
+	f.Elapsed = f.Beds["orchard"].Due
+	f.warp(f.place("farmer").point)
+	check("orchard", "Harvest Wild sage", "Commission fee · 2 gold")
+	f.openQuestHost("farmer")
+	f.reply("reply:topic:brew")
+	f.reply("reply:commission:brew:0")
+	if f.count("sage") != 0 || f.Gold != 2 || f.Marks["order:brew"] != 0 {
+		t.Fatal("a crop was spent before harvest")
+	}
+	f.warp(f.place("orchard").point)
+	f.commerce("harvest:orchard:sage")
+	check("farmer", "Bring", "Commission fee · 2 gold")
+	f.warp(f.place("farmer").point)
+	f.openQuestHost("farmer")
+	f.reply("reply:topic:brew")
+	f.reply("reply:commission:brew:0")
+	if f.Gold != 0 || f.Marks["order:brew"] != 1 || f.count("sage") != 1 {
+		t.Fatal("wrong ingredients or fee after harvest")
+	}
+}
+
 func TestCommissionBudget(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
@@ -1982,6 +2053,17 @@ func TestCraftQuestDirections(t *testing.T) {
 					if got := row(); got.Action != "use:market" || got.Supply != item || got.Ready {
 						t.Fatalf("expected market for %s, got %+v", item, got)
 					}
+				}
+				if item == "apple" || item == "sage" {
+					f.Beds["plot"] = farmBed{ID: item, Due: f.Elapsed}
+					for _, study := range []heroStudy{novice, trained} {
+						f.Studies[leader] = study
+						got := row()
+						if got.Action != "use:plot" || got.Supply != "" || got.Ready || got.Recipe != "" || !strings.Contains(got.Objective, "Harvest "+f.seed(item).Name) || !strings.Contains(got.Description, f.place("camp").Name) {
+							t.Fatalf("ripe %s ignored: %+v", item, got)
+						}
+					}
+					delete(f.Beds, "plot")
 				}
 				f.Studies[leader] = trained
 				if got := row(); node == "" || got.Action != "use:"+node || got.Supply != "" || got.Ready {

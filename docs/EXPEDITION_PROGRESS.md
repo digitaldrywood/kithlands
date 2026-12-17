@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Using the garden for crafting orders
+
+With seven gold and sage in the garden, The blue bottles previously sent Alden fishing to cover a six-gold shortfall. The journal now checks planted quantities when estimating what the next batch will cost. Ripe ingredients lead to the bed. While they grow, the tracker can direct the party to other supplies. An empty plot does not count toward an order. Only harvested inventory can be spent.
+
+In an isolated Chrome save, the [first journal view](proofs/expedition-harvest-budget-0dMo4enm/journal.webp) shows two sage ready near Kingfisher Camp and a seven-gold budget. After pressing F to harvest, the [next view](proofs/expedition-harvest-budget-0dMo4enm/remaining.webp) shows five gold for mint and two for Tess. Server tests cover planted ingredients for five crafting orders, partial yields, multiple beds, unharvested stock, commission payment and existing market and gathering routes. The targeted tests, Go vet and balance simulator passed.
+
 ## December 17 · Finding flax for Tess
 
 Cloth for the ferryman used to point to Sunspool Fields even when the player had planted squash there and flax was ripe in the camp bed. The tracker now prefers ripe flax, then a growing crop, then the closest empty flax bed. If both default beds are occupied and there is no flax growing elsewhere, it checks whether the market can sell the remaining quantity within the player's budget. Otherwise it tells the player which crop to harvest first. Kest and Vara can use the same supply directions and still need to inspect the original field when they have enough flax.
