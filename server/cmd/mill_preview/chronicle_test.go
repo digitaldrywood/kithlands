@@ -28,7 +28,7 @@ func TestChronicleChoices(t *testing.T) {
 			}
 			pulse(f, fieldCommand{Action: "reply:pledge:" + d.ID + ":decline"})
 			pulse(f, fieldCommand{Action: "reply:" + c.Replies[0].ID})
-			if f.conversation() != nil || f.Marks["vow:"+d.ID] != 0 {
+			if f.conversation() != nil || f.Marks["vow:"+d.ID] != 0 || f.questHosts()[d.stepID(councilVisit)] != "pledge" {
 				t.Fatal("closed pledge still active")
 			}
 			use(t, f, d.stepID(councilVisit))
@@ -36,7 +36,7 @@ func TestChronicleChoices(t *testing.T) {
 			pulse(f, fieldCommand{Action: "reply:pledge:unknown:1"})
 			pulse(f, fieldCommand{Action: "reply:" + c.Replies[1].ID})
 			pulse(f, fieldCommand{Action: "reply:" + c.Replies[0].ID})
-			if f.count(second) != 1 || f.count(first) != 0 || !f.conversation().Solved {
+			if f.questHosts()[d.stepID(councilVisit)] != "" || f.count(second) != 1 || f.count(first) != 0 || !f.conversation().Solved {
 				t.Fatal("choice missing or duplicated")
 			}
 			selected := f.frame(false).Story
@@ -155,8 +155,13 @@ func TestCouncilFixture(t *testing.T) {
 		if !f.storyAction("story:" + id) {
 			t.Fatal("invalid origin", id)
 		}
-		f.Chapters[id] = councilVisit
-		f.warp(f.place(d.stepID(councilVisit)).point)
+		if os.Getenv("KITHLANDS_COUNCIL_APPROACH") == "1" {
+			f.Chapters[id] = sentinel
+			f.warp(f.place(d.stepID(fieldwork)).point)
+		} else {
+			f.Chapters[id] = councilVisit
+			f.warp(f.place(d.stepID(councilVisit)).point)
+		}
 	}
 	dir, err := os.MkdirTemp(filepath.Dir(path), ".council-")
 	if err != nil {

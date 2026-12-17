@@ -15,6 +15,8 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const visit = process.argv.includes("--visit");
+const approach = process.argv.includes("--approach");
+const family = visit ? "resident" : approach ? "approach" : "pledge";
 const keyboard = process.argv.includes("--keyboard");
 const dir = mkdtempSync(join(root, "client/tmp/council-"));
 console.log(dir);
@@ -26,6 +28,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_HERO: hero,
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
+    KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
   },
   stdio: "inherit",
 });
@@ -89,9 +92,10 @@ try {
     await page.keyboard.press(k);
     await page.waitForTimeout(240);
   };
-  const open = async () => {
+  const open = async (click = false) => {
     const arrived = frame((f) => f.events?.some((e) => e.kind === "council"));
-    await press("f");
+    if (click) await page.mouse.click(...click);
+    else await press("f");
     return (await arrived).council;
   };
   await page.goto(base + "/", { waitUntil: "commit" });
@@ -105,15 +109,14 @@ try {
   assert.equal(card.hero_id, hero);
   if (visit) assert.equal(card.reward, "");
   assert.equal(card.replies.length, 2);
-  assert.equal(
-    card.dismiss,
-    (visit ? "resident:" : "pledge:") + hero + ":decline",
-  );
+  assert.equal(card.dismiss, family + ":" + hero + ":decline");
   assert(
     card.replies.every((r) =>
       visit
         ? r.id.startsWith("lesson:")
-        : r.preview && r.id.startsWith("pledge:"),
+        : approach
+          ? r.id.startsWith("approach:")
+          : r.preview && r.id.startsWith("pledge:"),
     ),
   );
   await shot("paths");
@@ -139,9 +142,28 @@ try {
   const rejected = await stale.json();
   assert(!rejected.council && !rejected.story.promise);
   await shot("dismissed");
-  const reopened = await open();
+  const reviewSite = Object.keys(rejected.quest_hosts ?? {}).find(
+    (key) => rejected.quest_hosts[key] === family,
+  );
+  if (!visit) assert(reviewSite);
+  const click = process.argv.find((a) => a.startsWith("--click="));
+  const reopened = await open(click && click.slice(8).split(",").map(Number));
   assert.equal(reopened.solved, visit);
-  if (visit) {
+  if (approach) {
+    assert(reopened.approach);
+    await shot("reopened");
+    const done = frame((f) => f.council?.solved);
+    if (click && !process.argv.includes("--key-answer")) {
+      await page.mouse.click(232, 437);
+    } else await press("1");
+    const result = await done;
+    assert(result.envoy && !result.quest_hosts?.[reviewSite]);
+    await shot("agreed");
+    await press("Escape");
+    await shot("returned");
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, result.council.reward);
+  } else if (visit) {
     assert.equal(reopened.response, card.response);
     const trained = frame((f) =>
       f.council?.response?.startsWith("Practising "),

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Finding an unanswered choice
+
+After Escape, [Ada’s river chart](proofs/expedition-review-zMU2J604/1161-dismissed.webp) keeps a question mark and a clickable label while the tracker points to Siltbell. Clicking [Review your approach](proofs/expedition-review-zMU2J604/1161-reopened.webp) reopened the decision. Choosing [the local trial](proofs/expedition-review-zMU2J604/1161-agreed.webp) removed the marker. Rook returned to [an unanswered pledge](proofs/expedition-review-zMU2J604/1160-dismissed.webp) and confirmed [the keeper’s route](proofs/expedition-review-zMU2J604/1160-answered.webp) in portrait touch mode.
+
+Browser checks used node client/e2e/expedition-council.mjs 21110 with alden --approach --keyboard, alden --approach --keyboard --click=650,194 and rook. The keyboard and mouse runs each completed. An immediate keyboard answer after a mouse click timed out. With --key-answer the test waited for the reopened panel to render, then pressed 1 and verified that the local trial began. TestGuardianAgreements, TestChronicleChoices and TestPledgeRecovery passed 27 origin cases, plus TestPledgeReload and go vet ./cmd/mill_preview.
+
 ## December 17 · Returning to a teacher
 
 A visiting party can now open the local trainer’s dialogue. Returning to [Ferryman Ivo](proofs/expedition-tutor-Ythyxcog/paths.webp) shows the available techniques without announcing a second equipment reward. The first conversation reports the actual item awarded. Closing a lesson, opening offer or homecoming ends that conversation. Reloading preserves recruitment progress and leaves the final reward with the quest giver.

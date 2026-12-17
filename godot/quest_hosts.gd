@@ -21,6 +21,9 @@ static func cue(site: Dictionary, hosts: Variant) -> Dictionary:
 	if not hosts or not hosts.has(site.id):
 		return {}
 	var status: String = hosts[site.id]
+	if status in ["approach", "pledge"]:
+		var label := "Review your approach" if status == "approach" else "Choose a pledge"
+		return {"status": status, "review": label, "local": true}
 	if status not in ["offer", "ready", "active"]:
 		return {}
 	return {"status": status, "speaker": site.name, "local": true}
