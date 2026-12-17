@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Inspecting crafted gear
+
+A fresh healer learned Weaving, grew two flax and made [River bindings](proofs/expedition-crafted-Yk0riYLx/craft-receipt.webp) at the camp workbench. View in Bags selected [the new pair](proofs/expedition-crafted-Yk0riYLx/crafted.webp) and Equip Alden put [the same item](proofs/expedition-crafted-Yk0riYLx/worn.webp) on the empty wrist slot. The roll added 3 Power, 1 Armor and 1 Mana per second. The headless Chrome run used build 21167. The exported scene check decoded 46 scenes and 1,620 surfaces. The HUD also repeated the pickup behind the open windows, which needs a separate fix.
+
 ## December 17 · Searching the workbench
 
 The Crafting header now filters the current tab by name, trade, station and ingredient. All words must match, in any order. Enter or Escape leaves text entry without discarding the results. Clearing the text or switching tabs restores the list.

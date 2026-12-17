@@ -257,6 +257,19 @@ func _recipe_preview(bag: Satchel) -> void:
 	bag.refresh(state)
 	bag.show_page("craft", "bench")
 	check(bag.selection == "craft/bind", "restore the chosen recipe at the station")
+	var receipt := state.duplicate(true)
+	receipt.message = "Crafted River bindings"
+	receipt.inventory = [{"id": "old", "slot": "wrists", "equipped": false}, {"id": "new", "slot": "wrists", "equipped": false}]
+	receipt.events = [{"kind": "craft", "gear_id": "new"}]
+	bag.refresh(receipt)
+	check(bag.crafted_button.visible and not bag.notice.visible and bag.crafted_id == "new", "craft receipt selects the new pair")
+	receipt.events = []
+	bag.refresh(receipt)
+	check(bag.crafted_button.visible and bag.crafted_id == "new", "receipt survives idle frames")
+	receipt.inventory.pop_back()
+	bag.refresh(receipt)
+	check(not bag.crafted_button.visible and bag.notice.visible, "discard stale craft receipt")
+	bag.refresh(state)
 	var order := starter.duplicate(true)
 	order.reserved = true
 	order.can_make = true

@@ -64,6 +64,8 @@ var more := Button.new()
 var expanded_navigation := false
 var shortcut := Button.new()
 var craft_search := LineEdit.new()
+var crafted_button := Button.new()
+var crafted_id := ""
 var search_terms := PackedStringArray()
 var filters := HBoxContainer.new()
 var ornament := TextureRect.new()
@@ -157,6 +159,12 @@ func _ready() -> void:
 	coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label(notice, 17, PAPER)
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	frame.add_child(crafted_button)
+	_button(crafted_button, "View in Bags", _view_crafted)
+	crafted_button.add_theme_stylebox_override("normal", highlight)
+	crafted_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	crafted_button.focus_mode = Control.FOCUS_ALL
+	crafted_button.hide()
 	_button(close_button, "×", handle_escape)
 	close_button.add_theme_font_size_override("font_size", 27)
 	close_button.tooltip_text = "Close  [Esc]"
@@ -619,6 +627,7 @@ func _layout() -> void:
 	_place_actions()
 	notice.add_theme_font_size_override("font_size", 17)
 	_place(notice, 20, h - 48, w - 40, 36)
+	_place(crafted_button, 20, h - 51, w - 40, 40)
 	if page == "craft" and notebook.expanded:
 		notebook.reveal.call_deferred(self)
 
@@ -645,6 +654,7 @@ func show_page(id: String, destination := "") -> void:
 		bag_filter = category
 	if not visible or id not in ["bag", "equipment"]:
 		pair.clear()
+	crafted_id = ""
 	page = id
 	list.columns = 3 if page == "roster" else 1
 	expanded_navigation = false
@@ -713,7 +723,21 @@ func _filter(index: int, preferred := "") -> void:
 	_update()
 
 
+func _view_crafted() -> void:
+	if not crafted_id or state.get("combat", false):
+		return
+	var key := "bag/" + crafted_id
+	show_page("bag")
+	_focus_gear(key)
+
+
 func refresh(data: Dictionary) -> void:
+	if visible and page == "craft":
+		if data.get("message") != state.get("message") or data.get("world"):
+			crafted_id = ""
+		for event in data.get("events", []):
+			if event.get("kind") == "craft":
+				crafted_id = event.get("gear_id", "")
 	state = data
 	if visible and page == "party":
 		shortcut.disabled = data.get("combat", false)
@@ -1032,6 +1056,13 @@ func _update() -> void:
 	coins.text = "%d gold" % state.gold
 	tracking.text = "Tracking off" if state.get("hide_objective") else "Tracking on"
 	notice.text = state.message
+	if crafted_id and (state.get("combat", false) or not _array("inventory").any(func(item): return item.id == crafted_id and item.get("slot", "") != "")):
+		crafted_id = ""
+	crafted_button.visible = page == "craft" and not crafted_id.is_empty()
+	notice.visible = not crafted_button.visible
+	if crafted_button.visible:
+		crafted_button.text = "View in Bags   ·   " + state.message
+		crafted_button.tooltip_text = state.message
 	var automatic: bool = state.get("auto_loot", false)
 	auto_loot.text = "Auto-loot: On" if automatic else "Auto-loot: Off"
 	auto_loot.add_theme_stylebox_override("normal", highlight if automatic else resting)

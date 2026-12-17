@@ -1002,14 +1002,19 @@ func (f *fieldSession) craftQuality(r fieldRecipe) int {
 }
 
 // The renderer uses the confirmed trade, as several disciplines share a bench.
-func (f *fieldSession) craftEvent(profession string) {
+func (f *fieldSession) craftEvent(profession string) *fieldEvent {
 	leader := strconv.Itoa(f.Leader)
 	f.events = append(f.events, fieldEvent{Actor: leader, Target: leader, Kind: "craft", Label: profession})
+	return &f.events[len(f.events)-1]
 }
 
 func (f *fieldSession) makeRecipe(r fieldRecipe) {
+	before := len(f.Equipment)
 	if f.makeBatch(r) {
-		f.craftEvent(r.Profession)
+		event := f.craftEvent(r.Profession)
+		if len(f.Equipment) == before+1 {
+			event.GearID = f.Equipment[before].ID
+		}
 	}
 }
 

@@ -196,8 +196,8 @@ try {
     );
     const gear = (await inventory()).find((i) => i.template_id === "riverwrap");
     assert(gear && !gear.equipped && gear.power + gear.armor > 0);
-    await key("Escape");
-    await key("b");
+    await shot("craft-receipt");
+    await click(645, 650);
     await shot("crafted");
     await click(857, 609);
     await frame(

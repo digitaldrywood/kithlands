@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http/httptest"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -176,4 +177,65 @@ func TestFieldSectionInvalidation(t *testing.T) {
 	if !reflect.DeepEqual(got, fresh) || unknown != "1/" {
 		t.Fatal("creation should receive ordinary full frame")
 	}
+}
+
+func TestCraftedGearEvent(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.RouteLoot = true
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:smith") {
+		t.Fatal("missing smith order")
+	}
+	f.warp(f.place("smith").point)
+	f.give("iron", 6)
+	_, tag := sectionsReply(t, f.frame(false), "2", true)
+	step := func(action string, crafted bool) string {
+		t.Helper()
+		reply, next := sectionsReply(t, pulse(f, fieldCommand{Action: action}), tag, true)
+		tag = next
+		var events []struct {
+			Kind, Label string
+			GearID      *string `json:"gear_id"`
+		}
+		if err := json.Unmarshal(reply["events"], &events); err != nil {
+			t.Fatal(err)
+		}
+		seen := false
+		var id string
+		for _, event := range events {
+			if event.Kind != "craft" {
+				continue
+			}
+			if seen || event.Label != "Blacksmithing" {
+				t.Fatal("unexpected craft event", action, event)
+			}
+			seen = true
+			if event.GearID != nil {
+				id = *event.GearID
+				var inventory []fieldItem
+				if err := json.Unmarshal(reply["inventory"], &inventory); err != nil {
+					t.Fatal(err)
+				}
+				if id == "" || !slices.ContainsFunc(inventory, func(g fieldItem) bool { return g.ID == id }) {
+					t.Fatal("crafted item missing from inventory refresh", id)
+				}
+			}
+		}
+		if seen != crafted {
+			t.Fatalf("action %q craft event %t, want %t", action, seen, crafted)
+		}
+		return id
+	}
+	if id := step("make:oreblade", true); id != "" || len(f.Equipment) != 0 {
+		t.Fatal("reserved blade went to the bags", id)
+	}
+	for i, pack := range []string{"alden", ""} {
+		id := step("make:oreblade", true)
+		if id == "" || len(f.Equipment) != i+1 || f.Equipment[i].ID != id || f.Equipment[i].PackID != pack {
+			t.Fatalf("craft %d returned %q for gear %+v", i, id, f.Equipment)
+		}
+		step("", false)
+	}
+	step("make:oreblade", false)
 }
