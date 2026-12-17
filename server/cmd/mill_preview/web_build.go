@@ -30,7 +30,7 @@ func buildKey(dir string, suffixes []string) (string, error) {
 	return fmt.Sprintf("kith-%x", sum.Sum(nil)), nil
 }
 
-func mountBuild(mux *http.ServeMux, dir string) {
+func mountBuild(mux *http.ServeMux, dir string, api http.Handler) {
 	const tag = `<script src="index.js"></script>`
 	const names = `const executable = 'index', mainPack = 'index.pck';`
 	shell, err := os.ReadFile(filepath.Join(dir, "index.html"))
@@ -63,10 +63,16 @@ func mountBuild(mux *http.ServeMux, dir string) {
 	}
 	page = strings.Replace(page, tag, `<script src="`+engine+`.js"></script>`, 1)
 	page = strings.Replace(page, names, fmt.Sprintf("const executable = '%s', mainPack = '%s.pck';", engine, data), 1)
+	field, _ := api.(*fieldAPI)
+	returningPage := strings.Replace(page, "const returningPlayer = false;", "const returningPlayer = true;", 1)
 	serve := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
-		_, _ = io.WriteString(w, page)
+		body := page
+		if field != nil && field.returningPlayer() {
+			body = returningPage
+		}
+		_, _ = io.WriteString(w, body)
 	}
 	mux.HandleFunc("GET /{$}", serve)
 	mux.HandleFunc("GET /index.html", serve)

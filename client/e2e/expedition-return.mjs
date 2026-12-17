@@ -234,6 +234,17 @@ try {
             snapshot.encoded > 0 && snapshot.encoded < snapshot.decoded / 2,
             "uncompressed game state",
           );
+        const { region: shared } = JSON.parse(
+          readFileSync(join(build, "game/hero_index.json"), "utf8"),
+        );
+        const scenery = resources.filter(
+          (r) => r.path === "/packs/" + shared.hash + ".zip",
+        );
+        assert.equal(scenery.length, run === "cold" ? 1 : 0);
+        if (run === "cold") {
+          assert.equal(scenery[0].decoded, shared.bytes);
+          assert(scenery[0].start < snapshots[0].start, "late scenery request");
+        }
         const originPack = resources.filter(
           (r) => r.path === new URL(pack).pathname,
         );

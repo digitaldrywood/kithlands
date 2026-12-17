@@ -1,5 +1,16 @@
 # Expedition production ledger
 
+## December 17 · Returning to a saved hero
+
+When slot one has a hero and Chrome downloads the engine, the browser starts loading shared scenery after both core files finish. Godot consumes the same response and checks the archive digest. The request starts around 7.7 seconds instead of 12 seconds on the connection below. No archive request appeared on warm reload. A cold engine download is a hint and can occur even if the player still has the scenery on disk.
+
+| Saved region | Previous cold reveal | Two cold runs | Two F8 reloads |
+| --- | ---: | ---: | ---: |
+| [Glasshouse Hollow](proofs/expedition-startup-AZKfMnAQ/arrival1777.webp) | 23.69 s | 20.98 and 20.97 s | 6.99 and 6.80 s |
+| [Ashfall Orchard](proofs/expedition-startup-AZKfMnAQ/arrival1776.webp) | 23.05 s | 27.86 and 20.83 s | 7.08 and 6.69 s |
+
+Run `node client/e2e/expedition-return.mjs 21229 fenn --tablet` and repeat with rook. The [timings](proofs/expedition-startup-AZKfMnAQ/) use the Chrome settings below. Both regions requested the shared archive once. The download began before the first game state request. The slower Ashfall run finished that transfer at 16.99 seconds and took another 10.87 seconds to reveal the field. Startup time still varies. Run `node client/e2e/expedition-pack-retry.mjs 21229` to check that creation skips scenery and a [corrupt archive can be replaced](proofs/expedition-startup-AZKfMnAQ/retry1771.webp) without creating a second hero.
+
 ## December 17 · Browser game state compression
 
 Chrome loaded a saved hero with an empty cache and reloaded from the F8 menu. The shell requests gzip from the existing Go endpoint, then hands Godot the decoded stream without the compressed length or encoding. The native client keeps its own decoder. TestFieldWireGzip, TestLootSectionInvalidation and TestFieldSectionInvalidation passed. The browser workshop test covered [crafting and reloaded bags](proofs/expedition-transfer-CVm0zrLG/work.webp), gathering, trades and saved filters.

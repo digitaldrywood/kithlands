@@ -1,0 +1,107 @@
+{
+  "hero": "fenn",
+  "network": {
+    "offline": false,
+    "latency": 60,
+    "downloadThroughput": 2500000,
+    "uploadThroughput": 625000
+  },
+  "reveal": 6990,
+  "handoff": 7469,
+  "atReveal": 122859,
+  "totals": {
+    "transferred": 177561,
+    "encoded": 18382362,
+    "decoded": 52263181
+  },
+  "resources": [
+    {
+      "path": "/",
+      "start": 0,
+      "end": 77,
+      "transferred": 17593,
+      "encoded": 17293,
+      "decoded": 17293
+    },
+    {
+      "path": "/kith-4587f8b09e02c9d78f1acc96cae2dc957dc546ef909a3bf235212aeb906d3376.js",
+      "start": 156,
+      "end": 156,
+      "transferred": 0,
+      "encoded": 64509,
+      "decoded": 280187
+    },
+    {
+      "path": "/kith-4587f8b09e02c9d78f1acc96cae2dc957dc546ef909a3bf235212aeb906d3376.wasm",
+      "start": 163,
+      "end": 315,
+      "transferred": 0,
+      "encoded": 6902599,
+      "decoded": 39514754
+    },
+    {
+      "path": "/kith-94225284aec33c3973997525d5462228a3d5729e077e2292e9b41a5dc1db6568.pck",
+      "start": 163,
+      "end": 331,
+      "transferred": 0,
+      "encoded": 11236119,
+      "decoded": 11718564
+    },
+    {
+      "path": "/compass.svg",
+      "start": 168,
+      "end": 170,
+      "transferred": 0,
+      "encoded": 1687,
+      "decoded": 1687
+    },
+    {
+      "path": "/preferences",
+      "start": 2383,
+      "end": 2455,
+      "transferred": 302,
+      "encoded": 2,
+      "decoded": 2
+    },
+    {
+      "path": "/step",
+      "start": 2394,
+      "end": 2500,
+      "transferred": 104964,
+      "encoded": 104664,
+      "decoded": 500139
+    },
+    {
+      "path": "/compass.svg",
+      "start": 2396,
+      "end": 2397,
+      "transferred": 0,
+      "encoded": 1687,
+      "decoded": 1687
+    },
+    {
+      "path": "/step",
+      "start": 7102,
+      "end": 7179,
+      "transferred": 18058,
+      "encoded": 17758,
+      "decoded": 76046
+    },
+    {
+      "path": "/step",
+      "start": 7320,
+      "end": 7397,
+      "transferred": 18318,
+      "encoded": 18018,
+      "decoded": 76367
+    },
+    {
+      "path": "/step",
+      "start": 7522,
+      "end": 7602,
+      "transferred": 18326,
+      "encoded": 18026,
+      "decoded": 76455
+    }
+  ]
+}

@@ -144,12 +144,39 @@ function packBlocks(response) {
 }
 const packURL = location.origin + '/packs/';
 const requestedPacks = new Set();
+const returningPlayer = false;
+const regionHash = '';
+const regionURL = packURL + regionHash + '.zip';
+let pendingRegion;
+function prepareRegion(executable, mainPack) {
+    if (!returningPlayer || !regionHash || !window.PerformanceObserver) return;
+    const wasm = new URL(executable + '.wasm', location.href).href;
+    const data = new URL(mainPack, location.href).href;
+    const waiting = new Set([wasm, data]);
+    let cold = false;
+    const observer = new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+            if (waiting.delete(entry.name) && entry.name === wasm) cold = entry.transferSize > 0;
+        }
+        if (waiting.size) return;
+        observer.disconnect();
+        if (cold && !requestedPacks.has(regionURL)) {
+            pendingRegion = send(regionURL, {priority: 'low'}).catch(() => null);
+        }
+    });
+    observer.observe({entryTypes: ['resource']});
+}
 window.fetch = (url, init) => {
     if (init?.method === 'GET' && typeof url === 'string' && url.startsWith(packURL) && url.endsWith('.zip')) {
         // The loader verifies the archive digest and retains valid packs.
         // A second request can follow a corrupt but cacheable HTTP 200.
         const retrying = requestedPacks.has(url);
         requestedPacks.add(url);
+        if (url === regionURL && pendingRegion) {
+            const download = pendingRegion;
+            pendingRegion = null;
+            return download.then(response => response?.ok ? response : send(url, init)).then(packBlocks);
+        }
         return send(url, retrying ? {...init, cache: 'reload'} : init).then(packBlocks);
     }
     if (init?.method === 'POST' && typeof url === 'string' && url.startsWith(fieldURL)) {
@@ -219,6 +246,7 @@ function launch() {
         const engine = new Engine(config);
         const missing = Engine.getMissingFeatures({threads:false});
         if (missing.length) throw Error(missing.join(', '));
+        prepareRegion(executable, mainPack);
         engine.startGame({
             onProgress(current, total) {
                 if (!total || started || preparing) return;

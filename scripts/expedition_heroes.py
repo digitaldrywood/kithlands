@@ -75,6 +75,12 @@ def export(root: Path, origins: Path) -> None:
         manifest[name] = {"hash": digest, "bytes": len(body)}
         print("Pack", name, len(body), "bytes")
     (game / "hero_index.json").write_text(json.dumps(manifest, sort_keys=True))
+    shell = game / "expedition.html"
+    template = shell.read_text()
+    marker = "const regionHash = '';"
+    if template.count(marker) != 1:
+        raise ValueError("Expected the shared region hash in the Web shell")
+    shell.write_text(template.replace(marker, f"const regionHash = '{manifest['region']['hash']}';"))
     exclude = ",".join(path for paths in packs.values() for path in paths)
     preset = game / "export_presets.cfg"
     cfg = preset.read_text()

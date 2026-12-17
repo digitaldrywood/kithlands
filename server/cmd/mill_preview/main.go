@@ -220,7 +220,7 @@ func writeFrame(w http.ResponseWriter, f frame) {
 
 func withWeb(api http.Handler, dir string) http.Handler {
 	mux := http.NewServeMux()
-	mountBuild(mux, dir)
+	mountBuild(mux, dir, api)
 	mux.Handle("POST /step", api)
 	mux.Handle("POST /preferences", api)
 	mux.Handle("GET /state", api)

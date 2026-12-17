@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestWebBuild(t *testing.T) {
+func webBuildFixture(t *testing.T) (string, func(string, string)) {
 	dir := t.TempDir()
 	put := func(ext, body string) {
 		t.Helper()
@@ -18,10 +18,16 @@ func TestWebBuild(t *testing.T) {
 		}
 	}
 	put(".html", `<script src="index.js"></script>
-const executable = 'index', mainPack = 'index.pck';`)
+const executable = 'index', mainPack = 'index.pck';
+const returningPlayer = false;`)
 	for _, ext := range []string{".wasm", ".js", ".audio.worklet.js", ".audio.position.worklet.js", ".pck"} {
 		put(ext, "payload"+ext)
 	}
+	return dir, put
+}
+
+func TestWebBuild(t *testing.T) {
+	dir, put := webBuildFixture(t)
 	fetch := func(h http.Handler, path string) *httptest.ResponseRecorder {
 		r := httptest.NewRecorder()
 		h.ServeHTTP(r, httptest.NewRequest(http.MethodGet, path, nil))
@@ -31,6 +37,9 @@ const executable = 'index', mainPack = 'index.pck';`)
 		t.Helper()
 		h := withWeb(http.NotFoundHandler(), dir)
 		r := fetch(h, "/")
+		if !strings.Contains(r.Body.String(), "const returningPlayer = false;") {
+			t.Fatal("generic web build requested field assets")
+		}
 		parts := strings.Split(r.Body.String(), "'")
 		if r.Header().Get("Cache-Control") != "no-store" || len(parts) != 5 || !strings.HasPrefix(parts[1], "kith-") || !strings.Contains(parts[0], parts[1]+".js") {
 			t.Fatal(r.Body.String())
@@ -61,4 +70,44 @@ const executable = 'index', mainPack = 'index.pck';`)
 	if third == second || last != next {
 		t.Fatal("worklet did not invalidate engine independently")
 	}
+}
+
+func TestWebBuildReturningPlayer(t *testing.T) {
+	dir, _ := webBuildFixture(t)
+	g := testGame(t)
+	g.chooseFounder = true
+	path := filepath.Join(t.TempDir(), "hero.json")
+	start := func() http.Handler {
+		t.Helper()
+		api, err := g.fieldHandler(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return withWeb(api, dir)
+	}
+	h := start()
+	check := func(want string) {
+		t.Helper()
+		for _, url := range []string{"/", "/index.html"} {
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, url, nil))
+			if w.Code != http.StatusOK || w.Header().Get("Cache-Control") != "no-store" || !strings.Contains(w.Body.String(), "const returningPlayer = "+want+";") {
+				t.Fatalf("%s expected returningPlayer %s, got %s", url, want, w.Body.String())
+			}
+		}
+	}
+	check("false")
+	for _, slot := range []string{"2", "1"} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/step?slot="+slot, strings.NewReader(`{"action":"create:alden:cleave:Rowan"}`)))
+		if w.Code != http.StatusOK {
+			t.Fatal(w.Code)
+		}
+		if slot == "2" {
+			check("false")
+		}
+	}
+	check("true")
+	h = start()
+	check("true")
 }

@@ -333,6 +333,11 @@ func (f *fieldSession) save(path string) error {
 	return os.Rename(tmp.Name(), path)
 }
 
+type fieldAPI struct {
+	http.Handler
+	returningPlayer func() bool
+}
+
 func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 	f, err := g.newField(sharedDir, savePath)
 	if err != nil {
@@ -426,7 +431,11 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			log.Printf("field response: %v", err)
 		}
 	})
-	return mux, nil
+	return &fieldAPI{Handler: mux, returningPlayer: func() bool {
+		lock.Lock()
+		defer lock.Unlock()
+		return saves.sessions[0] != nil && !saves.sessions[0].creating
+	}}, nil
 }
 
 const combatStep = 0.05
