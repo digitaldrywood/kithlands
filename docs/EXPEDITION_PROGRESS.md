@@ -1,10 +1,16 @@
 # Expedition production ledger
 
+## December 17 · Landing near residents
+
+With the camera close behind the hero, a landing could leave the lens inside a resident. Interactive residents now step out of view when they cover the center of the hero or intersect the camera. The wider threshold still applies to ordinary pedestrians. A hidden quest giver’s body, contact shadow and quest marker disappear together, and the hidden body cannot take a click. Combat retains its previous visibility rules.
+
+[Sol and Vara after landing](proofs/expedition-resident-view-DpN1gsFu/landing.webp) compare the same input sequence on 21240 and 21244. Frame timing can shift the stopping point. [Vara on 21243](proofs/expedition-resident-view-DpN1gsFu/vara.webp) stopped closer to the original spot, before the marker visibility change. Repeat `node client/e2e/expedition-turn.mjs 21244 --jump --arc --hero=sol --profile-view` for each hero. In headless Godot, field_travel_camera_test.gd used a disposable TestMountFixture with the mount purchased. It checked the lens inside an interactive host, visibility after orbiting away, photo mode, combat and the mounted party. The field_pick_test.gd and field_quest_hosts_test.gd runs covered mouse and touch picking, including hidden bodies at 13 quest hosts.
+
 ## December 17 · Shop awnings
 
 In the starter settlements for Mira, Kest and Oren, the wall faded when the camera passed behind a workshop, but the fabric still covered the character. The awning now uses the same visibility mask. [Compare the original view, standing, airborne and landed](proofs/expedition-awning-6oVdvITX/awning.webp) in that order. The three rows follow Mira, Kest and Oren.
 
-The initial headless Chrome pass used `node client/e2e/expedition-turn.mjs 21240 --jump --arc --roster --profile-view`. Review the original [Alden, Rook and Mira](proofs/expedition-awning-6oVdvITX/set1-1848.webp), [Brin, Kest and Fenn](proofs/expedition-awning-6oVdvITX/set2-1848.webp) and [Vara, Oren and Sol](proofs/expedition-awning-6oVdvITX/set3-1848.webp) views. Each row samples a standing jump, then a moving jump, steering and a stop. Captures use browser time and do not sample every animation frame. The moving camera returns behind the character. Vara and Sol have partially blocked stop views that need separate review.
+The initial headless Chrome pass used `node client/e2e/expedition-turn.mjs 21240 --jump --arc --roster --profile-view`. Review the original [Alden, Rook and Mira](proofs/expedition-awning-6oVdvITX/set1-1848.webp), [Brin, Kest and Fenn](proofs/expedition-awning-6oVdvITX/set2-1848.webp) and [Vara, Oren and Sol](proofs/expedition-awning-6oVdvITX/set3-1848.webp) views. Each row samples a standing jump, then a moving jump, steering and a stop. Captures use browser time and do not sample every animation frame. The moving camera returns behind the character. See the landing review above for the blocked views after Vara and Sol stop.
 
 Repeat `node client/e2e/expedition-turn.mjs 21242 --jump --arc --hero=mira --profile-view` with mira, kest and oren. In both builds the standing jump preserved position and the moving jump covered more than half a meter.
 

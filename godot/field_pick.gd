@@ -57,7 +57,7 @@ static func host(camera: Camera3D, residents: Array, mouse: Vector2, touch: bool
 			continue
 		var rig: Node3D = resident.rig
 		var eyes: MeshInstance3D = resident.eyes
-		if not rig.is_visible_in_tree() or not (eyes.layers & camera.cull_mask):
+		if not eyes.is_visible_in_tree() or not (eyes.layers & camera.cull_mask):
 			continue
 		var head := eyes.to_global(eyes.get_aabb().get_center())
 		var feet := rig.global_position

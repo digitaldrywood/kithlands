@@ -1529,9 +1529,16 @@ func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
 		if not rig.visible:
 			continue
 		var interactive: bool = entry.has("talk_site") or entry.has("guide") or entry.has("duty") or entry.role == "Trader"
-		var covered: bool = traveling and (not interactive or not hud.visible) and _blocks_view(
-			camera.position, anchor, rig.position, rig.scale, not entry.body.visible
-		)
+		var hidden: bool = not entry.body.visible
+		var covered := false
+		if traveling:
+			var size := rig.scale
+			if interactive and hud.visible:
+				var offset := camera.position - rig.position
+				var reach := .81 * size.x + (.16 if hidden else 0.)
+				covered = offset.y > -.15 and offset.y < 2.1 * size.y and Vector2(offset.x, offset.z).length_squared() < reach * reach
+				size.x *= .64
+			covered = covered or _blocks_view(camera.position, anchor, rig.position, size, hidden)
 		if entry.body.visible == covered:
 			entry.body.visible = not covered
 			entry.contact.visible = not covered

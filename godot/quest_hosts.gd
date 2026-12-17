@@ -37,7 +37,7 @@ static func align(marker: Label3D, id: String, residents: Array, camera: Camera3
 			continue
 		var rig: Node3D = person.rig
 		var eyes: MeshInstance3D = person.eyes
-		if not rig.is_visible_in_tree() or not (eyes.layers & camera.cull_mask):
+		if not eyes.is_visible_in_tree() or not (eyes.layers & camera.cull_mask):
 			marker.hide()
 			return
 		var head: MeshInstance3D = eyes.get_parent()

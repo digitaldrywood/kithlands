@@ -85,6 +85,14 @@ func _bystanders(game) -> void:
 	person.talk_site = "host"
 	game._clear_bystanders([person], anchor, true)
 	_check(person.body.visible, "Hid interactive host")
+	var nearby := rig.position
+	rig.position = game.camera.position - Vector3.UP * 1.5
+	game._clear_bystanders([person], anchor, true)
+	_check(not person.body.visible and not person.contact.visible, "Camera inside host")
+	rig.position = nearby + Vector3.RIGHT * 2.
+	game._clear_bystanders([person], anchor, true)
+	_check(person.body.visible and person.contact.visible, "Host missing after orbit")
+	rig.position = nearby
 	game.hud.hide()
 	game._clear_bystanders([person], anchor, true)
 	_check(not person.body.visible, "Host blocked photo mode")
