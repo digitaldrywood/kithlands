@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Moving landings and downhill braking
+
+[The bay’s lateral landing](proofs/expedition-touchdown-a2FF47ho/README.md) now reaches into the direction of travel before the forefoot plants. The largest planted slide in 216 fixed-heading jumps was 0.0116 m/s. All 54 downhill stops passed, along with the full Godot jump test, 46 packed scenes and Chrome riding flow. Midair turns, jumping over changes in grade and native visual review remain open.
+
 ## December 16 · Mounts settling at a halt
 
 [Stopping the bay](proofs/expedition-braking-qxAIRVau/README.md) keeps a supporting foot planted while its partner lands. Across 432 level ground stops the largest planted slide fell from 29.0786 to 0.0195 m/s. Restart tests covered immediate reversals and interrupted stops. The headless Godot movement suite, 46 packed scenes and Chrome riding flow passed. Sloping stops and sideways landings remain open.

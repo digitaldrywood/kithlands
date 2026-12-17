@@ -158,6 +158,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	for rate in [30, 60, 120]:
 		_braking(actor, model, rate, soles)
 		_restart(actor, model, rate, soles)
+		_moving_landing(actor, profile, model, rate, soles)
 	actor.set_mount("")
 	actor._process(.016)
 	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
@@ -238,6 +239,36 @@ func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary
 						var point: Vector3 = sole + leg.foot.global_basis.z * end
 						rim = maxf(rim, absf(point.y - field.height(point)))
 					count += 1
+	var braking_error := 0.
+	var braking_slide := 0.
+	actor.rotation.y = atan2(-axis.x, -axis.y)
+	for edge in [grade.offset, grade.offset + grade.rise]:
+		for rate in [30, 60, 120]:
+			var dt := 1. / float(rate)
+			var previous := {}
+			for tick in range(-rate, ceili(.5 * rate)):
+				var distance := maxf(0., -tick * dt * 6.67)
+				var point: Vector2 = grade.center + axis * (edge / grade.gradient.length() + distance)
+				actor.position = Vector3(point.x, grade.height(point), point.y)
+				actor._slope()
+				var up := actor.shadow.basis.z.cross(actor.shadow.basis.x).normalized()
+				saddle.basis = Basis(Quaternion(Vector3.UP, up))
+				saddle.advance(dt, Vector3.BACK * 6.67 * dt if tick <= 0 else Vector3.ZERO)
+				if tick < 0:
+					continue
+				for leg in saddle._legs:
+					if absf(leg.contact.y) > .00001:
+						previous.erase(leg)
+						continue
+					var sole: Vector3 = leg.foot.to_global(soles[leg])
+					braking_error = maxf(braking_error, absf(sole.y - field.height(sole)))
+					if previous.has(leg):
+						braking_slide = maxf(braking_slide, sole.distance_to(previous[leg]) / dt)
+					previous[leg] = sole
+			check(previous.size() == 4, model + " feet did not settle downhill")
+	var brake_label := "%s downhill error %.3f mm, slide %.4f m/s" % [model, braking_error * 1000., braking_slide]
+	print(brake_label)
+	check(braking_error < .002 and braking_slide < .08, brake_label)
 	var label := "%s grade %d contacts, error %.2f mm, rim %.2f mm" % [model, count, peak * 1000., rim * 1000.]
 	print(label)
 	check(count > 600 and peak < .002 and rim < .008, label)
@@ -247,6 +278,55 @@ func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary
 	saddle.basis = Basis.IDENTITY
 	actor.ground = null
 	saddle.ground = null
+
+
+func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:
+	var dt := 1. / rate
+	var saddle = actor.mount
+	var start := actor.transform
+	var slide := 0.
+	var speed := 0.
+	var clearance := INF
+	for i in 8:
+		var axis := Vector3.BACK.rotated(Vector3.UP, i * PI / 4.)
+		var travel := axis * (3.4 if axis.z < -.1 else 6.67) * dt
+		var arc := preload("res://field_jump.gd").new(profile, false)
+		arc.saddle()
+		var last := {}
+		var planted := {}
+		var front := INF
+		var rear := INF
+		for tick in range(-rate, ceili(arc._duration * rate) + rate / 3):
+			var jumping := tick >= 0 and tick * dt < arc._duration and arc.advance(dt)
+			actor.position += actor.basis * travel
+			saddle.advance(dt, travel, arc if jumping else null)
+			if arc.flight < .85:
+				continue
+			var feet := []
+			for leg in saddle._legs:
+				var sole: Vector3 = leg.foot.to_global(soles[leg])
+				var toe: Vector3 = sole + leg.foot.global_basis.z * .075
+				feet.append(sole)
+				var down := absf(sole.y - actor.position.y) < .0001
+				if down:
+					if leg.fore:
+						front = minf(front, arc._elapsed)
+					else:
+						rear = minf(rear, arc._elapsed)
+				if last.has(leg):
+					var movement := maxf(sole.distance_to(last[leg].sole), toe.distance_to(last[leg].toe)) / dt
+					speed = maxf(speed, movement)
+					if down and last[leg].down:
+						slide = maxf(slide, movement)
+						planted[leg] = true
+				last[leg] = {"sole":sole, "toe":toe, "down":down}
+			for pair in 2:
+				clearance = minf(clearance, feet[pair].distance_to(feet[pair + 2]))
+		check(planted.size() == 4 and rear - front > .055 and rear - front < .22, model + " landing order " + str(axis))
+	actor.transform = start
+	var label := "%s %d Hz landing slide %.4f m/s, peak %.2f m/s, spacing %.3f m" % [model, rate, slide, speed, clearance]
+	print(label)
+	check(slide < .08 and speed < 21. and clearance > .14, label)
 
 
 func _restart(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:

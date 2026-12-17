@@ -107,6 +107,11 @@ async function rideKeys(label, keys) {
     await page.keyboard.down(key);
     try {
       await shot(label + "-" + key, 460);
+      if (label === "strafe" && process.argv.includes("--side-jump")) {
+        await page.keyboard.press("Space");
+        await shot("flight-" + key, 470);
+        await shot("touchdown-" + key, 430);
+      }
       const after = await frame((f) => f.mount.riding);
       const to = after.party[after.leader];
       assert(Math.hypot(to.x - from.x, to.z - from.z) > 0.5);

@@ -76,6 +76,7 @@ var _tail: Array[Node3D] = []
 var _tendrils: Array[Node3D] = []
 var _previous_position := Vector3.ZERO
 var _grip := false
+var _landing_speed := 0.
 var _braking := -1.
 var _moving := false
 var _recovering := 0.
@@ -195,13 +196,26 @@ class Leg:
 			if fore and not leading:
 				target.z -= .16 * split
 				target.y += .09 * split
+			var landing := smoothstep(.56, .95, leap.flight) * weight
+			target.x += (direction.x * (.31 if fore else .21) + signf(rest.x) * lateral * .09) * landing
+			target.z *= 1. - .5 * lateral * landing
+			var reverse := maxf(0., -direction.z)
+			target.z = lerpf(target.z, -.16 if fore else -.12, reverse * landing)
 			if fore and elapsed > 0.:
-				target -= direction * minf(.82 * limb_scale, elapsed * stride * 1.9) * weight
+				target -= direction * minf(.82 * limb_scale, elapsed * mount._landing_speed) * weight
 			elif not fore and elapsed > .1:
-				target -= direction * minf(.55 * limb_scale, (elapsed - .1) * stride * 1.9) * weight
+				target -= direction * minf(.55 * limb_scale, (elapsed - .1) * mount._landing_speed) * weight
 			var blend := leap.blend
-			if fore:
-				blend *= 1. - smoothstep(.10, .26, elapsed)
+			if fore and elapsed >= 0.:
+				var backing := smoothstep(.0, .7, reverse)
+				var release := lerpf(.10 - .035 * lateral, .155, backing)
+				var transfer := smoothstep(release, release + .15, elapsed)
+				blend = lerpf(blend, 1., backing) * (1. - transfer)
+				goal.y += .32 * reverse * weight * transfer * (1. - transfer)
+			elif elapsed >= 0.:
+				var transfer := smoothstep(.14 + .04 * reverse, .26 + .04 * reverse, elapsed)
+				blend = 1. - transfer
+				goal.y += .32 * weight * transfer * (1. - transfer)
 			tuck = (1. - smoothstep(.40, .83, leap.flight)) if fore else smoothstep(.05, .54, leap.flight) * (1. - smoothstep(.68, 1. + .10 / leap.airtime, leap.flight))
 			tuck *= blend
 			goal = goal.lerp(rest + target, blend)
@@ -372,7 +386,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
 	var movement := global_position.distance_to(_previous_position)
 	_previous_position = global_position
-	_grip = not leap and speed > 1. and movement > .0001 and movement < .95 and absf(turn * dt) < .35
+	_grip = (not leap or leap.flight >= 1.) and speed > 1. and movement > .0001 and movement < .95 and absf(turn * dt) < .35
 	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, 1.), -.5, .5) if _grip else 0., 1. - exp(-dt * 14.))
 	_bearing = facing
 	var stride := lerpf(2.28, 3.48, smoothstep(2., 6.2, speed))
@@ -383,6 +397,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var last_spacing := _spacing_scale
 	_spacing_scale = 1. - .28 * lateral
 	stride *= _gait.stride * (1. - .35 * lateral)
+	_landing_speed = speed
 	_weight = lerpf(_weight, smoothstep(.06, 1.32, speed), 1. - exp(-dt * 18.))
 	var progress := minf(distance, .95) / stride
 	var previous := _cycle
