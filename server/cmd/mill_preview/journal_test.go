@@ -56,6 +56,74 @@ func TestTurnInAcrossVault(t *testing.T) {
 	}
 }
 
+func firstOffer(t *testing.T, g *game) *fieldSession {
+	t.Helper()
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !pulse(f, fieldCommand{Action: "create:alden:cleave"}).FirstSteps {
+		t.Fatal("missing first steps")
+	}
+	f.warp(f.place(stopID("alden", 0)).point.add(point{-1.1, .5}))
+	return f
+}
+
+func TestFirstQuestOrientation(t *testing.T) {
+	for _, kind := range []string{"detour", "fellow", "vale"} {
+		t.Run(kind, func(t *testing.T) {
+			g := testGame(t)
+			f := firstOffer(t, g)
+			var accept string
+			switch kind {
+			case "detour":
+				f.visitDetour(f.place(stopID("alden", 0)))
+				accept = "reply:detour:alden:accept"
+			case "fellow":
+				site := f.place(fellowID("alden", 0))
+				f.warp(site.point)
+				f.visitFellow(site)
+				f.fellowReply("reply:aid:alden:decline")
+				if !f.FirstSteps || f.Fellows["alden"] != nil {
+					t.Fatal("decline counted as acceptance")
+				}
+				f.visitFellow(site)
+				card := f.conversation()
+				if card == nil || len(card.Replies) == 0 {
+					t.Fatal("missing guide offer")
+				}
+				accept = "reply:" + card.Replies[0].ID
+			case "vale":
+				f.storyAction("story:leave")
+				f.warp(f.place("warden").point)
+				pulse(f, fieldCommand{Action: "talk:letter"})
+				accept = "reply:accept:letter"
+			}
+			if !f.frame(false).FirstSteps {
+				t.Fatal("browsing ended orientation")
+			}
+			if pulse(f, fieldCommand{Action: accept}).FirstSteps {
+				t.Fatal("orientation remained after accepting", accept, f.Progress.Message)
+			}
+			path := filepath.Join(t.TempDir(), "first.json")
+			for _, stale := range []bool{false, true} {
+				f.FirstSteps = stale
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				loaded, err := g.newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if loaded.frame(false).FirstSteps {
+					t.Fatalf("orientation returned after reload, legacy=%t", stale)
+				}
+			}
+		})
+	}
+}
+
 func TestJournalPreferences(t *testing.T) {
 	game := testGame(t)
 	game.chooseFounder = true

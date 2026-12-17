@@ -147,6 +147,24 @@ func (f *fieldSession) journalView() fieldJournal {
 	return view
 }
 
+func (f *fieldSession) restoreFirstSteps() {
+	if !f.FirstSteps {
+		return
+	}
+	for _, hero := range f.heroes {
+		if f.Fellows[hero.ID] != nil || f.Marks[detourID(hero.ID)] > 0 {
+			f.FirstSteps = false
+			return
+		}
+	}
+	for key, count := range f.Marks {
+		if count > 0 && strings.HasPrefix(key, "accepted:") {
+			f.FirstSteps = false
+			return
+		}
+	}
+}
+
 func (f *fieldSession) journalAction(action string) bool {
 	if id, ok := strings.CutPrefix(action, "guide:track:"); ok {
 		f.trackSupply(id)

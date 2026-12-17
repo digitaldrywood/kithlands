@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · First quest acceptance
+
+The starter tutorial ends when a player accepts an errand, chooses a guide route or accepts work in the Vale. Browsing an offer or declining the guide keeps the tutorial available. Loading a save with an accepted quest or a chosen guide clears a stale tutorial flag.
+
+In a fresh Alden campaign positioned beside Kit, compare [the initial prompt](proofs/expedition-orientation-YLuc4hCn/before.webp), [Kit’s offer](proofs/expedition-orientation-YLuc4hCn/offer.webp) and [wheat tracking](proofs/expedition-orientation-YLuc4hCn/tracking.webp). The [touch run](proofs/expedition-orientation-YLuc4hCn/touch.webp) clicked Kit and tapped Accept quest. The keyboard run used F and Enter. Both closed dialogue with Escape.
+
+Passed `node client/e2e/expedition-council.mjs 21257 alden --first-offer` with and without `--keyboard` in headless Chrome. From server, `go test ./cmd/mill_preview -run '^Test(FirstQuestOrientation|JournalPreferences|FounderFirstReload|DetourBakery|FellowshipOptIn|VillageJournal|DetourFounders)$' -v -count=1` covered three acceptance and reload paths, including simulated stale flags, and completed local errands for 38 founder choices.
+
 ## December 17 · Lantern handoff
 
 Couriers lower their hand to change between scroll and lantern. Light fades as the hand lowers at dawn and builds as it rises at dusk. The two props still switch meshes at the low point. A newly visible courier starts with the appropriate light and grip.

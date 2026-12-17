@@ -1075,6 +1075,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			if q.Investigate != "" {
 				f.questItem("investigate:"+q.ID, 1)
 			}
+			f.FirstSteps = false
 			f.beginInspection(q)
 			f.questItem("accepted:"+q.ID, 1)
 			f.finishInspections(q)

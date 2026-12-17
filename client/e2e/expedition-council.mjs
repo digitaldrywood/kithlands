@@ -17,6 +17,7 @@ const hero = process.argv[3] ?? "rook";
 const benched = process.argv.includes("--benched");
 const reward = process.argv.includes("--reward");
 const patrol = process.argv.includes("--patrol");
+const firstOffer = process.argv.includes("--first-offer");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
 const visit = process.argv.includes("--visit");
@@ -34,6 +35,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_HERO: hero,
     KITHLANDS_COUNCIL_BENCHED: benched ? "1" : "0",
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
+    KITHLANDS_COUNCIL_FIRST: firstOffer ? "1" : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
@@ -113,6 +115,25 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (firstOffer) {
+    await frame((f) => f.first_steps);
+    await shot("before");
+    const offer = await open(!keyboard && [710, 312]);
+    assert.equal(offer.errand.status, "offer");
+    assert.equal(offer.replies[0].id, "detour:alden:accept");
+    await shot("offer");
+    const accepted = frame((f) => f.council?.errand?.status === "active");
+    if (keyboard) await press("Enter");
+    else await page.touchscreen.tap(620, 624);
+    const active = await accepted;
+    assert(!active.first_steps);
+    assert.equal(active.pinned, "detour_alden");
+    await press("Escape");
+    await shot("tracking");
+    assert.deepEqual(errors, []);
+    console.log("PASS first offer", active.detour.work);
+    return;
+  }
   if (benched) {
     const { errand } = await open();
     await shot("benched");

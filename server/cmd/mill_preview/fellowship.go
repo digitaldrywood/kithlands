@@ -230,6 +230,7 @@ func (f *fieldSession) fellowReply(action string) {
 		f.meeting = questMeeting{}
 		delete(f.Marks, "track:"+fellowID(id, 0))
 		delete(f.Marks, "track:"+detourID(id))
+		f.FirstSteps = false
 		f.Fellows[id] = &fellowshipRun{Path: i, Gather: d.Fellow.Paths[i].Extra > 0, Guide: f.place(fellowID(id, 0)).point}
 		f.Progress.Message = d.Fellow.Name + " • " + d.Fellow.Paths[i].Stops[0].Action
 		f.dirty = true

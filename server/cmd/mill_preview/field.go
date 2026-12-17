@@ -281,6 +281,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	f.restorePayouts()
 	f.migrateOffers()
 	f.migratePatrols()
+	f.restoreFirstSteps()
 	f.migrateMastery()
 	if f.Studies == nil && (f.chooseFounder || f.Founder != "") {
 		f.openSchool()

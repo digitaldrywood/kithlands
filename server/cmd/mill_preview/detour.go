@@ -710,6 +710,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		f.Progress.Message = p.Finish + " • +" + c.Reward + " • " + gear.Name
 	case action == "reply:detour:"+d.ID+":accept" || action == "reply:detour:"+d.ID+":refill":
 		if !f.trail(d).active {
+			f.FirstSteps = false
 			f.questItem(key, 1)
 			delete(f.Marks, "track:"+fellowID(d.ID, 0))
 			delete(f.Marks, "track:"+rarePrefix+d.ID)
