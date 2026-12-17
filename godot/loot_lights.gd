@@ -141,16 +141,7 @@ func _build_mesh() -> ArrayMesh:
 	var mesh := body.commit()
 
 	# One halo and six drifting glints. Animate on the GPU, without point lights.
-	var sprites := SurfaceTool.new()
-	sprites.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 7:
-		for uv in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
-			sprites.set_uv(uv)
-			sprites.add_vertex(Vector3(uv.x, uv.y, i))
-	var glow := ShaderMaterial.new()
-	glow.shader = Shader.new()
-	glow.shader.code = GLOW
-	sprites.set_material(glow)
+	var sprites := _stars()
 	_glints = sprites.commit()
 	_glints.custom_aabb = AABB(Vector3(-.95, -.6, -.95), Vector3(1.9, 2.25, 1.9))
 	sprites.commit(mesh)
@@ -158,9 +149,48 @@ func _build_mesh() -> ArrayMesh:
 	return mesh
 
 
+static var _chest_light: ArrayMesh
+static var _program: Shader
+
+
+static func chest_light(chest: MeshInstance3D) -> MeshInstance3D:
+	if not _chest_light:
+		_chest_light = _stars().commit()
+		_chest_light.custom_aabb = AABB(Vector3(-1., -.5, -1.), Vector3(2., 3., 2.))
+	var light := MeshInstance3D.new()
+	light.mesh = _chest_light
+	light.material_override = _chest_light.surface_get_material(0).duplicate()
+	light.material_override.set_shader_parameter("coffer", true)
+	light.visibility_range_end = chest.visibility_range_end
+	light.visibility_range_end_margin = chest.visibility_range_end_margin
+	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	light.hide()
+	chest.add_child(light)
+	return light
+
+
+static func _stars() -> SurfaceTool:
+	var sprites := SurfaceTool.new()
+	sprites.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 7:
+		for uv in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
+			sprites.set_uv(uv)
+			sprites.add_vertex(Vector3(uv.x, uv.y, i))
+	if not _program:
+		_program = Shader.new()
+		_program.code = GLOW
+	var glow := ShaderMaterial.new()
+	glow.shader = _program
+	sprites.set_material(glow)
+	return sprites
+
+
 const GLOW := """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled, skip_vertex_transform;
+uniform bool coffer = false;
+uniform bool still = false;
+uniform float opening = 0.0;
 varying float intensity;
 varying float spark;
 
@@ -168,17 +198,29 @@ void vertex() {
 	float id = VERTEX.z;
 	spark = step(0.5, id);
 	float phase = dot(MODEL_MATRIX[3].xz, vec2(1.21, 0.73));
-	float t = fract(TIME * 0.44 + phase + id / 6.0);
+	float clock = still ? 0.0 : TIME;
+	float t = fract(clock * 0.44 + phase + id / 6.0);
 	float turn = id * 2.4 + t * 3.0;
-	float pulse = sin(TIME * 3.0 + phase);
+	float pulse = sin(clock * 3.0 + phase);
 	vec3 p = vec3(0.0, 0.36, 0.0);
 	p += spark * vec3(cos(turn) * 0.37, t * 0.98, sin(turn) * 0.37);
+	float burst = sin(PI * opening);
+	if (coffer) {
+		float radius = .48 + .15 * burst;
+		p = mix(vec3(0., .53, .43), vec3(cos(turn) * radius, .61 + .76 * t + .73 * opening, sin(turn) * radius), spark);
+	}
 	VERTEX = (MODELVIEW_MATRIX * vec4(p, 1.0)).xyz;
 	// Keep the glints legible at party zoom without enlarging them in portraits.
 	float wide = smoothstep(5.2, 11.4, -VERTEX.z);
 	float size = mix(0.67 + 0.21 * wide, 0.109 + 0.049 * wide, spark);
+	if (coffer) {
+		size *= mix(.77, 1.26, spark) * (1. + .58 * burst);
+	}
 	VERTEX.xy += (UV * 2.0 - 1.0) * size;
 	intensity = mix(0.67 + 0.12 * pulse, sin(t * PI), spark);
+	if (coffer) {
+		intensity *= (1. + burst) * (1. - smoothstep(.45, 1., opening));
+	}
 }
 
 void fragment() {

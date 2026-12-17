@@ -284,8 +284,15 @@ async function run() {
   const receipt = await frame(
     (f) => f.gold === start.gold + 18 && !f.available.includes(box),
   );
-  console.log("loot", receipt.message);
+  assert.equal(receipt.loot_receipt[0], "+18 gold");
+  assert(receipt.loot_receipt[1]?.length);
+  assert(receipt.message.includes(receipt.loot_receipt[1]));
+  console.log("loot", receipt.loot_receipt);
   await shot("reward");
+  if (receipt.loot_receipt.length > 4) {
+    await page.waitForTimeout(4300);
+    await shot("reward-next");
+  }
   if (process.argv.includes("--lesson")) {
     const lesson = receipt.recipes.find((r) => r.lesson_source);
     assert(lesson?.stocked && !lesson.can_make);

@@ -29,13 +29,19 @@ func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: String) -> void
 			_paint[i] = exact
 
 
+func _wood(id: String) -> Array:
+	if id == "rook":
+		return ["542a20", "713921", "643220", "48231b"]
+	if id == "fenn":
+		return ["3a6265", "305357", "42696a", "355964"]
+	if id == "watch":
+		return ["6d3823", "915634", "7c422a", "47271c"]
+	return ["71432b", "804e32", "663d2a", "78482f"]
+
+
 func build(id: String) -> ArrayMesh:
 	var strap := COPPER if id == "rook" else BRASS
-	var wood := ["71432b", "804e32", "663d2a", "78482f"]
-	if id == "rook":
-		wood = ["542a20", "713921", "643220", "48231b"]
-	elif id == "fenn":
-		wood = ["3a6265", "305357", "42696a", "355964"]
+	var wood := _wood(id)
 	_planks = wood
 	# Recess the carcase so the plank seams are dark from every angle.
 	slab(Y * .272, Vector3(1.09, .416, .73), OPENING)
@@ -51,10 +57,11 @@ func build(id: String) -> ArrayMesh:
 	return finish()
 
 
-func watch_body() -> ArrayMesh:
-	_planks = ["6d3823", "915634", "7c422a", "47271c"]
+func watch_body(id := "watch") -> ArrayMesh:
+	_planks = _wood(id)
+	var strap := COPPER if id == "rook" else BRASS
 	slab(Y * .083, Vector3(1.16, .062, .8), STEEL)
-	slab(Y * .115, Vector3(1.15, .012, .795), BRASS)
+	slab(Y * .115, Vector3(1.15, .012, .795), strap)
 	for i in 6:
 		slab(Vector3((i - 2.5) * .171, .13, 0.), Vector3(.166, .03, .66), _planks[3])
 	for side: float in [-1., 1.]:
@@ -64,18 +71,19 @@ func watch_body() -> ArrayMesh:
 			slab(Vector3(side * .527, y, 0.), Vector3(.07, .106, .635), _planks[i])
 		slab(Vector3(0., .459, side * .36), Vector3(1.16, .053, .082), STEEL)
 		slab(Vector3(side * .539, .459, 0.), Vector3(.082, .053, .64), STEEL)
-		slab(Vector3(0., .49, side * .362), Vector3(1.17, .015, .082), BRASS)
-		slab(Vector3(side * .544, .49, 0.), Vector3(.082, .015, .642), BRASS)
+		slab(Vector3(0., .49, side * .362), Vector3(1.17, .015, .082), strap)
+		slab(Vector3(side * .544, .49, 0.), Vector3(.082, .015, .642), strap)
 		var hinge := HINGE + X * side * .387
-		beam(hinge - X * .086, hinge + X * .086, .039, BRASS, .039, 10)
-	_fittings(BRASS)
+		beam(hinge - X * .086, hinge + X * .086, .039, strap, .039, 10)
+	_fittings(strap)
 	return finish()
 
 
-func watch_lid() -> ArrayMesh:
-	_planks = ["6d3823", "915634", "7c422a", "47271c"]
-	_lid(_planks, BRASS)
-	_hasp("watch", BRASS)
+func watch_lid(id := "watch") -> ArrayMesh:
+	_planks = _wood(id)
+	var strap := COPPER if id == "rook" else BRASS
+	_lid(_planks, strap)
+	_hasp(id, strap)
 	for i in 7:
 		slab(Vector3(0., .521, (i - 3) * .101), Vector3(1.12, .045, .098), _planks[3])
 	for side: float in [-1., 1.]:

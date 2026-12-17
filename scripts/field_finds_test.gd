@@ -133,11 +133,11 @@ func _run() -> void:
 	coins = coins.duplicate(true)
 	coins.loot_receipt = ["Fourth", "Fifth"]
 	hud._gain(coins)
-	check(is_equal_approx(hud.reward_duration, 5.6), "second page missing")
-	hud.reward_left = 3.1
+	check(is_equal_approx(hud.reward_duration, 9.0), "second page missing")
+	hud.reward_left = 4.8
 	coins.loot_receipt = ["Sixth"]
 	hud._gain(coins)
-	check(is_equal_approx(hud.reward_left, 3.1), "new loot stalled a full page")
+	check(is_equal_approx(hud.reward_left, 4.8), "new loot stalled a full page")
 	hud.reward_left = 2.3
 	coins.loot_receipt = ["Seventh"]
 	hud._gain(coins)

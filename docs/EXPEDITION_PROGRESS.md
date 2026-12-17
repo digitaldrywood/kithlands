@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Opening a chest
+
+[The lockmaster’s chest before and during opening](proofs/expedition-chest-BzPsBYtc/open.webp) and [both pages of the receipt](proofs/expedition-chest-BzPsBYtc/rewards.webp) came from `node client/e2e/expedition-trails.mjs 21294 alden` in headless Chrome. The light now shares the chest’s visibility range. A shorter cutoff hid the stars at normal camera distance. Reduced motion keeps the stars still and opens the lid immediately.
+
+Opening the chest grants its contents once. The server lists the actual gold, equipment, materials, pattern and lesson in the response. Each pickup page stays for 4.5 seconds. Go tests covered both Auto-loot settings in all nine starter areas, an ordinary chest and a wilderness cache. The browser check for consecutive corpse pickups also passed on 21294. Existing opened chests stay claimed.
+
 ## December 17 · Lantern Ruins
 
 At level three, the Moss Jelly can cover the Briar Wolf near the eastern nettle. From the southwest approach, targeting the wolf shows an assist while the jelly is close enough to join. The western patch allows a split pull. Moving northeast on the map breaks pursuit in the retreat test. Levels and individual enemy stats are unchanged.

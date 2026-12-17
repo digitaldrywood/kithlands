@@ -247,7 +247,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		if s.ID == id {
 			f.questItem("cache:"+id, 1)
 			f.give(secret.Item, 2)
-			f.Progress.Message = s.Name + "  •  " + f.treasureGear(s, secret.Quality) + "  •  " + f.material(secret.Item).Name + " ×2"
+			gear, item := f.treasureGear(s, secret.Quality), f.material(secret.Item).Name+" ×2"
+			f.lootReceipt = append(f.lootReceipt, gear, item)
+			f.Progress.Message = s.Name + "  •  " + gear + "  •  " + item
 			return true
 		}
 	}

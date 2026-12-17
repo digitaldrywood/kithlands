@@ -1105,8 +1105,13 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 			return false
 		}
 		f.Refill[site.ID] = 1
-		f.Gold += 18
-		s.Message = f.hollowSupplies(site.ID) + "+18 gold • " + f.treasureGear(site, 2)
+		const gold = 18
+		f.Gold += gold
+		message, supplies := f.hollowSupplies(site.ID)
+		coins, gear := fmt.Sprintf("+%d gold", gold), f.treasureGear(site, 2)
+		f.lootReceipt = append(f.lootReceipt, coins, gear)
+		f.lootReceipt = append(f.lootReceipt, supplies...)
+		s.Message = message + coins + " • " + gear
 		f.questItem("chest", 1)
 		for _, q := range f.questBook {
 			f.finishInspections(q)

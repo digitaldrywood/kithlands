@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
+	"strings"
 )
 
 type hollowLesson struct {
@@ -198,15 +200,27 @@ func (f *fieldSession) knowsLesson(r fieldRecipe) bool {
 	return r.lesson != nil && f.Refill[r.lesson.chest] == 1
 }
 
-func (f *fieldSession) hollowSupplies(id string) string {
+func (f *fieldSession) hollowSupplies(id string) (string, []string) {
 	for _, r := range f.economy.Recipes {
 		if r.lesson == nil || r.lesson.chest != id {
 			continue
 		}
+		var supplies []string
 		for item, n := range r.Needs {
 			f.give(item, n)
+			name := f.material(item).Name
+			if n > 1 {
+				name += fmt.Sprintf(" ×%d", n)
+			}
+			supplies = append(supplies, name)
 		}
-		return f.foundPattern(id) + r.lesson.Label + " supplies · +1 XP per craft • "
+		slices.Sort(supplies)
+		pattern := f.foundPattern(id)
+		if pattern != "" {
+			supplies = append(supplies, strings.TrimSuffix(pattern, " • "))
+		}
+		lesson := r.lesson.Label + " supplies · +1 XP per craft"
+		return pattern + lesson + " • ", append(supplies, lesson)
 	}
-	return ""
+	return "", nil
 }

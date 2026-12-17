@@ -427,5 +427,6 @@ type fieldSession struct {
 	meeting     questMeeting
 	interrupted string
 	events      []fieldEvent
+	lootReceipt []string
 	dirty       bool
 }

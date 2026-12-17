@@ -477,6 +477,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	}
 	f.last = now
 	f.restedBonus = 0
+	f.lootReceipt = nil
+	defer func() { result.LootReceipt = f.lootReceipt }()
 	if f.creating {
 		frame := f.creationStep(c)
 		if !f.creating {
@@ -577,8 +579,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if id, ok := strings.CutPrefix(c.Action, "approach-loot:"); ok {
 		f.approachLoot(id)
 	} else if request, ok := strings.CutPrefix(c.Action, "loot:"); ok {
-		receipt := f.takeLoot(request)
-		defer func() { result.LootReceipt = receipt }()
+		f.lootReceipt = f.takeLoot(request)
 	} else if id, ok := strings.CutPrefix(c.Action, "engage:"); ok {
 		f.engage(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "talk:"); ok {

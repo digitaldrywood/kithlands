@@ -20,6 +20,7 @@ func mount(region: Node3D, id: String, land: Dictionary, houses: Array[Vector2])
 			prop.mesh = preload("res://hollow_coffer.gd").new(id).build(id)
 			prop.material_override = region.materials.Craft
 			prop.rotation.y = -.17
+			region.hollow_chest(site.id, prop, id)
 		else:
 			prop.scale = Vector3.ONE * 1.25
 			prop.material_override = region.materials.Craft

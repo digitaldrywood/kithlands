@@ -296,6 +296,9 @@ func TestWildSecrets(t *testing.T) {
 		f.warp(site.point)
 		f.wildSite(site)
 		f.wildSite(site)
+		if len(f.Equipment) == 0 || !slices.Equal(f.lootReceipt, []string{f.fitted(f.Equipment[len(f.Equipment)-1]).Name, f.material(s.Item).Name + " ×2"}) {
+			t.Fatal("cache receipt", key, f.lootReceipt)
+		}
 		if f.Serial != serial+1 || f.count(s.Item) != prior+2 {
 			t.Fatal("wrong cache reward", key)
 		}

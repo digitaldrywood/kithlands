@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -194,5 +195,56 @@ func TestHollowBranches(t *testing.T) {
 			}
 			t.Logf("%s %s via %.1fm", b.Name, f.place(id).Name, c.walked)
 		})
+	}
+}
+
+func TestChestPickupReceipt(t *testing.T) {
+	for _, automatic := range []bool{false, true} {
+		for _, d := range fresh(t).storyDefs {
+			t.Run(fmt.Sprintf("%s/auto=%t", d.ID, automatic), func(t *testing.T) {
+				f := fresh(t)
+				pulse(f, fieldCommand{Action: "story:" + d.ID})
+				f.AutoLoot = automatic
+				id := hollowChest(d.ID)
+				f.warp(f.place(id).point)
+				lesson := d.Detour.Hollow.Lesson
+				r := hollowRecipe(t, f, lesson.Recipe)
+				gold, gear := f.Gold, len(f.Equipment)
+				v := pulse(f, fieldCommand{Action: "use:" + id})
+				if f.Gold != gold+18 || len(f.Equipment) != gear+1 {
+					t.Fatal(v.Message)
+				}
+				want := []string{"+18 gold", f.fitted(f.Equipment[gear]).Name}
+				var names []string
+				for key, n := range r.Needs {
+					name := f.material(key).Name
+					if n > 1 {
+						name += fmt.Sprintf(" ×%d", n)
+					}
+					names = append(names, name)
+				}
+				slices.Sort(names)
+				want = append(want, names...)
+				if pattern := f.foundPattern(id); pattern != "" {
+					want = append(want, strings.TrimSuffix(pattern, " • "))
+				}
+				want = append(want, lesson.Label+" supplies · +1 XP per craft")
+				if !slices.Equal(v.LootReceipt, want) {
+					t.Fatalf("%q want %q", v.LootReceipt, want)
+				}
+				for _, action := range []string{"", "use:" + id} {
+					next := pulse(f, fieldCommand{Action: action})
+					if len(next.LootReceipt) != 0 || len(f.Equipment) != gear+1 || f.Gold != gold+18 {
+						t.Fatal("repeated chest reward", next.LootReceipt)
+					}
+				}
+			})
+		}
+	}
+	f := fresh(t)
+	f.warp(f.place("abbey").point)
+	v := f.step(fieldCommand{Action: "use:abbey"}, f.last)
+	if len(f.Equipment) != 1 || !slices.Equal(v.LootReceipt, []string{"+18 gold", f.fitted(f.Equipment[0]).Name}) {
+		t.Fatal("ordinary chest", v.LootReceipt, v.Message)
 	}
 }

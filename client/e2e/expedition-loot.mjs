@@ -357,7 +357,7 @@ try {
       assert.deepEqual(both.loot_receipt, ["+" + bat.gold + " gold"]);
       await shot("combined");
     }
-    await page.waitForTimeout(2700);
+    await page.waitForTimeout(4500);
     await shot("cleared");
     if (audio) assert((await peak("After pickup")) < 0.0001);
     const consecutive = process.argv.includes("--consecutive");

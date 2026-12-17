@@ -109,6 +109,9 @@ var _apiary: Node3D
 var _inspection_until := {}
 var _lids := {}
 var _unopened := {}
+var _chest_lights := {}
+var _hollow_lands := {}
+const LOOT_LIGHTS := preload("res://loot_lights.gd")
 const COFFER := preload("res://hollow_coffer.gd")
 var library: Dictionary = {}
 var materials: Dictionary = {}
@@ -587,6 +590,11 @@ func _stream_homeland(point: Vector3) -> void:
 		residents.unload(_active_land)
 		for site in prologues[_active_land].hollows + prologues[_active_land].springs:
 			harvest.erase(site.id)
+			_lids.erase(site.id)
+			_unopened.erase(site.id)
+			_chest_lights.erase(site.id)
+			_hollow_lands.erase(site.id)
+			_inspection_until.erase(site.id)
 		millwheels.clear()
 		renewal = null
 		_season = -1
@@ -673,8 +681,18 @@ func _watch_chest(id: String, item: MeshInstance3D) -> void:
 		library.WatchLid = COFFER.new("watch").watch_lid()
 	item.mesh = library.WatchChest
 	item.material_override = materials.Craft
+	_chest_lights[id] = LOOT_LIGHTS.chest_light(item)
+	_hinge(id, item, library.WatchLid)
+
+
+func hollow_chest(id: String, item: MeshInstance3D, land: String) -> void:
+	_chest_lights[id] = LOOT_LIGHTS.chest_light(item)
+	_hollow_lands[id] = land
+
+
+func _hinge(id: String, item: MeshInstance3D, mesh: Mesh) -> void:
 	var lid := MeshInstance3D.new()
-	lid.mesh = library.WatchLid
+	lid.mesh = mesh
 	lid.material_override = materials.Craft
 	lid.position = COFFER.HINGE
 	lid.visibility_range_end = item.visibility_range_end
@@ -683,19 +701,39 @@ func _watch_chest(id: String, item: MeshInstance3D) -> void:
 
 
 func _update_chests(active: Array, opened: Array, now: int) -> void:
-	for id in _lids:
+	for id in _chest_lights:
+		var light: MeshInstance3D = _chest_lights[id]
+		var glow := light.material_override as ShaderMaterial
+		if id in active and id not in opened:
+			if glow.get_shader_parameter("still") != still_apparatus:
+				glow.set_shader_parameter("still", still_apparatus)
+			if _unopened.has(id):
+				continue
+			if _lids.has(id):
+				_lids[id].rotation.x = 0.
+			glow.set_shader_parameter("opening", 0.)
+			light.show()
+			_unopened[id] = true
+			continue
+		var taken := _unopened.erase(id)
+		if not taken and (id not in opened or _inspection_until.has(id)):
+			continue
+		if not _lids.has(id):
+			var land: String = _hollow_lands[id]
+			var item: MeshInstance3D = harvest[id]
+			item.mesh = COFFER.new(land).watch_body(land)
+			_hinge(id, item, COFFER.new(land).watch_lid(land))
 		var lid: MeshInstance3D = _lids[id]
-		if id in active:
-			if id in opened:
-				lid.rotation.x = -1.94
-				_unopened.erase(id)
-			else:
-				lid.rotation.x = 0.
-				_unopened[id] = true
-		elif _unopened.erase(id):
-			_inspection_until[id] = now + 1500
+		if not taken or still_apparatus:
+			light.hide()
+			lid.rotation.x = -1.94
+		else:
 			var lift := lid.create_tween()
 			lift.tween_property(lid, "rotation:x", -1.94, .46).set_trans(Tween.TRANS_SINE)
+			lift.parallel().tween_property(glow, "shader_parameter/opening", 1., 1.18)
+			lift.tween_callback(light.hide)
+		if taken:
+			_inspection_until[id] = now + 1500
 
 
 func ferry_hit(id: String, camera: Camera3D, mouse: Vector2) -> bool:
