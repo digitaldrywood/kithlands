@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Jumping across bridge edges
+
+A moving mount used to gain or lose vertical speed when the ground changed slope under it. The jump now follows a line between takeoff height and the predicted landing surface, with gravity applied above that line. If the player brakes, the mount adjusts its descent over the remaining flight. The shadow stays on the deck.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --bridge-only` for 216 cases across nine mounts, both ends of the Kest grade, both directions, continued travel and a midair stop at 30, 60 and 120 Hz. A 12 cm deck sits above the grade. Between 18% and 82% of flight the maximum deviation of the mount’s vertical acceleration from gravity was 0.025 m/s² at speed and 10.436 m/s² when stopping. These measurements cover the body during flight. They do not measure individual hoof impact or seat contact.
+
+The headless Chrome tour on profile build 21183 captured 13 frames in each direction with `FIELD_BRIDGE_JUMP=1 node client/e2e/expedition-benchmark.mjs 21183`. The [climb](proofs/expedition-bridge-z9jaRtvf/climb.webp) and [descent](proofs/expedition-bridge-z9jaRtvf/descend.webp) show the first ten samples at 150 ms intervals through recovery. The downhill camera loses the feet later in the run. These clips cover Alden on the bay. Native Metal review remains open.
+
 ## December 17 · Lateral jump checks
 
 Run `node client/e2e/expedition-mount.mjs PORT --side-jump` against a regular build. The option now includes the strafe sequence automatically. The isolated Chrome run on build 21180 captured [both directions](proofs/expedition-rider-grade-su8HwYMs/side-jumps.webp) before pressing Space, in the air and on landing. The test checked movement, purchase, dismount and ownership after a server restart. Jump posture was checked visually.

@@ -30,9 +30,10 @@ func _run() -> void:
 		quit(1)
 		return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	var bridge_only := "--bridge-only" in OS.get_cmdline_user_args()
 	var contacts_only := "--contacts-only" in OS.get_cmdline_user_args()
 	for entry in economy.mounts.values():
-		if contacts_only:
+		if contacts_only or bridge_only:
 			break
 		for rate in [30, 60, 120]:
 			for surface in ["flat", "dock", "hill"]:
@@ -52,6 +53,11 @@ func _run() -> void:
 			check(false, card.id + " missing jump profile")
 			continue
 		card.starter_armor = card.get("starter_armor", card.armor_type)
+		if not contacts_only and economy.mounts.has(card.id):
+			for rate in [30, 60, 120]:
+				_bridge_jump(profile, economy.mounts[card.id].model, rate)
+		if bridge_only:
+			continue
 		if contacts_only:
 			if economy.mounts.has(card.id):
 				_rider_contact(card, profile, economy.mounts[card.id].model, 60)
@@ -949,6 +955,54 @@ func _soles(runner: ACTOR) -> Dictionary:
 					points.append(local)
 		soles[leg.foot] = points
 	return soles
+
+
+func _bridge_jump(profile: Dictionary, model: String, rate: int) -> void:
+	var field := preload("res://field_footing.gd").new()
+	field.grades.append(preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.)))
+	var deck := BoxMesh.new()
+	deck.size = Vector3(9., .12, 3.)
+	field.place(deck, Transform3D(Basis.IDENTITY, Vector3(-197.5, .06, 0.)), true)
+	check(field.sample(Vector3(-200., 0., 0.)) > .11, "Missing raised bridge deck")
+	var dt := 1. / rate
+	var worst := 0.
+	var braking := 0.
+	for edge in [-202., -193.]:
+		for direction in [-1., 1.]:
+			for stop in [false, true]:
+				var actor := ACTOR.new()
+				root.add_child(actor)
+				actor.set_process(false)
+				actor.ground = field
+				actor.spawn({"hero_id": profile.style, "id": "0", "x": edge - direction * 10.67, "z": 0.}, false)
+				actor.rotation.y = direction * PI * .5
+				actor.set_mount(model)
+				var heights: Array[float] = []
+				var crossed := false
+				for tick in range(-rate, 2 * rate):
+					if tick % (rate / 10) == 0:
+						actor._stride.sample()
+						if not stop or tick < rate * .6:
+							actor.goal.x += direction * .667
+					if tick == 0:
+						check(actor.jump(profile, false), model + " refused bridge jump")
+					actor._process(dt)
+					var arc = actor.bones.leap
+					if not arc or arc.flight < .18 or arc.flight > .82:
+						continue
+					heights.append(actor.mount._barrel.global_position.y)
+					crossed = crossed or absf(actor.position.x - edge) < .25
+					if heights.size() >= 3:
+						var error := absf((heights[-1] - 2. * heights[-2] + heights[-3]) / (dt * dt) + 9.81)
+						if stop:
+							braking = maxf(braking, error)
+						else:
+							worst = maxf(worst, error)
+				check(heights.size() >= 10 and (stop or crossed) and not actor.jumping, model + " incomplete bridge flight")
+				actor.free()
+	var label := "%s %d Hz bridge acceleration error moving %.3f braking %.3f" % [model, rate, worst, braking]
+	print(label)
+	check(worst < 1. and braking < 12., label)
 
 
 func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: bool, jitter := 0.) -> void:

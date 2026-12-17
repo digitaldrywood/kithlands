@@ -104,7 +104,8 @@ func _tour() -> void:
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
-	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1"
+	var bound := OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
+	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
 	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep
@@ -123,7 +124,8 @@ func _tour() -> void:
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
 		air = "air=1" in flags
-		riding = "rider_grade=1" in flags
+		bound = "bridge_jump=1" in flags
+		riding = "rider_grade=1" in flags or bound
 		square = "square=1" in flags
 		sweep = "reef_sweep=1" in flags
 		geology = "geology=1" in flags or sweep
@@ -207,7 +209,7 @@ func _tour() -> void:
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
 		if riding:
-			await _rider_grade(snapshot, landmark)
+			await _rider_grade(snapshot, landmark, bound)
 		elif patrol_sites:
 			await _patrol_sites(place)
 		elif caches:
@@ -265,7 +267,7 @@ func _tour() -> void:
 		await game.shutdown(int(_failed))
 
 
-func _rider_grade(snapshot: Dictionary, landmark: Vector3) -> void:
+func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	var actor = game.actors[lead.id]
 	var bank = actor.ground.grade(landmark)
@@ -293,6 +295,36 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3) -> void:
 	game.hud.hide()
 	game.sky.hide()
 	actor._pending_heading = Vector3.ZERO
+	if bound:
+		actor.set_process(false)
+		for direction in [1., -1.]:
+			var label := "climb" if direction > 0. else "descend"
+			var edge: float = landmark.x + (8. if direction > 0. else 17.)
+			var travel: Vector3 = Vector3.RIGHT * direction
+			actor.rotation.y = direction * PI * .5
+			actor.position = Vector3(edge, 0., center.z) - travel * 10.67
+			actor.goal = actor.position
+			actor._stride.reset(actor.position)
+			for frame in range(-60, 109):
+				if frame % 6 == 0:
+					actor._stride.sample()
+					actor.goal += travel * .667
+				if frame == 0 and not actor.jump(game.world.jumps[lead.hero_id], false):
+					_failed = true
+					push_error("Bridge jump refused")
+					return
+				actor._process(1. / 60.)
+				var aim := Vector3(actor.position.x, center.y + (1.15 if direction > 0. else 2.4), center.z)
+				game.camera.position = aim + Vector3(0., 1., 7.3)
+				game.camera.look_at(aim)
+				if frame < 0:
+					continue
+				await RenderingServer.frame_post_draw
+				if frame % 9 == 0:
+					_capture_motion("kest-%s%02d" % [label, frame / 9], {"frame": frame})
+			if OS.has_feature("web"):
+				await get_tree().create_timer(.6).timeout
+		return
 	var focus := center + Vector3.UP * 1.75
 	for view in ["front", "rear", "uphill", "downhill"]:
 		actor.rotation.y = 0. if view == "front" else PI if view == "rear" else PI * .5 if view == "uphill" else -PI * .5

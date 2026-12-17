@@ -98,6 +98,10 @@ var _sapling: Node3D
 var _plumes: Array[Node3D] = []
 var _tail: Array[Node3D] = []
 var _tendrils: Array[Node3D] = []
+var _air_offset := Vector3.ZERO
+var _in_flight := false
+var _flight_floor := 0.
+var _floor_speed := 0.
 var _previous_position := Vector3.ZERO
 var _grip := false
 var _landing_speed := 0.
@@ -301,6 +305,7 @@ class Leg:
 		var tilt := Basis.IDENTITY
 		if mount.ground:
 			var weight_on_ground := 1. - smoothstep(.01, .19, contact.y)
+			goal += mount._air_offset * (1. - weight_on_ground)
 			if weight_on_ground > 0.:
 				var base_point := mount.to_global(Vector3(contact.x, 0., contact.z))
 				var surface: float = mount.ground.height(base_point) + mount.ground.sample(base_point)
@@ -475,6 +480,35 @@ func _turn_steps(turn: float, dt: float, grounded: bool) -> void:
 		_pivot = 1.
 
 
+func _floor_at(point: Vector3) -> float:
+	return ground.height(point) + ground.sample(point)
+
+
+func _flight_offset(leap: Jump, dt: float) -> Vector3:
+	if not ground or not leap or leap.flight <= 0. or leap.flight >= 1. or dt <= 0.:
+		_in_flight = false
+		return Vector3.ZERO
+	var at := global_position
+	var velocity := (at - _previous_position) / dt
+	velocity.y = 0.
+	var elapsed := leap.flight * leap.airtime
+	var remaining := leap.airtime - elapsed
+	var landing := _floor_at(at + velocity * remaining)
+	if not _in_flight:
+		_in_flight = true
+		_flight_floor = _floor_at(at - velocity * elapsed)
+		_floor_speed = (landing - _flight_floor) / leap.airtime
+		_flight_floor += _floor_speed * elapsed
+	else:
+		var interval := remaining + dt
+		var target_speed := (landing - _flight_floor) / interval
+		_floor_speed = lerpf(_floor_speed, target_speed, minf(1., 2.12 * dt / interval))
+		_flight_floor += _floor_speed * dt
+	var up := global_basis.transposed() * Vector3.UP
+	var blend := smoothstep(0., .18, leap.flight) * (1. - smoothstep(.82, 1., leap.flight))
+	return up * (_flight_floor - _floor_at(at)) + (up - Vector3.UP) * (leap.lift + _back.y) * blend
+
+
 func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	if not _barrel:
 		return
@@ -517,6 +551,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var facing := atan2(level.x, level.z)
 	var turn := angle_difference(_bearing, facing) / maxf(dt, .001) if dt > 0. else 0.
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
+	_air_offset = _flight_offset(leap, dt)
 	var movement := global_position.distance_to(_previous_position)
 	_previous_position = global_position
 	_grip = (not leap or leap.flight >= 1.) and speed > 1. and movement > .0001 and movement < .95 and absf(turn * dt) < .35
@@ -547,7 +582,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var rise: float = bounce * (_gait.rise * cos(beat + _gait.phase) - _gait.drop)
 	var brace := sin(PI * clampf(_braking / .31, 0., 1.)) * _pace
 	var shift := sin(_pivot * PI) if _pivot >= 0. else 0.
-	_barrel.position.y = _back.y + breath + rise + lift - .053 * brace + .014 * shift
+	_barrel.position = _back + _air_offset + Vector3.UP * (breath + rise + lift - .053 * brace + .014 * shift)
 	_barrel.rotation.x = .066 * sin(beat - 1.) * bounce + .055 * brace * _direction.z + (leap.pitch if leap else 0.)
 	seat = _barrel.transform * _saddle.transform
 	_pace = lerpf(_pace, smoothstep(1.5, 6.2, speed), 1. - exp(-dt * 6.))
@@ -602,7 +637,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		var trail := sin(beat - joint * .84) * gait
 		var curl := .066 * sin(wave) + .04 * trail + .075 * air
 		_tendrils[i].rotation = Vector3(curl, .077 * cos(wave) + _bend * .42, 0.)
-	_shade.set_shader_parameter(&"lift", lift)
+	_shade.set_shader_parameter(&"lift", lift + (global_basis * _air_offset).y)
 	if not leap and speed > .2 and distance <= .95:
 		for i in _strikes.size():
 			var before := previous - _strikes[i] * last_spacing

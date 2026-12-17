@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const death = process.env.FIELD_DEATH === "1";
 const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
+const bridgeJump = process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
 const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
@@ -132,7 +133,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-atoll|-square\d+|-sweep\d+|-caldera|-basalt|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-climb\d+|-descend\d+|-atoll|-square\d+|-sweep\d+|-caldera|-basalt|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -159,6 +160,7 @@ async function capture(dir) {
         (sweep ? "&reef_sweep=1" : "") +
         (square ? "&square=1" : "") +
         (riderGrade ? "&rider_grade=1" : "") +
+        (bridgeJump ? "&bridge_jump=1" : "") +
         (orbit ? "&orbit=1" : "") +
         (exposures ? "&exposures=1" : "") +
         crossing +
@@ -171,7 +173,14 @@ async function capture(dir) {
       timeout: patrolSites ? 600000 : death ? 300000 : 120000,
     });
     await Promise.all(shots.values());
-    if (riderGrade) {
+    if (bridgeJump) {
+      for (const direction of ["climb", "descend"]) {
+        for (let i = 0; i < 13; i++) {
+          const key = "kest-" + direction + String(i).padStart(2, "0");
+          if (!shots.has(key)) errors.push("Missing bridge jump " + key);
+        }
+      }
+    } else if (riderGrade) {
       for (const angle of ["front", "rear", "uphill", "downhill"]) {
         if (!shots.has("kest-" + angle))
           errors.push("Missing mounted grade view " + angle);
@@ -208,7 +217,7 @@ async function capture(dir) {
             ? 18
             : garden
               ? 8
-              : (orbit ? 12 : 4) +
+              : (bridgeJump ? 26 : orbit ? 12 : 4) +
                 (geology ? 3 : 0) +
                 (sweep ? 16 : 0) +
                 (square ? 16 : 0) +

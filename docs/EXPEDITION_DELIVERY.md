@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Jumping over the bridge
+
+Ride toward either end of the Kest crossing. Press Space about four metres before the slope changes. The mount should rise and land in one arc. Compare the [uphill jump](proofs/expedition-bridge-z9jaRtvf/climb.webp) and [downhill jump](proofs/expedition-bridge-z9jaRtvf/descend.webp).
+
 ## December 17 · Riding on a slope
 
 Stop on the Kest crossing and turn across the slope. The saddle should tilt with the mount while the rider keeps their head nearly level. [Compare the front view](proofs/expedition-rider-grade-su8HwYMs/front.webp) and [the downhill posture](proofs/expedition-rider-grade-su8HwYMs/downhill.webp).
