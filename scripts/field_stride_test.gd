@@ -164,6 +164,85 @@ func support(id: String) -> void:
 	actor.free()
 
 
+func crossing(id: String, hz: int, reverse: bool) -> void:
+	var field := preload("res://field_footing.gd").new()
+	var grade := preload("res://homeland_grade.gd").new(id, Vector2(-210., 0.))
+	field.grades.append(grade)
+	var direction := grade.gradient.normalized()
+	var start: Vector2 = grade.center + direction * (grade.offset / grade.gradient.length() - 1.)
+	if reverse:
+		start += direction * (grade.rise / grade.gradient.length() + 2.)
+		direction = -direction
+	direction = direction.rotated(.64)
+	var sample := {"hero_id": id, "id": "0", "hp": 12, "x": start.x, "z": start.y}
+	var actor := Actor.new()
+	root.add_child(actor)
+	actor.ground = field
+	actor.spawn(sample, false)
+	actor.set_process(false)
+	actor.rotation.y = atan2(direction.x, direction.y)
+	var bones: Skeleton3D = actor.bones
+	bones.footing = actor.shoe
+	var soles := {}
+	for leg in bones._legs:
+		var points := PackedVector3Array()
+		for i in leg.full_boot.get_surface_count():
+			var vertices: PackedVector3Array = leg.full_boot.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			for vertex in vertices:
+				var local: Vector3 = vertex - leg.lower
+				if local.y <= -.075 and not points.has(local):
+					points.append(local)
+		check(points.size() >= 3, id + " missing sole vertices")
+		soles[leg.foot] = points
+	var low := 0.
+	var high := 0.
+	var drift := 0.
+	var plants := 0
+	var anchors := {}
+	var hillside := 0
+	var heading := actor.rotation.y
+	for frame in 7 * hz:
+		if frame % (hz / 10) == 0:
+			if frame >= hz / 2 and frame < hz * 6 and (frame < hz * 2 or frame >= hz * 3):
+				var step := direction * (.15 if frame < hz * 3 else .46)
+				sample.x += step.x
+				sample.z += step.y
+			var aim = null
+			if frame >= hz * 2 and frame < hz * 3:
+				aim = actor.position - Vector3(direction.x, 0., direction.y)
+			actor.update(sample, true, 0., aim)
+		actor._process(1. / hz)
+		if frame == hz * 3 - 1:
+			check(absf(angle_difference(heading, actor.rotation.y)) > 3., id + " missed reversal")
+			check(actor.motion < .01, id + " failed to stop on slope")
+		for leg in bones._legs:
+			var boot := bones.global_transform * bones.get_bone_global_pose(leg.foot)
+			var gap := INF
+			for sole in boot * soles[leg.foot]:
+				gap = minf(gap, sole.y - field.height(sole))
+			low = minf(low, gap)
+			if not leg.fixed or absf(leg.roll) > .01:
+				anchors.erase(leg.foot)
+				continue
+			high = maxf(high, gap)
+			plants += 1
+			if actor.position.y > .05 and actor.position.y < grade.rise - .05:
+				hillside += 1
+			if anchors.has(leg.foot):
+				drift = maxf(drift, boot.origin.distance_to(anchors[leg.foot]))
+			else:
+				anchors[leg.foot] = boot.origin
+	var label := "%s %d Hz downhill=%s" % [id, hz, reverse]
+	var destination := 0. if reverse else grade.rise
+	check(absf(actor.position.y - destination) < .001, label + " missed far landing")
+	check(hillside > hz and plants > hz * 2, label + " insufficient supporting steps")
+	check(low > -.002, label + " buried sole " + str(low))
+	check(high < .01, label + " hovering foot " + str(high))
+	check(drift < .003, label + " sliding ankle " + str(drift))
+	print("%s support %d low %.4f high %.4f drift %.4f" % [label, plants, low, high, drift])
+	actor.free()
+
+
 func creature(kind: String) -> void:
 	var actor := Actor.new()
 	root.add_child(actor)
@@ -252,6 +331,9 @@ func run() -> void:
 		walk(id, 6)
 		deck(id)
 		support(id)
+		for hz in [30, 60]:
+			crossing(id, hz, false)
+			crossing(id, hz, true)
 	walk("alden", 18)
 	for kind in ["wolf", "goblin", "slime", "bat", "boss", "archivist"]:
 		creature(kind)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Turning on a hillside
+
+Ran nice -n 15 godot --headless --single-threaded-scene --path godot --script "$PWD/scripts/field_stride_test.gd". All 32 diagonal crossings passed. Each of eight booted starters walked, stopped, faced back up or down the incline, then ran to the far landing at 30 and 60 Hz. The lower boot vertices cleared the grade in every sampled frame. Maximum planted clearance was 7.6 mm and maximum ankle drift was 0.2 mm. A preliminary rectangular probe suggested penetration at corners outside the actual boots. No animation changes were needed. This checks the elevation profile alone. Deck decoration, gear variants, Fenn’s fins and visual review are separate.
+
 ## December 16 · The patrol I already defeated
 
 [Glasshouse Hollow and Ashfall Orchard](proofs/expedition-early-Vj4DgynT/README.md) now show the local creature’s name and time until it returns when the player has already defeated it. The wait drops to at most nine seconds when the step becomes active, including on an older save. The journal keeps the task. A fresh kill gives credit, retains the XP and loot notice and respects hidden tracking. Seven starter objects now say Inspect while Elin and the court informant keep Talk to.

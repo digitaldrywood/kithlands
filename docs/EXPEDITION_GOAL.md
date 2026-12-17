@@ -379,7 +379,7 @@ Include elite enemies, uncommon creatures and memorable bosses.
 Implement convincing, smoothly blended animations for:
 
 - [x] Idle breathing and looking around
-- [ ] Walking · [Slow analog and Shift movement](proofs/expedition-walk-Yeo7jA5K/README.md) checked across eight rigs. Uneven routes still need broader visual review.
+- [ ] Walking · [Slow analog and Shift movement](proofs/expedition-walk-Yeo7jA5K/README.md) checked across eight rigs. [32 slope crossings](EXPEDITION_PROGRESS.md#december-16--turning-on-a-hillside) checked against boot vertices. Uneven routes still need broader visual review.
 - [ ] Running · [Uneven updates](proofs/expedition-tempo-GZph7wIz/README.md) checked at four speeds. More terrain and outfit combinations need review.
 - [ ] Turning · [One-step reversals](proofs/expedition-turn-GiQJiIiw/README.md) reviewed on Mac and Chrome. Other founder and outfit combinations still need visual review.
 - [ ] Starting and stopping · [Slow departures and arrival](proofs/expedition-walk-Yeo7jA5K/README.md) measured at four speeds. Variable timing checked on straight paths. Mixed turns and speeds remain.
