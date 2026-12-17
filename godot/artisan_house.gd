@@ -13,6 +13,21 @@ const TEXTILES := {
 	"oren": ["Jade", "9da945"],
 	"sol": ["Copper", "cb6653"]
 }
+const SILK := """
+shader_type spatial;
+render_mode cull_disabled;
+#include "res://sightline.gdshaderinc"
+uniform vec4 dye : source_color;
+varying vec3 world;
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+}
+void fragment() {
+	if (cuts_view(world, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
+	ALBEDO = COLOR.rgb * dye.rgb;
+	ROUGHNESS = .89;
+}
+"""
 var awning: MeshInstance3D
 var flame: OmniLight3D
 
@@ -64,11 +79,10 @@ func open_shop(
 			roof = piece
 		elif section == "Silk":
 			awning = piece
-			var dyed := StandardMaterial3D.new()
-			dyed.albedo_color = Color(colors[1]).darkened(.1)
-			dyed.vertex_color_use_as_albedo = true
-			dyed.cull_mode = BaseMaterial3D.CULL_DISABLED
-			dyed.roughness = .89
+			var dyed := ShaderMaterial.new()
+			dyed.shader = Shader.new()
+			dyed.shader.code = SILK
+			dyed.set_shader_parameter("dye", Color(colors[1]).darkened(.1))
 			piece.material_override = dyed
 	kit.free()
 	flame = OmniLight3D.new()

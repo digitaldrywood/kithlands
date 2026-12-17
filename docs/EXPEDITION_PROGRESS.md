@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Shop awnings
+
+In the starter settlements for Mira, Kest and Oren, the wall faded when the camera passed behind a workshop, but the fabric still covered the character. The awning now uses the same visibility mask. [Compare the original view, standing, airborne and landed](proofs/expedition-awning-6oVdvITX/awning.webp) in that order. The three rows follow Mira, Kest and Oren.
+
+The initial headless Chrome pass used `node client/e2e/expedition-turn.mjs 21240 --jump --arc --roster --profile-view`. Review the original [Alden, Rook and Mira](proofs/expedition-awning-6oVdvITX/set1-1848.webp), [Brin, Kest and Fenn](proofs/expedition-awning-6oVdvITX/set2-1848.webp) and [Vara, Oren and Sol](proofs/expedition-awning-6oVdvITX/set3-1848.webp) views. Each row samples a standing jump, then a moving jump, steering and a stop. Captures use browser time and do not sample every animation frame. The moving camera returns behind the character. Vara and Sol have partially blocked stop views that need separate review.
+
+Repeat `node client/e2e/expedition-turn.mjs 21242 --jump --arc --hero=mira --profile-view` with mira, kest and oren. In both builds the standing jump preserved position and the moving jump covered more than half a meter.
+
 ## December 17 · Arm swing while backing up
 
 Alden’s sword hand used to swing forward with the boot on the same side when backing up. [Compare the original top row with the corrected lower row](proofs/expedition-backstep-JdMhzP1P/steps.webp). The shoulder, elbow and torso now follow the forward component of the smoothed direction, so a reversal passes through neutral. The swimmer and mounted poses retain their own timing.
