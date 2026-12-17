@@ -56,6 +56,7 @@ class CourierLeg extends Skeleton3D:
 	var length: float
 	var reach: float
 	var rest: float
+	var ground: Callable
 	var planted := Vector3.INF
 	var plant_yaw := 0.
 
@@ -115,6 +116,14 @@ class CourierLeg extends Skeleton3D:
 		var slope := plane.z.y
 		var lateral := thigh.position.x + side - hip.x
 		var height := plane.x.y * (hip.x + lateral) + slope * (offset + shin.position.z)
+		if ground.is_valid():
+			var rig := body.get_parent() as Node3D
+			var center := rig.transform * (foot * Vector3(hip.x + lateral, 0., offset + shin.position.z))
+			var span := rig.basis * foot.z * .13
+			var heel := (float(ground.call(center - span)) - center.y) / rig.scale.y
+			var toe := (float(ground.call(center + span)) - center.y) / rig.scale.y
+			height = (heel + toe) * .5
+			slope = (toe - heel) / .26
 		var down := hip.y - SOLE_HEIGHT * sqrt(1. + slope * slope) - lift - height
 		pitch -= atan(slope)
 		var roll := atan2(lateral, down + SOLE_HEIGHT)
@@ -151,6 +160,8 @@ class Contact:
 	var fin: Node3D
 	var sampled := Vector3.INF
 	var gradient := Vector3.ZERO
+	var curved := false
+	var compression := 0.
 
 	func bind(body: Node3D) -> void:
 		ink = ShaderMaterial.new()
@@ -169,12 +180,17 @@ class Contact:
 		if sampled != at:
 			sampled = at
 			gradient = Vector3.ZERO
+			curved = false
+			compression = 0.
 			if elevation.is_valid():
 				for axis in [Vector3.RIGHT, Vector3.BACK]:
 					var a := float(elevation.call(at + axis * .4)) - at.y
 					var b := at.y - float(elevation.call(at - axis * .4))
-					if absf(a - b) < .05:
-						gradient += axis * ((a + b) / .8)
+					var bend := absf(a - b)
+					curved = curved or (bend > .0001 and bend <= .08)
+					var weight := 1. - smoothstep(.08, .14, bend)
+					compression = maxf(compression, bend * weight * .4)
+					gradient += axis * ((a + b) / .8 * weight)
 		var bank := Basis.IDENTITY
 		bank.x.y = gradient.dot(rig.basis.x) / rig.scale.y
 		bank.z.y = gradient.dot(rig.basis.z) / rig.scale.y
@@ -920,7 +936,10 @@ func _prepare_legs(entry: Dictionary) -> Basis:
 	var contact: Contact = entry.contact
 	if elevation.is_valid():
 		rig.position.y = elevation.call(rig.position)
-	return contact.slope(rig, elevation)
+	var bank := contact.slope(rig, elevation)
+	for leg: CourierLeg in entry.legs:
+		leg.ground = elevation if contact.curved else Callable()
+	return bank
 
 
 func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, sweep: float, facing: float, turn_angle := 0., extension := 1., swing_span := .5, step_length := .5) -> void:
@@ -942,7 +961,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		var support := 1. - smoothstep(.12, .24, entry.settle)
 		weight = maxf(weight, support)
 		spread = maxf(absf(spread), .90 * absf(sin(PI * steps)) * support)
-	body.position.y = -(crouch * weight + .15 * unit * unit * spread * spread + clearance + .022 * bend * bend)
+	body.position.y = -(crouch * weight + entry.contact.compression + .15 * unit * unit * spread * spread + clearance + .022 * bend * bend)
 	for i in 2:
 		var leg: CourierLeg = entry.legs[i]
 		if turn_angle != 0. or (pivot > 0. and pivot < 2.):

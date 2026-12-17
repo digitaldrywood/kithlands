@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Courier boots on ramps
+
+[Three consecutive browser poses](proofs/expedition-crossings-HA2NlrZ5/steps.webp) show Brin on an 18% incline. The left column uses 0009ad3c and the right uses the new foot placement. Each row advances 12.5 mm. In the old version the front of the boot cuts through the ramp until the whole sole suddenly pitches up. The new version reads the height under each end of the boot where the grade changes and bends the knees to keep the leg within reach.
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --crossings`. The test uses both ends and directions of each walking lineage’s own incline, four offsets within a step and 241 samples per pass. In [the original 128 passes](proofs/expedition-crossings-HA2NlrZ5/before.txt), the worst displacement of the steadier boot between samples was 45.6 mm and the deepest heel or toe penetration was 80.6 mm. [After the change](proofs/expedition-crossings-HA2NlrZ5/after.txt) those were 1.2 mm and 9.6 mm. The markers measure the sole centerline. Cross-slope motion, uneven paving, swimmers and native playback need separate review.
+
 ## December 17 · Loot during a party switch
 
 [Before F2, after F2 and after expiry](proofs/expedition-click-oljAbAzB/qkGwbW-handoff.webp) show Alden handing control to Rook while the list still shows 11 gold and the Stonecut edge of the Kingfisher. The bat’s 7 gold remained on the ground. The party frame marks the new leader while the receipt has priority. The headless field_finds_test.gd case failed on 21210 and passed on 21211. Headless Chrome passed `node client/e2e/expedition-loot.mjs 21211 --click-loot --handoff` including save and restart.

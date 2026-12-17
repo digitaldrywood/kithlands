@@ -908,6 +908,54 @@ func _flight(id: String) -> void:
 	check(wildlife._flocks.is_empty(), id + " flock persisted after departure")
 
 
+func _crossings() -> void:
+	const Grade := preload("res://homeland_grade.gd")
+	for id in Grade.SHELVES:
+		if id == "fenn":
+			continue
+		var grade := Grade.new(id, Vector2.ZERO)
+		residents.elevation = func(at: Vector3) -> float: return grade.height(Vector2(at.x, at.z))
+		residents._person(id, Vector3.ZERO, 2, "Courier")
+		var person: Dictionary = residents.locals.back()
+		var rig: Node3D = person.rig
+		var patch: WARDROBE.Contact = person.contact
+		var axis := Vector3(grade.gradient.x, 0., grade.gradient.y).normalized()
+		var worst := 0.
+		var slip := 0.
+		var gap := 0.
+		for end in [grade.offset, grade.offset + grade.rise]:
+			for direction in [-1., 1.]:
+				var heading: Vector3 = axis * direction
+				rig.rotation.y = atan2(heading.x, heading.z)
+				for shift in [0., .125, .25, .375]:
+					var previous := {}
+					for frame in 241:
+						var distance := frame / 80. - 1.5
+						rig.position = axis * (end / grade.gradient.length()) + heading * (distance + shift)
+						var before := patch.gradient
+						residents._place_steps(person, 3. + distance * 2., 1., 0., 0., 0.)
+						residents._ground(person, rig.position)
+						if frame:
+							worst = maxf(worst, patch.gradient.distance_to(before))
+						var planted := INF
+						for side in ["l", "r"]:
+							var speed := 0.
+							for key in ["heel_" + side, "toe_" + side]:
+								var mark: Vector4 = patch.ink.get_shader_parameter(key)
+								var at := patch.to_global(Vector3(mark.x, mark.z - WARDROBE.Contact.HEIGHT, mark.y))
+								gap = maxf(gap, residents.elevation.call(at) - at.y)
+								if previous.has(key):
+									speed = maxf(speed, at.distance_to(previous[key]))
+								previous[key] = at
+							planted = minf(planted, speed)
+						slip = maxf(slip, planted)
+		var label := "%s crossing bank delta %.4f slip %.4f depth %.4f" % [id, worst, slip, gap]
+		print(label)
+		check(worst < .004 and slip < .002 and gap < .010, label)
+		residents.unload(id)
+	residents.elevation = Callable()
+
+
 func _run() -> void:
 	for role in WARDROBE.CUTS:
 		var identities := {}
@@ -920,6 +968,10 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	_crossings()
+	if "--crossings" in OS.get_cmdline_user_args():
+		quit(1 if failed else 0)
+		return
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for festival in [false, true]:
 			var baseline := _square_steps(id, 30, festival)

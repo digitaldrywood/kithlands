@@ -1,0 +1,8 @@
+alden crossing bank delta 0.0014 slip 0.0008 depth 0.0031
+rook crossing bank delta 0.0020 slip 0.0011 depth 0.0096
+mira crossing bank delta 0.0021 slip 0.0011 depth 0.0045
+brin crossing bank delta 0.0028 slip 0.0012 depth 0.0086
+kest crossing bank delta 0.0029 slip 0.0000 depth 0.0049
+vara crossing bank delta 0.0023 slip 0.0011 depth 0.0048
+oren crossing bank delta 0.0017 slip 0.0000 depth 0.0037
+sol crossing bank delta 0.0022 slip 0.0009 depth 0.0081
