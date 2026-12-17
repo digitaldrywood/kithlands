@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 17 · Reflected lava timing
+
+[Compare the basalt](proofs/expedition-bounce-QCG6SE0Y/basalt.webp) with reflected light off on the left and on at right. The camera stayed fixed while lava and smoke moved. Red light reaches the lower faces of the pillars. The cracks stay bright in both shots. The current effect remains enabled.
+
+Three headless Chrome runs at 1280 × 720 each captured Glasshouse Hollow and Ashfall Orchard with and without HUD, three geology views and eight two-second basalt windows. Each window recorded 73 median draw calls and 120,929 median primitives. Without GPU instrumentation the four windows per setting averaged 60.00 FPS off and 59.98 on. The mean of the four 95th percentile frame intervals was 18.35 ms off and 18.40 ms on.
+
+[Frame measurements](proofs/expedition-bounce-QCG6SE0Y/frames.json) include the regular run followed by two WebGL timer runs. The GPU query spans the scene draw. Each adjacent pair measures the difference in mean GPU time with the effect enabled minus disabled. Alternating which setting ran first gave four pairs per run. The first run averaged −0.006 ms across 972 readings and the second +0.167 ms across 971. Individual pairs ranged from −0.210 to +0.468 ms. The eight-pair mean of +0.081 ms is small relative to the variation. Native Metal cost and motion review remain open.
+
+To repeat, serve a disposable profile using `FIELD_PROFILE=1 FIELD_PORT=21280 ./scripts/expedition.command web` on an unused port. Run `FIELD_LAVA_BOUNCE=1 node client/e2e/expedition-benchmark.mjs 21280` and repeat with `FIELD_GPU_TIMING=1` as well. The latter requires EXT_disjoint_timer_query_webgl2. The report records raw nanoseconds, coverage and paired differences. A timing run fails with missing windows, invalid readings, changed geometry counts or less than 95% coverage in any window. Seven malformed datasets were rejected during local validation.
+
 ## December 17 · Couriers yielding to visitors
 
 Couriers turn their head and eyes toward the visitor blocking the lane and ease back to facing forward as they resume walking. The regression places a second visitor on the opposite side and swaps the order of the two visitors every frame. All 108 direction checks failed on the previous export. The current run passed both directions at 30, 60 and 120 Hz for nine lineages. Peak head speed during the sudden side change was 4.415 rad/s.

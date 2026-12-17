@@ -14,7 +14,8 @@ const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
 const conversation = process.env.FIELD_CONVERSATION === "1";
 const glass = process.env.FIELD_GLASS === "1";
-const geology = process.env.FIELD_GEOLOGY === "1" || sweep;
+const bounce = process.env.FIELD_LAVA_BOUNCE === "1";
+const geology = process.env.FIELD_GEOLOGY === "1" || sweep || bounce;
 const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
@@ -52,6 +53,61 @@ try {
   }
 } finally {
   await rm(profile, { recursive: true, force: true, maxRetries: 3 });
+}
+
+function lavaSummary(samples, evidence) {
+  if (!samples?.length)
+    throw Error("GPU timing unavailable or no valid lava samples");
+  const lit = [1, 2, 4, 7];
+  const windows = Array.from({ length: 8 }, (_, index) => {
+    const prefix = "PROFILE rook-heat" + index + " ";
+    const line = evidence.find((row) => row.startsWith(prefix));
+    if (!line) throw Error("Missing lava window " + index);
+    const { frames, calls, primitives } = JSON.parse(line.slice(prefix.length));
+    const rows = samples.filter((sample) => sample.index === index);
+    if (rows.length < frames * 0.95 || rows.length > frames || rows.length < 2)
+      throw Error(
+        "Insufficient GPU coverage for lava window " +
+          index +
+          " (" +
+          rows.length +
+          "/" +
+          frames +
+          ")",
+      );
+    if (
+      rows.some(
+        (row) =>
+          row.lit !== lit.includes(index) ||
+          !Number.isFinite(row.ns) ||
+          row.ns <= 0,
+      )
+    )
+      throw Error("Invalid GPU reading in lava window " + index);
+    const ms = rows.map((row) => row.ns / 1e6).sort((a, b) => a - b);
+    return {
+      index,
+      lit: lit.includes(index),
+      frames,
+      calls,
+      primitives,
+      missing: frames - ms.length,
+      mean_ms: ms.reduce((sum, t) => sum + t, 0) / ms.length,
+      p95_ms: ms[Math.floor(0.95 * ms.length)],
+    };
+  });
+  if (
+    windows.reduce((sum, w) => sum + w.frames - w.missing, 0) !== samples.length
+  )
+    throw Error("Unexpected lava samples");
+  const paired_ms = [0, 2, 4, 6].map((i) => {
+    const a = windows[i],
+      b = windows[i + 1];
+    if (a.calls !== b.calls || a.primitives !== b.primitives)
+      throw Error("Lava geometry changed during comparison");
+    return a.lit ? a.mean_ms - b.mean_ms : b.mean_ms - a.mean_ms;
+  });
+  return { windows, paired_ms };
 }
 
 async function capture(dir) {
@@ -116,6 +172,65 @@ async function capture(dir) {
         }
       });
     }
+    if (bounce && process.env.FIELD_GPU_TIMING === "1") {
+      await page.addInitScript(() => {
+        const pending = [];
+        const samples = [];
+        let gl, timer, active;
+        function drain() {
+          const ready = [];
+          while (
+            pending.length &&
+            gl.getQueryParameter(pending[0].query, gl.QUERY_RESULT_AVAILABLE)
+          ) {
+            ready.push(pending.shift());
+          }
+          if (gl.getParameter(timer.GPU_DISJOINT_EXT)) {
+            for (const entry of [...ready, ...pending])
+              gl.deleteQuery(entry.query);
+            pending.length = 0;
+            return;
+          }
+          for (const { query, index, lit } of ready) {
+            const ns = gl.getQueryParameter(query, gl.QUERY_RESULT);
+            gl.deleteQuery(query);
+            samples.push({ index, lit, ns });
+          }
+        }
+        window.lavaTimer = {
+          begin() {
+            if (!gl) {
+              gl = document.getElementById("canvas").getContext("webgl2");
+              timer = gl?.getExtension("EXT_disjoint_timer_query_webgl2");
+            }
+            if (!timer) return;
+            drain();
+            if (
+              pending.length >= 16 ||
+              gl.getQuery(timer.TIME_ELAPSED_EXT, gl.CURRENT_QUERY)
+            )
+              return;
+            active = gl.createQuery();
+            if (active) gl.beginQuery(timer.TIME_ELAPSED_EXT, active);
+          },
+          end() {
+            if (!active) return;
+            gl.endQuery(timer.TIME_ELAPSED_EXT);
+            pending.push({
+              query: active,
+              index: this.windowIndex,
+              lit: this.lit,
+            });
+            active = null;
+          },
+          finish() {
+            if (timer) drain();
+            for (const entry of pending) gl.deleteQuery(entry.query);
+            return samples;
+          },
+        };
+      });
+    }
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (msg) => {
       const line = msg.text();
@@ -135,7 +250,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-climb\d+|-descend\d+|-(?:glasshouse|dispensary)-(?:entry|roof)|-atoll|-speaker\d+|-square\d+|-sweep\d+|-caldera|-basalt|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-climb\d+|-descend\d+|-(?:glasshouse|dispensary)-(?:entry|roof)|-atoll|-speaker\d+|-square\d+|-sweep\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -161,6 +276,7 @@ async function capture(dir) {
         (conversation ? "&conversation=1" : "") +
         (glass ? "&glass=1" : "") +
         (geology ? "&geology=1" : "") +
+        (bounce ? "&lava_bounce=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
         (square ? "&square=1" : "") +
         (riderGrade ? "&rider_grade=1" : "") +
@@ -211,7 +327,15 @@ async function capture(dir) {
       long_tasks_ms: window.expeditionStalls,
       shader_waits_ms: window.shaderWaits,
       shader_totals: window.shaderTotals,
+      lava_gpu: window.lavaTimer?.finish(),
     }));
+    if (bounce && process.env.FIELD_GPU_TIMING === "1") {
+      try {
+        timing.lava_summary = lavaSummary(timing.lava_gpu, evidence);
+      } catch (error) {
+        errors.push(error.message);
+      }
+    }
     if (
       !finish.text().includes("finished") ||
       shots.size !==
@@ -225,6 +349,7 @@ async function capture(dir) {
                 (conversation ? 18 : 0) +
                 (glass ? 4 : 0) +
                 (geology ? 3 : 0) +
+                (bounce ? 8 : 0) +
                 (sweep ? 16 : 0) +
                 (square ? 16 : 0) +
                 (exposures ? 6 : 0) +

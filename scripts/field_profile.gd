@@ -110,7 +110,8 @@ func _tour() -> void:
 	var conversation := OS.get_environment("FIELD_CONVERSATION") == "1"
 	var glass := OS.get_environment("FIELD_GLASS") == "1"
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
-	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep
+	var bounce := OS.get_environment("FIELD_LAVA_BOUNCE") == "1"
+	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep or bounce
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
 	var banks := OS.get_environment("FIELD_BANKS") == "1"
@@ -132,7 +133,8 @@ func _tour() -> void:
 		conversation = "conversation=1" in flags
 		glass = "glass=1" in flags
 		sweep = "reef_sweep=1" in flags
-		geology = "geology=1" in flags or sweep
+		bounce = "lava_bounce=1" in flags
+		geology = "geology=1" in flags or sweep or bounce
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		banks = "banks=1" in flags
@@ -147,7 +149,7 @@ func _tour() -> void:
 			for flag in flags:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
-	benchmark = benchmark or banks or caches or patrol_sites
+	benchmark = benchmark or banks or caches or patrol_sites or bounce
 	var wildlife := exhibit in ["1", "pack"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -249,7 +251,7 @@ func _tour() -> void:
 				await _glass_study(landmark)
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
-					await _geology_study(place, kind, landmark, sweep)
+					await _geology_study(place, kind, landmark, sweep, bounce)
 			if square and place == "rook":
 				await _square_study()
 			if orbit:
@@ -497,7 +499,7 @@ func _glass_study(landmark: Vector3) -> void:
 	camera.transform = original
 
 
-func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool) -> void:
+func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool, bounce: bool) -> void:
 	var rock := _nearest_instance(kind, landmark).origin
 	if not rock.is_finite():
 		push_error("Missing formation " + kind)
@@ -513,9 +515,50 @@ func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool)
 	camera.look_at(focus)
 	await get_tree().create_timer(.35).timeout
 	await _window(place + "-" + kind.to_lower(), 1200)
+	if bounce and kind == "Basalt":
+		await _lava_study()
 	if sweep and kind == "Atoll":
 		await _reef_sweep(camera, focus)
 	camera.transform = original
+
+
+func _lava_study() -> void:
+	var material: ShaderMaterial = game.region.materials.HotBasalt
+	var batches := 0
+	for node in game.region._landscape_root.get_children():
+		if node is MultiMeshInstance3D and node.material_override == material and node.is_visible_in_tree():
+			batches += node.multimesh.instance_count
+	if not batches or not material.get_shader_parameter("lava_bounce"):
+		push_error("Expected lit basalt in Ashfall Orchard")
+		_failed = true
+		return
+	print("PROFILE heated basalt instances ", batches)
+	var browser = JavaScriptBridge.get_interface("window") if OS.has_feature("web") else null
+	if browser and browser.lavaTimer:
+		RenderingServer.frame_pre_draw.connect(_start_lava_frame)
+		RenderingServer.frame_post_draw.connect(_end_lava_frame)
+	for i in 8:
+		var lit := i in [1, 2, 4, 7]
+		material.set_shader_parameter("lava_bounce", lit)
+		await get_tree().create_timer(.45).timeout
+		if browser and browser.lavaTimer:
+			browser.lavaTimer.windowIndex = i
+			browser.lavaTimer.lit = lit
+		await _window("rook-heat%d" % i, 2000)
+	material.set_shader_parameter("lava_bounce", true)
+	if RenderingServer.frame_pre_draw.is_connected(_start_lava_frame):
+		RenderingServer.frame_pre_draw.disconnect(_start_lava_frame)
+		RenderingServer.frame_post_draw.disconnect(_end_lava_frame)
+
+
+func _start_lava_frame() -> void:
+	if _sampling:
+		JavaScriptBridge.get_interface("window").lavaTimer.begin()
+
+
+func _end_lava_frame() -> void:
+	if _sampling:
+		JavaScriptBridge.get_interface("window").lavaTimer.end()
 
 
 func _reef_sweep(camera: Camera3D, focus: Vector3) -> void:
