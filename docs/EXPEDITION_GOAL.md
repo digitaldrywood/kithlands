@@ -915,7 +915,7 @@ This goal is complete only when:
 - [ ] Equipment, gathering, crafting and exploration form a meaningful
   interconnected gameplay loop.
 - [x] Dungeons and challenging encounters are playable.
-- [ ] Interface and camera controls are polished. [Two-finger orbit and distant enemy selection](EXPEDITION_PROGRESS.md#december-15--inspecting-distant-enemies) verified in Chrome touch emulation. [Clear sightlines during travel](proofs/expedition-sight-IOoO2WL9/travel.webp) checked on Metal and Chrome.
+- [ ] Interface and camera controls are polished. [Cloudbreak portrait](proofs/expedition-courier-nAEgFo7a/portrait627.webp) checked in Chrome. [Two-finger orbit and distant enemy selection](EXPEDITION_PROGRESS.md#december-15--inspecting-distant-enemies) verified in Chrome touch emulation. [Clear sightlines during travel](proofs/expedition-sight-IOoO2WL9/travel.webp) checked on Metal and Chrome.
 - [ ] Audio contributes meaningfully to immersion.
 - [x] Mac and browser builds are tested and playable.
 - [x] Android compatibility has been validated to the extent available.

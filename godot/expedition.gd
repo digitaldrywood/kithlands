@@ -1471,6 +1471,25 @@ func _clear_travel_view() -> void:
 		if ally.rig.visible == covered:
 			ally.rig.visible = not covered
 			ally.shadow.visible = not covered and not ally.mount
+	for land in [region, frontier, wilderness]:
+		if land.visible:
+			_clear_bystanders(land.residents.locals, anchor, traveling)
+
+
+func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
+	for entry in locals:
+		var rig: Node3D = entry.rig
+		if not rig.visible:
+			continue
+		var interactive: bool = entry.has("talk_site") or entry.has("guide") or entry.has("duty") or entry.role == "Trader"
+		var covered: bool = traveling and (not interactive or not hud.visible) and _blocks_view(
+			camera.position, anchor, rig.position, rig.scale, not entry.body.visible
+		)
+		if entry.body.visible == covered:
+			entry.body.visible = not covered
+			entry.contact.visible = not covered
+		if covered and entry.has("cue"):
+			entry.cue.hide()
 
 
 func _follow_party(dt: float) -> void:

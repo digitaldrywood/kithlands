@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The courier in front of the camera
+
+At Starfall Hospice, pressing H then Z after the bell hunt put [a courier’s scroll](proofs/expedition-courier-nAEgFo7a/portrait624.webp) between the lens and the party. [The same frame](proofs/expedition-courier-nAEgFo7a/portrait627.webp) now shows the leader, Neri and the restored bells. Another resident’s hand remains at the right edge. Merchants and quest hosts stay available for interaction with the interface up.
+
+Replayed the same save in isolated headless Chrome, including payment and reload. Ran field_travel_camera_test.gd with TestMountFixture after purchasing the mount on an isolated server. Checked bystanders, interactions, orbit, changing leaders, riding, dismounting and touch. The old test still aimed at the mounted formation after companions moved. It now checks the orbit survives dismount and then aims at the companion’s new position. Headless Godot decoded 46 scenes. Native rendering remains pending.
+
 ## December 16 · What the hunters brought home
 
 [Four workshop comparisons](proofs/expedition-workshops-jfrqmDX8/README.md) show the first catch, honey cart, kiln delivery and ridge bells. Completed journal entries keep each host’s closing words. Existing saves use the original completion marks. TestHuntWorkshopAccess covers saves inside the new obstacles and a route back to each host.

@@ -48,6 +48,11 @@ func _run() -> void:
 	while game.state.mount.riding:
 		await process_frame
 	await create_timer(.45).timeout
+	_check(game.orbit == align, "Dismount changed orbit")
+	direction = ally.position - hero.position
+	align = Vector3(-4.4, 0., 11.65).signed_angle_to(direction.slide(Vector3.UP), Vector3.UP)
+	game.orbit = align
+	await create_timer(.3).timeout
 	_check(hero.rig.visible and hero.shadow.visible and not ally.rig.visible, "Blocked pedestrian")
 	game._select_member(next)
 	while int(game.state.leader) != next:
@@ -55,9 +60,36 @@ func _run() -> void:
 	await create_timer(.3).timeout
 	_check(ally.rig.visible and ally.shadow.visible, "New leader remained hidden")
 	_check(game.lens == .315 and game.orbit == align, "Changed manual camera controls")
+	_bystanders(game)
 	_touch_view(game)
 	print("Travel sightline checks complete")
 	quit(int(failed))
+
+
+func _bystanders(game) -> void:
+	var rig := Node3D.new()
+	var person := {"rig": rig, "body": Node3D.new(), "contact": Node3D.new(), "role": "Courier"}
+	rig.add_child(person.body)
+	rig.add_child(person.contact)
+	var anchor: Vector3 = game.camera.position + Vector3(1.386, -.82, -3.67)
+	rig.position = game.camera.position + Vector3(-.14, -1.64, -1.17)
+	rig.scale = Vector3(1.24, 1.25, 1.25)
+	game._clear_bystanders([person], anchor, true)
+	_check(rig.visible and not person.body.visible and not person.contact.visible, "Courier blocked portrait")
+	rig.position.x += 2.
+	game._clear_bystanders([person], anchor, true)
+	_check(person.body.visible and person.contact.visible, "Courier missing after crossing")
+	rig.position.x -= 2.
+	person.talk_site = "host"
+	game._clear_bystanders([person], anchor, true)
+	_check(person.body.visible, "Hid interactive host")
+	game.hud.hide()
+	game._clear_bystanders([person], anchor, true)
+	_check(not person.body.visible, "Host blocked photo mode")
+	game.hud.show()
+	game._clear_bystanders([person], anchor, false)
+	_check(person.body.visible and person.contact.visible, "Resident missing in combat")
+	rig.free()
 
 
 func _touch_view(game) -> void:
