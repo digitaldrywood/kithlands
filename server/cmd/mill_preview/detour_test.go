@@ -1472,6 +1472,23 @@ func TestLinkedStationRecovery(t *testing.T) {
 				if g.trail(d).mask != initial {
 					t.Fatal("lost signal", initial)
 				}
+				g.visitDetour(host)
+				card := g.detourCard()
+				row := g.frame(false).Quests[0]
+				if card == nil || len(card.Errand.Steps) != 3 || row.Ready != (initial == 7) {
+					t.Fatal("missing station report", initial, row)
+				}
+				for i, stop := range d.Detour.Stops[1:] {
+					label := d.Detour.DarkLabel
+					if initial&(1<<i) != 0 {
+						label = d.Detour.LitLabel
+					}
+					want := stop.Name + " · " + label
+					if card.Errand.Steps[i] != want || strings.Count(row.Description, want) != 1 {
+						t.Fatal("station state after reload", initial, want, card.Errand.Steps, row.Description)
+					}
+				}
+				g.detourHost = ""
 				visited := 0
 				for range 3 {
 					state := g.trail(d)

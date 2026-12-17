@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Vents and mirrors
+
+[Rook and Evre](proofs/expedition-signals-5JjeTbB7/2182.webp) and [Vara and Io](proofs/expedition-signals-5JjeTbB7/2183.webp) compare the journal with the host after the first switch and a reload in headless Chrome. Both show which stations are on and off. The optional hint still requires a conversation. TestLinkedStationRecovery compares the labels for all eight combinations in each region before solving from each save. The targeted detour suite passed.
+
 ## December 17 · Survey journals
 
 [Sol in landscape](proofs/expedition-survey-tWuqLNlG/sol-stage.webp) and [Kest in portrait](proofs/expedition-survey-tWuqLNlG/kest-stage.webp) each resumed a split visit in headless Chrome. Each strip shows the three sites, the seed choices after scrolling and the return entry after finishing the second site with F. The first pass left [Vael](proofs/expedition-survey-tWuqLNlG/sol.webp) and [Tal](proofs/expedition-survey-tWuqLNlG/kest.webp) above the viewport. The journal now resets the detail scroll when the quest or its stage changes.

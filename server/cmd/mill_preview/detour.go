@@ -235,6 +235,21 @@ func (f *fieldSession) brushReply(c *councilCard, action string) {
 	}
 }
 
+func (p *detourPlan) signals(mask, visible int, separator string) []string {
+	var lines []string
+	for i, stop := range p.Stops[1:] {
+		if visible&(1<<i) == 0 {
+			continue
+		}
+		state := p.DarkLabel
+		if mask&(1<<i) != 0 {
+			state = p.LitLabel
+		}
+		lines = append(lines, stop.Name+separator+state)
+	}
+	return lines
+}
+
 func (f *fieldSession) visitDetour(site fieldSite) {
 	if _, ok := f.detourOption(site); !ok || !f.near(site) || f.inBattle() {
 		return
@@ -288,18 +303,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 	case "links":
 		changed := p.Links[n-1]
 		f.Marks["lit:"+key] ^= changed
-		var signals []string
-		for i, stop := range p.Stops[1:] {
-			if changed&(1<<i) == 0 {
-				continue
-			}
-			state := p.DarkLabel
-			if f.Marks["lit:"+key]&(1<<i) != 0 {
-				state = p.LitLabel
-			}
-			signals = append(signals, stop.Name+" "+state)
-		}
-		line = strings.Join(signals, " · ")
+		line = strings.Join(p.signals(f.Marks["lit:"+key], changed, " "), " · ")
 	case "order":
 		if n != t.next {
 			f.Marks["order:"+key] = 0
@@ -554,14 +558,17 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Action = "use:" + dest
 		row.Ready = t.ready
 		if t.ready {
-			if flexible || p.Mode == "survey" {
+			if flexible || p.Mode == "survey" || p.Mode == "links" {
 				row.Description = p.Ready
 			}
 			row.TurnIn = p.Host
 			row.Label = "Return to " + p.Host
 		}
 	}
-	if t.active && (p.Mode == "links" || p.Mode == "survey" && t.ready || flexible) {
+	if p.Mode == "links" && t.active && !t.done {
+		row.Description = strings.Join(p.signals(t.mask, 7, " · "), "\n") + "\n" + row.Description
+	}
+	if t.active && (p.Mode == "survey" && t.ready || flexible) {
 		var names []string
 		for i, stop := range p.Stops[1:] {
 			if t.mask&(1<<i) != 0 {
@@ -571,10 +578,8 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		if len(names) > 0 {
 			if p.Bakery != nil {
 				row.Description = "Delivered to " + strings.Join(names, ", ") + "\n" + row.Description
-			} else if flexible || p.Mode == "survey" {
-				row.Description = "Completed · " + strings.Join(names, ", ") + "\n" + row.Description
 			} else {
-				row.Description += "  •  " + strings.Join(names, ", ")
+				row.Description = "Completed · " + strings.Join(names, ", ") + "\n" + row.Description
 			}
 		}
 	}
@@ -656,7 +661,9 @@ func (f *fieldSession) detourCard() *councilCard {
 	if t.status() == "offer" || t.status() == "ready" {
 		c.Errand.Choices = f.errandChoices(d)
 	}
-	if p.Mode == "ferry" || p.Mode == "gather" || p.Mode == "links" {
+	if p.Mode == "links" {
+		c.Errand.Steps = p.signals(t.mask, 7, " · ")
+	} else if p.Mode == "ferry" || p.Mode == "gather" {
 		for _, stop := range p.Stops[1:] {
 			c.Errand.Steps = append(c.Errand.Steps, stop.Name)
 		}
