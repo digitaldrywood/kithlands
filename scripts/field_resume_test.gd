@@ -16,6 +16,25 @@ func _initialize() -> void:
 	plan.switch = "preset"
 	assert(Frame.summary(member, true, 3).contains("Guard"))
 	assert(not Frame.summary(member, false, 3).contains("handoff"))
+	assert(Frame.post_status(member).is_empty())
+	member.x = 1.
+	member.z = 0.
+	member.post = {"x": 2., "z": 0.}
+	assert(Frame.post_status(member) == "To post")
+	assert(Frame.hint(member, false, 1, false, 3).contains("Moving to post"))
+	member.x = 2.
+	assert(Frame.post_status(member) == "Holding")
+	plan.detail = "Evade and heal"
+	var posted := Frame.hint(member, false, 1, true, 3)
+	assert(posted.contains("Follow to release") and posted.contains("Auto-dodge off"))
+	assert(not posted.contains("Evade and heal"))
+	plan.erase("detail")
+	assert(Frame.notice({"party": [{}, member], "leader": 0}, 1).contains("Holding position"))
+	assert(not Frame.summary(member, true, 3).contains("Holding position"))
+	member.hp = 0
+	assert(Frame.post_status(member).is_empty())
+	member.hp = 6
+	member.erase("post")
 	var bar := Rect2(81., 41., 114., 15.)
 	assert(Frame.aid_segment(bar, member) == Rect2())
 	member.max_hp = 24

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Reading a position order
+
+[Desktop takeover](proofs/expedition-post-YlfGhsaD/badges2332.webp), [Mira’s tooltip](proofs/expedition-post-YlfGhsaD/tip2332.webp) and [Rook walking to his post in portrait](proofs/expedition-post-YlfGhsaD/tablet2334.webp) on build 21311. Holding and To post take priority over the usual combat badge. The tooltip still shows the active profile and threat. It explains that the order stops automatic dodging and that Follow releases the hero.
+
+Headless Chrome repeated the Iron Steward takeover with the same disposable save and injected orders as 21309. The second test sent Rook to a new post and kept Mira stationary on an emulated touchscreen. Both states were inspected. Headless Godot ran scripts/field_resume_test.gd for movement, release instructions, takeover, incapacitation and profile details.
+
 ## December 17 · When the tank falls
 
 [Iron Steward takeover](proofs/expedition-survivor-0eOMRyjC/switch.webp) in headless Chrome on build 21309. The disposable save started Alden at one HP with no mana in the party. The test sent Hold orders for Rook and Mira through the command stream. When Alden fell, only Mira retained a post. After moving Rook with S and switching to Mira with F3, neither had a post. The Auto badges in these frames do not distinguish a posted companion.

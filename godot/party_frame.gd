@@ -6,6 +6,13 @@ var _serial := 0
 var _inspected := false
 
 
+static func post_status(member: Dictionary) -> String:
+	if not member.get("post") or member.hp <= 0:
+		return ""
+	var offset := Vector2(member.x - member.post.x, member.z - member.post.z)
+	return "Holding" if offset.length_squared() <= .01 else "To post"
+
+
 static func summary(member: Dictionary, leading: bool, party_size: int) -> String:
 	if member.hp <= 0:
 		return "Down   ·   Rest to recover"
@@ -27,6 +34,10 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 			status += "\nOn handoff   ·   " + resume
 		return status + aid
 	var lines := PackedStringArray()
+	var post := post_status(member)
+	var order := ""
+	if post:
+		order = ("Holding position" if post == "Holding" else "Moving to post") + "   ·   Auto-dodge off\n"
 	if mode == "auto":
 		lines.append("Auto   ·   " + active.capitalize())
 	elif mode in ["normal", "boss"]:
@@ -38,7 +49,7 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 	var reason: String = plan.get("reason", "")
 	if reason:
 		lines.append(reason)
-	return "   ·   ".join(lines) + aid
+	return order + "   ·   ".join(lines) + aid
 
 
 static func hint(
@@ -58,9 +69,10 @@ static func hint(
 		lines.append(details)
 	if not leading and member.hp > 0:
 		var plan: Dictionary = member.get("tactic", {})
-		if plan.get("detail", ""):
+		if not member.get("post") and plan.get("detail", ""):
 			lines.append(plan.detail)
-		lines.append("Party orders" if touch else "Party orders   [T]")
+		var orders := "Party orders" if touch else "Party orders   [T]"
+		lines.append(orders + ("   ·   Follow to release" if member.get("post") else ""))
 	return "\n".join(lines)
 
 
@@ -184,9 +196,14 @@ func badge(hud, member: Dictionary, leading: bool) -> void:
 		title = "Normal"
 	else:
 		title = "Preset" if int(plan.get("mode", 0)) > 0 else "Manual"
+	var post := "" if leading else post_status(member)
+	if post:
+		fill = Color("153836")
 	var rect := Rect2(position + Vector2(185, 26), Vector2(53, 32))
 	hud._box(rect, color, fill, 4)
-	if not leading and member.hp > 0 and auto and active == "boss":
+	if post:
+		hud._text(rect, post, 12, Color("94f0da"))
+	elif not leading and member.hp > 0 and auto and active == "boss":
 		hud._text(Rect2(rect.position, Vector2(53, 15)), "Auto", 11, hud.LIGHT)
 		hud._text(Rect2(rect.position + Vector2(0, 14), Vector2(53, 17)), title, 13, color)
 	else:

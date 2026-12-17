@@ -698,6 +698,7 @@ Include:
 - [x] [Show the remaining stun time after an interrupt](EXPEDITION_PROGRESS.md#december-17--enemy-stun-countdown) and restore the targeting alert on recovery.
 - [x] Meaningful movement during combat
 - [x] Check [overlapping attacks with different deadlines](EXPEDITION_PROGRESS.md#december-17--staggered-attacks) at full movement speed and while casting.
+- [x] Show [companion movement orders](proofs/expedition-post-YlfGhsaD/tablet2334.webp) in the party frames and explain when dodging is suspended.
 - [x] Clear a new leader’s old post [after a death](proofs/expedition-survivor-0eOMRyjC/switch.webp) and use current movement input on a switch.
 - [x] Hold safe positions when [switching heroes](proofs/expedition-handoff-jqFm9RbN/positions.webp) during combat. Respond to pursuit, retreat, hazards and flankers.
 - [x] Keep ranged allies outside melee when the tank [sidesteps](EXPEDITION_PROGRESS.md#december-16--strafing-under-pressure). Hold flanks on reversals and recall the front line during a retreat.
