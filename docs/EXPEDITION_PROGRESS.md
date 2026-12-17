@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Returning to the Amber Court
+
+[Second seed and graveyard rematches](proofs/expedition-wildfire-9KGReY4T/README.md#recovery-after-defeat) covered 216 fights on seed 9107 followed by both recovery choices for each of the six defeated parties. The campaign driver now counts entry into the fallen state once and the Court test enables the same graveyard rules as live adventures. Twelve rematches passed without a knockdown. The archive check on 8cb0114e resumed 856 historical saves and checked 57 fixed quest levels.
+
 ## December 17 · Vesper’s second phase
 
 [Wildfire trials](proofs/expedition-wildfire-9KGReY4T/README.md) on seed 7331 tested eight player and healer policies with each of the 27 default trios. Adding three impact power to the 2.6 second Wildfire warning lowered median minimum health from 32% to 20% for the basic attack driver using default automatic companions. All 27 still won. The regular, slower, Guard and Daze groups each won without knockdowns. Six extra power wiped five default groups, all with Oren, so the encounter uses three. Starter damage, enemy levels and the ordinary strike remain unchanged. The no-counter policy continues using other skills and counts opportunities skipped by the player.

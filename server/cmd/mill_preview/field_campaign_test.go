@@ -147,7 +147,8 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	// A lethal area hit can restore the whole company in this same frame.
 	// Count every previously living member once on that transition.
-	wiped := c.v.Combat && !v.Combat && v.Message == "Defeated • Recovered at camp."
+	fallen := v.Afterlife != nil && v.Afterlife.Stage == "fallen" && (c.v.Afterlife == nil || c.v.Afterlife.Stage != "fallen")
+	wiped := fallen || (c.v.Combat && !v.Combat && v.Message == "Defeated • Recovered at camp.")
 	if wiped {
 		c.wipes++
 		c.t.Logf("WIPE encounter=%d elapsed=%.1fs location=%v objective=%q target=%q", c.encounters, c.f.Elapsed, before, c.v.Objective, c.v.Target)

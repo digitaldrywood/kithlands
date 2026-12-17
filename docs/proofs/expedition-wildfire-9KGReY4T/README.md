@@ -4,6 +4,18 @@ During the second phase, Vesper marks a wide circle for 2.6 seconds. Leave the a
 
 [Wildfire warning](briar_fire-warning.jpg) and [release](briar_fire-crest.jpg) show the same circle in the browser. The live test matched the centre, radius and effect of all three casts. A separate party interrupted the first cast, [defeated Vesper](result.jpg) and received the objective to return to Old Tor. Reproduce with `node client/e2e/expedition-party-battle.mjs 21092 --court --briar` and `node client/e2e/expedition-party-battle.mjs 21092 --court --counter` against the same build.
 
+## Recovery after defeat
+
+On seed 9107, 216 fights covered the same eight policies across 27 parties. With basic attacks and default healing, 27 parties won with eight individual knockdowns and median minimum health of 20%. Healing at 90% gave 27 wins and six knockdowns. Waiting until 60% gave 21 wins and 25 knockdowns. The other five policies each won all 27 fights without a knockdown.
+
+The first comparison used the simulator’s camp return. We repeated the six losses with the live graveyard rules. Alden and Sol each lost with Oren paired with either Kest or Rook. Brin lost with Mira paired with either Kest or Rook. Each test saved the fallen party and loaded that same save separately for each choice, checking the lineup and all recorded damage entries. All six reclaimed their bodies with protection and all six revived at the graveyard with weakness. With active skill use and the tank back in control, all 12 rematches ended in victory without a knockdown. Time from defeat through victory was 19.9–22.6 simulated seconds for the spirit run and 26.2–28.9 for revival.
+
+Run from server/cmd/mill_preview to repeat the losing setups. The test retries each defeat via both choices.
+
+```sh
+KITHLANDS_COURT_MATRIX=1 KITHLANDS_COURT_SEED=9107 go test . -run '^TestCourtPressure$/^((sol|alden)-(kest|rook)-oren|brin-(kest|rook)-mira)$/^basic-late$' -v -count=1 -timeout=25m
+```
+
 ## Comparing the same parties
 
 Each of the 27 default trios earned its equipment and reached the Amber Court on seed 7331. The test reloads that party’s checkpoint for each policy and checks HP, positions, clock and mana. It includes the walk through the arch. Different teams arrive with different resources. The comparison uses each team as its own control.

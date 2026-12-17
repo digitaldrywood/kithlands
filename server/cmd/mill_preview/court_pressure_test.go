@@ -2,6 +2,8 @@ package main
 
 import (
 	"os"
+	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -77,6 +79,7 @@ func compareCourt(t *testing.T, team [3]string, seed int64) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			run.graveyards = true
 			q := &pilgrimage{campaign: &campaign{
 				t: t, f: run, v: run.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100,
 				skipCounters: mode == "no-counter", relaxedParty: mode == "relaxed", companionsOnly: strings.HasPrefix(mode, "basic"),
@@ -113,6 +116,60 @@ func compareCourt(t *testing.T, team [3]string, seed int64) {
 			if q.combat == 0 || (!won && q.wipes == 0) || (mode == "regular" && !won) {
 				q.fail("unresolved Vesper fight or regular driver loss")
 			}
+			if !won {
+				q.retryCourt()
+			}
+		})
+	}
+}
+
+func (p *pilgrimage) retryCourt() {
+	if p.v.Afterlife == nil || p.v.Afterlife.Stage != "fallen" || len(p.v.Afterlife.Hits) == 0 || p.wipes != 1 {
+		p.fail("missing graveyard choice or damage history")
+	}
+	path := filepath.Join(p.t.TempDir(), "fallen.json")
+	if err := p.f.save(path); err != nil {
+		p.t.Fatal(err)
+	}
+	for _, choice := range []string{"release", "revive"} {
+		p.t.Run(choice, func(t *testing.T) {
+			g := testGame(t)
+			g.chooseFounder = true
+			f, err := g.newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.graveyards = true
+			r := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}}
+			if a := r.v.Afterlife; a == nil || a.Stage != "fallen" || !slices.Equal(a.Hits, p.v.Afterlife.Hits) || f.Lineup != p.f.Lineup {
+				r.fail("lost defeat on reload")
+			}
+			r.tick("recovery:" + choice)
+			if choice == "release" {
+				if a := r.v.Afterlife; a == nil || a.Stage != "spirit" {
+					r.fail("missing spirit")
+				}
+				r.tick("recovery:walk")
+				for range 300 {
+					if r.v.Afterlife == nil || r.v.Afterlife.CanReclaim {
+						break
+					}
+					r.tick("")
+				}
+				r.tick("recovery:reclaim")
+				if r.v.Afterlife != nil || f.ReturningGrace <= 0 {
+					r.fail("could not reclaim at Vesper")
+				}
+			} else if a := r.v.Afterlife; a == nil || a.Stage != "weak" || a.Remaining <= 0 {
+				r.fail("missing graveyard weakness")
+			}
+			leader := tank
+			r.input(fieldCommand{Leader: &leader})
+			r.fightVesper()
+			if f.Marks["kill:warden_hound"] != 1 || r.wipes != 0 {
+				r.fail("Vesper rematch failed")
+			}
+			t.Logf("REMATCH choice=%s downs=%d elapsed=%.1f", choice, r.downs, f.Elapsed-p.f.Elapsed)
 		})
 	}
 }
