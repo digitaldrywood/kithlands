@@ -76,6 +76,10 @@ var _tail: Array[Node3D] = []
 var _tendrils: Array[Node3D] = []
 var _previous_position := Vector3.ZERO
 var _grip := false
+var _braking := -1.
+var _moving := false
+var _recovering := 0.
+var _step_time := 0.
 var _curvature := 0.
 var _bearing := 0.
 var _bend := 0.
@@ -96,6 +100,11 @@ class Leg:
 	var twist := 0.
 	var yaw := 0.
 	var start: float
+	var stop_from := Vector3.ZERO
+	var stop_yaw := 0.
+	var stop_delay := 0.
+	var stop_toe := 0.
+	var toe := 0.
 	var fore: bool
 	var limb_scale := 1.
 	var leading := false
@@ -120,6 +129,23 @@ class Leg:
 		b = foot.position.length()
 		upper = atan2(-shin.position.z, -shin.position.y)
 		lower = atan2(-foot.position.z, -foot.position.y)
+
+	func prepare_stop(first: bool) -> void:
+		stop_from = contact
+		stop_yaw = yaw
+		stop_toe = toe
+		stop_delay = 0. if first else .15 * (1. - smoothstep(.005, .09, contact.y))
+		planted = false
+		twist = 0.
+		correction = Vector3.ZERO
+
+	func _settle(elapsed: float, home: Vector3) -> Vector3:
+		var u := clampf((elapsed - stop_delay) / .19, 0., 1.)
+		var blend := smoothstep(0., 1., u)
+		var rise := sin(PI * u) * smoothstep(.0, .18, stop_from.distance_to(home)) * (1. - smoothstep(.02, .14, stop_from.y))
+		yaw = stop_yaw * (1. - blend)
+		toe = stop_toe * (1. - blend) + .26 * rise
+		return stop_from.lerp(home, blend) + Vector3.UP * .105 * limb_scale * rise
 
 	func _plant(mount: Node3D, point: Vector3, recovery: float, reach: float) -> Vector3:
 		if not mount._grip:
@@ -181,7 +207,19 @@ class Leg:
 			goal = goal.lerp(rest + target, blend)
 			flex *= 1. - blend
 		var sole := Vector3(0., -rest.y, .063)
-		contact = _plant(mount, goal + sole, recovery, reach)
+		var last_contact := contact
+		var last_toe := toe
+		var last_yaw := yaw
+		if mount._braking >= 0.:
+			contact = _settle(mount._braking, rest + sole)
+		else:
+			contact = _plant(mount, goal + sole, recovery, reach)
+			toe = (1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y)
+		if mount._recovering > 0.:
+			var dt: float = mount._step_time
+			contact = last_contact.move_toward(contact, 9. * dt)
+			toe = move_toward(last_toe, toe, 15. * dt)
+			yaw = move_toward(last_yaw, yaw, 10. * dt)
 		goal = contact - sole
 		var tilt := Basis.IDENTITY
 		if mount.ground:
@@ -229,7 +267,6 @@ class Leg:
 		var plane := Basis(Vector3.BACK, roll)
 		thigh.basis = Basis(Vector3.RIGHT, -swivel) * body.basis.transposed() * plane * Basis(Vector3.RIGHT, angle - upper)
 		shin.rotation.x = calf - lower - (angle - upper)
-		var toe := (1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y)
 		foot.basis = Basis(Vector3.RIGHT, lower - calf) * plane.transposed() * tilt * Basis(Vector3.RIGHT, toe)
 
 
@@ -308,6 +345,28 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_time += dt
 	var distance := Vector2(travel.x, travel.z).length()
 	var speed := distance / maxf(dt, .001)
+	_step_time = dt
+	_recovering = maxf(0., _recovering - dt)
+	if leap or distance > .95 or speed <= .06:
+		_recovering = 0.
+	elif _braking >= 0. or (_moving and _direction.dot(travel) < .5 * distance):
+		_recovering = .21
+	if leap or speed > .06:
+		_braking = -1.
+	elif _moving and _weight > .05:
+		_braking = 0.
+		for i in 2:
+			var left := _legs[i]
+			var right := _legs[i + 2]
+			var left_first := left.contact.y > right.contact.y or (left.contact.y == right.contact.y and left.fore)
+			left.prepare_stop(left_first)
+			right.prepare_stop(not left_first)
+	if _braking >= 0.:
+		_braking += dt
+		if _braking > .36:
+			_weight = 0.
+			_braking = -1.
+	_moving = not leap and speed > .06
 	var facing := global_rotation.y
 	var turn := angle_difference(_bearing, facing) / maxf(dt, .001) if dt > 0. else 0.
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
@@ -337,8 +396,9 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var breath := .005 * sin(2.1 * _time) * (1. - gait)
 	var bounce := gait * (1. - .42 * lateral)
 	var rise: float = bounce * (_gait.rise * cos(beat + _gait.phase) - _gait.drop)
-	_barrel.position.y = _back.y + breath + rise + lift
-	_barrel.rotation.x = .066 * sin(beat - 1.) * bounce + (leap.pitch if leap else 0.)
+	var brace := sin(PI * clampf(_braking / .31, 0., 1.)) * _pace
+	_barrel.position.y = _back.y + breath + rise + lift - .053 * brace
+	_barrel.rotation.x = .066 * sin(beat - 1.) * bounce + .055 * brace * _direction.z + (leap.pitch if leap else 0.)
 	seat = _barrel.transform * _saddle.transform
 	_pace = lerpf(_pace, smoothstep(1.5, 6.2, speed), 1. - exp(-dt * 6.))
 	var flex: float = .36 * _gait.rise * sin(beat + _gait.phase - .48) * gait

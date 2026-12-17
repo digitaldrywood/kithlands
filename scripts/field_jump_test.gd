@@ -155,6 +155,9 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	for rate in [30, 60, 120]:
 		_balance(actor, model, rate)
 	_mount_grade(actor, model, profile.style, soles)
+	for rate in [30, 60, 120]:
+		_braking(actor, model, rate, soles)
+		_restart(actor, model, rate, soles)
 	actor.set_mount("")
 	actor._process(.016)
 	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
@@ -244,6 +247,80 @@ func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary
 	saddle.basis = Basis.IDENTITY
 	actor.ground = null
 	saddle.ground = null
+
+
+func _restart(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:
+	var dt := 1. / rate
+	var saddle = actor.mount
+	var start := actor.transform
+	var peak := 0.
+	var angular := 0.
+	for pause in [0., .035, .115, .215]:
+		for axis in [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]:
+			for tick in rate / 2:
+				var travel := Vector3.BACK * 6.67 * dt
+				actor.position += actor.basis * travel
+				saddle.advance(dt, travel)
+			for tick in roundi(pause * rate):
+				saddle.advance(dt, Vector3.ZERO)
+			for tick in ceili(.24 * rate):
+				var before := []
+				for leg in saddle._legs:
+					before.append(leg.foot.global_transform)
+				var travel: Vector3 = axis * (3.4 if axis.z < 0. else 6.67) * dt
+				actor.position += actor.basis * travel
+				saddle.advance(dt, travel)
+				for i in 4:
+					var leg = saddle._legs[i]
+					var foot: Transform3D = leg.foot.global_transform
+					var last: Transform3D = before[i]
+					peak = maxf(peak, (foot * soles[leg]).distance_to(last * soles[leg]) / dt)
+					angular = maxf(angular, foot.basis.get_rotation_quaternion().angle_to(last.basis.get_rotation_quaternion()) / dt)
+	actor.transform = start
+	var label := "%s %d Hz restart peak %.2f m/s, turn %.2f rad/s" % [model, rate, peak, angular]
+	print(label)
+	check(peak < 21. and angular < 40., label)
+
+
+func _braking(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:
+	var dt := 1. / rate
+	var saddle = actor.mount
+	var start := actor.transform
+	var slide := 0.
+	var peak := 0.
+	var settled := 0.
+	var supports := 0
+	for axis in [Vector3.BACK, Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]:
+		var travel: Vector3 = axis * (3.4 if axis.z < 0. else 6.67) * dt
+		for phase in [.09, .27, .51, .86]:
+			saddle._cycle = phase
+			for tick in rate / 2:
+				actor.position += actor.basis * travel
+				saddle.advance(dt, travel)
+			var last := {}
+			for leg in saddle._legs:
+				last[leg] = leg.foot.to_global(soles[leg])
+			for tick in ceili(.55 * rate):
+				saddle.advance(dt, Vector3.ZERO)
+				var down := 0
+				for leg in saddle._legs:
+					var foot: Vector3 = leg.foot.to_global(soles[leg])
+					var previous: Vector3 = last[leg]
+					peak = maxf(peak, foot.distance_to(previous) / dt)
+					if absf(foot.y - actor.position.y) < .0001:
+						down += 1
+						if absf(previous.y - actor.position.y) < .0001:
+							slide = maxf(slide, foot.distance_to(previous) / dt)
+					last[leg] = foot
+				if down >= 2:
+					supports += 1
+			for leg in saddle._legs:
+				settled = maxf(settled, saddle.to_local(last[leg]).distance_to(leg.rest + soles[leg]))
+			check(saddle.rider_balance.length() < .01, model + " rider still leaning after halt")
+	actor.transform = start
+	var label := "%s %d Hz stop slide %.4f m/s, peak %.2f m/s, rest %.4f m" % [model, rate, slide, peak, settled]
+	print(label)
+	check(slide < .08 and peak < 9. and settled < .002 and supports > 3 * rate, label)
 
 
 func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void:

@@ -241,6 +241,20 @@ try {
       await page.keyboard.up("w");
     }
   }
+  if (process.argv.includes("--brake")) {
+    await page.keyboard.down("w");
+    await page.waitForTimeout(520);
+    await page.keyboard.up("w");
+    await shot("braking", 115);
+    await rideKeys("restart", ["s"]);
+    await shot("halt", 650);
+    const stopped = await frame((f) => f.mount.riding);
+    const at = stopped.party[stopped.leader];
+    await page.waitForTimeout(350);
+    const idle = await frame((f) => f.mount.riding);
+    const last = idle.party[idle.leader];
+    assert(Math.hypot(last.x - at.x, last.z - at.z) < 0.01);
+  }
   await toggle();
   await frame((f) => !f.mount.riding);
   await shot("dismounted");

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Mounts settling at a halt
+
+[Stopping the bay](proofs/expedition-braking-qxAIRVau/README.md) keeps a supporting foot planted while its partner lands. Across 432 level ground stops the largest planted slide fell from 29.0786 to 0.0195 m/s. Restart tests covered immediate reversals and interrupted stops. The headless Godot movement suite, 46 packed scenes and Chrome riding flow passed. Sloping stops and sideways landings remain open.
+
 ## December 16 · Clean asset imports
 
 Godot 4.7.2 crashed during two clean headless imports at KithlandsSymbols.ttf. The second log reported two worker threads calling scene tree notifications. The project now disables [parallel editor imports](https://docs.godotengine.org/en/stable/classes/class_projectsettings.html#class-projectsettings-property-editor-import-use-multiple-threads). A fresh browser build and two additional independent empty-cache imports passed without warnings or errors. Runtime worker settings are unchanged. The engine fault has not been isolated further.
