@@ -326,11 +326,9 @@ func update_state(data: Dictionary) -> void:
 	heading = expedition.get("name", "")
 	if not heading:
 		heading = story.get("name", _dungeon(center) if center.x > 150 else "Kingfisher Vale")
-	for area in world.areas:
-		var d := (world_point(area) - center).abs()
-		if area.name and d.x <= area.w * 0.5 and d.y <= area.d * 0.5:
-			heading = area.name
-			break
+	var district := preload("res://wayfinder.gd").area_name(world.areas, center)
+	if district:
+		heading = district
 	if data.get("available") is Array:
 		for site in world.sites:
 			if site.kind != "chest":

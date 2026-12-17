@@ -20,6 +20,9 @@ func follow(hud) -> void:
 		if order.begins_with("talk:") or order.begins_with("use:"):
 			hud.ordered.emit(order)
 			return
+		if order.begins_with("journal:"):
+			hud.journal.emit()
+			return
 		hud.show_map.emit()
 		if hud.info.get("first_steps"):
 			hud.ordered.emit("guide:seen")
@@ -45,6 +48,11 @@ func refresh(hud, y: float) -> void:
 	var command: String = quest.get("action", "")
 	var destination: String = command.substr(4) if command.begins_with("use:") else quest.get("next_site", "")
 	var site: Dictionary = quest.get("trophy_site", hud.sites.get(destination, {}))
+	if site.get("resource") and site.get("search_area"):
+		order = "journal:" + quest.id
+		caption = "Search %s  ›" % site.search_area
+		hud._place(self, 17, y, 276, 54, caption)
+		return
 	if not site or site.get("resource"):
 		hide()
 		return

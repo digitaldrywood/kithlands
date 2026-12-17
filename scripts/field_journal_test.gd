@@ -4,6 +4,7 @@ const Journal := preload("res://field_journal.gd")
 
 
 class Tracker:
+	signal journal
 	signal show_map
 	signal ordered(id: String)
 
@@ -17,6 +18,7 @@ class Tracker:
 
 
 class Page:
+	var search_areas := {}
 	var route_id := ""
 	var state := {}
 	var action := ""
@@ -130,6 +132,33 @@ func _check_tracking() -> void:
 		assert(page.action == "talk:one")
 
 
+func _check_search_area() -> void:
+	var areas := [{"name": "Barley Lane", "x": -32, "z": -17, "w": 10, "d": 18}]
+	var wayfinder := preload("res://wayfinder.gd")
+	assert(wayfinder.area_name(areas, Vector2(-27, -17)) == "Barley Lane")
+	assert(wayfinder.area_name(areas, Vector2(-26, -17)) == "")
+	var hud := Tracker.new()
+	var events := []
+	hud.journal.connect(func(): events.append("journal"))
+	hud.show_map.connect(func(): events.append("map"))
+	hud.sites.inn.merge({"resource": true, "search_area": "Barley Lane"})
+	var route := preload("res://quest_route.gd").new()
+	route.refresh(hud, 10)
+	assert(route.caption == "Search Barley Lane  ›")
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["journal"])
+	route.free()
+	var page := Page.new()
+	page.state = {"quests": [hud.tracked]}
+	page.search_areas = {"inn": "Barley Lane"}
+	Journal.objective_action(page, hud.tracked)
+	assert(page.action == "")
+	page.state.nearby = [{"id": "inn", "label": "Inspect"}]
+	Journal.objective_action(page, hud.tracked)
+	assert(page.action == "use:inn")
+
+
 func _check_local_errands() -> void:
 	var route := preload("res://quest_route.gd").new()
 	var hud := Tracker.new()
@@ -241,6 +270,7 @@ func _initialize() -> void:
 	_check_offers()
 	_check_optional_tasks()
 	_check_tracking()
+	_check_search_area()
 	_check_local_errands()
 	assert(Journal.ranked_name({"level": 3, "name": "Ford"}) == "Lv 3  ·  Ford")
 	assert(Journal.ranked_name({"name": "Field guide"}) == "Field guide")

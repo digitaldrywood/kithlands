@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Search districts
+
+[Water on credit at Sunspool Farm](proofs/expedition-search-14U3h0m2/field.webp) shows the pinned objective and journal opened with the mouse. The clue uses the same area boundaries as the compass. No resource bearing or map marker is added. [At Barley Lane](proofs/expedition-search-14U3h0m2/inspect.webp), tapping the objective and the investigation on a portrait viewport revealed the finding and changed the route to Tess. The patch was depleted in the disposable save. Headless Chrome, Web export and the Godot atlas, journal and bag comparison tests passed.
+
 ## December 17 · Vents and mirrors
 
 [Rook and Evre](proofs/expedition-signals-5JjeTbB7/2182.webp) and [Vara and Io](proofs/expedition-signals-5JjeTbB7/2183.webp) compare the journal with the host after the first switch and a reload in headless Chrome. Both show which stations are on and off. The optional hint still requires a conversation. TestLinkedStationRecovery compares the labels for all eight combinations in each region before solving from each save. The targeted detour suite passed.

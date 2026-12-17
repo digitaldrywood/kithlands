@@ -169,6 +169,7 @@ it complete.
 - [x] Compare [trial and combat bonuses](EXPEDITION_PROGRESS.md#december-17--planning-a-guardian-encounter) before confirming a guardian approach. Verify dismissal, switching, the trial instructions and a single material bonus at contract turn-in in every homeland.
 - [x] Let players [locate an unanswered decision from the journal](EXPEDITION_PROGRESS.md#december-17--finding-a-decision-on-the-map) while preserving the active objective and fog. Keep the selected contract bonus alongside later pledge evidence.
 - [x] Keep [all three Night Watch follow-ups](EXPEDITION_PROGRESS.md#december-17--three-roads-after-the-night-watch) available from the completed journal page. Check level ordering, mouse and touch without travel or acceptance.
+- [x] Give [resource investigations](EXPEDITION_PROGRESS.md#december-17--search-districts) a district clue without exposing exact nodes or offering a blank map.
 - [x] Report all three [vent and mirror states](EXPEDITION_PROGRESS.md#december-17--vents-and-mirrors) across reloads without giving away the solution.
 - [x] Track [individual survey sites](EXPEDITION_PROGRESS.md#december-17--survey-journals) and surface the turn-in contact after scrolling through seed choices.
 - [x] Show [the spared refuge and seed](EXPEDITION_PROGRESS.md#december-17--the-last-survey-choice) before committing to the second site, including after split visits and reloads.

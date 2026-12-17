@@ -795,6 +795,8 @@ func prepare_world(data: Dictionary) -> void:
 	world = data
 	for site in data.sites:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
+		if site.resource:
+			site.search_area = preload("res://wayfinder.gd").area_name(data.areas, Vector2(site.x, site.z))
 	atlas.world = data
 	region = load("res://region.gd").new()
 	add_child(region)

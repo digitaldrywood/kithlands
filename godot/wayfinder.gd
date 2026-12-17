@@ -18,6 +18,14 @@ var allies: Array[Dictionary] = []
 const ROLE_MARKS := {"Tank": "defender", "Healer": "mender", "DPS": "striker"}
 
 
+static func area_name(areas: Array, point: Vector2) -> String:
+	for area in areas:
+		var delta := (Vector2(area.x, area.z) - point).abs()
+		if area.name and delta.x <= area.w * 0.5 and delta.y <= area.d * 0.5:
+			return area.name
+	return ""
+
+
 func resource(site: Dictionary) -> bool:
 	return site.get("resource", false) or site.kind in ["mine", "fish", "gather", "herbs", "plant"]
 

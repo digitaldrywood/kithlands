@@ -44,6 +44,7 @@ var notebook := Exchange.new()
 var trails := preload("res://field_waysides.gd").new()
 var site_names: Dictionary = {}
 var journal_sites := {}
+var search_areas := {}
 var route_id := ""
 var page := "bag"
 var category := 0
@@ -752,7 +753,9 @@ func refresh(data: Dictionary) -> void:
 		notebook.gear = data.world.get("recipe_gear", {})
 		for site in data.world.sites:
 			site_names[site.id] = site.name
-			if not site.get("resource", false):
+			if site.get("resource", false):
+				search_areas[site.id] = site.get("search_area", "")
+			else:
 				journal_sites[site.id] = Vector2(site.x, site.z)
 	if visible:
 		# An equip can remove the selected piece from Better, Packs or Worn.

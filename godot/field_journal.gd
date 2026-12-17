@@ -313,6 +313,10 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			var hint := level_warning(level, hero)
 			if hint:
 				lines.append("[color=#%s]%s[/color]" % [level_color(level, hero).to_html(false), hint])
+		if e.get("action", "").begins_with("use:"):
+			var district: String = book.search_areas.get(e.action.trim_prefix("use:"), "")
+			if district:
+				lines.append("[color=#f3ce87]Search   %s[/color]" % district)
 		_objective(e, lines, book._quest_prize(e.prize) if e.get("prize") else "")
 		if e.get("action") == "story:resume":
 			book._action(e.action, e.label, not book.state.get("combat", false))
@@ -361,7 +365,10 @@ static func objective_action(book, entry: Dictionary) -> void:
 	if not entry.action.begins_with("use:"):
 		book._action(entry.action, entry.label)
 		return
-	var option := nearby(book.state, entry.action.trim_prefix("use:"))
+	var destination: String = entry.action.trim_prefix("use:")
+	var option := nearby(book.state, destination)
+	if book.search_areas.has(destination) and (not option or option.get("missing_trade")):
+		return
 	if option:
 		book._action(entry.action, option.label)
 		return
