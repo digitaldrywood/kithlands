@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The patrol I already defeated
+
+[Glasshouse Hollow and Ashfall Orchard](proofs/expedition-early-Vj4DgynT/README.md) now show the local creature’s name and time until it returns when the player has already defeated it. The wait drops to at most nine seconds when the step becomes active, including on an older save. The journal keeps the task. A fresh kill gives credit, retains the XP and loot notice and respects hidden tracking. Seven starter objects now say Inspect while Elin and the court informant keep Talk to.
+
+TestEarlyStoryPatrol failed in all nine homelands on b0f9524d, first on the timer and then on lost reward notices. The corrected build passed that test plus 14 other targeted Go tests, including TestOriginsAsFirstUnlock, go vet, make balance-sim, field_sign_test.gd and the 46-scene check. Inspected the Fenn and Rook flows in headless Chrome on separate saves. Native visuals remain pending.
+
 ## December 16 · What happened along the patrol route?
 
 [All 27 starter sites](proofs/expedition-patrols-PPtVjMuH/README.md) now show parts of the local story in place of the sun and tide discs. The first pass put reeds and lily pads directly on top of Oren’s boardwalk. The second pass gives them shallow wooden tubs. The regular export grew by 23,211 compressed pack bytes since the camera fix, including the new surface lighting.

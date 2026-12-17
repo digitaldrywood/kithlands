@@ -250,7 +250,10 @@ func present(
 	pixel_size = minf(.007, world_height * .025 / font_size)
 	var mark := Rect2()
 	if errand:
-		caption = ("Tap to talk to " if touch else "Talk to ") + errand.speaker
+		if site.kind == "story" and site.get("prop") != "npc":
+			caption = ("Tap to inspect " if touch else "Inspect ") + errand.speaker
+		else:
+			caption = ("Tap to talk to " if touch else "Talk to ") + errand.speaker
 		pixel_size = px * (22. if touch else 18.) / font_size
 		if errand.get("local"):
 			if not quest_mark:

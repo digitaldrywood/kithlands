@@ -334,6 +334,12 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 		text = d.Steps[step-1][2]
 	}
 	frame.Story = storyCard{Level: 1, ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
+	if f.earlyStoryPatrol(d, step) {
+		if wait := f.patrolReturn(d.stepID(step)); wait != "" {
+			frame.Story.Description += " " + frame.Story.Objective
+			frame.Story.Objective = wait
+		}
+	}
 	frame.Story.Offer = step == 0
 	frame.Story.Instructor = "use:" + d.stepID(-2)
 	frame.Story.Lesson = f.lesson(d.ID).Name
@@ -489,14 +495,40 @@ func (f *fieldSession) originRewardXP() int {
 	return questRewardXP(f.level(), 1, originBaseXP)
 }
 
+func (f *fieldSession) earlyStoryPatrol(d storyDef, step int) bool {
+	if step < 1 || step >= councilVisit || step >= len(d.Steps) {
+		return false
+	}
+	_, combat := f.rules.Foes[d.Steps[step][0]]
+	return combat
+}
+
+func (f *fieldSession) resumeStoryPatrol(d storyDef) {
+	step := f.Chapters[d.ID]
+	if !f.earlyStoryPatrol(d, step) {
+		return
+	}
+	id := d.stepID(step)
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID == id && e.HP == 0 {
+			e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
+			return
+		}
+	}
+}
+
 func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	if i == 0 {
 		f.FirstSteps = false
 	}
 	pays := i+1 == len(d.Steps) && f.earnsOriginReward(d.ID)
 	f.Chapters[d.ID] = i + 1
+	f.resumeStoryPatrol(d)
 	f.dirty = true
-	f.Progress.Message = d.Steps[i][2]
+	if !kill || !f.earlyStoryPatrol(d, i) {
+		f.Progress.Message = d.Steps[i][2]
+	}
 	// Early solo sites complete immediately or at the end of a trial.
 	// Later chapters already issue their own council and work cues.
 	if !kill && i < councilVisit {
@@ -523,7 +555,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		if reward != "" {
 			f.Progress.Message += " • " + reward
 		}
-	} else if kill {
+	} else if kill && !f.HideObjective {
 		f.Progress.Message += "  •  " + d.Steps[i+1][1]
 	}
 }

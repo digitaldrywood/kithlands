@@ -254,6 +254,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		}
 		saved.Foes = f.Foes
 		f.expedition = saved
+		f.resumeStoryPatrol(f.story(f.soloID()))
 		f.restoreQuestGuardians()
 		f.preserveLegacyOrders()
 		if err = f.restoreArmor(); err != nil {

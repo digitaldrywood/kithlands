@@ -64,6 +64,16 @@ func _run() -> void:
 	errand.status = "ready"
 	marker.present(camera, site, "", false, [], Rect2(), errand)
 	assert(marker.text == "?  Talk to Kit" and marker.modulate != active_color)
+	var opening := {"kind": "story", "prop": "treasure", "x": 0., "z": 0., "name": "Vials"}
+	var offer := {"speaker": opening.name, "status": "offer", "local": true}
+	marker.present(camera, opening, "", false, [], Rect2(), offer)
+	assert(marker.text == "Inspect Vials")
+	marker.present(camera, opening, "", true, [], Rect2(), offer)
+	assert(marker.text == "Tap to inspect Vials")
+	opening.prop = "npc"
+	offer.speaker = "Elin"
+	marker.present(camera, opening, "", false, [], Rect2(), offer)
+	assert(marker.text == "Talk to Elin")
 	var instructor := Label3D.new()
 	root.add_child(instructor)
 	instructor.font_size = 32

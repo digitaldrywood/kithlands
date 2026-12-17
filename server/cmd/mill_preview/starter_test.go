@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -42,6 +43,85 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 	}
 	t.Fatalf("stuck in %s step %d by %v destination %v, %s, party HP %v", d.ID, step, f.anchor(), s.point, f.Progress.Message, f.Progress.HP)
 }
+func TestEarlyStoryPatrol(t *testing.T) {
+	for _, story := range fresh(t).storyDefs {
+		t.Run(story.ID, func(t *testing.T) {
+			f := fresh(t)
+			pulse(f, fieldCommand{Action: "story:" + story.ID})
+			for _, step := range []int{1, 3} {
+				id := story.stepID(step)
+				index := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == id })
+				if index < 0 || f.foe(id) == nil {
+					t.Fatal("missing patrol", id)
+				}
+				e := &f.Foes[index]
+				f.hit(e, 0, e.MaxHP*10, "link")
+				delay := e.Respawn
+				if f.Chapters[story.ID] != step-1 || delay <= f.rules.PatrolRelief || e.LootID == "" {
+					t.Fatal("early kill should leave ordinary loot and no story credit", id, e)
+				}
+				loot, xp := e.LootID, f.Progress.XP
+				if step == 1 {
+					host := story.stepID(0)
+					f.warp(f.place(host).point)
+					f.advanceStory(host, false)
+					if e.Respawn != delay {
+						t.Fatal("offer shortened the wait before acceptance")
+					}
+					f.reply("reply:opening:" + story.ID)
+				} else {
+					e.Respawn = 2.5
+					f.finishChapter(story, 2, false)
+				}
+				wait := min(delay, f.rules.PatrolRelief)
+				if step == 3 {
+					wait = 2.5
+				}
+				v := f.frame(false)
+				if f.Chapters[story.ID] != step || e.Respawn != wait || e.LootID != loot || f.Progress.XP != xp || v.Story.Action != "use:"+id {
+					t.Fatal("wrong pending patrol", id, e.Respawn, v.Story)
+				}
+				if !strings.Contains(v.Story.Objective, e.Name+" returns in ") || !strings.Contains(v.Story.Description, story.Steps[step][1]) {
+					t.Fatal("missing patrol countdown", e.Name, v.Story)
+				}
+				if step == 1 {
+					path := filepath.Join(t.TempDir(), "early.json")
+					e.Respawn = delay
+					if err := f.save(path); err != nil {
+						t.Fatal(err)
+					}
+					back, err := testGame(t).newField(fieldShared, path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					f = back
+					e = &f.Foes[index]
+					if e.Respawn != wait || e.LootID != loot {
+						t.Fatal("old save kept long wait or lost loot", e.Respawn, e.LootID)
+					}
+				}
+				f.advanceFoe(index, wait-.4)
+				if !strings.HasSuffix(f.frame(false).Story.Objective, "returns in 1s") {
+					t.Fatal("countdown not live", f.frame(false).Story)
+				}
+				f.advanceFoe(index, .5)
+				f.advanceFoe(index, .1)
+				if f.foe(id) == nil || f.frame(false).Story.Objective != story.Steps[step][1] {
+					t.Fatal("patrol did not return", id, f.frame(false).Story)
+				}
+				f.HideObjective = step == 3
+				f.hit(e, 0, e.MaxHP*10, "link")
+				if !strings.Contains(f.Progress.Message, " XP") || strings.Contains(f.Progress.Message, story.Steps[step+1][1]) == f.HideObjective {
+					t.Fatal("lost XP notice or ignored tracking", f.Progress.Message)
+				}
+				if f.Chapters[story.ID] != step+1 {
+					t.Fatal("new kill did not advance story", id)
+				}
+			}
+		})
+	}
+}
+
 func TestVeteranOriginReceipt(t *testing.T) {
 	f := fresh(t)
 	f.awardXP(f.rules.Levels[10])

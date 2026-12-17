@@ -382,7 +382,7 @@ func (f *fieldSession) patrolReturn(id string) string {
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.ID == id && e.HP == 0 && e.Respawn > 0 {
-			return fmt.Sprintf("%s returns in %ds", f.rules.Foes[e.Kind].Name, int(math.Ceil(e.Respawn)))
+			return fmt.Sprintf("%s returns in %ds", e.Name, int(math.Ceil(e.Respawn)))
 		}
 	}
 	return ""
