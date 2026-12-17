@@ -18,23 +18,33 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
-const acid = process.argv.includes("--acid");
-const rockfall = process.argv.includes("--rockfall");
-const groundSpell = rockfall
-  ? {
-      fixture: ["TestRockfallFixture", "KITHLANDS_ROCKFALL_FIXTURE"],
-      kind: "goblin",
-      cast: "Rockfall",
-      label: "rockfall",
-    }
-  : acid
-    ? {
-        fixture: ["TestAcidFixture", "KITHLANDS_ACID_FIXTURE"],
-        kind: "slime",
-        cast: "Acid surge",
-        label: "acid",
-      }
-    : null;
+const groundSpells = [
+  {
+    fixture: ["TestRockfallFixture", "KITHLANDS_ROCKFALL_FIXTURE"],
+    kind: "goblin",
+    cast: "Rockfall",
+    label: "rockfall",
+  },
+  {
+    fixture: ["TestAcidFixture", "KITHLANDS_ACID_FIXTURE"],
+    kind: "slime",
+    cast: "Acid surge",
+    label: "acid",
+  },
+  {
+    fixture: ["TestDiveFixture", "KITHLANDS_DIVE_FIXTURE"],
+    kind: "bat",
+    cast: "Diving strike",
+    label: "dive",
+  },
+  {
+    fixture: ["TestHowlFixture", "KITHLANDS_HOWL_FIXTURE"],
+    kind: "wolf",
+    cast: "Howling leap",
+    label: "howl",
+  },
+].filter(({ label }) => process.argv.includes("--" + label));
+const [groundSpell] = groundSpells;
 const ricochet = process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
@@ -50,7 +60,7 @@ if (briar)
 const detour = process.argv.includes("--detour");
 const reckoning = process.argv.includes("--reckoning");
 assert(
-  [lane, hybrids, court, detour, reckoning, acid, rockfall].filter(Boolean)
+  [lane, hybrids, court, detour, reckoning, ...groundSpells].filter(Boolean)
     .length <= 1,
   "Choose one encounter fixture",
 );

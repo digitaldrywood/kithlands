@@ -241,7 +241,7 @@ func _run() -> void:
 	captures.Effects.clear_buffer()
 	fx.play_effect("clack")
 	await _listen("mantis", "Effects", .94)
-	for motion in ["vent", "surge", "acid", "rockfall", "choir", "forge", "keel"]:
+	for motion in ["vent", "surge", "acid", "rockfall", "dive", "howl", "choir", "forge", "keel"]:
 		captures.Effects.clear_buffer()
 		fx.rupture({"label": motion, "x": 0., "z": 0.})
 		await _listen(motion, "Effects", 1.3)

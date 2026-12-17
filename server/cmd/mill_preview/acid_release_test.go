@@ -15,6 +15,14 @@ func TestRockfallFixture(t *testing.T) {
 	releaseFixture(t, os.Getenv("KITHLANDS_ROCKFALL_FIXTURE"), "slate", "Rockfall", "rockfall")
 }
 
+func TestDiveFixture(t *testing.T) {
+	releaseFixture(t, os.Getenv("KITHLANDS_DIVE_FIXTURE"), "mill_bat", "Diving strike", "dive")
+}
+
+func TestHowlFixture(t *testing.T) {
+	releaseFixture(t, os.Getenv("KITHLANDS_HOWL_FIXTURE"), "wood_wolf", "Howling leap", "howl")
+}
+
 func releaseFixture(t *testing.T, path, patrol, cast, label string) {
 	t.Helper()
 	f := fresh(t)
@@ -24,7 +32,7 @@ func releaseFixture(t *testing.T, path, patrol, cast, label string) {
 		t.Fatal("missing patrol", patrol)
 	}
 	e := &f.Foes[i]
-	f.warp(e.add(point{Z: 3}))
+	f.warp(e.add(point{Z: min(3, max(1.5, f.basicSpec(e.fieldEnemy).Reach))}))
 	f.Target = e.ID
 	e.Chasing, e.Hits, e.Timer = true, 1, 0
 	f.advanceFoe(i, .01)
@@ -80,11 +88,23 @@ func TestRockfallRelease(t *testing.T) {
 	checkRelease(t, "goblin", "Rockfall", "rockfall")
 }
 
+func TestDiveRelease(t *testing.T) {
+	checkRelease(t, "bat", "Diving strike", "dive")
+}
+
+func TestHowlRelease(t *testing.T) {
+	checkRelease(t, "wolf", "Howling leap", "howl")
+}
+
 func checkRelease(t *testing.T, kind, cast, label string) {
 	t.Helper()
 	for _, mode := range []string{"hit", "dodge", "interrupt", "tempest"} {
 		t.Run(mode, func(t *testing.T) {
-			f, e := enemyLane(t, kind, point{X: 3})
+			distance := 3.
+			if kind == "bat" || kind == "wolf" {
+				distance = 1.5
+			}
+			f, e := enemyLane(t, kind, point{X: distance})
 			f.advanceFoe(0, .1)
 			if e.Hits != 1 || slices.ContainsFunc(f.events, func(ev fieldEvent) bool { return ev.Kind == "rupture" }) {
 				t.Fatal("unexpected basic attack", f.events)

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Diving strike and Howling leap
+
+A Mill Bat leaves twin wing trails and a Briar Wolf rakes three claw marks across the ground. The direction comes from the attacker’s approach. Both complete the attack gesture on a [clean dodge](proofs/expedition-pounce-z5Jo285t/dodge.webp) and release once at the center of the original 2.35 m warning. Alden kept 35 HP after stepping clear. [Standing inside](proofs/expedition-pounce-z5Jo285t/hit.webp) left him with 27 HP against the bat and 21 against the wolf. [Reduced motion](proofs/expedition-pounce-z5Jo285t/reduced.webp) removes the airborne fragments and holds the trails still as they fade.
+
+Run `node client/e2e/expedition-party-battle.mjs 21237 --dive` and repeat with `--howl` in place of `--dive`. Each passed on its own, with `--dodge` and with `--dodge --reduced` in headless Chrome. The Go release tests cover basic attacks, hits, dodges, interrupts and Tempest. Both browser fixtures reload an active warning. Headless Godot checked den boundaries, direction, shared geometry and sound routing. The isolated wing and bark cues peaked at 0.1611 and 0.1330 on the Effects bus. The Brotli pack grew by 2,571 bytes relative to build 21236. Native visual and listening checks remain open.
+
 ## December 17 · Copper Thief Rockfall
 
 [Warning, hit and recovery](proofs/expedition-rockfall-4DppDHRc/sequence.webp) in Coldwater Reach. Standing inside the 2.35 m circle cost Alden 19 HP. [Stepping clear](proofs/expedition-rockfall-4DppDHRc/dodge.webp) left him at 35 HP. Both produced one impact at (11, −33). The [first version](proofs/expedition-rockfall-4DppDHRc/first.webp) had evenly spaced cracks. The revision breaks up the seams and sends 46 tumbling stones out through the dust. [Reduced motion](proofs/expedition-rockfall-4DppDHRc/reduced.webp) holds the dust and cracks still, omits the stones and fades out. The impact uses a single mesh surface and adds 1,614 bytes to the Brotli pack compared with build 21233.

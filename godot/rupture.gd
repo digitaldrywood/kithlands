@@ -1,5 +1,6 @@
 extends MeshInstance3D
 
+const POUNCE := preload("res://pounce.gdshader")
 const ROCKFALL := preload("res://rockfall.gdshader")
 const STONES := 46
 static var _rubble: ArrayMesh
@@ -99,7 +100,11 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 	var paint := ShaderMaterial.new()
 	# The next warning can begin while this release is fading.
 	paint.render_priority = -1
-	if hit.label == "rockfall":
+	if hit.label in ["dive", "howl"]:
+		mesh = breaker()
+		paint.shader = POUNCE
+		paint.set_shader_parameter("wolf", hit.label == "howl")
+	elif hit.label == "rockfall":
 		mesh = rubble()
 		paint.shader = ROCKFALL
 	elif hit.label == "acid":
@@ -125,7 +130,7 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 		mesh = breaker()
 		paint.shader = SURFACE
 		paint.set_shader_parameter("sea", hit.label == "surge")
-	if paint.shader in [BRIAR.PROGRAM, TOLL.PROGRAM, ROCKFALL] and ground.has_method("cast_bounds"):
+	if paint.shader in [BRIAR.PROGRAM, TOLL.PROGRAM, ROCKFALL, POUNCE] and ground.has_method("cast_bounds"):
 		paint.set_shader_parameter("bounds", ground.cast_bounds(position))
 	paint.set_shader_parameter("reduced", reduced)
 	var bank: RefCounted = ground.grade(position)

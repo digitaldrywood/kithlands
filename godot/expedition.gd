@@ -1168,6 +1168,14 @@ func play_event(hit: Dictionary) -> void:
 		return
 	if hit.kind == "rupture":
 		var wave := preload("res://rupture.gd").new()
+		if hit.label in ["dive", "howl"]:
+			var beast = actors.get(hit.actor)
+			if beast and beast.visible and not beast.down:
+				var mark := Vector3(hit.x, beast.position.y, hit.z)
+				var path: Vector3 = mark - beast.position
+				wave.rotation.y = atan2(path.x, path.z) if path.length_squared() > .01 else beast.rotation.y
+				beast.gesture(hit.kind)
+				beast.strike_at(mark)
 		feedback.rupture(hit)
 		powers.add_child(wave)
 		wave.release(hit, region.footing, shelf.settings.values.motion > 0)

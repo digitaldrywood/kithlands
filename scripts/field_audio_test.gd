@@ -250,6 +250,7 @@ func run() -> void:
 	check(fx.voices == 0, "toll cleanup")
 	var longest := 0.
 	for row in [
+		["dive", "wings", .81], ["howl", "bark", .76],
 		["flood", "breaker", 1.16], ["drain", "mend", .86],
 		["undertow", "tide", .66], ["undertow_echo", "splash", .81],
 	]:

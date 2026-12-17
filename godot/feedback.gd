@@ -589,6 +589,10 @@ func rupture(hit: Dictionary) -> void:
 			play_effect("anvil", at, -3., .8)
 		"keel":
 			play_effect("breaker", at, -4., .68)
+		"dive":
+			play_effect("wings", at, -3., .81)
+		"howl":
+			play_effect("bark", at, -3., .76)
 		"rockfall":
 			play_effect("fracture", at, -4., .79)
 		"acid":
@@ -715,6 +719,7 @@ func warm_combat(sky: Environment) -> void:
 		preload("res://danger.gdshader"),
 		preload("res://rupture.gdshader"),
 		preload("res://acid_surge.gdshader"),
+		preload("res://pounce.gdshader"),
 		preload("res://rockfall.gdshader"),
 		preload("res://undertow.gdshader"),
 		preload("res://briar.gdshader"),
