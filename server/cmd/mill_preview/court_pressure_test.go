@@ -69,7 +69,7 @@ func arriveAtCourt(t *testing.T, team [3]string, seed int64) *pilgrimage {
 
 func compareCourt(t *testing.T, team [3]string, seed int64) {
 	p := arriveAtCourt(t, team, seed)
-	for _, mode := range []string{"regular", "relaxed", "basic", "basic-early", "basic-late", "guard", "interrupt"} {
+	for _, mode := range []string{"regular", "relaxed", "no-counter", "basic", "basic-early", "basic-late", "guard", "interrupt"} {
 		t.Run(mode, func(t *testing.T) {
 			g := testGame(t)
 			g.chooseFounder = true
@@ -79,7 +79,7 @@ func compareCourt(t *testing.T, team [3]string, seed int64) {
 			}
 			q := &pilgrimage{campaign: &campaign{
 				t: t, f: run, v: run.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100,
-				relaxedParty: mode == "relaxed", companionsOnly: strings.HasPrefix(mode, "basic"),
+				skipCounters: mode == "no-counter", relaxedParty: mode == "relaxed", companionsOnly: strings.HasPrefix(mode, "basic"),
 			}}
 			if run.Lineup != team || run.Progress.HP != p.f.Progress.HP || run.Members != p.f.Members || run.Elapsed != p.f.Elapsed || run.Mana != p.f.Mana {
 				t.Fatal("checkpoint drift")
@@ -102,11 +102,14 @@ func compareCourt(t *testing.T, team [3]string, seed int64) {
 				q.onlySkill = mode
 			}
 			q.fightVesper()
+			if q.skipCounters && (q.skippedCounters == 0 || q.counters != 0) {
+				q.fail("expected counter opportunities without player counters")
+			}
 			if q.onlySkill != "" && q.counters == 0 {
 				q.fail("no counter resolved")
 			}
 			won := run.Marks["kill:warden_hound"] == 1
-			t.Logf("COURT team=%s mode=%s start=%v won=%t downs=%d wipes=%d low=%d seconds=%.1f skipped=%d seed=%d heal=%d received=%d restored=%d counters=%d", strings.Join(team[:], "-"), mode, p.f.Progress.HP, won, q.downs, q.wipes, q.low, run.Elapsed-p.f.Elapsed, q.skippedInterrupts, seed, boss.Heal, q.tankHits, q.tankHeals, q.counters)
+			t.Logf("COURT team=%s mode=%s start=%v won=%t downs=%d wipes=%d low=%d seconds=%.1f skipped=%d seed=%d heal=%d received=%d restored=%d counters=%d withheld=%d", strings.Join(team[:], "-"), mode, p.f.Progress.HP, won, q.downs, q.wipes, q.low, run.Elapsed-p.f.Elapsed, q.skippedInterrupts, seed, boss.Heal, q.tankHits, q.tankHeals, q.counters, q.skippedCounters)
 			if q.combat == 0 || (!won && q.wipes == 0) || (mode == "regular" && !won) {
 				q.fail("unresolved Vesper fight or regular driver loss")
 			}

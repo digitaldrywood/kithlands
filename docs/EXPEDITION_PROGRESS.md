@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Vesper’s second phase
+
+[Wildfire trials](proofs/expedition-wildfire-9KGReY4T/README.md) on seed 7331 tested eight player and healer policies with each of the 27 default trios. Adding three impact power to the 2.6 second Wildfire warning lowered median minimum health from 32% to 20% for the basic attack driver using default automatic companions. All 27 still won. The regular, slower, Guard and Daze groups each won without knockdowns. Six extra power wiped five default groups, all with Oren, so the encounter uses three. Starter damage, enemy levels and the ordinary strike remain unchanged. The no-counter policy continues using other skills and counts opportunities skipped by the player.
+
 ## December 17 · Damage follows the announced attack
 
 A health threshold during a windup previously changed damage without changing the warning. In the matched Briar Circle test, crossing into Wildfire left the three heroes at 50/39/42 HP versus 54/43/46 at the original phase. Six crossing cases failed on the previous code. Vesper, the Queen and the Archivist now keep the announced attack’s power, radius, effect and warning through release. The opening Flood pulse can no longer acquire life drain. Current phase timing still governs the next attack. Tempest and overlap remain additive.
