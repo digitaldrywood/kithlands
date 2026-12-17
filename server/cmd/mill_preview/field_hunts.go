@@ -212,8 +212,16 @@ func (f *fieldSession) quarryRows(frame *fieldFrame, home fieldSite) {
 	}
 }
 
+func (f *fieldSession) unclaimedTrophy(id string) bool {
+	t := f.economy.Hunts.bySite[id]
+	return t != nil && f.trophyPile(t) != nil
+}
+
 func (f *fieldSession) quarryHint(id string) string {
 	t := f.economy.Hunts.bySite[id]
+	if f.Hunting[id] == 0 && f.unclaimedTrophy(id) {
+		return fmt.Sprintf("Collect %s from %s before calling again.", t.Trophy.Name, t.Name)
+	}
 	return fmt.Sprintf("Lv %d · %s Trophy · %s", t.baseLevel, t.Trail, t.Trophy.Name)
 }
 
@@ -312,7 +320,7 @@ func (f *fieldSession) prioritizeHunts(v *fieldFrame) {
 		if r.Station != v.Station {
 			continue
 		}
-		show := r.Quarry != "" && (r.Hunting || f.count(b.Ash.ID) > 0)
+		show := r.Quarry != "" && (r.Hunting || f.unclaimedTrophy(r.Quarry) || f.count(b.Ash.ID) > 0)
 		if b.byRecipe[r.ID] != nil {
 			for _, t := range b.Targets {
 				if r.Needs[t.Trophy.ID] != 0 && f.count(t.Trophy.ID) > 0 {

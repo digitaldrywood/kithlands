@@ -114,6 +114,10 @@ func (f *fieldSession) callHomelandHunt(id string, station fieldSite) {
 		return
 	}
 	r := f.rareCall(d)
+	if id == r.ID && f.unclaimedTrophy(r.Quarry) {
+		f.Progress.Message = r.Description
+		return
+	}
 	if id != r.ID || !f.canMake(r, station.Kind) {
 		f.Progress.Message = "Check your quarry and supplies."
 		return

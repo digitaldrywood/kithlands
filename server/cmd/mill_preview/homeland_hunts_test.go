@@ -210,12 +210,22 @@ func TestHomelandQuarries(t *testing.T) {
 			if v.Pinned != h.ID || row.TrophySite == nil || row.TrophySite.point != pile.point || seen(v) {
 				t.Fatal("lost trophy after leaving the homeland", row)
 			}
+			f.warp(f.place("bench_" + d.ID).point)
+			stock, lure := f.count(ash), f.count(bait)
+			blocked := card(pulse(f, call))
+			if !blocked.Stocked || blocked.CanMake || !strings.Contains(blocked.Description, "Collect") || f.Hunting[h.ID] != 0 || f.count(ash) != stock || f.count(bait) != lure || huntRow(f.frame(false), true).NextSite != pile.ID {
+				t.Fatal("repeat call hid unclaimed trophy", blocked)
+			}
 			f.warp(pile.point)
 			f.takeLoot(pile.ID + ":" + h.Claim)
 			v = f.frame(false)
 			huntRow(v, false)
 			if v.Pinned == h.ID || f.Marks["track:"+h.ID] > 0 || f.huntPreview(d.ID).Unclaimed {
 				t.Fatal("hunt still pinned after trophy pickup")
+			}
+			f.warp(f.place("bench_" + d.ID).point)
+			if !card(f.frame(false)).CanMake {
+				t.Fatal("pickup did not unlock another call")
 			}
 			f.advanceFoe(i, 100)
 			if f.count(h.Claim) != before+1 || f.Hunting[h.ID] != 0 || e.HP != 0 || seen(f.frame(false)) {

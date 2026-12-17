@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Unclaimed hunt trophies
+
+A second call could spend the next lure and hide the previous trophy. The [recipe](docs/proofs/expedition-trophy-hQqxLGK2/card.webp) now offers to pin the trophy. After pinning, Show on map opened the [pickup bearing](docs/proofs/expedition-trophy-hQqxLGK2/map.webp) with fog intact. Headless Chrome ran build 21303 with a disposable TestHuntFromBoss save at the distillery. The hero had no Alchemy training after reload and could still track the coin.
+
+TestHuntFromBoss and TestHomelandQuarries reproduced the lost lead before the fix. Both passed afterward with spare ingredients. All nine homeland cases leave the area, reload, try a second call and collect the first trophy before checking the recipe again. TestQuarryJournal checks the pickup instructions for each regional target. The targeted run also covered travel, recall and old hunt levels.
+
 ## December 17 · Reaching for the latch
 
 [Approach, reach and open lid](proofs/expedition-unseal-507koQel/open.webp) from headless Chrome running `node client/e2e/expedition-trails.mjs 21301 alden`. Alden turns toward the chest and bends as the lid starts to lift. The camera keeps its framing. The server awards loot immediately. Reduced motion skips the lid delay and swing.

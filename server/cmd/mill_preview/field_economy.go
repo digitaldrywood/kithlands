@@ -387,7 +387,7 @@ func (f *fieldSession) tradeLevel(name string) int {
 	return 1 + f.tradeXP(name)/5
 }
 func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
-	return f.hasProfession(r.Profession) && f.knowsPattern(r) && (!r.Provision || f.PackedMeal == "" || len(f.craftOrders("craft:"+r.ID)) > 0) && (r.Quarry == "" || f.Hunting[r.Quarry] == 0) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
+	return f.hasProfession(r.Profession) && f.knowsPattern(r) && (!r.Provision || f.PackedMeal == "" || len(f.craftOrders("craft:"+r.ID)) > 0) && (r.Quarry == "" || f.Hunting[r.Quarry] == 0 && !f.unclaimedTrophy(r.Quarry)) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
 }
 func (f *fieldSession) stocked(r fieldRecipe) bool {
 	for id, n := range r.Needs {
@@ -598,7 +598,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	if f.Studies != nil {
 		for i := range v.Recipes {
 			r := &v.Recipes[i]
-			if !r.Hunting && !f.hasProfession(r.Profession) {
+			if !r.Hunting && !f.hasProfession(r.Profession) && (r.Quarry == "" || !f.unclaimedTrophy(r.Quarry)) {
 				r.Description = "Learn " + r.Profession + " in Crafting › Trades. " + r.Description
 			}
 		}
@@ -869,6 +869,10 @@ func (f *fieldSession) commerce(command string) {
 				}
 				if !f.knowsPattern(r) {
 					s.Message = r.Source
+					return
+				}
+				if r.Quarry != "" && f.unclaimedTrophy(r.Quarry) {
+					s.Message = f.quarryHint(r.Quarry)
 					return
 				}
 				if !f.canMake(r, station) {

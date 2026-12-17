@@ -55,7 +55,20 @@ func TestHuntFromBoss(t *testing.T) {
 	}
 	g.warp(rare.point)
 	g.hit(rare, tank, rare.MaxHP, "link")
-	g.takeLoot(rare.LootID + ":all")
+	lootID := rare.LootID
+	g.warp(g.place("distillery").point)
+	g.commerce("make:call_mine")
+	pending := g.frame(false).Recipes[0]
+	if pending.ID != "call_mine" || pending.CanMake || !strings.Contains(pending.Description, "Collect") || g.Hunting["mine"] != 0 || g.count("bell_ash") != 1 || g.count("sage") != 1 || !g.canPinQuarry("hunt_mine") {
+		t.Fatal("repeat call before pickup", pending, g.Progress.Message)
+	}
+	if dir := os.Getenv("KITHLANDS_TROPHY_FIXTURES"); dir != "" {
+		if err := g.save(filepath.Join(dir, "trophy.json")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	g.warp(rare.point)
+	g.takeLoot(lootID + ":all")
 	if g.count("suncoin") != 1 || g.Hunting["mine"] > 0 || rare.Livery != "" || rare.Name != g.rules.Foes[rare.Kind].Name {
 		t.Fatal("trophy or ordinary spawn not restored")
 	}
@@ -247,6 +260,11 @@ func TestQuarryJournal(t *testing.T) {
 			pile := f.Drops[len(f.Drops)-1]
 			v := f.frame(false)
 			row = entry(v, true)
+			for _, recipe := range v.Recipes {
+				if recipe.Quarry == target.ID && !strings.HasPrefix(recipe.Description, "Collect ") {
+					t.Fatal("trophy pickup must not require Alchemy", recipe.Description)
+				}
+			}
 			if v.Pinned != id || row.TrophySite == nil || row.TrophySite.point != pile.point || row.NextSite != pile.ID || !strings.Contains(strings.ToLower(row.Objective), "loot") {
 				t.Fatal("lost trophy location", row, v.Pinned)
 			}

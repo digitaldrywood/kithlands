@@ -348,12 +348,19 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			if recipe.needs.has(e.trophy):
 				rewards.append("[url=%s]%s[/url]" % [recipe.id, recipe.name])
 		lines.append("Craft   [color=#8dd9ec]%s[/color]" % "  /  ".join(rewards))
-		if e.get("hunting"):
-			lines.append("Already called. The quarry stays until defeated.")
-			var lead: String = e.quarry if e.quarry.begins_with("rare_") else "hunt_" + e.quarry
-			if bag._array("quests").any(func(q): return q.id == lead):
+		var lead: String = e.quarry if e.quarry.begins_with("rare_") else "hunt_" + e.quarry
+		var quest := {}
+		for row in bag._array("quests"):
+			if row.id == lead:
+				quest = row
+				break
+		if e.get("hunting") or quest.get("trophy_site"):
+			if e.get("hunting"):
+				lines.append("Already called. The quarry stays until defeated.")
+			if quest:
 				var pinned: bool = bag.state.get("pinned") == lead and not bag.state.get("hide_objective")
-				bag._action("show_map" if pinned else "pin:" + lead, "Show on map" if pinned else "Pin hunt")
+				var label := "Pin trophy" if quest.get("trophy_site") else "Pin hunt"
+				bag._action("show_map" if pinned else "pin:" + lead, "Show on map" if pinned else label)
 			else:
 				bag._action("", "Hunt active", false)
 			return
