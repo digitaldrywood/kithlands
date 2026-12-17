@@ -1,12 +1,41 @@
 import os
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from expedition_storage import STAMP, prune, stamp
+from expedition_storage import STAMP, main, process_snapshot, prune, stamp
 
 
 class StorageTest(unittest.TestCase):
+    @patch("expedition_storage.subprocess.Popen")
+    def test_partial_listing_is_never_used(self, popen):
+        listing = popen.return_value
+        listing.communicate.side_effect = subprocess.TimeoutExpired("ps", 5, output=b"other")
+        self.assertIsNone(process_snapshot())
+        listing.kill.assert_called_once()
+        listing.communicate.side_effect = None
+        listing.communicate.return_value = (b"other", None)
+        listing.returncode = 1
+        self.assertIsNone(process_snapshot())
+
+    @patch("expedition_storage.process_snapshot", return_value=None)
+    @patch("sys.argv", ["expedition_storage.py", "prepare", "21305"])
+    def test_unverified_processes_require_new_folder(self, snapshot):
+        with TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            with patch("expedition_storage.ROOT", root), patch("expedition_storage.prune") as cleanup:
+                main()
+                folder = root / "expedition-21305"
+                folder.mkdir()
+                marker = folder / STAMP
+                marker.touch()
+                with self.assertRaisesRegex(SystemExit, "active builds"):
+                    main()
+                self.assertTrue(marker.exists())
+                cleanup.assert_not_called()
+
     def test_rotating_builds(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

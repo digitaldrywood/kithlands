@@ -58,6 +58,21 @@ def prune(root, current, processes, now):
             print("Retired temporary build", path.parent.name)
 
 
+def process_snapshot():
+    try:
+        listing = subprocess.Popen(["ps", "-axo", "command="], stdout=subprocess.PIPE)
+    except OSError:
+        return None
+    try:
+        output, _ = listing.communicate(timeout=5)
+    except subprocess.TimeoutExpired:
+        listing.kill()
+        listing.stdout.close()
+        listing.poll()
+        return None
+    return os.fsdecode(output) if listing.returncode == 0 and output.strip() else None
+
+
 def main():
     action, port = sys.argv[1:]
     if not re.fullmatch(r"[0-9]{4,5}", port) or ROOT.resolve() != ROOT:
@@ -71,8 +86,13 @@ def main():
         return
     if action != "prepare":
         raise SystemExit("Expected prepare or stamp")
-    processes = subprocess.check_output(["ps", "-axo", "command="], text=True)
-    prune(ROOT, folder, processes, time.time())
+    processes = process_snapshot()
+    if processes is None:
+        if folder.exists():
+            raise SystemExit("Cannot verify active builds. Use a new FIELD_PORT.")
+        print("Skipping cleanup because active builds could not be verified.", file=sys.stderr)
+    else:
+        prune(ROOT, folder, processes, time.time())
     if shutil.disk_usage(ROOT).free < RESERVE:
         raise SystemExit("Expedition export needs at least 2 GiB free")
     marker = folder / STAMP
@@ -81,7 +101,7 @@ def main():
     if marker.exists():
         if marker.read_text() != fingerprint(folder):
             raise SystemExit("Build folder changed. Use a different FIELD_PORT.")
-        if folder.name in processes:
+        if processes is None or folder.name in processes:
             raise SystemExit("This build is running. Use a different FIELD_PORT.")
         marker.unlink()
 
