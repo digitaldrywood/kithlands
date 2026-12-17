@@ -892,7 +892,10 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors: Arra
 	var cadence: float = [1.28, 1., .71, .83][watch]
 	if report.get("weather") in ["Rain", "Ash", "Snow"]:
 		cadence *= 1.18
-	entry.route = _courier_route(entry, visitors, minf(.1, dt) * cadence)
+	var elapsed := minf(.1, dt)
+	cadence = move_toward(entry.get("cadence", cadence), cadence, 1.5 * elapsed)
+	entry.cadence = cadence
+	entry.route = _courier_route(entry, visitors, elapsed * cadence)
 	var cycle: float = entry.route
 	var returning := cycle >= 5.5
 	var local_time := fmod(cycle, 5.5)

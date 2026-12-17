@@ -227,7 +227,7 @@ func _mounted_visitor(person: Dictionary, model: String, direction: float, fore:
 	mount.free()
 
 
-func _courier_crossing(person: Dictionary, id: String, hz: int, direction: float) -> void:
+func _courier_crossing(person: Dictionary, id: String, hz: int, direction: float, changes := false) -> void:
 	var rig: Node3D = person.rig
 	var dt := 1. / hz
 	person.route = 0. if direction > 0. else 5.5
@@ -250,7 +250,16 @@ func _courier_crossing(person: Dictionary, id: String, hz: int, direction: float
 			group.append(residents.visitor_bounds(at))
 		if direction < 0.:
 			group.reverse()
-		residents._courier(person, t, dt, 1, group)
+		var watch := 1
+		if changes:
+			watch = 2 if t >= .45 and t < 3.6 else 1
+			residents.report = {"weather": "Rain"} if t >= .8 and t < 4.2 else {}
+		residents._courier(person, t, dt, watch, group)
+		if changes:
+			if frame == roundi(.7 * hz):
+				check(is_equal_approx(person.cadence, .71), id + " missed evening pace")
+			if frame == 4 * hz:
+				check(is_equal_approx(person.cadence, 1.18), id + " missed rain pace")
 		var x := direction * rig.position.x
 		if t < 3.:
 			gap = minf(gap, .18 - x)
@@ -269,6 +278,8 @@ func _courier_crossing(person: Dictionary, id: String, hz: int, direction: float
 		previous = x
 		speed = velocity
 	var label := "%s crossing %d Hz direction %d gap %.3f acceleration %.3f drift %.5f sole %.5f" % [id, hz, direction, gap, acceleration, drift, sole_error]
+	if changes:
+		label += " changing watch and rain"
 	print(label)
 	check(gap >= .559 and previous > 1.49 and acceleration < 10. and drift < .001 and sole_error < .006, label)
 
@@ -1038,6 +1049,7 @@ func _run() -> void:
 		for hz in [30, 60, 120]:
 			for direction in [-1., 1.]:
 				_courier_crossing(courier, id, hz, direction)
+				_courier_crossing(courier, id, hz, direction, true)
 				for offset in [-.42, 0., .63]:
 					_courier_yield(courier, id, hz, direction, offset)
 		_flight(id)

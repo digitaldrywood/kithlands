@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Courier pace at dusk
+
+Couriers ease into the next watch and adjust their pace when rain starts or clears. Across 54 crossings with changing conditions, peak acceleration fell from [45.291 m/s²](proofs/expedition-courier-zJesKKcX/before.txt) to [5.903 m/s²](proofs/expedition-courier-zJesKKcX/after.txt). The runs cover both directions for nine lineages at 30, 60 and 120 Hz. Waiting boots moved at most 0.00003 m. The swimmer has no boot check.
+
+Compare [Alden](proofs/expedition-courier-zJesKKcX/study-0.webp), [Fenn](proofs/expedition-courier-zJesKKcX/study-6.webp) and [Brin](proofs/expedition-courier-zJesKKcX/study-12.webp) in headless Chrome. Each row shows two moments with 3b382dfc on the left of each pair. The lantern and arm still switch poses abruptly. Native comparison remains open.
+
+Passed `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd"` and `node client/e2e/expedition-council.mjs 21255 alden --visit`. The browser visit checks conversation and training separately from the controlled crossing.
+
 ## December 17 · Steering in flight
 
 When a rider reverses near touchdown, the mount now redirects its front legs earlier and the rider eases into the change. The [measurements](proofs/expedition-air-turn-CwwiKwkh/landings.csv) compare b5210743 and the revised motion over 864 landings each. Each row takes the worst result over eight headings after a forward approach. Nine mounts switched direction at 50%, 80%, 96% and 99% of flight at 30, 60 and 120 Hz.
