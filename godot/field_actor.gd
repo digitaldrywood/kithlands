@@ -602,10 +602,12 @@ func _process(dt: float) -> void:
 	motion = lerpf(motion, weight, 1. - exp(-dt * (17. if weight > motion else 11.)))
 	var working := false
 	var direction := aim - position if facing_target else goal - origin
-	if not facing_target and (_manual_segment or manual_heading != Vector3.ZERO):
+	var steering := manual_heading != Vector3.ZERO
+	if not facing_target and (_manual_segment or steering):
 		direction = manual_heading
 	manual_heading = Vector3.ZERO
 	if not hostile:
+		bones.steering = steering
 		var covered := is_instance_valid(_work_menu) and _work_menu.visible
 		# Arrival interpolation can lag behind a completed gather event.
 		# Only actual departure from the server-side endpoint interrupts it.

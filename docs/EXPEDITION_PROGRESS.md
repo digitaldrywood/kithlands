@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Turning before the first step
+
+A or D used to spin both boots on the ground until the character walked or engaged an enemy. Manual steering now starts a pivot before either event. The trailing foot finishes its step when the player releases the key. The character stays in place and keeps a relaxed stance. Mounted turns use the mount’s footwork.
+
+Compare the first A turn in Chrome [before](proofs/expedition-first-turn-po4BQ4Av/old1440-a.webp) and [after](proofs/expedition-first-turn-po4BQ4Av/new1442-a.webp), then D [before](proofs/expedition-first-turn-po4BQ4Av/old1440-d.webp) and [after](proofs/expedition-first-turn-po4BQ4Av/new1442-d.webp). Each strip shows seven frames during the turn and one after release. Browser sampling varies between runs.
+
+The [48 paired measurements](proofs/expedition-first-turn-po4BQ4Av/turns.csv) use the previous and updated exported packs with the same one-second input at 2.4 radians per second. All eight walking races turned both ways at 30, 60 and 120 Hz. Both ankles previously stayed at 0.114 m in rig space. Each now rises by 56–61 mm, with at least one ankle within 6 mm of its resting height each frame. Peak world-space movement between consecutive supported samples dropped from 20.8 mm to 4.5 mm. Headless field_stride_test.gd, field_pivot_test.gd, field_jump_test.gd and the exported scene test passed.
+
 ## December 17 · Riding past Hearthvale houses
 
 The [previous bay landing](proofs/expedition-pushoff-zYem4d5F/wall.webp) put its head through the lodge. The [bay](proofs/expedition-walls-3d04RQf0/bay.webp) and [Moonclaw](proofs/expedition-walls-3d04RQf0/moonclaw.webp) now finish the same Chrome ride outside the wall. Both runs bought the mount, backed away, jumped in place, pivoted both ways, jumped while moving, dismounted and remounted. The lodge’s east edge for riders is x = −37.035. The two landings finished at −37.035 and −37.013 respectively, rounded to the nearest millimetre.

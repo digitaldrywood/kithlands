@@ -320,6 +320,46 @@ func deck(id: String) -> void:
 	actor.free()
 
 
+func first_turn(id: String, hz: int, side: float) -> void:
+	var hero := Actor.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	hero.spawn({"hero_id": id, "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}, false)
+	var dt := 1. / hz
+	var peaks := Vector2.ZERO
+	var previous := {}
+	var slip := 0.
+	var unsupported := 0
+	var start := hero.position
+	for frame in hz * 2:
+		var elapsed := frame * dt
+		if elapsed >= .25 and elapsed < 1.25:
+			hero.manual_heading = Vector3.RIGHT.rotated(Vector3.UP, (elapsed - .25) * 2.4 * side)
+		hero._process(dt)
+		var low := INF
+		for i in 2:
+			var leg: Dictionary = hero.bones._legs[i]
+			var ankle: Vector3 = hero.bones.get_bone_global_pose(leg.foot).origin
+			peaks[i] = maxf(peaks[i], ankle.y)
+			low = minf(low, ankle.y)
+			if ankle.y <= .12:
+				var at: Vector3 = hero.bones.to_global(ankle)
+				if previous.has(i):
+					slip = maxf(slip, at.distance_to(previous[i]))
+				previous[i] = at
+			else:
+				previous.erase(i)
+		if low > .12:
+			unsupported += 1
+	var label := "%s %d Hz %+.0f first turn" % [id, hz, side]
+	print(label, " ankle peaks ", peaks, " unsupported ", unsupported, " slip ", slip)
+	check(slip < .006, label + " sliding ankle")
+	check(minf(peaks.x, peaks.y) > .145, label + " dragged a foot")
+	check(unsupported == 0 and hero.position == start, label + " lost support")
+	check(hero.bones._pivot_step == 1. and hero.bones._guard < .01, label + " did not settle")
+	hero.free()
+
+
 func manual_stop(id: String, hz: int) -> void:
 	var hero := Actor.new()
 	root.add_child(hero)
@@ -355,6 +395,9 @@ func run() -> void:
 	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren", "fenn"]:
 		for rate in [30, 60, 120]:
 			manual_stop(founder, rate)
+			if founder != "fenn":
+				first_turn(founder, rate, 1.)
+				first_turn(founder, rate, -1.)
 		for rate in [30, 60]:
 			contacts(founder, rate)
 	for hz in [30, 60, 120]:

@@ -39,6 +39,7 @@ var stirrup_rise := Vector3.ZERO
 var job := preload("res://field_labor.gd").new()
 var support := preload("res://field_support.gd").new()
 var engaged := false
+var steering := false
 var charge := 0.
 var fallen := 0.
 var push_up := 0.
@@ -541,14 +542,16 @@ func _pace(dt: float, motion: float) -> void:
 	# fade turns the supporting foot with the hips for several frames.
 	if (
 		change.length_squared() < .00001 and not _swimmer
-		and (_moved or engaged)
+		and (_moved or engaged or steering or _pivot_step < 1. or _replant)
+		and not riding
 		and fallen == 0. and _work < .05 and _plant < .05 and not study
 	):
 		_pivot_angle = _pivot_angle * exp(-dt * 3.) + yaw
-		if _pivot_step >= 1. and (absf(_pivot_angle) > .11 or _replant):
+		var turn_threshold := .02 if steering else .11
+		if _pivot_step >= 1. and (absf(_pivot_angle) > turn_threshold or _replant):
 			# Replant if the torso was still turning as the first boot landed.
 			# This second, shorter pair of steps completes a full reversal.
-			if absf(_pivot_angle) > .11:
+			if absf(_pivot_angle) > turn_threshold:
 				_pivot_side = signf(_pivot_angle)
 			_pivot_rate = clampf(absf(yaw) / maxf(dt, .001) * .61, 3.0, 4.9)
 			_pivot_step = minf(.5, dt * _pivot_rate)
