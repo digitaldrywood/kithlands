@@ -150,7 +150,11 @@ func (f *fieldSession) recordMemory(event string, n int) {
 }
 
 func (f *fieldSession) memoryAccepted(q questDef) bool {
-	return f.Marks["accepted:"+q.ID] > 0 || f.Marks["memory:"+q.ID] > 0
+	return f.memoryStarted(q.ID)
+}
+
+func (f *fieldSession) memoryStarted(id string) bool {
+	return f.Marks["accepted:"+id] > 0 || f.Marks["memory:"+id] > 0
 }
 
 func (f *fieldSession) memoryActive(q questDef) bool {
@@ -182,10 +186,17 @@ func (f *fieldSession) investigationAt(site string) *questDef {
 }
 
 func (f *fieldSession) memoryBranch(id string) int {
-	if f.done(memoryID(id, 1)) || !f.done(memoryID(id, 0)) && f.Marks["pledge:"+id+":1"] > 0 {
+	first, second := memoryID(id, 0), memoryID(id, 1)
+	switch {
+	case f.done(second):
 		return 1
+	case f.done(first), f.memoryStarted(first):
+		return 0
+	case f.memoryStarted(second), f.Marks["pledge:"+id+":1"] > 0:
+		return 1
+	default:
+		return 0
 	}
-	return 0
 }
 func (f *fieldSession) previewMemoryBonus(q questDef, companyXP int) int {
 	gap := max(0, f.Progress.XP-f.Masteries[q.Companion].Training)

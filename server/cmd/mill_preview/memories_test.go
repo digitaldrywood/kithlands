@@ -288,6 +288,68 @@ func TestKeepsakeDelivery(t *testing.T) {
 	}
 }
 
+func TestMemorySurvivesLatePledge(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	f.Chapters = map[string]int{d.ID: len(d.Steps)}
+	id := memoryID(d.ID, 0)
+	f.warp(f.place("farmer").point)
+	if !f.openQuestHost("farmer") {
+		t.Fatal("missing host")
+	}
+	f.reply("reply:topic:" + id)
+	f.reply("reply:accept:" + id)
+	if f.Marks["accepted:"+id] == 0 {
+		t.Fatal("opening was not accepted")
+	}
+	f.give("sage", 1)
+	f.warp(f.rules.Spawn)
+	if !f.storyAction("story:" + d.ID) {
+		t.Fatal("cannot replay")
+	}
+	f.Chapters[d.ID] = councilVisit
+	use(t, f, d.stepID(councilVisit))
+	pulse(f, fieldCommand{Action: "reply:pledge:alden:1"})
+	if f.Marks["pledge:alden:1"] == 0 || !f.storyAction("story:leave") {
+		t.Fatal("could not leave after pledge")
+	}
+	path := filepath.Join(t.TempDir(), "replay.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	book := g.openBook()
+	q := book[len(book)-1]
+	if q.ID != id || !g.memoryActive(q) || g.progress(q) != 1 {
+		t.Fatal("lost accepted opening after replay", q.ID, g.progress(q))
+	}
+	g.give("sage", q.Goal-1)
+	investigateMemory(t, g, q)
+	g.warp(g.place(q.NPC).point)
+	if !g.questAction("quest:"+id) || !g.done(id) {
+		t.Fatal("cannot finish original opening", g.Progress.Message)
+	}
+}
+
+func TestMemoryLegacyBranchPriority(t *testing.T) {
+	f := fresh(t)
+	f.questItem("pledge:alden:1", 1)
+	if f.memoryBranch("alden") != 1 {
+		t.Fatal("pledge should select an unstarted opening")
+	}
+	f.questItem("memory:bond_alden_0", 1)
+	if f.memoryBranch("alden") != 0 {
+		t.Fatal("lost legacy progress without an acceptance flag")
+	}
+	f.questItem("done:bond_alden_1", 1)
+	if f.memoryBranch("alden") != 1 {
+		t.Fatal("legacy progress displaced a completed opening")
+	}
+}
+
 func TestMemoryResume(t *testing.T) {
 	f := fresh(t)
 	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}

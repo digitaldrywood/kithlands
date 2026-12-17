@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Replay keeps the accepted companion quest
+
+[Alden’s journal](proofs/expedition-replay-lsdGj09V/README.md) retains one of three wild sage and the pinned Water on credit after choosing a different pledge on replay. Completed quests take priority, then accepted or partially completed openings. New openings still follow the chosen pledge. The fix reads existing save markers.
+
 ## December 16 · Following a promised path
 
 [Fenn’s journal](proofs/expedition-promise-jgmxMcYe/README.md) keeps the reef nets as the immediate objective and distinguishes the future path reward from the material received for the choice. The server derives the preview from the current pledge and chapter. Tests cover reloads, both routes in each starter story, second chances and clearing a finished reward.
