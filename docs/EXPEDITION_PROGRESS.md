@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 17 · Shoulder plates and wings
+
+Mirroring a double-sided surface through a negative scale left one side dark. The renderer now reflects the geometry, corrects winding and tangent orientation, keeps the original materials and reuses one reflection per mesh. The raw browser pack changed from 11,677,296 to 11,677,264 bytes. No second set of art files is shipped.
+
+On Choose Your Hero, checked [all 38 outfits](proofs/expedition-mirrors-oZpUyweb/roster.webp) and compared Alden’s Mill Warden [before](proofs/expedition-mirrors-oZpUyweb/cleave-before.webp) and [after](proofs/expedition-mirrors-oZpUyweb/cleave-after.webp), Pine Hunter [before](proofs/expedition-mirrors-oZpUyweb/chain-before.webp) and [after](proofs/expedition-mirrors-oZpUyweb/chain-after.webp), Springkeeper [before](proofs/expedition-mirrors-oZpUyweb/spring-before.webp) and [after](proofs/expedition-mirrors-oZpUyweb/spring-after.webp), and Oathkeeper [before](proofs/expedition-mirrors-oZpUyweb/oath-before.webp) and [after](proofs/expedition-mirrors-oZpUyweb/oath-after.webp). Idle pose timing varies slightly. The shoulder fittings still disappear under replacement gear and return when removed.
+
+In the isolated Chrome study, each row shows the old model on the left and the same pose with corrected lighting on the right. Compared birds [in flight](proofs/expedition-mirrors-oZpUyweb/wings-0.webp) and [perched](proofs/expedition-mirrors-oZpUyweb/wings-1.webp), moths [in flight](proofs/expedition-mirrors-oZpUyweb/wings-2.webp) and [folded](proofs/expedition-mirrors-oZpUyweb/wings-3.webp), and local insects [in flight](proofs/expedition-mirrors-oZpUyweb/wings-4.webp) and [at rest](proofs/expedition-mirrors-oZpUyweb/wings-5.webp). The comparison uses enlarged models under one directional light. It does not test native lighting or changing weather.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_mantle_test.gd"`, the same command with field_civic_test.gd, `FIELD_PORT=21151 bash scripts/expedition.command build`, field_scene_test.gd on the exported pack and `node client/e2e/expedition-headwear.mjs 21151 --paths` through creation, entry, save and reload. Checked positions and normals on both sides of every winged flock and all 38 mantle fittings.
+
 ## December 17 · Spread at the chain bridge
 
 The full run after the counter deadline fix exposed an early wipe in TestReturnVoyage/recover. With Spread selected, the back line accepted the same minimum spacing as Wedge when terrain closed a lane. Rook and Mira stood 1.768 m apart. A Daze at the exact Aftershock deadline could previously save both. Spread now looks for sight lines with at least the aftershock radius plus 0.1 m between party members. The narrow passage fallback remains available. No changes to boss stats, deadlines or the recovery scenario.

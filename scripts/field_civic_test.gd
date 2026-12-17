@@ -726,6 +726,30 @@ func _contacts(person: Dictionary, id: String, label: String) -> void:
 	rig.show()
 
 
+func _paired_wings(id: String, animal: Dictionary) -> void:
+	var frame: Transform3D = animal.body.global_transform.affine_inverse()
+	var pairs := [animal.limbs]
+	if animal.rear:
+		pairs.append(animal.rear)
+	if animal.limbs[0].get_child_count():
+		pairs.append([animal.limbs[0].get_child(0), animal.limbs[1].get_child(0)])
+	for pair in pairs:
+		var left: Transform3D = frame * pair[0].global_transform
+		var right: Transform3D = frame * pair[1].global_transform
+		check(left.basis.determinant() > 0. and right.basis.determinant() > 0., id + " inverted wing")
+		var a: Array = pair[0].mesh.surface_get_arrays(0)
+		var b: Array = pair[1].mesh.surface_get_arrays(0)
+		var error := 0.
+		for i in a[Mesh.ARRAY_VERTEX].size():
+			var p: Vector3 = left * a[Mesh.ARRAY_VERTEX][i]
+			var q: Vector3 = right * b[Mesh.ARRAY_VERTEX][i]
+			var n: Vector3 = left.basis * a[Mesh.ARRAY_NORMAL][i]
+			var m: Vector3 = right.basis * b[Mesh.ARRAY_NORMAL][i]
+			error = maxf(error, p.distance_to(q * Vector3(-1, 1, 1)))
+			error = maxf(error, n.distance_to(m * Vector3(-1, 1, 1)))
+		check(error < .001, id + " asymmetric wing %.5f" % error)
+
+
 func _flight(id: String) -> void:
 	var wildlife := residents._wildlife
 	wildlife.populate(id, Vector2.ZERO)
@@ -738,10 +762,12 @@ func _flight(id: String) -> void:
 	var raised := limb.basis
 	wildlife.follow(Vector3.ZERO, 1.58)
 	check(not raised.is_equal_approx(limb.basis), id + " tail or wing stuck")
+	if not group.fish:
+		_paired_wings(id, group.animals[0])
 	if id in ["brin", "oren", "rook"]:
 		check(group.animals.size() == 3 and group.animals[0].rear.size() == 2, id + " flight rig")
 		var rear: MeshInstance3D = group.animals[0].rear[0]
-		check(rear.mesh == group.animals[1].rear[1].mesh, id + " duplicated rear wing")
+		check(rear.mesh == group.animals[1].rear[0].mesh, id + " duplicated rear wing")
 		check(not rear.basis.is_equal_approx(limb.basis), id + " paired wing phase")
 		var least := INF
 		for frame in 240:
@@ -763,6 +789,7 @@ func _flight(id: String) -> void:
 		# Start at rest, off the player's path, under a full night sky.
 		group.lift = -1.
 		wildlife.follow(Vector3(5, 0, 0), 4., {"watch": 3})
+		_paired_wings(id, group.animals[0])
 		var low := INF
 		var parts := first.find_children("*", "MeshInstance3D", true, false)
 		parts.append(first)

@@ -39,7 +39,7 @@ func _run() -> void:
 				push_error("No fitting for " + c.title)
 				quit(1)
 				return
-			var mesh: Mesh
+			var pair := {}
 			for items in [[], gear, []]:
 				model.attire.refresh(items, c.role, c.title, c)
 				for trim in model.attire._costume.trims:
@@ -48,17 +48,37 @@ func _run() -> void:
 						bare != trim.visible
 						or bare != (trim.mesh != null)
 						or bare != trim.get_parent().visible
-						or (bare and mesh and trim.mesh != mesh)
+						or trim.basis.determinant() <= 0.
+						or (bare and pair.has(trim) and trim.mesh != pair[trim])
 					):
 						push_error("Shoulder replacement failed " + h.id + " " + c.title)
 						quit(1)
 						return
 					if bare:
-						mesh = trim.mesh
-			if not mesh or seen.has(mesh):
+						pair[trim] = trim.mesh
+			var trims = model.attire._costume.trims
+			var left: Mesh = trims[0].mesh
+			var mesh: Mesh = trims[1].mesh
+			if not left or not mesh or left == mesh or seen.has(mesh):
 				push_error("Repeated cut " + h.id + " " + c.title)
 				quit(1)
 				return
+			for surface in mesh.get_surface_count():
+				var a := left.surface_get_arrays(surface)
+				var b := mesh.surface_get_arrays(surface)
+				var indices: PackedInt32Array = b[Mesh.ARRAY_INDEX]
+				indices.reverse()
+				if indices != a[Mesh.ARRAY_INDEX] or left.surface_get_material(surface) != mesh.surface_get_material(surface):
+					push_error("Mirrored surface mismatch " + c.title)
+					quit(1)
+					return
+				for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+					for i in b[channel].size():
+						var mirror: Vector3 = b[channel][i] * Vector3(-1., 1., 1.)
+						if mirror.distance_to(a[channel][i]) > .001:
+							push_error("Mirrored geometry mismatch " + c.title)
+							quit(1)
+							return
 			seen[mesh] = true
 			count += 1
 		model.free()

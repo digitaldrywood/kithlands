@@ -450,36 +450,9 @@ func _clear_contact(data: Array) -> void:
 	data[Mesh.ARRAY_COLOR] = colors
 
 
-func _left_piece(key: String) -> Mesh:
-	var left := key + "Left"
-	if _mesh_cache.has(left):
-		return _mesh_cache[left]
-	var original: Mesh = _mesh_cache[key]
-	var reflected := ArrayMesh.new()
-	for surface in original.get_surface_count():
-		var arrays := original.surface_get_arrays(surface)
-		for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
-			var vectors: PackedVector3Array = arrays[channel]
-			for i in vectors.size():
-				vectors[i].x *= -1.
-			arrays[channel] = vectors
-		if arrays[Mesh.ARRAY_TANGENT] != null:
-			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
-			for i in range(0, tangents.size(), 4):
-				tangents[i] *= -1.
-				tangents[i + 3] *= -1.
-			arrays[Mesh.ARRAY_TANGENT] = tangents
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		indices.reverse()
-		arrays[Mesh.ARRAY_INDEX] = indices
-		reflected.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_mesh_cache[left] = reflected
-	return reflected
-
-
 func _piece(parent: Node3D, key: String, left := false) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()
-	piece.mesh = _left_piece(key) if left else _mesh_cache[key]
+	piece.mesh = FINISH.mirrored(_mesh_cache[key]) if left else _mesh_cache[key]
 	piece.material_override = _paint
 	parent.add_child(piece)
 	return piece

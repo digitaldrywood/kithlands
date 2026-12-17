@@ -20,6 +20,32 @@ const TILES := {
 static var _shared := {}
 
 
+static func mirrored(original: Mesh) -> Mesh:
+	if original.has_meta(&"_mirrored_x"):
+		return original.get_meta(&"_mirrored_x")
+	var reflected := ArrayMesh.new()
+	for surface in original.get_surface_count():
+		var arrays := original.surface_get_arrays(surface)
+		for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+			var vectors: PackedVector3Array = arrays[channel]
+			for i in vectors.size():
+				vectors[i].x *= -1.
+			arrays[channel] = vectors
+		if arrays[Mesh.ARRAY_TANGENT] != null:
+			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+			for i in range(0, tangents.size(), 4):
+				tangents[i] *= -1.
+				tangents[i + 3] *= -1.
+			arrays[Mesh.ARRAY_TANGENT] = tangents
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		indices.reverse()
+		arrays[Mesh.ARRAY_INDEX] = indices
+		reflected.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		reflected.surface_set_material(surface, original.surface_get_material(surface))
+	original.set_meta(&"_mirrored_x", reflected)
+	return reflected
+
+
 static func detail(mat: StandardMaterial3D, kind: String) -> void:
 	if kind not in TILES:
 		return

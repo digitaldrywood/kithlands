@@ -40,19 +40,16 @@ func populate(id: String, center: Vector2, tint: Color = Color.WHITE) -> void:
 		var limbs: Array[MeshInstance3D] = []
 		var rear: Array[MeshInstance3D] = []
 		for side in [0] if fish else [-1, 1]:
-			var limb := _instance(body, _cache[key][1])
+			var limb := _instance(body, _cache[key][1], side < 0)
 			limb.position = Vector3(side * (.038 if swift else .013), 0, -.137 if fish else .018)
 			if local:
 				limb.position = INSECTS.JOINT * Vector3(side, 1, 1)
-				var hind := _instance(body, _cache[key][2])
+				var hind := _instance(body, _cache[key][2], side < 0)
 				hind.position = Vector3(.036 * side, .015, -.021)
-				hind.scale.x = side
 				rear.append(hind)
 			if swift:
-				var tip := _instance(limb, _cache[key][2])
-				tip.position = SPECIES.ELBOW
-			if side < 0:
-				limb.scale.x = -1
+				var tip := _instance(limb, _cache[key][2], side < 0)
+				tip.position = SPECIES.ELBOW * Vector3(side, 1, 1)
 			limbs.append(limb)
 		body.scale = (
 			Vector3.ONE * (1.0 - i * .048) * (1.1 if swift or fish else .93 if local else .61)
@@ -72,9 +69,9 @@ func populate(id: String, center: Vector2, tint: Color = Color.WHITE) -> void:
 	)
 
 
-func _instance(parent: Node3D, shape: Mesh) -> MeshInstance3D:
+func _instance(parent: Node3D, shape: Mesh, left := false) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	node.mesh = shape
+	node.mesh = preload("res://field_finish.gd").mirrored(shape) if left else shape
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(node)
 	return node
@@ -173,10 +170,10 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 					if flock.bird:
 						var tip: Node3D = limb.get_child(0)
 						limb.rotation.y = sign_x * .95 * land
-						tip.rotation.z = lerpf(
+						tip.rotation.z = sign_x * lerpf(
 							(.43 * sin(rhythm - .74) - .21) * (1. - glide), -.06, land
 						)
-						tip.rotation.y = lerpf(.21 * (1. - beat) * (1. - glide), .82, land)
+						tip.rotation.y = sign_x * lerpf(.21 * (1. - beat) * (1. - glide), .82, land)
 					else:
 						limb.rotation.x = .15 * cos(rhythm + .37) * (1. - land)
 

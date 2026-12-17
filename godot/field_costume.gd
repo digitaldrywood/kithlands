@@ -1,5 +1,6 @@
 extends RefCounted
 ## Preserve all joint transforms while swapping the mesh on each animated pivot.
+const FINISH := preload("res://field_finish.gd")
 const OUTFITS := preload("res://assets/wardrobe.glb")
 const APPRENTICE := preload("res://assets/career_mantles.glb")
 # UV2.y on a robe identifies the dyed stole and linen. Preserve the
@@ -36,7 +37,7 @@ func bind(root: MeshInstance3D) -> void:
 			for surface in part.mesh.get_surface_count():
 				var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
 				source.vertex_color_use_as_albedo = true
-				preload("res://field_finish.gd").detail(source, source.resource_name)
+				FINISH.detail(source, source.resource_name)
 			caps[str(part.name)] = part.mesh
 		rack.free()
 	origin = root.get_parent().scene_file_path.get_file().get_basename()
@@ -52,15 +53,14 @@ func bind(root: MeshInstance3D) -> void:
 		var trim := MeshInstance3D.new()
 		trim.name = "ApprenticeMantle"
 		pieces[side].add_child(trim)
-		if side == "Left":
-			trim.scale.x = -1
 		trims.append(trim)
 
 
 func specialize(title: String, armor: String, replaced: bool) -> void:
 	var style := title.replace(" ", "")
+	var cap: Mesh = null if replaced or armor.is_empty() else caps.get(style)
 	for trim in trims:
-		trim.mesh = null if replaced or armor.is_empty() else caps.get(style)
+		trim.mesh = FINISH.mirrored(cap) if cap and trim == trims[0] else cap
 		trim.visible = trim.mesh != null
 
 
