@@ -148,6 +148,7 @@ it complete.
 - [x] Show the exact heirloom and stat changes at [homecoming](EXPEDITION_PROGRESS.md#december-16--return-to-camp), keep Escape reversible and let the first movement input work on return.
 - [x] Match the [first Vale offer](EXPEDITION_PROGRESS.md#december-16--first-vale-leads) in the tracker and at the quest giver after returning from a level 2 starter story.
 - [x] Match district kill messages to the [pinned supply quest or hunt](EXPEDITION_PROGRESS.md#december-16--shared-patrol-credit). Preserve credit, XP and loot with tracking hidden.
+- [x] Keep [quest captions clear of the tracker](EXPEDITION_PROGRESS.md#december-17--quest-captions) and preserve the marker when the name cannot fit.
 - [x] Show [local kill credit](EXPEDITION_PROGRESS.md#december-16--patrol-credit-after-combat) for split patrols, respect hidden tracking and direct players to the remaining ground or the quest giver.
 - [x] Show [when an early kill returns](proofs/expedition-early-Vj4DgynT/README.md) in every starter story. Preserve loot, require a fresh kill and distinguish object inspection from conversation.
 - [x] Show [guardian rewards](proofs/expedition-rescue-CKsWmxdt/README.md) for both resolutions in all nine starter campaigns. Preview rescue XP and distinguish guided completion from earned mastery.

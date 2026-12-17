@@ -1027,6 +1027,9 @@ func receive(data: Dictionary) -> void:
 	var head := Rect2()
 	if not data.combat:
 		areas = Sign.clearances(camera, data.party, actors)
+		if hud.sheet.is_visible_in_tree():
+			var guide := preload("res://field_reticle.gd").guide_rect(hud)
+			areas.append(hud.sheet.get_global_transform_with_canvas() * guide)
 		if atlas.is_visible_in_tree() and not atlas.expanded:
 			areas.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
 		head = Sign.raised_head(camera, actors[data.party[int(data.leader)].id])

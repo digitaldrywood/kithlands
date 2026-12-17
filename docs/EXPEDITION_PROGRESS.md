@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Quest captions
+
+[Sela’s prompt](proofs/expedition-tracker-X48LQyrF/sela.webp) used to run through the field guide beneath the quest tracker. World signs now reserve the same area as cast warnings, including the expanded guide and HUD scale. If only the gold marker fits, it remains clickable. The regular browser export passed expedition-council.mjs for Fenn with --homecoming both with --keyboard and with [touch emulation](proofs/expedition-tracker-X48LQyrF/touch.webp) at 1280 × 720. Both reopened the reward after dismissal. Headless field_sign_test.gd, field_reticle_test.gd and field_quest_hosts_test.gd passed, including 13 hosts with offers, active quests and completed objectives.
+
 ## December 17 · Reef glass
 
 The Glasshouse and Dispensary used the cliff texture across the entire building. Their authored pigments now separate cool glass and bronze ribs from the rough foundation. The glass uses an opaque, view-dependent reflection with moving highlights. You cannot see through it. Compare the [Glasshouse entrance](proofs/expedition-glass-3YsmQ2Vb/glasshouse-entry.webp), [dome](proofs/expedition-glass-3YsmQ2Vb/glasshouse-roof.webp), [Dispensary entrance](proofs/expedition-glass-3YsmQ2Vb/dispensary-entry.webp) and [lantern](proofs/expedition-glass-3YsmQ2Vb/dispensary-roof.webp). Earlier views are on the left.

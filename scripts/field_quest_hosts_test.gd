@@ -110,6 +110,12 @@ func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: Strin
 		if proof and (status == "offer" or site.id == "warden"):
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(proof.path_join(site.id + "-" + status + ".png"))
+		for touch in [false, true]:
+			var tip := camera.unproject_position(tag.global_position)
+			var tracker := Rect2(Vector2.ZERO, tip - Vector2(0., 26.))
+			tag.present(camera, site, "", touch, [tracker], Rect2(), cue)
+			check(tag.quest_mark.visible and tag.text.is_empty(), site.id + " caption behind tracker")
+			check(tag.click_point().is_equal_approx(tag.quest_mark.global_position), site.id + " hidden click")
 	check(QuestHosts.cue(site, null).is_empty() and QuestHosts.cue(site, {}).is_empty(), "Absent state")
 	tag.present(camera, site, "", true)
 	check(not tag.quest_mark.visible and tag.text.is_empty() and tag.badge.visible and tag.badge.texture == Sign.PERSON, "No quest remaining")

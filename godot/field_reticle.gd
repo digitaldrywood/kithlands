@@ -138,6 +138,10 @@ func _attack_edge(camera: Camera3D, target: Vector3, unit: float) -> void:
 		draw_polyline(line, GOLD, 2.5 * unit, true)
 
 
+static func guide_rect(overlay) -> Rect2:
+	return Rect2(0., 0., 306., guide_edge(overlay) + 8.)
+
+
 static func guide_edge(overlay) -> float:
 	return maxf(overlay.journal_button.get_rect().end.y, overlay.guide_bottom)
 
@@ -211,7 +215,7 @@ static func cast_marks(scene) -> Array[Dictionary]:
 		if not screen.has_point(point):
 			continue
 		if reserved.is_empty():
-			reserved.append(Rect2(0., 0., 306., guide_edge(overlay) + 8.))
+			reserved.append(guide_rect(overlay))
 			reserved.append(Rect2(screen.end.x - 246., 0., 254., 245.))
 			reserved.append(overlay.target.get_rect().merge(overlay.pursue.get_rect()).grow(8.).grow_side(SIDE_BOTTOM, 90.))
 			var plaque := marker_rect(scene)
