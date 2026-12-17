@@ -693,6 +693,7 @@ Include:
 - [x] Distinguish target distance from skill range. Check [manual approach](proofs/expedition-approach-WGykVc8v/web-short.webp) and patrol credit on Mac and Chrome.
 - [x] Enemy awareness and pursuit
 - [x] Enemy leashing
+- [x] Preserve [enemy health and incoming attacks](EXPEDITION_PROGRESS.md#december-17--pursuit-during-a-handoff) when switching to a distant healer while the tank is still fighting. Keep patrol boundaries intact.
 - [x] Melee and ranged combat · [Back-line movement and portrait handoffs](proofs/expedition-crossing-xvjHXmqz/README.md)
 - [x] Interruptible abilities
 - [x] Cast times

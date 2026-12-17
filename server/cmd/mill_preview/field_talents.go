@@ -323,6 +323,18 @@ func (f *fieldSession) challenge() {
 const tankThreat = 22
 const pursuitRange = 11
 
+func (f *fieldSession) canPursueParty(e *foeState) bool {
+	if e.dist(f.anchor()) <= pursuitRange {
+		return true
+	}
+	for i := range f.Progress.Size {
+		if i != f.Leader && f.threatCandidate(e, i) {
+			return true
+		}
+	}
+	return false
+}
+
 // Close formation members can draw the first attack. A companion dealing
 // damage from a distant post is also a valid target while visible and in
 // pursuit range. Merely placing a distant tank must not pull another pack.
@@ -331,7 +343,7 @@ func (f *fieldSession) threatCandidate(e *foeState, i int) bool {
 		return false
 	}
 	at := f.Members[i]
-	if at.dist(f.anchor()) <= 4 {
+	if at.dist(f.anchor()) <= 4 && e.dist(f.anchor()) <= pursuitRange {
 		return true
 	}
 	_, posted := f.posts[f.Lineup[i]]

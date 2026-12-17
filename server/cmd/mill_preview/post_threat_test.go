@@ -57,3 +57,77 @@ func TestGuardPostThreat(t *testing.T) {
 		})
 	}
 }
+
+func TestPursuitHandoff(t *testing.T) {
+	f, e := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)
+	f.warp(point{})
+	e.point = point{X: 1.5}
+	f.world.Patrols[0].point = e.point
+	f.world.Patrols[0].ToX, f.world.Patrols[0].ToZ = 2, 0
+	f.Target = e.ID
+	post := point{X: -10}
+	f.command(fieldOrder{Mode: "guard", Hero: f.Lineup[healer], point: post})
+	for range 30 {
+		f.move(.1)
+	}
+	if f.Members[healer] != post || e.dist(post) <= pursuitRange {
+		t.Fatal("healer did not reach the rear post", f.Members)
+	}
+	f.hit(e, tank, 25, "strike")
+	hp := e.HP
+	e.Threat[healer] = 500
+	f.markCast(e, f.combatSpec(e.fieldEnemy).Cast, 1.5, 2, f.anchor())
+	f.handoff(healer)
+	f.advanceFoe(0, .1)
+	if !e.Chasing || e.Returning || e.HP != hp || e.Remaining != 1.4 || f.threatTarget(e, 0) != tank {
+		t.Fatal("handoff reset the encounter or attracted an unreachable target", e.Status, e.HP, e.Remaining, e.Threat)
+	}
+	before := f.Progress.HP[tank]
+	for range 14 {
+		f.advanceFoe(0, .1)
+	}
+	if f.Progress.HP[tank] >= before || e.Remaining > 0 {
+		t.Fatal("announced attack missed the stationary tank")
+	}
+	f.Members[tank] = post
+	f.advanceFoe(0, .1)
+	if !e.Returning || e.HP != e.MaxHP {
+		t.Fatal("inactive bystander kept the fight alive")
+	}
+}
+
+func TestPursuitBoundaries(t *testing.T) {
+	f, e := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)
+	f.warp(point{X: -12})
+	e.point = point{}
+	f.world.Patrols[0].point = e.point
+	f.world.Patrols[0].ToX, f.world.Patrols[0].ToZ = 1, 0
+	f.Members[striker] = point{X: -6}
+	f.command(fieldOrder{Mode: "hold", Hero: f.Lineup[striker]})
+	if f.canPursueParty(e) {
+		t.Fatal("idle guard prolonged pursuit")
+	}
+	f.hit(e, striker, 10, "spark")
+	f.advanceFoe(0, .1)
+	if !e.Chasing || f.threatTarget(e, 0) != striker {
+		t.Fatal("lost the attacking guard")
+	}
+	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, []fieldRect{{point: point{X: -3}, W: 1, D: 4}})
+	if f.canPursueParty(e) {
+		t.Fatal("guard behind cover prolonged pursuit")
+	}
+	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)
+	f.Progress.HP[striker] = 0
+	if f.canPursueParty(e) {
+		t.Fatal("fallen guard prolonged pursuit")
+	}
+	f.Progress.HP[striker] = 1
+	f.world.Patrols[0].point = point{X: 15}
+	f.world.Patrols[0].ToX = 16
+	f.advanceFoe(0, .1)
+	if !e.Returning || e.Chasing {
+		t.Fatal("guard pulled patrol out of its territory")
+	}
+}

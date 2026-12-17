@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Pursuit during a handoff
+
+A healer posted 10 m behind the tank could take control while a foe was 1.5 m in front of the tank. The old chase check restored all 900 HP and cleared the cast on the next tick. TestPursuitHandoff reproduced the reset before the fix. The same test now preserves damage, spends 0.1 s of the 1.5 s windup and resolves the hit against the stationary tank. TestPursuitBoundaries checks active and idle posts, walls, fallen heroes and the 14 m patrol limit.
+
+From server, go test -p 1 ./cmd/mill_preview -run '^Test(PursuitHandoff|GuardPostThreat|FieldLeashAndDefeat|FieldVaultPacks|CombatPosition|Profile|Focus|FieldBelfryBalance|FieldTelegraphDodge|WildPursuit|FieldTalent)' -count=1 and go test -p 1 ./cmd/mill_preview -run '^Test(Pursuit|Enemy|GuardPost|FieldLeash)' -count=1 passed. The level 8 Belfry party won in 43.6 seconds with active commands. Without them it reset in phase two. The parallel make balance-sim smoke check passed.
+
 ## December 17 · Companion stories in reserve
 
 Journal → Bonds retains accepted chapters for absent heroes. Paused entries show the objective, count and a link to that hero’s roster card. Finished chapters keep the ending and recorded reward in Bonds and Done. Reserve entries stay outside the active quest list, so they cannot claim rewards, appear on the map or replace an active objective.
