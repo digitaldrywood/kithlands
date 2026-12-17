@@ -245,7 +245,7 @@ func point_to(camera: Camera3D, anchor: Vector3, touch: bool, areas: Array[Rect2
 	var screen := camera.get_viewport().get_visible_rect()
 	var point := camera.unproject_position(anchor)
 	var radius := 18. if touch else 14.
-	for gap: float in [5., 15., 28., -28., -54.]:
+	for gap: float in [5., 15., 28., -28., -54., -80., -106., -132.]:
 		var target := point + Vector2.UP * (radius + gap)
 		var box := Rect2(target, Vector2.ZERO).grow(radius)
 		if not screen.grow(-4.).encloses(box) or not _clear(box, areas):

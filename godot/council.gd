@@ -261,6 +261,8 @@ func _layout() -> void:
 	panel.custom_minimum_size = Vector2(width, y)
 	var fit := sheet.page_fit(view, touch)
 	var minimum_scale := minf(fit.x, .92) if confirm.visible else fit.x
+	if card.get("brush"):
+		minimum_scale = minf(fit.x, 1.)
 	var body := minf(y, maxf(136, fit.y / minimum_scale - 196))
 	_place(scroll, sheet.MARGIN, 102, width + 20, body)
 	sheet.height = body + 196

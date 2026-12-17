@@ -33,7 +33,7 @@ func _run() -> void:
 	assert(marker.text == "" and marker.badge.visible and not marker.badge.no_depth_test)
 	var spot := Vector3(0., 1.5, 0.)
 	var projected := camera.unproject_position(spot)
-	var panel := Rect2(projected - Vector2(46., 55.), Vector2(92., 55.))
+	var panel := Rect2(projected - Vector2(46., 55.), Vector2(92., 118.))
 	var panels: Array[Rect2] = [panel]
 	marker.point_to(camera, spot, true, panels)
 	assert(panels.size() == 2 and not panel.intersects(panels[1]))

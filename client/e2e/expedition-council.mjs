@@ -28,6 +28,7 @@ const visit = process.argv.includes("--visit");
 const approach = process.argv.includes("--approach");
 const family = visit ? "resident" : approach ? "approach" : "pledge";
 const keyboard = process.argv.includes("--keyboard");
+const portrait = process.argv.includes("--portrait");
 const dir = mkdtempSync(join(root, "client/tmp/council-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
@@ -77,7 +78,9 @@ async function run() {
   assert(Number(bound) > 0);
   const base = "http://127.0.0.1:" + bound;
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
-    viewport: { width: 1280, height: 720 },
+    viewport: portrait
+      ? { width: 820, height: 1180 }
+      : { width: 1280, height: 720 },
     hasTouch: !keyboard,
     headless: true,
     ...(process.platform === "darwin"
@@ -139,9 +142,11 @@ async function run() {
       if (!process.argv.includes("--pointer")) return press("f");
       assert.equal(localStop, 3);
       assert(!process.argv.includes("--close"));
-      const y = hero === "mira" ? 84 : 135;
-      if (keyboard) await page.mouse.click(724, y, { button: "right" });
-      else await page.touchscreen.tap(724, y);
+      const [x, y] = portrait
+        ? [548, hero === "mira" ? 225 : 235]
+        : [724, hero === "mira" ? 84 : 135];
+      if (keyboard) await page.mouse.click(x, y, { button: "right" });
+      else await page.touchscreen.tap(x, y);
     };
     await shot("local");
     const working = frame((f) =>
@@ -153,7 +158,11 @@ async function run() {
     await shot("choice");
     if (hero === "mira") {
       const brushed = frame((f) => f.detour?.work?.includes("Collect pollen"));
-      await press(String(stop.brush.correct + 1));
+      if (keyboard || localStop !== 3)
+        await press(String(stop.brush.correct + 1));
+      else if (portrait)
+        await page.touchscreen.tap(380, 655 + 91 * stop.brush.correct);
+      else await page.touchscreen.tap(285, 410 + 70 * stop.brush.correct);
       await brushed;
       await shot("collect");
     } else {
@@ -178,7 +187,9 @@ async function run() {
       assert.equal(restored.detour.destination, following);
       await shot("restored");
     }
-    await press("j");
+    if (keyboard) await press("j");
+    else if (portrait) await page.touchscreen.tap(130, 220);
+    else await page.touchscreen.tap(130, 184);
     await shot("journal");
     assert.deepEqual(errors, []);
     return;

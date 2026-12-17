@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Tablet quest controls
+
+The target bar obscured both quest arrows in portrait. The arrow can now move farther down the model to clear that bar. In landscape the field notes scale down enough to expose the third answer before scrolling.
+
+In headless Chrome with touch enabled at 820 × 1180, [Mira collected pollen](proofs/expedition-tablet-pzCBv9Np/pollen.webp) and [Oren watered the hazel and refilled his cup](proofs/expedition-tablet-pzCBv9Np/roots.webp). Both journals showed one completed stop and the next destination. Run `node client/e2e/expedition-council.mjs 21273 mira --local-stop --pointer --portrait` and repeat with oren. Omit `--portrait` for [Mira’s three answers at 1280 × 720](proofs/expedition-tablet-pzCBv9Np/answers.webp). These checks use simulated touch. Physical tablet testing remains open.
+
+Headless Godot passed field_outpost, field_sign, field_quest_hosts, field_reticle, field_action_tip, field_target, field_dialogue and quest_sheet. The Go suite passed with `make test`. On the preceding export, `node client/e2e/expedition-loot.mjs 21272 --click-loot --consecutive` verified that nearby drops wait for input and receipts clear across reconnects.
+
 ## December 17 · Pointing at quest objects
 
 The tracked objective points to the actual outpost model. The old interaction point could be two meters away. Right-click or tap the downward arrow to interact. A notice that would cover it moves above the action bar. Check Dawn petal with [mouse](proofs/expedition-pointer-ctUJTXxy/dawn-mouse.webp) and [touch](proofs/expedition-pointer-ctUJTXxy/dawn-touch.webp), then the hazel mother with [mouse](proofs/expedition-pointer-ctUJTXxy/hazel-mouse.webp) and [touch](proofs/expedition-pointer-ctUJTXxy/hazel-touch.webp).
