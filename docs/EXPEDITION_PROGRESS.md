@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · When the tank falls
+
+[Iron Steward takeover](proofs/expedition-survivor-0eOMRyjC/switch.webp) in headless Chrome on build 21309. The disposable save started Alden at one HP with no mana in the party. The test sent Hold orders for Rook and Mira through the command stream. When Alden fell, only Mira retained a post. After moving Rook with S and switching to Mira with F3, neither had a post. The Auto badges in these frames do not distinguish a posted companion.
+
+TestCombatPositionHandoffSurvivor and TestCombatPositionHandoffStop failed before the change. The stopped switch moved two allies by 28 cm on the first update. The same tests, companion orders, profile, formation, mount and movement regressions and make balance-sim passed after the fix.
+
 ## December 17 · Rereading a chest payout
 
 [Desktop](proofs/expedition-review-L4qBmRS2/desk2328.webp) and [emulated touch](proofs/expedition-review-L4qBmRS2/touch2328.webp) on build 21308. Open Bags and select Last loot to see the last pickup again. While a receipt is visible this restarts its current set of pages. After it fades the button replays the last server payout. It clears on world load and leaves saves unchanged.

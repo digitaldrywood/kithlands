@@ -98,6 +98,50 @@ func TestCombatPositionHandoff(t *testing.T) {
 	}
 }
 
+func TestCombatPositionHandoffStop(t *testing.T) {
+	f := marchingTrio(t)
+	positionParty(f, point{X: 1.5})
+	settleParty(t, f)
+	start := f.Members
+	f.direction = point{X: -1}
+	next := int(healer)
+	f.step(fieldCommand{Leader: &next}, f.last)
+	f.move(.05)
+	if f.Leader != next || f.Members != start {
+		t.Fatalf("stopped switch moved formation: %v to %v", start, f.Members)
+	}
+}
+
+func TestCombatPositionHandoffSurvivor(t *testing.T) {
+	for _, mode := range []string{"guard", "hold"} {
+		t.Run(mode, func(t *testing.T) {
+			f := marchingTrio(t)
+			e := positionParty(f, point{X: 1.5})
+			settleParty(t, f)
+			id := f.Lineup[striker]
+			f.command(fieldOrder{Hero: id, Mode: mode, point: f.Members[striker].add(point{X: 1})})
+			f.command(fieldOrder{Hero: f.Lineup[healer], Mode: "hold"})
+			if len(f.posts) != 2 {
+				t.Fatal("missing initial orders", f.posts)
+			}
+			f.Progress.HP[tank] = 1
+			f.hurt(e, tank, 1000, true)
+			if f.Leader != striker || len(f.posts) != 1 || f.frame(false).Party[striker].Post != nil {
+				t.Fatalf("takeover by %d left orders %v", f.Leader, f.posts)
+			}
+			f.direction = point{X: -1}
+			for range 6 {
+				f.move(.05)
+			}
+			next := int(healer)
+			f.step(fieldCommand{Leader: &next}, f.last)
+			if f.Leader != healer || len(f.posts) != 0 {
+				t.Fatal("old post survived release", f.posts)
+			}
+		})
+	}
+}
+
 func TestCombatPositionHandoffDanger(t *testing.T) {
 	f := marchingTrio(t)
 	e := positionParty(f, point{X: 1.5})

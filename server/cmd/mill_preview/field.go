@@ -524,9 +524,12 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if f.ReturningGrace > 0 && (c.Action != "" || c.Target != "" && c.Target != "clear" || c.Order != nil) {
 		f.endGrace()
 	}
+	f.direction = point{c.DX, c.DZ}
+	if f.direction.dist(point{}) > 1 {
+		f.direction = point{}.toward(f.direction, 1)
+	}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
 		f.handoff(*c.Leader)
-		delete(f.posts, f.Lineup[f.Leader])
 		f.resumeMarch()
 	}
 	if c.Order != nil {
@@ -543,10 +546,6 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	}
 	if id, ok := strings.CutPrefix(c.Action, "quest:"); ok {
 		c.Action = "talk:" + strings.TrimPrefix(id, "accept:")
-	}
-	f.direction = point{c.DX, c.DZ}
-	if f.direction.dist(point{}) > 1 {
-		f.direction = point{}.toward(f.direction, 1)
 	}
 	if f.direction != (point{}) || c.Go || strings.HasPrefix(c.Action, "use:") {
 		f.interrupted = ""
