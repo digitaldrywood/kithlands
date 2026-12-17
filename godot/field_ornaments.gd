@@ -348,8 +348,15 @@ func _sash() -> void:
 
 
 func _cuisse() -> void:
-	var rim := _section(Vector3(.0, -.409, .017), X * .083, Z * .089)
-	_join(rim, _section(Vector3(.0, -.15, 0), X * .103, Z * .107), shell, metallic)
+	var lining := _section(Vector3(0, -.441, .016), X * .032, Z * .037)
+	var fold := _section(Vector3(0, -.421, .016), X * .063, Z * .071)
+	var rim := _section(Vector3(0, -.385, .014), X * .082, Z * .086)
+	var welt := _section(Vector3(0, -.375, .014), X * .087, Z * .092)
+	_join(_section(Vector3(0, -.45, .016), X * .001, Z * .001), lining, DARK)
+	_join(lining, fold, HIDE)
+	_join(fold, rim, HIDE)
+	_join(rim, welt, trim, .18)
+	_join(welt, _section(Vector3(.0, -.15, 0), X * .103, Z * .107), shell, metallic)
 	_join(
 		_section(Vector3(.0, -.15, 0), X * .103, Z * .107),
 		_section(Vector3.ZERO, X * .105, Z * .11),
@@ -406,13 +413,21 @@ func _greave() -> void:
 		Vector4(-.226, .082, .084, -.012),
 		Vector4(-.159, .091, .094, -.012),
 		Vector4(-.084, .086, .09, .0),
+		Vector4(-.05, .084, .086, .0),
+		Vector4(-.024, .082, .083, .0),
+		Vector4(-.015, .085, .087, .0),
+		Vector4(-.006, .081, .082, .0),
 		Vector4(.013, .079, .082, .0),
 		Vector4(.05, .057, .068, .0),
 		Vector4(.063, .001, .001, .0)
 	]:
 		var rim := _section(Vector3(0, row.x, row.w), X * row.y, Z * row.z)
 		if last.size():
-			_join(last, rim, shell, metallic)
+			if row.x > -.05:
+				var lining := HIDE if metallic else shell.darkened(.12)
+				_join(last, rim, Color(lining, 0.))
+			else:
+				_join(last, rim, shell, metallic)
 		last = rim
 	for i in range(2 + tier):
 		var t := float(i) / (1 + tier)
@@ -441,9 +456,17 @@ func _greave() -> void:
 			var p := Vector3(0, -.301 + j * .043, .061 + j * .005)
 			_wand(p - X * .041, p + X * .041 + UP * .021, .004, trim)
 	else:
-		var p := Vector3(0, -.021, .073)
-		_gem(p, X * .087, UP * (.084 + .014 * tier), Z * .041, shell, metallic)
-		_emblem(p + Z * .045, .022)
+		var p := Vector3(0, -.012, .02)
+		var height := .08 + .006 * tier
+		var back := _section(p - Z * .012, UP * (height - .006), X * .093)
+		var edge := _section(p, UP * height, X * .098)
+		var ridge := _section(p + Z * .055, UP * height * .83, X * .083)
+		var boss := _section(p + Z * .086, UP * .036, X * .042)
+		_join(back, edge, trim, .2)
+		_join(edge, ridge, shell.darkened(.1), metallic)
+		_join(ridge, boss, shell, metallic)
+		_join(boss, _section(p + Z * .096, UP * .001, X * .001), shell, metallic)
+		_emblem(p + Z * .097, .022)
 		if rank >= 2:
 			_gem(
 				Vector3(0, -.196, .087),

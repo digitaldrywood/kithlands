@@ -23,12 +23,19 @@ uniform sampler2D hide_tile : repeat_enable, filter_linear_mipmap;
 uniform sampler2D steel_tile : repeat_enable, filter_linear_mipmap;
 uniform sampler2D links_tile : repeat_enable, filter_linear_mipmap;
 uniform bool apron;
+uniform bool fitted_boot;
+uniform mat3 knee_bend = mat3(1.0);
 """
 	+ preload("res://field_drape.gd").FOLDS
 	+ HEMS.LIFT
 	+ """
 void vertex(){
 	surface=VERTEX;
+	if(fitted_boot && COLOR.a<.5){
+		float flex=.46*smoothstep(-.05,.045,VERTEX.y);
+		VERTEX=mix(VERTEX,knee_bend*VERTEX,flex);
+		NORMAL=normalize(mix(NORMAL,knee_bend*NORMAL,flex));
+	}
 	if(apron) drape(VERTEX, NORMAL);
 	if(UV.x<0.0){
 		fold(VERTEX, NORMAL, UV2.y);

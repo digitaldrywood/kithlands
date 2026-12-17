@@ -21,6 +21,7 @@ var _root: MeshInstance3D
 var _ordinary := {}
 var _lining: Array[MeshInstance3D] = []
 var _boots: Array[MeshInstance3D] = []
+var _greaves: Array[MeshInstance3D] = []
 var _wrists := {}
 var _sleeves: Array[MeshInstance3D] = []
 var _anchors: Array[Dictionary] = []
@@ -112,6 +113,13 @@ func _fit_boot(side: String) -> void:
 		_mount(link, "feet", Vector3(width, 1., width), "feet" if shin else "slipper")
 
 
+func _bend_cuffs() -> void:
+	for pin in _greaves:
+		var scale_fit := Basis.from_scale(pin.scale)
+		var bend := Basis(_rig.get_bone_pose_rotation(pin.get_parent().bone_idx).inverse())
+		pin.material_override.set_shader_parameter("knee_bend", scale_fit.inverse() * bend * scale_fit)
+
+
 func _mount(pivot: Node3D, slot: String, fit := ONE, part := "") -> MeshInstance3D:
 	var pin := MeshInstance3D.new()
 	pin.name = "Fitted" + slot.capitalize().replace(" ", "")
@@ -180,6 +188,7 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 	_loop = _carried.affine_inverse() * GRIP
 	_tilt = Basis.from_euler(Vector3(-1.23, -.45, .07) if book else Vector3(.11, .31, -.04))
 	_offering = false
+	_greaves.clear()
 	for anchor in _anchors:
 		var pin: MeshInstance3D = anchor.node
 		var item: Dictionary = items.get(anchor.slot, {})
@@ -227,8 +236,22 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 				accent,
 				profile
 			)
+		if section == "feet" and pin.material_override == _paint:
+			var boot := _paint.duplicate() as ShaderMaterial
+			boot.set_shader_parameter("fitted_boot", true)
+			pin.material_override = boot
+		elif section == "gaiter":
+			pin.material_override = _paint
 		pin.mesh = _library[key]
 		pin.visible = true
+		if section == "feet":
+			_greaves.append(pin)
+	if not _greaves.is_empty():
+		if not _rig.skeleton_updated.is_connected(_bend_cuffs):
+			_rig.skeleton_updated.connect(_bend_cuffs)
+		_bend_cuffs()
+	elif _rig and _rig.skeleton_updated.is_connected(_bend_cuffs):
+		_rig.skeleton_updated.disconnect(_bend_cuffs)
 
 
 func animate(working: bool) -> void:

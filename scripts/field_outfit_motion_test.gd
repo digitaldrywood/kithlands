@@ -48,7 +48,7 @@ func _run() -> void:
 	var count := 0
 	for hero in roster:
 		for path in hero.paths:
-			_trial(hero.id, classes[path])
+			await _trial(hero.id, classes[path])
 			count += 1
 	print(
 		"Outfits ",
@@ -158,6 +158,27 @@ func _trial(id: String, card: Dictionary) -> void:
 			else:
 				planted.erase(leg.foot)
 	_check(bones._swimmer != null or contacts >= 48, id + " missing support steps")
+	var harness = a.attire.relics.harness
+	var flexible: bool = not bones._legs.is_empty() and card.starter_armor != "Cloth"
+	_check(harness._greaves.size() == (2 if flexible else 0), id + " incorrect cuff count")
+	if flexible:
+		for i in 2:
+			bones.set_bone_pose_rotation(bones._legs[i].shin, Quaternion(Vector3.RIGHT, .5 + i))
+		await process_frame
+		await process_frame
+		for pin in harness._greaves:
+			var slot: int = pin.get_parent().bone_idx
+			var fit := Basis.from_scale(pin.scale)
+			var applied: Basis = pin.material_override.get_shader_parameter("knee_bend")
+			var desired := Basis(bones.get_bone_pose_rotation(slot).inverse()) * fit
+			_check((fit * applied).is_equal_approx(desired), id + " incorrect cuff rotation")
+			var colors: PackedColorArray = pin.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			var masked := 0
+			for color in colors:
+				masked += int(color.a < .5)
+			_check(masked > 0 and masked < colors.size(), id + " missing cuff mask")
+	a.attire.refresh([], card.role, card.title, card)
+	_check(not bones.skeleton_updated.is_connected(harness._bend_cuffs), id + " stale cuff update")
 	a.free()
 
 
