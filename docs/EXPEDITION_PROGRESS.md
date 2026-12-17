@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Looking ahead over a jump
+
+[Riverfolk Bay](proofs/expedition-gaze-pykE4NE8/bay.webp) before and after, left to right. [Cragborn Ram](proofs/expedition-gaze-pykE4NE8/ram.webp) before and after, top to bottom. The standing jumps used the same side camera and capture delays in headless Chrome. Browser frames differ in jump phase. Compare the [running jump angles](proofs/expedition-gaze-pykE4NE8/pitch.csv) for synchronized motion. The head angle measures the head bone relative to vertical, not the pupils.
+
+At 60 Hz Brin’s head tilted 24.53° at the peak of the nod. It now reaches 7.03° and the torso still reaches 48.36°. The neck accounts for saddle pitch and the rider’s body proportions. The old check covered nine default builds. The new check includes 30, 60 and 120 Hz and three additional builds per rider at 60 Hz.
+
+Headless Godot ran scripts/field_jump_test.gd and its --conversation-only mode. In 81 mounted conversations both palms stayed within 2 mm of the rein targets. Chrome ran client/e2e/expedition-mount.mjs with --standing-jump --profile --close. Alden ran on 21311 and 21312. Brin ran on 21311 and 21313 after the body proportion adjustment. Native rendering remains unverified. The stirrup contact tests cover the ball of the foot. Wider sole checks suggest side intersections and need separate geometry review.
+
 ## December 17 · Reading a position order
 
 [Desktop takeover](proofs/expedition-post-YlfGhsaD/badges2332.webp), [Mira’s tooltip](proofs/expedition-post-YlfGhsaD/tip2332.webp) and [Rook walking to his post in portrait](proofs/expedition-post-YlfGhsaD/tablet2334.webp) on build 21311. Holding and To post take priority over the usual combat badge. The tooltip still shows the active profile and threat. It explains that the order stops automatic dodging and that Follow releases the hero.

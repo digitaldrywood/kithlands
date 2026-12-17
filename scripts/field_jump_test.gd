@@ -203,6 +203,7 @@ func _conversation(card: Dictionary, model: String, rate: int, bearing: float) -
 	var index: int = bones.find_bone("Cowl")
 	var target := Vector3(.74, 1.56, 1.58)
 	var separation := INF
+	var rein_gap := 0.
 	var skull: MeshInstance3D = actor.mount._poll if model else null
 	var vertices := skull.mesh.get_faces() if skull else PackedVector3Array()
 	var eyes: MeshInstance3D = bones._eyes
@@ -212,6 +213,13 @@ func _conversation(card: Dictionary, model: String, rate: int, bearing: float) -
 		if i >= 0 and i < 3 * rate:
 			bones.speaker = target
 		actor._process(dt)
+		if model:
+			for side in ["L", "R"]:
+				var flip := Vector3(-1. if side == "L" else 1., 1., 1.)
+				var wrist: Transform3D = bones.get_bone_global_pose(bones.find_bone("Wrist" + side))
+				var hand: Vector3 = bones.to_global(wrist * (Vector3(.024, -.323, .132) * flip))
+				var grip: Vector3 = actor.mount._bridle.to_global(actor.mount._rein_grip * flip)
+				rein_gap = maxf(rein_gap, hand.distance_to(grip))
 		if not model and not bones._legs.is_empty():
 			var low := INF
 			for j in 2:
@@ -247,6 +255,7 @@ func _conversation(card: Dictionary, model: String, rate: int, bearing: float) -
 	var label := "%s %s %d Hz error %.4f speed %.4f" % [card.id, model if model else "foot", rate, error, peak]
 	print(label, " slip %.5f clearance %.4f bearing %.2f" % [slip, separation, bearing])
 	if model:
+		check(rein_gap < .002, label + " released reins while speaking")
 		check(absf(actor.mount._glance) < .005, label + " retained glance")
 		check(separation > .48 and separation < INF, label + " crowded speaker")
 	check(error < .12 and peak < 9., label)
@@ -455,6 +464,8 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var reference := Vector3.ZERO
 	var upright := Vector3.ZERO
 	var tilt := Vector3.ZERO
+	var gaze_span := Vector2(INF, -INF)
+	var torso_span := Vector2(INF, -INF)
 	var walk_start := rate * 7
 	var start := walk_start + rate * 4
 	for tick in start + 4 * rate:
@@ -495,6 +506,11 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			tilt.x = maxf(tilt.x, Vector3.UP.angle_to(saddle.global_basis.y))
 			tilt.y = maxf(tilt.y, upright.angle_to(body))
 			tilt.z = maxf(tilt.z, reference.angle_to(look))
+		if tick * 10 >= rate * 28 and tick * 10 <= rate * 45:
+			var head_up := (bones.global_basis * bones.get_bone_global_pose(head).basis).y.normalized()
+			var torso_up := (bones.global_basis * bones.get_bone_global_pose(torso).basis).y.normalized()
+			gaze_span = _span(gaze_span, rad_to_deg(asin(head_up.z)))
+			torso_span = _span(torso_span, rad_to_deg(asin(torso_up.z)))
 		var contact := bones.to_global(bones.get_bone_global_pose(joint) * pivot)
 		var actual := saddle.to_local(contact) - seat
 		var expected := Vector3.ZERO
@@ -523,6 +539,9 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 				var foot := bones.get_bone_global_pose(legs[i].foot)
 				var sole := bones.to_global(foot * Vector3(0., -.09 if model == "drake" else -.108, .10 * legs[i].size))
 				slip = maxf(slip, sole.distance_to(saddle.to_global(tread * flip)))
+	print("Jump pitch ", model, " ", appearance, " ", rate, " head ", gaze_span, " torso ", torso_span)
+	check(torso_span.y - torso_span.x > 18., model + " missing forward fold")
+	check(gaze_span.y - gaze_span.x < 7. and gaze_span.y < 12., model + " lost sight of trail")
 	print(model, " ", appearance, " ", rate, " Hz slope seat torso head ", tilt)
 	check(tilt.x > .17 and tilt.y < .09 and tilt.z < .06, model + " rider followed grade " + str(tilt))
 	print(model, " ", appearance, " ", rate, " Hz maximum rein gap ", gap, " stirrup gap ", slip, " seat gap ", shift)
@@ -648,6 +667,7 @@ func _balance(actor: ACTOR, model: String, rate: int) -> void:
 	for tick in 2 * rate:
 		saddle.advance(dt, Vector3.BACK * 6.67 * dt)
 		bones.rider_balance = saddle.rider_balance
+		bones.saddle_pitch = saddle.seat.basis.orthonormalized().get_euler().x
 		bones.animate(dt, 0., 0., false, false, false)
 		if tick < rate:
 			continue
@@ -837,6 +857,7 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 			if steer_at > 0. and arc.flight >= .32 and arc.flight < 1.:
 				var bones = actor.bones
 				bones.rider_balance = saddle.rider_balance
+				bones.saddle_pitch = saddle.seat.basis.orthonormalized().get_euler().x
 				bones.leap = arc
 				bones.animate(dt, 1., 0., false, false, false)
 				var body: Basis = saddle.seat.basis.orthonormalized() * Basis(bones.get_bone_pose_rotation(bones._ids.Traveler))

@@ -32,6 +32,8 @@ var footing := Callable()
 var leap: JUMP
 var riding := false
 var rider_balance := Vector3.ZERO
+var saddle_pitch := 0.
+var _rider_aspect := 1.
 var rider_level := Quaternion.IDENTITY
 var wide_saddle := false
 var stirrup_ankle := Vector3.ZERO
@@ -930,6 +932,7 @@ func _surface(leg: Dictionary, at: Vector3, index: int) -> float:
 
 
 func fit_stirrup(tread: Vector3, scale_factor: Vector3, seat_height: float, sole_depth: float) -> void:
+	_rider_aspect = scale_factor.y / scale_factor.z
 	stirrup_ankle = Vector3.ZERO
 	stirrup_rise = Vector3.ZERO
 	if _swimmer or tread == Vector3.ZERO:
@@ -942,6 +945,11 @@ func fit_stirrup(tread: Vector3, scale_factor: Vector3, seat_height: float, sole
 	var reach: float = leg.upper.length() + leg.lower.length() - .006
 	var rise := sqrt(maxf(0., reach * reach - span.x * span.x - span.z * span.z)) - span.y
 	stirrup_rise = Vector3(0., clampf(rise, 0., .08 * _hip), forward)
+
+
+func _rider_nod(lean: float) -> float:
+	var gaze := .06 + .11 * (lean - .14) - .76 * saddle_pitch
+	return atan2(sin(gaze) * _rider_aspect, cos(gaze)) - lean
 
 
 func _riding_foot(index: int) -> Quaternion:
@@ -1278,7 +1286,7 @@ func animate(
 	set_bone_pose_rotation(_ids.Traveler, basis_pose.get_rotation_quaternion())
 	_rotation(
 		"Cowl",
-		Vector3(-.08 - .62 * (angles.x - rider_balance.x - .14) - .18 * rider_balance.x, angles.y, -.68 * angles.z) if riding else Vector3(
+		Vector3(_rider_nod(angles.x), angles.y, -.68 * angles.z) if riding else Vector3(
 			(
 				-lean * 0.53
 				+ support.nod
