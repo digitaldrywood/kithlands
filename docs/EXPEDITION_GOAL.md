@@ -45,6 +45,7 @@ it complete.
 - [x] Extend parchment conversations to [origin choices](proofs/expedition-council-yVrdDfv9/pledge.webp), training, [local challenges and dungeon decisions](proofs/expedition-council-yVrdDfv9/voices.webp). Verify resident picking, decision previews, separate confirmation and [touch replies](proofs/expedition-council-yVrdDfv9/ulla.webp).
 - [x] Require all three stations on fresh vent and mirror errands. Check all saved configurations for a playable solution.
 - [x] Require local choices at Tidemark, the Last Mooring, Ys, Senn and the final station in all nine origins. Check the interaction prompt at both sides of the range limit.
+- [x] Require a [local harvest or recovered supply](docs/proofs/expedition-supply-KRfsfyOt/reed.webp) on new Far Roads journeys. Preserve stored supplies on earlier accepted routes and test spending, reloading and manual pickup.
 - [x] Test untrained heroes on the four Far Roads supply steps, Sunwash, both nettle deliveries and the four village and companion commissions. Preserve the trained routes and separate payment from turn-in.
 - [x] Play through [both reward choices on all nine starter errands](EXPEDITION_PROGRESS.md#december-17--both-starter-rewards) with the server driver. Verify payment and replay protection after reload.
 - [x] Walk all nine starter errands from fresh saves with manual movement and reload during each. Check [Kit at range and nearby](proofs/expedition-ecology-60D37F0O/distance.webp), guild lessons and town assignments on Mac and Chrome.

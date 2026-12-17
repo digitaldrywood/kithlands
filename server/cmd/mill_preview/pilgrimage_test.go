@@ -719,7 +719,7 @@ func (p *pilgrimage) farRoads() {
 				if attempt > 0 {
 					p.t.Logf("retry %s after %s", s.Site, p.v.Message)
 				}
-				if s.Source != "" && (attempt == 0 || p.f.count(s.Item) == 0) {
+				if s.Source != "" && (attempt == 0 || !p.f.hasRouteSupply(s)) {
 					p.visit(s.Source)
 				}
 				p.visit(s.Site)

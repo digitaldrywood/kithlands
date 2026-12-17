@@ -271,9 +271,13 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 			_, f.Progress.Message = f.routeObjective(r, step)
 			return true
 		}
-		if step.Item != "" && !f.take(step.Item, 1) {
+		if step.Item != "" && (!f.hasRouteSupply(step) || !f.take(step.Item, 1)) {
 			_, f.Progress.Message = f.routeObjective(r, step)
 			return true
+		}
+		if step.Item != "" {
+			delete(f.Marks, step.supplyKey())
+			delete(f.Marks, "recovery:"+step.Site)
 		}
 		f.questItem("route:"+r.ID, 1)
 		f.events = append(f.events, fieldEvent{Kind: "chime", Target: s.ID})
@@ -296,10 +300,43 @@ func (f *fieldSession) routeStatus(r wildRegion) string {
 	}
 }
 
-func (f *fieldSession) lostSupply(r wildRegion, item string) *lootPile {
+const (
+	supplyRequested = 1
+	supplyCollected = 2
+)
+
+func (s wildStep) supplyKey() string { return "supply:" + s.Site }
+
+func (f *fieldSession) hasRouteSupply(s wildStep) bool {
+	return f.count(s.Item) > 0 && f.Marks[s.supplyKey()] != supplyRequested
+}
+
+func (f *fieldSession) routeDrop(s wildStep, item fieldItem) bool {
+	return item.ID == s.Item && item.Delivery == "" && (f.Marks[s.supplyKey()] == 0 || item.Source == s.Source)
+}
+
+func (f *fieldSession) recordRouteSupply(item, source string) {
+	for _, r := range f.wild.Regions {
+		i := f.wildStep(r)
+		if i == 0 || i == len(r.Steps) {
+			continue
+		}
+		step := r.Steps[i]
+		if step.Item != item || f.Marks[step.supplyKey()] == 0 {
+			continue
+		}
+		if source == step.Source {
+			f.Marks[step.supplyKey()] = supplyCollected
+		} else if f.count(item) == 0 {
+			f.Marks[step.supplyKey()] = supplyRequested
+		}
+	}
+}
+
+func (f *fieldSession) lostSupply(r wildRegion, step wildStep) *lootPile {
 	for i := range f.Drops {
 		p := &f.Drops[i]
-		if slices.ContainsFunc(p.Items, func(m fieldItem) bool { return m.ID == item && m.Delivery == "" }) && f.inHuntDistrict(r, p.point) {
+		if slices.ContainsFunc(p.Items, func(m fieldItem) bool { return f.routeDrop(step, m) }) && f.inHuntDistrict(r, p.point) {
 			return p
 		}
 	}
@@ -312,7 +349,7 @@ func (f *fieldSession) missingSupply(r wildRegion) *wildStep {
 		return nil
 	}
 	step := &r.Steps[i]
-	if step.Item == "" || f.count(step.Item) > 0 {
+	if step.Item == "" || f.hasRouteSupply(*step) {
 		return nil
 	}
 	return step
@@ -323,7 +360,7 @@ func (f *fieldSession) supplyTarget(r wildRegion, e *foeState) *wildStep {
 		return nil
 	}
 	step := f.missingSupply(r)
-	if step == nil || f.lostSupply(r, step.Item) != nil {
+	if step == nil || f.lostSupply(r, *step) != nil {
 		return nil
 	}
 	return step
@@ -345,6 +382,7 @@ func (f *fieldSession) recoverSupply(e *foeState, pile *lootPile) bool {
 		if f.Marks[key] >= step.Recovery {
 			delete(f.Marks, key)
 			item := f.lootMaterial(step.Item, 1)
+			item.Source = step.Source
 			pile.Items = append(pile.Items, item)
 			f.Progress.Message += " • " + item.Name
 		} else if show {
@@ -364,10 +402,10 @@ func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, s
 			return f.place(step.Site), wait
 		}
 	}
-	if step.Item == "" || f.count(step.Item) > 0 {
+	if step.Item == "" || f.hasRouteSupply(step) {
 		return f.place(step.Site), step.Objective
 	}
-	pile := f.lostSupply(r, step.Item)
+	pile := f.lostSupply(r, step)
 	if pile == nil && f.Refill[step.Source] <= f.Elapsed && f.hasProfession(f.economy.Nodes[step.Source].Profession) {
 		source := f.place(step.Source)
 		return source, "Gather " + source.Name
@@ -409,6 +447,11 @@ func (f *fieldSession) routeReply(r wildRegion, verb string) bool {
 	switch {
 	case verb == "accept" && status == "offer":
 		f.questItem("route:"+r.ID, 1)
+		for _, step := range r.Steps {
+			if step.Item != "" {
+				f.Marks[step.supplyKey()] = supplyRequested
+			}
+		}
 		f.Progress.Message = r.Steps[1].Objective
 	case verb == "complete" && status == "ready":
 		f.questItem("route:"+r.ID, 1)
@@ -574,8 +617,8 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 			row.TurnIn = dest.Name
 		}
 		f.wildWaypoint(&row)
-		if step := r.Steps[i]; row.Local && step.Item != "" && f.count(step.Item) == 0 {
-			if pile := f.lostSupply(r, step.Item); pile != nil {
+		if step := r.Steps[i]; row.Local && step.Item != "" && !f.hasRouteSupply(step) {
+			if pile := f.lostSupply(r, step); pile != nil {
 				row.trackPickup(pile, f.material(step.Item).Name)
 			}
 		}

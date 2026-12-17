@@ -63,7 +63,7 @@ func (f *fieldSession) neededLoot(items []fieldItem, book []questDef) map[string
 			continue
 		}
 		for _, item := range items {
-			if item.ID == step.Item && item.Delivery == "" {
+			if f.routeDrop(*step, item) {
 				if needed == nil {
 					needed = map[string]string{}
 				}
@@ -188,6 +188,9 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 			f.storeGear(m)
 		} else {
 			f.give(m.ID, m.Quantity)
+			if m.Source != "" {
+				f.recordRouteSupply(m.ID, m.Source)
+			}
 		}
 		f.dirty = true
 	}

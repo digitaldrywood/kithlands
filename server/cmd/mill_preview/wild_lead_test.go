@@ -32,7 +32,9 @@ func TestWildLead(t *testing.T) {
 				} else {
 					for _, step := range r.Steps[1 : len(r.Steps)-1] {
 						if step.Item != "" {
-							f.give(step.Item, 1)
+							source := f.place(step.Source)
+							f.warp(source.point)
+							f.useFacility(source, source.ID)
 						}
 						if step.Guardian != "" {
 							f.questKill(f.foe(step.Guardian))

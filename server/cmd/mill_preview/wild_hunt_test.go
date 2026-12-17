@@ -304,7 +304,7 @@ func TestWildSharedPatrolNotice(t *testing.T) {
 								t.Fatal("recovery mismatch", preview, msg)
 							}
 						}
-						if j+1 == step.Recovery && (f.lostSupply(r, step.Item) == nil || !strings.Contains(msg, f.material(step.Item).Name)) {
+						if j+1 == step.Recovery && (f.lostSupply(r, step) == nil || !strings.Contains(msg, f.material(step.Item).Name)) {
 							t.Fatal("lost supply drop", msg)
 						}
 					}

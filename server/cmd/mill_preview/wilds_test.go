@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -185,6 +186,17 @@ func TestWildStories(t *testing.T) {
 					t.Fatal("bypassed delivery")
 				}
 				f.give(step.Item, 1)
+				f.wildSite(site)
+				if f.wildStep(r) != i || f.count(step.Item) != 1 {
+					t.Fatal("old stock bypassed local work", r.ID)
+				}
+				source := f.place(step.Source)
+				f.warp(source.point)
+				if dest, _ := f.routeObjective(r, step); dest.ID != source.ID {
+					t.Fatal("no local gathering lead", r.ID, dest.ID)
+				}
+				f.useFacility(source, source.ID)
+				f.warp(site.point)
 			}
 			if step.Guardian != "" {
 				enemy := f.foe(step.Guardian)
@@ -346,6 +358,29 @@ func checkPickupMarker(t *testing.T, f *fieldSession, id string, pile *lootPile,
 	t.Fatalf("missing journal entry %s", id)
 }
 
+func TestWildSupplyLegacy(t *testing.T) {
+	f := fresh(t)
+	for _, r := range f.wild.Regions {
+		for i, s := range r.Steps {
+			if s.Item == "" {
+				continue
+			}
+			f.questItem("route:"+r.ID, i)
+			f.give(s.Item, 1)
+			f = reloadOrders(t, f)
+			dest, _ := f.routeObjective(r, s)
+			if dest.ID != s.Site {
+				t.Fatal("legacy route lost its supplies", r.ID)
+			}
+			f.warp(dest.point)
+			f.wildSite(dest)
+			if f.wildStep(r) != i+1 || f.count(s.Item) != 0 {
+				t.Fatal("legacy turn-in failed", r.ID)
+			}
+		}
+	}
+}
+
 func TestWildSupplyRegrowth(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true
@@ -363,6 +398,9 @@ func TestWildSupplyRegrowth(t *testing.T) {
 			if s.Item == "" {
 				continue
 			}
+			if !f.routeReply(r, "accept") {
+				t.Fatal("could not accept route")
+			}
 			f.Marks["route:"+r.ID] = i
 			source := f.place(s.Source)
 			spendHarvest := func() {
@@ -378,6 +416,10 @@ func TestWildSupplyRegrowth(t *testing.T) {
 				}
 			}
 			spendHarvest()
+			f.give(s.Item, 1)
+			if f.missingSupply(r) == nil {
+				t.Fatal("purchased replacement bypassed recovery", r.ID)
+			}
 			for j, id := range r.Hunt.Patrols[:s.Recovery] {
 				e := f.foe(id)
 				f.warp(e.point)
@@ -388,7 +430,7 @@ func TestWildSupplyRegrowth(t *testing.T) {
 					spendHarvest()
 				}
 			}
-			pile := f.lostSupply(r, s.Item)
+			pile := f.lostSupply(r, s)
 			if pile == nil {
 				t.Fatal("missing patrol supply", r.ID)
 			}
@@ -441,11 +483,23 @@ func TestWildSupplyRecovery(t *testing.T) {
 				if f.Marks[key] != 0 || len(pile.Items) != 0 {
 					t.Fatal("pre-credited recovery")
 				}
+				if !f.routeReply(r, "accept") {
+					t.Fatal("could not accept route")
+				}
 				f.Marks["route:"+r.ID] = i
+				f.give(s.Item, 1)
+				reload()
+				e = f.foe(r.Hunt.Patrols[0])
+				ordinary := f.lootMaterial(s.Item, 1)
+				f.Drops = append(f.Drops, lootPile{point: e.point, Items: []fieldItem{ordinary}})
+				if f.lostSupply(r, s) != nil || f.neededLoot([]fieldItem{ordinary}, f.openBook())[s.Item] != "" {
+					t.Fatal("ordinary drop bypassed patrol", r.ID)
+				}
+				f.Drops = f.Drops[:len(f.Drops)-1]
 				reserved := f.lootMaterial(s.Item, 1)
 				reserved.Delivery = "other"
 				f.Drops = append(f.Drops, lootPile{point: e.point, Items: []fieldItem{reserved}})
-				if f.lostSupply(r, s.Item) != nil || f.neededLoot([]fieldItem{reserved}, f.openBook())[s.Item] != "" {
+				if f.lostSupply(r, s) != nil || f.neededLoot([]fieldItem{reserved}, f.openBook())[s.Item] != "" {
 					t.Fatal("reserved item counted toward district supply")
 				}
 				f.Drops = f.Drops[:len(f.Drops)-1]
@@ -467,7 +521,7 @@ func TestWildSupplyRecovery(t *testing.T) {
 						t.Fatal("missing patrol guidance", text, j)
 					}
 					f.hit(e, 0, e.HP+100, "attack")
-					if j+1 < s.Recovery && f.lostSupply(r, s.Item) != nil {
+					if j+1 < s.Recovery && f.lostSupply(r, s) != nil {
 						t.Fatal("early supply")
 					}
 					if j == 0 {
@@ -475,8 +529,8 @@ func TestWildSupplyRecovery(t *testing.T) {
 					}
 				}
 				reload()
-				p := f.lostSupply(r, s.Item)
-				if p == nil || f.count(s.Item) != 0 {
+				p := f.lostSupply(r, s)
+				if p == nil || f.count(s.Item) != 1 {
 					t.Fatal("missing manual drop")
 				}
 				f.warp(p.point)
@@ -498,15 +552,21 @@ func TestWildSupplyRecovery(t *testing.T) {
 				checkPickupMarker(t, f, r.ID, nil, "use:sun_peak")
 				f.warp(p.point)
 				checkPickupMarker(t, f, r.ID, p, "")
+				if dir := os.Getenv("KITHLANDS_SUPPLY_FIXTURES"); dir != "" {
+					if err := f.save(filepath.Join(dir, r.ID+".json")); err != nil {
+						t.Fatal(err)
+					}
+				}
 				f.takeLoot(p.ID + ":" + s.Item)
+				reload()
 				checkPickupMarker(t, f, r.ID, nil, "use:"+s.Site)
 				dest, _ := f.routeObjective(r, s)
-				if f.count(s.Item) != 1 || dest.ID != s.Site {
+				if f.count(s.Item) != 2 || dest.ID != s.Site {
 					t.Fatal("pickup did not redirect to handoff")
 				}
 				f.warp(dest.point)
 				f.wildSite(dest)
-				if f.wildStep(r) != i+1 || f.count(s.Item) != 0 {
+				if f.wildStep(r) != i+1 || f.count(s.Item) != 1 {
 					t.Fatal("handoff failed")
 				}
 			}
@@ -546,7 +606,7 @@ func TestWildJourney(t *testing.T) {
 			p.fail("unaccepted hunt " + r.ID)
 		}
 		for i, step := range r.Steps {
-			if step.Item != "" && p.f.count(step.Item) == 0 {
+			if step.Item != "" && !p.f.hasRouteSupply(step) {
 				p.visit(step.Source)
 			}
 			p.visit(step.Site)
