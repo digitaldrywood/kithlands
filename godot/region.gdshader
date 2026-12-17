@@ -5,6 +5,7 @@ render_mode cull_disabled;
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
+uniform bool spring;
 uniform bool crafted;
 uniform bool framed;
 uniform bool dressed;
@@ -94,7 +95,7 @@ bool foreground_growth(vec3 p,vec3 eye,vec2 pixel,mat4 projection){
 	return amount>fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
 }
 void fragment(){
-	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if((foliage || thicket || spring) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if(!ground && !pool && cuts_view(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.

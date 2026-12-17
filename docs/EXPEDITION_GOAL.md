@@ -249,7 +249,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] Detailed aquatic inhabitants and enemies
 - [x] Environmental storytelling
 - [x] A visually impressive combat encounter · [Tideglass surge and splash](proofs/expedition-rupture/README.md)
-- [x] An adjustable cinematic gameplay camera
+- [x] An adjustable cinematic gameplay camera. Verify [foreground fountain clearance](EXPEDITION_PROGRESS.md#december-17--hearthvale-fountain) with the same mounted position and camera drag.
 - [x] A compelling starting quest
 
 SECOND BENCHMARK — ASHFALL ORCHARD

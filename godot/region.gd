@@ -362,7 +362,7 @@ func flush() -> void:
 			)
 		elif "Trace" in kind or kind.ends_with("Hearth"):
 			instance.material_override = materials.Craft
-		elif kind in ["Kelp", "Cinder"]:
+		elif kind in ["Kelp", "Cinder", "Spring"]:
 			instance.material_override = materials[kind]
 		elif kind in CANOPY:
 			instance.material_override = materials.get("Crown", materials.Plant)

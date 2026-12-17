@@ -62,8 +62,8 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		materials[kind] = material
 	# Reuse the existing surface maps and sightline masks. A whole
 	# instanced bed or orchard only needs one material per growth form.
-	for key in ["Colony", "Kelp", "Cinder"]:
-		var parent: String = {"Colony": "Thicket", "Kelp": "Plant", "Cinder": "Crown"}[key]
+	for key in ["Colony", "Kelp", "Cinder", "Spring"]:
+		var parent: String = {"Colony": "Thicket", "Kelp": "Plant", "Cinder": "Crown", "Spring": "Rock"}[key]
 		var growth: ShaderMaterial = materials[parent].duplicate(false)
 		growth.set_shader_parameter(key.to_lower(), true)
 		weather.surfaces.append(growth)

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Hearthvale fountain
+
+A bright triangle floated across the roof when the camera clipped the fountain. Removing only the spring at (−34, 2) from an isolated browser response identified the source. The spring now shares the high foreground fade while retaining its stone surface. The headless material check in field_botany_test.gd verified isolation from ordinary rock.
+
+Headless Chrome replayed Fenn's saved position (−37.8273, 4.7592) with the same four zoom steps and camera drag. Compare [before](proofs/expedition-fountain-1iec13TX/before.webp) and [after](proofs/expedition-fountain-1iec13TX/after.webp) at the upper right. The [wide view](proofs/expedition-fountain-1iec13TX/wide.webp) retains the crystal, basin and streams. The house at lower left still has a visible dotted edge where it fades.
+
 ## December 17 · Loading the travel camera
 
 Native Godot rejected the frontier and wilderness scripts because their follow methods lacked the visitor bounds accepted by the base region. Both now pass the party and mount footprints to residents. The exported field_scene_test.gd loads all three scripts and verifies they can be instantiated in addition to decoding the 46 scenes.

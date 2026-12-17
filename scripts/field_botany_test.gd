@@ -35,7 +35,7 @@ func _initialize() -> void:
 	var weather := TestWeather.new()
 	var materials := {}
 	preload("res://region_materials.gd").create(materials, weather)
-	var masks := {"Colony": "thicket", "Kelp": "foliage", "Cinder": "canopy"}
+	var masks := {"Colony": "thicket", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock"}
 	for kind in masks:
 		if not materials[kind].get_shader_parameter(masks[kind]) or materials[kind] not in weather.surfaces:
 			return fail("Lost sightline mask or weather on " + kind)
