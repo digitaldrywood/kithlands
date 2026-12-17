@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Leaving room at the stall
+
+A returning guide now checks the path past the player. When a visitor stands in the way, the guide looks for space on either side within the walkable area. When the visitor occupies the destination, the guide waits nearby. In [Splitstone Pass](proofs/expedition-clearance-s0f8RWll/brin.webp), Pell waited 1.20 m from Brin, then finished the walk when Brin moved aside. The reward stayed complete throughout.
+
+TestFellowshipPersonalSpace reproduced collisions in all 12 cases on the previous implementation. The same cases passed with clearance checks at 50, 100 and 400 ms per update. The test covers a visitor on the destination, an offset visitor, a visitor across the route and a route with one flank blocked by a wall. It checks intermediate positions, walkable segments, movement limits, stable waiting and resuming. The browser check uses the same fixture command as the return test below with `--occupied` in place of `--return-guide`. It covers a stationary player followed by a sidestep. It does not establish general crowd or prop avoidance.
+
 ## December 17 · Returning after a reward
 
 Claiming a reward while a guide is still walking leaves the quest complete. The server continues to send the guide’s position until arrival. The character finishes the last step and turns to greet the visitor. TestFellowshipClaimDuringReturn checked pause, resume, immediate payout, save and reload during the walk, a repeated claim and a clean idle save. No save format changed.

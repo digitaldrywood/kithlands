@@ -17,7 +17,8 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
-const returning = process.argv.includes("--return-guide");
+const occupied = process.argv.includes("--occupied");
+const returning = occupied || process.argv.includes("--return-guide");
 for (const [hero, skill] of returning
   ? [["brin"]]
   : analog
@@ -32,7 +33,11 @@ for (const [hero, skill] of returning
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (returning) copyFileSync(join(build, "arrival", "return.json"), save);
+  if (returning)
+    copyFileSync(
+      join(build, "arrival", occupied ? "occupied.json" : "return.json"),
+      save,
+    );
   const server = spawn(
     join(build, "field"),
     [
@@ -99,10 +104,28 @@ for (const [hero, skill] of returning
       const start = first.fellow.guide;
       let last = start;
       let count = 0;
+      let steppedAside = false;
+      const home = first.party[0];
       for (let i = 0; i < 50; i++) {
         const { fellow } = await command("");
         assert(!fellow.active && fellow.result === first.fellow.result);
         await page.screenshot({ path: join(dir, "home-" + i + ".png") });
+        if (occupied && !steppedAside) {
+          const { x, z } = fellow.guide;
+          const gap = Math.hypot(x - home.x, z - home.z);
+          assert(gap >= 1.09);
+          if (gap < 1.3 && Math.hypot(x - last.x, z - last.z) < 0.001) {
+            await page.waitForTimeout(900);
+            await page.screenshot({ path: join(dir, "waiting.png") });
+            assert.deepEqual((await command("")).fellow.guide, fellow.guide);
+            const move = await fetch(base + "/step?slot=1", {
+              method: "POST",
+              body: JSON.stringify({ go: true, x: home.x, z: home.z + 1.65 }),
+            });
+            assert(move.ok);
+            steppedAside = true;
+          }
+        }
         last = fellow.guide;
         console.log(i, last.x, last.z, Boolean(fellow.returning));
         if (!fellow.returning) break;
@@ -110,6 +133,10 @@ for (const [hero, skill] of returning
         await page.waitForTimeout(80);
       }
       assert(count > 1 && count < 50);
+      if (occupied) {
+        assert(steppedAside);
+        assert(Math.hypot(last.x - home.x, last.z - home.z) < 0.001);
+      }
       assert(Math.hypot(last.x - start.x, last.z - start.z) > 1);
       await page.waitForTimeout(330);
       await page.screenshot({ path: join(dir, "stopping.png") });

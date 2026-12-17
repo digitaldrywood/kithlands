@@ -377,6 +377,60 @@ func (f *fieldSession) startLeg(r *fellowshipRun, s fellowStop) {
 	r.Seconds = math.Ceil(r.Seconds*1.23) + 7
 }
 
+func guideClearance(from, to, player point) float64 {
+	ray := to.sub(from)
+	if length := along(ray, ray); length > 0 {
+		t := max(0., min(1., along(ray, player.sub(from))/length))
+		return player.dist(from.add(ray.mul(t)))
+	}
+	return player.dist(from)
+}
+
+func (f *fieldSession) guideReturnStep(from, home point, step float64) point {
+	const clearance = 1.1
+	player := f.anchor()
+	distance := from.dist(player)
+	if distance > 3.5+step {
+		return f.mesh.approach(from, home, step)
+	}
+	if guideClearance(from, home, player) >= clearance || !f.mesh.clear(from, home) {
+		next := f.mesh.approach(from, home, step)
+		if guideClearance(from, next, player) >= min(distance, clearance) {
+			return next
+		}
+	}
+	if player.dist(home) < clearance && f.mesh.clear(from, home) {
+		if distance <= 1.2 {
+			return from
+		}
+		return from.toward(home, min(step, distance-1.2))
+	}
+	best := from
+	cost := math.Inf(1)
+	axis := math.Atan2(home.Z-player.Z, home.X-player.X)
+	for _, side := range []float64{-1, 1} {
+		previous, length := home, 0.
+		for i := 0; i <= 8; i++ {
+			sin, cos := math.Sincos(axis + side*float64(i)*math.Pi/8)
+			via := player.add(point{cos, sin}.mul(1.3))
+			if guideClearance(via, home, player) >= clearance && f.mesh.clear(via, home) {
+				length = via.dist(home)
+			} else if f.mesh.clear(previous, via) {
+				length += previous.dist(via)
+			} else {
+				length = math.Inf(1)
+			}
+			previous = via
+			d := from.dist(via)
+			if d < .001 || d+length >= cost || guideClearance(from, via, player) < min(clearance, distance) || !f.mesh.clear(from, via) {
+				continue
+			}
+			best, cost = via, d+length
+		}
+	}
+	return from.toward(best, step)
+}
+
 func (f *fieldSession) walkGuide(r *fellowshipRun, goal point, gap, step float64) {
 	dist := r.Guide.dist(goal)
 	if dist <= gap+step && f.mesh.clear(r.Guide, goal) {
@@ -407,7 +461,10 @@ func (f *fieldSession) escort(dt float64) {
 	pace := 4.85
 	if r.Pending || r.Stage == len(path.Stops) {
 		if r.Guide != v.home {
-			f.walkGuide(r, v.home, 0, pace*dt)
+			if next := f.guideReturnStep(r.Guide, v.home, pace*dt); next != r.Guide {
+				r.Guide = next
+				f.dirty = true
+			}
 		}
 		return
 	}

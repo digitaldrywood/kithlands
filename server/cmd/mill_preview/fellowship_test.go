@@ -139,6 +139,61 @@ func TestFellowshipWalkHome(t *testing.T) {
 	}
 }
 
+func TestFellowshipPersonalSpace(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:brin")
+	v := f.story("brin").Fellow
+	home := v.home
+	for _, tc := range []struct {
+		name   string
+		player point
+		wall   bool
+		wait   bool
+	}{
+		{"occupied", point{}, false, true},
+		{"beside", point{-.5, .45}, false, true},
+		{"crossing", point{-1.65, 0}, false, false},
+		{"one side", point{-1.65, 0}, true, false},
+	} {
+		for _, dt := range []float64{.05, .1, maxFieldStep} {
+			t.Run(fmt.Sprintf("%s/%.2f", tc.name, dt), func(t *testing.T) {
+				var walls []fieldRect
+				if tc.wall {
+					walls = append(walls, fieldRect{home.add(point{-1.65, 1.3}), 2, 1.6})
+				}
+				f.mesh = makeMesh([]fieldRect{{home, 16, 16}}, walls)
+				f.warp(home.add(tc.player))
+				r := &fellowshipRun{Guide: home.add(point{-6, 0}), Stage: len(v.Paths[0].Stops)}
+				f.Fellows = map[string]*fellowshipRun{"brin": r}
+				for i := 0; i < 100; i++ {
+					before := r.Guide
+					f.dirty = false
+					f.escort(dt)
+					if before.dist(r.Guide) > 4.85*dt+.00001 || !f.mesh.clear(before, r.Guide) {
+						t.Fatal("invalid return step", before, r.Guide)
+					}
+					for j := 0; j <= 20; j++ {
+						p := before.add(r.Guide.sub(before).mul(float64(j) / 20))
+						if p.dist(f.anchor()) < 1.04 {
+							t.Fatal("guide crossed player", p.dist(f.anchor()))
+						}
+					}
+				}
+				if f.dirty || (r.Guide != home) != tc.wait || r.Guide.dist(home) > 2 {
+					t.Fatal("guide did not settle", r.Guide, home)
+				}
+				f.warp(home.add(point{3, 0}))
+				for range 20 {
+					f.escort(dt)
+				}
+				if r.Guide != home {
+					t.Fatal("guide did not resume", r.Guide)
+				}
+			})
+		}
+	}
+}
+
 func TestFellowshipClaimDuringReturn(t *testing.T) {
 	f := fresh(t)
 	f.storyAction("story:brin")
@@ -193,6 +248,12 @@ func TestFellowshipClaimDuringReturn(t *testing.T) {
 		if err := f.save(filepath.Join(dir, "return.json")); err != nil {
 			t.Fatal(err)
 		}
+		visitor := f.anchor()
+		f.warp(site.point)
+		if err := f.save(filepath.Join(dir, "occupied.json")); err != nil {
+			t.Fatal(err)
+		}
+		f.warp(visitor)
 	}
 	f.fellowReply("reply:aid:claim:brin")
 	for range 400 {
