@@ -26,7 +26,7 @@ func TestMountFixture(t *testing.T) {
 	slot := roster.roleOrder(roster.hero(rider).Role)
 	team[slot] = rider
 	f, path := pilgrimWorld(t, 42, team[0])
-	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}, path: path}
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}, path: path}
 	p.turn("guide:seen")
 	p.origins(team)
 	f = p.f
@@ -370,13 +370,18 @@ func TestMountPatrolIntercept(t *testing.T) {
 
 func TestMountSavings(t *testing.T) {
 	f, path := pilgrimWorld(t, 42, "alden")
-	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}, path: path}
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}, path: path}
 	p.turn("guide:seen")
 	p.origins([3]string{"alden", "rook", "mira"})
 	start := p.f.Gold
 	price := p.f.economy.Mounts["alden"].Cost
 	t.Log("after recruitment", p.f.level(), start)
 	p.vale()
+	for _, id := range []string{"abbey", "cache"} {
+		if p.f.Refill[id] == 0 {
+			t.Fatal("missed Vale chest", id, p.v.Message)
+		}
+	}
 	p.visit("market")
 	before := p.f.Gold
 	p.turn("sell:potion")

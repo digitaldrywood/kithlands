@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Walking the full campaign by default
+
+KITHLANDS_PILGRIMAGE=2048 go test . -run '^TestPilgrimage$' -count=1 previously stalled at Tor after the queen because the test driver tried the watch chests out of range. With ground movement enabled by default, the same route passed with 442 local approaches, all nine origins, Black Flood, all third contracts and 20 save checks. The party reached level 15 with one knockdown during 375 encounters. This is an automated assisted run. Player movement and quest rules are unchanged.
+
+TestMountSavings used to pass without reaching either Vale chest. It now requires both and uses the same movement as the campaign. The seed 42 trio earned 30 gold by recruitment and held 167 after the Vale, up from the incomplete run’s 131. A three-gold potion sale and 100-gold mount left 70 on reload. TestMountFixture, TestMountSavings, TestWatchChestInspections and TestRemoteQuestChests passed together.
+
 ## December 16 · Comparing the same warning
 
 [Black Flood counter review](proofs/expedition-counter-opeIZ9q2/README.md) now identifies the attack alongside elapsed and remaining time for both attempts. The headless clock check unloads the scene after the snapshot signal completes and allows audio playback to finish shutting down. Verbose and normal reruns exited cleanly.

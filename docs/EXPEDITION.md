@@ -441,7 +441,7 @@ To check the route from the character picker through the Sunwash ferry, run thes
 cd server
 go test ./cmd/mill_preview -run '^TestWildJourney$' -count=1 -v
 KITHLANDS_CAREERS=1 go test ./cmd/mill_preview -run '^TestCareerOrigins$' -count=1 -v
-KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=2048/grand,7331/grand-alt go test ./cmd/mill_preview -run '^TestPilgrimage$' -timeout=90m -count=1 -v
+KITHLANDS_PILGRIMAGE=2048/grand,7331/grand-alt go test ./cmd/mill_preview -run '^TestPilgrimage$' -timeout=90m -count=1 -v
 ```
 
 ## Local Mac application

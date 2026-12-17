@@ -118,13 +118,10 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		manual:      mode == "manual",
 		profiles:    strings.HasPrefix(mode, "profiles") || mode == "vesper-retry",
 		vesperRetry: mode == "vesper-retry",
-		campaign:    &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
+		campaign:    &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true},
 		path:        path,
 	}
-	p.walkQuests = os.Getenv("KITHLANDS_WALK_QUESTS") == "1"
-	if p.walkQuests {
-		defer func() { t.Logf("Local quest approaches: %d", p.approaches) }()
-	}
+	defer func() { t.Logf("Local quest approaches: %d", p.approaches) }()
 	p.skipCounters = mode == "profiles-open"
 	p.holdBoss = mode == "profiles-hold"
 	p.relaxedParty = mode == "profiles-relaxed"
