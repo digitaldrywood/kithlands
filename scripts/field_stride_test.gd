@@ -320,8 +320,41 @@ func deck(id: String) -> void:
 	actor.free()
 
 
+func manual_stop(id: String, hz: int) -> void:
+	var hero := Actor.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	var sample := {"hero_id": id, "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
+	hero.spawn(sample, false)
+	var dt := 1. / hz
+	var worst := 0.
+	for travel in [Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+		for frame in hz * 2:
+			var held := frame < hz
+			if held:
+				hero.manual_heading = Vector3.RIGHT
+			if frame % (hz / 10) == 0:
+				var direct := frame <= hz
+				if direct:
+					sample.x += travel.x * .42
+					sample.z += travel.z * .42
+				hero.update(sample, true, 0., null, direct)
+			hero._process(dt)
+			worst = maxf(worst, absf(angle_difference(hero.rotation.y, PI / 2)))
+	print("%s %d Hz manual stop yaw %.2f degrees" % [id, hz, rad_to_deg(worst)])
+	check(worst < .01, id + " rotated on manual release")
+	sample.x -= .35
+	hero.update(sample, true, 0., null)
+	for frame in hz:
+		hero._process(dt)
+	check(absf(angle_difference(hero.rotation.y, -PI / 2)) < .02, id + " ignored next path")
+	hero.free()
+
+
 func run() -> void:
 	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren", "fenn"]:
+		for rate in [30, 60, 120]:
+			manual_stop(founder, rate)
 		for rate in [30, 60]:
 			contacts(founder, rate)
 	for hz in [30, 60, 120]:

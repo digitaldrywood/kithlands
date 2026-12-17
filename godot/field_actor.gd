@@ -75,6 +75,7 @@ var _identity := ""
 var _battle_stage := 1
 var _pending_heading := Vector3.ZERO
 var manual_heading := Vector3.ZERO
+var _manual_segment := false
 var _stride := preload("res://field_stride.gd").new()
 var _creature: RefCounted
 var _observed := false
@@ -301,10 +302,14 @@ func _finish_strike() -> void:
 		melee_contact.emit(Vector3.INF)
 
 
-func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> void:
+func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direct := false) -> void:
 	_stride.sample()
 	_previous_goal = goal
 	goal = _position(info)
+	if not selected or focus != null or info.hp <= 0:
+		_manual_segment = false
+	elif goal != _previous_goal:
+		_manual_segment = direct
 	var was_down := down
 	down = info.hp <= 0
 	if hostile:
@@ -583,7 +588,7 @@ func _process(dt: float) -> void:
 	motion = lerpf(motion, weight, 1. - exp(-dt * (17. if weight > motion else 11.)))
 	var working := false
 	var direction := aim - position if facing_target else goal - origin
-	if not facing_target and manual_heading != Vector3.ZERO:
+	if not facing_target and (_manual_segment or manual_heading != Vector3.ZERO):
 		direction = manual_heading
 	manual_heading = Vector3.ZERO
 	if not hostile:

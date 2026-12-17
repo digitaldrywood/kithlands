@@ -9,6 +9,7 @@ var survey_revision := 0
 var intent := {}
 var fitting := ""
 var axis := Vector2.ZERO
+var sent_movement := false
 var delay := 0.0
 var in_flight := false
 var menu_open := false
@@ -100,6 +101,7 @@ func _send(direction: Vector2) -> void:
 	payload.init = not initialized
 	if initialized and survey_revision:
 		payload.survey_rev = survey_revision
+	sent_movement = not direction.is_zero_approx()
 	payload.dx = direction.x
 	payload.dz = direction.y
 	intent.clear()

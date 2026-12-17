@@ -982,7 +982,7 @@ func receive(data: Dictionary) -> void:
 					focus = hero
 			elif data.combat:
 				focus = enemy_focus
-			actors[entity.id].update(entity, selected, dist, focus)
+			actors[entity.id].update(entity, selected, dist, focus, selected and not hostile and link.sent_movement)
 			if not hostile:
 				var ride: Dictionary = data.get("mount", {})
 				actors[entity.id].set_mount(ride.model if selected and ride.get("riding", false) else "")

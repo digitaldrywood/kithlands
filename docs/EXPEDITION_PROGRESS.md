@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Facing after a strafe
+
+The renderer keeps the final movement response associated with the input that requested it. Releasing S, E or Q while that movement is still arriving no longer turns the leader toward the direction of travel. The next clicked route can still turn the party leader.
+
+Headless field_stride_test.gd measured 179.89 to 179.93 degrees of unintended yaw on Alden before the fix. All nine races stayed within 0.01 radians at 30, 60 and 120 Hz after it. The following direction change passed in each case. The stride suite also checked foot support, cadence, pivots and creature falls.
+
+Chrome ran node client/e2e/expedition-turn.mjs with --brake on builds 21101 and 21102. Compare Alden [before](proofs/expedition-braking-dS7FioNS/alden-1105.webp) and [after](proofs/expedition-braking-dS7FioNS/alden-1107.webp) and Fenn [before](proofs/expedition-braking-dS7FioNS/fenn-1105.webp) and [after](proofs/expedition-braking-dS7FioNS/fenn-1107.webp). Rows show S, E and Q in order. Left shows movement and right shows the settled pose. Input duration varies with capture speed. These are rear camera checks, with native comparison still open.
+
 ## December 17 · From flax to wrist armor
 
 F offers watering or harvest ahead of Rest when both are in reach at Kingfisher Camp. Rest remains clickable. The standing point for crafting sits southwest of the [table](proofs/expedition-workbench-QVLRtWJQ/workshop.webp). Clicks on the table or awning now use the model’s position, while arrival and crafting still use the server’s standing point.

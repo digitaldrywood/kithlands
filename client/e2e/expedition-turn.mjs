@@ -87,6 +87,31 @@ for (const [hero, skill] of analog
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (process.argv.includes("--brake")) {
+      await page.keyboard.press("h");
+      await page.keyboard.press("z");
+      await page.waitForTimeout(1200);
+      for (const key of ["s", "e", "q"]) {
+        const [x, z] = await position();
+        await page.keyboard.down(key);
+        try {
+          await page.waitForTimeout(490);
+          await page.screenshot({ path: join(dir, key + "-moving.png") });
+          await position();
+        } finally {
+          await page.keyboard.up(key);
+        }
+        await page.waitForTimeout(900);
+        const [a, b] = await position();
+        await page.screenshot({ path: join(dir, key + "-stopped.png") });
+        const distance = Math.hypot(a - x, b - z);
+        console.log(hero, key, "travel", distance);
+        assert(distance > 0.15);
+        assert.deepEqual(await position(), [a, b]);
+      }
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (jump) {
       const shot = (name) =>
         page.screenshot({ path: join(dir, name + ".png") });
