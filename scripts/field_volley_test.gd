@@ -116,6 +116,13 @@ func _swing(id: String, card: Dictionary) -> void:
 	var label: String = id + " " + card.title
 	var hunter: bool = card.starter_prop == "Longbow"
 	_check(volley.active == hunter, label + " equipped arc")
+	_check(is_instance_valid(volley.quiver) == hunter, label + " bow equipment")
+	if hunter:
+		var body: Node3D = relics.charm.get_parent()
+		var mantle := body.get_node("Mantle") as Node3D
+		_check(volley.quiver.get_parent() == (mantle if mantle.visible else body), label + " back mount")
+		_check(volley.quiver.layers == hand.layers, label + " light layers")
+		_check(volley.quiver.is_visible_in_tree(), label + " visible quiver")
 	actor.facing_target = true
 	actor.aim = Vector3.BACK * 4.
 	var vertices := PackedVector3Array()
@@ -185,8 +192,14 @@ func _swing(id: String, card: Dictionary) -> void:
 		_check(volley._arrow.is_visible_in_tree(), label + " missing before class change")
 		relics.fit({"prop": "Stonecut"}, "Tank")
 		_check(not volley._arrow.visible, label + " arrow on class change")
+		_check(not volley.quiver.visible, label + " quiver on class change")
 		for line: Node3D in volley._strings:
 			_check(not line.visible, label + " arc on class change")
+		var previous: MeshInstance3D = volley.quiver
+		relics.fit({"prop": "Longbow"}, "Damage")
+		_check(volley.quiver == previous and previous.visible, label + " refit bow")
+		for line: Node3D in volley._strings:
+			_check(line.visible, label + " arc on refit")
 	_check(
 		closest > fit.y * 1.18 and closest < 20., label + " face clearance on frame " + str(tick)
 	)

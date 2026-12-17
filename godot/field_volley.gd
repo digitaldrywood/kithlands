@@ -9,6 +9,8 @@ const REST := Vector3(0., .081, -.043)
 const LENGTH := .84
 const DRAW := .55
 static var _shaft: ArrayMesh
+static var _case: ArrayMesh
+var quiver: MeshInstance3D
 var _arrow: MeshInstance3D
 var _loaded := false
 var active := false
@@ -20,7 +22,7 @@ var _nock := CENTER
 var _glow := .0
 
 
-func fit(hand: MeshInstance3D, equipped: bool) -> void:
+func fit(hand: MeshInstance3D, body: Node3D, equipped: bool) -> void:
 	if active == equipped:
 		return
 	active = equipped
@@ -47,6 +49,12 @@ func fit(hand: MeshInstance3D, equipped: bool) -> void:
 		if not _shaft:
 			_shaft = _make_arrow()
 		_arrow = _attach(hand, _shaft)
+		if not _case:
+			_case = _make_quiver()
+		quiver = _attach(body, _case)
+		quiver.name = "Quiver"
+		quiver.layers = hand.layers
+	quiver.visible = active
 	_loaded = false
 	if _arrow:
 		_arrow.hide()
@@ -56,6 +64,21 @@ func fit(hand: MeshInstance3D, equipped: bool) -> void:
 		line.visible = active
 	if active:
 		present(hand)
+
+
+func mount(body: Node3D) -> void:
+	if not active:
+		return
+	var mantle := body.get_node("Mantle") as Node3D
+	var anchor := mantle if mantle.visible else body
+	if quiver.get_parent() != anchor:
+		quiver.reparent(anchor, false)
+	quiver.position = Vector3(-.25, 1.51, -.232)
+	quiver.rotation = Vector3(0., 0., 2.13)
+	if mantle.visible:
+		quiver.position -= mantle.position
+		quiver.position.z -= .061
+		quiver.rotate_object_local(Vector3.UP, -.51)
 
 
 static func _make_arrow() -> ArrayMesh:
@@ -73,26 +96,79 @@ static func _make_arrow() -> ArrayMesh:
 		"927750", "39221b", "875629", "293535", "be8e4a", "895429", "432d25",
 		"bd9156", "392623", "616369", "273138", "91a2ad", "5e727d"
 	]
+	_rings(surface, rings, colors, 8, Transform3D.IDENTITY, true)
+	_feathers(surface, Transform3D.IDENTITY)
+	return _finish(surface)
+
+
+static func _make_quiver() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	var rings := []
+	for section in [
+		Vector2(.035, 0.), Vector2(.035, .072), Vector2(0., .076), Vector2(0., .092),
+		Vector2(.016, .092), Vector2(.023, .086), Vector2(.085, .084), Vector2(.092, .087),
+		Vector2(.105, .087), Vector2(.11, .08), Vector2(.46, .068), Vector2(.466, .073),
+		Vector2(.5, .073), Vector2(.507, .068), Vector2(.585, .066), Vector2(.59, .07),
+		Vector2(.602, .07), Vector2(.63, .056), Vector2(.63, 0.)
+	]:
+		rings.append(Vector3(section.x, section.y, section.y))
+	_rings(surface, rings, [
+		"241610", "43261c", "b57945", "e0b275", "503024", "20514c", "47281c", "c79851",
+		"402018", "87472c", "492719", "46231b", "bd894b", "683627", "39201b", "d3a763",
+		"5c3526", "39231d"
+	], 12, Transform3D.IDENTITY)
+	for distance in [.16, .47]:
+		var buckle := Transform3D(Basis(Vector3.UP, PI / 2.), Vector3(-distance, 0., .042))
+		_rings(surface, [
+			Vector3(0., .055, .028), Vector3(.046, .055, .028), Vector3(.056, .054, .028),
+			Vector3(.136, .051, .027)
+		], ["4c271c", "bc8741", "41251d"], 8, buckle)
+	for i in 5:
+		var angle := TAU * i / 5.
+		var radial := Vector3(0., cos(angle), sin(angle))
+		var axis := (Vector3.RIGHT + radial * .21).normalized()
+		var y := radial.cross(axis).normalized()
+		var frame := Transform3D(Basis(axis, y, axis.cross(y)), radial * .047)
+		frame.origin += axis * (.29 + .024 * (i % 3))
+		_rings(surface, [
+			Vector3(0., .012, .012), Vector3(.046, .012, .012), Vector3(.055, .009, .009),
+			Vector3(.225, .009, .009), Vector3(.24, .01, .01), Vector3(.4, .009, .009)
+		], ["c49b69", "44251a", "a86a39", "263533", "ac7944"], 5, frame)
+		_feathers(surface, frame, true)
+	return _finish(surface)
+
+
+static func _rings(surface: SurfaceTool, rings: Array, colors: Array, sides: int, frame: Transform3D, blade := false) -> void:
 	for i in rings.size() - 1:
-		for j in 8:
+		for j in sides:
 			var tint := Color(colors[i])
-			if i == rings.size() - 2 and j in [0, 3, 4, 7]:
+			if blade and i == rings.size() - 2 and j in [0, 3, 4, 7]:
 				tint = Color("a8b4b6")
 			surface.set_color(tint)
 			for k in [0, 1, 2, 1, 3, 2]:
 				var ring: Vector3 = rings[i + k % 2]
-				var angle := (j + floorf(k * .5)) * TAU / 8.
-				surface.add_vertex(Vector3(-ring.x, ring.y * cos(angle), ring.z * sin(angle)))
+				var angle := (j + floorf(k * .5)) * TAU / sides
+				surface.add_vertex(frame * Vector3(-ring.x, ring.y * cos(angle), ring.z * sin(angle)))
+
+
+static func _feathers(surface: SurfaceTool, frame: Transform3D, barred := false) -> void:
 	for j in 3:
 		var wing := Vector3.UP.rotated(Vector3.RIGHT, j * TAU / 3.)
 		var tint := Color("bc8d52" if j == 0 else "227666")
+		if barred:
+			tint = Color("e8cf99" if j != 1 else "45a69b")
 		for barb in 12:
 			surface.set_color(tint.darkened(.5 if barb in [2, 3, 8] else .12 * (barb % 2)))
 			for k in [0, 1, 2, 1, 3, 2]:
 				var along := (barb + floorf(k * .5)) / 12.
 				var height := .041 - .033 * smoothstep(.46, 1., along)
 				var radius := height if k % 2 else .007
-				surface.add_vertex(Vector3.LEFT * (.064 + along * .166 - radius * .87) + wing * radius)
+				surface.add_vertex(frame * (Vector3.LEFT * (.064 + along * .166 - radius * .87) + wing * radius))
+
+
+static func _finish(surface: SurfaceTool) -> ArrayMesh:
 	surface.generate_normals()
 	var finish := StandardMaterial3D.new()
 	finish.vertex_color_use_as_albedo = true
@@ -102,9 +178,11 @@ static func _make_arrow() -> ArrayMesh:
 	return surface.commit()
 
 
-func _attach(hand: MeshInstance3D, mesh: Mesh) -> MeshInstance3D:
+func _attach(hand: Node3D, mesh: Mesh) -> MeshInstance3D:
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
+	if hand is MeshInstance3D:
+		visual.layers = hand.layers
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hand.add_child(visual)
 	return visual

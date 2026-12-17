@@ -528,6 +528,7 @@ character creation and the equipment inspection screen.
 
 Develop:
 
+- [x] Fit [quivers to all seven longbow outfits](EXPEDITION_PROGRESS.md#december-17--longbow-quivers) and remove them when changing weapons.
 - [x] Class-specific armor proficiency
 - [x] Level requirements
 - [x] Item rarity

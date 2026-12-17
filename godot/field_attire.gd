@@ -278,6 +278,7 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 	_crest.position = Vector3(.132, 1.415, depth + .017) * coat.scale + coat.position
 	_finish_materials(armor, equipment.get("body", {}))
 	relics.harness.fit(equipment, armor, role, TINT, Color(INLAY.get(role, INLAY.Tank)))
+	relics.volley.mount(_body)
 	var rarity: String = equipped.get("wrists", "")
 	_grade = maxi(0, TINT.keys().find(rarity))
 	var cuff: Dictionary = equipment.get("wrists", {})

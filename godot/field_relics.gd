@@ -105,7 +105,7 @@ func fit(equipped: Dictionary, role: String) -> void:
 			else .31 if prop in ["Tideflask", "Longbow", "Icebrand"] else .61
 		)
 	_prop = prop
-	volley.fit(hand, prop == "Longbow")
+	volley.fit(hand, charm.get_parent(), prop == "Longbow")
 	hand.mesh = library.get(prop)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
 	hand.visible = hand.mesh != null

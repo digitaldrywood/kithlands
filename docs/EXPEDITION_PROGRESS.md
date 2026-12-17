@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Longbow quivers
+
+[Front and rear views](proofs/expedition-quiver-ymgtBfVi/outfits.webp) show Alden, Mira and Kest as Pine Hunters, followed by Brin, Fenn, Vara and Oren as Skalds. A leather case with five fletched arrows follows the torso or the moving mantle. The first rear pass exposed the cape cutting through the case. After moving the mount, I checked all seven outfits from the front, side and back in headless Chrome on build 21292. The quiver is cosmetic and adds no ammunition cost. The Brotli base pack grew by 2,565 bytes compared with build 21291.
+
+[Full draw in combat](proofs/expedition-quiver-ymgtBfVi/draw.webp) comes from `node client/e2e/expedition-party-battle.mjs 21292 --ricochet --draw`. All three hits landed in order. Headless Godot passed `scripts/field_volley_test.gd`, `scripts/field_drape_test.gd`, `scripts/field_gear_test.gd`, `scripts/field_inspection_test.gd` and `scripts/field_outfit_motion_test.gd`. The volley checks cover 38 outfits, weapon swaps and 63 moving draws across 24, 60 and 120 Hz. These checks do not rule out clipping with every cloak in motion.
+
 ## December 17 · Talons at ramp edges
 
 [Kest at the lower edge of the High Pines ramp](proofs/expedition-talon-QCPmiLGl/talon.webp) shows the same planted foot before and after in an isolated Chrome view. The outer talon on the left penetrated the ramp by 5.6 mm at 60 Hz. The revised contact check on the right uses the outermost low points of a wide forefoot, cached when weighting the mesh. The comparison hides the other boot and the selection ring. [Kest in the regular browser build](proofs/expedition-talon-QCPmiLGl/keys.webp) shows E and Q in the village, moving and stopped, using expedition-turn.mjs --hero=kest --brake.
