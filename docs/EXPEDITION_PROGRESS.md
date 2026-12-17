@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Inspect supplies
+
+The [Bell ash preview](proofs/expedition-supplies-5NiG0DxQ/review.webp) fits all five recipes. [Touch pickup](proofs/expedition-supplies-5NiG0DxQ/touch.webp) shows the item before inspection, the projected bag count and the receipt. Inspection leaves the inventory revision unchanged.
+
+Build 21217 passed 46 scene checks, headless field_loot_window, field_loot_select, field_action_keys and field_finds, and both Chrome runs of `node client/e2e/expedition-loot.mjs 21217` with `--camp --inspect` and `--inspect --cycle --long-name`. The prior server revision 8dd02692 passed `make test`.
+
 ## December 17 · Overlapping attacks
 
 When an attack is due during a server update, Guard can still cover a second warning that remains active. The first hit resolves before the shield goes up. A single expired attack or two warnings expiring together cost no mana and start no cooldown.

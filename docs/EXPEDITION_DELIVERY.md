@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 17 · Inspect supplies
+
+With auto-loot off, open a corpse and tap the small i beside a supply. Check your bag count and recipes, then choose Take item or Back to loot. Quest deliveries show who needs them.
+
 ## December 17 · Talking from the saddle
 
 Once you own a mount, press F4 in the Vale. Ride up to Warden Elin and click her or press F. Your hero turns toward [Elin](proofs/expedition-turn-gjRW8Giy/mounted.webp). You can switch topics, accept a quest and collect a reward without dismounting. Combat, gathering, looting and shopping still put you on foot. The map and action bar step out of view during [dialogue](proofs/expedition-saddle-4pYhcMnk/speaker.webp). Press Escape or use the close button to bring them back.

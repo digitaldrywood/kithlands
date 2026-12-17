@@ -15,6 +15,13 @@ func _check(ok: bool, message: String) -> void:
 		errors += 1
 
 
+func _facts(window: Loot) -> String:
+	var lines := PackedStringArray()
+	for line in window._facts.get_children():
+		lines.append(line.text)
+	return "\n".join(lines)
+
+
 func _run() -> void:
 	var window := Loot.new()
 	root.add_child(window)
@@ -102,12 +109,62 @@ func _run() -> void:
 		"id": "crystal", "slot": "", "rarity": "", "icon": "bag", "name": "Crystal · Quest",
 		"delivery": "chapter", "description": "Reserved for the village", "quantity": 1
 	}]
+	orders.clear()
+	pile.quest_items = {"crystal": "Light the lantern"}
 	window.refresh({"loot": [pile]})
 	await process_frame
 	_check(window._title.text == "Mill Bat" and window._title.get_theme_font_size("font_size") == 20, "short title not restored")
 	var delivery := window._rows.get_child(-1)
+	_check("Light the lantern" in delivery.get_child(2).text, "missing quest name")
+	_check("Reserved for the village" in delivery.tooltip_text, "missing delivery instructions")
+	delivery.get_child(-1).pressed.emit()
+	var text := _facts(window)
+	_check(orders.is_empty() and "Light the lantern" in text and "Reserved for the village" in text, "delivery inspection")
+	_check("In bags" not in text and "Lv 0" not in text, "delivery treated as equipment or stock")
+	window._back.pressed.emit()
+	pile.erase("quest_items")
+	window.refresh({"loot": [pile]})
+	delivery = window._rows.get_child(-1)
 	_check(delivery.get_child(2).text == pile.items[0].description, "quest destination missing")
 	delivery.pressed.emit()
 	_check(orders[-1] == "loot:d:crystal", "delivery did not request pickup")
+	orders.clear()
+	pile.items = [{"id": "flax", "name": "Flax", "icon": "crop", "quantity": 3, "rarity": "common", "slot": "", "description": "Strong cloth."}]
+	var data := {
+		"loot": [pile], "inventory": [{"id": "flax", "quantity": 2}],
+		"recipes": [
+			{"name": "Wrap", "profession": "Weaving", "needs": {"flax": 2}},
+			{"name": "Mantle", "profession": "Weaving", "needs": {"flax": 2}, "pattern": true},
+			{"name": "Tea", "profession": "Cooking", "needs": {"sage": 1}}
+		]
+	}
+	window.refresh(data)
+	var supply := window._rows.get_child(-1)
+	supply.get_child(-1).pressed.emit()
+	text = _facts(window)
+	_check(orders.is_empty() and "×3" in text and "2   →   5" in text, "incorrect stack preview")
+	_check("Strong cloth." in text and text.count("Weaving") == 1 and "2 per recipe" in text, "recipe grouping")
+	_check("Wrap" in text and "Mantle" in text and "Pattern needed" in text and "Tea" not in text, "recipe matches")
+	data.inventory[0].quantity = 5
+	window.refresh(data)
+	_check("5   →   8" in _facts(window), "stale inventory")
+	data.recipes = data.recipes.duplicate(true)
+	data.recipes[1].learned = true
+	window.refresh(data)
+	_check("Pattern needed" not in _facts(window), "stale pattern")
+	_check(supply == window._rows.get_child(-1), "replaced pressed item")
+	pile.quest_items = {"flax": "Repair the sail"}
+	window.refresh(data)
+	text = _facts(window)
+	_check("Needed for Repair the sail" in text and "In bags" in text and "Wrap" in text, "ordinary quest supply")
+	pile.erase("quest_items")
+	window.refresh(data)
+	text = _facts(window)
+	_check("Repair the sail" not in text and "5   →   8" in text and "Wrap" in text, "stale quest or lost uses")
+	window._single.pressed.emit()
+	_check(orders == PackedStringArray(["loot:d:flax"]), "supply inspection selection")
+	pile.items.clear()
+	window.refresh(data)
+	_check(not window._study.visible and window._scroll.visible, "stale inspection after taking last item")
 	print("Loot panel layout and final row selection, failures ", errors)
 	quit(1 if errors else 0)

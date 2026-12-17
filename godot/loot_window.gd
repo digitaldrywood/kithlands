@@ -12,6 +12,9 @@ var _back := Button.new()
 var _study := ScrollContainer.new()
 var _facts := VBoxContainer.new()
 var _reading := ""
+var _inventory: Array = []
+var _recipes: Array = []
+var _supply_count := -1
 var prompt := Button.new()
 var _page := Control.new()
 var _title := Label.new()
@@ -120,8 +123,14 @@ func refresh(data: Dictionary) -> void:
 	_piles = data.loot if data.get("loot") is Array else []
 	_automatic = data.get("auto_loot", false)
 	_auto.set_pressed_no_signal(_automatic)
+	_inventory = data.inventory if data.get("inventory") is Array else []
+	var recipes: Array = data.recipes if data.get("recipes") is Array else []
+	var changed := not is_same(_recipes, recipes)
+	_recipes = recipes
 	if visible:
 		_sync()
+		if _reading and _supply_count >= 0 and (changed or _held(_reading) != _supply_count):
+			_read(_reading)
 
 
 func _inspect() -> void:
@@ -324,29 +333,67 @@ func _read(key: String) -> void:
 	for item in _shown.get("items", []):
 		if item.id != key:
 			continue
+		var offset := _study.scroll_vertical if _reading == key else 0
 		_reading = key
+		_supply_count = -1
 		for child in _facts.get_children():
 			_facts.remove_child(child)
 			child.queue_free()
+		var supply: bool = not item.slot and not item.get("delivery")
+		_facts.add_theme_constant_override("separation", 1 if supply else 3)
 		_fact(item.name, _color(item), 20)
-		_fact(_kind(item), MUTED)
+		var kind := _kind(item)
+		if supply:
+			_supply_count = _held(item.id)
+			kind += "     In bags   %d   →   %d" % [_supply_count, _supply_count + item.quantity]
+		_fact(kind, MUTED)
 		for line in _details(item):
 			var color := PAPER
 			if line.begins_with("Gain"):
 				color = Color("8de0b2")
 			elif line.begins_with("Lose") or line == item.get("requirement", ""):
 				color = Color("ffac99")
-			elif line.begins_with("Compared"):
+			elif line.begins_with("Compared") or line.begins_with("Needed for "):
 				color = GOLD
 			_fact(line, color)
 		_fact(item.get("description", ""), MUTED)
 		_view()
-		_study.scroll_vertical = 0
+		if supply:
+			_supply_uses(item)
+		_study.scroll_vertical = offset
 		return
 	back()
 
 
+func _held(key: String) -> int:
+	for item in _inventory:
+		if item.id == key:
+			return int(item.quantity)
+	return 0
+
+
+func _supply_uses(item: Dictionary) -> void:
+	var groups := {}
+	for recipe in _recipes:
+		if not recipe.get("needs") or not recipe.needs.has(item.id):
+			continue
+		var group := "%s   ·   %d per recipe" % [recipe.profession, recipe.needs[item.id]]
+		if not groups.has(group):
+			groups[group] = []
+		var title: String = recipe.name
+		if recipe.get("pattern") and not recipe.get("learned"):
+			title += "   ·   Pattern needed"
+		groups[group].append(title)
+	for group in groups:
+		_fact(group, GOLD)
+		for title in groups[group]:
+			_fact(title, PAPER, 15)
+
+
 func _kind(item: Dictionary) -> String:
+	if not item.slot:
+		var kind := "Quest delivery" if item.get("delivery") else str(item.rarity).capitalize()
+		return "%s   ·   ×%d" % [kind if kind else "Supplies", item.quantity]
 	var kind := PackedStringArray([str(item.rarity).capitalize(), "Lv %d" % item.level, str(item.slot).capitalize()])
 	for key in ["role", "armor_type"]:
 		if item.get(key):
@@ -356,6 +403,11 @@ func _kind(item: Dictionary) -> String:
 
 func _details(item: Dictionary) -> PackedStringArray:
 	var lines := PackedStringArray()
+	var quest: String = _shown.get("quest_items", {}).get(item.id, "")
+	if quest:
+		lines.append("Needed for " + quest)
+	if not item.slot:
+		return lines
 	var stats := Equipment.base_stats(item)
 	if stats:
 		lines.append("   ·   ".join(stats))
@@ -402,10 +454,7 @@ func _present(pile: Dictionary) -> void:
 			detail += "   ·   ×%d" % item.quantity
 		var art: Texture2D = HUD.RELICS.gear_icon(item, ART.get(item.icon, ART.bag))
 		var row := _line(item.id, art, item.name, detail, GOLD if needed else _color(item))
-		if item.slot:
-			_inspector(row, item)
-		elif item.get("description") and not item.get("delivery"):
-			row.tooltip_text += "\n" + item.description
+		_inspector(row, item)
 	if _reading:
 		_read(_reading)
 
@@ -430,6 +479,8 @@ func _inspector(row: Button, item: Dictionary) -> void:
 	row.get_child(2).add_theme_font_size_override("font_size", 14)
 	var lines := PackedStringArray([item.name, _kind(item)])
 	lines.append_array(_details(item))
+	if not item.slot and item.get("description"):
+		lines.append(item.description)
 	row.tooltip_text = "\n".join(lines)
 	row.accessibility_description = row.tooltip_text
 

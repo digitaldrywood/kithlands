@@ -168,21 +168,11 @@ and protect it from sale and salvage.
 
 ## After a fight
 
-**Manual pickup is the default.** You earn XP immediately. Gold and items
-stay with the fallen enemy. Look for rising gold sparks or the Loot button
-above the action bar. Tap the body or button, or press **Y** to approach
-and inspect the nearest drop. With several bodies in reach, press **Y**
-again or tap **Next** to switch between them.
+**Manual pickup is the default.** You earn XP immediately. Gold and items stay with the fallen enemy. Look for gold sparks or the Loot button above the action bar. Click or tap the body, or press **Y** to inspect the indicated drop. Nearby quest items take priority. Press the loot key again or choose **Next** to switch bodies. If you bound Y to a skill, check the prompt for the replacement key.
 
-Select a row to take just the gold or one item. Tap **i** to compare gear
-before taking it, or **Loot all** to empty the selected body. Close the
-window with **Escape** or walk away to leave the rest. Look for a pouch
-if the enemy has respawned or you return after reloading.
+Choose **i** to compare equipment, read quest instructions or see how a stack would change your supplies. Crafting uses are grouped by profession and quantity per recipe. **Take item** takes the selected row. **Back to loot** or **Esc** returns to the list without taking anything. Select a row directly to take it, or choose **Loot all** to empty that body. A pouch holds leftovers after respawn or reload.
 
-New adventures start with **Auto-loot** off. Turn it on in the loot window
-to collect all drops within reach immediately
-and pick up future drops as you approach. Open Bags with **B** to
-switch it off again. The setting is saved with your adventure.
+**Auto-loot** takes everything from the body or pouch you select. Click, tap or press the loot key to select one. Walking past or turning on the setting leaves items where they are. Use **Shift-click** or hold **Shift** with the loot key for a single nearby pickup. A brief receipt shows what you took. Each adventure remembers the setting in **B → Bags** or the loot window.
 New gold appears briefly on the bag above your total.
 
 [See glowing enemies and leftover pouches](proofs/expedition-fallen-SX2uFAaF/README.md).

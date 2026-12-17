@@ -770,6 +770,7 @@ Improve:
 - [x] [Loot windows](proofs/expedition-finds/README.md)
 - [x] [Dialogue](proofs/expedition-tales-LQL9IEXH/README.md) · Nine council previews, keyboard navigation, touch confirmation and Rook’s return to camp.
 - [x] World map · [Fog of war](proofs/expedition-fog-vFVJjYVG/native.webp) follows the party leader. [Reload](proofs/expedition-fog-vFVJjYVG/return.webp), [touch](proofs/expedition-fog-vFVJjYVG/touch.webp) and [regional overview](proofs/expedition-fog-vFVJjYVG/districts.webp) verified.
+- [x] [Inspect supplies and quest deliveries before pickup](EXPEDITION_PROGRESS.md#december-17--inspect-supplies) with mouse or touch in Chrome.
 - [ ] Tooltips · [Gear comparisons before pickup](proofs/expedition-compare-rdhUX9PM/README.md) verified with mouse, touch emulation and native inspection. [Skill hover after map travel](proofs/expedition-trails-ff7XRNb4/hover.webp) checked in Chrome. Other surfaces still need review.
 - [x] [Keep skill and loot keys separate](EXPEDITION_PROGRESS.md#december-17--skill-and-loot-keys) after assigning Y, including the shortcut for a single pile.
 - [x] [Settings and action keys](proofs/expedition-settings/README.md) · [Preview, retry and recovery](proofs/expedition-options-XThaI05i/README.md)

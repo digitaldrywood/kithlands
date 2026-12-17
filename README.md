@@ -231,16 +231,8 @@ bonus intact.
 
 ### Loot a defeated enemy
 
-Look for [gold sparks on the fallen enemy](docs/proofs/expedition-joint-lM2T5hBO/drop.webp). After combat, a [Loot button](docs/proofs/expedition-tiles-R9uk2EvM/loot.webp)
-above the action bar names the closest available drop. Use it, click the body, or
-press **Y** to inspect the closest drop in reach. If none are in reach,
-your leader walks toward the nearest one. Press **Y** again or tap
-**Next** to [cycle between enemies](docs/proofs/expedition-piles-93bGkiGj/README.md).
-Hover over a gear row or choose the round **i** to inspect it for free.
-The comparison uses the active hero whose role matches the item. You can
-see level or armor restrictions, gains, losses and set bonuses before you
-decide. **Back to loot** or **Esc** returns to the list. **Take item**
-collects only that piece. Selecting a row directly still takes it.
+Look for [gold sparks on the fallen enemy](docs/proofs/expedition-joint-lM2T5hBO/drop.webp). The [Loot button](docs/proofs/expedition-tiles-R9uk2EvM/loot.webp) above the action bar gives nearby quest drops priority. Press **Y** to inspect the indicated drop, or click a specific body. If none are in reach, the loot key sends your leader toward the nearest one. Press it again or tap **Next** to [cycle between enemies](docs/proofs/expedition-piles-93bGkiGj/README.md).
+Choose the round **i** to inspect an item without taking it. Gear shows the comparison for the party member who can use it, including level or armor restrictions and set bonuses. Materials show how many you have, how many you would have after pickup, and which recipes use them. A quest delivery shows which quest the item is reserved for. **Back to loot** or **Esc** returns to the list. **Take item** collects only that row. Selecting a row directly still takes it.
 Choose **Loot all** to collect everything, or close the panel to leave the rest for later.
 XP arrives when the enemy falls. If it respawns or you return after
 leaving, a leather pouch holds the remaining items and gold at the

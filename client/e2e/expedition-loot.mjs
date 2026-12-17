@@ -215,7 +215,25 @@ try {
     await shot("camp-return");
     await page.keyboard.press("y");
     await shot("camp-loot");
-    const taken = await choose(205, 101, (f) => !f.loot.length);
+    const inspect = process.argv.includes("--inspect");
+    if (inspect) {
+      assert(start.recipes.some((recipe) => recipe.needs?.[ash.id]));
+      await choose(356, 100, (f) => f.loot?.length === 1);
+      await shot("camp-review");
+      await page.keyboard.press("Escape");
+      await page.setViewportSize(portrait);
+      await shot("camp-list");
+      const untouched = await choose(356, 100, (f) => f.loot?.length === 1);
+      await shot("camp-touch");
+      assert.deepEqual(untouched.loot, start.loot);
+      assert(start.section_tags[0]);
+      assert.equal(untouched.section_tags[0], start.section_tags[0]);
+    }
+    const taken = await choose(
+      inspect ? 310 : 205,
+      inspect ? 352 : 101,
+      (f) => !f.loot.length,
+    );
     assert.equal(count(taken), ash.quantity);
     assert.equal(taken.gold, start.gold);
     await shot("camp-taken");

@@ -100,9 +100,9 @@ const NOTES := [
 		"Press {loot} to inspect loot. Shift-click or press Shift+{loot} to take one nearby pile.",
 		"Tap a fallen enemy or pouch with gold sparks to inspect it.",
 		(
-			"Take a row or choose Loot all. A pouch holds leftovers if the enemy"
-			+ " returns. With Auto-loot on, select a body or pouch to take everything from it."
-			+ " Toggle it in Bags."
+			"Choose i to compare gear or check crafting uses. Select a row to take it."
+			+ " A pouch holds leftovers when the enemy returns. Auto-loot in Bags takes"
+			+ " everything from the body or pouch you select."
 		)
 	],
 	[
