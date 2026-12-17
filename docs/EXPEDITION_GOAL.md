@@ -282,6 +282,7 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] [Clear kelp from the reef shelves and vary the hot fissures](EXPEDITION_PROGRESS.md#december-17--kelp-clearance-and-reflected-lava). Review both benchmark arrivals, clean views and three close-ups in Chrome.
 - [x] [Restore solid reef shelves and clear nearby coral](EXPEDITION_PROGRESS.md#december-17--reef-visibility) in the browser. Inspect both regions from four camera angles.
 - [x] [Move the browser camera through the coral fade](EXPEDITION_PROGRESS.md#december-17--camera-motion-through-the-reef) and inspect 16 samples.
+- [x] [Branch the basalt seams](EXPEDITION_PROGRESS.md#december-17--branching-basalt-seams) within the existing triangle budget and verify closed edges and surface normals.
 - [x] [Measure reflected lava in headless Chrome](EXPEDITION_PROGRESS.md#december-17--reflected-lava-timing) with paired captures and WebGL GPU queries.
 - [ ] Compare the same seven geology views and continuous camera motion on native Metal. Measure the cost of reflected lava on Metal.
 - [x] Emissive cracks and cooling lava

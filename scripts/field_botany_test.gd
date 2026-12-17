@@ -27,7 +27,10 @@ func _initialize() -> void:
 			for i in vertices.size():
 				if not vertices[i].is_finite() or not normals[i].is_finite() or normals[i].length() < 0.9:
 					return fail("Broken geometry on " + kind)
-			triangles += data[Mesh.ARRAY_INDEX].size() / 3
+			var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+			if kind == "Basalt" and not _closed_columns(vertices, normals, indices):
+				return fail("Check basalt edges, triangle area and face normals")
+			triangles += indices.size() / 3
 		if triangles <= 0 or triangles > BUDGET[kind]:
 			return fail("%s has %d triangles" % [kind, triangles])
 		counts[kind] = triangles
@@ -61,6 +64,35 @@ func _initialize() -> void:
 	weather.free()
 	print("Verified vegetation, basalt and isolated materials ", counts)
 	quit()
+
+
+func _closed_columns(vertices: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array) -> bool:
+	var points := {}
+	var edges := {}
+	for vertex in vertices:
+		if not points.has(vertex):
+			points[vertex] = points.size()
+	for i in range(0, indices.size(), 3):
+		var a := vertices[indices[i]]
+		var b := vertices[indices[i + 1]]
+		var c := vertices[indices[i + 2]]
+		var normal := (c - a).cross(b - a)
+		if normal.length_squared() < 1.e-14:
+			return false
+		normal = normal.normalized()
+		for j in 3:
+			if normal.dot(normals[indices[i + j]]) < .9:
+				return false
+			var start := vertices[indices[i + j]]
+			var end := vertices[indices[i + (j + 1) % 3]]
+			var edge := Vector2i(points[start], points[end])
+			if edges.has(edge):
+				return false
+			edges[edge] = true
+	for edge in edges:
+		if not edges.has(Vector2i(edge.y, edge.x)):
+			return false
+	return not edges.is_empty()
 
 
 func _reef_clearance() -> bool:

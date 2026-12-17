@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Branching basalt seams
+
+[Compare the fractures](proofs/expedition-fissures-HcZtS9Eg/seams.webp) before on the left and after on the right. Eight tapered branches now split from the hot seams in each ten-column formation. Each branch shares edges with the surrounding stone. Two early triangles tilted away from their lighting normals. Aligning the base of each hot column under its split fixed both. The headless field_botany_test.gd rejected that intermediate mesh and passed the original and revised versions.
+
+Matched 1280 × 720 headless Chrome views show the earlier build above the revised build. Compare [arrival](proofs/expedition-fissures-HcZtS9Eg/rook.webp), [arrival without HUD](proofs/expedition-fissures-HcZtS9Eg/rook-clean.webp), [basalt](proofs/expedition-fissures-HcZtS9Eg/rook-basalt.webp) and [the vent](proofs/expedition-fissures-HcZtS9Eg/rook-caldera.webp). At normal travel distance the branches are small. The change reads most clearly near the lava. Smoke and flow continued moving between captures. The close-up stayed at 73 draw calls and 120,929 primitives. Seven benchmark views including Glasshouse Hollow retained their draw and primitive counts. Native Metal review remains open.
+
+The Blender 4.2.2 export still uses 788 triangles per basalt cluster, with four fewer vertices. The other 280 meshes retained identical vertex and index buffers. The source GLB shrank by 144 bytes. The Ashfall archive shrank by 675 bytes and the frontier by 191 bytes. All ten other archives retained their hashes. The playable build matched all 12 benchmark archive hashes. Ran `python3 scripts/rebuild_field_art.py --only region_origins` for byte reproduction, headless field_botany_test.gd and field_exterior_test.gd, and `FIELD_GEOLOGY=1 node client/e2e/expedition-benchmark.mjs 62655` against the isolated profile server.
+
 ## December 17 · Reflected lava timing
 
 [Compare the basalt](proofs/expedition-bounce-QCG6SE0Y/basalt.webp) with reflected light off on the left and on at right. The camera stayed fixed while lava and smoke moved. Red light reaches the lower faces of the pillars. The cracks stay bright in both shots. The current effect remains enabled.

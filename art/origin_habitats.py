@@ -326,21 +326,41 @@ def lava_seam(rings, i, radius, stone, heat, rim, seed):
     rng = Random(seed * 17 + i + 971)
     a, b = i - 1, i
     base, low, high, collar, cap = rings
-    count = rng.randint(3, 6)
-    drift = rng.uniform(-0.31, 0.08)
+    count = rng.randint(2, 5)
+    drift = rng.uniform(-0.38, 0.1)
     path = [(low[a], high[a], heat)]
     for step in range(1, count):
         t = (step + rng.uniform(-0.33, 0.33)) / count
-        shift = sin(pi * t) * (drift + rng.uniform(-0.18, 0.18))
+        shear = 0.16 if (step + i + seed) % 2 else -0.16
+        shift = sin(pi * t) * (drift + shear + rng.uniform(-0.1, 0.1))
         point = low[a].lerp(low[b], t) + up * (radius * shift)
         width = radius * rng.uniform(0.012, 0.078)
         tint = rng.choice(("ff5426", "ff6329", "ff8f38", "ff9c40"))
         point.y = min(point.y, collar[a].lerp(collar[b], t).y - width - radius * 0.04)
         path.append((point, point + up * width, tint))
     path.append((low[b], high[b], heat))
-    face(stone, base[a], base[b], *(pair[0] for pair in reversed(path)))
-    for (p, q, start), (s, t, end) in zip(path, path[1:]):
+    boundary = []
+    forks = (0, 3) if seed % 2 else (1, 5)
+    for j, ((p, q, start), (s, t, end)) in enumerate(zip(path, path[1:])):
+        boundary.append(p)
+        if i in forks and j == count // 2:
+            along = low[b] - low[a]
+            along.y = 0
+            width = min(0.064, (s - p).length / along.length * 0.35)
+            mouth = p.lerp(s, width * along.length / (s - p).length)
+            neighbor = s if s.y > path[j - 1][0].y else path[j - 1][0]
+            kink = (neighbor - p) * rng.uniform(0.33, 0.54)
+            kink.y = 0
+            bend = p + kink - up * radius * rng.uniform(0.29, 0.47)
+            lip = bend + along * width * 0.58
+            tip = bend - kink * 0.82 - up * radius * rng.uniform(0.34, 0.68)
+            boundary.extend((bend, tip, lip, mouth))
+            face((start, "ff8831", "ff8831", start), p, bend, lip, mouth)
+            face(("ff8831", "ff2414", "ff8831"), bend, tip, lip)
+            face(start, p, mouth, q)
+            p = mouth
         face((start, end, end, start), p, s, t, q)
+    face(stone, base[a], base[b], low[b], *reversed(boundary))
     face("3a3039", *(pair[1] for pair in path), collar[b], collar[a])
     face(rim, collar[a], collar[b], cap[b], cap[a])
 
@@ -357,7 +377,10 @@ def basalt_column(base, top, foot, radius, stone, heat, seed):
         crest = lip + (edge + up * edge.dot(slope)) * radius
         split = crest - up * radius * fracture(0.58, 1.17)
         chip = fracture(0.11, 0.42)
-        rings[0].append(base + edge * foot)
+        root = base + edge * foot
+        if heat == warm:
+            root.x, root.z = split.x, split.z
+        rings[0].append(root)
         rings[1].append(split)
         width = fracture(0.025, 0.105) if heat == warm else fracture(0.04, 0.19)
         rings[2].append(split + up * radius * width)
