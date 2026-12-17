@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Lateral jump checks
+
+Run `node client/e2e/expedition-mount.mjs PORT --side-jump` against a regular build. The option now includes the strafe sequence automatically. The isolated Chrome run on build 21180 captured [both directions](proofs/expedition-rider-grade-su8HwYMs/side-jumps.webp) before pressing Space, in the air and on landing. The test checked movement, purchase, dismount and ownership after a server restart. Jump posture was checked visually.
+
 ## December 17 · Rider balance on slopes
 
 On the Kest crossing the saddle tilts 10.64°. The old rider followed that tilt with the whole body. The rider now counters the grade at the hips and neck while retaining the lean into turns and the saddle motion during a jump. In the [front](proofs/expedition-rider-grade-su8HwYMs/front.webp), [rear](proofs/expedition-rider-grade-su8HwYMs/rear.webp), [uphill](proofs/expedition-rider-grade-su8HwYMs/uphill.webp) and [downhill](proofs/expedition-rider-grade-su8HwYMs/downhill.webp) comparisons the original is on the left. Both versions used Alden on the bay in isolated headless Chrome sessions. The camera and crop match within each pair.

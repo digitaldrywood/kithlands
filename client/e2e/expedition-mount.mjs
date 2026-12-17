@@ -27,6 +27,7 @@ else
 const errors = [];
 const actions = [];
 const touch = process.argv.includes("--touch");
+const sideJump = process.argv.includes("--side-jump");
 const indexPath = join(build, "game/hero_index.json");
 const packs = JSON.parse(readFileSync(indexPath, "utf8"));
 const mounts = new Map(
@@ -107,7 +108,7 @@ async function rideKeys(label, keys) {
     await page.keyboard.down(key);
     try {
       await shot(label + "-" + key, 460);
-      if (label === "strafe" && process.argv.includes("--side-jump")) {
+      if (label === "strafe" && sideJump) {
         await page.keyboard.press("Space");
         await shot("flight-" + key, 470);
         await shot("touchdown-" + key, 430);
@@ -281,7 +282,8 @@ try {
     await page.keyboard.press("z");
     await page.keyboard.press("h");
   }
-  if (process.argv.includes("--strafe")) await rideKeys("strafe", ["q", "e"]);
+  if (sideJump || process.argv.includes("--strafe"))
+    await rideKeys("strafe", ["q", "e"]);
   const road = await frame((f) => f.mount.riding);
   const start = road.party[road.leader];
   await page.mouse.down();
