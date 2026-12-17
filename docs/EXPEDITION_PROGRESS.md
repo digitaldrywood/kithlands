@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Clean asset imports
+
+Godot 4.7.2 crashed during two clean headless imports at KithlandsSymbols.ttf. The second log reported two worker threads calling scene tree notifications. The project now disables [parallel editor imports](https://docs.godotengine.org/en/stable/classes/class_projectsettings.html#class-projectsettings-property-editor-import-use-multiple-threads). A fresh browser build and two additional independent empty-cache imports passed without warnings or errors. Runtime worker settings are unchanged. The engine fault has not been isolated further.
+
 ## December 16 · Mounted turns
 
 [The bay turning at a canter](proofs/expedition-bend-diLpZigA/README.md) keeps the planted forefoot inside the gold marker. The worst measured center drift was previously 3.1485 m/s. The new test includes the toe and peaks at 0.0012 m/s across all nine models and three frame rates. The fresh import, 46 scenes, headless jump suite and mounted Chrome test passed. The earlier import crash did not recur. Braking and transitions between turns remain open.
