@@ -189,6 +189,10 @@ func TestRecruitmentGuide(t *testing.T) {
 	if !act("").RecruitGuide {
 		t.Fatal("missing invitation at camp")
 	}
+	f.unlock("rook")
+	if !act("").RecruitGuide {
+		t.Fatal("a reserve left the player alone without recruitment guidance")
+	}
 	f.Foes[0].Chasing = true
 	if f.frame(false).RecruitGuide {
 		t.Fatal("invitation during combat")

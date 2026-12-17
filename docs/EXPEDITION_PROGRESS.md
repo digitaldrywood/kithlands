@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Party recruitment and story returns
+
+Leaving a solo story used to fill open slots from the entire reserve. In the regression case, Brin took Kest’s earned DPS slot. Returning now restores the previous party and only assigns a newly earned hero to an open role. Replays preserve deliberate reserve choices. The camp guide stays available until the party grows or the player dismisses it.
+
+KITHLANDS_CAREERS=1 go test -p 1 -timeout=25m -v ./cmd/mill_preview -run '^TestRecruitAcrossCareers$' -count=1 passed 38 recruitment and reload cases, including 13 reserve placements. Focused story, save recovery, guide and roster tests, make balance-sim and the headless field_class_picker_test.gd passed.
+
+Browser playthrough with an isolated save at 1087×843. [Brin’s turn-in](proofs/expedition-recruits-CHQlBhjt/step1.webp), [camp result](proofs/expedition-recruits-CHQlBhjt/step2.webp), [open role](proofs/expedition-recruits-CHQlBhjt/step3.webp), [Kest’s choices](proofs/expedition-recruits-CHQlBhjt/step4.webp), [Ironbound reserve](proofs/expedition-recruits-CHQlBhjt/step5.webp), [Fen Druid healer](proofs/expedition-recruits-CHQlBhjt/step6.webp).
+
 ## December 17 · Social animation backlog
 
 Party orders currently triggers Bow and Cheer for living party members outside combat. The slash key currently opens the Field guide. Section 5 of the goal now tracks individual slash commands, starting with /sit and /laugh, and the guide shortcut change needed to support them.

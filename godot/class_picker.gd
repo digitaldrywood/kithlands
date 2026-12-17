@@ -23,6 +23,13 @@ static func describe(option: Dictionary, selected: bool) -> String:
 	]
 
 
+static func recruitment(role: String, members: Array) -> String:
+	for member in members:
+		if member.role == role:
+			return "Reserve · %s fills %s" % [member.name, role]
+	return "Joins party · Open " + role + " slot"
+
+
 func _plate(color: Color, edge: Color) -> StyleBoxFlat:
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = color
@@ -139,7 +146,9 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		var selected: bool = c.id == hero.class_id
 		b.disabled = selected or not data.can_swap
 		var detail: String = "Signature   ·   " + c.signature
-		if hero.active and not selected:
+		if not hero.available:
+			detail = recruitment(c.role, data.party)
+		elif hero.active and not selected:
 			for m in data.party:
 				if m.role == c.role and m.hero_id != hero.id:
 					detail += "   ·   Reserves " + m.name
@@ -153,7 +162,7 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		if not compact:
 			b.text += "\n" + c.description
 		b.accessibility_name = describe(c, selected) + ". " + detail + ". " + c.description
-		b.tooltip_text = c.playstyle + "\n" + c.description
+		b.tooltip_text = c.playstyle + "\n" + c.description + ("\nSignature · " + c.signature if not hero.available else "")
 		b.add_theme_font_size_override("font_size", 15)
 		b.add_theme_stylebox_override(
 			"disabled",

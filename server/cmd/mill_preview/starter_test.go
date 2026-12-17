@@ -187,6 +187,56 @@ func TestOriginsAsFirstUnlock(t *testing.T) {
 	}
 }
 
+func TestRecruitOpenRole(t *testing.T) {
+	for _, leave := range []bool{false, true} {
+		f := fresh(t)
+		f.unlock("brin")
+		f.changeClass("brin:flame")
+		d := f.story("kest")
+		if f.hero("brin").Role != f.hero(d.ID).Role || f.Progress.Size != 1 {
+			t.Fatal("expected a reserve matching the new recruit", f.Lineup)
+		}
+		pulse(f, fieldCommand{Action: "story:kest"})
+		if leave {
+			pulse(f, fieldCommand{Action: "story:leave"})
+			if f.Progress.Size != 1 || f.Lineup[0] != "alden" {
+				t.Error("leaving a story changed the original party", f.Lineup)
+			}
+			continue
+		}
+		for i := 0; i < homecoming; i++ {
+			playChapter(t, f, d, i)
+		}
+		use(t, f, d.stepID(homecoming))
+		if !strings.Contains(f.conversation().Errand.Work, "active party") {
+			t.Error("no active party preview", f.conversation().Errand.Work)
+		}
+		pulse(f, fieldCommand{Action: "reply:homecoming:kest"})
+		if f.Progress.Size != 2 || f.Lineup[1] != "kest" || !f.unlocked("brin") || f.Lineup[f.Leader] != "alden" {
+			t.Error("recruit lost the open role", f.Lineup)
+		}
+	}
+}
+
+func TestRecruitCompletedSave(t *testing.T) {
+	f := fresh(t)
+	f.unlock("brin")
+	f.changeClass("brin:flame")
+	pulse(f, fieldCommand{Action: "story:kest"})
+	f.Chapters["kest"] = len(f.story("kest").Steps)
+	path := filepath.Join(t.TempDir(), "completed.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	r, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.soloID() != "" || r.Lineup != [3]string{"alden", "kest"} || r.Gold != f.Gold || r.Progress.XP != f.Progress.XP {
+		t.Fatal("legacy homecoming changed lineup or rewards", r.Lineup, r.Gold, r.Progress.XP)
+	}
+}
+
 func TestReserveHomecomingTraining(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")
@@ -222,6 +272,9 @@ func TestReserveHomecomingTraining(t *testing.T) {
 	card := f.conversation()
 	if card == nil || card.Errand == nil || card.Errand.XP != 2 || card.Errand.Training != f.hero(d.ID).Name+" 12 XP" {
 		t.Fatal("missing company and personal homecoming rewards", card)
+	}
+	if !strings.Contains(card.Errand.Work, "reserve") || !strings.Contains(card.Errand.Work, f.hero(home[0]).Name) {
+		t.Error("missing role conflict", card.Errand.Work)
 	}
 	xp := f.Progress.XP
 	var training [3]int

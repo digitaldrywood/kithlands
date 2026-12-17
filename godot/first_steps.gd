@@ -59,7 +59,7 @@ func refresh(hud, at: Vector2) -> void:
 	position = at
 	if recruiting:
 		title.text = "Grow your company"
-		text.text = "Play a second hero’s story to add them to your party."
+		text.text = "Choose a different role to grow your active party."
 		help.text = "Choose a hero"
 		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]

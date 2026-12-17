@@ -20,6 +20,10 @@ Take ownership of both implementation and visual quality. Be critical of
 your own work. If something looks mediocre, improve it before considering
 it complete.
 
+## December 17 priority · Gameplay and story first
+
+Choose work by its effect on play. Fix lost progress, blockers and confusing outcomes first. Prioritize the first session, clear objectives, consequential story decisions, satisfying encounters, party recruitment and control, progression and rewards. Play through connected quest lines and verify what the player can see and do at each handoff. Keep visual and technical work focused on these needs while pursuing the full acceptance criteria. Leave slash emotes and other optional social features on the low-priority backlog.
+
 ## December 15 priority · Fixed regions and manual questing
 
 - [x] Give regions, monsters, hunts and quests fixed levels. Show danger in the journal, tracker, atlas and target panel. Reduce XP as heroes outgrow content and give no kill XP for gray enemies. [Regional and rare hunt checks](EXPEDITION_PROGRESS.md#december-16--fixed-regional-difficulty-audit).
@@ -485,7 +489,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Interacting with objects
 - [x] Equipment inspection
 - [x] Party-wide Bow and Cheer through Party orders.
-- [ ] Add player-triggered social animations for the controlled hero. Start with /sit, /stand and /laugh. Include /wave, /bow, /cheer and /dance, with a discoverable /emotes list and a touch picker.
+- [ ] Low priority · Add player-triggered social animations for the controlled hero. Start with /sit, /stand and /laugh. Include /wave, /bow, /cheer and /dance, with a discoverable /emotes list and a touch picker.
 - [ ] Let / open command entry and keep ? for the Field guide. Update the guide hints and automated tour. Prevent typed commands from firing movement, skills or menus. Escape cancels input.
 - [ ] Blend into a seated idle until /stand or movement. Play a distinct laugh with face, shoulder and torso motion. Adapt poses to each race, including Fenn’s tail. Keep feet, clothing, weapons and capes clear of the ground.
 - [ ] Verify that movement, jumps, combat and switching heroes interrupt emotes cleanly. Check mounted and downed states, slopes, reduced motion, keyboard and tablet controls. Inspect native and browser playback across all nine races.

@@ -545,14 +545,17 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		if pays {
 			f.distributeXP(xp, originBaseXP, 1, false)
 		}
-		f.unlock(d.ID)
-		f.endSolo()
+		f.finishSolo(d.ID)
 		f.warp(f.rules.Spawn)
 		if pays {
 			f.Gold += 10
 			f.receipt(d.Name, xp, 10, reward, training)
 			if joining {
-				f.Progress.Message = f.hero(d.ID).Name + " joined the company"
+				hero := f.hero(d.ID)
+				f.Progress.Message = hero.Name + " joined the active party"
+				if slot := f.roleIndex(f.roleOrder(hero.Role)); slot >= 0 && f.Lineup[slot] != d.ID {
+					f.Progress.Message = hero.Name + " in reserve • " + f.hero(f.Lineup[slot]).Name + " fills " + hero.Role
+				}
 			}
 			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +10 gold", xp)
 		} else if reward != "" {

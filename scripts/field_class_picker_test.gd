@@ -109,6 +109,12 @@ func _run() -> void:
 		picker.refresh(hero, {"can_swap": false, "party": []})
 		assert(last.disabled)
 		picker._expand(false)
+	hero.available = false
+	picker.refresh(hero, {"can_swap": true, "party": [{"role": "Tank", "name": "Brin", "hero_id": "brin"}]})
+	picker._expand(true)
+	assert(picker.buttons[0].text.contains("Reserve · Brin fills Tank"))
+	assert(picker.buttons[1].text.contains("Joins party · Open Healer slot"))
+	assert(picker.buttons[1].tooltip_text.contains("Signature"))
 	print("Founding and camp class selection passed")
 	quit()
 

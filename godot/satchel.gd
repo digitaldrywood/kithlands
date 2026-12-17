@@ -1544,6 +1544,9 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if story and story.id == e.id:
 		_story_choices(story, lines)
 		return
+	if not story and not e.available:
+		var outcome := picker.recruitment(e.role, state.party)
+		lines.append("[color=#f3ce87]After the story   ·   " + outcome + "[/color]")
 	_heritage(e, lines)
 	lines.append("[color=#f3ce87]Signature    " + e.signature + "[/color]")
 	lines.append(e.description)
@@ -1554,7 +1557,7 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if e.active:
 		lines.append("In your party.")
 	elif not e.available:
-		lines.append("Choose a class and finish the story to recruit " + e.name + ".")
+		lines.append("Choose a class before starting. Each party can take one Tank, one DPS and one Healer.")
 	elif state.get("can_swap", false):
 		_alternate("swap:" + e.id, picker.swap_label(e, state.party))
 	if not state.get("can_swap", false):

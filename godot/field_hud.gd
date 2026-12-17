@@ -259,7 +259,6 @@ func _ready() -> void:
 	steps.manual.connect(
 		func():
 			if steps.recruiting:
-				ordered.emit("guide:companions")
 				recruit.emit()
 			elif steps.advanced:
 				journal.emit()

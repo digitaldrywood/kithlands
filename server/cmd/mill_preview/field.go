@@ -291,8 +291,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	// can have a completion mark while its current chapter is still underway.
 	if id := f.soloID(); id != "" {
 		if n := len(f.story(id).Steps); n > 0 && f.Chapters[id] == n {
-			f.unlock(id)
-			f.endSolo()
+			f.finishSolo(id)
 			f.warp(f.rules.Spawn)
 			f.Progress.Message = "Journey complete. Your company is back at camp."
 		}

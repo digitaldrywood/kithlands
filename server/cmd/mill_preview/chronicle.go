@@ -283,7 +283,15 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	hero := f.hero(d.ID)
 	details := &errandDetails{Status: "ready", Level: 1}
 	if !f.unlocked(d.ID) {
-		details.Work = hero.Name + " joins the company."
+		details.Work = hero.Name + " joins your active party as " + hero.Role + "."
+		if f.Home != nil {
+			for _, id := range f.Home.Lineup {
+				if id != "" && f.hero(id).Role == hero.Role {
+					details.Work = hero.Name + " joins the reserve. " + f.hero(id).Name + " fills " + hero.Role + ". Swap them in the roster at camp."
+					break
+				}
+			}
+		}
 	}
 	if f.earnsOriginReward(d.ID) {
 		details.XP, details.Gold = f.originRewardXP(), 10
