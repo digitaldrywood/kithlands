@@ -106,6 +106,14 @@ func archiveDelta(a, b *fieldSession) string {
 		return "quests"
 	case a.Mana != b.Mana || a.Support != b.Support || a.Casting != b.Casting || a.CastID != b.CastID || !maps.Equal(a.Cooldowns, b.Cooldowns) || !reflect.DeepEqual(a.Profiles, b.Profiles) || !maps.Equal(a.Doctrine, b.Doctrine):
 		return "combat"
+	case a.ReturningGrace != b.ReturningGrace || !reflect.DeepEqual(a.Afterlife, b.Afterlife):
+		return "graveyard recovery"
+	case a.AutoLoot != b.AutoLoot || a.RouteLoot != b.RouteLoot || a.LootSerial != b.LootSerial || !slices.EqualFunc(a.Drops, b.Drops, func(x, y lootPile) bool {
+		return reflect.DeepEqual(x, y)
+	}):
+		return "loot"
+	case a.Serial != b.Serial || !slices.Equal(a.Vault, b.Vault) || !maps.Equal(a.BagTiers, b.BagTiers) || !maps.Equal(a.Shelves, b.Shelves) || !maps.Equal(a.PackFilters, b.PackFilters) || a.BagOrder != b.BagOrder:
+		return "bags or vault"
 	case !slices.Equal(a.Equipment, b.Equipment) || !maps.Equal(a.Goods, b.Goods) || !maps.Equal(a.Beds, b.Beds) || !maps.Equal(a.Prepared, b.Prepared):
 		return "equipment or goods"
 	}

@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -139,9 +138,12 @@ func (p *pilgrimage) retryCourt() {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if delta := archiveDelta(p.f, f); delta != "" {
+				t.Fatal("fallen party reload changed", delta)
+			}
 			f.graveyards = true
 			r := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}}
-			if a := r.v.Afterlife; a == nil || a.Stage != "fallen" || !slices.Equal(a.Hits, p.v.Afterlife.Hits) || f.Lineup != p.f.Lineup {
+			if a := r.v.Afterlife; a == nil || a.Stage != "fallen" || len(a.Hits) == 0 {
 				r.fail("lost defeat on reload")
 			}
 			r.tick("recovery:" + choice)

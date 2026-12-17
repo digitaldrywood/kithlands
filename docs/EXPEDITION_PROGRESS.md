@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Save and recovery audit
+
+[Expanded comparisons](SAVE_MIGRATION_SOAK.md#december-17-loot-and-recovery-checks) passed on all 856 snapshots and 64 starter checkpoints continued through handoff. The full-bag test now reloads before and after collection. All 12 Vesper rematches passed again with the stronger comparison on each fallen party. The full Go suite and balance simulation ran on the gameplay revision. Targeted loot, storage, graveyard, archive and Court runs and go vet covered the subsequent test changes.
+
 ## December 17 · Pickup messages after reconnecting
 
 A saved pickup message could appear as an ordinary notice on login after the original receipt had faded. The headless notice test reproduced the duplicate and now checks both pickup formats. [Chrome before and after a server restart](proofs/expedition-click-oljAbAzB/README.md) shows the receipt only on pickup, with the nearby bat still available. The 880 client tests, client build and 46 scene decodes passed.

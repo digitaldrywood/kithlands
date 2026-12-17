@@ -20,6 +20,12 @@ The regression tests for both conditions run in the regular Go suite. The archiv
 
 The corrected archive run completed in 555.565 seconds. Local logs are `client/tmp/archive-repaired-1797097167.log`, `client/tmp/archive-veteran-1797096801.log` and `client/tmp/archive-tempest-1797096873.log`.
 
+## December 17 loot and recovery checks
+
+The archive comparison now includes unclaimed loot with item quantities and gold, the next loot and gear serials, Auto-loot and routing preferences, vault gear, bag tiers, filters, order, shelves, graveyard state and protection time. Across 856 snapshots, both reloads matched and the same 57 quest levels stayed fixed. During the short play sample, 169 adventures saw combat, 716 moved and the driver issued 426 skill actions.
+
+Older saves can lack these features. TestLootAutoFullBagsReload also loads a current save with two unclaimed piles, one already missing its gold, after enabling Auto-loot with all bags full. It selects each pile, retries a stale request and reloads the result. TestCourtPressure applies the archive comparison to [six fallen parties before both revival choices](proofs/expedition-wildfire-9KGReY4T/README.md#recovery-after-defeat).
+
 ## December 16 rare hunt migration
 
 The first full archive run stopped at an active level 12 Aurik in a level 4 region. A fresh hunt at the same site appeared at level 4. After migration all 856 snapshots passed TestSaveArchive and all 57 quest IDs present in those saves retained consistent levels. The resumed set included 170 in combat, 14 in contracts and 57 on voyages. These counts overlap. [The same saved hunt in Metal and Chrome](proofs/expedition-aurik-jpO3HRMK/hunt.webp) shows the level 15 company with a level 4 target. TestLegacyScaledHunts separately exercised partial damage across all 14 targets and a one-HP survivor.

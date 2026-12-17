@@ -195,6 +195,25 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 	if len(f.Drops) != 2 || f.Gold != gold+7 || f.count("potion") != potions {
 		t.Fatal("toggle or nearby drop took unselected loot")
 	}
+	path := filepath.Join(t.TempDir(), "full.json")
+	reload := func() {
+		t.Helper()
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		loaded, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if delta := archiveDelta(f, loaded); delta != "" {
+			t.Fatal("reload changed", delta)
+		}
+		if v := loaded.step(fieldCommand{Init: true}, loaded.last); len(v.LootReceipt) != 0 {
+			t.Fatal("save retained receipt", v.LootReceipt)
+		}
+		f = loaded
+	}
+	reload()
 	choice := fieldCommand{Action: "loot:" + id + ":all"}
 	partial := f.step(choice, f.last)
 	if !slices.Equal(partial.LootReceipt, []string{f.fitted(old).Name, f.material("potion").Name + " ×2"}) || strings.Contains(f.Progress.Message, "gold") {
@@ -224,18 +243,8 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 	if v := f.step(fieldCommand{Init: true}, f.last); len(v.LootReceipt) != 0 {
 		t.Fatal("reconnect repeated receipt", v.LootReceipt)
 	}
-	path := filepath.Join(t.TempDir(), "full.json")
-	if err := f.save(path); err != nil {
-		t.Fatal(err)
-	}
-	loaded, err := testGame(t).newField(fieldShared, path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if v := loaded.step(fieldCommand{}, loaded.last); len(v.LootReceipt) != 0 {
-		t.Fatal("save retained receipt", v.LootReceipt)
-	}
-	check(loaded)
+	reload()
+	check(f)
 }
 
 func TestLootClassPreview(t *testing.T) {
