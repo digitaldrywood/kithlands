@@ -21,6 +21,7 @@ const (
 )
 
 type lockWard struct {
+	Beacon                                             string
 	ID, Call, Cross, Name, Offer, Task, Detail, Reward string
 	Wave                                               []string
 }
@@ -142,6 +143,11 @@ func (f *fieldSession) checkLock() error {
 	}
 	if p.Quality < 1 || p.Quality >= len(f.economy.Rarities) {
 		return fmt.Errorf("invalid ninth lock reward")
+	}
+	for _, ward := range p.Wards {
+		if ward.ID == "clinic" && ward.Beacon == "" {
+			return fmt.Errorf("missing barge name")
+		}
 	}
 	for _, h := range f.heroes {
 		a := p.Allies[h.ID]

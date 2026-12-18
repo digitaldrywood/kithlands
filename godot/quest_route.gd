@@ -47,7 +47,10 @@ func refresh(hud, y: float) -> void:
 		return
 	var command: String = quest.get("action", "")
 	var destination: String = command.substr(4) if command.begins_with("use:") else quest.get("next_site", "")
-	var site: Dictionary = quest.get("trophy_site", hud.sites.get(destination, {}))
+	var site: Dictionary = quest.get("beacon", quest.get("trophy_site", hud.sites.get(destination, {})))
+	if quest.get("beacon"):
+		destination = site.id
+		command = ""
 	if site.get("resource") and site.get("search_area"):
 		order = "journal:" + quest.id
 		caption = "Search %s  ›" % site.search_area

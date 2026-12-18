@@ -30,6 +30,9 @@ func (f *fieldSession) lockDest() string {
 	case "done":
 		return surface
 	case "tow":
+		if f.towBlocked() {
+			return lockPrefix + "clinic_cross"
+		}
 		// Meet the barge from whichever end of the straight towpath the
 		// party is on. A fixed midpoint can strand it between two stops.
 		if f.anchor().dist(r.Barge) > 6 && f.anchor().dist(f.court.Dock.Base.point) < r.Barge.dist(f.court.Dock.Base.point) {
@@ -63,6 +66,15 @@ func (f *fieldSession) lockOption(s fieldSite) (option, bool) {
 			o.Label = "Ride lift"
 		}
 		return o, !f.done(lockQuest) && f.lockReady() && (f.Lock == nil || f.Progress.Size == 3) && f.soloID() == "" && f.Contract == nil
+	}
+	if s.ID == lockPrefix+"foundry" && f.Lock != nil {
+		o.Label = "Operate winch"
+		if f.Lock.Phase == "winch" {
+			if f.Lock.Plates > 0 {
+				return o, false
+			}
+			o.Label = "Reassign crew"
+		}
 	}
 	if s.ID == dock {
 		o.Label = "Talk to " + s.Name
@@ -358,7 +370,7 @@ func (f *fieldSession) visitLock(s fieldSite) {
 		case "report":
 			f.returnCrew()
 		case "tow":
-			f.Progress.Message = "Wait for the barge. Stay within six metres."
+			f.Progress.Message = f.towObjective()
 		default:
 			f.Progress.Message = f.place(f.lockDest()).Name
 		}
@@ -378,7 +390,7 @@ func (f *fieldSession) visitLock(s fieldSite) {
 		}
 		w := f.wardAt(r.Leg)
 		if r.Phase == "tow" {
-			f.Progress.Message = "Stay beside the white beacon and walk back to Senn."
+			f.Progress.Message = f.towObjective()
 			return
 		}
 		if r.Phase == "cross" {
@@ -414,6 +426,9 @@ func (f *fieldSession) visitLock(s fieldSite) {
 				}
 			}
 			f.Progress.Message = w.Detail
+			if r.Phase == "winch" {
+				f.Progress.Message = f.winchObjective()
+			}
 		}
 	}
 	f.dirty = true
@@ -423,6 +438,50 @@ func (f *fieldSession) lockPlates() []point {
 	c := f.place(lockPrefix + "foundry").point
 	return []point{c.add(point{-3.6, 1.7}), c.add(point{3.6, 1.7})}
 }
+
+func (f *fieldSession) towBlocked() bool {
+	return f.Lock.Barge.dist(f.court.Dock.Base.point) < 1.1 && f.lockStanding("tow")
+}
+
+func (f *fieldSession) towObjective() string {
+	if f.towBlocked() {
+		return "Defeat " + f.lockDefender("tow").Name + " at " + f.wardAt(f.Lock.Leg).Cross
+	}
+	if f.anchor().dist(f.Lock.Barge) > 6 {
+		return "Regroup at the barge"
+	}
+	if defender := f.lockDefender("tow"); defender != nil && f.inBattle() {
+		return "Defeat " + defender.Name
+	}
+	if f.inBattle() {
+		return "Protect the barge"
+	}
+	return "Escort the barge to Senn"
+}
+
+func (f *fieldSession) winchObjective() string {
+	if !f.near(f.place(lockPrefix + "foundry")) {
+		return "Return to the winch"
+	}
+	if f.Lock.Plates > 0 {
+		return fmt.Sprintf("Hold the wheel  %.1f / 3 s", f.Lock.Plates)
+	}
+	for _, plate := range f.lockPlates() {
+		posted := false
+		for i := range f.Progress.Size {
+			at, ok := f.posts[f.Lineup[i]]
+			if i != f.Leader && f.Progress.HP[i] > 0 && ok && at.dist(plate) < 1.15 {
+				posted = true
+				break
+			}
+		}
+		if !posted {
+			return "Use winch to reassign crew"
+		}
+	}
+	return "Stay at the wheel"
+}
+
 func (f *fieldSession) lockTick(dt float64) {
 	r := f.Lock
 	if r == nil || !f.inLock() || f.Progress.Size != 3 {
@@ -430,7 +489,7 @@ func (f *fieldSession) lockTick(dt float64) {
 	}
 	switch r.Phase {
 	case "tow":
-		if f.anchor().dist(r.Barge) > 6 || f.inBattle() {
+		if f.inBattle() || r.Barge.dist(f.court.Dock.Base.point) >= 1.1 && f.anchor().dist(r.Barge) > 6 {
 			return
 		}
 		base := f.court.Dock.Base.point

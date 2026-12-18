@@ -27,13 +27,13 @@
     {
       "id": "foundry", "call": "Rigging", "cross": "Hoist Row", "name": "Chain House",
       "offer": "The chain crew cannot raise the flood doors. A rigger can pin the idle clutch and leave fewer guards awake.",
-      "task": "Step on both bronze plates",
-      "detail": "The company must hold both pressure plates at once. Use party orders or operate the winch to send both companions. Keep the pilot at the wheel.",
+      "task": "Operate the Chain House winch",
+      "detail": "Operate the winch to send your companions to the two bronze plates. Stay at the wheel for three seconds. If the crew leaves the plates, use the winch again.",
       "reward": "The lift breaks the surface. A drenched apprentice pulls the brass cord twice, the signal for everyone aboard.",
       "wave": ["lock_biter","lock_ink","lock_biter"]
     },
     {
-      "id": "clinic", "call": "Care", "cross": "Stillwater", "name": "Salt Hospice",
+      "id": "clinic", "beacon": "Infirmary barge", "call": "Care", "cross": "Stillwater", "name": "Salt Hospice",
       "offer": "The infirmary barge has lost its oars. A healer on the towline can bring supplies past the sentries.",
       "task": "Take the barge in tow",
       "detail": "Walk beside the white beacon to the Pilot House. Stay within six metres. Take breaks whenever you need, the pilot will wait for you.",

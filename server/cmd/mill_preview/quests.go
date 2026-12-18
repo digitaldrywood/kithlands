@@ -83,6 +83,7 @@ type journalEntry struct {
 	Recipe      string        `json:"recipe,omitempty"`
 	Hunt        bool          `json:"hunt,omitempty"`
 	NextSite    string        `json:"next_site,omitempty"`
+	Beacon      *fieldSite    `json:"beacon,omitempty"`
 	TrophySite  *fieldSite    `json:"trophy_site,omitempty"`
 	Prize       *journalPrize `json:"prize,omitempty"`
 	TurnIn      string        `json:"turn_in,omitempty"`

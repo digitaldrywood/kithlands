@@ -37,8 +37,8 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 	if not a.preview:
 		ids.push_front(a.compass.target_id)
 	var sites := {}
-	if a.compass.trophy and not a.preview:
-		sites[a.compass.trophy.id] = a.compass.trophy
+	if a.compass.field_target and not a.preview:
+		sites[a.compass.field_target.id] = a.compass.field_target
 	for site in a.world.sites:
 		if site.id in ids and a._on_layer(site) and not a.compass.resource(site):
 			if not a.expanded or site.id == a.compass.target_id or a.fog.known(a.world_point(site)):

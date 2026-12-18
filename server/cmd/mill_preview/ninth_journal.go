@@ -80,14 +80,14 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 			case "land":
 				q.Objective = w.Task
 			case "winch":
-				q.Objective = fmt.Sprintf("Hold plates  %.1f / 3 s", r.Plates)
+				q.Objective = f.winchObjective()
 				frame.Flotilla.Latches = f.lockPlates()
 				frame.Flotilla.Pressure = r.Plates / 3
 			case "tow":
 				gap := r.Barge.dist(f.anchor())
-				q.Objective = "Escort the barge to Senn"
-				if gap > 6 {
-					q.Objective = "Regroup at the barge"
+				q.Objective = f.towObjective()
+				if gap > 6 && !f.towBlocked() {
+					q.Beacon = &fieldSite{ID: lockPrefix + "barge", Name: w.Beacon, Kind: "search", Prop: "quest", point: r.Barge}
 				}
 				q.Progress = fmt.Sprintf("%.0f m", gap)
 			case "report":
@@ -106,6 +106,9 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	if next.ID != "" {
 		q.Action = "use:" + next.ID
 		q.Label = "Go to " + next.Name
+	}
+	if q.Beacon != nil {
+		q.Label = q.Beacon.Name
 	}
 	if inside {
 		frame.Quests = append([]journalEntry{q}, frame.Quests...)

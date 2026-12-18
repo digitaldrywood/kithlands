@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · The towline and the winch
+
+A separated escort now gets a bearing to the infirmary barge itself. Once the boat reaches shore, any surviving Keel runner must be cleared at Stillwater. The winch distinguishes missing orders from companions walking to their plates. The countdown replaces the interaction prompt once the crew is in position.
+
+Inspected a staged party of three in the browser. The [tracker](proofs/expedition-tow-CvTiOM09/barge1.webp) and [map](proofs/expedition-tow-CvTiOM09/barge2.webp) both showed the stranded barge 23 m north without revealing unexplored rooms. At the [interrupted winch](proofs/expedition-tow-CvTiOM09/winch1.webp), one press of F sent the crew to [both plates](proofs/expedition-tow-CvTiOM09/winch2.webp). The [timer](proofs/expedition-tow-CvTiOM09/winch3.webp) completed and [the crew returned](proofs/expedition-tow-CvTiOM09/winch4.webp). Ninth Lock and Homecoming tests, make validate-data, make balance-sim and headless atlas_test.gd passed. The atlas test used the staged imports because the source cache lacked ferry.svg’s imported texture. Native visuals remain open.
+
 ## December 17 · Water on the paddles
 
 Elin’s wheel stays still until the first Queen victory. Older saves can restore it from the completed quest or a replay. The river continues to flow. The paddles, spray, ripples and nearby splashes resume together. Alden’s starting area has its own spindle.

@@ -181,6 +181,18 @@ func _check_fog() -> void:
 	a.tracked = {"action":"use:gateway"}
 	a.compass.inspect(a)
 	check(a.compass.target_id == "gateway" and PANEL._rows(a, false) == [gate], "Allow quest guidance")
+	var barge := {"id":"barge", "kind":"search", "x":10., "z":2., "prop":"quest", "name":"Infirmary barge"}
+	a.tracked.beacon = barge
+	a.compass.inspect(a)
+	check(a.compass.target_id == barge.id and a.compass.bearing == a.world_point(barge) - a.center, "Regroup at the barge instead of its berth")
+	check(PANEL._rows(a, false) == [barge], "List the moving objective")
+	a.options.objective = false
+	a.compass.inspect(a)
+	check(not a.compass.target_id and not a.compass.field_target, "Hide the barge with tracking off")
+	a.options.objective = true
+	a.tracked = {"trophy_site":barge}
+	a.compass.inspect(a)
+	check(a.compass.target_id == barge.id, "Locate unclaimed loot")
 	a.tracked = {}
 	a.compass.inspect(a)
 	a.fog.bounds = Rect2i(-30, -30, 60, 60)

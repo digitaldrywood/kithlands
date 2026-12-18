@@ -786,8 +786,8 @@ func _arrange() -> void:
 	shortcuts.clear()
 	var visible_sites: Array = []
 	var hosts: Array = []
-	if compass.trophy and fog.known(world_point(compass.trophy)):
-		hosts.append(compass.trophy)
+	if compass.field_target and fog.known(world_point(compass.field_target)):
+		hosts.append(compass.field_target)
 	for site in world.sites:
 		if (wide_chart or site.kind in ["search", "ceremony"]) and site.id != compass.target_id:
 			continue

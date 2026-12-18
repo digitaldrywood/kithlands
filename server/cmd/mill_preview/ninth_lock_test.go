@@ -618,6 +618,52 @@ func TestNinthLockCrews(t *testing.T) {
 	}
 }
 
+func TestNinthWinchHandoff(t *testing.T) {
+	f := lockCampaign(t).f
+	f.Seed = 3
+	f.Lock.Captains[0] = f.Lineup[0]
+	f.Lock.Phase = "land"
+	wheel := f.place(lockPrefix + "foundry")
+	f.warp(wheel.point)
+	if opt, ok := f.lockOption(wheel); !ok || opt.Label != "Operate winch" {
+		t.Fatal(opt)
+	}
+	f.visitLock(wheel)
+	if f.winchObjective() != "Stay at the wheel" {
+		t.Fatal(f.winchObjective())
+	}
+	for i, p := range f.lockPlates() {
+		f.Members[i+1] = p
+	}
+	f.lockTick(.5)
+	if _, available := f.lockOption(wheel); available || !strings.Contains(f.winchObjective(), "0.5 / 3") {
+		t.Fatal(f.winchObjective())
+	}
+	f.transferLeadership(1)
+	f.lockTick(.1)
+	if f.winchObjective() != "Return to the winch" {
+		t.Fatal(f.winchObjective())
+	}
+	f.Members[1] = wheel.point
+	f.lockTick(.1)
+	if opt, _ := f.lockOption(wheel); opt.Label != "Reassign crew" || f.frame(false).Quests[0].Objective != "Use winch to reassign crew" {
+		t.Fatal(opt, f.winchObjective())
+	}
+	f.visitLock(wheel)
+	if f.winchObjective() != "Stay at the wheel" {
+		t.Fatal(f.winchObjective())
+	}
+	f.visitLock(f.place(surface))
+	f.visitLock(f.place(lift))
+	if f.winchObjective() != "Return to the winch" {
+		t.Fatal(f.winchObjective())
+	}
+	f.warp(wheel.point)
+	if f.winchObjective() != "Use winch to reassign crew" {
+		t.Fatal(f.winchObjective())
+	}
+}
+
 func TestNinthLockRecovery(t *testing.T) {
 	c := lockCampaign(t)
 	f := c.f
@@ -673,6 +719,26 @@ func TestNinthLockRecovery(t *testing.T) {
 	c.turn("")
 	if r.Barge != before || f.lockDest() != berth.ID {
 		t.Fatal("missing regroup route")
+	}
+	row := f.frame(false).Quests[0]
+	if row.Beacon == nil || row.Beacon.point != before || row.Beacon.Name == "" || row.Objective != "Regroup at the barge" {
+		t.Fatal(row)
+	}
+	f.warp(before)
+	if f.frame(false).Quests[0].Beacon != nil {
+		t.Fatal("regrouped crew should see the dock")
+	}
+	f.warp(f.place(dock).point)
+	r.Barge = f.anchor()
+	row = f.frame(false).Quests[0]
+	if row.Action != "use:"+lockPrefix+"clinic_cross" || !strings.Contains(row.Objective, "Keel runner") {
+		t.Fatal(row)
+	}
+	f.warp(f.place(lockPrefix + "clinic_cross").point)
+	f.lockDefender("tow").HP = 0
+	f.lockTick(.1)
+	if r.Phase != "report" {
+		t.Fatal("secured barge waited for crew to return to the dock")
 	}
 }
 

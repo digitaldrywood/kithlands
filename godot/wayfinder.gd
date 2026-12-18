@@ -9,7 +9,7 @@ var menu := Rect2()
 var zoom := Rect2()
 var regions: Array[Dictionary] = []
 var resource_points: Array[Vector2] = []
-var trophy: Dictionary = {}
+var field_target: Dictionary = {}
 var target_id := ""
 var bearing := Vector2.ZERO
 var hostiles: Array[Vector2] = []
@@ -60,14 +60,17 @@ func inspect(a) -> void:
 	var next: String = (
 		action.substr(4) if action.begins_with("use:") else a.tracked.get("next_site", "")
 	)
-	trophy = a.tracked.get("trophy_site", {}) if a.options.objective and not a.frame.get("hide_objective") else {}
+	field_target = {}
+	if a.options.objective and not a.frame.get("hide_objective"):
+		field_target = a.tracked.get("beacon", a.tracked.get("trophy_site", {}))
 	var locating: bool = a.expanded and not a.service.is_empty()
 	if locating:
-		trophy = {}
+		field_target = {}
 		next = a.service.id
-	if trophy:
-		target_id = trophy.id
-		bearing = a.world_point(trophy) - a.center
+	if field_target:
+		next = ""
+		target_id = field_target.id
+		bearing = a.world_point(field_target) - a.center
 	for site in a.world.sites:
 		if not a._on_layer(site):
 			continue
@@ -218,8 +221,8 @@ func local(a) -> void:
 	var houses: Array[Vector2] = []
 	var ordinary: Array[Dictionary] = []
 	var hosts: Array[Dictionary] = []
-	if trophy and _visible(a, a.project(a.world_point(trophy)), 8):
-		hosts.append(trophy)
+	if field_target and _visible(a, a.project(a.world_point(field_target)), 8):
+		hosts.append(field_target)
 	for site in a.world.sites:
 		if site.kind in ["search", "ceremony"] and site.id != target_id:
 			continue
