@@ -165,6 +165,13 @@ func (f *fieldSession) validateContract(s *expedition) error {
 func (f *fieldSession) contractReady(d contractDef) bool {
 	return f.unlocked(d.ID) && f.completedOrigin(d.ID) && f.Progress.Size == 3 && f.canSwap()
 }
+func (f *fieldSession) departureBlock() string {
+	if slot := slices.Index(f.Progress.HP[:f.Progress.Size], 0); slot >= 0 {
+		return "Help " + f.Company[slot].Name + " up or rest before departing."
+	}
+	return ""
+}
+
 func (f *fieldSession) bookedContract() string {
 	for _, d := range f.contractBook {
 		if f.Marks["booked:"+d.ID] > 0 {
@@ -230,6 +237,9 @@ func (f *fieldSession) contractCommand(command string) {
 	if depart {
 		if booked == id {
 			f.contractAction(id)
+			if f.Contract == nil {
+				return
+			}
 			delete(f.Marks, "booked:"+id)
 			f.dirty = true
 		}
@@ -260,6 +270,10 @@ func (f *fieldSession) contractAction(id string) {
 	d := f.contract(id)
 	if d.ID == "" || !f.contractReady(d) {
 		f.Progress.Message = "Complete this story, then bring three heroes to camp."
+		return
+	}
+	if reason := f.departureBlock(); reason != "" {
+		f.Progress.Message = reason
 		return
 	}
 	c := &contractRun{ID: id, Tier: min(3, 1+f.Marks["contract:"+id])}
@@ -626,8 +640,16 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if !f.completedOrigin(d.ID) {
 			objective = "Finish " + f.hero(d.ID).Name + "’s story."
 		}
+		available := (booked == "" || booked == d.ID) && f.contractReady(d)
 		if booked == d.ID {
 			objective = "Accepted. Bring three heroes to camp to depart."
+			if available {
+				objective = "Ready to depart · " + d.Stages[0].Objective
+				if reason := f.departureBlock(); reason != "" {
+					objective = reason
+					available = false
+				}
+			}
 		} else if booked != "" && f.contractReady(d) {
 			objective = "Finish or cancel " + f.contract(booked).Name + " first."
 		}
@@ -638,6 +660,6 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}
-		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.contractBonus(d.ID, tier), Level: contractLevel(tier), Tier: tier, Clears: clears, Booked: booked == d.ID, Available: (booked == "" || booked == d.ID) && f.contractReady(d), Active: v.ContractID == d.ID})
+		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.contractBonus(d.ID, tier), Level: contractLevel(tier), Tier: tier, Clears: clears, Booked: booked == d.ID, Available: available, Active: v.ContractID == d.ID})
 	}
 }

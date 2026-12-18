@@ -15,12 +15,13 @@ type storyCheckpoint struct {
 }
 
 type swapPreview struct {
-	Slot   int    `json:"slot"`
-	MaxHP  int    `json:"max_hp"`
-	Power  int    `json:"power"`
-	Armor  int    `json:"armor"`
-	Worn   int    `json:"worn"`
-	Orders string `json:"orders"`
+	Blocked string `json:"blocked,omitempty"`
+	Slot    int    `json:"slot"`
+	MaxHP   int    `json:"max_hp"`
+	Power   int    `json:"power"`
+	Armor   int    `json:"armor"`
+	Worn    int    `json:"worn"`
+	Orders  string `json:"orders"`
 }
 
 type fieldHero struct {
@@ -294,6 +295,13 @@ func (f *fieldSession) canSwap() bool {
 	}
 	return false
 }
+func (f *fieldSession) swapBlock(slot int) string {
+	if f.Progress.HP[slot] == 0 {
+		return "Help " + f.Company[slot].Name + " up or rest before replacing them."
+	}
+	return ""
+}
+
 func (f *fieldSession) previewSwap(hero fieldHero) *swapPreview {
 	slot := f.roleIndex(f.roleOrder(hero.Role))
 	if slot < 0 || f.Lineup[slot] == hero.ID {
@@ -312,7 +320,7 @@ func (f *fieldSession) previewSwap(hero fieldHero) *swapPreview {
 	if f.unconfigured(hero.ID) && f.allAutomatic() {
 		orders = "auto"
 	}
-	return &swapPreview{Slot: slot, MaxHP: member.MaxHP, Power: power + member.WeaponPower, Armor: armor + member.ArmorAbsorb, Worn: len(kit.worn), Orders: orders}
+	return &swapPreview{Blocked: f.swapBlock(slot), Slot: slot, MaxHP: member.MaxHP, Power: power + member.WeaponPower, Armor: armor + member.ArmorAbsorb, Worn: len(kit.worn), Orders: orders}
 }
 
 func (f *fieldSession) benchHero(slot int) {
@@ -359,8 +367,8 @@ func (f *fieldSession) swap(id string) {
 		f.addCompanion(id)
 		return
 	}
-	if f.Progress.HP[i] == 0 {
-		f.Progress.Message = "Help up or rest before replacing a fallen hero."
+	if reason := f.swapBlock(i); reason != "" {
+		f.Progress.Message = reason
 		return
 	}
 	automatic := f.allAutomatic()

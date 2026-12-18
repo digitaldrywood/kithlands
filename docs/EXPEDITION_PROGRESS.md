@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Recover before departure
+
+With Mira leading and Alden down, [Brin’s paused bond](proofs/expedition-recover-tNCJsO/1.webp) keeps the roster link and explains how to recover. [The booked contract](proofs/expedition-recover-tNCJsO/3.webp) names Alden and disables departure. Resting at camp allowed Brin to join. [The preview](proofs/expedition-recover-tNCJsO/7.webp) and [arrival](proofs/expedition-recover-tNCJsO/8.webp) both named the ruined hinge. The isolated Chrome run sent exactly use:camp, swap:brin and contract:depart:alden. Fallen party, roster, reserve, recruitment, contract departure, memory, help-up and checkpoint tests passed alongside make balance-sim and the headless Godot journal, quest sheet and resume checks.
+
 ## December 18 · Before the pledge
 
 TestPledgeBondPreview checks every hero’s two openings, including accepted, in-progress and completed bonds. When an earlier decision has locked a bond, both previews name the actual quest. The council and journal explain what happens if the pledge is skipped. In headless Chrome at Seta’s tree, [the choices](proofs/expedition-pledge-u8tz07/1.webp) named the level 3 schoolyard and level 5 kiln stories. Pressing 2 [selected the keeper](proofs/expedition-pledge-u8tz07/2.webp) and Enter [confirmed the Star slate](proofs/expedition-pledge-u8tz07/3.webp). Pledge, chronicle, replay, memory and bond tests passed with make balance-sim.

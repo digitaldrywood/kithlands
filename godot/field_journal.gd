@@ -328,6 +328,9 @@ static func _resume_bond(book, entry: Dictionary, lines: PackedStringArray) -> v
 		lines.append("%s returns with %s. Rest to recover." % [entry.label, hero.reserve_status])
 	var caption := "Add %s to party" % entry.label
 	if hero.get("swap"):
+		if hero.swap.get("blocked"):
+			lines.append("[color=#f3ce87]%s[/color]" % hero.swap.blocked)
+			return
 		var slot := int(hero.swap.slot)
 		var outgoing: Dictionary = book.state.party[slot]
 		caption = "Replace %s with %s" % [outgoing.name, entry.label]

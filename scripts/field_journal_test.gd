@@ -577,6 +577,12 @@ func _initialize() -> void:
 	lines_bond.clear()
 	Journal.describe(bond_book, bond, lines_bond)
 	assert(not "\n".join(lines_bond).contains("pauses"))
+	bond_book.state.roster[0].swap.blocked = "Help Brin up or rest before replacing them."
+	bond_book.alternate = ""
+	lines_bond.clear()
+	Journal.describe(bond_book, bond, lines_bond)
+	assert(bond_book.alternate.is_empty() and bond_book.action == "bond_hero:alden")
+	assert("\n".join(lines_bond).contains("Help Brin up"))
 	bond_book.state.roster[0].erase("swap")
 	bond_book.alternate = ""
 	lines_bond.clear()

@@ -319,6 +319,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Count the remaining harvest, milling and baking after each bread delivery](EXPEDITION_PROGRESS.md#december-18--the-final-basket)
 - [x] [Keep completed local quests and their outcomes readable away from home](EXPEDITION_PROGRESS.md#december-18--home-from-the-islands)
 - [x] [Show the companion quest and level each pledge leads to, including the fallback and locked outcomes](EXPEDITION_PROGRESS.md#december-18--before-the-pledge)
+- [x] [Name fallen heroes before a replacement or contract departure and preserve the booking through recovery](EXPEDITION_PROGRESS.md#december-18--recover-before-departure)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

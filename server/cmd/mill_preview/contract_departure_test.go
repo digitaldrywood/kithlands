@@ -5,6 +5,28 @@ import (
 	"testing"
 )
 
+func TestFallenContractParty(t *testing.T) {
+	f := contractParty(t, "alden")
+	f.Leader = healer
+	f.contractCommand("alden")
+	f.Progress.HP[tank] = 0
+	f = reloadOrders(t, f)
+	for _, entry := range f.frame(false).Contracts {
+		if entry.ID == "alden" && (!entry.Booked || entry.Available || entry.Objective != "Help Alden up or rest before departing.") {
+			t.Fatal("wrong departure instructions", entry)
+		}
+	}
+	f.contractCommand("depart:alden")
+	if f.Contract != nil || f.bookedContract() != "alden" || f.Progress.Message != "Help Alden up or rest before departing." {
+		t.Fatal("departure with a fallen companion", f.bookedContract(), f.Progress.Message)
+	}
+	f.rest(&f.Progress)
+	f.contractCommand("depart:alden")
+	if f.Contract == nil || f.bookedContract() != "" {
+		t.Fatal("reservation lost after resting")
+	}
+}
+
 func TestContractDeparture(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) {
@@ -21,6 +43,9 @@ func TestContractDeparture(t *testing.T) {
 				for _, entry := range v.Contracts {
 					if entry.ID == d.ID {
 						found = entry.Level == 6 && entry.Booked == (booked == 1)
+						if booked == 1 && (!entry.Available || entry.Objective != "Ready to depart · "+d.Stages[0].Objective) {
+							t.Fatal("missing first objective at departure", entry)
+						}
 					}
 				}
 				if !found {

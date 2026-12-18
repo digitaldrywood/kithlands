@@ -1641,6 +1641,8 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#f3ce87]Returns with %s   ·   Rest to recover[/color]" % e.reserve_status)
 	if e.get("swap") and state.get("can_swap"):
 		var plan: Dictionary = e.swap
+		if plan.get("blocked"):
+			lines.append("[color=#f3ce87]%s[/color]" % plan.blocked)
 		var current: Dictionary = state.party[int(plan.slot)]
 		var lead := "   ·   Takes command" if int(plan.slot) == int(state.leader) else ""
 		lines.append("[color=#f3ce87]As %s   ·   Replaces %s%s[/color]" % [e.title, current.name, lead])
@@ -1689,7 +1691,7 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		_alternate("story:" + e.id, label)
 		secondary.disabled = not state.can_swap
 		return
-	if not e.active and e.available and state.can_swap:
+	if not e.active and e.available and state.can_swap and not e.get("swap", {}).get("blocked"):
 		var swap := picker.swap_label(e, state.party)
 		if not state.party.any(func(member): return member.role == e.role):
 			_action("swap:" + e.id, swap)

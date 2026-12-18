@@ -112,6 +112,30 @@ func TestFieldSoloHeroes(t *testing.T) {
 	}
 }
 
+func TestFallenSwapPreview(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("brin")
+	f.Leader = healer
+	f.Progress.HP[tank] = 0
+	s := reloadOrders(t, f)
+	preview := s.previewSwap(s.hero("brin"))
+	if preview == nil || preview.Blocked != "Help Alden up or rest before replacing them." {
+		t.Fatal("missing recovery instructions", preview)
+	}
+	s.swap("brin")
+	if s.Lineup[tank] != "alden" || s.Progress.Message != preview.Blocked {
+		t.Fatal("preview does not match refusal", s.Progress.Message)
+	}
+	s.rest(&s.Progress)
+	if s.previewSwap(s.hero("brin")).Blocked != "" {
+		t.Fatal("stale blocker after resting")
+	}
+	s.swap("brin")
+	if s.Lineup[tank] != "brin" {
+		t.Fatal("swap failed after resting", s.Progress.Message)
+	}
+}
+
 func TestReserveSwapPreview(t *testing.T) {
 	f := marchingTrio(t)
 	for i := range f.Progress.Size {
