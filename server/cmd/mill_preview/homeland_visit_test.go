@@ -66,6 +66,66 @@ func TestVisitGuideClaim(t *testing.T) {
 	}
 }
 
+func TestGuideArchive(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for index, path := range d.Fellow.Paths {
+			t.Run(d.ID+"/"+path.Label, func(t *testing.T) {
+				f := fresh(t)
+				if !f.storyAction("story:" + d.ID) {
+					t.Fatal(f.Progress.Message)
+				}
+				id := fellowID(d.ID, 0)
+				f.Fellows = map[string]*fellowshipRun{d.ID: {Path: index, Stage: len(path.Stops) - 1, Pending: true, Guide: d.Fellow.home}}
+				f.warp(d.Fellow.home)
+				f.visitFellow(f.place(id))
+				f.fellowReply("reply:aid:claim:" + d.ID)
+				paid, ok := f.PaidQuests[id]
+				if !ok {
+					t.Fatal("missing payment")
+				}
+				check := func() {
+					t.Helper()
+					view := f.frame(false)
+					count := 0
+					for _, q := range view.Quests {
+						if q.ID != id {
+							continue
+						}
+						count++
+						if !q.Done || q.Action != "" || q.Reward != paid.summary() || view.Guidance == id {
+							t.Fatal("invalid guide archive", q)
+						}
+						for _, detail := range []string{f.hero(d.ID).Homeland, d.Fellow.Name, path.Label, path.Outcome, f.contract(d.ID).Name, f.material(path.Gift).Name} {
+							if detail == "" || !strings.Contains(q.Description, detail) {
+								t.Fatal("missing consequence", detail, q)
+							}
+						}
+					}
+					if count != 1 {
+						t.Fatal("archive entries", count)
+					}
+				}
+				check()
+				if !f.storyAction("story:leave") {
+					t.Fatal(f.Progress.Message)
+				}
+				f.Recent = nil
+				f = reloadOrders(t, f)
+				check()
+				for _, other := range f.storyDefs {
+					if other.ID != d.ID {
+						if !f.storyAction("story:" + other.ID) {
+							t.Fatal(f.Progress.Message)
+						}
+						check()
+						break
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestGuideReunion(t *testing.T) {
 	seen := map[string]bool{}
 	for _, d := range fresh(t).storyDefs {

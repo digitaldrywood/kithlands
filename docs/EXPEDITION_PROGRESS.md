@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Guide decisions at camp
+
+In the [camp journal](proofs/expedition-guide-iegBMF/camp.webp), Grain or Iron records Lockhand Bren, the saved grain, the public granary, original payment and the named contract that grants extra flax. TestGuideArchive checked all 18 branches during the story, after leaving and reloading without recent receipts, and during another hero’s story. Guide, fellowship, visit claim, story checkpoint and journal tests passed. Chrome inspected for Alden, with native and tablet checks open.
+
 ## December 18 · Reading results above loot
 
 Compared the [overlap](proofs/expedition-notices-F11x4u/before.webp) with a replay of the same encounter. The [slime defeat](proofs/expedition-notices-F11x4u/defeat.webp) and [sluice outcome](proofs/expedition-notices-F11x4u/sluice.webp) are readable while the loot prompt and guide remain visible. Chrome 1087×843 inspected. Headless field_loot_select_test checked four layouts and zero through three nearby prompts. Field notice and journal tests passed. Native and physical tablet inspection remain open.

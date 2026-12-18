@@ -833,7 +833,7 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 			return
 		}
 		row.Done = true
-		row.Description = path.Label + " · " + path.conclusion() + "\nLocal contract bonus · " + f.material(path.Gift).Name + " ×1"
+		row.Description = fmt.Sprintf("%s · %s\n%s\n%s\n%s · %s ×1 for each contract victory", f.hero(d.ID).Homeland, v.Name, path.Label, path.conclusion(), f.contract(d.ID).Name, f.material(path.Gift).Name)
 	} else {
 		row.Offer = true
 		row.Local = true

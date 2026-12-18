@@ -606,7 +606,11 @@ func (f *fieldSession) trackDetourStop(site string) {
 }
 
 func (f *fieldSession) completedErrands(frame *fieldFrame) {
+	solo := f.soloID()
 	for _, d := range f.storyDefs {
+		if d.ID != solo && f.fellowGift(d.ID) != "" {
+			f.fellowEntry(d, frame)
+		}
 		if !f.done(detourID(d.ID)) || frame.Detour != nil && frame.Detour.Host == stopID(d.ID, 0) {
 			continue
 		}
