@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Evidence on the ore road
+
+The missing shift and The second toll now give the player a reason to search the thieves. Bring the foreman’s lamp for six more gold or the stolen seal for eight. Each item changes Linn’s dialogue and the ending in the journal. The original patrol counts and base rewards remain available. Claiming without the evidence clears only the quest item from its pile.
+
+In the browser, [the lamp appeared alongside gold and a potion](proofs/expedition-evidence-wfGMZ09B/lamp1.webp). [Taking just the lamp](proofs/expedition-evidence-wfGMZ09B/lamp2.webp) left both behind. In a separate ready-to-claim save, [the journal showed the clue and total](proofs/expedition-evidence-wfGMZ09B/journal1.webp), [Linn recognized the lamp](proofs/expedition-evidence-wfGMZ09B/return2.webp) and [paid 34 gold](proofs/expedition-evidence-wfGMZ09B/return3.webp). TestPatrolEvidence checks both quests, direct pickup, loot all, skipping, payment and reloading. Targeted patrol and loot tests, headless journal, make validate-data and make balance-sim passed. Native inspection and a continuous browser run remain open. The first party wiped to a ranged thief while looting.
+
 ## December 17 · The cut cable
 
 The Vale has sixteen new turn-in lines alongside Tess’s existing awning dialogue. Linn, Tess, Elin and Tor can point from four side quests into unfinished stories. A local question opens a conversation. A remote lead offers a pin. The player can leave, and existing campaign branches keep priority.

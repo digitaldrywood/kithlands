@@ -299,6 +299,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	if status == "offer" || status == "active" {
 		details.Work = f.questAdvice(q)
 	}
+	if status == "ready" && q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
+		details.Work = fmt.Sprintf("Optional · Return %s before claiming for %d extra gold.", q.Evidence.Name, q.Evidence.Gold)
+	}
 	if f.needsInvestigation(q) && count >= q.Goal {
 		details.Count, details.Goal = 0, 1
 	}
@@ -465,6 +468,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	var threads []questThread
 	for _, q := range f.openBook() {
 		if q.ID == id {
+			if q.Evidence != nil {
+				details.Work = ""
+				q = f.evidenceStory(q)
+			}
 			threads = q.Threads
 		}
 		if q.ID == id && q.Coda != "" {
@@ -553,6 +560,9 @@ func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, 
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {
+	if q.Evidence != nil {
+		q = f.evidenceStory(q)
+	}
 	if len(q.Sources) > 0 {
 		return f.sourceDirections(q)
 	}

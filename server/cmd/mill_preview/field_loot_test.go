@@ -71,6 +71,95 @@ func checkLootLink(t *testing.T, f *fieldSession, enemy, want string) {
 	t.Fatal("enemy missing", enemy)
 }
 
+func TestPatrolEvidence(t *testing.T) {
+	for _, mode := range []string{"skip", "take", "all"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			path := filepath.Join(t.TempDir(), "patrol.json")
+			reload := func() {
+				t.Helper()
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				next, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f = next
+			}
+			for _, q := range f.questBook {
+				if q.Evidence == nil {
+					continue
+				}
+				f.questItem("done:"+q.After, 1)
+				f.warp(f.place(q.NPC).point)
+				if !f.questAction("quest:accept:" + q.ID) {
+					t.Fatal("could not take patrol", q.ID)
+				}
+				f.AutoLoot = mode == "all"
+				for _, id := range q.Patrols {
+					foe := f.foe(id)
+					f.warp(foe.point)
+					f.hit(foe, 0, foe.HP, "link")
+				}
+				reload()
+				pile := f.sourcePile(q, questSource{Site: evidenceSource})
+				if pile == nil || f.questDirections(q).Gold != q.Gold {
+					t.Fatal("missing physical evidence or automatic credit", q.ID)
+				}
+				f.warp(pile.point)
+				drop := pile.ID
+				itemID := "evidence-" + q.ID
+				if f.neededLoot(pile.Items, f.openBook())[itemID] != q.Name {
+					t.Fatal("missing quest label", q.ID)
+				}
+				want := q.Gold
+				if mode != "all" {
+					f.takeLoot(drop + ":gold")
+					if f.questDirections(q).Gold != q.Gold {
+						t.Fatal("taking coins credited evidence")
+					}
+				}
+				if mode != "skip" {
+					what := itemID
+					if mode == "all" {
+						what = "all"
+					}
+					if !slices.Contains(f.takeLoot(drop+":"+what), q.Evidence.Name) {
+						t.Fatal("missing loot receipt", q.ID)
+					}
+					want += q.Evidence.Gold
+				}
+				reload()
+				for i, id := range q.Patrols {
+					for n := 1; n < (q.Goal+1-i)/2; n++ {
+						for j := range f.Foes {
+							if f.Foes[j].ID == id {
+								f.advanceFoe(j, f.rules.PatrolRelief)
+								f.advanceFoe(j, 0.1)
+							}
+						}
+						foe := f.foe(id)
+						if foe == nil {
+							t.Fatal("missing patrol", id)
+						}
+						f.hit(foe, 0, foe.HP, "link")
+					}
+				}
+				f.warp(f.place(q.NPC).point)
+				gold := f.Gold
+				story := f.questDirections(q)
+				if story.Gold != want || (story.ReadyLine == q.Evidence.Ready) != (mode != "skip") || !f.questAction("quest:"+q.ID) {
+					t.Fatal("incorrect outcome", q.ID, story.ReadyLine, story.Gold)
+				}
+				if f.Gold != gold+want || f.Recent[0].Gold != want || f.questAction("quest:"+q.ID) || f.sourcePile(q, questSource{Site: evidenceSource}) != nil {
+					t.Fatal("incorrect payment or stale evidence", q.ID, f.Gold-gold)
+				}
+			}
+		})
+	}
+}
+
 func TestLootLifecycle(t *testing.T) {
 	f := fresh(t)
 	bat := f.foe("mill_bat")

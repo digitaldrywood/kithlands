@@ -39,6 +39,13 @@ func (f *fieldSession) neededLoot(items []fieldItem, book []questDef) map[string
 	var needed map[string]string
 	for _, item := range items {
 		for _, q := range book {
+			if item.Source == evidenceSource && item.Delivery == q.ID && q.Evidence != nil && !f.done(q.ID) {
+				if needed == nil {
+					needed = map[string]string{}
+				}
+				needed[item.ID] = q.Name
+				break
+			}
 			if q.Item == "" || q.Item != item.ID {
 				continue
 			}
@@ -180,7 +187,9 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 			delete(f.Marks, "track:"+h.ID)
 		}
 		if m.Delivery != "" {
-			if m.Source != "" {
+			if m.Source == evidenceSource && !f.done(m.Delivery) {
+				f.questItem("picked:"+m.Delivery+":"+m.Source, 1)
+			} else if m.Source != "" {
 				f.collectSource(m.Delivery, m.Source)
 			} else if !f.done(m.Delivery) {
 				f.questItem("delivery:"+m.Delivery, m.Quantity)

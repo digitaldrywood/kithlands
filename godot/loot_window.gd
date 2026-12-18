@@ -405,7 +405,7 @@ func _details(item: Dictionary) -> PackedStringArray:
 	var lines := PackedStringArray()
 	var quest: String = _shown.get("quest_items", {}).get(item.id, "")
 	if quest:
-		lines.append("Needed for " + quest)
+		lines.append(("Optional · " if item.get("source") == "evidence" else "Needed for ") + quest)
 	if not item.slot:
 		return lines
 	var stats := Equipment.base_stats(item)
@@ -443,7 +443,7 @@ func _present(pile: Dictionary) -> void:
 		var detail := str(item.rarity).capitalize()
 		var needed: String = pile.get("quest_items", {}).get(item.id, "")
 		if needed:
-			detail = "Quest · " + needed
+			detail = ("Optional · " if item.get("source") == "evidence" else "Quest · ") + needed
 			if item.quantity > 1:
 				detail = "×%d · " % item.quantity + detail
 		elif item.get("delivery"):

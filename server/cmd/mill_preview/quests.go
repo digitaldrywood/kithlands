@@ -32,7 +32,13 @@ type questThread struct {
 	Quest, Line string
 }
 
+type patrolEvidence struct {
+	Name, Icon, Finding, Ready, Coda string
+	Gold                             int
+}
+
 type questDef struct {
+	Evidence                                                      *patrolEvidence
 	ReadyLine                                                     string
 	Threads                                                       []questThread
 	Leads, Endings                                                []string
@@ -132,6 +138,9 @@ func (f *fieldSession) initQuests(dir string) error {
 	for _, q := range f.questBook {
 		if q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
 			return fmt.Errorf("invalid quest %q", q.ID)
+		}
+		if e := q.Evidence; e != nil && (len(q.Patrols) != 2 || q.Item != "" || e.Name == "" || e.Icon == "" || e.Gold <= 0 || e.Finding == "" || e.Ready == "" || e.Coda == "") {
+			return fmt.Errorf("invalid patrol evidence %q", q.ID)
 		}
 		sites := q.Chests
 		if r := q.Revisit; r != nil {
@@ -575,6 +584,40 @@ func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
 		p.Items = append(p.Items, item)
 		f.Progress.Message += " • " + item.Name
 	}
+}
+
+const evidenceSource = "evidence"
+
+func (f *fieldSession) evidenceDrop(enemy *foeState, pile *lootPile) {
+	for _, q := range f.questBook {
+		e := q.Evidence
+		if e == nil || !slices.Contains(q.Patrols, enemy.ID) || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
+			continue
+		}
+		if f.sourcePile(q, questSource{Site: evidenceSource}) != nil {
+			continue
+		}
+		pile.Items = append(pile.Items, fieldItem{
+			ID: "evidence-" + q.ID, Name: e.Name, Icon: e.Icon, Quantity: 1,
+			Delivery: q.ID, Source: evidenceSource, Description: e.Finding,
+		})
+	}
+}
+
+func (f *fieldSession) evidenceStory(q questDef) questDef {
+	e := q.Evidence
+	if f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
+		q.ReadyLine, q.Coda = e.Ready, e.Coda
+		q.Gold += e.Gold
+		q.Description = fmt.Sprintf("%s · %d gold bonus included\n%s", e.Name, e.Gold, e.Finding)
+	} else if !f.done(q.ID) {
+		hint := fmt.Sprintf("Optional · Loot %s for %d extra gold", e.Name, e.Gold)
+		if p := f.sourcePile(q, questSource{Site: evidenceSource}); p != nil {
+			hint += " from " + p.Name
+		}
+		q.Description += "\n" + hint + "."
+	}
+	return q
 }
 
 func (f *fieldSession) questKill(e *foeState) {
@@ -1138,7 +1181,13 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		if need := q.Goal - f.Marks["delivery:"+q.ID]; q.Item != "" && need > 0 && !f.take(q.Item, need) {
 			return false
 		}
+		if q.Evidence != nil {
+			q = f.evidenceStory(q)
+		}
 		f.questItem("done:"+q.ID, 1)
+		if q.Evidence != nil {
+			f.retirePickedDrops()
+		}
 		for _, id := range q.Chests {
 			delete(f.Marks, "inspect:"+id)
 		}
