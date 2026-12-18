@@ -507,7 +507,7 @@ func TestSmithStoryThreads(t *testing.T) {
 
 func TestWatchFollowupPatrols(t *testing.T) {
 	for _, level := range []int{2, 3, 4} {
-		_, card := watchReceipt(t, level)
+		f, card := watchReceipt(t, level)
 		want := map[string]string{
 			"track:waterline": "Lv 2 · Tess the Weaver",
 			"track:mine":      "Lv 4 · Miner Linn",
@@ -519,11 +519,43 @@ func TestWatchFollowupPatrols(t *testing.T) {
 		if level < 3 {
 			want["track:orchard"] += "\nRoad patrol · Lv 3 Briar Wolf"
 		}
+		for _, quest := range f.questBook {
+			if quest.After == "watch" {
+				if quest.Letter == nil {
+					t.Fatal("missing letter", quest.ID)
+				}
+				want["track:"+quest.ID] += "\n“" + quest.Letter.Request + "”"
+			}
+		}
 		for _, reply := range card.Replies {
 			if preview, ok := want[reply.ID]; !ok || reply.Preview != preview {
 				t.Errorf("level %d %s preview %q, want %q", level, reply.ID, reply.Preview, preview)
 			}
 			delete(want, reply.ID)
+		}
+	}
+}
+
+func TestWatchLetters(t *testing.T) {
+	f, _ := watchReceipt(t, 2)
+	for _, route := range []string{"", "orchard", "waterline", "mine"} {
+		if route != "" {
+			f.questItem("done:"+route, 1)
+		}
+		f = reloadOrders(t, f)
+		rows := f.frame(false).Quests
+		idx := slices.IndexFunc(rows, func(row journalEntry) bool { return row.ID == "watch" && row.Done })
+		if idx < 0 {
+			t.Fatal("lost watch history")
+		}
+		text := rows[idx].Description
+		for _, q := range f.questBook {
+			if q.After != "watch" {
+				continue
+			}
+			if q.Letter == nil || strings.Contains(text, q.Letter.Request) == f.done(q.ID) || strings.Contains(text, q.Letter.Reply) != f.done(q.ID) {
+				t.Fatal("incorrect letter after reload", route, q.ID, text)
+			}
 		}
 	}
 }

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Three letters from the Vale
+
+Turn in The night watch to read [three appeals](proofs/expedition-letters-4FGgiT/letters.webp) beside their levels, contacts and patrol warnings. Choosing Tess tracked her location without walking or accepting the quest. In Journal → Done → The night watch, scroll down to read [Tess’s reply](proofs/expedition-letters-4FGgiT/reply.webp) in a separate browser run with her completion staged. TestWatchLetters checks all three messages across out-of-order completions and reload. Passed make validate-data, make balance-sim and the focused watch, patrol, quest host, solo road, smith and jelly tests.
+
 ## December 18 · The ferryman’s patch
 
 With a separate quest and recipe pinned in headless Chrome, Alden learned Tailoring and [spun three linen](proofs/expedition-linen-5xpKBQ/step6.webp). The journal opened [the awning patch with two flax left](proofs/expedition-linen-5xpKBQ/step7.webp). Crafting it [marked Tess’s quest ready](proofs/expedition-linen-5xpKBQ/step8.webp) without changing either pin. TestGuildQuestMaterials checked a stale quote and completed the handoff. TestGuildPausedOrder checked two potion orders across a party swap and reload. Single crafts remain available with a warning. Targeted crafting, commission, supply and guild tests, make balance-sim and a headless Web export passed.

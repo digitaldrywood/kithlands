@@ -558,6 +558,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			} else if road, warn := f.guardedApproach(host); warn {
 				a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, f.rules.Foes[road.guard.Kind].Name)
 			}
+			if next.Letter != nil && len(leads) > 1 {
+				a.Preview += "\n“" + next.Letter.Request + "”"
+			}
 			c.Replies = append(c.Replies, a)
 		}
 	}

@@ -50,7 +50,12 @@ type chestSeal struct {
 	Finding, Ready string
 }
 
+type questLetter struct {
+	Request, Reply string
+}
+
 type questDef struct {
+	Letter                                                        *questLetter
 	Seals                                                         map[string]chestSeal
 	Rematch                                                       *huntRematch
 	AfterEvidence                                                 string
@@ -171,6 +176,9 @@ func (f *fieldSession) initQuests(dir string) error {
 			if !kill || !f.rules.Foes[kind].Boss || len(q.Patrols) != 0 || r.Description == "" || r.Objective == "" || r.ReadyLine == "" || r.Coda == "" {
 				return fmt.Errorf("invalid boss rematch %q", q.ID)
 			}
+		}
+		if letter := q.Letter; letter != nil && (q.After == "" || strings.TrimSpace(letter.Request) == "" || strings.TrimSpace(letter.Reply) == "") {
+			return fmt.Errorf("invalid letter for %q", q.ID)
 		}
 		if !q.validEvidence() {
 			return fmt.Errorf("invalid patrol evidence %q", q.ID)
@@ -1115,6 +1123,16 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
 		}
 		if row.Done {
+			for _, child := range f.questBook {
+				if child.Letter == nil || child.After != q.ID {
+					continue
+				}
+				line := child.Letter.Request
+				if f.done(child.ID) {
+					line = child.Letter.Reply
+				}
+				row.Description += "\n\n" + f.place(child.NPC).Name + " · “" + line + "”"
+			}
 			if next, line := f.storyThread(q.Threads); next != nil {
 				row.Lead = next.ID
 				row.Description += "\n\n" + line
