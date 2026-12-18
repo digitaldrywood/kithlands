@@ -8,6 +8,55 @@ import (
 	"testing"
 )
 
+func TestFellowshipJournalReturn(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			action := "story:guide:" + d.ID
+			if f.storyAction(action) {
+				t.Fatal("started without an accepted route")
+			}
+			party := f.Lineup
+			path := d.Fellow.Paths[0]
+			f.Fellows = map[string]*fellowshipRun{d.ID: {Stage: len(path.Stops) - 1, Pending: true, Paused: true, Guide: d.Fellow.home}}
+			file := filepath.Join(t.TempDir(), "resume.json")
+			if err := f.save(file); err != nil {
+				t.Fatal(err)
+			}
+			f, err := testGame(t).newField(fieldShared, file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var row *journalEntry
+			for _, hero := range f.frame(false).Roster {
+				if hero.ID == d.ID {
+					row = hero.PendingGuide
+				}
+			}
+			if row == nil || !row.Ready || row.Action != action || row.ID != fellowID(d.ID, 0) {
+				t.Fatal(row)
+			}
+			f.warp(f.place("market").point)
+			if f.storyAction(action) || !f.Fellows[d.ID].Paused {
+				t.Fatal("resumed away from camp")
+			}
+			f.warp(f.rules.Spawn)
+			v := pulse(f, fieldCommand{Action: action})
+			if v.Fellow == nil || !v.Fellow.Active || !v.Fellow.Ready || f.pendingGuide(d.ID) != nil || !f.completedOrigin(d.ID) {
+				t.Fatal("lost turn-in", v.Fellow)
+			}
+			f.warp(d.Fellow.home)
+			f.visitFellow(f.place(row.ID))
+			gold := f.Gold
+			f.fellowReply("reply:aid:claim:" + d.ID)
+			f.fellowReply("reply:aid:claim:" + d.ID)
+			if !f.storyAction("story:leave") || f.Lineup != party || f.Gold != gold+d.Fellow.Gold || f.pendingGuide(d.ID) != nil || f.storyAction(action) {
+				t.Fatal("invalid return", f.Gold, gold, f.Lineup)
+			}
+		})
+	}
+}
+
 func TestFellowshipOptIn(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

@@ -31,6 +31,7 @@ type fieldHero struct {
 	restedView
 	ClassGuide
 	Hunt          *huntPreview    `json:"hunt,omitempty"`
+	PendingGuide  *journalEntry   `json:"pending_guide,omitempty"`
 	PendingErrand *journalEntry   `json:"pending_errand,omitempty"`
 	VisitOpen     bool            `json:"visit_open,omitempty"`
 	Locker        *personalLocker `json:"locker,omitempty"`
@@ -507,6 +508,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 			v.Roster[i].StoryLevel = f.recruitLevel(f.Masteries[h.ID].Training)
 		}
 		v.Roster[i].Checkpoint = f.storyCheckpoint(h.ID)
+		v.Roster[i].PendingGuide = f.pendingGuide(h.ID)
 		if v.Roster[i].VisitOpen {
 			d := f.story(h.ID)
 			v.Roster[i].Description = d.Chronicle.Title + "\n" + d.Steps[homecoming][2] + "\n\n" + v.Roster[i].Description

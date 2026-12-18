@@ -398,6 +398,18 @@ func (f *fieldSession) storyAction(action string) bool {
 	if task, ok := strings.CutPrefix(id, "work:"); ok {
 		return f.projectAction(task)
 	}
+	if hero, ok := strings.CutPrefix(id, "guide:"); ok {
+		row := f.pendingGuide(hero)
+		if row == nil || f.Rescue.Active || f.Progress.HP[f.Leader] <= 0 || !f.storyAction("story:"+hero) {
+			return false
+		}
+		f.Fellows[hero].Paused = false
+		delete(f.Marks, "track:"+detourID(hero))
+		f.HideObjective = false
+		f.Progress.Message = row.Name + " · " + row.Objective
+		f.dirty = true
+		return true
+	}
 	if next, ok := strings.CutPrefix(id, "visit:"); ok {
 		if home, target, track := strings.Cut(next, ":"); track {
 			return f.travelToObjective(home, target)

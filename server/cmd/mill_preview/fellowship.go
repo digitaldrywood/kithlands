@@ -601,6 +601,31 @@ func (f *fieldSession) guideReward(v *fellowshipDef, r *fellowshipRun) string {
 	return fmt.Sprintf("%d XP · %d gold · %s ×%d", f.questXP(v.Level, v.XP), v.Gold, f.material(path.Gift).Name, r.quantity(v))
 }
 
+func (f *fieldSession) pendingGuide(id string) *journalEntry {
+	r := f.Fellows[id]
+	if r == nil || id == f.soloID() || f.fellowGift(id) != "" {
+		return nil
+	}
+	d := f.story(id)
+	v := d.Fellow
+	path := v.Paths[r.Path]
+	step := r.checkpoint(v)
+	row := &journalEntry{
+		ID: fellowID(id, 0), Name: v.Title, Region: f.hero(id).Homeland, Level: v.Level,
+		Progress: step.Progress, Objective: step.Recap, Ready: r.Pending,
+		Label: f.hero(id).Name, Action: "story:guide:" + id,
+		Description: path.Label + " · " + v.Name,
+		Reward:      fmt.Sprintf("%d gold · %s ×%d", v.Gold, f.material(path.Gift).Name, r.quantity(v)),
+	}
+	if r.Retry {
+		row.Description += "\nCollect a fresh parcel at the previous stop to restart the clock."
+	}
+	if f.Chapters[id] == len(d.Steps) {
+		row.Description += "\nThis starts a solo replay. Your recruitment and quest progress stay saved."
+	}
+	return row
+}
+
 func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 	v := d.Fellow
 	id := fellowID(d.ID, 0)

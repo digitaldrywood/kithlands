@@ -186,7 +186,7 @@ static func with_pending_errands(quests: Array, roster: Array) -> Array:
 	var rows := quests.duplicate()
 	for hero in roster:
 		var hunt: Dictionary = hero.get("hunt", {})
-		for pending in [hero.get("pending_errand"), hunt.get("pending")]:
+		for pending in [hero.get("pending_errand"), hunt.get("pending"), hero.get("pending_guide")]:
 			if pending:
 				var entry: Dictionary = pending.duplicate()
 				entry.return_home = hero.id
@@ -304,6 +304,14 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("return_home"):
 		var next := "Talk to " + str(e.turn_in) if e.get("turn_in") else str(e.objective)
 		lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [e.region, next])
+		if str(e.get("action", "")).begins_with("story:guide:"):
+			lines.append("Solo   ·   " + e.label + "   ·   " + e.progress)
+			lines.append(e.description)
+			lines.append("Reward   ·   " + e.reward)
+			if not book.state.get("can_swap"):
+				lines.append("Return to camp or an inn to resume this journey.")
+			book._action(e.action, "Resume solo", book.state.get("can_swap", false))
+			return
 		if e.get("hunt"):
 			lines.append("Trophy   ·   " + e.reward)
 		if not book.state.get("can_swap"):
