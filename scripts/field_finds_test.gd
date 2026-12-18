@@ -205,6 +205,13 @@ func _run() -> void:
 	check(not bag.last_loot.visible, "empty Last loot button")
 	check(hud.reward_left <= 0., "previous company loot still visible")
 	hud.info = {}
+	coins.last_loot = ["+18 gold", "Sword"]
+	hud._gain(coins)
+	check(hud.reward_left <= 0. and hud.gold_left == 0, "replayed loot on resume")
+	bag.show_page("bag")
+	check(bag.last_loot.visible, "missing saved loot")
+	bag.last_loot.pressed.emit()
+	check(hud.receipt_lines == PackedStringArray(coins.last_loot), "lost saved receipt")
 	hud.queue_free()
 	bag.queue_free()
 	await process_frame

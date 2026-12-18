@@ -477,7 +477,13 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.last = now
 	f.restedBonus = 0
 	f.lootReceipt = nil
-	defer func() { result.LootReceipt = f.lootReceipt }()
+	defer func() {
+		if len(f.lootReceipt) > 0 {
+			f.LastLoot = slices.Clone(f.lootReceipt)
+			f.dirty = true
+			result.LootReceipt = f.lootReceipt
+		}
+	}()
 	if f.creating {
 		frame := f.creationStep(c)
 		if !f.creating {
@@ -690,6 +696,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Caster = f.Lineup[i]
 	}
 	if init {
+		frame.LastLoot = slices.Clone(f.LastLoot)
 		frame.World = f.raw
 		frame.Customization = f.appearanceOptions
 		frame.Headwear = f.headwear

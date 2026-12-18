@@ -232,6 +232,12 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 	}
 	check := func(g *fieldSession) {
 		t.Helper()
+		if v := g.frame(true); !slices.Equal(v.LastLoot, lines) || len(v.LootReceipt) != 0 {
+			t.Fatal("expected only the latest pickup in loot history", v.LastLoot, v.LootReceipt)
+		}
+		if v := g.frame(false); len(v.LastLoot) != 0 || len(v.LootReceipt) != 0 {
+			t.Fatal("ordinary frame repeated pickup history or receipt", v.LastLoot, v.LootReceipt)
+		}
 		if !g.AutoLoot || len(g.Drops) != 0 || g.Gold != gold+11 || g.count("potion") != potions+3 {
 			t.Fatal("wrong auto-loot state, gold or potion count")
 		}

@@ -258,6 +258,7 @@ type fieldFrame struct {
 	StepLimit      float64        `json:"step_limit"`
 	DrillAttempt   int            `json:"drill_attempt,omitempty"`
 	Loot           []lootView     `json:"loot"`
+	LastLoot       []string       `json:"last_loot,omitempty"`
 	LootReceipt    []string       `json:"loot_receipt,omitempty"`
 	AutoLoot       bool           `json:"auto_loot"`
 	Caster         string         `json:"caster,omitempty"`
@@ -347,6 +348,7 @@ type expedition struct {
 	Support  [3]supportCast
 	Doctrine map[string]int `json:",omitempty"`
 	fieldJournal
+	LastLoot   []string          `json:"last_loot,omitempty"`
 	Priorities map[string]string `json:",omitempty"`
 	Rescue     rescueState
 	fieldGrowth

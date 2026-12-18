@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Pickup history after reconnecting
+
+The company save keeps one receipt. If a chest or corpse pickup succeeds before the browser disconnects, press B and choose Last loot to review it. Older saves start with no history. The receipt does not grant items or play a pickup on login.
+
+A disposable browser save resumed after an abbey chest pickup. [Bags](proofs/expedition-receipt-EspdzwRI/step1.webp) showed 18 gold and one rare sword. [Last loot](proofs/expedition-receipt-EspdzwRI/step2.webp) showed the same gold and Stonecut edge of the Fox without sending another action. Headless Godot checked switching companies. Server tests checked chest and corpse reloads, full bags, duplicate requests and paid quests.
+
 ## December 17 · From a homeland to a personal quest
 
 Alden’s offer had lost both the reason Tess needed sage and the quantity when the journal substituted monster loot directions. All 18 openings now check the authored premise, original task, investigation and correct contact before acceptance. The active roster opens the current branch in Bonds without taking the quest, moving or replacing a pin. Replay remains separate. Reserve chapters link to their predecessors and paused successors.

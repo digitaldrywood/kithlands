@@ -267,4 +267,15 @@ func TestChestPickupReceipt(t *testing.T) {
 	if len(f.Equipment) != 1 || !slices.Equal(v.LootReceipt, []string{"+18 gold", f.fitted(f.Equipment[0]).Name}) {
 		t.Fatal("ordinary chest", v.LootReceipt, v.Message)
 	}
+	save := filepath.Join(t.TempDir(), "company.json")
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	resumed, err := testGame(t).newField(fieldShared, save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if init := resumed.frame(true); !slices.Equal(init.LastLoot, v.LootReceipt) || len(init.LootReceipt) != 0 {
+		t.Fatal("expected saved chest contents without a new pickup", init.LastLoot, init.LootReceipt)
+	}
 }
