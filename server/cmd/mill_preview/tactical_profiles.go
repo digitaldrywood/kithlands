@@ -341,17 +341,44 @@ func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int,
 	if !companions {
 		return true
 	}
+	_, threat := f.projectAttack(i, e, base, kind)
+	if f.threatPercent(i, e, threat) > min(p.Threat, 99) {
+		f.decisions[i] = "Holding for threat"
+		return false
+	}
+	return true
+}
+
+func (f *fieldSession) projectAttack(i int, e *foeState, base int, kind string) (int, float64) {
 	sample := *e
 	power, _, _ := f.bonus(i)
 	if relic := f.activeHuntRelic(e, i); relic != nil {
 		power += relic.Power
 	}
-	f.attackImpact(&sample, i, base+power, kind)
-	if f.threatPercent(i, e, sample.Threat[i]-e.Threat[i]) > min(p.Threat, 99) {
-		f.decisions[i] = "Holding for threat"
+	damage := f.attackImpact(&sample, i, base+power, kind)
+	return f.damageAfterWeakness(damage), sample.Threat[i] - e.Threat[i]
+}
+
+type basicStrike struct {
+	damage, cost int
+	kind         string
+	interval     float64
+}
+
+func (f *fieldSession) strikerBasic(i int) basicStrike {
+	level := f.heroLevel(f.Lineup[i])
+	if f.meleeDPS(i) {
+		return basicStrike{6 + level, 0, "attack", 1.18}
+	}
+	return basicStrike{7 + 2*level, 4, "spark", 1.85}
+}
+
+func (f *fieldSession) finishingHit(i int, e *foeState, strike basicStrike) bool {
+	if !e.Chasing || e.Returning || e.HP <= 0 || f.wardedPatrol(e) {
 		return false
 	}
-	return true
+	damage, _ := f.projectAttack(i, e, strike.damage, strike.kind)
+	return damage >= e.HP
 }
 
 func (f *fieldSession) allowSkill(i int, p tacticProfile, m tacticMove, s fieldSkill) bool {
@@ -410,10 +437,9 @@ func (f *fieldSession) allowBasic(i int, e *foeState, p tacticProfile) bool {
 	if i == f.roleIndex(tank) {
 		return true
 	}
-	level := f.heroLevel(f.Lineup[i])
-	damage, cost, kind := 6+level, 0, "attack"
+	var strike basicStrike
 	if i == f.roleIndex(healer) {
-		damage = f.healerStrike(i)
+		strike = basicStrike{damage: f.healerStrike(i), kind: "attack"}
 		for j := range f.Progress.Size {
 			hp := f.Progress.HP[j]
 			if hp <= 0 {
@@ -428,15 +454,18 @@ func (f *fieldSession) allowBasic(i int, e *foeState, p tacticProfile) bool {
 				return false
 			}
 		}
-	} else if !f.meleeDPS(i) {
-		damage, cost, kind = 7+2*level, 4, "spark"
+	} else {
+		strike = f.strikerBasic(i)
 	}
-	if f.Mana[i] < float64(p.Mana+cost) {
+	if f.Mana[i] < float64(p.Mana+strike.cost) {
 		f.decisions[i] = "Saving mana"
 		return false
 	}
-	if !f.threatSafe(i, p, e, damage, kind) {
-		return false
+	if !f.threatSafe(i, p, e, strike.damage, strike.kind) {
+		guard := f.roleIndex(tank)
+		if guard < 0 || f.Progress.HP[guard] <= 0 || e.Threat[guard] <= 0 || !f.finishingHit(i, e, strike) {
+			return false
+		}
 	}
 	f.decisions[i] = "Attacking"
 	return true

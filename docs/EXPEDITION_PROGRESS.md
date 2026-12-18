@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Rook’s finishing shot
+
+A damage companion using a profile can finish a single target with a ready basic attack instead of spending a class cooldown. A lethal basic hit can exceed the normal threat cap once a living tank has established threat. Companions still wait for tank contact when configured to avoid aggro. The prediction includes gear, talents, hunting relics and revival weakness. Manual casts and area skills retain their existing priority.
+
+In two headless browser runs we loaded the same isolated save after recruiting Rook. We staged [an eight-HP Mill Bat](proofs/expedition-finisher-p2jr7T/step1.webp), set Alden’s attack timer to 30 seconds and Rook’s to three, and put Rook just above his threat limit. The previous build finished around 8.2 seconds into the fight. [Rook’s updated shot](proofs/expedition-finisher-p2jr7T/step2.webp) landed at about three seconds. The server recorded 96 mana and no Wildfire cooldown on the killing hit. The timing comparison applies to this controlled encounter.
+
+TestProfileFinishingShot reproduced the unnecessary cast and threat stall before the fix. Fourteen cases passed including the melee, chained, manual, healing, reserve, range, weakness and tank contact checks. The focused profile, tactics, threat, Wildfire, graveyard and handoff tests and make balance-sim passed.
+
 ## December 18 · Brin’s heirloom
 
 A new homecoming receipt pairs the exact heirloom with the recruit who earned it. For an unassigned reward, inspection prefers that recruit while the class still fits the gear’s role. Current ownership and personal bag transfers take precedence. Older receipts without a recorded recipient retain their previous behavior. The journal directs players to camp or an inn when the intended reserve is unavailable.

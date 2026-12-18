@@ -93,6 +93,95 @@ func TestProfileOrderAndRecovery(t *testing.T) {
 		t.Fatal("unconfigured outgoing leader not assisting")
 	}
 }
+func TestProfileFinishingShot(t *testing.T) {
+	for _, action := range []string{"ready", "high threat", "waiting", "weak", "not lethal", "out of reach", "recovering", "mana", "manual", "support only", "healing", "weak high threat", "melee", "chain"} {
+		t.Run(action, func(t *testing.T) {
+			f := marchingTrio(t)
+			if action == "melee" || action == "chain" {
+				id := "vara"
+				if action == "chain" {
+					id = "kest"
+				}
+				f.unlock(id)
+				f.swap(id)
+			}
+			f, e := startProfileFight(t, f)
+			p := f.profilePair(striker).Normal
+			p.Damage, p.Avoid, p.Threat, p.Mana = true, true, 80, 25
+			p.Moves, p.Cooldowns = []string{"spark"}, "ready"
+			f.Attack[striker] = 0
+			e.Threat[tank] = 500
+			sample := *e
+			sample.HP = 100
+			f.hit(&sample, striker, 7+2*f.heroLevel(f.Lineup[striker]), "spark")
+			e.HP = 100 - sample.HP
+			switch action {
+			case "high threat":
+				e.Threat[striker] = 450
+			case "waiting":
+				e.Threat[tank] = 0
+			case "melee":
+				e.HP = 1
+			case "chain":
+				other := &f.Foes[1]
+				other.point, other.Chasing, other.Threat[tank] = e.point, true, 500
+			case "weak", "weak high threat":
+				if action == "weak high threat" {
+					e.Threat[striker] = 450
+				}
+				f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: 30}
+			case "not lethal":
+				e.HP++
+			case "out of reach":
+				f.mesh = makeMesh([]fieldRect{{point: e.point, W: 40, D: 40}}, nil)
+				f.Members[striker] = e.add(point{X: 8.5})
+			case "recovering":
+				f.Attack[striker] = 2
+			case "mana":
+				f.Mana[striker] = float64(p.Mana)
+			case "support only":
+				p.Damage = false
+			case "healing":
+				f.Attack[healer] = 0
+				f.Attack[striker] = 20
+				f.Cooldowns["mend"] = 5
+				f.Progress.HP[tank] = 1
+				e.HP = 1
+				setProfile(t, f, healer, "normal", f.profilePair(healer).Normal)
+				p.Damage = false
+			}
+			setProfile(t, f, striker, "normal", p)
+			if action == "manual" {
+				f.cast("spark")
+			}
+			hp := e.HP
+			f.fight(.05)
+			switch action {
+			case "ready", "high threat":
+				if e.HP != 0 || f.Mana[striker] != 96 || f.Cooldowns["spark"] > 0 || f.Support[striker].Remaining > 0 {
+					t.Fatal("missed basic finisher", e.HP, f.Mana[striker], f.Support[striker], f.decisions)
+				}
+			case "melee":
+				if e.HP != 0 || f.Mana[striker] != 100 || f.Attack[striker] != 1.18 || f.Cooldowns["spark"] > 0 {
+					t.Fatal("melee finisher", e.HP, f.Mana[striker], f.Attack[striker])
+				}
+			case "waiting", "mana", "support only", "healing", "weak high threat":
+				if e.HP != hp || f.Cooldowns["spark"] > 0 || action == "healing" && f.Progress.HP[tank] <= 1 {
+					t.Fatal("ignored restrictions or urgent heal", e.HP, f.decisions)
+				}
+			case "manual":
+				if f.CastID != "spark" || f.Casting.Remaining <= 0 {
+					t.Fatal("lost manual cast")
+				}
+			default:
+				if f.Support[striker].ID != "spark" || f.Cooldowns["spark"] == 0 {
+					t.Fatal("withheld a needed spell", e.HP, f.decisions)
+				}
+			}
+		})
+	}
+}
+
 func TestProfileHealerSafety(t *testing.T) {
 	for _, tc := range []string{"safe", "reserve", "threat", "urgent", "minor", "wait", "support", "no tank", "opening", "forecast"} {
 		t.Run(tc, func(t *testing.T) {

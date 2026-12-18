@@ -332,6 +332,11 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
 			}
+			if custom && m.Skill == "spark" && !skill.AOE && f.Attack[i] <= 0 && recipient.dist(f.Members[i]) < f.attackReach(i) {
+				if f.finishingHit(i, recipient, f.strikerBasic(i)) && f.basicTarget(i, focus, profile, true) == recipient {
+					break
+				}
+			}
 			if custom && m.Trigger == "strike" && profile.Avoid && i == f.roleIndex(striker) {
 				recipient = f.safeStrikeTarget(i, profile, ability, recipient, focus)
 				if recipient == nil {

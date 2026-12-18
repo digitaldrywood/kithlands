@@ -371,6 +371,13 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	f.hitFrom(e, actor, amount, kind, "")
 }
 
+func (f *fieldSession) damageAfterWeakness(amount int) int {
+	if f.Afterlife != nil && f.Afterlife.Stage == "weak" && amount > 0 {
+		return max(1, (amount*4+2)/5)
+	}
+	return amount
+}
+
 func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom string) {
 	if e.HP <= 0 || e.Returning {
 		return
@@ -386,10 +393,7 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 		power, _, _ := f.bonus(actor)
 		amount = f.attackImpact(e, actor, amount+power+f.huntImpact(e, actor), kind)
 	}
-	if f.Afterlife != nil && f.Afterlife.Stage == "weak" && amount > 0 {
-		amount = max(1, (amount*4+2)/5)
-	}
-	amount = min(e.HP, amount)
+	amount = min(e.HP, f.damageAfterWeakness(amount))
 	e.HP -= amount
 	shotKind := kind
 	if bounceFrom != "" {
@@ -1099,13 +1103,14 @@ func (f *fieldSession) fight(dt float64) {
 			if cadence := f.rules.Traits[f.hero(f.Lineup[i]).Trait].Interval; cadence > 0 {
 				f.Attack[i] = cadence
 			}
-		case role == striker && f.meleeDPS(i):
-			f.hit(target, i, 6+f.heroLevel(f.Lineup[i]), "attack")
-			f.Attack[i] = 1.18
-		case role == striker && f.Mana[i] >= 4:
-			f.hit(target, i, 7+f.heroLevel(f.Lineup[i])*2, "spark")
-			f.Mana[i] -= 4
-			f.Attack[i] = 1.85
+		case role == striker:
+			strike := f.strikerBasic(i)
+			if f.Mana[i] < float64(strike.cost) {
+				continue
+			}
+			f.hit(target, i, strike.damage, strike.kind)
+			f.Mana[i] -= float64(strike.cost)
+			f.Attack[i] = strike.interval
 		case role == healer:
 			f.hit(target, i, f.healerStrike(i), "attack")
 			f.Attack[i] = 1.4
