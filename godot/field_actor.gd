@@ -52,6 +52,7 @@ const BOW_TURN_RATE := 16.5
 const THROW_TURN_RATE := 18.
 var _strike_aim := Vector3.INF
 var spell_recipient: Node3D
+var melee_recipient: Node3D
 var _recovering_bite := false
 var attack := 0.0
 var recoil := 0.0
@@ -287,7 +288,8 @@ func _show_phase(stage: int) -> void:
 
 
 static func party_focus(member: Dictionary, enemies: Dictionary, fallback: Variant) -> Variant:
-	var id: String = member.get("tactic", {}).get("cast_target", "")
+	var plan: Dictionary = member.get("tactic", {})
+	var id: String = plan.get("cast_target", plan.get("order_target", ""))
 	var recipient: Dictionary = enemies.get(id, {})
 	if recipient.get("hp", 0) > 0:
 		return Vector3(recipient.x, 0., recipient.z)
@@ -319,6 +321,7 @@ func _finish_strike() -> void:
 		if attack > THROW_PEAK:
 			spell_release.emit(Vector3.INF, Color.WHITE)
 	spell_recipient = null
+	melee_recipient = null
 	if _strike_aim.is_finite():
 		_strike_aim = Vector3.INF
 		melee_contact.emit(Vector3.INF)
@@ -637,6 +640,8 @@ func _process(dt: float) -> void:
 	# last walking bearing through arrival, until the pivot catches up.
 	if _strike_aim.is_finite():
 		direction = _strike_aim - position
+	elif attack > 0. and is_instance_valid(melee_recipient):
+		direction = melee_recipient.global_position - global_position
 	elif attack > 0. and is_instance_valid(spell_recipient):
 		direction = spell_recipient.global_position - global_position
 	direction.y = 0.
@@ -817,6 +822,7 @@ func _process(dt: float) -> void:
 		var hand: MeshInstance3D = attire.relics.hand
 		var wrist: Transform3D = bones.get_bone_global_pose(bones.find_bone("WristR"))
 		var tip := hand.transform * (Vector3.UP * hand.get_aabb().end.y)
+		melee_recipient = null
 		melee_contact.emit(bones.to_global(wrist * tip))
 	if _loss > 0.:
 		if kind == "fenn":

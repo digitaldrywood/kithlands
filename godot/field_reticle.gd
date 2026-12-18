@@ -199,12 +199,15 @@ static func cast_marks(scene) -> Array[Dictionary]:
 	var reserved: Array[Rect2] = []
 	for member in info.get("party", []):
 		var plan: Dictionary = member.get("tactic", {})
-		var id: String = plan.get("cast_target", "")
+		var order: bool = not plan.get("cast_target", "")
+		var id: String = plan.get("order_target", "") if order else plan.cast_target
 		if not id or id == info.get("target") or member.hp <= 0:
 			continue
 		var spell: Dictionary = plan.get("channel", info if info.get("caster") == member.hero_id else {})
 		var enemy = scene.actors.get(id)
-		if not enemy or enemy.down or not enemy.visible or spell.get("remaining", 0.) <= overlay.age or spell.get("duration", 0.) <= 0.:
+		if not enemy or enemy.down or not enemy.visible:
+			continue
+		if not order and (spell.get("remaining", 0.) <= overlay.age or spell.get("duration", 0.) <= 0.):
 			continue
 		var at: Vector3 = enemy.global_position + Vector3.UP * enemy.anchor_height * .69
 		if view.is_position_behind(at):
@@ -235,7 +238,8 @@ static func cast_marks(scene) -> Array[Dictionary]:
 				continue
 			reserved.append(area.grow(5.))
 			marks.append({"box": Rect2(area.position * unit, area.size * unit), "point": point * unit,
-				"name": member.name, "spell": spell.get("cast", ""), "progress": 1. - (spell.remaining - overlay.age) / spell.duration})
+				"name": member.name, "spell": spell.get("cast", ""), "portrait": member.hero_id if order else "",
+				"progress": 0. if order else 1. - (spell.remaining - overlay.age) / spell.duration})
 			break
 	return marks
 
@@ -244,7 +248,7 @@ func _draw_cast(mark: Dictionary) -> void:
 	var box: Rect2 = mark.box
 	var unit := box.size.x / 100.
 	var tip: Vector2 = mark.point
-	var edge := Color("93edfc")
+	var edge := Color("89e6af") if mark.portrait else Color("93edfc")
 	var origin := box.get_center()
 	var axis := origin.direction_to(tip)
 	tip -= axis * 10. * unit
@@ -254,6 +258,12 @@ func _draw_cast(mark: Dictionary) -> void:
 	Frames.roundel(self, tip, 2.5 * unit, edge)
 	draw_set_transform(box.position, 0., Vector2.ONE * unit)
 	hud.panels.draw(self, Rect2(0, 0, 100, 34), edge, Color("102436"), 6)
+	if mark.portrait:
+		if hud.PORTRAITS.has(mark.portrait):
+			draw_texture_rect(hud.PORTRAITS[mark.portrait], Rect2(5, 4, 26, 26), false)
+		draw_string(hud.font, Vector2(32, 22), mark.name, HORIZONTAL_ALIGNMENT_CENTER, 64, 15, Color.WHITE)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var inset := 7.
 	for skill in hud.skills:
 		if skill.name == mark.spell and hud.ICONS.has(skill.icon):

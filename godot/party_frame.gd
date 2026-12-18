@@ -47,6 +47,8 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 		lines.append(plan.label)
 	if plan.has("threat"):
 		lines.append("Threat %d%%" % int(plan.threat))
+	if plan.get("order_name", ""):
+		lines.append("Target   ·   " + str(plan.order_name))
 	var reason: String = plan.get("reason", "")
 	if reason:
 		lines.append(reason)

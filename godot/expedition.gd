@@ -1462,6 +1462,8 @@ func play_event(hit: Dictionary) -> void:
 	):
 		if monster_swing:
 			source.strike_at(target.goal)
+		elif not source.melee_contact.has_connections():
+			source.melee_recipient = target
 		# Bound methods compare equal even with different targets. Each
 		# area hit needs its own one-shot callback.
 		var recipient: int = target.get_instance_id()

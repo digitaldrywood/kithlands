@@ -94,6 +94,15 @@ func _run() -> void:
 		var other := {"b": {"x": -2., "z": 3., "hp": 1}}
 		var actor := preload("res://field_actor.gd")
 		check(actor.party_focus(caster, other, fallback) == Vector3(-2., 0., 3.), "caster faces selection")
+		var guard := {"name": "Alden", "hero_id": "alden", "hp": 77, "tactic": {"order_target": "b"}}
+		hud.info.party = [guard]
+		var interception := Focus.cast_marks(scene)
+		check(interception.size() == 1 and interception[0].portrait == "alden", "missing companion target")
+		check(actor.party_focus(guard, other, fallback) == Vector3(-2., 0., 3.), "guard facing")
+		hud.info.target = "b"
+		check(Focus.cast_marks(scene).is_empty(), "duplicate companion target")
+		hud.info.target = "a"
+		hud.info.party = [caster]
 		other.b.hp = 0
 		check(actor.party_focus(caster, other, fallback) == fallback, "dead cast target")
 		hud.info.target = "b"

@@ -163,7 +163,9 @@ func _check_handoff(a: Node3D, build: String) -> void:
 		releases.append(at)
 		check(a.basis.z.normalized().dot(a.position.direction_to(recipient.position)) > .98, build + " turned away before release")
 		_check_origin(a.bones, a.attire.relics.harness._left, at, build)
-	var strike := func(at: Vector3): contacts.append(at)
+	var strike := func(at: Vector3):
+		contacts.append(at)
+		check(a.basis.z.normalized().dot(a.position.direction_to(recipient.position)) > .98, build + " turned away before contact")
 	a.spell_release.connect(cast)
 	a.melee_contact.connect(strike)
 	for shot in ["leaf", "", "leaf"]:
@@ -174,13 +176,15 @@ func _check_handoff(a: Node3D, build: String) -> void:
 		if shot:
 			a.rotation.y = 0.
 			a.spell_recipient = recipient
+		else:
+			a.melee_recipient = recipient
 		for frame in 30:
 			a._process(1. / 24.)
 		if shot:
 			check(releases.size() == 1 and contacts.is_empty(), build + " ranged attack")
 		else:
 			check(releases.is_empty() and contacts.size() == 1, build + " melee fallback")
-		check(a.spell_recipient == null and a.basis.z.x > .98, build + " did not recover focus")
+		check(a.spell_recipient == null and a.melee_recipient == null and a.basis.z.x > .98, build + " did not recover focus")
 	recipient.free()
 	a.facing_target = false
 	a.spell_release.disconnect(cast)

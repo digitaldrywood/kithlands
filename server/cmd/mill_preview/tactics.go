@@ -26,6 +26,8 @@ type supportCast struct {
 	Owner, ID, Target string
 }
 type tacticCard struct {
+	OrderTarget    string   `json:"order_target,omitempty"`
+	OrderName      string   `json:"order_name,omitempty"`
 	CastTarget     string   `json:"cast_target,omitempty"`
 	TargetOverride string   `json:"target_override,omitempty"`
 	Options        []string `json:"options"`
@@ -138,9 +140,8 @@ func (f *fieldSession) tacticCard(i int) tacticCard {
 	pair := f.profilePair(i)
 	c := tacticCard{Options: f.moveOptions(f.Company[i].Role), Mode: mode, Label: plan.Label, Detail: plan.Detail, profilePair: pair, Active: f.selected(pair.Switch), Reason: f.decision(i)}
 	c.TargetOverride = f.Priorities[f.Lineup[i]]
-	if e := f.priorityTarget(i, f.foe(f.Target)); e != nil && e.Chasing {
-		c.Threat = f.threatPercent(i, e, 0)
-	}
+	focus := f.foe(f.Target)
+	aim := f.priorityTarget(i, focus)
 	var skill, target string
 	var manual bool
 	if cast := f.Support[i]; cast.Remaining > 0 && cast.Owner == f.Lineup[i] {
@@ -152,7 +153,19 @@ func (f *fieldSession) tacticCard(i int) tacticCard {
 	if target != "" && f.Progress.HP[i] > 0 && f.tacticSkill(skill).Range > 0 {
 		if e := f.foe(target); e != nil && (manual || e.Chasing) && f.mesh.clear(f.Members[i], e.point) {
 			c.CastTarget = e.ID
+			aim = e
 		}
+	} else if skill == "" && i != f.Leader && f.Progress.HP[i] > 0 && f.targetPriority(i) != "focus" {
+		_, held := f.posts[f.Lineup[i]]
+		if !held && f.formationTarget() != nil {
+			aim = f.priorityInReach(i, focus, true)
+		}
+		if aim != nil && aim != focus && aim.Chasing && (!held || aim.dist(f.Members[i]) < f.attackReach(i)) && f.mesh.clear(f.anchor(), aim.point) {
+			c.OrderTarget, c.OrderName = aim.ID, aim.Name
+		}
+	}
+	if aim != nil && aim.Chasing {
+		c.Threat = f.threatPercent(i, aim, 0)
 	}
 	return c
 }

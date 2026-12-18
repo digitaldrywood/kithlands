@@ -68,6 +68,43 @@ func TestProtectPartyHandoff(t *testing.T) {
 	}
 }
 
+func TestProtectPartyMarker(t *testing.T) {
+	f, focus := profileParty(t)
+	focus.Threat[tank] = 80
+	f.handoff(healer)
+	other := &f.Foes[1]
+	other.point, other.HP, other.Chasing = focus.add(point{X: 4}), 100, true
+	other.Threat[healer] = 60
+	f.mesh = makeMesh([]fieldRect{{point: focus.point, W: 30, D: 30}}, nil)
+	check := func(want string) {
+		t.Helper()
+		before := other.Threat
+		c := f.tacticCard(tank)
+		if c.OrderTarget != want || (want != "" && c.OrderName != other.Name) || f.Target != focus.ID || before != other.Threat {
+			t.Fatal("incorrect companion target", c.OrderTarget, c.OrderName, want, f.Target)
+		}
+	}
+	check(other.ID)
+	f.command(fieldOrder{Hero: f.Lineup[tank], Mode: "hold"})
+	check("")
+	f.command(fieldOrder{Hero: f.Lineup[tank], Mode: "follow"})
+	other.Returning = true
+	check("")
+	other.Returning = false
+	f.mesh = makeMesh([]fieldRect{{point: focus.point, W: 30, D: 30}}, []fieldRect{{point: focus.add(point{X: 2}), W: .8, D: 10}})
+	check("")
+	f.mesh = makeMesh([]fieldRect{{point: focus.point, W: 30, D: 30}}, nil)
+	f.Support[tank] = supportCast{fieldCast: fieldCast{"Guard", 1, 1}, Owner: f.Lineup[tank], ID: "guard"}
+	check("")
+	f.Support[tank] = supportCast{}
+	check(other.ID)
+	other.Threat[tank] = 100
+	check("")
+	other.Threat[tank] = 0
+	f.Progress.HP[tank] = 0
+	check("")
+}
+
 func TestProtectPartySave(t *testing.T) {
 	f := marchingTrio(t)
 	id := f.Lineup[tank]
