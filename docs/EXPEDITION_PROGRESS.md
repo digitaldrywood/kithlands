@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Picking up the rescue
+
+After a false call the [tracker](proofs/expedition-roll-VPii9aMR/ink1.webp) names the ink moth and the [journal](proofs/expedition-roll-VPii9aMR/ink2.webp) records the rejected boat. Once the moth falls the [desk becomes available](proofs/expedition-roll-VPii9aMR/clerk1.webp) and the [clerk repeats the clue](proofs/expedition-roll-VPii9aMR/clerk2.webp) alongside the remaining choices. Leaving keeps the [crew count](proofs/expedition-roll-VPii9aMR/resume1.webp) and [unfinished task](proofs/expedition-roll-VPii9aMR/resume2.webp) visible at the lift.
+
+Inspected three isolated Chromium saves. TestNinthRollCallRecovery covers two wrong answers, the correct answer, the pending handoff outside and reentry. The Ninth Lock, Homecoming and Steward tests, data validation and balance simulation passed.
+
 ## December 17 · The Steward collects
 
 Scrip first stamps the [tank’s position](proofs/expedition-levy-SbZMuCnL/seal3.webp) with a [brass seal](proofs/expedition-levy-SbZMuCnL/seal5.webp). At 66% health he marks the [visible hero with the most mana](proofs/expedition-levy-SbZMuCnL/interest1.webp). Mira [escaped the siphon](proofs/expedition-levy-SbZMuCnL/interest6.webp) by leaving the marked ground. At 32% he [closes a chain around himself](proofs/expedition-levy-SbZMuCnL/debt3.webp). Alden stayed in range and [lost six mana](proofs/expedition-levy-SbZMuCnL/debt4.webp). Guarding prevents the drain, and Aftershock cannot collect twice.

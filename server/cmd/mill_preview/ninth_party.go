@@ -94,6 +94,9 @@ func (f *fieldSession) lockOption(s fieldSite) (option, bool) {
 			o.Label = "Reassign crew"
 		}
 	}
+	if s.ID == lockPrefix+"records" && f.lockStanding("paper") {
+		return o, false
+	}
 	if s.ID == dock {
 		o.Label = "Talk to " + s.Name
 	}
@@ -233,7 +236,8 @@ func (f *fieldSession) lockCard() *councilCard {
 			}
 		}
 		if r.Wrong != 0 {
-			c.Question = "That call woke the ink. Which boat matches the clerk’s note?"
+			c.Clue = f.rollCallNote()
+			c.Question = "Which remaining boat matches the clerk’s note?"
 		}
 	default:
 		return nil

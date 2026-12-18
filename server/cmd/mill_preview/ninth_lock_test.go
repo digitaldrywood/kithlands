@@ -795,6 +795,51 @@ func TestNinthWinchHandoff(t *testing.T) {
 	}
 }
 
+func TestNinthRollCallRecovery(t *testing.T) {
+	f := lockCampaign(t).f
+	r := f.Lock
+	for f.wardAt(r.Leg).ID != "records" {
+		r.Leg++
+	}
+	r.Phase = "land"
+	r.Captains = f.Lineup
+	desk := f.place(lockPrefix + "records")
+	f.warp(desk.point)
+	row := func() journalEntry {
+		var v fieldFrame
+		f.lockFrame(&v)
+		return v.Quests[0]
+	}
+	answer := int(uint64(f.Seed) / 5 % 3)
+	for j := 1; j <= 2; j++ {
+		wrong := (answer + j) % 3
+		f.lockReply(f.lockCard(), "reply:lock:boat:"+strconv.Itoa(wrong))
+		moth := f.lockDefender("paper")
+		if _, ok := f.lockOption(desk); ok || moth == nil || !strings.Contains(row().Objective, moth.Name) || !strings.Contains(row().Description, f.court.Dock.Boats[wrong]) {
+			t.Fatalf("false call failed to redirect the crew: %+v", row())
+		}
+		moth.HP = 0
+		card := f.lockCard()
+		if card == nil || len(card.Replies) != 3-j || card.Clue != row().Description || strings.Contains(card.Clue, f.court.Dock.Boats[answer]) || !strings.Contains(row().Objective, desk.Name) {
+			t.Fatalf("clerk lost the rejected boats: %+v", card)
+		}
+	}
+	f.lockReply(f.lockCard(), "reply:lock:boat:"+strconv.Itoa(answer))
+	if r.Phase != "report" {
+		t.Fatal("correct answer did not finish the rescue")
+	}
+	f.warp(f.place(lift).point)
+	r.Leg = 3
+	r.Phase = "return"
+	if q := row(); q.Ready || q.Progress != "3 / 3" || q.Action != "use:"+lift || !strings.Contains(q.Description, f.court.Dock.Captain) || !strings.Contains(q.Objective, "resume") {
+		t.Fatalf("lost turn-in while outside: %+v", q)
+	}
+	f.visitLock(f.place(lift))
+	if q := row(); !q.Ready || q.Action != "use:"+dock {
+		t.Fatalf("lost turn-in after reentry: %+v", q)
+	}
+}
+
 func TestNinthLockRecovery(t *testing.T) {
 	c := lockCampaign(t)
 	f := c.f

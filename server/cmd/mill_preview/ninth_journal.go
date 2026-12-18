@@ -1,6 +1,23 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
+
+func (f *fieldSession) rollCallNote() string {
+	p := &f.court.Dock
+	var ruledOut []string
+	for i, boat := range p.Boats {
+		if f.Lock.Wrong&(1<<i) != 0 {
+			ruledOut = append(ruledOut, boat)
+		}
+	}
+	if len(ruledOut) == 0 {
+		return ""
+	}
+	return "Ruled out: " + strings.Join(ruledOut, " and ") + ". " + p.Clues[uint64(f.Seed)/5%3]
+}
 
 func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	if !f.lockReady() {
@@ -45,10 +62,10 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 		return
 	}
 	f.previewQuestGear(&q, p.Quality)
-	if inside {
+	if r != nil {
 		q.Progress = fmt.Sprintf("%d / 3", r.Leg)
 		if r.Phase == "return" {
-			q.Ready = true
+			q.Ready = inside
 			q.TurnIn = p.Captain
 			q.Description = p.Finish
 			q.Objective = "Return to " + p.Captain
@@ -79,11 +96,27 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 				}
 			case "land":
 				q.Objective = w.Task
+				if w.ID == "records" && r.Wrong != 0 {
+					q.Description = f.rollCallNote()
+					if moth := f.lockDefender("paper"); moth != nil {
+						q.Objective = "Defeat the " + moth.Name
+					} else {
+						q.Objective = "Return to " + w.Name
+					}
+				}
 			case "winch":
+				if !inside {
+					q.Objective = "Resume the winch at " + w.Name
+					break
+				}
 				q.Objective = f.winchObjective()
 				frame.Flotilla.Latches = f.lockPlates()
 				frame.Flotilla.Pressure = r.Plates / 3
 			case "tow":
+				if !inside {
+					q.Objective = "Resume towing the barge"
+					break
+				}
 				gap := r.Barge.dist(f.anchor())
 				q.Objective = f.towObjective()
 				if gap > 6 && !f.towBlocked() {
@@ -95,13 +128,20 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 				q.Objective = "Report to " + p.Captain
 			}
 		}
-	} else if f.soloID() != "" || f.Contract != nil || f.anchor().X > 150 {
-		next = fieldSite{}
-		q.Label = "Bring three heroes from the Vale"
-	} else if f.Progress.Size < 3 {
-		next = f.place("recruit")
-		q.Objective = f.recruitmentHint()
-		q.Progress = fmt.Sprintf("%d / 3 heroes", f.Progress.Size)
+		if !inside {
+			q.Description = q.Objective + ". " + q.Description
+			q.Objective = "Take the lift to resume the rescue"
+		}
+	}
+	if !inside {
+		if f.soloID() != "" || f.Contract != nil || f.anchor().X > 150 {
+			next = fieldSite{}
+			q.Label = "Bring three heroes from the Vale"
+		} else if f.Progress.Size < 3 {
+			next = f.place("recruit")
+			q.Objective = f.recruitmentHint()
+			q.Progress = fmt.Sprintf("%d / 3 heroes", f.Progress.Size)
+		}
 	}
 	if next.ID != "" {
 		q.Action = "use:" + next.ID
