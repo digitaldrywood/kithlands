@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · First heirloom at camp
+
+A solo founder can [inspect gear at camp](proofs/expedition-founder-lbrMZN/step1.webp) while the recruitment guide is open. In isolated 1087×843 Chrome, Alden [compared the exact ring](proofs/expedition-founder-lbrMZN/step2.webp), [equipped it](proofs/expedition-founder-lbrMZN/after1.webp) and [opened Rook’s story](proofs/expedition-founder-lbrMZN/after2.webp). The shortcut requires the reward in recent history and the unequipped item in the hero’s bags. Headless dialogue, notice and journal tests passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Practice from story work
 
 The first gathering and restoration tasks record the actual profession gain including bonuses, the student and any gathered material. The [bell repair](proofs/expedition-practice-TvjGkO/bell.webp) shows banked practice and the next rescue objective. The [Done tab](proofs/expedition-practice-TvjGkO/rewards.webp) links to Blacksmithing. Checked Alden in isolated 1087×843 Chrome and all origins with TestChroniclePracticeReceipts, including repeat visits. No retroactive receipts. Native and tablet visuals remain unchecked.

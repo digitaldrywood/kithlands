@@ -152,6 +152,15 @@ func _check_openings() -> void:
 	hud.info.roster = [pick]
 	steps.refresh(hud, Vector2.ZERO)
 	assert(steps.visible and steps.help.text == "View Rook" and "DPS" in steps.title.text and "solo story" in steps.text.text)
+	hud.info.party = [{"hero_id":"alden", "role":"Tank", "name":"Alden"}]
+	hud.info.recent = [{"gear_hero_id":"alden", "gear_id":"ring"}]
+	hud.info.inventory = [{"role":"Tank", "id":"ring", "pack_id":"alden"}]
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.gear.visible and steps.gear_id == "ring" and steps.help.text == "Recruit" and steps.recruit_id.is_empty())
+	assert(steps.gear.get_rect().end.x <= steps.help.position.x and steps.help.get_rect().end.x <= steps.skip.position.x)
+	hud.info.inventory[0].owner_id = "alden"
+	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.gear.visible and steps.help.text == "View Rook" and steps.help.position.x == 11)
 	pick.checkpoint = {"progress":"3 / 10"}
 	steps.refresh(hud, Vector2.ZERO)
 	assert("Resume" in steps.text.text)

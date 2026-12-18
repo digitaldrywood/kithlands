@@ -197,7 +197,12 @@ func refresh(hud, at: Vector2) -> void:
 		return
 	position = at
 	destination_offset = Vector3.ZERO
-	gear_id = _heirloom(hud.info, joined) if joined else ""
+	var recipient := joined
+	if recruiting and not joined and hud.info.party.size() == 1:
+		var member: Dictionary = hud.info.party[0]
+		if member.get("hero_id"):
+			recipient = {"id": member.hero_id, "role": member.role}
+	gear_id = _heirloom(hud.info, recipient) if recipient else ""
 	gear.visible = not gear_id.is_empty()
 	if joined:
 		help.text = "Roster" if gear.visible else "View in roster"
@@ -218,6 +223,8 @@ func refresh(hud, at: Vector2) -> void:
 		return
 	if recruiting:
 		_recruitment(hud.info)
+		if gear.visible:
+			help.text = "Recruit"
 		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]
 	var here := Vector2(leader.x, leader.z)
