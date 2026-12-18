@@ -79,6 +79,26 @@ func (f *fieldSession) checkTrials(s *expedition) error {
 	return nil
 }
 
+func (f *fieldSession) trialPrompt(prompt *fieldOption) {
+	d := f.story(f.soloID())
+	if d.ID == "" || prompt.ID != d.stepID(f.Chapters[d.ID]) {
+		return
+	}
+	q, ok := d.currentTrial(&f.expedition)
+	if !ok {
+		return
+	}
+	prompt.Trial = true
+	prompt.Label = "Start trial"
+	prompt.Preview = q.Title
+	if t := f.Practice[d.ID]; t != nil {
+		prompt.Label = fmt.Sprintf("Resume trial · Move %d", len(t.Trace)+1)
+		if t.Guide {
+			prompt.Preview = "Guided · No mastery"
+		}
+	}
+}
+
 func (f *fieldSession) beginTrial(d storyDef, q trialDef) {
 	if f.Practice == nil {
 		f.Practice = map[string]*trialRun{}
@@ -175,6 +195,7 @@ func (f *fieldSession) trialAction(action string) {
 	switch cmd {
 	case "close":
 		t.Open = false
+		f.Progress.Message = fmt.Sprintf("%s • Paused at move %d", q.Title, v.Count+1)
 		return
 	case "undo":
 		if len(t.Trace) > 0 {

@@ -6,6 +6,16 @@ import (
 	"testing"
 )
 
+func checkTrialPrompt(t *testing.T, v fieldFrame, site, label, preview string) {
+	t.Helper()
+	for _, p := range v.Nearby {
+		if p.ID == site && p.Trial && p.Label == label && p.Preview == preview {
+			return
+		}
+	}
+	t.Fatalf("missing %s for %s: %+v", label, site, v.Nearby)
+}
+
 func TestTrialSolutions(t *testing.T) {
 	for _, s := range fresh(t).storyDefs {
 		for i, d := range s.Trials {
@@ -21,6 +31,7 @@ func TestTrialSolutions(t *testing.T) {
 				site := s.stepID(after)
 				f.warp(f.place(site).point)
 				before := f.Masteries[s.ID].XP
+				checkTrialPrompt(t, f.frame(false), site, "Start trial", d.Title)
 				v := pulse(f, fieldCommand{Action: "use:" + site})
 				act := func(key string) {
 					if v.Trial == nil {
@@ -63,6 +74,15 @@ func TestTrialSolutions(t *testing.T) {
 							t.Fatal("lost trial checkpoint")
 						}
 						v = next
+						act("close")
+						checkTrialPrompt(t, v, site, "Resume trial · Move 2", d.Title)
+						if v.Trial != nil || !strings.Contains(v.Story.Description, "Resume at move 2") {
+							t.Fatal("missing paused trial", v.Story)
+						}
+						v = pulse(f, fieldCommand{Action: "use:" + site})
+						if v.Trial == nil || v.Trial.Board != next.Trial.Board || v.Trial.Serial == next.Trial.Serial {
+							t.Fatal("failed to resume", site)
+						}
 					}
 				}
 				if v.Trial != nil || f.Chapters[s.ID] != after+1 || f.Masteries[s.ID].XP != before+d.Mastery || f.Marks["trial:"+site] != 1 {
@@ -146,6 +166,7 @@ func TestTrialControls(t *testing.T) {
 	if send(resume+"close") != nil || send(resume+"guide") != nil {
 		t.Fatal("input after close")
 	}
+	checkTrialPrompt(t, v, at.ID, "Resume trial · Move 1", "Guided · No mastery")
 	send("use:" + at.ID)
 	if v.Trial == nil || !v.Trial.Guided {
 		t.Fatal("lost guidance flag")

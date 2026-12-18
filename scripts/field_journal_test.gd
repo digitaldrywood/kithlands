@@ -127,6 +127,15 @@ func _check_tracking() -> void:
 	route.refresh(hud, 10)
 	assert(route.caption == "Inspect  ›" and route.order == "use:inn")
 	hud.info.quest_hosts = {}
+	hud.info.nearby = [{"id":"inn", "label":"Resume trial · Move 2", "trial":true}]
+	route.refresh(hud, 10)
+	assert(route.caption == "Resume trial · Move 2  ›" and route.order == "use:inn")
+	route.pressed_order = route.order
+	hud.info.nearby = []
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events == ["map", "use:inn"] and route.caption.ends_with("Show on map"))
+	hud.info.nearby = [{"id":"inn", "label":"Talk to Kit"}]
 	hud.tracked.action = "quest:accept:one"
 	route.refresh(hud, 10)
 	route.pressed_order = route.order

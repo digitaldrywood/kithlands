@@ -3,7 +3,7 @@ extends RefCounted
 
 static func describe(option: Dictionary, sites: Dictionary) -> String:
 	var site: Dictionary = sites.get(option.id, {})
-	if site.is_empty() or site.get("kind") == "detour":
+	if site.is_empty() or site.get("kind") == "detour" or option.get("trial"):
 		return option.label
 	if option.get("trade_helper"):
 		return "Switch to %s\n%s · %s" % [option.trade_helper.name, site.name, option.missing_trade]

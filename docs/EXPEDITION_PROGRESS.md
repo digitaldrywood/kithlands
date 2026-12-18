@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Returning to a trial
+
+The tracker offers [Start trial](proofs/expedition-resume-RKZt3bIR/mill1.webp) within reach. Escape leaves the [next move on the tracker](proofs/expedition-resume-RKZt3bIR/mill3.webp) and records it in the journal. Guided trials retain their mastery warning. Click again to [reopen the board](proofs/expedition-resume-RKZt3bIR/mill4.webp). After the last move Alden [earned three mastery and learned where the water went](proofs/expedition-resume-RKZt3bIR/mill5.webp). Kest’s [paused trail](proofs/expedition-resume-RKZt3bIR/nest3.webp) also [resumed at move two](proofs/expedition-resume-RKZt3bIR/nest4.webp).
+
+Verified both boards in isolated Chromium sessions. TestTrialSolutions covers reload, close, resume and completion across eighteen starter trials. The control, dead end, guardian, opening and headless journal checks passed.
+
 ## December 17 · The first fight
 
 The target panel identifies the specific enemy that advances the active origin story. A future patrol, a lookalike, an envoy receiving aid and a hidden objective get no such marker. Contracts using the same patrol slots show their own wave and its defeated count.
