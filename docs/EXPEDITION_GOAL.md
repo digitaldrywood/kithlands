@@ -824,6 +824,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Show an eligible reserve class when no hero has the missing role selected](EXPEDITION_PROGRESS.md#december-18--a-healer-from-the-reserve). Keep class selection and party changes separate.
 - [x] [Select the suggested recruit when opening the roster at camp](EXPEDITION_PROGRESS.md#december-18--joining-from-the-roster), prioritize open slots and verify both joining and replacing.
 - [x] [Name a reserve, recruit or class change for an open party slot](EXPEDITION_PROGRESS.md#december-18--finding-a-healer-before-the-belfry) in boss guidance. Check the advice before and after acceptance.
+- [x] [Reposition the healer for a wounded ally behind cover](EXPEDITION_PROGRESS.md#december-18--healing-around-cover) while respecting Hold, profile thresholds and frontline visibility.
 - [x] [Keep the tank and ranged attacker in reach during a distant healer takeover](EXPEDITION_PROGRESS.md#december-18--switching-from-a-distant-healer) and let separated allies escape blasts while respecting hold and retreat orders.
 - [x] [Black Flood manual counters during companion spells](proofs/expedition-captain-jYrwE1SM/README.md) · Replayed 28 variants on a single level 14 save. Auto with only player basic attacks still wiped. Manual instant counters made a clear possible.
 - [x] Check ranged pressure and [interrupts](proofs/expedition-pursuit-3QsMn2f3/counter.webp) in the three later Far Roads guardian fights. [Matched replays](EXPEDITION_PROGRESS.md#december-16--distant-guardian-attacks).

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Healing around cover
+
+In a trio, a mobile backline healer now looks for a ranged position with a clear view of an injured ally on the other flank. The healer keeps sight of the leader, frontliner and enemy, honors the active profile’s healing threshold and stays at the original safe distance if no clear ranged position exists. Hold still takes precedence.
+
+A staged Briar Wolf encounter on the Wheelhouse Landing map started with Rook at 2 of 49 HP. Alden held the wolf and Mira had Auto set to 60% with her special moves disabled. The same save in headless Chrome at 1087 × 843 left Rook [at 2 HP](proofs/expedition-healing-pOqLlR/blocked.webp) before the change. Mira moved about 1.86 meters and [healed him to 15 HP](proofs/expedition-healing-pOqLlR/healed.webp), then reached 28 in the final server response. Neither teammate moved. The delayed enemy attack isolates positioning and basic healing.
+
+TestAidGeometryFlank failed before the change. It now checks threshold, hold, release, movement and healing. TestAidGeometryWoodWolf repeats the field coordinates. Both passed together with formation, assist, handoff and pursuit checks. The balance simulator completed separately.
+
 ## December 18 · A healer from the reserve
 
 If nobody has a class selected for the missing role, the roster and boss advice prefer a class change for an unlocked reserve over changing a locked hero and playing a new story. The roster shows which class fills the vacancy and who would be replaced in the current class. A current match still takes precedence over a class change.

@@ -69,8 +69,15 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 			threats = append(threats, other.point)
 		}
 	}
-	var fallback point
-	haveFallback := false
+	patient := -1
+	if healing && f.Progress.Size == 3 {
+		other := 3 - i - f.Leader
+		if other != front && f.Progress.HP[other] > 0 {
+			patient = other
+		}
+	}
+	var fallback, covered point
+	haveFallback, haveCovered := false, false
 	clear := func(p point) bool {
 		if d := p.dist(lead); d < gap || d > formationTether || p.dist(e.point) >= reach-.1 {
 			return false
@@ -92,6 +99,21 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 				}
 				return false
 			}
+		}
+		if patient >= 0 && !f.mesh.clear(p, f.Members[patient]) {
+			if !haveCovered {
+				limit := 100
+				if profile, active := f.activeProfile(i); active {
+					limit = profile.Heal
+				}
+				hp := f.Progress.HP[patient]
+				capacity := f.member(f.Progress, patient).MaxHP
+				if hp >= capacity || hp*100 > limit*capacity {
+					return true
+				}
+				covered, haveCovered = p, true
+			}
+			return false
 		}
 		return true
 	}
@@ -128,11 +150,15 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 				}
 			}
 		}
+		if haveCovered {
+			return covered
+		}
 		if gap <= 1.35 {
 			break
 		}
 		gap = 1.35
 	}
+	patient = -1
 	for _, d := range [...]float64{depth - 1.8, 3.5, 2.65} {
 		if p, ok := row(d); ok {
 			return p

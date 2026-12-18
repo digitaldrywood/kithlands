@@ -21,6 +21,72 @@ func aidBehindWall(t *testing.T) *fieldSession {
 	return f
 }
 
+func TestAidGeometryFlank(t *testing.T) {
+	f, _ := profileParty(t)
+	e := positionParty(f, point{X: 1.5})
+	e.Timer = 20
+	f.Formation = "wedge"
+	f.mesh = makeMesh([]fieldRect{{W: 24, D: 24}}, []fieldRect{{point: point{-4.59, -1.35}, W: 1.1, D: 1}})
+	post := point{-4.59, -3.3}
+	f.Members[striker] = post
+	f.Members[healer] = point{-4.59, 1.35}
+	f.posts = map[string]point{f.Lineup[striker]: post}
+	p := f.profilePair(healer).Normal
+	p.Heal = 60
+	setProfile(t, f, healer, "normal", p)
+	f.Progress.HP[striker]--
+	settleParty(t, f)
+	start := f.Members[healer]
+	if f.aidVisible(healer, striker) || !f.aidVisible(healer, tank) {
+		t.Fatal("expected cover between the two wings", f.Members)
+	}
+	f.Progress.HP[striker] = 2
+	f.posts[f.Lineup[healer]] = start
+	settleParty(t, f)
+	if f.Members[healer] != start {
+		t.Fatal("left a held position")
+	}
+	delete(f.posts, f.Lineup[healer])
+	settleParty(t, f)
+	if !f.aidVisible(healer, striker) || !f.aidVisible(healer, tank) || f.Members[striker] != post || f.anchor() != (point{}) || e.dist(f.Members[healer]) < 4.5 {
+		t.Fatal("healer failed to find a safe view of both allies", f.Members)
+	}
+	f.Attack[healer] = 0
+	f.Cooldowns["mend"] = 8
+	f.fight(.1)
+	if f.Progress.HP[striker] <= 2 || f.decisions[healer] != "Healing" {
+		t.Fatal("missed the basic heal", f.Progress.HP, f.decisions)
+	}
+}
+
+func TestAidGeometryWoodWolf(t *testing.T) {
+	f, first := profileParty(t)
+	first.Chasing = false
+	e := f.foe("wood_wolf")
+	f.Target = e.ID
+	e.Chasing, e.Timer = true, 20
+	e.Threat[tank] = 400
+	f.Formation = "wedge"
+	f.Members = [3]point{{9.63745, -4.50407}, {6.72568, -2.00763}, {6.04682, -.80279}}
+	f.Progress.HP[striker] = 2
+	f.Attack[healer] = 1
+	p := f.profilePair(healer).Normal
+	p.Moves = []string{}
+	p.Heal = 60
+	setProfile(t, f, healer, "normal", p)
+	if f.aidVisible(healer, striker) {
+		t.Fatal("expected blocked sightline at the bend")
+	}
+	start := f.Members
+	for range 15 {
+		f.move(.1)
+		f.fight(.1)
+	}
+	if f.Progress.HP[striker] <= 2 || f.Members[tank] != start[tank] || f.Members[striker].dist(start[striker]) > .01 || !f.aidVisible(healer, tank) {
+		t.Fatal("expected a heal without moving the other two heroes", f.Progress.HP, f.Members)
+	}
+}
+
 func TestAidGeometryBasic(t *testing.T) {
 	f := aidBehindWall(t)
 	f.Foes = nil
