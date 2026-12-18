@@ -1182,6 +1182,11 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if active && dest.Kind == "merchant" {
 			row.Supply = q.Item
 		}
+		if active && !inside && q.Prepare != nil && f.near(dest) {
+			if recipe, ok := f.preparationRecipe(q, dest); ok {
+				row.Recipe = recipe.ID
+			}
+		}
 		if active && !inside && strings.HasPrefix(q.Event, "craft:") {
 			dest = f.craftLead(q, &row, dest)
 			if row.Recipe != "" {

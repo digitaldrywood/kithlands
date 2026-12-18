@@ -328,6 +328,7 @@ changing the spray width and see how the pattern changes at soil level.
   with Weaving. At camp, **Store** puts a piece in the [company vault](docs/EXPEDITION_STORAGE.md)
   so another hero in the same adventure can take it.
 - At a merchant, open **Trade → Sell**. Bulk sales leave enough materials for accepted deliveries and crafting orders, even for heroes back at camp. **Sell one** still lets you spend that stock. Check **Journal → Bonds** to see what a reserve hero needs.
+- At the workbench, check the recipe for quest materials before crafting. **Craft ×3** uses three batches and leaves supplies for other orders. You can still craft a single batch when it would leave you short. Pin a quest to choose which active order gets filled first.
 - Press **K → Trades** at a rest area. Pick up to two primary trades per hero.
   Alchemy teaches Herbalism and Blacksmithing teaches Mining. Fishing,
   Cooking and Farming don't use these slots. Try **Patterns** to see

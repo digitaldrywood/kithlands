@@ -536,6 +536,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			next[id] = q
 		}
 	}
+	var claims ingredientClaims
 	fitNotes := map[string]string{}
 	v.CraftWearers = map[string]string{}
 	for _, r := range f.economy.Recipes {
@@ -569,9 +570,6 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		r.Stocked = f.stocked(r)
 		r.CanMake = !v.Combat && f.canMake(r, v.Station)
-		if r.CanMake {
-			r.Lot = f.recipeLot(r, station.ID)
-		}
 		if order := next[r.ID]; order != nil && f.hasProfession(r.Profession) {
 			r.Reserved = true
 			r.CanKeep = r.CanMake && !r.Full
@@ -587,6 +585,16 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 		}
 		f.projectView(&r, station)
+		if r.CanMake {
+			if claims == nil {
+				claims = f.ingredientClaims()
+			}
+			var hint string
+			r.Lot, hint = f.planRecipeLot(r, station.ID, claims)
+			if hint != "" {
+				r.Description = strings.TrimSpace(hint + "\n" + r.Description)
+			}
+		}
 		if piece := r.fittedOutput; piece != nil {
 			key := piece.craftFitKey()
 			note, seen := fitNotes[key]

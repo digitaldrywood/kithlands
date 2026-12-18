@@ -44,16 +44,31 @@ func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string, keep int) *gui
 	}
 }
 func (f *fieldSession) recipeLot(r fieldRecipe, bench string) *guildLot {
-	m := f.material(r.Output)
-	if m.ID == "" || bench == "" {
-		return nil
-	}
+	lot, _ := f.planRecipeLot(r, bench, f.ingredientClaims())
+	return lot
+}
+
+func (f *fieldSession) planRecipeLot(r fieldRecipe, bench string, claims ingredientClaims) (*guildLot, string) {
 	n := f.economy.Exchange.Works.LotSize
-	for id, need := range r.Needs {
-		n = min(n, f.count(id)/need)
+	var notes []string
+	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+		held := f.count(id)
+		for _, claim := range claims[id] {
+			if claim.recipe == r.ID {
+				continue
+			}
+			held -= claim.quantity
+			notes = append(notes, fmt.Sprintf("Keep %d %s for %s.", claim.quantity, f.material(id).Name, claim.quest))
+		}
+		n = min(n, held/r.Needs[id])
 	}
-	if n < 2 {
-		return nil
+	if len(notes) > 0 && n < 1 {
+		notes = append(notes, "Crafting one batch will leave you short.")
+	}
+	hint := strings.Join(notes, "\n")
+	m := f.material(r.Output)
+	if m.ID == "" || bench == "" || n < 2 {
+		return nil, hint
 	}
 	yield := f.cargoYield(r)
 	var reservations, summary, result string
@@ -88,7 +103,7 @@ func (f *fieldSession) recipeLot(r fieldRecipe, bench string) *guildLot {
 		Command: fmt.Sprintf("lot:make:%s:%s:%d:%d:%d:%s", r.ID, bench, f.Marks["craft:"+r.ID], n, yield, strings.Join(held, ",")) + reservations,
 		result:  result,
 		Detail:  fmt.Sprintf("Make %d × %s in %d batches.%s\n\nUse from company bags\n%s", yield*n, m.Name, n, summary, strings.Join(parts, "\n")) + bonus,
-	}
+	}, hint
 }
 func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
 	fields := strings.SplitN(id, ":", 3)

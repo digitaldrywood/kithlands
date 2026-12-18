@@ -229,3 +229,90 @@ func TestCommissionOverflow(t *testing.T) {
 		})
 	}
 }
+
+func TestGuildPausedOrder(t *testing.T) {
+	f, local, personal := overlappingOrders(t, "brew", "bond_fenn_2")
+	r, _ := f.questRecipe(local)
+	for id, n := range r.Needs {
+		f.setCount(id, n*4)
+	}
+	f.unlock("mira")
+	f.warp(f.rules.Spawn)
+	f.swap("mira")
+	f = reloadOrders(t, f)
+	f.warp(f.place(local.To).point)
+	lot := f.recipeLot(r, local.To)
+	if lot == nil || lot.quantity != 2 || !strings.Contains(lot.Detail, local.Name) || strings.Contains(lot.Detail, personal.Name) {
+		t.Fatal("incorrect allocation with Fenn away", lot)
+	}
+	f.commerce(lot.Command)
+	if f.progress(local) != 1 || f.progress(personal) != 0 {
+		t.Fatal("incorrect order credit")
+	}
+	f.warp(f.rules.Spawn)
+	f.swap("fenn")
+	f.warp(f.place(local.To).point)
+	lot = f.recipeLot(r, local.To)
+	if lot == nil || lot.quantity != 2 || !strings.Contains(lot.Detail, personal.Name) {
+		t.Fatal("missing resumed order", lot)
+	}
+	f.commerce(lot.Command)
+	if f.progress(personal) != 2 {
+		t.Fatal("resumed order lost credit")
+	}
+}
+
+func TestGuildQuestMaterials(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.give("flax", 5)
+	f.give("mint", 5)
+	f.warp(f.place("bench").point)
+	linen := func() fieldRecipe {
+		t.Helper()
+		var v fieldFrame
+		f.economyFrame(&v)
+		for _, r := range v.Recipes {
+			if r.ID == "guild_flaxlinen" {
+				return r
+			}
+		}
+		t.Fatal("missing linen recipe")
+		return fieldRecipe{}
+	}
+	stale := linen().Lot
+	if stale == nil || stale.quantity != 5 {
+		t.Fatal("expected five batches before accepting the patch", stale)
+	}
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:cloth") {
+		t.Fatal("missing patch offer")
+	}
+	f.warp(f.place("bench").point)
+	f.commerce(stale.Command)
+	if f.count("flax") != 5 || f.count("mint") != 5 || f.count("flaxlinen") != 0 {
+		t.Fatal("old quote spent the newly reserved flax")
+	}
+	r := linen()
+	if r.Lot == nil || r.Lot.quantity != 3 {
+		t.Fatal("expected three batches after setting aside two flax", r.Lot)
+	}
+	f.commerce(r.Lot.Command)
+	if f.count("flax") != 2 || f.count("mint") != 2 || f.count("flaxlinen") != 3 {
+		t.Fatal("bulk crafting spent the patch materials")
+	}
+	if r = linen(); r.Lot != nil || !strings.Contains(r.Description, "Cloth for the ferryman") {
+		t.Fatal("missing quest warning when only reserved flax remains", r.Description, r.Lot)
+	}
+	f.RecipePin = r.ID
+	before := pulse(f, fieldCommand{Action: "use:bench"})
+	if !slices.ContainsFunc(before.Quests, func(row journalEntry) bool {
+		return row.ID == "cloth" && row.Recipe == "quest_cloth" && row.Action == "use:bench"
+	}) || f.RecipePin != r.ID {
+		t.Fatal("lost quest recipe or personal pin")
+	}
+	weavePatch(t, f)
+	if !f.questAction("quest:cloth") {
+		t.Fatal("could not turn in the patch after bulk crafting")
+	}
+}

@@ -275,6 +275,11 @@ func _perform(alternate: bool) -> void:
 	if page == "craft" and items.has(selection) and (id.begins_with("locate:") or id.begins_with("use:")):
 		bench_target = id.get_slice(":", 1)
 		planned_recipe = selection
+	if page == "quests" and id.begins_with("use:"):
+		var quest: Dictionary = items.get(selection, {})
+		if quest.get("action") == id and quest.get("recipe"):
+			bench_target = id.trim_prefix("use:")
+			planned_recipe = "craft/" + str(quest.recipe)
 	if id.begins_with("locate:"):
 		locate_service.emit(id.trim_prefix("locate:"))
 		return

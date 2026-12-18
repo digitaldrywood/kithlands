@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The ferryman’s patch
+
+With a separate quest and recipe pinned in headless Chrome, Alden learned Tailoring and [spun three linen](proofs/expedition-linen-5xpKBQ/step6.webp). The journal opened [the awning patch with two flax left](proofs/expedition-linen-5xpKBQ/step7.webp). Crafting it [marked Tess’s quest ready](proofs/expedition-linen-5xpKBQ/step8.webp) without changing either pin. TestGuildQuestMaterials checked a stale quote and completed the handoff. TestGuildPausedOrder checked two potion orders across a party swap and reload. Single crafts remain available with a warning. Targeted crafting, commission, supply and guild tests, make balance-sim and a headless Web export passed.
+
 ## December 18 · Supplies for a reserve hero
 
 [The paused journal](proofs/expedition-reserve-eL3ESe/step3.webp) keeps the inspection finding and next handoff. It also distinguishes a pending inspection from a delivery and shows progress at both patrol sites. In headless Chrome, Brin took [four trout to the merchant](proofs/expedition-reserve-eL3ESe/market.webp) and [sold two for eight gold](proofs/expedition-reserve-eL3ESe/step4.webp). The last two remained for Alden. Manual single sales still work with a warning. TestReserveQuestSales reproduced the stale bulk offer and unsafe commission advice, then checked reload, rejection, surplus sale, turn-in and a partially filled cooking order. Targeted guild, commission, memory, trade and crafting tests, make balance-sim and headless Godot Web export passed.
