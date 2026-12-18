@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · From camp to Lockhand Bren
+
+The [journal](proofs/expedition-travel-PfqdSa/step3.webp) previously pinned Bren while the arrival panel sent the party to the bakery. The [arrival panel](proofs/expedition-travel-PfqdSa/step4.webp) now confirms the route and payout. [Field directions](proofs/expedition-travel-PfqdSa/step5.webp) stay on the guide when passing project sites. In a repeat run from camp in headless Chromium, walked to [Bren](proofs/expedition-travel-PfqdSa/93fuFe-6.webp), pressed F and [claimed the reward](proofs/expedition-travel-PfqdSa/93fuFe-7.webp). TestVisitGuideClaim reproduced both conflicts before the fix and passed for both paths in every region afterward. TestTownProjectBearing, TestTownProjects, TestUnfinishedErrandReturn and TestFellowshipJournalReturn passed. Native and tablet arrival panels still need inspection.
+
 ## December 18 · Collecting a guide reward together
 
 Once the homeland is open, the journal offers party travel and tracking for completed guide work. Only the guide can pay the reward. In headless Chromium the [ready marker](proofs/expedition-claim-14DjAP/step1.webp) led to [Lockhand Bren](proofs/expedition-claim-14DjAP/step2.webp). Clicking Complete quest awarded [8 XP, 12 gold and three flax](proofs/expedition-claim-14DjAP/step3.webp) without leaving the region. TestVisitGuideClaim covered both paths in nine homelands, save and reload, duplicate and remote claims, and rejecting unfinished work. TestGuideReunion, TestFellowshipJournalReturn, TestUnfinishedErrandReturn, TestFellowshipOptIn and make balance-sim passed. Party travel from the journal has server coverage only.

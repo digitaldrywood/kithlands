@@ -26,12 +26,26 @@ func TestVisitGuideClaim(t *testing.T) {
 				if v.Guidance != id || v.Pinned != id || f.Visiting != d.ID || f.questHosts()[id] != "ready" {
 					t.Fatal("lost guide on trip", v.Guidance, v.Pinned, f.Visiting)
 				}
+				if v.Story.Action != "use:"+id || !strings.Contains(v.Story.Objective, d.Fellow.Name) || !strings.Contains(v.Story.Description, d.Fellow.Title) || !strings.Contains(v.Story.Description, path.Label) {
+					t.Errorf("arrival points away from guide: %s / %s", v.Story.Objective, v.Story.Description)
+				}
 				for _, hero := range v.Roster {
 					if hero.ID == d.ID && hero.PendingGuide != nil {
 						t.Fatal("duplicate journal row")
 					}
 				}
 				f = reloadOrders(t, f)
+				site := f.place(d.projectSite(d.Project.Tasks[0].At))
+				f.warp(site.point)
+				v = f.frame(false)
+				if v.Guidance != id || v.TownWork.Route != nil {
+					t.Fatal("nearby town project displaced guide", v.Guidance)
+				}
+				f.journalAction("pin:auto")
+				if v = f.frame(false); v.Guidance != "@work" || v.Story.Action == "use:"+id {
+					t.Fatal("project not restored after clearing pin", v.Guidance)
+				}
+				f.journalAction("pin:" + id)
 				claim := fieldCommand{Action: "reply:aid:claim:" + d.ID}
 				pulse(f, claim)
 				if f.Gold != gold || !f.guideReady(d.ID) {
@@ -44,7 +58,7 @@ func TestVisitGuideClaim(t *testing.T) {
 				}
 				v = pulse(f, claim)
 				pulse(f, claim)
-				if f.Gold != gold+d.Fellow.Gold || f.count(path.Gift) != count+qty || f.fellowGift(d.ID) != path.Gift || f.Lineup != lineup || v.Pinned == id || f.Visiting != d.ID || !f.completedOrigin(d.ID) {
+				if f.Gold != gold+d.Fellow.Gold || f.count(path.Gift) != count+qty || f.fellowGift(d.ID) != path.Gift || f.Lineup != lineup || v.Pinned == id || v.Story.Action == "use:"+id || f.Visiting != d.ID || !f.completedOrigin(d.ID) {
 					t.Fatal("wrong payout or progress", f.Gold, f.count(path.Gift), v.Pinned)
 				}
 			})

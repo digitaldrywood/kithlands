@@ -188,10 +188,11 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 	}
 	// Show the actual bearing, never a "use:" order. A follow command
 	// for the underlying site could start a different errand or puzzle.
+	guidePinned := f.journalView().Pinned == fellowID(d.ID, 0)
 	for _, w := range v.Tasks {
 		travel := w.place.routeEndsHere(f.path)
 		arrived := len(f.path) == 0 && len(w.Options) > 0 && f.Marks["track:"+detourID(d.ID)] == 0
-		if f.pending == "" && w.Ready && (travel || arrived) {
+		if !guidePinned && f.pending == "" && w.Ready && (travel || arrived) {
 			v.Route = &workBearing{Name: p.Title, Progress: w.Role, Objective: w.Site, NextSite: w.place.ID}
 		}
 		if len(w.Options) > 0 {

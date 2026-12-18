@@ -132,9 +132,6 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 	f.localErrandFrame(d, frame)
 	f.projectFrame(d, frame)
 	frame.Visiting = d.ID
-	if row := f.pendingGuide(d.ID); row != nil && row.Ready {
-		frame.Quests = append(frame.Quests, *row)
-	}
 	frame.Story = storyCard{Level: 1,
 		ID: d.ID, Name: f.hero(d.ID).Homeland, Progress: "Visit",
 		Description: fmt.Sprintf("%s • %s and %s. Visit %s for training or open the journal for your town project.", d.Workshop.Name, d.Workshop.Merchant, d.Workshop.Bench, d.Resident),
@@ -161,6 +158,16 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 			frame.Story.Objective = row.Objective
 			frame.Story.Action = ""
 			frame.Story.Label = ""
+		}
+	}
+	if row := f.pendingGuide(d.ID); row != nil && row.Ready {
+		frame.Quests = append(frame.Quests, *row)
+		if f.journalView().Pinned == row.ID {
+			frame.Story.Level = row.Level
+			frame.Story.Description = row.Name + " · " + row.Description + "\nReward · " + row.Reward
+			frame.Story.Objective = row.Objective
+			frame.Story.Action = row.Action
+			frame.Story.Label = row.Label
 		}
 	}
 	if !frame.Combat {

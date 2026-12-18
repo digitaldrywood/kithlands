@@ -351,6 +351,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Separate unaccepted errand rewards from saved recruit previews](EXPEDITION_PROGRESS.md#december-18--company-and-recruit-xp)
 - [x] [Give each of nine contracts a second and third story tied to its earlier outcome](EXPEDITION_PROGRESS.md#december-18--returning-to-the-orchard)
 - [x] [Claim completed solo guide work during party visits without starting a replay](EXPEDITION_PROGRESS.md#december-18--collecting-a-guide-reward-together)
+- [x] [Keep the chosen guide on the arrival panel and tracker through turn-in](EXPEDITION_PROGRESS.md#december-18--from-camp-to-lockhand-bren)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
