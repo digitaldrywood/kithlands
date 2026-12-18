@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Choosing who to heal under fire
+
+On touch screens, tap the [green Mend icon beside a wounded ally](proofs/expedition-relay-m9ZJr2/heal1.webp) for a single-target heal. Rook [recovered from 19 to 25 HP](proofs/expedition-relay-m9ZJr2/heal2.webp) with Alden still leading. [Tapping the portrait](proofs/expedition-relay-m9ZJr2/heal3.webp) then switched to Rook. The icon disappears at full health and when group healing replaces Mend. Chrome emulated touch at 1024 × 768. Physical tablet feedback remains open.
+
+In the Heartwood Den, F3 → F2 → F1 passed control to [Oren](proofs/expedition-relay-m9ZJr2/1.webp), [Kest](proofs/expedition-relay-m9ZJr2/2.webp) and [Rowan](proofs/expedition-relay-m9ZJr2/3.webp) without dropping Vesper. Companions used Boss orders until [victory and a lootable body](proofs/expedition-relay-m9ZJr2/4.webp). The [baseline](proofs/expedition-relay-m9ZJr2/baseline.csv) covers all 27 default trios at seed 7331 after recruitment. Each fought four ways. The basic driver leaves companion automation enabled and skips manual specials.
+
+Vesper’s [Wildfire warning](proofs/expedition-relay-m9ZJr2/wildfire.webp) stays visible during the selected enemy’s cast even if another command reports a cooldown. Step out, interrupt or guard to avoid losing up to 12 mana per injured ally. TestVesperWildfireMana checks staying, guarding, moving one ally clear and clamping at zero. [Three matched trios](proofs/expedition-relay-m9ZJr2/wildfire.csv) had unchanged completion times, knockdowns and recorded health across all four modes. Mana pressure alone did not change those outcomes. Keep fight difficulty open.
+
 ## December 18 · Healing during Wildfire
 
 While Rook casts Wildfire, order Springwell with 4 or select an injured ally for Mend. A free healer starts immediately. [Both casts in Chrome](proofs/expedition-mend-4LgSrJ/1.webp) show Alden expecting 37 HP. [The result](proofs/expedition-mend-4LgSrJ/2.webp) shows Alden at 62/89 and the Steward at 59/1944, down from 124. The Chrome encounter held the enemies stunned to isolate keyboard input. TestStewardParallelMend used a live 1.7 second warning, with automatic healer specials disabled. Waiting for Wildfire led to a tank knockdown. Ordering the heal after 200 ms saved the tank both with direct control and with a switch to the healer and back. The targeted combat tests and make balance-sim passed. These matched checks do not measure human reaction times.

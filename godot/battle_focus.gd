@@ -289,7 +289,7 @@ static func approach_hint(info: Dictionary, skills: Array, message: String, touc
 	return ""
 
 
-static func draw_notice(hud) -> void:
+static func draw_notice(hud, warning: String = "") -> void:
 	var size: Vector2 = hud.sheet.size
 	var bottom := size.y - 162.
 	var width := minf(630., size.x - 52.)
@@ -313,7 +313,7 @@ static func draw_notice(hud) -> void:
 	elif hud.reward_left > 0 and not hud.touch:
 		width = minf(width, size.x - 710.)
 	var font: Font = hud.font
-	var text: String = hud.toast
+	var text: String = warning if warning else hud.toast
 	var lines := PackedStringArray()
 	var widest := 0.
 	while text and lines.size() < 3:
@@ -322,7 +322,7 @@ static func draw_notice(hud) -> void:
 		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(line)
 		text = pair[1]
-	var hint := approach_hint(hud.info, hud.skills, hud.toast, hud.touch)
+	var hint := "" if warning else approach_hint(hud.info, hud.skills, hud.toast, hud.touch)
 	if hint and lines.size() < 3:
 		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(hint)

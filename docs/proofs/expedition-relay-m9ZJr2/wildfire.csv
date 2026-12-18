@@ -1,0 +1,13 @@
+team,mode,start,won,downs,wipes,low,seconds,skipped,seed,heal,received,restored,counters,withheld
+alden-kest-oren,basic,[77 72 72],true,1,0,0,47.7,0,7331,80,255,178,0,0
+alden-kest-oren,no-counter,[77 72 72],true,0,0,33,27.9,0,7331,80,145,129,0,16
+alden-kest-oren,regular,[77 72 72],true,0,0,79,26.1,0,7331,80,60,52,4,0
+alden-kest-oren,relay,[77 72 72],true,0,0,72,26.4,0,7331,80,55,55,4,0
+brin-kest-fenn,basic,[75 72 70],true,1,0,0,47.7,0,7331,80,216,141,0,0
+brin-kest-fenn,no-counter,[75 72 70],true,0,0,60,29.7,0,7331,80,55,55,0,16
+brin-kest-fenn,regular,[75 72 70],true,0,0,80,27.9,0,7331,80,23,23,4,0
+brin-kest-fenn,relay,[75 72 70],true,0,0,80,28.2,0,7331,80,23,19,3,0
+sol-vara-oren,basic,[77 72 72],true,0,0,25,42.3,0,7331,80,188,179,0,0
+sol-vara-oren,no-counter,[77 72 72],true,0,0,45,30.6,0,7331,80,112,112,0,10
+sol-vara-oren,regular,[77 72 72],true,0,0,77,28.8,0,7331,80,58,57,3,0
+sol-vara-oren,relay,[77 72 72],true,0,0,77,28.2,0,7331,80,53,49,2,0

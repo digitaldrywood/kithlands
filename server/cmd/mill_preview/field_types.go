@@ -204,6 +204,7 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	CastWarning string  `json:"cast_warning,omitempty"`
 	Victim      string  `json:"victim,omitempty"`
 	AssistCount int     `json:"assist_count,omitempty"`
 	Lockdown    float64 `json:"lockdown,omitempty"`

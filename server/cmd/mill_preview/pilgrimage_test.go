@@ -464,6 +464,9 @@ func (p *pilgrimage) origins(team [3]string) {
 	if len(p.v.Party) != 3 || p.f.Lineup != team {
 		p.fail("party recruitment")
 	}
+	if !p.f.allAutomatic() {
+		p.fail("recruited party missing default Auto profiles")
+	}
 	if p.tempest {
 		p.turn("difficulty:tempest")
 		if !p.v.Difficulty.Tempest {

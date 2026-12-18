@@ -10,7 +10,7 @@
   "throne":{"id":"hound","name":"The Heartwood Den","kind":"ash","enemy":"warden_hound","level":7,"site":{"id":"amber_return","kind":"dungeon","name":"Return to Old Tor","x":-5,"z":5}},
   "carvings":{
     "elm_key":{"cast":"Briar circle","counter":"dodge","opening":1.2,"line":"I tied my ribbon over the thorns. He still tries to scratch them out. Step clear when the briars circle you."},
-    "ash_key":{"cast":"Wildfire","counter":"interrupt","opening":1.5,"line":"He carried me out of the kiln. Now the fire follows him. Save your interrupt for the flames."},
+    "ash_key":{"cast":"Wildfire","counter":"interrupt","opening":1.5,"line":"He carried me out of the kiln. Now his fire burns through our mana. Break his cast or get clear."},
     "yew_key":{"cast":"Snap of winter","counter":"dodge","opening":2.0,"line":"He waits for me under the yew. When his breath turns white, move at once. The frost comes fast."}
   },
   "links":[3,7,6],

@@ -114,6 +114,43 @@ func (w *warningClock) wildfireCounter(v fieldFrame, tick int) string {
 	return ""
 }
 
+func TestVesperWildfireMana(t *testing.T) {
+	for _, response := range []string{"stay", "guard", "move"} {
+		t.Run(response, func(t *testing.T) {
+			f, i := bossWindup(t, "warden_hound", releaseCase{cast: "Wildfire", hp: 50})
+			e := &f.Foes[i]
+			if !strings.Contains(f.Progress.Message, "12 mana") {
+				t.Fatal(f.Progress.Message)
+			}
+			f.Progress.Message = "Recharging"
+			warning := ""
+			for _, enemy := range f.frame(false).Enemies {
+				if enemy.ID == e.ID {
+					warning = enemy.CastWarning
+				}
+			}
+			if !strings.Contains(warning, "12 mana") {
+				t.Fatal("lost cast warning during cooldown")
+			}
+			f.Mana = [3]float64{45, 6, 80}
+			want := f.Mana
+			switch response {
+			case "stay":
+				want = [3]float64{33, 0, 68}
+			case "guard":
+				f.Shield = e.Remaining + 1
+			case "move":
+				f.Members[healer].X = e.AOEX + e.Radius + 1
+				want = [3]float64{33, 0, 80}
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if f.Mana != want {
+				t.Fatalf("mana %v, want %v", f.Mana, want)
+			}
+		})
+	}
+}
+
 func TestVesperWildfireDelay(t *testing.T) {
 	if os.Getenv("KITHLANDS_WILDFIRE_DELAYS") != "1" {
 		t.Skip("set KITHLANDS_WILDFIRE_DELAYS=1 for matched court replays")
@@ -174,14 +211,53 @@ func TestVesperWildfireDelay(t *testing.T) {
 	}
 }
 
+func (p *pilgrimage) relayVesper() {
+	check := func(mode string) {
+		p.t.Helper()
+		for i, m := range p.v.Party {
+			if m.Tactic.Active != mode || m.Tactic.Switch != "auto" || p.f.roleIndex(i) != i {
+				p.fail("incorrect " + mode + " orders for " + m.HeroID)
+			}
+		}
+	}
+	check("normal")
+	p.route("amber_arch", "engage:vault_hound")
+	leads := []int{healer, striker, tank}
+	switches := 0
+	for i := 0; i < 300 && p.f.Marks["kill:warden_hound"] == 0 && p.wipes == 0; i++ {
+		if p.f.bossEngaged() {
+			check("boss")
+			if switches < len(leads) && p.f.Progress.HP[leads[switches]] > 0 {
+				next := leads[switches]
+				previous := p.f.Leader
+				target := p.f.Target
+				p.input(fieldCommand{Leader: &next})
+				if p.f.Leader != next || previous == next || p.f.Target != target && p.f.foe(target) != nil {
+					p.fail("lost control or active target")
+				}
+				switches++
+			}
+		}
+		p.fight()
+	}
+	if switches != len(leads) || p.f.Progress.BossWins < 1 || p.f.Marks["kill:warden_hound"] == 0 || p.wipes > 0 {
+		p.fail("failed handoffs against Vesper")
+	}
+	check("normal")
+}
+
 func compareCourt(t *testing.T, team [3]string, seed int64) {
 	p := arriveAtCourt(t, team, seed)
-	for _, mode := range []string{"regular", "relaxed", "no-counter", "basic", "basic-early", "basic-late", "guard", "interrupt"} {
+	for _, mode := range []string{"regular", "relay", "relaxed", "no-counter", "basic", "basic-early", "basic-late", "guard", "interrupt"} {
 		t.Run(mode, func(t *testing.T) {
 			q := courtReplay(t, p, mode)
 			run := q.f
 			boss := run.profilePair(healer).Boss
-			q.fightVesper()
+			if mode == "relay" {
+				q.relayVesper()
+			} else {
+				q.fightVesper()
+			}
 			if q.skipCounters && (q.skippedCounters == 0 || q.counters != 0) {
 				q.fail("expected counter opportunities without player counters")
 			}

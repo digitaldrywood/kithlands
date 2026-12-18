@@ -5,6 +5,21 @@ var _pressed_hero := ""
 var _serial := 0
 var _inspected := false
 var _request_heal := false
+var mend := Button.new()
+var _patient := ""
+
+
+func begin_mend(hud, slot: int) -> void:
+	var m: Dictionary = hud.info.party[slot]
+	_patient = m.get("hero_id", m.id)
+
+
+func request_mend(hud, slot: int) -> void:
+	if not mend.visible or slot >= hud.info.party.size():
+		return
+	var m: Dictionary = hud.info.party[slot]
+	if _patient == m.get("hero_id", m.id) and m.hp > 0 and m.hp < m.max_hp:
+		hud.ordered.emit("mend:" + _patient)
 
 
 static func post_status(member: Dictionary) -> String:

@@ -826,6 +826,14 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			frame.Focus.AssistIDs = f.patrolAssistIDs(i)
 			e.AssistCount = len(frame.Focus.AssistIDs)
 		}
+		if liveBlast(&e) && !e.Aftershock {
+			for _, phase := range f.combatSpec(e.fieldEnemy).Phases {
+				if phase.Name == e.Cast {
+					e.CastWarning = phase.Levy.Warning
+					break
+				}
+			}
+		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
 	}

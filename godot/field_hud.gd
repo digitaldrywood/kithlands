@@ -247,6 +247,8 @@ func _ready() -> void:
 		members.append(b)
 		_button(b, b.handoff.bind(self, i))
 		b.button_down.connect(b.begin.bind(self, i))
+		_button(b.mend, b.request_mend.bind(self, i))
+		b.mend.button_down.connect(b.begin_mend.bind(self, i))
 	_button(target, cycle_target.emit)
 	_button(pursue, pursue_target)
 	_button(light, cycle_light.emit)
@@ -701,11 +703,23 @@ func _layout() -> void:
 	var h := sheet.size.y
 	if info.is_empty():
 		return
+	var targeted_heal := false
+	if touch and info.party.size() > 1:
+		for skill in info.skills:
+			if skill.id == "mend" and skill.learned and skill.get("basic", false):
+				targeted_heal = true
 	for i in members.size():
 		if i >= info.party.size():
+			members[i].mend.hide()
 			members[i].hide()
 			continue
 		var m: Dictionary = info.party[i]
+		var heal := members[i].mend
+		if targeted_heal and m.hp > 0 and m.hp < m.max_hp:
+			_place(heal, 265, 25 + i * 70, 44, 44, "Heal " + m.name)
+			heal.tooltip_text = ""
+		else:
+			heal.hide()
 		var hint := PARTY_FRAME.hint(
 			m, i == info.leader, i, touch, info.party.size(), attackers.get(m.id, [])
 		)
@@ -739,6 +753,8 @@ func _layout() -> void:
 	var tx := (w - 344) * 0.5
 	if portrait:
 		tx = w - 362
+	elif targeted_heal:
+		tx = maxf(312, tx)
 	FOCUS.layout(self, tx, 128 if portrait else 14)
 	# Preserve bindings as new abilities appear. Unlearned powers stay in the guide.
 	var length := 0
@@ -945,6 +961,12 @@ func _member(i: int) -> void:
 	_box(r, GOLD if b.is_hovered() or leading else BRASS, ground)
 	if full_party:
 		b.badge(self, m, leading)
+	if b.mend.visible:
+		BAR._icon(self, b.mend, "mend", false)
+		for skill in info.skills:
+			if skill.id == "mend" and skill.remaining > age and skill.cooldown > 0:
+				var left: float = skill.remaining - age
+				BAR._cooldown(self, b.mend.get_rect(), minf(1, left / skill.cooldown), left)
 	var crest := Rect2(x + 6, y + 6, 52, 52)
 	sheet.draw_texture_rect(portrait(m.get("hero_id", ""), CRESTS[i]), crest, false)
 	var tip := crest.get_center()
@@ -1404,8 +1426,9 @@ func _paint_overlay() -> void:
 	# In portrait mode the lower-left shortcut row shares this strip.
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
-	if not bag_open and toast_left > 0 and toast and hovered < 0:
-		FOCUS.draw_notice(self)
+	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
+	if not bag_open and (warning or (toast_left > 0 and toast and hovered < 0)):
+		FOCUS.draw_notice(self, warning)
 	else:
 		# The room guide occupies the same strip as the victory message.
 		preload("res://amber_court.gd").guide(self, w)
