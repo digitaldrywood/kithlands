@@ -90,6 +90,9 @@ func (f *fieldSession) courtSite(s fieldSite) bool {
 		if f.Marks["amber:opened"] > 0 {
 			f.warp(point{350, -38})
 			f.Progress.Message = f.court.Throne.Name
+			if wait := f.patrolReturn("vault_" + f.court.Throne.ID); wait != "" {
+				f.Progress.Message = wait
+			}
 		} else {
 			f.Progress.Message = f.court.Inscription
 		}

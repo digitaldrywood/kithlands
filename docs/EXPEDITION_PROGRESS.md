@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Returning for boss loot
+
+The Silent Door and Threefold Arch show the live boss level or the respawn countdown. Both boss exits warn when loot remains without blocking departure. Checked [the Silent Door](proofs/expedition-boss-loot-F2Osqh/1.webp), [the exit](proofs/expedition-boss-loot-F2Osqh/5.webp), [a 60 gold receipt](proofs/expedition-boss-loot-F2Osqh/7.webp), [the cleared exit](proofs/expedition-boss-loot-F2Osqh/8.webp) and [Vesper’s return](proofs/expedition-boss-loot-F2Osqh/den.webp) in isolated browser saves with staged drops. TestBossRoomLoot kills both bosses and checks separate rooms, partial pickup, reload, reentry and collection. Focused vault, loot, bond, Amber Court and rematch tests passed.
+
 ## December 18 · Reading the bells before the Queen
 
 On a staged solo save, checked [the Silent Door](proofs/expedition-belfry-aCGinG/1.webp), [party advice](proofs/expedition-belfry-aCGinG/2.webp) and [the two attack cues](proofs/expedition-belfry-aCGinG/3.webp) in the browser. Clicking Enter in the journal triggered use:vault_seal and switched the objective to the Queen. The prompt uses the live enemy’s level. The active quest shows the warnings in battle order for bells already rung. Passed go test -p 1 -run 'Test(Vault|Bell|Queen)' . in server/cmd/mill_preview, including a reload after each bell and removing advice after victory.

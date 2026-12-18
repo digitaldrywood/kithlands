@@ -473,6 +473,50 @@ func TestLootWaitsForPickupToRoute(t *testing.T) {
 	}
 }
 
+func TestBossRoomLoot(t *testing.T) {
+	for _, tc := range []struct{ boss, door, exit string }{
+		{"vault_belfry", "vault_seal", "vault_return"},
+		{"vault_hound", "amber_arch", "amber_return"},
+	} {
+		t.Run(tc.boss, func(t *testing.T) {
+			f := fresh(t)
+			door, exit := f.place(tc.door), f.place(tc.exit)
+			label := func(s fieldSite) string {
+				opt, ok := f.siteAction(s)
+				if !ok {
+					t.Fatal("missing action", s.ID)
+				}
+				return opt.Label
+			}
+			f.questItem("bells", 2)
+			f.questItem("amber:opened", 1)
+			e := f.foe(tc.boss)
+			at := e.point
+			f.drop(lootPile{point: door.point, Gold: 2})
+			if label(exit) != exit.Name || !strings.Contains(label(door), "Lv 7 boss") {
+				t.Fatal("other room affected exit", label(exit), label(door))
+			}
+			f.warp(at)
+			f.hit(e, 0, e.HP+100, "attack")
+			id := e.LootID
+			f.takeLoot(id + ":gold")
+			f = reloadOrders(t, f)
+			if label(exit) != "Exit · Loot remains" || !strings.HasPrefix(label(door), "Loot inside · Boss in ") {
+				t.Fatal("lost partial loot warning", label(exit), label(door))
+			}
+			f.questSite(exit)
+			f.questSite(door)
+			if !strings.Contains(f.Progress.Message, "returns in") {
+				t.Fatal("announced defeated boss", f.Progress.Message)
+			}
+			f.warp(at)
+			if len(f.takeLoot(id+":all")) == 0 || label(exit) != exit.Name || !strings.HasPrefix(label(door), "Enter · Boss in ") {
+				t.Fatal("stale warning", label(exit), label(door))
+			}
+		})
+	}
+}
+
 func TestLootDoesNotFollowRespawn(t *testing.T) {
 	f := fresh(t)
 	bat := f.foe("mill_bat")

@@ -1242,6 +1242,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				}
 			case active && q.Event == "kill:warden_hound" && f.Marks["amber:opened"] > 0:
 				dest = f.place("amber_arch")
+				action, _ := f.siteAction(dest)
+				row.Objective = action.Label
 			case active && f.revisiting(q) && q.To == "amber_gate":
 				dest = f.nextInspection(q)
 				row.Objective = q.Revisit.Verb + " " + dest.Name
@@ -1279,7 +1281,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				row.Objective = "Ring " + dest.Name
 				row.Description = path + "\n" + row.Description
 			} else if dest.ID == "vault_seal" {
-				row.Objective = f.belfryPrompt()
+				action, _ := f.siteAction(dest)
+				row.Objective = action.Label
 			}
 		}
 		if active && !court && (!inside || f.anchor().X <= 285) {
@@ -1516,6 +1519,9 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 			} else {
 				f.warp(point{291, 0})
 				f.Progress.Message = "The Belfry Queen stirs."
+				if wait := f.patrolReturn(f.reprise.Boss); wait != "" {
+					f.Progress.Message = wait
+				}
 			}
 		}
 	default:

@@ -71,13 +71,6 @@ func (f *fieldSession) validBells(s *expedition) bool {
 	return r == nil || (r.Route >= 0 && r.Route < len(f.reprise.Routes) && r.Verse >= 0 && r.Verse < len(f.reprise.Verses) && r.Riddle >= 0 && r.Riddle < len(f.reprise.Riddles) && (!r.Tuned || r.Found[r.Verse]) && (!r.Ready || r.Tuned))
 }
 
-func (f *fieldSession) belfryPrompt() string {
-	if boss := f.foe(f.reprise.Boss); boss != nil {
-		return fmt.Sprintf("Enter belfry · Lv %d boss", boss.Level)
-	}
-	return "Enter the belfry"
-}
-
 func (f *fieldSession) bellLessons() string {
 	boss := f.foe(f.reprise.Boss)
 	if boss == nil {

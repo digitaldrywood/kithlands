@@ -101,6 +101,29 @@ func (f *fieldSession) ferryLead(required string) fieldOption {
 	return fieldOption{}
 }
 
+func (f *fieldSession) roomLoot(exit fieldSite) bool {
+	for _, pile := range f.Drops {
+		if (pile.Gold > 0 || len(pile.Items) > 0) && exit.dist(pile.point) <= lootSight && f.mesh.clear(exit.point, pile.point) {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) bossDoor(id, room, exit string) string {
+	if boss := f.foe(id); boss != nil {
+		return fmt.Sprintf("Enter %s · Lv %d boss", room, boss.Level)
+	}
+	action := "Enter"
+	if f.roomLoot(f.place(exit)) {
+		action = "Loot inside"
+	}
+	if _, wait := f.patrolDelay(id); wait > 0 {
+		return fmt.Sprintf("%s · Boss in %ds", action, int(math.Ceil(wait)))
+	}
+	return action + " · " + room
+}
+
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "ceremony" {
 		_, ready := f.readyCeremony(site)
@@ -116,10 +139,16 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		lead := f.ferryLead(site.Requires)
 		return option{ID: site.ID, Label: "Ferry closed · Ask " + lead.Label}, lead.ID != ""
 	}
+	if (site.ID == "vault_return" || site.ID == "amber_return") && f.roomLoot(site) {
+		return option{ID: site.ID, Label: "Exit · Loot remains"}, true
+	}
+	if site.ID == "amber_arch" && f.Marks["amber:opened"] > 0 {
+		return option{ID: site.ID, Label: f.bossDoor("vault_"+f.court.Throne.ID, "den", "amber_return")}, true
+	}
 	if site.ID == "vault_seal" {
 		label := fmt.Sprintf("Locked · %d/2 bells", f.Marks["bells"])
 		if f.Marks["bells"] >= 2 {
-			label = f.belfryPrompt()
+			label = f.bossDoor(f.reprise.Boss, "belfry", "vault_return")
 		}
 		return option{ID: site.ID, Label: label}, true
 	}
