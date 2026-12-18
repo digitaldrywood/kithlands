@@ -238,7 +238,10 @@ func _companion(m: Dictionary, index: int) -> void:
 			j == int(m.tactic.mode) and m.tactic.get("switch", "preset") == "preset"
 		)
 		b.tooltip_text = plans[j].detail
-	_label(m.tactic.detail, Rect2(0, 540 if tall else 411, width, 55 if tall else 41), 17)
+	var detail: String = m.tactic.detail
+	if int(m.tactic.mode) == 0:
+		detail = "Manual keeps basic attacks and heals. Take lead to use class skills."
+	_label(detail, Rect2(0, 540 if tall else 411, width, 55 if tall else 41), 17)
 
 
 func _switch(id: String, mode: String) -> void:
@@ -251,7 +254,7 @@ func _party_switch(id: String, mode: String) -> void:
 
 func _party_profiles(m: Dictionary, party: Array) -> void:
 	var y := 402 if tall else 354
-	_label("Whole party   ·   Keep each hero’s settings", Rect2(0, y, page.size.x, 35), 18)
+	_label("Auto for all lets companions use class skills.", Rect2(0, y, page.size.x, 35), 18)
 	var modes := ["auto", "normal", "boss"]
 	for i in modes.size():
 		var mode: String = modes[i]
@@ -287,7 +290,7 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		)
 		_label(swap + " to switch mid-fight. Saved orders resume.", Rect2(0, y + 101, w, 25), 16)
 		_label(
-			"Auto picks Boss for bosses and some elites, Normal otherwise.",
+			"Auto uses Boss for bosses and some elites, Normal otherwise.",
 			Rect2(0, y + 127, w, 25),
 			16
 		)

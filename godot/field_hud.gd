@@ -254,7 +254,7 @@ func _ready() -> void:
 	_button(route, route.follow.bind(self))
 	_button(fold, _fold)
 	_button(party_tip, party_help.emit)
-	party_tip.accessibility_name = "Open party orders to set automatic profiles"
+	party_tip.accessibility_name = "Open party orders to let allies use class skills automatically"
 	sheet.add_child(steps)
 	steps.manual.connect(
 		func():
@@ -1049,7 +1049,7 @@ func _party_lesson() -> void:
 		how = "F1–F%d   ·   Switch heroes mid-fight" % info.party.size()
 	_text(row, how, 15, LIGHT)
 	row.position.y += 24
-	_text(row, "Auto picks Normal or Boss.", 15, Color("9edebe"))
+	_text(row, "Auto lets allies use class skills.", 15, Color("9edebe"))
 	row.position.y += 26
 	_text(row, "Open party orders   ›" if touch else "Party orders   ·   T   ›", 16, GOLD)
 

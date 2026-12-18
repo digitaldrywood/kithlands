@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Companion skills
+
+The [field tip](proofs/expedition-onboard-CwrSSmI1/start.webp) explains what Auto does. Press T for [party orders](proofs/expedition-onboard-CwrSSmI1/step2.webp). A healer on [Manual](proofs/expedition-onboard-CwrSSmI1/step4.webp) still gives basic heals. Select the healer and choose Enable Auto to let them use class skills while you keep leading.
+
+The headless party_lesson_test.gd passed. In an isolated 1087×843 Chrome session, enabling Auto for Mira left [Rook on Manual and Alden in control](proofs/expedition-onboard-CwrSSmI1/step6.webp). No combat rules or save changes.
+
 ## December 17 · Auto orders after recruitment
 
 A party of two or more with every hero on Auto gives an unconfigured arrival that role’s own Normal and Boss settings. This applies when a recruit joins, a reserve replaces a party member or a class change reorganizes the team. An explicit Manual preset counts as a saved choice. Mixed parties keep their existing behavior.
