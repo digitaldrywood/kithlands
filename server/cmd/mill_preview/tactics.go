@@ -275,8 +275,7 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill,
 				continue
 			}
 			guarded := f.guarded(j) && f.shieldCoversImpact(e)
-			hits := f.simultaneousDamage(j, e.Remaining, nil)
-			if f.predictedDamage(j, e.Remaining, hits) >= f.Progress.HP[j] {
+			if f.lethalImpact(j, e.Remaining) {
 				priority = max(priority, lethal)
 				remaining := f.simultaneousDamage(j, e.Remaining, e)
 				if f.predictedDamage(j, e.Remaining, remaining) < f.Progress.HP[j] {

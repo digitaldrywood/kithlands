@@ -990,6 +990,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Distinguish heroes with the same name in combat and control prompts](EXPEDITION_PROGRESS.md#december-18--two-heroes-with-one-name)
 - [x] [Finish both pledge routes and check every founder and recruit combination](EXPEDITION_PROGRESS.md#december-18--two-complete-journeys-through-black-flood)
 - [x] [Keep the second ground warning legible under spent Wildfire](EXPEDITION_PROGRESS.md#december-18--clearing-the-second-circle)
+- [x] [Keep the party warning when a guarded hit can still kill](EXPEDITION_PROGRESS.md#december-18--lethal-hits-through-shields)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

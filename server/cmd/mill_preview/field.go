@@ -829,7 +829,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if e.ID == f.Target && liveBlast(&e) && !e.Returning {
 			var names []string
 			for j := range f.Progress.Size {
-				if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) && !(f.guarded(j) && f.shieldCoversImpact(&e)) {
+				guarded := f.guarded(j) && f.shieldCoversImpact(&e)
+				if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) && (!guarded || f.lethalImpact(j, e.Remaining)) {
 					e.ExposedSlots |= 1 << j
 					label := f.Company[j].Name
 					for other := range f.Progress.Size {

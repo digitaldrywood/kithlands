@@ -42,6 +42,11 @@ func (f *fieldSession) predictedDamage(j int, at float64, hits impactDamage) int
 	return hits.total
 }
 
+func (f *fieldSession) lethalImpact(j int, at float64) bool {
+	hits := f.simultaneousDamage(j, at, nil)
+	return f.predictedDamage(j, at, hits) >= f.Progress.HP[j]
+}
+
 func (f *fieldSession) forecast(frame *fieldFrame) {
 	for i := range f.Foes {
 		e := &f.Foes[i]
@@ -53,8 +58,7 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 			if (m.Impact == 0 || e.Remaining < m.Impact) && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 				m.Impact = e.Remaining
 				m.ImpactGuarded = f.guarded(j) && f.shieldCoversImpact(e)
-				hits := f.simultaneousDamage(j, e.Remaining, nil)
-				m.ImpactLethal = f.predictedDamage(j, e.Remaining, hits) >= f.Progress.HP[j]
+				m.ImpactLethal = f.lethalImpact(j, e.Remaining)
 			}
 		}
 	}

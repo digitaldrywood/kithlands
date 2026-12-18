@@ -81,3 +81,49 @@ func TestCounterHint(t *testing.T) {
 	e.endWindup()
 	check("")
 }
+
+func TestExposedThroughGuard(t *testing.T) {
+	f, e := profileParty(t)
+	f.Members[striker].X += 5
+	f.Members[healer].X += 5
+	f.Shield = 2
+	f.markCast(e, "Sweep", 1.5, 1, f.Members[tank])
+	hit := f.incomingDamage(e, tank, f.announcedPower(e), true, true)
+	f.Progress.HP[tank] = hit
+	check := func(lethal bool, wantCounter string) {
+		t.Helper()
+		frame := f.frame(false)
+		m, target := frame.Party[tank], frame.Enemies[0]
+		if !m.ImpactGuarded || m.ImpactLethal != lethal {
+			t.Fatalf("guarded %t, lethal %t, want guarded with lethal %t", m.ImpactGuarded, m.ImpactLethal, lethal)
+		}
+		if lethal {
+			if target.ExposedSlots != 1<<tank || target.Exposed != f.Company[tank].Name {
+				t.Fatalf("missing guarded lethal warning: %b %q", target.ExposedSlots, target.Exposed)
+			}
+		} else if target.ExposedSlots != 0 || target.Exposed != "" {
+			t.Fatalf("unnecessary warning: %b %q", target.ExposedSlots, target.Exposed)
+		}
+		var counter string
+		for _, skill := range frame.Skills {
+			if skill.Counter {
+				counter += skill.ID
+			}
+		}
+		if counter != wantCounter {
+			t.Fatalf("counter %q, want %q", counter, wantCounter)
+		}
+	}
+	check(true, "interrupt")
+	f.Cooldowns["interrupt"] = 3
+	check(true, "")
+	f.Progress.HP[tank]++
+	check(false, "")
+	second := &f.Foes[1]
+	second.Chasing = true
+	f.markCast(second, "Burst", e.Remaining, 1, f.Members[tank])
+	f.Progress.HP[tank] = hit + f.incomingDamage(second, tank, f.announcedPower(second), true, true)
+	check(true, "")
+	second.Remaining -= combatStep
+	check(false, "")
+}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Lethal hits through shields
+
+The portrait, interrupt logic and target warning now use the same damage forecast. TestExposedThroughGuard reproduced a missing name before the fix. It checks exact remaining HP, one HP above it, a pair of simultaneous hits, the same hits separated by a combat step and interrupt cooldown. The targeted exposure, counter, shield, lethal damage and interrupt tests passed, as did make balance-sim.
+
 ## December 18 · Clearing the second circle
 
 Compare [the previous overlap](proofs/expedition-party-4eLYwp/6.webp) with [desktop](proofs/expedition-embers-DAtDMa/DAtDMa.webp) and [the reduced-motion touch layout](proofs/expedition-embers-DAtDMa/46SOwF.webp) at 1.6 seconds. Spent embers fade inside the same caster’s next attack. The foreground wall still hides part of the lower arc. Both headless browser runs used keyboard handoffs and reached victory. Godot headless field_rupture_test.gd and field_heritage_test.gd passed. Native rendering remains unchecked for this change.
