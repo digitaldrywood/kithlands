@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 			if member.hero_id == selected and not profiles.hero and member.tactic.has("normal"):
 				# Save returns asynchronously and may leave the active mode unchanged.
 				for slot in ["normal", "boss"]:
-					key += profiles.summary(member.role, member.tactic[slot])
+					key += profiles.summary(member.role, member.tactic[slot]) + str(member.tactic[slot].evade)
 		if key != signature:
 			signature = key
 			refresh()
@@ -280,7 +280,8 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		card.tooltip_text = "Edit " + slot.capitalize()
 		var top := Rect2(rect.position, Vector2(rect.size.x, 23))
 		var bottom := Rect2(rect.position + Vector2(0, 22), Vector2(rect.size.x, 21))
-		_label(card.tooltip_text, top, 16)
+		var dodge := "Dodge on" if m.tactic[slot].evade else "Dodge off"
+		_label(card.tooltip_text + "   ·   " + dodge, top, 16)
 		var detail := _label(profiles.summary(m.role, m.tactic[slot]), bottom, 13 if tall else 15)
 		detail.add_theme_color_override("font_color", Color("c1dcea"))
 	var reason: String = m.tactic.get("reason", "")

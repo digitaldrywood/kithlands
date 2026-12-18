@@ -108,6 +108,52 @@ func TestTacticsIntercept(t *testing.T) {
 	}
 }
 
+func TestNormalProfileRockfall(t *testing.T) {
+	for _, mode := range []string{"auto", "hold", "disabled"} {
+		t.Run(mode, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.command(fieldOrder{Hero: f.Lineup[tank], Mode: "party_profiles", Switch: "auto"})
+			for i := range f.Progress.Size {
+				if p, ok := f.activeProfile(i); !ok || !p.Evade {
+					t.Fatal("expected normal dodge", i, p)
+				}
+			}
+			e := f.foe("slate")
+			f.warp(e.point.add(point{X: 4.8}))
+			for i := range f.Progress.Size {
+				f.Members[i] = f.anchor()
+			}
+			start := f.anchor()
+			switch mode {
+			case "hold":
+				f.command(fieldOrder{Hero: f.Lineup[striker], Mode: "hold"})
+			case "disabled":
+				p := f.profilePair(striker).Normal
+				p.Evade = false
+				setProfile(t, f, striker, "normal", p)
+			}
+			e.Chasing = true
+			f.Target = e.ID
+			f.markCast(e, f.rules.Foes[e.Kind].Cast, 1.5, 2.35, start)
+			for range 28 {
+				f.move(.05)
+			}
+			if f.anchor() != start || f.insideImpact(healer, start, e.Radius) || f.insideImpact(striker, start, e.Radius) != (mode != "auto") {
+				t.Fatal("incorrect dodge", mode, start, f.Members)
+			}
+			e.endWindup()
+			e.Chasing = false
+			f.Target = ""
+			for range 40 {
+				f.move(.05)
+			}
+			if f.Members[healer].dist(start) > 2.35 || f.Members[striker].dist(start) > 2.35 {
+				t.Fatal("did not return to formation", start, f.Members)
+			}
+		})
+	}
+}
+
 func TestTacticsHoldAndDodge(t *testing.T) {
 	f := marchingTrio(t)
 	e := &f.Foes[0]

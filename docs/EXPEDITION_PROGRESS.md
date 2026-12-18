@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Dodging Rockfall
+
+New Normal profiles now enable blast avoidance for all three roles. Existing saves keep their settings. In Party Orders, select the hero, choose Edit Normal, toggle Dodge blasts and save. The profile card reports [the old setting](proofs/expedition-rockfall-mUkSfX9i/orders2.webp) and [the change](proofs/expedition-rockfall-mUkSfX9i/orders4.webp).
+
+In a separate browser replay with the new defaults, [Rockfall threatened both heroes](proofs/expedition-rockfall-mUkSfX9i/dodge1.webp). [Rook cleared the circle](proofs/expedition-rockfall-mUkSfX9i/dodge2.webp) with 1.17 seconds left. [Alden lost 19 HP and Rook stayed at 43](proofs/expedition-rockfall-mUkSfX9i/dodge3.webp). [Only Enter moved Alden into melee](proofs/expedition-rockfall-mUkSfX9i/dodge4.webp). TestNormalProfileRockfall checks the leader, held positions, disabled dodging and regrouping. Targeted profile, tactics and threat tests, make validate-data and make balance-sim passed. Native visual review remains open.
+
 ## December 17 · Return fire at Slate pass
 
 At five metres a Copper Thief could kill Alden while Rook waited for a melee opener. A basic projectile that damages a surviving tank outside melee reach now generates threat for that tank against the attacker. The usual projected threat limit still controls companion attacks. No change to damage or pursuit.
