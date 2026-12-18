@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Explain each pledge mistake and preserve recovery history](EXPEDITION_PROGRESS.md#december-17--pledge-consequences) across all nine origins. Verify Alden’s cistern repair, bell and return to camp.
 - [x] [Keep town projects tracked through arrival](EXPEDITION_PROGRESS.md#december-17--town-hall-routes) and let F open the assignment while retaining ordinary conversation.
 - [x] [Compare guardian rewards](EXPEDITION_PROGRESS.md#december-17--guardian-rewards) before choosing rescue or combat in all nine origin stories.
 - [x] [Record discoveries and choices in the active story journal](EXPEDITION_PROGRESS.md#december-17--story-so-far) across all nine origins. Connect the cut rope to the floodgate, tower signals and rescue in Alden’s story.

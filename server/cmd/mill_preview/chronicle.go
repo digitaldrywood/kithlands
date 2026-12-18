@@ -229,11 +229,24 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 				}
 			}
 		}
+		if i == sentinel {
+			notes = f.appendPledgeNotes(notes, d)
+		}
 	}
-	if route := f.vow(d); route != nil && step >= restoration {
+	return notes
+}
+
+func (f *fieldSession) appendPledgeNotes(notes []storyNote, d storyDef) []storyNote {
+	if route := f.vow(d); route != nil {
 		for i, stop := range route.Stops {
 			if i < f.Marks["evidence:"+d.ID] {
 				notes = append(notes, storyNote{stop.Action, stop.Note})
+			}
+		}
+		if mark := f.Marks["repair:"+d.ID]; mark > 0 {
+			notes = append(notes, route.setback(mark))
+			if f.Marks["kept:"+d.ID] > 0 {
+				notes = append(notes, storyNote{route.Repair.Action, route.Repair.Note})
 			}
 		}
 		if f.Marks["kept:"+d.ID] > 0 {

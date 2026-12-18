@@ -18,7 +18,7 @@ type vowRoute struct {
 	Title, Trade, Gift string
 	Stops              []vowStop
 	Question           string
-	Options            []string
+	Options, Setbacks  []string
 	Correct            int
 	Repair             vowStop
 	Outcome            string
@@ -50,6 +50,14 @@ func (f *fieldSession) checkVows(d storyDef) error {
 	for _, v := range d.Chronicle.Vows {
 		if len(v.Stops) == 0 || v.Title == "" || v.Question == "" || v.Outcome == "" || len(v.Options) != 3 || slices.Contains(v.Options, "") || v.Correct < 0 || v.Correct >= len(v.Options) || f.material(v.Gift).ID == "" || !slices.Contains(f.economy.Professions, v.Trade) {
 			return fmt.Errorf("invalid pledge route for %s", d.ID)
+		}
+		if len(v.Setbacks) != len(v.Options) {
+			return fmt.Errorf("missing pledge consequences for %s", d.ID)
+		}
+		for i, result := range v.Setbacks {
+			if (strings.TrimSpace(result) == "") != (i == v.Correct) {
+				return fmt.Errorf("invalid pledge consequence for %s option %d", d.ID, i)
+			}
 		}
 		for _, s := range append(slices.Clone(v.Stops), v.Repair) {
 			if !slices.Contains([]int{0, 2, 4, fieldwork}, s.Site) || s.Note == "" || s.Action == "" {
@@ -85,6 +93,17 @@ func (f *fieldSession) vowTarget(d storyDef) (vowStop, bool) {
 	}
 	return vowStop{Site: councilVisit, Action: "Report to " + d.Chronicle.Speaker}, true
 }
+
+const firstRepairChoice = 2
+
+func (v *vowRoute) setback(mark int) storyNote {
+	i := mark - firstRepairChoice
+	if i < 0 || i >= len(v.Setbacks) || i == v.Correct {
+		return storyNote{"Second chance", "The first attempt went wrong."}
+	}
+	return storyNote{v.Options[i], v.Setbacks[i]}
+}
+
 func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	v := f.vow(d)
 	if v == nil {
@@ -115,7 +134,7 @@ func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 		c.Description = v.Stops[n-1].Note
 	}
 	if f.Marks["repair:"+d.ID] > 0 {
-		c.Description = "The first attempt went wrong. " + v.Repair.Action + " to keep your word."
+		c.Description = v.setback(f.Marks["repair:"+d.ID]).Text
 		c.Progress = "Second chance"
 		c.PathReward = fmt.Sprintf("%s ×1  ·  %s practice", gift, v.Trade)
 	}
@@ -164,8 +183,8 @@ func (f *fieldSession) vowCard(d storyDef) *councilCard {
 		c.Reward = fmt.Sprintf("%s ×%d", f.material(v.Gift).Name, f.Marks["kept:"+d.ID])
 	case f.Marks["repair:"+d.ID] > 0:
 		c.Solved = true
-		c.Reward = "A second chance"
-		c.Response = "That went wrong. " + v.Repair.Action + " and we can still keep our word."
+		c.Reward = ""
+		c.Response = fmt.Sprintf("%s %s.\nAfter repair   %s ×1", v.setback(f.Marks["repair:"+d.ID]).Text, v.Repair.Action, f.material(v.Gift).Name)
 	default:
 		for i, label := range v.Options {
 			c.Replies = append(c.Replies, answer{ID: "vow:" + d.ID + ":" + strconv.Itoa(i), Label: label})
@@ -187,7 +206,7 @@ func (f *fieldSession) vowReply(c *councilCard, action string) {
 		if i == v.Correct {
 			f.keepVow(d, 2)
 		} else {
-			f.questItem("repair:"+d.ID, 1)
+			f.questItem("repair:"+d.ID, firstRepairChoice+i)
 			f.Progress.Message = v.Repair.Action
 		}
 		return

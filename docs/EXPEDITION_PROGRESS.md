@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Pledge consequences
+
+Both wrong answers on each of the 18 pledge routes now have their own consequence. The repair mark records the answer. Older saves with a pending repair retain the objective without guessing what the player chose. The journal records the mistake, the repair and the outcome between the guardian and the return to the main story.
+
+I used campaign movement and local interactions between headless browser sessions on a separate Alden save. I traced the pipe, collected Elin’s clue and chose the red key at [Ada’s hearing](proofs/expedition-cistern-QAwOrdZM/key1.webp). [The drain opened](proofs/expedition-cistern-QAwOrdZM/key2.webp) and [the journal](proofs/expedition-cistern-QAwOrdZM/key3.webp) sent me to prime the cistern. After reloading I [earned the wedge and two Blacksmithing points](proofs/expedition-cistern-QAwOrdZM/pump1.webp). [The repair](proofs/expedition-cistern-QAwOrdZM/pump3.webp) stayed in the journal. [Ringing the bell](proofs/expedition-cistern-QAwOrdZM/bell1.webp) revealed who cut the rope and became [the newest entry](proofs/expedition-cistern-QAwOrdZM/bell3.webp). The [turn-in preview](proofs/expedition-cistern-QAwOrdZM/cart1.webp) matched [the actual payout at camp](proofs/expedition-cistern-QAwOrdZM/cart2.webp) of 12 XP, 10 gold and a rare ring. The next prompt offered recruitment.
+
+Targeted pledge, journal and chronicle tests passed, including save reload and all 36 mistakes. Data validation and the balance simulation passed. Native visuals remain unchecked.
+
 ## December 17 · Town hall routes
 
 The original full suite failed TestTownProjects in all nine homelands. The tracker assumed the last waypoint was under the host’s feet. It now recognizes the conversation stop as well. When the project is tracked and the resident would otherwise be the default interaction, F opens the assignment. The town project, story host spacing and detour host tests passed across all nine origins.

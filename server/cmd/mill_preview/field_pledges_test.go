@@ -86,6 +86,45 @@ func TestPledgeRecovery(t *testing.T) {
 	}
 }
 
+func TestPledgeConsequences(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			f.Chapters[d.ID] = restoration
+			f.warp(f.place(d.stepID(councilVisit)).point)
+			for branch, v := range d.Chronicle.Vows {
+				for i, answer := range v.Options {
+					if i == v.Correct {
+						continue
+					}
+					f.Marks = map[string]int{"vow:" + d.ID: branch + 1, "evidence:" + d.ID: len(v.Stops)}
+					card := f.vowCard(d)
+					f.vowReply(card, "reply:"+card.Replies[i].ID)
+					story := f.frame(false).Story
+					last := story.Notes[len(story.Notes)-1]
+					reply := f.vowCard(d)
+					if reply.Reward != "" || !strings.Contains(reply.Response, f.material(v.Gift).Name+" ×1") {
+						t.Fatal("repair reward must be pending", reply)
+					}
+					if last.Title != answer || last.Text != v.Setbacks[i] || story.Description != last.Text || !strings.Contains(reply.Response, last.Text) {
+						t.Fatal("lost answer consequence", branch, answer, last)
+					}
+					f.vowVisit(d, d.stepID(v.Repair.Site))
+					notes := f.storyNotes(d, homecoming)
+					end := notes[len(notes)-4:]
+					if end[0] != last || end[1].Text != v.Repair.Note || end[2].Text != v.Outcome || end[3].Text != d.Steps[restoration][2] {
+						t.Fatal("out of order pledge history", end)
+					}
+				}
+				if v.setback(1).Title != "Second chance" {
+					t.Fatal("inferred an answer from an older save")
+				}
+			}
+		})
+	}
+}
+
 func TestPledgeReload(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")
@@ -119,7 +158,7 @@ func TestPledgeReload(t *testing.T) {
 	use(t, f, d.stepID(councilVisit))
 	pulse(f, fieldCommand{Action: "reply:vow:alden:0"})
 	reload()
-	if f.frame(false).Story.Objective != v.Repair.Action {
+	if story := f.frame(false).Story; story.Objective != v.Repair.Action || story.Description != v.Setbacks[0] {
 		t.Fatal("lost repair")
 	}
 	use(t, f, d.stepID(v.Repair.Site))

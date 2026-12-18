@@ -28,7 +28,12 @@
         "action": "Prime the emptied cistern",
         "note": "A wet cuff and a dozen buckets later, the pump catches again."
       },
-      "outcome": "Elin sends the first bucket to a house with no one strong enough to carry it."
+      "outcome": "Elin sends the first bucket to a house with no one strong enough to carry it.",
+      "setbacks": [
+        "The red key opens the wash drain. Elin’s bucket hits the dry bottom.",
+        "",
+        "A full turn sends the water back to the river. The kitchen taps cough air."
+      ]
     },
     {
       "title": "A way upriver",
@@ -53,7 +58,12 @@
         "action": "Borrow Elin’s hand net",
         "note": "You scoop the stranded fry into a pail and carry it to the gravel."
       },
-      "outcome": "Ada calls you back to see the first striped fry sheltering in the shallows."
+      "outcome": "Ada calls you back to see the first striped fry sheltering in the shallows.",
+      "setbacks": [
+        "The current sweeps the fry past the gravel and strands them on the mill steps.",
+        "The wheel flings the fry onto the bank. Elin runs for her net.",
+        ""
+      ]
     }
   ],
   "rook": [
@@ -85,7 +95,12 @@
         "action": "Split a fresh bloom",
         "note": "Six new pairs settle around the jars, each taking a turn at the bellows."
       },
-      "outcome": "Every child leaves with a living ember and a partner to keep it warm."
+      "outcome": "Every child leaves with a living ember and a partner to keep it warm.",
+      "setbacks": [
+        "",
+        "A third pair of hands closes around each jar. The coals crumble to ash.",
+        "Six children have warm hands. Six more wait outside with empty mittens."
+      ]
     },
     {
       "title": "The keeper’s vigil",
@@ -110,7 +125,12 @@
         "action": "Repack the ember jar",
         "note": "Seta fits the cracked seed inside a second shell. It takes a breath."
       },
-      "outcome": "Seta sets a second stool beside the kiln. There is room now for an apprentice."
+      "outcome": "Seta sets a second stool beside the kiln. There is room now for an apprentice.",
+      "setbacks": [
+        "The black crust flakes away. The seed inside splits in the cold.",
+        "A crack runs across the seed as soon as the white core touches it.",
+        ""
+      ]
     }
   ],
   "mira": [
@@ -142,7 +162,12 @@
         "action": "Move the tangled seedlings",
         "note": "You lift the roots by moonlight and give each dream a row of its own."
       },
-      "outcome": "From the bridge, the flower beds spell out the names of three missing gardeners."
+      "outcome": "From the bridge, the flower beds spell out the names of three missing gardeners.",
+      "setbacks": [
+        "The last flower takes root first. Its runners knot around the white shoots.",
+        "",
+        "The green shoots wind around the unopened white petals."
+      ]
     },
     {
       "title": "A chorus downstream",
@@ -172,7 +197,12 @@
         "action": "Ask the gardener to sing",
         "note": "The gardener hums the long note until the crew find their pitch."
       },
-      "outcome": "The boat crews sing the names across the water. A shy voice on shore answers each one."
+      "outcome": "The boat crews sing the names across the water. A shy voice on shore answers each one.",
+      "setbacks": [
+        "",
+        "Water rises on the first beat and falls on the next. The oars knock together.",
+        "The first two beats lift the boat against its mooring. A rower drops her oar."
+      ]
     }
   ],
   "brin": [
@@ -204,7 +234,12 @@
         "action": "File away the false stamp",
         "note": "You turn the chain over and copy the little broken wheel exactly."
       },
-      "outcome": "Ulla runs her thumb over the chipped spoke. “That was my father’s stamp.”"
+      "outcome": "Ulla runs her thumb over the chipped spoke. “That was my father’s stamp.”",
+      "setbacks": [
+        "The foreman sees his own pick under the missing worker’s name.",
+        "The cartwright’s daughter runs a finger around the wheel. “Where’s the broken spoke?”",
+        ""
+      ]
     },
     {
       "title": "The second way out",
@@ -234,7 +269,12 @@
         "action": "Brace the weakened wall",
         "note": "You shore up the rock and drive new pins above the clear gallery."
       },
-      "outcome": "The evening shift climb out by the new ladder, carrying four empty lunch boxes."
+      "outcome": "The evening shift climb out by the new ladder, carrying four empty lunch boxes.",
+      "setbacks": [
+        "The first pin comes out dripping. Water seeps through the west wall.",
+        "",
+        "The lift drops a handspan as the drill bites into its support."
+      ]
     }
   ],
   "kest": [
@@ -266,7 +306,12 @@
         "action": "Cut fresh marker ribbons",
         "note": "The youngest scout turns the torn ribbon east and calls the others back."
       },
-      "outcome": "White ribbons lift in the dawn wind. The first scout home is also the smallest."
+      "outcome": "White ribbons lift in the dawn wind. The first scout home is also the smallest.",
+      "setbacks": [
+        "",
+        "A snare tears the ribbon in two. The scouts stop just short of the wire.",
+        "The ribbon catches in the roots. From above, the trail disappears."
+      ]
     },
     {
       "title": "Noses to the ground",
@@ -291,7 +336,12 @@
         "action": "Wash the false scent away",
         "note": "The hounds shake off the water and find the fern beneath the bracken."
       },
-      "outcome": "The hounds bound into the eyrie. Six sleepy scouts are still clinging to their collars."
+      "outcome": "The hounds bound into the eyrie. Six sleepy scouts are still clinging to their collars.",
+      "setbacks": [
+        "The hounds circle the washing line. Even the closest fern trail is gone.",
+        "",
+        "The hounds follow the poacher’s boot prints away from the scouts."
+      ]
     }
   ],
   "fenn": [
@@ -323,7 +373,12 @@
         "action": "Recast the chipped bases",
         "note": "Kes guides your hand along the pair of ridges. Each vial now reads the same."
       },
-      "outcome": "The apprentice closes both eyes and sorts the whole crate by touch."
+      "outcome": "The apprentice closes both eyes and sorts the whole crate by touch.",
+      "setbacks": [
+        "A deckhand reaches for a dose to fill his water cup. Kes catches his wrist.",
+        "The crew tips the first dose into the waste jar before Kes can stop them.",
+        ""
+      ]
     },
     {
       "title": "The colour of a cure",
@@ -353,7 +408,12 @@
         "action": "Rinse the trial bottles",
         "note": "A second infusion stains the glass violet all the way to the neck."
       },
-      "outcome": "A violet glint travels from hand to hand as the last ferry pushes off."
+      "outcome": "A violet glint travels from hand to hand as the last ferry pushes off.",
+      "setbacks": [
+        "",
+        "The kelp goes clear. A ferryman holds two identical bottles up to the sun.",
+        "Grey sediment coats the glass. The crew sends the batch back."
+      ]
     }
   ],
   "vara": [
@@ -385,7 +445,12 @@
         "action": "Recall the families",
         "note": "The court makes room for Siv. Her mother stands close enough to hold her hand."
       },
-      "outcome": "Siv finishes the reading. For once, the clerk waits for the families to speak."
+      "outcome": "Siv finishes the reading. For once, the clerk waits for the families to speak.",
+      "setbacks": [
+        "The clerk stands to read. Siv’s mother takes her daughter home.",
+        "",
+        "The scribe calls the roll. A small hand goes down in the front row and the families leave."
+      ]
     },
     {
       "title": "The indelible page",
@@ -415,7 +480,12 @@
         "action": "Lift the faulty impression",
         "note": "A warm cloth lifts the wax. This time the bird faces right on the page."
       },
-      "outcome": "The page enters the public archive. Even the king must now sign for a copy."
+      "outcome": "The page enters the public archive. Even the king must now sign for a copy.",
+      "setbacks": [
+        "The bird faces left on the page. The archivist slides it back.",
+        "The wings print above the seal. The circle where the bird belongs is empty.",
+        ""
+      ]
     }
   ],
   "oren": [
@@ -442,7 +512,12 @@
         "action": "Lift the stranded brood",
         "note": "You wade in up to the elbows. The last silver tail flicks free."
       },
-      "outcome": "A shoal of silver tails runs the green channel. Nim pulls the old nets ashore."
+      "outcome": "A shoal of silver tails runs the green channel. Nim pulls the old nets ashore.",
+      "setbacks": [
+        "",
+        "The red current pulls the silver tails against the grate.",
+        "The pool sits still. The brood crowds its edge, gasping at the surface."
+      ]
     },
     {
       "title": "The garden that drifts",
@@ -472,7 +547,12 @@
         "action": "Reweave the loose edge",
         "note": "Nim steadies the raft while you draw the flowers into the light."
       },
-      "outcome": "A hundred moths follow the garden home. Children count them from the bank."
+      "outcome": "A hundred moths follow the garden home. Children count them from the bank.",
+      "setbacks": [
+        "The canopy hides the reeds from the moon. The last moth flies past.",
+        "",
+        "The raft casts a solid shadow. The moths circle the bare rim instead."
+      ]
     }
   ],
   "sol": [
@@ -504,7 +584,12 @@
         "action": "Redistribute the spare lamps",
         "note": "Vos walks the quay with you until every open door carries two lights."
       },
-      "outcome": "Every boat finds a welcome. The last lamp goes out just as its crew fall asleep."
+      "outcome": "Every boat finds a welcome. The last lamp goes out just as its crew fall asleep.",
+      "setbacks": [
+        "A crew passes the dark doorway and heads back into the rain.",
+        "Seeing a single flame, the crew moves on. A dry bed stands empty.",
+        ""
+      ]
     },
     {
       "title": "A beacon above the fog",
@@ -534,7 +619,12 @@
         "action": "Reset the mirror",
         "note": "You shade the lantern once. Two sharp lights open a passage through the fog."
       },
-      "outcome": "Pairs of lights answer from the fog. The last one comes from Rua’s own boat."
+      "outcome": "Pairs of lights answer from the fog. The last one comes from Rua’s own boat.",
+      "setbacks": [
+        "",
+        "Four lights flash across the fog. The pilot drops anchor to wait for a clear signal.",
+        "Six lights scatter across the fog. The pilot turns away from the harbour."
+      ]
     }
   ]
 }
