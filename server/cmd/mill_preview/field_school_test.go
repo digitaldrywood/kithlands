@@ -132,6 +132,70 @@ func TestGatherReviewOnApproach(t *testing.T) {
 	}
 }
 
+func TestQuestTradeHandoff(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.openSchool()
+	f.Foes = nil
+	f.Gold = 100
+	switchTo := func(n int) { pulse(f, fieldCommand{Leader: &n}) }
+	row := func() journalEntry {
+		t.Helper()
+		for _, entry := range f.frame(false).Quests {
+			if entry.ID == "smith" {
+				return entry
+			}
+		}
+		t.Fatal("missing smith order")
+		return journalEntry{}
+	}
+	switchTo(1)
+	pulse(f, fieldCommand{Action: "trade:learn:Blacksmithing"})
+	switchTo(0)
+	f.warp(f.place("shaft").point)
+	if row().Helper != nil || !f.questAction("quest:accept:smith") {
+		t.Fatal("expected Linn's offer")
+	}
+	if q := row(); q.Action != "use:market" || q.Supply != "iron" || q.Helper == nil || q.Helper.Hero != "rook" || q.Helper.Trade != "Mining" {
+		t.Fatal("expected both market and miner", q)
+	}
+	hp := f.Progress.HP[1]
+	f.Progress.HP[1] = 0
+	if row().Helper != nil {
+		t.Fatal("suggested a fallen miner")
+	}
+	f.Progress.HP[1] = hp
+	f.warp(f.place("iron").point)
+	if !slices.ContainsFunc(f.frame(false).Nearby, func(o fieldOption) bool {
+		return o.ID == "iron" && o.Helper != nil && o.Helper.Hero == "rook"
+	}) {
+		t.Fatal("missing vein handoff")
+	}
+	switchTo(1)
+	if q := row(); q.Helper != nil || q.Action != "use:iron" || f.count("iron") != 0 || f.gathering != "" || f.Pinned != "smith" {
+		t.Fatal("expected manual mining", q)
+	}
+	use(t, f, "iron")
+	if f.count("iron") == 0 {
+		t.Fatal("no ore gathered")
+	}
+	f.setCount("iron", 2)
+	switchTo(0)
+	if q := row(); q.Helper == nil || q.Helper.Trade != "Blacksmithing" || q.Action != "use:shaft" {
+		t.Fatal("expected both commission and smith", q)
+	}
+	switchTo(1)
+	if q := row(); q.Recipe != "oreblade" || q.Helper != nil {
+		t.Fatal("missing forge directions", q)
+	}
+	f.warp(f.place("smith").point)
+	pulse(f, fieldCommand{Action: "make:oreblade"})
+	f.warp(f.place("shaft").point)
+	if q := row(); !q.Ready || q.Helper != nil || !f.questAction("quest:smith") || !f.done("smith") {
+		t.Fatal("could not finish Linn's order", q)
+	}
+}
+
 func TestPrimarySchoolHandoffAndGathering(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

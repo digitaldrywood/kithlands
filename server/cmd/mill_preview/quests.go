@@ -63,8 +63,9 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
-	Away           bool   `json:"away,omitempty"`
-	PatrolProgress string `json:"patrol_progress,omitempty"`
+	Helper         *tradeHelper `json:"trade_helper,omitempty"`
+	Away           bool         `json:"away,omitempty"`
+	PatrolProgress string       `json:"patrol_progress,omitempty"`
 
 	Recommended bool          `json:"recommended,omitempty"`
 	Recipe      string        `json:"recipe,omitempty"`
@@ -973,6 +974,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			if row.Recipe != "" {
 				f.describeCraftOrder(&row)
 			}
+		}
+		if active && !inside && !court && (row.Supply != "" || q.Commission > 0) && !f.needsInvestigation(q) && (q.Companion == "" || f.memoryActive(q)) {
+			row.Helper = f.questHelper(q, row.Supply)
 		}
 		if court {
 			switch {

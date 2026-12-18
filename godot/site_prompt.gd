@@ -5,6 +5,8 @@ static func describe(option: Dictionary, sites: Dictionary) -> String:
 	var site: Dictionary = sites.get(option.id, {})
 	if site.is_empty() or site.get("kind") == "detour":
 		return option.label
+	if option.get("trade_helper"):
+		return "Switch to %s\n%s · %s" % [option.trade_helper.name, site.name, option.missing_trade]
 	if option.get("missing_trade"):
 		return "Review %s\n%s" % [option.missing_trade, site.name]
 	if site.get("prop", "") == "npc":

@@ -241,12 +241,19 @@ type fieldEvent struct {
 	Kind        string  `json:"kind"`
 }
 
+type tradeHelper struct {
+	Hero  string `json:"hero"`
+	Name  string `json:"name"`
+	Trade string `json:"trade"`
+}
+
 type fieldOption struct {
-	Preview      string `json:"preview,omitempty"`
-	Mark         *point `json:"mark,omitempty"`
-	MissingTrade string `json:"missing_trade,omitempty"`
-	ID           string `json:"id"`
-	Label        string `json:"label"`
+	Helper       *tradeHelper `json:"trade_helper,omitempty"`
+	Preview      string       `json:"preview,omitempty"`
+	Mark         *point       `json:"mark,omitempty"`
+	MissingTrade string       `json:"missing_trade,omitempty"`
+	ID           string       `json:"id"`
+	Label        string       `json:"label"`
 }
 
 type fieldFrame struct {

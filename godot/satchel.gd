@@ -6,6 +6,7 @@ signal ordered(id: String)
 signal review_loot
 signal closed
 signal stable_requested
+signal trade_lead(hero_id: String)
 signal show_map
 signal locate_service(site_id: String)
 

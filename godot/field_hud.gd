@@ -3,6 +3,7 @@ const Frames := preload("res://field_panels.gd")
 
 signal ordered(id: String)
 signal select_member(index: int)
+signal trade_lead(hero_id: String)
 signal formation
 signal cycle_light
 signal cycle_zoom
@@ -396,7 +397,9 @@ func interact_first() -> void:
 
 func _interact_option(option: Dictionary) -> void:
 	var id: String = option.id
-	if option.get("missing_trade"):
+	if option.get("trade_helper"):
+		trade_lead.emit(option.trade_helper.hero)
+	elif option.get("missing_trade"):
 		craft.emit(option.missing_trade)
 	elif id in ["@mail", "@vault"]:
 		storage_requested.emit(2 if id == "@mail" else 3)

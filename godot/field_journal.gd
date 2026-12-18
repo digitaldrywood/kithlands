@@ -368,6 +368,9 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			book._action(e.action, e.label, not book.state.get("combat", false))
 			return
 		objective_action(book, e)
+		if e.get("trade_helper"):
+			var helper: Dictionary = e.trade_helper
+			book._chapter("trade_lead:" + helper.hero, "Switch to %s   ·   %s" % [helper.name, helper.trade])
 		_connections(book, e, lines)
 	if e.done:
 		return
@@ -543,6 +546,11 @@ static func current_bond(quests: Array, hero: String) -> Dictionary:
 
 
 static func open_chapter(book, command: String) -> bool:
+	if command.begins_with("trade_lead:"):
+		var helper: Dictionary = book.items.get(book.selection, {}).get("trade_helper", {})
+		if book.page == "quests" and helper and command == "trade_lead:" + helper.hero:
+			book.trade_lead.emit(helper.hero)
+		return true
 	if command.begins_with("view_bond:"):
 		var key := "quests/" + command.trim_prefix("view_bond:")
 		book.show_page("quests")

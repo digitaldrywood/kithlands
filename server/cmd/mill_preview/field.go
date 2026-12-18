@@ -830,7 +830,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				continue
 			}
 			if f.near(site) {
-				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label, MissingTrade: f.missingGatherTrade(site.ID)})
+				trade := f.missingGatherTrade(site.ID)
+				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label, MissingTrade: trade, Helper: f.tradeHelper(trade, nil)})
 			}
 		}
 	}

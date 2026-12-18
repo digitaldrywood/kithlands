@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · A sharper edge
+
+Alden can buy two iron ore and pay Linn for the work. With a trained companion in the party, the journal also offers a switch to the miner, then to a qualified smith once the supplies are ready. Nearby resource prompts offer the same choice of miner. The quest stays pinned and the player still needs to travel, gather and forge. Fallen heroes, reserves and heroes in combat are excluded.
+
+In an isolated level-four browser save, [Alden saw both choices](proofs/expedition-trade-H42GjN0Q/switch1.webp). Clicking Switch to Rook changed the objective to [mining at Starfall Quarry](proofs/expedition-trade-H42GjN0Q/switch2.webp). Pressing F [beside the vein](proofs/expedition-trade-H42GjN0Q/switch7.webp) yielded [one ore and a Mining point](proofs/expedition-trade-H42GjN0Q/switch8.webp). TestQuestTradeHandoff supplies the second ore and checks forging and hand-in. The focused school, gathering, crafting and headless journal tests passed. Native visual inspection remains open.
+
 ## December 17 · The next quest after a reload
 
 The save menu previously showed the first unfinished quest in the data file. At level four the adventure card suggested Warden Elin while the HUD sent Alden to Miner Linn. The server now picks the objective for both views. It accounts for pinned work, active stories, guide quests, rare hunts, town projects, turn-ins, level, campaign recommendations and expeditions. Hiding the HUD still leaves a useful reminder on the save card.

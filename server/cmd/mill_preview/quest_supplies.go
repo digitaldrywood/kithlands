@@ -324,6 +324,37 @@ func (f *fieldSession) fundingLead(row *journalEntry, budget craftFunding) field
 	return fieldSite{}
 }
 
+func (f *fieldSession) tradeHelper(trade string, recipe *fieldRecipe) *tradeHelper {
+	if trade == "" || f.Studies == nil || f.Progress.Size < 2 || f.hasProfession(trade) || f.inBattle() {
+		return nil
+	}
+	for i := range f.Progress.Size {
+		id := f.Lineup[i]
+		if i == f.Leader || f.Progress.HP[i] <= 0 || !f.school.grants(f.Studies[id].Primaries, trade, "") {
+			continue
+		}
+		if recipe != nil {
+			probe := *f
+			probe.Leader = i
+			if !probe.canMake(*recipe, recipe.Station) {
+				continue
+			}
+		}
+		return &tradeHelper{Hero: id, Name: f.Company[i].Name, Trade: trade}
+	}
+	return nil
+}
+
+func (f *fieldSession) questHelper(q questDef, supply string) *tradeHelper {
+	if node, ok := f.economy.Nodes[f.economy.valeSources[supply]]; ok && supply != "" && node.Item == supply {
+		return f.tradeHelper(node.Profession, nil)
+	}
+	if r, ok := f.commissionRecipe(q); ok && f.stocked(r) {
+		return f.tradeHelper(r.Profession, &r)
+	}
+	return nil
+}
+
 func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSite) fieldSite {
 	r, ok := f.questRecipe(q)
 	if !ok {

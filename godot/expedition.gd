@@ -156,6 +156,7 @@ func _ready() -> void:
 	hud.move_child(impacts, 0)
 	hud.ordered.connect(order)
 	hud.select_member.connect(_select_member)
+	hud.trade_lead.connect(_trade_lead)
 	hud.cycle_target.connect(func(): link.intent.target = "next")
 	hud.formation.connect(formation)
 	hud.craft.connect(bag.show_trade)
@@ -201,6 +202,7 @@ func _ready() -> void:
 	council.sheet.inspect_gear.connect(_inspect_reward)
 	council.visibility_changed.connect(_field_labels)
 	bag.ordered.connect(order)
+	bag.trade_lead.connect(_trade_lead)
 	bag.review_loot.connect(hud.review_loot)
 	bag.visibility_changed.connect(feedback.play_effect.bind("page"))
 	bag.visibility_changed.connect(func(): hud.set_bag_open(bag.visible))
@@ -347,6 +349,15 @@ func navigate(p: Vector2) -> void:
 	approaching = ""
 	atlas.waypoint = p
 	link.navigate(p)
+
+
+func _trade_lead(hero_id: String) -> void:
+	if state.get("combat"):
+		return
+	for i in state.party.size():
+		if state.party[i].hero_id == hero_id and i != int(state.leader):
+			_select_member(i)
+			return
 
 
 func _select_member(slot: int) -> void:
