@@ -222,6 +222,27 @@ func _run() -> void:
 	press(KEY_KP_ENTER)
 	check(not panel.visible, "keypad farewell")
 	card.erase("follow_up")
+	var report := card.duplicate(true)
+	report.solved = false
+	report.dismiss = "vow:kest:decline"
+	report.replies = [{"id":"vow:kest:0", "label":"Left"}, {"id":"vow:kest:1", "label":"Right"}]
+	actions.clear()
+	panel.refresh({"council":report})
+	panel.show_dialogue()
+	await process_frame
+	check(panel.confirm.disabled and "smaller reward" in panel.response.text, "Explain stakes before answering")
+	panel._choose(0)
+	press(KEY_2)
+	check(actions.is_empty() and "Confirm answer 2" in panel.confirm.text, "Revise a report before sending")
+	panel.handle_escape()
+	check(actions == PackedStringArray(["reply:vow:kest:decline"]), "Leave without reporting")
+	panel.show_dialogue()
+	press(KEY_ENTER)
+	press(KEY_1)
+	press(KEY_ENTER)
+	press(KEY_ENTER)
+	check(actions == PackedStringArray(["reply:vow:kest:decline", "reply:vow:kest:0"]), "Submit one reviewed answer")
+	panel.handle_escape()
 	var people := preload("res://region_residents.gd").new()
 	root.add_child(people)
 	people.populate("kest", [{"id":"host","kind":"story","prop":"npc","model":"Courier","x":2.,"z":0.}], [])

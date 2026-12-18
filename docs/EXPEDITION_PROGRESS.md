@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Review the evidence
+
+Players can [change their answer](proofs/expedition-repair-360RnY/step2.webp) before confirming. In two isolated 1087×843 browser runs, a full turn emptied the cistern and [opened the repair](proofs/expedition-repair-360RnY/step3.webp). A half turn [filled the kitchens](proofs/expedition-repair-360RnY/success.webp) and advanced Alden to the tower bell. Each run sent one answer. Headless Godot dialogue, notice and journal checks and TestPledge passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Before fighting the guardian
 
 Inspected the [decision](proofs/expedition-siltbell-SVDMtY/rescue1.webp) and [confirmed rescue](proofs/expedition-siltbell-SVDMtY/rescue3.webp) in Chromium. In a separate save, [Tab warned Alden](proofs/expedition-siltbell-SVDMtY/fight1.webp) while he was outside detection range. [Victory](proofs/expedition-siltbell-SVDMtY/fight2.webp) revealed the hollow clapper and [collecting the loot](proofs/expedition-siltbell-SVDMtY/fight3.webp) kept that clue visible. Guardian, FocusStoryGuardian and EarlyStoryPatrol Go tests passed along with headless Godot dialogue, notice and journal checks. Native and tablet views remain unchecked.

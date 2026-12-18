@@ -182,7 +182,9 @@ func _present() -> void:
 	if gift.text and not card.get("approach"):
 		gift.text = ("Received   " if card.solved else "Reward   ") + gift.text
 	confirm.visible = not card.replies.is_empty() and (card.get("pilots") or _path(card.replies[0].id))
-	if confirm.visible and not card.get("approach") and not card.get("pilots"):
+	if _answering_vow():
+		response.text = "A wrong answer means a repair and a smaller reward."
+	elif confirm.visible and not card.get("approach") and not card.get("pilots"):
 		response.text = "Confirmed choices are permanent."
 		if card.response:
 			response.text = card.response + "\n" + response.text
@@ -285,14 +287,20 @@ func _layout() -> void:
 	sheet.queue_redraw()
 
 
+func _answering_vow() -> bool:
+	return not card.replies.is_empty() and card.replies[0].id.begins_with("vow:")
+
+
 static func _path(id: String) -> bool:
-	return id.begins_with("approach:") or id.begins_with("pledge:") or (id.begins_with("aid:") and not id.begins_with("aid:claim:") and not id.begins_with("aid:resume:"))
+	return id.begins_with("vow:") or id.begins_with("approach:") or id.begins_with("pledge:") or (id.begins_with("aid:") and not id.begins_with("aid:claim:") and not id.begins_with("aid:resume:"))
 
 
 func _mark_choice() -> void:
 	confirm.disabled = selected.is_empty() or pending > 0
 	confirm.text = "Choose trial or combat" if card.get("approach") else "Select a path above"
-	if card.get("pilots"):
+	if _answering_vow():
+		confirm.text = "Choose an answer above"
+	elif card.get("pilots"):
 		confirm.text = "Select a pilot above"
 	for i in card.replies.size():
 		var picked: bool = i == cursor
@@ -304,7 +312,9 @@ func _mark_choice() -> void:
 			scroll.ensure_control_visible(button)
 			confirm.text = "Confirm path %d" % (i + 1)
 			var prize: String = button.get_child(2).text
-			if card.get("pilots"):
+			if _answering_vow():
+				confirm.text = "Confirm answer %d" % (i + 1)
+			elif card.get("pilots"):
 				confirm.text = "Send " + card.replies[i].label
 			elif card.get("approach"):
 				confirm.text = "Confirm " + prize.to_lower()
