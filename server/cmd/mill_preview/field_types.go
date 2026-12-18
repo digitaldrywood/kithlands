@@ -248,9 +248,10 @@ type fieldEvent struct {
 }
 
 type tradeHelper struct {
-	Hero  string `json:"hero"`
-	Name  string `json:"name"`
-	Trade string `json:"trade"`
+	Harvest string `json:"harvest,omitempty"`
+	Hero    string `json:"hero"`
+	Name    string `json:"name"`
+	Trade   string `json:"trade"`
 }
 
 type fieldOption struct {

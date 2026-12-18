@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · What a logger collects
+
+An untrained leader can call on a logger if the party has no herbalist. [Rook’s prompt](proofs/expedition-wood-1obOG8/step1.webp), the [second F press](proofs/expedition-wood-1obOG8/step2.webp) and [gathering bar](proofs/expedition-wood-1obOG8/step3.webp) all showed one Fallen timber. [The bag and Logging receipt](proofs/expedition-wood-1obOG8/step4.webp) confirmed it in headless Chromium. TestWoodlandGatherPrompts also checks mixed trade yields and a downed specialist. Logging, trade handoff, approach, headless field_trade_test and make balance-sim passed. The specimen still looks like a plant with no fallen wood nearby. Native and tablet checks remain open.
+
 ## December 18 · Two presses for River mint
 
 Headless Chromium at Kingfisher Camp showed [Switch to Rook](proofs/expedition-focus-STkuWl/step1.webp), then [Gather River mint at 3 m](proofs/expedition-focus-STkuWl/step2.webp) ahead of Rest. Pressing F twice sent one use:mint and [collected one plant](proofs/expedition-focus-STkuWl/step3.webp). The first press only changes control. The second uses normal server movement and gathering checks. Headless field_trade_test passed for movement, combat, hero changes, missing resources, other interactions and gathering. Native and tablet checks remain open.

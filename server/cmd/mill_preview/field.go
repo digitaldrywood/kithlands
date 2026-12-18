@@ -873,7 +873,12 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 			if f.near(site) {
 				trade := f.missingGatherTrade(site.ID)
-				prompt := fieldOption{ID: site.ID, Label: action.Label, MissingTrade: trade, Helper: f.tradeHelper(trade, nil)}
+				prompt := fieldOption{ID: site.ID, Label: action.Label, MissingTrade: trade, Helper: f.gatheringHelper(site.ID, trade)}
+				if prompt.Helper != nil {
+					prompt.MissingTrade = prompt.Helper.Trade
+				} else if harvest := f.woodlandHarvest(site.ID); harvest != "" && f.investigationAt(site.ID) == nil {
+					prompt.Label = harvest
+				}
 				if q := f.investigationAt(site.ID); q != nil && !frame.Combat {
 					prompt.Inspection = q.ID
 				}

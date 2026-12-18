@@ -389,6 +389,10 @@ func (f *fieldSession) material(id string) fieldItem {
 	}
 	return fieldItem{}
 }
+func (f *fieldSession) nodeYield(trade, item string) int {
+	return 1 + min(2, f.tradeLevel(trade)/3) + f.harvestBonus(trade) + f.toolYield(item)
+}
+
 func (f *fieldSession) tradeLevel(name string) int {
 	if !f.hasProfession(name) {
 		return 0
@@ -1223,7 +1227,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 			}
 			return true
 		}
-		count := 1 + min(2, f.tradeLevel(n.Profession)/3) + f.harvestBonus(n.Profession) + f.toolYield(n.Item)
+		count := f.nodeYield(n.Profession, n.Item)
 		f.give(n.Item, count)
 		xp := f.practice(n.Profession, 1)
 		f.Refill[site.ID] = f.Elapsed + n.Delay

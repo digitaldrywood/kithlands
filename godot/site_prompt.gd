@@ -4,12 +4,14 @@ extends RefCounted
 class GatherFocus:
 	var site_id := ""
 	var helper := ""
+	var harvest := ""
 	var confirmed := false
 	var start := Vector2.ZERO
 
 	func select(option: Dictionary) -> void:
 		helper = option.get("trade_helper", {}).get("hero", "")
 		site_id = option.id if helper else ""
+		harvest = option.trade_helper.get("harvest", "") if helper else ""
 		confirmed = false
 
 	func prioritize(data: Dictionary, sites: Dictionary, options: Array) -> void:
@@ -36,7 +38,7 @@ class GatherFocus:
 				options.push_front(options.pop_at(i))
 				return
 		var distance := ceili(at.distance_to(Vector2(site.x, site.z)))
-		options.push_front({"id": site_id, "label": site.name, "preview": "%d m" % distance})
+		options.push_front({"id": site_id, "label": harvest if harvest else site.name, "preview": "%d m" % distance})
 
 
 static func describe(option: Dictionary, sites: Dictionary) -> String:
@@ -44,6 +46,8 @@ static func describe(option: Dictionary, sites: Dictionary) -> String:
 	if site.is_empty() or site.get("kind") == "detour" or option.get("trial"):
 		return option.label
 	if option.get("trade_helper"):
+		if option.trade_helper.get("harvest"):
+			return "Switch to %s\n%s" % [option.trade_helper.name, option.trade_helper.harvest]
 		return "Switch to %s\n%s · %s" % [option.trade_helper.name, site.name, option.missing_trade]
 	if option.get("missing_trade"):
 		return "Review %s\n%s" % [option.missing_trade, site.name]

@@ -47,6 +47,45 @@ func (f *fieldSession) canLog(id string) bool {
 	return f.woodSource(id) && f.hasProfession(f.economy.Woodlot.Trade)
 }
 
+func (f *fieldSession) gatheringHelper(id, trade string) *tradeHelper {
+	if trade == "" {
+		return nil
+	}
+	helper := f.tradeHelper(trade, nil)
+	node := f.economy.Nodes[id]
+	if !f.woodSource(node.Item) {
+		return helper
+	}
+	if helper == nil {
+		helper = f.tradeHelper(f.economy.Woodlot.Trade, nil)
+	}
+	if helper != nil {
+		probe := *f
+		probe.Leader = slices.Index(f.Lineup[:f.Progress.Size], helper.Hero)
+		helper.Harvest = probe.woodlandHarvest(id)
+	}
+	return helper
+}
+
+func (f *fieldSession) woodlandHarvest(id string) string {
+	node := f.economy.Nodes[id]
+	if !f.woodSource(node.Item) {
+		return ""
+	}
+	timber := ""
+	if f.canLog(node.Item) {
+		timber = fmt.Sprintf("%s ×%d", f.material(f.economy.Woodlot.Yield).Name, f.timberYield())
+	}
+	if !f.hasProfession(node.Profession) {
+		return timber
+	}
+	crop := fmt.Sprintf("%s ×%d", f.material(node.Item).Name, f.nodeYield(node.Profession, node.Item))
+	if timber != "" {
+		return crop + "\n" + timber
+	}
+	return crop
+}
+
 func (f *fieldSession) gatherTimber(id string) {
 	if !f.canLog(id) {
 		return

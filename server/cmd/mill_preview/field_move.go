@@ -380,8 +380,8 @@ func (f *fieldSession) interact() {
 		// handoff cannot spend the previous leader's gathering license.
 		if trade := f.missingGatherTrade(site.ID); trade != "" {
 			f.gathering = ""
-			if helper := f.tradeHelper(trade, nil); helper != nil {
-				f.Progress.Message = "Switch to " + helper.Name + " for " + trade + " • " + site.Name
+			if helper := f.gatheringHelper(site.ID, trade); helper != nil {
+				f.Progress.Message = "Switch to " + helper.Name + " for " + helper.Trade + " • " + site.Name
 				return
 			}
 			f.events = append(f.events, fieldEvent{Kind: "review_trade", Target: site.ID, Label: trade})
@@ -415,6 +415,9 @@ func (f *fieldSession) interact() {
 			if f.gathering == "" {
 				f.gathering = site.ID
 				label := site.Name
+				if harvest := f.woodlandHarvest(site.ID); harvest != "" {
+					label = strings.ReplaceAll(harvest, "\n", " + ")
+				}
 				if site.Kind == "story" || site.Kind == "aid" || site.Kind == "detour" || site.Kind == "detour_work" {
 					if opt, ok := f.siteAction(site); ok {
 						label = opt.Label

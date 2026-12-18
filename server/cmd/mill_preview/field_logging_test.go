@@ -69,6 +69,66 @@ func TestLoggingWorkshop(t *testing.T) {
 	}
 }
 
+func TestWoodlandGatherPrompts(t *testing.T) {
+	for _, tc := range []struct {
+		trade, site, preview string
+		crop, wood           int
+	}{
+		{"Logging", "moss", "Fallen timber ×2", 0, 2},
+		{"Herbalism", "redcap", "Coppercap ×1", 1, 0},
+		{"Leatherworking", "redcap", "Coppercap ×1\nFallen timber ×2", 1, 2},
+		{"Logging", "apple", "Russet apple ×1\nFallen timber ×2", 1, 2},
+	} {
+		t.Run(tc.trade+"/"+tc.site, func(t *testing.T) {
+			f := fresh(t)
+			f.Foes = nil
+			f.unlock("rook")
+			f.openSchool()
+			f.Studies["rook"] = heroStudy{Primaries: []string{tc.trade}, Practice: map[string]int{"Logging": 10}}
+			f.warp(f.place(tc.site).point)
+			prompt := func() fieldOption {
+				t.Helper()
+				for _, o := range f.frame(false).Nearby {
+					if o.ID == tc.site {
+						return o
+					}
+				}
+				t.Fatal("missing harvest action")
+				return fieldOption{}
+			}
+			if tc.site != "apple" {
+				o := prompt()
+				if o.Helper == nil || o.Helper.Hero != "rook" || o.Helper.Harvest != tc.preview || o.MissingTrade != o.Helper.Trade {
+					t.Fatal("incorrect handoff", o, o.Helper)
+				}
+				f.Progress.HP[1] = 0
+				if prompt().Helper != nil {
+					t.Fatal("offered fallen specialist")
+				}
+				f.rest(&f.Progress)
+			}
+			f.Leader = 1
+			if got := prompt(); got.Label != tc.preview || got.MissingTrade != "" {
+				t.Fatal("wrong harvest preview", got)
+			}
+			before := f.count(tc.site)
+			v := pulse(f, fieldCommand{Action: "use:" + tc.site})
+			if v.Cast != strings.ReplaceAll(tc.preview, "\n", " + ") {
+				t.Fatal("wrong progress label", v.Cast)
+			}
+			for range 30 {
+				if f.gathering == "" {
+					break
+				}
+				pulse(f, fieldCommand{})
+			}
+			if f.count(tc.site)-before != tc.crop || f.count("deadfall") != tc.wood {
+				t.Fatal("harvest disagrees with prompt", f.Goods)
+			}
+		})
+	}
+}
+
 func TestLoggingSharedSites(t *testing.T) {
 	f := fresh(t)
 	var guide struct {
