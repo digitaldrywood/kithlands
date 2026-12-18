@@ -121,6 +121,33 @@ func TestGuideDeadlineKeepsPlayerOrders(t *testing.T) {
 	t.Fatal("missing timed delivery")
 }
 
+func TestGuideCombatHandoff(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	if !f.storyAction("story:" + d.ID) {
+		t.Fatal(f.Progress.Message)
+	}
+	r := &fellowshipRun{Stage: 1, Guide: d.Fellow.home}
+	f.Fellows = map[string]*fellowshipRun{d.ID: r}
+	for _, action := range []string{"pause", "resume"} {
+		f.Foes[0].Chasing = true
+		before := *r
+		if f.storyAction("story:"+action) || *r != before || f.Progress.Message != "Leave combat before you "+action+" this quest." {
+			t.Fatal(action, r, f.Progress.Message)
+		}
+		f.Foes[0].Chasing = false
+		if !f.storyAction("story:"+action) || r.Paused != (action == "pause") {
+			t.Fatal(action, r, f.Progress.Message)
+		}
+	}
+	r.Stage = len(d.Fellow.Paths[0].Stops) - 1
+	r.Pending = true
+	r.Paused = true
+	if !f.storyAction("story:resume") || f.Progress.Message != "Return to "+d.Fellow.Name {
+		t.Fatal("missing reward contact", f.Progress.Message)
+	}
+}
+
 func TestGuideLegacyReceipt(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")

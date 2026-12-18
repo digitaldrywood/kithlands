@@ -341,7 +341,11 @@ func (f *fieldSession) focusGuide(id string) {
 func (f *fieldSession) switchFellow(action string) bool {
 	id := f.soloID()
 	r := f.Fellows[id]
-	if r == nil || f.inBattle() || f.fellowGift(id) != "" {
+	if r == nil || f.fellowGift(id) != "" {
+		return false
+	}
+	if f.inBattle() {
+		f.Progress.Message = "Leave combat before you " + action + " this quest."
 		return false
 	}
 	if (action == "pause") == r.Paused {
@@ -360,7 +364,7 @@ func (f *fieldSession) switchFellow(action string) bool {
 		f.Progress.Message = "Journey paused. Resume it from the journal."
 	} else {
 		f.focusGuide(id)
-		f.Progress.Message = r.target(path).Action
+		f.Progress.Message = r.checkpoint(f.story(id).Fellow).Recap
 	}
 	f.dirty = true
 	return true

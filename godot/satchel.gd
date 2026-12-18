@@ -1667,8 +1667,9 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		if guide.get("mode") == "rush":
 			lines.append("Pausing ends this attempt. You can restart at the last stop.")
 		Journal.objective_action(self, story)
-		_alternate("story:pause", "Pause quest")
-		secondary.disabled = state.get("combat", false)
+		var fighting: bool = state.get("combat", false)
+		_alternate("story:pause", "Escape combat first" if fighting else "Pause quest")
+		secondary.disabled = fighting
 		return
 	if state.get("contract_id", "") == story.id:
 		for contract in _array("contracts"):

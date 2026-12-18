@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Guide quests during combat
+
+The [story page](proofs/expedition-guide-VIFPUO/story.webp) explains why a guide cannot resume. Kept the journal open during a Sluice Bat fight and inspected [blocked](proofs/expedition-guide-VIFPUO/step2.webp), [available](proofs/expedition-guide-VIFPUO/step3.webp) and [resumed at the same stop](proofs/expedition-guide-VIFPUO/step4.webp) in Chrome. Reward collection reminders now name the guide. Go guide, errand guide and fellowship tests passed, including late combat refusal, retry and pending rewards. Headless Godot dialogue, notice and journal tests passed. Native and tablet inspection remain open.
+
 ## December 18 · Menus during story arrivals
 
 Verified the [arrival card](proofs/expedition-arrival-6YI6cy/card.webp) before a single J opened the [journal](proofs/expedition-arrival-6YI6cy/journal.webp). Repeated with B for [bags](proofs/expedition-arrival-6YI6cy/bags.webp) in a separate headless Chrome session. Headless Godot field_dialogue_test covered menu keys, map, party orders, field guide and consumed F, Escape, 1 and Shift+B. Field notice and journal tests passed. No native or tablet visual pass.

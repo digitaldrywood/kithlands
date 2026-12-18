@@ -461,7 +461,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		else:
 			_objective(e, lines, book._quest_prize(e.prize) if e.ready and e.get("prize") else "")
 		if e.get("action") == "story:resume":
-			book._action(e.action, e.label, not book.state.get("combat", false))
+			var fighting: bool = book.state.get("combat", false)
+			book._action(e.action, "Escape combat first" if fighting else e.label, not fighting)
 			return
 		objective_action(book, e)
 		if e.get("trade_helper"):

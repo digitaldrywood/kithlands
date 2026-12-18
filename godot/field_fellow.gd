@@ -98,6 +98,10 @@ static func describe(state: Dictionary, lines: PackedStringArray) -> void:
 	if guide.get("result", ""):
 		lines.append("[color=#98dba5]" + guide.title + "[/color]   " + guide.result)
 		return
+	if state.get("combat", false) and (guide.active or guide.paused):
+		var verb := "pause" if guide.active else "resume"
+		lines.append("[color=#f3ce87]%s[/color]   Leave combat to %s this quest." % [guide.title, verb])
+		return
 	if guide.active:
 		link = "Pause and return to the main story"
 	elif guide.paused:
@@ -128,6 +132,8 @@ static func follow_link(meta: Variant, bag) -> void:
 	if meta != "fellow" or not bag.state.has("fellow"):
 		return
 	var guide: Dictionary = bag.state.fellow
+	if bag.state.get("combat", false) and (guide.active or guide.paused):
+		return
 	var action: String = "use:" + guide.visit
 	if guide.active:
 		action = "story:pause"

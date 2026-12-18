@@ -523,6 +523,18 @@ func _check_optional_tasks() -> void:
 	House.describe(page.state, lines)
 	Fellow.describe(page.state, lines)
 	assert("".join(lines).contains("[url=legacy]") and "".join(lines).contains("[url=fellow]"))
+	for paused in [true, false]:
+		page.state.fellow.active = not paused
+		page.state.fellow.paused = paused
+		page.state.combat = true
+		lines.clear()
+		Fellow.describe(page.state, lines)
+		assert("Leave combat" in "".join(lines) and "[url=fellow]" not in "".join(lines))
+		Fellow.follow_link("fellow", page)
+		page.state.combat = false
+		lines.clear()
+		Fellow.describe(page.state, lines)
+		assert("[url=fellow]" in "".join(lines))
 
 
 func _check_offers() -> void:
