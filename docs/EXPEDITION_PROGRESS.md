@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · A founder’s chosen name
+
+Eight passages across five origin stories no longer assume the default hero name. In headless Chrome, a staged save with Rowan as founder followed the silver fry branch. [Tess’s handoff](proofs/expedition-ledger-oCjWKV/rowan3.webp) and [the completed journal](proofs/expedition-ledger-oCjWKV/rowan5.webp) both kept the spawning pool ending. The branch tests and make validate-data passed.
+
 ## December 18 · Supplies at handoff
 
 [Tess](proofs/expedition-handoff-sBu5Oz/sage2.webp) and the [journal](proofs/expedition-handoff-sBu5Oz/sage3.webp) distinguish two reserved sage from the one due from bags. After [completion](proofs/expedition-handoff-sBu5Oz/sage4.webp) the staged browser save had zero sage and 30 gold, up from 21. TestCompanionSupplyHandoff checked all four splits against the actual deduction. Targeted supply, Vale, watch, homecoming, memory, journal and host tests passed along with make balance-sim.
