@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · A necklace at the sluice
+
+TestTowropeRoute now starts in character creation and drives ordinary server commands in one save. Alden earns the flax and trout from Kit, learns Weaving, joins Pella’s dusk round, takes supplies, gathers reed, returns to camp and equips the Towrope knot. After saving and reloading, he returns to Elin. Her opening credits the Driftwood rope maker. The same unguarded bat attack calculates 2 damage without the necklace and 1 with it. Equipment armor rises from 0 to 4. Alden wins the encounter and reaches story step 2 without a wipe. The campaign counter recorded 429.4 m of movement. No test warps, inventory grants, time skips outside the Almanac or disabled enemies were needed. This is a continuous server playthrough. The [browser views](#december-18--from-pattern-to-workbench) were separate checkpoints.
+
+TestFounderHollowJourney also took all nine founders from creation to a hidden cache and a successful local craft with the exploration XP bonus. These crafts include armor, food, tools, potions and processed materials. [Brin and Alden’s browser routes](proofs/expedition-lessons-au6Nb2m4/README.md) show both a primary trade and cooking. TestPatternCatalog checked all 18 pattern sources and item benefits. TestPatternKilnToCaldera checked mining, preparation, crafting and equipping a later ring with a reload, using seeded lessons and simulated travel. This supports the connected gameplay criterion. It does not establish that every recipe is equally attractive or that late-game balance is finished.
+
+Run from server/cmd/mill_preview with `go test . -run '^Test(TowropeRoute|FounderHollowJourney|Pattern|FieldKit|StarterRecipe|GearChangeMatchesActualStats|FieldRecipe)' -count=1 -v`.
+
 ## December 18 · From pattern to workbench
 
 Pin a pattern from the recipe details. The tracker names the instructor and watch or the cache and district. It follows an active guild round and then checks stock. Chrome checkpoints show [Pella at dusk](proofs/expedition-towrope-POt1IE/POt1IE.webp), [the reed source](proofs/expedition-towrope-POt1IE/4L7kLX.webp), [the return to camp](proofs/expedition-towrope-POt1IE/niDFVW.webp) and [the workbench](proofs/expedition-towrope-POt1IE/7lajWf.webp). The location hint requires the gathering skill and a ready hollow resource. TestPatternCatalog checked the home and source for all 18 patterns. TestTowropeRoute checked lesson and reward transitions, gathering, station access and clearing the pin after crafting. Browser checkpoints used separate reloads from the simulated route. Full travel and combat between those checkpoints still need a continuous run.

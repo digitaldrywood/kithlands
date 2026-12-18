@@ -9,16 +9,24 @@ import (
 func TestTowropeRoute(t *testing.T) {
 	const id = "alden"
 	const pattern = "pattern_towrope"
-	f := fresh(t)
-	act := func(action string) { pulse(f, fieldCommand{Action: action}) }
-	act("story:" + id)
-	host := f.place(stopID(id, 0))
-	f.warp(host.point)
-	f.visitDetour(host)
-	f.reply("reply:detour:alden:accept")
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := campaign{t: t, f: f, low: 100, walkQuests: true}
+	act := c.tick
+	act("create:alden:cleave")
+	if c.v.Creating || c.v.Level != 1 || f.soloID() != id || f.hasProfession("Herbalism") {
+		c.fail("expected a level one founder without trades")
+	}
+	host := stopID(id, 0)
+	c.visit(host)
+	act("reply:detour:alden:accept")
 	work := func(site string) {
 		t.Helper()
-		f.warp(f.place(site).point)
+		c.approachQuest("use:" + site)
 		act("use:" + site)
 		if f.gathering != site {
 			t.Fatalf("could not work at %s: %s", site, f.Progress.Message)
@@ -33,21 +41,20 @@ func TestTowropeRoute(t *testing.T) {
 		}
 		work(workID(id, 2))
 		work(workID(id, 3))
-		stop := f.place(stopID(id, island))
-		f.warp(stop.point)
-		f.visitDetour(stop)
+		c.visit(stopID(id, island))
 	}
-	f.warp(host.point)
-	f.visitDetour(host)
+	c.visit(host)
 	card := f.detourCard()
 	if card == nil || len(card.Errand.Choices) == 0 {
 		t.Fatal("missing turn-in", f.Progress.Message)
 	}
-	f.reply("reply:detour:alden:complete:" + card.Errand.Choices[0].ID)
+	act("reply:detour:alden:complete:" + card.Errand.Choices[0].ID)
 	if f.count("flax") != flax+1 || f.count("trout") != trout+2 {
 		t.Fatal("missing Driftwood supplies", f.Goods)
 	}
-	f.warp(f.almanac.Places[id].center)
+	center := f.almanac.Places[id].center
+	c.input(fieldCommand{Go: true, point: center})
+	waitFor(t, f, func() bool { return len(f.path) == 0 })
 	act("trade:learn:Weaving")
 	if !f.hasProfession("Herbalism") {
 		t.Fatal("missing herbalism", f.Progress.Message)
@@ -65,8 +72,8 @@ func TestTowropeRoute(t *testing.T) {
 	checkPlan("Join Pella Reed")
 	act("sky:round:alden:2:join")
 	checkPlan("Meet Pella Reed")
-	f.Elapsed += 50
 	walkToLesson(t, f)
+	waitFor(t, f, func() bool { return f.skyReport().Instructor.Can })
 	checkPlan("Choose a guild reward")
 	act("sky:round:alden:2:supply")
 	if f.count("flax") != flax+2 || !hollowRecipe(t, f, pattern).Learned {
@@ -84,10 +91,10 @@ func TestTowropeRoute(t *testing.T) {
 		t.Fatal("Alden did not return to camp", f.Progress.Message)
 	}
 	checkPlan("Camp workbench")
-	use(t, f, "bench")
+	c.visit("bench")
 	checkPlan("Ready to craft")
 	before := len(f.Equipment)
-	f.commerce("make:" + pattern)
+	act("make:" + pattern)
 	if len(f.Equipment) != before+1 || f.count("flax") != flax || f.count("trout") != trout+1 || f.count("reed") != reed-1 {
 		t.Fatal("craft failed", f.Progress.Message, f.Goods)
 	}
@@ -99,7 +106,7 @@ func TestTowropeRoute(t *testing.T) {
 		t.Fatal("wrong necklace", piece.Name)
 	}
 	_, base, _, _, _ := f.memberBonuses(f.Leader)
-	f.commerce("equip:" + piece.ID)
+	act("equip:" + piece.ID)
 	_, armor, _, _, _ := f.memberBonuses(f.Leader)
 	if armor <= base {
 		t.Fatal("no armor increase", f.Progress.Message)
@@ -108,7 +115,7 @@ func TestTowropeRoute(t *testing.T) {
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
 	}
-	loaded, err := testGame(t).newField(fieldShared, path)
+	loaded, err := g.newField(fieldShared, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,4 +123,51 @@ func TestTowropeRoute(t *testing.T) {
 	if restored != armor || !hollowRecipe(t, loaded, pattern).Learned {
 		t.Fatal("lost necklace armor or lesson on reload", restored, armor)
 	}
+	c.f = loaded
+	act("story:" + id)
+	d := loaded.story(id)
+	c.visit(d.stepID(0))
+	if card := c.v.Council; card == nil || card.Clue != d.Detour.Stops[2].FirstBasket.Request {
+		c.fail("missing Driftwood handoff after return to the mill")
+	}
+	act("reply:opening:" + id)
+	if loaded.Chapters[id] != 1 {
+		c.fail("could not start the mill story")
+	}
+	enemy := loaded.foe(d.stepID(1))
+	if enemy == nil {
+		c.fail("missing sluice bat")
+	}
+	power := loaded.combatSpec(enemy.fieldEnemy).Power + enemy.Level
+	damage := func() int { return loaded.incomingDamage(enemy, loaded.Leader, power, false, false) }
+	with := damage()
+	act("equip:" + piece.ID)
+	without := damage()
+	act("equip:" + piece.ID)
+	if damage() != with || with >= without {
+		c.fail("inconsistent necklace protection")
+	}
+	t.Logf("Sluice attack damage without necklace %d, with necklace %d", without, with)
+	beforeFight := c.encounters
+	for range 150 {
+		if loaded.Chapters[id] > 1 && !c.v.Combat {
+			break
+		}
+		switch {
+		case c.v.Combat:
+			c.fight()
+		case len(loaded.path) == 0:
+			c.input(fieldCommand{Go: true, point: loaded.place(d.stepID(1)).point})
+		default:
+			c.turn("")
+		}
+	}
+	if loaded.Chapters[id] < 2 || c.encounters == beforeFight || c.wipes != 0 {
+		c.fail("failed to clear the sluice")
+	}
+	_, active, _, _, _ := loaded.memberBonuses(loaded.Leader)
+	if active != armor {
+		c.fail("lost crafted armor on returning to the story")
+	}
+	t.Logf("Tracked movement %.1f m, encounters %d, wipes %d, armor %d to %d, chapter %d", c.walked, c.encounters, c.wipes, base, active, loaded.Chapters[id])
 }

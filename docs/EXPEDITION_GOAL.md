@@ -978,6 +978,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Prioritize allies facing a lethal sequence of announced hits](EXPEDITION_PROGRESS.md#december-18--rescue-before-a-lethal-follow-up)
 - [x] [Connect Alden’s first delivery to the mill and a crafted necklace](EXPEDITION_PROGRESS.md#december-18--the-first-basket)
 - [x] [Track lessons, supplies and workshop access on pinned patterns](EXPEDITION_PROGRESS.md#december-18--from-pattern-to-workbench)
+- [x] [Verify a crafted piece changes a returning founder’s fight](EXPEDITION_PROGRESS.md#december-18--a-necklace-at-the-sluice)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.
@@ -1291,8 +1292,7 @@ This goal is complete only when:
 - [x] Character creation and progression work from a clean starting state.
 - [x] Every supported starter campaign is playable.
 - [ ] Party recruitment and real-time combat are functional and engaging.
-- [ ] Equipment, gathering, crafting and exploration form a meaningful
-  interconnected gameplay loop.
+- [x] Equipment, gathering, crafting and exploration form a meaningful interconnected gameplay loop. [Nine homeland crafts and the necklace at the sluice](EXPEDITION_PROGRESS.md#december-18--a-necklace-at-the-sluice).
 - [x] Dungeons and challenging encounters are playable.
 - [ ] Interface and camera controls are polished. [Starter path choices](proofs/expedition-tablet-7EuFxc2q/README.md) checked with mouse and touch across six screen sizes. [Cloudbreak portrait](proofs/expedition-courier-nAEgFo7a/portrait627.webp) checked in Chrome. [Two-finger orbit and distant enemy selection](EXPEDITION_PROGRESS.md#december-15--inspecting-distant-enemies) verified in Chrome touch emulation. [Keep a clear view of a watch seal](proofs/expedition-watchseal-mvN88bzh/framing.webp) verified at six sites in Chrome. [Clear sightlines during travel](proofs/expedition-sight-IOoO2WL9/travel.webp) checked on Metal and Chrome.
 - [ ] Audio contributes meaningfully to immersion.
