@@ -1134,6 +1134,33 @@ func TestBossRoleConflict(t *testing.T) {
 			t.Fatal("missing shared credit", id)
 		}
 	}
+	f.warp(f.place("hermit").point)
+	f.journalAction("pin:bond_vara_3")
+	if !f.openQuestHost("hermit") {
+		t.Fatal("missing shared turn-in")
+	}
+	card := f.conversation()
+	if card.Selected != "bond_vara_3" || card.Topics[0].ID != card.Selected || !strings.Contains(card.Topics[0].Name, "Vara") {
+		t.Fatal("tracked companion was not first", card.Topics)
+	}
+	f.reply("reply:topic:bond_rook_3")
+	if f.conversation().Selected != "bond_rook_3" {
+		t.Fatal("could not switch from the tracked reward")
+	}
+	f.reply("reply:complete:bond_vara_3:Heron")
+	if f.done("bond_vara_3") || f.done("bond_rook_3") {
+		t.Fatal("stale choice paid a different companion")
+	}
+	f.reply("reply:complete:bond_rook_3:Fox")
+	card = f.conversation()
+	if !f.done("bond_rook_3") || f.done("bond_vara_3") || !strings.Contains(card.Topics[0].Name, "Rook") || card.Topics[1].ID != "bond_vara_3" {
+		t.Fatal("missing receipt or remaining turn-in", card.Topics)
+	}
+	f.reply("reply:topic:bond_vara_3")
+	f.reply("reply:complete:bond_vara_3:Heron")
+	if !f.done("bond_vara_3") {
+		t.Fatal("could not claim the second reward")
+	}
 }
 
 func TestSharedBossHunts(t *testing.T) {

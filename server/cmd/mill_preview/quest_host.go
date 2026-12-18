@@ -25,6 +25,8 @@ func (q questDef) topic(status string, level int) questTopic {
 
 func (q questTopic) priority(level int, pinned string) int {
 	switch {
+	case q.Status == "ready" && q.ID == pinned:
+		return -1
 	case q.Status == "ready":
 		return 0
 	case q.ID == pinned:
@@ -290,6 +292,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	var best questTopic
 	consider := func(q questDef, s string, n int) {
 		topic := q.topic(s, level)
+		if q.Companion != "" {
+			topic.Name = f.hero(q.Companion).Name + " · " + topic.Name
+		}
 		topics = append(topics, topic)
 		if best.ID == "" || q.ID == m.selected || best.ID != m.selected && compare(topic, best) < 0 {
 			selected, status, count, best = q, s, n, topic
@@ -320,7 +325,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	slices.SortStableFunc(topics, compare)
 	if m.paid != nil {
 		receipt := *m.paid
-		receipt.Topics = append([]questTopic{{ID: receipt.Selected, Name: receipt.Quest, Level: receipt.Errand.Level, Status: "done"}}, topics...)
+		receipt.Topics = append(slices.Clip(receipt.Topics), topics...)
 		return &receipt
 	}
 	if len(topics) == 0 {
@@ -584,7 +589,14 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	details.Item, details.Description = paid.Loot, paid.Loot
 	c.Errand = &details
 	c.Solved = true
-	c.Topics = nil
+	completed := questTopic{ID: c.Selected, Name: c.Quest, Level: details.Level, Status: "done"}
+	for _, topic := range c.Topics {
+		if topic.ID == c.Selected {
+			completed.Name = topic.Name
+			break
+		}
+	}
+	c.Topics = []questTopic{completed}
 	m.paid = c
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: m.host})
 }

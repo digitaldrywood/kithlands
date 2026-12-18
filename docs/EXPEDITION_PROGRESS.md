@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Two keepsakes at Old Tor
+
+A [Vesper victory](proofs/expedition-vesper-ITZJmY/BbJqhG-step2.webp) with Vara tanking alongside Rook and Mira credited both companion chapters. After repositioning the isolated save to Old Tor, [Rook opened first](proofs/expedition-vesper-ITZJmY/DBgmUv-step2.webp) despite Vara being pinned. The corrected conversation [shows Vara first](proofs/expedition-vesper-ITZJmY/9mweD4-step3.webp) and retains companion names on completed topics. In one conversation, claimed [Vara’s Heron ring](proofs/expedition-vesper-ITZJmY/9mweD4-step5.webp), selected Rook, then claimed [Rook’s Oak apple](proofs/expedition-vesper-ITZJmY/9mweD4-step8.webp). Checked the saved inventory, both completion marks and 64 gold gained. Targeted tests passed including TestBossRoleConflict with a third ready turn-in, manual topic selection and a stale reward choice.
+
 ## December 18 · Returning to the belfry
 
 The journal and quest giver now use the remaining bells or the state of the Threefold Arch. Entering a solved Amber Court no longer repeats the tree puzzle. TestReturningBondGates covers all three companions, the prior victory, new credit, paused journal and return dialogue. The targeted memory, vault, bell, court and evidence suites, make validate-data and make balance-sim passed. Separate headless Chromium checkpoints used a party with an earlier Queen victory and both bells rung. Inspected [Linn’s offer](proofs/expedition-rollcall-JXlDen/WP0GaY-step2.webp), fought [the Queen](proofs/expedition-rollcall-JXlDen/JXlDen-step2.webp) from full health, checked [new credit](proofs/expedition-rollcall-JXlDen/JXlDen-step4.webp) and [Linn’s reply](proofs/expedition-rollcall-JXlDen/XxpOJw-step3.webp), then [claimed the Oak bell](proofs/expedition-rollcall-JXlDen/op1Mlq-step5.webp). Travel between checkpoints and the other two browser endings remain untested.
