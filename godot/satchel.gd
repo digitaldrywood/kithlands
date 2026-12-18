@@ -71,6 +71,7 @@ var craft_search := LineEdit.new()
 var crafted_button := Button.new()
 var crafted_id := ""
 var search_terms := PackedStringArray()
+var search_ingredient := ""
 var filters := HBoxContainer.new()
 var ornament := TextureRect.new()
 var title := Label.new()
@@ -258,6 +259,14 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if page == "bag" and id == "recipes" and items.has(selection):
+		var material: Dictionary = items[selection]
+		show_page("craft")
+		if category != 0:
+			_filter(0)
+		craft_search.text = material.name
+		_search_craft(material.name, material.id)
+		return
 	if id.begins_with("shop/"):
 		_filter(0, id)
 		call_deferred("_reveal_selection")
@@ -345,7 +354,8 @@ func _place_actions() -> void:
 		action.position = secondary.position
 		secondary.position = top
 	if shelf.visible:
-		_place(shelf, 21, details.size.y - 68, details.size.x - 42, 47)
+		_place(action, 21, details.size.y - 68, 173, 47)
+		_place(shelf, 204, details.size.y - 68, details.size.x - 225, 47)
 		lore.size.y = details.size.y - 201
 	if compact_bag:
 		lore.size.y += 40
@@ -402,7 +412,8 @@ func _focus_trade(trade: String) -> void:
 	call_deferred("_reveal_selection")
 
 
-func _search_craft(query: String) -> void:
+func _search_craft(query: String, ingredient := "") -> void:
+	search_ingredient = ingredient
 	search_terms = query.to_lower().split(" ", false)
 	scroll.scroll_vertical = 0
 	selection = ""
@@ -413,9 +424,14 @@ func _search_craft(query: String) -> void:
 
 
 func _matches_craft(record: Dictionary) -> bool:
+	if search_ingredient:
+		return record.get("needs", {}).has(search_ingredient)
 	if search_terms.is_empty():
 		return true
 	var words := PackedStringArray([record.name, record.get("profession", ""), record.get("station_name", "")])
+	if record.get("quarry"):
+		words.append("rare hunt quarry")
+		words.append(notebook.notes.get(record.get("trophy", ""), {}).get("name", ""))
 	for id in record.get("needs", {}):
 		words.append(notebook.notes.get(id, {}).get("name", id))
 	var text := " ".join(words).to_lower()
@@ -723,6 +739,7 @@ func _filter(index: int, preferred := "") -> void:
 	craft_search.release_focus()
 	craft_search.text = ""
 	search_terms.clear()
+	search_ingredient = ""
 	category = index
 	if page == "party":
 		filters.get_child(index).grab_focus()
@@ -942,6 +959,8 @@ func _material_shelf(item: Dictionary, lines: PackedStringArray) -> void:
 	for recipe in _array("recipes"):
 		if recipe.get("needs") and recipe.needs.has(item.id) and recipe.profession not in choices:
 			choices.append(recipe.profession)
+	if not choices.is_empty():
+		_action("recipes", "View recipes")
 	if choices.size() < 2:
 		return
 	choices.sort()
@@ -959,7 +978,7 @@ func _material_shelf(item: Dictionary, lines: PackedStringArray) -> void:
 		shelf.select(index)
 		_reveal_selection.call_deferred()
 	shelf.show()
-	lines.append("Auto · by use groups this stack here. All trades can use it.")
+	lines.append("All trades can use this stack.")
 
 
 func _group(item: Dictionary) -> String:
@@ -1755,12 +1774,13 @@ func _detail(e: Dictionary) -> void:
 					_action("", "")
 				else:
 					paired = _gear_actions(e, lines)
+			elif page == "bag":
+				subtitle.text = "Stack ×%d    ·    Trade value   %d gold" % [e.quantity, e.value * e.quantity]
+				_material_shelf(e, lines)
 			else:
 				lines.append(
 					"Carry   %d\nTrade value   %d gold" % [e.quantity, e.value * e.quantity]
 				)
-				if page == "bag":
-					_material_shelf(e, lines)
 	compare.visible = paired
 	if action_id.is_empty():
 		action.hide()
@@ -1771,7 +1791,7 @@ func _detail(e: Dictionary) -> void:
 		(
 			(
 				"\n"
-				if chapter.visible or hero_page or e.get("slot") or e.get("local") or page == "party" and category in [0, 1] or page == "craft"
+				if compact_bag or chapter.visible or hero_page or e.get("slot") or e.get("local") or page == "party" and category in [0, 1] or page == "craft"
 				else "\n\n"
 			)
 			. join(lines)

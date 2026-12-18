@@ -232,6 +232,22 @@ func _recipe_preview(bag: Satchel) -> void:
 	bag.show_page("craft")
 	check(bag._source() == [first, starter, harder] and recipes[1] == harder, "simple wearable recipe first")
 	bag.notebook.notes = {"mint": {"name": "River mint", "hint": "Herbalism"}, "flax": {"name": "Flax", "hint": "Garden"}}
+	state.inventory = [{"id": "mint", "name": "River mint", "slot": "", "icon": "herb", "quantity": 1, "value": 2, "equipped": false, "rarity": "common", "description": "Mint"}]
+	state.station = "forge"
+	first.name = "River mint bowl"
+	bag.show_page("bag")
+	check(bag.action_id == "recipes", "craft from bag stack")
+	bag._perform(false)
+	check(bag.page == "craft" and bag.category == 0 and bag.items.keys() == ["craft/second"], "only recipes that consume mint, even at another bench")
+	check(bag.craft_search.text == "River mint", "visible stack filter")
+	bag._search_craft("bowl")
+	check(bag.items.keys() == ["craft/first"], "typing releases stack filter")
+	check(bag._matches_craft({"name": "Bowl"}), "ordinary search")
+	bag._search_craft("rare hunt")
+	check(bag._matches_craft({"name": "Call Aurik", "quarry": "mine"}) and not bag._matches_craft(first), "search for rare hunts")
+	state.inventory = []
+	state.erase("station")
+	first.name = "River bindings"
 	bag._search_craft("  MINT  Weav bench ")
 	check(bag.items.keys() == ["craft/second"] and bag.selection == "craft/second", "ingredient, profession and station search")
 	bag._search_craft("unmatched")

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · From loot to recipes
+
+Choose a material in Bags, then View recipes. The filter uses the item ID, so a recipe with a similar name only appears if it consumes that material. Editing the search switches back to text matching. Selecting a different tab clears the filter.
+
+In headless Chrome, clicking View on the Brass Foreman’s loot receipt opened [Bell ash](proofs/expedition-ingredients-BbNZKGPb/step7.webp). View recipes showed [five rare hunts](proofs/expedition-ingredients-BbNZKGPb/step8.webp), the Alchemy requirement and missing Wild sage. Map station [located Juniper Apothecary](proofs/expedition-ingredients-BbNZKGPb/step9.webp) without travel. In portrait, [iron ore](proofs/expedition-ingredients-BbNZKGPb/step11.webp) kept its shelf selector beside View recipes and opened [matching plans](proofs/expedition-ingredients-BbNZKGPb/step12.webp). Searching for [rare hunt](proofs/expedition-ingredients-BbNZKGPb/step13.webp) showed the calls. Searching for [Mintless](proofs/expedition-ingredients-BbNZKGPb/step14.webp) showed Aurik and both charms made from his coin. Headless Godot trade, finds and journal tests passed. This character lacked Alchemy and did not call a quarry in this run.
+
 ## December 18 · Champion pouches at camp
 
 When a contract champion’s Bell ash is still unclaimed, the resident tells you to open the glowing pouch at camp. The [desktop](proofs/expedition-pouches-XR8IsGOH/hint2.webp) and [portrait](proofs/expedition-pouches-XR8IsGOH/hint3.webp) turn-ins list the apothecary, skill level and ingredients from the hunt recipe. A previous run’s pouch does not trigger this hint.
