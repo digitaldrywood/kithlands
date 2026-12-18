@@ -39,15 +39,22 @@ type guideSourceView struct {
 	Kind string `json:"kind"`
 	Name string `json:"name"`
 }
+
+const (
+	guideSignalStart = 3.5
+	guideSignalCycle = 6.0
+)
+
 type fellowshipRun struct {
 	Guide                  point
 	Path, Stage            int
 	Paused, Retry, Pending bool
 	Seconds                float64
-	DeferDetour            bool  `json:",omitempty"`
-	Gather                 bool  `json:",omitempty"`
-	SecondFirst            bool  `json:",omitempty"`
-	Collected              uint8 `json:",omitempty"`
+	Deadline               float64 `json:",omitempty"`
+	DeferDetour            bool    `json:",omitempty"`
+	Gather                 bool    `json:",omitempty"`
+	SecondFirst            bool    `json:",omitempty"`
+	Collected              uint8   `json:",omitempty"`
 }
 type fellowshipView struct {
 	Station   string            `json:"station,omitempty"`
@@ -63,6 +70,8 @@ type fellowshipView struct {
 	Active    bool              `json:"active"`
 	Paused    bool              `json:"paused"`
 	Mode      string            `json:"mode,omitempty"`
+	TimeLeft  float64           `json:"time_left,omitempty"`
+	Window    float64           `json:"window,omitempty"`
 	Cue       string            `json:"cue,omitempty"`
 	Ready     bool              `json:"ready,omitempty"`
 }
@@ -140,7 +149,7 @@ func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 func (f *fieldSession) validateFellows(s *expedition) error {
 	for id, run := range s.Fellows {
 		d := f.story(id)
-		if d.ID == "" || run == nil || run.Path < 0 || run.Path >= len(d.Fellow.Paths) || run.Stage < 0 || run.Stage > len(d.Fellow.Paths[run.Path].Stops) || run.Seconds < 0 || run.Seconds > 180 {
+		if d.ID == "" || run == nil || run.Path < 0 || run.Path >= len(d.Fellow.Paths) || run.Stage < 0 || run.Stage > len(d.Fellow.Paths[run.Path].Stops) || run.Seconds < 0 || run.Seconds > 180 || run.Deadline < 0 || run.Deadline > 180 {
 			return fmt.Errorf("invalid fellowship progress for %s", id)
 		}
 		path := d.Fellow.Paths[run.Path]
@@ -331,6 +340,7 @@ func (r *fellowshipRun) returnParcel(path fellowPath) {
 	if !r.Pending && r.Stage < len(path.Stops) && path.Stops[r.Stage].Mode == "rush" {
 		r.Retry = true
 		r.Seconds = 0
+		r.Deadline = 0
 	}
 }
 
@@ -469,6 +479,7 @@ func (f *fieldSession) fellowOption(site fieldSite) (option, bool) {
 func (f *fieldSession) startLeg(r *fellowshipRun, s fellowStop) {
 	r.Retry = false
 	r.Seconds = 0
+	r.Deadline = 0
 	if s.Mode != "rush" {
 		return
 	}
@@ -478,6 +489,7 @@ func (f *fieldSession) startLeg(r *fellowshipRun, s fellowStop) {
 		p = q
 	}
 	r.Seconds = math.Ceil(r.Seconds*1.23) + 7
+	r.Deadline = r.Seconds
 }
 
 func guideClearance(from, to, obstacle point) float64 {
@@ -644,16 +656,20 @@ func (f *fieldSession) escort(dt float64) {
 	if s.Mode == "collect" || !f.guideAtBench(r, path, pace*dt) {
 		f.walkGuide(r, goal, gap, pace*dt)
 	}
-	if f.inBattle() {
+	if f.inBattle() || f.holdGuide {
 		return
 	}
 	switch s.Mode {
 	case "pulse":
-		r.Seconds = math.Mod(r.Seconds+dt, 6)
+		r.Seconds = math.Mod(r.Seconds+dt, guideSignalCycle)
 	case "rush":
+		if r.Deadline == 0 {
+			r.Deadline = r.Seconds
+		}
 		r.Seconds = max(0, r.Seconds-dt)
 		if r.Seconds == 0 {
 			r.Retry = true
+			r.Deadline = 0
 			if f.pending == fellowID(id, s.At) {
 				f.pending = ""
 				f.path = nil
@@ -696,7 +712,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 			return
 		}
 	case "pulse":
-		if r.Seconds < 3.5 {
+		if r.Seconds < guideSignalStart {
 			f.Progress.Message = "Wait for the signal, then interact again."
 			return
 		}
@@ -714,6 +730,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	if r.Stage+1 == len(path.Stops) {
 		r.Pending = true
 		r.Seconds = 0
+		r.Deadline = 0
 		f.meeting = questMeeting{fellow: f.soloID()}
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 	} else {
@@ -883,13 +900,21 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 		card.Cue = "Materials 2/2 · Ready to work"
 	}
 	if s.Mode == "rush" {
+		card.TimeLeft, card.Window = r.Seconds, max(r.Seconds, r.Deadline)
 		card.Cue = fmt.Sprintf("%.0f s left", math.Ceil(r.Seconds))
 	}
 	if s.Mode == "pulse" {
-		card.Ready = r.Seconds >= 3.5
-		card.Cue = fmt.Sprintf("Signal in %.0f s", math.Ceil(3.5-r.Seconds))
+		card.Ready = r.Seconds >= guideSignalStart
 		if card.Ready {
-			card.Cue = "Signal now • interact"
+			card.TimeLeft, card.Window = guideSignalCycle-r.Seconds, guideSignalCycle-guideSignalStart
+			cue := "Signal open"
+			if f.near(f.place(fellowID(d.ID, s.At))) {
+				cue = "Interact now"
+			}
+			card.Cue = fmt.Sprintf("%s · %.1f s", cue, math.Ceil(card.TimeLeft*10)/10)
+		} else {
+			card.TimeLeft, card.Window = guideSignalStart-r.Seconds, guideSignalStart
+			card.Cue = fmt.Sprintf("Signal in %.0f s", math.Ceil(card.TimeLeft))
 		}
 	}
 	desc := v.Clue

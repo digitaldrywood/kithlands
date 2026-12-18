@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -81,6 +83,112 @@ func TestGuideDeadlines(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestGuideClockAfterLoading(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	d := f.story("alden")
+	for i, stop := range d.Fellow.Paths[0].Stops {
+		if stop.Mode != "rush" {
+			continue
+		}
+		r := &fellowshipRun{Stage: i, Guide: d.Fellow.home, Seconds: .00001, Deadline: 15}
+		f.Fellows = map[string]*fellowshipRun{d.ID: r}
+		path := filepath.Join(t.TempDir(), "delivery.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		handler, err := testGame(t).fieldHandler(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for index, url := range []string{"/step", "/step", "/step?list", "/step", "/step"} {
+			body := "{}"
+			if index == 0 {
+				body = `{"init":true}`
+			}
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, httptest.NewRequest("POST", url, strings.NewReader(body)))
+			if w.Code != 200 {
+				t.Fatal(w.Code)
+			}
+			if url == "/step?list" {
+				continue
+			}
+			var frame fieldFrame
+			if err := json.Unmarshal(w.Body.Bytes(), &frame); err != nil {
+				t.Fatal(err)
+			}
+			if index == 4 {
+				if frame.Fellow == nil || frame.Fellow.Mode != "retry" {
+					t.Fatal("delivery clock stayed paused", frame.Fellow)
+				}
+			} else if frame.Fellow == nil || frame.Fellow.TimeLeft != .00001 {
+				t.Fatal("loading consumed the deadline", frame.Fellow)
+			}
+		}
+		return
+	}
+	t.Fatal("missing delivery")
+}
+
+func TestGuideClocks(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	d := f.story("alden")
+	path := d.Fellow.Paths[0]
+	r := &fellowshipRun{Guide: d.Fellow.home}
+	f.Fellows = map[string]*fellowshipRun{d.ID: r}
+	seen := 0
+	for i, stop := range path.Stops {
+		r.Stage = i
+		switch stop.Mode {
+		case "rush":
+			seen++
+			f.warp(f.place(fellowID(d.ID, path.Stops[i-1].At)).point)
+			f.startLeg(r, stop)
+			budget := r.Seconds
+			f.escort(1)
+			f = reloadOrders(t, f)
+			r = f.Fellows[d.ID]
+			v := f.currentStoryCard()
+			if r.Deadline != budget || r.Seconds != budget-1 || v.Objective != stop.Action {
+				t.Fatal("lost delivery timer", r, v)
+			}
+			r.Deadline = 0
+			f.escort(1)
+			if card := f.frame(false).Fellow; card.TimeLeft != budget-2 || card.Window != budget-1 {
+				t.Fatal("legacy timer gained time", card)
+			}
+			f.escort(budget)
+			if card := f.frame(false).Fellow; card.Window != 0 || card.Mode != "retry" {
+				t.Fatal("expired delivery still ticking", card)
+			}
+		case "pulse":
+			seen++
+			f.startLeg(r, stop)
+			f.escort(guideSignalStart)
+			if card := f.frame(false).Fellow; !card.Ready || card.TimeLeft != card.Window || strings.Contains(card.Cue, "Interact now") {
+				t.Fatal("distant signal", card)
+			}
+			f.warp(f.place(fellowID(d.ID, stop.At)).point)
+			f.Foes[0].Chasing = true
+			f.escort(1)
+			f.Foes[0].Chasing = false
+			f.escort(2)
+			if card := f.frame(false).Fellow; !card.Ready || card.TimeLeft != .5 || !strings.Contains(card.Cue, "Interact now") {
+				t.Fatal("local signal", card)
+			}
+			f.escort(.5)
+			if card := f.frame(false).Fellow; card.Ready || card.TimeLeft != guideSignalStart {
+				t.Fatal("signal did not reset", card)
+			}
+		}
+	}
+	if seen != 2 {
+		t.Fatal("expected a delivery and a signal")
 	}
 }
 

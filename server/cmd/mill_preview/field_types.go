@@ -452,6 +452,7 @@ type fieldSession struct {
 	rideMesh  navMesh
 	rideWalls []fieldRect
 	expedition
+	holdGuide   bool
 	last, saved time.Time
 	path        []point
 	direction   point

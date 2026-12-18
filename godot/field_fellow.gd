@@ -3,6 +3,8 @@ extends Node3D
 ## provide readable movement and timing cues without deciding success.
 var elevation: Callable
 var _label := Label.new()
+var _clock := ColorRect.new()
+var _fill := ColorRect.new()
 var _ring := MeshInstance3D.new()
 var _mat := StandardMaterial3D.new()
 var _spot: Dictionary = {}
@@ -31,6 +33,17 @@ func _ready() -> void:
 	layer.layer = 0
 	add_child(layer)
 	layer.add_child(_label)
+	_label.add_child(_clock)
+	_clock.add_child(_fill)
+	_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clock.color = Color("534b47")
+	_clock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_clock.offset_left = 8.
+	_clock.offset_right = -8.
+	_clock.offset_top = -6.
+	_clock.offset_bottom = -2.
+	_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -72,7 +85,15 @@ func refresh(data: Dictionary, indoors: bool) -> void:
 	var top := 218. if portrait else maxf(103. if data.get("target") else 65., size.y * .091)
 	_label.scale = Vector2.ONE * zoom
 	_label.position = (Vector2(left, top) * zoom).round()
-	_label.size = Vector2(width, 34.)
+	var window := float(_guide.get("window", 0.))
+	_clock.visible = window > 0.
+	if _clock.visible:
+		var remaining := float(_guide.time_left)
+		_fill.anchor_right = clampf(remaining / window, 0., 1.)
+		if _guide.mode == "rush" and remaining <= 5.:
+			tone = Color("ffab88")
+		_fill.color = tone
+	_label.size = Vector2(width, 40. if _clock.visible else 34.)
 	_label.add_theme_color_override("font_color", tone)
 	_label.add_theme_font_size_override("font_size", 16 if portrait else clampi(int(size.x * .013), 13, 18))
 	_label.text = _guide.name + "  ·  " + _guide.cue

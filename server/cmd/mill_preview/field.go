@@ -397,6 +397,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 					return
 				}
 			}
+			f.holdGuide = true
 			saves.list(w, f, savePath)
 			return
 		}
@@ -409,7 +410,9 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			cmd.Action = ""
 			f.Progress.Message = "Move closer to interact."
 		}
+		f.holdGuide = f.holdGuide || cmd.Init
 		frame := f.step(cmd, now)
+		f.holdGuide = cmd.Init
 		frame.DrillAttempt = attempt
 		frame.StepLimit = maxFieldStep
 		if attempt > 0 && cmd.Init {

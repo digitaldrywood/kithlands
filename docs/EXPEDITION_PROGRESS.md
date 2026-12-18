@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Delivery and signal clocks
+
+Server snapshots include the remaining interval for [timed delivery](proofs/expedition-signal-DOZJz6/rush.webp), [waiting](proofs/expedition-signal-DOZJz6/wait.webp) and [interaction](proofs/expedition-signal-DOZJz6/signal.webp). In Chrome, letting the parcel expire showed [retry directions](proofs/expedition-signal-DOZJz6/retry.webp), and pressing F on green [advanced the escort](proofs/expedition-signal-DOZJz6/escort.webp). A second run defeated the Floodgate Slime first, then advanced on F. The loot prompt overlapped the result message. Older saves keep their seconds and use the remaining time as the initial bar length. Guide, fellowship, errand guide, drill, dialogue, notice and journal tests passed. Native and tablet visuals remain open.
+
 ## December 18 · Guide quests during combat
 
 The [story page](proofs/expedition-guide-VIFPUO/story.webp) explains why a guide cannot resume. Kept the journal open during a Sluice Bat fight and inspected [blocked](proofs/expedition-guide-VIFPUO/step2.webp), [available](proofs/expedition-guide-VIFPUO/step3.webp) and [resumed at the same stop](proofs/expedition-guide-VIFPUO/step4.webp) in Chrome. Reward collection reminders now name the guide. Go guide, errand guide and fellowship tests passed, including late combat refusal, retry and pending rewards. Headless Godot dialogue, notice and journal tests passed. Native and tablet inspection remain open.
