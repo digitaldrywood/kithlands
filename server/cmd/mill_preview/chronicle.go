@@ -322,6 +322,9 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 		}
 		route := c.Vows[i]
 		preview := fmt.Sprintf("%s  ·  %s\nUp to %s ×2  ·  %s", route.Title, route.Stops[0].Action, f.material(route.Gift).Name, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4)))
+		if bond := f.bondPreview(d.ID, i); bond != "" {
+			preview += "\n" + bond
+		}
 		if crew := f.pledgeCrew(d.ID, i); crew != "" {
 			preview += "\n" + crew
 		}
@@ -329,6 +332,9 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 			ID: id, Label: choice[0] + "  ·  " + f.material(choice[2]).Name,
 			Preview: preview,
 		})
+	}
+	if skipped := f.bondPreview(d.ID, -1); skipped != "" {
+		card.Response += "\n" + skipped
 	}
 	return card
 }

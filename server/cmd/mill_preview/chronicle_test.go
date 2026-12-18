@@ -167,6 +167,35 @@ func TestStoryNotes(t *testing.T) {
 	}
 }
 
+func TestPledgeBondPreview(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.storyDefs {
+		for i := range 2 {
+			id := memoryID(d.ID, i)
+			var want string
+			for _, q := range f.memories {
+				if q.ID == id {
+					want = "Lv " + strconv.Itoa(q.Level) + " · " + q.Name
+				}
+			}
+			card := f.chronicleCard(d)
+			if want == "" || !strings.Contains(card.Replies[i].Preview, "Bond · "+want) || i == 0 && !strings.Contains(card.Response, want) {
+				t.Fatal("missing bond consequence", id, want, card)
+			}
+			for _, prefix := range []string{"accepted:", "memory:", "done:"} {
+				f.questItem(prefix+id, 1)
+				card = f.chronicleCard(d)
+				for _, reply := range card.Replies {
+					if !strings.Contains(reply.Preview, "Bond locked · "+want) {
+						t.Fatal("replay offered a different bond", id, prefix, reply)
+					}
+				}
+				delete(f.Marks, prefix+id)
+			}
+		}
+	}
+}
+
 func TestChronicleChoices(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

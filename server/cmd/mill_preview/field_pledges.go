@@ -120,6 +120,9 @@ func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	if v == nil {
 		if _, speaker, kind := f.openDecision(d); kind == "pledge" {
 			c.Description += "\nOptional pledge · Return to " + speaker + " before finishing this task."
+			if skipped := f.bondPreview(d.ID, -1); skipped != "" {
+				c.Description += "\n" + skipped
+			}
 		}
 		return
 	}

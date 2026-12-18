@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Before the pledge
+
+TestPledgeBondPreview checks every hero’s two openings, including accepted, in-progress and completed bonds. When an earlier decision has locked a bond, both previews name the actual quest. The council and journal explain what happens if the pledge is skipped. In headless Chrome at Seta’s tree, [the choices](proofs/expedition-pledge-u8tz07/1.webp) named the level 3 schoolyard and level 5 kiln stories. Pressing 2 [selected the keeper](proofs/expedition-pledge-u8tz07/2.webp) and Enter [confirmed the Star slate](proofs/expedition-pledge-u8tz07/3.webp). Pledge, chronicle, replay, memory and bond tests passed with make balance-sim.
+
 ## December 18 · Home from the islands
 
 TestDetourCampaign reproduced Kit’s missing journal entry after returning to camp and reloading. Both reward choices across all nine homelands now retain a single inactive entry with the original outcome and payment. Headless Chrome opened the saved campaign at camp, showed [the receipt](proofs/expedition-errands-9c511F/1.webp) and [all three families’ responses](proofs/expedition-errands-9c511F/2.webp) in Journal → Done. Reading the entry sent no gameplay actions. Campaign, journal, homeland, priority and checkpoint tests passed with make balance-sim.

@@ -297,6 +297,24 @@ func (f *fieldSession) investigationAt(site string) *questDef {
 	return next
 }
 
+func (f *fieldSession) bondPreview(id string, branch int) string {
+	current := memoryID(id, f.memoryBranch(id))
+	label := "Bond"
+	if f.done(current) || f.memoryStarted(current) {
+		label = "Bond locked"
+	} else if branch < 0 {
+		label = "Without a pledge"
+	} else {
+		current = memoryID(id, branch)
+	}
+	for _, q := range f.memories {
+		if q.ID == current {
+			return fmt.Sprintf("%s · Lv %d · %s", label, q.Level, q.Name)
+		}
+	}
+	return ""
+}
+
 func (f *fieldSession) memoryBranch(id string) int {
 	first, second := memoryID(id, 0), memoryID(id, 1)
 	switch {
