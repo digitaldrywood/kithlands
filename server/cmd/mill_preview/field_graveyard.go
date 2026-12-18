@@ -6,7 +6,13 @@ const graceMessage = "Protected for 5 seconds • Move to safety. Targeting, ski
 const weaknessDuration = 60
 const weaknessMessage = "Graveyard weakness • Deal 20% less damage for 60 seconds."
 
+type recoveryImpact struct {
+	Inside  float64 `json:"inside"`
+	Guarded bool    `json:"guarded"`
+}
+
 type recoveryHit struct {
+	Impact   *recoveryImpact `json:"impact,omitempty"`
 	at       float64
 	source   string
 	SameCast bool    `json:"same_cast,omitempty"`

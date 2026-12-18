@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Distance from safety
+
+The [solo recap](proofs/expedition-impact-lA9u8guU/solo1.webp) shows Alden 2.6 m inside the Belfry Queen’s ring. The [portrait touch recap](proofs/expedition-impact-lA9u8guU/party1.webp) shows the same cast hitting three guarded heroes at different distances. Each value measures the shortest distance to the circle’s edge at impact. Obstacles may require a longer escape. Basic attacks and older saves with no impact data retain the original recap.
+
+Headless Chrome loaded isolated low-health saves from resolved casts. TestGraveyardImpactDepth checked shield state and distance across reload. TestGraveyardGuardianRetry forced a fatal opening hit for each of the nine solo guardians, reloaded while fallen, released at the graveyard, returned to the body and verified a fresh warning on re-engagement with the combat choice intact. The targeted graveyard, guardian and telegraph checks, data validation and balance simulation passed.
+
 ## December 17 · Revisiting decisions
 
 Alden’s [optional pledge](proofs/expedition-choices-sQc2mi6V/optional1.webp) opens [Ada’s location and bearing](proofs/expedition-choices-sQc2mi6V/optional2.webp) without uncovering unexplored terrain or moving the character. Rook’s [nearby review button](proofs/expedition-choices-sQc2mi6V/guardian1.webp) reopened the [guardian decision](proofs/expedition-choices-sQc2mi6V/guardian2.webp). After [confirming the trial](proofs/expedition-choices-sQc2mi6V/guardian3.webp), the tracker [replaced the combat objective](proofs/expedition-choices-sQc2mi6V/guardian4.webp) and removed the choice button.

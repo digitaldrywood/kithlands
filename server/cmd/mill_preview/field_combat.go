@@ -732,7 +732,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 					f.Cooldowns["wound:"+f.Lineup[j]] = f.rules.Resonance.WoundSeconds
 				}
 				hp := f.Progress.HP[j]
-				if f.hurtBy(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast) {
+				depth := radius - f.Members[j].dist(center)
+				if f.applyHit(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast, depth) {
 					return
 				}
 				if levy.Mana > 0 && blocked&(1<<j) == 0 && hp > f.Progress.HP[j] {
@@ -874,6 +875,10 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 }
 
 func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast string) bool {
+	return f.applyHit(e, victim, power, heavy, cast, -1)
+}
+
+func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast string, depth float64) bool {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
@@ -897,9 +902,13 @@ func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast s
 	f.Progress.HP[victim] -= amount
 	if f.graveyards && amount > 0 {
 		copy(f.recentHits[:], f.recentHits[1:])
-		f.recentHits[len(f.recentHits)-1] = recoveryHit{
+		hit := recoveryHit{
 			at: f.Elapsed, source: e.ID, Enemy: e.Name, Hero: f.hero(f.Lineup[victim]).Name, Cast: cast, Damage: amount,
 		}
+		if depth >= 0 {
+			hit.Impact = &recoveryImpact{Inside: depth, Guarded: f.guarded(victim)}
+		}
+		f.recentHits[len(f.recentHits)-1] = hit
 	}
 	if f.Progress.HP[victim] == 0 {
 		delete(f.Cooldowns, "wound:"+f.Lineup[victim])

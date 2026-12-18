@@ -32,6 +32,9 @@ func checkGraveyardHits(t *testing.T, f *fieldSession, want ...recoveryHit) {
 	}
 	for i, expected := range want {
 		got := f.Afterlife.Hits[i]
+		if got.Cast == "" && got.Impact != nil {
+			t.Fatal("basic attack has a blast radius")
+		}
 		if got.Enemy != expected.Enemy || got.Hero != expected.Hero || got.Cast != expected.Cast || got.Damage != expected.Damage {
 			t.Fatalf("hit %d got %+v, want %+v", i, got, expected)
 		}
@@ -77,6 +80,44 @@ func TestGraveyardRecapParty(t *testing.T) {
 	v := pulse(next, fieldCommand{Action: "recovery:revive"})
 	if v.Afterlife == nil || v.Afterlife.Stage != "weak" || len(v.Afterlife.Hits) != 0 {
 		t.Fatal("revival retained the previous defeat", v.Afterlife)
+	}
+}
+
+func TestGraveyardImpactDepth(t *testing.T) {
+	for _, guarded := range []bool{false, true} {
+		f := fresh(t)
+		f.graveyards = true
+		i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "vault_belfry" })
+		e := &f.Foes[i]
+		f.warp(e.point)
+		f.Progress.HP[0] = 1
+		e.Chasing = true
+		if guarded {
+			f.Shield = 2
+		}
+		phase := f.rules.Foes[e.Kind].Phases[0]
+		f.markCast(e, phase.Name, phase.Windup, 1.5, f.anchor().add(point{X: .75}))
+		f.advanceFoe(i, e.Remaining)
+		check := func(s *fieldSession) {
+			t.Helper()
+			if !s.departed() || len(s.Afterlife.Hits) != 1 {
+				t.Fatal("missing impact")
+			}
+			got := s.Afterlife.Hits[0].Impact
+			if got == nil || got.Guarded != guarded || got.Inside != .75 {
+				t.Fatal("wrong impact recap", got)
+			}
+		}
+		check(f)
+		path := filepath.Join(t.TempDir(), "impact.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		next, err := f.game.newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		check(next)
 	}
 }
 
@@ -250,6 +291,55 @@ func TestGraveyardRevive(t *testing.T) {
 	v = pulse(next, fieldCommand{})
 	if v.Afterlife != nil || damage(next) != 10 {
 		t.Fatal("weakness did not end")
+	}
+}
+
+func TestGraveyardGuardianRetry(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.graveyards = true
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			f.Chapters[d.ID] = sentinel
+			f.warp(f.place(d.stepID(fieldwork)).point)
+			use(t, f, d.stepID(fieldwork))
+			pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
+			guardian := d.stepID(sentinel)
+			waitFor(t, f, func() bool { return f.foe(guardian) != nil })
+			e := f.foe(guardian)
+			f.warp(e.point)
+			waitFor(t, f, func() bool { return e.Remaining > 0 })
+			f.Progress.HP[0] = 1
+			f.advanceFoe(slices.IndexFunc(f.Foes, func(foe foeState) bool { return foe.ID == guardian }), e.Remaining)
+			if !f.departed() {
+				t.Fatal("opening cast did not defeat hero")
+			}
+			last := f.Afterlife.Hits[len(f.Afterlife.Hits)-1]
+			if last.Impact == nil || last.Enemy != d.Chronicle.Guard || last.Cast == "" {
+				t.Fatal("missing guardian hit", last)
+			}
+			path := filepath.Join(t.TempDir(), "guardian.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pulse(g, fieldCommand{Action: "recovery:release"})
+			pulse(g, fieldCommand{Action: "recovery:walk"})
+			waitFor(t, g, g.canReclaim)
+			frame := pulse(g, fieldCommand{Action: "recovery:reclaim"})
+			if g.departed() || g.Chapters[d.ID] != sentinel || g.Marks["approach:"+d.ID] != standWatch || g.Marks["settled:"+d.ID] != 0 || frame.Story.ChoiceSite != "" || frame.Story.ContractBonus != g.guardianBonus(d, standWatch) {
+				t.Fatal("lost guardian decision", frame.Message)
+			}
+			boss := g.foe(guardian)
+			if boss == nil || boss.HP != boss.MaxHP || boss.Remaining > 0 || boss.Chasing {
+				t.Fatal("guardian failed to reset", boss)
+			}
+			pulse(g, fieldCommand{Target: guardian})
+			waitFor(t, g, func() bool { return boss.Remaining > 0 })
+		})
 	}
 }
 

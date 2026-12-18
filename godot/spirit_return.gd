@@ -68,6 +68,12 @@ func _entry(parent: Control, text: String, x: int, y: int, width: int, pt: int, 
 	_place(line, x, y, width, 22)
 
 
+func _impact(hit: Dictionary) -> String:
+	var depth := float(hit.impact.inside)
+	var distance := "At edge" if depth < .05 else "%.1f m inside" % depth
+	return distance + ("  ·  Guarded" if hit.impact.guarded else "  ·  Unguarded")
+
+
 func _show_hits(recent: Array) -> void:
 	if recent == hits:
 		return
@@ -76,6 +82,7 @@ func _show_hits(recent: Array) -> void:
 		child.free()
 	recap_height = 0
 	var i := 0
+	var blast := false
 	while i < hits.size():
 		var hit: Dictionary = hits[i]
 		var end := i + 1
@@ -88,6 +95,11 @@ func _show_hits(recent: Array) -> void:
 		row.add_theme_stylebox_override("panel", _plate(fill, fill, 6))
 		var count := end - i
 		var height := 52 if count == 1 else 56 + 24 * count
+		if hit.has("impact"):
+			blast = true
+			if count == 1:
+				height += 24
+				_entry(row, _impact(hit), 12, 49, 454, 15, Color("a1e3db"))
 		_place(row, 0, recap_height, 478, height)
 		var ago := float(hit.get("ago", 0.))
 		var timing := "%.1fs before" % ago if ago >= .05 else "At defeat"
@@ -103,10 +115,21 @@ func _show_hits(recent: Array) -> void:
 			_entry(row, "%d heroes hit" % count, 296, 4, 170, 16, PAPER, true)
 			for j in range(i, end):
 				var y := 52 + 24 * (j - i)
-				_entry(row, hits[j].hero, 12, y, 280, 16, PAPER)
-				_entry(row, "−%d HP" % hits[j].damage, 299, y, 167, 16, Color("ffa697"), true)
+				if hits[j].has("impact"):
+					_entry(row, hits[j].hero, 12, y, 152, 16, PAPER)
+					_entry(row, _impact(hits[j]), 166, y, 205, 14, Color("a1e3db"))
+				else:
+					_entry(row, hits[j].hero, 12, y, 280, 16, PAPER)
+				_entry(row, "−%d HP" % hits[j].damage, 371, y, 95, 16, Color("ffa697"), true)
 		recap_height += height + 4
 		i = end
+	if blast:
+		var tip := Panel.new()
+		recap.add_child(tip)
+		tip.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		_place(tip, 0, recap_height, 478, 32)
+		_entry(tip, "Move past the ring’s edge before the cast ends.", 12, 4, 454, 16, GOLD)
+		recap_height += 32
 
 
 func _layout() -> void:
