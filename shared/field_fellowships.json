@@ -2,7 +2,8 @@
   "alden": {
     "name": "Lockhand Bren",
     "model": "Courier",
-    "title": "The Last Dry Boat",
+    "title": "Grain or Iron",
+    "previous_title": "The Last Dry Boat",
     "level": 1, "xp": 8, "gold": 12, "quantity": 3,
     "clue": "Two families share a ferry. We can launch it once before the water drops. Mother has the seed grain. My brothers have the boatwright’s tools.",
     "question": "Where do we row?",
@@ -28,6 +29,9 @@
             "at": 2,
             "mode": "rush",
             "action": "Reach the drying loft",
+            "station": "grain",
+            "retry": "Collect dry sacks at the sewing table",
+            "miss": "The wet sacks split. Bren saved enough grain for another load.",
             "note": "The grain rattles like rain on the tin roof."
           },
           {
@@ -76,6 +80,9 @@
             "at": 1,
             "mode": "rush",
             "action": "Bring the hot rivets to the keel",
+            "station": "rivets",
+            "retry": "Reheat the rivets by the adze",
+            "miss": "The rivets cooled before they could bend.",
             "note": "The keel holds. The apprentices line up to sign their work."
           },
           {
@@ -118,6 +125,9 @@
             "at": 3,
             "mode": "rush",
             "action": "Carry the test tile to the hearth",
+            "station": "tile",
+            "retry": "Fire a tile at the sun mirror",
+            "miss": "The glaze cracked before it reached the hearth.",
             "note": "The glaze hardens clear enough to see the clay."
           },
           {
@@ -165,6 +175,9 @@
             "at": 5,
             "mode": "rush",
             "action": "Bring a hot sample to the kiln",
+            "station": "lava",
+            "retry": "Draw lava from the siphon",
+            "miss": "The sample set into black glass.",
             "note": "Even a thimble of lava heats a kettle."
           },
           {
@@ -211,7 +224,10 @@
           {
             "at": 1,
             "mode": "rush",
-            "action": "Pour it into the moon bed",
+            "action": "Pour the note into the moon bed",
+            "station": "bottle",
+            "retry": "Bottle another note",
+            "miss": "The hum faded before it reached the roots.",
             "note": "Silver tips break the soil."
           },
           {
@@ -244,6 +260,9 @@
             "at": 4,
             "mode": "rush",
             "action": "Dust the unlit flower",
+            "station": "net",
+            "retry": "Return to the moth net",
+            "miss": "The wind stripped the pollen from the moth’s wings.",
             "note": "Its petals open like a lantern."
           },
           {
@@ -306,6 +325,9 @@
             "at": 4,
             "mode": "rush",
             "action": "Run the brace to the shaft",
+            "station": "brace",
+            "retry": "Fetch a brace at the echo wall",
+            "miss": "The stair shifted. Pell has cut a longer brace.",
             "note": "The stone stops moving."
           },
           {
@@ -349,6 +371,9 @@
             "at": 0,
             "mode": "rush",
             "action": "Send the all-clear slip",
+            "station": "slip",
+            "retry": "Get a slip at the second basket",
+            "miss": "The lift moved again. Pell needs a fresh count.",
             "note": "The shift whistles back in four voices."
           }
         ]
@@ -394,7 +419,10 @@
           {
             "at": 4,
             "mode": "rush",
-            "action": "Follow its shadow",
+            "action": "Follow the kite’s shadow",
+            "station": "kite",
+            "retry": "Relaunch the kite on the draft",
+            "miss": "The kite dipped behind the cliff.",
             "note": "The shadow marks a sheltered path."
           },
           {
@@ -426,6 +454,9 @@
             "at": 7,
             "mode": "rush",
             "action": "Set the hive beside the flowers",
+            "station": "hive",
+            "retry": "Regroup at the swarm basket",
+            "miss": "The bees circled back to their queen.",
             "note": "Noll keeps a comb for the beekeeper."
           },
           {
@@ -484,6 +515,9 @@
             "at": 4,
             "mode": "rush",
             "action": "Tow the lure through the gate",
+            "station": "lure",
+            "retry": "Silver the lure again",
+            "miss": "The lure went dull and the shoal scattered.",
             "note": "The ward water runs clear."
           },
           {
@@ -521,6 +555,9 @@
             "at": 4,
             "mode": "rush",
             "action": "Bring fresh water to the clinic",
+            "station": "water",
+            "retry": "Refill at the breathing coral",
+            "miss": "Salt water seeped into the flask.",
             "note": "A patient takes the cup without help."
           },
           {
@@ -573,6 +610,9 @@
             "at": 5,
             "mode": "rush",
             "action": "Deliver proof to the steward",
+            "station": "rubbing",
+            "retry": "Take another charcoal rubbing",
+            "miss": "The charcoal smeared under Neve’s mitten.",
             "note": "The steward tears the lien in half."
           },
           {
@@ -598,6 +638,9 @@
             "at": 4,
             "mode": "rush",
             "action": "Carry the wash to the ice",
+            "station": "wash",
+            "retry": "Mix another thawing wash",
+            "miss": "The wash froze in the bowl.",
             "note": "The first line softens."
           },
           {
@@ -662,6 +705,9 @@
             "at": 7,
             "mode": "rush",
             "action": "Take the rope to the far piling",
+            "station": "rope",
+            "retry": "Rewind the cradle rope",
+            "miss": "The current pulled the loop loose.",
             "note": "The dwelling glides into the loop."
           },
           {
@@ -687,6 +733,9 @@
             "at": 5,
             "mode": "rush",
             "action": "Wrap the eggs in wet moss",
+            "station": "moss",
+            "retry": "Gather wet moss at the root mat",
+            "miss": "The moss dried in the wind.",
             "note": "Tiny eyes turn towards Dul."
           },
           {
@@ -750,7 +799,10 @@
           {
             "at": 1,
             "mode": "rush",
-            "action": "Carry it across the causeway",
+            "action": "Carry the flame across the causeway",
+            "station": "wick",
+            "retry": "Relight the wick at the tower",
+            "miss": "The wind took the flame.",
             "note": "A boat turns towards us."
           },
           {
@@ -788,6 +840,9 @@
             "at": 5,
             "mode": "rush",
             "action": "Take the last cup to the crossing",
+            "station": "cup",
+            "retry": "Refill the cup at the bell",
+            "miss": "The crossing emptied. Ota calls the pilgrims back.",
             "note": "The rescued pilgrim recognises his own name."
           },
           {

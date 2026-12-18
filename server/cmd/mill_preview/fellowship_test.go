@@ -8,6 +8,52 @@ import (
 	"testing"
 )
 
+func TestGuideDeadlines(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for index, path := range d.Fellow.Paths {
+			t.Run(d.ID+"/"+path.Label, func(t *testing.T) {
+				f := fresh(t)
+				f.storyAction("story:" + d.ID)
+				for stage, stop := range path.Stops {
+					if stop.Mode != "rush" {
+						continue
+					}
+					run := &fellowshipRun{Path: index, Stage: stage - 1, Guide: d.Fellow.home}
+					f.Fellows = map[string]*fellowshipRun{d.ID: run}
+					v := f.frame(false)
+					if v.Fellow.Station != stop.Station || v.Fellow.Pickup != fellowID(d.ID, path.Stops[stage-1].At) || !strings.Contains(v.Story.Description, stop.Action) || !strings.Contains(v.Fellow.Cue, "Timed run next") {
+						t.Fatal("missing warning", v.Story)
+					}
+					run.Stage = stage
+					run.Seconds = .1
+					f.escort(.2)
+					v = f.frame(false)
+					if !run.Retry || v.Fellow.Station != stop.Station || v.Story.Objective != stop.Retry || !strings.Contains(v.Story.Description, stop.Action) || !strings.Contains(v.Message, stop.Miss) {
+						t.Fatal("missing recovery", v.Story, v.Message)
+					}
+					origin := f.place(fellowID(d.ID, path.Stops[stage-1].At))
+					f.warp(origin.point)
+					f.visitFellow(origin)
+					if run.Retry || run.Stage != stage || run.Seconds <= 0 || f.frame(false).Story.Objective != stop.Action {
+						t.Fatal("did not restart", run)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestGuideLegacyReceipt(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	f.Fellows = map[string]*fellowshipRun{d.ID: {Stage: len(d.Fellow.Paths[0].Stops)}}
+	f.receipt("The Last Dry Boat", 8, 12, "Flax ×3", "")
+	f.restorePayouts()
+	if entry := f.PaidQuests[fellowID(d.ID, 0)]; entry != f.Recent[0] {
+		t.Fatal("lost legacy guide reward", entry)
+	}
+}
+
 func TestGuideFocus(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -514,7 +560,7 @@ func TestFellowshipRoutes(t *testing.T) {
 						if d.ID == "mira" && index == 0 {
 							c.turn("story:pause")
 							reload()
-							if pending := offer(c.v); pending.Action != "story:resume" || !strings.Contains(pending.Description, "fresh parcel") {
+							if pending := offer(c.v); pending.Action != "story:resume" || !strings.Contains(pending.Description, path.Stops[c.f.Fellows[d.ID].Stage].Action) || pending.Objective != path.Stops[c.f.Fellows[d.ID].Stage].Retry {
 								c.fail("lost parcel recovery instructions after reload")
 							}
 							c.turn(offer(c.v).Action)

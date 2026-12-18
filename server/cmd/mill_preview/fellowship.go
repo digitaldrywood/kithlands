@@ -14,6 +14,7 @@ import (
 // A local expedition may be put aside and resumed without changing a
 // numbered story objective. Its travelling partner has a real nav position.
 type fellowshipDef struct {
+	PreviousTitle                      string `json:"previous_title"`
 	home                               point
 	Name, Model, Title, Clue, Question string
 	Level, XP, Gold, Quantity          int
@@ -25,9 +26,9 @@ type fellowPath struct {
 	Extra                int
 }
 type fellowStop struct {
-	At                 int
-	Mode, Action, Note string
-	Sources            []guideSupply
+	At                                       int
+	Mode, Action, Note, Retry, Miss, Station string
+	Sources                                  []guideSupply
 }
 type guideSupply struct {
 	At                 int
@@ -49,6 +50,8 @@ type fellowshipRun struct {
 	Collected              uint8 `json:",omitempty"`
 }
 type fellowshipView struct {
+	Station   string            `json:"station,omitempty"`
+	Pickup    string            `json:"pickup,omitempty"`
 	Returning bool              `json:"returning,omitempty"`
 	Guide     point             `json:"guide"`
 	Name      string            `json:"name"`
@@ -93,6 +96,9 @@ func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 		for i, s := range path.Stops {
 			if s.At < 0 || s.At >= len(d.Points) || last == s.At || s.Action == "" || s.Note == "" || !slices.Contains([]string{"lead", "care", "rush", "pulse"}, s.Mode) || (i == 0 && s.Mode == "rush") {
 				return nil, fmt.Errorf("invalid stop %d for %s", i, d.ID)
+			}
+			if s.Mode == "rush" && (s.Retry == "" || s.Miss == "" || s.Station == "") {
+				return nil, fmt.Errorf("missing recovery at stop %d for %s", i, d.ID)
 			}
 			if len(s.Sources) > 0 {
 				jobs++
@@ -328,7 +334,7 @@ func (r *fellowshipRun) target(path fellowPath) fellowStop {
 	}
 	if r.Retry && r.Stage > 0 {
 		s.At = path.Stops[r.Stage-1].At
-		s.Action = "Return for a fresh parcel"
+		s.Action = s.Retry
 		s.Mode = "retry"
 	} else if r.Gather {
 		for i, source := range s.Sources {
@@ -528,7 +534,7 @@ func (f *fieldSession) escort(dt float64) {
 			r.Retry = true
 			f.pending = ""
 			f.path = nil
-			f.Progress.Message = "The parcel spoiled. Return to the last stop for another."
+			f.Progress.Message = s.Miss + " " + s.Retry
 			f.dirty = true
 		}
 	}
@@ -606,6 +612,10 @@ func (f *fieldSession) guideReward(v *fellowshipDef, r *fellowshipRun) string {
 	return fmt.Sprintf("%d XP · %d gold · %s ×%d", f.questXP(v.Level, v.XP), v.Gold, f.material(path.Gift).Name, r.quantity(v))
 }
 
+func (r *fellowshipRun) restartHint(path fellowPath) string {
+	return "The timer restarts when you interact. Next goal · " + path.Stops[r.Stage].Action
+}
+
 func (f *fieldSession) pendingGuide(id string) *journalEntry {
 	r := f.Fellows[id]
 	if r == nil || id == f.soloID() || f.fellowGift(id) != "" {
@@ -623,7 +633,7 @@ func (f *fieldSession) pendingGuide(id string) *journalEntry {
 		Reward:      fmt.Sprintf("%d gold · %s ×%d", v.Gold, f.material(path.Gift).Name, r.quantity(v)),
 	}
 	if r.Retry {
-		row.Description += "\nCollect a fresh parcel at the previous stop to restart the clock."
+		row.Description += "\n" + r.restartHint(path)
 	}
 	if f.Chapters[id] == len(d.Steps) {
 		row.Description += "\nThis starts a solo replay. Your recruitment and quest progress stay saved."
@@ -649,7 +659,7 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 			row.Progress = checkpoint.Progress
 			row.Description = path.Label + " · " + v.Name
 			if r.Retry {
-				row.Description += "\nThe previous stop has a fresh parcel. The clock starts when you collect it."
+				row.Description += "\n" + r.restartHint(path)
 			}
 			row.Reward = f.guideReward(v, r)
 			frame.Quests = append(frame.Quests, row)
@@ -704,7 +714,14 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	card.Guide = r.Guide
 	s := r.target(path)
 	card.Mode = s.Mode
-	card.Cue = map[string]string{"lead": "Escort your companion to the marker", "care": "Stand still while working", "retry": "Collect a new parcel at the previous stop"}[s.Mode]
+	if s.Mode == "retry" || s.Mode == "rush" {
+		card.Station = s.Station
+		card.Pickup = fellowID(d.ID, path.Stops[r.Stage-1].At)
+	} else if r.Stage+1 < len(path.Stops) && path.Stops[r.Stage+1].Mode == "rush" {
+		card.Station = path.Stops[r.Stage+1].Station
+		card.Pickup = fellowID(d.ID, path.Stops[r.Stage].At)
+	}
+	card.Cue = map[string]string{"lead": "Escort your companion to the marker", "care": "Stand still while working", "retry": "Interact to restart the timer"}[s.Mode]
 	if s.Mode == "collect" {
 		for i, source := range s.Sources {
 			if r.Collected&(1<<i) == 0 {
@@ -719,7 +736,7 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 		card.Cue = "Materials 2/2 · Ready to work"
 	}
 	if s.Mode == "rush" {
-		card.Cue = fmt.Sprintf("Deliver in %.0f s", math.Ceil(r.Seconds))
+		card.Cue = fmt.Sprintf("%.0f s left", math.Ceil(r.Seconds))
 	}
 	if s.Mode == "pulse" {
 		card.Ready = r.Seconds >= 3.5
@@ -732,10 +749,19 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	if r.Stage > 0 {
 		desc = path.Stops[r.Stage-1].Note
 	}
+	if s.Mode == "retry" {
+		desc = r.restartHint(path)
+	} else {
+		desc += " " + card.Cue + "."
+		if s.Mode != "collect" && r.Stage+1 < len(path.Stops) && path.Stops[r.Stage+1].Mode == "rush" {
+			desc += "\nTimed run next · " + path.Stops[r.Stage+1].Action
+			card.Cue += " · Timed run next"
+		}
+	}
 	checkpoint := r.checkpoint(v)
 	frame.Story = storyCard{
 		ID: d.ID, Level: v.Level, Name: v.Title,
-		Description: path.Label + " · " + desc + " " + card.Cue + ".",
+		Description: path.Label + " · " + desc,
 		Objective:   checkpoint.Recap, Progress: checkpoint.Progress,
 		Action: "use:" + fellowID(d.ID, s.At), Label: "Track objective",
 	}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Grain or Iron
+
+Bren’s guide quest now uses the name Grain or Iron to distinguish it from Kit’s bread deliveries. Old receipts still match The Last Dry Boat. Each timed run has a preparation station, advance warning and a specific way to restart without repeating earlier work. In headless Chrome, [the sacks on the bench](proofs/expedition-deadline-XWD2Z1KL/run1.webp) marked the sewing task. [The journal](proofs/expedition-deadline-XWD2Z1KL/run2.webp) named the drying loft before [the countdown](proofs/expedition-deadline-XWD2Z1KL/run4.webp). [Missing the deadline](proofs/expedition-deadline-XWD2Z1KL/run6.webp) sent Alden back for dry sacks. [Interacting at the bench](proofs/expedition-deadline-XWD2Z1KL/run7.webp) [restarted the run at 2/5](proofs/expedition-deadline-XWD2Z1KL/run8.webp).
+
+TestGuideDeadlines and TestFellowshipRoutes cover both paths in nine homelands. TestGuideLegacyReceipt verifies the previous title. Headless Godot built every station mesh. The journal test, make validate-data and make balance-sim passed. Only the grain workstation has visual verification so far. The long failure message briefly covers the guide banner.
+
 ## December 17 · Pausing an escort
 
 The guide tracker now shows only the current route. Pausing restores the previous homeland pin and makes the origin decision available again. Starting a guide from camp respects hidden tracking. An explicit new pin takes precedence. TestGuideFocus checks the pledge and guardian stages in all nine homelands with save reloads. In headless Chrome, [Bren’s delivery](proofs/expedition-focus-mBVDLG1x/focus2.webp) was at 2/5. Pause quest [restored Kit’s wheat objective](proofs/expedition-focus-mBVDLG1x/focus4.webp). [The paused route](proofs/expedition-focus-mBVDLG1x/focus5.webp) explained when the delivery timer would restart. [Resume quest](proofs/expedition-focus-mBVDLG1x/focus6.webp) restored the parcel pickup at 2/5 without an unrelated pledge prompt.

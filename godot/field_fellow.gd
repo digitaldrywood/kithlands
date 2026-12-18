@@ -10,6 +10,7 @@ var _paused := false
 var _guide: Dictionary = {}
 var _supplies: Array[MeshInstance3D] = []
 var _models := {}
+var _bench := MeshInstance3D.new()
 
 
 func _ready() -> void:
@@ -24,6 +25,8 @@ func _ready() -> void:
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ring.hide()
 	add_child(_ring)
+	_bench.visibility_range_end = 45.
+	add_child(_bench)
 	var layer := CanvasLayer.new()
 	layer.layer = 0
 	add_child(layer)
@@ -49,6 +52,7 @@ func record(site: Dictionary) -> void:
 func refresh(data: Dictionary, indoors: bool) -> void:
 	_guide = data.get("fellow", {})
 	_paused = not _guide.get("active", false)
+	_station(indoors)
 	_show_supplies([] if _paused or indoors else _guide.get("sources", []))
 	var show_cue: bool = (
 		not _paused and not indoors and not data.combat and not data.get("hide_objective")
@@ -129,6 +133,21 @@ static func follow_link(meta: Variant, bag) -> void:
 	bag.handle_escape()
 
 
+func _station(indoors: bool) -> void:
+	var kind: String = _guide.get("station", "")
+	var id: String = _guide.get("pickup", "")
+	_bench.visible = not _paused and not indoors and not kind.is_empty() and _spot.has(id)
+	if not _bench.visible:
+		return
+	if not _models.has(kind):
+		_models[kind] = Supply.new(kind).workbench(kind)
+	_bench.mesh = _models[kind]
+	var at: Vector3 = _spot[id] - Vector3(0., .118, 1.18)
+	if elevation.is_valid():
+		at.y = elevation.call(at)
+	_bench.position = at
+
+
 func _show_supplies(sources: Array) -> void:
 	var used := 0
 	for source in sources:
@@ -177,6 +196,74 @@ class Supply extends "res://wild_carving.gd":
 		material.roughness = .47 if kind in ["shell", "ore"] else .85
 		var mesh := finish()
 		mesh.surface_set_material(0, material)
+		return mesh
+
+	func workbench(kind: String) -> ArrayMesh:
+		for x in [-.62, .62]:
+			for z in [-.28, .28]:
+				slab(Vector3(x, .36, z), Vector3(.105, .96, .105), "67422c")
+				slab(Vector3(x, .72, z), Vector3(.12, .074, .12), "39404a")
+			slab(Vector3(x, .25, 0.), Vector3(.09, .11, .68), "865439")
+		slab(Vector3(0., .23, 0.), Vector3(1.37, .11, .085), "72452f")
+		for i in 4:
+			slab(Vector3(0., .86, (i - 1.5) * .217), Vector3(1.63, .095, .211), ["966239", "af7b49", "865534", "a56c3d"][i])
+		var p := Y * .91
+		var brass := "ce9046"
+		var iron := "485664"
+		var linen := "ead09e"
+		var cord := "ae793c"
+		match kind:
+			"grain", "moss":
+				for i in 3:
+					var base := p + X * (i - 1) * .42
+					var cloth: String = "639166" if kind == "moss" else ["ca995f", "ddbf89", "b18559"][i] as String
+					beam(base, base + .28*Y, .155, cloth, .21, 11)
+					beam(base + .28*Y, base + .43*Y, .21, cloth, .068, 11)
+					beam(base + .43*Y, base + .52*Y, .06, cloth, .118)
+					beam(base + .405*Y, base + .45*Y, .089, "63372a")
+					rope(base + .43*Y, base + .23*Z + .22*Y, .06, .015, cord)
+			"rivets", "tile", "lava", "wick":
+				beam(p, p + .23*Y, .25, iron, .37, 12)
+				beam(p + .23*Y, p + .25*Y, .38, brass, .38, 12)
+				for i in 15:
+					var a := p + X.rotated(Y, i * 2.4) * (.07 + i*.014) + Y*.26
+					beam(a, a + Y * rng.randf_range(.08, .24), .064, ["fd9333", "ffcc60", "b9431d"][i%3], .014)
+				slab(p + .56*X + .035*Y, Vector3(.24,.07,.52), "aa4d36" if kind == "tile" else iron)
+			"brace", "rope", "hive":
+				for i in 4:
+					slab(p + Y*.05 + Z*(i-1.5)*.16, Vector3(1.4,.1,.15), "c28d56")
+				for i in 8:
+					var a := p + Y*(.14+i*.06)
+					var radius := .31 - (i*.021 if kind == "hive" else 0.)
+					beam(a, a + Y*.065, radius, cord if i%2 else "dbae63", radius*.98, 16)
+			"slip", "rubbing":
+				slab(p + Y*.009, Vector3(1.,.016,.58), linen)
+				for side: float in [-1., 1.]:
+					var a := p + X*.5*side + Y*.08
+					beam(a - Z*.32, a + Z*.32, .084, linen)
+				for i in 6:
+					slab(p + Vector3(0.,.021,.065*(i-3)), Vector3(rng.randf_range(.3,.76),.005,.012), "59443a")
+			"kite", "net":
+				var a := p + .72*Y
+				beam(p, a + .53*Y,.033,cord)
+				beam(a - X*.54,a + X*.54,.03,cord)
+				for side: float in [-1.,1.]:
+					quad(a + .48*Y, a + .49*X*side, p + .06*Y, a, "a63624" if side > 0 else linen)
+					rope(a + .48*X*side, p + .68*X*side, .15,.014,brass)
+			_:
+				for i in 3:
+					var a := p + X*(i-1)*.41
+					var glaze: String = ["487d83","517199","39796f"][i] as String
+					beam(a, a + .25*Y, .115, glaze, .167, 12)
+					beam(a + .25*Y, a + .34*Y, .167, glaze, .075, 12)
+					beam(a + .34*Y, a + .43*Y, .079, brass)
+					beam(a + .43*Y, a + .46*Y, .1, linen)
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.roughness = .78
+		var mesh := finish()
+		mesh.surface_set_material(0, mat)
 		return mesh
 
 	func sheaf() -> void:

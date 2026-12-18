@@ -1535,7 +1535,7 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		if guide.get("reward"):
 			lines.append("[color=#8de0b2]Reward[/color]   " + guide.reward)
 		if guide.get("mode") == "rush":
-			lines.append("Pausing returns your parcel. Collect another when you resume.")
+			lines.append("Pausing ends this attempt. You can restart at the last stop.")
 		Journal.objective_action(self, story)
 		_alternate("story:pause", "Pause quest")
 		secondary.disabled = state.get("combat", false)

@@ -80,7 +80,12 @@ func (f *fieldSession) restorePayouts() {
 	for _, d := range f.storyDefs {
 		key := detourID(d.ID)
 		restore(key, d.Detour.Name, f.done(key))
-		restore(fellowID(d.ID, 0), d.Fellow.Title, f.fellowGift(d.ID) != "")
+		if f.fellowGift(d.ID) != "" {
+			restore(fellowID(d.ID, 0), d.Fellow.Title, true)
+			if d.Fellow.PreviousTitle != "" {
+				restore(fellowID(d.ID, 0), d.Fellow.PreviousTitle, true)
+			}
+		}
 	}
 	for _, r := range f.wild.Regions {
 		restore(r.ID, r.Title, f.wildStep(r) == len(r.Steps))
