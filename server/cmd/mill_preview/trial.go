@@ -6,6 +6,7 @@ import (
 )
 
 const trialLimit = 64
+const trialDeadEnd = "No route from here. Undo a move or reset."
 
 type trialRun struct {
 	Trace  string `json:"trace"`
@@ -61,8 +62,27 @@ func (t *trialRun) checkRoute(q trialDef, board string) {
 	}
 	route := q.solution(board)
 	if route == "" || len(t.Trace)+len(route) > trialLimit {
-		t.Note = "No route from here. Undo a move or reset."
+		t.Note = trialDeadEnd
 	}
+}
+
+func (f *fieldSession) trialReminder(d storyDef) string {
+	run := f.Practice[d.ID]
+	if run == nil {
+		return ""
+	}
+	q, ok := d.currentTrial(&f.expedition)
+	if !ok {
+		return ""
+	}
+	text := fmt.Sprintf("%s · Resume at move %d", q.Title, len(run.Trace)+1)
+	if run.Guide {
+		text += " · Guided · No mastery"
+	}
+	if run.Note == trialDeadEnd {
+		text += "\n" + trialDeadEnd
+	}
+	return text
 }
 
 func (f *fieldSession) checkTrials(s *expedition) error {
@@ -222,7 +242,7 @@ func (f *fieldSession) trialAction(action string) {
 	case "guide":
 		route := q.solution(v.Board)
 		if len(route) == 0 || len(t.Trace)+len(route) > trialLimit {
-			t.Note = "No route from here. Undo a move or reset."
+			t.Note = trialDeadEnd
 			return
 		}
 		t.Guide = true

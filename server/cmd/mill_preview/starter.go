@@ -391,12 +391,9 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	}
 	frame.Story.ChoiceSite, frame.Story.ChoiceName, _ = f.openDecision(d)
 	f.accordStory(d, frame)
-	if run := f.Practice[d.ID]; run != nil && frame.Trial == nil {
-		if q, ok := d.currentTrial(&f.expedition); ok {
-			frame.Story.Description += fmt.Sprintf("\n%s · Resume at move %d", q.Title, len(run.Trace)+1)
-			if run.Guide {
-				frame.Story.Description += " · Guided · No mastery"
-			}
+	if frame.Trial == nil {
+		if reminder := f.trialReminder(d); reminder != "" {
+			frame.Story.Description += "\n" + reminder
 		}
 	}
 	f.vowStory(d, &frame.Story)

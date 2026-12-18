@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Remembering the next move
+
+The roster now recalls a [guardian decision](proofs/expedition-resume-b5aeog/step1.webp), an [unanswered pledge](proofs/expedition-resume-b5aeog/step2.webp) or [paused puzzle](proofs/expedition-resume-b5aeog/step3.webp). The [resumed story](proofs/expedition-resume-b5aeog/step4.webp) repeats the trial details. Inspected in Chrome with a separate camp save. TestCampTrialResume reopened and finished 27 guided boards across all nine heroes. TestTrappedTrolley preserved the dead end across a camp reload and confirmed undo kept mastery available. TestCampDecisionReminder checked the speaker and review site for both decisions in each homeland. Story, guardian, pledge and trial regression checks passed. Native and touch reviews remain open.
+
 ## December 18 · Keeping a pledge open
 
 The [warning](proofs/expedition-pledge-tpJMbv/step2.webp) names the speaker and both routes. Keeping the decision open leaves the task and reward pending. Finishing pays once and leads to the [guardian decision](proofs/expedition-pledge-tpJMbv/step4.webp). Existing pledges, including older saves without vow marks, bypass this question. Tested unpledged fieldwork, pledge handoff, chronicle choices, solo origin completion, guardian agreements and replays in Go. Headless Godot dialogue, notice and journal checks passed. Inspected both options with keyboard in Chrome on an isolated Alden fieldwork save. Native and touch flows remain unchecked.

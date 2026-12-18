@@ -545,6 +545,13 @@ func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
 		checkpoint.Objective = target.Action
 		checkpoint.Progress = f.vowProgress(d)
 	}
+	if reminder := f.trialReminder(d); reminder != "" {
+		checkpoint.Recap = reminder + "\n" + checkpoint.Recap
+	} else if _, speaker, kind := f.openDecision(d); kind == "pledge" {
+		checkpoint.Recap = "Optional pledge · Return to " + speaker + " before finishing this task.\n" + checkpoint.Recap
+	} else if kind == "approach" {
+		checkpoint.Recap = "Trial or combat · Review your options at " + speaker + " before facing the guardian.\n" + checkpoint.Recap
+	}
 	return checkpoint
 }
 

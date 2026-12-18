@@ -128,6 +128,57 @@ func TestTrialSolutions(t *testing.T) {
 	}
 }
 
+func TestCampTrialResume(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			for _, step := range []int{2, 4, sentinel} {
+				if !f.storyAction("story:" + d.ID) {
+					t.Fatal("start", step)
+				}
+				f.Chapters[d.ID] = step
+				if step == sentinel {
+					f.questItem("approach:"+d.ID, offerAid)
+				}
+				site := f.place(d.stepID(step))
+				f.warp(site.point)
+				use(t, f, site.ID)
+				first := f.trialView(d)
+				if first == nil {
+					t.Fatal("missing trial", step)
+				}
+				next := pulse(f, fieldCommand{Action: first.Serial + "guide"}).Trial
+				if next == nil || next.Count != 1 {
+					t.Fatal("guide did not advance", step)
+				}
+				pulse(f, fieldCommand{Action: next.Serial + "close"})
+				if !f.storyAction("story:leave") {
+					t.Fatal("leave")
+				}
+				f = reloadOrders(t, f)
+				c := f.storyCheckpoint(d.ID)
+				want := first.Title + " · Resume at move 2 · Guided · No mastery"
+				if c == nil || !strings.Contains(c.Recap, want) {
+					t.Fatal("missing camp reminder", step, c)
+				}
+				if !f.storyAction("story:"+d.ID) || !strings.Contains(f.currentStoryCard().Description, want) {
+					t.Fatal("missing journal reminder", step)
+				}
+				f.warp(site.point)
+				use(t, f, site.ID)
+				resumed := f.trialView(d)
+				if resumed == nil || resumed.Board != next.Board || resumed.Award != 0 || !resumed.Guided {
+					t.Fatal("lost guided board", step)
+				}
+				playChapter(t, f, d, step)
+				if !f.storyAction("story:leave") || f.Practice[d.ID] != nil {
+					t.Fatal("trial still pending", step)
+				}
+			}
+		})
+	}
+}
+
 func TestTrappedTrolley(t *testing.T) {
 	f := fresh(t)
 	pulse(f, fieldCommand{Action: "story:brin"})
@@ -153,6 +204,21 @@ func TestTrappedTrolley(t *testing.T) {
 	resumed := back.frame(false).Trial
 	if resumed == nil || resumed.Note != v.Trial.Note {
 		t.Fatal("lost warning on reload", resumed)
+	}
+	pulse(back, fieldCommand{Action: resumed.Serial + "close"})
+	if !back.storyAction("story:leave") {
+		t.Fatal("leave trapped trial")
+	}
+	back = reloadOrders(t, back)
+	if c := back.storyCheckpoint(d.ID); c == nil || !strings.Contains(c.Recap, "Resume at move 5") || !strings.Contains(c.Recap, "Undo") {
+		t.Fatal("lost dead end warning at camp", c)
+	}
+	back.storyAction("story:" + d.ID)
+	back.warp(site.point)
+	use(t, back, site.ID)
+	resumed = back.trialView(d)
+	if resumed == nil || resumed.Note != trialDeadEnd {
+		t.Fatal("missing warning on return")
 	}
 	next := pulse(back, fieldCommand{Action: resumed.Serial + "undo"}).Trial
 	if next.Note != "" || next.Award != v.Trial.Award || next.Guided {

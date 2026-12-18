@@ -266,6 +266,30 @@ func TestPledgeHandoff(t *testing.T) {
 	}
 }
 
+func TestCampDecisionReminder(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			for _, step := range []int{fieldwork, sentinel} {
+				f.Chapters[d.ID] = step
+				site, name, _ := f.openDecision(d)
+				if !f.storyAction("story:leave") {
+					t.Fatal("leave")
+				}
+				f = reloadOrders(t, f)
+				c := f.storyCheckpoint(d.ID)
+				if name == "" || c == nil || !strings.Contains(c.Recap, name) || c.Objective != d.Steps[step][1] {
+					t.Fatal("missing decision at camp", c)
+				}
+				if !f.storyAction("story:"+d.ID) || f.currentStoryCard().ChoiceSite != site {
+					t.Fatal("lost decision on resume", site)
+				}
+			}
+		})
+	}
+}
+
 func TestUnpledgedFieldwork(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
