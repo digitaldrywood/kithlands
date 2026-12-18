@@ -500,8 +500,8 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		if q.ID == id {
 			if q.Evidence != nil {
 				details.Work = ""
-				q = f.evidenceStory(q)
 			}
+			q = f.questNarrative(q)
 			threads = q.Threads
 		}
 		if q.ID == id && q.Coda != "" {
@@ -593,9 +593,7 @@ func (f *fieldSession) questDirections(q questDef) questDef {
 	if q.AfterEvidence != "" && f.done(q.After) && f.Marks["picked:"+q.After+":"+evidenceSource] > 0 {
 		q.Description = q.AfterEvidence
 	}
-	if q.Evidence != nil {
-		q = f.evidenceStory(q)
-	}
+	q = f.questNarrative(q)
 	if len(q.Sources) > 0 {
 		return f.sourceDirections(q)
 	}

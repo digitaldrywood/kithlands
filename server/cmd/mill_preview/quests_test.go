@@ -1064,6 +1064,64 @@ func TestVaultRewardDirections(t *testing.T) {
 	}
 }
 
+func TestBossRematchStory(t *testing.T) {
+	for _, id := range []string{"queen", "vesper"} {
+		for _, early := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/early=%t", id, early), func(t *testing.T) {
+				f := fresh(t)
+				q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })]
+				f.questItem("done:"+q.After, 1)
+				want := huntRematch{q.Description, q.Objective, q.ReadyLine, q.Coda}
+				if early {
+					f.questItem(q.Event, 1)
+					want = *q.Rematch
+				}
+				check := func(status string) {
+					t.Helper()
+					f.warp(f.place(q.NPC).point)
+					if !f.openQuestHost(q.NPC) {
+						t.Fatal("missing conversation")
+					}
+					f.hostReply(f.hostCard(), "reply:topic:"+id)
+					card := f.hostCard()
+					_, clue, _ := strings.Cut(want.Description, " • ")
+					if status == "ready" {
+						clue = want.ReadyLine
+					}
+					if card.Errand.Status != status || card.Clue != clue || card.Question != want.Objective {
+						t.Fatal(status, card.Clue, card.Question)
+					}
+					var v fieldFrame
+					f.questRows(&v)
+					if !slices.ContainsFunc(v.Quests, func(r journalEntry) bool {
+						return r.ID == id && strings.Contains(r.Description, want.Description)
+					}) {
+						t.Fatal("journal lost the story", status)
+					}
+				}
+				check("offer")
+				f.hostReply(f.hostCard(), "reply:accept:"+id)
+				f = reloadOrders(t, f)
+				check("active")
+				f.questItem(q.Event, 1)
+				f = reloadOrders(t, f)
+				check("ready")
+				gold := f.Gold
+				f.hostReply(f.hostCard(), "reply:complete:"+id)
+				if !f.done(id) || f.hostCard().Clue != want.Coda || !strings.Contains(f.Progress.Message, want.Coda) || f.Gold != gold+q.Gold {
+					t.Fatal("wrong ending or payment", f.Progress.Message)
+				}
+				f = reloadOrders(t, f)
+				if !slices.ContainsFunc(f.frame(false).Quests, func(r journalEntry) bool {
+					return r.ID == id && r.Done && r.Description == want.Coda
+				}) {
+					t.Fatal("lost ending")
+				}
+			})
+		}
+	}
+}
+
 func TestBossHuntCredit(t *testing.T) {
 	for _, tc := range []struct{ id, target string }{{"queen", "vault_belfry"}, {"vesper", "vault_hound"}} {
 		t.Run(tc.id, func(t *testing.T) {

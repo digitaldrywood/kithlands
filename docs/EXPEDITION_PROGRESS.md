@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · What changed before the quest
+
+If the party wins before accepting a hunt, Elin now tells you why the running mill is still unsafe and Tor explains how the broken collar grew back. Both rematches still need a new victory. Their offers, objectives, turn-ins and completed journal entries follow the kill history at acceptance. A first win after acceptance keeps the original ending. No new save fields or additional payouts.
+
+A kept homeland pledge now appears in the final conversation, including a promise repaired after a setback. A skipped or unfinished pledge leaves the original ending intact. In staged headless Chrome saves at 1087 × 843, F opened [Elin’s rematch offer](proofs/expedition-rematch-sZTX4e/queen.webp) with the wheel already turning and [Alden’s homecoming](proofs/expedition-rematch-sZTX4e/pledge.webp) with the first bucket delivered. Vesper and the other homelands were checked in Go.
+
+TestBossRematchStory, TestBossHuntCredit, TestVaultRewardDirections, TestMillRestoration, TestBossQuestAdvice, TestPatrolEvidence, the pledge tests, FounderFirstReload and OriginsAsFirstUnlock passed. Ran make validate-data and make balance-sim.
+
 ## December 18 · Healing around cover
 
 In a trio, a mobile backline healer now looks for a ranged position with a clear view of an injured ally on the other flank. The healer keeps sight of the leader, frontliner and enemy, honors the active profile’s healing threshold and stays at the original safe distance if no clear ranged position exists. Hold still takes precedence.

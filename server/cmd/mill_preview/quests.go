@@ -37,7 +37,12 @@ type patrolEvidence struct {
 	Gold                             int
 }
 
+type huntRematch struct {
+	Description, Objective, ReadyLine, Coda string
+}
+
 type questDef struct {
+	Rematch                                                       *huntRematch
 	AfterEvidence                                                 string
 	Evidence                                                      *patrolEvidence
 	RescueWard, ReadyLine                                         string
@@ -143,6 +148,12 @@ func (f *fieldSession) initQuests(dir string) error {
 	for _, q := range f.questBook {
 		if q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
 			return fmt.Errorf("invalid quest %q", q.ID)
+		}
+		if r := q.Rematch; r != nil {
+			kind, kill := strings.CutPrefix(q.Event, "kill:")
+			if !kill || !f.rules.Foes[kind].Boss || len(q.Patrols) != 0 || r.Description == "" || r.Objective == "" || r.ReadyLine == "" || r.Coda == "" {
+				return fmt.Errorf("invalid boss rematch %q", q.ID)
+			}
 		}
 		if e := q.Evidence; e != nil && (len(q.Patrols) != 2 || q.Item != "" || e.Name == "" || e.Icon == "" || e.Gold <= 0 || e.Finding == "" || e.Ready == "" || e.Coda == "") {
 			return fmt.Errorf("invalid patrol evidence %q", q.ID)
@@ -633,6 +644,23 @@ func (f *fieldSession) evidenceHint(q questDef) string {
 		return hint + " from " + p.Name + " near " + near.Name + "."
 	}
 	return hint + "."
+}
+
+func (f *fieldSession) questNarrative(q questDef) questDef {
+	if r := q.Rematch; r != nil {
+		prior := f.Marks["start:"+q.ID]
+		if f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) {
+			prior = f.Marks[q.Event]
+		}
+		if prior > 0 {
+			q.Description, q.Objective = r.Description, r.Objective
+			q.ReadyLine, q.Coda = r.ReadyLine, r.Coda
+		}
+	}
+	if q.Evidence != nil {
+		return f.evidenceStory(q)
+	}
+	return q
 }
 
 func (f *fieldSession) evidenceStory(q questDef) questDef {
@@ -1224,9 +1252,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		if need := q.Goal - f.Marks["delivery:"+q.ID]; q.Item != "" && need > 0 && !f.take(q.Item, need) {
 			return false
 		}
-		if q.Evidence != nil {
-			q = f.evidenceStory(q)
-		}
+		q = f.questNarrative(q)
 		f.questItem("done:"+q.ID, 1)
 		if q.Evidence != nil {
 			f.retirePickedDrops()

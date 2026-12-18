@@ -240,6 +240,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [ ] Approach the workbenches in motion on native Mac and physical tablets. Check visibility near slopes and buildings and tap in portrait orientation.
 - [x] [Keep the guide objective separate](EXPEDITION_PROGRESS.md#december-17--pausing-an-escort) from origin decisions and restore the earlier side quest pin when the guide pauses. Verify both decision points in all nine regions.
 - [x] [Resume unfinished guide quests from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-a-guide) even after recruitment. Verify a saved turn-in and party restoration in all nine homelands.
+- [x] [Carry kept pledges into all nine homecomings and acknowledge early boss victories](EXPEDITION_PROGRESS.md#december-18--what-changed-before-the-quest) through turn-in and the completed journal.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
