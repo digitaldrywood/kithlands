@@ -249,13 +249,35 @@ func TestRemoteQuestChests(t *testing.T) {
 	}
 }
 
+func TestTrailSearchReach(t *testing.T) {
+	f := fresh(t)
+	f.Visiting = "vara"
+	site := f.place(f.story(f.Visiting).stepID(councilVisit))
+	f.warp(site.point.add(point{0, -3}))
+	if !site.storyHost() || !f.near(site) {
+		t.Fatal("speaker should be in conversation range")
+	}
+	f.Hunting = map[string]int{rarePrefix + f.Visiting: 1}
+	if f.near(site) || !f.remoteQuestAction("use:"+site.ID) {
+		t.Fatal("search should require a close approach")
+	}
+	f.warp(site.point.add(point{0, -1.8}))
+	if !f.near(site) || f.remoteQuestAction("use:"+site.ID) {
+		t.Fatal("search unavailable at the trail")
+	}
+}
+
 func TestQuestSiteReach(t *testing.T) {
 	f := fresh(t)
 	for _, site := range f.world.Sites {
 		switch site.Kind {
 		case "legacy", "aid", "frontier", "detour", "detour_work", "story", "wild", "secret", "npc", "sigil", "dial", "dungeon":
 			action := "use:" + site.ID
-			f.warp(site.point.add(point{2.5, 0}))
+			distance := 2.5
+			if site.Kind == "npc" || site.storyHost() {
+				distance = 3.6
+			}
+			f.warp(site.point.add(point{distance, 0}))
 			if !f.remoteQuestAction(action) {
 				t.Fatalf("remote interaction at %s", site.ID)
 			}

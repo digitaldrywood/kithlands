@@ -336,9 +336,12 @@ func (f *fieldSession) place(id string) fieldSite {
 	}
 	return fieldSite{}
 }
+
+const interactionReach = 1.9
+
 func (f *fieldSession) near(s fieldSite) bool {
-	reach := 1.9
-	if s.Kind == "npc" || s.storyHost() {
+	reach := interactionReach
+	if (s.Kind == "npc" || s.storyHost()) && !f.huntTrail(s) {
 		reach = 3.5
 	}
 	return f.anchor().dist(s.point) <= reach && f.mesh.clear(f.anchor(), s.point)

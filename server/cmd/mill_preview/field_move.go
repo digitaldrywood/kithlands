@@ -206,7 +206,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		}
 		if f.Visiting != "" {
 			// The hunt leads to a fixed story landmark, never a live position.
-			if step == strconv.Itoa(councilVisit) && f.Hunting[rarePrefix+id] > 0 {
+			if f.huntTrail(site) {
 				opt.Label = "Search the trail"
 				return opt, true
 			}
@@ -265,6 +265,10 @@ func (f *fieldSession) missingGatherTrade(id string) string {
 	return ""
 }
 
+func (f *fieldSession) huntTrail(site fieldSite) bool {
+	return f.Visiting != "" && f.Hunting[rarePrefix+f.Visiting] > 0 && site.ID == (storyDef{ID: f.Visiting}).stepID(councilVisit)
+}
+
 func (f *fieldSession) interact() {
 	if f.pending == "" {
 		return
@@ -272,6 +276,9 @@ func (f *fieldSession) interact() {
 	for _, site := range f.world.Sites {
 		if site.ID != f.pending {
 			continue
+		}
+		if len(f.path) > 0 && f.anchor().dist(site.point) > interactionReach {
+			return
 		}
 		if !f.near(site) {
 			if len(f.path) == 0 {
