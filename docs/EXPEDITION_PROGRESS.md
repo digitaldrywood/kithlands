@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The speckled petals
+
+The brush puzzle now uses beetles before the moths hatch. The moths avoid the speckled petals, and the scent leads to a bat guarding the pump. Both [the garden route](proofs/expedition-moth-bv2xnQ/bv2xnQ-1.webp) and [the direct offer](proofs/expedition-moth-bv2xnQ/XnC4kT-1.webp) include the whispered name even if the player skips the journal. In two staged browser saves, clicking Accept tracked the Well Bat [after the garden](proofs/expedition-moth-bv2xnQ/bv2xnQ-2.webp) and [without it](proofs/expedition-moth-bv2xnQ/XnC4kT-2.webp). Checked make validate-data and targeted Go tests for pollen choices, host dialogue and opening rewards. Quest mechanics, XP and saves are unchanged.
+
 ## December 18 · Lethal impact warnings
 
 The party frame compares current health with the next marked hit, counting shields and Intercede that last through impact. It does not predict future heals or sum overlapping attacks. Basic means companions use automatic basic actions while the player controls skills. In a staged browser battle with an extended countdown, [Rook at 4 HP](proofs/expedition-lethal-JogJSn/1.webp) had a lethal warning. [Mira healed him to 20 HP](proofs/expedition-lethal-JogJSn/2.webp) and the countdown returned to normal. [He survived at 10 HP](proofs/expedition-lethal-JogJSn/3.webp). Targeted Go impact, healing, Intercede and tactics tests passed along with make balance-sim and headless Godot profile, journal and resume checks.

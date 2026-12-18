@@ -46,7 +46,7 @@
   {
     "id": "mira",
     "foeNames": {"1": "Well Bat", "3": "Living Blight"},
-    "opening": {"speaker":"Speckled petals","request":"The speckles rub off on your fingers and smell of stagnant water. Trace the blight back to the well."},
+    "opening": {"speaker":"Speckled petals","request":"The speckles rub off on your fingers. They smell of stagnant water. A bat shrieks from the well, drowning out the whisper of your name."},
     "jump": {"style": "mira", "height": 1.02, "duration": 0.82},
     "heritage": {"anchor": 2, "x": -1, "z": 0, "name": "The Hollow Well", "mode": "links", "pattern": [0, 1, 0], "controls": ["Rain", "Mist", "Root"], "hint": "Fill all three wells. Rain feeds Mist, Mist feeds Root. Root feeds only itself.", "finish": "Three notes join. A spring long thought dry stirs beneath your feet.", "reward": "sage"},
     "technique": {"name": "Wellflower pressing", "profession": "Alchemy", "output": "blueoil", "bonus": "blotter", "method": "Press moon petals between sage leaves. The blue oil fixes mirror dye."},
@@ -54,7 +54,7 @@
     "hall": {"name": "Hall of Rain", "x": -1, "z": 0},
     "name": "Briarwell Garden",
     "intro": "Every night the fountain whispers a new name. Every morning another bed of flowers lies dead. Tonight it whispered mine.",
-    "steps": [["flower", "Collect the speckled petals", "The mould smells like still water. Find its source."], ["bat", "Defeat the Well Bat", "Beneath the empty roost, dry roots choke the pump."], ["altar", "Prime the spring pump", "Water rises. The blight crawls out instead of washing away."], ["slime", "Defeat the Living Blight", "The water runs clear. I fill a jug for the gardener."], ["npc", "Bring clean water to the gardener", "She calls me Springkeeper. The fountain never spoke again."]],
+    "steps": [["flower", "Collect the speckled petals", "The mould on the petals matches the crust on the well stones. A bat guards the pump."], ["bat", "Defeat the Well Bat", "Beneath the empty roost, dry roots choke the pump."], ["altar", "Prime the spring pump", "Water rises. The blight crawls out instead of washing away."], ["slime", "Defeat the Living Blight", "The water runs clear. I fill a jug for the gardener."], ["npc", "Bring clean water to the gardener", "She calls me Springkeeper. The fountain never spoke again."]],
     "points": [{"x": 0, "z": 24}, {"x": 0, "z": 0}, {"x": -25, "z": 0}, {"x": 25, "z": 0}, {"x": 0, "z": -24}, {"x": -25, "z": -24}, {"x": 25, "z": -24}],
     "roads": [[0, 1], [1, 2], [1, 3], [2, 5], [5, 4], [3, 6], [6, 4]],
     "resident": "Well singer Lyra",

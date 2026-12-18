@@ -51,9 +51,9 @@
     "paths":[[[-25,23],[-29,45],[-17,61],[0,66],[18,60],[28,45],[25,23]],[[28,45],[14,39],[1,42],[-13,39],[-29,45]],[[0,23],[1,42]]]
   },
   "mira": {
-    "openingIntro":"Lume’s moths have settled on every flower except the speckled ones. I’ll take a closer look at those petals.",
-    "openingRequest":"The moths lift off as you reach in. The speckles come away on your fingers. They smell like the water at the bottom of the well. A bat stirs above it.",
-    "openingLead":"“See those speckled petals? Pick a few before the moths settle on them.”",
+    "openingIntro":"Every time the fountain whispers a name, a flower bed dies by morning. Tonight it whispered mine. The only blooms Lume’s moths won’t touch are the speckled ones.",
+    "openingRequest":"The moth on your wrist backs away from the petal. The spots smell of stagnant water. The fountain whispers your name. A bat answers from the well.",
+    "openingLead":"“Look where they won’t land. Bring a speckled petal up to the light. Can you see what’s on it?”",
     "rewards":[{"slot":"waist","affix":"Minnow"},{"slot":"hands","affix":"Heron"}],
     "host":"Lume", "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":16, "legacyGold":13, "level":1, "xp":20,
     "hook":"“I’ve spent three nights in the north garden with my ear to the silk. Why won’t the moths come out?”",
@@ -64,9 +64,9 @@
     "finish":"“I felt one wing tickle my thumb. By the time I opened my hands the whole garden was white with moths.”",
     "stops":[
       {"x":0,"z":-43,"name":"Lume’s garden","model":"Rosewood","line":"Lume hands you a brush made of her own hair."},
-      {"x":-32,"z":-52,"name":"Sunset petal","brush":{"clue":"The red petals snap shut when a moth lands in the middle. A second moth walks the outer rim without disturbing them.","question":"Where do you start?","choices":["Press into the center","Sweep the outer rim","Tap the stem"],"correct":1,"hint":"The flower snaps shut. Wait for it to open and follow the second moth.","success":"Red dust clings to the tips of the bristles."},"model":"Foxglove","line":"The red flowers close around the brush, then slowly let go."},
+      {"x":-32,"z":-52,"name":"Sunset petal","brush":{"clue":"A beetle steps into the middle of the bloom. The red petals snap shut. A second beetle walks the outer rim without disturbing them.","question":"Where do you start?","choices":["Press into the center","Sweep the outer rim","Tap the stem"],"correct":1,"hint":"The flower snaps shut. Wait for it to open and follow the second beetle.","success":"Red dust clings to the tips of the bristles."},"model":"Foxglove","line":"The red flowers close around the brush, then slowly let go."},
       {"x":0,"z":-66,"name":"Midnight petal","brush":{"clue":"A silver cocoon hangs under the flower. Each crosswise stroke pulls at its threads. The threads run from the stem to the tips.","question":"How do you free the silver dust?","choices":["Brush along the threads","Sweep across the threads","Shake the whole flower"],"correct":0,"hint":"The cocoon shakes. Keep the brush parallel to the silk.","success":"The silk slips between the bristles."},"model":"Moon","line":"You hear a moth beating inside its silver cocoon."},
-      {"x":30,"z":-51,"name":"Dawn petal","brush":{"clue":"The gold dust sits on dry ridges above a pool of nectar. A wet clump slips off the brush.","question":"How do you keep the pollen loose?","choices":["Dip the brush in nectar","Stir the pool","Skim the dry ridges"],"correct":2,"hint":"The bristles stick together. Wipe them dry and stay above the nectar.","success":"A fine gold powder lifts from the ridges."},"model":"Daisy","line":"A drop of nectar turns the brush bright gold."}
+      {"x":30,"z":-51,"name":"Dawn petal","brush":{"clue":"The gold dust sits on dry ridges above a pool of nectar. A wet clump slips off the brush.","question":"How do you keep the pollen loose?","choices":["Dip the brush in nectar","Stir the pool","Skim the dry ridges"],"correct":2,"hint":"The bristles stick together. Wipe them dry and stay above the nectar.","success":"A fine gold powder lifts from the ridges."},"model":"Daisy","line":"Dry gold dust coats the bristles. The nectar below is still clear."}
     ],
     "hollow":{"name":"Orchard of Glass","cache":"Seed keeper’s reliquary","lesson":{"recipe":"brew","label":"Potions","note":"Seed keepers strain mint through the fine mesh they use for sorting orchid seeds."},
       "branch":{"name":"Moonwell Walk","seed":"blossom","start":0,"end":6,"source":"well","via":[[12,36],[18,54],[16,66]]},

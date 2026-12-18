@@ -301,6 +301,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Explain competing party slots before the Vesper fight and suggest a compatible class](EXPEDITION_PROGRESS.md#december-18--vesper-party-roles)
 - [x] [Review a single sale that would leave an active or paused quest short of supplies](EXPEDITION_PROGRESS.md#december-18--quest-sale-review)
 - [x] [Review single batches that would spend ingredients for an active or paused quest](EXPEDITION_PROGRESS.md#december-18--crafting-with-quest-supplies)
+- [x] [Keep Mira’s whispered name and the moths’ warning intact when starting Briarwell through Lume’s garden](EXPEDITION_PROGRESS.md#december-18--the-speckled-petals)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
