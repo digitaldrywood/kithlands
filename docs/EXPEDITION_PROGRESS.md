@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Champion pouches at camp
+
+When a contract champion’s Bell ash is still unclaimed, the resident tells you to open the glowing pouch at camp. The [desktop](proofs/expedition-pouches-XR8IsGOH/hint2.webp) and [portrait](proofs/expedition-pouches-XR8IsGOH/hint3.webp) turn-ins list the apothecary, skill level and ingredients from the hunt recipe. A previous run’s pouch does not trigger this hint.
+
+In headless Chrome with Auto-loot enabled, [two pouches waited at camp](proofs/expedition-pouches-XR8IsGOH/camp5.webp) after returning from the mine. Clicking the Brass Foreman’s pouch [showed the Bell ash receipt](proofs/expedition-pouches-XR8IsGOH/camp6.webp) and left the Rafter Duchess’s pouch untouched. TestLootReturningChampions checks eight successive returns and a repeated pickup command. TestLootChampionReturnsToCamp covers all nine homelands. Placement favors open ground within reach and falls back to the least crowded reachable spot. Existing pouches retain their saved positions.
+
 ## December 18 · News from home
 
 Each of the 18 completed guide routes adds news to the next local contract turn-in. The contract listing, active journal, turn-in, payout and receipt use the same supply quantities. A watch and guide sending the same material now show one stack of two. Unfinished guide routes do not send supplies.

@@ -619,6 +619,7 @@ Develop:
 - [x] Salvaging
 - [x] Appearance customization · [Equipment portrait and return to cloak](proofs/expedition-mirror-izUmP0KE/choices.webp)
 - [x] Equipment tooltips
+- [x] [Separate champion pouches at camp and explain how to use unclaimed Bell ash](EXPEDITION_PROGRESS.md#december-18--champion-pouches-at-camp). Preserve individual pickup and avoid promising previously collected loot.
 - [x] [Preview the remaining loot and recover a champion’s pouch after automatic travel](proofs/expedition-aidline-9rRsU4JI/README.md). Keep manual pickup as the default and remember Auto-loot per adventure.
 - [x] [Loot a glowing fallen enemy](proofs/expedition-fallen-SX2uFAaF/README.md) with a pouch fallback for respawn, travel and older saves.
 - [x] [Keep loot visible across party switches](EXPEDITION_PROGRESS.md#december-17--loot-during-a-party-switch) without resetting the timer or losing item inspection.

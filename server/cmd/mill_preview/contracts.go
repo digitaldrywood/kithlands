@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -303,6 +304,36 @@ func (f *fieldSession) supplyNames(supplies []contractSupply) string {
 	return strings.Join(names, " • ")
 }
 
+func (p lootPile) fromContract(enemies [2]*foeState) bool {
+	return p.ContractDrop || (p.ID != "" && (p.ID == enemies[0].LootID || p.ID == enemies[1].LootID))
+}
+
+func (f *fieldSession) campPouchPosition() point {
+	camp := f.rules.Spawn
+	best, clearance := camp, -1.
+	heading := math.Atan2(f.Facing.Z, f.Facing.X)
+	for _, radius := range []float64{2.25, 1.2} {
+		for i := range 16 {
+			angle := heading + float64(i*7)*math.Pi/8
+			slot := camp.add(point{math.Cos(angle), math.Sin(angle)}.mul(radius))
+			if !f.canLootFrom(camp, slot) {
+				continue
+			}
+			gap := radius
+			for _, drop := range f.Drops {
+				gap = min(gap, slot.dist(drop.point))
+			}
+			if gap > clearance {
+				best, clearance = slot, gap
+			}
+			if gap >= 1.5 && along(f.Facing, slot.sub(camp)) >= -.1 {
+				return slot
+			}
+		}
+	}
+	return best
+}
+
 func (f *fieldSession) leaveContract(won bool) {
 	c := f.Contract
 	if c == nil {
@@ -311,8 +342,8 @@ func (f *fieldSession) leaveContract(won bool) {
 	enemies := f.contractEnemies()
 	for i := range f.Drops {
 		p := &f.Drops[i]
-		if won && (p.ContractDrop || p.ID == enemies[0].LootID || p.ID == enemies[1].LootID) {
-			p.point = f.rules.Spawn.add(point{1, 0})
+		if won && p.fromContract(enemies) {
+			p.point = f.campPouchPosition()
 		}
 		p.ContractDrop = false
 	}
@@ -375,7 +406,22 @@ func (f *fieldSession) contractCard() *councilCard {
 	if f.fellowGift(c.ID) != "" {
 		thanks += "\n" + story.Fellow.Paths[f.Fellows[c.ID].Path].Dispatch
 	}
-	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: story.Resident, Clue: thanks, Question: "Collect your reward and return to camp.", Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}}}
+	question := "Collect your reward and return to camp."
+	enemies := f.contractEnemies()
+	ash := f.economy.Hunts.Ash
+	for _, drop := range f.Drops {
+		if drop.fromContract(enemies) && slices.ContainsFunc(drop.Items, func(item fieldItem) bool { return item.ID == ash.ID }) {
+			question = "Open the glowing pouch at camp for " + ash.Name + "."
+			for _, r := range f.economy.Recipes {
+				if r.Quarry != "" && r.Needs[ash.ID] > 0 {
+					question += fmt.Sprintf("\nRare hunts at %s · %s %d\n%s", r.StationName, r.Profession, r.Level, r.Ingredients)
+					break
+				}
+			}
+			break
+		}
+	}
+	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: story.Resident, Clue: thanks, Question: question, Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}}}
 }
 
 func (f *fieldSession) contractSite(s fieldSite) bool {

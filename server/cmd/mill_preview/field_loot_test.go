@@ -786,12 +786,61 @@ func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
 		if f.Contract == nil {
 			break
 		}
+		if v.Council != nil {
+			for _, hint := range []string{"glowing pouch", "Juniper Apothecary", "Alchemy 2", "1 Bell ash", "1 Wild sage"} {
+				if !strings.Contains(v.Council.Question, hint) {
+					t.Fatalf("missing %q in %q", hint, v.Council.Question)
+				}
+			}
+		}
 		v = pulse(f, contractTurnIn(t, f, v))
 	}
 	if f.Contract != nil || f.anchor() != f.rules.Spawn || f.Marks["contract:"+id] != 1 {
 		t.Fatal("expected return to camp after turn-in")
 	}
 	return f
+}
+
+func TestLootReturningChampions(t *testing.T) {
+	f := contractParty(t, "brin")
+	f.AutoLoot = true
+	ash := f.economy.Hunts.Ash.ID
+	for i := range 8 {
+		f.contractAction("brin")
+		if f.Contract == nil {
+			t.Fatal("contract unavailable")
+		}
+		d := f.contract("brin")
+		f.Contract.Index = len(d.Stages) - 1
+		f.nextContractStage()
+		host := f.contractGoal()
+		f.warp(host.point)
+		f.contractSite(host)
+		if strings.Contains(f.contractCard().Question, "pouch") {
+			t.Fatal("promised a pouch from another run")
+		}
+		enemy := f.contractEnemies()[0]
+		enemy.LootID = f.drop(lootPile{point: host.point, Name: d.Stages[f.Contract.Index].Elite, Items: []fieldItem{f.lootMaterial(ash, 1)}})
+		f.leaveContract(true)
+		if len(f.Drops) != i+1 || f.count(ash) != 0 {
+			t.Fatal("unrequested loot collection")
+		}
+		p := f.Drops[i]
+		if !f.inReach(p.point) {
+			t.Fatal("pouch out of reach", p)
+		}
+		for _, prior := range f.Drops[:i] {
+			if p.dist(prior.point) < 1. {
+				t.Fatal("crowded camp pouches", p.point, prior.point)
+			}
+		}
+	}
+	id := f.Drops[3].ID
+	f.takeLoot(id + ":all")
+	f.takeLoot(id + ":all")
+	if len(f.Drops) != 7 || f.count(ash) != 1 {
+		t.Fatal("pickup must take the selected pouch once")
+	}
 }
 
 func TestLootChampionReturnsToCamp(t *testing.T) {
