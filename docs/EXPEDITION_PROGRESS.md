@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Class changes at camp
+
+Open Roster with R and select Classes on an active hero. If a change would add or remove a party member, the [class list](proofs/expedition-class-IJTyFl59/party1.webp) now flags it for review. The [preview](proofs/expedition-class-IJTyFl59/party2.webp) shows each role, the new leader, open slots and moves to reserve. Cancel or Escape [returns to the choices](proofs/expedition-class-IJTyFl59/party3.webp) without changing the party. The preview and the actual change use the same server rule.
+
+In an isolated 1087×843 headless browser session, Rook led Alden and Mira with Brin in reserve. Switching Alden to Pine Hunter showed Brin taking point and Rook going to reserve. Escape sent no order. Confirming on a second attempt sent one order and produced the [expected party](proofs/expedition-class-IJTyFl59/party5.webp). The two-hero case with no replacement also left the tank slot open as shown.
+
+TestClassPreview covers four lineups, including preserving an existing leader and adding a reserve without displacing anyone. Field class, roster, career and Recall checks passed, as did Godot headless field_class_picker_test.gd. Native and portrait touch inspection remain open.
+
 ## December 17 · Recall across a handoff
 
 A second-slot leader could start Recall, switch back to the first hero and leave an adventure that failed to reopen. The loader used the spell’s default role as a fixed slot. It now checks the party’s actual role assignments and accepts manual Recall from the hero who started it. While a companion finishes casting at camp, roster changes wait for that spell to resolve.

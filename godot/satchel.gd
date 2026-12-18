@@ -528,7 +528,8 @@ func _review_loot() -> void:
 
 func handle_escape() -> void:
 	if picker.visible and picker.body.visible:
-		picker._expand(false)
+		if not picker.cancel_review():
+			picker._expand(false)
 		return
 	if visible:
 		hide()

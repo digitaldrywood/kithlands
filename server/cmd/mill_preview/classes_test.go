@@ -48,6 +48,48 @@ func TestFieldClassChoices(t *testing.T) {
 	}
 }
 
+func TestClassPreview(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		members []string
+		leader  int
+		want    classLineup
+	}{
+		{"open", []string{"rook"}, 1, classLineup{[3]string{"", "alden", ""}, "alden"}},
+		{"replacement", []string{"rook", "mira", "brin"}, 1, classLineup{[3]string{"brin", "alden", "mira"}, "brin"}},
+		{"keep_lead", []string{"rook", "mira", "brin"}, 2, classLineup{[3]string{"brin", "alden", "mira"}, "mira"}},
+		{"new_member", []string{"brin"}, 0, classLineup{[3]string{"brin", "alden", ""}, "alden"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			for _, id := range tc.members {
+				f.unlock(id)
+			}
+			f.Leader = tc.leader
+			before := f.Lineup
+			var preview classLineup
+			for _, row := range f.frame(false).Roster {
+				if row.ID == "alden" {
+					preview = row.ClassPreviews["chain"]
+				} else if !row.Active && len(row.ClassPreviews) > 0 {
+					t.Fatal("inactive hero would change the party", row.ID)
+				}
+			}
+			if preview != tc.want || before != f.Lineup || f.Leader != tc.leader {
+				t.Fatal(preview, f.Lineup, f.Leader)
+			}
+			f.changeClass("alden:chain")
+			var actual [3]string
+			for _, id := range f.Lineup[:f.Progress.Size] {
+				actual[f.roleOrder(f.hero(id).Role)] = id
+			}
+			if actual != preview.Slots || f.Lineup[f.Leader] != preview.Leader {
+				t.Fatal("preview differed from actual lineup", actual, f.Leader)
+			}
+		})
+	}
+}
+
 func TestFieldClassReassignment(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

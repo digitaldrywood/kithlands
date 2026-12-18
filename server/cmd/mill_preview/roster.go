@@ -15,8 +15,9 @@ type storyCheckpoint struct {
 }
 
 type fieldHero struct {
-	Checkpoint *storyCheckpoint `json:"checkpoint,omitempty"`
-	Primaries  []string         `json:"primaries"`
+	ClassPreviews map[string]classLineup `json:"class_previews,omitempty"`
+	Checkpoint    *storyCheckpoint       `json:"checkpoint,omitempty"`
+	Primaries     []string               `json:"primaries"`
 	restedView
 	ClassGuide
 	Hunt          *huntPreview    `json:"hunt,omitempty"`
@@ -445,6 +446,9 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].restedView = f.restedView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
+		if v.CanSwap && v.Roster[i].Active && len(f.Unlocked) > 1 {
+			v.Roster[i].ClassPreviews = f.classPreviews(v.Roster[i])
+		}
 		v.Roster[i].VisitOpen = f.visitReady(h.ID)
 		if v.Roster[i].VisitOpen {
 			v.Roster[i].Hunt = f.huntPreview(h.ID)

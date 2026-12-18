@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Review the party before changing class](EXPEDITION_PROGRESS.md#december-17--class-changes-at-camp) when someone would join or move to reserve. Show the next leader and any open roles.
 - [x] [Restore an in-flight Recall after a leadership change](EXPEDITION_PROGRESS.md#december-17--recall-across-a-handoff) and prevent losing a paid cast when replacing its owner at camp.
 - [x] [Resume unfinished recruitments from the roster](EXPEDITION_PROGRESS.md#december-17--returning-to-a-story) with a chapter recap. Prevent carrying timed parcels through camp while switching heroes.
 - [x] [Show attackers on every party portrait](EXPEDITION_PROGRESS.md#december-17--party-attackers) and keep the open tooltip current through target changes and handoffs.

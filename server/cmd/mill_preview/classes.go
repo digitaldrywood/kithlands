@@ -169,6 +169,77 @@ func (f *fieldSession) validateChoices(choices map[string]string) error {
 	return nil
 }
 
+type classLineup struct {
+	Slots  [3]string `json:"slots"`
+	Leader string    `json:"leader"`
+}
+
+func (f *fieldSession) classLineup(id string, chosen int) classLineup {
+	// Keep other active members whenever their roles still fit, then draw
+	// from the reserve. The chosen hero has priority over the previous role holder.
+	lead := f.Lineup[f.Leader]
+	var roles [3]string
+	offer := func(candidate string) {
+		if !f.unlocked(candidate) {
+			return
+		}
+		role := chosen
+		if candidate != id {
+			role = f.roleOrder(f.hero(candidate).Role)
+		}
+		if role >= 0 && roles[role] == "" {
+			roles[role] = candidate
+		}
+	}
+	offer(id)
+	for _, member := range f.Lineup[:f.Progress.Size] {
+		offer(member)
+	}
+	for _, candidate := range f.heroes {
+		offer(candidate.ID)
+	}
+	if !slices.Contains(roles[:], lead) {
+		for _, member := range roles {
+			if member != "" {
+				lead = member
+				break
+			}
+		}
+	}
+	return classLineup{Slots: roles, Leader: lead}
+}
+
+func (next classLineup) changesParty(current [3]string) bool {
+	for _, id := range current {
+		if !slices.Contains(next.Slots[:], id) {
+			return true
+		}
+	}
+	for _, id := range next.Slots {
+		if !slices.Contains(current[:], id) {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) classPreviews(h fieldHero) map[string]classLineup {
+	var plans map[string]classLineup
+	for _, c := range h.Classes {
+		if c.ID == h.ClassID {
+			continue
+		}
+		next := f.classLineup(h.ID, f.roleOrder(c.Role))
+		if next.changesParty(f.Lineup) {
+			if plans == nil {
+				plans = make(map[string]classLineup)
+			}
+			plans[c.ID] = next
+		}
+	}
+	return plans
+}
+
 func (f *fieldSession) changeClass(action string) {
 	id, path, _ := strings.Cut(action, ":")
 	h := f.hero(id)
@@ -196,36 +267,18 @@ func (f *fieldSession) changeClass(action string) {
 		f.stowArmor()
 		return
 	}
-	// Keep other active members whenever their roles still fit, then draw
-	// from the reserve. The chosen hero has priority over the previous role holder.
-	anchor, lead := f.anchor(), f.Lineup[f.Leader]
-	var roles [3]string
-	offer := func(candidate string) {
-		if !f.unlocked(candidate) {
-			return
-		}
-		role := f.roleOrder(f.hero(candidate).Role)
-		if role >= 0 && roles[role] == "" {
-			roles[role] = candidate
-		}
-	}
-	offer(id)
-	for _, member := range f.Lineup[:f.Progress.Size] {
-		offer(member)
-	}
-	for _, candidate := range f.heroes {
-		offer(candidate.ID)
-	}
+	anchor := f.anchor()
+	next := f.classLineup(id, f.roleOrder(h.Role))
 	f.Lineup = [3]string{}
 	f.Progress.Size = 0
 	f.Leader = 0
-	for _, member := range roles {
+	for _, member := range next.Slots {
 		if member == "" {
 			continue
 		}
 		i := f.Progress.Size
 		f.Lineup[i] = member
-		if member == lead {
+		if member == next.Leader {
 			f.Leader = i
 		}
 		f.Progress.Size++

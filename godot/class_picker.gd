@@ -10,6 +10,13 @@ var buttons: Array[Button] = []
 var legend := Label.new()
 var party := Label.new()
 var data_cache: Dictionary = {}
+var review := VBoxContainer.new()
+var actions := HBoxContainer.new()
+var lineup: Array[Label] = []
+var change := Button.new()
+var cancel := Button.new()
+var pending := ""
+var proposal := {}
 var hero_id := ""
 var current: Dictionary = {}
 
@@ -87,12 +94,36 @@ func _ready() -> void:
 	choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choices.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	choices.add_theme_constant_override("separation", 5)
+	stack.add_child(review)
+	review.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	review.add_theme_constant_override("separation", 5)
+	for i in 3:
+		var row := Label.new()
+		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_theme_font_size_override("font_size", 16)
+		row.add_theme_stylebox_override("normal", _plate(Color("1b2835"), Color("36465a")))
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lineup.append(row)
+		review.add_child(row)
 	stack.add_child(party)
+	stack.add_child(actions)
+	for b in [cancel, change]:
+		actions.add_child(b)
+		b.custom_minimum_size.y = 44
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_style(b)
+	cancel.text = "Cancel"
+	change.text = "Change class"
+	change.add_theme_stylebox_override("normal", _plate(Color("164448"), Color("e4b773")))
+	cancel.pressed.connect(cancel_review)
+	change.pressed.connect(_confirm)
 	_expand(false)
 	hide()
 
 
 func _expand(open: bool) -> void:
+	_clear_review()
 	body.visible = open
 	toggle.text = "Done" if open else "Classes  ›"
 	toggle.accessibility_name = "Close class choices" if open else "Choose a class"
@@ -101,9 +132,73 @@ func _expand(open: bool) -> void:
 		refresh(current, data_cache)
 
 
+func _clear_review() -> void:
+	pending = ""
+	proposal = {}
+	toggle.show()
+	review.hide()
+	actions.hide()
+	scroll.show()
+
+
+func cancel_review() -> bool:
+	if pending.is_empty():
+		return false
+	var previous := pending
+	_clear_review()
+	refresh(current, data_cache)
+	for i in current.classes.size():
+		if current.classes[i].id == previous:
+			buttons[i].grab_focus()
+	return true
+
+
+func _confirm() -> void:
+	if pending.is_empty() or not data_cache.can_swap:
+		return
+	var command := "class:" + hero_id + ":" + pending
+	_expand(false)
+	ordered.emit(command)
+
+
 func _choose(index: int) -> void:
-	if current and index < current.classes.size():
-		ordered.emit("class:" + hero_id + ":" + current.classes[index].id)
+	if not current or index >= current.classes.size() or not data_cache.can_swap:
+		return
+	var option: Dictionary = current.classes[index]
+	var plan: Dictionary = current.get("class_previews", {}).get(option.id, {})
+	if plan.is_empty():
+		ordered.emit("class:" + hero_id + ":" + option.id)
+		return
+	pending = option.id
+	proposal = plan
+	legend.text = "New party   ·   " + current.name + " as " + option.title
+	var reserve := PackedStringArray()
+	for member in data_cache.party:
+		if member.hero_id not in plan.slots:
+			reserve.append(member.name)
+	party.text = "To reserve   ·   " + ", ".join(reserve) if reserve else "A reserve hero joins your party."
+	for i in 3:
+		var id: String = plan.slots[i]
+		var role: String = ["Tank", "DPS", "Healer"][i]
+		var row := lineup[i]
+		var label := "Open slot"
+		for hero in data_cache.roster:
+			if hero.id == id:
+				label = hero.name
+				if not hero.active:
+					label += "   ·   Joins"
+				if id == plan.leader:
+					label += "   ·   Leader"
+				break
+		row.text = role + "     " + label
+		row.tooltip_text = row.text
+		var color := Color("a2ead2") if id == plan.leader else Color("f2e7cd")
+		row.add_theme_color_override("font_color", Color("ffcb83") if id.is_empty() else color)
+	toggle.hide()
+	scroll.hide()
+	review.show()
+	actions.show()
+	cancel.grab_focus()
 
 
 func refresh(hero: Dictionary, data: Dictionary) -> void:
@@ -115,6 +210,10 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 	visible = hero.has("classes") and not hero.classes.is_empty()
 	if not visible or not body.visible:
 		return
+	if pending:
+		if data.can_swap and hero.get("class_previews", {}).get(pending, {}) == proposal:
+			return
+		_clear_review()
 	legend.text = (
 		"Choose a class before starting the story."
 		if not hero.available
@@ -150,10 +249,11 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		var detail: String = "Signature   ·   " + c.signature
 		if not hero.available:
 			detail = recruitment(c.role, data.party)
-		elif hero.active and not selected:
+		elif hero.get("class_previews", {}).has(c.id):
+			detail = "Review party changes  ›"
 			for m in data.party:
 				if m.role == c.role and m.hero_id != hero.id:
-					detail += "   ·   Reserves " + m.name
+					detail = "Review   ·   " + m.name + " moves to reserve  ›"
 		var armor: String = c.starter_armor
 		if c.get("armor_type") and c.armor_type != armor:
 			armor += " → " + c.armor_type

@@ -115,6 +115,28 @@ func _run() -> void:
 	assert(picker.buttons[0].text.contains("Reserve · Brin fills Tank"))
 	assert(picker.buttons[1].text.contains("Joins party · Open Healer slot"))
 	assert(picker.buttons[1].tooltip_text.contains("Signature"))
+	hero.available = true
+	hero.active = true
+	hero.class_previews = {"barrier": {"slots": ["brin", "", "alden"], "leader": "brin"}}
+	data.party = [{"role": "Healer", "name": "Mira", "hero_id": "mira"}, {"role": "Tank", "name": "Alden", "hero_id": "alden"}]
+	data.roster = [hero, {"id": "brin", "name": "Brin", "active": false}]
+	picker.refresh(hero, data)
+	picker.buttons[1].pressed.emit()
+	picker.refresh(hero.duplicate(true), data)
+	assert(picker.review.visible and not picker.toggle.visible and commands.is_empty())
+	assert(picker.lineup[0].text.contains("Brin   ·   Joins   ·   Leader"))
+	assert(picker.lineup[1].text.contains("Open slot") and picker.party.text.contains("Mira"))
+	picker.cancel.pressed.emit()
+	assert(not picker.review.visible and picker.toggle.visible and picker.scroll.visible and commands.is_empty())
+	picker.buttons[1].pressed.emit()
+	data.can_swap = false
+	picker.refresh(hero, data)
+	assert(not picker.review.visible and commands.is_empty())
+	data.can_swap = true
+	picker.refresh(hero, data)
+	picker.buttons[1].pressed.emit()
+	picker.change.pressed.emit()
+	assert(commands.pop_back() == "class:alden:barrier" and not picker.body.visible)
 	print("Founding and camp class selection passed")
 	quit()
 
