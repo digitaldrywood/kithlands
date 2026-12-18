@@ -342,7 +342,23 @@ func _run() -> void:
 	start.contract_id = "alden"
 	curtain.refresh(start)
 	check(curtain.visible, "contract introduction")
-	curtain._dismiss()
+	for code in [KEY_J, KEY_R, KEY_B, KEY_C, KEY_I, KEY_K, KEY_M, KEY_T, KEY_SLASH, KEY_1, KEY_F, KEY_ESCAPE]:
+		curtain.refresh(camp)
+		curtain.refresh(start)
+		var press := InputEventKey.new()
+		press.keycode = code
+		press.pressed = true
+		root.push_input(press)
+		check(not curtain.visible, "dismiss introduction with " + press.as_text())
+		check(root.is_input_handled() == (code in [KEY_1, KEY_F, KEY_ESCAPE]), "route " + press.as_text())
+	curtain.refresh(camp)
+	curtain.refresh(start)
+	var quick_order := InputEventKey.new()
+	quick_order.keycode = KEY_B
+	quick_order.pressed = true
+	quick_order.shift_pressed = true
+	root.push_input(quick_order)
+	check(root.is_input_handled() and not curtain.visible, "do not issue a boss order on dismissal")
 	curtain.refresh(camp)
 	check(not curtain.visible, "return to camp keeps controls available")
 	curtain.queue_free()
