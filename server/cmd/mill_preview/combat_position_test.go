@@ -142,6 +142,40 @@ func TestCombatPositionHandoffSurvivor(t *testing.T) {
 	}
 }
 
+func TestCombatPositionRangedDodge(t *testing.T) {
+	for _, shape := range []string{"wedge", "spread", "column"} {
+		for _, member := range []int{healer, striker} {
+			t.Run(fmt.Sprintf("%s/%d", shape, member), func(t *testing.T) {
+				f := marchingTrio(t)
+				f.Formation = shape
+				e := positionParty(f, point{X: 1.5})
+				settleParty(t, f)
+				post := f.Members[member]
+				f.Doctrine = map[string]int{f.Lineup[member]: 3}
+				f.markCast(e, "Shattered chime", 1.9, 3, post)
+				for range 38 {
+					at := f.Members[member]
+					f.move(.05)
+					next := f.Members[member]
+					if next.dist(at) > .05*f.moveSpeed(member)+1e-6 || !f.mesh.clear(at, next) {
+						t.Fatal("illegal escape", at, next)
+					}
+					e.Remaining -= .05
+				}
+				end := f.Members[member]
+				if end.dist(post) <= 3 || e.dist(end) < 4.5 || e.dist(end) >= f.attackReach(member) || !f.aidVisible(healer, tank) {
+					t.Fatalf("lost firing lane from %v to %v at distance %.2f", post, end, e.dist(end))
+				}
+				e.endWindup()
+				settleParty(t, f)
+				if f.Members[member].dist(post) > .1 && shape != "column" || math.Abs(f.Members[member].X-post.X) > .1 || f.Members[healer].dist(f.Members[striker]) < .8 {
+					t.Fatal("did not recover firing lane", post, f.Members[member])
+				}
+			})
+		}
+	}
+}
+
 func TestCombatPositionHandoffDanger(t *testing.T) {
 	f := marchingTrio(t)
 	e := positionParty(f, point{X: 1.5})

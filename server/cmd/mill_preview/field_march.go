@@ -147,12 +147,12 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 	at := f.Members[i]
 	var goal, next point
 	if focus != nil {
-		e := f.priorityInReach(i, focus, true)
+		focus = f.priorityInReach(i, focus, true)
 		// Keep a non-evading profile committed to its attack during a tell.
-		if !dodge && liveBlast(e) && at.dist(e.point) < f.attackReach(i) && f.mesh.clear(at, e.point) {
+		if !dodge && liveBlast(focus) && at.dist(focus.point) < f.attackReach(i) && f.mesh.clear(at, focus.point) {
 			return at
 		}
-		goal = f.combatPosition(i, e, wing)
+		goal = f.combatPosition(i, focus, wing)
 		next = f.mesh.approach(at, goal, step)
 		if f.attackReach(i) > 3 && next != at {
 			next = f.skirtMelee(at, next, goal)
@@ -162,7 +162,7 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 		next = f.followStep(at, goal, wing, step)
 	}
 	if dodge {
-		return f.evade(i, at, next, goal, step)
+		return f.evade(i, at, next, goal, step, focus)
 	}
 	return next
 }
@@ -203,7 +203,7 @@ func (f *fieldSession) nearBlast(p point, margin float64) *foeState {
 
 // Sample landing points on the earliest blast rim. Stay on the mesh and
 // within the normal walking budget. Pass around a warning only for a safe goal.
-func (f *fieldSession) evade(member int, at, next, goal point, step float64) point {
+func (f *fieldSession) evade(member int, at, next, goal point, step float64, focus *foeState) point {
 	e := f.blastAt(at)
 	if e == nil {
 		const clearance = .55
@@ -219,7 +219,8 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64) poi
 		return next
 	}
 	speed := f.moveSpeed(member)
-	backline := f.attackReach(member) > 3
+	reach := f.attackReach(member)
+	backline := reach > 3
 	var threats []point
 	warnings := make([]*foeState, 1, 4)
 	warnings[0] = e
@@ -246,6 +247,9 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64) poi
 			score := at.dist(end) + .12*next.dist(end) + .06*lead
 			if hits == 0 && outside == 0 && (lead > limit || exposed == 0 && score >= cost) {
 				continue
+			}
+			if backline && focus != nil {
+				score += f.dodgeLaneCost(member, end, focus, reach)
 			}
 			risk := f.escapeRisk(at, end, speed, warnings)
 			beyond := 0

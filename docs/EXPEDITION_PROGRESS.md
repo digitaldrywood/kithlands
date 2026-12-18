@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Ranged companions under fire
+
+Matched isolated headless Chrome runs started from the same Shattered chime cast. With 0.8 seconds left [Mira used to dodge beside Alden](proofs/expedition-dodge-ETwinb/4aR5fu.webp), 2.70 m from the Queen. Now [she sidesteps](proofs/expedition-dodge-ETwinb/ETwinb.webp) to 5.26 m. Both companions avoided damage and [regained their positions](proofs/expedition-dodge-ETwinb/recovered.webp). All six role and formation cases reproduced the original problem. Ran `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(CombatPosition|Tactics|QueenFirstEncounter|Skirt|CrewSignal|VaultRouteChoice)' -count=1` from server/cmd/mill_preview and `make balance-sim`. The prior full suite passed before this change. A new `make test` is running.
+
 ## December 18 · Vault directions
 
 From the Sluice, headless Chrome showed [both choices](proofs/expedition-bell-paths-CeTz1n/2.webp), [Dusk through the Undertow](proofs/expedition-bell-paths-CeTz1n/3.webp), [the southeast bearing under fog](proofs/expedition-bell-paths-CeTz1n/4.webp) and [Dawn through the Hall of Ropes](proofs/expedition-bell-paths-CeTz1n/6.webp) on this vault seed. The first actual ring removes the choices and points to the remaining bell. Ran `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(CrewSignal|Patrol|Queen|Vault|RevisitSolvedSites|PatrolEvidence|Bell)' -count=1` in server/cmd/mill_preview, including seeded directions after reload, both fresh and repeat inspections, stale clicks and ringing a different bell from the tracked one. Headless Godot check and Web export passed.

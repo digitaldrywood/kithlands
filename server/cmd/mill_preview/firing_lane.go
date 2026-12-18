@@ -198,6 +198,25 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 	return e.toward(lead, depth)
 }
 
+func (f *fieldSession) dodgeLaneCost(member int, end point, focus *foeState, reach float64) float64 {
+	cost := 0.0
+	distance := focus.dist(end)
+	if distance >= reach-.45 || !f.mesh.clear(end, focus.point) {
+		cost += 4
+	}
+	if f.roleOrder(f.Company[member].Role) == healer {
+		if front := f.frontliner(); front >= 0 && !f.mesh.clear(end, f.Members[front]) {
+			cost += 6
+		}
+	}
+	for i := range f.Progress.Size {
+		if i != member && f.Progress.HP[i] > 0 && end.dist(f.Members[i]) < 1.35 {
+			cost += 2
+		}
+	}
+	return cost + 2*max(0, 4.85-distance)
+}
+
 const meleeBuffer = foeMeleeReach + .3
 
 // A clear shot at the destination doesn't make the walk there safe.

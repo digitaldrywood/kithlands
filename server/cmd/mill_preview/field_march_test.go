@@ -148,7 +148,7 @@ func TestTacticsWarningRim(t *testing.T) {
 	f.markCast(e, "Rockfall", 1, 2.35, point{})
 	at := point{X: 2.4}
 	advance := func() point {
-		return f.evade(healer, at, point{X: 2.2}, point{}, .2)
+		return f.evade(healer, at, point{X: 2.2}, point{}, .2, nil)
 	}
 	if f.blastAt(at) != nil || advance() != (point{X: 2.6}) {
 		t.Fatal("expected a legal step away from the rim", advance())
