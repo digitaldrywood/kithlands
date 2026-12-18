@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Boarding at the crossing
+
+On a staged save with one jelly defeated, [Travel now](proofs/expedition-crossing-Wolzur/1.webp) appeared within reach of the return ferry. One click sent a single crossing command. [Back in the Vale](proofs/expedition-crossing-Wolzur/2.webp), the patrol was still pinned at 1/2, Lower spring was next and the optional brass marker reappeared. Targeted Go crossing, ferry, waypoint and patrol tests passed. Godot headless journal, quest sheet and handoff tests passed, including protection against changing from map to travel during a press. The arrival showed the party overlapping at the landing.
+
 ## December 18 · Finding the return ferry
 
 After taking a coach to Candlefen the [old tracker](proofs/expedition-fares-gOB1do/4.webp) paired Warden Elin with the distance to the local ferry. The [new tracker](proofs/expedition-waypoint-Hdt054/4.webp) names the crossing first. Clicking it [shows the ferry on the map](proofs/expedition-waypoint-Hdt054/5.webp) without moving the party. Headless Chrome recorded only the booking. TestValeReturnWaypoints covers offers, patrols, turn-ins, optional evidence and restored local tracking across four Far Roads districts, Sunwash and four dungeon exits. Targeted Go tests for navigation, hunts, supply recovery, patrol evidence and coaches passed. The earlier full suite is still running.

@@ -267,6 +267,20 @@ func _check_tracking() -> void:
 	route.refresh(hud, 10)
 	route.follow(hud)
 	assert(events == ["map", "use:inn"] and route.caption.ends_with("Show on map"))
+	route.pressed_order = route.order
+	hud.sites.inn.kind = "wild"
+	hud.info.nearby = [{"id":"inn", "label":"Return to Vale", "travel":true}]
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events == ["map", "use:inn"] and route.caption == "Travel now  ›")
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["map", "use:inn", "use:inn"])
+	hud.info.nearby = []
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events.size() == 3 and route.order == "map:inn")
+	hud.sites.inn.kind = "story"
 	hud.info.nearby = [{"id":"inn", "label":"Talk to Kit"}]
 	hud.tracked.action = "quest:accept:one"
 	route.refresh(hud, 10)

@@ -729,6 +729,44 @@ func TestJournalDistrict(t *testing.T) {
 	check("", 0)
 }
 
+func TestTrackedCrossing(t *testing.T) {
+	f := marchingTrio(t)
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing patrol")
+	}
+	f.questKill(f.foe("barley"))
+	f.Pinned = "letter"
+	available := func(id string) bool {
+		return slices.ContainsFunc(f.frame(false).Nearby, func(o fieldOption) bool { return o.ID == id && o.Travel })
+	}
+	f.warp(f.wild.Regions[0].Arrival)
+	if available("brine_back") {
+		t.Fatal("remote travel")
+	}
+	f.warp(f.place("brine_back").point)
+	if !available("brine_back") {
+		t.Fatal("missing return crossing")
+	}
+	pulse(f, fieldCommand{Action: "use:brine_back"})
+	if !f.near(f.place("roads")) || f.Pinned != "letter" || f.Marks["patrol:letter"] != 1 {
+		t.Fatal("lost patrol on crossing", f.anchor(), f.Pinned)
+	}
+	if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+		return row.ID == "letter" && row.Action == "use:spring_run"
+	}) {
+		t.Fatal("missing remaining hunting ground")
+	}
+	f.warp(f.place("weir_boat").point)
+	if available("weir_boat") {
+		t.Fatal("locked ferry offered travel")
+	}
+	f.questItem("done:passage_roosts", 1)
+	if !available("weir_boat") {
+		t.Fatal("earned ferry unavailable")
+	}
+}
+
 func TestValeReturnWaypoints(t *testing.T) {
 	f := marchingTrio(t)
 	check := func(id, exit string, ready bool) journalEntry {

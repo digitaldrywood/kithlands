@@ -68,7 +68,10 @@ func refresh(hud, y: float) -> void:
 	var hosts = hud.info.get("quest_hosts")
 	var errand = hud.info.get("detour")
 	var can_use: bool = command.begins_with("use:") and not nearby.is_empty() and not nearby.get("missing_trade")
-	if can_use and nearby.get("trial") and site.get("kind") == "story":
+	if can_use and nearby.get("travel"):
+		order = command
+		caption = "Travel now  ›"
+	elif can_use and nearby.get("trial") and site.get("kind") == "story":
 		order = command
 		caption = nearby.label + "  ›"
 	elif can_use and (
