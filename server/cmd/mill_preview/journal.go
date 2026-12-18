@@ -291,6 +291,10 @@ func (f *fieldSession) journalAction(action string) bool {
 		}
 		return true
 	}
+	if strings.HasPrefix(action, "patrol:track:") {
+		f.trackPatrol(action)
+		return true
+	}
 	if id, ok := strings.CutPrefix(action, "detour:track:"); ok {
 		f.trackDetourStop(id)
 		return true

@@ -6,6 +6,43 @@ import (
 	"testing"
 )
 
+func TestPatrolCampChoice(t *testing.T) {
+	f := fresh(t)
+	q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == "mine" })]
+	f.questItem("done:"+q.After, 1)
+	f.awardXP(f.rules.Levels[3])
+	f.warp(f.place(q.NPC).point)
+	f.questAction("quest:accept:mine")
+	f.warp(f.place("camp").point)
+	at := f.anchor()
+	options := f.patrolChoices(q)
+	if len(options) != 2 {
+		t.Fatal(options)
+	}
+	action := options[1].ID
+	v := pulse(f, fieldCommand{Action: action})
+	if f.Pinned != q.ID || f.patrolDestination(q).ID != q.Alternate || len(v.Path) != 0 || f.anchor() != at || f.progress(q) != 0 {
+		t.Fatal(f.Pinned, f.patrolDestination(q).ID, v.Path, f.anchor(), f.progress(q))
+	}
+	f = reloadOrders(t, f)
+	options = f.patrolChoices(q)
+	if len(options) != 3 || options[1].ID != "" || f.patrolDestination(q).ID != q.Alternate {
+		t.Fatal(options)
+	}
+	pulse(f, fieldCommand{Action: options[2].ID})
+	if len(f.patrolChoices(q)) != 2 || f.Marks["camp:mine"] != 0 {
+		t.Fatal("failed to resume suggested route")
+	}
+	pulse(f, fieldCommand{Action: action})
+	for i := 0; i < q.Goal/2; i++ {
+		f.questKill(f.foe(q.Patrols[1]))
+	}
+	pulse(f, fieldCommand{Action: action})
+	if len(f.patrolChoices(q)) != 0 || f.Marks["camp:mine"] != 0 || f.patrolDestination(q).ID != q.To {
+		t.Fatal("finished camp still selectable", f.patrolChoices(q))
+	}
+}
+
 func TestPatrolLiveAlternative(t *testing.T) {
 	for _, reverse := range []bool{false, true} {
 		f := fresh(t)

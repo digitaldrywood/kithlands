@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Choosing a patrol camp
+
+The Missing Shift now shows [both patrols](proofs/expedition-camps-6t4mlP/2.webp). In headless Chrome I chose [Quarry road](proofs/expedition-camps-6t4mlP/3.webp) and [returned to Slate pass](proofs/expedition-camps-6t4mlP/4.webp) without moving. The server restores the choice on reload and switches to the unfinished camp once either quota is met. Verified with `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(.*Patrol|DetourStopChoice)' -count=1` in server/cmd/mill_preview and the headless Godot Web export.
+
 ## December 18 · Choosing the next island
 
 In Chrome, changing [Gull oven](proofs/expedition-islands-n9XBu4/2.webp) to [Little Lock](proofs/expedition-islands-n9XBu4/3.webp) changed the [map bearing](proofs/expedition-islands-n9XBu4/4.webp) without moving Alden or exposing unexplored terrain. [Reload](proofs/expedition-islands-n9XBu4/5.webp) preserved the basket and selection. Chrome aborted a step request at navigation without a console error. A separate copy at [the dock](proofs/expedition-islands-n9XBu4/dock2.webp) recorded [one delivery](proofs/expedition-islands-n9XBu4/dock3.webp), cleared the waypoint and returned the tracker to wheat. TestDetourStopChoice covers all three quests, saved selection, completing another stop and stale requests. The bakery and local detour selection, headless Godot check and web export passed.

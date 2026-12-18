@@ -102,7 +102,8 @@ type optionalLoot struct {
 }
 
 type journalEntry struct {
-	Stops []fieldOption `json:"other_stops,omitempty"`
+	Stops       []fieldOption `json:"other_stops,omitempty"`
+	CampChoices []fieldOption `json:"camp_choices,omitempty"`
 
 	OptionalLoot   *optionalLoot `json:"optional_loot,omitempty"`
 	speaker        string
@@ -484,6 +485,50 @@ func (f *fieldSession) patrolLevels(q questDef) [2]int {
 	return levels
 }
 
+func (f *fieldSession) patrolChoices(q questDef) []fieldOption {
+	if len(q.Patrols) != 2 || !f.done(q.After) || f.hostStatus(q) != "active" || f.homelandID() != "" || f.anchor().X > 150 {
+		return nil
+	}
+	first, second := f.patrolCounts(q)
+	if first >= (q.Goal+1)/2 || second >= q.Goal/2 {
+		return nil
+	}
+	key := "camp:" + q.ID
+	chosen := f.Marks[key]
+	var choices []fieldOption
+	for i, text := range f.patrolLines(q) {
+		id := "patrol:track:" + q.ID + ":" + q.Patrols[i]
+		if chosen == i+1 {
+			id = ""
+		}
+		choices = append(choices, fieldOption{ID: id, Label: text})
+	}
+	if chosen != 0 {
+		choices = append(choices, fieldOption{ID: "patrol:track:" + q.ID + ":auto", Label: "Resume suggested route"})
+	}
+	return choices
+}
+
+func (f *fieldSession) trackPatrol(action string) {
+	for _, q := range f.openBook() {
+		for i, choice := range f.patrolChoices(q) {
+			if choice.ID != action {
+				continue
+			}
+			f.journalAction("pin:" + q.ID)
+			key := "camp:" + q.ID
+			if i == len(q.Patrols) {
+				delete(f.Marks, key)
+			} else {
+				f.Marks[key] = i + 1
+			}
+			f.Progress.Message = "Tracking " + f.patrolDestination(q).Name
+			f.dirty = true
+			return
+		}
+	}
+}
+
 func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 	first, second := f.patrolCounts(q)
 	a, b := f.place(q.To), f.place(q.Alternate)
@@ -491,6 +536,12 @@ func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 		return a
 	}
 	if first >= (q.Goal+1)/2 {
+		return b
+	}
+	switch f.Marks["camp:"+q.ID] {
+	case 1:
+		return a
+	case 2:
 		return b
 	}
 	levels, level := f.patrolLevels(q), f.activeLevel()
@@ -515,10 +566,18 @@ func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 	return a
 }
 
-func (f *fieldSession) patrolObjective(q questDef) string {
+func (f *fieldSession) patrolLines(q questDef) [2]string {
 	first, second := f.patrolCounts(q)
 	levels := f.patrolLevels(q)
-	return fmt.Sprintf("Lv %d · %s %d/%d\nLv %d · %s %d/%d", levels[0], f.place(q.To).Name, first, (q.Goal+1)/2, levels[1], f.place(q.Alternate).Name, second, q.Goal/2)
+	return [2]string{
+		fmt.Sprintf("Lv %d · %s %d/%d", levels[0], f.place(q.To).Name, first, (q.Goal+1)/2),
+		fmt.Sprintf("Lv %d · %s %d/%d", levels[1], f.place(q.Alternate).Name, second, q.Goal/2),
+	}
+}
+
+func (f *fieldSession) patrolObjective(q questDef) string {
+	lines := f.patrolLines(q)
+	return lines[0] + "\n" + lines[1]
 }
 
 func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
@@ -577,6 +636,8 @@ func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) bool {
 	}
 	if count+1 < goal {
 		e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
+	} else {
+		delete(f.Marks, "camp:"+q.ID)
 	}
 	f.Marks["first:"+q.ID] = first
 	f.questItem(key, 1)
@@ -1194,6 +1255,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			dest = f.patrolDestination(q)
 			row.Description += " • " + q.Objective
 			row.PatrolProgress = f.patrolObjective(q)
+			row.CampChoices = f.patrolChoices(q)
 			row.Objective = f.patrolHint(q, dest)
 		}
 		offer := f.hostStatus(q) == "offer"
