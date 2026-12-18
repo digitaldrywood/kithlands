@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Protect party
+
+In a staged Copper Loom encounter [Alden led](proofs/expedition-protect-KcLmoq/combat1.webp) with the Copper Thief selected and a Mill Bat after Mira. [F3 transferred control](proofs/expedition-protect-KcLmoq/combat2.webp). Alden [hit the bat](proofs/expedition-protect-KcLmoq/combat3.webp) for 15, switching its target from slot 2 to slot 0. The thief remained selected. Verified [normal profile](proofs/expedition-protect-KcLmoq/3.webp), [pinned order](proofs/expedition-protect-KcLmoq/4.webp), [editor](proofs/expedition-protect-KcLmoq/5.webp) and [portrait layout](proofs/expedition-protect-KcLmoq/6.webp) in headless Chrome. Existing saved profiles and boss defaults remain unchanged. Ran `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(ProtectParty|Profile|CompanionOrders|OrdersReload|FirstCompanionOrders|AutoRecruitment|GuardianProfile|CombatPosition|Tactics|RangedDefense|DefensiveThreat|PursuitHandoff)' -count=1` from server/cmd/mill_preview, `make validate-data balance-sim`, headless Godot checks and Web export. Restarted the full suite after the previous test binary rejected the new shared target option.
+
 ## December 18 · Ranged companions under fire
 
 Matched isolated headless Chrome runs started from the same Shattered chime cast. With 0.8 seconds left [Mira used to dodge beside Alden](proofs/expedition-dodge-ETwinb/4aR5fu.webp), 2.70 m from the Queen. Now [she sidesteps](proofs/expedition-dodge-ETwinb/ETwinb.webp) to 5.26 m. Both companions avoided damage and [regained their positions](proofs/expedition-dodge-ETwinb/recovered.webp). All six role and formation cases reproduced the original problem. Ran `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(CombatPosition|Tactics|QueenFirstEncounter|Skirt|CrewSignal|VaultRouteChoice)' -count=1` from server/cmd/mill_preview and `make balance-sim`. The prior full suite passed before this change. A new `make test` is running.

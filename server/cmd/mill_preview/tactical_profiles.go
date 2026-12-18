@@ -121,7 +121,7 @@ func (f *fieldSession) validProfile(role string, p tacticProfile) bool {
 		return false
 	}
 	switch p.Target {
-	case "", "focus", "nearest", "wounded", "caster":
+	case "", "focus", "nearest", "wounded", "caster", "protect":
 	default:
 		return false
 	}

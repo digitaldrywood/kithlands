@@ -352,17 +352,26 @@ func (f *fieldSession) threatCandidate(e *foeState, i int) bool {
 }
 
 func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
+	if dt > 0 {
+		for i := range f.Progress.Size {
+			e.Threat[i] *= max(0, 1-dt*.16)
+		}
+	}
+	return f.leadingThreat(e, f.Shield > 0)
+}
+
+func (f *fieldSession) leadingThreat(e *foeState, shielded bool) int {
 	victim := f.Leader
 	best := -1.0
+	front := f.frontliner()
 	for i := range f.Progress.Size {
-		e.Threat[i] *= max(0, 1-dt*.16)
 		if !f.threatCandidate(e, i) {
 			continue
 		}
 		score := e.Threat[i]
-		if i == f.frontliner() {
+		if i == front {
 			score += tankThreat
-			if f.Shield > 0 {
+			if shielded {
 				score += 1000
 			}
 		}

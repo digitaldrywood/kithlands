@@ -280,6 +280,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Choose which rescued crew helps with the Queen by ringing Dawn or Dusk first](EXPEDITION_PROGRESS.md#december-18--the-first-bell)
 - [x] [Let players track either bell before committing to a rescue](EXPEDITION_PROGRESS.md#december-18--vault-directions)
 - [x] [Keep healers and ranged attackers in range when dodging and restore formation after impact](EXPEDITION_PROGRESS.md#december-18--ranged-companions-under-fire)
+- [x] [Give automatic tanks a healer-first target priority and let players pin or edit it](EXPEDITION_PROGRESS.md#december-18--protect-party)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

@@ -55,7 +55,7 @@ func (f *fieldSession) command(o fieldOrder) {
 		case "use_profile":
 			delete(f.Priorities, o.Hero)
 			f.dirty = true
-		case "focus", "nearest", "wounded", "caster":
+		case "focus", "nearest", "wounded", "caster", "protect":
 			if f.Priorities == nil {
 				f.Priorities = map[string]string{}
 			}
@@ -132,7 +132,7 @@ func (f *fieldSession) basicTarget(i int, focus *foeState, p tacticProfile, cust
 
 func (f *fieldSession) rankTarget(i int, focus *foeState, advance bool, allowed func(*foeState) bool) *foeState {
 	mode := f.targetPriority(i)
-	if mode != "nearest" && mode != "caster" && mode != "wounded" {
+	if mode != "nearest" && mode != "caster" && mode != "wounded" && mode != "protect" {
 		return focus
 	}
 	here := f.Members[i]
@@ -156,6 +156,18 @@ func (f *fieldSession) rankTarget(i int, focus *foeState, advance bool, allowed 
 		}
 		cost := d
 		switch mode {
+		case "protect":
+			victim := f.leadingThreat(e, false)
+			front := f.frontliner()
+			if victim == front && i == front && e.Threat[i] == 0 && e != focus {
+				victim = f.Leader
+			}
+			if victim == i || victim == front {
+				continue
+			}
+			if f.roleOrder(f.Company[victim].Role) == healer {
+				cost -= 8
+			}
 		case "caster":
 			if e.Remaining <= 0 {
 				continue

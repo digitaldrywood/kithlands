@@ -185,6 +185,8 @@ func draw(member: Dictionary) -> void:
 		false
 	)
 	var hint := "Auto switches between Normal and Boss during combat"
+	if draft.get("target") == "protect":
+		hint = "Fight enemies targeting the back line. Healer first."
 	if member.tactic.get("target_override"):
 		hint = "Target pinned. Choose Use profile in Party orders to unpin."
 	panel._label(hint, Rect2(0, 49, width, 32), 17)

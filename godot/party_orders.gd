@@ -7,7 +7,8 @@ const PRIORITIES := {
 	"focus": "Leader’s target",
 	"nearest": "Nearest threat",
 	"wounded": "Lowest health %",
-	"caster": "Casting first"
+	"caster": "Casting first",
+	"protect": "Protect party"
 }
 var profiles := preload("res://companion_profiles.gd").new()
 var game: Node
@@ -214,14 +215,17 @@ func _companion(m: Dictionary, index: int) -> void:
 	var targets := ["use_profile"] + PRIORITIES.keys()
 	for j in targets.size():
 		var mode: String = targets[j]
-		var count := 5 if not tall else (3 if j < 3 else 2)
+		var count := 3 if tall else targets.size()
 		var second := tall and j >= 3
-		_card(
+		var choice := _card(
 			PRIORITIES.get(mode, "Use profile"),
 			_row(j - 3 if second else j, count, 325 if second else 268, 49),
 			_order.bind(id, mode),
 			pinned == mode or (mode == "use_profile" and not pinned)
 		)
+		choice.add_theme_font_size_override("font_size", 16)
+		if mode == "protect":
+			choice.tooltip_text = "Fight enemies targeting your back line. Protect the healer first."
 	if m.tactic.has("normal") and m.tactic.switch != "preset":
 		_quick(m, false)
 		return

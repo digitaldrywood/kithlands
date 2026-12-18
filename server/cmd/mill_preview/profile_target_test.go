@@ -5,6 +5,88 @@ import (
 	"testing"
 )
 
+func TestProtectPartyHandoff(t *testing.T) {
+	f, focus := profileParty(t)
+	focus.Threat[tank] = 100
+	f.handoff(healer)
+	id := f.Lineup[tank]
+	if f.targetPriority(tank) != "protect" {
+		t.Fatal("missing normal tank protection", f.profilePair(tank))
+	}
+	f.mesh = makeMesh([]fieldRect{{point: focus.point, W: 40, D: 40}}, nil)
+	a, b := &f.Foes[1], &f.Foes[2]
+	for _, extra := range []*foeState{a, b} {
+		extra.point, extra.HP, extra.MaxHP, extra.Chasing = focus.point, 900, 900, true
+	}
+	a.Threat[striker] = 25
+	b.Threat[healer] = 25
+	b.X += 1.5
+	f.Shield = 2
+	if f.threatTarget(b, 0) != tank || f.priorityTarget(tank, focus) != b || f.priorityInReach(tank, focus, true) != b || f.Target != focus.ID {
+		t.Fatal("shield masked exposed healer or changed focus")
+	}
+	b.Chasing = false
+	if f.priorityTarget(tank, focus) != a {
+		t.Fatal("targeted idle enemy")
+	}
+	b.Chasing = true
+	b.X += 3
+	if f.priorityTarget(tank, focus) != a || f.priorityInReach(tank, focus, true) != b {
+		t.Fatal("ignored reach or failed to approach")
+	}
+	b.X -= 3
+	f.command(fieldOrder{Hero: id, Mode: "focus"})
+	if f.priorityTarget(tank, focus) != focus {
+		t.Fatal("ignored explicit focus")
+	}
+	f.command(fieldOrder{Hero: id, Mode: "use_profile"})
+	f.command(fieldOrder{Hero: id, Mode: "switch", Switch: "boss"})
+	if f.priorityTarget(tank, focus) != focus {
+		t.Fatal("normal leaked into boss")
+	}
+	f.command(fieldOrder{Hero: id, Mode: "protect"})
+	if f.priorityTarget(tank, focus) != b {
+		t.Fatal("ignored protect override")
+	}
+	f.handoff(tank)
+	if f.priorityTarget(tank, focus) != focus {
+		t.Fatal("overrode direct control")
+	}
+	f.handoff(healer)
+	f.Shield = 0
+	p := f.profilePair(tank).Boss
+	if target := f.basicTarget(tank, focus, p, true); target != b {
+		t.Fatal("did not attack healer's pursuer")
+	}
+	f.hit(b, tank, f.power(), "attack")
+	if f.threatTarget(b, 0) != tank || f.priorityTarget(tank, focus) != a {
+		t.Fatal("did not move on after recovering threat", b.Threat)
+	}
+	a.Threat[tank] = 100
+	if f.priorityTarget(tank, focus) != focus || f.Target != focus.ID {
+		t.Fatal("did not return to focus")
+	}
+}
+
+func TestProtectPartySave(t *testing.T) {
+	f := marchingTrio(t)
+	id := f.Lineup[tank]
+	p := f.profilePair(tank).Boss
+	p.Target = "protect"
+	setProfile(t, f, tank, "boss", p)
+	f.command(fieldOrder{Hero: id, Mode: "focus"})
+	f = reloadOrders(t, f)
+	f.handoff(healer)
+	if f.targetPriority(tank) != "focus" || f.profilePair(tank).Boss.Target != "protect" {
+		t.Fatal("lost saved order or profile")
+	}
+	f.command(fieldOrder{Hero: id, Mode: "use_profile"})
+	f.command(fieldOrder{Hero: id, Mode: "switch", Switch: "boss"})
+	if f.targetPriority(tank) != "protect" {
+		t.Fatal("failed to resume boss protection")
+	}
+}
+
 func TestProfileTargetSwitch(t *testing.T) {
 	f, focus := profileParty(t)
 	other := &f.Foes[1]

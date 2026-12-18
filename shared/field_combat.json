@@ -44,7 +44,7 @@
   ],
   "profiles":{
     "Tank":{
-      "normal":{"base":2,"mana":12,"heal":50,"threat":100,"cooldowns":"ready","evade":true,"avoid":false,"damage":true,"moves":["interrupt","slash"]},
+      "normal":{"target":"protect","base":2,"mana":12,"heal":50,"threat":100,"cooldowns":"ready","evade":true,"avoid":false,"damage":true,"moves":["interrupt","slash"]},
       "boss":{"base":3,"mana":12,"heal":65,"threat":100,"cooldowns":"ready","evade":true,"avoid":false,"damage":true,"moves":["interrupt","guard","slash"]}
     },
     "DPS":{
