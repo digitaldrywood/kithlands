@@ -45,6 +45,26 @@ func _check_den() -> void:
 	actor.telegraph({"aoe_x": 0., "aoe_z": 0., "radius": 2.})
 	check(paint.get_shader_parameter("bounds") == Vector4.ZERO, "Clipped distant warning")
 	effect.free()
+	var fire_hit := {"actor":"hound", "x":20., "z":30., "radius":4.2, "label":"briar_fire"}
+	var echo := {"id":"hound", "follow_up":true, "remaining":1.6, "aoe_x":21., "aoe_z":32., "radius":2.8}
+	var other := echo.duplicate()
+	other.id = "other"
+	other.aoe_x = 26.
+	for quiet in [false, true]:
+		var strike := Wave.new()
+		root.add_child(strike)
+		strike.release(fire_hit, floor_grid, quiet, [other, echo])
+		var overlap: Vector3 = strike.material_override.get_shader_parameter("next_impact")
+		check(overlap.is_equal_approx(Vector3(21., 32., 2.8)), "Wrong follow-up area")
+		var stale := echo.duplicate()
+		stale.remaining = 0.
+		var clean := Wave.new()
+		root.add_child(clean)
+		clean.release(fire_hit, floor_grid, quiet, [other, stale])
+		check(clean.material_override.get_shader_parameter("next_impact") != overlap, "Stale follow-up")
+		check(strike.mesh == clean.mesh, "Extra mesh for overlap")
+		clean.free()
+		strike.free()
 	for label in ["rockfall", "dive", "howl", "levy_seal", "levy_interest", "levy_debt"]:
 		var strike := Wave.new()
 		root.add_child(strike)

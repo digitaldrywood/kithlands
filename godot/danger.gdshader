@@ -33,7 +33,15 @@ void fragment() {
 		float stroke = max(abs(abs(tip) - .055) - .024, y - .135);
 		float border = 1. - smoothstep(.018 - aa, .018 + aa, stroke);
 		float glyph = 1. - smoothstep(-aa, aa, stroke);
-		light = vec3(1., .87, .54);
+		light = vec3(1., .91, .62);
+		float rail = 1. - smoothstep(.008, .017 + aa, abs(d - .905));
+		float inset = 1. - smoothstep(.005, .019 + aa, abs(y - .209));
+		float notch = inset * smoothstep(.70, .87, d) * (1. - rim);
+		float cut = max(rail, notch);
+		ink = mix(ink, vec3(.102, .013, .018), .55 * (1. - rim));
+		ink = mix(ink, vec3(1., .41, .095), cut);
+		opacity = max(opacity, max(.43 + .13 * rising, cut));
+		wave *= 1. - cut;
 		ink = mix(ink, vec3(.086, .002, .018), border);
 		ink = mix(ink, light, glyph);
 		wave *= 1. - border;

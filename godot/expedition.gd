@@ -1367,7 +1367,7 @@ func play_event(hit: Dictionary) -> void:
 				beast.strike_at(mark)
 		feedback.rupture(hit)
 		powers.add_child(wave)
-		wave.release(hit, region.footing, shelf.settings.values.motion > 0)
+		wave.release(hit, region.footing, shelf.settings.values.motion > 0, state.get("enemies", []))
 		return
 	if hit.kind == "craft" and actors.has(hit.actor):
 		var maker = actors[hit.actor]

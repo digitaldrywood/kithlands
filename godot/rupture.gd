@@ -94,7 +94,7 @@ static func rubble() -> ArrayMesh:
 	return _rubble
 
 
-func release(hit: Dictionary, ground, reduced: bool) -> void:
+func release(hit: Dictionary, ground, reduced: bool, enemies: Array = []) -> void:
 	position = Vector3(hit.x, 0, hit.z)
 	scale = Vector3(hit.radius, 1, hit.radius)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -128,6 +128,10 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 		mesh = BRIAR.swarm() if hit.label == "briar_swarm" else BRIAR.collar()
 		paint.shader = BRIAR.PROGRAM
 		paint.set_shader_parameter("season", BRIAR.TYPES[hit.label])
+		for foe in enemies:
+			if foe.id == hit.get("actor", "") and foe.get("follow_up", false) and foe.remaining > 0.:
+				paint.set_shader_parameter("next_impact", Vector3(foe.aoe_x, foe.aoe_z, foe.radius))
+				break
 	elif SIGILS.has(hit.label):
 		mesh = _plane()
 		paint.shader = RECKONING

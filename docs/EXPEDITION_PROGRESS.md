@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Clearing the second circle
+
+Compare [the previous overlap](proofs/expedition-party-4eLYwp/6.webp) with [desktop](proofs/expedition-embers-DAtDMa/DAtDMa.webp) and [the reduced-motion touch layout](proofs/expedition-embers-DAtDMa/46SOwF.webp) at 1.6 seconds. Spent embers fade inside the same caster’s next attack. The foreground wall still hides part of the lower arc. Both headless browser runs used keyboard handoffs and reached victory. Godot headless field_rupture_test.gd and field_heritage_test.gd passed. Native rendering remains unchecked for this change.
+
 ## December 18 · Two complete journeys through Black Flood
 
 [Campaign, recovery and save checks](proofs/expedition-party-4eLYwp/README.md) include 1,446 encounters, 90 reloads, all 38 founder and 38 recruit combinations, 14 historical solo saves and nine replayed starter checkpoints. Both parties finished Black Flood and the last contracts and returned to camp with their progress intact. Separate tests covered forced defeats at nine guardians and 34 rescue stages. The README now walks through reproducing a full campaign without opening a window.
