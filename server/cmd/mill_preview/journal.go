@@ -291,7 +291,10 @@ func (f *fieldSession) journalAction(action string) bool {
 		}
 		return true
 	}
-	if strings.HasPrefix(action, "lesson:") {
+	if lesson, ok := strings.CutPrefix(action, "lesson:"); ok {
+		if _, carving := f.court.Carvings[strings.TrimPrefix(lesson, "track:")]; !carving {
+			return false
+		}
 		f.chooseCarving(action)
 		return true
 	}

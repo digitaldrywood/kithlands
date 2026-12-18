@@ -24,6 +24,9 @@ func TestHomelandTraining(t *testing.T) {
 				t.Fatal("missing lessons")
 			}
 			for j, reply := range v.Council.Replies {
+				if f.journalAction(reply.ID) {
+					t.Fatal("journal intercepted trainer reply", reply.ID)
+				}
 				node := f.rules.Mastery.Trees.Lessons[hero.ClassID][j]
 				before := f.talent(0, node.Kind)
 				pulse(f, fieldCommand{Action: reply.ID})

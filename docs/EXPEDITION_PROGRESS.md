@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Restoring homeland training
+
+The journal intercepted trainer replies for all nine homelands. Reproduced Hold the Ford failing for Alden, then restricted the journal to known carving IDs. The existing trainer now handles both lessons, switching, and persistence again. The training test checks that the journal declines every offered trainer reply. Targeted TestHomelandVisit.*, TestHomelandTraining and TestCourt.* passed together, as did make balance-sim.
+
 ## December 18 · Healing before impact
 
 In the level 3 Copper Loom replay, [Alden has 4 HP and Rook has 10](proofs/expedition-heal-SvlfFx/1.webp). Mira’s automatic Mend [raises Rook to 30](proofs/expedition-heal-SvlfFx/2.webp) before Diving strike [leaves him at 16](proofs/expedition-heal-SvlfFx/3.webp). The isolated Chrome fixture extends the warning to five seconds. Single-target healing respects the saved health threshold and visibility. Automatic Oathkeepers check whether the group heal alone would save a marked ally before assigning Intercede. TestTacticsMendRescue and TestOathkeeperRescue cover survivable hits, missed attacks, explicit manual healing, thresholds, damage beyond rescue and the difference between a group heal and a protected hit. Predictions use the current positions and one announced impact at a time.

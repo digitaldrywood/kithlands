@@ -287,6 +287,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Track an unread carving without replacing the prepared lesson or starting travel](EXPEDITION_PROGRESS.md#december-18--finding-missed-carvings)
 - [x] [Prioritize a lethal cast over an earlier survivable hit when the tank has one interrupt](EXPEDITION_PROGRESS.md#december-18--interrupting-a-lethal-cast)
 - [x] [Use Mend or Intercede to prevent a knockout when the next marked strike would be lethal](EXPEDITION_PROGRESS.md#december-18--healing-before-impact)
+- [x] [Keep Amber Court journal actions from blocking homeland trainers](EXPEDITION_PROGRESS.md#december-18--restoring-homeland-training)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
