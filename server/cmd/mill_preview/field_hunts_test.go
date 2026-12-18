@@ -87,7 +87,14 @@ func TestHuntCatalogue(t *testing.T) {
 		f.warp(f.place("distillery").point)
 		f.give("bell_ash", 1)
 		f.give("sage", 1)
+		ground := f.place(h.Ground).Name
+		if ground == "" || !strings.Contains(f.quarryHint(h.ID), ground) || !strings.Contains(f.material(h.Trophy.ID).Description, ground) {
+			t.Fatalf("%s recipe and trophy must name %q", h.ID, ground)
+		}
 		f.commerce("make:call_" + h.ID)
+		if !strings.Contains(f.Progress.Message, ground) {
+			t.Fatalf("%s call should name %q, got %q", h.ID, ground, f.Progress.Message)
+		}
 		e := f.foe(h.ID)
 		if e == nil || f.Hunting[h.ID] == 0 || e.Name != h.Name || e.MaxHP != h.Health || e.Livery != h.Livery {
 			t.Fatal("quarry missing", h.ID)

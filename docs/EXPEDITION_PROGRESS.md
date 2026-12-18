@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Calling a rare hunt
+
+All five summons and trophy descriptions now name the search ground used by the tracker. The earlier clue for Aurik sent players to Old Ore Road while the map asked for Quarry road. The clues retain nearby landmarks and advice for each fight.
+
+In headless Chrome, a test party at Juniper Apothecary with five saved Alchemy practice points learned the profession, returned to [Aurik’s recipe](proofs/expedition-quarry-zegEBKTV/aurik5.webp), [called him once](proofs/expedition-quarry-zegEBKTV/aurik6.webp), pinned the hunt and [opened the map](proofs/expedition-quarry-zegEBKTV/aurik8.webp). [After reloading](proofs/expedition-quarry-zegEBKTV/aurik9.webp), the clue and tracker both named Quarry road. The leader stayed at the apothecary. Bell ash and Wild sage each fell from two to one in the save.
+
+Passed `make validate-data balance-sim` and `cd server && go test -p 1 ./cmd/mill_preview -run '^Test(.*Hunt.*|.*Quarry.*)$' -count=1`. TestHuntCatalogue checks all five map names in the recipe, trophy and summon message.
+
 ## December 18 · From loot to recipes
 
 Choose a material in Bags, then View recipes. The filter uses the item ID, so a recipe with a similar name only appears if it consumes that material. Editing the search switches back to text matching. Selecting a different tab clears the filter.
