@@ -14,7 +14,17 @@ type storyCheckpoint struct {
 	Recap    string `json:"recap"`
 }
 
+type swapPreview struct {
+	Slot   int    `json:"slot"`
+	MaxHP  int    `json:"max_hp"`
+	Power  int    `json:"power"`
+	Armor  int    `json:"armor"`
+	Worn   int    `json:"worn"`
+	Orders string `json:"orders"`
+}
+
 type fieldHero struct {
+	Swap          *swapPreview           `json:"swap,omitempty"`
 	ClassPreviews map[string]classLineup `json:"class_previews,omitempty"`
 	Checkpoint    *storyCheckpoint       `json:"checkpoint,omitempty"`
 	Primaries     []string               `json:"primaries"`
@@ -271,6 +281,27 @@ func (f *fieldSession) canSwap() bool {
 	}
 	return false
 }
+func (f *fieldSession) previewSwap(hero fieldHero) *swapPreview {
+	slot := f.roleIndex(f.roleOrder(hero.Role))
+	if slot < 0 || f.Lineup[slot] == hero.ID {
+		return nil
+	}
+	team := f.Lineup
+	team[slot] = hero.ID
+	g := *f.game
+	g.Company = slices.Clone(g.Company)
+	g.Company[slot].Class = hero.Class
+	g.Company[slot].Name = hero.Name
+	member := g.member(f.statsFor(f.Progress, team, f.Masteries), slot)
+	kit := f.rewardLoadout(hero)
+	power, armor, _, _, _ := f.heroBonuses(hero.ID, kit)
+	orders := f.ordersFor(hero.ID, hero.Role).Switch
+	if f.unconfigured(hero.ID) && f.allAutomatic() {
+		orders = "auto"
+	}
+	return &swapPreview{Slot: slot, MaxHP: member.MaxHP, Power: power + member.WeaponPower, Armor: armor + member.ArmorAbsorb, Worn: len(kit.worn), Orders: orders}
+}
+
 func (f *fieldSession) swap(id string) {
 	if !f.canSwap() {
 		f.Progress.Message = "Return to camp to change the company."
@@ -282,6 +313,9 @@ func (f *fieldSession) swap(id string) {
 		return
 	}
 	i := f.roleIndex(f.roleOrder(h.Role))
+	if i >= 0 && f.Lineup[i] == id {
+		return
+	}
 	if i < 0 {
 		f.addCompanion(id)
 		return
@@ -446,6 +480,9 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].restedView = f.restedView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
+		if v.CanSwap && v.Roster[i].Available && !v.Roster[i].Active {
+			v.Roster[i].Swap = f.previewSwap(v.Roster[i])
+		}
 		if v.CanSwap && v.Roster[i].Active && len(f.Unlocked) > 1 {
 			v.Roster[i].ClassPreviews = f.classPreviews(v.Roster[i])
 		}

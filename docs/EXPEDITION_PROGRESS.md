@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Comparing reserve heroes
+
+At camp, a reserve hero’s roster entry compares maximum health, power and armor with the active hero in that role. It also shows who will lead, the incoming hero’s equipment count and their party order mode. In headless Chrome, [Brin’s forecast](proofs/expedition-swaps-7v5bzYSD/swap3.webp) matched [the active Stonebreaker](proofs/expedition-swaps-7v5bzYSD/swap4.webp) at 39 HP, 5 power and 0 armor. [Alden’s forecast](proofs/expedition-swaps-7v5bzYSD/swap5.webp) matched [the returning Mill Warden](proofs/expedition-swaps-7v5bzYSD/swap6.webp) at 41 HP, 6 power and 4 armor.
+
+TestReserveSwapPreview compared all six reserve heroes in a full party, including fitted equipment, automatic orders and saved boss profiles. Repeating a request for the current hero no longer refills health or mana. The targeted party, equipment, recruitment and profile tests and the headless Godot journal checks passed.
+
 ## December 17 · Where a new recruit went
 
 After the final conversation, [Rook joins an open DPS slot](proofs/expedition-recruits-eha0YyV4/joined2.webp) and [View in roster opens his entry](proofs/expedition-recruits-eha0YyV4/joined3.webp). [Brin goes into reserve](proofs/expedition-recruits-eha0YyV4/reserve2.webp) because Alden is already tanking. The [roster shows Replace Alden](proofs/expedition-recruits-eha0YyV4/reserve3.webp) and leaves that decision to the player. The camp prompt remembers the latest new recruit until reviewed or dismissed.

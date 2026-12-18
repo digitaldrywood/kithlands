@@ -57,8 +57,11 @@ func (f *fieldSession) selected(mode string) string {
 }
 
 func (f *fieldSession) profilePair(i int) profilePair {
-	role := f.Company[i].Role
-	p, ok := f.Profiles[f.Lineup[i]]
+	return f.ordersFor(f.Lineup[i], f.Company[i].Role)
+}
+
+func (f *fieldSession) ordersFor(id, role string) profilePair {
+	p, ok := f.Profiles[id]
 	if !ok || !f.validPair(role, p) {
 		p = f.rules.Profiles[role]
 		p.Switch = "preset"
@@ -253,11 +256,14 @@ func (f *fieldSession) allAutomatic() bool {
 	return true
 }
 
-func (f *fieldSession) defaultAuto(i int) {
-	id := f.Lineup[i]
+func (f *fieldSession) unconfigured(id string) bool {
 	_, preset := f.Doctrine[id]
 	_, profile := f.Profiles[id]
-	if !preset && !profile {
+	return !preset && !profile
+}
+
+func (f *fieldSession) defaultAuto(i int) {
+	if f.unconfigured(f.Lineup[i]) {
 		f.updateProfile(i, fieldOrder{Mode: "switch", Switch: "auto"})
 	}
 }

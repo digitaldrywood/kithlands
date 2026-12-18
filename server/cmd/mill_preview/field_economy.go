@@ -628,6 +628,10 @@ func (f *fieldSession) bonus(member int) (power, armor, mana int) {
 }
 func (f *fieldSession) memberBonuses(member int) (power, armor, mana, haste, ward int) {
 	id := f.Lineup[member]
+	return f.heroBonuses(id, f.gearLoadout(id))
+}
+
+func (f *fieldSession) heroBonuses(id string, kit gearLoadout) (power, armor, mana, haste, ward int) {
 	if f.count(f.rescue.Reward.ID) > 0 {
 		mana++
 	}
@@ -640,7 +644,6 @@ func (f *fieldSession) memberBonuses(member int) (power, armor, mana, haste, war
 		power += 2 * rank
 		armor += rank
 	}
-	kit := f.gearLoadout(id)
 	stats := f.loadoutBonus(kit)
 	power += stats.Power
 	armor += stats.Armor

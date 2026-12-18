@@ -112,6 +112,68 @@ func TestFieldSoloHeroes(t *testing.T) {
 	}
 }
 
+func TestReserveSwapPreview(t *testing.T) {
+	f := marchingTrio(t)
+	for i := range f.Progress.Size {
+		f.defaultAuto(i)
+	}
+	for _, h := range f.heroes {
+		f.unlock(h.ID)
+	}
+	for _, slot := range []string{"body", "head"} {
+		f.rollGear(f.classPiece(f.hero("brin"), slot).ID, 2)
+		f.commerce("outfit:brin:wear:" + f.Equipment[len(f.Equipment)-1].ID)
+	}
+	compare := func(id string) {
+		t.Helper()
+		lineup := f.Lineup
+		var plan *swapPreview
+		for _, h := range f.frame(false).Roster {
+			if h.Active && h.Swap != nil {
+				t.Fatal("offered active hero", h.ID)
+			}
+			if h.ID == id {
+				plan = h.Swap
+			}
+		}
+		if plan == nil || lineup != f.Lineup {
+			t.Fatal("missing or mutating forecast", id)
+		}
+		if id == "brin" && plan.Worn != 2 {
+			t.Fatal("lost reserve equipment", plan)
+		}
+		f.swap(id)
+		m := f.frame(false).Party[plan.Slot]
+		if m.HeroID != id || m.MaxHP != plan.MaxHP || m.Power != plan.Power || m.Armor != plan.Armor || m.Tactic.Switch != plan.Orders {
+			t.Fatalf("%s preview %+v, actual %d %d %d %s", id, plan, m.MaxHP, m.Power, m.Armor, m.Tactic.Switch)
+		}
+	}
+	for _, h := range f.heroes[3:] {
+		slot := f.roleIndex(f.roleOrder(h.Role))
+		original := f.Lineup[slot]
+		compare(h.ID)
+		f.updateProfile(slot, fieldOrder{Mode: "switch", Switch: "boss"})
+		compare(original)
+		compare(h.ID)
+		if f.profilePair(slot).Switch != "boss" {
+			t.Fatal("lost hero orders", h.ID)
+		}
+		compare(original)
+	}
+	f.Progress.HP[0] = 3
+	f.Mana[0] = 5
+	f.swap(f.Lineup[0])
+	if f.Progress.HP[0] != 3 || f.Mana[0] != 5 {
+		t.Fatal("repeated swap restored resources")
+	}
+	f.Foes[0].Chasing = true
+	for _, h := range f.frame(false).Roster {
+		if h.Swap != nil {
+			t.Fatal("swap forecast in combat")
+		}
+	}
+}
+
 func TestFieldPartySwap(t *testing.T) {
 	f := fresh(t)
 	f.swap("brin")
