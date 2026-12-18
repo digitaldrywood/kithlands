@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Remembering the first clue
+
+An accepted offer records which opening the player saw. Finishing the local errand later cannot rewrite that choice. Legacy saves without that record retain their existing first note. Council clues and questions appear alongside recorded pledges. Checked all nine direct and local openings across reloads, declines, both pledge branches, checkpoint recaps and migration with targeted Go tests. Inspected [Mira’s garden opening](proofs/expedition-journal-GO2w2A/mira.webp) after accepting and [Ulla’s fourth lunch box](proofs/expedition-journal-GO2w2A/brin.webp) in an older Brin browser save.
+
 ## December 18 · The speckled petals
 
 The brush puzzle now uses beetles before the moths hatch. The moths avoid the speckled petals, and the scent leads to a bat guarding the pump. Both [the garden route](proofs/expedition-moth-bv2xnQ/bv2xnQ-1.webp) and [the direct offer](proofs/expedition-moth-bv2xnQ/XnC4kT-1.webp) include the whispered name even if the player skips the journal. In two staged browser saves, clicking Accept tracked the Well Bat [after the garden](proofs/expedition-moth-bv2xnQ/bv2xnQ-2.webp) and [without it](proofs/expedition-moth-bv2xnQ/XnC4kT-2.webp). Checked make validate-data and targeted Go tests for pollen choices, host dialogue and opening rewards. Quest mechanics, XP and saves are unchanged.

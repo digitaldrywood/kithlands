@@ -8,6 +8,37 @@ import (
 	"testing"
 )
 
+func TestJournalOpening(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			first := d.stepID(0)
+			f.warp(f.place(first).point)
+			f.advanceStory(first, false)
+			f.reply("reply:opening:" + d.ID + ":decline")
+			if f.Marks["opening:"+d.ID] != 0 || len(f.frame(false).Story.Notes) != 0 {
+				t.Fatal("declined quest appeared in history")
+			}
+			f.advanceStory(first, false)
+			f.reply("reply:opening:" + d.ID)
+			f.Marks["done:"+detourID(d.ID)] = 1
+			f = reloadOrders(t, f)
+			notes := f.frame(false).Story.Notes
+			if len(notes) != 1 || !strings.Contains(notes[0].Text, d.Intro) || !strings.Contains(notes[0].Text, d.Opening.Request) || !strings.HasSuffix(notes[0].Text, d.Steps[0][2]) {
+				t.Fatal("lost original offer after later errand", notes)
+			}
+			if f.storyNotes(d, 1)[0].Text != d.Steps[0][2] {
+				t.Fatal("expanded the roster recap")
+			}
+			delete(f.Marks, "opening:"+d.ID)
+			if f.frame(false).Story.Notes[0].Text != d.Steps[0][2] {
+				t.Fatal("assumed an opening for a legacy save")
+			}
+		})
+	}
+}
+
 func TestStoryNotes(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -29,6 +60,9 @@ func TestStoryNotes(t *testing.T) {
 				for n := 0; n <= len(route.Stops); n++ {
 					f.Marks["evidence:"+d.ID] = n
 					notes := f.frame(false).Story.Notes
+					if !strings.Contains(notes[councilVisit].Text, d.Chronicle.Question) || !strings.Contains(notes[councilVisit].Text, d.Chronicle.Clue) {
+						t.Fatal("missing council context", notes[councilVisit])
+					}
 					if len(notes) != restoration+1+n || notes[councilVisit+1].Title != d.Chronicle.Choices[branch][0] || notes[sentinel+1].Text != d.Chronicle.Accord.Result {
 						t.Fatal("wrong path or guardian", notes)
 					}

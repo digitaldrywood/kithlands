@@ -179,6 +179,14 @@ func (f *fieldSession) reply(action string) {
 	}
 	if f.meeting.storySite != "" && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
 		f.meeting = questMeeting{}
+		route := directOpening
+		if f.done(detourID(c.HeroID)) {
+			route = detourOpening
+		}
+		if f.Marks == nil {
+			f.Marks = map[string]int{}
+		}
+		f.Marks["opening:"+c.HeroID] = route
 		f.finishChapter(f.story(c.HeroID), 0, false)
 		return
 	}

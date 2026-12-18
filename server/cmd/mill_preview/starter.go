@@ -399,7 +399,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 		}
 	}
 	f.vowStory(d, &frame.Story)
-	frame.Story.Notes = f.storyNotes(d, step)
+	frame.Story.Notes = f.journalNotes(d, step)
 	f.fellowFrame(d, frame)
 	f.detourFrame(d, frame)
 	frame.Objective = frame.Story.Objective

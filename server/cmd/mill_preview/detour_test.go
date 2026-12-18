@@ -1027,6 +1027,10 @@ func TestDetourHostConversation(t *testing.T) {
 			if loaded.Chapters[d.ID] != 1 || loaded.Gold != f.Gold || loaded.frame(false).Story.Description != d.Steps[0][2] {
 				t.Fatal("opening did not return to the main story")
 			}
+			notes := reloadOrders(t, loaded).frame(false).Story.Notes
+			if len(notes) != 1 || !strings.Contains(notes[0].Text, d.Detour.OpeningIntro) || !strings.Contains(notes[0].Text, d.Detour.OpeningRequest) {
+				t.Fatal("lost local opening in history", notes)
+			}
 		})
 	}
 }

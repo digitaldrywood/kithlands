@@ -213,6 +213,29 @@ func (f *fieldSession) chapterChannel(site fieldSite) float64 {
 	return 0
 }
 
+const (
+	directOpening = iota + 1
+	detourOpening
+)
+
+func (f *fieldSession) journalNotes(d storyDef, step int) []storyNote {
+	notes := f.storyNotes(d, step)
+	if step == 0 {
+		return notes
+	}
+	var intro, request string
+	switch f.Marks["opening:"+d.ID] {
+	case directOpening:
+		intro, request = d.Intro, d.Opening.Request
+	case detourOpening:
+		intro, request = d.Detour.OpeningIntro, d.Detour.OpeningRequest
+	}
+	if request != "" {
+		notes[0].Text = intro + "\n\n" + d.Opening.Speaker + " · " + request + "\n\n" + notes[0].Text
+	}
+	return notes
+}
+
 func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 	var notes []storyNote
 	for i, entry := range d.Steps[:step] {
@@ -224,6 +247,7 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 		if i == councilVisit {
 			for branch, choice := range d.Chronicle.Choices {
 				if f.Marks["pledge:"+d.ID+":"+strconv.Itoa(branch)] > 0 {
+					notes[councilVisit].Text = d.Chronicle.Speaker + " · " + d.Chronicle.Clue + "\n" + d.Chronicle.Question + "\n\n" + note.Text
 					notes = append(notes, storyNote{choice[0], choice[1]})
 					break
 				}
