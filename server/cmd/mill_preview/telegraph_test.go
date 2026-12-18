@@ -29,6 +29,42 @@ func TestImpactWarnings(t *testing.T) {
 	}
 }
 
+func TestImpactLethality(t *testing.T) {
+	f := mixedParty(t)
+	e := positionParty(f, point{X: 1})
+	e.Level = 3
+	f.markCast(e, "Sweep", 1, 2, f.anchor())
+	hit := f.incomingDamage(e, tank, f.announcedPower(e), true, false)
+	f.Progress.HP[tank] = hit
+	check := func(lethal bool) {
+		t.Helper()
+		if m := f.frame(false).Party[tank]; m.ImpactLethal != lethal {
+			t.Fatalf("impact %v, guard %t, HP %d, expected lethal %t", m.Impact, m.ImpactGuarded, m.HP, lethal)
+		}
+	}
+	check(true)
+	f.Progress.HP[tank]++
+	check(false)
+	f.Progress.HP[tank] = hit
+	key := "intercede:" + f.Lineup[tank]
+	f.Cooldowns[key] = 2
+	check(false)
+	if f.Cooldowns[key] != 2 {
+		t.Fatal("forecast consumed protection")
+	}
+	f.Cooldowns[key] = .5
+	check(true)
+	f.Shield = 2
+	check(false)
+	f.Shield = .5
+	check(true)
+	f.Progress.HP[tank] = 1
+	f.Shield = 2
+	check(true)
+	f.Members[tank].Z += 4
+	check(false)
+}
+
 func TestImpactProtection(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

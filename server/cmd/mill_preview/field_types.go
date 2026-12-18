@@ -176,6 +176,7 @@ type fieldMember struct {
 	Reinforcement string     `json:"reinforcement,omitempty"`
 	StarterWeapon string     `json:"starter_weapon,omitempty"`
 	Impact        float64    `json:"impact,omitempty"`
+	ImpactLethal  bool       `json:"impact_lethal,omitempty"`
 	ImpactGuarded bool       `json:"impact_guarded,omitempty"`
 	Tactic        tacticCard `json:"tactic"`
 	Level         int        `json:"level"`

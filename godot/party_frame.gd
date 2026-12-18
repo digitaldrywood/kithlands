@@ -44,7 +44,7 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 	elif mode in ["normal", "boss"]:
 		lines.append(mode.capitalize() + " profile")
 	if mode == "preset" and plan.get("label", ""):
-		lines.append(plan.label)
+		lines.append("Auto basics · Manual skills" if plan.get("mode") == 0 else plan.label)
 	if plan.has("threat"):
 		lines.append("Threat %d%%" % int(plan.threat))
 	if plan.get("order_name", ""):
@@ -237,7 +237,7 @@ func badge(hud, member: Dictionary, leading: bool) -> void:
 	elif active == "normal":
 		title = "Normal"
 	else:
-		title = "Preset" if int(plan.get("mode", 0)) > 0 else "Manual"
+		title = "Preset" if int(plan.get("mode", 0)) > 0 else "Basic"
 	var post := "" if leading else post_status(member)
 	if post:
 		fill = Color("153836")

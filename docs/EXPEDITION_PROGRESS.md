@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Lethal impact warnings
+
+The party frame compares current health with the next marked hit, counting shields and Intercede that last through impact. It does not predict future heals or sum overlapping attacks. Basic means companions use automatic basic actions while the player controls skills. In a staged browser battle with an extended countdown, [Rook at 4 HP](proofs/expedition-lethal-JogJSn/1.webp) had a lethal warning. [Mira healed him to 20 HP](proofs/expedition-lethal-JogJSn/2.webp) and the countdown returned to normal. [He survived at 10 HP](proofs/expedition-lethal-JogJSn/3.webp). Targeted Go impact, healing, Intercede and tactics tests passed along with make balance-sim and headless Godot profile, journal and resume checks.
+
 ## December 18 · Basic heal rescue
 
 TestBasicHealRescue reproduced a missed save when the tank had the largest deficit but only the striker faced a lethal hit. The healer now checks whether the basic heal can save a visible ally inside the configured threshold before returning to ordinary triage. Direct control keeps ordinary targeting. Tests cover a lethal, survivable, missed, blocked, over-threshold or overwhelming strike and direct control. Tactical, profile, visibility, incoming and directed Mend, solo healer and balance checks passed. In a staged browser fight with an extended warning and Mend on cooldown, [Rook had 4 HP](proofs/expedition-heal-ZH84bv/1.webp), [Mira healed him to 20](proofs/expedition-heal-ZH84bv/2.webp) and [he survived with 10 while Alden got the next heal](proofs/expedition-heal-ZH84bv/3.webp).

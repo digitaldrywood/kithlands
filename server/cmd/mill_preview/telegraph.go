@@ -8,14 +8,20 @@ func (f *fieldSession) insideImpact(i int, center point, radius float64) bool {
 func (f *fieldSession) forecast(frame *fieldFrame) {
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if !liveBlast(e) {
+		if !liveBlast(e) || e.Returning {
 			continue
 		}
+		power := f.announcedPower(e)
 		for j := range frame.Party {
 			m := &frame.Party[j]
 			if (m.Impact == 0 || e.Remaining < m.Impact) && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 				m.Impact = e.Remaining
 				m.ImpactGuarded = f.guarded(j) && f.shieldCoversImpact(e)
+				damage := f.incomingDamage(e, j, power, true, m.ImpactGuarded)
+				if f.Cooldowns["intercede:"+f.Lineup[j]] >= e.Remaining+combatStep {
+					damage = f.intercedeDamage(damage)
+				}
+				m.ImpactLethal = damage >= f.Progress.HP[j]
 			}
 		}
 	}

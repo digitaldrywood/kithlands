@@ -7,6 +7,8 @@ func _initialize() -> void:
 	var plan := {"switch": "auto", "active": "normal", "threat": 74, "label": "Guard"}
 	var member := {"name": "Tank", "role": "Tank", "tactic": plan, "hp": 6}
 	member.id = "0"
+	var basic := {"tactic": {"switch": "preset", "mode": 0, "label": "Manual"}, "hp": 6}
+	assert(Frame.summary(basic, false, 3).contains("Auto basics · Manual skills"))
 	var fight := {"party": [member, {}], "leader": 0, "enemies": [
 		{"victim": "0", "name": "Wolf", "hp": 9},
 		{"victim": "1", "name": "Bat", "hp": 8},

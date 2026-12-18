@@ -157,7 +157,13 @@ func TestBasicHealRescue(t *testing.T) {
 			f.Cooldowns["mend"] = 5
 			f.Cooldowns["recovery:"+f.Lineup[healer]] = 5
 			before := f.Progress.HP
+			if mode == "lethal" && !f.frame(false).Party[striker].ImpactLethal {
+				t.Fatal("missing lethal warning")
+			}
 			f.fight(.1)
+			if mode == "lethal" && f.frame(false).Party[striker].ImpactLethal {
+				t.Fatal("warning persisted after rescue")
+			}
 			if f.Mana[healer] != 93 || f.Attack[healer] <= 0 {
 				t.Fatal("expected a single basic heal", f.Mana, f.Attack)
 			}

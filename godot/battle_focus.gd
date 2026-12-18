@@ -206,10 +206,14 @@ static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> 
 	var left := maxf(0, float(m.impact) - hud.age)
 	# The server predicts coverage for this specific hero and strike.
 	# Guard reduces damage, so leave the move prompt and timer in place.
-	var guarded: bool = m.get("impact_guarded", false)
+	var lethal: bool = m.get("impact_lethal", false)
+	var guarded: bool = m.get("impact_guarded", false) and not lethal
 	var label := "Guard %ss" if guarded else "!  %s s"
+	if lethal:
+		light = Color.WHITE
+		label = "Lethal %ss"
 	hud._box(rect, light, Color("155266") if guarded else Color("812112"), 3)
-	hud._text(rect, label % hud.BAR.countdown(left), 14 if guarded else 16, light)
+	hud._text(rect, label % hud.BAR.countdown(left), 14 if guarded or lethal else 16, light)
 	if hud.danger == 1:
 		var card := Rect2(x, y, 248, 64)
 		hud.sheet.draw_rect(card.grow(2), light, false, 3.0)

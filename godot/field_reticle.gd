@@ -328,7 +328,7 @@ func _exposure() -> void:
 		if not spot.is_finite():
 			continue
 		taken.append(spot)
-		var covered: bool = member.get("impact_guarded", false)
+		var covered: bool = member.get("impact_guarded", false) and not member.get("impact_lethal")
 		var edge := Color("fff2a9") if hud.danger == 1 else GOLD
 		if covered:
 			edge = Color("9ff5ff")
