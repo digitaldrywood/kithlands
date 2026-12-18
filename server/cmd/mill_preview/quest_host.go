@@ -347,8 +347,13 @@ func (f *fieldSession) hostCard() *councilCard {
 	if q.Companion != "" {
 		clue = f.hero(q.Companion).Name + " • " + clue
 	}
+	if status == "ready" && q.ReadyLine != "" {
+		clue = q.ReadyLine
+	}
 	if len(q.Patrols) > 0 {
-		clue += " " + q.Objective + "."
+		if status != "ready" {
+			clue += " " + q.Objective + "."
+		}
 		q.Objective = f.patrolObjective(q)
 	}
 	c := &councilCard{Topics: topics, Selected: q.ID, Name: site.Name, Quest: q.Name, Question: q.Objective, Clue: clue, Errand: details, Replies: []answer{}}
@@ -457,7 +462,11 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	details := *c.Errand
 	c.Replies = []answer{}
 	var leads []questDef
+	var threads []questThread
 	for _, q := range f.openBook() {
+		if q.ID == id {
+			threads = q.Threads
+		}
 		if q.ID == id && q.Coda != "" {
 			c.Clue = q.Coda
 			if q.Companion != "" {
@@ -479,6 +488,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		} else {
 			details.Work += "\n" + f.recruitmentHint()
 		}
+	}
+	if len(leads) == 0 && len(c.Replies) == 0 && len(threads) > 0 {
+		f.offerStoryThread(c, &details, threads)
 	}
 	if len(leads) > 0 {
 		level := f.activeLevel()
@@ -518,6 +530,26 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	c.Topics = nil
 	m.paid = c
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: m.host})
+}
+
+func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, threads []questThread) {
+	for _, thread := range threads {
+		for _, next := range f.questBook {
+			if next.ID != thread.Quest || f.done(next.ID) || !f.done(next.After) {
+				continue
+			}
+			c.Clue += " " + thread.Line
+			details.Work = fmt.Sprintf("Level %d · %s · %s", next.Level, next.Name, f.place(next.NPC).Name)
+			reply := answer{ID: "track:" + next.ID, Label: "Track quest"}
+			if next.NPC == f.meeting.host {
+				reply = answer{ID: "topic:" + next.ID, Label: "Ask about it"}
+			} else if hint := f.questAdvice(next); hint != "" {
+				details.Work += "\n" + hint
+			}
+			c.Replies = append(c.Replies, reply)
+			return
+		}
+	}
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {

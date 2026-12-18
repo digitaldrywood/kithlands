@@ -261,6 +261,55 @@ func watchReceipt(t *testing.T, level int) (*fieldSession, *councilCard) {
 	return f, card
 }
 
+func TestSmithStoryThreads(t *testing.T) {
+	chain := []string{"letter", "watch", "mine", "bells", "queen"}
+	for i, want := range append(slices.Clone(chain), "finished") {
+		t.Run(want, func(t *testing.T) {
+			f := fresh(t)
+			f.Foes = nil
+			f.warp(f.place("shaft").point)
+			for _, id := range chain[:i] {
+				f.questItem("done:"+id, 1)
+			}
+			if !f.questAction("quest:accept:smith") {
+				t.Fatal("missing smith offer")
+			}
+			f.questItem("craft:oreblade", 1)
+			ready := pulse(f, fieldCommand{Action: "use:shaft"}).Council
+			if ready == nil || !strings.Contains(ready.Clue, "loose end") {
+				t.Fatal("expected hand-in dialogue", ready)
+			}
+			card := pulse(f, fieldCommand{Action: "reply:complete:smith"}).Council
+			if card == nil || !card.Solved || !f.done("smith") {
+				t.Fatal("missing hand-in", card)
+			}
+			if want == "finished" {
+				if len(card.Replies) != 0 {
+					t.Fatal("reopened completed story", card.Replies)
+				}
+				return
+			}
+			index := slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == want })
+			if index < 0 || len(card.Replies) != 1 || !strings.Contains(card.Errand.Work, f.questBook[index].Name) {
+				t.Fatal("wrong next quest", card)
+			}
+			gold := f.Gold
+			at := f.anchor()
+			next := pulse(f, fieldCommand{Action: "reply:" + card.Replies[0].ID}).Council
+			if f.Marks["accepted:"+want] != 0 || f.Gold != gold || f.anchor() != at {
+				t.Fatal("asking for a lead should not accept, pay or travel")
+			}
+			if want == "mine" || want == "bells" {
+				if next == nil || next.Selected != want || next.Errand.Status != "offer" {
+					t.Fatal("expected local conversation", next)
+				}
+			} else if next != nil || f.Pinned != want {
+				t.Fatal("expected remote quest pin", f.Pinned, next)
+			}
+		})
+	}
+}
+
 func TestWatchFollowupPatrols(t *testing.T) {
 	for _, level := range []int{2, 3, 4} {
 		_, card := watchReceipt(t, level)

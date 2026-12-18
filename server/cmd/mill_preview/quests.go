@@ -28,7 +28,13 @@ type questPreparation struct {
 	Site, Product, Action, Trade, Description, Ready string
 }
 
+type questThread struct {
+	Quest, Line string
+}
+
 type questDef struct {
+	ReadyLine                                                     string
+	Threads                                                       []questThread
 	Leads, Endings                                                []string
 	Campaign                                                      bool
 	guardName                                                     string
@@ -147,6 +153,15 @@ func (f *fieldSession) initQuests(dir string) error {
 			inspections[id] = true
 		}
 		known[q.ID] = true
+	}
+	for _, q := range f.questBook {
+		seen := map[string]bool{}
+		for _, thread := range q.Threads {
+			if thread.Quest == "" || !known[thread.Quest] || thread.Quest == q.ID || seen[thread.Quest] || strings.TrimSpace(thread.Line) == "" {
+				return fmt.Errorf("invalid story thread %q for %q", thread.Quest, q.ID)
+			}
+			seen[thread.Quest] = true
+		}
 	}
 	for host, road := range f.world.Approaches {
 		guard := f.approachGuard(road)

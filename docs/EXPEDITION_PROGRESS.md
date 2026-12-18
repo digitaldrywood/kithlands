@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · The cut cable
+
+The Vale has sixteen new turn-in lines alongside Tess’s existing awning dialogue. Linn, Tess, Elin and Tor can point from four side quests into unfinished stories. A local question opens a conversation. A remote lead offers a pin. The player can leave, and existing campaign branches keep priority.
+
+The isolated browser party had finished The night watch. [Linn examined the edge](proofs/expedition-threads-sGd2K0BY/linn1.webp), [matched the cut to the crew’s rope](proofs/expedition-threads-sGd2K0BY/linn2.webp) and [explained the two patrols](proofs/expedition-threads-sGd2K0BY/linn3.webp). Only [Accept quest](proofs/expedition-threads-sGd2K0BY/linn4.webp) started The missing shift. TestSmithStoryThreads checks all five campaign leads and the completed chain. Focused quest tests, make validate-data and make balance-sim passed. The remaining conversations and native presentation still need visual review.
+
 ## December 17 · A sharper edge
 
 Alden can buy two iron ore and pay Linn for the work. With a trained companion in the party, the journal also offers a switch to the miner, then to a qualified smith once the supplies are ready. Nearby resource prompts offer the same choice of miner. The quest stays pinned and the player still needs to travel, gather and forge. Fallen heroes, reserves and heroes in combat are excluded.
