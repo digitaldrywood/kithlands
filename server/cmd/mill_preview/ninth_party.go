@@ -73,7 +73,37 @@ func (f *fieldSession) recruitmentHint() string {
 	if len(roles) == 0 {
 		return ""
 	}
-	return fmt.Sprintf("Missing %s. Visit the company banner at camp and finish a story for each missing role.", strings.Join(roles, " and "))
+	missing := "Missing " + strings.Join(roles, " and ") + ". "
+	for _, unlocked := range []bool{true, false} {
+		for _, candidate := range f.heroes {
+			if f.unlocked(candidate.ID) != unlocked {
+				continue
+			}
+			h := f.hero(candidate.ID)
+			if !slices.Contains(roles, h.Role) {
+				continue
+			}
+			if unlocked {
+				return missing + "At camp or an inn, select " + h.Name + " and choose Join party."
+			}
+			return missing + "At camp or an inn, finish " + h.Name + "’s story for " + h.Role + "."
+		}
+	}
+	for _, h := range f.heroes {
+		if slices.Contains(f.Lineup[:f.Progress.Size], h.ID) {
+			continue
+		}
+		for _, c := range h.Classes {
+			if slices.Contains(roles, c.Role) {
+				action := "finish their story"
+				if f.unlocked(h.ID) {
+					action = "choose Join party"
+				}
+				return missing + "At camp or an inn, set " + f.hero(h.ID).Name + " to " + c.Title + " and " + action + "."
+			}
+		}
+	}
+	return strings.TrimSpace(missing)
 }
 
 func (f *fieldSession) lockOption(s fieldSite) (option, bool) {

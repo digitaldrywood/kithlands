@@ -245,6 +245,57 @@ func TestQuestTopicPriority(t *testing.T) {
 	}
 }
 
+func TestNoSelectedHealerAdvice(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	for _, h := range f.heroes[2:] {
+		if h.Role != f.heroes[2].Role {
+			continue
+		}
+		for _, c := range h.Classes {
+			if c.Role != h.Role {
+				f.changeClass(h.ID + ":" + c.ID)
+				break
+			}
+		}
+	}
+	h := f.heroes[2]
+	if hint := f.recruitmentHint(); !strings.Contains(hint, h.Name+" to "+h.Title) || !strings.Contains(hint, "finish") {
+		t.Fatal(hint)
+	}
+	f.unlock(h.ID)
+	if hint := f.recruitmentHint(); !strings.Contains(hint, h.Name+" to "+h.Title) || !strings.Contains(hint, "Join party") {
+		t.Fatal(hint)
+	}
+}
+
+func TestReserveBossAdvice(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("kest")
+	if f.Progress.Size != 2 || !strings.Contains(f.recruitmentHint(), "Mira") {
+		t.Fatal("expected a story for the open healer slot", f.recruitmentHint())
+	}
+	reserve := f.hero("kest")
+	for _, c := range reserve.Classes {
+		if c.Role != f.heroes[2].Role {
+			continue
+		}
+		f.changeClass(reserve.ID + ":" + c.ID)
+		f = reloadOrders(t, f)
+		hint := f.recruitmentHint()
+		if !strings.Contains(hint, reserve.Name) || !strings.Contains(hint, "Join party") || strings.Contains(hint, "story") {
+			t.Fatal("expected a ready reserve", hint)
+		}
+		f.swap(reserve.ID)
+		if f.Progress.Size != 3 || f.recruitmentHint() != "" {
+			t.Fatal("reserve did not fill the role", f.recruitmentHint())
+		}
+		return
+	}
+	t.Fatal("missing healer path")
+}
+
 func TestBossQuestAdvice(t *testing.T) {
 	for _, id := range []string{"queen", "vesper"} {
 		t.Run(id, func(t *testing.T) {

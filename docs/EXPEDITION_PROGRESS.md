@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Finding a healer before the belfry
+
+The boss [offer](proofs/expedition-reserve-glrqw4/offer.webp) and [accepted quest](proofs/expedition-reserve-glrqw4/accepted.webp) now point to a reserve who can join immediately. In a staged headless Chrome save at 1087 × 843, Alden and Rook spoke to Elin with Kest in reserve as a healer. Pressing F and clicking Accept quest kept the same instructions. If no reserve fits, the advice names a recruitment story. If no chosen class fits, it names a class change for an inactive character. TestReserveBossAdvice checks Kest joining after a reload. TestNoSelectedHealerAdvice covers locked and unlocked alternatives.
+
+On the preceding build, all 18 fresh seed 2048 investigations reached turn-in without a down using KITHLANDS_INVESTIGATIONS=mixed. The full suite also found three failures. A remote interaction check still treated speakers at 2.5 meters as out of reach. Pending routes stopped early on the workshop exit and Vara’s search trail used the speaker radius, leaving the party outside the quarry’s detection range. TestQuestSiteReach, TestShopReloadLegacyPositions and TestTravelForRareHunts passed after separating conversation distance from route arrival and search range. TestTrailSearchReach checks both uses of the same landmark.
+
 ## December 18 · Switching from a distant healer
 
 If a stationary leader is outside attack range but the frontliner is already fighting the selected enemy, the companions keep their combat positions. Moving away still calls them back. A mobile companion caught in a blast can dodge toward the party even when starting well outside normal spacing. If the only timely escape is outward, the companion can break formation to avoid the hit. Direct control and hold orders still take precedence.

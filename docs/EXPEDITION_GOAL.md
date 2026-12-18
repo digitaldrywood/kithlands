@@ -821,6 +821,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.
+- [x] [Name a reserve, recruit or class change for an open party slot](EXPEDITION_PROGRESS.md#december-18--finding-a-healer-before-the-belfry) in boss guidance. Check the advice before and after acceptance.
 - [x] [Keep the tank and ranged attacker in reach during a distant healer takeover](EXPEDITION_PROGRESS.md#december-18--switching-from-a-distant-healer) and let separated allies escape blasts while respecting hold and retreat orders.
 - [x] [Black Flood manual counters during companion spells](proofs/expedition-captain-jYrwE1SM/README.md) · Replayed 28 variants on a single level 14 save. Auto with only player basic attacks still wiped. Manual instant counters made a clear possible.
 - [x] Check ranged pressure and [interrupts](proofs/expedition-pursuit-3QsMn2f3/counter.webp) in the three later Far Roads guardian fights. [Matched replays](EXPEDITION_PROGRESS.md#december-16--distant-guardian-attacks).
