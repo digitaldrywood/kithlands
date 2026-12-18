@@ -71,8 +71,8 @@ static func layout(hud, x: float, y: float) -> void:
 	hud.pursue.visible = active
 	hud.target.disabled = not active and hud.info.has("reinforcements")
 	if active:
-		var tip := "Pursue " + str(hud.foe.name) + ("" if hud.touch else "  [Enter]")
 		var aim: Dictionary = hud.info.get("focus", {})
+		var tip := ("Attack " if scouting_in_range(aim) else "Pursue ") + str(hud.foe.name) + ("" if hud.touch else "  [Enter]")
 		if aim:
 			tip += "\n%s  ·  Your basic attack reaches %s m" % [attack_style(aim), str(aim.reach).trim_suffix(".0")]
 		if aim.get("elite", false):
@@ -88,6 +88,10 @@ static func needs_approach(aim: Dictionary) -> bool:
 	return not aim.is_empty() and not aim.closing and (not aim.clear or aim.distance >= aim.reach)
 
 
+static func scouting_in_range(aim: Dictionary) -> bool:
+	return aim.get("scouting", false) and not aim.closing and not needs_approach(aim)
+
+
 static func proximity(aim: Dictionary) -> String:
 	return "%.1f m away" % aim.distance if aim.clear else "Blocked"
 
@@ -96,10 +100,14 @@ static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
 	var phase: int = hud.foe.phase
 	var status: String = hud.foe.status
 	var tone: Color = hud.GOLD
-	if needs_approach(aim):
+	var attack := scouting_in_range(aim)
+	if attack or needs_approach(aim):
 		var key := Rect2(row.position + Vector2(0, 1), Vector2(104, 23))
 		hud._box(key, hud.GOLD, Color("654421") if hud.pursue.is_hovered() else Color("432a13"), 4)
-		hud._text(key, "Tap to pursue" if hud.touch else "Enter  ›  Pursue", 13, hud.LIGHT)
+		var command := "Tap to pursue" if hud.touch else "Enter  ›  Pursue"
+		if attack:
+			command = "Tap to attack" if hud.touch else "Enter  ›  Attack"
+		hud._text(key, command, 13, hud.LIGHT)
 		row = row.grow_side(SIDE_LEFT, -105.)
 		status = proximity(aim) if phase <= 1 else "Phase %d" % phase
 	elif aim:

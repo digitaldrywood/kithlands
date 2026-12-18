@@ -28,7 +28,11 @@ func _initialize() -> void:
 	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.proximity(aim_at_foe).ends_with(" m away"))
 	aim_at_foe.reach = 7.
 	assert(not FOCUS.needs_approach(aim_at_foe))
+	assert(not FOCUS.scouting_in_range(aim_at_foe))
+	aim_at_foe.scouting = true
+	assert(FOCUS.scouting_in_range(aim_at_foe))
 	aim_at_foe.clear = false
+	assert(not FOCUS.scouting_in_range(aim_at_foe))
 	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.proximity(aim_at_foe) == "Blocked")
 	assert(not FOCUS.needs_approach({}))
 	var skill := {"id":"slash", "approach":"2 m", "reason":"Advance two", "owner":0, "range":2.55, "name":"Strike"}

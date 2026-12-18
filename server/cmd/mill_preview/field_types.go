@@ -392,6 +392,7 @@ type expedition struct {
 	Formation          string
 	Facing             point
 	Target             string
+	Scouting           string `json:"scouting,omitempty"`
 	Mana               [3]float64
 	Attack             [3]float64
 	Gold               int

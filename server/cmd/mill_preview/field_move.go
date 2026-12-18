@@ -530,6 +530,7 @@ func (f *fieldSession) engage(id string) {
 	}
 	f.pending = ""
 	f.engaging = id
+	f.Scouting = ""
 	f.Target = id
 	f.path = nil
 	f.approachTarget()

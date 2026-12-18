@@ -79,6 +79,48 @@ func TestFocusDuringBattle(t *testing.T) {
 	}
 }
 
+func TestTabScouting(t *testing.T) {
+	for _, order := range []string{"attack", "click", "notice", "reload", "handoff"} {
+		t.Run(order, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Leader = striker
+			e := &f.Foes[0]
+			f.warp(e.add(point{X: -6}))
+			e.Pause = 10
+			start, hp := f.anchor(), e.HP
+			v := pulse(f, fieldCommand{Target: "next"})
+			if v.Target != e.ID || v.Focus == nil || !v.Focus.Clear || v.Focus.Distance >= v.Focus.Reach {
+				t.Fatal("expected a clear ranged target", v.Focus)
+			}
+			if !v.Focus.Scouting || v.Combat || e.HP != hp || f.anchor() != start {
+				t.Fatal("Tab pulled a passive enemy", v.Target, hp, e.HP)
+			}
+			var input fieldCommand
+			switch order {
+			case "attack":
+				input.Action = "engage:" + e.ID
+			case "click":
+				input.Target = e.ID
+			case "notice":
+				e.point = start.add(point{X: 3})
+			case "reload":
+				f = reloadOrders(t, f)
+				e = &f.Foes[0]
+			case "handoff":
+				f.handoff(healer)
+			}
+			v = pulse(f, input)
+			if order == "reload" || order == "handoff" {
+				if v.Target != e.ID || v.Focus == nil || !v.Focus.Scouting || v.Combat || e.HP != hp {
+					t.Fatal("scouting became an attack", v.Target, e.HP)
+				}
+			} else if !v.Combat || !e.Chasing || f.anchor() != start {
+				t.Fatal("expected a stationary ranged fight", v.Target, v.Combat, e.Chasing)
+			}
+		})
+	}
+}
+
 func TestFocusReach(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

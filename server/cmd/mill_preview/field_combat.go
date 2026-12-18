@@ -51,6 +51,7 @@ func (f *fieldSession) selectTarget(id string) {
 	case "":
 		return
 	case "clear":
+		f.Scouting = ""
 		f.Target = ""
 	case "next":
 		inBattle := f.inBattle()
@@ -69,9 +70,11 @@ func (f *fieldSession) selectTarget(id string) {
 		if len(choices) > 0 {
 			index := slices.Index(choices, f.foe(f.Target))
 			f.Target = choices[(index+1)%len(choices)].ID
+			f.Scouting = f.Target
 		}
 	default:
 		if e := f.foe(id); e != nil && e.dist(f.anchor()) <= engageRange {
+			f.Scouting = ""
 			f.Target = e.ID
 		}
 	}
@@ -626,7 +629,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		spec.Aggro = f.detectionRange(e.ID, p.Group, spec.Aggro)
 		// Ranged leaders can open on the selected foe from outside its
 		// normal detection radius. Other patrols keep their usual behavior.
-		if e.ID == f.Target && e.dist(f.anchor()) < f.attackReach(f.Leader) {
+		if e.ID == f.Target && e.ID != f.Scouting && e.dist(f.anchor()) < f.attackReach(f.Leader) {
 			spec.Aggro = max(spec.Aggro, f.attackReach(f.Leader))
 		}
 		if e.dist(f.anchor()) > spec.Aggro || !f.mesh.clear(e.point, f.anchor()) {
@@ -1081,6 +1084,9 @@ func (f *fieldSession) fight(dt float64) {
 			f.Target = closest.ID
 		}
 		target = closest
+	}
+	if target == nil || target.Chasing || target.ID != f.Scouting {
+		f.Scouting = ""
 	}
 	if target != nil && !target.Chasing && closest != nil {
 		target = closest

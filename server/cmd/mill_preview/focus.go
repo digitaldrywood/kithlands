@@ -4,6 +4,7 @@ import "strconv"
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
+	Scouting  bool        `json:"scouting,omitempty"`
 	Quest     *focusQuest `json:"quest,omitempty"`
 	ShotReach float64     `json:"shot_reach,omitempty"`
 	Elite     bool        `json:"elite,omitempty"`
@@ -137,6 +138,7 @@ func (f *fieldSession) focusReadout() *focusReadout {
 	}
 	here := f.anchor()
 	view := &focusReadout{
+		Scouting:  e.ID == f.Scouting && !e.Chasing,
 		Quest:     f.focusCredit(e),
 		ShotReach: f.basicSpec(e.fieldEnemy).Reach, Elite: f.elite(e),
 		Distance: e.dist(here), Reach: f.attackReach(f.Leader),

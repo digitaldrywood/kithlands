@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Scout before the pull
+
+With Rook leading in headless Chromium, [Tab at six metres](proofs/expedition-scout-HvtAqB/step1.webp) left the bat at 45 HP and showed Enter to attack. [Enter started combat](proofs/expedition-scout-HvtAqB/step2.webp) with Rook stationary and Alden intercepting. Direct enemy clicks still open in range and nearby enemies still detect the party. TestTabScouting reproduced the 15 damage before the fix and now covers reload, handoff, enemy detection, click and pursuit. Focus, field selection, ranged quest approach, Godot notice and journal tests passed. Native and touch controls remain unchecked.
+
 ## December 18 · Stop on reaching loot
 
 In headless Chromium with two saved piles, [Y offered the visible bat](proofs/expedition-loot-dkEDl7/step1.webp). [Escape stopped the party](proofs/expedition-loot-dkEDl7/step2.webp) with gold unchanged. A new request stopped 2.49 m from the selected pile and [collected six gold](proofs/expedition-loot-dkEDl7/step3.webp). Another Y with no prompt sent no command. Explicit clicks and cycling in an open window remain separate. Go tests matching TestLoot, TestMountLoot and TestFieldAdventure passed alongside the headless Godot loot order, selection and window tests. Native and touch play remain unchecked.
