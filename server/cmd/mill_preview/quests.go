@@ -109,6 +109,7 @@ type journalDiscovery struct {
 
 type journalEntry struct {
 	Discovery    *journalDiscovery `json:"discovery,omitempty"`
+	SharedHunts  []fieldOption     `json:"shared_hunts,omitempty"`
 	Stops        []fieldOption     `json:"other_stops,omitempty"`
 	Lessons      []fieldOption     `json:"lessons,omitempty"`
 	RouteChoices []fieldOption     `json:"route_choices,omitempty"`
@@ -1171,7 +1172,22 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 	f.awayBonds(frame)
 }
 
+func (row *journalEntry) linkHunt(other journalEntry, host string) {
+	label := "Also counts for · " + other.Name
+	if other.Offer {
+		label = "Before the fight, ask " + host + " about " + other.Name
+	} else if row.Offer {
+		label = "Accept to share the kill with " + other.Name
+	}
+	row.SharedHunts = append(row.SharedHunts, fieldOption{ID: other.ID, Label: label})
+}
+
 func (f *fieldSession) questRows(frame *fieldFrame) {
+	type hunt struct {
+		index int
+		host  string
+	}
+	hunts := make(map[string][]hunt)
 	inside := f.anchor().X > 150 && f.anchor().X < 400
 	court := inside && f.anchor().X > 310
 	if court {
@@ -1457,6 +1473,14 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			} else if !f.wild.Wilderness.inside(pos) && !f.wild.Wilderness.inside(q.pickup.point) {
 				row.trackPickup(q.pickup, f.material(q.Item).Name)
 			}
+		}
+		if kind, ok := strings.CutPrefix(q.Event, "kill:"); ok && f.rules.Foes[kind].Boss && !row.Done && n < q.Goal && len(q.Patrols) == 0 && f.Home == nil && f.Contract == nil {
+			for _, prior := range hunts[kind] {
+				other := &frame.Quests[prior.index]
+				row.linkHunt(*other, prior.host)
+				other.linkHunt(row, npc.Name)
+			}
+			hunts[kind] = append(hunts[kind], hunt{len(frame.Quests), npc.Name})
 		}
 		frame.Quests = append(frame.Quests, row)
 	}

@@ -904,6 +904,8 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 				lines.append("[color=#f3ce87]%s[/color]" % e.label)
 	else:
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
+		for hunt in e.get("shared_hunts", []):
+			lines.append("[url=chapter:%s][color=#91dbef]%s[/color][/url]" % [hunt.id, hunt.label])
 		for stop in e.get("other_stops", []):
 			lines.append("[url=detour:track:%s][color=#91dbef]Track %s instead[/color][/url]" % [stop.id, stop.label])
 		if e.get("lessons"):

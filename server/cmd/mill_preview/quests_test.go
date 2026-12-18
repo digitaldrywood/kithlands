@@ -1097,6 +1097,70 @@ func TestVaultRewardDirections(t *testing.T) {
 	}
 }
 
+func TestSharedBossHunts(t *testing.T) {
+	for _, tc := range []struct{ main, hero string }{{"queen", "brin"}, {"vesper", "rook"}, {"vesper", "vara"}} {
+		t.Run(tc.hero, func(t *testing.T) {
+			f := fresh(t)
+			f.unlock(tc.hero)
+			f.swap(tc.hero)
+			f.Chapters = map[string]int{tc.hero: len(f.story(tc.hero).Steps)}
+			q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == tc.main })]
+			bond := memoryID(tc.hero, 3)
+			f.questItem("done:"+q.After, 1)
+			f.questItem(q.Event, 1)
+			entry := func(id string) journalEntry {
+				t.Helper()
+				var frame fieldFrame
+				f.questRows(&frame)
+				for _, e := range frame.Quests {
+					if e.ID == id {
+						return e
+					}
+				}
+				t.Fatal("missing", id)
+				return journalEntry{}
+			}
+			accept := func(id string) {
+				t.Helper()
+				for _, task := range f.openBook() {
+					if task.ID == id {
+						f.warp(f.place(task.NPC).point)
+						if f.questAction("quest:accept:" + id) {
+							return
+						}
+					}
+				}
+				t.Fatal("cannot accept", id)
+			}
+			accept(q.ID)
+			if len(entry(q.ID).SharedHunts) != 0 {
+				t.Fatal("revealed locked finale")
+			}
+			f.questItem("done:"+memoryID(tc.hero, 0), 1)
+			f.questItem("done:"+memoryID(tc.hero, 2), 1)
+			if links := entry(q.ID).SharedHunts; len(links) != 1 || links[0].ID != bond || !entry(bond).Offer {
+				t.Fatal("missing offer", links)
+			}
+			accept(bond)
+			for _, id := range []string{q.ID, bond} {
+				if links := entry(id).SharedHunts; len(links) != 1 || !strings.Contains(links[0].Label, "Also counts") {
+					t.Fatal("missing active hunt", links)
+				}
+			}
+			boss := slices.IndexFunc(f.Foes, func(e foeState) bool { return "kill:"+e.Kind == q.Event })
+			if boss < 0 {
+				t.Fatal("missing boss", q.Event)
+			}
+			f.questKill(&f.Foes[boss])
+			for _, id := range []string{q.ID, bond} {
+				if e := entry(id); !e.Ready || e.Done || len(e.SharedHunts) != 0 {
+					t.Fatal("expected separate turn-in", id, e.Progress)
+				}
+			}
+		})
+	}
+}
+
 func TestBossRematchStory(t *testing.T) {
 	for _, id := range []string{"queen", "vesper"} {
 		for _, early := range []bool{false, true} {

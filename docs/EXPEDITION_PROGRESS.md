@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Shared boss hunts
+
+The journal names the other quest giver before the fight and links to their offer. Accept at the NPC with the companion present. Both active entries show shared credit until the kill. Each reward still has its own turn-in. TestSharedBossHunts checks prior kills, locked chapters, acceptance and separate turn-ins for Brin, Rook and Vara. Boss rematch, advice, memory branch, evidence and vault direction tests, make balance-sim and headless journal and resume tests passed. Inspected the browser flow from [the Queen](proofs/expedition-shared-boss-1qDn5k/2.webp) through [Brin’s offer](proofs/expedition-shared-boss-1qDn5k/3.webp), [Miner Linn](proofs/expedition-shared-boss-1qDn5k/4.webp) and [both active hunts](proofs/expedition-shared-boss-1qDn5k/8.webp).
+
 ## December 18 · Locating an overlooked clue
 
 Two isolated Chrome replays began with two of three bats credited at each camp. After the last Starfall Cut kill, [the recipe and clue shared the HUD](proofs/expedition-bell-Hv9YKF/step3.webp) and [Air below offered a direct map link](proofs/expedition-bell-Hv9YKF/step4.webp). Moved the saved party to Barrow Ridge and defeated its last bat. With [The inverted belfry pinned instead](proofs/expedition-bell-Hv9YKF/step6.webp), the journal still [located the original unlooted Bent bell tongue 139 m away](proofs/expedition-bell-Hv9YKF/step7.webp). The link neither loots nor navigates. Headless journal tests rejected stale links, mismatched chapters and missing drops. Handoff and Web export checks passed, as did the patrol, companion and shared evidence tests.
