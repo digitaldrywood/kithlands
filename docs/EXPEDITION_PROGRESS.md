@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Strafing outside melee reach
+
+TestCombatPositionEdgeStrafe checks straight and angled motion by keyboard and click in three formations with Rook, Mira or both. Fourteen of eighteen straight cases broke spacing before the change. All eighteen now pass, including direct retreat and distant movement. CombatPosition, Backline, Formation, ResumeMarch and RangedExchange checks and make balance-sim passed. In headless Chrome, each run started from the same Iron Steward save with attacks delayed and enemies stunned to isolate formation movement. With Shift and alternating E, Q, E, minimum distances over 39 snapshots for Rook and Mira went from [1.44 and 3.22 m](proofs/expedition-strafe-mEL9O8/xg6iqP.webp) to [5.99 and 6.24 m](proofs/expedition-strafe-mEL9O8/mEL9O8.webp). Images show the second sidestep. The minima are from the full runs. Native and touch checks remain open.
+
 ## December 18 · Remembering the next move
 
 The roster now recalls a [guardian decision](proofs/expedition-resume-b5aeog/step1.webp), an [unanswered pledge](proofs/expedition-resume-b5aeog/step2.webp) or [paused puzzle](proofs/expedition-resume-b5aeog/step3.webp). The [resumed story](proofs/expedition-resume-b5aeog/step4.webp) repeats the trial details. Inspected in Chrome with a separate camp save. TestCampTrialResume reopened and finished 27 guided boards across all nine heroes. TestTrappedTrolley preserved the dead end across a camp reload and confirmed undo kept mastery available. TestCampDecisionReminder checked the speaker and review site for both decisions in each homeland. Story, guardian, pledge and trial regression checks passed. Native and touch reviews remain open.

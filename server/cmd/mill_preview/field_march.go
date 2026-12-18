@@ -129,13 +129,29 @@ func (f *fieldSession) marchingTarget(e *foeState) *foeState {
 		return e
 	}
 	reach := f.attackReach(f.Leader)
-	if e.dist(f.anchor()) > reach {
+	distance := e.dist(f.anchor())
+	limit := max(reach, 4.5)
+	if distance > limit {
 		return nil
 	}
-	if len(f.path) > 0 && e.dist(f.path[len(f.path)-1]) > reach {
-		return nil
+	motion := f.direction
+	if len(f.path) > 0 {
+		end := f.path[len(f.path)-1]
+		if e.dist(end) > limit {
+			return nil
+		}
+		if e.dist(end) > reach {
+			motion = end.sub(f.anchor())
+		}
 	}
-	if reach > 3 && along(f.direction, e.point.sub(f.anchor())) < -.5*e.dist(f.anchor())*f.direction.dist(point{}) {
+	retreatCosine := .5
+	if reach <= 3 {
+		if distance <= reach {
+			return e
+		}
+		retreatCosine = .8
+	}
+	if along(motion, e.point.sub(f.anchor())) < -retreatCosine*distance*motion.dist(point{}) {
 		return nil
 	}
 	return e

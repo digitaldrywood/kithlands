@@ -352,6 +352,57 @@ func TestCombatPositionStrafe(t *testing.T) {
 	}
 }
 
+func TestCombatPositionEdgeStrafe(t *testing.T) {
+	for _, shape := range []string{"wedge", "spread", "column"} {
+		for _, recruit := range []string{"mira", "rook", "both"} {
+			for _, click := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/%s/click=%t", shape, recruit, click), func(t *testing.T) {
+					f := fresh(t)
+					if recruit == "both" {
+						f.unlock("rook")
+						f.unlock("mira")
+					} else {
+						f.unlock(recruit)
+					}
+					f.Formation = shape
+					e := positionParty(f, point{X: 2.4})
+					settleParty(t, f)
+					across := point{Z: 1}
+					angled := point{X: -.35, Z: math.Sqrt(1 - .35*.35)}
+					for _, strafe := range []point{across, across.mul(-1), angled, angled.mul(-1), angled.mul(-1), angled} {
+						dest := f.anchor().add(strafe.mul(1.15))
+						if click {
+							f.path = []point{dest}
+						} else {
+							f.direction = strafe.mul(.25)
+						}
+						for tick := 0; f.anchor().dist(dest) > .001; tick++ {
+							if tick >= 21 {
+								t.Fatal("leader stalled")
+							}
+							f.move(.05)
+							for i := 1; i < f.Progress.Size; i++ {
+								if gap := e.dist(f.Members[i]); gap < 4.5 || gap >= f.attackReach(i) {
+									t.Fatalf("lost firing lane at %.2fm, members %v", gap, f.Members)
+								}
+							}
+						}
+					}
+					f.direction = point{X: -1}
+					if f.formationTarget() != nil {
+						t.Fatal("retreat kept the party in combat formation")
+					}
+					f.direction = point{}
+					f.path = []point{{X: -9}}
+					if f.formationTarget() != nil {
+						t.Fatal("long move kept the party in combat formation")
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestCombatPositionMovingCaster(t *testing.T) {
 	for _, lead := range []int{healer, striker} {
 		for _, speed := range []float64{.22, 1} {
