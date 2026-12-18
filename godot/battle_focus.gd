@@ -3,6 +3,19 @@ extends RefCounted
 ## deliberately separate so the player can inspect threats without moving.
 
 
+static func _keep_story_clue(hud, data: Dictionary) -> bool:
+	if hud.toast_left <= 0 or not data.get("loot_receipt") or data.get("hide_objective") or data.get("combat"):
+		return false
+	var story: Dictionary = data.get("story", {})
+	if not story.get("notes") or story.get("id") != hud.info.get("story", {}).get("id"):
+		return false
+	var clue: String = story.notes.back().text
+	if clue.is_empty() or not hud.toast.contains(clue):
+		return false
+	hud.toast = clue
+	return true
+
+
 static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 	if not hud.info.get("party") and data.get("detour", {}).get("cargo"):
 		return
@@ -38,7 +51,8 @@ static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 				var item: String = card.errand.get("item", "")
 				if text == clue or text == clue + "  •  " + item:
 					text = ""
-		hud.notify(text)
+		if text or not _keep_story_clue(hud, data):
+			hud.notify(text)
 	# A distance notice belongs to the specific ability and enemy that
 	# produced it. Follow the server's live range without renewing its timer.
 	if hud.toast_left <= 0 or not hud.toast:

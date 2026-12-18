@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Read the clue after looting
+
+In headless Chromium, looting the Sluice Bat erased the clue about the cut rope. Replayed the fight and inspected [the kill](proofs/expedition-clue-b1kUfS/step2.webp), [collection with Y](proofs/expedition-clue-b1kUfS/step3.webp) and [the receipt alongside the clue](proofs/expedition-clue-b1kUfS/step4.webp). The HUD drops the spent loot prompt and keeps the current journal line for its remaining time. Godot field notice checks used both early fight lines from all nine starters, including expiry, hidden objectives, combat and priority for a full bag warning. The journal test passed. Native and tablet views remain unchecked.
+
 ## December 18 · Change focus at the opening
 
 With [two sheaves already cut](proofs/expedition-priority-vhcKVP/step1.webp), Alden chose [Accept and track](proofs/expedition-priority-vhcKVP/step2.webp) and saw the [Sluice Bat objective](proofs/expedition-priority-vhcKVP/step3.webp) without moving. Kit’s errand stayed active. A second browser save [tracked Elin from the quay](proofs/expedition-priority-vhcKVP/quay.webp) through the new story-specific action. Inspected both routes in headless Chromium. OpeningPriority, DetourHostConversation, StarterInspection, DetourPin, JournalPreferences, FounderFirstReload and Godot quest sheet and journal tests passed. The server preserves the Vale pin and leaves active journeys running. Native and tablet views remain unchecked.

@@ -126,5 +126,27 @@ func _initialize() -> void:
 	update.message = "Victory"
 	FOCUS.refresh_notice(self, update)
 	assert(toast == "Victory")
+	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_origins.json"))
+	for origin in origins.stories:
+		for index in [1, 3]:
+			var clue: String = origin.steps[index][2]
+			var story := {"id": origin.id, "notes": [{"text": clue}]}
+			info = {"story": story, "message": "Victory"}
+			var receipt := {"story": story, "loot_receipt": ["+6 gold"], "message": "Looted enemy • +6 gold"}
+			toast = "Victory • Loot [Y]  •  " + clue
+			toast_left = 2.75
+			FOCUS.refresh_notice(self, receipt)
+			assert(toast == clue and toast_left == 2.75)
+			receipt.message = "+6 gold • Bags full"
+			FOCUS.refresh_notice(self, receipt)
+			assert(toast == "Bags full")
+			for guard in ["expired", "hidden", "combat", "unrelated"]:
+				receipt = {"story": story, "loot_receipt": ["+6 gold"], "message": "Picked up +6 gold"}
+				receipt.hide_objective = guard == "hidden"
+				receipt.combat = guard == "combat"
+				toast = "Approaching" if guard == "unrelated" else clue
+				toast_left = 0. if guard == "expired" else 2.75
+				FOCUS.refresh_notice(self, receipt)
+				assert(toast.is_empty())
 	print("Field notice follows approach, arrival, target changes and story messages")
 	quit()

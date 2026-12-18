@@ -365,6 +365,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Highlight nearby enemies that may join a pull](EXPEDITION_PROGRESS.md#december-18--read-a-patrol)
 - [x] [Offer the first story objective when a starter errand ends](EXPEDITION_PROGRESS.md#december-18--from-the-quay-to-the-wheel)
 - [x] [Keep unfinished errands and home pins when accepting a starter story](EXPEDITION_PROGRESS.md#december-18--change-focus-at-the-opening)
+- [x] [Preserve the story clue while collecting a defeated enemy’s loot](EXPEDITION_PROGRESS.md#december-18--read-the-clue-after-looting)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
