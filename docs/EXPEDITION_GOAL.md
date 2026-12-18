@@ -210,6 +210,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Use the same trained companion for a resource click and the nearby interaction prompt](EXPEDITION_PROGRESS.md#december-18--gathering-with-a-companion)
 - [x] [Keep the selected resource ahead of nearby interactions after switching to a trained companion](EXPEDITION_PROGRESS.md#december-18--two-presses-for-river-mint)
 - [x] [Preview the actual crop and timber amounts on shared woodland sites](EXPEDITION_PROGRESS.md#december-18--what-a-logger-collects)
+- [x] [Show fallen wood where plants also yield timber](EXPEDITION_PROGRESS.md#december-18--fallen-wood-at-the-roots)
 - [x] [Offer a trained companion for quest supplies and commissions](EXPEDITION_PROGRESS.md#december-17--a-sharper-edge) and keep gathering and forging under player control.
 - [x] [Keep adventure cards and field guidance consistent](EXPEDITION_PROGRESS.md#december-17--the-next-quest-after-a-reload) through automatic recommendations, explicit pins and reopening a save.
 - [x] [Review the party before changing class](EXPEDITION_PROGRESS.md#december-17--class-changes-at-camp) when someone would join or move to reserve. Show the next leader and any open roles.

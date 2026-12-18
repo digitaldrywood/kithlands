@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Fallen wood at the roots
+
+The field guide’s secondary trade now adds a fallen branch to the shared plant model. In headless Chromium at Lantern Ruins, Alden could [spot timber](proofs/expedition-deadfall-9Po4lQ/step1.webp), hand off to Rook and [gather](proofs/expedition-deadfall-9Po4lQ/step3.webp) with one use:moss action. The [empty patch and bag receipt](proofs/expedition-deadfall-9Po4lQ/step4.webp) confirmed a single harvest. [Both returned](proofs/expedition-deadfall-9Po4lQ/step5.webp) after 45 seconds. Godot field_trade_test, TestLoggingSharedSites, TestWoodlandGatherPrompts and TestRecipeGuide passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · What a logger collects
 
 An untrained leader can call on a logger if the party has no herbalist. [Rook’s prompt](proofs/expedition-wood-1obOG8/step1.webp), the [second F press](proofs/expedition-wood-1obOG8/step2.webp) and [gathering bar](proofs/expedition-wood-1obOG8/step3.webp) all showed one Fallen timber. [The bag and Logging receipt](proofs/expedition-wood-1obOG8/step4.webp) confirmed it in headless Chromium. TestWoodlandGatherPrompts also checks mixed trade yields and a downed specialist. Logging, trade handoff, approach, headless field_trade_test and make balance-sim passed. The specimen still looks like a plant with no fallen wood nearby. Native and tablet checks remain open.

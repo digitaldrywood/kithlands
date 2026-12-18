@@ -169,6 +169,12 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
 			library[str(item.name)] = item.mesh
 		templates.free()
+	for note in world.get("material_notes", {}).values():
+		if note.has("also") and library.has(note.plate):
+			var timber := preload("res://homeland_farms.gd").new(note.plate).deadfall()
+			var plant: ArrayMesh = library[note.plate].duplicate()
+			plant.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, timber.surface_get_arrays(0))
+			library[note.plate] = plant
 	_terrain_materials(weather)
 	for id in FLOOR:
 		var paving: ShaderMaterial = (

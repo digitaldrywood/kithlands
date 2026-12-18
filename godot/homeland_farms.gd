@@ -214,6 +214,26 @@ func _herb(p: Vector3, kind: String, id: String, ripe: RefCounted) -> void:
 			)
 
 
+func deadfall() -> ArrayMesh:
+	var cut := Vector3(.56, .135, .54)
+	var end := Vector3(-.69, .091, .12)
+	var along := cut.direction_to(end)
+	var across := along.cross(Y).normalized()
+	beam(cut, end, .159, WOOD[0], .098, 10)
+	for i in 9:
+		var normal := across.rotated(along, i * .38)
+		var start := cut + normal * .147 + along * rng.randf_range(-.045, .06)
+		beam(start, end + normal * .088, .024, WOOD[i % 3], .018, 4)
+	beam(cut, cut - along * .018, .13, CORD, .126, 10)
+	beam(cut - along * .018, cut - along * .026, .089, WOOD[3], .088, 9)
+	var joint := cut.lerp(end, .61)
+	var fork := joint + Vector3(-.17, .22, .16)
+	beam(joint, fork, .081, WOOD[1], .057)
+	beam(fork, fork + Vector3(-.21, .11, .04), .057, WOOD[0], .023)
+	beam(fork, fork + Y * .06, .045, CORD, .012, 4)
+	return finish()
+
+
 func _foundation(id: String) -> void:
 	# Basalt piers over the caldera, pale dry stone under the frost nursery,
 	# and old mine sleepers under the inoculated logs.
