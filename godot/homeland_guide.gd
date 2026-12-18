@@ -6,7 +6,7 @@ static func roster_row(book, row: Button, entry: Dictionary, category: int) -> v
 		row.get_child(2).text = (
 			"Visiting"
 			if entry.id == book.state.get("visiting", "")
-			else ("Open" if entry.get("visit_open") else "Finish story")
+			else "Quest" if entry.get("pending_errand") else ("Open" if entry.get("visit_open") else "Finish story")
 		)
 	elif category == 2:
 		var path := str(entry.get("mastery", "")).capitalize()
@@ -47,7 +47,12 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("Finish %s’s story to open this homeland to your company." % e.name)
 		return
 	lines.append("[color=#f3ce87]Free visit[/color]   Keep your party and story progress.")
-	lines.append("Trade, train or pick up work. Return through the gate or this tab.")
+	if e.get("pending_errand"):
+		var quest: Dictionary = e.pending_errand
+		lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [quest.name, quest.progress])
+		lines.append(quest.objective)
+	else:
+		lines.append("Trade, train or pick up work. Return through the gate or this tab.")
 	lines.append("")
 	var hunt: Dictionary = e.get("hunt", {})
 	if hunt:

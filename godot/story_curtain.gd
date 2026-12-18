@@ -98,6 +98,14 @@ func refresh(data: Dictionary) -> void:
 	if not first and key != last_key and SATCHEL.LAND.has(id):
 		for hero in data.get("roster", []) if data.get("roster") else []:
 			if hero.id == id:
+				var detour: Dictionary = data.get("detour", {})
+				if detour.get("reminder"):
+					for quest in data.get("quests", []):
+						if quest.id == data.get("pinned"):
+							story = story.duplicate()
+							story.description = "%s   ·   %s\n%s" % [quest.name, quest.progress, detour.reminder]
+							story.objective = quest.label if quest.ready else quest.objective
+							break
 				_present(story, hero, contract)
 				break
 	first = false

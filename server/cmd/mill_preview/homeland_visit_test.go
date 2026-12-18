@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -72,11 +73,53 @@ func TestHomelandVisit(t *testing.T) {
 				t.Fatal("could not start errand", g.Progress.Message)
 			}
 			c.visit(d.stepID(-1))
-			if g.frame(false).Pinned != home {
-				t.Fatal("lost Vale tracking")
+			key := detourID(d.ID)
+			rosterHero := func(v fieldFrame) fieldHero {
+				t.Helper()
+				i := slices.IndexFunc(v.Roster, func(h fieldHero) bool { return h.ID == d.ID })
+				if i < 0 {
+					t.Fatal("missing homeland hero", d.ID)
+				}
+				return v.Roster[i]
 			}
+			local := func(q journalEntry) bool { return q.ID == key }
+			checkCamp := func(v fieldFrame) {
+				t.Helper()
+				if v.Pinned != home || slices.ContainsFunc(v.Quests, local) {
+					t.Fatal("local errand leaked into Vale tracking", v.Pinned)
+				}
+				hero := rosterHero(v)
+				q := hero.PendingErrand
+				if q == nil || q.ID != key || q.Action != "" || q.Offer || q.Done || q.Region != hero.Homeland {
+					t.Fatalf("incorrect pending errand at camp: %+v", q)
+				}
+			}
+			checkCamp(g.frame(false))
 			if g.Visiting != "" || g.Lineup != party || g.Leader != captain || g.Chapters[d.ID] != len(d.Steps) || !g.canSwap() {
 				t.Fatal("gate", g.Progress.Message, g.Lineup, party)
+			}
+			if err := g.save(path); err != nil {
+				t.Fatal(err)
+			}
+			resumed, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			camp := resumed.frame(true)
+			checkCamp(camp)
+			back := pulse(resumed, fieldCommand{Action: "story:visit:" + d.ID})
+			if wanted := rosterHero(camp).PendingErrand.Objective; back.Quests[0].Objective != wanted {
+				t.Fatal("objective changed on arrival", wanted, back.Quests[0].Objective)
+			}
+			if back.Detour == nil || back.Detour.Reminder != d.Detour.Active {
+				t.Fatal("missing arrival reminder", back.Detour)
+			}
+			if back.Visiting != d.ID || back.Pinned != key || resumed.Pinned != home || rosterHero(back).PendingErrand != nil {
+				t.Fatal("failed to restore local tracking", back.Visiting, back.Pinned, resumed.Pinned)
+			}
+			i := slices.IndexFunc(back.Quests, local)
+			if i < 0 || back.Quests[i].Offer || back.Quests[i].Done || !back.Quests[i].Local {
+				t.Fatal("lost accepted local quest on return", key)
 			}
 		})
 	}

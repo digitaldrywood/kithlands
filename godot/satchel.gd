@@ -793,6 +793,8 @@ func _story() -> Dictionary:
 
 func _journal() -> Array:
 	var rows := _array("quests")
+	if category in [Journal.Tab.ACTIVE, Journal.Tab.ALL]:
+		rows = Journal.with_pending_errands(rows, _array("roster"))
 	if category in [Journal.Tab.BONDS, Journal.Tab.DONE]:
 		rows = rows + _array("away_bonds")
 	var quests := Journal.ordered(rows, state.get("level", 1))

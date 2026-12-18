@@ -30,6 +30,7 @@ type errandDetails struct {
 }
 
 type detourView struct {
+	Reminder    string         `json:"reminder,omitempty"`
 	Roost       string         `json:"roost,omitempty"`
 	Capacity    int            `json:"capacity,omitempty"`
 	Harvest     map[string]int `json:"harvest,omitempty"`
@@ -46,6 +47,13 @@ type detourView struct {
 type trailState struct {
 	active, ready, done, load bool
 	count, mask, next, goal   int
+}
+
+func (f *fieldSession) errandOrigin(d storyDef) point {
+	if f.errandID() != d.ID {
+		return d.Start
+	}
+	return f.anchor()
 }
 
 func (f *fieldSession) trail(d storyDef) trailState {
@@ -96,10 +104,11 @@ func (f *fieldSession) trail(d storyDef) trailState {
 	}
 	if p.Mode == "ferry" && !t.load {
 		if p.Spring != nil && t.count > 0 {
-			best := f.anchor().dist(f.place(stopID(d.ID, 0)).point)
+			origin := f.errandOrigin(d)
+			best := origin.dist(f.place(stopID(d.ID, 0)).point)
 			for n := 1; n <= 3; n++ {
 				if t.mask&(1<<(n-1)) != 0 {
-					if dist := f.anchor().dist(f.place(stopID(d.ID, n)).point); dist < best {
+					if dist := origin.dist(f.place(stopID(d.ID, n)).point); dist < best {
 						t.next, best = n, dist
 					}
 				}
@@ -376,7 +385,7 @@ func (f *fieldSession) bakeryProgress(d storyDef) (int, string) {
 		next = 2
 	case f.Marks["cut:"+workID(d.ID, 0)] >= b.Capacity:
 		next = 1
-	case f.Marks["cut:"+workID(d.ID, 1)] < b.Capacity && f.anchor().dist(f.place(workID(d.ID, 1)).point) < f.anchor().dist(f.place(workID(d.ID, 0)).point):
+	case f.Marks["cut:"+workID(d.ID, 1)] < b.Capacity && f.errandOrigin(d).dist(f.place(workID(d.ID, 1)).point) < f.errandOrigin(d).dist(f.place(workID(d.ID, 0)).point):
 		next = 1
 	}
 	return next, fmt.Sprintf("Wheat %d · Flour %d", wheat, flour)

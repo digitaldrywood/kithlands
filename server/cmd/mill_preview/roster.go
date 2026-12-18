@@ -13,11 +13,12 @@ type fieldHero struct {
 	Primaries []string `json:"primaries"`
 	restedView
 	ClassGuide
-	Hunt         *huntPreview    `json:"hunt,omitempty"`
-	VisitOpen    bool            `json:"visit_open,omitempty"`
-	Locker       *personalLocker `json:"locker,omitempty"`
-	StarterArmor string          `json:"starter_armor"`
-	StarterProp  string          `json:"starter_prop"`
+	Hunt          *huntPreview    `json:"hunt,omitempty"`
+	PendingErrand *journalEntry   `json:"pending_errand,omitempty"`
+	VisitOpen     bool            `json:"visit_open,omitempty"`
+	Locker        *personalLocker `json:"locker,omitempty"`
+	StarterArmor  string          `json:"starter_armor"`
+	StarterProp   string          `json:"starter_prop"`
 
 	ArmorType    string       `json:"armor_type"`
 	Paths        []string     `json:"paths,omitempty"`
@@ -385,6 +386,15 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].VisitOpen = f.visitReady(h.ID)
 		if v.Roster[i].VisitOpen {
 			v.Roster[i].Hunt = f.huntPreview(h.ID)
+			if h.ID != f.errandID() && f.Marks[detourID(h.ID)] > 0 && !f.done(detourID(h.ID)) {
+				var local fieldFrame
+				f.detourFrame(f.story(h.ID), &local)
+				row := &local.Quests[0]
+				row.Region = h.Homeland
+				row.Action = ""
+				row.Label = h.Homeland
+				v.Roster[i].PendingErrand = row
+			}
 		}
 		// A paused recruitment resumes on personal XP. An active legacy
 		// story can still use company level until it returns to camp.

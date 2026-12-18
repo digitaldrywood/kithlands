@@ -62,6 +62,8 @@ func (f *fieldSession) travelHome(id string) bool {
 	h := f.economy.Hunts.Homelands[id]
 	if f.Hunting[h.ID] > 0 {
 		f.callQuarry(h.ID)
+	} else if f.resumeErrand(id) {
+		f.Progress.Message = f.hero(id).Homeland + " • " + d.Detour.Name + " • Return through the gate."
 	} else {
 		f.Progress.Message = f.hero(id).Homeland + " • Rare hunt at " + d.Workshop.Bench + " • Return through the gate."
 	}
@@ -83,8 +85,19 @@ func (f *fieldSession) returnFromVisit() bool {
 	return true
 }
 
+func (f *fieldSession) resumeErrand(id string) bool {
+	key := detourID(id)
+	return f.Marks[key] > 0 && !f.done(key) && f.journalView().Pinned == key
+}
+
 func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 	f.detourFrame(d, frame)
+	if f.resumeErrand(d.ID) {
+		frame.Detour.Reminder = d.Detour.Active
+		if frame.Detour.Status == "ready" {
+			frame.Detour.Reminder = d.Detour.Ready
+		}
+	}
 	f.projectFrame(d, frame)
 	frame.Visiting = d.ID
 	frame.Story = storyCard{Level: 1,

@@ -260,6 +260,14 @@ func _check_offers() -> void:
 
 
 func _initialize() -> void:
+	var errand := {"id": "detour_alden", "region": "Quay", "done": false, "ready": true, "objective": "Kit", "description": "Three deliveries", "progress": "3 / 3", "action": ""}
+	var original := []
+	var pending := Journal.with_pending_errands(original, [{"id": "alden", "pending_errand": errand}, {"id": "mira"}])
+	assert(pending.size() == 1 and original.is_empty() and not errand.has("return_home"))
+	var trip := Page.new()
+	Journal.describe(trip, pending[0], PackedStringArray())
+	assert(trip.action == "view_home:alden" and Journal.caption(pending[0]) == "Quay")
+	assert(Journal.heading(trip, pending[0], "").begins_with("Return to turn in"))
 	var bond := {"id": "bond_alden_2", "away": true, "companion": "alden", "label": "Alden", "done": false, "progress": "1 / 3", "objective": "Gather sage", "description": "A bitter smell."}
 	var next_bond := {"id": "bond_alden_3", "companion": "alden", "done": false}
 	var chapters := [{"companion": "alden", "done": true}, {"companion": "rook", "done": false}, next_bond]

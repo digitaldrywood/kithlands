@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Returning to unfinished errands
+
+Accepted errands in unlocked homelands stay in [Journal → Active](proofs/expedition-errands-0joLaCkC/step1.webp) after departure. View homeland opens the [corresponding roster entry](proofs/expedition-errands-0joLaCkC/step2.webp). Choose Visit homeland at camp or an inn to travel. The [arrival screen](proofs/expedition-errands-0joLaCkC/step3.webp) recalls the pinned errand and its next objective. The Vale pin stays saved.
+
+TestHomelandVisit checked acceptance, departure, reload and return in all nine homelands. The first browser pass showed East wheat from camp and West wheat at the gate. The preview now measures from the arrival point. The repeat run with Alden, Rook and Mira showed West wheat throughout and sent only one travel command. The headless journal test checked that reading an errand leaves the campaign list unchanged.
+
 ## December 17 · Island deliveries and unfinished work
 
 Kit’s journal lists the islands still waiting, the provisions left after baking and the families already fed. Oren’s route names the trees still asleep. Mira’s route records the next brush or collection step at each unfinished bloom. All three keep the written outcome of each completed stop using existing save marks.
