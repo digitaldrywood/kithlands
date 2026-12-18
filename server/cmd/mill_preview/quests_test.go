@@ -975,7 +975,7 @@ func TestVaultBellGuidance(t *testing.T) {
 	if !strings.Contains(f.Progress.Message, f.place("shaft").Name) {
 		t.Fatal("missing return guidance", f.Progress.Message)
 	}
-	if opt, _ := f.siteAction(f.place("vault_seal")); opt.Label != "Enter the belfry" {
+	if opt, _ := f.siteAction(f.place("vault_seal")); opt.Label != "Enter belfry · Lv 7 boss" {
 		t.Fatal("door still locked", opt)
 	}
 	f.warp(f.place("shaft").point)
@@ -985,6 +985,39 @@ func TestVaultBellGuidance(t *testing.T) {
 	f.questSite(f.place("gateway"))
 	if !strings.Contains(f.Progress.Message, "Enter the belfry") {
 		t.Fatal("entry forgot completed bells", f.Progress.Message)
+	}
+}
+
+func TestVaultBellLessons(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:bells", 1)
+	f.questItem("accepted:queen", 1)
+	f.questSite(f.place("gateway"))
+	for _, step := range []string{"", "dusk", "dawn"} {
+		if step != "" {
+			f.questSite(f.place(step))
+		}
+		f = reloadOrders(t, f)
+		rows := f.frame(false).Quests
+		i := slices.IndexFunc(rows, func(row journalEntry) bool { return row.ID == "queen" })
+		if i < 0 {
+			t.Fatal("missing queen")
+		}
+		row := rows[i]
+		for _, route := range f.reprise.Routes {
+			if strings.Contains(row.Description, route.Warning) != (f.Marks["visit:"+route.Bell] > 0) {
+				t.Fatal("wrong bell lesson", step, row.Description)
+			}
+		}
+		if step == "dawn" && (row.Objective != "Enter belfry · Lv 7 boss" || !strings.Contains(row.Description, "Dusk · Shattered chime") || !strings.Contains(row.Description, "Dawn · Final toll")) {
+			t.Fatal("missing boss guidance", row.Objective, row.Description)
+		}
+	}
+	f.questKill(f.foe(f.reprise.Boss))
+	for _, row := range f.frame(false).Quests {
+		if row.ID == "queen" && (!row.Ready || strings.Contains(row.Description, "Final toll")) {
+			t.Fatal("stale boss directions", row)
+		}
 	}
 }
 

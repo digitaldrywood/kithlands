@@ -1213,6 +1213,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.OptionalLoot = f.clueLocation(q)
 		}
 		active := !offer && !row.Ready
+		if active && q.Event == "kill:boss" {
+			row.Description += f.bellLessons()
+		}
 		if active && dest.Kind == "merchant" {
 			row.Supply = q.Item
 		}
@@ -1276,7 +1279,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				row.Objective = "Ring " + dest.Name
 				row.Description = path + "\n" + row.Description
 			} else if dest.ID == "vault_seal" {
-				row.Objective = "Enter the belfry"
+				row.Objective = f.belfryPrompt()
 			}
 		}
 		if active && !court && (!inside || f.anchor().X <= 285) {

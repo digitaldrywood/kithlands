@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Reading the bells before the Queen
+
+On a staged solo save, checked [the Silent Door](proofs/expedition-belfry-aCGinG/1.webp), [party advice](proofs/expedition-belfry-aCGinG/2.webp) and [the two attack cues](proofs/expedition-belfry-aCGinG/3.webp) in the browser. Clicking Enter in the journal triggered use:vault_seal and switched the objective to the Queen. The prompt uses the live enemy’s level. The active quest shows the warnings in battle order for bells already rung. Passed go test -p 1 -run 'Test(Vault|Bell|Queen)' . in server/cmd/mill_preview, including a reload after each bell and removing advice after victory.
+
 ## December 18 · A live patrol on the ore road
 
 [The missing shift](proofs/expedition-live-patrol-4YdS51/journal.webp) points from Quarry road to Slate pass during a staged respawn. The tracker checks the other camp’s fixed level, remaining quota, available enemy, clear path and estimated travel time against the local respawn. No movement command or save change is required. TestPatrolLiveAlternative covers both directions, a lower-level hero, an unavailable patrol and a guard about to return. Passed make validate-data, make balance-sim and focused patrol, watch, quest host, smith, solo road and jelly tests.

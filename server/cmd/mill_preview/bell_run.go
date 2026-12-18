@@ -71,6 +71,29 @@ func (f *fieldSession) validBells(s *expedition) bool {
 	return r == nil || (r.Route >= 0 && r.Route < len(f.reprise.Routes) && r.Verse >= 0 && r.Verse < len(f.reprise.Verses) && r.Riddle >= 0 && r.Riddle < len(f.reprise.Riddles) && (!r.Tuned || r.Found[r.Verse]) && (!r.Ready || r.Tuned))
 }
 
+func (f *fieldSession) belfryPrompt() string {
+	if boss := f.foe(f.reprise.Boss); boss != nil {
+		return fmt.Sprintf("Enter belfry · Lv %d boss", boss.Level)
+	}
+	return "Enter the belfry"
+}
+
+func (f *fieldSession) bellLessons() string {
+	boss := f.foe(f.reprise.Boss)
+	if boss == nil {
+		return ""
+	}
+	text := ""
+	for _, phase := range f.combatSpec(boss.fieldEnemy).Phases {
+		for _, route := range f.reprise.Routes {
+			if phase.Bell == route.Bell && f.Marks["visit:"+route.Bell] > 0 {
+				text += "\n\n" + route.Name + " · " + phase.Name + "\n" + route.Warning
+			}
+		}
+	}
+	return text
+}
+
 func (f *fieldSession) bellReady() bool {
 	return f.Replay != nil || f.Replays > 0 || f.Marks["bells"] >= 2 && (f.done("queen") || f.Marks["kill:boss"] > 0)
 }

@@ -119,7 +119,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.ID == "vault_seal" {
 		label := fmt.Sprintf("Locked · %d/2 bells", f.Marks["bells"])
 		if f.Marks["bells"] >= 2 {
-			label = "Enter the belfry"
+			label = f.belfryPrompt()
 		}
 		return option{ID: site.ID, Label: label}, true
 	}
