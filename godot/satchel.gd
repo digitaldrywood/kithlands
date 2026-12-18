@@ -96,6 +96,8 @@ var secondary := Button.new()
 var secondary_id := ""
 var chapter := Button.new()
 var chapter_id := ""
+var contract_review := ""
+var contract_swap_until := 0
 var compare := Button.new()
 var pair := {}
 var bag_selection := ""
@@ -249,7 +251,9 @@ func _ready() -> void:
 	_button(compare, "", _compare)
 	compare.hide()
 	_button(chapter, "", func():
-		if page == "roster" and chapter_id.begins_with("review_join:"):
+		if chapter_id.begins_with("review_contract:"):
+			_review_contract(chapter_id)
+		elif page == "roster" and chapter_id.begins_with("review_join:"):
 			picker.review_join(chapter_id.trim_prefix("review_join:"))
 		else:
 			Journal.open_chapter(self, chapter_id)
@@ -266,6 +270,16 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if id.begins_with("review_contract:"):
+		_review_contract(id)
+		return
+	if id.begins_with("contract:") and Time.get_ticks_msec() < contract_swap_until:
+		return
+	if id.begins_with("contract:bring:"):
+		if id != contract_review:
+			return
+		contract_swap_until = Time.get_ticks_msec() + 450
+		contract_review = ""
 	if page == "bag" and id == "recipes" and items.has(selection):
 		var material: Dictionary = items[selection]
 		show_page("craft")
@@ -350,6 +364,11 @@ func _perform(alternate: bool) -> void:
 
 
 func _place_actions() -> void:
+	if chapter.visible and chapter_id.begins_with("review_contract:"):
+		_layout_actions(details.size, lore, action, secondary)
+		_place(chapter, 21, action.position.y - 54., details.size.x - 42., 47.)
+		lore.size.y -= 54.
+		return
 	if chapter.visible:
 		var gap := clampf((details.size.y - 206.) / 3., 36., 49.)
 		for i in 3:
@@ -564,6 +583,9 @@ func _review_loot() -> void:
 
 
 func handle_escape() -> void:
+	if contract_review:
+		_review_contract("review_contract:")
+		return
 	if picker.visible and picker.body.visible:
 		if not picker.cancel_review():
 			picker._expand(false)
@@ -696,6 +718,7 @@ func show_recruits(hero_id := "") -> void:
 
 
 func show_page(id: String, destination := "") -> void:
+	contract_review = ""
 	comparing_reward = false
 	var help := id == "guide"
 	if help:
@@ -761,6 +784,7 @@ func show_page(id: String, destination := "") -> void:
 
 
 func _filter(index: int, preferred := "") -> void:
+	contract_review = ""
 	craft_search.release_focus()
 	craft_search.text = ""
 	search_terms.clear()
@@ -1123,6 +1147,7 @@ func _include(record: Dictionary) -> bool:
 
 
 func _select(key: String) -> void:
+	contract_review = ""
 	if items.has(key):
 		reading_story = ""
 		selection = key
@@ -1547,6 +1572,31 @@ func _leave_mission() -> void:
 		_alternate("story:leave", "Leave story")
 
 
+func _swap_details(e: Dictionary, lines: PackedStringArray) -> void:
+	if e.get("reserve_status"):
+		lines.append("[color=#f3ce87]Returns with %s   ·   Rest to recover[/color]" % e.reserve_status)
+	if e.get("swap") and state.get("can_swap"):
+		var plan: Dictionary = e.swap
+		if plan.get("blocked"):
+			lines.append("[color=#f3ce87]%s[/color]" % plan.blocked)
+		var current: Dictionary = state.party[int(plan.slot)]
+		var outgoing := Journal.current_bond(_array("quests"), current.hero_id)
+		if outgoing and not outgoing.get("offer") and not plan.get("blocked"):
+			lines.append("[color=#f3ce87]Replacing %s pauses %s. Progress is saved.[/color]" % [current.name, outgoing.name])
+		var lead := "   ·   Takes command" if int(plan.slot) == int(state.leader) else ""
+		lines.append("[color=#f3ce87]As %s   ·   Replaces %s%s[/color]" % [e.title, current.name, lead])
+		lines.append("HP %d → %d   ·   Power %d → %d   ·   Armor %d → %d" % [current.max_hp, plan.max_hp, current.power, plan.power, current.armor, plan.armor])
+		var gear := "Starter gear" if not plan.worn else "%d equipped" % plan.worn
+		lines.append("%s   ·   Orders   %s" % [gear, str(plan.orders).capitalize()])
+
+
+func _review_contract(id: String) -> void:
+	contract_review = id.trim_prefix("review_contract:")
+	lore.scroll_to_line(0)
+	_update()
+	secondary.grab_focus()
+
+
 func _contract_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if e.active and _story():
 		_story_choices(_story(), lines)
@@ -1555,19 +1605,36 @@ func _contract_details(e: Dictionary, lines: PackedStringArray) -> void:
 	lines.append(
 		"[color=#f3ce87]%s   ·   %s[/color]" % [hero.get("homeland", ""), hero.get("name", "")]
 	)
-	lines.append(e.description)
+	var bring := ""
+	if e.get("bring") and hero.get("swap") and state.get("can_swap") and not _story():
+		var outgoing: Dictionary = state.party[int(hero.swap.slot)]
+		if outgoing.hero_id == e.bring and not hero.swap.get("blocked"):
+			bring = "contract:bring:%s:%s" % [e.id, e.bring]
+	if contract_review and contract_review == bring:
+		lines.append("[color=#8de0b2]%s[/color]" % e.bonus)
+		_swap_details(hero, lines)
+		lines.append("Your party stays at camp until you depart.")
+		_action(bring, "Bring " + hero.name)
+		_alternate("review_contract:", "Back")
+		return
+	contract_review = ""
 	lines.append("[color=#f3ce87]Goal[/color]   " + e.objective)
 	lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
 	if e.bonus:
 		lines.append("[color=#f3ce87]Bonus[/color]   " + e.bonus)
+	lines.append(e.description)
 	if _story():
 		_leave_mission()
 		return
 	if e.get("booked", false):
 		_action("contract:depart:" + e.id, "Depart", e.available)
 		_alternate("contract:cancel:" + e.id, "Cancel contract")
+		if bring:
+			_chapter("review_contract:" + bring, "Review " + hero.name)
 	else:
 		_action("contract:" + e.id, "Accept contract", e.available)
+		if bring:
+			_alternate("review_contract:" + bring, "Review " + hero.name)
 
 
 func _heritage(hero: Dictionary, lines: PackedStringArray) -> void:
@@ -1649,21 +1716,7 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#f3ce87]Paused   ·   %s   ·   %s[/color]" % [paused.name, paused.progress])
 		if not e.get("join_preview"):
 			_chapter("view_bond:" + paused.id, "View paused quest")
-	if e.get("reserve_status"):
-		lines.append("[color=#f3ce87]Returns with %s   ·   Rest to recover[/color]" % e.reserve_status)
-	if e.get("swap") and state.get("can_swap"):
-		var plan: Dictionary = e.swap
-		if plan.get("blocked"):
-			lines.append("[color=#f3ce87]%s[/color]" % plan.blocked)
-		var current: Dictionary = state.party[int(plan.slot)]
-		var outgoing := Journal.current_bond(_array("quests"), current.hero_id)
-		if outgoing and not outgoing.get("offer") and not plan.get("blocked"):
-			lines.append("[color=#f3ce87]Replacing %s pauses %s. Progress is saved.[/color]" % [current.name, outgoing.name])
-		var lead := "   ·   Takes command" if int(plan.slot) == int(state.leader) else ""
-		lines.append("[color=#f3ce87]As %s   ·   Replaces %s%s[/color]" % [e.title, current.name, lead])
-		lines.append("HP %d → %d   ·   Power %d → %d   ·   Armor %d → %d" % [current.max_hp, plan.max_hp, current.power, plan.power, current.armor, plan.armor])
-		var gear := "Starter gear" if not plan.worn else "%d equipped" % plan.worn
-		lines.append("%s   ·   Orders   %s" % [gear, str(plan.orders).capitalize()])
+	_swap_details(e, lines)
 	var checkpoint: Dictionary = e.get("checkpoint", {})
 	if not story and checkpoint:
 		lines.append("[color=#f3ce87]Story saved   ·   " + checkpoint.progress + "[/color]")

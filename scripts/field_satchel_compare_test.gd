@@ -83,6 +83,26 @@ func _run() -> void:
 	bag.refresh(blocked)
 	check(not bag.compare.visible and bag.action.disabled, "respect requirements")
 	check(orders.size() == 1, "comparison produced additional commands")
+	bag.hide()
+	var contract := {"id":"brin", "active":false, "bring":"alden", "available":true, "booked":true, "description":"Protect the stair.", "bonus":"Bring Brin", "objective":"Ready", "reward":"30 gold"}
+	var hero := {"id":"brin", "name":"Brin", "title":"Stonebreaker", "swap":{"slot":1, "orders":"auto", "max_hp":44, "power":7, "armor":6, "worn":1}}
+	frame.roster = [hero]
+	frame.can_swap = true
+	frame.party[1].merge({"max_hp":38, "power":5, "armor":3})
+	bag.state = frame
+	var lines := PackedStringArray()
+	bag._contract_details(contract, lines)
+	check(bag.chapter_id == "review_contract:contract:bring:brin:alden", "missing booked review")
+	bag.contract_review = bag.chapter_id.trim_prefix("review_contract:")
+	lines.clear()
+	bag._contract_details(contract, lines)
+	check(bag.action_id == bag.contract_review and "Replaces Alden" in "\\n".join(lines), "wrong swap preview")
+	frame.party[1].hero_id = "sol"
+	bag._contract_details(contract, PackedStringArray())
+	check(bag.contract_review == "" and bag.action_id == "contract:depart:brin", "stale contract review")
+	bag.contract_swap_until = Time.get_ticks_msec() + 450
+	bag._perform(false)
+	check(orders.size() == 1, "double click departed")
 	await process_frame
 	await process_frame
 	bag.queue_free()

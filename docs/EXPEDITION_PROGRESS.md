@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Choosing the contract party
+
+In hidden Chromium, an [accepted contract](proofs/expedition-contract-V23cMV/2.webp) offered Rowan. The [review](proofs/expedition-contract-V23cMV/3.webp) identified Brin’s paused quest, the transfer of command and the stat changes. A double click sent one swap and no departure. The [new reward](proofs/expedition-contract-V23cMV/4.webp) changed from 30 gold and rare mail to 50 gold and epic mail, with the same trout and flax. A separate run checked Escape before acceptance. Contract replacement, bonus, fallen party and departure tests passed, as did headless Godot comparison, class, journal and notice tests.
+
 ## December 18 · What the guides remember
 
 Brin, Rook and Mira returned to Kingfisher Weir in two isolated browser saves. Clicking Bren revealed [the public granary key](proofs/expedition-reunion-yHjuJv/yHjuJv.webp) or [the boatwright’s seat](proofs/expedition-reunion-yHjuJv/gDHxYw.webp) and the corresponding local contract bonus. TestGuideReunion checked all nine guides before acceptance, during a solo quest and after reload for both completed branches. The party and supplies stayed intact. Targeted visit, guide and supply tests, make validate-data and headless Godot journal, quest sheet and notice checks passed.

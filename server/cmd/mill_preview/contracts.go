@@ -29,6 +29,7 @@ type contractDef struct {
 	Stages                               []contractStage
 }
 type contractCard struct {
+	Bring       string `json:"bring,omitempty"`
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
@@ -218,12 +219,30 @@ func (f *fieldSession) contractExitCard() *councilCard {
 	}
 }
 
+func (f *fieldSession) contractReplacement(d contractDef) string {
+	if d.ID == "" || !f.contractReady(d) {
+		return ""
+	}
+	slot := f.roleIndex(f.roleOrder(f.hero(d.ID).Role))
+	if slot < 0 || f.Lineup[slot] == d.ID || f.swapBlock(slot) != "" {
+		return ""
+	}
+	return f.Lineup[slot]
+}
+
 func (f *fieldSession) contractCommand(command string) {
 	if command == "leave" {
 		f.reviewContractExit()
 		return
 	}
 	booked := f.bookedContract()
+	if pair, review := strings.CutPrefix(command, "bring:"); review {
+		id, outgoing, ok := strings.Cut(pair, ":")
+		if ok && outgoing != "" && (booked == "" || booked == id) && f.contractReplacement(f.contract(id)) == outgoing {
+			f.swap(id)
+		}
+		return
+	}
 	if id, cancel := strings.CutPrefix(command, "cancel:"); cancel {
 		if booked != "" && booked == id {
 			delete(f.Marks, "booked:"+id)
@@ -680,6 +699,10 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}
-		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.contractBonus(d.ID, tier), Level: contractLevel(tier), Tier: tier, Clears: clears, Booked: booked == d.ID, Available: available, Active: v.ContractID == d.ID})
+		bring := ""
+		if available {
+			bring = f.contractReplacement(d)
+		}
+		v.Contracts = append(v.Contracts, contractCard{Bring: bring, ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.contractBonus(d.ID, tier), Level: contractLevel(tier), Tier: tier, Clears: clears, Booked: booked == d.ID, Available: available, Active: v.ContractID == d.ID})
 	}
 }

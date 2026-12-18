@@ -5,6 +5,50 @@ import (
 	"testing"
 )
 
+func TestContractReplacement(t *testing.T) {
+	for _, book := range []bool{false, true} {
+		f := contractParty(t, "brin")
+		f.swap("alden")
+		if book {
+			f.contractCommand("brin")
+		}
+		listing := func() contractCard {
+			for _, card := range f.frame(false).Contracts {
+				if card.ID == "brin" {
+					return card
+				}
+			}
+			t.Fatal("missing contract")
+			return contractCard{}
+		}
+		prev := listing()
+		if prev.Bring != "alden" || prev.Booked != book {
+			t.Fatal(prev)
+		}
+		command := "bring:brin:" + prev.Bring
+		f.contractCommand("bring:brin:mira")
+		f.warp(f.place("market").point)
+		f.contractCommand(command)
+		if listing().Bring != "" || f.Lineup[tank] != "alden" {
+			t.Fatal("stale or remote swap")
+		}
+		f.warp(f.rules.Spawn)
+		f.Progress.HP[tank] = 0
+		f.contractCommand(command)
+		if listing().Bring != "" || f.Lineup[tank] != "alden" {
+			t.Fatal("replaced a fallen tank")
+		}
+		f.rest(&f.Progress)
+		f.contractCommand(command)
+		f.contractCommand(command)
+		f = reloadOrders(t, f)
+		next := listing()
+		if next.Bring != "" || next.Booked != book || f.Lineup[tank] != "brin" || f.Contract != nil || next.Reward == prev.Reward || next.Bonus == prev.Bonus {
+			t.Fatal("bad replacement or booking changed", next)
+		}
+	}
+}
+
 func TestFallenContractParty(t *testing.T) {
 	f := contractParty(t, "alden")
 	f.Leader = healer
