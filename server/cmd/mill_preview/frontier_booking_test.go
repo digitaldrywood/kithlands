@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -33,6 +34,9 @@ func TestFrontierBooking(t *testing.T) {
 			preview := func(action, want string) {
 				t.Helper()
 				view := stay(action)
+				if !strings.Contains(view.Objective, "Rescue tab") || strings.Contains(view.Objective, "to accept") != (want == accept) || strings.Contains(view.Objective, "to depart") != (want == trip.depart) {
+					t.Fatalf("wrong next step at camp: %s", view.Objective)
+				}
 				wantCancel := ""
 				if want == trip.depart {
 					wantCancel = cancel
@@ -57,7 +61,9 @@ func TestFrontierBooking(t *testing.T) {
 			f.Progress.Size = 3
 			outside := f.place("warden").point
 			f.warp(outside)
-			stay(accept)
+			if view := stay(accept); !strings.Contains(view.Objective, "Return to camp") {
+				t.Fatal("missing camp directions", view.Objective)
+			}
 			f.warp(camp)
 			preview("", accept)
 			preview(accept, trip.depart)

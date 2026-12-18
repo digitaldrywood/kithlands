@@ -219,12 +219,23 @@ func _check_tracking() -> void:
 	Journal._objective({"done": true, "reward": "", "description": "Night"}, legacy)
 	assert(legacy == PackedStringArray(["Night"]))
 	var accepted := Page.new()
+	var booking := PackedStringArray()
 	Journal.describe(accepted, {
 		"id": "confluence", "expedition": true, "available": true, "active": false,
 		"done": false, "action": "frontier:go", "label": "Depart for Crownwater",
 		"objective": "Read the call", "description": "", "reward": "", "checkpoint": "",
 		"cancel": "frontier:cancel:rescue"
-	}, PackedStringArray())
+	}, booking)
+	assert(booking[0].contains("Accepted") and not "".join(booking).contains("Read the call"))
+	var voyage_offer := Page.new()
+	var invitation := PackedStringArray()
+	Journal.describe(voyage_offer, {
+		"id": "confluence", "expedition": true, "available": true, "active": false,
+		"done": false, "offer": true, "action": "frontier:accept:voyage", "label": "Accept quest",
+		"objective": "Open the Rescue tab", "description": "", "reward": "", "checkpoint": ""
+	}, invitation)
+	assert(voyage_offer.action == "frontier:accept:voyage" and "".join(invitation).contains("Accept now"))
+	assert(not "".join(invitation).contains("Open the Rescue tab"))
 	assert(accepted.action == "frontier:go" and accepted.alternate == "frontier:cancel:rescue")
 	assert(Journal.tracker_line({"progress": "Find the keeper", "objective": "Find Fen at Saffron Quay"}) == "Find Fen at Saffron Quay")
 	assert(Journal.tracker_line({"progress": "0 / 3 intakes", "objective": "Gather Silver"}) == "0/3    Gather Silver")

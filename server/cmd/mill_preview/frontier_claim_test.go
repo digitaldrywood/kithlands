@@ -20,6 +20,9 @@ func TestFrontierClaim(t *testing.T) {
 					t.Fatal("missing compass crafting step")
 				}
 				f.advanceFrontier()
+				if len(f.Recent) == 0 || f.Recent[0].Loot != plan.Reward.Name || !strings.Contains(f.Progress.Message, plan.Reward.Name) {
+					t.Fatal("missing compass at crafting")
+				}
 			} else {
 				r.Index = len(plan.Stages) - 1
 				r.Reckoning = true
@@ -59,6 +62,9 @@ func TestFrontierClaim(t *testing.T) {
 				card := f.frame(false).Council
 				if card == nil || card.Errand == nil || card.Errand.Status != "ready" || card.Errand.Gold != gold || card.Errand.XP != xp {
 					t.Fatalf("missing payout preview %+v", card)
+				}
+				if tier == 0 && (card.Errand.Bonus != "" || strings.Contains(f.frame(false).Frontier.Reward, plan.Reward.Name)) {
+					t.Fatal("promised another compass")
 				}
 				if tier > 0 {
 					if len(card.Errand.Choices) != len(plan.Return.Rewards) {
@@ -123,6 +129,9 @@ func TestFrontierClaim(t *testing.T) {
 			pulse(f, claim)
 			if f.Rescue.Active || f.Rescue.Ready || f.Rescue.Reckoning || f.Rescue.Clears != tier || f.Rescue.Index != plan.Boundary || f.anchor() != f.rules.Spawn || f.count(plan.Reward.ID) != 1 || f.Gold != beforeGold+gold || f.Progress.XP != beforeXP+xp || len(f.Equipment) != beforeGear+gear {
 				t.Fatal("claim did not pay once and return to camp", f.Progress.Message)
+			}
+			if tier == 0 && (len(f.Recent) < 2 || f.Recent[0].Loot != "" || f.Recent[0].Gold != gold || f.Recent[0].XP != xp || f.Recent[1].Loot != plan.Reward.Name) {
+				t.Fatal("wrong reward history after claim", f.Recent)
 			}
 			if tier > 0 {
 				item := f.Equipment[beforeGear]

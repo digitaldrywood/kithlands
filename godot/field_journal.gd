@@ -624,9 +624,12 @@ static func _duty(e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
-	if e.get("cancel", ""):
+	if e.get("cancel", "") and e.get("available"):
 		lines.append("[color=#8de0b2]Accepted   ·   Depart from camp with three heroes.[/color]")
-	lines.append("[color=#f3ce87]" + e.objective + "[/color]")
+	elif e.get("offer") and e.action.begins_with("frontier:accept:"):
+		lines.append("[color=#f3ce87]Available   ·   Accept now and depart when ready.[/color]")
+	else:
+		lines.append("[color=#f3ce87]" + e.objective + "[/color]")
 	if e.get("escort", ""):
 		lines.append(
 			(

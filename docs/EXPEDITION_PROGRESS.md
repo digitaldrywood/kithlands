@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The compass points home
+
+[Crafting](proofs/expedition-compass-5qmQTH/1.webp) now records the compass and explains the party mana bonus. [The council](proofs/expedition-compass-5qmQTH/2.webp) pays XP and gold. [Back at camp](proofs/expedition-compass-5qmQTH/3.webp), the tracker directs the player to the Rescue tab. Inspected [offer](proofs/expedition-compass-5qmQTH/5.webp), [booking](proofs/expedition-compass-5qmQTH/6.webp) and [departure](proofs/expedition-compass-5qmQTH/7.webp) in isolated Chrome. Used prepared saves at the archive and return beacon. Targeted Go voyage, crew, boon and recovery tests, make validate-data, make balance-sim, headless Godot journal, target and notice checks and Web export passed. No native visual review in this run.
+
 ## December 18 · The Archivist after a wipe
 
 TestFieldConfluenceResumeEveryStation passed all five routes. A level 10 trio walked to objectives, lost the first Archivist fight, reloaded, then either reclaimed or revived with weakness. Both parties finished with one compass, the offered XP and gold, and no additional reward for resending the claim after loading at camp. This covers the rescue from a prepared party, not character creation.

@@ -2,7 +2,7 @@
   "name":"Crownwater Rescue",
   "wardenNames":{"cf_left":"Ink Warden","cf_right":"Echo Warden"},
   "intro":"The Queen’s last toll woke an archive beneath the river. Three crews vanished at the Confluence. Follow the lantern signals and bring them home.",
-  "reward":{"id":"reefglass","name":"Reefglass compass","description":"A gift from nine river peoples. Restores one extra mana per second to every party member.","icon":"gem","rarity":"artifact","quantity":1},
+  "reward":{"id":"reefglass","name":"Reefglass compass","description":"Made by nine river peoples at the archive. Restores one extra mana per second to every party member.","icon":"gem","rarity":"artifact","quantity":1},
   "gold":125,"xp":72,
   "stages":[
     {"id":"cf01","objective":"Read the river council’s distress call","text":"The human watch keeps a light for every missing crew. Three lamps are dark. The first ferry is stranded beyond the reeds.","checkpoint":true},
@@ -21,7 +21,7 @@
     {"id":"cf14","assist":"Scouts call out incoming blows","cargo":"amber","relief":3,"objective":"Escort the scouts to the last watch","text":"The scouts name two wardens. The Archivist cannot be touched while either one lives.","patrol":"cf_pat14","enemy":"The Watch Hound","escort":true,"elite":true},
     {"id":"cf15","objective":"Turn the archive floodgate","text":"The vault opens. Break both wardens first. Leave the tide circle before it closes or the Archivist will reclaim your strength.","patrol":"cf_pat15","enemy":"Lock tender","seconds":2.2,"checkpoint":true,"repair":true},
     {"id":"cf16","objective":"Defeat the Undertow Archivist","text":"The bells fall silent. The names ripple free from the shelves. One remains etched in a shard of reefglass.","patrol":"cf_boss","enemy":"The Undertow Archivist","wardens":["cf_left","cf_right"]},
-    {"id":"cf17","objective":"Craft the reefglass compass at the archive","text":"Nine hands guide the needle. Instead of pointing north it turns to the home of whoever holds it.","seconds":3,"keepsake":true},
-    {"id":"cf18","objective":"Lead the rescued crews home","text":"Every lamp on the river burns again. The council presents your company with the reefglass compass."}
+    {"id":"cf17","objective":"Craft the reefglass compass at the archive","text":"Nine hands guide the needle. Pass the compass from hand to hand and it points each of you home.","seconds":3,"keepsake":true},
+    {"id":"cf18","objective":"Lead the rescued crews home","text":"Three dark lamps flicker back to life. The ferryman counts the crews twice, then rings the bell for supper. Your compass has brought everyone home."}
   ]
 }

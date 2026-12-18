@@ -373,9 +373,6 @@ func (f *fieldSession) advanceFrontier() {
 	if s.Forge {
 		f.practice("Blacksmithing", 3)
 	}
-	if s.Keepsake {
-		f.give(f.rescue.Reward.ID, 1)
-	}
 	if s.Checkpoint {
 		for i := range f.Progress.Size {
 			f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
@@ -385,6 +382,11 @@ func (f *fieldSession) advanceFrontier() {
 	}
 	f.deployFrontier()
 	f.Progress.Message = s.Text
+	if s.Keepsake {
+		f.give(f.rescue.Reward.ID, 1)
+		f.receipt(s.Objective, 0, 0, f.rescue.Reward.Name, "")
+		f.Progress.Message = f.rescue.Reward.Name + " active • +1 mana/s for every hero"
+	}
 	if s.Escort && f.Marks["haul:"+s.ID] > 0 {
 		f.give(s.Cargo, 1)
 		prize := f.material(s.Cargo).Name
@@ -416,7 +418,6 @@ func (f *fieldSession) landingCard() *councilCard {
 	details := &errandDetails{Status: "ready", Level: 10, XP: f.questXP(10, plan.XP), Gold: plan.Gold, Count: plan.Boundary, Goal: plan.Boundary}
 	card := &councilCard{HeroID: f.Lineup[f.Leader], Name: f.place(s.ID).Name, Quest: plan.Name, Clue: s.Text, Question: "Collect your reward and return to camp.", Errand: details}
 	if !f.Rescue.Reckoning {
-		details.Bonus = plan.Reward.Name + " • +1 mana/s for every hero"
 		card.Replies = []answer{{ID: "frontier:claim", Label: "Claim & return to camp"}}
 		return card
 	}
@@ -458,7 +459,7 @@ func (f *fieldSession) claimLanding(action string) {
 	f.exitFrontier()
 	xp, training := f.awardQuestXP(10, f.rescue.XP)
 	f.Gold += f.rescue.Gold
-	f.receipt(f.rescue.Name, xp, f.rescue.Gold, f.rescue.Reward.Name, training)
+	f.receipt(f.rescue.Name, xp, f.rescue.Gold, "", training)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, xp, f.rescue.Gold)
 }
 
@@ -469,7 +470,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		Level:  10,
 		Active: f.Rescue.Active, Available: f.frontierAvailable(), Done: s.ID == "",
 		Stage: min(len(plan.Stages), f.Rescue.Index+1), Name: plan.Name,
-		Description: plan.Intro, Objective: s.Objective, Reward: fmt.Sprintf("%s • +1 mana/sec • %d XP • %d gold", plan.Reward.Name, f.questXP(10, plan.XP), plan.Gold),
+		Description: plan.Intro, Objective: s.Objective, Reward: fmt.Sprintf("%d XP • %d gold", f.questXP(10, plan.XP), plan.Gold),
 		NextSite: s.ID, Checkpoint: f.frontierCheckpoint(), Rescued: []string{}, Repaired: []string{},
 		Progress: fmt.Sprintf("%d / %d", f.Rescue.Index, plan.Boundary),
 	}
@@ -487,6 +488,8 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 	if f.count(plan.Reward.ID) > 0 {
 		v.Inventory = append(v.Inventory, plan.Reward)
 		v.Boons = append(v.Boons, plan.Reward.Name)
+	} else {
+		r.Reward = plan.Reward.Name + " • +1 mana/sec • " + r.Reward
 	}
 	if f.Rescue.Index >= plan.Boundary {
 		f.returnCard(&r)
@@ -532,13 +535,21 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 	r.Accepted = trip == "" || f.Rescue.Booked
 	if r.Available && !r.Accepted {
 		r.Offer = true
+		r.Objective = "Quest available • Return to camp to accept."
 		if f.canSwap() {
+			r.Objective = "Quest available • Open the Rescue tab to accept."
 			r.Action = "frontier:accept:" + trip
 			r.Label = "Accept quest"
 		}
 	}
 	if f.Rescue.Booked {
 		r.Cancel = "frontier:cancel:" + trip
+		if r.Available {
+			r.Objective = "Accepted • Return to camp to depart."
+			if f.canSwap() {
+				r.Objective = "Accepted • Open the Rescue tab to depart."
+			}
+		}
 	}
 	v.Frontier = r
 }
