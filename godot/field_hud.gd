@@ -266,6 +266,7 @@ func _ready() -> void:
 	_button(party_tip, party_help.emit)
 	party_tip.accessibility_name = "Open party orders to let allies use class skills automatically"
 	sheet.add_child(steps)
+	steps.select_member.connect(select_member.emit)
 	steps.manual.connect(
 		func():
 			if steps.recruit_id:

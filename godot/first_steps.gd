@@ -5,8 +5,12 @@ signal manual
 signal dismiss
 signal inspect_gear(id: String)
 signal review_orders(id: String)
+signal select_member(index: int)
 const Profiles := preload("res://companion_profiles.gd")
 var orders := Button.new()
+var handoff := Button.new()
+var handoff_slot := -1
+var previous_hero := ""
 var gear := Button.new()
 var gear_id := ""
 var title := Label.new()
@@ -32,17 +36,17 @@ func _ready() -> void:
 	plate.set_border_width_all(1)
 	add_theme_stylebox_override("panel", plate)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for node in [title, text, help, skip, gear, orders]:
+	for node in [title, text, help, skip, gear, orders, handoff]:
 		add_child(node)
 		node.add_theme_font_size_override("font_size", 16)
 		node.add_theme_color_override(
 			"font_color", Color("f5d69b") if node != text else Color("f1f1e1")
 		)
-	for key in [help, skip, gear, orders]:
+	for key in [help, skip, gear, orders, handoff]:
 		key.focus_mode = Control.FOCUS_NONE
 		key.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var bg := plate.duplicate() as StyleBoxFlat
-		bg.bg_color = Color("183d40" if key in [help, orders] else "111c26")
+		bg.bg_color = Color("183d40" if key in [help, handoff] else "111c26")
 		key.add_theme_stylebox_override("normal", bg)
 	title.position = Vector2(13, 9)
 	text.position = Vector2(13, 34)
@@ -53,6 +57,14 @@ func _ready() -> void:
 	skip.text = "Skip"
 	skip.position = Vector2(184, 84)
 	skip.size = Vector2(85, 41)
+	handoff.position = Vector2(11, 33)
+	handoff.size = Vector2(109, 46)
+	handoff.add_theme_font_size_override("font_size", 15)
+	handoff.hide()
+	handoff.pressed.connect(func():
+		if visible and handoff.visible and handoff_slot >= 0:
+			select_member.emit(handoff_slot)
+	)
 	orders.position = Vector2(11, 33)
 	orders.size = Vector2(258, 46)
 	orders.add_theme_font_size_override("font_size", 15)
@@ -85,6 +97,29 @@ func _heirloom(info: Dictionary, hero: Dictionary) -> String:
 	return ""
 
 
+func _handoff(info: Dictionary, touch: bool) -> void:
+	handoff_slot = -1
+	var current: Dictionary = info.party[info.leader]
+	var target := recruit_id
+	if current.get("hero_id") == recruit_id:
+		target = previous_hero
+	elif recruit_id:
+		previous_hero = current.get("hero_id", "")
+	else:
+		previous_hero = ""
+	if target:
+		for i in info.party.size():
+			var member: Dictionary = info.party[i]
+			if member.get("hero_id") == target and member.get("hp", 1) > 0:
+				handoff_slot = i
+				var key := "" if touch else "F%d  ·  " % (i + 1)
+				handoff.text = key + member.name + "\nTake control"
+				break
+	handoff.visible = handoff_slot >= 0
+	orders.position.x = 125 if handoff.visible else 11
+	orders.size.x = 144 if handoff.visible else 258
+
+
 func _order_caption(info: Dictionary) -> String:
 	for i in info.party.size():
 		var member: Dictionary = info.party[i]
@@ -98,6 +133,13 @@ func _order_caption(info: Dictionary) -> String:
 			var plan: Dictionary = tactic[slot]
 			mode = Profiles.MODES.get(tactic.get("switch"), slot.capitalize())
 			rule = Profiles.rule_summary(member.role, plan, true)
+		if handoff.visible:
+			if i == info.leader:
+				return "You lead\nEdit orders ›"
+			var status := mode + " · " + rule if rule else mode
+			if orders.get_theme_font("font").get_string_size(status, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 134:
+				status = mode + " · " + member.role
+			return status + "\nEdit orders ›"
 		var subject: String = "On handoff" if i == info.get("leader") else member.role
 		var detail := rule + " · " if rule else ""
 		return subject + " · " + mode + "\n" + detail + "Edit orders ›"
@@ -137,6 +179,11 @@ func refresh(hud, at: Vector2) -> void:
 				joined = hero
 				recruit_id = hero.id
 				break
+	handoff.hide()
+	if joined.get("active"):
+		_handoff(hud.info, hud.touch)
+	else:
+		previous_hero = ""
 	orders.text = _order_caption(hud.info) if joined.get("active") else ""
 	orders.visible = not orders.text.is_empty()
 	text.visible = not orders.visible

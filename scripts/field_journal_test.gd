@@ -178,12 +178,18 @@ func _check_openings() -> void:
 	steps.refresh(hud, Vector2.ZERO)
 	assert("joined" in steps.title.text and steps.help.text == "View in roster")
 	assert(not steps.orders.visible)
+	hud.touch = false
 	hud.info.leader = 0
 	var plan := {"moves": ["guard"], "cooldowns": "ready", "heal": 55}
 	var tactic := {"switch":"auto", "active":"normal", "normal":plan}
-	hud.info.party.append({"hero_id":"brin", "role":"Tank", "tactic":tactic})
+	hud.info.party.append({"hero_id":"brin", "name":"Brin", "role":"Tank", "tactic":tactic})
 	steps.refresh(hud, Vector2.ZERO)
 	assert(steps.orders.visible and not steps.text.visible and "Guard 55%" in steps.orders.text)
+	var controls := []
+	steps.select_member.connect(func(index): controls.append(index))
+	assert(steps.handoff.visible and "F2" in steps.handoff.text and "Brin" in steps.handoff.text)
+	steps.handoff.pressed.emit()
+	assert(controls == [1])
 	var selected := []
 	steps.review_orders.connect(func(id): selected.append(id))
 	steps.orders.pressed.emit()
@@ -191,7 +197,16 @@ func _check_openings() -> void:
 	plan.cooldowns = "boss"
 	steps.refresh(hud, Vector2.ZERO)
 	assert("Boss only" in steps.orders.text)
+	hud.info.party[0].hero_id = "alden"
+	steps.refresh(hud, Vector2.ZERO)
 	hud.info.leader = 1
+	hud.touch = true
+	steps.refresh(hud, Vector2.ZERO)
+	assert("You lead" in steps.orders.text and "Auto" not in steps.orders.text)
+	assert("Alden" in steps.handoff.text and "F1" not in steps.handoff.text)
+	steps.handoff.pressed.emit()
+	assert(controls == [1, 0])
+	hud.info.party[0].hp = 0
 	hud.info.party[1].tactic = {"active":"preset", "label":"Manual"}
 	steps.refresh(hud, Vector2.ZERO)
 	assert("On handoff · Manual" in steps.orders.text)

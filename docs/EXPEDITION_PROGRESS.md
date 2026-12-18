@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Control a new recruit
+
+A headless Chrome run started with Rook’s last Ashfall Orchard turn-in. The [camp card](proofs/expedition-handoff-uIElW6/2.webp) offered F2 and a button to [take control of Rook](proofs/expedition-handoff-uIElW6/3.webp). Switching [back to Alden](proofs/expedition-handoff-uIElW6/4.webp) kept Rook on Auto. [Edit orders](proofs/expedition-handoff-uIElW6/5.webp) and [Inspect gear](proofs/expedition-handoff-uIElW6/6.webp) opened Rook’s profile and trinket. Headless Godot covered touch labels, returning to the previous leader and hiding the switch for a fallen leader.
+
 ## December 18 · A first companion
 
 The [camp guide](proofs/expedition-recruit-mCxqm9/1.webp) uses the roster recommendation. It distinguishes a new solo story, a saved chapter, a reserve invitation and a class change. Headless Chrome opened [Rook’s roster entry](proofs/expedition-recruit-mCxqm9/2.webp) without changing the party, then started [Ashfall Orchard](proofs/expedition-recruit-mCxqm9/3.webp) as a level-one Ember Mage only after explicit confirmation. Headless journal, class picker and notice checks passed.
