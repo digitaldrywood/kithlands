@@ -169,9 +169,15 @@ func (f *fieldSession) validateChoices(choices map[string]string) error {
 	return nil
 }
 
+type classStow struct {
+	Names    []string `json:"names"`
+	Overflow int      `json:"overflow,omitempty"`
+}
+
 type classLineup struct {
-	Slots  [3]string `json:"slots"`
-	Leader string    `json:"leader"`
+	Stow   *classStow `json:"stow,omitempty"`
+	Slots  [3]string  `json:"slots"`
+	Leader string     `json:"leader"`
 }
 
 func (f *fieldSession) classLineup(id string, chosen int) classLineup {
@@ -225,12 +231,38 @@ func (next classLineup) changesParty(current [3]string) bool {
 
 func (f *fieldSession) classPreviews(h fieldHero) map[string]classLineup {
 	var plans map[string]classLineup
+	var worn []fieldItem
+	for _, g := range f.Equipment {
+		if g.OwnerID == h.ID {
+			worn = append(worn, g)
+		}
+	}
+	if len(worn) == 0 && (!h.Active || len(f.Unlocked) <= 1) {
+		return nil
+	}
 	for _, c := range h.Classes {
 		if c.ID == h.ClassID {
 			continue
 		}
-		next := f.classLineup(h.ID, f.roleOrder(c.Role))
-		if next.changesParty(f.Lineup) {
+		next := classLineup{Leader: f.Lineup[f.Leader]}
+		if h.Active {
+			next = f.classLineup(h.ID, f.roleOrder(c.Role))
+		} else {
+			for _, member := range f.Lineup[:f.Progress.Size] {
+				next.Slots[f.roleOrder(f.hero(member).Role)] = member
+			}
+		}
+		target := f.specialize(h, c.ID)
+		var names []string
+		for _, g := range worn {
+			if f.proficiency(target, g) != "" {
+				names = append(names, f.fitted(g).Name)
+			}
+		}
+		if len(names) > 0 {
+			next.Stow = &classStow{Names: names, Overflow: max(0, len(names)-f.freeSpaces(companyBag))}
+		}
+		if next.Stow != nil || h.Active && next.changesParty(f.Lineup) {
 			if plans == nil {
 				plans = make(map[string]classLineup)
 			}

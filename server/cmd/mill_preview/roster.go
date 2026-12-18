@@ -574,8 +574,11 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 				}
 			}
 		}
-		if v.CanSwap && v.Roster[i].Active && len(f.Unlocked) > 1 {
+		if v.CanSwap && v.Roster[i].Available {
 			v.Roster[i].ClassPreviews = f.classPreviews(v.Roster[i])
+			if join := v.Roster[i].JoinPreview; join != nil {
+				join.Stow = v.Roster[i].ClassPreviews[v.Roster[i].OpenClass].Stow
+			}
 		}
 		v.Roster[i].VisitOpen = f.visitReady(h.ID)
 		if v.Roster[i].VisitOpen {

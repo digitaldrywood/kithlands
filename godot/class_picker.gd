@@ -11,6 +11,7 @@ var legend := Label.new()
 var party := Label.new()
 var data_cache: Dictionary = {}
 var review := VBoxContainer.new()
+var gear := RichTextLabel.new()
 var actions := HBoxContainer.new()
 var lineup: Array[Label] = []
 var change := Button.new()
@@ -121,6 +122,13 @@ func _ready() -> void:
 		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		lineup.append(row)
 		review.add_child(row)
+	gear.custom_minimum_size.y = 62
+	gear.add_theme_font_size_override("normal_font_size", 15)
+	gear.add_theme_color_override("default_color", Color("ffda99"))
+	gear.add_theme_stylebox_override("normal", _plate(Color("302634"), Color("996b42")))
+	gear.focus_mode = Control.FOCUS_ALL
+	gear.hide()
+	review.add_child(gear)
 	stack.add_child(party)
 	stack.add_child(actions)
 	for b in [cancel, change]:
@@ -213,14 +221,26 @@ func review_join(id: String) -> void:
 func _review(option: Dictionary, plan: Dictionary) -> void:
 	pending = option.id
 	proposal = plan
-	legend.text = "New party   ·   " + current.name + " as " + option.title
+	legend.text = current.name + "   ·   " + option.title + "   ·   " + option.role
 	var reserve := PackedStringArray()
 	for member in data_cache.party:
 		if member.hero_id not in plan.slots:
 			reserve.append(member.name)
-	party.text = "To reserve   ·   " + ", ".join(reserve) if reserve else "A reserve hero joins your party."
-	if joining:
-		party.text = "Keep your party. Gear this class can’t wear goes into bags."
+	party.text = "Party unchanged."
+	if reserve:
+		party.text = "To reserve   ·   " + ", ".join(reserve)
+	elif joining or plan.slots.count("") < 3 - data_cache.party.size():
+		party.text = "A reserve hero joins your party."
+	gear.visible = plan.has("stow")
+	if gear.visible:
+		var items: Array = plan.stow.names
+		var overflow := int(plan.stow.get("overflow", 0))
+		var heading := "To company bag   ·   %d" % items.size()
+		if overflow:
+			heading += "   ·   %d over capacity" % overflow
+		gear.text = heading + "\n" + "\n".join(items)
+		gear.accessibility_name = gear.text
+		gear.scroll_to_line(0)
 	for i in 3:
 		var id: String = plan.slots[i]
 		var role: String = ["Tank", "DPS", "Healer"][i]
@@ -317,6 +337,9 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 					detail = "Review   ·   " + m.name + " moves to reserve  ›"
 		if suggestion and suggestion.id == c.id:
 			detail = "Suggested   ·   Open " + c.role + " slot"
+		var stow: Dictionary = hero.get("class_previews", {}).get(c.id, {}).get("stow", {})
+		if stow:
+			detail = "Review gear   ·   %d to company bag  ›" % stow.names.size()
 		var armor: String = c.starter_armor
 		if c.get("armor_type") and c.armor_type != armor:
 			armor += " → " + c.armor_type

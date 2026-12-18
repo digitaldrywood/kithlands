@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Review gear before changing class
+
+At camp, [Brin’s class list](proofs/expedition-gear-sC8Zq5/1.webp) flagged three paths that remove his charm. The [Ember Mage review](proofs/expedition-gear-sC8Zq5/2.webp) named the charm, showed the resulting bag overflow and identified Rowan replacing Rook. [Cancel](proofs/expedition-gear-sC8Zq5/3.webp) kept Brin as tank with Rook and Mira. Verified in a hidden browser with an isolated save. Go tests covered solo and reserve transfers. Headless Godot checked the class picker, stale reviews, journal and notices.
+
 ## December 18 · Two keepsakes at Old Tor
 
 A [Vesper victory](proofs/expedition-vesper-ITZJmY/BbJqhG-step2.webp) with Vara tanking alongside Rook and Mira credited both companion chapters. After repositioning the isolated save to Old Tor, [Rook opened first](proofs/expedition-vesper-ITZJmY/DBgmUv-step2.webp) despite Vara being pinned. The corrected conversation [shows Vara first](proofs/expedition-vesper-ITZJmY/9mweD4-step3.webp) and retains companion names on completed topics. In one conversation, claimed [Vara’s Heron ring](proofs/expedition-vesper-ITZJmY/9mweD4-step5.webp), selected Rook, then claimed [Rook’s Oak apple](proofs/expedition-vesper-ITZJmY/9mweD4-step8.webp). Checked the saved inventory, both completion marks and 64 gold gained. Targeted tests passed including TestBossRoleConflict with a third ready turn-in, manual topic selection and a stale reward choice.

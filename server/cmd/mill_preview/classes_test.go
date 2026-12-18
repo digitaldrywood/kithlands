@@ -91,6 +91,48 @@ func TestFieldClassChoices(t *testing.T) {
 	}
 }
 
+func TestReserveGearReview(t *testing.T) {
+	f := fresh(t)
+	f.unlock("brin")
+	g := f.rollItem(f.classPiece(f.hero("brin"), "charm").ID, 0)
+	g.OwnerID = "brin"
+	f.Equipment = append(f.Equipment, g)
+	for _, card := range f.frame(false).Roster {
+		if card.ID != "brin" {
+			continue
+		}
+		for _, plan := range []classLineup{*card.JoinPreview, card.ClassPreviews[card.OpenClass]} {
+			if plan.Stow == nil || len(plan.Stow.Names) != 1 || plan.Stow.Names[0] != g.Name {
+				t.Fatal("missing reserve gear warning", plan)
+			}
+		}
+		pulse(f, fieldCommand{Action: "join-class:brin:" + card.OpenClass})
+		if bagOwner(f.Equipment[0]) != companyBag || f.Equipment[0].OwnerID != "" {
+			t.Fatal("reserve equipment did not reach company bag")
+		}
+		return
+	}
+	t.Fatal("reserve hero missing")
+}
+
+func TestClassGearReview(t *testing.T) {
+	f := fresh(t)
+	g := f.rollItem(f.classPiece(f.hero("alden"), "charm").ID, 0)
+	g.OwnerID, g.Equipped = "alden", true
+	f.Equipment = append(f.Equipment, g)
+	for f.freeSpaces(companyBag) > 0 {
+		f.Equipment = append(f.Equipment, f.rollItem(g.TemplateID, 0))
+	}
+	plan := f.frame(false).Roster[0].ClassPreviews["chain"]
+	if plan.Stow == nil || plan.Stow.Overflow != 1 || len(plan.Stow.Names) != 1 || plan.Stow.Names[0] != g.Name || f.Equipment[0] != g {
+		t.Fatal("missing solo gear warning or modified item", plan.Stow)
+	}
+	f.changeClass("alden:chain")
+	if f.Equipment[0].ID != g.ID || bagOwner(f.Equipment[0]) != companyBag || f.freeSpaces(companyBag) != -1 {
+		t.Fatal("actual stow differs from preview")
+	}
+}
+
 func TestClassPreview(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
@@ -98,10 +140,10 @@ func TestClassPreview(t *testing.T) {
 		leader  int
 		want    classLineup
 	}{
-		{"open", []string{"rook"}, 1, classLineup{[3]string{"", "alden", ""}, "alden"}},
-		{"replacement", []string{"rook", "mira", "brin"}, 1, classLineup{[3]string{"brin", "alden", "mira"}, "brin"}},
-		{"keep_lead", []string{"rook", "mira", "brin"}, 2, classLineup{[3]string{"brin", "alden", "mira"}, "mira"}},
-		{"new_member", []string{"brin"}, 0, classLineup{[3]string{"brin", "alden", ""}, "alden"}},
+		{"open", []string{"rook"}, 1, classLineup{Slots: [3]string{"", "alden", ""}, Leader: "alden"}},
+		{"replacement", []string{"rook", "mira", "brin"}, 1, classLineup{Slots: [3]string{"brin", "alden", "mira"}, Leader: "brin"}},
+		{"keep_lead", []string{"rook", "mira", "brin"}, 2, classLineup{Slots: [3]string{"brin", "alden", "mira"}, Leader: "mira"}},
+		{"new_member", []string{"brin"}, 0, classLineup{Slots: [3]string{"brin", "alden", ""}, Leader: "alden"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := fresh(t)

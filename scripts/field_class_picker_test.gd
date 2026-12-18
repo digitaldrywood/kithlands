@@ -176,8 +176,15 @@ func _run() -> void:
 	picker.refresh(hero, data)
 	assert(not picker.review.visible and commands.is_empty())
 	data.can_swap = true
+	hero.class_previews.barrier.stow = {"names": ["Keeper’s Ring", "Iron boots"], "overflow": 1}
 	picker.refresh(hero, data)
 	picker.buttons[1].pressed.emit()
+	assert(picker.gear.visible and "Keeper’s Ring" in picker.gear.text and "1 over capacity" in picker.gear.text)
+	hero.class_previews.barrier = {"slots": ["brin", "", "alden"], "leader": "brin"}
+	picker.refresh(hero, data)
+	assert(not picker.review.visible and commands.is_empty())
+	picker.buttons[1].pressed.emit()
+	assert(not picker.gear.visible)
 	picker.change.pressed.emit()
 	assert(commands.pop_back() == "class:alden:barrier" and not picker.body.visible)
 	_test_reserve_actions()
