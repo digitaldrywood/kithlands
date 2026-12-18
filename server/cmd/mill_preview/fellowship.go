@@ -43,6 +43,7 @@ type fellowshipRun struct {
 	Path, Stage            int
 	Paused, Retry, Pending bool
 	Seconds                float64
+	DeferDetour            bool  `json:",omitempty"`
 	Gather                 bool  `json:",omitempty"`
 	SecondFirst            bool  `json:",omitempty"`
 	Collected              uint8 `json:",omitempty"`
@@ -229,9 +230,9 @@ func (f *fieldSession) fellowReply(action string) {
 		}
 		f.meeting = questMeeting{}
 		delete(f.Marks, "track:"+fellowID(id, 0))
-		delete(f.Marks, "track:"+detourID(id))
 		f.FirstSteps = false
 		f.Fellows[id] = &fellowshipRun{Path: i, Gather: d.Fellow.Paths[i].Extra > 0, Guide: f.place(fellowID(id, 0)).point}
+		f.focusGuide(id)
 		f.Progress.Message = d.Fellow.Name + " • " + d.Fellow.Paths[i].Stops[0].Action
 		f.dirty = true
 	}
@@ -265,6 +266,10 @@ func (r *fellowshipRun) returnParcel(path fellowPath) {
 	}
 }
 
+func (f *fieldSession) focusGuide(id string) {
+	f.Fellows[id].DeferDetour = f.Marks["track:"+detourID(id)] > 0
+}
+
 func (f *fieldSession) switchFellow(action string) bool {
 	id := f.soloID()
 	r := f.Fellows[id]
@@ -283,7 +288,7 @@ func (f *fieldSession) switchFellow(action string) bool {
 		r.returnParcel(path)
 		f.Progress.Message = "Journey paused. Resume it from the journal."
 	} else {
-		delete(f.Marks, "track:"+detourID(id))
+		f.focusGuide(id)
 		f.Progress.Message = r.target(path).Action
 	}
 	f.dirty = true
@@ -344,7 +349,7 @@ func (f *fieldSession) trackSupply(id string) {
 	for i, source := range path.Stops[r.Stage].Sources {
 		if id == fellowID(f.soloID(), source.At) {
 			r.SecondFirst = i == 1
-			delete(f.Marks, "track:"+detourID(f.soloID()))
+			f.focusGuide(f.soloID())
 			f.HideObjective = false
 			f.Progress.Message = "Tracking " + source.Name
 			f.dirty = true
@@ -727,16 +732,13 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	if r.Stage > 0 {
 		desc = path.Stops[r.Stage-1].Note
 	}
-	frame.Story.Promise = ""
-	frame.Story.PathReward = ""
-	frame.Story.Offer = false
-	frame.Story.Level = v.Level
-	frame.Story.Name = v.Title
-	frame.Story.Description = path.Label + " · " + desc + " " + card.Cue + "."
 	checkpoint := r.checkpoint(v)
-	frame.Story.Objective = checkpoint.Recap
-	frame.Story.Action = "use:" + fellowID(d.ID, s.At)
-	frame.Story.Progress = checkpoint.Progress
+	frame.Story = storyCard{
+		ID: d.ID, Level: v.Level, Name: v.Title,
+		Description: path.Label + " · " + desc + " " + card.Cue + ".",
+		Objective:   checkpoint.Recap, Progress: checkpoint.Progress,
+		Action: "use:" + fellowID(d.ID, s.At), Label: "Track objective",
+	}
 	if r.Pending {
 		card.Ready = true
 		card.Cue = "Reward ready"

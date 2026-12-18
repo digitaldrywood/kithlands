@@ -404,8 +404,7 @@ func (f *fieldSession) storyAction(action string) bool {
 			return false
 		}
 		f.Fellows[hero].Paused = false
-		delete(f.Marks, "track:"+detourID(hero))
-		f.HideObjective = false
+		f.focusGuide(hero)
 		f.Progress.Message = row.Name + " · " + row.Objective
 		f.dirty = true
 		return true

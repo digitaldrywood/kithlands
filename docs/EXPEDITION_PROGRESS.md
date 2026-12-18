@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Pausing an escort
+
+The guide tracker now shows only the current route. Pausing restores the previous homeland pin and makes the origin decision available again. Starting a guide from camp respects hidden tracking. An explicit new pin takes precedence. TestGuideFocus checks the pledge and guardian stages in all nine homelands with save reloads. In headless Chrome, [Bren’s delivery](proofs/expedition-focus-mBVDLG1x/focus2.webp) was at 2/5. Pause quest [restored Kit’s wheat objective](proofs/expedition-focus-mBVDLG1x/focus4.webp). [The paused route](proofs/expedition-focus-mBVDLG1x/focus5.webp) explained when the delivery timer would restart. [Resume quest](proofs/expedition-focus-mBVDLG1x/focus6.webp) restored the parcel pickup at 2/5 without an unrelated pledge prompt.
+
 ## December 17 · Returning to a guide
 
 The [journal](proofs/expedition-guides-Vs6o8MDx/guide2.webp) keeps unfinished solo guide quests visible after recruitment. Resume solo opens the hero’s story from camp or an inn. A completed chapter starts a replay and keeps its recruitment credit. In headless Chrome a paused five-step quest [resumed at the hand-in](proofs/expedition-guides-Vs6o8MDx/guide3.webp). [Lockhand Bren](proofs/expedition-guides-Vs6o8MDx/guide10.webp) paid [8 XP, 12 gold and three flax](proofs/expedition-guides-Vs6o8MDx/guide11.webp). The test driver timed out waiting for gameplay updates while the adventures screen was open. A new browser session loaded the resulting save, showed [the completed guide route and 12 gold](proofs/expedition-guides-Vs6o8MDx/camp1.webp) and [restored the three heroes at camp](proofs/expedition-guides-Vs6o8MDx/camp2.webp). TestFellowshipJournalReturn checks all nine homelands including rejected travel away from camp, stale commands and duplicate claims. The full campaign audit remains open.

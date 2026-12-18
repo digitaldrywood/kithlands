@@ -8,6 +8,58 @@ import (
 	"testing"
 )
 
+func TestGuideFocus(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			key := detourID(d.ID)
+			f.questItem(key, 1)
+			f.journalAction("pin:" + key)
+			f.journalAction("tracking:off")
+			f.Fellows = map[string]*fellowshipRun{d.ID: {Paused: true, Guide: d.Fellow.home}}
+			for _, step := range []int{fieldwork, sentinel} {
+				f.Chapters[d.ID] = step
+				if !f.storyAction("story:leave") || !f.storyAction("story:guide:"+d.ID) {
+					t.Fatal("guide journey refused")
+				}
+				checkGuide := func() {
+					t.Helper()
+					v := f.frame(false)
+					if v.Guidance != "@story" || !v.HideObjective || v.Story.ChoiceSite != "" || v.Story.ChoiceName != "" || v.Story.Instructor != "" || v.Story.Name != d.Fellow.Title || v.Story.ContractBonus != "" {
+						t.Fatal("mixed objectives", v.Story, v.Guidance, v.HideObjective)
+					}
+				}
+				checkGuide()
+				file := filepath.Join(t.TempDir(), "focused.json")
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				loaded, err := testGame(t).newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f = loaded
+				checkGuide()
+				paused := pulse(f, fieldCommand{Action: "story:pause"})
+				if paused.Guidance != key || paused.Pinned != key || paused.Story.ChoiceSite != d.stepID(step-1) || paused.Story.ChoiceName == "" || f.Chapters[d.ID] != step {
+					t.Fatal("lost chapter or pin", paused.Story, paused.Pinned, paused.Guidance)
+				}
+			}
+			f.storyAction("story:resume")
+			f.journalAction("pin:" + key)
+			if v := f.frame(false); v.Guidance != key || v.HideObjective {
+				t.Fatal("manual pin ignored")
+			}
+			f.journalAction("pin:auto")
+			f.storyAction("story:pause")
+			if f.frame(false).Pinned == key {
+				t.Fatal("cleared pin returned")
+			}
+		})
+	}
+}
+
 func TestFellowshipJournalReturn(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

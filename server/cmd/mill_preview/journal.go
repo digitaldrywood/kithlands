@@ -135,7 +135,8 @@ func (f *fieldSession) journalView() fieldJournal {
 	}
 	if name := f.errandID(); name != "" {
 		key := detourID(name)
-		if f.Marks["track:"+key] > 0 && !f.done(key) {
+		run, _ := f.activeFellow()
+		if f.Marks["track:"+key] > 0 && !f.done(key) && (run == nil || !run.DeferDetour) {
 			view.Pinned = key
 		}
 	}
@@ -338,6 +339,9 @@ func (f *fieldSession) journalAction(action string) bool {
 	}
 	if name := f.errandID(); name != "" {
 		key := detourID(name)
+		if run, _ := f.activeFellow(); run != nil {
+			run.DeferDetour = false
+		}
 		guide := f.guideOffer()
 		if id != "" && (id == key || id == guide || id == hunt) {
 			if f.Marks == nil {

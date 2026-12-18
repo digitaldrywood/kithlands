@@ -818,6 +818,9 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 			f.questItem(key, 1)
 			delete(f.Marks, "track:"+fellowID(d.ID, 0))
 			delete(f.Marks, "track:"+rarePrefix+d.ID)
+			if run, _ := f.activeFellow(); run != nil {
+				run.DeferDetour = false
+			}
 			f.Marks["track:"+key] = 1
 		}
 		if p.Mode == "ferry" && p.Bakery == nil {
