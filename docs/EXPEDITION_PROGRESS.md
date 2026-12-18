@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The watch ledger
+
+[Journal → Done](proofs/expedition-handoff-sBu5Oz/history.webp) shows Tor’s conclusion followed by the three discoveries, newest first. A headless Chrome check used a staged save. TestWatchChestSeals now reads the completed journal frame after reload on both routes, checks the order and verifies the conclusion survives on older saves without seal marks.
+
 ## December 18 · Helping a fallen companion
 
 From within 2.5 m and with a clear line to the ally, use the portrait or its F key to help for four seconds. The hero returns at one quarter health rounded up. Movement, control changes and combat interrupt the attempt. The channel is transient. A full wipe still requires graveyard recovery. Targeted party, recovery, graveyard, movement, gathering, rest, defeat, recall and handoff tests passed, as did make balance-sim and the headless Godot Web export.

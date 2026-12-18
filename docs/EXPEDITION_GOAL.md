@@ -259,6 +259,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Mark the council speaker when all pledge evidence is ready.](EXPEDITION_PROGRESS.md#december-18--reporting-the-evidence)
 - [x] [Keep late pledge previews consistent with Ninth Lock dispatches.](EXPEDITION_PROGRESS.md#december-18--crews-already-underway)
 - [x] [Show practice earned from pledges and what a second chance pays.](EXPEDITION_PROGRESS.md#december-18--practice-earned-from-a-pledge)
+- [x] [Keep Tor’s clues in the completed journal after reload.](EXPEDITION_PROGRESS.md#december-18--the-watch-ledger)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

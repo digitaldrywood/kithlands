@@ -708,10 +708,10 @@ func (f *fieldSession) sealStory(q questDef) questDef {
 			}
 		}
 	}
+	if f.done(q.ID) && q.Coda != "" {
+		notes = append([]string{q.Coda}, notes...)
+	}
 	if len(notes) > 0 {
-		if f.done(q.ID) {
-			notes = append([]string{q.Coda}, notes...)
-		}
 		q.Description = strings.Join(notes, "\n")
 	}
 	return q
@@ -1080,7 +1080,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 			row.Description = name + " • " + row.Description
 		}
-		if row.Done && q.Coda != "" {
+		if row.Done && q.Coda != "" && len(q.Seals) == 0 {
 			row.Description = q.Coda
 		}
 		if q.Quality > 0 {

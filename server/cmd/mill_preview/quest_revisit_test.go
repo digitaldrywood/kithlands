@@ -53,11 +53,28 @@ func TestWatchChestSeals(t *testing.T) {
 				t.Fatal("watch reward")
 			}
 			f = reloadOrders(t, f)
-			notes := f.questDirections(q).Description
-			for _, id := range route {
-				if !strings.Contains(notes, q.Seals[id].Finding) || !strings.Contains(notes, q.Coda) {
-					t.Fatal("missing history", notes)
+			history := func() string {
+				for _, row := range f.frame(false).Quests {
+					if row.ID == q.ID && row.Done {
+						return row.Description
+					}
 				}
+				t.Fatal("missing completed watch quest")
+				return ""
+			}
+			want := q.Coda
+			for i := len(route) - 1; i >= 0; i-- {
+				id := route[i]
+				want += "\n" + f.place(id).Name + " • " + q.Seals[id].Finding
+			}
+			if got := history(); got != want {
+				t.Fatal("missing or misplaced seal", got)
+			}
+			for _, id := range route {
+				delete(f.Marks, "seal:"+id)
+			}
+			if got := history(); got != q.Coda {
+				t.Fatal("legacy completion lost its conclusion", got)
 			}
 		})
 	}
