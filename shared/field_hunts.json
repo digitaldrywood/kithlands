@@ -52,40 +52,40 @@
   "homelands":{
     "alden":{"name":"Miller’s Ghost","kind":"bat","livery":"b1dce7","claim":"hush","level":5,"health":410,"power":2,"trail":"East watchtower. Its cry slows the back rank.","effect":{"farthest":true,"delay":0.7},
       "phases":[
-        {"name":"Sackcloth hush","threshold":100,"radius":2.3,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
-        {"name":"Rafter screech","threshold":45,"radius":3.4,"windup":2.15,"interval":1.65,"frequency":2,"power":4}]},
+        {"name":"Sackcloth hush","threshold":100,"radius":2.3,"windup":2.25,"interval":1.98,"frequency":3,"power":2,"impact":2},
+        {"name":"Rafter screech","threshold":45,"radius":3.4,"windup":2.15,"interval":1.42,"frequency":2,"power":4,"impact":4}]},
     "rook":{"name":"Glassjaw","kind":"goblin","livery":"ff9e42","claim":"meltstone","level":5,"health":416,"power":2,"trail":"Southeast mother tree. Quench the mana drain with Guard.","effect":{"mana":19},
       "phases":[
-        {"name":"Glass rain","threshold":100,"radius":3.6,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
-        {"name":"Ash furnace","threshold":50,"radius":2.1,"windup":1.7,"interval":1.65,"frequency":2,"power":4}]},
+        {"name":"Glass rain","threshold":100,"radius":3.6,"windup":2.25,"interval":1.98,"frequency":2,"power":2,"impact":2},
+        {"name":"Ash furnace","threshold":50,"radius":2.1,"windup":1.7,"interval":1.42,"frequency":2,"power":4,"impact":4}]},
     "mira":{"name":"Graftblight","kind":"slime","livery":"dd8db1","claim":"brine_fang","level":5,"health":422,"power":2,"trail":"North garden. Dodge its roots to stop it healing.","effect":{"leech":2},
       "phases":[
-        {"name":"Graft snare","threshold":100,"radius":2.4,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
-        {"name":"Borrowed bloom","threshold":55,"radius":3.2,"windup":2.15,"interval":1.65,"frequency":2,"power":4}]},
+        {"name":"Graft snare","threshold":100,"radius":2.4,"windup":2.25,"interval":1.98,"frequency":3,"power":2,"impact":2},
+        {"name":"Borrowed bloom","threshold":55,"radius":3.2,"windup":2.15,"interval":1.42,"frequency":2,"power":4,"impact":2}]},
     "brin":{"name":"Chainbreaker","kind":"wolf","livery":"dca960","claim":"suncoin","level":5,"health":428,"power":2,"trail":"Northeast rescue post. Its howl slows nearby attackers.","effect":{"delay":1.1},
       "phases":[
-        {"name":"Sheared link","threshold":100,"radius":2.7,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
-        {"name":"Hoist collapse","threshold":60,"radius":3.7,"windup":2.15,"interval":1.65,"frequency":2,"power":4}]},
+        {"name":"Sheared link","threshold":100,"radius":2.7,"windup":1.65,"interval":1.8,"frequency":3,"power":2,"impact":1},
+        {"name":"Hoist collapse","threshold":48,"radius":3.7,"windup":1.75,"interval":1.42,"frequency":2,"power":4,"impact":3}]},
     "kest":{"name":"The Egg Taker","kind":"goblin","livery":"ecbb83","claim":"brine_fang","level":5,"health":434,"power":2,"trail":"Northeast eyrie. It steals mana from the farthest hero.","effect":{"farthest":true,"mana":15},
       "phases":[
         {"name":"Slingstone","threshold":100,"radius":2.1,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
         {"name":"Feather storm","threshold":45,"radius":2.9,"windup":1.7,"interval":1.65,"frequency":2,"power":4}]},
     "fenn":{"name":"Pearlbreaker","kind":"bat","livery":"b7f6f5","claim":"ice_crown","level":5,"health":440,"power":2,"trail":"Eastern infirmary. Its far claw steals life. Spread out.","effect":{"farthest":true,"leech":1},
       "phases":[
-        {"name":"Pearl lance","threshold":100,"radius":2.3,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
-        {"name":"Foam crown","threshold":50,"radius":3.7,"windup":2.15,"interval":1.65,"frequency":2,"power":4}]},
+        {"name":"Pearl lance","threshold":100,"radius":2.3,"windup":2.25,"interval":1.98,"frequency":3,"power":2,"impact":2},
+        {"name":"Foam crown","threshold":50,"radius":3.7,"windup":2.15,"interval":1.65,"frequency":2,"power":4,"impact":3}]},
     "vara":{"name":"The Sealed Witness","kind":"wolf","livery":"bad2fb","claim":"ice_crown","level":5,"health":446,"power":2,"trail":"Southwest thaw site. Dodge the frost or lose speed and mana.","effect":{"mana":10,"delay":0.6},
       "phases":[
-        {"name":"Stay of sentence","threshold":100,"radius":3.2,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
-        {"name":"Winter verdict","threshold":55,"radius":2.4,"windup":1.7,"interval":1.65,"frequency":2,"power":4}]},
+        {"name":"Stay of sentence","threshold":100,"radius":3.2,"windup":2.25,"interval":1.98,"frequency":3,"power":2,"impact":2},
+        {"name":"Winter verdict","threshold":55,"radius":2.4,"windup":1.7,"interval":1.42,"frequency":2,"power":4,"impact":4}]},
     "oren":{"name":"Bog Lantern","kind":"slime","livery":"d7e550","claim":"hush","level":5,"health":452,"power":2,"trail":"Northeast moon reeds. The light steals mana and heals itself.","effect":{"mana":8,"leech":1},
       "phases":[
-        {"name":"Luring glow","threshold":100,"radius":2.5,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
-        {"name":"Hunger light","threshold":60,"radius":3.4,"windup":2.15,"interval":1.65,"frequency":2,"power":4}]},
+        {"name":"Luring glow","threshold":100,"radius":2.5,"windup":2.25,"interval":1.98,"frequency":2,"power":2,"impact":2},
+        {"name":"Hunger light","threshold":60,"radius":3.4,"windup":2.15,"interval":1.42,"frequency":2,"power":4,"impact":4}]},
     "sol":{"name":"The False Oath","kind":"goblin","livery":"efb57f","claim":"suncoin","level":5,"health":458,"power":2,"trail":"Northern vow site. Its brand delays distant heroes and drains mana.","effect":{"farthest":true,"mana":9,"delay":0.45},
       "phases":[
-        {"name":"False dawn","threshold":100,"radius":2.4,"windup":2.25,"interval":1.98,"frequency":3,"power":2},
-        {"name":"Oathfire","threshold":45,"radius":3.1,"windup":2.15,"interval":1.65,"frequency":2,"power":4}]}
+        {"name":"False dawn","threshold":100,"radius":2.4,"windup":2.25,"interval":1.98,"frequency":3,"power":2,"impact":2},
+        {"name":"Oathfire","threshold":45,"radius":3.1,"windup":2.15,"interval":1.42,"frequency":2,"power":4,"impact":4}]}
   },
   "lure":{"station":"alchemy","level":2,"profession":"Alchemy","needs":{"bell_ash":1,"sage":1}},
   "relics":[

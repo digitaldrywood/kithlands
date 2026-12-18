@@ -17,6 +17,7 @@ type campaign struct {
 	approaches                                int
 	techniqueHits                             map[string]int
 	onlySkill                                 string
+	ignoreCounters                            bool
 	counters                                  int
 	tankHits, tankHeals, tankBasics           int
 	aidCasts                                  int
@@ -250,7 +251,7 @@ func (c *campaign) fight() {
 			continue
 		}
 		if slot == 4 || slot == 1 {
-			if !heavy {
+			if !heavy || c.ignoreCounters {
 				continue
 			}
 			// Keep spending mana on damage and emergency heals. Only

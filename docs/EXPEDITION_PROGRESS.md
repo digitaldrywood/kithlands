@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Countering homeland rares
+
+Eight optional level-five hunts now deal more damage when a marked strike connects. Glassjaw and Bog Lantern repeat their first special more often. Chainbreaker opens with a shorter warning and changes attacks at 48% health. The Egg Taker already took the exposed level-six party down to 6% and keeps its original attacks. Ordinary enemies, hero stats, XP and hunt levels are unchanged.
+
+Run `cd server && KITHLANDS_HUNT_MATRIX=1 go test -p 1 ./cmd/mill_preview -run '^Test(RareHuntPressure|TravelForRareHunts|HomelandQuarries)$' -v -count=1`. The matrix starts at camp with the required ingredients and a three-person company, makes the lure, travels, fights and retrieves the trophy. It compares the same lineup with timely counters, slower decisions and no manual Daze or Bulwark. The 54 runs at levels five and six had no fallen heroes. Median lowest individual health along the route was 78%, 77.5% and 22.5% respectively. The 15 percentage point minimum improvement is a regression threshold for this scripted party. Other lineups and human reaction times still need review.
+
+An isolated browser run started near Chainbreaker with Brin, Rook and Mira at level five. The party used Daze, [guarded the second phase](proofs/expedition-chain-b9969lHg/step4.webp), faced [Hoist collapse](proofs/expedition-chain-b9969lHg/step5.webp) and [left the trophy on the body](proofs/expedition-chain-b9969lHg/step8.webp). Shared data validation and the general balance simulator passed.
+
 ## December 17 · Returning for a trophy
 
 Paid hunts and uncollected trophies appear in [Journal → Active](proofs/expedition-quarry-glrEFgNv/step1.webp) outside their homeland. At camp or an inn, Travel & track returns the party to the gate and pins the selected hunt or errand. View homeland still opens the roster. [The arrival](proofs/expedition-quarry-glrEFgNv/step2.webp) identifies the missing trophy. [The map](proofs/expedition-quarry-glrEFgNv/step3.webp) gives a bearing without revealing unexplored ground.

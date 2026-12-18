@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -281,45 +282,71 @@ func TestHomelandQuarries(t *testing.T) {
 func TestTravelForRareHunts(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
-			f := contractParty(t, d.ID)
-			h := f.economy.Hunts.Homelands[d.ID]
-			f.give(f.economy.Hunts.Ash.ID, 1)
-			f.give(d.Technique.Output, 1)
-			c := campaign{t: t, f: f, low: 100}
-			c.turn("story:visit:" + d.ID)
-			c.visit("bench_" + d.ID)
-			c.turn("make:call_" + h.ID)
-			if f.Hunting[h.ID] == 0 {
-				c.fail("missing quarry")
-			}
-			issued := false
-			for range 180 {
-				if f.Hunting[h.ID] == 0 {
-					break
-				}
-				if f.Visiting == "" {
-					c.fail("wiped")
-				}
-				if c.v.Combat {
-					issued = false
-					c.fight()
-				} else if !issued {
-					if c.v.Story.Action != "use:"+d.stepID(councilVisit) {
-						c.fail("wrong landmark")
-					}
-					c.tick(c.v.Story.Action)
-					issued = true
-				} else {
-					c.turn("")
-				}
-			}
-			c.collectTrophy(h.Claim)
-			if f.Hunting[h.ID] != 0 || f.count(h.Claim) != 1 || !slices.ContainsFunc(c.v.Enemies, func(e fieldEnemy) bool { return e.ID == h.ID && e.HP == 0 }) {
-				c.fail("missing trophy or death state")
-			}
-			t.Logf("%s: %.1fs, %d encounters, %d downs, lowest %d%%", h.Name, f.Elapsed, c.encounters, c.downs, c.low)
+			runRareHunt(t, d, 6, "counter")
 		})
 	}
+}
+
+func TestRareHuntPressure(t *testing.T) {
+	if os.Getenv("KITHLANDS_HUNT_MATRIX") != "1" {
+		t.Skip("set KITHLANDS_HUNT_MATRIX=1 to compare hunt tactics")
+	}
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			for _, level := range []int{5, 6} {
+				protected := runRareHunt(t, d, level, "counter")
+				slow := runRareHunt(t, d, level, "slow")
+				exposed := runRareHunt(t, d, level, "exposed")
+				if protected.counters == 0 || protected.downs > 0 || slow.wipes > 0 || exposed.counters != 0 || protected.low-exposed.low < 15 {
+					t.Errorf("level %d lowest health with counters %d%%, slower decisions %d%%, exposed %d%%", level, protected.low, slow.low, exposed.low)
+				}
+			}
+		})
+	}
+}
+
+func runRareHunt(t *testing.T, d storyDef, level int, mode string) campaign {
+	t.Helper()
+	f := contractParty(t, d.ID)
+	h := f.economy.Hunts.Homelands[d.ID]
+	f.Progress.XP = f.rules.Levels[level-1]
+	f.rest(&f.Progress)
+	f.give(f.economy.Hunts.Ash.ID, 1)
+	f.give(d.Technique.Output, 1)
+	c := campaign{t: t, f: f, low: 100, ignoreCounters: mode == "exposed", relaxedParty: mode == "slow"}
+	c.turn("story:visit:" + d.ID)
+	c.visit("bench_" + d.ID)
+	c.turn("make:call_" + h.ID)
+	if f.Hunting[h.ID] == 0 {
+		c.fail("missing quarry")
+	}
+	issued := false
+	for range 180 {
+		if f.Hunting[h.ID] == 0 {
+			break
+		}
+		if f.Visiting == "" {
+			c.fail("wiped")
+		}
+		if c.v.Combat {
+			issued = false
+			c.fight()
+		} else if !issued {
+			if c.v.Story.Action != "use:"+d.stepID(councilVisit) {
+				c.fail("wrong landmark")
+			}
+			c.tick(c.v.Story.Action)
+			issued = true
+		} else {
+			c.turn("")
+		}
+	}
+	c.collectTrophy(h.Claim)
+	if f.Hunting[h.ID] != 0 || f.count(h.Claim) != 1 || !slices.ContainsFunc(c.v.Enemies, func(e fieldEnemy) bool { return e.ID == h.ID && e.HP == 0 }) {
+		c.fail("missing trophy or death state")
+	}
+	t.Logf("%s level %d %s: %.1fs, %d encounters, %d counters, %d downs, lowest %d%%", d.ID, level, mode, f.Elapsed, c.encounters, c.counters, c.downs, c.low)
+	return c
 }
 
 func (c *campaign) collectTrophy(claim string) {
