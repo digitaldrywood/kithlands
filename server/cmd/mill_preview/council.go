@@ -187,10 +187,16 @@ func (f *fieldSession) reply(action string) {
 			f.Marks = map[string]int{}
 		}
 		f.Marks["opening:"+c.HeroID] = route
-		if run, _ := f.activeFellow(); run == nil {
+		run, _ := f.activeFellow()
+		if run == nil {
 			f.focusOpening(c.HeroID)
 		}
 		f.finishChapter(f.story(c.HeroID), 0, false)
+		confirmation := c.Quest
+		if run == nil && !f.HideObjective {
+			confirmation = f.currentStoryCard().Objective
+		}
+		f.Progress.Message = "Quest accepted • " + confirmation
 		return
 	}
 	if f.meeting.landing {

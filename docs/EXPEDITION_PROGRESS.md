@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · First hunt confirmation
+
+Elin’s [offer](proofs/expedition-first-CJSMxR/step2.webp) and [acceptance](proofs/expedition-first-CJSMxR/step3.webp) now both name the Sluice Bat. The journal retains the story text. The confirmation uses the patrol return timer when needed and only names the quest if objectives are hidden or a guide is active. Verified TestStarterInspection, TestEarlyStoryPatrol, TestVeteranOpeningReward, TestJournalOpening and TestOpeningPriority. Inspected the keyboard flow in headless Chrome with a fresh Alden save. Native and tablet views remain unchecked.
+
 ## December 18 · Guide decisions at camp
 
 In the [camp journal](proofs/expedition-guide-iegBMF/camp.webp), Grain or Iron records Lockhand Bren, the saved grain, the public granary, original payment and the named contract that grants extra flax. TestGuideArchive checked all 18 branches during the story, after leaving and reloading without recent receipts, and during another hero’s story. Guide, fellowship, visit claim, story checkpoint and journal tests passed. Chrome inspected for Alden, with native and tablet checks open.

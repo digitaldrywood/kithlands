@@ -127,6 +127,9 @@ func TestEarlyStoryPatrol(t *testing.T) {
 				if f.Chapters[story.ID] != step || e.Respawn != wait || e.LootID != loot || f.Progress.XP != xp || v.Story.Action != "use:"+id {
 					t.Fatal("wrong pending patrol", id, e.Respawn, v.Story)
 				}
+				if step == 1 && f.Progress.Message != "Quest accepted • "+v.Story.Objective {
+					t.Fatal("missing patrol wait on acceptance", f.Progress.Message)
+				}
 				if !strings.Contains(v.Story.Objective, e.Name+" returns in ") || !strings.Contains(v.Story.Description, story.Steps[step][1]) {
 					t.Fatal("missing patrol countdown", e.Name, v.Story)
 				}

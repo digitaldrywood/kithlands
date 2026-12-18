@@ -17,6 +17,11 @@ func TestVeteranOpeningReward(t *testing.T) {
 		if f.activeLevel() != 1 || card == nil || card.Errand == nil || card.Errand.XP != 2 {
 			t.Fatal("expected company reward for a new recruit", f.activeLevel(), card)
 		}
+		f.HideObjective = true
+		f.reply("reply:opening:" + d.ID)
+		if f.Progress.Message != "Quest accepted • "+d.Name {
+			t.Fatal("hidden objective should confirm only the quest name", f.Progress.Message)
+		}
 		return
 	}
 	t.Fatal("missing recruit with an opening conversation")
@@ -60,6 +65,9 @@ func TestStarterInspection(t *testing.T) {
 			}
 			f.reply("reply:opening:" + story.ID)
 			f.reply("reply:opening:" + story.ID)
+			if f.Progress.Message != "Quest accepted • "+card.Question || card.Question != f.currentStoryCard().Objective {
+				t.Fatal("opening confirmation does not match the hunt", f.Progress.Message, card.Question)
+			}
 			if f.Chapters[story.ID] != 1 || f.questHosts()[first] != "" {
 				t.Fatal("opening did not advance exactly once")
 			}
