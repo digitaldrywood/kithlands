@@ -114,6 +114,30 @@ static func clearances(camera: Camera3D, party: Array, actors: Dictionary) -> Ar
 	return areas
 
 
+static func enemy_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2]) -> void:
+	tag.offset = Vector2.ZERO
+	var bounds := caption_bounds(camera, tag)
+	var screen := camera.get_viewport().get_visible_rect().grow(-3.)
+	var row := bounds.size.y + 2.
+	var scale := tag.pixel_size * tag.global_basis.y.length()
+	if not bounds.has_area() or scale <= 0.:
+		tag.hide()
+		return
+	for index in 4:
+		if not screen.encloses(bounds):
+			break
+		if _clear(bounds, areas):
+			if index:
+				var at := tag.global_position
+				var pixels := camera.unproject_position(at).distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
+				tag.offset.y = row * index / maxf(.001, pixels * scale)
+			tag.show()
+			areas.append(bounds)
+			return
+		bounds.position.y -= row
+	tag.hide()
+
+
 static func _clear(bounds: Rect2, areas: Array[Rect2]) -> bool:
 	for area in areas:
 		if area.intersects(bounds):

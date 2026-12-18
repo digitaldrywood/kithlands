@@ -286,6 +286,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Prepare a discovered carving and use its lesson to stun Vesper](EXPEDITION_PROGRESS.md#december-18--lessons-from-the-carvings)
 - [x] [Track an unread carving without replacing the prepared lesson or starting travel](EXPEDITION_PROGRESS.md#december-18--finding-missed-carvings)
 - [x] [Prioritize a lethal cast over an earlier survivable hit when the tank has one interrupt](EXPEDITION_PROGRESS.md#december-18--interrupting-a-lethal-cast)
+- [x] [Separate overlapping enemy names while keeping the target marker and cast warnings readable](EXPEDITION_PROGRESS.md#december-18--crowded-enemy-names)
 - [x] [Apply threat to follow-up damage and honor companion limits when choosing extra targets](EXPEDITION_PROGRESS.md#december-18--threat-from-follow-up-attacks)
 - [x] [Flag the next lethal marked strike on the party frame until healing or movement changes the risk](EXPEDITION_PROGRESS.md#december-18--lethal-impact-warnings)
 - [x] [Prevent a lethal marked hit with a companion’s basic heal while Mend is unavailable](EXPEDITION_PROGRESS.md#december-18--basic-heal-rescue)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Crowded enemy names
+
+Repeated the [crowded mill encounter](proofs/expedition-threat-Y6e74q/1.webp) on the same test map. The [Moss Jelly and Mill Bat names](proofs/expedition-labels-AeGBgG/1.webp) occupy separate rows before the hit and [after selecting the wolf](proofs/expedition-labels-AeGBgG/3.webp). Ordinary names can move up three rows, then hide if there is no room. The headless Godot sign test overlaps five labels and checks the projected bounds and recovery after the obstruction clears. Journal and resume checks passed.
+
 ## December 18 · Threat from follow-up attacks
 
 TestWildfireThreat originally showed 12 damage and zero threat on a target the tank had never hit. Follow-ups now use the same threat modifiers as other attacks without adding weapon damage a second time. Custom profiles can skip unsafe targets. The boss profile still applies when the first hit defeats the boss. TestFollowUpLimit checks 80% versus 81% and preserves the combo window when held. Targeted Go tests for techniques, roles, chains, healing, threat, links and Vesper deadlines passed with make balance-sim. In a staged browser encounter with extended patrol routes and a four-second cast, [Rook targeted the Mill Bat](proofs/expedition-threat-Y6e74q/1.webp). [Cinder rain hit twice](proofs/expedition-threat-Y6e74q/2.webp). The browser responses showed reedling 66 to 54 and watch 134 to 122. The unclaimed wolf stayed at 88 and the high-threat bat at 57. Overlapping enemy labels remain a readability issue in dense groups.

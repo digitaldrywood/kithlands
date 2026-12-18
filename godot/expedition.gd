@@ -36,6 +36,7 @@ var actors: Dictionary = {}
 var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
 var enemy_names: Array[Label3D] = []
+var enemy_warnings: Array[Label3D] = []
 var sign_index := Sign.Index.new()
 var sites: Dictionary = {}
 var world: Dictionary = {}
@@ -1066,6 +1067,7 @@ func receive(data: Dictionary) -> void:
 		elif int(id) >= data.party.size():
 			_retire(id)
 	enemy_names.clear()
+	enemy_warnings.clear()
 	for group in [data.party, nearby.values()]:
 		for entity in group:
 			var hostile: bool = entity.has("kind")
@@ -1116,8 +1118,12 @@ func receive(data: Dictionary) -> void:
 			if hostile and selected and hud.visible:
 				# The target card already carries the name, health and spell timer.
 				actors[entity.id].badge.hide()
-			elif hostile and entity.cast.is_empty() and actors[entity.id].badge.is_visible_in_tree():
-				enemy_names.append(actors[entity.id].badge)
+			elif hostile and actors[entity.id].badge.is_visible_in_tree():
+				if entity.cast.is_empty():
+					enemy_names.append(actors[entity.id].badge)
+				else:
+					actors[entity.id].badge.offset = Vector2.ZERO
+					enemy_warnings.append(actors[entity.id].badge)
 	_refresh_loot(data)
 	var errand: Dictionary = data.get("detour") if data.get("detour") else {}
 	for i in data.party.size():
@@ -1920,9 +1926,16 @@ func _follow_party(dt: float) -> void:
 		var panel := Rect2(Vector2.ZERO, hud.journal_button.get_rect().end)
 		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
 		panel.size *= hud.sheet.scale
+		var reserved: Array[Rect2] = [panel]
+		var marker := preload("res://field_reticle.gd").marker_rect(self)
+		if marker.has_area():
+			reserved.append(marker)
+		for warning in enemy_warnings:
+			if is_instance_valid(warning):
+				reserved.append(Sign.caption_bounds(camera, warning))
 		for tag in enemy_names:
 			if is_instance_valid(tag):
-				tag.visible = not panel.intersects(Sign.caption_bounds(camera, tag))
+				Sign.enemy_caption(camera, tag, reserved)
 	if booted:
 		climate.camera_depth(camera.position.distance_to(focus), camera.far)
 	# Reuse the portrait light for diffuse reef and lava bounce. Keep

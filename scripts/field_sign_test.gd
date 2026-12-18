@@ -97,6 +97,24 @@ func _run() -> void:
 	offer.speaker = "Elin"
 	marker.present(camera, opening, "", false, [], Rect2(), offer)
 	assert(marker.text == "Talk to Elin")
+	var enemy_area: Array[Rect2] = []
+	for index in 5:
+		var name_tag := Label3D.new()
+		root.add_child(name_tag)
+		name_tag.position = Vector3(0., 1.5, 0.)
+		name_tag.font_size = 33
+		name_tag.pixel_size = .006
+		name_tag.text = "Mill Bat"
+		Sign.enemy_caption(camera, name_tag, enemy_area)
+		assert(name_tag.visible == (index < 4))
+		if name_tag.visible:
+			var actual := Sign.caption_bounds(camera, name_tag)
+			assert(actual.is_equal_approx(enemy_area[index]))
+			for previous in index:
+				assert(not actual.intersects(enemy_area[previous]))
+		Sign.enemy_caption(camera, name_tag, [])
+		assert(name_tag.visible and name_tag.offset.is_zero_approx())
+		name_tag.queue_free()
 	var instructor := Label3D.new()
 	root.add_child(instructor)
 	instructor.font_size = 32
