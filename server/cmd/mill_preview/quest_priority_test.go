@@ -6,6 +6,43 @@ import (
 	"testing"
 )
 
+func TestPatrolLiveAlternative(t *testing.T) {
+	for _, reverse := range []bool{false, true} {
+		f := fresh(t)
+		q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == "mine" })]
+		f.questItem("done:"+q.After, 1)
+		f.questItem("accepted:"+q.ID, 1)
+		f.awardXP(f.rules.Levels[3])
+		a, b := f.place(q.To), f.place(q.Alternate)
+		local, other := f.foe(q.Patrols[0]), f.foe(q.Patrols[1])
+		if reverse {
+			a, b = b, a
+			local, other = other, local
+		}
+		f.warp(a.point)
+		f.hit(local, 0, local.HP+100, "attack")
+		if got := f.patrolDestination(q); got.ID != b.ID || f.anchor() != a.point {
+			t.Fatal("expected directions to live camp without travel", got.ID, b.ID, f.anchor(), local.Respawn)
+		}
+		if !reverse {
+			f.Progress.XP = f.rules.Levels[2]
+			if f.activeLevel() != 3 || f.patrolDestination(q).ID != a.ID {
+				t.Fatal("sent a level three hero to Quarry road")
+			}
+			f.Progress.XP = f.rules.Levels[3]
+		}
+		other.Returning = true
+		if f.patrolDestination(q).ID != a.ID {
+			t.Fatal("directed to unavailable patrol")
+		}
+		other.Returning = false
+		local.Respawn = 1
+		if f.patrolDestination(q).ID != a.ID || !strings.Contains(f.patrolHint(q, a), "returns in 1s") {
+			t.Fatal("ignored imminent reinforcement")
+		}
+	}
+}
+
 func TestPatrolLevelDirections(t *testing.T) {
 	f := fresh(t)
 	count := 0

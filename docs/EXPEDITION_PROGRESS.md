@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · A live patrol on the ore road
+
+[The missing shift](proofs/expedition-live-patrol-4YdS51/journal.webp) points from Quarry road to Slate pass during a staged respawn. The tracker checks the other camp’s fixed level, remaining quota, available enemy, clear path and estimated travel time against the local respawn. No movement command or save change is required. TestPatrolLiveAlternative covers both directions, a lower-level hero, an unavailable patrol and a guard about to return. Passed make validate-data, make balance-sim and focused patrol, watch, quest host, smith, solo road and jelly tests.
+
 ## December 18 · Three letters from the Vale
 
 Turn in The night watch to read [three appeals](proofs/expedition-letters-4FGgiT/letters.webp) beside their levels, contacts and patrol warnings. Choosing Tess tracked her location without walking or accepting the quest. In Journal → Done → The night watch, scroll down to read [Tess’s reply](proofs/expedition-letters-4FGgiT/reply.webp) in a separate browser run with her completion staged. TestWatchLetters checks all three messages across out-of-order completions and reload. Passed make validate-data, make balance-sim and the focused watch, patrol, quest host, solo road, smith and jelly tests.

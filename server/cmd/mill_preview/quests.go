@@ -498,8 +498,17 @@ func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 	if levels[1] <= level && level < levels[0] {
 		return b
 	}
-	if b.dist(f.anchor()) < a.dist(f.anchor()) {
-		return b
+	near, far := 0, 1
+	at := f.anchor()
+	if b.dist(at) < a.dist(at) {
+		a, b = b, a
+		near, far = far, near
+	}
+	if first+second > 0 && levels[far] <= level {
+		_, wait := f.patrolDelay(q.Patrols[near])
+		if wait > 0 && b.dist(at) < wait*f.moveSpeed(f.Leader) && f.foe(q.Patrols[far]) != nil && f.mesh.clear(at, b.point) {
+			return b
+		}
 	}
 	return a
 }
@@ -524,12 +533,19 @@ func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
 	return name + " · " + site.Name
 }
 
-func (f *fieldSession) patrolReturn(id string) string {
+func (f *fieldSession) patrolDelay(id string) (string, float64) {
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.ID == id && e.HP == 0 && e.Respawn > 0 {
-			return fmt.Sprintf("%s returns in %ds", e.Name, int(math.Ceil(e.Respawn)))
+			return e.Name, e.Respawn
 		}
+	}
+	return "", 0
+}
+
+func (f *fieldSession) patrolReturn(id string) string {
+	if name, wait := f.patrolDelay(id); wait > 0 {
+		return fmt.Sprintf("%s returns in %ds", name, int(math.Ceil(wait)))
 	}
 	return ""
 }

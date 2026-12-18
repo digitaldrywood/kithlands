@@ -266,6 +266,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Protect materials needed by companions at camp when suggesting sales and pricing bulk offers.](EXPEDITION_PROGRESS.md#december-18--supplies-for-a-reserve-hero)
 - [x] [Protect other quest ingredients during bulk crafting and open the selected quest recipe at its workbench.](EXPEDITION_PROGRESS.md#december-18--the-ferrymans-patch)
 - [x] [Give Elin’s three leads distinct voices and show each reply in the journal](EXPEDITION_PROGRESS.md#december-18--three-letters-from-the-vale)
+- [x] [Direct unfinished patrols toward nearby live enemies during respawns](EXPEDITION_PROGRESS.md#december-18--a-live-patrol-on-the-ore-road)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
