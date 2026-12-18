@@ -313,6 +313,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		}
 		delete(f.Marks, mark)
 	}
+	delete(f.Marks, "hint:"+key)
 	line := p.Stops[n].Line
 	bit := 1 << (n - 1)
 	switch p.Mode {
@@ -677,7 +678,11 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			row.Description += "\n" + options
 		} else {
 			row.Objective = p.Puzzle
-			row.Description += " • Ask " + p.Host + " for a hint."
+			if f.Marks["hint:"+row.ID] == t.next {
+				row.Description = p.Host + " • Try next • " + aim.Name + "\n" + row.Description
+			} else {
+				row.Description += " • Ask " + p.Host + " for a hint."
+			}
 		}
 	} else {
 		if p.Bakery != nil && t.status() == "active" && !t.load {
@@ -901,7 +906,10 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 	p := d.Detour
 	switch {
 	case action == "reply:detour:"+d.ID+":hint":
-		f.meeting.puzzleHint = "Try next • " + p.Stops[f.trail(d).next].Name
+		next := f.trail(d).next
+		f.Marks["hint:"+key] = next
+		f.dirty = true
+		f.meeting.puzzleHint = "Try next • " + p.Stops[next].Name
 		f.Progress.Message = p.Host + " • " + f.meeting.puzzleHint
 	case c.Errand.Status == "ready" && selected < len(p.Rewards) && f.trail(d).status() == "ready":
 		gear := f.errandGear(d, f.hero(f.Lineup[f.Leader]), p.Rewards[selected])

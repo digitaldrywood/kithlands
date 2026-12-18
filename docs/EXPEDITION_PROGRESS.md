@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · One puzzle hint at a time
+
+Rook, Vara, Brin and Fenn keep a requested clue in the journal until a station changes or a sequence resets. The [reloaded journal](proofs/expedition-promises-lQHjUp/hint.webp) shows Evre’s suggestion alongside all three vents. TestDetourRequestedHint checked each puzzle, including manual navigation and a wrong move. TestLinkedStationRecovery, TestDetourSequenceRecord and TestDetourMistakes passed. Inspected in headless Chromium only.
+
 ## December 18 · Fallen wood at the roots
 
 The field guide’s secondary trade now adds a fallen branch to the shared plant model. In headless Chromium at Lantern Ruins, Alden could [spot timber](proofs/expedition-deadfall-9Po4lQ/step1.webp), hand off to Rook and [gather](proofs/expedition-deadfall-9Po4lQ/step3.webp) with one use:moss action. The [empty patch and bag receipt](proofs/expedition-deadfall-9Po4lQ/step4.webp) confirmed a single harvest. [Both returned](proofs/expedition-deadfall-9Po4lQ/step5.webp) after 45 seconds. Godot field_trade_test, TestLoggingSharedSites, TestWoodlandGatherPrompts and TestRecipeGuide passed. Native and tablet visuals remain unchecked.

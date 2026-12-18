@@ -465,6 +465,52 @@ func TestDetourSurveyRefuges(t *testing.T) {
 	}
 }
 
+func TestDetourRequestedHint(t *testing.T) {
+	for _, id := range []string{"rook", "vara", "brin", "fenn"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + id)
+			d := f.story(id)
+			host := f.place(stopID(id, 0))
+			f.warp(host.point)
+			f.visitDetour(host)
+			f.reply("reply:detour:" + id + ":accept")
+			next := f.trail(d).next
+			hint := "Try next • " + d.Detour.Stops[next].Name
+			if strings.Contains(f.frame(false).Quests[0].Description, hint) {
+				t.Fatal("revealed an unrequested hint")
+			}
+			f.visitDetour(host)
+			f.reply("reply:detour:" + id + ":hint")
+			if f.Progress.Message != d.Detour.Host+" • "+hint {
+				t.Fatal(f.Progress.Message)
+			}
+			path := filepath.Join(t.TempDir(), "hint.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			v := g.frame(false)
+			q := v.Quests[0]
+			if !strings.Contains(q.Description, hint) || strings.Contains(q.Description, "for a hint") || q.Action != "" || v.Detour.Destination != "" {
+				t.Fatal("expected one saved clue and manual travel", q)
+			}
+			if id == "brin" {
+				next = next%3 + 1
+			}
+			station := g.place(stopID(id, next))
+			g.warp(station.point)
+			g.visitDetour(station)
+			if row := g.frame(false).Quests[0]; strings.Contains(row.Description, "Try next") || !strings.Contains(row.Description, "for a hint") {
+				t.Fatal("clue survived the next attempt", row)
+			}
+		})
+	}
+}
+
 func TestDetourMistakes(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		if d.Detour.Mode != "order" && d.Detour.Mode != "links" {
