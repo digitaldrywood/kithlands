@@ -45,13 +45,11 @@ func (f *fieldSession) difficultyBlock() string {
 	if !f.Tempest && f.Progress.Size != enemyID {
 		return "Recruit a full party of three."
 	}
+	if f.companionCasting() {
+		return "Wait for your companions to finish casting."
+	}
 	if f.Rescue.Active || !f.canSwap() || f.engaging != "" || f.pending != "" || len(f.path) > 0 {
 		return "Regroup at camp or an inn outside combat."
-	}
-	for _, c := range f.Support {
-		if c.Remaining > 0 {
-			return "Wait for your companions to finish casting."
-		}
 	}
 	return ""
 }

@@ -245,8 +245,17 @@ func (f *fieldSession) unlock(id string) {
 	f.Members[pos] = p
 	f.Mana[pos] = 100
 }
+func (f *fieldSession) companionCasting() bool {
+	for _, cast := range f.Support {
+		if cast.Remaining > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 func (f *fieldSession) canSwap() bool {
-	if f.Home != nil || f.Visiting != "" || f.Contract != nil || f.Casting.Remaining > 0 {
+	if f.Home != nil || f.Visiting != "" || f.Contract != nil || f.Casting.Remaining > 0 || f.companionCasting() {
 		return false
 	}
 	for _, e := range f.Foes {
@@ -834,7 +843,11 @@ func (f *fieldSession) checkExpedition(s *expedition) error {
 			continue
 		}
 		skill := f.tacticSkill(cast.ID)
-		if i >= s.Progress.Size || cast.Owner != s.Lineup[i] || skill.ID == "" || skill.Owner != i || cast.Remaining < 0 || cast.Remaining > cast.Duration {
+		ownsSkill := skill.ID != "" && f.roleIndex(skill.Owner) == i
+		if cast.ID == "retreat" {
+			ownsSkill = cast.Manual && skill.ID != ""
+		}
+		if i >= s.Progress.Size || cast.Owner != s.Lineup[i] || !ownsSkill || cast.Remaining < 0 || cast.Remaining > cast.Duration {
 			return errors.New("invalid companion cast")
 		}
 	}

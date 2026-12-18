@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Recall across a handoff
+
+A second-slot leader could start Recall, switch back to the first hero and leave an adventure that failed to reopen. The loader used the spell’s default role as a fixed slot. It now checks the party’s actual role assignments and accepts manual Recall from the hero who started it. While a companion finishes casting at camp, roster changes wait for that spell to resolve.
+
+I reproduced this with the server from 45e7ef9a and a disposable Alden and Rook save. The old server rejected its own save with “invalid companion cast”. The patched server opened those same bytes through the normal adventure endpoint, completed Recall and returned both heroes to camp with Alden leading. No save conversion is required.
+
+TestRecallHandoffResume passed with Mira and Rook. It also rejects a mismatched hero, automatic Recall and a wrong-role cast. TestRosterDuringPaidCast verified that Mira finishes her paid heal before Oren can replace her. The targeted handoff, wipe recovery, roster and difficulty tests passed.
+
 ## December 17 · Returning to a story
 
 Press R at camp and pick a hero marked Resume. The [saved chapter and recap](proofs/expedition-checkpoint-DkXO3ix7/resume2.webp) distinguish an unfinished recruitment from a new story. I left Rook after the first coal, saved with Alden leading, then resumed through the roster in a fresh headless browser. [The cinderling objective](proofs/expedition-checkpoint-DkXO3ix7/resume3.webp) was still active. Resume returns to the homeland entrance with the chapter intact. Native visuals and touch remain unchecked.
