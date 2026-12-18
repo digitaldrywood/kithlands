@@ -975,6 +975,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Show a saved trial’s next move, guidance status, dead ends and unresolved decisions at camp.](EXPEDITION_PROGRESS.md#december-18--remembering-the-next-move)
 - [x] [Keep ranged allies back when the tank sidesteps just beyond melee range.](EXPEDITION_PROGRESS.md#december-18--strafing-outside-melee-reach)
 - [x] [Let the frontliner intercept threats across the party when Protect Party is enabled.](EXPEDITION_PROGRESS.md#december-18--protecting-the-healer-after-a-switch)
+- [x] [Prioritize allies facing a lethal sequence of announced hits](EXPEDITION_PROGRESS.md#december-18--rescue-before-a-lethal-follow-up)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

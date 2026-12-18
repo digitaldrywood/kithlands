@@ -89,8 +89,20 @@ func TestImpactCombinedRescue(t *testing.T) {
 	if f.frame(false).Party[tank].ImpactLethal {
 		t.Fatal("included a later warning in the first hit")
 	}
+	level := f.heroLevel(f.Lineup[healer])
+	target := func() int { return f.basicHealPatient(healer, level, p.Heal) }
+	if target() != tank {
+		t.Fatal("ignored lethal follow-up", target(), total)
+	}
+	first.Remaining += 2 * combatStep
+	if target() != tank {
+		t.Fatal("rescue depended on enemy order")
+	}
 	second.Remaining = first.Remaining
 	second.Stun = 1
+	if target() != striker {
+		t.Fatal("planned rescue for a cancelled follow-up")
+	}
 	if f.frame(false).Party[tank].ImpactLethal {
 		t.Fatal("counted a stunned attacker")
 	}
@@ -122,6 +134,18 @@ func TestImpactSharedProtection(t *testing.T) {
 	if f.frame(false).Party[tank].ImpactLethal {
 		t.Fatal("missed protection on the first hit")
 	}
+	second.Remaining += 2 * combatStep
+	f.Cooldowns[key] = first.Remaining + combatStep
+	rescue := func() int { return f.healRescue(healer, f.heroLevel(f.Lineup[healer]), 100, true, nil) }
+	if rescue() == tank {
+		t.Fatal("ignored protection consumed on first hit")
+	}
+	f.Cooldowns[key] = 0
+	if rescue() != tank {
+		t.Fatal("missed lethal follow-up without protection")
+	}
+	f.Cooldowns[key] = 2
+	second.Remaining = first.Remaining
 	for _, e := range []*foeState{first, second} {
 		f.applyHit(e, tank, f.announcedPower(e), true, e.Cast, 0)
 	}

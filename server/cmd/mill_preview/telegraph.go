@@ -6,8 +6,9 @@ func (f *fieldSession) insideImpact(i int, center point, radius float64) bool {
 }
 
 type impactDamage struct {
-	total int
-	first int
+	total   int
+	first   int
+	firstAt float64
 }
 
 func (f *fieldSession) simultaneousDamage(j int, at float64, interrupted *foeState) impactDamage {

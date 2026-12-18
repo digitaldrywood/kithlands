@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Rescue before a lethal follow-up
+
+Two staggered strikes totaling 22 damage used to draw the healer to a safe ally at 1 HP while the tank faced certain defeat. Companions now consider announced strikes in time order, count one-use protection only on the first hit and keep the HUD warning specific to the next impact. This prediction assumes everyone stays in place until the next decision. TestImpactCombinedRescue reproduced the failure before the fix. It and TestImpactSharedProtection passed with reversed enemy order, cancelled casts and expiring protection. The broader tactics, profile, healing, hybrid and impact tests and make balance-sim passed. Server simulation only.
+
 ## December 18 · Protecting the healer after a switch
 
 A tank on Protect Party can close on an active attacker across the formation within the existing pursuit limit. Basic attacks and spells retain their range checks. TestProtectAcrossFormation reproduced the missed interception at 9 m, then verified movement, threat recovery, redirecting to the next attacker and ignoring idle or distant groups. Protect, ProfileTarget, CombatPositionHandoff, FrontlineFallback, PursuitHandoff and Backline checks and make balance-sim passed. In matched headless Chrome saves with attacks delayed and enemies stunned to isolate movement, F3 handed control to Mira while keeping the Iron Steward selected. Alden went from [standing 8.83 m from the Ink moth](proofs/expedition-guard-ooIMt2/mOsRdS.webp) to [intercepting at 1.38 m](proofs/expedition-guard-ooIMt2/ooIMt2.webp). Native and touch checks remain open.

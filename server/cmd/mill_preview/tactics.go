@@ -1,7 +1,9 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -434,24 +436,43 @@ func (f *fieldSession) triageBelow(i, threshold int) int {
 }
 
 func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactDamage) bool) int {
-	target, deadline := -1, 0.0
+	var warnings []*foeState
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		if !liveBlast(e) || e.Returning || target >= 0 && e.Remaining >= deadline {
+		if liveBlast(e) && !e.Returning {
+			warnings = append(warnings, e)
+		}
+	}
+	slices.SortStableFunc(warnings, func(a, b *foeState) int {
+		return cmp.Compare(a.Remaining, b.Remaining)
+	})
+	var pending [3]impactDamage
+	var deadline float64
+	for _, e := range warnings {
+		if deadline > 0 && e.Remaining <= deadline+impactTolerance {
 			continue
 		}
+		deadline = e.Remaining
 		for j := range f.Progress.Size {
-			if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) || !f.aidVisible(i, j) {
+			hits := &pending[j]
+			hp := f.Progress.HP[j]
+			if f.predictedDamage(j, hits.firstAt, *hits) >= hp {
 				continue
 			}
-			hits := f.simultaneousDamage(j, e.Remaining, nil)
-			if hits.total >= f.Progress.HP[j] && canSave(e, j, hits) {
-				target, deadline = j, e.Remaining
-				break
+			next := f.simultaneousDamage(j, deadline, nil)
+			if next.total == 0 {
+				continue
+			}
+			if hits.total == 0 {
+				hits.first, hits.firstAt = next.first, deadline
+			}
+			hits.total += next.total
+			if hits.total >= hp && f.aidVisible(i, j) && canSave(e, j, *hits) {
+				return j
 			}
 		}
 	}
-	return target
+	return -1
 }
 
 func (f *fieldSession) healthAfterMend(i, j, amount int) int {
@@ -496,11 +517,11 @@ func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime fu
 		if hp >= maxHP || hp*100 > threshold*maxHP {
 			return false
 		}
-		damage := f.predictedDamage(j, e.Remaining, hits)
+		damage := f.predictedDamage(j, hits.firstAt, hits)
 		if damage < hp {
 			return false
 		}
-		if !basic && level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && f.rules.Apprentice["oath"].Seconds >= e.Remaining+combatStep {
+		if !basic && level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && f.rules.Apprentice["oath"].Seconds >= hits.firstAt+combatStep {
 			damage = f.protectedDamage(hits)
 		}
 		amount := basicHealAmount(level)

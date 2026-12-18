@@ -86,9 +86,9 @@ func (f *fieldSession) intercede(i int, automatic bool) {
 	j := f.protectTarget(i)
 	if automatic {
 		amounts := f.mendAmounts(i, f.heroLevel(f.Lineup[i]), true, true)
-		rescue := f.rescuePatient(i, func(e *foeState, j int, hits impactDamage) bool {
+		rescue := f.rescuePatient(i, func(_ *foeState, j int, hits impactDamage) bool {
 			hp := f.healthAfterMend(i, j, amounts[j])
-			return f.veilDuration(i) >= e.Remaining+combatStep && hits.total >= hp && f.protectedDamage(hits) < hp
+			return f.veilDuration(i) >= hits.firstAt+combatStep && hits.total >= hp && f.protectedDamage(hits) < hp
 		})
 		if rescue >= 0 {
 			j = rescue
