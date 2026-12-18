@@ -666,6 +666,29 @@ func TestRejoinSplitHunt(t *testing.T) {
 			t.Error("lost the chosen lead or clue", branch)
 		}
 		check(f.frame(false).Quests)
+		second.Respawn = 40
+		patrol := func(id string) *foeState {
+			return &f.Foes[slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == id })]
+		}
+		f = reloadOrders(t, f)
+		verify := func() {
+			t.Helper()
+			if patrol("quarry").Respawn != 40 || patrol("tomb").Respawn != f.rules.PatrolRelief || f.progress(q) != 3 {
+				t.Errorf("return lost patrol relief or credit: %v %v %d", patrol("quarry").Respawn, patrol("tomb").Respawn, f.progress(q))
+			}
+			check(f.frame(false).Quests)
+		}
+		verify()
+		if !f.beginSolo("mira") {
+			t.Fatal("cannot leave for another story")
+		}
+		patrol("tomb").Respawn = 40
+		f = reloadOrders(t, f)
+		if patrol("tomb").Respawn != 40 {
+			t.Fatal("paused hunt changed timers")
+		}
+		f.endSolo()
+		verify()
 		f.swap("alden")
 		check(f.frame(false).AwayBonds)
 	}

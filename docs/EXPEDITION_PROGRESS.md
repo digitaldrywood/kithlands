@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Returning to unfinished patrols
+
+Both branches of TestRejoinSplitHunt reproduced a 40-second wait after loading a save and after returning from a solo story. The unfinished tomb now gets the nine-second cap on return, while the completed quarry and paused solo save retain their timers. Both branches kept three credits, their original lead and the collected clue. Targeted patrol, supply and rejoin tests passed.
+
 ## December 18 · Review gear before changing class
 
 At camp, [Brin’s class list](proofs/expedition-gear-sC8Zq5/1.webp) flagged three paths that remove his charm. The [Ember Mage review](proofs/expedition-gear-sC8Zq5/2.webp) named the charm, showed the resulting bag overflow and identified Rowan replacing Rook. [Cancel](proofs/expedition-gear-sC8Zq5/3.webp) kept Brin as tank with Rook and Mira. Verified in a hidden browser with an isolated save. Go tests covered solo and reserve transfers. Headless Godot checked the class picker, stale reviews, journal and notices.

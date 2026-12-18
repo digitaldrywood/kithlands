@@ -1137,6 +1137,17 @@ func (f *fieldSession) progress(q questDef) int {
 	return f.Marks[q.Event]
 }
 
+func (f *fieldSession) resumeCompanyHunts() {
+	if f.Home != nil || f.Contract != nil {
+		return
+	}
+	for _, q := range f.openBook() {
+		if (len(q.Patrols) > 0 || len(q.Salvage) > 0) && f.done(q.After) && f.hostStatus(q) == "active" {
+			f.resumeHunt(q)
+		}
+	}
+}
+
 func (f *fieldSession) resumeHunt(q questDef) {
 	if len(q.Patrols) == 0 {
 		f.resumeSupplyHunt(q)

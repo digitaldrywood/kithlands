@@ -405,6 +405,7 @@ func (f *fieldSession) leaveContract(won bool) {
 		*e = c.Backup[i]
 	}
 	f.Contract = nil
+	f.resumeCompanyHunts()
 	f.meeting = questMeeting{}
 	f.resetActions()
 	f.warp(f.rules.Spawn)

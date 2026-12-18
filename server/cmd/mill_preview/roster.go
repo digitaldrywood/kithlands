@@ -480,6 +480,7 @@ func (f *fieldSession) endSolo() {
 	f.Mana = team.Mana
 	f.Leader = team.Leader
 	f.Cooldowns = team.Cooldowns
+	f.resumeCompanyHunts()
 	f.resetActions()
 }
 

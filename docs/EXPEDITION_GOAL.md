@@ -343,6 +343,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Update Brin, Rook and Vara’s boss missions after puzzle progress and give each a personal return scene](EXPEDITION_PROGRESS.md#december-18--returning-to-the-belfry)
 - [x] [Prioritize the pinned turn-in and identify companion chapters in shared conversations](EXPEDITION_PROGRESS.md#december-18--two-keepsakes-at-old-tor)
 - [x] [Show incompatible gear and bag capacity before a class switch](EXPEDITION_PROGRESS.md#december-18--review-gear-before-changing-class)
+- [x] [Restore patrol timers when the company returns](EXPEDITION_PROGRESS.md#december-18--returning-to-unfinished-patrols)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
