@@ -88,10 +88,20 @@ func TestPledgeBankedPractice(t *testing.T) {
 	before := f.tradeXP(v.Trade)
 	preview := f.practiceXP(v.Trade, 4)
 	playVow(t, f, d, 0, false)
+	if got := f.vowCard(d).Reward; got != f.Recent[0].Loot+" (saved until learned)" {
+		t.Fatal("missing banked practice on receipt", got)
+	}
+	f = reloadOrders(t, f)
+	if got := f.vowCard(d).Reward; got != f.Recent[0].Loot+" (saved until learned)" {
+		t.Fatal("lost banked practice on reload", got)
+	}
 	if f.tradeXP(v.Trade) != before+preview || len(f.primaries(d.ID)) != 0 {
 		t.Fatal("practice did not match preview or enrolled automatically")
 	}
 	pulse(f, fieldCommand{Action: "trade:learn:" + v.Trade})
+	if got := f.vowCard(d).Reward; got != f.Recent[0].Loot {
+		t.Fatal("still showing saved practice after learning", got)
+	}
 	if !f.hasProfession(v.Trade) || f.tradeXP(v.Trade) != before+preview || len(f.primaries(d.ID)) != 1 {
 		t.Fatal("learning did not preserve practice")
 	}
@@ -164,6 +174,9 @@ func TestPledgeConsequences(t *testing.T) {
 					reply := f.vowCard(d)
 					if f.questHosts()[d.stepID(councilVisit)] != "" || reply.Reward != "" || !strings.Contains(reply.Response, f.material(v.Gift).Name+" ×1") {
 						t.Fatal("repair reward must be pending", reply)
+					}
+					if !strings.Contains(reply.Response, f.vowPractice(v.Trade, f.practiceXP(v.Trade, 2))) {
+						t.Fatal("missing practice for repair", reply.Response)
 					}
 					if last.Title != answer || last.Text != v.Setbacks[i] || story.Description != last.Text || !strings.Contains(reply.Response, last.Text) {
 						t.Fatal("lost answer consequence", branch, answer, last)

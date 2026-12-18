@@ -258,6 +258,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Keep guardian rescues and the journal in sync when leaving and resuming a hero story.](EXPEDITION_PROGRESS.md#december-18--returning-to-a-rescue)
 - [x] [Mark the council speaker when all pledge evidence is ready.](EXPEDITION_PROGRESS.md#december-18--reporting-the-evidence)
 - [x] [Keep late pledge previews consistent with Ninth Lock dispatches.](EXPEDITION_PROGRESS.md#december-18--crews-already-underway)
+- [x] [Show practice earned from pledges and what a second chance pays.](EXPEDITION_PROGRESS.md#december-18--practice-earned-from-a-pledge)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

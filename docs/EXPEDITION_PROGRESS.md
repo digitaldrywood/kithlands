@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Practice earned from a pledge
+
+The confirmation uses the hero’s recent payout and shows whether the trade is currently learned. If that receipt has expired, the speaker reports only the known item count. The second-chance response shows practice still available after repair. Targeted pledge, chronicle, homecoming, quest host and rescue tests passed along with make balance-sim.
+
+In headless Chrome, Ada’s [offer](proofs/expedition-practice-UTYoes/step2.webp) matched the [receipt](proofs/expedition-practice-UTYoes/step3.webp). Following the [journal link](proofs/expedition-practice-UTYoes/step4.webp) showed [4/5 saved](proofs/expedition-practice-UTYoes/step5.webp) and [4/5 active](proofs/expedition-practice-UTYoes/step6.webp) when Alden learned Blacksmithing with Mining. In a separate save, the [wrong key](proofs/expedition-practice-UTYoes/repair3.webp) and [repair journal](proofs/expedition-practice-UTYoes/repair4.webp) both showed one wedge and two practice points pending.
+
 ## December 18 · Crews already underway
 
 After dispatch, pledges show the crew already sent. Heroes who could still pilot a boat see their own options. Once all captains have left, unassigned heroes see no crew offers. Completing the rescue retires the preview. Pledge, Ninth Lock, chronicle and late memory tests passed alongside make balance-sim.

@@ -105,7 +105,10 @@ func (v *vowRoute) setback(mark int) storyNote {
 }
 
 func (f *fieldSession) vowPractice(trade string, xp int) string {
-	text := fmt.Sprintf("%s practice +%d", trade, xp)
+	return f.practiceStatus(trade, fmt.Sprintf("%s practice +%d", trade, xp))
+}
+
+func (f *fieldSession) practiceStatus(trade, text string) string {
 	if !f.hasProfession(trade) {
 		text += " (saved until learned)"
 	}
@@ -195,10 +198,16 @@ func (f *fieldSession) vowCard(d storyDef) *councilCard {
 		c.Solved = true
 		c.Response = v.Outcome
 		c.Reward = fmt.Sprintf("%s ×%d", f.material(v.Gift).Name, f.Marks["kept:"+d.ID])
+		for _, paid := range f.Recent {
+			if paid.Student == d.ID && paid.PracticeTrade == v.Trade && paid.Name == v.Title {
+				c.Reward = f.practiceStatus(v.Trade, paid.Loot)
+				break
+			}
+		}
 	case f.Marks["repair:"+d.ID] > 0:
 		c.Solved = true
 		c.Reward = ""
-		c.Response = fmt.Sprintf("%s %s.\nAfter repair   %s ×1", v.setback(f.Marks["repair:"+d.ID]).Text, v.Repair.Action, f.material(v.Gift).Name)
+		c.Response = fmt.Sprintf("%s %s.\nAfter repair   %s ×1 · %s", v.setback(f.Marks["repair:"+d.ID]).Text, v.Repair.Action, f.material(v.Gift).Name, f.vowPractice(v.Trade, f.practiceXP(v.Trade, 2)))
 	default:
 		for i, label := range v.Options {
 			c.Replies = append(c.Replies, answer{ID: "vow:" + d.ID + ":" + strconv.Itoa(i), Label: label})
@@ -231,9 +240,9 @@ func (f *fieldSession) keepVow(d storyDef, n int) {
 	f.questItem("kept:"+d.ID, n)
 	f.give(v.Gift, n)
 	xp := f.practice(v.Trade, 2*n)
-	loot := fmt.Sprintf("%s ×%d • %s", f.material(v.Gift).Name, n, f.vowPractice(v.Trade, xp))
-	f.Progress.Message = loot
-	paid := f.receipt(v.Title, 0, 0, fmt.Sprintf("%s ×%d • %s practice +%d", f.material(v.Gift).Name, n, v.Trade, xp), "")
+	loot := fmt.Sprintf("%s ×%d • %s practice +%d", f.material(v.Gift).Name, n, v.Trade, xp)
+	f.Progress.Message = f.practiceStatus(v.Trade, loot)
+	paid := f.receipt(v.Title, 0, 0, loot, "")
 	paid.PracticeTrade = v.Trade
 	paid.Student = d.ID
 }
