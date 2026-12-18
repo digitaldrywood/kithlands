@@ -165,6 +165,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [local kill credit](EXPEDITION_PROGRESS.md#december-16--patrol-credit-after-combat) for split patrols, respect hidden tracking and direct players to the remaining ground or the quest giver.
 - [x] Show [when an early kill returns](proofs/expedition-early-Vj4DgynT/README.md) in every starter story. Preserve loot, require a fresh kill and distinguish object inspection from conversation.
 - [x] Show [guardian rewards](proofs/expedition-rescue-CKsWmxdt/README.md) for both resolutions in all nine starter campaigns. Preview rescue XP and distinguish guided completion from earned mastery.
+- [x] [Show where a new recruit went](EXPEDITION_PROGRESS.md#december-17--where-a-new-recruit-went) at camp, keep the notice across reloads and open that hero’s roster entry without changing the party.
 - [x] [Award solo story training to the recruit](proofs/expedition-training-1HV0roDe/README.md) even when the home party is full. Check the preview, journal and repeat turn-in after reload.
 - [x] [Keep the chosen path in the journal](proofs/expedition-promise-jgmxMcYe/README.md) through fieldwork, guardian encounters and second chances. Keep the next action independent of the preview.
 - [x] [Preserve an accepted companion opening](proofs/expedition-replay-lsdGj09V/README.md) if a player makes their first pledge during a replay. Check partial delivery, legacy progress, reload and completion.

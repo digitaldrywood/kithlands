@@ -13,6 +13,7 @@ var destination_offset := Vector3.ZERO
 var direction := Vector2.ZERO
 var advanced := false
 var recruiting := false
+var recruit_id := ""
 
 
 func _ready() -> void:
@@ -51,9 +52,17 @@ func _ready() -> void:
 
 
 func refresh(hud, at: Vector2) -> void:
+	recruit_id = ""
+	var joined: Dictionary = {}
+	if hud.info.get("can_swap") and hud.info.get("new_recruit"):
+		for hero in hud.info.roster:
+			if hero.id == hud.info.new_recruit and hero.available:
+				joined = hero
+				recruit_id = hero.id
+				break
 	recruiting = hud.info.get("recruit_guide", false)
 	visible = (
-		(recruiting or hud.info.get("first_steps", false))
+		(not joined.is_empty() or recruiting or hud.info.get("first_steps", false))
 		and not hud.collapsed
 		and not hud.info.combat
 	)
@@ -61,6 +70,18 @@ func refresh(hud, at: Vector2) -> void:
 		return
 	position = at
 	destination_offset = Vector3.ZERO
+	skip.text = "Done" if joined else "Skip"
+	if joined:
+		title.text = joined.name + (" joined the party" if joined.active else " is in reserve")
+		text.text = "Your %s travels with you. Set tactics in Party orders." % joined.role
+		if not joined.active:
+			text.text = "Open the roster to change your party."
+			for member in hud.info.party:
+				if member.role == joined.role:
+					text.text = "%s fills %s. Swap heroes in the roster." % [member.name, joined.role]
+					break
+		help.text = "View in roster"
+		return
 	if recruiting:
 		title.text = "Grow your company"
 		text.text = "Choose a different role to grow your active party."

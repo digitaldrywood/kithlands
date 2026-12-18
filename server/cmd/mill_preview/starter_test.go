@@ -389,6 +389,50 @@ func TestReserveHomecomingTraining(t *testing.T) {
 	verify()
 }
 
+func TestRecruitCampReview(t *testing.T) {
+	for _, id := range []string{"rook", "brin"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			d := f.story(id)
+			pendingHomecoming(t, f, d)
+			if f.NewRecruit != "" {
+				t.Fatal("premature recruitment")
+			}
+			use(t, f, d.stepID(homecoming))
+			v := pulse(f, fieldCommand{Action: "reply:homecoming:" + id})
+			if v.NewRecruit != id || !v.CanSwap || !f.unlocked(id) {
+				t.Fatal("missing camp review", v.Message)
+			}
+			lineup := f.Lineup
+			if (f.Progress.Size == 2) != (id == "rook") {
+				t.Fatal("wrong placement", lineup)
+			}
+			path := filepath.Join(t.TempDir(), "recruit.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if pulse(g, fieldCommand{Action: "guide:recruit:alden"}).NewRecruit != id {
+				t.Fatal("lost review after reload or stale dismissal")
+			}
+			if pulse(g, fieldCommand{Action: "guide:recruit:" + id}).NewRecruit != "" || g.Lineup != lineup {
+				t.Fatal("review changed party")
+			}
+			if !g.storyAction("story:" + id) {
+				t.Fatal("cannot replay")
+			}
+			g.Chapters[id] = homecoming
+			g.finishChapter(d, homecoming, false)
+			if g.NewRecruit != "" {
+				t.Fatal("already recruited")
+			}
+		})
+	}
+}
+
 func TestOriginHomecomingRequiresLocalConfirmation(t *testing.T) {
 	f := fresh(t)
 	d := f.story("rook")

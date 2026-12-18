@@ -63,6 +63,19 @@ func _check_openings() -> void:
 	hud.options.clear()
 	steps.refresh(hud, Vector2.ZERO)
 	assert(not steps.advanced and "stick" in steps.text.text and steps.destination_offset == Vector3(4, 0, 2))
+	hud.info.first_steps = false
+	hud.info.can_swap = true
+	hud.info.new_recruit = "brin"
+	hud.info.roster = [{"id":"brin", "name":"Brin", "active":false, "available":true, "role":"Tank"}]
+	hud.info.party = [{"role":"Tank", "name":"Alden"}]
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.visible and steps.recruit_id == "brin" and "reserve" in steps.title.text and "Alden" in steps.text.text)
+	hud.info.roster[0].active = true
+	steps.refresh(hud, Vector2.ZERO)
+	assert("joined" in steps.title.text and steps.help.text == "View in roster")
+	hud.info.can_swap = false
+	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.visible and steps.recruit_id == "")
 	for node in [steps.title, steps.text, steps.help, steps.skip, steps]:
 		node.free()
 

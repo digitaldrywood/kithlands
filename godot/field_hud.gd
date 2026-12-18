@@ -12,6 +12,7 @@ signal craft(trade: String)
 signal storage_requested(category: int)
 signal view_find(id: String)
 signal recruit
+signal review_recruit(id: String)
 signal party_help
 signal journal
 signal show_map
@@ -261,7 +262,10 @@ func _ready() -> void:
 	sheet.add_child(steps)
 	steps.manual.connect(
 		func():
-			if steps.recruiting:
+			if steps.recruit_id:
+				review_recruit.emit(steps.recruit_id)
+				ordered.emit("guide:recruit:" + steps.recruit_id)
+			elif steps.recruiting:
 				recruit.emit()
 			elif steps.advanced:
 				journal.emit()
@@ -269,7 +273,11 @@ func _ready() -> void:
 				manual.emit()
 	)
 	steps.dismiss.connect(
-		func(): ordered.emit("guide:companions" if steps.recruiting else "guide:seen")
+		func():
+			if steps.recruit_id:
+				ordered.emit("guide:recruit:" + steps.recruit_id)
+			else:
+				ordered.emit("guide:companions" if steps.recruiting else "guide:seen")
 	)
 	sheet.add_child(joystick)
 	joystick.visible = false

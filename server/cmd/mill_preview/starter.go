@@ -575,6 +575,9 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 			f.distributeXP(xp, originBaseXP, 1, false)
 		}
 		f.finishSolo(d.ID)
+		if joining {
+			f.NewRecruit = d.ID
+		}
 		f.warp(f.rules.Spawn)
 		if pays {
 			f.Gold += 10

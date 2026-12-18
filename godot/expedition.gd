@@ -172,6 +172,7 @@ func _ready() -> void:
 	hud.view_find.connect(bag.show_find)
 	hud.manual.connect(show_bag.bind("guide"))
 	hud.recruit.connect(bag.show_recruits)
+	hud.review_recruit.connect(bag.show_recruits)
 	add_child(sky)
 	sky.layer = 3
 	sky.add_child(atlas)

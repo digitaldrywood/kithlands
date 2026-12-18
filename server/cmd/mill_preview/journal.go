@@ -122,6 +122,7 @@ type fieldJournal struct {
 	HideObjective bool   `json:"hide_objective,omitempty"`
 	Pinned        string `json:"pinned,omitempty"`
 	RecruitSeen   bool   `json:"recruit_seen,omitempty"`
+	NewRecruit    string `json:"new_recruit,omitempty"`
 	FirstSteps    bool   `json:"first_steps,omitempty"`
 }
 
@@ -269,6 +270,13 @@ func (f *fieldSession) journalAction(action string) bool {
 	}
 	if command, ok := strings.CutPrefix(action, "survey:"); ok {
 		f.surveyCommand(command)
+		return true
+	}
+	if id, ok := strings.CutPrefix(action, "guide:recruit:"); ok {
+		if id != "" && id == f.NewRecruit && f.canSwap() {
+			f.NewRecruit = ""
+			f.dirty = true
+		}
 		return true
 	}
 	if action == "guide:companions" {

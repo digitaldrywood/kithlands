@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Where a new recruit went
+
+After the final conversation, [Rook joins an open DPS slot](proofs/expedition-recruits-eha0YyV4/joined2.webp) and [View in roster opens his entry](proofs/expedition-recruits-eha0YyV4/joined3.webp). [Brin goes into reserve](proofs/expedition-recruits-eha0YyV4/reserve2.webp) because Alden is already tanking. The [roster shows Replace Alden](proofs/expedition-recruits-eha0YyV4/reserve3.webp) and leaves that decision to the player. The camp prompt remembers the latest new recruit until reviewed or dismissed.
+
+Headless Chrome completed both homecomings, opened the intended roster entry and checked the lineup after closing it. TestRecruitCampReview covers reload, dismissal with a stale hero ID and replay. The headless Godot journal checks cover both placements and hiding the prompt away from camp.
+
 ## December 17 · Keeping a guardian agreement
 
 A completed rescue previously reverted to combat when the player replayed a homeland and closed the guardian dialogue. Replays now default to the last resolution. Starting the retained trial locks that plan for this run. Changing the plan leaves the earned contract bonus intact until the encounter is resolved.

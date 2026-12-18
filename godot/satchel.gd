@@ -649,9 +649,12 @@ func _layout() -> void:
 		notebook.reveal.call_deferred(self)
 
 
-func show_recruits() -> void:
+func show_recruits(hero_id := "") -> void:
 	show_page("roster")
-	_select("roster/" + state.get("visiting", picker.recommend(state)))
+	var target: String = hero_id if hero_id else state.get("visiting", picker.recommend(state))
+	_select("roster/" + target)
+	if hero_id:
+		call_deferred("_reveal_selection")
 
 
 func show_page(id: String, destination := "") -> void:
