@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · From ore to the memorial
+
+Companion quest loot now shows the count including bag supplies. The active and paused journal entries explain where to inspect and what is set aside. The clue uses a named search area or the quest giver without revealing the map. Inspected headless browser checkpoints using a separate save, repositioned between locations. Clicked the Moss Jelly and Loot all for the [third ore](proofs/expedition-silver-ZiTMbz/3.webp), checked the [clue east of Silver Saddle](proofs/expedition-silver-ZiTMbz/4.webp), inspected the [memorial at the vein](proofs/expedition-silver-ZiTMbz/5.webp) with F and [completed the quest at Linn](proofs/expedition-silver-ZiTMbz/6.webp) to reveal Air below. Targeted Go tests passed including TestSupplyHuntReturns, TestSupplyInspectionClue and TestReserveQuestSales. Travel between these checkpoints still needs a continuous playthrough.
+
 ## December 18 · Returning to Silver Saddle
 
 A companion returning from reserve gets the existing nine-second patrol cap when the hunt is active, all sources are down and there is no loot or trained gathering route. TestSupplyHuntRejoin reproduced the full 40-second wait before the fix and now checks both partial and complete supplies. Supply, memory, patrol and roster tests passed. In an isolated headless browser, [Brin resumed Names under stone with two of three ore](proofs/expedition-silver-8YiURP/3.webp) and Rowan resumed Water on credit. The saved Moss Jelly timer fell from 60 to 6.78 seconds over 6.75 seconds of simulation.

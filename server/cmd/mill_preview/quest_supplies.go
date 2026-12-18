@@ -24,6 +24,23 @@ func (f *fieldSession) handoffSummary(q questDef) string {
 	return f.material(q.Item).Name + " · " + strings.Join(parts, " · ")
 }
 
+func (f *fieldSession) inspectionDirections(q questDef) questDef {
+	q.Objective = q.Investigate + " at " + q.Landmark
+	from := f.place(q.SearchArea)
+	if from.ID == "" {
+		from = f.place(q.NPC)
+	}
+	to := f.place(q.To)
+	clue := "Look near " + from.Name
+	if to.dist(from.point) > 3 {
+		angle := math.Atan2(to.X-from.X, from.Z-to.Z)
+		directions := [...]string{"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"}
+		clue = "Look " + directions[(int(math.Round(angle*4/math.Pi))+8)%8] + " of " + from.Name
+	}
+	q.Description = clue + " for " + q.Landmark + ".\n" + f.handoffSummary(q) + "\n" + q.Description
+	return q
+}
+
 func (f *fieldSession) canRecoverSupply(q questDef) bool {
 	return !f.hasProfession(f.economy.Nodes[q.To].Profession) || q.Companion != "" && f.Refill[q.To] > f.Elapsed
 }

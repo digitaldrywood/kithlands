@@ -168,6 +168,7 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 		f.dirty = true
 	}
 	var delivery string
+	var deliveryLine int
 	keep := p.Items[:0]
 	for _, m := range p.Items {
 		if what != "all" && m.ID != what {
@@ -198,6 +199,7 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 			} else if !f.done(m.Delivery) {
 				f.questItem("delivery:"+m.Delivery, m.Quantity)
 				delivery = m.Delivery
+				deliveryLine = len(receipt) - 1
 			}
 		} else if strings.HasPrefix(m.ID, "gear-") {
 			f.storeGear(m)
@@ -214,6 +216,7 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 	if delivery != "" {
 		for _, q := range f.memories {
 			if q.ID == delivery {
+				receipt[deliveryLine] += fmt.Sprintf(" %d/%d", min(f.deliveryCount(q), q.Goal), q.Goal)
 				f.resumeSupplyHunt(q)
 				break
 			}

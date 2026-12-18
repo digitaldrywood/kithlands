@@ -101,7 +101,10 @@ func TestSupplyHuntReturns(t *testing.T) {
 		if e.Respawn != normal || f.progress(q) != i-1 || f.questDirections(q).pickup == nil {
 			t.Fatal("gold alone advanced the hunt")
 		}
-		f.takeLoot(pile + ":" + q.Item)
+		receipt := f.takeLoot(pile + ":" + q.Item)
+		if !strings.Contains(strings.Join(receipt, " "), fmt.Sprintf("Quest %d/%d", i, q.Goal)) {
+			t.Fatal("missing supply count on pickup", receipt)
+		}
 		if f.progress(q) != i || f.count(q.Item) != 0 {
 			t.Fatal("pickup did not advance the reserved delivery")
 		}
@@ -117,6 +120,31 @@ func TestSupplyHuntReturns(t *testing.T) {
 	if !f.questAction("quest:"+id) || !f.done(id) {
 		t.Fatal("could not turn in recovered sage")
 	}
+}
+
+func TestSupplyInspectionClue(t *testing.T) {
+	f := fresh(t)
+	f.Lineup[0] = "brin"
+	f.Chapters = map[string]int{"brin": len(f.story("brin").Steps)}
+	for _, q := range f.memories {
+		if q.ID != memoryID("brin", 0) {
+			continue
+		}
+		f.questItem("accepted:"+q.ID, 1)
+		f.questItem("investigate:"+q.ID, 1)
+		f.questItem("delivery:"+q.ID, 1)
+		f.setCount(q.Item, 2)
+		lead := f.questDirections(q)
+		if lead.To != q.To || !strings.Contains(lead.Description, "east of Silver Saddle") || !strings.Contains(lead.Description, "1 set aside · 2 from bags") {
+			t.Fatal("lost landmark or ore split", lead.Description)
+		}
+		investigateMemory(t, f, q)
+		if after := f.questDirections(q); after.Description != q.Finding {
+			t.Fatal("stale clue after inspection", after.Description)
+		}
+		return
+	}
+	t.Fatal("missing Brin opening")
 }
 
 func TestSupplyHuntRejoin(t *testing.T) {
@@ -492,7 +520,7 @@ func TestReserveQuestSales(t *testing.T) {
 	}
 	f.warp(f.rules.Spawn)
 	f.swap("brin")
-	if row := paused(); row.Progress != "0 / 1" || !strings.Contains(row.Objective, q.Investigate) {
+	if row := paused(); row.Progress != "0 / 1" || !strings.Contains(row.Objective, q.Investigate) || !strings.Contains(row.Description, "east of Tess") || !strings.Contains(row.Description, "2 from bags") {
 		t.Fatal("lost inspection step", row)
 	}
 	f.swap("alden")

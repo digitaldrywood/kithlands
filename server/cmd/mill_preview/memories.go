@@ -238,7 +238,8 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 				}
 			case f.needsInvestigation(q) && f.deliveryCount(q) >= q.Goal:
 				row.Progress = "0 / 1"
-				row.Objective = q.Investigate + " at " + q.Landmark
+				inspection := f.inspectionDirections(q)
+				row.Objective, row.Description = inspection.Objective, inspection.Description
 			case len(q.Patrols) > 0:
 				if levels := f.patrolLevels(q); levels[0] > 0 && levels[1] > 0 {
 					row.Objective = f.patrolObjective(q)

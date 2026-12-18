@@ -646,8 +646,7 @@ func (f *fieldSession) questDirections(q questDef) questDef {
 		case f.Marks["investigate:"+q.ID] == 2:
 			q.Description = q.Finding
 		case f.needsInvestigation(q) && f.deliveryCount(q) >= q.Goal:
-			q.Objective = q.Investigate + " at " + q.Landmark
-			return q
+			return f.inspectionDirections(q)
 		case f.needsInvestigation(q) || !f.memoryAccepted(q):
 			q.Description += " " + q.Investigate + " at " + q.Landmark + " before returning."
 		}
