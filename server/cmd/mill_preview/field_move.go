@@ -264,6 +264,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		return opt, step == strconv.Itoa(f.Chapters[id]) || (f.Chapters[id] == fieldwork && step == strconv.Itoa(councilVisit))
 	}
 	if site.Kind == "dial" {
+		if f.Marks["amber:opened"] > 0 {
+			return option{ID: site.ID, Label: "Read " + site.Name + " carving"}, f.Marks["carving:"+site.ID] == 0
+		}
 		return option{ID: site.ID, Label: "Turn " + site.Name}, f.lights() != 7
 	}
 	if site.Kind == "npc" {

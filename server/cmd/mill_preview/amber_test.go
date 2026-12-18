@@ -6,6 +6,56 @@ import (
 	"testing"
 )
 
+func TestCourtCarvings(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:watch", 1)
+	f.warp(f.place("hermit").point)
+	if !f.questAction("quest:accept:orchard") {
+		t.Fatal("missing orchard")
+	}
+	f.Marks["amber:turns"] = int(f.Seed % 7)
+	f.questSite(f.court.Gate)
+	f.questSite(f.place("ash_key"))
+	if !strings.Contains(f.Progress.Message, f.court.Carvings["ash_key"].Line) {
+		t.Fatal("last turn hid the carving", f.Progress.Message)
+	}
+	if f.lights() != 7 || f.Marks["carving:ash_key"] != 1 || f.Marks["carving:yew_key"] != 0 {
+		t.Fatal("lighting all trees must only reveal the one visited")
+	}
+	f.warp(f.place("hermit").point)
+	if !f.questAction("quest:orchard") || !f.questAction("quest:accept:vesper") {
+		t.Fatal("optional notes blocked quest")
+	}
+	f = reloadOrders(t, f)
+	for _, id := range []string{"yew_key", "elm_key"} {
+		tree := f.place(id)
+		f.warp(tree.point)
+		if opt, ok := f.siteAction(tree); !ok || !strings.Contains(opt.Label, "Read") {
+			t.Fatal("missing carving", id)
+		}
+		f.questSite(tree)
+		if _, ok := f.siteAction(tree); ok || !strings.Contains(f.Progress.Message, f.court.Carvings[id].Line) || f.lights() != 7 || f.Marks["amber:switch"] != 1 {
+			t.Fatal("reading changed the puzzle", id)
+		}
+	}
+	f = reloadOrders(t, f)
+	seen := 0
+	for _, row := range f.frame(false).Quests {
+		if row.ID != "orchard" && row.ID != "vesper" {
+			continue
+		}
+		seen++
+		for _, note := range f.court.Carvings {
+			if !strings.Contains(row.Description, note.Line) || !strings.Contains(row.Description, note.Cast) || strings.Contains(row.Description, "Optional") {
+				t.Fatal(row.ID, row.Description)
+			}
+		}
+	}
+	if seen != 2 {
+		t.Fatal("missing journal entries", seen)
+	}
+}
+
 func TestCourtLayout(t *testing.T) {
 	for range 8 {
 		f := fresh(t)

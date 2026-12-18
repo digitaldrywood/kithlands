@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Tor’s daughter and the orchard trees
+
+In the browser, [turning Ash](proofs/expedition-carvings-1Zac8t/ash2.webp) opened the arch on the first move and recorded [Wildfire and the two unread trees](proofs/expedition-carvings-1Zac8t/ash3.webp). In a separate staged save after turn-in, [Read Elm carving](proofs/expedition-carvings-1Zac8t/1.webp) revealed [the ribbon](proofs/expedition-carvings-1Zac8t/2.webp) and added [Briar circle to the Vesper journal](proofs/expedition-carvings-1Zac8t/3.webp). The readings are optional. TestCourtCarvings checks the one-turn solution, turn-in, reading both missed trees without changing lights and restoring both journal entries after reload. Passed make validate-data, make balance-sim and focused court, vault, revisit, Vesper, rematch and companion tests.
+
 ## December 18 · Returning for boss loot
 
 The Silent Door and Threefold Arch show the live boss level or the respawn countdown. Both boss exits warn when loot remains without blocking departure. Checked [the Silent Door](proofs/expedition-boss-loot-F2Osqh/1.webp), [the exit](proofs/expedition-boss-loot-F2Osqh/5.webp), [a 60 gold receipt](proofs/expedition-boss-loot-F2Osqh/7.webp), [the cleared exit](proofs/expedition-boss-loot-F2Osqh/8.webp) and [Vesper’s return](proofs/expedition-boss-loot-F2Osqh/den.webp) in isolated browser saves with staged drops. TestBossRoomLoot kills both bosses and checks separate rooms, partial pickup, reload, reentry and collection. Focused vault, loot, bond, Amber Court and rematch tests passed.

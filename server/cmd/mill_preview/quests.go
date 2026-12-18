@@ -913,6 +913,9 @@ func (f *fieldSession) inspectSite(s fieldSite) bool {
 		f.questItem("visit:"+s.ID, 1)
 		f.questItem("bells", 1)
 	}
+	if s.Kind == "dial" {
+		finding = f.readCarving(s)
+	}
 	for _, q := range f.questBook {
 		if slices.Contains(q.Chests, s.ID) || q.Revisit != nil && slices.Contains(q.Revisit.Sites, s.ID) {
 			q = f.questDirections(q)
@@ -1138,6 +1141,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		case "amber_gate":
 			row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
 		}
+		if q.Event == "amber:opened" && (row.Done || f.Marks["accepted:"+q.ID] > 0) {
+			row.Description += f.carvingNotes()
+		}
 		if row.Done {
 			for _, child := range f.questBook {
 				if child.Letter == nil || child.After != q.ID {
@@ -1213,6 +1219,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.OptionalLoot = f.clueLocation(q)
 		}
 		active := !offer && !row.Ready
+		if active && q.Event == "kill:warden_hound" {
+			row.Description += f.carvingNotes()
+		}
 		if active && q.Event == "kill:boss" {
 			row.Description += f.bellLessons()
 		}

@@ -9,7 +9,12 @@ import (
 	"strings"
 )
 
+type treeCarving struct {
+	Cast, Line string
+}
+
 type amberPlan struct {
+	Carvings             map[string]treeCarving
 	Dock                 lockPlan `json:"-"`
 	Gate                 fieldSite
 	Entry, Heart, Throne vaultRoom
@@ -30,6 +35,16 @@ func (f *fieldSession) buildCourt(dir string, floor func(vaultRoom, point, int, 
 	}
 	if len(a.Wings) != 3 || len(a.Links) != 3 || a.Gate.ID == "" {
 		return fmt.Errorf("invalid amber court")
+	}
+	phases := f.rules.Foes[a.Throne.Enemy].Phases
+	if len(a.Carvings) != len(a.Wings) || len(phases) != len(a.Wings) {
+		return fmt.Errorf("missing Amber Court carvings")
+	}
+	for i, wing := range a.Wings {
+		note := a.Carvings[wing.Site.ID]
+		if strings.TrimSpace(note.Line) == "" || note.Cast != phases[i].Name {
+			return fmt.Errorf("invalid carving at %q", wing.Site.ID)
+		}
 	}
 	seen := map[int]bool{0: true}
 	for tree, mask := range a.Links {
@@ -78,6 +93,33 @@ func (f *fieldSession) orchardText() string {
 	return strings.Join(names, "  ·  ")
 }
 
+func (f *fieldSession) readCarving(site fieldSite) string {
+	note, ok := f.court.Carvings[site.ID]
+	if !ok || f.Marks["carving:"+site.ID] > 0 {
+		return ""
+	}
+	f.questItem("carving:"+site.ID, 1)
+	return site.Name + " · " + note.Line
+}
+
+func (f *fieldSession) carvingNotes() string {
+	text := ""
+	unread := []string{}
+	for _, wing := range f.court.Wings {
+		site := wing.Site
+		if f.Marks["carving:"+site.ID] == 0 {
+			unread = append(unread, site.Name)
+			continue
+		}
+		note := f.court.Carvings[site.ID]
+		text += "\n\n" + site.Name + " · " + note.Cast + "\n“" + note.Line + "”"
+	}
+	if len(unread) > 0 && f.Marks["amber:opened"] > 0 {
+		text = "\n\nOptional · Read the carvings on " + strings.Join(unread, ", ") + "." + text
+	}
+	return text
+}
+
 func (f *fieldSession) courtSite(s fieldSite) bool {
 	switch s.ID {
 	case "amber_gate":
@@ -100,8 +142,16 @@ func (f *fieldSession) courtSite(s fieldSite) bool {
 		if s.Kind != "dial" {
 			return false
 		}
+		line := f.readCarving(s)
+		if f.Marks["amber:opened"] > 0 {
+			if line != "" {
+				f.events = append(f.events, fieldEvent{Kind: "inspect", Actor: fmt.Sprint(f.Leader), Target: s.ID})
+				f.Progress.Message = line
+			}
+			return true
+		}
 		for i, r := range f.court.Wings {
-			if r.Site.ID != s.ID || f.Marks["amber:opened"] > 0 {
+			if r.Site.ID != s.ID {
 				continue
 			}
 			f.questItem("amber:switch", 1)
@@ -110,9 +160,15 @@ func (f *fieldSession) courtSite(s fieldSite) bool {
 				f.questItem("amber:opened", 1)
 			}
 		}
-		f.Progress.Message = f.orchardText()
-		if f.lights() == 7 {
+		switch {
+		case line != "" && f.lights() == 7:
+			f.Progress.Message = "Arch open · " + line
+		case f.lights() == 7:
 			f.Progress.Message = "The Threefold Arch opens in the Sap Kiln."
+		case line != "":
+			f.Progress.Message = line
+		default:
+			f.Progress.Message = f.orchardText()
 		}
 	}
 	return true

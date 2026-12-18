@@ -269,6 +269,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Direct unfinished patrols toward nearby live enemies during respawns](EXPEDITION_PROGRESS.md#december-18--a-live-patrol-on-the-ore-road)
 - [x] [Warn of the Queen’s level at the door and teach each attack through the bell that triggers it](EXPEDITION_PROGRESS.md#december-18--reading-the-bells-before-the-queen)
 - [x] [Warn before leaving boss loot behind and show when each boss will return](EXPEDITION_PROGRESS.md#december-18--returning-for-boss-loot)
+- [x] [Let players discover Vesper’s history and counters by reading the three Amber Court trees](EXPEDITION_PROGRESS.md#december-18--tors-daughter-and-the-orchard-trees)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

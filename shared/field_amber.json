@@ -8,6 +8,11 @@
     {"id":"yew","name":"A Hollow in the Yew","kind":"garden","enemy":"wolf","level":6,"site":{"id":"yew_key","kind":"dial","name":"Yew","z":-4}}
   ],
   "throne":{"id":"hound","name":"The Heartwood Den","kind":"ash","enemy":"warden_hound","level":7,"site":{"id":"amber_return","kind":"dungeon","name":"Return to Old Tor","x":-5,"z":5}},
+  "carvings":{
+    "elm_key":{"cast":"Briar circle","line":"I tied my ribbon over the thorns. He still tries to scratch them out. Step clear when the briars circle you."},
+    "ash_key":{"cast":"Wildfire","line":"He carried me out of the kiln. Now the fire follows him. Save your interrupt for the flames."},
+    "yew_key":{"cast":"Snap of winter","line":"He waits for me under the yew. When his breath turns white, move at once. The frost comes fast."}
+  },
   "links":[3,7,6],
   "inscription":"Light all three. Turning a tree also toggles its neighbours in the row above."
 }
