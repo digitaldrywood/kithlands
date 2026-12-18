@@ -123,13 +123,15 @@ func TestWildfireCounterDeadline(t *testing.T) {
 							hits++
 						}
 					}
+					_, _, regen, _, _ := f.memberBonuses(0)
+					afterBurn := max(0, mana-12)
 					if ms < 2600 {
 						interrupted := action == "interrupt" && e.Stun > 0 && !liveBlast(e)
 						guarded := action == "guard" && f.Shield > 0 && liveBlast(e)
 						if (!interrupted && !guarded) || hits != 0 || f.Cooldowns[action] <= 0 || f.Mana[0] >= mana {
 							t.Fatalf("early counter failed: hits=%d stun=%v mana=%v message=%q", hits, e.Stun, f.Mana[0], f.Progress.Message)
 						}
-					} else if hits != 1 || hp == f.Progress.HP || !e.Aftershock || e.Stun > 0 || f.Shield > 0 || f.Cooldowns[action] > 0 || f.Mana[0] < mana {
+					} else if hits != 1 || hp == f.Progress.HP || !e.Aftershock || e.Stun > 0 || f.Shield > 0 || f.Cooldowns[action] > 0 || f.Mana[0] < afterBurn || f.Mana[0] > afterBurn+float64(gap*(4+regen))/1000+.001 {
 						t.Fatalf("late counter: hits=%d hp=%v -> %v aftershock=%t stun=%v mana=%v", hits, hp, f.Progress.HP, e.Aftershock, e.Stun, f.Mana[0])
 					}
 				})
