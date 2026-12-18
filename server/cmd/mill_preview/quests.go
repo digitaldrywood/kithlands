@@ -38,6 +38,7 @@ type patrolEvidence struct {
 }
 
 type questDef struct {
+	AfterEvidence                                                 string
 	Evidence                                                      *patrolEvidence
 	RescueWard, ReadyLine                                         string
 	Threads                                                       []questThread
@@ -144,6 +145,11 @@ func (f *fieldSession) initQuests(dir string) error {
 		}
 		if e := q.Evidence; e != nil && (len(q.Patrols) != 2 || q.Item != "" || e.Name == "" || e.Icon == "" || e.Gold <= 0 || e.Finding == "" || e.Ready == "" || e.Coda == "") {
 			return fmt.Errorf("invalid patrol evidence %q", q.ID)
+		}
+		if q.AfterEvidence != "" && !slices.ContainsFunc(f.questBook, func(prev questDef) bool {
+			return prev.ID == q.After && prev.Evidence != nil
+		}) {
+			return fmt.Errorf("missing evidence for follow-up %q", q.ID)
 		}
 		sites := q.Chests
 		if r := q.Revisit; r != nil {
@@ -600,11 +606,25 @@ func (f *fieldSession) evidenceDrop(enemy *foeState, pile *lootPile) {
 		if f.sourcePile(q, questSource{Site: evidenceSource}) != nil {
 			continue
 		}
+		f.Progress.Message += " • On corpse · " + e.Name
 		pile.Items = append(pile.Items, fieldItem{
 			ID: "evidence-" + q.ID, Name: e.Name, Icon: e.Icon, Quantity: 1,
 			Delivery: q.ID, Source: evidenceSource, Description: e.Finding,
 		})
 	}
+}
+
+func (f *fieldSession) evidenceHint(q questDef) string {
+	e := q.Evidence
+	hint := fmt.Sprintf("Optional · Loot %s for %d extra gold", e.Name, e.Gold)
+	if p := f.sourcePile(q, questSource{Site: evidenceSource}); p != nil {
+		near, other := f.place(q.To), f.place(q.Alternate)
+		if other.dist(p.point) < near.dist(p.point) {
+			near = other
+		}
+		return hint + " from " + p.Name + " near " + near.Name + "."
+	}
+	return hint + "."
 }
 
 func (f *fieldSession) evidenceStory(q questDef) questDef {
@@ -614,11 +634,7 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 		q.Gold += e.Gold
 		q.Description = fmt.Sprintf("%s · %d gold bonus included\n%s", e.Name, e.Gold, e.Finding)
 	} else if !f.done(q.ID) {
-		hint := fmt.Sprintf("Optional · Loot %s for %d extra gold", e.Name, e.Gold)
-		if p := f.sourcePile(q, questSource{Site: evidenceSource}); p != nil {
-			hint += " from " + p.Name
-		}
-		q.Description += "\n" + hint + "."
+		q.Description += "\n" + f.evidenceHint(q)
 	}
 	return q
 }

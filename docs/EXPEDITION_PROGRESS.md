@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · The bell rim
+
+Elin can now fit the missing brass against the piece she found in the sluice. The first eligible Moss Jelly carries a single optional fragment. Leave it behind and the sound under the bridge still leads to the night crew. Bring it back and Elin tests whether the rim itself is calling the bats. Linn also recognizes the names on the foreman’s lamp when offering A chord of brass. The journal and quest giver identify the search ground nearest an unclaimed piece of evidence.
+
+In headless Chrome I used two copies of a test save after simulated kills at both crossings. I checked [the journal lead](proofs/expedition-brass-PqzXc7Pw/ford2.webp), clicked [the marked body](proofs/expedition-brass-PqzXc7Pw/ford3.webp), opened [its loot](proofs/expedition-brass-PqzXc7Pw/ford4.webp) and [took only the brass](proofs/expedition-brass-PqzXc7Pw/ford5.webp). After a respawn fight, Recall, the walk to town and a reload, [Elin recognized the piece](proofs/expedition-brass-PqzXc7Pw/take2.webp), [paid 11 gold](proofs/expedition-brass-PqzXc7Pw/take3.webp) and [described her test](proofs/expedition-brass-PqzXc7Pw/take4.webp). Without the fragment she [gave directions back](proofs/expedition-brass-PqzXc7Pw/skip2.webp), [paid 8 gold](proofs/expedition-brass-PqzXc7Pw/skip3.webp) and [reported the noise](proofs/expedition-brass-PqzXc7Pw/skip4.webp). Both saves recorded the expected gold, one completed quest and no automatic acceptance of The night watch.
+
+Passed `make validate-data balance-sim` and `cd server && go test -p 1 ./cmd/mill_preview -run '^Test(SharedJellyEvidence|PatrolEvidence|PaidQuestJournal|QuestTopic|LegacyQuestActionsOpenDialogue)$' -count=1`. Coverage includes reverse kill order, manual and bulk pickup, saved decisions, payment and preserving Tess’s sage when Elin’s clue is left behind.
+
 ## December 18 · From the quay to the mill
 
 All nine origin stories remember whether the hero finished the local errand before accepting the main quest. The journal and the first speaker or object now connect that result to the opening problem. Players who start directly keep the original opening. The first two fights in each origin identify the target by its name in combat. Vara needs to defeat the Watch Hound, for example, and Sol can complete the vow without waiting for sunset.

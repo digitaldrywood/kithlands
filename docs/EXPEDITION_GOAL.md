@@ -619,6 +619,7 @@ Develop:
 - [x] Salvaging
 - [x] Appearance customization · [Equipment portrait and return to cloak](proofs/expedition-mirror-izUmP0KE/choices.webp)
 - [x] Equipment tooltips
+- [x] [Make evidence matter in Elin’s and Linn’s follow-up conversations](EXPEDITION_PROGRESS.md#december-18--the-bell-rim) and give directions to unclaimed clues without requiring pickup.
 - [x] [Connect all nine local errands to their main story openings](EXPEDITION_PROGRESS.md#december-18--from-the-quay-to-the-mill) and identify all 18 early combat targets by name.
 - [x] [Match all five rare hunt clues and trophies to their map labels](EXPEDITION_PROGRESS.md#december-18--calling-a-rare-hunt) and check a paid summon through reload in the browser.
 - [x] [Open matching recipes from a bag stack](EXPEDITION_PROGRESS.md#december-18--from-loot-to-recipes), search by hunt or trophy and locate the crafting station without automatic travel.

@@ -71,6 +71,46 @@ func checkLootLink(t *testing.T, f *fieldSession, enemy, want string) {
 	t.Fatal("enemy missing", enemy)
 }
 
+func TestSharedJellyEvidence(t *testing.T) {
+	f := fresh(t)
+	f.unlock("alden")
+	f.swap("alden")
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	f.openSchool()
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:bond_alden_0") {
+		t.Fatal("missing water test")
+	}
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing patrol")
+	}
+	for _, id := range []string{"barley", "bank"} {
+		e := f.foe(id)
+		f.warp(e.point)
+		f.hit(e, 0, e.HP, "link")
+	}
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:letter") {
+		t.Fatal("missing turn-in")
+	}
+	for _, q := range f.memories {
+		if q.ID == "bond_alden_0" {
+			p := f.salvageLoot(q)
+			if p == nil || slices.ContainsFunc(p.Items, func(item fieldItem) bool { return item.Delivery == "letter" }) {
+				t.Fatal("skipping evidence must preserve the unclaimed sage", p)
+			}
+			f.warp(p.point)
+			f.takeLoot(p.ID + ":all")
+			if f.progress(q) != 1 {
+				t.Fatal("missing sage credit")
+			}
+			return
+		}
+	}
+	t.Fatal("missing companion quest")
+}
+
 func TestPatrolEvidence(t *testing.T) {
 	for _, mode := range []string{"skip", "take", "all"} {
 		t.Run(mode, func(t *testing.T) {
@@ -88,6 +128,9 @@ func TestPatrolEvidence(t *testing.T) {
 				f = next
 			}
 			for _, q := range f.questBook {
+				if q.ID == "letter" && q.Evidence == nil {
+					t.Fatal("missing optional brass")
+				}
 				if q.Evidence == nil {
 					continue
 				}
@@ -97,7 +140,13 @@ func TestPatrolEvidence(t *testing.T) {
 					t.Fatal("could not take patrol", q.ID)
 				}
 				f.AutoLoot = mode == "all"
-				for _, id := range q.Patrols {
+				patrols := slices.Clone(q.Patrols)
+				site := q.To
+				if mode == "all" {
+					slices.Reverse(patrols)
+					site = q.Alternate
+				}
+				for _, id := range patrols {
 					foe := f.foe(id)
 					f.warp(foe.point)
 					f.hit(foe, 0, foe.HP, "link")
@@ -110,6 +159,17 @@ func TestPatrolEvidence(t *testing.T) {
 				f.warp(pile.point)
 				drop := pile.ID
 				itemID := "evidence-" + q.ID
+				found := 0
+				for _, p := range f.Drops {
+					for _, item := range p.Items {
+						if item.ID == itemID {
+							found += item.Quantity
+						}
+					}
+				}
+				if found != 1 || !strings.Contains(f.questDirections(q).Description, f.place(site).Name) {
+					t.Fatal("expected a single recoverable clue near", site, found, f.questDirections(q).Description)
+				}
 				if f.neededLoot(pile.Items, f.openBook())[itemID] != q.Name {
 					t.Fatal("missing quest label", q.ID)
 				}
@@ -154,6 +214,17 @@ func TestPatrolEvidence(t *testing.T) {
 				}
 				if f.Gold != gold+want || f.Recent[0].Gold != want || f.questAction("quest:"+q.ID) || f.sourcePile(q, questSource{Site: evidenceSource}) != nil {
 					t.Fatal("incorrect payment or stale evidence", q.ID, f.Gold-gold)
+				}
+				if q.ID == "letter" || q.ID == "mine" {
+					reload()
+					next := slices.IndexFunc(f.questBook, func(n questDef) bool { return n.After == q.ID })
+					if next < 0 || f.questBook[next].AfterEvidence == "" {
+						t.Fatal("missing story continuation", q.ID)
+					}
+					follow := f.questBook[next]
+					if (f.questDirections(follow).Description == follow.AfterEvidence) != (mode != "skip") {
+						t.Fatal("follow-up ignored evidence decision", q.ID)
+					}
 				}
 			}
 		})

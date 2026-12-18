@@ -300,7 +300,7 @@ func (f *fieldSession) hostCard() *councilCard {
 		details.Work = f.questAdvice(q)
 	}
 	if status == "ready" && q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
-		details.Work = fmt.Sprintf("Optional · Return %s before claiming for %d extra gold.", q.Evidence.Name, q.Evidence.Gold)
+		details.Work = f.evidenceHint(q)
 	}
 	if f.needsInvestigation(q) && count >= q.Goal {
 		details.Count, details.Goal = 0, 1
@@ -560,6 +560,9 @@ func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, 
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {
+	if q.AfterEvidence != "" && f.done(q.After) && f.Marks["picked:"+q.After+":"+evidenceSource] > 0 {
+		q.Description = q.AfterEvidence
+	}
 	if q.Evidence != nil {
 		q = f.evidenceStory(q)
 	}
