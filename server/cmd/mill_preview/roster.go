@@ -36,6 +36,8 @@ type fieldHero struct {
 	PendingGuide  *journalEntry   `json:"pending_guide,omitempty"`
 	PendingErrand *journalEntry   `json:"pending_errand,omitempty"`
 	VisitOpen     bool            `json:"visit_open,omitempty"`
+	StoryTitle    string          `json:"story_title,omitempty"`
+	History       []storyNote     `json:"history,omitempty"`
 	Locker        *personalLocker `json:"locker,omitempty"`
 	StarterArmor  string          `json:"starter_armor"`
 	StarterProp   string          `json:"starter_prop"`
@@ -576,6 +578,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].PendingGuide = f.pendingGuide(h.ID)
 		if v.Roster[i].VisitOpen {
 			d := f.story(h.ID)
+			v.Roster[i].StoryTitle = d.Chronicle.Title
 			v.Roster[i].Description = d.Chronicle.Title + "\n" + d.Steps[homecoming][2] + "\n\n" + v.Roster[i].Description
 		}
 		if f.Marks["kept:"+h.ID] > 0 {

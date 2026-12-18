@@ -8,6 +8,7 @@ var initialized := false
 var survey_revision := 0
 var intent := {}
 var fitting := ""
+var read_story := ""
 var axis := Vector2.ZERO
 var sent_movement := false
 var delay := 0.0
@@ -95,6 +96,8 @@ func _send(direction: Vector2) -> void:
 	var payload := intent.duplicate()
 	if fitting:
 		payload.fitting = fitting
+	if read_story:
+		payload.read_story = read_story
 	if not orders.is_empty():
 		payload.action = orders.pop_front()
 	_resuming_drill = payload.get("resume_drill", false)

@@ -8,6 +8,42 @@ import (
 	"testing"
 )
 
+func TestFinishedStories(t *testing.T) {
+	f := fresh(t)
+	f.Marks = map[string]int{}
+	f.Chapters = map[string]int{}
+	for _, d := range f.storyDefs {
+		f.unlock(d.ID)
+		request := fieldCommand{ReadStory: d.ID}
+		check := func(c fieldCommand, allowed bool) {
+			t.Helper()
+			v := pulse(f, c)
+			found := false
+			for _, hero := range v.Roster {
+				if len(hero.History) == 0 {
+					continue
+				}
+				if hero.ID != d.ID || hero.StoryTitle != d.Chronicle.Title || hero.History[len(hero.History)-1].Text != d.Steps[homecoming][2] {
+					t.Fatal("unexpected story", hero.ID)
+				}
+				found = true
+			}
+			if found != allowed {
+				t.Fatal("history visibility", d.ID, found)
+			}
+		}
+		f.Chapters[d.ID] = homecoming
+		check(request, false)
+		f.Chapters[d.ID] = len(d.Steps)
+		check(fieldCommand{}, false)
+		check(request, true)
+		check(fieldCommand{}, false)
+		f.Marks["completed_origin:"+d.ID] = 1
+		f.Chapters[d.ID] = 1
+		check(request, true)
+	}
+}
+
 func TestJournalOpening(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

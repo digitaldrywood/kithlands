@@ -471,6 +471,17 @@ func (f *fieldSession) chartPosition(frame *fieldFrame, acknowledged int) {
 
 func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	defer f.chartPosition(&result, c.SurveyRev)
+	if c.ReadStory != "" {
+		defer func() {
+			for i, hero := range result.Roster {
+				if hero.ID == c.ReadStory && hero.VisitOpen {
+					d := f.story(hero.ID)
+					result.Roster[i].History = f.journalNotes(d, len(d.Steps))
+					break
+				}
+			}
+		}()
+	}
 	dt := min(maxFieldStep, max(0.0, now.Sub(f.last).Seconds()))
 	if f.last.IsZero() {
 		dt = 0

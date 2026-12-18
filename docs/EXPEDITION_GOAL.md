@@ -303,6 +303,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Review single batches that would spend ingredients for an active or paused quest](EXPEDITION_PROGRESS.md#december-18--crafting-with-quest-supplies)
 - [x] [Keep Mira’s whispered name and the moths’ warning intact when starting Briarwell through Lume’s garden](EXPEDITION_PROGRESS.md#december-18--the-speckled-petals)
 - [x] [Keep the accepted opening and the council’s question in Story so far without lengthening the roster recap](EXPEDITION_PROGRESS.md#december-18--remembering-the-first-clue)
+- [x] [Read completed hero stories in Journal → Done and return to an active contract without abandoning it](EXPEDITION_PROGRESS.md#december-18--completed-hero-stories)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

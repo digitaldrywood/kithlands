@@ -9,6 +9,7 @@ type fieldCommand struct {
 	SurveyRev   int         `json:"survey_rev,omitempty"`
 	ResumeDrill bool        `json:"resume_drill,omitempty"`
 	Fitting     string      `json:"fitting,omitempty"`
+	ReadStory   string      `json:"read_story,omitempty"`
 	Order       *fieldOrder `json:"order"`
 	DX          float64     `json:"dx"`
 	DZ          float64     `json:"dz"`

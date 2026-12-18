@@ -837,6 +837,12 @@ func _story() -> Dictionary:
 	return story if story and story.get("id", "") else {}
 
 
+func archive_selection() -> String:
+	if visible and page == "quests" and category == Journal.Tab.DONE:
+		return items.get(selection, {}).get("archive", "")
+	return ""
+
+
 func _journal() -> Array:
 	var rows := _array("quests")
 	if category in [Journal.Tab.ACTIVE, Journal.Tab.ALL]:
@@ -844,6 +850,8 @@ func _journal() -> Array:
 	if category in [Journal.Tab.BONDS, Journal.Tab.DONE]:
 		rows = rows + _array("away_bonds")
 	var quests := Journal.ordered(rows, state.get("level", 1))
+	if category == Journal.Tab.DONE:
+		quests = Journal.finished_stories(_array("roster")) + quests
 	if category == Journal.Tab.DONE and state.get("recent"):
 		quests = [Journal.rewards(state.recent)] + quests
 	if category == Journal.Tab.BONDS:
@@ -1319,6 +1327,8 @@ func _quest_prize(piece: Dictionary) -> String:
 
 
 func _quest_icon(e: Dictionary) -> Texture2D:
+	if e.get("archive"):
+		return HUD.portrait(e.archive, ART.charm)
 	if e.has("trail"):
 		return HUD.portrait(e.trail.id, ART.charm)
 	if e.get("help"):
@@ -1523,7 +1533,11 @@ func _leave_mission() -> void:
 	elif state.get("frontier") and state.frontier.active:
 		_alternate("frontier:leave", "Back to camp")
 	elif state.get("contract_id", ""):
-		_alternate("contract:leave", "Abandon contract")
+		var owner := str(state.contract_id)
+		if page == "roster" and items.get(selection, {}).get("id") != owner:
+			_action("bond_hero:" + owner, "View active contract")
+		else:
+			_alternate("contract:leave", "Abandon contract")
 	else:
 		_alternate("story:leave", "Leave story")
 
@@ -1650,7 +1664,10 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if not bond:
 		lines.append(e.description)
 	if story:
-		lines.append("Leave the current mission to play a story.")
+		if state.get("contract_id"):
+			lines.append("Active contract   ·   " + story.name)
+		else:
+			lines.append("Leave the current mission to play a story.")
 		_leave_mission()
 		return
 	if e.active:

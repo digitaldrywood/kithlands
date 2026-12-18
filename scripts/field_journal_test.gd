@@ -498,6 +498,12 @@ func _check_offers() -> void:
 func _check_story_notes() -> void:
 	var notes := [{"title": "Wheel", "text": "First"}, {"title": "Gate", "text": "Second"}]
 	var entries := PackedStringArray()
+	var archive := Journal.finished_stories([{"id": "brin"}, {"id": "mira", "name": "Mira", "story_title": "The well", "history": notes}])
+	assert(archive.size() == 1 and archive[0].done and archive[0].archive == "mira")
+	var page := Page.new()
+	Journal.describe(page, archive[0], entries)
+	assert("Second" in entries[0] and "First" in entries[1] and page.action == "bond_hero:mira")
+	entries.clear()
 	Journal.story_notes(notes, entries, false)
 	assert(entries.size() == 1 and "Story so far" in entries[0])
 	entries.clear()

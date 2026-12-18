@@ -288,6 +288,22 @@ static func tracked(info: Dictionary) -> Dictionary:
 	return pick
 
 
+static func finished_stories(roster: Array) -> Array:
+	var rows := []
+	for hero in roster:
+		if hero.get("story_title"):
+			rows.append({
+				"id": "history_" + hero.id,
+				"name": hero.story_title,
+				"caption": hero.name + "   ·   Completed story",
+				"archive": hero.id,
+				"history": hero.get("history", []),
+				"help": true,
+				"done": true
+			})
+	return rows
+
+
 static func rewards(recent: Array) -> Dictionary:
 	return {
 		"id": "reward_history",
@@ -324,6 +340,13 @@ static func _resume_bond(book, entry: Dictionary, lines: PackedStringArray) -> v
 
 
 static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
+	if e.get("archive"):
+		if e.history.is_empty():
+			lines.append("Opening story…")
+		else:
+			_append_history(e.history, lines)
+		book._action("bond_hero:" + e.archive, "View in roster")
+		return
 	if e.get("return_home"):
 		var next := "Talk to " + str(e.turn_in) if e.get("turn_in") else str(e.objective)
 		lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [e.region, next])
@@ -488,9 +511,13 @@ static func story_notes(notes: Array, lines: PackedStringArray, expanded: bool) 
 	var caption := "Back to objective" if expanded else "Story so far   ·   %d" % notes.size()
 	lines.append("[url=story_notes][color=#91dbef]%s[/color][/url]" % caption)
 	if expanded:
-		for index in range(notes.size() - 1, -1, -1):
-			var note: Dictionary = notes[index]
-			lines.append("\n[color=#f3ce87]%s[/color]\n%s" % [note.title, note.text])
+		_append_history(notes, lines)
+
+
+static func _append_history(notes: Array, lines: PackedStringArray) -> void:
+	for index in range(notes.size() - 1, -1, -1):
+		var note: Dictionary = notes[index]
+		lines.append("\n[color=#f3ce87]%s[/color]\n%s" % [note.title, note.text])
 
 
 static func practice_link(book, trade: String, student: String, lines: PackedStringArray) -> void:

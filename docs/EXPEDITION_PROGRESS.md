@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Completed hero stories
+
+Each completed hero has a portrait and story in Done. The server includes the selected hero’s history only on request. The ending comes first, followed by the recorded decisions and earlier clues. The history reflects the current save, not separate copies of every replay. In a browser fixture, opened [Rook’s story](proofs/expedition-stories-3x3MEr/2.webp), selected [View active contract](proofs/expedition-stories-3x3MEr/3.webp) on his roster entry, and returned to [Mira’s unclaimed reward](proofs/expedition-stories-3x3MEr/4.webp) without sending any gameplay action. Targeted Go tests covered all nine heroes, unfinished and completed chapters, replays and requests for a single history. Godot headless profile, journal and resume tests passed. The earlier make test run at eea25b69 passed with mill_preview in 1094.624 seconds. A separate full run is underway for the archive.
+
 ## December 18 · Remembering the first clue
 
 An accepted offer records which opening the player saw. Finishing the local errand later cannot rewrite that choice. Legacy saves without that record retain their existing first note. Council clues and questions appear alongside recorded pledges. Checked all nine direct and local openings across reloads, declines, both pledge branches, checkpoint recaps and migration with targeted Go tests. Inspected [Mira’s garden opening](proofs/expedition-journal-GO2w2A/mira.webp) after accepting and [Ulla’s fourth lunch box](proofs/expedition-journal-GO2w2A/brin.webp) in an older Brin browser save.

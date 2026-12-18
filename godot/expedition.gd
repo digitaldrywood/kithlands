@@ -1552,6 +1552,7 @@ func _process(dt: float) -> void:
 		)
 	var mode := int(shelf.settings.values.movement)
 	var turning := false
+	link.read_story = bag.archive_selection()
 	link.fitting = bag.equipment.who if bag.equipment.is_visible_in_tree() else ""
 	link.axis = Vector2.ZERO
 	if mode != 2:
