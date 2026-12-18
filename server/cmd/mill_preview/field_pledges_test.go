@@ -114,6 +114,36 @@ func TestPledgeRecovery(t *testing.T) {
 	}
 }
 
+func TestPledgeReportMarker(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			f.Chapters[d.ID] = restoration
+			site := d.stepID(councilVisit)
+			for branch, route := range d.Chronicle.Vows {
+				f.Marks = map[string]int{"vow:" + d.ID: branch + 1}
+				for _, stop := range route.Stops {
+					if f.questHosts()[site] != "" {
+						t.Fatal("early report marker", branch)
+					}
+					f.vowVisit(d, d.stepID(stop.Site))
+				}
+				v := f.frame(false)
+				if v.QuestHosts[site] != "ready" || v.Story.Action != "use:"+site {
+					t.Fatal("report missing from map", branch, v.QuestHosts[site], v.Story.Action)
+				}
+				f.warp(f.place(site).point)
+				c := f.vowCard(d)
+				f.vowReply(c, "reply:"+c.Replies[route.Correct].ID)
+				if f.questHosts()[site] != "" || f.Marks["kept:"+d.ID] != 2 {
+					t.Fatal("report still active", branch)
+				}
+			}
+		})
+	}
+}
+
 func TestPledgeConsequences(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -132,7 +162,7 @@ func TestPledgeConsequences(t *testing.T) {
 					story := f.frame(false).Story
 					last := story.Notes[len(story.Notes)-1]
 					reply := f.vowCard(d)
-					if reply.Reward != "" || !strings.Contains(reply.Response, f.material(v.Gift).Name+" ×1") {
+					if f.questHosts()[d.stepID(councilVisit)] != "" || reply.Reward != "" || !strings.Contains(reply.Response, f.material(v.Gift).Name+" ×1") {
 						t.Fatal("repair reward must be pending", reply)
 					}
 					if last.Title != answer || last.Text != v.Setbacks[i] || story.Description != last.Text || !strings.Contains(reply.Response, last.Text) {

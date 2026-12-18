@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Reporting the evidence
+
+TestPledgeReportMarker checks both paths for every hero. The speaker gets a turn-in marker after the final clue. The marker clears on success or a repair assignment. The targeted pledge, chronicle, quest host, homecoming and rescue tests passed, along with make balance-sim.
+
+In headless Chrome, Rook found Seta by the [gold question mark](proofs/expedition-report-VuL4bW/step1.webp) and [map](proofs/expedition-report-VuL4bW/step2.webp). Clicking her opened the [hearing](proofs/expedition-report-VuL4bW/step3.webp). Choosing two children per jar [earned compost](proofs/expedition-report-VuL4bW/step4.webp) and [cleared the marker](proofs/expedition-report-VuL4bW/step5.webp).
+
 ## December 18 · Returning to a rescue
 
 Rook chose to help the Tollman. Returning from camp still told him to drive the guardian away. Camp now shows the rescue plan or latest journal entry. Resuming, backtracking and directions after a story kill use the current journal objective. TestGuardianCampReturn leaves, saves, reloads and resumes before and after helping each of the nine guardians. No save format changes.
