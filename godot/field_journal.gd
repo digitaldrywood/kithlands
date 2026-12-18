@@ -343,8 +343,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			book._alternate("story:visit:%s:%s" % [e.return_home, e.id], "Travel & track")
 		return
 	if paused_bond(e):
-		var progress := "   ·   " + str(e.progress) if e.get("progress") else ""
-		lines.append("[color=#f3ce87]%s[/color]" % e.objective + progress)
+		lines.append("[color=#f3ce87]%s[/color]" % e.objective)
 		_resume_bond(book, e, lines)
 		lines.append(e.description)
 		_connections(book, e, lines)
@@ -699,7 +698,12 @@ static func open_chapter(book, command: String) -> bool:
 		return false
 	var key := "quests/" + command.trim_prefix("chapter:")
 	if not book.items.has(key):
-		book._filter(0)
+		var away := false
+		for entry in book.state.get("away_bonds", []):
+			if key == "quests/" + entry.id:
+				away = true
+				break
+		book._filter(Tab.BONDS if away else Tab.ALL)
 	book._select(key)
 	book._reveal_selection()
 	return true

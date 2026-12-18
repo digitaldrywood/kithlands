@@ -1142,6 +1142,19 @@ func TestSharedBossHunts(t *testing.T) {
 				t.Fatal("missing offer", links)
 			}
 			accept(bond)
+			if tc.hero == "brin" {
+				f.warp(f.rules.Spawn)
+				f.swap("alden")
+				if links := entry(q.ID).SharedHunts; len(links) != 1 || links[0].ID != bond || !strings.Contains(links[0].Label, "Bring Brin") {
+					t.Fatal("missing reserve warning", links)
+				}
+				f.questItem("memory:"+bond, 1)
+				if len(entry(q.ID).SharedHunts) != 0 {
+					t.Fatal("ready reserve quest still asks for a kill")
+				}
+				delete(f.Marks, "memory:"+bond)
+				f.swap(tc.hero)
+			}
 			for _, id := range []string{q.ID, bond} {
 				if links := entry(id).SharedHunts; len(links) != 1 || !strings.Contains(links[0].Label, "Also counts") {
 					t.Fatal("missing active hunt", links)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Reserve boss credit
+
+A regional or companion hunt links paused chapters for the same boss. At camp the player can review which hero and quest will sit out, then swap and return to the original pin. A chapter that already has kill credit drops out of the reminder. TestSharedBossHunts covers the reserve and return states. Headless journal and resume tests passed. Inspected [the reminder](proofs/expedition-reserve-boss-khTL2J/2.webp), [the swap preview](proofs/expedition-reserve-boss-khTL2J/3.webp), [Brin leading](proofs/expedition-reserve-boss-khTL2J/4.webp) and [the original pin](proofs/expedition-reserve-boss-khTL2J/5.webp) in the browser.
+
 ## December 18 · Shared boss hunts
 
 The journal names the other quest giver before the fight and links to their offer. Accept at the NPC with the companion present. Both active entries show shared credit until the kill. Each reward still has its own turn-in. TestSharedBossHunts checks prior kills, locked chapters, acceptance and separate turn-ins for Brin, Rook and Vara. Boss rematch, advice, memory branch, evidence and vault direction tests, make balance-sim and headless journal and resume tests passed. Inspected the browser flow from [the Queen](proofs/expedition-shared-boss-1qDn5k/2.webp) through [Brin’s offer](proofs/expedition-shared-boss-1qDn5k/3.webp), [Miner Linn](proofs/expedition-shared-boss-1qDn5k/4.webp) and [both active hunts](proofs/expedition-shared-boss-1qDn5k/8.webp).

@@ -541,7 +541,8 @@ func _initialize() -> void:
 	var lines_bond := PackedStringArray()
 	Journal.describe(bond_book, bond, lines_bond)
 	assert(Journal.caption(bond).contains("Paused") and bond_book.action == "bond_hero:alden")
-	assert("\n".join(lines_bond).contains("1 / 3") and bond_book.alternate == "")
+	assert(Journal.heading(bond_book, bond, "").contains("1 / 3"))
+	assert(not "\n".join(lines_bond).contains("1 / 3") and bond_book.alternate == "")
 	bond_book.state = {
 		"can_swap": true, "leader": 0, "party": [{"hero_id": "brin", "name": "Brin"}],
 		"roster": [{"id": "alden", "available": true, "swap": {"slot": 0}}],

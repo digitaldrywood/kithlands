@@ -1475,16 +1475,31 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 		}
 		if kind, ok := strings.CutPrefix(q.Event, "kill:"); ok && f.rules.Foes[kind].Boss && !row.Done && n < q.Goal && len(q.Patrols) == 0 && f.Home == nil && f.Contract == nil {
-			for _, prior := range hunts[kind] {
+			for _, prior := range hunts[q.Event] {
 				other := &frame.Quests[prior.index]
 				row.linkHunt(*other, prior.host)
 				other.linkHunt(row, npc.Name)
 			}
-			hunts[kind] = append(hunts[kind], hunt{len(frame.Quests), npc.Name})
+			hunts[q.Event] = append(hunts[q.Event], hunt{len(frame.Quests), npc.Name})
 		}
 		frame.Quests = append(frame.Quests, row)
 	}
+	if len(hunts) == 0 {
+		return
+	}
+	for _, q := range f.memories {
+		matches := hunts[q.Event]
+		if len(matches) == 0 || len(q.Patrols) > 0 || !f.memoryAccepted(q) || f.done(q.ID) || f.progress(q) >= q.Goal || slices.Contains(f.Lineup[:f.Progress.Size], q.Companion) {
+			continue
+		}
+		link := fieldOption{ID: q.ID, Label: "Bring " + f.hero(q.Companion).Name + " for credit on " + q.Name}
+		for _, match := range matches {
+			row := &frame.Quests[match.index]
+			row.SharedHunts = append(row.SharedHunts, link)
+		}
+	}
 }
+
 func (f *fieldSession) questAction(action string) bool {
 	return f.questChoice(action, "")
 }
