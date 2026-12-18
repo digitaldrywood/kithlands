@@ -7,6 +7,51 @@ import (
 	"testing"
 )
 
+func TestVisitGuideClaim(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for index, path := range d.Fellow.Paths {
+			t.Run(d.ID+"/"+path.Label, func(t *testing.T) {
+				f := contractParty(t, d.ID)
+				id := fellowID(d.ID, 0)
+				run := &fellowshipRun{Path: index, Stage: len(path.Stops) - 1, Paused: true, Guide: d.Fellow.home}
+				f.Fellows = map[string]*fellowshipRun{d.ID: run}
+				travel := "story:visit:" + d.ID + ":" + id
+				if f.storyAction(travel) {
+					t.Fatal("bypassed unfinished escort")
+				}
+				run.Pending = true
+				lineup, gold, count := f.Lineup, f.Gold, f.count(path.Gift)
+				qty := run.quantity(d.Fellow)
+				v := pulse(f, fieldCommand{Action: travel})
+				if v.Guidance != id || v.Pinned != id || f.Visiting != d.ID || f.questHosts()[id] != "ready" {
+					t.Fatal("lost guide on trip", v.Guidance, v.Pinned, f.Visiting)
+				}
+				for _, hero := range v.Roster {
+					if hero.ID == d.ID && hero.PendingGuide != nil {
+						t.Fatal("duplicate journal row")
+					}
+				}
+				f = reloadOrders(t, f)
+				claim := fieldCommand{Action: "reply:aid:claim:" + d.ID}
+				pulse(f, claim)
+				if f.Gold != gold || !f.guideReady(d.ID) {
+					t.Fatal("remote claim")
+				}
+				f.warp(d.Fellow.home)
+				v = pulse(f, fieldCommand{Action: "use:" + id})
+				if v.Council == nil || v.Council.Errand == nil || v.Council.Errand.Quantity != qty || v.Guidance != id {
+					t.Fatal("missing reward", v.Council, v.Guidance)
+				}
+				v = pulse(f, claim)
+				pulse(f, claim)
+				if f.Gold != gold+d.Fellow.Gold || f.count(path.Gift) != count+qty || f.fellowGift(d.ID) != path.Gift || f.Lineup != lineup || v.Pinned == id || f.Visiting != d.ID || !f.completedOrigin(d.ID) {
+					t.Fatal("wrong payout or progress", f.Gold, f.count(path.Gift), v.Pinned)
+				}
+			})
+		}
+	}
+}
+
 func TestGuideReunion(t *testing.T) {
 	seen := map[string]bool{}
 	for _, d := range fresh(t).storyDefs {

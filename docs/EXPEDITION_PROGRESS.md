@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Collecting a guide reward together
+
+Once the homeland is open, the journal offers party travel and tracking for completed guide work. Only the guide can pay the reward. In headless Chromium the [ready marker](proofs/expedition-claim-14DjAP/step1.webp) led to [Lockhand Bren](proofs/expedition-claim-14DjAP/step2.webp). Clicking Complete quest awarded [8 XP, 12 gold and three flax](proofs/expedition-claim-14DjAP/step3.webp) without leaving the region. TestVisitGuideClaim covered both paths in nine homelands, save and reload, duplicate and remote claims, and rejecting unfinished work. TestGuideReunion, TestFellowshipJournalReturn, TestUnfinishedErrandReturn, TestFellowshipOptIn and make balance-sim passed. Party travel from the journal has server coverage only.
+
 ## December 18 · A fight on two fronts
 
 First visits and opening waves retain their familiar positions. Second visits change the direction of attack. Veteran pairs split around the objective, while lone reinforcements approach from new angles. In headless Chromium the veteran sluice shows [both approaches](proofs/expedition-flank-tNWRIA/step2.webp) before [the bats close in](proofs/expedition-flank-tNWRIA/step3.webp). TestReturnWaveRoutes checked actual arrivals, reload, clear paths, back line spacing and wipe resets with and without aid where waves remain. TestFieldSecondContracts, TestFieldVeteranContracts, TestVeteranWaveLevels, TestContractReclaimDelay, TestContractWipeKeepsLoot, make validate-data and make balance-sim passed. Other locations and native playback still need visual inspection.

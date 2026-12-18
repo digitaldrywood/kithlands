@@ -151,7 +151,7 @@ func (f *fieldSession) journalView() fieldJournal {
 			view.Pinned = key
 		}
 	}
-	if guide := f.guideOffer(); guide != "" && f.Marks["track:"+guide] > 0 {
+	if guide := f.trackableGuide(); guide != "" && f.Marks["track:"+guide] > 0 {
 		view.Pinned = guide
 	}
 	if hunt := f.visitingHunt(); hunt != "" && f.Marks["track:"+hunt] > 0 {
@@ -375,7 +375,7 @@ func (f *fieldSession) journalAction(action string) bool {
 			return true
 		}
 	default:
-		valid := hunt != "" && id == hunt || f.canPinQuarry(id) || f.canPinWild(id) || f.canPinDetour(id) || id == f.guideOffer()
+		valid := hunt != "" && id == hunt || f.canPinQuarry(id) || f.canPinWild(id) || f.canPinDetour(id) || id == f.trackableGuide()
 		for _, q := range f.openBook() {
 			if q.ID == id && f.done(q.After) && !f.done(id) {
 				valid = true
@@ -391,7 +391,7 @@ func (f *fieldSession) journalAction(action string) bool {
 		if run, _ := f.activeFellow(); run != nil {
 			run.DeferDetour = false
 		}
-		guide := f.guideOffer()
+		guide := f.trackableGuide()
 		if id != "" && (id == key || id == guide || id == hunt) {
 			if f.Marks == nil {
 				f.Marks = map[string]int{}

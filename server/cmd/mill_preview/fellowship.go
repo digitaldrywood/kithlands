@@ -168,6 +168,9 @@ func (f *fieldSession) visitingGuide(d storyDef) *councilCard {
 	if id == "" || f.Visiting != id || f.meeting.fellow != id || !f.near(f.place(fellowID(id, 0))) || f.inBattle() {
 		return nil
 	}
+	if f.guideReady(id) {
+		return f.fellowCard(d)
+	}
 	v := d.Fellow
 	card := &councilCard{HeroID: id, Name: v.Name, Quest: v.Title, Dismiss: "aid:" + id + ":decline", Replies: []answer{}}
 	if gift := f.fellowGift(id); gift != "" {
@@ -241,8 +244,16 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 	return c
 }
 
+func (f *fieldSession) guideReady(id string) bool {
+	run := f.Fellows[id]
+	return id != "" && run != nil && run.Pending
+}
+
 func (f *fieldSession) fellowReply(action string) {
-	id := f.soloID()
+	id := f.errandID()
+	if f.Visiting != "" && (!f.guideReady(id) || action != "reply:aid:claim:"+id) {
+		return
+	}
 	d := f.story(id)
 	if id != "" && f.meeting.fellow == id && action == "reply:aid:"+id+":decline" {
 		f.meeting = questMeeting{}
@@ -266,6 +277,7 @@ func (f *fieldSession) fellowReply(action string) {
 			r.Guide = d.Fellow.home
 			r.Paused = false
 		}
+		delete(f.Marks, "track:"+fellowID(id, 0))
 		r.Pending = false
 		r.Stage++
 		f.meeting = questMeeting{}
@@ -707,8 +719,14 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	f.dirty = true
 }
 
-func (f *fieldSession) guideOffer() string {
-	id := f.soloID()
+func (f *fieldSession) trackableGuide() string {
+	id := f.errandID()
+	if f.guideReady(id) {
+		return fellowID(id, 0)
+	}
+	if f.Visiting != "" {
+		return ""
+	}
 	if id == "" || f.Fellows[id] != nil {
 		return ""
 	}
@@ -753,7 +771,17 @@ func (f *fieldSession) pendingGuide(id string) *journalEntry {
 	if r.Retry {
 		row.Description += "\n" + r.restartHint(path)
 	}
-	if f.Chapters[id] == len(d.Steps) {
+	if r.Pending && f.visitReady(id) {
+		row.TurnIn = v.Name
+		row.Description += "\nReward · " + row.Reward
+		row.Action = "story:visit:" + id + ":" + row.ID
+		if f.Visiting == id {
+			row.Local = true
+			row.Label = "Return to " + v.Name
+			row.Action = "use:" + row.ID
+			row.Description = path.Label
+		}
+	} else if f.Chapters[id] == len(d.Steps) {
 		row.Description += "\nThis starts a solo replay. Your recruitment and quest progress stay saved."
 	}
 	return row

@@ -156,11 +156,11 @@ func (f *fieldSession) questHosts() map[string]string {
 	if f.inLock() && f.Lock != nil && f.Lock.Phase == "return" {
 		hosts[dock] = "ready"
 	}
-	if id := f.soloID(); id != "" {
+	if id := f.errandID(); f.guideReady(id) {
+		hosts[fellowID(id, 0)] = "ready"
+	} else if id := f.soloID(); id != "" {
 		if run := f.Fellows[id]; run == nil {
 			hosts[fellowID(id, 0)] = "offer"
-		} else if run.Pending && !run.Paused {
-			hosts[fellowID(id, 0)] = "ready"
 		}
 	}
 	if f.Rescue.Active && f.Rescue.Ready {

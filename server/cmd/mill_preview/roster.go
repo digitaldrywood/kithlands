@@ -606,7 +606,9 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 			v.Roster[i].StoryLevel = f.recruitLevel(f.Masteries[h.ID].Training)
 		}
 		v.Roster[i].Checkpoint = f.storyCheckpoint(h.ID)
-		v.Roster[i].PendingGuide = f.pendingGuide(h.ID)
+		if row := f.pendingGuide(h.ID); row != nil && !row.Local {
+			v.Roster[i].PendingGuide = row
+		}
 		if v.Roster[i].VisitOpen {
 			d := f.story(h.ID)
 			v.Roster[i].StoryTitle = d.Chronicle.Title

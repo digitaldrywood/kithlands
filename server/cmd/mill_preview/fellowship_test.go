@@ -262,7 +262,7 @@ func TestFellowshipJournalReturn(t *testing.T) {
 					row = hero.PendingGuide
 				}
 			}
-			if row == nil || !row.Ready || row.Action != action || row.ID != fellowID(d.ID, 0) {
+			if row == nil || !row.Ready || row.Action != "story:visit:"+d.ID+":"+row.ID || row.ID != fellowID(d.ID, 0) {
 				t.Fatal(row)
 			}
 			f.warp(f.place("market").point)

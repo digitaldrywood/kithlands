@@ -56,6 +56,10 @@ func (f *fieldSession) travelToObjective(home, target string) bool {
 		if f.Hunting[target] == 0 && f.trophyPile(&h.huntTarget) == nil {
 			return false
 		}
+	case fellowID(home, 0):
+		if !f.guideReady(home) {
+			return false
+		}
 	case detourID(home):
 		if f.Marks[target] == 0 || f.done(target) {
 			return false
@@ -128,6 +132,9 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 	f.localErrandFrame(d, frame)
 	f.projectFrame(d, frame)
 	frame.Visiting = d.ID
+	if row := f.pendingGuide(d.ID); row != nil && row.Ready {
+		frame.Quests = append(frame.Quests, *row)
+	}
 	frame.Story = storyCard{Level: 1,
 		ID: d.ID, Name: f.hero(d.ID).Homeland, Progress: "Visit",
 		Description: fmt.Sprintf("%s • %s and %s. Visit %s for training or open the journal for your town project.", d.Workshop.Name, d.Workshop.Merchant, d.Workshop.Bench, d.Resident),
