@@ -53,6 +53,16 @@ func (q trialDef) replay(trace string) (string, bool) {
 	return state, true
 }
 
+func (t *trialRun) checkRoute(q trialDef, board string) {
+	if q.Kind != "trail" && q.Kind != "push" && q.Kind != "pour" {
+		return
+	}
+	route := q.solution(board)
+	if route == "" || len(t.Trace)+len(route) > trialLimit {
+		t.Note = "No route from here. Undo a move or reset."
+	}
+}
+
 func (f *fieldSession) checkTrials(s *expedition) error {
 	for id, t := range s.Practice {
 		d := f.story(id)
@@ -60,9 +70,11 @@ func (f *fieldSession) checkTrials(s *expedition) error {
 		if !ok || t == nil || len(t.Trace) > trialLimit || t.Hand < 0 || t.Hand > 7 || t.Hand != 0 && q.Kind != "signal" {
 			return fmt.Errorf("invalid trial for %s", id)
 		}
-		if _, legal := q.replay(t.Trace); !legal {
+		board, legal := q.replay(t.Trace)
+		if !legal {
 			return fmt.Errorf("invalid trial history for %s", id)
 		}
+		t.checkRoute(q, board)
 	}
 	return nil
 }
@@ -130,6 +142,12 @@ func (f *fieldSession) trialAction(action string) {
 	t := f.Practice[d.ID]
 	q := v.trialDef
 	t.Note = ""
+	defer func() {
+		if t.Note == "" && f.Practice[d.ID] == t {
+			board, _ := q.replay(t.Trace)
+			t.checkRoute(q, board)
+		}
+	}()
 	t.Serial++
 	f.dirty = true
 	switch cmd {

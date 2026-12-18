@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Trial guidance and recovery
+
+G or the guide button now asks before the first move that would forfeit mastery. Escape dismisses that prompt. Already guided trials and practice with no remaining mastery award still allow direct help. The server checks routes in push, trail and pouring trials on input and reload. A dead end prompts Undo or Reset without spending mastery.
+
+I continued the Mill Bat save to the millstone in isolated Chrome. G showed [the three-point cost](proofs/expedition-trials-BG7Ay4Rq/mill2.webp). Escape followed by 1, 2, 2, 4 [earned all three points and revealed the floodgate](proofs/expedition-trials-BG7Ay4Rq/mill5.webp). A separate Brin fixture used 1, 1, 2, 3 to [trap the trolley](proofs/expedition-trials-BG7Ay4Rq/cart3.webp). I clicked Undo, then clicked Guide and Confirm for [one guided move](proofs/expedition-trials-BG7Ay4Rq/cart6.webp).
+
+TestTrialSolutions passed both trials for every homeland. TestTrappedTrolley verified save, reload and recovery. TestTrialControls and the headless Godot field_trial_input_test.gd passed. Native rendering remains unchecked.
+
 ## December 17 · The first fight
 
 After the bakery errand the campaign walked Alden to the exact coordinates of Warden Elin. Story characters now use the same approach spacing as errand hosts, with the world’s NPC prop distinguishing people from objects. The same route now ends [1.65 metres from Elin](proofs/expedition-elin-RWRIwMk1/start.webp).

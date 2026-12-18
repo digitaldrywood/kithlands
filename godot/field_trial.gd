@@ -44,6 +44,8 @@ var ack_deadline := 0
 var buffered: Array[String] = []
 var source := -1
 var last_tap := -200
+var guide_button: Button
+var confirming_guide := false
 
 
 func _style(fill: Color, trim: Color) -> StyleBoxFlat:
@@ -122,7 +124,7 @@ func _ready() -> void:
 	_label(reward, Rect2(485, 481, 274, 66), 16, BRASS)
 	_button("undo", "Z   Undo", 24, 490, 113)
 	_button("reset", "R   Reset", 146, 490, 117)
-	_button("guide", "G   Guide one step", 272, 490, 195)
+	guide_button = _button("guide", "G   Guide one step", 272, 490, 195)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -133,10 +135,28 @@ func _fit() -> void:
 	panel.position = ((area - VIEW * panel.scale) * .5).round()
 
 
+func _guide_prompt(confirm: bool) -> void:
+	confirming_guide = confirm
+	guide_button.text = "G   Confirm guide" if confirm else "G   Guide one step"
+	message.add_theme_color_override("font_color", BRASS if confirm else MIST)
+	if confirm:
+		message.text = "Give up %d mastery for this trial? Confirm to use the guide. Esc cancels." % data.award
+	else:
+		message.text = data.note if data.note else "Leave at any time. Interact with the site to continue."
+
+
 func _choose(key: String) -> void:
 	if not visible or data.is_empty():
 		return
 	var now := Time.get_ticks_msec()
+	if confirming_guide:
+		_guide_prompt(false)
+		if key == "close":
+			return
+	elif key == "guide" and data.award > 0:
+		if ack_deadline <= now:
+			_guide_prompt(true)
+		return
 	if ack_deadline > now:
 		if key == "close":
 			buffered.assign([key])
@@ -234,6 +254,7 @@ func _input(event: InputEvent) -> void:
 
 func refresh(frame: Dictionary) -> void:
 	if frame.has("world") or not frame.has("trial"):
+		confirming_guide = false
 		buffered.clear()
 		ack_deadline = 0
 	if not frame.has("trial"):
@@ -244,6 +265,7 @@ func refresh(frame: Dictionary) -> void:
 	if data == next:
 		return
 	if data.get("serial", "") != next.serial:
+		confirming_guide = false
 		if not _acknowledged(next.serial):
 			buffered.clear()
 		ack_deadline = 0
@@ -258,9 +280,7 @@ func refresh(frame: Dictionary) -> void:
 	header.text = "  %s     /     MOVE %d" % [str(frame.story.name).to_upper(), int(data.count) + 1]
 	task.text = data.task
 	help.text = RULES[data.kind]
-	message.text = (
-		data.note if data.note else "Leave at any time. Interact with the site to continue."
-	)
+	_guide_prompt(confirming_guide)
 	if data.get("xp", 0) > 0:
 		reward.text = "+%d XP for the rescue" % data.xp
 		if data.guided:

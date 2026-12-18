@@ -85,6 +85,38 @@ func TestTrialSolutions(t *testing.T) {
 	}
 }
 
+func TestTrappedTrolley(t *testing.T) {
+	f := fresh(t)
+	pulse(f, fieldCommand{Action: "story:brin"})
+	d := f.story("brin")
+	f.Chapters[d.ID] = 2
+	site := f.place(d.stepID(2))
+	f.warp(site.point)
+	v := pulse(f, fieldCommand{Action: "use:" + site.ID})
+	for _, cmd := range []string{"1", "1", "2", "3"} {
+		v = pulse(f, fieldCommand{Action: v.Trial.Serial + cmd})
+	}
+	if !strings.Contains(v.Trial.Note, "Undo") || v.Trial.Guided || v.Trial.Award == 0 {
+		t.Fatal("missing dead end warning", v.Trial)
+	}
+	path := filepath.Join(t.TempDir(), "trolley.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	back, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resumed := back.frame(false).Trial
+	if resumed == nil || resumed.Note != v.Trial.Note {
+		t.Fatal("lost warning on reload", resumed)
+	}
+	next := pulse(back, fieldCommand{Action: resumed.Serial + "undo"}).Trial
+	if next.Note != "" || next.Award != v.Trial.Award || next.Guided {
+		t.Fatal("undo should recover mastery route", next)
+	}
+}
+
 func TestTrialControls(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")
