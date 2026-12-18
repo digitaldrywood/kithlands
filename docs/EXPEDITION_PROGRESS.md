@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Missed interrupts across two campaigns
+
+The [1218 run](proofs/expedition-boundary-BACsWo/1218.txt) finished 700 encounters with 121 skipped interrupts. [1812](proofs/expedition-boundary-BACsWo/1812.txt) finished 716 with 123 skipped interrupts. Both reloaded 45 saves and finished without wiping. Each lost Mira once at level 15 on Ilyra’s span in Black Flood, in encounters 645 and 661 respectively. The earlier [faster campaigns](proofs/expedition-party-4eLYwp/README.md) had no downs. The room for error before the final voyage remains too large. Check midgame pressure and companion responses before changing enemy stats.
+
+From server, run GOMAXPROCS=1 KITHLANDS_PILGRIMAGE=1218/grand-relaxed KITHLANDS_PILGRIMAGE_LOOT=auto nice -n 19 go test ./cmd/mill_preview -timeout 60m -run '^TestPilgrimage$' -v -count=1. Repeat with 1812/grand-alt-relaxed and manual loot. Only a full trio in combat waits 14 idle ticks instead of eight and skips an available interrupt on odd action counts. This measures simulated decisions. Human reaction time remains untested. The earlier runs used the same seeds and route settings on an earlier revision, and movement timing changes encounter counts.
+
 ## December 18 · The wall behind the healer
 
 Compare [before](proofs/expedition-embers-DAtDMa/DAtDMa.webp), [desktop](proofs/expedition-boundary-BACsWo/BACsWo.webp) and [touch layout](proofs/expedition-boundary-BACsWo/iCRqLF.webp) with 1.6 seconds on Aftershock. The wide combat camera now accounts for party members standing closer to the camera than both the leader and target on wider screens. The zoom setting and orbit remain under player control. Reduced motion still disables automatic combat framing. A chain of embers shows where the room cuts off the spell in enclosed arenas. The arc beyond the wall is intentionally absent. The floor mask and server damage radius are unchanged. Headless Chrome runs used F3, F2 and F1 before Wildfire, verified exposure of the healer, then reached victory on both layouts. Headless Godot field_rupture_test.gd passed. Physical tablet and Metal rendering remain unchecked for this change.

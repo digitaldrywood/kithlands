@@ -1,0 +1,14 @@
+    pilgrimage_test.go:468: Founder (+132.9s) 132.9s / 14.4s combat, 3 encounters, 200 actions, 411m walked, level 2 (47 XP), minimum HP 85%, 0 downs, 30 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:487: Founding party (+272.6s) 405.5s / 44.9s combat, 9 encounters, 504 actions, 1151m walked, level 4 (152 XP), minimum HP 68%, 0 downs, 78 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:650: All nine origins (+1322.6s) 2462.9s / 316.7s combat, 110 encounters, 1964 actions, 7067m walked, level 10 (1357 XP), minimum HP 40%, 0 downs, 1194 gold, 0 aftershocks (0 hits)
+    ninth_lock_test.go:286: Iron Steward (+197.6s) 8038.6s / 1093.7s combat, 399 encounters, 3914 actions, 21900m walked, level 13 (3200 XP), minimum HP 40%, 0 downs, 3709 gold, 1 aftershocks (1 hits)
+    pilgrimage_test.go:283: FIRST CLEARS 11561.0s in 578 encounters with 5010 actions
+    pilgrimage_test.go:845: High Water (+437.7s) 13487.2s / 1930.7s combat, 656 encounters, 5940 actions, 36731m walked, level 15 (5281 XP), minimum HP 18%, 0 downs, 1692 gold, 13 aftershocks (16 hits)
+    field_campaign_test.go:161: FIRST DOWN hero=mira encounter=661 elapsed=13601.8s location={712.6442948362316 119.95103815499083} objective="Break Ilyra’s hold on the span" target="cf_tide_03_0"
+    pilgrimage_test.go:845: Black Flood (+470.2s) 14043.7s / 2171.1s combat, 677 encounters, 6124 actions, 37932m walked, level 15 (5803 XP), minimum HP 0%, 1 downs, 1878 gold, 20 aftershocks (24 hits)
+    pilgrimage_test.go:781: All third contracts · Home (+936.9s) 14980.6s / 2537.0s combat, 716 encounters, 6758 actions, 39872m walked, level 15 (6649 XP), minimum HP 0%, 1 downs, 2868 gold, 29 aftershocks (35 hits)
+    pilgrimage_test.go:360: TOTAL seed=1812 ticks=149811 wall=4m22.853s ticks/s=569.9 save_count=45 largest_save=309997 bytes save_total=166ms reload_total=4.803s combat=16.9%
+    pilgrimage_test.go:179: IMPACTS seed=1812 mode=grand-alt-relaxed guardian_targets=148 damage=3149 peak=75 two_or_less=0 tank_damage=4536 tank_healed=4536 skipped_counters=0
+    pilgrimage_test.go:180: PRESSURE seed=1812 mode=grand-alt-relaxed encounters=716 downs=1 wipes=0 low=0 slow_turns=1762 skipped_interrupts=123
+--- PASS: TestPilgrimage (262.85s)
+ok  	github.com/digitaldrywood/kithlands/cmd/mill_preview	263.041s

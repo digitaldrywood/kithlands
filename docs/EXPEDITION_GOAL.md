@@ -992,6 +992,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Keep the second ground warning legible under spent Wildfire](EXPEDITION_PROGRESS.md#december-18--clearing-the-second-circle)
 - [x] [Keep the party warning when a guarded hit can still kill](EXPEDITION_PROGRESS.md#december-18--lethal-hits-through-shields)
 - [x] [Keep the foreground healer above the action bar and mark closed arena edges](EXPEDITION_PROGRESS.md#december-18--the-wall-behind-the-healer)
+- [x] [Replay both full campaigns with slower decisions and skipped interrupts](EXPEDITION_PROGRESS.md#december-18--missed-interrupts-across-two-campaigns)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.
