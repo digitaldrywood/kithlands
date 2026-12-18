@@ -717,6 +717,13 @@ func (f *fieldSession) detourCard() *councilCard {
 	switch t.status() {
 	case "done":
 		c.Errand.XP, c.Errand.Gold, c.Errand.Received = f.detourPayout(d)
+		gearID := errandGearID(id)
+		for _, g := range f.Equipment {
+			if g.ID == gearID {
+				f.showGearReceipt(c.Errand, g)
+				break
+			}
+		}
 		c.Clue = p.Finish
 		c.Question = ""
 		c.Response = "Quest complete • Reward collected"

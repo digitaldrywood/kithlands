@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Returning to Kit
+
+Completed starter errands resolve their reward by its original item ID on each visit. Kit’s [receipt](proofs/expedition-errand-eYuw0cWD/receipt.webp) opened [the awarded gauntlets](proofs/expedition-errand-eYuw0cWD/inspect.webp) in the equipment panel. After a separate Equip click, returning to Kit showed [Worn by Alden](proofs/expedition-errand-eYuw0cWD/worn.webp). If the item has left inventory, the receipt retains its history without opening a same-name substitute.
+
+TestDetourCampaign passed all 18 choices with save and reload. TestDetourGearLocation checks moving, wearing and removing a reward alongside a duplicate. TestDetourHistoricalRewards, TestReadyQuestGearPreview and TestKeepsakeReceiptBags passed. The isolated Chrome save was made by walking the bakery errand in the campaign test. Its final position overlapped Kit, so inspect the approach separately from the reward flow.
+
 ## December 17 · From reward to equipment
 
 NPC quest receipts for a single gear award now identify the actual destination, including overflow. Inspect gear opens the awarded item by ID. The player can still leave, choose a follow-up or inspect the item before deciding whether to equip it.

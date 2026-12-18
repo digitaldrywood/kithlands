@@ -506,14 +506,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		details.rewardArt = details.Choices[index].rewardArt
 	}
 	if len(f.Equipment) == gearCount+1 {
-		g := f.Equipment[gearCount]
-		details.GearID = g.ID
-		details.GearBag = "Company bag"
-		if g.PackID != "" {
-			details.GearBag = f.hero(g.PackID).Name + "’s pack"
-		} else if f.freeSpaces(companyBag) < 0 {
-			details.GearBag += " (over capacity)"
-		}
+		f.showGearReceipt(&details, f.Equipment[gearCount])
 	}
 	details.Choices = nil
 	details.Count = details.Goal

@@ -221,8 +221,15 @@ func payErrand(t *testing.T, c *campaign, d storyDef, card *councilCard, slot st
 		}
 	}
 	check()
+	receipt := c.f.detourCard()
+	if receipt == nil || receipt.Errand.GearID != "gear-"+key || receipt.Errand.GearBag == "" {
+		t.Fatal("missing gear link after hand-in", key)
+	}
 	if slot != "" {
 		done := reopen("done")
+		if done.Errand.GearID != receipt.Errand.GearID || done.Errand.GearBag != receipt.Errand.GearBag {
+			t.Fatal("lost equipment link on reload", key)
+		}
 		if done.Errand.Received != choice.Name || len(done.Replies) != 0 {
 			t.Fatal("wrong prize on return", done.Errand)
 		}
@@ -936,6 +943,39 @@ func TestDetourHostConversation(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDetourGearLocation(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	f.storyAction("story:" + d.ID)
+	key := detourID(d.ID)
+	host := f.place(stopID(d.ID, 0))
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.questItem(key, 1)
+	f.questItem("done:"+key, 1)
+	f.Marks["prize:"+key] = 1
+	prize := f.errandGear(d, f.hero(d.ID), d.Detour.Rewards[0])
+	other := prize
+	other.ID = "gear-12"
+	f.Equipment = append(f.Equipment, other)
+	check := func(id, location string) {
+		t.Helper()
+		receipt := f.detourCard().Errand
+		if receipt.GearID != id || receipt.GearBag != location || receipt.Received == "" {
+			t.Fatal("incorrect receipt after moving gear", receipt)
+		}
+	}
+	check("", "")
+	prize.PackID = d.ID
+	f.Equipment = append(f.Equipment, prize)
+	check(prize.ID, "Alden’s pack")
+	g := &f.Equipment[len(f.Equipment)-1]
+	g.PackID, g.OwnerID, g.Equipped = "", d.ID, true
+	check(prize.ID, "Worn by Alden")
+	f.Equipment = f.Equipment[:len(f.Equipment)-1]
+	check("", "")
 }
 
 func TestDetourHistoricalRewards(t *testing.T) {

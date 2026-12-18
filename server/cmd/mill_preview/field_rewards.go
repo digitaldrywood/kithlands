@@ -135,11 +135,27 @@ type errandChoice struct {
 	Comparison string `json:"comparison"`
 }
 
+func (f *fieldSession) showGearReceipt(details *errandDetails, g fieldItem) {
+	details.GearID = g.ID
+	switch {
+	case g.OwnerID != "":
+		details.GearBag = "Worn by " + f.hero(g.OwnerID).Name
+	case g.PackID != "":
+		details.GearBag = f.hero(g.PackID).Name + "’s pack"
+	case f.freeSpaces(companyBag) < 0:
+		details.GearBag = "Company bag (over capacity)"
+	default:
+		details.GearBag = "Company bag"
+	}
+}
+
+func errandGearID(id string) string { return "gear-" + detourID(id) }
+
 func (f *fieldSession) errandGear(d storyDef, hero fieldHero, prize errandPrize) fieldItem {
 	base := f.classPiece(hero, prize.Slot)
 	for _, affix := range f.economy.Affixes {
 		if affix.Name == prize.Affix && base.ID != "" {
-			return f.buildGear(base, "gear-"+detourID(d.ID), 1, d.Detour.Level, affix, false)
+			return f.buildGear(base, errandGearID(d.ID), 1, d.Detour.Level, affix, false)
 		}
 	}
 	return fieldItem{}
