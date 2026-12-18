@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The second flight
+
+All nine contract briefings distinguish the marked hero from the area of impact. The roster and journal explain shared hits at the guardian’s resonance level. The countdown uses the saved intermission and the actual wave count after an ally’s intervention. In an isolated level 8 Chrome run resumed between flights, [1.4 seconds](proofs/expedition-waves-nTURWl/1.webp) fell to [0.3 seconds](proofs/expedition-waves-nTURWl/2.webp) before [the next target appeared](proofs/expedition-waves-nTURWl/3.webp). [The journal](proofs/expedition-waves-nTURWl/4.webp) showed the guard and Aftershock tradeoff. Contract, guardian, resonance, Tempest, loot and reload tests passed along with headless Godot target, notice and journal tests, make validate-data and make balance-sim.
+
 ## December 18 · Recover before departure
 
 With Mira leading and Alden down, [Brin’s paused bond](proofs/expedition-recover-tNCJsO/1.webp) keeps the roster link and explains how to recover. [The booked contract](proofs/expedition-recover-tNCJsO/3.webp) names Alden and disables departure. Resting at camp allowed Brin to join. [The preview](proofs/expedition-recover-tNCJsO/7.webp) and [arrival](proofs/expedition-recover-tNCJsO/8.webp) both named the ruined hinge. The isolated Chrome run sent exactly use:camp, swap:brin and contract:depart:alden. Fallen party, roster, reserve, recruitment, contract departure, memory, help-up and checkpoint tests passed alongside make balance-sim and the headless Godot journal, quest sheet and resume checks.

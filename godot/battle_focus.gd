@@ -69,6 +69,7 @@ static func preview(aim: Dictionary, count: int) -> String:
 static func layout(hud, x: float, y: float) -> void:
 	var active: bool = not hud.foe.is_empty()
 	hud.pursue.visible = active
+	hud.target.disabled = not active and hud.info.has("reinforcements")
 	if active:
 		var tip := "Pursue " + str(hud.foe.name) + ("" if hud.touch else "  [Enter]")
 		var aim: Dictionary = hud.info.get("focus", {})
@@ -79,7 +80,8 @@ static func layout(hud, x: float, y: float) -> void:
 		hud._place(hud.pursue, x, y, 266, 79, tip)
 		hud._place(hud.target, x + 270, y, 74, 79, "Cycle nearby enemies  [Tab]")
 	else:
-		hud._place(hud.target, x, y, 344, 39, "Cycle nearby enemies  [Tab]")
+		var tip := "Incoming reinforcements" if hud.target.disabled else "Cycle nearby enemies  [Tab]"
+		hud._place(hud.target, x, y, 344, 39, tip)
 
 
 static func needs_approach(aim: Dictionary) -> bool:
@@ -125,6 +127,13 @@ static func draw(hud) -> void:
 	hud._box(next, hud.GOLD if hud.target.is_hovered() else hud.BRASS)
 	var foe: Dictionary = hud.foe
 	if foe.is_empty():
+		if hud.info.has("reinforcements"):
+			var wave: Dictionary = hud.info.reinforcements
+			var left := float(wave.remaining)
+			var tint: Color = Color("ff9561") if left <= 1.0 else hud.GOLD
+			hud._text(Rect2(next.position, Vector2(next.size.x, 30)), "%s   ·   Incoming in %.1f s" % [wave.cast, ceilf(left * 10.0) / 10.0], 16, tint)
+			hud._bar(Rect2(next.position + Vector2(9, 29), Vector2(next.size.x - 18, 5)), left, wave.duration, tint)
+			return
 		var action := "Tap to select enemy" if hud.touch else "Tab    ·    Select enemy"
 		hud._text(next, action, 16, hud.GOLD)
 		return

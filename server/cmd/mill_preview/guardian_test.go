@@ -1,14 +1,63 @@
 package main
 
 import (
+	"fmt"
 	"slices"
+	"strings"
 	"testing"
 )
+
+func TestContractReinforcementClock(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			for _, aid := range []bool{false, true} {
+				f := contractParty(t, d.ID)
+				if aid {
+					f.questItem("settled:"+d.ID, offerAid)
+				}
+				f.contractAction(d.ID)
+				f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Waves > 1 })
+				f.warp(f.contractGoal().point)
+				stage := f.contractStage()
+				f.spawnWave()
+				for wave := 1; wave <= stage.Waves; wave++ {
+					if f.Contract.Wave != wave || f.frame(false).Reinforcements != nil {
+						t.Fatal("unexpected timer in combat", wave)
+					}
+					for _, e := range f.contractEnemies() {
+						if e.HP > 0 {
+							f.hit(e, tank, e.HP, "link")
+						}
+					}
+					if wave == stage.Waves {
+						if f.frame(false).Reinforcements != nil {
+							t.Fatal("extra wave after clearing stage")
+						}
+						break
+					}
+					f.contractTick(.5)
+					f = reloadOrders(t, f)
+					notice := f.frame(false).Reinforcements
+					if notice == nil || notice.Duration != reinforcementDelay || notice.Remaining != reinforcementDelay-.5 || notice.Cast != fmt.Sprintf("Wave %d of %d", wave+1, stage.Waves) {
+						t.Fatal("lost reinforcement warning on resume", notice)
+					}
+					f.contractTick(notice.Remaining)
+				}
+			}
+		})
+	}
+}
 
 func TestContractGuardianPhases(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) {
 			f := contractParty(t, d.ID)
+			for tier := 1; tier <= 3; tier++ {
+				warning := f.guardianWarning(d, tier)
+				if strings.Contains(warning, f.rules.Resonance.Name) != (contractLevel(tier) >= f.rules.Resonance.Level) || strings.Contains(warning, "farthest hero") != d.Guardian.Effect.Farthest {
+					t.Fatal("guardian briefing disagrees with encounter", tier, warning)
+				}
+			}
 			f.contractAction(d.ID)
 			f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
 			f.warp(f.contractGoal().point)

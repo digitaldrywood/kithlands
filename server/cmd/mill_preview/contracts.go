@@ -42,9 +42,13 @@ type contractCard struct {
 	Active      bool   `json:"active"`
 	Booked      bool   `json:"booked,omitempty"`
 }
+
+const reinforcementDelay = 2.5
+
 type contractView struct {
-	Contracts  []contractCard `json:"contracts"`
-	ContractID string         `json:"contract_id"`
+	Reinforcements *fieldCast     `json:"reinforcements,omitempty"`
+	Contracts      []contractCard `json:"contracts"`
+	ContractID     string         `json:"contract_id"`
 }
 
 // The party revisits a completed origin. Its original patrols are suspended
@@ -562,7 +566,7 @@ func (f *fieldSession) contractKill(e *foeState) {
 	}
 	c := f.Contract
 	if c.Wave < max(1, f.contractStage().Waves) {
-		c.Delay = 2.5
+		c.Delay = reinforcementDelay
 		f.Progress.Message = "Reinforcements approaching!"
 	} else {
 		f.nextContractStage()
@@ -592,6 +596,13 @@ func (f *fieldSession) contractTick(dt float64) {
 		}
 	}
 }
+func (f *fieldSession) guardianWarning(d contractDef, tier int) string {
+	if contractLevel(tier) < f.rules.Resonance.Level {
+		return d.Guardian.Warning
+	}
+	return d.Guardian.Warning + " Spread out. Two heroes in the circle trigger " + f.rules.Resonance.Name + " even if guarded."
+}
+
 func (f *fieldSession) contractFrame(v *fieldFrame) {
 	v.Contracts = []contractCard{}
 	booked := f.bookedContract()
@@ -607,15 +618,18 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		progress := fmt.Sprintf("%d / %d", c.Index, len(d.Stages))
 		if stage.Waves > 1 && c.Wave > 0 {
 			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
+			if c.Delay > 0 {
+				v.Reinforcements = &fieldCast{Cast: fmt.Sprintf("Wave %d of %d", c.Wave+1, stage.Waves), Remaining: c.Delay, Duration: reinforcementDelay}
+			}
 		}
-		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning, Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
 		if c.Ready {
 			v.Story.Description = "Collect your reward and return to camp."
 			v.Story.Progress = fmt.Sprintf("%d / %d", len(d.Stages), len(d.Stages))
 		}
 		if stage.Elite != "" {
-			v.Story.Description = d.Guardian.Warning
+			v.Story.Description = f.guardianWarning(d, c.Tier)
 		}
 		if f.tempestActive() && c.Tier >= f.rules.Tempest.Opening.Tier && stage.Kind != "" && stage.Elite == "" {
 			v.Story.Description = f.rules.Tempest.Opening.Warning + " " + v.Story.Description
@@ -656,7 +670,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if v.ContractID == d.ID {
 			objective = v.Objective
 		}
-		description := d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning
+		description := d.Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, tier)
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}
