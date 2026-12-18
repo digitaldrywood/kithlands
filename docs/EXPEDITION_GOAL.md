@@ -289,6 +289,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Use Mend or Intercede to prevent a knockout when the next marked strike would be lethal](EXPEDITION_PROGRESS.md#december-18--healing-before-impact)
 - [x] [Keep Amber Court journal actions from blocking homeland trainers](EXPEDITION_PROGRESS.md#december-18--restoring-homeland-training)
 - [x] [Open a new companion’s saved orders from the welcome card and keep recruitment visible over recipe pins](EXPEDITION_PROGRESS.md#december-18--orders-on-recruitment)
+- [x] [Bring a companion back from the Bonds tab without replaying their origin](EXPEDITION_PROGRESS.md#december-18--resuming-a-companion-story)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Resuming a companion story
+
+A paused story now offers a direct party change wherever the server allows roster changes. The roster preview remains available. In an isolated Chrome save [Brin’s page names the departing leader and paused quest](proofs/expedition-bond-ciyLS9/3.webp). Swapping [keeps Names under stone selected and reveals the hunt](proofs/expedition-bond-ciyLS9/4.webp). The player [pinned Silver Saddle](proofs/expedition-bond-ciyLS9/5.webp) and [switched back to Water on credit](proofs/expedition-bond-ciyLS9/7.webp). The journal and handoff headless tests passed, alongside TestMemoryReserveHistory, TestMemoryResume, TestMemoryBranches, TestMemorySurvivesLatePledge and TestMemoryLegacyBranchPriority.
+
 ## December 18 · Orders on recruitment
 
 In an isolated 1280×720 Chrome replay, [Mira joined with Auto and Heal 60%](proofs/expedition-recruit-uodreh/1.webp). A 300 ms click [opened Mira’s own plans](proofs/expedition-recruit-uodreh/3.webp) while Alden kept the lead. Pinning Boss [updated the welcome card to 80%](proofs/expedition-recruit-uodreh/5.webp). Done [restored the Stonecut edge pin](proofs/expedition-recruit-uodreh/6.webp). A separate 1087×843 replay also selected Mira directly. Held and omitted heals and guards now show as off. Restored paused companion quest counts after field_journal_test caught a missing progress line. Headless field_journal_test, field_profile_summary_test, field_support_test, field_resume_test, the Web export and targeted Go recruitment tests passed.

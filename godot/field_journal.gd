@@ -300,6 +300,25 @@ static func rewards(recent: Array) -> Dictionary:
 	}
 
 
+static func _resume_bond(book, entry: Dictionary, lines: PackedStringArray) -> void:
+	var hero: Dictionary = book._hero(entry.companion)
+	book._action("bond_hero:" + entry.companion, "View %s in roster" % entry.label)
+	if not book.state.get("can_swap") or not hero.get("available") or hero.get("active"):
+		lines.append("At camp or an inn, add %s to your party to continue." % entry.label)
+		return
+	var caption := "Add %s to party" % entry.label
+	if hero.get("swap"):
+		var slot := int(hero.swap.slot)
+		var outgoing: Dictionary = book.state.party[slot]
+		caption = "Replace %s with %s" % [outgoing.name, entry.label]
+		if slot == int(book.state.leader):
+			lines.append("%s will take the lead." % entry.label)
+		var quest := current_bond(book.state.get("quests", []), outgoing.hero_id)
+		if quest and not quest.get("offer"):
+			lines.append("This pauses %s. Your progress is saved." % quest.name)
+	book._alternate("swap:" + entry.companion, caption)
+
+
 static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("return_home"):
 		var next := "Talk to " + str(e.turn_in) if e.get("turn_in") else str(e.objective)
@@ -324,9 +343,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if paused_bond(e):
 		var progress := "   ·   " + str(e.progress) if e.get("progress") else ""
 		lines.append("[color=#f3ce87]%s[/color]" % e.objective + progress)
-		lines.append("At camp or an inn, add %s to your party to continue." % e.label)
+		_resume_bond(book, e, lines)
 		lines.append(e.description)
-		book._action("bond_hero:" + e.companion, "View %s in roster" % e.label)
 		_connections(book, e, lines)
 		return
 	if e.has("trail"):

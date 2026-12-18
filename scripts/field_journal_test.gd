@@ -525,7 +525,26 @@ func _initialize() -> void:
 	var lines_bond := PackedStringArray()
 	Journal.describe(bond_book, bond, lines_bond)
 	assert(Journal.caption(bond).contains("Paused") and bond_book.action == "bond_hero:alden")
-	assert("\n".join(lines_bond).contains("1 / 3"))
+	assert("\n".join(lines_bond).contains("1 / 3") and bond_book.alternate == "")
+	bond_book.state = {
+		"can_swap": true, "leader": 0, "party": [{"hero_id": "brin", "name": "Brin"}],
+		"roster": [{"id": "alden", "available": true, "swap": {"slot": 0}}],
+		"quests": [{"id": "bond_brin_0", "companion": "brin", "done": false, "name": "Names under stone"}]
+	}
+	lines_bond.clear()
+	Journal.describe(bond_book, bond, lines_bond)
+	assert(bond_book.alternate == "swap:alden" and bond_book.action == "bond_hero:alden")
+	assert("Alden will take the lead." in lines_bond)
+	assert("\n".join(lines_bond).contains("pauses Names under stone"))
+	bond_book.state.quests[0].offer = true
+	lines_bond.clear()
+	Journal.describe(bond_book, bond, lines_bond)
+	assert(not "\n".join(lines_bond).contains("pauses"))
+	bond_book.state.roster[0].erase("swap")
+	bond_book.alternate = ""
+	lines_bond.clear()
+	Journal.describe(bond_book, bond, lines_bond)
+	assert(bond_book.alternate == "swap:alden" and not "\n".join(lines_bond).contains("lead"))
 	bond.done = true
 	assert(Journal.caption(bond) == "Complete")
 	var paused := {"id": "aid_alden_0", "action": "story:resume", "label": "Resume quest", "done": false, "ready": false, "objective": "Meet the guide", "reward": "8 XP", "description": "Guide", "progress": "2 / 5"}
