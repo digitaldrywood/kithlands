@@ -312,8 +312,6 @@ static func draw_notice(hud) -> void:
 		bottom -= 128 + hud.options.size() * 49
 	elif hud.reward_left > 0 and not hud.touch:
 		width = minf(width, size.x - 710.)
-	if not above and hud.loot_button and hud.loot_button.visible:
-		bottom = minf(bottom, hud.loot_button.position.y / hud.sheet.scale.y - 10.)
 	var font: Font = hud.font
 	var text: String = hud.toast
 	var lines := PackedStringArray()
@@ -329,7 +327,18 @@ static func draw_notice(hud) -> void:
 		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(hint)
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
-	var rect := Rect2((size.x + inset - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
+	var rect := notice_rect(hud, extent, above, bottom, inset)
+	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
+	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
+	for line in lines:
+		hud._text(row, line, 16, hud.LIGHT if line == hint else hud.GOLD)
+		row.position.y += 21
+
+
+static func notice_rect(hud, extent: Vector2, above: bool, bottom: float, inset: float) -> Rect2:
+	if hud.loot_button and hud.loot_button.visible:
+		bottom = minf(bottom, hud.loot_button.position.y / hud.sheet.scale.y - 10.)
+	var rect := Rect2((hud.sheet.size.x + inset - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
 	if above:
 		var cast_space := 32 if not hud.foe.is_empty() else 0
 		if _show_credit(hud):
@@ -338,8 +347,4 @@ static func draw_notice(hud) -> void:
 		var guiding: bool = hud.info.get("fellow", {}).get("active", false) and not hud.info.combat and not hud.info.get("hide_objective")
 		if guiding or (hud.objective_pointer.has_area() and rect.grow(4.).intersects(hud.objective_pointer)):
 			rect.position.y = bottom - extent.y
-	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
-	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
-	for line in lines:
-		hud._text(row, line, 16, hud.LIGHT if line == hint else hud.GOLD)
-		row.position.y += 21
+	return rect

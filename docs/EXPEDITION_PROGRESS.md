@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Reading results above loot
+
+Compared the [overlap](proofs/expedition-notices-F11x4u/before.webp) with a replay of the same encounter. The [slime defeat](proofs/expedition-notices-F11x4u/defeat.webp) and [sluice outcome](proofs/expedition-notices-F11x4u/sluice.webp) are readable while the loot prompt and guide remain visible. Chrome 1087×843 inspected. Headless field_loot_select_test checked four layouts and zero through three nearby prompts. Field notice and journal tests passed. Native and physical tablet inspection remain open.
+
 ## December 18 · Delivery and signal clocks
 
 Server snapshots include the remaining interval for [timed delivery](proofs/expedition-signal-DOZJz6/rush.webp), [waiting](proofs/expedition-signal-DOZJz6/wait.webp) and [interaction](proofs/expedition-signal-DOZJz6/signal.webp). In Chrome, letting the parcel expire showed [retry directions](proofs/expedition-signal-DOZJz6/retry.webp), and pressing F on green [advanced the escort](proofs/expedition-signal-DOZJz6/escort.webp). A second run defeated the Floodgate Slime first, then advanced on F. The loot prompt overlapped the result message. Older saves keep their seconds and use the remaining time as the initial bar length. Guide, fellowship, errand guide, drill, dialogue, notice and journal tests passed. Native and tablet visuals remain open.

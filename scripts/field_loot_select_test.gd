@@ -17,11 +17,12 @@ func _check_layout(prompt: Button) -> void:
 	var hud := preload("res://field_hud.gd").new()
 	root.add_child(hud)
 	hud.loot_button = prompt
+	hud.info = {"fellow": {"active": true}, "combat": false}
 	for i in 3:
 		var button := Button.new()
 		hud.sheet.add_child(button)
 		hud.nearby.append(button)
-	for view in [Vector2(672, 1195), Vector2(860, 620), Vector2(1280, 960)]:
+	for view in [Vector2(672, 1195), Vector2(860, 620), Vector2(1087, 843), Vector2(1280, 960)]:
 		hud.sheet.size = view
 		hud.sheet.scale = Vector2.ONE * (1.6 if view.x == 672 else 1.)
 		for count in 4:
@@ -33,6 +34,10 @@ func _check_layout(prompt: Button) -> void:
 			hud._layout_loot()
 			var bounds := Rect2(prompt.position / hud.sheet.scale, prompt.size)
 			_check(bounds.end.y <= view.y - 104., "Loot overlaps the action bar")
+			var notice := preload("res://battle_focus.gd").notice_rect(
+				hud, Vector2(340, 54), view.x >= 940, view.y - 162., 0.
+			)
+			_check(not notice.grow(8).intersects(bounds), "Loot covers the guide message")
 			for button in hud.nearby:
 				if button.visible:
 					_check(not bounds.intersects(button.get_rect()), "Loot covers an interaction")

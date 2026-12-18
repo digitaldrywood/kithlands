@@ -967,6 +967,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Open menus on the first keypress during chapter and contract introductions](EXPEDITION_PROGRESS.md#december-18--menus-during-story-arrivals)
 - [x] [Explain blocked guide quest controls and restore them after combat](EXPEDITION_PROGRESS.md#december-18--guide-quests-during-combat)
 - [x] [Show guide timers and preserve time across menu and load gaps](EXPEDITION_PROGRESS.md#december-18--delivery-and-signal-clocks)
+- [x] [Keep combat results and story text clear of the loot prompt](EXPEDITION_PROGRESS.md#december-18--reading-results-above-loot)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.
