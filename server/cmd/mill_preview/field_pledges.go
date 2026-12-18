@@ -115,6 +115,13 @@ func (f *fieldSession) practiceStatus(trade, text string) string {
 	return text
 }
 
+func (f *fieldSession) vowProgress(d storyDef) string {
+	if f.Marks["repair:"+d.ID] > 0 {
+		return "Second chance"
+	}
+	return fmt.Sprintf("Evidence %d / %d", f.Marks["evidence:"+d.ID], len(f.vow(d).Stops))
+}
+
 func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	v := f.vow(d)
 	if v == nil {
@@ -149,13 +156,12 @@ func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	c.Name = v.Title
 	c.Action = "use:" + d.stepID(target.Site)
 	c.Objective = target.Action
-	c.Progress = fmt.Sprintf("Evidence %d / %d", n, len(v.Stops))
+	c.Progress = f.vowProgress(d)
 	if n > 0 && n <= len(v.Stops) {
 		c.Description = v.Stops[n-1].Note
 	}
 	if f.Marks["repair:"+d.ID] > 0 {
 		c.Description = v.setback(f.Marks["repair:"+d.ID]).Text
-		c.Progress = "Second chance"
 		c.PathReward = fmt.Sprintf("%s ×1  ·  %s", gift, f.vowPractice(v.Trade, f.practiceXP(v.Trade, 2)))
 	}
 }

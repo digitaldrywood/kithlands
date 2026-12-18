@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Picking up a pledge
+
+The [roster](proofs/expedition-pledge-xNkhbH/step1.webp) marks the active hero’s unfinished story and shows the next evidence stop before resuming. The [field tracker](proofs/expedition-pledge-xNkhbH/step3.webp) matched after clicking Resume story in Chrome. TestPledgeCampCheckpoint checked saving, reloading and returning after a clue, before reporting and after a wrong answer. Go pledge, accord, guardian, story and fellowship checks and headless Godot journal, handoff and profile checks passed. The capture after J still showed the field, so the journal after transition needs a separate check. Native and tablet views remain open.
+
 ## December 18 · Leaving a solo story
 
 The journal and roster disable the solo exit in combat. The server also explains a late refusal if combat starts after the click. Checked the [combat warning](proofs/expedition-exit-g74xUa/combat.webp) and [available exit](proofs/expedition-exit-g74xUa/safe.webp) in separate Chrome journal sessions. TestStoryCheckpointRoster checked refusal, retry and checkpoint reload for each hero. The roster shares the control but was not separately inspected.

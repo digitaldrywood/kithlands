@@ -1726,6 +1726,8 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	var checkpoint: Dictionary = e.get("checkpoint", {})
 	if not story and checkpoint:
 		lines.append("[color=#f3ce87]Story saved   ·   " + checkpoint.progress + "[/color]")
+		if checkpoint.get("objective", ""):
+			lines.append("[color=#91dbef]Next   ·   " + checkpoint.objective + "[/color]")
 		lines.append(checkpoint.recap)
 	if not story and not e.available:
 		var outcome := picker.recruitment(e.role, state.party)

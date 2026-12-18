@@ -196,6 +196,52 @@ func TestPledgeConsequences(t *testing.T) {
 	}
 }
 
+func TestPledgeCampCheckpoint(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	if !f.storyAction("story:" + d.ID) {
+		t.Fatal(f.Progress.Message)
+	}
+	f.Chapters[d.ID] = restoration
+	f.questItem("vow:"+d.ID, 1)
+	v := f.vow(d)
+	path := filepath.Join(t.TempDir(), "camp.json")
+	check := func(want string) {
+		t.Helper()
+		before := f.currentStoryCard()
+		if before.Objective != want || !f.storyAction("story:leave") {
+			t.Fatal(before, f.Progress.Message)
+		}
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		g, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = g
+		c := f.storyCheckpoint(d.ID)
+		if c == nil || c.Progress != before.Progress || c.Objective != want || c.Recap != before.Description {
+			t.Fatal("wrong checkpoint", c, before)
+		}
+		if !f.storyAction("story:"+d.ID) || f.currentStoryCard().Objective != want {
+			t.Fatal("wrong resumed objective", f.Progress.Message)
+		}
+	}
+	for i, stop := range v.Stops {
+		f.warp(f.place(d.stepID(stop.Site)).point)
+		use(t, f, d.stepID(stop.Site))
+		if i+1 < len(v.Stops) {
+			check(v.Stops[i+1].Action)
+		}
+	}
+	check("Report to " + d.Chronicle.Speaker)
+	f.warp(f.place(d.stepID(councilVisit)).point)
+	use(t, f, d.stepID(councilVisit))
+	pulse(f, fieldCommand{Action: "reply:vow:alden:0"})
+	check(v.Repair.Action)
+}
+
 func TestPledgeReload(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")

@@ -10,8 +10,9 @@ import (
 )
 
 type storyCheckpoint struct {
-	Progress string `json:"progress"`
-	Recap    string `json:"recap"`
+	Progress  string `json:"progress"`
+	Recap     string `json:"recap"`
+	Objective string `json:"objective,omitempty"`
 }
 
 type swapPreview struct {
@@ -532,11 +533,19 @@ func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
 		return nil
 	}
 	notes := f.storyNotes(d, step)
-	recap := notes[len(notes)-1].Text
-	if d.preparing(&f.expedition) {
-		recap = d.Chronicle.Accord.Offer
+	checkpoint := &storyCheckpoint{
+		Progress:  fmt.Sprintf("%d / %d", step, len(d.Steps)),
+		Recap:     notes[len(notes)-1].Text,
+		Objective: d.Steps[step][1],
 	}
-	return &storyCheckpoint{Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Recap: recap}
+	if d.preparing(&f.expedition) {
+		checkpoint.Recap = d.Chronicle.Accord.Offer
+		checkpoint.Objective = ""
+	} else if target, ok := f.vowTarget(d); ok {
+		checkpoint.Objective = target.Action
+		checkpoint.Progress = f.vowProgress(d)
+	}
+	return checkpoint
 }
 
 func (f *fieldSession) rosterFrame(v *fieldFrame) {
