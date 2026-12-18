@@ -120,6 +120,8 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		if not hero.available
 		else "Choose a class for " + hero.name + "."
 	)
+	if hero.get("checkpoint"):
+		legend.text = "Your story progress carries over when you change class."
 	if not data.can_swap:
 		legend.text = "Return to camp or an inn to change class."
 	var names := PackedStringArray()

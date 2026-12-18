@@ -9,8 +9,14 @@ import (
 	"slices"
 )
 
+type storyCheckpoint struct {
+	Progress string `json:"progress"`
+	Recap    string `json:"recap"`
+}
+
 type fieldHero struct {
-	Primaries []string `json:"primaries"`
+	Checkpoint *storyCheckpoint `json:"checkpoint,omitempty"`
+	Primaries  []string         `json:"primaries"`
 	restedView
 	ClassGuide
 	Hunt          *huntPreview    `json:"hunt,omitempty"`
@@ -349,6 +355,9 @@ func (f *fieldSession) endSolo() {
 	if f.Home == nil {
 		return
 	}
+	if r, path := f.activeFellow(); r != nil {
+		r.returnParcel(path)
+	}
 	team := f.Home
 	f.Initiate = ""
 	f.Home = nil
@@ -383,6 +392,32 @@ func (f *fieldSession) addCompanion(id string) {
 			f.defaultAuto(i)
 		}
 	}
+}
+
+func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
+	step, run := f.Chapters[id], f.Fellows[id]
+	if id == f.soloID() || step == 0 && run == nil {
+		return nil
+	}
+	d := f.story(id)
+	if step < 0 || step >= len(d.Steps) {
+		return nil
+	}
+	if run != nil && (!run.Paused || step == 0) {
+		path := d.Fellow.Paths[run.Path]
+		if run.Stage < len(path.Stops) {
+			checkpoint := run.checkpoint(d.Fellow)
+			checkpoint.Recap = d.Fellow.Title + " · " + checkpoint.Recap
+			if run.Paused {
+				checkpoint.Recap += " · Resume from the journal"
+			}
+			return &checkpoint
+		}
+	}
+	if step == 0 {
+		return nil
+	}
+	return &storyCheckpoint{Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Recap: d.Steps[step-1][2]}
 }
 
 func (f *fieldSession) rosterFrame(v *fieldFrame) {
@@ -421,6 +456,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		} else {
 			v.Roster[i].StoryLevel = f.recruitLevel(f.Masteries[h.ID].Training)
 		}
+		v.Roster[i].Checkpoint = f.storyCheckpoint(h.ID)
 		if v.Roster[i].VisitOpen {
 			d := f.story(h.ID)
 			v.Roster[i].Description = d.Chronicle.Title + "\n" + d.Steps[homecoming][2] + "\n\n" + v.Roster[i].Description

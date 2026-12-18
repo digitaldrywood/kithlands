@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Returning to a story
+
+Press R at camp and pick a hero marked Resume. The [saved chapter and recap](proofs/expedition-checkpoint-DkXO3ix7/resume2.webp) distinguish an unfinished recruitment from a new story. I left Rook after the first coal, saved with Alden leading, then resumed through the roster in a fresh headless browser. [The cinderling objective](proofs/expedition-checkpoint-DkXO3ix7/resume3.webp) was still active. Resume returns to the homeland entrance with the chapter intact. Native visuals and touch remain unchecked.
+
+Before the fix, both of Brin’s delivery routes allowed a trip to camp and back with an active parcel. Leaving now sends time-sensitive cargo back to the previous stop just like pausing. An ordinary save keeps the timer. Earned rewards remain available.
+
+The Godot headless field_class_picker_test.gd check passed. TestStoryCheckpointRoster checked the first chapter across all nine heroes. TestFellowshipRoutes passed 18 routes including leaving both of Brin’s timed deliveries, entering Rook’s story, reloading at camp, collecting fresh cargo and completing the routes. TestFellowshipClaimDuringReturn, TestGuidePinResume and TestFellowshipSaveValidation also passed.
+
 ## December 17 · Party attackers
 
 Party portraits count enemies actively targeting each hero, including those outside the current selection. Hover or hold a portrait for names. The server excludes enemies that are stunned, returning or committed to a ground attack. A movement warning still takes precedence during a dodge.

@@ -400,6 +400,16 @@ func TestFellowshipRoutes(t *testing.T) {
 					}
 					if !checkpoint && c.v.Fellow.Mode == "rush" {
 						checkpoint = true
+						if d.ID == "brin" {
+							c.turn("story:leave")
+							c.turn("story:rook")
+							c.turn("story:leave")
+							reload()
+							c.turn("story:brin")
+							if c.v.Fellow == nil || c.v.Fellow.Mode != "retry" || c.v.Story.Action != "use:"+fellowID(d.ID, path.Stops[c.f.Fellows[d.ID].Stage-1].At) {
+								c.fail("leaving a story bypassed the timed delivery")
+							}
+						}
 						if d.ID == "mira" && index == 0 {
 							c.turn("story:pause")
 							reload()

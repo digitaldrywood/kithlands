@@ -5,6 +5,49 @@ import (
 	"testing"
 )
 
+func TestStoryCheckpointRoster(t *testing.T) {
+	f := fresh(t)
+	saved := filepath.Join(t.TempDir(), "checkpoint.json")
+	for _, hero := range f.heroes {
+		d := f.story(hero.ID)
+		if !f.storyAction("story:" + hero.ID) {
+			t.Fatal(hero.ID, f.Progress.Message)
+		}
+		f.Chapters[hero.ID] = 1
+		if !f.storyAction("story:leave") {
+			t.Fatal(hero.ID, "could not leave")
+		}
+		if err := f.save(saved); err != nil {
+			t.Fatal(err)
+		}
+		g, err := testGame(t).newField(fieldShared, saved)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var checkpoint *storyCheckpoint
+		for _, row := range g.frame(false).Roster {
+			if row.ID == hero.ID {
+				checkpoint = row.Checkpoint
+			}
+		}
+		if checkpoint == nil || checkpoint.Recap != d.Steps[0][2] || checkpoint.Progress == "" {
+			t.Fatal(hero.ID, checkpoint)
+		}
+		if !g.storyAction("story:"+hero.ID) || g.Chapters[hero.ID] != 1 {
+			t.Fatal("lost story", hero.ID)
+		}
+		v := g.frame(false)
+		if v.Story.Objective != d.Steps[1][1] || v.Story.Progress != checkpoint.Progress {
+			t.Fatal(hero.ID, v.Story.Objective)
+		}
+		for _, row := range v.Roster {
+			if row.ID == hero.ID && row.Checkpoint != nil {
+				t.Fatal("active story marked paused", hero.ID)
+			}
+		}
+	}
+}
+
 func TestFieldSoloHeroes(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		t.Run(h.ID, func(t *testing.T) {

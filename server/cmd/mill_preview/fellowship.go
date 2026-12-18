@@ -258,6 +258,13 @@ func (f *fieldSession) activeFellow() (*fellowshipRun, fellowPath) {
 	return nil, fellowPath{}
 }
 
+func (r *fellowshipRun) returnParcel(path fellowPath) {
+	if !r.Pending && r.Stage < len(path.Stops) && path.Stops[r.Stage].Mode == "rush" {
+		r.Retry = true
+		r.Seconds = 0
+	}
+}
+
 func (f *fieldSession) switchFellow(action string) bool {
 	id := f.soloID()
 	r := f.Fellows[id]
@@ -273,12 +280,7 @@ func (f *fieldSession) switchFellow(action string) bool {
 	f.gathering = ""
 	path := f.story(id).Fellow.Paths[r.Path]
 	if r.Paused {
-		// Leaving a timed leg returns its cargo, so paused movement cannot
-		// transport a perishable delivery without advancing its clock.
-		if !r.Pending && path.Stops[r.Stage].Mode == "rush" {
-			r.Retry = true
-			r.Seconds = 0
-		}
+		r.returnParcel(path)
 		f.Progress.Message = "Journey paused. Resume it from the journal."
 	} else {
 		delete(f.Marks, "track:"+detourID(id))
@@ -300,6 +302,16 @@ func (r *fellowshipRun) quantity(v *fellowshipDef) int {
 		return v.Quantity + v.Paths[r.Path].Extra
 	}
 	return v.Quantity
+}
+
+func (r *fellowshipRun) checkpoint(v *fellowshipDef) storyCheckpoint {
+	path := v.Paths[r.Path]
+	count, objective := r.Stage, r.target(path).Action
+	if r.Pending {
+		count = len(path.Stops)
+		objective = "Return to " + v.Name
+	}
+	return storyCheckpoint{Progress: fmt.Sprintf("%d / %d", count, len(path.Stops)), Recap: objective}
 }
 
 func (r *fellowshipRun) target(path fellowPath) fellowStop {
@@ -602,13 +614,9 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 			row.Local = true
 			row.Action = "story:resume"
 			row.Label = "Resume quest"
-			row.Objective = r.target(path).Action
-			count := r.Stage
-			if r.Pending {
-				count++
-				row.Objective = "Return to " + v.Name
-			}
-			row.Progress = fmt.Sprintf("%d / %d", count, len(path.Stops))
+			checkpoint := r.checkpoint(v)
+			row.Objective = checkpoint.Recap
+			row.Progress = checkpoint.Progress
 			row.Description = path.Label + " · " + v.Name
 			if r.Retry {
 				row.Description += "\nThe previous stop has a fresh parcel. The clock starts when you collect it."
@@ -700,14 +708,13 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	frame.Story.Level = v.Level
 	frame.Story.Name = v.Title
 	frame.Story.Description = path.Label + " · " + desc + " " + card.Cue + "."
-	frame.Story.Objective = s.Action
+	checkpoint := r.checkpoint(v)
+	frame.Story.Objective = checkpoint.Recap
 	frame.Story.Action = "use:" + fellowID(d.ID, s.At)
-	frame.Story.Progress = fmt.Sprintf("%d / %d", r.Stage, len(path.Stops))
+	frame.Story.Progress = checkpoint.Progress
 	if r.Pending {
 		card.Ready = true
 		card.Cue = "Reward ready"
 		frame.Story.Description = path.Outcome
-		frame.Story.Objective = "Return to " + v.Name
-		frame.Story.Progress = fmt.Sprintf("%d / %d", len(path.Stops), len(path.Stops))
 	}
 }

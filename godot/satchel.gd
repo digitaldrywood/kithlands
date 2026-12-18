@@ -1563,6 +1563,10 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if story and story.id == e.id:
 		_story_choices(story, lines)
 		return
+	var checkpoint: Dictionary = e.get("checkpoint", {})
+	if not story and checkpoint:
+		lines.append("[color=#f3ce87]Story saved   ·   " + checkpoint.progress + "[/color]")
+		lines.append(checkpoint.recap)
 	if not story and not e.available:
 		var outcome := picker.recruitment(e.role, state.party)
 		lines.append("[color=#f3ce87]After the story   ·   " + outcome + "[/color]")
@@ -1582,7 +1586,8 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if e.active:
 		lines.append("In your party.")
 	elif not e.available:
-		lines.append("Choose a class before starting. Each party can take one Tank, one DPS and one Healer.")
+		if not checkpoint:
+			lines.append("Choose a class before starting. Each party can take one Tank, one DPS and one Healer.")
 	elif state.get("can_swap", false):
 		_alternate("swap:" + e.id, picker.swap_label(e, state.party))
 	if not state.get("can_swap", false):
@@ -1591,6 +1596,8 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("visit_open"):
 		lines.append("Open Homelands to visit with your party without replaying the story.")
 		label = "Replay story"
+	if checkpoint:
+		label = "Resume story"
 	if bond:
 		var caption := "View quest offer" if bond.get("offer") else ("View turn-in" if bond.ready else "Continue quest")
 		_action("view_bond:" + bond.id, caption)
