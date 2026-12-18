@@ -102,8 +102,8 @@ type optionalLoot struct {
 }
 
 type journalEntry struct {
-	Stops       []fieldOption `json:"other_stops,omitempty"`
-	CampChoices []fieldOption `json:"camp_choices,omitempty"`
+	Stops        []fieldOption `json:"other_stops,omitempty"`
+	RouteChoices []fieldOption `json:"route_choices,omitempty"`
 
 	OptionalLoot   *optionalLoot `json:"optional_loot,omitempty"`
 	speaker        string
@@ -1266,7 +1266,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			dest = f.patrolDestination(q)
 			row.Description += " • " + q.Objective
 			row.PatrolProgress = f.patrolObjective(q)
-			row.CampChoices = f.patrolChoices(q)
+			row.RouteChoices = f.patrolChoices(q)
 			row.Objective = f.patrolHint(q, dest)
 		}
 		offer := f.hostStatus(q) == "offer"
@@ -1288,7 +1288,12 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 			row.Progress = "Available"
 		}
-		if !row.Ready {
+		if q.ID == "bells" && !offer {
+			row.RouteChoices = f.bellChoices()
+		}
+		if len(row.RouteChoices) > 0 && q.ID == "bells" {
+			row.Description = "The first bell you ring decides which crew helps you dodge the Queen’s attacks.\n" + row.Description
+		} else if !row.Ready {
 			if hint := f.questAdvice(q); hint != "" {
 				row.Description = hint + "\n" + row.Description
 			}
@@ -1302,9 +1307,6 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		active := !offer && !row.Ready
 		if active && q.Event == "kill:warden_hound" {
 			row.Description += f.carvingNotes()
-		}
-		if active && q.ID == "bells" {
-			row.Description = f.crewSignal() + "\n" + row.Description
 		}
 		if active && q.Event == "kill:boss" {
 			row.Description += f.bellLessons()
@@ -1354,16 +1356,10 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				if active && q.Event == "kill:boss" {
 					dest = fieldSite{}
 				}
-			case active && f.revisiting(q) && q.To == "gateway":
-				dest = f.nextInspection(q)
-				row.Objective = q.Revisit.Verb + " " + dest.Name
 			case active && (q.ID == "bells" || q.Event == "kill:boss"):
 				dest = f.place("vault_seal")
-				for _, bell := range []string{"dawn", "dusk"} {
-					if f.Marks["visit:"+bell] == 0 {
-						dest = f.place(bell)
-						break
-					}
+				if bell := f.nextVaultBell(); bell != "" {
+					dest = f.place(bell)
 				}
 			default:
 				dest = f.place("vault_exit")
@@ -1558,10 +1554,8 @@ func (f *fieldSession) returnToQuarry() {
 }
 
 func (f *fieldSession) vaultHint() string {
-	for _, id := range []string{"dawn", "dusk"} {
-		if f.Marks["inspect:"+id] > 0 || f.Marks["visit:"+id] == 0 {
-			return "Ring " + f.place(id).Name + " • " + f.vaultPaths[id]
-		}
+	if id := f.nextVaultBell(); id != "" {
+		return "Ring " + f.place(id).Name + " • " + f.vaultPaths[id]
 	}
 	if f.Marks["accepted:bells"] > 0 && !f.done("bells") {
 		return "The eastern door opens • Return to " + f.place("shaft").Name

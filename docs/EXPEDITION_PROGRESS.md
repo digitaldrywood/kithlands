@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Vault directions
+
+From the Sluice, headless Chrome showed [both choices](proofs/expedition-bell-paths-CeTz1n/2.webp), [Dusk through the Undertow](proofs/expedition-bell-paths-CeTz1n/3.webp), [the southeast bearing under fog](proofs/expedition-bell-paths-CeTz1n/4.webp) and [Dawn through the Hall of Ropes](proofs/expedition-bell-paths-CeTz1n/6.webp) on this vault seed. The first actual ring removes the choices and points to the remaining bell. Ran `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(CrewSignal|Patrol|Queen|Vault|RevisitSolvedSites|PatrolEvidence|Bell)' -count=1` in server/cmd/mill_preview, including seeded directions after reload, both fresh and repeat inspections, stale clicks and ringing a different bell from the tracked one. Headless Godot check and Web export passed.
+
 ## December 18 · The first bell
 
 [Linn](proofs/expedition-crew-Q4OKhK/Q4OKhK-3.webp) and the [journal](proofs/expedition-crew-Q4OKhK/Q4OKhK-2.webp) preview the trade. Dawn brings riggers to slow Final toll. Dusk brings scouts to warn of Shattered chime. Turning in the rescue grants 0.4 seconds of extra warning for that attack until the Queen quest is complete. Replay contracts keep their original timings. Headless Chrome with isolated quest fixtures showed the [return note](proofs/expedition-crew-Q4OKhK/ffKf7S-2.webp), [Linn’s response](proofs/expedition-crew-Q4OKhK/ffKf7S-3.webp), [payment](proofs/expedition-crew-Q4OKhK/0USP35-6.webp) and [follow-up offer](proofs/expedition-crew-Q4OKhK/0USP35-7.webp). Ran `make validate-data balance-sim` and `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(CrewSignal|Queen|Vault|RevisitSolvedSites|PatrolEvidence|Bell)' -count=1` in server/cmd/mill_preview for both orders, early visits, reloads, repeat rings and actual boss casts.

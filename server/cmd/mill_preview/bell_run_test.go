@@ -181,6 +181,58 @@ func TestBellKillTracking(t *testing.T) {
 	}
 }
 
+func TestVaultRouteChoice(t *testing.T) {
+	for _, revisit := range []bool{false, true} {
+		f := fresh(t)
+		f.questItem("done:mine", 1)
+		if revisit {
+			f.questSite(f.place("dusk"))
+			f.questSite(f.place("dawn"))
+		}
+		f.warp(f.place("shaft").point)
+		const action = "bell:track:dusk"
+		pulse(f, fieldCommand{Action: action})
+		if f.Marks["bell-route:dusk"] != 0 || !f.questAction("quest:accept:bells") {
+			t.Fatal("accepted a premature route")
+		}
+		at := f.anchor()
+		f.Pinned = ""
+		v := pulse(f, fieldCommand{Action: action})
+		if len(v.Path) != 0 || f.anchor() != at || f.Pinned != "bells" || f.Marks["signal:dusk"] != 0 {
+			t.Fatal("tracking changed the run", f.Pinned, f.anchor(), v.Path)
+		}
+		f = reloadOrders(t, f)
+		f.questSite(f.place("gateway"))
+		if !strings.Contains(f.Progress.Message, f.vaultPaths["dusk"]) {
+			t.Fatal(f.Progress.Message)
+		}
+		check := func(id string, choices int) {
+			t.Helper()
+			for _, row := range f.frame(false).Quests {
+				if row.ID != "bells" {
+					continue
+				}
+				if row.Action != "use:"+id || len(row.RouteChoices) != choices || !strings.Contains(row.Description, f.vaultPaths[id]) {
+					t.Fatal(row.Action, row.RouteChoices, row.Description)
+				}
+				return
+			}
+			t.Fatal("missing bell route")
+		}
+		check("dusk", 2)
+		pulse(f, fieldCommand{Action: "bell:track:dawn"})
+		check("dawn", 2)
+		pulse(f, fieldCommand{Action: "bell:track:unknown"})
+		check("dawn", 2)
+		f.questSite(f.place("dusk"))
+		pulse(f, fieldCommand{Action: action})
+		check("dawn", 0)
+		if f.Marks["signal:dusk"] != 1 || f.Marks["bell-route:dawn"] != 0 || f.Marks["bell-route:dusk"] != 0 {
+			t.Fatal("directions overrode the player's action")
+		}
+	}
+}
+
 func TestCrewSignal(t *testing.T) {
 	for _, first := range []string{"dawn", "dusk"} {
 		t.Run(first, func(t *testing.T) {

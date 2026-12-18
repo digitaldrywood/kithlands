@@ -493,10 +493,10 @@ static func _reward_piece(book, id: String) -> Dictionary:
 
 
 static func direct_crew(meta: Variant, book) -> void:
-	if str(meta).begins_with("patrol:track:") and book.page == "quests":
-		var patrol: Dictionary = book.items.get(book.selection, {})
-		for camp in patrol.get("camp_choices", []):
-			if meta == camp.id:
+	if book.page == "quests" and (str(meta).begins_with("patrol:track:") or str(meta).begins_with("bell:track:")):
+		var quest: Dictionary = book.items.get(book.selection, {})
+		for route in quest.get("route_choices", []):
+			if meta == route.id:
 				book.ordered.emit(str(meta))
 				return
 		return
@@ -867,13 +867,13 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
 		for stop in e.get("other_stops", []):
 			lines.append("[url=detour:track:%s][color=#91dbef]Track %s instead[/color][/url]" % [stop.id, stop.label])
-		if e.get("camp_choices"):
-			for camp in e.camp_choices:
-				if camp.id:
-					var label := str(camp.label) if camp.id.ends_with(":auto") else "Track   " + str(camp.label)
-					lines.append("[url=%s][color=#91dbef]%s[/color][/url]" % [camp.id, label])
+		if e.get("route_choices"):
+			for route in e.route_choices:
+				if route.id:
+					var label := str(route.label) if route.id.ends_with(":auto") else "Track   " + str(route.label)
+					lines.append("[url=%s][color=#91dbef]%s[/color][/url]" % [route.id, label])
 				else:
-					lines.append("[color=#8de0b2]Tracking   %s[/color]" % camp.label)
+					lines.append("[color=#8de0b2]Tracking   %s[/color]" % route.label)
 		elif e.get("patrol_progress"):
 			lines.append(e.patrol_progress)
 		if e.description:

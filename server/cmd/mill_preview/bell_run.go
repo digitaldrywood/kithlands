@@ -86,6 +86,65 @@ func (f *fieldSession) validBells(s *expedition) bool {
 	return r == nil || (r.Route >= 0 && r.Route < len(f.reprise.Routes) && r.Verse >= 0 && r.Verse < len(f.reprise.Verses) && r.Riddle >= 0 && r.Riddle < len(f.reprise.Riddles) && (!r.Tuned || r.Found[r.Verse]) && (!r.Ready || r.Tuned))
 }
 
+func (f *fieldSession) unplayedBell(id string) bool {
+	return f.Marks["inspect:"+id] > 0 || f.Marks["visit:"+id] == 0
+}
+
+func (f *fieldSession) nextVaultBell() string {
+	first := ""
+	for _, route := range f.reprise.Routes {
+		if !f.unplayedBell(route.Bell) {
+			continue
+		}
+		if f.Marks["bell-route:"+route.Bell] > 0 {
+			return route.Bell
+		}
+		if first == "" {
+			first = route.Bell
+		}
+	}
+	return first
+}
+
+func (f *fieldSession) bellChoices() []fieldOption {
+	if !f.done("mine") || f.Marks["accepted:bells"] == 0 || f.done("bells") || f.homelandID() != "" || f.anchor().X > 285 {
+		return nil
+	}
+	var choices []fieldOption
+	for _, w := range f.reprise.Routes {
+		if !f.unplayedBell(w.Bell) || f.Marks["signal:"+w.Bell] != 0 {
+			return nil
+		}
+		id := "bell:track:" + w.Bell
+		if f.Marks["bell-route:"+w.Bell] > 0 {
+			id = ""
+		}
+		choices = append(choices, fieldOption{ID: id, Label: w.signalLabel()})
+	}
+	return choices
+}
+
+func (f *fieldSession) trackBell(action string) {
+	for i, option := range f.bellChoices() {
+		if option.ID != action {
+			continue
+		}
+		f.journalAction("pin:bells")
+		for _, w := range f.reprise.Routes {
+			delete(f.Marks, "bell-route:"+w.Bell)
+		}
+		route := f.reprise.Routes[i]
+		f.Marks["bell-route:"+route.Bell] = 1
+		f.Progress.Message = "Tracking " + f.place(route.Bell).Name
+		f.dirty = true
+		return
+	}
+}
+
+func (w bellRoute) signalLabel() string {
+	return fmt.Sprintf("%s · %s +%.1fs", w.Name, w.phase, w.Crew.Delay)
+}
+
 func (f *fieldSession) answerBell(id string) string {
 	if f.Marks["accepted:bells"] == 0 || f.done("bells") {
 		return ""
@@ -97,6 +156,9 @@ func (f *fieldSession) answerBell(id string) string {
 	}
 	for _, route := range f.reprise.Routes {
 		if route.Bell == id {
+			for _, w := range f.reprise.Routes {
+				delete(f.Marks, "bell-route:"+w.Bell)
+			}
 			f.questItem("signal:"+id, 1)
 			return route.Crew.Answer
 		}
@@ -112,7 +174,7 @@ func (f *fieldSession) crewSignal() string {
 	}
 	text := "Ring either first for extra warning against the Queen."
 	for _, w := range f.reprise.Routes {
-		text += fmt.Sprintf("\n%s · %s +%.1fs", w.Name, w.phase, w.Crew.Delay)
+		text += "\n" + w.signalLabel()
 	}
 	return text
 }
