@@ -6,6 +6,11 @@ const Journal := preload("res://field_journal.gd")
 class Tracker:
 	signal journal
 	signal show_map
+	signal locate_choice(id: String)
+	var steps := {"visible":false}
+
+	func _button(button: Button, callback: Callable) -> void:
+		button.pressed.connect(callback)
 	signal ordered(id: String)
 
 	var info := {"leader": 0, "party": [{"x": 1, "z": 2}], "combat": false}
@@ -154,6 +159,30 @@ func _check_tracking() -> void:
 	assert(puzzle.action == "show_map")
 	assert(not Journal.has_stations(puzzle.state, {"id":"two"}))
 	hud.tracked.action = "use:inn"
+	hud.locate_choice.connect(func(id): events.append("locate:" + id))
+	hud.tracked.choice_site = "inn"
+	hud.info.quest_hosts = {"inn":"pledge"}
+	hud.info.nearby = []
+	route.context_button(hud, 64)
+	assert(route.secondary_label == "Optional pledge   ·   Map")
+	route.secondary.button_down.emit()
+	route.secondary.pressed.emit()
+	assert(events.back() == "locate:inn")
+	route.secondary.button_down.emit()
+	hud.info.nearby = [{"id":"inn"}]
+	route.context_button(hud, 64)
+	route.secondary.pressed.emit()
+	assert(events.back() == "locate:inn")
+	hud.info.quest_hosts.inn = "approach"
+	route.context_button(hud, 64)
+	assert(route.secondary_label == "Trial or combat   ·   Review")
+	route.secondary.button_down.emit()
+	route.secondary.pressed.emit()
+	assert(events.back() == "use:inn")
+	hud.tracked.erase("choice_site")
+	route.context_button(hud, 64)
+	assert(not route.secondary.visible)
+	route.secondary.free()
 	route.free()
 	var page := Page.new()
 	page.state = {"quests": [hud.tracked]}

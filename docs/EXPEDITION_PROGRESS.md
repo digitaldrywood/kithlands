@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Revisiting decisions
+
+Alden’s [optional pledge](proofs/expedition-choices-sQc2mi6V/optional1.webp) opens [Ada’s location and bearing](proofs/expedition-choices-sQc2mi6V/optional2.webp) without uncovering unexplored terrain or moving the character. Rook’s [nearby review button](proofs/expedition-choices-sQc2mi6V/guardian1.webp) reopened the [guardian decision](proofs/expedition-choices-sQc2mi6V/guardian2.webp). After [confirming the trial](proofs/expedition-choices-sQc2mi6V/guardian3.webp), the tracker [replaced the combat objective](proofs/expedition-choices-sQc2mi6V/guardian4.webp) and removed the choice button.
+
+Headless Chrome recorded no use action for the map, one interaction for the review and one explicit reply to confirm. The headless Godot journal test also checks approaching a speaker between pressing and releasing the button.
+
 ## December 17 · Council deadlines
 
 [Alden’s council](proofs/expedition-promises-X9Grx9Nm/millpledge1.webp) and [Rook’s council](proofs/expedition-promises-X9Grx9Nm/coalpledge3.webp) show the immediate material, follow-up task, possible payout, profession practice and future rescue allies before confirmation. Both choices paid once in separate browser runs with [Alden](proofs/expedition-promises-X9Grx9Nm/millpledge4.webp) and [Rook](proofs/expedition-promises-X9Grx9Nm/coalpledge4.webp). Leaving without a pledge keeps the decision open until fieldwork ends. The [journal](proofs/expedition-promises-X9Grx9Nm/deadline2.webp) names the speaker and the [interaction prompt](proofs/expedition-promises-X9Grx9Nm/deadline1.webp) warns that finishing skips the pledge.

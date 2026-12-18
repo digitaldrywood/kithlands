@@ -4,8 +4,10 @@ extends Button
 
 const Journal := preload("res://field_journal.gd")
 const BADGE := preload("res://compass/quest.svg")
-var tutor: Button
-var teacher := ""
+var secondary: Button
+var held_action := ""
+var secondary_action := ""
+var secondary_label := ""
 var order := ""
 var caption := ""
 var pressed_order := ""
@@ -131,38 +133,55 @@ func draw_goal(hud, objective: String) -> void:
 	hud._text(line, caption, 13, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 
 
-func _near_teacher(hud) -> bool:
+func _context_action(hud) -> String:
+	if not visible or hud.info.combat or hud.collapsed or hud.info.get("hide_objective"):
+		return ""
+	var choice: String = hud.tracked.get("choice_site", "")
+	if choice and Journal.nearby(hud.info, choice):
+		return "use:" + choice
 	for option in hud.options:
 		if "use:" + option.id == hud.tracked.get("instructor", ""):
-			return true
-	return false
+			return "use:" + option.id
+	return "map:" + choice if choice and hud.sites.has(choice) else ""
 
 
-func training(hud, y: float) -> void:
-	# Creation can close before the first field snapshot. Create the
-	# button only when the HUD can take ownership in the same call.
-	if not tutor:
-		tutor = Button.new()
-		hud._button(tutor, _visit.bind(hud))
-		tutor.button_down.connect(func(): teacher = hud.tracked.get("instructor", ""))
-	tutor.visible = (
-		visible
+func context_button(hud, y: float) -> void:
+	if not secondary:
+		secondary = Button.new()
+		hud._button(secondary, _visit.bind(hud))
+		secondary.button_down.connect(func(): held_action = secondary_action)
+	secondary_action = _context_action(hud)
+	secondary.visible = (
+		not secondary_action.is_empty()
 		and not hud.steps.visible
-		and _near_teacher(hud)
-		and (not hud.touch or y + 42 < hud.joystick.position.y)
+		and (not hud.touch or y + 44 < hud.joystick.position.y)
 	)
-	if tutor.visible:
-		hud._place(tutor, 17, y, 276, 41, "Meet the local instructor")
+	if not secondary.visible:
+		held_action = ""
+		return
+	if secondary_action == hud.tracked.get("instructor", ""):
+		var lesson: String = hud.tracked.get("lesson", "")
+		secondary_label = "Visit class trainer" if lesson.is_empty() else "Training   ·   " + lesson
+	else:
+		var hosts = hud.info.get("quest_hosts")
+		var pledge: bool = hosts != null and hosts.get(hud.tracked.choice_site) == "pledge"
+		secondary_label = "Optional pledge" if pledge else "Trial or combat"
+		secondary_label += "   ·   Map" if secondary_action.begins_with("map:") else "   ·   Review"
+	hud._place(secondary, 17, y, 276, 44, secondary_label)
 
 
 func _visit(hud) -> void:
-	if tutor.visible and _near_teacher(hud) and teacher == hud.tracked.get("instructor", ""):
-		hud.ordered.emit(teacher)
+	var action := held_action
+	held_action = ""
+	if not secondary.visible or not action or action != _context_action(hud):
+		return
+	if action.begins_with("map:"):
+		hud.locate_choice.emit(action.trim_prefix("map:"))
+	else:
+		hud.ordered.emit(action)
 
 
-func draw_tutor(hud) -> void:
-	var r := tutor.get_rect()
-	hud._box(r, hud.GOLD if tutor.is_hovered() else hud.BRASS)
-	var lesson: String = hud.tracked.get("lesson", "")
-	var label := "Visit class trainer" if lesson.is_empty() else "Training   ·   " + lesson
-	hud._text(r, label + "   ›", 15, hud.GOLD)
+func draw_context(hud) -> void:
+	var r := secondary.get_rect()
+	hud._box(r, hud.GOLD if secondary.is_hovered() else hud.BRASS)
+	hud._text(r, secondary_label + "   ›", 15, hud.GOLD)

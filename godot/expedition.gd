@@ -214,6 +214,10 @@ func _ready() -> void:
 		if not atlas.expanded:
 			atlas.toggle()
 	)
+	hud.locate_choice.connect(func(id: String):
+		if sites.has(id) and not atlas.expanded:
+			atlas.toggle(sites[id])
+	)
 	bag.locate_service.connect(func(id: String):
 		if sites.has(id) and not atlas.expanded:
 			bag.handle_escape()

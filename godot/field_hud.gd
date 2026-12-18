@@ -15,6 +15,7 @@ signal recruit
 signal party_help
 signal journal
 signal show_map
+signal locate_choice(id: String)
 signal manual
 signal powers
 signal cycle_target
@@ -710,7 +711,7 @@ func _layout() -> void:
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
 	joystick.position = Vector2(34, h - (294 if portrait else 201))
-	route.training(self, dy + 104)
+	route.context_button(self, dy + 104)
 	var tx := (w - 344) * 0.5
 	if portrait:
 		tx = w - 362
@@ -1033,7 +1034,7 @@ func coach_party(delta: float, field_open: bool, orders_open: bool) -> void:
 		and not collapsed
 		and not info.get("hide_objective", false)
 		and not steps.visible
-		and not (route.tutor and route.tutor.visible)
+		and not (route.secondary and route.secondary.visible)
 		and not _frontier_active()
 		and at.y + 97 < limit
 		and info.party.all(func(m): return m.tactic.get("switch", "preset") == "preset")
@@ -1103,9 +1104,9 @@ func _guide() -> void:
 	if steps.visible:
 		guide_bottom = steps.get_rect().end.y
 		return
-	if route.tutor and route.tutor.visible:
-		guide_bottom = route.tutor.get_rect().end.y
-		route.draw_tutor(self)
+	if route.secondary and route.secondary.visible:
+		guide_bottom = route.secondary.get_rect().end.y
+		route.draw_context(self)
 		return
 	if party_tip.visible:
 		guide_bottom = party_tip.get_rect().end.y
