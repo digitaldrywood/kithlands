@@ -684,7 +684,7 @@ try {
         f.party[2].priority === "nearest",
     );
     await shot("target-normal");
-    await click(1030, 346); // Pin Casting first, even through a slot switch.
+    await click(885, 346); // Pin Casting first, even through a slot switch.
     await snapshot((f) => f.party[2].tactic.target_override === "caster");
     await click(1020, 408); // Boss
     await snapshot(

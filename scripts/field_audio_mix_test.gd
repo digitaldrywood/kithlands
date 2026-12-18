@@ -200,6 +200,7 @@ func _warnings(fx: Feedback) -> void:
 		_check(player is AudioStreamPlayer3D and player.global_position == Vector3(-1., 1., 2.), cue + " center")
 		_check(player.stream == fx.sounds.get("warning_" + cue), cue + " voice")
 		await _listen(cue, "Effects", .32)
+		_check(fx.score.volume_db < -3., cue + " background reduction")
 		fx.observe(scene, "alden", 0)
 		_check(fx.voices == 1, cue + " repeated")
 		await create_timer(.48).timeout
@@ -211,6 +212,27 @@ func _warnings(fx: Feedback) -> void:
 	foe.aoe_x = 31.
 	fx.observe(scene, "alden", 0)
 	_check(fx.voices == 0, "distant warning")
+	await create_timer(.25).timeout
+	_check(is_zero_approx(fx.score.volume_db), "music recovery")
+	for i in 13:
+		fx.play_effect("boot", Vector2.ZERO, -18., 1., true)
+	_check(fx.voices == 12, "ordinary voice limit")
+	for x in [-4., 4., 5.]:
+		fx._warn("echo", Vector2(x, 0.))
+	_check(fx.voices == 14, "two simultaneous warnings over a full mix")
+	await create_timer(1.).timeout
+	_check(fx.voices == 0 and is_zero_approx(fx.score.volume_db), "busy mix cleanup")
+	var effects := AudioServer.get_bus_index(&"Effects")
+	AudioServer.set_bus_mute(effects, true)
+	fx._warn("echo", Vector2.ZERO)
+	_check(fx.score.warning_time == 0., "silent warning changed music")
+	AudioServer.set_bus_mute(effects, false)
+	var gain := AudioServer.get_bus_volume_linear(effects)
+	AudioServer.set_bus_volume_linear(effects, 0.)
+	fx._warn("hoist", Vector2.ZERO)
+	_check(fx.score.warning_time == 0., "zero effects slider changed music")
+	await create_timer(.85).timeout
+	AudioServer.set_bus_volume_linear(effects, gain)
 	camera.free()
 
 

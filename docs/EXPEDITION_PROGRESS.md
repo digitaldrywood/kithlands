@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Listening to the full mix
+
+I listened to two captures. [Travel](proofs/expedition-sound-prAlvr/travel.ogg) is a scripted native Godot mix using the Dummy driver. It moves from Alden through Rook to Fenn. Footfalls and the herb rustle give way to heavier steps and a forge strike, then the score softens under water and bubbles. The regions crossfade without a break. This compresses three settings into one sample, without simulating a journey between them.
+
+[Vesper](proofs/expedition-sound-prAlvr/vesper.ogg) is a 16-second excerpt from the browser game output during an actual fight after cycling control through all three party members. In the first recording the bright repeated spell notes dominated. After lowering the companion impact sounds by 5 dB and softening three high chimes, the hammering rhythm stays audible and the rising warning around nine seconds stands out. Two additional voice slots allow overlapping danger cues during twelve ordinary effects. Music dips by 3.5 dB under those cues and recovers without restarting the bar. Turning effects off suppresses the dip. The full fight peaked at −8.4 dBFS. Both clips are compact Opus encodes. Review used downmixed audio, so left and right placement was checked separately by the mixer tests.
+
+Godot headless field_audio_test.gd, field_station_audio_test.gd and field_audio_mix_test.gd passed with the Dummy driver. They exercise movement, equipment, weather, creature and combat cues, projectiles from both directions, gathering, stations, UI feedback, handoffs, overlapping warnings, mute, cleanup and all three music states. In headless Chrome, node client/e2e/expedition-party.mjs 21644 --audio isolated [the channels](proofs/expedition-sound-prAlvr/settings.webp), measured silence at master zero and with field mute, restored the mix and exercised [Casting first](proofs/expedition-sound-prAlvr/target-pinned.webp), profile saves and reload. The test now taps the center of Casting first after the addition of Protect party. Hardware speakers and Android audio were not assessed in this pass.
+
 ## December 18 · Lethal hits through shields
 
 The portrait, interrupt logic and target warning now use the same damage forecast. TestExposedThroughGuard reproduced a missing name before the fix. It checks exact remaining HP, one HP above it, a pair of simultaneous hits, the same hits separated by a combat step and interrupt cooldown. The targeted exposure, counter, shield, lethal damage and interrupt tests passed, as did make balance-sim.

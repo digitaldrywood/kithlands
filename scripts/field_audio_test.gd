@@ -30,6 +30,18 @@ func run() -> void:
 	}
 	check(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter, "missing output limiter")
 	fx.observe(snapshot, "alden", 0)
+	var duo := snapshot.duplicate(true)
+	duo.party.append({"id": "1", "class_name": "Frostblade", "x": 1, "z": 0})
+	var swing := {"actor": "1", "kind": "slash", "amount": 1}
+	fx.observe(duo, "alden", 0)
+	fx.impact(swing)
+	var ally_gain: float = fx.get_child(-1).volume_db
+	fx.last_play.erase("rime")
+	duo.leader = 1
+	fx.observe(duo, "alden", 0)
+	fx.impact(swing)
+	check(is_equal_approx(fx.get_child(-1).volume_db, ally_gain + 5.), "mix follows party handoff")
+	fx.observe(snapshot, "alden", 0)
 	var music := fx.score
 	fx.scenery_at = Time.get_ticks_msec() + 30000
 	for i in music.PARTS.size():

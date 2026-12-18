@@ -155,6 +155,7 @@ var road := ""
 var garment := ""
 var decks := {}
 var calls := {}
+var companions := {}
 var windups := {}
 var voices := 0
 var scenery_at := 0
@@ -233,7 +234,10 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 		var back := camera.global_basis.z
 		listener.rotation.y = atan2(back.x, back.z)
 	calls.clear()
+	companions.clear()
 	for member in data.party:
+		if member.id != hero.id:
+			companions[member.id] = true
 		calls[member.id] = member.get("class_name", "")
 	var active := {}
 	for foe in data.enemies:
@@ -267,20 +271,24 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 
 
 func _warn(cue: String, at: Vector2) -> void:
+	var before := voices
 	match cue:
 		"hoist", "rockfall", "briar_fire", "echo":
 			var key := "warning_" + cue
 			if not sounds.has(key):
 				sounds[key] = _warning_voice(cue)
-			play_effect(key, at, -1., 1.)
+			play_effect(key, at, -1., 1., true, true)
 		"howl":
-			play_effect("bark", at, -4., 1.32)
+			play_effect("bark", at, -4., 1.32, true, true)
 		"briar_frost", "choir", "toll":
-			play_effect("rime", at, -3., 1.42)
+			play_effect("rime", at, -3., 1.42, true, true)
 		"flood", "undertow", "surge", "acid":
-			play_effect("splash", at, -3., 1.48)
+			play_effect("splash", at, -3., 1.48, true, true)
 		_:
-			play_effect("clack", at, -3., .71)
+			play_effect("clack", at, -3., .71, true, true)
+	var effects := AudioServer.get_bus_index(&"Effects")
+	if voices > before and not AudioServer.is_bus_mute(effects) and AudioServer.get_bus_volume_linear(effects) > .001:
+		score.warning_time = .42
 
 
 func _warning_voice(cue: String) -> AudioStreamWAV:
@@ -552,9 +560,10 @@ func signal_station(
 
 
 func play_effect(
-	id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0., independent := false
+	id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.,
+	independent := false, warning := false
 ) -> void:
-	if _closing or muted or voices >= 12:
+	if _closing or muted or voices >= (14 if warning else 12):
 		return
 	# Sol's distant chimes and a puzzle confirmation use the same sample.
 	# Keep foreground confirmations audible when ambience has been turned off.
@@ -708,7 +717,10 @@ func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF, launched 
 		cue_id = {"chain": "spark", "frost": "rime", "leech": "tide", "bloom": "briar"}[hit.kind]
 	elif hit.kind in ["attack", "cleave", "slash", "spark"]:
 		cue_id = VOICES.get(origin, "spark" if hit.kind == "spark" else "strike")
-	play_effect(cue_id, at)
+	var trim := -3. if cue_id in ["mend", "rime", "briar"] else 0.
+	if companions.has(hit.get("actor", "")):
+		trim -= 5.
+	play_effect(cue_id, at, trim)
 
 
 func pickup(previous: Dictionary, data: Dictionary, reach := 0.) -> void:

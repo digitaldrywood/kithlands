@@ -20,6 +20,7 @@ var intensity := 0
 var levels := Vector3.ZERO
 var hold_until := 0
 var reading := false
+var warning_time := 0.
 var movement := 0
 var balance := PackedFloat32Array([0., 0., 0., 0., 0., 0.])
 var settled := -1
@@ -94,9 +95,15 @@ func follow(
 
 
 func _process(delta: float) -> void:
+	var bed := -4.5 if reading else 0.
+	if warning_time > 0.:
+		warning_time = maxf(0., warning_time - delta)
+		bed = minf(bed, -3.5)
+	var bed_rate := 55. if warning_time > 0. and volume_db > bed else 8.
+	volume_db = move_toward(volume_db, bed, delta * bed_rate)
 	if pack:
+		opening.volume_db = linear_to_db(.66) + volume_db
 		return
-	volume_db = move_toward(volume_db, -4.5 if reading else 0., delta * 8.)
 	_elapsed += delta
 	movement = _route[floori(_elapsed / 60.) % _route.size()]
 	var target: Vector3 = MIX[intensity]
