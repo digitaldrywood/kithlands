@@ -3,10 +3,59 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
+
+func TestReplayJournal(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.unlock(d.ID)
+			f.Chapters = map[string]int{d.ID: len(d.Steps)}
+			f.Marks = map[string]int{"opening:" + d.ID: directOpening, "done:" + detourID(d.ID): 1, "settled:" + d.ID: standWatch, "pledge:" + d.ID + ":0": 1, "vow:" + d.ID: 1, "evidence:" + d.ID: 1}
+			read := func() []storyNote {
+				t.Helper()
+				for _, hero := range pulse(f, fieldCommand{ReadStory: d.ID}).Roster {
+					if hero.ID == d.ID {
+						return hero.History
+					}
+				}
+				t.Fatal("missing hero")
+				return nil
+			}
+			original := read()
+			if len(original) < len(d.Steps) || !f.storyAction("story:"+d.ID) {
+				t.Fatal("cannot replay")
+			}
+			f.warp(f.place(d.stepID(0)).point)
+			f.advanceStory(d.stepID(0), false)
+			f.reply("reply:opening:" + d.ID)
+			if f.Marks["opening:"+d.ID] != detourOpening {
+				t.Fatal("missed new opening")
+			}
+			f.Chapters[d.ID] = restoration
+			f.Marks["settled:"+d.ID] = offerAid
+			f.Marks["evidence:"+d.ID] = len(d.Chronicle.Vows[0].Stops)
+			f.Marks["kept:"+d.ID] = 1
+			if !slices.Equal(original, read()) {
+				t.Fatal("replay rewrote a completed story")
+			}
+			f = reloadOrders(t, f)
+			if !slices.Equal(original, read()) {
+				t.Fatal("reload rewrote a completed story")
+			}
+			f.Chapters[d.ID] = homecoming
+			current := f.journalNotes(d, len(d.Steps))
+			f.finishChapter(d, homecoming, false)
+			if slices.Equal(original, current) || !slices.Equal(current, read()) {
+				t.Fatal("new ending missing after homecoming")
+			}
+		})
+	}
+}
 
 func TestFinishedStories(t *testing.T) {
 	f := fresh(t)

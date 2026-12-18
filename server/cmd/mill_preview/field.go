@@ -476,7 +476,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 			for i, hero := range result.Roster {
 				if hero.ID == c.ReadStory && hero.VisitOpen {
 					d := f.story(hero.ID)
-					result.Roster[i].History = f.journalNotes(d, len(d.Steps))
+					result.Roster[i].History = f.finishedNotes(d)
 					break
 				}
 			}

@@ -218,7 +218,35 @@ const (
 	detourOpening
 )
 
-func (f *fieldSession) journalNotes(d storyDef, step int) []storyNote {
+func (f *fieldSession) keepFinishedStory(d storyDef) {
+	if f.PriorStories == nil {
+		f.PriorStories = make(map[string]map[string]int)
+	}
+	marks := make(map[string]int)
+	for _, prefix := range []string{"opening:", "settled:", "vow:", "evidence:", "repair:", "kept:"} {
+		key := prefix + d.ID
+		if n := f.Marks[key]; n > 0 {
+			marks[key] = n
+		}
+	}
+	for i := range d.Chronicle.Choices {
+		key := "pledge:" + d.ID + ":" + strconv.Itoa(i)
+		if f.Marks[key] > 0 {
+			marks[key] = 1
+		}
+	}
+	f.PriorStories[d.ID] = marks
+}
+
+func (f *fieldSession) finishedNotes(d storyDef) []storyNote {
+	if prior, ok := f.PriorStories[d.ID]; ok && f.Chapters[d.ID] < len(d.Steps) {
+		saved := fieldQuests{Marks: prior}
+		return saved.journalNotes(d, len(d.Steps))
+	}
+	return f.journalNotes(d, len(d.Steps))
+}
+
+func (f *fieldQuests) journalNotes(d storyDef, step int) []storyNote {
 	notes := f.storyNotes(d, step)
 	if step == 0 {
 		return notes
@@ -236,7 +264,7 @@ func (f *fieldSession) journalNotes(d storyDef, step int) []storyNote {
 	return notes
 }
 
-func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
+func (f *fieldQuests) storyNotes(d storyDef, step int) []storyNote {
 	var notes []storyNote
 	for i, entry := range d.Steps[:step] {
 		note := storyNote{entry[1], entry[2]}
@@ -260,7 +288,7 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 	return notes
 }
 
-func (f *fieldSession) appendPledgeNotes(notes []storyNote, d storyDef) []storyNote {
+func (f *fieldQuests) appendPledgeNotes(notes []storyNote, d storyDef) []storyNote {
 	if route := f.vow(d); route != nil {
 		for i, stop := range route.Stops {
 			if i < f.Marks["evidence:"+d.ID] {

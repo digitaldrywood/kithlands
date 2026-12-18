@@ -45,6 +45,7 @@ type storyDef struct {
 	Start                     point
 }
 type fieldStories struct {
+	PriorStories map[string]map[string]int `json:"prior_stories,omitempty"`
 	Visiting     string                    `json:"visiting,omitempty"`
 	Practice     map[string]*trialRun      `json:"practice,omitempty"`
 	Fellows      map[string]*fellowshipRun `json:"fellows,omitempty"`
@@ -456,6 +457,7 @@ func (f *fieldSession) storyAction(action string) bool {
 		f.Chapters = map[string]int{}
 	}
 	if f.Chapters[id] >= len(d.Steps) {
+		f.keepFinishedStory(d)
 		f.questItem("completed_origin:"+id, 1)
 	}
 	if f.Chapters[id] >= len(d.Steps) || f.Chapters[id] < 0 {
@@ -596,6 +598,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	}
 	f.chronicleStep(d, i)
 	if i+1 == len(d.Steps) {
+		delete(f.PriorStories, d.ID)
 		heirloom := f.chronicleReward(d)
 		reward := heirloom.Name
 		joining := !f.unlocked(d.ID)

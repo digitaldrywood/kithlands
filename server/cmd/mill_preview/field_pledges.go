@@ -70,7 +70,7 @@ func (f *fieldSession) checkVows(d storyDef) error {
 
 // A new promise creates an independent checkpoint within the existing repair
 // chapter. Legacy promises, unpledged runs and contract site IDs stay intact.
-func (f *fieldSession) vow(d storyDef) *vowRoute {
+func (f *fieldQuests) vow(d storyDef) *vowRoute {
 	n := f.Marks["vow:"+d.ID]
 	if n < 1 || n > len(d.Chronicle.Vows) {
 		return nil

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Keeping the last ending
+
+TestReplayJournal reproduced an early rewrite of Alden’s finished story. Starting a replay now saves only the choices needed to reconstruct the last completion. Homecoming clears that temporary record. The current guardian contract bonus still changes at the encounter. A replay already underway in an older save has no prior record to recover. Tested all nine heroes across reloads and completion, guardian changes, pledge routes and story checkpoints. In the browser, [the active replay](proofs/expedition-replay-ZFT5NB/1.webp) shows Mira’s moth clue while Done retains [the previous ending](proofs/expedition-replay-ZFT5NB/2.webp) and [the direct opening](proofs/expedition-replay-ZFT5NB/3.webp) from the same test save.
+
 ## December 18 · Completed hero stories
 
 Each completed hero has a portrait and story in Done. The server includes the selected hero’s history only on request. The ending comes first, followed by the recorded decisions and earlier clues. The history reflects the current save, not separate copies of every replay. In a browser fixture, opened [Rook’s story](proofs/expedition-stories-3x3MEr/2.webp), selected [View active contract](proofs/expedition-stories-3x3MEr/3.webp) on his roster entry, and returned to [Mira’s unclaimed reward](proofs/expedition-stories-3x3MEr/4.webp) without sending any gameplay action. Targeted Go tests covered all nine heroes, unfinished and completed chapters, replays and requests for a single history. Godot headless profile, journal and resume tests passed. The earlier make test run at eea25b69 passed with mill_preview in 1094.624 seconds. A separate full run is underway for the archive.
