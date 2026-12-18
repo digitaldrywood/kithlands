@@ -1428,6 +1428,49 @@ func startLocalStop(t *testing.T, id string, n int) *fieldSession {
 	return f
 }
 
+func TestDetourStopChoice(t *testing.T) {
+	for _, id := range []string{"alden", "mira", "oren"} {
+		t.Run(id, func(t *testing.T) {
+			f := startLocalStop(t, id, 3)
+			key := detourID(id)
+			target := stopID(id, 2)
+			if f.story(id).Detour.Bakery != nil {
+				if len(f.frame(false).Quests[0].Stops) != 0 {
+					t.Fatal("offered destinations before loading")
+				}
+				f.Marks["load:"+key] = 1
+			}
+			before := f.anchor()
+			if len(f.frame(false).Quests[0].Stops) != 2 {
+				t.Fatal("missing alternatives")
+			}
+			v := pulse(f, fieldCommand{Action: "detour:track:" + target})
+			if v.Detour.Destination != target || v.Quests[0].Action != "use:"+target || f.anchor() != before || len(v.Path) != 0 || f.pending != "" || v.Detour.Lit != 0 {
+				t.Fatal("selection moved party or lost destination", v.Detour)
+			}
+			f = reloadOrders(t, f)
+			if v := f.frame(false); v.Detour.Destination != target {
+				t.Fatal("lost choice", v.Detour)
+			}
+			f.visitDetour(f.place(stopID(id, 3)))
+			if id == "mira" {
+				f.reply(brushReply(t, f.story(id), 3, f.conversation()))
+				f.visitDetour(f.place(stopID(id, 3)))
+			}
+			if f.Marks["route:"+key] != 0 || f.trail(f.story(id)).count != 1 {
+				t.Fatal("manual stop did not advance route", f.Marks)
+			}
+			if f.story(id).Detour.Mode == "ferry" && len(f.frame(false).Quests[0].Stops) != 0 {
+				t.Fatal("offered destinations with empty hands")
+			}
+			f.journalAction("detour:track:" + stopID(id, 3))
+			if f.Marks["route:"+key] != 0 {
+				t.Fatal("accepted completed destination")
+			}
+		})
+	}
+}
+
 func TestLocalDetourAction(t *testing.T) {
 	for _, id := range []string{"mira", "oren"} {
 		t.Run(id, func(t *testing.T) {

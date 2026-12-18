@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Choosing the next island
+
+In Chrome, changing [Gull oven](proofs/expedition-islands-n9XBu4/2.webp) to [Little Lock](proofs/expedition-islands-n9XBu4/3.webp) changed the [map bearing](proofs/expedition-islands-n9XBu4/4.webp) without moving Alden or exposing unexplored terrain. [Reload](proofs/expedition-islands-n9XBu4/5.webp) preserved the basket and selection. Chrome aborted a step request at navigation without a console error. A separate copy at [the dock](proofs/expedition-islands-n9XBu4/dock2.webp) recorded [one delivery](proofs/expedition-islands-n9XBu4/dock3.webp), cleared the waypoint and returned the tracker to wheat. TestDetourStopChoice covers all three quests, saved selection, completing another stop and stale requests. The bakery and local detour selection, headless Godot check and web export passed.
+
 ## December 18 · Hints at starter workstations
 
 In isolated Chrome, [clicking the mill before harvesting](proofs/expedition-bakery-ZX5gQ1/3.webp) pointed to West wheat. [Cutting with the mouse](proofs/expedition-bakery-ZX5gQ1/8.webp) and four F interactions emptied the bed. [Clicking the stubble](proofs/expedition-bakery-ZX5gQ1/13.webp) suggested grinding. After [milling](proofs/expedition-bakery-ZX5gQ1/16.webp), [another click](proofs/expedition-bakery-ZX5gQ1/17.webp) suggested baking. Hints never queued work or movement. TestBakerySiteHints checks before acceptance, after each step and out of reach. The bakery and detour tests, headless Godot script check and Web export passed.

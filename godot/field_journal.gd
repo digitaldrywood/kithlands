@@ -493,6 +493,13 @@ static func _reward_piece(book, id: String) -> Dictionary:
 
 
 static func direct_crew(meta: Variant, book) -> void:
+	if str(meta).begins_with("detour:track:") and book.page == "quests":
+		var selected: Dictionary = book.items.get(book.selection, {})
+		for stop in selected.get("other_stops", []):
+			if meta == "detour:track:" + stop.id:
+				book.ordered.emit(str(meta))
+				return
+		return
 	if str(meta).begins_with("practice:") and book.page == "quests":
 		var leader: Dictionary = book.state.party[int(book.state.leader)]
 		for profession in book._array("professions"):
@@ -851,6 +858,8 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 				lines.append("[color=#f3ce87]%s[/color]" % e.label)
 	else:
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
+		for stop in e.get("other_stops", []):
+			lines.append("[url=detour:track:%s][color=#91dbef]Track %s instead[/color][/url]" % [stop.id, stop.label])
 		if e.get("patrol_progress"):
 			lines.append(e.patrol_progress)
 		if e.description:

@@ -48,8 +48,8 @@ type detourView struct {
 	Complete    bool           `json:"complete"`
 }
 type trailState struct {
-	active, ready, done, load bool
-	count, mask, next, goal   int
+	active, ready, done, load, directed bool
+	count, mask, next, goal             int
 }
 
 func (f *fieldSession) errandOrigin(d storyDef) point {
@@ -117,6 +117,10 @@ func (f *fieldSession) trail(d storyDef) trailState {
 				}
 			}
 		}
+		return t
+	}
+	if n := f.Marks["route:"+key]; n > 0 && n < len(p.Stops) && t.mask&(1<<(n-1)) == 0 && (p.Mode == "gather" || p.Mode == "ferry") {
+		t.next, t.directed = n, true
 		return t
 	}
 	if len(p.Tasks) > 1 {
@@ -327,6 +331,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		}
 	default:
 		f.Marks["lit:"+key] |= bit
+		delete(f.Marks, "route:"+key)
 		if p.Mode == "ferry" {
 			delete(f.Marks, "load:"+key)
 			if p.Bakery != nil {
@@ -547,11 +552,36 @@ func (f *fieldSession) detourClosing(d storyDef) string {
 	return d.Detour.Finish
 }
 
+func (t trailState) canChooseStop(p *detourPlan) bool {
+	return p != nil && t.status() == "active" && (p.Mode == "gather" || p.Mode == "ferry" && t.load)
+}
+
+func (f *fieldSession) trackDetourStop(site string) {
+	id := f.errandID()
+	if id == "" {
+		return
+	}
+	d := f.story(id)
+	t := f.trail(d)
+	if !t.canChooseStop(d.Detour) {
+		return
+	}
+	for n := 1; n < len(d.Detour.Stops); n++ {
+		if site == stopID(id, n) && t.mask&(1<<(n-1)) == 0 {
+			f.journalAction("pin:" + detourID(id))
+			f.Marks["route:"+detourID(id)] = n
+			f.Progress.Message = "Tracking " + d.Detour.Stops[n].Name
+			f.dirty = true
+			return
+		}
+	}
+}
+
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	t := f.trail(d)
 	p := d.Detour
 	flexible := p.Mode == "gather" || p.Mode == "ferry"
-	if flexible && t.status() == "active" && (p.Mode != "ferry" || t.load) {
+	if !t.directed && t.canChooseStop(p) {
 		for n := 1; n <= t.goal; n++ {
 			id := stopID(d.ID, n)
 			if slices.ContainsFunc(frame.Nearby, func(o fieldOption) bool { return o.ID == id }) {
@@ -655,6 +685,13 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	}
 	if p.Mode == "links" && t.active && !t.done {
 		row.Description = strings.Join(p.signals(t.mask, 7, " · "), "\n") + "\n" + row.Description
+	}
+	if t.canChooseStop(p) && f.errandID() == d.ID {
+		for n := 1; n < len(p.Stops); n++ {
+			if n != t.next && t.mask&(1<<(n-1)) == 0 {
+				row.Stops = append(row.Stops, fieldOption{ID: stopID(d.ID, n), Label: p.Stops[n].Name})
+			}
+		}
 	}
 	if t.active && flexible {
 		row.Description = f.localStopRecord(d, t, row.Description)

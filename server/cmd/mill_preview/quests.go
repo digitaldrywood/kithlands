@@ -102,6 +102,8 @@ type optionalLoot struct {
 }
 
 type journalEntry struct {
+	Stops []fieldOption `json:"other_stops,omitempty"`
+
 	OptionalLoot   *optionalLoot `json:"optional_loot,omitempty"`
 	speaker        string
 	Helper         *tradeHelper `json:"trade_helper,omitempty"`
