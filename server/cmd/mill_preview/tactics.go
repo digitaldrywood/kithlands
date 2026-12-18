@@ -354,6 +354,15 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
 			}
+			if m.Skill == "mend" && skill.Duration > 0 && f.Attack[i] <= 0 && f.Mana[i] >= 7 {
+				threshold := 100
+				if custom {
+					threshold = profile.Heal
+				}
+				if f.healRescue(i, f.heroLevel(f.Lineup[i]), threshold, true, skill.Duration+combatStep) >= 0 {
+					break
+				}
+			}
 			if custom && m.Skill == "spark" && !skill.AOE && f.Attack[i] <= 0 && recipient.dist(f.Members[i]) < f.attackReach(i) {
 				if f.finishingHit(i, recipient, f.strikerBasic(i)) && f.basicTarget(i, focus, profile, true) == recipient {
 					break
@@ -449,14 +458,17 @@ func (f *fieldSession) basicHealPatient(i, level, threshold int) int {
 	if patient < 0 || i == f.Leader {
 		return patient
 	}
-	if rescue := f.healRescue(i, level, threshold, true); rescue >= 0 {
+	if rescue := f.healRescue(i, level, threshold, true, 0); rescue >= 0 {
 		return rescue
 	}
 	return patient
 }
 
-func (f *fieldSession) healRescue(i, level, threshold int, basic bool) int {
+func (f *fieldSession) healRescue(i, level, threshold int, basic bool, before float64) int {
 	return f.rescuePatient(i, func(e *foeState, j, damage int) bool {
+		if before > 0 && e.Remaining >= before {
+			return false
+		}
 		hp, maxHP := f.Progress.HP[j], f.member(f.Progress, j).MaxHP
 		if hp >= maxHP || hp*100 > threshold*maxHP {
 			return false
@@ -482,7 +494,7 @@ func (f *fieldSession) mendPatient(i, level int, automatic bool) int {
 		_, plan := f.plan(i)
 		for _, move := range plan.Moves {
 			if move.Skill == "mend" && move.Trigger == "injury" {
-				if j := f.healRescue(i, level, move.Threshold, false); j >= 0 {
+				if j := f.healRescue(i, level, move.Threshold, false, 0); j >= 0 {
 					return j
 				}
 				if j := f.patientBelow(i, plan.Critical, move.Threshold); j >= 0 {

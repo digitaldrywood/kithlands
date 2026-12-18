@@ -125,7 +125,7 @@ func TestSentinelCoversAlly(t *testing.T) {
 }
 
 func TestBasicHealRescue(t *testing.T) {
-	for _, mode := range []string{"lethal", "safe", "blocked", "miss", "threshold", "too strong", "direct"} {
+	for _, mode := range []string{"lethal", "late mend", "timely mend", "safe", "blocked", "miss", "threshold", "too strong", "direct"} {
 		t.Run(mode, func(t *testing.T) {
 			f := aidBehindWall(t)
 			e := &f.Foes[0]
@@ -154,22 +154,32 @@ func TestBasicHealRescue(t *testing.T) {
 			}
 			setProfile(t, f, healer, "normal", p)
 			f.Attack[healer] = 0
-			f.Cooldowns["mend"] = 5
-			f.Cooldowns["recovery:"+f.Lineup[healer]] = 5
+			if mode == "timely mend" {
+				e.Remaining = 2
+			} else if mode != "late mend" {
+				f.Cooldowns["mend"] = 5
+				f.Cooldowns["recovery:"+f.Lineup[healer]] = 5
+			}
 			before := f.Progress.HP
 			if mode == "lethal" && !f.frame(false).Party[striker].ImpactLethal {
 				t.Fatal("missing lethal warning")
 			}
 			f.fight(.1)
+			if mode == "timely mend" {
+				if f.Support[healer].ID != "mend" || f.Support[healer].Remaining >= e.Remaining || f.Attack[healer] != 0 {
+					t.Fatal("expected timely Mend", f.Support[healer])
+				}
+				return
+			}
 			if mode == "lethal" && f.frame(false).Party[striker].ImpactLethal {
 				t.Fatal("warning persisted after rescue")
 			}
 			if f.Mana[healer] != 93 || f.Attack[healer] <= 0 {
 				t.Fatal("expected a single basic heal", f.Mana, f.Attack)
 			}
-			if mode == "lethal" {
+			if mode == "lethal" || mode == "late mend" {
 				if f.Progress.HP[striker] <= hit || f.Progress.HP[tank] != before[tank] {
-					t.Fatal("missed rescue while Mend was unavailable", before, f.Progress.HP)
+					t.Fatal("missed instant rescue", before, f.Progress.HP)
 				}
 				healed := f.Progress.HP[striker]
 				f.advanceFoe(0, e.Remaining)

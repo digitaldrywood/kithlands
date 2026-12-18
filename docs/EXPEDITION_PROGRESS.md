@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Beat the impact
+
+Two isolated Chrome runs at 1087×843 loaded the same staged fight with Alden at 1 HP and 0.6 seconds before impact. On eff2bd11, [Alden fell and Rook took over](proofs/expedition-rescue-Xxzype/QeA2xe.webp). With the instant rescue he survived at 6 HP, [recovered to 33 and kept control](proofs/expedition-rescue-Xxzype/Xxzype.webp). TestBasicHealRescue reproduced the failure and now checks both late and timely Mend. Targeted heal, tactics, aid geometry, support, profile and anticipation tests and make balance-sim passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Room for a second blade
 
 In isolated 1087×843 Chrome runs with delayed basic attacks at the wheelhouse, Alden and Vara stood [0.72 m apart](proofs/expedition-spacing-AvM4x8/9dAqhS.webp) before and [1.68 m apart](proofs/expedition-spacing-AvM4x8/AvM4x8.webp) after. Switching to [Vara](proofs/expedition-spacing-AvM4x8/ODNbuF.webp) also left the wolf on patrol. TestCombatPositionSharedFlank failed on both sides before the change and passed after. Combat positioning, dodge, backline, formation, pursuit handoff, ranged exchange and make balance-sim passed. Native and tablet visuals remain unchecked.
