@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Back to the ford
+
+A wipe interrupts work and restores surviving guards. Release at the last completed stop when safe and reachable, otherwise use the voyage checkpoint. Reclaim near the fallen party or revive with weakness and regroup with the escort. Headless Chrome showed the [Ford stalker wipe](proofs/expedition-ford-Fkz1Lp/1.webp), [72 m return](proofs/expedition-ford-Fkz1Lp/2.webp), [reclaim](proofs/expedition-ford-Fkz1Lp/4.webp), [divers and five seconds of protection](proofs/expedition-ford-Fkz1Lp/5.webp) and [retry at 3/18](proofs/expedition-ford-Fkz1Lp/6.webp). Both recovery paths passed save and reload checks at all 34 stages, including cargo assignments. Targeted graveyard, voyage, crew and contract tests and make balance-sim passed. The existing automated campaign still tests camp fallback with graveyards disabled. Native visuals remain unverified.
+
 ## December 18 · Retrying a contract
 
 Surviving enemies return to their posts at full health. Defeated foes stay down and earned loot persists. Both routes passed targeted Go tests across nine Veteran guardians, including save and resume. Mira’s later wave retained the earlier reward and waited for the last foe. Balance simulation and headless Godot checks passed. Isolated Chrome on Alden’s contract showed [defeat](proofs/expedition-retry-5FUUz6/1.webp), [release](proofs/expedition-retry-5FUUz6/2.webp), [return](proofs/expedition-retry-5FUUz6/4.webp), [protection](proofs/expedition-retry-5FUUz6/5.webp) and [another attempt](proofs/expedition-retry-5FUUz6/6.webp). Native visuals remain unverified.

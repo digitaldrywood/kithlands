@@ -96,7 +96,18 @@ func (f *fieldSession) departed() bool {
 
 func (f *fieldSession) graveyard(body point) (point, bool) {
 	grave := f.rules.Spawn
-	if id := f.homelandID(); id != "" {
+	if f.Rescue.Active {
+		if f.frontierStage().ID == "" {
+			return grave, false
+		}
+		grave = f.place(f.frontierCheckpoint()).point
+		if i := f.Rescue.Index; i > 0 && i != f.rescue.Boundary {
+			last := f.place(f.rescue.Stages[i-1].ID).point
+			if !f.inPatrolRange(last) && len(f.mesh.route(last, body)) > 0 {
+				return last, true
+			}
+		}
+	} else if id := f.homelandID(); id != "" {
 		grave = f.story(id).Start
 	}
 	if len(f.mesh.route(grave, body)) > 0 {
@@ -134,7 +145,7 @@ func (f *fieldSession) restoreGraveyard() bool {
 	case "weak":
 		return r.Remaining > 0 && r.Remaining <= weaknessDuration
 	case "fallen", "spirit":
-		if f.Rescue.Active {
+		if f.Rescue.Active && f.frontierStage().ID == "" {
 			return false
 		}
 		r.point, _ = f.mesh.project(r.point)
@@ -149,7 +160,7 @@ func (f *fieldSession) restoreGraveyard() bool {
 }
 
 func (f *fieldSession) fall() bool {
-	if !f.graveyards || f.Rescue.Active {
+	if !f.graveyards {
 		return false
 	}
 	body := f.anchor()
@@ -174,6 +185,10 @@ func (f *fieldSession) fall() bool {
 	f.direction = point{}
 	f.interrupted = ""
 	f.Recovery = 0
+	if f.Rescue.Active {
+		f.Rescue.Channel = 0
+		f.deployFrontier()
+	}
 	if f.Contract != nil {
 		f.Contract.Channel = 0
 		for slot, foe := range f.contractEnemies() {
@@ -272,6 +287,9 @@ func (f *fieldSession) recoverStep(c fieldCommand, dt float64) {
 	case "recovery:revive", "recovery:reclaim":
 		if c.Action == "recovery:revive" {
 			f.warpInFormation(grave)
+			if f.Rescue.Active {
+				f.Rescue.Follower = crewPlace{}
+			}
 			f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: weaknessDuration}
 			f.Progress.Message = weaknessMessage
 		} else {

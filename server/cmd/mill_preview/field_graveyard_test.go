@@ -591,8 +591,55 @@ func TestGraveyardRescueDefeat(t *testing.T) {
 	for range 3 {
 		f.hurt(&f.Foes[0], f.Leader, 5000, true)
 	}
-	if f.departed() || f.Rescue.Active || f.anchor() != f.rules.Spawn || f.Rescue.Index != 5 || !f.Rescue.Secured["cf_pat03"] {
+	if !f.departed() || !f.Rescue.Active || f.Rescue.Index != 5 || !f.Rescue.Secured["cf_pat03"] {
 		t.Fatal("rescue progress lost")
+	}
+	for i, stage := range f.rescue.Stages {
+		t.Run(stage.ID, func(t *testing.T) {
+			g := marchingTrio(t)
+			g.graveyards = true
+			g.Rescue = rescueState{Active: true, Index: i, Reckoning: i >= g.rescue.Boundary, Secured: map[string]bool{"cf_pat03": i > 2}}
+			g.deployFrontier()
+			g.warp(g.place(stage.ID).point)
+			g.Rescue.Channel = stage.Seconds
+			g.walkCrew(.1)
+			if stage.Escort {
+				g.directCrew("frontier:crew:haul:" + stage.ID)
+			}
+			follower := g.Rescue.Follower
+			if !g.fall() || g.Rescue.Channel != 0 {
+				t.Fatal("failed to stop at defeat")
+			}
+			start := 0
+			if g.Rescue.Reckoning {
+				start = g.rescue.Boundary
+			}
+			grave := g.place(g.rescue.Stages[max(start, i-1)].ID).point
+			h := reloadOrders(t, g)
+			pulse(h, fieldCommand{Action: "recovery:revive"})
+			if h.anchor() != grave || h.inPatrolRange(grave) || !h.Rescue.Active || h.Rescue.Index != i || h.Afterlife == nil || h.Afterlife.Stage != "weak" {
+				t.Fatal("unsafe checkpoint", grave, h.anchor(), h.Progress.Message)
+			}
+			if crew := h.crewDuty(stage); stage.Escort && (crew == nil || !crew.Hauling || crew.Range > 3) {
+				t.Fatal("escort missing at revival", crew)
+			}
+			pulse(g, fieldCommand{Action: "recovery:release"})
+			g = reloadOrders(t, g)
+			if g.anchor() != grave || !g.departed() {
+				t.Fatal("spirit lost checkpoint")
+			}
+			pulse(g, fieldCommand{Action: "recovery:walk"})
+			for step := 0; step < 600 && !g.canReclaim(); step++ {
+				pulse(g, fieldCommand{})
+			}
+			pulse(g, fieldCommand{Action: "recovery:reclaim"})
+			if !g.Rescue.Active || g.Rescue.Index != i || g.Rescue.Secured["cf_pat03"] != (i > 2) || g.ReturningGrace <= 0 || g.departed() {
+				t.Fatal("lost voyage on return")
+			}
+			if stage.Escort && (g.Rescue.Follower != follower || !g.crewDuty(stage).Hauling) {
+				t.Fatal("escort lost on return")
+			}
+		})
 	}
 }
 
