@@ -1215,6 +1215,9 @@ func TestBakeryHarvest(t *testing.T) {
 			t.Fatal(err)
 		}
 		v := g.frame(false).Detour
+		if text := g.frame(false).Quests[0].Description; !strings.Contains(text, "Cut wheat ×4 · Grind flour ×2 · Bake bread ×2") || strings.Contains(text, d.Detour.Help) {
+			t.Fatal("incorrect remaining work after reload", text)
+		}
 		if v.Capacity != 5 || v.Harvest[plot.ID] != 5 || v.Harvest[other] != 0 || v.Destination != other || g.Marks["wheat:"+key] != 2 {
 			t.Fatalf("lost harvest or pointed to empty bed: %+v", v)
 		}
@@ -1256,6 +1259,12 @@ func TestBakeryIslandOrder(t *testing.T) {
 		}
 		f.visitDetour(stop)
 		v = f.frame(false)
+		if left := 2 - delivered; left > 0 {
+			want := fmt.Sprintf("Cut wheat ×%d · Grind flour ×%d · Bake bread ×%d", left*d.Detour.Bakery.Sheaves, left, left)
+			if !strings.Contains(v.Quests[0].Description, want) {
+				t.Fatal("incorrect remaining work", v.Quests[0].Description)
+			}
+		}
 		if v.Detour.Cargo != "" || !strings.Contains(v.Message, fmt.Sprintf("%d/3 delivered", delivered+1)) || !strings.Contains(v.Quests[0].Description, "Delivered to "+stop.Name) {
 			t.Fatalf("missing confirmation for %s: %s %s", stop.Name, v.Message, v.Quests[0].Description)
 		}
@@ -1373,6 +1382,9 @@ func TestDetourBakery(t *testing.T) {
 	for delivered := range 3 {
 		askKit(3)
 		tracker(delivered, station(3).ID, "Bake bread", fmt.Sprintf("Wheat 0 · Flour %d", 3-delivered))
+		if text := f.frame(false).Quests[0].Description; strings.Contains(text, "Cut") || strings.Contains(text, "Grind") || !strings.Contains(text, fmt.Sprintf("Bake bread ×%d", 3-delivered)) {
+			t.Fatal("asked for more grain after milling", text)
+		}
 		work(3)
 		if delivered == 1 {
 			reload()

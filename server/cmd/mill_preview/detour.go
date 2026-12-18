@@ -438,6 +438,24 @@ func (f *fieldSession) bakeryProgress(d storyDef) (int, string) {
 	return next, fmt.Sprintf("Wheat %d · Flour %d", wheat, flour)
 }
 
+func (f *fieldSession) bakeryPlan(d storyDef, t trailState) string {
+	b := d.Detour.Bakery
+	key := detourID(d.ID)
+	baskets := t.goal - t.count
+	sacks := baskets - f.Marks["flour:"+key]
+	sheaves := sacks*b.Sheaves - f.Marks["wheat:"+key]
+	var tasks []string
+	add := func(site, count int) {
+		if count > 0 {
+			tasks = append(tasks, fmt.Sprintf("%s ×%d", b.Sites[site].Action, count))
+		}
+	}
+	add(0, sheaves)
+	add(2, sacks)
+	add(3, baskets)
+	return "Still to do · " + strings.Join(tasks, " · ")
+}
+
 func (f *fieldSession) bakeryObjective(d storyDef, n int) string {
 	b := d.Detour.Bakery
 	site := b.Sites[n]
@@ -656,7 +674,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			dest = workID(d.ID, n)
 			frame.Detour.Work = work
 			frame.Detour.Destination = dest
-			row.Description = work + " • " + p.Help
+			row.Description = work + "\n" + f.bakeryPlan(d, t)
 			row.Subtask = true
 			row.Objective = f.bakeryObjective(d, n)
 		} else if p.Bakery != nil && t.load && !t.ready {

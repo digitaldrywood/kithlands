@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The final basket
+
+Three regression tests reproduced the original nine-sheaf instruction after partial harvest, reload, island deliveries and milling ahead. The active journal now subtracts delivered baskets, flour and cut wheat. In a staged Chrome save with two deliveries, [the tracker](proofs/expedition-bakery-kyfycZ/1.webp) points to East wheat and [the journal](proofs/expedition-bakery-kyfycZ/2.webp) asks for two cuts, one milling and one bake. The original offer still explains the whole job.
+
 ## December 18 · Dodging near a patrol
 
 TestTacticsDodgeNearPatrol caught a ranged ally stepping inside the wolf’s 5.5 m detection radius. A companion now weighs patrol exposure during the dodge and skips extra steps toward the wolf once clear. In a staged headless Chrome fight Rook [cleared the warning](proofs/expedition-dodge-ZC1Sjz/1.webp) and [held position outside it](proofs/expedition-dodge-ZC1Sjz/2.webp). The fixture extended the wolf patrol and gave the bat 180 HP and a four-second warning. Targeted tactics, handoff, threat and ranged tests and make balance-sim passed. When every safe exit is too far away, escaping the imminent hit takes priority.
