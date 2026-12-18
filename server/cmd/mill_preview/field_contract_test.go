@@ -103,6 +103,9 @@ func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
 		}
 		var cmd fieldCommand
 		if v.Combat {
+			if v.Focus != nil && f.Contract.owns(v.Target) && v.Focus.Quest == nil {
+				t.Fatal("missing contract target", d.ID, v.Target)
+			}
 			if !resumed {
 				if err := f.save(path); err != nil {
 					t.Fatal(err)
@@ -239,6 +242,22 @@ func checkContractWave(t *testing.T, f *fieldSession, wave, level int) int {
 		c.Wave = wave
 		f.spawnWave()
 		enemies := f.contractEnemies()
+		if company == 6 {
+			for i := range kinds {
+				credit := f.focusCredit(enemies[i])
+				if credit == nil || credit.Goal != len(kinds) || credit.Count != 0 {
+					t.Fatal("incorrect wave size", credit)
+				}
+			}
+			if len(kinds) == 2 {
+				hp := enemies[0].HP
+				enemies[0].HP = 0
+				if left := f.focusCredit(enemies[1]); left == nil || left.Count != 1 || f.focusCredit(enemies[0]) != nil {
+					t.Fatal("incorrect remaining wave", left)
+				}
+				enemies[0].HP = hp
+			}
+		}
 		for slot, kind := range kinds {
 			e := enemies[slot]
 			spec := f.combatSpec(e.fieldEnemy)

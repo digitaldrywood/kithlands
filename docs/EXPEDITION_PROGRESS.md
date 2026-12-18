@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · The first fight
+
+The target panel identifies the specific enemy that advances the active origin story. A future patrol, a lookalike, an envoy receiving aid and a hidden objective get no such marker. Contracts using the same patrol slots show their own wave and its defeated count.
+
+Inspected headless Chromium runs starting near each encounter. Kest [selected the wolf](proofs/expedition-targets-5YhyK10F/kest1.webp), [hit from range](proofs/expedition-targets-5YhyK10F/kest3.webp) and [learned the clutch was safe](proofs/expedition-targets-5YhyK10F/basket2.webp) with [loot still waiting](proofs/expedition-targets-5YhyK10F/basket3.webp). Alden [selected the bat](proofs/expedition-targets-5YhyK10F/alden1.webp), [closed to melee](proofs/expedition-targets-5YhyK10F/alden5.webp) and [found the cut rope](proofs/expedition-targets-5YhyK10F/rope2.webp). His later contract showed [two attackers](proofs/expedition-targets-5YhyK10F/wave1.webp), [a ground warning](proofs/expedition-targets-5YhyK10F/wave6.webp) and [one remaining](proofs/expedition-targets-5YhyK10F/second3.webp).
+
 ## December 17 · Finding the first clue
 
 Seven openings start with objects and two with people. The first guide names the tracked target. An arrow follows its screen direction [before](proofs/expedition-openers-rB2wztRX/orbit1.webp) and [after turning the camera](proofs/expedition-openers-rB2wztRX/orbit2.webp). The second prompt waits until interaction is available and only suggests F when that target comes first. On portrait touch, [the arrow toward Elin](proofs/expedition-openers-rB2wztRX/elin1.webp) gives way to [the tap prompt](proofs/expedition-openers-rB2wztRX/elin2.webp) and [her offer](proofs/expedition-openers-rB2wztRX/elin3.webp).

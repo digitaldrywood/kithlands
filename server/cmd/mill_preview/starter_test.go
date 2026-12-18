@@ -98,6 +98,9 @@ func TestEarlyStoryPatrol(t *testing.T) {
 					t.Fatal("missing patrol", id)
 				}
 				e := &f.Foes[index]
+				if f.focusCredit(e) != nil {
+					t.Fatal("future patrol marked before its chapter", id)
+				}
 				f.hit(e, 0, e.MaxHP*10, "link")
 				delay := e.Respawn
 				if f.Chapters[story.ID] != step-1 || delay <= f.rules.PatrolRelief || e.LootID == "" {
@@ -152,7 +155,15 @@ func TestEarlyStoryPatrol(t *testing.T) {
 				if f.foe(id) == nil || f.frame(false).Story.Objective != story.Steps[step][1] {
 					t.Fatal("patrol did not return", id, f.frame(false).Story)
 				}
+				other := *e
+				other.ID = "elsewhere"
+				if got := f.focusCredit(e); got == nil || got.Name != story.Name || got.Goal != 1 || got.Count != 0 || f.focusCredit(&other) != nil {
+					t.Fatal("expected only the current origin target", id, got)
+				}
 				f.HideObjective = step == 3
+				if f.HideObjective && f.focusCredit(e) != nil {
+					t.Fatal("hidden story credit", id)
+				}
 				f.hit(e, 0, e.MaxHP*10, "link")
 				if !strings.Contains(f.Progress.Message, " XP") || strings.Contains(f.Progress.Message, story.Steps[step+1][1]) == f.HideObjective {
 					t.Fatal("lost XP notice or ignored tracking", f.Progress.Message)

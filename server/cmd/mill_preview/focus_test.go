@@ -222,6 +222,27 @@ func TestFocusDistantInspection(t *testing.T) {
 	}
 }
 
+func TestFocusStoryGuardian(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			f.Chapters[d.ID] = sentinel
+			guardian := &foeState{fieldEnemy: fieldEnemy{ID: d.stepID(sentinel), HP: 1}}
+			if f.chapterEncounter(guardian) {
+				t.Fatal("unavailable sentinel")
+			}
+			if credit := f.focusCredit(guardian); credit == nil || credit.Name != d.Chronicle.Title || credit.Goal != 1 {
+				t.Fatal("missing guardian credit", credit)
+			}
+			f.questItem("approach:"+d.ID, offerAid)
+			if f.focusCredit(guardian) != nil {
+				t.Fatal("aid route suggested attacking the envoy")
+			}
+		})
+	}
+}
+
 func TestFocusPatrolCredit(t *testing.T) {
 	f := fresh(t)
 	for _, q := range f.questBook {

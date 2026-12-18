@@ -24,6 +24,42 @@ func (f *fieldSession) focusCredit(e *foeState) *focusQuest {
 	if f.HideObjective {
 		return nil
 	}
+	if c := f.Contract; c != nil {
+		if c.Ready || c.Wave == 0 || c.Delay > 0 || !c.owns(e.ID) || e.HP <= 0 {
+			return nil
+		}
+		stage := f.contractStage()
+		name := f.contract(c.ID).Name
+		if stage.Waves > 1 {
+			name = "Wave " + strconv.Itoa(c.Wave) + " of " + strconv.Itoa(stage.Waves)
+		}
+		goal := 1
+		if stage.Partner != "" {
+			goal++
+		}
+		count := 0
+		enemies := f.contractEnemies()
+		for _, enemy := range enemies[:goal] {
+			if enemy.HP <= 0 {
+				count++
+			}
+		}
+		return &focusQuest{name, count, goal}
+	}
+	if id := f.soloID(); id != "" {
+		d := f.story(id)
+		step := f.Chapters[id]
+		if step <= 0 || step >= len(d.Steps) || e.ID != d.stepID(step) || e.HP <= 0 || d.preparing(&f.expedition) {
+			return nil
+		}
+		if step == sentinel {
+			return &focusQuest{d.Chronicle.Title, 0, 1}
+		}
+		if f.earlyStoryPatrol(d, step) {
+			return &focusQuest{d.Name, 0, 1}
+		}
+		return nil
+	}
 	var match *focusQuest
 	for _, book := range [][]questDef{f.questBook, f.memories} {
 		for _, q := range book {
