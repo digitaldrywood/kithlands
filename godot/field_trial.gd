@@ -13,7 +13,7 @@ const KEYS := {
 	"trail": ["North", "East", "South", "West"],
 	"push": ["North", "East", "South", "West"],
 	"pour": ["A to B", "A to C", "B to A", "B to C", "C to A", "C to B"],
-	"gears": ["Wheel I", "Wheel II", "Wheel III", "Wheel IV"],
+	"gears": ["I + II", "II + III", "III + IV", "IV alone"],
 	"lamps": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
 	"signal": ["Catch", "Pause", "Step"]
 }
@@ -24,7 +24,7 @@ const RULES := {
 	"Tap beside the white piece or use arrows. Visit every open square without crossing your path.",
 	"pour": "Tap two vessels to pour until empty or full. Match all three dashed marks.",
 	"gears":
-	"A wheel turns one quarter clockwise and turns the next wheel by number. IV spins alone.",
+	"Turn the wheels shown together by a quarter turn clockwise. A green ring marks each aligned wheel.",
 	"lamps": "Tap a lamp to switch it and every neighbour sharing an edge.",
 	"signal": "Catch at the star. Pause and Step remove the timer and keep your full bonus."
 }
@@ -87,6 +87,8 @@ func _button(key: String, caption: String, x: int, y: int, w: int) -> Button:
 	b.add_theme_stylebox_override("normal", _style(Color("1c3042"), Color("536e7d")))
 	b.add_theme_stylebox_override("hover", _style(Color("29475a"), BRASS))
 	b.add_theme_stylebox_override("pressed", _style(INK, BRASS))
+	b.add_theme_stylebox_override("disabled", _style(INK, Color("304150")))
+	b.add_theme_color_override("font_disabled_color", Color("8fa4ad"))
 	b.pressed.connect(_choose.bind(key))
 	return b
 
@@ -278,6 +280,8 @@ func refresh(frame: Dictionary) -> void:
 	land.texture = LAND.get(frame.story.id)
 	title.text = data.title
 	header.text = "  %s     /     MOVE %d" % [str(frame.story.name).to_upper(), int(data.count) + 1]
+	if data.get("status"):
+		header.text += "     /     " + str(data.status)
 	task.text = data.task
 	help.text = RULES[data.kind]
 	_guide_prompt(confirming_guide)
@@ -299,6 +303,8 @@ func refresh(frame: Dictionary) -> void:
 		b.visible = i < names.size()
 		if not b.visible:
 			continue
+		b.disabled = (int(data.get("blocked", 0)) & (1 << i)) != 0
+		b.mouse_default_cursor_shape = Control.CURSOR_ARROW if b.disabled else Control.CURSOR_POINTING_HAND
 		var lamps: bool = data.kind == "lamps"
 		var columns := 3 if lamps else 2
 		var row := floori(float(i) / columns)
@@ -353,6 +359,8 @@ func _wheels() -> void:
 			board.draw_circle(p + vector * 40, 5, accent if n == 0 else Color("8b7659"))
 		board.draw_circle(p, 27, INK, true, -1, true)
 		var index := int(data.board[i])
+		if index == 0:
+			board.draw_circle(p, 52, Color("8addad"), false, 5, true)
 		board.draw_line(
 			p + Vector2.UP.rotated(index * PI * .5) * 21,
 			p + Vector2.UP.rotated(index * PI * .5) * 46,

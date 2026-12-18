@@ -16,6 +16,23 @@ func checkTrialPrompt(t *testing.T, v fieldFrame, site, label, preview string) {
 	t.Fatalf("missing %s for %s: %+v", label, site, v.Nearby)
 }
 
+func TestTrialStatus(t *testing.T) {
+	for _, test := range []struct{ kind, start, goal, board, want string }{
+		{"gears", "3123", "0000", "0223", "1/4 aligned"},
+		{"lamps", "", "000000000", "101010101", "4/9 out"},
+		{"lamps", "", "111111111", "101010101", "5/9 lit"},
+		{"pour", "", "440", "800", "1/3 at the mark"},
+		{"signal", "", "421", "42", "2/3 caught"},
+		{"trail", "@...#", "", "++@.#", "3/4 tiles visited"},
+		{"push", "", "10", "@.*..", "Ring from crate: 2 west, 2 south"},
+	} {
+		d := trialDef{Kind: test.kind, Start: test.start, Goal: test.goal}
+		if got := d.status(test.board); got != test.want {
+			t.Errorf("%s got %q, want %q", test.kind, got, test.want)
+		}
+	}
+}
+
 func TestTrialSolutions(t *testing.T) {
 	for _, s := range fresh(t).storyDefs {
 		for i, d := range s.Trials {
@@ -58,6 +75,9 @@ func TestTrialSolutions(t *testing.T) {
 							act("3")
 						}
 					}
+					if v.Trial.Status == "" || v.Trial.Blocked&(1<<(key-'1')) != 0 {
+						t.Fatal("missing progress or blocked solution", v.Trial, key)
+					}
 					act(string(key))
 					if j == 0 {
 						file := filepath.Join(t.TempDir(), "trial.json")
@@ -70,7 +90,7 @@ func TestTrialSolutions(t *testing.T) {
 							t.Fatal(err)
 						}
 						next := f.frame(false)
-						if next.Trial == nil || next.Trial.Serial != v.Trial.Serial || next.Trial.Board != v.Trial.Board || next.Trial.Manual != v.Trial.Manual {
+						if next.Trial == nil || next.Trial.Serial != v.Trial.Serial || next.Trial.Board != v.Trial.Board || next.Trial.Manual != v.Trial.Manual || next.Trial.Status != v.Trial.Status || next.Trial.Blocked != v.Trial.Blocked {
 							t.Fatal("lost trial checkpoint")
 						}
 						v = next

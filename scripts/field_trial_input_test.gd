@@ -82,5 +82,13 @@ func _run() -> void:
 	check(trial.reward.text.contains("+19 XP") and trial.reward.text.contains("No mastery"), "Keep guided XP")
 	snapshot(14, 0, 0, true)
 	check(not trial.reward.text.contains("XP"), "Clear paid rescue XP")
+	var view: Dictionary = trial.data.duplicate()
+	view.status = "2/3 caught"
+	view.blocked = 2
+	trial.refresh({"story": {"id": "oren", "name": "Test"}, "trial": view})
+	check(trial.header.text.ends_with(view.status), "Show current board progress")
+	check(not trial.buttons[0].disabled and trial.buttons[1].disabled, "Dim blocked controls only")
+	snapshot(15)
+	check(not trial.buttons[1].disabled, "Clear blocked controls on a new board")
 	print("Trial input failures: ", failures)
 	quit(failures)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Progress in the starter trials
+
+The six trial types show progress or the ring’s position relative to the crate. In Chromium, Alden [aligned the first wheel](proofs/expedition-trials-oqUTjI/step2.webp), [paused at move two](proofs/expedition-trials-oqUTjI/step3.webp), [resumed](proofs/expedition-trials-oqUTjI/step4.webp) and [earned three mastery](proofs/expedition-trials-oqUTjI/step5.webp). Brin could move [north or east](proofs/expedition-trials-oqUTjI/brin1.webp) and [west after stepping east](proofs/expedition-trials-oqUTjI/brin2.webp). Inspected all six views. Trial and TrappedTrolley Go tests, headless trial input and journal tests passed. Early number presses before the resumed panel appeared triggered guard in one run. Native and touch checks remain open.
+
 ## December 18 · Read the clue after looting
 
 In headless Chromium, looting the Sluice Bat erased the clue about the cut rope. Replayed the fight and inspected [the kill](proofs/expedition-clue-b1kUfS/step2.webp), [collection with Y](proofs/expedition-clue-b1kUfS/step3.webp) and [the receipt alongside the clue](proofs/expedition-clue-b1kUfS/step4.webp). The HUD drops the spent loot prompt and keeps the current journal line for its remaining time. Godot field notice checks used both early fight lines from all nine starters, including expiry, hidden objectives, combat and priority for a full bag warning. The journal test passed. Native and tablet views remain unchecked.

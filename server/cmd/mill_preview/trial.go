@@ -17,15 +17,17 @@ type trialRun struct {
 }
 type trialView struct {
 	trialDef
-	Board  string `json:"board"`
-	Serial string `json:"serial"`
-	Count  int    `json:"count"`
-	Guided bool   `json:"guided"`
-	Manual bool   `json:"manual"`
-	Needle int    `json:"needle"`
-	Note   string `json:"note"`
-	Award  int    `json:"award"`
-	XP     int    `json:"xp,omitempty"`
+	Status  string `json:"status"`
+	Blocked int    `json:"blocked,omitempty"`
+	Board   string `json:"board"`
+	Serial  string `json:"serial"`
+	Count   int    `json:"count"`
+	Guided  bool   `json:"guided"`
+	Manual  bool   `json:"manual"`
+	Needle  int    `json:"needle"`
+	Note    string `json:"note"`
+	Award   int    `json:"award"`
+	XP      int    `json:"xp,omitempty"`
 }
 
 func (d storyDef) trial(i int) (trialDef, bool) {
@@ -172,7 +174,15 @@ func (f *fieldSession) trialView(d storyDef) *trialView {
 	if d.preparing(&f.expedition) {
 		xp = f.rescueXP(d)
 	}
-	return &trialView{trialDef: q, XP: xp, Board: board, Serial: fmt.Sprintf("trial:%s:%d:", site, t.Serial), Count: len(t.Trace), Guided: t.Guide, Manual: t.Hand > 0, Needle: needle, Note: t.Note, Award: award}
+	blocked := 0
+	if q.Kind == "pour" || q.Kind == "push" || q.Kind == "trail" {
+		for k := range q.controls() {
+			if q.move(board, k) == board {
+				blocked |= 1 << k
+			}
+		}
+	}
+	return &trialView{trialDef: q, Status: q.status(board), Blocked: blocked, XP: xp, Board: board, Serial: fmt.Sprintf("trial:%s:%d:", site, t.Serial), Count: len(t.Trace), Guided: t.Guide, Manual: t.Hand > 0, Needle: needle, Note: t.Note, Award: award}
 }
 
 func (f *fieldSession) trialAction(action string) {

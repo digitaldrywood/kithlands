@@ -92,6 +92,45 @@ func (d trialDef) complete(state string) bool {
 		return state == d.Goal
 	}
 }
+func (d trialDef) status(board string) string {
+	switch d.Kind {
+	case "trail":
+		total := strings.Count(d.Start, ".") + 1
+		return fmt.Sprintf("%d/%d tiles visited", total-strings.Count(board, "."), total)
+	case "push":
+		at := strings.IndexByte(board, '*')
+		goal, _ := strconv.Atoi(d.Goal)
+		var parts []string
+		for i, delta := range []int{goal%5 - at%5, goal/5 - at/5} {
+			if delta > 0 {
+				parts = append(parts, fmt.Sprintf("%d %s", delta, []string{"east", "south"}[i]))
+			} else if delta < 0 {
+				parts = append(parts, fmt.Sprintf("%d %s", -delta, []string{"west", "north"}[i]))
+			}
+		}
+		return "Ring from crate: " + strings.Join(parts, ", ")
+	case "signal":
+		return fmt.Sprintf("%d/%d caught", len(board), len(d.Goal))
+	}
+	matches := 0
+	for i := range board {
+		if board[i] == d.Goal[i] {
+			matches++
+		}
+	}
+	label := "aligned"
+	switch d.Kind {
+	case "lamps":
+		label = "lit"
+		if d.Goal[0] == '0' {
+			label = "out"
+		}
+	case "pour":
+		label = "at the mark"
+	}
+	return fmt.Sprintf("%d/%d %s", matches, len(board), label)
+}
+
 func (d trialDef) controls() int {
 	switch d.Kind {
 	case "lamps":
