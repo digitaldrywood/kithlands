@@ -382,11 +382,26 @@ func TestReserveHomecomingTraining(t *testing.T) {
 				t.Fatalf("%s earned %d training while at home", id, got)
 			}
 		}
+		if paid := f.Recent[0]; paid.GearHeroID != d.ID || paid.GearID == "" || paid.GearID != f.Equipment[len(f.Equipment)-1].ID {
+			t.Fatal("heirloom receipt lost the recruit or item", paid)
+		}
 	}
 	verify()
 	reload()
 	pulse(f, fieldCommand{Action: action})
 	verify()
+	view := pulse(f, fieldCommand{Fitting: d.ID})
+	paid := view.Recent[0]
+	if paid.GearHeroID != d.ID || !slices.ContainsFunc(view.Inventory, func(item fieldItem) bool { return item.ID == paid.GearID }) {
+		t.Fatal("missing heirloom in the company inventory", paid)
+	}
+	worn := pulse(f, fieldCommand{Fitting: paid.GearHeroID, Action: "outfit:" + paid.GearHeroID + ":wear:" + paid.GearID})
+	locker := lockerFor(worn, d.ID)
+	if f.Lineup != home || locker == nil || !slices.ContainsFunc(locker.Items, func(item fieldItem) bool {
+		return item.ID == paid.GearID && item.OwnerID == d.ID && item.Equipped
+	}) {
+		t.Fatal("reserve could not equip their heirloom", worn.Message)
+	}
 }
 
 func TestRecruitCampReview(t *testing.T) {

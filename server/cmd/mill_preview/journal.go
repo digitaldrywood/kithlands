@@ -10,6 +10,7 @@ import (
 type questPayout struct {
 	PracticeTrade string `json:"practice_trade,omitempty"`
 	Student       string `json:"student,omitempty"`
+	GearHeroID    string `json:"gear_hero_id,omitempty"`
 	GearID        string `json:"gear_id,omitempty"`
 	Training      string `json:"training,omitempty"`
 	Name          string `json:"name"`

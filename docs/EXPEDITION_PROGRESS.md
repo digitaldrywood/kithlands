@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Brin’s heirloom
+
+A new homecoming receipt pairs the exact heirloom with the recruit who earned it. For an unassigned reward, inspection prefers that recruit while the class still fits the gear’s role. Current ownership and personal bag transfers take precedence. Older receipts without a recorded recipient retain their previous behavior. The journal directs players to camp or an inn when the intended reserve is unavailable.
+
+In an isolated headless browser, [Brin returned to camp](proofs/expedition-heirloom-qaKQQY/step2.webp) with Alden still tanking. Inspect gear opened [Brin’s necklace](proofs/expedition-heirloom-qaKQQY/step3.webp). Equipping it [gave Brin the bonuses](proofs/expedition-heirloom-qaKQQY/step4.webp) without changing the party. The journal showed [Worn by Brin](proofs/expedition-heirloom-qaKQQY/step6.webp) and then [For Brin](proofs/expedition-heirloom-qaKQQY/step9.webp) after removal. Both links reopened Brin’s equipment. TestReserveHomecomingTraining covered reload, duplicate hand-in, item identity and reserve gear ownership. The headless Godot journal test and Web export passed.
+
 ## December 18 · The party at camp
 
 The roster first recommends a reserve already able to fill an open role. Otherwise it prefers the furthest saved recruitment that fits before suggesting a new story. This selection also feeds the boss and rescue advice. During a solo story, Classes now checks the roles of the party waiting at camp. Selecting a different class still requires returning to camp or an inn.

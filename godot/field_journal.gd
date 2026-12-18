@@ -352,7 +352,15 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 					location = "Worn by " + str(book._hero(piece.owner_id).get("name", piece.owner_id))
 				elif piece.get("pack_id"):
 					location = str(book._hero(piece.pack_id).get("name", piece.pack_id)) + "’s bag"
-				lines.append("[url=reward:%s][color=#91dbef]Inspect gear   ·   %s[/color][/url]" % [piece.id, location])
+				elif row.get("gear_hero_id"):
+					var recipient: Dictionary = book._hero(row.gear_hero_id)
+					if recipient.get("role") == piece.get("role") and recipient.get("name"):
+						location = "For " + recipient.name
+						if not recipient.get("active") and not book.state.get("can_swap"):
+							lines.append(location + "   ·   Inspect at camp or an inn")
+							location = ""
+				if location:
+					lines.append("[url=reward:%s][color=#91dbef]Inspect gear   ·   %s[/color][/url]" % [piece.id, location])
 			if row.get("training"):
 				lines.append("[color=#9edebc]Training   %s[/color]" % row.training)
 		book._action("open_log", "Return to journal")

@@ -621,6 +621,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		}
 		if reward != "" {
 			f.Recent[0].GearID = heirloom.ID
+			f.Recent[0].GearHeroID = d.ID
 			f.Progress.Message += " • " + reward
 		}
 	} else if kill && !f.HideObjective {

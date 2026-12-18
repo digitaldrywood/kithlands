@@ -490,10 +490,22 @@ func _spawn_next() -> void:
 	refresh(state)
 
 
+static func reward_recipient(item: Dictionary, recent: Array, heroes: Dictionary) -> String:
+	var carrier: String = item.get("owner_id", item.get("pack_id", ""))
+	if carrier:
+		return carrier
+	for reward in recent:
+		if reward.get("gear_id") == item.id:
+			var id: String = reward.get("gear_hero_id", "")
+			if heroes.has(id) and heroes[id].role == item.role:
+				return id
+	return ""
+
+
 func open_item(item: Dictionary) -> void:
 	_point_at(item.slot)
 	picked = item.id
-	var carrier: String = item.get("owner_id", item.get("pack_id", ""))
+	var carrier := reward_recipient(item, state.get("recent", []), members)
 	if members.has(carrier):
 		who = carrier
 	else:

@@ -174,6 +174,7 @@ func _ready() -> void:
 	hud.manual.connect(show_bag.bind("guide"))
 	hud.recruit.connect(bag.show_recruits)
 	hud.review_recruit.connect(bag.show_recruits)
+	hud.steps.inspect_gear.connect(_inspect_reward)
 	add_child(sky)
 	sky.layer = 3
 	sky.add_child(atlas)

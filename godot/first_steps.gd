@@ -3,6 +3,9 @@ extends Panel
 ## pausing play, and opening the journal dismisses it for the company.
 signal manual
 signal dismiss
+signal inspect_gear(id: String)
+var gear := Button.new()
+var gear_id := ""
 var title := Label.new()
 var text := Label.new()
 var help := Button.new()
@@ -26,13 +29,13 @@ func _ready() -> void:
 	plate.set_border_width_all(1)
 	add_theme_stylebox_override("panel", plate)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for node in [title, text, help, skip]:
+	for node in [title, text, help, skip, gear]:
 		add_child(node)
 		node.add_theme_font_size_override("font_size", 16)
 		node.add_theme_color_override(
 			"font_color", Color("f5d69b") if node != text else Color("f1f1e1")
 		)
-	for key in [help, skip]:
+	for key in [help, skip, gear]:
 		key.focus_mode = Control.FOCUS_NONE
 		key.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var bg := plate.duplicate() as StyleBoxFlat
@@ -47,8 +50,28 @@ func _ready() -> void:
 	skip.text = "Skip"
 	skip.position = Vector2(184, 84)
 	skip.size = Vector2(85, 41)
+	gear.text = "Inspect gear"
+	gear.position = Vector2(11, 84)
+	gear.size = Vector2(106, 41)
+	gear.hide()
+	gear.pressed.connect(func():
+		if gear_id:
+			inspect_gear.emit(gear_id)
+	)
 	help.pressed.connect(manual.emit)
 	skip.pressed.connect(dismiss.emit)
+
+
+func _heirloom(info: Dictionary, hero: Dictionary) -> String:
+	for reward in info.get("recent", []):
+		if reward.get("gear_hero_id") != hero.id or not reward.get("gear_id"):
+			continue
+		for item in info.get("inventory", []):
+			if item.id != reward.gear_id or item.role != hero.role:
+				continue
+			if item.get("owner_id", "") == "" and item.get("pack_id", hero.id) == hero.id:
+				return item.id
+	return ""
 
 
 func refresh(hud, at: Vector2) -> void:
@@ -70,6 +93,14 @@ func refresh(hud, at: Vector2) -> void:
 		return
 	position = at
 	destination_offset = Vector3.ZERO
+	gear_id = _heirloom(hud.info, joined) if joined else ""
+	gear.visible = not gear_id.is_empty()
+	if joined:
+		help.text = "Roster" if gear.visible else "View in roster"
+	help.position.x = 122 if gear.visible else 11
+	help.size.x = 76 if gear.visible else 164
+	skip.position.x = 203 if gear.visible else 184
+	skip.size.x = 66 if gear.visible else 85
 	skip.text = "Done" if joined else "Skip"
 	if joined:
 		title.text = joined.name + (" joined the party" if joined.active else " is in reserve")
@@ -80,7 +111,6 @@ func refresh(hud, at: Vector2) -> void:
 				if member.role == joined.role:
 					text.text = "%s fills %s. Swap heroes in the roster." % [member.name, joined.role]
 					break
-		help.text = "View in roster"
 		return
 	if recruiting:
 		title.text = "Grow your company"

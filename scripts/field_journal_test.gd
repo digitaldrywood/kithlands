@@ -1,6 +1,7 @@
 extends SceneTree
 ## Test selection without network requests or player profiles.
 const Journal := preload("res://field_journal.gd")
+const Equipment := preload("res://equipment.gd")
 
 
 class Tracker:
@@ -45,6 +46,9 @@ class Page:
 		trade = name
 
 	func _hero(id: String) -> Dictionary:
+		for hero in state.get("roster", []):
+			if hero.id == id:
+				return hero
 		return {"name": id.capitalize()}
 
 	func _array(key: String) -> Array:
@@ -85,6 +89,27 @@ func _check_receipts() -> void:
 	Journal.describe(book, receipt, lines)
 	var text := "\n".join(lines)
 	assert(text.count("Inspect gear") == 1 and text.contains("url=reward:gear-2"))
+	var piece: Dictionary = book.state.inventory[1]
+	piece.role = "Tank"
+	var brin := {"id": "brin", "role": "Tank", "name": "Brin", "active": false}
+	book.state.roster = [brin]
+	receipt.receipts[0].gear_hero_id = "brin"
+	lines.clear()
+	Journal.describe(book, receipt, lines)
+	assert("Inspect at camp" in "\n".join(lines) and "url=reward:" not in "\n".join(lines))
+	book.state.can_swap = true
+	lines.clear()
+	Journal.describe(book, receipt, lines)
+	assert("For Brin" in "\n".join(lines) and "url=reward:gear-2" in "\n".join(lines))
+	assert(Equipment.reward_recipient(piece, receipt.receipts, {"brin": brin}) == "brin")
+	assert(Equipment.reward_recipient(piece, receipt.receipts, {}) == "")
+	brin.role = "DPS"
+	assert(Equipment.reward_recipient(piece, receipt.receipts, {"brin": brin}) == "")
+	brin.role = "Tank"
+	piece.pack_id = "alden"
+	assert(Equipment.reward_recipient(piece, receipt.receipts, {"brin": brin}) == "alden")
+	piece.owner_id = "kest"
+	assert(Equipment.reward_recipient(piece, receipt.receipts, {"brin": brin}) == "kest")
 	book.state.inventory.pop_back()
 	lines.clear()
 	Journal.describe(book, receipt, lines)
@@ -95,6 +120,7 @@ func _check_receipts() -> void:
 func _check_openings() -> void:
 	var hud := Tracker.new()
 	var steps := preload("res://first_steps.gd").new()
+	steps._ready()
 	hud.info.first_steps = true
 	hud.tracked.offer = true
 	hud.info.story = hud.tracked
@@ -122,14 +148,19 @@ func _check_openings() -> void:
 	hud.info.party = [{"role":"Tank", "name":"Alden"}]
 	steps.refresh(hud, Vector2.ZERO)
 	assert(steps.visible and steps.recruit_id == "brin" and "reserve" in steps.title.text and "Alden" in steps.text.text)
+	hud.info.recent = [{"gear_hero_id": "brin", "gear_id": "gear-2"}]
+	hud.info.inventory = [{"role": "Tank", "id": "gear-2"}]
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.gear.visible and steps.gear_id == "gear-2" and steps.help.text == "Roster")
+	assert(steps.gear.get_rect().end.x <= steps.help.position.x and steps.help.get_rect().end.x <= steps.skip.position.x)
+	hud.info.inventory.clear()
 	hud.info.roster[0].active = true
 	steps.refresh(hud, Vector2.ZERO)
 	assert("joined" in steps.title.text and steps.help.text == "View in roster")
 	hud.info.can_swap = false
 	steps.refresh(hud, Vector2.ZERO)
 	assert(not steps.visible and steps.recruit_id == "")
-	for node in [steps.title, steps.text, steps.help, steps.skip, steps]:
-		node.free()
+	steps.free()
 
 
 func _check_tracking() -> void:
