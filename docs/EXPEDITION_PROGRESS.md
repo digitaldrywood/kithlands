@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Hearing danger before impact
+
+The server sends the announced attack’s effect key during the windup. Four short synthesized sounds distinguish [chain links](proofs/expedition-warnings-c9us5v/1.webp), [falling stone](proofs/expedition-warnings-c9us5v/2.webp), [rising fire](proofs/expedition-warnings-c9us5v/5.webp) and [the double pulse](proofs/expedition-warnings-c9us5v/6.webp). The marked point is the source. Existing mantis and newt calls stay with the creature. A repeated snapshot does not start another voice.
+
+Headless Chrome on isolated saves showed Daze out of reach at 5.3 m and [stopping the slide at 4 m](proofs/expedition-warnings-c9us5v/3.webp). Rowan and Vara lost 24 mana together before [the party recovered and beat Vesper](proofs/expedition-warnings-c9us5v/4.webp). Browser output peaks were 0.462 and 0.422 on the successful runs. These measure the whole mix. Godot Dummy driver captures on Effects gave RMS 0.046, 0.058, 0.045 and 0.057 in cue order. Both field_audio_mix_test.gd and field_audio_test.gd passed from the godot project. Targeted Go tests covered QuarryHoist, Release, Wildfire and Aftershock, including threshold changes and interrupts. Speaker listening and recognition over a busy battle remain open.
+
 ## December 18 · Saving Bloom for the next hit
 
 When an automatic profile sets a positive healing threshold, Oren checks the enemy’s current attack interval, stun, timer, windup and hit sequence before spending Bloom purely for damage. He saves the cooldown if the next heavy strike is due before it recovers. An injured party can still receive a heal immediately. Long openings and ordinary packs still allow offensive casts. This prediction cannot anticipate a sudden phase transition.

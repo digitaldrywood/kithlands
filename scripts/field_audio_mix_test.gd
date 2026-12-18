@@ -183,6 +183,37 @@ func _signatures(fx: Feedback) -> void:
 	camera.free()
 
 
+func _warnings(fx: Feedback) -> void:
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	var foe := {"id":"trap", "kind":"goblin", "hp":20, "aggro":6, "x":7., "z":4.,
+		"aoe_x":-1., "aoe_z":2., "radius":3., "remaining":1.4}
+	var scene := {"party":[{"id":"a", "x":0., "z":0.}], "leader":0, "target":"trap",
+		"combat":true, "enemies":[foe]}
+	for cue in ["hoist", "rockfall", "briar_fire", "echo"]:
+		foe.cast = cue
+		foe.windup_cue = "" if cue == "echo" else cue
+		foe.follow_up = cue == "echo"
+		captures.Effects.clear_buffer()
+		fx.observe(scene, "alden", 0)
+		var player := fx.get_child(-1)
+		_check(player is AudioStreamPlayer3D and player.global_position == Vector3(-1., 1., 2.), cue + " center")
+		_check(player.stream == fx.sounds.get("warning_" + cue), cue + " voice")
+		await _listen(cue, "Effects", .32)
+		fx.observe(scene, "alden", 0)
+		_check(fx.voices == 1, cue + " repeated")
+		await create_timer(.48).timeout
+		_check(fx.voices == 0, cue + " leaked")
+	foe.remaining = 0.
+	fx.observe(scene, "alden", 0)
+	_check(fx.windups.is_empty(), "expired warning")
+	foe.remaining = 1.
+	foe.aoe_x = 31.
+	fx.observe(scene, "alden", 0)
+	_check(fx.voices == 0, "distant warning")
+	camera.free()
+
+
 func _run() -> void:
 	for bus in ["Effects", "Ambience", "Music"]:
 		var capture := AudioEffectCapture.new()
@@ -289,6 +320,7 @@ func _run() -> void:
 		await _listen(stage, "Music", .94)
 	score.stop()
 	score.free()
+	await _warnings(fx)
 	fx.free()
 	climate.free()
 	sky.sun.free()

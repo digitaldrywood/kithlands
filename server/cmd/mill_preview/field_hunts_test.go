@@ -185,7 +185,9 @@ func TestQuarryHoist(t *testing.T) {
 				return
 			}
 			enemy := f.frame(false).Enemies
-			if !liveBlast(e) || e.Cast != "Drop ore cart" || !slices.ContainsFunc(enemy, func(a fieldEnemy) bool { return a.ID == id && strings.Contains(a.CastWarning, "Interrupt") }) {
+			if !liveBlast(e) || e.Cast != "Drop ore cart" || !slices.ContainsFunc(enemy, func(a fieldEnemy) bool {
+				return a.ID == id && a.WindupCue == "hoist" && strings.Contains(a.CastWarning, "Interrupt")
+			}) {
 				t.Fatalf("missing telegraph %+v", e)
 			}
 			hp := f.Progress.HP[tank]
@@ -212,6 +214,9 @@ func TestQuarryHoist(t *testing.T) {
 					t.Fatal("failed to prevent rockslide")
 				}
 				return
+			}
+			if !slices.ContainsFunc(f.frame(false).Enemies, func(a fieldEnemy) bool { return a.ID == id && a.WindupCue == "rockfall" }) {
+				t.Fatal("missing rockslide sound")
 			}
 			if !liveBlast(e) || e.Cast != "Rockslide" || e.Radius <= 2.8 || f.Progress.HP[tank] >= hp {
 				t.Fatalf("failed to trigger rockslide %+v", e)

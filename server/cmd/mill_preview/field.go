@@ -837,16 +837,22 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.AssistCount = len(frame.Focus.AssistIDs)
 		}
 		if liveBlast(&e) && !e.Aftershock {
+			spec := f.combatSpec(e.fieldEnemy)
+			e.WindupCue = spec.Release
 			if trap := f.world.Patrols[i].Trap; trap != nil {
 				switch e.Cast {
 				case trap.Opener.Name:
+					e.WindupCue = "hoist"
 					e.CastWarning = trap.Opener.Warning
 				case trap.FollowUp.Name:
 					e.CastWarning = trap.FollowUp.Warning
 				}
 			}
-			for _, phase := range f.combatSpec(e.fieldEnemy).Phases {
+			for _, phase := range spec.Phases {
 				if phase.Name == e.Cast {
+					if phase.Release != "" {
+						e.WindupCue = phase.Release
+					}
 					e.CastWarning = phase.Levy.Warning
 					break
 				}

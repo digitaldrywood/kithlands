@@ -230,7 +230,13 @@ func bossReleaseHP(t *testing.T, kind, echo string, tc releaseCase) [3]int {
 			t.Fatalf("phase %d replaced active %q warning with %q", e.Phase, tc.cast, f.Progress.Message)
 		}
 	}
+	if cue := f.frame(false).Enemies[i].WindupCue; cue == "" || (tc.name != "interrupt" && cue != tc.label) {
+		t.Fatalf("%s warned for %q instead of %q", tc.cast, cue, tc.label)
+	}
 	resolve(tc.label, tc.name == "escape")
+	if tc.name == "interrupt" && f.frame(false).Enemies[i].WindupCue != "" {
+		t.Fatal("interrupted warning persisted")
+	}
 	if kind == "archivist" && tc.cast == f.rules.Foes[kind].Cast && e.HP != e.MaxHP*tc.impactHP/100 {
 		t.Fatal("opening pulse gained life drain from the next phase")
 	}

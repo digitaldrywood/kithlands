@@ -238,12 +238,11 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 	var active := {}
 	for foe in data.enemies:
 		var species: String = foe.get("model", "")
-		if species not in ["reef_mantis", "kiln_newt"]:
-			calls[foe.id] = foe.kind
+		var native := species in ["reef_mantis", "kiln_newt"]
+		calls[foe.id] = species if native else foe.kind
+		var cue: String = "echo" if foe.get("follow_up", false) else foe.get("windup_cue", "")
+		if not native and (foe.get("radius", 0.) <= 0. or foe.get("remaining", 0.) <= 0.):
 			continue
-		# Native creatures use a legacy combat kind for save compatibility.
-		# Give the warning its own voice even if the player evades the hit.
-		calls[foe.id] = species
 		var cast: String = foe.get("cast", "")
 		if not data.combat or not cast or foe.hp <= 0:
 			continue
@@ -252,7 +251,11 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 		if prior == cast:
 			continue
 		var at := Vector2(foe.x, foe.z)
-		if here.distance_squared_to(at) < 576.:
+		if not native:
+			at = Vector2(foe.aoe_x, foe.aoe_z)
+			if here.distance_squared_to(at) < 576.:
+				_warn(cue, at)
+		elif here.distance_squared_to(at) < 576.:
 			var cue_id := "clack" if species == "reef_mantis" else ("crackle" if prior else "hiss")
 			play_effect(cue_id, at, -2.)
 	windups = active
@@ -261,6 +264,57 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 	if now >= scenery_at and not data.combat:
 		scenery_at = now + variation.randi_range(7800, 15200)
 		_landscape(here, zone, weather)
+
+
+func _warn(cue: String, at: Vector2) -> void:
+	match cue:
+		"hoist", "rockfall", "briar_fire", "echo":
+			var key := "warning_" + cue
+			if not sounds.has(key):
+				sounds[key] = _warning_voice(cue)
+			play_effect(key, at, -1., 1.)
+		"howl":
+			play_effect("bark", at, -4., 1.32)
+		"briar_frost", "choir", "toll":
+			play_effect("rime", at, -3., 1.42)
+		"flood", "undertow", "surge", "acid":
+			play_effect("splash", at, -3., 1.48)
+		_:
+			play_effect("clack", at, -3., .71)
+
+
+func _warning_voice(cue: String) -> AudioStreamWAV:
+	var wave := AudioStreamWAV.new()
+	wave.mix_rate = 16000
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	data.resize(19200)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9173
+	var rumble := 0.
+	for i in 9600:
+		var t := float(i) / wave.mix_rate
+		var noise := rng.randf_range(-1., 1.)
+		rumble = lerpf(rumble, noise, .13)
+		var tone := 0.
+		match cue:
+			"hoist":
+				var link := fmod(t, .135)
+				var phase := TAU * link * (540. + 72. * floorf(t / .135))
+				tone = (sin(phase) + .52 * sin(phase * 2.73) + .33 * noise) * exp(-24. * link)
+			"rockfall":
+				var bounce := fmod(t + .53 * t * t, .204)
+				tone = (rumble * 3. + sin(TAU * bounce * (161. - 370. * bounce))) * exp(-12. * bounce)
+			"briar_fire":
+				tone = (1.8 * rumble + .4 * noise + .46 * sin(TAU * t * (310. + 630. * t))) * (.45 + t)
+			"echo":
+				var beat := fmod(t, .30)
+				var phase := TAU * beat * (294. - 380. * beat)
+				tone = (sin(phase) + .47 * sin(phase * 2.)) * exp(-8. * beat)
+		var envelope := smoothstep(0., .005, t) * (1. - smoothstep(.45, .6, t))
+		data.encode_s16(i * 2, roundi(tanh(tone) * envelope * 24800.))
+	wave.data = data
+	return wave
 
 
 func _landscape(here: Vector2, zone: String, weather: int) -> void:
