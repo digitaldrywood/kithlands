@@ -67,13 +67,29 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 			depth, offset = reach*.7, 1.05
 		}
 		goal := e.add(back.mul(depth))
-		for _, lateral := range []float64{offset, -offset, 0} {
-			p := goal.add(side.mul(lateral))
-			if f.mesh.clear(e.point, p) && f.mesh.clear(lead, p) && p.dist(lead) > .7 {
-				return p
+		var idle []patrolZone
+		for j := range f.Foes {
+			other := &f.Foes[j]
+			if other.HP > 0 && !other.Chasing && !other.Returning && other.ID != e.ID {
+				idle = f.nearbyPatrol(idle, j, goal, offset)
 			}
 		}
-		return e.toward(lead, depth)
+		best := e.toward(lead, depth)
+		lowest := len(idle) + 1
+		for _, lateral := range [...]float64{offset, -offset, 0} {
+			p := goal.add(side.mul(lateral))
+			if !f.mesh.clear(e.point, p) || !f.mesh.clear(lead, p) || p.dist(lead) <= .7 {
+				continue
+			}
+			risk := f.patrolRisk(at, p, idle)
+			if risk == 0 {
+				return p
+			}
+			if risk < lowest {
+				best, lowest = p, risk
+			}
+		}
+		return best
 	}
 
 	width, gap := 1.35, 1.35

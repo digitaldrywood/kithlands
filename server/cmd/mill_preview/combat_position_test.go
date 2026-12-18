@@ -416,6 +416,34 @@ func TestCombatPositionTankless(t *testing.T) {
 	}
 }
 
+func TestCombatPositionSafeMeleeHandoff(t *testing.T) {
+	for _, role := range []int{tank, striker} {
+		f := marchingTrio(t)
+		if role == striker {
+			f.unlock("vara")
+			f.swap("vara")
+		}
+		f.Leader = healer
+		idle := f.Foes[1]
+		positionParty(f, point{X: 6.7})
+		settleParty(t, f)
+		preferred := f.Members[role]
+		radius := f.combatSpec(idle.fieldEnemy).Aggro
+		idle.point = preferred.add(point{Z: math.Copysign(radius-.25, preferred.Z)})
+		f.world.Patrols = append([]patrol(nil), f.world.Patrols[:2]...)
+		f.world.Patrols[1].point = idle.point
+		f.world.Patrols[1].Group = ""
+		f.Foes = append(f.Foes, idle)
+		f.Members[role] = f.anchor()
+		settleParty(t, f)
+		f.handoff(role)
+		f.advanceFoe(1, .05)
+		if f.Foes[1].Chasing || idle.dist(f.anchor()) <= radius || f.Foes[0].dist(f.anchor()) >= f.attackReach(role) {
+			t.Errorf("role %d handed off in patrol range or lost contact: preferred %v, actual %v, patrol %v range %.2f", role, preferred, f.anchor(), idle.point, radius)
+		}
+	}
+}
+
 func TestCombatPositionMeleeAndOrders(t *testing.T) {
 	f := marchingTrio(t)
 	f.unlock("vara")

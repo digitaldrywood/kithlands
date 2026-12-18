@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Safer melee handoff
+
+Matched 1087×843 Chrome runs used the same isolated fight with delayed attacks, a bound Mill Bat and a stationary Briar Wolf. On 6b126377, F1 switched from Mira to Alden at 5.25 m from the wolf and [pulled it into combat](proofs/expedition-flank-whGeBk/before.webp). The updated [tank position](proofs/expedition-flank-whGeBk/step1.webp) kept the bat at 1.4 m and the wolf at 6.35 m, outside its 5.5 m detection radius. [Switching control](proofs/expedition-flank-whGeBk/step2.webp) left the wolf patrolling. If every reachable flank is exposed the companion still fights. TestCombatPositionSafeMeleeHandoff failed before and passed after for tank and melee DPS. Combat positioning, dodge, backline, formation, pursuit handoff, ranged exchange and make balance-sim passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Last party slot
 
 After reviewing Rook, Alden sees the [open healer slot](proofs/expedition-slot-qsBItw/step2.webp). View Mira opens [her roster entry](proofs/expedition-slot-qsBItw/step3.webp) and leaves starting her story optional. Checked in isolated 1087×843 Chrome. TestLastRecruitGuide covers all three vacancies, reload and a full party. Recruitment guide, camp review, lift guidance and headless dialogue, notice and journal tests passed. Native and tablet visuals remain unchecked.
