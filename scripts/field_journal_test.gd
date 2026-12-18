@@ -26,6 +26,9 @@ class Tracker:
 
 
 class Page:
+	signal locate_clue(site: Dictionary)
+	var items := {}
+	var selection := ""
 	var search_areas := {}
 	var route_id := ""
 	var state := {}
@@ -306,6 +309,7 @@ func _check_tracking() -> void:
 	hud.tracked.erase("choice_site")
 	route.context_button(hud, 64)
 	assert(not route.secondary.visible)
+	hud.info.recipe_plan = {"name":"Stonecut edge"}
 	hud.tracked.optional_loot = {"id":"drop-9", "x":-2, "z":6, "name":"Ledger", "bonus":5}
 	route.context_button(hud, 64)
 	assert(route.secondary.visible and route.secondary_label == "Optional  ·  Ledger  +5g")
@@ -315,7 +319,19 @@ func _check_tracking() -> void:
 	assert(events.back() == "locate:drop-9")
 	var event_count := events.size()
 	route.secondary.button_down.emit()
+	var journal := Page.new()
+	journal.selection = "quests/one"
+	journal.items[journal.selection] = hud.tracked
+	var locations := []
+	journal.locate_clue.connect(func(site): locations.append(site.id))
+	Journal.direct_crew("clue:one:drop-9", journal)
+	Journal.direct_crew("clue:other:drop-9", journal)
+	Journal.direct_crew("clue:one:drop-1", journal)
+	assert(locations == ["drop-9"])
 	hud.tracked.erase("optional_loot")
+	Journal.direct_crew("clue:one:drop-9", journal)
+	assert(locations == ["drop-9"])
+	hud.info.erase("recipe_plan")
 	route.secondary.pressed.emit()
 	route.context_button(hud, 64)
 	assert(events.size() == event_count and not route.secondary.visible)

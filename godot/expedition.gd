@@ -231,6 +231,11 @@ func _ready() -> void:
 		elif sites.has(id):
 			atlas.toggle(sites[id])
 	)
+	bag.locate_clue.connect(func(site: Dictionary):
+		if not atlas.expanded:
+			bag.handle_escape()
+			atlas.toggle(site)
+	)
 	bag.locate_service.connect(func(id: String):
 		if sites.has(id) and not atlas.expanded:
 			bag.handle_escape()

@@ -514,6 +514,12 @@ static func _reward_piece(book, id: String) -> Dictionary:
 
 
 static func direct_crew(meta: Variant, book) -> void:
+	if book.page == "quests" and str(meta).begins_with("clue:"):
+		var chapter: Dictionary = book.items.get(book.selection, {})
+		var clue: Dictionary = chapter.get("optional_loot", {})
+		if clue and not chapter.done and meta == "clue:%s:%s" % [chapter.id, clue.id]:
+			book.locate_clue.emit(clue)
+		return
 	if book.page == "quests" and str(meta).begins_with("lesson:"):
 		var selected_quest: Dictionary = book.items.get(book.selection, {})
 		for lesson in selected_quest.get("lessons", []):
@@ -878,6 +884,9 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 			lines.append("[color=#a8cbe1]%s[/color]\n%s" % [e.discovery.source, e.discovery.finding])
 		lines.append(e.description)
 		return
+	if e.get("optional_loot"):
+		var clue: Dictionary = e.optional_loot
+		lines.append("[url=clue:%s:%s][color=#91dbef]Map clue   ›   %s   +%dg[/color][/url]" % [e.id, clue.id, clue.name, clue.bonus])
 	var place := "[color=#a8cbe1]%s[/color]   ·   " % e.region if e.get("region") else ""
 	if e.ready:
 		var contact := str(e.get("turn_in", ""))

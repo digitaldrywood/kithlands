@@ -9,6 +9,7 @@ signal stable_requested
 signal trade_lead(hero_id: String)
 signal show_map
 signal locate_service(site_id: String)
+signal locate_clue(site: Dictionary)
 
 const MENU_KEYS := {
 	KEY_B: "bag", KEY_I: "equipment", KEY_K: "craft",

@@ -137,7 +137,7 @@ func draw_goal(hud, objective: String) -> void:
 func _context_action(hud) -> String:
 	if not visible or hud.info.combat or hud.collapsed or hud.info.get("hide_objective"):
 		return ""
-	if hud.tracked.get("optional_loot") and not hud.info.get("recipe_plan"):
+	if hud.tracked.get("optional_loot"):
 		return "map:" + hud.tracked.optional_loot.id
 	var choice: String = hud.tracked.get("choice_site", "")
 	if choice and Journal.nearby(hud.info, choice):
