@@ -88,6 +88,9 @@ func TestTideWardAndFollowUp(t *testing.T) {
 		t.Fatal("interaction disagrees with tracker", v.Nearby)
 	}
 	check("Break ward 0/2")
+	if f.frame(false).Frontier.Pilot != nil {
+		t.Fatal("pilot ashore before the ward broke")
+	}
 	f.foe(s.Wardens[0]).Returning = true
 	check("Break ward 0/2")
 	f.Rescue.Secured[s.Wardens[0]] = true
@@ -103,9 +106,38 @@ func TestTideWardAndFollowUp(t *testing.T) {
 		t.Fatal("missing follow-up")
 	}
 	check(s.FollowUp)
+	pilot := f.frame(false).Frontier.Pilot
+	if pilot == nil || pilot.dist(f.anchor()) > 3 {
+		t.Fatal("missing pilot at shore")
+	}
 	pulse(f, fieldCommand{Action: "use:" + s.ID})
 	if f.Rescue.Index != len(f.rescue.Stages)-1 || f.Rescue.Ready {
 		t.Fatal("wrong stage after assisting the Pilot")
+	}
+	bell := f.place(f.frontierStage().ID)
+	pulse(f, fieldCommand{Go: true, point: bell.point})
+	for range 60 {
+		pulse(f, fieldCommand{})
+	}
+	walker := f.Rescue.Follower
+	f = reloadOrders(t, f)
+	if walker != f.Rescue.Follower || walker.dist(*pilot) < 5 || !f.frame(false).Frontier.Bell {
+		t.Fatal("pilot lost on the road", walker)
+	}
+	pulse(f, fieldCommand{Go: true, point: bell.point})
+	waitFor(t, f, func() bool { return len(f.path) == 0 && f.near(bell) && f.Rescue.Follower.dist(bell.point) < 5 })
+	pulse(f, fieldCommand{Action: "use:" + bell.ID})
+	rings := 0
+	for range 40 {
+		v := pulse(f, fieldCommand{})
+		for _, event := range v.Events {
+			if event.Kind == "gather" && event.Target == bell.ID && v.Frontier.Bell {
+				rings++
+			}
+		}
+	}
+	if rings != 1 || !f.Rescue.Ready {
+		t.Fatal("missing or repeated final bell", rings)
 	}
 }
 

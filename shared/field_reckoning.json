@@ -43,8 +43,8 @@
         "cf05":{"objective":"Wash the ink from the bell at the pump","text":"The clapper swings free. The passengers ask you to save the last stroke until Edrin’s feet touch dry land."},
         "cf04":{"objective":"Hold off the pursuit at the ford","followUp":"Signal the divers at the ford","text":"The divers have the boat in sight. Two collectors guard the pilot. Both must fall before you can reach him."},
         "cf03":{"objective":"Signal the divers to pull the line","text":"Cold Star seeks the farthest ally. Guard, interrupt or dodge the first and last spells. They feed the pilot your life."},
-        "cf02":{"objective":"Break the Nameless Pilot’s oath","followUp":"Help Edrin ashore","text":"The boat grounds. Edrin stumbles onto the bank. Nine voices call his name and the blank stone takes its first letter."},
-        "cf01":{"objective":"Ring the bell a tenth time for Edrin","text":"On the tenth stroke, Edrin’s name cuts deep into the stone. The contract washes clean. He gives you a choice of three rings, then takes his place at the fire. Someone passes him the pepper."}
+        "cf02":{"objective":"Break the Nameless Pilot’s oath","followUp":"Help Edrin ashore","pilot":true,"text":"The boat grounds. Edrin stumbles onto the bank. Nine voices call his name and the blank stone takes its first letter."},
+        "cf01":{"objective":"Ring the bell a tenth time for Edrin","pilot":true,"bell":true,"text":"On the tenth stroke, Edrin’s name cuts deep into the stone. The contract washes clean. He gives you a choice of three rings, then takes his place at the fire. Someone passes him the pepper."}
       }
     }
   ],

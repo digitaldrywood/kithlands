@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Edrin walks to the landing
+
+After Black Flood’s last fight, [click Edrin](proofs/expedition-pilot-YncGTS/YncGTS-step1.webp) and [lead him home](proofs/expedition-pilot-YncGTS/YncGTS-step3.webp). At Saltwind, [click the bell](proofs/expedition-pilot-YncGTS/S0eWkz-step1.webp) for the [tenth stroke](proofs/expedition-pilot-YncGTS/S0eWkz-step2.webp). A new [replay](proofs/expedition-pilot-YncGTS/S0eWkz-step7.webp) resets the scene. The Pilot uses the existing resident rig and saved escort position. The living Pilot appears only after his defeat. Go verified travel, reload and one bell event, plus five voyage runs. The final placement passed focused Go, data, balance and headless Godot checks. Chrome used two prepared saves for the click tests. The bell uses the existing swing and audio systems. Sound and native rendering have not been independently reviewed.
+
 ## December 18 · After the ward breaks
 
 The tracker and interaction prompt use the same surviving ward count and next action. Headless Chrome on a prepared save showed [Help Edrin ashore](proofs/expedition-shore-VApFdy/1.webp), [the next destination](proofs/expedition-shore-VApFdy/2.webp) and [the journal](proofs/expedition-shore-VApFdy/3.webp). The five rescue and five return runs passed, then focused tests passed again after using the warden name table and aligning the channel label. The player can read the rescue but the Pilot and final bell still need a physical presence.

@@ -11,6 +11,7 @@ import (
 
 type tideScene struct {
 	Objective, Text, FollowUp string
+	Pilot, Bell               bool
 }
 type tideModifier struct {
 	Intro         string
@@ -191,6 +192,7 @@ func (f *fieldSession) voyageStep(index int) frontierStep {
 	if tier := f.tideIndex(f.Rescue); tier > 0 {
 		scene := b.Tiers[tier].Scenes[s.ID]
 		s.Objective, s.Text, s.FollowUp = scene.Objective, scene.Text, scene.FollowUp
+		s.Pilot, s.Bell = scene.Pilot, scene.Bell
 	}
 	return s
 }

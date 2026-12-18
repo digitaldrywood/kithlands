@@ -73,9 +73,14 @@ func (f *fieldSession) directCrew(action string) {
 	f.dirty = true
 }
 
+func (f *fieldSession) pilotLanding(s frontierStep) point {
+	at, _ := f.mesh.project(f.place(s.ID).add(point{X: 1.75, Z: .28}))
+	return at
+}
+
 func (f *fieldSession) walkCrew(dt float64) {
 	s := f.frontierStage()
-	if !f.Rescue.Active || !s.Escort {
+	if !f.Rescue.Active || !s.Escort && !s.Bell {
 		return
 	}
 	a := f.anchor()

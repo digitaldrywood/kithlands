@@ -53,6 +53,7 @@ var _globes: Array[Node3D] = []
 var _soil: Array[Color] = []
 var _roads: Array[Color] = []
 var _focus: Node3D
+var _pilot: Dictionary = {}
 var _initialized := false
 
 
@@ -196,7 +197,29 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		else:
 			actor.home = crew.home
 			actor.rig.position = crew.home
+	var pilot = _progress.get("pilot")
+	if pilot:
+		var at := Vector3(pilot.x, 0, pilot.z)
+		if _pilot.is_empty():
+			residents.townsfolk("Trader", _markers["cf02"].position)
+			_pilot = residents.locals.back()
+			_pilot.prop.hide()
+			_pilot.rig.hide()
+		if _progress.get("bell"):
+			_pilot.erase("talk_site")
+		else:
+			_pilot.talk_site = _progress.next_site
+		var rig: Node3D = _pilot.rig
+		if not rig.visible or rig.position.distance_squared_to(at) > 64:
+			rig.position = at
+		if rig.position.distance_squared_to(at) > .024:
+			walking = rig
+			facing = atan2(at.x - rig.position.x, at.z - rig.position.z)
+		rig.position = rig.position.lerp(at, 1. - exp(-get_process_delta_time() * 5.9))
+		_pilot.home = rig.position
 	residents.follow(point, false, visitors)
+	if not pilot and not _pilot.is_empty():
+		_pilot.rig.hide()
 	_stream(p)
 	var t := Time.get_ticks_msec() * 0.001
 	if walking:
@@ -210,6 +233,15 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 			continue
 		globe.rotation = Vector3(t * 0.48, t * 0.81, 0.51)
 		globe.position.y = 1.95 + sin(t * 2.1) * 0.14
+
+
+func pick_bell(camera: Camera3D, mouse: Vector2, touch: bool) -> String:
+	if not _progress.get("bell") or not _vault_bells.has(_progress.next_site):
+		return ""
+	var shell: MeshInstance3D = _vault_bells[_progress.next_site].shell
+	var frame := shell.get_parent() as MeshInstance3D
+	var bounds := frame.global_transform * frame.get_aabb()
+	return _progress.next_site if preload("res://field_pick.gd").story_object(camera, mouse, bounds, touch) else ""
 
 
 func _district(z: float) -> int:
@@ -539,6 +571,8 @@ func _landmark(site: Dictionary) -> void:
 			_sphere(center + Vector3.FORWARD * 2.51)
 			lamp(x, z, Color("70e7ff"), 4)
 		"camp":
+			if site.id == "cf01":
+				_mount_bell({"id": site.id, "x": x + 1.87, "z": z - .58, "tone": .52})
 			place("Banner", x + 2.52, z - 2.94, 1.02, 0)
 			place("Kettle", x + 2.46, z - 1.77, 1, 0)
 			marker.lights = []

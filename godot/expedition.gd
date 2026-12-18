@@ -754,6 +754,10 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		if pickup:
 			return {"order": "use:" + pickup}
 		var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
+		if not host and frontier.visible:
+			host = Pick.host(camera, frontier.residents.locals, mouse, hud.touch)
+			if not host:
+				host = frontier.pick_bell(camera, mouse, hud.touch)
 		if not host and wilderness.visible:
 			host = Pick.host(camera, wilderness.residents.locals, mouse, hud.touch)
 		if host:
@@ -1032,6 +1036,7 @@ func receive(data: Dictionary) -> void:
 	state = data
 	region.still_apparatus = shelf.settings.values.motion > 0
 	region.refresh(data)
+	frontier.still_apparatus = region.still_apparatus
 	frontier.refresh(data)
 	wilderness.still_apparatus = region.still_apparatus
 	wilderness.refresh(data)
@@ -1421,6 +1426,10 @@ func play_event(hit: Dictionary) -> void:
 				source.bones.job.preserve_framing = _chest_in_view(source, region.harvest[hit.target])
 		return
 	if hit.kind == "gather":
+		if state.get("frontier", {}).get("bell") and hit.target == state.frontier.next_site:
+			frontier.ring_bell(hit.target)
+			feedback.chapel_bell(Vector2(sites[hit.target].x, sites[hit.target].z), .52)
+			return
 		if source and source.visible:
 			source.collect(sites.get(hit.target, {}), bag, hit.get("label", ""))
 		feedback.gather(sites.get(hit.target, {}))

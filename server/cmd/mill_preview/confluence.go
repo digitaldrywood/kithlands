@@ -12,6 +12,7 @@ import (
 )
 
 type frontierStep struct {
+	Pilot, Bell                                                   bool
 	Assist, Cargo                                                 string
 	Relief                                                        int
 	Spawn                                                         []string
@@ -42,6 +43,8 @@ type rescueState struct {
 	Secured   map[string]bool
 }
 type rescueView struct {
+	Pilot          *point    `json:"pilot,omitempty"`
+	Bell           bool      `json:"bell,omitempty"`
 	Level          int       `json:"level"`
 	Offer          bool      `json:"offer"`
 	Accepted       bool      `json:"accepted"`
@@ -330,7 +333,7 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 		f.openLanding()
 		return true
 	}
-	if goal.Escort && f.Rescue.Follower.Stage == goal.ID && (f.Rescue.Follower.dist(s.point) > 5 || !f.mesh.clear(f.Rescue.Follower.point, s.point)) {
+	if (goal.Escort || goal.Bell) && f.Rescue.Follower.Stage == goal.ID && (f.Rescue.Follower.dist(s.point) > 5 || !f.mesh.clear(f.Rescue.Follower.point, s.point)) {
 		f.Progress.Message = "Wait for your escort to arrive."
 		return true
 	}
@@ -375,6 +378,9 @@ func (f *fieldSession) advanceFrontier() {
 		return
 	}
 	f.Rescue.Index++
+	if s.Pilot && f.frontierStage().Bell {
+		f.Rescue.Follower = crewPlace{f.pilotLanding(s), f.frontierStage().ID}
+	}
 	f.Rescue.Channel = 0
 	// Story supplies come from the preceding objectives. No vendor purchases
 	// or repeat harvests are required to rebuild the bridge.
@@ -519,6 +525,17 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 	case r.Done:
 		r.Objective = "All three crews returned."
 	case r.Active:
+		if s.Pilot && (s.Bell || f.Rescue.Secured[s.Patrol]) {
+			p := f.pilotLanding(s)
+			if s.Bell {
+				r.Bell = true
+				p = f.Rescue.Follower.point
+				if f.Rescue.Follower.Stage != s.ID {
+					p = f.crewStart()
+				}
+			}
+			r.Pilot = &p
+		}
 		if s.Escort {
 			r.Escort = escort
 			r.Crew = f.crewDuty(s)
