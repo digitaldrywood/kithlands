@@ -43,7 +43,7 @@ func (q questDef) validEvidence() bool {
 }
 
 type huntRematch struct {
-	Description, Objective, ReadyLine, Coda string
+	Description, Objective, ReadyLine, Coda, ReturnNote string
 }
 
 type chestSeal struct {
@@ -60,7 +60,7 @@ type questDef struct {
 	Rematch                                                       *huntRematch
 	AfterEvidence                                                 string
 	Evidence                                                      *patrolEvidence
-	RescueWard, ReadyLine                                         string
+	RescueWard, ReadyLine, ReturnNote                             string
 	Threads                                                       []questThread
 	Leads, Endings                                                []string
 	Campaign                                                      bool
@@ -173,7 +173,7 @@ func (f *fieldSession) initQuests(dir string) error {
 		}
 		if r := q.Rematch; r != nil {
 			kind, kill := strings.CutPrefix(q.Event, "kill:")
-			if !kill || !f.rules.Foes[kind].Boss || len(q.Patrols) != 0 || r.Description == "" || r.Objective == "" || r.ReadyLine == "" || r.Coda == "" {
+			if !kill || !f.rules.Foes[kind].Boss || len(q.Patrols) != 0 || r.Description == "" || r.Objective == "" || r.ReadyLine == "" || r.Coda == "" || r.ReturnNote == "" || q.ReturnNote == "" {
 				return fmt.Errorf("invalid boss rematch %q", q.ID)
 			}
 		}
@@ -763,7 +763,7 @@ func (f *fieldSession) questNarrative(q questDef) questDef {
 		}
 		if prior > 0 {
 			q.Description, q.Objective = r.Description, r.Objective
-			q.ReadyLine, q.Coda = r.ReadyLine, r.Coda
+			q.ReadyLine, q.Coda, q.ReturnNote = r.ReadyLine, r.Coda, r.ReturnNote
 		}
 	}
 	if q.Evidence != nil {
@@ -1168,6 +1168,12 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if (f.needsPreparation(q) || f.needsInvestigation(q)) && n == q.Goal {
 			row.Progress = "0 / 1"
 		}
+		if row.Ready && q.ReturnNote != "" && (q.Evidence == nil || f.Marks["picked:"+q.ID+":"+evidenceSource] == 0) {
+			row.Description = q.ReturnNote
+			if q.Evidence != nil {
+				row.Description += "\n" + f.evidenceHint(q)
+			}
+		}
 		if row.Ready {
 			row.TurnIn = npc.Name
 			row.Objective = "Return to " + npc.Name
@@ -1323,6 +1329,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			if f.near(npc) {
 				if frame.Dialogue == "" || row.Ready {
 					frame.Dialogue = q.Description
+					if row.Ready && q.ReadyLine != "" {
+						frame.Dialogue = q.ReadyLine
+					}
 				}
 				if offer || row.Ready {
 					row.speaker = npc.ID

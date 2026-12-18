@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Returning from the belfry
+
+The journal records what changed on the road home. The Queen and Vesper each have a separate rematch entry. Optional evidence still shows where to loot it or what it proves. In isolated Chrome, [the journal](proofs/expedition-return-JKMnbN/2.webp) showed the mill wheel turning after the Queen fell. [Discuss reward](proofs/expedition-return-JKMnbN/3.webp) opened Elin’s conversation. [Complete quest](proofs/expedition-return-JKMnbN/4.webp) awarded 54 XP, 80 gold and the Stonecut edge of the Oak. [Track the lift](proofs/expedition-return-JKMnbN/5.webp) marked the Ninth Lock while the party stayed by Elin. TestValePatrolChain, TestBossRematchStory, the quest and dungeon selection, make validate-data and make balance-sim passed.
+
 ## December 18 · Stationary handoffs
 
 Changing leaders at rest used to move the tank up to 3.75 m in a column. In headless Chrome at Kingfisher Camp, switching from [Alden](proofs/expedition-handoff-ZB9J3p/1.webp) to [Mira](proofs/expedition-handoff-ZB9J3p/2.webp) and [back](proofs/expedition-handoff-ZB9J3p/3.webp) shifted the camera while the party stayed put. [Mira leads the party to the bridge](proofs/expedition-handoff-ZB9J3p/4.webp) after a ground click. TestStationaryHandoff checks all three formations and departure. TestStationaryHandoffInterrupted checks a new formation and an ambush. Combat positioning, tactics and route resumption tests passed.

@@ -1104,7 +1104,7 @@ func TestBossRematchStory(t *testing.T) {
 				f := fresh(t)
 				q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })]
 				f.questItem("done:"+q.After, 1)
-				want := huntRematch{q.Description, q.Objective, q.ReadyLine, q.Coda}
+				want := huntRematch{q.Description, q.Objective, q.ReadyLine, q.Coda, q.ReturnNote}
 				if early {
 					f.questItem(q.Event, 1)
 					want = *q.Rematch
@@ -1127,6 +1127,9 @@ func TestBossRematchStory(t *testing.T) {
 					var v fieldFrame
 					f.questRows(&v)
 					if !slices.ContainsFunc(v.Quests, func(r journalEntry) bool {
+						if status == "ready" {
+							return r.ID == id && r.Ready && r.Description == want.ReturnNote && v.Dialogue == want.ReadyLine
+						}
 						return r.ID == id && strings.Contains(r.Description, want.Description)
 					}) {
 						t.Fatal("journal lost the story", status)
@@ -1310,6 +1313,14 @@ func TestValePatrolChain(t *testing.T) {
 					t.Fatal("extra kill suggested more progress", q.ID)
 				}
 			}
+		}
+		var frame fieldFrame
+		f.questRows(&frame)
+		if !slices.ContainsFunc(frame.Quests, func(row journalEntry) bool {
+			return row.ID == q.ID && row.Ready && q.ReturnNote != "" && strings.Contains(row.Description, q.ReturnNote) &&
+				!strings.Contains(row.Description, q.Description) && (q.Evidence == nil || strings.Contains(row.Description, q.Evidence.Name))
+		}) {
+			t.Fatal("missing patrol outcome or optional evidence", q.ID)
 		}
 		before := f.Progress.XP
 		xp := f.questXP(q.Level, q.XP)
