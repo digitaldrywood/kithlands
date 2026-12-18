@@ -154,10 +154,11 @@ func _recruitment(info: Dictionary) -> void:
 		if hero.id != info.get("recruit_pick") or hero.get("active"):
 			continue
 		help.text = "View " + hero.name
-		title.text = "Recruit %s   ·   %s" % [hero.name, hero.role]
+		var last_slot: bool = info.party.size() == 2
+		title.text = "Last slot   ·   " + hero.role if last_slot else "Recruit %s   ·   %s" % [hero.name, hero.role]
 		for option in hero.get("classes", []):
 			if option.id == info.get("recruit_class"):
-				title.text = "Recruit %s   ·   %s" % [hero.name, option.role]
+				title.text = "Last slot   ·   " + option.role if last_slot else "Recruit %s   ·   %s" % [hero.name, option.role]
 				var action := "Join party" if hero.available else "finish the story"
 				text.text = "Choose %s in Classes, then %s." % [option.title, action]
 				return

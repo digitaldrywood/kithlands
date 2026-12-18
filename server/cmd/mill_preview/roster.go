@@ -545,7 +545,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		plan := f.recruitmentPlan()
 		v.RecruitPick, v.RecruitClass = plan.hero, plan.class
 	}
-	v.RecruitGuide = v.CanSwap && !f.RecruitSeen && f.Progress.Size == 1 &&
+	v.RecruitGuide = v.CanSwap && !f.RecruitSeen && f.NewRecruit == "" && v.RecruitPick != "" &&
 		f.Founder != "" && f.completedOrigin(f.Founder)
 	v.Roster = slices.Clone(f.heroes)
 	for i, h := range v.Roster {

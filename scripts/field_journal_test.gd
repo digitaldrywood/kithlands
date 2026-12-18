@@ -171,6 +171,9 @@ func _check_openings() -> void:
 	hud.info.recruit_class = "guard"
 	steps.refresh(hud, Vector2.ZERO)
 	assert("Tank" in steps.title.text and "Test guard" in steps.text.text)
+	hud.info.party = [{"role":"Healer"}, {"role":"DPS"}]
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Last slot" in steps.title.text and "Tank" in steps.title.text and "Test guard" in steps.text.text and not steps.gear.visible)
 	hud.info.recruit_guide = false
 	hud.info.new_recruit = "brin"
 	hud.info.roster = [{"id":"brin", "name":"Brin", "active":false, "available":true, "role":"Tank"}]

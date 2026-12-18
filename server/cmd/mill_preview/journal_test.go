@@ -213,6 +213,43 @@ func TestRecruitmentGuide(t *testing.T) {
 	}
 }
 
+func TestLastRecruitGuide(t *testing.T) {
+	for _, roles := range [][]string{{"alden", "rook", "Healer"}, {"alden", "mira", "DPS"}, {"rook", "mira", "Tank"}} {
+		t.Run(roles[2], func(t *testing.T) {
+			g := testGame(t)
+			g.chooseFounder = true
+			save := founderCamp(t, g, roles[0])
+			f, err := g.newField(fieldShared, save)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.addCompanion(roles[1])
+			f.NewRecruit = roles[1]
+			if f.frame(false).RecruitGuide {
+				t.Fatal("let the player review the new companion first")
+			}
+			v := pulse(f, fieldCommand{Action: "guide:recruit:" + roles[1]})
+			if !v.RecruitGuide || v.RecruitPick == "" || f.hero(v.RecruitPick).Role != roles[2] {
+				t.Fatal("missing final role", v.RecruitGuide, v.RecruitPick, roles[2])
+			}
+			if err := f.save(save); err != nil {
+				t.Fatal(err)
+			}
+			f, err = g.newField(fieldShared, save)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resumed := f.frame(false); !resumed.RecruitGuide || resumed.RecruitPick != v.RecruitPick {
+				t.Fatal("lost invitation on reload")
+			}
+			f.addCompanion(v.RecruitPick)
+			if f.Progress.Size != 3 || f.frame(false).RecruitGuide {
+				t.Fatal("full party should stop recruitment", f.Lineup)
+			}
+		})
+	}
+}
+
 func TestJournalOfferRegions(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

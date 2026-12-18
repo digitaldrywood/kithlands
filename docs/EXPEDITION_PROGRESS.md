@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Last party slot
+
+After reviewing Rook, Alden sees the [open healer slot](proofs/expedition-slot-qsBItw/step2.webp). View Mira opens [her roster entry](proofs/expedition-slot-qsBItw/step3.webp) and leaves starting her story optional. Checked in isolated 1087×843 Chrome. TestLastRecruitGuide covers all three vacancies, reload and a full party. Recruitment guide, camp review, lift guidance and headless dialogue, notice and journal tests passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · First heirloom at camp
 
 A solo founder can [inspect gear at camp](proofs/expedition-founder-lbrMZN/step1.webp) while the recruitment guide is open. In isolated 1087×843 Chrome, Alden [compared the exact ring](proofs/expedition-founder-lbrMZN/step2.webp), [equipped it](proofs/expedition-founder-lbrMZN/after1.webp) and [opened Rook’s story](proofs/expedition-founder-lbrMZN/after2.webp). The shortcut requires the reward in recent history and the unequipped item in the hero’s bags. Headless dialogue, notice and journal tests passed. Native and tablet visuals remain unchecked.
