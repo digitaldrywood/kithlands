@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Stationary handoffs
+
+Changing leaders at rest used to move the tank up to 3.75 m in a column. In headless Chrome at Kingfisher Camp, switching from [Alden](proofs/expedition-handoff-ZB9J3p/1.webp) to [Mira](proofs/expedition-handoff-ZB9J3p/2.webp) and [back](proofs/expedition-handoff-ZB9J3p/3.webp) shifted the camera while the party stayed put. [Mira leads the party to the bridge](proofs/expedition-handoff-ZB9J3p/4.webp) after a ground click. TestStationaryHandoff checks all three formations and departure. TestStationaryHandoffInterrupted checks a new formation and an ambush. Combat positioning, tactics and route resumption tests passed.
+
 ## December 18 · A healer in reserve
 
 At camp the [roster](proofs/expedition-reserve-ThX6Mp/2.webp) kept Mira’s story selected while Kest showed DPS → Healer. [Fen Druid](proofs/expedition-reserve-ThX6Mp/4.webp) became a suggestion, leaving [Join party](proofs/expedition-reserve-ThX6Mp/5.webp) as a separate action. Verified [F3 after Auto for all](proofs/expedition-reserve-ThX6Mp/9.webp) and a second run in 768 × 1024 touch emulation. The [class picker](proofs/expedition-reserve-ThX6Mp/portrait3.webp) scrolled to the suggestion on open, then tapping Join party kept both members and a [portrait tap](proofs/expedition-reserve-ThX6Mp/portrait5.webp) switched to Rook. Tested using separate camp saves. Headless Godot script check, Web export and focused recruitment, reserve, watch, boss guidance and class tests passed.

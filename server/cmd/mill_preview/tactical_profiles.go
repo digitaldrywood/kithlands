@@ -240,11 +240,32 @@ func (f *fieldSession) transferCast(next int) {
 	}
 }
 
+func (f *fieldSession) restingFormation() bool {
+	if f.rider != "" || len(f.posts) > 0 || f.direction != (point{}) || len(f.path) > 0 || f.pending != "" || f.engaging != "" || f.inBattle() {
+		return false
+	}
+	if line := f.handoffLine; line != nil {
+		return line.target == "" && line.members == f.Members && line.shape == f.Formation
+	}
+	side := f.wingAxis()
+	for rank := 1; rank < f.Progress.Size; rank++ {
+		i := (f.Leader + rank) % f.Progress.Size
+		wing := side.mul(float64(2*rank - 3))
+		if f.Members[i].dist(f.formationGoal(rank, wing)) > .1 {
+			return false
+		}
+	}
+	return true
+}
+
 func (f *fieldSession) handoff(next int) {
+	resting := f.restingFormation()
 	f.transferCast(next)
 	f.transferLeadership(next)
 	if e := f.formationTarget(); e != nil {
 		f.handoffLine = &combatLine{f.Members, f.Formation, e.ID, e.point}
+	} else if resting {
+		f.handoffLine = &combatLine{members: f.Members, shape: f.Formation}
 	}
 }
 

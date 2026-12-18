@@ -59,9 +59,13 @@ func (f *fieldSession) move(dt float64) {
 	f.walkLeader(dt)
 	next := f.anchor()
 	focus := f.formationTarget()
-	if line := f.handoffLine; line != nil && (focus == nil || line.target != focus.ID ||
-		line.enemy.dist(focus.point) > .25 || line.shape != f.Formation || line.members != f.Members) {
-		f.handoffLine = nil
+	if line := f.handoffLine; line != nil {
+		if focus == nil && f.restingFormation() {
+			return
+		}
+		if focus == nil || line.target != focus.ID || line.enemy.dist(focus.point) > .25 || line.shape != f.Formation || line.members != f.Members {
+			f.handoffLine = nil
+		}
 	}
 	forward := f.Facing
 	if focus != nil && focus.dist(next) > .1 {

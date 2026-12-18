@@ -5,6 +5,73 @@ import (
 	"testing"
 )
 
+func TestStationaryHandoff(t *testing.T) {
+	for _, shape := range []string{"wedge", "spread", "column"} {
+		t.Run(shape, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Foes = nil
+			f.Formation = shape
+			f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+			f.warp(point{})
+			f.direction = point{X: 1}
+			for range 30 {
+				f.move(.05)
+			}
+			f.direction = point{}
+			for range 30 {
+				f.move(.05)
+			}
+			start := f.Members
+			for _, next := range []int{2, 0, 1} {
+				pulse(f, fieldCommand{Leader: &next})
+				for range 20 {
+					f.move(.05)
+				}
+				if f.Leader != next || f.Members != start {
+					t.Fatalf("switch to %d moved party %v -> %v", next, start, f.Members)
+				}
+			}
+			for range 15 {
+				pulse(f, fieldCommand{DZ: 1})
+			}
+			for i, at := range f.Members {
+				if at.dist(start[i]) < 1 {
+					t.Fatalf("hero %d stayed behind after departure", i)
+				}
+			}
+		})
+	}
+}
+
+func TestStationaryHandoffInterrupted(t *testing.T) {
+	for _, action := range []string{"formation", "ambush"} {
+		t.Run(action, func(t *testing.T) {
+			f := marchingTrio(t)
+			e := positionParty(f, point{X: 5})
+			e.Chasing = false
+			f.Target = ""
+			f.Formation = "wedge"
+			f.Members = [3]point{{}, {-1.18, -.94}, {-1.18, .94}}
+			f.handoff(2)
+			start := f.Members
+			f.move(.05)
+			if f.Members != start {
+				t.Fatal("party moved before interruption")
+			}
+			if action == "formation" {
+				f.Formation = "column"
+			} else {
+				e.Chasing = true
+				f.Target = e.ID
+			}
+			f.move(.05)
+			if f.Members == start || f.handoffLine != nil {
+				t.Fatal("party ignored", action)
+			}
+		})
+	}
+}
+
 func TestFormationTurns(t *testing.T) {
 	for _, shape := range []string{"wedge", "spread", "column"} {
 		t.Run(shape, func(t *testing.T) {
