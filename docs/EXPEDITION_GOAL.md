@@ -979,6 +979,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Connect Alden’s first delivery to the mill and a crafted necklace](EXPEDITION_PROGRESS.md#december-18--the-first-basket)
 - [x] [Track lessons, supplies and workshop access on pinned patterns](EXPEDITION_PROGRESS.md#december-18--from-pattern-to-workbench)
 - [x] [Verify a crafted piece changes a returning founder’s fight](EXPEDITION_PROGRESS.md#december-18--a-necklace-at-the-sluice)
+- [x] [Order a heal during a companion’s damage spell without losing either cast](EXPEDITION_PROGRESS.md#december-18--healing-during-wildfire)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

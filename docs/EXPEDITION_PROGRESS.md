@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Healing during Wildfire
+
+While Rook casts Wildfire, order Springwell with 4 or select an injured ally for Mend. A free healer starts immediately. [Both casts in Chrome](proofs/expedition-mend-4LgSrJ/1.webp) show Alden expecting 37 HP. [The result](proofs/expedition-mend-4LgSrJ/2.webp) shows Alden at 62/89 and the Steward at 59/1944, down from 124. The Chrome encounter held the enemies stunned to isolate keyboard input. TestStewardParallelMend used a live 1.7 second warning, with automatic healer specials disabled. Waiting for Wildfire led to a tank knockdown. Ordering the heal after 200 ms saved the tank both with direct control and with a switch to the healer and back. The targeted combat tests and make balance-sim passed. These matched checks do not measure human reaction times.
+
 ## December 18 · A necklace at the sluice
 
 TestTowropeRoute now starts in character creation and drives ordinary server commands in one save. Alden earns the flax and trout from Kit, learns Weaving, joins Pella’s dusk round, takes supplies, gathers reed, returns to camp and equips the Towrope knot. After saving and reloading, he returns to Elin. Her opening credits the Driftwood rope maker. The same unguarded bat attack calculates 2 damage without the necklace and 1 with it. Equipment armor rises from 0 to 4. Alden wins the encounter and reaches story step 2 without a wipe. The campaign counter recorded 429.4 m of movement. No test warps, inventory grants, time skips outside the Almanac or disabled enemies were needed. This is a continuous server playthrough. The [browser views](#december-18--from-pattern-to-workbench) were separate checkpoints.

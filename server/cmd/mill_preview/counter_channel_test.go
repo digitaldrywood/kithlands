@@ -70,6 +70,66 @@ func TestCounterDuringChannel(t *testing.T) {
 	}
 }
 
+func TestStewardParallelMend(t *testing.T) {
+	for _, mode := range []string{"wait", "order", "handoff"} {
+		t.Run(mode, func(t *testing.T) {
+			f := stewardParty(t)
+			boss := f.foe("lock_captain")
+			f.Target = boss.ID
+			f.Members[healer] = f.anchor().add(point{X: -3})
+			f.Members[striker] = f.Members[healer]
+			f.Attack = [3]float64{10, 10, 10}
+			p := f.profilePair(healer).Boss
+			p.Moves = []string{}
+			setProfile(t, f, healer, "boss", p)
+			f.markCast(boss, "Sweep", 1.7, 1, f.anchor())
+			f.Progress.HP[tank] = f.incomingDamage(boss, tank, f.announcedPower(boss), true, false)
+			command := func(action string) { f.step(fieldCommand{Action: action}, f.last) }
+			command("spark")
+			pulse(f, fieldCommand{})
+			pulse(f, fieldCommand{})
+			paid := f.Casting
+			if paid.Remaining <= 0 || !f.frame(false).Party[tank].ImpactLethal {
+				t.Fatal("missing initial danger", paid, f.Progress.HP)
+			}
+			if mode != "wait" {
+				before := f.Mana
+				command("mend:" + f.Lineup[tank])
+				if f.Casting != paid || f.CastTarget != boss.ID || f.Mana[striker] != before[striker] || f.Mana[healer] >= before[healer] || f.incomingMend()[tank] == 0 {
+					t.Fatal("could not order emergency heal during attack", f.Progress.Message, f.CastTarget, f.Support)
+				}
+				after := f.Mana
+				command("mend")
+				if f.Mana != after {
+					t.Fatal("paid twice")
+				}
+			}
+			start := boss.HP
+			for step := range 19 {
+				cmd := fieldCommand{}
+				if mode == "handoff" && (step == 2 || step == 6) {
+					next := healer
+					if step == 6 {
+						next = tank
+					}
+					cmd.Leader = &next
+				}
+				if mode == "wait" && f.Casting.Remaining <= 0 && f.Progress.HP[tank] > 0 {
+					cmd.Action = "mend"
+				}
+				pulse(f, cmd)
+				if cmd.Leader != nil && f.Leader != *cmd.Leader {
+					t.Fatal("failed handoff", step, f.Leader)
+				}
+			}
+			t.Log("HP", f.Progress.HP, "boss damage", start-boss.HP)
+			if (f.Progress.HP[tank] == 0) != (mode == "wait") || boss.HP >= start {
+				t.Fatal("unexpected rescue or lost attack", f.Progress.Message)
+			}
+		})
+	}
+}
+
 func TestCounterBusyOwner(t *testing.T) {
 	f, e := profileParty(t)
 	f.markCast(e, "Sweep", 2, 3, f.anchor())

@@ -160,9 +160,7 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 			s.Reason = s.Name + " is recharging."
 		case f.channeling(s.Owner):
 			s.Reason = "Finish casting first."
-		// A free tank can react while another hero finishes a paid cast.
-		// Only instant defenses bypass the shared manual command slot.
-		case !assistant && f.Casting.Remaining > 0 && (s.Duration != 0 || (s.ID != "guard" && s.ID != "interrupt")):
+		case !assistant && f.Casting.Remaining > 0 && s.ID != "mend" && (s.Duration != 0 || (s.ID != "guard" && s.ID != "interrupt")):
 			s.Reason = "Finish casting first."
 		case s.ID == "mend":
 			f.mendReadiness(&s)
@@ -262,11 +260,16 @@ func (f *fieldSession) castFor(id, patient string) {
 				f.resolveOrderedCast(id, f.foe(f.Target), false, patient)
 				return
 			}
-			f.CastID, f.CastTarget = id, f.Target
+			target := f.Target
 			if patient != "" {
-				f.CastTarget = "ally:" + patient
+				target = "ally:" + patient
 			}
-			f.Casting = fieldCast{skill.Name, skill.Duration, skill.Duration}
+			cast := fieldCast{skill.Name, skill.Duration, skill.Duration}
+			if f.Casting.Remaining > 0 {
+				f.Support[skill.Owner] = supportCast{Manual: true, fieldCast: cast, Owner: f.Lineup[skill.Owner], ID: id, Target: target}
+				return
+			}
+			f.CastID, f.CastTarget, f.Casting = id, target, cast
 		}
 		return
 	}
