@@ -159,7 +159,7 @@ func (f *fieldSession) drop(p lootPile) string {
 }
 
 func (f *fieldSession) collect(p *lootPile, what string) []string {
-	var receipt []string
+	var findings, receipt []string
 	if (what == "all" || what == "gold") && p.Gold > 0 {
 		f.rider = ""
 		receipt = append(receipt, fmt.Sprintf("+%d gold", p.Gold))
@@ -182,7 +182,11 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 		if m.Quantity > 1 {
 			name += fmt.Sprintf(" ×%d", m.Quantity)
 		}
-		receipt = append(receipt, name)
+		if m.Source == evidenceSource && m.Delivery != "" && !f.done(m.Delivery) && m.Description != "" {
+			findings = append(findings, name, m.Description)
+		} else {
+			receipt = append(receipt, name)
+		}
 		if h := f.economy.Hunts.Homelands[f.Visiting]; h != nil && p.Name == h.Name && m.ID == h.Claim && f.Hunting[h.ID] == 0 {
 			delete(f.Marks, "track:"+h.ID)
 		}
@@ -219,6 +223,9 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 		f.Pinned = ""
 	}
 	f.unlinkEmptyLoot(p)
+	if len(findings) > 0 {
+		return append(findings, receipt...)
+	}
 	return receipt
 }
 

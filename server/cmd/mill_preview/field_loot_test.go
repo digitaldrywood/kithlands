@@ -17,7 +17,16 @@ func TestLootFixture(t *testing.T) {
 		t.Skip("set KITHLANDS_LOOT_FIXTURE")
 	}
 	f := marchingTrio(t)
-	if os.Getenv("KITHLANDS_LOOT_BATTLE") == "camp" {
+	if os.Getenv("KITHLANDS_LOOT_BATTLE") == "evidence" {
+		f.warp(f.place("warden").point)
+		if !f.questAction("quest:accept:letter") {
+			t.Fatal("missing ford patrol")
+		}
+		f.AutoLoot = true
+		foe := f.foe("barley")
+		f.warp(foe.point.add(point{-1.5, 0}))
+		f.hit(foe, 0, foe.HP, "link")
+	} else if os.Getenv("KITHLANDS_LOOT_BATTLE") == "camp" {
 		f = finishLootContract(t, "alden", false)
 	} else if os.Getenv("KITHLANDS_LOOT_BATTLE") == "1" {
 		f.warp(f.foe("mill_bat").point.add(point{-1.5, 0}))
@@ -175,7 +184,9 @@ func TestPatrolEvidence(t *testing.T) {
 				}
 				want := q.Gold
 				if mode != "all" {
-					f.takeLoot(drop + ":gold")
+					if slices.Contains(f.takeLoot(drop+":gold"), q.Evidence.Finding) {
+						t.Fatal("taking coins revealed evidence")
+					}
 					if f.questDirections(q).Gold != q.Gold {
 						t.Fatal("taking coins credited evidence")
 					}
@@ -185,7 +196,8 @@ func TestPatrolEvidence(t *testing.T) {
 					if mode == "all" {
 						what = "all"
 					}
-					if !slices.Contains(f.takeLoot(drop+":"+what), q.Evidence.Name) {
+					receipt := f.takeLoot(drop + ":" + what)
+					if len(receipt) < 2 || receipt[0] != q.Evidence.Name || receipt[1] != q.Evidence.Finding {
 						t.Fatal("missing loot receipt", q.ID)
 					}
 					want += q.Evidence.Gold

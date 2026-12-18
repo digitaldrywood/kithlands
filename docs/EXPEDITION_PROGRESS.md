@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Reading evidence on pickup
+
+TestPatrolEvidence reproduced a missing finding on pickup. The receipt now puts evidence and its finding ahead of coins and equipment. Taking only coins reveals nothing. Targeted Go loot, evidence and receipt tests passed. With automatic loot enabled in headless Chrome, a right click on the [fallen Moss Jelly](proofs/expedition-evidence-A9H94X/1.webp) sent one loot action. [Elin’s clue and seven gold](proofs/expedition-evidence-A9H94X/2.webp) appeared together, followed by the [Stonecut edge](proofs/expedition-evidence-A9H94X/3.webp). Longer clues can span pages.
+
 ## December 18 · Picking stacked enemies
 
 In a staged five-enemy fight at the mill, clicking the [raised Copper Thief name](proofs/expedition-pick-dNE7m6/1.webp) above Briar Wolf [switched the target from Mill Bat to Copper Thief](proofs/expedition-pick-dNE7m6/2.webp). Headless Chromium confirmed the server target and no engagement command from the left click. Headless Godot passed field_pick_test, field_sign_test, field_journal_test and field_resume_test. The picking test covers mouse and touch, both actor orders, overlapping bodies and hidden, camera-filtered or defeated targets. Physical touch hardware remains unverified.
