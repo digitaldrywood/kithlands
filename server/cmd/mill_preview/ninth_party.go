@@ -136,6 +136,11 @@ func (f *fieldSession) lockAid(id string, w lockWard) (int, bool) {
 	}
 	return n, match
 }
+
+func (r *lockRun) backing() int {
+	return r.Aid[0] + r.Aid[1] + r.Aid[2]
+}
+
 func (f *fieldSession) lockCard() *councilCard {
 	r := f.Lock
 	if f.meeting.liftOffer && r == nil && !f.inBattle() {
@@ -179,20 +184,24 @@ func (f *fieldSession) lockCard() *councilCard {
 	c := &councilCard{Place: p.Name, HeroID: f.Lineup[f.Leader], Name: p.Captain, Clue: w.Offer, Replies: []answer{}}
 	switch {
 	case r.Phase == "assign" && f.near(f.place(dock)):
-		c.Question = "Who leads " + w.Name + "? Each hero can lead once."
-		c.Reward = "Crew supplies"
-		c.Question += " " + w.Call + " avoids one guard. +1 means one supply."
+		c.Pilots = true
+		c.Place = fmt.Sprintf("Boat %d of %d · %s", r.Leg+1, len(p.Wards), w.Name)
+		c.Question = "Each hero leads once. " + w.Call + " gets you past one guard."
+		c.Response = fmt.Sprintf("Aid earned %d · At %d the Steward loses one escort. At %d he fights alone.", r.backing(), p.AidTargets.Hound, p.AidTargets.Scribe)
 		for _, id := range f.Lineup[:f.Progress.Size] {
 			if slices.Contains(r.Captains[:r.Leg], id) {
 				continue
 			}
 			branch := f.memoryBranch(id)
 			aid, match := f.lockAid(id, w)
-			label := fmt.Sprintf("%s  ·  %s  +%d", f.hero(id).Name, p.Allies[id][branch][1], aid+1)
+			ally := p.Allies[id][branch]
+			guards := len(w.Wave)
 			if match {
-				label += "  ·  " + w.Call
+				guards--
 			}
-			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("lock:%d:%s", r.Leg, id), Label: label})
+			gift := f.material(f.memoryGift(id)).Name
+			preview := fmt.Sprintf("%s · %s\n%d guards · +%d aid · %s ×%d", ally[1], ally[0], guards, aid, gift, aid+1)
+			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("lock:%d:%s", r.Leg, id), Label: f.hero(id).Name, Preview: preview})
 		}
 	case r.Phase == "land" && w.ID == "records" && f.near(f.place(lockPrefix+w.ID)) && !f.lockStanding("paper"):
 		c.HeroID = r.Captains[r.Leg]
@@ -323,11 +332,11 @@ func (f *fieldSession) returnCrew() {
 	if r.Leg == 3 {
 		r.Phase = "steward"
 		f.wakeLock("captain")
-		backing := r.Aid[0] + r.Aid[1] + r.Aid[2]
-		if backing < 5 {
+		targets := f.court.Dock.AidTargets
+		if r.backing() < targets.Scribe {
 			f.wakeLock("scribe")
 		}
-		if backing < 2 {
+		if r.backing() < targets.Hound {
 			f.wakeLock("hound")
 		}
 		f.Progress.Message += " • The chamber opens to the south."

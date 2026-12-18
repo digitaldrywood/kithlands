@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Choosing a pilot
+
+Senn shows the crew each hero brings, the number of guards at the crossing, the pledged material and quantity, and the aid that weakens the Steward’s escort. The party can compare pilots or close the chart before confirming. The Roll Call riddle still takes a direct answer.
+
+Inspected an isolated browser save at the Pilot House. Changed from [Alden](proofs/expedition-pilots-osFbFIWR/pilot2.webp) to [Rook](proofs/expedition-pilots-osFbFIWR/pilot3.webp) and confirmed with Enter. [Rook’s crew](proofs/expedition-pilots-osFbFIWR/pilot4.webp) earned two aid and faced two guards. The same starting save in portrait touch emulation let me [review](proofs/expedition-pilots-osFbFIWR/touch1.webp), [select Mira](proofs/expedition-pilots-osFbFIWR/touch2.webp) and [dispatch the gardeners](proofs/expedition-pilots-osFbFIWR/touch3.webp). Her crew earned zero aid and faced three guards. Verified one dispatch command and the corresponding captain, aid and living guards in each save.
+
+Ninth Lock and Homecoming tests, headless field_dialogue_test.gd, make validate-data and make balance-sim passed. TestNinthPilotForecast also checked a roster swap, pledge change and save reload between selection and reward. Native and physical tablet review remain open.
+
 ## December 17 · The towline and the winch
 
 A separated escort now gets a bearing to the infirmary barge itself. Once the boat reaches shore, any surviving Keel runner must be cleared at Stillwater. The winch distinguishes missing orders from companions walking to their plates. The countdown replaces the interaction prompt once the crew is in position.

@@ -26,7 +26,8 @@ type lockWard struct {
 	Wave                                               []string
 }
 type lockPlan struct {
-	HoundPost                                                                               point `json:"hound_post"`
+	AidTargets                                                                              struct{ Hound, Scribe int } `json:"aid_targets"`
+	HoundPost                                                                               point                       `json:"hound_post"`
 	Homecoming                                                                              []questDef
 	Name, Intro, Request, Mission, Captain, Table, Exit, Final, Finale, Finish, Sill, After string
 	Gate, Base                                                                              fieldSite
@@ -69,6 +70,9 @@ func (f *fieldSession) buildLock(dir string, floor func(vaultRoom, point, int, i
 	}
 	if len(p.Wards) != 3 || len(p.Boats) != 3 || len(p.Clues) != 3 || p.Name == "" || p.Request == "" || p.Mission == "" || p.Level <= 0 || p.XP < 0 || p.Gold < 0 || p.Base.X <= 150 || p.Base.X >= 310 || p.Base.Z > -115 {
 		return fmt.Errorf("invalid ninth lock")
+	}
+	if a := p.AidTargets; a.Hound <= 0 || a.Scribe <= a.Hound || a.Scribe > 15 {
+		return fmt.Errorf("invalid ninth lock aid targets")
 	}
 	if at := p.HoundPost; at.X < -6 || at.X > 5 || at.Z < -6 || at.Z >= 0 {
 		return fmt.Errorf("invalid ninth lock hound post")

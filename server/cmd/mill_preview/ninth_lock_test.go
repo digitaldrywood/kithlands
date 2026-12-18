@@ -561,6 +561,49 @@ func sailLockWithRetry(t *testing.T, c *campaign, save string, exerciseDefeat bo
 
 // Recruiting earlier or swapping the roster later must not rewrite the
 // source of a relief shipment. Check every pledge against every calling.
+func TestNinthPilotForecast(t *testing.T) {
+	f := lockCampaign(t).f
+	f.warp(f.place(dock).point)
+	w := f.wardAt(0)
+	f.Marks["kept:alden"] = 1
+	card := f.lockCard()
+	if !card.Pilots || len(card.Replies) != 3 || !strings.Contains(card.Response, "Aid earned 0") {
+		t.Fatal(card)
+	}
+	for i, reply := range card.Replies {
+		id := f.Lineup[i]
+		aid, match := f.lockAid(id, w)
+		guards := 3
+		if match {
+			guards--
+		}
+		if reply.Label != f.hero(id).Name || !strings.Contains(reply.Preview, strconv.Itoa(guards)+" guards") || !strings.Contains(reply.Preview, f.material(f.memoryGift(id)).Name+" ×"+strconv.Itoa(aid+1)) {
+			t.Fatal(reply)
+		}
+	}
+	gift := f.memoryGift("alden")
+	aid, _ := f.lockAid("alden", w)
+	f.reply("reply:lock:0:alden")
+	f.visitLock(f.place(surface))
+	f.warp(f.place("camp").point)
+	f.unlock("brin")
+	f.swap("brin")
+	if slices.Contains(f.Lineup[:], "alden") {
+		t.Fatal("pilot still in party")
+	}
+	f.Marks["pledge:alden:1"] = 1
+	f = reloadOrders(t, f)
+	f.warp(f.place(lift).point)
+	f.visitLock(f.place(lift))
+	f.warp(f.place(dock).point)
+	f.landCrew()
+	before := f.count(gift)
+	f.visitLock(f.place(dock))
+	if f.count(gift) != before+aid+1 || f.Lock.Leg != 1 || !strings.Contains(f.lockCard().Response, "Aid earned "+strconv.Itoa(aid)) {
+		t.Fatal("lost pilot supplies after roster change", f.Progress.Message)
+	}
+}
+
 func TestNinthLockCrews(t *testing.T) {
 	c := lockCampaign(t)
 	f := c.f

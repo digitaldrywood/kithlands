@@ -8,6 +8,7 @@
   "captain": "Quaymaster Senn",
   "gate": {"x": 66, "z": -51, "name": "Ninth Lock lift"},
   "base": {"x": 246,"z": -150,"name": "Pilot House"},
+  "aid_targets": {"hound": 2, "scribe": 5},
   "hound_post": {"x": -2, "z": -3},
   "table": "Senn’s chart",
   "exit": "Quarry lift",

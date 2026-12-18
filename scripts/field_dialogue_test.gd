@@ -80,6 +80,30 @@ func _run() -> void:
 	compact.question = "How should we mark the trail for a safe return to the village?"
 	compact.replies[0].preview = "White ribbons · Follow the trees"
 	compact.replies[1].preview = "Scent marks · Follow the hounds"
+	var pilots: Dictionary = card.duplicate(true)
+	pilots.erase("dismiss")
+	pilots.pilots = true
+	pilots.replies = [
+		{"id":"lock:0:alden", "label":"Alden", "preview":"Cistern crew · Care\n2 guards · +1 aid · Flax ×2"},
+		{"id":"lock:0:rook", "label":"Rook", "preview":"Orchard pupils · Witness\n3 guards · +0 aid · Timber ×1"}
+	]
+	panel.refresh({"council":pilots})
+	panel.show_dialogue()
+	press(KEY_ENTER)
+	press(KEY_1)
+	check(actions.is_empty() and "Send Alden" in panel.confirm.text, "preview pilot before dispatch")
+	panel.handle_escape()
+	panel.show_dialogue()
+	press(KEY_ENTER)
+	check(actions.is_empty() and panel.confirm.disabled, "cancel pilot without committing")
+	panel.replies[0].pressed.emit()
+	press(KEY_2)
+	check(actions.is_empty() and "Send Rook" in panel.confirm.text, "switch pilot before dispatch")
+	press(KEY_ENTER)
+	press(KEY_ENTER)
+	check(actions == PackedStringArray(["reply:lock:0:rook"]), "dispatch selected pilot once")
+	panel.handle_escape()
+	actions.clear()
 	var previous_size := root.size
 	var previous_touch := panel.touch
 	for size in [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(840, 1080)]:

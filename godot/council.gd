@@ -163,6 +163,8 @@ func _present() -> void:
 	if card.solved and card.replies:
 		role = "Training "
 	var subtitle := role + listener if listener else "Conversation"
+	if card.get("pilots"):
+		subtitle = "Choose a pilot"
 	sheet.begin(card, face, pending > 0, "Field notes" if card.get("brush") else subtitle)
 	location.text = quest if quest else str(card.get("place", hero.get("homeland", "")))
 	clue.text = card.clue
@@ -172,8 +174,8 @@ func _present() -> void:
 	gift.text = card.reward
 	if gift.text and not card.get("approach"):
 		gift.text = ("Received   " if card.solved else "Reward   ") + gift.text
-	confirm.visible = not card.replies.is_empty() and _path(card.replies[0].id)
-	if confirm.visible and not card.get("approach"):
+	confirm.visible = not card.replies.is_empty() and (card.get("pilots") or _path(card.replies[0].id))
+	if confirm.visible and not card.get("approach") and not card.get("pilots"):
 		response.text = "Confirmed choices are permanent."
 		if card.response:
 			response.text = card.response + "\n" + response.text
@@ -279,6 +281,8 @@ static func _path(id: String) -> bool:
 func _mark_choice() -> void:
 	confirm.disabled = selected.is_empty() or pending > 0
 	confirm.text = "Choose trial or combat" if card.get("approach") else "Select a path above"
+	if card.get("pilots"):
+		confirm.text = "Select a pilot above"
 	for i in card.replies.size():
 		var picked: bool = i == cursor
 		var button := replies[i]
@@ -289,7 +293,9 @@ func _mark_choice() -> void:
 			scroll.ensure_control_visible(button)
 			confirm.text = "Confirm path %d" % (i + 1)
 			var prize: String = button.get_child(2).text
-			if card.get("approach"):
+			if card.get("pilots"):
+				confirm.text = "Send " + card.replies[i].label
+			elif card.get("approach"):
 				confirm.text = "Confirm " + prize.to_lower()
 			elif prize:
 				confirm.text += "    ·    " + prize
@@ -323,7 +329,7 @@ func _choose(i: int) -> void:
 	if not visible or pending > 0 or card.is_empty() or i < 0 or i >= card.replies.size():
 		return
 	var id: String = card.replies[i].id
-	if _path(id):
+	if card.get("pilots") or _path(id):
 		cursor = i
 		selected = id
 		_mark_choice()

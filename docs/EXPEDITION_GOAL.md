@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Preview pilot consequences before dispatch](EXPEDITION_PROGRESS.md#december-17--choosing-a-pilot) and keep the reward fixed across saved roster changes.
 - [x] [Recover interrupted rescues at the Ninth Lock](EXPEDITION_PROGRESS.md#december-17--the-towline-and-the-winch) with a barge bearing and winch instructions after switching leaders or returning.
 - [x] [Restore the Vale waterwheel](EXPEDITION_PROGRESS.md#december-17--water-on-the-paddles) after the first Queen victory, including returning saves.
 - [x] [Give the Belfry Queen distinct phase attacks](EXPEDITION_PROGRESS.md#december-17--fighting-the-belfry-queen) with readable warnings and results on the first visit.

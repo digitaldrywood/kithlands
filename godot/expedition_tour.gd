@@ -1439,7 +1439,7 @@ func flotilla() -> bool:
 			tag = "battle-" + frame.target
 		elif game.council.visible:
 			tag = game.council.card.question
-		if not seen.has(tag) and not tag.begins_with("Hold plates"):
+		if not seen.has(tag) and not tag.begins_with("Hold the wheel"):
 			seen[tag] = true
 			print("FLOTILLA ", tag)
 			await shot("lock-" + str(seen.size()))
@@ -1449,6 +1449,8 @@ func flotilla() -> bool:
 			last = ""
 		elif game.council.visible:
 			await key(KEY_1)
+			if game.council.card.get("pilots"):
+				await key(KEY_ENTER)
 			last = ""
 		elif not frame.gathering and not frame.path and frame.remaining <= 0:
 			if last != mission.action or tick % 12 == 0:
