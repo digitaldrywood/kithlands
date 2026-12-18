@@ -43,6 +43,49 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 	}
 	t.Fatalf("stuck in %s step %d by %v destination %v, %s, party HP %v", d.ID, step, f.anchor(), s.point, f.Progress.Message, f.Progress.HP)
 }
+func TestStoryHostSpacing(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.storyDefs {
+		for i, step := range d.Steps {
+			site := f.place(d.stepID(i))
+			if step[0] != "npc" {
+				if f.hostAt(site.point).ID != "" {
+					t.Fatal("blocked story object", site.ID)
+				}
+				continue
+			}
+			t.Run(site.ID, func(t *testing.T) {
+				f := fresh(t)
+				f.storyAction("story:" + d.ID)
+				f.Chapters[d.ID] = i
+				for _, mode := range []string{"ground", "direct", "keyboard"} {
+					f.warp(site.add(point{2.5, 0}))
+					switch mode {
+					case "ground":
+						f.path = f.groundRoute(site.point)
+					case "direct":
+						f.useSite(site.ID)
+					case "keyboard":
+						f.direction = point{-1, 0}
+					}
+					for range 25 {
+						f.walkLeader(.05)
+					}
+					if !f.near(site) || f.anchor().dist(site.point) < 1.19 {
+						t.Fatal(mode, site.Name, f.anchor(), site.point)
+					}
+					if mode == "direct" && i == 0 {
+						f.interact()
+						if f.openingCard(d) == nil {
+							t.Fatal("missing opening conversation", site.Name)
+						}
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestEarlyStoryPatrol(t *testing.T) {
 	for _, story := range fresh(t).storyDefs {
 		t.Run(story.ID, func(t *testing.T) {
@@ -113,6 +156,9 @@ func TestEarlyStoryPatrol(t *testing.T) {
 				f.hit(e, 0, e.MaxHP*10, "link")
 				if !strings.Contains(f.Progress.Message, " XP") || strings.Contains(f.Progress.Message, story.Steps[step+1][1]) == f.HideObjective {
 					t.Fatal("lost XP notice or ignored tracking", f.Progress.Message)
+				}
+				if strings.Contains(f.Progress.Message, story.Steps[step][2]) == f.HideObjective {
+					t.Fatal("unexpected patrol story feedback", f.Progress.Message)
 				}
 				if f.Chapters[story.ID] != step+1 {
 					t.Fatal("new kill did not advance story", id)

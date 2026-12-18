@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Play through Elin’s first fight](EXPEDITION_PROGRESS.md#december-17--the-first-fight), preserve conversation distance at origin NPCs and show the narrative outcome of early patrols with tracking enabled.
 - [x] [Connect starter errands to the opening story](EXPEDITION_PROGRESS.md#december-17--from-the-quay-to-the-mill) in conversation and journal while the first step is still available.
 - [x] [Give Kit’s rewards distinct stats](EXPEDITION_PROGRESS.md#december-17--kits-reward-choice) and check both offers for every starting class and errand.
 - [x] [Keep room to talk](EXPEDITION_PROGRESS.md#december-17--room-to-talk) at all nine starter errand hosts. Check ground clicks, direct interaction, keyboard movement and escape from overlapping saves.

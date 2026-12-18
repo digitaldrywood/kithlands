@@ -22,6 +22,7 @@ type fieldCommand struct {
 }
 
 type fieldSite struct {
+	Prop        string `json:"prop,omitempty"`
 	Destination string `json:"destination,omitempty"`
 	Requires    string `json:"requires,omitempty"`
 	point
@@ -407,6 +408,7 @@ type fieldSession struct {
 	engaging          string
 	heroes            []fieldHero
 	storyDefs         []storyDef
+	storyHosts        []fieldSite
 	gathering         string
 	gatherCast        fieldCast
 	economy           economyRules

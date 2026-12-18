@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · The first fight
+
+After the bakery errand the campaign walked Alden to the exact coordinates of Warden Elin. Story characters now use the same approach spacing as errand hosts, with the world’s NPC prop distinguishing people from objects. The same route now ends [1.65 metres from Elin](proofs/expedition-elin-RWRIwMk1/start.webp).
+
+In headless Chrome, clicking Elin opened [The First Watch](proofs/expedition-elin-RWRIwMk1/step1.webp). After accepting, I crossed the bridge, selected the bat with Tab, approached with Enter and used Riposte. The [frayed rope clue](proofs/expedition-elin-RWRIwMk1/step11.webp) appeared with 9 XP and the loot prompt. The tracker pointed to the millstone. Clicking the sparkling bat [opened its inventory](proofs/expedition-elin-RWRIwMk1/step13.webp). Loot all [confirmed 6 gold and a Stonecut edge](proofs/expedition-elin-RWRIwMk1/step15.webp).
+
+TestStoryHostSpacing, TestEarlyStoryPatrol, TestStarterInspection, TestDetourHostMovement, TestDetourHostApproach, TestDetourHostConversation and TestFounderOrigins passed. The patrol test verifies that story feedback respects hidden objectives. The origin test covers all 38 starting combinations.
+
 ## December 17 · From the quay to the mill
 
 Each of the nine starter hosts now connects a completed errand to the opening story if the hero has yet to start it. Kit used the last flour for the deliveries, so he asks Alden to check on Elin’s wheel. The extra line disappears after the opening step and stays out of completed origins and visits. It leaves movement, quest acceptance and rewards alone.

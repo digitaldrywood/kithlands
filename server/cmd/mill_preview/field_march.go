@@ -16,15 +16,22 @@ func (f *fieldSession) resumeMarch() {
 
 const hostRadius = 1.2
 
-func (f *fieldSession) errandHost() fieldSite {
-	if id := f.errandID(); id != "" {
-		return f.place(stopID(id, 0))
+func (site fieldSite) storyHost() bool {
+	return site.Prop == "npc" && (site.Kind == "story" || site.Kind == "detour")
+}
+
+func (f *fieldSession) hostAt(p point) fieldSite {
+	for i := range f.storyHosts {
+		host := &f.storyHosts[i]
+		if host.dist(p) < hostRadius {
+			return *host
+		}
 	}
 	return fieldSite{}
 }
 
 func (f *fieldSession) walkPastHost(start, next point) point {
-	host := f.errandHost()
+	host := f.hostAt(next)
 	if host.ID == "" {
 		return next
 	}
@@ -44,7 +51,7 @@ func (f *fieldSession) walkPastHost(start, next point) point {
 }
 
 func (f *fieldSession) groundRoute(destination point) []point {
-	if host := f.errandHost(); host.ID != "" && destination.dist(host.point) < hostRadius {
+	if host := f.hostAt(destination); host.ID != "" {
 		return f.siteRoute(host)
 	}
 	if id := f.soloID(); id != "" {
@@ -65,7 +72,7 @@ func (f *fieldSession) siteRoute(site fieldSite) []point {
 	start := f.anchor()
 	path := f.travelMesh().route(start, site.point)
 	guide := site.Kind == "aid" && site.ID == fellowID(f.soloID(), 0)
-	if !guide && site.Kind != "npc" && site.Kind != "merchant" && (site.Kind != "detour" || site.ID != stopID(f.errandID(), 0)) {
+	if !guide && site.Kind != "npc" && site.Kind != "merchant" && !site.storyHost() {
 		return path
 	}
 	last := len(path) - 1
