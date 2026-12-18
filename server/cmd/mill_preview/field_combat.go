@@ -928,7 +928,7 @@ func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast s
 	return f.applyHit(e, victim, power, heavy, cast, -1)
 }
 
-func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast string, depth float64) bool {
+func (f *fieldSession) incomingDamage(e *foeState, victim, power int, heavy, guarded bool) int {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
@@ -939,15 +939,20 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	amount := max(1, power-absorb-cover)
 	if heavy {
 		amount *= 2
-		if e.Level >= 3 && !f.guarded(victim) {
+		if e.Level >= 3 && !guarded {
 			amount = max(2, 2*(power-cover)-absorb)
 		}
 		amount -= (amount*ward + 50) / 100
 	}
-	if f.guarded(victim) {
+	if guarded {
 		amount = max(1, amount/4)
 	}
-	amount = f.absorbIntercede(victim, f.mitigate(victim, amount, heavy))
+	return f.mitigate(victim, amount, heavy, guarded)
+}
+
+func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast string, depth float64) bool {
+	amount := f.incomingDamage(e, victim, power, heavy, f.guarded(victim))
+	amount = f.absorbIntercede(victim, amount)
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
 	if f.graveyards && amount > 0 {

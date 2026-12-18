@@ -101,6 +101,10 @@ func (f *fieldSession) absorbIntercede(j, amount int) int {
 		return amount
 	}
 	delete(f.Cooldowns, key)
+	return f.intercedeDamage(amount)
+}
+
+func (f *fieldSession) intercedeDamage(amount int) int {
 	_, prevent := f.protection(f.roleIndex(healer))
 	return max(1, amount-prevent)
 }

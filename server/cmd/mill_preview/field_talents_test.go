@@ -41,7 +41,7 @@ func TestTalentBranches(t *testing.T) {
 		t.Fatal("stale purchase")
 	}
 	trainNode(t, f, "alden", 1)
-	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, 10, true) != 7 {
+	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, 10, true, f.guarded(0)) != 7 {
 		t.Fatal("overspent or no mitigation")
 	}
 	f.cast("guard")

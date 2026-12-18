@@ -243,14 +243,49 @@ func TestProfileInterruptOnHandoff(t *testing.T) {
 func TestInterruptAnnouncedPhase(t *testing.T) {
 	f, i := bossWindup(t, "warden_hound", releaseCase{cast: "Briar circle", hp: 100})
 	e := &f.Foes[i]
-	briar := f.guardedImpactLimit(e)
+	briar := f.announcedPower(e)
 	e.HP = e.MaxHP / 2
-	if f.guardedImpactLimit(e) != briar {
+	if f.announcedPower(e) != briar {
 		t.Fatal("crossing into Wildfire changed an incoming Briar circle")
 	}
 	e.Cast = "Wildfire"
-	if f.guardedImpactLimit(e) <= briar {
+	if f.announcedPower(e) <= briar {
 		t.Fatal("ignored additional Wildfire impact")
+	}
+}
+
+func TestInterruptIntercedeExpiry(t *testing.T) {
+	f := mixedParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+	f.warp(point{})
+	f.Members[striker] = point{X: 4}
+	first, second := &f.Foes[0], &f.Foes[1]
+	first.point, second.point = point{X: 1}, point{X: 2}
+	first.Chasing, second.Chasing = true, true
+	f.markCast(first, "first", .5, 1, f.Members[tank])
+	f.markCast(second, "second", 1.8, 1, f.Members[striker])
+	hit := f.incomingDamage(second, striker, f.announcedPower(second), true, false)
+	if hit <= 1 || hit >= f.Progress.HP[striker] {
+		t.Fatal("invalid impact", hit)
+	}
+	skill := f.ability(f.tacticSkill("interrupt"))
+	key := "intercede:" + f.Lineup[striker]
+	for _, tc := range []struct {
+		hp   int
+		ward float64
+		want *foeState
+	}{
+		{hit + 1, 0, first},
+		{hit, 0, second},
+		{hit, 1, second},
+		{hit, 3, first},
+		{1, 3, second},
+	} {
+		f.Progress.HP[striker], f.Cooldowns[key] = tc.hp, tc.ward
+		got := f.interruptTarget(tank, first, skill)
+		if got != tc.want || f.Cooldowns[key] != tc.ward || f.Progress.HP[striker] != tc.hp {
+			t.Fatalf("HP %d, Intercede %.1f, chose %s instead of %s or consumed protection", tc.hp, tc.ward, got.ID, tc.want.ID)
+		}
 	}
 }
 
@@ -262,6 +297,11 @@ func TestProfileInterruptCoverage(t *testing.T) {
 		mixed, far, manual, stopLate bool
 	}{
 		{"both exposed", 4, 0, false, false, false, false},
+		{"lethal second", 4, 0, false, false, false, true},
+		{"lethal through shield", 4, 3, false, false, false, true},
+		{"lethal out of range", 4, 0, false, true, false, false},
+		{"two lethal", 4, 0, false, false, false, false},
+		{"lethal manual", 4, 0, false, false, true, false},
 		{"expires between hits", 4, 1, false, false, false, true},
 		{"critical tank", 4, 1, false, false, false, false},
 		{"both shielded", 4, 3, false, false, false, false},
@@ -284,7 +324,11 @@ func TestProfileInterruptCoverage(t *testing.T) {
 			}
 			f.Target = early.ID
 			f.Shield = tc.shield
-			if tc.name == "critical tank" {
+			switch tc.name {
+			case "lethal second", "lethal through shield", "lethal out of range", "two lethal", "lethal manual":
+				f.Progress.HP[healer] = 1
+			}
+			if tc.name == "critical tank" || tc.name == "two lethal" {
 				f.Progress.HP[tank] = 1
 			}
 			radius := 1.0
@@ -312,14 +356,14 @@ func TestProfileInterruptCoverage(t *testing.T) {
 			if tc.stopLate {
 				f.world.Patrols[0].point = early.point
 				before := f.Progress.HP
-				limit := f.guardedImpactLimit(early)
+				expected := f.incomingDamage(early, tank, f.announcedPower(early), true, f.shieldCoversImpact(early))
 				for early.Remaining > 0 {
 					f.Shield -= combatStep
 					f.advanceFoe(0, combatStep)
 				}
 				damage := before[tank] - f.Progress.HP[tank]
-				if damage <= 0 || damage > limit || f.Progress.HP[healer] != before[healer] {
-					t.Fatal("expected only a guarded hit on the tank", damage, limit, f.Progress.HP)
+				if damage <= 0 || damage != expected || f.Progress.HP[tank] == 0 || f.Progress.HP[healer] != before[healer] {
+					t.Fatal("expected only a survivable hit on the tank", damage, expected, f.Progress.HP)
 				}
 			}
 		})

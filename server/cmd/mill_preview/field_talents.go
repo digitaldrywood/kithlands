@@ -298,11 +298,11 @@ func (f *fieldSession) healingImpact(i, target, amount int) int {
 	}
 	return amount
 }
-func (f *fieldSession) mitigate(victim, amount int, heavy bool) int {
+func (f *fieldSession) mitigate(victim, amount int, heavy, guarded bool) int {
 	if heavy {
 		amount -= int(f.talent(victim, "heavy"))
 	}
-	if f.guarded(victim) {
+	if guarded {
 		amount -= int(f.talent(victim, "block"))
 	}
 	return max(1, amount)

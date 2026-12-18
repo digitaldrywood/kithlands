@@ -229,7 +229,7 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 	return false
 }
 
-func (f *fieldSession) guardedImpactLimit(e *foeState) int {
+func (f *fieldSession) announcedPower(e *foeState) int {
 	spec := f.combatSpec(e.fieldEnemy)
 	extra := 0
 	if e.Aftershock {
@@ -246,45 +246,54 @@ func (f *fieldSession) guardedImpactLimit(e *foeState) int {
 	if f.tempestActive() {
 		extra += f.rules.Tempest.Power + f.overlapPower(point{e.AOEX, e.AOEZ}, e.Radius)
 	}
-	return max(1, (spec.Power+e.Level+extra)/2)
+	return spec.Power + e.Level + extra
 }
 
 // An interrupt can protect a party member from a second attacker without
 // moving, changing the attack order or pulling a neutral patrol.
 func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill) *foeState {
-	var imminent, protected *foeState
+	const (
+		clear = iota
+		covered
+		exposed
+		lethal
+	)
+	var best *foeState
+	bestPriority := clear
 	at := f.Members[i]
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		if !liveBlast(e) || e.Returning || (imminent != nil && e.Remaining >= imminent.Remaining) {
-			continue
-		}
-		if at.dist(e.point) > skill.Range || !f.mesh.clear(at, e.point) {
+		if !liveBlast(e) || e.Returning || at.dist(e.point) > skill.Range || !f.mesh.clear(at, e.point) {
 			continue
 		}
 		center := point{e.AOEX, e.AOEZ}
-		limit := 0
-		if f.shieldCoversImpact(e) {
-			limit = f.guardedImpactLimit(e)
-		}
+		power := f.announcedPower(e)
+		priority := clear
 		for j := range f.Progress.Size {
 			if !f.insideImpact(j, center, e.Radius) {
 				continue
 			}
-			if limit == 0 || !f.guarded(j) || f.Progress.HP[j] <= limit {
-				imminent = e
+			guarded := f.guarded(j) && f.shieldCoversImpact(e)
+			damage := f.incomingDamage(e, j, power, true, guarded)
+			if f.Cooldowns["intercede:"+f.Lineup[j]] >= e.Remaining+combatStep {
+				damage = f.intercedeDamage(damage)
+			}
+			if damage >= f.Progress.HP[j] {
+				priority = lethal
 				break
 			}
-			if protected == nil || e.Remaining < protected.Remaining {
-				protected = e
+			if !guarded {
+				priority = exposed
+			} else {
+				priority = max(priority, covered)
 			}
 		}
+		if priority > bestPriority || priority == bestPriority && best != nil && e.Remaining < best.Remaining {
+			best, bestPriority = e, priority
+		}
 	}
-	if imminent != nil {
-		return imminent
-	}
-	if protected != nil {
-		return protected
+	if best != nil {
+		return best
 	}
 	return focus
 }

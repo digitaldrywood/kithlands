@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Interrupting a lethal cast
+
+TestProfileInterruptCoverage reproduced an automatic tank spending Daze on a survivable hit before a lethal strike on the healer. Automatic interrupts now prioritize predicted knockdowns, then unguarded hits, then guarded hits, with the earliest impact breaking ties. Estimates use the announced phase, current positions and HP, armor, ward, talents, guard and Intercede expiry. Healing, movement and other intervening attacks can change the result. Manual targeting remains explicit. In an isolated Chrome replay with extended warnings, [Mira at 5 HP faces Diving strike](proofs/expedition-daze-Jdo8mT/1.webp). [After F3, Alden interrupts the bat](proofs/expedition-daze-Jdo8mT/2.webp) while Rockfall continues and the thief stays selected. The 75 targeted tests covering profiles, guardians, talents, hybrid skills and cast deadlines passed. TestInterruptIntercedeExpiry separately verified the lethal damage boundary and that predictions never consume protection. The balance simulation also passed.
+
 ## December 18 · Finding missed carvings
 
 In A collar of thorns, [choose Ash](proofs/expedition-carving-route-2H1dnG/3.webp) to see [the direction under fog](proofs/expedition-carving-route-2H1dnG/4.webp), [change to Yew](proofs/expedition-carving-route-2H1dnG/6.webp) or [resume the boss route](proofs/expedition-carving-route-2H1dnG/7.webp). The Chrome replay kept Elm prepared at the Court entrance. TestCourtCarvingRoute covers the Vale entrance, switching routes, saving and reloading, walking to Ash, reading it and walking to the arch. This travel check disables enemies to isolate directions. Entering the den clears the optional route.
