@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Room for a second blade
+
+In isolated 1087×843 Chrome runs with delayed basic attacks at the wheelhouse, Alden and Vara stood [0.72 m apart](proofs/expedition-spacing-AvM4x8/9dAqhS.webp) before and [1.68 m apart](proofs/expedition-spacing-AvM4x8/AvM4x8.webp) after. Switching to [Vara](proofs/expedition-spacing-AvM4x8/ODNbuF.webp) also left the wolf on patrol. TestCombatPositionSharedFlank failed on both sides before the change and passed after. Combat positioning, dodge, backline, formation, pursuit handoff, ranged exchange and make balance-sim passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Safer melee handoff
 
 Matched 1087×843 Chrome runs used the same isolated fight with delayed attacks, a bound Mill Bat and a stationary Briar Wolf. On 6b126377, F1 switched from Mira to Alden at 5.25 m from the wolf and [pulled it into combat](proofs/expedition-flank-whGeBk/before.webp). The updated [tank position](proofs/expedition-flank-whGeBk/step1.webp) kept the bat at 1.4 m and the wolf at 6.35 m, outside its 5.5 m detection radius. [Switching control](proofs/expedition-flank-whGeBk/step2.webp) left the wolf patrolling. If every reachable flank is exposed the companion still fights. TestCombatPositionSafeMeleeHandoff failed before and passed after for tank and melee DPS. Combat positioning, dodge, backline, formation, pursuit handoff, ranged exchange and make balance-sim passed. Native and tablet visuals remain unchecked.

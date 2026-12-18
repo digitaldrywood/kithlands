@@ -62,9 +62,12 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 		}
 		// A second melee fighter attacks from the flank, leaving the
 		// shortest position to the tank or the designated substitute.
+		front := f.frontliner()
 		depth, offset := reach*.55, .55
-		if i != f.frontliner() {
-			depth, offset = reach*.7, 1.05
+		lanes := []float64{offset, -offset, 0}
+		if i != front {
+			depth, offset = reach*.7, reach*.63
+			lanes = []float64{1.05, -1.05, offset, -offset, 0}
 		}
 		goal := e.add(back.mul(depth))
 		var idle []patrolZone
@@ -75,13 +78,16 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 			}
 		}
 		best := e.toward(lead, depth)
-		lowest := len(idle) + 1
-		for _, lateral := range [...]float64{offset, -offset, 0} {
+		lowest := 2 * (len(idle) + 1)
+		for _, lateral := range lanes {
 			p := goal.add(side.mul(lateral))
 			if !f.mesh.clear(e.point, p) || !f.mesh.clear(lead, p) || p.dist(lead) <= .7 {
 				continue
 			}
-			risk := f.patrolRisk(at, p, idle)
+			risk := 2 * f.patrolRisk(at, p, idle)
+			if front >= 0 && i != front && p.dist(f.Members[front]) < 1.1 {
+				risk++
+			}
 			if risk == 0 {
 				return p
 			}

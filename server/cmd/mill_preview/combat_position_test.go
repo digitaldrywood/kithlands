@@ -444,6 +444,29 @@ func TestCombatPositionSafeMeleeHandoff(t *testing.T) {
 	}
 }
 
+func TestCombatPositionSharedFlank(t *testing.T) {
+	for _, side := range []float64{-1, 1} {
+		f := marchingTrio(t)
+		f.unlock("vara")
+		f.swap("vara")
+		f.Leader = healer
+		idle := f.Foes[1]
+		positionParty(f, point{X: 6.7})
+		idle.point = point{X: 5.435, Z: side * (idle.Aggro + .3)}
+		f.Foes = append(f.Foes, idle)
+		settleParty(t, f)
+		for _, role := range []int{tank, striker} {
+			at := f.Members[role]
+			if idle.dist(at) <= idle.Aggro || f.Foes[0].dist(at) >= f.attackReach(role) {
+				t.Fatal("lost a safe melee position", role, at)
+			}
+		}
+		if gap := f.Members[tank].dist(f.Members[striker]); gap < 1.1 {
+			t.Errorf("fighters crowd each other on side %.0f at %.2f m: %v", side, gap, f.Members)
+		}
+	}
+}
+
 func TestCombatPositionMeleeAndOrders(t *testing.T) {
 	f := marchingTrio(t)
 	f.unlock("vara")
