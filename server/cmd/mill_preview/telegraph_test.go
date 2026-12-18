@@ -65,6 +65,71 @@ func TestImpactLethality(t *testing.T) {
 	check(false)
 }
 
+func TestImpactCombinedRescue(t *testing.T) {
+	f, first := profileParty(t)
+	second := &f.Foes[1]
+	second.Chasing = true
+	f.Members[healer] = f.anchor().add(point{X: -2})
+	f.Members[striker] = f.Members[healer]
+	f.Progress.HP[striker] = 1
+	f.Attack[healer] = 0
+	total := 0
+	for _, e := range []*foeState{first, second} {
+		f.markCast(e, "Strike", .6, 1, f.anchor())
+		total += f.incomingDamage(e, tank, f.announcedPower(e), true, false)
+	}
+	f.Progress.HP[tank] = total
+	p := f.profilePair(healer).Normal
+	p.Heal = 85
+	setProfile(t, f, healer, "normal", p)
+	if !f.frame(false).Party[tank].ImpactLethal {
+		t.Fatal("missed combined lethal impact", total)
+	}
+	second.Remaining += combatStep
+	if f.frame(false).Party[tank].ImpactLethal {
+		t.Fatal("included a later warning in the first hit")
+	}
+	second.Remaining = first.Remaining
+	second.Stun = 1
+	if f.frame(false).Party[tank].ImpactLethal {
+		t.Fatal("counted a stunned attacker")
+	}
+	second.Stun = 0
+	f.fight(combatStep)
+	if f.Progress.HP[tank] <= total || f.Progress.HP[striker] != 1 || f.frame(false).Party[tank].ImpactLethal {
+		t.Fatal("did not rescue the threatened tank", f.Progress.HP, f.Support)
+	}
+}
+
+func TestImpactSharedProtection(t *testing.T) {
+	f := mixedParty(t)
+	first, second := &f.Foes[0], &f.Foes[1]
+	for _, e := range []*foeState{first, second} {
+		e.Chasing = true
+		f.markCast(e, "Sweep", 1, 2, f.anchor())
+	}
+	key := "intercede:" + f.Lineup[tank]
+	f.Cooldowns[key] = 2
+	damage := func(e *foeState) int {
+		return f.incomingDamage(e, tank, f.announcedPower(e), true, false)
+	}
+	total := f.intercedeDamage(damage(first)) + damage(second)
+	f.Progress.HP[tank] = total
+	if !f.frame(false).Party[tank].ImpactLethal || f.Cooldowns[key] != 2 {
+		t.Fatal("single-use protection should only reduce the first hit")
+	}
+	f.Progress.HP[tank]++
+	if f.frame(false).Party[tank].ImpactLethal {
+		t.Fatal("missed protection on the first hit")
+	}
+	for _, e := range []*foeState{first, second} {
+		f.applyHit(e, tank, f.announcedPower(e), true, e.Cast, 0)
+	}
+	if f.Progress.HP[tank] != 1 || f.Cooldowns[key] != 0 {
+		t.Fatal("forecast differed from actual damage", total, f.Progress.HP)
+	}
+}
+
 func TestImpactProtection(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

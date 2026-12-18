@@ -958,6 +958,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Give melee companions room to fight on a shared flank](EXPEDITION_PROGRESS.md#december-18--room-for-a-second-blade)
 - [x] [Use an instant heal when a delayed Mend would miss a lethal hit](EXPEDITION_PROGRESS.md#december-18--beat-the-impact)
 - [x] [Wait for a basic heal that will recover before lethal damage](EXPEDITION_PROGRESS.md#december-18--heal-between-attacks)
+- [x] [Combine simultaneous enemy damage for warnings, healing and interrupts](EXPEDITION_PROGRESS.md#december-18--two-strikes-at-once)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

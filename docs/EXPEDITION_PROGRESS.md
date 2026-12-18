@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Two strikes at once
+
+In two isolated 1087×843 Chrome fights, the Mill Bat and Briar Wolf hit Alden at the same instant. [Alden fell](proofs/expedition-double-vV4NDa/Krd3oE.webp) on 45b1c20a. Mira now saves Alden at 13 HP before [healing him to 40](proofs/expedition-double-vV4NDa/vV4NDa.webp). TestImpactCombinedRescue checks a later strike and a stunned attacker separately. TestImpactSharedProtection compares the prediction with two resolved hits, consuming Intercede once. Both failed before and passed after. Targeted impact, healing, tactical profile, interrupt and hybrid tests and make balance-sim passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Heal between attacks
 
 In matching 1087×843 Chrome fights, the healer had 0.31 seconds of recovery left before a 0.6-second strike. On 12161bfc [Alden fell](proofs/expedition-recovery-zZ2Ff6/hQLTt5.webp). Mira now waits for the basic heal, keeping him alive at 6 HP before [Mend restores him to 33](proofs/expedition-recovery-zZ2Ff6/zZ2Ff6.webp). TestBasicHealRecoveryWindow covers same-tick recovery, a later rescue, sustained and expiring haste, and a missed deadline. Targeted healing, tactical profile and support tests and make balance-sim passed. Native and tablet visuals remain unchecked.

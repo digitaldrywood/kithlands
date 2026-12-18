@@ -267,18 +267,14 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill)
 			continue
 		}
 		center := point{e.AOEX, e.AOEZ}
-		power := f.announcedPower(e)
 		priority := clear
 		for j := range f.Progress.Size {
 			if !f.insideImpact(j, center, e.Radius) {
 				continue
 			}
 			guarded := f.guarded(j) && f.shieldCoversImpact(e)
-			damage := f.incomingDamage(e, j, power, true, guarded)
-			if f.Cooldowns["intercede:"+f.Lineup[j]] >= e.Remaining+combatStep {
-				damage = f.intercedeDamage(damage)
-			}
-			if damage >= f.Progress.HP[j] {
+			hits := f.simultaneousDamage(j, e.Remaining)
+			if f.predictedDamage(j, e.Remaining, hits) >= f.Progress.HP[j] {
 				priority = lethal
 				break
 			}
@@ -423,21 +419,19 @@ func (f *fieldSession) triageBelow(i, threshold int) int {
 	return f.patientBelow(i, critical, threshold)
 }
 
-func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, int) bool) int {
+func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactDamage) bool) int {
 	target, deadline := -1, 0.0
 	for k := range f.Foes {
 		e := &f.Foes[k]
 		if !liveBlast(e) || e.Returning || target >= 0 && e.Remaining >= deadline {
 			continue
 		}
-		power := f.announcedPower(e)
 		for j := range f.Progress.Size {
 			if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) || !f.aidVisible(i, j) {
 				continue
 			}
-			guarded := f.guarded(j) && f.shieldCoversImpact(e)
-			damage := f.incomingDamage(e, j, power, true, guarded)
-			if damage >= f.Progress.HP[j] && canSave(e, j, damage) {
+			hits := f.simultaneousDamage(j, e.Remaining)
+			if hits.total >= f.Progress.HP[j] && canSave(e, j, hits) {
 				target, deadline = j, e.Remaining
 				break
 			}
@@ -480,7 +474,7 @@ func (f *fieldSession) basicReadyBeforeImpact(i int, dt, impact float64) bool {
 }
 
 func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime func(float64) bool) int {
-	return f.rescuePatient(i, func(e *foeState, j, damage int) bool {
+	return f.rescuePatient(i, func(e *foeState, j int, hits impactDamage) bool {
 		if inTime != nil && !inTime(e.Remaining) {
 			return false
 		}
@@ -488,13 +482,12 @@ func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime fu
 		if hp >= maxHP || hp*100 > threshold*maxHP {
 			return false
 		}
-		if f.Cooldowns["intercede:"+f.Lineup[j]] >= e.Remaining+combatStep {
-			damage = f.intercedeDamage(damage)
-			if damage < hp {
-				return false
-			}
-		} else if !basic && level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && f.rules.Apprentice["oath"].Seconds >= e.Remaining+combatStep {
-			damage = f.intercedeDamage(damage)
+		damage := f.predictedDamage(j, e.Remaining, hits)
+		if damage < hp {
+			return false
+		}
+		if !basic && level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && f.rules.Apprentice["oath"].Seconds >= e.Remaining+combatStep {
+			damage = f.protectedDamage(hits)
 		}
 		amount := basicHealAmount(level)
 		if !basic {
