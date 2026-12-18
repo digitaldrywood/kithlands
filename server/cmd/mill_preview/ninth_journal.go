@@ -25,7 +25,7 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	}
 	p := &f.court.Dock
 	r := f.Lock
-	q := journalEntry{Offer: r == nil && !f.done(lockQuest), Region: p.Name, Level: p.Level, ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: "0 / 3", Reward: fmt.Sprintf("%d XP · %d gold · %s", f.questXP(p.Level, p.XP), p.Gold, f.questGearLabel(lockQuest, p.Quality))}
+	q := journalEntry{Offer: r == nil && !f.done(lockQuest), Region: p.Name, Level: p.Level, ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: fmt.Sprintf("%d / 3 heroes", f.Progress.Size), Reward: fmt.Sprintf("%d XP · %d gold · %s", f.questXP(p.Level, p.XP), p.Gold, f.questGearLabel(lockQuest, p.Quality))}
 	next := f.place(lift)
 	inside := f.inLock() && r != nil
 	if inside {
@@ -139,7 +139,12 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 			q.Label = "Bring three heroes from the Vale"
 		} else if f.Progress.Size < 3 {
 			next = f.place("recruit")
-			q.Objective = f.recruitmentHint()
+			plan := f.recruitmentPlan()
+			q.Objective = "Visit the company banner"
+			if plan.hero != "" {
+				q.Objective = "Recruit " + f.hero(plan.hero).Name + " at camp"
+				q.Description = plan.hint + "\n" + q.Description
+			}
 			q.Progress = fmt.Sprintf("%d / 3 heroes", f.Progress.Size)
 		}
 	}

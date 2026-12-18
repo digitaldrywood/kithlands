@@ -536,6 +536,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			c.Replies = append(c.Replies, answer{ID: "track:" + lockQuest, Label: "Track the lift"})
 		} else {
 			details.Work += "\n" + f.recruitmentHint()
+			c.Replies = append(c.Replies, answer{ID: "track:" + lockQuest, Label: "Track company banner"})
 		}
 	}
 	if len(leads) == 0 && len(c.Replies) == 0 && len(threads) > 0 {

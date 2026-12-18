@@ -268,7 +268,7 @@ func (f *fieldSession) lockCard() *councilCard {
 		card.Errand.Training = f.questTraining(p.Level, p.XP)
 		if f.Progress.Size < 3 {
 			card.Errand.Work = f.recruitmentHint()
-			card.Replies = card.Replies[1:]
+			card.Replies[0] = answer{ID: "lock:recruit", Label: "Track company banner"}
 		}
 		return card
 	}
@@ -343,6 +343,10 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 			return
 		}
 		f.meeting = questMeeting{}
+		if action == "reply:lock:recruit" && f.Progress.Size < 3 {
+			f.journalAction("pin:" + lockQuest)
+			return
+		}
 		if action == "reply:lock:accept" && f.Progress.Size == 3 {
 			f.Lock = &lockRun{Phase: "assign"}
 			if f.Pinned != lockQuest {

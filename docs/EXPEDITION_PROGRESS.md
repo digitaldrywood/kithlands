@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Recruiting for the Ninth Lock
+
+Short parties can choose [Track company banner](proofs/expedition-banner-6E5eys/3.webp) without starting the rescue. Chrome showed [Recruit Mira at camp](proofs/expedition-banner-6E5eys/4.webp) and [Mira ready to join](proofs/expedition-banner-6E5eys/6.webp) after Recall. Reloading the resulting party at the [lift](proofs/expedition-banner-6E5eys/lift1.webp) showed three heroes. [Review rescue](proofs/expedition-banner-6E5eys/lift3.webp) precedes [explicit acceptance](proofs/expedition-banner-6E5eys/lift4.webp). TestNinthLiftGuidance checks both tracking buttons with one hero and both two-hero combinations, including refusal, stale actions, preserved position and the automatic change of destination after recruitment. Ninth Lock, Homecoming and recruitment tests passed.
+
 ## December 18 · Returning from the belfry
 
 The journal records what changed on the road home. The Queen and Vesper each have a separate rematch entry. Optional evidence still shows where to loot it or what it proves. In isolated Chrome, [the journal](proofs/expedition-return-JKMnbN/2.webp) showed the mill wheel turning after the Queen fell. [Discuss reward](proofs/expedition-return-JKMnbN/3.webp) opened Elin’s conversation. [Complete quest](proofs/expedition-return-JKMnbN/4.webp) awarded 54 XP, 80 gold and the Stonecut edge of the Oak. [Track the lift](proofs/expedition-return-JKMnbN/5.webp) marked the Ninth Lock while the party stayed by Elin. TestValePatrolChain, TestBossRematchStory, the quest and dungeon selection, make validate-data and make balance-sim passed.

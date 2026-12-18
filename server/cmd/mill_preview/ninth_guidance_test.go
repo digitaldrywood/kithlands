@@ -53,24 +53,56 @@ func TestNinthLiftGuidance(t *testing.T) {
 				}
 			}
 			checkRoles(card.Errand.Work)
-			if len(card.Replies) != 1 || card.Replies[0].ID != "lock:decline" || card.Replies[0].Label != "Not now" {
-				t.Fatalf("expected only Not now, got %+v", card.Replies)
+			if len(card.Replies) != 2 || card.Replies[0].ID != "lock:recruit" || card.Replies[1].ID != "lock:decline" {
+				t.Fatalf("expected recruitment and decline, got %+v", card.Replies)
 			}
 			step("reply:lock:accept")
 			if step("reply:lock:decline") != nil {
 				t.Fatal("lift review stayed open after declining")
 			}
 			step("reply:lock:accept")
+			step("reply:lock:recruit")
+			track := func(action string) {
+				t.Helper()
+				at := f.anchor()
+				v := pulse(f, fieldCommand{Action: action})
+				if v.Council != nil || f.Pinned != lockQuest || f.Lock != nil || f.anchor() != at || len(v.Path) != 0 || f.pending != "" {
+					t.Fatalf("%s should only pin recruitment", action)
+				}
+				for _, row := range v.Quests {
+					if row.ID == lockQuest && row.Offer && row.Action == "use:recruit" {
+						checkRoles(row.Description)
+						if !strings.Contains(row.Objective, f.hero(v.RecruitPick).Name) || len(row.Objective) > 38 {
+							t.Fatal("missing compact recruitment objective", row.Objective)
+						}
+						return
+					}
+				}
+				t.Fatal("missing banner destination")
+			}
+			step("use:" + lift)
+			track("reply:lock:recruit")
+			f.journalAction("pin:nettle")
 			f.warp(f.place("warden").point)
 			f.questItem("done:bells", 1)
 			f.questItem("accepted:queen", 1)
 			step("use:warden")
 			receipt := step("reply:complete:queen")
-			if !f.done("queen") || receipt == nil || receipt.Errand == nil || receipt.Errand.Status != "done" || len(receipt.Replies) != 0 {
-				t.Fatalf("short party should receive recruitment guidance without tracking: %+v", receipt)
+			if !f.done("queen") || receipt == nil || receipt.Errand == nil || receipt.Errand.Status != "done" || len(receipt.Replies) != 1 || receipt.Replies[0].Label != "Track company banner" {
+				t.Fatalf("short party should receive recruitment guidance with optional tracking: %+v", receipt)
 			}
 			checkRoles(receipt.Errand.Work)
-			step("reply:track:" + lockQuest)
+			track("reply:track:" + lockQuest)
+			for _, id := range []string{"rook", "mira"} {
+				if !f.unlocked(id) {
+					f.unlock(id)
+				}
+			}
+			var v fieldFrame
+			f.lockFrame(&v)
+			if f.Pinned != lockQuest || f.Lock != nil || len(v.Quests) != 1 || v.Quests[0].Action != "use:"+lift || v.Quests[0].Progress != "3 / 3 heroes" {
+				t.Fatal("full party should track the lift without starting the rescue")
+			}
 		})
 	}
 }
