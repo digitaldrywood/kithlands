@@ -114,9 +114,36 @@ func (f *fieldSession) memoryEvent(event string) bool {
 	return event == "chest"
 }
 
+func (f *fieldSession) resumeBond(args string) {
+	id, outgoing, ok := strings.Cut(args, ":")
+	if !ok || !f.canSwap() {
+		return
+	}
+	for _, q := range f.memories {
+		if q.ID != id || f.done(id) || !f.memoryAccepted(q) || !f.memoryUnlocked(q) || !f.unlocked(q.Companion) {
+			continue
+		}
+		slot := f.roleIndex(f.roleOrder(f.hero(q.Companion).Role))
+		if slot < 0 && outgoing != "" || slot >= 0 && (f.Lineup[slot] != outgoing || outgoing == q.Companion) {
+			f.Progress.Message = "Your party changed. Review the quest again."
+			return
+		}
+		f.swap(q.Companion)
+		if f.memoryActive(q) {
+			f.journalAction("pin:" + id)
+			f.Progress.Message = f.hero(q.Companion).Name + " • Tracking " + q.Name
+		}
+		return
+	}
+}
+
 func (f *fieldSession) memoryAvailable(q questDef) bool {
+	return slices.Contains(f.Lineup[:f.Progress.Size], q.Companion) && f.memoryUnlocked(q)
+}
+
+func (f *fieldSession) memoryUnlocked(q questDef) bool {
 	id := q.Companion
-	if !f.completedOrigin(id) || !slices.Contains(f.Lineup[:f.Progress.Size], id) {
+	if !f.completedOrigin(id) {
 		return false
 	}
 	branch := f.memoryBranch(id)

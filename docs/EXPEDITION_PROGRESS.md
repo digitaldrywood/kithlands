@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Returning to a companion quest
+
+The [roster](proofs/expedition-bonds-3kYFos/FmKeF3-1.webp) warns when a replacement pauses an accepted quest. On a prepared save in headless Chrome, [the journal](proofs/expedition-bonds-3kYFos/FmKeF3-2.webp) let Brin take the lead, [kept the silver count](proofs/expedition-bonds-3kYFos/5Vrek2-3.webp), [explained the reverse swap](proofs/expedition-bonds-3kYFos/3kYFos-4.webp) and [restored the water investigation](proofs/expedition-bonds-3kYFos/3kYFos-5.webp). Swapping from the paused entry tracks the selected chapter. The server rejects completed chapters and stale replacements. The hunt test also reloaded the save and earned another kill.
+
 ## December 18 · A reserve hero fills an open role
 
 The roster now offers an explicit class change and join when an unlocked reserve hero can fill a vacancy. The server checks the class and role again before applying either change. Headless Chrome completed Brin’s story, opened [the reserve entry](proofs/expedition-reserve-AinUdE/d9ONM9-3.webp), [reviewed the lineup](proofs/expedition-reserve-AinUdE/d9ONM9-4.webp), [cancelled](proofs/expedition-reserve-AinUdE/AinUdE-5.webp), then confirmed [Brin as an Ember Mage](proofs/expedition-reserve-AinUdE/AinUdE-6.webp) and [returned to camp with Alden leading](proofs/expedition-reserve-AinUdE/AinUdE-7.webp). Headless Godot covered stale previews and cancellation. Go tests checked saved lineups, invalid choices and an occupied role.

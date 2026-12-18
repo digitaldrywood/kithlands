@@ -676,8 +676,21 @@ func TestMemoryReserveHistory(t *testing.T) {
 			t.Fatal("unexpected chapter", row)
 		}
 	}
-	f.swap("alden")
-	back := f.frame(false)
+	f.Pinned = ""
+	f.HideObjective = true
+	f.resumeBond(hunt.ID + ":rook")
+	f.resumeBond(opening.ID + ":brin")
+	if f.Lineup[0] != "brin" || f.Pinned != "" {
+		t.Fatal("stale swap or paid chapter changed the party")
+	}
+	back := pulse(f, fieldCommand{Action: "resume-bond:" + hunt.ID + ":brin"})
+	if back.Pinned != hunt.ID || f.HideObjective || back.guidance() != hunt.ID {
+		t.Fatal("resumed quest not tracked", f.Pinned, back.guidance())
+	}
+	f = reloadOrders(t, f)
+	if f.Pinned != hunt.ID || f.Lineup[0] != "alden" {
+		t.Fatal("lost companion or quest after reload")
+	}
 	if len(back.AwayBonds) != 0 || !slices.ContainsFunc(back.Quests, func(row journalEntry) bool {
 		return row.ID == hunt.ID && row.Progress == "1 / 5" && !row.Offer
 	}) {

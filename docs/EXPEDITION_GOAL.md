@@ -335,6 +335,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Explain the recommended companion’s role and how to recruit them](EXPEDITION_PROGRESS.md#december-18--a-first-companion)
 - [x] [Try a new companion and switch back from the camp review](EXPEDITION_PROGRESS.md#december-18--control-a-new-recruit)
 - [x] [Preview a reserve hero’s alternative class and join without replacing the leader](EXPEDITION_PROGRESS.md#december-18--a-reserve-hero-fills-an-open-role)
+- [x] [Show what a roster swap pauses and resume a companion quest with its tracking intact](EXPEDITION_PROGRESS.md#december-18--returning-to-a-companion-quest)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

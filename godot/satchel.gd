@@ -1644,6 +1644,11 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#91dbef]Open %s slot   ·   Classes  ›  %s[/color]" % [suggestion.role, suggestion.title])
 		if e.get("join_preview"):
 			_chapter("review_join:" + e.id, "Review joining as " + suggestion.title)
+	var paused := Journal.current_bond(_array("away_bonds"), e.id)
+	if paused and not story:
+		lines.append("[color=#f3ce87]Paused   ·   %s   ·   %s[/color]" % [paused.name, paused.progress])
+		if not e.get("join_preview"):
+			_chapter("view_bond:" + paused.id, "View paused quest")
 	if e.get("reserve_status"):
 		lines.append("[color=#f3ce87]Returns with %s   ·   Rest to recover[/color]" % e.reserve_status)
 	if e.get("swap") and state.get("can_swap"):
@@ -1651,6 +1656,9 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		if plan.get("blocked"):
 			lines.append("[color=#f3ce87]%s[/color]" % plan.blocked)
 		var current: Dictionary = state.party[int(plan.slot)]
+		var outgoing := Journal.current_bond(_array("quests"), current.hero_id)
+		if outgoing and not outgoing.get("offer") and not plan.get("blocked"):
+			lines.append("[color=#f3ce87]Replacing %s pauses %s. Progress is saved.[/color]" % [current.name, outgoing.name])
 		var lead := "   ·   Takes command" if int(plan.slot) == int(state.leader) else ""
 		lines.append("[color=#f3ce87]As %s   ·   Replaces %s%s[/color]" % [e.title, current.name, lead])
 		lines.append("HP %d → %d   ·   Power %d → %d   ·   Armor %d → %d" % [current.max_hp, plan.max_hp, current.power, plan.power, current.armor, plan.armor])

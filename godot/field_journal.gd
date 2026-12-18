@@ -327,19 +327,22 @@ static func _resume_bond(book, entry: Dictionary, lines: PackedStringArray) -> v
 	if hero.get("reserve_status"):
 		lines.append("%s returns with %s. Rest to recover." % [entry.label, hero.reserve_status])
 	var caption := "Add %s to party" % entry.label
+	var replaced := ""
+	lines.append("Changing the party here also tracks this quest.")
 	if hero.get("swap"):
 		if hero.swap.get("blocked"):
 			lines.append("[color=#f3ce87]%s[/color]" % hero.swap.blocked)
 			return
 		var slot := int(hero.swap.slot)
 		var outgoing: Dictionary = book.state.party[slot]
+		replaced = outgoing.hero_id
 		caption = "Replace %s with %s" % [outgoing.name, entry.label]
 		if slot == int(book.state.leader):
 			lines.append("%s will take the lead." % entry.label)
 		var quest := current_bond(book.state.get("quests", []), outgoing.hero_id)
 		if quest and not quest.get("offer"):
 			lines.append("This pauses %s. Your progress is saved." % quest.name)
-	book._alternate("swap:" + entry.companion, caption)
+	book._alternate("resume-bond:" + entry.id + ":" + replaced, caption)
 
 
 static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
