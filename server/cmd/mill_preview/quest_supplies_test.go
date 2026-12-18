@@ -257,6 +257,33 @@ func TestCompanionSharedField(t *testing.T) {
 	}
 }
 
+func TestCompanionMarketAlternatives(t *testing.T) {
+	f := fresh(t)
+	f.Studies = map[string]heroStudy{}
+	f.warp(f.place("market").point)
+	for _, q := range f.memories {
+		if len(q.Salvage) == 0 || f.hasProfession(f.economy.Nodes[q.To].Profession) {
+			continue
+		}
+		price, stocked := f.ask(f.economy.Exchange.Markets["market"], q.Item)
+		f.questItem("accepted:"+q.ID, 1)
+		f.setCount(q.Item, 0)
+		for remaining := q.Goal; remaining > 0; remaining-- {
+			f.Marks["delivery:"+q.ID] = q.Goal - remaining
+			f.Gold = max(0, remaining*price-1)
+			if got := f.questDirections(q); got.To != q.SearchArea || got.Objective != q.SearchTask {
+				t.Fatalf("%s needs %d at %d gold, missing hunt: %s", q.ID, remaining, f.Gold, got.Objective)
+			}
+			if stocked {
+				f.Gold++
+				if got := f.questDirections(q); got.To != "market" {
+					t.Fatalf("%s needs %d at %d gold, missing shop: %s", q.ID, remaining, f.Gold, got.Objective)
+				}
+			}
+		}
+	}
+}
+
 func TestCompanionSupplyJournal(t *testing.T) {
 	f := fresh(t)
 	f.Studies = map[string]heroStudy{}
@@ -289,12 +316,29 @@ func TestCompanionSupplyJournal(t *testing.T) {
 		t.Fatal("missing free sage route or shop alternative")
 	}
 	f.warp(f.place("market").point)
+	price, stocked := f.ask(f.economy.Exchange.Markets["market"], "sage")
+	if !stocked || price < 1 {
+		t.Fatal("missing sage price")
+	}
+	for _, gold := range []int{0, 2*price - 1} {
+		f.Gold = gold
+		var poor fieldFrame
+		f.questRows(&poor)
+		if !slices.ContainsFunc(poor.Quests, func(row journalEntry) bool {
+			return row.ID == id && row.Action == "use:barley_ford" && strings.Contains(row.Objective, "Moss Jellies") && row.Supply == "" && strings.Contains(row.Description, f.place("market").Name)
+		}) {
+			t.Fatalf("lost free sage route at market with %d gold", gold)
+		}
+	}
+	f.Gold = 2 * price
 	check("use:market", false)
-	f.Gold = 100
-	f.commerce("buy:sage")
-	f.commerce("buy:sage")
 	book := f.openBook()
 	q := book[len(book)-1]
+	f.commerce("buy:sage")
+	if f.Gold != price || f.questDirections(q).To != "market" {
+		t.Fatal("lost the last affordable sage purchase")
+	}
+	f.commerce("buy:sage")
 	var frame fieldFrame
 	f.questRows(&frame)
 	found := false

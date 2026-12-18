@@ -150,7 +150,7 @@ func (f *fieldSession) supplyDirections(q questDef) questDef {
 	}
 	purchase := fmt.Sprintf("Buy %s ×%d at %s for %d gold", f.material(q.Item).Name, need, shop.Name, price*need)
 	if len(q.Salvage) > 0 {
-		if !f.near(shop) || f.hostStatus(q) != "active" || f.salvageLoot(q) != nil {
+		if f.Gold < price*need || !f.near(shop) || f.hostStatus(q) != "active" || f.salvageLoot(q) != nil {
 			q.Description += fmt.Sprintf(" You can also gather with %s or buy from %s for %d gold each.", node.Profession, shop.Name, price)
 			return q
 		}

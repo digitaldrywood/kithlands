@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · When the purse runs short
+
+At Bram’s counter, Alden has one of three sage and no gold. The [field tracker](proofs/expedition-sage-AHbc2qRm/step1.webp) and [pinned journal](proofs/expedition-sage-AHbc2qRm/step3.webp) both direct him to Moss Jellies at Barley ford. The merchant remains available. For companion supplies with a hunting alternative, the shop takes priority nearby only when the player can afford the remaining quantity. Existing drops still take precedence.
+
+TestCompanionSupplyJournal reproduced the zero-gold failure before the fix and now passes through purchases, inspection, reload and hand-in. TestCompanionMarketAlternatives checks each remaining quantity for untrained companions’ recoverable supplies, including the exact price when stocked. Supply, salvage and commission tests passed. Inspected the 1087×843 headless Chrome run with an isolated save.
+
 ## December 17 · Companion skills
 
 The [field tip](proofs/expedition-onboard-CwrSSmI1/start.webp) explains what Auto does. Press T for [party orders](proofs/expedition-onboard-CwrSSmI1/step2.webp). A healer on [Manual](proofs/expedition-onboard-CwrSSmI1/step4.webp) still gives basic heals. Select the healer and choose Enable Auto to let them use class skills while you keep leading.

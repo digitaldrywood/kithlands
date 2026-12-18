@@ -183,6 +183,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Connect the [active roster to the current Bond quest](EXPEDITION_PROGRESS.md#december-17--from-a-homeland-to-a-personal-quest), preserve the story and task for all 18 offers and link earlier chapters during a party swap.
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
+- [x] [Keep the free quest route visible](EXPEDITION_PROGRESS.md#december-17--when-the-purse-runs-short) when a companion’s remaining supplies cost more than the party has.
 - [x] [Explain Manual and Auto](EXPEDITION_PROGRESS.md#december-17--companion-skills) and verify the player can automate one companion independently.
 - [x] [Keep automatic orders through recruitment](EXPEDITION_PROGRESS.md#december-17--auto-orders-after-recruitment), reserve swaps and class changes while honoring saved manual and custom orders.
 - [x] Compare [defensive skill timing across all nine homeland hunts](EXPEDITION_PROGRESS.md#december-17--countering-homeland-rares) with matched level-five and level-six parties.
