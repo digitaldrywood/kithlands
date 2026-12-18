@@ -36,7 +36,7 @@ func (f *fieldSession) walkLeader(dt float64) {
 	next := a
 	speed := f.moveSpeed(f.Leader)
 	if f.direction != (point{}) {
-		next = f.travelMesh().slide(a, f.direction.mul(dt*speed))
+		next = f.walkPastHost(a, f.travelMesh().slide(a, f.direction.mul(dt*speed)))
 	} else if len(f.path) > 0 {
 		next = a.toward(f.path[0], speed*dt)
 		if next == f.path[0] {

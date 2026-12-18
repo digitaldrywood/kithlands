@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Room to talk
+
+The bakery campaign previously stopped on Kit’s coordinates. Clicking the ground at a host’s feet now uses the same approach as talking. Walking toward a host leaves room to move around them. Old saves can still move out. TestDetourHostMovement reproduced both failures before the fix. It and TestDetourHostApproach passed for all nine hosts, along with 18 campaign routes and 38 founder runs.
+
+In isolated headless Chrome, clicking Kit from five metres away prompted Alden to move closer. Walking back with W showed [Talk to Kit](proofs/expedition-quay-D8yMZLBW/kit6.webp). Clicking his torso then opened [the turn-in](proofs/expedition-quay-D8yMZLBW/kit8.webp). The two Weirguard rewards showed identical stat gains.
+
 ## December 17 · Returning to Kit
 
 Completed starter errands resolve their reward by its original item ID on each visit. Kit’s [receipt](proofs/expedition-errand-eYuw0cWD/receipt.webp) opened [the awarded gauntlets](proofs/expedition-errand-eYuw0cWD/inspect.webp) in the equipment panel. After a separate Equip click, returning to Kit showed [Worn by Alden](proofs/expedition-errand-eYuw0cWD/worn.webp). If the item has left inventory, the receipt retains its history without opening a same-name substitute.

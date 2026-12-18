@@ -758,6 +758,39 @@ func TestDetourRootSprings(t *testing.T) {
 	}
 }
 
+func TestDetourHostMovement(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			host := f.place(stopID(d.ID, 0))
+			start := host.add(point{1.6, 1.6})
+			for _, mode := range []string{"ground", "keyboard"} {
+				f.warp(start)
+				if mode == "ground" {
+					f.path = f.groundRoute(host.point)
+				} else {
+					f.direction = host.sub(start).mul(1 / host.dist(start))
+				}
+				for range 30 {
+					f.walkLeader(.05)
+				}
+				if !f.near(host) || f.anchor().dist(host.point) < 1.19 || f.conversation() != nil {
+					t.Errorf("%s approach ended at %v for host at %v", mode, f.anchor(), host.point)
+				}
+			}
+			f.warp(host.point)
+			f.direction = start.sub(host.point).mul(1 / host.dist(start))
+			for range 6 {
+				f.walkLeader(.05)
+			}
+			if f.anchor().dist(host.point) < 1 {
+				t.Fatal("could not leave a previously overlapping position")
+			}
+		})
+	}
+}
+
 func TestDetourHostApproach(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

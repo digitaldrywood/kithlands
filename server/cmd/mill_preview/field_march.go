@@ -14,7 +14,39 @@ func (f *fieldSession) resumeMarch() {
 	}
 }
 
+const hostRadius = 1.2
+
+func (f *fieldSession) errandHost() fieldSite {
+	if id := f.errandID(); id != "" {
+		return f.place(stopID(id, 0))
+	}
+	return fieldSite{}
+}
+
+func (f *fieldSession) walkPastHost(start, next point) point {
+	host := f.errandHost()
+	if host.ID == "" {
+		return next
+	}
+	distance := next.dist(host.point)
+	radius := min(hostRadius, start.dist(host.point))
+	if distance >= radius {
+		return next
+	}
+	if distance < .001 {
+		return start
+	}
+	edge := host.add(next.sub(host.point).mul(radius / distance))
+	if edge.dist(start) < .0001 || !f.travelMesh().clear(start, edge) {
+		return start
+	}
+	return edge
+}
+
 func (f *fieldSession) groundRoute(destination point) []point {
+	if host := f.errandHost(); host.ID != "" && destination.dist(host.point) < hostRadius {
+		return f.siteRoute(host)
+	}
 	if id := f.soloID(); id != "" {
 		guide := f.place(fellowID(id, 0))
 		if guide.ID != "" && destination.dist(guide.point) < .8 {
