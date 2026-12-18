@@ -2,6 +2,23 @@ package main
 
 import "testing"
 
+func TestScoutRange(t *testing.T) {
+	f := fresh(t)
+	f.Foes = f.Foes[:1]
+	e := &f.Foes[0]
+	e.point = f.anchor()
+	e.X += scoutRange + 1
+	f.selectTarget("next")
+	if f.Progress.Message != "No enemies within 14 m • Move closer to select one" || f.Target != "" || f.engaging != "" {
+		t.Fatal("missing range cue", f.Progress.Message, f.Target)
+	}
+	e.X -= 2
+	f.selectTarget("next")
+	if f.Progress.Message != "" || f.Scouting != e.ID || f.Target != e.ID || f.engaging != "" || e.Chasing {
+		t.Fatal("scouting should select without pulling")
+	}
+}
+
 func TestFocusDuringBattle(t *testing.T) {
 	for _, action := range []string{"switch", "death", "cycle", "pursue", "peace", "active"} {
 		t.Run(action, func(t *testing.T) {

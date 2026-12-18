@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · From hunt to puzzle
+
+Tab now explains the [14 m limit](proofs/expedition-hunt-fSBecA/range.webp) when no target is available. Brin follows crumbs to a chain trolley and Kest gathers down to line the basket. Completing a first trial supplies the next live hunt or patrol wait when tracking is enabled. The HUD omits a duplicate if the tracker already shows it. TestScoutRange, TestFocusDuringBattle, TestTrialSolutions, TestStarterInspection, TestEarlyStoryPatrol, make validate-data and make balance-sim passed. Inspected headless Chrome at Elin and from a separate save on the bridge. Tab selected the bat, Enter pursued it, the [kill](proofs/expedition-hunt-fSBecA/kill.webp) revealed the cut rope and clicking the corpse opened [manual loot](proofs/expedition-hunt-fSBecA/loot.webp). Loot all gave [six gold and a Stonecut edge](proofs/expedition-hunt-fSBecA/receipt.webp) while keeping the clue visible. Native and touch checks remain open.
+
 ## December 18 · First hunt confirmation
 
 Elin’s [offer](proofs/expedition-first-CJSMxR/step2.webp) and [acceptance](proofs/expedition-first-CJSMxR/step3.webp) now both name the Sluice Bat. The journal retains the story text. The confirmation uses the patrol return timer when needed and only names the quest if objectives are hidden or a guide is active. Verified TestStarterInspection, TestEarlyStoryPatrol, TestVeteranOpeningReward, TestJournalOpening and TestOpeningPriority. Inspected the keyboard flow in headless Chrome with a fresh Alden save. Native and tablet views remain unchecked.

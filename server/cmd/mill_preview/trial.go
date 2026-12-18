@@ -276,4 +276,7 @@ func (f *fieldSession) trialAction(action string) {
 		f.questItem("trial:"+d.stepID(i), 1)
 		f.Progress.Message = fmt.Sprintf("%s • +%d mastery • %s", q.Title, v.Award, f.Progress.Message)
 	}
+	if !f.HideObjective && f.earlyStoryPatrol(d, i+1) {
+		f.Progress.Message += "  •  " + f.currentStoryCard().Objective
+	}
 }

@@ -108,6 +108,9 @@ func TestTrialSolutions(t *testing.T) {
 				if v.Trial != nil || f.Chapters[s.ID] != after+1 || f.Masteries[s.ID].XP != before+d.Mastery || f.Marks["trial:"+site] != 1 {
 					t.Fatalf("trial not credited %+v, xp %d", v.Trial, f.Masteries[s.ID].XP)
 				}
+				if after == 2 && !strings.HasSuffix(v.Message, "  •  "+v.Story.Objective) {
+					t.Fatal("missing next hunt", v.Message, v.Story.Objective)
+				}
 				// Replaying a finished trial still advances the chapter without farming XP.
 				f.Chapters[s.ID] = after
 				v = pulse(f, fieldCommand{Action: "use:" + site})

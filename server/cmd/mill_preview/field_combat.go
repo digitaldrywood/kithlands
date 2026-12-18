@@ -12,6 +12,7 @@ import (
 const (
 	patrolAssistRange = 8
 	engageRange       = 26
+	scoutRange        = 14.0
 )
 
 func (f *fieldSession) patrolAssistIDs(i int) []string {
@@ -46,6 +47,8 @@ func (f *fieldSession) foe(id string) *foeState {
 	return nil
 }
 
+var scoutRangeNotice = fmt.Sprintf("No enemies within %.0f m • Move closer to select one", scoutRange)
+
 func (f *fieldSession) selectTarget(id string) {
 	switch id {
 	case "":
@@ -55,7 +58,7 @@ func (f *fieldSession) selectTarget(id string) {
 		f.Target = ""
 	case "next":
 		inBattle := f.inBattle()
-		radius := 14.0
+		radius := scoutRange
 		if inBattle {
 			radius = engageRange
 		}
@@ -71,12 +74,17 @@ func (f *fieldSession) selectTarget(id string) {
 			index := slices.Index(choices, f.foe(f.Target))
 			f.Target = choices[(index+1)%len(choices)].ID
 			f.Scouting = f.Target
+		} else if !inBattle && f.Target == "" {
+			f.Progress.Message = scoutRangeNotice
 		}
 	default:
 		if e := f.foe(id); e != nil && e.dist(f.anchor()) <= engageRange {
 			f.Scouting = ""
 			f.Target = e.ID
 		}
+	}
+	if f.Target != "" && f.Progress.Message == scoutRangeNotice {
+		f.Progress.Message = ""
 	}
 }
 
