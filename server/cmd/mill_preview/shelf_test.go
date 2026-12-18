@@ -127,6 +127,59 @@ func TestShelfMatchesDisplayedHero(t *testing.T) {
 	check(heroStyle{Look: "010000", Hat: "wings"})
 }
 
+func TestShelfSuggestedQuest(t *testing.T) {
+	f := fresh(t)
+	f.addCompanion("rook")
+	f.awardXP(f.rules.Levels[3])
+	v := f.frame(false)
+	title, task := f.resumeNote()
+	if v.Guidance != "smith" || title != "A sharper edge" || task != "Speak to Miner Linn" {
+		t.Fatal(v.Level, v.Guidance, title, task)
+	}
+	f.Pinned = "letter"
+	f.HideObjective = true
+	title, task = f.resumeNote()
+	if title != "A bell beneath the river" || task != "Speak to Warden Elin" {
+		t.Fatal(title, task)
+	}
+}
+
+func TestAdventureGuidance(t *testing.T) {
+	v := fieldFrame{Level: 4}
+	check := func(want string) {
+		t.Helper()
+		if got := v.guidance(); got != want {
+			t.Fatalf("guided to %q, want %q", got, want)
+		}
+	}
+	v.Quests = []journalEntry{
+		{ID: "done", Done: true, Ready: true},
+		{ID: "side", Level: 4, Offer: true},
+		{ID: "campaign", Level: 3, Offer: true, Recommended: true},
+	}
+	check("campaign")
+	v.Frontier = rescueView{Available: true, Done: true, NextExpedition: true}
+	check("@frontier")
+	v.Quests = append(v.Quests, journalEntry{ID: "started", Level: 4})
+	check("started")
+	v.Quests = append(v.Quests, journalEntry{ID: "turn", Ready: true, Action: "quest:claim"})
+	check("turn")
+	v.Pinned = "side"
+	check("side")
+	v.Story.ID = "rook"
+	check("@story")
+	v.Pinned = "detour_rook"
+	v.Quests = append(v.Quests, journalEntry{ID: v.Pinned})
+	check(v.Pinned)
+	v.TownWork = &projectView{Route: &workBearing{}}
+	check("@work")
+	v.Pinned = "rare_rook"
+	v.Quests = append(v.Quests, journalEntry{ID: v.Pinned})
+	check(v.Pinned)
+	v.Frontier.Active = true
+	check("@frontier")
+}
+
 func TestShelfReadyQuest(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:letter", 1)

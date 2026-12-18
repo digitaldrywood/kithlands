@@ -242,6 +242,18 @@ static func tracked(info: Dictionary) -> Dictionary:
 	var id: String = info.get("pinned", "")
 	if info.get("hide_objective"):
 		return {}
+	var route: String = info.get("guidance", "")
+	match route:
+		"@frontier":
+			return info.frontier
+		"@work":
+			return info.town_work.route
+		"@story":
+			return info.story
+	if route:
+		for quest in info.get("quests", []):
+			if quest.id == route:
+				return quest
 	var frontier = info.get("frontier")
 	if frontier and frontier.active:
 		return frontier
@@ -683,7 +695,7 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 		status = "Pinned"
 		tint = book.GOLD if tracked_now else book.MUTED
 	elif tracked_now:
-		status = "Tracking"
+		status = "Suggested" if entry.get("offer") else "Tracking"
 		tint = book.GOLD
 	elif entry.get("offer"):
 		status = "Offer"
@@ -716,7 +728,7 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 	if e.id == book.state.get("pinned", ""):
 		state = "Pinned" if book.route_id == e.id else "Pin paused"
 	elif book.route_id == e.id:
-		state = "Tracking"
+		state = "Suggested" if e.get("offer") else "Tracking"
 	var details := PackedStringArray([state])
 	if e.get("offer"):
 		if state != "Offer":

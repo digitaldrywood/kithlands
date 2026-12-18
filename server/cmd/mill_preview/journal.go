@@ -147,6 +147,99 @@ func (f *fieldSession) journalView() fieldJournal {
 	return view
 }
 
+func (q journalEntry) guidanceRank(level int) int {
+	switch {
+	case q.Local:
+		return 0
+	case q.Ready && strings.HasPrefix(q.Action, "quest:"):
+		return 1
+	case q.Ready:
+		return 2
+	}
+	rank := 3
+	switch {
+	case q.Level > level+2:
+		rank = 7
+	case q.Level > 0 && q.Level < level-2:
+		rank = 5
+	}
+	if q.Offer {
+		rank++
+	}
+	return rank
+}
+
+func (q journalEntry) before(other journalEntry, level int) bool {
+	a, b := q.guidanceRank(level), other.guidanceRank(level)
+	if a != b || a < 3 {
+		return a < b
+	}
+	if q.Recommended != other.Recommended {
+		return q.Recommended
+	}
+	left, right := q.Level-level, other.Level-level
+	if q.Level == 0 {
+		left = 0
+	}
+	if other.Level == 0 {
+		right = 0
+	}
+	if max(left, -left) != max(right, -right) {
+		return max(left, -left) < max(right, -right)
+	}
+	if left != right {
+		return left < right
+	}
+	return strings.HasPrefix(q.Action, "quest:") && !strings.HasPrefix(other.Action, "quest:")
+}
+
+func (v *fieldFrame) guidance() string {
+	if v.Frontier.Active {
+		return "@frontier"
+	}
+	if v.Story.ID != "" {
+		if strings.HasPrefix(v.Pinned, "rare_") {
+			for _, q := range v.Quests {
+				if q.ID == v.Pinned {
+					return q.ID
+				}
+			}
+		}
+		if v.TownWork != nil && v.TownWork.Route != nil {
+			return "@work"
+		}
+		if strings.HasPrefix(v.Pinned, "detour_") || strings.HasPrefix(v.Pinned, "aid_") {
+			for _, q := range v.Quests {
+				if q.ID == v.Pinned && !q.Done {
+					return q.ID
+				}
+			}
+		}
+		return "@story"
+	}
+	var pick *journalEntry
+	for i := range v.Quests {
+		q := &v.Quests[i]
+		if q.Done {
+			continue
+		}
+		if q.ID == v.Pinned {
+			return q.ID
+		}
+		if pick == nil || q.before(*pick, v.Level) {
+			pick = q
+		}
+	}
+	if v.Frontier.Available && (!v.Frontier.Done || v.Frontier.NextExpedition) &&
+		(v.Pinned == "confluence" || pick == nil || pick.Offer && !pick.Local && !pick.Ready) {
+		return "@frontier"
+	}
+	if pick == nil {
+		return ""
+	}
+	return pick.ID
+}
+
 func (f *fieldSession) restoreFirstSteps() {
 	if !f.FirstSteps {
 		return

@@ -274,6 +274,7 @@ type fieldFrame struct {
 	Difficulty     difficultyCard `json:"difficulty"`
 	Focus          *focusReadout  `json:"focus,omitempty"`
 	fieldJournal
+	Guidance      string             `json:"guidance,omitempty"`
 	Customization []appearanceOption `json:"customization,omitempty"`
 	Headwear      []headwearOption   `json:"headwear,omitempty"`
 	Creating      bool               `json:"creating"`

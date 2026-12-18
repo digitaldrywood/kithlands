@@ -1,12 +1,20 @@
 # Expedition production ledger
 
+## December 17 · The next quest after a reload
+
+The save menu previously showed the first unfinished quest in the data file. At level four the adventure card suggested Warden Elin while the HUD sent Alden to Miner Linn. The server now picks the objective for both views. It accounts for pinned work, active stories, guide quests, rare hunts, town projects, turn-ins, level, campaign recommendations and expeditions. Hiding the HUD still leaves a useful reminder on the save card.
+
+In isolated Chrome, [the journal](proofs/expedition-guidance-9kuwJb9G/menu1.webp) marked A sharper edge as Suggested and [the adventure card](proofs/expedition-guidance-9kuwJb9G/menu2.webp) named Miner Linn. I [pinned The Last Blue Hive](proofs/expedition-guidance-9kuwJb9G/pinned5.webp) and [checked the new card](proofs/expedition-guidance-9kuwJb9G/pinned6.webp). The first test harness waited for a gameplay frame while the menu was paused. A second run watched the menu response instead. After restarting from the saved copy, [the pin](proofs/expedition-guidance-9kuwJb9G/reopened1.webp) and [full ferry objective](proofs/expedition-guidance-9kuwJb9G/reopened3.webp) survived. Continue kept the quest unaccepted.
+
+Godot headless field_journal_test.gd and the targeted shelf, guidance, independent company, guide, town, frontier, homeland hunt and campaign tests passed. Native menu inspection is outstanding.
+
 ## December 17 · Class changes at camp
 
 Open Roster with R and select Classes on an active hero. If a change would add or remove a party member, the [class list](proofs/expedition-class-IJTyFl59/party1.webp) now flags it for review. The [preview](proofs/expedition-class-IJTyFl59/party2.webp) shows each role, the new leader, open slots and moves to reserve. Cancel or Escape [returns to the choices](proofs/expedition-class-IJTyFl59/party3.webp) without changing the party. The preview and the actual change use the same server rule.
 
 In an isolated 1087×843 headless browser session, Rook led Alden and Mira with Brin in reserve. Switching Alden to Pine Hunter showed Brin taking point and Rook going to reserve. Escape sent no order. Confirming on a second attempt sent one order and produced the [expected party](proofs/expedition-class-IJTyFl59/party5.webp). The two-hero case with no replacement also left the tank slot open as shown.
 
-TestClassPreview covers four lineups, including preserving an existing leader and adding a reserve without displacing anyone. Field class, roster, career and Recall checks passed, as did Godot headless field_class_picker_test.gd. Native and portrait touch inspection remain open.
+TestClassPreview covers four lineups, including preserving an existing leader and adding a reserve without displacing anyone. Field class, roster, career and Recall checks passed, as did Godot headless field_class_picker_test.gd. In a 720×1280 headless browser with touch emulation, Manage party opened the roster. I [reviewed the change](proofs/expedition-guidance-9kuwJb9G/touch4.webp), canceled, then [confirmed it](proofs/expedition-guidance-9kuwJb9G/touch6.webp). Only the confirmation sent a class order. Native and physical tablet inspection remain open.
 
 ## December 17 · Recall across a handoff
 

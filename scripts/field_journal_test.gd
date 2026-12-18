@@ -257,6 +257,22 @@ func _check_offers() -> void:
 	assert(rows == [ready, easy, hard] and info.quests == [ready, hard, easy])
 	var book := {"state": info, "route_id": "easy", "journal_sites": {}}
 	assert(Journal.heading(book, hard, "") == "Offer")
+	info.erase("pinned")
+	assert(Journal.heading(book, easy, "").begins_with("Suggested"))
+	info.guidance = "hard"
+	assert(is_same(Journal.tracked(info), hard))
+	info.hide_objective = true
+	assert(Journal.tracked(info).is_empty())
+	info.hide_objective = false
+	info.frontier = {"available": true}
+	info.guidance = "@frontier"
+	assert(is_same(Journal.tracked(info), info.frontier))
+	info.story = {"id": "rook"}
+	info.guidance = "@story"
+	assert(is_same(Journal.tracked(info), info.story))
+	info.town_work = {"route": {"name": "Hall"}}
+	info.guidance = "@work"
+	assert(is_same(Journal.tracked(info), info.town_work.route))
 
 
 func _check_story_notes() -> void:

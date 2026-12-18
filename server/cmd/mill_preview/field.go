@@ -885,6 +885,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame.fieldJournal = f.journalView()
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)
+	frame.Guidance = frame.guidance()
 	return frame
 }
 

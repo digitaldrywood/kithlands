@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"time"
 )
 
@@ -144,21 +143,16 @@ func (s *shelf) duplicate(current *fieldSession, raw string) error {
 // describes its actual progress. Reading a shelf never advances the clock.
 func (f *fieldSession) resumeNote() (string, string) {
 	v := f.frame(false)
-	for _, q := range v.Quests {
-		if !q.Done && q.ID == v.Pinned && (v.Story.ID == "" || q.ID == f.guideOffer() || strings.HasPrefix(q.ID, "detour_")) {
-			return q.resumeNote()
-		}
-	}
-	if v.Story.ID != "" {
+	switch v.Guidance {
+	case "@frontier":
+		return v.Frontier.Name, v.Frontier.Objective
+	case "@work":
+		return v.TownWork.Route.Name, v.TownWork.Route.Objective
+	case "@story":
 		return v.Story.Name, v.Story.Objective
 	}
 	for _, q := range v.Quests {
-		if !q.Done && (q.Local || q.Ready) {
-			return q.resumeNote()
-		}
-	}
-	for _, q := range v.Quests {
-		if !q.Done {
+		if q.ID == v.Guidance {
 			return q.resumeNote()
 		}
 	}
