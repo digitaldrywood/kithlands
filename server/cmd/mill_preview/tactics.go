@@ -407,11 +407,61 @@ func (f *fieldSession) triage(i int) int {
 	return f.visiblePatient(i, critical)
 }
 
-func (f *fieldSession) mendPatient(i int, automatic bool) int {
+func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, int) bool) int {
+	target, deadline := -1, 0.0
+	for k := range f.Foes {
+		e := &f.Foes[k]
+		if !liveBlast(e) || e.Returning || target >= 0 && e.Remaining >= deadline {
+			continue
+		}
+		power := f.announcedPower(e)
+		for j := range f.Progress.Size {
+			if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) || !f.aidVisible(i, j) {
+				continue
+			}
+			guarded := f.guarded(j) && f.shieldCoversImpact(e)
+			damage := f.incomingDamage(e, j, power, true, guarded)
+			if damage >= f.Progress.HP[j] && canSave(e, j, damage) {
+				target, deadline = j, e.Remaining
+				break
+			}
+		}
+	}
+	return target
+}
+
+func (f *fieldSession) healthAfterMend(i, j, amount int) int {
+	after := f.Progress
+	f.aid(&after, i, j, f.healingAmount(i, j, amount))
+	return after.HP[j]
+}
+
+func (f *fieldSession) mendRescue(i, level, threshold int) int {
+	return f.rescuePatient(i, func(e *foeState, j, damage int) bool {
+		hp, maxHP := f.Progress.HP[j], f.member(f.Progress, j).MaxHP
+		if hp >= maxHP || hp*100 > threshold*maxHP {
+			return false
+		}
+		if f.Cooldowns["intercede:"+f.Lineup[j]] >= e.Remaining+combatStep {
+			damage = f.intercedeDamage(damage)
+			if damage < hp {
+				return false
+			}
+		} else if level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && f.rules.Apprentice["oath"].Seconds >= e.Remaining+combatStep {
+			damage = f.intercedeDamage(damage)
+		}
+		return damage < f.healthAfterMend(i, j, f.singleMend(i, level, j))
+	})
+}
+
+func (f *fieldSession) mendPatient(i, level int, automatic bool) int {
 	if automatic && i != f.Leader {
 		_, plan := f.plan(i)
 		for _, move := range plan.Moves {
 			if move.Skill == "mend" && move.Trigger == "injury" {
+				if j := f.mendRescue(i, level, move.Threshold); j >= 0 {
+					return j
+				}
 				if j := f.patientBelow(i, plan.Critical, move.Threshold); j >= 0 {
 					return j
 				}

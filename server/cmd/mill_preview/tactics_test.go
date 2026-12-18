@@ -124,6 +124,53 @@ func TestSentinelCoversAlly(t *testing.T) {
 	}
 }
 
+func TestTacticsMendRescue(t *testing.T) {
+	for _, mode := range []string{"lethal", "safe", "miss", "manual", "too strong", "threshold"} {
+		t.Run(mode, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.assignPlan(healer, 2)
+			f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+			f.warp(point{})
+			f.Members[striker] = point{X: 4}
+			e := &f.Foes[0]
+			e.point, e.Chasing, e.Level = point{X: 3}, true, 2
+			f.markCast(e, "Strike", 1, 1, f.Members[striker])
+			hit := f.incomingDamage(e, striker, f.announcedPower(e), true, false)
+			f.Progress.HP[tank], f.Progress.HP[striker] = 2, hit
+			switch mode {
+			case "safe":
+				f.Progress.HP[striker]++
+			case "miss":
+				f.Members[striker].X += 3
+			case "too strong":
+				e.Level = 50
+			case "threshold":
+				f.Progress.HP[striker] = f.member(f.Progress, striker).MaxHP - 1
+				e.Level = 13
+			}
+			before := f.Progress.HP
+			if mode == "manual" {
+				f.castMendFor(1, false, f.Lineup[tank])
+			} else {
+				f.assist(.1, e)
+			}
+			if mode == "lethal" {
+				if f.Progress.HP[striker] <= hit || f.Progress.HP[tank] != before[tank] {
+					t.Fatal("healed the safe tank instead of the marked striker", before, f.Progress.HP)
+				}
+				healed := f.Progress.HP[striker]
+				f.world.Patrols[0].point = e.point
+				f.advanceFoe(0, e.Remaining)
+				if f.Progress.HP[striker] != healed-hit {
+					t.Fatal("expected to survive the incoming hit", f.Progress.HP)
+				}
+			} else if f.Progress.HP[tank] <= before[tank] || f.Progress.HP[striker] != before[striker] {
+				t.Fatal("unexpected change of patient", before, f.Progress.HP)
+			}
+		})
+	}
+}
+
 func TestTacticsMendThreshold(t *testing.T) {
 	for _, tc := range []struct {
 		mode      int

@@ -87,6 +87,37 @@ func TestOathkeeperDeadlines(t *testing.T) {
 	}
 }
 
+func TestOathkeeperRescue(t *testing.T) {
+	for _, automatic := range []bool{true, false} {
+		f, e := startProfileFight(t, mixedParty(t))
+		f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+		f.warp(point{})
+		e.point = point{X: 1}
+		f.world.Patrols[0].point = e.point
+		f.Members[striker] = point{X: 4}
+		f.Progress.HP[tank], f.Progress.HP[striker] = 1, 6
+		level := f.heroLevel(f.Lineup[healer])
+		amount := f.mendAmounts(healer, level, true, automatic)[striker]
+		hp := f.healthAfterMend(healer, striker, amount)
+		f.markCast(e, "Strike", 1, 1, f.Members[striker])
+		e.Level = 3
+		for f.incomingDamage(e, striker, f.announcedPower(e), true, false) < hp {
+			e.Level++
+			if e.Level > 50 {
+				t.Fatal("could not create a lethal impact")
+			}
+		}
+		f.castMend(level, automatic)
+		if f.Progress.HP[striker] != hp || (f.Cooldowns["intercede:brin"] > 0) != automatic {
+			t.Fatal("incorrect protection after group heal", automatic, hp, f.Progress.HP, f.Cooldowns)
+		}
+		f.advanceFoe(0, e.Remaining)
+		if (f.Progress.HP[striker] > 0) != automatic || f.Cooldowns["intercede:brin"] > 0 {
+			t.Fatal("expected Intercede to save the striker", automatic, f.Progress.HP, f.Cooldowns)
+		}
+	}
+}
+
 func TestOathkeeperAnticipation(t *testing.T) {
 	for _, counter := range []bool{false, true} {
 		f, e := startProfileFight(t, mixedParty(t))

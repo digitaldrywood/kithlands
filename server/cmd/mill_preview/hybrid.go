@@ -84,9 +84,18 @@ func (f *fieldSession) exposedAlly(i int, duration float64) int {
 
 func (f *fieldSession) intercede(i int, automatic bool) {
 	j := f.protectTarget(i)
-	if p, ok := f.activeProfile(i); automatic && ok && f.patientBelow(i, 100, p.Heal) < 0 {
-		if exposed := f.exposedAlly(i, 0); exposed >= 0 {
-			j = exposed
+	if automatic {
+		amounts := f.mendAmounts(i, f.heroLevel(f.Lineup[i]), true, true)
+		rescue := f.rescuePatient(i, func(e *foeState, j, damage int) bool {
+			hp := f.healthAfterMend(i, j, amounts[j])
+			return f.veilDuration(i) >= e.Remaining+combatStep && damage >= hp && f.intercedeDamage(damage) < hp
+		})
+		if rescue >= 0 {
+			j = rescue
+		} else if p, ok := f.activeProfile(i); ok && f.patientBelow(i, 100, p.Heal) < 0 {
+			if exposed := f.exposedAlly(i, 0); exposed >= 0 {
+				j = exposed
+			}
 		}
 	}
 	f.clearIntercede()

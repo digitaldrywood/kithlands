@@ -633,20 +633,25 @@ func (f *fieldSession) mendAmounts(i, level int, group, automatic bool) (amounts
 	return f.mendAmountsFor(i, level, group, automatic, "")
 }
 
+func (f *fieldSession) singleMend(i, level, target int) int {
+	amount := 10 + level
+	if level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).Trait == "spring" && f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
+		amount += f.rules.Apprentice["spring"].Amount
+	}
+	return amount
+}
+
 func (f *fieldSession) mendAmountsFor(i, level int, group, automatic bool, patient string) (amounts [enemyID]int) {
 	trait := f.hero(f.Lineup[i]).Trait
 	if !group {
-		target := f.mendPatient(i, automatic)
+		target := f.mendPatient(i, level, automatic)
 		if !automatic && patient != "" {
 			if n := slices.Index(f.Lineup[:f.Progress.Size], patient); n >= 0 && f.Progress.HP[n] > 0 && f.Progress.HP[n] < f.member(f.Progress, n).MaxHP && f.aidVisible(i, n) {
 				target = n
 			}
 		}
 		if target >= 0 {
-			amounts[target] = 10 + level
-			if level >= f.rules.ApprenticeLevel && trait == "spring" && f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
-				amounts[target] += f.rules.Apprentice[trait].Amount
-			}
+			amounts[target] = f.singleMend(i, level, target)
 		}
 		return
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Healing before impact
+
+In the level 3 Copper Loom replay, [Alden has 4 HP and Rook has 10](proofs/expedition-heal-SvlfFx/1.webp). Mira’s automatic Mend [raises Rook to 30](proofs/expedition-heal-SvlfFx/2.webp) before Diving strike [leaves him at 16](proofs/expedition-heal-SvlfFx/3.webp). The isolated Chrome fixture extends the warning to five seconds. Single-target healing respects the saved health threshold and visibility. Automatic Oathkeepers check whether the group heal alone would save a marked ally before assigning Intercede. TestTacticsMendRescue and TestOathkeeperRescue cover survivable hits, missed attacks, explicit manual healing, thresholds, damage beyond rescue and the difference between a group heal and a protected hit. Predictions use the current positions and one announced impact at a time.
+
 ## December 18 · Interrupting a lethal cast
 
 TestProfileInterruptCoverage reproduced an automatic tank spending Daze on a survivable hit before a lethal strike on the healer. Automatic interrupts now prioritize predicted knockdowns, then unguarded hits, then guarded hits, with the earliest impact breaking ties. Estimates use the announced phase, current positions and HP, armor, ward, talents, guard and Intercede expiry. Healing, movement and other intervening attacks can change the result. Manual targeting remains explicit. In an isolated Chrome replay with extended warnings, [Mira at 5 HP faces Diving strike](proofs/expedition-daze-Jdo8mT/1.webp). [After F3, Alden interrupts the bat](proofs/expedition-daze-Jdo8mT/2.webp) while Rockfall continues and the thief stays selected. The 75 targeted tests covering profiles, guardians, talents, hybrid skills and cast deadlines passed. TestInterruptIntercedeExpiry separately verified the lethal damage boundary and that predictions never consume protection. The balance simulation also passed.
