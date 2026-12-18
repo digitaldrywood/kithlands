@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Guide endings
+
+The reward dialogue previously hid the final action in each story. Both that moment and the lasting outcome now appear in the reward window, active turn-in description, completed journal and later conversations. In a headless Chrome save at the end of Save the tools, Bren’s [desktop reward window](proofs/expedition-endings-pgaULy32/tools2.webp) and [portrait layout](proofs/expedition-endings-pgaULy32/tools3.webp) show the youngest carving her initials. [Completing the quest](proofs/expedition-endings-pgaULy32/tools4.webp) paid 8 XP, 12 gold and three iron ore. [Talking again](proofs/expedition-endings-pgaULy32/tools5.webp) showed the ending and contract bonus. TestFellowshipRoutes checks both sentences across 18 paths, including reopened conversations and saved progress. The guide and fellowship tests passed.
+
 ## December 18 · Missed deliveries
 
 In Grain or Iron, missing a deadline used to cancel the player’s current order. Only the expired delivery is canceled now. In headless Chrome, a ground click with one second remaining kept Alden [walking after the sacks split](proofs/expedition-orders-6miXgtXL/walk4.webp). He [reached the selected spot](proofs/expedition-orders-6miXgtXL/walk5.webp) while the objective pointed back to the sewing table. TestGuideDeadlineKeepsPlayerOrders reproduced the lost walk and unrelated gathering order before the fix. It passed afterward alongside TestGuideDeadlines and TestFellowshipRoutes.

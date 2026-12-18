@@ -671,7 +671,17 @@ func TestFellowshipRoutes(t *testing.T) {
 				if !checkpoint || c.v.Fellow.Mode != "claim" {
 					c.fail("missing fellowship turn-in")
 				}
+				checkConclusion := func(text string) {
+					t.Helper()
+					if !strings.Contains(text, path.Stops[len(path.Stops)-1].Note) || !strings.Contains(text, path.Outcome) {
+						t.Fatalf("missing guide ending in %q", text)
+					}
+				}
 				checkPending := func() {
+					checkConclusion(c.v.Story.Description)
+					if c.v.Council != nil {
+						checkConclusion(c.v.Council.Clue)
+					}
 					t.Helper()
 					if c.v.Fellow == nil || c.v.Fellow.Mode != "claim" || c.v.Fellow.Result != "" || c.f.fellowGift(d.ID) != "" || c.f.count(path.Gift) != start || c.f.Gold != gold || c.f.Progress.XP != xp {
 						c.fail("lost turn-in or paid before confirmation")
@@ -726,6 +736,7 @@ func TestFellowshipRoutes(t *testing.T) {
 				visitGuide()
 				c.turn("reply:" + claim)
 				checkPaid := func() {
+					checkConclusion(offer(c.v).Description)
 					if c.v.Fellow == nil || c.v.Fellow.Result != path.Outcome || c.f.fellowGift(d.ID) != path.Gift || c.f.count(path.Gift) != start+quantity || c.f.Gold != gold+12 || c.f.Progress.XP != xp+rewardXP || c.f.Chapters[d.ID] != 0 {
 						c.fail("wrong fellowship outcome, payment or chapter")
 					}
@@ -753,6 +764,7 @@ func TestFellowshipRoutes(t *testing.T) {
 				if !c.v.Council.Solved || c.v.Council.Reward != want.summary() || !strings.Contains(c.v.Council.Response, card.Errand.Item) {
 					c.fail("missing permanent receipt or contract supply")
 				}
+				checkConclusion(c.v.Council.Response)
 				checkPaid()
 				delete(c.f.PaidQuests, key)
 				reload()

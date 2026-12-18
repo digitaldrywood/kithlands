@@ -174,7 +174,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 		if run.Pending && !run.Paused && !f.inBattle() {
 			item := f.material(path.Gift)
 			c.Quest = v.Title
-			c.Clue = path.Outcome
+			c.Clue = path.conclusion()
 			c.Question = "Collect your reward. Your guide will also send supplies on local contracts."
 			c.Errand = &errandDetails{Level: v.Level, Status: "ready", XP: f.questXP(v.Level, v.XP), Gold: v.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: run.quantity(v), Count: len(path.Stops), Goal: len(path.Stops)}
 			c.Errand.Training = f.questTraining(v.Level, v.XP)
@@ -191,7 +191,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 			c.Reward = paid.summary()
 		}
 		c.Question = path.Label
-		c.Response = path.Outcome + "\nLocal contract bonus · " + f.material(path.Gift).Name + " ×1"
+		c.Response = path.conclusion() + "\nLocal contract bonus · " + f.material(path.Gift).Name + " ×1"
 		return c
 	}
 	for i, p := range v.Paths {
@@ -299,6 +299,10 @@ func (f *fieldSession) switchFellow(action string) bool {
 	}
 	f.dirty = true
 	return true
+}
+
+func (path fellowPath) conclusion() string {
+	return path.Stops[len(path.Stops)-1].Note + " " + path.Outcome
 }
 
 func (path fellowPath) preview() string {
@@ -711,7 +715,7 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 			return
 		}
 		row.Done = true
-		row.Description = path.Label + " · " + path.Outcome + "\nLocal contract bonus · " + f.material(path.Gift).Name + " ×1"
+		row.Description = path.Label + " · " + path.conclusion() + "\nLocal contract bonus · " + f.material(path.Gift).Name + " ×1"
 	} else {
 		row.Offer = true
 		row.Local = true
@@ -810,6 +814,6 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	if r.Pending {
 		card.Ready = true
 		card.Cue = "Reward ready"
-		frame.Story.Description = path.Outcome
+		frame.Story.Description = path.conclusion()
 	}
 }
