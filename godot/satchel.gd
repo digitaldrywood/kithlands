@@ -1622,6 +1622,8 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	var suggestion := picker.suggested_class(e, state)
 	if suggestion:
 		lines.append("[color=#91dbef]Open %s slot   ·   Classes  ›  %s[/color]" % [suggestion.role, suggestion.title])
+	if e.get("reserve_status"):
+		lines.append("[color=#f3ce87]Returns with %s   ·   Rest to recover[/color]" % e.reserve_status)
 	if e.get("swap") and state.get("can_swap"):
 		var plan: Dictionary = e.swap
 		var current: Dictionary = state.party[int(plan.slot)]

@@ -254,6 +254,16 @@ func (f *fieldSession) changeClass(action string) {
 	if h.ClassID == path {
 		return
 	}
+	active := slices.Contains(f.Lineup[:f.Progress.Size], id)
+	if active {
+		if slices.Contains(f.Progress.HP[:f.Progress.Size], 0) {
+			f.Progress.Message = "Help up or rest before changing the party’s classes."
+			return
+		}
+		for i := range f.Progress.Size {
+			f.benchHero(i)
+		}
+	}
 	if f.ClassChoices == nil {
 		f.ClassChoices = map[string]string{}
 	}
@@ -263,7 +273,7 @@ func (f *fieldSession) changeClass(action string) {
 	h = f.hero(id)
 	f.Progress.Message = h.Name + " • " + h.Title
 	f.dirty = true
-	if !slices.Contains(f.Lineup[:f.Progress.Size], id) {
+	if !active {
 		f.stowArmor()
 		return
 	}
@@ -292,8 +302,7 @@ func (f *fieldSession) changeClass(action string) {
 			f.defaultAuto(i)
 		}
 		f.Members[i] = anchor
-		f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
-		f.Mana[i] = 100
+		f.joinHero(i)
 	}
 }
 

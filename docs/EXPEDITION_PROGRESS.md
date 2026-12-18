@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Reserve health and mana
+
+TestReserveVitals reproduced a 3 HP, 7.5 MP hero returning at 35 HP and 100 MP. The server now retains depleted resources by hero across saves, including when a class change reorders the party. A camp rest restores reserves too. Fallen members need help or rest before replacement or an active class change. In isolated Chrome [Bonds](proofs/expedition-reserve-pzFtbq/3.webp) and [Roster](proofs/expedition-reserve-pzFtbq/4.webp) report 9 HP and 18 MP for Brin. [After the swap](proofs/expedition-reserve-pzFtbq/5.webp) healing had begun at 27/75 HP, then [camp rest restored everyone](proofs/expedition-reserve-pzFtbq/6.webp). TestReserveVitals, TestReserveRest, targeted roster, class, recruitment and bond checks, make balance-sim, the Web export and headless journal and handoff tests passed.
+
 ## December 18 · Resuming a companion story
 
 A paused story now offers a direct party change wherever the server allows roster changes. The roster preview remains available. In an isolated Chrome save [Brin’s page names the departing leader and paused quest](proofs/expedition-bond-ciyLS9/3.webp). Swapping [keeps Names under stone selected and reveals the hunt](proofs/expedition-bond-ciyLS9/4.webp). The player [pinned Silver Saddle](proofs/expedition-bond-ciyLS9/5.webp) and [switched back to Water on credit](proofs/expedition-bond-ciyLS9/7.webp). The journal and handoff headless tests passed, alongside TestMemoryReserveHistory, TestMemoryResume, TestMemoryBranches, TestMemorySurvivesLatePledge and TestMemoryLegacyBranchPriority.

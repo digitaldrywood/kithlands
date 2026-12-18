@@ -463,6 +463,9 @@ func (f *fieldSession) interact() {
 			picked := f.Progress.Picked
 			f.rest(&f.Progress)
 			f.Progress.Picked = picked
+			if f.Home == nil {
+				clear(f.ReserveVitals)
+			}
 			f.Progress.Message = "Party restored."
 			for i := range f.Mana {
 				f.Mana[i] = 100

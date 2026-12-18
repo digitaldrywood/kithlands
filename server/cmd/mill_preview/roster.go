@@ -24,6 +24,7 @@ type swapPreview struct {
 }
 
 type fieldHero struct {
+	ReserveStatus string                 `json:"reserve_status,omitempty"`
 	OpenClass     string                 `json:"open_class,omitempty"`
 	Swap          *swapPreview           `json:"swap,omitempty"`
 	ClassPreviews map[string]classLineup `json:"class_previews,omitempty"`
@@ -71,7 +72,13 @@ type homeTeam struct {
 	Mana      [3]float64
 	Cooldowns map[string]float64
 }
+type reserveVitals struct {
+	HP   int
+	Mana float64
+}
+
 type fieldRoster struct {
+	ReserveVitals   map[string]reserveVitals           `json:"reserve_vitals,omitempty"`
 	CareerOrders    map[string]map[string]careerOrders `json:"career_orders,omitempty"`
 	Styles          map[string]heroStyle               `json:"styles,omitempty"`
 	FounderLook     string                             `json:"founder_look,omitempty"`
@@ -255,9 +262,8 @@ func (f *fieldSession) unlock(id string) {
 		f.defaultAuto(pos)
 	}
 	f.stowArmor()
-	f.Progress.HP[pos] = f.member(f.Progress, pos).MaxHP
+	f.joinHero(pos)
 	f.Members[pos] = p
-	f.Mana[pos] = 100
 }
 func (f *fieldSession) companionCasting() bool {
 	for _, cast := range f.Support {
@@ -305,6 +311,29 @@ func (f *fieldSession) previewSwap(hero fieldHero) *swapPreview {
 	return &swapPreview{Slot: slot, MaxHP: member.MaxHP, Power: power + member.WeaponPower, Armor: armor + member.ArmorAbsorb, Worn: len(kit.worn), Orders: orders}
 }
 
+func (f *fieldSession) benchHero(slot int) {
+	id := f.Lineup[slot]
+	hp, mana := f.Progress.HP[slot], f.Mana[slot]
+	if hp >= f.member(f.Progress, slot).MaxHP && mana >= 100 {
+		delete(f.ReserveVitals, id)
+		return
+	}
+	if f.ReserveVitals == nil {
+		f.ReserveVitals = make(map[string]reserveVitals)
+	}
+	f.ReserveVitals[id] = reserveVitals{hp, mana}
+}
+
+func (f *fieldSession) joinHero(slot int) {
+	id := f.Lineup[slot]
+	maxHP := f.member(f.Progress, slot).MaxHP
+	f.Progress.HP[slot], f.Mana[slot] = maxHP, 100
+	if v, ok := f.ReserveVitals[id]; ok {
+		f.Progress.HP[slot], f.Mana[slot] = min(v.HP, maxHP), v.Mana
+		delete(f.ReserveVitals, id)
+	}
+}
+
 func (f *fieldSession) swap(id string) {
 	if !f.canSwap() {
 		f.Progress.Message = "Return to camp to change the company."
@@ -323,15 +352,19 @@ func (f *fieldSession) swap(id string) {
 		f.addCompanion(id)
 		return
 	}
+	if f.Progress.HP[i] == 0 {
+		f.Progress.Message = "Help up or rest before replacing a fallen hero."
+		return
+	}
 	automatic := f.allAutomatic()
+	f.benchHero(i)
 	f.Lineup[i] = id
 	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
 	if automatic {
 		f.defaultAuto(i)
 	}
 	f.stowArmor()
-	f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
-	f.Mana[i] = 100
+	f.joinHero(i)
 	f.Progress.Message = h.Name + " • " + h.Title
 	f.dirty = true
 }
@@ -496,6 +529,13 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].Available = f.unlocked(h.ID)
 		if v.CanSwap && v.Roster[i].Available && !v.Roster[i].Active {
 			v.Roster[i].Swap = f.previewSwap(v.Roster[i])
+			if vitals, ok := f.ReserveVitals[h.ID]; ok {
+				hp := vitals.HP
+				if plan := v.Roster[i].Swap; plan != nil {
+					hp = min(hp, plan.MaxHP)
+				}
+				v.Roster[i].ReserveStatus = fmt.Sprintf("%d HP · %d MP", hp, int(vitals.Mana))
+			}
 			if v.Roster[i].Swap != nil && f.Progress.Size < 3 {
 				v.Roster[i].OpenClass = f.vacancyClass(v.Roster[i]).ID
 			}
@@ -898,6 +938,11 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	for id, v := range s.ReserveVitals {
+		if !s.Unlocked[id] || f.hero(id).ID == "" || v.HP < 1 || v.Mana < 0 || v.Mana > 100 {
+			return errors.New("invalid reserve vitals")
+		}
+	}
 	if p := s.Tide; p != nil && !p.valid(f, s) {
 		return errors.New("invalid tide pulse")
 	}

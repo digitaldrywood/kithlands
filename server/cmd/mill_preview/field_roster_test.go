@@ -174,6 +174,62 @@ func TestReserveSwapPreview(t *testing.T) {
 	}
 }
 
+func TestReserveVitals(t *testing.T) {
+	f := fresh(t)
+	f.unlock("brin")
+	f.unlock("mira")
+	f.Progress.HP[0], f.Mana[0] = 3, 7.5
+	f.Progress.HP[1], f.Mana[1] = 6, 20
+	f.swap("brin")
+	if f.Lineup[0] != "brin" || f.Progress.HP[0] != f.member(f.Progress, 0).MaxHP || f.Mana[0] != 100 {
+		t.Fatal("new reserve inherited wounds")
+	}
+	path := filepath.Join(t.TempDir(), "reserve.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, hero := range g.frame(false).Roster {
+		if hero.ID == "alden" && hero.ReserveStatus != "3 HP · 7 MP" {
+			t.Fatal("missing reserve preview", hero.ReserveStatus)
+		}
+	}
+	g.swap("alden")
+	if g.Lineup[0] != "alden" || g.Progress.HP[0] != 3 || g.Mana[0] != 7.5 {
+		t.Fatal("returning from reserve restored resources", g.Lineup, g.Progress.HP, g.Mana)
+	}
+	g.changeClass("alden:chain")
+	if g.Lineup != [3]string{"brin", "alden", "mira"} || g.Progress.HP[1] != 3 || g.Mana[1] != 7.5 || g.Progress.HP[2] != 6 || g.Mana[2] != 20 {
+		t.Fatal("class change lost hero resources", g.Lineup, g.Progress.HP, g.Mana)
+	}
+}
+
+func TestReserveRest(t *testing.T) {
+	f := fresh(t)
+	f.unlock("mira")
+	f.unlock("brin")
+	f.Progress.HP[0] = 0
+	f.Leader = 1
+	f.swap("brin")
+	f.changeClass("mira:chain")
+	if f.Lineup[0] != "alden" || f.Progress.HP[0] != 0 || f.hero("mira").ClassID == "chain" {
+		t.Fatal("roster change replaced a fallen hero")
+	}
+	f.Progress.HP[0], f.Mana[0] = 2, 17
+	f.swap("brin")
+	if f.ReserveVitals["alden"] != (reserveVitals{2, 17}) {
+		t.Fatal("missing reserve", f.ReserveVitals)
+	}
+	use(t, f, "camp")
+	f.swap("alden")
+	if f.Lineup[0] != "alden" || f.Progress.HP[0] != f.member(f.Progress, 0).MaxHP || f.Mana[0] != 100 || len(f.ReserveVitals) != 0 {
+		t.Fatal("rest missed reserves", f.Progress.HP, f.Mana, f.ReserveVitals)
+	}
+}
+
 func TestFieldPartySwap(t *testing.T) {
 	f := fresh(t)
 	f.swap("brin")

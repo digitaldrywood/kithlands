@@ -306,6 +306,8 @@ static func _resume_bond(book, entry: Dictionary, lines: PackedStringArray) -> v
 	if not book.state.get("can_swap") or not hero.get("available") or hero.get("active"):
 		lines.append("At camp or an inn, add %s to your party to continue." % entry.label)
 		return
+	if hero.get("reserve_status"):
+		lines.append("%s returns with %s. Rest to recover." % [entry.label, hero.reserve_status])
 	var caption := "Add %s to party" % entry.label
 	if hero.get("swap"):
 		var slot := int(hero.swap.slot)
