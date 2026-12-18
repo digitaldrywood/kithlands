@@ -1,0 +1,19 @@
+--- PASS: TestExposedParty (0.10s)
+--- PASS: TestExposedNamesakes (0.10s)
+save_archive_test.go:94: Checked 14 historical saves and 25 fixed quest levels, {Resumed:14 Solo:14 Trios:0 Contracts:0 Voyages:0 Combat:0 Moved:14 Skills:0 Guided:14}
+--- PASS: TestSaveArchive (4.03s)
+--- PASS: TestLegacyPartyResumesPlay (4.04s)
+save_archive_test.go:310: Archived journey (+124.5s) 124.5s / 15.4s combat, 3 encounters, 51 actions, 297m walked, level 2 (46 XP), minimum HP 88%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+save_archive_test.go:310: Archived journey (+103.4s) 103.4s / 15.4s combat, 3 encounters, 87 actions, 243m walked, level 2 (47 XP), minimum HP 67%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+save_archive_test.go:310: Archived journey (+109.4s) 109.4s / 20.8s combat, 3 encounters, 95 actions, 250m walked, level 2 (59 XP), minimum HP 63%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+save_archive_test.go:310: Archived journey (+114.2s) 114.2s / 17.7s combat, 4 encounters, 48 actions, 269m walked, level 3 (68 XP), minimum HP 61%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+save_archive_test.go:310: Archived journey (+115.0s) 115.0s / 14.6s combat, 3 encounters, 155 actions, 323m walked, level 2 (35 XP), minimum HP 85%, 0 downs, 0 gold, 0 aftershocks (0 hits)
+save_archive_test.go:310: Archived journey (+110.7s) 110.7s / 16.5s combat, 3 encounters, 200 actions, 287m walked, level 2 (62 XP), minimum HP 70%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+save_archive_test.go:310: Archived journey (+144.7s) 144.7s / 19.6s combat, 4 encounters, 119 actions, 370m walked, level 2 (55 XP), minimum HP 85%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+save_archive_test.go:310: Archived journey (+111.9s) 111.9s / 18.0s combat, 3 encounters, 49 actions, 270m walked, level 2 (62 XP), minimum HP 74%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+save_archive_test.go:310: Archived journey (+136.4s) 136.4s / 21.3s combat, 4 encounters, 58 actions, 327m walked, level 3 (71 XP), minimum HP 70%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+save_archive_test.go:320: Replayed 9 distinct starter checkpoints
+--- PASS: TestResumeArchivedStories (9.07s)
+--- PASS: TestCompletedJourneyHandoffOnLoad (0.37s)
+PASS
+ok  	github.com/digitaldrywood/kithlands/cmd/mill_preview	17.894s

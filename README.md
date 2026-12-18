@@ -402,6 +402,23 @@ helpers include `godot-gdscript-patterns` and `game-studio:game-playtest`.
 Give helpers separate jobs, compare their results in the same scene and
 save each working change in Git.
 
+### Test a whole adventure without opening a window
+
+Imagine two heroes are named Oren. One is a tank and the other is a healer. When a monster aims at the healer, which portrait should you click? [Go checks the party slots](server/cmd/mill_preview/field.go) to see who is inside the circle. [Godot reads those slots](godot/battle_focus.gd) and shows [which Oren needs help](docs/EXPEDITION_DELIVERY.md#reading-a-boss-warning). Try both sides of that test from the project folder after importing the Godot project.
+
+```sh
+(cd server && go test ./cmd/mill_preview -run '^TestExposedNamesakes$' -v)
+godot --headless --path godot --script "$PWD/scripts/field_notice_test.gd"
+```
+
+Now try a whole adventure. The [campaign driver](server/cmd/mill_preview/pilgrimage_test.go) creates a level-one hero in a temporary save, recruits a party and plays through the last voyage. It saves and reloads along the way. The number 1218 selects a repeatable world layout.
+
+```sh
+(cd server && KITHLANDS_PILGRIMAGE=1218/grand KITHLANDS_PILGRIMAGE_LOOT=auto go test ./cmd/mill_preview -timeout 60m -run '^TestPilgrimage$' -v -count=1)
+```
+
+Look for “Black Flood” and “All third contracts”. How low did the party’s health get? Change the number to explore another layout. These runs check the game rules. Play the fight yourself to judge how much time you have to react.
+
 ## Try a tiny change
 
 Can you turn the gold lettering on the hero screen into sea green?

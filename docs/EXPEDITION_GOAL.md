@@ -988,6 +988,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Warn from the marked ground before impact, even on a dodge](EXPEDITION_PROGRESS.md#december-18--hearing-danger-before-impact)
 - [x] [Name exposed heroes and suggest a reachable counter for the selected attack](EXPEDITION_PROGRESS.md#december-18--who-needs-protection)
 - [x] [Distinguish heroes with the same name in combat and control prompts](EXPEDITION_PROGRESS.md#december-18--two-heroes-with-one-name)
+- [x] [Finish both pledge routes and check every founder and recruit combination](EXPEDITION_PROGRESS.md#december-18--two-complete-journeys-through-black-flood)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.
@@ -1309,7 +1310,7 @@ This goal is complete only when:
 - [x] Android compatibility has been validated to the extent available.
 - [x] Performance and download sizes have been measured and optimized.
 - [x] Extended testing demonstrates stable saves and progression.
-- [ ] Critical defects and progression blockers are resolved.
+- [x] Critical defects and progression blockers are resolved. [Campaign, migration and recovery checks](proofs/expedition-party-4eLYwp/README.md) found no remaining known blocker. Reopen on a failed route, lost progress or a critical defect.
 - [x] Visual evidence has been captured and personally inspected.
 - [x] Remaining limitations are honestly documented.
 

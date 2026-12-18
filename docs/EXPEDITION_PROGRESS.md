@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Two complete journeys through Black Flood
+
+[Campaign, recovery and save checks](proofs/expedition-party-4eLYwp/README.md) include 1,446 encounters, 90 reloads, all 38 founder and 38 recruit combinations, 14 historical solo saves and nine replayed starter checkpoints. Both parties finished Black Flood and the last contracts and returned to camp with their progress intact. Separate tests covered forced defeats at nine guardians and 34 rescue stages. The README now walks through reproducing a full campaign without opening a window.
+
+In [36 Vesper fights](proofs/expedition-party-4eLYwp/wildfire.csv), each of six trios won with a 2.3 second Wildfire response and wiped when the window elapsed. TestWildfireCounterDeadline also checked 30 inputs around the cutoff. Human timing, story quality and physical tablet testing remain separate checks.
+
 ## December 18 · Two heroes with one name
 
 A founder can take a companion’s name. The server now sends exposed party slots for the selected cast and adds roles to matching names. Movement advice and handoffs use the slot even after a control change. No save data changed. In headless Chrome a party with two heroes named Oren changed control from tank to healer, striker and back. [Wildfire](proofs/expedition-party-4eLYwp/5.webp) marked the tank and Vara. [Aftershock](proofs/expedition-party-4eLYwp/6.webp) marked only the healer. The party defeated Vesper. TestExposedNamesakes checks both directions and field_notice_test.gd checks keyboard and touch hints with and without a ready counter.
