@@ -95,7 +95,7 @@ func TestGuardianAgreements(t *testing.T) {
 			if f.Marks[method] != 0 || c == nil || len(c.Replies) != 2 || c.Name != a.Voice {
 				t.Fatal("no decision", c)
 			}
-			if !strings.Contains(c.Response, fmt.Sprintf("+%d mastery unaided", a.Trial.Mastery)) || !strings.Contains(c.Response, "• loot") {
+			if !strings.Contains(c.Question, "lock your choice") || !strings.Contains(c.Response, fmt.Sprintf("+%d mastery unaided", a.Trial.Mastery)) || !strings.Contains(c.Response, "• loot") {
 				t.Fatal("missing immediate reward comparison", c.Response)
 			}
 			if c.Reward != "" || !strings.Contains(c.Replies[0].Preview, "fewer wave") || !strings.Contains(c.Replies[1].Preview, f.material(d.Chronicle.Resource).Name+" ×1") {
@@ -305,6 +305,35 @@ func TestGuardianPreviewCap(t *testing.T) {
 	}
 }
 
+func TestGuardianTrialWarning(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			f.Chapters[d.ID] = sentinel
+			f.warp(f.place(d.stepID(fieldwork)).point)
+			use(t, f, d.stepID(fieldwork))
+			f.Target = d.stepID(sentinel)
+			check := func(want string) {
+				t.Helper()
+				v := f.focusReadout()
+				if v == nil || v.TrialContact != want {
+					t.Fatal("unexpected guardian trial warning", v)
+				}
+			}
+			check(d.Chronicle.Accord.Voice)
+			f.HideObjective = true
+			check("")
+			f.HideObjective = false
+			f.reply("reply:approach:" + d.ID + ":watch")
+			if f.Marks["approach:"+d.ID] != standWatch {
+				t.Fatal("combat was not confirmed")
+			}
+			check("")
+		})
+	}
+}
+
 func TestGuardianVictoryNotice(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -344,7 +373,7 @@ func TestGuardianVictoryNotice(t *testing.T) {
 						t.Fatalf("missing %q in %q", want, v.Message)
 					}
 				}
-				if strings.Contains(v.Message, d.Steps[restoration][1]) == hide || !strings.Contains(v.Story.Description, d.Steps[sentinel][2]) {
+				if strings.Contains(v.Message, d.Steps[sentinel][2]) == hide || strings.Contains(v.Message, d.Steps[restoration][1]) == hide || !strings.Contains(v.Story.Description, d.Steps[sentinel][2]) {
 					t.Fatal("lost story or ignored tracking", v.Message, v.Story)
 				}
 			}

@@ -4,17 +4,18 @@ import "strconv"
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
-	AssistIDs []string    `json:"assist_ids,omitempty"`
-	Detection float64     `json:"detection,omitempty"`
-	Scouting  bool        `json:"scouting,omitempty"`
-	Quest     *focusQuest `json:"quest,omitempty"`
-	ShotReach float64     `json:"shot_reach,omitempty"`
-	Elite     bool        `json:"elite,omitempty"`
-	Pursued   string      `json:"pursued,omitempty"`
-	Distance  float64     `json:"distance"`
-	Reach     float64     `json:"reach"`
-	Clear     bool        `json:"clear"`
-	Closing   bool        `json:"closing"`
+	TrialContact string      `json:"trial_contact,omitempty"`
+	AssistIDs    []string    `json:"assist_ids,omitempty"`
+	Detection    float64     `json:"detection,omitempty"`
+	Scouting     bool        `json:"scouting,omitempty"`
+	Quest        *focusQuest `json:"quest,omitempty"`
+	ShotReach    float64     `json:"shot_reach,omitempty"`
+	Elite        bool        `json:"elite,omitempty"`
+	Pursued      string      `json:"pursued,omitempty"`
+	Distance     float64     `json:"distance"`
+	Reach        float64     `json:"reach"`
+	Clear        bool        `json:"clear"`
+	Closing      bool        `json:"closing"`
 }
 
 type focusQuest struct {
@@ -149,6 +150,12 @@ func (f *fieldSession) focusReadout() *focusReadout {
 	// Ground casts have committed to a position. A current threat target
 	// would point to the wrong party member after a dodge or taunt.
 	view.Pursued = f.enemyVictim(*e)
+	if id := f.soloID(); id != "" && view.Quest != nil && f.Chapters[id] == sentinel && f.Marks["approach:"+id] == 0 {
+		d := f.story(id)
+		if e.ID == d.stepID(sentinel) {
+			view.TrialContact = d.Chronicle.Accord.Voice
+		}
+	}
 	return view
 }
 

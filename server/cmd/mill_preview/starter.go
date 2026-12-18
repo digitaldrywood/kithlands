@@ -647,7 +647,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 			f.Progress.Message += " • " + reward
 		}
 	} else if kill && !f.HideObjective {
-		if f.earlyStoryPatrol(d, i) {
+		if i == sentinel || f.earlyStoryPatrol(d, i) {
 			f.Progress.Message += "  •  " + d.Steps[i][2]
 		}
 		f.Progress.Message += "  •  " + f.currentStoryCard().Objective

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Before fighting the guardian
+
+Inspected the [decision](proofs/expedition-siltbell-SVDMtY/rescue1.webp) and [confirmed rescue](proofs/expedition-siltbell-SVDMtY/rescue3.webp) in Chromium. In a separate save, [Tab warned Alden](proofs/expedition-siltbell-SVDMtY/fight1.webp) while he was outside detection range. [Victory](proofs/expedition-siltbell-SVDMtY/fight2.webp) revealed the hollow clapper and [collecting the loot](proofs/expedition-siltbell-SVDMtY/fight3.webp) kept that clue visible. Guardian, FocusStoryGuardian and EarlyStoryPatrol Go tests passed along with headless Godot dialogue, notice and journal checks. Native and tablet views remain unchecked.
+
 ## December 18 · The promise and the next task
 
 The [pledge preview](proofs/expedition-pledge-ZAP0ir/cistern1.webp) explains when the new path starts. Alden received [Dewheart for the cistern](proofs/expedition-pledge-ZAP0ir/cistern3.webp) or [a river pearl for the spawning pools](proofs/expedition-pledge-ZAP0ir/pools3.webp). Both choices [kept the trout objective](proofs/expedition-pledge-ZAP0ir/pools4.webp). Inspected both branches in headless Chromium. TestPledgeHandoff compared 18 decisions with their first restoration task and checked legacy saves. Pledge, ChronicleChoices, ChronicleMigration, StoryNotes and headless Godot dialogue and journal checks passed. Native and physical tablet views remain unchecked.

@@ -107,7 +107,7 @@ func (f *fieldSession) approachCard(d storyDef) *councilCard {
 	trialBonus := f.guardianBonus(d, offerAid)
 	combatBonus := f.guardianBonus(d, standWatch)
 	c := &councilCard{Approach: true, HeroID: d.ID, Place: d.Chronicle.Title, Name: a.Voice, Clue: a.Clue,
-		Question: "Close to decide later. Defeating the guardian commits you to combat.",
+		Question: "Confirm to lock your choice for this run. Close to decide later. Winning the fight rules out the trial.",
 		Response: f.approachRewards(d),
 		Replies: []answer{
 			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  Trial", Preview: trialBonus},
@@ -115,9 +115,9 @@ func (f *fieldSession) approachCard(d storyDef) *councilCard {
 		}}
 	switch f.Marks["settled:"+d.ID] {
 	case offerAid:
-		c.Question = "Close to keep the trial. A combat victory replaces your contract bonus."
+		c.Question = "Confirm to lock your choice for this run. Close to keep the trial. A combat victory replaces your contract bonus."
 	case standWatch:
-		c.Question = "Close to keep combat. Completing the trial replaces your contract bonus."
+		c.Question = "Confirm to lock your choice for this run. Close to keep combat. Completing the trial replaces your contract bonus."
 	}
 	if f.Marks["approach:"+d.ID] != 0 {
 		c.Solved = true

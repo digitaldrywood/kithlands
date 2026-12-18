@@ -96,6 +96,8 @@ static func layout(hud, x: float, y: float) -> void:
 			tip += "\nSpots you within %s m with a clear view." % str(aim.detection).trim_suffix(".0")
 			if aim.has("assist_ids"):
 				tip += "\nGold + marks patrols that may join from here."
+		if aim.get("trial_contact"):
+			tip += "\nFor the trial, return to " + str(aim.trial_contact) + " before winning this fight."
 		if aim.get("elite", false):
 			tip += "\nCrowned enemy · Activates Boss orders in combat"
 		hud._place(hud.pursue, x, y, 266, 79, tip)
@@ -196,8 +198,11 @@ static func draw(hud) -> void:
 		var credit := Rect2(x + 24, y + 114, 296, 27)
 		hud._box(credit, hud.BRASS, Color("181711ef"), 4)
 		hud._text(Rect2(credit.position, Vector2(25, 27)), "!", 18, hud.GOLD)
-		hud._text(Rect2(x + 50, y + 114, 210, 27), quest.name, 15, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-		hud._text(Rect2(x + 260, y + 114, 58, 27), "%d/%d" % [quest.count, quest.goal], 16, hud.GOLD)
+		if aim.get("trial_contact") and not hud.info.get("combat"):
+			hud._text(Rect2(x + 50, y + 114, 264, 27), "Winning rules out the trial", 16, hud.GOLD)
+		else:
+			hud._text(Rect2(x + 50, y + 114, 210, 27), quest.name, 15, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+			hud._text(Rect2(x + 260, y + 114, 58, 27), "%d/%d" % [quest.count, quest.goal], 16, hud.GOLD)
 	if foe.cast:
 		hud._cast(alert, foe, Color("d76224"))
 	elif foe.get("stun_left", 0.) > hud.age:
