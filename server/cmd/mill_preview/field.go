@@ -821,6 +821,20 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		e.Victim = f.enemyVictim(e)
 		// Presentation only. Keep the saved Aftershock flag on foeState.
 		e.FollowUp = e.Aftershock && liveBlast(&e)
+		if e.FollowUp {
+			if loss, ok := strings.CutPrefix(frame.Message, f.rules.Resonance.Alert+" • "); ok {
+				e.CastWarning = loss
+			}
+		}
+		if e.ID == f.Target && liveBlast(&e) && !e.Returning {
+			var names []string
+			for j := range f.Progress.Size {
+				if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) && !(f.guarded(j) && f.shieldCoversImpact(&e)) {
+					names = append(names, f.Company[j].Name)
+				}
+			}
+			e.Exposed = strings.Join(names, ", ")
+		}
 		e.Lockdown = min(e.Lockdown, e.Bind)
 		e.StunLeft = max(0, e.Stun)
 		if e.HP <= 0 || e.Returning || !e.Chasing {
@@ -863,8 +877,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	// A cast can expire, be interrupted or die with its caster. Don't
 	// keep asking the player to leave a circle that has disappeared.
-	if frame.Message == f.rules.Resonance.Alert || frame.Message == f.rules.Resonance.Warning {
-		echo := frame.Message == f.rules.Resonance.Alert
+	echo := frame.Message == f.rules.Resonance.Alert || strings.HasPrefix(frame.Message, f.rules.Resonance.Alert+" • ")
+	if echo || frame.Message == f.rules.Resonance.Warning {
 		frame.Message = ""
 		for i := range f.Foes {
 			e := &f.Foes[i]

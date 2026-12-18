@@ -1427,7 +1427,8 @@ func _paint_overlay() -> void:
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
-	if not bag_open and (warning or (toast_left > 0 and toast and hovered < 0)):
+	var at_risk: bool = foe.has("exposed") and foe.get("remaining", 0.) > age
+	if not bag_open and (at_risk or warning or (toast_left > 0 and toast and hovered < 0)):
 		FOCUS.draw_notice(self, warning)
 	else:
 		# The room guide occupies the same strip as the victory message.

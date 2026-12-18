@@ -289,6 +289,33 @@ static func approach_hint(info: Dictionary, skills: Array, message: String, touc
 	return ""
 
 
+static func impact_prompt(hud) -> String:
+	var exposed: String = hud.foe.get("exposed", "")
+	if exposed.is_empty() or hud.foe.get("remaining", 0.) <= hud.age:
+		return ""
+	var names := exposed.split(", ")
+	var leader: String = hud.info.party[int(hud.info.leader)].name
+	var response := "Leave the circle"
+	if leader not in names:
+		for i in hud.info.party.size():
+			if hud.info.party[i].name == names[0]:
+				var switch_key := "Tap portrait" if hud.touch else "F%d" % (i + 1)
+				response = "%s to move %s clear" % [switch_key, names[0]]
+				break
+	for i in hud.skills.size():
+		var skill: Dictionary = hud.skills[i]
+		if not skill.get("counter", false):
+			continue
+		if skill.id == "guard" and not skill.get("aoe", false) and exposed.contains(", "):
+			break
+		var key := "Tap" if hud.touch else "[%s]" % hud.action_keys[i]
+		if leader not in names:
+			return "Protect %s  •  %s %s" % [exposed, key, skill.name]
+		response = "%s %s  or move clear" % [key, skill.name]
+		break
+	return "%s  •  %s" % [exposed, response]
+
+
 static func draw_notice(hud, warning: String = "") -> void:
 	var size: Vector2 = hud.sheet.size
 	var bottom := size.y - 162.
@@ -313,16 +340,26 @@ static func draw_notice(hud, warning: String = "") -> void:
 	elif hud.reward_left > 0 and not hud.touch:
 		width = minf(width, size.x - 710.)
 	var font: Font = hud.font
-	var text: String = warning if warning else hud.toast
+	var prompt := impact_prompt(hud)
+	var text: String = warning if prompt or warning else hud.toast
 	var lines := PackedStringArray()
 	var widest := 0.
+	while prompt and lines.size() < 3:
+		var parts: PackedStringArray = hud._lines(prompt, width, 16)
+		lines.append(parts[0])
+		widest = maxf(widest, font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+		prompt = parts[1]
+	var action_rows := lines.size()
 	while text and lines.size() < 3:
 		var pair: PackedStringArray = hud._lines(text, width, 16)
+		if action_rows > 0 and lines.size() == 2 and pair[1]:
+			lines.resize(action_rows)
+			break
 		var line := pair[0] if lines.size() < 2 else text
 		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(line)
 		text = pair[1]
-	var hint := "" if warning else approach_hint(hud.info, hud.skills, hud.toast, hud.touch)
+	var hint := "" if warning or action_rows else approach_hint(hud.info, hud.skills, hud.toast, hud.touch)
 	if hint and lines.size() < 3:
 		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(hint)
@@ -330,8 +367,9 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var rect := notice_rect(hud, extent, above, bottom, inset)
 	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
-	for line in lines:
-		hud._text(row, line, 16, hud.LIGHT if line == hint else hud.GOLD)
+	for i in lines.size():
+		var color: Color = hud.LIGHT if lines[i] == hint or (action_rows and i >= action_rows) else hud.GOLD
+		hud._text(row, lines[i], 16, color)
 		row.position.y += 21
 
 

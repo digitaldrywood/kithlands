@@ -215,6 +215,7 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	Exposed     string  `json:"exposed,omitempty"`
 	WindupCue   string  `json:"windup_cue,omitempty"`
 	CastWarning string  `json:"cast_warning,omitempty"`
 	Victim      string  `json:"victim,omitempty"`

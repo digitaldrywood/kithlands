@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Who needs protection
+
+The server checks each living hero against the selected attack’s radius, obstacles and guard duration. The prompt uses the action bar’s current binding and available counter. If only a companion is threatened, it suggests protection or how to switch to them. Leaving the circle or guarding through the hit removes the action prompt. Ground markers and individual timers still cover other enemies.
+
+In headless Chrome Alden used [5 at 3.9 m](proofs/expedition-danger-GI0SB6/2.webp) to [interrupt Rockslide](proofs/expedition-danger-GI0SB6/3.webp). At [5 m on emulated touch](proofs/expedition-danger-GI0SB6/touch2.webp) Daze was still available. At [5.8 m](proofs/expedition-danger-GI0SB6/far2.webp) the prompt changed to Bulwark. A [touchscreen tap](proofs/expedition-danger-GI0SB6/far3.webp) protected Alden. [Wildfire marked Rowan and Vara](proofs/expedition-danger-GI0SB6/5.webp), then [Aftershock marked Oren](proofs/expedition-danger-GI0SB6/6.webp) while showing the 24 mana lost. The party beat Vesper. Targeted Go checks covered interrupted and expired warnings, coverage, changing targets, deaths and movement. Shared data validation passed. Touch was emulated, and these fights do not establish human response times.
+
 ## December 18 · Hearing danger before impact
 
 The server sends the announced attack’s effect key during the windup. Four short synthesized sounds distinguish [chain links](proofs/expedition-warnings-c9us5v/1.webp), [falling stone](proofs/expedition-warnings-c9us5v/2.webp), [rising fire](proofs/expedition-warnings-c9us5v/5.webp) and [the double pulse](proofs/expedition-warnings-c9us5v/6.webp). The marked point is the source. Existing mantis and newt calls stay with the creature. A repeated snapshot does not start another voice.

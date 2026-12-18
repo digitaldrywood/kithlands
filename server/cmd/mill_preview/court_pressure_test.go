@@ -142,6 +142,16 @@ func TestOrchardBurn(t *testing.T) {
 			if e.Aftershock != tc.echo || liveBlast(e) != tc.echo {
 				t.Fatalf("unexpected follow-up %+v", e.fieldCast)
 			}
+			if tc.echo {
+				if warning := f.frame(false).Enemies[i].CastWarning; !strings.Contains(warning, "mana lost") {
+					t.Fatalf("missing mana loss during aftershock: %q", warning)
+				}
+				e.endWindup()
+				frame := f.frame(false)
+				if frame.Enemies[i].CastWarning != "" || strings.Contains(frame.Message, "Aftershock") {
+					t.Fatal("stale aftershock after interrupt")
+				}
+			}
 			for j, m := range f.frame(false).Party {
 				wounded := tc.cast == "Wildfire" && !tc.guard && j < tc.exposed
 				if (m.Wound > 0) != wounded || (m.HealLoss > 0) != wounded {

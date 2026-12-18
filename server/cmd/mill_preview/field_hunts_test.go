@@ -186,7 +186,7 @@ func TestQuarryHoist(t *testing.T) {
 			}
 			enemy := f.frame(false).Enemies
 			if !liveBlast(e) || e.Cast != "Drop ore cart" || !slices.ContainsFunc(enemy, func(a fieldEnemy) bool {
-				return a.ID == id && a.WindupCue == "hoist" && strings.Contains(a.CastWarning, "Interrupt")
+				return a.ID == id && a.WindupCue == "hoist" && a.Exposed == f.Company[tank].Name && strings.Contains(a.CastWarning, "rockslide")
 			}) {
 				t.Fatalf("missing telegraph %+v", e)
 			}
@@ -205,6 +205,9 @@ func TestQuarryHoist(t *testing.T) {
 				}
 			case "dodge":
 				f.Members[tank].X = e.AOEX + e.Radius + 1
+			}
+			if action != "ignore" && f.frame(false).Enemies[i].Exposed != "" {
+				t.Fatal("danger remained after a successful response")
 			}
 			if liveBlast(e) {
 				f.advanceFoe(i, e.Remaining+.01)
