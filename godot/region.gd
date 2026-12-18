@@ -111,6 +111,7 @@ var _inspection_until := {}
 var _lids := {}
 var _unopened := {}
 var _chest_lights := {}
+var _vault_bells := {}
 var _hollow_lands := {}
 const LOOT_LIGHTS := preload("res://loot_lights.gd")
 const CHEST_REACH := .34
@@ -277,6 +278,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.kind == "dial" or site.id.begins_with("amber_"):
 			orchard.site(self, site)
+			continue
+		if site.get("tone", 0.) > 0.:
+			_mount_bell(site)
 			continue
 		if site.kind == "sigil":
 			place("Bell", site.x, site.z - 0.4, 1.0, 0)
@@ -676,6 +680,55 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 	item.visibility_range_end = 30
 	_scenery(item)
 	return item
+
+
+func _mount_bell(site: Dictionary) -> void:
+	const Casting = preload("res://rime_chimes.gd")
+	var radius := .6 if site.tone > .4 else .72
+	var tint := "f7ac3e" if site.tone > .4 else "60dce1"
+	var frame := MeshInstance3D.new()
+	frame.mesh = Casting.new(site.id).vault_frame(tint)
+	var offset := Vector3(1.1, 0., .45) if site.z > 0. else Vector3(0., 0., -.4)
+	frame.position = Vector3(site.x, 0., site.z) + offset
+	site.work_spot = frame.position
+	_scenery(frame)
+	var shell := MeshInstance3D.new()
+	shell.mesh = Casting.new(site.id).vault_shell(radius, tint)
+	shell.position.y = 1.98
+	frame.add_child(shell)
+	var clapper := MeshInstance3D.new()
+	clapper.mesh = Casting.new(site.id).vault_clapper(radius)
+	clapper.position.y = -.13 - radius
+	shell.add_child(clapper)
+	for piece in [frame, shell, clapper]:
+		piece.material_override = materials.Craft
+		piece.visibility_range_end = 36.
+	lamp(frame.position.x, frame.position.z + .97, Color(tint), 4.)
+	_vault_bells[site.id] = {"shell": shell, "clapper": clapper, "rate": sqrt(9.81 / radius)}
+
+
+func ring_bell(id: String) -> void:
+	if not _vault_bells.has(id):
+		return
+	var bell: Dictionary = _vault_bells[id]
+	if bell.get("swing"):
+		bell.swing.kill()
+	var shell: MeshInstance3D = bell.shell
+	var clapper: MeshInstance3D = bell.clapper
+	if still_apparatus:
+		shell.rotation.x = 0.
+		clapper.rotation.x = 0.
+		return
+	var initial := shell.rotation.x
+	var tongue := clapper.rotation.x
+	var swing := shell.create_tween()
+	bell.swing = swing
+	swing.tween_method(func(t: float):
+		var decay := exp(-1.1 * t) * (1. - smoothstep(3., 4., t))
+		var angle: float = t * bell.rate
+		shell.rotation.x = decay * (initial * cos(angle) + .52 * sin(angle))
+		clapper.rotation.x = decay * (tongue * cos(angle) - .68 * sin(angle * 1.6))
+	, 0., 4., 4.)
 
 
 func _watch_chest(id: String, item: MeshInstance3D) -> void:

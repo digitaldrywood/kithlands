@@ -251,6 +251,16 @@ func run() -> void:
 		check(release.global_position == Vector3(-2, 1, 3), "marked ground")
 	await create_timer(1.4).timeout
 	check(fx.voices == 0, "native cue cleanup")
+	for tone in [.5, .375]:
+		var before := fx.voices
+		fx.chapel_bell(Vector2(230., -47.), tone)
+		check(fx.voices == before + 2, "vault bell and overtone")
+		var note := fx.get_child(-2) as AudioStreamPlayer3D
+		var overtone := fx.get_child(-1) as AudioStreamPlayer3D
+		check(is_equal_approx(note.pitch_scale, tone), "vault bell pitch")
+		check(is_equal_approx(overtone.pitch_scale, tone * 2.005), "vault bell overtone")
+		check(note.global_position == Vector3(230., 1., -47.) and note.bus == &"Effects", "vault bell location")
+	await create_timer(3.2).timeout
 	for row in [["toll", .5], ["toll_shards", .75], ["toll_final", .334]]:
 		var event := {"label": row[0], "x": 298., "z": 1.15}
 		var before := fx.voices

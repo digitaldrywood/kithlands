@@ -22,9 +22,10 @@ type fieldCommand struct {
 }
 
 type fieldSite struct {
-	Prop        string `json:"prop,omitempty"`
-	Destination string `json:"destination,omitempty"`
-	Requires    string `json:"requires,omitempty"`
+	Tone        float64 `json:"tone,omitempty"`
+	Prop        string  `json:"prop,omitempty"`
+	Destination string  `json:"destination,omitempty"`
+	Requires    string  `json:"requires,omitempty"`
 	point
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -403,6 +404,7 @@ type fieldSession struct {
 	natives           map[string]*nativeEncounter
 	decisions         [3]string
 	almanac           almanac
+	vaultPaths        map[string]string
 	quarryLanding     fieldSite
 	reprise           bellPlan
 	court             amberPlan

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -114,6 +115,20 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		}
 		lead := f.ferryLead(site.Requires)
 		return option{ID: site.ID, Label: "Ferry closed · Ask " + lead.Label}, lead.ID != ""
+	}
+	if site.ID == "vault_seal" {
+		label := fmt.Sprintf("Locked · %d/2 bells", f.Marks["bells"])
+		if f.Marks["bells"] >= 2 {
+			label = "Enter the belfry"
+		}
+		return option{ID: site.ID, Label: label}, true
+	}
+	if site.Tone > 0 {
+		verb := "Ring "
+		if f.Marks["visit:"+site.ID] != 0 {
+			verb = "Ring again · "
+		}
+		return option{ID: site.ID, Label: verb + site.Name}, true
 	}
 	if site.ID == f.reprise.Chart.ID {
 		return option{ID: site.ID, Label: site.Name}, f.bellReady()

@@ -1348,6 +1348,9 @@ func play_event(hit: Dictionary) -> void:
 	if hit.kind in ["inspect", "unseal"]:
 		if source and source.visible and sites.has(hit.target):
 			var subject: Dictionary = sites[hit.target]
+			if subject.get("tone", 0.) > 0.:
+				region.ring_bell(subject.id)
+				feedback.chapel_bell(Vector2(subject.x, subject.z), subject.tone)
 			if hit.kind == "unseal":
 				subject = subject.duplicate()
 				subject.prop = "treasure"

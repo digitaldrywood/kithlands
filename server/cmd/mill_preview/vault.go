@@ -102,16 +102,30 @@ func (f *fieldSession) buildVault(dir string, save []byte) error {
 	// doors lead to treasure, which lead to shrines and the order of the bells.
 	sides := []float64{-1, 1}
 	rng.Shuffle(2, func(i, j int) { sides[i], sides[j] = sides[j], sides[i] })
+	f.vaultPaths = make(map[string]string, 2)
 	for i, side := range sides {
+		direction := "north"
+		if side > 0 {
+			direction = "south"
+		}
 		doors := rng.Perm(3)
 		for j, k := range []int{i, 2 + i} {
 			x := 230 + float64(doors[j])*22
 			for n, r := range plan.Branches[k] {
+				if r.Site.Kind == "sigil" {
+					if r.Site.Tone <= 0 || r.Site.Tone > 1 || n == 0 {
+						return fmt.Errorf("invalid vault bell %q", r.ID)
+					}
+					f.vaultPaths[r.Site.ID] = fmt.Sprintf("From %s, head %s through %s to %s.", plan.Spine[doors[j]].Name, direction, plan.Branches[k][0].Name, r.Name)
+				}
 				z := side * 22 * float64(n+1)
 				floor(vaultRoom{ID: "to_" + r.ID, Kind: "passage"}, point{x, z - side*11}, 4, 8)
 				room(r, point{x, z})
 			}
 		}
+	}
+	if f.vaultPaths["dawn"] == "" || f.vaultPaths["dusk"] == "" {
+		return fmt.Errorf("missing vault bell route")
 	}
 	// The belfry is deliberately disconnected until both bells have rung.
 	room(plan.Final, point{296, 0})

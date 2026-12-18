@@ -879,6 +879,17 @@ func TestVaultAssembly(t *testing.T) {
 	for range 16 {
 		f := fresh(t)
 		shapes[f.place("dawn").point] = true
+		for _, id := range []string{"dawn", "dusk"} {
+			bell := f.place(id)
+			turn := map[float64]string{230: "Hall of Ropes", 252: "The Undertow", 274: "The Silent Door"}[bell.X]
+			direction := "north"
+			if bell.Z > 0 {
+				direction = "south"
+			}
+			if turn == "" || !strings.Contains(f.vaultPaths[id], turn+", head "+direction) {
+				t.Fatal("route does not match generated bell", bell, f.vaultPaths[id])
+			}
+		}
 		f.questSite(f.place("gateway"))
 		for _, id := range []string{"dawn", "dusk", "reliquary", "strongbox", "vault_seal", "vault_exit"} {
 			if len(f.mesh.route(f.anchor(), f.place(id).point)) == 0 {
@@ -917,6 +928,51 @@ func TestVaultAssembly(t *testing.T) {
 	}
 	if len(shapes) < 2 {
 		t.Fatal("no layout variation")
+	}
+}
+
+func TestVaultBellGuidance(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:mine", 1)
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:bells") {
+		t.Fatal("missing bell quest")
+	}
+	f.questSite(f.place("gateway"))
+	if f.place("dawn").Tone == f.place("dusk").Tone || !strings.Contains(f.Progress.Message, f.vaultPaths["dawn"]) {
+		t.Fatal("missing distinct bells or entry directions", f.Progress.Message)
+	}
+	f.questSite(f.place("dusk"))
+	f.questSite(f.place("dusk"))
+	if f.Marks["bells"] != 1 || !strings.Contains(f.Progress.Message, f.vaultPaths["dawn"]) {
+		t.Fatal("replay changed progress", f.Progress.Message)
+	}
+	if last := f.events[len(f.events)-1]; last.Kind != "inspect" || last.Target != "dusk" {
+		t.Fatal("missing ring feedback", last)
+	}
+	f = reloadOrders(t, f)
+	if opt, _ := f.siteAction(f.place("vault_seal")); !strings.Contains(opt.Label, "1/2") {
+		t.Fatal("missing lock progress", opt)
+	}
+	for _, row := range f.frame(false).Quests {
+		if row.ID == "bells" && (row.Objective != "Ring Dawn bell" || !strings.Contains(row.Description, f.vaultPaths["dawn"])) {
+			t.Fatal("wrong remaining bell", row)
+		}
+	}
+	f.questSite(f.place("dawn"))
+	if !strings.Contains(f.Progress.Message, f.place("shaft").Name) {
+		t.Fatal("missing return guidance", f.Progress.Message)
+	}
+	if opt, _ := f.siteAction(f.place("vault_seal")); opt.Label != "Enter the belfry" {
+		t.Fatal("door still locked", opt)
+	}
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:bells") {
+		t.Fatal("could not finish")
+	}
+	f.questSite(f.place("gateway"))
+	if !strings.Contains(f.Progress.Message, "Enter the belfry") {
+		t.Fatal("entry forgot completed bells", f.Progress.Message)
 	}
 }
 

@@ -388,11 +388,11 @@ func silence() -> void:
 	voices = 0
 
 
-func chapel_bell(at: Vector2) -> void:
+func chapel_bell(at: Vector2, tone := .375) -> void:
 	if not sounds.has("shell_bell"):
 		sounds["shell_bell"] = _station_voice(true)
-	play_effect("shell_bell", at, 1., .375)
-	play_effect("shell_bell", at, -6., .752)
+	play_effect("shell_bell", at, 1., tone)
+	play_effect("shell_bell", at, -6., tone * 2.005)
 
 
 func _station_voice(bell: bool) -> AudioStreamWAV:

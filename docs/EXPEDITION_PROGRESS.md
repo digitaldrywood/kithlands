@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · A chord of brass
+
+The journal explains which corridor and side passage lead to the remaining bell in this save. Each bell has its own pitch, a swinging clapper and an explicit ring prompt. Repeat strikes leave progress intact. The second strike opens the eastern door and directs the party back to Miner Linn.
+
+Inspected isolated browser saves with the guards cleared for [Dawn](proofs/expedition-chord-Knc1lQFs/dawn2.webp), [the next passage](proofs/expedition-chord-Knc1lQFs/dawn4.webp), [the corrected southern approach](proofs/expedition-chord-Knc1lQFs/south1.webp), [opening the door](proofs/expedition-chord-Knc1lQFs/south2.webp) and [turn-in directions](proofs/expedition-chord-Knc1lQFs/south4.webp). Targeted vault and bell tests covered layout changes, reverse order, repeat strikes, reload and exit. make validate-data, make balance-sim and headless Godot journal and audio checks passed. Pitch and routing were checked programmatically. Native visuals and listening remain unverified.
+
 ## December 17 · Dodging Rockfall
 
 New Normal profiles now enable blast avoidance for all three roles. Existing saves keep their settings. In Party Orders, select the hero, choose Edit Normal, toggle Dodge blasts and save. The profile card reports [the old setting](proofs/expedition-rockfall-mUkSfX9i/orders2.webp) and [the change](proofs/expedition-rockfall-mUkSfX9i/orders4.webp).

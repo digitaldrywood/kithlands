@@ -77,7 +77,37 @@ func _empty_loop(p: Vector3, length: float, drift: float) -> void:
 		beam(knot + Y * (.019 * i), knot + Y * (.019 * i + .016), .033, "693a2c")
 
 
-func _bell(crown: Vector3, r: float, facets: int) -> void:
+func vault_frame(tint: String) -> ArrayMesh:
+	for side in [-1., 1.]:
+		var foot := X * float(side) * .87
+		slab(foot + Y * 1.14, Vector3(.19, 2.28, .22), WOOD)
+		beam(foot, foot + Y * .32, .29, IRON, .21, 8)
+		for h in [.36, 1.64, 2.14]:
+			var band := foot + Y * float(h)
+			slab(band, Vector3(.23, .105, .27), BRONZE)
+			beam(band - Z * .16, band + Z * .16, .045, GOLD, .045, 8)
+		beam(foot + Y * 1.62, foot * .46 + Y * 2.17, .076, PITCH)
+	slab(Y * 2.23, Vector3(2.16, .21, .28), PITCH)
+	slab(Y * 2.34, Vector3(2.21, .04, .31), BRONZE)
+	beam(-X * .89 + Y * 1.98, X * .89 + Y * 1.98, .072, IRON, .072, 12)
+	for i in 5:
+		var knot := X * ((i - 2) * .062) + Y * 2.15
+		slab(knot, Vector3(.048, .46, .32), tint if i == 2 else GOLD)
+	return finish()
+
+
+func vault_shell(radius: float, tint: String) -> ArrayMesh:
+	_bell(-Y * .13, radius, 32, tint, false)
+	beam(Vector3.ZERO, -Y * .16, .098, BRONZE, .072, 12)
+	return finish()
+
+
+func vault_clapper(radius: float) -> ArrayMesh:
+	_clapper(-Y * .39 * radius, radius)
+	return finish()
+
+
+func _bell(crown: Vector3, r: float, facets: int, tint := "29545d", fixed := true) -> void:
 	var base := crown - Y * (1.39 * r)
 	for i in facets:
 		var a := Z.rotated(Y, TAU * i / facets)
@@ -98,8 +128,13 @@ func _bell(crown: Vector3, r: float, facets: int) -> void:
 			var mid := base + (a * .725 + Y * .704) * r
 			var edge := a.cross(Y) * .106 * r + Y * .02 * r
 			var peak := (Y - a * .207) * .189 * r
-			quad(mid - peak, mid + edge, mid + peak, mid - edge, "29545d")
+			quad(mid - peak, mid + edge, mid + peak, mid - edge, tint)
 	beam(crown - Y * .036, crown + Y * .074, .053, IRON, .037, 8)
+	if fixed:
+		_clapper(base, r)
+
+
+func _clapper(base: Vector3, r: float) -> void:
 	beam(base + Y * .39 * r, base - Y * .17 * r, .027, PITCH)
 	var pendulum := base - Y * .14 * r
 	beam(pendulum + Y * r * .16, pendulum, .05, BRONZE, r * .23, 8)

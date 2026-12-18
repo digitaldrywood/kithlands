@@ -1077,6 +1077,14 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				dest = f.place("vault_exit")
 			}
 		}
+		if inside && !court && active {
+			if path := f.vaultPaths[dest.ID]; path != "" {
+				row.Objective = "Ring " + dest.Name
+				row.Description = path + "\n" + row.Description
+			} else if dest.ID == "vault_seal" {
+				row.Objective = "Enter the belfry"
+			}
+		}
 		if active && !court && (!inside || f.anchor().X <= 285) {
 			for _, id := range q.Chests {
 				site := f.place(id)
@@ -1248,6 +1256,18 @@ func (f *fieldSession) returnToQuarry() {
 	f.Progress.Message = f.quarryLanding.Name
 }
 
+func (f *fieldSession) vaultHint() string {
+	for _, id := range []string{"dawn", "dusk"} {
+		if f.Marks["inspect:"+id] > 0 || f.Marks["visit:"+id] == 0 {
+			return "Ring " + f.place(id).Name + " • " + f.vaultPaths[id]
+		}
+	}
+	if f.Marks["accepted:bells"] > 0 && !f.done("bells") {
+		return "The eastern door opens • Return to " + f.place("shaft").Name
+	}
+	return "The eastern door is open • Enter the belfry"
+}
+
 func (f *fieldSession) questSite(s fieldSite) bool {
 	if strings.HasPrefix(s.ID, lockPrefix) {
 		f.visitLock(s)
@@ -1279,17 +1299,18 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 			f.questItem("bells", 1)
 			f.questItem(key, 1)
 		}
-		f.Progress.Message = fmt.Sprintf("%s rings  •  %d / 2", s.Name, f.Marks["bells"])
+		f.events = append(f.events, fieldEvent{Kind: "inspect", Actor: fmt.Sprint(f.Leader), Target: s.ID})
+		f.Progress.Message = s.Name + " rings • " + f.vaultHint()
 	case "dungeon":
 		switch s.ID {
 		case "gateway":
 			f.warp(point{208, 0})
-			f.Progress.Message = "Ring both bells to unseal the belfry."
+			f.Progress.Message = f.vaultHint()
 		case "vault_exit", "vault_return":
 			f.returnToQuarry()
 		case "vault_seal":
 			if f.Marks["bells"] < 2 {
-				f.Progress.Message = "Ring the Dawn and Dusk bells first."
+				f.Progress.Message = f.vaultHint()
 			} else {
 				f.warp(point{291, 0})
 				f.Progress.Message = "The Belfry Queen stirs."
