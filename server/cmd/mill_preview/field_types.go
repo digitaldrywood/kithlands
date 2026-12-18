@@ -62,6 +62,7 @@ type fieldWorld struct {
 }
 
 type fieldPhase struct {
+	Levy                                levyRule
 	Name, Release, Bell                 string
 	Threshold, Windup, Radius, Interval float64
 	Power, Frequency, Impact            int

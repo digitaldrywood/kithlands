@@ -20,6 +20,11 @@ const (
 	lockGuard  = "lock_"
 )
 
+type levyRule struct {
+	Aim, Warning string
+	Mana         int
+}
+
 type lockWard struct {
 	Beacon                                             string
 	ID, Call, Cross, Name, Offer, Task, Detail, Reward string
@@ -80,6 +85,12 @@ func (f *fieldSession) buildLock(dir string, floor func(vaultRoom, point, int, i
 	for k, s := range p.Foes {
 		if _, dup := f.rules.Foes[k]; dup || !strings.HasPrefix(k, lockGuard) || s.Name == "" || s.Model == "" || s.Aggro <= 0 || s.Boss {
 			return fmt.Errorf("invalid lock watch %s", k)
+		}
+		for _, phase := range s.Phases {
+			rule := phase.Levy
+			if !slices.Contains([]string{"threat", "mana", "self"}, rule.Aim) || rule.Warning == "" || rule.Mana < 0 || rule.Mana > 8 || phase.Release == "" {
+				return fmt.Errorf("invalid levy for %q", phase.Name)
+			}
 		}
 		f.rules.Foes[k] = s
 	}

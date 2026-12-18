@@ -696,8 +696,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		// Resolve the announced cast even if damage crossed a health
 		// threshold mid-windup. Follow-ups keep the encounter default.
+		var levy levyRule
 		for _, announced := range spec.Phases {
 			if !echo && announced.Name == cast {
+				levy = announced.Levy
 				phase.Power = announced.Power + announced.Impact
 				if announced.Release != "" {
 					release = announced.Release
@@ -715,6 +717,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			})
 		}
 		caught := 0
+		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
 		e.endWindup()
 		e.Status = "Attacking"
@@ -732,7 +735,24 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				if f.hurtBy(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast) {
 					return
 				}
+				if levy.Mana > 0 && blocked&(1<<j) == 0 && hp > f.Progress.HP[j] {
+					loss := min(float64(levy.Mana), f.Mana[j])
+					f.Mana[j] -= loss
+					drained += loss
+				}
 				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
+			}
+		}
+		if levy.Warning != "" && strings.HasSuffix(f.Progress.Message, levy.Warning) {
+			switch {
+			case caught == 0:
+				f.Progress.Message = cast + " • Party clear"
+			case drained > 0:
+				f.Progress.Message = fmt.Sprintf("%s • %.0f mana lost", cast, drained)
+			case levy.Mana > 0 && blocked != 0:
+				f.Progress.Message = cast + " • Drain blocked"
+			default:
+				f.Progress.Message = fmt.Sprintf("%s • %d hit", cast, caught)
 			}
 		}
 		if e.ID == f.reprise.Boss {
@@ -751,6 +771,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.finishNative(e, native, cast, caught)
 		} else if resonant && !echo && caught >= 2 {
 			f.aftershock(e)
+			if drained > 0 {
+				f.Progress.Message += fmt.Sprintf(" • %.0f mana lost", drained)
+			}
 		}
 		return
 	} else {
@@ -800,6 +823,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		e.Hits++
 		if (e.Hits-2)%phase.Frequency == 0 {
+			if phase.Levy.Aim != "" {
+				f.markLevy(e, phase, victim)
+				return
+			}
 			if phase.Bell != "" && e.ID == f.reprise.Boss {
 				for _, w := range f.reprise.Routes {
 					if w.Bell == phase.Bell {

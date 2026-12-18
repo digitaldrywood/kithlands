@@ -45,7 +45,7 @@ func _check_den() -> void:
 	actor.telegraph({"aoe_x": 0., "aoe_z": 0., "radius": 2.})
 	check(paint.get_shader_parameter("bounds") == Vector4.ZERO, "Clipped distant warning")
 	effect.free()
-	for label in ["rockfall", "dive", "howl"]:
+	for label in ["rockfall", "dive", "howl", "levy_seal", "levy_interest", "levy_debt"]:
 		var strike := Wave.new()
 		root.add_child(strike)
 		strike.rotation.y = PI / 3.
@@ -104,6 +104,7 @@ func _run() -> void:
 	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "surge", "acid", "rockfall", "dive", "howl"]
 	labels.append_array(Wave.TOLL.TYPES.keys())
 	labels.append_array(Wave.WAVES.keys())
+	labels.append_array(Wave.LEVIES.keys())
 	for label in labels:
 		for quiet in [false, true]:
 			var release := Wave.new()
@@ -119,6 +120,9 @@ func _run() -> void:
 			elif label.begins_with("briar"):
 				check(release.mesh == collar, "Extra collar for " + label)
 				check(paint.get_shader_parameter("season") == labels.find(label) - 3, "Wrong season")
+			elif Wave.LEVIES.has(label):
+				check(release.mesh == original and paint.shader == Wave.LEVY, "Missing " + label)
+				check(paint.get_shader_parameter("levy") == Wave.LEVIES[label], "Wrong levy phase")
 			elif Wave.WAVES.has(label):
 				check(release.mesh == original, "Redundant current mesh")
 				check(paint.shader == Wave.CURRENT, "Missing Archivist effect")

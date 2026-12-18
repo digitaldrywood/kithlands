@@ -100,9 +100,9 @@
     "lock_ink":{"model":"slime","name":"Drowned wax","livery":"efbe6e","monster":"slime","cast":"Sealant","hp":226,"power":6,"aggro":9,"speed":2.8,"interval":2.1,"xp":15,"gold":7},
     "lock_steward":{"model":"goblin","name":"Scrip, the Iron Steward","livery":"c8965f","monster":"goblin","cast":"Seize cargo","hp":1860,"power":10,"aggro":10,"speed":3.6,"interval":2.1,"xp":80,"gold":50,
       "phases":[
-        {"name":"Seize cargo","threshold":100,"radius":3.1,"windup":2.1,"interval":2.2,"frequency":3,"power":4},
-        {"name":"Overdue interest","threshold":66,"radius":3.8,"windup":2.2,"interval":1.8,"frequency":3,"power":4},
-        {"name":"Call in the debt","threshold":32,"radius":2.4,"windup":1.5,"interval":1.8,"frequency":2,"power":5}
+        {"name":"Seize cargo","release":"levy_seal","levy":{"aim":"threat","warning":"Leave the seal. Two hits trigger Aftershock."},"threshold":100,"radius":3.1,"windup":2.1,"interval":2.2,"frequency":3,"power":4},
+        {"name":"Overdue interest","release":"levy_interest","levy":{"aim":"mana","mana":8,"warning":"Highest mana marked. Dodge or guard to keep it."},"threshold":66,"radius":3.8,"windup":2.2,"interval":1.8,"frequency":3,"power":4},
+        {"name":"Call in the debt","release":"levy_debt","levy":{"aim":"self","mana":6,"warning":"Step away from Scrip or guard against the drain."},"threshold":32,"radius":2.4,"windup":1.5,"interval":1.8,"frequency":2,"power":5}
       ]}
   }
 }

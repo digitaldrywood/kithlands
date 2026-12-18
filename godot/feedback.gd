@@ -592,6 +592,12 @@ func rupture(hit: Dictionary) -> void:
 		"choir":
 			# Stretch the five-note figure down an octave.
 			play_effect("rime", at, -6., .5)
+		"levy_seal":
+			play_effect("anvil", at, -4., .72)
+		"levy_interest":
+			play_effect("rime", at, -5., .83)
+		"levy_debt":
+			play_effect("coins", at, -4., .64)
 		"forge":
 			play_effect("anvil", at, -3., .8)
 		"keel":

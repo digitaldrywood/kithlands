@@ -121,6 +121,94 @@ func lockCampaign(t *testing.T) *campaign {
 	return &campaign{t: t, f: f, v: v, low: 100}
 }
 
+func TestStewardLevy(t *testing.T) {
+	for _, mode := range []string{"seal", "debt", "move", "guard", "interrupt", "reload", "aftershock", "low", "fallen", "wall"} {
+		t.Run(mode, func(t *testing.T) {
+			f := stewardParty(t)
+			f.wakeLock("hound")
+			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == lockGuard+"captain" })
+			e := &f.Foes[i]
+			f.Target = e.ID
+			f.Members = [3]point{e.add(point{1, 0}), e.add(point{-5, 0}), e.add(point{0, 5})}
+			f.Mana = [3]float64{40, 60, 90}
+			e.Timer, e.Phase, e.Hits, e.HP = 0, 0, 1, e.MaxHP/2
+			mark, label := f.Members[healer], "levy_interest"
+			switch mode {
+			case "seal":
+				e.HP, mark, label = e.MaxHP, f.Members[tank], "levy_seal"
+			case "debt", "low":
+				e.HP, mark, label = e.MaxHP/5, e.point, "levy_debt"
+				if mode == "low" {
+					f.Mana[tank] = 3
+				}
+			case "aftershock":
+				f.Members[striker] = mark
+			case "fallen":
+				f.Progress.HP[healer] = 0
+				mark = f.Members[striker]
+			case "wall":
+				f.Members[healer] = f.place("vault_seal").point
+				mark = f.Members[striker]
+			}
+			f.advanceFoe(i, .01)
+			if !liveBlast(e) || (point{e.AOEX, e.AOEZ}) != mark {
+				t.Fatal("incorrect mark", e, f.Progress.Message)
+			}
+			switch mode {
+			case "interrupt":
+				f.cast("interrupt")
+				if liveBlast(e) || e.Stun <= 0 {
+					t.Fatal("Daze failed", f.Progress.Message)
+				}
+				f.advanceFoe(i, .05)
+				if f.Mana[healer] != 90 {
+					t.Fatal("interrupted cast drained mana")
+				}
+				return
+			case "guard":
+				f.Shield = 3
+			case "move":
+				f.Members[healer] = e.add(point{0, -4})
+			case "reload":
+				f.transferLeadership(healer)
+				e.HP = e.MaxHP / 5
+				f = reloadOrders(t, f)
+				e = &f.Foes[i]
+				if (point{e.AOEX, e.AOEZ}) != mark {
+					t.Fatal("reload moved mark")
+				}
+			}
+			want := f.Mana
+			switch mode {
+			case "debt":
+				want[tank] -= 6
+			case "low":
+				want[tank] = 0
+			case "fallen", "wall":
+				want[striker] -= 8
+			case "reload":
+				want[healer] -= 8
+			case "aftershock":
+				want[healer] -= 8
+				want[striker] -= 8
+			}
+			f.advanceFoe(i, e.Remaining)
+			if f.Mana != want || !slices.ContainsFunc(f.events, func(v fieldEvent) bool { return v.Kind == "rupture" && v.Label == label }) {
+				t.Fatalf("got %v want %v for %s, %v", f.Mana, want, label, f.events)
+			}
+			if mode == "aftershock" {
+				if !e.Aftershock {
+					t.Fatal("expected second warning")
+				}
+				f.advanceFoe(i, e.Remaining)
+				if f.Mana != want {
+					t.Fatal("aftershock collected twice")
+				}
+			}
+		})
+	}
+}
+
 func TestNinthLockVanguard(t *testing.T) {
 	f := lockCampaign(t).f
 	f.Lock = &lockRun{Phase: "steward", Leg: 3, Captains: f.Lineup}

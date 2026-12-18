@@ -251,6 +251,13 @@ func run() -> void:
 		check(release.global_position == Vector3(-2, 1, 3), "marked ground")
 	await create_timer(1.4).timeout
 	check(fx.voices == 0, "native cue cleanup")
+	for row in [["levy_seal", "anvil", .72], ["levy_interest", "rime", .83], ["levy_debt", "coins", .64]]:
+		var before := fx.voices
+		fx.rupture({"label":row[0], "x":246., "z":-106.})
+		var stamp := fx.get_child(-1) as AudioStreamPlayer3D
+		check(fx.voices == before + 1 and stamp.stream == fx.sounds[row[1]], "Steward voice")
+		check(stamp.bus == &"Effects" and is_equal_approx(stamp.pitch_scale, row[2]), "Steward routing")
+		check(stamp.global_position == Vector3(246., 1., -106.) and stamp.volume_db <= -11., "Steward position and gain")
 	fx.mill_paddle(Vector2(1.2, -4.))
 	var paddle := fx.get_child(-1) as AudioStreamPlayer3D
 	check(paddle.global_position == Vector3(1.2, 1., -4.) and paddle.bus == &"Ambience", "mill paddle")

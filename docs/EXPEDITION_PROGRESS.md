@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · The Steward collects
+
+Scrip first stamps the [tank’s position](proofs/expedition-levy-SbZMuCnL/seal3.webp) with a [brass seal](proofs/expedition-levy-SbZMuCnL/seal5.webp). At 66% health he marks the [visible hero with the most mana](proofs/expedition-levy-SbZMuCnL/interest1.webp). Mira [escaped the siphon](proofs/expedition-levy-SbZMuCnL/interest6.webp) by leaving the marked ground. At 32% he [closes a chain around himself](proofs/expedition-levy-SbZMuCnL/debt3.webp). Alden stayed in range and [lost six mana](proofs/expedition-levy-SbZMuCnL/debt4.webp). Guarding prevents the drain, and Aftershock cannot collect twice.
+
+Inspected three isolated headless Chromium runs starting at different health thresholds. Targeted combat tests, make validate-data, make balance-sim and headless Godot effect and audio routing checks passed. Native playback and listening remain open.
+
 ## December 17 · Choosing a pilot
 
 Senn shows the crew each hero brings, the number of guards at the crossing, the pledged material and quantity, and the aid that weakens the Steward’s escort. The party can compare pilots or close the chart before confirming. The Roll Call riddle still takes a direct answer.

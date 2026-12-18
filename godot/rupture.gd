@@ -7,6 +7,8 @@ static var _rubble: ArrayMesh
 const ACID := preload("res://acid_surge.gdshader")
 const CURRENT := preload("res://undertow.gdshader")
 const WAVES := {"flood": 0, "drain": 1, "undertow": 2, "undertow_echo": 3}
+const LEVY := preload("res://levy.gdshader")
+const LEVIES := {"levy_seal": 0, "levy_interest": 1, "levy_debt": 2}
 const TOLL := preload("res://toll.gd")
 const BRIAR := preload("res://briar.gd")
 const SURFACE := preload("res://rupture.gdshader")
@@ -114,6 +116,10 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 		mesh = breaker()
 		paint.shader = CURRENT
 		paint.set_shader_parameter("current", WAVES[hit.label])
+	elif LEVIES.has(hit.label):
+		mesh = breaker()
+		paint.shader = LEVY
+		paint.set_shader_parameter("levy", LEVIES[hit.label])
 	elif TOLL.TYPES.has(hit.label):
 		mesh = TOLL.bell()
 		paint.shader = TOLL.PROGRAM
@@ -130,7 +136,7 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 		mesh = breaker()
 		paint.shader = SURFACE
 		paint.set_shader_parameter("sea", hit.label == "surge")
-	if paint.shader in [BRIAR.PROGRAM, TOLL.PROGRAM, ROCKFALL, POUNCE] and ground.has_method("cast_bounds"):
+	if paint.shader in [BRIAR.PROGRAM, TOLL.PROGRAM, ROCKFALL, POUNCE, LEVY] and ground.has_method("cast_bounds"):
 		paint.set_shader_parameter("bounds", ground.cast_bounds(position))
 	paint.set_shader_parameter("reduced", reduced)
 	var bank: RefCounted = ground.grade(position)

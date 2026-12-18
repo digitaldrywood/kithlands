@@ -7,6 +7,24 @@ import (
 	"strings"
 )
 
+func (f *fieldSession) markLevy(e *foeState, phase fieldPhase, victim int) {
+	center := e.point
+	warning := phase.Levy.Warning
+	if phase.Levy.Aim != "self" {
+		if phase.Levy.Aim == "mana" {
+			for i := range f.Progress.Size {
+				if f.Progress.HP[i] > 0 && f.Mana[i] > f.Mana[victim] && f.mesh.clear(e.point, f.Members[i]) {
+					victim = i
+				}
+			}
+		}
+		center = f.Members[victim]
+		warning = f.hero(f.Lineup[victim]).Name + " • " + warning
+	}
+	f.markCast(e, phase.Name, phase.Windup, phase.Radius, center)
+	f.Progress.Message = warning
+}
+
 func (f *fieldSession) inLock() bool {
 	a := f.anchor()
 	return a.X > 150 && a.X < 310 && a.Z < -75
