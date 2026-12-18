@@ -117,6 +117,14 @@ func _run() -> void:
 	assert(picker.buttons[1].text.contains("Joins party · Open Healer slot"))
 	assert(picker.buttons[1].tooltip_text.contains("Signature"))
 	hero.available = true
+	var vacancy := {"can_swap": true, "party": [{"role": "Tank", "name": "Brin"}], "recruit_pick": hero.id, "recruit_class": "barrier"}
+	picker.refresh(hero, vacancy)
+	assert(picker.buttons[0].text.contains("Shares Tank with Brin"))
+	assert(picker.buttons[1].text.contains("Suggested   ·   Open Healer slot"))
+	assert(picker.legend.text.contains("Field Alchemist"))
+	vacancy.recruit_pick = "other"
+	picker.refresh(hero, vacancy)
+	assert(not picker.buttons[1].text.contains("Suggested"))
 	hero.active = true
 	hero.class_previews = {"barrier": {"slots": ["brin", "", "alden"], "leader": "brin"}}
 	data.party = [{"role": "Healer", "name": "Mira", "hero_id": "mira"}, {"role": "Tank", "name": "Alden", "hero_id": "alden"}]

@@ -64,12 +64,15 @@ func (f *fieldSession) lockDest() string {
 	}
 }
 
-func (f *fieldSession) recruitmentHint() string {
-	_, hint := f.recruitmentPlan()
-	return hint
+type recruitPlan struct {
+	hero, class, hint string
 }
 
-func (f *fieldSession) recruitmentPlan() (string, string) {
+func (f *fieldSession) recruitmentHint() string {
+	return f.recruitmentPlan().hint
+}
+
+func (f *fieldSession) recruitmentPlan() recruitPlan {
 	var roles []string
 	for i, h := range f.heroes[:3] {
 		if f.roleIndex(i) < 0 {
@@ -77,39 +80,42 @@ func (f *fieldSession) recruitmentPlan() (string, string) {
 		}
 	}
 	if len(roles) == 0 {
-		return "", ""
+		return recruitPlan{}
 	}
 	missing := "Missing " + strings.Join(roles, " and ") + ". "
+	var alternative recruitPlan
 	for _, unlocked := range []bool{true, false} {
 		for _, candidate := range f.heroes {
 			if f.unlocked(candidate.ID) != unlocked {
 				continue
 			}
 			h := f.hero(candidate.ID)
-			if !slices.Contains(roles, h.Role) {
+			if slices.Contains(f.Lineup[:f.Progress.Size], h.ID) {
 				continue
 			}
-			if unlocked {
-				return h.ID, missing + "At camp or an inn, select " + h.Name + " and choose Join party."
+			if slices.Contains(roles, h.Role) {
+				if unlocked {
+					return recruitPlan{hero: h.ID, hint: missing + "At camp or an inn, select " + h.Name + " and choose Join party."}
+				}
+				return recruitPlan{hero: h.ID, hint: missing + "At camp or an inn, finish " + h.Name + "’s story for " + h.Role + "."}
 			}
-			return h.ID, missing + "At camp or an inn, finish " + h.Name + "’s story for " + h.Role + "."
-		}
-	}
-	for _, h := range f.heroes {
-		if slices.Contains(f.Lineup[:f.Progress.Size], h.ID) {
-			continue
-		}
-		for _, c := range h.Classes {
-			if slices.Contains(roles, c.Role) {
+			if alternative.hero != "" {
+				continue
+			}
+			for _, c := range h.Classes {
+				if !slices.Contains(roles, c.Role) {
+					continue
+				}
 				action := "finish their story"
-				if f.unlocked(h.ID) {
+				if unlocked {
 					action = "choose Join party"
 				}
-				return h.ID, missing + "At camp or an inn, set " + f.hero(h.ID).Name + " to " + c.Title + " and " + action + "."
+				alternative = recruitPlan{hero: h.ID, class: c.ID, hint: missing + "At camp or an inn, set " + h.Name + " to " + c.Title + " and " + action + "."}
+				break
 			}
 		}
 	}
-	return "", strings.TrimSpace(missing)
+	return alternative
 }
 
 func (f *fieldSession) lockOption(s fieldSite) (option, bool) {

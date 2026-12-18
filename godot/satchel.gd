@@ -1591,11 +1591,14 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if story and story.id == e.id:
 		_story_choices(story, lines)
 		return
+	var suggestion := picker.suggested_class(e, state)
+	if suggestion:
+		lines.append("[color=#91dbef]Open %s slot   ·   Classes  ›  %s[/color]" % [suggestion.role, suggestion.title])
 	if e.get("swap") and state.get("can_swap"):
 		var plan: Dictionary = e.swap
 		var current: Dictionary = state.party[int(plan.slot)]
 		var lead := "   ·   Takes command" if int(plan.slot) == int(state.leader) else ""
-		lines.append("[color=#f3ce87]Replacing %s%s[/color]" % [current.name, lead])
+		lines.append("[color=#f3ce87]As %s   ·   Replaces %s%s[/color]" % [e.title, current.name, lead])
 		lines.append("HP %d → %d   ·   Power %d → %d   ·   Armor %d → %d" % [current.max_hp, plan.max_hp, current.power, plan.power, current.armor, plan.armor])
 		var gear := "Starter gear" if not plan.worn else "%d equipped" % plan.worn
 		lines.append("%s   ·   Orders   %s" % [gear, str(plan.orders).capitalize()])

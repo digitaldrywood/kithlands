@@ -30,6 +30,15 @@ static func describe(option: Dictionary, selected: bool) -> String:
 	]
 
 
+static func suggested_class(hero: Dictionary, data: Dictionary) -> Dictionary:
+	if not data.get("can_swap") or hero.get("id") != data.get("recruit_pick") or not data.get("recruit_class"):
+		return {}
+	for option in hero.get("classes", []):
+		if option.id == data.recruit_class:
+			return option
+	return {}
+
+
 static func recruitment(role: String, members: Array) -> String:
 	for member in members:
 		if member.role == role:
@@ -221,6 +230,11 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 	)
 	if hero.get("checkpoint"):
 		legend.text = "Your story progress carries over when you change class."
+	var suggestion := suggested_class(hero, data)
+	if suggestion:
+		legend.text = "%s fills the open %s slot." % [suggestion.title, suggestion.role]
+	elif hero.available and not hero.get("active", false) and data.get("recruit_pick") == hero.id:
+		legend.text = "To fill the %s slot, choose Done, then Join party." % hero.role
 	if not data.can_swap:
 		legend.text = "Return to camp or an inn to change class."
 	var names := PackedStringArray()
@@ -249,11 +263,18 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		var detail: String = "Signature   ·   " + c.signature
 		if not hero.available:
 			detail = recruitment(c.role, data.party)
+		elif not hero.get("active", false):
+			detail = "Open " + c.role + " slot"
+			for member in data.party:
+				if member.role == c.role:
+					detail = "Shares " + c.role + " with " + member.name
 		elif hero.get("class_previews", {}).has(c.id):
 			detail = "Review party changes  ›"
 			for m in data.party:
 				if m.role == c.role and m.hero_id != hero.id:
 					detail = "Review   ·   " + m.name + " moves to reserve  ›"
+		if suggestion and suggestion.id == c.id:
+			detail = "Suggested   ·   Open " + c.role + " slot"
 		var armor: String = c.starter_armor
 		if c.get("armor_type") and c.armor_type != armor:
 			armor += " → " + c.armor_type
@@ -264,7 +285,7 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		if not compact:
 			b.text += "\n" + c.description
 		b.accessibility_name = describe(c, selected) + ". " + detail + ". " + c.description
-		b.tooltip_text = c.playstyle + "\n" + c.description + ("\nSignature · " + c.signature if not hero.available else "")
+		b.tooltip_text = c.playstyle + "\n" + c.description + ("\nSignature · " + c.signature if not hero.available or not hero.get("active", false) else "")
 		b.add_theme_font_size_override("font_size", 15)
 		b.add_theme_stylebox_override(
 			"disabled",

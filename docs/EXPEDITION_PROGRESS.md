@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · A healer from the reserve
+
+If nobody has a class selected for the missing role, the roster and boss advice prefer a class change for an unlocked reserve over changing a locked hero and playing a new story. The roster shows which class fills the vacancy and who would be replaced in the current class. A current match still takes precedence over a class change.
+
+In a staged save with Alden and Rook, Kest in reserve and no healer selected anywhere, the previous build sent the player to recruit Mira as a Springkeeper. TestReserveClassForVacancy reproduced that result before the fix. Headless Chrome at 1087 × 843 now shows [Kest as a Pine Hunter](proofs/expedition-vacancy-ueiUbd/step2.webp), [Fen Druid as the healer suggestion](proofs/expedition-vacancy-ueiUbd/step3.webp), [the confirmed class](proofs/expedition-vacancy-ueiUbd/step4.webp), [Join party](proofs/expedition-vacancy-ueiUbd/step5.webp) and [three members](proofs/expedition-vacancy-ueiUbd/step6.webp). The browser sent only class:kest:bloom and swap:kest. The team stayed at two after the class change. The headless Godot field_class_picker_test.gd and targeted Go recruitment, class reassignment, boss advice and Ninth Lock tests passed.
+
 ## December 18 · Joining from the roster
 
 At camp or an inn, press R to see the same recruit the quest giver recommends. If a reserve fills an empty role, Join party takes priority over replaying their story. If the role is taken, the comparison still names the hero who would leave. Recruitment stories and class changes still require an explicit choice.

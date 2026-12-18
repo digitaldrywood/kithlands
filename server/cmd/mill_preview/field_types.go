@@ -299,6 +299,7 @@ type fieldFrame struct {
 	Roster       []fieldHero `json:"roster"`
 	RecruitGuide bool        `json:"recruit_guide,omitempty"`
 	RecruitPick  string      `json:"recruit_pick,omitempty"`
+	RecruitClass string      `json:"recruit_class,omitempty"`
 	CanSwap      bool        `json:"can_swap"`
 	gardenView
 	Gathering string `json:"gathering"`

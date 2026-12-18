@@ -269,6 +269,31 @@ func TestNoSelectedHealerAdvice(t *testing.T) {
 	}
 }
 
+func TestReserveClassForVacancy(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("kest")
+	for _, change := range []string{"mira:chain", "fenn:frost", "oren:cleave"} {
+		f.changeClass(change)
+	}
+	f = reloadOrders(t, f)
+	v := f.frame(false)
+	if v.RecruitPick != "kest" || v.RecruitClass != "bloom" || !strings.Contains(f.recruitmentHint(), "Kest to Fen Druid") {
+		t.Fatal(v.RecruitPick, v.RecruitClass, f.recruitmentHint())
+	}
+	if f.hero("kest").Role != f.hero("rook").Role || f.Progress.Size != 2 {
+		t.Fatal("recommendation changed the company")
+	}
+	v = pulse(f, fieldCommand{Action: "class:" + v.RecruitPick + ":" + v.RecruitClass})
+	if v.RecruitPick != "kest" || v.RecruitClass != "" || len(v.Party) != 2 {
+		t.Fatal("class choice should leave Join party available")
+	}
+	v = pulse(f, fieldCommand{Action: "swap:" + v.RecruitPick})
+	if len(v.Party) != 3 || v.Party[2].HeroID != "kest" || v.RecruitPick != "" || v.RecruitClass != "" {
+		t.Fatal("expected Kest in the third slot")
+	}
+}
+
 func TestReserveBossAdvice(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")
