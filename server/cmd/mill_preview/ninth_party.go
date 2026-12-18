@@ -83,7 +83,7 @@ func (f *fieldSession) recruitmentPlan() recruitPlan {
 		return recruitPlan{}
 	}
 	missing := "Missing " + strings.Join(roles, " and ") + ". "
-	var alternative recruitPlan
+	var saved, fresh, alternative recruitPlan
 	for _, unlocked := range []bool{true, false} {
 		for _, candidate := range f.heroes {
 			if f.unlocked(candidate.ID) != unlocked {
@@ -97,7 +97,14 @@ func (f *fieldSession) recruitmentPlan() recruitPlan {
 				if unlocked {
 					return recruitPlan{hero: h.ID, hint: missing + "At camp or an inn, select " + h.Name + " and choose Join party."}
 				}
-				return recruitPlan{hero: h.ID, hint: missing + "At camp or an inn, finish " + h.Name + "’s story for " + h.Role + "."}
+				if f.storyCheckpoint(h.ID) != nil {
+					if saved.hero == "" || f.Chapters[h.ID] > f.Chapters[saved.hero] {
+						saved = recruitPlan{hero: h.ID, hint: missing + "At camp or an inn, select " + h.Name + " and choose Resume story for " + h.Role + "."}
+					}
+				} else if fresh.hero == "" {
+					fresh = recruitPlan{hero: h.ID, hint: missing + "At camp or an inn, finish " + h.Name + "’s story for " + h.Role + "."}
+				}
+				continue
 			}
 			if alternative.hero != "" {
 				continue
@@ -114,6 +121,12 @@ func (f *fieldSession) recruitmentPlan() recruitPlan {
 				break
 			}
 		}
+	}
+	if saved.hero != "" {
+		return saved
+	}
+	if fresh.hero != "" {
+		return fresh
 	}
 	return alternative
 }

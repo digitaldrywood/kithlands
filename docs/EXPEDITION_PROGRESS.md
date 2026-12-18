@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · The party at camp
+
+The roster first recommends a reserve already able to fill an open role. Otherwise it prefers the furthest saved recruitment that fits before suggesting a new story. This selection also feeds the boss and rescue advice. During a solo story, Classes now checks the roles of the party waiting at camp. Selecting a different class still requires returning to camp or an inn.
+
+In a headless browser, R opened [Mira’s saved chapter](proofs/expedition-recruit-jKbWlp/step2.webp). Resume story restored [the Well Bat objective](proofs/expedition-recruit-jKbWlp/step3.webp). [Class previews](proofs/expedition-recruit-jKbWlp/step5.webp) showed Springkeeper would join and Mill Warden would enter reserve behind Alden. After Leave story, [the roster](proofs/expedition-recruit-jKbWlp/step7.webp) still selected Mira at 1/10. TestPausedRecruitAdvice reproduced the skipped chapter before the change. Recruitment, reserve, checkpoint and boss advice tests passed, along with the headless Godot field_class_picker_test.gd and Web export.
+
 ## December 18 · Late pledges at the Ninth Lock
 
 Accepting Water on credit before pledging used to lock Alden into the Cistern crew for future rescues. New dispatches now follow the pledge, including the pilot preview, guard count, crew and supplies. The original errand keeps its own reward. Crews already on the water keep the choice recorded at dispatch.

@@ -237,10 +237,12 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		legend.text = "To fill the %s slot, choose Done, then Join party." % hero.role
 	if not data.can_swap:
 		legend.text = "Return to camp or an inn to change class."
+	var home: Array = data.get("roster", []).filter(func(h): return h.get("at_camp", false))
+	var members: Array = data.party if home.is_empty() else home
 	var names := PackedStringArray()
-	for m in data.party:
+	for m in members:
 		names.append(m.name + " (" + m.role + ")")
-	party.text = "Party    " + "   ·   ".join(names)
+	party.text = ("Party    " if home.is_empty() else "At camp    ") + "   ·   ".join(names)
 	while buttons.size() < hero.classes.size():
 		var button := Button.new()
 		choices.add_child(button)
@@ -262,10 +264,10 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		b.disabled = selected or not data.can_swap
 		var detail: String = "Signature   ·   " + c.signature
 		if not hero.available:
-			detail = recruitment(c.role, data.party)
-		elif not hero.get("active", false):
+			detail = recruitment(c.role, members)
+		elif not hero.get("active", false) and not hero.get("at_camp", false):
 			detail = "Open " + c.role + " slot"
-			for member in data.party:
+			for member in members:
 				if member.role == c.role:
 					detail = "Shares " + c.role + " with " + member.name
 		elif hero.get("class_previews", {}).has(c.id):

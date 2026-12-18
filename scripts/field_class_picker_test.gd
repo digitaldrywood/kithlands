@@ -116,6 +116,16 @@ func _run() -> void:
 	assert(picker.buttons[0].text.contains("Reserve · Brin fills Tank"))
 	assert(picker.buttons[1].text.contains("Joins party · Open Healer slot"))
 	assert(picker.buttons[1].tooltip_text.contains("Signature"))
+	var solo := {
+		"can_swap": false,
+		"party": [{"role": "Healer", "name": "Mira"}],
+		"roster": [{"role": "Tank", "name": "Brin", "at_camp": true}, {"role": "Healer", "name": "Mira"}]
+	}
+	picker.refresh(hero, solo)
+	assert(picker.party.text.begins_with("At camp"))
+	assert(picker.buttons[0].text.contains("Reserve · Brin fills Tank"))
+	assert(picker.buttons[1].accessibility_name.contains("Joins party · Open Healer slot"))
+	assert(picker.buttons[1].disabled)
 	hero.available = true
 	var vacancy := {"can_swap": true, "party": [{"role": "Tank", "name": "Brin"}], "recruit_pick": hero.id, "recruit_class": "barrier"}
 	picker.refresh(hero, vacancy)

@@ -294,6 +294,56 @@ func TestReserveClassForVacancy(t *testing.T) {
 	}
 }
 
+func TestPausedRecruitAdvice(t *testing.T) {
+	f := fresh(t)
+	for i, id := range []string{"rook", "mira"} {
+		if !f.storyAction("story:" + id) {
+			t.Fatal(id)
+		}
+		f.Chapters[id] = i + 1
+		if !f.storyAction("story:leave") {
+			t.Fatal("leave", id)
+		}
+	}
+	f = reloadOrders(t, f)
+	if v := f.frame(false); v.RecruitPick != "mira" || !strings.Contains(f.recruitmentHint(), "Resume story") {
+		t.Fatal("lost furthest saved recruit", v.RecruitPick, f.recruitmentHint())
+	}
+	if !f.storyAction("story:mira") {
+		t.Fatal("resume")
+	}
+	f = reloadOrders(t, f)
+	v := f.frame(false)
+	if v.RecruitPick != "" || len(v.Party) != 1 || v.Party[0].HeroID != "mira" || f.Chapters["mira"] != 2 {
+		t.Fatal("wrong solo party or story step")
+	}
+	for _, hero := range v.Roster {
+		if hero.AtCamp != (hero.ID == "alden") {
+			t.Fatal("incorrect home party", hero.ID, hero.AtCamp)
+		}
+	}
+	if !strings.Contains(f.homecomingCard(f.story("mira")).Errand.Work, "active party") {
+		t.Fatal("healer should join")
+	}
+	f.storyAction("story:leave")
+	f.unlock("kest")
+	v = f.frame(false)
+	if v.RecruitPick != "mira" {
+		t.Fatal("suggested an occupied role", v.RecruitPick)
+	}
+	for _, hero := range v.Roster {
+		if hero.AtCamp {
+			t.Fatal("stale home party after return", hero.ID)
+		}
+	}
+	f.unlock("rook")
+	f.swap("rook")
+	f.changeClass("kest:bloom")
+	if f.frame(false).RecruitPick != "kest" {
+		t.Fatal("ready reserve should take precedence", f.recruitmentHint())
+	}
+}
+
 func TestReserveBossAdvice(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

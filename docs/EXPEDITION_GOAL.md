@@ -838,6 +838,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.
 - [x] [Show an eligible reserve class when no hero has the missing role selected](EXPEDITION_PROGRESS.md#december-18--a-healer-from-the-reserve). Keep class selection and party changes separate.
+- [x] [Resume the furthest matching recruit and show the party at camp](EXPEDITION_PROGRESS.md#december-18--the-party-at-camp) while reviewing solo classes. Keep ready reserves first.
 - [x] [Select the suggested recruit when opening the roster at camp](EXPEDITION_PROGRESS.md#december-18--joining-from-the-roster), prioritize open slots and verify both joining and replacing.
 - [x] [Name a reserve, recruit or class change for an open party slot](EXPEDITION_PROGRESS.md#december-18--finding-a-healer-before-the-belfry) in boss guidance. Check the advice before and after acceptance.
 - [x] [Reposition the healer for a wounded ally behind cover](EXPEDITION_PROGRESS.md#december-18--healing-around-cover) while respecting Hold, profile thresholds and frontline visibility.

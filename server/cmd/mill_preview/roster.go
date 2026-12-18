@@ -61,6 +61,7 @@ type fieldHero struct {
 	Description string `json:"description"`
 	Available   bool   `json:"available"`
 	Active      bool   `json:"active"`
+	AtCamp      bool   `json:"at_camp,omitempty"`
 }
 type homeTeam struct {
 	Lineup    [3]string
@@ -484,6 +485,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].Primaries = f.primaries(h.ID)
 		v.Roster[i].restedView = f.restedView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
+		v.Roster[i].AtCamp = f.Home != nil && slices.Contains(f.Home.Lineup[:], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
 		if v.CanSwap && v.Roster[i].Available && !v.Roster[i].Active {
 			v.Roster[i].Swap = f.previewSwap(v.Roster[i])
