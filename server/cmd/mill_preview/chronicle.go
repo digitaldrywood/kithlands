@@ -350,6 +350,10 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	if details.Item == "" && details.XP == 0 && details.Gold == 0 {
 		details.Received = "Already collected on your first journey."
 	}
+	if bonus := f.guardianBonus(d, f.Marks["settled:"+d.ID]); bonus != "" {
+		contract := f.contract(d.ID).Name + " · 3 heroes\n" + bonus
+		details.Bonus = strings.TrimSpace(details.Bonus + "\n" + contract)
+	}
 	clue := d.Steps[restoration][2]
 	if vow := f.vow(d); vow != nil && f.Marks["kept:"+d.ID] > 0 {
 		clue = vow.Outcome + "\n\n" + clue

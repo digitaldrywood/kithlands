@@ -3,9 +3,35 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
+
+func TestGuardianHomecoming(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		f := fresh(t)
+		pulse(f, fieldCommand{Action: "story:" + d.ID})
+		f.questItem("approach:"+d.ID, offerAid)
+		first := *f.homecomingCard(d).Errand
+		name := f.contract(d.ID).Name
+		if name == "" || strings.Contains(first.Bonus, name) {
+			t.Fatalf("%s promised an unsettled contract %q", d.ID, first.Bonus)
+		}
+		for decision, other := range map[int]int{offerAid: standWatch, standWatch: offerAid} {
+			f.Marks["settled:"+d.ID] = decision
+			got := f.homecomingCard(d).Errand
+			want := f.guardianBonus(d, decision)
+			if !strings.Contains(got.Bonus, name+" · 3 heroes\n"+want) || !strings.HasPrefix(got.Bonus, first.Bonus) || strings.Contains(got.Bonus, f.guardianBonus(d, other)) {
+				t.Fatalf("%s missing or stale agreement %q", d.ID, got.Bonus)
+			}
+			got.Bonus = first.Bonus
+			if !reflect.DeepEqual(*got, first) {
+				t.Fatalf("%s changed the turn-in reward", d.ID)
+			}
+		}
+	}
+}
 
 func TestGuardianAgreements(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {

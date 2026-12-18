@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Guardian choices and contract rewards
+
+Recall now directs the party to the resident while a contract reward is waiting. If victory lands during the cast, Recall cancels and refunds its cooldown. The explicit abandon action remains available. In a staged headless browser run, pressing 8 after the last wave kept the group in the field and [named Ferryman Ivo](proofs/expedition-accord-jU7Y2D/recall.webp). TestContractTurnIn exercises both cast timings, the gate, abandonment, reload and collection across the regions.
+
+The homecoming sheet names the three-hero contract affected by the guardian decision. Compare the [shorter defense](proofs/expedition-accord-jU7Y2D/aid.webp) with the [extra trout](proofs/expedition-accord-jU7Y2D/watch.webp) in staged Alden saves. TestGuardianHomecoming checks both decisions and an unresolved plan in every homeland. The gear comparison and immediate reward stay intact.
+
 ## December 18 · What changed before the quest
 
 If the party wins before accepting a hunt, Elin now tells you why the running mill is still unsafe and Tor explains how the broken collar grew back. Both rematches still need a new victory. Their offers, objectives, turn-ins and completed journal entries follow the kill history at acceptance. A first win after acceptance keeps the original ending. No new save fields or additional payouts.
