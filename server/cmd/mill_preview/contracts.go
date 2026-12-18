@@ -549,6 +549,17 @@ func (f *fieldSession) wavePosition(slot int) point {
 	return pos
 }
 
+func (f *fieldSession) waveEntries() []point {
+	if f.Contract == nil || f.Contract.Delay <= 0 || f.ReturningGrace > 0 || f.departed() {
+		return nil
+	}
+	entries := []point{f.wavePosition(0)}
+	if f.contractStage().Partner != "" {
+		entries = append(entries, f.wavePosition(1))
+	}
+	return entries
+}
+
 func (f *fieldSession) spawnWave() {
 	c := f.Contract
 	c.Wave++
@@ -648,13 +659,10 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		progress := fmt.Sprintf("%d / %d", c.Index, len(d.Stages))
 		if stage.Waves > 1 && c.Wave > 0 {
 			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
-			if c.Delay > 0 && f.ReturningGrace == 0 && !f.departed() {
+			if entries := f.waveEntries(); len(entries) > 0 {
 				v.Reinforcements = &incomingWave{
 					fieldCast: fieldCast{Cast: fmt.Sprintf("Wave %d of %d", c.Wave+1, stage.Waves), Remaining: c.Delay, Duration: reinforcementDelay},
-					Entries:   []point{f.wavePosition(0)},
-				}
-				if stage.Partner != "" {
-					v.Reinforcements.Entries = append(v.Reinforcements.Entries, f.wavePosition(1))
+					Entries:   entries,
 				}
 			}
 		}

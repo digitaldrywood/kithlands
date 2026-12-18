@@ -59,8 +59,15 @@ func (f *fieldSession) move(dt float64) {
 	f.walkLeader(dt)
 	next := f.anchor()
 	focus := f.formationTarget()
+	var entries []point
+	if focus == nil && f.direction == (point{}) && len(f.path) == 0 && f.pending == "" && f.engaging == "" {
+		entries = f.waveEntries()
+		if len(entries) > 0 && (next.dist(entries[0]) > formationTether || !f.mesh.clear(next, entries[0])) {
+			entries = nil
+		}
+	}
 	if line := f.handoffLine; line != nil {
-		if focus == nil && f.restingFormation() {
+		if focus == nil && len(entries) == 0 && f.restingFormation() {
 			return
 		}
 		if focus == nil || line.target != focus.ID || line.enemy.dist(focus.point) > .25 || line.shape != f.Formation || line.members != f.Members {
@@ -70,6 +77,9 @@ func (f *fieldSession) move(dt float64) {
 	forward := f.Facing
 	if focus != nil && focus.dist(next) > .1 {
 		forward = focus.point.sub(next).mul(1 / focus.dist(next))
+	}
+	if len(entries) > 0 && next.dist(entries[0]) > .1 {
+		forward = entries[0].sub(next).mul(1 / next.dist(entries[0]))
 	}
 	side := f.wings(forward)
 	for j := 1; j < f.Progress.Size; j++ {
@@ -85,8 +95,13 @@ func (f *fieldSession) move(dt float64) {
 		if f.Progress.HP[i] == 0 {
 			continue
 		}
-		_, plan := f.plan(i)
 		wing := side.mul(float64(2*j - 3))
+		if len(entries) > 0 {
+			goal := f.firingPosition(i, &fieldEnemy{point: entries[0]}, wing, entries[1:])
+			f.Members[i] = f.mesh.approach(f.Members[i], goal, step)
+			continue
+		}
+		_, plan := f.plan(i)
 		f.Members[i] = f.mobileStep(i, j, wing, step, focus, plan.Evade)
 	}
 }

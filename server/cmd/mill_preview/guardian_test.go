@@ -7,6 +7,71 @@ import (
 	"testing"
 )
 
+func TestReinforcementFormation(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.contractAction(d.ID)
+			f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Waves > 1 })
+			f.warp(f.contractGoal().point)
+			f.spawnWave()
+			for _, e := range f.contractEnemies() {
+				if e.HP > 0 {
+					f.hit(e, tank, e.HP, "link")
+				}
+			}
+			entries := f.frame(false).Reinforcements.Entries
+			for leader := range f.Progress.Size {
+				f.Leader = leader
+				f.Facing = point{X: -1}
+				f.warp(f.contractGoal().point)
+				anchor := f.anchor()
+				for range 40 {
+					f.move(.05)
+				}
+				settled := f.Members
+				f.move(.05)
+				if f.Members != settled {
+					t.Fatal("formation still moving", leader, settled, f.Members)
+				}
+				if f.anchor() != anchor {
+					t.Fatal("moved controlled hero")
+				}
+				for i := range f.Progress.Size {
+					if i == leader {
+						continue
+					}
+					at := f.Members[i]
+					if at.dist(entries[0]) > f.attackReach(i) || !f.mesh.clear(at, entries[0]) {
+						t.Fatal("out of position", leader, i, at, entries)
+					}
+					if f.attackReach(i) > 3 {
+						for _, entry := range entries {
+							if at.dist(entry) < meleeBuffer {
+								t.Fatal("back line on incoming wave", leader, i, at, entries)
+							}
+						}
+					}
+				}
+			}
+			f.Leader = tank
+			f.warp(f.contractGoal().point)
+			f.posts = map[string]point{f.Lineup[healer]: f.Members[healer]}
+			f.move(.05)
+			if f.Members[healer] != f.anchor() {
+				t.Fatal("ignored hold order")
+			}
+			f.posts = nil
+			f.direction = point{X: -1}
+			start := f.anchor()
+			f.move(.05)
+			if f.anchor() == start || f.Members[healer].X <= start.X {
+				t.Fatal("ignored travel formation", start, f.Members)
+			}
+		})
+	}
+}
+
 func TestContractReinforcementClock(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) {

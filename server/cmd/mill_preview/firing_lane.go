@@ -38,6 +38,10 @@ type combatLine struct {
 // Measure combat slots from the enemy, independent of the leader's last
 // movement direction. Near a wall try the flanks before shortening the lane.
 func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
+	return f.firingPosition(i, &e.fieldEnemy, wing, nil)
+}
+
+func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats []point) point {
 	lead := f.anchor()
 	back := f.Facing.mul(-1)
 	if d := e.dist(lead); d > .1 {
@@ -51,7 +55,7 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 	}
 	reach := f.attackReach(i)
 	at := f.Members[i]
-	keep := f.handoffLine != nil && f.handoffLine.target == e.ID
+	keep := e.ID != "" && f.handoffLine != nil && f.handoffLine.target == e.ID
 	if reach <= 3 {
 		if keep && at.dist(lead) > .7 && e.dist(at) >= .8 && e.dist(at) < reach-.1 && f.mesh.clear(at, e.point) {
 			return at
@@ -87,7 +91,6 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 	}
 	front := f.frontliner()
 	const spacing = foeMeleeReach + .55
-	var threats []point
 	var idle []patrolZone
 	for j := range f.Foes {
 		other := &f.Foes[j]

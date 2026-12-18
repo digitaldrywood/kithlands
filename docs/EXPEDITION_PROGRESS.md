@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Holding the line between waves
+
+A leader facing away from the next wave could pull the back line onto the marked ground in all nine contracts. Companions now use their combat positions when the leader stops close to the visible first entry. The second entry also counts as a threat. In headless Chromium, [Rook and Mira wait behind Alden](proofs/expedition-line-9G1Xod/step2.webp) and [cast from there on arrival](proofs/expedition-line-9G1Xod/step3.webp). TestReinforcementFormation failed before the fix and passed afterward across all nine contracts, including control changes, spacing, hold and movement orders. Contract reinforcement clock, reclaim, wipe loot, backline crossing and steward tests passed along with make balance-sim. Native playback remains unchecked.
+
 ## December 18 · Where reinforcements land
 
 Players have 2.5 seconds to choose where to meet the next wave. [Two entry points](proofs/expedition-wave-ROwP26/ROwP26-1.webp) [close inward](proofs/expedition-wave-ROwP26/ROwP26-2.webp) and clear [when the bats arrive](proofs/expedition-wave-ROwP26/ROwP26-3.webp). The [single orchard marker](proofs/expedition-wave-ROwP26/FGnsB1-1.webp) is partly obscured by flowers at this angle and disappears [on arrival](proofs/expedition-wave-ROwP26/FGnsB1-3.webp). Inspected both in headless Chromium. TestContractReinforcementClock checks spawn positions across nine contracts including reload. Contract reclaim and wipe tests and headless field_rupture_test and field_heritage_test passed. Native playback and static reduced-motion marks still need visual checks.
