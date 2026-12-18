@@ -212,7 +212,8 @@ func _present() -> void:
 			b.get_child(1).text = choice.left(cut).strip_edges() if cut >= 0 else choice
 			b.get_child(2).text = choice.substr(cut + 1).strip_edges() if cut >= 0 else ""
 	_mark_choice()
-	farewell.visible = not confirm.visible and card.get("dismiss") != "contract:stay"
+	var dismiss_in_list: bool = not card.replies.is_empty() and card.replies[0].id == card.get("dismiss")
+	farewell.visible = not confirm.visible and not dismiss_in_list and card.get("dismiss") != "contract:stay"
 	var offered: bool = quest and card.replies and card.replies[0].id.ends_with(":accept")
 	farewell.text = "Step away" if card.get("brush") else ("Not now" if offered else "Farewell")
 	farewell.add_theme_stylebox_override("normal", normal if card.replies else chosen)

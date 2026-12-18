@@ -550,6 +550,10 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 		f.beginTrial(d, q)
 		return
 	}
+	if f.pendingPledge(d) {
+		f.openStoryChoice(id)
+		return
+	}
 	if i == homecoming {
 		f.openStoryChoice(id)
 		f.Progress.Message = d.Steps[i][1]

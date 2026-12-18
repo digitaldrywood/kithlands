@@ -841,7 +841,7 @@ func explore_origins() -> void:
 				if not game.council.card.solved:
 					var before: Dictionary = game.council.card
 					var result := id + "-" + scene + "-result"
-					await key(KEY_1)
+					await key(KEY_2 if before.get("dismiss") == "unpledged:" + id + ":decline" else KEY_1)
 					if game.council.confirm.visible:
 						await key(KEY_ENTER)
 					if not await _await_snapshot(func(): return game.council.card != before, result):

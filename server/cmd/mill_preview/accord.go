@@ -63,7 +63,7 @@ func (d storyDef) preparing(s *expedition) bool {
 func (f *fieldSession) openDecision(d storyDef) (site, name, kind string) {
 	switch f.Chapters[d.ID] {
 	case fieldwork:
-		if f.Marks["vow:"+d.ID] == 0 {
+		if f.pendingPledge(d) {
 			return d.stepID(councilVisit), d.Chronicle.Speaker, "pledge"
 		}
 	case sentinel:

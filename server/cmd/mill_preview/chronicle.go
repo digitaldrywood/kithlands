@@ -308,6 +308,18 @@ func (f *fieldQuests) appendPledgeNotes(notes []storyNote, d storyDef) []storyNo
 	return notes
 }
 
+func (f *fieldSession) pendingPledge(d storyDef) bool {
+	if d.ID == "" || f.Chapters[d.ID] != fieldwork || f.Marks["vow:"+d.ID] != 0 {
+		return false
+	}
+	for branch := range d.Chronicle.Choices {
+		if f.Marks["pledge:"+d.ID+":"+strconv.Itoa(branch)] > 0 {
+			return false
+		}
+	}
+	return true
+}
+
 func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 	c := d.Chronicle
 	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Response: fmt.Sprintf("Pledge before completing “%s”.", d.Steps[fieldwork][1])}

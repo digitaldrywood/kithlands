@@ -8,6 +8,9 @@ import (
 )
 
 func chapterReply(id string, card *councilCard) string {
+	if card != nil && len(card.Replies) == 2 && card.Replies[1].ID == "unpledged:"+id {
+		return "reply:" + card.Replies[1].ID
+	}
 	if card != nil && len(card.Replies) == 1 && (card.Replies[0].ID == "opening:"+id || card.Replies[0].ID == "homecoming:"+id) {
 		return "reply:" + card.Replies[0].ID
 	}
@@ -25,7 +28,7 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 		var cmd fieldCommand
 		if trial := f.trialView(d); trial != nil {
 			cmd.Action = trial.Serial + "guide"
-		} else if (step == homecoming || step == 0) && f.near(s) && f.pending == "" && !f.inBattle() {
+		} else if (step == homecoming || step == fieldwork || step == 0) && f.near(s) && f.pending == "" && !f.inBattle() {
 			cmd.Action = chapterReply(d.ID, f.conversation())
 		} else if tick%6 == 0 {
 			if f.frame(false).Combat {

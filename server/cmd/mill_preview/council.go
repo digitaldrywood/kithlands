@@ -112,6 +112,18 @@ func (f *fieldSession) conversation() *councilCard {
 	if d.ID != "" && f.Chapters[d.ID] == homecoming && f.near(f.place(d.stepID(homecoming))) {
 		return f.storyChoice(d.stepID(homecoming), f.homecomingCard(d))
 	}
+	if f.pendingPledge(d) && f.meeting.storySite == d.stepID(fieldwork) && f.near(f.place(d.stepID(fieldwork))) {
+		return f.storyChoice(d.stepID(fieldwork), &councilCard{
+			HeroID: d.ID, Name: "Before you finish", Place: d.Chronicle.Title,
+			Clue:     "Return to " + d.Chronicle.Speaker + " to choose a pledge before you finish this task.",
+			Question: "Finishing now closes both paths for this journey.",
+			Response: d.Chronicle.Choices[0][0] + "\n" + d.Chronicle.Choices[1][0],
+			Replies: []answer{
+				{ID: "unpledged:" + d.ID + ":decline", Label: "Keep my options open"},
+				{ID: "unpledged:" + d.ID, Label: "Finish without a pledge"},
+			},
+		})
+	}
 	if c := f.approachCard(d); c != nil {
 		return f.storyChoice(d.stepID(fieldwork), c)
 	}
@@ -175,6 +187,10 @@ func (f *fieldSession) reply(action string) {
 	}
 	if c.Brush {
 		f.brushReply(c, action)
+		return
+	}
+	if action == "reply:unpledged:"+c.HeroID && len(c.Replies) == 2 && action == "reply:"+c.Replies[1].ID {
+		f.finishChapter(f.story(c.HeroID), fieldwork, false)
 		return
 	}
 	if f.meeting.storySite != "" && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {

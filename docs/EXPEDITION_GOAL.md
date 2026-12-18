@@ -971,6 +971,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Keep completed guide decisions and original rewards in the journal across regions](EXPEDITION_PROGRESS.md#december-18--guide-decisions-at-camp)
 - [x] [Match the acceptance message to the first hunt in all nine openings.](EXPEDITION_PROGRESS.md#december-18--first-hunt-confirmation)
 - [x] [Explain empty target selection and connect the first hunt, puzzle and second patrol.](EXPEDITION_PROGRESS.md#december-18--from-hunt-to-puzzle)
+- [x] [Require an explicit choice before fieldwork closes an unanswered pledge in all nine stories.](EXPEDITION_PROGRESS.md#december-18--keeping-a-pledge-open)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

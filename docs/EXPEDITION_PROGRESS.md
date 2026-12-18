@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Keeping a pledge open
+
+The [warning](proofs/expedition-pledge-tpJMbv/step2.webp) names the speaker and both routes. Keeping the decision open leaves the task and reward pending. Finishing pays once and leads to the [guardian decision](proofs/expedition-pledge-tpJMbv/step4.webp). Existing pledges, including older saves without vow marks, bypass this question. Tested unpledged fieldwork, pledge handoff, chronicle choices, solo origin completion, guardian agreements and replays in Go. Headless Godot dialogue, notice and journal checks passed. Inspected both options with keyboard in Chrome on an isolated Alden fieldwork save. Native and touch flows remain unchecked.
+
 ## December 18 · From hunt to puzzle
 
 Tab now explains the [14 m limit](proofs/expedition-hunt-fSBecA/range.webp) when no target is available. Brin follows crumbs to a chain trolley and Kest gathers down to line the basket. Completing a first trial supplies the next live hunt or patrol wait when tracking is enabled. The HUD omits a duplicate if the tracker already shows it. TestScoutRange, TestFocusDuringBattle, TestTrialSolutions, TestStarterInspection, TestEarlyStoryPatrol, make validate-data and make balance-sim passed. Inspected headless Chrome at Elin and from a separate save on the bridge. Tab selected the bat, Enter pursued it, the [kill](proofs/expedition-hunt-fSBecA/kill.webp) revealed the cut rope and clicking the corpse opened [manual loot](proofs/expedition-hunt-fSBecA/loot.webp). Loot all gave [six gold and a Stonecut edge](proofs/expedition-hunt-fSBecA/receipt.webp) while keeping the clue visible. Native and touch checks remain open.

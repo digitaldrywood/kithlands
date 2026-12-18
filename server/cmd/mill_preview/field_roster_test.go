@@ -346,7 +346,7 @@ func TestFieldFirstStoryAuto(t *testing.T) {
 					var cmd fieldCommand
 					if trial := f.trialView(d); trial != nil {
 						cmd.Action = trial.Serial + "guide"
-					} else if i == homecoming || i == 0 {
+					} else if i == homecoming || i == fieldwork || i == 0 {
 						cmd.Action = chapterReply(d.ID, f.conversation())
 					}
 					v := pulse(f, cmd)

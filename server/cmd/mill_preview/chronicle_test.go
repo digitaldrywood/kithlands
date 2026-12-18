@@ -257,8 +257,43 @@ func TestPledgeHandoff(t *testing.T) {
 				if strings.Contains(f.chronicleCard(d).FollowUp, route.Title) {
 					t.Fatal("legacy choice advertised unavailable work")
 				}
+				f.Chapters[d.ID] = fieldwork
+				if site, _, _ := f.openDecision(d); site != "" || f.pendingPledge(d) {
+					t.Fatal("legacy pledge offered again")
+				}
 			})
 		}
+	}
+}
+
+func TestUnpledgedFieldwork(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			f.Chapters[d.ID] = fieldwork
+			site := d.stepID(fieldwork)
+			f.warp(f.place(site).point)
+			before := f.count(d.Chronicle.Resource)
+			skip := "reply:unpledged:" + d.ID
+			f.reply(skip)
+			use(t, f, site)
+			card := f.conversation()
+			if card == nil || chapterReply(d.ID, card) != skip || !strings.Contains(card.Clue, d.Chronicle.Speaker) || len(card.Replies) != 2 || card.Replies[0].ID != card.Dismiss {
+				t.Fatal("missing pledge warning", card)
+			}
+			f.reply("reply:" + card.Dismiss)
+			f.reply(skip)
+			if f.conversation() != nil || f.Chapters[d.ID] != fieldwork || f.count(d.Chronicle.Resource) != before || f.Marks["chronicle:"+site] != 0 {
+				t.Fatal("dismissal spent the pledge or paid early")
+			}
+			use(t, f, site)
+			f.reply(skip)
+			f.reply(skip)
+			if next := f.conversation(); next == nil || !next.Approach || f.Chapters[d.ID] != sentinel || f.count(d.Chronicle.Resource) != before+1 || f.vow(d) != nil {
+				t.Fatal("expected one harvest and the guardian choice", next)
+			}
+		})
 	}
 }
 
