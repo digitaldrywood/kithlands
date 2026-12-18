@@ -1,6 +1,9 @@
 package main
 
-import "strconv"
+import (
+	"slices"
+	"strconv"
+)
 
 type ancestralSkill struct {
 	fieldSkill
@@ -130,9 +133,24 @@ type tidePulse struct {
 	Next         float64
 }
 
-func (p tidePulse) valid(f *fieldSession, s *expedition) bool {
+func (s *expedition) alignAncestry() {
+	if p := s.Tide; p != nil {
+		p.Owner = slices.Index(s.Lineup[:s.Progress.Size], p.Hero)
+		if p.Owner < 0 {
+			s.Tide = nil
+		}
+	}
+	if s.Pool.Ticks > 0 {
+		s.Pool.Owner = slices.Index(s.Lineup[:s.Progress.Size], s.Pool.Hero)
+		if s.Pool.Owner < 0 {
+			s.Pool = emberPool{}
+		}
+	}
+}
+
+func (p tidePulse) validCast(f *fieldSession, s *expedition) bool {
 	skill := f.rules.Ancestry[p.Hero]
-	return skill.ID == "tide" && p.Owner >= 0 && p.Owner < len(s.Lineup) && p.Owner < s.Progress.Size && s.Lineup[p.Owner] == p.Hero && p.Ticks > 0 && p.Ticks <= int(skill.Seconds) && p.Next > 0 && p.Next <= 1
+	return skill.ID == "tide" && p.Owner >= 0 && p.Owner < len(s.Lineup) && p.Owner < s.Progress.Size && p.Ticks > 0 && p.Ticks <= int(skill.Seconds) && p.Next > 0 && p.Next <= 1
 }
 
 func (f *fieldSession) tideTick(dt float64) {
@@ -140,7 +158,7 @@ func (f *fieldSession) tideTick(dt float64) {
 	if p == nil {
 		return
 	}
-	if !p.valid(f, &f.expedition) {
+	if !p.validCast(f, &f.expedition) || f.Lineup[p.Owner] != p.Hero {
 		f.Tide = nil
 		return
 	}

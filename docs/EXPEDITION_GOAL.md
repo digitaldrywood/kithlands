@@ -291,6 +291,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Open a new companion’s saved orders from the welcome card and keep recruitment visible over recipe pins](EXPEDITION_PROGRESS.md#december-18--orders-on-recruitment)
 - [x] [Bring a companion back from the Bonds tab without replaying their origin](EXPEDITION_PROGRESS.md#december-18--resuming-a-companion-story)
 - [x] [Preserve wounds and mana across roster changes, class changes and reloads](EXPEDITION_PROGRESS.md#december-18--reserve-health-and-mana)
+- [x] [Recover stale Tide saves and keep caster effects and attack timers with the right heroes](EXPEDITION_PROGRESS.md#december-18--keeping-combat-effects-with-their-caster)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

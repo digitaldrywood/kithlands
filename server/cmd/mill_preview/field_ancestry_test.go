@@ -102,6 +102,56 @@ func TestFieldAncestry(t *testing.T) {
 	}
 }
 
+func TestTideCasterSwap(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("fenn")
+	f.unlock("brin")
+	f.awardXP(f.rules.Levels[5])
+	f.swap("fenn")
+	f.Leader = healer
+	f.rest(&f.Progress)
+	f.Progress.HP[0] = 1
+	f.useHeritage(f.ancestralAbility())
+	if f.Tide == nil {
+		t.Fatal("missing surge", f.Progress.Message)
+	}
+	pulseBefore := *f.Tide
+	f.step(fieldCommand{Action: "swap:brin"}, f.last)
+	if f.Lineup[tank] != "brin" || f.Tide == nil || *f.Tide != pulseBefore {
+		t.Fatal("unrelated swap changed surge", f.Lineup, f.Tide)
+	}
+	f.step(fieldCommand{Action: "swap:mira"}, f.last)
+	if f.Lineup[healer] != "mira" {
+		t.Fatal("did not replace Fenn")
+	}
+	path := t.TempDir() + "/after-swap.json"
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.Tide != nil || f.Tide != nil {
+		t.Fatal("Mira inherited Fenn’s surge")
+	}
+	f.Tide = &pulseBefore
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err = testGame(t).newField(fieldShared, path)
+	if err != nil || g.Tide != nil || g.Lineup != f.Lineup {
+		t.Fatal("stale caster prevented recovery", err)
+	}
+	f.Tide.Next = -1
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := testGame(t).newField(fieldShared, path); err == nil {
+		t.Fatal("invalid pulse timer accepted")
+	}
+}
+
 func TestGlasshouseTideResume(t *testing.T) {
 	f := marchingTrio(t)
 	f.unlock("fenn")

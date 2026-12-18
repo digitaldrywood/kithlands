@@ -249,6 +249,8 @@ func (f *fieldSession) unlock(id string) {
 		f.Lineup[pos] = f.Lineup[pos-1]
 		f.Progress.HP[pos] = f.Progress.HP[pos-1]
 		f.Mana[pos] = f.Mana[pos-1]
+		f.Attack[pos] = f.Attack[pos-1]
+		f.decisions[pos] = f.decisions[pos-1]
 		f.Members[pos] = f.Members[pos-1]
 		pos--
 	}
@@ -325,6 +327,9 @@ func (f *fieldSession) benchHero(slot int) {
 }
 
 func (f *fieldSession) joinHero(slot int) {
+	f.alignAncestry()
+	f.Attack[slot] = 0
+	f.decisions[slot] = ""
 	id := f.Lineup[slot]
 	maxHP := f.member(f.Progress, slot).MaxHP
 	f.Progress.HP[slot], f.Mana[slot] = maxHP, 100
@@ -358,6 +363,10 @@ func (f *fieldSession) swap(id string) {
 	}
 	automatic := f.allAutomatic()
 	f.benchHero(i)
+	if i == f.roleIndex(healer) {
+		f.clearIntercede()
+	}
+	delete(f.posts, f.Lineup[i])
 	f.Lineup[i] = id
 	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
 	if automatic {
@@ -938,14 +947,28 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	if s.Founder == "" {
+		party := s.Lineup
+		if s.Home != nil {
+			party = s.Home.Lineup
+		}
+		for _, id := range party {
+			if id != "" && f.hero(id).ID != "" {
+				s.Unlocked[id] = true
+			}
+		}
+	}
 	for id, v := range s.ReserveVitals {
 		if !s.Unlocked[id] || f.hero(id).ID == "" || v.HP < 1 || v.Mana < 0 || v.Mana > 100 {
 			return errors.New("invalid reserve vitals")
 		}
 	}
-	if p := s.Tide; p != nil && !p.valid(f, s) {
-		return errors.New("invalid tide pulse")
+	if p := s.Tide; p != nil {
+		if !p.validCast(f, s) || s.Lineup[p.Owner] != p.Hero && !s.Unlocked[p.Hero] {
+			return errors.New("invalid tide pulse")
+		}
 	}
+	s.alignAncestry()
 	for id, level := range s.Hunting {
 		t := f.economy.Hunts.bySite[id]
 		if t == nil || level < t.baseLevel || level > t.baseLevel+f.economy.Hunts.MaxExtraLevels {

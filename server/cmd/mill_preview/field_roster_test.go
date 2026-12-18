@@ -174,6 +174,52 @@ func TestReserveSwapPreview(t *testing.T) {
 	}
 }
 
+func TestLegacyReserveRecovery(t *testing.T) {
+	f := fresh(t)
+	f.unlock("brin")
+	delete(f.Unlocked, "alden")
+	f.Progress.HP[0] = 3
+	path := filepath.Join(t.TempDir(), "legacy.json")
+	reload := func() {
+		t.Helper()
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		g, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = g
+	}
+	reload()
+	f.swap("brin")
+	reload()
+	f.swap("alden")
+	if f.Lineup[0] != "alden" || f.Progress.HP[0] != 3 {
+		t.Fatal("lost original hero", f.Lineup, f.Progress.HP)
+	}
+}
+
+func TestInsertionPreservesCaster(t *testing.T) {
+	f := fresh(t)
+	f.unlock("fenn")
+	f.Tide = &tidePulse{Hero: "fenn", Owner: 1, Next: .75, Ticks: 2}
+	f.Attack[1], f.decisions[1] = 1.4, "Healing"
+	f.unlock("rook")
+	if f.Tide == nil || f.Tide.Owner != 2 || f.Tide.Next != .75 || f.Tide.Ticks != 2 {
+		t.Fatal("lost active caster on insertion", f.Tide)
+	}
+	if f.Attack[1] != 0 || f.decisions[1] != "" || f.Attack[2] != 1.4 || f.decisions[2] != "Healing" {
+		t.Fatal("attack state did not follow Fenn", f.Attack, f.decisions)
+	}
+	f.Pool = emberPool{Hero: "rook", Owner: 1, Ticks: 2, Next: .25}
+	f.unlock("vara")
+	f.swap("vara")
+	if f.Pool.Ticks != 0 || f.Lineup[1] != "vara" {
+		t.Fatal("lingering pool", f.Pool)
+	}
+}
+
 func TestReserveVitals(t *testing.T) {
 	f := fresh(t)
 	f.unlock("brin")

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Keeping combat effects with their caster
+
+Reproduced a save rejection when Fenn left during Tide before the next combat tick. A party change now drops effects from departed casters and reassigns retained effects and attack timers by hero. Loading reconciles a stale unlocked caster while still rejecting invalid pulse timers. Reproduced a second failed reload after a wounded hero with an incomplete legacy unlock record went into reserve. Founderless saves recover their actual party membership, using the home lineup during a recruitment story. TestTideCasterSwap, TestInsertionPreservesCaster, TestLegacyReserveRecovery, TestGlasshouseTideResume, targeted ancestry, solo, founder and roster tests, and make balance-sim passed.
+
 ## December 18 · Reserve health and mana
 
 TestReserveVitals reproduced a 3 HP, 7.5 MP hero returning at 35 HP and 100 MP. The server now retains depleted resources by hero across saves, including when a class change reorders the party. A camp rest restores reserves too. Fallen members need help or rest before replacement or an active class change. In isolated Chrome [Bonds](proofs/expedition-reserve-pzFtbq/3.webp) and [Roster](proofs/expedition-reserve-pzFtbq/4.webp) report 9 HP and 18 MP for Brin. [After the swap](proofs/expedition-reserve-pzFtbq/5.webp) healing had begun at 27/75 HP, then [camp rest restored everyone](proofs/expedition-reserve-pzFtbq/6.webp). TestReserveVitals, TestReserveRest, targeted roster, class, recruitment and bond checks, make balance-sim, the Web export and headless journal and handoff tests passed.
