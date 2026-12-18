@@ -2,7 +2,7 @@
 
 ## December 18 · Picking up a pledge
 
-The [roster](proofs/expedition-pledge-xNkhbH/step1.webp) marks the active hero’s unfinished story and shows the next evidence stop before resuming. The [field tracker](proofs/expedition-pledge-xNkhbH/step3.webp) matched after clicking Resume story in Chrome. TestPledgeCampCheckpoint checked saving, reloading and returning after a clue, before reporting and after a wrong answer. Go pledge, accord, guardian, story and fellowship checks and headless Godot journal, handoff and profile checks passed. The capture after J still showed the field, so the journal after transition needs a separate check. Native and tablet views remain open.
+The [roster](proofs/expedition-pledge-xNkhbH/step1.webp) marks the active hero’s unfinished story and shows the next evidence stop before resuming. The [field tracker](proofs/expedition-pledge-xNkhbH/step3.webp) matched after clicking Resume story in Chrome. TestPledgeCampCheckpoint checked saving, reloading and returning after a clue, before reporting and after a wrong answer. Go pledge, accord, guardian, story and fellowship checks and headless Godot journal, handoff and profile checks passed. Pressing J during arrival left the field visible. After the region settled, J opened the [journal](proofs/expedition-pledge-xNkhbH/journal-iwIsXr.webp) with the same objective, clue and evidence count. Native and tablet views remain open.
 
 ## December 18 · Leaving a solo story
 
