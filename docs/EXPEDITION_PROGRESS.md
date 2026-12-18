@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · News from home
+
+Each of the 18 completed guide routes adds news to the next local contract turn-in. The contract listing, active journal, turn-in, payout and receipt use the same supply quantities. A watch and guide sending the same material now show one stack of two. Unfinished guide routes do not send supplies.
+
+Headless Chrome loaded two saved returns to Carver Tarn with the same party and watch agreement. After [repairing the stair](proofs/expedition-dispatch-VgMfDWO7/stairs2.webp), Pell’s children brought iron and the total was two iron ore. After [rigging the lift](proofs/expedition-dispatch-VgMfDWO7/lift2.webp), the fourth shift paid its toll and the total was one iron and one silver. The [stair](proofs/expedition-dispatch-VgMfDWO7/stairs3.webp) and [lift](proofs/expedition-dispatch-VgMfDWO7/lift3.webp) portrait views showed both the story and the quantities. Both claims returned to camp with matching receipts. TestContractGuideSupplies checks all nine homelands and both choices, including duplicate claims and the three matching supply pairs. Data validation and balance simulation passed.
+
 ## December 18 · Guide endings
 
 The reward dialogue previously hid the final action in each story. Both that moment and the lasting outcome now appear in the reward window, active turn-in description, completed journal and later conversations. In a headless Chrome save at the end of Save the tools, Bren’s [desktop reward window](proofs/expedition-endings-pgaULy32/tools2.webp) and [portrait layout](proofs/expedition-endings-pgaULy32/tools3.webp) show the youngest carving her initials. [Completing the quest](proofs/expedition-endings-pgaULy32/tools4.webp) paid 8 XP, 12 gold and three iron ore. [Talking again](proofs/expedition-endings-pgaULy32/tools5.webp) showed the ending and contract bonus. TestFellowshipRoutes checks both sentences across 18 paths, including reopened conversations and saved progress. The guide and fellowship tests passed.

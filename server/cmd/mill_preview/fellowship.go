@@ -21,9 +21,9 @@ type fellowshipDef struct {
 	Paths                              []fellowPath
 }
 type fellowPath struct {
-	Label, Gift, Outcome string
-	Stops                []fellowStop
-	Extra                int
+	Label, Gift, Outcome, Dispatch string
+	Stops                          []fellowStop
+	Extra                          int
 }
 type fellowStop struct {
 	At                                       int
@@ -88,7 +88,7 @@ func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 	}
 	used := map[int]bool{0: true}
 	for _, path := range v.Paths {
-		if path.Label == "" || path.Outcome == "" || len(path.Stops) < 3 || path.Stops[len(path.Stops)-1].At != 0 {
+		if path.Label == "" || path.Outcome == "" || strings.TrimSpace(path.Dispatch) == "" || len(path.Stops) < 3 || path.Stops[len(path.Stops)-1].At != 0 {
 			return nil, fmt.Errorf("incomplete fellowship in %s", d.ID)
 		}
 		last := 0

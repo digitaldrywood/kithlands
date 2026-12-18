@@ -276,6 +276,33 @@ func (f *fieldSession) contractBonus(id string, tier int) string {
 	return "Bring " + f.hero(id).Name + " for " + benefit
 }
 
+type contractSupply struct {
+	item  string
+	count int
+}
+
+func (f *fieldSession) contractSupplies(id string) []contractSupply {
+	watch, gift := f.watchSupplies(id), f.fellowGift(id)
+	if watch != "" && watch == gift {
+		return []contractSupply{{watch, 2}}
+	}
+	var supplies []contractSupply
+	for _, item := range []string{watch, gift} {
+		if item != "" {
+			supplies = append(supplies, contractSupply{item, 1})
+		}
+	}
+	return supplies
+}
+
+func (f *fieldSession) supplyNames(supplies []contractSupply) string {
+	var names []string
+	for _, supply := range supplies {
+		names = append(names, fmt.Sprintf("%s ×%d", f.material(supply.item).Name, supply.count))
+	}
+	return strings.Join(names, " • ")
+}
+
 func (f *fieldSession) leaveContract(won bool) {
 	c := f.Contract
 	if c == nil {
@@ -305,13 +332,11 @@ func (f *fieldSession) leaveContract(won bool) {
 	xp, training := f.awardQuestXP(contractLevel(c.Tier), contractBaseXP(c.Tier))
 	f.Gold += gold
 	reward := f.heroRewardAt(d.ID, d.Relic, quality, contractLevel(c.Tier))
-	if extra := f.watchSupplies(d.ID); extra != "" {
-		f.give(extra, 1)
-		reward += " • " + f.material(extra).Name
-	}
-	if gift := f.fellowGift(d.ID); gift != "" {
-		f.give(gift, 1)
-		reward += " • " + f.material(gift).Name
+	if supplies := f.contractSupplies(d.ID); len(supplies) > 0 {
+		for _, supply := range supplies {
+			f.give(supply.item, supply.count)
+		}
+		reward += " • " + f.supplyNames(supplies)
 	}
 	f.receipt(d.Name, xp, gold, reward, training)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", d.Name, xp, gold, reward)
@@ -342,12 +367,15 @@ func (f *fieldSession) contractCard() *councilCard {
 	details := &errandDetails{Status: "ready", Level: contractLevel(c.Tier), Count: count, Goal: count, XP: xp, Gold: gold}
 	details.Training = f.questTraining(details.Level, contractBaseXP(c.Tier))
 	f.previewTurnIn(details, prize, c.ID, quality)
-	for _, gift := range []string{f.watchSupplies(c.ID), f.fellowGift(c.ID)} {
-		if gift != "" {
-			details.Bonus += "  •  " + f.material(gift).Name + " ×1"
-		}
+	if names := f.supplyNames(f.contractSupplies(c.ID)); names != "" {
+		details.Bonus += "\n" + names
 	}
-	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: f.story(c.ID).Resident, Clue: d.Thanks, Question: "Collect your reward and return to camp.", Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}}}
+	story := f.story(c.ID)
+	thanks := d.Thanks
+	if f.fellowGift(c.ID) != "" {
+		thanks += "\n" + story.Fellow.Paths[f.Fellows[c.ID].Path].Dispatch
+	}
+	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: story.Resident, Clue: thanks, Question: "Collect your reward and return to camp.", Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}}}
 }
 
 func (f *fieldSession) contractSite(s fieldSite) bool {
@@ -504,11 +532,11 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		tier := min(3, clears+1)
 		xp, gold, quality := f.contractReward(d, tier)
 		name := f.economy.Rarities[quality] + " " + f.heroPrize(d.ID, d.Relic).Name
-		if extra := f.watchSupplies(d.ID); extra != "" {
-			name += " • " + f.material(extra).Name
-		}
-		if gift := f.fellowGift(d.ID); gift != "" {
-			name += " • " + f.material(gift).Name
+		if names := f.supplyNames(f.contractSupplies(d.ID)); names != "" {
+			name += " • " + names
+			if v.ContractID == d.ID {
+				v.Story.ContractBonus = names
+			}
 		}
 		objective := "Start at camp with a full party."
 		if !f.completedOrigin(d.ID) {

@@ -12,6 +12,7 @@
         "label": "Save the grain",
         "gift": "flax",
         "outcome": "The winter granary becomes a public store. The millers set aside fibre for you.",
+        "dispatch": "Bren tied your flax with a strip from the first sack we put in the public granary.",
         "stops": [
           {
             "at": 1,
@@ -53,6 +54,7 @@
         "extra": 2,
         "gift": "iron",
         "outcome": "A yard of apprentices launches a second boat. You have a share in their iron.",
+        "dispatch": "See the initials on your iron sack? Bren’s youngest apprentice runs the yard now.",
         "stops": [
           {
             "at": 3,
@@ -108,6 +110,7 @@
         "extra": 2,
         "gift": "sunroot",
         "outcome": "Public ovens now draw heat from a sun shaft. The growers share their sunroot.",
+        "dispatch": "Yara baked a batch of sunroot in the public oven. She saved you the biggest root.",
         "stops": [
           {
             "at": 5,
@@ -152,6 +155,7 @@
         "label": "Tap the lava run",
         "gift": "filings",
         "outcome": "The smiths give up their claim to the grove and send filings to your workshop.",
+        "dispatch": "The grove still stands. Yara swept these star filings off the smiths’ new bench.",
         "stops": [
           {
             "at": 1,
@@ -202,6 +206,7 @@
         "label": "Grow dream balm",
         "gift": "sage",
         "outcome": "The nursery has a quiet room beneath the trees. Its keepers share their sage.",
+        "dispatch": "Luce left you sage from the nursery garden. Mind the gate. The little ones are asleep.",
         "stops": [
           {
             "at": 2,
@@ -243,6 +248,7 @@
         "extra": 2,
         "gift": "blossom",
         "outcome": "A living border wakes the watch at dusk. They share its blossoms.",
+        "dispatch": "Luce picked your moonblossom at dawn, just as the last watch flower closed.",
         "stops": [
           {
             "at": 3,
@@ -298,6 +304,7 @@
         "extra": 2,
         "gift": "iron",
         "outcome": "The new stair stays open to families. Miners keep a share of each iron load for you.",
+        "dispatch": "Pell’s children carried your iron up the stair. They counted every step.",
         "stops": [
           {
             "at": 1,
@@ -342,6 +349,7 @@
         "label": "Rig a lift",
         "gift": "silver",
         "outcome": "The fourth shift takes charge of the public lift. Its passengers pay a silver toll.",
+        "dispatch": "Pell sent silver up on the lift. Four whistles mean the fourth shift paid the toll.",
         "stops": [
           {
             "at": 5,
@@ -393,6 +401,7 @@
         "extra": 2,
         "gift": "flax",
         "outcome": "The high roost sends weather reports by kite and gives you fine flax.",
+        "dispatch": "Noll wrapped your flax in yesterday’s wind chart. The kite’s still flying.",
         "stops": [
           {
             "at": 1,
@@ -437,6 +446,7 @@
         "label": "Hang a rescue net",
         "gift": "honey",
         "outcome": "Rescued chicks now learn to fly over the net. The local hives supply your company.",
+        "dispatch": "The chick you caught nests above the hives now. Noll sent honey from the comb below.",
         "stops": [
           {
             "at": 3,
@@ -488,6 +498,7 @@
         "extra": 2,
         "gift": "crystal",
         "outcome": "Glass fishers now clear the inlet each tide. They send polished crystals.",
+        "dispatch": "Sela held your crystal up to the sun. You can see the whole inlet through it.",
         "stops": [
           {
             "at": 5,
@@ -531,7 +542,8 @@
       {
         "label": "Evacuate the ward",
         "gift": "trout",
-        "outcome": "The outer reef clinic keeps a rescue skiff ready. It shares smoked trout.",
+        "outcome": "The outer reef clinic keeps a rescue skiff ready. It shares the crew’s catch of brown trout.",
+        "dispatch": "Sela’s rescue skiff came in with two patients and a brown trout. The trout’s yours.",
         "stops": [
           {
             "at": 1,
@@ -583,6 +595,7 @@
         "extra": 2,
         "gift": "silver",
         "outcome": "The registry publishes every paid debt. Its scribes send you a silver fee.",
+        "dispatch": "Neve crossed your name off the ledger. This silver is your fee for opening the books.",
         "stops": [
           {
             "at": 1,
@@ -627,6 +640,7 @@
         "label": "Break the private seal",
         "gift": "crystal",
         "outcome": "The sisters open a free archive in their house. They send spare recording crystals.",
+        "dispatch": "Neve sent a crystal from the sisters’ archive. They’ve etched a copy of the seal inside.",
         "stops": [
           {
             "at": 7,
@@ -678,6 +692,7 @@
         "extra": 2,
         "gift": "reed",
         "outcome": "The rescued house becomes a floating school. Its students bundle reeds for you.",
+        "dispatch": "Dul’s pupils bound your reeds themselves. You can tell which end the frogs helped with.",
         "stops": [
           {
             "at": 1,
@@ -721,7 +736,8 @@
       {
         "label": "Plant another island",
         "gift": "moss",
-        "outcome": "A new island shelters drifting families. They send moss from the root beds.",
+        "outcome": "A new island shelters drifting families. They send lantern nettle from the root beds.",
+        "dispatch": "Dul pulled this lantern nettle from the island you planted. Its roots reach the riverbed now.",
         "stops": [
           {
             "at": 3,
@@ -773,6 +789,7 @@
         "extra": 2,
         "gift": "sunroot",
         "outcome": "The ferries run after dark again. The boat crews share sunroot from the marsh.",
+        "dispatch": "Ota sent sunroot on the night ferry. The crew saw your lamps all the way across.",
         "stops": [
           {
             "at": 6,
@@ -817,6 +834,7 @@
         "label": "Keep a vigil",
         "gift": "amber",
         "outcome": "An amber light burns for every absent pilgrim. The cloister sends spare amber.",
+        "dispatch": "Ota saved a piece of amber for you. Its twin burns in the vigil lamp.",
         "stops": [
           {
             "at": 1,

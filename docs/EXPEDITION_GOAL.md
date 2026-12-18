@@ -236,6 +236,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Restart all 18 timed routes from their workbenches](EXPEDITION_PROGRESS.md#december-18--guide-workbenches) using mouse and simulated touch. Keep guides clear of the pickup and retry messages clear of the countdown.
 - [x] [Preserve movement and unrelated interactions when a delivery expires](EXPEDITION_PROGRESS.md#december-18--missed-deliveries). Clear only the stale delivery order.
 - [x] [Keep each guide story’s final action and lasting outcome visible](EXPEDITION_PROGRESS.md#december-18--guide-endings) at reward time and in later conversations and completed journal entries.
+- [x] [Carry guide choices into later contract conversations](EXPEDITION_PROGRESS.md#december-18--news-from-home). Match supply quantities in previews, active objectives, receipts and inventory across all 18 choices.
 - [ ] Approach the workbenches in motion on native Mac and physical tablets. Check visibility near slopes and buildings and tap in portrait orientation.
 - [x] [Keep the guide objective separate](EXPEDITION_PROGRESS.md#december-17--pausing-an-escort) from origin decisions and restore the earlier side quest pin when the guide pauses. Verify both decision points in all nine regions.
 - [x] [Resume unfinished guide quests from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-a-guide) even after recruitment. Verify a saved turn-in and party restoration in all nine homelands.

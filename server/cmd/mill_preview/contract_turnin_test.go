@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -39,6 +40,67 @@ func TestContractBonusPreview(t *testing.T) {
 		}
 		if seen != 2 {
 			t.Fatal("missing contract preview")
+		}
+	}
+}
+
+func TestContractGuideSupplies(t *testing.T) {
+	book := fresh(t)
+	for _, d := range book.contractBook {
+		for index, path := range book.story(d.ID).Fellow.Paths {
+			t.Run(d.ID+"/"+path.Label, func(t *testing.T) {
+				f := contractParty(t, d.ID)
+				story := f.story(d.ID)
+				f.Marks = map[string]int{"settled:" + d.ID: standWatch}
+				f.Fellows = map[string]*fellowshipRun{d.ID: {Path: index, Stage: len(path.Stops), Guide: story.Fellow.home}}
+				counts := map[string]int{story.Chronicle.Resource: 1}
+				counts[path.Gift]++
+				before := map[string]int{}
+				for item := range counts {
+					before[item] = f.count(item)
+				}
+				f.contractAction(d.ID)
+				if f.Contract == nil {
+					t.Fatal("missing contract")
+				}
+				f.Contract.Index = len(d.Stages) - 1
+				f.nextContractStage()
+				site := f.contractGoal()
+				f.warp(site.point)
+				v := pulse(f, fieldCommand{Action: "use:" + site.ID})
+				if v.Council == nil || v.Council.Errand == nil || !strings.Contains(v.Council.Clue, path.Dispatch) || !strings.Contains(v.Council.Clue, d.Thanks) {
+					t.Fatal("missing news from the chosen guide route")
+				}
+				var listing string
+				for _, entry := range v.Contracts {
+					if entry.ID == d.ID {
+						listing = entry.Reward
+					}
+				}
+				for item := range counts {
+					if f.count(item) != before[item] {
+						t.Fatal("preview paid supplies")
+					}
+				}
+				claim := fieldCommand{Action: "reply:contract:claim"}
+				pulse(f, claim)
+				pulse(f, claim)
+				if f.Contract != nil || len(f.Recent) == 0 {
+					t.Fatal("claim missing")
+				}
+				for item, amount := range counts {
+					if f.count(item) != before[item]+amount {
+						t.Fatalf("incorrect %s payout", item)
+					}
+					name := f.material(item).Name
+					want := fmt.Sprintf("%s ×%d", name, amount)
+					for _, text := range []string{listing, v.Story.ContractBonus, v.Council.Errand.Bonus, f.Recent[0].Loot} {
+						if !strings.Contains(text, want) || strings.Count(text, name+" ×") != 1 {
+							t.Fatalf("want one %q in %q", want, text)
+						}
+					}
+				}
+			})
 		}
 	}
 }
