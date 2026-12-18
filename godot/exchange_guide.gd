@@ -447,6 +447,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		if bag.state.combat:
 			caption = "In combat"
 	bag._action("make:" + e.id, caption, e.can_make)
+	if e.get("can_keep") and e.can_make:
+		bag._alternate("make:keep:" + e.id, "Craft for self")
 
 
 static func empty_shop(bag, message: String) -> String:

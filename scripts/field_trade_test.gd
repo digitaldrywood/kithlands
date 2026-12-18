@@ -289,10 +289,12 @@ func _recipe_preview(bag: Satchel) -> void:
 	var order := starter.duplicate(true)
 	order.reserved = true
 	order.can_make = true
+	order.can_keep = true
 	order.description = "Next batch for the weaver."
 	state.recipes = [first, harder, order]
 	bag.refresh(state)
 	check(bag.action.text == "Fill order" and bag.action_id == "make:bind", "order action")
+	check(bag.secondary.visible and bag.secondary_id == "make:keep:bind", "personal craft during order")
 	check(order.description in bag.lore.text and "Alden" not in bag.lore.text, "order recipient")
 	check("Cloth Wrists" not in bag.lore.text and "+1 armor" not in bag.lore.text, "no personal gear for an order")
 	state.recipes = recipes

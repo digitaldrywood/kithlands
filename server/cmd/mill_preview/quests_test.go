@@ -2106,6 +2106,46 @@ func TestBondBossDirections(t *testing.T) {
 	}
 }
 
+func TestPersonalBladeDuringOrder(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	leader := f.Lineup[f.Leader]
+	study := f.Studies[leader]
+	study.Primaries = []string{"Blacksmithing"}
+	f.Studies[leader] = study
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:smith") {
+		t.Fatal("missing order")
+	}
+	f.warp(f.place("smith").point)
+	f.setCount("iron", 4)
+	f.RecipePin = "oreblade"
+	f.Pinned = "smith"
+
+	orders := f.craftOrders("craft:oreblade")
+	if len(orders) != 1 {
+		t.Fatal("missing smith reservation")
+	}
+	q := *orders[0]
+	gear := len(f.Equipment)
+	frame := pulse(f, fieldCommand{Action: "make:keep:oreblade"})
+	if len(f.Equipment) != gear+1 || f.count("iron") != 2 || f.progress(q) != 0 || f.Marks[q.Event] != 1 || f.Pinned != "smith" {
+		t.Fatal("personal blade consumed order or wrong materials", f.Progress.Message)
+	}
+	if !slices.ContainsFunc(frame.Events, func(e fieldEvent) bool { return e.Kind == "craft" && e.GearID == f.Equipment[gear].ID }) {
+		t.Fatal("missing personal blade receipt")
+	}
+	pulse(f, fieldCommand{Action: "make:oreblade"})
+	if len(f.Equipment) != gear+1 || f.count("iron") != 0 || f.progress(q) != 1 || f.Marks[q.Event] != 2 {
+		t.Fatal("wrong allocation on delivery")
+	}
+	f.setCount("iron", 2)
+	pulse(f, fieldCommand{Action: "make:keep:oreblade"})
+	if len(f.Equipment) != gear+1 || f.count("iron") != 2 {
+		t.Fatal("stale personal command spent supplies")
+	}
+}
+
 func TestCraftQuestDirections(t *testing.T) {
 	nodes := map[string]string{
 		"iron": "iron", "sage": "well", "mint": "mint", "brook": "millrace",
@@ -2313,7 +2353,7 @@ func TestPotionOrderReservation(t *testing.T) {
 	f.setCount(r.Output, 5)
 	view := pulse(f, fieldCommand{Action: "pin:" + local.ID})
 	if !slices.ContainsFunc(view.Recipes, func(recipe fieldRecipe) bool {
-		return recipe.ID == r.ID && strings.Contains(recipe.Description, "Next batch for "+local.Name+". All 3 potions go to the order.")
+		return recipe.ID == r.ID && strings.Contains(recipe.Description, "Next batch for "+local.Name+". Fill order sends all 3 potions.")
 	}) {
 		t.Fatal("missing reservation preview")
 	}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · A blade for Alden
+
+At the bench, Fill order sends a batch to the current recipient. Craft for self spends the same ingredients, awards practice and keeps the result without advancing the order. A packed meal blocks a second personal meal. The server rejects stale personal requests once the order is filled.
+
+In an isolated Chromium save at Emberforge, Alden started with [four iron](proofs/expedition-orders-FykP46/step2.webp), [kept a rare blade](proofs/expedition-orders-FykP46/step3.webp), [reloaded with two iron and the order open](proofs/expedition-orders-FykP46/step4.webp), then [filled Linn’s order](proofs/expedition-orders-FykP46/step5.webp). [One blade remained](proofs/expedition-orders-FykP46/step6.webp) and [Alden equipped it](proofs/expedition-orders-FykP46/step7.webp) with the return objective tracked. Targeted Go order, direction and recipe pin tests, headless field_trade_test.gd, Web export and make balance-sim passed.
+
 ## December 18 · First forge trip
 
 A level 2 smith returning to Kingfisher Camp with 10 gold can now gather two iron without buying from Bram or crossing the higher-level quarry patrols. Look for rusty stone on both sides of the road west toward Emberforge. Each surface deposit takes 75 seconds to refill. Mining is still required. The deeper deposit refills in 30 seconds and keeps its survey and atlas progression.

@@ -57,6 +57,7 @@ type fieldRecipe struct {
 	Source       string         `json:"source,omitempty"`
 	Technique    *techniqueView `json:"technique,omitempty"`
 	Reserved     bool           `json:"reserved,omitempty"`
+	CanKeep      bool           `json:"can_keep,omitempty"`
 	Provision    bool           `json:"provision,omitempty"`
 	Full         bool           `json:"full,omitempty"`
 	Trophy       string         `json:"trophy,omitempty"`
@@ -560,14 +561,16 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		if order := next[r.ID]; order != nil && f.hasProfession(r.Profession) {
 			r.Reserved = true
+			r.CanKeep = r.CanMake && !r.Full
 			r.Full = false
 			r.fittedOutput = nil
 			r.Name, _, _ = strings.Cut(r.Name, " · ")
 			r.Description = "Next batch for " + order.Name + "."
 			if r.Output == "potion" {
-				r.Description += fmt.Sprintf(" All %d potions go to the order.", potionsPerBatch)
-			} else {
-				r.Description += " Craft again after filling orders to keep the result."
+				r.Description += fmt.Sprintf(" Fill order sends all %d potions.", potionsPerBatch)
+			}
+			if r.CanKeep {
+				r.Description += " Craft for self leaves the order open."
 			}
 		}
 		f.projectView(&r, station)
@@ -873,6 +876,7 @@ func (f *fieldSession) commerce(command string) {
 			f.makeTechnique(id, facility)
 			return
 		}
+		id, personal := strings.CutPrefix(id, "keep:")
 		for _, r := range f.economy.Recipes {
 			if r.ID == id {
 				if !f.hasProfession(r.Profession) {
@@ -891,7 +895,11 @@ func (f *fieldSession) commerce(command string) {
 					s.Message = "Check your station, supplies and profession level."
 					return
 				}
-				f.makeRecipe(r)
+				if personal && (r.Provision && f.PackedMeal != "" || len(f.craftOrders("craft:"+id)) == 0) {
+					s.Message = "Review the current order and supplies."
+					return
+				}
+				f.craftRecipe(r, personal)
 				return
 			}
 		}
@@ -1025,8 +1033,12 @@ func (f *fieldSession) craftEvent(profession string) *fieldEvent {
 }
 
 func (f *fieldSession) makeRecipe(r fieldRecipe) {
+	f.craftRecipe(r, false)
+}
+
+func (f *fieldSession) craftRecipe(r fieldRecipe, personal bool) {
 	before := len(f.Equipment)
-	if f.makeBatch(r) {
+	if f.makeBatch(r, personal) {
 		if f.RecipePin == r.ID {
 			f.RecipePin = ""
 		}
@@ -1079,7 +1091,7 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 	}
 }
 
-func (f *fieldSession) makeBatch(r fieldRecipe) bool {
+func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 	s := &f.Progress
 	if r.Output == "weave" {
 		previous := s.Weave
@@ -1093,7 +1105,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 		for key, n := range r.Needs {
 			f.take(key, n)
 		}
-		if orders := f.craftOrders("craft:" + r.ID); len(orders) > 0 {
+		if orders := f.craftOrders("craft:" + r.ID); !personal && len(orders) > 0 {
 			s.Message = "Batch set aside for " + orders[0].Name
 			if r.Output == "potion" {
 				s.Message = fmt.Sprintf("%d potions set aside for %s", potionsPerBatch, orders[0].Name)
@@ -1107,7 +1119,11 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 		f.gainTrade(r.Profession, 1)
 		s.Message += " • +1 " + r.Profession + " XP from " + r.lesson.source
 	}
-	f.questItem("craft:"+r.ID, 1)
+	if personal {
+		f.Marks["craft:"+r.ID]++
+	} else {
+		f.questItem("craft:"+r.ID, 1)
+	}
 	f.projectGrant(r.Profession, r.ID)
 	if p := f.economy.Projects[r.Profession]; r.ID == p.Recipe.ID && f.Marks["craft:"+r.ID] == 1 {
 		f.Progress.Message += " • " + r.Profession + " perk unlocked"
