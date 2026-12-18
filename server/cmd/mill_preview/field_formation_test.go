@@ -37,6 +37,111 @@ func TestArrivalFormation(t *testing.T) {
 	}
 }
 
+func checkLanding(t *testing.T, f *fieldSession, at point) {
+	t.Helper()
+	if f.anchor() != at {
+		t.Fatal("leader off landing", f.Formation, f.Leader, at, f.Members)
+	}
+	for i, p := range f.Members {
+		if !f.mesh.clear(at, p) {
+			t.Fatal("blocked arrival", f.Formation, f.Leader, at, p)
+		}
+		for _, other := range f.Members[:i] {
+			if p.dist(other) < .7 {
+				t.Fatal("overlap", f.Formation, f.Leader, at, f.Members)
+			}
+		}
+	}
+}
+
+func TestFerryFormation(t *testing.T) {
+	f := marchingTrio(t)
+	f.questItem(passage, 1)
+	f.questItem(deltaDone, 1)
+	for _, routes := range []map[string]string{f.wild.Crossing.Gates, f.wild.Delta.Tale.Ferries} {
+		for from, to := range routes {
+			for _, shape := range []string{"wedge", "spread", "column"} {
+				f.Formation = shape
+				for turn := range 8 {
+					f.Leader = turn % 3
+					angle := float64(turn) * math.Pi / 4
+					f.Facing = point{math.Cos(angle), math.Sin(angle)}
+					f.warp(f.place(from).point)
+					if f.wild.Crossing.Gates[from] != "" {
+						f.visitCrossing(from)
+					} else {
+						f.visitDelta(from)
+					}
+					checkLanding(t, f, f.place(to).point)
+				}
+			}
+		}
+	}
+}
+
+func TestRescueFormation(t *testing.T) {
+	f := tideParty(t)
+	for _, shape := range []string{"wedge", "spread", "column"} {
+		f.Formation = shape
+		for leader := range 3 {
+			f.Leader = leader
+			f.Facing = point{Z: 1}
+			for index, step := range f.rescue.Stages {
+				if !step.Checkpoint {
+					continue
+				}
+				f.warp(f.rules.Spawn)
+				f.Rescue = rescueState{Index: index, Secured: map[string]bool{}, Reckoning: index >= f.rescue.Boundary}
+				f.frontierAction(f.frame(false).Frontier.Action)
+				if !f.Rescue.Active {
+					t.Fatal("failed to embark", index)
+				}
+				checkLanding(t, f, f.place(f.frontierCheckpoint()).point)
+				at := f.place(step.ID).point
+				f.warpInFormation(at)
+				ally := (leader + 1) % 3
+				f.Members[ally].Z -= .2
+				before := f.Members
+				f.advanceFrontier()
+				if f.Members != before {
+					t.Fatal("checkpoint teleported party", step.ID, before, f.Members)
+				}
+				f.frontierAction("frontier:leave")
+				checkLanding(t, f, f.rules.Spawn)
+				for slot := range f.Progress.Size {
+					f.Leader = slot
+					if !f.canSwap() {
+						t.Fatal("outside camp after switching leaders", shape, leader, slot, f.Members)
+					}
+				}
+				f.Leader = leader
+			}
+		}
+	}
+}
+
+func TestRescueCheckpointRecovery(t *testing.T) {
+	f := tideParty(t)
+	f.Rescue.Active, f.Rescue.Reckoning = true, true
+	f.Leader = 2
+	at := f.place(f.frontierStage().ID).point
+	f.warp(at)
+	f.Progress.HP[0] = 0
+	f.Members[0].X += 12
+	f.Members[1].Z -= 9
+	f.advanceFrontier()
+	for i, p := range f.Members {
+		if f.Progress.HP[i] != f.member(f.Progress, i).MaxHP || f.Mana[i] != 100 || !f.mesh.clear(at, p) || p.dist(at) > formationTether {
+			t.Fatal("lost companion", i, p, at)
+		}
+		for _, other := range f.Members[:i] {
+			if p.dist(other) < .7 {
+				t.Fatal("stacked recovery", f.Members)
+			}
+		}
+	}
+}
+
 func TestStationaryHandoff(t *testing.T) {
 	for _, shape := range []string{"wedge", "spread", "column"} {
 		t.Run(shape, func(t *testing.T) {

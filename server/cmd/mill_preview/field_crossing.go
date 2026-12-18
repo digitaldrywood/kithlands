@@ -184,7 +184,7 @@ func (f *fieldSession) visitCrossing(id string) {
 		return
 	}
 	if dest := t.Gates[id]; dest != "" {
-		f.warp(f.place(dest).point)
+		f.warpInFormation(f.place(dest).point)
 		f.Progress.Message = f.place(id).Name
 		return
 	}

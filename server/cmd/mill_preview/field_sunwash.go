@@ -207,7 +207,7 @@ func (f *fieldSession) visitDelta(id string) string {
 		return "The lock is still."
 	}
 	if dest := t.Ferries[id]; dest != "" {
-		f.warp(f.place(dest).point)
+		f.warpInFormation(f.place(dest).point)
 		return f.place(id).Name
 	}
 	switch id {

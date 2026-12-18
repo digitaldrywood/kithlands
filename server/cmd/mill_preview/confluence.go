@@ -238,7 +238,7 @@ func (f *fieldSession) frontierAction(action string) {
 	f.Rescue.Active = true
 	f.dirty = true
 	f.resetActions()
-	f.warp(f.place(f.frontierCheckpoint()).point)
+	f.warpInFormation(f.place(f.frontierCheckpoint()).point)
 	f.deployFrontier()
 	f.Progress.Message = f.archiveObjective(f.frontierStage())
 }
@@ -248,7 +248,11 @@ func (f *fieldSession) exitFrontier() {
 	f.Rescue.Channel = 0
 	f.deployFrontier()
 	f.resetActions()
-	f.warp(f.rules.Spawn)
+	camp := f.place("camp")
+	if d := camp.dist(f.rules.Spawn); d > 0 {
+		f.Facing = f.rules.Spawn.sub(camp.point).mul(1 / d)
+	}
+	f.warpInFormation(f.rules.Spawn)
 	f.Progress.Message = "Back at camp • Rescue progress saved."
 }
 func (f *fieldSession) archiveObjective(s frontierStep) string {
@@ -395,9 +399,11 @@ func (f *fieldSession) advanceFrontier() {
 	}
 	if s.Checkpoint {
 		for i := range f.Progress.Size {
+			if i != f.Leader && (f.Progress.HP[i] <= 0 || f.Members[i].dist(f.anchor()) > formationTether) {
+				f.Members[i] = f.crewStart()
+			}
 			f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
 			f.Mana[i] = 100
-			f.Members[i] = f.anchor()
 		}
 	}
 	f.deployFrontier()

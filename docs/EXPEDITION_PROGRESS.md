@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Party spacing at landings
+
+Rescue departures and unlocked boats now use the party’s selected formation. Checkpoint healing preserves nearby positions and brings fallen or distant companions back beside the leader. Headless Chrome showed [the wedge](proofs/expedition-formation-eQ639p/I803o4-4.webp) and [the Sunwash boat arrival](proofs/expedition-formation-eQ639p/FaBfqn-2.webp). With spread selected, a switch to the tank after defeat could put the new leader outside departure range. The return now faces out from camp. The final browser run switched from [Mira at camp](proofs/expedition-formation-eQ639p/eQ639p-2.webp) to [Alden at Pearl Divers](proofs/expedition-formation-eQ639p/eQ639p-4.webp) with F1 and Resume voyage.
+
 ## December 18 · Leaving and resuming a rescue
 
 Leaving after a fight used to show the defeated boss’s objective again. The rescue journal now keeps partial wards, the next interaction and unpaid turn-ins across departure and reload. Sixteen short scenes replace combat advice once the enemy falls. A headless Chrome run on an isolated Black Flood save followed [the shore](proofs/expedition-resume-HtQIAN/1.webp), [camp](proofs/expedition-resume-HtQIAN/2.webp), [the resume action](proofs/expedition-resume-HtQIAN/3.webp) and [the checkpoint](proofs/expedition-resume-HtQIAN/4.webp). Party members appeared crowded on arrival. Check formation spacing at expedition checkpoints.
