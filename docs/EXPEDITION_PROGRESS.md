@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The wall behind the healer
+
+Compare [before](proofs/expedition-embers-DAtDMa/DAtDMa.webp), [desktop](proofs/expedition-boundary-BACsWo/BACsWo.webp) and [touch layout](proofs/expedition-boundary-BACsWo/iCRqLF.webp) with 1.6 seconds on Aftershock. The wide combat camera now accounts for party members standing closer to the camera than both the leader and target on wider screens. The zoom setting and orbit remain under player control. Reduced motion still disables automatic combat framing. A chain of embers shows where the room cuts off the spell in enclosed arenas. The arc beyond the wall is intentionally absent. The floor mask and server damage radius are unchanged. Headless Chrome runs used F3, F2 and F1 before Wildfire, verified exposure of the healer, then reached victory on both layouts. Headless Godot field_rupture_test.gd passed. Physical tablet and Metal rendering remain unchecked for this change.
+
 ## December 18 · Listening to the full mix
 
 I listened to two captures. [Travel](proofs/expedition-sound-prAlvr/travel.ogg) is a scripted native Godot mix using the Dummy driver. It moves from Alden through Rook to Fenn. Footfalls and the herb rustle give way to heavier steps and a forge strike, then the score softens under water and bubbles. The regions crossfade without a break. This compresses three settings into one sample, without simulating a journey between them.

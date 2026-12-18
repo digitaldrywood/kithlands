@@ -48,7 +48,24 @@ void fragment() {
 		opacity = max(opacity, border * .97);
 	}
 	ALBEDO = mix(ink, light, max(rim, wave * .9));
-	float room = bounds.z > bounds.x ? float(all(greaterThanEqual(floor_pos, bounds.xy)) && all(lessThanEqual(floor_pos, bounds.zw))) : 1.;
+	float room = 1.;
+	if (bounds.z > bounds.x) {
+		vec2 gap = min(floor_pos - bounds.xy, bounds.zw - floor_pos);
+		float wall = min(gap.x, gap.y);
+		room = step(0., wall);
+		float band = (1. - smoothstep(1.04, 1.12, wall)) * (1. - smoothstep(.84, .95, d));
+		float axis = gap.x < gap.y ? floor_pos.y : floor_pos.x;
+		float along = abs(fract(axis * 1.4) - .5);
+		float across = abs(wall - .79);
+		float gem = along * .57 + across;
+		float stroke = min(abs(gem - .184), max(across, .32 - along));
+		float filigree = 1. - smoothstep(.018, .052, stroke);
+		float coal = 1. - smoothstep(.052, .097, gem);
+		vec3 stop = mix(vec3(.125, .009, .004), vec3(.98, .21, .037), filigree);
+		stop = mix(stop, vec3(1., .64, .18), coal);
+		ALBEDO = mix(ALBEDO, stop, band);
+		opacity = max(opacity, band * .94);
+	}
 	ALPHA = room * (1. - smoothstep(.99 - aa, 1., d)) * opacity;
 	if (arrival) {
 		vec2 p = abs(UV * 2. - 1.);

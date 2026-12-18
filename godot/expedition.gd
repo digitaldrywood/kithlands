@@ -1899,8 +1899,8 @@ func _follow_party(dt: float) -> void:
 		# A tank and its target can both fit while the whole back line
 		# falls off the side of a tablet. Frame the engaged group at the
 		# wide lens. Leave deliberate close-ups and distant posts alone.
-		party_weight = smoothstep(.72, .98, lens) * (1. - smoothstep(.96, 1.36, aspect))
-		if party_weight > 0. and state.party.size() > 1 and distance < 9.:
+		var wide_lens := smoothstep(.72, .98, lens)
+		if wide_lens > 0. and state.party.size() > 1 and distance < 9.:
 			var right := toward_eye.cross(Vector3.UP)
 			var low := minf(0., line.dot(right))
 			var high := maxf(0., line.dot(right))
@@ -1916,9 +1916,12 @@ func _follow_party(dt: float) -> void:
 				high = maxf(high, offset.dot(right) * weight)
 				near_edge = maxf(near_edge, offset.dot(toward_eye) * weight)
 				far_edge = minf(far_edge, offset.dot(toward_eye) * weight)
+			var portrait := 1. - smoothstep(.96, 1.36, aspect)
+			var foreground := smoothstep(2.1, 3.9, near_edge - maxf(0., line.dot(toward_eye))) * (1. - smoothstep(8., 9., distance))
+			party_weight = wide_lens * maxf(portrait, foreground)
 			party_bias = right * ((high + low) * .5) + toward_eye * ((near_edge + far_edge) * .5)
 			span_needed = maxf(span_needed, ((high - low) * .5 + 1.) / (4.35 * aspect))
-			span_needed = maxf(span_needed, .72 + .075 * (near_edge - far_edge))
+			span_needed = maxf(span_needed, .72 + .075 * (near_edge - far_edge) + .075 * foreground)
 		else:
 			party_weight = 0.
 	var required := lerpf(view, maxf(view, minf(1.52, span_needed)), maxf(share, party_weight))
