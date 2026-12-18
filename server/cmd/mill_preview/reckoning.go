@@ -10,7 +10,7 @@ import (
 )
 
 type tideScene struct {
-	Objective, Text string
+	Objective, Text, FollowUp string
 }
 type tideModifier struct {
 	Intro         string
@@ -190,7 +190,7 @@ func (f *fieldSession) voyageStep(index int) frontierStep {
 	s := b.Stages[index]
 	if tier := f.tideIndex(f.Rescue); tier > 0 {
 		scene := b.Tiers[tier].Scenes[s.ID]
-		s.Objective, s.Text = scene.Objective, scene.Text
+		s.Objective, s.Text, s.FollowUp = scene.Objective, scene.Text, scene.FollowUp
 	}
 	return s
 }
@@ -224,11 +224,6 @@ func (f *fieldSession) returnCard(r *rescueView) {
 		r.Description = f.voyageStep(index - 1).Text
 	}
 	if r.Active {
-		if ward := f.frontierWard(); ward != "" {
-			if e := f.foe(ward); e != nil {
-				r.Objective = "Clear the escort • " + e.Name
-			}
-		}
 		return
 	}
 	r.NextExpedition = true

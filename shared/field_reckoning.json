@@ -10,19 +10,19 @@
       "scenes":{
         "cf17":{"objective":"Read the compass over the ferry rolls","text":"The needle taps a page dated forty winters ago. Nine paid fares. A tenth line has been cut out."},
         "cf15":{"objective":"Break the toll chain and check the fares","text":"Nine brass tokens hang from the chain. Two glasswings snatch the strip of paper tucked inside the clasp."},
-        "cf14":{"objective":"Catch both glasswings for the missing line","text":"The strip reads ‘One crossing owed’. Ilyra sings the rest. Spread out or interrupt her late notes. They drain the farthest ally’s mana."},
-        "cf13":{"objective":"Silence Ilyra to hear the roll call","text":"Nine children answer to their names. Then a boy calls out, ‘You forgot the man who rowed us!’"},
+        "cf14":{"objective":"Catch both glasswings for the missing line","followUp":"Read the torn strip","text":"The strip reads ‘One crossing owed’. Ilyra sings the rest. Spread out or interrupt her late notes. They drain the farthest ally’s mana."},
+        "cf13":{"objective":"Silence Ilyra to hear the roll call","followUp":"Listen to the roll call","text":"Nine children answer to their names. Then a boy calls out, ‘You forgot the man who rowed us!’"},
         "cf12":{"objective":"Light the kiln beneath the torn page","text":"Heat brings up a watermark. A ferry caught in a flood, its pilot holding a rope between his teeth."},
         "cf11":{"objective":"Unbolt the inkbound pressure doors","text":"The flood left a black line high on the wall. Above it, couriers have scratched a plea for help."},
         "cf10":{"objective":"Save the couriers with the ferry orders","text":"The orders bear the Archivist’s seal. ‘Take the pilot’s name as surety. Release it when all aboard are counted home.’"},
         "cf09":{"objective":"Balance the cistern to reach Morr","text":"Morr hammered the seal shut. Defeat his two guardians first, then guard against the quakes that slow your attacks."},
         "cf08":{"objective":"Break Morr’s seal on the anchor chain","text":"A copper tube slips from the broken link and rolls down the drowned rail. Someone inside is whistling."},
-        "cf07":{"objective":"Clear the living ink from the rail","text":"The tube holds a scrap of music. The divers know the tune. Every pilot used to play it on the ferry bell."},
-        "cf06":{"objective":"Wrest the bell from the toll collector","text":"The tune shakes ink loose from the rim. Beneath it, a name in a child’s careful hand. ‘For Edrin, our pilot.’"},
+        "cf07":{"objective":"Clear the living ink from the rail","followUp":"Open the copper tube","text":"The tube holds a scrap of music. The divers know the tune. Every pilot used to play it on the ferry bell."},
+        "cf06":{"objective":"Wrest the bell from the toll collector","followUp":"Inspect the bell’s inscription","text":"The tune shakes ink loose from the rim. Beneath it, a name in a child’s careful hand. ‘For Edrin, our pilot.’"},
         "cf05":{"objective":"Wash the ferry roll at the pump","text":"Edrin’s voice comes through the pump. ‘I’ve taken half the river aboard and I’m still one short.’"},
-        "cf04":{"objective":"Drive off the collectors’ pursuit","text":"Two collectors still hold Edrin to the bargain. Defeat both before you strike the pilot."},
+        "cf04":{"objective":"Drive off the collectors’ pursuit","followUp":"Look for the last collectors","text":"Two collectors still hold Edrin to the bargain. Defeat both before you strike the pilot."},
         "cf03":{"objective":"Sound the horn for the divers","text":"The divers spot Cold Star tracking the farthest ally. Guard, interrupt or dodge the pilot’s first and last spells to deny him life."},
-        "cf02":{"objective":"Defeat the Pilot and call him Edrin","text":"At his name he lets go of the oars. ‘I saw all nine reach the bank. Who did I leave behind?’"},
+        "cf02":{"objective":"Defeat the Pilot and call him Edrin","followUp":"Call the pilot by name","text":"At his name he lets go of the oars. ‘I saw all nine reach the bank. Who did I leave behind?’"},
         "cf01":{"objective":"Set the compass on the blank stone","text":"The needle points straight at Edrin. He counts his own wet footprints, then laughs. A loop of black ink pulls him back into the boat. Three rings lie in the mud."}
       }
     },
@@ -31,19 +31,19 @@
       "scenes":{
         "cf17":{"objective":"Find Edrin’s contract with the compass","text":"A footnote survives beneath the seal. ‘A passenger may stand witness for the pilot.’ We have nine."},
         "cf15":{"objective":"Break the chain barring the witnesses","text":"The old passengers file through the gate. Two glasswings wheel overhead, shrieking each time someone tries to speak."},
-        "cf14":{"objective":"Bring down both glasswings","text":"Ilyra takes up the shriek. Interrupt her or spread out. Her last notes drain mana from the farthest ally."},
-        "cf13":{"objective":"Break Ilyra’s hold on the span","text":"One passenger steps forward. She sings the last line herself. ‘Tie up the boat, Edrin. There’s soup on the fire.’"},
+        "cf14":{"objective":"Bring down both glasswings","followUp":"Listen for the witnesses","text":"Ilyra takes up the shriek. Interrupt her or spread out. Her last notes drain mana from the farthest ally."},
+        "cf13":{"objective":"Break Ilyra’s hold on the span","followUp":"Hear the passenger’s song","text":"One passenger steps forward. She sings the last line herself. ‘Tie up the boat, Edrin. There’s soup on the fire.’"},
         "cf12":{"objective":"Light the kiln for the homecoming","text":"The oldest passenger sets a soup pot on the coals. ‘He likes pepper,’ she says. ‘Plenty of it.’"},
         "cf11":{"objective":"Unbolt the doors against the flood","text":"Ink spills past your boots. The couriers on the far side are holding a coil of dry rope above their heads."},
         "cf10":{"objective":"Rescue the couriers and their towline","text":"The rope still bears nine knots. Each child held one while Edrin pulled the boat through the flood."},
         "cf09":{"objective":"Lower the cistern weight for the towline","text":"The line catches on Morr’s anchor. Break his two guardians’ ward first. Guard against his slowing quakes."},
         "cf08":{"objective":"Free the towline from Morr’s anchor","text":"The anchor sinks. Nine pairs of hands take up the slack. The line runs straight down the submerged rail."},
-        "cf07":{"objective":"Fight through the ink along the rail","text":"A tenth knot surfaces, small enough to fit between a man’s teeth. The rope has been waiting here for forty years."},
+        "cf07":{"objective":"Fight through the ink along the rail","followUp":"Pull the rope from the ink","text":"A tenth knot surfaces, small enough to fit between a man’s teeth. The rope has been waiting here for forty years."},
         "cf06":{"objective":"Take the bell back from the collector","text":"The bell sounds once for each witness. Nine strokes. The clapper sticks fast in a clot of ink."},
         "cf05":{"objective":"Wash the ink from the bell at the pump","text":"The clapper swings free. The passengers ask you to save the last stroke until Edrin’s feet touch dry land."},
-        "cf04":{"objective":"Hold off the pursuit at the ford","text":"The divers have the boat in sight. Two collectors guard the pilot. Both must fall before you can reach him."},
+        "cf04":{"objective":"Hold off the pursuit at the ford","followUp":"Signal the divers at the ford","text":"The divers have the boat in sight. Two collectors guard the pilot. Both must fall before you can reach him."},
         "cf03":{"objective":"Signal the divers to pull the line","text":"Cold Star seeks the farthest ally. Guard, interrupt or dodge the first and last spells. They feed the pilot your life."},
-        "cf02":{"objective":"Break the Nameless Pilot’s oath","text":"The boat grounds. Edrin stumbles onto the bank. Nine voices call his name and the blank stone takes its first letter."},
+        "cf02":{"objective":"Break the Nameless Pilot’s oath","followUp":"Help Edrin ashore","text":"The boat grounds. Edrin stumbles onto the bank. Nine voices call his name and the blank stone takes its first letter."},
         "cf01":{"objective":"Ring the bell a tenth time for Edrin","text":"On the tenth stroke, Edrin’s name cuts deep into the stone. The contract washes clean. He gives you a choice of three rings, then takes his place at the fire. Someone passes him the pepper."}
       }
     }
@@ -87,8 +87,8 @@
   "stages":[
     {"id":"cf17","objective":"Read the compass in the silent archive","text":"Three currents run inland. Follow the pale one toward the echo of a choir.","seconds":2,"checkpoint":true},
     {"id":"cf15","objective":"Break the collectors’ toll chain","text":"The collectors carried glass tuning forks. A high note rises from the far end of the span.","spawn":["wake_warden","wake_hound"],"seconds":2},
-    {"id":"cf14","objective":"Catch the two glasswings","text":"A single voice sings from three throats. Ilyra's last notes follow the furthest ally and drain mana. Spread out or interrupt her.","spawn":["wake_glass","wake_glass"]},
-    {"id":"cf13","objective":"Silence Ilyra at the span","text":"A chorus of children asks for the light to be put back in the furnace. In the silence we hear a hammer.","spawn":["wake_singer"]},
+    {"id":"cf14","objective":"Catch the two glasswings","followUp":"Listen at the span","text":"A single voice sings from three throats. Ilyra's last notes follow the furthest ally and drain mana. Spread out or interrupt her.","spawn":["wake_glass","wake_glass"]},
+    {"id":"cf13","objective":"Silence Ilyra at the span","followUp":"Listen to the children","text":"A chorus of children asks for the light to be put back in the furnace. In the silence we hear a hammer.","spawn":["wake_singer"]},
     {"id":"cf12","objective":"Relight the fire at the kiln","text":"The ferrymen bind our wounds. Their copper needles all turn toward the flooded quarry.","seconds":3,"checkpoint":true},
     {"id":"cf11","objective":"Unbolt the pressure doors","text":"The gauge reads backwards. Black water pours out of a drain above our heads.","spawn":["wake_ink","wake_warden"],"seconds":2},
     {"id":"cf10","objective":"Free the trapped couriers","text":"They were taking anchors to the smith. He seals every lost name inside a rivet.","spawn":["wake_hound","wake_glass","wake_glass"]},
@@ -97,9 +97,9 @@
     {"id":"cf07","objective":"Follow the submerged rail","text":"Fresh ink drips from a set of old manifests. Every boat was chartered by the same pilot.","spawn":["wake_ink","wake_ink"],"seconds":2},
     {"id":"cf06","objective":"Reclaim the pilot’s bell","text":"Under the bell we find a passenger list. It begins with the names of our own company.","spawn":["wake_warden","wake_hound"],"seconds":1.5},
     {"id":"cf05","objective":"Wash the names from the book","text":"Clean water returns to the pump. A ferryman spots the pilot rowing against the tide.","seconds":3,"checkpoint":true},
-    {"id":"cf04","objective":"Scatter the pursuit","text":"His last two collectors are waiting at the sounding horn. Defeat both to break his ward.","spawn":["wake_hound","wake_warden","wake_glass"]},
+    {"id":"cf04","objective":"Scatter the pursuit","followUp":"Scout the sounding horn","text":"His last two collectors are waiting at the sounding horn. Defeat both to break his ward.","spawn":["wake_hound","wake_warden","wake_glass"]},
     {"id":"cf03","objective":"Sound a warning to the divers","text":"The pilot steals life with his first and last blows. Guard, interrupt or leave the ring. His cold star seeks your furthest ally.","seconds":2,"checkpoint":true},
-    {"id":"cf02","objective":"End the Nameless Pilot’s voyage","text":"The compass spins once. Every name the pilot stole appears on a stone along the shore.","spawn":["wake_lord","wake_warden","wake_warden"]},
+    {"id":"cf02","objective":"End the Nameless Pilot’s voyage","followUp":"Read the names along the shore","text":"The compass spins once. Every name the pilot stole appears on a stone along the shore.","spawn":["wake_lord","wake_warden","wake_warden"]},
     {"id":"cf01","objective":"Return the compass to its true course","text":"The tide turns seaward. Three rings wash ashore at the landing. Among the stones that carry the names you saved, one lies blank. A bell sounds beneath it.","seconds":3}
   ]
 }

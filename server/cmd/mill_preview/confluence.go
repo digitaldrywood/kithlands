@@ -12,13 +12,13 @@ import (
 )
 
 type frontierStep struct {
-	Assist, Cargo                                       string
-	Relief                                              int
-	Spawn                                               []string
-	ID, Objective, Text, Patrol, Enemy, Rescue, Salvage string
-	Wardens                                             []string
-	Seconds                                             float64
-	Checkpoint, Repair, Elite, Escort, Forge, Keepsake  bool
+	Assist, Cargo                                                 string
+	Relief                                                        int
+	Spawn                                                         []string
+	ID, Objective, Text, FollowUp, Patrol, Enemy, Rescue, Salvage string
+	Wardens                                                       []string
+	Seconds                                                       float64
+	Checkpoint, Repair, Elite, Escort, Forge, Keepsake            bool
 }
 type rescuePlan struct {
 	elitePhases []fieldPhase
@@ -77,7 +77,7 @@ func (f *fieldSession) initConfluence(dir string) error {
 	if err = json.Unmarshal(b, &f.rescue); err != nil {
 		return err
 	}
-	if len(f.rescue.Stages) == 0 || f.rescue.Reward.ID == "" || f.place("cf00").Kind != "frontier" {
+	if len(f.rescue.Stages) == 0 || f.rescue.WardenNames == nil || f.rescue.Reward.ID == "" || f.place("cf00").Kind != "frontier" {
 		return errors.New("incomplete Confluence expedition")
 	}
 	if err := f.checkTidePrizes(); err != nil {
@@ -117,6 +117,7 @@ func (f *fieldSession) initConfluence(dir string) error {
 			} else if stageIndex < f.rescue.Boundary {
 				return fmt.Errorf("unnamed Confluence warden %q", id)
 			}
+			f.rescue.WardenNames[id] = ward.Name
 		}
 	}
 	for i := range f.Foes {
@@ -248,16 +249,22 @@ func (f *fieldSession) exitFrontier() {
 	f.Progress.Message = "Back at camp • Rescue progress saved."
 }
 func (f *fieldSession) archiveObjective(s frontierStep) string {
-	if !f.Rescue.Reckoning && f.Rescue.Active && len(s.Wardens) > 0 {
+	if f.Rescue.Active && len(s.Wardens) > 0 {
 		var names []string
 		for _, id := range s.Wardens {
 			if !f.Rescue.Secured[id] {
-				names = append(names, f.foe(id).Name)
+				names = append(names, f.rescue.WardenNames[id])
 			}
 		}
 		if len(names) > 0 {
+			if f.Rescue.Reckoning {
+				return fmt.Sprintf("Break ward %d/%d • %s", len(s.Wardens)-len(names), len(s.Wardens), names[0])
+			}
 			return "Defeat the " + strings.Join(names, " and ")
 		}
+	}
+	if s.FollowUp != "" && f.Rescue.Secured[s.Patrol] {
+		return s.FollowUp
 	}
 	return s.Objective
 }
@@ -516,11 +523,9 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 			r.Escort = escort
 			r.Crew = f.crewDuty(s)
 		}
-		if !f.Rescue.Reckoning {
-			r.Objective = f.archiveObjective(s)
-		}
+		r.Objective = f.archiveObjective(s)
 		if f.Rescue.Channel > 0 {
-			v.fieldCast = fieldCast{s.Objective, f.Rescue.Channel, s.Seconds}
+			v.fieldCast = fieldCast{r.Objective, f.Rescue.Channel, s.Seconds}
 			v.Gathering = s.ID
 		}
 		if f.Rescue.Ready {

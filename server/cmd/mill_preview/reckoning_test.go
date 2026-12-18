@@ -66,6 +66,49 @@ func tideParty(t *testing.T) *fieldSession {
 	return f
 }
 
+func TestTideWardAndFollowUp(t *testing.T) {
+	f := tideParty(t)
+	f.Rescue.Active, f.Rescue.Reckoning = true, true
+	f.Rescue.Index = len(f.rescue.Stages) - 2
+	f.Rescue.Clears = 2
+	f.deployFrontier()
+	s := f.frontierStage()
+	f.warp(f.place(s.ID).point)
+	check := func(prefix string) {
+		t.Helper()
+		v := f.frame(false)
+		if !strings.HasPrefix(v.Frontier.Objective, prefix) || v.Story.Objective != v.Frontier.Objective {
+			t.Fatal(prefix, v.Frontier.Objective, v.Story.Objective)
+		}
+		for _, option := range v.Nearby {
+			if option.ID == s.ID && option.Label == v.Frontier.Objective {
+				return
+			}
+		}
+		t.Fatal("interaction disagrees with tracker", v.Nearby)
+	}
+	check("Break ward 0/2")
+	f.foe(s.Wardens[0]).Returning = true
+	check("Break ward 0/2")
+	f.Rescue.Secured[s.Wardens[0]] = true
+	f.deployFrontier()
+	check("Break ward 1/2")
+	f.Rescue.Secured[s.Wardens[1]] = true
+	f.deployFrontier()
+	check(s.Objective)
+	f.Rescue.Secured[s.Patrol] = true
+	f.deployFrontier()
+	f = reloadOrders(t, f)
+	if s.FollowUp == "" || s.FollowUp == s.Objective {
+		t.Fatal("missing follow-up")
+	}
+	check(s.FollowUp)
+	pulse(f, fieldCommand{Action: "use:" + s.ID})
+	if f.Rescue.Index != len(f.rescue.Stages)-1 || f.Rescue.Ready {
+		t.Fatal("wrong stage after assisting the Pilot")
+	}
+}
+
 func TestTideChapters(t *testing.T) {
 	f := tideParty(t)
 	b := f.rescue.Return

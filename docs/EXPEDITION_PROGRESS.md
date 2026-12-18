@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · After the ward breaks
+
+The tracker and interaction prompt use the same surviving ward count and next action. Headless Chrome on a prepared save showed [Help Edrin ashore](proofs/expedition-shore-VApFdy/1.webp), [the next destination](proofs/expedition-shore-VApFdy/2.webp) and [the journal](proofs/expedition-shore-VApFdy/3.webp). The five rescue and five return runs passed, then focused tests passed again after using the warden name table and aligning the channel label. The player can read the rescue but the Pilot and final bell still need a physical presence.
+
 ## December 18 · Counting the Pilot home
 
 Three voyages share a route. Second Tide leaves one stone blank. High Water uncovers the missing passenger. Black Flood follows nine witnesses to the landing. Each later tier has 16 distinct objectives and discoveries. The existing clear count restores the right chapter. In isolated Chrome an earlier landing save showed [the tenth bell](proofs/expedition-edrin-rRcCXp/2.webp), [a different adventure at camp](proofs/expedition-edrin-rRcCXp/4.webp), [optional replay](proofs/expedition-edrin-rRcCXp/5.webp) and [departure](proofs/expedition-edrin-rRcCXp/7.webp). All five three-tier runs, chapter reloads, recovery and guidance tests passed along with data validation and balance simulation. The route and encounter mechanics remain shared. Native visuals remain unverified.
