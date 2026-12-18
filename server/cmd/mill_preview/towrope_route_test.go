@@ -52,15 +52,29 @@ func TestTowropeRoute(t *testing.T) {
 	if !f.hasProfession("Herbalism") {
 		t.Fatal("missing herbalism", f.Progress.Message)
 	}
+	act("recipe-pin:" + pattern)
+	checkPlan := func(want string) {
+		t.Helper()
+		v := f.frame(false)
+		if v.RecipePlan == nil || !strings.Contains(strings.Join(v.RecipePlan.Lines, " "), want) {
+			t.Fatalf("expected %q in %+v", want, v.RecipePlan)
+		}
+	}
+	checkPlan("Pella Reed")
 	act("sky:Dusk")
+	checkPlan("Join Pella Reed")
 	act("sky:round:alden:2:join")
+	checkPlan("Meet Pella Reed")
 	f.Elapsed += 50
 	walkToLesson(t, f)
+	checkPlan("Choose a guild reward")
 	act("sky:round:alden:2:supply")
 	if f.count("flax") != flax+2 || !hollowRecipe(t, f, pattern).Learned {
 		t.Fatal("missing weaving lesson or second flax", f.Progress.Message)
 	}
+	checkPlan("Pilots’ Graveyard")
 	work(hollowNode(id))
+	checkPlan("Return to camp")
 	reed := f.count("reed")
 	if reed < 1 {
 		t.Fatal("no reed", f.Progress.Message)
@@ -69,11 +83,16 @@ func TestTowropeRoute(t *testing.T) {
 	if f.soloID() != "" || f.Lineup[f.Leader] != id {
 		t.Fatal("Alden did not return to camp", f.Progress.Message)
 	}
+	checkPlan("Camp workbench")
 	use(t, f, "bench")
+	checkPlan("Ready to craft")
 	before := len(f.Equipment)
 	f.commerce("make:" + pattern)
 	if len(f.Equipment) != before+1 || f.count("flax") != flax || f.count("trout") != trout+1 || f.count("reed") != reed-1 {
 		t.Fatal("craft failed", f.Progress.Message, f.Goods)
+	}
+	if f.frame(false).RecipePlan != nil {
+		t.Fatal("finished necklace still tracked")
 	}
 	piece := f.Equipment[before]
 	if !strings.HasPrefix(piece.Name, "Towrope knot") {

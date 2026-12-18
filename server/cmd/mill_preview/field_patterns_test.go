@@ -38,6 +38,16 @@ func TestPatternCatalog(t *testing.T) {
 			f := fresh(t)
 			f.Foes = nil
 			f.openSchool()
+			f.RecipePin = r.ID
+			plan := f.frame(false).RecipePlan
+			pattern := r.pattern
+			source := f.almanac.rounds.Towns[pattern.Home].Guide
+			if pattern.Lesson == "cache" {
+				source = f.story(pattern.Home).Detour.Hollow.Cache
+			}
+			if plan == nil || len(plan.Lines) > 3 || !slices.Contains(plan.Lines, f.almanac.Places[pattern.Home].Name) || !strings.Contains(strings.Join(plan.Lines, " "), source) {
+				t.Fatalf("missing discovery directions for %s: %+v", r.ID, plan)
+			}
 			hero := f.Lineup[f.Leader]
 			xp := 5 * (r.Level - 1)
 			study := heroStudy{Practice: map[string]int{r.Profession: xp}}

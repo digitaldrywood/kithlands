@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · From pattern to workbench
+
+Pin a pattern from the recipe details. The tracker names the instructor and watch or the cache and district. It follows an active guild round and then checks stock. Chrome checkpoints show [Pella at dusk](proofs/expedition-towrope-POt1IE/POt1IE.webp), [the reed source](proofs/expedition-towrope-POt1IE/4L7kLX.webp), [the return to camp](proofs/expedition-towrope-POt1IE/niDFVW.webp) and [the workbench](proofs/expedition-towrope-POt1IE/7lajWf.webp). The location hint requires the gathering skill and a ready hollow resource. TestPatternCatalog checked the home and source for all 18 patterns. TestTowropeRoute checked lesson and reward transitions, gathering, station access and clearing the pin after crafting. Browser checkpoints used separate reloads from the simulated route. Full travel and combat between those checkpoints still need a continuous run.
+
 ## December 18 · The first basket
 
 [Kit’s offer](proofs/expedition-basket-mhDmdt/oBpbdv.webp) shows the choice before acceptance. Deliver first to Driftwood for [flax and a weaving lead](proofs/expedition-basket-mhDmdt/mhDmdt.webp). [Elin recalls the rope maker](proofs/expedition-basket-mhDmdt/LSyGmc.webp) and the journal retains the result. Gull offers sage for cooking and Little Lock offers ore for smithing. These Chrome checks used staged saves. TestFirstBasket covered each first stop, older partial saves, reloading, double turn-in and the opening record. TestTowropeRoute earned the ingredients, learned Pella’s pattern at dusk, gathered reed, crafted at camp, equipped the necklace and checked armor after reloading. It simulated travel between sites and lesson time. A continuous player-paced run remains open. Targeted Go tests, make validate-data and make balance-sim passed.

@@ -635,7 +635,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		v.Recipes = append(v.Recipes, r)
 		if r.ID == f.RecipePin {
-			v.RecipePlan = f.planRecipe(r)
+			v.RecipePlan = f.planRecipe(r, v.Sky)
 		}
 	}
 	f.suggestEquipment(v, kits)

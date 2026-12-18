@@ -67,14 +67,62 @@ type recipePlan struct {
 	Lines []string `json:"lines"`
 }
 
-func (f *fieldSession) planRecipe(r fieldRecipe) *recipePlan {
+func (f *fieldSession) patternDirections(p *gearPattern, sky skyReport) []string {
+	d := f.story(p.Home)
+	region := f.almanac.Places[p.Home].Name
+	if p.Lesson == "cache" {
+		return []string{region, d.Detour.Hollow.Name, d.Detour.Hollow.Cache}
+	}
+	guide := f.almanac.rounds.Towns[p.Home].Guide
+	watch := f.almanac.Watches[p.watch]
+	lesson := fmt.Sprintf("%s · %s %02d:00", guide, watch.Name, watch.Hour)
+	if sky.Place != p.Home || sky.Instructor == nil {
+		return []string{region, lesson, "Almanac · Guild rounds"}
+	}
+	v := sky.Instructor
+	switch {
+	case v.Active && v.Watch != p.watch:
+		return []string{"Finish the current round", v.Stop, lesson}
+	case v.Active:
+		step := "Meet " + guide
+		if v.Can {
+			step = "Choose a guild reward"
+		}
+		return []string{step, v.Stop, "Almanac · Guild rounds"}
+	case v.Watch == p.watch && v.Can:
+		return []string{"Join " + guide, "Almanac · Guild rounds"}
+	case v.Watch == p.watch:
+		return []string{"Find " + guide, region, "Almanac · Guild rounds"}
+	case sky.Shelter:
+		return []string{lesson, "Almanac · Rest until " + watch.Name}
+	default:
+		return []string{lesson, region, "Rest at a shelter"}
+	}
+}
+
+func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 	p := &recipePlan{ID: r.ID, Name: r.Name}
+	if r.pattern != nil && !r.Learned {
+		p.Lines = f.patternDirections(r.pattern, sky)
+		return p
+	}
+	var local string
+	d := f.heritageStory()
 	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+		if d.ID != "" && f.count(id) < r.Needs[id] {
+			node := f.economy.Nodes[hollowNode(d.ID)]
+			if node.Item == id && f.hasProfession(node.Profession) && f.Refill[hollowNode(d.ID)] <= f.Elapsed {
+				local = f.material(id).Name + " · " + d.Detour.Hollow.Name
+			}
+		}
 		if have := f.count(id); have < r.Needs[id] {
 			p.Lines = append(p.Lines, fmt.Sprintf("%s   %d/%d", f.material(id).Name, have, r.Needs[id]))
 		}
 	}
 	if len(p.Lines) > 0 {
+		if len(p.Lines) < 3 && local != "" {
+			p.Lines = append(p.Lines, local)
+		}
 		return p
 	}
 	switch {
@@ -82,14 +130,16 @@ func (f *fieldSession) planRecipe(r fieldRecipe) *recipePlan {
 		p.Lines = []string{"Learn " + r.Profession}
 	case f.tradeLevel(r.Profession) < r.Level:
 		p.Lines = []string{fmt.Sprintf("%s level %d needed", r.Profession, r.Level)}
-	case r.Pattern && !r.Learned:
-		p.Lines = []string{"Discover the pattern"}
 	case r.CanMake && r.Reserved:
 		p.Lines = []string{"Ready to fill order"}
 	case r.CanMake:
 		p.Lines = []string{"Ready to craft"}
+	case d.ID != "" && d.Workshop.Station == r.Station:
+		p.Lines = []string{"Supplies ready", d.Workshop.Name, d.Workshop.Bench}
+	case d.ID != "":
+		p.Lines = []string{"Supplies ready", "Return to camp", r.StationName}
 	default:
-		p.Lines = []string{"Supplies ready · " + r.StationName}
+		p.Lines = []string{"Supplies ready", r.StationName}
 	}
 	return p
 }
