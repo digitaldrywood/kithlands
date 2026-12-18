@@ -688,7 +688,7 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 		switch trait {
 		case "barrier":
 			if f.hero(f.Lineup[i]).ClassID == "oath" {
-				f.intercede(i)
+				f.intercede(i, automatic)
 			} else {
 				f.Shield = max(f.Shield, f.veilDuration(i))
 			}

@@ -24,6 +24,12 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 	r := f.rules.Traits[trait].Aid
 	switch trait {
 	case "barrier":
+		if f.hero(f.Lineup[i]).ClassID == "oath" {
+			if f.exposedAlly(i, s.Duration) >= 0 {
+				return f.hero(f.Lineup[i]).Signature
+			}
+			return ""
+		}
 		// The veil has to finish before impact and still be up at impact.
 		// Enemy impacts resolve before companion casts within a tick.
 		ready := s.Duration
@@ -33,12 +39,6 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 		for j := range f.Foes {
 			e := &f.Foes[j]
 			if e.Remaining > ready && !f.shieldCoversImpact(e) && e.Remaining < s.Duration+f.veilDuration(i) && f.threatensParty(e) {
-				if f.hero(f.Lineup[i]).ClassID == "oath" {
-					if target := f.protectTarget(i); target >= 0 && f.Cooldowns["intercede:"+f.Lineup[target]] < e.Remaining && (e.Radius <= 0 || f.insideImpact(target, point{e.AOEX, e.AOEZ}, e.Radius)) {
-						return f.hero(f.Lineup[i]).Signature
-					}
-					continue
-				}
 				return r.Reason
 			}
 		}

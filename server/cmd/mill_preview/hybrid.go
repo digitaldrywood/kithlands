@@ -58,9 +58,39 @@ func (f *fieldSession) clearIntercede() {
 		}
 	}
 }
-func (f *fieldSession) intercede(i int) {
+func (f *fieldSession) exposedAlly(i int, duration float64) int {
+	ready := duration
+	if duration > 0 {
+		ready += combatStep
+	}
+	target, deadline := -1, duration+f.veilDuration(i)
+	for k := range f.Foes {
+		e := &f.Foes[k]
+		if e.Remaining <= ready || e.Remaining >= deadline || f.shieldCoversImpact(e) || !f.threatensParty(e) {
+			continue
+		}
+		for j := range f.Progress.Size {
+			if f.Progress.HP[j] <= 0 || !f.aidVisible(i, j) || f.Cooldowns["intercede:"+f.Lineup[j]] >= e.Remaining {
+				continue
+			}
+			if e.Radius <= 0 || f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+				target, deadline = j, e.Remaining
+				break
+			}
+		}
+	}
+	return target
+}
+
+func (f *fieldSession) intercede(i int, automatic bool) {
+	j := f.protectTarget(i)
+	if p, ok := f.activeProfile(i); automatic && ok && f.patientBelow(i, 100, p.Heal) < 0 {
+		if exposed := f.exposedAlly(i, 0); exposed >= 0 {
+			j = exposed
+		}
+	}
 	f.clearIntercede()
-	if j := f.protectTarget(i); j >= 0 {
+	if j >= 0 {
 		f.Cooldowns["intercede:"+f.Lineup[j]] = f.veilDuration(i)
 		f.signatureEvent(i, strconv.Itoa(j))
 	}

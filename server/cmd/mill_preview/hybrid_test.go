@@ -55,6 +55,88 @@ func TestHybridIntercede(t *testing.T) {
 		t.Fatal("lingering protection")
 	}
 }
+
+func TestOathkeeperDeadlines(t *testing.T) {
+	f, late := startProfileFight(t, mixedParty(t))
+	f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+	f.warp(point{})
+	f.Members[striker] = point{X: 4}
+	f.Members[healer] = point{Z: 3}
+	early := &f.Foes[1]
+	early.Chasing = true
+	f.markCast(late, "late", 3, 1, f.Members[tank])
+	f.markCast(early, "early", 2, 1, f.Members[striker])
+	if got := f.exposedAlly(healer, 1); got != striker {
+		t.Fatal("did not prioritize the earlier impact", got)
+	}
+	if got := f.exposedAlly(healer, 2); got != tank {
+		t.Fatal("protection cannot land before the early impact", got)
+	}
+	f.Shield = 2.5
+	if got := f.exposedAlly(healer, 1); got != tank {
+		t.Fatal("ignored current shield", got)
+	}
+	f.Shield = 4
+	if got := f.exposedAlly(healer, 1); got != -1 {
+		t.Fatal("both impacts are already covered", got)
+	}
+	f.Shield = 0
+	early.Remaining, late.Remaining = 8, 9
+	if got := f.exposedAlly(healer, 1); got != -1 {
+		t.Fatal("protection would expire before impact", got)
+	}
+}
+
+func TestOathkeeperAnticipation(t *testing.T) {
+	for _, counter := range []bool{false, true} {
+		f, e := startProfileFight(t, mixedParty(t))
+		if !counter {
+			f.Cooldowns["interrupt"], f.Cooldowns["guard"] = 7, 7
+		}
+		f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+		f.warp(point{})
+		e.point, e.Chasing, f.Target = point{X: 1}, true, e.ID
+		f.Members[striker] = point{X: 4}
+		f.Members[healer] = point{Z: 3}
+		p := f.profilePair(healer).Normal
+		p.Heal = 60
+		p.Moves = []string{"mend"}
+		setProfile(t, f, healer, "normal", p)
+		f.Progress.HP[tank]--
+		f.markCast(e, "incoming", 2.4, 1, f.Members[striker])
+		f.assist(.1, e)
+		if f.Support[healer].ID != "mend" {
+			t.Fatal("minor injury masked the exposed ally", f.Support, f.decisions)
+		}
+		f.handoff(healer)
+		f.assist(f.Support[healer].Remaining, e)
+		if counter {
+			if e.Remaining > 0 || f.Cooldowns["intercede:kest"] <= 0 || f.Cooldowns["intercede:brin"] > 0 {
+				t.Fatal("did not retarget after interrupt", e.Remaining, f.Cooldowns)
+			}
+			continue
+		}
+		if f.Cooldowns["intercede:brin"] <= 0 || f.Cooldowns["intercede:kest"] != 0 {
+			t.Fatal("lost protection after handoff", f.Cooldowns)
+		}
+		if f.exposedAlly(healer, 0) != -1 {
+			t.Fatal("spent protection twice")
+		}
+		f.clearIntercede()
+		f.Progress.HP[tank] = 1
+		f.castMend(f.level(), true)
+		if f.Cooldowns["intercede:kest"] <= 0 {
+			t.Fatal("ignored a critical patient")
+		}
+		f.clearIntercede()
+		f.Progress.HP[tank] = f.member(f.Progress, tank).MaxHP - 1
+		f.castMend(f.level(), false)
+		if f.Cooldowns["intercede:kest"] <= 0 {
+			t.Fatal("changed direct control")
+		}
+	}
+}
+
 func TestHybridControlAndTempo(t *testing.T) {
 	f := mixedParty(t)
 	f.Leader = striker

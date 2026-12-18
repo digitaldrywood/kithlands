@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Intercede during a handoff
+
+Automatic Oathkeepers check who is in danger before starting Intercede and again when the spell lands. A minor wound outside the circle no longer takes precedence over an exposed ally. TestOathkeeperAnticipation switches control while the cast is paid, checks the resulting protection with and without a tank interrupt, and covers critical patients and manual selection. TestOathkeeperDeadlines checks two simultaneous warnings, existing shields, late casts and expiry. Passed make balance-sim and go test -p 1 -run 'Test(Oathkeeper|Profile|Hybrid|AidGeometry|Support|AutoRecruit|GuardianCrossCast|RangedDefenseThreat)' . in server/cmd/mill_preview. These are server simulations.
+
 ## December 18 · Tor’s daughter and the orchard trees
 
 In the browser, [turning Ash](proofs/expedition-carvings-1Zac8t/ash2.webp) opened the arch on the first move and recorded [Wildfire and the two unread trees](proofs/expedition-carvings-1Zac8t/ash3.webp). In a separate staged save after turn-in, [Read Elm carving](proofs/expedition-carvings-1Zac8t/1.webp) revealed [the ribbon](proofs/expedition-carvings-1Zac8t/2.webp) and added [Briar circle to the Vesper journal](proofs/expedition-carvings-1Zac8t/3.webp). The readings are optional. TestCourtCarvings checks the one-turn solution, turn-in, reading both missed trees without changing lights and restoring both journal entries after reload. Passed make validate-data, make balance-sim and focused court, vault, revisit, Vesper, rematch and companion tests.
