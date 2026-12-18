@@ -575,8 +575,10 @@ func (f *fieldSession) escort(dt float64) {
 		r.Seconds = max(0, r.Seconds-dt)
 		if r.Seconds == 0 {
 			r.Retry = true
-			f.pending = ""
-			f.path = nil
+			if f.pending == fellowID(id, s.At) {
+				f.pending = ""
+				f.path = nil
+			}
 			f.Progress.Message = s.Miss + " " + s.Retry
 			f.dirty = true
 		}

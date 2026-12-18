@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Missed deliveries
+
+In Grain or Iron, missing a deadline used to cancel the player’s current order. Only the expired delivery is canceled now. In headless Chrome, a ground click with one second remaining kept Alden [walking after the sacks split](proofs/expedition-orders-6miXgtXL/walk4.webp). He [reached the selected spot](proofs/expedition-orders-6miXgtXL/walk5.webp) while the objective pointed back to the sewing table. TestGuideDeadlineKeepsPlayerOrders reproduced the lost walk and unrelated gathering order before the fix. It passed afterward alongside TestGuideDeadlines and TestFellowshipRoutes.
+
 ## December 18 · Guide workbenches
 
 Click or tap the supplies at a nearby guide bench to restart a missed run. F still works. Guides step aside, even when a save places them inside the bench. See [Alden at the sacks](proofs/expedition-stations-JopMnM6y/grain1.webp), [the retry message above the action bar](proofs/expedition-stations-JopMnM6y/grain4.webp) and Kest’s kite in [landscape](proofs/expedition-stations-JopMnM6y/kite1.webp) and [portrait](proofs/expedition-stations-JopMnM6y/kite2.webp).

@@ -84,6 +84,43 @@ func TestGuideDeadlines(t *testing.T) {
 	}
 }
 
+func TestGuideDeadlineKeepsPlayerOrders(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	d := f.story("alden")
+	path := d.Fellow.Paths[0]
+	for stage, stop := range path.Stops {
+		if stop.Mode != "rush" {
+			continue
+		}
+		run := &fellowshipRun{Stage: stage, Guide: d.Fellow.home, Seconds: .04}
+		f.Fellows = map[string]*fellowshipRun{d.ID: run}
+		origin := f.place(fellowID(d.ID, path.Stops[stage-1].At))
+		delivery := f.place(fellowID(d.ID, stop.At))
+		f.warp(origin.point)
+		frame := pulse(f, fieldCommand{Go: true, point: delivery.point})
+		if !run.Retry || len(frame.Path) == 0 || f.anchor() == origin.point || !strings.Contains(frame.Message, stop.Miss) {
+			t.Errorf("missed deadline stopped walking: %v %v", frame.Path, frame.Message)
+		}
+		f.visitFellow(origin)
+		run.Seconds = .04
+		f.pending = "mint"
+		f.escort(.1)
+		if !run.Retry || f.pending != "mint" {
+			t.Error("deadline cancelled unrelated gathering")
+		}
+		f.visitFellow(origin)
+		run.Seconds = .04
+		f.pending = delivery.ID
+		f.escort(.1)
+		if !run.Retry || f.pending != "" || len(f.path) != 0 || run.Stage != stage {
+			t.Error("expired delivery still pending")
+		}
+		return
+	}
+	t.Fatal("missing timed delivery")
+}
+
 func TestGuideLegacyReceipt(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")
