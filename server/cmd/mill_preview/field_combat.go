@@ -309,11 +309,11 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		f.castSlash(target)
 	case "interrupt":
 		if target != nil {
-			target.endWindup()
 			target.Stun = 2 + f.talent(tank, "stun")
 			if target.Phase > 1 {
 				target.Stun = .8
 			}
+			f.stopCast(target)
 			target.Timer = 1.5
 			f.hit(target, tank, 4+level, id)
 		}
@@ -802,6 +802,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				}
 			}
 		}
+		if caught == 0 && dodged != 0 {
+			for j := range f.Progress.Size {
+				if dodged&(1<<j) != 0 && f.Progress.HP[j] > 0 {
+					f.carvingOpening(e, cast, "dodge")
+					break
+				}
+			}
+		}
 		f.triggerTrinkets(dodged, blocked)
 		if native != nil {
 			f.finishNative(e, native, cast, caught)
@@ -894,6 +902,13 @@ func (f *fieldSession) markCast(e *foeState, name string, duration, radius float
 	e.fieldCast = fieldCast{name, duration, duration}
 	e.AOEX, e.AOEZ, e.Radius = center.X, center.Z, radius
 	e.Status = "Casting"
+}
+
+func (f *fieldSession) stopCast(e *foeState) {
+	if e.Remaining > 0 {
+		f.carvingOpening(e, e.Cast, "interrupt")
+	}
+	e.endWindup()
 }
 
 func (e *foeState) endWindup() {

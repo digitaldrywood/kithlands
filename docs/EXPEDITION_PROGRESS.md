@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Lessons from the carvings
+
+In A collar of thorns, select [one discovered carving](proofs/expedition-carvings-4hOUFB/2.webp) outside combat. [Ash](proofs/expedition-carvings-4hOUFB/3.webp) adds 1.5 seconds to an interrupt against Wildfire. Get everyone clear of Snap of winter for [Yew](proofs/expedition-carvings-4hOUFB/4.webp) or Briar circle for [Elm](proofs/expedition-carvings-4hOUFB/5.webp) to stun Vesper for 2 or 1.2 seconds respectively. At least one living hero must escape the original mark. Headless Chrome covered all three selections on an isolated journal fixture at 1087 × 843. TestCourtLessonSelection and TestCourtLessonCounters checked saved selection, unread trees, combat lockout, partial evasion and all three combat effects on the server. Vesper release, Wildfire deadlines, court routing, revisit tests, data validation, balance simulation and headless Web export passed. Native and tablet interaction remain unchecked.
+
 ## December 18 · Tor and the Yew
 
 Players who open the arch before accepting A hive without bees bring three samples to Tor. In an isolated Chrome save, [Tor identifies the Yew](proofs/expedition-sap-P5qn7T/3.webp), [a thorn and ribbon connect the bees to the hound](proofs/expedition-sap-P5qn7T/4.webp), and [A collar of thorns still requires acceptance](proofs/expedition-sap-P5qn7T/5.webp). The journal keeps discovered carvings alongside the return note. TestRevisitSolvedSites covers out-of-order sampling, reload, payment and the saved ending. TestCourtJournalRoute covers all seven unsolved states. The campaign and pilgrimage drivers now follow journal directions instead of trying switch combinations. TestFieldCampaign completed 202 encounters on seed 2048. The browser fixture starts at turn-in and does not cover travel.

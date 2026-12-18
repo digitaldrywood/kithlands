@@ -493,6 +493,13 @@ static func _reward_piece(book, id: String) -> Dictionary:
 
 
 static func direct_crew(meta: Variant, book) -> void:
+	if book.page == "quests" and str(meta).begins_with("lesson:"):
+		var selected_quest: Dictionary = book.items.get(book.selection, {})
+		for lesson in selected_quest.get("lessons", []):
+			if meta == lesson.id:
+				book.ordered.emit(str(meta))
+				return
+		return
 	if book.page == "quests" and (str(meta).begins_with("patrol:track:") or str(meta).begins_with("bell:track:")):
 		var quest: Dictionary = book.items.get(book.selection, {})
 		for route in quest.get("route_choices", []):
@@ -867,6 +874,14 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
 		for stop in e.get("other_stops", []):
 			lines.append("[url=detour:track:%s][color=#91dbef]Track %s instead[/color][/url]" % [stop.id, stop.label])
+		if e.get("lessons"):
+			var lessons := PackedStringArray(["[color=#f3ce87]Prepare one carving before combat[/color]"])
+			for lesson in e.lessons:
+				if lesson.id:
+					lessons.append("[url=%s][color=#91dbef]%s[/color][/url]" % [lesson.id, lesson.label])
+				else:
+					lessons.append("[color=#8de0b2]%s[/color]" % lesson.label)
+			lines.append("\n".join(lessons))
 		if e.get("route_choices"):
 			for route in e.route_choices:
 				if route.id:

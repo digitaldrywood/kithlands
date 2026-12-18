@@ -81,10 +81,10 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 			case "roots":
 				e.Bind = max(e.Bind, s.Seconds)
 			case "quake", "rime":
-				e.endWindup()
 				e.Stun = max(e.Stun, s.Seconds)
+				f.stopCast(e)
 			case "gale":
-				e.endWindup()
+				f.stopCast(e)
 				delta := e.sub(f.anchor())
 				if length := delta.dist(point{}); length > 0 {
 					e.point = f.mesh.slide(e.point, delta.mul(2.8/length))

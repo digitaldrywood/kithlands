@@ -7,6 +7,76 @@ import (
 	"testing"
 )
 
+func TestCourtLessonSelection(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:orchard", 1)
+	f.questItem("carving:elm_key", 1)
+	f.questItem("carving:ash_key", 1)
+	pulse(f, fieldCommand{Action: "lesson:elm_key"})
+	if f.Marks["lesson:elm_key"] != 0 {
+		t.Fatal("prepared without a quest")
+	}
+	f.questItem("accepted:vesper", 1)
+	pulse(f, fieldCommand{Action: "lesson:elm_key"})
+	pulse(f, fieldCommand{Action: "lesson:ash_key"})
+	pulse(f, fieldCommand{Action: "lesson:yew_key"})
+	f = reloadOrders(t, f)
+	if f.Marks["lesson:elm_key"] != 0 || f.Marks["lesson:ash_key"] != 1 || f.Marks["lesson:yew_key"] != 0 {
+		t.Fatal("only the last valid lesson should survive")
+	}
+	if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+		return row.ID == "vesper" && len(row.Lessons) == 2 && row.Lessons[1].ID == "" && strings.Contains(row.Lessons[1].Label, "Wildfire")
+	}) {
+		t.Fatal("missing prepared lesson")
+	}
+	f.Foes[0].Chasing = true
+	f.journalAction("lesson:elm_key")
+	if f.Marks["lesson:elm_key"] != 0 || len(f.carvingLessons()) != 1 {
+		t.Fatal("changed lesson during combat")
+	}
+}
+
+func TestCourtLessonCounters(t *testing.T) {
+	for _, tc := range []struct {
+		key, cast string
+		hp        int
+		stun      float64
+	}{
+		{"elm_key", "Briar circle", 100, 1.2},
+		{"ash_key", "Wildfire", 50, 1.5},
+		{"yew_key", "Snap of winter", 20, 2},
+	} {
+		t.Run(tc.key, func(t *testing.T) {
+			f, i := bossWindup(t, "warden_hound", releaseCase{cast: tc.cast, hp: tc.hp})
+			e := &f.Foes[i]
+			f.questItem("carving:"+tc.key, 1)
+			f.questItem("lesson:"+tc.key, 1)
+			want := tc.stun
+			if tc.key == "ash_key" {
+				f.resolveCast("interrupt", e)
+				want += .8
+			} else {
+				for j := range f.Progress.Size {
+					f.Members[j].X = e.AOEX + e.Radius + 1
+				}
+				f.advanceFoe(i, e.Remaining)
+			}
+			if e.Stun != want || liveBlast(e) {
+				t.Fatal("wrong opening", e.Stun, want)
+			}
+		})
+	}
+	f, i := bossWindup(t, "warden_hound", releaseCase{cast: "Briar circle", hp: 100})
+	f.questItem("carving:elm_key", 1)
+	f.questItem("lesson:elm_key", 1)
+	e := &f.Foes[i]
+	f.Members[0].X = e.AOEX + e.Radius + 1
+	f.advanceFoe(i, e.Remaining)
+	if e.Stun > 0 {
+		t.Fatal("partial dodge earned a stun")
+	}
+}
+
 func TestCourtCarvings(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:watch", 1)

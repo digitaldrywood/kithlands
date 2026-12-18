@@ -104,6 +104,7 @@ type optionalLoot struct {
 
 type journalEntry struct {
 	Stops        []fieldOption `json:"other_stops,omitempty"`
+	Lessons      []fieldOption `json:"lessons,omitempty"`
 	RouteChoices []fieldOption `json:"route_choices,omitempty"`
 
 	OptionalLoot   *optionalLoot `json:"optional_loot,omitempty"`
@@ -1313,6 +1314,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		active := !offer && !row.Ready
 		if active && q.Event == "kill:warden_hound" {
+			row.Lessons = f.carvingLessons()
 			row.Description += f.carvingNotes()
 		}
 		if active && q.Event == "kill:boss" {

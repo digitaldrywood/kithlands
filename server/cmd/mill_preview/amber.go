@@ -10,7 +10,8 @@ import (
 )
 
 type treeCarving struct {
-	Cast, Line string
+	Cast, Line, Counter string
+	Opening             float64
 }
 
 type amberPlan struct {
@@ -42,7 +43,7 @@ func (f *fieldSession) buildCourt(dir string, floor func(vaultRoom, point, int, 
 	}
 	for i, wing := range a.Wings {
 		note := a.Carvings[wing.Site.ID]
-		if strings.TrimSpace(note.Line) == "" || note.Cast != phases[i].Name {
+		if strings.TrimSpace(note.Line) == "" || note.Cast != phases[i].Name || (note.Counter != "dodge" && note.Counter != "interrupt") || note.Opening <= 0 || note.Opening > 2 {
 			return fmt.Errorf("invalid carving at %q", wing.Site.ID)
 		}
 	}
@@ -118,6 +119,59 @@ func (f *fieldSession) carvingNotes() string {
 		text = "\n\nOptional · Read the carvings on " + strings.Join(unread, ", ") + "." + text
 	}
 	return text
+}
+
+func (f *fieldSession) carvingLessons() []fieldOption {
+	var choices []fieldOption
+	for _, wing := range f.court.Wings {
+		id := wing.Site.ID
+		if f.Marks["carving:"+id] == 0 {
+			continue
+		}
+		note := f.court.Carvings[id]
+		label := fmt.Sprintf("%s · %s %s · +%.1fs stun", wing.Site.Name, note.Counter, note.Cast, note.Opening)
+		if f.Marks["lesson:"+id] > 0 {
+			choices = append(choices, fieldOption{Label: "Prepared · " + label})
+		} else if !f.inBattle() {
+			choices = append(choices, fieldOption{ID: "lesson:" + id, Label: label})
+		}
+	}
+	return choices
+}
+
+func (f *fieldSession) prepareLesson(action string) {
+	for _, q := range f.questBook {
+		if q.Event != "kill:"+f.court.Throne.Enemy || !f.done(q.After) || f.hostStatus(q) != "active" {
+			continue
+		}
+		for _, choice := range f.carvingLessons() {
+			if choice.ID == action {
+				for _, wing := range f.court.Wings {
+					delete(f.Marks, "lesson:"+wing.Site.ID)
+				}
+				f.Marks[action] = 1
+				f.Progress.Message = "Prepared · " + choice.Label
+				f.dirty = true
+				return
+			}
+		}
+	}
+}
+
+func (f *fieldSession) carvingOpening(e *foeState, cast, counter string) {
+	if e.ID != "vault_"+f.court.Throne.ID || e.Kind != f.court.Throne.Enemy {
+		return
+	}
+	for _, wing := range f.court.Wings {
+		id := wing.Site.ID
+		note := f.court.Carvings[id]
+		if note.Cast == cast && note.Counter == counter && f.Marks["lesson:"+id] > 0 && f.Marks["carving:"+id] > 0 {
+			e.Stun += note.Opening
+			e.Status = "Stunned"
+			f.Progress.Message = fmt.Sprintf("%s · %s · +%.1fs stun", wing.Site.Name, cast, note.Opening)
+			return
+		}
+	}
 }
 
 func (f *fieldSession) courtSite(s fieldSite) bool {

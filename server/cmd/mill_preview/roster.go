@@ -777,7 +777,7 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	if trait == "frost" {
 		if signature {
 			target.Stun = 1.8 + f.talent(i, "freeze")
-			target.endWindup()
+			f.stopCast(target)
 		} else if level >= f.rules.ApprenticeLevel {
 			if target.dist(f.Members[i]) > 2.55 {
 				return
