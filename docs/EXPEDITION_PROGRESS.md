@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Reading a quest offer
+
+The journal now puts the objective and its story ahead of reward stats for offers and active quests. Compare gear shows the reward choices together and Quest details returns to the story. Completed entries retain their payment history. The quest list scrolls to the selected row after rotation.
+
+In headless Chromium I opened [Tess’s offer](proofs/expedition-journal-GxZfFA/step2.webp), [compared the two Supper Token choices](proofs/expedition-journal-GxZfFA/step3.webp), rotated to [portrait](proofs/expedition-journal-GxZfFA/step4.webp), [returned to the story](proofs/expedition-journal-GxZfFA/step5.webp) and [compared again](proofs/expedition-journal-GxZfFA/step7.webp). [Switching quests](proofs/expedition-journal-GxZfFA/step8.webp) restored the story view. These were emulated touch inputs at 1024×768, 768×1024 and 1087×843. Headless field_journal_test.gd, field_trade_test.gd and Web export passed. The earlier full make test run at 672d1b55 also passed.
+
 ## December 18 · Tracking unclaimed clues
 
 Tracked patrols can show a second map button while a clue is on a body in the Vale. It gives the name, turn-in bonus, direction and distance. The normal route still points to the objective. The extra button yields to combat, hidden guidance, first steps, a pinned recipe or limited touch space. The full map respects exploration and the player must approach and loot the body.

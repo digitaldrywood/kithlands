@@ -33,6 +33,13 @@ class Page:
 	var enabled := true
 	var page := "quests"
 	var trade := ""
+	var comparing_reward := false
+
+	func _story() -> Dictionary:
+		return {}
+
+	func _quest_prize(piece: Dictionary) -> String:
+		return piece.name
 
 	func show_trade(name: String) -> void:
 		trade = name
@@ -129,7 +136,17 @@ func _check_tracking() -> void:
 	var patrol := PackedStringArray()
 	var sites := "Lv 1 · Mill bridge 0/1\nLv 2 · East road bend 1/1"
 	Journal._objective({"done": false, "ready": false, "objective": "Mill Bat", "patrol_progress": sites, "reward": "16 XP", "description": "Night watch"}, patrol)
-	assert(patrol[1] == sites and patrol[2].ends_with("16 XP"))
+	assert(patrol[1] == sites and patrol[2].contains("Night watch") and patrol[3].ends_with("16 XP"))
+	var offer := {"id": "supper", "offer": true, "ready": false, "done": false, "objective": "Talk to Tess", "description": "Three bowls", "reward": "4 XP", "prize": {"name": "Token"}, "action": "", "label": "Tess"}
+	var reader := Page.new()
+	var story := PackedStringArray()
+	Journal.describe(reader, offer, story)
+	assert(story[0].contains("compare_reward:supper") and story[1].contains("Talk to Tess"))
+	assert(story[2].contains("Three bowls") and story[3].ends_with("4 XP") and not story.has("Token"))
+	reader.comparing_reward = true
+	var comparison := PackedStringArray()
+	Journal.describe(reader, offer, comparison)
+	assert(comparison[0].contains("Quest details") and comparison[1].ends_with("4 XP") and comparison[2] == "Token")
 	var finish := {"done": false, "ready": true, "turn_in": "Elin", "description": "A new shift", "reward": "16 XP", "label": "Go to Vale ferry", "action": "use:ferry"}
 	var remote := PackedStringArray()
 	Journal._objective(finish, remote)

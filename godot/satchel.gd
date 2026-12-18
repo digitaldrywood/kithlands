@@ -88,6 +88,7 @@ var heading := Label.new()
 var subtitle := Label.new()
 var lore := RichTextLabel.new()
 var journal_stage := []
+var comparing_reward := false
 var action := Button.new()
 var action_id := ""
 var secondary := Button.new()
@@ -671,6 +672,8 @@ func _layout() -> void:
 	_place(crafted_button, 20, h - 51, w - 40, 40)
 	if page == "craft" and notebook.expanded:
 		notebook.reveal.call_deferred(self)
+	if page == "quests":
+		_reveal_selection.call_deferred()
 
 
 func show_recruits(hero_id := "") -> void:
@@ -682,6 +685,7 @@ func show_recruits(hero_id := "") -> void:
 
 
 func show_page(id: String, destination := "") -> void:
+	comparing_reward = false
 	var help := id == "guide"
 	if help:
 		id = "quests"
@@ -1771,7 +1775,10 @@ func _detail(e: Dictionary) -> void:
 			var stage := [e.id, e.get("offer", false), e.get("ready", false), e.get("done", false)]
 			if stage != journal_stage:
 				journal_stage = stage
+				comparing_reward = false
 				lore.get_v_scroll_bar().value = 0
+			if comparing_reward:
+				lore.add_theme_font_size_override("normal_font_size", 16)
 			Journal.describe(self, e, lines)
 		"party":
 			if category == 3:
@@ -1822,7 +1829,7 @@ func _detail(e: Dictionary) -> void:
 		(
 			(
 				"\n"
-				if compact_bag or chapter.visible or hero_page or e.get("slot") or e.get("local") or page == "party" and category in [0, 1] or page == "craft"
+				if compact_bag or chapter.visible or hero_page or e.get("slot") or e.get("local") or page == "party" and category in [0, 1] or page == "craft" or page == "quests" and comparing_reward
 				else "\n\n"
 			)
 			. join(lines)

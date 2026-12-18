@@ -371,17 +371,29 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		if e.active or not e.available or e.get("cancel", ""):
 			return
 	else:
+		var can_compare: bool = not e.ready and not e.done and e.has("prize") and not e.prize.is_empty()
+		var comparing: bool = can_compare and book.comparing_reward
 		if not e.ready and not e.done:
 			var level := int(e.get("level", 0))
 			var hero := int(book.state.get("level", 1))
 			var hint := level_warning(level, hero)
-			if hint:
-				lines.append("[color=#%s]%s[/color]" % [level_color(level, hero).to_html(false), hint])
-		if e.get("action", "").begins_with("use:"):
+			var heading := "[color=#%s]%s[/color]" % [level_color(level, hero).to_html(false), hint] if hint else ""
+			if can_compare:
+				var label := "‹  Quest details" if comparing else "Compare gear  ›"
+				if heading:
+					heading += "     ·     "
+				heading += "[url=compare_reward:%s][color=#91dbef]%s[/color][/url]" % [e.id, label]
+			if heading:
+				lines.append(heading)
+		if not comparing and e.get("action", "").begins_with("use:"):
 			var district: String = book.search_areas.get(e.action.trim_prefix("use:"), "")
 			if district:
 				lines.append("[color=#f3ce87]Search   %s[/color]" % district)
-		_objective(e, lines, book._quest_prize(e.prize) if e.get("prize") else "")
+		if comparing:
+			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+			lines.append(book._quest_prize(e.prize))
+		else:
+			_objective(e, lines, book._quest_prize(e.prize) if e.ready and e.get("prize") else "")
 		if e.get("action") == "story:resume":
 			book._action(e.action, e.label, not book.state.get("combat", false))
 			return
@@ -485,6 +497,12 @@ static func direct_crew(meta: Variant, book) -> void:
 		if piece:
 			book.show_page("equipment")
 			book.equipment.open_item(piece)
+	elif str(meta).begins_with("compare_reward:") and book.page == "quests":
+		var entry: Dictionary = book.items.get(book.selection, {})
+		if entry.get("prize") and not entry.done and not entry.ready and meta == "compare_reward:" + entry.id:
+			book.comparing_reward = not book.comparing_reward
+			book._update()
+			book.lore.scroll_to_line(0)
 	elif meta == "story_notes":
 		var current: Dictionary = book._story()
 		if book.page == "quests" and current.get("notes") and book.selection == "quests/" + current.id:
@@ -826,8 +844,11 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
 		if e.get("patrol_progress"):
 			lines.append(e.patrol_progress)
+		if e.description:
+			lines.append("[color=#d9e3eb]" + e.description + "[/color]")
 		if e.reward:
 			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
 	if prize:
 		lines.append(prize)
-	lines.append("[color=#becbd6]" + e.description + "[/color]")
+	if e.ready and e.description:
+		lines.append("[color=#becbd6]" + e.description + "[/color]")
