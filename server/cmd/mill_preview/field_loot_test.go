@@ -17,7 +17,7 @@ func TestLootFixture(t *testing.T) {
 		t.Skip("set KITHLANDS_LOOT_FIXTURE")
 	}
 	f := marchingTrio(t)
-	if os.Getenv("KITHLANDS_LOOT_BATTLE") == "evidence" {
+	if battle := os.Getenv("KITHLANDS_LOOT_BATTLE"); battle == "evidence" || battle == "archive" {
 		f.warp(f.place("warden").point)
 		if !f.questAction("quest:accept:letter") {
 			t.Fatal("missing ford patrol")
@@ -26,9 +26,19 @@ func TestLootFixture(t *testing.T) {
 		foe := f.foe("barley")
 		f.warp(foe.point.add(point{-1.5, 0}))
 		f.hit(foe, 0, foe.HP, "link")
-	} else if os.Getenv("KITHLANDS_LOOT_BATTLE") == "camp" {
+		if battle == "archive" {
+			f.takeLoot(foe.LootID + ":all")
+			other := f.foe("bank")
+			f.warp(other.point)
+			f.hit(other, 0, other.HP, "link")
+			f.warp(f.place("warden").point)
+			if !f.questAction("quest:letter") {
+				t.Fatal("missing patrol handoff")
+			}
+		}
+	} else if battle == "camp" {
 		f = finishLootContract(t, "alden", false)
-	} else if os.Getenv("KITHLANDS_LOOT_BATTLE") == "1" {
+	} else if battle == "1" {
 		f.warp(f.foe("mill_bat").point.add(point{-1.5, 0}))
 	} else {
 		f.warp(f.rules.Spawn)
@@ -227,8 +237,22 @@ func TestPatrolEvidence(t *testing.T) {
 				if f.Gold != gold+want || f.Recent[0].Gold != want || f.questAction("quest:"+q.ID) || f.sourcePile(q, questSource{Site: evidenceSource}) != nil {
 					t.Fatal("incorrect payment or stale evidence", q.ID, f.Gold-gold)
 				}
+				reload()
+				var frame fieldFrame
+				f.questRows(&frame)
+				i := slices.IndexFunc(frame.Quests, func(row journalEntry) bool { return row.ID == q.ID && row.Done })
+				if i < 0 {
+					t.Fatal("missing completed patrol", q.ID)
+				}
+				discovery := frame.Quests[i].Discovery
+				if mode == "skip" {
+					if discovery != nil {
+						t.Fatal("revealed uncollected evidence", q.ID)
+					}
+				} else if discovery == nil || discovery.Source != q.Evidence.Name || discovery.Finding != q.Evidence.Finding {
+					t.Fatal("lost patrol evidence after handoff", q.ID, discovery)
+				}
 				if q.ID == "letter" || q.ID == "mine" {
-					reload()
 					next := slices.IndexFunc(f.questBook, func(n questDef) bool { return n.After == q.ID })
 					if next < 0 || f.questBook[next].AfterEvidence == "" {
 						t.Fatal("missing story continuation", q.ID)

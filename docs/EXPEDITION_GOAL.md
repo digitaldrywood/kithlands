@@ -286,6 +286,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Prepare a discovered carving and use its lesson to stun Vesper](EXPEDITION_PROGRESS.md#december-18--lessons-from-the-carvings)
 - [x] [Track an unread carving without replacing the prepared lesson or starting travel](EXPEDITION_PROGRESS.md#december-18--finding-missed-carvings)
 - [x] [Prioritize a lethal cast over an earlier survivable hit when the tank has one interrupt](EXPEDITION_PROGRESS.md#december-18--interrupting-a-lethal-cast)
+- [x] [Retain collected evidence in completed patrol entries](EXPEDITION_PROGRESS.md#december-18--evidence-after-turn-in)
 - [x] [Show story clues when collecting patrol evidence](EXPEDITION_PROGRESS.md#december-18--reading-evidence-on-pickup)
 - [x] [Select an enemy directly by its raised name](EXPEDITION_PROGRESS.md#december-18--picking-stacked-enemies)
 - [x] [Separate overlapping enemy names while keeping the target marker and cast warnings readable](EXPEDITION_PROGRESS.md#december-18--crowded-enemy-names)

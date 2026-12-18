@@ -1217,9 +1217,6 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if q.Companion != "" {
 			name := f.hero(q.Companion).Name
 			row.Companion = q.Companion
-			if row.Done {
-				row.Discovery = f.memoryDiscovery(q)
-			}
 			row.Reward += " · " + f.material(f.memoryGift(q.Companion)).Name
 			if bonus := f.previewMemoryBonus(q, companyXP); bonus > 0 {
 				row.Reward += fmt.Sprintf(" · +%d mastery", bonus)
@@ -1259,6 +1256,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.Description += f.carvingNotes()
 		}
 		if row.Done {
+			row.Discovery = f.questDiscovery(q)
 			for _, child := range f.questBook {
 				if child.Letter == nil || child.After != q.ID {
 					continue

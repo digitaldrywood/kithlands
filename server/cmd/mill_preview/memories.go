@@ -144,7 +144,7 @@ func (f *fieldSession) memoryChapter(q questDef) questDef {
 	return q
 }
 
-func (f *fieldSession) memoryDiscovery(q questDef) *journalDiscovery {
+func (f *fieldSession) questDiscovery(q questDef) *journalDiscovery {
 	if q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
 		return &journalDiscovery{Source: q.Evidence.Name, Finding: q.Evidence.Finding}
 	}
@@ -191,7 +191,7 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 		}
 		row.Previous = q.After
 		if done {
-			row.Discovery = f.memoryDiscovery(q)
+			row.Discovery = f.questDiscovery(q)
 			if q.Coda != "" {
 				row.Description = q.Coda
 			}

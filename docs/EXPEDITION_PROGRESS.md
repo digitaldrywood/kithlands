@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Evidence after turn-in
+
+TestPatrolEvidence reproduced the lost Humming brass finding after saving and reopening the first patrol. Completed patrols now read the saved pickup mark using the same rule as companion chapters. The test checks each patrol with evidence after manual pickup, automatic pickup and skipping the evidence. Targeted Go tests for loot, evidence, reserve history and journal entries passed. In headless Chrome a reopened save showed [the payout](proofs/expedition-clue-z1H9EP/1.webp) and [the brass, Elin’s ending and the next story](proofs/expedition-clue-z1H9EP/2.webp). Opening the journal sent no gameplay action.
+
 ## December 18 · Reading evidence on pickup
 
 TestPatrolEvidence reproduced a missing finding on pickup. The receipt now puts evidence and its finding ahead of coins and equipment. Taking only coins reveals nothing. Targeted Go loot, evidence and receipt tests passed. With automatic loot enabled in headless Chrome, a right click on the [fallen Moss Jelly](proofs/expedition-evidence-A9H94X/1.webp) sent one loot action. [Elin’s clue and seven gold](proofs/expedition-evidence-A9H94X/2.webp) appeared together, followed by the [Stonecut edge](proofs/expedition-evidence-A9H94X/3.webp). Longer clues can span pages.
