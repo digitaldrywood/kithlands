@@ -156,6 +156,48 @@ func TestSupplyHuntAlternatives(t *testing.T) {
 	}
 }
 
+func TestRetireReservedSage(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	f.questItem("pledge:alden:0", 1)
+	q := f.memories[0]
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("missing sage order")
+	}
+	jelly := f.foe("barley")
+	reserved := f.salvageFor(q, jelly)
+	if reserved.Delivery != q.ID || reserved.Source != "" {
+		t.Fatal("missing reserved sage")
+	}
+	ordinary := f.lootMaterial("sage", 1)
+	pile := lootPile{point: jelly.point, Name: jelly.Name, Gold: 2, Items: []fieldItem{reserved, ordinary}}
+	jelly.LootID = f.drop(pile)
+	f.setCount(q.Item, q.Goal)
+	investigateMemory(t, f, q)
+	f.warp(f.place(q.NPC).point)
+
+	claimMemory(t, f, q, 0)
+	if !f.done(q.ID) || f.count(q.Item) != 0 {
+		t.Fatal("missing hand-in")
+	}
+	check := func(g *fieldSession) {
+		t.Helper()
+		if len(g.Drops) != 1 || g.Drops[0].Gold != 2 || len(g.Drops[0].Items) != 1 || g.Drops[0].Items[0].ID != ordinary.ID || g.Drops[0].Items[0].Delivery != "" {
+			t.Fatal("expected only regular sage and gold")
+		}
+	}
+	check(f)
+	f.Drops[0].Items = append(f.Drops[0].Items, reserved)
+	jelly.LootID = f.drop(lootPile{point: jelly.point, Name: jelly.Name, Items: []fieldItem{reserved}})
+	restored := reloadOrders(t, f)
+	check(restored)
+	if restored.foe("barley").LootID != "" {
+		t.Fatal("empty corpse still linked")
+	}
+}
+
 func TestGathererRecovery(t *testing.T) {
 	f := fresh(t)
 	f.Chapters = map[string]int{"mira": len(f.story("mira").Steps)}

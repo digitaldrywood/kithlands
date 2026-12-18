@@ -51,7 +51,7 @@ func (f *fieldSession) retirePickedDrops() {
 	for _, pile := range f.Drops {
 		count := len(pile.Items)
 		pile.Items = slices.DeleteFunc(pile.Items, func(item fieldItem) bool {
-			return item.Delivery != "" && item.Source != "" && (f.Marks["picked:"+item.Delivery+":"+item.Source] > 0 || item.Source == evidenceSource && f.done(item.Delivery))
+			return item.Delivery != "" && (f.done(item.Delivery) || item.Source != "" && f.Marks["picked:"+item.Delivery+":"+item.Source] > 0)
 		})
 		if len(pile.Items) != count {
 			f.dirty = true

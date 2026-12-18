@@ -249,6 +249,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Let a crafter keep a personal batch while an order is open](EXPEDITION_PROGRESS.md#december-18--a-blade-for-alden) without granting delivery credit or consuming the same materials twice.
 - [x] [Choose a nearby source for crafting orders](EXPEDITION_PROGRESS.md#december-18--roadside-iron-for-linn) by travel and refill time while keeping gathering manual.
 - [x] [Recover side quest leads from the completed journal](EXPEDITION_PROGRESS.md#december-18--following-the-brass) after leaving the conversation or reloading. Keep acceptance and movement manual.
+- [x] [Retire old quest-only drops after hand-in and reload](EXPEDITION_PROGRESS.md#december-18--reserved-sage) while keeping ordinary items and gold on the body.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

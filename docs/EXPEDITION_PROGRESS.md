@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Reserved sage
+
+Alden can finish Water on credit with sage from another source while a Moss Jelly still holds a quest-only sprig. The hand-in and save loader now remove that reservation. A body with nothing left loses its loot link. Ordinary sage and gold stay available.
+
+TestRetireReservedSage failed before the fix and passed afterward. In Chromium I loaded an isolated save with the stale quest sprig, an ordinary sprig and two gold. [The loot window](proofs/expedition-sage-Nf7rRH/step2.webp) offered only the regular items. I clicked Loot all and checked [the receipt](proofs/expedition-sage-Nf7rRH/step3.webp) against the resulting save, which held one sage and eleven gold, up from nine. Targeted supply, memory, salvage, evidence, corpse and loot tests and make balance-sim passed. The earlier full make test run at cdb3a573 also passed.
+
 ## December 18 · Following the brass
 
 The completed journal and the hand-in conversation now share the same rules for choosing an unfinished story lead. As the player advances, the journal shows the next eligible clue. When every linked quest is finished, the link disappears. No save conversion is needed.

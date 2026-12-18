@@ -1259,7 +1259,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		}
 		q = f.questNarrative(q)
 		f.questItem("done:"+q.ID, 1)
-		if q.Evidence != nil {
+		if q.Evidence != nil || q.Item != "" {
 			f.retirePickedDrops()
 		}
 		for _, id := range q.Chests {
