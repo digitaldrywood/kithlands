@@ -269,6 +269,11 @@ func (f *fieldSession) defaultAuto(i int) {
 }
 
 func (f *fieldSession) transferLeadership(next int) {
+	pursuing := f.engaging == f.Target && f.Progress.HP[f.Leader] > 0
+	if focus := f.foe(f.Target); focus != nil && !focus.Chasing && !pursuing && f.inBattle() {
+		f.Target = ""
+		f.selectTarget("next")
+	}
 	f.rider = ""
 	f.defaultAuto(f.Leader)
 	f.Leader = next

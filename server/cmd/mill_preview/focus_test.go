@@ -2,6 +2,83 @@ package main
 
 import "testing"
 
+func TestFocusDuringBattle(t *testing.T) {
+	for _, action := range []string{"switch", "death", "cycle", "pursue", "peace", "active"} {
+		t.Run(action, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.mesh = makeMesh([]fieldRect{{W: 48, D: 48}}, nil)
+			f.warp(point{})
+			f.Foes = f.Foes[:3]
+			for i, x := range []float64{1.5, 6, 9} {
+				f.Members[i] = point{}
+				e := &f.Foes[i]
+				e.Kind = "slime"
+				e.HP, e.MaxHP, e.Pause, e.Timer = 100, 100, 10, 10
+				e.point = point{X: x}
+				f.world.Patrols[i].Group = ""
+				f.world.Patrols[i].point = e.point
+				f.Attack[i] = 5
+			}
+			front, idle, far := &f.Foes[0], &f.Foes[1], &f.Foes[2]
+			front.Chasing = action != "peace"
+			if action == "peace" {
+				front.point = point{X: -8}
+			}
+			f.selectTarget(idle.ID)
+			f.fight(.05)
+			if idle.Chasing || f.Target != idle.ID || f.inBattle() != (action != "peace") {
+				t.Fatal("tank could not inspect idle pack")
+			}
+			switch action {
+			case "switch":
+				f.handoff(striker)
+			case "death":
+				f.Progress.HP[tank] = 1
+				f.hurt(front, tank, 999, true)
+			case "cycle":
+				far.Chasing = true
+				for _, want := range []string{front.ID, far.ID, front.ID} {
+					f.selectTarget("next")
+					if f.Target != want {
+						t.Fatalf("cycled to %s, expected %s", f.Target, want)
+					}
+				}
+				return
+			case "pursue":
+				f.engage(idle.ID)
+				f.handoff(striker)
+				if f.Target != idle.ID {
+					t.Fatal("lost explicit pursuit")
+				}
+				return
+			case "peace":
+				f.handoff(striker)
+				if f.Target != idle.ID {
+					t.Fatal("lost peaceful selection")
+				}
+				return
+			case "active":
+				far.Chasing = true
+				f.selectTarget(far.ID)
+				f.handoff(healer)
+				if f.Target != far.ID {
+					t.Fatal("lost selected attacker")
+				}
+				return
+			}
+			f.fight(.05)
+			if f.Leader != striker || f.Target != front.ID || idle.Chasing {
+				t.Fatalf("leader %d target %s idle pack chasing %v", f.Leader, f.Target, idle.Chasing)
+			}
+			f.selectTarget(idle.ID)
+			f.fight(.05)
+			if !idle.Chasing {
+				t.Fatal("deliberate ranged opener failed")
+			}
+		})
+	}
+}
+
 func TestFocusReach(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

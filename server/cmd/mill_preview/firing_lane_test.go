@@ -2,6 +2,34 @@ package main
 
 import "testing"
 
+func TestFiringLaneNearIdlePack(t *testing.T) {
+	f := marchingTrio(t)
+	f.warp(point{X: 5})
+	bat, wolf := f.foe("mill_bat"), f.foe("wood_wolf")
+	bat.Chasing = true
+	bat.Timer = 240
+	wolf.point, wolf.Pause = point{X: 11.4}, 240
+	f.selectTarget(wolf.ID)
+	for range 60 {
+		f.move(.05)
+		for _, i := range []int{striker, healer} {
+			if at := f.Members[i]; wolf.dist(at) <= wolf.Aggro && f.mesh.clear(at, wolf.point) {
+				t.Fatalf("companion %d entered detection range at %v", i, at)
+			}
+		}
+	}
+	for _, i := range []int{striker, healer} {
+		if at := f.Members[i]; bat.dist(at) >= f.attackReach(i) || bat.dist(at) < 4 || !f.mesh.clear(at, bat.point) {
+			t.Fatalf("companion %d lost its firing lane at %v", i, at)
+		}
+	}
+	f.handoff(striker)
+	f.fight(.05)
+	if wolf.Chasing || f.Target != bat.ID {
+		t.Fatal("switching to the back line pulled the wolf")
+	}
+}
+
 func TestSpreadAtSpan(t *testing.T) {
 	f := tideParty(t)
 	f.Formation = "spread"

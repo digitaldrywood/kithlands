@@ -58,14 +58,21 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 		depth = reach * .87
 	}
 	front := f.frontliner()
-	// Check only engaged melee threats that can reach a candidate near
-	// the leader. Never avoid undiscovered patrols or retreating enemies.
 	const spacing = foeMeleeReach + .55
 	var threats []point
+	var inspected *foeState
 	for j := range f.Foes {
 		other := &f.Foes[j]
-		if other.Chasing && other.HP > 0 && !other.Returning && other.ID != e.ID &&
-			other.dist(lead) <= formationTether+spacing && f.basicSpec(other.fieldEnemy).Reach == 0 {
+		if other.HP <= 0 || other.Returning || other.ID == e.ID {
+			continue
+		}
+		if !other.Chasing {
+			if other.ID == f.Target && other.ID != f.engaging && other.Aggro > 0 && f.mesh.clear(lead, other.point) {
+				inspected = other
+			}
+			continue
+		}
+		if other.dist(lead) <= formationTether+spacing && f.basicSpec(other.fieldEnemy).Reach == 0 {
 			threats = append(threats, other.point)
 		}
 	}
@@ -76,8 +83,8 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 			patient = other
 		}
 	}
-	var fallback, covered point
-	haveFallback, haveCovered := false, false
+	var fallback, covered, exposed point
+	haveFallback, haveCovered, haveExposed := false, false, false
 	clear := func(p point) bool {
 		if d := p.dist(lead); d < gap || d > formationTether || p.dist(e.point) >= reach-.1 {
 			return false
@@ -99,6 +106,12 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 				}
 				return false
 			}
+		}
+		if inspected != nil && inspected.dist(p) <= inspected.Aggro+.15 && f.mesh.clear(inspected.point, p) {
+			if !haveExposed {
+				exposed, haveExposed = p, true
+			}
+			return false
 		}
 		if patient >= 0 && !f.mesh.clear(p, f.Members[patient]) {
 			if !haveCovered {
@@ -172,6 +185,9 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 		if clear(p) {
 			return p
 		}
+	}
+	if haveExposed {
+		return exposed
 	}
 	// Surrounded: preserve sight and formation over an impossible escape.
 	if haveFallback {

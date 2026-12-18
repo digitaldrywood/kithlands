@@ -764,6 +764,7 @@ fantasy RPG mechanics.
 Include:
 
 - [x] Automatic engagement within appropriate range
+- [x] [Keep the current fight on hero switches and leader death](EXPEDITION_PROGRESS.md#december-18--switching-heroes-in-combat). Cycle attackers during battle and keep ranged companions clear of an inspected patrol when space permits.
 - [x] Clear enemy targeting. [Show a companion casting at a second enemy](EXPEDITION_PROGRESS.md#december-17--casting-at-a-second-enemy) without changing the player's selection. Check [the actual HUD node](EXPEDITION_PROGRESS.md#december-17--native-cast-markers) as well as simulated state.
 - [x] Target selection indicators
 - [x] Intelligent movement into attack range

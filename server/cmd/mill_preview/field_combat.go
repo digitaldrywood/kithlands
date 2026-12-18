@@ -53,10 +53,15 @@ func (f *fieldSession) selectTarget(id string) {
 	case "clear":
 		f.Target = ""
 	case "next":
+		inBattle := f.inBattle()
+		radius := 14.0
+		if inBattle {
+			radius = engageRange
+		}
 		var choices []*foeState
 		for i := range f.Foes {
 			e := &f.Foes[i]
-			if e.HP > 0 && !e.Returning && e.dist(f.anchor()) < 14 {
+			if e.HP > 0 && !e.Returning && (!inBattle || e.Chasing) && e.dist(f.anchor()) < radius {
 				choices = append(choices, e)
 			}
 		}

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Switching heroes in combat
+
+Alden can inspect a second enemy during a fight without turning that inspection into a ranged attack when Rook takes over. Tab cycles attackers in combat. Explicit pursuit still works. Ranged companions prefer a clear firing lane outside the inspected patrol’s detection radius. A blocked retreat, a moving patrol or walking too close can still start a fight.
+
+In an isolated headless browser encounter at Wheelhouse Landing, [Alden inspected a wolf](proofs/expedition-target-uFphda/step2.webp) while fighting the Mill Bat. [F2 gave Rook control](proofs/expedition-target-uFphda/step3.webp) at 5.8 m from the bat. [Tab stayed on the bat](proofs/expedition-target-uFphda/step4.webp). [Mira took over as the bat fell](proofs/expedition-target-uFphda/step5.webp). The wolf stayed idle at 88 HP throughout. The fixture held the wolf still and delayed attacks to isolate positioning and selection.
+
+Passed make balance-sim and the focused server tests including TestFocusDuringBattle, TestFiringLaneNearIdlePack and TestCombatPositionUninvolvedFoes. The first two reproduced the targeting and movement bugs before the fixes. The third caught an early version that displaced companions when an unrelated patrol walked past.
+
 ## December 18 · Reading a quest offer
 
 The journal now puts the objective and its story ahead of reward stats for offers and active quests. Compare gear shows the reward choices together and Quest details returns to the story. Completed entries retain their payment history. The quest list scrolls to the selected row after rotation.
