@@ -181,6 +181,74 @@ func TestBellKillTracking(t *testing.T) {
 	}
 }
 
+func TestCrewSignal(t *testing.T) {
+	for _, first := range []string{"dawn", "dusk"} {
+		t.Run(first, func(t *testing.T) {
+			f := fresh(t)
+			f.questItem("done:mine", 1)
+			if first == "dusk" {
+				f.questSite(f.place("dawn"))
+				if f.Marks["signal:dawn"] != 0 {
+					t.Fatal("signal before acceptance")
+				}
+			}
+			f.warp(f.place("shaft").point)
+			offer := pulse(f, fieldCommand{Action: "talk:bells"}).Council
+			if offer == nil || offer.Errand == nil || !strings.Contains(offer.Errand.Work, "Final toll") || !strings.Contains(offer.Errand.Work, "Shattered chime") {
+				t.Fatal("missing choice", offer)
+			}
+			pulse(f, fieldCommand{Action: "reply:accept:bells"})
+			f.questSite(f.place(first))
+			if f.Marks["signal:"+first] != 1 {
+				t.Fatal("missing signal", f.Progress.Message)
+			}
+			f = reloadOrders(t, f)
+			f.questSite(f.place(first))
+			for _, w := range f.reprise.Routes {
+				f.questSite(f.place(w.Bell))
+				if f.crewWatching(w) || (f.Marks["signal:"+w.Bell] > 0) != (w.Bell == first) {
+					t.Fatal("changed crew", w)
+				}
+			}
+			f.warp(f.place("shaft").point)
+			if !f.questAction("quest:bells") {
+				t.Fatal("missing rescue")
+			}
+			f = reloadOrders(t, f)
+			e := f.foe(f.reprise.Boss)
+			f.warp(e.point)
+			f.Members[0] = e.add(point{1, 0})
+			f.rest(&f.Progress)
+			for i := range f.Foes {
+				if &f.Foes[i] != e {
+					continue
+				}
+				for _, phase := range f.combatSpec(e.fieldEnemy).Phases {
+					if phase.Bell == "" {
+						continue
+					}
+					e.endWindup()
+					e.HP, e.Chasing, e.Timer, e.Threat[0] = int(float64(e.MaxHP)*phase.Threshold/100), true, 0, 100
+					f.advanceFoe(i, .01)
+					want := phase.Windup
+					if phase.Bell == first {
+						want += .4
+					}
+					if e.Duration != want || e.Cast != phase.Name || strings.Contains(f.Progress.Message, "signal") != (phase.Bell == first) {
+						t.Fatal(phase.Name, e.fieldCast, want, f.Progress.Message)
+					}
+				}
+			}
+			f.questItem("done:queen", 1)
+			for _, w := range f.reprise.Routes {
+				if f.crewWatching(w) {
+					t.Fatal("help after campaign")
+				}
+			}
+		})
+	}
+}
+
 func TestQueenFirstEncounter(t *testing.T) {
 	for _, mode := range []string{"party", "solo", "fallen", "wall"} {
 		t.Run(mode, func(t *testing.T) {

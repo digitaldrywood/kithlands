@@ -277,6 +277,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Explain missing ingredients and depleted beds when a player clicks nearby starter workstations](EXPEDITION_PROGRESS.md#december-18--hints-at-starter-workstations)
 - [x] [Let players choose the next delivery or gathering stop in Alden, Mira and Oren’s journals](EXPEDITION_PROGRESS.md#december-18--choosing-the-next-island)
 - [x] [Choose a patrol camp by level and remaining kills, or resume suggested directions.](EXPEDITION_PROGRESS.md#december-18--choosing-a-patrol-camp)
+- [x] [Choose which rescued crew helps with the Queen by ringing Dawn or Dusk first](EXPEDITION_PROGRESS.md#december-18--the-first-bell)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

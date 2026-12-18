@@ -107,6 +107,9 @@ func (f *fieldSession) approachAdvice(npc fieldSite) string {
 }
 
 func (f *fieldSession) questAdvice(q questDef) string {
+	if q.ID == "bells" {
+		return f.crewSignal()
+	}
 	if q.guardName != "" && f.Progress.Size == 1 && f.activeLevel() <= q.Level && (f.needsInvestigation(q) || !f.memoryAccepted(q)) {
 		return fmt.Sprintf("Level %d %s · Bring a companion to %s.", q.Level, q.guardName, q.Landmark)
 	}

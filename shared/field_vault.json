@@ -28,8 +28,8 @@
     "host":"Bell diver Ys",
     "offer":"The Queen stole the notes of the drowned choir. Find a verse, ring its missing note, then silence her. A second verse earns a bonus.",
     "routes":[
-      {"name":"Dawn","bell":"dawn","watch":"vault_dawn","warning":"Step away from the Queen before the wide ring closes.","cast":"Daybreak peal","aim":"self","windup":2.5,"radius":3.8,"material":"silver","supply":"fern"},
-      {"name":"Dusk","bell":"dusk","watch":"vault_dusk","warning":"The Queen marks the farthest ally. Move that ally clear.","cast":"Last light","aim":"far","windup":1.8,"radius":2.3,"material":"blossom","supply":"sage"}
+      {"name":"Dawn","bell":"dawn","crew":{"answer":"Three hammer blows answer Dawn. The riggers are alive.","ready":"Three knocks? That’s my riggers. Give me a hand with this rope.","coda":"A third bell sounds. The riggers loop a chain around its clapper to slow Final toll.","delay":0.4},"watch":"vault_dawn","warning":"Step away from the Queen before the wide ring closes.","cast":"Daybreak peal","aim":"self","windup":2.5,"radius":3.8,"material":"silver","supply":"fern"},
+      {"name":"Dusk","bell":"dusk","crew":{"answer":"A lamp flashes twice below Dusk. The scouts see us.","ready":"Two flashes means the scouts found a way up. Hold the ladder steady.","coda":"A third bell sounds. The scouts hang a lamp over the pit to warn you before Shattered chime.","delay":0.4},"watch":"vault_dusk","warning":"The Queen marks the farthest ally. Move that ally clear.","cast":"Last light","aim":"far","windup":1.8,"radius":2.3,"material":"blossom","supply":"sage"}
     ],
     "verses":[
       {"site":"strongbox","guard":"vault_toll","name":"Tollhouse"},

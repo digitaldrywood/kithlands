@@ -816,6 +816,14 @@ func (f *fieldSession) sealStory(q questDef) questDef {
 }
 
 func (f *fieldSession) questNarrative(q questDef) questDef {
+	if q.ID == "bells" {
+		for _, w := range f.reprise.Routes {
+			if f.Marks["signal:"+w.Bell] > 0 {
+				q.ReadyLine, q.Coda = w.Crew.Ready, w.Crew.Coda
+				q.ReturnNote = w.Crew.Answer + " The eastern door is open."
+			}
+		}
+	}
 	if len(q.Seals) > 0 {
 		q = f.sealStory(q)
 	}
@@ -972,6 +980,9 @@ func (f *fieldSession) inspectSite(s fieldSite) bool {
 	delete(f.Marks, key)
 	f.events = append(f.events, fieldEvent{Kind: "inspect", Actor: fmt.Sprint(f.Leader), Target: s.ID})
 	f.dirty = true
+	if s.Kind == "sigil" {
+		finding = f.answerBell(s.ID)
+	}
 	if s.Kind == "sigil" && f.Marks["visit:"+s.ID] == 0 {
 		f.questItem("visit:"+s.ID, 1)
 		f.questItem("bells", 1)
@@ -1292,6 +1303,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if active && q.Event == "kill:warden_hound" {
 			row.Description += f.carvingNotes()
 		}
+		if active && q.ID == "bells" {
+			row.Description = f.crewSignal() + "\n" + row.Description
+		}
 		if active && q.Event == "kill:boss" {
 			row.Description += f.bellLessons()
 		}
@@ -1582,12 +1596,16 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 		}
 		f.Progress.Message = s.Name + "  •  No new work available."
 	case "sigil":
+		message := s.Name + " rings"
 		if f.Marks[key] == 0 {
 			f.questItem("bells", 1)
 			f.questItem(key, 1)
+			if answer := f.answerBell(s.ID); answer != "" {
+				message = answer
+			}
 		}
 		f.events = append(f.events, fieldEvent{Kind: "inspect", Actor: fmt.Sprint(f.Leader), Target: s.ID})
-		f.Progress.Message = s.Name + " rings • " + f.vaultHint()
+		f.Progress.Message = message + " • " + f.vaultHint()
 	case "dungeon":
 		switch s.ID {
 		case "gateway":

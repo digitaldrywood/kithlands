@@ -7,7 +7,14 @@ import (
 
 const bellQuest = "bell_diver"
 
+type bellCrew struct {
+	Answer, Ready, Coda string
+	Delay               float64
+}
+
 type bellRoute struct {
+	Crew                                                    bellCrew
+	phase                                                   string
 	Name, Bell, Watch, Warning, Aim, Cast, Material, Supply string
 	Windup, Radius                                          float64
 }
@@ -45,7 +52,15 @@ func (f *fieldSession) checkBells() error {
 			return fmt.Errorf("unknown bell for %q", phase.Name)
 		}
 	}
-	for _, w := range p.Routes {
+	for i, w := range p.Routes {
+		for _, phase := range f.rules.Foes[f.foe(p.Boss).Kind].Phases {
+			if phase.Bell == w.Bell {
+				p.Routes[i].phase = phase.Name
+			}
+		}
+		if p.Routes[i].phase == "" || w.Crew.Answer == "" || w.Crew.Ready == "" || w.Crew.Coda == "" || w.Crew.Delay <= 0 || w.Crew.Delay > 1 {
+			return fmt.Errorf("invalid crew signal %q", w.Bell)
+		}
 		if w.Name == "" || w.Warning == "" || w.Cast == "" || w.Radius <= 0 || w.Windup <= 0 || (w.Aim != "self" && w.Aim != "far") || f.place(w.Bell).Kind != "sigil" || f.foe(w.Watch) == nil || f.material(w.Material).ID == "" || f.material(w.Supply).ID == "" {
 			return fmt.Errorf("invalid bell route %s", w.Name)
 		}
@@ -71,6 +86,41 @@ func (f *fieldSession) validBells(s *expedition) bool {
 	return r == nil || (r.Route >= 0 && r.Route < len(f.reprise.Routes) && r.Verse >= 0 && r.Verse < len(f.reprise.Verses) && r.Riddle >= 0 && r.Riddle < len(f.reprise.Riddles) && (!r.Tuned || r.Found[r.Verse]) && (!r.Ready || r.Tuned))
 }
 
+func (f *fieldSession) answerBell(id string) string {
+	if f.Marks["accepted:bells"] == 0 || f.done("bells") {
+		return ""
+	}
+	for _, route := range f.reprise.Routes {
+		if f.Marks["signal:"+route.Bell] > 0 {
+			return ""
+		}
+	}
+	for _, route := range f.reprise.Routes {
+		if route.Bell == id {
+			f.questItem("signal:"+id, 1)
+			return route.Crew.Answer
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) crewSignal() string {
+	for _, route := range f.reprise.Routes {
+		if f.Marks["signal:"+route.Bell] > 0 {
+			return route.Crew.Answer
+		}
+	}
+	text := "Ring either first for extra warning against the Queen."
+	for _, w := range f.reprise.Routes {
+		text += fmt.Sprintf("\n%s · %s +%.1fs", w.Name, w.phase, w.Crew.Delay)
+	}
+	return text
+}
+
+func (f *fieldSession) crewWatching(w bellRoute) bool {
+	return f.done("bells") && f.Marks["signal:"+w.Bell] > 0 && !f.done("queen") && f.Replay == nil
+}
+
 func (f *fieldSession) bellLessons() string {
 	boss := f.foe(f.reprise.Boss)
 	if boss == nil {
@@ -81,6 +131,9 @@ func (f *fieldSession) bellLessons() string {
 		for _, route := range f.reprise.Routes {
 			if phase.Bell == route.Bell && f.Marks["visit:"+route.Bell] > 0 {
 				text += "\n\n" + route.Name + " · " + phase.Name + "\n" + route.Warning
+				if f.crewWatching(route) {
+					text += fmt.Sprintf(" Crew signal · +%.1fs to dodge.", route.Crew.Delay)
+				}
 			}
 		}
 	}
@@ -300,6 +353,10 @@ func (f *fieldSession) markPeal(e *foeState, w bellRoute, cast string, windup, r
 				warning = f.hero(f.Lineup[i]).Name + " • " + w.Warning
 			}
 		}
+	}
+	if cast == w.phase && f.crewWatching(w) {
+		windup += w.Crew.Delay
+		warning = w.Name + " signal • " + warning
 	}
 	f.markCast(e, cast, windup, radius, center)
 	f.Progress.Message = warning

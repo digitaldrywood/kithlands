@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The first bell
+
+[Linn](proofs/expedition-crew-Q4OKhK/Q4OKhK-3.webp) and the [journal](proofs/expedition-crew-Q4OKhK/Q4OKhK-2.webp) preview the trade. Dawn brings riggers to slow Final toll. Dusk brings scouts to warn of Shattered chime. Turning in the rescue grants 0.4 seconds of extra warning for that attack until the Queen quest is complete. Replay contracts keep their original timings. Headless Chrome with isolated quest fixtures showed the [return note](proofs/expedition-crew-Q4OKhK/ffKf7S-2.webp), [Linn’s response](proofs/expedition-crew-Q4OKhK/ffKf7S-3.webp), [payment](proofs/expedition-crew-Q4OKhK/0USP35-6.webp) and [follow-up offer](proofs/expedition-crew-Q4OKhK/0USP35-7.webp). Ran `make validate-data balance-sim` and `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(CrewSignal|Queen|Vault|RevisitSolvedSites|PatrolEvidence|Bell)' -count=1` in server/cmd/mill_preview for both orders, early visits, reloads, repeat rings and actual boss casts.
+
 ## December 18 · Choosing a patrol camp
 
 The Missing Shift now shows [both patrols](proofs/expedition-camps-6t4mlP/2.webp). In headless Chrome I chose [Quarry road](proofs/expedition-camps-6t4mlP/3.webp) and [returned to Slate pass](proofs/expedition-camps-6t4mlP/4.webp) without moving. The server restores the choice on reload and switches to the unfinished camp once either quota is met. Verified with `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(.*Patrol|DetourStopChoice)' -count=1` in server/cmd/mill_preview and the headless Godot Web export.
