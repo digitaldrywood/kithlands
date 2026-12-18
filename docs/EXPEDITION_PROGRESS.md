@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Fen’s return ferries
+
+After Fen pays the party, the [tracker](proofs/expedition-ferry-6gqDjP/1.webp) and [journal](proofs/expedition-ferry-6gqDjP/2.webp) point to the boat serving the objective’s district. The player still boards manually. The turn-in regression reproduced the four-crossing detour before the fix and now passes for locked and open routes, hunt and story turn-ins, and arrival. Headless Chrome used an isolated mid-quest save.
+
 ## December 18 · Edrin walks to the landing
 
 After Black Flood’s last fight, [click Edrin](proofs/expedition-pilot-YncGTS/YncGTS-step1.webp) and [lead him home](proofs/expedition-pilot-YncGTS/YncGTS-step3.webp). At Saltwind, [click the bell](proofs/expedition-pilot-YncGTS/S0eWkz-step1.webp) for the [tenth stroke](proofs/expedition-pilot-YncGTS/S0eWkz-step2.webp). A new [replay](proofs/expedition-pilot-YncGTS/S0eWkz-step7.webp) resets the scene. The Pilot uses the existing resident rig and saved escort position. The living Pilot appears only after his defeat. Go verified travel, reload and one bell event, plus five voyage runs. The final placement passed focused Go, data, balance and headless Godot checks. Chrome used two prepared saves for the click tests. The bell uses the existing swing and audio systems. Sound and native rendering have not been independently reviewed.

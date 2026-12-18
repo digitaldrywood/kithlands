@@ -885,6 +885,15 @@ func TestFarRoadsTurnInWaypoints(t *testing.T) {
 	}
 	check("brine", "brine_home", "brine_home")
 	check("brine_watch", "brine_watch", "brine_watch")
+
+	f.warp(f.place("sun_home").point)
+	f.questItem(deltaDone, 1)
+	check("brine", "brine_home", "sun_coast")
+	check("brine_watch", "brine_watch", "sun_coast")
+	check("rowan", "rowan_home", "sun_hive")
+	check("rime", "rime_home", "sun_peak")
+	travel("sun_coast")
+	check("brine_watch", "brine_watch", "brine_watch")
 }
 
 func TestWildHuntingGrounds(t *testing.T) {

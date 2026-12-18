@@ -517,6 +517,17 @@ func (f *fieldSession) routeToWildSite(row *journalEntry, target fieldSite) {
 	case f.wild.Delta.Sunwash.inside(pos):
 		if !f.wild.Delta.Sunwash.inside(target.point) {
 			next = "sun_peak"
+			for dock, landing := range f.wild.Delta.Tale.Ferries {
+				if !f.deltaOption(dock) {
+					continue
+				}
+				for _, region := range f.wild.Regions {
+					if f.inHuntDistrict(region, target.point) && f.inHuntDistrict(region, f.place(landing).point) {
+						row.via(f.place(dock))
+						return
+					}
+				}
+			}
 		}
 	default:
 		for _, r := range f.wild.Regions {
