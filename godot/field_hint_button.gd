@@ -1,5 +1,12 @@
 extends Button
 
+var _hint_body: Label
+
+
+func refresh_hint() -> void:
+	if is_instance_valid(_hint_body) and _hint_body.text != tooltip_text:
+		_hint_body.text = tooltip_text
+
 
 func _make_custom_tooltip(for_text: String) -> Object:
 	var card := PanelContainer.new()
@@ -17,4 +24,5 @@ func _make_custom_tooltip(for_text: String) -> Object:
 	body.custom_minimum_size.x = minf(385., get_viewport_rect().size.x * .7)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(body)
+	_hint_body = body
 	return card

@@ -6,6 +6,20 @@ const Frame := preload("res://party_frame.gd")
 func _initialize() -> void:
 	var plan := {"switch": "auto", "active": "normal", "threat": 74, "label": "Guard"}
 	var member := {"name": "Tank", "role": "Tank", "tactic": plan, "hp": 6}
+	member.id = "0"
+	var fight := {"party": [member, {}], "leader": 0, "enemies": [
+		{"victim": "0", "name": "Wolf", "hp": 9},
+		{"victim": "1", "name": "Bat", "hp": 8},
+		{"victim": "0", "name": "Slime", "hp": 5},
+		{"victim": "0", "name": "Wolf", "hp": 0},
+		{"hp": 8}
+	]}
+	var threats := Frame.attackers(fight)
+	assert(threats == {"0": ["Wolf", "Slime"], "1": ["Bat"]})
+	assert(Frame.notice(fight, 0).contains("Targeted by Wolf, Slime"))
+	assert(Frame.hint(member, true, 0, false, 2, threats["0"]).contains("Targeted by Wolf, Slime"))
+	fight.enemies = null
+	assert(Frame.attackers(fight).is_empty())
 	assert(not Frame.hint(member, true, 0, false, 1).contains("handoff"))
 	var tip := Frame.hint(member, true, 0, false, 3)
 	assert(tip.contains("Auto · Normal") and tip.contains("Threat 74%"))

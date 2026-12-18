@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Party attackers
+
+Party portraits count enemies actively targeting each hero, including those outside the current selection. Hover or hold a portrait for names. The server excludes enemies that are stunned, returning or committed to a ground attack. A movement warning still takes precedence during a dodge.
+
+In an isolated browser save at Lantern Ruins, a Moss Jelly and a Briar Wolf [both targeted Rook](proofs/expedition-pressure-QCUdBuKs/incoming1.webp). When Alden drew the jelly away, [the counts split and the open tooltip showed only the wolf](proofs/expedition-pressure-QCUdBuKs/incoming3.webp). After [F2 handed control to Rook](proofs/expedition-pressure-QCUdBuKs/incoming4.webp), the tooltip switched to her active orders without moving the mouse.
+
+Godot headless field_resume_test.gd passed, as did TestEnemyVictimSnapshot, TestFrontlineFallback, TestMobileFiringLane and TestAutoRecruitBossHandoff. Native visuals and touch inspection remain unchecked.
+
 ## December 17 · Story object clicks
 
 The ember jar sits behind its interaction point. A mouse click on its body used to send Rook onto the jar. Story objects now use the bounds of their placed mesh, including terrain height and rotation, with extra tolerance on touch screens. The bounds clear when the homeland unloads. Quest actions still require the player to be nearby.

@@ -187,6 +187,7 @@ var gold_gain := 0
 var gold_left := 0.0
 var sites: Dictionary = {}
 var touch_tip_left := 0.0
+var attackers := {}
 var inspected_slot := -1
 var toast := ""
 var objective_pointer := Rect2()
@@ -622,6 +623,7 @@ func refresh(data: Dictionary) -> void:
 		else:
 			toast = PARTY_FRAME.notice(data, i)
 	info = data
+	attackers = PARTY_FRAME.attackers(data)
 	tracked = preload("res://field_journal.gd").tracked(info)
 	foe = {}
 	for enemy in data.enemies if data.enemies else []:
@@ -682,10 +684,14 @@ func _layout() -> void:
 			members[i].hide()
 			continue
 		var m: Dictionary = info.party[i]
-		var hint := PARTY_FRAME.hint(m, i == info.leader, i, touch, info.party.size())
+		var hint := PARTY_FRAME.hint(
+			m, i == info.leader, i, touch, info.party.size(), attackers.get(m.id, [])
+		)
 		_place(members[i], 16, 15 + i * 70, 248, 64, hint)
 		if touch:
 			members[i].tooltip_text = ""
+		else:
+			members[i].refresh_hint()
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
 	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [Shift+F]")
 	_place(light, 175, march.position.y, 118, 39, "Almanac, weather and field notes  [L]")

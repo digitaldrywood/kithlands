@@ -52,10 +52,33 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 	return order + "   ·   ".join(lines) + aid
 
 
+static func attackers(data: Dictionary) -> Dictionary:
+	var result := {}
+	if data.party.size() < 2 or not data.get("enemies"):
+		return result
+	for enemy in data.enemies:
+		var victim: String = enemy.get("victim", "")
+		if victim.is_empty() or enemy.hp <= 0:
+			continue
+		if not result.has(victim):
+			result[victim] = []
+		result[victim].append(enemy.name)
+	return result
+
+
+static func warning(names: Array) -> String:
+	if names.is_empty():
+		return ""
+	var more := " +%d" % (names.size() - 2) if names.size() > 2 else ""
+	return "Targeted by " + ", ".join(names.slice(0, 2)) + more
+
+
 static func hint(
-	member: Dictionary, leading: bool, slot: int, touch: bool, party_size: int
+	member: Dictionary, leading: bool, slot: int, touch: bool, party_size: int, names: Array = []
 ) -> String:
 	var lines := PackedStringArray([member.name + "   ·   " + member.role])
+	if member.hp > 0 and names:
+		lines.append(warning(names))
 	if not leading and member.hp > 0:
 		lines.append(
 			(
@@ -100,6 +123,9 @@ func _same(hud, slot: int) -> bool:
 static func notice(data: Dictionary, slot: int) -> String:
 	var m: Dictionary = data.party[slot]
 	var details := summary(m, slot == data.leader, data.party.size())
+	var incoming := warning(attackers(data).get(m.get("id", ""), []))
+	if m.hp > 0 and incoming:
+		details = incoming + ("   ·   " + details if details else "")
 	return m.name + ("   ·   " + details.replace("\n", "   ·   ") if details else "")
 
 
