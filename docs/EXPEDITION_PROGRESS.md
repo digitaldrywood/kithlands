@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Rings on the return voyage
+
+With Mira leading in Chrome, [Black Flood’s choices](proofs/expedition-rings-TubhXF/2.webp) showed who could wear each ring and how their stats would change. [Alden’s signet](proofs/expedition-rings-TubhXF/3.webp) traded one power for one armor. [View on the receipt](proofs/expedition-rings-TubhXF/4.webp) opened [the same item in Bags](proofs/expedition-rings-TubhXF/5.webp). Browser checks used a prepared final landing. Go tested equipping each prize against actual changes, requirements, reopening and duplicate claims. TestReturnVoyage passed all five runs over the three tiers, including a loss to the Pilot with reload and both live recovery options. The focused equipment and rescue suite passed twice and make balance-sim completed. Native visuals remain unverified.
+
 ## December 18 · The compass points home
 
 [Crafting](proofs/expedition-compass-5qmQTH/1.webp) now records the compass and explains the party mana bonus. [The council](proofs/expedition-compass-5qmQTH/2.webp) pays XP and gold. [Back at camp](proofs/expedition-compass-5qmQTH/3.webp), the tracker directs the player to the Rescue tab. Inspected [offer](proofs/expedition-compass-5qmQTH/5.webp), [booking](proofs/expedition-compass-5qmQTH/6.webp) and [departure](proofs/expedition-compass-5qmQTH/7.webp) in isolated Chrome. Used prepared saves at the archive and return beacon. Targeted Go voyage, crew, boon and recovery tests, make validate-data, make balance-sim, headless Godot journal, target and notice checks and Web export passed. No native visual review in this run.

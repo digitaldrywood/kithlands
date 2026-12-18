@@ -6,6 +6,37 @@ import (
 	"testing"
 )
 
+func TestFrontierClaimReplacement(t *testing.T) {
+	f := tideParty(t)
+	f.Seed = 152605916633885
+	f.Rescue.Active, f.Rescue.Reckoning = true, true
+	f.Rescue.Index = len(f.rescue.Stages) - 1
+	f.Rescue.Ready = true
+	f.deployFrontier()
+	f.warp(f.place(f.frontierStage().ID).point)
+	prize := f.rescue.Return.Rewards[0]
+	for _, prior := range f.rescue.Return.Rewards[:2] {
+		old := f.tideRing(prior)
+		f.Serial++
+		f.storeGear(old)
+		pulse(f, fieldCommand{Action: "equip:" + old.ID})
+		f.Rescue.Clears++
+	}
+	id := f.wearer(f.tideRing(prize))
+	leader := healer
+	pulse(f, fieldCommand{Leader: &leader})
+	f.openLanding()
+	choice := f.landingCard().Errand.Choices[1]
+	if f.Leader != healer || !strings.Contains(choice.Summary, f.hero(id).Name) || choice.ID != prize.Base || !strings.Contains(choice.Comparison, "-1 power") || !strings.Contains(choice.Comparison, "+1 armor") {
+		t.Fatal("replacement loss hidden", choice)
+	}
+	f.Progress.XP = f.rules.Levels[7]
+	locked := f.landingCard().Errand.Choices[1]
+	if locked.Name != choice.Name || !strings.Contains(locked.Comparison, "Requires level") {
+		t.Fatal("level restriction hidden", locked)
+	}
+}
+
 func TestFrontierClaim(t *testing.T) {
 	plan := fresh(t).rescue
 	for tier, name := range append([]string{plan.Name}, plan.Return.TierNames...) {
@@ -140,8 +171,19 @@ func TestFrontierClaim(t *testing.T) {
 				if item.Icon != prize.Icon || f.fitted(legacy).Icon != prize.Icon {
 					t.Fatal("missing tide ring art", item.Icon)
 				}
-				stats := gearStats{Power: item.Power, Mana: item.Mana, Armor: item.Armor}
-				if f.Serial != serial+1 || item.Level != 10 || item.Name != preview.Name || !strings.Contains(preview.Summary, item.Role) || item.Icon != preview.Icon || stats.label() != preview.Comparison || item.TemplateID != prize.Base || !strings.HasPrefix(item.Name, prize.Name) {
+				id := f.wearer(item)
+				hero := f.hero(id)
+				if id == "" || f.Recent[0].GearHeroID != id || f.Recent[0].GearID != item.ID || !strings.Contains(preview.Summary, hero.Name) {
+					t.Fatal("wrong recipient", preview, f.Recent[0])
+				}
+				p, a, m, h, w := f.heroBonuses(id, f.gearLoadout(id))
+				pulse(f, fieldCommand{Action: "equip:" + item.ID})
+				if f.Equipment[beforeGear].OwnerID != id {
+					t.Fatal("could not equip prize", f.Progress.Message)
+				}
+				p2, a2, m2, h2, w2 := f.heroBonuses(id, f.gearLoadout(id))
+				change := gearChange{Power: p2 - p, Armor: a2 - a, Mana: m2 - m, Haste: h2 - h, Ward: w2 - w}
+				if f.Serial != serial+1 || item.Level != 10 || item.Name != preview.Name || !strings.Contains(preview.Summary, item.Role) || item.Icon != preview.Icon || rewardComparison(&change) != preview.Comparison || item.TemplateID != prize.Base || !strings.HasPrefix(item.Name, prize.Name) {
 					t.Fatalf("wrong tide prize %+v", item)
 				}
 			}

@@ -423,14 +423,23 @@ func (f *fieldSession) landingCard() *councilCard {
 	}
 	b := &plan.Return
 	card.Quest = b.TierNames[f.tideIndex(f.Rescue)]
-	card.Question = "Choose a ring, then claim it to return to camp."
+	card.Question = "Choose one ring. Changes compare against each hero’s gear."
 	details.XP, details.Gold = f.questXP(10, b.XP), b.Gold
 	details.Count, details.Goal = len(b.Stages), len(b.Stages)
 	for i := range b.Rewards {
 		prize := b.Rewards[(f.Rescue.Clears+i)%len(b.Rewards)]
 		g := f.tideRing(prize)
-		stats := gearStats{Armor: g.Armor, Mana: g.Mana, Power: g.Power}
-		details.Choices = append(details.Choices, errandChoice{ID: prize.Base, Name: g.Name, Icon: g.Icon, Summary: g.Role + " · " + g.Rarity + " · " + f.slotLabel(g.Slot), Comparison: stats.label()})
+		summary := fmt.Sprintf("%s · %s · %s · Lv %d", g.Role, g.Rarity, f.slotLabel(g.Slot), g.Minimum)
+		comparison := f.requirement(g)
+		if id := f.wearer(g); id != "" {
+			hero := f.hero(id)
+			summary = hero.Name + " · " + summary
+			if comparison == "" {
+				kit := f.rewardLoadout(hero)
+				comparison = rewardComparison(f.comparison(g, &kit))
+			}
+		}
+		details.Choices = append(details.Choices, errandChoice{ID: prize.Base, Name: g.Name, Icon: g.Icon, Summary: summary, Comparison: comparison})
 		card.Replies = append(card.Replies, answer{ID: "frontier:claim:" + prize.Base, Label: "Claim & return to camp"})
 	}
 	return card

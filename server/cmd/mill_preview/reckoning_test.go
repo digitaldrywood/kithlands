@@ -68,27 +68,32 @@ func tideParty(t *testing.T) *fieldSession {
 
 func TestReturnVoyage(t *testing.T) {
 	if testing.Short() {
-		t.Skip("three tiers across three campaign runs")
+		t.Skip("three tiers across five campaign runs")
 	}
 	// Reward affixes change the final fight. Keep an unaided clear and
 	// replay the same difficult roll with early and late companion orders.
-	t.Run("spread", func(t *testing.T) { returnVoyage(t, 7331, false, false) })
-	t.Run("auto", func(t *testing.T) { returnVoyage(t, 30, true, false) })
-	t.Run("recover", func(t *testing.T) { returnVoyage(t, 30, false, true) })
+	t.Run("spread", func(t *testing.T) { returnVoyage(t, 7331, false, "") })
+	t.Run("auto", func(t *testing.T) { returnVoyage(t, 30, true, "") })
+	t.Run("recover", func(t *testing.T) { returnVoyage(t, 30, false, "camp") })
+	for _, route := range []string{"reclaim", "revive"} {
+		t.Run(route, func(t *testing.T) { returnVoyage(t, 30, false, route) })
+	}
 }
 
-func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
+func returnVoyage(t *testing.T, seed int64, proactive bool, route string) {
+	recoverPilot := route != ""
+	live := route == "reclaim" || route == "revive"
 	f := tideParty(t)
 	f.Seed = seed
 	// Thinly equipped at level ten. Isolate the marked hero on the wings
 	// rather than soaking consecutive guardian blasts with the whole party.
-	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{Formation: "spread"}), low: 100}
+	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{Formation: "spread"}), low: 100, walkQuests: live}
 
 	if proactive {
 		c.enableCompanionAuto()
 	}
 	retried := false
-	study := recoverPilot && (os.Getenv("KITHLANDS_PILOT_STUDY") == "1" || os.Getenv("KITHLANDS_PILOT_SAVE") != "")
+	study := route == "camp" && (os.Getenv("KITHLANDS_PILOT_STUDY") == "1" || os.Getenv("KITHLANDS_PILOT_SAVE") != "")
 	ready := false
 	path := filepath.Join(t.TempDir(), "voyage.json")
 	for tier := range f.rescue.Return.Tiers {
@@ -102,6 +107,7 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 		}
 		resumed := false
 		for tick := 0; tick < 1200 && c.f.Rescue.Active; tick++ {
+			c.f.graveyards = live
 			if c.v.Combat {
 				if !resumed && c.f.frontierStage().ID == "cf13" {
 					if err := c.f.save(path); err != nil {
@@ -116,6 +122,7 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 						t.Fatal("changed boss on reload")
 					}
 					c.f = g
+					c.f.graveyards = live
 					resumed = true
 				}
 				if recoverPilot && !ready && tier == len(c.f.rescue.Return.Tiers)-1 && c.f.frontierStage().Patrol != "" && c.f.frontierWard() == "" {
@@ -143,7 +150,11 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 						c.fail("lost the party before ignoring a Pilot warning")
 					}
 					c.skipCounters = false
-					c.resumePilot(t, path, tier)
+					if live {
+						c.retryPilot(t, tier, route)
+					} else {
+						c.resumePilot(t, path, tier)
+					}
 					retried = true
 				}
 			} else if c.v.Remaining > 0 || c.f.pending != "" || c.f.engaging != "" {
@@ -177,6 +188,42 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 	if retried != recoverPilot || c.wipes > 1 || (!recoverPilot && c.wipes != 0) {
 		c.fail("unexpected voyage recovery count")
 	}
+}
+
+func (c *campaign) retryPilot(t *testing.T, tier int, route string) {
+	t.Helper()
+	stages := c.f.rescue.Return.Stages
+	pilot := stages[len(stages)-2]
+	if !c.f.departed() || c.f.frontierStage().ID != pilot.ID || c.f.Rescue.Clears != tier {
+		c.fail("lost the Pilot encounter on defeat")
+	}
+	gold, xp, gear := c.f.Gold, c.f.Progress.XP, len(c.f.Equipment)
+	c.f = reloadOrders(t, c.f)
+	if route == "reclaim" {
+		c.tick("recovery:release")
+		c.f = reloadOrders(t, c.f)
+		c.tick("recovery:walk")
+		for range 60 {
+			if c.f.canReclaim() {
+				break
+			}
+			c.turn("")
+		}
+	}
+	c.tick("recovery:" + route)
+	c.f = reloadOrders(t, c.f)
+	if c.f.departed() || !c.f.Rescue.Active || !c.f.Rescue.Reckoning || c.f.frontierStage().ID != pilot.ID || c.f.Rescue.Clears != tier || c.f.frontierWard() != "" {
+		c.fail("lost voyage progress after Pilot recovery")
+	}
+	if c.f.Gold != gold || c.f.Progress.XP != xp || len(c.f.Equipment) != gear {
+		c.fail("voyage rewards changed on recovery")
+	}
+	if route == "reclaim" && c.f.ReturningGrace <= 0 || route == "revive" && (c.f.Afterlife == nil || c.f.Afterlife.Stage != "weak") {
+		c.fail("missing recovery effect")
+	}
+	leader := tank
+	c.input(fieldCommand{Leader: &leader})
+	c.enableCompanionAuto()
 }
 
 // Resume the failed attempt from the camp save, keeping the loss and
