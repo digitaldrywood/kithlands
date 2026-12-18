@@ -204,7 +204,7 @@ func refresh(data: Dictionary) -> void:
 		return
 	if stage == "fallen":
 		shade.color = Color("07112388")
-		title.text = "Your company has fallen"
+		title.text = "Defeat   ·   Contract stage kept" if data.get("contract_id") else "Your company has fallen"
 		detail.text = "Return to your body without penalty.\nGraveyard revival costs 20% damage for 60 seconds."
 		action = "release"
 		primary.text = "Release spirit"

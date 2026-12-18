@@ -456,13 +456,121 @@ func TestGraveyardLockCheckpoint(t *testing.T) {
 }
 
 func TestGraveyardContractDefeat(t *testing.T) {
-	f, i := veteranGuardian(t)
-	f.graveyards = true
-	for range 3 {
-		f.hurt(&f.Foes[i], f.Leader, 5000, true)
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.graveyards = true
+			f.questItem("contract:"+d.ID, 2)
+			f.contractAction(d.ID)
+			stage := slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+			f.Contract.Index = stage
+			f.warp(f.contractGoal().point)
+			f.spawnWave()
+			e := f.contractEnemies()[0]
+			e.HP /= 2
+			for range 3 {
+				f.hurtBy(e, f.Leader, 5000, true, d.Guardian.Phases[0].Name)
+			}
+			if !f.departed() || f.Contract == nil || f.inBattle() || e.HP != e.MaxHP || len(f.Afterlife.Hits) != 3 {
+				t.Fatal("guardian defeat must preserve contract and reset surviving guardian", f.Progress.Message)
+			}
+			for _, action := range []string{"reclaim", "revive"} {
+				g := reloadOrders(t, f)
+				pulse(g, fieldCommand{Action: "contract:leave"})
+				if g.Contract == nil || !g.departed() {
+					t.Fatal("ordinary input while down")
+				}
+				if action == "reclaim" {
+					pulse(g, fieldCommand{Action: "recovery:release"})
+					if g.anchor() != g.story(d.ID).Start || g.canReclaim() {
+						t.Fatal("wrong graveyard", g.anchor())
+					}
+					g = reloadOrders(t, g)
+					pulse(g, fieldCommand{Action: "recovery:walk"})
+					waitFor(t, g, g.canReclaim)
+				}
+				pulse(g, fieldCommand{Action: "recovery:" + action})
+				g = reloadOrders(t, g)
+				if g.departed() || g.Contract == nil || g.Contract.Index != stage || g.Contract.Wave != 1 || g.Marks["contract:"+d.ID] != 2 || g.Gold != f.Gold || g.Progress.XP != f.Progress.XP {
+					t.Fatal("lost fight or paid twice", action)
+				}
+				pulse(g, fieldCommand{})
+				if action == "revive" && (g.inBattle() || g.Afterlife == nil || g.Afterlife.Stage != "weak" || g.inPatrolRange(g.anchor())) {
+					t.Fatal("unsafe revival", g.anchor())
+				}
+				if action == "reclaim" && (g.Afterlife != nil || g.ReturningGrace <= 0) {
+					t.Fatal("missing reclaim protection")
+				}
+			}
+		})
 	}
-	if f.departed() || f.Contract != nil || f.anchor() != f.rules.Spawn || f.Marks["contract:alden"] != 2 {
-		t.Fatal("failed contract did not end at camp")
+}
+
+func TestContractReclaimDelay(t *testing.T) {
+	f := contractParty(t, "alden")
+	f.graveyards = true
+	f.contractAction("alden")
+	f.Contract.Index = 1
+	f.warp(f.contractGoal().point)
+	f.spawnWave()
+	for _, e := range f.contractEnemies() {
+		f.hit(e, tank, e.HP, "link")
+	}
+	if !f.fall() {
+		t.Fatal("missing recovery during reinforcement delay")
+	}
+	pulse(f, fieldCommand{Action: "recovery:release"})
+	pulse(f, fieldCommand{Action: "recovery:walk"})
+	waitFor(t, f, f.canReclaim)
+	pulse(f, fieldCommand{Action: "recovery:reclaim"})
+	for range 30 {
+		v := pulse(f, fieldCommand{})
+		if v.Reinforcements != nil || v.Combat || v.Target != "" {
+			t.Fatal("reinforcements during protection")
+		}
+	}
+	f = reloadOrders(t, f)
+	waitFor(t, f, func() bool { return f.frame(false).Reinforcements != nil })
+	waitFor(t, f, f.inBattle)
+	if f.Contract.Wave != 2 || f.ReturningGrace > 0 {
+		t.Fatal("failed to resume wave")
+	}
+}
+
+func TestContractWipeKeepsLoot(t *testing.T) {
+	f := contractParty(t, "mira")
+	f.graveyards = true
+	f.contractAction("mira")
+	f.Contract.Index = 2
+	f.warp(f.contractGoal().point)
+	f.spawnWave()
+	boss := f.contractEnemies()[0]
+	f.hit(boss, tank, boss.HP, "link")
+	f.warp(f.contractGoal().point)
+	f.spawnWave()
+	pair := f.contractEnemies()
+	f.hit(pair[0], tank, pair[0].HP, "link")
+	if len(f.Drops) != 1 {
+		t.Fatal("missing first drop")
+	}
+	drop, xp := f.Drops[0].ID, f.Progress.XP
+	for range 3 {
+		f.hurt(pair[1], f.Leader, 5000, true)
+	}
+	f = reloadOrders(t, f)
+	pulse(f, fieldCommand{Action: "recovery:revive"})
+	if f.Contract == nil || f.contractEnemies()[0].HP != 0 || f.Progress.XP != xp || len(f.Drops) != 1 || f.Drops[0].ID != drop {
+		t.Fatal("first defeat or drop lost")
+	}
+	last := f.contractEnemies()[1]
+	f.hit(last, tank, last.HP, "link")
+	if last.HP <= 0 || f.Contract.Delay > 0 {
+		t.Fatal("graveyard weakness did not reduce damage")
+	}
+	f.hit(last, tank, 2*last.HP, "link")
+	f.contractTick(reinforcementDelay)
+	if f.Contract.Wave != 2 || len(f.Drops) != 1 || f.Drops[0].ID != drop || !f.Drops[0].ContractDrop {
+		t.Fatal("missing next wave or duplicate payout")
 	}
 }
 

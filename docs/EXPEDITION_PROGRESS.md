@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Retrying a contract
+
+Surviving enemies return to their posts at full health. Defeated foes stay down and earned loot persists. Both routes passed targeted Go tests across nine Veteran guardians, including save and resume. Mira’s later wave retained the earlier reward and waited for the last foe. Balance simulation and headless Godot checks passed. Isolated Chrome on Alden’s contract showed [defeat](proofs/expedition-retry-5FUUz6/1.webp), [release](proofs/expedition-retry-5FUUz6/2.webp), [return](proofs/expedition-retry-5FUUz6/4.webp), [protection](proofs/expedition-retry-5FUUz6/5.webp) and [another attempt](proofs/expedition-retry-5FUUz6/6.webp). Native visuals remain unverified.
+
 ## December 18 · The second flight
 
 All nine contract briefings distinguish the marked hero from the area of impact. The roster and journal explain shared hits at the guardian’s resonance level. The countdown uses the saved intermission and the actual wave count after an ally’s intervention. In an isolated level 8 Chrome run resumed between flights, [1.4 seconds](proofs/expedition-waves-nTURWl/1.webp) fell to [0.3 seconds](proofs/expedition-waves-nTURWl/2.webp) before [the next target appeared](proofs/expedition-waves-nTURWl/3.webp). [The journal](proofs/expedition-waves-nTURWl/4.webp) showed the guard and Aftershock tradeoff. Contract, guardian, resonance, Tempest, loot and reload tests passed along with headless Godot target, notice and journal tests, make validate-data and make balance-sim.

@@ -518,12 +518,17 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 func contractLevel(tier int) int  { return 4 + 2*tier }
 func contractBaseXP(tier int) int { return 24 + 12*tier }
 
+func (f *fieldSession) wavePosition(slot int) point {
+	origin := f.contractGoal().point
+	pos, _ := f.mesh.project(origin.add(point{1.6, float64(2*slot-1) * 1.6}))
+	return pos
+}
+
 func (f *fieldSession) spawnWave() {
 	c := f.Contract
 	c.Wave++
 	c.Delay = 0
 	stage := f.contractStage()
-	origin := f.contractGoal().point
 	for i, e := range f.contractEnemies() {
 		kind := []string{stage.Kind, stage.Partner}[i]
 		if kind == "" {
@@ -537,7 +542,7 @@ func (f *fieldSession) spawnWave() {
 			hp = 460 + 95*level + 140*(c.Tier-1)
 			name = stage.Elite
 		}
-		pos, _ := f.mesh.project(origin.add(point{1.6, float64(2*i-1) * 1.6}))
+		pos := f.wavePosition(i)
 		if e.LootID != "" {
 			for j := range f.Drops {
 				if f.Drops[j].ID == e.LootID {
@@ -575,7 +580,7 @@ func (f *fieldSession) contractKill(e *foeState) {
 }
 func (f *fieldSession) contractTick(dt float64) {
 	c := f.Contract
-	if c == nil || c.Ready {
+	if c == nil || c.Ready || f.ReturningGrace > 0 || f.departed() {
 		return
 	}
 	if c.Delay > 0 {
@@ -618,7 +623,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		progress := fmt.Sprintf("%d / %d", c.Index, len(d.Stages))
 		if stage.Waves > 1 && c.Wave > 0 {
 			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
-			if c.Delay > 0 {
+			if c.Delay > 0 && f.ReturningGrace == 0 && !f.departed() {
 				v.Reinforcements = &fieldCast{Cast: fmt.Sprintf("Wave %d of %d", c.Wave+1, stage.Waves), Remaining: c.Delay, Duration: reinforcementDelay}
 			}
 		}

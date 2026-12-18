@@ -96,15 +96,13 @@ func (f *fieldSession) departed() bool {
 
 func (f *fieldSession) graveyard(body point) (point, bool) {
 	grave := f.rules.Spawn
-	if id := f.soloID(); id != "" {
+	if id := f.homelandID(); id != "" {
 		grave = f.story(id).Start
-	} else if f.Visiting != "" {
-		grave = f.story(f.Visiting).Start
 	}
 	if len(f.mesh.route(grave, body)) > 0 {
 		return grave, true
 	}
-	if f.Home != nil || f.Visiting != "" || f.inLock() {
+	if f.Home != nil || f.Visiting != "" || f.Contract != nil || f.inLock() {
 		return grave, false
 	}
 	for _, id := range []string{"vault_exit", "vault_return", f.court.Entry.Site.ID, f.court.Throne.Site.ID} {
@@ -136,7 +134,7 @@ func (f *fieldSession) restoreGraveyard() bool {
 	case "weak":
 		return r.Remaining > 0 && r.Remaining <= weaknessDuration
 	case "fallen", "spirit":
-		if f.Contract != nil || f.Rescue.Active {
+		if f.Rescue.Active {
 			return false
 		}
 		r.point, _ = f.mesh.project(r.point)
@@ -151,7 +149,7 @@ func (f *fieldSession) restoreGraveyard() bool {
 }
 
 func (f *fieldSession) fall() bool {
-	if !f.graveyards || f.Contract != nil || f.Rescue.Active {
+	if !f.graveyards || f.Rescue.Active {
 		return false
 	}
 	body := f.anchor()
@@ -176,6 +174,17 @@ func (f *fieldSession) fall() bool {
 	f.direction = point{}
 	f.interrupted = ""
 	f.Recovery = 0
+	if f.Contract != nil {
+		f.Contract.Channel = 0
+		for slot, foe := range f.contractEnemies() {
+			if foe.HP > 0 {
+				foe.disengage()
+				foe.point = f.wavePosition(slot)
+				foe.Returning = false
+				foe.Status = ""
+			}
+		}
+	}
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.Chasing {
@@ -220,7 +229,7 @@ func (f *fieldSession) inPatrolRange(at point) bool {
 		if e.HP <= 0 || e.Returning {
 			continue
 		}
-		reach := f.patrolReach(e.ID, f.rules.Foes[e.Kind].Aggro)
+		reach := f.patrolReach(e.ID, f.combatSpec(e.fieldEnemy).Aggro)
 		if e.dist(at) <= reach && f.mesh.clear(e.point, at) {
 			return true
 		}
