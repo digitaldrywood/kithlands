@@ -114,7 +114,7 @@ func (f *fieldSession) resumeErrand(id string) bool {
 	return f.Marks[key] > 0 && !f.done(key) && f.journalView().Pinned == key
 }
 
-func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
+func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 	f.detourFrame(d, frame)
 	if f.resumeErrand(d.ID) {
 		frame.Detour.Reminder = d.Detour.Active
@@ -122,6 +122,10 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 			frame.Detour.Reminder = d.Detour.Ready
 		}
 	}
+}
+
+func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
+	f.localErrandFrame(d, frame)
 	f.projectFrame(d, frame)
 	frame.Visiting = d.ID
 	frame.Story = storyCard{Level: 1,

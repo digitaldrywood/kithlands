@@ -656,9 +656,19 @@ func (f *fieldSession) guideOffer() string {
 	return fellowID(id, 0)
 }
 
-func (f *fieldSession) guideReward(v *fellowshipDef, r *fellowshipRun) string {
+func (f *fieldSession) homelandXP(id string, level, base int) int {
+	if id == f.errandID() {
+		return f.questXP(level, base)
+	}
+	if !f.unlocked(id) {
+		return questRewardXP(f.recruitLevel(f.Masteries[id].Training), level, base)
+	}
+	return questRewardXP(f.level(), level, base)
+}
+
+func (f *fieldSession) guideReward(id string, v *fellowshipDef, r *fellowshipRun) string {
 	path := v.Paths[r.Path]
-	return fmt.Sprintf("%d XP · %d gold · %s ×%d", f.questXP(v.Level, v.XP), v.Gold, f.material(path.Gift).Name, r.quantity(v))
+	return fmt.Sprintf("%d XP · %d gold · %s ×%d", f.homelandXP(id, v.Level, v.XP), v.Gold, f.material(path.Gift).Name, r.quantity(v))
 }
 
 func (r *fellowshipRun) restartHint(path fellowPath) string {
@@ -679,7 +689,7 @@ func (f *fieldSession) pendingGuide(id string) *journalEntry {
 		Progress: step.Progress, Objective: step.Recap, Ready: r.Pending,
 		Label: f.hero(id).Name, Action: "story:guide:" + id,
 		Description: path.Label + " · " + v.Name,
-		Reward:      fmt.Sprintf("%d gold · %s ×%d", v.Gold, f.material(path.Gift).Name, r.quantity(v)),
+		Reward:      f.guideReward(id, v, r),
 	}
 	if r.Retry {
 		row.Description += "\n" + r.restartHint(path)
@@ -710,7 +720,7 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 			if r.Retry {
 				row.Description += "\n" + r.restartHint(path)
 			}
-			row.Reward = f.guideReward(v, r)
+			row.Reward = f.guideReward(d.ID, v, r)
 			frame.Quests = append(frame.Quests, row)
 			return
 		}
@@ -754,7 +764,7 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 		}
 		return
 	}
-	card.Reward = f.guideReward(v, r)
+	card.Reward = f.guideReward(d.ID, v, r)
 	if r.Paused {
 		card.Paused = true
 		return

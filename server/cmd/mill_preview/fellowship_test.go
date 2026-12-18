@@ -221,6 +221,9 @@ func TestFellowshipJournalReturn(t *testing.T) {
 			if v.Fellow == nil || !v.Fellow.Active || !v.Fellow.Ready || f.pendingGuide(d.ID) != nil || !f.completedOrigin(d.ID) {
 				t.Fatal("lost turn-in", v.Fellow)
 			}
+			if row.Reward != v.Fellow.Reward {
+				t.Fatal("guide reward changed on return", row.Reward, v.Fellow.Reward)
+			}
 			f.warp(d.Fellow.home)
 			f.visitFellow(f.place(row.ID))
 			gold := f.Gold

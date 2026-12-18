@@ -402,7 +402,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	f.vowStory(d, &frame.Story)
 	frame.Story.Notes = f.journalNotes(d, step)
 	f.fellowFrame(d, frame)
-	f.detourFrame(d, frame)
+	f.localErrandFrame(d, frame)
 	frame.Objective = frame.Story.Objective
 }
 func (f *fieldSession) currentStoryCard() storyCard {
@@ -415,6 +415,14 @@ func (f *fieldSession) storyAction(action string) bool {
 	id := strings.TrimPrefix(action, "story:")
 	if task, ok := strings.CutPrefix(id, "work:"); ok {
 		return f.projectAction(task)
+	}
+	if hero, ok := strings.CutPrefix(id, "errand:"); ok {
+		key := detourID(hero)
+		if f.story(hero).ID == "" || f.Marks[key] <= 0 || f.done(key) || f.visitReady(hero) || f.Rescue.Active || f.Progress.HP[f.Leader] <= 0 || !f.storyAction("story:"+hero) {
+			return false
+		}
+		f.journalAction("pin:" + key)
+		return true
 	}
 	if hero, ok := strings.CutPrefix(id, "guide:"); ok {
 		row := f.pendingGuide(hero)

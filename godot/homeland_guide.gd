@@ -49,6 +49,11 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		book._leave_mission()
 		return
 	if not e.get("visit_open", false):
+		if e.get("pending_errand"):
+			var pending: Dictionary = e.pending_errand
+			lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [pending.name, pending.progress])
+			lines.append(pending.objective)
+			book._action(pending.action, "Resume solo", book.state.get("can_swap", false))
 		lines.append("Finish %s’s story to open this homeland to your company." % e.name)
 		return
 	lines.append("[color=#f3ce87]Free visit[/color]   Keep your party and story progress.")

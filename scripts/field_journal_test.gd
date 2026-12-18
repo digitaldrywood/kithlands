@@ -605,6 +605,11 @@ func _initialize() -> void:
 	pending = Journal.with_pending_errands(original, [{"id": "alden", "pending_guide": guide}])
 	Journal.describe(trip, pending[0], PackedStringArray())
 	assert(trip.action == guide.action and trip.enabled)
+	var solo := guide.duplicate()
+	solo.merge({"id": "detour_alden", "action": "story:errand:alden"}, true)
+	pending = Journal.with_pending_errands(original, [{"id": "alden", "pending_errand": solo}])
+	Journal.describe(trip, pending[0], PackedStringArray())
+	assert(trip.action == solo.action and trip.enabled)
 	trip.state.can_swap = false
 	Journal.describe(trip, pending[0], PackedStringArray())
 	assert(not trip.enabled)

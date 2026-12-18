@@ -6,6 +6,44 @@ import (
 	"testing"
 )
 
+func TestUnfinishedErrandReturn(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.Progress.XP = f.rules.Levels[len(f.rules.Levels)-1]
+			key := detourID(d.ID)
+			action := "story:errand:" + d.ID
+			if f.storyAction(action) || !f.storyAction("story:"+d.ID) {
+				t.Fatal("unexpected first journey")
+			}
+			f.questItem(key, 1)
+			if !f.storyAction("story:leave") {
+				t.Fatal("cannot leave")
+			}
+			f = reloadOrders(t, f)
+			camp := f.frame(false)
+			i := slices.IndexFunc(camp.Roster, func(h fieldHero) bool { return h.ID == d.ID })
+			row := camp.Roster[i].PendingErrand
+			if row == nil || row.ID != key || row.Action != action || camp.Roster[i].VisitOpen {
+				t.Fatal("lost unfinished errand", row)
+			}
+			f.warp(f.place("market").point)
+			if f.storyAction(action) {
+				t.Fatal("resumed away from camp")
+			}
+			f.warp(f.rules.Spawn)
+			back := pulse(f, fieldCommand{Action: action})
+			if back.Detour == nil || back.Detour.Reminder != d.Detour.Active || back.Pinned != key || f.soloID() != d.ID || back.Roster[i].PendingErrand != nil || f.Chapters[d.ID] != 0 {
+				t.Fatal("failed to resume solo errand", back.Pinned, f.soloID())
+			}
+			j := slices.IndexFunc(back.Quests, func(q journalEntry) bool { return q.ID == key })
+			if j < 0 || back.Quests[j].Reward != row.Reward || back.Quests[j].Progress != row.Progress {
+				t.Fatal("quest changed after resume", row.Reward)
+			}
+		})
+	}
+}
+
 func TestHomelandVisit(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

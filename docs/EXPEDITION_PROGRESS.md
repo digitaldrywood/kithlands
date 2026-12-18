@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Back to West wheat
+
+TestUnfinishedErrandReturn checked all nine origins through save, reload, a refused off-site return and a solo return with unchanged rewards and progress. TestHomelandVisit and TestFellowshipJournalReturn passed, including the XP preview. Headless Godot passed the journal, class picker and notice tests. In isolated Chromium, [Alden’s journal](proofs/expedition-resume-retFNY/2.webp) resumed Kit’s deliveries at 1/3. The first run showed an unrelated chapter objective. After the fix the [arrival](proofs/expedition-resume-retFNY/3.webp) and [field tracker](proofs/expedition-resume-retFNY/4.webp) both directed Alden to West wheat, 49 m away.
+
 ## December 18 · Returning to unfinished patrols
 
 Both branches of TestRejoinSplitHunt reproduced a 40-second wait after loading a save and after returning from a solo story. The unfinished tomb now gets the nine-second cap on return, while the completed quarry and paused solo save retain their timers. Both branches kept three credits, their original lead and the collected clue. Targeted patrol, supply and rejoin tests passed.

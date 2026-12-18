@@ -356,7 +356,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("return_home"):
 		var next := "Talk to " + str(e.turn_in) if e.get("turn_in") else str(e.objective)
 		lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [e.region, next])
-		if str(e.get("action", "")).begins_with("story:guide:"):
+		var resume := str(e.get("action", ""))
+		if resume.begins_with("story:guide:") or resume.begins_with("story:errand:"):
 			lines.append("Solo   ·   " + e.label + "   ·   " + e.progress)
 			lines.append(e.description)
 			lines.append("Reward   ·   " + e.reward)
