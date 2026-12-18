@@ -4,6 +4,8 @@ import "strconv"
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
+	AssistIDs []string    `json:"assist_ids,omitempty"`
+	Detection float64     `json:"detection,omitempty"`
 	Scouting  bool        `json:"scouting,omitempty"`
 	Quest     *focusQuest `json:"quest,omitempty"`
 	ShotReach float64     `json:"shot_reach,omitempty"`

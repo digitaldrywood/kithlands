@@ -274,7 +274,19 @@ func TestReedWatchAssistWarning(t *testing.T) {
 	check := func(want int) {
 		t.Helper()
 		found := false
-		for _, e := range f.frame(false).Enemies {
+		view := f.frame(false)
+		if f.Target != "" {
+			reach := f.combatSpec(bat.fieldEnemy).Aggro
+			if thief.Chasing {
+				reach = max(reach, patrolAssistRange)
+			}
+			if view.Focus == nil || view.Focus.Detection != reach || len(view.Focus.AssistIDs) != want || want == 1 && view.Focus.AssistIDs[0] != thief.ID {
+				t.Fatalf("unexpected warning %+v", view.Focus)
+			}
+		} else if view.Focus != nil {
+			t.Fatal("warning after clearing target")
+		}
+		for _, e := range view.Enemies {
 			if e.ID == bat.ID {
 				found = true
 				if e.AssistCount != want {

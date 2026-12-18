@@ -31,6 +31,9 @@ func _draw() -> void:
 	var chest: Vector3 = enemy.global_position + Vector3.UP * enemy.anchor_height * .51
 	var size := get_viewport_rect().size
 	var scale_ui: float = hud.sheet.scale.x
+	if not hud.info.get("combat", false):
+		for id in hud.info.get("focus", {}).get("assist_ids", []):
+			_draw_assist(game.actors.get(id), camera, scale_ui)
 	var center := size * .5
 	var local := camera.to_local(chest)
 	var behind := local.z >= -camera.near
@@ -97,6 +100,23 @@ func _draw() -> void:
 		draw_polyline(bracket, GOLD, 3 * scale_ui, true)
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 3.5 * scale_ui, INK)
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 2.5 * scale_ui, SCARLET)
+
+
+func _draw_assist(actor, camera: Camera3D, unit: float) -> void:
+	if not actor or not actor.visible or actor.down:
+		return
+	var chest: Vector3 = actor.global_position + Vector3.UP * actor.anchor_height * .55
+	if not camera.is_position_in_frustum(chest):
+		return
+	draw_set_transform(camera.unproject_position(chest) + Vector2(39, 0) * unit, 0, Vector2.ONE * unit)
+	var diamond := PackedVector2Array([Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP])
+	for i in diamond.size():
+		diamond[i] *= 13
+	draw_colored_polygon(diamond.slice(0, 4), INK)
+	draw_polyline(diamond, GOLD, 1.8, true)
+	draw_line(Vector2.LEFT * 6, Vector2.RIGHT * 6, GOLD, 3)
+	draw_line(Vector2.UP * 6, Vector2.DOWN * 6, GOLD, 3)
+	draw_set_transform(Vector2.ZERO, 0)
 
 
 func _attack_edge(camera: Camera3D, target: Vector3, unit: float) -> void:

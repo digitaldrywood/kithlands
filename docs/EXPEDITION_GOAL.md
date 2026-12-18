@@ -362,6 +362,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Show turn-in status and the returning hero’s rewards for paused companion stories](EXPEDITION_PROGRESS.md#december-18--rewards-while-a-companion-waits)
 - [x] [Keep the loot shortcut tied to its prompt and cancel the walk with Escape](EXPEDITION_PROGRESS.md#december-18--stop-on-reaching-loot)
 - [x] [Let Tab inspect without pulling from weapon range and prompt for an attack](EXPEDITION_PROGRESS.md#december-18--scout-before-the-pull)
+- [x] [Highlight nearby enemies that may join a pull](EXPEDITION_PROGRESS.md#december-18--read-a-patrol)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

@@ -14,14 +14,14 @@ const (
 	engageRange       = 26
 )
 
-func (f *fieldSession) patrolAssistCount(i int) int {
+func (f *fieldSession) patrolAssistIDs(i int) []string {
 	e := &f.Foes[i]
 	group := f.world.Patrols[i].Group
 	here := f.anchor()
 	if group == "" || e.HP <= 0 || e.Returning || e.Chasing || f.wardedPatrol(e) || !f.mesh.clear(e.point, here) {
-		return 0
+		return nil
 	}
-	count := 0
+	var ids []string
 	for j := range f.Foes {
 		if i == j || f.world.Patrols[j].Group != group {
 			continue
@@ -30,11 +30,11 @@ func (f *fieldSession) patrolAssistCount(i int) int {
 		if ally.HP <= 0 || ally.Returning || ally.Chasing || f.wardedPatrol(ally) {
 			continue
 		}
-		if ally.dist(here) <= max(patrolAssistRange, ally.Aggro) && f.mesh.clear(ally.point, here) {
-			count++
+		if ally.dist(here) <= max(patrolAssistRange, f.patrolReach(ally.ID, f.combatSpec(ally.fieldEnemy).Aggro)) && f.mesh.clear(ally.point, here) {
+			ids = append(ids, ally.ID)
 		}
 	}
-	return count
+	return ids
 }
 
 func (f *fieldSession) foe(id string) *foeState {

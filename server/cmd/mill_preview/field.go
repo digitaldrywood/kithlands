@@ -785,6 +785,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			frame.Party[i].HealLoss = f.rules.Resonance.WoundPercent
 		}
 	}
+	frame.Focus = f.focusReadout()
 	for i, e := range f.Foes {
 		// Once called, keep sending the zero-HP state for the client to
 		// finish its death animation, including across dropped snapshots.
@@ -817,8 +818,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Aggro = max(e.Aggro, f.reprise.GuardReach)
 		}
 		e.AssistCount = 0
-		if e.ID == f.Target {
-			e.AssistCount = f.patrolAssistCount(i)
+		if e.ID == f.Target && frame.Focus != nil && !e.Chasing && !f.wardedPatrol(&e) {
+			frame.Focus.Detection = f.detectionRange(e.ID, f.world.Patrols[i].Group, f.combatSpec(e.fieldEnemy).Aggro)
+			frame.Focus.AssistIDs = f.patrolAssistIDs(i)
+			e.AssistCount = len(frame.Focus.AssistIDs)
 		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
@@ -842,7 +845,6 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	frame.Difficulty = f.difficultyCard()
 	f.forecast(&frame)
-	frame.Focus = f.focusReadout()
 	for i, skill := range frame.Skills {
 		frame.Skills[i] = f.readiness(f.ability(skill))
 		f.linkHint(&frame.Skills[i])

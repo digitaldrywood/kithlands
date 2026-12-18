@@ -61,6 +61,9 @@ static func attack_style(aim: Dictionary) -> String:
 
 static func preview(aim: Dictionary, count: int) -> String:
 	var style := attack_style(aim)
+	if aim.has("detection"):
+		var warning := "  ·  +%d may join" % count if count > 0 else ""
+		return "%s  ·  Aggro %s m%s" % [style, str(aim.detection).trim_suffix(".0"), warning]
 	if count > 0:
 		return "%s  ·  %d may join" % [style, count]
 	return "%s  ·  Your reach %s m" % [style, str(aim.reach).trim_suffix(".0")]
@@ -75,6 +78,10 @@ static func layout(hud, x: float, y: float) -> void:
 		var tip := ("Attack " if scouting_in_range(aim) else "Pursue ") + str(hud.foe.name) + ("" if hud.touch else "  [Enter]")
 		if aim:
 			tip += "\n%s  ·  Your basic attack reaches %s m" % [attack_style(aim), str(aim.reach).trim_suffix(".0")]
+		if aim.has("detection"):
+			tip += "\nSpots you within %s m with a clear view." % str(aim.detection).trim_suffix(".0")
+			if aim.has("assist_ids"):
+				tip += "\nGold + marks patrols that may join from here."
 		if aim.get("elite", false):
 			tip += "\nCrowned enemy · Activates Boss orders in combat"
 		hud._place(hud.pursue, x, y, 266, 79, tip)
@@ -187,7 +194,11 @@ static func draw(hud) -> void:
 		var count := int(foe.get("assist_count", 0))
 		var accent: Color = Color("ffd494") if count > 0 else hud.LIGHT
 		hud._box(alert, Color("d49c4d") if count > 0 else hud.BRASS, Color("291921ed"), 4)
-		hud._text(alert, preview(aim, count), 15, accent)
+		var warning := preview(aim, count)
+		var font_size := 15
+		while font_size > 11 and hud.font.get_string_size(warning, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > 284:
+			font_size -= 1
+		hud._text(alert, warning, font_size, accent)
 	elif aim.get("pursued", ""):
 		for member in hud.info.party:
 			if member.id == aim.pursued:

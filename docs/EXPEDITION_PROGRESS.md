@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Read a patrol
+
+Tab shows how far the target can spot you. A gold plus beside each visible patrol partner indicates who may join from your current position. Moving or breaking line of sight can change the result. In headless Chromium at 1087 × 843, Rook switched from the [Mill Bat](proofs/expedition-assist-8JHCyX/step1.webp) to the [Copper Thief](proofs/expedition-assist-8JHCyX/step2.webp) without starting combat. Inspected both views after moving the marker clear of the target panel. TabScouting, Focus and ReedWatch Go tests and headless Godot field notice and journal checks passed. Native and tablet views remain unchecked.
+
 ## December 18 · Scout before the pull
 
 With Rook leading in headless Chromium, [Tab at six metres](proofs/expedition-scout-HvtAqB/step1.webp) left the bat at 45 HP and showed Enter to attack. [Enter started combat](proofs/expedition-scout-HvtAqB/step2.webp) with Rook stationary and Alden intercepting. Direct enemy clicks still open in range and nearby enemies still detect the party. TestTabScouting reproduced the 15 damage before the fix and now covers reload, handoff, enemy detection, click and pursuit. Focus, field selection, ranged quest approach, Godot notice and journal tests passed. Native and touch controls remain unchecked.
