@@ -66,6 +66,43 @@ func tideParty(t *testing.T) *fieldSession {
 	return f
 }
 
+func TestExpeditionResumeObjective(t *testing.T) {
+	f := tideParty(t)
+	f.Rescue.Active, f.Rescue.Reckoning = true, true
+	f.Rescue.Index = len(f.rescue.Stages) - 2
+	f.Rescue.Clears = 2
+	s := f.frontierStage()
+	check := func(want, action string) {
+		t.Helper()
+		f.frontierAction("frontier:leave")
+		f = reloadOrders(t, f)
+		r := f.frame(false).Frontier
+		if r.Active || r.Action != action || !strings.Contains(r.Objective, want) || r.NextSite != "" {
+			t.Fatal("wrong camp guidance", r.Action, r.Objective, r.NextSite, want)
+		}
+		f.warp(f.place("roads").point)
+		r = f.frame(false).Frontier
+		if r.Action != "use:camp" || !strings.Contains(r.Objective, "camp") || !strings.Contains(r.Description, want) {
+			t.Fatal("missing return route", r.Action, r.Objective, r.Description)
+		}
+		f.warp(f.rules.Spawn)
+		f.frontierAction(action)
+		r = f.frame(false).Frontier
+		if !r.Active || !strings.Contains(r.Objective, want) || r.NextSite != f.frontierStage().ID {
+			t.Fatal("lost progress on departure", r.Objective, want)
+		}
+	}
+	f.Rescue.Secured[s.Wardens[0]] = true
+	check("Break ward 1/2", "frontier:reckoning")
+	f.Rescue.Secured[s.Wardens[1]], f.Rescue.Secured[s.Patrol] = true, true
+	check(s.FollowUp, "frontier:reckoning")
+	f.Rescue.Index++
+	f.Rescue.Ready = true
+	check(f.landingObjective(), "frontier:reckoning")
+	f.Rescue = rescueState{Active: true, Index: f.rescue.Boundary - 1, Ready: true, Secured: map[string]bool{}}
+	check(f.landingObjective(), "frontier:go")
+}
+
 func TestTideWardAndFollowUp(t *testing.T) {
 	f := tideParty(t)
 	f.Rescue.Active, f.Rescue.Reckoning = true, true
@@ -177,6 +214,20 @@ func TestTideChapters(t *testing.T) {
 				f.frontierFrame(&v)
 				if v.Frontier.Description != f.voyageStep(i-1).Text {
 					t.Fatal("lost previous discovery", clears, i)
+				}
+			}
+			if s.FollowUp != "" {
+				if s.Aftermath == "" || s.Patrol == "" || s.Aftermath == s.Text {
+					t.Fatal("missing aftermath", clears, i)
+				}
+				f.Rescue.Secured[s.Patrol] = true
+				for _, id := range s.Wardens {
+					f.Rescue.Secured[id] = true
+				}
+				var v fieldFrame
+				f.frontierFrame(&v)
+				if v.Frontier.Description != s.Aftermath || v.Frontier.Objective != s.FollowUp {
+					t.Fatal("stale battle advice", clears, i, v.Frontier)
 				}
 			}
 		}

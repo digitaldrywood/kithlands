@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Leaving and resuming a rescue
+
+Leaving after a fight used to show the defeated boss’s objective again. The rescue journal now keeps partial wards, the next interaction and unpaid turn-ins across departure and reload. Sixteen short scenes replace combat advice once the enemy falls. A headless Chrome run on an isolated Black Flood save followed [the shore](proofs/expedition-resume-HtQIAN/1.webp), [camp](proofs/expedition-resume-HtQIAN/2.webp), [the resume action](proofs/expedition-resume-HtQIAN/3.webp) and [the checkpoint](proofs/expedition-resume-HtQIAN/4.webp). Party members appeared crowded on arrival. Check formation spacing at expedition checkpoints.
+
 ## December 18 · Fen’s return ferries
 
 After Fen pays the party, the [tracker](proofs/expedition-ferry-6gqDjP/1.webp) and [journal](proofs/expedition-ferry-6gqDjP/2.webp) point to the boat serving the objective’s district. The player still boards manually. The turn-in regression reproduced the four-crossing detour before the fix and now passes for locked and open routes, hunt and story turn-ins, and arrival. Headless Chrome used an isolated mid-quest save.

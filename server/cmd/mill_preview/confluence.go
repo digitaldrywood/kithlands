@@ -12,14 +12,14 @@ import (
 )
 
 type frontierStep struct {
-	Pilot, Bell                                                   bool
-	Assist, Cargo                                                 string
-	Relief                                                        int
-	Spawn                                                         []string
-	ID, Objective, Text, FollowUp, Patrol, Enemy, Rescue, Salvage string
-	Wardens                                                       []string
-	Seconds                                                       float64
-	Checkpoint, Repair, Elite, Escort, Forge, Keepsake            bool
+	Pilot, Bell                                                              bool
+	Assist, Cargo                                                            string
+	Relief                                                                   int
+	Spawn                                                                    []string
+	ID, Objective, Text, FollowUp, Aftermath, Patrol, Enemy, Rescue, Salvage string
+	Wardens                                                                  []string
+	Seconds                                                                  float64
+	Checkpoint, Repair, Elite, Escort, Forge, Keepsake                       bool
 }
 type rescuePlan struct {
 	elitePhases []fieldPhase
@@ -252,7 +252,10 @@ func (f *fieldSession) exitFrontier() {
 	f.Progress.Message = "Back at camp • Rescue progress saved."
 }
 func (f *fieldSession) archiveObjective(s frontierStep) string {
-	if f.Rescue.Active && len(s.Wardens) > 0 {
+	if f.Rescue.Ready {
+		return f.landingObjective()
+	}
+	if len(s.Wardens) > 0 {
 		var names []string
 		for _, id := range s.Wardens {
 			if !f.Rescue.Secured[id] {
@@ -520,6 +523,9 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 	if f.Rescue.Index >= plan.Boundary {
 		f.returnCard(&r)
 	}
+	if s.Aftermath != "" && f.Rescue.Secured[s.Patrol] {
+		r.Description = s.Aftermath
+	}
 	switch {
 	case r.NextExpedition:
 	case r.Done:
@@ -546,7 +552,6 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 			v.Gathering = s.ID
 		}
 		if f.Rescue.Ready {
-			r.Objective = f.landingObjective()
 			r.Description = s.Text
 			r.Progress = "Ready to turn in"
 		}
@@ -567,6 +572,22 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		r.Label = "Return to camp"
 	}
 	trip := f.unstartedTrip()
+	if !r.Active && trip == "" && s.ID != "" {
+		r.NextSite = ""
+		next := f.archiveObjective(s)
+		if f.Rescue.Ready {
+			r.Progress = "Ready to turn in"
+			r.Description = s.Text
+		}
+		if !r.Available || r.Action == "use:camp" {
+			r.Description = "Next: " + next + "\n" + r.Description
+			if r.Available {
+				r.Objective = "Return to camp to resume."
+			}
+		} else {
+			r.Objective = r.Label + " • " + next
+		}
+	}
 	r.Accepted = trip == "" || f.Rescue.Booked
 	if r.Available && !r.Accepted {
 		r.Offer = true
