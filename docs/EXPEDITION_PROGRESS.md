@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Quest sale review
+
+The server requires a fresh quote for a single unit when there are no spares. The review names each claim and shows inventory and gold after the sale. Surplus units still sell directly. TestReserveQuestSales covers stale and repeated confirmations, paused deliveries and spare stock. Guild lot, ingredient, paused order, fishing commission, headless trade and balance simulation checks passed. Inspected [the warning](proofs/expedition-sale-e3m3YW/5.webp), [the quote](proofs/expedition-sale-e3m3YW/6.webp), [cancellation](proofs/expedition-sale-e3m3YW/7.webp) and [one confirmed sale](proofs/expedition-sale-e3m3YW/8.webp) in the browser.
+
 ## December 18 · Vesper party roles
 
 When two accepted companion hunts need the same boss and their heroes occupy the same role, the journal names an alternative class at camp. The player controls both changes. Inspected [Vesper’s entry](proofs/expedition-vesper-Sja2eT/2.webp), [Vara’s paused hunt](proofs/expedition-vesper-Sja2eT/3.webp), [class selection](proofs/expedition-vesper-Sja2eT/5.webp) and [three active hunts](proofs/expedition-vesper-Sja2eT/7.webp) in the browser. TestBossRoleConflict verifies one kill event puts all three quests into turn-in after the switch. Shared boss, class reassignment and headless journal and handoff tests passed.

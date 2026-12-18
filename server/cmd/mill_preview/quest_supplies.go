@@ -212,17 +212,17 @@ type craftFunding struct {
 }
 
 type ingredientClaim struct {
-	quest, recipe string
-	quantity      int
+	id, quest, recipe string
+	quantity          int
 }
 
 type ingredientClaims map[string][]ingredientClaim
 
 func (f *fieldSession) ingredientClaims() ingredientClaims {
 	claims := make(ingredientClaims)
-	add := func(item, quest, recipe string, quantity int) {
+	add := func(item string, quest questDef, recipe string, quantity int) {
 		if quantity > 0 {
-			claims[item] = append(claims[item], ingredientClaim{quest, recipe, quantity})
+			claims[item] = append(claims[item], ingredientClaim{quest.ID, quest.Name, recipe, quantity})
 		}
 	}
 	for _, book := range [][]questDef{f.regionalBook(), f.memories} {
@@ -231,7 +231,7 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 				continue
 			}
 			if q.Item != "" && len(q.Sources) == 0 {
-				add(q.Item, q.Name, "", f.bagContribution(q))
+				add(q.Item, q, "", f.bagContribution(q))
 			}
 			if strings.HasPrefix(q.Event, "craft:") {
 				recipe, ok := f.questRecipe(q)
@@ -243,7 +243,7 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 					fulfills = recipe.ID
 				}
 				for id, n := range recipe.Needs {
-					add(id, q.Name, fulfills, n*(q.Goal-f.progress(q)))
+					add(id, q, fulfills, n*(q.Goal-f.progress(q)))
 				}
 			}
 		}
@@ -251,12 +251,19 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 	return claims
 }
 
+func (claims ingredientClaims) needed(id string) int {
+	total := 0
+	for _, claim := range claims[id] {
+		total += claim.quantity
+	}
+	return total
+}
+
 func (f *fieldSession) questIngredients() map[string]int {
 	keep := make(map[string]int)
-	for id, claims := range f.ingredientClaims() {
-		for _, claim := range claims {
-			keep[id] += claim.quantity
-		}
+	claims := f.ingredientClaims()
+	for id := range claims {
+		keep[id] = claims.needed(id)
 	}
 	return keep
 }

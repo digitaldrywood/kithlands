@@ -485,6 +485,31 @@ func TestReserveQuestSales(t *testing.T) {
 	if item := quote(); item.Lot != nil || !strings.Contains(item.PriceTip, "Keep 2") {
 		t.Error("missing merchant warning", item.Lot, item.PriceTip)
 	}
+	review := quote().QuestSale
+	if review == nil || !strings.Contains(review.Detail, q.Name) {
+		t.Fatal("missing quest sale review", review)
+	}
+	pulse(f, fieldCommand{Action: "sell:trout"})
+	if f.count("trout") != 2 || f.Gold != 0 {
+		t.Fatal("single sale bypassed review")
+	}
+	f.give("trout", 1)
+	pulse(f, fieldCommand{Action: review.Command})
+	if f.count("trout") != 3 || quote().QuestSale != nil {
+		t.Fatal("stale quote or unnecessary review")
+	}
+	pulse(f, fieldCommand{Action: "sell:trout"})
+	if f.count("trout") != 2 || f.Gold <= 0 {
+		t.Fatal("could not sell spare")
+	}
+	review = quote().QuestSale
+	pulse(f, fieldCommand{Action: review.Command})
+	pulse(f, fieldCommand{Action: review.Command})
+	if f.count("trout") != 1 || f.Gold != 2*quote().Value {
+		t.Fatal("review should sell exactly one")
+	}
+	f.give("trout", 1)
+	f.Gold = 0
 	pulse(f, fieldCommand{Action: stale.Command})
 	if f.Gold != 0 || f.count("trout") != 2 {
 		t.Fatal("old sale consumed quest goods")

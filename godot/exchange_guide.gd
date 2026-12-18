@@ -565,6 +565,9 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			bag.review_ids = ""
 		command = "check_lot:" + quote
 		caption = "Review ×1"
+	elif e.get("quest_sale"):
+		command = "check_lot:" + e.quest_sale.command
+		caption = "Review quest sale · %dg" % e.value
 	var stock := "[color=#f3ce87]In bag    %d[/color]" % held
 	if enabled:
 		var balance: int = state.gold - e.value if buy else state.gold + e.value
@@ -659,6 +662,10 @@ static func handle_review(bag, id: String) -> bool:
 
 static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 	var offer: Dictionary = e.get("lot", {})
+	if bag.page == "shop" and bag.category == 1 and e.get("quest_sale"):
+		if bag.review_ids != e.quest_sale.command:
+			return false
+		offer = e.quest_sale
 	if e.get("charter") and e.ready:
 		for quote in e.charter.values():
 			if bag.review_ids == quote.command:

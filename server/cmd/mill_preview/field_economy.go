@@ -14,14 +14,15 @@ import (
 
 type fieldItem struct {
 	itemAttributes
-	Source   string    `json:"source,omitempty"`
-	Delivery string    `json:"delivery,omitempty"`
-	Serve    string    `json:"serve,omitempty"`
-	Relic    string    `json:"relic,omitempty"`
-	Design   string    `json:"design,omitempty"`
-	Lot      *guildLot `json:"lot,omitempty"`
-	PriceTip string    `json:"price_tip,omitempty"`
-	Form     string    `json:"form,omitempty"`
+	Source    string    `json:"source,omitempty"`
+	Delivery  string    `json:"delivery,omitempty"`
+	Serve     string    `json:"serve,omitempty"`
+	Relic     string    `json:"relic,omitempty"`
+	Design    string    `json:"design,omitempty"`
+	Lot       *guildLot `json:"lot,omitempty"`
+	QuestSale *guildLot `json:"quest_sale,omitempty"`
+	PriceTip  string    `json:"price_tip,omitempty"`
+	Form      string    `json:"form,omitempty"`
 	*GearDetails
 	TemplateID  string `json:"template_id,omitempty"`
 	Locked      bool   `json:"locked,omitempty"`
@@ -458,9 +459,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 		}
 	}
-	var keep map[string]int
+	var claims ingredientClaims
 	if v.Vendor {
-		keep = f.questIngredients()
+		claims = f.ingredientClaims()
 	}
 	for _, m := range f.economy.Materials {
 		if m.Rarity == "" {
@@ -471,7 +472,8 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if m.Quantity > 0 {
 			if v.Vendor {
 				m.PriceTip = f.priceTip(m, false)
-				if need := keep[m.ID]; need > 0 {
+				need := claims.needed(m.ID)
+				if need > 0 {
 					tip := fmt.Sprintf("Keep %d for quests · %d spare", need, max(0, m.Quantity-need))
 					if m.Quantity <= need {
 						tip += "\nSelling one will leave you short."
@@ -481,7 +483,8 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 					m.PriceTip = tip
 				}
 				if !v.Combat {
-					m.Lot = f.goodsLot(m, vendor, "sell", keep[m.ID])
+					m.Lot = f.goodsLot(m, vendor, "sell", need)
+					m.QuestSale = f.questSale(m, vendor, claims)
 				}
 			}
 			v.Inventory = append(v.Inventory, m)
@@ -536,7 +539,6 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			next[id] = q
 		}
 	}
-	var claims ingredientClaims
 	fitNotes := map[string]string{}
 	v.CraftWearers = map[string]string{}
 	for _, r := range f.economy.Recipes {
@@ -952,8 +954,14 @@ func (f *fieldSession) commerce(command string) {
 		}
 	case "sell":
 		m := f.material(id)
-		if m.ID != "" && f.take(id, 1) {
-			f.sold(m, vendor)
+		if m.ID != "" {
+			if f.questSale(m, vendor, f.ingredientClaims()) != nil {
+				s.Message = "Needed for a quest. Review the sale first."
+				return
+			}
+			if f.take(id, 1) {
+				f.sold(m, vendor)
+			}
 			return
 		}
 		item, _, quoted := strings.Cut(id, ":")

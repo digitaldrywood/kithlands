@@ -19,6 +19,25 @@ type guildLot struct {
 	result   string
 }
 
+func (f *fieldSession) questSale(g fieldItem, vendor string, claims ingredientClaims) *guildLot {
+	count := f.count(g.ID)
+	need := claims.needed(g.ID)
+	if count == 0 || count > need || vendor == "" {
+		return nil
+	}
+	price := f.localBid(f.material(g.ID), vendor)
+	command := fmt.Sprintf("lot:reserved:%s:%s:%d:%d:%d", g.ID, vendor, count, f.Gold, price)
+	var uses []string
+	for _, claim := range claims[g.ID] {
+		command += fmt.Sprintf(":%s:%d", claim.id, claim.quantity)
+		uses = append(uses, fmt.Sprintf("%s ×%d", claim.quest, claim.quantity))
+	}
+	return &guildLot{
+		Command: command, Label: "Sell one " + g.Name,
+		Detail: fmt.Sprintf("Needed for %s\n\nAfter sale    %d of %d needed\nGold    %d to %d", strings.Join(uses, ", "), count-1, need, f.Gold, f.Gold+price),
+	}
+}
+
 func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string, keep int) *guildLot {
 	if vendor == "" || g.Slot != "" || g.Value <= 0 {
 		return nil
@@ -139,6 +158,12 @@ func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
 	}
 	keep := 0
 	switch verb {
+	case "reserved":
+		offer := f.questSale(g, vendor, f.ingredientClaims())
+		if offer != nil && offer.Command == "lot:"+id && f.take(item, 1) {
+			f.sold(g, vendor)
+		}
+		return
 	case "buy":
 		g.Value, _ = f.ask(f.economy.Exchange.Markets[vendor], item)
 	case "sell":

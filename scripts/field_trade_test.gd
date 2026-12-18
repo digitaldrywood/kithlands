@@ -135,6 +135,17 @@ func _run() -> void:
 	check(bag.selection.is_empty() and not bag.action.visible, "no default sale at another market")
 	bag._select("shop/brook")
 	check(bag.action_id == "sell:brook", "manual sale selection")
+	fish.quest_sale = {"command": "lot:reserved:brook:test", "label": "Sell one fish", "detail": "Needed for supper"}
+	bag.refresh(trade)
+	bag._perform(false)
+	check(bag.action_id == fish.quest_sale.command and commands == after_sale, "review protected sale")
+	bag._perform(true)
+	check(commands == after_sale and bag.review_ids.is_empty(), "cancel protected sale")
+	bag._perform(false)
+	bag._perform(false)
+	after_sale.append(fish.quest_sale.command)
+	check(commands == after_sale, "confirm protected sale")
+	fish.erase("quest_sale")
 	trade.inventory = [item]
 	bag.refresh(trade)
 	bag._perform(false)
