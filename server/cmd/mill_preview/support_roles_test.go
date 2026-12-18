@@ -63,6 +63,38 @@ func TestSupportShield(t *testing.T) {
 	}
 }
 
+func TestBloomBeforeBossCast(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		timer, stun   float64
+		hits          int
+		injured, cast bool
+	}{
+		{"opening", 1.25, 0, 0, false, false},
+		{"second hit", 2.3, 0, 1, false, false},
+		{"long opening", 4, 0, 2, false, true},
+		{"disabled enemy", 2.3, 4, 1, false, true},
+		{"urgent heal", 1.25, 0, 0, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, e := supportParty(t, "oren")
+			e.Kind, e.Phase, e.Level = "warden_hound", 1, 7
+			e.Timer, e.Stun, e.Hits = tc.timer, tc.stun, tc.hits
+			p := f.profilePair(healer).Boss
+			p.Heal, p.Damage = 80, true
+			setProfile(t, f, healer, "boss", p)
+			if tc.injured {
+				f.Progress.HP[tank] = 2
+			}
+			mana := f.Mana[healer]
+			f.assist(.1, e)
+			if (f.Support[healer].ID == "mend") != tc.cast || (f.Mana[healer] < mana) != tc.cast || (f.Cooldowns["mend"] > 0) != tc.cast {
+				t.Fatalf("unexpected heal decision %+v %v", f.Support[healer], f.decisions)
+			}
+		})
+	}
+}
+
 func TestHybridBloom(t *testing.T) {
 	f, e := supportParty(t, "oren")
 	add := &f.Foes[1]

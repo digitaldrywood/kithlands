@@ -603,6 +603,28 @@ func (f *fieldSession) detectionRange(id, group string, base float64) float64 {
 	return reach
 }
 
+func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase, int) {
+	if resonant {
+		// Keep the full warning window. Close only the gaps between attacks
+		// so Daze cannot suppress every late guardian cast by itself.
+		phase.Interval = min(phase.Interval, f.rules.Resonance.Interval)
+		phase.Frequency = min(phase.Frequency, 2)
+	}
+	if f.Rescue.Reckoning && f.Rescue.Active {
+		haste := f.rescue.Return.Tiers[f.tideIndex(f.Rescue)].Haste
+		phase.Interval /= haste
+		phase.Windup /= haste
+	}
+	bonusPower := 0
+	if f.tempestActive() {
+		rule := f.rules.Tempest
+		phase.Interval /= rule.Haste
+		phase.Frequency = min(phase.Frequency, rule.Frequency)
+		bonusPower = rule.Power
+	}
+	return phase, bonusPower
+}
+
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
 	if strings.HasPrefix(e.ID, "origin_") && f.chapterEncounter(e) {
@@ -700,24 +722,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 	}
 	resonant := f.resonant(e, spec)
-	if resonant {
-		// Keep the full warning window. Close only the gaps between attacks
-		// so Daze cannot suppress every late guardian cast by itself.
-		phase.Interval = min(phase.Interval, f.rules.Resonance.Interval)
-		phase.Frequency = min(phase.Frequency, 2)
-	}
-	if f.Rescue.Reckoning && f.Rescue.Active {
-		haste := f.rescue.Return.Tiers[f.tideIndex(f.Rescue)].Haste
-		phase.Interval /= haste
-		phase.Windup /= haste
-	}
-	bonusPower := 0
-	if f.tempestActive() {
-		rule := f.rules.Tempest
-		phase.Interval /= rule.Haste
-		phase.Frequency = min(phase.Frequency, rule.Frequency)
-		bonusPower = rule.Power
-	}
+	phase, bonusPower := f.attackTiming(phase, resonant)
 	e.Bind = max(0, e.Bind-dt)
 	e.Lockdown = max(0, e.Lockdown-dt)
 	if e.Stun > 0 {

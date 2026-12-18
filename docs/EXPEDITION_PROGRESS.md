@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Saving Bloom for the next hit
+
+When an automatic profile sets a positive healing threshold, Oren checks the enemy’s current attack interval, stun, timer, windup and hit sequence before spending Bloom purely for damage. He saves the cooldown if the next heavy strike is due before it recovers. An injured party can still receive a heal immediately. Long openings and ordinary packs still allow offensive casts. This prediction cannot anticipate a sudden phase transition.
+
+[Four trios that wiped without player specials](proofs/expedition-burn-AHksyc/replays.csv) repeated the journey with seed 7331. [All twelve results](proofs/expedition-bloom-jfBxpy/replays.csv) include four regular victories and four victories while handing off control, with no knockdowns in either group. With player specials withheld, Rook’s two teams recovered from a knockdown and won. Kest’s two teams still wiped. These are fresh campaign runs with the new Quarry Road encounter. In Chrome, [Briar bloom targeted an injured tank](proofs/expedition-bloom-jfBxpy/3.webp) and [the team defeated Vesper](proofs/expedition-bloom-jfBxpy/4.webp). TestBloomBeforeBossCast checks the opening, a pending second hit, two safe openings and an urgent heal.
+
 ## December 18 · The hoist on Quarry Road
 
 Linn warns the party about the cut hoist in The missing shift. The first thieves at Slate Pass still fight normally. At Quarry Road the level-four thief opens with [Drop ore cart](proofs/expedition-hoist-fTC7uY/1.webp). Interrupt, guard everyone inside, or move clear in 2.6 seconds. An unguarded hit triggers [a wider rockslide](proofs/expedition-hoist-fTC7uY/2.webp) on the same patch of ground, with another 1.9 seconds to react. The trap resets on disengage and stays out of the special hunt.

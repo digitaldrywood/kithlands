@@ -16,6 +16,17 @@ func (f *fieldSession) veilDuration(i int) float64 {
 	return f.rules.Traits["barrier"].Aid.Window + f.talent(i, "veil")
 }
 
+func (f *fieldSession) reserveBloom(e *foeState, cooldown float64) bool {
+	spec := f.combatSpec(e.fieldEnemy)
+	if e.Phase < 1 || e.Phase > len(spec.Phases) || e.Remaining > 0 {
+		return false
+	}
+	phase, _ := f.attackTiming(spec.Phases[e.Phase-1], f.resonant(e, spec))
+	ordinary := (1 - e.Hits%phase.Frequency + phase.Frequency) % phase.Frequency
+	impact := max(0, e.Stun) + max(0, e.Timer) + float64(ordinary)*phase.Interval + phase.Windup
+	return impact <= cooldown
+}
+
 func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) string {
 	if s.ID != "mend" || !s.Upgraded || s.Owner != i || !f.signatures() {
 		return ""
@@ -65,6 +76,9 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 				return ""
 			}
 			if f.bloomTarget(i, e) {
+				if p.Heal > 0 && f.reserveBloom(e, s.Cooldown) {
+					return ""
+				}
 				count++
 				elite = elite || f.elite(e)
 			}
