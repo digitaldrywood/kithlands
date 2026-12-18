@@ -302,6 +302,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if f.Progress.HP[f.Leader] == 0 {
 		for i := range f.Progress.Size {
 			if f.Progress.HP[i] > 0 {
+				f.transferCast(i)
 				f.transferLeadership(i)
 				break
 			}

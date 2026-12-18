@@ -226,7 +226,7 @@ func (f *fieldSession) updateProfile(i int, o fieldOrder) {
 	f.dirty = true
 }
 
-func (f *fieldSession) handoff(next int) {
+func (f *fieldSession) transferCast(next int) {
 	// Transfer the paid cast to its owner, freeing the new leader's action
 	// bar. Never spend the cost again or allow a second cast by the same hero.
 	if f.Casting.Remaining > 0 {
@@ -238,6 +238,10 @@ func (f *fieldSession) handoff(next int) {
 			f.CastID, f.CastTarget = "", ""
 		}
 	}
+}
+
+func (f *fieldSession) handoff(next int) {
+	f.transferCast(next)
 	f.transferLeadership(next)
 	if e := f.formationTarget(); e != nil {
 		f.handoffLine = &combatLine{f.Members, f.Formation, e.ID, e.point}

@@ -268,6 +268,70 @@ func TestProfilePolicies(t *testing.T) {
 		t.Fatal("failed to release cooldown on boss")
 	}
 }
+func TestProfileFallenLeaderReload(t *testing.T) {
+	for _, spell := range []string{"mend", "spark"} {
+		f, _ := profileParty(t)
+		f.Progress.HP[striker] -= 10
+		f.cast(spell)
+		cast, mana := f.Casting, f.Mana
+		f.Progress.HP[tank] = 0
+		f = reloadOrders(t, f)
+		if f.Leader != striker || f.Mana != mana || cast.Remaining <= 0 {
+			t.Fatal("invalid takeover", spell, f.Leader, f.Mana)
+		}
+		if spell == "mend" {
+			if f.Casting.Remaining > 0 || f.Support[healer].fieldCast != cast || !f.Support[healer].Manual {
+				t.Fatal("lost companion cast", f.Casting, f.Support)
+			}
+		} else if f.Casting != cast || f.Support[striker].Remaining > 0 {
+			t.Fatal("new leader did not keep the cast", f.Casting, f.Support)
+		}
+	}
+}
+
+func TestProfileFallenLeaderHandoff(t *testing.T) {
+	for _, tc := range []struct {
+		leader, next, caster int
+		spell, follow        string
+	}{
+		{tank, striker, healer, "mend", "spark"},
+		{healer, tank, striker, "spark", "slash"},
+	} {
+		t.Run(tc.spell, func(t *testing.T) {
+			f, e := profileParty(t)
+			f.Leader = tc.leader
+			f.Progress.HP[tc.leader] = 1
+			f.Progress.HP[tc.next] -= 10
+			e.Timer, e.Threat[tc.leader] = 0, 500
+			f.cast(tc.spell)
+			paid, duration, target := f.Mana[tc.caster], f.Casting.Remaining, f.CastTarget
+			if duration <= combatStep || paid >= 100 {
+				t.Fatal("missing opening cast", f.Progress.Message)
+			}
+			f.fight(combatStep)
+			if f.Progress.HP[tc.leader] != 0 || f.Leader != tc.next {
+				t.Fatal("expected takeover", f.Leader, f.Progress.HP)
+			}
+			f.cast(tc.follow)
+			if f.Cooldowns[tc.follow] <= 0 {
+				t.Fatal("survivor could not act", f.Progress.Message)
+			}
+			cast := f.Support[tc.caster]
+			if !cast.Manual || cast.ID != tc.spell || cast.Target != target || cast.Remaining != duration-combatStep {
+				t.Fatal("cast ownership or deadline changed", cast)
+			}
+			hp, foeHP, mana := f.Progress.HP[tc.next], e.HP, f.Mana[tc.caster]
+			f.assist(cast.Remaining, e)
+			if tc.spell == "mend" && f.Progress.HP[tc.next] <= hp || tc.spell == "spark" && e.HP >= foeHP {
+				t.Fatal("original cast failed to land")
+			}
+			if f.Mana[tc.caster] != mana || f.channeling(tc.caster) {
+				t.Fatal("caster charged twice or still occupied")
+			}
+		})
+	}
+}
+
 func TestProfilePaidHandoff(t *testing.T) {
 	f, e := profileParty(t)
 	f.handoff(striker)

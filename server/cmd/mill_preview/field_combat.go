@@ -1029,6 +1029,7 @@ func (f *fieldSession) fight(dt float64) {
 			f.finishCast()
 		}
 	}
+	previousLeader := f.Leader
 	var closest *foeState
 	for i := range f.Foes {
 		f.advanceFoe(i, dt)
@@ -1057,6 +1058,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	f.decisions = [3]string{}
 	f.assist(dt, target)
+	if previousLeader != f.Leader {
+		f.transferCast(f.Leader)
+	}
 	f.Recovery += dt
 	if closest != nil {
 		f.Recovery = 0

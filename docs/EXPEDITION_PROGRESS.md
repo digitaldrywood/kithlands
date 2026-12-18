@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Taking over after a knockdown
+
+A knockdown transfers the paid cast to its caster after companion timers advance, so the deadline only advances once. A surviving caster who takes control keeps their own manual cast. TestProfileFallenLeaderHandoff checks the standard Mend and Spark timers, costs, targets and follow-up actions. TestProfileFallenLeaderReload checks both ownership cases on load.
+
+Matched headless Chrome runs used the same level-five save with a five-second Springwell for visibility. Alden fell and Rook took control. Pressing 3 previously showed [Finish casting first](proofs/expedition-survivor-SUtCXH/before.webp). With the fix [Wildfire and Springwell cast together](proofs/expedition-survivor-SUtCXH/step2.webp). Rook defeated the Mill Bat, and Mira [restored Rook from 39 to 49 HP](proofs/expedition-survivor-SUtCXH/step4.webp). The test save alone changed the duration.
+
 ## December 18 · Clear of the warning ring
 
 A ranged companion whose formation spot is still under attack can walk up to 0.55 m past the warning edge. Damage and impact timing still use the exact spell radius. TestTacticsWarningRim covers a wall, a second attack and a wolf blocking the extra step. TestTacticsEscapePastFlanker now follows both companions through the entire countdown.
