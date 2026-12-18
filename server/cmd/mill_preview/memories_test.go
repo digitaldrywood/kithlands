@@ -451,6 +451,7 @@ func TestMemoryBranches(t *testing.T) {
 
 func TestKeepsakeJournalComparison(t *testing.T) {
 	f := fresh(t)
+	f.awardXP(f.rules.Levels[5])
 	f.unlock("mira")
 	f.Leader = 1
 	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
@@ -479,6 +480,20 @@ func TestKeepsakeJournalComparison(t *testing.T) {
 	}
 	if change := preview(); change != "No stat change" {
 		t.Fatal("identical charm compared against wrong wearer", change)
+	}
+	f.unlock("brin")
+	f.questItem("accepted:"+q.ID, 1)
+	f.swap("brin")
+	paused := f.frame(false).AwayBonds
+	i := slices.IndexFunc(paused, func(row journalEntry) bool { return row.ID == q.ID })
+	if i < 0 || paused[i].Prize == nil || paused[i].Prize.Comparisons[affix] != "No stat change" || paused[i].Prize.Wearer != f.hero(q.Companion).Name {
+		t.Fatal("lost reserve comparison", paused)
+	}
+	f.swap("alden")
+	active := f.frame(false).Quests
+	j := slices.IndexFunc(active, func(row journalEntry) bool { return row.ID == q.ID })
+	if j < 0 || paused[i].Reward == "" || paused[i].Reward != active[j].Reward {
+		t.Fatal("reward changed on rejoining", paused[i])
 	}
 	f.Equipment = f.Equipment[:len(f.Equipment)-1]
 	if change := preview(); change == "" || change == "No stat change" || serial != f.Serial {

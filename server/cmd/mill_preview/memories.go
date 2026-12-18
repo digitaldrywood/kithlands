@@ -225,6 +225,7 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 				row.Description = q.Coda
 			}
 		} else {
+			f.previewJournalReward(&row, q, questRewardXP(f.level(), q.Level, q.XP))
 			row.Label = f.hero(q.Companion).Name
 			row.RoleConflict = f.huntRoleConflict(q)
 			row.Progress = fmt.Sprintf("%d / %d", min(f.progress(q), q.Goal), q.Goal)
@@ -234,7 +235,8 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 			}
 			switch {
 			case f.hostStatus(q) == "ready":
-				row.Objective = "Return to " + f.place(q.NPC).Name
+				row.TurnIn = f.place(q.NPC).Name
+				row.Objective = "Return to " + row.TurnIn
 				if q.Item != "" {
 					row.Description = f.handoffSummary(q) + "\n" + row.Description
 				}

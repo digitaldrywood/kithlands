@@ -377,6 +377,10 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if paused_bond(e):
 		lines.append("[color=#f3ce87]%s[/color]" % e.objective)
 		_resume_bond(book, e, lines)
+		if e.get("reward"):
+			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+		if e.get("prize"):
+			lines.append(book._quest_prize(e.prize))
 		lines.append(e.description)
 		_connections(book, e, lines)
 		return
@@ -830,7 +834,7 @@ static func caption(e: Dictionary) -> String:
 	if e.get("return_home"):
 		return e.region
 	if paused_bond(e):
-		return "Paused   ·   " + e.label
+		return ("Turn in with " if e.get("turn_in") else "Paused   ·   ") + e.label
 	if e.done:
 		return "Complete"
 	var label: String = e.get("label", "")
@@ -898,7 +902,7 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 	if e.get("help") or e.get("prologue") or e.get("expedition") or e.has("trail") or e.get("done"):
 		return caption_text
 	if paused_bond(e):
-		return "Paused    ·    " + str(e.progress)
+		return "Paused    ·    Turn in with " + e.label if e.get("turn_in") else "Paused    ·    " + str(e.progress)
 	var state := "Offer" if e.get("offer") else "In progress"
 	if e.get("return_home"):
 		state = "Return to turn in" if e.ready else "Away"

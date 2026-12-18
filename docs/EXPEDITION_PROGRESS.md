@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Rewards while a companion waits
+
+A [paused finale](proofs/expedition-resume-1mCVYL/step1.webp) showed the required companion, Tess, XP, gold, Dewheart and the Supper Token. Replacing Brin with Rowan [kept the reward and both objectives](proofs/expedition-resume-1mCVYL/step2.webp) and [tracked the return](proofs/expedition-resume-1mCVYL/step3.webp) without moving the party. Inspected in headless Chromium on a disposable save. TestKeepsakeJournalComparison checked the equipped companion’s comparison and gear serial across swaps. TestMemoryReserveHistory checked reload, manual resumption and progress. TestMemoryTrainingPreview, TestMemoryResume, TestEveryJournalLevel, TestRejoinSplitHunt and field_journal_test passed. Native and tablet layouts remain unchecked.
+
 ## December 18 · A companion’s next quest
 
 At camp the roster now shows a reserve companion’s next quest, level and speaker before changing the party. In Chromium, [Brin’s review](proofs/expedition-bond-IMLMw0/step2.webp) offered Replace Alden above replay in priority. One click [put Brin in command](proofs/expedition-bond-IMLMw0/step3.webp) alongside Rook and Mira and left Names under stone unaccepted. R [showed Alden ready](proofs/expedition-bond-IMLMw0/step4.webp) for the reverse swap. TestReserveBondOffer, TestRecruitCampReview, TestReserveSwapPreview, TestReserveHomecomingTraining and field_journal_test passed. The earlier full run passed before these changes. Stopped the subsequent run with the obsolete test fixture and started a fresh run. Native and tablet layouts remain unchecked.

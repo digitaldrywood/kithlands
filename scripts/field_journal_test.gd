@@ -636,6 +636,14 @@ func _initialize() -> void:
 	assert(bond_book.alternate == "resume-bond:bond_alden_2:brin" and bond_book.action == "bond_hero:alden")
 	assert("Alden will take the lead." in lines_bond)
 	assert("\n".join(lines_bond).contains("pauses Names under stone"))
+	bond.turn_in = "Elin"
+	bond.reward = "24 XP · 12 gold"
+	bond.prize = {"name": "Anchor chain"}
+	lines_bond.clear()
+	Journal.describe(bond_book, bond, lines_bond)
+	assert(Journal.caption(bond) == "Turn in with Alden")
+	assert(Journal.heading(bond_book, bond, "").contains("Paused"))
+	assert("\n".join(lines_bond).contains(bond.reward) and "Anchor chain" in lines_bond)
 	bond_book.state.quests[0].offer = true
 	lines_bond.clear()
 	Journal.describe(bond_book, bond, lines_bond)

@@ -1217,6 +1217,31 @@ func (row *journalEntry) linkHunt(other journalEntry, host string) {
 	row.SharedHunts = append(row.SharedHunts, fieldOption{ID: other.ID, Label: label})
 }
 
+func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, companyXP int) {
+	row.Reward = fmt.Sprintf("%d XP · %d gold", companyXP, q.Gold)
+	if q.Benefit != "" {
+		row.Reward += " · " + q.Benefit
+	}
+	if q.Companion != "" {
+		row.Reward += " · " + f.material(f.memoryGift(q.Companion)).Name
+		if bonus := f.previewMemoryBonus(q, companyXP); bonus > 0 {
+			row.Reward += fmt.Sprintf(" · +%d mastery", bonus)
+		}
+	}
+	if q.Quality > 0 {
+		row.Reward += " · " + f.questGearLabel(q.ID, q.Quality)
+		f.previewQuestGear(row, q.Quality)
+		if q.Keepsake != nil && row.Prize != nil {
+			row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
+			row.Prize.Affixes = q.Keepsake.Affixes
+			row.Prize.Comparisons = make(map[string]string, len(q.Keepsake.Affixes))
+			for _, choice := range f.keepsakeChoices(q) {
+				row.Prize.Comparisons[choice.ID] = choice.Comparison
+			}
+		}
+	}
+}
+
 func (f *fieldSession) questRows(frame *fieldFrame) {
 	type hunt struct {
 		index int
@@ -1243,34 +1268,14 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		q = f.questDirections(q)
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
-		companyXP := f.questXP(q.Level, q.XP)
-		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", companyXP, q.Gold)}
-		if q.Benefit != "" {
-			row.Reward += " · " + q.Benefit
-		}
+		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID)}
+		row.Companion = q.Companion
+		f.previewJournalReward(&row, q, f.questXP(q.Level, q.XP))
 		if q.Companion != "" {
-			name := f.hero(q.Companion).Name
-			row.Companion = q.Companion
-			row.Reward += " · " + f.material(f.memoryGift(q.Companion)).Name
-			if bonus := f.previewMemoryBonus(q, companyXP); bonus > 0 {
-				row.Reward += fmt.Sprintf(" · +%d mastery", bonus)
-			}
-			row.Description = name + " • " + row.Description
+			row.Description = f.hero(q.Companion).Name + " • " + row.Description
 		}
 		if row.Done && q.Coda != "" && len(q.Seals) == 0 {
 			row.Description = q.Coda
-		}
-		if q.Quality > 0 {
-			row.Reward += " · " + f.questGearLabel(q.ID, q.Quality)
-			f.previewQuestGear(&row, q.Quality)
-			if q.Keepsake != nil && row.Prize != nil {
-				row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
-				row.Prize.Affixes = q.Keepsake.Affixes
-				row.Prize.Comparisons = make(map[string]string, len(q.Keepsake.Affixes))
-				for _, choice := range f.keepsakeChoices(q) {
-					row.Prize.Comparisons[choice.ID] = choice.Comparison
-				}
-			}
 		}
 		dest := f.place(q.To)
 		row.Region = f.almanac.Places["vale"].Name
