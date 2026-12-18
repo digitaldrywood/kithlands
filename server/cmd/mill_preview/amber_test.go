@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -18,6 +19,11 @@ func TestCourtCarvings(t *testing.T) {
 	f.questSite(f.place("ash_key"))
 	if !strings.Contains(f.Progress.Message, f.court.Carvings["ash_key"].Line) {
 		t.Fatal("last turn hid the carving", f.Progress.Message)
+	}
+	if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+		return row.ID == "orchard" && row.Ready && strings.Contains(row.Description, f.court.Carvings["ash_key"].Line) && strings.Contains(row.Description, "Optional")
+	}) {
+		t.Fatal("lost the carving before turn-in")
 	}
 	if f.lights() != 7 || f.Marks["carving:ash_key"] != 1 || f.Marks["carving:yew_key"] != 0 {
 		t.Fatal("lighting all trees must only reveal the one visited")

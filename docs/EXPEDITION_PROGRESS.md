@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Tor and the Yew
+
+Players who open the arch before accepting A hive without bees bring three samples to Tor. In an isolated Chrome save, [Tor identifies the Yew](proofs/expedition-sap-P5qn7T/3.webp), [a thorn and ribbon connect the bees to the hound](proofs/expedition-sap-P5qn7T/4.webp), and [A collar of thorns still requires acceptance](proofs/expedition-sap-P5qn7T/5.webp). The journal keeps discovered carvings alongside the return note. TestRevisitSolvedSites covers out-of-order sampling, reload, payment and the saved ending. TestCourtJournalRoute covers all seven unsolved states. The campaign and pilgrimage drivers now follow journal directions instead of trying switch combinations. TestFieldCampaign completed 202 encounters on seed 2048. The browser fixture starts at turn-in and does not cover travel.
+
 ## December 18 · Companion target markers
 
 In the Copper Loom, F3 transfers control to Mira. [Alden’s portrait points to the bat](proofs/expedition-intercept-SW932l/2.webp) while the player’s target remains the thief. [After contact](proofs/expedition-intercept-SW932l/3.webp) both enemies target Alden and the extra marker clears. Headless Chrome used an isolated encounter save. Ran `GOMAXPROCS=1 nice -n 19 go test -p 1 . -run '^Test(ProtectParty|Profile|CompanionOrders|OrdersReload|FirstCompanionOrders|GuardianProfile|Tactics|RangedDefense|DefensiveThreat|PursuitHandoff)' -count=1` in server/cmd/mill_preview and Godot headless `field_reticle_test.gd`, `field_resume_test.gd`, `field_support_test.gd` and Web export. The support test includes a change of focus before a melee hit.

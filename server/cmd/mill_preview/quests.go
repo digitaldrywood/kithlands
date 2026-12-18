@@ -19,6 +19,7 @@ type questWitness struct {
 type questRevisit struct {
 	Sites                        []string
 	Verb, Description, Objective string
+	ReadyLine, Coda, ReturnNote  string
 }
 
 type questSource struct {
@@ -206,6 +207,9 @@ func (f *fieldSession) initQuests(dir string) error {
 		if r := q.Revisit; r != nil {
 			if len(sites) > 0 || len(r.Sites) < 2 || r.Verb == "" || r.Description == "" || r.Objective == "" {
 				return fmt.Errorf("invalid revisit %q", q.ID)
+			}
+			if (r.ReadyLine != "" || r.Coda != "" || r.ReturnNote != "") && (r.ReadyLine == "" || r.Coda == "" || r.ReturnNote == "") {
+				return fmt.Errorf("incomplete revisit outcome %q", q.ID)
 			}
 			sites = r.Sites
 			for _, id := range sites {
@@ -816,6 +820,9 @@ func (f *fieldSession) sealStory(q questDef) questDef {
 }
 
 func (f *fieldSession) questNarrative(q questDef) questDef {
+	if r := q.Revisit; f.revisiting(q) && r.ReturnNote != "" {
+		q.ReadyLine, q.Coda, q.ReturnNote = r.ReadyLine, r.Coda, r.ReturnNote
+	}
 	if q.ID == "bells" {
 		for _, w := range f.reprise.Routes {
 			if f.Marks["signal:"+w.Bell] > 0 {
@@ -1215,6 +1222,12 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		case "amber_gate":
 			row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
 		}
+		if !row.Done && row.Ready && q.ReturnNote != "" && (q.Evidence == nil || f.Marks["picked:"+q.ID+":"+evidenceSource] == 0) {
+			row.Description = q.ReturnNote
+			if q.Evidence != nil {
+				row.Description += "\n" + f.evidenceHint(q)
+			}
+		}
 		if q.Event == "amber:opened" && (row.Done || f.Marks["accepted:"+q.ID] > 0) {
 			row.Description += f.carvingNotes()
 		}
@@ -1241,12 +1254,6 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		if (f.needsPreparation(q) || f.needsInvestigation(q)) && n == q.Goal {
 			row.Progress = "0 / 1"
-		}
-		if row.Ready && q.ReturnNote != "" && (q.Evidence == nil || f.Marks["picked:"+q.ID+":"+evidenceSource] == 0) {
-			row.Description = q.ReturnNote
-			if q.Evidence != nil {
-				row.Description += "\n" + f.evidenceHint(q)
-			}
 		}
 		if row.Ready {
 			row.TurnIn = npc.Name

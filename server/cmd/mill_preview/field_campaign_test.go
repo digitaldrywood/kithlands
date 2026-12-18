@@ -707,6 +707,34 @@ func (c *campaign) followPatrol(q questDef) {
 	c.fail("incomplete patrol " + q.ID)
 }
 
+func (c *campaign) followOrchard() {
+	c.t.Helper()
+	turned := map[string]bool{}
+	for {
+		i := slices.IndexFunc(c.v.Quests, func(q journalEntry) bool { return q.ID == "orchard" })
+		if i < 0 {
+			c.fail("missing Amber Court journal entry")
+		}
+		row := c.v.Quests[i]
+		id, ok := strings.CutPrefix(row.Action, "use:")
+		if !ok || row.Label == "" {
+			c.fail("missing orchard directions: " + row.Action)
+		}
+		if row.Ready {
+			if id != "amber_exit" {
+				c.fail("wrong orchard return route: " + id)
+			}
+			c.visit(id)
+			return
+		}
+		if c.f.place(id).Kind != "dial" || turned[id] {
+			c.fail("invalid orchard turn: " + id)
+		}
+		turned[id] = true
+		c.visit(id)
+	}
+}
+
 func (c *campaign) report(label string) {
 	c.t.Helper()
 	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
@@ -861,15 +889,7 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.visit("hermit")
 	c.claim("cache")
 	c.visit("amber_gate")
-	// Three toggles, all eight states in Gray-code order.
-	for i := 1; i <= 7 && f.lights() != 7; i++ {
-		j := 0
-		for n := i; n%2 == 0; n /= 2 {
-			j++
-		}
-		c.visit(f.court.Wings[j].Site.ID)
-	}
-	c.visit("amber_exit")
+	c.followOrchard()
 	c.claim("orchard")
 	c.acceptQuest("vesper")
 	c.visit("amber_gate")

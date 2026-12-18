@@ -282,6 +282,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Keep healers and ranged attackers in range when dodging and restore formation after impact](EXPEDITION_PROGRESS.md#december-18--ranged-companions-under-fire)
 - [x] [Give automatic tanks a healer-first target priority and let players pin or edit it](EXPEDITION_PROGRESS.md#december-18--protect-party)
 - [x] [Show separate companion targets and keep melee attacks facing the recipient through contact](EXPEDITION_PROGRESS.md#december-18--companion-target-markers)
+- [x] [Keep carving clues through turn-in and give the early Amber Court route a distinct discovery](EXPEDITION_PROGRESS.md#december-18--tor-and-the-yew)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

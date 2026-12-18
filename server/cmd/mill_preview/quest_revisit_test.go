@@ -147,6 +147,21 @@ func TestRevisitSolvedSites(t *testing.T) {
 				t.Fatal("bad return", row)
 			}
 			f.warp(f.place(tc.host).point)
+			if tc.id == "orchard" {
+				if !strings.Contains(task().Description, "sap") {
+					t.Fatal("missing sample findings", task())
+				}
+				card := pulse(f, fieldCommand{Action: "talk:orchard"}).Council
+				if card == nil || !strings.Contains(card.Clue, "Yew") {
+					t.Fatal("Tor did not identify the tree", card)
+				}
+				paid := pulse(f, fieldCommand{Action: "reply:complete:orchard"}).Council
+				f = reloadOrders(t, f)
+				if paid == nil || !task().Done || !strings.Contains(paid.Clue, "ribbon") || !strings.Contains(task().Description, paid.Clue) || f.questAction("quest:orchard") {
+					t.Fatal("missing orchard resolution or duplicate reward", paid, task())
+				}
+				return
+			}
 			if !f.questAction("quest:"+tc.id) || f.questAction("quest:"+tc.id) {
 				t.Fatal("expected one reward")
 			}

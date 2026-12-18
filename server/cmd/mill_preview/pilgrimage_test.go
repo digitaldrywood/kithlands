@@ -604,14 +604,8 @@ func (p *pilgrimage) reachCourt() {
 		p.fail("queen survived")
 	}
 	p.route("vault_return", "hermit", "quest:cache", "amber_gate")
-	for i := 1; i <= 7 && p.f.lights() != 7; i++ {
-		j := 0
-		for n := i; n%2 == 0; n /= 2 {
-			j++
-		}
-		p.visit(p.f.court.Wings[j].Site.ID)
-	}
-	p.route("amber_exit", "hermit", "quest:orchard")
+	p.followOrchard()
+	p.route("hermit", "quest:orchard")
 	p.acceptQuest("vesper")
 	if p.vesperRetry {
 		p.route("camp", "difficulty:tempest")
