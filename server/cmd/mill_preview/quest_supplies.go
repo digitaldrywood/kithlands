@@ -12,27 +12,39 @@ func (f *fieldSession) canRecoverSupply(q questDef) bool {
 	return !f.hasProfession(f.economy.Nodes[q.To].Profession) || q.Companion != "" && f.Refill[q.To] > f.Elapsed
 }
 
+func (f *fieldSession) nextSupplyPatrol(q questDef) *foeState {
+	var next *foeState
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if !slices.Contains(q.Salvage, e.ID) {
+			continue
+		}
+		if e.HP > 0 {
+			return nil
+		}
+		if e.Respawn > 0 && (next == nil || e.Respawn < next.Respawn) {
+			next = e
+		}
+	}
+	return next
+}
+
+func (f *fieldSession) resumeSupplyHunt(q questDef) {
+	if q.Companion == "" || len(q.Salvage) == 0 || !f.memoryActive(q) || f.deliveryCount(q) >= q.Goal || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.salvageLoot(q) != nil {
+		return
+	}
+	if next := f.nextSupplyPatrol(q); next != nil {
+		next.Respawn = min(next.Respawn, f.rules.PatrolRelief)
+	}
+}
+
 func (f *fieldSession) recoveryDirections(q questDef) questDef {
 	if !f.canRecoverSupply(q) {
 		return q
 	}
 	area := f.place(q.SearchArea)
 	if f.hostStatus(q) == "active" && area.dist(f.anchor()) <= 12 {
-		var next *foeState
-		for i := range f.Foes {
-			e := &f.Foes[i]
-			if !slices.Contains(q.Salvage, e.ID) {
-				continue
-			}
-			if e.HP > 0 {
-				next = nil
-				break
-			}
-			if e.Respawn > 0 && (next == nil || e.Respawn < next.Respawn) {
-				next = e
-			}
-		}
-		if next != nil {
+		if next := f.nextSupplyPatrol(q); next != nil {
 			if f.hasProfession(f.economy.Nodes[q.To].Profession) && f.Refill[q.To]-f.Elapsed <= next.Respawn {
 				return q
 			}

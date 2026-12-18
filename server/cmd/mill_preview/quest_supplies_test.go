@@ -69,6 +69,93 @@ func TestLegacyNettlePatrolReturn(t *testing.T) {
 	t.Fatal("missing legacy quest")
 }
 
+func TestSupplyHuntReturns(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	id := memoryID("alden", 0)
+	index := slices.IndexFunc(f.Foes[:], func(e foeState) bool { return e.ID == "barley" })
+	if index < 0 {
+		t.Fatal("missing barley patrol")
+	}
+	e := &f.Foes[index]
+	normal := f.rules.Foes[e.Kind].Respawn
+	f.hit(e, 0, e.HP+100, "attack")
+	f.warp(f.place("farmer").point)
+	if e.Respawn != normal || !f.questAction("quest:accept:"+id) || e.Respawn != f.rules.PatrolRelief {
+		t.Fatalf("pre-cleared patrol after acceptance: %v", e.Respawn)
+	}
+	book := f.openBook()
+	q := book[len(book)-1]
+	f.AutoLoot = false
+	for i := 1; i <= q.Goal; i++ {
+		f.advanceFoe(index, f.rules.PatrolRelief)
+		f.advanceFoe(index, 0.1)
+		f.warp(e.point)
+		if f.foe(e.ID) == nil {
+			t.Fatal("supply patrol did not return")
+		}
+		f.hit(e, 0, e.HP+100, "attack")
+		pile := e.LootID
+		f.takeLoot(pile + ":gold")
+		if e.Respawn != normal || f.progress(q) != i-1 || f.questDirections(q).pickup == nil {
+			t.Fatal("gold alone advanced the hunt")
+		}
+		f.takeLoot(pile + ":" + q.Item)
+		if f.progress(q) != i || f.count(q.Item) != 0 {
+			t.Fatal("pickup did not advance the reserved delivery")
+		}
+		if i < q.Goal && e.Respawn != f.rules.PatrolRelief {
+			t.Fatalf("waiting %v after pickup %d", e.Respawn, i)
+		}
+	}
+	if e.Respawn != normal || !f.needsInvestigation(q) {
+		t.Fatal("last pickup failed to restore the normal patrol and lead to the well")
+	}
+	investigateMemory(t, f, q)
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:"+id) || !f.done(id) {
+		t.Fatal("could not turn in recovered sage")
+	}
+}
+
+func TestSupplyHuntAlternatives(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Lineup[0] = "mira"
+	f.Chapters = map[string]int{"mira": len(f.story("mira").Steps)}
+	id := memoryID("mira", 1)
+	f.questItem("pledge:mira:1", 1)
+	f.questItem("accepted:"+id, 1)
+	book := f.openBook()
+	q := book[len(book)-1]
+	if q.ID != id || len(q.Salvage) != 2 {
+		t.Fatal("missing fern hunt")
+	}
+	a, b := f.foe(q.Salvage[0]), f.foe(q.Salvage[1])
+	a.HP, a.Respawn = 0, 40
+	f.resumeSupplyHunt(q)
+	if a.Respawn != 40 {
+		t.Fatal("shortened timer despite living alternative")
+	}
+	b.HP, b.Respawn = 0, 35
+	f.resumeSupplyHunt(q)
+	if a.Respawn != 40 || b.Respawn != f.rules.PatrolRelief {
+		t.Fatal("expected only the earliest patrol to return")
+	}
+	b.Respawn = 1
+	f.resumeSupplyHunt(q)
+	if b.Respawn != 1 {
+		t.Fatal("postponed an imminent return")
+	}
+	f.Studies["mira"] = heroStudy{Primaries: []string{f.economy.Nodes[q.To].Profession}}
+	b.Respawn = 35
+	f.resumeSupplyHunt(q)
+	if b.Respawn != 35 {
+		t.Fatal("shortened timer with a trained gathering route")
+	}
+}
+
 func TestGathererRecovery(t *testing.T) {
 	f := fresh(t)
 	f.Chapters = map[string]int{"mira": len(f.story("mira").Steps)}

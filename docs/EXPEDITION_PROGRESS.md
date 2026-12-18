@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Hunting for supplies
+
+Alden can recover wild sage without learning Herbalism. At Barley ford the [fallen jelly](proofs/expedition-foraging-77jLe1uu/step1.webp) holds the first sprig until the player collects it. Pressing Y with Auto Loot on produced [one receipt and a seven-second countdown](proofs/expedition-foraging-77jLe1uu/step3.webp). The tracker reached [one second](proofs/expedition-foraging-77jLe1uu/step7.webp) with the party still at the ford. Inspected at 1087×843 in headless Chrome with an isolated save.
+
+If all eligible enemies are dead, accepting a companion supply quest or collecting a reserved drop caps the earliest return at the existing nine-second patrol interval. Two ordinary 42-second waits between three jellies now total at most 18 seconds after prompt collection. The final pickup, trained gathering routes, unclaimed supplies and live alternatives leave normal timers alone.
+
+TestSupplyHuntReturns covers early kills, gold-only looting, three separate pickups, the well inspection and return to Tess. TestSupplyHuntAlternatives covers two patrols and a trained gatherer. Both passed alongside TestCompanionSupplyJournal, TestGathererRecovery, TestPatrolRelief, TestMemoryDeliverySalvage, TestPinnedSupply and make balance-sim.
+
 ## December 17 · When the purse runs short
 
 At Bram’s counter, Alden has one of three sage and no gold. The [field tracker](proofs/expedition-sage-AHbc2qRm/step1.webp) and [pinned journal](proofs/expedition-sage-AHbc2qRm/step3.webp) both direct him to Moss Jellies at Barley ford. The merchant remains available. For companion supplies with a hunting alternative, the shop takes priority nearby only when the player can afford the remaining quantity. Existing drops still take precedence.

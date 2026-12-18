@@ -800,6 +800,7 @@ func (f *fieldSession) progress(q questDef) int {
 }
 
 func (f *fieldSession) startHunt(q questDef) {
+	f.resumeSupplyHunt(q)
 	kind, hunt := strings.CutPrefix(q.Event, "kill:")
 	if len(q.Patrols) > 0 {
 		for i := range f.Foes {
