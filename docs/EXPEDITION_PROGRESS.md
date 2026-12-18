@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Returning to Silver Saddle
+
+A companion returning from reserve gets the existing nine-second patrol cap when the hunt is active, all sources are down and there is no loot or trained gathering route. TestSupplyHuntRejoin reproduced the full 40-second wait before the fix and now checks both partial and complete supplies. Supply, memory, patrol and roster tests passed. In an isolated headless browser, [Brin resumed Names under stone with two of three ore](proofs/expedition-silver-8YiURP/3.webp) and Rowan resumed Water on credit. The saved Moss Jelly timer fell from 60 to 6.78 seconds over 6.75 seconds of simulation.
+
 ## December 18 · Returning to a companion quest
 
 The [roster](proofs/expedition-bonds-3kYFos/FmKeF3-1.webp) warns when a replacement pauses an accepted quest. On a prepared save in headless Chrome, [the journal](proofs/expedition-bonds-3kYFos/FmKeF3-2.webp) let Brin take the lead, [kept the silver count](proofs/expedition-bonds-3kYFos/5Vrek2-3.webp), [explained the reverse swap](proofs/expedition-bonds-3kYFos/3kYFos-4.webp) and [restored the water investigation](proofs/expedition-bonds-3kYFos/3kYFos-5.webp). Swapping from the paused entry tracks the selected chapter. The server rejects completed chapters and stale replacements. The hunt test also reloaded the save and earned another kill.

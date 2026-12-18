@@ -119,6 +119,33 @@ func TestSupplyHuntReturns(t *testing.T) {
 	}
 }
 
+func TestSupplyHuntRejoin(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.unlock("brin")
+	f.Chapters = map[string]int{"brin": len(f.story("brin").Steps)}
+	id := memoryID("brin", 0)
+	f.questItem("accepted:"+id, 1)
+	f.give("silver", 2)
+	f.warp(f.rules.Spawn)
+	e := f.foe("saddle")
+	e.HP, e.Respawn = 0, 40
+	f.resumeBond(id + ":alden")
+	if f.Pinned != id || f.Lineup[0] != "brin" || f.count("silver") != 2 {
+		t.Fatal("could not resume the unfinished silver hunt", f.Pinned, f.Lineup)
+	}
+	if e.Respawn != f.rules.PatrolRelief {
+		t.Fatal("rejoined hunt left the only silver patrol on its full timer", e.Respawn)
+	}
+	f.swap("alden")
+	f.give("silver", 1)
+	e.Respawn = 40
+	f.swap("brin")
+	if f.Lineup[0] != "brin" || e.Respawn != 40 {
+		t.Fatal("returning with enough ore should leave the patrol alone")
+	}
+}
+
 func TestSupplyHuntAlternatives(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()

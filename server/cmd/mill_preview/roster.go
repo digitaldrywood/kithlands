@@ -342,6 +342,11 @@ func (f *fieldSession) joinHero(slot int) {
 	f.Attack[slot] = 0
 	f.decisions[slot] = ""
 	id := f.Lineup[slot]
+	for _, q := range f.memories {
+		if q.Companion == id {
+			f.resumeSupplyHunt(q)
+		}
+	}
 	maxHP := f.member(f.Progress, slot).MaxHP
 	f.Progress.HP[slot], f.Mana[slot] = maxHP, 100
 	if v, ok := f.ReserveVitals[id]; ok {
