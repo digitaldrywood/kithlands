@@ -1,10 +1,16 @@
 # Expedition production ledger
 
+## December 18 · Guide workbenches
+
+Click or tap the supplies at a nearby guide bench to restart a missed run. F still works. Guides step aside, even when a save places them inside the bench. See [Alden at the sacks](proofs/expedition-stations-JopMnM6y/grain1.webp), [the retry message above the action bar](proofs/expedition-stations-JopMnM6y/grain4.webp) and Kest’s kite in [landscape](proofs/expedition-stations-JopMnM6y/kite1.webp) and [portrait](proofs/expedition-stations-JopMnM6y/kite2.webp).
+
+Headless Chrome ran 18 saved pickups across nine homelands. The initial [mouse pairs](proofs/expedition-stations-JopMnM6y/mouse.webp) show before and after. The [touch pairs](proofs/expedition-stations-JopMnM6y/touch.webp) show landscape and portrait before tapping in landscape. These grids predate the guide sidestep. Keeper Rua intercepted a tap on [Sol’s wick](proofs/expedition-stations-JopMnM6y/wick1.webp). After prioritizing the available bench, the same tap [started the crossing](proofs/expedition-stations-JopMnM6y/wick3.webp). The kite rerun passed after an earlier connection reset. Headless Godot picking and journal checks and the Go guide and fellowship tests passed. Physical tablet and native movement checks remain open.
+
 ## December 17 · Grain or Iron
 
 Bren’s guide quest now uses the name Grain or Iron to distinguish it from Kit’s bread deliveries. Old receipts still match The Last Dry Boat. Each timed run has a preparation station, advance warning and a specific way to restart without repeating earlier work. In headless Chrome, [the sacks on the bench](proofs/expedition-deadline-XWD2Z1KL/run1.webp) marked the sewing task. [The journal](proofs/expedition-deadline-XWD2Z1KL/run2.webp) named the drying loft before [the countdown](proofs/expedition-deadline-XWD2Z1KL/run4.webp). [Missing the deadline](proofs/expedition-deadline-XWD2Z1KL/run6.webp) sent Alden back for dry sacks. [Interacting at the bench](proofs/expedition-deadline-XWD2Z1KL/run7.webp) [restarted the run at 2/5](proofs/expedition-deadline-XWD2Z1KL/run8.webp).
 
-TestGuideDeadlines and TestFellowshipRoutes cover both paths in nine homelands. TestGuideLegacyReceipt verifies the previous title. Headless Godot built every station mesh. The journal test, make validate-data and make balance-sim passed. Only the grain workstation has visual verification so far. The long failure message briefly covers the guide banner.
+TestGuideDeadlines and TestFellowshipRoutes cover both paths in nine homelands. TestGuideLegacyReceipt verifies the previous title. Headless Godot built every station mesh. The journal test, make validate-data and make balance-sim passed. See [guide workbenches](#december-18--guide-workbenches) for the remaining stations and the banner fix.
 
 ## December 17 · Pausing an escort
 

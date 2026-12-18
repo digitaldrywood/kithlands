@@ -284,7 +284,8 @@ static func draw_notice(hud) -> void:
 		if _show_credit(hud):
 			cast_space += 30
 		rect.position.y = hud.target.get_rect().end.y + cast_space + 9
-		if hud.objective_pointer.has_area() and rect.grow(4.).intersects(hud.objective_pointer):
+		var guiding: bool = hud.info.get("fellow", {}).get("active", false) and not hud.info.combat and not hud.info.get("hide_objective")
+		if guiding or (hud.objective_pointer.has_area() and rect.grow(4.).intersects(hud.objective_pointer)):
 			rect.position.y = bottom - extent.y
 	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))

@@ -65,10 +65,16 @@ func refresh(data: Dictionary, indoors: bool) -> void:
 	var size := get_viewport().get_visible_rect().size
 	var active: bool = _guide.get("ready", false)
 	var tone := Color("8bffc9") if active else Color("ffe5a0")
-	_label.position = Vector2(size.x * .257, size.y * .091)
-	_label.size = Vector2(size.x * .486, 34.)
+	var portrait := size.y > size.x * 1.25
+	var zoom := minf(1.86, size.x / 672.) if portrait else 1.
+	var width := 344. if portrait else minf(size.x * .486, maxf(240., size.x - 610.))
+	var left := size.x / zoom - width - 18. if portrait else (size.x - width) * .5
+	var top := 218. if portrait else maxf(103. if data.get("target") else 65., size.y * .091)
+	_label.scale = Vector2.ONE * zoom
+	_label.position = (Vector2(left, top) * zoom).round()
+	_label.size = Vector2(width, 34.)
 	_label.add_theme_color_override("font_color", tone)
-	_label.add_theme_font_size_override("font_size", clampi(int(size.x * .013), 13, 18))
+	_label.add_theme_font_size_override("font_size", 16 if portrait else clampi(int(size.x * .013), 13, 18))
 	_label.text = _guide.name + "  ·  " + _guide.cue
 	_mat.albedo_color = tone
 	_ring.scale = Vector3.ONE * (1.26 if active else 1.)
@@ -131,6 +137,16 @@ static func follow_link(meta: Variant, bag) -> void:
 		return
 	bag.ordered.emit(action)
 	bag.handle_escape()
+
+
+func pick_station(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> String:
+	var id: String = _guide.get("pickup", "")
+	if not available or id not in available or not _bench.is_visible_in_tree():
+		return ""
+	if camera.global_position.distance_to(_bench.global_position) >= _bench.visibility_range_end:
+		return ""
+	var bounds := _bench.global_transform * _bench.get_aabb()
+	return id if preload("res://field_pick.gd").story_object(camera, mouse, bounds, touch) else ""
 
 
 func _station(indoors: bool) -> void:

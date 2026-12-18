@@ -727,6 +727,9 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	if pile != "":
 		return {"pile": pile}
 	if not state.combat:
+		var pickup: String = region.residents.fellow.pick_station(camera, mouse, state.available, hud.touch)
+		if pickup:
+			return {"order": "use:" + pickup}
 		var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
 		if not host and wilderness.visible:
 			host = Pick.host(camera, wilderness.residents.locals, mouse, hud.touch)

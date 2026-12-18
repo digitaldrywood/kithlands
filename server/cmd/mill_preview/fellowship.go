@@ -401,44 +401,43 @@ func (f *fieldSession) startLeg(r *fellowshipRun, s fellowStop) {
 	r.Seconds = math.Ceil(r.Seconds*1.23) + 7
 }
 
-func guideClearance(from, to, player point) float64 {
+func guideClearance(from, to, obstacle point) float64 {
 	ray := to.sub(from)
 	if length := along(ray, ray); length > 0 {
-		t := max(0., min(1., along(ray, player.sub(from))/length))
-		return player.dist(from.add(ray.mul(t)))
+		t := max(0., min(1., along(ray, obstacle.sub(from))/length))
+		return obstacle.dist(from.add(ray.mul(t)))
 	}
-	return player.dist(from)
+	return obstacle.dist(from)
 }
 
-func (f *fieldSession) guideReturnStep(from, home point, step float64) point {
+func (f *fieldSession) guideStepAround(from, destination, obstacle point, step float64) point {
 	const clearance = 1.1
-	player := f.anchor()
-	distance := from.dist(player)
+	distance := from.dist(obstacle)
 	if distance > 3.5+step {
-		return f.mesh.approach(from, home, step)
+		return f.mesh.approach(from, destination, step)
 	}
-	if guideClearance(from, home, player) >= clearance || !f.mesh.clear(from, home) {
-		next := f.mesh.approach(from, home, step)
-		if guideClearance(from, next, player) >= min(distance, clearance) {
+	if guideClearance(from, destination, obstacle) >= clearance || !f.mesh.clear(from, destination) {
+		next := f.mesh.approach(from, destination, step)
+		if guideClearance(from, next, obstacle) >= min(distance, clearance) {
 			return next
 		}
 	}
-	if player.dist(home) < clearance && f.mesh.clear(from, home) {
+	if obstacle.dist(destination) < clearance && f.mesh.clear(from, destination) {
 		if distance <= 1.2 {
 			return from
 		}
-		return from.toward(home, min(step, distance-1.2))
+		return from.toward(destination, min(step, distance-1.2))
 	}
 	best := from
 	cost := math.Inf(1)
-	axis := math.Atan2(home.Z-player.Z, home.X-player.X)
+	axis := math.Atan2(destination.Z-obstacle.Z, destination.X-obstacle.X)
 	for _, side := range []float64{-1, 1} {
-		previous, length := home, 0.
+		previous, length := destination, 0.
 		for i := 0; i <= 8; i++ {
 			sin, cos := math.Sincos(axis + side*float64(i)*math.Pi/8)
-			via := player.add(point{cos, sin}.mul(1.3))
-			if guideClearance(via, home, player) >= clearance && f.mesh.clear(via, home) {
-				length = via.dist(home)
+			via := obstacle.add(point{cos, sin}.mul(1.3))
+			if guideClearance(via, destination, obstacle) >= clearance && f.mesh.clear(via, destination) {
+				length = via.dist(destination)
 			} else if f.mesh.clear(previous, via) {
 				length += previous.dist(via)
 			} else {
@@ -446,13 +445,55 @@ func (f *fieldSession) guideReturnStep(from, home point, step float64) point {
 			}
 			previous = via
 			d := from.dist(via)
-			if d < .001 || d+length >= cost || guideClearance(from, via, player) < min(clearance, distance) || !f.mesh.clear(from, via) {
+			if d < .001 || d+length >= cost || guideClearance(from, via, obstacle) < min(clearance, distance) || !f.mesh.clear(from, via) {
 				continue
 			}
 			best, cost = via, d+length
 		}
 	}
 	return from.toward(best, step)
+}
+
+func (r *fellowshipRun) workstation(path fellowPath) (string, int) {
+	if r.Pending || r.Stage >= len(path.Stops) {
+		return "", 0
+	}
+	if r.Stage > 0 && path.Stops[r.Stage].Mode == "rush" {
+		return path.Stops[r.Stage].Station, path.Stops[r.Stage-1].At
+	}
+	if r.Stage+1 < len(path.Stops) && path.Stops[r.Stage+1].Mode == "rush" {
+		return path.Stops[r.Stage+1].Station, path.Stops[r.Stage].At
+	}
+	return "", 0
+}
+
+func (f *fieldSession) guideAtBench(r *fellowshipRun, path fellowPath, step float64) bool {
+	kind, pickup := r.workstation(path)
+	if kind == "" {
+		return false
+	}
+	at := f.place(fellowID(f.soloID(), pickup)).point
+	if at.dist(f.anchor()) > 2.4 {
+		return false
+	}
+	bench := at.add(point{Z: -1.18})
+	var side point
+	best := math.Inf(1)
+	for _, offset := range []point{{1.65, 0}, {-1.65, 0}, {0, 1.65}} {
+		candidate := at.add(offset)
+		if distance := candidate.dist(r.Guide); distance < best && candidate.dist(f.anchor()) > 1.1 && f.mesh.clear(at, candidate) {
+			side, best = candidate, distance
+		}
+	}
+	if math.IsInf(best, 1) {
+		return false
+	}
+	next := f.guideStepAround(r.Guide, side, bench, step)
+	if next != r.Guide {
+		r.Guide = next
+		f.dirty = true
+	}
+	return true
 }
 
 func (f *fieldSession) walkGuide(r *fellowshipRun, goal point, gap, step float64) {
@@ -485,7 +526,7 @@ func (f *fieldSession) escort(dt float64) {
 	pace := 4.85
 	if r.Pending || r.Stage == len(path.Stops) {
 		if r.Guide != v.home {
-			if next := f.guideReturnStep(r.Guide, v.home, pace*dt); next != r.Guide {
+			if next := f.guideStepAround(r.Guide, v.home, f.anchor(), pace*dt); next != r.Guide {
 				r.Guide = next
 				f.dirty = true
 			}
@@ -521,7 +562,9 @@ func (f *fieldSession) escort(dt float64) {
 			break
 		}
 	}
-	f.walkGuide(r, goal, gap, pace*dt)
+	if s.Mode == "collect" || !f.guideAtBench(r, path, pace*dt) {
+		f.walkGuide(r, goal, gap, pace*dt)
+	}
 	if f.inBattle() {
 		return
 	}
@@ -714,12 +757,9 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	card.Guide = r.Guide
 	s := r.target(path)
 	card.Mode = s.Mode
-	if s.Mode == "retry" || s.Mode == "rush" {
-		card.Station = s.Station
-		card.Pickup = fellowID(d.ID, path.Stops[r.Stage-1].At)
-	} else if r.Stage+1 < len(path.Stops) && path.Stops[r.Stage+1].Mode == "rush" {
-		card.Station = path.Stops[r.Stage+1].Station
-		card.Pickup = fellowID(d.ID, path.Stops[r.Stage].At)
+	if kind, pickup := r.workstation(path); kind != "" {
+		card.Station = kind
+		card.Pickup = fellowID(d.ID, pickup)
 	}
 	card.Cue = map[string]string{"lead": "Escort your companion to the marker", "care": "Stand still while working", "retry": "Interact to restart the timer"}[s.Mode]
 	if s.Mode == "collect" {

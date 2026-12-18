@@ -8,6 +8,47 @@ import (
 	"testing"
 )
 
+func TestGuideBenchClearance(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for index, path := range d.Fellow.Paths {
+			t.Run(d.ID+"/"+path.Label, func(t *testing.T) {
+				f := fresh(t)
+				f.storyAction("story:" + d.ID)
+				for stage, stop := range path.Stops {
+					if stop.Mode != "rush" {
+						continue
+					}
+					at := f.place(fellowID(d.ID, path.Stops[stage-1].At)).point
+					bench := at.add(point{Z: -1.18})
+					f.warp(at)
+					for _, start := range []point{at, bench, at.add(point{Z: -3}), at.add(point{Z: 3})} {
+						if !f.mesh.clear(at, start) {
+							continue
+						}
+						run := &fellowshipRun{Guide: start, Path: index, Stage: stage, Retry: true}
+						f.Fellows = map[string]*fellowshipRun{d.ID: run}
+						for i := range 60 {
+							before := run.Guide
+							f.escort(.05)
+							if before.dist(run.Guide) > 4.85*.05+.00001 || !f.mesh.clear(before, run.Guide) || guideClearance(before, run.Guide, bench)+.00001 < min(before.dist(bench), 1.04) {
+								t.Fatal("unsafe step", i, before, run.Guide, bench)
+							}
+						}
+						if run.Guide.dist(bench) < 1.1 || run.Guide.dist(at) < 1.1 || run.Guide.dist(at) > 2.3 {
+							t.Fatal("blocked workbench", start, run.Guide, at)
+						}
+						before := run.Guide
+						f.escort(.1)
+						if run.Guide != before {
+							t.Fatal("guide did not settle")
+						}
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestGuideDeadlines(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		for index, path := range d.Fellow.Paths {

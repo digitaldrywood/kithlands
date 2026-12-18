@@ -51,6 +51,26 @@ func _test_story_object(camera: Camera3D) -> void:
 	assert(not Pick.story_object(camera, Vector2.ZERO, jar, true))
 
 
+func _test_station(camera: Camera3D) -> void:
+	var guide := preload("res://field_fellow.gd").new()
+	root.add_child(guide)
+	guide.record({"id": "aid_pier", "x": 0., "z": 1.18})
+	guide._guide = {"station": "grain", "pickup": "aid_pier"}
+	guide._station(false)
+	for angle: float in [-.7, 0., 2.9]:
+		camera.position = Vector3(0., 3., 8.).rotated(Vector3.UP, angle)
+		camera.look_at(Vector3.ZERO)
+		for touch in [false, true]:
+			var hit := camera.unproject_position(Vector3(.42, 1.25, 0.))
+			assert(guide.pick_station(camera, hit, ["aid_pier"], touch) == "aid_pier")
+			assert(guide.pick_station(camera, hit, ["aid_gate"], touch).is_empty())
+			var away := camera.unproject_position(camera.global_basis.x * 2.)
+			assert(guide.pick_station(camera, away, ["aid_pier"], touch).is_empty())
+	guide._station(true)
+	assert(guide.pick_station(camera, camera.unproject_position(Vector3.UP), ["aid_pier"], true).is_empty())
+	guide.free()
+
+
 func _test_supplies(camera: Camera3D) -> void:
 	const Expedition = preload("res://expedition.gd")
 	var bases := {"aid_first": Vector3(-2., .35, 0.), "aid_second": Vector3(2., -.4, 0.)}
@@ -129,6 +149,7 @@ func _test() -> void:
 		close.hostile = true
 	_test_story_object(camera)
 	_test_supplies(camera)
+	_test_station(camera)
 	_test_dials(camera)
 	var bench := Vector3(-6, 0, -1.65)
 	for angle: float in [0., 1.57, 3.14]:
