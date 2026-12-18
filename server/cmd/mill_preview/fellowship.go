@@ -21,9 +21,9 @@ type fellowshipDef struct {
 	Paths                              []fellowPath
 }
 type fellowPath struct {
-	Label, Gift, Outcome, Dispatch string
-	Stops                          []fellowStop
-	Extra                          int
+	Label, Gift, Outcome, Dispatch, Reunion string
+	Stops                                   []fellowStop
+	Extra                                   int
 }
 type fellowStop struct {
 	At                                       int
@@ -88,7 +88,7 @@ func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 	}
 	used := map[int]bool{0: true}
 	for _, path := range v.Paths {
-		if path.Label == "" || path.Outcome == "" || strings.TrimSpace(path.Dispatch) == "" || len(path.Stops) < 3 || path.Stops[len(path.Stops)-1].At != 0 {
+		if path.Label == "" || path.Outcome == "" || strings.TrimSpace(path.Dispatch) == "" || strings.TrimSpace(path.Reunion) == "" || len(path.Stops) < 3 || path.Stops[len(path.Stops)-1].At != 0 {
 			return nil, fmt.Errorf("incomplete fellowship in %s", d.ID)
 		}
 		last := 0
@@ -161,6 +161,31 @@ func (f *fieldSession) validateFellows(s *expedition) error {
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) visitingGuide(d storyDef) *councilCard {
+	id := d.ID
+	if id == "" || f.Visiting != id || f.meeting.fellow != id || !f.near(f.place(fellowID(id, 0))) || f.inBattle() {
+		return nil
+	}
+	v := d.Fellow
+	card := &councilCard{HeroID: id, Name: v.Name, Quest: v.Title, Dismiss: "aid:" + id + ":decline", Replies: []answer{}}
+	if gift := f.fellowGift(id); gift != "" {
+		path := v.Paths[f.Fellows[id].Path]
+		card.Clue = path.Label
+		card.Question = path.Reunion
+		card.Response = "Local contract bonus · " + f.material(gift).Name + " ×1"
+		card.Solved = true
+	} else if row := f.pendingGuide(id); row != nil {
+		card.Clue = row.Description
+		card.Question = row.Progress + " · " + row.Objective
+		card.Response = "Return to camp and choose Resume solo in the journal."
+	} else {
+		card.Clue = v.Clue
+		card.Question = v.Question
+		card.Response = "Replay " + f.hero(id).Name + "’s story from camp to help " + v.Name + "."
+	}
+	return card
 }
 
 func (f *fieldSession) fellowCard(d storyDef) *councilCard {
@@ -397,6 +422,9 @@ func (f *fieldSession) trackSupply(id string) {
 }
 
 func (f *fieldSession) fellowOption(site fieldSite) (option, bool) {
+	if f.Visiting != "" {
+		return option{ID: site.ID, Label: "Talk to " + site.Name}, site.ID == fellowID(f.Visiting, 0) && !f.inBattle()
+	}
 	id := f.soloID()
 	if id == "" || !strings.HasPrefix(site.ID, "aid_"+id+"_") {
 		return option{}, false
@@ -626,7 +654,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	}
 	r, path := f.activeFellow()
 	if r == nil {
-		f.meeting = questMeeting{fellow: f.soloID()}
+		f.meeting = questMeeting{fellow: f.errandID()}
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 		f.Progress.Message = site.Name
 		return

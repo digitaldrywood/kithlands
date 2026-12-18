@@ -3,8 +3,52 @@ package main
 import (
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
+
+func TestGuideReunion(t *testing.T) {
+	seen := map[string]bool{}
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			if !f.travelHome(d.ID) {
+				t.Fatal("cannot visit")
+			}
+			meet := func() *councilCard {
+				t.Helper()
+				f.warp(d.Fellow.home)
+				v := pulse(f, fieldCommand{Action: "use:" + fellowID(d.ID, 0)})
+				if v.Council == nil || len(v.Council.Replies) != 0 || v.Council.Dismiss == "" || v.Fellow != nil {
+					t.Fatal("missing visit dialogue or offered solo actions", v.Council)
+				}
+				return v.Council
+			}
+			if card := meet(); !strings.Contains(card.Response, "Replay") {
+				t.Fatal(card)
+			}
+			f.Fellows = map[string]*fellowshipRun{d.ID: {Guide: d.Fellow.home, Paused: true}}
+			if card := meet(); !strings.Contains(card.Response, "Resume solo") {
+				t.Fatal(card)
+			}
+			for index, path := range d.Fellow.Paths {
+				f.Fellows[d.ID] = &fellowshipRun{Path: index, Stage: len(path.Stops), Guide: d.Fellow.home}
+				f = reloadOrders(t, f)
+				party, gold, count := f.Lineup, f.Gold, f.count(path.Gift)
+				card := meet()
+				if !card.Solved || seen[card.Question] || card.Question != path.Reunion || card.Clue != path.Label || !strings.Contains(card.Response, f.material(path.Gift).Name) {
+					t.Fatal("lost branch", card)
+				}
+				seen[card.Question] = true
+				f.reply("reply:aid:claim:" + d.ID)
+				f.reply("reply:" + card.Dismiss)
+				if f.conversation() != nil || f.Lineup != party || f.Gold != gold || f.count(path.Gift) != count || f.fellowGift(d.ID) != path.Gift {
+					t.Fatal("visit changed progress or paid twice")
+				}
+			}
+		})
+	}
+}
 
 func TestUnfinishedErrandReturn(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {

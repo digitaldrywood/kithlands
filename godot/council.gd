@@ -163,6 +163,8 @@ func _present() -> void:
 	if card.solved and card.replies:
 		role = "Training "
 	var subtitle := role + listener if listener else "Conversation"
+	if str(card.get("dismiss", "")).begins_with("aid:") and card.replies.is_empty():
+		subtitle = hero.get("homeland", "Visiting")
 	if card.get("dismiss") == "contract:stay":
 		subtitle = "Contract in progress"
 	if card.get("pilots"):

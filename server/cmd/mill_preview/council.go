@@ -129,6 +129,9 @@ func (f *fieldSession) conversation() *councilCard {
 	}
 	if f.Visiting != "" {
 		d = f.story(f.Visiting)
+		if card := f.visitingGuide(d); card != nil {
+			return card
+		}
 	}
 	if d.ID == "" || f.meeting.storySite != d.stepID(-2) || !f.near(f.place(d.stepID(-2))) {
 		return nil

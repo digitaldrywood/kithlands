@@ -134,6 +134,9 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 		Objective:   d.Workshop.Name,
 		Action:      "use:shop_" + d.ID, Label: "Visit merchant", Instructor: "use:" + d.stepID(-2), Lesson: f.lesson(d.ID).Name,
 	}
+	if f.fellowGift(d.ID) != "" {
+		frame.Story.Description = "Talk to " + d.Fellow.Name + " about " + d.Fellow.Title + ". " + frame.Story.Description
+	}
 	if h := f.economy.Hunts.Homelands[d.ID]; f.Hunting[h.ID] > 0 {
 		frame.Story.Level = h.baseLevel
 		frame.Story.Description = f.quarryHint(h.ID)

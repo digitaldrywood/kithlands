@@ -68,7 +68,7 @@ func (f *fieldSession) groundRoute(destination point) []point {
 	if host := f.hostAt(destination); host.ID != "" {
 		return f.siteRoute(host)
 	}
-	if id := f.soloID(); id != "" {
+	if id := f.errandID(); id != "" {
 		guide := f.place(fellowID(id, 0))
 		if guide.ID != "" && destination.dist(guide.point) < .8 {
 			if run, _ := f.activeFellow(); run == nil {
@@ -85,7 +85,7 @@ func (f *fieldSession) siteRoute(site fieldSite) []point {
 	}
 	start := f.anchor()
 	path := f.travelMesh().route(start, site.point)
-	guide := site.Kind == "aid" && site.ID == fellowID(f.soloID(), 0)
+	guide := site.Kind == "aid" && site.ID == fellowID(f.errandID(), 0)
 	if !guide && site.Kind != "npc" && site.Kind != "merchant" && !site.storyHost() {
 		return path
 	}

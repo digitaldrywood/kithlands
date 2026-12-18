@@ -346,6 +346,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Restore patrol timers when the company returns](EXPEDITION_PROGRESS.md#december-18--returning-to-unfinished-patrols)
 - [x] [Keep accepted errands in the journal before the first story chapter](EXPEDITION_PROGRESS.md#december-18--back-to-west-wheat)
 - [x] [Resume or claim a paused guide quest directly from the NPC](EXPEDITION_PROGRESS.md#december-18--meeting-a-paused-guide)
+- [x] [Give all 18 guide decisions a follow-up conversation on party visits](EXPEDITION_PROGRESS.md#december-18--what-the-guides-remember)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

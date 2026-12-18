@@ -13,6 +13,7 @@
         "gift": "flax",
         "outcome": "The winter granary becomes a public store. The millers set aside fibre for you.",
         "dispatch": "Bren tied your flax with a strip from the first sack we put in the public granary.",
+        "reunion": "Mother put the granary key on a nail outside. I told her anyone could take it. She said that was the point.",
         "stops": [
           {
             "at": 1,
@@ -55,6 +56,7 @@
         "gift": "iron",
         "outcome": "A yard of apprentices launches a second boat. You have a share in their iron.",
         "dispatch": "See the initials on your iron sack? Bren’s youngest apprentice runs the yard now.",
+        "reunion": "Hear that knocking? The apprentices are fitting benches in the second boat. They saved the first seat for the old boatwright.",
         "stops": [
           {
             "at": 3,
@@ -111,6 +113,7 @@
         "gift": "sunroot",
         "outcome": "Public ovens now draw heat from a sun shaft. The growers share their sunroot.",
         "dispatch": "Yara baked a batch of sunroot in the public oven. She saved you the biggest root.",
+        "reunion": "The first loaves came out black. Now the bakers tell the hour by where the sun falls on the oven door.",
         "stops": [
           {
             "at": 5,
@@ -156,6 +159,7 @@
         "gift": "filings",
         "outcome": "The smiths give up their claim to the grove and send filings to your workshop.",
         "dispatch": "The grove still stands. Yara swept these star filings off the smiths’ new bench.",
+        "reunion": "I took the smiths their last basket of fruit as rent. They sent it back with a pruning knife for every grower.",
         "stops": [
           {
             "at": 1,
@@ -207,6 +211,7 @@
         "gift": "sage",
         "outcome": "The nursery has a quiet room beneath the trees. Its keepers share their sage.",
         "dispatch": "Luce left you sage from the nursery garden. Mind the gate. The little ones are asleep.",
+        "reunion": "A little one slept through the thunder last night. Her father sat under the balm trees till dawn, afraid to wake her.",
         "stops": [
           {
             "at": 2,
@@ -249,6 +254,7 @@
         "gift": "blossom",
         "outcome": "A living border wakes the watch at dusk. They share its blossoms.",
         "dispatch": "Luce picked your moonblossom at dawn, just as the last watch flower closed.",
+        "reunion": "The flowers woke us twice last night. First a fox, then the watchman coming back to look for his hat.",
         "stops": [
           {
             "at": 3,
@@ -305,6 +311,7 @@
         "gift": "iron",
         "outcome": "The new stair stays open to families. Miners keep a share of each iron load for you.",
         "dispatch": "Pell’s children carried your iron up the stair. They counted every step.",
+        "reunion": "I marked the last stair with my son’s height. He climbs up every week to see if he’s taller than the line.",
         "stops": [
           {
             "at": 1,
@@ -350,6 +357,7 @@
         "gift": "silver",
         "outcome": "The fourth shift takes charge of the public lift. Its passengers pay a silver toll.",
         "dispatch": "Pell sent silver up on the lift. Four whistles mean the fourth shift paid the toll.",
+        "reunion": "The fourth shift fitted a little bell down low. Now the children can call the lift without shouting down the shaft.",
         "stops": [
           {
             "at": 5,
@@ -402,6 +410,7 @@
         "gift": "flax",
         "outcome": "The high roost sends weather reports by kite and gives you fine flax.",
         "dispatch": "Noll wrapped your flax in yesterday’s wind chart. The kite’s still flying.",
+        "reunion": "Three short tugs means ice on the high pass. Yesterday the pack train turned back before the first stone froze.",
         "stops": [
           {
             "at": 1,
@@ -447,6 +456,7 @@
         "gift": "honey",
         "outcome": "Rescued chicks now learn to fly over the net. The local hives supply your company.",
         "dispatch": "The chick you caught nests above the hives now. Noll sent honey from the comb below.",
+        "reunion": "That chick you caught? She won’t practise over the net anymore. She sits on the post and shouts at the little ones.",
         "stops": [
           {
             "at": 3,
@@ -499,6 +509,7 @@
         "gift": "crystal",
         "outcome": "Glass fishers now clear the inlet each tide. They send polished crystals.",
         "dispatch": "Sela held your crystal up to the sun. You can see the whole inlet through it.",
+        "reunion": "We pulled the last tangle of glass out of the channel. On a still tide you can see the old steps all the way down.",
         "stops": [
           {
             "at": 5,
@@ -544,6 +555,7 @@
         "gift": "trout",
         "outcome": "The outer reef clinic keeps a rescue skiff ready. It shares the crew’s catch of brown trout.",
         "dispatch": "Sela’s rescue skiff came in with two patients and a brown trout. The trout’s yours.",
+        "reunion": "The skiff went out in fog this morning. We heard the baby crying before we saw the bow. Both of them are warm now.",
         "stops": [
           {
             "at": 1,
@@ -596,6 +608,7 @@
         "gift": "silver",
         "outcome": "The registry publishes every paid debt. Its scribes send you a silver fee.",
         "dispatch": "Neve crossed your name off the ledger. This silver is your fee for opening the books.",
+        "reunion": "A woman came in with a receipt sewn into her hem. We found her name on the public roll. I lent her my scissors.",
         "stops": [
           {
             "at": 1,
@@ -641,6 +654,7 @@
         "gift": "crystal",
         "outcome": "The sisters open a free archive in their house. They send spare recording crystals.",
         "dispatch": "Neve sent a crystal from the sisters’ archive. They’ve etched a copy of the seal inside.",
+        "reunion": "The sisters open the archive before dawn now. The night porters wanted a turn with the records before they went to bed.",
         "stops": [
           {
             "at": 7,
@@ -693,6 +707,7 @@
         "gift": "reed",
         "outcome": "The rescued house becomes a floating school. Its students bundle reeds for you.",
         "dispatch": "Dul’s pupils bound your reeds themselves. You can tell which end the frogs helped with.",
+        "reunion": "My youngest asked how far it was to school. I told him to wait a moment. The wind was bringing it closer.",
         "stops": [
           {
             "at": 1,
@@ -738,6 +753,7 @@
         "gift": "moss",
         "outcome": "A new island shelters drifting families. They send lantern nettle from the root beds.",
         "dispatch": "Dul pulled this lantern nettle from the island you planted. Its roots reach the riverbed now.",
+        "reunion": "The first family tied their door to the roots. They wanted to hear it knock when the next boat came in.",
         "stops": [
           {
             "at": 3,
@@ -790,6 +806,7 @@
         "gift": "sunroot",
         "outcome": "The ferries run after dark again. The boat crews share sunroot from the marsh.",
         "dispatch": "Ota sent sunroot on the night ferry. The crew saw your lamps all the way across.",
+        "reunion": "The night ferry brought a fiddle player home yesterday. He played all the way in so we’d know which landing to light.",
         "stops": [
           {
             "at": 6,
@@ -835,6 +852,7 @@
         "gift": "amber",
         "outcome": "An amber light burns for every absent pilgrim. The cloister sends spare amber.",
         "dispatch": "Ota saved a piece of amber for you. Its twin burns in the vigil lamp.",
+        "reunion": "We ran out of hooks for the vigil lamps. The boat crews brought their own, still wet from the crossing.",
         "stops": [
           {
             "at": 1,

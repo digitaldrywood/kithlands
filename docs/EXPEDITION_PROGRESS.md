@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · What the guides remember
+
+Brin, Rook and Mira returned to Kingfisher Weir in two isolated browser saves. Clicking Bren revealed [the public granary key](proofs/expedition-reunion-yHjuJv/yHjuJv.webp) or [the boatwright’s seat](proofs/expedition-reunion-yHjuJv/gDHxYw.webp) and the corresponding local contract bonus. TestGuideReunion checked all nine guides before acceptance, during a solo quest and after reload for both completed branches. The party and supplies stayed intact. Targeted visit, guide and supply tests, make validate-data and headless Godot journal, quest sheet and notice checks passed.
+
 ## December 18 · Meeting a paused guide
 
 In isolated Chromium, clicked Bren while tracking Kit’s deliveries. The [saved choice](proofs/expedition-guide-mppCoe/mppCoe-2.webp) led back to [sewing the grain sacks at 1/5](proofs/expedition-guide-mppCoe/mppCoe-3.webp). A separate [5/5 turn-in](proofs/expedition-guide-mppCoe/gd3hNb-2.webp) awarded [8 XP, 12 gold and 3 flax](proofs/expedition-guide-mppCoe/gd3hNb-3.webp) and kept West wheat tracked. TestErrandGuideReturn covers nine homelands, including save and reload, stale replies, dismissal and duplicate claims. Targeted guide, errand and headless Godot journal, notice and quest sheet tests passed.
