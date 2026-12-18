@@ -117,7 +117,7 @@ func (f *fieldSession) formationTarget() *foeState {
 	var closest *foeState
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if f.canIntercept(e) && (closest == nil || e.dist(f.anchor()) < closest.dist(f.anchor())) {
+		if (f.canIntercept(e) || f.holdingFront(e)) && (closest == nil || e.dist(f.anchor()) < closest.dist(f.anchor())) {
 			closest = e
 		}
 	}
@@ -168,7 +168,7 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 }
 
 func (f *fieldSession) holdingFront(e *foeState) bool {
-	if e == nil || !e.Chasing || f.direction != (point{}) || len(f.path) != 0 || f.engaging != "" {
+	if e == nil || !e.Chasing || e.Returning || e.HP <= 0 || f.direction != (point{}) || len(f.path) != 0 || f.engaging != "" {
 		return false
 	}
 	i := f.frontliner()

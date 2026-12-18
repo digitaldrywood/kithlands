@@ -69,6 +69,39 @@ func TestCombatPositionRoles(t *testing.T) {
 	}
 }
 
+func TestCombatPositionInspectBeyondReach(t *testing.T) {
+	for _, lead := range []int{healer, striker} {
+		f := marchingTrio(t)
+		f.Leader = lead
+		enemy := positionParty(f, point{X: 9.4})
+		f.Members[tank] = point{X: 8}
+		settleParty(t, f)
+		idle := *enemy
+		idle.ID, idle.Chasing, idle.point = "watcher", false, point{Z: 13}
+		f.Foes = append(f.Foes, idle)
+		f.selectTarget(idle.ID)
+		settleParty(t, f)
+		if f.Target != idle.ID || f.Foes[1].Chasing || f.anchor() != (point{}) {
+			t.Fatal("inspection changed the pull", f.Target, f.Members)
+		}
+		if f.Foes[0].dist(f.Members[tank]) >= f.attackReach(tank) {
+			t.Fatal("inspection recalled the engaged tank", lead, f.Members)
+		}
+		if d := f.Foes[0].dist(f.Members[3-lead]); d < 4.5 || d >= f.attackReach(3-lead) {
+			t.Fatal("ranged companion lost firing position", lead, d)
+		}
+		f.direction = point{X: -1}
+		if f.formationTarget() != nil {
+			t.Fatal("fallback prevented retreat")
+		}
+		f.direction = point{}
+		f.Foes[0].Returning = true
+		if f.formationTarget() != nil {
+			t.Fatal("kept pursuing a returning enemy")
+		}
+	}
+}
+
 func TestCombatPositionHandoff(t *testing.T) {
 	for _, shape := range []string{"wedge", "column", "spread"} {
 		t.Run(shape, func(t *testing.T) {

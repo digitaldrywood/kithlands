@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Inspecting a second enemy
+
+TestCombatPositionInspectBeyondReach reproduced a tank leaving melee when a healer inspected an idle target beyond the interception radius. The fallback now recognizes a living opponent already held by the front line. The test covers healer and damage leaders, retreat and a returning enemy. Combat position, backline, focus, ranged exchange, pursuit, formation and balance simulation checks passed. In an isolated browser fixture with an extended stun, [inspecting the wolf](proofs/expedition-hold-tGryUH/2.webp) and [switching to the bat](proofs/expedition-hold-tGryUH/3.webp) left Alden 1.38 m from the engaged enemy, Rook 5.89 m away and Mira 9.3 m away. [After the kill](proofs/expedition-hold-tGryUH/4.webp) they regrouped on Mira.
+
 ## December 18 · Crafting with quest supplies
 
 A single batch that would use protected supplies now shows the affected quests, ingredients and quantities before and after. Filling an order uses its own allocation. Crafting for yourself checks all remaining claims. The server rejects stale reviews when stock or the order changes. TestGuildQuestMaterials, TestGuildPausedOrder, TestPersonalBladeDuringOrder, overlapping orders, craft directions, fishing, guild lots and reserve sales passed along with headless trade, journal and resume tests and make balance-sim. In a browser fixture at the camp workbench I [learned Tailoring](proofs/expedition-loom-2wtbrV/6.webp), [reviewed linen](proofs/expedition-loom-2wtbrV/7.webp), [canceled with both flax intact](proofs/expedition-loom-2wtbrV/8.webp) and [made the awning patch for Tess](proofs/expedition-loom-2wtbrV/9.webp).
