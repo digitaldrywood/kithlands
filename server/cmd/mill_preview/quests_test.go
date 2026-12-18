@@ -1097,6 +1097,45 @@ func TestVaultRewardDirections(t *testing.T) {
 	}
 }
 
+func TestBossRoleConflict(t *testing.T) {
+	f := fresh(t)
+	f.Chapters = map[string]int{}
+	for _, id := range []string{"rook", "vara"} {
+		f.unlock(id)
+		f.Chapters[id] = len(f.story(id).Steps)
+		f.questItem("done:"+memoryID(id, 0), 1)
+		f.questItem("done:"+memoryID(id, 2), 1)
+		f.questItem("accepted:"+memoryID(id, 3), 1)
+	}
+	f.questItem("done:orchard", 1)
+	f.questItem("accepted:vesper", 1)
+	frame := f.frame(false)
+	if !slices.ContainsFunc(frame.AwayBonds, func(row journalEntry) bool {
+		return row.ID == "bond_vara_3" && strings.Contains(row.RoleConflict, "Dusk Knight")
+	}) {
+		t.Fatal("missing alternate class")
+	}
+	for _, id := range []string{"vesper", "bond_rook_3"} {
+		if !slices.ContainsFunc(frame.Quests, func(row journalEntry) bool {
+			return row.ID == id && slices.ContainsFunc(row.SharedHunts, func(link fieldOption) bool {
+				return link.ID == "bond_vara_3" && strings.Contains(link.Label, "Dusk Knight")
+			})
+		}) {
+			t.Fatal("missing role warning", id)
+		}
+	}
+	f.changeClass("vara:leech")
+	f.swap("vara")
+	f.questItem("kill:warden_hound", 1)
+	for _, id := range []string{"vesper", "bond_rook_3", "bond_vara_3"} {
+		if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+			return row.ID == id && row.Ready && len(row.SharedHunts) == 0
+		}) {
+			t.Fatal("missing shared credit", id)
+		}
+	}
+}
+
 func TestSharedBossHunts(t *testing.T) {
 	for _, tc := range []struct{ main, hero string }{{"queen", "brin"}, {"vesper", "rook"}, {"vesper", "vara"}} {
 		t.Run(tc.hero, func(t *testing.T) {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Vesper party roles
+
+When two accepted companion hunts need the same boss and their heroes occupy the same role, the journal names an alternative class at camp. The player controls both changes. Inspected [Vesper’s entry](proofs/expedition-vesper-Sja2eT/2.webp), [Vara’s paused hunt](proofs/expedition-vesper-Sja2eT/3.webp), [class selection](proofs/expedition-vesper-Sja2eT/5.webp) and [three active hunts](proofs/expedition-vesper-Sja2eT/7.webp) in the browser. TestBossRoleConflict verifies one kill event puts all three quests into turn-in after the switch. Shared boss, class reassignment and headless journal and handoff tests passed.
+
 ## December 18 · Reserve boss credit
 
 A regional or companion hunt links paused chapters for the same boss. At camp the player can review which hero and quest will sit out, then swap and return to the original pin. A chapter that already has kill credit drops out of the reminder. TestSharedBossHunts covers the reserve and return states. Headless journal and resume tests passed. Inspected [the reminder](proofs/expedition-reserve-boss-khTL2J/2.webp), [the swap preview](proofs/expedition-reserve-boss-khTL2J/3.webp), [Brin leading](proofs/expedition-reserve-boss-khTL2J/4.webp) and [the original pin](proofs/expedition-reserve-boss-khTL2J/5.webp) in the browser.

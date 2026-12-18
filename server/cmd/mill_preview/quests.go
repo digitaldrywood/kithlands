@@ -109,6 +109,7 @@ type journalDiscovery struct {
 
 type journalEntry struct {
 	Discovery    *journalDiscovery `json:"discovery,omitempty"`
+	RoleConflict string            `json:"role_conflict,omitempty"`
 	SharedHunts  []fieldOption     `json:"shared_hunts,omitempty"`
 	Stops        []fieldOption     `json:"other_stops,omitempty"`
 	Lessons      []fieldOption     `json:"lessons,omitempty"`
@@ -1493,6 +1494,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			continue
 		}
 		link := fieldOption{ID: q.ID, Label: "Bring " + f.hero(q.Companion).Name + " for credit on " + q.Name}
+		if hint := f.huntRoleConflict(q); hint != "" {
+			link.Label = hint
+		}
 		for _, match := range matches {
 			row := &frame.Quests[match.index]
 			row.SharedHunts = append(row.SharedHunts, link)

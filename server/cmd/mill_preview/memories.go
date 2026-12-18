@@ -154,6 +154,30 @@ func (f *fieldSession) memoryDiscovery(q questDef) *journalDiscovery {
 	return nil
 }
 
+func (f *fieldSession) huntRoleConflict(q questDef) string {
+	kind, ok := strings.CutPrefix(q.Event, "kill:")
+	if !ok || !f.rules.Foes[kind].Boss || f.progress(q) >= q.Goal {
+		return ""
+	}
+	hero := f.hero(q.Companion)
+	for _, other := range f.memories {
+		if other.Companion == hero.ID || other.Event != q.Event || !f.memoryAccepted(other) || f.done(other.ID) || f.progress(other) >= other.Goal {
+			continue
+		}
+		peer := f.hero(other.Companion)
+		if hero.Role != peer.Role {
+			continue
+		}
+		for _, path := range hero.Classes {
+			if path.Role != peer.Role {
+				return fmt.Sprintf("%s and %s both fill %s. At camp, try %s as %s to bring both.", peer.Name, hero.Name, hero.Role, hero.Name, path.Title)
+			}
+		}
+		return fmt.Sprintf("%s and %s need different roles to fight together.", peer.Name, hero.Name)
+	}
+	return ""
+}
+
 func (f *fieldSession) awayBonds(frame *fieldFrame) {
 	for _, q := range f.memories {
 		done := f.done(q.ID)
@@ -173,6 +197,7 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 			}
 		} else {
 			row.Label = f.hero(q.Companion).Name
+			row.RoleConflict = f.huntRoleConflict(q)
 			row.Progress = fmt.Sprintf("%d / %d", min(f.progress(q), q.Goal), q.Goal)
 			row.Objective = q.Objective
 			if q.Investigate != "" && f.Marks["investigate:"+q.ID] == 2 {

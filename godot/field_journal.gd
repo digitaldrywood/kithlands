@@ -303,6 +303,8 @@ static func rewards(recent: Array) -> Dictionary:
 static func _resume_bond(book, entry: Dictionary, lines: PackedStringArray) -> void:
 	var hero: Dictionary = book._hero(entry.companion)
 	book._action("bond_hero:" + entry.companion, "View %s in roster" % entry.label)
+	if entry.get("role_conflict"):
+		lines.append("[color=#f3ce87]%s[/color]" % entry.role_conflict)
 	if not book.state.get("can_swap") or not hero.get("available") or hero.get("active"):
 		lines.append("At camp or an inn, add %s to your party to continue." % entry.label)
 		return
