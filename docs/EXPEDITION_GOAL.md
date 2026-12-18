@@ -368,6 +368,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Preserve the story clue while collecting a defeated enemy’s loot](EXPEDITION_PROGRESS.md#december-18--read-the-clue-after-looting)
 - [x] [Show board progress and unavailable moves in starter trials](EXPEDITION_PROGRESS.md#december-18--progress-in-the-starter-trials)
 - [x] [Keep early number keys out of combat while a trial opens](EXPEDITION_PROGRESS.md#december-18--resume-with-fast-input)
+- [x] [Separate the immediate objective from work promised after the guardian](EXPEDITION_PROGRESS.md#december-18--the-promise-and-the-next-task)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

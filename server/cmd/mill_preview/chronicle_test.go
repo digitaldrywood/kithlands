@@ -196,6 +196,39 @@ func TestPledgeBondPreview(t *testing.T) {
 	}
 }
 
+func TestPledgeHandoff(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for i, route := range d.Chronicle.Vows {
+			t.Run(d.ID+"/"+route.Title, func(t *testing.T) {
+				f := fresh(t)
+				f.storyAction("story:" + d.ID)
+				f.Chapters[d.ID] = councilVisit
+				f.warp(f.place(d.stepID(councilVisit)).point)
+				v := pulse(f, fieldCommand{Action: "use:" + d.stepID(councilVisit)})
+				if v.Council == nil || v.Council.FollowUp != "" {
+					t.Fatal("premature promise")
+				}
+				v = pulse(f, fieldCommand{Action: "reply:" + v.Council.Replies[i].ID})
+				c := v.Council
+				if c == nil || !c.Solved || c.Question != d.Chronicle.Choices[i][0] || c.Response != d.Chronicle.Choices[i][1] || c.Reward != f.material(d.Chronicle.Choices[i][2]).Name {
+					t.Fatal("missing decision receipt", c)
+				}
+				if c.FollowUp != "Next  ·  "+v.Story.Objective+"\nAfter the guardian  ·  "+route.Title+"\n"+route.Stops[0].Action || v.Story.Action != "use:"+d.stepID(fieldwork) {
+					t.Fatal("pledge misdirected fieldwork", c.FollowUp, v.Story)
+				}
+				f.Chapters[d.ID] = restoration
+				if target, ok := f.vowTarget(d); !ok || target.Action != route.Stops[0].Action {
+					t.Fatal("wrong promised objective", target)
+				}
+				delete(f.Marks, "vow:"+d.ID)
+				if strings.Contains(f.chronicleCard(d).FollowUp, route.Title) {
+					t.Fatal("legacy choice advertised unavailable work")
+				}
+			})
+		}
+	}
+}
+
 func TestChronicleChoices(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -212,7 +245,7 @@ func TestChronicleChoices(t *testing.T) {
 			}
 			for i, route := range d.Chronicle.Vows {
 				preview := c.Replies[i].Preview
-				if !strings.HasPrefix(preview, route.Title+"  ·  "+route.Stops[0].Action) || !strings.Contains(preview, f.material(route.Gift).Name+" ×2") || !strings.Contains(preview, route.Trade+" practice") || !strings.Contains(preview, f.court.Dock.Allies[d.ID][i][1]) {
+				if !strings.HasPrefix(preview, "After the guardian  ·  "+route.Title+"\n"+route.Stops[0].Action) || !strings.Contains(preview, f.material(route.Gift).Name+" ×2") || !strings.Contains(preview, route.Trade+" practice") || !strings.Contains(preview, f.court.Dock.Allies[d.ID][i][1]) {
 					t.Fatal("preview does not match chosen route", i)
 				}
 			}

@@ -19,6 +19,7 @@ var clue := Label.new()
 var question := Label.new()
 var response := Label.new()
 var gift := Label.new()
+var follow_up := Label.new()
 var farewell := Button.new()
 var confirm := Button.new()
 var selected := ""
@@ -94,6 +95,7 @@ func _ready() -> void:
 	_label(question, 19, RUST)
 	_label(response, 17, INK)
 	_label(gift, 17, RUST)
+	_label(follow_up, 17, INK)
 	sheet._button(farewell, handle_escape, Color("493025"))
 	sheet._button(confirm, _commit, RUST)
 	confirm.add_theme_stylebox_override("disabled", normal)
@@ -175,6 +177,7 @@ func _present() -> void:
 	question.text = card.question
 	response.text = card.response
 	response.add_theme_color_override("font_color", Color("31553d") if card.solved else INK)
+	follow_up.text = card.get("follow_up", "")
 	gift.text = card.reward
 	if gift.text and not card.get("approach"):
 		gift.text = ("Received   " if card.solved else "Reward   ") + gift.text
@@ -264,6 +267,9 @@ func _layout() -> void:
 	gift.visible = not gift.text.is_empty()
 	if gift.visible:
 		y += _fit(gift, 0, y + 4, width) + 12
+	follow_up.visible = not follow_up.text.is_empty()
+	if follow_up.visible:
+		y += _fit(follow_up, 0, y + 4, width) + 12
 	panel.custom_minimum_size = Vector2(width, y)
 	var fit := sheet.page_fit(view, touch)
 	var minimum_scale := minf(fit.x, .92) if confirm.visible else fit.x

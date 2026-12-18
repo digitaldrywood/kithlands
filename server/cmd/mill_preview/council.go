@@ -16,6 +16,7 @@ type answer struct {
 	Preview string `json:"preview,omitempty"`
 }
 type councilCard struct {
+	FollowUp string         `json:"follow_up,omitempty"`
 	Pilots   bool           `json:"pilots,omitempty"`
 	Dismiss  string         `json:"dismiss,omitempty"`
 	Topics   []questTopic   `json:"topics,omitempty"`

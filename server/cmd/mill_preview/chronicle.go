@@ -315,13 +315,20 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 		id := "pledge:" + d.ID + ":" + strconv.Itoa(i)
 		if f.Marks[id] > 0 {
 			card.Solved = true
+			card.Place = c.Title
+			card.Clue = d.Steps[councilVisit][2]
+			card.Question = choice[0]
 			card.Response = choice[1]
+			card.FollowUp = "Next  ·  " + d.Steps[fieldwork][1]
+			if route := f.vow(d); route != nil {
+				card.FollowUp += "\nAfter the guardian  ·  " + route.Title + "\n" + route.Stops[0].Action
+			}
 			card.Reward = f.material(choice[2]).Name
 			card.Replies = []answer{}
 			return card
 		}
 		route := c.Vows[i]
-		preview := fmt.Sprintf("%s  ·  %s\nUp to %s ×2  ·  %s", route.Title, route.Stops[0].Action, f.material(route.Gift).Name, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4)))
+		preview := fmt.Sprintf("After the guardian  ·  %s\n%s\nUp to %s ×2  ·  %s", route.Title, route.Stops[0].Action, f.material(route.Gift).Name, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4)))
 		if bond := f.bondPreview(d.ID, i); bond != "" {
 			preview += "\n" + bond
 		}

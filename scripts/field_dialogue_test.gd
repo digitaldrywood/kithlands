@@ -209,14 +209,19 @@ func _run() -> void:
 	check(actions[-1] == "lesson:kest:abc:1", "lesson stays direct")
 	card = card.duplicate(true)
 	card.replies = null
+	card.follow_up = "Next  ·  Recover the key\nAfter the guardian  ·  The signal\nLight the beacon"
+	card.reward = "Brass token"
 	card.response = "The route is safe. ".repeat(8)
 	panel.refresh({"council":card})
 	await process_frame
 	check_layout()
 	check(panel.farewell.visible and not panel.confirm.visible and panel.card.replies.is_empty(), "resolved state")
+	check(panel.follow_up.visible and panel.follow_up.text == card.follow_up, "Show the pledge handoff")
+	check(panel.follow_up.position.y >= panel.gift.get_rect().end.y, "Keep next action below the gift")
 	panel._process(.6)
 	press(KEY_KP_ENTER)
 	check(not panel.visible, "keypad farewell")
+	card.erase("follow_up")
 	var people := preload("res://region_residents.gd").new()
 	root.add_child(people)
 	people.populate("kest", [{"id":"host","kind":"story","prop":"npc","model":"Courier","x":2.,"z":0.}], [])

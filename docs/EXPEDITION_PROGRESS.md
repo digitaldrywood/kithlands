@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The promise and the next task
+
+The [pledge preview](proofs/expedition-pledge-ZAP0ir/cistern1.webp) explains when the new path starts. Alden received [Dewheart for the cistern](proofs/expedition-pledge-ZAP0ir/cistern3.webp) or [a river pearl for the spawning pools](proofs/expedition-pledge-ZAP0ir/pools3.webp). Both choices [kept the trout objective](proofs/expedition-pledge-ZAP0ir/pools4.webp). Inspected both branches in headless Chromium. TestPledgeHandoff compared 18 decisions with their first restoration task and checked legacy saves. Pledge, ChronicleChoices, ChronicleMigration, StoryNotes and headless Godot dialogue and journal checks passed. Native and physical tablet views remain unchecked.
+
 ## December 18 · Resume with fast input
 
 Alden pressed F, 2, 2 without waiting for the millstone to render. Chromium recorded two consecutive moves on the requested board and no Guard action. Inspected [three aligned wheels](proofs/expedition-keys-RvKqpq/step4.webp) and [the final mastery payment](proofs/expedition-keys-RvKqpq/step5.webp). The client buffers up to eight early numbers for 1.4 seconds. The headless Godot trial input test covers queued requests, invalid controls, timeout, rejection, combat, mismatched boards and Escape. Journal checks also passed. Native and physical tablet checks remain open.
