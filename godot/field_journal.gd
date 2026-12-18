@@ -322,7 +322,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			book._alternate("story:visit:%s:%s" % [e.return_home, e.id], "Travel & track")
 		return
 	if paused_bond(e):
-		lines.append("[color=#f3ce87]%s[/color]" % e.objective)
+		var progress := "   ·   " + str(e.progress) if e.get("progress") else ""
+		lines.append("[color=#f3ce87]%s[/color]" % e.objective + progress)
 		lines.append("At camp or an inn, add %s to your party to continue." % e.label)
 		lines.append(e.description)
 		book._action("bond_hero:" + e.companion, "View %s in roster" % e.label)

@@ -157,6 +157,24 @@ func _check_openings() -> void:
 	hud.info.roster[0].active = true
 	steps.refresh(hud, Vector2.ZERO)
 	assert("joined" in steps.title.text and steps.help.text == "View in roster")
+	assert(not steps.orders.visible)
+	hud.info.leader = 0
+	var plan := {"moves": ["guard"], "cooldowns": "ready", "heal": 55}
+	var tactic := {"switch":"auto", "active":"normal", "normal":plan}
+	hud.info.party.append({"hero_id":"brin", "role":"Tank", "tactic":tactic})
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.orders.visible and not steps.text.visible and "Guard 55%" in steps.orders.text)
+	var selected := []
+	steps.review_orders.connect(func(id): selected.append(id))
+	steps.orders.pressed.emit()
+	assert(selected == ["brin"])
+	plan.cooldowns = "boss"
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Boss only" in steps.orders.text)
+	hud.info.leader = 1
+	hud.info.party[1].tactic = {"active":"preset", "label":"Manual"}
+	steps.refresh(hud, Vector2.ZERO)
+	assert("On handoff · Manual" in steps.orders.text)
 	hud.info.can_swap = false
 	steps.refresh(hud, Vector2.ZERO)
 	assert(not steps.visible and steps.recruit_id == "")

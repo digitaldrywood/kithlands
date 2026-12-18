@@ -5,12 +5,18 @@ extends SceneTree
 func _initialize() -> void:
 	var editor := preload("res://companion_profiles.gd").new()
 	var plan := {
-		"heal": 60., "threat": 75., "mana": 40., "avoid": true, "damage": true, "cooldowns": "burst"
+		"moves": ["guard", "mend"], "heal": 60., "threat": 75., "mana": 40., "avoid": true, "damage": true, "cooldowns": "burst"
 	}
 	editor.draft = {"mana": 5}
 	assert(editor.summary("Healer", plan) == "Heal 60% · Keep 40 MP · Save burst")
 	assert(editor.summary("Tank", plan).begins_with("Guard 60%"))
 	assert(editor.summary("DPS", plan).begins_with("Threat 75%"))
+	plan.moves = null
+	assert(editor.summary("Healer", plan).begins_with("Heal off"))
+	plan.moves = ["guard"]
+	plan.cooldowns = "hold"
+	assert(editor.summary("Tank", plan).begins_with("Guard off"))
+	plan.moves = ["guard", "mend"]
 	plan.mana = 100
 	plan.heal = 100
 	plan.threat = 100

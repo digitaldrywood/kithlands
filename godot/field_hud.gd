@@ -1094,13 +1094,10 @@ func _layout_recipe(y: float) -> void:
 	var plan: Dictionary = info.recipe_plan
 	var height := 34 + 21 * mini(3, plan.lines.size())
 	var limit := joystick.position.y if touch else sheet.size.y - 153
+	if steps.visible:
+		y = maxf(y, steps.get_rect().end.y + 5)
 	if y + height > limit:
 		return
-	if steps.visible:
-		if steps.get_rect().end.y + height + 5 < limit:
-			y = steps.get_rect().end.y + 5
-		else:
-			steps.hide()
 	_place(recipe_button, 17, y, 276, height, "Open recipe   ·   " + plan.name)
 
 

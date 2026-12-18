@@ -18,16 +18,25 @@ var previous := {}
 var mode := ""
 
 
+static func rule_summary(role: String, plan: Dictionary, compact := false) -> String:
+	var moves: Array = plan.get("moves") if plan.get("moves") != null else []
+	if role in ["Healer", "Tank"]:
+		var healing := role == "Healer"
+		var skill := "Heal" if healing else "Guard"
+		if not moves.has("mend" if healing else "guard") or plan.cooldowns == "hold":
+			return skill + " off"
+		if compact and plan.cooldowns == "boss":
+			return "Boss only"
+		return "%s %d%%" % [skill, int(plan.heal)]
+	if not plan.damage:
+		return "Damage off"
+	return "Threat %d%%" % int(plan.threat) if plan.avoid else "No threat cap"
+
+
 # Compare the two saved plans without opening either editor. Keep the
 # preview independent of the unsaved draft and of direct target overrides.
 func summary(role: String, plan: Dictionary) -> String:
-	var rule := "Damage off"
-	if role == "Healer":
-		rule = "Heal %d%%" % int(plan.heal)
-	elif role == "Tank":
-		rule = "Guard %d%%" % int(plan.heal)
-	elif plan.damage:
-		rule = "Threat %d%%" % int(plan.threat) if plan.avoid else "No threat cap"
+	var rule := rule_summary(role, plan)
 	var reserve := "Keep %d MP" % int(plan.mana)
 	return " · ".join([rule, reserve, SPENDING[plan.cooldowns]])
 

@@ -28,6 +28,7 @@ func _ready() -> void:
 	game.shelf._button(trigger, "Party orders   ·   T", self)
 	trigger.pressed.connect(toggle)
 	game.hud.party_help.connect(_open_lesson)
+	game.hud.steps.review_orders.connect(_open_orders)
 	curtain.color = Color("050a12ed")
 	add_child(curtain)
 	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -90,8 +91,12 @@ func _process(delta: float) -> void:
 
 
 func _open_lesson() -> void:
+	_open_orders(game.state.party[int(game.state.leader)].hero_id)
+
+
+func _open_orders(id: String) -> void:
 	if trigger.visible:
-		selected = game.state.party[int(game.state.leader)].hero_id
+		selected = id
 		toggle()
 
 

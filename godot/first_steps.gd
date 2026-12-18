@@ -4,6 +4,9 @@ extends Panel
 signal manual
 signal dismiss
 signal inspect_gear(id: String)
+signal review_orders(id: String)
+const Profiles := preload("res://companion_profiles.gd")
+var orders := Button.new()
 var gear := Button.new()
 var gear_id := ""
 var title := Label.new()
@@ -29,17 +32,17 @@ func _ready() -> void:
 	plate.set_border_width_all(1)
 	add_theme_stylebox_override("panel", plate)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for node in [title, text, help, skip, gear]:
+	for node in [title, text, help, skip, gear, orders]:
 		add_child(node)
 		node.add_theme_font_size_override("font_size", 16)
 		node.add_theme_color_override(
 			"font_color", Color("f5d69b") if node != text else Color("f1f1e1")
 		)
-	for key in [help, skip, gear]:
+	for key in [help, skip, gear, orders]:
 		key.focus_mode = Control.FOCUS_NONE
 		key.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var bg := plate.duplicate() as StyleBoxFlat
-		bg.bg_color = Color("183d40" if key == help else "111c26")
+		bg.bg_color = Color("183d40" if key in [help, orders] else "111c26")
 		key.add_theme_stylebox_override("normal", bg)
 	title.position = Vector2(13, 9)
 	text.position = Vector2(13, 34)
@@ -50,6 +53,14 @@ func _ready() -> void:
 	skip.text = "Skip"
 	skip.position = Vector2(184, 84)
 	skip.size = Vector2(85, 41)
+	orders.position = Vector2(11, 33)
+	orders.size = Vector2(258, 46)
+	orders.add_theme_font_size_override("font_size", 15)
+	orders.hide()
+	orders.pressed.connect(func():
+		if orders.visible and recruit_id:
+			review_orders.emit(recruit_id)
+	)
 	gear.text = "Inspect gear"
 	gear.position = Vector2(11, 84)
 	gear.size = Vector2(106, 41)
@@ -74,6 +85,25 @@ func _heirloom(info: Dictionary, hero: Dictionary) -> String:
 	return ""
 
 
+func _order_caption(info: Dictionary) -> String:
+	for i in info.party.size():
+		var member: Dictionary = info.party[i]
+		if member.get("hero_id") != recruit_id or not member.get("tactic"):
+			continue
+		var tactic: Dictionary = member.tactic
+		var slot: String = tactic.get("active", "preset")
+		var mode: String = tactic.get("label", "Preset")
+		var rule := ""
+		if slot in ["normal", "boss"] and tactic.get(slot):
+			var plan: Dictionary = tactic[slot]
+			mode = Profiles.MODES.get(tactic.get("switch"), slot.capitalize())
+			rule = Profiles.rule_summary(member.role, plan, true)
+		var subject: String = "On handoff" if i == info.get("leader") else member.role
+		var detail := rule + " · " if rule else ""
+		return subject + " · " + mode + "\n" + detail + "Edit orders ›"
+	return ""
+
+
 func refresh(hud, at: Vector2) -> void:
 	recruit_id = ""
 	var joined: Dictionary = {}
@@ -83,6 +113,9 @@ func refresh(hud, at: Vector2) -> void:
 				joined = hero
 				recruit_id = hero.id
 				break
+	orders.text = _order_caption(hud.info) if joined.get("active") else ""
+	orders.visible = not orders.text.is_empty()
+	text.visible = not orders.visible
 	recruiting = hud.info.get("recruit_guide", false)
 	visible = (
 		(not joined.is_empty() or recruiting or hud.info.get("first_steps", false))

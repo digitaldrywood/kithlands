@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Orders on recruitment
+
+In an isolated 1280×720 Chrome replay, [Mira joined with Auto and Heal 60%](proofs/expedition-recruit-uodreh/1.webp). A 300 ms click [opened Mira’s own plans](proofs/expedition-recruit-uodreh/3.webp) while Alden kept the lead. Pinning Boss [updated the welcome card to 80%](proofs/expedition-recruit-uodreh/5.webp). Done [restored the Stonecut edge pin](proofs/expedition-recruit-uodreh/6.webp). A separate 1087×843 replay also selected Mira directly. Held and omitted heals and guards now show as off. Restored paused companion quest counts after field_journal_test caught a missing progress line. Headless field_journal_test, field_profile_summary_test, field_support_test, field_resume_test, the Web export and targeted Go recruitment tests passed.
+
 ## December 18 · Restoring homeland training
 
 The journal intercepted trainer replies for all nine homelands. Reproduced Hold the Ford failing for Alden, then restricted the journal to known carving IDs. The existing trainer now handles both lessons, switching, and persistence again. The training test checks that the journal declines every offered trainer reply. Targeted TestHomelandVisit.*, TestHomelandTraining and TestCourt.* passed together, as did make balance-sim.
