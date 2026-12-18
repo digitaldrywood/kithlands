@@ -1939,6 +1939,25 @@ func TestDungeonReturnSafety(t *testing.T) {
 	}
 }
 
+func TestMillRestoration(t *testing.T) {
+	f := fresh(t)
+	f.questSite(f.place("dawn"))
+	f.questSite(f.place("dusk"))
+	if f.frame(true).MillRunning {
+		t.Fatal("bells alone freed the wheel")
+	}
+	e := f.foe(f.reprise.Boss)
+	f.hit(e, 0, e.HP+100, "attack")
+	if !f.frame(false).MillRunning || !reloadOrders(t, f).frame(true).MillRunning {
+		t.Fatal("the first victory should restore the wheel before turn-in and across reload")
+	}
+	f = fresh(t)
+	f.questItem("done:queen", 1)
+	if !f.frame(true).MillRunning {
+		t.Fatal("older completion without kill history lost the wheel")
+	}
+}
+
 func TestVaultGateDifficulty(t *testing.T) {
 	f := fresh(t)
 	e := f.foe("drowned")

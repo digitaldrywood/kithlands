@@ -251,6 +251,10 @@ func run() -> void:
 		check(release.global_position == Vector3(-2, 1, 3), "marked ground")
 	await create_timer(1.4).timeout
 	check(fx.voices == 0, "native cue cleanup")
+	fx.mill_paddle(Vector2(1.2, -4.))
+	var paddle := fx.get_child(-1) as AudioStreamPlayer3D
+	check(paddle.global_position == Vector3(1.2, 1., -4.) and paddle.bus == &"Ambience", "mill paddle")
+	check(paddle.volume_db <= -23. and paddle.pitch_scale < .75, "quiet mill paddle")
 	for tone in [.5, .375]:
 		var before := fx.voices
 		fx.chapel_bell(Vector2(230., -47.), tone)

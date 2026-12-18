@@ -109,17 +109,18 @@ type journalEntry struct {
 	Done        bool          `json:"done"`
 }
 type questView struct {
-	QuestHosts map[string]string `json:"quest_hosts,omitempty"`
-	Boats      int               `json:"paper_boats,omitempty"`
-	RiverCrowd bool              `json:"river_crowd,omitempty"`
-	BoatsLit   bool              `json:"boats_lit,omitempty"`
-	Flotilla   *lockView         `json:"flotilla,omitempty"`
-	Court      string            `json:"court,omitempty"`
-	Lights     int               `json:"lights,omitempty"`
-	Council    *councilCard      `json:"council,omitempty"`
-	AwayBonds  []journalEntry    `json:"away_bonds,omitempty"`
-	Quests     []journalEntry    `json:"quests"`
-	Dialogue   string            `json:"dialogue"`
+	QuestHosts  map[string]string `json:"quest_hosts,omitempty"`
+	MillRunning bool              `json:"mill_running,omitempty"`
+	Boats       int               `json:"paper_boats,omitempty"`
+	RiverCrowd  bool              `json:"river_crowd,omitempty"`
+	BoatsLit    bool              `json:"boats_lit,omitempty"`
+	Flotilla    *lockView         `json:"flotilla,omitempty"`
+	Court       string            `json:"court,omitempty"`
+	Lights      int               `json:"lights,omitempty"`
+	Council     *councilCard      `json:"council,omitempty"`
+	AwayBonds   []journalEntry    `json:"away_bonds,omitempty"`
+	Quests      []journalEntry    `json:"quests"`
+	Dialogue    string            `json:"dialogue"`
 }
 
 func (f *fieldSession) initQuests(dir string) error {
@@ -904,6 +905,7 @@ func (f *fieldSession) describeCraftOrder(row *journalEntry) {
 func (f *fieldSession) questFrame(frame *fieldFrame) {
 	defer f.lockFrame(frame)
 	defer f.bellFrame(frame)
+	frame.MillRunning = f.Marks["kill:boss"] > 0 || f.done("queen") || f.Replays > 0 || f.Replay != nil
 	frame.QuestHosts = f.questHosts()
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)

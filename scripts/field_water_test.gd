@@ -154,12 +154,18 @@ func _check_race(sky: Node3D) -> void:
 	if hub.distance_to(Vector3(1.2, 1.14, -4.)) > .001:
 		push_error("Wheel no longer above the millrace")
 		failed = true
+	var jammed := wheel.basis
+	if sky.turn_wheel(wheel, 1., false) or sky.spray.emitting or wheel.basis != jammed or sky.water.get_shader_parameter("paddle") != Vector2.ZERO:
+		push_error("Jammed mill is still turning or throwing spray")
+		failed = true
 	for hz in [30, 60, 120]:
+		var beats := 0
 		wheel.rotation = Vector3.ZERO
 		var phase := Vector2.RIGHT
 		for tick in 14 * hz:
 			var before := wheel.basis.inverse() * Vector3.DOWN
-			sky.turn_wheel(wheel, 1. / hz)
+			if sky.turn_wheel(wheel, 1. / hz):
+				beats += 1
 			var axle: Vector2 = sky.water.get_shader_parameter("axle")
 			var paddle: Vector2 = sky.water.get_shader_parameter("paddle")
 			var motion := wheel.basis * before
@@ -173,6 +179,9 @@ func _check_race(sky: Node3D) -> void:
 				failed = true
 				break
 			phase = paddle
+		if beats != 6 or not sky.spray.emitting:
+			push_error("Restored wheel lost its paddle rhythm or spray")
+			failed = true
 		sky.turn_wheel(wheel, 0.)
 		if phase != sky.water.get_shader_parameter("paddle"):
 			push_error("Paused mill advanced its wake")

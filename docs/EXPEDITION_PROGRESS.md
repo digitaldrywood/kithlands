@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Water on the paddles
+
+Elin’s wheel stays still until the first Queen victory. Older saves can restore it from the completed quest or a replay. The river continues to flow. The paddles, spray, ripples and nearby splashes resume together. Alden’s starting area has its own spindle.
+
+Inspected matching browser saves by the same bridge with the [jammed wheel](proofs/expedition-wheel-cNCggZQW/jammed1.webp) [holding still](proofs/expedition-wheel-cNCggZQW/jammed2.webp) and the [restored wheel](proofs/expedition-wheel-cNCggZQW/turning1.webp) [turning](proofs/expedition-wheel-cNCggZQW/turning2.webp). TestMillRestoration, vault and boss credit tests passed. Ran field_water_test.gd at simulated 30, 60 and 120 Hz and field_audio_test.gd headlessly. Fixed a spray emitter leak exposed by the first audio run and repeated both tests cleanly. The sound was checked for position, bus, pitch and gain. Listening and native visual review remain open.
+
 ## December 17 · Fighting the Belfry Queen
 
 At 65% health, Shattered Chime marks the farthest living party member in sight. At 28%, Final Toll closes around the Queen. The warning names the distant target, the circle stays where it was announced and the outcome replaces the warning. The diver’s replay still begins with its chosen verse.

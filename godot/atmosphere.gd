@@ -9,6 +9,7 @@ var surfaces: Array[ShaderMaterial] = []
 var water := ShaderMaterial.new()
 var noise := NoiseTexture2D.new()
 var motes := CPUParticles3D.new()
+var spray: CPUParticles3D
 var backdrop := ShaderMaterial.new()
 var shelf: MeshInstance3D
 var reef := ShaderMaterial.new()
@@ -16,7 +17,14 @@ var current := 0
 var mist := Node3D.new()
 
 
-func turn_wheel(wheel: Node3D, seconds: float) -> void:
+func turn_wheel(wheel: Node3D, seconds: float, running := true) -> bool:
+	if spray.emitting != running:
+		spray.emitting = running
+		if not running:
+			water.set_shader_parameter("paddle", Vector2.ZERO)
+	if not running:
+		return false
+	var previous := floori(-6. * atan2(wheel.basis.y.z, wheel.basis.y.y) / TAU)
 	# The undershot wheel travels downstream (+Z) at its lowest point.
 	wheel.rotate_x(-seconds * .48)
 	# The game can stop the wheel independently of the shader clock.
@@ -24,6 +32,7 @@ func turn_wheel(wheel: Node3D, seconds: float) -> void:
 	water.set_shader_parameter("axle", axle)
 	# One pressure crest per blade, including across the wrapped axle angle.
 	water.set_shader_parameter("paddle", Vector2.from_angle(-24. * axle.angle()))
+	return previous != floori(-6. * axle.angle() / TAU)
 
 
 func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
@@ -99,7 +108,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 		"lanterns", PackedVector3Array([lamps[0].position, lamps[1].position, lamps[2].position])
 	)
 	# Spray coming off the river side of the paddle wheel.
-	var spray := CPUParticles3D.new()
+	spray = CPUParticles3D.new()
 	add_child(spray)
 	spray.position = Vector3(1.17, .09, -3.13)
 	spray.direction = Vector3(-.19, .75, 1)

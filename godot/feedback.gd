@@ -388,6 +388,12 @@ func silence() -> void:
 	voices = 0
 
 
+func mill_paddle(at: Vector2) -> void:
+	if not sounds.has("paddle"):
+		sounds.paddle = load("res://audio/sfx/splash.wav")
+	play_effect("paddle", at, -9., variation.randf_range(.63, .74))
+
+
 func chapel_bell(at: Vector2, tone := .375) -> void:
 	if not sounds.has("shell_bell"):
 		sounds["shell_bell"] = _station_voice(true)
@@ -499,7 +505,7 @@ func play_effect(
 	# Sol's distant chimes and a puzzle confirmation use the same sample.
 	# Keep foreground confirmations audible when ambience has been turned off.
 	var ambient := (
-		id in ["owl", "cart"]
+		id in ["owl", "cart", "paddle"]
 		or (id in ACCENTS.values() and (id != "chime" or at.is_finite()))
 		or id in REGIONAL.values()
 	)

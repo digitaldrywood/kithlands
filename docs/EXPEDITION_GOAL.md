@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Restore the Vale waterwheel](EXPEDITION_PROGRESS.md#december-17--water-on-the-paddles) after the first Queen victory, including returning saves.
 - [x] [Give the Belfry Queen distinct phase attacks](EXPEDITION_PROGRESS.md#december-17--fighting-the-belfry-queen) with readable warnings and results on the first visit.
 - [x] [Keep the speaker’s next offer in the conversation](EXPEDITION_PROGRESS.md#december-17--linn-and-the-stolen-lamp) without accepting it automatically.
 - [x] [Guide the party through the shuffled vault](EXPEDITION_PROGRESS.md#december-17--a-chord-of-brass) and make both bell strikes and the door opening clear.

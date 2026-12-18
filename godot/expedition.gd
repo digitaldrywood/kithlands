@@ -1502,8 +1502,9 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 
 
 func _process(dt: float) -> void:
-	if wheel:
-		weather.turn_wheel(wheel, dt)
+	if wheel and weather.turn_wheel(wheel, dt, state.get("mill_running", false)):
+		if center.distance_squared_to(wheel.global_position) < 196. and not feedback.indoors:
+			feedback.mill_paddle(Vector2(wheel.global_position.x, wheel.global_position.z))
 	memorial.drift(state.get("paper_boats", 0), center, dt, state.get("boats_lit", false))
 	if feedback.score:
 		feedback.score.reading = (
