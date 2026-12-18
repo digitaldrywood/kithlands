@@ -28,7 +28,7 @@ func TestPilgrimage(t *testing.T) {
 			"profiles", "profiles-open", "profiles-archivist", "profiles-trios", "profiles-hold", "profiles-relaxed", "profiles-only", "vesper-retry",
 			"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry",
 			"techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works",
-			"network", "toolsmith", "careers", "projects", "grand", "grand-alt",
+			"network", "toolsmith", "careers", "projects", "grand", "grand-alt", "grand-relaxed", "grand-alt-relaxed",
 		}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
@@ -145,7 +145,17 @@ func TestBacklineFounderJourney(t *testing.T) {
 	}
 }
 
-func runPilgrimage(t *testing.T, seed int64, mode string) {
+func pilgrimagePacing(mode string) (string, bool) {
+	switch mode {
+	case "grand-relaxed", "grand-alt-relaxed":
+		return strings.TrimSuffix(mode, "-relaxed"), true
+	default:
+		return mode, mode == "profiles-relaxed"
+	}
+}
+
+func runPilgrimage(t *testing.T, seed int64, setting string) {
+	mode, relaxed := pilgrimagePacing(setting)
 	start := time.Now()
 	loaded, path := pilgrimWorld(t, seed, "alden")
 	p := &pilgrimage{
@@ -162,12 +172,12 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	defer func() { t.Logf("Local quest approaches: %d", p.approaches) }()
 	p.skipCounters = mode == "profiles-open"
 	p.holdBoss = mode == "profiles-hold"
-	p.relaxedParty = mode == "profiles-relaxed"
+	p.relaxedParty = relaxed
 	p.companionsOnly = mode == "profiles-only" || p.vesperRetry
-	if p.profiles {
+	if p.profiles || relaxed {
 		defer func() {
-			t.Logf("IMPACTS seed=%d mode=%s guardian_targets=%d damage=%d peak=%d two_or_less=%d tank_damage=%d tank_healed=%d skipped_counters=%d", seed, mode, p.guardianHits, p.guardianDamage, p.guardianPeak, p.guardianSmall, p.tankHits, p.tankHeals, p.skippedCounters)
-			t.Logf("PRESSURE seed=%d mode=%s encounters=%d downs=%d wipes=%d low=%d slow_turns=%d skipped_interrupts=%d", seed, mode, p.encounters, p.downs, p.wipes, p.low, p.slowTurns, p.skippedInterrupts)
+			t.Logf("IMPACTS seed=%d mode=%s guardian_targets=%d damage=%d peak=%d two_or_less=%d tank_damage=%d tank_healed=%d skipped_counters=%d", seed, setting, p.guardianHits, p.guardianDamage, p.guardianPeak, p.guardianSmall, p.tankHits, p.tankHeals, p.skippedCounters)
+			t.Logf("PRESSURE seed=%d mode=%s encounters=%d downs=%d wipes=%d low=%d slow_turns=%d skipped_interrupts=%d", seed, setting, p.encounters, p.downs, p.wipes, p.low, p.slowTurns, p.skippedInterrupts)
 		}()
 	}
 	switch mode {
@@ -1229,6 +1239,25 @@ func (p *pilgrimage) collectSupply(q questDef, site *fieldSite) {
 		return
 	}
 	p.fail("missing tracked pile for " + q.ID)
+}
+
+func TestPilgrimagePacing(t *testing.T) {
+	for _, tc := range []struct {
+		setting, mode string
+		relaxed       bool
+	}{
+		{"grand", "grand", false},
+		{"grand-alt", "grand-alt", false},
+		{"grand-relaxed", "grand", true},
+		{"grand-alt-relaxed", "grand-alt", true},
+		{"profiles-relaxed", "profiles-relaxed", true},
+		{"profiles-open", "profiles-open", false},
+	} {
+		mode, relaxed := pilgrimagePacing(tc.setting)
+		if mode != tc.mode || relaxed != tc.relaxed {
+			t.Errorf("%s got mode %q relaxed %t, want %q relaxed %t", tc.setting, mode, relaxed, tc.mode, tc.relaxed)
+		}
+	}
 }
 
 func TestPilgrimageProfilePacing(t *testing.T) {
