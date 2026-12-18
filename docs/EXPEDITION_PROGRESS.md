@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Following the brass
+
+The completed journal and the hand-in conversation now share the same rules for choosing an unfinished story lead. As the player advances, the journal shows the next eligible clue. When every linked quest is finished, the link disappears. No save conversion is needed.
+
+In an isolated Chromium fixture with the blade already forged, I [met Linn](proofs/expedition-thread-zIJSXr/step2.webp), [claimed the reward](proofs/expedition-thread-zIJSXr/step3.webp), chose Farewell and reloaded. Journal → Done showed [one payment](proofs/expedition-thread-zIJSXr/step5.webp) and [the brass clue](proofs/expedition-thread-zIJSXr/step6.webp). View opened [Elin’s offer](proofs/expedition-thread-zIJSXr/step7.webp) without accepting it or moving Alden. TestSmithStoryThreads covers all five branches and the finished chain. Targeted handoff, journal, topic and crafting tests, headless field_journal_test.gd, Web export and make balance-sim passed.
+
 ## December 18 · Roadside iron for Linn
 
 Crafting orders compare the straight-line travel time to gathering range with each deposit’s remaining refill time. A miner near Linn still gets the nearby vein. At Emberforge the same order can use two roadside deposits. This estimate does not account for obstacles. The tracker shows a search area and leaves the player to find the ore.

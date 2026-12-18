@@ -102,6 +102,7 @@ type journalEntry struct {
 	Region      string        `json:"region,omitempty"`
 	Level       int           `json:"level,omitempty"`
 	Previous    string        `json:"previous,omitempty"`
+	Lead        string        `json:"lead,omitempty"`
 	Icon        string        `json:"icon,omitempty"`
 	Local       bool          `json:"local,omitempty"`
 	StepsDone   int           `json:"steps_done,omitempty"`
@@ -1026,6 +1027,10 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
 		}
 		if row.Done {
+			if next, line := f.storyThread(q.Threads); next != nil {
+				row.Lead = next.ID
+				row.Description += "\n\n" + line
+			}
 			row.Progress = "Complete"
 			row.Objective = ""
 			row.Ready = false

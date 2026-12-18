@@ -556,7 +556,7 @@ static func _connections(book, entry: Dictionary, lines: PackedStringArray) -> v
 	var previous: Dictionary = {}
 	var chapters: Array = book.state.get("away_bonds" if entry.get("away") else "quests", [])
 	for q in chapters:
-		if q.get("previous", "") == entry.id:
+		if q.get("previous", "") == entry.id or q.id == entry.get("lead", ""):
 			children.append(q)
 		if q.id == entry.get("previous", ""):
 			previous = q

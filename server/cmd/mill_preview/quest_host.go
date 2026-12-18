@@ -570,24 +570,32 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: m.host})
 }
 
-func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, threads []questThread) {
+func (f *fieldSession) storyThread(threads []questThread) (*questDef, string) {
 	for _, thread := range threads {
-		for _, next := range f.questBook {
-			if next.ID != thread.Quest || f.done(next.ID) || !f.done(next.After) {
-				continue
+		for i := range f.questBook {
+			next := &f.questBook[i]
+			if next.ID == thread.Quest && !f.done(next.ID) && f.done(next.After) {
+				return next, thread.Line
 			}
-			c.Clue += " " + thread.Line
-			details.Work = fmt.Sprintf("Level %d · %s · %s", next.Level, next.Name, f.place(next.NPC).Name)
-			reply := answer{ID: "track:" + next.ID, Label: "Track quest"}
-			if next.NPC == f.meeting.host {
-				reply = answer{ID: "topic:" + next.ID, Label: "Ask about it"}
-			} else if hint := f.questAdvice(next); hint != "" {
-				details.Work += "\n" + hint
-			}
-			c.Replies = append(c.Replies, reply)
-			return
 		}
 	}
+	return nil, ""
+}
+
+func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, threads []questThread) {
+	next, line := f.storyThread(threads)
+	if next == nil {
+		return
+	}
+	c.Clue += " " + line
+	details.Work = fmt.Sprintf("Level %d · %s · %s", next.Level, next.Name, f.place(next.NPC).Name)
+	reply := answer{ID: "track:" + next.ID, Label: "Track quest"}
+	if next.NPC == f.meeting.host {
+		reply = answer{ID: "topic:" + next.ID, Label: "Ask about it"}
+	} else if hint := f.questAdvice(*next); hint != "" {
+		details.Work += "\n" + hint
+	}
+	c.Replies = append(c.Replies, reply)
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {

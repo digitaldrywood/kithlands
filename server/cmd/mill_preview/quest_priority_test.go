@@ -416,6 +416,18 @@ func TestSmithStoryThreads(t *testing.T) {
 			if card == nil || !card.Solved || !f.done("smith") {
 				t.Fatal("missing hand-in", card)
 			}
+			rows := f.frame(false).Quests
+			row := slices.IndexFunc(rows, func(row journalEntry) bool { return row.ID == "smith" })
+			if row < 0 {
+				t.Fatal("missing completed order")
+			}
+			completed := rows[row]
+			if want == "finished" && completed.Lead != "" || want != "finished" && completed.Lead != want {
+				t.Fatal("journal lost the next lead", completed)
+			}
+			if strings.ReplaceAll(completed.Description, "\n\n", " ") != card.Clue {
+				t.Fatal("journal lost the clue", completed.Description, card.Clue)
+			}
 			if want == "finished" {
 				if len(card.Replies) != 0 {
 					t.Fatal("reopened completed story", card.Replies)
