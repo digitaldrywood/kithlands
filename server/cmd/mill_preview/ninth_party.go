@@ -174,11 +174,20 @@ func (f *fieldSession) lockDefender(prefix string) *foeState {
 	return nil
 }
 
+func (f *fieldSession) lockBranch(id string) int {
+	for branch := range 2 {
+		if f.Marks["pledge:"+id+":"+strconv.Itoa(branch)] > 0 {
+			return branch
+		}
+	}
+	return f.memoryBranch(id)
+}
+
 // An appropriate pledge eliminates a sentry. Completed town projects add
 // one supply each. Store these results when the delegate leaves the table,
 // so changing the roster at camp can't rewrite a rescue in progress.
 func (f *fieldSession) lockAid(id string, w lockWard) (int, bool) {
-	i := f.memoryBranch(id)
+	i := f.lockBranch(id)
 	match := f.court.Dock.Allies[id][i][0] == w.Call
 	n := 0
 	if match {
@@ -255,14 +264,14 @@ func (f *fieldSession) lockCard() *councilCard {
 			if slices.Contains(r.Captains[:r.Leg], id) {
 				continue
 			}
-			branch := f.memoryBranch(id)
+			branch := f.lockBranch(id)
 			aid, match := f.lockAid(id, w)
 			ally := p.Allies[id][branch]
 			guards := len(w.Wave)
 			if match {
 				guards--
 			}
-			gift := f.material(f.memoryGift(id)).Name
+			gift := f.material(f.story(id).Chronicle.Choices[branch][2]).Name
 			preview := fmt.Sprintf("%s · %s\n%d guards · +%d aid · %s ×%d", ally[1], ally[0], guards, aid, gift, aid+1)
 			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("lock:%d:%s", r.Leg, id), Label: f.hero(id).Name, Preview: preview})
 		}
@@ -346,7 +355,7 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 		}
 		aid, match := f.lockAid(id, w)
 		r.Captains[r.Leg] = id
-		r.Choices[r.Leg] = f.memoryBranch(id)
+		r.Choices[r.Leg] = f.lockBranch(id)
 		r.Aid[r.Leg] = aid
 		for i := 0; i < 3; i++ {
 			if i == 2 && match {

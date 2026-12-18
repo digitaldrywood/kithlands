@@ -197,6 +197,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Preserve the rescue count and unfinished task at the lift](EXPEDITION_PROGRESS.md#december-17--picking-up-the-rescue) and guide players through rejected answers at the Roll Call.
 - [x] [Give the Iron Steward three distinct attacks](EXPEDITION_PROGRESS.md#december-17--the-steward-collects) with named warnings and ways to avoid losing mana.
 - [x] [Preview pilot consequences before dispatch](EXPEDITION_PROGRESS.md#december-17--choosing-a-pilot) and keep the reward fixed across saved roster changes.
+- [x] [Honor late pledges at the Ninth Lock](EXPEDITION_PROGRESS.md#december-18--late-pledges-at-the-ninth-lock) while preserving earlier errands and dispatched crews.
 - [x] [Recover interrupted rescues at the Ninth Lock](EXPEDITION_PROGRESS.md#december-17--the-towline-and-the-winch) with a barge bearing and winch instructions after switching leaders or returning.
 - [x] [Restore the Vale waterwheel](EXPEDITION_PROGRESS.md#december-17--water-on-the-paddles) after the first Queen victory, including returning saves.
 - [x] [Give the Belfry Queen distinct phase attacks](EXPEDITION_PROGRESS.md#december-17--fighting-the-belfry-queen) with readable warnings and results on the first visit.

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Late pledges at the Ninth Lock
+
+Accepting Water on credit before pledging used to lock Alden into the Cistern crew for future rescues. New dispatches now follow the pledge, including the pilot preview, guard count, crew and supplies. The original errand keeps its own reward. Crews already on the water keep the choice recorded at dispatch.
+
+In a headless browser with the earlier errand accepted and the spawning pools restored, [Alden’s preview](proofs/expedition-pilot-QqZqYX/step4.webp) showed Pike fishers, Rigging and a river pearl. [Sending Alden](proofs/expedition-pilot-QqZqYX/step5.webp) confirmed the fishers set their net under the hoist. TestNinthLockLatePledge reproduced the failure and passed after the fix, including reload and reward collection.
+
 ## December 18 · The missing payroll
 
 Tor wants to know where the watch payroll went on the night of the flood. Each of six chests contains a different clue. Inspecting an empty chest after accepting the job reveals the clue without paying out the treasure twice. Only the three clues actually found during the investigation go into the journal. Earlier saves keep their existing credit and gain notes for new discoveries.

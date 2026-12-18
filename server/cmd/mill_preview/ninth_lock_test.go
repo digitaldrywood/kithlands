@@ -724,6 +724,38 @@ func TestNinthPilotForecast(t *testing.T) {
 	}
 }
 
+func TestNinthLockLatePledge(t *testing.T) {
+	f := lockCampaign(t).f
+	f.warp(f.place(dock).point)
+	d := f.story("alden")
+	opening := memoryID(d.ID, 0)
+	f.questItem("accepted:"+opening, 1)
+	f.questItem("pledge:alden:1", 1)
+	f.questItem("vow:alden", 2)
+	ally := f.court.Dock.Allies[d.ID][1]
+	gift := d.Chronicle.Choices[1][2]
+	for _, ward := range f.court.Dock.Wards {
+		if _, match := f.lockAid(d.ID, ward); match != (ward.Call == ally[0]) {
+			t.Fatal("wrong rescue crew for", ward.Call)
+		}
+	}
+	preview := f.lockCard().Replies[0].Preview
+	if !strings.Contains(preview, ally[1]) || !strings.Contains(preview, f.material(gift).Name) {
+		t.Fatal("late pledge missing from pilot forecast", preview)
+	}
+	f.reply("reply:lock:0:alden")
+	if f.Lock.Choices[0] != 1 || f.Lock.Phase != "cross" {
+		t.Fatal("wrong rescue crew dispatched", f.Lock)
+	}
+	f = reloadOrders(t, f)
+	f.landCrew()
+	before := f.count(gift)
+	f.visitLock(f.place(dock))
+	if f.count(gift) != before+f.Lock.Aid[0]+1 || f.memoryBranch(d.ID) != 0 || f.memoryGift(d.ID) != d.Chronicle.Choices[0][2] {
+		t.Fatal("rescue supplies and accepted memory must keep their own choices")
+	}
+}
+
 func TestNinthLockCrews(t *testing.T) {
 	c := lockCampaign(t)
 	f := c.f
