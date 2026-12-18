@@ -102,10 +102,16 @@ type optionalLoot struct {
 	Bonus int `json:"bonus"`
 }
 
+type journalDiscovery struct {
+	Source  string `json:"source"`
+	Finding string `json:"finding"`
+}
+
 type journalEntry struct {
-	Stops        []fieldOption `json:"other_stops,omitempty"`
-	Lessons      []fieldOption `json:"lessons,omitempty"`
-	RouteChoices []fieldOption `json:"route_choices,omitempty"`
+	Discovery    *journalDiscovery `json:"discovery,omitempty"`
+	Stops        []fieldOption     `json:"other_stops,omitempty"`
+	Lessons      []fieldOption     `json:"lessons,omitempty"`
+	RouteChoices []fieldOption     `json:"route_choices,omitempty"`
 
 	OptionalLoot   *optionalLoot `json:"optional_loot,omitempty"`
 	speaker        string
@@ -1194,6 +1200,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if q.Companion != "" {
 			name := f.hero(q.Companion).Name
 			row.Companion = q.Companion
+			if row.Done {
+				row.Discovery = f.memoryDiscovery(q)
+			}
 			row.Reward += " · " + f.material(f.memoryGift(q.Companion)).Name
 			if bonus := f.previewMemoryBonus(q, companyXP); bonus > 0 {
 				row.Reward += fmt.Sprintf(" · +%d mastery", bonus)

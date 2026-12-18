@@ -122,6 +122,30 @@ func checkReserveStory(t *testing.T, f *fieldSession, id, text string) {
 	}
 }
 
+func checkDiscovery(t *testing.T, f *fieldSession, id, source, finding string) {
+	t.Helper()
+	var frame fieldFrame
+	f.questRows(&frame)
+	hero := f.Lineup[0]
+	f.Lineup[0] = ""
+	f.awayBonds(&frame)
+	f.Lineup[0] = hero
+	for _, rows := range [][]journalEntry{frame.Quests, frame.AwayBonds} {
+		i := slices.IndexFunc(rows, func(row journalEntry) bool { return row.ID == id })
+		if i < 0 || !rows[i].Done {
+			t.Fatal("missing completed chapter", id)
+		}
+		d := rows[i].Discovery
+		if finding == "" {
+			if d != nil {
+				t.Fatal("unearned discovery", id, d)
+			}
+		} else if d == nil || d.Source != source || d.Finding != finding {
+			t.Fatal("lost earned discovery", id, d)
+		}
+	}
+}
+
 func TestCompanionEvidence(t *testing.T) {
 	count := 0
 	for _, entry := range fresh(t).memories {
@@ -232,6 +256,7 @@ func TestCompanionEvidence(t *testing.T) {
 				}
 			}
 			checkReserveStory(t, f, q.ID, q.Evidence.Coda)
+			checkDiscovery(t, f, q.ID, q.Evidence.Name, q.Evidence.Finding)
 		})
 	}
 	if count != 6 {
@@ -372,6 +397,11 @@ func TestMemoryBranches(t *testing.T) {
 					}
 					f.Lineup[0] = h.ID
 					claimMemory(t, f, q, branch)
+					if q.Investigate != "" {
+						checkDiscovery(t, f, id, f.place(q.To).Name, q.Finding)
+					} else if q.Evidence != nil {
+						checkDiscovery(t, f, id, "", "")
+					}
 					card := f.conversation()
 					if card == nil || !card.Solved || !strings.Contains(card.Clue, q.Coda) || card.Errand.Item != f.Recent[0].Loot || f.questAction(row.Action) || f.Pinned != "" {
 						t.Fatal("claim or duplicate", id)

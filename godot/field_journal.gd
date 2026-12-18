@@ -874,6 +874,8 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 	if e.done:
 		if e.reward:
 			lines.append("[color=#8de0b2]Earned[/color]   " + e.reward)
+		if e.get("discovery"):
+			lines.append("[color=#a8cbe1]%s[/color]\n%s" % [e.discovery.source, e.discovery.finding])
 		lines.append(e.description)
 		return
 	var place := "[color=#a8cbe1]%s[/color]   ·   " % e.region if e.get("region") else ""

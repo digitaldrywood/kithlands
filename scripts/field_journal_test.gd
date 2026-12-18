@@ -547,6 +547,13 @@ func _initialize() -> void:
 	assert(bond_book.alternate == "swap:alden" and not "\n".join(lines_bond).contains("lead"))
 	bond.done = true
 	assert(Journal.caption(bond) == "Complete")
+	bond.reward = "9 gold"
+	bond.discovery = {"source": "Well", "finding": "A dark vein creeps up each wet stem."}
+	lines_bond.clear()
+	Journal._objective(bond, lines_bond)
+	assert(lines_bond.size() == 3 and "9 gold" in lines_bond[0])
+	assert("Well" in lines_bond[1] and bond.discovery.finding in lines_bond[1])
+	assert(lines_bond[2] == bond.description)
 	var paused := {"id": "aid_alden_0", "action": "story:resume", "label": "Resume quest", "done": false, "ready": false, "objective": "Meet the guide", "reward": "8 XP", "description": "Guide", "progress": "2 / 5"}
 	var guide_book := Page.new()
 	assert(Journal.heading(guide_book, paused, "").begins_with("Paused"))

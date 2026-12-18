@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Brin’s memorial rubbing
+
+In isolated Chrome, Brin started with two silver ore. The party [looted the last piece](proofs/expedition-clues-S4WtdO/5.webp) from a Moss Jelly and [examined the vein](proofs/expedition-clues-S4WtdO/8.webp) without Mining. Walked to Linn, [confirmed one set aside and two from bags](proofs/expedition-clues-S4WtdO/14.webp), then [collected the reward](proofs/expedition-clues-S4WtdO/15.webp). After reloading the browser, [the finding and outcome remained together](proofs/expedition-clues-S4WtdO/18.webp). [Air below](proofs/expedition-clues-S4WtdO/19.webp) stayed an offer. Existing investigation and pickup records determine which discoveries appear. Memory branches, optional evidence, reserve history, supply and investigation tests passed along with headless journal and handoff scripts, Web export and make balance-sim. The previous full make test run at the homeland training fix passed, including mill_preview in 1106.858 seconds.
+
 ## December 18 · Keeping combat effects with their caster
 
 Reproduced a save rejection when Fenn left during Tide before the next combat tick. A party change now drops effects from departed casters and reassigns retained effects and attack timers by hero. Loading reconciles a stale unlocked caster while still rejecting invalid pulse timers. Reproduced a second failed reload after a wounded hero with an incomplete legacy unlock record went into reserve. Founderless saves recover their actual party membership, using the home lineup during a recruitment story. TestTideCasterSwap, TestInsertionPreservesCaster, TestLegacyReserveRecovery, TestGlasshouseTideResume, targeted ancestry, solo, founder and roster tests, and make balance-sim passed.

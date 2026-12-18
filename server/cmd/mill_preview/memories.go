@@ -144,6 +144,16 @@ func (f *fieldSession) memoryChapter(q questDef) questDef {
 	return q
 }
 
+func (f *fieldSession) memoryDiscovery(q questDef) *journalDiscovery {
+	if q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
+		return &journalDiscovery{Source: q.Evidence.Name, Finding: q.Evidence.Finding}
+	}
+	if q.Investigate != "" && f.Marks["investigate:"+q.ID] == 2 {
+		return &journalDiscovery{Source: f.place(q.To).Name, Finding: q.Finding}
+	}
+	return nil
+}
+
 func (f *fieldSession) awayBonds(frame *fieldFrame) {
 	for _, q := range f.memories {
 		done := f.done(q.ID)
@@ -157,6 +167,7 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 		}
 		row.Previous = q.After
 		if done {
+			row.Discovery = f.memoryDiscovery(q)
 			if q.Coda != "" {
 				row.Description = q.Coda
 			}
