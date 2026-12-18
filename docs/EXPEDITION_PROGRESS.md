@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Hints at starter workstations
+
+In isolated Chrome, [clicking the mill before harvesting](proofs/expedition-bakery-ZX5gQ1/3.webp) pointed to West wheat. [Cutting with the mouse](proofs/expedition-bakery-ZX5gQ1/8.webp) and four F interactions emptied the bed. [Clicking the stubble](proofs/expedition-bakery-ZX5gQ1/13.webp) suggested grinding. After [milling](proofs/expedition-bakery-ZX5gQ1/16.webp), [another click](proofs/expedition-bakery-ZX5gQ1/17.webp) suggested baking. Hints never queued work or movement. TestBakerySiteHints checks before acceptance, after each step and out of reach. The bakery and detour tests, headless Godot script check and Web export passed.
+
 ## December 18 · Keeping track of the rescue
 
 The journal uses the saved pilot choices and aid for each boat. Chrome showed Rook and the Orchard pupils [in the Pilot House](proofs/expedition-crew-TE4RaC/9.webp) and [back in the quarry](proofs/expedition-crew-TE4RaC/12.webp). TestNinthPilotForecast checks the promised supplies after changing the roster and pledge, then reloading. TestNinthRescueLog checks both aid thresholds and removes unattainable targets once the last pilot departs. TestNinthRollCallRecovery verifies the clerk’s clue remains intact and the journal does not reveal the correct boat. The Ninth Lock, Homecoming and recruitment selection passed.

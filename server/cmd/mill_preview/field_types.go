@@ -307,6 +307,8 @@ type fieldFrame struct {
 	marketView
 	questView
 	fieldCast
+	SiteHints map[string]string `json:"site_hints,omitempty"`
+
 	Party       []fieldMember   `json:"party"`
 	Enemies     []fieldEnemy    `json:"enemies"`
 	Leader      int             `json:"leader"`

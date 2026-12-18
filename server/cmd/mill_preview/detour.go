@@ -376,6 +376,45 @@ func (f *fieldSession) bakerySite(site fieldSite) (bakerySite, bool) {
 	return bakerySite{}, false
 }
 
+func (f *fieldSession) detourSiteHint(site fieldSite) string {
+	id := f.errandID()
+	if id == "" || !strings.HasPrefix(site.ID, detourID(id)+"_") {
+		return ""
+	}
+	d := f.story(id)
+	p := d.Detour
+	t := f.trail(d)
+	switch t.status() {
+	case "done":
+		return ""
+	case "offer":
+		return "Talk to " + p.Host + " to start"
+	case "ready":
+		return "Return to " + p.Host + " for your reward"
+	}
+	if site.Kind == "detour" && (p.Mode != "ferry" || t.load) {
+		for i := 1; i < len(p.Stops); i++ {
+			if site.ID == stopID(id, i) && t.mask&(1<<(i-1)) != 0 {
+				return "Already helped · Visit " + p.Stops[t.next].Name
+			}
+		}
+	}
+	if b := p.Bakery; b != nil {
+		if t.load {
+			return "Deliver bread to " + p.Stops[t.next].Name
+		}
+		n, _ := f.bakeryProgress(d)
+		if f.Marks["cut:"+site.ID] >= b.Capacity {
+			return "Bed empty · " + f.bakeryObjective(d, n)
+		}
+		return f.bakeryObjective(d, n)
+	}
+	if p.Mode == "ferry" && !t.load {
+		return "Refill at " + p.Stops[t.next].Name
+	}
+	return ""
+}
+
 func (f *fieldSession) bakeryProgress(d storyDef) (int, string) {
 	key := detourID(d.ID)
 	b := d.Detour.Bakery

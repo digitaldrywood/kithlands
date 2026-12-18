@@ -1129,6 +1129,46 @@ func TestBakeryLegacyStock(t *testing.T) {
 	}
 }
 
+func TestBakerySiteHints(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	key := detourID("alden")
+	plot, mill, oven := workID("alden", 0), workID("alden", 2), workID("alden", 3)
+	check := func(id, want string) {
+		t.Helper()
+		f.warp(f.place(id).point)
+		v := f.frame(false)
+		if want == "" {
+			if !slices.Contains(v.Available, id) || v.SiteHints[id] != "" {
+				t.Fatal("hint blocked work", id, v.SiteHints)
+			}
+		} else if !strings.Contains(v.SiteHints[id], want) || slices.Contains(v.Available, id) {
+			t.Fatal(id, want, v.SiteHints)
+		}
+	}
+	check(mill, "Talk to Kit")
+	host := f.place(stopID("alden", 0))
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.reply("reply:detour:alden:accept")
+	check(plot, "")
+	check(mill, "Cut wheat 0/3")
+	check(oven, "Cut wheat 0/3")
+	f.Marks["wheat:"+key] = 5
+	f.Marks["cut:"+plot] = 5
+	check(plot, "Bed empty")
+	check(oven, "Grind flour")
+	check(mill, "")
+	f.bake(f.place(mill))
+	check(oven, "")
+	f.bake(f.place(oven))
+	check(mill, "Deliver bread")
+	f.warp(host.point)
+	if len(f.frame(false).SiteHints) != 0 {
+		t.Fatal("station hints outside reach")
+	}
+}
+
 func TestBakeryHarvest(t *testing.T) {
 	for first := range 2 {
 		f := fresh(t)

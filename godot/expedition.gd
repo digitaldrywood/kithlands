@@ -399,6 +399,9 @@ func order(id: String) -> void:
 	if id.begins_with("use:") and sites.has(id.substr(4)):
 		var site: Dictionary = sites[id.substr(4)]
 		if state.get("party") and not shelf.drill:
+			if state.get("site_hints", {}).has(site.id):
+				hud._notice(hud.SCROLL, site.name, state.site_hints[site.id])
+				return
 			if _quest_site(id, site) and not state.nearby.any(func(option): return option.id == site.id):
 				var leader: Dictionary = state.party[int(state.leader)]
 				var meters := Vector2(leader.x, leader.z).distance_to(Vector2(site.x, site.z))
@@ -749,7 +752,10 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 			host = Pick.host(camera, wilderness.residents.locals, mouse, hud.touch)
 		if host:
 			return {"order": "use:" + host}
-		var station: String = region._outposts.pick(camera, mouse, state.available, hud.touch)
+		var stations: Array = state.available if state.available else []
+		if state.has("site_hints"):
+			stations = stations + state.site_hints.keys()
+		var station: String = region._outposts.pick(camera, mouse, stations, hud.touch)
 		if station:
 			return {"order": "use:" + station}
 		var page := Sign.resident_page(region.residents.locals, camera, mouse)

@@ -863,6 +863,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				}
 				frame.Nearby = append(frame.Nearby, prompt)
 			}
+		} else if (site.Kind == "detour_work" || site.Kind == "detour") && !frame.Combat && f.near(site) {
+			if hint := f.detourSiteHint(site); hint != "" {
+				if frame.SiteHints == nil {
+					frame.SiteHints = make(map[string]string)
+				}
+				frame.SiteHints[site.ID] = hint
+			}
 		}
 	}
 	slices.SortStableFunc(frame.Nearby, func(a, b fieldOption) int {
