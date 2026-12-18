@@ -86,7 +86,13 @@ type fieldQuests struct {
 	Seed           int64                  `json:"seed"`
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
+type optionalLoot struct {
+	fieldSite
+	Bonus int `json:"bonus"`
+}
+
 type journalEntry struct {
+	OptionalLoot   *optionalLoot `json:"optional_loot,omitempty"`
 	speaker        string
 	Helper         *tradeHelper `json:"trade_helper,omitempty"`
 	Away           bool         `json:"away,omitempty"`
@@ -1093,6 +1099,11 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		if offer || row.Ready {
 			dest = npc
+		}
+		if !offer && !inside && q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
+			if pile := f.sourcePile(q, questSource{Site: evidenceSource}); pile != nil {
+				row.OptionalLoot = &optionalLoot{fieldSite: fieldSite{point: pile.point, ID: pile.ID, Name: q.Evidence.Name, Kind: "evidence", Prop: "quest"}, Bonus: q.Evidence.Gold}
+			}
 		}
 		active := !offer && !row.Ready
 		if active && dest.Kind == "merchant" {

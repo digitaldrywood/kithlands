@@ -8,6 +8,7 @@ var secondary: Button
 var held_action := ""
 var secondary_action := ""
 var secondary_label := ""
+var loot_caption := ""
 var order := ""
 var caption := ""
 var pressed_order := ""
@@ -136,6 +137,8 @@ func draw_goal(hud, objective: String) -> void:
 func _context_action(hud) -> String:
 	if not visible or hud.info.combat or hud.collapsed or hud.info.get("hide_objective"):
 		return ""
+	if hud.tracked.get("optional_loot") and not hud.info.get("recipe_plan"):
+		return "map:" + hud.tracked.optional_loot.id
 	var choice: String = hud.tracked.get("choice_site", "")
 	if choice and Journal.nearby(hud.info, choice):
 		return "use:" + choice
@@ -159,7 +162,14 @@ func context_button(hud, y: float) -> void:
 	if not secondary.visible:
 		held_action = ""
 		return
-	if secondary_action == hud.tracked.get("instructor", ""):
+	loot_caption = ""
+	if hud.tracked.get("optional_loot") and secondary_action == "map:" + hud.tracked.optional_loot.id:
+		var loot: Dictionary = hud.tracked.optional_loot
+		var hero: Dictionary = hud.info.party[int(hud.info.leader)]
+		var offset := Vector2(loot.x - hero.x, loot.z - hero.z)
+		secondary_label = "Optional  ·  %s  +%dg" % [loot.name, loot.bonus]
+		loot_caption = bearing(offset) + "   ·   Show on map"
+	elif secondary_action == hud.tracked.get("instructor", ""):
 		var lesson: String = hud.tracked.get("lesson", "")
 		secondary_label = "Visit class trainer" if lesson.is_empty() else "Training   ·   " + lesson
 	else:
@@ -184,4 +194,10 @@ func _visit(hud) -> void:
 func draw_context(hud) -> void:
 	var r := secondary.get_rect()
 	hud._box(r, hud.GOLD if secondary.is_hovered() else hud.BRASS)
-	hud._text(r, secondary_label + "   ›", 15, hud.GOLD)
+	if loot_caption:
+		var line := Rect2(r.position + Vector2(8, 3), Vector2(r.size.x - 16, 19))
+		hud._text(line, secondary_label, 15, hud.GOLD)
+		line.position.y += 19
+		hud._text(line, loot_caption, 13, hud.LIGHT)
+	else:
+		hud._text(r, secondary_label + "   ›", 15, hud.GOLD)

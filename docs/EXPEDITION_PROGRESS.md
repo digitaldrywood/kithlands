@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Tracking unclaimed clues
+
+Tracked patrols can show a second map button while a clue is on a body in the Vale. It gives the name, turn-in bonus, direction and distance. The normal route still points to the objective. The extra button yields to combat, hidden guidance, first steps, a pinned recipe or limited touch space. The full map respects exploration and the player must approach and loot the body.
+
+In headless Chromium with an isolated save after simulated patrol kills, [the ledger was east and Elin west](proofs/expedition-clue-4Zs9Tg/step2.webp). Clicking the clue [showed its location through explored terrain](proofs/expedition-clue-4Zs9Tg/step3.webp). I [walked to the loot](proofs/expedition-clue-4Zs9Tg/step5.webp), [clicked it](proofs/expedition-clue-4Zs9Tg/step6.webp) and [took only the ledger](proofs/expedition-clue-4Zs9Tg/step7.webp). The clue button disappeared and the turn-in remained visible. Targeted Go evidence, memory and journal tests, headless field_journal_test.gd, Web export and make balance-sim passed.
+
 ## December 18 · The kitchen ledger
 
 Alden, Mira, Brin, Kest, Fenn and Oren each have a clue found on a defeated patrol while that companion is present. The party can finish both hunting grounds and skip the clue. Taking it adds five gold at hand-in and changes the conversation. The next chapter remembers the discovery for five companions. Fenn’s patrol ends the story and keeps the pledge-specific closing line.

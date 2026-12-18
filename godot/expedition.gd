@@ -217,7 +217,12 @@ func _ready() -> void:
 			atlas.toggle()
 	)
 	hud.locate_choice.connect(func(id: String):
-		if sites.has(id) and not atlas.expanded:
+		if atlas.expanded:
+			return
+		var loot: Dictionary = hud.tracked.get("optional_loot", {})
+		if loot.get("id") == id:
+			atlas.toggle(loot)
+		elif sites.has(id):
 			atlas.toggle(sites[id])
 	)
 	bag.locate_service.connect(func(id: String):

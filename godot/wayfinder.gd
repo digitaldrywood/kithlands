@@ -65,7 +65,7 @@ func inspect(a) -> void:
 		field_target = a.tracked.get("beacon", a.tracked.get("trophy_site", {}))
 	var locating: bool = a.expanded and not a.service.is_empty()
 	if locating:
-		field_target = {}
+		field_target = a.service if a.service.get("kind") == "evidence" else {}
 		next = a.service.id
 	if field_target:
 		next = ""

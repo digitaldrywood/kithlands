@@ -174,6 +174,23 @@ func TestCompanionEvidence(t *testing.T) {
 			if pile == nil || f.questDirections(q).Gold != q.Gold || f.hostStatus(q) != "ready" {
 				t.Fatal("evidence must be optional")
 			}
+			checkMarker := func(want bool) {
+				t.Helper()
+				var frame fieldFrame
+				f.questRows(&frame)
+				for _, row := range frame.Quests {
+					if row.ID != q.ID {
+						continue
+					}
+					loot := row.OptionalLoot
+					if !row.Ready || row.TurnIn != f.place(q.NPC).Name || (loot != nil) != want || loot != nil && (loot.point != pile.point || loot.ID != pile.ID || loot.Bonus != q.Evidence.Gold || loot.Name != q.Evidence.Name) {
+						t.Fatal("incorrect clue or turn-in", row)
+					}
+					return
+				}
+				t.Fatal("missing patrol")
+			}
+			checkMarker(true)
 			skipped := reloadOrders(t, f)
 			skipped.warp(skipped.place(q.NPC).point)
 			base := skipped.Gold
@@ -186,6 +203,7 @@ func TestCompanionEvidence(t *testing.T) {
 				t.Fatal("missing clue receipt")
 			}
 			f = reloadOrders(t, f)
+			checkMarker(false)
 			f.warp(f.place(q.NPC).point)
 			gold := f.Gold
 			claimMemory(t, f, q, 0)
