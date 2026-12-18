@@ -1,6 +1,6 @@
 {
   "alden": {
-    "rewards":[{"slot":"hands","affix":"Fox"},{"slot":"feet","affix":"Oak"}],
+    "rewards":[{"slot":"hands","affix":"Kingfisher"},{"slot":"feet","affix":"Oak"}],
     "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":22, "legacyGold":14, "level":1, "xp":24,
     "bakery":{"sheaves":3,"capacity":5,"sites":[
       {"x":-5,"z":44,"name":"West wheat","model":"Wheat","action":"Cut wheat","hint":"“See the gold stalks west of my stall? Use my sickle there and stand still until you finish each cut. Three sheaves make one basket.”","seconds":1.2},

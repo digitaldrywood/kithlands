@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Give Kit’s rewards distinct stats](EXPEDITION_PROGRESS.md#december-17--kits-reward-choice) and check both offers for every starting class and errand.
 - [x] [Keep room to talk](EXPEDITION_PROGRESS.md#december-17--room-to-talk) at all nine starter errand hosts. Check ground clicks, direct interaction, keyboard movement and escape from overlapping saves.
 - [x] [Inspect awarded gear from the NPC receipt](EXPEDITION_PROGRESS.md#december-17--from-reward-to-equipment) and verify the bag destination, overflow and separate equip action.
 - [x] [Compare both keepsakes against the recipient’s current equipment](EXPEDITION_PROGRESS.md#december-17--comparing-keepsakes) in the journal and check the turn-in receipt.

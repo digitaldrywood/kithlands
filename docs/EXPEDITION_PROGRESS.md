@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Kit’s reward choice
+
+Kit’s new gloves favor defense. On a fresh Weirguard, the [choice](proofs/expedition-kit-ssSrKmeu/reward2.webp) gives +1 power and +3 armor for gloves or +2 of each for boots. Selecting gloves and completing the quest in headless Chrome brought up [the Kingfisher receipt](proofs/expedition-kit-ssSrKmeu/reward4.webp). Existing items keep their original stats.
+
+TestErrandGearAcrossCareers now checks both comparisons on each of nine errands for all 38 starting combinations. It passed along with TestDetourCampaign, TestDetourFounders, TestDetourGearLocation, TestDetourHistoricalRewards, TestReadyQuestGearPreview, TestKeepsakeReceiptBags, make validate-data and make balance-sim.
+
 ## December 17 · Room to talk
 
 The bakery campaign previously stopped on Kit’s coordinates. Clicking the ground at a host’s feet now uses the same approach as talking. Walking toward a host leaves room to move around them. Old saves can still move out. TestDetourHostMovement reproduced both failures before the fix. It and TestDetourHostApproach passed for all nine hosts, along with 18 campaign routes and 38 founder runs.

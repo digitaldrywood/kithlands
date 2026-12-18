@@ -84,6 +84,9 @@ func TestErrandGearAcrossCareers(t *testing.T) {
 				h := f.hero(lineage.ID)
 				for _, d := range f.storyDefs {
 					choices := f.errandChoices(d)
+					if len(choices) != 2 || choices[0].Comparison == choices[1].Comparison {
+						t.Fatal("expected two distinct starter upgrades", d.ID, choices)
+					}
 					for i, option := range d.Detour.Rewards {
 						g := f.errandGear(d, h, option)
 						if choices[i].Slot != g.Slot || choices[i].ArmorType != g.ArmorType || choices[i].Role != g.Role || choices[i].Form != g.Form {
