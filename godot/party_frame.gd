@@ -16,7 +16,7 @@ static func post_status(member: Dictionary) -> String:
 
 static func summary(member: Dictionary, leading: bool, party_size: int) -> String:
 	if member.hp <= 0:
-		return "Down   ·   Rest to recover"
+		return member.get("help_up", "Down   ·   Rest to recover")
 	var incoming := int(member.get("incoming_heal", 0))
 	var aid := "\nIncoming heal   ·   +%d HP" % incoming if incoming > 0 else ""
 	var plan: Dictionary = member.get("tactic", {})
@@ -88,6 +88,8 @@ static func hint(
 				else "Click or press F%d to control" % (slot + 1)
 			)
 		)
+	if member.get("help_up"):
+		lines.append("Tap to help up" if touch else "Click or press F%d to help up" % (slot + 1))
 	var details := summary(member, leading, party_size)
 	if details:
 		lines.append(details)
@@ -139,6 +141,9 @@ func _inspect(hud, slot: int) -> void:
 func handoff(hud, slot: int) -> void:
 	_serial += 1
 	if _inspected or not _same(hud, slot):
+		return
+	if hud.info.party[slot].get("help_up"):
+		hud.ordered.emit("help-up:" + _pressed_hero)
 		return
 	if _request_heal:
 		hud.ordered.emit("mend:" + _pressed_hero)
@@ -209,7 +214,11 @@ func badge(hud, member: Dictionary, leading: bool) -> void:
 	var title: String
 	var color := Color("9ecee2")
 	var fill := Color("152b39")
-	if member.hp <= 0:
+	if member.get("help_up"):
+		title = "Aid"
+		color = Color("a4f2c8")
+		fill = Color("163e32")
+	elif member.hp <= 0:
 		title = "Down"
 		color = Color("efaaaa")
 		fill = Color("381f27")

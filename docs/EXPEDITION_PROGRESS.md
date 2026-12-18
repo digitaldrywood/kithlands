@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Helping a fallen companion
+
+From within 2.5 m and with a clear line to the ally, use the portrait or its F key to help for four seconds. The hero returns at one quarter health rounded up. Movement, control changes and combat interrupt the attempt. The channel is transient. A full wipe still requires graveyard recovery. Targeted party, recovery, graveyard, movement, gathering, rest, defeat, recall and handoff tests passed, as did make balance-sim and the headless Godot Web export.
+
+In headless Chrome, Rook defeated the bat after Alden fell, [started helping with F1](proofs/expedition-aid-s35BiA/step2.webp), [interrupted by moving](proofs/expedition-aid-s35BiA/step3.webp), then used the portrait. Alden [stood with 15 of 59 HP](proofs/expedition-aid-s35BiA/step5.webp) before passive healing added two. Rook kept control until [another F1 press](proofs/expedition-aid-s35BiA/step6.webp). A [1024×768 simulated touch run](proofs/expedition-aid-s35BiA/touch.webp) repeated the recovery with a tap.
+
 ## December 18 · Taking over after a knockdown
 
 A knockdown transfers the paid cast to its caster after companion timers advance, so the deadline only advances once. A surviving caster who takes control keeps their own manual cast. TestProfileFallenLeaderHandoff checks the standard Mend and Spark timers, costs, targets and follow-up actions. TestProfileFallenLeaderReload checks both ownership cases on load.

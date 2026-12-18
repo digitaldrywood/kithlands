@@ -192,6 +192,8 @@ If loading fails, choose **Retry load** to recover your controls or **Back** to
 play with temporary defaults. [Settings recovery](docs/proofs/expedition-options-XThaI05i/README.md)
 shows how a minimap edit survives the retry.
 
+If a party member falls, finish the fight and stand within 2.5 m of them with a clear path between you. Tap their **Aid** portrait or press their **F1–F3** key. Stay still for four seconds to bring them back with a quarter of their health. Moving, switching heroes or entering combat interrupts the attempt. Tap again to retry. If the entire party falls, use the graveyard recovery options instead.
+
 Try a team spell when Rook knows Wildfire. Lead with Alden, select an
 enemy, press **3** with the default controls, then switch to Mira with
 **F3**. Watch [Rook’s cast bar](docs/proofs/expedition-guardian-gdhV6vq2/README.md).

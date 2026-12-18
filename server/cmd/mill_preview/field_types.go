@@ -165,6 +165,7 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	HelpUp       string   `json:"help_up,omitempty"`
 	Intercede    float64  `json:"intercede,omitempty"`
 	Quickstep    float64  `json:"quickstep,omitempty"`
 	IncomingHeal int      `json:"incoming_heal,omitempty"`
@@ -424,6 +425,8 @@ type fieldSession struct {
 	heroes            []fieldHero
 	storyDefs         []storyDef
 	storyHosts        []fieldSite
+	helping           string
+	helpCast          fieldCast
 	gathering         string
 	gatherCast        fieldCast
 	economy           economyRules

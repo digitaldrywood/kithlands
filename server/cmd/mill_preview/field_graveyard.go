@@ -1,10 +1,65 @@
 package main
 
+import (
+	"slices"
+	"strconv"
+)
+
 const reclaimProtection = 5
 const reclaimReach = 3
 const graceMessage = "Protected for 5 seconds • Move to safety. Targeting, skills or interaction end protection."
 const weaknessDuration = 60
 const weaknessMessage = "Graveyard weakness • Deal 20% less damage for 60 seconds."
+
+const helpReach = 2.5
+const helpDuration = 4
+
+func (f *fieldSession) helpReason(i int) string {
+	switch {
+	case i < 0 || i >= f.Progress.Size || f.Progress.HP[i] > 0 || f.Progress.HP[f.Leader] <= 0 || f.departed():
+		return "Choose a fallen ally."
+	case f.inBattle():
+		return "Finish the fight first."
+	case f.anchor().dist(f.Members[i]) > helpReach:
+		return "Stand beside " + f.Company[i].Name + " to help them up."
+	case !f.aidVisible(f.Leader, i):
+		return "Move around the obstacle to help " + f.Company[i].Name + "."
+	case f.direction != (point{}) || len(f.path) > 0 || f.pending != "" || f.engaging != "":
+		return "Stand still to help " + f.Company[i].Name + "."
+	case f.Casting.Remaining > 0 || f.channeling(f.Leader):
+		return "Finish casting first."
+	}
+	return ""
+}
+
+func (f *fieldSession) startHelp(id string) {
+	i := slices.Index(f.Lineup[:f.Progress.Size], id)
+	if reason := f.helpReason(i); reason != "" {
+		f.Progress.Message = reason
+		return
+	}
+	f.helping = id
+	f.helpCast = fieldCast{"Helping " + f.Company[i].Name, helpDuration, helpDuration}
+	f.Progress.Message = f.helpCast.Cast + " • Stand still"
+}
+
+func (f *fieldSession) advanceHelp(dt float64) {
+	i := slices.Index(f.Lineup[:f.Progress.Size], f.helping)
+	if f.helpReason(i) != "" {
+		f.helping = ""
+		return
+	}
+	f.helpCast.Remaining -= dt
+	if f.helpCast.Remaining > 1e-9 {
+		return
+	}
+	f.helping = ""
+	hp := (f.member(f.Progress, i).MaxHP + 3) / 4
+	f.Progress.HP[i] = hp
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: strconv.Itoa(i), Kind: "mend", Amount: -hp})
+	f.Progress.Message = f.Company[i].Name + " is back on their feet."
+	f.dirty = true
+}
 
 type recoveryImpact struct {
 	Inside  float64 `json:"inside"`

@@ -593,7 +593,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_F1, KEY_F2, KEY_F3:
 				var slot: int = event.keycode - KEY_F1
-				if event.shift_pressed:
+				if slot < state.party.size() and state.party[slot].get("help_up"):
+					order("help-up:" + state.party[slot].hero_id)
+				elif event.shift_pressed:
 					if slot < state.party.size():
 						order("mend:" + state.party[slot].hero_id)
 				else:

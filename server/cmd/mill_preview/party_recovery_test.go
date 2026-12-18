@@ -109,3 +109,115 @@ func TestDefeatClearsPendingActions(t *testing.T) {
 		t.Fatal("changed on reload")
 	}
 }
+
+func downedCompanion(t *testing.T) (*fieldSession, fieldCommand) {
+	t.Helper()
+	f := marchingTrio(t)
+	f.graveyards = true
+	f.Progress.HP[healer] = 0
+	f.Members[healer] = f.anchor().add(point{X: 2.5})
+	return f, fieldCommand{Action: "help-up:" + f.Lineup[healer]}
+}
+
+func TestPartyHelpUp(t *testing.T) {
+	f, help := downedCompanion(t)
+	start := f.anchor()
+	leader := f.Leader
+	v := pulse(f, help)
+	if v.Cast == "" || v.Duration != 4 || v.Remaining < 3.89 || v.Remaining > 4 {
+		t.Fatal("missing four-second recovery", v.Cast, v.Duration, v.Remaining, v.Message)
+	}
+	for i := 1; i < 39; i++ {
+		request := fieldCommand{}
+		if i == 20 {
+			request = help
+		}
+		next := pulse(f, request)
+		if next.Cast != v.Cast || next.Remaining >= v.Remaining || next.Remaining <= 0 || f.Progress.HP[healer] != 0 || f.Leader != leader || f.anchor() != start {
+			t.Fatalf("channel interrupted or completed early at pulse %d: %+v %s", i, next.fieldCast, next.Message)
+		}
+		v = next
+	}
+	f.Recovery = 0
+	for range 2 {
+		v = pulse(f, fieldCommand{})
+		if f.Progress.HP[healer] > 0 {
+			break
+		}
+	}
+	want := (f.member(f.Progress, healer).MaxHP + 3) / 4
+	if got := f.Progress.HP[healer]; got != want || f.Leader != leader || f.anchor() != start || v.Cast != "" || v.Remaining > 0 {
+		t.Fatalf("expected %d HP and unchanged leader, got %d HP, leader %d, cast %q", want, got, f.Leader, v.Cast)
+	}
+}
+
+func TestPartyHelpUpReach(t *testing.T) {
+	for _, obstacle := range []string{"distance", "wall"} {
+		t.Run(obstacle, func(t *testing.T) {
+			f, help := downedCompanion(t)
+			if obstacle == "distance" {
+				f.Members[healer] = f.anchor().add(point{X: 2.51})
+			} else {
+				f.mesh = makeMesh([]fieldRect{{W: 16, D: 20}}, []fieldRect{{W: 1, D: 4}})
+				f.Members[f.Leader], f.Members[healer] = point{X: -1.2}, point{X: 1.2}
+				if f.aidVisible(f.Leader, healer) {
+					t.Fatal("expected wall to block aid")
+				}
+			}
+			if v := pulse(f, help); v.Cast != "" || v.Remaining > 0 || f.Progress.HP[healer] != 0 {
+				t.Fatal("helped an unreachable companion", v.Cast, v.Message)
+			}
+		})
+	}
+}
+
+func TestPartyHelpUpInterrupted(t *testing.T) {
+	for _, reason := range []string{"move", "switch", "combat"} {
+		t.Run(reason, func(t *testing.T) {
+			f, help := downedCompanion(t)
+			v := pulse(f, help)
+			if v.Cast == "" || v.Remaining <= 0 {
+				t.Fatal("recovery did not start", v.Message)
+			}
+			command := fieldCommand{}
+			leader := f.Leader
+			switch reason {
+			case "move":
+				command.DX = 1
+			case "switch":
+				leader = striker
+				command.Leader = &leader
+			case "combat":
+				e := &f.Foes[0]
+				e.point, e.Chasing, e.Returning, e.Timer = f.anchor(), true, false, 20
+			}
+			next := pulse(f, command)
+			if next.Cast == v.Cast || f.Leader != leader || reason == "combat" && !next.Combat {
+				t.Fatal("expected interruption", next.Cast, next.Message)
+			}
+			for range 42 {
+				pulse(f, fieldCommand{})
+			}
+			if f.Progress.HP[healer] != 0 {
+				t.Fatal("interrupted recovery still restored health")
+			}
+		})
+	}
+}
+
+func TestPartyHelpUpWipe(t *testing.T) {
+	f, help := downedCompanion(t)
+	if v := pulse(f, help); v.Remaining <= 0 {
+		t.Fatal("recovery did not start", v.Message)
+	}
+	f.hurt(&f.Foes[0], striker, 5000, false)
+	f.hurt(&f.Foes[0], tank, 5000, false)
+	pulse(f, help)
+	if !f.departed() || f.Afterlife.Stage != "fallen" {
+		t.Fatal("party wipe did not enter graveyard recovery")
+	}
+	pulse(f, fieldCommand{Action: "recovery:release"})
+	if !f.departed() || f.Afterlife.Stage != "spirit" || f.Progress.HP[healer] != 0 {
+		t.Fatal("help-up bypassed the spirit run")
+	}
+}

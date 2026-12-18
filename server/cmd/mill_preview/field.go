@@ -572,6 +572,13 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.engaging = ""
 	}
 	// Repeated taps on the same site must not restart a running channel.
+	if f.helping != "" && c.Action == "help-up:"+f.helping {
+		c.Action = ""
+	}
+	if f.helping != "" && (f.direction != (point{}) || c.Go || c.Action != "" || f.rider != "") {
+		f.helping = ""
+		f.Progress.Message = "Help interrupted."
+	}
 	if f.gathering != "" && c.Action == "use:"+f.gathering {
 		c.Action = ""
 	}
@@ -622,6 +629,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.study(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
 		f.reply(c.Action)
+	} else if id, ok := strings.CutPrefix(c.Action, "help-up:"); ok {
+		f.startHelp(id)
 	} else if patient, ok := strings.CutPrefix(c.Action, "mend:"); ok {
 		if patient != "" {
 			f.castFor("mend", patient)
@@ -644,6 +653,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.approachTarget()
 		f.move(h)
 		f.fight(h)
+		if f.helping != "" {
+			f.advanceHelp(h)
+		}
 		if f.departed() {
 			return f.frame(c.Init)
 		}
@@ -694,7 +706,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
 	frame.marketView = marketView{Inventory: make([]fieldItem, 0, len(f.Equipment)+len(f.economy.Materials)), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)), Professions: make([]profession, 0, len(f.economy.Professions))}
-	if f.gathering != "" {
+	if f.helping != "" {
+		frame.fieldCast = f.helpCast
+		frame.Caster = f.Lineup[f.Leader]
+	} else if f.gathering != "" {
 		frame.Gathering = f.gathering
 		frame.fieldCast = f.gatherCast
 	} else if i := f.manualCaster(); i >= 0 && i < s.Size {
@@ -731,6 +746,12 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		priority := f.targetPriority(i)
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 		frame.Party[i].IncomingHeal = incoming[i]
+		if m.HP <= 0 && !f.departed() && !f.inBattle() {
+			frame.Party[i].HelpUp = f.helpReason(i)
+			if frame.Party[i].HelpUp == "" {
+				frame.Party[i].HelpUp = "Help up · Stand still for 4 seconds"
+			}
+		}
 		if m.HP > 0 {
 			frame.Party[i].Intercede = f.Cooldowns["intercede:"+f.Lineup[i]]
 			frame.Party[i].Quickstep = min(f.Haste, f.Cooldowns["quickstep"])
