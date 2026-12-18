@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Crews already underway
+
+After dispatch, pledges show the crew already sent. Heroes who could still pilot a boat see their own options. Once all captains have left, unassigned heroes see no crew offers. Completing the rescue retires the preview. Pledge, Ninth Lock, chronicle and late memory tests passed alongside make balance-sim.
+
+In headless Chrome, Alden returned to Ada with the [Cistern crew already underway](proofs/expedition-dispatch-oaOj5c/step2.webp), [chose the spawning pools](proofs/expedition-dispatch-oaOj5c/step3.webp) and [received a River pearl](proofs/expedition-dispatch-oaOj5c/step4.webp). The test save recorded the new pledge on branch 1 while the boat retained branch 0.
+
 ## December 18 · Reporting the evidence
 
 TestPledgeReportMarker checks both paths for every hero. The speaker gets a turn-in marker after the final clue. The marker clears on success or a repair assignment. The targeted pledge, chronicle, quest host, homecoming and rescue tests passed, along with make balance-sim.

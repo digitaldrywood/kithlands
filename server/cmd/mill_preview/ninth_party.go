@@ -187,6 +187,23 @@ func (f *fieldSession) lockDefender(prefix string) *foeState {
 	return nil
 }
 
+func (f *fieldSession) pledgeCrew(id string, branch int) string {
+	if f.done(lockQuest) {
+		return ""
+	}
+	allies := f.court.Dock.Allies[id]
+	if r := f.Lock; r != nil {
+		if boat := slices.Index(r.Captains[:], id); boat >= 0 {
+			return "Already sent  ·  " + allies[r.Choices[boat]][1]
+		}
+		if !slices.Contains(r.Captains[:], "") {
+			return ""
+		}
+	}
+	crew := allies[branch]
+	return fmt.Sprintf("Rescue allies  ·  %s (%s)", crew[1], crew[0])
+}
+
 func (f *fieldSession) lockBranch(id string) int {
 	for branch := range 2 {
 		if f.Marks["pledge:"+id+":"+strconv.Itoa(branch)] > 0 {

@@ -724,6 +724,44 @@ func TestNinthPilotForecast(t *testing.T) {
 	}
 }
 
+func TestPledgeAfterDispatch(t *testing.T) {
+	f := lockCampaign(t).f
+	f.warp(f.place(dock).point)
+	f.reply("reply:lock:0:alden")
+	f = reloadOrders(t, f)
+	if f.Lock.Captains[0] != "alden" {
+		t.Fatal("missing captain")
+	}
+	allies := f.court.Dock.Allies["alden"]
+	for _, reply := range f.chronicleCard(f.story("alden")).Replies {
+		if !strings.Contains(reply.Preview, "Already sent  ·  "+allies[f.Lock.Choices[0]][1]) || strings.Contains(reply.Preview, allies[1-f.Lock.Choices[0]][1]) {
+			t.Fatal("offered to change crew in transit", reply.Preview)
+		}
+	}
+	for i, reply := range f.chronicleCard(f.story("rook")).Replies {
+		if !strings.Contains(reply.Preview, f.court.Dock.Allies["rook"][i][1]) {
+			t.Fatal("lost available crew", reply.Preview)
+		}
+	}
+	f.Lock.Captains = [3]string{"alden", "rook", "mira"}
+	f.Lock.Leg = 3
+	f.Lock.Phase = "steward"
+	for _, id := range []string{"alden", "brin"} {
+		for _, reply := range f.chronicleCard(f.story(id)).Replies {
+			if strings.Contains(reply.Preview, "Rescue allies") {
+				t.Fatal("no boats left", reply.Preview)
+			}
+		}
+	}
+	f.questItem("done:"+lockQuest, 1)
+	f.Lock.Phase = "done"
+	for _, reply := range f.chronicleCard(f.story("alden")).Replies {
+		if strings.Contains(reply.Preview, "Already sent") || strings.Contains(reply.Preview, "Rescue allies") {
+			t.Fatal("finished rescue", reply.Preview)
+		}
+	}
+}
+
 func TestNinthLockLatePledge(t *testing.T) {
 	f := lockCampaign(t).f
 	f.warp(f.place(dock).point)

@@ -269,10 +269,13 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 			return card
 		}
 		route := c.Vows[i]
-		crew := f.court.Dock.Allies[d.ID][i]
+		preview := fmt.Sprintf("%s  ·  %s\nUp to %s ×2  ·  %s", route.Title, route.Stops[0].Action, f.material(route.Gift).Name, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4)))
+		if crew := f.pledgeCrew(d.ID, i); crew != "" {
+			preview += "\n" + crew
+		}
 		card.Replies = append(card.Replies, answer{
 			ID: id, Label: choice[0] + "  ·  " + f.material(choice[2]).Name,
-			Preview: fmt.Sprintf("%s  ·  %s\nUp to %s ×2  ·  %s\nRescue allies  ·  %s (%s)", route.Title, route.Stops[0].Action, f.material(route.Gift).Name, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4)), crew[1], crew[0]),
+			Preview: preview,
 		})
 	}
 	return card
