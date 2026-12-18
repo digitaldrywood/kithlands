@@ -332,6 +332,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Direct Sunwash ferries for Candlefen and Hartwood quests](EXPEDITION_PROGRESS.md#december-18--fens-return-ferries)
 - [x] [Preserve the next quest action across a camp break](EXPEDITION_PROGRESS.md#december-18--leaving-and-resuming-a-rescue)
 - [x] [Keep heroes separate on rescue departures, checkpoints, return to camp and unlocked crossings](EXPEDITION_PROGRESS.md#december-18--party-spacing-at-landings)
+- [x] [Explain the recommended companion’s role and how to recruit them](EXPEDITION_PROGRESS.md#december-18--a-first-companion)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

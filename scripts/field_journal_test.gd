@@ -146,6 +146,23 @@ func _check_openings() -> void:
 	assert(not steps.advanced and "stick" in steps.text.text and steps.destination_offset == Vector3(4, 0, 2))
 	hud.info.first_steps = false
 	hud.info.can_swap = true
+	hud.info.recruit_guide = true
+	hud.info.recruit_pick = "rook"
+	var pick := {"id":"rook", "name":"Rook", "role":"DPS", "available":false}
+	hud.info.roster = [pick]
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.visible and steps.help.text == "View Rook" and "DPS" in steps.title.text and "solo story" in steps.text.text)
+	pick.checkpoint = {"progress":"3 / 10"}
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Resume" in steps.text.text)
+	pick.available = true
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Join party" in steps.text.text)
+	pick.classes = [{"id":"guard", "role":"Tank", "title":"Test guard"}]
+	hud.info.recruit_class = "guard"
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Tank" in steps.title.text and "Test guard" in steps.text.text)
+	hud.info.recruit_guide = false
 	hud.info.new_recruit = "brin"
 	hud.info.roster = [{"id":"brin", "name":"Brin", "active":false, "available":true, "role":"Tank"}]
 	hud.info.party = [{"role":"Tank", "name":"Alden"}]

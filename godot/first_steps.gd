@@ -104,6 +104,30 @@ func _order_caption(info: Dictionary) -> String:
 	return ""
 
 
+func _recruitment(info: Dictionary) -> void:
+	title.text = "Grow your company"
+	text.text = "Finish a new hero’s story to recruit them."
+	help.text = "Choose a hero"
+	for hero in info.get("roster", []):
+		if hero.id != info.get("recruit_pick") or hero.get("active"):
+			continue
+		help.text = "View " + hero.name
+		title.text = "Recruit %s   ·   %s" % [hero.name, hero.role]
+		for option in hero.get("classes", []):
+			if option.id == info.get("recruit_class"):
+				title.text = "Recruit %s   ·   %s" % [hero.name, option.role]
+				var action := "Join party" if hero.available else "finish the story"
+				text.text = "Choose %s in Classes, then %s." % [option.title, action]
+				return
+		if hero.available:
+			text.text = "Already in reserve. Select Join party to travel together."
+		elif hero.get("checkpoint"):
+			text.text = "Resume %s’s solo story. Finish it to travel together." % hero.name
+		else:
+			text.text = "Play %s’s solo story. Finish it to travel together." % hero.name
+		return
+
+
 func refresh(hud, at: Vector2) -> void:
 	recruit_id = ""
 	var joined: Dictionary = {}
@@ -146,9 +170,7 @@ func refresh(hud, at: Vector2) -> void:
 					break
 		return
 	if recruiting:
-		title.text = "Grow your company"
-		text.text = "Choose a different role to grow your active party."
-		help.text = "Choose a hero"
+		_recruitment(hud.info)
 		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]
 	var here := Vector2(leader.x, leader.z)

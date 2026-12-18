@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · A first companion
+
+The [camp guide](proofs/expedition-recruit-mCxqm9/1.webp) uses the roster recommendation. It distinguishes a new solo story, a saved chapter, a reserve invitation and a class change. Headless Chrome opened [Rook’s roster entry](proofs/expedition-recruit-mCxqm9/2.webp) without changing the party, then started [Ashfall Orchard](proofs/expedition-recruit-mCxqm9/3.webp) as a level-one Ember Mage only after explicit confirmation. Headless journal, class picker and notice checks passed.
+
 ## December 18 · Party spacing at landings
 
 Rescue departures and unlocked boats now use the party’s selected formation. Checkpoint healing preserves nearby positions and brings fallen or distant companions back beside the leader. Headless Chrome showed [the wedge](proofs/expedition-formation-eQ639p/I803o4-4.webp) and [the Sunwash boat arrival](proofs/expedition-formation-eQ639p/FaBfqn-2.webp). With spread selected, a switch to the tank after defeat could put the new leader outside departure range. The return now faces out from camp. The final browser run switched from [Mira at camp](proofs/expedition-formation-eQ639p/eQ639p-2.webp) to [Alden at Pearl Divers](proofs/expedition-formation-eQ639p/eQ639p-4.webp) with F1 and Resume voyage.
