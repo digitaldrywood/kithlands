@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Company and recruit XP
+
+The full Go run caught Sol’s unaccepted errand showing 16 XP instead of 13 at company level seven. TestEveryJournalLevel passed after limiting reserve level previews to accepted errands. TestUnfinishedErrandReturn, TestFellowshipJournalReturn, TestGuideReunion and TestContractReplacement passed alongside it.
+
 ## December 18 · Choosing the contract party
 
 In hidden Chromium, an [accepted contract](proofs/expedition-contract-V23cMV/2.webp) offered Rowan. The [review](proofs/expedition-contract-V23cMV/3.webp) identified Brin’s paused quest, the transfer of command and the stat changes. A double click sent one swap and no departure. The [new reward](proofs/expedition-contract-V23cMV/4.webp) changed from 30 gold and rare mail to 50 gold and epic mail, with the same trout and flax. A separate run checked Escape before acceptance. Contract replacement, bonus, fallen party and departure tests passed, as did headless Godot comparison, class, journal and notice tests.

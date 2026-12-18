@@ -762,7 +762,10 @@ func (f *fieldSession) detourPayout(d storyDef) (int, int, string) {
 	key := detourID(d.ID)
 	prize := f.Marks["prize:"+key]
 	if prize < 1 || prize > len(p.Rewards) {
-		return f.homelandXP(d.ID, p.Level, p.XP), p.Gold, ""
+		if f.Marks[key] > 0 && d.ID != f.errandID() {
+			return f.homelandXP(d.ID, p.Level, p.XP), p.Gold, ""
+		}
+		return f.questXP(p.Level, p.XP), p.Gold, ""
 	}
 	name := f.slotLabel(p.Rewards[prize-1].Slot)
 	if paid, ok := f.PaidQuests[key]; ok {
