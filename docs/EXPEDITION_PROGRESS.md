@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The bell and the memorial
+
+TestRejoinSplitHunt reproduced both lost story leads and a full 40-second wait. Both openings now retain their own lead and the evidence in the active and reserve journal. Only the unfinished patrol receives the nine-second cap. Targeted Go tests passed for rejoining, memories, patrols, supplies and evidence. In separate Chromium checkpoints, started with two Starfall kills, took the [clapper on the third](proofs/expedition-clapper-ATE851/gQgjxZ-step4.webp), then fought [all three Barrow Ridge bats](proofs/expedition-clapper-ATE851/C67tPP-step2.webp). Repositioned to Elin and verified [the final journal](proofs/expedition-clapper-ATE851/ATE851-step4.webp) retained the memorial lead without the obsolete kill instruction. [Elin awarded 29 gold and offered the next lead](proofs/expedition-clapper-ATE851/ATE851-step3.webp).
+
 ## December 18 · At the silver vein
 
 Two isolated headless Chromium runs started with Brin at 2/3 silver by the Moss Jelly. The first completed the route with F but still displayed a search prompt at the vein. The second used the updated server and Godot export. Clicked the corpse, took all, walked to the [vein](proofs/expedition-inspect-rbfjHm/4.webp), checked the [journal](proofs/expedition-inspect-rbfjHm/10.webp), clicked Inspect here, read the [finding](proofs/expedition-inspect-rbfjHm/5.webp), walked to [Linn and finished](proofs/expedition-inspect-rbfjHm/8.webp). No repositioning after spawn. A nearby inspection only applies to its matching quest. Targeted Go tests for memory, supply inspection and shared fields and headless field_journal_test, field_class_picker_test and field_notice_test passed. The earlier make test run on 5fb519d6 passed separately.

@@ -207,6 +207,9 @@ func TestCompanionEvidence(t *testing.T) {
 						continue
 					}
 					loot := row.OptionalLoot
+					if len(q.Leads) == 2 && (!strings.Contains(row.Description, q.Leads[0]) || strings.Contains(row.Description, entry.Description)) {
+						t.Fatal("turn-in lost branch or repeated finished objective", row.Description)
+					}
 					if !row.Ready || row.TurnIn != f.place(q.NPC).Name || (loot != nil) != want || loot != nil && (loot.point != pile.point || loot.ID != pile.ID || loot.Bonus != q.Evidence.Gold || loot.Name != q.Evidence.Name) {
 						t.Fatal("incorrect clue or turn-in", row)
 					}
@@ -621,6 +624,42 @@ func TestMemoryLegacyBranchPriority(t *testing.T) {
 	f.questItem("done:bond_alden_1", 1)
 	if f.memoryBranch("alden") != 1 {
 		t.Fatal("legacy progress displaced a completed opening")
+	}
+}
+
+func TestRejoinSplitHunt(t *testing.T) {
+	for _, branch := range []int{0, 1} {
+		f := fresh(t)
+		f.unlock("brin")
+		f.Chapters = map[string]int{"brin": len(f.story("brin").Steps)}
+		f.questItem("done:"+memoryID("brin", branch), 1)
+		id := memoryID("brin", 2)
+		f.questItem("accepted:"+id, 1)
+		f.questItem("picked:"+id+":"+evidenceSource, 1)
+		f.questItem("memory:"+id, 3)
+		f.questItem("first:"+id, 3)
+		first, second := f.foe("quarry"), f.foe("tomb")
+		first.HP, first.Respawn = 0, 40
+		second.HP, second.Respawn = 0, 40
+		f.warp(f.rules.Spawn)
+		f.resumeBond(id + ":alden")
+		if first.Respawn != 40 || second.Respawn != f.rules.PatrolRelief {
+			t.Errorf("expected relief only at the unfinished camp, got %v and %v", first.Respawn, second.Respawn)
+		}
+		i := slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == id })
+		q := f.memories[i]
+		check := func(rows []journalEntry) {
+			t.Helper()
+			for _, row := range rows {
+				if row.ID == id && strings.Contains(row.Description, q.Leads[branch]) && !strings.Contains(row.Description, q.Leads[1-branch]) && strings.Count(row.Description, q.Evidence.Finding) == 1 {
+					return
+				}
+			}
+			t.Error("lost the chosen lead or clue", branch)
+		}
+		check(f.frame(false).Quests)
+		f.swap("alden")
+		check(f.frame(false).AwayBonds)
 	}
 }
 

@@ -867,13 +867,20 @@ func (f *fieldSession) questNarrative(q questDef) questDef {
 
 func (f *fieldSession) evidenceStory(q questDef) questDef {
 	e := q.Evidence
+	if len(q.Leads) == 2 && f.progress(q) >= q.Goal {
+		q.Description = q.Leads[f.memoryBranch(q.Companion)]
+	}
 	if f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
 		q.ReadyLine, q.Coda = e.Ready, e.Coda
 		q.Gold += e.Gold
+		premise := q.Description
 		q.Description = fmt.Sprintf("%s · %d gold bonus included\n%s", e.Name, e.Gold, e.Finding)
 		if e.CoachDiscount > 0 {
 			q.Coda += fmt.Sprintf(" Single coach rides now cost %d gold less.", e.CoachDiscount)
 			q.Description += fmt.Sprintf(" Turn it in to save %d gold per coach ride.", e.CoachDiscount)
+		}
+		if !f.done(q.ID) && (f.progress(q) < q.Goal || len(q.Leads) == 2) {
+			q.Description += "\n" + premise
 		}
 	} else if !f.done(q.ID) {
 		q.Description += "\n" + f.evidenceHint(q)
@@ -1130,19 +1137,25 @@ func (f *fieldSession) progress(q questDef) int {
 	return f.Marks[q.Event]
 }
 
-func (f *fieldSession) startHunt(q questDef) {
-	f.resumeSupplyHunt(q)
-	kind, hunt := strings.CutPrefix(q.Event, "kill:")
-	if len(q.Patrols) > 0 {
-		for i := range f.Foes {
-			e := &f.Foes[i]
-			if e.HP == 0 && slices.Contains(q.Patrols, e.ID) {
-				e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
-			}
-		}
+func (f *fieldSession) resumeHunt(q questDef) {
+	if len(q.Patrols) == 0 {
+		f.resumeSupplyHunt(q)
 		return
 	}
-	if !hunt {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.HP == 0 && e.Respawn > f.rules.PatrolRelief && slices.Contains(q.Patrols, e.ID) {
+			if count, goal := f.patrolQuota(q, e.ID); count < goal {
+				e.Respawn = f.rules.PatrolRelief
+			}
+		}
+	}
+}
+
+func (f *fieldSession) startHunt(q questDef) {
+	f.resumeHunt(q)
+	kind, hunt := strings.CutPrefix(q.Event, "kill:")
+	if !hunt || len(q.Patrols) > 0 {
 		return
 	}
 	if q.Companion == "" {
