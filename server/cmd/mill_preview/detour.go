@@ -461,6 +461,34 @@ func (f *fieldSession) surveyPreview(d storyDef, t trailState, n int, separator 
 	return fmt.Sprintf("%s · Farming %d", preview, f.refugeSeed(item).Level)
 }
 
+func (f *fieldSession) localStopRecord(d storyDef, t trailState, description string) string {
+	p := d.Detour
+	var pending, outcomes []string
+	for i, stop := range p.Stops[1:] {
+		if t.mask&(1<<i) != 0 {
+			label := stop.Name
+			if p.Bakery != nil {
+				label = "Delivered to " + label
+			}
+			outcomes = append(outcomes, label+" · "+stop.Line)
+		} else if t.status() == "active" {
+			if p.Mode == "gather" {
+				task := f.detourTask(d, stopID(d.ID, i+1))
+				pending = append(pending, stop.Name+" · "+task.Action)
+			} else {
+				pending = append(pending, stop.Name)
+			}
+		}
+	}
+	if len(pending) > 0 {
+		if p.Mode == "ferry" {
+			pending = []string{"Still waiting · " + strings.Join(pending, ", ")}
+		}
+		description = strings.Join(pending, "\n") + "\n" + description
+	}
+	return strings.Join(append([]string{description}, outcomes...), "\n")
+}
+
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	t := f.trail(d)
 	p := d.Detour
@@ -545,6 +573,8 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			row.Objective = f.bakeryObjective(d, n)
 		} else if p.Bakery != nil && t.load && !t.ready {
 			row.Objective = "Deliver to " + aim.Name
+			_, stock := f.bakeryProgress(d)
+			row.Description = p.Carry + " · " + stock
 		}
 		if p.Spring != nil && t.status() == "active" && !t.load {
 			row.Objective = p.Spring.Action + " · " + aim.Name
@@ -568,7 +598,10 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if p.Mode == "links" && t.active && !t.done {
 		row.Description = strings.Join(p.signals(t.mask, 7, " · "), "\n") + "\n" + row.Description
 	}
-	if t.active && (p.Mode == "survey" && t.ready || flexible) {
+	if t.active && flexible {
+		row.Description = f.localStopRecord(d, t, row.Description)
+	}
+	if t.active && p.Mode == "survey" && t.ready {
 		var names []string
 		for i, stop := range p.Stops[1:] {
 			if t.mask&(1<<i) != 0 {
@@ -576,11 +609,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			}
 		}
 		if len(names) > 0 {
-			if p.Bakery != nil {
-				row.Description = "Delivered to " + strings.Join(names, ", ") + "\n" + row.Description
-			} else {
-				row.Description = "Completed · " + strings.Join(names, ", ") + "\n" + row.Description
-			}
+			row.Description = "Completed · " + strings.Join(names, ", ") + "\n" + row.Description
 		}
 	}
 	if p.Mode == "survey" && t.ready && t.count == t.goal {

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Island deliveries and unfinished work
+
+Kit’s journal lists the islands still waiting, the provisions left after baking and the families already fed. Oren’s route names the trees still asleep. Mira’s route records the next brush or collection step at each unfinished bloom. All three keep the written outcome of each completed stop using existing save marks.
+
+The [browser journal](proofs/expedition-quay-gIdQ9hhv/journal.webp) resumed a disposable mid-delivery save after Little Lock. At 1087 × 843 the two pending stops, cargo, remaining flour, night watch and pin notice fit together. Server tests checked loaded baskets, partial bloom work, awakened trees, reloads, historical rewards and quest levels. The headless Godot journal test passed.
+
 ## December 17 · Pickup history after reconnecting
 
 The company save keeps one receipt. If a chest or corpse pickup succeeds before the browser disconnects, press B and choose Last loot to review it. Older saves start with no history. The receipt does not grant items or play a pickup on login.

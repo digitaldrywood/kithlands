@@ -1735,7 +1735,7 @@ func _detail(e: Dictionary) -> void:
 		(
 			(
 				"\n"
-				if chapter.visible or hero_page or e.get("slot") or page == "party" and category in [0, 1] or page == "craft"
+				if chapter.visible or hero_page or e.get("slot") or e.get("local") or page == "party" and category in [0, 1] or page == "craft"
 				else "\n\n"
 			)
 			. join(lines)

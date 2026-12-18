@@ -1217,6 +1217,16 @@ func TestDetourBakery(t *testing.T) {
 		}
 		stop := f.place(stopID(id, delivered+1))
 		tracker(delivered, stop.ID, "Deliver to "+stop.Name, "")
+		entry := f.frame(false).Quests[0].Description
+		waiting, _, ok := strings.Cut(entry, "\n")
+		if !ok || !strings.Contains(entry, fmt.Sprintf("%s · Wheat 0 · Flour %d", d.Detour.Carry, 2-delivered)) {
+			t.Fatal("missing provisions", entry)
+		}
+		for i, island := range d.Detour.Stops[1:] {
+			if strings.Contains(waiting, island.Name) != (i >= delivered) || strings.Contains(entry, island.Line) != (i < delivered) {
+				t.Fatal("incorrect delivery record", entry)
+			}
+		}
 		f.warp(host.point)
 		f.visitDetour(host)
 		if card := f.detourCard(); card == nil || card.Clue != d.Detour.Active || card.Question != "Deliver to "+stop.Name {
@@ -1263,6 +1273,9 @@ func TestLocalDetourAction(t *testing.T) {
 				frame := f.frame(false)
 				q := frame.Quests[0]
 				option, ok := f.detourOption(site)
+				if id == "mira" && !strings.Contains(q.Description, site.Name+" · "+option.Label) {
+					t.Fatal("missing local bloom progress", q.Description)
+				}
 				if !ok || frame.Detour.Destination != site.ID || q.Action != "use:"+site.ID || q.Objective != option.Label+" · "+site.Name {
 					t.Fatalf("at %s got %q for %s, wanted %q", site.Name, q.Objective, frame.Detour.Destination, option.Label)
 				}
@@ -1276,6 +1289,9 @@ func TestLocalDetourAction(t *testing.T) {
 			}
 			f.visitDetour(site)
 			view := f.frame(false)
+			if !strings.Contains(view.Quests[0].Description, d.Detour.Stops[3].Line) {
+				t.Fatal("missing local outcome", view.Quests[0].Description)
+			}
 			if view.Detour.Destination != stopID(id, 1) || view.Detour.Lit != 4 || !strings.Contains(view.Quests[0].Description, site.Name) {
 				t.Fatal("served stop stayed selected or disappeared from record", view.Detour)
 			}
