@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Leaving a contract
+
+The [active contract](proofs/expedition-exit-O3SfIY/step2.webp) lists its actual tier reward and companion bonus alongside the next objective. An unfinished run asks before restarting progress. When a reward is waiting, the gate still directs the party to the resident and the journal [explains the loss](proofs/expedition-exit-O3SfIY/step3.webp) before anyone can forfeit. Escape keeps the contract. Only the explicit forfeit reply [returned the test party to camp](proofs/expedition-exit-O3SfIY/step5.webp) in this staged headless browser run.
+
+TestFieldActiveObjective covers the gate, dismissal and stale replies. TestContractTurnIn checks all homelands, including rejection of a claim from the exit screen and rejection of an unfinished exit command after victory. TestFieldContractExit checks patrol restoration. No save fields changed.
+
 ## December 18 · Guardian choices and contract rewards
 
 Recall now directs the party to the resident while a contract reward is waiting. If victory lands during the cast, Recall cancels and refunds its cooldown. The explicit abandon action remains available. In a staged headless browser run, pressing 8 after the last wave kept the group in the field and [named Ferryman Ivo](proofs/expedition-accord-jU7Y2D/recall.webp). TestContractTurnIn exercises both cast timings, the gate, abandonment, reload and collection across the regions.

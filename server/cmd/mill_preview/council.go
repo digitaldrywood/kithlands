@@ -88,6 +88,9 @@ func (f *fieldSession) conversation() *councilCard {
 		return f.landingCard()
 	}
 	if f.meeting.contract != "" {
+		if f.meeting.contractExit {
+			return f.contractExitCard()
+		}
 		return f.contractCard()
 	}
 	if f.meeting.brush != nil {
@@ -184,6 +187,12 @@ func (f *fieldSession) reply(action string) {
 		return
 	}
 	if f.meeting.contract != "" {
+		if f.meeting.contractExit {
+			if action == "reply:"+c.Replies[1].ID {
+				f.contractAction("leave")
+			}
+			return
+		}
 		if action == "reply:contract:claim" && f.contractCard() != nil {
 			f.leaveContract(true)
 		}

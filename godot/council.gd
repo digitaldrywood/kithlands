@@ -163,6 +163,8 @@ func _present() -> void:
 	if card.solved and card.replies:
 		role = "Training "
 	var subtitle := role + listener if listener else "Conversation"
+	if card.get("dismiss") == "contract:stay":
+		subtitle = "Contract in progress"
 	if card.get("pilots"):
 		subtitle = "Choose a pilot"
 	sheet.begin(card, face, pending > 0, "Field notes" if card.get("brush") else subtitle)
@@ -203,7 +205,7 @@ func _present() -> void:
 			b.get_child(1).text = choice.left(cut).strip_edges() if cut >= 0 else choice
 			b.get_child(2).text = choice.substr(cut + 1).strip_edges() if cut >= 0 else ""
 	_mark_choice()
-	farewell.visible = not confirm.visible
+	farewell.visible = not confirm.visible and card.get("dismiss") != "contract:stay"
 	var offered: bool = quest and card.replies and card.replies[0].id.ends_with(":accept")
 	farewell.text = "Step away" if card.get("brush") else ("Not now" if offered else "Farewell")
 	farewell.add_theme_stylebox_override("normal", normal if card.replies else chosen)
@@ -265,9 +267,10 @@ func _layout() -> void:
 	var minimum_scale := minf(fit.x, .92) if confirm.visible else fit.x
 	if card.get("brush"):
 		minimum_scale = minf(fit.x, 1.)
-	var body := minf(y, maxf(136, fit.y / minimum_scale - 196))
+	var chrome_height := 196 if confirm.visible or farewell.visible else 132
+	var body := minf(y, maxf(136, fit.y / minimum_scale - chrome_height))
 	_place(scroll, sheet.MARGIN, 102, width + 20, body)
-	sheet.height = body + 196
+	sheet.height = body + chrome_height
 	sheet.size = Vector2(sheet.WIDTH, sheet.height)
 	_place(confirm if confirm.visible else farewell, 22, sheet.height - 72, sheet.WIDTH - 44, 50)
 	sheet.layout(view, touch)

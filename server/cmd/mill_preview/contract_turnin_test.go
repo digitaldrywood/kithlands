@@ -171,7 +171,19 @@ func TestContractTurnIn(t *testing.T) {
 				t.Fatal("ordinary exit lost an unclaimed reward")
 			}
 			unpaid()
+			exit := pulse(f, fieldCommand{Action: "contract:leave"}).Council
+			if exit == nil || !strings.Contains(exit.Clue, f.story(d.ID).Resident) || !strings.Contains(exit.Clue, "forfeit") {
+				t.Fatal("missing unclaimed reward warning", exit)
+			}
+			for _, action := range []string{"reply:contract:claim", "reply:contract:abandon:" + d.ID, "reply:contract:stay", "reply:contract:forfeit:" + d.ID} {
+				pulse(f, fieldCommand{Action: action})
+				if f.Contract == nil || !f.Contract.Ready {
+					t.Fatal("lost pending hand-in", action)
+				}
+				unpaid()
+			}
 			pulse(f, fieldCommand{Action: "contract:leave"})
+			pulse(f, fieldCommand{Action: "reply:contract:forfeit:" + d.ID})
 			if f.Contract != nil || f.anchor() != f.rules.Spawn {
 				t.Fatal("could not abandon")
 			}

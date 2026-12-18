@@ -1563,6 +1563,17 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		_alternate("story:pause", "Pause quest")
 		secondary.disabled = state.get("combat", false)
 		return
+	if state.get("contract_id", "") == story.id:
+		for contract in _array("contracts"):
+			if contract.active:
+				lines.append("[color=#8de0b2]Reward[/color]   " + contract.reward)
+				if contract.bonus:
+					lines.append(contract.bonus)
+				break
+		lines.append("Abandoning the contract forfeits its reward.")
+		Journal.objective_action(self, story)
+		_leave_mission()
+		return
 	if story.get("choice_site"):
 		lines.append("[url=choice:%s][color=#91dbef]Show %s on map[/color][/url]" % [story.choice_site, story.choice_name])
 	if story.get("contract_bonus"):
@@ -1571,10 +1582,7 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		if story.name != story.promise:
 			lines.append("[color=#91dbef]Upcoming path[/color]   " + story.promise)
 		lines.append("[color=#8de0b2]Path reward[/color]   " + story.path_reward)
-	if not state.get("contract_id", ""):
-		lines.append("You keep your progress if you leave.")
-	else:
-		lines.append("Abandoning the contract forfeits its reward.")
+	lines.append("You keep your progress if you leave.")
 	FELLOW.describe(state, lines)
 	HOUSE.describe(state, lines)
 	for hero in _array("roster"):

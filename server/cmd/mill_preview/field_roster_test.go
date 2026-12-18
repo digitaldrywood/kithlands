@@ -277,6 +277,16 @@ func TestFieldActiveObjective(t *testing.T) {
 		t.Fatal("resident advanced contract")
 	}
 	use(t, f, d.stepID(-1))
+	if f.Contract == nil || f.conversation() == nil || f.conversation().Dismiss != "contract:stay" {
+		t.Fatal("gate skipped the abandonment warning")
+	}
+	pulse(f, fieldCommand{Action: "reply:contract:stay"})
+	pulse(f, fieldCommand{Action: "reply:contract:abandon:alden"})
+	if f.Contract == nil || f.conversation() != nil {
+		t.Fatal("dismissed gate allowed a stale exit")
+	}
+	use(t, f, d.stepID(-1))
+	pulse(f, fieldCommand{Action: "reply:contract:abandon:alden"})
 	if f.Contract != nil {
 		t.Fatal("contract exit failed")
 	}

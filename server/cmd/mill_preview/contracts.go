@@ -174,9 +174,42 @@ func (f *fieldSession) bookedContract() string {
 	return ""
 }
 
+func (f *fieldSession) reviewContractExit() {
+	if f.Contract == nil {
+		return
+	}
+	if f.inBattle() {
+		f.Progress.Message = "Escape the fight or use Recall."
+		return
+	}
+	f.pending = ""
+	f.path = nil
+	f.meeting = questMeeting{contract: f.Contract.ID, contractExit: true}
+	f.events = append(f.events, fieldEvent{Kind: "council"})
+}
+
+func (f *fieldSession) contractExitCard() *councilCard {
+	c := f.Contract
+	if c == nil || c.ID != f.meeting.contract || f.inBattle() {
+		return nil
+	}
+	d := f.contract(c.ID)
+	warning := "Leaving now ends this run. You’ll start at the first objective next time."
+	leave := answer{ID: "contract:abandon:" + c.ID, Label: "Abandon and return to camp"}
+	if c.Ready {
+		warning = f.contractReturnHint() + " Leaving now forfeits the reward and your victory won’t count."
+		leave = answer{ID: "contract:forfeit:" + c.ID, Label: "Forfeit reward and leave"}
+	}
+	return &councilCard{
+		HeroID: c.ID, Name: "Return to camp", Quest: d.Name,
+		Clue: warning, Question: "Leave this contract?", Dismiss: "contract:stay",
+		Replies: []answer{{ID: "contract:stay", Label: "Stay with the party"}, leave},
+	}
+}
+
 func (f *fieldSession) contractCommand(command string) {
 	if command == "leave" {
-		f.contractAction(command)
+		f.reviewContractExit()
 		return
 	}
 	booked := f.bookedContract()
@@ -354,6 +387,7 @@ func (f *fieldSession) leaveContract(won bool) {
 		*e = c.Backup[i]
 	}
 	f.Contract = nil
+	f.meeting = questMeeting{}
 	f.resetActions()
 	f.warp(f.rules.Spawn)
 	if !won {
@@ -445,7 +479,7 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 			f.Progress.Message = f.contractReturnHint()
 			return true
 		}
-		f.contractAction("leave")
+		f.reviewContractExit()
 		return true
 	}
 	stage := f.contractStage()
