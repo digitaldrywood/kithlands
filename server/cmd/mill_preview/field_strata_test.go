@@ -149,3 +149,39 @@ func TestSeamSurvey(t *testing.T) {
 		}
 	}
 }
+
+func TestRoadsideIron(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	const site = "mill_iron"
+	if slices.Contains(f.frame(false).Trackable, site) {
+		t.Fatal("tracking before learning Mining")
+	}
+	use(t, f, site)
+	if !f.near(f.place(site)) || f.count("iron") != 0 || f.Refill[site] != 0 {
+		t.Fatal("inaccessible or untrained gathering", f.Progress.Message)
+	}
+	pulse(f, fieldCommand{Action: "trade:learn:Blacksmithing"})
+	v := pulse(f, fieldCommand{Action: "survey:Mining:track"})
+	if v.SurveyIcons[site] == "" || v.SurveyIcons[site] != v.SurveyIcons["iron"] {
+		t.Fatal("missing Mining survey", v.SurveyIcons)
+	}
+	use(t, f, site)
+	if f.count("iron") != 1 || f.Refill[site]-f.Elapsed <= f.economy.Nodes["iron"].Delay || f.Prospecting.Turn != 0 || f.Refill["iron"] != 0 {
+		t.Fatal("surface ore should have a slower, independent refill and no survey board", f.Progress.Message)
+	}
+	use(t, f, site)
+	if f.count("iron") != 1 {
+		t.Fatal("surface ore refilled early")
+	}
+	use(t, f, "ridge_iron")
+	if f.count("iron") != 2 || f.Refill[site] <= f.Elapsed {
+		t.Fatal("second outcrop must be accessible without waiting")
+	}
+	use(t, f, "smith")
+	before := len(f.Equipment)
+	pulse(f, fieldCommand{Action: "make:oreblade"})
+	if f.count("iron") != 0 || len(f.Equipment) != before+1 || f.Equipment[before].TemplateID != "stonecut" {
+		t.Fatal("could not forge starter blade", f.Progress.Message)
+	}
+}

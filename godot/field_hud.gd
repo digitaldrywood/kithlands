@@ -15,6 +15,7 @@ signal recruit
 signal review_recruit(id: String)
 signal party_help
 signal journal
+signal inspect_recipe(id: String)
 signal show_map
 signal locate_choice(id: String)
 signal manual
@@ -145,6 +146,7 @@ var glow := 0.0
 var march := Button.new()
 var pack := Button.new()
 var journal_button := Button.new()
+var recipe_button := Button.new()
 # Bottom edge in sheet units of the last guide actually drawn. Reticles
 # and floating numbers reserve the same room as the retained HUD.
 var guide_bottom := 0.
@@ -255,6 +257,10 @@ func _ready() -> void:
 	_button(find_button, _open_find)
 	find_button.button_down.connect(func(): pressed_find = find_id)
 	_button(journal_button, journal.emit)
+	_button(recipe_button, func():
+		if info.get("recipe_plan"):
+			inspect_recipe.emit(info.recipe_plan.id)
+	)
 	_button(route, route.follow.bind(self))
 	_button(fold, _fold)
 	_button(party_tip, party_help.emit)
@@ -725,6 +731,7 @@ func _layout() -> void:
 	joystick.size = Vector2.ONE * 144
 	joystick.position = Vector2(34, h - (294 if portrait else 201))
 	route.context_button(self, dy + 104)
+	_layout_recipe(dy + 104)
 	var tx := (w - 344) * 0.5
 	if portrait:
 		tx = w - 362
@@ -1047,6 +1054,7 @@ func coach_party(delta: float, field_open: bool, orders_open: bool) -> void:
 		and not collapsed
 		and not info.get("hide_objective", false)
 		and not steps.visible
+		and not recipe_button.visible
 		and not (route.secondary and route.secondary.visible)
 		and not _frontier_active()
 		and at.y + 97 < limit
@@ -1075,6 +1083,44 @@ func _party_lesson() -> void:
 	_text(row, "Auto lets allies use class skills.", 15, Color("9edebe"))
 	row.position.y += 26
 	_text(row, "Open party orders   ›" if touch else "Party orders   ·   T   ›", 16, GOLD)
+
+
+func _layout_recipe(y: float) -> void:
+	recipe_button.hide()
+	if collapsed or info.combat or info.get("hide_objective") or not info.get("recipe_plan") or _frontier_active():
+		return
+	if route.secondary and route.secondary.visible:
+		y = route.secondary.get_rect().end.y + 5
+	var plan: Dictionary = info.recipe_plan
+	var height := 34 + 21 * mini(3, plan.lines.size())
+	var limit := joystick.position.y if touch else sheet.size.y - 153
+	if y + height > limit:
+		return
+	if steps.visible:
+		if steps.get_rect().end.y + height + 5 < limit:
+			y = steps.get_rect().end.y + 5
+		else:
+			steps.hide()
+	_place(recipe_button, 17, y, 276, height, "Open recipe   ·   " + plan.name)
+
+
+func _draw_recipe() -> void:
+	if not recipe_button.visible:
+		return
+	var plan: Dictionary = info.recipe_plan
+	var area := recipe_button.get_rect()
+	guide_bottom = maxf(guide_bottom, area.end.y)
+	_box(area, GOLD if recipe_button.is_hovered() else BRASS)
+	var row := Rect2(area.position + Vector2(11, 4), Vector2(226, 22))
+	_text(row, plan.name, 16, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(Rect2(area.end.x - 34, area.position.y + 3, 26, 25), "›", 22, GOLD)
+	row.size.x = 254
+	for i in mini(3, plan.lines.size()):
+		row.position.y += 21
+		var line: String = plan.lines[i]
+		if i == 2 and plan.lines.size() > 3:
+			line = "+ %d more ingredients" % (plan.lines.size() - 2)
+		_text(row, line, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func _guide() -> void:
@@ -1120,6 +1166,8 @@ func _guide() -> void:
 	if route.secondary and route.secondary.visible:
 		guide_bottom = route.secondary.get_rect().end.y
 		route.draw_context(self)
+		return
+	if recipe_button.visible:
 		return
 	if party_tip.visible:
 		guide_bottom = party_tip.get_rect().end.y
@@ -1331,6 +1379,7 @@ func _paint() -> void:
 		sheet.draw_rect(Rect2(area.position.x, area.end.y, width, 2), tint)
 	_text(Rect2(184, march.position.y + 45, 83, 29), "Powers  ›", 15, LIGHT)
 	_guide()
+	_draw_recipe()
 	if touch:
 		_draw_stick()
 	for i in options.size():

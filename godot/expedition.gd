@@ -160,6 +160,7 @@ func _ready() -> void:
 	hud.cycle_target.connect(func(): link.intent.target = "next")
 	hud.formation.connect(formation)
 	hud.craft.connect(bag.show_trade)
+	hud.inspect_recipe.connect(bag.show_recipe)
 	hud.storage_requested.connect(func(category: int):
 		bag.show_page("equipment")
 		bag.equipment._packs()

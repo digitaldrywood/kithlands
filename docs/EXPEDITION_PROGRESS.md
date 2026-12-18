@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · First forge trip
+
+A level 2 smith returning to Kingfisher Camp with 10 gold can now gather two iron without buying from Bram or crossing the higher-level quarry patrols. Look for rusty stone on both sides of the road west toward Emberforge. Each surface deposit takes 75 seconds to refill. Mining is still required. The deeper deposit refills in 30 seconds and keeps its survey and atlas progression.
+
+K → Trades suggests wearable party equipment at the current trade rank, favoring fewer missing supplies and then an empty slot. Reserved orders and unknown patterns are excluded. Choose Pin recipe on a standard recipe. The separate supply list follows inventory changes without replacing the quest, revealing nodes or moving the player. Tap the list to reopen the recipe. Successfully making the pinned batch clears it.
+
+In a copied Rowan save staged on the west road with Blacksmithing learned, the browser run [pinned Stonecut edge](proofs/expedition-forge-95DgPc/step3.webp), collected [one ore](proofs/expedition-forge-95DgPc/step5.webp) and [the second](proofs/expedition-forge-95DgPc/step7.webp), opened [Emberforge](proofs/expedition-forge-95DgPc/step9.webp), [crafted](proofs/expedition-forge-95DgPc/step10.webp) and [equipped the blade](proofs/expedition-forge-95DgPc/step12.webp). The Warden Elin quest remained tracked. TestRoadsideIron covers travel from camp, training, both deposits and crafting. TestRecipePin covers invalid changes, failed crafting, reload and completion. Focused Go tests, headless field_trade_test.gd, make validate-data and make balance-sim passed.
+
 ## December 18 · Pledge practice
 
 A fresh Alden founder named Rowan followed the cistern pledge through the evidence stops and returned to camp. The headless browser reopened that save. The [journal receipt](proofs/expedition-practice-8VMbrt/step3.webp) shows four Blacksmithing practice points for the pledge. Another three came from restoration. The [profession preview](proofs/expedition-practice-8VMbrt/step4.webp) showed level 2 with 2/5 XP and both slots open. Choosing Learn [kept the rank and enabled Mining](proofs/expedition-practice-8VMbrt/step5.webp) for one primary slot.

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -27,6 +28,71 @@ type recipeGear struct {
 }
 
 func (g fieldItem) craftFitKey() string { return g.Role + "/" + g.ArmorType }
+
+func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoadout) {
+	for i := range v.Professions {
+		trade := &v.Professions[i]
+		if !trade.Learned {
+			continue
+		}
+		best, empty := -1, false
+		for j := range v.Recipes {
+			r := &v.Recipes[j]
+			if r.Profession != trade.Name || r.Level > trade.Level || r.Reserved || r.Project != nil || r.Pattern && !r.Learned {
+				continue
+			}
+			piece := r.fittedOutput
+			if piece == nil || v.CraftWearers[piece.craftFitKey()] == "" {
+				continue
+			}
+			kit := kits[piece.Role]
+			open := kit == nil || kit.worn[piece.Slot].ID == ""
+			if !open && kit.worn[piece.Slot].TemplateID == piece.ID {
+				continue
+			}
+			missing := 0
+			for id, count := range r.Needs {
+				missing += max(0, count-f.count(id))
+			}
+			if best < 0 || missing < best || missing == best && open && !empty {
+				best, empty, trade.Suggested = missing, open, r.ID
+			}
+		}
+	}
+}
+
+type recipePlan struct {
+	ID    string   `json:"id"`
+	Name  string   `json:"name"`
+	Lines []string `json:"lines"`
+}
+
+func (f *fieldSession) planRecipe(r fieldRecipe) *recipePlan {
+	p := &recipePlan{ID: r.ID, Name: r.Name}
+	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+		if have := f.count(id); have < r.Needs[id] {
+			p.Lines = append(p.Lines, fmt.Sprintf("%s   %d/%d", f.material(id).Name, have, r.Needs[id]))
+		}
+	}
+	if len(p.Lines) > 0 {
+		return p
+	}
+	switch {
+	case !f.hasProfession(r.Profession):
+		p.Lines = []string{"Learn " + r.Profession}
+	case f.tradeLevel(r.Profession) < r.Level:
+		p.Lines = []string{fmt.Sprintf("%s level %d needed", r.Profession, r.Level)}
+	case r.Pattern && !r.Learned:
+		p.Lines = []string{"Discover the pattern"}
+	case r.CanMake && r.Reserved:
+		p.Lines = []string{"Ready to fill order"}
+	case r.CanMake:
+		p.Lines = []string{"Ready to craft"}
+	default:
+		p.Lines = []string{"Supplies ready · " + r.StationName}
+	}
+	return p
+}
 
 func (f *fieldSession) recipeGuide() error {
 	var world map[string]json.RawMessage
@@ -99,6 +165,12 @@ func (f *fieldSession) recipeGuide() error {
 			}
 			slices.Sort(sources)
 			note.Hint = strings.Join(slices.Compact(sources), " or ")
+			for site := range e.Husbandry.Prospecting.Surface {
+				if e.Nodes[site].Item == id {
+					note.Hint += " · " + m.Description
+					break
+				}
+			}
 			if note.Also != "" {
 				note.Hint += " · " + note.Also + " yields " + f.material(e.Woodlot.Yield).Name + " here."
 			}
@@ -125,6 +197,7 @@ func (f *fieldSession) recipeGuide() error {
 	// describe art only. Availability still comes from each field snapshot.
 	plates := make(map[string]string, len(f.wild.Resources)+len(f.storyDefs))
 	maps.Copy(plates, f.wild.Resources)
+	maps.Copy(plates, e.Husbandry.Prospecting.Surface)
 	for _, d := range f.storyDefs {
 		for n, stop := range d.Detour.Stops {
 			if stop.Herb != "" {

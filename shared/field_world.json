@@ -111,6 +111,8 @@
     {"id":"silver","kind":"mine","name":"Silver vein","x":35,"z":-56},
     {"id":"crystal","kind":"mine","name":"Starfall crystal","x":54,"z":-32},
     {"id":"iron","kind":"mine","name":"Iron vein","x":46,"z":-36},
+    {"id":"mill_iron","kind":"mine","name":"Roadside iron","x":-18,"z":-2},
+    {"id":"ridge_iron","kind":"mine","name":"Iron outcrop","x":-21,"z":1.65},
     {"id":"shaft","kind":"npc","name":"Miner Linn","x":42,"z":-36},
     {"id":"gateway","kind":"dungeon","name":"The Sunken Vault","x":62,"z":-55},
     {"id":"crown","kind":"chest","name":"Watchman's hoard","x":63,"z":-3},

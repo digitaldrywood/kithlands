@@ -130,6 +130,7 @@ type fieldJournal struct {
 	surveyPrefs
 	HideObjective bool   `json:"hide_objective,omitempty"`
 	Pinned        string `json:"pinned,omitempty"`
+	RecipePin     string `json:"recipe_pin,omitempty"`
 	RecruitSeen   bool   `json:"recruit_seen,omitempty"`
 	NewRecruit    string `json:"new_recruit,omitempty"`
 	FirstSteps    bool   `json:"first_steps,omitempty"`
@@ -270,6 +271,25 @@ func (f *fieldSession) restoreFirstSteps() {
 }
 
 func (f *fieldSession) journalAction(action string) bool {
+	if id, ok := strings.CutPrefix(action, "recipe-pin:"); ok {
+		if id != "" {
+			valid := false
+			for _, r := range f.economy.Recipes {
+				if r.ID == id && len(r.Needs) > 0 {
+					valid = true
+					break
+				}
+			}
+			if !valid {
+				return true
+			}
+		}
+		if f.RecipePin != id {
+			f.RecipePin = id
+			f.dirty = true
+		}
+		return true
+	}
 	if id, ok := strings.CutPrefix(action, "guide:track:"); ok {
 		f.trackSupply(id)
 		return true

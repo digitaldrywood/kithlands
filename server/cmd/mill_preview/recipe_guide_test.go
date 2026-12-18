@@ -2,8 +2,54 @@ package main
 
 import (
 	"encoding/json"
+	"path/filepath"
+	"strings"
 	"testing"
 )
+
+func TestRecipePin(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Pinned = "letter"
+	pulse(f, fieldCommand{Action: "trade:learn:Blacksmithing"})
+	check := func(want string) {
+		t.Helper()
+		v := f.frame(false)
+		if v.RecipePlan == nil || v.RecipePlan.ID != "oreblade" || !strings.Contains(v.RecipePlan.Lines[0], want) || f.Pinned != "letter" {
+			t.Fatal("recipe displaced quest or has stale counts", v.RecipePlan, f.Pinned)
+		}
+	}
+	v := pulse(f, fieldCommand{Action: "recipe-pin:oreblade"})
+	for _, p := range v.Professions {
+		if p.Name == "Blacksmithing" && p.Suggested != "oreblade" {
+			t.Fatal("starter recommendation", p)
+		}
+	}
+	check("0/2")
+	pulse(f, fieldCommand{Action: "recipe-pin:unknown"})
+	pulse(f, fieldCommand{Action: "make:oreblade"})
+	check("0/2")
+	use(t, f, "mill_iron")
+	check("1/2")
+	path := filepath.Join(t.TempDir(), "recipe.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("1/2")
+	f.give("iron", 1)
+	check("Supplies ready")
+	use(t, f, "smith")
+	check("Ready to craft")
+	pulse(f, fieldCommand{Action: "make:oreblade"})
+	if f.RecipePin != "" || f.frame(false).RecipePlan != nil || f.Pinned != "letter" || f.count("iron") != 0 {
+		t.Fatal("craft did not finish just the plan")
+	}
+}
 
 func TestRecipeGuide(t *testing.T) {
 	f := fresh(t)
@@ -14,7 +60,8 @@ func TestRecipeGuide(t *testing.T) {
 	if err := json.Unmarshal(f.raw, &w); err != nil {
 		t.Fatal(err)
 	}
-	expected := len(f.wild.Resources) + 2*len(f.storyDefs)
+	surface := f.economy.Husbandry.Prospecting.Surface
+	expected := len(f.wild.Resources) + 2*len(f.storyDefs) + len(surface)
 	for _, d := range f.storyDefs {
 		for n, stop := range d.Detour.Stops {
 			if stop.Herb != "" {
@@ -48,6 +95,9 @@ func TestRecipeGuide(t *testing.T) {
 		// Remote sites share the source harvest. Only the regional farm adds a packet.
 		want := f.economy.Nodes[src]
 		want.Seed = farmSeeds[id]
+		if surface[id] == src {
+			want.Delay = f.economy.Nodes[id].Delay
+		}
 		if want.Item == "" || f.economy.Nodes[id] != want {
 			t.Errorf("wrong specimen %s for %s", src, id)
 		}

@@ -402,6 +402,13 @@ func _gather_trade() -> String:
 	return preferred
 
 
+func show_recipe(id: String) -> void:
+	show_page("craft")
+	_filter(0, "craft/" + id)
+	lore.scroll_to_line(0)
+	call_deferred("_reveal_selection")
+
+
 func show_trade(trade: String) -> void:
 	show_page("craft")
 	_focus_trade(trade)
@@ -729,6 +736,8 @@ func show_page(id: String, destination := "") -> void:
 		var task := Journal.tracked(state)
 		if recipe.is_empty() and task.get("action") == "use:" + destination and task.get("recipe"):
 			recipe = "craft/" + str(task.recipe)
+		if recipe.is_empty() and state.get("recipe_pin"):
+			recipe = "craft/" + state.recipe_pin
 		if items.has(recipe):
 			_select(recipe)
 			call_deferred("_reveal_selection")

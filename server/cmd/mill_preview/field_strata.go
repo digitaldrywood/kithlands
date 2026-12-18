@@ -18,6 +18,7 @@ type seamBook struct {
 	Strain, Rich, Apprentice, Master, Practice int
 	Gem, Atlas, Guide                          string
 	Deposits                                   map[string]seamDef
+	Surface                                    map[string]string
 }
 type seamRun struct {
 	Turn, Pattern int
@@ -45,8 +46,14 @@ func (f *fieldSession) checkSeams() error {
 		return fmt.Errorf("invalid prospecting rules")
 	}
 	for id, node := range f.economy.Nodes {
-		if node.Profession == "Mining" && b.Deposits[id].Name == "" {
+		if node.Profession == "Mining" && b.Deposits[id].Name == "" && b.Surface[id] == "" {
 			return fmt.Errorf("missing survey for %s", id)
+		}
+	}
+	for id, source := range b.Surface {
+		node, deep := f.economy.Nodes[id], f.economy.Nodes[source]
+		if node.Profession != "Mining" || f.place(id).Kind != "mine" || b.Deposits[id].Name != "" || b.Deposits[source].Name == "" || node.Item != deep.Item || node.Delay <= deep.Delay {
+			return fmt.Errorf("invalid surface ore at %s", id)
 		}
 	}
 	for id, w := range b.Deposits {

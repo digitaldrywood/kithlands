@@ -12,6 +12,11 @@ var history: Array[Dictionary] = []
 func follow(meta: Variant, bag) -> void:
 	if bag.page != "craft":
 		return
+	if str(meta).begins_with("pin-recipe/"):
+		var id := str(meta).trim_prefix("pin-recipe/")
+		if bag.selection == "craft/" + id:
+			bag.ordered.emit("recipe-pin:" + ("" if bag.state.get("recipe_pin") == id else id))
+		return
 	if str(meta).begins_with("survey/"):
 		var command := str(meta).trim_prefix("survey/")
 		var trade := command.get_slice("/", 0)
@@ -294,6 +299,11 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			for trade in bag._array("professions"):
 				if e.name in trade.get("supports", []):
 					lines.append("Included with [color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade.name, trade.name])
+		if e.get("suggested"):
+			for recipe in bag._array("recipes"):
+				if recipe.id == e.suggested:
+					lines.append("[color=#8dd9ec][url=%s]For your party   ·   %s[/url][/color]" % [recipe.id, recipe.name])
+					break
 		_samples(bag, e, lines)
 		lines.append(e.specialty)
 		if e.get("choice") and (direct or not e.get("editable")):
@@ -319,6 +329,9 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if not history.is_empty():
 		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
+	if e.get("needs") and not e.get("technique") and not e.id.begins_with("quest_") and not e.id.begins_with("call_rare_"):
+		var pin := "Unpin recipe" if bag.state.get("recipe_pin") == e.id else "Pin recipe"
+		lines.append("[color=#8dd9ec][url=pin-recipe/%s]%s[/url][/color]   ·   Show supplies in the field" % [e.id, pin])
 	if not e.get("reserved") and gear.has(e.get("output")):
 		_gear_preview(bag, gear[e.output], lines)
 	if e.get("pattern"):

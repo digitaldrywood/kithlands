@@ -11,7 +11,8 @@
   "prospecting":{
     "strain":5, "rich":4, "apprentice":2, "master":3, "practice":2,
     "gem":"riftglass", "atlas":"starslate",
-    "guide":"Mine iron, silver or crystal in Starfall Quarry, or amber at the barrow. Stay nearby to trace the vein. Only a new harvest replaces it.",
+    "guide":"Roadside iron on Cobbler’s Row is surface ore only. Trace iron and crystal in Starfall Quarry, silver on Windlass Moor or amber at the barrow. Stay nearby to trace the vein. Only a new harvest replaces it.",
+    "surface":{"mill_iron":"iron","ridge_iron":"iron"},
     "deposits":{
       "iron":{"name":"Rust ladder","grade":8,"cuts":[[3,2],[3,3],[3,3],[1,1],[3,1],[1,3],[1,1],[4,3],[3,2]]},
       "crystal":{"name":"Glass fault","grade":8,"cuts":[[4,3],[1,1],[3,3],[2,1],[4,3],[1,2],[4,3],[4,1],[3,3]]},

@@ -83,6 +83,7 @@ type fieldRecipe struct {
 	Output       string         `json:"output"`
 }
 type profession struct {
+	Suggested string `json:"suggested,omitempty"`
 	enrollment
 	Path   string `json:"path,omitempty"`
 	Choice bool   `json:"choice,omitempty"`
@@ -122,6 +123,7 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	RecipePlan   *recipePlan          `json:"recipe_plan,omitempty"`
 	CraftWearers map[string]string    `json:"craft_wearers,omitempty"`
 	Storage      *storageView         `json:"storage,omitempty"`
 	Services     map[string]fieldSite `json:"services,omitempty"`
@@ -596,7 +598,11 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			r.Learned = f.knowsPattern(r)
 		}
 		v.Recipes = append(v.Recipes, r)
+		if r.ID == f.RecipePin {
+			v.RecipePlan = f.planRecipe(r)
+		}
 	}
+	f.suggestEquipment(v, kits)
 	f.guideWorkshop(v, station)
 	if f.Studies != nil {
 		for i := range v.Recipes {
@@ -1021,6 +1027,9 @@ func (f *fieldSession) craftEvent(profession string) *fieldEvent {
 func (f *fieldSession) makeRecipe(r fieldRecipe) {
 	before := len(f.Equipment)
 	if f.makeBatch(r) {
+		if f.RecipePin == r.ID {
+			f.RecipePin = ""
+		}
 		event := f.craftEvent(r.Profession)
 		if len(f.Equipment) == before+1 {
 			event.GearID = f.Equipment[before].ID
