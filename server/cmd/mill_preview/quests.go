@@ -35,7 +35,7 @@ type questThread struct {
 
 type patrolEvidence struct {
 	Name, Icon, Finding, Ready, Coda string
-	Gold                             int
+	Gold, CoachDiscount              int
 }
 
 func (q questDef) validEvidence() bool {
@@ -192,6 +192,9 @@ func (f *fieldSession) initQuests(dir string) error {
 		}
 		if letter := q.Letter; letter != nil && (q.After == "" || strings.TrimSpace(letter.Request) == "" || strings.TrimSpace(letter.Reply) == "") {
 			return fmt.Errorf("invalid letter for %q", q.ID)
+		}
+		if q.Evidence != nil && (q.Evidence.CoachDiscount < 0 || slices.ContainsFunc(f.wild.Coaches, func(r coachRoute) bool { return q.Evidence.CoachDiscount >= r.Fare })) {
+			return fmt.Errorf("invalid coach discount for %q", q.ID)
 		}
 		if !q.validEvidence() {
 			return fmt.Errorf("invalid patrol evidence %q", q.ID)
@@ -780,12 +783,15 @@ func (f *fieldSession) clueLocation(q questDef) *optionalLoot {
 func (f *fieldSession) evidenceHint(q questDef) string {
 	e := q.Evidence
 	hint := fmt.Sprintf("Optional · Loot %s for %d extra gold", e.Name, e.Gold)
+	if e.CoachDiscount > 0 {
+		hint += fmt.Sprintf(" and %d gold off each future coach ride", e.CoachDiscount)
+	}
 	if p := f.sourcePile(q, questSource{Site: evidenceSource}); p != nil {
 		near, other := f.place(q.To), f.place(q.Alternate)
 		if other.dist(p.point) < near.dist(p.point) {
 			near = other
 		}
-		return hint + " from " + p.Name + " near " + near.Name + "."
+		return hint + ". Search " + p.Name + " near " + near.Name + "."
 	}
 	return hint + "."
 }
@@ -865,6 +871,10 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 		q.ReadyLine, q.Coda = e.Ready, e.Coda
 		q.Gold += e.Gold
 		q.Description = fmt.Sprintf("%s · %d gold bonus included\n%s", e.Name, e.Gold, e.Finding)
+		if e.CoachDiscount > 0 {
+			q.Coda += fmt.Sprintf(" Single coach rides now cost %d gold less.", e.CoachDiscount)
+			q.Description += fmt.Sprintf(" Turn it in to save %d gold per coach ride.", e.CoachDiscount)
+		}
 	} else if !f.done(q.ID) {
 		q.Description += "\n" + f.evidenceHint(q)
 	}

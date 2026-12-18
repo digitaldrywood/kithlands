@@ -92,6 +92,10 @@ func draw(a) -> void:
 				)
 		y += 62
 	var tip := "New routes open when you finish a district’s story."
+	for row in a.frame.coaches:
+		if row.get("discount", 0) > 0:
+			tip = "Single rides include your %d gold discount." % row.discount
+			break
 	PanelStyle._label(a, Vector2(mid.x, top + 420), tip, 16, width - 32, a.AQUA)
 	_button(a, Rect2(x, top + 446, width - 44, 46), "close", "Back to map")
 

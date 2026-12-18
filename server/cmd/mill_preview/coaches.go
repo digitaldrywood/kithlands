@@ -7,6 +7,7 @@ type coachRoute struct {
 	Region   string  `json:"region"`
 	Name     string  `json:"name"`
 	Fare     int     `json:"fare"`
+	Discount int     `json:"discount,omitempty"`
 	Pass     int     `json:"pass"`
 	Paid     bool    `json:"paid,omitempty"`
 }
@@ -26,7 +27,7 @@ func (f *fieldSession) coachDestination(id string) (point, bool) {
 func (f *fieldSession) checkCoaches() error {
 	seen := map[string]bool{}
 	for _, r := range f.wild.Coaches {
-		if _, ok := f.coachDestination(r.Region); !ok || seen[r.Region] || r.Name == "" || r.Fare <= 0 || r.Pass <= r.Fare || r.Paid {
+		if _, ok := f.coachDestination(r.Region); !ok || seen[r.Region] || r.Name == "" || r.Fare <= 0 || r.Pass <= r.Fare || r.Paid || r.Discount != 0 {
 			return fmt.Errorf("invalid coach route %q", r.Region)
 		}
 		seen[r.Region] = true
@@ -48,6 +49,12 @@ func (f *fieldSession) coachFrame(v *fieldFrame) {
 		if f.anchor().dist(s.point) > 4 || !f.mesh.clear(f.anchor(), s.point) {
 			continue
 		}
+		discount := 0
+		for _, q := range f.questBook {
+			if q.Evidence != nil && q.Evidence.CoachDiscount > discount && f.done(q.ID) && f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
+				discount = q.Evidence.CoachDiscount
+			}
+		}
 		for _, r := range f.wild.Coaches {
 			if !f.roadCleared(r.Region) && (r.Region != "sun" || f.Marks[deltaDone] <= 0) {
 				continue
@@ -55,6 +62,10 @@ func (f *fieldSession) coachFrame(v *fieldFrame) {
 			landing, _ := f.coachDestination(r.Region)
 			r.LandingZ = landing.Z
 			r.Paid = f.Marks["coach:"+r.Region] > 0
+			if !r.Paid {
+				r.Discount = discount
+				r.Fare -= discount
+			}
 			v.Coaches = append(v.Coaches, r)
 		}
 		return

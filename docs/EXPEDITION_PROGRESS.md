@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The price of the second toll
+
+Linn’s recovered seal reduces single coach rides by three gold after handoff, including for saves that already recorded the recovery. Skipping the seal leaves fares unchanged. The offer, pickup journal, ending and coach board explain the benefit. Permanent passes keep their price. A staged headless Chrome save with the seal returned showed [the nine-gold Candlefen fare](proofs/expedition-fares-gOB1do/2.webp), [the balance before payment](proofs/expedition-fares-gOB1do/3.webp) and [arrival](proofs/expedition-fares-gOB1do/4.webp). One booking reduced 18 gold to nine. Targeted Go coach, patrol, evidence and quest tests passed, including stale quotes, exact change, reload and pass ownership. Headless Godot quest sheet, journal and handoff checks passed alongside make validate-data and make balance-sim. The full suite in progress started before this change.
+
 ## December 18 · Evidence after turn-in
 
 TestPatrolEvidence reproduced the lost Humming brass finding after saving and reopening the first patrol. Completed patrols now read the saved pickup mark using the same rule as companion chapters. The test checks each patrol with evidence after manual pickup, automatic pickup and skipping the evidence. Targeted Go tests for loot, evidence, reserve history and journal entries passed. In headless Chrome a reopened save showed [the payout](proofs/expedition-clue-z1H9EP/1.webp) and [the brass, Elin’s ending and the next story](proofs/expedition-clue-z1H9EP/2.webp). Opening the journal sent no gameplay action.

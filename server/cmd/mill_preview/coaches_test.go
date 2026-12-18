@@ -5,6 +5,47 @@ import (
 	"testing"
 )
 
+func TestCoachSeal(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("camp").point)
+	f.Gold = 100
+	f.questItem("route:brine", 99)
+	base := f.frame(false).Coaches[0]
+	stale, price := base.ticket(false)
+	f.questItem("done:levy", 1)
+	if f.frame(false).Coaches[0] != base {
+		t.Fatal("discount without evidence")
+	}
+	delete(f.Marks, "done:levy")
+	f.questItem("picked:levy:evidence", 1)
+	if f.frame(false).Coaches[0] != base {
+		t.Fatal("discount before handoff")
+	}
+	f.questItem("done:levy", 1)
+	f = reloadOrders(t, f)
+	start := f.anchor()
+	f.boardCoach(stale)
+	if f.Gold != 100 || f.anchor() != start {
+		t.Fatal("accepted stale full fare")
+	}
+	row := f.frame(false).Coaches[0]
+	if row.Fare != price-3 || row.Pass != base.Pass || row.Discount != 3 {
+		t.Fatal("incorrect fare after handoff", row)
+	}
+	fare, cost := row.ticket(false)
+	f.Gold = cost
+	f.boardCoach(fare)
+	if f.Gold != 0 || f.anchor() == start {
+		t.Fatal("could not ride with exact discounted fare")
+	}
+	f.warp(f.place("inn").point)
+	f.questItem("coach:brine", 1)
+	pass := f.frame(false).Coaches[0]
+	if !pass.Paid || pass.Discount != 0 {
+		t.Fatal("discount on prepaid route")
+	}
+}
+
 func TestCoachTickets(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("camp").point)
