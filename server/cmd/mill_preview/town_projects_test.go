@@ -31,6 +31,9 @@ func visitAssignment(c *campaign, key string) {
 			c.fail("incorrect work site bearing " + key)
 		}
 		if len(order.Options) == 2 {
+			if order.place.storyHost() && (len(c.v.Nearby) < 2 || c.v.Nearby[0].ID != "@roster" || c.v.Nearby[1].ID != order.place.ID) {
+				c.t.Fatalf("expected project and conversation at %s, got %v", key, c.v.Nearby)
+			}
 			return
 		}
 		if len(c.f.path) > 0 || c.v.Remaining > 0 {
@@ -45,6 +48,18 @@ func visitAssignment(c *campaign, key string) {
 		}
 	}
 	c.t.Fatalf("blocked %s at %v: %v", key, c.f.anchor(), c.v.TownWork)
+}
+
+func TestTownProjectBearing(t *testing.T) {
+	host := fieldSite{Kind: "story", Prop: "npc"}
+	bench := fieldSite{Kind: "bench"}
+	stop := []point{{X: conversationDistance}}
+	if !host.routeEndsHere(stop) || bench.routeEndsHere(stop) {
+		t.Fatal("only a host should match a conversation stop")
+	}
+	if host.routeEndsHere(nil) || host.routeEndsHere([]point{{X: 1.8}}) || !bench.routeEndsHere([]point{{}}) {
+		t.Fatal("incorrect project bearing for ordinary ground travel")
+	}
 }
 
 func TestTownProjects(t *testing.T) {

@@ -15,6 +15,15 @@ func (f *fieldSession) resumeMarch() {
 }
 
 const hostRadius = 1.2
+const conversationDistance = 1.65
+
+func (site fieldSite) routeEndsHere(path []point) bool {
+	if len(path) == 0 {
+		return false
+	}
+	distance := site.dist(path[len(path)-1])
+	return distance < .1 || site.storyHost() && math.Abs(distance-conversationDistance) < .001
+}
 
 func (site fieldSite) storyHost() bool {
 	return site.Prop == "npc" && (site.Kind == "story" || site.Kind == "detour")
@@ -82,7 +91,7 @@ func (f *fieldSession) siteRoute(site fieldSite) []point {
 	if last > 0 {
 		start = path[last-1]
 	}
-	path[last] = site.point.toward(start, 1.65)
+	path[last] = site.point.toward(start, conversationDistance)
 	return path
 }
 

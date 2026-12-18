@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Town hall routes
+
+The original full suite failed TestTownProjects in all nine homelands. The tracker assumed the last waypoint was under the host’s feet. It now recognizes the conversation stop as well. When the project is tracked and the resident would otherwise be the default interaction, F opens the assignment. The town project, story host spacing and detour host tests passed across all nine origins.
+
+In a separate headless browser party fixture I sent the hall coordinates as a ground movement command. The tracker kept Ferryman Ivo visible [on approach](proofs/expedition-hall-q1VjtGeh/hall1.webp) and [on arrival](proofs/expedition-hall-q1VjtGeh/hall2.webp). F opened [Rook’s assignment](proofs/expedition-hall-q1VjtGeh/hall3.webp). I clicked [Talk to Ferryman Ivo](proofs/expedition-hall-q1VjtGeh/hall4.webp), left the riddle, pressed F again and selected the ferry signal. [Rook earned eight mastery](proofs/expedition-hall-q1VjtGeh/hall5.webp) and the project prompt cleared.
+
+I also resumed Alden’s aid choice in a separate save and played [the shallow channel](proofs/expedition-hall-q1VjtGeh/channel2.webp) without a guide. [The rescue](proofs/expedition-hall-q1VjtGeh/channel5.webp) awarded 13 XP and five mastery, unlocking Daze at level three. [The journal](proofs/expedition-hall-q1VjtGeh/channel6.webp) pointed to the cistern pipe and recorded Siltbell’s contract aid. Native visuals remain unchecked.
+
 ## December 17 · Guardian rewards
 
 The guardian choice now shows the XP each route offers alongside the standing contract benefits. Combat previews include available rested XP. The trial bonus accounts for the remaining mastery limit after rescue training.
