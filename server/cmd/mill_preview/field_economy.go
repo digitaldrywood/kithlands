@@ -458,6 +458,10 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 		}
 	}
+	var keep map[string]int
+	if v.Vendor {
+		keep = f.questIngredients()
+	}
 	for _, m := range f.economy.Materials {
 		if m.Rarity == "" {
 			m.Rarity = "common"
@@ -467,8 +471,17 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if m.Quantity > 0 {
 			if v.Vendor {
 				m.PriceTip = f.priceTip(m, false)
+				if need := keep[m.ID]; need > 0 {
+					tip := fmt.Sprintf("Keep %d for quests · %d spare", need, max(0, m.Quantity-need))
+					if m.Quantity <= need {
+						tip += "\nSelling one will leave you short."
+					} else if m.PriceTip != "" {
+						tip += "\n" + m.PriceTip
+					}
+					m.PriceTip = tip
+				}
 				if !v.Combat {
-					m.Lot = f.goodsLot(m, vendor, "sell")
+					m.Lot = f.goodsLot(m, vendor, "sell", keep[m.ID])
 				}
 			}
 			v.Inventory = append(v.Inventory, m)
@@ -478,7 +491,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			m.Value = price
 			m.PriceTip = f.priceTip(m, true)
 			if !v.Combat {
-				m.Lot = f.goodsLot(m, vendor, "buy")
+				m.Lot = f.goodsLot(m, vendor, "buy", 0)
 			}
 			v.Shop = append(v.Shop, m)
 		}

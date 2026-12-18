@@ -639,7 +639,7 @@ func TestMemoryReserveHistory(t *testing.T) {
 				t.Fatal("lost ending or actual payout", row, paid)
 			}
 		case hunt.ID:
-			if row.Done || row.Previous != opening.ID || strings.Contains(row.Description, hunt.Coda) {
+			if row.Done || row.Previous != opening.ID || row.Objective != f.patrolObjective(hunt) || strings.Contains(row.Description, hunt.Coda) {
 				t.Fatal("premature ending", row)
 			}
 		default:

@@ -164,13 +164,30 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 			row.Label = f.hero(q.Companion).Name
 			row.Progress = fmt.Sprintf("%d / %d", min(f.progress(q), q.Goal), q.Goal)
 			row.Objective = q.Objective
+			if q.Investigate != "" && f.Marks["investigate:"+q.ID] == 2 {
+				row.Description = q.Finding
+			}
+			switch {
+			case f.hostStatus(q) == "ready":
+				row.Objective = "Return to " + f.place(q.NPC).Name
+				if q.Item != "" {
+					row.Description = f.handoffSummary(q) + "\n" + row.Description
+				}
+			case f.needsInvestigation(q) && f.deliveryCount(q) >= q.Goal:
+				row.Progress = "0 / 1"
+				row.Objective = q.Investigate + " at " + q.Landmark
+			case len(q.Patrols) > 0:
+				if levels := f.patrolLevels(q); levels[0] > 0 && levels[1] > 0 {
+					row.Objective = f.patrolObjective(q)
+				}
+			}
 		}
 		frame.AwayBonds = append(frame.AwayBonds, row)
 	}
 	f.paidRewards(frame.AwayBonds)
 }
 
-func (f *fieldSession) openBook() []questDef {
+func (f *fieldSession) regionalBook() []questDef {
 	book := slices.Clip(f.questBook)
 	book = f.addHomecoming(book)
 	for i, q := range book {
@@ -181,6 +198,11 @@ func (f *fieldSession) openBook() []questDef {
 			book[i] = f.legacySource(q)
 		}
 	}
+	return book
+}
+
+func (f *fieldSession) openBook() []questDef {
+	book := f.regionalBook()
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {
 			book = append(book, f.memoryChapter(q))

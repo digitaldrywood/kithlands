@@ -413,6 +413,106 @@ func TestCompanionMarketAlternatives(t *testing.T) {
 	}
 }
 
+func TestReserveQuestSales(t *testing.T) {
+	f := fresh(t)
+	f.unlock("brin")
+	f.openSchool()
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	f.questItem("pledge:alden:1", 1)
+	f.setCount("mint", 1)
+	f.setCount("sage", 1)
+	f.setCount("trout", 2)
+	f.setCount("brook", 0)
+	f.setCount("pike", 0)
+	f.Gold = 0
+	r, ok := f.questRecipe(questDef{Event: "craft:brew"})
+	if !ok {
+		t.Fatal("missing brew recipe")
+	}
+	quote := func() fieldItem {
+		t.Helper()
+		f.warp(f.place("market").point)
+		var frame fieldFrame
+		f.economyFrame(&frame)
+		for _, item := range frame.Inventory {
+			if item.ID == "trout" {
+				return item
+			}
+		}
+		t.Fatal("missing fish")
+		return fieldItem{}
+	}
+	stale := quote().Lot
+	if stale == nil {
+		t.Fatal("missing original sale")
+	}
+	f.warp(f.place("farmer").point)
+	q := f.memories[1]
+	if !f.questAction("quest:accept:"+q.ID) || !f.questAction("quest:accept:brew") {
+		t.Fatal("missing orders")
+	}
+	paused := func() journalEntry {
+		t.Helper()
+		var frame fieldFrame
+		f.awayBonds(&frame)
+		for _, row := range frame.AwayBonds {
+			if row.ID == q.ID && !row.Ready && row.Action == "" {
+				return row
+			}
+		}
+		t.Fatal("missing paused quest")
+		return journalEntry{}
+	}
+	f.warp(f.rules.Spawn)
+	f.swap("brin")
+	if row := paused(); row.Progress != "0 / 1" || !strings.Contains(row.Objective, q.Investigate) {
+		t.Fatal("lost inspection step", row)
+	}
+	f.swap("alden")
+	investigateMemory(t, f, q)
+	f.warp(f.rules.Spawn)
+	f.swap("brin")
+	f = reloadOrders(t, f)
+	if row := paused(); row.Objective != "Return to "+f.place(q.NPC).Name || !strings.Contains(row.Description, "2 from bags") || !strings.Contains(row.Description, q.Finding) {
+		t.Fatal("lost handoff", row)
+	}
+	if f.Lineup[0] != "brin" || f.questIngredients()["trout"] != 2 {
+		t.Error("lost paused delivery", f.Lineup, f.questIngredients())
+	}
+	if b := f.craftBudget(r, 2); b.sale != "" || !strings.Contains(b.text, "Catch Brook trout") {
+		t.Error("recommended selling inspected fish", b)
+	}
+	if item := quote(); item.Lot != nil || !strings.Contains(item.PriceTip, "Keep 2") {
+		t.Error("missing merchant warning", item.Lot, item.PriceTip)
+	}
+	pulse(f, fieldCommand{Action: stale.Command})
+	if f.Gold != 0 || f.count("trout") != 2 {
+		t.Fatal("old sale consumed quest goods")
+	}
+	f.give("trout", 2)
+	extra := quote().Lot
+	if extra == nil || extra.quantity != 2 || f.craftBudget(r, 2).sale != "trout" {
+		t.Fatal("missing surplus sale", extra)
+	}
+	pulse(f, fieldCommand{Action: extra.Command})
+	f.warp(f.rules.Spawn)
+	f.swap("alden")
+	f.warp(f.place(q.NPC).point)
+	if f.count("trout") != 2 || f.questIngredients()["trout"] != 2 || !f.questAction("quest:"+q.ID) {
+		t.Fatal("could not deliver inspected fish")
+	}
+	f.questItem("done:bond_alden_2", 1)
+	if !f.questAction("quest:accept:bond_alden_3") {
+		t.Fatal("missing supper order")
+	}
+	f.questItem("craft:broth", 1)
+	f.warp(f.rules.Spawn)
+	f.swap("brin")
+	if n := f.questIngredients()["brook"]; n != 1 {
+		t.Fatal("expected one remaining pot of broth", n)
+	}
+}
+
 func TestCompanionSupplyHandoff(t *testing.T) {
 	for reserved := 0; reserved <= 3; reserved++ {
 		t.Run(fmt.Sprint(reserved), func(t *testing.T) {

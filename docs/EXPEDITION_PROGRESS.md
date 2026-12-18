@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Supplies for a reserve hero
+
+[The paused journal](proofs/expedition-reserve-eL3ESe/step3.webp) keeps the inspection finding and next handoff. It also distinguishes a pending inspection from a delivery and shows progress at both patrol sites. In headless Chrome, Brin took [four trout to the merchant](proofs/expedition-reserve-eL3ESe/market.webp) and [sold two for eight gold](proofs/expedition-reserve-eL3ESe/step4.webp). The last two remained for Alden. Manual single sales still work with a warning. TestReserveQuestSales reproduced the stale bulk offer and unsafe commission advice, then checked reload, rejection, surplus sale, turn-in and a partially filled cooking order. Targeted guild, commission, memory, trade and crafting tests, make balance-sim and headless Godot Web export passed.
+
 ## December 18 · Optional clues at turn-in
 
 In headless Chrome, M opened the water ledger map for Alden. On emulated touch, Fenn [selected a reward](proofs/expedition-ledger-oCjWKV/fenn3.webp), [mapped the unclaimed seal](proofs/expedition-ledger-oCjWKV/fenn4.webp) without accepting a payout or revealing unexplored ground, then returned and [chose the Kingfisher seal without the bonus](proofs/expedition-ledger-oCjWKV/fenn6.webp). TestCompanionEvidence covered all six companion patrols with and without clues after reload. Targeted patrol, host, journal history and supply tests, make validate-data, make balance-sim and a headless Godot Web export passed.

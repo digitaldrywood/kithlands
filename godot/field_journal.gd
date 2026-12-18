@@ -322,8 +322,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			book._alternate("story:visit:%s:%s" % [e.return_home, e.id], "Travel & track")
 		return
 	if paused_bond(e):
-		lines.append("[color=#f3ce87]Paused   ·   %s[/color]" % e.progress)
-		lines.append(e.objective)
+		lines.append("[color=#f3ce87]%s[/color]" % e.objective)
 		lines.append("At camp or an inn, add %s to your party to continue." % e.label)
 		lines.append(e.description)
 		book._action("bond_hero:" + e.companion, "View %s in roster" % e.label)
@@ -802,6 +801,8 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 static func heading(book, e: Dictionary, caption_text: String) -> String:
 	if e.get("help") or e.get("prologue") or e.get("expedition") or e.has("trail") or e.get("done"):
 		return caption_text
+	if paused_bond(e):
+		return "Paused    ·    " + str(e.progress)
 	var state := "Offer" if e.get("offer") else "In progress"
 	if e.get("return_home"):
 		state = "Return to turn in" if e.ready else "Away"

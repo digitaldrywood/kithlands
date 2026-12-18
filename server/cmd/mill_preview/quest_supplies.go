@@ -211,27 +211,26 @@ type craftFunding struct {
 	text, objective, destination, sale string
 }
 
-func (f *fieldSession) reservedIngredients(r fieldRecipe) map[string]int {
+func (f *fieldSession) questIngredients() map[string]int {
 	keep := make(map[string]int)
-	for _, q := range f.openBook() {
-		if f.done(q.ID) || !f.memoryAccepted(q) {
-			continue
-		}
-		if q.Item != "" {
-			keep[q.Item] += f.bagContribution(q)
-		}
-		if strings.HasPrefix(q.Event, "craft:") {
-			recipe, ok := f.questRecipe(q)
-			if !ok {
+	for _, book := range [][]questDef{f.regionalBook(), f.memories} {
+		for _, q := range book {
+			if f.done(q.ID) || !f.memoryAccepted(q) {
 				continue
 			}
-			for id, n := range recipe.Needs {
-				keep[id] += n * max(0, q.Goal-f.progress(q))
+			if q.Item != "" && len(q.Sources) == 0 {
+				keep[q.Item] += f.bagContribution(q)
+			}
+			if strings.HasPrefix(q.Event, "craft:") {
+				recipe, ok := f.questRecipe(q)
+				if !ok {
+					continue
+				}
+				for id, n := range recipe.Needs {
+					keep[id] += n * max(0, q.Goal-f.progress(q))
+				}
 			}
 		}
-	}
-	for id, n := range r.Needs {
-		keep[id] = max(keep[id], n)
 	}
 	return keep
 }
@@ -302,7 +301,10 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 		return craftFunding{text: line + "\n"}
 	}
 	line += fmt.Sprintf(" · %d short\n", short)
-	keep := f.reservedIngredients(r)
+	keep := f.questIngredients()
+	for id, n := range r.Needs {
+		keep[id] = max(keep[id], n)
+	}
 	var plan craftFunding
 	remaining := short
 	for _, tip := range f.economy.FishingIncome {

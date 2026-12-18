@@ -327,6 +327,7 @@ changing the spray width and see how the pattern changes at soil level.
 - Select **Expand** to buy more room from a merchant or craft a bag upgrade
   with Weaving. At camp, **Store** puts a piece in the [company vault](docs/EXPEDITION_STORAGE.md)
   so another hero in the same adventure can take it.
+- At a merchant, open **Trade → Sell**. Bulk sales leave enough materials for accepted deliveries and crafting orders, even for heroes back at camp. **Sell one** still lets you spend that stock. Check **Journal → Bonds** to see what a reserve hero needs.
 - Press **K → Trades** at a rest area. Pick up to two primary trades per hero.
   Alchemy teaches Herbalism and Blacksmithing teaches Mining. Fishing,
   Cooking and Farming don't use these slots. Try **Patterns** to see

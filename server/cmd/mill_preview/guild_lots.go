@@ -19,7 +19,7 @@ type guildLot struct {
 	result   string
 }
 
-func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string) *guildLot {
+func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string, keep int) *guildLot {
 	if vendor == "" || g.Slot != "" || g.Value <= 0 {
 		return nil
 	}
@@ -30,7 +30,7 @@ func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string) *guildLot {
 	if verb == "buy" {
 		n = min(n, f.Gold/g.Value)
 	} else {
-		n = min(n, count)
+		n = min(n, count-keep)
 		label = "Sell"
 		delta = g.Value
 	}
@@ -122,15 +122,17 @@ func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
 	if g.ID == "" {
 		return
 	}
+	keep := 0
 	switch verb {
 	case "buy":
 		g.Value, _ = f.ask(f.economy.Exchange.Markets[vendor], item)
 	case "sell":
 		g.Value = f.localBid(g, vendor)
+		keep = f.questIngredients()[item]
 	default:
 		return
 	}
-	q := f.goodsLot(g, vendor, verb)
+	q := f.goodsLot(g, vendor, verb, keep)
 	if q == nil || q.Command != "lot:"+id {
 		return
 	}

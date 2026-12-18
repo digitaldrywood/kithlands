@@ -263,6 +263,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Show the actual bag cost before handing supplies to a quest giver.](EXPEDITION_PROGRESS.md#december-18--supplies-at-handoff)
 - [x] [Keep renamed heroes consistent through companion endings.](EXPEDITION_PROGRESS.md#december-18--a-founders-chosen-name)
 - [x] [Locate unclaimed evidence at turn-in and make the choice to skip it explicit.](EXPEDITION_PROGRESS.md#december-18--optional-clues-at-turn-in)
+- [x] [Protect materials needed by companions at camp when suggesting sales and pricing bulk offers.](EXPEDITION_PROGRESS.md#december-18--supplies-for-a-reserve-hero)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
