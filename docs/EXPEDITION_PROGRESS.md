@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Returning to the belfry
+
+The journal and quest giver now use the remaining bells or the state of the Threefold Arch. Entering a solved Amber Court no longer repeats the tree puzzle. TestReturningBondGates covers all three companions, the prior victory, new credit, paused journal and return dialogue. The targeted memory, vault, bell, court and evidence suites, make validate-data and make balance-sim passed. Separate headless Chromium checkpoints used a party with an earlier Queen victory and both bells rung. Inspected [Linn’s offer](proofs/expedition-rollcall-JXlDen/WP0GaY-step2.webp), fought [the Queen](proofs/expedition-rollcall-JXlDen/JXlDen-step2.webp) from full health, checked [new credit](proofs/expedition-rollcall-JXlDen/JXlDen-step4.webp) and [Linn’s reply](proofs/expedition-rollcall-JXlDen/XxpOJw-step3.webp), then [claimed the Oak bell](proofs/expedition-rollcall-JXlDen/op1Mlq-step5.webp). Travel between checkpoints and the other two browser endings remain untested.
+
 ## December 18 · The bell and the memorial
 
 TestRejoinSplitHunt reproduced both lost story leads and a full 40-second wait. Both openings now retain their own lead and the evidence in the active and reserve journal. Only the unfinished patrol receives the nine-second cap. Targeted Go tests passed for rejoining, memories, patrols, supplies and evidence. In separate Chromium checkpoints, started with two Starfall kills, took the [clapper on the third](proofs/expedition-clapper-ATE851/gQgjxZ-step4.webp), then fought [all three Barrow Ridge bats](proofs/expedition-clapper-ATE851/C67tPP-step2.webp). Repositioned to Elin and verified [the final journal](proofs/expedition-clapper-ATE851/ATE851-step4.webp) retained the memorial lead without the obsolete kill instruction. [Elin awarded 29 gold and offered the next lead](proofs/expedition-clapper-ATE851/ATE851-step3.webp).

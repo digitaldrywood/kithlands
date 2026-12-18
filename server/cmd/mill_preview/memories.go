@@ -211,7 +211,9 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 		if (!done && !f.memoryAccepted(q)) || slices.Contains(f.Lineup[:f.Progress.Size], q.Companion) {
 			continue
 		}
-		q = f.questNarrative(f.memoryChapter(q))
+		q = f.memoryChapter(q)
+		q.Description = f.questPremise(q)
+		q = f.questNarrative(q)
 		row := journalEntry{
 			ID: q.ID, Level: q.Level, Name: q.Name, Icon: q.Icon, Companion: q.Companion,
 			Description: q.Description, Done: done, Away: true, Progress: "Complete",

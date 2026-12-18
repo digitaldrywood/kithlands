@@ -619,9 +619,50 @@ func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, 
 
 func (f *fieldSession) questPremise(q questDef) string {
 	if q.AfterEvidence != "" && f.done(q.After) && f.Marks["picked:"+q.After+":"+evidenceSource] > 0 {
-		return q.AfterEvidence
+		q.Description = q.AfterEvidence
+	}
+	if q.Companion == "" || f.done(q.ID) {
+		return q.Description
+	}
+	if q.ReturnNote != "" && f.hostStatus(q) == "ready" {
+		return q.ReturnNote
+	}
+	if hint := f.bondEntrance(q); hint != "" {
+		return q.Description + "\n" + hint
 	}
 	return q.Description
+}
+
+func (f *fieldSession) bondEntrance(q questDef) string {
+	at := f.anchor()
+	switch q.Event {
+	case "kill:boss":
+		if at.X > 150 && at.X <= 310 {
+			return ""
+		}
+		if f.Marks["bells"] >= 2 {
+			return f.place("vault_seal").Name + " is open. Enter the belfry."
+		}
+		var bells []string
+		for _, route := range f.reprise.Routes {
+			if f.unplayedBell(route.Bell) {
+				bells = append(bells, f.place(route.Bell).Name)
+			}
+		}
+		if len(bells) > 0 {
+			return "Ring the " + strings.Join(bells, " and the ") + " to open " + f.place("vault_seal").Name + "."
+		}
+	case "kill:warden_hound":
+		if at.X > 310 && at.X < 400 {
+			return ""
+		}
+		arch := f.place("amber_arch").Name
+		if f.Marks["amber:opened"] > 0 {
+			return f.courtEntrance()
+		}
+		return "Light the three trees to open " + arch + "."
+	}
+	return ""
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {

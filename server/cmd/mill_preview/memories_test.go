@@ -110,11 +110,19 @@ func TestMemoryTrainingPreview(t *testing.T) {
 
 func checkReserveStory(t *testing.T, f *fieldSession, id, text string) {
 	t.Helper()
-	hero := f.Lineup[0]
-	f.Lineup[0] = ""
+	i := slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == id })
+	if i < 0 {
+		t.Fatal("missing companion chapter", id)
+	}
+	hero := f.memories[i].Companion
+	slot := slices.Index(f.Lineup[:f.Progress.Size], hero)
+	if slot < 0 {
+		t.Fatal("companion already in reserve", hero)
+	}
+	f.Lineup[slot] = ""
 	var frame fieldFrame
 	f.awayBonds(&frame)
-	f.Lineup[0] = hero
+	f.Lineup[slot] = hero
 	if !slices.ContainsFunc(frame.AwayBonds, func(row journalEntry) bool {
 		return row.ID == id && strings.Contains(row.Description, text)
 	}) {

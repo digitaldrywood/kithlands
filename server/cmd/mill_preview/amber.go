@@ -214,11 +214,18 @@ func (f *fieldSession) carvingOpening(e *foeState, cast, counter string) {
 	}
 }
 
+func (f *fieldSession) courtEntrance() string {
+	if f.Marks["amber:opened"] > 0 {
+		return f.court.Heart.Site.Name + " is open in the Sap Kiln."
+	}
+	return f.court.Inscription
+}
+
 func (f *fieldSession) courtSite(s fieldSite) bool {
 	switch s.ID {
 	case "amber_gate":
 		f.warp(point{350, 22})
-		f.Progress.Message = f.court.Inscription
+		f.Progress.Message = f.courtEntrance()
 	case "amber_exit", "amber_return":
 		f.warp(f.court.Gate.point)
 		f.Progress.Message = f.court.Gate.Name

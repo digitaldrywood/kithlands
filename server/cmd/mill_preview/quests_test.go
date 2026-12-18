@@ -2199,6 +2199,66 @@ func TestVaultGateDifficulty(t *testing.T) {
 	}
 }
 
+func TestReturningBondGates(t *testing.T) {
+	for _, hero := range []string{"brin", "rook", "vara"} {
+		t.Run(hero, func(t *testing.T) {
+			f := fresh(t)
+			f.unlock(hero)
+			f.swap(hero)
+			f.Chapters = map[string]int{hero: len(f.story(hero).Steps)}
+			prev, id := memoryID(hero, 2), memoryID(hero, 3)
+			f.questItem("done:"+prev, 1)
+			f.questItem("picked:"+prev+":evidence", 1)
+			book := f.openBook()
+			q := book[slices.IndexFunc(book, func(q questDef) bool { return q.ID == id })]
+			lead := f.questDirections(q).Description
+			target := "vault_hound"
+			if hero == "brin" {
+				target = "vault_belfry"
+				if !strings.Contains(lead, "Dawn bell") || !strings.Contains(lead, "Dusk bell") || !strings.Contains(lead, q.AfterEvidence) {
+					t.Fatal("missing clapper or first descent", lead)
+				}
+				f.questSite(f.place("dawn"))
+				if text := f.questDirections(q).Description; strings.Contains(text, "Dawn bell") || !strings.Contains(text, "Dusk bell") {
+					t.Fatal("wrong remaining bell", text)
+				}
+				f.questSite(f.place("dusk"))
+			} else {
+				if !strings.Contains(lead, "three trees") {
+					t.Fatal("missing puzzle", lead)
+				}
+				for range len(f.court.Wings) {
+					if f.Marks["amber:opened"] > 0 {
+						break
+					}
+					tree := f.court.Wings[f.court.nextTree[f.lights()]]
+					f.questSite(f.place(tree.Site.ID))
+				}
+			}
+			f.questKill(f.foe(target))
+			f.warp(f.place(q.NPC).point)
+			if !f.openQuestTopic(id) || !strings.Contains(f.conversation().Clue, "is open") {
+				t.Fatal("offered a solved puzzle", f.questDirections(q).Description)
+			}
+			f.reply("reply:accept:" + id)
+			if f.hostStatus(q) != "active" {
+				t.Fatal("prior boss kill counted")
+			}
+			checkReserveStory(t, f, id, "is open")
+			f.questSite(f.place(q.To))
+			if !strings.Contains(f.Progress.Message, "open") || strings.Contains(f.questDirections(q).Description, "is open") {
+				t.Fatal("stale entry directions", f.Progress.Message)
+			}
+			f.questKill(f.foe(target))
+			f.warp(f.place(q.NPC).point)
+			if q.ReturnNote == "" || q.ReadyLine == "" || f.questDirections(q).Description != q.ReturnNote || !f.openQuestTopic(id) || f.conversation().Clue != q.ReadyLine {
+				t.Fatal("missing personal return", f.questDirections(q).Description)
+			}
+			checkReserveStory(t, f, id, q.ReturnNote)
+		})
+	}
+}
+
 func TestBondBossDirections(t *testing.T) {
 	for _, companion := range []string{"rook", "vara", "brin"} {
 		t.Run(companion, func(t *testing.T) {
