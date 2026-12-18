@@ -5,6 +5,38 @@ import (
 	"testing"
 )
 
+func TestArrivalFormation(t *testing.T) {
+	f := marchingTrio(t)
+	stops := []point{f.place("roads").point, f.place("weir_boat").point, f.place("sedge_boat").point, f.wild.Delta.Sunwash.Landing}
+	for _, r := range f.wild.Regions {
+		stops = append(stops, r.Arrival)
+	}
+	for _, landing := range stops {
+		for _, shape := range []string{"wedge", "spread", "column"} {
+			f.Formation = shape
+			for turn := range 8 {
+				f.Leader = turn % 3
+				angle := float64(turn) * math.Pi / 4
+				f.Facing = point{math.Cos(angle), math.Sin(angle)}
+				f.warpInFormation(landing)
+				if f.anchor() != landing {
+					t.Fatal("leader moved off landing")
+				}
+				for i, member := range f.Members {
+					if !f.mesh.clear(landing, member) {
+						t.Fatal("blocked arrival", landing, member)
+					}
+					for _, other := range f.Members[:i] {
+						if member.dist(other) < .7 {
+							t.Fatal("crowded landing", landing, shape, turn, f.Members)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
 func TestStationaryHandoff(t *testing.T) {
 	for _, shape := range []string{"wedge", "spread", "column"} {
 		t.Run(shape, func(t *testing.T) {

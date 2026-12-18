@@ -24,6 +24,24 @@ func (f *fieldSession) wings(forward point) point {
 }
 
 func (f *fieldSession) formationGoal(rank int, wing point) point {
+	goal := f.formationSlot(rank, wing)
+	if rank != 2 || f.Progress.Size < 3 {
+		return goal
+	}
+	first := f.formationSlot(1, wing.mul(-1))
+	if goal.dist(first) >= .7 {
+		return goal
+	}
+	lead := f.anchor()
+	for _, offset := range []point{first.sub(lead).mul(2), f.Facing.mul(-1.25), wing, wing.mul(-1), f.Facing, f.Facing.add(wing), f.Facing.sub(wing)} {
+		if p := lead.add(offset); p.dist(first) >= .7 && p.dist(lead) >= .7 && f.mesh.clear(lead, p) {
+			return p
+		}
+	}
+	return goal
+}
+
+func (f *fieldSession) formationSlot(rank int, wing point) point {
 	lead := f.anchor()
 	offset := f.Facing.mul(-1.25 * float64(rank))
 	switch f.Formation {
@@ -71,6 +89,15 @@ func (f *fieldSession) formationGoal(rank int, wing point) point {
 		}
 	}
 	return lead
+}
+
+func (f *fieldSession) warpInFormation(landing point) {
+	f.warp(landing)
+	side := f.wingAxis()
+	for rank := 1; rank < f.Progress.Size; rank++ {
+		i := (f.Leader + rank) % f.Progress.Size
+		f.Members[i] = f.formationGoal(rank, side.mul(float64(2*rank-3)))
+	}
 }
 
 func (f *fieldSession) followStep(at, goal, wing point, step float64) point {

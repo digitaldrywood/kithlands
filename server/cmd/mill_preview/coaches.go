@@ -103,7 +103,7 @@ func (f *fieldSession) boardCoach(ticket string) {
 			if pass {
 				f.questItem("coach:"+r.Region, 1)
 			}
-			f.warp(dest)
+			f.warpInFormation(dest)
 			f.Progress.Message = "Arrived in " + r.Name
 			if cost > 0 {
 				f.Progress.Message += fmt.Sprintf(" • −%d gold", cost)

@@ -232,7 +232,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 				break
 			}
 		}
-		f.warp(arrival)
+		f.warpInFormation(arrival)
 		f.Progress.Message = s.Name
 		return true
 	}

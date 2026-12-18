@@ -353,7 +353,7 @@ func (f *fieldSession) interact() {
 				return
 			}
 			dest := f.place(site.Destination)
-			f.warp(dest.point)
+			f.warpInFormation(dest.point)
 			f.Progress.Message = "Arrived at " + dest.Name + " · Free passage"
 			return
 		}
