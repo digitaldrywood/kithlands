@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Leaving a solo story
+
+The journal and roster disable the solo exit in combat. The server also explains a late refusal if combat starts after the click. Checked the [combat warning](proofs/expedition-exit-g74xUa/combat.webp) and [available exit](proofs/expedition-exit-g74xUa/safe.webp) in separate Chrome journal sessions. TestStoryCheckpointRoster checked refusal, retry and checkpoint reload for each hero. The roster shares the control but was not separately inspected.
+
 ## December 18 · Reading companion orders
 
 The editor describes [Bulwark first](proofs/expedition-orders-Vgcu9w/step1.webp) and updates after [promoting Daze](proofs/expedition-orders-Vgcu9w/step2.webp). The [healer editor](proofs/expedition-orders-Vgcu9w/step6.webp) explains the mana reserve. Holding special skills still permits basic heals. Verified in headless Chrome and with field_profile_summary_test, field_resume_test and field_journal_test in headless Godot. Native and touch inspection remain open.

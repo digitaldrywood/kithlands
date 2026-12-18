@@ -1569,7 +1569,9 @@ func _leave_mission() -> void:
 		else:
 			_alternate("contract:leave", "Abandon contract")
 	else:
-		_alternate("story:leave", "Leave story")
+		var fighting: bool = state.get("combat", false)
+		_alternate("story:leave", "Escape combat first" if fighting else "Leave story")
+		secondary.disabled = fighting
 
 
 func _swap_details(e: Dictionary, lines: PackedStringArray) -> void:

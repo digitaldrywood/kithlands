@@ -452,10 +452,9 @@ func (f *fieldSession) storyAction(action string) bool {
 		return f.switchFellow(id)
 	}
 	if id == "leave" && f.soloID() != "" {
-		for _, e := range f.Foes {
-			if e.Chasing {
-				return false
-			}
+		if f.inBattle() {
+			f.Progress.Message = "Leave combat before leaving the story. Your checkpoint is safe."
+			return false
 		}
 		f.storyDefeat()
 		return true

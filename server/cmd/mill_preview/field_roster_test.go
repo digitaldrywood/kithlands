@@ -14,6 +14,11 @@ func TestStoryCheckpointRoster(t *testing.T) {
 			t.Fatal(hero.ID, f.Progress.Message)
 		}
 		f.Chapters[hero.ID] = 1
+		f.Foes[0].Chasing = true
+		if f.storyAction("story:leave") || f.soloID() != hero.ID || f.Chapters[hero.ID] != 1 || f.Progress.Message != "Leave combat before leaving the story. Your checkpoint is safe." {
+			t.Fatal(hero.ID, "combat exit should explain the block and preserve the checkpoint", f.Progress.Message)
+		}
+		f.Foes[0].Chasing = false
 		if !f.storyAction("story:leave") {
 			t.Fatal(hero.ID, "could not leave")
 		}
