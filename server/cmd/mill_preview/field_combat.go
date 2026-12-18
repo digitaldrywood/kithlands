@@ -1074,6 +1074,13 @@ func (f *fieldSession) grantXP(base, enemyLevel int) (int, int) {
 	return f.distributeXP(n, base, enemyLevel, enemyLevel > 0)
 }
 
+func (f *fieldSession) killTraining(id string, hero, level, base, company int) (int, int, int64) {
+	gap := max(0, f.Progress.XP-f.Masteries[id].Training)
+	personal := min(company+gap, killXP(hero, level, base))
+	bonus, remaining := f.restAfterKill(id, personal, 2*company+gap-personal)
+	return personal, bonus, remaining
+}
+
 func (f *fieldSession) distributeXP(n, base, level int, kill bool) (int, int) {
 	if base <= 0 {
 		return 0, 0
@@ -1089,12 +1096,13 @@ func (f *fieldSession) distributeXP(n, base, level int, kill bool) (int, int) {
 	best, earned, rested := 0, 0, 0
 	for i, id := range f.Lineup[:s.Size] {
 		personal, bonus := n, 0
-		gap := max(0, s.XP-f.Masteries[id].Training)
 		if kill {
-			personal = min(n+gap, killXP(levels[i], level, base))
-			bonus = f.spendRest(id, personal, 2*n+gap-personal)
+			track := f.Masteries[id]
+			personal, bonus, track.Rested = f.killTraining(id, levels[i], level, base, n)
+			f.Masteries[id] = track
 			best = max(best, min(n, bonus))
 		} else if level > 0 {
+			gap := max(0, s.XP-f.Masteries[id].Training)
 			personal = personalQuestXP(n, gap, levels[i], level, base)
 		}
 		if personal == 0 {

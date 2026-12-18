@@ -93,6 +93,29 @@ func (f *fieldSession) beginTrial(d storyDef, q trialDef) {
 	f.dirty = true
 }
 
+func (f *fieldSession) trialMastery(d storyDef, site string, q trialDef) int {
+	if f.Marks["trial:"+site] != 0 {
+		return 0
+	}
+	caps := f.rules.Mastery.Thresholds
+	track := f.Masteries[d.ID]
+	room := caps[len(caps)-1] - track.XP
+	if site == d.stepID(sentinel) {
+		if xp := f.rescueXP(d); xp > 0 {
+			gap := max(0, f.Progress.XP-track.Training)
+			room -= personalQuestXP(xp, gap, f.heroLevel(d.ID), 1, f.rules.Foes[d.Chronicle.Foe].XP)
+		}
+	}
+	return max(0, min(q.Mastery, room))
+}
+
+func (f *fieldSession) rescueXP(d storyDef) int {
+	if f.Marks["rescueXP:"+d.ID] != 0 {
+		return 0
+	}
+	return f.questXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
+}
+
 func (f *fieldSession) trialView(d storyDef) *trialView {
 	t := f.Practice[d.ID]
 	if t == nil || !t.Open {
@@ -118,13 +141,12 @@ func (f *fieldSession) trialView(d storyDef) *trialView {
 		}
 	}
 	award := 0
-	if !t.Guide && f.Marks["trial:"+site] == 0 {
-		caps := f.rules.Mastery.Thresholds
-		award = max(0, min(q.Mastery, caps[len(caps)-1]-f.Masteries[d.ID].XP))
+	if !t.Guide {
+		award = f.trialMastery(d, site, q)
 	}
 	xp := 0
-	if d.preparing(&f.expedition) && f.Marks["rescueXP:"+d.ID] == 0 {
-		xp = f.questXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
+	if d.preparing(&f.expedition) {
+		xp = f.rescueXP(d)
 	}
 	return &trialView{trialDef: q, XP: xp, Board: board, Serial: fmt.Sprintf("trial:%s:%d:", site, t.Serial), Count: len(t.Trace), Guided: t.Guide, Manual: t.Hand > 0, Needle: needle, Note: t.Note, Award: award}
 }

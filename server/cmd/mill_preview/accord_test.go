@@ -25,6 +25,9 @@ func TestGuardianAgreements(t *testing.T) {
 			if f.Marks[method] != 0 || c == nil || len(c.Replies) != 2 || c.Name != a.Voice {
 				t.Fatal("no decision", c)
 			}
+			if !strings.Contains(c.Response, fmt.Sprintf("+%d mastery unaided", a.Trial.Mastery)) || !strings.Contains(c.Response, "• loot") {
+				t.Fatal("missing immediate reward comparison", c.Response)
+			}
 			if c.Reward != "" || !strings.Contains(c.Replies[0].Preview, "fewer wave") || !strings.Contains(c.Replies[1].Preview, f.material(d.Chronicle.Resource).Name+" ×1") {
 				t.Fatal("missing contract comparison", c)
 			}
@@ -56,6 +59,9 @@ func TestGuardianAgreements(t *testing.T) {
 				t.Fatal("failed to approach", v.Story, v.Message)
 			}
 			preview := v.Trial.XP
+			if !strings.Contains(c.Response, fmt.Sprintf("Trial   %d XP", preview)) {
+				t.Fatal("rescue XP differs from decision", c.Response, preview)
+			}
 			if preview <= 0 || v.Trial.Award == 0 {
 				t.Fatal("missing rescue preview", v.Trial)
 			}
@@ -136,6 +142,24 @@ func TestGuardianAgreements(t *testing.T) {
 	}
 }
 
+func TestGuardianPreviewCap(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	f.storyAction("story:" + d.ID)
+	track := f.Masteries[d.ID]
+	caps := f.rules.Mastery.Thresholds
+	track.XP = caps[len(caps)-1] - f.rescueXP(d) - 1
+	f.Masteries[d.ID] = track
+	if preview := f.approachRewards(d); !strings.Contains(preview, "+1 mastery unaided") {
+		t.Fatal("did not account for rescue training", preview)
+	}
+	f.questItem("rescueXP:"+d.ID, 1)
+	f.questItem("trial:"+d.stepID(sentinel), 1)
+	if preview := f.approachRewards(d); !strings.HasPrefix(preview, "Trial   0 XP\n") {
+		t.Fatal("repeated rewards advertised", preview)
+	}
+}
+
 func TestGuardianVictoryNotice(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -154,12 +178,19 @@ func TestGuardianVictoryNotice(t *testing.T) {
 				track := f.Masteries[id]
 				track.Rested = 3 * restUnit
 				f.Masteries[id] = track
+				preview := f.approachRewards(d)
+				if f.Masteries[id].Rested != track.Rested {
+					t.Fatal("preview spent rested XP")
+				}
 				f.HideObjective = hide
 				f.Progress.Wins = 2
 				before := f.Progress.XP
 				f.hit(e, 0, e.MaxHP*10, "link")
 				v := f.frame(false)
 				gain := f.Progress.XP - before
+				if !strings.Contains(preview, fmt.Sprintf("Combat   %d XP + 3 rested", gain-3)) {
+					t.Fatal("combat XP differs from decision", preview, gain)
+				}
 				if f.Chapters[d.ID] != restoration || gain <= 0 || e.LootID == "" {
 					t.Fatal("guardian outcome", gain, v.Story)
 				}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Guardian rewards
+
+The guardian choice now shows the XP each route offers alongside the standing contract benefits. Combat previews include available rested XP. The trial bonus accounts for the remaining mastery limit after rescue training.
+
+In an isolated headless browser save, Alden followed the bell wire from a trout to [Ada’s chart](proofs/expedition-chart-U2fXBR9e/chart2.webp). It offered 13 XP and five extra mastery for solving the channel unaided, or 10 XP and loot for fighting. I selected the channel, clicked Confirm trial and verified [the oak stop instructions](proofs/expedition-chart-U2fXBR9e/chart6.webp) and the saved aid choice. Guardian, rested XP, training and trial tests passed. Native visuals remain unchecked.
+
 ## December 17 · Story so far
 
 Press J, select the active hero story and open Story so far. The server reconstructs notes from completed steps, the selected pledge, guardian outcome and discovered evidence. Players can read the newest entry first and return to the objective without changing the tracked destination. No new save fields are needed.

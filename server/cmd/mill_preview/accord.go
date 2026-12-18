@@ -77,6 +77,21 @@ func (f *fieldSession) guardianBonus(d storyDef, decision int) string {
 	return ""
 }
 
+func (f *fieldSession) approachRewards(d storyDef) string {
+	trial := fmt.Sprintf("Trial   %d XP", f.rescueXP(d))
+	if bonus := f.trialMastery(d, d.stepID(sentinel), d.Chronicle.Accord.Trial); bonus > 0 {
+		trial += fmt.Sprintf(" • +%d mastery unaided", bonus)
+	}
+	base := f.rules.Foes[d.Chronicle.Foe].XP
+	xp := killXP(f.activeLevel(), 1, base)
+	personal, rest, _ := f.killTraining(d.ID, f.heroLevel(d.ID), 1, base, xp)
+	combat := fmt.Sprintf("Combat   %d XP", personal)
+	if rest > 0 {
+		combat += fmt.Sprintf(" + %d rested", rest)
+	}
+	return trial + "\n" + combat + " • loot"
+}
+
 func (f *fieldSession) approachCard(d storyDef) *councilCard {
 	if d.ID == "" || f.Chapters[d.ID] != sentinel || !f.near(f.place(d.stepID(fieldwork))) {
 		return nil
@@ -85,7 +100,8 @@ func (f *fieldSession) approachCard(d storyDef) *councilCard {
 	trialBonus := f.guardianBonus(d, offerAid)
 	combatBonus := f.guardianBonus(d, standWatch)
 	c := &councilCard{Approach: true, HeroID: d.ID, Place: d.Chronicle.Title, Name: a.Voice, Clue: a.Clue,
-		Question: "Close to decide later. Winning the fight earns the combat bonus.",
+		Question: "Close to decide later. Defeating the guardian commits you to combat.",
+		Response: f.approachRewards(d),
 		Replies: []answer{
 			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  Trial", Preview: trialBonus},
 			{ID: "approach:" + d.ID + ":watch", Label: d.Steps[sentinel][1] + "  ·  Combat", Preview: combatBonus},

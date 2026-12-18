@@ -87,18 +87,16 @@ func (f *fieldSession) settleRest(now time.Time) {
 	}
 }
 
-func (f *fieldSession) spendRest(id string, base, limit int) int {
+func (f *fieldSession) restAfterKill(id string, base, limit int) (int, int64) {
 	t := f.Masteries[id]
 	if base <= 0 || t.Rested < restUnit {
-		return 0
+		return 0, t.Rested
 	}
 	// Bonus training cannot overflow into mentoring benched heroes.
 	room := f.rules.Levels[len(f.rules.Levels)-1] - t.Training - base
 	bonus := max(0, min(base, limit, f.restedView(id).RestedXP, room))
-	t.Rested -= int64(bonus) * restUnit
 	if room <= bonus {
-		t.Rested = 0
+		return bonus, 0
 	}
-	f.Masteries[id] = t
-	return bonus
+	return bonus, t.Rested - int64(bonus)*restUnit
 }
