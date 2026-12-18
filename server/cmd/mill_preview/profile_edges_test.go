@@ -289,6 +289,62 @@ func TestInterruptIntercedeExpiry(t *testing.T) {
 	}
 }
 
+func TestInterruptSimultaneousRescue(t *testing.T) {
+	for _, mode := range []string{"larger hit", "two allies", "out of reach", "manual"} {
+		t.Run(mode, func(t *testing.T) {
+			f, first := profileParty(t)
+			second := &f.Foes[1]
+			f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+			f.warp(point{})
+			f.Members[healer] = point{X: 4}
+			f.Members[striker] = point{X: 6}
+			first.point, second.point, second.Chasing = point{X: 1}, point{X: 2}, true
+			f.Target = first.ID
+			second.Level = first.Level + 4
+			if mode == "out of reach" {
+				second.X = 12
+			}
+			f.markCast(first, "first", .8, 1, f.Members[healer])
+			f.markCast(second, "second", .8, 2.5, f.Members[healer])
+			light := f.incomingDamage(first, healer, f.announcedPower(first), true, false)
+			heavy := f.incomingDamage(second, healer, f.announcedPower(second), true, false)
+			if light >= heavy || heavy >= f.Progress.HP[healer] {
+				t.Fatal("invalid strike pair", light, heavy)
+			}
+			f.Progress.HP[healer] = heavy
+			if mode == "two allies" {
+				f.Progress.HP[healer]++
+				f.Progress.HP[striker] = 1
+			}
+			if mode == "manual" {
+				f.cast("interrupt")
+			} else {
+				p := f.profilePair(tank).Normal
+				p.Moves = []string{"interrupt"}
+				setProfile(t, f, tank, "normal", p)
+				f.handoff(healer)
+				f.assist(.05, first)
+			}
+			if f.Target != first.ID || f.Cooldowns["interrupt"] == 0 {
+				t.Fatal("lost focus or failed to interrupt", f.Target, f.Cooldowns, f.Progress.Message)
+			}
+			if mode == "manual" || mode == "out of reach" {
+				if first.Stun <= 0 || second.Remaining <= 0 {
+					t.Fatal("overrode manual target or range limit")
+				}
+				return
+			}
+			if second.Stun <= 0 || first.Remaining <= 0 {
+				t.Fatal("stopped the wrong attack", first.Stun, second.Stun)
+			}
+			f.applyHit(first, healer, f.announcedPower(first), true, first.Cast, 0)
+			if f.Progress.HP[healer] <= 0 || f.Progress.HP[striker] <= 0 {
+				t.Fatal("failed to save the party", f.Progress.HP)
+			}
+		})
+	}
+}
+
 func TestProfileInterruptCoverage(t *testing.T) {
 	for _, tc := range []struct {
 		name                         string

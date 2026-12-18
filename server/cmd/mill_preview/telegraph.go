@@ -10,11 +10,11 @@ type impactDamage struct {
 	first int
 }
 
-func (f *fieldSession) simultaneousDamage(j int, at float64) impactDamage {
+func (f *fieldSession) simultaneousDamage(j int, at float64, interrupted *foeState) impactDamage {
 	var hits impactDamage
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		if !liveBlast(e) || e.Returning || e.Remaining < at-impactTolerance || e.Remaining > at+impactTolerance {
+		if e == interrupted || !liveBlast(e) || e.Returning || e.Remaining < at-impactTolerance || e.Remaining > at+impactTolerance {
 			continue
 		}
 		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
@@ -35,7 +35,7 @@ func (f *fieldSession) protectedDamage(hits impactDamage) int {
 }
 
 func (f *fieldSession) predictedDamage(j int, at float64, hits impactDamage) int {
-	if f.Cooldowns["intercede:"+f.Lineup[j]] >= at+combatStep {
+	if hits.total > 0 && f.Cooldowns["intercede:"+f.Lineup[j]] >= at+combatStep {
 		return f.protectedDamage(hits)
 	}
 	return hits.total
@@ -52,7 +52,7 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 			if (m.Impact == 0 || e.Remaining < m.Impact) && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 				m.Impact = e.Remaining
 				m.ImpactGuarded = f.guarded(j) && f.shieldCoversImpact(e)
-				hits := f.simultaneousDamage(j, e.Remaining)
+				hits := f.simultaneousDamage(j, e.Remaining, nil)
 				m.ImpactLethal = f.predictedDamage(j, e.Remaining, hits) >= f.Progress.HP[j]
 			}
 		}

@@ -273,13 +273,17 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill)
 				continue
 			}
 			guarded := f.guarded(j) && f.shieldCoversImpact(e)
-			hits := f.simultaneousDamage(j, e.Remaining)
+			hits := f.simultaneousDamage(j, e.Remaining, nil)
 			if f.predictedDamage(j, e.Remaining, hits) >= f.Progress.HP[j] {
-				priority = lethal
-				break
+				priority = max(priority, lethal)
+				remaining := f.simultaneousDamage(j, e.Remaining, e)
+				if f.predictedDamage(j, e.Remaining, remaining) < f.Progress.HP[j] {
+					priority++
+				}
+				continue
 			}
 			if !guarded {
-				priority = exposed
+				priority = max(priority, exposed)
 			} else {
 				priority = max(priority, covered)
 			}
@@ -430,7 +434,7 @@ func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactD
 			if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) || !f.aidVisible(i, j) {
 				continue
 			}
-			hits := f.simultaneousDamage(j, e.Remaining)
+			hits := f.simultaneousDamage(j, e.Remaining, nil)
 			if hits.total >= f.Progress.HP[j] && canSave(e, j, hits) {
 				target, deadline = j, e.Remaining
 				break

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Choose the lifesaving interrupt
+
+Two isolated Chrome runs at 1087×843 loaded identical strikes against Mira with 16 HP. On 4ec4d3cf Alden stopped the Mill Bat and [Mira fell](proofs/expedition-counter-mQJx7l/H870Q4.webp). Stopping the Briar Wolf left [Mira in control with 6 HP](proofs/expedition-counter-mQJx7l/mQJx7l.webp) and preserved her selected target. TestInterruptSimultaneousRescue reproduced both the larger strike and two-ally failures, then passed along with manual targeting and range cases. Impact, healing, tactics, interrupt, hybrid, profile and support tests and make balance-sim passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Two strikes at once
 
 In two isolated 1087×843 Chrome fights, the Mill Bat and Briar Wolf hit Alden at the same instant. [Alden fell](proofs/expedition-double-vV4NDa/Krd3oE.webp) on 45b1c20a. Mira now saves Alden at 13 HP before [healing him to 40](proofs/expedition-double-vV4NDa/vV4NDa.webp). TestImpactCombinedRescue checks a later strike and a stunned attacker separately. TestImpactSharedProtection compares the prediction with two resolved hits, consuming Intercede once. Both failed before and passed after. Targeted impact, healing, tactical profile, interrupt and hybrid tests and make balance-sim passed. Native and tablet visuals remain unchecked.
