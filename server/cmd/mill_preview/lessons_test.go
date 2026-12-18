@@ -6,6 +6,31 @@ import (
 	"testing"
 )
 
+func TestResidentReunion(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			f.warp(f.place(d.stepID(-2)).point)
+			f.advanceStory(d.stepID(-2), false)
+			f.reply("reply:" + d.ID + "-" + strconv.Itoa(d.Council.Correct))
+			if c := f.frame(false).Council; c == nil || c.Reward == "" || c.Clue != d.Council.Response {
+				t.Fatalf("lost first answer %+v", c)
+			}
+			for i, line := range d.Council.Reunion {
+				key := "pledge:" + d.ID + ":" + strconv.Itoa(i)
+				f.Marks[key] = 1
+				f.advanceStory(d.stepID(-2), false)
+				c := f.frame(false).Council
+				if c == nil || c.Clue != line || c.Reward != "" || len(c.Replies) < 2 {
+					t.Fatalf("lost reunion or training %+v", c)
+				}
+				delete(f.Marks, key)
+			}
+		})
+	}
+}
+
 func TestHomelandTraining(t *testing.T) {
 	for _, hero := range trainingCareers(fresh(t)) {
 		t.Run(hero.ID+"/"+hero.ClassID, func(t *testing.T) {

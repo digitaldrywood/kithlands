@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · What the neighbours remember
+
+Each homeland cache holds a personal keepsake. Finish the local errand and open the cache in either order. The completed journal entry names the cache, then the owner. Return in person to collect six gold once. Saves that already opened a cache use its existing flag. The keepsake is a quest record and takes no pack slot.
+
+Chrome with isolated story checkpoints showed [Kit’s return marker](proofs/expedition-keepsake-fBUQCO/0.webp), [the brass bread stamp](proofs/expedition-keepsake-fBUQCO/1.webp), [his promise to use it](proofs/expedition-keepsake-fBUQCO/2.webp) and [Ivo’s spawning pool story](proofs/expedition-keepsake-fBUQCO/ivo.webp). The original resident puzzle still awards gear once. A later visit after pledging changes the conversation without removing training choices.
+
+TestKeepsakeReturn checks the prerequisites, reward, marker, duplicate reply and reload across nine homelands. TestChestPickupReceipt covers both loot settings. TestResidentReunion checks all 18 pledge responses and the initial reward. The Chrome checks cover Alden only.
+
 ## December 18 · Choosing who to heal under fire
 
 On touch screens, tap the [green Mend icon beside a wounded ally](proofs/expedition-relay-m9ZJr2/heal1.webp) for a single-target heal. Rook [recovered from 19 to 25 HP](proofs/expedition-relay-m9ZJr2/heal2.webp) with Alden still leading. [Tapping the portrait](proofs/expedition-relay-m9ZJr2/heal3.webp) then switched to Rook. The icon disappears at full health and when group healing replaces Mend. Chrome emulated touch at 1024 × 768. Physical tablet feedback remains open.

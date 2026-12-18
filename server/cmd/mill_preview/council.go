@@ -7,6 +7,7 @@ import (
 
 type councilDef struct {
 	Question, Response, Item string
+	Reunion                  [2]string
 	Answers                  []string
 	Correct                  int
 }
@@ -150,6 +151,14 @@ func (f *fieldSession) conversation() *councilCard {
 	if c.Solved {
 		c.Reward = f.meeting.residentReward
 		c.Response = cfg.Response
+		if c.Reward == "" {
+			for i, line := range cfg.Reunion {
+				if f.Marks["pledge:"+d.ID+":"+strconv.Itoa(i)] > 0 {
+					c.Response = line
+					break
+				}
+			}
+		}
 		return c
 	}
 	c.Reward = f.heroPrize(d.ID, cfg.Item).Name

@@ -57,18 +57,19 @@ func compareTopics(a, b questTopic, level int, pinned string) int {
 }
 
 type questMeeting struct {
-	storySite      string
-	residentReward string
-	fellow         string
-	landing        bool
-	contract       string
-	contractExit   bool
-	liftOffer      bool
-	brushSite      string
-	brush          *brushPuzzle
-	puzzleHint     string
-	host, selected string
-	paid           *councilCard
+	storySite         string
+	residentReward    string
+	returningKeepsake bool
+	fellow            string
+	landing           bool
+	contract          string
+	contractExit      bool
+	liftOffer         bool
+	brushSite         string
+	brush             *brushPuzzle
+	puzzleHint        string
+	host, selected    string
+	paid              *councilCard
 }
 
 func (f *fieldSession) approachGuard(road questApproach) patrol {

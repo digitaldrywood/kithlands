@@ -19,7 +19,13 @@ type hollowBranch struct {
 	Via                [][2]float64
 }
 
+type keepsake struct {
+	Title, Item, Offer, Finish string
+	Gold                       int
+}
+
 type hollowPlan struct {
+	Keepsake                  keepsake
 	Branch                    hollowBranch
 	Lesson                    hollowLesson
 	Name, Cache, Source, Seed string
@@ -136,6 +142,13 @@ func (f *fieldSession) hollowMap(d storyDef, center point, areas, sites *[]json.
 func (f *fieldSession) checkHollows() error {
 	for i := range f.storyDefs {
 		d := &f.storyDefs[i]
+		k := d.Detour.Hollow.Keepsake
+		if k.Title == "" || k.Item == "" || k.Offer == "" || k.Finish == "" || k.Gold <= 0 {
+			return fmt.Errorf("invalid keepsake for %s", d.ID)
+		}
+		if d.Council.Reunion[0] == "" || d.Council.Reunion[1] == "" || d.Council.Reunion[0] == d.Council.Reunion[1] {
+			return fmt.Errorf("missing reunion for %s", d.ID)
+		}
 		for n, stop := range d.Detour.Stops {
 			if stop.Herb != "" {
 				source, ok := f.economy.Nodes[stop.Herb]
@@ -220,7 +233,9 @@ func (f *fieldSession) hollowSupplies(id string) (string, []string) {
 			supplies = append(supplies, strings.TrimSuffix(pattern, " • "))
 		}
 		lesson := r.lesson.Label + " supplies · +1 XP per craft"
-		return pattern + lesson + " • ", append(supplies, lesson)
+		d := f.story(strings.TrimPrefix(id, "relic_"))
+		clue := d.Detour.Hollow.Keepsake.Item + " · Show " + d.Detour.Host
+		return pattern + lesson + " • ", append([]string{clue}, append(supplies, lesson)...)
 	}
 	return "", nil
 }

@@ -215,6 +215,51 @@ func checkChestEvent(t *testing.T, frame fieldFrame, site fieldSite, actor strin
 	}
 }
 
+func TestKeepsakeReturn(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			host := f.place(stopID(d.ID, 0))
+			action := "reply:detour:" + d.ID + ":return"
+			k := d.Detour.Hollow.Keepsake
+			f.warp(host.point)
+			f.visitDetour(host)
+			gold := f.Gold
+			f.reply(action)
+			if f.Gold != gold || f.hasKeepsake(d.ID) {
+				t.Fatal("accepted missing keepsake")
+			}
+			f.Refill[hollowChest(d.ID)] = 1
+			f.reply(action)
+			if f.Gold != gold || f.hasKeepsake(d.ID) {
+				t.Fatal("skipped local errand")
+			}
+			f.questItem("done:"+detourID(d.ID), 1)
+			f.visitDetour(host)
+			v := f.frame(false)
+			if v.Detour.Status != "ready" {
+				t.Fatal("missing return marker")
+			}
+			if c := f.conversation(); c == nil || c.Quest != k.Title || c.Solved || c.Errand.Gold != k.Gold {
+				t.Fatalf("missing offer %+v", c)
+			}
+			f.reply(action)
+			f.reply(action)
+			if c := f.conversation(); c == nil || !c.Solved || c.Clue != k.Finish || c.Question == "" || f.frame(false).Detour.Status != "done" || f.Gold != gold+k.Gold {
+				t.Fatalf("wrong return %+v", c)
+			}
+			f = reloadOrders(t, f)
+			f.warp(host.point)
+			f.visitDetour(host)
+			f.reply(action)
+			if f.hasKeepsake(d.ID) || f.Gold != gold+k.Gold || f.conversation().Clue != k.Finish {
+				t.Fatal("lost keepsake outcome")
+			}
+		})
+	}
+}
+
 func TestChestPickupReceipt(t *testing.T) {
 	for _, automatic := range []bool{false, true} {
 		for _, d := range fresh(t).storyDefs {
@@ -241,6 +286,7 @@ func TestChestPickupReceipt(t *testing.T) {
 					names = append(names, name)
 				}
 				slices.Sort(names)
+				want = append(want, d.Detour.Hollow.Keepsake.Item+" · Show "+d.Detour.Host)
 				want = append(want, names...)
 				if pattern := f.foundPattern(id); pattern != "" {
 					want = append(want, strings.TrimSuffix(pattern, " • "))

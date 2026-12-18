@@ -194,6 +194,9 @@ func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
 	t := f.trail(d)
 	if site.ID == stopID(id, 0) {
 		o.Label = "Talk to " + d.Detour.Host
+		if f.hasKeepsake(id) {
+			o.Label = "Show " + d.Detour.Host + " the " + d.Detour.Hollow.Keepsake.Item
+		}
 		return o, true
 	}
 	if t.done || !t.active || t.ready {
@@ -283,6 +286,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		}
 	}
 	if n == 0 {
+		f.meeting.returningKeepsake = f.hasKeepsake(d.ID)
 		f.detourHost = d.ID
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 		return
@@ -704,6 +708,16 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if t.done {
 		frame.Detour.Destination = ""
 		row.Description = f.detourClosing(d)
+		h := p.Hollow
+		switch {
+		case f.hasKeepsake(d.ID):
+			frame.Detour.Status = "ready"
+			row.Description += "\nShow " + p.Host + " the " + h.Keepsake.Item + " from " + h.Name + "."
+		case f.done("keepsake_"+d.ID):
+			row.Description += "\n" + h.Keepsake.Title + " · " + h.Keepsake.Finish
+		default:
+			row.Description += "\n" + p.Host + " lost a " + h.Keepsake.Item + ". Search " + h.Cache + " in " + h.Name + "."
+		}
 		if stop := f.firstBasket(d); stop != nil {
 			row.Description += "\n" + stop.FirstBasket.Tip
 		}
@@ -860,6 +874,28 @@ func (f *fieldSession) detourReward(d storyDef) string {
 	return reward
 }
 
+func (f *fieldSession) hasKeepsake(id string) bool {
+	return f.Refill[hollowChest(id)] == 1 && f.done(detourID(id)) && !f.done("keepsake_"+id)
+}
+
+func (f *fieldSession) keepsakeCard(d storyDef) *councilCard {
+	p := d.Detour
+	k := p.Hollow.Keepsake
+	c := &councilCard{
+		Quest: k.Title, Name: p.Host, HeroID: d.ID, Clue: k.Offer,
+		Question: "Return the " + k.Item + " from " + p.Hollow.Name + " to " + p.Host + ".",
+		Reward:   fmt.Sprintf("%d gold", k.Gold), Response: "Ready to return",
+		Errand:  &errandDetails{Status: "ready", Level: p.Level, Gold: k.Gold},
+		Replies: []answer{{ID: "detour:" + d.ID + ":return", Label: "Return keepsake"}},
+	}
+	if f.done("keepsake_" + d.ID) {
+		c.Solved, c.Clue, c.Response = true, k.Finish, "Keepsake returned"
+		c.Question = "You returned the " + k.Item + " to " + p.Host + "."
+		c.Errand.Status, c.Replies = "done", []answer{}
+	}
+	return c
+}
+
 func (f *fieldSession) detourCard() *councilCard {
 	id := f.detourHost
 	if id == "" || id != f.errandID() || f.inBattle() || !f.near(f.place(stopID(id, 0))) {
@@ -868,6 +904,9 @@ func (f *fieldSession) detourCard() *councilCard {
 	d := f.story(id)
 	p := d.Detour
 	t := f.trail(d)
+	if f.meeting.returningKeepsake && t.done && f.Refill[hollowChest(id)] == 1 {
+		return f.keepsakeCard(d)
+	}
 	c := &councilCard{Quest: p.Name, Name: p.Host, HeroID: id, Clue: p.Hook, Question: p.Help, Response: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(d), Solved: t.done, Replies: []answer{}}
 	item := f.material(p.Item)
 	c.Errand = &errandDetails{Work: f.detourWork(d, t), XP: f.questXP(p.Level, p.XP), Level: p.Level, Gold: p.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: 2, Lit: t.mask, Count: t.count, Goal: t.goal, Status: t.status()}
@@ -904,6 +943,11 @@ func (f *fieldSession) detourCard() *councilCard {
 			}
 		}
 		c.Clue = f.detourClosing(d)
+		if f.hasKeepsake(id) {
+			c.Clue += "\nSpeak to " + p.Host + " again about the " + p.Hollow.Keepsake.Item + "."
+		} else if f.done("keepsake_" + id) {
+			c.Clue = p.Hollow.Keepsake.Finish
+		}
 		if f.leadsToOpening(d) {
 			if run, _ := f.activeFellow(); run != nil {
 				c.Errand.Work = journeyReminder(d)
@@ -970,6 +1014,13 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 	key := detourID(d.ID)
 	p := d.Detour
 	switch {
+	case action == "reply:detour:"+d.ID+":return" && f.hasKeepsake(d.ID):
+		k := p.Hollow.Keepsake
+		id := "keepsake_" + d.ID
+		f.questItem("done:"+id, 1)
+		f.Gold += k.Gold
+		f.questReceipt(id, k.Title, 0, k.Gold, "", "", "")
+		f.Progress.Message = k.Title + " • +" + c.Reward
 	case action == "reply:detour:"+d.ID+":hint":
 		next := f.trail(d).next
 		f.Marks["hint:"+key] = next

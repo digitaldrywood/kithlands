@@ -22,7 +22,7 @@
       {"x":-4,"z":65,"name":"Driftwood kitchen","firstBasket":{"item":"flax","tip":"Join Pella Reed’s weaving shift at dusk for the Towrope knot pattern. Bring two flax, a night reed and a trout to the camp workbench.","line":"Gran sends flax and her best rope maker to Elin.","request":"Driftwood’s rope maker has a new line ready. A bat’s tangled in the old one. Drive it off so we can swap the ropes."},"model":"Wheat","line":"Three generations split a loaf under an upturned hull."},
       {"x":30,"z":58,"name":"Little Lock","firstBasket":{"item":"iron","tip":"Save the ore for a Stonecut edge. A blacksmith needs two iron ore at a forge to make this tank weapon.","line":"The watch sends a smith with a spare iron pin.","request":"The watch smith braced the axle. That buys us a little time. Drive the bat off the sluice rope before the pin bends."},"model":"Beacon","line":"The night watch has been eating raw flour. Today they can leave the sack shut."}
     ],
-    "hollow":{"name":"Pilots’ Graveyard","cache":"Lockmaster’s log chest","lesson":{"recipe":"fish","label":"Herbed trout","note":"Ferry cooks bind sage under the skin so the fillets survive a rough crossing."},
+    "hollow":{"name":"Pilots’ Graveyard","keepsake":{"title":"The flour boat","item":"brass bread stamp","offer":"That nick in the wheat sheaf is where I dropped it as a boy. My father took it on his last crossing.","finish":"Tomorrow every loaf will carry his mark again. Come early. The heels are yours.","gold":6},"cache":"Lockmaster’s log chest","lesson":{"recipe":"fish","label":"Herbed trout","note":"Ferry cooks bind sage under the skin so the fillets survive a rough crossing."},
       "branch":{"name":"Hearthbank","seed":"pumpkin","start":2,"end":4,"source":"apple","via":[[-12,-36],[-16,-54],[-6,-62]]},
       "source":"marsh","stop":3,"path":[[25,-25],[34,-38],[29,-51],[15,-49],[9,-57],[19,-66],[32,-64]]},
     "paths":[[[0,25],[0,42],[-13,39],[-28,48],[-19,58],[-4,65],[8,57],[30,58],[36,43],[25,25]],[[0,42],[8,57]]]
@@ -45,7 +45,7 @@
       {"x":0,"z":66,"name":"Crown vent","model":"Cinder","line":"The mountain heaves beneath the glass."},
       {"x":28,"z":45,"name":"Garnet vent","model":"Ore","line":"The eastern pipe knocks twice."}
     ],
-    "hollow":{"name":"Caldera Orchard","seed":"pumpkin","cache":"Kiln watcher’s coffer","lesson":{"recipe":"reedplate","label":"Bracken mail","note":"Kiln watchers press fern ribs into hot links to leave vents for the orchard heat."},
+    "hollow":{"name":"Caldera Orchard","keepsake":{"title":"A small pair of hands","item":"clay handprint","offer":"Two thumbs on the left. My little brother pressed his hand into the clay twice to make us laugh.","finish":"It fits the gap in the nursery wall. Wait till he sees what tiny hands he had.","gold":6},"seed":"pumpkin","cache":"Kiln watcher’s coffer","lesson":{"recipe":"reedplate","label":"Bracken mail","note":"Kiln watchers press fern ribs into hot links to leave vents for the orchard heat."},
       "branch":{"name":"Sulfur Flume","start":5,"end":6,"source":"barrow","via":[[-17,-35],[-27,-55],[-18,-61]]},
       "source":"apple","stop":4,"path":[[25,0],[36,-11],[34,-34],[22,-43],[6,-40],[-6,-47],[-6,-58],[7,-65],[21,-59]]},
     "paths":[[[-25,23],[-29,45],[-17,61],[0,66],[18,60],[28,45],[25,23]],[[28,45],[14,39],[1,42],[-13,39],[-29,45]],[[0,23],[1,42]]]
@@ -68,7 +68,7 @@
       {"x":0,"z":-66,"name":"Midnight petal","brush":{"clue":"A silver cocoon hangs under the flower. Each crosswise stroke pulls at its threads. The threads run from the stem to the tips.","question":"How do you free the silver dust?","choices":["Brush along the threads","Sweep across the threads","Shake the whole flower"],"correct":0,"hint":"The cocoon shakes. Keep the brush parallel to the silk.","success":"The silk slips between the bristles."},"model":"Moon","line":"You hear a moth beating inside its silver cocoon."},
       {"x":30,"z":-51,"name":"Dawn petal","brush":{"clue":"The gold dust sits on dry ridges above a pool of nectar. A wet clump slips off the brush.","question":"How do you keep the pollen loose?","choices":["Dip the brush in nectar","Stir the pool","Skim the dry ridges"],"correct":2,"hint":"The bristles stick together. Wipe them dry and stay above the nectar.","success":"A fine gold powder lifts from the ridges."},"model":"Daisy","line":"Dry gold dust coats the bristles. The nectar below is still clear."}
     ],
-    "hollow":{"name":"Orchard of Glass","cache":"Seed keeper’s reliquary","lesson":{"recipe":"brew","label":"Potions","note":"Seed keepers strain mint through the fine mesh they use for sorting orchid seeds."},
+    "hollow":{"name":"Orchard of Glass","keepsake":{"title":"Moon dust","item":"moth comb","offer":"Those fine teeth catch the pollen without hurting a wing. I’ve been using my eyelashes for a year.","finish":"Hold out a finger. See the silver dust? We can grow the old moon garden again.","gold":6},"cache":"Seed keeper’s reliquary","lesson":{"recipe":"brew","label":"Potions","note":"Seed keepers strain mint through the fine mesh they use for sorting orchid seeds."},
       "branch":{"name":"Moonwell Walk","seed":"blossom","start":0,"end":6,"source":"well","via":[[12,36],[18,54],[16,66]]},
       "source":"blossom","stop":3,"path":[[-25,0],[-35,14],[-31,32],[-35,47],[-25,55],[-24,65],[-5,63],[3,64]]},
     "paths":[[[0,-24],[0,-43],[-13,-33],[-32,-52],[-12,-55],[0,-43],[12,-55],[30,-51],[15,-34],[0,-43]], [[-12,-55],[0,-66],[12,-55]]]
@@ -92,7 +92,7 @@
       {"x":4,"z":43,"name":"Release the brake","record":"Brake released","model":"CopperSeam","line":"Six years of rust break free at once."},
       {"x":27,"z":65,"name":"Catch the cart","record":"Cart secured","model":"Cache","line":"A lunchbox rattles against the buffers."}
     ],
-    "hollow":{"name":"Fathom Quarry","seed":"pumpkin","cache":"Survey crew’s strongbox","lesson":{"recipe":"field_wedge","label":"Split wedge","note":"Surveyors notch each wedge at the depth where the black seam turns brittle."},
+    "hollow":{"name":"Fathom Quarry","keepsake":{"title":"The short shift","item":"punched shift token","offer":"Dad punched a hole for each day underground. Look how the last row stops halfway across.","finish":"That was the day he came home early to see me born. I’ll hang it on his lunchbox.","gold":6},"seed":"pumpkin","cache":"Survey crew’s strongbox","lesson":{"recipe":"field_wedge","label":"Split wedge","note":"Surveyors notch each wedge at the depth where the black seam turns brittle."},
       "branch":{"name":"Assay Stair","start":3,"end":5,"source":"iron","via":[[10,-38],[9,-56],[-3,-63],[-11,-57]]},
       "source":"redcap","stop":4,"path":[[-24,0],[-24,-19],[-34,-29],[-34,-47],[-20,-47],[-20,-57],[-32,-64]]},
     "paths":[[[24,24],[25,41],[4,43],[-16,39],[-28,55],[-11,55],[3,65],[27,65],[34,55],[25,41]],[[0,24],[4,43]]]
@@ -117,7 +117,7 @@
       {"x":3,"z":-58,"name":"Shrike tooth","refuge":"blossom_seed","model":"Mews","line":"Small fast birds dip below the clouds."},
       {"x":33,"z":-65,"name":"Kite tooth","refuge":"sunroot_seed","model":"Beacon","line":"A white kite keeps pace with its own shadow."}
     ],
-    "hollow":{"name":"Sisters’ Eyrie","cache":"High courier’s trunk","lesson":{"recipe":"guild_riverhide","label":"River hide","note":"Couriers cure hides in the updraft to keep their mailbags light and dry."},
+    "hollow":{"name":"Sisters’ Eyrie","keepsake":{"title":"Light enough to fly","item":"feather scale","offer":"My sister weighed every dose on that little scale. The red notch is a child’s measure.","finish":"Two more doses fit in the basket if I leave the heavy weights behind. Two more doors tonight.","gold":6},"cache":"High courier’s trunk","lesson":{"recipe":"guild_riverhide","label":"River hide","note":"Couriers cure hides in the updraft to keep their mailbags light and dry."},
       "branch":{"name":"Falcon Perch","seed":"blossom","start":0,"end":7,"source":"apiary","via":[[-35,44],[-25,63],[-8,67]]},
       "source":"fern","stop":3,"path":[[24,24],[35,34],[29,43],[11,41],[4,50],[24,54],[32,64],[11,66]]},
     "paths":[[[-24,-24],[-26,-44],[-13,-51],[-34,-66]],[[-13,-51],[3,-58],[16,-45],[33,-65]],[[16,-45],[24,-24]]]
@@ -141,7 +141,7 @@
       {"x":2,"z":-65,"name":"Middle buoy","record":"Middle","model":"Scallop","line":"The reef sings back."},
       {"x":31,"z":-53,"name":"Low buoy","record":"Low","model":"Coral","line":"Something far below answers with a shiver."}
     ],
-    "hollow":{"name":"The Pearling Shelf","seed":"sunroot","cache":"Lost diver’s sea chest","lesson":{"recipe":"guild_mireoil","label":"Reed oil","note":"Pearl divers seal the seams of their catch bags with a drop of mint oil."},
+    "hollow":{"name":"The Pearling Shelf","keepsake":{"title":"The forty-first dive","item":"pearl clasp","offer":"Gran tied that clasp to her line. She said a diver should always have something bright to follow home.","finish":"I’ll fasten it beneath her name on the buoy. Even at low tide she’ll catch the light.","gold":6},"seed":"sunroot","cache":"Lost diver’s sea chest","lesson":{"recipe":"guild_mireoil","label":"Reed oil","note":"Pearl divers seal the seams of their catch bags with a drop of mint oil."},
       "branch":{"name":"The Nautilus","start":3,"end":7,"source":"crystal","via":[[34,37],[20,43],[12,51],[12,66]]},
       "source":"moss","stop":3,"path":[[0,24],[-4,39],[-22,44],[-31,56],[-17,66],[1,63],[11,66],[24,65]]},
     "paths":[[[-24,-24],[-33,-36],[-31,-58],[-13,-63],[2,-65],[19,-60],[31,-53],[33,-38],[24,-24]],[[0,-24],[0,-39],[-12,-48],[-31,-58]],[[0,-39],[17,-43],[31,-53]]]
@@ -164,7 +164,7 @@
       {"x":7,"z":54,"name":"Noon mirror","model":"Prism","line":"The prism clicks into its next notch."},
       {"x":33,"z":40,"name":"Evening mirror","model":"Column","line":"Mist clears above the court."}
     ],
-    "hollow":{"name":"The Blue Chasm","seed":"sunroot","cache":"Ice reader’s case","lesson":{"recipe":"guild_flaxlinen","label":"Flax linen","note":"Ice readers spin a green thread along the edge so a dropped line shows against snow."},
+    "hollow":{"name":"The Blue Chasm","keepsake":{"title":"In the margin","item":"blue glass lens","offer":"Hold it over the ledger. Can you see the tiny writing between the lines?","finish":"Street names! Now I know where to send the letters that keep coming back.","gold":6},"seed":"sunroot","cache":"Ice reader’s case","lesson":{"recipe":"guild_flaxlinen","label":"Flax linen","note":"Ice readers spin a green thread along the edge so a dropped line shows against snow."},
       "branch":{"name":"Star Steps","start":1,"end":6,"source":"silver","via":[[-6,-36],[-20,-47],[-34,-57]]},
       "source":"well","stop":3,"path":[[24,-24],[34,-36],[31,-51],[19,-58],[0,-52],[-11,-61],[-23,-67]]},
     "paths":[[[-24,24],[-24,42],[-35,53],[-27,64],[-6,67],[7,54],[23,60],[33,40],[12,39],[0,24]], [[-24,42],[-5,39],[7,54]]]
@@ -188,7 +188,7 @@
       {"x":16,"z":-66,"name":"The willow mother","model":"Glowcaps","herb":"blossom","line":"The old tree hums a song from the first spring."},
       {"x":32,"z":-42,"name":"The hazel mother","model":"Reeds","herb":"well","line":"A little rain falls under the branches."}
     ],
-    "hollow":{"name":"Cathedral of Roots","cache":"Sap keeper’s casket","lesson":{"recipe":"field_compost","label":"Leaf compost","note":"Sap keepers lay bruised windfalls under mint to feed the oldest roots."},
+    "hollow":{"name":"Cathedral of Roots","keepsake":{"title":"A name in the bark","item":"carved whistle","offer":"I carved that before the mothers fell asleep. One note for each tree, so they’d know who was calling.","finish":"Listen. Three notes back. Even the hazel remembers the tune.","gold":6},"cache":"Sap keeper’s casket","lesson":{"recipe":"field_compost","label":"Leaf compost","note":"Sap keepers lay bruised windfalls under mint to feed the oldest roots."},
       "branch":{"name":"Fallen Bough","seed":"blossom","start":0,"end":5,"source":"blossom","via":[[1,36],[30,53],[19,65],[11,53]]},
       "source":"apiary","stop":4,"path":[[-24,24],[-32,37],[-22,44],[-11,37],[0,43],[2,55],[-8,64],[-23,62],[-32,64]]},
     "paths":[[[0,-24],[-11,-35],[0,-45],[15,-42],[32,-42]],[[0,-45],[-8,-57],[-21,-46],[-33,-53]],[[-8,-57],[1,-68],[16,-66],[15,-42]], [[32,-42],[24,-24]]]
@@ -213,7 +213,7 @@
       {"x":-2,"z":-59,"name":"Gate of the seal","refuge":"pumpkin_seed","model":"Prism","line":"A seal watches the flame without blinking."},
       {"x":-32,"z":-42,"name":"Gate of the heron","refuge":"blossom_seed","model":"Bell","line":"A shallow channel glitters under the arch."}
     ],
-    "hollow":{"name":"The Broken Tideway","seed":"sunroot","cache":"Bell founder’s offerings","lesson":{"recipe":"broth","label":"Mint broth","note":"Tideway cooks serve broth in shifts so the bell crew never leaves a mold unattended."},
+    "hollow":{"name":"The Broken Tideway","keepsake":{"title":"The low note","item":"bronze clapper","offer":"That’s why the little bell went quiet. The pilgrims used to listen for its low note when the tide covered the path.","finish":"Can you feel it through the soles of your feet? Now even the fog can’t hide the crossing.","gold":6},"seed":"sunroot","cache":"Bell founder’s offerings","lesson":{"recipe":"broth","label":"Mint broth","note":"Tideway cooks serve broth in shifts so the bell crew never leaves a mold unattended."},
       "branch":{"name":"Saltwind Stair","start":0,"end":7,"source":"barrow","via":[[36,42],[28,47],[13,42],[7,51]]},
       "source":"marsh","stop":4,"path":[[-24,24],[-24,39],[-35,49],[-31,63],[-11,66],[-2,57],[9,60],[17,67],[29,66]]},
     "paths":[[[24,-24],[24,-43],[34,-64],[15,-62],[-2,-59],[-19,-63],[-32,-42],[-24,-24]], [[24,-43],[11,-51],[-2,-59]]]

@@ -16,7 +16,7 @@
     "resident": "Ferryman Ivo",
     "model": "Trader",
     "greeting": "When the river is too high for boats, we pull a rope from the watchtower. That knot on your wrist is my family.",
-    "council": {"question": "The ford is gone and there’s a child on the far bank. What do we use?", "answers": ["The watchtower rope", "An empty flour sack", "The ferry bell"], "correct": 0, "response": "One knot for every family. Tonight your knot held.", "item": "sunrise"}
+    "council": {"question": "The ford is gone and there’s a child on the far bank. What do we use?", "reunion": ["The children are racing each other up the bank with full buckets. Your name’s still legible on the first one. Just.", "Halfway across this morning I thought the ferry had sprung a leak. A hundred little pike were tapping the hull."], "answers": ["The watchtower rope", "An empty flour sack", "The ferry bell"], "correct": 0, "response": "One knot for every family. Tonight your knot held.", "item": "sunrise"}
   },
   {
     "id": "rook",
@@ -41,7 +41,7 @@
     "resident": "Coalkin Ash",
     "model": "Miner",
     "greeting": "We never sell the first apple. We bury it under a new hearth to keep the old orchard close.",
-    "council": {"question": "The kiln is cold. This coal is the last one in the valley. Where does it belong?", "answers": ["In the foreman’s kiln", "In my travelling jar", "Under the oldest living root"], "correct": 2, "response": "A kiln warms one house. The mother tree will light a hundred.", "item": "shard"}
+    "council": {"question": "The kiln is cold. This coal is the last one in the valley. Where does it belong?", "reunion": ["A girl brought me a coal in a nutshell today. She grew it herself and wanted to know if my house was cold.", "The kiln keeper made me swear I’d keep quiet. There’s a green shoot in the ash already."], "answers": ["In the foreman’s kiln", "In my travelling jar", "Under the oldest living root"], "correct": 2, "response": "A kiln warms one house. The mother tree will light a hundred.", "item": "shard"}
   },
   {
     "id": "mira",
@@ -60,7 +60,7 @@
     "resident": "Well singer Lyra",
     "model": "Weaver",
     "greeting": "Every spring has its own note. Hear the hollow one? That well needs tending.",
-    "council": {"question": "Two fountains sing. One sounds clear and high, one low and hollow. Where do we start?", "answers": ["The high one", "The hollow one", "Leave both until dusk"], "correct": 1, "response": "Listen closely. Beneath that empty note is a buried channel.", "item": "feather"}
+    "council": {"question": "Two fountains sing. One sounds clear and high, one low and hollow. Where do we start?", "reunion": ["One of the beds flowered while I was singing. I knew whose it was before I read the name.", "A crew sang the first verse going upstream. Another boat answered with a verse I’d never heard."], "answers": ["The high one", "The hollow one", "Leave both until dusk"], "correct": 1, "response": "Listen closely. Beneath that empty note is a buried channel.", "item": "feather"}
   },
   {
     "id": "brin",
@@ -79,7 +79,7 @@
     "resident": "Carver Tarn",
     "model": "Miner",
     "greeting": "The first stone is for our table. The second is for the empty chair beside it.",
-    "council": {"question": "We have an extra slab from the first cut. Who gets a seat?", "answers": ["The eldest miner", "The richest trader", "Someone still missing"], "correct": 2, "response": "Leave a place for the absent. No shift is forgotten.", "item": "bracken"}
+    "council": {"question": "We have an extra slab from the first cut. Who gets a seat?", "reunion": ["The night shift takes twice as long to walk past the stone. They stop to read the names aloud.", "A cable snapped at noon. By the time I got to the ladder the last miner was already climbing out."], "answers": ["The eldest miner", "The richest trader", "Someone still missing"], "correct": 2, "response": "Leave a place for the absent. No shift is forgotten.", "item": "bracken"}
   },
   {
     "id": "kest",
@@ -98,7 +98,7 @@
     "resident": "Roost mother Sen",
     "model": "Hermit",
     "greeting": "Watch the falcon’s tail. A fan means wind. A narrow line means prey.",
-    "council": {"question": "The falcon folds its tail and drops fast. Which signal do you send?", "answers": ["She has spotted prey", "Shelter from the wind", "Call the fledglings home"], "correct": 0, "response": "Two whistles. The ground scouts are moving already.", "item": "starfall"}
+    "council": {"question": "The falcon folds its tail and drops fast. Which signal do you send?", "reunion": ["Our youngest scout spotted the first white ribbon from the valley floor. She’s asked for her own patrol.", "I sent the hounds out after the rain. They came back with a very wet scout and both his boots."], "answers": ["She has spotted prey", "Shelter from the wind", "Call the fledglings home"], "correct": 0, "response": "Two whistles. The ground scouts are moving already.", "item": "starfall"}
   },
   {
     "id": "fenn",
@@ -123,7 +123,7 @@
     "resident": "Blower Pip",
     "model": "Trader",
     "greeting": "My mark is a curl of smoke. Even a shattered bottle carries a piece of its maker.",
-    "council": {"question": "A medicine bottle broke. How can we tell which apprentice sealed it?", "answers": ["Read the paper label", "Look for their bubble pattern", "Taste the contents"], "correct": 1, "response": "Three small bubbles and one large. I sealed that vial myself.", "item": "lantern"}
+    "council": {"question": "A medicine bottle broke. How can we tell which apprentice sealed it?", "reunion": ["A patient took the right bottle by touch before I could light the lamp. The shell stamp works.", "The harbour watch spotted a clear bottle in a crate of tinted ones. We caught the mix-up before the tide turned."], "answers": ["Read the paper label", "Look for their bubble pattern", "Taste the contents"], "correct": 1, "response": "Three small bubbles and one large. I sealed that vial myself.", "item": "lantern"}
   },
   {
     "id": "vara",
@@ -142,7 +142,7 @@
     "resident": "Scribe Vey",
     "model": "Warden",
     "greeting": "A signature lasts until the ice melts. That is why the rich keep their ledgers underground.",
-    "council": {"question": "A flood is coming. How do we keep the names of the missing?", "answers": ["Set the tablets by the fire", "Lower them into the cold vault", "Wash off the ink"], "correct": 1, "response": "Ice kept their names safe. We will speak them until they come home.", "item": "night"}
+    "council": {"question": "A flood is coming. How do we keep the names of the missing?", "reunion": ["We took turns reading the names. My mother made us go back and read one twice.", "A clerk tried to remove a page at dawn. Three apprentices had already copied it."], "answers": ["Set the tablets by the fire", "Lower them into the cold vault", "Wash off the ink"], "correct": 1, "response": "Ice kept their names safe. We will speak them until they come home.", "item": "night"}
   },
   {
     "id": "oren",
@@ -161,7 +161,7 @@
     "resident": "Boatwright Nel",
     "model": "Weaver",
     "greeting": "A reed island grows with the family. When a child is born we plant a ring around the house.",
-    "council": {"question": "A child has joined the household. What do we add to the island?", "answers": ["A circle of reeds", "A stone boundary", "A copper weather vane"], "correct": 0, "response": "The island will grow with the child. Take this cutting from my own branch.", "item": "linden"}
+    "council": {"question": "A child has joined the household. What do we add to the island?", "reunion": ["I took a boat down the new channel at dusk. The little ones followed in my wake all the way home.", "The floating garden drifted under my window. I could mend a net by the light of those moths."], "answers": ["A circle of reeds", "A stone boundary", "A copper weather vane"], "correct": 0, "response": "The island will grow with the child. Take this cutting from my own branch.", "item": "linden"}
   },
   {
     "id": "sol",
@@ -180,6 +180,6 @@
     "resident": "Bell keeper Vos",
     "model": "Hermit",
     "greeting": "The common flame remembers the hands that warmed it. Yours is still there.",
-    "council": {"question": "A traveller shivers outside the gate. Our cloister has no kindling left. What do we offer?", "answers": ["A jar of ash", "A piece of cold gold", "A share of our warmth"], "correct": 2, "response": "Now you understand why we keep one flame for the whole order.", "item": "stonecut"}
+    "council": {"question": "A traveller shivers outside the gate. Our cloister has no kindling left. What do we offer?", "reunion": ["The first family walked past six lit doorways. At the seventh they heard someone singing in their own tongue.", "A skipper came in blind through the fog. He said he kept the beacon between his hands all the way in."], "answers": ["A jar of ash", "A piece of cold gold", "A share of our warmth"], "correct": 2, "response": "Now you understand why we keep one flame for the whole order.", "item": "stonecut"}
   }
 ]}
