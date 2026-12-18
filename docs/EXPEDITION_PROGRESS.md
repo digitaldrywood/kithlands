@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Story object clicks
+
+The ember jar sits behind its interaction point. A mouse click on its body used to send Rook onto the jar. Story objects now use the bounds of their placed mesh, including terrain height and rotation, with extra tolerance on touch screens. The bounds clear when the homeland unloads. Quest actions still require the player to be nearby.
+
+In an isolated browser save I repeated the original click at 921,442. Rook [stayed five metres away](proofs/expedition-jar-Pmd9yUTS/jar3.webp). I clicked the ground [beside the jar](proofs/expedition-jar-Pmd9yUTS/jar4.webp), then clicked its left side at 625,425 to [open the offer](proofs/expedition-jar-Pmd9yUTS/jar5.webp). After reloading in a 720 × 1280 touch browser, I [tapped the jar](proofs/expedition-jar-Pmd9yUTS/touch1.webp) at 480,671 and [received the same offer](proofs/expedition-jar-Pmd9yUTS/touch2.webp). Both sessions sent one local interaction and left acceptance to the player.
+
+Godot headless field_pick_test.gd and field_quest_hosts_test.gd passed, including three camera angles and 13 quest hosts. Native visuals and physical tablet input remain unchecked.
+
 ## December 17 · First companion orders
 
 When a solo hero gains a second active party member, both heroes start with automatic orders unless they already have a preset or a profile. The player keeps control of the leader. A third hero inherits Auto from a fully automatic party. Recruiting a reserve leaves the active party alone. Existing parties keep their orders and can enable Auto for all with Shift+T.

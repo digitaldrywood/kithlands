@@ -372,7 +372,9 @@ func order(id: String) -> void:
 		var site: Dictionary = sites[id.substr(4)]
 		if state.get("party") and not shelf.drill:
 			if _quest_site(id, site) and not state.nearby.any(func(option): return option.id == site.id):
-				hud._notice(hud.SCROLL, "Move closer", site.name)
+				var leader: Dictionary = state.party[int(state.leader)]
+				var meters := Vector2(leader.x, leader.z).distance_to(Vector2(site.x, site.z))
+				hud._notice(hud.SCROLL, "Move closer  ·  %d m" % ceili(meters), site.name)
 				return
 		if site.kind != "ferry":
 			atlas.waypoint = Vector2(site.x, site.z)
@@ -771,6 +773,9 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
 				mouse
 			)
+		if id in region.story_bounds and id in state.available and not state.combat:
+			if Pick.story_object(camera, mouse, region.story_bounds[id], hud.touch):
+				distance = 0.
 		if id == "bench" and camp.is_visible_in_tree() and Pick.workbench(camera, mouse, camp.global_position, hud.touch):
 			distance = 0.
 		if sites[id].kind == "ferry" and region.ferry_hit(id, camera, mouse):

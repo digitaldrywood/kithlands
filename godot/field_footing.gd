@@ -175,7 +175,7 @@ func pick(origin: Vector3, direction: Vector3) -> Variant:
 
 func add(
 	batches: Dictionary, key: Array, mesh: Mesh, transform: Transform3D, transient: bool
-) -> void:
+) -> Transform3D:
 	if not batches.has(key):
 		batches[key] = []
 	var kind: String = key[0]
@@ -183,4 +183,6 @@ func add(
 		kind = kind.get_slice("@", 0)
 	if kind in DECKS:
 		place(mesh, transform, transient)
-	batches[key].append(dressing.surface(transform, kind) if dressing else transform)
+	var pose: Transform3D = dressing.surface(transform, kind) if dressing else transform
+	batches[key].append(pose)
+	return pose

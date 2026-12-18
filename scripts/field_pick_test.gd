@@ -36,6 +36,21 @@ func _test_dials(camera: Camera3D) -> void:
 	assert(Pick.dial(camera, Vector2.ZERO, origin, "elm_key", true, true) == INF)
 
 
+func _test_story_object(camera: Camera3D) -> void:
+	var jar := AABB(Vector3(-.55, 0., -1.2), Vector3(1.1, 1.2, 1.08))
+	for angle: float in [0., 1.57, 3.14]:
+		for distance: float in [4., 11.]:
+			camera.position = Vector3(0., 2.7, distance).rotated(Vector3.UP, angle)
+			camera.look_at(Vector3.ZERO)
+			for touch in [false, true]:
+				for spot: Vector3 in [jar.get_center(), jar.position, jar.end]:
+					assert(Pick.story_object(camera, camera.unproject_position(spot), jar, touch))
+				var away := camera.unproject_position(jar.get_center() + camera.global_basis.x * 2.)
+				assert(not Pick.story_object(camera, away, jar, touch))
+	camera.look_at(camera.position + Vector3.BACK)
+	assert(not Pick.story_object(camera, Vector2.ZERO, jar, true))
+
+
 func _test_supplies(camera: Camera3D) -> void:
 	const Expedition = preload("res://expedition.gd")
 	var bases := {"aid_first": Vector3(-2., .35, 0.), "aid_second": Vector3(2., -.4, 0.)}
@@ -112,6 +127,7 @@ func _test() -> void:
 		close.hostile = false
 		assert(Pick.enemy(camera, [close], spot, 1., false) == "")
 		close.hostile = true
+	_test_story_object(camera)
 	_test_supplies(camera)
 	_test_dials(camera)
 	var bench := Vector3(-6, 0, -1.65)

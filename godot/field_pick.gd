@@ -72,6 +72,13 @@ static func host(camera: Camera3D, residents: Array, mouse: Vector2, touch: bool
 	return chosen
 
 
+static func story_object(camera: Camera3D, mouse: Vector2, bounds: AABB, touch: bool) -> bool:
+	if camera.is_position_behind(bounds.get_center()):
+		return false
+	var hitbox := bounds.grow(.13 if touch else .035)
+	return hitbox.intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)) != null
+
+
 static func workbench(camera: Camera3D, mouse: Vector2, origin: Vector3, touch: bool) -> bool:
 	var bounds := AABB(Vector3(-1., 0., -.57), Vector3(2., 2.33, 1.11))
 	if touch:

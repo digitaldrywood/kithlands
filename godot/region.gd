@@ -104,6 +104,7 @@ var beds: Dictionary = {}
 var _garden := GARDEN.new()
 var prologues: Dictionary = {}
 var story_patrols := {}
+var story_bounds := {}
 var harvest: Dictionary = {}
 var _apiary: Node3D
 var _inspection_until := {}
@@ -403,7 +404,7 @@ func flush() -> void:
 	batches.clear()
 
 
-func place(kind: String, x: float, z: float, size: float, angle: float, h := 0.0) -> void:
+func place(kind: String, x: float, z: float, size: float, angle: float, h := 0.0) -> Transform3D:
 	# Cheap fixed meshes can share a broader cell at short view distances.
 	var large := _broad_scatter and kind in ["Starfish", "Slate", "Stone", "Kelp", "Embers"]
 	var cell := CELL * 2.0 if large else CELL
@@ -413,7 +414,7 @@ func place(kind: String, x: float, z: float, size: float, angle: float, h := 0.0
 		roundi(z / cell) if large else floori(z / cell)
 	]
 	var t := Transform3D(Basis(Vector3.UP, angle).scaled(Vector3.ONE * size), Vector3(x, h, z))
-	footing.add(batches, key, library.get(kind), t, _building_land)
+	return footing.add(batches, key, library.get(kind), t, _building_land)
 
 
 func contains(rects: Array[Rect2], p: Vector2) -> bool:
@@ -596,6 +597,7 @@ func _stream_homeland(point: Vector3) -> void:
 			_chest_lights.erase(site.id)
 			_hollow_lands.erase(site.id)
 			_inspection_until.erase(site.id)
+		story_bounds.clear()
 		millwheels.clear()
 		renewal = null
 		_season = -1
@@ -946,7 +948,8 @@ func story_site(site: Dictionary) -> void:
 					x = site.work_spot.x
 					z = site.work_spot.z
 					offset = 0.
-				place(evidence, x, z + offset, 1, -.18)
+				var pose := place(evidence, x, z + offset, 1, -.18)
+				story_bounds[site.id] = pose * (library[evidence] as Mesh).get_aabb()
 				if evidence in ["rookTrace4", "fennTrace9"]:
 					renewal = MeshInstance3D.new()
 					renewal.name = "RestoredSite"
@@ -960,7 +963,10 @@ func story_site(site: Dictionary) -> void:
 				lamp(x, z, color, 2.9)
 				return
 			var pieces := {"ore": "Ore", "flower": "Moon", "altar": "Prism", "treasure": "Cache"}
-			place(pieces.get(site.prop, "Rune"), x, z - 0.47, 1, 0)
+			var piece: String = pieces.get(site.prop, "Rune")
+			var fallback := place(piece, x, z - 0.47, 1, 0)
+			if library.has(piece):
+				story_bounds[site.id] = fallback * (library[piece] as Mesh).get_aabb()
 			lamp(x, z, color, 2.9)
 
 
