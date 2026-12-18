@@ -729,6 +729,63 @@ func TestJournalDistrict(t *testing.T) {
 	check("", 0)
 }
 
+func TestValeReturnWaypoints(t *testing.T) {
+	f := marchingTrio(t)
+	check := func(id, exit string, ready bool) journalEntry {
+		t.Helper()
+		at := f.anchor()
+		for _, row := range f.frame(false).Quests {
+			if row.ID != id {
+				continue
+			}
+			name := f.place(exit).Name
+			if row.Action != "use:"+exit || row.Label != name || row.Ready != ready || !ready && !strings.HasPrefix(row.Objective, name+" · ") {
+				t.Fatal("wrong return directions", exit, row)
+			}
+			if row.Beacon != nil || row.OptionalLoot != nil || at != f.anchor() || len(f.path) > 0 || f.pending != "" {
+				t.Fatal("remote marker or movement", exit, row)
+			}
+			return row
+		}
+		t.Fatal("missing entry", id)
+		return journalEntry{}
+	}
+	stops := []string{"sun_back", "vault_exit", "vault_return", "amber_exit", "amber_return"}
+	for _, r := range f.wild.Regions {
+		stops = append(stops, r.Exit)
+	}
+	for _, exit := range stops {
+		f.warp(f.place(exit).point)
+		if !check("letter", exit, false).Offer {
+			t.Fatal("lost offer")
+		}
+	}
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing patrol")
+	}
+	foe := f.foe("barley")
+	f.warp(foe.point)
+	f.hit(foe, 0, foe.HP, "link")
+	for _, exit := range stops {
+		f.warp(f.place(exit).point)
+		check("letter", exit, false)
+	}
+	f.warp(f.place("camp").point)
+	if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+		return row.ID == "letter" && row.OptionalLoot != nil && row.Action == "use:spring_run"
+	}) {
+		t.Fatal("missing local clue or patrol after return")
+	}
+	f.questKill(f.foe("bank"))
+	for _, exit := range stops {
+		f.warp(f.place(exit).point)
+		if check("letter", exit, true).TurnIn != f.place("warden").Name {
+			t.Fatal("lost handoff")
+		}
+	}
+}
+
 func TestFarRoadsTurnInWaypoints(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

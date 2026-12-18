@@ -1468,6 +1468,10 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				}
 			}
 		}
+		switch dest.ID {
+		case "vault_exit", "vault_return", "amber_exit", "amber_return":
+			row.via(dest)
+		}
 		if active && q.huntingGround != nil && row.Action == "use:"+q.To {
 			row.Beacon = q.huntingGround
 			row.Label = "Search " + row.Beacon.Name

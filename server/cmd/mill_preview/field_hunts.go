@@ -199,9 +199,7 @@ func (f *fieldSession) quarryRows(frame *fieldFrame, home fieldSite) {
 			}
 			f.routeToWildSite(&q, ground)
 		} else if inside {
-			q.Action = "use:" + home.ID
-			q.Label = home.Name
-			q.Objective = home.Name + " · " + q.Objective
+			q.via(home)
 		}
 		if q.Action != "" {
 			q.Local = false

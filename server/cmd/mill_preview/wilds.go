@@ -537,9 +537,15 @@ func (f *fieldSession) routeToWildSite(row *journalEntry, target fieldSite) {
 	if next == "" || f.wild.Routes[next] == "" {
 		return
 	}
-	row.Action = "use:" + next
-	row.Label = f.place(next).Name
-	if !row.Ready {
+	row.via(f.place(next))
+}
+
+func (row *journalEntry) via(stop fieldSite) {
+	row.Action = "use:" + stop.ID
+	row.Label = stop.Name
+	row.Beacon = nil
+	row.OptionalLoot = nil
+	if !row.Ready && row.Objective != "" {
 		row.Objective = row.Label + " · " + row.Objective
 	}
 }
@@ -580,8 +586,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		} else if !inside {
 			continue
 		}
-		q.Action = "use:" + home.ID
-		q.Label = home.Name
+		q.via(home)
 	}
 	rows := make([]journalEntry, 0, len(regions))
 	for _, r := range regions {

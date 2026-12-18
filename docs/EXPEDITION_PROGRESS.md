@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Finding the return ferry
+
+After taking a coach to Candlefen the [old tracker](proofs/expedition-fares-gOB1do/4.webp) paired Warden Elin with the distance to the local ferry. The [new tracker](proofs/expedition-waypoint-Hdt054/4.webp) names the crossing first. Clicking it [shows the ferry on the map](proofs/expedition-waypoint-Hdt054/5.webp) without moving the party. Headless Chrome recorded only the booking. TestValeReturnWaypoints covers offers, patrols, turn-ins, optional evidence and restored local tracking across four Far Roads districts, Sunwash and four dungeon exits. Targeted Go tests for navigation, hunts, supply recovery, patrol evidence and coaches passed. The earlier full suite is still running.
+
 ## December 18 · The price of the second toll
 
 Linn’s recovered seal reduces single coach rides by three gold after handoff, including for saves that already recorded the recovery. Skipping the seal leaves fares unchanged. The offer, pickup journal, ending and coach board explain the benefit. Permanent passes keep their price. A staged headless Chrome save with the seal returned showed [the nine-gold Candlefen fare](proofs/expedition-fares-gOB1do/2.webp), [the balance before payment](proofs/expedition-fares-gOB1do/3.webp) and [arrival](proofs/expedition-fares-gOB1do/4.webp). One booking reduced 18 gold to nine. Targeted Go coach, patrol, evidence and quest tests passed, including stale quotes, exact change, reload and pass ownership. Headless Godot quest sheet, journal and handoff checks passed alongside make validate-data and make balance-sim. The full suite in progress started before this change.
