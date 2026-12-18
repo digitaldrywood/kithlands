@@ -108,6 +108,37 @@ func TestTacticsIntercept(t *testing.T) {
 	}
 }
 
+func TestTacticsEscapePastFlanker(t *testing.T) {
+	for _, role := range []int{healer, striker} {
+		for _, urgent := range []bool{false, true} {
+			f := marchingTrio(t)
+			e := positionParty(f, point{X: 1.5})
+			f.Members[role] = point{X: -4}
+			wolf := *e
+			wolf.ID, wolf.Kind, wolf.point = "flanker", "wolf", point{X: -1.9}
+			duration := 1.5
+			if urgent {
+				duration = .31
+			}
+			f.markCast(e, "Rockfall", duration, 2.35, point{X: -4.65})
+			f.Foes = append(f.Foes, wolf)
+			e = &f.Foes[0]
+			f.command(fieldOrder{Hero: f.Lineup[tank], Mode: "party_profiles", Switch: "auto"})
+			for e.Remaining > 0 && f.blastAt(f.Members[role]) != nil {
+				dt := min(.05, e.Remaining)
+				f.move(dt)
+				e.Remaining -= dt
+				if !urgent && wolf.dist(f.Members[role]) <= foeMeleeReach {
+					t.Fatalf("role %d ran into the wolf at %v", role, f.Members[role])
+				}
+			}
+			if f.insideImpact(role, point{X: -4.65}, e.Radius) {
+				t.Fatalf("role %d missed escape, urgent %t at %v", role, urgent, f.Members[role])
+			}
+		}
+	}
+}
+
 func TestNormalProfileRockfall(t *testing.T) {
 	for _, mode := range []string{"auto", "hold", "disabled"} {
 		t.Run(mode, func(t *testing.T) {

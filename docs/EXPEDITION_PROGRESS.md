@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Dodging past a flanker
+
+When several routes avoid the same hits and stay within formation range, ranged companions prefer one that avoids crossing a close attacker’s reach. The player still controls the leader. TestTacticsEscapePastFlanker checks Rook and Mira against a wolf with 1.5 seconds and 0.31 seconds left to move. Targeted tactics, formation, profile, warning, dodge and handoff tests passed, as did make balance-sim.
+
+Two headless Chrome runs loaded the same test save with a staged Rockfall and a Briar Wolf. Both images show 1.3 seconds on the warning. Mira stopped [0.90 m from the wolf before](proofs/expedition-flank-CFyJJ2/rWsN7e.webp) and [2.27 m away after](proofs/expedition-flank-CFyJJ2/CFyJJ2.webp). The wolf’s melee reach is 1.55 m. The server measured Mira outside the 2.35 m blast in both runs, although the warning ring still overlaps her feet at that distance.
+
 ## December 18 · Practice earned from a pledge
 
 The confirmation uses the hero’s recent payout and shows whether the trade is currently learned. If that receipt has expired, the speaker reports only the known item count. The second-chance response shows practice still available after repair. Targeted pledge, chronicle, homecoming, quest host and rescue tests passed along with make balance-sim.

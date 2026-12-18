@@ -85,7 +85,7 @@ func TestTacticsWarningCorridor(t *testing.T) {
 			f.mesh = makeMesh(room, walls)
 			at := point{X: -2.4}
 			for range 38 {
-				next := f.evade(at, at.toward(end, .25), end, .25, f.moveSpeed(healer))
+				next := f.evade(healer, at, at.toward(end, .25), end, .25)
 				if at.dist(next) > .250001 || !f.mesh.clear(at, next) || f.blastAt(next) != nil {
 					t.Fatal("unsafe step", at, next)
 				}

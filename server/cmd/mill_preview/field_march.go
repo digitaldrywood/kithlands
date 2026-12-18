@@ -162,7 +162,7 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 		next = f.followStep(at, goal, wing, step)
 	}
 	if dodge {
-		return f.evade(at, next, goal, step, f.moveSpeed(i))
+		return f.evade(i, at, next, goal, step)
 	}
 	return next
 }
@@ -199,7 +199,7 @@ func (f *fieldSession) blastAt(p point) *foeState {
 
 // Sample landing points on the earliest blast rim. Stay on the mesh and
 // within the normal walking budget. Pass around a warning only for a safe goal.
-func (f *fieldSession) evade(at, next, goal point, step, speed float64) point {
+func (f *fieldSession) evade(member int, at, next, goal point, step float64) point {
 	e := f.blastAt(at)
 	if e == nil {
 		if block := f.blastAt(next); block != nil {
@@ -207,15 +207,22 @@ func (f *fieldSession) evade(at, next, goal point, step, speed float64) point {
 		}
 		return next
 	}
+	speed := f.moveSpeed(member)
+	backline := f.attackReach(member) > 3
+	var threats []point
 	warnings := make([]*foeState, 1, 4)
 	warnings[0] = e
 	for i := range f.Foes {
-		if other := &f.Foes[i]; other != e && liveBlast(other) {
+		other := &f.Foes[i]
+		if backline && other.Chasing && !other.Returning && other.HP > 0 && f.basicSpec(other.fieldEnemy).Reach == 0 {
+			threats = append(threats, other.point)
+		}
+		if other != e && liveBlast(other) {
 			warnings = append(warnings, other)
 		}
 	}
 	limit := max(formationTether, at.dist(f.anchor()))
-	best, cost, hits, outside := at, math.Inf(1), math.MaxInt, 0
+	best, cost, hits, outside, exposed := at, math.Inf(1), math.MaxInt, 0, 0
 	for _, warning := range warnings {
 		center := point{warning.AOEX, warning.AOEZ}
 		if at.dist(center) > warning.Radius || !f.mesh.clear(center, at) {
@@ -226,7 +233,7 @@ func (f *fieldSession) evade(at, next, goal point, step, speed float64) point {
 			end := center.add(point{c, s}.mul(warning.Radius + .22))
 			lead := end.dist(f.anchor())
 			score := at.dist(end) + .12*next.dist(end) + .06*lead
-			if hits == 0 && outside == 0 && (lead > limit || score >= cost) {
+			if hits == 0 && outside == 0 && (lead > limit || exposed == 0 && score >= cost) {
 				continue
 			}
 			risk := f.escapeRisk(at, end, speed, warnings)
@@ -234,16 +241,26 @@ func (f *fieldSession) evade(at, next, goal point, step, speed float64) point {
 			if lead > limit {
 				beyond = 1
 			}
-			if risk < 0 || cmp.Or(cmp.Compare(risk, hits), cmp.Compare(beyond, outside), cmp.Compare(score, cost)) >= 0 || !f.mesh.clear(at, end) {
+			danger := f.crossesMelee(at, end, threats)
+			if risk < 0 || cmp.Or(cmp.Compare(risk, hits), cmp.Compare(beyond, outside), cmp.Compare(danger, exposed), cmp.Compare(score, cost)) >= 0 || !f.mesh.clear(at, end) {
 				continue
 			}
-			best, cost, hits, outside = end, score, risk, beyond
+			best, cost, hits, outside, exposed = end, score, risk, beyond, danger
 		}
-		if hits == 0 && outside == 0 {
+		if hits == 0 && outside == 0 && exposed == 0 {
 			break
 		}
 	}
 	return at.toward(best, step)
+}
+
+func (f *fieldSession) crossesMelee(at, end point, threats []point) int {
+	for _, threat := range threats {
+		if guideClearance(at, end, threat) < min(meleeBuffer, at.dist(threat)) && f.mesh.clear(at, threat) {
+			return 1
+		}
+	}
+	return 0
 }
 
 func (f *fieldSession) escapeRisk(at, end point, speed float64, warnings []*foeState) int {
