@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Explain the council deadline](EXPEDITION_PROGRESS.md#december-17--council-deadlines) and preview rewards and rescue allies before committing. Warn before skipping the pledge.
 - [x] [Start or resume a nearby trial from the tracker](EXPEDITION_PROGRESS.md#december-17--returning-to-a-trial) and retain move count and guide status.
 - [x] [Identify the selected story enemy and contract wave](EXPEDITION_PROGRESS.md#december-17--the-first-fight) and verify the next objective after melee and ranged victories.
 - [x] [Guide new players to the actual speaker or clue](EXPEDITION_PROGRESS.md#december-17--finding-the-first-clue) and wait for interaction range before suggesting F or touch.

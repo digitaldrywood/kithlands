@@ -258,7 +258,7 @@ func (f *fieldSession) appendPledgeNotes(notes []storyNote, d storyDef) []storyN
 
 func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 	c := d.Chronicle
-	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Reward: "Rare material + local quest"}
+	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Response: fmt.Sprintf("Pledge before completing “%s”.", d.Steps[fieldwork][1])}
 	for i, choice := range c.Choices {
 		id := "pledge:" + d.ID + ":" + strconv.Itoa(i)
 		if f.Marks[id] > 0 {
@@ -269,9 +269,10 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 			return card
 		}
 		route := c.Vows[i]
+		crew := f.court.Dock.Allies[d.ID][i]
 		card.Replies = append(card.Replies, answer{
 			ID: id, Label: choice[0] + "  ·  " + f.material(choice[2]).Name,
-			Preview: route.Title + "  ·  " + route.Stops[0].Action,
+			Preview: fmt.Sprintf("%s  ·  %s\nUp to %s ×2  ·  %s practice\nRescue allies  ·  %s (%s)", route.Title, route.Stops[0].Action, f.material(route.Gift).Name, route.Trade, crew[1], crew[0]),
 		})
 	}
 	return card

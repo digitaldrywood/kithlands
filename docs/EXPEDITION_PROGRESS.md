@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Council deadlines
+
+[Alden’s council](proofs/expedition-promises-X9Grx9Nm/millpledge1.webp) and [Rook’s council](proofs/expedition-promises-X9Grx9Nm/coalpledge3.webp) show the immediate material, follow-up task, possible payout, profession practice and future rescue allies before confirmation. Both choices paid once in separate browser runs with [Alden](proofs/expedition-promises-X9Grx9Nm/millpledge4.webp) and [Rook](proofs/expedition-promises-X9Grx9Nm/coalpledge4.webp). Leaving without a pledge keeps the decision open until fieldwork ends. The [journal](proofs/expedition-promises-X9Grx9Nm/deadline2.webp) names the speaker and the [interaction prompt](proofs/expedition-promises-X9Grx9Nm/deadline1.webp) warns that finishing skips the pledge.
+
+Headless browser checks used isolated saves. TestChronicleChoices checked both previews for all nine origins, dismissal, confirmation, removal of the warning and reload. The targeted chronicle, pledge and trial tests, data validation and balance simulation passed.
+
 ## December 17 · Returning to a trial
 
 The tracker offers [Start trial](proofs/expedition-resume-RKZt3bIR/mill1.webp) within reach. Escape leaves the [next move on the tracker](proofs/expedition-resume-RKZt3bIR/mill3.webp) and records it in the journal. Guided trials retain their mastery warning. Click again to [reopen the board](proofs/expedition-resume-RKZt3bIR/mill4.webp). After the last move Alden [earned three mastery and learned where the water went](proofs/expedition-resume-RKZt3bIR/mill5.webp). Kest’s [paused trail](proofs/expedition-resume-RKZt3bIR/nest3.webp) also [resumed at move two](proofs/expedition-resume-RKZt3bIR/nest4.webp).

@@ -79,9 +79,13 @@ func (f *fieldSession) checkTrials(s *expedition) error {
 	return nil
 }
 
-func (f *fieldSession) trialPrompt(prompt *fieldOption) {
+func (f *fieldSession) storyPrompt(prompt *fieldOption) {
 	d := f.story(f.soloID())
 	if d.ID == "" || prompt.ID != d.stepID(f.Chapters[d.ID]) {
+		return
+	}
+	if _, _, kind := f.openDecision(d); kind == "pledge" {
+		prompt.Preview = "Finishing skips the pledge"
 		return
 	}
 	q, ok := d.currentTrial(&f.expedition)

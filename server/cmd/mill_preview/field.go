@@ -833,7 +833,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				trade := f.missingGatherTrade(site.ID)
 				prompt := fieldOption{ID: site.ID, Label: action.Label, MissingTrade: trade, Helper: f.tradeHelper(trade, nil)}
 				if site.Kind == "story" && !frame.Combat {
-					f.trialPrompt(&prompt)
+					f.storyPrompt(&prompt)
 				}
 				frame.Nearby = append(frame.Nearby, prompt)
 			}

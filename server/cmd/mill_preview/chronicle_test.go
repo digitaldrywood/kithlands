@@ -63,7 +63,8 @@ func TestChronicleChoices(t *testing.T) {
 				t.Fatal("no choice", c, frame.Story)
 			}
 			for i, route := range d.Chronicle.Vows {
-				if c.Replies[i].Preview != route.Title+"  ·  "+route.Stops[0].Action {
+				preview := c.Replies[i].Preview
+				if !strings.HasPrefix(preview, route.Title+"  ·  "+route.Stops[0].Action) || !strings.Contains(preview, f.material(route.Gift).Name+" ×2") || !strings.Contains(preview, route.Trade+" practice") || !strings.Contains(preview, f.court.Dock.Allies[d.ID][i][1]) {
 					t.Fatal("preview does not match chosen route", i)
 				}
 			}
@@ -73,6 +74,11 @@ func TestChronicleChoices(t *testing.T) {
 				t.Fatal("closed pledge still active")
 			}
 			pending := f.frame(false).Story
+			prompt := fieldOption{ID: d.stepID(fieldwork)}
+			f.storyPrompt(&prompt)
+			if !strings.Contains(c.Response, d.Steps[fieldwork][1]) || !strings.Contains(pending.Description, "Return to "+c.Name) || !strings.Contains(prompt.Preview, "skips the pledge") {
+				t.Fatal("pledge deadline missing", c.Response, pending.Description, prompt.Preview)
+			}
 			if pending.ChoiceSite != d.stepID(councilVisit) || pending.ChoiceName != d.Chronicle.Speaker || pending.Action != "use:"+d.stepID(fieldwork) {
 				t.Fatal("review link replaced the fieldwork objective", pending)
 			}
@@ -80,6 +86,11 @@ func TestChronicleChoices(t *testing.T) {
 			first, second := d.Chronicle.Choices[0][2], d.Chronicle.Choices[1][2]
 			pulse(f, fieldCommand{Action: "reply:pledge:unknown:1"})
 			pulse(f, fieldCommand{Action: "reply:" + c.Replies[1].ID})
+			prompt.Preview = ""
+			f.storyPrompt(&prompt)
+			if prompt.Preview != "" || strings.Contains(f.frame(false).Story.Description, "Optional pledge") {
+				t.Fatal("stale pledge warning")
+			}
 			pulse(f, fieldCommand{Action: "reply:" + c.Replies[0].ID})
 			if f.questHosts()[d.stepID(councilVisit)] != "" || f.count(second) != 1 || f.count(first) != 0 || !f.conversation().Solved {
 				t.Fatal("choice missing or duplicated")

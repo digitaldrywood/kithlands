@@ -107,6 +107,9 @@ func (v *vowRoute) setback(mark int) storyNote {
 func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	v := f.vow(d)
 	if v == nil {
+		if _, speaker, kind := f.openDecision(d); kind == "pledge" {
+			c.Description += "\nOptional pledge · Return to " + speaker + " before finishing this task."
+		}
 		return
 	}
 	if f.Marks["kept:"+d.ID] > 0 {
