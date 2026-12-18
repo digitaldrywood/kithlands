@@ -896,6 +896,10 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			if q.Keepsake != nil && row.Prize != nil {
 				row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
 				row.Prize.Affixes = q.Keepsake.Affixes
+				row.Prize.Comparisons = make(map[string]string, len(q.Keepsake.Affixes))
+				for _, choice := range f.keepsakeChoices(q) {
+					row.Prize.Comparisons[choice.ID] = choice.Comparison
+				}
 			}
 		}
 		dest := f.place(q.To)

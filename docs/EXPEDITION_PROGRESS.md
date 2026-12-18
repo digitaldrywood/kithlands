@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Comparing keepsakes
+
+Each companion finale shows both possible stat changes in the [journal](proofs/expedition-keepsakes-yGFJLHxT/journal.webp) before the player talks to the quest giver. Comparisons use the recipient’s equipped gear, including set changes. In headless Chrome at 1087×843, [Tess’s turn-in](proofs/expedition-keepsakes-yGFJLHxT/offer.webp) showed the same two options. Selecting Minnow and confirming produced [the token and the well ending](proofs/expedition-keepsakes-yGFJLHxT/receipt.webp).
+
+The headless field_journal_test.gd and targeted Go reward, keepsake and memory branch tests passed. TestKeepsakeJournalComparison checks a different leader, an identical equipped charm, removing that charm and preserving the gear serial. Random rewards keep their existing preview.
+
 ## December 17 · A clue that carries through
 
 The opening investigation now supplies the clue for the next chapter and a detail in the ending for each of the nine companions. In Wire in the reeds, Tess follows a [stain to a pipe](proofs/expedition-threads-CixB12QP/well.webp) or matches [wire from a trout to a net](proofs/expedition-threads-CixB12QP/net.webp). The two leads converge on the same Copper Thieves. At supper, Alden sees either a clean sprig of sage or fry swimming through the sluice. Existing completion marks determine the branch. Objectives, rewards and save format are unchanged.

@@ -206,16 +206,17 @@ func (f *fieldSession) errandChoices(d storyDef) []errandChoice {
 }
 
 type journalPrize struct {
-	Affixes   []string `json:"affixes,omitempty"`
-	Name      string   `json:"name"`
-	Wearer    string   `json:"wearer"`
-	Minimum   int      `json:"minimum"`
-	Rarity    string   `json:"rarity"`
-	Icon      string   `json:"icon"`
-	Slot      string   `json:"slot"`
-	ArmorType string   `json:"armor_type,omitempty"`
-	Form      string   `json:"form,omitempty"`
-	Role      string   `json:"role"`
+	Comparisons map[string]string `json:"comparisons,omitempty"`
+	Affixes     []string          `json:"affixes,omitempty"`
+	Name        string            `json:"name"`
+	Wearer      string            `json:"wearer"`
+	Minimum     int               `json:"minimum"`
+	Rarity      string            `json:"rarity"`
+	Icon        string            `json:"icon"`
+	Slot        string            `json:"slot"`
+	ArmorType   string            `json:"armor_type,omitempty"`
+	Form        string            `json:"form,omitempty"`
+	Role        string            `json:"role"`
 }
 
 func (f *fieldSession) previewTurnIn(details *errandDetails, base fieldItem, id string, quality int) {

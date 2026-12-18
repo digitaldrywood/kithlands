@@ -1258,6 +1258,11 @@ func _quest_prize(piece: Dictionary) -> String:
 	var color: String = RARITY.get(piece.rarity, "eee5d0")
 	var material := "  ·  " + str(piece.armor_type) if piece.get("armor_type") else ""
 	var affix := "Choose " + " or ".join(piece.affixes) if piece.get("affixes") else "Random affix"
+	if piece.get("comparisons") and piece.get("affixes"):
+		affix = "Choose one\nCompared with current gear"
+		for option in piece.affixes:
+			var change := str(piece.comparisons.get(option, "")).replace("[", "[lb]")
+			affix += "\n[color=#f3ce87]%s[/color]   %s" % [option, change]
 	return (
 		"[img=30x30]%s[/img]  [color=#%s]%s[/color]%s\n"
 		+ "[color=#a8cbe1]%s   ·   Requires level %d   ·   %s[/color]"

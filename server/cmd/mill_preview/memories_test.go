@@ -232,6 +232,16 @@ func TestMemoryBranches(t *testing.T) {
 					if q.Keepsake != nil && (row.Prize == nil || !slices.Equal(row.Prize.Affixes, q.Keepsake.Affixes)) {
 						t.Fatal("missing journal affix choices", id)
 					}
+					if q.Keepsake != nil {
+						if len(offer.Errand.Choices) != 2 || len(row.Prize.Comparisons) != 2 {
+							t.Fatal("missing keepsake comparisons", id)
+						}
+						for _, choice := range offer.Errand.Choices {
+							if choice.Comparison == "" || row.Prize.Comparisons[choice.ID] != choice.Comparison {
+								t.Fatal("journal and offer disagree on charm upgrade", id, choice)
+							}
+						}
+					}
 					if row.Previous != previous {
 						t.Fatal("wrong personal story link", row.ID, row.Previous, previous)
 					}
@@ -278,6 +288,43 @@ func TestMemoryBranches(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestKeepsakeJournalComparison(t *testing.T) {
+	f := fresh(t)
+	f.unlock("mira")
+	f.Leader = 1
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	f.questItem("done:bond_alden_2", 1)
+	book := f.openBook()
+	q := book[len(book)-1]
+	if q.ID != "bond_alden_3" || f.Lineup[f.Leader] == q.Companion {
+		t.Fatal("expected a companion finale")
+	}
+	affix := q.Keepsake.Affixes[0]
+	charm := f.keepsakeGear(q, affix)
+	charm.OwnerID = q.Companion
+	f.Equipment = append(f.Equipment, charm)
+	serial := f.Serial
+	preview := func() string {
+		t.Helper()
+		var frame fieldFrame
+		f.questRows(&frame)
+		for _, row := range frame.Quests {
+			if row.ID == q.ID && row.Prize != nil && row.Prize.Wearer == f.hero(q.Companion).Name {
+				return row.Prize.Comparisons[affix]
+			}
+		}
+		t.Fatal("missing companion prize")
+		return ""
+	}
+	if change := preview(); change != "No stat change" {
+		t.Fatal("identical charm compared against wrong wearer", change)
+	}
+	f.Equipment = f.Equipment[:len(f.Equipment)-1]
+	if change := preview(); change == "" || change == "No stat change" || serial != f.Serial {
+		t.Fatal("stale comparison or consumed a gear roll", change)
 	}
 }
 
