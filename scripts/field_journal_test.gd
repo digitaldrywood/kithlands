@@ -268,6 +268,13 @@ func _initialize() -> void:
 	Journal.describe(trip, pending[0], PackedStringArray())
 	assert(trip.action == "view_home:alden" and Journal.caption(pending[0]) == "Quay")
 	assert(Journal.heading(trip, pending[0], "").begins_with("Return to turn in"))
+	var rare := errand.duplicate()
+	rare.merge({"id": "rare_alden", "hunt": true, "reward": "Membrane", "ready": false}, true)
+	pending = Journal.with_pending_errands(original, [{"id": "alden", "pending_errand": errand, "hunt": {"pending": rare}}])
+	assert(pending.size() == 2 and pending[1].id == rare.id)
+	trip.state.can_swap = true
+	Journal.describe(trip, pending[1], PackedStringArray())
+	assert(trip.alternate == "story:visit:alden:rare_alden")
 	var bond := {"id": "bond_alden_2", "away": true, "companion": "alden", "label": "Alden", "done": false, "progress": "1 / 3", "objective": "Gather sage", "description": "A bitter smell."}
 	var next_bond := {"id": "bond_alden_3", "companion": "alden", "done": false}
 	var chapters := [{"companion": "alden", "done": true}, {"companion": "rook", "done": false}, next_bond]

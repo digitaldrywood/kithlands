@@ -73,12 +73,13 @@ func (f *fieldSession) visitingHunt() string {
 }
 
 type huntPreview struct {
-	Unclaimed bool   `json:"unclaimed,omitempty"`
-	Name      string `json:"name"`
-	Level     int    `json:"level"`
-	Trophy    string `json:"trophy"`
-	Lead      string `json:"lead"`
-	Active    bool   `json:"active,omitempty"`
+	Pending   *journalEntry `json:"pending,omitempty"`
+	Unclaimed bool          `json:"unclaimed,omitempty"`
+	Name      string        `json:"name"`
+	Level     int           `json:"level"`
+	Trophy    string        `json:"trophy"`
+	Lead      string        `json:"lead"`
+	Active    bool          `json:"active,omitempty"`
 }
 
 func (f *fieldSession) huntPreview(id string) *huntPreview {
@@ -92,6 +93,12 @@ func (f *fieldSession) huntPreview(id string) *huntPreview {
 	} else {
 		r := f.rareCall(f.story(id))
 		v.Lead = r.StationName + " · " + r.Ingredients
+	}
+	if f.Visiting != id && (v.Active || v.Unclaimed) {
+		row := f.huntEntry(&h.huntTarget, f.hero(id).Homeland, "")
+		row.NextSite = ""
+		row.TrophySite = nil
+		v.Pending = &row
 	}
 	return v
 }

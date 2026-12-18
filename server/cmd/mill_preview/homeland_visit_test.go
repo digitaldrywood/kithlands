@@ -121,6 +121,17 @@ func TestHomelandVisit(t *testing.T) {
 			if i < 0 || back.Quests[i].Offer || back.Quests[i].Done || !back.Quests[i].Local {
 				t.Fatal("lost accepted local quest on return", key)
 			}
+			if !resumed.returnFromVisit() {
+				t.Fatal(resumed.Progress.Message)
+			}
+			delete(resumed.Marks, "track:"+key)
+			travel := "story:visit:" + d.ID + ":"
+			if wrong := pulse(resumed, fieldCommand{Action: travel + detourID("unknown")}); wrong.Visiting != "" || wrong.Pinned != home {
+				t.Fatal("invalid objective moved the company")
+			}
+			if selected := pulse(resumed, fieldCommand{Action: travel + key}); selected.Visiting != d.ID || selected.Pinned != key || resumed.Pinned != home {
+				t.Fatal("travel did not track the requested errand", selected.Message)
+			}
 		})
 	}
 }

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Returning for a trophy
+
+Paid hunts and uncollected trophies appear in [Journal → Active](proofs/expedition-quarry-glrEFgNv/step1.webp) outside their homeland. At camp or an inn, Travel & track returns the party to the gate and pins the selected hunt or errand. View homeland still opens the roster. [The arrival](proofs/expedition-quarry-glrEFgNv/step2.webp) identifies the missing trophy. [The map](proofs/expedition-quarry-glrEFgNv/step3.webp) gives a bearing without revealing unexplored ground.
+
+TestHomelandQuarries checked all nine paid and defeated hunts, the original drop position, no repeat charge, manual pickup and rejection of stale requests. TestHomelandVisit checked selected errands and invalid destinations. The browser run loaded a disposable save after Miller’s Ghost fell. The only command was the requested trip. Godot journal checks passed headlessly.
+
 ## December 17 · Returning to unfinished errands
 
 Accepted errands in unlocked homelands stay in [Journal → Active](proofs/expedition-errands-0joLaCkC/step1.webp) after departure. View homeland opens the [corresponding roster entry](proofs/expedition-errands-0joLaCkC/step2.webp). Choose Visit homeland at camp or an inn to travel. The [arrival screen](proofs/expedition-errands-0joLaCkC/step3.webp) recalls the pinned errand and its next objective. The Vale pin stays saved.

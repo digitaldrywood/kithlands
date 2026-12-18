@@ -46,6 +46,30 @@ func (f *fieldSession) validateVisit(s *expedition) error {
 	return nil
 }
 
+func (f *fieldSession) travelToObjective(home, target string) bool {
+	h := f.economy.Hunts.Homelands[home]
+	if h == nil {
+		return false
+	}
+	switch target {
+	case h.ID:
+		if f.Hunting[target] == 0 && f.trophyPile(&h.huntTarget) == nil {
+			return false
+		}
+	case detourID(home):
+		if f.Marks[target] == 0 || f.done(target) {
+			return false
+		}
+	default:
+		return false
+	}
+	if !f.travelHome(home) {
+		return false
+	}
+	f.journalAction("pin:" + target)
+	return true
+}
+
 func (f *fieldSession) travelHome(id string) bool {
 	d := f.story(id)
 	if d.ID == "" || !f.visitReady(id) {
@@ -117,6 +141,13 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 		hunt := &f.economy.Hunts.Homelands[d.ID].huntTarget
 		row := f.huntEntry(hunt, frame.Story.Name, d.stepID(councilVisit))
 		frame.Quests = append([]journalEntry{row}, frame.Quests...)
+		if row.TrophySite != nil && f.journalView().Pinned == hunt.ID {
+			frame.Story.Level = row.Level
+			frame.Story.Description = row.Description
+			frame.Story.Objective = row.Objective
+			frame.Story.Action = ""
+			frame.Story.Label = ""
+		}
 	}
 	if !frame.Combat {
 		frame.Objective = frame.Story.Objective

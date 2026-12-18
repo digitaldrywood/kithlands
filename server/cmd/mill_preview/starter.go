@@ -376,6 +376,9 @@ func (f *fieldSession) storyAction(action string) bool {
 		return f.projectAction(task)
 	}
 	if next, ok := strings.CutPrefix(id, "visit:"); ok {
+		if home, target, track := strings.Cut(next, ":"); track {
+			return f.travelToObjective(home, target)
+		}
 		return f.travelHome(next)
 	}
 	if id == "leave" && f.Visiting != "" {

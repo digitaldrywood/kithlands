@@ -185,10 +185,12 @@ static func notes(actions := "") -> Array:
 static func with_pending_errands(quests: Array, roster: Array) -> Array:
 	var rows := quests.duplicate()
 	for hero in roster:
-		if hero.get("pending_errand"):
-			var entry: Dictionary = hero.pending_errand.duplicate()
-			entry.return_home = hero.id
-			rows.append(entry)
+		var hunt: Dictionary = hero.get("hunt", {})
+		for pending in [hero.get("pending_errand"), hunt.get("pending")]:
+			if pending:
+				var entry: Dictionary = pending.duplicate()
+				entry.return_home = hero.id
+				rows.append(entry)
 	return rows
 
 
@@ -290,9 +292,14 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("return_home"):
 		var next := "Talk to " + str(e.turn_in) if e.get("turn_in") else str(e.objective)
 		lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [e.region, next])
-		lines.append("At camp or an inn, choose Visit homeland to continue with your party.")
+		if e.get("hunt"):
+			lines.append("Trophy   ·   " + e.reward)
+		if not book.state.get("can_swap"):
+			lines.append("Gather at camp or an inn to travel with your party.")
 		lines.append(e.description)
 		book._action("view_home:" + e.return_home, "View homeland")
+		if book.state.get("can_swap"):
+			book._alternate("story:visit:%s:%s" % [e.return_home, e.id], "Travel & track")
 		return
 	if paused_bond(e):
 		lines.append("[color=#f3ce87]Paused   ·   %s[/color]" % e.progress)

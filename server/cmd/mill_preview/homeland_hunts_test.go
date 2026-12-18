@@ -110,6 +110,28 @@ func TestHomelandQuarries(t *testing.T) {
 				t.Fatal("missing clue or premature summon", v.Message)
 			}
 			ash, bait := f.economy.Hunts.Ash.ID, d.Technique.Output
+			resume := fieldCommand{Action: visit.Action + ":" + h.ID}
+			resumeFromCamp := func(unclaimed bool) fieldFrame {
+				t.Helper()
+				if !f.returnFromVisit() {
+					t.Fatal("could not return to camp", f.Progress.Message)
+				}
+				delete(f.Marks, "track:"+h.ID)
+				preview := f.huntPreview(d.ID)
+				q := preview.Pending
+				if preview.Unclaimed != unclaimed || preview.Active == unclaimed || q == nil || q.ID != h.ID || q.Action != "" || q.NextSite != "" || q.TrophySite != nil {
+					t.Fatalf("invalid camp hunt preview: %+v, entry %+v", preview, q)
+				}
+				stock, lure, trophies, gold := f.count(ash), f.count(bait), f.count(h.Claim), f.Gold
+				back := pulse(f, resume)
+				if back.Visiting != d.ID || back.Pinned != h.ID || f.Pinned != "letter" || seen(back) == unclaimed {
+					t.Fatal("failed to resume hunt", back.Visiting, back.Pinned, back.Message)
+				}
+				if f.count(ash) != stock || f.count(bait) != lure || f.count(h.Claim) != trophies || f.Gold != gold {
+					t.Fatal("resuming spent supplies or collected loot")
+				}
+				return back
+			}
 			f.setCount(ash, 2)
 			f.setCount(bait, 2)
 			pulse(f, call)
@@ -160,6 +182,7 @@ func TestHomelandQuarries(t *testing.T) {
 			if !seen(v) || level == 0 || f.Hunting[h.ID] != level || f.count(ash) != 1 {
 				t.Fatal("lost paid call")
 			}
+			v = resumeFromCamp(false)
 			e := f.foe(h.ID)
 			if v.Story.Level != e.Level {
 				t.Fatalf("reloaded hunt story level %d, enemy level %d", v.Story.Level, e.Level)
@@ -210,6 +233,9 @@ func TestHomelandQuarries(t *testing.T) {
 			if v.Pinned != h.ID || row.TrophySite == nil || row.TrophySite.point != pile.point || seen(v) {
 				t.Fatal("lost trophy after leaving the homeland", row)
 			}
+			if resumed := huntRow(resumeFromCamp(true), true); resumed.NextSite != pile.ID || resumed.TrophySite == nil || resumed.TrophySite.point != pile.point {
+				t.Fatal("explicit return lost the trophy route", resumed)
+			}
 			f.warp(f.place("bench_" + d.ID).point)
 			stock, lure := f.count(ash), f.count(bait)
 			blocked := card(pulse(f, call))
@@ -238,6 +264,13 @@ func TestHomelandQuarries(t *testing.T) {
 			huntRow(f.frame(false), false)
 			if got := f.frame(false).Story.Level; got != visitLevel {
 				t.Fatalf("visit level after hunt %d, want %d", got, visitLevel)
+			}
+			if !f.returnFromVisit() || f.huntPreview(d.ID).Pending != nil {
+				t.Fatal("collected trophy still offered at camp")
+			}
+			camp := f.anchor()
+			if stale := pulse(f, resume); stale.Visiting != "" || stale.Pinned != "letter" || f.anchor() != camp || f.Hunting[h.ID] != 0 || f.count(h.Claim) != before+1 {
+				t.Fatal("stale hunt request changed camp state", stale.Message)
 			}
 		})
 	}
