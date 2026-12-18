@@ -2,8 +2,8 @@
   {"id":"alden","name":"The cracked sluice","description":"A split timber has drawn a colony to the mill. Hold the wheel while the millers brace it.","relic":"bracken",
    "thanks":"That pin of yours held when we raised the sluice. I’ve got flour on my ferry again.",
    "followups":[
-     {"description":"The pin held. Now bats have nested in the second gate, and the night ferry is riding low with grain.","thanks":"The ferry cleared both gates with a hand’s width to spare. The night crew’s already kneading dough."},
-     {"description":"High water brings bats down from the rafters. Help the night crew change the pin before the tide turns.","thanks":"Hear those two bells? One for each gate. I can steer this stretch in the dark again."}],
+     {"description":"The pin held. Now bats have nested in the second gate, and the night ferry is riding low with grain.","thanks":"The ferry cleared both gates with a hand’s width to spare. The night crew’s already kneading dough.","reinforcements":[[{"x":-2.5,"z":-1.6},{"x":-2.5,"z":1.6}]]},
+     {"description":"High water brings bats down from the rafters. Help the night crew change the pin before the tide turns.","thanks":"Hear those two bells? One for each gate. I can steer this stretch in the dark again.","reinforcements":[[{"x":-3,"z":0},{"x":3,"z":0}]]}],
    "guardian":{"warning":"The Duchess marks the farthest hero. Leave the circle or guard to avoid slower attacks.","effect":{"farthest":true,"delay":0.55,"mana":0,"leech":0},
      "phases":[
        {"name":"Roostfall","threshold":100,"radius":2.2,"windup":2.09,"interval":2.04,"frequency":3,"power":0},
@@ -18,8 +18,8 @@
   {"id":"rook","name":"A fire without light","description":"Kiln newts have taken the orchard’s last embers. Follow their tracks through the cold ash.","relic":"starfall",
    "thanks":"The coals you saved are hot enough to bake apples. We’ll bury the first one under the new hearth.",
    "followups":[
-     {"description":"A shoot came up where we buried that apple. The newts have followed its warmth to the coal cart.","thanks":"That little tree made it through the frost. I’ve put a kettle on the hearth beside it."},
-     {"description":"The orchard needs a slow fire on frost nights. Get the coal back before the newts strip the hearth.","thanks":"The fruit is cold to the touch, but there’s no ice under the skin. Try one."}],
+     {"description":"A shoot came up where we buried that apple. The newts have followed its warmth to the coal cart.","thanks":"That little tree made it through the frost. I’ve put a kettle on the hearth beside it.","reinforcements":[[{"x":-2.4,"z":1.6}],[{"x":2.5,"z":1.8}]]},
+     {"description":"The orchard needs a slow fire on frost nights. Get the coal back before the newts strip the hearth.","thanks":"The fruit is cold to the touch, but there’s no ice under the skin. Try one.","reinforcements":[[{"x":0,"z":3.4}],[{"x":-3.4,"z":-1}]]}],
    "guardian":{"warning":"The Collector marks whoever has aggro. Leave the circle or guard to keep your mana.","effect":{"farthest":false,"delay":0,"mana":15,"leech":0},
      "phases":[
        {"name":"Ash rake","threshold":100,"radius":2.6,"windup":2.21,"interval":2.16,"frequency":3,"power":0},
@@ -34,8 +34,8 @@
   {"id":"mira","name":"The bitter spring","description":"A blue film has spread across the pools. Carry clean water back before the roots wither.","relic":"lantern",
    "thanks":"Hear that low note under my voice? The spring you cleared is singing all the way down to the roots.",
    "followups":[
-     {"description":"The spring still sings. The upper pool has gone quiet, and a blue stain is creeping down the channel.","thanks":"Two notes now. Cup your hands under the stream and you can feel them beating against each other."},
-     {"description":"Blue film gathers where the two streams meet. Clear the pools before we open the root channels.","thanks":"I opened the channels one at a time. Every root took a drink."}],
+     {"description":"The spring still sings. The upper pool has gone quiet, and a blue stain is creeping down the channel.","thanks":"Two notes now. Cup your hands under the stream and you can feel them beating against each other.","reinforcements":[[{"x":-1.7,"z":2.5},{"x":1.7,"z":2.5}]]},
+     {"description":"Blue film gathers where the two streams meet. Clear the pools before we open the root channels.","thanks":"I opened the channels one at a time. Every root took a drink.","reinforcements":[[{"x":0,"z":3.4},{"x":0,"z":-3.4}]]}],
    "guardian":{"warning":"The Bloom Eater marks whoever has aggro. Leave the roots or guard to keep it from healing.","effect":{"farthest":false,"delay":0,"mana":0,"leech":2},
      "phases":[
        {"name":"Root hunger","threshold":100,"radius":2.0,"windup":2.02,"interval":1.97,"frequency":3,"power":0},
@@ -50,8 +50,8 @@
   {"id":"brin","name":"Fault beneath the pass","description":"Cries echo through the quarry wall. Secure both exits and pull the trapped miners to safety.","relic":"stonecut",
    "thanks":"I cut a notch for every miner who went down. Every last one rode your cage back up. Pull up a chair.",
    "followups":[
-     {"description":"One of the miners you brought up heard tapping in the old cut. The search crew missed the last cage.","thanks":"The tapping was a miner with a bent pick. She rode up with the crew and asked for a bigger one."},
-     {"description":"Loose rock has cut off the lower shift. Get the cage moving while we count heads at the top.","thanks":"I’ve matched every lamp to a name. You can tell the families to come down from the ridge."}],
+     {"description":"One of the miners you brought up heard tapping in the old cut. The search crew missed the last cage.","thanks":"The tapping was a miner with a bent pick. She rode up with the crew and asked for a bigger one.","reinforcements":[[{"x":-2.6,"z":0}],[{"x":0,"z":-2.8}]]},
+     {"description":"Loose rock has cut off the lower shift. Get the cage moving while we count heads at the top.","thanks":"I’ve matched every lamp to a name. You can tell the families to come down from the ridge.","reinforcements":[[{"x":-2.6,"z":-2.2}],[{"x":2.6,"z":2.2}]]}],
    "guardian":{"warning":"The Foreman marks whoever has aggro. Interrupt Cave-in or leave the circle to avoid slower attacks.","effect":{"farthest":false,"delay":0.82,"mana":0,"leech":0},
      "phases":[
        {"name":"Shift bell","threshold":100,"radius":2.85,"windup":2.29,"interval":2.24,"frequency":3,"power":0},
@@ -66,8 +66,8 @@
   {"id":"kest","name":"The missing nest","description":"The new fledglings are gone. Rescue them from the pack stalking the high pines.","relic":"night",
    "thanks":"The smallest chick you brought back just tore a hole in my glove. Fine strong beak on that one.",
    "followups":[
-     {"description":"Remember the chick that tore my glove? It led us to a second nest. The pack got there first.","thanks":"I patched my glove. The little brute pulled out every stitch to line the nest for the others."},
-     {"description":"The pack knows when the high nests hatch. Get the chicks down to the keeper before dusk.","thanks":"All tucked under one wing. If you listen closely you can hear the little ones snoring."}],
+     {"description":"Remember the chick that tore my glove? It led us to a second nest. The pack got there first.","thanks":"I patched my glove. The little brute pulled out every stitch to line the nest for the others.","reinforcements":[[{"x":-2.6,"z":1.4},{"x":-1,"z":-2.5}]]},
+     {"description":"The pack knows when the high nests hatch. Get the chicks down to the keeper before dusk.","thanks":"All tucked under one wing. If you listen closely you can hear the little ones snoring.","reinforcements":[[{"x":-2.5,"z":2.5},{"x":2.5,"z":-2.5}]]}],
    "guardian":{"warning":"The Runner marks the farthest hero. Every unguarded hit in the circle heals it.","effect":{"farthest":true,"delay":0,"mana":0,"leech":1},
      "phases":[
        {"name":"Pale track","threshold":100,"radius":1.9,"windup":1.99,"interval":1.94,"frequency":3,"power":0},
@@ -82,8 +82,8 @@
   {"id":"fenn","name":"The antidote ledger","description":"Recover the lost formula before the fumes reach the village.","relic":"feather",
    "thanks":"Your last dose cleared the fumes. I’ve etched the formula into the glass this time. Let’s see a mantis steal that.",
    "followups":[
-     {"description":"The glass survived. The ledger page with the dose is gone, and the new batch is already smoking.","thanks":"One drop per vat. I’ve scratched that into the glass too, in letters I can read through the steam."},
-     {"description":"Another vat has split. Fetch the batch record so we can mix the right dose for what’s leaking.","thanks":"I can smell the onions in the kitchen again. That’s how I know the air is clear."}],
+     {"description":"The glass survived. The ledger page with the dose is gone, and the new batch is already smoking.","thanks":"One drop per vat. I’ve scratched that into the glass too, in letters I can read through the steam.","reinforcements":[[{"x":-2.5,"z":-1.5}]]},
+     {"description":"Another vat has split. Fetch the batch record so we can mix the right dose for what’s leaking.","thanks":"I can smell the onions in the kitchen again. That’s how I know the air is clear.","reinforcements":[[{"x":0,"z":3.6}]]}],
    "guardian":{"warning":"The Heart marks the farthest hero. Draw the tide away, then leave the circle to keep your mana.","effect":{"farthest":true,"delay":0,"mana":13,"leech":0},
      "phases":[
        {"name":"Solvent","threshold":100,"radius":2.1,"windup":2.05,"interval":2.0,"frequency":3,"power":0},
@@ -98,8 +98,8 @@
   {"id":"vara","name":"Bells in the mist","description":"A smuggler’s bell calls a new watch to the ruins. Strike before they close the pass.","relic":"shard",
    "thanks":"I checked the cargo you brought back. Even the customs seal was stolen. I’ll enjoy writing that report.",
    "followups":[
-     {"description":"Someone used the stolen seal before we got it back. Follow the courier and find out what slipped through.","thanks":"The cargo list says wool. I found six more seals sewn into the lining. Pass me a fresh sheet."},
-     {"description":"The smugglers change their cipher at every watch. Get tonight’s list before the bell rings.","thanks":"I matched the marks on the crates to the list. That’s enough to hold the whole shipment."}],
+     {"description":"Someone used the stolen seal before we got it back. Follow the courier and find out what slipped through.","thanks":"The cargo list says wool. I found six more seals sewn into the lining. Pass me a fresh sheet.","reinforcements":[[{"x":1.5,"z":-2.7},{"x":-2,"z":-2.5}]]},
+     {"description":"The smugglers change their cipher at every watch. Get tonight’s list before the bell rings.","thanks":"I matched the marks on the crates to the list. That’s enough to hold the whole shipment.","reinforcements":[[{"x":2.9,"z":1.9},{"x":-2.9,"z":-1.9}]]}],
    "guardian":{"warning":"The Mask marks the farthest hero. Leave the circle or guard to prevent mana loss and slower attacks.","effect":{"farthest":true,"delay":0.42,"mana":8,"leech":0},
      "phases":[
        {"name":"False step","threshold":100,"radius":2.45,"windup":2.17,"interval":2.12,"frequency":3,"power":0},
@@ -114,8 +114,8 @@
   {"id":"oren","name":"A moonless fen","description":"The reeds have fallen silent. Carry a lantern through the marsh and drive away the shadows.","relic":"linden",
    "thanks":"I steered home by your lantern. Halfway through the shallows I heard the reeds whistle again.",
    "followups":[
-     {"description":"The reeds are whistling a warning. Something has trapped the moonlight beyond the last channel marker.","thanks":"The light reached the far bank. A boat I’d given up for lost just answered with two flashes."},
-     {"description":"The swarm gathers around the channel lights at low tide. Carry a fresh lantern out to the crossing.","thanks":"Two flashes from the far bank, two from ours. The crossing is open."}],
+     {"description":"The reeds are whistling a warning. Something has trapped the moonlight beyond the last channel marker.","thanks":"The light reached the far bank. A boat I’d given up for lost just answered with two flashes.","reinforcements":[[{"x":-2.5,"z":0},{"x":0,"z":2.5}]]},
+     {"description":"The swarm gathers around the channel lights at low tide. Carry a fresh lantern out to the crossing.","thanks":"Two flashes from the far bank, two from ours. The crossing is open.","reinforcements":[[{"x":-2.3,"z":-2.3},{"x":2.3,"z":2.3}]]}],
    "guardian":{"warning":"The Hollow Moon marks whoever has aggro. Leave the roots or guard to stop it stealing life and mana.","effect":{"farthest":false,"delay":0,"mana":6,"leech":1},
      "phases":[
        {"name":"Pale sap","threshold":100,"radius":2.3,"windup":2.12,"interval":2.07,"frequency":3,"power":0},
@@ -130,8 +130,8 @@
   {"id":"sol","name":"The last vigil","description":"The monastery’s fire has dimmed. Find the pilgrims and escort them through the last watch.","relic":"sunrise",
    "thanks":"The last pilgrim is asleep by the fire you lit. I’ll keep the next watch. Rest your feet.",
    "followups":[
-     {"description":"The pilgrim who slept by our fire went back for the stragglers. Now the sentinel bars the steps.","thanks":"Our pilgrim is back with four more. He’s taken my watch and given me his blanket."},
-     {"description":"The watch fire burns low on long nights. Bring the late pilgrims through before the sentinel wakes.","thanks":"Every pair of boots is drying by the fire. I’ll wake their owners at first light."}],
+     {"description":"The pilgrim who slept by our fire went back for the stragglers. Now the sentinel bars the steps.","thanks":"Our pilgrim is back with four more. He’s taken my watch and given me his blanket.","reinforcements":[[{"x":-2.6,"z":-1.6},{"x":-2.6,"z":1.6}]]},
+     {"description":"The watch fire burns low on long nights. Bring the late pilgrims through before the sentinel wakes.","thanks":"Every pair of boots is drying by the fire. I’ll wake their owners at first light.","reinforcements":[[{"x":0,"z":-3.2},{"x":0,"z":3.2}]]}],
    "guardian":{"warning":"The Sentinel marks whoever has aggro. Unguarded hits slow attacks and heal it. Interrupt Sunless hour.","effect":{"farthest":false,"delay":0.36,"mana":0,"leech":1},
      "phases":[
        {"name":"Evening toll","threshold":100,"radius":2.75,"windup":2.26,"interval":2.21,"frequency":3,"power":0},

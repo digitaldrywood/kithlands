@@ -25,6 +25,7 @@ type contractGuardian struct {
 
 type contractVisit struct {
 	Description, Thanks string
+	Reinforcements      [][]point
 }
 
 func (d contractDef) visit(tier int) contractVisit {
@@ -122,6 +123,27 @@ func (f *fieldSession) initContracts(dir string) error {
 			}
 		}
 		for _, s := range d.Stages {
+			if s.Waves > 1 {
+				slots := 1
+				if s.Partner != "" {
+					slots++
+				}
+				for i, visit := range d.Followups {
+					if len(visit.Reinforcements) != s.Waves-1 {
+						return fmt.Errorf("wrong wave count for %s tier %d", d.ID, i+2)
+					}
+					for wave, offsets := range visit.Reinforcements {
+						if len(offsets) != slots || slots == 2 && offsets[0].dist(offsets[1]) < 2 {
+							return fmt.Errorf("invalid formation for %s tier %d wave %d", d.ID, i+2, wave+2)
+						}
+						for _, p := range offsets {
+							if r := p.dist(point{}); r < 2 || r > formationTether {
+								return fmt.Errorf("invalid entry distance for %s tier %d wave %d", d.ID, i+2, wave+2)
+							}
+						}
+					}
+				}
+			}
 			if s.Elite != "" || s.Livery != "" {
 				if _, err := strconv.ParseUint(s.Livery, 16, 24); err != nil || len(s.Livery) != 6 || s.Elite == "" {
 					return fmt.Errorf("invalid elite livery for %q", d.ID)
@@ -560,9 +582,17 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 func contractLevel(tier int) int  { return 4 + 2*tier }
 func contractBaseXP(tier int) int { return 24 + 12*tier }
 
-func (f *fieldSession) wavePosition(slot int) point {
+func (f *fieldSession) wavePosition(wave, slot int) point {
 	origin := f.contractGoal().point
-	pos, _ := f.mesh.project(origin.add(point{1.6, float64(2*slot-1) * 1.6}))
+	offset := point{1.6, float64(2*slot-1) * 1.6}
+	c := f.Contract
+	if wave > 1 && c.Tier > 1 {
+		routes := f.contract(c.ID).visit(c.Tier).Reinforcements
+		if wave-2 < len(routes) && slot < len(routes[wave-2]) {
+			offset = routes[wave-2][slot]
+		}
+	}
+	pos, _ := f.mesh.project(origin.add(offset))
 	return pos
 }
 
@@ -570,9 +600,10 @@ func (f *fieldSession) waveEntries() []point {
 	if f.Contract == nil || f.Contract.Delay <= 0 || f.ReturningGrace > 0 || f.departed() {
 		return nil
 	}
-	entries := []point{f.wavePosition(0)}
+	wave := f.Contract.Wave + 1
+	entries := []point{f.wavePosition(wave, 0)}
 	if f.contractStage().Partner != "" {
-		entries = append(entries, f.wavePosition(1))
+		entries = append(entries, f.wavePosition(wave, 1))
 	}
 	return entries
 }
@@ -595,7 +626,7 @@ func (f *fieldSession) spawnWave() {
 			hp = 460 + 95*level + 140*(c.Tier-1)
 			name = stage.Elite
 		}
-		pos := f.wavePosition(i)
+		pos := f.wavePosition(c.Wave, i)
 		if e.LootID != "" {
 			for j := range f.Drops {
 				if f.Drops[j].ID == e.LootID {

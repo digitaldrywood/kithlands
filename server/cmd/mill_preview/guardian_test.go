@@ -126,6 +126,78 @@ func TestContractReinforcementClock(t *testing.T) {
 	}
 }
 
+func TestReturnWaveRoutes(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		for index, visit := range d.Followups {
+			t.Run(fmt.Sprintf("%s/%d", d.ID, index+2), func(t *testing.T) {
+				for _, aid := range []bool{false, true} {
+					f := contractParty(t, d.ID)
+					f.questItem("contract:"+d.ID, index+1)
+					if aid {
+						f.questItem("settled:"+d.ID, offerAid)
+					}
+					f.contractAction(d.ID)
+					f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Waves > 1 })
+					origin := f.contractGoal().point
+					f.warp(origin)
+					f.spawnWave()
+					waves := f.contractStage().Waves
+					for wave := 1; wave < waves; wave++ {
+						for _, e := range f.contractEnemies() {
+							if e.HP > 0 {
+								f.hit(e, tank, e.HP, "link")
+							}
+						}
+						f = reloadOrders(t, f)
+						entries := f.waveEntries()
+						route := visit.Reinforcements[wave-1]
+						if len(entries) != len(route) {
+							t.Fatal("missing entries", wave, aid)
+						}
+						for i, offset := range route {
+							if entries[i] != origin.add(offset) || !f.mesh.clear(origin, entries[i]) {
+								t.Fatal("blocked arrival", wave, aid, origin, offset, entries[i])
+							}
+						}
+						for range 40 {
+							f.move(.05)
+						}
+						for i := range f.Progress.Size {
+							if i == f.Leader || f.attackReach(i) <= 3 {
+								continue
+							}
+							for _, entry := range entries {
+								if f.Members[i].dist(entry) < meleeBuffer {
+									t.Fatal("companion in melee range", wave, aid, i)
+								}
+							}
+						}
+						f.contractTick(reinforcementDelay)
+						for i, pos := range entries {
+							e := f.contractEnemies()[i]
+							if e.point != pos || e.HP <= 0 {
+								t.Fatal("missed warning", wave, i)
+							}
+							e.point = origin
+						}
+						if wave == waves-1 {
+							f.graveyards = true
+							if !f.fall() {
+								t.Fatal("missing recovery")
+							}
+							for i, pos := range entries {
+								if f.contractEnemies()[i].point != pos {
+									t.Fatal("reset to wrong approach", wave, i)
+								}
+							}
+						}
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestContractGuardianPhases(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) {

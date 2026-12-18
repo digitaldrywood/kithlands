@@ -194,7 +194,7 @@ func (f *fieldSession) fall() bool {
 		for slot, foe := range f.contractEnemies() {
 			if foe.HP > 0 {
 				foe.disengage()
-				foe.point = f.wavePosition(slot)
+				foe.point = f.wavePosition(f.Contract.Wave, slot)
 				foe.Returning = false
 				foe.Status = ""
 			}

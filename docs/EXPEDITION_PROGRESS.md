@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · A fight on two fronts
+
+First visits and opening waves retain their familiar positions. Second visits change the direction of attack. Veteran pairs split around the objective, while lone reinforcements approach from new angles. In headless Chromium the veteran sluice shows [both approaches](proofs/expedition-flank-tNWRIA/step2.webp) before [the bats close in](proofs/expedition-flank-tNWRIA/step3.webp). TestReturnWaveRoutes checked actual arrivals, reload, clear paths, back line spacing and wipe resets with and without aid where waves remain. TestFieldSecondContracts, TestFieldVeteranContracts, TestVeteranWaveLevels, TestContractReclaimDelay, TestContractWipeKeepsLoot, make validate-data and make balance-sim passed. Other locations and native playback still need visual inspection.
+
 ## December 18 · Returning to the orchard
 
 The apple buried after the first orchard rescue has sprouted. [Coalkin Ash reports that it survived the frost](proofs/expedition-visit-7kWDuK/step2.webp) after the second. The contract board, active journal and resident use the same visit, with repeatable work at tier three. The 18 new openings and conclusions use existing victories, without changing objectives, saves or rewards. TestContractReturnVisits checked four visits per contract and reloaded before the second claim. TestFieldContracts, TestFieldSecondContracts, TestFieldVeteranContracts, TestContractGuideSupplies, TestContractBonusPreview and make validate-data passed. Inspected the second orchard turn-in in headless Chromium. Other visits have server coverage only.
