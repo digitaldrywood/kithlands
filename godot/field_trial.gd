@@ -42,6 +42,9 @@ var data: Dictionary = {}
 var accent := BRASS
 var ack_deadline := 0
 var buffered: Array[String] = []
+var opening := ""
+var opening_until := 0
+var early_keys: Array[String] = []
 var source := -1
 var last_tap := -200
 var guide_button: Button
@@ -237,8 +240,26 @@ func _cog(i: int) -> Vector2:
 	return Vector2(103 + (i % 2) * 150, 79 + floori(i / 2.) * 151)
 
 
+func expect(site: String) -> void:
+	opening = site
+	opening_until = Time.get_ticks_msec() + 1400 if site else 0
+	early_keys.clear()
+
+
 func _input(event: InputEvent) -> void:
-	if not visible or not event is InputEventKey or not event.pressed:
+	if not event is InputEventKey or not event.pressed:
+		return
+	if not visible:
+		if opening.is_empty() or Time.get_ticks_msec() >= opening_until:
+			return
+		if event.keycode == KEY_ESCAPE:
+			early_keys.assign(["close"])
+		elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
+			if not event.echo and early_keys.size() < 8 and not early_keys.has("close"):
+				early_keys.append(str(event.keycode - KEY_0))
+		else:
+			return
+		get_viewport().set_input_as_handled()
 		return
 	var code: int = event.keycode
 	var k: String = {KEY_ESCAPE: "close", KEY_Z: "undo", KEY_R: "reset", KEY_G: "guide"}.get(
@@ -254,7 +275,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func refresh(frame: Dictionary) -> void:
+func refresh(frame: Dictionary, queued: Array = []) -> void:
+	if opening and (frame.has("world") or frame.get("combat") or (not frame.has("trial") and not queued.has("use:" + opening))):
+		expect("")
 	if frame.has("world") or not frame.has("trial"):
 		confirming_guide = false
 		buffered.clear()
@@ -273,6 +296,12 @@ func refresh(frame: Dictionary) -> void:
 		ack_deadline = 0
 		source = -1
 	data = next
+	if opening:
+		if Time.get_ticks_msec() < opening_until and str(data.serial).begins_with("trial:" + opening + ":"):
+			for key in early_keys:
+				if key == "close" or (int(key) >= 1 and int(key) <= KEYS[data.kind].size()):
+					buffered.append(key)
+		expect("")
 	if not buffered.is_empty() and ack_deadline == 0:
 		_send(buffered.pop_front())
 	show()

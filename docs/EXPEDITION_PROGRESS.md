@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Resume with fast input
+
+Alden pressed F, 2, 2 without waiting for the millstone to render. Chromium recorded two consecutive moves on the requested board and no Guard action. Inspected [three aligned wheels](proofs/expedition-keys-RvKqpq/step4.webp) and [the final mastery payment](proofs/expedition-keys-RvKqpq/step5.webp). The client buffers up to eight early numbers for 1.4 seconds. The headless Godot trial input test covers queued requests, invalid controls, timeout, rejection, combat, mismatched boards and Escape. Journal checks also passed. Native and physical tablet checks remain open.
+
 ## December 18 · Progress in the starter trials
 
 The six trial types show progress or the ring’s position relative to the crate. In Chromium, Alden [aligned the first wheel](proofs/expedition-trials-oqUTjI/step2.webp), [paused at move two](proofs/expedition-trials-oqUTjI/step3.webp), [resumed](proofs/expedition-trials-oqUTjI/step4.webp) and [earned three mastery](proofs/expedition-trials-oqUTjI/step5.webp). Brin could move [north or east](proofs/expedition-trials-oqUTjI/brin1.webp) and [west after stepping east](proofs/expedition-trials-oqUTjI/brin2.webp). Inspected all six views. Trial and TrappedTrolley Go tests, headless trial input and journal tests passed. Early number presses before the resumed panel appeared triggered guard in one run. Native and touch checks remain open.

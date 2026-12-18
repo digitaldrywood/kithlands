@@ -250,6 +250,7 @@ func _ready() -> void:
 	)
 	link.snapshot.connect(receive)
 	link.disconnected.connect(func():
+		trial.expect("")
 		hud.incoming_hero = ""
 		notice.text = "Reconnecting to the expedition…"
 	)
@@ -456,6 +457,12 @@ func order(id: String) -> void:
 		if site.kind != "ferry":
 			atlas.waypoint = Vector2(site.x, site.z)
 	link.enqueue(id)
+	if id.begins_with("use:"):
+		var target := id.trim_prefix("use:")
+		if link.orders.has(id) and state.get("nearby") and state.nearby.any(func(option): return option.get("trial") and option.id == target):
+			trial.expect(target)
+		else:
+			trial.expect("")
 
 
 func _quest_site(command: String, site: Dictionary) -> bool:
@@ -1270,7 +1277,7 @@ func receive(data: Dictionary) -> void:
 			marker.present(camera, site, objective, hud.touch, areas, head, cue)
 	herbs.visible = data.herbs
 	bag.refresh(data)
-	trial.refresh(data)
+	trial.refresh(data, link.orders)
 	council.refresh(data)
 	curtain.refresh(data)
 	if data.path.is_empty() and not link.intent.has("go"):
