@@ -11,12 +11,22 @@ func _initialize() -> void:
 	assert(editor.summary("Healer", plan) == "Heal 60% · Keep 40 MP · Save burst")
 	assert(editor.summary("Tank", plan).begins_with("Guard 60%"))
 	assert(editor.summary("DPS", plan).begins_with("Threat 75%"))
+	var names := {"guard": "Bulwark", "interrupt": "Daze"}
+	plan.moves = ["guard", "interrupt"]
+	assert(editor.tank_response(plan, names).begins_with("Try Bulwark first"))
+	plan.moves.reverse()
+	assert(editor.tank_response(plan, names).begins_with("Try Daze first"))
 	plan.moves = null
+	assert(editor.summary("Healer", plan).begins_with("Basic 60%"))
+	plan.heal = 0
 	assert(editor.summary("Healer", plan).begins_with("Heal off"))
 	plan.moves = ["guard"]
 	plan.cooldowns = "hold"
 	assert(editor.summary("Tank", plan).begins_with("Guard off"))
 	plan.moves = ["guard", "mend"]
+	plan.heal = 60
+	assert(editor.summary("Healer", plan).begins_with("Basic 60%"))
+	assert(editor.tank_response(plan, names).begins_with("You handle"))
 	plan.mana = 100
 	plan.heal = 100
 	plan.threat = 100

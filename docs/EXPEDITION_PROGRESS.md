@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Reading companion orders
+
+The editor describes [Bulwark first](proofs/expedition-orders-Vgcu9w/step1.webp) and updates after [promoting Daze](proofs/expedition-orders-Vgcu9w/step2.webp). The [healer editor](proofs/expedition-orders-Vgcu9w/step6.webp) explains the mana reserve. Holding special skills still permits basic heals. Verified in headless Chrome and with field_profile_summary_test, field_resume_test and field_journal_test in headless Godot. Native and touch inspection remain open.
+
 ## December 18 · Guard before Daze
 
 With Guard ahead of Daze, an automatic tank keeps the interrupt for an uncovered or lethal cast. In matched 1087×843 Chrome fights Alden previously [spent both cooldowns](proofs/expedition-guard-NDE44P/sfVOnO.webp). He now [keeps Daze ready](proofs/expedition-guard-NDE44P/NDE44P.webp) and saves 8 mana while Mira and Rook take 2 damage each through Guard. Interrupt-first and manual orders retain their behavior. TestGuardFirstFollowUp failed before and passed after, including shield expiry, personal coverage, lethal damage, manual use and a second cast. Guardian, impact, tactics, interrupt, hybrid, profile, support, Bulwark and balance simulation checks passed. Native and tablet visuals remain unchecked.

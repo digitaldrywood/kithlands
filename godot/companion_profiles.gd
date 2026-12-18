@@ -21,13 +21,16 @@ var mode := ""
 static func rule_summary(role: String, plan: Dictionary, compact := false) -> String:
 	var moves: Array = plan.get("moves") if plan.get("moves") != null else []
 	if role in ["Healer", "Tank"]:
-		var healing := role == "Healer"
-		var skill := "Heal" if healing else "Guard"
-		if not moves.has("mend" if healing else "guard") or plan.cooldowns == "hold":
-			return skill + " off"
+		if role == "Healer":
+			if int(plan.heal) == 0:
+				return "Heal off"
+			var basic: bool = not moves.has("mend") or plan.cooldowns == "hold"
+			return ("Basic %d%%" if basic else "Heal %d%%") % int(plan.heal)
+		if not moves.has("guard") or plan.cooldowns == "hold":
+			return "Guard off"
 		if compact and plan.cooldowns == "boss":
 			return "Boss only"
-		return "%s %d%%" % [skill, int(plan.heal)]
+		return "Guard %d%%" % int(plan.heal)
 	if not plan.damage:
 		return "Damage off"
 	return "Threat %d%%" % int(plan.threat) if plan.avoid else "No threat cap"
@@ -142,10 +145,23 @@ func _move(id: String, up: bool) -> void:
 	panel.refresh()
 
 
-func _priorities(member: Dictionary, y: float, width: float) -> void:
-	var names := {}
-	for skill in panel.game.state.skills:
-		names[skill.id] = skill.name
+static func tank_response(plan: Dictionary, names: Dictionary) -> String:
+	var guard: int = plan.moves.find("guard")
+	var stop: int = plan.moves.find("interrupt")
+	var shield: String = names.get("guard", "Guard")
+	var interrupt: String = names.get("interrupt", "Interrupt")
+	if plan.cooldowns == "hold" or (guard < 0 and stop < 0):
+		return "You handle shields and interrupts."
+	if guard < 0:
+		return "Use %s to stop casts. Shields are manual." % interrupt
+	if stop < 0:
+		return "Use %s against incoming hits. Interrupts are manual." % shield
+	if guard < stop:
+		return "Try %s first. Save %s if the shield keeps everyone safe." % [shield, interrupt]
+	return "Try %s first, then %s if the cast still threatens the party." % [interrupt, shield]
+
+
+func _priorities(member: Dictionary, y: float, width: float, names: Dictionary) -> void:
 	var list: Array = draft.moves.duplicate()
 	for id in member.tactic.options:
 		if not list.has(id):
@@ -164,9 +180,9 @@ func _priorities(member: Dictionary, y: float, width: float) -> void:
 		var title := ("%d   " % (index + 1) if index >= 0 else "Off   ") + str(names.get(id, id))
 		var rect: Rect2 = panel._row(i, list.size(), y + 36, 46)
 		if index > 0:
-			rect.size.x -= 49
+			rect.size.x -= 61
 			panel._card(
-				"Up", Rect2(rect.end.x + 4, rect.position.y, 45, 46), _move.bind(id, true), false
+				"Up", Rect2(rect.end.x + 4, rect.position.y, 57, 46), _move.bind(id, true), false
 			)
 		panel._card(title, rect, _move.bind(id, false), index >= 0)
 
@@ -207,7 +223,7 @@ func draw(member: Dictionary) -> void:
 	var medic: bool = member.role == "Healer"
 	_number("mana", "Keep mana", panel._row(0, 2, y, 44))
 	if tank or medic:
-		_number("heal", "Heal below" if medic else "Guard at", panel._row(1, 2, y, 44))
+		_number("heal", "Heal at" if medic else "Guard at", panel._row(1, 2, y, 44))
 	else:
 		_number("threat", "Threat cap", panel._row(1, 2, y, 44))
 	y += 57.
@@ -221,17 +237,18 @@ func draw(member: Dictionary) -> void:
 		else:
 			panel._label("Keep damage below the cap", panel._row(1, 2, y, 44), 16)
 	y += 57. if not tank else 0.
+	var names := {}
+	for skill in panel.game.state.skills:
+		names[skill.id] = skill.name
 	var note := "Offense uses only spare mana. Healing and defense may use the reserve."
 	if medic:
-		note = (
-			"Heal first. Attack only with spare mana and a safe party."
-			if draft.damage
-			else "Support only. Save the party even if it costs the reserve."
-		)
+		note = "Basic heals can spend the reserve even when special skills are on hold."
+		if draft.heal == 0:
+			note = "No automatic healing during combat at 0%."
 	elif tank:
-		note = "Guard on a windup or low health. Move your first response to the left."
-	panel._label(note, Rect2(0, y, width, 50 if tall else 33), 16)
-	y += 64. if tall else 36.
+		note = tank_response(draft, names)
+	panel._label(note, Rect2(0, y, width, 50 if tall or tank else 33), 16)
+	y += 64. if tall or tank else 36.
 	panel._label(SPENDING_HINTS[draft.cooldowns], Rect2(0, y, width, 29), 16)
 	for i in SPENDING.size():
 		var key: String = SPENDING.keys()[i]
@@ -241,7 +258,7 @@ func draw(member: Dictionary) -> void:
 			_change.bind("cooldowns", key),
 			draft.cooldowns == key
 		)
-	_priorities(member, y + (109 if tall else 85), width)
+	_priorities(member, y + (109 if tall else 85), width, names)
 	var bottom: float = panel.page.size.y - 52
 	var other := "boss" if slot == "normal" else "normal"
 	panel._button("Cancel", panel._row(0, 3, bottom, 50), close)
