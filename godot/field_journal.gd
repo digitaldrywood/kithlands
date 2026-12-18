@@ -281,6 +281,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("At camp or an inn, add %s to your party to continue." % e.label)
 		lines.append(e.description)
 		book._action("bond_hero:" + e.companion, "View %s in roster" % e.label)
+		_connections(book, e, lines)
 		return
 	if e.has("trail"):
 		book.trails.describe(book, e, lines)
@@ -447,7 +448,8 @@ static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
 static func _connections(book, entry: Dictionary, lines: PackedStringArray) -> void:
 	var children := []
 	var previous: Dictionary = {}
-	for q in book.state.get("quests", []):
+	var chapters: Array = book.state.get("away_bonds" if entry.get("away") else "quests", [])
+	for q in chapters:
 		if q.get("previous", "") == entry.id:
 			children.append(q)
 		if q.id == entry.get("previous", ""):
@@ -458,6 +460,9 @@ static func _connections(book, entry: Dictionary, lines: PackedStringArray) -> v
 			var child: Dictionary = children[i]
 			var caption := "Read" if child.done else ("View" if child.get("offer") else "Continue")
 			var command := "chapter:" + str(child.id)
+			if paused_bond(child):
+				caption = "Paused"
+				command = "view_bond:" + str(child.id)
 			var text := caption + "  ·  " + ranked_name(child)
 			match i:
 				0:
@@ -477,7 +482,21 @@ static func _connections(book, entry: Dictionary, lines: PackedStringArray) -> v
 		)
 
 
+static func current_bond(quests: Array, hero: String) -> Dictionary:
+	for q in quests:
+		if q.get("companion") == hero and not q.done:
+			return q
+	return {}
+
+
 static func open_chapter(book, command: String) -> bool:
+	if command.begins_with("view_bond:"):
+		var key := "quests/" + command.trim_prefix("view_bond:")
+		book.show_page("quests")
+		book._filter(Tab.BONDS, key)
+		book._select(key)
+		book.call_deferred("_reveal_selection")
+		return true
 	if command.begins_with("bond_hero:"):
 		book.show_page("roster")
 		book._filter(0)

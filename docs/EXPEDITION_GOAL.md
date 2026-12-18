@@ -180,6 +180,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Track [individual survey sites](EXPEDITION_PROGRESS.md#december-17--survey-journals) and surface the turn-in contact after scrolling through seed choices.
 - [x] Show [the spared refuge and seed](EXPEDITION_PROGRESS.md#december-17--the-last-survey-choice) before committing to the second site, including after split visits and reloads.
 - [x] [Show patrol levels](EXPEDITION_PROGRESS.md#december-17--patrol-levels) at both sites, [keep counts above rewards](EXPEDITION_PROGRESS.md#december-17--patrol-journal) and recommend an accessible fight first without requiring a particular order.
+- [x] Connect the [active roster to the current Bond quest](EXPEDITION_PROGRESS.md#december-17--from-a-homeland-to-a-personal-quest), preserve the story and task for all 18 offers and link earlier chapters during a party swap.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

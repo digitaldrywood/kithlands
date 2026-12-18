@@ -1550,9 +1550,15 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if not story and not e.available:
 		var outcome := picker.recruitment(e.role, state.party)
 		lines.append("[color=#f3ce87]After the story   ·   " + outcome + "[/color]")
+	var bond := Journal.current_bond(_array("quests"), e.id) if e.active and e.get("visit_open") and not story else {}
+	if bond:
+		lines.append("[color=#f3ce87]Bond   ·   " + Journal.ranked_name(bond) + "[/color]")
+		lines.append(bond.objective)
+		lines.append(e.description)
 	_heritage(e, lines)
 	lines.append("[color=#f3ce87]Signature    " + e.signature + "[/color]")
-	lines.append(e.description)
+	if not bond:
+		lines.append(e.description)
 	if story:
 		lines.append("Leave the current mission to play a story.")
 		_leave_mission()
@@ -1569,6 +1575,12 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("visit_open"):
 		lines.append("Open Homelands to visit with your party without replaying the story.")
 		label = "Replay story"
+	if bond:
+		var caption := "View quest offer" if bond.get("offer") else ("View turn-in" if bond.ready else "Continue quest")
+		_action("view_bond:" + bond.id, caption)
+		_alternate("story:" + e.id, label)
+		secondary.disabled = not state.can_swap
+		return
 	_action("story:" + e.id, label, state.can_swap)
 
 

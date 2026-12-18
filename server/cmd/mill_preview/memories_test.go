@@ -130,6 +130,18 @@ func TestMemoryBranches(t *testing.T) {
 					if q.ID != id {
 						t.Fatal("incorrect branch", id, q.ID)
 					}
+					if q.Investigate != "" {
+						var frame fieldFrame
+						f.questRows(&frame)
+						n := slices.IndexFunc(frame.Quests, func(row journalEntry) bool { return row.ID == id })
+						if n < 0 {
+							t.Fatal("missing offer", id)
+						}
+						row := frame.Quests[n]
+						if !row.Offer || !strings.Contains(row.Description, q.Description) || !strings.Contains(row.Description, q.Objective) || !strings.Contains(row.Description, q.Investigate) || !strings.Contains(row.Objective, f.place(q.NPC).Name) {
+							t.Fatal("incomplete investigation lead", row)
+						}
+					}
 					work := func() {
 						switch {
 						case len(q.Patrols) > 0:
@@ -395,7 +407,7 @@ func TestMemoryReserveHistory(t *testing.T) {
 				t.Fatal("lost ending or actual payout", row, paid)
 			}
 		case hunt.ID:
-			if row.Done || strings.Contains(row.Description, hunt.Coda) {
+			if row.Done || row.Previous != opening.ID || strings.Contains(row.Description, hunt.Coda) {
 				t.Fatal("premature ending", row)
 			}
 		default:

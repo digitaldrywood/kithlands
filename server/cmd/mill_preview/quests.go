@@ -867,6 +867,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if !f.done(q.After) {
 			continue
 		}
+		premise, task := q.Description, q.Objective
 		q = f.questDirections(q)
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
@@ -935,7 +936,11 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.Offer = true
 			row.Recommended = q.recommended(f.activeLevel())
 			if q.Investigate != "" {
-				row.Description = f.hero(q.Companion).Name + " • " + row.Objective + ". " + q.Investigate + " at " + q.Landmark + "."
+				row.Description = f.hero(q.Companion).Name + " • " + premise + "\n" + task + "."
+				if row.Objective != task {
+					row.Description += " " + row.Objective + "."
+				}
+				row.Description += " " + q.Investigate + " at " + q.Landmark + "."
 			} else if row.PatrolProgress == "" {
 				row.Description += " • " + row.Objective
 			}

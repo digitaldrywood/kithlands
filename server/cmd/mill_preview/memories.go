@@ -123,6 +123,10 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 			ID: q.ID, Level: q.Level, Name: q.Name, Icon: q.Icon, Companion: q.Companion,
 			Description: q.Description, Done: done, Away: true, Progress: "Complete",
 		}
+		row.Previous = q.After
+		if row.Previous == "opening" {
+			row.Previous = memoryID(q.Companion, f.memoryBranch(q.Companion))
+		}
 		if done {
 			if q.Coda != "" {
 				row.Description = q.Coda

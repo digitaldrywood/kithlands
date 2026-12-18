@@ -260,7 +260,13 @@ func _check_offers() -> void:
 
 
 func _initialize() -> void:
-	var bond := {"away": true, "companion": "alden", "label": "Alden", "done": false, "progress": "1 / 3", "objective": "Gather sage", "description": "A bitter smell."}
+	var bond := {"id": "bond_alden_2", "away": true, "companion": "alden", "label": "Alden", "done": false, "progress": "1 / 3", "objective": "Gather sage", "description": "A bitter smell."}
+	var next_bond := {"id": "bond_alden_3", "companion": "alden", "done": false}
+	var chapters := [{"companion": "alden", "done": true}, {"companion": "rook", "done": false}, next_bond]
+	assert(Journal.current_bond(chapters, "alden") == next_bond)
+	assert(Journal.current_bond(chapters, "mira").is_empty())
+	next_bond.done = true
+	assert(Journal.current_bond(chapters, "alden").is_empty())
 	var bond_book := Page.new()
 	var lines_bond := PackedStringArray()
 	Journal.describe(bond_book, bond, lines_bond)

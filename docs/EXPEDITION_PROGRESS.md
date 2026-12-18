@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · From a homeland to a personal quest
+
+Alden’s offer had lost both the reason Tess needed sage and the quantity when the journal substituted monster loot directions. All 18 openings now check the authored premise, original task, investigation and correct contact before acceptance. The active roster opens the current branch in Bonds without taking the quest, moving or replacing a pin. Replay remains separate. Reserve chapters link to their predecessors and paused successors.
+
+From server, go test -p 1 ./cmd/mill_preview -run '^Test(Memory|QuestSuppl|SoloFishing|SoloAbbey|FieldQuest)' -count=1 passed. Headless field_journal_test.gd and Web export passed. Inspected [Alden’s roster](proofs/expedition-bond-leads-22pJvTvV/camp2.webp) and [Water on credit](proofs/expedition-bond-leads-22pJvTvV/camp3.webp) in Chrome at 1087×843 with A bell beneath the river pinned. A reserve run logged a transport reset. A clean repeat followed the [previous ending](proofs/expedition-bond-leads-22pJvTvV/away1.webp) to the [paused hunt](proofs/expedition-bond-leads-22pJvTvV/away2.webp), then [swapped Alden back](proofs/expedition-bond-leads-22pJvTvV/away5.webp) and [reopened the hunt](proofs/expedition-bond-leads-22pJvTvV/away6.webp) at 1 of 5.
+
 ## December 17 · Overlapping casts and guard
 
 Automatic tanks previously stopped the earliest reachable cast even if a shield covered it and another cast threatened an unprotected ally. Both expiry and personal guard failed TestProfileInterruptCoverage before the fix. The tank now stops the earliest exposed attack first and otherwise stops the earliest covered attack. A guarded hero at risk of falling still counts as exposed. The estimate uses the announced phase and a conservative damage ceiling before armor. Movement and healing can still change outcomes. Explicit manual commands retain the selected target.
