@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Finding awarded gear
+
+Open J → Done → Recent rewards. New equipment receipts carry the awarded item ID. The link shows its current location and opens that piece in Equipment. Earlier receipts and items no longer in the carried inventory keep their original text without a link. In the staged browser test a full company bag routed Bracken mail of the Minnow to [Alden’s bag](proofs/expedition-receipt-5zSV9x/step3.webp). Inspect opened [the exact chest piece](proofs/expedition-receipt-5zSV9x/step4.webp). Equipping it [raised armor from 7 to 17](proofs/expedition-receipt-5zSV9x/step5.webp) and the [receipt updated](proofs/expedition-receipt-5zSV9x/step6.webp).
+
+The headless Godot journal test checks duplicate names, a missing item and a legacy receipt. TestContractReceipts checks full bags and save reload. TestContractTurnIn checks each awarded ID. Focused tests also covered starter rewards, detours, training, wild quests, Ninth Lock and the return voyage.
+
 ## December 18 · Leaving a contract
 
 The [active contract](proofs/expedition-exit-O3SfIY/step2.webp) lists its actual tier reward and companion bonus alongside the next objective. An unfinished run asks before restarting progress. When a reward is waiting, the gate still directs the party to the resident and the journal [explains the loss](proofs/expedition-exit-O3SfIY/step3.webp) before anyone can forfeit. Escape keeps the contract. Only the explicit forfeit reply [returned the test party to camp](proofs/expedition-exit-O3SfIY/step5.webp) in this staged headless browser run.

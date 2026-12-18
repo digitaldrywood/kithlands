@@ -320,8 +320,8 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 		xp, training := f.awardQuestXP(p.Level, p.XP)
 		f.Gold += p.Gold
 		prize := f.questGear(lockQuest, "", p.Quality, p.Level)
-		f.questReceipt(lockQuest, p.Name, xp, p.Gold, prize, training)
-		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize)
+		f.questReceipt(lockQuest, p.Name, xp, p.Gold, prize.Name, training, prize.ID)
+		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize.Name)
 		if f.Pinned == lockQuest {
 			f.Pinned = r.PreviousPin
 		}
@@ -329,7 +329,8 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 		card.Selected = lockQuest
 		card.Solved = true
 		card.Errand.Status = "done"
-		card.Errand.Item = prize
+		card.Errand.Item = prize.Name
+		card.Errand.GearID = prize.ID
 		card.Errand.Work = fmt.Sprintf("Take the %s, then ask %s about “%s” (level %d).", p.Exit, f.place(next.NPC).Name, next.Name, next.Level)
 		card.Replies = []answer{{ID: "track:" + next.ID, Label: "Track next quest"}}
 		f.meeting = questMeeting{host: dock, selected: lockQuest, paid: card}

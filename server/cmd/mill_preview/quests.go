@@ -1281,19 +1281,19 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		if q.Coda != "" {
 			f.Progress.Message = q.Coda
 		}
+		var gear fieldItem
 		if q.Quality > 0 {
-			var gear string
 			if q.Keepsake != nil {
 				f.Serial++
 				f.storeGear(keepsake)
-				gear = keepsake.Name
+				gear = keepsake
 			} else {
 				gear = f.questGear(q.ID, q.Companion, q.Quality, q.Level)
 			}
-			loot = append(loot, gear)
-			f.Progress.Message += "  •  " + gear
+			loot = append(loot, gear.Name)
+			f.Progress.Message += "  •  " + gear.Name
 		}
-		f.questReceipt(q.ID, q.Name, xp, q.Gold, strings.Join(loot, " • "), training)
+		f.questReceipt(q.ID, q.Name, xp, q.Gold, strings.Join(loot, " • "), training, gear.ID)
 		return true
 	}
 	return false

@@ -42,7 +42,7 @@ func TestCareerRewards(t *testing.T) {
 					if f.Serial != serial || row.Prize == nil || row.Prize.Name != shown.Name || row.Prize.Wearer != h.Name || row.Prize.Slot != slot || row.Prize.Rarity != "uncommon" || row.Prize.Minimum != 1 {
 						t.Fatal("incorrect journal preview", quest, h.Title, row.Prize)
 					}
-					name := f.questGear(quest, "", 1, 1)
+					name := f.questGear(quest, "", 1, 1).Name
 					item := f.Equipment[len(f.Equipment)-1]
 					if item.Slot != slot || item.Rarity != "uncommon" || item.TemplateID != shown.ID || !strings.HasPrefix(name, shown.Name) || f.proficiency(h, item) != "" {
 						t.Fatal("class quest reward mismatch", quest, h.Title, shown.Name, item)
@@ -50,7 +50,7 @@ func TestCareerRewards(t *testing.T) {
 				}
 				story := f.story(h.ID)
 				n := len(f.Equipment)
-				if f.chronicleReward(story) == "" || len(f.Equipment) != n+1 || f.chronicleReward(story) != "" {
+				if f.chronicleReward(story).ID == "" || len(f.Equipment) != n+1 || f.chronicleReward(story).ID != "" {
 					t.Fatal("expected exactly one heirloom")
 				}
 				heirloom := f.Equipment[n]
@@ -160,7 +160,7 @@ func TestQuestRewardSlots(t *testing.T) {
 					t.Fatal("wrong recipient or level", row.Prize)
 				}
 				before := len(f.Equipment)
-				name := f.questGear(quest, companion, 1, 1)
+				name := f.questGear(quest, companion, 1, 1).Name
 				g := f.Equipment[before]
 				if g.Rarity != f.economy.Rarities[1] || g.Level != 1 || g.Slot != slot || g.TemplateID != shown.ID || !strings.HasPrefix(name, shown.Name) || f.proficiency(f.hero(wearer), g) != "" {
 					t.Fatal("quest reward mismatch", quest, wearer, name, g)

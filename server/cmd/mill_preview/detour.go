@@ -810,7 +810,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		xp, training := f.awardQuestXP(p.Level, p.XP)
 		f.Marks["prize:"+key] = selected + 1
 		f.Marks["paid_xp:"+key] = xp
-		f.questReceipt(key, p.Name, xp, p.Gold, loot+" • "+gear.Name, training)
+		f.questReceipt(key, p.Name, xp, p.Gold, loot+" • "+gear.Name, training, gear.ID)
 		f.Progress.Message = p.Finish + " • +" + c.Reward + " • " + gear.Name
 	case action == "reply:detour:"+d.ID+":accept" || action == "reply:detour:"+d.ID+":refill":
 		if !f.trail(d).active {

@@ -343,6 +343,14 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 				details.append(row.loot)
 			lines.append("[color=#f3ce87]%s[/color]" % row.name)
 			lines.append("  ·  ".join(details))
+			var piece := _reward_piece(book, row.get("gear_id", ""))
+			if piece:
+				var location := "Company bag"
+				if piece.get("owner_id"):
+					location = "Worn by " + str(book._hero(piece.owner_id).get("name", piece.owner_id))
+				elif piece.get("pack_id"):
+					location = str(book._hero(piece.pack_id).get("name", piece.pack_id)) + "’s bag"
+				lines.append("[url=reward:%s][color=#91dbef]Inspect gear   ·   %s[/color][/url]" % [piece.id, location])
 			if row.get("training"):
 				lines.append("[color=#9edebc]Training   %s[/color]" % row.training)
 		book._action("open_log", "Return to journal")
@@ -442,8 +450,21 @@ static func story_notes(notes: Array, lines: PackedStringArray, expanded: bool) 
 			lines.append("\n[color=#f3ce87]%s[/color]\n%s" % [note.title, note.text])
 
 
+static func _reward_piece(book, id: String) -> Dictionary:
+	if id:
+		for piece in book._array("inventory"):
+			if piece.id == id and piece.get("slot"):
+				return piece
+	return {}
+
+
 static func direct_crew(meta: Variant, book) -> void:
-	if meta == "story_notes":
+	if str(meta).begins_with("reward:") and book.page == "quests":
+		var piece := _reward_piece(book, str(meta).trim_prefix("reward:"))
+		if piece:
+			book.show_page("equipment")
+			book.equipment.open_item(piece)
+	elif meta == "story_notes":
 		var current: Dictionary = book._story()
 		if book.page == "quests" and current.get("notes") and book.selection == "quests/" + current.id:
 			book.reading_story = "" if book.reading_story == current.id else current.id

@@ -92,9 +92,15 @@ func TestContractReceipts(t *testing.T) {
 		t.Fatalf("history after abort %+v", f.Recent)
 	}
 	f.contractAction("alden")
+	for range f.economy.Storage.Company + 2 {
+		f.rollGear("weirguard_head", 1)
+	}
 	prev := f.Gold
 	f.leaveContract(true)
 	got := f.Recent[0]
+	if got.GearID == "" || got.GearID != f.Equipment[len(f.Equipment)-1].ID || f.Recent[1].GearID != "" {
+		t.Fatal("receipt lost the exact relic with full bags", got)
+	}
 	if got.Name != f.contract("alden").Name || got.Gold <= 0 || got.Gold != f.Gold-prev || got.XP == 0 || got.Loot == "" {
 		t.Fatal(got)
 	}
@@ -128,7 +134,7 @@ func TestHomelandTrainingReceipt(t *testing.T) {
 		t.Fatal("delivery preview", card)
 	}
 	f.reply("reply:" + card.Replies[0].ID)
-	if paid := f.PaidQuests[key]; paid.Training != card.Errand.Training || paid.XP != card.Errand.XP {
+	if paid := f.PaidQuests[key]; paid.GearID != errandGearID(d.ID) || paid.Training != card.Errand.Training || paid.XP != card.Errand.XP {
 		t.Fatal("delivery payment", paid)
 	}
 	f.warp(f.place(fellowID(d.ID, 0)).point)

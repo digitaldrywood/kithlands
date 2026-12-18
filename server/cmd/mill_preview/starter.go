@@ -588,7 +588,8 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	}
 	f.chronicleStep(d, i)
 	if i+1 == len(d.Steps) {
-		reward := f.chronicleReward(d)
+		heirloom := f.chronicleReward(d)
+		reward := heirloom.Name
 		joining := !f.unlocked(d.ID)
 		xp := f.originRewardXP()
 		training := f.questTrainingFor(xp, 1, originBaseXP)
@@ -618,6 +619,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 			f.receipt(d.Name, 0, 0, reward, "")
 		}
 		if reward != "" {
+			f.Recent[0].GearID = heirloom.ID
 			f.Progress.Message += " • " + reward
 		}
 	} else if kill && !f.HideObjective {

@@ -366,21 +366,21 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	}
 }
 
-func (f *fieldSession) chronicleReward(d storyDef) string {
+func (f *fieldSession) chronicleReward(d storyDef) fieldItem {
 	key := "heirloom:" + d.ID
 	if f.Marks[key] > 0 {
-		return ""
+		return fieldItem{}
 	}
 	hero := f.hero(d.ID)
 	piece := f.classPiece(hero, d.Chronicle.Reward)
 	if piece.ID == "" {
-		return ""
+		return fieldItem{}
 	}
 	quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
 	item := f.rollLimitedItem(piece.ID, quality, quality, 1)
 	f.questItem(key, 1)
 	f.storeGear(item)
-	return f.fittedFor(item, hero).Name
+	return f.fittedFor(item, hero)
 }
 
 // Leaving midway through a replay must not lock previously earned contracts.

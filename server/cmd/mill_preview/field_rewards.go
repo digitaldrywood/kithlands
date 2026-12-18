@@ -45,15 +45,15 @@ func (f *fieldSession) heroPrize(id, base string) fieldItem {
 }
 
 func (f *fieldSession) awardHeroPrize(id, base string, quality int) string {
-	return f.heroRewardAt(id, base, quality, f.activeLevel())
+	return f.heroRewardAt(id, base, quality, f.activeLevel()).Name
 }
-func (f *fieldSession) heroRewardAt(id, base string, quality, level int) string {
+func (f *fieldSession) heroRewardAt(id, base string, quality, level int) fieldItem {
 	prize := f.heroPrize(id, base)
 	quality = min(quality, len(f.economy.Rarities)-1)
 	piece := f.rollLimitedItem(prize.ID, quality, quality, level)
 	f.storeGear(piece)
 	piece.OwnerID = id
-	return f.fitted(piece).Name
+	return f.fitted(piece)
 }
 
 func (f *fieldSession) checkQuestRewards() error {
@@ -318,11 +318,11 @@ func (f *fieldSession) questPiece(id, companion string) fieldItem {
 	return f.fittedFor(f.classPiece(h, f.economy.Drops.QuestSlots[id]), h)
 }
 
-func (f *fieldSession) questGear(id, companion string, quality, level int) string {
+func (f *fieldSession) questGear(id, companion string, quality, level int) fieldItem {
 	base := f.questPiece(id, companion)
 	item := f.rollLimitedItem(base.ID, quality, quality, level)
 	f.storeGear(item)
-	return f.fitted(item).Name
+	return f.fitted(item)
 }
 
 type dropRules struct {

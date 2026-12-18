@@ -237,7 +237,7 @@ func TestContractTurnIn(t *testing.T) {
 				t.Fatal("combat bonus must pay exactly one local material", resource, f.count(resource)-before)
 			}
 			gear := f.Equipment[count]
-			if f.Serial != serial+1 {
+			if f.Serial != serial+1 || f.Recent[0].GearID != gear.ID {
 				t.Fatal("expected one contract prize")
 			}
 			checkTurnInGear(t, f, offer, d.ID, gear)

@@ -32,12 +32,30 @@ class Page:
 	var alternate := ""
 	var enabled := true
 
+	func _array(key: String) -> Array:
+		return state.get(key, [])
+
 	func _alternate(id: String, _label: String) -> void:
 		alternate = id
 
 	func _action(id: String, _label: String, available := true) -> void:
 		action = id
 		enabled = available
+
+
+func _check_receipts() -> void:
+	var book := Page.new()
+	var receipt := Journal.rewards([{"name": "Sluice", "loot": "Mail", "gear_id": "gear-2"}, {"name": "Legacy", "loot": "Mail"}])
+	var lines := PackedStringArray()
+	book.state.inventory = [{"id": "gear-1", "name": "Mail", "slot": "chest"}, {"id": "gear-2", "name": "Mail", "slot": "chest"}]
+	Journal.describe(book, receipt, lines)
+	var text := "\n".join(lines)
+	assert(text.count("Inspect gear") == 1 and text.contains("url=reward:gear-2"))
+	book.state.inventory.pop_back()
+	lines.clear()
+	Journal.describe(book, receipt, lines)
+	text = "\n".join(lines)
+	assert(text.count("Mail") == 2 and not text.contains("Inspect gear"))
 
 
 func _check_openings() -> void:
@@ -414,6 +432,7 @@ func _initialize() -> void:
 	_check_offers()
 	_check_optional_tasks()
 	_check_openings()
+	_check_receipts()
 	_check_tracking()
 	_check_search_area()
 	_check_local_errands()

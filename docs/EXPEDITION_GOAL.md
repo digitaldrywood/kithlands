@@ -243,6 +243,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Carry kept pledges into all nine homecomings and acknowledge early boss victories](EXPEDITION_PROGRESS.md#december-18--what-changed-before-the-quest) through turn-in and the completed journal.
 - [x] [Protect pending contract rewards from Recall and show the effect of each guardian decision at homecoming.](EXPEDITION_PROGRESS.md#december-18--guardian-choices-and-contract-rewards)
 - [x] [Review the payout in the journal and confirm abandonment before leaving through the gate or journal.](EXPEDITION_PROGRESS.md#december-18--leaving-a-contract)
+- [x] [Open awarded gear from recent journal receipts, including items routed into personal bags.](EXPEDITION_PROGRESS.md#december-18--finding-awarded-gear)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

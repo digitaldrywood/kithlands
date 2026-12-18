@@ -399,14 +399,15 @@ func (f *fieldSession) leaveContract(won bool) {
 	f.questItem("contract:"+d.ID, 1)
 	xp, training := f.awardQuestXP(contractLevel(c.Tier), contractBaseXP(c.Tier))
 	f.Gold += gold
-	reward := f.heroRewardAt(d.ID, d.Relic, quality, contractLevel(c.Tier))
+	relic := f.heroRewardAt(d.ID, d.Relic, quality, contractLevel(c.Tier))
+	reward := relic.Name
 	if supplies := f.contractSupplies(d.ID); len(supplies) > 0 {
 		for _, supply := range supplies {
 			f.give(supply.item, supply.count)
 		}
 		reward += " • " + f.supplyNames(supplies)
 	}
-	f.receipt(d.Name, xp, gold, reward, training)
+	f.receipt(d.Name, xp, gold, reward, training).GearID = relic.ID
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", d.Name, xp, gold, reward)
 }
 func (f *fieldSession) nextContractStage() {

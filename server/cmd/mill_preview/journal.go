@@ -8,6 +8,7 @@ import (
 // Keep a short company history. The item name is the actual roll, even after
 // the player sells, equips or upgrades the original item.
 type questPayout struct {
+	GearID   string `json:"gear_id,omitempty"`
 	Training string `json:"training,omitempty"`
 	Name     string `json:"name"`
 	Loot     string `json:"loot,omitempty"`
@@ -52,8 +53,8 @@ func (f *fieldSession) travelReward(id, loot string) string {
 	return loot + " · " + benefit
 }
 
-func (f *fieldSession) questReceipt(id, name string, xp, gold int, loot, training string) {
-	f.receipt(name, xp, gold, f.travelReward(id, loot), training)
+func (f *fieldSession) questReceipt(id, name string, xp, gold int, loot, training, gearID string) {
+	f.receipt(name, xp, gold, f.travelReward(id, loot), training).GearID = gearID
 	f.recordPayout(id, f.Recent[0])
 }
 
@@ -114,9 +115,10 @@ func (f *fieldSession) paidRewards(rows []journalEntry) {
 	}
 }
 
-func (f *fieldSession) receipt(name string, xp, gold int, loot, training string) {
+func (f *fieldSession) receipt(name string, xp, gold int, loot, training string) *questPayout {
 	f.Recent = append([]questPayout{{Name: name, Loot: loot, XP: xp, Gold: gold, Training: training}}, f.Recent[:min(7, len(f.Recent))]...)
 	f.dirty = true
+	return &f.Recent[0]
 }
 
 // Journal preferences live with each company, including when it changes leaders.

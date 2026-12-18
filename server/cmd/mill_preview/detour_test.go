@@ -1093,7 +1093,7 @@ func TestDetourHistoricalRewards(t *testing.T) {
 				}
 			}
 			check(3, p.LegacyGold)
-			f.questReceipt(key, p.Name, 5, 7, "", "")
+			f.questReceipt(key, p.Name, 5, 7, "", "", "")
 			check(5, 7)
 		})
 	}

@@ -139,7 +139,7 @@ func TestChronicleChoices(t *testing.T) {
 			if reward.Slot != d.Chronicle.Reward || reward.Role != g.hero(d.ID).Role || reward.Affix == "" {
 				t.Fatal("wrong heirloom", reward)
 			}
-			if g.chronicleReward(d) != "" {
+			if g.chronicleReward(d).ID != "" {
 				t.Fatal("repeat reward")
 			}
 		})
