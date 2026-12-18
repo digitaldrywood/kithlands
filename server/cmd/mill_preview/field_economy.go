@@ -206,7 +206,7 @@ type starterRewards struct {
 }
 
 type economyRules struct {
-	valeSources          map[string]string
+	valeSources          map[string][]fieldSite
 	treasureLevels       map[string]int
 	Mounts               map[string]mountOffer
 	StarterRewards       starterRewards `json:"starter_rewards"`
@@ -259,10 +259,10 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err = json.Unmarshal(b, e); err != nil {
 		return err
 	}
-	e.valeSources = make(map[string]string)
+	e.valeSources = make(map[string][]fieldSite)
 	for _, site := range f.world.Sites {
-		if node, ok := e.Nodes[site.ID]; ok && e.valeSources[node.Item] == "" {
-			e.valeSources[node.Item] = site.ID
+		if node, ok := e.Nodes[site.ID]; ok {
+			e.valeSources[node.Item] = append(e.valeSources[node.Item], site)
 		}
 	}
 	e.treasureLevels = make(map[string]int)

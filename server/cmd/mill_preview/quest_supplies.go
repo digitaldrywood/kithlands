@@ -220,6 +220,31 @@ func (f *fieldSession) reservedIngredients(r fieldRecipe) map[string]int {
 	return keep
 }
 
+func (f *fieldSession) ingredientSite(item string) fieldSite {
+	sites := f.economy.valeSources[item]
+	if len(sites) == 0 {
+		return fieldSite{}
+	}
+	best := sites[0]
+	if len(sites) == 1 {
+		return best
+	}
+	speed := f.moveSpeed(f.Leader)
+	origin := f.anchor()
+	earliest := math.Inf(1)
+	for _, s := range sites {
+		if !f.hasProfession(f.economy.Nodes[s.ID].Profession) {
+			continue
+		}
+		arrival := max(0, origin.dist(s.point)-interactionReach) / speed
+		ready := max(arrival, f.Refill[s.ID]-f.Elapsed)
+		if ready < earliest {
+			best, earliest = s, ready
+		}
+	}
+	return best
+}
+
 func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 	shop := f.place("market")
 	market := f.economy.Exchange.Markets[shop.ID]
@@ -229,7 +254,7 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 		if missing <= 0 {
 			continue
 		}
-		if node, ok := f.economy.Nodes[f.economy.valeSources[id]]; ok && f.hasProfession(node.Profession) {
+		if node, ok := f.economy.Nodes[f.ingredientSite(id).ID]; ok && f.hasProfession(node.Profession) {
 			continue
 		}
 		for _, bed := range f.Beds {
@@ -346,7 +371,7 @@ func (f *fieldSession) tradeHelper(trade string, recipe *fieldRecipe) *tradeHelp
 }
 
 func (f *fieldSession) questHelper(q questDef, supply string) *tradeHelper {
-	if node, ok := f.economy.Nodes[f.economy.valeSources[supply]]; ok && supply != "" && node.Item == supply {
+	if node, ok := f.economy.Nodes[f.ingredientSite(supply).ID]; ok && supply != "" && node.Item == supply {
 		return f.tradeHelper(node.Profession, nil)
 	}
 	if r, ok := f.commissionRecipe(q); ok && f.stocked(r) {
@@ -428,13 +453,12 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 	}
 	for _, id := range unplanted {
 		missing := r.Needs[id] - f.count(id)
-		source := f.economy.valeSources[id]
-		node, found := f.economy.Nodes[source]
+		site := f.ingredientSite(id)
+		node, found := f.economy.Nodes[site.ID]
 		shop := f.place("market")
 		price, sold := f.ask(f.economy.Exchange.Markets[shop.ID], id)
 		item := f.material(id).Name
 		if found && f.hasProfession(node.Profession) {
-			site := f.place(source)
 			row.Objective = f.harvestHint(site, id, missing)
 			if sold {
 				row.Description += fmt.Sprintf("\n%s also sells %s for %d gold each.", shop.Name, item, price)

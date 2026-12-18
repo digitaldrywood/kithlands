@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Roadside iron for Linn
+
+Crafting orders compare the straight-line travel time to gathering range with each deposit’s remaining refill time. A miner near Linn still gets the nearby vein. At Emberforge the same order can use two roadside deposits. This estimate does not account for obstacles. The tracker shows a search area and leaves the player to find the ore.
+
+In a separate Chromium save, Alden [needed two ore](proofs/expedition-deposits-vz8Ij1/step1.webp), [mined one](proofs/expedition-deposits-vz8Ij1/step3.webp), [approached the next outcrop](proofs/expedition-deposits-vz8Ij1/step6.webp) and [got the forge objective](proofs/expedition-deposits-vz8Ij1/step8.webp) after mining again. Targeted order, crafting, school, gathering and recipe tests and make balance-sim passed.
+
 ## December 18 · A blade for Alden
 
 At the bench, Fill order sends a batch to the current recipient. Craft for self spends the same ingredients, awards practice and keeps the result without advancing the order. A packed meal blocks a second personal meal. The server rejects stale personal requests once the order is filled.

@@ -2106,6 +2106,47 @@ func TestBondBossDirections(t *testing.T) {
 	}
 }
 
+func TestSmithOrderDeposits(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	leader := f.Lineup[f.Leader]
+	study := f.Studies[leader]
+	study.Primaries = []string{"Blacksmithing"}
+	f.Studies[leader] = study
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:smith") {
+		t.Fatal("missing order")
+	}
+	f.warp(f.place("smith").point)
+	f.setCount("iron", 4)
+	f.RecipePin = "oreblade"
+	f.Pinned = "smith"
+
+	f.setCount("iron", 0)
+	check := func(want string) {
+		t.Helper()
+		var frame fieldFrame
+		f.questRows(&frame)
+		for _, q := range frame.Quests {
+			if q.ID == "smith" && q.Action == "use:"+want {
+				return
+			}
+		}
+		t.Fatal("expected smith order to point to", want)
+	}
+	check("ridge_iron")
+	use(t, f, "ridge_iron")
+	check("mill_iron")
+	f.Refill["mill_iron"] = f.Elapsed + 60
+	check("iron")
+	f.Refill["ridge_iron"] = f.Elapsed + 1
+	check("ridge_iron")
+	f.warp(f.place("shaft").point)
+	check("iron")
+	f.setCount("iron", 2)
+	check("smith")
+}
+
 func TestPersonalBladeDuringOrder(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
@@ -2237,6 +2278,9 @@ func TestCraftQuestDirections(t *testing.T) {
 				f.setCount(item, n-1)
 				f.Studies[leader] = novice
 				node := nodes[item]
+				if item == "iron" && id == "bond_mira_3" {
+					node = "mill_iron"
+				}
 				if !f.hasProfession(f.economy.Nodes[node].Profession) {
 					if got := row(); got.Action != "use:market" || got.Supply != item || got.Ready {
 						t.Fatalf("expected market for %s, got %+v", item, got)
