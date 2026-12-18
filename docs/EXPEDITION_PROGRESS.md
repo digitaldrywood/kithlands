@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Counting the Pilot home
+
+Three voyages share a route. Second Tide leaves one stone blank. High Water uncovers the missing passenger. Black Flood follows nine witnesses to the landing. Each later tier has 16 distinct objectives and discoveries. The existing clear count restores the right chapter. In isolated Chrome an earlier landing save showed [the tenth bell](proofs/expedition-edrin-rRcCXp/2.webp), [a different adventure at camp](proofs/expedition-edrin-rRcCXp/4.webp), [optional replay](proofs/expedition-edrin-rRcCXp/5.webp) and [departure](proofs/expedition-edrin-rRcCXp/7.webp). All five three-tier runs, chapter reloads, recovery and guidance tests passed along with data validation and balance simulation. The route and encounter mechanics remain shared. Native visuals remain unverified.
+
 ## December 18 · Rings on the return voyage
 
 With Mira leading in Chrome, [Black Flood’s choices](proofs/expedition-rings-TubhXF/2.webp) showed who could wear each ring and how their stats would change. [Alden’s signet](proofs/expedition-rings-TubhXF/3.webp) traded one power for one armor. [View on the receipt](proofs/expedition-rings-TubhXF/4.webp) opened [the same item in Bags](proofs/expedition-rings-TubhXF/5.webp). Browser checks used a prepared final landing. Go tested equipping each prize against actual changes, requirements, reopening and duplicate claims. TestReturnVoyage passed all five runs over the three tiers, including a loss to the Pilot with reload and both live recovery options. The focused equipment and rescue suite passed twice and make balance-sim completed. Native visuals remain unverified.

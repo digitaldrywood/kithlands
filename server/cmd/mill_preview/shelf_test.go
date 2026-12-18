@@ -160,6 +160,13 @@ func TestAdventureGuidance(t *testing.T) {
 	check("campaign")
 	v.Frontier = rescueView{Available: true, Done: true, NextExpedition: true}
 	check("@frontier")
+	v.Frontier.Replay, v.Frontier.Offer = true, true
+	check("campaign")
+	v.Pinned = "confluence"
+	check("@frontier")
+	v.Pinned = ""
+	v.Frontier.Offer = false
+	check("@frontier")
 	v.Quests = append(v.Quests, journalEntry{ID: "started", Level: 4})
 	check("started")
 	v.Quests = append(v.Quests, journalEntry{ID: "turn", Ready: true, Action: "quest:claim"})

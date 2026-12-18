@@ -326,6 +326,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Replay Crownwater through the Archivist, both recovery choices and final payment](EXPEDITION_PROGRESS.md#december-18--the-archivist-after-a-wipe)
 - [x] [Show compass activation at the archive and separate the return voyage offer from departure](EXPEDITION_PROGRESS.md#december-18--the-compass-points-home)
 - [x] [Compare the return rings against the wearer’s equipment and retry the Nameless Pilot](EXPEDITION_PROGRESS.md#december-18--rings-on-the-return-voyage)
+- [x] [Give High Water and Black Flood distinct stories and a permanent ending](EXPEDITION_PROGRESS.md#december-18--counting-the-pilot-home)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

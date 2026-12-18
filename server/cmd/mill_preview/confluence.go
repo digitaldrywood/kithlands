@@ -47,6 +47,7 @@ type rescueView struct {
 	Accepted       bool      `json:"accepted"`
 	Cancel         string    `json:"cancel,omitempty"`
 	Crew           *crewDuty `json:"crew,omitempty"`
+	Replay         bool      `json:"replay,omitempty"`
 	NextExpedition bool      `json:"next_expedition,omitempty"`
 	Active         bool      `json:"active"`
 	Available      bool      `json:"available"`
@@ -128,6 +129,9 @@ func (f *fieldSession) initConfluence(dir string) error {
 func (f *fieldSession) frontierStage() frontierStep {
 	if f.Rescue.Index < 0 || f.Rescue.Index >= len(f.rescue.Stages) || !f.Rescue.Reckoning && f.Rescue.Index >= f.rescue.Boundary {
 		return frontierStep{}
+	}
+	if f.Rescue.Reckoning {
+		return f.voyageStep(f.Rescue.Index - f.rescue.Boundary)
 	}
 	return f.rescue.Stages[f.Rescue.Index]
 }
@@ -549,6 +553,12 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 			r.Objective = "Quest available • Open the Rescue tab to accept."
 			r.Action = "frontier:accept:" + trip
 			r.Label = "Accept quest"
+			if r.Replay {
+				r.Label = "Accept replay"
+				r.Objective = "Story complete • Optional replay in the Rescue tab."
+			}
+		} else if r.Replay {
+			r.Objective = "Story complete • Replay available at camp."
 		}
 	}
 	if f.Rescue.Booked {

@@ -244,7 +244,7 @@ func (v *fieldFrame) guidance() string {
 		}
 	}
 	if v.Frontier.Available && (!v.Frontier.Done || v.Frontier.NextExpedition) &&
-		(v.Pinned == "confluence" || pick == nil || pick.Offer && !pick.Local && !pick.Ready) {
+		(v.Pinned == "confluence" || pick == nil || !(v.Frontier.Replay && v.Frontier.Offer) && pick.Offer && !pick.Local && !pick.Ready) {
 		return "@frontier"
 	}
 	if pick == nil {

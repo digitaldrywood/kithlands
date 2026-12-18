@@ -9,7 +9,12 @@ import (
 	"strings"
 )
 
+type tideScene struct {
+	Objective, Text string
+}
 type tideModifier struct {
+	Intro         string
+	Scenes        map[string]tideScene
 	Health, Haste float64
 	Power         int
 }
@@ -23,14 +28,14 @@ type tidePrize struct {
 	Power, Armor, Mana int
 }
 type reckoningPlan struct {
-	Name, Intro string
-	TierNames   []string
-	Tiers       []tideModifier
-	Rewards     []tidePrize
-	Foes        map[string]foeSpec
-	Effects     map[string]tideEffect
-	Gold, XP    int
-	Stages      []frontierStep
+	Name, Intro, ReplayIntro string
+	TierNames                []string
+	Tiers                    []tideModifier
+	Rewards                  []tidePrize
+	Foes                     map[string]foeSpec
+	Effects                  map[string]tideEffect
+	Gold, XP                 int
+	Stages                   []frontierStep
 }
 
 // Give the return journey its own persistent patrol IDs. The original
@@ -47,7 +52,21 @@ func (f *fieldSession) initReckoning(dir string) error {
 	if len(b.Tiers) < 2 || len(b.TierNames) != len(b.Tiers) || len(b.Rewards) != 3 || len(b.Stages) == 0 || !b.Stages[0].Checkpoint || b.XP <= 0 || b.Gold <= 0 {
 		return fmt.Errorf("incomplete return expedition")
 	}
-	for _, t := range b.Tiers {
+	if strings.TrimSpace(b.Intro) == "" || strings.TrimSpace(b.ReplayIntro) == "" {
+		return fmt.Errorf("missing return voyage introduction")
+	}
+	for i, t := range b.Tiers {
+		if i > 0 {
+			if strings.TrimSpace(t.Intro) == "" || len(t.Scenes) != len(b.Stages) {
+				return fmt.Errorf("incomplete story for %s", b.TierNames[i])
+			}
+			for _, stage := range b.Stages {
+				scene := t.Scenes[stage.ID]
+				if strings.TrimSpace(scene.Objective) == "" || strings.TrimSpace(scene.Text) == "" {
+					return fmt.Errorf("missing %s scene at %s", b.TierNames[i], stage.ID)
+				}
+			}
+		}
 		if t.Health < 1 || t.Haste < 1 || t.Power < 0 {
 			return fmt.Errorf("invalid tide scaling")
 		}
@@ -166,19 +185,43 @@ func (f *fieldSession) finishReturn(item tidePrize) {
 	f.Progress.Message = fmt.Sprintf("%s • %s • +%d XP • +%d gold", b.TierNames[tier], g.Name, xp, b.Gold)
 	f.dirty = true
 }
+func (f *fieldSession) voyageStep(index int) frontierStep {
+	b := &f.rescue.Return
+	s := b.Stages[index]
+	if tier := f.tideIndex(f.Rescue); tier > 0 {
+		scene := b.Tiers[tier].Scenes[s.ID]
+		s.Objective, s.Text = scene.Objective, scene.Text
+	}
+	return s
+}
+
 func (f *fieldSession) returnCard(r *rescueView) {
 	b := f.rescue.Return
 	index := f.Rescue.Index - f.rescue.Boundary
 	tier := f.tideIndex(f.Rescue)
+	r.Replay = f.Rescue.Clears >= len(b.Tiers)
 	r.Name = b.Name
+	if tier > 0 {
+		r.Name = b.TierNames[tier]
+	}
+	if r.Replay {
+		r.Name += " · Replay"
+	}
 	r.Stage = index + 1
 	r.Progress = fmt.Sprintf("%s · %d / %d", b.TierNames[tier], index, len(b.Stages))
 	r.Reward = fmt.Sprintf("Choice of ring · %d XP · %d gold", f.questXP(10, b.XP), b.Gold)
 	if index == 0 {
 		r.Description = b.Intro
 		if tier > 0 {
-			r.Description += fmt.Sprintf(" High tide increases enemy health by %.0f%% and attack speed by %.0f%%.", (b.Tiers[tier].Health-1)*100, (b.Tiers[tier].Haste-1)*100)
+			t := b.Tiers[tier]
+			r.Description = t.Intro
+			if r.Replay {
+				r.Description = b.ReplayIntro
+			}
+			r.Description += fmt.Sprintf(" Enemies have +%.0f%% health, +%d power and +%.0f%% attack speed.", (t.Health-1)*100, t.Power, (t.Haste-1)*100)
 		}
+	} else {
+		r.Description = f.voyageStep(index - 1).Text
 	}
 	if r.Active {
 		if ward := f.frontierWard(); ward != "" {
@@ -190,7 +233,7 @@ func (f *fieldSession) returnCard(r *rescueView) {
 	}
 	r.NextExpedition = true
 	r.NextSite = ""
-	r.Objective = b.Stages[index].Objective
+	r.Objective = f.voyageStep(index).Objective
 	r.Action = ""
 	r.Label = ""
 	switch {

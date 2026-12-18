@@ -66,6 +66,61 @@ func tideParty(t *testing.T) *fieldSession {
 	return f
 }
 
+func TestTideChapters(t *testing.T) {
+	f := tideParty(t)
+	b := f.rescue.Return
+	for clears := 0; clears <= len(b.Tiers); clears++ {
+		f.Rescue.Clears = clears
+		offer := f.frame(false).Frontier
+		replay := clears == len(b.Tiers)
+		intro := b.Intro
+		if replay {
+			intro = b.ReplayIntro
+		} else if clears > 0 {
+			intro = b.Tiers[clears].Intro
+		}
+		if !offer.Offer || offer.Replay != replay || !strings.HasPrefix(offer.Description, intro) || strings.Contains(offer.Label, "replay") != replay {
+			t.Fatal("wrong voyage offered", clears, offer)
+		}
+		f.frontierAction(offer.Action)
+		f = reloadOrders(t, f)
+		f.frontierAction(f.frame(false).Frontier.Action)
+		if !f.Rescue.Active || !f.Rescue.Reckoning {
+			t.Fatal("could not depart", clears)
+		}
+		for i, base := range b.Stages {
+			f.Rescue.Index = f.rescue.Boundary + i
+			s := f.frontierStage()
+			if s.ID != base.ID || s.Patrol != base.Patrol || s.Seconds != base.Seconds || s.Checkpoint != base.Checkpoint {
+				t.Fatal("chapter changed encounter", clears, i)
+			}
+			if clears > 0 && s.Text == base.Text {
+				t.Fatal("repeated story", clears, i)
+			}
+			if i > 0 {
+				var v fieldFrame
+				f.frontierFrame(&v)
+				if v.Frontier.Description != f.voyageStep(i-1).Text {
+					t.Fatal("lost previous discovery", clears, i)
+				}
+			}
+		}
+		f.Rescue.Ready = true
+		f.deployFrontier()
+		f.warp(f.place(f.frontierStage().ID).point)
+		f = reloadOrders(t, f)
+		f.openLanding()
+		card := f.landingCard()
+		if card == nil || card.Clue != f.frontierStage().Text || card.Quest != b.TierNames[f.tideIndex(f.Rescue)] {
+			t.Fatal("lost chapter ending", clears)
+		}
+		pulse(f, fieldCommand{Action: "reply:" + card.Replies[0].ID})
+		if f.Rescue.Clears != clears+1 || f.Rescue.Active {
+			t.Fatal("failed to unlock next chapter", clears)
+		}
+	}
+}
+
 func TestReturnVoyage(t *testing.T) {
 	if testing.Short() {
 		t.Skip("three tiers across five campaign runs")
