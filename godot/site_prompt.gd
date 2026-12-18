@@ -1,6 +1,44 @@
 extends RefCounted
 
 
+class GatherFocus:
+	var site_id := ""
+	var helper := ""
+	var confirmed := false
+	var start := Vector2.ZERO
+
+	func select(option: Dictionary) -> void:
+		helper = option.get("trade_helper", {}).get("hero", "")
+		site_id = option.id if helper else ""
+		confirmed = false
+
+	func prioritize(data: Dictionary, sites: Dictionary, options: Array) -> void:
+		if site_id.is_empty():
+			return
+		var site: Dictionary = sites.get(site_id, {})
+		if data.combat or data.get("gathering") or not site or site_id not in data.available:
+			site_id = ""
+			return
+		var leader: Dictionary = data.party[int(data.leader)]
+		if leader.hero_id != helper:
+			if confirmed or not options.any(func(o): return o.id == site_id and o.get("trade_helper", {}).get("hero") == helper):
+				site_id = ""
+			return
+		var at := Vector2(leader.x, leader.z)
+		if not confirmed:
+			start = at
+			confirmed = true
+		if at.distance_to(start) > .1 or leader.hp <= 0:
+			site_id = ""
+			return
+		for i in options.size():
+			if options[i].id == site_id:
+				options.push_front(options.pop_at(i))
+				return
+		var distance := ceili(at.distance_to(Vector2(site.x, site.z)))
+		options.push_front({"id": site_id, "label": site.name, "preview": "%d m" % distance})
+
+
 static func describe(option: Dictionary, sites: Dictionary) -> String:
 	var site: Dictionary = sites.get(option.id, {})
 	if site.is_empty() or site.get("kind") == "detour" or option.get("trial"):

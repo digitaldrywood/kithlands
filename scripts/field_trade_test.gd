@@ -16,7 +16,44 @@ func check(ok: bool, what: String) -> void:
 		failures += 1
 
 
+func _gather_focus() -> void:
+	var focus := preload("res://site_prompt.gd").GatherFocus.new()
+	var source := {"id": "mint", "trade_helper": {"hero": "rook"}}
+	var plant := {"id": "mint", "label": "River mint"}
+	var rest := {"id": "camp", "label": "Rest"}
+	var sites := {"mint": {"name": "River mint", "x": 3., "z": 0.}}
+	var leader := {"hero_id": "rook", "hp": 12, "x": 0., "z": 0.}
+	var data := {"leader": 0, "party": [{"hero_id": "alden"}, leader], "combat": false, "available": ["mint"]}
+	focus.select(source)
+	var options := [source]
+	focus.prioritize(data, sites, options)
+	check(options == [source], "wait for actual handoff")
+	data.leader = 1
+	options = [rest]
+	focus.prioritize(data, sites, options)
+	check(options[0].id == "mint" and options[0].preview == "3 m", "keep selected plant ahead of rest")
+	options = [rest, plant]
+	focus.prioritize(data, sites, options)
+	check(options == [plant, rest], "reuse nearby action once")
+	for change in ["move", "switch", "combat", "gone", "gathering", "other"]:
+		focus.select(source)
+		focus.prioritize(data, sites, [rest])
+		var frame := data.duplicate(true)
+		match change:
+			"move": frame.party[1].x = 1.
+			"switch": frame.leader = 0
+			"combat": frame.combat = true
+			"gone": frame.available = []
+			"gathering": frame.gathering = "mint"
+			"other": focus.select(rest)
+		options = [rest]
+		focus.prioritize(frame, sites, options)
+		focus.prioritize(data, sites, options)
+		check(options == [rest], "release resource after " + change)
+
+
 func _run() -> void:
+	_gather_focus()
 	var bag := Satchel.new()
 	root.add_child(bag)
 	bag.ordered.connect(func(id): commands.append(id))

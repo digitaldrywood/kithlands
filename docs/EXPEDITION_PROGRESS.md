@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Two presses for River mint
+
+Headless Chromium at Kingfisher Camp showed [Switch to Rook](proofs/expedition-focus-STkuWl/step1.webp), then [Gather River mint at 3 m](proofs/expedition-focus-STkuWl/step2.webp) ahead of Rest. Pressing F twice sent one use:mint and [collected one plant](proofs/expedition-focus-STkuWl/step3.webp). The first press only changes control. The second uses normal server movement and gathering checks. Headless field_trade_test passed for movement, combat, hero changes, missing resources, other interactions and gathering. Native and tablet checks remain open.
+
 ## December 18 · Gathering with a companion
 
 When a living companion has the skill, approaching an unfamiliar resource names them instead of opening enrollment. In headless Chromium, F on the [River mint prompt](proofs/expedition-mint-DEcvjY/SXNNin-1.webp) and a separate click on the plant both [switched to Rook](proofs/expedition-mint-DEcvjY/DEcvjY-2.webp). A second plant click [gathered one River mint](proofs/expedition-mint-DEcvjY/DEcvjY-3.webp). The camera follows the new leader and F follows the nearest interaction. TestGatherApproachWithSpecialist, TestGatherReviewOnApproach, TestQuestTradeHandoff and headless field_trade_test passed. Native and tablet input still need checking.

@@ -170,6 +170,7 @@ var danger := 0
 var high_contrast := false
 var action_keys := "123456789"
 var incoming_hero := ""
+var gather_focus := preload("res://site_prompt.gd").GatherFocus.new()
 var options: Array = []
 var hovered := -1
 var age := 0.0
@@ -412,6 +413,7 @@ func interact_first() -> void:
 
 
 func interact_option(option: Dictionary) -> void:
+	gather_focus.select(option)
 	var id: String = option.id
 	if option.get("trade_helper"):
 		trade_lead.emit(option.trade_helper.hero)
@@ -656,6 +658,7 @@ func refresh(data: Dictionary) -> void:
 			not data.combat and not data.get("gathering")
 		):
 			options.append(option)
+	gather_focus.prioritize(data, sites, options)
 	var storage: Dictionary = data.get("storage", {})
 	if storage.get("mailbox"):
 		options.append({"id": "@mail", "label": "Town mailbox"})
