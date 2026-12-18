@@ -142,6 +142,38 @@ func TestTacticsEscapePastFlanker(t *testing.T) {
 	}
 }
 
+func TestTacticsDodgeNearPatrol(t *testing.T) {
+	for _, role := range []int{striker, healer} {
+		for _, urgent := range []bool{false, true} {
+			f := marchingTrio(t)
+			wolf := *f.foe("wood_wolf")
+			wolf.point = point{X: -10.5}
+			positionParty(f, point{X: 1.5})
+			f.Foes = append(f.Foes, wolf)
+			e := &f.Foes[0]
+			at, center := point{X: -4.65}, point{X: -4}
+			duration := 1.5
+			if urgent {
+				duration = .32
+			}
+			f.markCast(e, "Rockfall", duration, 2.35, center)
+			for e.Remaining > 0 {
+				dt := min(.05, e.Remaining)
+				step := dt * f.moveSpeed(role)
+				next := f.evade(role, at, at, at, step, e)
+				if next.dist(at) > step+1e-6 || !urgent && wolf.dist(next) <= wolf.Aggro {
+					t.Fatalf("role %d unsafe dodge from %v to %v", role, at, next)
+				}
+				at = next
+				e.Remaining -= dt
+			}
+			if at.dist(center) <= e.Radius {
+				t.Fatalf("role %d failed escape, urgent %t at %v", role, urgent, at)
+			}
+		}
+	}
+}
+
 func TestTacticsWarningRim(t *testing.T) {
 	f := marchingTrio(t)
 	e := positionParty(f, point{X: -4})
@@ -160,6 +192,13 @@ func TestTacticsWarningRim(t *testing.T) {
 	if advance() != at {
 		t.Fatal("extra clearance entered melee", advance())
 	}
+	f.Foes[1].point = point{X: 8.1}
+	f.Foes[1].Chasing = false
+	f.Foes[1].Aggro = 5.5
+	if advance() != at {
+		t.Fatal("extra clearance entered an idle patrol")
+	}
+	f.Foes[1].Chasing = true
 	f.Foes[1].point = point{X: 7}
 	f.markCast(&f.Foes[1], "Second", .5, 1, point{X: 3.5})
 	if advance() != at {

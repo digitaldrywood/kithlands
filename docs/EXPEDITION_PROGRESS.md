@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Dodging near a patrol
+
+TestTacticsDodgeNearPatrol caught a ranged ally stepping inside the wolf’s 5.5 m detection radius. A companion now weighs patrol exposure during the dodge and skips extra steps toward the wolf once clear. In a staged headless Chrome fight Rook [cleared the warning](proofs/expedition-dodge-ZC1Sjz/1.webp) and [held position outside it](proofs/expedition-dodge-ZC1Sjz/2.webp). The fixture extended the wolf patrol and gave the bat 180 HP and a four-second warning. Targeted tactics, handoff, threat and ranged tests and make balance-sim passed. When every safe exit is too far away, escaping the imminent hit takes priority.
+
 ## December 18 · Changing leaders near a patrol
 
 TestFiringLaneNearIdlePack reproduced a striker crossing the wolf’s detection radius when the bat was selected. Ranged companions now consider nearby idle patrols and group assistance when choosing a shot. In a staged Chrome fight the [tank held the bat](proofs/expedition-backline-QBV1cx/1.webp) and [F2 switched to Rook](proofs/expedition-backline-QBV1cx/2.webp) at 5.8 m from the bat. Rook and Mira were 8.41 m and 6.46 m from the wolf, outside 5.5 m. Only the fixture extended the wolf patrol and raised the bat to 180 HP for the handoff. Targeted firing lane, threat, ranged, formation, handoff and tactics tests passed with make balance-sim. Tight spaces and emergency dodges can still expose companions.

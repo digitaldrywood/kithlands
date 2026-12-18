@@ -222,10 +222,15 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 	reach := f.attackReach(member)
 	backline := reach > 3
 	var threats []point
+	var idle []patrolZone
+	limit := max(formationTether, at.dist(f.anchor()))
 	warnings := make([]*foeState, 1, 4)
 	warnings[0] = e
 	for i := range f.Foes {
 		other := &f.Foes[i]
+		if !other.Chasing && !other.Returning && other.HP > 0 {
+			idle = f.nearbyPatrol(idle, i, f.anchor(), limit)
+		}
 		if backline && other.Chasing && !other.Returning && other.HP > 0 && f.basicSpec(other.fieldEnemy).Reach == 0 {
 			threats = append(threats, other.point)
 		}
@@ -233,8 +238,7 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 			warnings = append(warnings, other)
 		}
 	}
-	limit := max(formationTether, at.dist(f.anchor()))
-	best, cost, hits, outside, exposed := at, math.Inf(1), math.MaxInt, 0, 0
+	best, cost, hits, outside, exposed, pulls := at, math.Inf(1), math.MaxInt, 0, 0, 0
 	for _, warning := range warnings {
 		center := point{warning.AOEX, warning.AOEZ}
 		if at.dist(center) > warning.Radius || !f.mesh.clear(center, at) {
@@ -245,7 +249,7 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 			end := center.add(point{c, s}.mul(warning.Radius + .22))
 			lead := end.dist(f.anchor())
 			score := at.dist(end) + .12*next.dist(end) + .06*lead
-			if hits == 0 && outside == 0 && (lead > limit || exposed == 0 && score >= cost) {
+			if hits == 0 && outside == 0 && (lead > limit || exposed == 0 && pulls == 0 && score >= cost) {
 				continue
 			}
 			if backline && focus != nil {
@@ -257,12 +261,13 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 				beyond = 1
 			}
 			danger := f.crossesMelee(at, end, threats)
-			if risk < 0 || cmp.Or(cmp.Compare(risk, hits), cmp.Compare(beyond, outside), cmp.Compare(danger, exposed), cmp.Compare(score, cost)) >= 0 || !f.mesh.clear(at, end) {
+			packs := f.patrolRisk(at, end, idle)
+			if risk < 0 || cmp.Or(cmp.Compare(risk, hits), cmp.Compare(beyond, outside), cmp.Compare(danger, exposed), cmp.Compare(packs, pulls), cmp.Compare(score, cost)) >= 0 || !f.mesh.clear(at, end) {
 				continue
 			}
-			best, cost, hits, outside, exposed = end, score, risk, beyond, danger
+			best, cost, hits, outside, exposed, pulls = end, score, risk, beyond, danger, packs
 		}
-		if hits == 0 && outside == 0 && exposed == 0 {
+		if hits == 0 && outside == 0 && exposed == 0 && pulls == 0 {
 			break
 		}
 	}
@@ -277,6 +282,14 @@ func (f *fieldSession) waitOutsideBlast(at, center point, radius, step float64) 
 	p := at.add(at.sub(center).mul(min(step, radius-distance) / distance))
 	if p.dist(f.anchor()) > formationTether || !f.mesh.clear(at, p) || f.blastAt(p) != nil || f.meleeAt(at, p, nil) != nil {
 		return at
+	}
+	for i := range f.Foes {
+		other := &f.Foes[i]
+		if !other.Chasing && !other.Returning && other.HP > 0 && other.dist(p) < other.dist(at) {
+			if f.patrolRisk(at, p, f.nearbyPatrol(nil, i, at, step)) > 0 {
+				return at
+			}
+		}
 	}
 	return p
 }

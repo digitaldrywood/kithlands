@@ -286,6 +286,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Prepare a discovered carving and use its lesson to stun Vesper](EXPEDITION_PROGRESS.md#december-18--lessons-from-the-carvings)
 - [x] [Track an unread carving without replacing the prepared lesson or starting travel](EXPEDITION_PROGRESS.md#december-18--finding-missed-carvings)
 - [x] [Prioritize a lethal cast over an earlier survivable hit when the tank has one interrupt](EXPEDITION_PROGRESS.md#december-18--interrupting-a-lethal-cast)
+- [x] [Steer emergency dodges away from idle patrols when time allows](EXPEDITION_PROGRESS.md#december-18--dodging-near-a-patrol)
 - [x] [Keep ranged companions clear of unselected patrols when a safe firing lane exists](EXPEDITION_PROGRESS.md#december-18--changing-leaders-near-a-patrol)
 - [x] [Place companions in formation on arrival by ferry and coach](EXPEDITION_PROGRESS.md#december-18--arriving-together)
 - [x] [Allow explicit travel from the tracker at an unlocked crossing](EXPEDITION_PROGRESS.md#december-18--boarding-at-the-crossing)
