@@ -37,6 +37,11 @@ type patrolEvidence struct {
 	Gold                             int
 }
 
+func (q questDef) validEvidence() bool {
+	e := q.Evidence
+	return e == nil || len(q.Patrols) == 2 && q.Item == "" && e.Name != "" && e.Icon != "" && e.Gold > 0 && e.Finding != "" && e.Ready != "" && e.Coda != ""
+}
+
 type huntRematch struct {
 	Description, Objective, ReadyLine, Coda string
 }
@@ -156,7 +161,7 @@ func (f *fieldSession) initQuests(dir string) error {
 				return fmt.Errorf("invalid boss rematch %q", q.ID)
 			}
 		}
-		if e := q.Evidence; e != nil && (len(q.Patrols) != 2 || q.Item != "" || e.Name == "" || e.Icon == "" || e.Gold <= 0 || e.Finding == "" || e.Ready == "" || e.Coda == "") {
+		if !q.validEvidence() {
 			return fmt.Errorf("invalid patrol evidence %q", q.ID)
 		}
 		if q.AfterEvidence != "" && !slices.ContainsFunc(f.questBook, func(prev questDef) bool {
@@ -618,19 +623,24 @@ func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
 const evidenceSource = "evidence"
 
 func (f *fieldSession) evidenceDrop(enemy *foeState, pile *lootPile) {
-	for _, q := range f.questBook {
-		e := q.Evidence
-		if e == nil || !slices.Contains(q.Patrols, enemy.ID) || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
-			continue
+	for _, book := range [][]questDef{f.questBook, f.memories} {
+		for _, q := range book {
+			e := q.Evidence
+			if e == nil || !slices.Contains(q.Patrols, enemy.ID) || f.done(q.ID) || f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
+				continue
+			}
+			if q.Companion != "" && !f.memoryActive(q) || q.Companion == "" && f.Marks["accepted:"+q.ID] == 0 {
+				continue
+			}
+			if f.sourcePile(q, questSource{Site: evidenceSource}) != nil {
+				continue
+			}
+			f.Progress.Message += " • On corpse · " + e.Name
+			pile.Items = append(pile.Items, fieldItem{
+				ID: "evidence-" + q.ID, Name: e.Name, Icon: e.Icon, Quantity: 1,
+				Delivery: q.ID, Source: evidenceSource, Description: e.Finding,
+			})
 		}
-		if f.sourcePile(q, questSource{Site: evidenceSource}) != nil {
-			continue
-		}
-		f.Progress.Message += " • On corpse · " + e.Name
-		pile.Items = append(pile.Items, fieldItem{
-			ID: "evidence-" + q.ID, Name: e.Name, Icon: e.Icon, Quantity: 1,
-			Delivery: q.ID, Source: evidenceSource, Description: e.Finding,
-		})
 	}
 }
 
@@ -985,7 +995,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if !f.done(q.After) {
 			continue
 		}
-		premise, task := q.Description, q.Objective
+		premise, task := f.questPremise(q), q.Objective
 		q = f.questDirections(q)
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)

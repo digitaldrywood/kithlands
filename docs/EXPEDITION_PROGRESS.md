@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · The kitchen ledger
+
+Alden, Mira, Brin, Kest, Fenn and Oren each have a clue found on a defeated patrol while that companion is present. The party can finish both hunting grounds and skip the clue. Taking it adds five gold at hand-in and changes the conversation. The next chapter remembers the discovery for five companions. Fenn’s patrol ends the story and keeps the pledge-specific closing line.
+
+I checked two isolated Chromium saves after simulated combat. At Copper turn I [opened the body](proofs/expedition-ledger-oKyR0r/loot2.webp) and [picked only the ledger](proofs/expedition-ledger-oKyR0r/loot3.webp). With the clue already collected at the warden, [Elin recognized the thumbprint](proofs/expedition-ledger-oKyR0r/elin2.webp) and [paid 23 gold](proofs/expedition-ledger-oKyR0r/elin3.webp). Track next quest [pinned the offer](proofs/expedition-ledger-oKyR0r/elin4.webp) and [Tess’s entry explained the missing names](proofs/expedition-ledger-oKyR0r/elin5.webp). TestCompanionEvidence checks all six patrols for absent heroes, duplicate drops, both saved outcomes, payment and reserve history. Targeted memory, evidence and keepsake tests and make validate-data balance-sim passed.
+
 ## December 18 · Reserved sage
 
 Alden can finish Water on credit with sage from another source while a Moss Jelly still holds a quest-only sprig. The hand-in and save loader now remove that reservation. A body with nothing left loses its loot link. Ordinary sage and gold stay available.

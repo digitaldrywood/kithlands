@@ -598,10 +598,15 @@ func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, 
 	c.Replies = append(c.Replies, reply)
 }
 
-func (f *fieldSession) questDirections(q questDef) questDef {
+func (f *fieldSession) questPremise(q questDef) string {
 	if q.AfterEvidence != "" && f.done(q.After) && f.Marks["picked:"+q.After+":"+evidenceSource] > 0 {
-		q.Description = q.AfterEvidence
+		return q.AfterEvidence
 	}
+	return q.Description
+}
+
+func (f *fieldSession) questDirections(q questDef) questDef {
+	q.Description = f.questPremise(q)
 	q = f.questNarrative(q)
 	if len(q.Sources) > 0 {
 		return f.sourceDirections(q)

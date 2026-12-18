@@ -122,6 +122,91 @@ func checkReserveStory(t *testing.T, f *fieldSession, id, text string) {
 	}
 }
 
+func TestCompanionEvidence(t *testing.T) {
+	count := 0
+	for _, entry := range fresh(t).memories {
+		if len(entry.Patrols) == 0 {
+			continue
+		}
+		count++
+		t.Run(entry.ID, func(t *testing.T) {
+			f := fresh(t)
+			hero := entry.Companion
+			f.Lineup[0] = hero
+			f.Unlocked[hero] = true
+			if err := f.loadRoster(&f.fieldRoster, f.Progress.Size); err != nil {
+				t.Fatal(err)
+			}
+			f.Progress.HP[0] = f.member(f.Progress, 0).MaxHP
+			f.Chapters = map[string]int{hero: len(f.story(hero).Steps)}
+			f.questItem("done:"+memoryID(hero, 0), 1)
+			if entry.After != "opening" {
+				f.questItem("done:"+entry.After, 1)
+			}
+			q := f.memoryChapter(entry)
+			if q.Evidence == nil {
+				t.Fatal("patrol has no clue")
+			}
+			f.warp(f.place(q.NPC).point)
+			if !f.questAction("quest:accept:" + q.ID) {
+				t.Fatal("missing offer")
+			}
+			f.Lineup[0] = ""
+			p := lootPile{}
+			f.evidenceDrop(f.foe(q.Patrols[0]), &p)
+			if len(p.Items) != 0 {
+				t.Fatal("absent companion uncovered evidence")
+			}
+			f.Lineup[0] = hero
+			for i, id := range q.Patrols {
+				foe := f.foe(id)
+				p := lootPile{point: foe.point, Name: foe.Name}
+				f.evidenceDrop(foe, &p)
+				if len(p.Items) != 1-i {
+					t.Fatal("missing or repeated clue")
+				}
+				f.drop(p)
+				for n := 0; n < (q.Goal+1-i)/2; n++ {
+					f.questKill(foe)
+				}
+			}
+			pile := f.sourcePile(q, questSource{Site: evidenceSource})
+			if pile == nil || f.questDirections(q).Gold != q.Gold || f.hostStatus(q) != "ready" {
+				t.Fatal("evidence must be optional")
+			}
+			skipped := reloadOrders(t, f)
+			skipped.warp(skipped.place(q.NPC).point)
+			base := skipped.Gold
+			claimMemory(t, skipped, q, 0)
+			if !skipped.done(q.ID) || skipped.Gold != base+q.Gold || skipped.sourcePile(q, questSource{Site: evidenceSource}) != nil || !strings.Contains(skipped.conversation().Clue, q.Coda) {
+				t.Fatal("skipping the clue changed the base reward or left stale loot")
+			}
+			f.warp(pile.point)
+			if !slices.Contains(f.takeLoot(pile.ID+":all"), q.Evidence.Name) {
+				t.Fatal("missing clue receipt")
+			}
+			f = reloadOrders(t, f)
+			f.warp(f.place(q.NPC).point)
+			gold := f.Gold
+			claimMemory(t, f, q, 0)
+			if !f.done(q.ID) || f.Gold != gold+q.Gold+q.Evidence.Gold || !strings.Contains(f.conversation().Clue, q.Evidence.Coda) {
+				t.Fatal("missing clue payoff", f.Progress.Message)
+			}
+			for _, next := range f.openBook() {
+				if next.After == q.ID {
+					if next.AfterEvidence == "" || !strings.Contains(f.questDirections(next).Description, next.AfterEvidence) {
+						t.Fatal("missing follow-up", next.ID)
+					}
+				}
+			}
+			checkReserveStory(t, f, q.ID, q.Evidence.Coda)
+		})
+	}
+	if count != 6 {
+		t.Fatal("unexpected patrol count", count)
+	}
+}
+
 func TestMemoryBranches(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		for branch := range 2 {

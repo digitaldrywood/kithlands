@@ -52,6 +52,9 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
 			}
 			q.ID = memoryID(id, i)
+			if !q.validEvidence() || q.AfterEvidence != "" && (i <= 2 || f.memories[len(f.memories)-1].Evidence == nil) {
+				return fmt.Errorf("invalid evidence for %s", q.ID)
+			}
 			if !validBranchLines(q.Leads, i == 2) || !validBranchLines(q.Endings, i == len(story.Chapters)+1) {
 				return fmt.Errorf("invalid story branches for %s", q.ID)
 			}
@@ -130,7 +133,13 @@ func (f *fieldSession) memoryChapter(q questDef) questDef {
 		q.Description = q.Leads[branch] + " " + q.Description
 	}
 	if len(q.Endings) > 0 {
-		q.Coda += " " + q.Endings[f.memoryBranch(q.Companion)]
+		ending := " " + q.Endings[f.memoryBranch(q.Companion)]
+		q.Coda += ending
+		if q.Evidence != nil {
+			e := *q.Evidence
+			e.Coda += ending
+			q.Evidence = &e
+		}
 	}
 	return q
 }
@@ -141,7 +150,7 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 		if (!done && !f.memoryAccepted(q)) || slices.Contains(f.Lineup[:f.Progress.Size], q.Companion) {
 			continue
 		}
-		q = f.memoryChapter(q)
+		q = f.questNarrative(f.memoryChapter(q))
 		row := journalEntry{
 			ID: q.ID, Level: q.Level, Name: q.Name, Icon: q.Icon, Companion: q.Companion,
 			Description: q.Description, Done: done, Away: true, Progress: "Complete",
