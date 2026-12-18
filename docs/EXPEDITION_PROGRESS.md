@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Returning to the orchard
+
+The apple buried after the first orchard rescue has sprouted. [Coalkin Ash reports that it survived the frost](proofs/expedition-visit-7kWDuK/step2.webp) after the second. The contract board, active journal and resident use the same visit, with repeatable work at tier three. The 18 new openings and conclusions use existing victories, without changing objectives, saves or rewards. TestContractReturnVisits checked four visits per contract and reloaded before the second claim. TestFieldContracts, TestFieldSecondContracts, TestFieldVeteranContracts, TestContractGuideSupplies, TestContractBonusPreview and make validate-data passed. Inspected the second orchard turn-in in headless Chromium. Other visits have server coverage only.
+
 ## December 18 · Holding the line between waves
 
 A leader facing away from the next wave could pull the back line onto the marked ground in all nine contracts. Companions now use their combat positions when the leader stops close to the visible first entry. The second entry also counts as a threat. In headless Chromium, [Rook and Mira wait behind Alden](proofs/expedition-line-9G1Xod/step2.webp) and [cast from there on arrival](proofs/expedition-line-9G1Xod/step3.webp). TestReinforcementFormation failed before the fix and passed afterward across all nine contracts, including control changes, spacing, hold and movement orders. Contract reinforcement clock, reclaim, wipe loot, backline crossing and steward tests passed along with make balance-sim. Native playback remains unchecked.

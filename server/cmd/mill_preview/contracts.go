@@ -23,7 +23,19 @@ type contractGuardian struct {
 	Phases  []fieldPhase
 }
 
+type contractVisit struct {
+	Description, Thanks string
+}
+
+func (d contractDef) visit(tier int) contractVisit {
+	if tier <= 1 {
+		return contractVisit{Description: d.Description, Thanks: d.Thanks}
+	}
+	return d.Followups[tier-2]
+}
+
 type contractDef struct {
+	Followups                            []contractVisit
 	Guardian                             contractGuardian
 	ID, Name, Description, Relic, Thanks string
 	Stages                               []contractStage
@@ -83,8 +95,13 @@ func (f *fieldSession) initContracts(dir string) error {
 	casts := map[string]bool{}
 	for _, d := range f.contractBook {
 		hero := f.hero(d.ID)
-		if seen[d.ID] || hero.ID == "" || d.Thanks == "" || len(d.Stages) == 0 || !slices.ContainsFunc(f.economy.Equipment, func(m fieldItem) bool { return m.ID == d.Relic && m.Role == hero.Role }) {
+		if seen[d.ID] || hero.ID == "" || d.Description == "" || d.Thanks == "" || len(d.Followups) != 2 || len(d.Stages) == 0 || !slices.ContainsFunc(f.economy.Equipment, func(m fieldItem) bool { return m.ID == d.Relic && m.Role == hero.Role }) {
 			return fmt.Errorf("invalid contract %q", d.ID)
+		}
+		for i, visit := range d.Followups {
+			if strings.TrimSpace(visit.Description) == "" || strings.TrimSpace(visit.Thanks) == "" {
+				return fmt.Errorf("incomplete contract %s tier %d", d.ID, i+2)
+			}
 		}
 		seen[d.ID] = true
 		g := d.Guardian
@@ -483,7 +500,7 @@ func (f *fieldSession) contractCard() *councilCard {
 		details.Bonus += "\n" + names
 	}
 	story := f.story(c.ID)
-	thanks := d.Thanks
+	thanks := d.visit(c.Tier).Thanks
 	if f.fellowGift(c.ID) != "" {
 		thanks += "\n" + story.Fellow.Paths[f.Fellows[c.ID].Path].Dispatch
 	}
@@ -666,7 +683,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 				}
 			}
 		}
-		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.visit(c.Tier).Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
 		if c.Ready {
 			v.Story.Description = "Collect your reward and return to camp."
@@ -714,7 +731,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if v.ContractID == d.ID {
 			objective = v.Objective
 		}
-		description := d.Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, tier)
+		description := d.visit(tier).Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, tier)
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}

@@ -7,6 +7,50 @@ import (
 	"testing"
 )
 
+func TestContractReturnVisits(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			seen := map[string]bool{}
+			for clears := 0; clears < 4; clears++ {
+				tier := min(clears+1, 3)
+				visit := d.visit(tier)
+				if clears < 3 && (seen[visit.Description] || seen[visit.Thanks]) {
+					t.Fatal("repeated visit", tier)
+				}
+				seen[visit.Description], seen[visit.Thanks] = true, true
+				listed := false
+				for _, card := range f.frame(false).Contracts {
+					if card.ID == d.ID {
+						listed = card.Tier == tier && strings.Contains(card.Description, visit.Description)
+					}
+				}
+				if !listed {
+					t.Fatal("incorrect board story", tier)
+				}
+				f.contractAction(d.ID)
+				if f.Contract == nil || !strings.Contains(f.frame(false).Story.Description, visit.Description) {
+					t.Fatal("incorrect departure story", tier, f.Progress.Message)
+				}
+				f.Contract.Index = len(d.Stages) - 1
+				f.nextContractStage()
+				f.warp(f.contractGoal().point)
+				if clears == 1 {
+					f = reloadOrders(t, f)
+				}
+				card := pulse(f, fieldCommand{Action: "use:" + f.contractGoal().ID}).Council
+				if card == nil || card.Clue != visit.Thanks || f.Marks["contract:"+d.ID] != clears {
+					t.Fatal("wrong turn-in before claim", tier, card)
+				}
+				pulse(f, fieldCommand{Action: "reply:contract:claim"})
+				if f.Marks["contract:"+d.ID] != clears+1 {
+					t.Fatal("missing visit", tier)
+				}
+			}
+		})
+	}
+}
+
 func TestContractBonusPreview(t *testing.T) {
 	f := contractParty(t, "alden")
 	for _, tc := range []struct {
