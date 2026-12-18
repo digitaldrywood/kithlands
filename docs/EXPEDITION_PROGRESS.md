@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · First companion orders
+
+When a solo hero gains a second active party member, both heroes start with automatic orders unless they already have a preset or a profile. The player keeps control of the leader. A third hero inherits Auto from a fully automatic party. Recruiting a reserve leaves the active party alone. Existing parties keep their orders and can enable Auto for all with Shift+T.
+
+I resumed the isolated Alden save, [selected Rook](proofs/expedition-recruit-OImNUL3Y/recruit1.webp), entered [Ashfall Orchard](proofs/expedition-recruit-OImNUL3Y/recruit3.webp) and [accepted the ember jar quest](proofs/expedition-recruit-OImNUL3Y/recruit7.webp). The [second coal clue](proofs/expedition-recruit-OImNUL3Y/recruit8.webp) led to the first fight. The campaign harness played through to the nursery stone. In headless Chrome I [turned in Rook’s story](proofs/expedition-recruit-OImNUL3Y/party1.webp), checked [Rook on Auto](proofs/expedition-recruit-OImNUL3Y/party2.webp), pressed [F2 to lead with Rook](proofs/expedition-recruit-OImNUL3Y/party3.webp) and opened [Party orders with T](proofs/expedition-recruit-OImNUL3Y/party4.webp). Native visuals remain unchecked.
+
+KITHLANDS_CAREERS=1 go test ./cmd/mill_preview -run '^TestRecruitAcrossCareers$' -count=1 -v passed all 38 combinations, with 25 active joins and 13 reserves. Targeted tests verified Mend after reload, third-member inheritance, leadership changes, explicit Manual and Boss orders, and reserve recruitment. The balance simulation passed.
+
 ## December 17 · Pledge consequences
 
 Both wrong answers on each of the 18 pledge routes now have their own consequence. The repair mark records the answer. Older saves with a pending repair retain the objective without guessing what the player chose. The journal records the mistake, the repair and the outcome between the guardian and the return to the main story.

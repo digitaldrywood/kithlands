@@ -76,6 +76,9 @@ func TestRecruitAcrossCareers(t *testing.T) {
 				if active == (f.hero(h.ID).Role == f.hero(founder).Role) {
 					t.Fatal("wrong role assignment", f.Lineup)
 				}
+				if active && !f.allAutomatic() {
+					t.Fatal("first companion missing automatic orders", f.Lineup, f.Profiles)
+				}
 				p.turn("swap:" + h.ID)
 				file := filepath.Join(t.TempDir(), "joined.json")
 				if err := f.save(file); err != nil {
@@ -89,6 +92,9 @@ func TestRecruitAcrossCareers(t *testing.T) {
 				i := slices.Index(r.Lineup[:r.Progress.Size], h.ID)
 				if i < 0 || !r.unlocked(h.ID) || !r.unlocked(founder) || !r.completedOrigin(h.ID) || r.hero(h.ID).ClassID != path || r.Lineup != f.Lineup || view.Party[i].Level < 2 || view.Party[i].ClassName != f.hero(h.ID).Title || !view.CanSwap {
 					t.Fatal("recruit failed to rejoin after reload", r.Lineup, view.Message)
+				}
+				if active && !r.allAutomatic() {
+					t.Fatal("lost automatic orders after reload", r.Lineup, r.Profiles)
 				}
 				t.Logf("RECRUIT %s %s role=%s founder=%s auto=%t approaches=%d encounters=%d downs=%d low=%d level=%d", h.ID, path, r.hero(h.ID).Role, founder, active, p.approaches, p.encounters, p.downs, p.low, view.Party[i].Level)
 			})

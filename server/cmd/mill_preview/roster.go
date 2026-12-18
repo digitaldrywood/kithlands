@@ -267,7 +267,7 @@ func (f *fieldSession) swap(id string) {
 	}
 	i := f.roleIndex(f.roleOrder(h.Role))
 	if i < 0 {
-		f.unlock(id)
+		f.addCompanion(id)
 		return
 	}
 	automatic := f.allAutomatic()
@@ -371,7 +371,17 @@ func (f *fieldSession) endSolo() {
 func (f *fieldSession) finishSolo(id string) {
 	f.endSolo()
 	if !f.unlocked(id) {
-		f.unlock(id)
+		f.addCompanion(id)
+	}
+}
+
+func (f *fieldSession) addCompanion(id string) {
+	solo := f.Progress.Size == 1
+	f.unlock(id)
+	if solo && f.Progress.Size == 2 {
+		for i := range f.Progress.Size {
+			f.defaultAuto(i)
+		}
 	}
 }
 

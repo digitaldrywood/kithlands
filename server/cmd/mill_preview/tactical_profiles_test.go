@@ -307,6 +307,55 @@ func TestProfileFollowsHero(t *testing.T) {
 	}
 }
 
+func TestFirstCompanionOrders(t *testing.T) {
+	for _, id := range []string{"mira", "rook"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			if !f.beginSolo(id) {
+				t.Fatal("cannot start recruitment")
+			}
+			f.finishSolo(id)
+			f = reloadOrders(t, f)
+			if !f.allAutomatic() || f.Lineup[f.Leader] != "alden" || f.Lineup[1] != id {
+				t.Fatal("first party lost automatic orders", f.Lineup, f.Profiles)
+			}
+			if id == "mira" {
+				f, enemy := startProfileFight(t, f)
+				f.Progress.HP[f.Leader] = 1
+				f.assist(.1, enemy)
+				f.assist(2, enemy)
+				if f.Progress.HP[f.Leader] <= 1 || f.Cooldowns["mend"] <= 0 {
+					t.Fatal("first companion did not use Mend", f.Progress.HP, f.Support, f.Cooldowns)
+				}
+				f.handoff(1)
+				if f.Lineup[f.Leader] != id || !f.allAutomatic() {
+					t.Fatal("lost orders after handoff")
+				}
+			} else {
+				f.beginSolo("mira")
+				f.finishSolo("mira")
+				if f.Progress.Size != 3 || !f.allAutomatic() {
+					t.Fatal("third hero did not inherit automatic orders")
+				}
+			}
+		})
+	}
+	f := fresh(t)
+	f.beginSolo("brin")
+	f.finishSolo("brin")
+	if len(f.Profiles) > 0 || f.Progress.Size != 1 {
+		t.Fatal("reserve changed solo orders")
+	}
+	f.assignPlan(0, 0)
+	f.beginSolo("rook")
+	f.updateProfile(0, fieldOrder{Mode: "switch", Switch: "boss"})
+	f.finishSolo("rook")
+	f = reloadOrders(t, f)
+	if f.profilePair(0).Switch != "preset" || f.profilePair(1).Switch != "boss" {
+		t.Fatal("overwrote saved orders", f.Profiles)
+	}
+}
+
 func TestAutoProfileRecruitment(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

@@ -573,6 +573,8 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 				placement := hero.Name + " joined the active party"
 				if slot := f.roleIndex(f.roleOrder(hero.Role)); slot >= 0 && f.Lineup[slot] != d.ID {
 					placement = hero.Name + " in reserve • " + f.hero(f.Lineup[slot]).Name + " fills " + hero.Role
+				} else if slot >= 0 && f.profilePair(slot).Switch == "auto" {
+					placement += " • Auto (Party orders)"
 				}
 				f.Progress.Message += "  •  " + placement
 			}
