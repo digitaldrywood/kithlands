@@ -2,6 +2,7 @@ extends Control
 
 signal topic_selected(id: String)
 signal lead_selected(index: int)
+signal inspect_gear(id: String)
 signal submitted
 signal dismissed
 
@@ -24,6 +25,7 @@ const MARKS := {"offer": "!", "active": "•", "ready": "?", "done": "✓"}
 
 var lead_buttons: Array[Button] = []
 var reward_buttons: Array[Button] = []
+var inspect_button: Button
 var picking := false
 var reward_index := -1
 var awaiting_reply := false
@@ -185,6 +187,8 @@ func _turn(step: int) -> void:
 
 func set_pending(value: bool) -> void:
 	awaiting_reply = value
+	if inspect_button:
+		inspect_button.disabled = value
 	accept.disabled = value or (picking and reward_index < 0)
 	for button in lead_buttons:
 		button.disabled = value
@@ -297,6 +301,7 @@ func _section(caption: String, y: float) -> float:
 func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: String, tint := GOLD) -> void:
 	for child in writing.get_children():
 		child.free()
+	inspect_button = null
 	lead_buttons.clear()
 	reward_buttons.clear()
 	reward_heading = null
@@ -379,6 +384,15 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		y = _write(data.bonus, y + 6, 17, Color("31553d"))
 	if data.get("received"):
 		y = _write(data.received, y + 6, 18, Color("31553d"))
+	if data.status == "done" and data.get("gear_id"):
+		inspect_button = Button.new()
+		_button(inspect_button, inspect_gear.emit.bind(data.gear_id), INK, writing)
+		inspect_button.text = "Inspect gear   ·   " + data.gear_bag
+		inspect_button.add_theme_font_size_override("font_size", 16)
+		inspect_button.disabled = pending
+		inspect_button.position = Vector2(MARGIN, y + 8)
+		inspect_button.size = Vector2(BODY, 48)
+		y += 56
 	if data.get("choices"):
 		y = _rewards(data, y, pending)
 	if branching:

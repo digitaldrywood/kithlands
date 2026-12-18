@@ -183,6 +183,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Connect the [active roster to the current Bond quest](EXPEDITION_PROGRESS.md#december-17--from-a-homeland-to-a-personal-quest), preserve the story and task for all 18 offers and link earlier chapters during a party swap.
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
+- [x] [Inspect awarded gear from the NPC receipt](EXPEDITION_PROGRESS.md#december-17--from-reward-to-equipment) and verify the bag destination, overflow and separate equip action.
 - [x] [Compare both keepsakes against the recipient’s current equipment](EXPEDITION_PROGRESS.md#december-17--comparing-keepsakes) in the journal and check the turn-in receipt.
 - [x] [Carry each companion’s opening clue into the next chapter and ending](EXPEDITION_PROGRESS.md#december-17--a-clue-that-carries-through). Verify both openings for all nine companions, including reserve history.
 - [x] [Limit downtime on repeated supply hunts](EXPEDITION_PROGRESS.md#december-17--hunting-for-supplies) while requiring each pickup and preserving the final patrol timer.

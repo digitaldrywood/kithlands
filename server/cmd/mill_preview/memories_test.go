@@ -328,6 +328,50 @@ func TestKeepsakeJournalComparison(t *testing.T) {
 	}
 }
 
+func TestKeepsakeReceiptBags(t *testing.T) {
+	for _, tc := range []struct {
+		level               int
+		route, full, packed bool
+		label               string
+	}{
+		{1, true, false, false, "Company bag"},
+		{5, false, false, false, "Company bag"},
+		{5, true, false, false, "Alden’s pack"},
+		{5, false, true, false, "Alden’s pack"},
+		{5, true, true, true, "Company bag (over capacity)"},
+	} {
+		f := fresh(t)
+		f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+		f.questItem("done:bond_alden_2", 1)
+		book := f.openBook()
+		q := book[len(book)-1]
+		f.awardXP(f.rules.Levels[tc.level-1])
+		f.RouteLoot = tc.route
+		if tc.full {
+			for range f.freeSpaces(companyBag) {
+				f.Equipment = append(f.Equipment, f.rollItem("", 1))
+			}
+		}
+		if tc.packed {
+			old := f.keepsakeGear(q, q.Keepsake.Affixes[0])
+			f.Serial++
+			old.PackID = "alden"
+			f.Equipment = append(f.Equipment, old)
+		}
+		f.warp(f.place(q.NPC).point)
+		if !f.questAction("quest:accept:" + q.ID) {
+			t.Fatal("missing finale")
+		}
+		f.questItem(q.Event, q.Goal)
+		claimMemory(t, f, q, 0)
+		g := f.Equipment[len(f.Equipment)-1]
+		receipt := f.conversation().Errand
+		if receipt.GearID != g.ID || receipt.GearBag != tc.label || g.Equipped {
+			t.Fatalf("expected %s, got %s in %s", tc.label, receipt.GearID, receipt.GearBag)
+		}
+	}
+}
+
 func TestKeepsakeDelivery(t *testing.T) {
 	f := fresh(t)
 	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}

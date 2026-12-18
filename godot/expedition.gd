@@ -198,6 +198,7 @@ func _ready() -> void:
 	trial.ordered.connect(order)
 	add_child(council)
 	council.ordered.connect(order)
+	council.sheet.inspect_gear.connect(_inspect_reward)
 	council.visibility_changed.connect(_field_labels)
 	bag.ordered.connect(order)
 	bag.review_loot.connect(hud.review_loot)
@@ -262,6 +263,15 @@ func formation() -> void:
 func change_light() -> void:
 	if booted and not (founding or bag.visible or atlas.expanded or curtain.visible):
 		almanac.open()
+
+
+func _inspect_reward(id: String) -> void:
+	for item in state.inventory:
+		if item.id == id:
+			council.handle_escape()
+			bag.show_page("equipment")
+			bag.equipment.open_item(item)
+			return
 
 
 func show_bag(page: String = "bag") -> void:

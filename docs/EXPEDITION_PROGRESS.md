@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · From reward to equipment
+
+NPC quest receipts for a single gear award now identify the actual destination, including overflow. Inspect gear opens the awarded item by ID. The player can still leave, choose a follow-up or inspect the item before deciding whether to equip it.
+
+In an isolated 1087×843 Chrome run, Tess’s [receipt](proofs/expedition-inspect-ebGa9VyS/receipt.webp) opened the [Supper Token of the Minnow in the company bag](proofs/expedition-inspect-ebGa9VyS/inspect.webp). Only the separate Equip click put it in [Alden’s trinket slot](proofs/expedition-inspect-ebGa9VyS/worn.webp). Power rose from 6 to 13 and armor from 4 to 6.
+
+The headless quest_sheet_test.gd passed. Go coverage includes TestReadyQuestGearPreview and TestKeepsakeReceiptBags for ordinary routing, a low-level recipient, an eligible personal pack, a full company bag and overflow when a spare already occupies that slot.
+
 ## December 17 · Comparing keepsakes
 
 Each companion finale shows both possible stat changes in the [journal](proofs/expedition-keepsakes-yGFJLHxT/journal.webp) before the player talks to the quest giver. Comparisons use the recipient’s equipped gear, including set changes. In headless Chrome at 1087×843, [Tess’s turn-in](proofs/expedition-keepsakes-yGFJLHxT/offer.webp) showed the same two options. Selecting Minnow and confirming produced [the token and the well ending](proofs/expedition-keepsakes-yGFJLHxT/receipt.webp).

@@ -11,6 +11,8 @@ type errandDetails struct {
 	rewardArt
 	Training    string         `json:"training,omitempty"`
 	Bonus       string         `json:"bonus,omitempty"`
+	GearID      string         `json:"gear_id,omitempty"`
+	GearBag     string         `json:"gear_bag,omitempty"`
 	Received    string         `json:"received,omitempty"`
 	Choices     []errandChoice `json:"choices,omitempty"`
 	XP          int            `json:"xp,omitempty"`

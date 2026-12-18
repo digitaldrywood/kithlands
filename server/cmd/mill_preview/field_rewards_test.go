@@ -224,6 +224,9 @@ func TestReadyQuestGearPreview(t *testing.T) {
 				t.Fatal("expected one reward roll", f.Progress.Message)
 			}
 			g := f.Equipment[count]
+			if receipt := f.conversation().Errand; receipt.GearID != g.ID || receipt.GearBag != "Company bag" {
+				t.Fatal("missing quest gear destination", receipt)
+			}
 			if g.Affix == "" || name != g.Rarity+" "+f.fitted(g).Name {
 				t.Fatal("preview differs from awarded gear", name, g)
 			}
