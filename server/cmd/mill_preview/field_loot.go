@@ -284,6 +284,7 @@ func (f *fieldSession) approachLoot(id string) {
 	for _, p := range f.Drops {
 		if p.ID == id && f.anchor().dist(p.point) <= lootSight {
 			f.pending, f.engaging = "", ""
+			f.lootWalk = &lootPile{ID: p.ID, point: p.point}
 			f.path = f.travelMesh().route(f.anchor(), p.point)
 			if f.rider != "" && (len(f.path) == 0 || !f.canLootFrom(f.path[len(f.path)-1], p.point)) {
 				f.rider = ""

@@ -6,6 +6,7 @@ import (
 )
 
 type fieldCommand struct {
+	StopLoot    string      `json:"stop_loot,omitempty"`
 	SurveyRev   int         `json:"survey_rev,omitempty"`
 	ResumeDrill bool        `json:"resume_drill,omitempty"`
 	Fitting     string      `json:"fitting,omitempty"`
@@ -429,6 +430,7 @@ type fieldSession struct {
 	rescue            rescuePlan
 	contractBook      []contractDef
 	engaging          string
+	lootWalk          *lootPile
 	heroes            []fieldHero
 	storyDefs         []storyDef
 	storyHosts        []fieldSite

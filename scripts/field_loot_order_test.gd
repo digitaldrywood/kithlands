@@ -30,6 +30,8 @@ func _initialize() -> void:
 		link.enqueue("approach-loot:second")
 		_check(link.orders == ["loot:near:gold", "approach-loot:second"], "Stale " + action)
 
+	link.stop_loot("second")
+	_check(link.orders == ["loot:near:gold"] and link.intent.stop_loot == "second", "Escape kept the queued walk or lost a pickup")
 	link.free()
 	if not errors:
 		print("Loot navigation orders passed")

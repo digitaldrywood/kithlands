@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Stop on reaching loot
+
+In headless Chromium with two saved piles, [Y offered the visible bat](proofs/expedition-loot-dkEDl7/step1.webp). [Escape stopped the party](proofs/expedition-loot-dkEDl7/step2.webp) with gold unchanged. A new request stopped 2.49 m from the selected pile and [collected six gold](proofs/expedition-loot-dkEDl7/step3.webp). Another Y with no prompt sent no command. Explicit clicks and cycling in an open window remain separate. Go tests matching TestLoot, TestMountLoot and TestFieldAdventure passed alongside the headless Godot loot order, selection and window tests. Native and touch play remain unchecked.
+
 ## December 18 · Rewards while a companion waits
 
 A [paused finale](proofs/expedition-resume-1mCVYL/step1.webp) showed the required companion, Tess, XP, gold, Dewheart and the Supper Token. Replacing Brin with Rowan [kept the reward and both objectives](proofs/expedition-resume-1mCVYL/step2.webp) and [tracked the return](proofs/expedition-resume-1mCVYL/step3.webp) without moving the party. Inspected in headless Chromium on a disposable save. TestKeepsakeJournalComparison checked the equipped companion’s comparison and gear serial across swaps. TestMemoryReserveHistory checked reload, manual resumption and progress. TestMemoryTrainingPreview, TestMemoryResume, TestEveryJournalLevel, TestRejoinSplitHunt and field_journal_test passed. Native and tablet layouts remain unchecked.

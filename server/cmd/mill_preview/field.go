@@ -565,6 +565,14 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if id, ok := strings.CutPrefix(c.Action, "quest:"); ok {
 		c.Action = "talk:" + strings.TrimPrefix(id, "accept:")
 	}
+	if f.lootWalk != nil {
+		if c.StopLoot == f.lootWalk.ID {
+			f.path = nil
+		}
+		if len(f.path) == 0 || f.direction != (point{}) || c.Go || strings.HasPrefix(c.Action, "use:") || strings.HasPrefix(c.Action, "engage:") {
+			f.lootWalk = nil
+		}
+	}
 	if f.direction != (point{}) || c.Go || strings.HasPrefix(c.Action, "use:") {
 		f.interrupted = ""
 		f.detourHost = ""

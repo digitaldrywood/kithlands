@@ -150,6 +150,8 @@ func offer(origin: Vector2, touch: bool) -> void:
 	prompt.set_meta("pile", pile.id)
 	# Keep the epithet in the tooltip and full inventory heading.
 	var action := "Collect" if _automatic else "Loot"
+	if not pile.near:
+		action = "Walk %d m to" % ceili(origin.distance_to(Vector2(pile.x, pile.z)))
 	var heading := ("" if touch else shortcut_key + "   ") + action + "  " + str(pile.name).get_slice(",", 0)
 	# Keep room for the icon and the keyboard hint on longer titles.
 	var contents := _contents(pile)
@@ -158,6 +160,8 @@ func offer(origin: Vector2, touch: bool) -> void:
 	prompt.text = heading + "\n" + contents
 	prompt.accessibility_name = action + " " + pile.name + ", " + contents
 	prompt.tooltip_text = ("Collect everything from " if _automatic else "Inspect ") + pile.name
+	if not pile.near:
+		prompt.tooltip_text = "Walk to " + pile.name + (" and collect everything." if _automatic else " and inspect loot.") + "\nEsc stops the walk."
 	if pile.near and not touch and not _automatic:
 		prompt.tooltip_text += "\nShift-click or Shift+%s to take this pile." % shortcut_key
 	prompt.show()

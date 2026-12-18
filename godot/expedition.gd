@@ -309,6 +309,12 @@ func show_bag(page: String = "bag") -> void:
 		bag.show_page(page)
 
 
+func _stop_loot_walk() -> void:
+	if approaching != "":
+		link.stop_loot(approaching)
+		approaching = ""
+
+
 func _choose_loot(id := "", quick := false) -> void:
 	if (quick or state.get("auto_loot", false)) and id == "" and spoils.visible:
 		id = spoils.selection()
@@ -327,6 +333,7 @@ func _choose_loot(id := "", quick := false) -> void:
 		_open_or_collect(chosen.id)
 	else:
 		spoils.dismiss()
+		auto_run = false
 		approaching = chosen.id
 		link.enqueue("approach-loot:" + approaching)
 
@@ -378,7 +385,7 @@ func _refresh_loot(data: Dictionary) -> void:
 	drops.refresh(data, _loot_height, actors)
 	spoils.refresh(data)
 	if bag.visible or atlas.expanded or shelf.veil.visible or almanac.visible or trial.visible or council.visible:
-		approaching = ""
+		_stop_loot_walk()
 		spoils.dismiss()
 		spoils.prompt.hide()
 		return
@@ -397,7 +404,7 @@ func _refresh_loot(data: Dictionary) -> void:
 				approaching = ""
 				_open_or_collect(id)
 			return
-	approaching = ""
+	_stop_loot_walk()
 
 
 func navigate(p: Vector2) -> void:
@@ -434,7 +441,7 @@ func order(id: String) -> void:
 	if shelf.drill:
 		shelf.drill.record_input(id, hud)
 	auto_run = false
-	approaching = ""
+	_stop_loot_walk()
 	if id.begins_with("use:") and sites.has(id.substr(4)):
 		var site: Dictionary = sites[id.substr(4)]
 		if state.get("party") and not shelf.drill:
@@ -618,13 +625,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			if spoils.back():
 				return
 			spoils.dismiss()
-			approaching = ""
+			_stop_loot_walk()
 			return
 		if event.keycode == KEY_ESCAPE and not tactics.pending and _field_open() and not state.get("target") and shelf.trigger.visible:
 			shelf.trigger.pressed.emit()
 			return
 		if event.keycode == spoils.shortcut_key.unicode_at(0) and _field_open() and not tactics.pending:
-			_choose_loot("", event.shift_pressed)
+			if spoils.visible:
+				_choose_loot("", event.shift_pressed)
+			elif spoils.prompt.visible:
+				_choose_loot(spoils.prompt.get_meta("pile"), event.shift_pressed)
 			return
 		if tactics.handle_key(event):
 			return
@@ -733,7 +743,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 	if tactics.pending:
 		tactics.position_member(event.position)
 		return
-	approaching = ""
+	_stop_loot_walk()
 	var prior := spoils.selection()
 	spoils.dismiss()
 	var mouse: Vector2 = event.position
@@ -1640,7 +1650,7 @@ func _process(dt: float) -> void:
 	if "stick" in hud:
 		link.axis += hud.stick
 	if link.axis != Vector2.ZERO:
-		approaching = ""
+		_stop_loot_walk()
 	if not _field_open() or spirits.stage == "fallen":
 		link.axis = Vector2.ZERO
 	if is_finite(travel_bearing) and not looking:

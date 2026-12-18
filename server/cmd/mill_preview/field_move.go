@@ -57,6 +57,10 @@ func (f *fieldSession) move(dt float64) {
 	f.escort(dt)
 	f.lockTick(dt)
 	f.walkLeader(dt)
+	if f.lootWalk != nil && (len(f.path) == 0 || f.inReach(f.lootWalk.point)) {
+		f.path = nil
+		f.lootWalk = nil
+	}
 	next := f.anchor()
 	focus := f.formationTarget()
 	var entries []point

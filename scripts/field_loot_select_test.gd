@@ -110,6 +110,7 @@ func _run() -> void:
 		pile.near = false
 	_check(window.choose(Vector2.ZERO).id == "blocked", "Wrong remote target")
 	window.offer(Vector2.ZERO, false)
+	_check(window.prompt.text.contains("Walk 1 m to") and window.prompt.tooltip_text.contains("Esc"), "Missing walk warning")
 	_check(not window.prompt.tooltip_text.contains("Shift+Y"), "Quick loot offered out of range")
 	window.offer(Vector2(40., 40.), true)
 	_check(not window.prompt.visible, "Remote shortcut remained active")

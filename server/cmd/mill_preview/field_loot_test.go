@@ -590,6 +590,31 @@ func TestLootDoesNotFollowRespawn(t *testing.T) {
 	}
 }
 
+func TestLootWalkCancellation(t *testing.T) {
+	f := fresh(t)
+	at := f.foe("mill_bat").point
+	f.Foes = nil
+	id := f.drop(lootPile{point: at, Gold: 7})
+	start := f.anchor()
+	pulse(f, fieldCommand{Action: "approach-loot:" + id})
+	stop := f.anchor()
+	pulse(f, fieldCommand{StopLoot: id})
+	if stop == start || f.anchor() != stop || len(f.path) != 0 || len(f.Drops) != 1 {
+		t.Fatal("cancelled loot walk continued", start, stop, f.anchor())
+	}
+	pulse(f, fieldCommand{Action: "approach-loot:" + id})
+	pulse(f, fieldCommand{StopLoot: "stale"})
+	waitFor(t, f, func() bool { return len(f.path) == 0 })
+	if !f.inReach(at) || f.anchor().dist(at) < 2 || len(f.Drops) != 1 {
+		t.Fatal("walk failed to stop on entering reach", f.anchor(), at)
+	}
+	pulse(f, fieldCommand{Go: true, point: start})
+	pulse(f, fieldCommand{StopLoot: id})
+	if len(f.path) == 0 {
+		t.Fatal("stale cancellation stopped a subsequent walk")
+	}
+}
+
 func TestLootAutoRangedKill(t *testing.T) {
 	f := fresh(t)
 	f.AutoLoot = true
