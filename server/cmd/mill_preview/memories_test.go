@@ -194,8 +194,19 @@ func TestCompanionEvidence(t *testing.T) {
 			skipped := reloadOrders(t, f)
 			skipped.warp(skipped.place(q.NPC).point)
 			base := skipped.Gold
+			if !skipped.openQuestTopic(q.ID) {
+				t.Fatal("missing turn-in")
+			}
+			card := skipped.conversation()
+			lead := card.Errand.OptionalLoot
+			if !strings.Contains(card.Errand.Work, q.Evidence.Name) || strings.Contains(card.Clue, card.Errand.Work) {
+				t.Fatal("expected one clue hint in objectives", card)
+			}
+			if lead == nil || lead.ID != pile.ID || lead.point != pile.point || lead.Bonus != q.Evidence.Gold || q.Keepsake == nil && card.Replies[0].Label != "Finish without clue" || skipped.Gold != base || skipped.done(q.ID) {
+				t.Fatal("missing optional clue choice", card)
+			}
 			claimMemory(t, skipped, q, 0)
-			if !skipped.done(q.ID) || skipped.Gold != base+q.Gold || skipped.sourcePile(q, questSource{Site: evidenceSource}) != nil || !strings.Contains(skipped.conversation().Clue, q.Coda) {
+			if skipped.conversation().Errand.OptionalLoot != nil || !skipped.done(q.ID) || skipped.Gold != base+q.Gold || skipped.sourcePile(q, questSource{Site: evidenceSource}) != nil || !strings.Contains(skipped.conversation().Clue, q.Coda) {
 				t.Fatal("skipping the clue changed the base reward or left stale loot")
 			}
 			f.warp(pile.point)
@@ -206,6 +217,9 @@ func TestCompanionEvidence(t *testing.T) {
 			checkMarker(false)
 			f.warp(f.place(q.NPC).point)
 			gold := f.Gold
+			if !f.openQuestTopic(q.ID) || f.conversation().Errand.OptionalLoot != nil || q.Keepsake == nil && f.conversation().Replies[0].Label != "Complete quest" {
+				t.Fatal("already collected clue still offered")
+			}
 			claimMemory(t, f, q, 0)
 			if !f.done(q.ID) || f.Gold != gold+q.Gold+q.Evidence.Gold || !strings.Contains(f.conversation().Clue, q.Evidence.Coda) {
 				t.Fatal("missing clue payoff", f.Progress.Message)

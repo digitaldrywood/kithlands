@@ -203,6 +203,11 @@ func _ready() -> void:
 	add_child(council)
 	council.ordered.connect(order)
 	council.sheet.inspect_gear.connect(_inspect_reward)
+	council.sheet.locate_clue.connect(func(site: Dictionary):
+		council.handle_escape()
+		if not atlas.expanded:
+			atlas.toggle(site)
+	)
 	council.visibility_changed.connect(_field_labels)
 	bag.ordered.connect(order)
 	bag.trade_lead.connect(_trade_lead)

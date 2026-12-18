@@ -334,6 +334,8 @@ func (f *fieldSession) hostCard() *councilCard {
 	}
 	if status == "ready" && q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
 		details.Work = f.evidenceHint(q)
+		q.Description = strings.TrimSuffix(q.Description, "\n"+details.Work)
+		details.OptionalLoot = f.clueLocation(q)
 	}
 	if f.needsInvestigation(q) && count >= q.Goal {
 		details.Count, details.Goal = 0, 1
@@ -405,7 +407,11 @@ func (f *fieldSession) hostCard() *councilCard {
 				c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID + ":" + choice.ID, Label: choice.Name})
 			}
 		} else {
-			c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID, Label: "Complete quest"})
+			label := "Complete quest"
+			if details.OptionalLoot != nil {
+				label = "Finish without clue"
+			}
+			c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID, Label: label})
 		}
 	case "active":
 		if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
@@ -556,6 +562,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 	}
 	details.Status = "done"
+	details.OptionalLoot = nil
 	if choice != "" {
 		details.Icon = details.Choices[index].Icon
 		details.rewardArt = details.Choices[index].rewardArt

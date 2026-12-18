@@ -3,6 +3,7 @@ extends Control
 signal topic_selected(id: String)
 signal lead_selected(index: int)
 signal inspect_gear(id: String)
+signal locate_clue(site: Dictionary)
 signal submitted
 signal dismissed
 
@@ -29,6 +30,7 @@ var inspect_button: Button
 var picking := false
 var reward_index := -1
 var awaiting_reply := false
+var clue: Dictionary = {}
 var reward_heading: Label
 var reward_top := 0.
 var stacked_height := 0.
@@ -112,7 +114,7 @@ func _ready() -> void:
 	add_child(writing)
 	writing.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_button(accept, submitted.emit, RUST)
-	_button(back, dismissed.emit, Color("493025"))
+	_button(back, leave_or_locate, Color("493025"))
 	_button(close, dismissed.emit, RUST)
 	close.text = "×"
 	close.tooltip_text = "Leave conversation  [Esc]"
@@ -145,6 +147,13 @@ func _ready() -> void:
 	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	counter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	counter.add_theme_color_override("font_color", INK)
+
+
+func leave_or_locate() -> void:
+	if clue.is_empty():
+		dismissed.emit()
+	elif not awaiting_reply:
+		locate_clue.emit(clue)
 
 
 func _select(i: int) -> void:
@@ -209,7 +218,7 @@ func pick_reward(index: int) -> void:
 		button.add_theme_stylebox_override("hover", style if i == index else selected_style)
 		button.get_child(0).text = "✓" if i == index else str(i + 1)
 	accept.disabled = false
-	accept.text = "Claim reward %d" % (index + 1)
+	accept.text = "Claim reward %d" % (index + 1) if clue.is_empty() else "Finish without clue"
 
 
 func _reward_text(button: Button, text: String, x: float, y: float, width: float, pt: int, tint: Color) -> float:
@@ -316,6 +325,7 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 	face.texture = portrait if portrait else HUD.SCROLL
 	topics = card.topics if card.get("topics") else []
 	selected = card.get("selected", "")
+	clue = {}
 	var index := topics.find_custom(func(t): return t.id == selected)
 	page = floori(float(maxi(0, index)) / PAGE_SIZE)
 	set_pending(pending)
@@ -410,7 +420,10 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 				accept.text = "Ask about it"
 		accept.position = Vector2(22, y)
 		accept.size = Vector2(246, 50)
+	clue = data.get("optional_loot", {})
 	back.text = "Not now" if data.status == "offer" else "Farewell"
+	if not clue.is_empty():
+		back.text = "Map clue [M]"
 	back.position = Vector2(280 if accept.visible else 146, y)
 	back.size = Vector2(158 if accept.visible else 168, 50)
 	height = y + 72

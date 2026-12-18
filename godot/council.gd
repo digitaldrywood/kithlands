@@ -383,7 +383,9 @@ func _input(event: InputEvent) -> void:
 	if pending > 0:
 		return
 	if not scroll.visible:
-		if event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		if event.keycode == KEY_M and not sheet.clue.is_empty():
+			sheet.leave_or_locate()
+		elif event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 			sheet._turn(-1 if event.keycode == KEY_PAGEUP else 1)
 		elif not sheet.lead_buttons.is_empty() and event.keycode >= KEY_1 and event.keycode < KEY_1 + sheet.lead_buttons.size():
 			_choose(event.keycode - KEY_1)

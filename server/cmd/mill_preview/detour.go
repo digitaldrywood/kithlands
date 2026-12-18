@@ -8,6 +8,7 @@ import (
 )
 
 type errandDetails struct {
+	OptionalLoot *optionalLoot `json:"optional_loot,omitempty"`
 	rewardArt
 	Training    string         `json:"training,omitempty"`
 	Bonus       string         `json:"bonus,omitempty"`

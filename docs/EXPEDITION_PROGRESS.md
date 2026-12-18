@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Optional clues at turn-in
+
+In headless Chrome, M opened the water ledger map for Alden. On emulated touch, Fenn [selected a reward](proofs/expedition-ledger-oCjWKV/fenn3.webp), [mapped the unclaimed seal](proofs/expedition-ledger-oCjWKV/fenn4.webp) without accepting a payout or revealing unexplored ground, then returned and [chose the Kingfisher seal without the bonus](proofs/expedition-ledger-oCjWKV/fenn6.webp). TestCompanionEvidence covered all six companion patrols with and without clues after reload. Targeted patrol, host, journal history and supply tests, make validate-data, make balance-sim and a headless Godot Web export passed.
+
 ## December 18 · A founder’s chosen name
 
 Eight passages across five origin stories no longer assume the default hero name. In headless Chrome, a staged save with Rowan as founder followed the silver fry branch. [Tess’s handoff](proofs/expedition-ledger-oCjWKV/rowan3.webp) and [the completed journal](proofs/expedition-ledger-oCjWKV/rowan5.webp) both kept the spawning pool ending. The branch tests and make validate-data passed.

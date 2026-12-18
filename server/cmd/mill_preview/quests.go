@@ -666,6 +666,17 @@ func (f *fieldSession) evidenceDrop(enemy *foeState, pile *lootPile) {
 	}
 }
 
+func (f *fieldSession) clueLocation(q questDef) *optionalLoot {
+	if q.Evidence == nil || f.done(q.ID) || f.Marks["picked:"+q.ID+":"+evidenceSource] != 0 {
+		return nil
+	}
+	pile := f.sourcePile(q, questSource{Site: evidenceSource})
+	if pile == nil {
+		return nil
+	}
+	return &optionalLoot{fieldSite: fieldSite{point: pile.point, ID: pile.ID, Name: q.Evidence.Name, Kind: "evidence", Prop: "quest"}, Bonus: q.Evidence.Gold}
+}
+
 func (f *fieldSession) evidenceHint(q questDef) string {
 	e := q.Evidence
 	hint := fmt.Sprintf("Optional · Loot %s for %d extra gold", e.Name, e.Gold)
@@ -1164,10 +1175,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if offer || row.Ready {
 			dest = npc
 		}
-		if !offer && !inside && q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
-			if pile := f.sourcePile(q, questSource{Site: evidenceSource}); pile != nil {
-				row.OptionalLoot = &optionalLoot{fieldSite: fieldSite{point: pile.point, ID: pile.ID, Name: q.Evidence.Name, Kind: "evidence", Prop: "quest"}, Bonus: q.Evidence.Gold}
-			}
+		if !offer && !inside {
+			row.OptionalLoot = f.clueLocation(q)
 		}
 		active := !offer && !row.Ready
 		if active && dest.Kind == "merchant" {
