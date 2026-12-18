@@ -36,6 +36,7 @@ var split := false
 var hero_level := 1
 var topics: Array = []
 var selected := ""
+var follow_up := ""
 var page := 0
 var rows: Array[Button] = []
 var previous := Button.new()
@@ -399,8 +400,14 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		y = _leads(card.replies, y, pending)
 	y += 12 if branching else 26
 	accept.visible = not branching and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
+	follow_up = ""
 	if accept.visible:
 		accept.text = "Select a reward" if picking else card.replies[0].label
+		if data.status == "done" and card.replies.size() == 1 and card.replies[0].id.begins_with("track:"):
+			var target: String = card.replies[0].id.trim_prefix("track:")
+			if topics.any(func(t): return t.id == target and t.status == "offer"):
+				follow_up = target
+				accept.text = "Ask about it"
 		accept.position = Vector2(22, y)
 		accept.size = Vector2(246, 50)
 	back.text = "Not now" if data.status == "offer" else "Farewell"

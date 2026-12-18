@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Linn and the stolen lamp
+
+After a [turn-in](proofs/expedition-linn-9LTinM30/linn1.webp), [Ask about it](proofs/expedition-linn-9LTinM30/linn2.webp) opens the [next offer](proofs/expedition-linn-9LTinM30/linn3.webp) when the speaker offers the single lead. Other destinations retain tracking. Checked both actions in scripts/quest_sheet_test.gd headlessly. Inspected a browser playthrough with an isolated save and verified the last command was reply:topic:bells. The next quest still requires explicit acceptance.
+
 ## December 17 · A chord of brass
 
 The journal explains which corridor and side passage lead to the remaining bell in this save. Each bell has its own pitch, a swinging clapper and an explicit ring prompt. Repeat strikes leave progress intact. The second strike opens the eastern door and directs the party back to Miner Linn.

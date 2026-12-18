@@ -277,7 +277,19 @@ func _topics(council, orders: Array) -> void:
 		assert(sheet.back.position.y > sheet.prize_y + 56)
 	sheet.accept.pressed.emit()
 	assert(orders.back() == "reply:accept:" + quest.id)
+	card.errand.status = "done"
+	card.replies = [{"id": "track:" + first.id, "label": "Track next quest"}]
+	council.refresh({"council": card.duplicate(true)})
+	council._process(1.)
+	assert(sheet.accept.text == "Ask about it")
+	sheet.accept.pressed.emit()
+	assert(orders.back() == "reply:topic:" + first.id)
 	card.topics = [topics[4]]
+	council.refresh({"council": card.duplicate(true)})
+	council._process(1.)
+	assert(sheet.accept.text == "Track next quest")
+	sheet.accept.pressed.emit()
+	assert(orders.back() == "reply:track:" + first.id)
 	card.errand.quantity = 0
 	card.replies = null
 	council.refresh({"council": card.duplicate(true)})
