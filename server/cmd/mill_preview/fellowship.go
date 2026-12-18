@@ -171,7 +171,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: fmt.Sprintf("Level %d · %d XP · %d gold · +1 supply per local contract", v.Level, f.questXP(v.Level, v.XP), v.Gold), Replies: []answer{}}
 	if run := f.Fellows[d.ID]; run != nil {
 		path := v.Paths[run.Path]
-		if run.Pending && !run.Paused && !f.inBattle() {
+		if run.Pending && !f.inBattle() {
 			item := f.material(path.Gift)
 			c.Quest = v.Title
 			c.Clue = path.conclusion()
@@ -182,6 +182,22 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 			return c
 		}
 		if run.Stage < len(path.Stops) {
+			if run.Paused && !f.inBattle() {
+				step := run.checkpoint(v)
+				c.Quest = v.Title
+				c.Clue = path.Label + " · " + step.Progress
+				c.Question = v.Clue
+				if run.Stage > 0 {
+					c.Question = path.Stops[run.Stage-1].Note
+				}
+				c.Response = step.Recap
+				if run.Retry {
+					c.Response = run.restartHint(path)
+				}
+				c.Reward = f.guideReward(d.ID, v, run)
+				c.Replies = []answer{{ID: "aid:resume:" + d.ID, Label: "Resume with " + v.Name}}
+				return c
+			}
 			return nil
 		}
 		c.Solved = true
@@ -212,10 +228,19 @@ func (f *fieldSession) fellowReply(action string) {
 		return
 	}
 	if r := f.Fellows[id]; r != nil {
+		if action == "reply:aid:resume:"+id && r.Paused && !r.Pending && f.switchFellow("resume") {
+			r.Guide = d.Fellow.home
+			f.meeting = questMeeting{}
+			return
+		}
 		if !r.Pending || c.Errand == nil || action != "reply:"+c.Replies[0].ID {
 			return
 		}
 		path := d.Fellow.Paths[r.Path]
+		if r.Paused {
+			r.Guide = d.Fellow.home
+			r.Paused = false
+		}
 		r.Pending = false
 		r.Stage++
 		f.meeting = questMeeting{}
@@ -286,6 +311,9 @@ func (f *fieldSession) switchFellow(action string) bool {
 		return false
 	}
 	r.Paused = !r.Paused
+	if f.meeting.fellow == id {
+		f.meeting = questMeeting{}
+	}
 	f.pending = ""
 	f.path = nil
 	f.gathering = ""
@@ -386,6 +414,9 @@ func (f *fieldSession) fellowOption(site fieldSite) (option, bool) {
 		return option{ID: site.ID, Label: stop.Action}, site.ID == fellowID(id, stop.At)
 	}
 	r := f.Fellows[id]
+	if r != nil && r.Paused && f.fellowGift(id) == "" {
+		return option{ID: site.ID, Label: "Talk to " + site.Name}, site.ID == fellowID(id, 0) && !f.inBattle()
+	}
 	return option{ID: site.ID, Label: site.Name}, site.ID == fellowID(id, 0) && (r == nil || f.fellowGift(id) != "")
 }
 

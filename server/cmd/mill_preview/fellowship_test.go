@@ -132,6 +132,59 @@ func TestGuideLegacyReceipt(t *testing.T) {
 	}
 }
 
+func TestErrandGuideReturn(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			key := detourID(d.ID)
+			f.questItem(key, 1)
+			path := d.Fellow.Paths[0]
+			f.Fellows = map[string]*fellowshipRun{d.ID: {Stage: 1, Guide: d.Fellow.home}}
+			back := pulse(f, fieldCommand{Action: "story:errand:" + d.ID})
+			if back.Guidance != key || !back.Fellow.Paused || back.Story.Name == d.Fellow.Title {
+				t.Fatal("guide took over the errand", back.Guidance, back.Story.Name)
+			}
+			f = reloadOrders(t, f)
+			site := f.place(fellowID(d.ID, 0))
+			f.warp(site.point)
+			f.visitFellow(site)
+			card := f.fellowCard(d)
+			if card == nil || len(card.Replies) != 1 || card.Question != path.Stops[0].Note || !strings.Contains(card.Clue, path.Label) {
+				t.Fatal("guide lost the chosen path", card)
+			}
+			resume := "reply:" + card.Replies[0].ID
+			f.fellowReply("reply:aid:" + d.ID + ":decline")
+			f.fellowReply(resume)
+			if !f.Fellows[d.ID].Paused {
+				t.Fatal("dismissed dialogue resumed the guide")
+			}
+			f.visitFellow(site)
+			f.fellowReply(resume)
+			v := f.frame(false)
+			if !v.Fellow.Active || v.Guidance != "@story" || v.Fellow.Reward != card.Reward || f.Fellows[d.ID].Stage != 1 {
+				t.Fatal("guide restarted or lost focus", v.Fellow, v.Guidance)
+			}
+			if !f.switchFellow("pause") || f.frame(false).Guidance != key {
+				t.Fatal("errand pin lost")
+			}
+			r := f.Fellows[d.ID]
+			r.Stage, r.Pending, r.Retry = len(path.Stops)-1, true, false
+			gold := f.Gold
+			f.visitFellow(site)
+			f.fellowReply(resume)
+			if !r.Paused || !r.Pending || f.Gold != gold {
+				t.Fatal("stale resume paid a reward")
+			}
+			for range 2 {
+				f.fellowReply("reply:aid:claim:" + d.ID)
+			}
+			if f.Gold != gold+d.Fellow.Gold || f.fellowGift(d.ID) != path.Gift || f.frame(false).Guidance != key {
+				t.Fatal("paused turn-in lost its reward or displaced the errand")
+			}
+		})
+	}
+}
+
 func TestGuideFocus(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

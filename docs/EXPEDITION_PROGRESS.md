@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Meeting a paused guide
+
+In isolated Chromium, clicked Bren while tracking Kit’s deliveries. The [saved choice](proofs/expedition-guide-mppCoe/mppCoe-2.webp) led back to [sewing the grain sacks at 1/5](proofs/expedition-guide-mppCoe/mppCoe-3.webp). A separate [5/5 turn-in](proofs/expedition-guide-mppCoe/gd3hNb-2.webp) awarded [8 XP, 12 gold and 3 flax](proofs/expedition-guide-mppCoe/gd3hNb-3.webp) and kept West wheat tracked. TestErrandGuideReturn covers nine homelands, including save and reload, stale replies, dismissal and duplicate claims. Targeted guide, errand and headless Godot journal, notice and quest sheet tests passed.
+
 ## December 18 · Back to West wheat
 
 TestUnfinishedErrandReturn checked all nine origins through save, reload, a refused off-site return and a solo return with unchanged rewards and progress. TestHomelandVisit and TestFellowshipJournalReturn passed, including the XP preview. Headless Godot passed the journal, class picker and notice tests. In isolated Chromium, [Alden’s journal](proofs/expedition-resume-retFNY/2.webp) resumed Kit’s deliveries at 1/3. The first run showed an unrelated chapter objective. After the fix the [arrival](proofs/expedition-resume-retFNY/3.webp) and [field tracker](proofs/expedition-resume-retFNY/4.webp) both directed Alden to West wheat, 49 m away.

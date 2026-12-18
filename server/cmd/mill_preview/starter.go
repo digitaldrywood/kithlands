@@ -421,6 +421,10 @@ func (f *fieldSession) storyAction(action string) bool {
 		if f.story(hero).ID == "" || f.Marks[key] <= 0 || f.done(key) || f.visitReady(hero) || f.Rescue.Active || f.Progress.HP[f.Leader] <= 0 || !f.storyAction("story:"+hero) {
 			return false
 		}
+		if run, path := f.activeFellow(); run != nil {
+			run.returnParcel(path)
+			run.Paused = true
+		}
 		f.journalAction("pin:" + key)
 		return true
 	}
