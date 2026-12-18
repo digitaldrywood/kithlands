@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · From the quay to the mill
+
+All nine origin stories remember whether the hero finished the local errand before accepting the main quest. The journal and the first speaker or object now connect that result to the opening problem. Players who start directly keep the original opening. The first two fights in each origin identify the target by its name in combat. Vara needs to defeat the Watch Hound, for example, and Sol can complete the vow without waiting for sunset.
+
+In headless Chrome, an isolated save placed Alden at Elin after a simulated bread run and actual reward selection. The [journal](proofs/expedition-handoff-g1p4of1e/firstwatch2.webp) explained why the islands needed the wheel tomorrow. I declined, [spoke to Elin again](proofs/expedition-handoff-g1p4of1e/firstwatch4.webp), accepted, crossed the bridge, [fought the Sluice Bat](proofs/expedition-handoff-g1p4of1e/firstwatch9.webp) and checked [the cut rope and next puzzle](proofs/expedition-handoff-g1p4of1e/firstwatch10.webp). This run did not replay the baking steps or inspect the other eight openings visually.
+
+Passed `make validate-data balance-sim` and `cd server && go test -p 1 ./cmd/mill_preview -run '^Test(DetourHostConversation|.*Opening.*|Starter.*|.*Origin.*|.*Story.*|.*Habitat.*)$' -count=1`. TestDetourHostConversation reloads each paid errand, compares both enemy names to the objectives, declines the offer and accepts it again without a second payout.
+
 ## December 18 · Calling a rare hunt
 
 All five summons and trophy descriptions now name the search ground used by the tracker. The earlier clue for Aurik sent players to Old Ore Road while the map asked for Quarry road. The clues retain nearby landmarks and advice for each fight.

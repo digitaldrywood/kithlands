@@ -991,6 +991,42 @@ func TestDetourHostConversation(t *testing.T) {
 			if f.Progress.XP != xp+reward || f.Gold != gold+d.Detour.Gold || f.Marks["done:"+key] != 1 || f.count(d.Detour.Item) != goods+2 {
 				t.Fatal("incorrect payout")
 			}
+			path := filepath.Join(t.TempDir(), "opening.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			loaded, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i, step := range d.Steps {
+				if loaded.earlyStoryPatrol(d, i) {
+					target := loaded.foe(d.stepID(i))
+					if target == nil || !strings.Contains(step[1], target.Name) {
+						t.Fatal("objective and target disagree", step, target)
+					}
+				}
+			}
+			first := d.stepID(0)
+			loaded.warp(loaded.place(first).point)
+			for _, accept := range []bool{false, true} {
+				if story := loaded.frame(false).Story; !story.Offer || story.Description != d.Detour.OpeningIntro {
+					t.Fatal("lost local errand in journal", story)
+				}
+				loaded.advanceStory(first, false)
+				card := loaded.conversation()
+				if card == nil || card.Clue != d.Detour.OpeningRequest || card.Name != d.Opening.Speaker {
+					t.Fatal("lost local errand in opening", card)
+				}
+				if !accept {
+					loaded.reply("reply:" + card.Dismiss)
+				} else {
+					loaded.reply("reply:opening:" + d.ID)
+				}
+			}
+			if loaded.Chapters[d.ID] != 1 || loaded.Gold != f.Gold || loaded.frame(false).Story.Description != d.Steps[0][2] {
+				t.Fatal("opening did not return to the main story")
+			}
 		})
 	}
 }

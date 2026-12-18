@@ -1,6 +1,8 @@
 {
   "alden": {
-    "openingLead":"“That was my last sack of flour. Ask Elin what’s holding up the mill wheel.”",
+    "openingIntro":"I delivered bread to all three islands. We’ll need the mill for tomorrow’s loaves. Kit wants me to ask Elin why the wheel stopped.",
+    "openingRequest":"I saw all three shutters open. You bought us a day. Hear that scraping? A bat’s caught in the sluice rope. Drive it off before I turn the wheel or we’ll lose the axle.",
+    "openingLead":"“We’ve enough bread for tonight. Ask Elin what’s holding up the mill wheel.”",
     "rewards":[{"slot":"hands","affix":"Kingfisher"},{"slot":"feet","affix":"Oak"}],
     "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":22, "legacyGold":14, "level":1, "xp":24,
     "bakery":{"sheaves":3,"capacity":5,"sites":[
@@ -26,6 +28,8 @@
     "paths":[[[0,25],[0,42],[-13,39],[-28,48],[-19,58],[-4,65],[8,57],[30,58],[36,43],[25,25]],[[0,42],[8,57]]]
   },
   "rook": {
+    "openingIntro":"The nursery windows have steamed up again. Evre says the children found ash prints outside. I’ll check the ember jar.",
+    "openingRequest":"A child has drawn a circle in the soot around the jar. Only one of the mother tree’s three coals is inside. Fresh ash prints lead away from it.",
     "openingLead":"“The children found ash prints by the nursery. Look for the ember jar.”",
     "rewards":[{"slot":"wrists","affix":"Fox"},{"slot":"shoulders","affix":"Oak"}],
     "puzzle":"Open all three vents",
@@ -47,6 +51,8 @@
     "paths":[[[-25,23],[-29,45],[-17,61],[0,66],[18,60],[28,45],[25,23]],[[28,45],[14,39],[1,42],[-13,39],[-29,45]],[[0,23],[1,42]]]
   },
   "mira": {
+    "openingIntro":"Lume’s moths have settled on every flower except the speckled ones. I’ll take a closer look at those petals.",
+    "openingRequest":"The moths lift off as you reach in. The speckles come away on your fingers. They smell like the water at the bottom of the well. A bat stirs above it.",
     "openingLead":"“See those speckled petals? Pick a few before the moths settle on them.”",
     "rewards":[{"slot":"waist","affix":"Minnow"},{"slot":"hands","affix":"Heron"}],
     "host":"Lume", "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":16, "legacyGold":13, "level":1, "xp":20,
@@ -68,6 +74,8 @@
     "paths":[[[0,-24],[0,-43],[-13,-33],[-32,-52],[-12,-55],[0,-43],[12,-55],[30,-51],[15,-34],[0,-43]], [[-12,-55],[0,-66],[12,-55]]]
   },
   "brin": {
+    "openingIntro":"Nell heard her father’s lunchbox rattle again. Three children took lunch below today. I’ll knock on the rock face and listen.",
+    "openingRequest":"Three knocks answer yours. Then a lunch tin rattles against the rock. A raider guards the way to the lift. Get the children out.",
     "openingLead":"“Three children took lunch down the mine. Knock on the rock face. Listen for an answer.”",
     "rewards":[{"slot":"head","affix":"Fox"},{"slot":"wrists","affix":"Oak"}],
     "puzzle":"Recover the mine cart",
@@ -90,6 +98,8 @@
     "paths":[[[24,24],[25,41],[4,43],[-16,39],[-28,55],[-11,55],[3,65],[27,65],[34,55],[25,41]],[[0,24],[4,43]]]
   },
   "kest": {
+    "openingIntro":"Tal’s taking medicine up in a basket. Someone else carried a basket down from the nest. I’ll look for tracks in the bracken.",
+    "openingRequest":"Below the ribboned peaks, a boot print sinks deep into the bracken. A kestrel feather sticks to the heel. A wolf is sniffing along the trail to the missing eggs.",
     "openingLead":"“I saw someone leave the nest with a basket. Look for tracks in the bracken.”",
     "rewards":[{"slot":"feet","affix":"Fox"},{"slot":"shoulders","affix":"Oak"}],
     "host":"Tal", "name":"The wind census", "district":"Three Sisters", "role":"Courier", "mode":"survey", "item":"fern", "gold":16, "level":1, "xp":16,
@@ -113,6 +123,8 @@
     "paths":[[[-24,-24],[-26,-44],[-13,-51],[-34,-66]],[[-13,-51],[3,-58],[16,-45],[33,-65]],[[16,-45],[24,-24]]]
   },
   "fenn": {
+    "openingIntro":"Inne found Gran’s name on the buoy. On a vial that washed up beside it she found mine. I need to see what’s inside.",
+    "openingRequest":"The same salt crust that hid the divers’ names peels off the vial. Your fever draught label is intact. Blue dye leaks past the cork. A nymph darts at the glass.",
     "openingLead":"“Those vials washed up with the buoy. One still has your label on it.”",
     "rewards":[{"slot":"hands","affix":"Minnow"},{"slot":"waist","affix":"Oak"}],
     "puzzle":"Play the four-note call",
@@ -135,6 +147,8 @@
     "paths":[[[-24,-24],[-33,-36],[-31,-58],[-13,-63],[2,-65],[19,-60],[31,-53],[33,-38],[24,-24]],[[0,-24],[0,-39],[-12,-48],[-31,-58]],[[0,-39],[17,-43],[31,-53]]]
   },
   "vara": {
+    "openingIntro":"Io’s new daylight exposed blue ink in the library. The court informant who came for a lamp asked about my sister. I need to know why.",
+    "openingRequest":"So you got the mirrors working. See that blue ink? I watched them write your sister’s name in it. The lookout’s hiding the ledger under the broken clock. I’ll hold the door.",
     "openingLead":"“The court informant came for a lamp. She asked if your sister was safe.”",
     "rewards":[{"slot":"shoulders","affix":"Fox"},{"slot":"head","affix":"Heron"}],
     "puzzle":"Light all three mirrors",
@@ -156,6 +170,8 @@
     "paths":[[[-24,24],[-24,42],[-35,53],[-27,64],[-6,67],[7,54],[23,60],[33,40],[12,39],[0,24]], [[-24,42],[-5,39],[7,54]]]
   },
   "oren": {
+    "openingIntro":"Linn heard a sleeper speak after I brought the gifts. Now the reeds are whispering too. I’ll listen at the shrine.",
+    "openingRequest":"The whisper follows you from the sleepers to the shrine. A pale seed drifts against the current. Keep it safe from the bat circling overhead until it can take root.",
     "openingLead":"“Hear the reeds? Go to the shrine. They’ve been whispering since the frogs fell silent.”",
     "rewards":[{"slot":"wrists","affix":"Minnow"},{"slot":"feet","affix":"Oak"}],
     "host":"Linn", "name":"A gift for the sleepers", "district":"Underleaf", "role":"Hermit", "mode":"ferry", "item":"honey", "gold":18, "legacyGold":15, "level":1, "xp":18,
@@ -178,6 +194,8 @@
     "paths":[[[0,-24],[-11,-35],[0,-45],[15,-42],[32,-42]],[[0,-45],[-8,-57],[-21,-46],[-33,-53]],[[-8,-57],[1,-68],[16,-66],[15,-42]], [[32,-42],[24,-24]]]
   },
   "sol": {
+    "openingIntro":"The pilgrims are crossing beneath Vael’s arches. One brought back the oath I broke the night the river rose. I’ll read what’s left.",
+    "openingRequest":"The pilgrim has stitched two scraps together. Only the last line survives. The guardian bars the cloister. Defeat it to reach the flame you swore to protect.",
     "openingLead":"“A pilgrim found your broken oath. Can you still read the last line?”",
     "rewards":[{"slot":"waist","affix":"Fox"},{"slot":"head","affix":"Heron"}],
     "host":"Vael", "name":"On both sides of the tide", "district":"The Salt Cloisters", "role":"Warden", "mode":"survey", "item":"sage", "gold":16, "level":1, "xp":16,

@@ -33,6 +33,7 @@ type fieldSite struct {
 }
 
 type patrol struct {
+	storyName     string
 	storyGuardian bool
 	Group         string `json:"group,omitempty"`
 	point

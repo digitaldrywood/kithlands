@@ -619,6 +619,7 @@ Develop:
 - [x] Salvaging
 - [x] Appearance customization · [Equipment portrait and return to cloak](proofs/expedition-mirror-izUmP0KE/choices.webp)
 - [x] Equipment tooltips
+- [x] [Connect all nine local errands to their main story openings](EXPEDITION_PROGRESS.md#december-18--from-the-quay-to-the-mill) and identify all 18 early combat targets by name.
 - [x] [Match all five rare hunt clues and trophies to their map labels](EXPEDITION_PROGRESS.md#december-18--calling-a-rare-hunt) and check a paid summon through reload in the browser.
 - [x] [Open matching recipes from a bag stack](EXPEDITION_PROGRESS.md#december-18--from-loot-to-recipes), search by hunt or trophy and locate the crafting station without automatic travel.
 - [x] [Separate champion pouches at camp and explain how to use unclaimed Bell ash](EXPEDITION_PROGRESS.md#december-18--champion-pouches-at-camp). Preserve individual pickup and avoid promising previously collected loot.

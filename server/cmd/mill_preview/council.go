@@ -51,8 +51,12 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 		piece := f.fittedFor(f.classPiece(h, d.Chronicle.Reward), h)
 		details.Item, details.Icon, details.Quantity = piece.Name, piece.Icon, 1
 	}
+	request := d.Opening.Request
+	if f.done(detourID(d.ID)) {
+		request = d.Detour.OpeningRequest
+	}
 	return &councilCard{
-		Dismiss: "opening:" + d.ID + ":decline", HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: d.Opening.Request,
+		Dismiss: "opening:" + d.ID + ":decline", HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: request,
 		Question: d.Steps[1][1], Errand: details,
 		Replies: []answer{{ID: "opening:" + d.ID, Label: "Accept quest"}},
 	}

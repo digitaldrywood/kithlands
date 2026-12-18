@@ -26,6 +26,7 @@ type storyDef struct {
 	Jump                      jumpProfile
 	Technique                 regionalTechnique
 	Habitat                   *storyHabitat
+	FoeNames                  map[int]string
 	Project                   *townProject `json:"-"`
 	Wayside                   *wayside     `json:"-"`
 	Detour                    *detourPlan
@@ -267,7 +268,14 @@ func (f *fieldSession) initStories(dir string) error {
 			p := center.add(d.location(j))
 			prop := step[0]
 			if _, enemy := f.rules.Foes[prop]; enemy {
-				f.world.Patrols = append(f.world.Patrols, patrol{storyGuardian: j == sentinel, point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
+				name := d.FoeNames[j]
+				if native := f.natives[d.stepID(j)]; native != nil {
+					name = native.Name
+				}
+				if f.earlyStoryPatrol(d, j) && (name == "" || !strings.Contains(step[1], name)) {
+					return fmt.Errorf("missing target name in %s step %d", d.ID, j)
+				}
+				f.world.Patrols = append(f.world.Patrols, patrol{storyName: name, storyGuardian: j == sentinel, point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
 				prop = "trail"
 			}
 			name := step[1]
@@ -349,7 +357,9 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 		return
 	}
 	text := d.Intro
-	if step > 0 {
+	if step == 0 && f.done(detourID(d.ID)) {
+		text = d.Detour.OpeningIntro
+	} else if step > 0 {
 		text = d.Steps[step-1][2]
 	}
 	frame.Story = storyCard{Level: 1, ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}

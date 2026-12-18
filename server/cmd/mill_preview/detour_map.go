@@ -50,6 +50,7 @@ type detourPlan struct {
 	Host, Name, District, Role, Mode, Item   string
 	Hook, Help, Carry, Active, Ready, Finish string
 	OpeningLead                              string
+	OpeningIntro, OpeningRequest             string
 	Gold, LegacyGold                         int
 	Sequence, Links                          []int
 	LitLabel, DarkLabel                      string
@@ -99,7 +100,7 @@ func stopID(id string, index int) string { return detourID(id) + "_" + strconv.I
 // rectangular navigation contract used by walls, casting and party members.
 func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json.RawMessage, error) {
 	p := d.Detour
-	if p == nil || p.Host == "" || p.Name == "" || len(p.Stops) != 4 || len(p.Paths) == 0 || p.Gold < 0 || p.Hook == "" || p.Active == "" || p.Ready == "" || p.Finish == "" || p.OpeningLead == "" || p.Help == "" || p.Item == "" || !slices.Contains([]string{"gather", "links", "order", "survey", "ferry"}, p.Mode) {
+	if p == nil || p.Host == "" || p.Name == "" || len(p.Stops) != 4 || len(p.Paths) == 0 || p.Gold < 0 || p.Hook == "" || p.Active == "" || p.Ready == "" || p.Finish == "" || p.OpeningLead == "" || p.OpeningIntro == "" || p.OpeningRequest == "" || p.Help == "" || p.Item == "" || !slices.Contains([]string{"gather", "links", "order", "survey", "ferry"}, p.Mode) {
 		return nil, fmt.Errorf("invalid extension for %s", d.ID)
 	}
 	if p.XP < 1 || p.Level < 1 || p.LegacyGold < 0 {

@@ -129,8 +129,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			if p.storyGuardian {
 				hp = max(hp, f.rules.Origin.GuardianHP)
 			}
-			if n := f.natives[p.ID]; n != nil {
-				spec.Name = n.Name
+			if p.storyName != "" {
+				spec.Name = p.storyName
 			}
 		}
 		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
