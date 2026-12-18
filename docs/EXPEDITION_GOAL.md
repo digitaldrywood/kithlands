@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Let companions return fire against ranged attackers](EXPEDITION_PROGRESS.md#december-17--return-fire-at-slate-pass) while respecting the player’s threat settings and manual pursuit.
 - [x] [Recover optional evidence from Copper Thieves](EXPEDITION_PROGRESS.md#december-17--evidence-on-the-ore-road) for additional pay and a different hand-in.
 - [x] [Connect Vale side quests to unfinished stories](EXPEDITION_PROGRESS.md#december-17--the-cut-cable) with optional conversations and map pins that respect prerequisites.
 - [x] [Offer a trained companion for quest supplies and commissions](EXPEDITION_PROGRESS.md#december-17--a-sharper-edge) and keep gathering and forging under player control.

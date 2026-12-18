@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Return fire at Slate pass
+
+At five metres a Copper Thief could kill Alden while Rook waited for a melee opener. A basic projectile that damages a surviving tank outside melee reach now generates threat for that tank against the attacker. The usual projected threat limit still controls companion attacks. No change to damage or pursuit.
+
+In a level-four browser replay the thief [targeted Alden at 110 HP](proofs/expedition-defense-oSKXbDm7/range1.webp). Alden took nine damage and [Rook answered for sixteen](proofs/expedition-defense-oSKXbDm7/range2.webp). Alden only [closed to 2.1 m](proofs/expedition-defense-oSKXbDm7/range3.webp) after Enter. Leaving the pair unattended through Rockfall still caused a wipe in the server simulation. Profile tests, defensive threat boundaries, evidence regression and make balance-sim passed. Native inspection remains open.
+
 ## December 17 · Evidence on the ore road
 
 The missing shift and The second toll now give the player a reason to search the thieves. Bring the foreman’s lamp for six more gold or the stolen seal for eight. Each item changes Linn’s dialogue and the ending in the journal. The original patrol counts and base rewards remain available. Claiming without the evidence clears only the quest item from its pile.

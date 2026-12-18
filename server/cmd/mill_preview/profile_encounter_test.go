@@ -6,6 +6,69 @@ import (
 	"testing"
 )
 
+func TestRangedDefenseThreat(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.awardXP(f.rules.Levels[3])
+	f.rest(&f.Progress)
+	e := f.foe("slate")
+	f.warp(e.point.add(point{X: 4.8}))
+	p := f.profilePair(striker).Normal
+	p.Avoid, p.Damage, p.Threat, p.Cooldowns = true, true, 85, "boss"
+	setProfile(t, f, striker, "normal", p)
+	start := f.anchor()
+	hp, enemyHP := f.Progress.HP[tank], e.HP
+	e.Chasing = true
+	e.Timer = 0.5
+	if f.allowBasic(striker, e, p) || e.Threat[tank] != 0 {
+		t.Fatal("fired before the tank was hit")
+	}
+	for range 40 {
+		pulse(f, fieldCommand{})
+		if e.HP < enemyHP {
+			break
+		}
+	}
+	if f.Progress.HP[tank] >= hp || e.HP >= enemyHP || e.Threat[striker] <= 0 || f.anchor() != start {
+		t.Fatal("expected a ranged reply without pursuit", e.HP, e.Threat, f.decisions, f.anchor())
+	}
+	if f.threatTarget(e, 0) != tank || f.threatPercent(striker, e, 0) > p.Threat {
+		t.Fatal("companion exceeded the threat limit", e.Threat)
+	}
+	add := f.foe("mine")
+	if add.Chasing || add.Threat[tank] != 0 || f.allowBasic(striker, add, p) {
+		t.Fatal("defending against one thief pulled another")
+	}
+	p.Threat = 1
+	if f.allowBasic(striker, e, p) {
+		t.Fatal("ignored stricter threat limit")
+	}
+}
+
+func TestDefensiveThreatBoundaries(t *testing.T) {
+	for _, scenario := range []string{"close", "area", "down", "other", "idle"} {
+		t.Run(scenario, func(t *testing.T) {
+			f := marchingTrio(t)
+			e := f.foe("slate")
+			f.warp(e.point.add(point{X: 5}))
+			e.Chasing = scenario != "idle"
+			victim := tank
+			switch scenario {
+			case "close":
+				f.warp(e.point)
+			case "down":
+				f.Progress.HP[tank] = 1
+			case "other":
+				victim = striker
+			}
+			f.hurt(e, victim, 8, scenario == "area")
+			if e.Threat[victim] != 0 {
+				t.Fatal("unexpected defensive threat", e.Threat)
+			}
+		})
+	}
+}
+
 func TestGuardianProfilePriority(t *testing.T) {
 	for _, mode := range []string{"interrupt", "guard", "far", "empty", "spent"} {
 		t.Run(mode, func(t *testing.T) {

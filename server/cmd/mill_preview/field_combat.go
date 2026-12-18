@@ -875,6 +875,9 @@ func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast s
 	if !heavy {
 		impact.Projectile = f.basicSpec(e.fieldEnemy).Projectile
 		impact.Melee = impact.Projectile == ""
+		if !impact.Melee && amount > 0 && e.Chasing && f.Progress.HP[victim] > 0 && victim == f.roleIndex(tank) && e.dist(f.Members[victim]) > f.attackReach(victim) {
+			e.Threat[victim] += float64(power)
+		}
 	}
 	f.events = append(f.events, impact)
 	f.ripple(victim)
