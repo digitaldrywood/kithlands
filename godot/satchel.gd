@@ -248,7 +248,12 @@ func _ready() -> void:
 	shelf.item_selected.connect(_set_shelf)
 	_button(compare, "", _compare)
 	compare.hide()
-	_button(chapter, "", func(): Journal.open_chapter(self, chapter_id))
+	_button(chapter, "", func():
+		if page == "roster" and chapter_id.begins_with("review_join:"):
+			picker.review_join(chapter_id.trim_prefix("review_join:"))
+		else:
+			Journal.open_chapter(self, chapter_id)
+	)
 	chapter.hide()
 	_button(secondary, "", _perform.bind(true))
 	_button(action, "", _perform.bind(false))
@@ -1637,6 +1642,8 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	var suggestion := picker.suggested_class(e, state)
 	if suggestion:
 		lines.append("[color=#91dbef]Open %s slot   ·   Classes  ›  %s[/color]" % [suggestion.role, suggestion.title])
+		if e.get("join_preview"):
+			_chapter("review_join:" + e.id, "Review joining as " + suggestion.title)
 	if e.get("reserve_status"):
 		lines.append("[color=#f3ce87]Returns with %s   ·   Rest to recover[/color]" % e.reserve_status)
 	if e.get("swap") and state.get("can_swap"):

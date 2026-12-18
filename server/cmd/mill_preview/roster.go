@@ -26,6 +26,7 @@ type swapPreview struct {
 
 type fieldHero struct {
 	ReserveStatus string                 `json:"reserve_status,omitempty"`
+	JoinPreview   *classLineup           `json:"join_preview,omitempty"`
 	OpenClass     string                 `json:"open_class,omitempty"`
 	Swap          *swapPreview           `json:"swap,omitempty"`
 	ClassPreviews map[string]classLineup `json:"class_previews,omitempty"`
@@ -556,7 +557,16 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 				v.Roster[i].ReserveStatus = fmt.Sprintf("%d HP · %d MP", hp, int(vitals.Mana))
 			}
 			if v.Roster[i].Swap != nil && f.Progress.Size < 3 {
-				v.Roster[i].OpenClass = f.vacancyClass(v.Roster[i]).ID
+				choice := f.vacancyClass(v.Roster[i])
+				v.Roster[i].OpenClass = choice.ID
+				if choice.ID != "" {
+					plan := classLineup{Leader: f.Lineup[f.Leader]}
+					for _, member := range f.Lineup[:f.Progress.Size] {
+						plan.Slots[f.roleOrder(f.hero(member).Role)] = member
+					}
+					plan.Slots[f.roleOrder(choice.Role)] = h.ID
+					v.Roster[i].JoinPreview = &plan
+				}
 			}
 		}
 		if v.CanSwap && v.Roster[i].Active && len(f.Unlocked) > 1 {

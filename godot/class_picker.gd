@@ -17,6 +17,7 @@ var change := Button.new()
 var cancel := Button.new()
 var pending := ""
 var proposal := {}
+var joining := false
 var hero_id := ""
 var current: Dictionary = {}
 
@@ -153,6 +154,8 @@ func _expand(open: bool) -> void:
 
 
 func _clear_review() -> void:
+	joining = false
+	change.text = "Change class"
 	pending = ""
 	proposal = {}
 	toggle.show()
@@ -164,6 +167,9 @@ func _clear_review() -> void:
 func cancel_review() -> bool:
 	if pending.is_empty():
 		return false
+	if joining:
+		_expand(false)
+		return true
 	var previous := pending
 	_clear_review()
 	refresh(current, data_cache)
@@ -176,7 +182,7 @@ func cancel_review() -> bool:
 func _confirm() -> void:
 	if pending.is_empty() or not data_cache.can_swap:
 		return
-	var command := "class:" + hero_id + ":" + pending
+	var command := ("join-class:" if joining else "class:") + hero_id + ":" + pending
 	_expand(false)
 	ordered.emit(command)
 
@@ -189,6 +195,22 @@ func _choose(index: int) -> void:
 	if plan.is_empty():
 		ordered.emit("class:" + hero_id + ":" + option.id)
 		return
+	_review(option, plan)
+
+
+func review_join(id: String) -> void:
+	if id != hero_id or not data_cache.get("can_swap") or not current.get("join_preview"):
+		return
+	var option := suggested_class(current, data_cache)
+	if not option:
+		return
+	_expand(true)
+	joining = true
+	change.text = "Change and join"
+	_review(option, current.join_preview)
+
+
+func _review(option: Dictionary, plan: Dictionary) -> void:
 	pending = option.id
 	proposal = plan
 	legend.text = "New party   ·   " + current.name + " as " + option.title
@@ -197,6 +219,8 @@ func _choose(index: int) -> void:
 		if member.hero_id not in plan.slots:
 			reserve.append(member.name)
 	party.text = "To reserve   ·   " + ", ".join(reserve) if reserve else "A reserve hero joins your party."
+	if joining:
+		party.text = "Keep your party. Gear this class can’t wear goes into bags."
 	for i in 3:
 		var id: String = plan.slots[i]
 		var role: String = ["Tank", "DPS", "Healer"][i]
@@ -231,6 +255,11 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 	if not visible or not body.visible:
 		return
 	if pending:
+		if joining:
+			if data.can_swap and hero.get("open_class") == pending and hero.get("join_preview") == proposal:
+				return
+			_expand(false)
+			return
 		if data.can_swap and hero.get("class_previews", {}).get(pending, {}) == proposal:
 			return
 		_clear_review()

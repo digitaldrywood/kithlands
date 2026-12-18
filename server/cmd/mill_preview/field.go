@@ -622,6 +622,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.setDifficulty(mode)
 	} else if choice, ok := strings.CutPrefix(c.Action, "mastery:"); ok {
 		f.chooseMastery(choice)
+	} else if args, ok := strings.CutPrefix(c.Action, "join-class:"); ok {
+		f.joinAsClass(args)
 	} else if id, ok := strings.CutPrefix(c.Action, "swap:"); ok {
 		f.swap(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "contract:"); ok {

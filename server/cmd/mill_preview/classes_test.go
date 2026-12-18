@@ -5,6 +5,49 @@ import (
 	"testing"
 )
 
+func TestReserveJoinClass(t *testing.T) {
+	for _, size := range []int{1, 2} {
+		f := fresh(t)
+		f.unlock("brin")
+		if size == 2 {
+			f.addCompanion("mira")
+			f.Leader = 1
+		}
+		var card fieldHero
+		for _, h := range f.frame(false).Roster {
+			if h.ID == "brin" {
+				card = h
+			}
+		}
+		if card.JoinPreview == nil || card.OpenClass == "" || card.JoinPreview.Slots[striker] != "brin" {
+			t.Fatal("missing reserve option", card.JoinPreview)
+		}
+		initial := f.Lineup
+		command := fieldCommand{Action: "join-class:brin:" + card.OpenClass}
+		f.warp(f.place("roads").point)
+		pulse(f, command)
+		f.warp(f.rules.Spawn)
+		pulse(f, fieldCommand{Action: "join-class:brin:invalid"})
+		if f.Lineup != initial || f.hero("brin").ClassID != card.ClassID {
+			t.Fatal("invalid request changed party")
+		}
+		pulse(f, command)
+		pulse(f, command)
+		f = reloadOrders(t, f)
+		if f.Lineup != card.JoinPreview.Slots || f.Lineup[f.Leader] != card.JoinPreview.Leader || f.hero("brin").ClassID != card.OpenClass || !f.allAutomatic() {
+			t.Fatal("class and party differ from preview", f.Lineup, f.Leader, f.Profiles)
+		}
+	}
+	f := fresh(t)
+	f.unlock("brin")
+	path := f.vacancyClass(f.hero("brin")).ID
+	f.addCompanion("rook")
+	pulse(f, fieldCommand{Action: "join-class:brin:" + path})
+	if f.Lineup[striker] != "rook" || f.hero("brin").ClassID == path {
+		t.Fatal("stale suggestion changed a filled slot")
+	}
+}
+
 func TestFieldClassChoices(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		for _, option := range h.Classes {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · A reserve hero fills an open role
+
+The roster now offers an explicit class change and join when an unlocked reserve hero can fill a vacancy. The server checks the class and role again before applying either change. Headless Chrome completed Brin’s story, opened [the reserve entry](proofs/expedition-reserve-AinUdE/d9ONM9-3.webp), [reviewed the lineup](proofs/expedition-reserve-AinUdE/d9ONM9-4.webp), [cancelled](proofs/expedition-reserve-AinUdE/AinUdE-5.webp), then confirmed [Brin as an Ember Mage](proofs/expedition-reserve-AinUdE/AinUdE-6.webp) and [returned to camp with Alden leading](proofs/expedition-reserve-AinUdE/AinUdE-7.webp). Headless Godot covered stale previews and cancellation. Go tests checked saved lineups, invalid choices and an occupied role.
+
 ## December 18 · Control a new recruit
 
 A headless Chrome run started with Rook’s last Ashfall Orchard turn-in. The [camp card](proofs/expedition-handoff-uIElW6/2.webp) offered F2 and a button to [take control of Rook](proofs/expedition-handoff-uIElW6/3.webp). Switching [back to Alden](proofs/expedition-handoff-uIElW6/4.webp) kept Rook on Auto. [Edit orders](proofs/expedition-handoff-uIElW6/5.webp) and [Inspect gear](proofs/expedition-handoff-uIElW6/6.webp) opened Rook’s profile and trinket. Headless Godot covered touch labels, returning to the previous leader and hiding the switch for a fallen leader.

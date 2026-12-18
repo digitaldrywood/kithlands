@@ -135,6 +135,30 @@ func _run() -> void:
 	vacancy.recruit_pick = "other"
 	picker.refresh(hero, vacancy)
 	assert(not picker.buttons[1].text.contains("Suggested"))
+	hero.active = false
+	hero.available = true
+	hero.open_class = "barrier"
+	hero.join_preview = {"slots": ["brin", "", "alden"], "leader": "brin"}
+	vacancy.party[0].hero_id = "brin"
+	vacancy.roster = [hero, {"id": "brin", "name": "Brin", "active": true}]
+	picker.refresh(hero, vacancy)
+	picker.review_join(hero.id)
+	assert(picker.joining and picker.review.visible and commands.is_empty())
+	assert("Leader" in picker.lineup[0].text and "Joins" in picker.lineup[2].text)
+	picker.cancel.pressed.emit()
+	assert(not picker.body.visible and commands.is_empty())
+	picker.review_join(hero.id)
+	hero.erase("join_preview")
+	picker.refresh(hero, vacancy)
+	picker.change.pressed.emit()
+	assert(not picker.body.visible and commands.is_empty())
+	hero.join_preview = {"slots": ["brin", "", "alden"], "leader": "brin"}
+	picker.review_join(hero.id)
+	picker.change.pressed.emit()
+	assert(commands.pop_back() == "join-class:alden:barrier")
+	hero.erase("join_preview")
+	hero.erase("open_class")
+	picker._expand(true)
 	hero.active = true
 	hero.class_previews = {"barrier": {"slots": ["brin", "", "alden"], "leader": "brin"}}
 	data.party = [{"role": "Healer", "name": "Mira", "hero_id": "mira"}, {"role": "Tank", "name": "Alden", "hero_id": "alden"}]

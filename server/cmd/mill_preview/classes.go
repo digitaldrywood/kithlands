@@ -240,6 +240,23 @@ func (f *fieldSession) classPreviews(h fieldHero) map[string]classLineup {
 	return plans
 }
 
+func (f *fieldSession) joinAsClass(args string) {
+	id, path, ok := strings.Cut(args, ":")
+	if !ok || path == "" || !f.canSwap() || !f.unlocked(id) || f.Progress.Size >= 3 || slices.Contains(f.Lineup[:f.Progress.Size], id) {
+		return
+	}
+	h := f.hero(id)
+	if h.ID == "" || f.roleIndex(f.roleOrder(h.Role)) < 0 || f.vacancyClass(h).ID != path {
+		return
+	}
+	f.changeClass(args)
+	if f.hero(id).ClassID != path {
+		return
+	}
+	f.addCompanion(id)
+	f.Progress.Message += " joined the party."
+}
+
 func (f *fieldSession) changeClass(action string) {
 	id, path, _ := strings.Cut(action, ":")
 	h := f.hero(id)
