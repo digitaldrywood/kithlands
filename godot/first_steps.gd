@@ -8,6 +8,9 @@ var text := Label.new()
 var help := Button.new()
 var skip := Button.new()
 var origin := Vector2.INF
+var opening_id := ""
+var destination_offset := Vector3.ZERO
+var direction := Vector2.ZERO
 var advanced := false
 var recruiting := false
 
@@ -57,6 +60,7 @@ func refresh(hud, at: Vector2) -> void:
 	if not visible:
 		return
 	position = at
+	destination_offset = Vector3.ZERO
 	if recruiting:
 		title.text = "Grow your company"
 		text.text = "Choose a different role to grow your active party."
@@ -64,6 +68,15 @@ func refresh(hud, at: Vector2) -> void:
 		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]
 	var here := Vector2(leader.x, leader.z)
+	var story: Dictionary = hud.info.get("story", {})
+	var target: String = story.get("action", "").trim_prefix("use:") if story.get("offer") and hud.tracked == story else ""
+	if opening_id != target:
+		opening_id = target
+		origin = here
+		advanced = false
+	if target and hud.sites.has(target):
+		_opening(hud, hud.sites[target])
+		return
 	if origin == Vector2.INF:
 		origin = here
 	advanced = advanced or here.distance_to(origin) >= .85
@@ -89,3 +102,52 @@ func refresh(hud, at: Vector2) -> void:
 			else "Click the ground to walk or steer with WASD."
 		)
 		help.text = "Field guide" if hud.touch else "Field guide   /"
+
+
+func _opening(hud, site: Dictionary) -> void:
+	var person: bool = site.get("prop") == "npc"
+	var first: bool = not hud.options.is_empty() and hud.options[0].id == opening_id
+	advanced = first or hud.options.any(func(option): return option.id == opening_id)
+	title.text = ("2 / 2    " if advanced else "1 / 2    ") + site.name
+	if not advanced:
+		var leader: Dictionary = hud.info.party[int(hud.info.leader)]
+		destination_offset = Vector3(site.x - leader.x, 0, site.z - leader.z)
+		var destination := "the speaker" if person else "the clue"
+		text.text = (
+			"Tap the ground or use the stick to reach " + destination + "."
+			if hud.touch
+			else "Click the ground or use WASD to reach " + destination + "."
+		)
+		help.text = "Field guide" if hud.touch else "Field guide   /"
+		return
+	var action := "Tap" if hud.touch else "Click"
+	if first and not hud.touch:
+		action = "Press F or click"
+	text.text = action + (" the speaker to hear the offer." if person else " the clue to inspect it.")
+	help.text = "Open journal" if hud.touch else "Open journal   J"
+
+
+func _process(_delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	var heading := Vector2.ZERO
+	if not destination_offset.is_zero_approx():
+		var camera := get_viewport().get_camera_3d()
+		if camera:
+			var local := camera.global_basis.transposed() * destination_offset
+			heading = Vector2(local.x, -local.y).normalized()
+	if not heading.is_equal_approx(direction):
+		direction = heading
+		queue_redraw()
+
+
+func _draw() -> void:
+	if direction.is_zero_approx():
+		return
+	var center := Vector2(254, 21)
+	var gold := Color("ffd378")
+	draw_circle(center, 14, Color("101821"))
+	draw_arc(center, 14, 0, TAU, 32, Color("ac8549"), 1.5, true)
+	var tail := center - direction * 7
+	var wing := direction.orthogonal() * 7
+	draw_colored_polygon(PackedVector2Array([center + direction * 11, tail + wing, center - direction * 3, tail - wing]), gold)

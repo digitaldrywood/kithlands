@@ -12,6 +12,8 @@ class Tracker:
 	var tracked := {"id": "one", "action": "use:inn", "done": false}
 	var sites := {"inn": {"x": -2, "z": 6}}
 	var collapsed := false
+	var options := []
+	var touch := false
 
 	func _place(button: Button, _x, _y, _w, _h, _tip) -> void:
 		button.show()
@@ -31,6 +33,33 @@ class Page:
 	func _action(id: String, _label: String, available := true) -> void:
 		action = id
 		enabled = available
+
+
+func _check_openings() -> void:
+	var hud := Tracker.new()
+	var steps := preload("res://first_steps.gd").new()
+	hud.info.first_steps = true
+	hud.tracked.offer = true
+	hud.info.story = hud.tracked
+	hud.sites.inn = {"prop": "flower", "name": "Flattened bracken", "x": 5, "z": 4}
+	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.advanced and "Flattened bracken" in steps.title.text and "clue" in steps.text.text)
+	hud.options = [{"id": "inn"}]
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.advanced and "Press F" in steps.text.text and "inspect" in steps.text.text)
+	hud.options.push_front({"id": "shop"})
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.advanced and "Press F" not in steps.text.text)
+	hud.options.pop_front()
+	hud.touch = true
+	hud.sites.inn = {"prop": "npc", "name": "Warden Elin", "x": 5, "z": 4}
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Warden Elin" in steps.title.text and steps.text.text.begins_with("Tap") and "offer" in steps.text.text)
+	hud.options.clear()
+	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.advanced and "stick" in steps.text.text and steps.destination_offset == Vector3(4, 0, 2))
+	for node in [steps.title, steps.text, steps.help, steps.skip, steps]:
+		node.free()
 
 
 func _check_tracking() -> void:
@@ -325,6 +354,7 @@ func _initialize() -> void:
 		assert(guide_book.action == "story:resume" and guide_book.alternate == "" and guide_book.enabled != fighting)
 	_check_offers()
 	_check_optional_tasks()
+	_check_openings()
 	_check_tracking()
 	_check_search_area()
 	_check_local_errands()

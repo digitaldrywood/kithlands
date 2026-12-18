@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Finding the first clue
+
+Seven openings start with objects and two with people. The first guide names the tracked target. An arrow follows its screen direction [before](proofs/expedition-openers-rB2wztRX/orbit1.webp) and [after turning the camera](proofs/expedition-openers-rB2wztRX/orbit2.webp). The second prompt waits until interaction is available and only suggests F when that target comes first. On portrait touch, [the arrow toward Elin](proofs/expedition-openers-rB2wztRX/elin1.webp) gives way to [the tap prompt](proofs/expedition-openers-rB2wztRX/elin2.webp) and [her offer](proofs/expedition-openers-rB2wztRX/elin3.webp).
+
+Inspected isolated headless Chromium starts and ran field_journal_test.gd headlessly. Before adding the arrow, walked Kest to [the bracken](proofs/expedition-openers-rB2wztRX/kest1.webp), used F to [read the offer](proofs/expedition-openers-rB2wztRX/kest2.webp) and [accepted the hunt](proofs/expedition-openers-rB2wztRX/kest3.webp). Also accepted Elin’s offer on emulated touch. Native and physical tablet checks remain open.
+
 ## December 17 · Ned and Nell
 
 [Linn at the quarry](proofs/expedition-voices-oiBbPpRi/linn1.webp) remembers [the net Alden brought](proofs/expedition-voices-oiBbPpRi/linn2.webp). [Elin at the bridge](proofs/expedition-voices-oiBbPpRi/elin1.webp) recalls [the mark on a pupil’s jar](proofs/expedition-voices-oiBbPpRi/elin2.webp). Linn recalls the Roll Call pilot, Tor the Salt Hospice pilot and Elin the Chain House pilot. The saved choice selects one of eighteen family stories. The completed journal credits the same pilot regardless of rescue order.
