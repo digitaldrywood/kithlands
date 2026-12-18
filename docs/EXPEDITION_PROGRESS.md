@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Heal between attacks
+
+In matching 1087×843 Chrome fights, the healer had 0.31 seconds of recovery left before a 0.6-second strike. On 12161bfc [Alden fell](proofs/expedition-recovery-zZ2Ff6/hQLTt5.webp). Mira now waits for the basic heal, keeping him alive at 6 HP before [Mend restores him to 33](proofs/expedition-recovery-zZ2Ff6/zZ2Ff6.webp). TestBasicHealRecoveryWindow covers same-tick recovery, a later rescue, sustained and expiring haste, and a missed deadline. Targeted healing, tactical profile and support tests and make balance-sim passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Beat the impact
 
 Two isolated Chrome runs at 1087×843 loaded the same staged fight with Alden at 1 HP and 0.6 seconds before impact. On eff2bd11, [Alden fell and Rook took over](proofs/expedition-rescue-Xxzype/QeA2xe.webp). With the instant rescue he survived at 6 HP, [recovered to 33 and kept control](proofs/expedition-rescue-Xxzype/Xxzype.webp). TestBasicHealRescue reproduced the failure and now checks both late and timely Mend. Targeted heal, tactics, aid geometry, support, profile and anticipation tests and make balance-sim passed. Native and tablet visuals remain unchecked.

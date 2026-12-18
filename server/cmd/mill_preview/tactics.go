@@ -354,12 +354,15 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
 			}
-			if m.Skill == "mend" && skill.Duration > 0 && f.Attack[i] <= 0 && f.Mana[i] >= 7 {
+			if m.Skill == "mend" && skill.Duration > 0 && f.Mana[i] >= 7 {
 				threshold := 100
 				if custom {
 					threshold = profile.Heal
 				}
-				if f.healRescue(i, f.heroLevel(f.Lineup[i]), threshold, true, skill.Duration+combatStep) >= 0 {
+				inTime := func(impact float64) bool {
+					return impact < skill.Duration+combatStep && f.basicReadyBeforeImpact(i, dt, impact)
+				}
+				if f.healRescue(i, f.heroLevel(f.Lineup[i]), threshold, true, inTime) >= 0 {
 					break
 				}
 			}
@@ -458,15 +461,27 @@ func (f *fieldSession) basicHealPatient(i, level, threshold int) int {
 	if patient < 0 || i == f.Leader {
 		return patient
 	}
-	if rescue := f.healRescue(i, level, threshold, true, 0); rescue >= 0 {
+	if rescue := f.healRescue(i, level, threshold, true, nil); rescue >= 0 {
 		return rescue
 	}
 	return patient
 }
 
-func (f *fieldSession) healRescue(i, level, threshold int, basic bool, before float64) int {
+func (f *fieldSession) basicReadyBeforeImpact(i int, dt, impact float64) bool {
+	if f.Attack[i] <= 0 {
+		return true
+	}
+	_, _, _, haste, _ := f.memberBonuses(i)
+	remaining := f.Attack[i] - dt*f.attackSpeed(i, haste, f.Haste > 0)
+	for elapsed := combatStep; remaining > 0 && elapsed < impact; elapsed += combatStep {
+		remaining -= combatStep * f.attackSpeed(i, haste, f.Haste > elapsed)
+	}
+	return remaining <= 0
+}
+
+func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime func(float64) bool) int {
 	return f.rescuePatient(i, func(e *foeState, j, damage int) bool {
-		if before > 0 && e.Remaining >= before {
+		if inTime != nil && !inTime(e.Remaining) {
 			return false
 		}
 		hp, maxHP := f.Progress.HP[j], f.member(f.Progress, j).MaxHP
@@ -494,7 +509,7 @@ func (f *fieldSession) mendPatient(i, level int, automatic bool) int {
 		_, plan := f.plan(i)
 		for _, move := range plan.Moves {
 			if move.Skill == "mend" && move.Trigger == "injury" {
-				if j := f.healRescue(i, level, move.Threshold, false, 0); j >= 0 {
+				if j := f.healRescue(i, level, move.Threshold, false, nil); j >= 0 {
 					return j
 				}
 				if j := f.patientBelow(i, plan.Critical, move.Threshold); j >= 0 {

@@ -124,6 +124,47 @@ func TestSentinelCoversAlly(t *testing.T) {
 	}
 }
 
+func TestBasicHealRecoveryWindow(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		recovery, haste float64
+		rescue          bool
+	}{
+		{"ready this tick", .04, 0, true},
+		{"ready before impact", .31, 0, true},
+		{"haste lasts", .73, 1, true},
+		{"haste expires", .73, .1, false},
+		{"ready after impact", .8, 0, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := aidBehindWall(t)
+			e := &f.Foes[0]
+			f.Members[tank] = point{X: 2, Z: -2}
+			f.world.Patrols[0].point = e.point
+			e.Level = 3
+			f.markCast(e, "Strike", .6, 1, f.Members[striker])
+			f.Progress.HP[striker] = f.incomingDamage(e, striker, f.announcedPower(e), true, false)
+			p := f.profilePair(healer).Normal
+			p.Heal = 80
+			setProfile(t, f, healer, "normal", p)
+			f.Attack[healer], f.Haste = tc.recovery, tc.haste
+			f.fight(combatStep)
+			if !tc.rescue {
+				if f.Support[healer].ID != "mend" {
+					t.Fatal("delayed Mend for an impossible rescue")
+				}
+				return
+			}
+			for range 12 {
+				f.fight(combatStep)
+			}
+			if e.Remaining > 0 || f.Progress.HP[striker] <= 0 {
+				t.Fatal("missed rescue before impact", f.Support[healer], f.Attack)
+			}
+		})
+	}
+}
+
 func TestBasicHealRescue(t *testing.T) {
 	for _, mode := range []string{"lethal", "late mend", "timely mend", "safe", "blocked", "miss", "threshold", "too strong", "direct"} {
 		t.Run(mode, func(t *testing.T) {

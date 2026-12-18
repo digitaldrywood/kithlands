@@ -1023,6 +1023,14 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	return true
 }
 
+func (f *fieldSession) attackSpeed(i, haste int, boosted bool) float64 {
+	speed := 1.0
+	if boosted {
+		speed = 1.6
+	}
+	return speed + (f.talent(i, "tempo") + float64(haste)/100)
+}
+
 func (f *fieldSession) fight(dt float64) {
 	if f.departed() {
 		return
@@ -1105,11 +1113,7 @@ func (f *fieldSession) fight(dt float64) {
 	for i := range f.Progress.Size {
 		_, _, regen, haste, _ := f.memberBonuses(i)
 		f.Mana[i] = min(100, f.Mana[i]+dt*float64(4+regen))
-		speed := 1.0
-		if f.Haste > 0 {
-			speed = 1.6
-		}
-		speed += f.talent(i, "tempo") + float64(haste)/100
+		speed := f.attackSpeed(i, haste, f.Haste > 0)
 		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
 		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.channeling(i) {
 			continue
