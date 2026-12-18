@@ -49,8 +49,15 @@ func loadAccords(dir string, book map[string]chronicle) error {
 	return nil
 }
 
+func (s *expedition) guardianPlan(id string) int {
+	if plan := s.Marks["approach:"+id]; plan != 0 {
+		return plan
+	}
+	return s.Marks["settled:"+id]
+}
+
 func (d storyDef) preparing(s *expedition) bool {
-	return s.Chapters[d.ID] == sentinel && s.Marks["approach:"+d.ID] == offerAid
+	return s.Chapters[d.ID] == sentinel && s.guardianPlan(d.ID) == offerAid
 }
 
 func (f *fieldSession) openDecision(d storyDef) (site, name, kind string) {
@@ -106,6 +113,12 @@ func (f *fieldSession) approachCard(d storyDef) *councilCard {
 			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  Trial", Preview: trialBonus},
 			{ID: "approach:" + d.ID + ":watch", Label: d.Steps[sentinel][1] + "  ·  Combat", Preview: combatBonus},
 		}}
+	switch f.Marks["settled:"+d.ID] {
+	case offerAid:
+		c.Question = "Close to keep the trial. A combat victory replaces your contract bonus."
+	case standWatch:
+		c.Question = "Close to keep combat. Completing the trial replaces your contract bonus."
+	}
 	if f.Marks["approach:"+d.ID] != 0 {
 		c.Solved = true
 		c.Replies = []answer{}
@@ -148,7 +161,7 @@ func (f *fieldSession) approachReply(c *councilCard, action string) {
 
 func (f *fieldSession) resolveAccord(d storyDef) {
 	key := "settled:" + d.ID
-	if f.Marks["approach:"+d.ID] == offerAid {
+	if f.guardianPlan(d.ID) == offerAid {
 		// No fabricated kill, loot roll or kill-quest credit. The first rescue
 		// teaches as much as the corresponding encounter, including guided play.
 		f.Progress.Message = d.Chronicle.Accord.Result
@@ -172,10 +185,13 @@ func (f *fieldSession) accordStory(d storyDef, v *fieldFrame) {
 	a := d.Chronicle.Accord
 	switch f.Chapters[d.ID] {
 	case sentinel:
-		v.Story.ContractBonus = f.guardianBonus(d, f.Marks["approach:"+d.ID])
+		v.Story.ContractBonus = f.guardianBonus(d, f.guardianPlan(d.ID))
 		if d.preparing(&f.expedition) {
 			v.Story.Objective = a.Offer
 			v.Story.Description = a.Clue + " " + a.Trial.Task
+			if f.Marks["approach:"+d.ID] == 0 {
+				v.Story.Description += " To switch to combat, return to " + a.Voice + " before starting the trial."
+			}
 			f.envoy(d, v, f.place(d.stepID(sentinel)))
 		} else if f.Marks["approach:"+d.ID] == 0 {
 			v.Story.Description += " Return to the fieldwork site before the fight to try another approach."

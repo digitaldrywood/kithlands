@@ -490,6 +490,9 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	_, combat := f.rules.Foes[d.Steps[i][0]]
 	if d.preparing(&f.expedition) {
 		if !kill {
+			if f.Marks["approach:"+d.ID] == 0 {
+				f.questItem("approach:"+d.ID, offerAid)
+			}
 			f.beginTrial(d, d.Chronicle.Accord.Trial)
 		}
 		return

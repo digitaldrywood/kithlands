@@ -221,7 +221,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 				opt.Label = "Review your approach"
 				return opt, true
 			}
-			if step == strconv.Itoa(sentinel) && f.Marks["approach:"+id] == offerAid {
+			if step == strconv.Itoa(sentinel) && f.guardianPlan(id) == offerAid {
 				opt.Label = f.story(id).Chronicle.Accord.Offer
 				return opt, true
 			}

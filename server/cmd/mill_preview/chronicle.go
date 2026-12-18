@@ -165,7 +165,7 @@ func (f *fieldSession) chapterEncounter(e *foeState) bool {
 		return false
 	}
 	if index == strconv.Itoa(sentinel) {
-		if id != f.soloID() || f.Chapters[id] != sentinel || f.Marks["approach:"+id] == offerAid {
+		if id != f.soloID() || f.Chapters[id] != sentinel || f.guardianPlan(id) == offerAid {
 			e.HP = 0
 			e.Chasing = false
 			e.Respawn = 0

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Keeping a guardian agreement
+
+A completed rescue previously reverted to combat when the player replayed a homeland and closed the guardian dialogue. Replays now default to the last resolution. Starting the retained trial locks that plan for this run. Changing the plan leaves the earned contract bonus intact until the encounter is resolved.
+
+In headless Chrome, Alden [reviewed a previous combat choice](proofs/expedition-replay-VHXdUeiy/siltbell2.webp) and [switched to helping Siltbell](proofs/expedition-replay-VHXdUeiy/siltbell4.webp). Rook [reviewed the previous trial](proofs/expedition-replay-VHXdUeiy/tollman2.webp) and [chose to fight the Tollman](proofs/expedition-replay-VHXdUeiy/tollman4.webp). TestGuardianReplay covered all nine origins, including dismissal, a peaceful reload, a repeated rescue without extra XP and both directions of bonus replacement.
+
 ## December 17 · Distance from safety
 
 The [solo recap](proofs/expedition-impact-lA9u8guU/solo1.webp) shows Alden 2.6 m inside the Belfry Queen’s ring. The [portrait touch recap](proofs/expedition-impact-lA9u8guU/party1.webp) shows the same cast hitting three guarded heroes at different distances. Each value measures the shortest distance to the circle’s edge at impact. Obstacles may require a longer escape. Basic attacks and older saves with no impact data retain the original recap.

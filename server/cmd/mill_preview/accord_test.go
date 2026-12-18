@@ -142,6 +142,81 @@ func TestGuardianAgreements(t *testing.T) {
 	}
 }
 
+func TestGuardianReplay(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			key := "settled:" + d.ID
+			site := d.stepID(fieldwork)
+			guardian := d.stepID(sentinel)
+			start := func(previous int) *fieldSession {
+				f := fresh(t)
+				f.questItem(key, previous)
+				if previous == offerAid {
+					f.questItem("rescueXP:"+d.ID, 1)
+				}
+				f.Chapters = map[string]int{d.ID: len(d.Steps)}
+				if !f.storyAction("story:" + d.ID) {
+					t.Fatal("cannot replay")
+				}
+				f.Chapters[d.ID] = fieldwork
+				f.warp(f.place(site).point)
+				playChapter(t, f, d, fieldwork)
+				c := f.conversation()
+				if c == nil || len(c.Replies) != 2 || !strings.Contains(c.Question, "replaces your contract bonus") {
+					t.Fatal("missing replay decision", c)
+				}
+				frame := pulse(f, fieldCommand{Action: "reply:" + c.Dismiss})
+				if frame.Story.ChoiceSite != site || frame.Story.ContractBonus != f.guardianBonus(d, previous) || (frame.Envoy != nil) != (previous == offerAid) {
+					t.Fatal("lost previous decision", frame.Story)
+				}
+				return f
+			}
+			f := start(offerAid)
+			f.warp(f.place(guardian).point)
+			for range 12 {
+				pulse(f, fieldCommand{})
+			}
+			if f.foe(guardian) != nil || f.inBattle() {
+				t.Fatal("replay started combat")
+			}
+			path := filepath.Join(t.TempDir(), "replay.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			xp := g.Progress.XP
+			v := pulse(g, fieldCommand{Action: "use:" + guardian})
+			if v.Trial == nil || v.Trial.XP != 0 || v.Story.ChoiceSite != "" {
+				t.Fatal("trial not locked on start", v.Trial)
+			}
+			playChapter(t, g, d, sentinel)
+			if g.Marks[key] != offerAid || g.Progress.XP != xp {
+				t.Fatal("trial replaced bonus or repeated XP")
+			}
+			for _, prior := range []int{offerAid, standWatch} {
+				h := start(prior)
+				use(t, h, site)
+				next := standWatch
+				if prior == standWatch {
+					next = offerAid
+				}
+				card := h.conversation()
+				v := pulse(h, fieldCommand{Action: "reply:" + card.Replies[next-1].ID})
+				if h.Marks[key] != prior || v.Story.ContractBonus != h.guardianBonus(d, next) || v.Story.ChoiceSite != "" {
+					t.Fatal("incorrect pending change")
+				}
+				playChapter(t, h, d, sentinel)
+				if h.Marks[key] != next {
+					t.Fatal("explicit choice did not replace bonus")
+				}
+			}
+		})
+	}
+}
+
 func TestGuardianPreviewCap(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")

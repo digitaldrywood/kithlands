@@ -230,8 +230,7 @@ to hide the HUD. Escape backs out of panels or clears targeting.
 At camp open **Roster → Homelands** and choose the hero whose homeland
 you want to visit. **Visit homeland** brings the current party along.
 You can take on a local errand, train or visit a workshop. Return through
-the gate to resume your earlier Vale lead. **Play story** is the separate
-solo replay.
+the gate to resume your earlier Vale lead. **Replay story** starts a solo replay. Closing the guardian dialogue keeps your previous approach. To change it, use **Trial or combat** before starting the trial or defeating the guardian. Your contract bonus changes only when you finish the new encounter. A rescue pays XP once.
 
 Before leaving camp, press R and open Homelands. The [rare hunt](proofs/expedition-homecoming-HfyfMcG8/hunts.webp) lists the creature’s level, trophy and supplies. Bring those ingredients to the named workshop and craft the call. If you leave before the kill, check On the trail for a clue when you return. You only pay once per hunt.
 
