@@ -755,9 +755,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// Resolve the announced cast even if damage crossed a health
 		// threshold mid-windup. Follow-ups keep the encounter default.
 		var levy levyRule
+		resonateOnHit := false
 		for _, announced := range spec.Phases {
 			if !echo && announced.Name == cast {
 				levy = announced.Levy
+				resonateOnHit = announced.ResonateOnHit
 				phase.Power = announced.Power + announced.Impact
 				if announced.Release != "" {
 					release = announced.Release
@@ -774,7 +776,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				X: center.X, Z: center.Z, Radius: radius,
 			})
 		}
-		caught := 0
+		caught, exposed := 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
 		e.endWindup()
@@ -785,7 +787,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				dodged &^= 1 << j
 				if f.guarded(j) {
 					blocked |= 1 << j
-				} else if resonant && !echo {
+				} else if (resonant || resonateOnHit) && !echo {
+					exposed++
 					// A new primary refreshes the wound, never stacks it.
 					f.Cooldowns["wound:"+f.Lineup[j]] = f.rules.Resonance.WoundSeconds
 				}
@@ -836,7 +839,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		f.triggerTrinkets(dodged, blocked)
 		if native != nil {
 			f.finishNative(e, native, cast, caught)
-		} else if resonant && !echo && caught >= 2 {
+		} else if !echo && ((resonant && caught >= 2) || (resonateOnHit && exposed >= 2)) {
 			f.aftershock(e)
 			if drained > 0 {
 				f.Progress.Message += fmt.Sprintf(" • %.0f mana lost", drained)

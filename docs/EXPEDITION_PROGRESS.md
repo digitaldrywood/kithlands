@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 18 · Spreading out in the Heartwood Den
+
+A hero caught unguarded in Wildfire loses up to 12 mana and receives 30% less healing for four seconds. Two unguarded heroes trigger a second circle toward the furthest visible hero. Spread before the cast, move, guard or interrupt. The first attack still gives 2.6 seconds of warning. The other phases keep their original timing. No increase to health, enemy level or base damage.
+
+Chrome showed [Kest staying back](proofs/expedition-burn-AHksyc/ranged5.webp) and [one wounded tank](proofs/expedition-burn-AHksyc/ranged6.webp). For the second check, Vara’s boss profile had evasion and automatic special moves disabled. [Two heroes stood close](proofs/expedition-burn-AHksyc/close5.webp) and [Aftershock threatened Oren](proofs/expedition-burn-AHksyc/close6.webp). The interface showed 24 mana lost and two four-second healing penalties.
+
+[Seed 7331, all 27 default trios](proofs/expedition-burn-AHksyc/replays.csv) from earned checkpoints. Regular play, three control switches and manual specials without deliberate counters each won 27 of 27 with zero knockdowns. Without player specials, nine teams had knockdowns and four wiped. Both graveyard paths led to successful retries for each wipe. [Before the change](proofs/expedition-relay-m9ZJr2/baseline.csv), seven teams had knockdowns and none wiped. All four losses had Oren healing, with Alden or Sol and Kest or Rook. Check Oren’s healing choices and player feedback before adjusting difficulty further.
+
+Run KITHLANDS_COURT_MATRIX=1 go test . -run '^TestCourtPressure$/.*/(regular|relay|basic|no-counter)$' -parallel 2 -timeout 30m -count=1 -v from server/cmd/mill_preview. TestOrchardBurn also checks the earlier Briar warning across the phase change, blocking, clearing the circle, spreading, two hits and three hits.
+
 ## December 18 · What the neighbours remember
 
 Each homeland cache holds a personal keepsake. Finish the local errand and open the cache in either order. The completed journal entry names the cache, then the owner. Return in person to collect six gold once. Saves that already opened a cache use its existing flag. The keepsake is a quest record and takes no pack slot.

@@ -114,6 +114,51 @@ func (w *warningClock) wildfireCounter(v fieldFrame, tick int) string {
 	return ""
 }
 
+func TestOrchardBurn(t *testing.T) {
+	for _, tc := range []struct {
+		name, cast  string
+		hp, exposed int
+		guard, echo bool
+	}{
+		{"stacked", "Wildfire", 50, 3, false, true},
+		{"pair", "Wildfire", 50, 2, false, true},
+		{"spread", "Wildfire", 50, 1, false, false},
+		{"clear", "Wildfire", 50, 0, false, false},
+		{"guarded", "Wildfire", 50, 3, true, false},
+		{"earlier warning", "Briar circle", 90, 3, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, i := bossWindup(t, "warden_hound", releaseCase{cast: tc.cast, hp: tc.hp})
+			e := &f.Foes[i]
+			e.Level = f.court.Throne.Level
+			e.HP = e.MaxHP / 2
+			if tc.guard {
+				f.Shield = e.Remaining + 1
+			}
+			for j := tc.exposed; j < 3; j++ {
+				f.Members[j].X = e.AOEX + e.Radius + 1
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if e.Aftershock != tc.echo || liveBlast(e) != tc.echo {
+				t.Fatalf("unexpected follow-up %+v", e.fieldCast)
+			}
+			for j, m := range f.frame(false).Party {
+				wounded := tc.cast == "Wildfire" && !tc.guard && j < tc.exposed
+				if (m.Wound > 0) != wounded || (m.HealLoss > 0) != wounded {
+					t.Fatalf("member %d, wound %.1f, heal loss %d", j, m.Wound, m.HealLoss)
+				}
+				if wounded {
+					before := f.Progress.HP[j]
+					f.aid(&f.Progress, healer, j, 10)
+					if f.Progress.HP[j]-before != 7 {
+						t.Fatal("expected a 30% healing penalty")
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestVesperWildfireMana(t *testing.T) {
 	for _, response := range []string{"stay", "guard", "move"} {
 		t.Run(response, func(t *testing.T) {
