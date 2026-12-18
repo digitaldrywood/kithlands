@@ -20,9 +20,9 @@
   "gold": 110,
   "quality": 3,
   "homecoming": [
-    {"id":"manifest","level":8,"icon":"belfry","after":"ninth_lock","name":"The names on the gate","npc":"shaft","description":"Linn • Two marks left on the gate. Tor took in a boy with a broken wrist. Tess found a girl asleep under her loom. Ask for their names before I close the shift book.","objective":"Check the last two names with Tor and Tess","witnesses":[{"npc":"hermit","line":"Ned. He made me set his wrist twice so he could still hold a fiddle. Tell Linn he’s coming home.","reply":"Write down Ned’s name"},{"npc":"farmer","line":"That’s Nell. She won’t leave till she knows her brother Ned made it out.","reply":"Tell Nell her brother is safe"}],"goal":2,"to":"hermit","xp":14,"gold":12,"coda":"Linn folds three pages from the shift book into paper boats. She asks you to take them to Tor."},
-    {"id":"wick","level":8,"icon":"beacon","after":"manifest","name":"Light enough for paper","npc":"hermit","description":"Tor • Each paper boat needs a cold flame. Gather a fresh nettle tip at each bank or comb one from a wolf’s coat. The three flames burn at different speeds so the children can follow the lights downstream.","objective":"Sunwash Delta · West quay, river bend and clay basin","item":"moss","goal":3,"to":"sun_moss","xp":36,"gold":38,"coda":"Tor slips a green thread under each fold. Inside the last boat is a thumbprint in coal dust.","legacyObjective":"Bring Tor one lantern nettle for the wicks","legacyDescription":"Tor • A candle will sink a paper boat. A single strand of lantern nettle will burn cold for a whole night. Take the Far Roads to Sunwash Delta. Look for a sprig west of Saffron Quay, where the wolves bed down.","sources":[{"site":"sun_moss","foe":"sun_patrol6","kind":"wolf","name":"West quay"},{"site":"sun_moss_bend","foe":"sun_patrol11","kind":"wolf","name":"River bend"},{"site":"sun_moss_basin","foe":"sun_patrol13","kind":"wolf","name":"Clay basin"}]},
-    {"id":"launch","level":8,"icon":"tide","after":"wick","name":"The names we carried","npc":"warden","description":"Elin • We used to ring the bell for everyone we lost. Tonight we read the names of the living. Bring the families down from the loom and the last shift from the quarry.","ceremony":"river_lights","legacyObjective":"Call the families and miners to the river","objective":"Call the families and miners, then light the boats at Kingfisher Bridge.","witnesses":[{"npc":"farmer","line":"Nell stitched a little sail for each boat. Where shall we wait?","reply":"Meet us at Kingfisher Bridge"},{"npc":"shaft","line":"The children rubbed out the last chalk mark. They want to know who gets to read the names.","reply":"Bring the children to read them"}],"goal":3,"to":"farmer","xp":65,"gold":95,"quality":3,"coda":"Three voices answer from the crowd. Then thirty. Seven lights turn slowly in the eddy below Kingfisher Bridge."}
+    {"id":"manifest","rescueWard":"records","readyLine":"Ned and Nell. Two names back on the roll, in my own hand.","level":8,"icon":"belfry","after":"ninth_lock","name":"The names on the gate","npc":"shaft","description":"Linn • Two marks left on the gate. Tor took in a boy with a broken wrist. Tess found a girl asleep under her loom. Ask for their names before I close the shift book.","objective":"Check the last two names with Tor and Tess","witnesses":[{"npc":"hermit","line":"Ned. He made me set his wrist twice so he could still hold a fiddle. Tell Linn he’s coming home.","reply":"Write down Ned’s name"},{"npc":"farmer","line":"That’s Nell. She won’t leave till she knows her brother Ned made it out.","reply":"Tell Nell her brother is safe"}],"goal":2,"to":"hermit","xp":14,"gold":12,"coda":"Linn folds three pages from the shift book into paper boats. She asks you to take them to Tor."},
+    {"id":"wick","rescueWard":"clinic","readyLine":"That nettle will burn cold. The children can light the boats themselves.","level":8,"icon":"beacon","after":"manifest","name":"Light enough for paper","npc":"hermit","description":"Tor • Each paper boat needs a cold flame. Gather a fresh nettle tip at each bank or comb one from a wolf’s coat. The three flames burn at different speeds so the children can follow the lights downstream.","objective":"Sunwash Delta · West quay, river bend and clay basin","item":"moss","goal":3,"to":"sun_moss","xp":36,"gold":38,"coda":"Tor slips a green thread under each fold. Inside the last boat is a thumbprint in coal dust.","legacyObjective":"Bring Tor one lantern nettle for the wicks","legacyDescription":"Tor • A candle will sink a paper boat. A single strand of lantern nettle will burn cold for a whole night. Take the Far Roads to Sunwash Delta. Look for a sprig west of Saffron Quay, where the wolves bed down.","sources":[{"site":"sun_moss","foe":"sun_patrol6","kind":"wolf","name":"West quay"},{"site":"sun_moss_bend","foe":"sun_patrol11","kind":"wolf","name":"River bend"},{"site":"sun_moss_basin","foe":"sun_patrol13","kind":"wolf","name":"Clay basin"}]},
+    {"id":"launch","rescueWard":"foundry","readyLine":"Did you hear the children calling back to the last shift? Even the bell keeper stopped to listen.","level":8,"icon":"tide","after":"wick","name":"The names we carried","npc":"warden","description":"Elin • We used to ring the bell for everyone we lost. Tonight we read the names of the living. Bring the families down from the loom and the last shift from the quarry.","ceremony":"river_lights","legacyObjective":"Call the families and miners to the river","objective":"Call the families and miners, then light the boats at Kingfisher Bridge.","witnesses":[{"npc":"farmer","line":"Nell stitched a little sail for each boat. Where shall we wait?","reply":"Meet us at Kingfisher Bridge"},{"npc":"shaft","line":"The children rubbed out the last chalk mark. They want to know who gets to read the names.","reply":"Bring the children to read them"}],"goal":3,"to":"farmer","xp":65,"gold":95,"quality":3,"coda":"Three voices answer from the crowd. Then thirty. Seven lights turn slowly in the eddy below Kingfisher Bridge."}
   ],
   "wards": [
     {
@@ -58,40 +58,40 @@
   ],
   "allies": {
     "alden": [
-      ["Care","Cistern crew","The first bucket from the village cistern holds clean drinking water for the patients."],
-      ["Rigging","Pike fishers","The fishers you brought back to the pools have set their strongest net under the hoist."]
+      ["Care","Cistern crew","The first bucket from the village cistern holds clean drinking water for the patients.","Ned took the first cup of clean water {pilot} brought from the cistern. He saved half for Nell."],
+      ["Rigging","Pike fishers","The fishers you brought back to the pools have set their strongest net under the hoist.","Nell still has a scrap of the net {pilot} brought. She’s mending it into a hammock for her doll."]
     ],
     "rook": [
-      ["Witness","Orchard pupils","Every child you taught has scratched a family mark on an ember jar. Those names still shine."],
-      ["Care","Kiln keeper","The keeper carried a living coal here, wrapped in a winter seed. It warms a whole boat."]
+      ["Witness","Orchard pupils","Every child you taught has scratched a family mark on an ember jar. Those names still shine.","Nell held up the jar from {pilot}’s pupils. Ned knew the mark before he could read the name."],
+      ["Care","Kiln keeper","The keeper carried a living coal here, wrapped in a winter seed. It warms a whole boat.","Remember that coal {pilot} brought? Ned held his hands over it until he could bend his fingers again."]
     ],
     "mira": [
-      ["Care","Gardeners","The gardeners cut feverfew from the memorial beds. No name was lost in the harvest."],
-      ["Witness","River choir","The boat crews answer your old song. Each new verse names a missing neighbour."]
+      ["Care","Gardeners","The gardeners cut feverfew from the memorial beds. No name was lost in the harvest.","Nell pressed a sprig of the feverfew {pilot} brought between two pages of the roll."],
+      ["Witness","River choir","The boat crews answer your old song. Each new verse names a missing neighbour.","Ned played the first bar of the song {pilot} taught the crews. His sister sang the rest from across the road."]
     ],
     "brin": [
-      ["Witness","Stonecutters","The names you carved in stone have outlasted the ink. The survivors know where to gather."],
-      ["Rigging","Lift crew","The escape ladder has become a gangplank. Even the smallest children can cross it."]
+      ["Witness","Stonecutters","The names you carved in stone have outlasted the ink. The survivors know where to gather.","Nell traced the names {pilot} cut in stone. She started at the bottom so she’d get to Ned sooner."],
+      ["Rigging","Lift crew","The escape ladder has become a gangplank. Even the smallest children can cross it.","Ned says he crossed the ladder {pilot} rigged without looking down. His sister says he crawled."]
     ],
     "kest": [
-      ["Rigging","Ribbon scouts","Your scouts knotted the trail ribbons into a guide rope for the divers."],
-      ["Care","Hound keepers","One of the trail hounds found a dry medicine chest by scent, two levels down."]
+      ["Rigging","Ribbon scouts","Your scouts knotted the trail ribbons into a guide rope for the divers.","Nell untied a red ribbon from the guide rope {pilot} strung. Look, it’s holding Ned’s sling."],
+      ["Care","Hound keepers","One of the trail hounds found a dry medicine chest by scent, two levels down.","The hound that found the medicine chest for {pilot} won’t leave Ned’s side. He’s been feeding it bacon."]
     ],
     "fenn": [
-      ["Care","Shell stampers","The stamped doses are easy to sort by touch. A blind nurse takes charge of the night shift."],
-      ["Witness","Glass dyers","A bottle of tinted glass reveals a second signature beneath the steward’s ink."]
+      ["Care","Shell stampers","The stamped doses are easy to sort by touch. A blind nurse takes charge of the night shift.","Ned knew the right dose by the shell mark {pilot} left. He found it in the dark."],
+      ["Witness","Glass dyers","A bottle of tinted glass reveals a second signature beneath the steward’s ink.","That dye {pilot} brought turned the ink blue. Two names on one line, just as Nell said."]
     ],
     "vara": [
-      ["Care","Family circle","The families remember who read out their names. Each household has sent a hot meal."],
-      ["Witness","Court archivists","A stamped court copy survived. Even the steward must recognise its seal."]
+      ["Care","Family circle","The families remember who read out their names. Each household has sent a hot meal.","Nell saved half the stew {pilot} sent. When Ned came in she put the whole bowl in his lap."],
+      ["Witness","Court archivists","A stamped court copy survived. Even the steward must recognise its seal.","Ned made me read the court copy {pilot} saved twice. He wanted to hear his sister’s name again."]
     ],
     "oren": [
-      ["Rigging","Reed pilots","The pilots who cleared your channel brought long poles for the jammed gates."],
-      ["Witness","Garden boats","Lantern moths follow the scent of the floating garden. They settle on the missing crew’s coats."]
+      ["Rigging","Reed pilots","The pilots who cleared your channel brought long poles for the jammed gates.","The pole {pilot} used to clear the gate is a measuring stick now. Nell insists she’s taller."],
+      ["Witness","Garden boats","Lantern moths follow the scent of the floating garden. They settle on the missing crew’s coats.","A moth from the garden boats followed {pilot} ashore. Nell found another asleep in Ned’s collar."]
     ],
     "sol": [
-      ["Care","Porch keepers","Every house with a lamp has taken in a stranger. Blankets arrive down the line."],
-      ["Rigging","Harbour watch","The harbour beacon casts shadows beneath the lock. Divers can see each broken link."]
+      ["Care","Porch keepers","Every house with a lamp has taken in a stranger. Blankets arrive down the line.","Nell drew the porch where {pilot} found her a bed. There’s a lamp in every window."],
+      ["Rigging","Harbour watch","The harbour beacon casts shadows beneath the lock. Divers can see each broken link.","Ned counted the flashes from the beacon {pilot} lit. He’s playing the rhythm on the heel of his boot."]
     ]
   },
   "foes": {

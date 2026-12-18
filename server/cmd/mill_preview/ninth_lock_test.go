@@ -332,6 +332,38 @@ func (c *campaign) lightBoats(q questDef) {
 	c.fail("could not walk to " + site.ID)
 }
 
+func TestHomecomingRescueStories(t *testing.T) {
+	f := wickParty(t)
+	f.questItem("done:wick", 1)
+	for seed := range 3 {
+		f.Seed = int64(seed)
+		for id, crews := range f.court.Dock.Allies {
+			for branch, crew := range crews {
+				for leg := range 3 {
+					f.Lock.Captains[leg] = id
+					f.Lock.Choices[leg] = branch
+					ward := f.wardAt(leg)
+					book := f.addHomecoming(nil)
+					if len(book) != 3 {
+						t.Fatal("incomplete homecoming")
+					}
+					for _, q := range book {
+						if q.RescueWard != ward.ID {
+							continue
+						}
+						line := strings.ReplaceAll(crew[3], "{pilot}", f.hero(id).Name)
+						if !strings.Contains(q.ReadyLine, line) || !strings.Contains(q.ReadyLine, f.hero(id).Name) || !strings.Contains(q.Coda, crew[1]+" • "+ward.Name) {
+							t.Fatalf("lost %s branch %d at %s: %s", id, branch, ward.Name, q.ReadyLine)
+						}
+					}
+					f.Lock.Captains[leg] = f.Lineup[leg]
+					f.Lock.Choices[leg] = 0
+				}
+			}
+		}
+	}
+}
+
 func TestHomecomingCeremony(t *testing.T) {
 	f := wickParty(t)
 	f.questItem("done:wick", 1)
@@ -1006,8 +1038,12 @@ func testHomecoming(t *testing.T, f *fieldSession, save string) {
 		frame := fieldFrame{}
 		f.questFrame(&frame)
 		found := false
+		leg := 0
+		for leg < 3 && f.wardAt(leg).ID != q.RescueWard {
+			leg++
+		}
 		for _, row := range frame.Quests {
-			if row.ID == q.ID && row.Done && strings.Contains(row.Description, f.hero(f.Lock.Captains[i]).Name) {
+			if leg < 3 && row.ID == q.ID && row.Done && strings.Contains(row.Description, f.hero(f.Lock.Captains[leg]).Name) && strings.Contains(row.Description, f.wardAt(leg).Name) {
 				found = true
 			}
 		}

@@ -98,11 +98,26 @@ func (f *fieldSession) sourceDirections(q questDef) questDef {
 		regrowth := f.Refill[next.Site] - f.Elapsed
 		if trained && regrowth <= 0 {
 			q.Objective = "Gather " + f.material(q.Item).Name + " · " + next.Name
-		} else if f.place(next.Site).dist(f.anchor()) <= 12 {
+		} else {
+			pos := f.anchor()
+			delta := f.wild.Delta.Sunwash
+			for _, p := range f.world.Patrols {
+				if p.ID != next.Foe {
+					continue
+				}
+				if delta.inside(pos) && delta.inside(p.point) || !f.wild.Wilderness.inside(pos) && !f.wild.Wilderness.inside(p.point) && f.homelandID() == "" && pos.X <= 150 && pos.X >= -150 && f.Contract == nil {
+					q.huntingGround = &fieldSite{ID: "hunt_" + p.ID, Name: next.Name, Kind: "search", Prop: "quest", point: p.point}
+				}
+				break
+			}
+			if f.place(next.Site).dist(pos) > 12 {
+				return q
+			}
 			for i := range f.Foes {
 				e := &f.Foes[i]
 				if e.ID == next.Foe && e.HP == 0 && e.Respawn > 0 {
 					if trained && regrowth <= e.Respawn {
+						q.huntingGround = nil
 						q.Objective = fmt.Sprintf("%s in %ds · %s", f.material(q.Item).Name, int(math.Ceil(regrowth)), next.Name)
 					} else {
 						q.Objective = fmt.Sprintf("%s returns in %ds · %s", f.rules.Foes[next.Kind].Name, int(math.Ceil(e.Respawn)), next.Name)
@@ -121,10 +136,15 @@ func (f *fieldSession) checkHomecoming(known map[string]bool) error {
 		return fmt.Errorf("missing homecoming chapters")
 	}
 	known[lockQuest] = true
+	wards := make(map[string]bool)
 	for _, q := range f.court.Dock.Homecoming {
 		if q.Level != f.court.Dock.Level || known[q.ID] || q.After != after || q.Name == "" || q.Description == "" || q.Coda == "" || q.Objective == "" || q.Goal <= 0 || q.Gold < 0 || q.XP < 0 || q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) {
 			return fmt.Errorf("invalid homecoming chapter %q", q.ID)
 		}
+		if wards[q.RescueWard] || !slices.ContainsFunc(f.court.Dock.Wards, func(w lockWard) bool { return w.ID == q.RescueWard }) || q.ReadyLine == "" {
+			return fmt.Errorf("invalid rescue for %q", q.ID)
+		}
+		wards[q.RescueWard] = true
 		steps := len(q.Witnesses)
 		if q.Ceremony != "" {
 			if steps == 0 || f.place(q.Ceremony).Kind != "ceremony" || q.LegacyObjective == "" {
@@ -165,7 +185,7 @@ func (f *fieldSession) addHomecoming(book []questDef) []questDef {
 	if !f.done(lockQuest) || f.Lock == nil {
 		return book
 	}
-	for i, q := range f.court.Dock.Homecoming {
+	for _, q := range f.court.Dock.Homecoming {
 		if !f.done(q.After) {
 			break
 		}
@@ -174,9 +194,16 @@ func (f *fieldSession) addHomecoming(book []questDef) []questDef {
 			q.Objective = q.LegacyObjective
 			q.Ceremony = ""
 		}
-		id := f.Lock.Captains[i]
-		crew := f.court.Dock.Allies[id][f.Lock.Choices[i]]
-		q.Coda += " " + f.hero(id).Name + " • " + crew[1] + " • " + f.wardAt(i).Name
+		for i, id := range f.Lock.Captains {
+			ward := f.wardAt(i)
+			if ward.ID != q.RescueWard {
+				continue
+			}
+			crew := f.court.Dock.Allies[id][f.Lock.Choices[i]]
+			q.ReadyLine += " " + strings.ReplaceAll(crew[3], "{pilot}", f.hero(id).Name)
+			q.Coda += " " + f.hero(id).Name + " • " + crew[1] + " • " + ward.Name
+			break
+		}
 		book = append(book, q)
 	}
 	return book

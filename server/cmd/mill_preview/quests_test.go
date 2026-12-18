@@ -740,6 +740,9 @@ func TestValeSalvage(t *testing.T) {
 				}
 				for _, stop := range toSunwash {
 					check("use:"+stop, hint)
+					if entry().Beacon != nil {
+						t.Fatal("remote hunt bypassed the crossing")
+					}
 					travel(stop)
 				}
 				f.salvageQuest(f.foe("ruin"), &pile)
@@ -749,6 +752,15 @@ func TestValeSalvage(t *testing.T) {
 			}
 			f.warp(e.point)
 			check("use:"+site, hint)
+			ground := entry().Beacon
+			if ground == nil || ground.point != e.point || ground.Name == "" || entry().Label != "Search "+ground.Name {
+				t.Fatalf("missing hunting ground: %+v", ground)
+			}
+			e.X += 2
+			if moved := entry().Beacon; moved == nil || moved.point != ground.point {
+				t.Fatal("hunt marker followed live enemy")
+			}
+			e.X -= 2
 			f.salvageQuest(f.foe("bank"), &pile)
 			if len(pile.Items) > 0 {
 				t.Fatal("unrelated patrol supplied nettle")

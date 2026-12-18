@@ -39,7 +39,7 @@ type patrolEvidence struct {
 
 type questDef struct {
 	Evidence                                                      *patrolEvidence
-	ReadyLine                                                     string
+	RescueWard, ReadyLine                                         string
 	Threads                                                       []questThread
 	Leads, Endings                                                []string
 	Campaign                                                      bool
@@ -47,6 +47,7 @@ type questDef struct {
 	Landmark, Investigate, Finding                                string
 	Keepsake                                                      *memoryKeepsake
 	pickup                                                        *lootPile
+	huntingGround                                                 *fieldSite
 	Prepare                                                       *questPreparation
 	Ceremony                                                      string
 	Sources                                                       []questSource
@@ -1126,6 +1127,10 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 					row.Label = "Claim from " + npc.Name
 				}
 			}
+		}
+		if active && q.huntingGround != nil && row.Action == "use:"+q.To {
+			row.Beacon = q.huntingGround
+			row.Label = "Search " + row.Beacon.Name
 		}
 		if active && q.pickup != nil && row.Action == "use:"+q.To {
 			pos := f.anchor()

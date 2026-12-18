@@ -184,6 +184,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
+- [x] [Connect the siblings’ homecoming to the saved crews](EXPEDITION_PROGRESS.md#december-17--ned-and-nell) and show hunting grounds when gathering is unavailable.
 - [x] [Preserve the rescue count and unfinished task at the lift](EXPEDITION_PROGRESS.md#december-17--picking-up-the-rescue) and guide players through rejected answers at the Roll Call.
 - [x] [Give the Iron Steward three distinct attacks](EXPEDITION_PROGRESS.md#december-17--the-steward-collects) with named warnings and ways to avoid losing mana.
 - [x] [Preview pilot consequences before dispatch](EXPEDITION_PROGRESS.md#december-17--choosing-a-pilot) and keep the reward fixed across saved roster changes.

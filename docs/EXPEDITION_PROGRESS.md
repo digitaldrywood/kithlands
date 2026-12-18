@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Ned and Nell
+
+[Linn at the quarry](proofs/expedition-voices-oiBbPpRi/linn1.webp) remembers [the net Alden brought](proofs/expedition-voices-oiBbPpRi/linn2.webp). [Elin at the bridge](proofs/expedition-voices-oiBbPpRi/elin1.webp) recalls [the mark on a pupil’s jar](proofs/expedition-voices-oiBbPpRi/elin2.webp). Linn recalls the Roll Call pilot, Tor the Salt Hospice pilot and Elin the Chain House pilot. The saved choice selects one of eighteen family stories. The completed journal credits the same pilot regardless of rescue order.
+
+For Tor’s nettles, [the tracker](proofs/expedition-voices-oiBbPpRi/quay1.webp) and [Sunwash map](proofs/expedition-voices-oiBbPpRi/quay2.webp) point to a fixed hunting ground when hunting is the next step. Crossing and loot directions take precedence. Inspected three isolated Chromium saves. Targeted Ninth Lock, Homecoming, Steward, Wick and Vale salvage tests passed alongside data validation and balance simulation.
+
 ## December 17 · Picking up the rescue
 
 After a false call the [tracker](proofs/expedition-roll-VPii9aMR/ink1.webp) names the ink moth and the [journal](proofs/expedition-roll-VPii9aMR/ink2.webp) records the rejected boat. Once the moth falls the [desk becomes available](proofs/expedition-roll-VPii9aMR/clerk1.webp) and the [clerk repeats the clue](proofs/expedition-roll-VPii9aMR/clerk2.webp) alongside the remaining choices. Leaving keeps the [crew count](proofs/expedition-roll-VPii9aMR/resume1.webp) and [unfinished task](proofs/expedition-roll-VPii9aMR/resume2.webp) visible at the lift.

@@ -39,7 +39,7 @@ type lockPlan struct {
 	Level, XP, Gold, Quality                                                                int
 	Wards                                                                                   []lockWard
 	Boats, Clues                                                                            []string
-	Allies                                                                                  map[string][][3]string
+	Allies                                                                                  map[string][][4]string
 	Foes                                                                                    map[string]foeSpec
 }
 type lockRun struct {
@@ -170,7 +170,7 @@ func (f *fieldSession) checkLock() error {
 			return fmt.Errorf("missing crews %s", h.ID)
 		}
 		for _, v := range a {
-			if v[1] == "" || v[2] == "" || !slices.ContainsFunc(p.Wards, func(w lockWard) bool { return w.Call == v[0] }) {
+			if v[1] == "" || v[2] == "" || v[3] == "" || !slices.ContainsFunc(p.Wards, func(w lockWard) bool { return w.Call == v[0] }) {
 				return fmt.Errorf("unknown crew %s", h.ID)
 			}
 		}
