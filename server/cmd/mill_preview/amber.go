@@ -100,6 +100,7 @@ func (f *fieldSession) readCarving(site fieldSite) string {
 		return ""
 	}
 	f.questItem("carving:"+site.ID, 1)
+	delete(f.Marks, "lesson:track:"+site.ID)
 	return site.Name + " · " + note.Line
 }
 
@@ -123,37 +124,76 @@ func (f *fieldSession) carvingNotes() string {
 
 func (f *fieldSession) carvingLessons() []fieldOption {
 	var choices []fieldOption
+	at := f.anchor()
+	busy := f.inBattle()
+	canTrack := !busy && f.Marks["amber:opened"] > 0 && f.homelandID() == "" && (at.X < 150 || at.X > 310 && at.X < 400 && at.Z >= -34)
 	for _, wing := range f.court.Wings {
 		id := wing.Site.ID
+		note := f.court.Carvings[id]
 		if f.Marks["carving:"+id] == 0 {
+			if canTrack {
+				key := "lesson:track:" + id
+				label := "Track " + wing.Site.Name + " carving · " + note.Cast
+				if f.Marks[key] > 0 {
+					label = "Stop tracking " + wing.Site.Name + " carving"
+				}
+				choices = append(choices, fieldOption{ID: key, Label: label})
+			}
 			continue
 		}
-		note := f.court.Carvings[id]
 		label := fmt.Sprintf("%s · %s %s · +%.1fs stun", wing.Site.Name, note.Counter, note.Cast, note.Opening)
 		if f.Marks["lesson:"+id] > 0 {
 			choices = append(choices, fieldOption{Label: "Prepared · " + label})
-		} else if !f.inBattle() {
+		} else if !busy {
 			choices = append(choices, fieldOption{ID: "lesson:" + id, Label: label})
 		}
 	}
 	return choices
 }
 
-func (f *fieldSession) prepareLesson(action string) {
+func (f *fieldSession) trackedCarving() fieldSite {
+	for _, wing := range f.court.Wings {
+		id := wing.Site.ID
+		if f.Marks["lesson:track:"+id] > 0 && f.Marks["carving:"+id] == 0 {
+			return f.place(id)
+		}
+	}
+	return fieldSite{}
+}
+
+func (f *fieldSession) clearCarvingRoute() {
+	for _, wing := range f.court.Wings {
+		delete(f.Marks, "lesson:track:"+wing.Site.ID)
+	}
+}
+
+func (f *fieldSession) chooseCarving(action string) {
 	for _, q := range f.questBook {
 		if q.Event != "kill:"+f.court.Throne.Enemy || !f.done(q.After) || f.hostStatus(q) != "active" {
 			continue
 		}
 		for _, choice := range f.carvingLessons() {
-			if choice.ID == action {
+			if choice.ID != action || action == "" {
+				continue
+			}
+			if id, track := strings.CutPrefix(action, "lesson:track:"); track {
+				f.journalAction("pin:" + q.ID)
+				stop := f.Marks[action] > 0
+				f.clearCarvingRoute()
+				f.Progress.Message = "Tracking " + q.Name
+				if !stop {
+					f.Marks[action] = 1
+					f.Progress.Message = "Tracking " + f.place(id).Name + " carving"
+				}
+			} else {
 				for _, wing := range f.court.Wings {
 					delete(f.Marks, "lesson:"+wing.Site.ID)
 				}
 				f.Marks[action] = 1
 				f.Progress.Message = "Prepared · " + choice.Label
-				f.dirty = true
-				return
 			}
+			f.dirty = true
+			return
 		}
 	}
 }
@@ -184,6 +224,7 @@ func (f *fieldSession) courtSite(s fieldSite) bool {
 		f.Progress.Message = f.court.Gate.Name
 	case "amber_arch":
 		if f.Marks["amber:opened"] > 0 {
+			f.clearCarvingRoute()
 			f.warp(point{350, -38})
 			f.Progress.Message = f.court.Throne.Name
 			if wait := f.patrolReturn("vault_" + f.court.Throne.ID); wait != "" {

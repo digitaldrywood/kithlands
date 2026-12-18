@@ -1315,6 +1315,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		active := !offer && !row.Ready
 		if active && q.Event == "kill:warden_hound" {
 			row.Lessons = f.carvingLessons()
+			if tree := f.trackedCarving(); tree.ID != "" && !inside {
+				row.Objective = "Find the " + tree.Name + " carving in the Amber Court"
+			}
 			row.Description += f.carvingNotes()
 		}
 		if active && q.Event == "kill:boss" {
@@ -1345,7 +1348,10 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 					dest = fieldSite{}
 				}
 			case active && q.Event == "kill:warden_hound" && f.Marks["amber:opened"] > 0:
-				dest = f.place("amber_arch")
+				dest = f.trackedCarving()
+				if dest.ID == "" {
+					dest = f.place("amber_arch")
+				}
 				action, _ := f.siteAction(dest)
 				row.Objective = action.Label
 			case active && f.revisiting(q) && q.To == "amber_gate":

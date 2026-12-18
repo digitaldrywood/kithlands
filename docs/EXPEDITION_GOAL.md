@@ -284,6 +284,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Show separate companion targets and keep melee attacks facing the recipient through contact](EXPEDITION_PROGRESS.md#december-18--companion-target-markers)
 - [x] [Keep carving clues through turn-in and give the early Amber Court route a distinct discovery](EXPEDITION_PROGRESS.md#december-18--tor-and-the-yew)
 - [x] [Prepare a discovered carving and use its lesson to stun Vesper](EXPEDITION_PROGRESS.md#december-18--lessons-from-the-carvings)
+- [x] [Track an unread carving without replacing the prepared lesson or starting travel](EXPEDITION_PROGRESS.md#december-18--finding-missed-carvings)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

@@ -292,7 +292,7 @@ func (f *fieldSession) journalAction(action string) bool {
 		return true
 	}
 	if strings.HasPrefix(action, "lesson:") {
-		f.prepareLesson(action)
+		f.chooseCarving(action)
 		return true
 	}
 	if strings.HasPrefix(action, "bell:track:") {

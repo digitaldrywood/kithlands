@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Finding missed carvings
+
+In A collar of thorns, [choose Ash](proofs/expedition-carving-route-2H1dnG/3.webp) to see [the direction under fog](proofs/expedition-carving-route-2H1dnG/4.webp), [change to Yew](proofs/expedition-carving-route-2H1dnG/6.webp) or [resume the boss route](proofs/expedition-carving-route-2H1dnG/7.webp). The Chrome replay kept Elm prepared at the Court entrance. TestCourtCarvingRoute covers the Vale entrance, switching routes, saving and reloading, walking to Ash, reading it and walking to the arch. This travel check disables enemies to isolate directions. Entering the den clears the optional route.
+
 ## December 18 · Lessons from the carvings
 
 In A collar of thorns, select [one discovered carving](proofs/expedition-carvings-4hOUFB/2.webp) outside combat. [Ash](proofs/expedition-carvings-4hOUFB/3.webp) adds 1.5 seconds to an interrupt against Wildfire. Get everyone clear of Snap of winter for [Yew](proofs/expedition-carvings-4hOUFB/4.webp) or Briar circle for [Elm](proofs/expedition-carvings-4hOUFB/5.webp) to stun Vesper for 2 or 1.2 seconds respectively. At least one living hero must escape the original mark. Headless Chrome covered all three selections on an isolated journal fixture at 1087 × 843. TestCourtLessonSelection and TestCourtLessonCounters checked saved selection, unread trees, combat lockout, partial evasion and all three combat effects on the server. Vesper release, Wildfire deadlines, court routing, revisit tests, data validation, balance simulation and headless Web export passed. Native and tablet interaction remain unchecked.

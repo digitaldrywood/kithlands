@@ -207,7 +207,7 @@ func TestRemoteQuestAction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, action := range []string{"use:warden", "use:mill_span", "use:brine_watch", "use:legacy_alden_3", "use:aid_alden_0", "use:cf00", "story:work:alden:hall:go"} {
+	for _, action := range []string{"use:warden", "use:mill_span", "use:brine_watch", "use:ash_key", "use:amber_arch", "use:legacy_alden_3", "use:aid_alden_0", "use:cf00", "story:work:alden:hall:go"} {
 		req := httptest.NewRequest(http.MethodPost, "/step", strings.NewReader(`{"action":"`+action+`"}`))
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, req)

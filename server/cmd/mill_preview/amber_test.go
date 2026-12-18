@@ -7,6 +7,64 @@ import (
 	"testing"
 )
 
+func TestCourtCarvingRoute(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:orchard", 1)
+	f.questItem("accepted:vesper", 1)
+	f.questItem("amber:opened", 1)
+	f.Marks["amber:turns"] = int(f.Seed%7) ^ 7
+	f.questItem("carving:elm_key", 1)
+	f.warp(f.court.Gate.point)
+	for i := range f.Foes {
+		f.Foes[i].HP, f.Foes[i].Respawn = 0, 600
+	}
+	check := func(action, objective string) {
+		t.Helper()
+		for _, row := range f.frame(false).Quests {
+			if row.ID == "vesper" && row.Action == action && strings.Contains(row.Objective, objective) && !row.Ready {
+				return
+			}
+		}
+		t.Fatal("missing route", action, objective)
+	}
+	pulse(f, fieldCommand{Action: "lesson:elm_key"})
+	at := f.anchor()
+	v := pulse(f, fieldCommand{Action: "lesson:track:ash_key"})
+	if v.Pinned != "vesper" || f.anchor() != at || len(v.Path) != 0 || f.Marks["carving:ash_key"] != 0 {
+		t.Fatal("tracking must only change directions")
+	}
+	check("use:amber_gate", "Ash")
+	f.questSite(f.court.Gate)
+	check("use:ash_key", "Read Ash")
+	pulse(f, fieldCommand{Action: "lesson:track:yew_key"})
+	f = reloadOrders(t, f)
+	check("use:yew_key", "Read Yew")
+	pulse(f, fieldCommand{Action: "lesson:track:yew_key"})
+	check("use:amber_arch", "")
+	pulse(f, fieldCommand{Action: "lesson:track:ash_key"})
+	if !f.remoteQuestAction("use:ash_key") || len(f.path) != 0 || f.Marks["carving:ash_key"] != 0 {
+		t.Fatal("distant carving must require a manual approach")
+	}
+	c := campaign{t: t, f: f, v: f.frame(false), walkQuests: true}
+	c.approachQuest("use:ash_key")
+	c.tick("use:ash_key")
+	pulse(f, fieldCommand{Action: "lesson:track:ash_key"})
+	check("use:amber_arch", "")
+	if f.Marks["lesson:elm_key"] != 1 || f.Marks["carving:ash_key"] != 1 || f.Marks["lesson:track:ash_key"] != 0 || f.lights() != 7 {
+		t.Fatal("reading a carving changed preparation or puzzle state")
+	}
+	pulse(f, fieldCommand{Action: "lesson:track:yew_key"})
+	c.approachQuest("use:amber_arch")
+	c.tick("use:amber_arch")
+	if f.anchor().Z >= -34 {
+		t.Fatal("did not reach the den")
+	}
+	pulse(f, fieldCommand{Action: "lesson:track:yew_key"})
+	if f.trackedCarving().ID != "" {
+		t.Fatal("carving route persisted in the den")
+	}
+}
+
 func TestCourtLessonSelection(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:orchard", 1)
