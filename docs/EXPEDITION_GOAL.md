@@ -286,6 +286,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Prepare a discovered carving and use its lesson to stun Vesper](EXPEDITION_PROGRESS.md#december-18--lessons-from-the-carvings)
 - [x] [Track an unread carving without replacing the prepared lesson or starting travel](EXPEDITION_PROGRESS.md#december-18--finding-missed-carvings)
 - [x] [Prioritize a lethal cast over an earlier survivable hit when the tank has one interrupt](EXPEDITION_PROGRESS.md#december-18--interrupting-a-lethal-cast)
+- [x] [Prevent a lethal marked hit with a companion’s basic heal while Mend is unavailable](EXPEDITION_PROGRESS.md#december-18--basic-heal-rescue)
 - [x] [Use Mend or Intercede to prevent a knockout when the next marked strike would be lethal](EXPEDITION_PROGRESS.md#december-18--healing-before-impact)
 - [x] [Keep Amber Court journal actions from blocking homeland trainers](EXPEDITION_PROGRESS.md#december-18--restoring-homeland-training)
 - [x] [Open a new companion’s saved orders from the welcome card and keep recruitment visible over recipe pins](EXPEDITION_PROGRESS.md#december-18--orders-on-recruitment)

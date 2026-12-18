@@ -1104,9 +1104,14 @@ func (f *fieldSession) fight(dt float64) {
 		custom = custom && i != f.Leader
 		target := f.basicTarget(i, target, profile, custom)
 		if role == healer && f.Mana[i] >= 7 && f.prioritizeHeal(i, target, target != nil) {
-			if ally := f.triage(i); ally >= 0 && (!custom || closest == nil || f.Progress.HP[ally]*100 <= profile.Heal*f.member(f.Progress, ally).MaxHP) {
+			threshold := 100
+			if custom && closest != nil {
+				threshold = profile.Heal
+			}
+			level := f.heroLevel(f.Lineup[i])
+			if ally := f.basicHealPatient(i, level, threshold); ally >= 0 {
 				f.decisions[i] = "Healing"
-				f.heal(i, ally, 7+f.heroLevel(f.Lineup[i]))
+				f.heal(i, ally, basicHealAmount(level))
 				f.Attack[i] = 3.2
 				f.Mana[i] -= 7
 				if f.Progress.Size == 1 {

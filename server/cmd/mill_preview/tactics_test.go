@@ -124,6 +124,59 @@ func TestSentinelCoversAlly(t *testing.T) {
 	}
 }
 
+func TestBasicHealRescue(t *testing.T) {
+	for _, mode := range []string{"lethal", "safe", "blocked", "miss", "threshold", "too strong", "direct"} {
+		t.Run(mode, func(t *testing.T) {
+			f := aidBehindWall(t)
+			e := &f.Foes[0]
+			f.Members[tank] = point{X: 2, Z: -2}
+			f.world.Patrols[0].point = e.point
+			e.Level = 3
+			if mode == "blocked" {
+				f.Members[striker] = point{X: -2}
+			}
+			f.markCast(e, "Strike", .6, 1, f.Members[striker])
+			hit := f.incomingDamage(e, striker, f.announcedPower(e), true, false)
+			f.Progress.HP[striker] = hit
+			p := f.profilePair(healer).Normal
+			p.Heal = 80
+			switch mode {
+			case "safe":
+				f.Progress.HP[striker]++
+			case "miss":
+				f.Members[striker].Z -= 3
+			case "threshold":
+				p.Heal = 100*hit/f.member(f.Progress, striker).MaxHP - 1
+			case "too strong":
+				e.Level = 50
+			case "direct":
+				f.Leader = healer
+			}
+			setProfile(t, f, healer, "normal", p)
+			f.Attack[healer] = 0
+			f.Cooldowns["mend"] = 5
+			f.Cooldowns["recovery:"+f.Lineup[healer]] = 5
+			before := f.Progress.HP
+			f.fight(.1)
+			if f.Mana[healer] != 93 || f.Attack[healer] <= 0 {
+				t.Fatal("expected a single basic heal", f.Mana, f.Attack)
+			}
+			if mode == "lethal" {
+				if f.Progress.HP[striker] <= hit || f.Progress.HP[tank] != before[tank] {
+					t.Fatal("missed rescue while Mend was unavailable", before, f.Progress.HP)
+				}
+				healed := f.Progress.HP[striker]
+				f.advanceFoe(0, e.Remaining)
+				if f.Progress.HP[striker] != healed-hit {
+					t.Fatal("unexpected impact", healed, hit, f.Progress.HP)
+				}
+			} else if f.Progress.HP[tank] <= before[tank] || f.Progress.HP[striker] != before[striker] {
+				t.Fatal("unexpected patient", before, f.Progress.HP)
+			}
+		})
+	}
+}
+
 func TestTacticsMendRescue(t *testing.T) {
 	for _, mode := range []string{"lethal", "safe", "miss", "manual", "too strong", "threshold"} {
 		t.Run(mode, func(t *testing.T) {

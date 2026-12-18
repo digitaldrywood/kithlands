@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Basic heal rescue
+
+TestBasicHealRescue reproduced a missed save when the tank had the largest deficit but only the striker faced a lethal hit. The healer now checks whether the basic heal can save a visible ally inside the configured threshold before returning to ordinary triage. Direct control keeps ordinary targeting. Tests cover a lethal, survivable, missed, blocked, over-threshold or overwhelming strike and direct control. Tactical, profile, visibility, incoming and directed Mend, solo healer and balance checks passed. In a staged browser fight with an extended warning and Mend on cooldown, [Rook had 4 HP](proofs/expedition-heal-ZH84bv/1.webp), [Mira healed him to 20](proofs/expedition-heal-ZH84bv/2.webp) and [he survived with 10 while Alden got the next heal](proofs/expedition-heal-ZH84bv/3.webp).
+
 ## December 18 · Inspecting a second enemy
 
 TestCombatPositionInspectBeyondReach reproduced a tank leaving melee when a healer inspected an idle target beyond the interception radius. The fallback now recognizes a living opponent already held by the front line. The test covers healer and damage leaders, retreat and a returning enemy. Combat position, backline, focus, ranged exchange, pursuit, formation and balance simulation checks passed. In an isolated browser fixture with an extended stun, [inspecting the wolf](proofs/expedition-hold-tGryUH/2.webp) and [switching to the bat](proofs/expedition-hold-tGryUH/3.webp) left Alden 1.38 m from the engaged enemy, Rook 5.89 m away and Mira 9.3 m away. [After the kill](proofs/expedition-hold-tGryUH/4.webp) they regrouped on Mira.

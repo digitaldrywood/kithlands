@@ -399,12 +399,16 @@ func (f *fieldSession) aidVisible(source, target int) bool {
 // Leave potions and self recovery independent of the healer's position.
 // Critical profiles prefer lowest health fraction, then largest deficit.
 func (f *fieldSession) triage(i int) int {
+	return f.triageBelow(i, 100)
+}
+
+func (f *fieldSession) triageBelow(i, threshold int) int {
 	critical := 0
 	if i != f.Leader {
 		_, plan := f.plan(i)
 		critical = plan.Critical
 	}
-	return f.visiblePatient(i, critical)
+	return f.patientBelow(i, critical, threshold)
 }
 
 func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, int) bool) int {
@@ -436,7 +440,22 @@ func (f *fieldSession) healthAfterMend(i, j, amount int) int {
 	return after.HP[j]
 }
 
-func (f *fieldSession) mendRescue(i, level, threshold int) int {
+func basicHealAmount(level int) int {
+	return 7 + level
+}
+
+func (f *fieldSession) basicHealPatient(i, level, threshold int) int {
+	patient := f.triageBelow(i, threshold)
+	if patient < 0 || i == f.Leader {
+		return patient
+	}
+	if rescue := f.healRescue(i, level, threshold, true); rescue >= 0 {
+		return rescue
+	}
+	return patient
+}
+
+func (f *fieldSession) healRescue(i, level, threshold int, basic bool) int {
 	return f.rescuePatient(i, func(e *foeState, j, damage int) bool {
 		hp, maxHP := f.Progress.HP[j], f.member(f.Progress, j).MaxHP
 		if hp >= maxHP || hp*100 > threshold*maxHP {
@@ -447,10 +466,14 @@ func (f *fieldSession) mendRescue(i, level, threshold int) int {
 			if damage < hp {
 				return false
 			}
-		} else if level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && f.rules.Apprentice["oath"].Seconds >= e.Remaining+combatStep {
+		} else if !basic && level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && f.rules.Apprentice["oath"].Seconds >= e.Remaining+combatStep {
 			damage = f.intercedeDamage(damage)
 		}
-		return damage < f.healthAfterMend(i, j, f.singleMend(i, level, j))
+		amount := basicHealAmount(level)
+		if !basic {
+			amount = f.singleMend(i, level, j)
+		}
+		return damage < f.healthAfterMend(i, j, amount)
 	})
 }
 
@@ -459,7 +482,7 @@ func (f *fieldSession) mendPatient(i, level int, automatic bool) int {
 		_, plan := f.plan(i)
 		for _, move := range plan.Moves {
 			if move.Skill == "mend" && move.Trigger == "injury" {
-				if j := f.mendRescue(i, level, move.Threshold); j >= 0 {
+				if j := f.healRescue(i, level, move.Threshold, false); j >= 0 {
 					return j
 				}
 				if j := f.patientBelow(i, plan.Critical, move.Threshold); j >= 0 {
