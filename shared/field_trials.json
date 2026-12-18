@@ -12,7 +12,7 @@
     {
       "kind": "signal",
       "title": "First watch",
-      "task": "Raise three signal flags when the watchman turns the winch.",
+      "task": "Turn the brass key. Raise three distress flags as the winch turns.",
       "tint": "ffba5c",
       "start": "",
       "goal": "251",

@@ -8,6 +8,46 @@ import (
 	"testing"
 )
 
+func TestStoryNotes(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			for i := range d.Steps {
+				f.Chapters[d.ID] = i
+				notes := f.frame(false).Story.Notes
+				if len(notes) != i || i > 0 && notes[i-1].Text != d.Steps[i-1][2] {
+					t.Fatal("wrong chapter history", i, notes)
+				}
+			}
+			f.Chapters[d.ID] = restoration
+			f.questItem("settled:"+d.ID, offerAid)
+			for branch, route := range d.Chronicle.Vows {
+				key := "pledge:" + d.ID + ":" + strconv.Itoa(branch)
+				f.Marks[key] = 1
+				f.Marks["vow:"+d.ID] = branch + 1
+				for n := 0; n <= len(route.Stops); n++ {
+					f.Marks["evidence:"+d.ID] = n
+					notes := f.frame(false).Story.Notes
+					if len(notes) != restoration+1+n || notes[councilVisit+1].Title != d.Chronicle.Choices[branch][0] || notes[sentinel+1].Text != d.Chronicle.Accord.Result {
+						t.Fatal("wrong path or guardian", notes)
+					}
+					if n > 0 && notes[len(notes)-1].Text != route.Stops[n-1].Note {
+						t.Fatal("wrong evidence", notes)
+					}
+				}
+				f.Marks["kept:"+d.ID] = 1
+				notes := f.frame(false).Story.Notes
+				if notes[len(notes)-1].Text != route.Outcome {
+					t.Fatal("missing outcome", notes)
+				}
+				delete(f.Marks, "kept:"+d.ID)
+				delete(f.Marks, key)
+			}
+		})
+	}
+}
+
 func TestChronicleChoices(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

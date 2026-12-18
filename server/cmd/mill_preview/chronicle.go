@@ -213,6 +213,36 @@ func (f *fieldSession) chapterChannel(site fieldSite) float64 {
 	return 0
 }
 
+func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
+	var notes []storyNote
+	for i, entry := range d.Steps[:step] {
+		note := storyNote{entry[1], entry[2]}
+		if i == sentinel && f.Marks["settled:"+d.ID] == offerAid {
+			note = storyNote{d.Chronicle.Accord.Offer, d.Chronicle.Accord.Result}
+		}
+		notes = append(notes, note)
+		if i == councilVisit {
+			for branch, choice := range d.Chronicle.Choices {
+				if f.Marks["pledge:"+d.ID+":"+strconv.Itoa(branch)] > 0 {
+					notes = append(notes, storyNote{choice[0], choice[1]})
+					break
+				}
+			}
+		}
+	}
+	if route := f.vow(d); route != nil && step >= restoration {
+		for i, stop := range route.Stops {
+			if i < f.Marks["evidence:"+d.ID] {
+				notes = append(notes, storyNote{stop.Action, stop.Note})
+			}
+		}
+		if f.Marks["kept:"+d.ID] > 0 {
+			notes = append(notes, storyNote{route.Title, route.Outcome})
+		}
+	}
+	return notes
+}
+
 func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 	c := d.Chronicle
 	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Reward: "Rare material + local quest"}

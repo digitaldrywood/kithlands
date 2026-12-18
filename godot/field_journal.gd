@@ -410,8 +410,23 @@ static func objective_action(book, entry: Dictionary) -> void:
 		book._action("show_map", "Show on map")
 
 
+static func story_notes(notes: Array, lines: PackedStringArray, expanded: bool) -> void:
+	var caption := "Back to objective" if expanded else "Story so far   ·   %d" % notes.size()
+	lines.append("[url=story_notes][color=#91dbef]%s[/color][/url]" % caption)
+	if expanded:
+		for index in range(notes.size() - 1, -1, -1):
+			var note: Dictionary = notes[index]
+			lines.append("\n[color=#f3ce87]%s[/color]\n%s" % [note.title, note.text])
+
+
 static func direct_crew(meta: Variant, book) -> void:
-	if str(meta).begins_with("choice:"):
+	if meta == "story_notes":
+		var current: Dictionary = book._story()
+		if book.page == "quests" and current.get("notes") and book.selection == "quests/" + current.id:
+			book.reading_story = "" if book.reading_story == current.id else current.id
+			book._update()
+			book.lore.scroll_to_line(0)
+	elif str(meta).begins_with("choice:"):
 		var story: Dictionary = book._story()
 		if story.get("choice_site") and meta == "choice:" + story.choice_site:
 			book.locate_service.emit(story.choice_site)

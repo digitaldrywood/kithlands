@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Story so far
+
+Press J, select the active hero story and open Story so far. The server reconstructs notes from completed steps, the selected pledge, guardian outcome and discovered evidence. Players can read the newest entry first and return to the objective without changing the tracked destination. No new save fields are needed.
+
+I used the campaign controls to reach the tower from the millstone save. In a separate headless Chrome session the [floodgate entry](proofs/expedition-weir-SNoClLCg/watch2.webp) showed the marked key. Raising the [distress flags](proofs/expedition-weir-SNoClLCg/watch6.webp) earned five mastery. [Ada’s explanation](proofs/expedition-weir-SNoClLCg/watch9.webp) linked the cut rope and the trapped millers. I chose the cistern, then checked [the next objective](proofs/expedition-weir-SNoClLCg/watch13.webp) and [the recorded pledge](proofs/expedition-weir-SNoClLCg/watch14.webp). The player save was untouched by the choice.
+
+TestStoryNotes passed all nine origins and both pledge routes. TestGuardianAgreements, TestChronicleChoices, TestPledgeRecovery, TestPledgeReload, TestEarlyStoryPatrol, TestTrialSolutions, make validate-data, the headless satchel.gd compile check and field_journal_test.gd passed. The browser test caught a type inference error in an earlier export. The corrected build completed the route without script errors. Native rendering remains unchecked.
+
 ## December 17 · Trial guidance and recovery
 
 G or the guide button now asks before the first move that would forfeit mastery. Escape dismisses that prompt. Already guided trials and practice with no remaining mastery award still allow direct help. The server checks routes in push, trail and pouring trials on input and reload. A dead end prompts Undo or Reset without spending mastery.

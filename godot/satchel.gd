@@ -50,6 +50,7 @@ var route_id := ""
 var page := "bag"
 var category := 0
 var selection := ""
+var reading_story := ""
 var bench_target := ""
 var planned_recipe := ""
 var review_ids := ""
@@ -1063,6 +1064,7 @@ func _include(record: Dictionary) -> bool:
 
 func _select(key: String) -> void:
 	if items.has(key):
+		reading_story = ""
 		selection = key
 		notebook.history.clear()
 		notebook.expanded = ""
@@ -1510,6 +1512,13 @@ func _heritage(hero: Dictionary, lines: PackedStringArray) -> void:
 
 
 func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
+	if page == "quests" and not state.get("fellow", {}).get("active") and story.get("notes"):
+		var expanded: bool = reading_story == story.id
+		Journal.story_notes(story.notes, lines, expanded)
+		if expanded:
+			Journal.objective_action(self, story)
+			_leave_mission()
+			return
 	Roster.project(state, lines)
 	lines.append(story.description)
 	lines.append("[color=#f3ce87]" + story.objective + "[/color]   " + str(story.progress))

@@ -259,7 +259,18 @@ func _check_offers() -> void:
 	assert(Journal.heading(book, hard, "") == "Offer")
 
 
+func _check_story_notes() -> void:
+	var notes := [{"title": "Wheel", "text": "First"}, {"title": "Gate", "text": "Second"}]
+	var entries := PackedStringArray()
+	Journal.story_notes(notes, entries, false)
+	assert(entries.size() == 1 and "Story so far" in entries[0])
+	entries.clear()
+	Journal.story_notes(notes, entries, true)
+	assert("Back to objective" in entries[0] and "Second" in entries[1] and "First" in entries[2])
+
+
 func _initialize() -> void:
+	_check_story_notes()
 	var errand := {"id": "detour_alden", "region": "Quay", "done": false, "ready": true, "objective": "Kit", "description": "Three deliveries", "progress": "3 / 3", "action": ""}
 	var original := []
 	var pending := Journal.with_pending_errands(original, [{"id": "alden", "pending_errand": errand}, {"id": "mira"}])
