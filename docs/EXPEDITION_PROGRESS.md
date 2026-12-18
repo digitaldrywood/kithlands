@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 17 · Choosing a patient
+
+With a healer in the party, Shift-click a portrait or use Shift-F1 through Shift-F3 to request a heal. In headless Chrome, [Rook’s portrait](proofs/expedition-mend-CCYvzI3i/heal1.webp) showed the shortcut. [Mend restored Rook from 16 to 25 HP](proofs/expedition-mend-CCYvzI3i/heal2.webp) while Alden stayed at 5 HP and kept control. [Shift-F1 healed Alden](proofs/expedition-mend-CCYvzI3i/heal3.webp) after the cooldown. [A plain click switched to Rook](proofs/expedition-mend-CCYvzI3i/heal4.webp). Server tests cover invalid requests, blocked sight, incoming health, switching control during a cast and choosing another wounded ally when the original patient recovers before impact. Group heals still reach all eligible allies. Touch keeps tap to control and hold to inspect.
+
 ## December 17 · Comparing reserve heroes
 
 At camp, a reserve hero’s roster entry compares maximum health, power and armor with the active hero in that role. It also shows who will lead, the incoming hero’s equipment count and their party order mode. In headless Chrome, [Brin’s forecast](proofs/expedition-swaps-7v5bzYSD/swap3.webp) matched [the active Stonebreaker](proofs/expedition-swaps-7v5bzYSD/swap4.webp) at 39 HP, 5 power and 0 armor. [Alden’s forecast](proofs/expedition-swaps-7v5bzYSD/swap5.webp) matched [the returning Mill Warden](proofs/expedition-swaps-7v5bzYSD/swap6.webp) at 41 HP, 6 power and 4 armor.

@@ -699,6 +699,11 @@ func _layout() -> void:
 		var hint := PARTY_FRAME.hint(
 			m, i == info.leader, i, touch, info.party.size(), attackers.get(m.id, [])
 		)
+		if not touch and m.hp > 0 and info.party.size() > 1:
+			for skill in info.skills:
+				if skill.id == "mend" and skill.learned:
+					hint += "\nShift-click to request " + skill.name
+					break
 		_place(members[i], 16, 15 + i * 70, 248, 64, hint)
 		if touch:
 			members[i].tooltip_text = ""

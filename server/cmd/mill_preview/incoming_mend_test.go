@@ -52,6 +52,68 @@ func checkMendLanding(t *testing.T, f *fieldSession, resolve func()) {
 	}
 }
 
+func TestDirectedMend(t *testing.T) {
+	f := marchingTrio(t)
+	f.rest(&f.Progress)
+	f.Progress.HP[tank] = 1
+	f.Progress.HP[striker] -= 5
+	f.Target = f.Foes[0].ID
+	target := f.Target
+	before := f.Progress.HP
+	mana := f.Mana
+	for _, id := range []string{"mira", "brin", ""} {
+		f.step(fieldCommand{Action: "mend:" + id}, f.last)
+		if f.Progress.HP != before || f.Mana != mana || f.Cooldowns["mend"] > 0 {
+			t.Fatal("invalid request spent resources", id, before, f.Progress.HP, mana, f.Mana, f.Cooldowns, f.Progress.Message)
+		}
+	}
+	f.Target = target
+	f.step(fieldCommand{Action: "mend:rook"}, f.last)
+	if f.Progress.HP[striker] != before[striker]+5 || f.Progress.HP[tank] != before[tank] || f.Mana[healer] >= mana[healer] || f.Leader != tank || f.Target != target {
+		t.Fatal("wrong patient", f.Progress.HP, f.Progress.Message)
+	}
+}
+
+func TestDirectedMendHandoff(t *testing.T) {
+	for _, full := range []bool{false, true} {
+		f := marchingTrio(t)
+		f.rest(&f.Progress)
+		s := f.rules.BasicSkills["mend"]
+		s.Duration = 1
+		f.rules.BasicSkills["mend"] = s
+		f.Progress.HP[tank] = 1
+		f.Progress.HP[striker] -= 5
+		f.castFor("mend", "rook")
+		if got := mendSnapshot(t, f); got[striker] != 5 || got[tank] != 0 {
+			t.Fatal("wrong initial projection", got)
+		}
+		f.handoff(striker)
+		if full {
+			f.Progress.HP[striker] += 5
+		}
+		if got := mendSnapshot(t, f); (got[tank] > 0) != full || (got[striker] > 0) == full {
+			t.Fatal("wrong handoff projection", got)
+		}
+		checkMendLanding(t, f, func() { f.assist(1, nil) })
+	}
+}
+
+func TestDirectedMendWall(t *testing.T) {
+	f := aidBehindWall(t)
+	f.Progress.HP[tank] = 1
+	f.Progress.HP[striker] = 1
+	mana := f.Mana
+	f.castFor("mend", f.Lineup[tank])
+	if f.Mana != mana || f.Casting.Remaining > 0 || f.Cooldowns["mend"] > 0 {
+		t.Fatal("cast through wall")
+	}
+	f.castFor("mend", f.Lineup[striker])
+	if got := mendSnapshot(t, f); got[striker] <= 0 || got[tank] > 0 {
+		t.Fatal("bad group projection", got)
+	}
+	checkMendLanding(t, f, f.finishCast)
+}
+
 func TestIncomingMendBasic(t *testing.T) {
 	f := marchingTrio(t)
 	f.rest(&f.Progress)

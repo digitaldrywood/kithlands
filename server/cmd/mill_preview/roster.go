@@ -612,9 +612,19 @@ func (f *fieldSession) guarded(i int) bool { return f.Shield > 0 && (i == tank |
 // Compute the health portion at impact, independently of mana, shield and
 // offensive effects. A queued cast uses the same triage and visibility rules.
 func (f *fieldSession) mendAmounts(i, level int, group, automatic bool) (amounts [enemyID]int) {
+	return f.mendAmountsFor(i, level, group, automatic, "")
+}
+
+func (f *fieldSession) mendAmountsFor(i, level int, group, automatic bool, patient string) (amounts [enemyID]int) {
 	trait := f.hero(f.Lineup[i]).Trait
 	if !group {
-		if target := f.mendPatient(i, automatic); target >= 0 {
+		target := f.mendPatient(i, automatic)
+		if !automatic && patient != "" {
+			if n := slices.Index(f.Lineup[:f.Progress.Size], patient); n >= 0 && f.Progress.HP[n] > 0 && f.Progress.HP[n] < f.member(f.Progress, n).MaxHP && f.aidVisible(i, n) {
+				target = n
+			}
+		}
+		if target >= 0 {
 			amounts[target] = 10 + level
 			if level >= f.rules.ApprenticeLevel && trait == "spring" && f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
 				amounts[target] += f.rules.Apprentice[trait].Amount
@@ -650,6 +660,10 @@ func (f *fieldSession) bloomAllowed(i int, automatic bool) bool {
 }
 
 func (f *fieldSession) castMend(level int, automatic bool) {
+	f.castMendFor(level, automatic, "")
+}
+
+func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 	i := f.roleIndex(healer)
 	if i < 0 || f.Progress.HP[i] <= 0 {
 		return
@@ -675,7 +689,7 @@ func (f *fieldSession) castMend(level int, automatic bool) {
 			}
 		}
 	}
-	for target, amount := range f.mendAmounts(i, level, group, automatic) {
+	for target, amount := range f.mendAmountsFor(i, level, group, automatic, patient) {
 		if amount == 0 {
 			continue
 		}

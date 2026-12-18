@@ -1,5 +1,7 @@
 package main
 
+import "strings"
+
 // Project only this paid cast. Movement, injury and control changes can all
 // change the recipients between snapshots, so never save these amounts.
 func (f *fieldSession) incomingMend() (gain [enemyID]int) {
@@ -8,18 +10,21 @@ func (f *fieldSession) incomingMend() (gain [enemyID]int) {
 		return
 	}
 	automatic := false
+	targetID := f.CastTarget
 	if f.CastID != "mend" || f.Casting.Remaining <= 0 {
 		cast := f.Support[i]
 		if cast.ID != "mend" || cast.Remaining <= 0 || cast.Owner != f.Lineup[i] {
 			return
 		}
 		automatic = !cast.Manual
+		targetID = cast.Target
 	}
 
 	level := f.heroLevel(f.Lineup[i])
 	projected := f.Progress
 	nectar := f.incomingNectar(i, automatic)
-	for target, amount := range f.mendAmounts(i, level, f.signatures(), automatic) {
+	patient, _ := strings.CutPrefix(targetID, "ally:")
+	for target, amount := range f.mendAmountsFor(i, level, f.signatures(), automatic, patient) {
 		if amount == 0 || projected.HP[target] <= 0 {
 			continue
 		}

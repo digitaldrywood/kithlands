@@ -85,7 +85,7 @@ const NOTES := [
 		"mend",
 		"Heal or attack?",
 		"Mana and threat",
-		"Press T, select the healer and edit Normal.",
+		"Shift-click a portrait or press Shift + F1–F3 to heal that ally. Group heals still cover visible allies. Press T to edit healer orders.",
 		"Tap Orders, choose the healer and edit Normal.",
 		(
 			"Enable Deal damage and Avoid aggro. Set Keep mana to reserve energy for"

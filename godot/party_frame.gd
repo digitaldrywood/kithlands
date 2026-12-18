@@ -4,6 +4,7 @@ extends "res://field_hint_button.gd"
 var _pressed_hero := ""
 var _serial := 0
 var _inspected := false
+var _request_heal := false
 
 
 static func post_status(member: Dictionary) -> String:
@@ -104,6 +105,7 @@ func begin(hud, slot: int) -> void:
 	_inspected = false
 	var m: Dictionary = hud.info.party[slot]
 	_pressed_hero = m.get("hero_id", m.id)
+	_request_heal = not hud.touch and Input.is_key_pressed(KEY_SHIFT)
 	if not hud.touch:
 		return
 	var ticket := _serial
@@ -137,6 +139,9 @@ func _inspect(hud, slot: int) -> void:
 func handoff(hud, slot: int) -> void:
 	_serial += 1
 	if _inspected or not _same(hud, slot):
+		return
+	if _request_heal:
+		hud.ordered.emit("mend:" + _pressed_hero)
 		return
 	# A second tap can reverse a switch before the first response arrives.
 	var selected: bool = (

@@ -205,6 +205,10 @@ func (f *fieldSession) pendingGuardTargets(dt float64) []string {
 }
 
 func (f *fieldSession) cast(id string) {
+	f.castFor(id, "")
+}
+
+func (f *fieldSession) castFor(id, patient string) {
 	if s := f.ancestralAbility(); s.ID == id {
 		f.useHeritage(s)
 		return
@@ -214,6 +218,17 @@ func (f *fieldSession) cast(id string) {
 			continue
 		}
 		skill = f.readiness(f.ability(skill))
+		if patient != "" && skill.Reason == "" {
+			slot := slices.Index(f.Lineup[:f.Progress.Size], patient)
+			switch {
+			case slot < 0 || f.Progress.HP[slot] <= 0:
+				skill.Reason = "Choose a living party member."
+			case f.Progress.HP[slot] >= f.member(f.Progress, slot).MaxHP:
+				skill.Reason = f.Company[slot].Name + " is healthy."
+			case !f.aidVisible(skill.Owner, slot):
+				skill.Reason = f.Company[skill.Owner].Name + " needs a clear line to " + f.Company[slot].Name + "."
+			}
+		}
 		switch {
 		case skill.Reason != "":
 			f.Progress.Message = skill.Reason
@@ -226,10 +241,13 @@ func (f *fieldSession) cast(id string) {
 			f.dirty = true
 			if skill.Duration == 0 {
 				// Keep any other caster's deadline and original target intact.
-				f.resolveCast(id, f.foe(f.Target))
+				f.resolveOrderedCast(id, f.foe(f.Target), false, patient)
 				return
 			}
 			f.CastID, f.CastTarget = id, f.Target
+			if patient != "" {
+				f.CastTarget = "ally:" + patient
+			}
 			f.Casting = fieldCast{skill.Name, skill.Duration, skill.Duration}
 		}
 		return
@@ -238,15 +256,16 @@ func (f *fieldSession) cast(id string) {
 
 func (f *fieldSession) finishCast() {
 	id, target := f.CastID, f.foe(f.CastTarget)
+	patient, _ := strings.CutPrefix(f.CastTarget, "ally:")
 	f.Casting = fieldCast{}
 	f.CastID, f.CastTarget = "", ""
-	f.resolveCast(id, target)
+	f.resolveOrderedCast(id, target, false, patient)
 }
 func (f *fieldSession) resolveCast(id string, target *foeState) {
-	f.resolveOrderedCast(id, target, false)
+	f.resolveOrderedCast(id, target, false, "")
 }
 
-func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic bool) {
+func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic bool, patient string) {
 	first := len(f.events)
 	technique := f.startTechnique(id, target, automatic)
 	before := 0
@@ -268,7 +287,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		f.recall()
 	case "mend":
 		if i := f.roleIndex(healer); i >= 0 {
-			f.castMend(f.heroLevel(f.Lineup[i]), automatic)
+			f.castMendFor(f.heroLevel(f.Lineup[i]), automatic, patient)
 		}
 	case "spark":
 		if i := f.roleIndex(striker); i >= 0 {

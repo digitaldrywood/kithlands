@@ -621,6 +621,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.study(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
 		f.reply(c.Action)
+	} else if patient, ok := strings.CutPrefix(c.Action, "mend:"); ok {
+		if patient != "" {
+			f.castFor("mend", patient)
+		}
 	} else if strings.Contains(c.Action, ":") {
 		f.commerce(c.Action)
 	} else if f.expiredCounter(c.Action, dt) {

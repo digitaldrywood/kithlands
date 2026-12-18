@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Roles use authored decision lists. The leader always has direct control.
 // A companion consumes exactly the mana and cooldown shown on the action bar.
@@ -292,7 +295,8 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 				e := f.foe(queued.Target)
 				// A manual opener is allowed to start combat after a handoff.
 				if e != nil && (e.Chasing || queued.Manual) || f.tacticSkill(queued.ID).Range == 0 {
-					f.resolveOrderedCast(queued.ID, e, !queued.Manual)
+					patient, _ := strings.CutPrefix(queued.Target, "ally:")
+					f.resolveOrderedCast(queued.ID, e, !queued.Manual, patient)
 				}
 				*queued = supportCast{}
 			}
@@ -352,7 +356,7 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			if skill.Duration > 0 {
 				*queued = supportCast{fieldCast: fieldCast{reason, skill.Duration, skill.Duration}, Owner: f.Lineup[i], ID: m.Skill, Target: recipient.ID}
 			} else {
-				f.resolveOrderedCast(m.Skill, recipient, true)
+				f.resolveOrderedCast(m.Skill, recipient, true, "")
 			}
 			break
 		}
