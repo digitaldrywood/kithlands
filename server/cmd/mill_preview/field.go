@@ -873,6 +873,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			if f.near(site) {
 				trade := f.missingGatherTrade(site.ID)
 				prompt := fieldOption{ID: site.ID, Label: action.Label, MissingTrade: trade, Helper: f.tradeHelper(trade, nil)}
+				if q := f.investigationAt(site.ID); q != nil && !frame.Combat {
+					prompt.Inspection = q.ID
+				}
 				prompt.Travel = !frame.Combat && (f.wild.Routes[site.ID] != "" || site.Kind == "ferry" && f.done(site.Requires))
 				if site.Kind == "story" && !frame.Combat {
 					f.storyPrompt(&prompt)

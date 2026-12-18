@@ -338,6 +338,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Show what a roster swap pauses and resume a companion quest with its tracking intact](EXPEDITION_PROGRESS.md#december-18--returning-to-a-companion-quest)
 - [x] [Restore the shorter supply wait when a companion rejoins](EXPEDITION_PROGRESS.md#december-18--returning-to-silver-saddle)
 - [x] [Show companion supply totals on pickup and landmark clues for inspections](EXPEDITION_PROGRESS.md#december-18--from-ore-to-the-memorial)
+- [x] [Offer local inspection on the tracker and verify continuous travel from the last ore to Linn](EXPEDITION_PROGRESS.md#december-18--at-the-silver-vein)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

@@ -54,6 +54,12 @@ func refresh(hud, y: float) -> void:
 	if quest.get("beacon"):
 		destination = site.id
 		command = ""
+	var nearby := Journal.nearby(hud.info, destination)
+	if command.begins_with("use:") and nearby.get("inspection") == quest.id:
+		order = command
+		caption = "Inspect here  ›"
+		hud._place(self, 17, y, 276, 54, caption)
+		return
 	if site.get("resource") and site.get("search_area"):
 		order = "journal:" + quest.id
 		caption = "Search %s  ›" % site.search_area
@@ -64,7 +70,6 @@ func refresh(hud, y: float) -> void:
 		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]
 	var offset := Vector2(site.x - leader.x, site.z - leader.z)
-	var nearby := Journal.nearby(hud.info, destination)
 	var hosts = hud.info.get("quest_hosts")
 	var errand = hud.info.get("detour")
 	var can_use: bool = command.begins_with("use:") and not nearby.is_empty() and not nearby.get("missing_trade")

@@ -138,7 +138,22 @@ func TestSupplyInspectionClue(t *testing.T) {
 		if lead.To != q.To || !strings.Contains(lead.Description, "east of Silver Saddle") || !strings.Contains(lead.Description, "1 set aside · 2 from bags") {
 			t.Fatal("lost landmark or ore split", lead.Description)
 		}
+		canInspect := func() bool {
+			return slices.ContainsFunc(f.frame(false).Nearby, func(opt fieldOption) bool {
+				return opt.ID == q.To && opt.Inspection == q.ID
+			})
+		}
+		if canInspect() {
+			t.Fatal("offered remote inspection")
+		}
+		f.warp(f.place(q.To).point)
+		if !canInspect() {
+			t.Fatal("no local inspection prompt")
+		}
 		investigateMemory(t, f, q)
+		if canInspect() {
+			t.Fatal("inspection still offered after discovery")
+		}
 		if after := f.questDirections(q); after.Description != q.Finding {
 			t.Fatal("stale clue after inspection", after.Description)
 		}

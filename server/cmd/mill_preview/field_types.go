@@ -254,6 +254,7 @@ type tradeHelper struct {
 }
 
 type fieldOption struct {
+	Inspection   string       `json:"inspection,omitempty"`
 	Travel       bool         `json:"travel,omitempty"`
 	Trial        bool         `json:"trial,omitempty"`
 	Helper       *tradeHelper `json:"trade_helper,omitempty"`

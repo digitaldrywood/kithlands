@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · At the silver vein
+
+Two isolated headless Chromium runs started with Brin at 2/3 silver by the Moss Jelly. The first completed the route with F but still displayed a search prompt at the vein. The second used the updated server and Godot export. Clicked the corpse, took all, walked to the [vein](proofs/expedition-inspect-rbfjHm/4.webp), checked the [journal](proofs/expedition-inspect-rbfjHm/10.webp), clicked Inspect here, read the [finding](proofs/expedition-inspect-rbfjHm/5.webp), walked to [Linn and finished](proofs/expedition-inspect-rbfjHm/8.webp). No repositioning after spawn. A nearby inspection only applies to its matching quest. Targeted Go tests for memory, supply inspection and shared fields and headless field_journal_test, field_class_picker_test and field_notice_test passed. The earlier make test run on 5fb519d6 passed separately.
+
 ## December 18 · From ore to the memorial
 
 Companion quest loot now shows the count including bag supplies. The active and paused journal entries explain where to inspect and what is set aside. The clue uses a named search area or the quest giver without revealing the map. Inspected headless browser checkpoints using a separate save, repositioned between locations. Clicked the Moss Jelly and Loot all for the [third ore](proofs/expedition-silver-ZiTMbz/3.webp), checked the [clue east of Silver Saddle](proofs/expedition-silver-ZiTMbz/4.webp), inspected the [memorial at the vein](proofs/expedition-silver-ZiTMbz/5.webp) with F and [completed the quest at Linn](proofs/expedition-silver-ZiTMbz/6.webp) to reveal Air below. Targeted Go tests passed including TestSupplyHuntReturns, TestSupplyInspectionClue and TestReserveQuestSales. Travel between these checkpoints still needs a continuous playthrough.

@@ -425,6 +425,21 @@ func _check_search_area() -> void:
 	route.pressed_order = route.order
 	route.follow(hud)
 	assert(events == ["journal"])
+	hud.ordered.connect(func(id): events.append(id))
+	hud.info.nearby = [{"id":"inn", "inspection":"other"}]
+	route.refresh(hud, 10)
+	assert(route.order == "journal:one")
+	hud.info.nearby[0].inspection = "one"
+	route.refresh(hud, 10)
+	assert(route.order == "use:inn" and route.caption == "Inspect here  ›")
+	route.follow(hud)
+	assert(events == ["journal"])
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["journal", "use:inn"])
+	hud.info.nearby.clear()
+	route.refresh(hud, 10)
+	assert(route.order == "journal:one")
 	route.free()
 	var page := Page.new()
 	page.state = {"quests": [hud.tracked]}

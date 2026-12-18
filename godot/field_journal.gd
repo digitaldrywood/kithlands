@@ -445,7 +445,10 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 				lines.append(heading)
 		if not comparing and e.get("action", "").begins_with("use:"):
 			var district: String = book.search_areas.get(e.action.trim_prefix("use:"), "")
-			if district:
+			var local := nearby(book.state, e.action.trim_prefix("use:"))
+			if local.get("inspection") == e.id:
+				lines.append("[color=#8de0b2]Ready to inspect[/color]")
+			elif district:
 				lines.append("[color=#f3ce87]Search   %s[/color]" % district)
 		if comparing:
 			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
@@ -504,6 +507,8 @@ static func objective_action(book, entry: Dictionary) -> void:
 		return
 	var destination: String = entry.action.trim_prefix("use:")
 	var option := nearby(book.state, destination)
+	if option.get("inspection") and option.inspection != entry.id:
+		return
 	if book.search_areas.has(destination) and (not option or option.get("missing_trade")):
 		return
 	if option:
