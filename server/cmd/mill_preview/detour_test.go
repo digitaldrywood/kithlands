@@ -1358,6 +1358,83 @@ func TestBakeryHarvest(t *testing.T) {
 	}
 }
 
+func TestFirstBasket(t *testing.T) {
+	for first, item := range []string{"sage", "flax", "iron", ""} {
+		t.Run(fmt.Sprint(first), func(t *testing.T) {
+			f := fresh(t)
+			const id = "alden"
+			f.storyAction("story:" + id)
+			d := f.story(id)
+			host := f.place(stopID(id, 0))
+			f.warp(host.point)
+			f.visitDetour(host)
+			if bonus := f.detourCard().Errand.Bonus; !strings.Contains(bonus, "First basket") {
+				t.Fatal("no preview", bonus)
+			}
+			f.reply("reply:detour:alden:accept")
+			key := detourID(id)
+			for i := range 3 {
+				if item == "" && i == 0 {
+					f.Marks["lit:"+key] = 1
+					continue
+				}
+				f.Marks["load:"+key] = 1
+				stop := f.place(stopID(id, (first+i)%3+1))
+				f.warp(stop.point)
+				f.visitDetour(stop)
+			}
+			path := filepath.Join(t.TempDir(), "basket.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			f, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.warp(host.point)
+			f.visitDetour(host)
+			card := f.detourCard()
+			want := d.Detour.OpeningRequest
+			if item != "" {
+				gift := d.Detour.Stops[first+1].FirstBasket
+				want = gift.Request
+				if !strings.Contains(card.Errand.Bonus, gift.Tip) || !strings.Contains(card.Errand.Bonus, f.material(item).Name) || !strings.Contains(f.frame(false).Quests[0].Description, gift.Line) {
+					t.Fatal("lost first delivery", card.Errand.Bonus)
+				}
+			} else if card.Errand.Bonus != "" {
+				t.Fatal("invented a first delivery")
+			}
+			before := map[string]int{}
+			for _, s := range d.Detour.Stops[1:] {
+				before[s.FirstBasket.Item] = f.count(s.FirstBasket.Item)
+			}
+			reply := "reply:detour:alden:complete:" + card.Errand.Choices[0].ID
+			f.reply(reply)
+			f.reply(reply)
+			if item != "" && !strings.Contains(f.frame(false).Quests[0].Description, d.Detour.Stops[first+1].FirstBasket.Tip) {
+				t.Fatal("lost crafting tip after turn-in")
+			}
+			for k, count := range before {
+				if k == item {
+					count++
+				}
+				if f.count(k) != count {
+					t.Fatal("wrong bonus", k, f.count(k), count)
+				}
+			}
+			f.warp(f.place(d.stepID(0)).point)
+			f.advanceStory(d.stepID(0), false)
+			if card := f.conversation(); card == nil || card.Clue != want {
+				t.Fatal("wrong mill handoff", card)
+			}
+			f.reply("reply:opening:" + id)
+			if !strings.Contains(f.journalNotes(d, 1)[0].Text, want) {
+				t.Fatal("lost mill story")
+			}
+		})
+	}
+}
+
 func TestBakeryIslandOrder(t *testing.T) {
 	g := testGame(t)
 	f := fresh(t)

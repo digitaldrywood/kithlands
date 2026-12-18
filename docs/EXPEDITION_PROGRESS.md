@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The first basket
+
+[Kit’s offer](proofs/expedition-basket-mhDmdt/oBpbdv.webp) shows the choice before acceptance. Deliver first to Driftwood for [flax and a weaving lead](proofs/expedition-basket-mhDmdt/mhDmdt.webp). [Elin recalls the rope maker](proofs/expedition-basket-mhDmdt/LSyGmc.webp) and the journal retains the result. Gull offers sage for cooking and Little Lock offers ore for smithing. These Chrome checks used staged saves. TestFirstBasket covered each first stop, older partial saves, reloading, double turn-in and the opening record. TestTowropeRoute earned the ingredients, learned Pella’s pattern at dusk, gathered reed, crafted at camp, equipped the necklace and checked armor after reloading. It simulated travel between sites and lesson time. A continuous player-paced run remains open. Targeted Go tests, make validate-data and make balance-sim passed.
+
 ## December 18 · Rescue before a lethal follow-up
 
 Two staggered strikes totaling 22 damage used to draw the healer to a safe ally at 1 HP while the tank faced certain defeat. Companions now consider announced strikes in time order, count one-use protection only on the first hit and keep the HUD warning specific to the next impact. This prediction assumes everyone stays in place until the next decision. TestImpactCombinedRescue reproduced the failure before the fix. It and TestImpactSharedProtection passed with reversed enemy order, cancelled casts and expiring protection. The broader tactics, profile, healing, hybrid and impact tests and make balance-sim passed. Server simulation only.

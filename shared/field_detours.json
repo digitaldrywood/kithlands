@@ -11,16 +11,16 @@
       {"x":-4,"z":38,"name":"Quay mill","model":"Bushel","action":"Grind flour","hint":"“Take your wheat to the round millstone behind my stall. Grind three sheaves into a sack of flour, then take it to the oven.”","seconds":1.8},
       {"x":4,"z":39,"name":"Bread oven","model":"Kettle","action":"Bake bread","hint":"“The brick oven is hot. Bake a sack of flour into a basket of loaves and take it to any island still waiting for bread.”","seconds":2.4}
     ]},
-    "hook":"“The flood took our flour. I’ve got grain on both sides of the quay and three hungry islands. Will you bake for us?”",
+    "hook":"“The flood took our flour. I’ve got grain on both sides of the quay and three hungry islands. Whoever gets the first basket can spare a hand at the mill. Who will you feed first?”",
     "active":"“Watch the shutters across the water. I’ve told each family to open theirs when the bread arrives.”",
     "ready":"“Three baskets delivered and every shutter open! Come get your share of the day’s takings.”",
     "help":"Cut nine sheaves across both wheat beds. Each has five. Grind three at the quay mill for each basket. You can mill ahead, but bake and deliver one basket at a time.",
     "carry":"Warm loaves aboard", "finish":"“Look at all those open shutters. From my quay the islands look like one long supper table.”",
     "stops":[
       {"x":0,"z":42,"name":"Kit’s bread quay","model":"Bushel","line":"Kit lends you a sickle and clears the mill."},
-      {"x":-28,"z":48,"name":"Gull oven","model":"Kettle","line":"The first crust goes to the gull that guided the boat."},
-      {"x":-4,"z":65,"name":"Driftwood kitchen","model":"Wheat","line":"Three generations split a loaf under an upturned hull."},
-      {"x":30,"z":58,"name":"Little Lock","model":"Beacon","line":"The night watch has been eating raw flour. Today they can leave the sack shut."}
+      {"x":-28,"z":48,"name":"Gull oven","firstBasket":{"item":"sage","tip":"Look for the Herbed trout recipe in Pilots’ Graveyard. Cook one trout with sage for extra armor.","line":"The fishers send sage and a lantern up to Elin.","request":"The Gull crew got here early with a lantern. See that wing caught in the sluice rope? Drive the bat off before I start the wheel."},"model":"Kettle","line":"The first crust goes to the gull that guided the boat."},
+      {"x":-4,"z":65,"name":"Driftwood kitchen","firstBasket":{"item":"flax","tip":"Join Pella Reed’s weaving shift at dusk for the Towrope knot pattern. Bring two flax, a night reed and a trout to the camp workbench.","line":"Gran sends flax and her best rope maker to Elin.","request":"Driftwood’s rope maker has a new line ready. A bat’s tangled in the old one. Drive it off so we can swap the ropes."},"model":"Wheat","line":"Three generations split a loaf under an upturned hull."},
+      {"x":30,"z":58,"name":"Little Lock","firstBasket":{"item":"iron","tip":"Save the ore for a Stonecut edge. A blacksmith needs two iron ore at a forge to make this tank weapon.","line":"The watch sends a smith with a spare iron pin.","request":"The watch smith braced the axle. That buys us a little time. Drive the bat off the sluice rope before the pin bends."},"model":"Beacon","line":"The night watch has been eating raw flour. Today they can leave the sack shut."}
     ],
     "hollow":{"name":"Pilots’ Graveyard","cache":"Lockmaster’s log chest","lesson":{"recipe":"fish","label":"Herbed trout","note":"Ferry cooks bind sage under the skin so the fillets survive a rough crossing."},
       "branch":{"name":"Hearthbank","seed":"pumpkin","start":2,"end":4,"source":"apple","via":[[-12,-36],[-16,-54],[-6,-62]]},

@@ -256,7 +256,7 @@ func (f *fieldQuests) journalNotes(d storyDef, step int) []storyNote {
 	case directOpening:
 		intro, request = d.Intro, d.Opening.Request
 	case detourOpening:
-		intro, request = d.Detour.OpeningIntro, d.Detour.OpeningRequest
+		intro, request = d.Detour.OpeningIntro, f.detourRequest(d)
 	}
 	if request != "" {
 		notes[0].Text = intro + "\n\n" + d.Opening.Speaker + " · " + request + "\n\n" + notes[0].Text

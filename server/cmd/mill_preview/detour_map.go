@@ -16,8 +16,13 @@ type brushPuzzle struct {
 	Correct                       int
 }
 
+type basketGift struct {
+	Item, Line, Request, Tip string
+}
+
 type detourStop struct {
-	Brush *brushPuzzle
+	FirstBasket *basketGift
+	Brush       *brushPuzzle
 	point
 	Name, Model, Line, Refuge, Herb, Record string
 }

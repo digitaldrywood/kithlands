@@ -82,7 +82,18 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	for _, d := range f.storyDefs {
 		refuges := map[string]bool{}
+		gifts := map[string]bool{}
 		for i, stop := range d.Detour.Stops {
+			gift := stop.FirstBasket
+			if (i > 0 && d.Detour.Bakery != nil) != (gift != nil) {
+				return fmt.Errorf("unexpected first basket configuration at %s", stop.Name)
+			}
+			if gift != nil {
+				if gift.Line == "" || gift.Tip == "" || gift.Request == "" || gifts[gift.Item] || gift.Item == d.Detour.Item || f.material(gift.Item).ID == "" {
+					return fmt.Errorf("invalid first basket gift at %s", stop.Name)
+				}
+				gifts[gift.Item] = true
+			}
 			if i > 0 && d.Detour.Mode == "survey" {
 				if stop.Refuge == d.Detour.Item || refuges[stop.Refuge] || f.refugeSeed(stop.Refuge).ID == "" {
 					return fmt.Errorf("invalid refuge reward for %s at %s", d.ID, stop.Name)

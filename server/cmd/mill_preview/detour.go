@@ -337,6 +337,10 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		if p.Mode == "ferry" {
 			delete(f.Marks, "load:"+key)
 			if p.Bakery != nil {
+				if t.count == 0 {
+					f.Marks["first_basket:"+key] = n
+					line = p.Stops[n].FirstBasket.Line
+				}
 				line = fmt.Sprintf("%s · %d/%d delivered. %s", site.Name, t.count+1, t.goal, line)
 			}
 			if p.Spring != nil && t.count+1 < t.goal {
@@ -504,7 +508,37 @@ func (f *fieldSession) refugeSeed(stock string) seedKind {
 	return seedKind{}
 }
 
-func (f *fieldSession) refugeReward(d storyDef, t trailState) (string, string) {
+func (f *fieldQuests) firstBasket(d storyDef) *detourStop {
+	key := detourID(d.ID)
+	n := f.Marks["first_basket:"+key]
+	if n < 1 || n >= len(d.Detour.Stops) || f.Marks["lit:"+key]&(1<<(n-1)) == 0 || d.Detour.Stops[n].FirstBasket == nil {
+		return nil
+	}
+	return &d.Detour.Stops[n]
+}
+
+func (f *fieldQuests) detourRequest(d storyDef) string {
+	if stop := f.firstBasket(d); stop != nil {
+		return stop.FirstBasket.Request
+	}
+	return d.Detour.OpeningRequest
+}
+
+func (f *fieldSession) detourBonus(d storyDef, t trailState) (string, string) {
+	if d.Detour.Bakery != nil {
+		if stop := f.firstBasket(d); stop != nil {
+			item := stop.FirstBasket.Item
+			return item, stop.Name + " · " + f.material(item).Name + "\n" + stop.FirstBasket.Tip
+		}
+		if t.count > 0 || t.done {
+			return "", ""
+		}
+		options := []string{"First basket decides your extra reward"}
+		for _, stop := range d.Detour.Stops[1:] {
+			options = append(options, stop.Name+" · "+f.material(stop.FirstBasket.Item).Name)
+		}
+		return "", strings.Join(options, "\n")
+	}
 	item, options := f.refugeOptions(d, t, " · ")
 	if options != "" && !t.ready {
 		options = "Seed for the site you spare\n" + options
@@ -670,6 +704,9 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if t.done {
 		frame.Detour.Destination = ""
 		row.Description = f.detourClosing(d)
+		if stop := f.firstBasket(d); stop != nil {
+			row.Description += "\n" + stop.FirstBasket.Tip
+		}
 		row.Progress = "Complete"
 		row.Objective = ""
 	} else if (p.Puzzle != "" || p.Survey != "") && t.status() == "active" {
@@ -687,7 +724,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 					}
 				}
 			}
-			_, options := f.refugeReward(d, t)
+			_, options := f.detourBonus(d, t)
 			row.Description += "\n" + options
 		} else {
 			row.Objective = p.Puzzle
@@ -738,6 +775,14 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			if n != t.next && t.mask&(1<<(n-1)) == 0 {
 				row.Stops = append(row.Stops, fieldOption{ID: stopID(d.ID, n), Label: p.Stops[n].Name})
 			}
+		}
+	}
+	if p.Bakery != nil && !t.done {
+		if stop := f.firstBasket(d); stop != nil {
+			row.Description += "\n" + stop.FirstBasket.Line
+		} else if t.load && t.count == 0 {
+			_, choices := f.detourBonus(d, t)
+			row.Description += "\n" + choices
 		}
 	}
 	if t.active && flexible {
@@ -803,7 +848,7 @@ func (f *fieldSession) detourReward(d storyDef) string {
 	p := d.Detour
 	xp, gold, gear := f.detourPayout(d)
 	reward := fmt.Sprintf("%d gold • %s ×2", gold, f.material(p.Item).Name)
-	if item, _ := f.refugeReward(d, f.trail(d)); item != "" {
+	if item, _ := f.detourBonus(d, f.trail(d)); item != "" {
 		reward += " + " + f.material(item).Name
 	}
 	if gear != "" {
@@ -831,7 +876,7 @@ func (f *fieldSession) detourCard() *councilCard {
 	} else {
 		c.Errand.Training = f.questTraining(p.Level, p.XP)
 	}
-	_, c.Errand.Bonus = f.refugeReward(d, t)
+	_, c.Errand.Bonus = f.detourBonus(d, t)
 	if t.status() == "offer" || t.status() == "ready" {
 		c.Errand.Choices = f.errandChoices(d)
 	}
@@ -934,9 +979,11 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 	case c.Errand.Status == "ready" && selected < len(p.Rewards) && f.trail(d).status() == "ready":
 		gear := f.errandGear(d, f.hero(f.Lineup[f.Leader]), p.Rewards[selected])
 		loot := f.material(p.Item).Name + " ×2"
-		if item, _ := f.refugeReward(d, f.trail(d)); item != "" {
+		if item, _ := f.detourBonus(d, f.trail(d)); item != "" {
 			f.give(item, 1)
-			f.Marks["refuge:"+key] = 1
+			if p.Mode == "survey" {
+				f.Marks["refuge:"+key] = 1
+			}
 			loot += " + " + f.material(item).Name
 		}
 		f.storeGear(gear)

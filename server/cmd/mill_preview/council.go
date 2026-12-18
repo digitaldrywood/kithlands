@@ -50,7 +50,7 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 	}
 	request := d.Opening.Request
 	if f.done(detourID(d.ID)) {
-		request = d.Detour.OpeningRequest
+		request = f.detourRequest(d)
 	}
 	return &councilCard{
 		Dismiss: "opening:" + d.ID + ":decline", HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: request,
