@@ -41,6 +41,12 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 		return nil
 	}
 	details := f.originDetails(d, "offer")
+	label := "Accept quest"
+	if run, _ := f.activeFellow(); run != nil {
+		details.Work = strings.TrimSpace(details.Work + "\n" + journeyReminder(d))
+	} else if !f.HideObjective && (f.Marks["track:"+detourID(d.ID)] > 0 || f.Marks["track:"+fellowID(d.ID, 0)] > 0) {
+		label = "Accept and track"
+	}
 	request := d.Opening.Request
 	if f.done(detourID(d.ID)) {
 		request = d.Detour.OpeningRequest
@@ -48,7 +54,7 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 	return &councilCard{
 		Dismiss: "opening:" + d.ID + ":decline", HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: request,
 		Question: d.Steps[1][1], Errand: details,
-		Replies: []answer{{ID: "opening:" + d.ID, Label: "Accept quest"}},
+		Replies: []answer{{ID: "opening:" + d.ID, Label: label}},
 	}
 }
 
@@ -180,6 +186,9 @@ func (f *fieldSession) reply(action string) {
 			f.Marks = map[string]int{}
 		}
 		f.Marks["opening:"+c.HeroID] = route
+		if run, _ := f.activeFellow(); run == nil {
+			f.focusOpening(c.HeroID)
+		}
 		f.finishChapter(f.story(c.HeroID), 0, false)
 		return
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Change focus at the opening
+
+With [two sheaves already cut](proofs/expedition-priority-vhcKVP/step1.webp), Alden chose [Accept and track](proofs/expedition-priority-vhcKVP/step2.webp) and saw the [Sluice Bat objective](proofs/expedition-priority-vhcKVP/step3.webp) without moving. Kit’s errand stayed active. A second browser save [tracked Elin from the quay](proofs/expedition-priority-vhcKVP/quay.webp) through the new story-specific action. Inspected both routes in headless Chromium. OpeningPriority, DetourHostConversation, StarterInspection, DetourPin, JournalPreferences, FounderFirstReload and Godot quest sheet and journal tests passed. The server preserves the Vale pin and leaves active journeys running. Native and tablet views remain unchecked.
+
 ## December 18 · From the quay to the wheel
 
 A completed starter errand now names the next story and first objective while the offer is still available. Track story restores the tracker without moving or accepting the quest. In headless Chromium at 1087 × 843 with tracking hidden, Alden [chose gloves](proofs/expedition-opening-kG37Nl/step1.webp), [read Kit’s lead](proofs/expedition-opening-kG37Nl/step2.webp) and clicked Track story to [locate Elin 46 m northwest](proofs/expedition-opening-kG37Nl/step3.webp). The party stayed on the quay and the payout was unchanged. Inspected all three views. DetourHostConversation covered all starter stories. DetourPin, DetourFounders, DetourCampaign, Journal and headless Godot quest sheet and journal tests passed. Native and physical tablet views remain unchecked.

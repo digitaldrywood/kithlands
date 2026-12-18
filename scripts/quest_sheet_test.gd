@@ -304,7 +304,7 @@ func _topics(council, orders: Array) -> void:
 	assert(sheet.checks.is_empty())
 	assert(sheet.writing.get_children().any(func(label): return label.text == card.errand.next_story))
 	sheet.accept.pressed.emit()
-	assert(orders.back() == "pin:auto" and not council.visible)
+	assert(orders.back() == "track:opening:" + card.hero_id and not council.visible)
 
 
 func _proof(tag: String) -> void:

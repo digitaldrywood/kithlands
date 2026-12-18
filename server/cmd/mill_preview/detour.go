@@ -565,6 +565,10 @@ func (f *fieldSession) localStopRecord(d storyDef, t trailState, description str
 	return strings.Join(append([]string{description}, outcomes...), "\n")
 }
 
+func journeyReminder(d storyDef) string {
+	return d.Fellow.Title + " stays active. You can pause it in the journal."
+}
+
 func (f *fieldSession) leadsToOpening(d storyDef) bool {
 	return f.soloID() == d.ID && f.Visiting == "" && f.Chapters[d.ID] == 0 && !f.completedOrigin(d.ID)
 }
@@ -852,7 +856,11 @@ func (f *fieldSession) detourCard() *councilCard {
 		}
 		c.Clue = f.detourClosing(d)
 		if f.leadsToOpening(d) {
-			c.Errand.NextStory = d.Name + "\n" + d.Steps[0][1]
+			if run, _ := f.activeFellow(); run != nil {
+				c.Errand.Work = journeyReminder(d)
+			} else {
+				c.Errand.NextStory = d.Name + "\n" + d.Steps[0][1]
+			}
 		}
 		c.Question = ""
 		c.Response = "Quest complete • Reward collected"

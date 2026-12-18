@@ -583,6 +583,46 @@ func TestDetourSequenceRecord(t *testing.T) {
 	}
 }
 
+func TestOpeningPriority(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			home := f.frame(false).Quests[0].ID
+			f.journalAction("pin:" + home)
+			f.storyAction("story:" + d.ID)
+			host := f.place(stopID(d.ID, 0))
+			f.warp(host.point)
+			f.visitDetour(host)
+			f.reply("reply:detour:" + d.ID + ":accept")
+			key := detourID(d.ID)
+			before := f.trail(d)
+			if !before.active || f.frame(false).Guidance != key {
+				t.Fatal("missing tracked errand")
+			}
+			f.warp(f.place(d.stepID(0)).point)
+			f.advanceStory(d.stepID(0), false)
+			offer := f.openingCard(d)
+			if offer == nil || offer.Replies[0].Label != "Accept and track" {
+				t.Fatal("missing switch notice")
+			}
+			f.reply("reply:" + offer.Dismiss)
+			if f.frame(false).Guidance != key {
+				t.Fatal("declining displaced the errand")
+			}
+			f.advanceStory(d.stepID(0), false)
+			f.reply("reply:" + offer.Replies[0].ID)
+			v := f.frame(false)
+			if v.Guidance != "@story" || v.Story.Objective != d.Steps[1][1] || v.Pinned != home || f.trail(d) != before {
+				t.Fatal("lost quest progress or wrong objective", v.Guidance, v.Story.Objective, v.Pinned)
+			}
+			f.journalAction("pin:" + key)
+			if f.frame(false).Guidance != key {
+				t.Fatal("cannot resume errand")
+			}
+		})
+	}
+}
+
 func TestDetourPin(t *testing.T) {
 	f := fresh(t)
 	home := f.frame(false).Quests[0].ID
@@ -1082,9 +1122,21 @@ func TestDetourHostConversation(t *testing.T) {
 			}
 			first := d.stepID(0)
 			loaded.HideObjective = true
+			loaded.Pinned = "letter"
+			loaded.warp(host.point)
+			loaded.visitDetour(host)
+			loaded.Fellows = map[string]*fellowshipRun{d.ID: {Guide: host.point}}
+			if card := loaded.detourCard(); card == nil || card.Errand.NextStory != "" || card.Errand.Work != journeyReminder(d) {
+				t.Fatal("offered to displace an active journey")
+			}
+			loaded.journalAction("track:opening:" + d.ID)
+			if !loaded.HideObjective || loaded.Fellows[d.ID].Paused {
+				t.Fatal("tracking interrupted a journey")
+			}
+			delete(loaded.Fellows, d.ID)
 			at = loaded.anchor()
-			view := pulse(loaded, fieldCommand{Action: "pin:auto"})
-			if view.HideObjective || view.Pinned != "" || !view.Story.Offer || view.Story.Action != "use:"+first || loaded.anchor() != at || len(loaded.path) > 0 || loaded.pending != "" {
+			view := pulse(loaded, fieldCommand{Action: "track:opening:" + d.ID})
+			if view.HideObjective || loaded.Pinned != "letter" || !view.Story.Offer || view.Story.Action != "use:"+first || loaded.anchor() != at || len(loaded.path) > 0 || loaded.pending != "" {
 				t.Fatal("tracking the next story should reveal the offer without moving or accepting it", view.Story)
 			}
 			loaded.warp(loaded.place(first).point)

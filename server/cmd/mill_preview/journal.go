@@ -271,7 +271,22 @@ func (f *fieldSession) restoreFirstSteps() {
 	}
 }
 
+func (f *fieldSession) focusOpening(id string) {
+	delete(f.Marks, "track:"+detourID(id))
+	delete(f.Marks, "track:"+fellowID(id, 0))
+	f.dirty = true
+}
+
 func (f *fieldSession) journalAction(action string) bool {
+	if id, ok := strings.CutPrefix(action, "track:opening:"); ok {
+		if id != "" && id == f.soloID() && f.done(detourID(id)) && f.leadsToOpening(f.story(id)) && !f.inBattle() {
+			if run, _ := f.activeFellow(); run == nil {
+				f.focusOpening(id)
+				f.HideObjective = false
+			}
+		}
+		return true
+	}
 	if id, ok := strings.CutPrefix(action, "recipe-pin:"); ok {
 		if id != "" {
 			valid := false

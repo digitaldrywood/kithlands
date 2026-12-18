@@ -325,8 +325,9 @@ func _commit() -> void:
 func _submit_sheet() -> void:
 	if sheet.accept.visible and not sheet.accept.disabled:
 		if card.get("errand", {}).get("next_story"):
+			var action := "track:opening:" + str(card.hero_id)
 			handle_escape()
-			ordered.emit("pin:auto")
+			ordered.emit(action)
 		elif sheet.follow_up:
 			_select_topic(sheet.follow_up)
 		else:
