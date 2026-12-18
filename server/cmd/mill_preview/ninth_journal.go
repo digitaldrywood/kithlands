@@ -19,6 +19,42 @@ func (f *fieldSession) rollCallNote() string {
 	return "Ruled out: " + strings.Join(ruledOut, " and ") + ". " + p.Clues[uint64(f.Seed)/5%3]
 }
 
+func (f *fieldSession) rescueLog() string {
+	r := f.Lock
+	if r == nil || r.Captains[0] == "" {
+		return ""
+	}
+	p := &f.court.Dock
+	var lines []string
+	for i, id := range r.Captains {
+		if id == "" {
+			break
+		}
+		crew := p.Allies[id][r.Choices[i]][1]
+		lines = append(lines, fmt.Sprintf("Boat %d · %s · %s · +%d aid", i+1, f.hero(id).Name, crew, r.Aid[i]))
+		if i == r.Leg && r.Phase == "report" {
+			gift := f.story(id).Chronicle.Choices[r.Choices[i]][2]
+			lines = append(lines, fmt.Sprintf("At the dock · %s ×%d and full health and mana", f.material(gift).Name, r.Aid[i]+1))
+		}
+	}
+	total := r.backing()
+	effect := "Both escorts diverted"
+	switch {
+	case total < p.AidTargets.Hound:
+		effect = "Neither escort diverted"
+		if r.Captains[2] == "" {
+			effect = fmt.Sprintf("%d more to divert one escort", p.AidTargets.Hound-total)
+		}
+	case total < p.AidTargets.Scribe:
+		effect = "One escort diverted"
+		if r.Captains[2] == "" {
+			effect += fmt.Sprintf(" · %d more for both", p.AidTargets.Scribe-total)
+		}
+	}
+	lines = append(lines, fmt.Sprintf("Steward · %d aid · %s", total, effect))
+	return "\n\n" + strings.Join(lines, "\n")
+}
+
 func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	if !f.lockReady() {
 		return
@@ -50,11 +86,7 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 				frame.RiverCrowd = true
 			}
 		}
-		if r != nil {
-			for i, h := range r.Captains {
-				q.Description += " " + f.hero(h).Name + " • " + p.Allies[h][r.Choices[i]][1] + "."
-			}
-		}
+		q.Description += f.rescueLog()
 		q.Done = true
 		q.Progress = "Complete"
 		q.Objective = ""
@@ -131,6 +163,7 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 				q.Objective = "Report to " + p.Captain
 			}
 		}
+		q.Description += f.rescueLog()
 		if !inside {
 			q.Description = q.Objective + ". " + q.Description
 			q.Objective = "Take the lift to resume the rescue"

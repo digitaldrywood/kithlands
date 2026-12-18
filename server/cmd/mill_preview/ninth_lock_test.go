@@ -715,6 +715,35 @@ func TestNinthPilotOutlook(t *testing.T) {
 	}
 }
 
+func TestNinthRescueLog(t *testing.T) {
+	f := lockCampaign(t).f
+	r := f.Lock
+	if f.rescueLog() != "" {
+		t.Fatal("log before first pilot")
+	}
+	r.Captains[0] = "rook"
+	r.Aid[0] = 1
+	r.Phase = "cross"
+	for _, check := range []struct {
+		aid         int
+		open, final string
+	}{
+		{1, "1 more to divert one escort", "Neither escort diverted"},
+		{2, "3 more for both", "One escort diverted"},
+		{5, "Both escorts diverted", "Both escorts diverted"},
+	} {
+		r.Aid[0] = check.aid
+		r.Captains = [3]string{"rook"}
+		if !strings.Contains(f.rescueLog(), check.open) {
+			t.Fatal(f.rescueLog())
+		}
+		r.Captains = [3]string{"rook", "alden", "mira"}
+		if log := f.rescueLog(); !strings.Contains(log, check.final) || strings.Contains(log, "more") {
+			t.Fatal(log)
+		}
+	}
+}
+
 func TestNinthPilotForecast(t *testing.T) {
 	f := lockCampaign(t).f
 	f.warp(f.place(dock).point)
@@ -751,6 +780,12 @@ func TestNinthPilotForecast(t *testing.T) {
 	f.visitLock(f.place(lift))
 	f.warp(f.place(dock).point)
 	f.landCrew()
+	var v fieldFrame
+	f.lockFrame(&v)
+	note := v.Quests[0].Description
+	if !strings.Contains(note, f.material(gift).Name+" ×"+strconv.Itoa(aid+1)) || !strings.Contains(note, "Alden · "+f.court.Dock.Allies["alden"][f.Lock.Choices[0]][1]) {
+		t.Fatal("lost original pilot or promised supplies", note)
+	}
 	before := f.count(gift)
 	f.visitLock(f.place(dock))
 	if f.count(gift) != before+aid+1 || f.Lock.Leg != 1 || !strings.Contains(f.lockCard().Response, "Aid earned "+strconv.Itoa(aid)) {
@@ -956,7 +991,7 @@ func TestNinthRollCallRecovery(t *testing.T) {
 		}
 		moth.HP = 0
 		card := f.lockCard()
-		if card == nil || len(card.Replies) != 3-j || card.Clue != row().Description || strings.Contains(card.Clue, f.court.Dock.Boats[answer]) || !strings.Contains(row().Objective, desk.Name) {
+		if card == nil || len(card.Replies) != 3-j || card.Clue != f.rollCallNote() || row().Description != card.Clue+f.rescueLog() || strings.Contains(row().Description, f.court.Dock.Boats[answer]) || !strings.Contains(row().Objective, desk.Name) {
 			t.Fatalf("clerk lost the rejected boats: %+v", card)
 		}
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Keeping track of the rescue
+
+The journal uses the saved pilot choices and aid for each boat. Chrome showed Rook and the Orchard pupils [in the Pilot House](proofs/expedition-crew-TE4RaC/9.webp) and [back in the quarry](proofs/expedition-crew-TE4RaC/12.webp). TestNinthPilotForecast checks the promised supplies after changing the roster and pledge, then reloading. TestNinthRescueLog checks both aid thresholds and removes unattainable targets once the last pilot departs. TestNinthRollCallRecovery verifies the clerk’s clue remains intact and the journal does not reveal the correct boat. The Ninth Lock, Homecoming and recruitment selection passed.
+
 ## December 18 · Planning the three crossings
 
 [Senn’s chart](proofs/expedition-outlook-fehyrP/8.webp) and the journal use the saved boat order, current company and pledges. In Chrome, [Rook](proofs/expedition-outlook-fehyrP/9.webp) matched Witness, no hero matched Rigging and two matched Care. [Dispatch](proofs/expedition-outlook-fehyrP/10.webp), [reload at the quarry](proofs/expedition-outlook-fehyrP/13.webp) and [reentry](proofs/expedition-outlook-fehyrP/21.webp) kept Rook, one aid and the Hall of Ink objective. The first reload logged one failed fetch from the field POST wrapper. A repeat with request failure logging passed without errors. TestNinthPilotOutlook covers all three rotations and each leg. Ninth Lock, Homecoming and recruitment tests passed.
