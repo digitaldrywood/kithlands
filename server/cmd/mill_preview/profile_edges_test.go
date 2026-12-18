@@ -282,7 +282,7 @@ func TestInterruptIntercedeExpiry(t *testing.T) {
 		{1, 3, second},
 	} {
 		f.Progress.HP[striker], f.Cooldowns[key] = tc.hp, tc.ward
-		got := f.interruptTarget(tank, first, skill)
+		got := f.interruptTarget(tank, first, skill, false)
 		if got != tc.want || f.Cooldowns[key] != tc.ward || f.Progress.HP[striker] != tc.hp {
 			t.Fatalf("HP %d, Intercede %.1f, chose %s instead of %s or consumed protection", tc.hp, tc.ward, got.ID, tc.want.ID)
 		}

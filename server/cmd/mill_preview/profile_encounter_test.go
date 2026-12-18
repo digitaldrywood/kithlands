@@ -105,6 +105,54 @@ func TestGuardianProfilePriority(t *testing.T) {
 	}
 }
 
+func TestGuardFirstFollowUp(t *testing.T) {
+	for _, mode := range []string{"covered", "lethal", "expiring", "personal", "manual", "second cast"} {
+		t.Run(mode, func(t *testing.T) {
+			f, caster := profileParty(t)
+			if mode == "personal" {
+				f.Progress.XP = f.rules.Levels[2]
+				f.rest(&f.Progress)
+			}
+			p := f.profilePair(tank).Normal
+			p.Moves = []string{"guard", "interrupt"}
+			setProfile(t, f, tank, "normal", p)
+			f.handoff(healer)
+			f.markCast(caster, "Strike", 1, 2, f.anchor())
+			f.assist(.05, caster)
+			if f.Shield <= 0 || !liveBlast(caster) {
+				t.Fatal("did not start with guard")
+			}
+			mana := f.Mana[tank]
+			switch mode {
+			case "lethal":
+				f.Progress.HP[healer] = 1
+			case "expiring":
+				f.Shield = .5
+			case "manual":
+				f.handoff(tank)
+				f.cast("interrupt")
+			}
+			f.assist(.05, caster)
+			if mode == "covered" || mode == "second cast" {
+				if f.Mana[tank] != mana || f.Cooldowns["interrupt"] != 0 || !liveBlast(caster) {
+					t.Fatal("spent a second defense on a covered strike")
+				}
+				if mode == "second cast" {
+					other := &f.Foes[1]
+					other.point, other.Chasing = caster.point, true
+					f.markCast(other, "Burst", f.Shield+1, 2, f.anchor())
+					f.assist(.05, caster)
+					if other.Stun <= 0 || !liveBlast(caster) || f.Target != caster.ID {
+						t.Fatal("missed the uncovered follow-up")
+					}
+				}
+			} else if caster.Stun <= 0 || f.Cooldowns["interrupt"] <= 0 {
+				t.Fatal("suppressed a necessary counter")
+			}
+		})
+	}
+}
+
 func TestGuardianFullHealth(t *testing.T) {
 	f, j := veteranGuardian(t)
 	p := f.profilePair(healer).Boss

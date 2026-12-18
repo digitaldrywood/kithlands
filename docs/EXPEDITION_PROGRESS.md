@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Guard before Daze
+
+With Guard ahead of Daze, an automatic tank keeps the interrupt for an uncovered or lethal cast. In matched 1087×843 Chrome fights Alden previously [spent both cooldowns](proofs/expedition-guard-NDE44P/sfVOnO.webp). He now [keeps Daze ready](proofs/expedition-guard-NDE44P/NDE44P.webp) and saves 8 mana while Mira and Rook take 2 damage each through Guard. Interrupt-first and manual orders retain their behavior. TestGuardFirstFollowUp failed before and passed after, including shield expiry, personal coverage, lethal damage, manual use and a second cast. Guardian, impact, tactics, interrupt, hybrid, profile, support, Bulwark and balance simulation checks passed. Native and tablet visuals remain unchecked.
+
 ## December 18 · Choose the lifesaving interrupt
 
 Two isolated Chrome runs at 1087×843 loaded identical strikes against Mira with 16 HP. On 4ec4d3cf Alden stopped the Mill Bat and [Mira fell](proofs/expedition-counter-mQJx7l/H870Q4.webp). Stopping the Briar Wolf left [Mira in control with 6 HP](proofs/expedition-counter-mQJx7l/mQJx7l.webp) and preserved her selected target. TestInterruptSimultaneousRescue reproduced both the larger strike and two-ally failures, then passed along with manual targeting and range cases. Impact, healing, tactics, interrupt, hybrid, profile and support tests and make balance-sim passed. Native and tablet visuals remain unchecked.

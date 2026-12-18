@@ -251,7 +251,7 @@ func (f *fieldSession) announcedPower(e *foeState) int {
 
 // An interrupt can protect a party member from a second attacker without
 // moving, changing the attack order or pulling a neutral patrol.
-func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill) *foeState {
+func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill, guardFirst bool) *foeState {
 	const (
 		clear = iota
 		covered
@@ -291,6 +291,9 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill)
 		if priority > bestPriority || priority == bestPriority && best != nil && e.Remaining < best.Remaining {
 			best, bestPriority = e, priority
 		}
+	}
+	if guardFirst && bestPriority == covered {
+		return nil
 	}
 	if best != nil {
 		return best
@@ -334,14 +337,21 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			continue
 		}
 		profile, custom := f.activeProfile(i)
+		guardFirst := false
 		for _, m := range plan.Moves {
+			if m.Skill == "guard" {
+				guardFirst = true
+			}
 			if f.Cooldowns[m.Skill] > 0 {
 				continue
 			}
 			ability := f.ability(f.tacticSkill(m.Skill))
 			recipient := target
 			if m.Trigger == "windup" {
-				recipient = f.interruptTarget(i, target, ability)
+				recipient = f.interruptTarget(i, target, ability, guardFirst)
+				if recipient == nil {
+					continue
+				}
 			}
 			primary := f.shouldAssist(m, ability, recipient)
 			if !primary && (!custom || m.Skill != "mend" || !ability.Upgraded) {
