@@ -595,6 +595,17 @@ func (f *fieldSession) trackDetourStop(site string) {
 	}
 }
 
+func (f *fieldSession) completedErrands(frame *fieldFrame) {
+	for _, d := range f.storyDefs {
+		if !f.done(detourID(d.ID)) || frame.Detour != nil && frame.Detour.Host == stopID(d.ID, 0) {
+			continue
+		}
+		var archive fieldFrame
+		f.detourFrame(d, &archive)
+		frame.Quests = append(frame.Quests, archive.Quests...)
+	}
+}
+
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	t := f.trail(d)
 	p := d.Detour

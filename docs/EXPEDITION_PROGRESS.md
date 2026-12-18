@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Home from the islands
+
+TestDetourCampaign reproduced Kit’s missing journal entry after returning to camp and reloading. Both reward choices across all nine homelands now retain a single inactive entry with the original outcome and payment. Headless Chrome opened the saved campaign at camp, showed [the receipt](proofs/expedition-errands-9c511F/1.webp) and [all three families’ responses](proofs/expedition-errands-9c511F/2.webp) in Journal → Done. Reading the entry sent no gameplay actions. Campaign, journal, homeland, priority and checkpoint tests passed with make balance-sim.
+
 ## December 18 · The final basket
 
 Three regression tests reproduced the original nine-sheaf instruction after partial harvest, reload, island deliveries and milling ahead. The active journal now subtracts delivered baskets, flour and cut wheat. In a staged Chrome save with two deliveries, [the tracker](proofs/expedition-bakery-kyfycZ/1.webp) points to East wheat and [the journal](proofs/expedition-bakery-kyfycZ/2.webp) asks for two cuts, one milling and one bake. The original offer still explains the whole job.

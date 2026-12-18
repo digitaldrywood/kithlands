@@ -68,6 +68,26 @@ func TestDetourCampaign(t *testing.T) {
 				c := campaign{t: t, f: fresh(t), low: 100}
 				c.tick("story:" + d.ID)
 				runErrand(t, testGame(t), d, &c, prize.Slot, false)
+				key := detourID(d.ID)
+				local := c.f.frame(false).Quests[0]
+				if !local.Done || local.ID != key || local.Reward == "" || !c.f.storyAction("story:leave") {
+					t.Fatal("could not leave after hand-in", local)
+				}
+				f := reloadOrders(t, c.f)
+				v := f.frame(false)
+				found := 0
+				for _, row := range v.Quests {
+					if row.ID != key {
+						continue
+					}
+					found++
+					if !row.Done || row.Action != "" || row.Reward != local.Reward || row.Description != strings.Replace(local.Description, "\n"+d.Detour.OpeningLead, "", 1) {
+						t.Fatal("lost outcome away from home", local, row)
+					}
+				}
+				if found != 1 || v.Detour != nil || v.Guidance == key || v.Pinned == key {
+					t.Fatal("expected one inactive journal record after departure", found, v.Guidance, v.Pinned)
+				}
 			})
 		}
 	}

@@ -931,6 +931,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.storyFrame(&frame)
 	f.contractFrame(&frame)
 	f.frontierFrame(&frame)
+	f.completedErrands(&frame)
 	f.paidRewards(frame.Quests)
 	frame.fieldJournal = f.journalView()
 	f.surveyFilters(&frame)
