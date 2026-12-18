@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Planning the three crossings
+
+[Senn’s chart](proofs/expedition-outlook-fehyrP/8.webp) and the journal use the saved boat order, current company and pledges. In Chrome, [Rook](proofs/expedition-outlook-fehyrP/9.webp) matched Witness, no hero matched Rigging and two matched Care. [Dispatch](proofs/expedition-outlook-fehyrP/10.webp), [reload at the quarry](proofs/expedition-outlook-fehyrP/13.webp) and [reentry](proofs/expedition-outlook-fehyrP/21.webp) kept Rook, one aid and the Hall of Ink objective. The first reload logged one failed fetch from the field POST wrapper. A repeat with request failure logging passed without errors. TestNinthPilotOutlook covers all three rotations and each leg. Ninth Lock, Homecoming and recruitment tests passed.
+
 ## December 18 · Recruiting for the Ninth Lock
 
 Short parties can choose [Track company banner](proofs/expedition-banner-6E5eys/3.webp) without starting the rescue. Chrome showed [Recruit Mira at camp](proofs/expedition-banner-6E5eys/4.webp) and [Mira ready to join](proofs/expedition-banner-6E5eys/6.webp) after Recall. Reloading the resulting party at the [lift](proofs/expedition-banner-6E5eys/lift1.webp) showed three heroes. [Review rescue](proofs/expedition-banner-6E5eys/lift3.webp) precedes [explicit acceptance](proofs/expedition-banner-6E5eys/lift4.webp). TestNinthLiftGuidance checks both tracking buttons with one hero and both two-hero combinations, including refusal, stale actions, preserved position and the automatic change of destination after recruitment. Ninth Lock, Homecoming and recruitment tests passed.

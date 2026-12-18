@@ -89,6 +89,9 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 			case "assign":
 				q.Objective = "Choose a pilot at " + p.Table
 				q.Description += " A matching crew removes a guard. Town projects add supplies and weaken the final escort."
+				if outlook := f.pilotOutlook(); outlook != "" {
+					q.Description += "\n" + outlook
+				}
 			case "cross":
 				q.Objective = "Clear " + w.Cross
 				if !f.lockStanding(w.ID) {

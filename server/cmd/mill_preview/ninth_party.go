@@ -251,6 +251,26 @@ func (r *lockRun) backing() int {
 	return r.Aid[0] + r.Aid[1] + r.Aid[2]
 }
 
+func (f *fieldSession) pilotOutlook() string {
+	r := f.Lock
+	var lines []string
+	for leg := r.Leg + 1; leg < len(f.court.Dock.Wards); leg++ {
+		call := f.wardAt(leg).Call
+		var names []string
+		for _, id := range f.Lineup[:f.Progress.Size] {
+			if !slices.Contains(r.Captains[:r.Leg], id) && f.court.Dock.Allies[id][f.lockBranch(id)][0] == call {
+				names = append(names, f.hero(id).Name)
+			}
+		}
+		match := "No match in party"
+		if len(names) > 0 {
+			match = strings.Join(names, " or ")
+		}
+		lines = append(lines, fmt.Sprintf("Boat %d · %s · %s", leg+1, call, match))
+	}
+	return strings.Join(lines, "\n")
+}
+
 func (f *fieldSession) lockCard() *councilCard {
 	r := f.Lock
 	if f.meeting.liftOffer && r == nil && !f.inBattle() {
@@ -296,7 +316,10 @@ func (f *fieldSession) lockCard() *councilCard {
 	case r.Phase == "assign" && f.near(f.place(dock)):
 		c.Pilots = true
 		c.Place = fmt.Sprintf("Boat %d of %d · %s", r.Leg+1, len(p.Wards), w.Name)
-		c.Question = "Each hero leads once. " + w.Call + " gets you past one guard."
+		c.Question = "Each hero leads once. " + w.Call + " bypasses one guard."
+		if outlook := f.pilotOutlook(); outlook != "" {
+			c.Question += "\n" + outlook
+		}
 		c.Response = fmt.Sprintf("Aid earned %d · At %d the Steward loses one escort. At %d he fights alone.", r.backing(), p.AidTargets.Hound, p.AidTargets.Scribe)
 		for _, id := range f.Lineup[:f.Progress.Size] {
 			if slices.Contains(r.Captains[:r.Leg], id) {

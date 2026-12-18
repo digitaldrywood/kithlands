@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -681,6 +682,39 @@ func sailLockWithRetry(t *testing.T, c *campaign, save string, exerciseDefeat bo
 
 // Recruiting earlier or swapping the roster later must not rewrite the
 // source of a relief shipment. Check every pledge against every calling.
+func TestNinthPilotOutlook(t *testing.T) {
+	f := lockCampaign(t).f
+	f.warp(f.place(dock).point)
+	for seed := 3; seed < 6; seed++ {
+		f.Seed = int64(seed)
+		for leg := 0; leg < 3; leg++ {
+			f.Lock.Leg = leg
+			f.Lock.Captains = [3]string{}
+			copy(f.Lock.Captains[:leg], f.Lineup[:leg])
+			card := f.lockCard()
+			var v fieldFrame
+			f.lockFrame(&v)
+			for i := 0; i < 3; i++ {
+				w := f.wardAt(i)
+				line := fmt.Sprintf("Boat %d · %s · ", i+1, w.Call)
+				var names []string
+				for _, id := range f.Lineup[leg:] {
+					if _, match := f.lockAid(id, w); match {
+						names = append(names, f.hero(id).Name)
+					}
+				}
+				if len(names) == 0 {
+					names = []string{"No match in party"}
+				}
+				line += strings.Join(names, " or ")
+				if strings.Contains(card.Question, line) != (i > leg) || strings.Contains(v.Quests[0].Description, line) != (i > leg) {
+					t.Fatal(seed, leg, line, card.Question, v.Quests[0].Description)
+				}
+			}
+		}
+	}
+}
+
 func TestNinthPilotForecast(t *testing.T) {
 	f := lockCampaign(t).f
 	f.warp(f.place(dock).point)
