@@ -371,6 +371,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Separate the immediate objective from work promised after the guardian](EXPEDITION_PROGRESS.md#december-18--the-promise-and-the-next-task)
 - [x] [Warn before a guardian victory closes the rescue route and show the story clue after combat](EXPEDITION_PROGRESS.md#december-18--before-fighting-the-guardian)
 - [x] [Review a pledge answer before risking the reward](EXPEDITION_PROGRESS.md#december-18--review-the-evidence)
+- [x] [Show gathering and restoration practice in recent rewards](EXPEDITION_PROGRESS.md#december-18--practice-from-story-work)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

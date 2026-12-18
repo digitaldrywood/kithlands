@@ -9,6 +9,39 @@ import (
 	"testing"
 )
 
+func TestChroniclePracticeReceipts(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			for _, step := range []int{fieldwork, restoration} {
+				trade := d.Chronicle.Trade
+				if step == fieldwork {
+					trade = d.Chronicle.Profession
+				}
+				before := f.Trades[trade]
+				f.finishChapter(d, step, false)
+				gained := f.Trades[trade] - before
+				if gained <= 0 || len(f.Recent) == 0 || !strings.Contains(f.Progress.Message, f.vowPractice(trade, gained)) {
+					t.Fatal("missing practice", trade, gained, f.Progress.Message)
+				}
+				paid := f.Recent[0]
+				if paid.Name != d.Steps[step][1] || paid.Student != d.ID || paid.PracticeTrade != trade || !strings.Contains(paid.Loot, trade+" practice +"+strconv.Itoa(gained)) {
+					t.Fatal("incorrect practice receipt", paid)
+				}
+				if step == fieldwork && !strings.Contains(paid.Loot, f.material(d.Chronicle.Resource).Name+" ×1") {
+					t.Fatal("missing gathered resource", paid)
+				}
+				count := len(f.Recent)
+				f.chronicleStep(d, step)
+				if len(f.Recent) != count || f.Trades[trade] != before+gained {
+					t.Fatal("repeat visit awarded practice twice")
+				}
+			}
+		})
+	}
+}
+
 func TestReplayJournal(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

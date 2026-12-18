@@ -373,14 +373,22 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 		key := "chronicle:" + d.stepID(i)
 		if f.Marks[key] == 0 {
 			f.questItem(key, 1)
+			trade, base := c.Trade, 3
 			if i == fieldwork {
-				f.practice(c.Profession, 2)
+				trade, base = c.Profession, 2
+			}
+			xp := f.practice(trade, base)
+			loot := fmt.Sprintf("%s practice +%d", trade, xp)
+			if i == fieldwork {
 				f.give(c.Resource, 1)
 				f.discover(c.Profession, c.Resource)
 				f.Progress.Message = fmt.Sprintf("+1 %s · %d in bags • %s", f.material(c.Resource).Name, f.count(c.Resource), f.Progress.Message)
-			} else {
-				f.practice(c.Trade, 3)
+				loot = f.material(c.Resource).Name + " ×1 • " + loot
 			}
+			f.Progress.Message += " • " + f.vowPractice(trade, xp)
+			paid := f.receipt(d.Steps[i][1], 0, 0, loot, "")
+			paid.PracticeTrade = trade
+			paid.Student = d.ID
 		}
 		if i == fieldwork {
 			f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: d.stepID(i)})

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Practice from story work
+
+The first gathering and restoration tasks record the actual profession gain including bonuses, the student and any gathered material. The [bell repair](proofs/expedition-practice-TvjGkO/bell.webp) shows banked practice and the next rescue objective. The [Done tab](proofs/expedition-practice-TvjGkO/rewards.webp) links to Blacksmithing. Checked Alden in isolated 1087×843 Chrome and all origins with TestChroniclePracticeReceipts, including repeat visits. No retroactive receipts. Native and tablet visuals remain unchecked.
+
 ## December 18 · Review the evidence
 
 Players can [change their answer](proofs/expedition-repair-360RnY/step2.webp) before confirming. In two isolated 1087×843 browser runs, a full turn emptied the cistern and [opened the repair](proofs/expedition-repair-360RnY/step3.webp). A half turn [filled the kitchens](proofs/expedition-repair-360RnY/success.webp) and advanced Alden to the tower bell. Each run sent one answer. Headless Godot dialogue, notice and journal checks and TestPledge passed. Native and tablet visuals remain unchecked.
