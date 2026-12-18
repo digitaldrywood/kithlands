@@ -249,9 +249,23 @@ func TestGuildPausedOrder(t *testing.T) {
 	if f.progress(local) != 1 || f.progress(personal) != 0 {
 		t.Fatal("incorrect order credit")
 	}
+	review := f.batchReview(r, local.To, f.ingredientClaims(), false)
+	if review == nil || !strings.Contains(review.Detail, personal.Name) {
+		t.Fatal("missing paused order review", review)
+	}
+	f.commerce("make:" + r.ID)
+	for item, n := range r.Needs {
+		if f.count(item) != n*2 {
+			t.Fatal("single batch consumed paused supplies", item)
+		}
+	}
 	f.warp(f.rules.Spawn)
 	f.swap("fenn")
 	f.warp(f.place(local.To).point)
+	f.commerce(review.Command)
+	if f.progress(personal) != 0 {
+		t.Fatal("old personal quote filled a resumed order")
+	}
 	lot = f.recipeLot(r, local.To)
 	if lot == nil || lot.quantity != 2 || !strings.Contains(lot.Detail, personal.Name) {
 		t.Fatal("missing resumed order", lot)
@@ -304,6 +318,30 @@ func TestGuildQuestMaterials(t *testing.T) {
 	if r = linen(); r.Lot != nil || !strings.Contains(r.Description, "Cloth for the ferryman") {
 		t.Fatal("missing quest warning when only reserved flax remains", r.Description, r.Lot)
 	}
+	if r.BatchReview == nil || !strings.Contains(r.BatchReview.Detail, "Cloth for the ferryman") {
+		t.Fatal("missing single batch review", r.BatchReview)
+	}
+	f.commerce("make:" + r.ID)
+	if f.count("flax") != 2 || f.count("flaxlinen") != 3 {
+		t.Fatal("unreviewed batch consumed quest supplies")
+	}
+	f.give("flax", 1)
+	f.commerce(r.BatchReview.Command)
+	if f.count("flax") != 3 || linen().BatchReview != nil {
+		t.Fatal("stale confirmation spent spare supplies")
+	}
+	f.commerce("make:" + r.ID)
+	if f.count("flax") != 2 || f.count("flaxlinen") != 4 {
+		t.Fatal("spare supplies required review")
+	}
+	f.give("mint", 1)
+	review := linen().BatchReview
+	f.commerce(review.Command)
+	f.commerce(review.Command)
+	if f.count("flax") != 1 || f.count("mint") != 1 || f.count("flaxlinen") != 5 {
+		t.Fatal("expected one reviewed batch", f.Progress.Message)
+	}
+	f.give("flax", 1)
 	f.RecipePin = r.ID
 	before := pulse(f, fieldCommand{Action: "use:bench"})
 	if !slices.ContainsFunc(before.Quests, func(row journalEntry) bool {

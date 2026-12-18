@@ -306,6 +306,18 @@ func _recipe_preview(bag: Satchel) -> void:
 	bag.refresh(state)
 	check(bag.action.text == "Fill order" and bag.action_id == "make:bind", "order action")
 	check(bag.secondary.visible and bag.secondary_id == "make:keep:bind", "personal craft during order")
+	order.keep_review = {"command": "make:keep:bind:review:bench", "label": "Craft for self", "detail": "Needed for the weaver"}
+	bag.refresh(state)
+	var sent := commands.size()
+	bag._perform(true)
+	check(bag.action_id == order.keep_review.command and commands.size() == sent, "review personal supplies")
+	bag._perform(true)
+	check(bag.action_id == "make:bind" and commands.size() == sent, "cancel personal batch")
+	bag._perform(true)
+	bag._perform(false)
+	check(commands.size() == sent + 1 and commands[-1] == order.keep_review.command, "confirm personal batch")
+	order.erase("keep_review")
+	bag.refresh(state)
 	check(order.description in bag.lore.text and "Alden" not in bag.lore.text, "order recipient")
 	check("Cloth Wrists" not in bag.lore.text and "+1 armor" not in bag.lore.text, "no personal gear for an order")
 	state.recipes = recipes

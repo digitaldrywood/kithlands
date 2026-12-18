@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Crafting with quest supplies
+
+A single batch that would use protected supplies now shows the affected quests, ingredients and quantities before and after. Filling an order uses its own allocation. Crafting for yourself checks all remaining claims. The server rejects stale reviews when stock or the order changes. TestGuildQuestMaterials, TestGuildPausedOrder, TestPersonalBladeDuringOrder, overlapping orders, craft directions, fishing, guild lots and reserve sales passed along with headless trade, journal and resume tests and make balance-sim. In a browser fixture at the camp workbench I [learned Tailoring](proofs/expedition-loom-2wtbrV/6.webp), [reviewed linen](proofs/expedition-loom-2wtbrV/7.webp), [canceled with both flax intact](proofs/expedition-loom-2wtbrV/8.webp) and [made the awning patch for Tess](proofs/expedition-loom-2wtbrV/9.webp).
+
 ## December 18 · Quest sale review
 
 The server requires a fresh quote for a single unit when there are no spares. The review names each claim and shows inventory and gold after the sale. Surplus units still sell directly. TestReserveQuestSales covers stale and repeated confirmations, paused deliveries and spare stock. Guild lot, ingredient, paused order, fishing commission, headless trade and balance simulation checks passed. Inspected [the warning](proofs/expedition-sale-e3m3YW/5.webp), [the quote](proofs/expedition-sale-e3m3YW/6.webp), [cancellation](proofs/expedition-sale-e3m3YW/7.webp) and [one confirmed sale](proofs/expedition-sale-e3m3YW/8.webp) in the browser.

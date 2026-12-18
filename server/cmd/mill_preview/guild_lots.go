@@ -62,6 +62,58 @@ func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string, keep int) *gui
 		Detail:  fmt.Sprintf("%s %d × %s at %d gold each.\n\nGold    %d to %d\nChange    %+d gold", label, n, g.Name, g.Value, f.Gold, f.Gold+delta*n, delta*n),
 	}
 }
+func (f *fieldSession) batchReview(r fieldRecipe, bench string, claims ingredientClaims, personal bool) *guildLot {
+	atRisk := false
+	for id, cost := range r.Needs {
+		left := f.count(id) - cost
+		for _, claim := range claims[id] {
+			if personal || claim.recipe != r.ID {
+				left -= claim.quantity
+			}
+		}
+		if left < 0 {
+			atRisk = true
+			break
+		}
+	}
+	if !atRisk {
+		return nil
+	}
+	prefix, label := "make:", "Craft one batch"
+	if personal {
+		prefix, label = "make:keep:", "Craft for self"
+	}
+	command := fmt.Sprintf("%s%s:review:%s:%d", prefix, r.ID, bench, f.Marks["craft:"+r.ID])
+	if !personal {
+		if orders := f.craftOrders("craft:" + r.ID); len(orders) > 0 {
+			command += ":" + orders[0].ID
+			label = "Fill " + orders[0].Name
+		}
+	}
+	var lines []string
+	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+		held := f.count(id)
+		command += fmt.Sprintf(":%s:%d", id, held)
+		var uses []string
+		need := 0
+		for _, claim := range claims[id] {
+			if !personal && claim.recipe == r.ID {
+				continue
+			}
+			command += fmt.Sprintf(":%s:%d", claim.id, claim.quantity)
+			need += claim.quantity
+			uses = append(uses, claim.quest)
+		}
+		left := held - r.Needs[id]
+		line := fmt.Sprintf("%s    %d to %d", f.material(id).Name, held, left)
+		if left < need {
+			line += fmt.Sprintf("\nNeed %d for %s", need, strings.Join(uses, ", "))
+		}
+		lines = append(lines, line)
+	}
+	return &guildLot{Command: command, Label: label, Detail: r.Name + " will use quest supplies.\n\n" + strings.Join(lines, "\n\n")}
+}
+
 func (f *fieldSession) recipeLot(r fieldRecipe, bench string) *guildLot {
 	lot, _ := f.planRecipeLot(r, bench, f.ingredientClaims())
 	return lot

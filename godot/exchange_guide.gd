@@ -446,9 +446,15 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			caption = "Discover pattern"
 		if bag.state.combat:
 			caption = "In combat"
-	bag._action("make:" + e.id, caption, e.can_make)
+	if e.get("batch_review") and e.can_make:
+		bag._action("check_lot:" + e.batch_review.command, "Review order" if e.get("reserved") else "Review craft")
+	else:
+		bag._action("make:" + e.id, caption, e.can_make)
 	if e.get("can_keep") and e.can_make:
-		bag._alternate("make:keep:" + e.id, "Craft for self")
+		if e.get("keep_review"):
+			bag._alternate("check_lot:" + e.keep_review.command, "Review for self")
+		else:
+			bag._alternate("make:keep:" + e.id, "Craft for self")
 
 
 static func empty_shop(bag, message: String) -> String:
@@ -643,6 +649,7 @@ static func handle_review(bag, id: String) -> bool:
 		bag.review_ids = ""
 	elif (
 		id.begins_with("sell:gear-")
+		or (id.begins_with("make:") and id.contains(":review:"))
 		or id.begins_with("lot:")
 		or id.begins_with("finish:")
 		or id.begins_with("order:patron:")
@@ -662,6 +669,10 @@ static func handle_review(bag, id: String) -> bool:
 
 static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 	var offer: Dictionary = e.get("lot", {})
+	for key in ["batch_review", "keep_review"]:
+		if e.get(key) and bag.review_ids == e[key].command:
+			offer = e[key]
+			break
 	if bag.page == "shop" and bag.category == 1 and e.get("quest_sale"):
 		if bag.review_ids != e.quest_sale.command:
 			return false

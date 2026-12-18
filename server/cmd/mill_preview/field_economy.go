@@ -58,6 +58,8 @@ type fieldRecipe struct {
 	Source       string         `json:"source,omitempty"`
 	Technique    *techniqueView `json:"technique,omitempty"`
 	Reserved     bool           `json:"reserved,omitempty"`
+	BatchReview  *guildLot      `json:"batch_review,omitempty"`
+	KeepReview   *guildLot      `json:"keep_review,omitempty"`
 	CanKeep      bool           `json:"can_keep,omitempty"`
 	Provision    bool           `json:"provision,omitempty"`
 	Full         bool           `json:"full,omitempty"`
@@ -593,6 +595,10 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 			var hint string
 			r.Lot, hint = f.planRecipeLot(r, station.ID, claims)
+			r.BatchReview = f.batchReview(r, station.ID, claims, false)
+			if r.CanKeep {
+				r.KeepReview = f.batchReview(r, station.ID, claims, true)
+			}
 			if hint != "" {
 				r.Description = strings.TrimSpace(hint + "\n" + r.Description)
 			}
@@ -900,6 +906,7 @@ func (f *fieldSession) commerce(command string) {
 			return
 		}
 		id, personal := strings.CutPrefix(id, "keep:")
+		id, _, reviewed := strings.Cut(id, ":review:")
 		for _, r := range f.economy.Recipes {
 			if r.ID == id {
 				if !f.hasProfession(r.Profession) {
@@ -920,6 +927,11 @@ func (f *fieldSession) commerce(command string) {
 				}
 				if personal && (r.Provision && f.PackedMeal != "" || len(f.craftOrders("craft:"+id)) == 0) {
 					s.Message = "Review the current order and supplies."
+					return
+				}
+				review := f.batchReview(r, facility.ID, f.ingredientClaims(), personal)
+				if review != nil && command != review.Command || review == nil && reviewed {
+					s.Message = "Review quest supplies before crafting."
 					return
 				}
 				f.craftRecipe(r, personal)

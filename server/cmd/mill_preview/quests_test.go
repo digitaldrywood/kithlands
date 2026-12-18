@@ -2336,6 +2336,15 @@ func TestPersonalBladeDuringOrder(t *testing.T) {
 	if !slices.ContainsFunc(frame.Events, func(e fieldEvent) bool { return e.Kind == "craft" && e.GearID == f.Equipment[gear].ID }) {
 		t.Fatal("missing personal blade receipt")
 	}
+	for _, recipe := range frame.Recipes {
+		if recipe.ID == "oreblade" && (recipe.KeepReview == nil || recipe.BatchReview != nil) {
+			t.Fatal("review only the personal batch", recipe)
+		}
+	}
+	pulse(f, fieldCommand{Action: "make:keep:oreblade"})
+	if f.count("iron") != 2 || f.progress(q) != 0 {
+		t.Fatal("personal batch spent reserved iron")
+	}
 	pulse(f, fieldCommand{Action: "make:oreblade"})
 	if len(f.Equipment) != gear+1 || f.count("iron") != 0 || f.progress(q) != 1 || f.Marks[q.Event] != 2 {
 		t.Fatal("wrong allocation on delivery")
