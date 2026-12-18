@@ -1146,6 +1146,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		if f.Refill[site.ID] != 0 {
 			return false
 		}
+		finding := f.readChestSeal(site)
 		f.Refill[site.ID] = 1
 		const gold = 18
 		f.Gold += gold
@@ -1154,6 +1155,9 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.chestReceipt(site, coins, gear)
 		f.lootReceipt = append(f.lootReceipt, supplies...)
 		s.Message = message + coins + " • " + gear
+		if finding != "" {
+			s.Message = finding
+		}
 		f.questItem("chest", 1)
 		for _, q := range f.questBook {
 			f.finishInspections(q)

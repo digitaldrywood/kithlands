@@ -6,6 +6,63 @@ import (
 	"testing"
 )
 
+func TestWatchChestSeals(t *testing.T) {
+	for _, route := range [][]string{{"abbey", "cache", "altar"}, {"crown", "strongbox", "reliquary"}} {
+		t.Run(route[0], func(t *testing.T) {
+			f := marchingTrio(t)
+			first := f.place(route[0])
+			f.useFacility(first, "")
+			f.warp(f.place("hermit").point)
+			if !f.questAction("quest:accept:cache") {
+				t.Fatal("missing offer")
+			}
+			q := questDef{}
+			for _, entry := range f.questBook {
+				if entry.ID == "cache" {
+					q = entry
+				}
+			}
+			if f.progress(q) != 0 || f.Marks["seal:"+first.ID] != 0 {
+				t.Fatal("credited work before acceptance")
+			}
+			before := f.Gold
+			for i, id := range route {
+				site := f.place(id)
+				f.warp(site.point)
+				if i == 0 {
+					if !f.inspectSite(site) || f.inspectSite(site) || f.Gold != before {
+						t.Fatal("repeat inspection or payment")
+					}
+				} else if !f.useFacility(site, "") || f.useFacility(site, "") || len(f.lootReceipt) < 2 {
+					t.Fatal("missing or duplicate chest loot")
+				}
+				if f.progress(q) != i+1 || !strings.Contains(f.Progress.Message, q.Seals[id].Finding) {
+					t.Fatal(id, f.Progress.Message)
+				}
+				f = reloadOrders(t, f)
+				if !strings.HasPrefix(f.questDirections(q).Description, site.Name+" • "+q.Seals[id].Finding) {
+					t.Fatal("lost latest seal", id)
+				}
+			}
+			f.warp(f.place(q.NPC).point)
+			c := pulse(f, fieldCommand{Action: "talk:cache"}).Council
+			if c == nil || c.Clue != q.Seals[route[2]].Ready {
+				t.Fatal("wrong testimony", c)
+			}
+			if !f.questAction("quest:cache") || f.questAction("quest:cache") {
+				t.Fatal("watch reward")
+			}
+			f = reloadOrders(t, f)
+			notes := f.questDirections(q).Description
+			for _, id := range route {
+				if !strings.Contains(notes, q.Seals[id].Finding) || !strings.Contains(notes, q.Coda) {
+					t.Fatal("missing history", notes)
+				}
+			}
+		})
+	}
+}
+
 func TestRevisitSolvedSites(t *testing.T) {
 	for _, tc := range []struct {
 		id, host, after, verb, exit string

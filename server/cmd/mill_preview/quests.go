@@ -46,7 +46,12 @@ type huntRematch struct {
 	Description, Objective, ReadyLine, Coda string
 }
 
+type chestSeal struct {
+	Finding, Ready string
+}
+
 type questDef struct {
+	Seals                                                         map[string]chestSeal
 	Rematch                                                       *huntRematch
 	AfterEvidence                                                 string
 	Evidence                                                      *patrolEvidence
@@ -174,6 +179,17 @@ func (f *fieldSession) initQuests(dir string) error {
 			return prev.ID == q.After && prev.Evidence != nil
 		}) {
 			return fmt.Errorf("missing evidence for follow-up %q", q.ID)
+		}
+		if len(q.Seals) > 0 {
+			if len(q.Seals) != len(q.Chests) || q.Event != "chest" {
+				return fmt.Errorf("invalid chest seals for %q", q.ID)
+			}
+			for _, id := range q.Chests {
+				seal := q.Seals[id]
+				if strings.TrimSpace(seal.Finding) == "" || strings.TrimSpace(seal.Ready) == "" {
+					return fmt.Errorf("missing seal story at %q", id)
+				}
+			}
 		}
 		sites := q.Chests
 		if r := q.Revisit; r != nil {
@@ -663,7 +679,48 @@ func (f *fieldSession) evidenceHint(q questDef) string {
 	return hint + "."
 }
 
+func (f *fieldSession) readChestSeal(site fieldSite) string {
+	for _, q := range f.questBook {
+		seal, ok := q.Seals[site.ID]
+		if !ok || f.hostStatus(q) != "active" {
+			continue
+		}
+		key := "seal:" + site.ID
+		if f.Marks[key] == 0 {
+			f.questItem(key, f.progress(q)+1)
+			return seal.Finding
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) sealStory(q questDef) questDef {
+	var notes []string
+	for n := q.Goal; n > 0; n-- {
+		for _, id := range q.Chests {
+			if f.Marks["seal:"+id] != n {
+				continue
+			}
+			seal := q.Seals[id]
+			notes = append(notes, f.place(id).Name+" • "+seal.Finding)
+			if n == q.Goal {
+				q.ReadyLine = seal.Ready
+			}
+		}
+	}
+	if len(notes) > 0 {
+		if f.done(q.ID) {
+			notes = append([]string{q.Coda}, notes...)
+		}
+		q.Description = strings.Join(notes, "\n")
+	}
+	return q
+}
+
 func (f *fieldSession) questNarrative(q questDef) questDef {
+	if len(q.Seals) > 0 {
+		q = f.sealStory(q)
+	}
 	if r := q.Rematch; r != nil {
 		prior := f.Marks["start:"+q.ID]
 		if f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) {
@@ -813,6 +870,7 @@ func (f *fieldSession) inspectSite(s fieldSite) bool {
 	if f.Marks[key] == 0 {
 		return false
 	}
+	finding := f.readChestSeal(s)
 	delete(f.Marks, key)
 	f.events = append(f.events, fieldEvent{Kind: "inspect", Actor: fmt.Sprint(f.Leader), Target: s.ID})
 	f.dirty = true
@@ -825,6 +883,9 @@ func (f *fieldSession) inspectSite(s fieldSite) bool {
 			q = f.questDirections(q)
 			n := min(f.progress(q), q.Goal)
 			f.Progress.Message = fmt.Sprintf("%s · %d / %d", s.Name, n, q.Goal)
+			if finding != "" {
+				f.Progress.Message = finding + fmt.Sprintf(" · %d / %d", n, q.Goal)
+			}
 			if n == q.Goal {
 				f.finishInspections(q)
 				f.Progress.Message += " · Return to " + f.place(q.NPC).Name

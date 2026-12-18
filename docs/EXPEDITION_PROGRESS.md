@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · The missing payroll
+
+Tor wants to know where the watch payroll went on the night of the flood. Each of six chests contains a different clue. Inspecting an empty chest after accepting the job reveals the clue without paying out the treasure twice. Only the three clues actually found during the investigation go into the journal. Earlier saves keep their existing credit and gain notes for new discoveries.
+
+In a headless browser, [the ferry ticket](proofs/expedition-seals-rxYXfR/step2.webp) led to [Tor recognizing his daughter’s teeth](proofs/expedition-seals-rxYXfR/step3.webp). [The conclusion](proofs/expedition-seals-rxYXfR/step4.webp) explained the missing payroll and offered the awarded helm for inspection. TestWatchChestSeals checked two routes covering all six sites, duplicate interactions, saves after each clue and a single reward. The chest, revisit and quest host tests passed along with make validate-data and make balance-sim.
+
 ## December 18 · Switching heroes in combat
 
 Alden can inspect a second enemy during a fight without turning that inspection into a ranged attack when Rook takes over. Tab cycles attackers in combat. Explicit pursuit still works. Ranged companions prefer a clear firing lane outside the inspected patrol’s detection radius. A blocked retreat, a moving patrol or walking too close can still start a fight.

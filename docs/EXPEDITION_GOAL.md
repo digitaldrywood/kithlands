@@ -253,6 +253,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Make discoveries optional loot in all six companion patrols](EXPEDITION_PROGRESS.md#december-18--the-kitchen-ledger) with a different hand-in, a bonus and a lead in the next chapter where one remains.
 - [x] [Locate optional clues after a patrol](EXPEDITION_PROGRESS.md#december-18--tracking-unclaimed-clues) without redirecting the hand-in or collecting anything automatically.
 - [x] [Put the story before gear comparisons in the journal](EXPEDITION_PROGRESS.md#december-18--reading-a-quest-offer) and keep the selection visible when rotating the display.
+- [x] [Read the watch seals](EXPEDITION_PROGRESS.md#december-18--the-missing-payroll) in any order, including opened chests. Preserve discoveries and give Tor a response to the final clue.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
