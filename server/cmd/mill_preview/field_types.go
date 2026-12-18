@@ -62,7 +62,7 @@ type fieldWorld struct {
 }
 
 type fieldPhase struct {
-	Name, Release                       string
+	Name, Release, Bell                 string
 	Threshold, Windup, Radius, Interval float64
 	Power, Frequency, Impact            int
 	Pursuit                             float64

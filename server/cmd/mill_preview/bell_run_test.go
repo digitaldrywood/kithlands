@@ -181,6 +181,65 @@ func TestBellKillTracking(t *testing.T) {
 	}
 }
 
+func TestQueenFirstEncounter(t *testing.T) {
+	for _, mode := range []string{"party", "solo", "fallen", "wall"} {
+		t.Run(mode, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.awardXP(2400)
+			f.rest(&f.Progress)
+			e := f.foe(f.reprise.Boss)
+			i := 0
+			for &f.Foes[i] != e {
+				i++
+			}
+			f.warp(e.point)
+			f.Members[0] = e.add(point{1, 0})
+			f.Members[1] = e.add(point{-4, 0})
+			f.Members[2] = e.add(point{0, 6})
+			want := 2
+			switch mode {
+			case "solo":
+				f.Progress.Size = 1
+				want = 0
+			case "fallen":
+				f.Progress.HP[2] = 0
+				want = 1
+			case "wall":
+				f.Members[2] = f.place("vault_seal").point
+				want = 1
+			}
+			e.Threat[0] = 100
+			e.HP, e.Chasing, e.Timer = e.MaxHP/2, true, 0
+			f.advanceFoe(i, .01)
+			spot := f.Members[want]
+			if e.Cast != "Shattered chime" || (point{e.AOEX, e.AOEZ}) != spot || !strings.Contains(f.Progress.Message, f.hero(f.Lineup[want]).Name) {
+				t.Fatalf("missing distant warning %v %s", e, f.Progress.Message)
+			}
+			e.HP = e.MaxHP / 5
+			f.Members[want] = e.add(point{0, -4})
+			f.advanceFoe(i, .25)
+			if (point{e.AOEX, e.AOEZ}) != spot || e.Cast != "Shattered chime" {
+				t.Fatal("mark followed the hero or changed phase")
+			}
+			hp := f.Progress.HP[want]
+			f.advanceFoe(i, e.Remaining)
+			if f.Progress.HP[want] != hp || f.Progress.Message != "Shattered chime • Party clear" {
+				t.Fatal("escaped hero took damage")
+			}
+			f.Members[0] = e.add(point{1, 0})
+			e.Timer = 0
+			f.advanceFoe(i, .01)
+			if e.Cast != "Final toll" || (point{e.AOEX, e.AOEZ}) != e.point || !strings.Contains(f.Progress.Message, "Step away") {
+				t.Fatalf("missing close warning %v %s", e, f.Progress.Message)
+			}
+			f.advanceFoe(i, e.Remaining)
+			if f.Progress.Message != "Final toll • 1 hit" {
+				t.Fatal(f.Progress.Message)
+			}
+		})
+	}
+}
+
 func TestBellSaveAndAttack(t *testing.T) {
 	f := diverCrew(t)
 	p := &f.reprise

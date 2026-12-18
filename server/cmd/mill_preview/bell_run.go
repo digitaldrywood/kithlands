@@ -40,6 +40,11 @@ func (f *fieldSession) checkBells() error {
 	if p.GuardReach < 7 || p.Name == "" || p.Host == "" || p.Offer == "" || p.Chart.ID == "" || p.Lift.ID == "" || f.foe(p.Boss) == nil || len(p.Routes) != 2 || len(p.Verses) != 2 || len(p.Notes) != 3 || len(p.Riddles) < 3 || min(p.Level, p.Gold, p.XP, p.Bonus) < 1 {
 		return fmt.Errorf("invalid vault replay")
 	}
+	for _, phase := range f.rules.Foes[f.foe(p.Boss).Kind].Phases {
+		if phase.Bell != "" && !slices.ContainsFunc(p.Routes, func(w bellRoute) bool { return w.Bell == phase.Bell }) {
+			return fmt.Errorf("unknown bell for %q", phase.Name)
+		}
+	}
 	for _, w := range p.Routes {
 		if w.Name == "" || w.Warning == "" || w.Cast == "" || w.Radius <= 0 || w.Windup <= 0 || (w.Aim != "self" && w.Aim != "far") || f.place(w.Bell).Kind != "sigil" || f.foe(w.Watch) == nil || f.material(w.Material).ID == "" || f.material(w.Supply).ID == "" {
 			return fmt.Errorf("invalid bell route %s", w.Name)
@@ -263,19 +268,25 @@ func (f *fieldSession) bellAttack(e *foeState) bool {
 		return false
 	}
 	w := f.reprise.Routes[r.Route]
+	e.Hits = 2
+	f.markPeal(e, w, w.Cast, w.Windup, w.Radius)
+	return true
+}
+
+func (f *fieldSession) markPeal(e *foeState, w bellRoute, cast string, windup, radius float64) {
 	center := e.point
+	warning := w.Warning
 	if w.Aim == "far" {
 		for i := range f.Progress.Size {
 			m := f.Members[i]
 			if f.Progress.HP[i] > 0 && e.dist(m) > e.dist(center) && f.mesh.clear(e.point, m) {
 				center = m
+				warning = f.hero(f.Lineup[i]).Name + " • " + w.Warning
 			}
 		}
 	}
-	e.Hits = 2
-	f.markCast(e, w.Cast, w.Windup, w.Radius, center)
-	f.Progress.Message = w.Warning
-	return true
+	f.markCast(e, cast, windup, radius, center)
+	f.Progress.Message = warning
 }
 
 func (f *fieldSession) bellTask() journalEntry {

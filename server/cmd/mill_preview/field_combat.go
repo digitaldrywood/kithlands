@@ -735,6 +735,17 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
 			}
 		}
+		if e.ID == f.reprise.Boss {
+			for _, w := range f.reprise.Routes {
+				if strings.HasSuffix(f.Progress.Message, w.Warning) {
+					f.Progress.Message = cast + " • Party clear"
+					if caught > 0 {
+						f.Progress.Message = fmt.Sprintf("%s • %d hit", cast, caught)
+					}
+					break
+				}
+			}
+		}
 		f.triggerTrinkets(dodged, blocked)
 		if native != nil {
 			f.finishNative(e, native, cast, caught)
@@ -789,6 +800,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		e.Hits++
 		if (e.Hits-2)%phase.Frequency == 0 {
+			if phase.Bell != "" && e.ID == f.reprise.Boss {
+				for _, w := range f.reprise.Routes {
+					if w.Bell == phase.Bell {
+						f.markPeal(e, w, phase.Name, phase.Windup, phase.Radius)
+						return
+					}
+				}
+			}
 			if resonant {
 				f.Progress.Message = f.rules.Resonance.Warning
 			}

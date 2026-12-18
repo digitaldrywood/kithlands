@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · Fighting the Belfry Queen
+
+At 65% health, Shattered Chime marks the farthest living party member in sight. At 28%, Final Toll closes around the Queen. The warning names the distant target, the circle stays where it was announced and the outcome replaces the warning. The diver’s replay still begins with its chosen verse.
+
+On isolated browser saves with the boss set to half and one fifth health, inspected [Rook leaving the mark](proofs/expedition-queen-bzwlElVL/rook1.webp), [the clear](proofs/expedition-queen-bzwlElVL/rook4.webp), [Final Toll](proofs/expedition-queen-bzwlElVL/final1.webp) and [Alden taking the hit](proofs/expedition-queen-bzwlElVL/final3.webp). Both TestFieldCampaign and TestFieldCampaignRelaxed reached and defeated the Queen at level 7. Targeted Queen, Bell, Vault, BossHuntCredit and Reckoning tests passed, including solo play, cover, downed allies, interrupt and threshold changes during a cast. Ran make validate-data and make balance-sim. Native visuals remain unverified for this change.
+
 ## December 17 · Linn and the stolen lamp
 
 After a [turn-in](proofs/expedition-linn-9LTinM30/linn1.webp), [Ask about it](proofs/expedition-linn-9LTinM30/linn2.webp) opens the [next offer](proofs/expedition-linn-9LTinM30/linn3.webp) when the speaker offers the single lead. Other destinations retain tracking. Checked both actions in scripts/quest_sheet_test.gd headlessly. Inspected a browser playthrough with an isolated save and verified the last command was reply:topic:bells. The next quest still requires explicit acceptance.
