@@ -1,6 +1,5 @@
 extends RefCounted
-## Project only the body, leaving nameplates free for inspection. With a
-## slanted camera two enemies can share a screen position at different depths.
+const Sign := preload("res://field_sign.gd")
 
 
 static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, touch: bool) -> String:
@@ -10,6 +9,10 @@ static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, 
 	for actor in actors:
 		if not actor.is_visible_in_tree() or actor.down or not actor.hostile:
 			continue
+		var tag: Label3D = actor.badge
+		if tag.is_visible_in_tree() and not tag.text.is_empty() and (tag.layers & camera.cull_mask):
+			if Sign.caption_bounds(camera, tag).has_point(mouse):
+				return actor.actor_id
 		var feet: Vector3 = actor.global_position
 		var height: Vector3 = Vector3.UP * actor.anchor_height
 		var chest := feet + height * .5

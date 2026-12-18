@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Picking stacked enemies
+
+In a staged five-enemy fight at the mill, clicking the [raised Copper Thief name](proofs/expedition-pick-dNE7m6/1.webp) above Briar Wolf [switched the target from Mill Bat to Copper Thief](proofs/expedition-pick-dNE7m6/2.webp). Headless Chromium confirmed the server target and no engagement command from the left click. Headless Godot passed field_pick_test, field_sign_test, field_journal_test and field_resume_test. The picking test covers mouse and touch, both actor orders, overlapping bodies and hidden, camera-filtered or defeated targets. Physical touch hardware remains unverified.
+
 ## December 18 · Crowded enemy names
 
 Repeated the [crowded mill encounter](proofs/expedition-threat-Y6e74q/1.webp) on the same test map. The [Moss Jelly and Mill Bat names](proofs/expedition-labels-AeGBgG/1.webp) occupy separate rows before the hit and [after selecting the wolf](proofs/expedition-labels-AeGBgG/3.webp). Ordinary names can move up three rows, then hide if there is no room. The headless Godot sign test overlaps five labels and checks the projected bounds and recovery after the obstruction clears. Journal and resume checks passed.

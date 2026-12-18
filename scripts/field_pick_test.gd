@@ -7,6 +7,11 @@ class Foe extends Node3D:
 	var anchor_height := 2.4
 	var down := false
 	var hostile := true
+	var badge := Label3D.new()
+
+	func _init() -> void:
+		add_child(badge)
+		badge.position.y = anchor_height
 
 
 func _initialize() -> void:
@@ -147,6 +152,31 @@ func _test() -> void:
 		close.hostile = false
 		assert(Pick.enemy(camera, [close], spot, 1., false) == "")
 		close.hostile = true
+	far.position = close.position
+	close.badge.text = "Wolf"
+	far.badge.text = "Thief"
+	var areas: Array[Rect2] = []
+	Pick.Sign.enemy_caption(camera, close.badge, areas)
+	Pick.Sign.enemy_caption(camera, far.badge, areas)
+	assert(areas.size() == 2 and far.badge.offset.y > 0.)
+	var raised := areas[1].get_center()
+	for touch in [false, true]:
+		for actors in [[far, close], [close, far]]:
+			assert(Pick.enemy(camera, actors, raised, 1., touch) == "far")
+			assert(Pick.enemy(camera, actors, areas[0].get_center(), 1., touch) == "near")
+	far.badge.position.y = 1.2
+	far.badge.offset = Vector2.ZERO
+	var overlap := camera.unproject_position(far.badge.global_position)
+	assert(Pick.enemy(camera, [close, far], overlap, 1., false) == "far")
+	far.badge.hide()
+	assert(Pick.enemy(camera, [close, far], overlap, 1., false) == "near")
+	far.badge.show()
+	far.badge.layers = 2
+	camera.cull_mask = 1
+	assert(Pick.enemy(camera, [close, far], overlap, 1., false) == "near")
+	camera.cull_mask = 0xfffff
+	far.down = true
+	assert(Pick.enemy(camera, [close, far], overlap, 1., false) == "near")
 	_test_story_object(camera)
 	_test_supplies(camera)
 	_test_station(camera)
