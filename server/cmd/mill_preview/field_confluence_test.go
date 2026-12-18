@@ -67,7 +67,12 @@ func (c *campaign) followFrontier() {
 	if reply != expected {
 		c.fail("unexpected voyage reward reply")
 	}
+	reward := c.v.Council.Errand
+	gold, xp := c.f.Gold, c.f.Progress.XP
 	c.turn("reply:" + reply)
+	if reward == nil || c.f.Gold != gold+reward.Gold || c.f.Progress.XP != xp+reward.XP {
+		c.fail("voyage payout did not match the offer")
+	}
 	if c.f.Rescue.Active || c.f.Rescue.Ready || c.f.anchor() != c.f.rules.Spawn {
 		c.fail("voyage claim did not return the party to camp")
 	}
@@ -210,9 +215,12 @@ func TestFieldConfluenceResumeEveryStation(t *testing.T) {
 	if testing.Short() {
 		t.Skip("full rescue replay")
 	}
-	t.Run("proactive", func(t *testing.T) { resumeStations(t, true, false) })
-	t.Run("manual", func(t *testing.T) { resumeStations(t, false, false) })
-	t.Run("recover", func(t *testing.T) { resumeStations(t, false, true) })
+	t.Run("proactive", func(t *testing.T) { resumeStations(t, true, "") })
+	t.Run("manual", func(t *testing.T) { resumeStations(t, false, "") })
+	t.Run("recover", func(t *testing.T) { resumeStations(t, false, "camp") })
+	for _, route := range []string{"reclaim", "revive"} {
+		t.Run(route, func(t *testing.T) { resumeStations(t, false, route) })
+	}
 }
 
 func (c *campaign) enableCompanionAuto() {
@@ -224,7 +232,9 @@ func (c *campaign) enableCompanionAuto() {
 	}
 }
 
-func resumeStations(t *testing.T, proactive, recovery bool) {
+func resumeStations(t *testing.T, proactive bool, route string) {
+	recovery := route != ""
+	live := route == "reclaim" || route == "revive"
 	f := fresh(t)
 	f.unlock("rook")
 	f.unlock("mira")
@@ -236,7 +246,7 @@ func resumeStations(t *testing.T, proactive, recovery bool) {
 	// shared blasts and keep that order while reloading each station.
 	pulse(f, fieldCommand{Action: "frontier:accept:rescue"})
 	v := pulse(f, fieldCommand{Action: "frontier:go", Formation: "spread"})
-	c := campaign{t: t, f: f, v: v, low: 100}
+	c := campaign{t: t, f: f, v: v, low: 100, walkQuests: live}
 
 	if proactive {
 		c.enableCompanionAuto()
@@ -245,8 +255,36 @@ func resumeStations(t *testing.T, proactive, recovery bool) {
 	saved := map[string]bool{}
 	retried := false
 	for range 800 {
+		c.f.graveyards = live
+		if c.f.departed() {
+			if !live || retried || c.wipes != 1 || c.f.frontierStage().Patrol != "cf_boss" || c.f.count("reefglass") != 0 {
+				c.fail("unexpected defeat")
+			}
+			c.f = reloadOrders(t, c.f)
+			if route == "reclaim" {
+				c.tick("recovery:release")
+				c.f = reloadOrders(t, c.f)
+				c.tick("recovery:walk")
+				for range 60 {
+					if c.f.canReclaim() {
+						break
+					}
+					c.turn("")
+				}
+			}
+			c.tick("recovery:" + route)
+			if c.f.departed() || !c.f.Rescue.Active || c.f.frontierStage().Patrol != "cf_boss" {
+				c.fail("lost the Archivist encounter")
+			}
+			c.f = reloadOrders(t, c.f)
+			leader := tank
+			c.input(fieldCommand{Leader: &leader})
+			c.enableCompanionAuto()
+			retried = true
+			continue
+		}
 		if !c.v.Frontier.Active {
-			if c.v.Frontier.Done || !recovery || retried || c.wipes != 1 {
+			if live || c.v.Frontier.Done || !recovery || retried || c.wipes != 1 {
 				break
 			}
 			// Save after defeat and recover once through real camp orders.
@@ -318,9 +356,11 @@ func resumeStations(t *testing.T, proactive, recovery bool) {
 	if !c.v.Frontier.Done || len(saved) != 5 || c.f.count("reefglass") != 1 {
 		c.fail("checkpoint playthrough")
 	}
-	before := c.f.Gold
+	before, xp := c.f.Gold, c.f.Progress.XP
+	c.f = reloadOrders(t, c.f)
+	c.turn("reply:frontier:claim")
 	c.turn("frontier:go")
-	if c.f.Rescue.Active || c.f.Gold != before || c.f.count("reefglass") != 1 {
+	if c.f.Rescue.Active || c.f.Gold != before || c.f.Progress.XP != xp || c.f.count("reefglass") != 1 {
 		t.Fatal("reward replay")
 	}
 }

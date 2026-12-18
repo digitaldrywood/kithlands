@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The Archivist after a wipe
+
+TestFieldConfluenceResumeEveryStation passed all five routes. A level 10 trio walked to objectives, lost the first Archivist fight, reloaded, then either reclaimed or revived with weakness. Both parties finished with one compass, the offered XP and gold, and no additional reward for resending the claim after loading at camp. This covers the rescue from a prepared party, not character creation.
+
 ## December 18 · Back to the ford
 
 A wipe interrupts work and restores surviving guards. Release at the last completed stop when safe and reachable, otherwise use the voyage checkpoint. Reclaim near the fallen party or revive with weakness and regroup with the escort. Headless Chrome showed the [Ford stalker wipe](proofs/expedition-ford-Fkz1Lp/1.webp), [72 m return](proofs/expedition-ford-Fkz1Lp/2.webp), [reclaim](proofs/expedition-ford-Fkz1Lp/4.webp), [divers and five seconds of protection](proofs/expedition-ford-Fkz1Lp/5.webp) and [retry at 3/18](proofs/expedition-ford-Fkz1Lp/6.webp). Both recovery paths passed save and reload checks at all 34 stages, including cargo assignments. Targeted graveyard, voyage, crew and contract tests and make balance-sim passed. The existing automated campaign still tests camp fallback with graveyards disabled. Native visuals remain unverified.
