@@ -857,7 +857,7 @@ func TestDetourHostConversation(t *testing.T) {
 				if v.Detour.Cargo != cargo {
 					t.Fatalf("cargo on %s: got %q, want %q", action, v.Detour.Cargo, cargo)
 				}
-				want := map[string]string{"offer": p.Hook, "active": p.Active, "ready": p.Ready, "done": p.Finish}
+				want := map[string]string{"offer": p.Hook, "active": p.Active, "ready": p.Ready, "done": p.Finish + "\n" + p.OpeningLead}
 				if p.Bakery != nil && !old.load {
 					want["active"] = p.Bakery.Sites[0].Hint
 				}
@@ -959,6 +959,23 @@ func TestDetourHostConversation(t *testing.T) {
 			}
 			f.reply(prefix + "complete:" + choices[1].ID)
 			talk("done", "")
+			checkLead := func(want string) {
+				t.Helper()
+				var frame fieldFrame
+				f.detourFrame(d, &frame)
+				description := frame.Quests[0].Description
+				lead := d.Detour.OpeningLead
+				if f.conversation().Clue != want || !strings.Contains(description, want) || strings.Contains(description, lead) != strings.Contains(want, lead) || frame.Detour.Destination != "" {
+					t.Fatal("wrong story lead on completed errand", frame.Quests[0])
+				}
+			}
+			checkLead(d.Detour.Finish + "\n" + d.Detour.OpeningLead)
+			f.Chapters[d.ID] = 1
+			checkLead(d.Detour.Finish)
+			f.Chapters[d.ID] = 0
+			f.Marks["completed_origin:"+d.ID] = 1
+			checkLead(d.Detour.Finish)
+			delete(f.Marks, "completed_origin:"+d.ID)
 			for i := range 8 {
 				f.receipt("Later adventure", i, i, "", "")
 			}

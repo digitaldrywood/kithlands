@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · From the quay to the mill
+
+Each of the nine starter hosts now connects a completed errand to the opening story if the hero has yet to start it. Kit used the last flour for the deliveries, so he asks Alden to check on Elin’s wheel. The extra line disappears after the opening step and stays out of completed origins and visits. It leaves movement, quest acceptance and rewards alone.
+
+In isolated Chrome, [Kit’s turn-in](proofs/expedition-lead-iYiQk0Ss/kit3.webp) led to [The First Watch](proofs/expedition-lead-iYiQk0Ss/kit5.webp). The [completed journal](proofs/expedition-lead-iYiQk0Ss/kit7.webp) kept the lead alongside the delivery outcomes. TestDetourHostConversation checks conversation and journal text before and after the first step and with a completion mark. It passed across all nine hosts after accounting for survey records above the dialogue and delivery records below. TestHomelandVisitReplay, TestVeteranOpeningReward, TestStarterInspection, TestDetourCampaign, TestDetourFounders and make validate-data passed.
+
 ## December 17 · Kit’s reward choice
 
 Kit’s new gloves favor defense. On a fresh Weirguard, the [choice](proofs/expedition-kit-ssSrKmeu/reward2.webp) gives +1 power and +3 armor for gloves or +2 of each for boots. Selecting gloves and completing the quest in headless Chrome brought up [the Kingfisher receipt](proofs/expedition-kit-ssSrKmeu/reward4.webp). Existing items keep their original stats.

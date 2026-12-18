@@ -1,5 +1,6 @@
 {
   "alden": {
+    "openingLead":"“That was my last sack of flour. Ask Elin what’s holding up the mill wheel.”",
     "rewards":[{"slot":"hands","affix":"Kingfisher"},{"slot":"feet","affix":"Oak"}],
     "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":22, "legacyGold":14, "level":1, "xp":24,
     "bakery":{"sheaves":3,"capacity":5,"sites":[
@@ -25,6 +26,7 @@
     "paths":[[[0,25],[0,42],[-13,39],[-28,48],[-19,58],[-4,65],[8,57],[30,58],[36,43],[25,25]],[[0,42],[8,57]]]
   },
   "rook": {
+    "openingLead":"“The children found ash prints by the nursery. Look for the ember jar.”",
     "rewards":[{"slot":"wrists","affix":"Fox"},{"slot":"shoulders","affix":"Oak"}],
     "puzzle":"Open all three vents",
     "host":"Evre", "name":"Breath of the caldera", "district":"Red Lung", "role":"Miner", "mode":"links", "links":[3,2,6], "litLabel":"open", "darkLabel":"closed", "tasks":[{"action":"Turn the valve","seconds":1.4}], "item":"amber", "gold":18, "level":1, "xp":18,
@@ -45,6 +47,7 @@
     "paths":[[[-25,23],[-29,45],[-17,61],[0,66],[18,60],[28,45],[25,23]],[[28,45],[14,39],[1,42],[-13,39],[-29,45]],[[0,23],[1,42]]]
   },
   "mira": {
+    "openingLead":"“See those speckled petals? Pick a few before the moths settle on them.”",
     "rewards":[{"slot":"waist","affix":"Minnow"},{"slot":"hands","affix":"Heron"}],
     "host":"Lume", "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":16, "legacyGold":13, "level":1, "xp":20,
     "hook":"“I’ve spent three nights in the north garden with my ear to the silk. Why won’t the moths come out?”",
@@ -65,6 +68,7 @@
     "paths":[[[0,-24],[0,-43],[-13,-33],[-32,-52],[-12,-55],[0,-43],[12,-55],[30,-51],[15,-34],[0,-43]], [[-12,-55],[0,-66],[12,-55]]]
   },
   "brin": {
+    "openingLead":"“Three children took lunch down the mine. Knock on the rock face. Listen for an answer.”",
     "rewards":[{"slot":"head","affix":"Fox"},{"slot":"wrists","affix":"Oak"}],
     "puzzle":"Recover the mine cart",
     "host":"Nell", "name":"Under the counting house", "district":"The Hanging Cut", "role":"Miner", "mode":"order", "item":"silver", "gold":15, "level":1, "xp":15,
@@ -86,6 +90,7 @@
     "paths":[[[24,24],[25,41],[4,43],[-16,39],[-28,55],[-11,55],[3,65],[27,65],[34,55],[25,41]],[[0,24],[4,43]]]
   },
   "kest": {
+    "openingLead":"“I saw someone leave the nest with a basket. Look for tracks in the bracken.”",
     "rewards":[{"slot":"feet","affix":"Fox"},{"slot":"shoulders","affix":"Oak"}],
     "host":"Tal", "name":"The wind census", "district":"Three Sisters", "role":"Courier", "mode":"survey", "item":"fern", "gold":16, "level":1, "xp":16,
     "hook":"“A rockslide took out a roost north of the high pines. I’ve got medicine to fly out and two ribbons left.”",
@@ -108,6 +113,7 @@
     "paths":[[[-24,-24],[-26,-44],[-13,-51],[-34,-66]],[[-13,-51],[3,-58],[16,-45],[33,-65]],[[16,-45],[24,-24]]]
   },
   "fenn": {
+    "openingLead":"“Those vials washed up with the buoy. One still has your label on it.”",
     "rewards":[{"slot":"hands","affix":"Minnow"},{"slot":"waist","affix":"Oak"}],
     "puzzle":"Play the four-note call",
     "host":"Inne", "name":"Names in the glass", "district":"The Sounding Banks", "role":"Weaver", "mode":"order", "item":"reed", "gold":20, "legacyGold":17, "level":1, "xp":19,
@@ -129,6 +135,7 @@
     "paths":[[[-24,-24],[-33,-36],[-31,-58],[-13,-63],[2,-65],[19,-60],[31,-53],[33,-38],[24,-24]],[[0,-24],[0,-39],[-12,-48],[-31,-58]],[[0,-39],[17,-43],[31,-53]]]
   },
   "vara": {
+    "openingLead":"“The court informant came for a lamp. She asked if your sister was safe.”",
     "rewards":[{"slot":"shoulders","affix":"Fox"},{"slot":"head","affix":"Heron"}],
     "puzzle":"Light all three mirrors",
     "host":"Io", "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "links":[3,6,4], "litLabel":"shining", "darkLabel":"dark", "tasks":[{"action":"Tilt the mirror","seconds":1.2}], "item":"crystal", "gold":18, "level":1, "xp":18,
@@ -149,6 +156,7 @@
     "paths":[[[-24,24],[-24,42],[-35,53],[-27,64],[-6,67],[7,54],[23,60],[33,40],[12,39],[0,24]], [[-24,42],[-5,39],[7,54]]]
   },
   "oren": {
+    "openingLead":"“Hear the reeds? Go to the shrine. They’ve been whispering since the frogs fell silent.”",
     "rewards":[{"slot":"wrists","affix":"Minnow"},{"slot":"feet","affix":"Oak"}],
     "host":"Linn", "name":"A gift for the sleepers", "district":"Underleaf", "role":"Hermit", "mode":"ferry", "item":"honey", "gold":18, "legacyGold":15, "level":1, "xp":18,
     "hook":"“The mothers sleep standing up in the north marsh. I can hear the dry earth cracking around their roots.”",
@@ -170,6 +178,7 @@
     "paths":[[[0,-24],[-11,-35],[0,-45],[15,-42],[32,-42]],[[0,-45],[-8,-57],[-21,-46],[-33,-53]],[[-8,-57],[1,-68],[16,-66],[15,-42]], [[32,-42],[24,-24]]]
   },
   "sol": {
+    "openingLead":"“A pilgrim found your broken oath. Can you still read the last line?”",
     "rewards":[{"slot":"waist","affix":"Fox"},{"slot":"head","affix":"Heron"}],
     "host":"Vael", "name":"On both sides of the tide", "district":"The Salt Cloisters", "role":"Warden", "mode":"survey", "item":"sage", "gold":16, "level":1, "xp":16,
     "hook":"“Our pilgrims lost the low tide road north of the cloister. I have three doors to mark and oil for two lamps.”",

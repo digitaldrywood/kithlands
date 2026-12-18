@@ -500,6 +500,13 @@ func (f *fieldSession) localStopRecord(d storyDef, t trailState, description str
 	return strings.Join(append([]string{description}, outcomes...), "\n")
 }
 
+func (f *fieldSession) detourClosing(d storyDef) string {
+	if f.soloID() == d.ID && f.Visiting == "" && f.Chapters[d.ID] == 0 && !f.completedOrigin(d.ID) {
+		return d.Detour.Finish + "\n" + d.Detour.OpeningLead
+	}
+	return d.Detour.Finish
+}
+
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	t := f.trail(d)
 	p := d.Detour
@@ -549,7 +556,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	}
 	if t.done {
 		frame.Detour.Destination = ""
-		row.Description = p.Finish
+		row.Description = f.detourClosing(d)
 		row.Progress = "Complete"
 		row.Objective = ""
 	} else if (p.Puzzle != "" || p.Survey != "") && t.status() == "active" {
@@ -724,7 +731,7 @@ func (f *fieldSession) detourCard() *councilCard {
 				break
 			}
 		}
-		c.Clue = p.Finish
+		c.Clue = f.detourClosing(d)
 		c.Question = ""
 		c.Response = "Quest complete • Reward collected"
 	case "offer":
