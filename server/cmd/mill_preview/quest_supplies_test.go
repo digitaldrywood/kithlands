@@ -413,6 +413,47 @@ func TestCompanionMarketAlternatives(t *testing.T) {
 	}
 }
 
+func TestCompanionSupplyHandoff(t *testing.T) {
+	for reserved := 0; reserved <= 3; reserved++ {
+		t.Run(fmt.Sprint(reserved), func(t *testing.T) {
+			f := fresh(t)
+			f.Studies = map[string]heroStudy{}
+			f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+			f.warp(f.place("farmer").point)
+			id := memoryID("alden", 0)
+			if !f.questAction("quest:accept:" + id) {
+				t.Fatal("missing sage offer")
+			}
+			q := f.memories[0]
+			f.setCount("sage", 4)
+			f.Marks["delivery:"+id] = reserved
+			investigateMemory(t, f, q)
+			f.warp(f.place(q.NPC).point)
+			f.meeting = questMeeting{host: q.NPC, selected: id}
+			card := f.hostCard()
+			var frame fieldFrame
+			f.questRows(&frame)
+			i := slices.IndexFunc(frame.Quests, func(row journalEntry) bool { return row.ID == id })
+			if card == nil || i < 0 || !frame.Quests[i].Ready {
+				t.Fatal("missing handoff")
+			}
+			row := frame.Quests[i]
+			bags := q.Goal - reserved
+			for _, text := range []string{card.Question, row.Description} {
+				if reserved > 0 && !strings.Contains(text, fmt.Sprintf("%d set aside", reserved)) || bags > 0 && !strings.Contains(text, fmt.Sprintf("%d from bags", bags)) || bags == 0 && strings.Contains(text, "from bags") {
+					t.Errorf("wrong handoff details %q", text)
+				}
+			}
+			if bags == 0 && !strings.HasPrefix(row.Objective, "Return to ") || bags > 0 && !strings.Contains(row.Objective, fmt.Sprintf("×%d", bags)) {
+				t.Errorf("wrong objective %q", row.Objective)
+			}
+			if !f.questAction("quest:"+id) || f.count("sage") != 4-bags {
+				t.Fatal("unexpected deduction", f.count("sage"))
+			}
+		})
+	}
+}
+
 func TestCompanionSupplyJournal(t *testing.T) {
 	f := fresh(t)
 	f.Studies = map[string]heroStudy{}

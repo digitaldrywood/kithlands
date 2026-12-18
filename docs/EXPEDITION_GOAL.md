@@ -260,6 +260,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Keep late pledge previews consistent with Ninth Lock dispatches.](EXPEDITION_PROGRESS.md#december-18--crews-already-underway)
 - [x] [Show practice earned from pledges and what a second chance pays.](EXPEDITION_PROGRESS.md#december-18--practice-earned-from-a-pledge)
 - [x] [Keep Tor’s clues in the completed journal after reload.](EXPEDITION_PROGRESS.md#december-18--the-watch-ledger)
+- [x] [Show the actual bag cost before handing supplies to a quest giver.](EXPEDITION_PROGRESS.md#december-18--supplies-at-handoff)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

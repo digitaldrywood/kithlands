@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Supplies at handoff
+
+[Tess](proofs/expedition-handoff-sBu5Oz/sage2.webp) and the [journal](proofs/expedition-handoff-sBu5Oz/sage3.webp) distinguish two reserved sage from the one due from bags. After [completion](proofs/expedition-handoff-sBu5Oz/sage4.webp) the staged browser save had zero sage and 30 gold, up from 21. TestCompanionSupplyHandoff checked all four splits against the actual deduction. Targeted supply, Vale, watch, homecoming, memory, journal and host tests passed along with make balance-sim.
+
 ## December 18 · The watch ledger
 
 [Journal → Done](proofs/expedition-handoff-sBu5Oz/history.webp) shows Tor’s conclusion followed by the three discoveries, newest first. A headless Chrome check used a staged save. TestWatchChestSeals now reads the completed journal frame after reload on both routes, checks the order and verifies the conclusion survives on older saves without seal marks.

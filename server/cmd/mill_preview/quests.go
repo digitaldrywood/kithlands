@@ -1124,9 +1124,12 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				row.Objective = q.Objective
 				row.Progress = "1 / 1"
 			} else if q.Item != "" {
-				item := fmt.Sprintf("%s ×%d", f.material(q.Item).Name, q.Goal)
-				row.Objective = "Bring " + item + " to " + npc.Name
-				row.Description = item + " • " + q.Description
+				if bags := f.bagContribution(q); bags > 0 {
+					row.Objective = fmt.Sprintf("Bring %s ×%d to %s", f.material(q.Item).Name, bags, npc.Name)
+				} else {
+					row.Objective += " with " + f.material(q.Item).Name
+				}
+				row.Description = f.handoffSummary(q) + " • " + row.Description
 			}
 		} else if len(q.Patrols) > 0 {
 			dest = f.patrolDestination(q)
@@ -1336,7 +1339,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		} else if choice != "" {
 			return false
 		}
-		if need := q.Goal - f.Marks["delivery:"+q.ID]; q.Item != "" && need > 0 && !f.take(q.Item, need) {
+		if need := f.bagContribution(q); q.Item != "" && need > 0 && !f.take(q.Item, need) {
 			return false
 		}
 		q = f.questNarrative(q)

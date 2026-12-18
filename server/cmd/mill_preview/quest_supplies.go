@@ -8,6 +8,22 @@ import (
 	"strings"
 )
 
+func (f *fieldSession) bagContribution(q questDef) int {
+	return max(0, q.Goal-f.Marks["delivery:"+q.ID])
+}
+
+func (f *fieldSession) handoffSummary(q questDef) string {
+	bags := f.bagContribution(q)
+	var parts []string
+	if bags < q.Goal {
+		parts = append(parts, fmt.Sprintf("%d set aside", q.Goal-bags))
+	}
+	if bags > 0 {
+		parts = append(parts, fmt.Sprintf("%d from bags", bags))
+	}
+	return f.material(q.Item).Name + " · " + strings.Join(parts, " · ")
+}
+
 func (f *fieldSession) canRecoverSupply(q questDef) bool {
 	return !f.hasProfession(f.economy.Nodes[q.To].Profession) || q.Companion != "" && f.Refill[q.To] > f.Elapsed
 }
@@ -202,7 +218,7 @@ func (f *fieldSession) reservedIngredients(r fieldRecipe) map[string]int {
 			continue
 		}
 		if q.Item != "" {
-			keep[q.Item] += max(0, q.Goal-f.Marks["delivery:"+q.ID])
+			keep[q.Item] += f.bagContribution(q)
 		}
 		if strings.HasPrefix(q.Event, "craft:") {
 			recipe, ok := f.questRecipe(q)

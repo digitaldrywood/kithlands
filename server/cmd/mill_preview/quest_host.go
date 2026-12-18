@@ -383,6 +383,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	if q.Companion != "" {
 		clue = f.hero(q.Companion).Name + " • " + clue
 	}
+	if status == "ready" && q.Item != "" && (q.Prepare == nil || f.Marks["prepare:"+q.ID] == 0) {
+		q.Objective = f.handoffSummary(q)
+	}
 	if status == "ready" && q.ReadyLine != "" {
 		clue = q.ReadyLine
 	}
