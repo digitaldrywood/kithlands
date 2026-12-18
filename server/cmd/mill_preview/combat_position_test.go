@@ -159,6 +159,52 @@ func TestCombatPositionHandoffDanger(t *testing.T) {
 	}
 }
 
+func TestCombatPositionHandoffEscape(t *testing.T) {
+	for _, tc := range []struct {
+		name                  string
+		start, center, windup float64
+		outward               bool
+	}{
+		{"separated", 9.5, 9.5, 1.5, false},
+		{"time to regroup", 6.5, 5, 1.5, false},
+		{"last moment", 6.5, 5, .2, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := marchingTrio(t)
+			e := positionParty(f, point{X: 1.5})
+			f.Leader = healer
+			f.Members[healer] = point{X: tc.start}
+			f.Doctrine = map[string]int{f.Lineup[healer]: 3}
+			f.markCast(e, "Warning", tc.windup, 2, point{X: tc.center})
+			f.handoff(tank)
+			f.command(fieldOrder{Hero: f.Lineup[striker], Mode: "hold"})
+			start := f.Members
+			for tick := 0; tick < int(math.Round(tc.windup/.05)); tick++ {
+				at := f.Members[healer]
+				f.move(.05)
+				next := f.Members[healer]
+				if at.dist(next) > .05*f.moveSpeed(healer)+1e-6 || !f.mesh.clear(at, next) || !tc.outward && next.dist(f.anchor()) > math.Max(6.8, at.dist(f.anchor()))+1e-6 {
+					t.Fatalf("invalid escape step %v to %v", at, next)
+				}
+				e.Remaining -= .05
+			}
+			end := f.Members[healer]
+			if f.insideImpact(healer, point{X: tc.center}, 2) || (end.X > tc.start) != tc.outward {
+				t.Fatalf("healer at impact %v after starting at %v", end, start[healer])
+			}
+			if f.Members[tank] != start[tank] || f.Members[striker] != start[striker] {
+				t.Fatal("escape moved the controlled tank or held companion")
+			}
+			e.endWindup()
+			e.Chasing = false
+			settleParty(t, f)
+			if f.Members[healer].dist(f.anchor()) > 3 {
+				t.Fatal("healer failed to regroup after impact", f.Members)
+			}
+		})
+	}
+}
+
 func TestCombatPositionHandoffFlanker(t *testing.T) {
 	f := marchingTrio(t)
 	e := positionParty(f, point{X: 1.5})

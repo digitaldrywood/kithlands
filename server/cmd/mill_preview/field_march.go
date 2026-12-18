@@ -1,6 +1,11 @@
 package main
 
-import "math"
+import (
+	"cmp"
+	"math"
+)
+
+const formationTether = 6.8
 
 // A different leader starts from a different point. Reuse the destination
 // instead of following a stale first segment through the nearest wall.
@@ -106,7 +111,7 @@ func (f *fieldSession) formationTarget() *foeState {
 	if f.Progress.Size < 2 {
 		return nil
 	}
-	if focus := f.foe(f.Target); f.canIntercept(focus) {
+	if focus := f.foe(f.Target); f.canIntercept(focus) || f.holdingFront(focus) {
 		return f.marchingTarget(focus)
 	}
 	var closest *foeState
@@ -162,6 +167,18 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 	return next
 }
 
+func (f *fieldSession) holdingFront(e *foeState) bool {
+	if e == nil || !e.Chasing || f.direction != (point{}) || len(f.path) != 0 || f.engaging != "" {
+		return false
+	}
+	i := f.frontliner()
+	if i < 0 || i == f.Leader {
+		return false
+	}
+	at := f.Members[i]
+	return at.dist(f.anchor()) <= 12 && e.dist(at) <= f.attackReach(i) && f.mesh.clear(at, e.point)
+}
+
 func liveBlast(e *foeState) bool {
 	return e.Chasing && e.HP > 0 && e.Remaining > 0 && e.Radius > 0 && e.Stun <= 0
 }
@@ -197,7 +214,8 @@ func (f *fieldSession) evade(at, next, goal point, step, speed float64) point {
 			warnings = append(warnings, other)
 		}
 	}
-	best, cost, hits := at, math.Inf(1), math.MaxInt
+	limit := max(formationTether, at.dist(f.anchor()))
+	best, cost, hits, outside := at, math.Inf(1), math.MaxInt, 0
 	for _, warning := range warnings {
 		center := point{warning.AOEX, warning.AOEZ}
 		if at.dist(center) > warning.Radius || !f.mesh.clear(center, at) {
@@ -208,16 +226,20 @@ func (f *fieldSession) evade(at, next, goal point, step, speed float64) point {
 			end := center.add(point{c, s}.mul(warning.Radius + .22))
 			lead := end.dist(f.anchor())
 			score := at.dist(end) + .12*next.dist(end) + .06*lead
-			if lead > 6.8 || hits == 0 && score >= cost {
+			if hits == 0 && outside == 0 && (lead > limit || score >= cost) {
 				continue
 			}
 			risk := f.escapeRisk(at, end, speed, warnings)
-			if risk < 0 || risk > hits || risk == hits && score >= cost || !f.mesh.clear(at, end) {
+			beyond := 0
+			if lead > limit {
+				beyond = 1
+			}
+			if risk < 0 || cmp.Or(cmp.Compare(risk, hits), cmp.Compare(beyond, outside), cmp.Compare(score, cost)) >= 0 || !f.mesh.clear(at, end) {
 				continue
 			}
-			best, cost, hits = end, score, risk
+			best, cost, hits, outside = end, score, risk, beyond
 		}
-		if hits == 0 {
+		if hits == 0 && outside == 0 {
 			break
 		}
 	}
@@ -280,7 +302,7 @@ func (f *fieldSession) skirtCircle(at, goal, center point, radius, step float64,
 		}
 		candidate := at.add(side.mul(sign * step))
 		// A scattered ally outside the tether may still move closer.
-		if candidate.dist(f.anchor()) <= max(6.8, at.dist(f.anchor())) && f.mesh.clear(at, candidate) && safe(candidate) {
+		if candidate.dist(f.anchor()) <= max(formationTether, at.dist(f.anchor())) && f.mesh.clear(at, candidate) && safe(candidate) {
 			return candidate
 		}
 	}

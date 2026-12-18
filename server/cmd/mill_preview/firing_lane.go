@@ -61,19 +61,18 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 	// Check only engaged melee threats that can reach a candidate near
 	// the leader. Never avoid undiscovered patrols or retreating enemies.
 	const spacing = foeMeleeReach + .55
-	const tether = 6.8
 	var threats []point
 	for j := range f.Foes {
 		other := &f.Foes[j]
 		if other.Chasing && other.HP > 0 && !other.Returning && other.ID != e.ID &&
-			other.dist(lead) <= tether+spacing && f.basicSpec(other.fieldEnemy).Reach == 0 {
+			other.dist(lead) <= formationTether+spacing && f.basicSpec(other.fieldEnemy).Reach == 0 {
 			threats = append(threats, other.point)
 		}
 	}
 	var fallback point
 	haveFallback := false
 	clear := func(p point) bool {
-		if d := p.dist(lead); d < gap || d > tether || p.dist(e.point) >= reach-.1 {
+		if d := p.dist(lead); d < gap || d > formationTether || p.dist(e.point) >= reach-.1 {
 			return false
 		}
 		if f.Progress.Size == 3 {

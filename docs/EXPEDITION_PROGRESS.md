@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Switching from a distant healer
+
+If a stationary leader is outside attack range but the frontliner is already fighting the selected enemy, the companions keep their combat positions. Moving away still calls them back. A mobile companion caught in a blast can dodge toward the party even when starting well outside normal spacing. If the only timely escape is outward, the companion can break formation to avoid the hit. Direct control and hold orders still take precedence.
+
+I replayed the same staged Iron Steward save in headless Chrome with a six-second warning of radius two centered on Mira. Starting 11 meters from the boss, I switched from Mira to Alden with F1. Around two seconds before impact, [the previous build](proofs/expedition-formation-M80Dwebs/before.webp) had Alden at 5.92 meters and Rook at 8.99 meters, both outside basic attack range. On the new build [Mira started in danger](proofs/expedition-formation-M80Dwebs/party1.webp), [Alden took control](proofs/expedition-formation-M80Dwebs/party2.webp) and [the group held their attack ranges](proofs/expedition-formation-M80Dwebs/party3.webp) at 1.38, 5.99 and 6.24 meters respectively for Alden, Rook and Mira. [After impact](proofs/expedition-formation-M80Dwebs/party4.webp) Mira had 82 of 82 HP in both runs. The browser comparison demonstrates the spacing change. The isolated tests reproduce the failed dodges.
+
+Before the fix, a healer at 9.5 meters stood still in a warning, another took a hit despite a clear exit with 0.2 seconds left and a tank abandoned melee after switching to a posted healer. All three cases now pass, along with retreat, hold and regroup checks. Ran `cd server && go test -p 1 ./cmd/mill_preview -run '^Test(CombatPosition.*|Backline.*|Pursuit.*|Tactics.*|StormbreakInterception|.*Handoff.*|.*Formation.*)$' -count=1` and `make balance-sim`. The staged warning checks movement only. It does not measure normal boss difficulty.
+
 ## December 18 · Talking beside Emberforge
 
 Ordinary quest NPCs and the people in origin stories and local errands can talk across 3.5 meters of clear ground. Objects still require 1.9 meters. When there are several prompts, the tracked speaker gets the F key for a pinned offer or a guided turn-in. The other choices stay clickable. Hiding the tracker restores distance order, and a nearby investigation keeps priority.

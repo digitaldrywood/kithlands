@@ -58,6 +58,37 @@ func TestGuardPostThreat(t *testing.T) {
 	}
 }
 
+func TestPursuitHandoffFrontline(t *testing.T) {
+	f, e := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)
+	f.warp(point{})
+	e.point = point{X: 1.5}
+	f.Target = e.ID
+	post := point{X: -10}
+	f.command(fieldOrder{Mode: "guard", Hero: f.Lineup[healer], point: post})
+	for range 30 {
+		f.move(.1)
+	}
+	f.hit(e, tank, 25, "strike")
+	f.handoff(healer)
+	for range 20 {
+		f.move(.05)
+		if f.anchor() != post || e.dist(f.Members[tank]) > f.attackReach(tank) {
+			t.Fatal("taking control of a posted healer broke the front line", f.Members)
+		}
+	}
+	if d := e.dist(f.Members[striker]); d < 4.5 || d >= f.attackReach(striker) {
+		t.Fatal("striker lost firing position during healer takeover", d)
+	}
+	f.direction = point{X: -1}
+	for range 10 {
+		f.move(.05)
+	}
+	if f.anchor().X >= post.X || e.dist(f.Members[tank]) <= f.attackReach(tank) {
+		t.Fatal("tank ignored explicit retreat", f.Members)
+	}
+}
+
 func TestPursuitHandoff(t *testing.T) {
 	f, e := profileParty(t)
 	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)
