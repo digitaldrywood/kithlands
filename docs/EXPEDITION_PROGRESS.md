@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Where reinforcements land
+
+Players have 2.5 seconds to choose where to meet the next wave. [Two entry points](proofs/expedition-wave-ROwP26/ROwP26-1.webp) [close inward](proofs/expedition-wave-ROwP26/ROwP26-2.webp) and clear [when the bats arrive](proofs/expedition-wave-ROwP26/ROwP26-3.webp). The [single orchard marker](proofs/expedition-wave-ROwP26/FGnsB1-1.webp) is partly obscured by flowers at this angle and disappears [on arrival](proofs/expedition-wave-ROwP26/FGnsB1-3.webp). Inspected both in headless Chromium. TestContractReinforcementClock checks spawn positions across nine contracts including reload. Contract reclaim and wipe tests and headless field_rupture_test and field_heritage_test passed. Native playback and static reduced-motion marks still need visual checks.
+
 ## December 18 · Company and recruit XP
 
 The full Go run caught Sol’s unaccepted errand showing 16 XP instead of 13 at company level seven. TestEveryJournalLevel passed after limiting reserve level previews to accepted errands. TestUnfinishedErrandReturn, TestFellowshipJournalReturn, TestGuideReunion and TestContractReplacement passed alongside it.

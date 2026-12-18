@@ -41,7 +41,20 @@ func TestContractReinforcementClock(t *testing.T) {
 					if notice == nil || notice.Duration != reinforcementDelay || notice.Remaining != reinforcementDelay-.5 || notice.Cast != fmt.Sprintf("Wave %d of %d", wave+1, stage.Waves) {
 						t.Fatal("lost reinforcement warning on resume", notice)
 					}
+					count := 1
+					if stage.Partner != "" {
+						count++
+					}
+					if len(notice.Entries) != count {
+						t.Fatal("wrong number of marked arrivals", notice)
+					}
 					f.contractTick(notice.Remaining)
+					for i, at := range notice.Entries {
+						foe := f.contractEnemies()[i]
+						if foe.HP == 0 || foe.point != at {
+							t.Fatal("wave missed its marker", at, foe.point)
+						}
+					}
 				}
 			}
 		})

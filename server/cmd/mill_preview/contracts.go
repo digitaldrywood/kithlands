@@ -46,8 +46,13 @@ type contractCard struct {
 
 const reinforcementDelay = 2.5
 
+type incomingWave struct {
+	fieldCast
+	Entries []point `json:"entries"`
+}
+
 type contractView struct {
-	Reinforcements *fieldCast     `json:"reinforcements,omitempty"`
+	Reinforcements *incomingWave  `json:"reinforcements,omitempty"`
 	Contracts      []contractCard `json:"contracts"`
 	ContractID     string         `json:"contract_id"`
 }
@@ -644,7 +649,13 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if stage.Waves > 1 && c.Wave > 0 {
 			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
 			if c.Delay > 0 && f.ReturningGrace == 0 && !f.departed() {
-				v.Reinforcements = &fieldCast{Cast: fmt.Sprintf("Wave %d of %d", c.Wave+1, stage.Waves), Remaining: c.Delay, Duration: reinforcementDelay}
+				v.Reinforcements = &incomingWave{
+					fieldCast: fieldCast{Cast: fmt.Sprintf("Wave %d of %d", c.Wave+1, stage.Waves), Remaining: c.Delay, Duration: reinforcementDelay},
+					Entries:   []point{f.wavePosition(0)},
+				}
+				if stage.Partner != "" {
+					v.Reinforcements.Entries = append(v.Reinforcements.Entries, f.wavePosition(1))
+				}
 			}
 		}
 		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}

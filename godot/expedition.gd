@@ -37,6 +37,7 @@ var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
 var enemy_names: Array[Label3D] = []
 var enemy_warnings: Array[Label3D] = []
+var wave_marks: Array[MeshInstance3D] = []
 var sign_index := Sign.Index.new()
 var sites: Dictionary = {}
 var world: Dictionary = {}
@@ -339,6 +340,38 @@ func _open_or_collect(id: String) -> void:
 
 func _loot_height(at: Vector3) -> float:
 	return region.footing.height(at) + region.footing.sample(at)
+
+
+func _mark_reinforcements(data: Dictionary) -> void:
+	var wave: Dictionary = data.get("reinforcements", {})
+	var entries: Array = wave.get("entries", [])
+	while wave_marks.size() < entries.size():
+		var marker := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.subdivide_width = 7
+		plane.subdivide_depth = 7
+		marker.mesh = plane
+		marker.layers = Sign.HUD_MASK
+		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var paint := ShaderMaterial.new()
+		paint.shader = preload("res://danger.gdshader")
+		paint.set_shader_parameter("arrival", true)
+		marker.material_override = paint
+		add_child(marker)
+		wave_marks.append(marker)
+	for i in wave_marks.size():
+		var marker := wave_marks[i]
+		marker.visible = i < entries.size()
+		if not marker.visible:
+			continue
+		var at := point(entries[i])
+		at.y = .094 + region.footing.sample(at)
+		marker.position = at
+		var bank: RefCounted = region.footing.grade(at)
+		var paint: ShaderMaterial = marker.material_override
+		paint.set_shader_parameter("shelf", bank.parameters() if bank else Vector4.ZERO)
+		var progress := 1. - float(wave.remaining) / maxf(.001, wave.duration)
+		paint.set_shader_parameter("charge", 0.5 if shelf.settings.values.motion > 0 else clampf(progress, 0., 1.))
 
 
 func _refresh_loot(data: Dictionary) -> void:
@@ -1054,6 +1087,7 @@ func receive(data: Dictionary) -> void:
 		region.residents.report = data.sky
 	feedback.observe(data, climate.active, weather.current)
 	envoy.refresh(self, data, hero)
+	_mark_reinforcements(data)
 	var enemy_focus: Variant = null
 	var nearby := {}
 	for e in data.enemies:

@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
 uniform bool follow_up = false;
+uniform bool arrival = false;
 uniform float charge = 0.;
 uniform vec4 shelf = vec4(0.);
 uniform vec4 bounds = vec4(0.);
@@ -41,4 +42,17 @@ void fragment() {
 	ALBEDO = mix(ink, light, max(rim, wave * .9));
 	float room = bounds.z > bounds.x ? float(all(greaterThanEqual(floor_pos, bounds.xy)) && all(lessThanEqual(floor_pos, bounds.zw))) : 1.;
 	ALPHA = room * (1. - smoothstep(.99 - aa, 1., d)) * opacity;
+	if (arrival) {
+		vec2 p = abs(UV * 2. - 1.);
+		float x = max(p.x, p.y);
+		float y = min(p.x, p.y);
+		float tips = max(abs(x - y * .82 - mix(.64, .23, charge)) - .046, y - .23);
+		float arcs = max(abs(d - .88) - .033, .28 - y);
+		float core = abs(p.x + p.y - .118) - .045;
+		float mark = min(min(tips, arcs), core);
+		float gold = 1. - smoothstep(-aa, aa, mark);
+		float outline = 1. - smoothstep(.045 - aa, .045 + aa, mark);
+		ALBEDO = mix(vec3(.048, .014, .009), mix(vec3(1., .38, .04), vec3(1., .88, .38), charge), gold);
+		ALPHA = max(outline, .25 * (1. - smoothstep(.42, .91, d)));
+	}
 }
