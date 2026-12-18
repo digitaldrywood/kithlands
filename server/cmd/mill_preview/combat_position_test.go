@@ -498,6 +498,7 @@ func TestCombatPositionUninvolvedFoes(t *testing.T) {
 		switch state {
 		case "patrolling":
 			foe.Chasing = false
+			foe.X -= foe.Aggro + .5
 		case "defeated":
 			foe.HP = 0
 		case "ranged":
@@ -507,6 +508,21 @@ func TestCombatPositionUninvolvedFoes(t *testing.T) {
 		settleParty(t, f)
 		if f.Members != posts {
 			t.Fatal("unnecessary formation change", state, posts, f.Members)
+		}
+	}
+}
+
+func TestCombatPositionPatrolReachesHealer(t *testing.T) {
+	f := marchingTrio(t)
+	target := positionParty(f, point{X: 1.5})
+	settleParty(t, f)
+	patrol := *target
+	patrol.ID, patrol.Kind, patrol.point, patrol.Chasing = "nearby", "wolf", f.Members[healer], false
+	f.Foes = append(f.Foes, patrol)
+	settleParty(t, f)
+	for _, i := range []int{healer, striker} {
+		if patrol.dist(f.Members[i]) <= patrol.Aggro || f.Foes[0].dist(f.Members[i]) > f.attackReach(i) {
+			t.Fatal("unsafe or unreachable position", i, f.Members)
 		}
 	}
 }
