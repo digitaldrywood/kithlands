@@ -215,6 +215,7 @@ func (f *fieldSession) unlock(id string) {
 	if f.roleIndex(role) >= 0 {
 		return
 	}
+	automatic := f.allAutomatic()
 	pos := f.Progress.Size
 	p := f.anchor()
 	for pos > 0 && f.roleOrder(f.Company[pos-1].Role) > role {
@@ -230,6 +231,9 @@ func (f *fieldSession) unlock(id string) {
 	f.Progress.Size++
 	f.Lineup[pos] = id
 	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	if automatic {
+		f.defaultAuto(pos)
+	}
 	f.stowArmor()
 	f.Progress.HP[pos] = f.member(f.Progress, pos).MaxHP
 	f.Members[pos] = p
@@ -266,8 +270,12 @@ func (f *fieldSession) swap(id string) {
 		f.unlock(id)
 		return
 	}
+	automatic := f.allAutomatic()
 	f.Lineup[i] = id
 	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	if automatic {
+		f.defaultAuto(i)
+	}
 	f.stowArmor()
 	f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
 	f.Mana[i] = 100

@@ -241,15 +241,30 @@ func (f *fieldSession) handoff(next int) {
 	}
 }
 
-func (f *fieldSession) transferLeadership(next int) {
-	f.rider = ""
-	old := f.Leader
-	id := f.Lineup[old]
+func (f *fieldSession) allAutomatic() bool {
+	if f.Progress.Size < 2 {
+		return false
+	}
+	for i := range f.Progress.Size {
+		if f.profilePair(i).Switch != "auto" {
+			return false
+		}
+	}
+	return true
+}
+
+func (f *fieldSession) defaultAuto(i int) {
+	id := f.Lineup[i]
 	_, preset := f.Doctrine[id]
 	_, profile := f.Profiles[id]
 	if !preset && !profile {
-		f.updateProfile(old, fieldOrder{Mode: "switch", Switch: "auto"})
+		f.updateProfile(i, fieldOrder{Mode: "switch", Switch: "auto"})
 	}
+}
+
+func (f *fieldSession) transferLeadership(next int) {
+	f.rider = ""
+	f.defaultAuto(f.Leader)
 	f.Leader = next
 	delete(f.posts, f.Lineup[next])
 	f.handoffLine = nil

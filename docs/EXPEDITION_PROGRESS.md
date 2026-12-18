@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 17 · Auto orders after recruitment
+
+A party of two or more with every hero on Auto gives an unconfigured arrival that role’s own Normal and Boss settings. This applies when a recruit joins, a reserve replaces a party member or a class change reorganizes the team. An explicit Manual preset counts as a saved choice. Mixed parties keep their existing behavior.
+
+With the level-six test party, `KITHLANDS_CONTROL_PRESSURE=1 go test -p 1 ./cmd/mill_preview -run '^TestControlPressure$/^hunt$/^(auto|assisted|manual|passive)$' -count=1 -v` from server covered 36 runs. With the leader using basics, Auto companions cleared nine hunts without a down. With everyone using basics six runs wiped. These results depend on the party and formation.
+
+TestAutoProfileRecruitment, TestAutoRecruitBossHandoff and TestAutoRecruitmentRespectsManualOrders cover new and returning heroes, class changes, saves, engagement and disengagement. A disposable browser save replaced Mira with Fenn in an Auto party before engaging Chainbreaker. [The portraits](proofs/expedition-takeover-SdebFqw4/portraits.webp) show Brin leading, [Fenn taking control](proofs/expedition-takeover-SdebFqw4/healer.webp) with F3 and Brin leading after F1 and the kill.
+
 ## December 17 · Countering homeland rares
 
 Eight optional level-five hunts now deal more damage when a marked strike connects. Glassjaw and Bog Lantern repeat their first special more often. Chainbreaker opens with a shorter warning and changes attacks at 48% health. The Egg Taker already took the exposed level-six party down to 6% and keeps its original attacks. Ordinary enemies, hero stats, XP and hunt levels are unchanged.

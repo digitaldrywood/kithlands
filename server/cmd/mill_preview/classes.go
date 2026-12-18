@@ -186,6 +186,7 @@ func (f *fieldSession) changeClass(action string) {
 	if f.ClassChoices == nil {
 		f.ClassChoices = map[string]string{}
 	}
+	automatic := f.allAutomatic()
 	f.switchCareerOrders(h, path)
 	f.ClassChoices[id] = path
 	h = f.hero(id)
@@ -234,6 +235,9 @@ func (f *fieldSession) changeClass(action string) {
 	f.resetActions()
 	f.Progress.HP = [3]int{}
 	for i := range f.Progress.Size {
+		if automatic {
+			f.defaultAuto(i)
+		}
 		f.Members[i] = anchor
 		f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
 		f.Mana[i] = 100

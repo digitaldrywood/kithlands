@@ -307,6 +307,92 @@ func TestProfileFollowsHero(t *testing.T) {
 	}
 }
 
+func TestAutoProfileRecruitment(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
+	checkHealer := func(id string) {
+		t.Helper()
+		role := f.hero(id).Role
+		want := f.rules.Profiles[role]
+		want.Switch = "auto"
+		if f.Lineup[healer] != id || !reflect.DeepEqual(f.profilePair(healer), want) {
+			t.Fatalf("%s did not join with default Auto profiles: %+v", id, f.profilePair(healer))
+		}
+		if _, plan := f.plan(healer); !reflect.DeepEqual(plan, f.compileProfile(role, want.Normal)) {
+			t.Fatalf("%s did not use the normal healer plan: %+v", id, plan)
+		}
+	}
+	f.unlock("mira")
+	checkHealer("mira")
+	custom := f.profilePair(healer).Boss
+	custom.Heal, custom.Mana = 84, 64
+	setProfile(t, f, healer, "boss", custom)
+	f.unlock("fenn")
+	f.swap("fenn")
+	checkHealer("fenn")
+	f.command(fieldOrder{Mode: "switch", Hero: "fenn", Switch: "boss"})
+	f.swap("mira")
+	if got := f.profilePair(healer); got.Switch != "auto" || !reflect.DeepEqual(got.Boss, custom) {
+		t.Fatal("rejoining replaced a saved profile", got)
+	}
+	f.swap("fenn")
+	if got := f.profilePair(healer); got.Switch != "boss" {
+		t.Fatal("Auto party replaced a pinned boss profile", got)
+	}
+}
+
+func TestAutoRecruitBossHandoff(t *testing.T) {
+	f := contractParty(t, "alden")
+	f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
+	f.unlock("brin")
+	f.changeClass("alden:spring")
+	if f.Lineup[tank] != "brin" || f.Lineup[healer] != "alden" || !f.allAutomatic() {
+		t.Fatal("automatic orders lost during role change", f.Lineup, f.Profiles)
+	}
+	f = reloadOrders(t, f)
+	if !f.travelHome("alden") {
+		t.Fatal(f.Progress.Message)
+	}
+	h := f.economy.Hunts.Homelands["alden"]
+	f.callQuarry(h.ID)
+	e := f.foe(h.ID)
+	if f.tacticCard(tank).Active != "normal" {
+		t.Fatal("switched before engagement")
+	}
+	e.Chasing = true
+	for _, lead := range []int{tank, healer} {
+		f.handoff(lead)
+		for i := range f.Progress.Size {
+			if plan := f.tacticCard(i); plan.Active != "boss" || plan.Switch != "auto" {
+				t.Fatal("did not retain boss orders across handoff", f.Lineup[i], plan)
+			}
+		}
+	}
+	e.disengage()
+	if f.tacticCard(tank).Active != "normal" || f.Leader != healer {
+		t.Fatal("did not resume normal orders under healer control")
+	}
+}
+
+func TestAutoRecruitmentRespectsManualOrders(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.command(fieldOrder{Mode: "switch", Hero: "alden", Switch: "auto"})
+	f.unlock("mira")
+	if got := f.profilePair(healer); got.Switch != "preset" {
+		t.Fatal("mixed party assigned Auto", got)
+	}
+	f.assignPlan(healer, 0)
+	f.unlock("fenn")
+	f.swap("fenn")
+	f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
+	f.swap("mira")
+	if got := f.tacticCard(healer); f.Lineup[healer] != "mira" || got.Switch != "preset" || got.Mode != 0 {
+		t.Fatal("Auto party replaced an explicit manual preset", got)
+	}
+}
+
 func TestProfileAvoidSecondaryPull(t *testing.T) {
 	f, e := profileParty(t)
 	idle := &f.Foes[1]

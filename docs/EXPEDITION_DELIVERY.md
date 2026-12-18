@@ -620,7 +620,7 @@ Keyboard and touch-emulated runs of `node client/e2e/expedition-party-battle.mjs
 
 [Practice camp](http://127.0.0.1:19751/) and [boss drill](http://127.0.0.1:19746/#drill) run the same release. Camp starts at level six. The Ninth Lock drill starts at party level ten. Their saves live in client/tmp/practice-GpzZljR5 and client/tmp/battle-hnTpF2b7. Your regular company is separate.
 
-1. In camp, press **T** and choose Mira. Compare Normal with Boss, set priorities and save. Press **Shift+T** to enable Auto across the party.
+1. In camp, press **T** and choose Mira. Compare Normal with Boss, set priorities and save. Press **Shift+T** to enable Auto across the party. When everyone in a party of two or three uses Auto, a new teammate or newly selected class starts with the Auto profiles for that role. A hero’s saved orders take precedence, even if you chose Manual.
 2. Hover over Alden or tap his frame. [On handoff](proofs/expedition-party/README.md#inspect-before-switching) tells you what he’ll do if you switch now.
 3. In the separate drill select **Enter the fight**. Press **F3** or tap Mira. Watch Alden’s badge. Press **F1** to take him back. Changes made in camp do not transfer to this drill.
 
