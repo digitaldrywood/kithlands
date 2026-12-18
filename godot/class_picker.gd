@@ -31,10 +31,15 @@ static func describe(option: Dictionary, selected: bool) -> String:
 
 
 static func suggested_class(hero: Dictionary, data: Dictionary) -> Dictionary:
-	if not data.get("can_swap") or hero.get("id") != data.get("recruit_pick") or not data.get("recruit_class"):
+	if not data.get("can_swap"):
+		return {}
+	var path: String = hero.get("open_class", "")
+	if not path and hero.get("id") == data.get("recruit_pick"):
+		path = data.get("recruit_class", "")
+	if not path:
 		return {}
 	for option in hero.get("classes", []):
-		if option.id == data.recruit_class:
+		if option.id == path:
 			return option
 	return {}
 
@@ -139,6 +144,12 @@ func _expand(open: bool) -> void:
 	if open:
 		scroll.scroll_vertical = 0
 		refresh(current, data_cache)
+		var suggestion := suggested_class(current, data_cache)
+		if suggestion:
+			var index: int = current.classes.find(suggestion)
+			await get_tree().process_frame
+			if body.visible and scroll.visible and index >= 0 and index < buttons.size() and suggestion == suggested_class(current, data_cache):
+				scroll.ensure_control_visible(buttons[index])
 
 
 func _clear_review() -> void:

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · A healer in reserve
+
+At camp the [roster](proofs/expedition-reserve-ThX6Mp/2.webp) kept Mira’s story selected while Kest showed DPS → Healer. [Fen Druid](proofs/expedition-reserve-ThX6Mp/4.webp) became a suggestion, leaving [Join party](proofs/expedition-reserve-ThX6Mp/5.webp) as a separate action. Verified [F3 after Auto for all](proofs/expedition-reserve-ThX6Mp/9.webp) and a second run in 768 × 1024 touch emulation. The [class picker](proofs/expedition-reserve-ThX6Mp/portrait3.webp) scrolled to the suggestion on open, then tapping Join party kept both members and a [portrait tap](proofs/expedition-reserve-ThX6Mp/portrait5.webp) switched to Rook. Tested using separate camp saves. Headless Godot script check, Web export and focused recruitment, reserve, watch, boss guidance and class tests passed.
+
 ## December 18 · Intercede during a handoff
 
 Automatic Oathkeepers check who is in danger before starting Intercede and again when the spell lands. A minor wound outside the circle no longer takes precedence over an exposed ally. TestOathkeeperAnticipation switches control while the cast is paid, checks the resulting protection with and without a tank interrupt, and covers critical patients and manual selection. TestOathkeeperDeadlines checks two simultaneous warnings, existing shields, late casts and expiry. Passed make balance-sim and go test -p 1 -run 'Test(Oathkeeper|Profile|Hybrid|AidGeometry|Support|AutoRecruit|GuardianCrossCast|RangedDefenseThreat)' . in server/cmd/mill_preview. These are server simulations.

@@ -21,6 +21,9 @@ static func roster_row(book, row: Button, entry: Dictionary, category: int) -> v
 		elif entry.get("booked", false):
 			status = "Accepted"
 		row.get_child(2).text = "Lv %d · %s" % [entry.level, status]
+	elif entry.get("open_class"):
+		var suggestion: Dictionary = book.picker.suggested_class(entry, book.state)
+		row.get_child(2).text = "%s → %s" % [entry.role, suggestion.get("role", entry.role)]
 	elif entry.get("checkpoint") and not entry.available:
 		row.get_child(2).text = entry.role + " · Resume"
 	else:

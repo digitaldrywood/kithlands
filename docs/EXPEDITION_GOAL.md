@@ -1215,6 +1215,7 @@ further progress.
 Added December 12 at the player's request. This work is part of the goal and must pass alongside the earlier acceptance checklist.
 
 - [x] [Protect exposed allies during a handoff without diverting emergency heals](EXPEDITION_PROGRESS.md#december-18--intercede-during-a-handoff)
+- [x] [Show a reserve’s available role change alongside a new recruitment story](EXPEDITION_PROGRESS.md#december-18--a-healer-in-reserve)
 - [x] Check [safe damage priorities](EXPEDITION_PROGRESS.md#december-17--safe-damage-priorities) against tank threat, chain attacks, Focus orders and mid-cast handoffs.
 - [x] Match [automatic basic healing](EXPEDITION_PROGRESS.md#december-16--rescue-and-sustain) to the preset threshold. Verify the forecast, actual patient and manual override.
 - [x] [Incoming healing](proofs/expedition-triage-t9R19hWr/README.md) follows the current patient through a leadership change and shows the caster’s remaining mana.

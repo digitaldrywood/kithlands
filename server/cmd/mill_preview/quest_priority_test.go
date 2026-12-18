@@ -381,6 +381,44 @@ func TestPausedRecruitAdvice(t *testing.T) {
 	}
 }
 
+func TestReserveAlongsideStory(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("kest")
+	f = reloadOrders(t, f)
+	check := func(want string) {
+		t.Helper()
+		v := f.frame(false)
+		for _, h := range v.Roster {
+			if h.ID == "kest" {
+				if h.OpenClass != want {
+					t.Fatal("wrong reserve option", h.OpenClass, want)
+				}
+			} else if h.OpenClass != "" {
+				t.Fatal("unexpected suggestion", h.ID)
+			}
+		}
+	}
+	check("bloom")
+	if v := f.frame(false); v.RecruitPick != "mira" || v.RecruitClass != "" || !strings.Contains(f.recruitmentHint(), "Kest can fill Healer as Fen Druid") {
+		t.Fatal("lost recruitment options", f.recruitmentHint())
+	}
+	f.warp(f.place("shaft").point)
+	check("")
+	f.warp(f.rules.Spawn)
+	check("bloom")
+	f.changeClass("kest:bloom")
+	check("")
+	if f.Progress.Size != 2 || f.frame(false).RecruitPick != "kest" {
+		t.Fatal("class selection changed the party")
+	}
+	f.swap("kest")
+	check("")
+	if f.Progress.Size != 3 || f.Lineup[striker] != "rook" || f.Lineup[healer] != "kest" {
+		t.Fatal("reserve displaced a member", f.Lineup)
+	}
+}
+
 func TestReserveBossAdvice(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

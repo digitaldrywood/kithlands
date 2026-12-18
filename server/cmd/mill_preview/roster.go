@@ -24,6 +24,7 @@ type swapPreview struct {
 }
 
 type fieldHero struct {
+	OpenClass     string                 `json:"open_class,omitempty"`
 	Swap          *swapPreview           `json:"swap,omitempty"`
 	ClassPreviews map[string]classLineup `json:"class_previews,omitempty"`
 	Checkpoint    *storyCheckpoint       `json:"checkpoint,omitempty"`
@@ -495,6 +496,9 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].Available = f.unlocked(h.ID)
 		if v.CanSwap && v.Roster[i].Available && !v.Roster[i].Active {
 			v.Roster[i].Swap = f.previewSwap(v.Roster[i])
+			if v.Roster[i].Swap != nil && f.Progress.Size < 3 {
+				v.Roster[i].OpenClass = f.vacancyClass(v.Roster[i]).ID
+			}
 		}
 		if v.CanSwap && v.Roster[i].Active && len(f.Unlocked) > 1 {
 			v.Roster[i].ClassPreviews = f.classPreviews(v.Roster[i])

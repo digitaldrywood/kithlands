@@ -72,6 +72,15 @@ func (f *fieldSession) recruitmentHint() string {
 	return f.recruitmentPlan().hint
 }
 
+func (f *fieldSession) vacancyClass(hero fieldHero) classCard {
+	for _, c := range hero.Classes {
+		if role := f.roleOrder(c.Role); role >= 0 && f.roleIndex(role) < 0 {
+			return c
+		}
+	}
+	return classCard{}
+}
+
 func (f *fieldSession) recruitmentPlan() recruitPlan {
 	var roles []string
 	for i, h := range f.heroes[:3] {
@@ -84,6 +93,7 @@ func (f *fieldSession) recruitmentPlan() recruitPlan {
 	}
 	missing := "Missing " + strings.Join(roles, " and ") + ". "
 	var saved, fresh, alternative recruitPlan
+	var reserve string
 	for _, unlocked := range []bool{true, false} {
 		for _, candidate := range f.heroes {
 			if f.unlocked(candidate.ID) != unlocked {
@@ -109,26 +119,24 @@ func (f *fieldSession) recruitmentPlan() recruitPlan {
 			if alternative.hero != "" {
 				continue
 			}
-			for _, c := range h.Classes {
-				if !slices.Contains(roles, c.Role) {
-					continue
-				}
+			if c := f.vacancyClass(h); c.ID != "" {
 				action := "finish their story"
 				if unlocked {
 					action = "choose Join party"
+					reserve = fmt.Sprintf("\nReserve · %s can fill %s as %s.", h.Name, c.Role, c.Title)
 				}
 				alternative = recruitPlan{hero: h.ID, class: c.ID, hint: missing + "At camp or an inn, set " + h.Name + " to " + c.Title + " and " + action + "."}
-				break
 			}
 		}
 	}
-	if saved.hero != "" {
-		return saved
+	if saved.hero == "" {
+		saved = fresh
 	}
-	if fresh.hero != "" {
-		return fresh
+	if saved.hero == "" {
+		return alternative
 	}
-	return alternative
+	saved.hint += reserve
+	return saved
 }
 
 func (f *fieldSession) lockOption(s fieldSite) (option, bool) {
