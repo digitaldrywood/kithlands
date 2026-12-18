@@ -8,6 +8,50 @@ import (
 	"testing"
 )
 
+func TestGuardianCampReturn(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			if !f.storyAction("story:" + d.ID) {
+				t.Fatal("start")
+			}
+			f.Chapters[d.ID] = sentinel
+			f.questItem("approach:"+d.ID, offerAid)
+			resume := func(want string) {
+				t.Helper()
+				if !f.storyAction("story:leave") {
+					t.Fatal("leave")
+				}
+				f = reloadOrders(t, f)
+				if c := f.storyCheckpoint(d.ID); c == nil || c.Recap != want {
+					t.Errorf("camp showed %v, want %s", c, want)
+				}
+				if !f.storyAction("story:" + d.ID) {
+					t.Fatal("resume")
+				}
+				if goal := f.frame(false).Story.Objective; goal == "" || !strings.HasSuffix(f.Progress.Message, goal) {
+					t.Errorf("resume showed %q, want %q", f.Progress.Message, goal)
+				}
+			}
+			resume(d.Chronicle.Accord.Offer)
+			f.advanceStory(d.stepID(1), false)
+			if f.Progress.Message != d.Chronicle.Accord.Offer {
+				t.Fatal("wrong directions at a previous stop", f.Progress.Message)
+			}
+			f.warp(f.place(d.stepID(sentinel)).point)
+			use(t, f, d.stepID(sentinel))
+			v := f.frame(false)
+			for n := 0; n < trialLimit && v.Trial != nil; n++ {
+				v = pulse(f, fieldCommand{Action: v.Trial.Serial + "guide"})
+			}
+			if f.Chapters[d.ID] != restoration {
+				t.Fatal("rescue did not finish")
+			}
+			resume(d.Chronicle.Accord.Result)
+		})
+	}
+}
+
 func TestGuardianHomecoming(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		f := fresh(t)

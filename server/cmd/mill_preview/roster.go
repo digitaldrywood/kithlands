@@ -463,7 +463,12 @@ func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
 	if step == 0 {
 		return nil
 	}
-	return &storyCheckpoint{Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Recap: d.Steps[step-1][2]}
+	notes := f.storyNotes(d, step)
+	recap := notes[len(notes)-1].Text
+	if d.preparing(&f.expedition) {
+		recap = d.Chronicle.Accord.Offer
+	}
+	return &storyCheckpoint{Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Recap: recap}
 }
 
 func (f *fieldSession) rosterFrame(v *fieldFrame) {

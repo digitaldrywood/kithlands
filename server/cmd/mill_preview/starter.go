@@ -404,6 +404,12 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	f.detourFrame(d, frame)
 	frame.Objective = frame.Story.Objective
 }
+func (f *fieldSession) currentStoryCard() storyCard {
+	var frame fieldFrame
+	f.storyFrame(&frame)
+	return frame.Story
+}
+
 func (f *fieldSession) storyAction(action string) bool {
 	id := strings.TrimPrefix(action, "story:")
 	if task, ok := strings.CutPrefix(id, "work:"); ok {
@@ -456,7 +462,8 @@ func (f *fieldSession) storyAction(action string) bool {
 		f.Chapters[id] = 0
 	}
 	f.warp(d.Start)
-	f.Progress.Message = d.Name + "  •  " + d.Steps[f.Chapters[id]][1]
+	arrival := f.currentStoryCard()
+	f.Progress.Message = arrival.Name + "  •  " + arrival.Objective
 	return true
 }
 func (f *fieldSession) storyDefeat() {
@@ -505,7 +512,7 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	}
 	if id != d.stepID(i) {
 		if !kill {
-			f.Progress.Message = d.Steps[i][1]
+			f.Progress.Message = f.currentStoryCard().Objective
 		}
 		return
 	}
@@ -628,6 +635,6 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		if f.earlyStoryPatrol(d, i) {
 			f.Progress.Message += "  •  " + d.Steps[i][2]
 		}
-		f.Progress.Message += "  •  " + d.Steps[i+1][1]
+		f.Progress.Message += "  •  " + f.currentStoryCard().Objective
 	}
 }

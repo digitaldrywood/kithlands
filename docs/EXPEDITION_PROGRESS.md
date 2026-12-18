@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Returning to a rescue
+
+Rook chose to help the Tollman. Returning from camp still told him to drive the guardian away. Camp now shows the rescue plan or latest journal entry. Resuming, backtracking and directions after a story kill use the current journal objective. TestGuardianCampReturn leaves, saves, reloads and resumes before and after helping each of the nine guardians. No save format changes.
+
+Inspected Rook’s [camp roster](proofs/expedition-recap-AiforW/step2.webp), [return to Ashfall Orchard](proofs/expedition-recap-AiforW/step3.webp) and [journal](proofs/expedition-recap-AiforW/step4.webp) in headless Chrome. All three direct Rook to lay out hearth plots with the Tollman.
+
 ## December 18 · Rook’s finishing shot
 
 A damage companion using a profile can finish a single target with a ready basic attack instead of spending a class cooldown. A lethal basic hit can exceed the normal threat cap once a living tank has established threat. Companions still wait for tank contact when configured to avoid aggro. The prediction includes gear, talents, hunting relics and revival weakness. Manual casts and area skills retain their existing priority.
