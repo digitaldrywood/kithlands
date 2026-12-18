@@ -31,6 +31,14 @@ class Page:
 	var action := ""
 	var alternate := ""
 	var enabled := true
+	var page := "quests"
+	var trade := ""
+
+	func show_trade(name: String) -> void:
+		trade = name
+
+	func _hero(id: String) -> Dictionary:
+		return {"name": id.capitalize()}
 
 	func _array(key: String) -> Array:
 		return state.get(key, [])
@@ -41,6 +49,25 @@ class Page:
 	func _action(id: String, _label: String, available := true) -> void:
 		action = id
 		enabled = available
+
+
+func _check_practice() -> void:
+	var book := Page.new()
+	book.state = {"party": [{"hero_id": "alden"}, {"hero_id": "rook"}], "leader": 0, "professions": [{"name": "Blacksmithing", "learned": false}]}
+	var receipt := Journal.rewards([{"name": "Cistern", "practice_trade": "Blacksmithing", "student": "alden"}])
+	var lines := PackedStringArray()
+	Journal.describe(book, receipt, lines)
+	var link := "practice:alden:Blacksmithing"
+	assert("\n".join(lines).contains(link))
+	Journal.direct_crew(link, book)
+	assert(book.trade == "Blacksmithing")
+	book.trade = ""
+	book.state.leader = 1
+	lines.clear()
+	Journal.describe(book, receipt, lines)
+	assert(not "\n".join(lines).contains(link) and "\n".join(lines).contains("Alden"))
+	Journal.direct_crew(link, book)
+	assert(book.trade.is_empty())
 
 
 func _check_receipts() -> void:
@@ -433,6 +460,7 @@ func _initialize() -> void:
 	_check_optional_tasks()
 	_check_openings()
 	_check_receipts()
+	_check_practice()
 	_check_tracking()
 	_check_search_area()
 	_check_local_errands()

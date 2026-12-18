@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -61,11 +62,38 @@ func playVow(t *testing.T, f *fieldSession, d storyDef, branch int, recovering b
 		use(t, f, d.stepID(route.Repair.Site))
 	}
 	frame := f.frame(false)
+	paid := f.Recent[0]
+	if paid.Student != d.ID || paid.PracticeTrade != route.Trade || paid.Name != route.Title || frame.Story.PracticeTrade != route.Trade || !strings.Contains(paid.Loot, route.Trade+" practice +"+strconv.Itoa(f.Trades[route.Trade]-xp)) {
+		t.Fatal("incorrect practice receipt", paid)
+	}
 	if frame.Story.Promise != "" || frame.Story.PathReward != "" {
 		t.Fatal("completed promise still advertised")
 	}
 	if f.count(route.Gift) != before+want || f.Trades[route.Trade] < xp+want*2 || !strings.Contains(frame.Story.Description, route.Outcome) || frame.Story.Action != "use:"+d.stepID(restoration) {
 		t.Fatal("missing reward or story continuation", f.Progress.Message, frame.Story)
+	}
+}
+
+func TestPledgeBankedPractice(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	f.openSchool()
+	d := f.story("alden")
+	v := d.Chronicle.Vows[0]
+	f.Chapters[d.ID] = restoration
+	f.questItem("vow:"+d.ID, 1)
+	if f.hasProfession(v.Trade) || !strings.Contains(f.frame(false).Story.PathReward, "saved until learned") {
+		t.Fatal("expected saved practice for an unlearned primary")
+	}
+	before := f.tradeXP(v.Trade)
+	preview := f.practiceXP(v.Trade, 4)
+	playVow(t, f, d, 0, false)
+	if f.tradeXP(v.Trade) != before+preview || len(f.primaries(d.ID)) != 0 {
+		t.Fatal("practice did not match preview or enrolled automatically")
+	}
+	pulse(f, fieldCommand{Action: "trade:learn:" + v.Trade})
+	if !f.hasProfession(v.Trade) || f.tradeXP(v.Trade) != before+preview || len(f.primaries(d.ID)) != 1 {
+		t.Fatal("learning did not preserve practice")
 	}
 }
 

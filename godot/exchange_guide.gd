@@ -278,6 +278,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 				bag._alternate(bag.review_ids, "Confirm release")
 				return
 			bag.review_ids = ""
+		if not e.get("learned") and e.get("primary") and (e.get("level", 1) > 1 or e.get("xp", 0) > 0):
+			lines.append("[color=#8de0b2]Saved practice   ·   Lv %d   ·   %d/5 XP[/color]" % [e.level, e.xp])
 		if e.get("reason"):
 			lines.append(e.reason)
 		if e.get("editable"):

@@ -1582,6 +1582,8 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		if story.name != story.promise:
 			lines.append("[color=#91dbef]Upcoming path[/color]   " + story.promise)
 		lines.append("[color=#8de0b2]Path reward[/color]   " + story.path_reward)
+	if story.get("practice_trade"):
+		Journal.practice_link(self, story.practice_trade, story.id, lines)
 	lines.append("You keep your progress if you leave.")
 	FELLOW.describe(state, lines)
 	HOUSE.describe(state, lines)

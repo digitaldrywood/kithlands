@@ -343,6 +343,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 				details.append(row.loot)
 			lines.append("[color=#f3ce87]%s[/color]" % row.name)
 			lines.append("  ·  ".join(details))
+			if row.get("practice_trade"):
+				practice_link(book, row.practice_trade, row.student, lines)
 			var piece := _reward_piece(book, row.get("gear_id", ""))
 			if piece:
 				var location := "Company bag"
@@ -450,6 +452,19 @@ static func story_notes(notes: Array, lines: PackedStringArray, expanded: bool) 
 			lines.append("\n[color=#f3ce87]%s[/color]\n%s" % [note.title, note.text])
 
 
+static func practice_link(book, trade: String, student: String, lines: PackedStringArray) -> void:
+	var leader: Dictionary = book.state.party[int(book.state.leader)]
+	if leader.hero_id != student:
+		lines.append("Practice earned by " + str(book._hero(student).get("name", student)))
+		return
+	for profession in book._array("professions"):
+		if profession.name == trade:
+			var caption := "Review " + trade if not profession.learned else "Open " + trade
+			var status := "Rank %d" % profession.level if profession.learned else "Not learned"
+			lines.append("[url=practice:%s:%s][color=#91dbef]%s   ·   %s[/color][/url]" % [student, trade, caption, status])
+			return
+
+
 static func _reward_piece(book, id: String) -> Dictionary:
 	if id:
 		for piece in book._array("inventory"):
@@ -459,7 +474,13 @@ static func _reward_piece(book, id: String) -> Dictionary:
 
 
 static func direct_crew(meta: Variant, book) -> void:
-	if str(meta).begins_with("reward:") and book.page == "quests":
+	if str(meta).begins_with("practice:") and book.page == "quests":
+		var leader: Dictionary = book.state.party[int(book.state.leader)]
+		for profession in book._array("professions"):
+			if meta == "practice:%s:%s" % [leader.hero_id, profession.name]:
+				book.show_trade(profession.name)
+				return
+	elif str(meta).begins_with("reward:") and book.page == "quests":
 		var piece := _reward_piece(book, str(meta).trim_prefix("reward:"))
 		if piece:
 			book.show_page("equipment")

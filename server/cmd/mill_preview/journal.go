@@ -8,12 +8,14 @@ import (
 // Keep a short company history. The item name is the actual roll, even after
 // the player sells, equips or upgrades the original item.
 type questPayout struct {
-	GearID   string `json:"gear_id,omitempty"`
-	Training string `json:"training,omitempty"`
-	Name     string `json:"name"`
-	Loot     string `json:"loot,omitempty"`
-	XP       int    `json:"xp,omitempty"`
-	Gold     int    `json:"gold,omitempty"`
+	PracticeTrade string `json:"practice_trade,omitempty"`
+	Student       string `json:"student,omitempty"`
+	GearID        string `json:"gear_id,omitempty"`
+	Training      string `json:"training,omitempty"`
+	Name          string `json:"name"`
+	Loot          string `json:"loot,omitempty"`
+	XP            int    `json:"xp,omitempty"`
+	Gold          int    `json:"gold,omitempty"`
 }
 
 func (paid questPayout) summary() string {

@@ -75,6 +75,7 @@ type storyCard struct {
 	ContractBonus string      `json:"contract_bonus,omitempty"`
 	Promise       string      `json:"promise,omitempty"`
 	PathReward    string      `json:"path_reward,omitempty"`
+	PracticeTrade string      `json:"practice_trade,omitempty"`
 	Offer         bool        `json:"offer,omitempty"`
 	Level         int         `json:"level,omitempty"`
 	Instructor    string      `json:"instructor,omitempty"`

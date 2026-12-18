@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Pledge practice
+
+A fresh Alden founder named Rowan followed the cistern pledge through the evidence stops and returned to camp. The headless browser reopened that save. The [journal receipt](proofs/expedition-practice-8VMbrt/step3.webp) shows four Blacksmithing practice points for the pledge. Another three came from restoration. The [profession preview](proofs/expedition-practice-8VMbrt/step4.webp) showed level 2 with 2/5 XP and both slots open. Choosing Learn [kept the rank and enabled Mining](proofs/expedition-practice-8VMbrt/step5.webp) for one primary slot.
+
+The active journal links to the chosen trade. New pledge receipts only offer that link for the hero who earned the practice. Switching heroes leaves the recipient’s name in its place. TestPledgeBankedPractice, pledge recovery and consequence tests, chronicle choices, the headless Godot journal test and make balance-sim passed.
+
 ## December 18 · Finding awarded gear
 
 Open J → Done → Recent rewards. New equipment receipts carry the awarded item ID. The link shows its current location and opens that piece in Equipment. Earlier receipts and items no longer in the carried inventory keep their original text without a link. In the staged browser test a full company bag routed Bracken mail of the Minnow to [Alden’s bag](proofs/expedition-receipt-5zSV9x/step3.webp). Inspect opened [the exact chest piece](proofs/expedition-receipt-5zSV9x/step4.webp). Equipping it [raised armor from 7 to 17](proofs/expedition-receipt-5zSV9x/step5.webp) and the [receipt updated](proofs/expedition-receipt-5zSV9x/step6.webp).

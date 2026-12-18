@@ -104,6 +104,14 @@ func (v *vowRoute) setback(mark int) storyNote {
 	return storyNote{v.Options[i], v.Setbacks[i]}
 }
 
+func (f *fieldSession) vowPractice(trade string, xp int) string {
+	text := fmt.Sprintf("%s practice +%d", trade, xp)
+	if !f.hasProfession(trade) {
+		text += " (saved until learned)"
+	}
+	return text
+}
+
 func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	v := f.vow(d)
 	if v == nil {
@@ -111,6 +119,9 @@ func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 			c.Description += "\nOptional pledge · Return to " + speaker + " before finishing this task."
 		}
 		return
+	}
+	if f.Chapters[d.ID] >= fieldwork {
+		c.PracticeTrade = v.Trade
 	}
 	if f.Marks["kept:"+d.ID] > 0 {
 		if f.Chapters[d.ID] >= restoration {
@@ -123,7 +134,7 @@ func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	}
 	c.Promise = v.Title
 	gift := f.material(v.Gift).Name
-	c.PathReward = fmt.Sprintf("Up to %s ×2  ·  %s practice", gift, v.Trade)
+	c.PathReward = fmt.Sprintf("Up to %s ×2  ·  %s", gift, f.vowPractice(v.Trade, f.practiceXP(v.Trade, 4)))
 	target, ok := f.vowTarget(d)
 	if !ok {
 		return
@@ -139,7 +150,7 @@ func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
 	if f.Marks["repair:"+d.ID] > 0 {
 		c.Description = v.setback(f.Marks["repair:"+d.ID]).Text
 		c.Progress = "Second chance"
-		c.PathReward = fmt.Sprintf("%s ×1  ·  %s practice", gift, v.Trade)
+		c.PathReward = fmt.Sprintf("%s ×1  ·  %s", gift, f.vowPractice(v.Trade, f.practiceXP(v.Trade, 2)))
 	}
 }
 
@@ -175,7 +186,7 @@ func (f *fieldSession) vowCard(d storyDef) *councilCard {
 	if v == nil || f.Marks["evidence:"+d.ID] != len(v.Stops) || !f.near(f.place(d.stepID(councilVisit))) {
 		return nil
 	}
-	c := &councilCard{HeroID: d.ID, Name: d.Chronicle.Speaker, Question: v.Question, Replies: []answer{}, Reward: f.material(v.Gift).Name + " ×2"}
+	c := &councilCard{HeroID: d.ID, Name: d.Chronicle.Speaker, Question: v.Question, Replies: []answer{}, Reward: f.material(v.Gift).Name + " ×2 · " + f.vowPractice(v.Trade, f.practiceXP(v.Trade, 4))}
 	for _, s := range v.Stops {
 		c.Clue += s.Note + " "
 	}
@@ -220,5 +231,9 @@ func (f *fieldSession) keepVow(d storyDef, n int) {
 	f.questItem("kept:"+d.ID, n)
 	f.give(v.Gift, n)
 	xp := f.practice(v.Trade, 2*n)
-	f.Progress.Message = fmt.Sprintf("%s ×%d • %s +%d", f.material(v.Gift).Name, n, v.Trade, xp)
+	loot := fmt.Sprintf("%s ×%d • %s", f.material(v.Gift).Name, n, f.vowPractice(v.Trade, xp))
+	f.Progress.Message = loot
+	paid := f.receipt(v.Title, 0, 0, fmt.Sprintf("%s ×%d • %s practice +%d", f.material(v.Gift).Name, n, v.Trade, xp), "")
+	paid.PracticeTrade = v.Trade
+	paid.Student = d.ID
 }
