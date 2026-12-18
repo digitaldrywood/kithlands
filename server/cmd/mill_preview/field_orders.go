@@ -136,6 +136,10 @@ func (f *fieldSession) rankTarget(i int, focus *foeState, advance bool, allowed 
 		return focus
 	}
 	here := f.Members[i]
+	radius := 8.0
+	if advance && mode == "protect" && i == f.frontliner() {
+		radius = pursuitRange
+	}
 	var best *foeState
 	score := 1e9
 	for j := range f.Foes {
@@ -144,7 +148,7 @@ func (f *fieldSession) rankTarget(i int, focus *foeState, advance bool, allowed 
 			continue
 		}
 		d := here.dist(e.point)
-		if d > 8 || !f.mesh.clear(here, e.point) {
+		if d > radius || !f.mesh.clear(here, e.point) {
 			continue
 		}
 		if advance {
@@ -166,7 +170,7 @@ func (f *fieldSession) rankTarget(i int, focus *foeState, advance bool, allowed 
 				continue
 			}
 			if f.roleOrder(f.Company[victim].Role) == healer {
-				cost -= 8
+				cost -= radius
 			}
 		case "caster":
 			if e.Remaining <= 0 {

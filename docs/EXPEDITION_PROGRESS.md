@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Protecting the healer after a switch
+
+A tank on Protect Party can close on an active attacker across the formation within the existing pursuit limit. Basic attacks and spells retain their range checks. TestProtectAcrossFormation reproduced the missed interception at 9 m, then verified movement, threat recovery, redirecting to the next attacker and ignoring idle or distant groups. Protect, ProfileTarget, CombatPositionHandoff, FrontlineFallback, PursuitHandoff and Backline checks and make balance-sim passed. In matched headless Chrome saves with attacks delayed and enemies stunned to isolate movement, F3 handed control to Mira while keeping the Iron Steward selected. Alden went from [standing 8.83 m from the Ink moth](proofs/expedition-guard-ooIMt2/mOsRdS.webp) to [intercepting at 1.38 m](proofs/expedition-guard-ooIMt2/ooIMt2.webp). Native and touch checks remain open.
+
 ## December 18 · Strafing outside melee reach
 
 TestCombatPositionEdgeStrafe checks straight and angled motion by keyboard and click in three formations with Rook, Mira or both. Fourteen of eighteen straight cases broke spacing before the change. All eighteen now pass, including direct retreat and distant movement. CombatPosition, Backline, Formation, ResumeMarch and RangedExchange checks and make balance-sim passed. In headless Chrome, each run started from the same Iron Steward save with attacks delayed and enemies stunned to isolate formation movement. With Shift and alternating E, Q, E, minimum distances over 39 snapshots for Rook and Mira went from [1.44 and 3.22 m](proofs/expedition-strafe-mEL9O8/xg6iqP.webp) to [5.99 and 6.24 m](proofs/expedition-strafe-mEL9O8/mEL9O8.webp). Images show the second sidestep. The minima are from the full runs. Native and touch checks remain open.

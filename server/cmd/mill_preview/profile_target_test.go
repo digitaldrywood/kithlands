@@ -68,6 +68,61 @@ func TestProtectPartyHandoff(t *testing.T) {
 	}
 }
 
+func TestProtectAcrossFormation(t *testing.T) {
+	f, focus := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{point: focus.point, W: 40, D: 40}}, nil)
+	f.Foes = f.Foes[:3]
+	focus.Threat[tank] = 100
+	f.Members[tank] = focus.add(point{X: 1})
+	f.Members[healer] = focus.add(point{X: 6.5})
+	f.Members[striker] = focus.add(point{X: 5, Z: 2})
+	f.handoff(healer)
+	near, rear := &f.Foes[1], &f.Foes[2]
+	near.point, near.Chasing, near.HP = focus.add(point{X: 1, Z: .8}), true, 100
+	near.Threat[striker] = 45
+	rear.point, rear.Chasing, rear.HP = focus.add(point{X: 10}), true, 100
+	rear.Threat[healer] = 45
+	if f.priorityTarget(tank, focus) != near {
+		t.Fatal("out-of-range target displaced a legal attack")
+	}
+	if f.priorityInReach(tank, focus, true) != rear || f.tacticCard(tank).OrderTarget != rear.ID {
+		t.Fatal("tank ignored an attacker behind the healer")
+	}
+	rear.Chasing = false
+	if f.priorityInReach(tank, focus, true) != near {
+		t.Fatal("tank approached an idle group")
+	}
+	rear.Chasing = true
+	rear.X += 3
+	if f.priorityInReach(tank, focus, true) != near {
+		t.Fatal("tank ran past the pursuit limit")
+	}
+	rear.X -= 3
+	start := f.anchor()
+	for range 40 {
+		if rear.dist(f.Members[tank]) < f.attackReach(tank) {
+			break
+		}
+		f.move(.05)
+	}
+	if rear.dist(f.Members[tank]) >= f.attackReach(tank) || f.anchor() != start || f.Target != focus.ID {
+		t.Fatal("failed to intercept without changing the player's target", f.Members)
+	}
+	rear.HP, rear.MaxHP = 900, 900
+	for range 4 {
+		if f.threatTarget(rear, 0) == tank {
+			break
+		}
+		if f.basicTarget(tank, focus, f.profilePair(tank).Normal, true) != rear {
+			t.Fatal("tank did not commit to the healer's attacker")
+		}
+		f.hit(rear, tank, f.power(), "attack")
+	}
+	if f.threatTarget(rear, 0) != tank || f.priorityInReach(tank, focus, true) != near {
+		t.Fatal("failed to secure healer and move on to the other attacker", rear.Threat)
+	}
+}
+
 func TestProtectPartyMarker(t *testing.T) {
 	f, focus := profileParty(t)
 	focus.Threat[tank] = 80
