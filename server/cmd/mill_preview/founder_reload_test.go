@@ -68,7 +68,12 @@ func TestFounderFirstReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	pulse(f, fieldCommand{Action: "story:" + d.ID})
-	for i := 0; i < homecoming; i++ {
+	use(t, f, d.stepID(0))
+	if offer := f.openingCard(d); offer == nil || offer.Errand.Received == "" || offer.Errand.Work != "" || offer.Errand.Item != "" || offer.Errand.Gold != 0 || offer.Errand.XP != 0 {
+		t.Fatal("replay opening promised another reward", offer)
+	}
+	pulse(f, fieldCommand{Action: "reply:opening:" + d.ID})
+	for i := 1; i < homecoming; i++ {
 		playChapter(t, f, d, i)
 	}
 	xp, gold, receipts := f.Progress.XP, f.Gold, len(f.Recent)

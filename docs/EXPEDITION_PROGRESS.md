@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Recruitment at the opening offer
+
+Opening and homecoming use the same company lineup, role and reward checks. [Brin’s offer](proofs/expedition-promises-lQHjUp/reserve.webp) identifies the tank already in the party and explains where to swap. [Alden’s replay](proofs/expedition-promises-lQHjUp/replay.webp) identifies the prior payment. Inspected both in headless Chromium using disposable saves. TestFounderFirstReload, TestRecruitOpenRole, TestReserveHomecomingTraining, TestVeteranOriginReceipt and TestOriginsAsFirstUnlock passed. Native and tablet screens remain unchecked.
+
 ## December 18 · One puzzle hint at a time
 
 Rook, Vara, Brin and Fenn keep a requested clue in the journal until a station changes or a sequence resets. The [reloaded journal](proofs/expedition-promises-lQHjUp/hint.webp) shows Evre’s suggestion alongside all three vents. TestDetourRequestedHint checked each puzzle, including manual navigation and a wrong move. TestLinkedStationRecovery, TestDetourSequenceRecord and TestDetourMistakes passed. Inspected in headless Chromium only.

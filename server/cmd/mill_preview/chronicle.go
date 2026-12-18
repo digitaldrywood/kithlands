@@ -384,9 +384,9 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 	}
 }
 
-func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
+func (f *fieldSession) originDetails(d storyDef, status string) *errandDetails {
 	hero := f.hero(d.ID)
-	details := &errandDetails{Status: "ready", Level: 1}
+	details := &errandDetails{Status: status, Level: 1}
 	if !f.unlocked(d.ID) {
 		details.Work = hero.Name + " joins your active party as " + hero.Role + "."
 		if f.Home != nil {
@@ -404,13 +404,25 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	}
 	if f.Marks["heirloom:"+d.ID] == 0 {
 		if piece := f.classPiece(hero, d.Chronicle.Reward); piece.ID != "" {
-			quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
-			f.previewTurnIn(details, piece, d.ID, quality)
+			if status == "offer" {
+				piece = f.fittedFor(piece, hero)
+				details.Item, details.Icon, details.Quantity = piece.Name, piece.Icon, 1
+			} else {
+				quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
+				f.previewTurnIn(details, piece, d.ID, quality)
+			}
 		}
 	}
 	if details.Item == "" && details.XP == 0 && details.Gold == 0 {
 		details.Received = "Already collected on your first journey."
+	} else if status == "offer" && details.Work == "" {
+		details.Work = "Rewards come at the end of your story."
 	}
+	return details
+}
+
+func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
+	details := f.originDetails(d, "ready")
 	if bonus := f.guardianBonus(d, f.Marks["settled:"+d.ID]); bonus != "" {
 		contract := f.contract(d.ID).Name + " · 3 heroes\n" + bonus
 		details.Bonus = strings.TrimSpace(details.Bonus + "\n" + contract)

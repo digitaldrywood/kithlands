@@ -281,6 +281,9 @@ func TestRecruitOpenRole(t *testing.T) {
 			t.Fatal("expected a reserve matching the new recruit", f.Lineup)
 		}
 		pulse(f, fieldCommand{Action: "story:kest"})
+		if offer := f.originDetails(d, "offer"); !strings.Contains(offer.Work, "active party") {
+			t.Fatal("missing open role in offer", offer)
+		}
 		if leave {
 			pulse(f, fieldCommand{Action: "story:leave"})
 			if f.Progress.Size != 1 || f.Lineup[0] != "alden" {
@@ -332,7 +335,13 @@ func TestReserveHomecomingTraining(t *testing.T) {
 		t.Fatal("expected a full company and an untrained recruit")
 	}
 	pulse(f, fieldCommand{Action: "story:" + d.ID})
-	for i := 0; i < homecoming; i++ {
+	use(t, f, d.stepID(0))
+	offer := f.openingCard(d)
+	if offer == nil || !strings.Contains(offer.Errand.Work, "reserve") || !strings.Contains(offer.Errand.Work, f.hero(home[0]).Name) {
+		t.Fatal("missing reserve placement in offer", offer)
+	}
+	pulse(f, fieldCommand{Action: "reply:opening:" + d.ID})
+	for i := 1; i < homecoming; i++ {
 		playChapter(t, f, d, i)
 	}
 	use(t, f, d.stepID(homecoming))

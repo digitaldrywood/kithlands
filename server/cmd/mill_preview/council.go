@@ -40,17 +40,7 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 	if d.ID == "" || f.meeting.storySite != d.stepID(0) || f.Chapters[d.ID] != 0 || !f.near(f.place(d.stepID(0))) || f.inBattle() {
 		return nil
 	}
-	details := &errandDetails{Status: "offer", Level: 1, Work: "Rewards come at the end of your story."}
-	if f.earnsOriginReward(d.ID) {
-		details.XP = f.originRewardXP()
-		details.Training = f.questTrainingFor(details.XP, details.Level, originBaseXP)
-		details.Gold = 10
-	}
-	if f.Marks["heirloom:"+d.ID] == 0 {
-		h := f.hero(d.ID)
-		piece := f.fittedFor(f.classPiece(h, d.Chronicle.Reward), h)
-		details.Item, details.Icon, details.Quantity = piece.Name, piece.Icon, 1
-	}
+	details := f.originDetails(d, "offer")
 	request := d.Opening.Request
 	if f.done(detourID(d.ID)) {
 		request = d.Detour.OpeningRequest
