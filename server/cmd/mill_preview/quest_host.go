@@ -202,6 +202,36 @@ func (f *fieldSession) questHosts() map[string]string {
 	return hosts
 }
 
+func (f *fieldSession) preferTrackedSpeaker(v *fieldFrame) {
+	if len(v.Nearby) < 2 || v.Combat || v.HideObjective || v.Guidance == "" || f.investigationAt(v.Nearby[0].ID) != nil {
+		return
+	}
+	var speaker string
+	if v.Guidance == "@story" {
+		speaker = strings.TrimPrefix(v.Story.Action, "use:")
+	} else {
+		for _, q := range v.Quests {
+			if q.ID == v.Guidance && !q.Done && (q.Ready || q.ID == v.Pinned) {
+				speaker = q.speaker
+				if speaker == "" {
+					speaker = strings.TrimPrefix(q.Action, "use:")
+				}
+				break
+			}
+		}
+	}
+	if speaker == "" || v.QuestHosts[speaker] == "" {
+		return
+	}
+	for i, option := range v.Nearby {
+		if option.ID == speaker {
+			copy(v.Nearby[1:i+1], v.Nearby[:i])
+			v.Nearby[0] = option
+			return
+		}
+	}
+}
+
 func (f *fieldSession) openQuestTopic(id string) bool {
 	for _, q := range f.openBook() {
 		if q.ID != id || !f.done(q.After) {

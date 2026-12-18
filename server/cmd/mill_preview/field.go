@@ -895,6 +895,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)
 	frame.Guidance = frame.guidance()
+	f.preferTrackedSpeaker(&frame)
 	return frame
 }
 

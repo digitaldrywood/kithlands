@@ -77,6 +77,7 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	speaker        string
 	Helper         *tradeHelper `json:"trade_helper,omitempty"`
 	Away           bool         `json:"away,omitempty"`
 	PatrolProgress string       `json:"patrol_progress,omitempty"`
@@ -336,7 +337,11 @@ func (f *fieldSession) place(id string) fieldSite {
 	return fieldSite{}
 }
 func (f *fieldSession) near(s fieldSite) bool {
-	return f.anchor().dist(s.point) <= 1.9 && f.mesh.clear(f.anchor(), s.point)
+	reach := 1.9
+	if s.Kind == "npc" || s.storyHost() {
+		reach = 3.5
+	}
+	return f.anchor().dist(s.point) <= reach && f.mesh.clear(f.anchor(), s.point)
 }
 func (f *fieldSession) questItem(id string, amount int) {
 	if f.Marks == nil {
@@ -1134,6 +1139,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			if f.near(npc) {
 				if frame.Dialogue == "" || row.Ready {
 					frame.Dialogue = q.Description
+				}
+				if offer || row.Ready {
+					row.speaker = npc.ID
 				}
 				if offer {
 					row.Action = "quest:accept:" + q.ID

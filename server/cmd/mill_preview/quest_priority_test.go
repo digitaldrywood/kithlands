@@ -115,6 +115,63 @@ func TestInvestigationAdvice(t *testing.T) {
 	t.Fatal("missing Rook pledge")
 }
 
+func TestTrackedSpeakerByForge(t *testing.T) {
+	f := fresh(t)
+	at := point{-25.645, -3.775}
+	f.warp(at)
+	f.Pinned = "letter"
+	check := func(want string) {
+		t.Helper()
+		v := f.frame(false)
+		if len(v.Nearby) < 2 || v.Nearby[0].ID != want || !slices.ContainsFunc(v.Nearby, func(o fieldOption) bool {
+			return o.ID == "smith"
+		}) {
+			t.Fatalf("expected %s first with forge still available, got %v", want, v.Nearby)
+		}
+	}
+	check("warden")
+	f.HideObjective = true
+	check("smith")
+	f.HideObjective = false
+	offer := pulse(f, fieldCommand{Action: "use:warden"})
+	if offer.Council == nil || offer.Council.Selected != "letter" || f.anchor() != at || len(f.path) != 0 || f.Marks["accepted:letter"] != 0 {
+		t.Fatal("talking must only open the offer", offer.Council)
+	}
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("could not accept at conversation distance")
+	}
+	check("smith")
+	f.questKill(f.foe("bank"))
+	f.questKill(f.foe("barley"))
+	check("warden")
+	ready := pulse(f, fieldCommand{Action: "use:warden"})
+	if ready.Council == nil || ready.Council.Errand.Status != "ready" || f.done("letter") || f.anchor() != at {
+		t.Fatal("talking must only open the reward preview")
+	}
+	f.warp(f.place("warden").add(point{0, 3.6}))
+	if !f.remoteQuestAction("use:warden") || f.questAction("quest:letter") {
+		t.Fatal("remote conversation")
+	}
+}
+
+func TestConversationReach(t *testing.T) {
+	f := fresh(t)
+	at := f.anchor()
+	for _, id := range []string{"warden", "smith", "mint", "origin_alden_0", "detour_alden_0", "origin_brin_0"} {
+		site := f.place(id)
+		site.point = at.add(point{3.5, 0})
+		f.mesh = makeMesh([]fieldRect{{point: at, W: 12, D: 12}}, nil)
+		talk := id == "warden" || id == "origin_alden_0" || id == "detour_alden_0"
+		if site.ID == "" || f.near(site) != talk {
+			t.Fatalf("incorrect range for %s", id)
+		}
+		f.mesh = makeMesh([]fieldRect{{point: at, W: 12, D: 12}}, []fieldRect{{point: at.add(point{2, 0}), W: .5, D: 5}})
+		if f.near(site) {
+			t.Fatalf("could interact through wall at %s", id)
+		}
+	}
+}
+
 func TestCampaignOfferPriority(t *testing.T) {
 	for _, tc := range []struct {
 		level     int

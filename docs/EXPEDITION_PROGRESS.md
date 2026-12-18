@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Talking beside Emberforge
+
+Ordinary quest NPCs and the people in origin stories and local errands can talk across 3.5 meters of clear ground. Objects still require 1.9 meters. When there are several prompts, the tracked speaker gets the F key for a pinned offer or a guided turn-in. The other choices stay clickable. Hiding the tracker restores distance order, and a nearby investigation keeps priority.
+
+A previous playthrough stopped beside Emberforge at (−25.645, −3.775), where Elin refused to talk from about 2.48 meters away. In headless Chrome I restored a test save at that position. [Both controls appeared](proofs/expedition-conversation-urzXwKZX/elin1.webp). [Clicking Elin](proofs/expedition-conversation-urzXwKZX/elin2.webp) and [pressing F](proofs/expedition-conversation-urzXwKZX/elin4.webp) each opened the same reward preview. Selecting [Forge at Emberforge](proofs/expedition-conversation-urzXwKZX/elin5.webp) opened crafting. The browser sent only `use:warden`, `use:warden` and `use:smith`.
+
+Passed `cd server && go test -p 1 ./cmd/mill_preview -run '^Test(TrackedSpeakerByForge|ConversationReach|MountConversation|MountVillageRoutes|CrossingSequence|QuestTopic|LegacyQuestActionsOpenDialogue|DetourHostApproach|StarterInspection|TownProjectBearing)$' -count=1` and `go test -p 1 ./cmd/mill_preview -run '^Test(RangedQuestApproach|DetourHostMovement|DetourHostConversation|LocalDetourAction|MountHuntHosts|ValeApproaches|GatherReviewOnApproach|ApproachPractice|StoryHostSpacing|OriginHomecomingRequiresLocalConfirmation|WildHostConversationStaysPut)$' -count=1`. The regression cases cover clear and blocked sight lines, the outer limit, untracked crafting, explicit acceptance and no automatic movement or payment.
+
 ## December 18 · The bell rim
 
 Elin can now fit the missing brass against the piece she found in the sluice. The first eligible Moss Jelly carries a single optional fragment. Leave it behind and the sound under the bridge still leads to the night crew. Bring it back and Elin tests whether the rim itself is calling the bats. Linn also recognizes the names on the foreman’s lamp when offering A chord of brass. The journal and quest giver identify the search ground nearest an unclaimed piece of evidence.
