@@ -60,15 +60,23 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 	front := f.frontliner()
 	const spacing = foeMeleeReach + .55
 	var threats []point
-	var inspected *foeState
+	type patrolZone struct {
+		point
+		radius float64
+	}
+	var idle []patrolZone
 	for j := range f.Foes {
 		other := &f.Foes[j]
 		if other.HP <= 0 || other.Returning || other.ID == e.ID {
 			continue
 		}
 		if !other.Chasing {
-			if other.ID == f.Target && other.ID != f.engaging && other.Aggro > 0 && f.mesh.clear(lead, other.point) {
-				inspected = other
+			if other.ID == f.engaging || other.dist(lead) > formationTether+max(other.Aggro, patrolAssistRange, f.reprise.GuardReach)+.15 {
+				continue
+			}
+			radius := f.detectionRange(other.ID, f.world.Patrols[j].Group, other.Aggro)
+			if radius > 0 && other.dist(lead) <= formationTether+radius+.15 && !f.wardedPatrol(other) {
+				idle = append(idle, patrolZone{other.point, radius + .15})
 			}
 			continue
 		}
@@ -107,11 +115,14 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 				return false
 			}
 		}
-		if inspected != nil && inspected.dist(p) <= inspected.Aggro+.15 && f.mesh.clear(inspected.point, p) {
-			if !haveExposed {
-				exposed, haveExposed = p, true
+		for _, zone := range idle {
+			inside := zone.dist(p) <= zone.radius && f.mesh.clear(zone.point, p)
+			if inside || guideClearance(at, p, zone.point) < min(zone.radius, zone.dist(at)) && f.mesh.clear(at, zone.point) {
+				if !haveExposed {
+					exposed, haveExposed = p, true
+				}
+				return false
 			}
-			return false
 		}
 		if patient >= 0 && !f.mesh.clear(p, f.Members[patient]) {
 			if !haveCovered {

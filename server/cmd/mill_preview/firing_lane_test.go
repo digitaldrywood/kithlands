@@ -3,13 +3,22 @@ package main
 import "testing"
 
 func TestFiringLaneNearIdlePack(t *testing.T) {
+	for _, target := range []string{"mill_bat", "wood_wolf"} {
+		t.Run(target, func(t *testing.T) {
+			checkIdlePack(t, target)
+		})
+	}
+}
+
+func checkIdlePack(t *testing.T, target string) {
+	t.Helper()
 	f := marchingTrio(t)
 	f.warp(point{X: 5})
 	bat, wolf := f.foe("mill_bat"), f.foe("wood_wolf")
 	bat.Chasing = true
 	bat.Timer = 240
 	wolf.point, wolf.Pause = point{X: 11.4}, 240
-	f.selectTarget(wolf.ID)
+	f.selectTarget(target)
 	for range 60 {
 		f.move(.05)
 		for _, i := range []int{striker, healer} {

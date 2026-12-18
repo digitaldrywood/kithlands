@@ -577,6 +577,18 @@ func (f *fieldSession) patrolReach(id string, base float64) float64 {
 	return base
 }
 
+func (f *fieldSession) detectionRange(id, group string, base float64) float64 {
+	reach := f.patrolReach(id, base)
+	if group != "" && reach < patrolAssistRange {
+		for j := range f.Foes {
+			if f.Foes[j].Chasing && f.world.Patrols[j].Group == group {
+				return patrolAssistRange
+			}
+		}
+	}
+	return reach
+}
+
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
 	if strings.HasPrefix(e.ID, "origin_") && f.chapterEncounter(e) {
@@ -611,19 +623,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	if !e.Chasing {
-		spec.Aggro = f.patrolReach(e.ID, spec.Aggro)
+		spec.Aggro = f.detectionRange(e.ID, p.Group, spec.Aggro)
 		// Ranged leaders can open on the selected foe from outside its
 		// normal detection radius. Other patrols keep their usual behavior.
 		if e.ID == f.Target && e.dist(f.anchor()) < f.attackReach(f.Leader) {
 			spec.Aggro = max(spec.Aggro, f.attackReach(f.Leader))
-		}
-		if p.Group != "" {
-			for j, ally := range f.Foes {
-				if ally.Chasing && f.world.Patrols[j].Group == p.Group {
-					spec.Aggro = max(patrolAssistRange, spec.Aggro)
-					break
-				}
-			}
 		}
 		if e.dist(f.anchor()) > spec.Aggro || !f.mesh.clear(e.point, f.anchor()) {
 			f.patrol(i, dt)
