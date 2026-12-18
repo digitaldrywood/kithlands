@@ -8,6 +8,7 @@ import (
 )
 
 type errandDetails struct {
+	NextStory    string        `json:"next_story,omitempty"`
 	OptionalLoot *optionalLoot `json:"optional_loot,omitempty"`
 	rewardArt
 	Training    string         `json:"training,omitempty"`
@@ -564,8 +565,12 @@ func (f *fieldSession) localStopRecord(d storyDef, t trailState, description str
 	return strings.Join(append([]string{description}, outcomes...), "\n")
 }
 
+func (f *fieldSession) leadsToOpening(d storyDef) bool {
+	return f.soloID() == d.ID && f.Visiting == "" && f.Chapters[d.ID] == 0 && !f.completedOrigin(d.ID)
+}
+
 func (f *fieldSession) detourClosing(d storyDef) string {
-	if f.soloID() == d.ID && f.Visiting == "" && f.Chapters[d.ID] == 0 && !f.completedOrigin(d.ID) {
+	if f.leadsToOpening(d) {
 		return d.Detour.Finish + "\n" + d.Detour.OpeningLead
 	}
 	return d.Detour.Finish
@@ -846,6 +851,9 @@ func (f *fieldSession) detourCard() *councilCard {
 			}
 		}
 		c.Clue = f.detourClosing(d)
+		if f.leadsToOpening(d) {
+			c.Errand.NextStory = d.Name + "\n" + d.Steps[0][1]
+		}
 		c.Question = ""
 		c.Response = "Quest complete • Reward collected"
 	case "offer":

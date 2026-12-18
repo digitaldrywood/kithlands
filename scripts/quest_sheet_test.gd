@@ -295,7 +295,16 @@ func _topics(council, orders: Array) -> void:
 	council.refresh({"council": card.duplicate(true)})
 	assert(not sheet.item.visible and not sheet.rows[0].visible and not sheet.next.visible)
 	assert(not sheet.accept.visible)
-	council.handle_escape()
+	card.errand.next_story = "The stopped wheel\nSpeak to the miller"
+	council.refresh({"council": card.duplicate(true)})
+	council._process(1.)
+	assert(sheet.accept.visible and sheet.accept.text == "Track story")
+	assert(sheet.accept.position.y == sheet.back.position.y)
+	assert(Rect2(Vector2.ZERO, sheet.size).encloses(sheet.accept.get_rect()))
+	assert(sheet.checks.is_empty())
+	assert(sheet.writing.get_children().any(func(label): return label.text == card.errand.next_story))
+	sheet.accept.pressed.emit()
+	assert(orders.back() == "pin:auto" and not council.visible)
 
 
 func _proof(tag: String) -> void:

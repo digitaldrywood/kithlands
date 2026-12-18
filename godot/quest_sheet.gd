@@ -352,19 +352,24 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))
-	if not branching:
-		y = _section("Objectives", y)
-	if not branching and data.get("goal", 0) > 0:
-		_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 122, 96)
-	if not branching and card.question:
-		y = _write(card.question, y, 17) + 6
-	for i in data.get("steps", []).size():
-		var done: bool = (int(data.lit) & (1 << i)) != 0
-		checks.append(Vector2(y + 12, float(done)))
-		y = _write(data.steps[i], y, 17, Color("31553d") if done else INK, MARGIN + 30, BODY - 30) + 4
-	for detail in ["work", "cargo"]:
-		if data.get(detail):
-			y = _write(data[detail], y + 4, 17, RUST) + 4
+	var story: String = data.get("next_story", "")
+	if story:
+		y = _section("Next story", y)
+		y = _write(story, y, 18, INK) + 6
+	else:
+		if not branching:
+			y = _section("Objectives", y)
+		if not branching and data.get("goal", 0) > 0:
+			_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 122, 96)
+		if not branching and card.question:
+			y = _write(card.question, y, 17) + 6
+		for i in data.get("steps", []).size():
+			var done: bool = (int(data.lit) & (1 << i)) != 0
+			checks.append(Vector2(y + 12, float(done)))
+			y = _write(data.steps[i], y, 17, Color("31553d") if done else INK, MARGIN + 30, BODY - 30) + 4
+		for detail in ["work", "cargo"]:
+			if data.get(detail):
+				y = _write(data[detail], y + 4, 17, RUST) + 4
 	y = _section("Rewards collected" if data.status == "done" else "Rewards", y + 8)
 	prize_y = y
 	if data.get("choices"):
@@ -411,13 +416,17 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	y += 12 if branching else 26
 	accept.visible = not branching and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
 	follow_up = ""
-	if accept.visible:
+	if story:
+		accept.visible = true
+		accept.text = "Track story"
+	elif accept.visible:
 		accept.text = "Select a reward" if picking else card.replies[0].label
 		if data.status == "done" and card.replies.size() == 1 and card.replies[0].id.begins_with("track:"):
 			var target: String = card.replies[0].id.trim_prefix("track:")
 			if topics.any(func(t): return t.id == target and t.status == "offer"):
 				follow_up = target
 				accept.text = "Ask about it"
+	if accept.visible:
 		accept.position = Vector2(22, y)
 		accept.size = Vector2(246, 50)
 	clue = data.get("optional_loot", {})

@@ -1031,6 +1031,13 @@ func TestDetourHostConversation(t *testing.T) {
 				f.detourFrame(d, &frame)
 				description := frame.Quests[0].Description
 				lead := d.Detour.OpeningLead
+				next := ""
+				if strings.Contains(want, lead) {
+					next = d.Name + "\n" + d.Steps[0][1]
+				}
+				if got := f.conversation().Errand.NextStory; got != next {
+					t.Fatalf("next story %q, want %q", got, next)
+				}
 				if f.conversation().Clue != want || !strings.Contains(description, want) || strings.Contains(description, lead) != strings.Contains(want, lead) || frame.Detour.Destination != "" {
 					t.Fatal("wrong story lead on completed errand", frame.Quests[0])
 				}
@@ -1074,6 +1081,12 @@ func TestDetourHostConversation(t *testing.T) {
 				}
 			}
 			first := d.stepID(0)
+			loaded.HideObjective = true
+			at = loaded.anchor()
+			view := pulse(loaded, fieldCommand{Action: "pin:auto"})
+			if view.HideObjective || view.Pinned != "" || !view.Story.Offer || view.Story.Action != "use:"+first || loaded.anchor() != at || len(loaded.path) > 0 || loaded.pending != "" {
+				t.Fatal("tracking the next story should reveal the offer without moving or accepting it", view.Story)
+			}
 			loaded.warp(loaded.place(first).point)
 			for _, accept := range []bool{false, true} {
 				if story := loaded.frame(false).Story; !story.Offer || story.Description != d.Detour.OpeningIntro {

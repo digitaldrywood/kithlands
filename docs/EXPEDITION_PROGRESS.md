@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · From the quay to the wheel
+
+A completed starter errand now names the next story and first objective while the offer is still available. Track story restores the tracker without moving or accepting the quest. In headless Chromium at 1087 × 843 with tracking hidden, Alden [chose gloves](proofs/expedition-opening-kG37Nl/step1.webp), [read Kit’s lead](proofs/expedition-opening-kG37Nl/step2.webp) and clicked Track story to [locate Elin 46 m northwest](proofs/expedition-opening-kG37Nl/step3.webp). The party stayed on the quay and the payout was unchanged. Inspected all three views. DetourHostConversation covered all starter stories. DetourPin, DetourFounders, DetourCampaign, Journal and headless Godot quest sheet and journal tests passed. Native and physical tablet views remain unchecked.
+
 ## December 18 · Read a patrol
 
 Tab shows how far the target can spot you. A gold plus beside each visible patrol partner indicates who may join from your current position. Moving or breaking line of sight can change the result. In headless Chromium at 1087 × 843, Rook switched from the [Mill Bat](proofs/expedition-assist-8JHCyX/step1.webp) to the [Copper Thief](proofs/expedition-assist-8JHCyX/step2.webp) without starting combat. Inspected both views after moving the marker clear of the target panel. TabScouting, Focus and ReedWatch Go tests and headless Godot field notice and journal checks passed. Native and tablet views remain unchecked.
