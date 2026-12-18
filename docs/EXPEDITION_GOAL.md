@@ -207,6 +207,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Let companions return fire against ranged attackers](EXPEDITION_PROGRESS.md#december-17--return-fire-at-slate-pass) while respecting the player’s threat settings and manual pursuit.
 - [x] [Recover optional evidence from Copper Thieves](EXPEDITION_PROGRESS.md#december-17--evidence-on-the-ore-road) for additional pay and a different hand-in.
 - [x] [Connect Vale side quests to unfinished stories](EXPEDITION_PROGRESS.md#december-17--the-cut-cable) with optional conversations and map pins that respect prerequisites.
+- [x] [Use the same trained companion for a resource click and the nearby interaction prompt](EXPEDITION_PROGRESS.md#december-18--gathering-with-a-companion)
 - [x] [Offer a trained companion for quest supplies and commissions](EXPEDITION_PROGRESS.md#december-17--a-sharper-edge) and keep gathering and forging under player control.
 - [x] [Keep adventure cards and field guidance consistent](EXPEDITION_PROGRESS.md#december-17--the-next-quest-after-a-reload) through automatic recommendations, explicit pins and reopening a save.
 - [x] [Review the party before changing class](EXPEDITION_PROGRESS.md#december-17--class-changes-at-camp) when someone would join or move to reserve. Show the next leader and any open roles.

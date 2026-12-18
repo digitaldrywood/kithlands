@@ -408,10 +408,10 @@ func use_slot(i: int, check_lock := false) -> void:
 
 func interact_first() -> void:
 	if options:
-		_interact_option(options[0])
+		interact_option(options[0])
 
 
-func _interact_option(option: Dictionary) -> void:
+func interact_option(option: Dictionary) -> void:
 	var id: String = option.id
 	if option.get("trade_helper"):
 		trade_lead.emit(option.trade_helper.hero)
@@ -432,7 +432,7 @@ func _interact(i: int) -> void:
 	var pressed_id: String = nearby[i].get_meta("pressed_id", "")
 	for option in options:
 		if option.id == pressed_id:
-			_interact_option(option)
+			interact_option(option)
 			break
 
 

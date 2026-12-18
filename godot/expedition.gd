@@ -762,7 +762,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 	if site:
 		for option in hud.options:
 			if option.id == site and option.get("missing_trade"):
-				bag.show_trade(option.missing_trade)
+				hud.interact_option(option)
 				return
 		order("use:" + site)
 		return

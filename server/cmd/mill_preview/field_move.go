@@ -380,6 +380,10 @@ func (f *fieldSession) interact() {
 		// handoff cannot spend the previous leader's gathering license.
 		if trade := f.missingGatherTrade(site.ID); trade != "" {
 			f.gathering = ""
+			if helper := f.tradeHelper(trade, nil); helper != nil {
+				f.Progress.Message = "Switch to " + helper.Name + " for " + trade + " • " + site.Name
+				return
+			}
 			f.events = append(f.events, fieldEvent{Kind: "review_trade", Target: site.ID, Label: trade})
 			f.Progress.Message = "Learn " + trade + " in Crafting › Trades to gather here."
 			return

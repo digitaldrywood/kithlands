@@ -132,6 +132,33 @@ func TestGatherReviewOnApproach(t *testing.T) {
 	}
 }
 
+func TestGatherApproachWithSpecialist(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.openSchool()
+	f.Foes = nil
+	f.Gold = 100
+	f.Leader = 1
+	f.schoolAction("learn:Alchemy")
+	f.Leader = 0
+	node := f.place("mint")
+	v := pulse(f, fieldCommand{Action: "use:mint"})
+	for i := 0; i < 60 && !f.near(node); i++ {
+		v = pulse(f, fieldCommand{})
+	}
+	if !f.near(node) || f.Leader != 0 || f.count("mint") != 0 || f.gathering != "" || !strings.Contains(v.Message, "Switch to Rook") || !strings.Contains(v.Message, "Herbalism") {
+		t.Fatal("missing specialist prompt", v.Message, v.Nearby)
+	}
+	for _, e := range v.Events {
+		if e.Kind == "review_trade" {
+			t.Fatal("enrollment interrupted handoff")
+		}
+	}
+	if !slices.ContainsFunc(v.Nearby, func(o fieldOption) bool { return o.ID == node.ID && o.Helper != nil && o.Helper.Hero == "rook" }) {
+		t.Fatal("no handoff", v.Nearby)
+	}
+}
+
 func TestQuestTradeHandoff(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

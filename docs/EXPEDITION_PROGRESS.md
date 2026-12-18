@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Gathering with a companion
+
+When a living companion has the skill, approaching an unfamiliar resource names them instead of opening enrollment. In headless Chromium, F on the [River mint prompt](proofs/expedition-mint-DEcvjY/SXNNin-1.webp) and a separate click on the plant both [switched to Rook](proofs/expedition-mint-DEcvjY/DEcvjY-2.webp). A second plant click [gathered one River mint](proofs/expedition-mint-DEcvjY/DEcvjY-3.webp). The camera follows the new leader and F follows the nearest interaction. TestGatherApproachWithSpecialist, TestGatherReviewOnApproach, TestQuestTradeHandoff and headless field_trade_test passed. Native and tablet input still need checking.
+
 ## December 18 · From camp to Lockhand Bren
 
 The [journal](proofs/expedition-travel-PfqdSa/step3.webp) previously pinned Bren while the arrival panel sent the party to the bakery. The [arrival panel](proofs/expedition-travel-PfqdSa/step4.webp) now confirms the route and payout. [Field directions](proofs/expedition-travel-PfqdSa/step5.webp) stay on the guide when passing project sites. In a repeat run from camp in headless Chromium, walked to [Bren](proofs/expedition-travel-PfqdSa/93fuFe-6.webp), pressed F and [claimed the reward](proofs/expedition-travel-PfqdSa/93fuFe-7.webp). TestVisitGuideClaim reproduced both conflicts before the fix and passed for both paths in every region afterward. TestTownProjectBearing, TestTownProjects, TestUnfinishedErrandReturn and TestFellowshipJournalReturn passed. Native and tablet arrival panels still need inspection.
