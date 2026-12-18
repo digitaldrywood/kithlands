@@ -14,6 +14,21 @@ func notify(value: String) -> void:
 
 
 func _initialize() -> void:
+	var hud := {
+		"foe": {"remaining": 1.4, "exposed": "Mira (Healer)", "exposed_slots": 4},
+		"info": {"leader": 0, "party": [{"name":"Mira"}, {"name":"Rook"}, {"name":"Mira"}]},
+		"skills": [], "touch": false, "age": 0., "action_keys": "5"
+	}
+	assert(FOCUS.impact_prompt(hud) == "Mira (Healer)  •  F3 to take control")
+	hud.touch = true
+	assert(FOCUS.impact_prompt(hud).contains("Tap portrait 3"))
+	hud.skills = [{"counter": true, "name": "Daze", "id": "interrupt"}]
+	assert(FOCUS.impact_prompt(hud) == "Protect Mira (Healer)  •  Tap Daze")
+	hud.touch = false
+	hud.info.leader = 2
+	assert(FOCUS.impact_prompt(hud).contains("[5] Daze  or move clear"))
+	hud.age = 1.4
+	assert(FOCUS.impact_prompt(hud).is_empty())
 	var aim := {"reach": 7., "shot_reach": 5.75}
 	assert(FOCUS.preview({"detection": 4.5}, 1) == "Melee  ·  Aggro 4.5 m  ·  +1 may join")
 	assert(FOCUS.preview({"detection": 6, "shot_reach": 7}, 0) == "Ranged 7 m  ·  Aggro 6 m")

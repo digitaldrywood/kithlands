@@ -1,6 +1,12 @@
-# Play the December 17 expedition
+# Play the December 18 expedition
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
+
+## Reading a boss warning
+
+Select the caster. The line under the cast bar names the heroes still in danger. Use the suggested key or tap the matching ability on the action bar. If you see a portrait number or F1, F2 or F3, take control of that companion and move them out of the circle. The fight continues while you switch.
+
+During Wildfire, [Oren the tank and Vara](proofs/expedition-party-4eLYwp/5.webp) need to separate or interrupt. If both get hit, watch the second circle. Here it targets [Oren the healer](proofs/expedition-party-4eLYwp/6.webp). The tank can stop it with Daze. Both characters can keep the name Oren.
 
 ## December 17 · Dodging Acid surge
 

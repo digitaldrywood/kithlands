@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Two heroes with one name
+
+A founder can take a companion’s name. The server now sends exposed party slots for the selected cast and adds roles to matching names. Movement advice and handoffs use the slot even after a control change. No save data changed. In headless Chrome a party with two heroes named Oren changed control from tank to healer, striker and back. [Wildfire](proofs/expedition-party-4eLYwp/5.webp) marked the tank and Vara. [Aftershock](proofs/expedition-party-4eLYwp/6.webp) marked only the healer. The party defeated Vesper. TestExposedNamesakes checks both directions and field_notice_test.gd checks keyboard and touch hints with and without a ready counter.
+
 ## December 18 · Who needs protection
 
 The server checks each living hero against the selected attack’s radius, obstacles and guard duration. The prompt uses the action bar’s current binding and available counter. If only a companion is threatened, it suggests protection or how to switch to them. Leaving the circle or guarding through the hit removes the action prompt. Ground markers and individual timers still cover other enemies.

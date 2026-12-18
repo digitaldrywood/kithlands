@@ -293,23 +293,25 @@ static func impact_prompt(hud) -> String:
 	var exposed: String = hud.foe.get("exposed", "")
 	if exposed.is_empty() or hud.foe.get("remaining", 0.) <= hud.age:
 		return ""
-	var names := exposed.split(", ")
-	var leader: String = hud.info.party[int(hud.info.leader)].name
+	var slots := int(hud.foe.get("exposed_slots", 0))
+	if slots == 0:
+		return ""
+	var threatened := (slots & (1 << int(hud.info.leader))) != 0
 	var response := "Leave the circle"
-	if leader not in names:
+	if not threatened:
 		for i in hud.info.party.size():
-			if hud.info.party[i].name == names[0]:
-				var switch_key := "Tap portrait" if hud.touch else "F%d" % (i + 1)
-				response = "%s to move %s clear" % [switch_key, names[0]]
+			if slots & (1 << i):
+				var switch_key := "Tap portrait %d" % (i + 1) if hud.touch else "F%d" % (i + 1)
+				response = "%s to take control" % switch_key
 				break
 	for i in hud.skills.size():
 		var skill: Dictionary = hud.skills[i]
 		if not skill.get("counter", false):
 			continue
-		if skill.id == "guard" and not skill.get("aoe", false) and exposed.contains(", "):
+		if skill.id == "guard" and not skill.get("aoe", false) and (slots & (slots - 1)) != 0:
 			break
 		var key := "Tap" if hud.touch else "[%s]" % hud.action_keys[i]
-		if leader not in names:
+		if not threatened:
 			return "Protect %s  •  %s %s" % [exposed, key, skill.name]
 		response = "%s %s  or move clear" % [key, skill.name]
 		break

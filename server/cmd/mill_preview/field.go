@@ -830,7 +830,15 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			var names []string
 			for j := range f.Progress.Size {
 				if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) && !(f.guarded(j) && f.shieldCoversImpact(&e)) {
-					names = append(names, f.Company[j].Name)
+					e.ExposedSlots |= 1 << j
+					label := f.Company[j].Name
+					for other := range f.Progress.Size {
+						if other != j && strings.EqualFold(f.Company[other].Name, label) {
+							label += " (" + f.Company[j].Role + ")"
+							break
+						}
+					}
+					names = append(names, label)
 				}
 			}
 			e.Exposed = strings.Join(names, ", ")

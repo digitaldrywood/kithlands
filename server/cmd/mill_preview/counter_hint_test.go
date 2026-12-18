@@ -25,6 +25,24 @@ func TestExposedParty(t *testing.T) {
 	check("")
 }
 
+func TestExposedNamesakes(t *testing.T) {
+	f, e := profileParty(t)
+	f.Company[tank].Name = f.Company[healer].Name
+	f.Members[healer] = e.point
+	f.Members[0].X, f.Members[1].X = e.X+5, e.X+5
+	f.markCast(e, "Sweep", 1.5, 3, e.point)
+	assertThreat := func(slot int) {
+		t.Helper()
+		foe := f.frame(false).Enemies[0]
+		if foe.ExposedSlots != 1<<slot || foe.Exposed != f.Company[slot].Name+" ("+f.Company[slot].Role+")" {
+			t.Fatalf("exposure %b %q, want slot %d", foe.ExposedSlots, foe.Exposed, slot)
+		}
+	}
+	assertThreat(healer)
+	f.Members[tank], f.Members[healer] = f.Members[healer], f.Members[tank]
+	assertThreat(tank)
+}
+
 func TestCounterHint(t *testing.T) {
 	f, e := profileParty(t)
 	check := func(want string) {
