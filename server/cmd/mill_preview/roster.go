@@ -24,7 +24,14 @@ type swapPreview struct {
 	Orders  string `json:"orders"`
 }
 
+type bondOffer struct {
+	Name    string `json:"name"`
+	Level   int    `json:"level"`
+	Speaker string `json:"speaker"`
+}
+
 type fieldHero struct {
+	BondOffer     *bondOffer             `json:"bond_offer,omitempty"`
 	ReserveStatus string                 `json:"reserve_status,omitempty"`
 	JoinPreview   *classLineup           `json:"join_preview,omitempty"`
 	OpenClass     string                 `json:"open_class,omitempty"`
@@ -555,6 +562,12 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].Available = f.unlocked(h.ID)
 		if v.CanSwap && v.Roster[i].Available && !v.Roster[i].Active {
 			v.Roster[i].Swap = f.previewSwap(v.Roster[i])
+			for _, q := range f.memories {
+				if q.Companion == h.ID && f.memoryUnlocked(q) && f.hostStatus(q) == "offer" {
+					v.Roster[i].BondOffer = &bondOffer{Name: q.Name, Level: q.Level, Speaker: f.place(q.NPC).Name}
+					break
+				}
+			}
 			if vitals, ok := f.ReserveVitals[h.ID]; ok {
 				hp := vitals.HP
 				if plan := v.Roster[i].Swap; plan != nil {

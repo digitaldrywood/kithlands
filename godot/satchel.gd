@@ -1716,6 +1716,10 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#f3ce87]Paused   ·   %s   ·   %s[/color]" % [paused.name, paused.progress])
 		if not e.get("join_preview"):
 			_chapter("view_bond:" + paused.id, "View paused quest")
+	if e.get("bond_offer") and not paused and not story:
+		var offer: Dictionary = e.bond_offer
+		lines.append("[color=#f3ce87]Bond   ·   %s[/color]" % Journal.ranked_name(offer))
+		lines.append("Bring %s to speak to %s." % [e.name, offer.speaker])
 	_swap_details(e, lines)
 	var checkpoint: Dictionary = e.get("checkpoint", {})
 	if not story and checkpoint:
@@ -1760,12 +1764,9 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		secondary.disabled = not state.can_swap
 		return
 	if not e.active and e.available and state.can_swap and not e.get("swap", {}).get("blocked"):
-		var swap := picker.swap_label(e, state.party)
-		if not state.party.any(func(member): return member.role == e.role):
-			_action("swap:" + e.id, swap)
-			_alternate("story:" + e.id, label)
-			return
-		_alternate("swap:" + e.id, swap)
+		_action("swap:" + e.id, picker.swap_label(e, state.party))
+		_alternate("story:" + e.id, label)
+		return
 	_action("story:" + e.id, label, state.can_swap)
 
 

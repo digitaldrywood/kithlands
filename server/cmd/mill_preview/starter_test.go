@@ -413,6 +413,45 @@ func TestReserveHomecomingTraining(t *testing.T) {
 	}
 }
 
+func TestReserveBondOffer(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	d := f.story("brin")
+	pendingHomecoming(t, f, d)
+	use(t, f, d.stepID(homecoming))
+	v := pulse(f, fieldCommand{Action: "reply:homecoming:" + d.ID})
+	offer := func(v fieldFrame) *bondOffer {
+		for _, h := range v.Roster {
+			if h.ID == d.ID {
+				return h.BondOffer
+			}
+		}
+		return nil
+	}
+	preview := offer(v)
+	if preview == nil || preview.Speaker == "" || preview.Level == 0 || v.Party[0].HeroID != "alden" {
+		t.Fatal("missing reserve story", preview)
+	}
+	v = pulse(f, fieldCommand{Action: "swap:" + d.ID})
+	if offer(v) != nil || v.Party[v.Leader].HeroID != d.ID {
+		t.Fatal("reserve preview survived replacement")
+	}
+	for _, q := range v.Quests {
+		if q.Companion == d.ID && q.Offer {
+			if preview.Name != q.Name || preview.Level != q.Level || q.Objective != "Speak to "+preview.Speaker {
+				t.Fatal("reserve story changed on joining", preview, q)
+			}
+			f.questItem("accepted:"+q.ID, 1)
+			if offer(pulse(f, fieldCommand{Action: "swap:alden"})) != nil || f.Lineup[0] != "alden" {
+				t.Fatal("paused quest advertised as new")
+			}
+			return
+		}
+	}
+	t.Fatal("no companion quest after swap")
+}
+
 func TestRecruitCampReview(t *testing.T) {
 	for _, id := range []string{"rook", "brin"} {
 		t.Run(id, func(t *testing.T) {
