@@ -983,6 +983,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Choose a patient on touch screens, keep the target through handoffs and preserve Wildfire warnings](EXPEDITION_PROGRESS.md#december-18--choosing-who-to-heal-under-fire)
 - [x] [Return lost keepsakes in nine homelands and hear how each pledge affected a neighbour](EXPEDITION_PROGRESS.md#december-18--what-the-neighbours-remember)
 - [x] [Learn to spread, guard and recover from Vesper’s second circle at level seven](EXPEDITION_PROGRESS.md#december-18--spreading-out-in-the-heartwood-den)
+- [x] [Interrupt the Copper Thief or dodge the falling cart on Quarry Road](EXPEDITION_PROGRESS.md#december-18--the-hoist-on-quarry-road)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

@@ -117,6 +117,16 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if !ok || g.data.MonsterByID(spec.Monster) == nil || p.ID == "" || seen[p.ID] || p.Level < 1 {
 			return nil, fmt.Errorf("invalid patrol %q", p.ID)
 		}
+		if trap := p.Trap; trap != nil {
+			if trap.Opener.Name == trap.FollowUp.Name || len(spec.Phases) > 0 || spec.Release == "" {
+				return nil, fmt.Errorf("invalid patrol trap for %q", p.ID)
+			}
+			for _, strike := range []patrolStrike{trap.Opener, trap.FollowUp} {
+				if strike.Name == "" || strike.Warning == "" || strike.Windup <= 0 || strike.Radius <= 0 || strike.Name == spec.Cast {
+					return nil, fmt.Errorf("invalid patrol strike for %q", p.ID)
+				}
+			}
+		}
 		seen[p.ID] = true
 		for _, phase := range spec.Phases {
 			if phase.Frequency < 2 || phase.Windup <= 0 || phase.Radius <= 0 || phase.Interval <= 0 {
@@ -827,6 +837,14 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.AssistCount = len(frame.Focus.AssistIDs)
 		}
 		if liveBlast(&e) && !e.Aftershock {
+			if trap := f.world.Patrols[i].Trap; trap != nil {
+				switch e.Cast {
+				case trap.Opener.Name:
+					e.CastWarning = trap.Opener.Warning
+				case trap.FollowUp.Name:
+					e.CastWarning = trap.FollowUp.Warning
+				}
+			}
 			for _, phase := range f.combatSpec(e.fieldEnemy).Phases {
 				if phase.Name == e.Cast {
 					e.CastWarning = phase.Levy.Warning

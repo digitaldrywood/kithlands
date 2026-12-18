@@ -160,6 +160,72 @@ func TestHuntCatalogue(t *testing.T) {
 	}
 }
 
+func TestQuarryHoist(t *testing.T) {
+	for _, action := range []string{"interrupt", "guard", "dodge", "ignore", "hunt", "slate"} {
+		t.Run(action, func(t *testing.T) {
+			f := fresh(t)
+			f.awardXP(f.rules.Levels[3])
+			f.rest(&f.Progress)
+			id := "mine"
+			if action == "slate" {
+				id = "slate"
+			}
+			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == id })
+			e := &f.Foes[i]
+			f.warp(e.point.add(point{X: 1.5}))
+			f.Target = id
+			if action == "hunt" {
+				f.Hunting = map[string]int{id: 1}
+			}
+			f.advanceFoe(i, .05)
+			if action == "hunt" || action == "slate" {
+				if e.Cast == "Drop ore cart" {
+					t.Fatal("unexpected trap")
+				}
+				return
+			}
+			enemy := f.frame(false).Enemies
+			if !liveBlast(e) || e.Cast != "Drop ore cart" || !slices.ContainsFunc(enemy, func(a fieldEnemy) bool { return a.ID == id && strings.Contains(a.CastWarning, "Interrupt") }) {
+				t.Fatalf("missing telegraph %+v", e)
+			}
+			hp := f.Progress.HP[tank]
+			switch action {
+			case "interrupt":
+				pulse(f, fieldCommand{Action: "interrupt"})
+				if e.Stun <= 0 || liveBlast(e) {
+					t.Fatalf("failed to interrupt %s", f.Progress.Message)
+				}
+				f.advanceFoe(i, 3)
+			case "guard":
+				pulse(f, fieldCommand{Action: "guard"})
+				if f.Shield <= 0 {
+					t.Fatal("guard unavailable")
+				}
+			case "dodge":
+				f.Members[tank].X = e.AOEX + e.Radius + 1
+			}
+			if liveBlast(e) {
+				f.advanceFoe(i, e.Remaining+.01)
+			}
+			if action != "ignore" {
+				if liveBlast(e) || action != "guard" && hp != f.Progress.HP[tank] {
+					t.Fatal("failed to prevent rockslide")
+				}
+				return
+			}
+			if !liveBlast(e) || e.Cast != "Rockslide" || e.Radius <= 2.8 || f.Progress.HP[tank] >= hp {
+				t.Fatalf("failed to trigger rockslide %+v", e)
+			}
+			hp = f.Progress.HP[tank]
+			f.Members[tank].X = e.AOEX + e.Radius + 1
+			f.advanceFoe(i, e.Remaining+.01)
+			if hp != f.Progress.HP[tank] || liveBlast(e) {
+				t.Fatal("rockslide followed a moving player or repeated")
+			}
+		})
+	}
+}
+
 func TestQuarryCrossings(t *testing.T) {
 	f := marchingTrio(t)
 	f.Trades["Alchemy"] = 5

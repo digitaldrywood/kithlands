@@ -34,7 +34,17 @@ type fieldSite struct {
 	Kind string `json:"kind"`
 }
 
+type patrolStrike struct {
+	Name, Warning  string
+	Windup, Radius float64
+}
+
+type patrolTrap struct {
+	Opener, FollowUp patrolStrike
+}
+
 type patrol struct {
+	Trap          *patrolTrap `json:"trap,omitempty"`
 	storyName     string
 	storyGuardian bool
 	Group         string `json:"group,omitempty"`

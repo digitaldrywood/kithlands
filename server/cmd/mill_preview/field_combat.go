@@ -749,7 +749,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// Release the expired mark once, even on a clean dodge. A vent or
 		// aftershock can replace it with a new warning on the same tick.
 		release := spec.Release
-		if release != "" && cast != spec.Cast && len(f.rules.Foes[e.Kind].Phases) == 0 {
+		trapStrike := p.Trap != nil && (cast == p.Trap.Opener.Name || cast == p.Trap.FollowUp.Name)
+		if release != "" && cast != spec.Cast && !trapStrike && len(f.rules.Foes[e.Kind].Phases) == 0 {
 			release = ""
 		}
 		// Resolve the announced cast even if damage crossed a health
@@ -787,8 +788,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				dodged &^= 1 << j
 				if f.guarded(j) {
 					blocked |= 1 << j
-				} else if (resonant || resonateOnHit) && !echo {
+				} else {
 					exposed++
+				}
+				if (resonant || resonateOnHit) && !echo && blocked&(1<<j) == 0 {
 					// A new primary refreshes the wound, never stacks it.
 					f.Cooldowns["wound:"+f.Lineup[j]] = f.rules.Resonance.WoundSeconds
 				}
@@ -837,7 +840,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		f.triggerTrinkets(dodged, blocked)
-		if native != nil {
+		if trapStrike && cast == p.Trap.Opener.Name && exposed > 0 {
+			s := p.Trap.FollowUp
+			f.markCast(e, s.Name, s.Windup, s.Radius, center)
+		} else if native != nil {
 			f.finishNative(e, native, cast, caught)
 		} else if !echo && ((resonant && caught >= 2) || (resonateOnHit && exposed >= 2)) {
 			f.aftershock(e)
@@ -849,6 +855,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	} else {
 		e.Timer -= dt
 		if f.bellAttack(e) {
+			return
+		}
+		if e.Hits == 0 && p.Trap != nil && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
+			e.Hits = 2
+			s := p.Trap.Opener
+			f.markCast(e, s.Name, s.Windup, s.Radius, pos)
 			return
 		}
 		if e.Hits == 0 && (native != nil || p.storyGuardian && f.Home != nil) {

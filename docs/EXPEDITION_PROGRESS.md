@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · The hoist on Quarry Road
+
+Linn warns the party about the cut hoist in The missing shift. The first thieves at Slate Pass still fight normally. At Quarry Road the level-four thief opens with [Drop ore cart](proofs/expedition-hoist-fTC7uY/1.webp). Interrupt, guard everyone inside, or move clear in 2.6 seconds. An unguarded hit triggers [a wider rockslide](proofs/expedition-hoist-fTC7uY/2.webp) on the same patch of ground, with another 1.9 seconds to react. The trap resets on disengage and stays out of the special hunt.
+
+In headless Chrome, level-four Alden stopped inside the circle, lost 21 of 53 HP on the first hit and [used Daze to stop the second](proofs/expedition-hoist-fTC7uY/3.webp). TestQuarryHoist covers the three ways to prevent the second blast, leaving the second warning, Slate Pass and the hunt override. The attack reuses the stone impact effect. There is no animated falling cart yet.
+
 ## December 18 · Spreading out in the Heartwood Den
 
 A hero caught unguarded in Wildfire loses up to 12 mana and receives 30% less healing for four seconds. Two unguarded heroes trigger a second circle toward the furthest visible hero. Spread before the cast, move, guard or interrupt. The first attack still gives 2.6 seconds of warning. The other phases keep their original timing. No increase to health, enemy level or base damage.
