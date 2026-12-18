@@ -123,6 +123,9 @@ func (f *fieldSession) contractStage() contractStage {
 	}
 	return f.accordStage(f.contract(f.Contract.ID).Stages[f.Contract.Index])
 }
+func (f *fieldSession) contractReturnHint() string {
+	return f.contractStage().Objective + " to collect your reward."
+}
 func (f *fieldSession) contractGoal() fieldSite {
 	return f.place(f.story(f.Contract.ID).stepID(f.contractStage().Room))
 }
@@ -439,7 +442,7 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 	}
 	if s.ID == f.story(f.Contract.ID).stepID(-1) {
 		if f.Contract.Ready {
-			f.Progress.Message = f.contractStage().Objective + " to collect your reward."
+			f.Progress.Message = f.contractReturnHint()
 			return true
 		}
 		f.contractAction("leave")

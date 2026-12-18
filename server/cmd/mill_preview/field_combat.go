@@ -128,6 +128,8 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 	case !s.Learned:
 	case f.Progress.HP[s.Owner] <= 0:
 		s.Reason = f.Company[s.Owner].Name + " is down."
+	case s.ID == "retreat" && f.Contract != nil && f.Contract.Ready:
+		s.Reason = f.contractReturnHint()
 	case s.ID == "potion" && f.Progress.Potions <= 0:
 		s.Reason = "No potions left."
 	case f.Mana[s.Owner] < float64(s.Cost):
@@ -284,6 +286,11 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 			f.heal(i, i, f.data.ConsumableByID(f.Potion).Value)
 		}
 	case "retreat":
+		if f.Contract != nil && f.Contract.Ready {
+			delete(f.Cooldowns, id)
+			f.Progress.Message = f.contractReturnHint()
+			return
+		}
 		f.recall()
 	case "mend":
 		if i := f.roleIndex(healer); i >= 0 {

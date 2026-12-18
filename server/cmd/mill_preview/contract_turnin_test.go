@@ -142,7 +142,19 @@ func TestContractTurnIn(t *testing.T) {
 			f.Contract.Index = len(d.Stages) - 1
 			end := f.contractGoal()
 			f.warp(end.point)
+			f.cast("retreat")
+			if f.CastID != "retreat" {
+				t.Fatal("could not start recall before victory", f.Progress.Message)
+			}
 			f.nextContractStage()
+			f.finishCast()
+			if f.Contract == nil || f.Cooldowns["retreat"] != 0 || !strings.Contains(f.Progress.Message, f.story(d.ID).Resident) {
+				t.Fatal("recall during victory lost the reward or cooldown", f.Progress.Message)
+			}
+			f.cast("retreat")
+			if f.CastID != "" || f.Cooldowns["retreat"] != 0 || !strings.Contains(f.Progress.Message, f.story(d.ID).Resident) {
+				t.Fatal("recall bypassed the hand-in", f.Progress.Message)
+			}
 			if f.Contract == nil || !f.Contract.Ready || f.Contract.Index != len(d.Stages)-1 || f.anchor() != end.point || f.contractGoal().ID != site.ID || !f.remoteQuestAction(talk.Action) {
 				t.Fatal("last stage should direct the party to the resident without travel")
 			}
