@@ -124,7 +124,7 @@ func TestTacticsEscapePastFlanker(t *testing.T) {
 			f.Foes = append(f.Foes, wolf)
 			e = &f.Foes[0]
 			f.command(fieldOrder{Hero: f.Lineup[tank], Mode: "party_profiles", Switch: "auto"})
-			for e.Remaining > 0 && f.blastAt(f.Members[role]) != nil {
+			for e.Remaining > 0 {
 				dt := min(.05, e.Remaining)
 				f.move(dt)
 				e.Remaining -= dt
@@ -132,10 +132,43 @@ func TestTacticsEscapePastFlanker(t *testing.T) {
 					t.Fatalf("role %d ran into the wolf at %v", role, f.Members[role])
 				}
 			}
+			if !urgent && f.Members[role].dist(point{X: -4.65}) < e.Radius+.5 {
+				t.Fatalf("role %d stopped on warning rim at %v", role, f.Members[role])
+			}
 			if f.insideImpact(role, point{X: -4.65}, e.Radius) {
 				t.Fatalf("role %d missed escape, urgent %t at %v", role, urgent, f.Members[role])
 			}
 		}
+	}
+}
+
+func TestTacticsWarningRim(t *testing.T) {
+	f := marchingTrio(t)
+	e := positionParty(f, point{X: -4})
+	f.markCast(e, "Rockfall", 1, 2.35, point{})
+	at := point{X: 2.4}
+	advance := func() point {
+		return f.evade(healer, at, point{X: 2.2}, point{}, .2)
+	}
+	if f.blastAt(at) != nil || advance() != (point{X: 2.6}) {
+		t.Fatal("expected a legal step away from the rim", advance())
+	}
+	other := *e
+	other.ID, other.Kind, other.point = "flanker", "wolf", point{X: 4.3}
+	other.endWindup()
+	f.Foes = append(f.Foes, other)
+	if advance() != at {
+		t.Fatal("extra clearance entered melee", advance())
+	}
+	f.Foes[1].point = point{X: 7}
+	f.markCast(&f.Foes[1], "Second", .5, 1, point{X: 3.5})
+	if advance() != at {
+		t.Fatal("extra clearance entered another blast", advance())
+	}
+	f.Foes[1].endWindup()
+	f.mesh = makeMesh([]fieldRect{{W: 5, D: 8}}, nil)
+	if advance() != at {
+		t.Fatal("extra clearance crossed the wall", advance())
 	}
 }
 

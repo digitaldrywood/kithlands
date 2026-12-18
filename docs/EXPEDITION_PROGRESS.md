@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Clear of the warning ring
+
+A ranged companion whose formation spot is still under attack can walk up to 0.55 m past the warning edge. Damage and impact timing still use the exact spell radius. TestTacticsWarningRim covers a wall, a second attack and a wolf blocking the extra step. TestTacticsEscapePastFlanker now follows both companions through the entire countdown.
+
+In the same staged Rockfall save in headless Chrome, Mira moved from [2.36 m from the center](proofs/expedition-flank-CFyJJ2/CFyJJ2.webp) to [2.90 m](proofs/expedition-rim-IC9M0e/step1.webp) against a 2.35 m radius. She stayed 2.33 m from the wolf and [returned to formation](proofs/expedition-rim-IC9M0e/step3.webp) after impact.
+
 ## December 18 · Dodging past a flanker
 
 When several routes avoid the same hits and stay within formation range, ranged companions prefer one that avoids crossing a close attacker’s reach. The player still controls the leader. TestTacticsEscapePastFlanker checks Rook and Mira against a wolf with 1.5 seconds and 0.31 seconds left to move. Targeted tactics, formation, profile, warning, dodge and handoff tests passed, as did make balance-sim.

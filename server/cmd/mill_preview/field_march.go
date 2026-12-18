@@ -183,6 +183,10 @@ func liveBlast(e *foeState) bool {
 	return e.Chasing && e.HP > 0 && e.Remaining > 0 && e.Radius > 0 && e.Stun <= 0
 }
 func (f *fieldSession) blastAt(p point) *foeState {
+	return f.nearBlast(p, 0)
+}
+
+func (f *fieldSession) nearBlast(p point, margin float64) *foeState {
 	var soonest *foeState
 	for k := range f.Foes {
 		e := &f.Foes[k]
@@ -190,7 +194,7 @@ func (f *fieldSession) blastAt(p point) *foeState {
 			continue
 		}
 		center := point{e.AOEX, e.AOEZ}
-		if center.dist(p) <= e.Radius && f.mesh.clear(center, p) {
+		if center.dist(p) <= e.Radius+margin && f.mesh.clear(center, p) {
 			soonest = e
 		}
 	}
@@ -202,8 +206,15 @@ func (f *fieldSession) blastAt(p point) *foeState {
 func (f *fieldSession) evade(member int, at, next, goal point, step float64) point {
 	e := f.blastAt(at)
 	if e == nil {
-		if block := f.blastAt(next); block != nil {
-			return f.skirtBlast(at, goal, block, step)
+		const clearance = .55
+		if block := f.nearBlast(next, clearance); block != nil {
+			center := point{block.AOEX, block.AOEZ}
+			if f.attackReach(member) > 3 && goal.dist(center) <= block.Radius && f.mesh.clear(center, goal) {
+				return f.waitOutsideBlast(at, center, block.Radius+clearance, step)
+			}
+			if danger := f.blastAt(next); danger != nil {
+				return f.skirtBlast(at, goal, danger, step)
+			}
 		}
 		return next
 	}
@@ -252,6 +263,18 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64) poi
 		}
 	}
 	return at.toward(best, step)
+}
+
+func (f *fieldSession) waitOutsideBlast(at, center point, radius, step float64) point {
+	distance := at.dist(center)
+	if distance >= radius || distance == 0 {
+		return at
+	}
+	p := at.add(at.sub(center).mul(min(step, radius-distance) / distance))
+	if p.dist(f.anchor()) > formationTether || !f.mesh.clear(at, p) || f.blastAt(p) != nil || f.meleeAt(at, p, nil) != nil {
+		return at
+	}
+	return p
 }
 
 func (f *fieldSession) crossesMelee(at, end point, threats []point) int {
