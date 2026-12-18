@@ -467,6 +467,9 @@ func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
 
 func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	v.CanSwap = f.canSwap()
+	if v.CanSwap && f.Progress.Size < 3 {
+		v.RecruitPick, _ = f.recruitmentPlan()
+	}
 	v.RecruitGuide = v.CanSwap && !f.RecruitSeen && f.Progress.Size == 1 &&
 		f.Founder != "" && f.completedOrigin(f.Founder)
 	v.Roster = slices.Clone(f.heroes)

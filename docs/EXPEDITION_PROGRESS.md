@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Joining from the roster
+
+At camp or an inn, press R to see the same recruit the quest giver recommends. If a reserve fills an empty role, Join party takes priority over replaying their story. If the role is taken, the comparison still names the hero who would leave. Recruitment stories and class changes still require an explicit choice.
+
+In headless Chrome at 1087 × 843, the [previous roster](proofs/expedition-recruits-QIMWyT/before.webp) selected Alden even though Kest was ready to heal. With the same staged save, R selected [Kest](proofs/expedition-recruits-QIMWyT/join.webp). Two clicks 220 ms apart issued only swap:kest. All three members remained [after reload](proofs/expedition-recruits-QIMWyT/reload.webp). With Mira already healing in a second fixture, the [comparison](proofs/expedition-recruits-QIMWyT/replace.webp) showed the stat changes before Replace Mira. Selecting it sent one swap and kept Alden and Rook. The headless field_class_picker_test.gd checks action order and closing after a join. TestReserveBossAdvice and TestNoSelectedHealerAdvice check server selection.
+
 ## December 18 · Finding a healer before the belfry
 
 The boss [offer](proofs/expedition-reserve-glrqw4/offer.webp) and [accepted quest](proofs/expedition-reserve-glrqw4/accepted.webp) now point to a reserve who can join immediately. In a staged headless Chrome save at 1087 × 843, Alden and Rook spoke to Elin with Kest in reserve as a healer. Pressing F and clicking Accept quest kept the same instructions. If no reserve fits, the advice names a recruitment story. If no chosen class fits, it names a class change for an inactive character. TestReserveBossAdvice checks Kest joining after a reload. TestNoSelectedHealerAdvice covers locked and unlocked alternatives.

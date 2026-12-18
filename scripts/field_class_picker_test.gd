@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercise the range of class counts without an account, field or network.
 const Founding := preload("res://founding.gd")
 const Picker := preload("res://class_picker.gd")
+const Satchel := preload("res://satchel.gd")
 var commands: Array[String] = []
 
 
@@ -137,8 +138,29 @@ func _run() -> void:
 	picker.buttons[1].pressed.emit()
 	picker.change.pressed.emit()
 	assert(commands.pop_back() == "class:alden:barrier" and not picker.body.visible)
+	_test_reserve_actions()
 	print("Founding and camp class selection passed")
 	quit()
+
+
+func _test_reserve_actions() -> void:
+	var bag := Satchel.new()
+	root.add_child(bag)
+	bag.ordered.connect(func(id): commands.append(id))
+	bag.page = "roster"
+	bag.state = {"can_swap": true, "party": [{"name": "Alden", "role": "Tank"}]}
+	var hero := {"id": "kest", "role": "Healer", "active": false, "available": true, "signature": "", "description": ""}
+	bag.show()
+	bag._hero_details(hero, PackedStringArray())
+	assert(bag.action_id == "swap:kest" and bag.action.text == "Join party")
+	assert(bag.secondary_id == "story:kest")
+	bag._perform(false)
+	assert(not bag.visible and commands.pop_back() == "swap:kest")
+	bag.state.party.append({"name": "Mira", "role": "Healer"})
+	bag._hero_details(hero, PackedStringArray())
+	assert(bag.action_id == "story:kest")
+	assert(bag.secondary_id == "swap:kest" and bag.secondary.text == "Replace Mira")
+	bag.queue_free()
 
 
 func _accept() -> void:

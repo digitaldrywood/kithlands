@@ -63,7 +63,13 @@ func (f *fieldSession) lockDest() string {
 		return lockPrefix + f.wardAt(r.Leg).ID
 	}
 }
+
 func (f *fieldSession) recruitmentHint() string {
+	_, hint := f.recruitmentPlan()
+	return hint
+}
+
+func (f *fieldSession) recruitmentPlan() (string, string) {
 	var roles []string
 	for i, h := range f.heroes[:3] {
 		if f.roleIndex(i) < 0 {
@@ -71,7 +77,7 @@ func (f *fieldSession) recruitmentHint() string {
 		}
 	}
 	if len(roles) == 0 {
-		return ""
+		return "", ""
 	}
 	missing := "Missing " + strings.Join(roles, " and ") + ". "
 	for _, unlocked := range []bool{true, false} {
@@ -84,9 +90,9 @@ func (f *fieldSession) recruitmentHint() string {
 				continue
 			}
 			if unlocked {
-				return missing + "At camp or an inn, select " + h.Name + " and choose Join party."
+				return h.ID, missing + "At camp or an inn, select " + h.Name + " and choose Join party."
 			}
-			return missing + "At camp or an inn, finish " + h.Name + "’s story for " + h.Role + "."
+			return h.ID, missing + "At camp or an inn, finish " + h.Name + "’s story for " + h.Role + "."
 		}
 	}
 	for _, h := range f.heroes {
@@ -99,11 +105,11 @@ func (f *fieldSession) recruitmentHint() string {
 				if f.unlocked(h.ID) {
 					action = "choose Join party"
 				}
-				return missing + "At camp or an inn, set " + f.hero(h.ID).Name + " to " + c.Title + " and " + action + "."
+				return h.ID, missing + "At camp or an inn, set " + f.hero(h.ID).Name + " to " + c.Title + " and " + action + "."
 			}
 		}
 	}
-	return strings.TrimSpace(missing)
+	return "", strings.TrimSpace(missing)
 }
 
 func (f *fieldSession) lockOption(s fieldSite) (option, bool) {

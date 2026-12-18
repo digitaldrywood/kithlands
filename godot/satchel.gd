@@ -324,6 +324,7 @@ func _perform(alternate: bool) -> void:
 		ordered.emit(id)
 		if (
 			id.begins_with("use:")
+			or (not alternate and id.begins_with("swap:"))
 			or id.begins_with("water:")
 			or id.begins_with("harvest:")
 			or id.begins_with("talk:")
@@ -667,9 +668,9 @@ func _layout() -> void:
 
 func show_recruits(hero_id := "") -> void:
 	show_page("roster")
-	var target: String = hero_id if hero_id else state.get("visiting", picker.recommend(state))
+	var target: String = hero_id if hero_id else state.get("visiting", state.get("recruit_pick", picker.recommend(state)))
 	_select("roster/" + target)
-	if hero_id:
+	if target:
 		call_deferred("_reveal_selection")
 
 
@@ -747,6 +748,9 @@ func _filter(index: int, preferred := "") -> void:
 	notebook.expanded = ""
 	review_ids = ""
 	selection = preferred
+	if page == "roster" and index == 0 and preferred.is_empty() and state.get("can_swap") and state.get("recruit_pick") and not _story():
+		selection = "roster/" + state.recruit_pick
+		call_deferred("_reveal_selection")
 	if page == "shop" and index == 1 and preferred.is_empty():
 		var sale := _quest_sale(Journal.tracked(state))
 		if sale:
@@ -1620,8 +1624,6 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	elif not e.available:
 		if not checkpoint:
 			lines.append("Choose a class before starting. Each party can take one Tank, one DPS and one Healer.")
-	elif state.get("can_swap", false):
-		_alternate("swap:" + e.id, picker.swap_label(e, state.party))
 	if not state.get("can_swap", false):
 		lines.append("Visit camp or an inn to begin a story or change the party.")
 	var label := "Play story" if e.available else "Start recruitment story"
@@ -1636,6 +1638,13 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		_alternate("story:" + e.id, label)
 		secondary.disabled = not state.can_swap
 		return
+	if not e.active and e.available and state.can_swap:
+		var swap := picker.swap_label(e, state.party)
+		if not state.party.any(func(member): return member.role == e.role):
+			_action("swap:" + e.id, swap)
+			_alternate("story:" + e.id, label)
+			return
+		_alternate("swap:" + e.id, swap)
 	_action("story:" + e.id, label, state.can_swap)
 
 
