@@ -29,6 +29,7 @@ type questPreparation struct {
 }
 
 type questDef struct {
+	Leads, Endings                                                []string
 	Campaign                                                      bool
 	guardName                                                     string
 	Landmark, Investigate, Finding                                string

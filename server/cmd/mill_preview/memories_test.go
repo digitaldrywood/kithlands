@@ -108,6 +108,20 @@ func TestMemoryTrainingPreview(t *testing.T) {
 	t.Fatal("missing journal mastery bonus")
 }
 
+func checkReserveStory(t *testing.T, f *fieldSession, id, text string) {
+	t.Helper()
+	hero := f.Lineup[0]
+	f.Lineup[0] = ""
+	var frame fieldFrame
+	f.awayBonds(&frame)
+	f.Lineup[0] = hero
+	if !slices.ContainsFunc(frame.AwayBonds, func(row journalEntry) bool {
+		return row.ID == id && strings.Contains(row.Description, text)
+	}) {
+		t.Fatal("reserve journal lost the story", id)
+	}
+}
+
 func TestMemoryBranches(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		for branch := range 2 {
@@ -164,9 +178,15 @@ func TestMemoryBranches(t *testing.T) {
 					if offer == nil || offer.Selected != id || offer.Errand.Status != "offer" || !strings.Contains(offer.Clue, h.Name) {
 						t.Fatal("missing companion offer", id, offer)
 					}
+					if chapter == 2 && (!strings.Contains(offer.Clue, q.Leads[branch]) || strings.Contains(offer.Clue, q.Leads[1-branch])) {
+						t.Fatal("offer lost the completed opening", offer.Clue)
+					}
 					f.reply("reply:accept:" + id)
 					if f.Pinned != id || f.questAction("quest:accept:"+id) {
 						t.Fatal("acceptance failed or repeated", id)
+					}
+					if chapter == 2 {
+						checkReserveStory(t, f, id, q.Leads[branch])
 					}
 					if q.Item != "" {
 						if !f.remoteQuestAction("use:" + q.To) {
@@ -230,6 +250,10 @@ func TestMemoryBranches(t *testing.T) {
 						t.Fatal("claim or duplicate", id)
 					}
 					if chapter == 3 {
+						if !strings.Contains(card.Clue, q.Endings[branch]) || strings.Contains(card.Clue, q.Endings[1-branch]) {
+							t.Fatal("ending lost the completed opening", card.Clue)
+						}
+						checkReserveStory(t, f, id, q.Endings[branch])
 						if card.Errand.Slot != "charm" || card.Errand.Icon != q.Keepsake.Icon {
 							t.Fatal("missing keepsake artwork on receipt", id)
 						}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 17 · A clue that carries through
+
+The opening investigation now supplies the clue for the next chapter and a detail in the ending for each of the nine companions. In Wire in the reeds, Tess follows a [stain to a pipe](proofs/expedition-threads-CixB12QP/well.webp) or matches [wire from a trout to a net](proofs/expedition-threads-CixB12QP/net.webp). The two leads converge on the same Copper Thieves. At supper, Alden sees either a clean sprig of sage or fry swimming through the sluice. Existing completion marks determine the branch. Objectives, rewards and save format are unchanged.
+
+TestMemoryBranches checks both routes per companion in the NPC offer, turn-in and reserve journal. The memory suite and make validate-data passed. In 1087×843 headless Chrome, two isolated saves showed the different clues. Scrolling the [well route](proofs/expedition-threads-CixB12QP/history.webp) revealed the full objective and the link to Water on credit.
+
 ## December 17 · Hunting for supplies
 
 Alden can recover wild sage without learning Herbalism. At Barley ford the [fallen jelly](proofs/expedition-foraging-77jLe1uu/step1.webp) holds the first sprig until the player collects it. Pressing Y with Auto Loot on produced [one receipt and a seven-second countdown](proofs/expedition-foraging-77jLe1uu/step3.webp). The tracker reached [one second](proofs/expedition-foraging-77jLe1uu/step7.webp) with the party still at the ford. Inspected at 1087×843 in headless Chrome with an isolated save.

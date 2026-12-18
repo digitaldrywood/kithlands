@@ -23,6 +23,13 @@ type memoryKeepsake struct {
 	Affixes    []string
 }
 
+func validBranchLines(lines []string, required bool) bool {
+	if !required {
+		return len(lines) == 0
+	}
+	return len(lines) == 2 && strings.TrimSpace(lines[0]) != "" && strings.TrimSpace(lines[1]) != "" && lines[0] != lines[1]
+}
+
 func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 	raw, err := os.ReadFile(filepath.Join(dir, "field_memories.json"))
 	if err != nil {
@@ -45,6 +52,9 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
 			}
 			q.ID = memoryID(id, i)
+			if !validBranchLines(q.Leads, i == 2) || !validBranchLines(q.Endings, i == len(story.Chapters)+1) {
+				return fmt.Errorf("invalid story branches for %s", q.ID)
+			}
 			if q.Item != "" && (strings.TrimSpace(q.Landmark) == "" || strings.TrimSpace(q.Investigate) == "" || strings.TrimSpace(q.Finding) == "" || f.economy.Nodes[q.To].Item != q.Item && f.economy.Plots[q.To] != q.Item) {
 				return fmt.Errorf("invalid investigation for %s", q.ID)
 			}
@@ -113,20 +123,30 @@ func (f *fieldSession) memoryAvailable(q questDef) bool {
 	return q.After == "" && q.ID == memoryID(id, branch) || q.After != "" && f.done(q.After)
 }
 
+func (f *fieldSession) memoryChapter(q questDef) questDef {
+	if q.After == "opening" {
+		branch := f.memoryBranch(q.Companion)
+		q.After = memoryID(q.Companion, branch)
+		q.Description = q.Leads[branch] + " " + q.Description
+	}
+	if len(q.Endings) > 0 {
+		q.Coda += " " + q.Endings[f.memoryBranch(q.Companion)]
+	}
+	return q
+}
+
 func (f *fieldSession) awayBonds(frame *fieldFrame) {
 	for _, q := range f.memories {
 		done := f.done(q.ID)
 		if (!done && !f.memoryAccepted(q)) || slices.Contains(f.Lineup[:f.Progress.Size], q.Companion) {
 			continue
 		}
+		q = f.memoryChapter(q)
 		row := journalEntry{
 			ID: q.ID, Level: q.Level, Name: q.Name, Icon: q.Icon, Companion: q.Companion,
 			Description: q.Description, Done: done, Away: true, Progress: "Complete",
 		}
 		row.Previous = q.After
-		if row.Previous == "opening" {
-			row.Previous = memoryID(q.Companion, f.memoryBranch(q.Companion))
-		}
 		if done {
 			if q.Coda != "" {
 				row.Description = q.Coda
@@ -154,10 +174,7 @@ func (f *fieldSession) openBook() []questDef {
 	}
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {
-			if q.After == "opening" {
-				q.After = memoryID(q.Companion, f.memoryBranch(q.Companion))
-			}
-			book = append(book, q)
+			book = append(book, f.memoryChapter(q))
 		}
 	}
 	return book
