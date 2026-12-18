@@ -169,4 +169,35 @@ func TestPledgeReload(t *testing.T) {
 	if f.count(v.Gift) != 1 || f.Marks["kept:alden"] != 1 || f.frame(false).Story.Action != "use:"+d.stepID(restoration) {
 		t.Fatal("lost resolution")
 	}
+	f.Chapters[d.ID] = homecoming
+	f.warp(f.place(d.stepID(homecoming)).point)
+	reload()
+	use(t, f, d.stepID(homecoming))
+	if card := f.conversation(); card == nil || !strings.Contains(card.Clue, v.Outcome) {
+		t.Fatal("missing repaired pledge after reload", card)
+	}
+}
+
+func TestPledgeHomecoming(t *testing.T) {
+	f := fresh(t)
+	f.Marks = map[string]int{}
+	for _, d := range f.storyDefs {
+		restored := d.Steps[restoration][2]
+		if got := f.homecomingCard(d).Clue; got != restored {
+			t.Fatal("unpledged homecoming", d.ID, got)
+		}
+		for branch, route := range d.Chronicle.Vows {
+			f.Marks["vow:"+d.ID] = branch + 1
+			f.Marks["kept:"+d.ID] = 0
+			if got := f.homecomingCard(d).Clue; got != restored {
+				t.Fatal("unfulfilled pledge", d.ID, got)
+			}
+			for _, kept := range []int{1, 2} {
+				f.Marks["kept:"+d.ID] = kept
+				if got := f.homecomingCard(d).Clue; got != route.Outcome+"\n\n"+restored {
+					t.Fatal("missing pledge outcome", d.ID, branch, kept, got)
+				}
+			}
+		}
+	}
 }
