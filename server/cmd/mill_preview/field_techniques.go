@@ -142,6 +142,7 @@ func (f *fieldSession) activeTechnique(i int) (technique, int) {
 // Capture the trigger before the signature changes shields, health or a
 // windup. Resolve only after the attack actually landed.
 type techniqueCast struct {
+	profile *tacticProfile
 	technique
 	actor, firstEvent int
 	value             float64
@@ -206,7 +207,7 @@ func (f *fieldSession) startTechnique(id string, target *foeState, automatic boo
 			return techniqueCast{}
 		}
 	}
-	return techniqueCast{k, i, len(f.events), k.Power[r-1], f.Shield, target}
+	return techniqueCast{technique: k, actor: i, firstEvent: len(f.events), value: k.Power[r-1], shield: f.Shield, target: target}
 }
 
 func (f *fieldSession) finishTechnique(k techniqueCast) {
@@ -291,7 +292,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 	case "bloodgift":
 		return f.shareHealth(k.actor, int(v)) || f.refillLowest(k.actor, v/2)
 	case "hunger", "shatter":
-		if k.target.HP <= 0 {
+		if k.target.HP <= 0 || !f.allowFollowUp(k.actor, k.profile, k.target, int(v)) {
 			return false
 		}
 		before := k.target.HP
@@ -369,6 +370,9 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 			}
 			e.Bind = k.value
 		} else {
+			if !f.allowFollowUp(k.actor, k.profile, e, int(k.value)) {
+				continue
+			}
 			hp := e.HP
 			f.hitFrom(e, k.actor, int(k.value), "link", bounceFrom)
 			if hp == e.HP {
@@ -380,7 +384,7 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 			break
 		}
 	}
-	if changed == 0 && k.Effect == "volley" && k.target.HP > 0 {
+	if changed == 0 && k.Effect == "volley" && k.target.HP > 0 && f.allowFollowUp(k.actor, k.profile, k.target, int(k.value)) {
 		before := k.target.HP
 		f.hitFrom(k.target, k.actor, int(k.value), "link", bounceFrom)
 		return k.target.HP < before

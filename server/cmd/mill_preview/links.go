@@ -46,7 +46,7 @@ func (f *fieldSession) linkHint(s *fieldSkill) {
 	}
 }
 
-func (f *fieldSession) resolveLinks(id string, target *foeState, before int) {
+func (f *fieldSession) resolveLinks(id string, target *foeState, before int, profile *tacticProfile) {
 	if !f.signatures() {
 		return
 	}
@@ -70,6 +70,9 @@ func (f *fieldSession) resolveLinks(id string, target *foeState, before int) {
 			continue
 		}
 		if id != l.Finish || f.Cooldowns[key] <= 0 {
+			continue
+		}
+		if l.Effect == "damage" && target.HP > 0 && !f.allowFollowUp(skill.Owner, profile, target, l.Amount) {
 			continue
 		}
 		f.Cooldowns[key] = 0

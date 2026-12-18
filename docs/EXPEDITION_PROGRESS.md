@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Threat from follow-up attacks
+
+TestWildfireThreat originally showed 12 damage and zero threat on a target the tank had never hit. Follow-ups now use the same threat modifiers as other attacks without adding weapon damage a second time. Custom profiles can skip unsafe targets. The boss profile still applies when the first hit defeats the boss. TestFollowUpLimit checks 80% versus 81% and preserves the combo window when held. Targeted Go tests for techniques, roles, chains, healing, threat, links and Vesper deadlines passed with make balance-sim. In a staged browser encounter with extended patrol routes and a four-second cast, [Rook targeted the Mill Bat](proofs/expedition-threat-Y6e74q/1.webp). [Cinder rain hit twice](proofs/expedition-threat-Y6e74q/2.webp). The browser responses showed reedling 66 to 54 and watch 134 to 122. The unclaimed wolf stayed at 88 and the high-threat bat at 57. Overlapping enemy labels remain a readability issue in dense groups.
+
 ## December 18 · Keeping the last ending
 
 TestReplayJournal reproduced an early rewrite of Alden’s finished story. Starting a replay now saves only the choices needed to reconstruct the last completion. Homecoming clears that temporary record. The current guardian contract bonus still changes at the encounter. A replay already underway in an older save has no prior record to recover. Tested all nine heroes across reloads and completion, guardian changes, pledge routes and story checkpoints. In the browser, [the active replay](proofs/expedition-replay-ZFT5NB/1.webp) shows Mira’s moth clue while Done retains [the previous ending](proofs/expedition-replay-ZFT5NB/2.webp) and [the direct opening](proofs/expedition-replay-ZFT5NB/3.webp) from the same test save.

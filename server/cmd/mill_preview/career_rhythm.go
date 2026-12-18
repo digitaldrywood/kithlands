@@ -118,6 +118,10 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 	path := f.hero(f.Lineup[i]).ClassID
 	rule := f.rules.Rhythms.Paths[path]
 	v := rule.Value
+	var profile *tacticProfile
+	if i != f.Leader {
+		profile = f.followUpProfile(i)
+	}
 	switch path {
 	case "cleave":
 		for j := range f.Foes {
@@ -146,7 +150,7 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 			return
 		}
 	case "flame":
-		if e.HP <= 0 || e.HP*2 >= e.MaxHP {
+		if e.HP <= 0 || e.HP*2 >= e.MaxHP || !f.allowFollowUp(i, profile, e, int(v)) {
 			return
 		}
 		before := e.HP
@@ -175,15 +179,12 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 		if ally < 0 {
 			return
 		}
-		if p, active := f.activeProfile(i); active && i != f.Leader && !p.Damage {
-			return
-		}
 		var nearest *foeState
 		radius := f.attackReach(i)
 		for j := range f.Foes {
 			other := &f.Foes[j]
 			d := other.dist(f.Members[i])
-			if other.Chasing && !other.Returning && other.HP > 0 && d <= radius && f.mesh.clear(f.Members[i], other.point) {
+			if other.Chasing && !other.Returning && other.HP > 0 && d <= radius && f.mesh.clear(f.Members[i], other.point) && f.allowFollowUp(i, profile, other, int(v)) {
 				nearest, radius = other, d
 			}
 		}

@@ -275,6 +275,9 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic bool, patient string) {
 	first := len(f.events)
 	technique := f.startTechnique(id, target, automatic)
+	if automatic && f.signatures() {
+		technique.profile = f.followUpProfile(f.tacticSkill(id).Owner)
+	}
 	before := 0
 	if target != nil {
 		before = target.HP
@@ -326,7 +329,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	}
 	f.startRhythm(id, first)
 	f.finishTechnique(technique)
-	f.resolveLinks(id, target, before)
+	f.resolveLinks(id, target, before, technique.profile)
 }
 
 func (f *fieldSession) recall() {
@@ -389,7 +392,9 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 	}
 	f.rider = ""
 	e.Chasing = true
-	if kind != "link" {
+	if kind == "link" {
+		e.Threat[actor] += f.damageThreat(actor, amount)
+	} else {
 		power, _, _ := f.bonus(actor)
 		amount = f.attackImpact(e, actor, amount+power+f.huntImpact(e, actor), kind)
 	}

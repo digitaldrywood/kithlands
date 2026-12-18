@@ -284,12 +284,16 @@ func (f *fieldSession) attackImpact(e *foeState, i, amount int, kind string) int
 		add += f.talent(i, "close")
 	}
 	amount += int(add)
+	e.Threat[i] += f.damageThreat(i, amount)
+	return amount
+}
+
+func (f *fieldSession) damageThreat(i, amount int) float64 {
 	threat := float64(amount) * (1 - f.talent(i, "threat"))
 	if i == f.roleIndex(tank) {
 		threat *= 1.8
 	}
-	e.Threat[i] += threat
-	return amount
+	return threat
 }
 func (f *fieldSession) healingImpact(i, target, amount int) int {
 	amount += int(f.talent(i, "restore"))

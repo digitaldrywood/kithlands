@@ -375,7 +375,27 @@ func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int,
 	return true
 }
 
+func (f *fieldSession) followUpProfile(i int) *tacticProfile {
+	if p, active := f.activeProfile(i); active {
+		return &p
+	}
+	return nil
+}
+
+func (f *fieldSession) allowFollowUp(i int, profile *tacticProfile, e *foeState, amount int) bool {
+	if profile == nil {
+		return true
+	}
+	decision := f.decisions[i]
+	safe := profile.Damage && f.threatSafe(i, *profile, e, amount, "link")
+	f.decisions[i] = decision
+	return safe
+}
+
 func (f *fieldSession) projectAttack(i int, e *foeState, base int, kind string) (int, float64) {
+	if kind == "link" {
+		return f.damageAfterWeakness(base), f.damageThreat(i, base)
+	}
 	sample := *e
 	power, _, _ := f.bonus(i)
 	if relic := f.activeHuntRelic(e, i); relic != nil {

@@ -95,6 +95,74 @@ func trainingCareers(f *fieldSession) []fieldHero {
 	return out
 }
 
+func TestWildfireThreat(t *testing.T) {
+	for _, scenario := range []string{"safe", "manual", "risk", "boss"} {
+		t.Run(scenario, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.awardXP(3000)
+			trainCore(t, f, "rook")
+			pulse(f, fieldCommand{Action: f.talentFrame("rook").Techniques[0].Action})
+			k, r := f.activeTechnique(striker)
+			if r == 0 || k.Effect != "scatter" {
+				t.Fatal("missing Cinder rain")
+			}
+			p := f.profilePair(striker).Normal
+			p.Avoid, p.Damage = true, true
+			if scenario == "risk" || scenario == "boss" {
+				p.Avoid = false
+			}
+			setProfile(t, f, striker, "normal", p)
+			if scenario == "boss" {
+				p.Avoid = true
+				setProfile(t, f, striker, "boss", p)
+				f.Foes[0] = *f.foe(f.reprise.Boss)
+			}
+			f.warp(point{})
+			f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+			f.Foes = f.Foes[:6]
+			for j := range f.Foes {
+				e := &f.Foes[j]
+				e.point = point{X: 1, Z: float64(j) / 2}
+				e.HP, e.MaxHP, e.Chasing, e.Returning = 900, 900, j != 5, false
+				e.Threat = [3]float64{500, 0, 0}
+			}
+			f.Foes[1].Threat[tank] = 0
+			f.Foes[2].Threat[striker] = 520
+			if scenario == "boss" {
+				f.Foes[0].HP = 1
+				if !f.bossEngaged() {
+					t.Fatal("boss profile inactive")
+				}
+			}
+			f.resolveOrderedCast("spark", &f.Foes[0], scenario != "manual", "")
+			if f.Foes[0].HP == 900 || scenario == "boss" && f.Foes[0].HP != 0 {
+				t.Fatal("lost primary")
+			}
+			for j := 1; j < len(f.Foes); j++ {
+				e := f.Foes[j]
+				risk := scenario == "manual" || scenario == "risk"
+				want := 0
+				if risk && j < 3 || !risk && (j == 3 || j == 4) {
+					want = int(k.Power[r-1])
+				}
+				if 900-e.HP != want {
+					t.Fatalf("enemy %d lost %d HP, want %d", j, 900-e.HP, want)
+				}
+				initial := 0.
+				if j == 2 {
+					initial = 520
+				}
+				if j == 2 && (f.leadingThreat(&e, false) == striker) != risk {
+					t.Fatal("wrong enemy focus after splash", e.Threat)
+				}
+				if math.Abs(e.Threat[striker]-initial-float64(want)*(1-f.talent(striker, "threat"))) > 1e-6 {
+					t.Fatalf("enemy %d threat %v", j, e.Threat)
+				}
+			}
+		})
+	}
+}
+
 func TestTechniqueSignatures(t *testing.T) {
 	sample := fresh(t)
 	for _, h := range trainingCareers(sample) {

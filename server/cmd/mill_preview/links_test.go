@@ -2,6 +2,30 @@ package main
 
 import "testing"
 
+func TestFollowUpLimit(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(600)
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.Chasing = true
+	e.MaxHP, e.HP = 1500, 1500
+	p := f.profilePair(striker).Normal
+	p.Damage, p.Avoid, p.Threat = true, true, 80
+	e.Threat[tank] = 100 - tankThreat
+	e.Threat[striker] = 69
+	f.decisions[striker] = "Casting"
+	f.Cooldowns["link:interrupt"] = 3
+	f.resolveLinks("spark", e, 1501, &p)
+	if e.HP != 1500 || f.Cooldowns["link:interrupt"] != 3 || f.decisions[striker] != "Casting" {
+		t.Fatal("unsafe follow-up consumed the window", e.HP, f.decisions)
+	}
+	e.Threat[striker] = 68
+	f.resolveLinks("spark", e, 1501, &p)
+	if e.HP != 1488 || e.Threat[striker] != 80 || f.Cooldowns["link:interrupt"] != 0 {
+		t.Fatal("safe follow-up lost or amplified", e.HP, e.Threat)
+	}
+}
+
 func TestPartyLinks(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")
