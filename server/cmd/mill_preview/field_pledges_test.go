@@ -255,6 +255,17 @@ func TestPledgeRecovery(t *testing.T) {
 }
 
 func TestPledgeReportMarker(t *testing.T) {
+	answers := map[string][2]string{
+		"alden": {"Blue key, half a turn", "Over the gravel shelf"},
+		"rook":  {"Two", "The amber ring"},
+		"mira":  {"White, green, blue", "Long, short, short"},
+		"brin":  {"The chipped wheel", "East gallery"},
+		"kest":  {"East to the eyrie", "Bitter fern"},
+		"fenn":  {"Two", "Reef mint"},
+		"vara":  {"Siv", "A bird facing left"},
+		"oren":  {"The green channel", "Along the outer ring"},
+		"sol":   {"Two flames", "One flash"},
+	}
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
 			f := fresh(t)
@@ -275,7 +286,27 @@ func TestPledgeReportMarker(t *testing.T) {
 				}
 				f.warp(f.place(site).point)
 				c := f.vowCard(d)
-				f.vowReply(c, "reply:"+c.Replies[route.Correct].ID)
+				if c == nil {
+					t.Fatal("missing report", branch)
+				}
+				if d.ID == "rook" && branch == 0 && !strings.Contains(c.Clue, "two pairs") {
+					t.Fatal("unclear number of children per jar", c.Clue)
+				}
+				for _, stop := range route.Stops {
+					if !strings.Contains(c.Clue, stop.Note) {
+						t.Fatal("missing evidence", stop.Note)
+					}
+				}
+				label := answers[d.ID][branch]
+				i := slices.IndexFunc(c.Replies, func(a answer) bool { return a.Label == label })
+				if i < 0 {
+					t.Fatal("missing answer", label)
+				}
+				before := f.count(route.Gift)
+				f.vowReply(c, "reply:"+c.Replies[i].ID)
+				if f.count(route.Gift) != before+2 {
+					t.Fatal("expected two gifts for", label)
+				}
 				if f.questHosts()[site] != "" || f.Marks["kept:"+d.ID] != 2 {
 					t.Fatal("report still active", branch)
 				}
