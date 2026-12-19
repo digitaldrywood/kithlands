@@ -750,12 +750,14 @@ func _instructor_route(id: String, hz: int) -> void:
 	var speed := 0.
 	var lag := 0.
 	var spin := 0.
+	var steps := 0.
 	var dt := 1. / hz
 	for frame in 5 * hz:
 		var t := frame * dt
 		guide.x = minf(2., floorf(t * 10.) * .1) * 2.25
 		var before := rig.position
 		var yaw := rig.rotation.y
+		var previous_stride: float = entry.stride
 		var player := Vector3(6., 0., 0.) if t < 2.8 else Vector3(4.5, 0., 2.)
 		residents._round(entry, player, t, dt)
 		residents._ground(entry, player)
@@ -765,6 +767,7 @@ func _instructor_route(id: String, hz: int) -> void:
 		spin = maxf(spin, absf(angle_difference(yaw, rig.rotation.y)) * hz)
 		if id == "fenn":
 			continue
+		steps += fposmod(entry.stride - previous_stride, 2.)
 		var support := INF
 		var drift := INF
 		for side in ["l", "r"]:
@@ -779,6 +782,9 @@ func _instructor_route(id: String, hz: int) -> void:
 		gap = maxf(gap, support)
 		if t >= .6 and t < 2.:
 			slip = maxf(slip, drift)
+	if id != "fenn":
+		var cadence := steps * 30.
+		check(cadence >= 155. and cadence <= 180., "%s instructor %.1f steps/min" % [id, cadence])
 	var label := "%s instructor %d Hz gap %.4f slip %.3f m/s peak %.2f m/s lag %.3f yaw %.2f rad/s" % [id, hz, gap, slip, speed, lag, spin]
 	print(label)
 	check(speed < 3. and lag < .5 and spin < 4. and gap < .009 and slip < .14, label)
@@ -1140,6 +1146,13 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--instructors" in OS.get_cmdline_user_args():
+		for id in ["fenn", "rook", "oren", "brin", "alden", "mira", "vara", "kest", "sol"]:
+			for hz in [30, 60, 120]:
+				_instructor_route(id, hz)
+				_instructor_return(id, hz)
+		quit(1 if failed else 0)
+		return
 	if "--flight" in OS.get_cmdline_user_args():
 		for id in ["fenn", "rook", "oren", "brin", "alden", "mira", "vara", "kest", "sol"]:
 			_flight(id)

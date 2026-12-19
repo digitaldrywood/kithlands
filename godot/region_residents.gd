@@ -84,9 +84,13 @@ class CourierLeg extends Skeleton3D:
 		shoe.skin = create_skin_from_rest_transforms()
 		shoe.skeleton = NodePath("CourierAnkle")
 
-	func run_step(rig: Node3D, phase: float, offset: float, lift: float, pitch: float, bank: Basis, settle: float, destination: Vector3) -> void:
+	func run_step(rig: Node3D, phase: float, offset: float, lift: float, pitch: float, bank: Basis, settle: float, destination: Vector3, swing_span: float) -> void:
 		if settle >= .0:
-			var start := .086 if planted.is_finite() else 0.
+			var walking := swing_span < .5
+			var start := (.115 if walking else .086) if planted.is_finite() else 0.
+			if walking and planted.is_finite():
+				lift = 0.
+				pitch = 0.
 			var progress := clampf((settle - start) / .135, 0., 1.)
 			var land := smoothstep(.24, .76, progress)
 			var rest_at := rig.transform.affine_inverse() * destination
@@ -97,15 +101,17 @@ class CourierLeg extends Skeleton3D:
 			var arc := sin(PI * progress) ** 2
 			place(lerpf(forward, rest_at.z, land), lift * hold + .065 * arc, pitch * hold, bank, 0., lateral, 1. - arc)
 			return
-		if phase >= .64:
+		var landing := 1. - swing_span
+		var release := maxf(.64, landing + .12)
+		if phase >= release:
 			planted = Vector3.INF
-		elif phase <= .43 and not planted.is_finite():
+		elif phase <= maxf(.43, landing) and not planted.is_finite():
 			planted = rig.transform * Vector3(thigh.position.x, 0., shin.position.z + offset)
 			plant_yaw = rig.rotation.y
 		if not planted.is_finite():
 			place(offset, lift, pitch, bank)
 			return
-		var hold := 1. - smoothstep(.43, .64, phase)
+		var hold := 1. - smoothstep(maxf(.43, landing), release, phase)
 		var pivot := angle_difference(rig.rotation.y, plant_yaw) * hold
 		var fixed := Basis(Vector3.UP, -pivot) * (rig.transform.affine_inverse() * planted)
 		var lateral := (fixed.x - thigh.position.x) * hold
@@ -984,7 +990,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		body.rotation.z = lean
 		body.get_node("Cowl").rotation.z = -lean
 	var clearance := absf(bank.x.y) * .18 + absf(bank.z.y) * unit * .5 * spread * spread
-	var crouch := .062 if step_length > .5 else .029
+	var crouch := .062 if step_length > 1. else .029
 	if entry.has("settle"):
 		var support := 1. - smoothstep(.12, .24, entry.settle)
 		weight = maxf(weight, support)
@@ -1016,7 +1022,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		var lift := .047 * arc * arc * amplitude
 		var pitch := .12 * sin(TAU * swing) * arc * amplitude
 		if step_length > .5 and (weight > .001 or entry.has("settle")):
-			leg.run_step(rig, 1. - absf(steps - center), offset, lift, pitch, bank, entry.get("settle", -1.), entry.get("destination", rig.position))
+			leg.run_step(rig, 1. - absf(steps - center), offset, lift, pitch, bank, entry.get("settle", -1.), entry.get("destination", rig.position), swing_span)
 		else:
 			var contact := 1. - arc * arc if courier else 0.
 			leg.place(offset, lift, pitch, bank, 0., 0., contact)
@@ -1128,15 +1134,20 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	entry.velocity = velocity
 	var speed := velocity.length()
 	var weight := smoothstep(.03, 1.65, speed)
-	var step_length := 1.14 if escorting else .5
+	var step_length := 1.14 if escorting else (.5 if swimmer else .8)
 	entry.stride = fmod(entry.stride + step.length() / step_length, 2.)
-	if escorting and not swimmer:
-		if speed >= 1.65 or speed > previous_speed + .02:
+	if not swimmer:
+		var threshold := 1.65 if escorting else 1.2
+		if speed >= threshold or speed > previous_speed + .02:
 			if entry.erase("settle"):
 				for leg in entry.get("legs", []):
 					leg.planted = Vector3.INF
-		elif previous_speed >= 1.65 and change.length_squared() < .09 and not entry.has("reversal"):
+		elif previous_speed >= threshold and change.length_squared() < .09 and not entry.has("reversal"):
 			entry.settle = 0.
+			if not escorting and entry.has("legs"):
+				var trailing := roundi(entry.stride) % 2
+				if entry.legs[1 - trailing].planted.is_finite():
+					entry.legs[trailing].planted = Vector3.INF
 		if entry.has("settle"):
 			entry.destination = at
 			entry.settle = minf(.25, entry.settle + dt)
