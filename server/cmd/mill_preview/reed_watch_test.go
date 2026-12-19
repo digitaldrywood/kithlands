@@ -257,6 +257,37 @@ func TestReedWatchLookout(t *testing.T) {
 	}
 }
 
+func TestReedWatchApproach(t *testing.T) {
+	f, bat, thief := reedWatch(t, 3)
+	f.warp(point{54, 42})
+	bat.point = point{51, 36}
+	thief.point = point{56, 34}
+	f.selectTarget(bat.ID)
+	at := f.anchor()
+	view := f.frame(false)
+	if view.Focus == nil || !view.Focus.ApproachRisk || len(view.Focus.AssistIDs) != 1 || view.Focus.AssistIDs[0] != thief.ID || thief.dist(at) <= patrolAssistRange {
+		t.Fatalf("no warning before closing on bat at %v with thief at %v from %v: %+v", bat.point, thief.point, at, view.Focus)
+	}
+	f.Leader = healer
+	f.Members[healer] = at
+	view = f.frame(false)
+	if view.Focus == nil || view.Focus.ApproachRisk || len(view.Focus.AssistIDs) != 0 {
+		t.Fatalf("ranged attack incorrectly warns of a melee approach: %+v", view.Focus)
+	}
+	f.Leader = tank
+	if f.anchor() != at || f.inBattle() || len(f.path) != 0 {
+		t.Fatal("preview initiated combat or movement")
+	}
+	f.engage(bat.ID)
+	for range 25 {
+		pulse(f, fieldCommand{})
+		if thief.Chasing && bat.Chasing {
+			return
+		}
+	}
+	t.Fatal("pursuit did not draw the linked patrol")
+}
+
 func TestReedWatchAssistWarning(t *testing.T) {
 	f := fresh(t)
 	f.warp(point{52.8, 40.4})

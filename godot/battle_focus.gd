@@ -79,6 +79,8 @@ static func preview(aim: Dictionary, count: int) -> String:
 	var style := attack_style(aim)
 	if aim.has("detection"):
 		var warning := "  ·  +%d may join" % count if count > 0 else ""
+		if count > 0 and aim.get("approach_risk", false):
+			warning = "  ·  +%d if closer" % count
 		return "%s  ·  Aggro %s m%s" % [style, str(aim.detection).trim_suffix(".0"), warning]
 	if count > 0:
 		return "%s  ·  %d may join" % [style, count]
@@ -97,12 +99,19 @@ static func layout(hud, x: float, y: float) -> void:
 		if aim.has("detection"):
 			tip += "\nSpots you within %s m with a clear view." % str(aim.detection).trim_suffix(".0")
 			if aim.has("assist_ids"):
-				tip += "\nGold + marks patrols that may join from here."
+				var names := PackedStringArray()
+				for enemy in hud.info.enemies:
+					if enemy.id in aim.assist_ids:
+						names.append(enemy.name)
+				var patrol := ", ".join(names) if names else "Nearby patrols"
+				var when := " as you close in" if aim.get("approach_risk", false) else " from here"
+				tip += "\nGold +  ·  %s may join%s." % [patrol, when]
 		if aim.get("trial_contact"):
 			tip += "\nFor the trial, return to " + str(aim.trial_contact) + " before winning this fight."
 		if aim.get("elite", false):
 			tip += "\nCrowned enemy · Activates Boss orders in combat"
 		hud._place(hud.pursue, x, y, 266, 79, tip)
+		hud.pursue.refresh_hint()
 		hud._place(hud.target, x + 270, y, 74, 79, "Cycle nearby enemies  [Tab]")
 	elif not hud.target.disabled and not hud.info.get("combat") and not hud.info.get("can_scout"):
 		hud.target.hide()

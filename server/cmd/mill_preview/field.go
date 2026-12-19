@@ -887,7 +887,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		e.AssistCount = 0
 		if e.ID == f.Target && frame.Focus != nil && !e.Chasing && !f.wardedPatrol(&e) {
 			frame.Focus.Detection = f.detectionRange(e.ID, f.world.Patrols[i].Group, f.combatSpec(e.fieldEnemy).Aggro)
-			frame.Focus.AssistIDs = f.patrolAssistIDs(i)
+			frame.Focus.AssistIDs, frame.Focus.ApproachRisk = f.patrolAssistIDs(i)
 			e.AssistCount = len(frame.Focus.AssistIDs)
 		}
 		if liveBlast(&e) && !e.Aftershock {

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Before a linked pull
+
+Select the Mill Bat from the marsh. [The marker beside the Copper Thief](proofs/expedition-pursuit-1HE4Lr/warning.webp) now clears the target panel. [Hold the pointer still and switch between Alden and Mira](proofs/expedition-pursuit-1HE4Lr/switch.webp) to see the risk change with reach. Headless Chrome used paused patrols at the ends of their routes. The warning compares visible allies at the current and projected attack positions. Moving enemies can change the outcome.
+
+From server run GOMAXPROCS=1 nice -n 19 go test ./cmd/mill_preview -run '^Test(LanternRuins.*|ReedWatch.*)$' -v -count=1. [Matched parties](proofs/expedition-pursuit-1HE4Lr/combat.txt) reached 19% versus 82% minimum health at level three and 22% versus 67% at level five with three heroes. Both solo passive attempts wiped. Active play cleared both. The approach test also confirmed the second enemy joined the melee attack. Godot headless passed field_notice_test.gd. The preceding journal build passed make test and make balance-sim.
+
 ## December 19 · Linn’s original clue
 
 The journal retains the thread heard at hand-in for smith, nettle, brew, soup and drovers. Older saves keep the lead and the ending without guessing which clue the player heard. All five smith branches failed after advancing in the old build. The new tests advance and reload through the remaining quests, check Tess’s handoff and cover a legacy save. In an isolated Chrome fixture [Linn’s brass shaving](proofs/expedition-thread-KA1vcM/smith.webp) remains after the bell, and View opens [The night watch](proofs/expedition-thread-KA1vcM/watch.webp) as an offer.

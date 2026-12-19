@@ -33,6 +33,7 @@ func _initialize() -> void:
 	assert(FOCUS.preview({"detection": 4.5}, 1) == "Melee  ·  Aggro 4.5 m  ·  +1 may join")
 	assert(FOCUS.preview({"detection": 6, "shot_reach": 7}, 0) == "Ranged 7 m  ·  Aggro 6 m")
 	assert(FOCUS.preview(aim, 0) == "Ranged 5.75 m  ·  Your reach 7 m")
+	assert(FOCUS.preview({"detection": 4.5, "approach_risk": true}, 1) == "Melee  ·  Aggro 4.5 m  ·  +1 if closer")
 	assert(FOCUS.preview(aim, 2) == "Ranged 5.75 m  ·  2 may join")
 	assert(FOCUS.preview({"reach": 2.55}, 1) == "Melee  ·  1 may join")
 	assert(FOCUS.preview({"reach": 2.55}, 0) == "Melee  ·  Your reach 2.55 m")

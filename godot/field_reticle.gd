@@ -108,7 +108,13 @@ func _draw_assist(actor, camera: Camera3D, unit: float) -> void:
 	var chest: Vector3 = actor.global_position + Vector3.UP * actor.anchor_height * .55
 	if not camera.is_position_in_frustum(chest):
 		return
-	draw_set_transform(camera.unproject_position(chest) + Vector2(39, 0) * unit, 0, Vector2.ONE * unit)
+	var screen := get_viewport_rect().size / unit
+	var marker := camera.unproject_position(chest) / unit + Vector2(39, 0)
+	marker = marker.clamp(Vector2(16, 16), screen - Vector2(16, 16))
+	var panel: Rect2 = hud.pursue.get_rect().merge(hud.target.get_rect()).grow_side(SIDE_BOTTOM, 36.).grow(17.)
+	if panel.has_point(marker):
+		marker.y = panel.end.y
+	draw_set_transform(marker * unit, 0, Vector2.ONE * unit)
 	var diamond := PackedVector2Array([Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP])
 	for i in diamond.size():
 		diamond[i] *= 13

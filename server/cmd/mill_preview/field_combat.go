@@ -15,13 +15,15 @@ const (
 	scoutRange        = 14.0
 )
 
-func (f *fieldSession) patrolAssistIDs(i int) []string {
+func (f *fieldSession) patrolAssistIDs(i int) ([]string, bool) {
 	e := &f.Foes[i]
 	group := f.world.Patrols[i].Group
 	here := f.anchor()
 	if group == "" || e.HP <= 0 || e.Returning || e.Chasing || f.wardedPatrol(e) || !f.mesh.clear(e.point, here) {
-		return nil
+		return nil, false
 	}
+	approach := e.toward(here, f.approachReach())
+	var risk bool
 	var ids []string
 	for j := range f.Foes {
 		if i == j || f.world.Patrols[j].Group != group {
@@ -31,11 +33,19 @@ func (f *fieldSession) patrolAssistIDs(i int) []string {
 		if ally.HP <= 0 || ally.Returning || ally.Chasing || f.wardedPatrol(ally) {
 			continue
 		}
-		if ally.dist(here) <= max(patrolAssistRange, f.patrolReach(ally.ID, f.combatSpec(ally.fieldEnemy).Aggro)) && f.mesh.clear(ally.point, here) {
-			ids = append(ids, ally.ID)
+		radius := max(patrolAssistRange, f.patrolReach(ally.ID, f.combatSpec(ally.fieldEnemy).Aggro))
+		if !f.mesh.clear(ally.point, here) {
+			continue
 		}
+		if ally.dist(here) > radius {
+			if ally.dist(approach) > radius || !f.mesh.clear(ally.point, approach) {
+				continue
+			}
+			risk = true
+		}
+		ids = append(ids, ally.ID)
 	}
-	return ids
+	return ids, risk
 }
 
 func (f *fieldSession) foe(id string) *foeState {

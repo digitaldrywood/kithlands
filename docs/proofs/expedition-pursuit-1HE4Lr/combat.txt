@@ -1,0 +1,12 @@
+    reed_watch_test.go:160: size=1 active=false wipes=1 downs=1 low=0 ticks=71 counters=0 remaining=78/100
+    reed_watch_test.go:160: size=1 active=true wipes=0 downs=0 low=34 ticks=144 counters=2 remaining=0/0
+    reed_watch_test.go:160: size=2 active=false wipes=0 downs=1 low=0 ticks=165 counters=0 remaining=0/0
+    reed_watch_test.go:160: size=2 active=true wipes=0 downs=0 low=70 ticks=63 counters=1 remaining=0/0
+    reed_watch_test.go:160: size=3 active=false wipes=0 downs=0 low=19 ticks=110 counters=0 remaining=0/0
+    reed_watch_test.go:160: size=3 active=true wipes=0 downs=0 low=82 ticks=63 counters=1 remaining=0/0
+    reed_watch_test.go:215: size=1 active=false bat=93 thief=134 party=[59 0 0] low=0 downs=1 counters=0 ticks=55
+    reed_watch_test.go:215: size=1 active=true bat=0 thief=0 party=[26 0 0] low=38 downs=0 counters=2 ticks=135
+    reed_watch_test.go:215: size=2 active=false bat=93 thief=0 party=[59 49 0] low=0 downs=2 counters=0 ticks=155
+    reed_watch_test.go:215: size=2 active=true bat=0 thief=0 party=[40 49 0] low=67 downs=0 counters=1 ticks=63
+    reed_watch_test.go:215: size=3 active=false bat=0 thief=0 party=[23 49 52] low=22 downs=0 counters=0 ticks=111
+    reed_watch_test.go:215: size=3 active=true bat=0 thief=0 party=[53 49 52] low=67 downs=0 counters=1 ticks=54

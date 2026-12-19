@@ -137,7 +137,7 @@ var members: Array[PARTY_FRAME] = []
 var nearby: Array[Button] = []
 var loot_button: Button
 var target := Button.new()
-var pursue := Button.new()
+var pursue := preload("res://field_hint_button.gd").new()
 var zoom := Button.new()
 var light := Button.new()
 var power_button := Button.new()

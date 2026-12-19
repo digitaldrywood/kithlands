@@ -535,6 +535,10 @@ func (f *fieldSession) engage(id string) {
 	f.path = nil
 	f.approachTarget()
 }
+func (f *fieldSession) approachReach() float64 {
+	return f.attackReach(f.Leader) - .2
+}
+
 func (f *fieldSession) approachTarget() {
 	if f.engaging == "" {
 		return
@@ -547,7 +551,7 @@ func (f *fieldSession) approachTarget() {
 	}
 	// Stop just inside basic attack range. Cut the visible route short as
 	// soon as a bend opens a firing line, even if the enemy is moving.
-	reach := f.attackReach(f.Leader) - .2
+	reach := f.approachReach()
 	if f.mesh.clear(e.point, f.anchor()) {
 		if e.dist(f.anchor()) > reach+1e-6 {
 			f.path = append(f.path[:0], e.toward(f.anchor(), reach))

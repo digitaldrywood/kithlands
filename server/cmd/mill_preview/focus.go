@@ -6,6 +6,7 @@ import "strconv"
 type focusReadout struct {
 	TrialContact string      `json:"trial_contact,omitempty"`
 	AssistIDs    []string    `json:"assist_ids,omitempty"`
+	ApproachRisk bool        `json:"approach_risk,omitempty"`
 	Detection    float64     `json:"detection,omitempty"`
 	Scouting     bool        `json:"scouting,omitempty"`
 	Quest        *focusQuest `json:"quest,omitempty"`
