@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Landing into a harvest and stopping to talk
+
+All nine heroes used to hit the ground immediately on starting a cast or harvest in midair. In 18 headless cases each arc now keeps both takeoff and touchdown. The cast can continue in flight. The harvesting pose waits for landing while the server keeps its original timer. In Chrome, [pressing F during Alden’s jump](proofs/expedition-motion-VWimKLqQ/airborne.webp) led to [the sickle stroke](proofs/expedition-motion-VWimKLqQ/cutting.webp) and [the mill objective](proofs/expedition-motion-VWimKLqQ/mill.webp).
+
+[Lockhand Bren at a stop](proofs/expedition-motion-VWimKLqQ/parked.webp) now uses his current position for [conversation](proofs/expedition-motion-VWimKLqQ/resume-offer.webp) and eases out of the head tilt [when walking resumes](proofs/expedition-motion-VWimKLqQ/rejoined.webp). Checked tall and short visitors across nine guide rigs at 30, 60 and 120 Hz on a grade. For the eight walking rigs, the heel and toe checks allow less than 1 cm of movement after settling. The wider view shows the interaction and the headless tests measure the pose.
+
+Ran Godot headless with `scripts/field_jump_test.gd -- --impulse` and `scripts/field_civic_test.gd` with `--escort` and `--departure`. Ran `node client/e2e/expedition-council.mjs 21876 alden --first-offer --keyboard --jump-harvest` and `node client/e2e/expedition-turn.mjs 21876 --guide --escort --pause-guide --hero=alden`. Prettier passed on the modified script. The full `make test` run started at 21357d4f passed. Later Go changes have focused tests recorded below.
+
 ## December 19 · Loot prompts and key bindings
 
 A kill grants XP immediately. The defeat notice asks you to loot the body. The nearby prompt shows the correct shortcut or touch action. Potion and Tempest supply awards appear on collection. In Chrome [the bat was still holding six gold and a weapon](proofs/expedition-loot-BNC0hsU9/live-drop.webp) until a tap produced [the receipt](proofs/expedition-loot-BNC0hsU9/live-cleared.webp). [Y assigned to Strike](proofs/expedition-loot-BNC0hsU9/remap.webp) moved loot to 1.

@@ -386,7 +386,15 @@ async function run() {
       }
       for (let count = 1; count <= 3; count++) {
         const gathered = frame((f) => f.detour?.harvest?.[bed] === count);
-        await press("f");
+        if (count === 1 && process.argv.includes("--jump-harvest")) {
+          await press("Space");
+          const working = frame((f) => f.gathering === bed);
+          await page.keyboard.press("f");
+          await working;
+          await page.screenshot({ path: join(dir, "airborne.png") });
+        } else {
+          await press("f");
+        }
         if (count === 1) await shot("cutting");
         const next = await gathered;
         if (count === 3) {

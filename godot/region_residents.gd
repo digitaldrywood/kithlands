@@ -761,7 +761,7 @@ func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Di
 func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	var rig: Node3D = entry.rig
 	var body: Node3D = entry.body
-	var diff: Vector3 = point - entry.home
+	var diff: Vector3 = point - rig.position
 	var distance := diff.length_squared()
 	var speaking: bool = entry.get("speaking", false)
 	var attention := move_toward(float(entry.get("attention", 0.)), 1. if speaking else 0., dt * 2.5)
@@ -772,7 +772,7 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	if entry.has("listener"):
 		var eyes: MeshInstance3D = entry.eyes
 		var sight: Vector3 = entry.listener - eyes.to_global(eyes.get_aabb().get_center())
-		diff = entry.listener - entry.home
+		diff = entry.listener - rig.position
 		var local := rig.global_basis.inverse() * sight
 		pitch = clampf(-atan2(local.y, maxf(.6, Vector2(local.x, local.z).length())), -.65, .51)
 	var yaw := atan2(diff.x, diff.z) if distance < 66. or speaking else .46 * sin(.57 * t)
@@ -1044,7 +1044,18 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 		if rig.position.distance_squared_to(home) > .000001 or speed > .009 or entry.has("pivot"):
 			_pursue(entry, {}, home, player, t, dt, true)
 			return true
-	if not guide or not entry.has("stride"):
+	if entry.has("talk_site") and guide and entry.has("stride") and not entry.has("reversal"):
+		var stop := Vector3(guide.x, rig.position.y, guide.z)
+		var speed: float = entry.get("velocity", Vector3.ZERO).length()
+		if rig.position.distance_squared_to(stop) < .000001 and speed < .009:
+			rig.visible = stop.distance_squared_to(player) < 450.
+			if rig.visible:
+				_receive(entry, player, t + entry.phase, dt)
+			entry.velocity = Vector3.ZERO
+			entry.resting_guide = true
+			return true
+	var departing := entry.erase("resting_guide")
+	if not guide or not entry.has("stride") or departing:
 		_release_stance(entry)
 		for key in ["turn_angle", "pivot", "start_yaw", "reversal", "last_report", "report_age", "velocity", "rate", "stride", "settle", "destination", "departure"]:
 			entry.erase(key)
@@ -1061,7 +1072,10 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 		entry.departure = {
 			"elapsed": 0., "arm": arm.quaternion, "wrist": wrist.quaternion,
 			"lean": entry.body.rotation.z, "tilt": entry.body.get_node("Cowl").rotation.z,
+			"pitch": entry.body.get_node("Cowl").rotation.x,
 		}
+		entry.erase("attention")
+		entry.erase("inclination")
 		entry.hand.basis = Basis.IDENTITY
 		entry.hand.set_blend_shape_value(0, 0.)
 		entry.hand.set_blend_shape_value(1, 0.)
@@ -1213,7 +1227,9 @@ func _lower_arm(entry: Dictionary, dt: float) -> void:
 	arm.quaternion = pose.arm.slerp(Quaternion(Vector3.RIGHT, arm.rotation.x), amount)
 	wrist.quaternion = pose.wrist.slerp(Quaternion(Vector3.RIGHT, wrist.rotation.x), amount)
 	entry.body.rotation.z = pose.lean * (1. - amount)
-	entry.body.get_node("Cowl").rotation.z = pose.tilt * (1. - amount)
+	var head: Node3D = entry.body.get_node("Cowl")
+	head.rotation.z = pose.tilt * (1. - amount)
+	head.rotation.x = lerp_angle(pose.pitch, head.rotation.x, amount)
 	if amount >= 1.:
 		entry.erase("departure")
 

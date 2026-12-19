@@ -615,11 +615,37 @@ func _escort_route(id: String, hz: int) -> void:
 		check(rig.position.distance_to(paused_at) < .005, label + " pause shifted guide")
 	check(person.get("talk_site") == person.guide, label + " paused guide not selectable")
 	check(not residents.fellow._ring.visible and not residents.fellow._label.visible, label + " paused marker")
+	var eyes: MeshInstance3D = person.eyes
+	var head: Node3D = person.body.get_node("Cowl")
+	var visitor_at := paused_at + rig.global_basis.z.normalized() * 2.
+	var face_y := eyes.to_global(eyes.get_aabb().get_center()).y
+	var feet := {}
+	var slide := 0.
+	person.speaking = true
+	for i in 2 * hz:
+		person.listener = Vector3(visitor_at.x, face_y + (1. if i < hz else -.65), visitor_at.z)
+		residents._escort(person, visitor_at, 6. + i * dt, dt)
+		residents._ground(person, visitor_at)
+		if i == hz - 1 or i == 2 * hz - 1:
+			var aim: Vector3 = person.listener - eyes.to_global(eyes.get_aabb().get_center())
+			check(head.global_basis.z.angle_to(aim) < .13, label + " looked past visitor")
+		if id != "fenn" and i >= hz / 2:
+			for mark in ["heel_l", "heel_r", "toe_l", "toe_r"]:
+				var ink: Vector4 = patch.ink.get_shader_parameter(mark)
+				var foot := patch.to_global(Vector3(ink.x, ink.z - patch.HEIGHT, ink.y))
+				if not feet.has(mark):
+					feet[mark] = foot
+				slide = maxf(slide, foot.distance_to(feet[mark]))
+	check(person.get("attention", 0.) > .99 and slide < .01, label + " conversation drift %.4f" % slide)
+	person.erase("listener")
+	person.erase("speaking")
+	var pitch := head.rotation.x
 	pause.paused = false
 	pause.active = true
 	residents.fellow.refresh({"fellow": pause, "combat": true}, false)
 	residents._escort(person, Vector3.ZERO, 6., dt)
 	check(not person.has("talk_site") and rig.position.distance_to(paused_at) < .005, label + " resume")
+	check(absf(head.rotation.x - pitch) < .04 and not person.has("inclination"), label + " snapped on resume")
 	target.x = -8.
 	target.z = 0.
 	residents._escort(person, Vector3.ZERO, 6., dt)
@@ -1159,6 +1185,12 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--escort" in OS.get_cmdline_user_args():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			for hz in [30, 60, 120]:
+				_escort_route(id, hz)
+		quit(int(failed))
+		return
 	if "--instructors" in OS.get_cmdline_user_args():
 		for id in ["fenn", "rook", "oren", "brin", "alden", "mira", "vara", "kest", "sol"]:
 			for hz in [30, 60, 120]:

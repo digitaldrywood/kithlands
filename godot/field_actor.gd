@@ -618,7 +618,7 @@ func set_mount(model: String) -> void:
 func _process(dt: float) -> void:
 	if jumping:
 		rig.position.y = 0.
-		if down or not visible or gathering or _charge or not bones.leap.advance(dt):
+		if down or not visible or not bones.leap.advance(dt):
 			bones.leap = null
 	if not visible:
 		_mend_targets.clear()
@@ -661,10 +661,9 @@ func _process(dt: float) -> void:
 		var moved := goal.distance_squared_to(_work_origin) > .04
 		# Keep the confirmed action queued while interpolation closes the last
 		# span. The work timer only runs once the displayed boots arrive.
-		var arrived := position.distance_squared_to(_work_origin) <= .0225
+		var arrived := not jumping and position.distance_squared_to(_work_origin) <= .0225
 		working = bones.job.advance(dt, gathering, covered, down or attack > 0. or moved, arrived)
 		if working and not down:
-			bones.leap = null
 			direction = bones.job.focus - position
 		_wind = lerpf(_wind, float(_charge and not down), 1. - exp(-dt * 8.5))
 		bones.charge = _wind

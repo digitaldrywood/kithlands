@@ -72,6 +72,31 @@ func _impulse(actor: ACTOR, profile: Dictionary, reduced: bool) -> void:
 	check(largest < 1.5, label)
 
 
+func _channel_jump(actor: ACTOR, profile: Dictionary, casting: bool) -> void:
+	var label: String = profile.style + (" casting" if casting else " gathering")
+	var dt: float = profile.duration / 60.
+	var contacts := []
+	check(actor.jump(profile, false), label + " jump refused")
+	if not actor.jumping:
+		return
+	actor.bones.leap.contact.connect(func(landed): contacts.append(landed))
+	for tick in 30:
+		actor._process(dt)
+	var height := actor.rig.position.y
+	actor.channel("" if casting else "mint", {"id": "mint", "x": .4, "z": 0.}, casting)
+	actor._process(dt)
+	check(actor.jumping and actor.rig.position.y > height * .9, label + " cut the arc short")
+	for tick in 32:
+		actor._process(dt)
+		if actor.jumping:
+			check(actor.bones.job.weight == 0., label + " started work in flight")
+	check(contacts == [false, true] and not actor.jumping, label + " lost ground contact")
+	check(actor.bones.charge > .5 if casting else actor.bones.job.weight > 0., label + " lost action")
+	actor.channel("", {}, false)
+	for tick in 60:
+		actor._process(dt)
+
+
 func _run() -> void:
 	var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
 	var data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
@@ -103,6 +128,8 @@ func _run() -> void:
 				for tick in 30:
 					hero._process(1. / 60.)
 				_impulse(hero, story.jump, reduced)
+			for casting in [true, false]:
+				_channel_jump(hero, story.jump, casting)
 			hero.free()
 		if "--impulse" in OS.get_cmdline_user_args():
 			quit(int(failed))
