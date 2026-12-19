@@ -425,6 +425,7 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 			return existing
 	var skin_mesh := ArrayMesh.new()
 	var forefoot := PackedVector3Array()
+	var sole_profile := PackedVector2Array()
 	for i in boot.mesh.get_surface_count():
 		var surface := boot.mesh.surface_get_arrays(i)
 		var original := source.surface_get_material(i)
@@ -436,6 +437,10 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 		weights.resize(vertices.size() * 4)
 		for j in vertices.size():
 			var k := j * 4
+			if vertices[j].y <= ankle.y - .095:
+				var point := Vector2(vertices[j].z, vertices[j].y - ankle.y)
+				if not sole_profile.has(point):
+					sole_profile.append(point)
 			if vertices[j].y <= ankle.y - .105 and vertices[j].z > .10 and absf(vertices[j].x) > .074:
 				if forefoot.is_empty():
 					forefoot.resize(2)
@@ -456,6 +461,7 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 		skin_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		skin_mesh.surface_set_material(i, boot.get_active_material(i))
 	skin_mesh.set_meta(&"_forefoot", forefoot)
+	skin_mesh.set_meta(&"_sole_profile", Geometry2D.convex_hull(sole_profile))
 	if stock:
 		source.set_meta(&"_weighted_boot", weakref(skin_mesh))
 	return skin_mesh
@@ -486,6 +492,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"shoe": limb,
 			"full_boot": skin_mesh,
 			"forefoot": skin_mesh.get_meta(&"_forefoot"),
+			"sole_profile": skin_mesh.get_meta(&"_sole_profile"),
 			"slim_boot": null,
 			"hip": thigh.position,
 			"upper": boot.position,
@@ -498,6 +505,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"heading": 0.,
 			"pivot": Vector3.ZERO,
 			"grade": Vector2.ZERO,
+			"uneven": 0.,
 			"floor": 0.,
 			"size": clampf(absf(thigh.position.x) / .114, .87, 1.13),
 			"release": Vector3.ZERO,
@@ -836,6 +844,12 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		leg.transfer = 1.
 	leg.pivot = _rig.to_global(Vector3(p.x, .114, p.z))
 	leg.roll = _toe_roll(leg, index)
+	var rocker := 0.
+	if not leap and not riding and _stopping >= SETTLE_TIME and fallen == 0.:
+		var weight := smoothstep(.79, 1.48, absf(_velocity.z)) * _move * smoothstep(.55, .92, absf(_direction.z))
+		var heel := (1. - smoothstep(.0, .24, t / support)) + smoothstep(.77, 1., swing)
+		var toe := smoothstep(.73, 1., t / support) * (1. - smoothstep(.0, .24, swing))
+		rocker = (toe * (.145 + .035 * _run) - heel * (.09 - .056 * _run)) * weight * _direction.z
 	if leap and _flight and not riding:
 		var reach_ground := leap.reach_ground(t)
 		p.y = lerpf(p.y, .114, reach_ground)
@@ -856,6 +870,18 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	else:
 		leg.grade = Vector2.ZERO
 		leg.floor = 0.
+	rocker *= 1. - smoothstep(.025, .135, leg.grade.length())
+	if footing.is_valid():
+		rocker *= 1. - smoothstep(.0005, .0025, leg.uneven)
+	if absf(rocker) > .0001 and not leg.sole_profile.is_empty():
+		var level := Basis.from_euler(Vector3(leg.grade.x, _yaw(leg, index), leg.grade.y))
+		var roll_axis := Vector2(sin(rocker), -cos(rocker))
+		var depth := -INF
+		for point: Vector2 in leg.sole_profile:
+			depth = maxf(depth, point.dot(roll_axis))
+		var advance := (.108 + depth) * tan(.5 * rocker)
+		p += level * Vector3(0., depth - .108, advance)
+		leg.roll += rocker
 	if leg.fixed and not was_fixed and _flight and fallen == 0. and not leap and not riding:
 		footfall.emit(_rig.to_global(p), false)
 	return p
@@ -923,6 +949,7 @@ func _surface(leg: Dictionary, at: Vector3, index: int) -> float:
 		.33
 	)
 	leg.grade = Vector2(atan(slope.x), atan(slope.y))
+	leg.uneven = maxf(absf(front + toe * slope.x - center), absf((outer + inner) * .5 - center))
 	var along := maxf(front + toe * slope.x, rear - heel * slope.x)
 	var across := maxf(outer - edge * slope.y, inner + edge * slope.y)
 	for point: Vector3 in leg.forefoot:
@@ -961,7 +988,7 @@ func _riding_foot(index: int) -> Quaternion:
 
 
 func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> void:
-	var hip: Vector3 = base * leg.hip
+	var hip := base * get_bone_pose_position(leg.thigh)
 	var chain := goal - hip
 	var a: float = leg.upper.length()
 	var b: float = leg.lower.length()
@@ -1142,7 +1169,8 @@ func animate(
 		- flinch * 0.31
 		+ breath * 0.018
 	)
-	var twist := stride * (.163 - mass * .068) + posture.y + job.spine.y * _work + flinch * 0.17
+	var shoulder_swing := stride * (.163 - mass * .068)
+	var twist := shoulder_swing + posture.y + job.spine.y * _work + flinch * 0.17
 	var roll := (
 		posture.z
 		- 0.048 * sway
@@ -1273,12 +1301,19 @@ func animate(
 	if _swimmer:
 		base = _swimmer.settle(self, base, dt, _work, attack, flinch)
 	else:
+		var travel := 0. if riding else (1. - fallen) * (1. - _work)
+		if leap:
+			travel *= 1. - smoothstep(.0, .5, leap.tuck + leap.compression * 4.)
+		var counter_yaw := -shoulder_swing * (1.56 + .17 * _run) * travel
+		var pelvis := Basis(Vector3.UP, counter_yaw)
 		# Lower the hips only as much as the planted side needs. This avoids
 		# stretching the knee or skating when the stride reaches its limit.
 		for i in 2:
 			var leg := _legs[i]
 			var goal := goal_l if i == 0 else goal_r
-			var diff: Vector3 = base * leg.hip - goal
+			var hip: Vector3 = pivot + pelvis * (leg.hip - pivot)
+			set_bone_pose_position(leg.thigh, hip)
+			var diff: Vector3 = base * hip - goal
 			var reach_max: float = leg.upper.length() + leg.lower.length() - 0.002
 			var excess := (
 				diff.y - sqrt(maxf(0.0, reach_max * reach_max - diff.x * diff.x - diff.z * diff.z))

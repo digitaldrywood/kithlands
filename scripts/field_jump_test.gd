@@ -79,6 +79,12 @@ func _run() -> void:
 		push_error("Missing field origins")
 		quit(1)
 		return
+	if "--running" in OS.get_cmdline_user_args():
+		for story in data.stories:
+			if story.id != "fenn":
+				_running_rates(story.jump)
+		quit(int(failed))
+		return
 	if OS.get_cmdline_user_args().is_empty() or "--camera" in OS.get_cmdline_user_args():
 		for story in data.stories:
 			for hz in [30, 60, 120]:
@@ -210,8 +216,8 @@ func _run() -> void:
 			_standing_jump(model, profile, 60, false, true)
 			_ride(actor, profile, model)
 		if not actor.bones._swimmer:
+			_running_rates(profile)
 			for rate in [30, 60, 120]:
-				_running(profile, rate)
 				for reverse in [false, true]:
 					for late in [false, true]:
 						for turn in [-1, 0, 1]:
@@ -219,7 +225,6 @@ func _run() -> void:
 							if rate == 60:
 								_hillside(profile, rate, reverse, turn, late, .5)
 								_hillside(profile, rate, reverse, turn, late, -.5)
-			_running(profile, 60, true)
 		_interruptions(actor, profile)
 		actor.free()
 		print("%s jump %.3f m, reduced %.3f m" % [card.id, normal, reduced])
@@ -1563,6 +1568,12 @@ func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: b
 	print("%s launch %.5f land %.5f low %.5f slip %.5f" % [label, gap_at_launch, gap_at_landing, low, drift])
 	check(absf(gap_at_launch) < .01 and absf(gap_at_landing) < .01 and low > -.002 and drift < .003, label + " bad support")
 	runner.free()
+
+
+func _running_rates(profile: Dictionary) -> void:
+	for rate in [30, 60, 120]:
+		_running(profile, rate)
+	_running(profile, 60, true)
 
 
 func _running(profile: Dictionary, rate: int, variable := false) -> void:

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Weight transfer on foot
+
+Hips and shoulders previously turned together. The eight walking rigs now shift the leading hip forward against the shoulder swing and roll over each boot's sole. Fenn retains the swimming motion. [Alden](proofs/expedition-gait-hTBMy3kF/alden.webp) and [Brin](proofs/expedition-gait-hTBMy3kF/brin.webp) show the change most clearly. Inspected all nine browser sheets from node client/e2e/expedition-turn.mjs 21776 --gait --roster. Rows show walking, running, then stopping and backing up. Some running and jumping captures cropped the leading edge. Oren stops behind a post. Widened the capture for future runs. Head stability, other angles and native comparison remain open.
+
+[Foot and hip measurements](proofs/expedition-gait-hTBMy3kF/measurements.txt) cover 96 combinations of race, direction, speed and frame rate. Headless field_stride_test, field_pivot_test, field_motion_test, field_outfit_motion_test and field_jump_test with --impulse and --running passed, including 384 running jumps.
+
 ## December 19 · Armor between breakpoints
 
 Alden’s Bracken mail adds six armor and raises normal absorption from one to three. Checked the [loot tooltip](proofs/expedition-protection-dKcUqNIb/desktop-hint.webp), [portrait inspection](proofs/expedition-protection-dKcUqNIb/portrait-inspect.webp) and [Bags after restarting](proofs/expedition-protection-dKcUqNIb/desktop-bag.webp) with node client/e2e/expedition-loot.mjs 21775 --inspect --armor. An earlier layout buried the change below the scroll cutoff. Comparisons now come first.

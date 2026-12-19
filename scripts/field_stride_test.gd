@@ -15,6 +15,18 @@ func check(ok: bool, issue: String) -> void:
 		push_error(issue)
 
 
+func stance_mark(boot: Transform3D, leg: Dictionary) -> Vector3:
+	if absf(leg.roll) < .0001:
+		return boot.origin
+	var pivot := Vector3.ZERO
+	for vertex: Vector2 in leg.sole_profile:
+		var point := Vector3(0., vertex.y, vertex.x)
+		if point.rotated(Vector3.RIGHT, leg.roll).y < pivot.rotated(Vector3.RIGHT, leg.roll).y:
+			pivot = point
+	var flat := boot.basis * Basis(Vector3.RIGHT, -leg.roll)
+	return boot * pivot - flat * Vector3(0., -.108, pivot.z)
+
+
 func walk(id: String, ticks: int) -> void:
 	var hero := Actor.new()
 	root.add_child(hero)
@@ -50,7 +62,7 @@ func walk(id: String, ticks: int) -> void:
 			if not leg.fixed:
 				rest.erase(leg.foot)
 				continue
-			var ankle := bones.global_transform * bones.get_bone_global_pose(leg.foot).origin
+			var ankle := stance_mark(boot, leg)
 			if rest.has(leg.foot):
 				worst = maxf(worst, ankle.distance_to(rest[leg.foot]))
 				plants += 1
@@ -228,17 +240,18 @@ func crossing(id: String, hz: int, reverse: bool, strafe := 0.) -> void:
 			for sole in boot * soles[leg.foot]:
 				gap = minf(gap, sole.y - field.height(sole))
 			low = minf(low, gap)
-			if not leg.fixed or absf(leg.roll) > .01:
+			if not leg.fixed:
 				anchors.erase(leg.foot)
 				continue
 			high = maxf(high, gap)
+			var mark := stance_mark(boot, leg)
 			plants += 1
 			if actor.position.y > .05 and actor.position.y < grade.rise - .05:
 				hillside += 1
 			if anchors.has(leg.foot):
-				drift = maxf(drift, boot.origin.distance_to(anchors[leg.foot]))
+				drift = maxf(drift, mark.distance_to(anchors[leg.foot]))
 			else:
-				anchors[leg.foot] = boot.origin
+				anchors[leg.foot] = mark
 	var label := "%s %d Hz downhill=%s strafe=%.0f" % [id, hz, reverse, strafe]
 	var destination := 0. if reverse else grade.rise
 	check(absf(actor.position.y - destination) < .001, label + " missed far landing")
@@ -378,6 +391,14 @@ func opposition(id: String, hz: int, speed: float) -> void:
 	var sums := [Vector2.ZERO, Vector2.ZERO]
 	var squares := [Vector2.ZERO, Vector2.ZERO]
 	var products := [0., 0.]
+	var shoulders := [skeleton.find_bone("GloveL"), skeleton.find_bone("GloveR")]
+	var shoulder_energy := 0.
+	var hip_energy := 0.
+	var coupled := 0.
+	var lead := 0.
+	var strike := 0.
+	var push := 0.
+	var level := 0
 	for frame in 3 * hz:
 		hero.manual_heading = Vector3.RIGHT
 		if frame % (hz / 10) == 0:
@@ -386,13 +407,37 @@ func opposition(id: String, hz: int, speed: float) -> void:
 		hero._process(1. / hz)
 		if frame < hz:
 			continue
+		var chest := skeleton.get_bone_global_pose(shoulders[1]).origin.z - skeleton.get_bone_global_pose(shoulders[0]).origin.z
+		var hips := skeleton.get_bone_global_pose(skeleton._legs[1].thigh).origin.z - skeleton.get_bone_global_pose(skeleton._legs[0].thigh).origin.z
+		var feet := skeleton.get_bone_global_pose(skeleton._legs[1].foot).origin.z - skeleton.get_bone_global_pose(skeleton._legs[0].foot).origin.z
+		shoulder_energy += chest * chest
+		hip_energy += hips * hips
+		coupled += chest * hips
+		lead += feet * hips
 		for i in 2:
 			var wrist := skeleton.get_bone_global_pose(wrists[i]).origin.z
-			var boot := skeleton.get_bone_global_pose(skeleton._legs[i].foot).origin.z
+			var leg: Dictionary = skeleton._legs[i]
+			var pose := skeleton.get_bone_global_pose(leg.foot)
+			if leg.fixed:
+				var tilt := pose.basis.z.y * signf(speed)
+				if leg.touch < leg.support * .25:
+					strike = maxf(strike, tilt)
+				elif leg.touch > leg.support * .7:
+					push = maxf(push, -tilt)
+				elif absf(tilt) < .005:
+					level += 1
+			var boot := pose.origin.z
 			var pair := Vector2(wrist, boot)
 			sums[i] += pair
 			squares[i] += pair * pair
 			products[i] += wrist * boot
+	var roll_report := "sole %s %d %.2f %.4f %.4f %d" % [id, hz, speed, strike, push, level]
+	print(roll_report)
+	check(strike > .01 and push > .03 and level > 0, roll_report)
+	var opposition_score := coupled / sqrt(maxf(1.e-10, shoulder_energy * hip_energy))
+	var swing := sqrt(hip_energy / (2. * hz))
+	print("pelvis %s %d %.2f %.5f %.4f" % [id, hz, speed, swing, opposition_score])
+	check(swing > .003 and opposition_score < -.72 and lead > 0., id + " hips must follow the leading leg")
 	for i in 2:
 		var variation: Vector2 = squares[i] - sums[i] * sums[i] / (2. * hz)
 		var covariance: float = products[i] - sums[i].x * sums[i].y / (2. * hz)
@@ -511,10 +556,10 @@ func changing_gait(id: String, hz: int) -> void:
 		if tick >= 2 * hz and tick < 5 * hz:
 			stalls += int(before.distance_to(hero.position) * hz < .05)
 		for leg in bones._legs:
-			if not leg.fixed or absf(leg.roll) > .01:
+			if not leg.fixed:
 				anchors.erase(leg.foot)
 				continue
-			var ankle := bones.global_transform * bones.get_bone_global_pose(leg.foot).origin
+			var ankle := stance_mark(bones.global_transform * bones.get_bone_global_pose(leg.foot), leg)
 			if anchors.has(leg.foot):
 				plants += 1
 				drift = maxf(drift, ankle.distance_to(anchors[leg.foot]))

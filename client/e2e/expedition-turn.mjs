@@ -307,6 +307,57 @@ for (const [hero, skill] of subjects) {
       await page.mouse.down();
       await page.mouse.move(558, 277, { steps: 10 });
     };
+    if (process.argv.includes("--gait")) {
+      await page.keyboard.press("h");
+      await page.keyboard.press("z");
+      await page.waitForTimeout(1000);
+      await profileView();
+      const capture = async (label, times) => {
+        const start = performance.now();
+        const marks = [];
+        for (const t of times) {
+          await page.waitForTimeout(Math.max(0, t - performance.now() + start));
+          marks.push(Math.round(performance.now() - start));
+          await page.screenshot({
+            path: join(dir, label + "-" + t + ".png"),
+            clip: { x: 240, y: 0, width: 960, height: 720 },
+          });
+        }
+        console.log(hero, label, marks.join(" "));
+      };
+      const origin = await position();
+      const arc = [95, 210, 350, 490, 650, 800, 1050];
+      await page.keyboard.press("Space");
+      await capture("standing", arc);
+      assert.deepEqual(await position(), origin);
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      try {
+        await capture("walk", [340, 480, 620, 760, 900, 1040]);
+        await page.keyboard.up("Shift");
+        await capture("run", [260, 370, 480, 590, 700]);
+        await page.keyboard.press("Space");
+        await capture("moving", arc);
+      } finally {
+        await page.keyboard.up("w");
+        await page.keyboard.up("Shift");
+      }
+      await capture("stop", [150, 620]);
+      const end = await position();
+      assert(Math.hypot(end[0] - origin[0], end[1] - origin[1]) > 1);
+      await page.keyboard.down("s");
+      try {
+        await capture("reverse", [320, 450, 580, 710]);
+      } finally {
+        await page.keyboard.up("s");
+        await page.mouse.up();
+      }
+      const back = await position();
+      assert(Math.hypot(end[0] - back[0], end[1] - back[1]) > 0.3);
+      assert.deepEqual(errors, []);
+      console.log("PASS", hero, "gait");
+      continue;
+    }
     if (process.argv.includes("--backpedal")) {
       await page.keyboard.press("h");
       await page.keyboard.press("z");

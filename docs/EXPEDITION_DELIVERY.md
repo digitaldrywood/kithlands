@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Checking movement
+
+Drag with the left mouse button for a side view. Hold Shift and W to walk, release Shift to run, then use S to back up. Watch the leading hip and opposite shoulder move forward together. Space jumps while moving.
+
 ## Reading armor upgrades
 
 Hover over loot or open its information button. In Bags, select an upgrade to see the same comparison before equipping it. Three armor absorbs one point from a normal hit. If an upgrade falls short, the comparison shows how much more armor would help. Heavy attacks, guarding and the minimum damage of one can change the final hit.
