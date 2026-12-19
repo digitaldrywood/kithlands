@@ -3,6 +3,7 @@ extends Panel
 ## pausing play, and opening the journal dismisses it for the company.
 signal preview_recruit(id: String)
 signal review_join(id: String)
+signal review_bond(id: String)
 signal manual
 signal dismiss
 signal inspect_gear(id: String)
@@ -11,6 +12,8 @@ signal select_member(index: int)
 const Profiles := preload("res://companion_profiles.gd")
 var candidates: Array[Button] = [Button.new(), Button.new()]
 var join_review := Button.new()
+var bond_review := Button.new()
+var bond_id := ""
 var orders := Button.new()
 var handoff := Button.new()
 var handoff_slot := -1
@@ -40,13 +43,13 @@ func _ready() -> void:
 	plate.set_border_width_all(1)
 	add_theme_stylebox_override("panel", plate)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for node in [title, text, help, skip, gear, orders, handoff, join_review] + candidates:
+	for node in [title, text, help, skip, gear, orders, handoff, join_review, bond_review] + candidates:
 		add_child(node)
 		node.add_theme_font_size_override("font_size", 16)
 		node.add_theme_color_override(
 			"font_color", Color("f5d69b") if node != text else Color("f1f1e1")
 		)
-	for key in [help, skip, gear, orders, handoff, join_review] + candidates:
+	for key in [help, skip, gear, orders, handoff, join_review, bond_review] + candidates:
 		key.focus_mode = Control.FOCUS_NONE
 		key.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var bg := plate.duplicate() as StyleBoxFlat
@@ -95,6 +98,16 @@ func _ready() -> void:
 	join_review.pressed.connect(func():
 		if visible and join_review.visible and recruit_id:
 			review_join.emit(recruit_id)
+	)
+	bond_review.position = Vector2(11, 6)
+	bond_review.size = Vector2(258, 44)
+	bond_review.clip_text = true
+	bond_review.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	bond_review.add_theme_font_size_override("font_size", 15)
+	bond_review.hide()
+	bond_review.pressed.connect(func():
+		if visible and bond_review.visible and bond_id:
+			review_bond.emit(bond_id)
 	)
 	gear.text = "Inspect gear"
 	gear.position = Vector2(11, 84)
@@ -220,6 +233,25 @@ func _recruitment(info: Dictionary) -> void:
 		return
 
 
+func _bond(info: Dictionary, joined: Dictionary) -> void:
+	var quest := {}
+	if joined.get("active") and joined.get("visit_open") and info.get("quests") and not (info.get("story") and info.story.get("id")):
+		quest = preload("res://field_journal.gd").current_bond(info.quests, joined.id)
+	bond_id = quest.get("id", "")
+	bond_review.visible = not bond_id.is_empty()
+	title.visible = not bond_review.visible
+	var shift := 22 if bond_review.visible else 0
+	size.y = 136 + shift
+	for button in [handoff, orders]:
+		button.position.y = 33 + shift
+	text.position.y = 34 + shift
+	for button in [gear, help, skip]:
+		button.position.y = 84 + shift
+	if bond_review.visible:
+		var task: String = quest.objective if quest.get("offer") else quest.name
+		bond_review.text = "%s joined   ·   Lv %d quest  ›\n%s" % [joined.name, quest.level, task]
+
+
 func refresh(hud, at: Vector2) -> void:
 	recruit_id = ""
 	var joined: Dictionary = {}
@@ -233,6 +265,7 @@ func refresh(hud, at: Vector2) -> void:
 		choice.hide()
 	handoff.hide()
 	join_review.hide()
+	_bond(hud.info, joined)
 	if joined.get("active"):
 		_handoff(hud.info, hud.touch)
 	else:

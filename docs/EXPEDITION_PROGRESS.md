@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · From recruitment to a companion quest
+
+A newly active companion’s [camp card](proofs/expedition-bond-zkCpI3WI/joined.webp) shows their next quest level and contact. The level 2 party can [read Brin’s level 4 offer](proofs/expedition-bond-zkCpI3WI/bond.webp) without accepting it. Miner Linn is 60 m northeast. The journal identifies the Copper Thief and points to Warden Elin for easier work. After pinning and [reloading](proofs/expedition-bond-zkCpI3WI/camp-2.webp), the party is still at camp with the offer waiting. Combat, a solo story, a reserve hero or no remaining bond hides the link.
+
+Ran node client/e2e/expedition-party.mjs 21818 --recruit and again with --mouse. The first export hid the card for a story record with an empty ID. Added regression coverage and verified the corrected export. Ran Godot headless scripts/field_journal_test.gd, scripts/quest_sheet_test.gd and scripts/field_road_test.gd -- shared/field_wilderness.json. Ran go test ./cmd/mill_preview -run '^Test(ApproachPractice|InvestigationAdvice|MemoryBranches|CompanionEvidence|RecruitCampReview|ReserveJoinClass|RejoinSplitHunt)$' -count=1 from server, make validate-data, make balance-sim, Prettier, client combat read time test and npm run build. The earlier full make test run passed. Browser checks used Brin in Chrome at 1280×720.
+
 ## December 19 · Keeping both heroes after homecoming
 
 At the end of Brin’s story the [camp card](proofs/expedition-recruit-tvVNl5GJ/camp-1.webp) now offers a [lineup review](proofs/expedition-recruit-tvVNl5GJ/review.webp) when Alden already fills the tank slot. The server offers Ember Mage for the open damage slot. Change and join keeps Alden in command and opens [Brin’s party controls](proofs/expedition-recruit-tvVNl5GJ/joined.webp). Inspect gear, roster and Done remain available without changing classes. A [reloaded adventure](proofs/expedition-recruit-tvVNl5GJ/camp-2.webp) keeps both heroes and the new class.

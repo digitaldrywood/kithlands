@@ -194,6 +194,9 @@ func _ready() -> void:
 		bag.show_recruits(id)
 		bag.picker.review_join(id)
 	)
+	hud.steps.review_bond.connect(func(id: String):
+		preload("res://field_journal.gd").open_chapter(bag, "view_bond:" + id)
+	)
 	hud.steps.inspect_gear.connect(_inspect_reward)
 	add_child(sky)
 	sky.layer = 3

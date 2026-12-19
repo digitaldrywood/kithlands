@@ -214,6 +214,28 @@ func _check_openings() -> void:
 	hud.info.party.append({"hero_id":"brin", "name":"Brin", "role":"Tank", "tactic":tactic})
 	steps.refresh(hud, Vector2.ZERO)
 	assert(steps.orders.visible and not steps.text.visible and "Guard 55%" in steps.orders.text)
+	var leads := []
+	steps.review_bond.connect(func(id): leads.append(id))
+	recruit.visit_open = true
+	hud.info.story = {"id":""}
+	hud.info.quests = [
+		{"companion":"alden", "done":false},
+		{"companion":"brin", "done":true},
+		{"companion":"brin", "done":false, "id":"bond_brin_0", "offer":true, "level":4, "objective":"Speak to Miner Linn"}
+	]
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.bond_review.visible and "Lv 4" in steps.bond_review.text and "Miner Linn" in steps.bond_review.text)
+	assert(steps.bond_review.get_rect().end.y < steps.orders.position.y)
+	steps.bond_review.pressed.emit()
+	hud.info.story.id = "solo"
+	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.bond_review.visible)
+	hud.info.erase("story")
+	hud.info.quests.clear()
+	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.bond_review.visible and steps.title.visible and steps.size.y == 136)
+	steps.bond_review.pressed.emit()
+	assert(leads == ["bond_brin_0"])
 	var controls := []
 	steps.select_member.connect(func(index): controls.append(index))
 	assert(steps.handoff.visible and "F2" in steps.handoff.text and "Brin" in steps.handoff.text)

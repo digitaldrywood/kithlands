@@ -206,7 +206,21 @@ try {
     const joined = await joining;
     await press(1093, 68);
     await shot("joined");
-    for (const f of [joined, await reloadAdventure()]) {
+    const bond = joined.quests.find((q) => q.companion === "brin" && q.offer);
+    assert.equal(bond.level, 4);
+    assert.equal(bond.objective, "Speak to Miner Linn");
+    assert.match(bond.description, /level 4 .*patrols the road/i);
+    await press(146, 367);
+    await page.screenshot({ path: join(dir, "bond.png") });
+    const pin = snapshot((f) => f.pinned === bond.id);
+    await press(978, 598);
+    await pin;
+    await press(1093, 68);
+    await shot("tracked");
+    const resumed = await reloadAdventure();
+    assert.equal(resumed.pinned, bond.id);
+    assert(resumed.quests.find((q) => q.id === bond.id).offer);
+    for (const f of [joined, resumed]) {
       assert.deepEqual(
         f.party.map((m) => m.hero_id),
         ["alden", "brin"],
