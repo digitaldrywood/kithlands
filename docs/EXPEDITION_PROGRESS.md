@@ -4,7 +4,7 @@
 
 The blue crystal in [Alden’s view](proofs/expedition-hearth-DMoP0u/alden.webp) is part of the return gate. The upper structure now fades as it nears the camera in front of the player. The ring, shadow and destination stay put. [Ashfall Orchard](proofs/expedition-hearth-DMoP0u/rook.webp) shows the same rule with a different structure. Previous views appear above the new ones. Both runs used expedition-turn.mjs --analog with the same gestures. Walking distances vary with browser timing.
 
-Ran headless field_terrain_test.gd against the staged game. All nine gate meshes use the separate material. The test checks the original quest material and 291,741 terrain positions. The other seven gates still need visual inspection at close zoom.
+Ran headless field_terrain_test.gd against the staged game. All nine gate meshes use the separate material. The test checks the original quest material and 291,741 terrain positions. Checked the other seven starts in headless Chrome at rest, while scanning, during orbit and after taking over. The arch stays at the edge in Brin’s view. Kest’s roof enters from the left without covering the hero. Fenn’s shell remains low on the right. [Mira](proofs/expedition-hearth-DMoP0u/mira.webp) · [Brin](proofs/expedition-hearth-DMoP0u/brin.webp) · [Kest](proofs/expedition-hearth-DMoP0u/kest.webp) · [Fenn](proofs/expedition-hearth-DMoP0u/fenn.webp) · [Vara](proofs/expedition-hearth-DMoP0u/vara.webp) · [Oren](proofs/expedition-hearth-DMoP0u/oren.webp) · [Sol](proofs/expedition-hearth-DMoP0u/sol.webp)
 
 ## December 19 · Switching input devices
 

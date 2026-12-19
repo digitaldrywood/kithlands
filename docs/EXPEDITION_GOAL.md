@@ -408,7 +408,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 
 Finish and verify the following in ordinary play before expanding content. Keep the local browser preview at http://127.0.0.1:19728/ current as integrated changes pass testing. Use a separate development save and preserve it between updates. Preserve existing saves, Mac and browser support, touch access and the remaining goals below. Use an original Kithlands interface and encounters.
 
-- [x] [Clear the return gate when it crowds a close camera](EXPEDITION_PROGRESS.md#december-19--return-gates-at-close-zoom)
+- [x] [Check return gates at close zoom across all nine homelands](EXPEDITION_PROGRESS.md#december-19--return-gates-at-close-zoom)
 - [x] [Stop unintended movement when switching between mouse and touch](EXPEDITION_PROGRESS.md#december-19--switching-input-devices)
 - [x] Use familiar MMO defaults. W/S move, A/D turn, Q/E strafe, right drag steers and enables A/D strafing, left drag looks without changing course, both buttons run forward. Support wheel zoom and easy camera reset. Keep clicks separate from drags and prevent world input through menus. Test on Mac and in the browser.
 - [x] Separate Bags (B), character gear, journal, map, crafting and party controls. Match key hints to the actual bindings and keep secondary actions out of the main bag view.
