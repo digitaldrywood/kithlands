@@ -307,6 +307,36 @@ func TestContractGuardianPhases(t *testing.T) {
 	}
 }
 
+type guardianTrial struct {
+	approach, entry, lowest, damage, ticks int
+}
+
+func (g *guardianTrial) observe(f *fieldSession, previous, current fieldFrame, wiped bool) {
+	lowest := 100
+	for _, m := range current.Party {
+		lowest = min(lowest, 100*m.HP/m.MaxHP)
+	}
+	if wiped {
+		lowest = 0
+	}
+	if g.ticks == 0 {
+		if !current.Combat || f.Contract == nil || f.contractStage().Elite == "" {
+			g.approach = min(g.approach, lowest)
+			return
+		}
+		g.entry = lowest
+	} else if !previous.Combat {
+		return
+	}
+	g.ticks++
+	g.lowest = min(g.lowest, lowest)
+	for _, event := range current.Events {
+		if event.Kind == "hit" {
+			g.damage += event.Amount
+		}
+	}
+}
+
 func TestGuardianDecisions(t *testing.T) {
 	if os.Getenv("KITHLANDS_GUARDIAN_DECISIONS") == "" {
 		t.Skip("set KITHLANDS_GUARDIAN_DECISIONS to compare level-six parties")
@@ -314,12 +344,24 @@ func TestGuardianDecisions(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		for _, style := range []string{"active", "delayed", "basic"} {
 			t.Run(d.ID+"/"+style, func(t *testing.T) {
-				f := contractParty(t, d.ID)
+				party := os.Getenv("KITHLANDS_GUARDIAN_PARTY")
+				if party == "" {
+					party = d.ID
+				}
+				f := contractParty(t, party)
+				if !slices.Contains(f.Lineup[:], party) {
+					t.Fatal("unknown party", party)
+				}
+				f.unlock(d.ID)
+				f.Chapters[d.ID] = len(f.story(d.ID).Steps)
 				if levels := f.heroLevels(f.Lineup, f.Masteries); levels != [3]int{6, 6, 6} {
 					t.Fatal(levels)
 				}
 				c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, walkQuests: true, relaxedParty: style == "delayed", companionsOnly: style == "basic"}
+				g := guardianTrial{approach: 100, lowest: 100}
+				c.guardian = &g
 				won := c.attemptMission("contract", d.ID)
+				t.Logf("GUARDIAN %s %s %s approach=%d entry=%d lowest=%d damage=%d ticks=%d", party, d.ID, style, g.approach, g.entry, g.lowest, g.damage, g.ticks)
 				t.Logf("DECISIONS %s %s won=%t low=%d downs=%d aftershocks=%d echoes=%d", d.ID, style, won, c.low, c.downs, c.aftershocks, c.echoHits)
 			})
 		}

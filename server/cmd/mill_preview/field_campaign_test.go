@@ -12,6 +12,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	guardian                                  *guardianTrial
 	walkQuests, collectNearby                 bool
 	pilesTaken, lootGold                      int
 	approaches                                int
@@ -163,6 +164,9 @@ func (c *campaign) input(cmd fieldCommand) {
 			c.downs++
 		}
 		c.low = min(c.low, 100*m.HP/m.MaxHP)
+	}
+	if c.guardian != nil {
+		c.guardian.observe(c.f, c.v, v, wiped)
 	}
 	c.v = v
 }
