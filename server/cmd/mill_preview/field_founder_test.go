@@ -77,6 +77,33 @@ func TestFounderHTTP(t *testing.T) {
 	}
 }
 
+func TestFounderLoadouts(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	creator, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, h := range creator.creationFrame(true, "").Roster {
+		for _, class := range h.Classes {
+			t.Run(h.ID+"_"+class.ID, func(t *testing.T) {
+				f, err := g.newField(fieldShared, "")
+				if err != nil {
+					t.Fatal(err)
+				}
+				v := pulse(f, fieldCommand{Action: "create:" + h.ID + ":" + class.ID})
+				if v.Creating || len(v.Party) != 1 {
+					t.Fatal("could not create founder")
+				}
+				m, preview := v.Party[0], class.Lesson
+				if preview == nil || preview.Weapon == "" || preview.Weapon != m.StarterWeapon || preview.MaxHP != m.MaxHP || preview.Power != m.Power || preview.Armor != m.Armor || preview.Reach != f.attackReach(0) {
+					t.Fatalf("preview %+v, started with %s, HP %d, power %d, armor %d, reach %g", preview, m.StarterWeapon, m.MaxHP, m.Power, m.Armor, f.attackReach(0))
+				}
+			})
+		}
+	}
+}
+
 func TestFounderOrigins(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true

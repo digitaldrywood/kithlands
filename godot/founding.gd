@@ -583,8 +583,8 @@ func _specialize(i: int) -> void:
 	path = i
 	for j in h.classes.size():
 		var option: Dictionary = h.classes[j]
-		classes[j].accessibility_name = "%s. %s. %s" % [
-			CLASS_PICKER.describe(option, j == path), option.starter_prop, option.lesson.name
+		classes[j].accessibility_name = "%s. %s. %s. %s" % [
+			CLASS_PICKER.describe(option, j == path), _weapon(option), _starting_stats(option), option.lesson.name
 		]
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
@@ -659,7 +659,7 @@ func _layout() -> void:
 		turns[i].position = card.position + Vector2(9 + 394 * i, 303)
 		turns[i].size = Vector2(46, 46)
 	crop.position = card.position
-	crop.size = card.size - Vector2(0, 40)
+	crop.size = card.size - Vector2(0, 60)
 	preview.size = card.size
 	_layout_gallery()
 	armor_button.position = card.position + Vector2(9, 8)
@@ -958,12 +958,13 @@ func _draw_world(h: Dictionary) -> void:
 		var label := "Armor" if button == armor_button else "Face"
 		_text("Full" if active else label, rect.position.x, rect.position.y + 28, rect.size.x, 17, GOLD, true)
 	var c: Dictionary = h.classes[path]
-	panel.draw_rect(Rect2(top.x + 1, card.end.y - 40, card.size.x - 2, 39), Color("0a121ef5"))
+	panel.draw_rect(Rect2(top.x + 1, card.end.y - 60, card.size.x - 2, 59), Color("0a121ef5"))
 	var loadout := _loadout(c)
 	_text(
-		loadout, top.x, card.end.y - 12, card.size.x,
+		loadout, top.x, card.end.y - 35, card.size.x,
 		_fit_size(bold, loadout, card.size.x - 20, 18), GOLD, true
 	)
+	_text(_starting_stats(c), top.x, card.end.y - 11, card.size.x, 16, MILK)
 	if zoom < 1.4:
 		_text(h.homeland, top.x, top.y + 22, card.size.x, 16, DIM, true)
 	var caption := "H E R O   N A M E" if _valid else _name_hint
@@ -974,8 +975,25 @@ func _draw_world(h: Dictionary) -> void:
 	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
 
 
+func _weapon(c: Dictionary) -> String:
+	return c.lesson.get("weapon", c.starter_prop)
+
+
+func _reach(first: Dictionary) -> String:
+	return str(first.reach).trim_suffix(".0") + " m reach"
+
+
+func _starting_stats(c: Dictionary) -> String:
+	var first: Dictionary = c.lesson
+	if not first.has("reach"):
+		return ""
+	return "%d HP   ·   %d power   ·   %d armor   ·   %s" % [
+		first.max_hp, first.power, first.armor, _reach(first)
+	]
+
+
 func _loadout(c: Dictionary) -> String:
-	var text := "Level %d   ·   %s   ·   %s armor" % [starting_level, c.starter_prop, c.starter_armor]
+	var text := "Level %d   ·   %s   ·   %s armor" % [starting_level, _weapon(c), c.starter_armor]
 	if c.get("armor_type") and c.armor_type != c.starter_armor:
 		text += " (up to " + c.armor_type + ")"
 	return text
@@ -1022,8 +1040,8 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		var color := GOLD if i == path else MILK
 		var role := "%s  ·  %s" % [option.role, option.starter_armor]
 		var accent := Color(ROLE[option.role])
-		if not portrait:
-			role += "  ·  " + option.starter_prop
+		if not portrait and option.lesson.has("reach"):
+			role += "  ·  " + _reach(option.lesson)
 		if portrait and h.classes.size() > 3:
 			var mid := box.get_center().x
 			panel.draw_texture_rect(glyph, Rect2(mid - 14, p.y + 6, 28, 28), false)

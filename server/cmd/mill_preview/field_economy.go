@@ -673,14 +673,16 @@ func (f *fieldSession) memberBonuses(member int) (power, armor, mana, haste, war
 	return f.heroBonuses(id, f.gearLoadout(id))
 }
 
+func (f *fieldSession) startingBonuses(trait string, passive fieldPassive) (power, armor, mana int) {
+	return f.rules.Traits[trait].Power + passive.Power, passive.Armor, passive.Mana
+}
+
 func (f *fieldSession) heroBonuses(id string, kit gearLoadout) (power, armor, mana, haste, ward int) {
+	h := f.hero(id)
+	power, armor, mana = f.startingBonuses(h.Trait, h.Passive)
 	if f.count(f.rescue.Reward.ID) > 0 {
 		mana++
 	}
-	h := f.hero(id)
-	power = f.rules.Traits[h.Trait].Power + h.Passive.Power
-	armor += h.Passive.Armor
-	mana += h.Passive.Mana
 	if f.Masteries[id].Path == "valor" {
 		rank := f.masteryRank(id)
 		power += 2 * rank

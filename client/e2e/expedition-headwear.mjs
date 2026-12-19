@@ -117,6 +117,9 @@ try {
       assert.equal(member.class_name, chosen.title);
       assert.equal(member.starter_armor, chosen.starter_armor);
       assert.equal(member.starter_prop, chosen.starter_prop);
+      assert.equal(member.starter_weapon, chosen.lesson.weapon);
+      for (const stat of ["max_hp", "power", "armor"])
+        assert.equal(member[stat], chosen.lesson[stat]);
     }
   };
   const first = draft

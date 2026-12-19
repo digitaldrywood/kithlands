@@ -108,14 +108,19 @@ func (f *fieldSession) focusCredit(e *foeState) *focusQuest {
 }
 
 func (f *fieldSession) attackReach(i int) float64 {
-	switch f.roleOrder(f.Company[i].Role) {
+	role := f.roleOrder(f.Company[i].Role)
+	return basicReach(role, role == striker && f.meleeDPS(i), role == healer && f.Progress.Size > 1 && f.frontliner() == i)
+}
+
+func basicReach(role int, melee, front bool) float64 {
+	switch role {
 	case striker:
-		if f.meleeDPS(i) {
+		if melee {
 			return 2.55
 		}
 		return 8
 	case healer:
-		if f.Progress.Size > 1 && f.frontliner() == i {
+		if front {
 			return 2.3
 		}
 		return 7

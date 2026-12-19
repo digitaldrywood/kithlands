@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · The first character sheet
+
+[Compare four Alden classes](proofs/expedition-start-MMathu/compare.webp). The [desktop choices](proofs/expedition-start-MMathu/reach.webp) show reach beside role and armor. Selecting a class shows its weapon, health, power and armor. The server comparison caught 12 missing bonuses. All 38 starts now agree with the stats after creation. Run go test ./cmd/mill_preview -run '^Test(FounderLoadouts|FounderHTTP|EveryCareerPassive|ReedWatchApproach|FoundersRespondToProximity)$' from server. Headless Godot passed field_class_picker_test.gd. Chrome touch emulation covered four practice skills and a save and reload with expedition-headwear.mjs 21746 --touch --practice. The first desktop pass through 38 choices exposed clipped weapon names. The revised --draft view keeps the full weapon name under the hero. Physical touch remains open.
+
 ## December 19 · Recruiting from the field
 
 [Recruit at camp](proofs/expedition-roster-t2FhtX/camp.webp) opens the [recommended hero](proofs/expedition-roster-t2FhtX/companions.webp). The same control shows Roster while travelling. Chrome with mouse and [portrait touch emulation](proofs/expedition-roster-t2FhtX/touch-roster.webp) opened the roster without changing formation or starting a story. The next deliberate tap [started Rook’s quest](proofs/expedition-roster-t2FhtX/recruitment.webp). Run node client/e2e/expedition-gather.mjs 21745 --roster. A separate three-hero fixture changed [Wedge to Column](proofs/expedition-roster-t2FhtX/formation.webp) in the same slot.

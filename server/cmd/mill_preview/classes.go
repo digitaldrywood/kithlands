@@ -10,12 +10,17 @@ import (
 )
 
 type firstLesson struct {
-	RankName    string `json:"rank_name"`
-	RankLevel   int    `json:"rank_level"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Level       int    `json:"level"`
-	Party       int    `json:"party"`
+	Weapon      string  `json:"weapon"`
+	MaxHP       int     `json:"max_hp"`
+	Power       int     `json:"power"`
+	Armor       int     `json:"armor"`
+	Reach       float64 `json:"reach"`
+	RankName    string  `json:"rank_name"`
+	RankLevel   int     `json:"rank_level"`
+	Name        string  `json:"name"`
+	Description string  `json:"description"`
+	Level       int     `json:"level"`
+	Party       int     `json:"party"`
 }
 
 // ClassGuide describes learning effort independently of campaign difficulty.
@@ -357,15 +362,26 @@ func (f *fieldSession) changeClass(action string) {
 
 // Pair creation cards with the same basic move selected by the live action bar.
 // Clone the class slice so lessons do not inflate every simulation response.
-func (f *fieldSession) lessons(cards []classCard) []classCard {
+func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classCard {
 	out := slices.Clone(cards)
+	g := *f.game
+	g.Company = slices.Clone(g.Company)
 	for i, c := range out {
 		for _, s := range f.rules.Skills {
 			if s.Owner != f.roleOrder(c.Role) {
 				continue
 			}
 			if basic, ok := f.openingSkill(s.ID, c.Trait); ok {
-				out[i].Lesson = &firstLesson{Name: basic.Name, Description: basic.Description, Level: f.rules.SignatureLevel, Party: enemyID, RankName: f.rules.Apprentice[c.ID].Name, RankLevel: f.rules.ApprenticeLevel}
+				g.Company[0].Class = c.statClass
+				member := g.member(state{Size: 1}, 0)
+				power, armor, _ := f.startingBonuses(c.Trait, passive)
+				out[i].Lesson = &firstLesson{
+					Weapon: f.regalia(fieldHero{ClassID: c.ID, StarterProp: c.StarterProp}).Main,
+					MaxHP:  member.MaxHP, Power: member.WeaponPower + power, Armor: member.ArmorAbsorb + armor,
+					Reach: basicReach(s.Owner, f.rules.Mastery.Trees.Classes[c.Trait].Melee, false),
+					Name:  basic.Name, Description: basic.Description, Level: f.rules.SignatureLevel, Party: enemyID,
+					RankName: f.rules.Apprentice[c.ID].Name, RankLevel: f.rules.ApprenticeLevel,
+				}
 				break
 			}
 		}

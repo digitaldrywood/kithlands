@@ -93,7 +93,7 @@ func (f *fieldSession) creationFrame(init bool, msg string) fieldFrame {
 	}
 	f.rosterFrame(&v)
 	for i, h := range v.Roster {
-		v.Roster[i].Classes = f.lessons(h.Classes)
+		v.Roster[i].Classes = f.lessons(h.Classes, h.Passive)
 	}
 	v.CanSwap = false
 	return v

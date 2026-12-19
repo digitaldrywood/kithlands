@@ -47,9 +47,12 @@ func _run() -> void:
 	assert(names == ["Human", "Brightleaf Elf", "Rime Elf", "Merfolk"])
 	gallery.starting_level = 1
 	assert(gallery._loadout(options[0]) == "Level 1   ·   Equipment   ·   Mail armor")
-	var hunter: Dictionary = options[0].duplicate()
+	var hunter: Dictionary = options[0].duplicate(true)
 	hunter.starter_armor = "Leather"
 	assert(gallery._loadout(hunter).ends_with("Leather armor (up to Mail)"))
+	hunter.lesson.merge({"weapon": "Pinewatch longbow", "max_hp": 25, "power": 3, "armor": 1, "reach": 8.0})
+	assert(gallery._loadout(hunter).contains("Pinewatch longbow"))
+	assert(gallery._starting_stats(hunter) == "25 HP   ·   3 power   ·   1 armor   ·   8 m reach")
 	gallery.roster = [hero]
 	gallery.index = 0
 	var data := {"party": [], "can_swap": true}
@@ -207,8 +210,10 @@ func _test_reserve_actions() -> void:
 	assert(not bag.visible and commands.pop_back() == "swap:kest")
 	bag.state.party.append({"name": "Mira", "role": "Healer"})
 	bag._hero_details(hero, PackedStringArray())
-	assert(bag.action_id == "story:kest")
-	assert(bag.secondary_id == "swap:kest" and bag.secondary.text == "Replace Mira")
+	assert(bag.action_id == "swap:kest" and bag.action.text == "Replace Mira")
+	assert(bag.secondary_id == "story:kest")
+	bag._perform(false)
+	assert(commands.pop_back() == "swap:kest")
 	bag.queue_free()
 
 
