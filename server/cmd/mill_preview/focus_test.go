@@ -70,8 +70,17 @@ func TestFocusDuringBattle(t *testing.T) {
 				return
 			case "peace":
 				f.handoff(striker)
+				f.fight(.05)
+				if idle.Chasing || f.inBattle() {
+					t.Fatal("switching to ranged control pulled the inspected pack")
+				}
 				if f.Target != idle.ID {
 					t.Fatal("lost peaceful selection")
+				}
+				f.selectTarget(idle.ID)
+				f.fight(.05)
+				if !idle.Chasing {
+					t.Fatal("fresh ranged selection failed to engage")
 				}
 				return
 			case "active":
