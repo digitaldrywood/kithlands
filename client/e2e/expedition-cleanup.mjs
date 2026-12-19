@@ -1,6 +1,4 @@
-// Only remove the disposable Chromium data inside this run's fresh proof
-// directory. Keep screenshots, fixtures and reports alongside it.
-import { rm } from "node:fs/promises";
+import { lstat, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 export async function closeProofBrowser(context, dir) {
@@ -10,4 +8,19 @@ export async function closeProofBrowser(context, dir) {
     force: true,
     maxRetries: 3,
   });
+  const captures = {};
+  for (const name of await readdir(dir)) {
+    if (!/^[\w.-]+\.(png|jpe?g|webp)$/i.test(name)) continue;
+    const file = await lstat(join(dir, name), { bigint: true });
+    if (file.isFile() && file.nlink === 1n)
+      captures[name] = [Number(file.size), file.mtimeNs.toString()];
+  }
+  if (Object.keys(captures).length)
+    await writeFile(
+      join(dir, ".expedition-captures"),
+      JSON.stringify(captures),
+      {
+        flag: "wx",
+      },
+    );
 }

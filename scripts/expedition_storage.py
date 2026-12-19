@@ -1,6 +1,7 @@
 """Retain a rollback export and protect active or modified build folders."""
 
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -39,7 +40,35 @@ def stamp(folder):
             marker.write(value)
 
 
+def prune_captures(root, processes, now):
+    for marker in root.glob("*/.expedition-captures"):
+        folder = marker.parent
+        if folder.is_symlink() or folder.name in processes or marker.is_symlink():
+            continue
+        if not re.fullmatch(r"[\w-]+-[a-zA-Z0-9]{6}", folder.name):
+            continue
+        try:
+            if not marker.is_file() or now - marker.stat().st_mtime < 86400:
+                continue
+            records = json.loads(marker.read_text())
+            if not isinstance(records, dict):
+                continue
+            for name, signature in records.items():
+                if not re.fullmatch(r"[\w.-]+\.(png|jpe?g|webp)", name, re.I):
+                    continue
+                capture = folder / name
+                if capture.is_symlink() or not capture.is_file():
+                    continue
+                stat = capture.stat()
+                if stat.st_nlink == 1 and signature == [stat.st_size, str(stat.st_mtime_ns)]:
+                    capture.unlink()
+            marker.unlink()
+        except (OSError, ValueError):
+            continue
+
+
 def prune(root, current, processes, now):
+    prune_captures(root, processes, now)
     candidates = []
     for path in root.glob("expedition-*/" + STAMP):
         folder = path.parent

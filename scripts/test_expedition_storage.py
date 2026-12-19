@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -9,6 +10,39 @@ from expedition_storage import STAMP, main, process_snapshot, prune, stamp
 
 
 class StorageTest(unittest.TestCase):
+    def test_only_expired_unmodified_captures_are_removed(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder = root / "fenn-turn-a1BC23"
+            folder.mkdir()
+            marker = folder / ".expedition-captures"
+            save = folder / "company.json"
+            save.touch()
+            old = folder / "jump.png"
+            old.touch()
+            changed = folder / "side.webp"
+            changed.touch()
+            linked = folder / "linked.jpg"
+            linked.symlink_to(save)
+            outside = root / "outside.png"
+            outside.touch()
+            records = {
+                name: [0, str((folder / name).stat().st_mtime_ns)]
+                for name in ["jump.png", "side.webp", "company.json", "linked.jpg", "../outside.png"]
+            }
+            marker.write_text(json.dumps(records))
+            changed.write_bytes(b"keep")
+            os.utime(marker, (1, 1))
+            prune(root, None, "", 50000)
+            self.assertTrue(old.exists())
+            prune(root, None, str(folder), 90000)
+            self.assertTrue(old.exists())
+            prune(root, None, "", 90000)
+            self.assertFalse(old.exists())
+            self.assertFalse(marker.exists())
+            for item in (changed, save, linked, outside):
+                self.assertTrue(item.exists())
+
     @patch("expedition_storage.subprocess.Popen")
     def test_partial_listing_is_never_used(self, popen):
         listing = popen.return_value
