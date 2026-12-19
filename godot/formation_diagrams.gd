@@ -5,7 +5,18 @@ const SLOTS := {
 	"spread": [Vector2(5, 35), Vector2(39, 35)],
 	"column": [Vector2(22, 23), Vector2(22, 37)]
 }
+const NEXT := {"wedge": "column", "column": "spread", "spread": "wedge"}
+const ADVICE := {
+	"wedge": "Stay close for support.",
+	"column": "Follow single file through narrow paths.",
+	"spread": "Fan out to avoid shared blasts."
+}
 static var cache := {}
+
+
+static func shortcut(shape: String) -> String:
+	var next: String = NEXT[shape]
+	return "%s   ·   %s\nSwitch to %s" % [shape.capitalize(), ADVICE[shape], next.capitalize()]
 
 
 static func icon(shape: String) -> Texture2D:

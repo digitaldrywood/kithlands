@@ -303,9 +303,7 @@ func shutdown(code := 0) -> void:
 
 func formation() -> void:
 	if not state.is_empty():
-		link.intent.formation = {"column": "spread", "spread": "wedge", "wedge": "column"}[
-			state.formation
-		]
+		link.intent.formation = preload("res://formation_diagrams.gd").NEXT[state.formation]
 
 
 func change_light() -> void:

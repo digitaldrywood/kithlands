@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const Folio := preload("res://folio.gd")
+const Diagrams := preload("res://formation_diagrams.gd")
 const ARRANGEMENT := {"wedge": "Close support", "column": "Single file", "spread": "Wide flanks"}
 const QUICK_ORDERS := {KEY_T: "auto", KEY_N: "normal", KEY_B: "boss"}
 const PRIORITIES := {
@@ -421,7 +422,8 @@ func refresh() -> void:
 	else:
 		_companion(m, index)
 	if party.size() > 1:
-		_label("Formation", Rect2(0, row, width, 32), 19)
+		var key := "" if game.hud.touch else "  [Shift+F]"
+		_label("Formation" + key + "    ·    " + Diagrams.ADVICE[game.state.formation], Rect2(0, row, width, 32), 17)
 		for i in ARRANGEMENT.size():
 			var shape: String = ARRANGEMENT.keys()[i]
 			var card := _card(
@@ -431,8 +433,9 @@ func refresh() -> void:
 				game.state.formation == shape
 			)
 			card.add_theme_constant_override("h_separation", 6)
-			if not tall:
-				card.icon = preload("res://formation_diagrams.gd").icon(shape)
+			card.icon = Diagrams.icon(shape)
+			card.tooltip_text = Diagrams.ADVICE[shape]
+			card.accessibility_name = shape.capitalize() + ". " + card.tooltip_text
 		_button("Regroup everyone", _row(0, 2, page.size.y - 52, 50), _order.bind("", "rally"))
 	_button(
 		"Return",
@@ -514,7 +517,13 @@ func handle_key(event: InputEventKey) -> bool:
 		toggle()
 		return true
 	if curtain.visible:
-		if event.keycode in [KEY_F1, KEY_F2, KEY_F3]:
+		if (
+			event.keycode == KEY_F and event.shift_pressed
+			and not (event.ctrl_pressed or event.meta_pressed or event.alt_pressed)
+			and profiles.hero == "" and game.state.party.size() > 1
+		):
+			game.formation()
+		elif event.keycode in [KEY_F1, KEY_F2, KEY_F3]:
 			var i := event.keycode - KEY_F1
 			if i < game.state.party.size() and game.state.party[i].hp > 0:
 				_lead(i)

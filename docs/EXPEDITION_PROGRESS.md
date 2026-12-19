@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Changing formation
+
+Shift+F works in Party Orders as well as in the field. In Chrome at 1280 × 720 the same group cycled through [Wedge](proofs/expedition-formation-Yu6XR7t3/196-wedge.webp), [Column](proofs/expedition-formation-Yu6XR7t3/196-column.webp) and [Spread](proofs/expedition-formation-Yu6XR7t3/196-spread.webp). The control now explains how to use each formation. Hovering over [Spread](proofs/expedition-formation-Yu6XR7t3/196-shortcut.webp) while switching to [Wedge](proofs/expedition-formation-Yu6XR7t3/196-next.webp) kept the correct next action. The [Almanac](proofs/expedition-formation-Yu6XR7t3/196-light.webp) and other field controls now have a solid tooltip background.
+
+At 390 × 844 with touch emulation and keyboard input, [Wedge](proofs/expedition-formation-Yu6XR7t3/197-wedge.webp), [Column](proofs/expedition-formation-Yu6XR7t3/197-column.webp) and [Spread](proofs/expedition-formation-Yu6XR7t3/197-spread.webp) fit the frame, but the profile descriptions were too small and the party controls left spare space. Physical touch remains unverified. Headless field_symbols_test, field_finds_test, field_notice_test and party_lesson_test passed.
+
 ## December 19 · Mira at the span
 
 On seed 1912 the first voyage put Rook and Mira in the same blast in Column. Both took 37. Mira healed Rook for 17 and had 63 mana when the next hit knocked her down and left Rook at 6 HP. The campaign had chosen Sustain, which does not dodge. Her boss profile does.

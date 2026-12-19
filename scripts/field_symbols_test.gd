@@ -16,6 +16,14 @@ func _initialize() -> void:
 		if not font.has_char(symbol.unicode_at(0)):
 			push_error("Missing field character " + symbol)
 			failed = true
+	var diagrams := preload("res://formation_diagrams.gd")
+	var shape := "wedge"
+	for expected in ["column", "spread", "wedge"]:
+		var help: String = diagrams.shortcut(shape)
+		shape = diagrams.NEXT[shape]
+		if shape != expected or not help.ends_with(shape.capitalize()):
+			push_error("Unexpected formation after " + help)
+			failed = true
 	for formation in ["Wedge", "Column", "Spread"]:
 		var text: String = "Shift+F · " + formation
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x

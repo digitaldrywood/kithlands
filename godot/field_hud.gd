@@ -142,22 +142,22 @@ var target := Button.new()
 var caster_button := Button.new()
 var pressed_caster := ""
 var pursue := preload("res://field_hint_button.gd").new()
-var zoom := Button.new()
-var light := Button.new()
-var power_button := Button.new()
+var zoom := preload("res://field_hint_button.gd").new()
+var light := preload("res://field_hint_button.gd").new()
+var power_button := preload("res://field_hint_button.gd").new()
 var inspecting := false
 var hold_serial := 0
 var held_skill := -1
 var gains: Array[int] = []
 var glow := 0.0
-var march := Button.new()
-var pack := Button.new()
+var march := preload("res://field_hint_button.gd").new()
+var pack := preload("res://field_hint_button.gd").new()
 var journal_button := Button.new()
-var recipe_button := Button.new()
+var recipe_button := preload("res://field_hint_button.gd").new()
 # Bottom edge in sheet units of the last guide actually drawn. Reticles
 # and floating numbers reserve the same room as the retained HUD.
 var guide_bottom := 0.
-var fold := Button.new()
+var fold := preload("res://field_hint_button.gd").new()
 var party_tip := Button.new()
 var tip_leader := -1
 var party_tip_left := 14.0
@@ -830,7 +830,7 @@ func _layout() -> void:
 		else:
 			members[i].refresh_hint()
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
-	var shortcut := "Change formation"
+	var shortcut := preload("res://formation_diagrams.gd").shortcut(info.get("formation", "wedge"))
 	var key := "Shift+F"
 	if info.party.size() == 1:
 		key = "R"
@@ -841,9 +841,11 @@ func _layout() -> void:
 		_place(march, 18, march.position.y, 113, 44, shortcut)
 		_place(light, 136, march.position.y, 87, 44, "Almanac, weather and field notes")
 		_place(zoom, 228, march.position.y, 65, 44, "Change camera distance")
+	march.refresh_hint()
 	var dy := march.position.y + 79
 	_place(journal_button, 17, dy, 233, 39, "Open the journal  [J]")
 	_place(fold, 254, dy, 39, 39, "Show guidance" if collapsed else "Hide guidance")
+	fold.refresh_hint()
 	route.refresh(self, dy + 43)
 	steps.refresh(self, Vector2(16, dy + 104))
 	joystick.visible = touch
@@ -1241,6 +1243,7 @@ func _layout_recipe(y: float) -> void:
 	if y + height > limit:
 		return
 	_place(recipe_button, 17, y, 276, height, "Open recipe   ·   " + plan.name)
+	recipe_button.refresh_hint()
 
 
 func _draw_recipe() -> void:

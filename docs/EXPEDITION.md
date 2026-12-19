@@ -20,7 +20,9 @@ Each homeland has a guide with [two routes](proofs/expedition-guides-KbDpFpME/ch
 
 Press J and choose Offers to find work near your level. Active shows accepted quests and pending turn-ins. On explored ground, a gold exclamation mark means a resident has work. A silver question mark means the job is underway. A gold question mark means you can turn it in.
 
-Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Select the objective for a map while travelling. At the quest giver, Discuss quest or Discuss reward opens the conversation. Choose Accept quest or Complete quest inside it. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.
+Walk up to a resident and press F or click them. If they have several quests, click a title or use Tab and Shift+Tab to compare them. The up and down arrows work too. Page Up and Page Down browse longer lists. Check the highlighted title before pressing Enter. It activates the main button, which can accept a quest, pay for a commission or collect a reward. Escape closes the conversation.
+
+Press J to track a quest. Select the objective to see the map, then travel there yourself. Return to the marked host when the work is done. Discuss reward opens the conversation where you can complete the quest.
 
 Residents put ready turn-ins and pinned jobs first. Other offers favor work near your level. Orange means the job is three or four levels higher, red means five or more. The quest level stays fixed. When several jobs open together, [Track next quest](proofs/expedition-leads-qKr8HYxr/routes.webp) marks a suggested contact. To pick another, open J and choose Offers. On the Far Roads, each district’s hunter and storyteller can point you to one another.
 
@@ -28,7 +30,7 @@ At the end of a companion’s story, choose one of two trinkets. The numbers com
 
 On patrol quests, each hunting ground has its own count. You can start at either one. Near the site the tracker shows when the next enemy will arrive. Once you finish there, the marker points to the other site. Defeating extra enemies at the first site won’t fill the second count.
 
-For equipment rewards, check the slot and rarity in J. Talk to the quest giver to see the piece for your current leader. Switch leaders before turning in the quest to change whose class it fits. Personal stories give gear for the companion instead. The quest sets the level and rarity. The bonus on the item can vary.
+For equipment rewards, check the slot and rarity in J. Check the reward under the offer for the wearer, slot, armor type and any minimum level. A level-five quest can give you a helm you can wear at level three. Switch leaders before turning in the quest to change whose class it fits. Personal stories give gear for the companion instead. The quest sets the level and rarity. The bonus on the item can vary.
 
 For companion deliveries, keep that hero in the party. If the leader lacks the gathering trade, the journal names a local patrol and search area. Loot the marked supplies from fallen enemies with Y. They count toward the delivery immediately. Bring any remaining ordinary materials to the quest giver.
 
@@ -82,7 +84,7 @@ The Fifth Crossing starts at Tidemark with three heroes. Lead each shrine with a
 
 If a quest needs a gathering skill you lack, check the objective again. For A light in the ruins, loot wolves and slimes by the ruined abbey. For Light enough for paper, take the Far Roads to Sunwash Delta and head west of Saffron Quay. Herbalists can pick lantern nettle there. Other heroes can loot it from the wolf by the patch. In the Far Roads, hunt the local patrols until the material drops and loot it with Y. In Sunwash, follow the kiln stamp to the blue pot. If you spent its silver, take a market apple to the spring.
 
-For The blue bottles, A sharper edge, An empty bunk and The second shipment, a trained hero can make the order. Other heroes can buy the ingredients at the market and commission one batch at a time at the quest giver. Each costs two gold, except Linn’s order, which costs three. The worker keeps the finished goods for the quest. Only making the recipe yourself grants trade experience.
+For The blue bottles, A sharper edge, An empty bunk and The second shipment, a trained hero can make the order. Other heroes can buy the ingredients at the market and commission one batch at a time at the quest giver. Each costs two gold, except Linn’s order, which costs three. If paying would leave you short on another quest, the worker shows how many ingredients you’ll have left. Check the other quest’s name before choosing Use supplies. This includes orders for companions back at camp. The worker keeps the finished goods for the quest. Only making the recipe yourself grants trade experience.
 
 ## Homeland rewards
 
@@ -477,7 +479,7 @@ Watch the caster’s party frame. A gold progress bar replaces that hero’s man
 
 Enable **Dodge blasts** for a companion in **T → Party orders**. When a circle blocks the way to a safe destination, a mobile companion can skirt it to intercept an enemy or rejoin formation. **Hold** keeps the companion in place even during a warning. You control your own hero’s movement.
 
-At Ilyra’s span in High Water, press Shift+F until the party reads Spread. Compare [Column](proofs/expedition-ilyra-P42a6qdZ/web-column.webp) with [Spread](proofs/expedition-ilyra-P42a6qdZ/web-spread.webp). In Column, the same note can catch both ranged companions. Interrupt the cast or guard before the warning ends. The last refrain gives you only 1.8 seconds.
+At Ilyra’s span, press Shift+F until the party reads Spread. You can also open Party Orders with T and select Spread. Shift+F works inside that panel while you’re choosing a formation. Compare [Column](proofs/expedition-ilyra-P42a6qdZ/web-column.webp) with [Spread](proofs/expedition-ilyra-P42a6qdZ/web-spread.webp). In Column, the same note can catch both ranged companions. If Mira is on Sustain, select her in Party Orders and choose Enable Auto. Check that her Boss profile has Dodge blasts enabled and that she is following you. Hold keeps her in place. Interrupt the cast or guard before the warning ends. The last refrain gives you only 1.8 seconds.
 
 Try changing from a tank to a healer during a warning circle. Let the tank interrupt while you heal, then switch back. Spread the party before a late guardian hits two heroes at once. If that happens, an Aftershock targets a distant ally. Move clear or interrupt its second warning.
 

@@ -221,6 +221,10 @@ At the site, choose **Town project**. At a shared instructor, **F** opens the le
 
 To write a job, look at [the town projects](shared/field_town_projects.json). Each task names the role and location, presents two choices, and gives a different line for a mistake and a success. The first answer is numbered 1. [The server](server/cmd/mill_preview/town_projects.go) checks that the worker is present before giving credit. [The roster](godot/homeland_guide.gd) shows the choices and sends your selection back to the server.
 
+### Compare quest offers
+
+Click a resident or stand nearby and press F. Use Tab and Shift+Tab to compare quests. Read the reward line to see who can wear the gear and at what level. Press Enter to use the highlighted quest’s main action or Escape to leave. J opens the journal.
+
 ### Make a promise
 
 At a homeland council, press **F** or tap **Talk to**. Read the material
