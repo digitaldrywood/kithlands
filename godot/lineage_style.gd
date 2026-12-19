@@ -39,6 +39,7 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 	var dye := int(code[4])
 	var face := int(code[1])
 	var style := int(code[3])
+	var sculpted := kind in ["rook", "fenn"] and style != 0
 	var tone := int(code[2])
 	var gem := int(code[5])
 	for i in origin.get_surface_count():
@@ -55,8 +56,8 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 			or mat.resource_name.ends_with("kest1")
 			or mat.resource_name.ends_with("Fan coral")
 		)
-		if face:
-			_contour_surface(surface, fit.x, face)
+		if face or sculpted:
+			_contour_surface(surface, fit.x, face, kind, style if sculpted else 0)
 		if (not skin or not tone) and (not crest or (style not in [1, 2] and not dye)):
 			result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 			result.surface_set_material(i, mat)
@@ -69,7 +70,7 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 			var locks := crest and (height > .004 or p.z < 0 or absf(p.x) > fit.y * .75)
 			# Hold the hairline against the brow. Moving the entire cap
 			# backwards exposes the skull at the forehead and temples.
-			if locks and style in [1, 2]:
+			if locks and not sculpted and style in [1, 2]:
 				var crown := smoothstep(.023, .168, height)
 				var rear := 1. - smoothstep(-fit.z, .63 * fit.z, p.z)
 				var lift := crown * (.43 + .57 * rear)
@@ -230,16 +231,46 @@ func _contour_frame(p: Vector3, height: float, face: int) -> Transform3D:
 	)
 
 
-func _contour_surface(surface: Array, height: float, face: int) -> void:
+func _crest_frame(p: Vector3, h: float, kind: String, style: int) -> Transform3D:
+	var reef := kind == "fenn"
+	var top := .12 if reef else .18
+	var weight := smoothstep(.02, top, h)
+	var gradient := _slope(.02, top, h)
+	var cut: Vector3
+	match style:
+		1:
+			cut = Vector3(-.19, -.032, -.085 if reef else -.14)
+		2:
+			cut = Vector3(.22 if reef else -.21, .069 if reef else .082, .031)
+		_:
+			cut = Vector3(.32, -.019, -.035)
+	var offset := Vector3(p.x * cut.x, cut.y, cut.z)
+	var depth := 1.
+	if reef and style == 1:
+		depth += weight * cut.z * _slope(-.26, -.01, p.z)
+		offset.z *= smoothstep(-.26, -.01, p.z)
+	return Transform3D(
+		Vector3.RIGHT * (1. + weight * cut.x),
+		Vector3.UP + offset * gradient,
+		Vector3.BACK * depth,
+		p + offset * weight
+	)
+
+
+func _contour_surface(surface: Array, height: float, face: int, kind := "", style := 0) -> void:
 	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL] if surface[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
 	var tangents: PackedFloat32Array = surface[Mesh.ARRAY_TANGENT] if surface[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
 	for i in points.size():
 		var p := points[i]
 		var h := p.y - height
-		if h <= -.23 or h >= .02 or (face == 1 and h <= -.10) or (face != 1 and h >= -.01):
+		var pose: Transform3D
+		if style and h > .02:
+			pose = _crest_frame(p, h, kind, style)
+		elif face and h > -.23 and h < .02 and (h > -.10 if face == 1 else h < -.01):
+			pose = _contour_frame(p, h, face)
+		else:
 			continue
-		var pose := _contour_frame(p, h, face)
 		points[i] = pose.origin
 		if normals.is_empty():
 			continue

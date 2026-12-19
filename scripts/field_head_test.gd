@@ -49,7 +49,51 @@ func _check_contour(style: RefCounted, face: int) -> void:
 					_check(tangent.dot(delta.normalized()) > .99999, label + " grain misses plane")
 
 
+func _check_crown(kind: String, cut: int) -> void:
+	var rig: Node3D = load("res://assets/%s.glb" % kind).instantiate()
+	var head := rig.find_child("Cowl", true, false) as MeshInstance3D
+	var source := head.mesh
+	var style := preload("res://lineage_style.gd").new()
+	style.sculpt(rig, kind, "000%d00" % cut)
+	var label := "%s crest %d" % [kind, cut]
+	var moved := 0
+	var drift := 0.
+	var change := Vector3.ZERO
+	var bad_normals := 0
+	for i in source.get_surface_count():
+		var original := source.surface_get_arrays(i)
+		var shaped := head.mesh.surface_get_arrays(i)
+		var points: PackedVector3Array = original[Mesh.ARRAY_VERTEX]
+		var vertices: PackedVector3Array = shaped[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = shaped[Mesh.ARRAY_NORMAL]
+		var peak := 0.
+		for j in points.size():
+			var delta := vertices[j] - points[j]
+			if points[j].y <= FIT[kind].x + .02:
+				drift = maxf(drift, delta.length())
+			else:
+				peak = maxf(peak, delta.length())
+				change = change.max(Vector3(absf(delta.x), delta.y, -delta.z))
+				if absf(normals[j].length() - 1.) > .001:
+					bad_normals += 1
+		if peak > .005:
+			moved += 1
+	print(label, " surfaces ", moved, " displacement ", change, " brow drift ", drift)
+	_check(moved >= 2 and drift < .0001 and bad_normals == 0, label + " split crown or moved brow")
+	match cut:
+		1:
+			_check(change.z > .075, label + " lost sweep")
+		2:
+			_check(change.y > .05, label + " lost height")
+		3:
+			_check(change.x > .025, label + " lost flare")
+	rig.free()
+
+
 func _run() -> void:
+	for kind in ["rook", "fenn"]:
+		for cut in [1, 2, 3]:
+			_check_crown(kind, cut)
 	var style := preload("res://lineage_style.gd").new()
 	for face in [1, 2, 3]:
 		_check_contour(style, face)

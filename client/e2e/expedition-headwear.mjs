@@ -88,13 +88,15 @@ try {
   const practice = process.argv.includes("--practice");
   const compare = process.argv.includes("--compare");
   const allPaths = process.argv.includes("--paths");
-  const faces = process.argv.includes("--faces");
+  const crests = process.argv.includes("--crests");
+  const faces = crests || process.argv.includes("--faces");
   const draft =
     allPaths ||
     practice ||
     compare ||
     homelands ||
     process.argv.includes("--draft");
+  const crestHero = crests && !draft ? (touch ? "rook" : "fenn") : null;
   const creations = [];
   if (practice || compare) {
     page.on("request", (r) => {
@@ -110,12 +112,13 @@ try {
       async (r) =>
         r.ok() &&
         r.url().includes("/step?") &&
-        (await r.json()).party?.[0]?.hero_id === "alden",
+        (await r.json()).party?.[0]?.hero_id === (crestHero ?? "alden"),
       { timeout: 60000 },
     );
     const member = (await reply.json()).party[0];
     assert.equal(member.level, 1);
     assert.equal(member.headwear, styles.at(-1).id);
+    if (crestHero) assert.equal(member.appearance, touch ? "000200" : "000100");
     if (draft) {
       assert.equal(member.name, "Rowan");
       assert.equal(member.appearance, "010010");
@@ -172,6 +175,7 @@ try {
     );
     const offered = allPaths ? (await (await first).json()).roster : [];
     for (const [i, { id, paths }] of roster.entries()) {
+      if (crests && !["rook", "fenn"].includes(id)) continue;
       const downloaded = packs[id]
         ? page.waitForResponse(
             (r) =>
@@ -205,16 +209,35 @@ try {
       }
       if (faces) {
         await press(160, 603);
+        if (crests) {
+          for (const cut of ["swept", "high", "braids", "natural"]) {
+            await press(touch ? 329 : 356, 434);
+            await shot(id + "-" + cut);
+            await press(touch ? 782 : 831, 408);
+            await shot(id + "-" + cut + "-angle");
+            await press(touch ? 398 : 443, 408);
+          }
+        }
         await shot(id + "-front");
         await press(touch ? 782 : 831, 408);
         await shot(id + "-profile");
         await press(160, 110);
       }
     }
-    await press(101, 196);
+    if (crestHero) {
+      const i = roster.findIndex(({ id }) => id === crestHero);
+      await press(
+        (touch ? 74 : 101) + 112 * (i % 3),
+        196 + 111 * Math.floor(i / 3),
+      );
+    } else await press(101, 196);
     await page.waitForTimeout(650);
   }
   await press(160, 603);
+  if (crestHero) {
+    await press(touch ? 329 : 356, 434);
+    if (touch) await press(329, 434);
+  }
   await shot("close");
   for (const style of styles) {
     await press(touch ? 736 : 782, 656);

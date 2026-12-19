@@ -632,7 +632,7 @@ Improve:
 - [ ] Clothing deformation · [Nine mantle fits, turns and sprint recovery](proofs/expedition-drape-pZ6PBEwn/README.md)
 - [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
 - [x] Equipment attachment
-- [ ] Character customization · [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) verified on desktop and emulated touch.
+- [ ] Character customization · [Rook and Fenn crest shapes](EXPEDITION_PROGRESS.md#december-19--volcanic-and-aquatic-crests) verified through save and reload. · [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) verified on desktop and emulated touch.
 - [ ] Visible individuality between characters · [Nine quest givers](proofs/expedition-residents-xBmXw4RT/hosts.webp) keep their field faces, headwear and clothing in dialogue. Wider cast review remains open.
 
 Maintain a diverse set of original playable societies including aquatic,

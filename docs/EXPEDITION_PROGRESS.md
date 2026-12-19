@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Volcanic and aquatic crests
+
+The old strand treatment left the basalt spires and parts of the fins behind. Compare [before](proofs/expedition-crests-WDSTTeTc/before.webp), [after](proofs/expedition-crests-WDSTTeTc/angle.webp), [front](proofs/expedition-crests-WDSTTeTc/front.webp) and [touch](proofs/expedition-crests-WDSTTeTc/touch.webp). Columns show Natural, Swept back, High crown and Twin braids. One shape now carries the four volcanic and six reef surfaces together. The sweep tapers toward the trailing fins to avoid a kink. The brow stayed fixed across all six alternate shapes.
+
+Ran node client/e2e/expedition-headwear.mjs 21812 --crests with mouse and --touch. Created [Fenn with swept fins](proofs/expedition-crests-WDSTTeTc/resumed-mouse.webp) and [Rook with a high crown](proofs/expedition-crests-WDSTTeTc/resumed-touch.webp), then checked level, silver wings and appearance after reloading both saves. Ran Godot headless scripts/field_head_test.gd for all 38 fittings and scripts/field_civic_test.gd for 54 resident outfits and 162 conversations before the final fin adjustment. Repeated field_head_test.gd after the adjustment. Also ran make validate-data, make balance-sim, Prettier, client combat_read_time.test.js and npm run build. Native visual comparison remains open.
+
 ## December 19 · Scouting into melee
 
 End keeps the camera on the selected target as it approaches. Close combat regains overhead clearance without changing the chosen bearing. Turning manually or switching targets clears the automatic framing. Inspected target selection, close combat, mouse orbit and Home reset on [desktop](proofs/expedition-field-wTBBFae4/desktop.webp) and [portrait](proofs/expedition-field-wTBBFae4/tall.webp). Both parties defeated Vesper using node client/e2e/expedition-party-battle.mjs 21810 --court --melee-view --focus-view with --desktop and --tall. The portrait run used touch selection and keyboard focus. Godot headless field_pick_test.gd checked 144 combinations of viewport, distance and bearing. Ran make validate-data, make balance-sim, client combat_read_time.test.js, Prettier on the three browser scripts and npm run build.
