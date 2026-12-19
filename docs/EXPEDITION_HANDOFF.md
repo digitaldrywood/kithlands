@@ -1,6 +1,10 @@
-# Expedition pause · 13 December 2026
+# Expedition handoff
 
-Resume from `codex/old-mill-3d`. [Issue #347](https://github.com/digitaldrywood/kithlands/issues/347) indexes the remaining work. The [goal](EXPEDITION_GOAL.md) has 338 of 409 checks marked, including 10 of 18 final gates. The checks vary in size.
+Check [the current acceptance checklist](EXPEDITION_GOAL.md#16-definition-of-done) and [playtest results](EXPEDITION_PROGRESS.md) before resuming. The notes below describe the December 13 build.
+
+## December 13 pause
+
+Resume from `codex/old-mill-3d`. [Issue #347](https://github.com/digitaldrywood/kithlands/issues/347) indexes the remaining work.
 
 Start with a fresh, unassisted 15-minute session (#346) and a party fight (#354). Check whether a tank or hybrid holds the front while healers and ranged attackers stay back against mixed enemies. Swap control, then save and resume. Compare the UI (#345) and loot loop (#355). Record defects against the same build.
 
