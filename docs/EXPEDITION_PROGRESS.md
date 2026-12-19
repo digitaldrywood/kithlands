@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Light on the doorstep
+
+The existing entrance lamps now have a ground pattern baked into the contact map. Compare the kiln [before](proofs/expedition-threshold-TYU6vZ4w/78-rook-kiln-threshold.webp) and [after](proofs/expedition-threshold-TYU6vZ4w/79-rook-kiln-threshold.webp). The cooler reflections are subtler at the glasshouse [before](proofs/expedition-threshold-TYU6vZ4w/78-fenn-glasshouse-threshold.webp) and [after](proofs/expedition-threshold-TYU6vZ4w/79-fenn-glasshouse-threshold.webp) and the dispensary [before](proofs/expedition-threshold-TYU6vZ4w/78-fenn-dispensary-threshold.webp) and [after](proofs/expedition-threshold-TYU6vZ4w/79-fenn-dispensary-threshold.webp).
+
+FIELD_GLASS=1 node client/e2e/expedition-benchmark.mjs ran against separate Chrome exports on 21800 and 21802. The three views retained 113, 98 and 59 draw calls respectively. Headless field_terrain_test.gd checked the sign and placement of the light at three orientations for each building and terrain in all nine homelands. Matched Metal review is outstanding.
+
 The normal export passed node client/e2e/expedition-party-battle.mjs 21793 --court. Rowan and the shield effects partly obscure [Vesper in melee](proofs/expedition-pivot-6oM4zrSl/fight.webp). The [defeat](proofs/expedition-pivot-6oM4zrSl/result.webp) advanced the quest to Old Tor and left the drop for pickup.
 
 ## December 19 · Reading a counter during a heal

@@ -255,7 +255,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof)|-atoll|-speaker\d+|-pivot\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold)|-atoll|-speaker\d+|-pivot\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -367,7 +367,7 @@ async function capture(dir) {
               ? 8
               : (bridgeAngles ? 78 : bridgeJump ? 26 : orbit ? 12 : 4) +
                 (conversation ? 18 : 0) +
-                (glass ? 6 : 0) +
+                (glass ? 9 : 0) +
                 (geology ? 3 : 0) +
                 (bounce ? 8 : 0) +
                 (sweep ? 16 : 0) +

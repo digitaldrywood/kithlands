@@ -78,10 +78,53 @@ static func bake(center: Vector2, batches: Dictionary) -> Image:
 	# Draw light first so the existing contact stamps shade both the ground
 	# and its reflected light. Each channel uses the same bilinear lookup.
 	var lit := _stamp(bed, center, batches, POOLS, true)
+	lit = _thresholds(bed, center, batches) or lit
 	_stamp(bed, center, batches, RADIUS, false)
 	bed.convert(Image.FORMAT_RG8 if lit else Image.FORMAT_R8)
 	bed.generate_mipmaps()
 	return bed
+
+
+static func _thresholds(bed: Image, center: Vector2, batches: Dictionary) -> bool:
+	var lit := false
+	for key in batches:
+		var kind: String = key[0]
+		if kind not in ["Kiln", "Glasshouse", "Dispensary"]:
+			continue
+		var kiln := kind == "Kiln"
+		var wall := 2.04 if kiln else (2.55 if kind == "Glasshouse" else 2.33)
+		for house: Transform3D in batches[key]:
+			var origin := (Vector2(house.origin.x, house.origin.z) - center) * DENSITY + Vector2(SIZE) * .5
+			var scale := house.basis.x.length() * DENSITY
+			var radius := ceili(scale * 5.6)
+			var inverse := house.basis.inverse()
+			for y in range(maxi(1, floori(origin.y) - radius), mini(SIZE.y - 1, ceili(origin.y) + radius)):
+				for x in range(maxi(1, floori(origin.x) - radius), mini(SIZE.x - 1, ceili(origin.x) + radius)):
+					var local := inverse * Vector3(x + .5 - origin.x, 0., y + .5 - origin.y) / DENSITY
+					var r := local.length()
+					if r > 5.6 or r < wall - .42:
+						continue
+					var pixel := bed.get_pixel(x, y)
+					var contact := 1. - smoothstep(wall - .12, wall + .77, r)
+					pixel.r *= 1. - .74 * contact
+					if kiln:
+						var depth := local.z - 2.18
+						if depth > -.18:
+							var u := local.x / (1. + .53 * maxf(depth, 0.))
+							var fan := 1. - smoothstep(.59, .88, absf(u))
+							var bars := smoothstep(.01, .085, absf(wrapf(u + .093, 0., .186) - .093))
+							var fire := fan * (.44 + .56 * bars) * (1. - smoothstep(0., 3.05, depth))
+							pixel.g = maxf(pixel.g, NEUTRAL + .46 * fire)
+					else:
+						var lamps := Vector2(absf(local.x) - .998, local.z - 2.39)
+						var lantern := 1. - smoothstep(.24, 2.17, lamps.length())
+						var panes := smoothstep(-.27, .84, -cos(14. * atan2(local.z, local.x)))
+						var light := panes * (1. - smoothstep(.82, .9, local.z / r))
+						light *= 1. - smoothstep(2.56, 4.9, r)
+						pixel.g = minf(pixel.g, NEUTRAL - .34 * maxf(lantern, light * .68))
+					bed.set_pixel(x, y, pixel)
+					lit = true
+	return lit
 
 
 static func _stamp(

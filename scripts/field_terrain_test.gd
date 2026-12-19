@@ -68,6 +68,7 @@ func run() -> void:
 	_check_shore_extremes()
 	_check_spill()
 	_check_pearl_and_basalt()
+	_check_thresholds()
 	var kit: Node = load(REGION.ORIGINS).instantiate()
 	var plants := preload("res://assets/specimens.glb").instantiate()
 	var scenery := REGION.KIT.instantiate()
@@ -440,6 +441,27 @@ func _check_spill() -> void:
 	):
 		push_error("Lost signed light, central contact or unlit guard band")
 		failed = true
+
+
+func _check_thresholds() -> void:
+	const SOIL := preload("res://soil_contacts.gd")
+	for kind in ["Kiln", "Glasshouse", "Dispensary"]:
+		for angle in [0., PI * .5, -PI * .5]:
+			var size := .86 if angle else 1.
+			var house := Transform3D(Basis(Vector3.UP, angle).scaled(Vector3.ONE * size), Vector3(1., 0., -2.))
+			var bed := SOIL.bake(Vector2.ZERO, {[kind, 0]: [house]})
+			var front := Vector3(.4, 0., 2.9) if kind == "Kiln" else Vector3(1., 0., 2.85)
+			var warm: bool = kind == "Kiln"
+			var points := [front, -front, Vector3(0., 0., 2.04 if warm else 2.45), Vector3(0., 0., 6.)]
+			var colors: Array[Color] = []
+			for p in points:
+				var world: Vector3 = house * p
+				var uv := Vector2(world.x, world.z) * SOIL.DENSITY + Vector2(SOIL.SIZE) * .5
+				colors.append(bed.get_pixelv(Vector2i(uv.floor())))
+			var spill := (colors[0].g - SOIL.NEUTRAL) * (1. if warm else -1.)
+			if spill < .12 or colors[2].r > .58 or absf(colors[3].g - SOIL.NEUTRAL) > .01 or (warm and colors[1].g > SOIL.NEUTRAL + .01):
+				push_error("Misaligned entrance %s at %s" % [kind, angle])
+				failed = true
 
 
 func _check_pearl_and_basalt() -> void:

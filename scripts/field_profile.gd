@@ -532,10 +532,13 @@ func _roof_study(place: String, landmark: Vector3) -> void:
 			_failed = true
 			return
 		var clinic: bool = kind == "Dispensary"
-		for angle in ["entry", "roof"]:
+		for angle in ["entry", "roof", "threshold"]:
 			var high: bool = angle == "roof"
 			var target := Vector3(0., 4.65 if clinic else 3.55, 0.) if high else Vector3(.3, 1.72, 1.3)
 			var view := Vector3(3.4, 2.95, 4.7) if high else Vector3(2.7, .58, 5.2)
+			if angle == "threshold":
+				target = Vector3(0., .54, 2.65)
+				view = Vector3(-1.4, 2.7, 4.65)
 			camera.position = building * (target + view)
 			camera.look_at(building * target)
 			await get_tree().create_timer(.35).timeout
