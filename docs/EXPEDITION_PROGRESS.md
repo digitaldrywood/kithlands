@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · A second mark on the back line
+
+On the first contract, interrupt, dodge or guard the [second phase attack](proofs/expedition-rebound-JA4RVI/rook1.webp) to prevent Aftershock. An exposed hit marks the living hero farthest from the impact within line of sight. Move clear or [interrupt the follow-up](proofs/expedition-rebound-JA4RVI/rook4.webp). Higher contracts still punish stacking two guarded heroes. Each homeland briefing names the attack.
+
+Inspected the warning after impact in headless Chrome on [Rook](proofs/expedition-rebound-JA4RVI/JA4RVI.webp), [Alden (touch viewport)](proofs/expedition-rebound-JA4RVI/4dttB4.webp), [Brin](proofs/expedition-rebound-JA4RVI/k6AZcO.webp), [Fenn](proofs/expedition-rebound-JA4RVI/THFHk8.webp), [Kest](proofs/expedition-rebound-JA4RVI/kiIuSB.webp), [Mira](proofs/expedition-rebound-JA4RVI/ZO6BFs.webp), [Oren](proofs/expedition-rebound-JA4RVI/Lq41vW.webp), [Vara](proofs/expedition-rebound-JA4RVI/pzLlmy.webp), [Sol](proofs/expedition-rebound-JA4RVI/eyVd9A.webp). Each used a separate level-six save with the party deliberately stacked and a keyboard interrupt. TestGuardianRebound covered prevention, targeting and recovery on reload. Contract, guardian, resonance and wave checks, data validation and the balance simulation passed. These controlled fights show the mechanic works. Campaign difficulty remains open.
+
 ## December 18 · Daze recovery on guardians
 
 Daze used to stop a guardian for the advertised stun and then a second delay. TestGuardianDazeRecovery reproduced 1.49 seconds still on the clock one hundredth of a second after the stun. A level-three or higher elite can now resume its attack cycle on the next tick. Ordinary patrols and lower levels keep their grace period. Tests include normal and enraged phases, a reload during stun, damage during recovery, the next full warning, and the distinction between a canceled spell and a later basic hit. The targeted guardian, contract, counter and Wildfire suite and make balance-sim passed. Headless Chrome finished [Vesper](proofs/expedition-daze-wylTca/aftershock.webp) after three party handoffs.

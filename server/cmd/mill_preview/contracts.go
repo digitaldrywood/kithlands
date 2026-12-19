@@ -110,7 +110,10 @@ func (f *fieldSession) initContracts(dir string) error {
 			return fmt.Errorf("invalid guardian %s", d.ID)
 		}
 		upper := 101.
-		for _, p := range g.Phases {
+		for i, p := range g.Phases {
+			if p.Release == "" || (i == 1) != (p.Rebound != "") {
+				return fmt.Errorf("missing guardian release or invalid rebound in %s", d.ID)
+			}
 			if p.Name == "" || casts[p.Name] || p.Threshold >= upper || p.Threshold <= 0 || p.Windup <= 0 || p.Radius <= 0 || p.Interval <= 0 || p.Frequency < 2 {
 				return fmt.Errorf("invalid guardian phase in %s", d.ID)
 			}
@@ -686,10 +689,12 @@ func (f *fieldSession) contractTick(dt float64) {
 	}
 }
 func (f *fieldSession) guardianWarning(d contractDef, tier int) string {
+	phase := d.Guardian.Phases[1]
+	brief := d.Guardian.Warning + " " + phase.Name + " • " + phase.Rebound
 	if contractLevel(tier) < f.rules.Resonance.Level {
-		return d.Guardian.Warning
+		return brief
 	}
-	return d.Guardian.Warning + " Spread out. Two heroes in the circle trigger " + f.rules.Resonance.Name + " even if guarded."
+	return brief + " Spread out. Two heroes in the circle trigger " + f.rules.Resonance.Name + " even if guarded."
 }
 
 func (f *fieldSession) contractFrame(v *fieldFrame) {

@@ -28,13 +28,14 @@ func (f *fieldSession) resonant(e *foeState, spec foeSpec) bool {
 // A shared hit resonates toward the furthest living ally. Freeze the mark
 // immediately, so moving away, assigning a post or interrupting the new cast
 // all work. Reuse the standard windup so save, party AI and HUD agree.
-func (f *fieldSession) aftershock(e *foeState) {
+func (f *fieldSession) aftershock(e *foeState, origin point) {
 	r := f.rules.Resonance
 	mark := f.anchor()
+	farthest := -1.
 	for i := range f.Progress.Size {
 		p := f.Members[i]
-		if f.Progress.HP[i] > 0 && e.dist(p) > e.dist(mark) && f.mesh.clear(e.point, p) {
-			mark = p
+		if distance := origin.dist(p); f.Progress.HP[i] > 0 && distance > farthest && f.mesh.clear(e.point, p) {
+			mark, farthest = p, distance
 		}
 	}
 	e.Aftershock = true

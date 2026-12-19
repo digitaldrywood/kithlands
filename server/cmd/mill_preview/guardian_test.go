@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -252,6 +254,112 @@ func TestContractGuardianPhases(t *testing.T) {
 			}
 			if f.impactEffect(e, "Final toll") != (tideEffect{}) {
 				t.Fatal("retroactive penalty")
+			}
+		})
+	}
+}
+
+func TestGuardianRebound(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.contractAction(d.ID)
+			f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+			f.warp(f.contractGoal().point)
+			f.spawnWave()
+			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
+			e := &f.Foes[i]
+			phase := d.Guardian.Phases[1]
+			e.HP = e.MaxHP / 2
+			origin := f.contractGoal().point
+			f.Members[tank] = origin
+			f.Members[striker] = origin.add(point{X: -phase.Radius - 0.2})
+			f.Members[healer] = origin.add(point{Z: phase.Radius + 0.6})
+			for _, mode := range []string{"interrupt", "dodge", "guard", "hit"} {
+				f.Shield = 0
+				e.Stun = 0
+				f.Members[tank] = origin
+				f.markCast(e, phase.Name, phase.Windup, phase.Radius, origin)
+				notice := f.frame(false).Enemies[i]
+				if notice.CastWarning != phase.Rebound || notice.WindupCue != phase.Release || notice.ExposedSlots != 1 {
+					t.Fatal("guardian warning", mode, notice.CastWarning, notice.WindupCue, notice.ExposedSlots)
+				}
+				f.events = nil
+				switch mode {
+				case "interrupt":
+					f.resolveCast("interrupt", e)
+				case "guard":
+					f.Shield = phase.Windup + .5
+				case "dodge":
+					f.Members[tank] = f.Members[striker]
+				}
+				f.advanceFoe(i, phase.Windup)
+				cue := slices.ContainsFunc(f.events, func(event fieldEvent) bool { return event.Kind == "rupture" && event.Label == phase.Release })
+				if cue != (mode != "interrupt") || e.Aftershock != (mode == "hit") {
+					t.Fatal("guardian release", mode, cue, e.Aftershock)
+				}
+			}
+			mark := point{e.AOEX, e.AOEZ}
+			if mark != f.Members[healer] || e.Remaining != f.rules.Resonance.Windup {
+				t.Fatal("second mark", mark, f.Members)
+			}
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			f.Members[healer] = origin
+			if !e.Aftershock || (point{e.AOEX, e.AOEZ}) != mark {
+				t.Fatal("mark moved after reload")
+			}
+			f.events = nil
+			f.advanceFoe(i, e.Remaining)
+			if liveBlast(e) || !slices.ContainsFunc(f.events, func(event fieldEvent) bool { return event.Kind == "rupture" && event.Label == phase.Release }) {
+				t.Fatal("missing or repeating follow-up")
+			}
+		})
+	}
+}
+
+func TestContractGuardianFixtures(t *testing.T) {
+	dir := os.Getenv("KITHLANDS_GUARDIAN_FIXTURES")
+	if dir == "" {
+		t.Skip("set KITHLANDS_GUARDIAN_FIXTURES to an empty directory")
+	}
+	work, err := os.MkdirTemp(dir, ".guardians-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(work)
+	game := testGame(t)
+	game.chooseFounder = true
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.contractAction(d.ID)
+			f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+			f.warp(f.contractGoal().point)
+			f.spawnWave()
+			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
+			e := &f.Foes[i]
+			e.point = e.point.toward(f.anchor(), 1.)
+			phase := d.Guardian.Phases[1]
+			e.HP = int(float64(e.MaxHP) * phase.Threshold / 100)
+			e.Timer = 0
+			f.advanceFoe(i, .01)
+			name := d.ID + ".json"
+			path := filepath.Join(work, name)
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := game.newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			v := pulse(g, fieldCommand{Init: true})
+			foe := v.Enemies[i]
+			if v.Creating || !v.Combat || v.Level != 6 || len(v.Party) != 3 || v.Leader != tank || v.Target != e.ID || foe.Cast != phase.Name || foe.Remaining != phase.Windup || foe.ExposedSlots != 7 || len(g.Cooldowns) != 0 {
+				t.Fatal(v.Creating, v.Combat, v.Level, v.Leader, v.Target, foe.Cast, foe.Remaining, foe.ExposedSlots, g.Cooldowns)
+			}
+			if err := os.Link(path, filepath.Join(dir, name)); err != nil {
+				t.Fatal(err)
 			}
 		})
 	}

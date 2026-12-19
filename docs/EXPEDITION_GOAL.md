@@ -994,6 +994,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Keep the foreground healer above the action bar and mark closed arena edges](EXPEDITION_PROGRESS.md#december-18--the-wall-behind-the-healer)
 - [x] [Replay both full campaigns with slower decisions and skipped interrupts](EXPEDITION_PROGRESS.md#december-18--missed-interrupts-across-two-campaigns)
 - [x] [Remove the extra 1.5 seconds of idle time after Daze on level-three and higher elites](EXPEDITION_PROGRESS.md#december-18--daze-recovery-on-guardians)
+- [x] [Give the nine contract guardians distinct impacts and a preventable second mark](EXPEDITION_PROGRESS.md#december-18--a-second-mark-on-the-back-line)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

@@ -764,10 +764,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// Resolve the announced cast even if damage crossed a health
 		// threshold mid-windup. Follow-ups keep the encounter default.
 		var levy levyRule
+		rebound := false
 		resonateOnHit := false
 		for _, announced := range spec.Phases {
 			if !echo && announced.Name == cast {
 				levy = announced.Levy
+				rebound = announced.Rebound != ""
 				resonateOnHit = announced.ResonateOnHit
 				phase.Power = announced.Power + announced.Impact
 				if announced.Release != "" {
@@ -775,6 +777,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				}
 				break
 			}
+		}
+		if echo && f.Contract.owns(e.ID) && f.contractStage().Elite != "" {
+			release = spec.Phases[1].Release
 		}
 		if native != nil {
 			release = native.habitat.Motion
@@ -853,8 +858,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.markCast(e, s.Name, s.Windup, s.Radius, center)
 		} else if native != nil {
 			f.finishNative(e, native, cast, caught)
+		} else if rebound && exposed > 0 {
+			f.aftershock(e, center)
 		} else if !echo && ((resonant && caught >= 2) || (resonateOnHit && exposed >= 2)) {
-			f.aftershock(e)
+			f.aftershock(e, e.point)
 			if drained > 0 {
 				f.Progress.Message += fmt.Sprintf(" • %.0f mana lost", drained)
 			}

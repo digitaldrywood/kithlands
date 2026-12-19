@@ -877,6 +877,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 						e.WindupCue = phase.Release
 					}
 					e.CastWarning = phase.Levy.Warning
+					if phase.Rebound != "" {
+						e.CastWarning = phase.Rebound
+					}
 					break
 				}
 			}
