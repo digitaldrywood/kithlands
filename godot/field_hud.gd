@@ -1344,7 +1344,8 @@ func _reward_rect() -> Rect2:
 	var extra := clampi(receipt_lines.size() - 2, 0, 2) * 19
 	if touch or size.x < 940:
 		return Rect2(size.x - 300, 244, 282, 76 + extra)
-	return Rect2(16, size.y - 188 - extra, 314, 76 + extra)
+	var width := minf(314., size.x * .5 - 177.)
+	return Rect2(16, size.y - 222 - extra, width, 76 + extra)
 
 
 func _reward() -> void:

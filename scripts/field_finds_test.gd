@@ -17,6 +17,29 @@ func check(ok: bool, what: String) -> void:
 		failures += 1
 
 
+func _check_combat_notices(hud: Hud) -> void:
+	var original := hud.sheet.size
+	var was_touch := hud.touch
+	for view in [Vector2(940, 600), Vector2(1024, 768), Vector2(1280, 720), Vector2(1440, 900), Vector2(672, 1016)]:
+		hud.sheet.size = view
+		for mobile in [false, true]:
+			hud.touch = mobile
+			var pitch := minf(72., (view.x - (40. if view.x < 940 else 580.)) / 10.)
+			var key := Rect2((view.x - pitch * 10.) * .5, view.y - 104, pitch - 6, pitch - 6)
+			var badge := Hud.GUIDE.badge_rect(hud, key, 132.)
+			var cast := Rect2(view.x * .5 - 153 if view.x >= 940 else view.x - 322, view.y - 154, 306, 25)
+			for rows in [0, 4]:
+				hud.receipt_lines.resize(rows)
+				var area := hud._reward_rect()
+				if rows == 0:
+					area.size.y += 8.
+				check(not area.grow(4.).intersects(badge), "notice hides combo at " + str(view))
+				check(not area.grow(4.).intersects(cast), "notice hides cast at " + str(view))
+	hud.receipt_lines.clear()
+	hud.sheet.size = original
+	hud.touch = was_touch
+
+
 func _run() -> void:
 	var history := Finds.new()
 	var old := {
@@ -55,6 +78,7 @@ func _run() -> void:
 	var bag := Satchel.new()
 	root.add_child(hud)
 	hud.hide()
+	_check_combat_notices(hud)
 	root.add_child(bag)
 	bag.finds = hud.finds
 	hud.view_find.connect(func(id): opened.append(id))

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Keeping combo timers visible
+
+After taking control of Alden, the leadership card used to cover the first combo timer. [Desktop](proofs/expedition-bar-CCLe8F/CCLe8F.jpg) and [emulated tablet](proofs/expedition-bar-CCLe8F/trHVRC.jpg) now show the Aegis deadline alongside the portrait and skill. `node client/e2e/expedition-party-battle.mjs 21708 --hybrids` passed with and without `--touch`. The headless `field_finds_test.gd` caught ten overlaps before the change and none after, covering the entrance animation, four receipt lines and five screen sizes.
+
 ## December 18 · Turning to strike after a handoff
 
 The tank could inspect a slime at six metres and silently pull it on switching to a ranged hero. `TestFocusDuringBattle/peace` failed one tick after the switch before 8ef5b2fd. The test now checks that a fresh selection still initiates combat. Focus, scouting, handoff and pursuit tests and `make balance-sim` passed. `godot --headless --path godot --script "$PWD/scripts/field_support_test.gd"` caught all four Oathkeeper builds facing away from a rear target at impact. The test now checks spell and melee contact, recovery and the first turn frame at 24, 30, 60 and 120 Hz. `node client/e2e/expedition-party-battle.mjs 21707 --hybrids` passed. The [Chrome handoffs](proofs/expedition-turn-xkZewQ/xkZewQ.jpg) show Kest, Brin and Alden taking control. The leadership notice overlaps a cooldown label. The headless checks establish contact timing independently of these stills.
