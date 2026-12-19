@@ -2001,7 +2001,7 @@ func _follow_party(dt: float) -> void:
 		Sign.arrange_captions(camera, region.residents.captions, leader)
 	# Ordinary names yield to the party panel as the camera moves. Cast
 	# warnings and the selected target have their own presentation.
-	if booted and not enemy_names.is_empty():
+	if booted and (not enemy_names.is_empty() or not enemy_warnings.is_empty()):
 		var panel := Rect2(Vector2.ZERO, hud.journal_button.get_rect().end)
 		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
 		panel.size *= hud.sheet.scale
@@ -2009,9 +2009,14 @@ func _follow_party(dt: float) -> void:
 		var marker := preload("res://field_reticle.gd").marker_rect(self)
 		if marker.has_area():
 			reserved.append(marker)
-		for warning in enemy_warnings:
-			if is_instance_valid(warning):
-				reserved.append(Sign.caption_bounds(camera, warning))
+		if not enemy_warnings.is_empty():
+			reserved.append_array(Sign.clearances(camera, state.party, actors))
+			for button in [hud.target, hud.pursue]:
+				if button.is_visible_in_tree():
+					reserved.append(button.get_global_rect())
+			for warning in enemy_warnings:
+				if is_instance_valid(warning):
+					Sign.cast_caption(camera, warning, reserved, hud.touch)
 		for tag in enemy_names:
 			if is_instance_valid(tag):
 				Sign.enemy_caption(camera, tag, reserved)

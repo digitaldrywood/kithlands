@@ -77,7 +77,7 @@ static func caption_bounds(camera: Camera3D, tag: Label3D) -> Rect2:
 	var right := camera.global_basis.x.normalized()
 	var pixels := center.distance_to(camera.unproject_position(at + right))
 	var face: Font = tag.font if tag.font else ThemeDB.fallback_font
-	var size := face.get_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size)
+	var size := face.get_multiline_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size)
 	size += Vector2.ONE * tag.outline_size * 2
 	var scale := pixels * tag.pixel_size * tag.global_basis.y.length()
 	size *= scale
@@ -112,6 +112,35 @@ static func clearances(camera: Camera3D, party: Array, actors: Dictionary) -> Ar
 		)
 		areas.append(Rect2(foot, Vector2.ZERO).expand(head).grow_individual(radius, 3., radius, 4.))
 	return areas
+
+
+static func cast_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2], touch: bool) -> void:
+	var at := tag.global_position
+	if camera.is_position_behind(at):
+		tag.hide()
+		return
+	var anchor := camera.unproject_position(at)
+	var screen := camera.get_viewport().get_visible_rect().grow(-4.)
+	if not screen.grow(4.).has_point(anchor):
+		tag.hide()
+		return
+	var pixels := anchor.distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
+	var scale := (16. if touch else 14.) / tag.font_size
+	tag.pixel_size = scale / maxf(.001, pixels * tag.global_basis.y.length())
+	tag.offset = Vector2.ZERO
+	var bounds := caption_bounds(camera, tag)
+	var step := bounds.size + Vector2(4., 3.)
+	var origin := bounds.position
+	for side in [0, -1, 1]:
+		for row in [0, -1, -2, -3, 1, 2]:
+			bounds.position = (origin + Vector2(side, row) * step).clamp(screen.position, screen.end - bounds.size)
+			if _clear(bounds, areas):
+				tag.offset = (bounds.position - origin) * Vector2(1., -1.) / scale
+				tag.show()
+				areas.append(bounds)
+				return
+	tag.show()
+	areas.append(caption_bounds(camera, tag))
 
 
 static func enemy_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2]) -> void:

@@ -398,7 +398,13 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direc
 	if hostile:
 		badge.visible = selected or dist < 7.8 or not info.cast.is_empty()
 		badge.modulate = Color("ffce89") if selected else Color("ff9280")
-		badge.text = ("%s  ·  %d" % [info.name, info.level]) if info.cast.is_empty() else info.cast
+		if info.cast.is_empty():
+			badge.pixel_size = .006
+			badge.text = "%s  ·  %d" % [info.name, info.level]
+		else:
+			var seconds := preload("res://field_action_bar.gd").countdown(info.remaining)
+			badge.text = "%s\n%s  ·  %ss" % [info.name, info.cast, seconds]
+			badge.modulate = Color("ffcd85")
 	else:
 		# Timed effects already appear beside each party health bar.
 		badge.visible = down
