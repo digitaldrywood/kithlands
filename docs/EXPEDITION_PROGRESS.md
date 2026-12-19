@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · What the town kept
+
+At the [mother tree](proofs/expedition-tending-qW0Vml/rook-land3678.webp), the children hang [six ember jars](proofs/expedition-tending-qW0Vml/rook-first.webp). Seta makes room for an apprentice with [two seats and a kiln gong](proofs/expedition-tending-qW0Vml/rook-second.webp). At the [dispensary](proofs/expedition-tending-qW0Vml/fenn-land3678.webp), the new shipment carries [raised shell marks and paired ridges](proofs/expedition-tending-qW0Vml/fenn-first.webp) or [violet glass with a mint sign](proofs/expedition-tending-qW0Vml/fenn-second.webp). Unpledged visits retain their existing scenery. The server reads kept vows after restoration without changing the save format.
+
+In server/cmd/mill_preview ran FIELD_TENDING_FIXTURES="$fixtures" go test . -run '^Test(KeptRenewal|HomelandRenewal|RenewalJourney)$' -count=1 with a fresh absolute directory. Both stories ran from their openings to the return visit, including a repaired second pledge and save reload. Ran FIELD_PORT=21728 bash scripts/expedition.command build and node client/e2e/expedition-landmarks.mjs 21728 with "$fixtures/first" and "$fixtures/second" as the final argument in separate runs. Compared clean and close Chrome views with unpledged returns on 21727. A companion can obscure the gong at close zoom. The travel view shows both stools. Native review remains open. Headless mesh checks found finite vertices and one shared first stage. At maturity, the largest variants add 1,496 triangles in Ashfall and 1,172 in Glasshouse, with one mesh per site.
+
 ## December 18 · Holding the sluice
 
 The [old tracker](proofs/expedition-wave-1AclQH/3675-wave1left1.webp) depended on the selected foe to show the wave number. Now the journal header shows [live opposition](proofs/expedition-wave-1AclQH/3676-wave1left1.webp) and the countdown stays visible [between waves](proofs/expedition-wave-1AclQH/3676-incoming.webp). The map prompt and duplicate warning in the [earlier gap](proofs/expedition-wave-1AclQH/3675-incoming.webp) no longer cover the fight. On emulated portrait touch, compare [two enemies](proofs/expedition-wave-1AclQH/3677-wave1left2.webp), [the second wave arriving](proofs/expedition-wave-1AclQH/3677-incoming.webp) and [the last bat](proofs/expedition-wave-1AclQH/3677-wave2left1.webp).

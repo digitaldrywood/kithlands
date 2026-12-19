@@ -61,6 +61,7 @@ type storyView struct {
 	Trial    *trialView             `json:"trial,omitempty"`
 	Fellow   *fellowshipView        `json:"fellow,omitempty"`
 	Legacy   *heritageView          `json:"legacy,omitempty"`
+	Tending  int                    `json:"tending,omitempty"`
 	Renewal  int                    `json:"renewal,omitempty"`
 	Story    storyCard              `json:"story"`
 }
@@ -345,9 +346,13 @@ func (f *fieldSession) renewalStage(d storyDef) int {
 }
 
 func (f *fieldSession) storyFrame(frame *fieldFrame) {
-	frame.Renewal = f.renewalStage(f.heritageStory())
+	land := f.heritageStory()
+	frame.Renewal = f.renewalStage(land)
+	if frame.Renewal >= 2 && f.Marks["kept:"+land.ID] > 0 && f.vow(land) != nil {
+		frame.Tending = f.Marks["vow:"+land.ID]
+	}
 	f.trailFrame(frame)
-	frame.Legacy = f.heritageState(f.heritageStory())
+	frame.Legacy = f.heritageState(land)
 	if f.Visiting != "" {
 		f.visitFrame(f.story(f.Visiting), frame)
 		return

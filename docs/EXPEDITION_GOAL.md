@@ -376,6 +376,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Inspect a founder’s first heirloom before recruiting](EXPEDITION_PROGRESS.md#december-18--first-heirloom-at-camp)
 - [x] [Guide two heroes to their missing party role after companion review](EXPEDITION_PROGRESS.md#december-18--last-party-slot)
 - [x] [Track remaining enemies through casts and reinforcements without a selected target](EXPEDITION_PROGRESS.md#december-18--holding-the-sluice)
+- [x] [Show the result of a kept pledge in Ashfall Orchard and Glasshouse Hollow](EXPEDITION_PROGRESS.md#december-18--what-the-town-kept)
 - [x] [Keep the speaker portrait visible when the camera hides a nearby resident](EXPEDITION_PROGRESS.md#december-18--keep-the-speaker-visible)
 - [x] [Choose a relic to change the next paired patrol in all nine homelands](EXPEDITION_PROGRESS.md#december-18--relics-change-the-next-patrol)
 - [x] [Return to the landmarks from all 18 kept pledges](EXPEDITION_PROGRESS.md#december-18--the-first-contract-remembers-a-pledge)

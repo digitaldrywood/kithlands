@@ -8,17 +8,19 @@ const GREEN := "55c2a2"
 const SEA := "218eab"
 const VIOLET := "7659a9"
 const OAK := "65412d"
+const SHELL := 1
+const HERB := 2
 
 
-static func model(stage: int) -> ArrayMesh:
+static func model(stage: int, choice := 0) -> ArrayMesh:
 	if stage < 1:
 		return ArrayMesh.new()
 	var shop := new("fenn-dispensary")
 	shop._remedy()
 	if stage >= 2:
-		shop._seal()
+		shop._seal(choice)
 	if stage >= 3:
-		shop._shipment()
+		shop._shipment(choice)
 	return shop.finish()
 
 
@@ -74,7 +76,7 @@ func _remedy() -> void:
 	_vial(Vector3(-1., .175, .096), VIOLET, 1.11, false)
 
 
-func _seal() -> void:
+func _seal(choice: int) -> void:
 	# The copper neck of the press rises directly out of the end blocks.
 	# Hang a stamped lozenge in its opening, clear of the existing vials.
 	var spring := Y * 1.667
@@ -94,14 +96,60 @@ func _seal() -> void:
 	# Thick, faceted green glass, with the same three-pronged mark that
 	# appears on the finished shipment. Readable from either bank.
 	var first := _paint.size()
-	slab(center, Vector3(.418, .418, .097), GREEN, 0., PI / 4.)
-	_glaze(first, GREEN)
+	var pigment := VIOLET if choice == HERB else GREEN
+	slab(center, Vector3(.418, .418, .097), pigment, 0., PI / 4.)
+	_glaze(first, pigment)
 	for i in 4:
 		var u := X.rotated(Z, PI * .5 * i) * .295
 		var v := X.rotated(Z, PI * .5 * (i + 1)) * .295
 		_turned(center + u, center + v, .026, GOLD, .026, 5)
 	for side: float in [-1., 1.]:
-		_stamp(center + Z * .056 * side, .158)
+		var panel := center + Z * .056 * side
+		if choice == SHELL:
+			_shell(panel, .173, side)
+		elif choice == HERB:
+			_sprig(panel, side)
+		else:
+			_stamp(panel, .158)
+		if choice != 0:
+			var edge := spring + Z * side * .102 - Y * .066
+			_turned(edge - X * .62, edge + X * .62, .018, BRONZE, .018, 5)
+			for i in range(-3, 4):
+				var stud := edge + X * .164 * i
+				_turned(stud, stud + Z * side * .043, .032, GOLD, .021, 6)
+				_turned(stud + Z * side * .042, stud + Z * side * .061, .021, PEARL, .004, 6)
+
+
+func _shell(p: Vector3, r: float, side := 1.) -> void:
+	var hinge := p - Y * r * .74
+	for i in 6:
+		var a := (i - 3.) * .253
+		var b := a + .253
+		var u := hinge + (X * sin(a) + Y * cos(a)) * r * 1.39
+		var v := hinge + (X * sin(b) + Y * cos(b)) * r * 1.39
+		var crest := (u + v) * .5 + Y * .16 * r + Z * side * .19 * r
+		var first := _paint.size()
+		quad(hinge, u, crest, hinge, PEARL)
+		_glaze(first, PEARL)
+		quad(hinge, crest, v, hinge, "e2b29c")
+	_turned(hinge - Y * .09 * r, hinge + Y * .15 * r, .28 * r, GOLD, .23 * r, 6)
+
+
+func _sprig(p: Vector3, side: float) -> void:
+	var tip := p + Y * .162
+	var base := p - Y * .162
+	_turned(base, tip, .015, BRONZE, .011, 5)
+	for i in 4:
+		var stem := base + Y * (.035 + .055 * i)
+		var end := stem + X * (-1. if i % 2 else 1.) * (.127 - i * .014) + Y * .106
+		var rib := stem.lerp(end, .48) + Z * side * .027
+		var width := (end - stem).cross(Z).normalized() * .044
+		var first := _paint.size()
+		quad(stem, rib + width, end, rib, GREEN)
+		_glaze(first, GREEN)
+		first = _paint.size()
+		quad(stem, rib, end, rib - width, PEARL)
+		_glaze(first, PEARL)
 
 
 func _stamp(p: Vector3, r: float) -> void:
@@ -110,18 +158,27 @@ func _stamp(p: Vector3, r: float) -> void:
 		_turned(p - Y * r * .84, end, r * .126, PEARL, r * .16, 5)
 
 
-func _vial(foot: Vector3, glass: String, scale: float, marked: bool) -> void:
+func _vial(foot: Vector3, glass: String, scale: float, marked: bool, choice := 0) -> void:
 	var rise := Y * scale
 	_turned(foot, foot + rise * .28, .103 * scale, glass, .124 * scale)
 	_turned(foot + rise * .28, foot + rise * .38, .124 * scale, glass, .048 * scale)
 	_turned(foot + rise * .38, foot + rise * .47, .048 * scale, glass)
 	_turned(foot + rise * .43, foot + rise * .47, .064 * scale, GOLD)
 	beam(foot + rise * .466, foot + rise * .525, .044 * scale, "ab7443", .049 * scale)
-	if marked:
+	if choice != 0:
+		_turned(foot, foot + rise * .046, .109 * scale, BRONZE, .111 * scale)
+		_turned(foot + rise * .274, foot + rise * .299, .126 * scale, GOLD, .113 * scale)
+		_turned(foot + rise * .377, foot + rise * .414, .055 * scale, glass, .056 * scale)
+	if choice == SHELL:
+		for height: float in [.05, .086]:
+			var ridge := foot + rise * height
+			_turned(ridge, ridge + rise * .019, .119 * scale, PEARL, .119 * scale)
+		_shell(foot + rise * .188 + Z * .117 * scale, .09 * scale)
+	elif marked and choice == 0:
 		_stamp(foot + rise * .18 + Z * .124 * scale, .071 * scale)
 
 
-func _shipment() -> void:
+func _shipment(choice: int) -> void:
 	# Folding trays open out to either side, above the original frame's
 	# diagonal braces. The two sides carry different doses of sealed stock.
 	for side: float in [-1., 1.]:
@@ -137,4 +194,6 @@ func _shipment() -> void:
 		for i in 3:
 			var foot := top + Y * .048 + X * side * (i - 1) * .264
 			var color := SEA if i == 2 else GREEN
-			_vial(foot, color, [1.03, .91, .76][i], true)
+			if choice == HERB:
+				color = VIOLET
+			_vial(foot, color, [1.03, .91, .76][i], true, choice)

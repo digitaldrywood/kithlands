@@ -29,6 +29,58 @@ func TestHomelandRenewal(t *testing.T) {
 	}
 }
 
+func TestKeptRenewal(t *testing.T) {
+	for _, id := range []string{"rook", "fenn"} {
+		for branch, key := range []string{"first", "second"} {
+			t.Run(id+"/"+key, func(t *testing.T) {
+				f := fresh(t)
+				d := f.story(id)
+				f.storyAction("story:" + id)
+				for step := 0; step <= councilVisit; step++ {
+					playChapter(t, f, d, step)
+				}
+				card := f.conversation()
+				if card == nil || len(card.Replies) != 2 {
+					t.Fatal("missing pledge", card)
+				}
+				pulse(f, fieldCommand{Action: "reply:" + card.Replies[branch].ID})
+				if f.Marks["vow:"+id] != branch+1 || f.frame(false).Tending != 0 {
+					t.Fatal("premature restoration")
+				}
+				for step := fieldwork; step < len(d.Steps); step++ {
+					if step == restoration {
+						playVow(t, f, d, branch, branch == 1)
+					}
+					playChapter(t, f, d, step)
+					if step == restoration && f.frame(false).Tending != branch+1 {
+						t.Fatal("lost pledge after restoring")
+					}
+				}
+				if f.frame(false).Tending != 0 {
+					t.Fatal("tending leaked to camp")
+				}
+				pulse(f, fieldCommand{Action: "story:visit:" + id})
+				f = reloadOrders(t, f)
+				v := f.frame(false)
+				if v.Renewal != 3 || v.Tending != branch+1 {
+					t.Fatal("return lost branch", v.Renewal, v.Tending)
+				}
+				if root := os.Getenv("FIELD_TENDING_FIXTURES"); root != "" {
+					dir := filepath.Join(root, key, id+"-return")
+					if err := os.MkdirAll(dir, 0700); err != nil {
+						t.Fatal(err)
+					}
+					site := f.place(d.stepID(map[string]int{"rook": 4, "fenn": 9}[id]))
+					f.warp(site.point.add(point{0, 2.8}))
+					if err := f.save(filepath.Join(dir, "company.json")); err != nil {
+						t.Fatal(err)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestRenewalJourney(t *testing.T) {
 	for _, id := range []string{"rook", "fenn"} {
 		t.Run(id, func(t *testing.T) {
@@ -59,7 +111,7 @@ func TestRenewalJourney(t *testing.T) {
 				t.Fatal("scenery leaked to camp")
 			}
 			v = pulse(f, fieldCommand{Action: "story:visit:" + id})
-			if v.Visiting != id || v.Renewal != 3 {
+			if v.Visiting != id || v.Renewal != 3 || v.Tending != 0 {
 				t.Fatal("no renewal on return", v.Visiting, v.Renewal, f.Progress.Message)
 			}
 			// Optional QA export of a completed story using a fresh directory.

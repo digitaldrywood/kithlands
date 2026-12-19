@@ -134,6 +134,7 @@ var land_keys: Array[String] = []
 var _active_land := ""
 var renewal: MeshInstance3D
 var _season := -1
+var _tending := 0
 var _landscape_root: Node3D
 var _heritage: Node3D
 var still_apparatus := false
@@ -848,7 +849,7 @@ func refresh(data: Dictionary) -> void:
 	for id in _ferries:
 		_ferries[id].set_open(id in data.get("open_ferries", []))
 	if renewal:
-		restore_site(int(data.get("renewal", 0)))
+		restore_site(int(data.get("renewal", 0)), int(data.get("tending", 0)))
 	residents.fellow.refresh(data, indoors())
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
@@ -1421,18 +1422,19 @@ func add_fishing_pool(id: String, bank: Vector3) -> Vector3:
 
 # The landscape owns the prop. Rebuild only on a chapter change. A loaded
 # save should already show its changes without replaying the first bloom.
-func restore_site(stage: int) -> void:
-	if stage == _season:
+func restore_site(stage: int, tending := 0) -> void:
+	if stage == _season and tending == _tending:
 		return
 	var animate := _season >= 0 and stage > _season
 	_season = stage
+	_tending = tending
 	renewal.visible = stage > 0
 	if stage == 0:
 		return
 	if _active_land == "rook":
-		renewal.mesh = preload("res://orchard_renewal.gd").model(stage)
+		renewal.mesh = preload("res://orchard_renewal.gd").model(stage, tending)
 	else:
-		renewal.mesh = preload("res://reef_dispensary.gd").model(stage)
+		renewal.mesh = preload("res://reef_dispensary.gd").model(stage, tending)
 	if animate:
 		renewal.scale = Vector3.ONE * (.05 if stage == 1 else .88)
 		renewal.create_tween().tween_property(renewal, "scale", Vector3.ONE, .85).set_trans(Tween.TRANS_SINE)
