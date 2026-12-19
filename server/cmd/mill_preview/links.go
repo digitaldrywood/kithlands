@@ -11,6 +11,27 @@ type partyLink struct {
 }
 
 func (f *fieldSession) checkLinks() error {
+	pairs := map[int]bool{}
+	for _, l := range f.rules.Duets {
+		a, b := f.tacticSkill(l.Start), f.tacticSkill(l.Finish)
+		pair := 1<<a.Owner | 1<<b.Owner
+		if a.ID == "" || b.ID == "" || a.Owner == b.Owner || pairs[pair] || l.Name == "" || l.Detail == "" || l.Window <= b.Duration || l.Amount <= 0 || l.Level < max(a.Unlock, b.Unlock) || l.Level >= f.rules.SignatureLevel {
+			return fmt.Errorf("invalid duet %q", l.Name)
+		}
+		switch l.Effect {
+		case "damage":
+			if b.Range <= 0 {
+				return fmt.Errorf("duet requires a damage skill %q", l.Name)
+			}
+		case "recharge", "mana":
+		default:
+			return fmt.Errorf("invalid duet effect %q", l.Effect)
+		}
+		pairs[pair] = true
+	}
+	if len(pairs) != 3 {
+		return fmt.Errorf("missing role pairing")
+	}
 	starts, ends := map[string]bool{}, map[string]bool{}
 	for _, l := range f.rules.Links {
 		a, b := f.tacticSkill(l.Start), f.tacticSkill(l.Finish)
@@ -31,8 +52,93 @@ func (f *fieldSession) checkLinks() error {
 	return nil
 }
 
+const duetWindow = "link:duet"
+
+func (f *fieldSession) duet() *partyLink {
+	if f.Home != nil || f.Progress.Size != 2 {
+		return nil
+	}
+	for i, l := range f.rules.Duets {
+		if f.roleIndex(f.tacticSkill(l.Start).Owner) >= 0 && f.roleIndex(f.tacticSkill(l.Finish).Owner) >= 0 {
+			return &f.rules.Duets[i]
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) duetHint(s *fieldSkill, l *partyLink) {
+	start := f.ability(f.tacticSkill(l.Start))
+	finish := f.ability(f.tacticSkill(l.Finish))
+	s.Link = fmt.Sprintf("Pair · Lv %d · %s\n%s then %s within %.0fs to %s.", l.Level, l.Name, start.Name, finish.Name, l.Window, l.Detail)
+	if s.ID == l.Finish && f.Cooldowns[duetWindow] > s.Remaining+s.Duration && f.Progress.HP[0] > 0 && f.Progress.HP[1] > 0 && f.level() >= l.Level && f.inBattle() {
+		s.LinkTime = f.Cooldowns[duetWindow]
+		s.LinkName = l.Name
+	}
+}
+
+func (f *fieldSession) resolveDuet(id string, target *foeState, before, first int, automatic bool) {
+	l := f.duet()
+	if l == nil || (id != l.Start && id != l.Finish) || f.level() < l.Level || f.Progress.HP[0] <= 0 || f.Progress.HP[1] <= 0 {
+		return
+	}
+	skill := f.ability(f.tacticSkill(id))
+	if !f.inBattle() && (id == l.Start || skill.Range == 0) {
+		return
+	}
+	if skill.Range > 0 && (target == nil || target.HP >= before) {
+		return
+	}
+	if id == "mend" {
+		healed := false
+		for _, event := range f.events[first:] {
+			if event.Kind == "mend" && event.Amount < 0 && !event.Passive {
+				healed = true
+				break
+			}
+		}
+		if !healed {
+			return
+		}
+	}
+	if id == l.Start {
+		f.Cooldowns[duetWindow] = l.Window
+		finish := f.ability(f.tacticSkill(l.Finish))
+		if f.Cooldowns[l.Finish]+finish.Duration < l.Window && (target == nil || target.HP > 0) {
+			f.Progress.Message = fmt.Sprintf("%s • %s within %.0fs", l.Name, finish.Name, l.Window)
+		}
+		return
+	}
+	if f.Cooldowns[duetWindow] <= 0 {
+		return
+	}
+	switch l.Effect {
+	case "damage":
+		if target.HP <= 0 || (automatic && !f.allowFollowUp(skill.Owner, f.followUpProfile(skill.Owner), target, l.Amount)) {
+			return
+		}
+		f.hit(target, skill.Owner, l.Amount, "link")
+	case "recharge":
+		if !f.techniqueRecharge(l.Start, float64(l.Amount)) {
+			return
+		}
+	case "mana":
+		for i := range f.Progress.Size {
+			f.Mana[i] = min(100, f.Mana[i]+float64(l.Amount))
+		}
+	}
+	delete(f.Cooldowns, duetWindow)
+	if target == nil || target.HP > 0 {
+		f.Progress.Message = l.Name + " • " + l.Detail
+	}
+	f.dirty = true
+}
+
 func (f *fieldSession) linkHint(s *fieldSkill) {
 	f.rhythmHint(s)
+	if l := f.duet(); l != nil && (s.ID == l.Start || s.ID == l.Finish) {
+		f.duetHint(s, l)
+		return
+	}
 	for _, l := range f.rules.Links {
 		if s.ID != l.Finish {
 			continue

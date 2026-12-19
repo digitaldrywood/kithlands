@@ -38,6 +38,11 @@
     "barrier":{"name":"Flux","detail":"an automatic hit or heal while guarded gives # mana to a companion.","value":6},
     "bloom":{"name":"Graft","detail":"an automatic heal hits the nearest engaged foe within 7m for # damage.","value":8}
   }},
+  "duets":[
+    {"start":"slash","finish":"spark","level":3,"name":"Breach","window":5,"effect":"damage","amount":6,"detail":"deal 6 extra base damage"},
+    {"start":"guard","finish":"mend","level":3,"name":"Brace","window":5,"effect":"recharge","amount":2,"detail":"shorten Bulwark’s cooldown by 2s"},
+    {"start":"mend","finish":"spark","level":3,"name":"Surge","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to both heroes"}
+  ],
   "links":[
     {"start":"guard","finish":"mend","level":4,"name":"Haven","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to each living ally"},
     {"start":"interrupt","finish":"spark","level":5,"name":"Fracture","window":4,"effect":"damage","amount":12,"detail":"deal 12 extra base damage"},

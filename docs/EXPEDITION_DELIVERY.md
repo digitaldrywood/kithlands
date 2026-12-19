@@ -2,6 +2,16 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Fighting with your first companion
+
+At level 3, a two-hero party can chain skills. Use the first skill in combat, then land the second before the five-second timer runs out. You can order both from the same action bar. Healing must restore health and attacks must hit. Inspect either skill in Powers for your class’s skill names.
+
+- Tank and damage dealer — press **1** then **3** for **Breach**. The second hit deals six extra base damage.
+- Tank and healer — press **2** then **4** for **Brace**. Healing after Bulwark cuts two seconds off its cooldown.
+- Damage dealer and healer — press **4** then **3** for **Surge**. Landing a hit after a heal restores seven mana to each hero.
+
+The opening disappears if someone falls or combat ends. A full party gets its own combinations starting at level 4.
+
 ## Bringing back a fallen companion
 
 If a hero falls in combat, read their portrait. When it says **Switch to Mira**, for example, tapping the fallen hero or pressing their party key (F1–F3) gives you control of Mira. Your previous hero follows their orders. When you see **Rally ready**, use the same key or portrait again. A green bar tracks the rescue.

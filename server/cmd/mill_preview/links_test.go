@@ -1,6 +1,186 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func pairFight(t *testing.T, name string) (*fieldSession, *foeState) {
+	t.Helper()
+	f := marchingTrio(t)
+	f.Progress.Size = 2
+	f.Lineup = map[string][3]string{"Breach": {"alden", "rook"}, "Brace": {"alden", "mira"}, "Surge": {"rook", "mira"}}[name]
+	if err := f.loadRoster(&f.fieldRoster, 2); err != nil {
+		t.Fatal(err)
+	}
+	f.Progress.XP = 65
+	f.Progress.HP = [3]int{12, 21}
+	f.Mana = [3]float64{60, 60}
+	f.Attack = [3]float64{5, 5}
+	e := f.foe("wood_wolf")
+	f.warp(e.point.add(point{X: -1}))
+	f.Members[1].Z += 1
+	f.Target = e.ID
+	e.Chasing, e.Timer = true, 6
+	return f, e
+}
+
+func TestFirstPair(t *testing.T) {
+	for _, name := range []string{"Breach", "Brace", "Surge"} {
+		t.Run(name, func(t *testing.T) {
+			f, e := pairFight(t, name)
+			if dir := os.Getenv("KITHLANDS_PAIR_FIXTURES"); dir != "" {
+				path := filepath.Join(dir, name+".json")
+				if _, err := os.Stat(path); !os.IsNotExist(err) {
+					t.Fatal("expected unused fixture path")
+				}
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+			}
+			e.HP, e.MaxHP = 1500, 1500
+			l := f.duet()
+			if l == nil || l.Name != name {
+				t.Fatal("wrong pairing", l)
+			}
+			f.Progress.XP = 64
+			f.resolveCast(l.Start, e)
+			if f.Cooldowns[duetWindow] > 0 {
+				t.Fatal("early bonus")
+			}
+			f.Progress.XP = 65
+			f.Progress.HP[0] = 8
+			f.Cooldowns["guard"] = 9
+			f.resolveCast(l.Start, e)
+			if f.Cooldowns[duetWindow] != l.Window {
+				t.Fatal("missing combo", f.events)
+			}
+			frame := f.frame(false)
+			prompts := 0
+			for _, s := range frame.Skills {
+				if s.ID == l.Start || s.ID == l.Finish {
+					if !strings.Contains(s.Link, name) {
+						t.Fatal("missing guide", s.Name, s.Link)
+					}
+				}
+				if s.LinkTime > 0 {
+					if s.ID != l.Finish || s.LinkName != name || s.Owner >= 2 {
+						t.Fatal("wrong follow-up", s)
+					}
+					prompts++
+				}
+			}
+			if prompts != 1 {
+				t.Fatal("expected one prompt", prompts)
+			}
+			f.handoff(1)
+			f.resolveCast(l.Finish, e)
+			if f.Cooldowns[duetWindow] > 0 || !strings.HasPrefix(f.Progress.Message, name) {
+				t.Fatal("unresolved", f.Progress.Message, f.events)
+			}
+			switch name {
+			case "Breach":
+				last := f.events[len(f.events)-1]
+				if last.Kind != "link" || last.Amount != 6 || last.Actor != "1" {
+					t.Fatal(last)
+				}
+			case "Brace":
+				if f.Cooldowns["guard"] != 7 {
+					t.Fatal("incorrect recharge")
+				}
+			case "Surge":
+				if f.Mana != [3]float64{67, 67} {
+					t.Fatal("incorrect mana", f.Mana)
+				}
+			}
+			n := len(f.events)
+			f.resolveCast(l.Finish, e)
+			for _, event := range f.events[n:] {
+				if event.Kind == "link" {
+					t.Fatal("repeated damage")
+				}
+			}
+			if name == "Surge" && f.Mana[0] != 67 || name == "Brace" && f.Cooldowns["guard"] != 7 {
+				t.Fatal("repeated reward")
+			}
+		})
+	}
+}
+
+func TestSurgeLastHit(t *testing.T) {
+	f, e := pairFight(t, "Surge")
+	f.resolveCast("mend", e)
+	e.HP = 1
+	f.resolveCast("spark", e)
+	if f.Mana[0] != 67 || f.Mana[1] != 67 || e.HP != 0 || f.Cooldowns[duetWindow] > 0 || !strings.Contains(f.Progress.Message, e.Name) {
+		t.Fatal(f.Mana, e.HP, f.Progress.Message)
+	}
+}
+
+func TestPairAutoAndReload(t *testing.T) {
+	f, e := pairFight(t, "Breach")
+	p := f.profilePair(striker).Normal
+	p.Damage, p.Avoid, p.Threat = true, true, 80
+	setProfile(t, f, striker, "normal", p)
+	f.resolveCast("slash", e)
+	file := filepath.Join(t.TempDir(), "duo.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	foe := g.foe(e.ID)
+	if a := g.frame(false).Skills[2]; a.LinkName != "Breach" || a.LinkTime != 5 {
+		t.Fatal("lost link", a.LinkTime)
+	}
+	foe.Threat[tank], foe.Threat[striker] = 100-tankThreat, 75
+	before := foe.HP + 1
+	g.resolveDuet("spark", foe, before, 0, true)
+	if foe.HP != before-1 || g.Cooldowns[duetWindow] != 5 {
+		t.Fatal("unsafe automatic damage")
+	}
+	foe.Threat[striker] = 70
+	g.resolveDuet("spark", foe, before, 0, true)
+	if foe.HP != before-7 || g.Cooldowns[duetWindow] != 0 {
+		t.Fatal("missed safe follow-up")
+	}
+	f.resetActions()
+	if f.Cooldowns[duetWindow] != 0 {
+		t.Fatal("link survived party change")
+	}
+}
+
+func TestPairBreaks(t *testing.T) {
+	f, e := pairFight(t, "Breach")
+	e.Returning = true
+	f.resolveCast("slash", e)
+	if f.Cooldowns[duetWindow] > 0 {
+		t.Fatal("miss opened a link")
+	}
+	e.Returning = false
+	f.resolveCast("slash", e)
+	f.fight(5.1)
+	if f.Cooldowns[duetWindow] > 0 {
+		t.Fatal("expired link retained")
+	}
+	f.resolveCast("slash", e)
+	f.hurt(e, 1, 5000, false)
+	if f.Cooldowns[duetWindow] > 0 {
+		t.Fatal("link survived defeat")
+	}
+	g, enemy := pairFight(t, "Surge")
+	for i := range 2 {
+		g.Progress.HP[i] = g.member(g.Progress, i).MaxHP
+	}
+	g.resolveCast("mend", enemy)
+	if g.Cooldowns[duetWindow] > 0 {
+		t.Fatal("empty heal started link")
+	}
+}
 
 func TestFollowUpLimit(t *testing.T) {
 	f := marchingTrio(t)

@@ -254,6 +254,7 @@ func (f *fieldSession) unlock(id string) {
 	if f.roleIndex(role) >= 0 {
 		return
 	}
+	delete(f.Cooldowns, duetWindow)
 	automatic := f.allAutomatic()
 	pos := f.Progress.Size
 	p := f.anchor()
@@ -403,6 +404,7 @@ func (f *fieldSession) swap(id string) {
 }
 func (f *fieldSession) resetActions() {
 	f.cancelHelp()
+	delete(f.Cooldowns, duetWindow)
 	f.rider = ""
 	f.clearRhythms()
 	f.clearIntercede()

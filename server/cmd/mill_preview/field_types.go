@@ -150,6 +150,7 @@ type fieldRules struct {
 	ApprenticeLevel int `json:"apprentice_level"`
 	Apprentice      map[string]apprenticeSkill
 	Tempest         tempestRules
+	Duets           []partyLink
 	Links           []partyLink
 	Tactics         map[string][]tacticPlan
 	SignatureLevel  int                   `json:"signature_level"`

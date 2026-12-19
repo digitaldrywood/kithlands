@@ -395,7 +395,11 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	}
 	f.startRhythm(id, first)
 	f.finishTechnique(technique)
-	f.resolveLinks(id, target, before, technique.profile)
+	if f.Progress.Size == 2 {
+		f.resolveDuet(id, target, before, first, automatic)
+	} else {
+		f.resolveLinks(id, target, before, technique.profile)
+	}
 }
 
 func (f *fieldSession) recall() {
@@ -1078,6 +1082,7 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 		f.recentHits[len(f.recentHits)-1] = hit
 	}
 	if f.Progress.HP[victim] == 0 {
+		delete(f.Cooldowns, duetWindow)
 		delete(f.Cooldowns, "wound:"+f.Lineup[victim])
 		delete(f.Cooldowns, f.rhythmKey(victim))
 		f.Support[victim] = supportCast{}
@@ -1207,6 +1212,9 @@ func (f *fieldSession) fight(dt float64) {
 		f.transferCast(f.Leader)
 	}
 	f.Recovery += dt
+	if closest == nil {
+		delete(f.Cooldowns, duetWindow)
+	}
 	if closest != nil {
 		f.Recovery = 0
 	} else if f.recentHits[2].Damage > 0 {

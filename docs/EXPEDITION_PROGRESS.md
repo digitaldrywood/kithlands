@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Fighting in pairs
+
+At level 3 a pair gets one five-second combination. The opener and follow-up use the actual skills of the chosen classes. Misses, empty healing and blocked automatic follow-ups grant no bonus. Changing control preserves the opening. Losing a member, ending the fight or resetting the roster closes it. Full-party links and area skill requirements are unchanged.
+
+Played three staged Briar Wolf fights in isolated headless Chromium. [Riposte](proofs/expedition-pairs-3Moooz/3Moooz-signal.webp) followed by [Cinder](proofs/expedition-pairs-3Moooz/3Moooz-win.webp) added six base damage. [Bulwark](proofs/expedition-pairs-3Moooz/rEcsQ5-signal.webp) then [Deep mend](proofs/expedition-pairs-3Moooz/rEcsQ5-win.webp) cut two seconds off Bulwark. [Deep mend](proofs/expedition-pairs-3Moooz/wjfHlj-signal.webp) then [Cinder](proofs/expedition-pairs-3Moooz/wjfHlj-win.webp) restored seven mana per hero. TestFirstPair, TestPairAutoAndReload, TestPairBreaks and TestSurgeLastHit cover impact, timing, threat limits, handoff, reward preservation and reload. All 65 selected Go tests passed, as did data validation and the balance smoke test.
+
+TestRallyAndWatchCord checks independent timers. Previous builds stored both in the same entry. Remaining times over 22 seconds can only be a rescue and migrate on load. A shorter ambiguous timer stays with Watch Cord.
+
 ## December 18 · Rescue under pressure
 
 In a staged level 10 fight against Scrip, [Alden fell](proofs/expedition-rally-O2Srkx/loss.webp) and Rook took command. F1 on Alden [switched to Mira](proofs/expedition-rally-O2Srkx/handoff.webp). A separate fight started with Rook down. F2 [selected the healer](proofs/expedition-rally-O2Srkx/O2Srkx-ready.webp) and the next F2 [started Rally](proofs/expedition-rally-O2Srkx/O2Srkx-casting.webp). Mira faced Rook while lights rose around his body. The active cast replaces empty resource bars with a countdown. [Rook returned](proofs/expedition-rally-O2Srkx/O2Srkx-alive.webp) while Scrip had 727 HP. The [emulated touch run](proofs/expedition-rally-O2Srkx/Q5F0za-casting.webp) also [finished under threat](proofs/expedition-rally-O2Srkx/Q5F0za-alive.webp). An unavailable [Rally showed the remaining time](proofs/expedition-rally-O2Srkx/locked.webp) and kept control on Alden.
