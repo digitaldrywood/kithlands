@@ -82,6 +82,64 @@ func TestIncomingImpact(t *testing.T) {
 	check(-1)
 }
 
+func TestSecondaryCast(t *testing.T) {
+	f, target := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+	f.warp(point{})
+	f.Target = target.ID
+	f.Members[striker] = point{X: -5}
+	f.Members[healer] = point{X: 5}
+	f.Progress.HP[tank] = 100
+	target.point = point{X: 2}
+	flank, burst := &f.Foes[1], &f.Foes[2]
+	flank.point, flank.Chasing, flank.HP = point{X: -2}, true, 100
+	burst.point, burst.Chasing, burst.HP = point{Z: 2}, true, 100
+	f.markCast(target, "Sweep", .5, 1, f.anchor())
+	f.markCast(flank, "Flank", 1.4, 1, f.anchor())
+	f.markCast(burst, "Burst", .3, 1, f.Members[healer])
+	before := f.Members
+	check := func(v fieldFrame, selected, threat *foeState, slot int, primary bool) {
+		t.Helper()
+		if v.Target != selected.ID || f.Members != before || f.Leader != tank || f.engaging != "" || len(f.path) != 0 {
+			t.Fatal("cast selection changed party orders", v.Target, f.Members)
+		}
+		notice, extra := v.SecondaryCast, v.Incoming
+		if primary {
+			notice, extra = v.Incoming, v.SecondaryCast
+		}
+		if extra != nil {
+			t.Fatal("unexpected competing warning", extra)
+		}
+		if threat == nil {
+			if notice != nil {
+				t.Fatal("stale cast warning", notice)
+			}
+			return
+		}
+		if notice == nil || notice.ID != threat.ID || notice.Source != threat.Name || notice.fieldCast != threat.fieldCast || notice.ExposedSlots != 1<<slot || notice.Exposed != f.impactName(slot) {
+			t.Fatal("wrong off-target cast", threat.ID, notice)
+		}
+	}
+	check(f.frame(false), target, flank, tank, false)
+	f.markCast(burst, "Burst", .9, 1, f.anchor())
+	check(f.frame(false), target, burst, tank, false)
+	check(f.step(fieldCommand{Target: burst.ID}, f.last), burst, target, tank, true)
+	burst.Remaining = .4
+	check(f.frame(false), burst, target, tank, false)
+	f.Shield = 2
+	check(f.frame(false), burst, nil, tank, false)
+	f.Shield = 0
+	target.endWindup()
+	check(f.frame(false), burst, flank, tank, false)
+	f.markCast(flank, "Flank", .7, 1, f.Members[striker])
+	f.markCast(target, "Sweep", 1.1, 1, f.Members[healer])
+	check(f.frame(false), burst, flank, striker, false)
+	flank.endWindup()
+	check(f.frame(false), burst, target, healer, false)
+	target.endWindup()
+	check(f.frame(false), burst, nil, tank, false)
+}
+
 func TestExposedNamesakes(t *testing.T) {
 	f, e := profileParty(t)
 	f.Company[tank].Name = f.Company[healer].Name

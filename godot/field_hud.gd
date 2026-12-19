@@ -265,7 +265,7 @@ func _ready() -> void:
 		b.mend.button_down.connect(b.begin_mend.bind(self, i))
 	_button(target, cycle_target.emit)
 	_button(caster_button, _select_caster)
-	caster_button.button_down.connect(func(): pressed_caster = FOCUS.incoming_cast(self).get("id", ""))
+	caster_button.button_down.connect(func(): pressed_caster = FOCUS.selectable_cast(self).get("id", ""))
 	_button(pursue, pursue_target)
 	_button(light, cycle_light.emit)
 	_button(zoom, cycle_zoom.emit)
@@ -329,7 +329,7 @@ func _button(b: Button, callback: Callable) -> void:
 
 
 func _select_caster() -> void:
-	if pressed_caster and pressed_caster == FOCUS.incoming_cast(self).get("id", ""):
+	if pressed_caster and pressed_caster == FOCUS.selectable_cast(self).get("id", ""):
 		select_caster.emit(pressed_caster)
 	pressed_caster = ""
 
@@ -947,7 +947,7 @@ func _process(delta: float) -> void:
 		if member.get("tactic", {}).has("channel") or member.get("impact", 0.) > previous:
 			sheet.queue_redraw()
 			break
-	if info.cast or info.get("incoming", {}).get("remaining", 0.) > previous or foe.get("remaining", 0.) > previous:
+	if info.cast or info.get("incoming", {}).get("remaining", 0.) > previous or info.get("secondary_cast", {}).get("remaining", 0.) > previous or foe.get("remaining", 0.) > previous:
 		overlay.queue_redraw()
 	# Test at the start of the interval so the last frame clears the
 	# sweep, recovery lock, counter rim and combo label on expiry.
@@ -1541,7 +1541,7 @@ func _paint_bar(layer: Node2D, paint: Callable) -> void:
 
 func _paint_overlay() -> void:
 	overlay_areas.clear()
-	if info.is_empty() or bag_open or FOCUS.incoming_cast(self).is_empty():
+	if info.is_empty() or bag_open or FOCUS.selectable_cast(self).is_empty():
 		caster_button.hide()
 	if info.is_empty():
 		return
@@ -1553,7 +1553,7 @@ func _paint_overlay() -> void:
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
 	var at_risk: bool = foe.has("exposed") and foe.get("remaining", 0.) > age
-	if not bag_open and (at_risk or warning or FOCUS.incoming_cast(self) or (toast_left > 0 and toast and hovered < 0)):
+	if not bag_open and (at_risk or warning or FOCUS.selectable_cast(self) or (toast_left > 0 and toast and hovered < 0)):
 		FOCUS.draw_notice(self, warning)
 	else:
 		# The room guide occupies the same strip as the victory message.

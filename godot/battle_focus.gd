@@ -361,6 +361,14 @@ static func incoming_cast(hud) -> Dictionary:
 	return other if other.get("remaining", 0.) > hud.age else {}
 
 
+static func selectable_cast(hud) -> Dictionary:
+	var other := incoming_cast(hud)
+	if other:
+		return other
+	var secondary: Dictionary = hud.info.get("secondary_cast", {})
+	return secondary if secondary.get("remaining", 0.) > hud.age else {}
+
+
 static func impact_prompt(hud) -> String:
 	var other := incoming_cast(hud)
 	var danger: Dictionary = other if other else hud.foe
@@ -451,7 +459,20 @@ static func draw_notice(hud, warning: String = "") -> void:
 		widest = maxf(widest, font.get_string_size(select, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(select)
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
-	var rect := notice_rect(hud, extent, above, bottom, inset)
+	var secondary := selectable_cast(hud) if not other else {}
+	var extra := 46. if secondary else 0.
+	var rect := notice_rect(hud, extent + Vector2(0., extra), above, bottom, inset)
+	rect.size.y -= extra
+	if secondary:
+		var span := minf(width + 28., 326.)
+		var button := Rect2(rect.get_center().x - span * .5, rect.end.y + 3., span, extra - 3.)
+		var label := "Select  ·  %s  ·  %s s" % [secondary.cast, hud.BAR.countdown(secondary.remaining - hud.age)]
+		hud.overlay_areas.append(button)
+		hud._place(hud.caster_button, button.position.x, button.position.y, span, button.size.y, "")
+		hud.caster_button.accessibility_name = "Select %s casting %s" % [secondary.source, secondary.cast]
+		var over: bool = hud.caster_button.is_hovered()
+		hud._box(button, hud.GOLD if over else Color("549997"), Color("18333af5") if over else Color("0b1e24f5"), 5)
+		hud._text(button.grow(-5.), label, 16, Color("8aebec"))
 	hud.overlay_areas.append(rect)
 	if other:
 		hud._place(hud.caster_button, rect.position.x, rect.position.y, rect.size.x, rect.size.y, "")

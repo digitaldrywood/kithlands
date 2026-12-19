@@ -353,9 +353,12 @@ type fieldFrame struct {
 	fieldCast
 	SiteHints map[string]string `json:"site_hints,omitempty"`
 
-	Party       []fieldMember   `json:"party"`
-	Enemies     []fieldEnemy    `json:"enemies"`
-	Incoming    *impactNotice   `json:"incoming,omitempty"`
+	Party   []fieldMember `json:"party"`
+	Enemies []fieldEnemy  `json:"enemies"`
+
+	Incoming      *impactNotice `json:"incoming,omitempty"`
+	SecondaryCast *impactNotice `json:"secondary_cast,omitempty"`
+
 	Leader      int             `json:"leader"`
 	Formation   string          `json:"formation"`
 	Target      string          `json:"target"`

@@ -60,6 +60,19 @@ func run() -> void:
 	hud.caster_button.button_down.emit()
 	hud.caster_button.pressed.emit()
 	assert(selections == ["steward"])
+	hud.info = {"secondary_cast": {"id": "jelly", "remaining": 1.5}}
+	assert(FOCUS.incoming_cast(hud).is_empty())
+	hud.caster_button.button_down.emit()
+	hud.caster_button.pressed.emit()
+	assert(selections == ["steward", "jelly"])
+	hud.caster_button.button_down.emit()
+	hud.info.incoming = {"id": "wolf", "remaining": .7}
+	hud.caster_button.pressed.emit()
+	assert(selections.size() == 2)
+	hud.info.erase("incoming")
+	hud.age = 1.5
+	assert(FOCUS.selectable_cast(hud).is_empty())
+	hud.age = 0.
 	hud.info = {}
 	# Only the target plaque is under test. World reticles need 3D actors.
 	for child in hud.get_children():

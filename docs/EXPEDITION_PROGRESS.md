@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Two casts at Lantern Ruins
+
+When the selected enemy already poses the most urgent threat, the next exposed cast can now be selected directly beneath its warning. The server ranks threats to the controlled member first, then time to impact. Guarded nonlethal attacks drop out. Releasing a press after the caster changes or the countdown expires cannot select a different enemy.
+
+Compared [mouse at 1280×720](proofs/expedition-crossfire-UGPfov69/web128.webp) and [emulated touch at 720×1152](proofs/expedition-crossfire-UGPfov69/tap129.webp) in headless Chrome on build 21829. Engaged shadeleaf from lanternLookout, selected Caustic bloom before Briar ambush landed, and checked the server target switched to ruin while the wolf stayed the urgent warning. Leadership stayed fixed and no movement path started. Verified TestSecondaryCast, TestIncomingImpact and related guard and counter tests, godot --headless --path godot --script scripts/field_target_test.gd --quit-after 100, make validate-data, make balance-sim, client combat read time and npm run build. The previous make test run finished successfully before this change.
+
 ## December 19 · Briar ambush at Lantern Ruins
 
 Scout the [level-three pair](proofs/expedition-ambush-UJlCC4JC/view-0.webp) or approach the jelly from the west to isolate it. [Briar ambush](proofs/expedition-ambush-UJlCC4JC/view-1.webp) commits the wolf to its original mark. Sidestepping gives 1.4 seconds to strike back. [Caustic bloom](proofs/expedition-ambush-UJlCC4JC/view-2.webp) punishes an unguarded hit with a [wider acid spill](proofs/expedition-ambush-UJlCC4JC/view-3.webp). Guarding or escaping the first pool prevents the second. The authored levels, health, drops and patrol paths stay fixed.

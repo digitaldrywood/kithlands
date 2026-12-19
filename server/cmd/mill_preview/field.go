@@ -837,8 +837,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 	}
 	frame.Focus = f.focusReadout()
-	var priority impactNotice
-	var selectedCast bool
+	var selectedCast, otherCast impactNotice
 	nearest := scoutRange
 	for i, e := range f.Foes {
 		// Once called, keep sending the zero-HP state for the client to
@@ -895,13 +894,12 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 			if slots != 0 {
 				notice := impactNotice{fieldCast: e.fieldCast, ID: e.ID, Source: e.Name, Exposed: strings.Join(names, ", "), ExposedSlots: slots}
-				selected := e.ID == f.Target
-				if selected {
+				if e.ID == f.Target {
 					e.ExposedSlots = slots
 					e.Exposed = notice.Exposed
-				}
-				if notice.precedes(priority, f.Leader, selected) {
-					priority, selectedCast = notice, selected
+					selectedCast = notice
+				} else if notice.precedes(otherCast, f.Leader, false) {
+					otherCast = notice
 				}
 			}
 		}
@@ -991,9 +989,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 	}
-	if priority.ExposedSlots != 0 && !selectedCast {
-		incoming := priority
-		frame.Incoming = &incoming
+	if otherCast.ExposedSlots != 0 {
+		incoming := otherCast
+		if selectedCast.ExposedSlots != 0 && selectedCast.precedes(otherCast, f.Leader, true) {
+			frame.SecondaryCast = &incoming
+		} else {
+			frame.Incoming = &incoming
+		}
 	}
 	frame.RestedBonus = f.restedBonus
 	if !frame.Combat {
