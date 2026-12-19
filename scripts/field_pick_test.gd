@@ -144,6 +144,31 @@ func _test_scout_view() -> void:
 					assert(aim.x > .52 and aim.x < .85 and aim.y > .26, str(size, distance, aim))
 				else:
 					assert(aim.x < .49 and aim.x > .27, str(size, distance, aim))
+		var card := Rect2(468, 14, 344, 144) if size.x > size.y else Rect2(310, 128, 344, 144)
+		var sheet := Vector2(size) if size.x > size.y else Vector2(size) * 672. / size.x
+		var arm := Vector3(-4.4, 8.25, 11.65) * .8
+		var head := Vector3(4.4, 0., -11.65).normalized() * 6. + Vector3.UP * 2.1
+		var lift := Expedition.scout_clearance(arm, head - focus, -focus, sheet, card, camera.fov)
+		assert(lift.x > 0.)
+		var shifted := focus + arm.cross(Vector3.UP.cross(arm)).normalized() * lift.x
+		camera.position = shifted + arm + arm.normalized() * lift.y
+		camera.look_at(shifted)
+		var crown := camera.unproject_position(head) * sheet / Vector2(size)
+		var boots := camera.unproject_position(Vector3.ZERO) * sheet / Vector2(size)
+		assert(crown.y > card.end.y and boots.y <= sheet.y * .771, str(size, crown, boots))
+		assert(Expedition.scout_clearance(arm, arm * 2., -focus, sheet, card, camera.fov) == Vector3.ZERO)
+		assert(Expedition.scout_clearance(arm, Vector3.RIGHT * 12., -focus, sheet, card, camera.fov) == Vector3.ZERO)
+		if sheet.x < sheet.y:
+			var guide := Rect2(0, 0, 306, 390)
+			var right := Vector3.UP.cross(arm).normalized()
+			var left := head - right * 1.25
+			var offset := Expedition.scout_clearance(arm, left - focus, -focus, sheet, card, camera.fov, guide)
+			shifted = focus + arm.cross(right).normalized() * offset.x - right * offset.z
+			camera.position = shifted + arm + arm.normalized() * offset.y
+			camera.look_at(shifted)
+			crown = camera.unproject_position(left) * sheet / Vector2(size)
+			boots = camera.unproject_position(Vector3.ZERO) * sheet / Vector2(size)
+			assert(crown.x > guide.end.x + 48. and crown.y > card.end.y and boots.x <= sheet.x * .776, str(crown, boots))
 	frame.queue_free()
 
 

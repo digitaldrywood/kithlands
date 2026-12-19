@@ -61,6 +61,7 @@ var auto_run := false
 var looking := false
 var travel_bearing := INF
 var dueling := Vector3.ZERO
+var scout_offset := Vector3.ZERO
 var combat_pull := 0.0
 var ranged_view := 0.
 var work_pull := 0.0
@@ -1908,6 +1909,41 @@ func _advance_zoom(dt: float, reduced: bool) -> void:
 	zoom_velocity = (zoom_velocity - rate * slope * dt) * decay
 
 
+static func scout_clearance(arm: Vector3, head: Vector3, feet: Vector3, screen: Vector2, card: Rect2, fov: float, guide := Rect2()) -> Vector3:
+	var back := arm.normalized()
+	var depth := arm.length() - back.dot(head)
+	var near := arm.length() - back.dot(feet)
+	if minf(depth, near) < 1.:
+		return Vector3.ZERO
+	var right := Vector3.UP.cross(back).normalized()
+	var up := back.cross(right)
+	var focal := screen.y * .5 / tan(deg_to_rad(fov * .5))
+	var x := screen.x * .5 + head.dot(right) * focal / depth
+	var y := screen.y * .5 - head.dot(up) * focal / depth
+	var lateral := 0.
+	var top := card.end.y + 12.
+	if screen.x < screen.y and guide.has_area():
+		var overlap := 1. - smoothstep(guide.end.y, guide.end.y + 60., y)
+		var margin := smoothstep(-20., 145., x) * smoothstep(-.28, -.04, y / screen.y)
+		var limit := near * screen.x * .275 / focal - feet.dot(right)
+		lateral = clampf((guide.end.x + 90. - x) * depth / focal, 0., maxf(0., limit)) * overlap * margin
+		x += lateral * focal / depth
+		var over_guide := 1. - smoothstep(guide.end.x + 64., guide.end.x + 146., x)
+		top = lerpf(top, maxf(top, minf(guide.end.y + 8., screen.y * .40)), over_guide)
+	var edge := absf(x - card.get_center().x) - card.size.x * .5
+	var share := (1. - smoothstep(8., 90., edge)) * smoothstep(-.28, -.04, y / screen.y)
+	var lift := (top - y) * depth / focal
+	var bottom := screen.y * .77
+	var allowance := feet.dot(up) + near * (bottom - screen.y * .5) / focal
+	var room := bottom - top
+	if lift <= 0. or room <= 0.:
+		return Vector3(0., 0., lateral)
+	var retreat := clampf((lift - allowance) * focal / room, 0., 5.8 if lateral > 0. else 3.2)
+	lift -= retreat * (screen.y * .5 - top) / focal
+	allowance += retreat * (bottom - screen.y * .5) / focal
+	return Vector3(clampf(lift, 0., clampf(allowance, 0., 4.1 if lateral > 0. else 3.)) * share, retreat * share, lateral)
+
+
 func _follow_party(dt: float) -> void:
 	var reduced: bool = shelf.settings.values.motion > 0
 	_advance_zoom(dt, reduced)
@@ -2106,6 +2142,23 @@ func _follow_party(dt: float) -> void:
 		var speed := 10. if clearance > work_angle else 3.4
 		work_angle = lerpf(work_angle, clearance, 1. - exp(-dt * speed))
 	arm = arm.rotated(arm.cross(Vector3.UP).normalized(), maxf(pitch, work_angle) - elevation)
+	var clearance_goal := Vector3.ZERO
+	if booted and hud.visible and not reduced and not fighting and hud.info.get("focus", {}).get("scouting"):
+		var quarry = actors.get(state.target)
+		if quarry and quarry.visible and not quarry.down:
+			var card: Rect2 = hud.pursue.get_rect().merge(hud.target.get_rect())
+			card = card.grow_side(SIDE_BOTTOM, 65. if hud.info.focus.has("quest") and not hud.collapsed else 34.)
+			var head: Vector3 = quarry.position + Vector3.UP * quarry.anchor_height - focus
+			var feet: Vector3 = actors[state.party[int(state.leader)].id].position - focus
+			var guide := preload("res://field_reticle.gd").guide_rect(hud)
+			clearance_goal = scout_clearance(arm * view, head, feet, hud.sheet.size, card, camera.fov, guide)
+	scout_offset = scout_offset.lerp(clearance_goal, 1. - exp(-dt * 7.))
+	if not hud.visible or reduced or not booted:
+		scout_offset = Vector3.ZERO
+	if scout_offset.length_squared() > .000001:
+		focus += arm.cross(Vector3.UP.cross(arm)).normalized() * scout_offset.x
+		focus -= Vector3.UP.cross(arm).normalized() * scout_offset.z
+		view += scout_offset.y / arm.length()
 	camera.position = focus + arm * view
 	if booted and (tilt < 0. or orbit != 0.):
 		# Keep the view above uphill bends even on a tight orbit.

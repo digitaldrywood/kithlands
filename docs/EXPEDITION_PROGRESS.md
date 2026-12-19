@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Keeping Vesper in view
+
+Compare the [original desktop](proofs/expedition-preview-nR8Z2vV4/desktop-selected.webp) and [portrait](proofs/expedition-preview-nR8Z2vV4/tall-selected.webp) views to the [revised desktop](proofs/expedition-sight-yTSrhp9d/desktop.webp) and [portrait](proofs/expedition-sight-yTSrhp9d/tall.webp) views. The camera eases away from the target panel and the portrait quest tracker when scouting. It preserves the manual heading and zoom settings and skips the adjustment in reduced motion. The first portrait attempt still covered Vesper’s snout. The revised view clears the face, feet and alert. It exposes a dark strip above the far wall in portrait. Check the arena backdrop and other boss rooms before closing the camera review.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_pick_test.gd" --quit-after 500 and checked the output for script errors. Ran node client/e2e/expedition-party-battle.mjs 21782 --court --preview and repeated with --tall. Both passed without pursuit. Full make test passed for the scouting server changes. The camera pass changes only Godot and its projection tests.
+
 ## December 19 · Clues before the council
 
 Each fifth story objective introduces the person or evidence behind the next investigation. [Fenn’s patient](proofs/expedition-handoff-RChpkszB/fenn-handoff.webp) identifies green glass without choosing a cure on the player's behalf. [Kes confirms the tint](proofs/expedition-handoff-RChpkszB/fenn-answered.webp) only after the player chooses it. Pip’s greeting explains the bubble mark. [Rook](proofs/expedition-handoff-RChpkszB/rook-handoff.webp) sees something beating in the ash. [Brin](proofs/expedition-handoff-RChpkszB/brin-handoff.webp) counts three children and four lunch boxes.
