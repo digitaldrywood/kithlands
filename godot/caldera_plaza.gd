@@ -9,6 +9,8 @@ const BRASS := "dfa85a"
 const IRON := "312733"
 const COAL := "241d28"
 const EDGE := 4.38
+const NURSERY_SCALE := .64
+const VENT_RADIUS := 3.39
 # Nest the planter between two bronze seeds. Leave the action point
 # at the hub free for the hero and the selection ring.
 const BLOOM_OFFSET := Vector3(1.16, 0., -.48)
@@ -27,7 +29,7 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 	fire = preload("res://wild_carving.gd").new("embers")
 	# Preserve the nursery's baskets and irrigation furrows. Its smaller
 	# seal leads to the first bridge, then repeats at the full-size kiln.
-	var scale := .64 if small else 1.
+	var scale := NURSERY_SCALE if small else 1.
 	# The nursery's original irrigation inlay reaches 10 mm above grade.
 	# Bed the new cap above it to avoid glittering slivers on the copper.
 	var mid := Vector3(place.x, .014 if small else 0., place.y)
@@ -58,7 +60,7 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 	var paving := MeshInstance3D.new()
 	paving.name = "OrchardKiln"
 	paving.mesh = finish()
-	paving.material_override = region.materials.KilnPaving
+	paving.material_override = region.materials.NurseryPaving if small else region.materials.KilnPaving
 	paving.position = mid
 	paving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	paving.visibility_range_end = 36.
@@ -251,7 +253,7 @@ func _leaf_drifts() -> void:
 			var base := outward * radius + tangent * along
 			if base.length() > 4.31 or base.length() < 2.74:
 				continue
-			if absf(base.dot(grate) - 3.39) < .53 and absf(base.dot(grate.cross(Y))) < .92:
+			if absf(base.dot(grate) - VENT_RADIUS) < .53 and absf(base.dot(grate.cross(Y))) < .92:
 				continue
 			var axis := _ray(.64 + rng.randfn(0., .76)) * rng.randf_range(.085, .155)
 			var side := axis.cross(Y) * rng.randf_range(.32, .54)
@@ -272,14 +274,33 @@ func _leaf_drifts() -> void:
 
 
 func _grate(u: Vector3, v: Vector3, s: float) -> void:
-	var p := u * 3.39 * s + Y * .011
+	var p := u * VENT_RADIUS * s + Y * .011
 	var x := u * .34 * s
 	var z := v * .71 * s
 	var dx := x * 1.08
 	var dz := z * 1.045
 	var b := p - Y * .002
-	quad(b - dx - dz, b + dx - dz, b + dx + dz, b - dx + dz, RIM)
+	quad(b - dx - dz, b + dx - dz, b + dx + dz, b - dx + dz, COAL)
 	quad(p - x - z, p + x - z, p + x + z, p - x + z, IRON)
+	var seed := rng.state
+	for sign_x: float in [-1., 1.]:
+		var rail := p + x * sign_x + Y * .016
+		var bevel := u * .032 * s
+		quad(rail - dz - bevel, rail - dz + bevel, rail + dz + bevel, rail + dz - bevel, RIM)
+		for sign_z: float in [-1., 1.]:
+			var bolt := rail + z * .91 * sign_z
+			var crown := bolt + Y * .023
+			for face in 6:
+				var a := bolt + _ray(face * TAU / 6.) * (.047 * s)
+				var next := bolt + _ray((face + 1) * TAU / 6.) * (.047 * s)
+				quad(crown, a, next, crown, BRASS)
+	for i in range(-2, 4):
+		var rib := p + v * ((i - .5) * .226 - .028) * s + Y * .008
+		var w := v * .018 * s
+		var crown := rib + Y * .024
+		quad(rib - x - w, rib + x - w, crown + x, crown - x, IRON)
+		quad(crown - x, crown + x, rib + x + w, rib - x + w, IRON)
+	rng.state = seed
 	# Heat escapes through paired, pointed vents like the veins of an
 	# orchard leaf. Leave the iron midrib solid, even at the widest pair.
 	for i in range(-2, 3):

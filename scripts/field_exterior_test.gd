@@ -48,6 +48,11 @@ func _run() -> void:
 	_check(glass.get_shader_parameter("cleft") == materials.Rock.get_shader_parameter("cleft"), "Duplicated foundation texture")
 	_check(not materials.ExteriorRock.get_shader_parameter("conservatory"), "Glass on unrelated walls")
 	var kiln: ShaderMaterial = materials.KilnPaving
+	var nursery: ShaderMaterial = materials.NurseryPaving
+	const Court := preload("res://caldera_plaza.gd")
+	_check(is_equal_approx(kiln.get_shader_parameter("vent_radius"), Court.VENT_RADIUS), "kiln grate alignment")
+	_check(is_equal_approx(nursery.get_shader_parameter("vent_radius"), Court.VENT_RADIUS * Court.NURSERY_SCALE), "nursery grate alignment")
+	_check(nursery.get_shader_parameter("scatter") == kiln.get_shader_parameter("scatter"), "duplicated ash texture")
 	_check(kiln.get_shader_parameter("kiln") == true, "kiln finishes missing")
 	_check(kiln.get_shader_parameter("course") == Vector2.ZERO, "rectangular grout on wheel")
 	_check(kiln.get_shader_parameter("lithic") == materials.Paving.get_shader_parameter("lithic"), "duplicated stone map")
@@ -63,11 +68,14 @@ func _run() -> void:
 			_check(map != materials.ExteriorRock.get_shader_parameter("canopy_or_bed"), id + " walls")
 			var active: Node3D = region._landscape_root
 			var wheels := 0
+			var nurseries := 0
 			for surface in active.find_children("*", "MeshInstance3D", true, false):
-				if surface.material_override == kiln:
+				if surface.material_override in [kiln, nursery]:
 					wheels += 1
+					nurseries += int(surface.material_override == nursery)
 					_check(surface.mesh.get_surface_count() == 1, "split kiln batch")
 			_check(wheels == (2 if id == "rook" else 0), id + " misplaced kiln")
+			_check(nurseries == (1 if id == "rook" else 0), id + " misplaced nursery paving")
 			var lights := active.get_node_or_null("BridgeLights") as MultiMeshInstance3D
 			_check(lights != null and lights.multimesh.instance_count > 0, id + " lamps")
 			_check(region.bridge_lights == lights, id + " detached lamps")
@@ -103,6 +111,7 @@ func _run() -> void:
 		weather.observe(sky.surfaces, id, front, packet)
 		var expected := Vector4.ZERO if id == "fenn" else weather._current
 		_check(kiln.get_shader_parameter("deposits") == expected, id + " kiln weather")
+		_check(nursery.get_shader_parameter("deposits") == expected, id + " nursery weather")
 		for house in [region._hall, region._workshop, region._heritage]:
 			var roof: MeshInstance3D = house._roof if house == region._heritage else house.roof
 			_check(roof.material_override.has_meta("exterior"), id + " missing roof exposure")

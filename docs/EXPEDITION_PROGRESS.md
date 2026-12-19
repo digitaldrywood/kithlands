@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Light from the kiln
+
+Iron ribs and bronze pins sit above the leaf-shaped openings. Both wheels use the same stone and cinder textures. The smaller nursery has its own vent radius. In Chrome I compared Ashfall [before](proofs/expedition-vents-hT5xhI/before-rook.webp) and [after](proofs/expedition-vents-hT5xhI/after-rook.webp), then [before](proofs/expedition-vents-hT5xhI/before-rook-clean.webp) and [after](proofs/expedition-vents-hT5xhI/after-rook-clean.webp) with the HUD off. The light now crosses the brass border and fades before the hub. The selection ring remains clear. Glasshouse [before](proofs/expedition-vents-hT5xhI/before-fenn.webp) and [after](proofs/expedition-vents-hT5xhI/after-fenn.webp), and [before](proofs/expedition-vents-hT5xhI/before-fenn-clean.webp) and [after](proofs/expedition-vents-hT5xhI/after-fenn-clean.webp) without the HUD, show no kiln glow.
+
+[Timing and draw counts](proofs/expedition-vents-hT5xhI/browser.csv) show 208 extra visible primitives at the orchard and no extra draws or textures. Buffer readings varied even in the unchanged district. Run FIELD_PROFILE=1 FIELD_PORT=21734 bash scripts/expedition.command web then FIELD_SQUARE=1 node client/e2e/expedition-benchmark.mjs 21734. Headless field_kiln_test.gd and field_exterior_test.gd passed with both wheel sizes, 16 approaches and nine districts. Matched native Metal views are still outstanding.
+
 ## December 18 · Scouting and travel zoom
 
 At Pilots’ Graveyard the [old target prompt](proofs/expedition-zoom-SNrHHP/before.webp) covered the boat. The [new view](proofs/expedition-zoom-SNrHHP/field.webp) leaves that space open. [Near the mill](proofs/expedition-zoom-SNrHHP/mill-field.webp) the prompt returns. Tab [selected a bat](proofs/expedition-zoom-SNrHHP/mill-selected.webp) without starting combat. The server uses the same range check for the prompt and Tab.

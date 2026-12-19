@@ -14,6 +14,7 @@ uniform bool crafted;
 uniform bool framed;
 uniform bool dressed;
 uniform bool kiln;
+uniform float vent_radius;
 uniform bool deck;
 uniform sampler2D lithic : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec2 course;
@@ -319,6 +320,16 @@ void fragment(){
 				ALBEDO=mix(ALBEDO,mix(vec3(.018,.013,.017),vec3(.34,.21,.112),stain),chips)*contact;
 				ROUGHNESS = clamp(.29+.21*stone.a+.21*fired+.14*stain+.31*drift-.32*sheen,.22,.94);
 			}
+			vec2 quadrant = abs(cutting.zw);
+			vec2 vent = vec2(quadrant.x + quadrant.y, quadrant.x - quadrant.y) * .70710678;
+			vent.x -= vent_radius;
+			vec2 edge = max(abs(vent) - vent_radius * vec2(.073,.177), vec2(0.));
+			float falloff = max(0., 1. - dot(edge,edge) * 1.36);
+			float draft = .92 + .055*sin(TIME*2.4+cutting.z) + .025*sin(TIME*5.1+cutting.w);
+			float iron = 1.-step(.62,COLOR.a);
+			float bounce = falloff*falloff*draft*(.52+.65*detail)*stone.b;
+			EMISSION += vec3(.54,.125,.018)*bounce*(.62+.38*iron);
+			ROUGHNESS = mix(ROUGHNESS,.32,bounce*.34);
 		}
 	} else if(deck){
 		// Board length follows X. Rotate the grain and its tangent normal together.

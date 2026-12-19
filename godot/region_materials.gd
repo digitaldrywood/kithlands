@@ -94,7 +94,13 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	kiln.set_shader_parameter("kiln", true)
 	kiln.set_shader_parameter("scatter", preload("res://surfaces/strandline.png"))
 	materials.KilnPaving = kiln
+	const Court := preload("res://caldera_plaza.gd")
+	kiln.set_shader_parameter("vent_radius", Court.VENT_RADIUS)
 	weather.surfaces.append(kiln)
+	var nursery: ShaderMaterial = kiln.duplicate(false)
+	nursery.set_shader_parameter("vent_radius", Court.VENT_RADIUS * Court.NURSERY_SCALE)
+	materials.NurseryPaving = nursery
+	weather.surfaces.append(nursery)
 	# Only the active crossing uses the ground light map. Never project
 	# that texture onto nearby buildings sharing ExteriorRock.
 	var span: ShaderMaterial = materials.ExteriorRock.duplicate(false)
