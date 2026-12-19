@@ -408,6 +408,7 @@ for (const [hero, skill] of subjects) {
       const shot = (name) =>
         page.screenshot({ path: join(dir, name + ".png") });
       await page.waitForTimeout(850);
+      if (process.argv.includes("--trail")) await shot("approach");
       await page.keyboard.press("z");
       await page.waitForTimeout(850);
       const front = process.argv.includes("--front-view");

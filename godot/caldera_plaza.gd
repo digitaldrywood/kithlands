@@ -174,6 +174,28 @@ func _apron(u: Vector3, end: float, scale: float) -> void:
 		var q := u * end + v * 2.42 * side + Y * .009
 		var w := v * .042
 		quad(p - w, q - w, q + w, p + w, RIM)
+		_road_drift(p, q, v * side)
+
+
+func _road_drift(p: Vector3, q: Vector3, outside: Vector3) -> void:
+	var state := rng.state
+	for patch in 2:
+		var center := rng.randf_range(.16, .36) + patch * .45
+		for i in rng.randi_range(9, 16):
+			var t := clampf(rng.randfn(center, .084), .1, .91)
+			var base := p.lerp(q, t) - Y * .009
+			if i % 3:
+				_fallen_leaf(base + outside * clampf(rng.randfn(-.04, .19), -.46, .32), i)
+			else:
+				var chip := base + outside * rng.randf_range(.14, .39) - Y * .013
+				var axis := _ray(rng.randf_range(0., TAU)) * rng.randf_range(.065, .16)
+				var side := axis.cross(Y) * rng.randf_range(.48, .88)
+				var peak := chip + Y * rng.randf_range(.055, .097)
+				quad(chip - side, chip + axis, peak, chip - side, "443137")
+				quad(chip + axis, chip + side, peak, chip + axis, IRON)
+				quad(chip + side, chip - axis, peak, chip + side, "674138")
+				quad(chip - axis, chip - side, peak, chip - axis, COAL)
+	rng.state = state
 
 
 func _wheel(s: float) -> void:
@@ -255,22 +277,26 @@ func _leaf_drifts() -> void:
 				continue
 			if absf(base.dot(grate) - VENT_RADIUS) < .53 and absf(base.dot(grate.cross(Y))) < .92:
 				continue
-			var axis := _ray(.64 + rng.randfn(0., .76)) * rng.randf_range(.085, .155)
-			var side := axis.cross(Y) * rng.randf_range(.32, .54)
-			var shade := base + Y * .012
-			var start := shade - axis * .7
-			var tip := shade + axis
-			quad(start, shade - side, tip, shade + side, COAL)
-			var mid := shade + Y * rng.randf_range(.018, .034)
-			var point := tip + Y * rng.randf_range(.01, .031)
-			var left := shade - side + Y * .006
-			var right := shade + side + Y * .005
-			var tint: String = ["b54d21", "af3022", "d28126", "803521", "812622"][i % 5]
-			start += Y * .005
-			quad(start, left, mid, start, tint)
-			quad(mid, left, point, mid, tint)
-			quad(start, mid, right, start, tint)
-			quad(mid, point, right, mid, tint)
+			_fallen_leaf(base, i)
+
+
+func _fallen_leaf(base: Vector3, i: int) -> void:
+	var axis := _ray(.64 + rng.randfn(0., .76)) * rng.randf_range(.085, .155)
+	var side := axis.cross(Y) * rng.randf_range(.32, .54)
+	var shade := base + Y * .012
+	var start := shade - axis * .7
+	var tip := shade + axis
+	quad(start, shade - side, tip, shade + side, COAL)
+	var mid := shade + Y * rng.randf_range(.018, .034)
+	var point := tip + Y * rng.randf_range(.01, .031)
+	var left := shade - side + Y * .006
+	var right := shade + side + Y * .005
+	var tint: String = ["b54d21", "af3022", "d28126", "803521", "812622"][i % 5]
+	start += Y * .005
+	quad(start, left, mid, start, tint)
+	quad(mid, left, point, mid, tint)
+	quad(start, mid, right, start, tint)
+	quad(mid, point, right, mid, tint)
 
 
 func _grate(u: Vector3, v: Vector3, s: float) -> void:

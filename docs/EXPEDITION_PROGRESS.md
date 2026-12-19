@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Ashfall road edges
+
+Folded orchard leaves collect in patches around the brass edging and pieces of clinker break up the road margins. The new geometry stays in the existing plaza mesh. Both kiln sizes keep the same paving layout and clear centers. Checked [Rook's arrival](proofs/expedition-field-wTBBFae4/ashfall.webp) in Chrome using node client/e2e/expedition-turn.mjs 21810 --hero=rook --jump --trail. Ran godot --headless --path godot --script "$PWD/scripts/field_kiln_test.gd" --quit-after 600 for both sizes and 16 approaches. Native comparison remains open.
+
 ## December 19 · Compare skills before creation
 
 Choose Compare and switch between Stats and Skills. Each row shows the starting ability’s mana cost and cooldown and the level-two effect. Compare [Alden on desktop](proofs/expedition-skills-Z1BedsIS/mouse-skills-alden.webp) and [portrait](proofs/expedition-skills-Z1BedsIS/touch-skills-alden.webp) with [Brin on desktop](proofs/expedition-skills-Z1BedsIS/mouse-skills-brin.webp) and [portrait](proofs/expedition-skills-Z1BedsIS/touch-skills-brin.webp). Selected Pine Hunter in [both](proofs/expedition-skills-Z1BedsIS/mouse-compare-choice.webp) [layouts](proofs/expedition-skills-Z1BedsIS/touch-compare-choice.webp). The new level-one hero [reloaded on desktop](proofs/expedition-skills-Z1BedsIS/mouse-restored.webp) and [in portrait](proofs/expedition-skills-Z1BedsIS/touch-restored.webp) with the selected equipment.
