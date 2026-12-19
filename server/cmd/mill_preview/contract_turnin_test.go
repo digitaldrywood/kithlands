@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -48,6 +49,68 @@ func TestContractReturnVisits(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestContractAlternativeRewards(t *testing.T) {
+	book := fresh(t).contractBook
+	if len(book) != 9 {
+		t.Fatal("unexpected contract count", len(book))
+	}
+	for _, d := range book {
+		for tier := 1; tier <= 3; tier++ {
+			t.Run(fmt.Sprintf("%s/%d", d.ID, tier), func(t *testing.T) {
+				f := contractParty(t, d.ID)
+				key := "contract:" + d.ID
+				f.Marks = map[string]int{key: tier - 1}
+				f.contractAction(d.ID)
+				if f.Contract == nil || f.Contract.Tier != tier {
+					t.Fatal("incorrect contract tier", f.Contract)
+				}
+				f.Contract.Index = len(d.Stages) - 1
+				f.nextContractStage()
+				f.warp(f.contractGoal().point)
+				talk := fieldCommand{Action: "use:" + f.contractGoal().ID}
+				claim := fieldCommand{Action: "reply:contract:alternative"}
+				count, serial, gold := len(f.Equipment), f.Serial, f.Gold
+				_, payout, quality := f.contractReward(d, tier)
+				card := pulse(f, talk).Council
+				if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 || len(card.Replies) != 2 || card.Replies[0].ID != "contract:claim" || card.Replies[1].ID != "contract:alternative" {
+					t.Fatal("missing contract choices", card)
+				}
+				choices := card.Errand.Choices
+				if choices[0].Slot == choices[1].Slot {
+					t.Fatal("same slot offered twice", choices)
+				}
+				for i, base := range []string{d.Relic, d.Alternative} {
+					prize := f.heroPrize(d.ID, base)
+					piece := f.fittedFor(f.gearAtSerial(prize.ID, quality, quality, contractLevel(tier), serial+1), f.hero(d.ID))
+					if strings.TrimPrefix(choices[i].Name, piece.Rarity+" ") != piece.Name || choices[i].Slot != piece.Slot {
+						t.Fatal("wrong preview", choices[i], piece)
+					}
+				}
+				pulse(f, fieldCommand{Action: "reply:contract:invalid"})
+				f.meeting = questMeeting{}
+				pulse(f, claim)
+				if f.Contract == nil || f.Serial != serial || len(f.Equipment) != count || f.Gold != gold || f.Marks[key] != tier-1 {
+					t.Fatal("invalid or closed conversation paid out")
+				}
+				again := pulse(f, talk).Council
+				if again == nil || again.Errand == nil || len(again.Errand.Choices) != 2 || again.Errand.Choices[1] != choices[1] {
+					t.Fatal("alternative changed on reopening", again)
+				}
+				want := f.heroPrize(d.ID, d.Alternative)
+				pulse(f, claim)
+				pulse(f, claim)
+				if f.Contract != nil || f.Serial != serial+1 || len(f.Equipment) != count+1 || f.Gold != gold+payout || f.Marks[key] != tier || len(f.Recent) == 0 {
+					t.Fatal("expected exactly one contract payout")
+				}
+				gear := f.Equipment[count]
+				if gear.TemplateID != want.ID || gear.Slot != want.Slot || f.Recent[0].GearID != gear.ID || f.Recent[0].GearHeroID != d.ID {
+					t.Fatal("wrong alternative or receipt", gear, f.Recent[0])
+				}
+			})
+		}
 	}
 }
 
@@ -255,13 +318,13 @@ func TestContractTurnIn(t *testing.T) {
 			_, wantGold, quality := f.contractReward(d, tier)
 			prize := f.heroPrize(d.ID, d.Relic)
 			offer := card.Errand
-			if offer.Level != contractLevel(tier) || offer.XP != wantXP || offer.Gold != wantGold || !strings.Contains(offer.Item, prize.Name) || offer.Icon != prize.Icon {
+			if offer.Level != contractLevel(tier) || offer.XP != wantXP || offer.Gold != wantGold || len(offer.Choices) != 2 || !strings.Contains(offer.Choices[0].Name, prize.Name) || offer.Choices[0].Icon != prize.Icon {
 				t.Fatalf("incorrect preview %+v for %s", offer, prize.Name)
 			}
 			leader := (f.Leader + 1) % f.Progress.Size
 			pulse(f, fieldCommand{Leader: &leader})
 			again := pulse(f, talk).Council
-			if again == nil || again.Errand == nil || f.Leader != leader || again.Errand.Item != offer.Item || again.Errand.Bonus != offer.Bonus || f.Serial != serial {
+			if again == nil || again.Errand == nil || f.Leader != leader || !slices.Equal(again.Errand.Choices, offer.Choices) || again.Errand.Bonus != offer.Bonus || f.Serial != serial {
 				t.Fatal("changing leaders must preserve the contracted hero's preview without rolling loot")
 			}
 			if gift := f.material(f.watchSupplies(d.ID)).Name; gift == "" || !strings.Contains(offer.Bonus, gift+" ×1") {
@@ -284,7 +347,11 @@ func TestContractTurnIn(t *testing.T) {
 			if f.Serial != serial+1 || f.Recent[0].GearID != gear.ID {
 				t.Fatal("expected one contract prize")
 			}
-			checkTurnInGear(t, f, offer, d.ID, gear)
+			chosen := offer.Choices[0]
+			if !strings.Contains(chosen.Summary, gear.Rarity) {
+				t.Fatal("missing rarity", chosen)
+			}
+			checkTurnInGear(t, f, &errandDetails{rewardArt: chosen.rewardArt, Item: gear.Rarity + " " + chosen.Name, Icon: chosen.Icon, Bonus: chosen.Summary + " " + chosen.Comparison}, d.ID, gear)
 			if gear.Level != offer.Level || gear.TemplateID != prize.ID || gear.Rarity != f.economy.Rarities[min(quality, len(f.economy.Rarities)-1)] {
 				t.Fatalf("unexpected reward %s level %d %s", gear.TemplateID, gear.Level, gear.Rarity)
 			}
@@ -333,10 +400,10 @@ func TestBenchedContractPreview(t *testing.T) {
 		t.Fatal("loading must preserve the inactive relic", g)
 	}
 	card := pulse(f, fieldCommand{Action: "use:" + f.contractGoal().ID}).Council
-	if card == nil || card.Errand == nil || card.Errand.Item != active.Item {
+	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 || !strings.HasSuffix(active.Item, card.Errand.Choices[0].Name) {
 		t.Fatal("missing matching relic offer", card)
 	}
-	if card.Errand.Bonus != active.Bonus {
-		t.Fatalf("same relic compared against active %q and benched %q", active.Bonus, card.Errand.Bonus)
+	if !strings.Contains(active.Bonus, card.Errand.Choices[0].Comparison) {
+		t.Fatalf("same relic compared against active %q and benched %q", active.Bonus, card.Errand.Choices[0].Comparison)
 	}
 }

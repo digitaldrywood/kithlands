@@ -303,13 +303,17 @@ func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
 	var choices []errandChoice
 	for _, affix := range q.Keepsake.Affixes {
 		g := f.keepsakeGear(q, affix)
-		summary := fmt.Sprintf("%s · %s · %s", hero.Name, g.Rarity, f.slotLabel(g.Slot))
-		if g.Minimum > 1 {
-			summary += fmt.Sprintf(" · Lv %d", g.Minimum)
-		}
-		choices = append(choices, errandChoice{ID: affix, Name: g.Name, Icon: g.Icon, rewardArt: g.rewardArt(), Summary: summary, Comparison: rewardComparison(f.comparison(g, &kit))})
+		choices = append(choices, f.gearChoice(affix, g, hero, &kit))
 	}
 	return choices
+}
+
+func (f *fieldSession) gearChoice(id string, g fieldItem, hero fieldHero, kit *gearLoadout) errandChoice {
+	summary := fmt.Sprintf("%s · %s · %s", hero.Name, g.Rarity, f.slotLabel(g.Slot))
+	if g.Minimum > 1 {
+		summary += fmt.Sprintf(" · Lv %d", g.Minimum)
+	}
+	return errandChoice{ID: id, Name: g.Name, Icon: g.Icon, rewardArt: g.rewardArt(), Summary: summary, Comparison: rewardComparison(f.comparison(g, kit))}
 }
 
 func (f *fieldSession) questGearLabel(id string, quality int) string {

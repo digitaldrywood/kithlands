@@ -36,10 +36,10 @@ func (d contractDef) visit(tier int) contractVisit {
 }
 
 type contractDef struct {
-	Followups                            []contractVisit
-	Guardian                             contractGuardian
-	ID, Name, Description, Relic, Thanks string
-	Stages                               []contractStage
+	Followups                                         []contractVisit
+	Guardian                                          contractGuardian
+	ID, Name, Description, Relic, Alternative, Thanks string
+	Stages                                            []contractStage
 }
 type contractCard struct {
 	Bring       string `json:"bring,omitempty"`
@@ -98,8 +98,16 @@ func (f *fieldSession) initContracts(dir string) error {
 	casts := map[string]bool{}
 	for _, d := range f.contractBook {
 		hero := f.hero(d.ID)
-		if seen[d.ID] || hero.ID == "" || d.Description == "" || d.Thanks == "" || len(d.Followups) != 2 || len(d.Stages) == 0 || !slices.ContainsFunc(f.economy.Equipment, func(m fieldItem) bool { return m.ID == d.Relic && m.Role == hero.Role }) {
+		if seen[d.ID] || hero.ID == "" || d.Description == "" || d.Thanks == "" || len(d.Followups) != 2 || len(d.Stages) == 0 {
 			return fmt.Errorf("invalid contract %q", d.ID)
+		}
+		slot := ""
+		for _, base := range []string{d.Relic, d.Alternative} {
+			i := slices.IndexFunc(f.economy.Equipment, func(m fieldItem) bool { return m.ID == base && m.Role == hero.Role })
+			if i < 0 || f.economy.Equipment[i].Slot == slot {
+				return fmt.Errorf("invalid relic %q for %s", base, d.ID)
+			}
+			slot = f.economy.Equipment[i].Slot
 		}
 		for i, visit := range d.Followups {
 			if strings.TrimSpace(visit.Description) == "" || strings.TrimSpace(visit.Thanks) == "" {
@@ -457,6 +465,10 @@ func (f *fieldSession) campPouchPosition() point {
 }
 
 func (f *fieldSession) leaveContract(won bool) {
+	f.finishContract(won, false)
+}
+
+func (f *fieldSession) finishContract(won, alternative bool) {
 	c := f.Contract
 	if c == nil {
 		return
@@ -486,7 +498,11 @@ func (f *fieldSession) leaveContract(won bool) {
 	f.questItem("contract:"+d.ID, 1)
 	xp, training := f.awardQuestXP(contractLevel(c.Tier), contractBaseXP(c.Tier))
 	f.Gold += gold
-	relic := f.heroRewardAt(d.ID, d.Relic, quality, contractLevel(c.Tier))
+	base := d.Relic
+	if alternative {
+		base = d.Alternative
+	}
+	relic := f.heroRewardAt(d.ID, base, quality, contractLevel(c.Tier))
 	reward := relic.Name
 	if supplies := f.contractSupplies(d.ID); len(supplies) > 0 {
 		for _, supply := range supplies {
@@ -494,7 +510,8 @@ func (f *fieldSession) leaveContract(won bool) {
 		}
 		reward += " • " + f.supplyNames(supplies)
 	}
-	f.receipt(d.Name, xp, gold, reward, training).GearID = relic.ID
+	receipt := f.receipt(d.Name, xp, gold, reward, training)
+	receipt.GearID, receipt.GearHeroID = relic.ID, d.ID
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", d.Name, xp, gold, reward)
 }
 func (f *fieldSession) nextContractStage() {
@@ -518,24 +535,34 @@ func (f *fieldSession) contractCard() *councilCard {
 	}
 	d := f.contract(c.ID)
 	xp, gold, quality := f.contractReward(d, c.Tier)
-	prize := f.heroPrize(c.ID, d.Relic)
+	hero := f.hero(c.ID)
+	kit := f.rewardLoadout(hero)
 	count := len(d.Stages)
 	details := &errandDetails{Status: "ready", Level: contractLevel(c.Tier), Count: count, Goal: count, XP: xp, Gold: gold}
 	details.Training = f.questTraining(details.Level, contractBaseXP(c.Tier))
-	f.previewTurnIn(details, prize, c.ID, quality)
-	if names := f.supplyNames(f.contractSupplies(c.ID)); names != "" {
-		details.Bonus += "\n" + names
+	for _, base := range []string{d.Relic, d.Alternative} {
+		prize := f.heroPrize(c.ID, base)
+		piece := f.fittedFor(f.gearAtSerial(prize.ID, quality, quality, details.Level, f.Serial+1), hero)
+		details.Choices = append(details.Choices, f.gearChoice(piece.Slot, piece, hero, &kit))
 	}
+	details.Bonus = f.supplyNames(f.contractSupplies(c.ID))
 	story := f.story(c.ID)
 	thanks := d.visit(c.Tier).Thanks
 	if f.fellowGift(c.ID) != "" {
 		thanks += "\n" + story.Fellow.Paths[f.Fellows[c.ID].Path].Dispatch
 	}
-	question := "Collect your reward and return to camp."
+	question := "Choose a relic and return to camp."
+	if c.Tier < 3 {
+		question += fmt.Sprintf(" Next contract · Lv %d", contractLevel(c.Tier+1))
+	}
 	enemies := f.contractEnemies()
 	ash := f.economy.Hunts.Ash
 	for _, drop := range f.Drops {
-		if drop.fromContract(enemies) && slices.ContainsFunc(drop.Items, func(item fieldItem) bool { return item.ID == ash.ID }) {
+		if !drop.fromContract(enemies) {
+			continue
+		}
+		question = "Your unclaimed loot will be waiting at camp."
+		if slices.ContainsFunc(drop.Items, func(item fieldItem) bool { return item.ID == ash.ID }) {
 			question = "Open the glowing pouch at camp for " + ash.Name + "."
 			for _, r := range f.economy.Recipes {
 				if r.Quarry != "" && r.Needs[ash.ID] > 0 {
@@ -546,7 +573,7 @@ func (f *fieldSession) contractCard() *councilCard {
 			break
 		}
 	}
-	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: story.Resident, Clue: thanks, Question: question, Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}}}
+	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: story.Resident, Clue: thanks, Question: question, Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}, {ID: "contract:alternative", Label: "Claim & return to camp"}}}
 }
 
 func (f *fieldSession) contractSite(s fieldSite) bool {
@@ -765,7 +792,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		clears := f.Marks["contract:"+d.ID]
 		tier := min(3, clears+1)
 		xp, gold, quality := f.contractReward(d, tier)
-		name := f.economy.Rarities[quality] + " " + f.heroPrize(d.ID, d.Relic).Name
+		name := f.economy.Rarities[quality] + " " + f.heroPrize(d.ID, d.Relic).Name + " or " + f.heroPrize(d.ID, d.Alternative).Name
 		if names := f.supplyNames(f.contractSupplies(d.ID)); names != "" {
 			name += " • " + names
 			if v.ContractID == d.ID {

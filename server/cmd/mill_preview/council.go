@@ -235,8 +235,9 @@ func (f *fieldSession) reply(action string) {
 			}
 			return
 		}
-		if action == "reply:contract:claim" && f.contractCard() != nil {
-			f.leaveContract(true)
+		alternative := action == "reply:contract:alternative"
+		if (action == "reply:contract:claim" || alternative) && f.contractCard() != nil {
+			f.finishContract(true, alternative)
 		}
 		return
 	}

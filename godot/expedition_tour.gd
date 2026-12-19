@@ -961,6 +961,7 @@ func return_contract(hero: String) -> bool:
 			frame.story.progress.replace(" / ", "-").replace(" • Wave ", "w").replace("/", "-")
 		)
 		if game.council.visible and frame.get("council") and frame.council.replies.any(func(r): return r.id == "contract:claim"):
+			await key(KEY_1)
 			await key(KEY_ENTER)
 		elif frame.combat:
 			if not seen.has(stage + "fight"):

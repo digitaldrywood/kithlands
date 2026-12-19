@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Your share of the contract
+
+Compare each item with the named hero’s kit before choosing. The contract pays once and the receipt identifies both the hero and the chosen piece. The hand-in points out the next tier or loot waiting at camp. In headless Chromium, Brin [compared hammer and guards](proofs/expedition-relic-zlZomV/zlZomV-1.webp), [selected the guards by keyboard](proofs/expedition-relic-zlZomV/zlZomV-2.webp) and [received them at camp](proofs/expedition-relic-zlZomV/zlZomV-3.webp). With emulated touch, Mira [compared vestment and ring](proofs/expedition-relic-zlZomV/MorkuC-1.webp), [selected the vestment](proofs/expedition-relic-zlZomV/MorkuC-2.webp) and [returned with it](proofs/expedition-relic-zlZomV/MorkuC-3.webp). Both runs used isolated ready-to-claim saves. The contract, guardian, keepsake and turn-in tests passed, including both payouts across all three tiers for nine homelands, repeated claims and reserve comparisons. Data validation and the balance simulation passed. Native rendering and physical touch were not tested here.
+
 ## December 18 · Currents and doorways
 
 The current no longer scales twice with plant size. The blades share normals at their joints, rotate their lighting as they flex and soften leaf detail below pixel size. Tufts now check the full scaled doorway after drawing their random placement. Compare the earlier [Glasshouse](proofs/expedition-glass-3YsmQ2Vb/glasshouse-entry.webp) and [Dispensary](proofs/expedition-glass-3YsmQ2Vb/dispensary-entry.webp) with the new [Glasshouse](proofs/expedition-coast-zDMkgB/fenn-glasshouse-entry.webp) and [Dispensary](proofs/expedition-coast-zDMkgB/fenn-dispensary-entry.webp). Headless field_botany_test.gd checks both buildings at three headings, two scales, small and tall plants, and all 99 blade joints. A separate 1,120-sample numerical comparison of the bend derivatives against finite differences stayed within 2e-10.

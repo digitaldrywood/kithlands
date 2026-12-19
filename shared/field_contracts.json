@@ -1,5 +1,5 @@
 [
-  {"id":"alden","name":"The cracked sluice","description":"A split timber has drawn a colony to the mill. Hold the wheel while the millers brace it.","relic":"bracken",
+  {"id":"alden","name":"The cracked sluice","description":"A split timber has drawn a colony to the mill. Hold the wheel while the millers brace it.","relic":"bracken","alternative":"weirguard_off_hand",
    "thanks":"That pin of yours held when we raised the sluice. I’ve got flour on my ferry again.",
    "followups":[
      {"description":"The pin held. Now bats have nested in the second gate, and the night ferry is riding low with grain.","thanks":"The ferry cleared both gates with a hand’s width to spare. The night crew’s already kneading dough.","reinforcements":[[{"x":-2.5,"z":-1.6},{"x":-2.5,"z":1.6}]]},
@@ -15,7 +15,7 @@
     {"room":2,"objective":"Fit the replacement pin","seconds":3},
     {"room":3,"objective":"Hunt the rot feeder","kind":"slime","partner":"bat"},
     {"room":4,"objective":"Silence the colony","kind":"bat","elite":"The Rafter Duchess","livery":"994879"}]},
-  {"id":"rook","name":"A fire without light","description":"Kiln newts have taken the orchard’s last embers. Follow their tracks through the cold ash.","relic":"starfall",
+  {"id":"rook","name":"A fire without light","description":"Kiln newts have taken the orchard’s last embers. Follow their tracks through the cold ash.","relic":"starfall","alternative":"ashwing_hands",
    "thanks":"The coals you saved are hot enough to bake apples. We’ll bury the first one under the new hearth.",
    "followups":[
      {"description":"A shoot came up where we buried that apple. The newts have followed its warmth to the coal cart.","thanks":"That little tree made it through the frost. I’ve put a kettle on the hearth beside it.","reinforcements":[[{"x":-2.4,"z":1.6}],[{"x":2.5,"z":1.8}]]},
@@ -31,7 +31,7 @@
     {"room":0,"objective":"Stoke the smothered coals","seconds":2.5},
     {"room":2,"objective":"Defend the new orchard","kind":"slime","waves":3},
     {"room":4,"objective":"Face the Cinder Collector","kind":"goblin","elite":"Cinder Collector","livery":"bf4925"}]},
-  {"id":"mira","name":"The bitter spring","description":"A blue film has spread across the pools. Carry clean water back before the roots wither.","relic":"lantern",
+  {"id":"mira","name":"The bitter spring","description":"A blue film has spread across the pools. Carry clean water back before the roots wither.","relic":"lantern","alternative":"moondrop_ring_1",
    "thanks":"Hear that low note under my voice? The spring you cleared is singing all the way down to the roots.",
    "followups":[
      {"description":"The spring still sings. The upper pool has gone quiet, and a blue stain is creeping down the channel.","thanks":"Two notes now. Cup your hands under the stream and you can feel them beating against each other.","reinforcements":[[{"x":-1.7,"z":2.5},{"x":1.7,"z":2.5}]]},
@@ -47,7 +47,7 @@
     {"room":3,"objective":"Purge the living blight","kind":"slime","elite":"Bloom Eater","livery":"cc6588"},
     {"room":1,"objective":"Defend the fountain","kind":"bat","partner":"slime","waves":2},
     {"room":4,"objective":"Restore the spring","seconds":3}]},
-  {"id":"brin","name":"Fault beneath the pass","description":"Cries echo through the quarry wall. Secure both exits and pull the trapped miners to safety.","relic":"stonecut",
+  {"id":"brin","name":"Fault beneath the pass","description":"Cries echo through the quarry wall. Secure both exits and pull the trapped miners to safety.","relic":"stonecut","alternative":"crag_shoulders",
    "thanks":"I cut a notch for every miner who went down. Every last one rode your cage back up. Pull up a chair.",
    "followups":[
      {"description":"One of the miners you brought up heard tapping in the old cut. The search crew missed the last cage.","thanks":"The tapping was a miner with a bent pick. She rode up with the crew and asked for a bigger one.","reinforcements":[[{"x":-2.6,"z":0}],[{"x":0,"z":-2.8}]]},
@@ -63,7 +63,7 @@
     {"room":3,"objective":"Hold the lower landing","kind":"wolf","waves":3},
     {"room":4,"objective":"Defeat the quarry tyrant","kind":"goblin","elite":"The Brass Foreman","livery":"edb649"},
     {"room":0,"objective":"Count the survivors","seconds":2}]},
-  {"id":"kest","name":"The missing nest","description":"The new fledglings are gone. Rescue them from the pack stalking the high pines.","relic":"night",
+  {"id":"kest","name":"The missing nest","description":"The new fledglings are gone. Rescue them from the pack stalking the high pines.","relic":"night","alternative":"pinewatch_feet",
    "thanks":"The smallest chick you brought back just tore a hole in my glove. Fine strong beak on that one.",
    "followups":[
      {"description":"Remember the chick that tore my glove? It led us to a second nest. The pack got there first.","thanks":"I patched my glove. The little brute pulled out every stitch to line the nest for the others.","reinforcements":[[{"x":-2.6,"z":1.4},{"x":-1,"z":-2.5}]]},
@@ -79,7 +79,7 @@
     {"room":4,"objective":"Face the leader of the pack","kind":"wolf","elite":"The Pale Runner","livery":"d6e7f4"},
     {"room":1,"objective":"Protect the rescued hatchlings","kind":"wolf","partner":"wolf"},
     {"room":0,"objective":"Return the chicks to the keeper","seconds":2}]},
-  {"id":"fenn","name":"The antidote ledger","description":"Recover the lost formula before the fumes reach the village.","relic":"feather",
+  {"id":"fenn","name":"The antidote ledger","description":"Recover the lost formula before the fumes reach the village.","relic":"feather","alternative":"tideglass_waist",
    "thanks":"Your last dose cleared the fumes. I’ve etched the formula into the glass this time. Let’s see a mantis steal that.",
    "followups":[
      {"description":"The glass survived. The ledger page with the dose is gone, and the new batch is already smoking.","thanks":"One drop per vat. I’ve scratched that into the glass too, in letters I can read through the steam.","reinforcements":[[{"x":-2.5,"z":-1.5}]]},
@@ -95,7 +95,7 @@
     {"room":2,"objective":"Protect the apothecary","kind":"goblin","partner":"slime"},
     {"room":0,"objective":"Distill a counteragent","seconds":3},
     {"room":4,"objective":"Neutralize the last spill","kind":"slime","elite":"Quicksilver Heart","livery":"91cae9"}]},
-  {"id":"vara","name":"Bells in the mist","description":"A smuggler’s bell calls a new watch to the ruins. Strike before they close the pass.","relic":"shard",
+  {"id":"vara","name":"Bells in the mist","description":"A smuggler’s bell calls a new watch to the ruins. Strike before they close the pass.","relic":"shard","alternative":"ashwing_cloak",
    "thanks":"I checked the cargo you brought back. Even the customs seal was stolen. I’ll enjoy writing that report.",
    "followups":[
      {"description":"Someone used the stolen seal before we got it back. Follow the courier and find out what slipped through.","thanks":"The cargo list says wool. I found six more seals sewn into the lining. Pass me a fresh sheet.","reinforcements":[[{"x":1.5,"z":-2.7},{"x":-2,"z":-2.5}]]},
@@ -111,7 +111,7 @@
     {"room":4,"objective":"Catch the smuggler captain","kind":"goblin","elite":"The Velvet Mask","livery":"795494"},
     {"room":1,"objective":"Repel the returning watch","kind":"bat","partner":"goblin","waves":2},
     {"room":0,"objective":"Return the cargo","seconds":2}]},
-  {"id":"oren","name":"A moonless fen","description":"The reeds have fallen silent. Carry a lantern through the marsh and drive away the shadows.","relic":"linden",
+  {"id":"oren","name":"A moonless fen","description":"The reeds have fallen silent. Carry a lantern through the marsh and drive away the shadows.","relic":"linden","alternative":"moondrop_head",
    "thanks":"I steered home by your lantern. Halfway through the shallows I heard the reeds whistle again.",
    "followups":[
      {"description":"The reeds are whistling a warning. Something has trapped the moonlight beyond the last channel marker.","thanks":"The light reached the far bank. A boat I’d given up for lost just answered with two flashes.","reinforcements":[[{"x":-2.5,"z":0},{"x":0,"z":2.5}]]},
@@ -127,7 +127,7 @@
     {"room":3,"objective":"Release the trapped moonlight","kind":"slime","elite":"The Hollow Moon","livery":"9e76ef"},
     {"room":4,"objective":"Scatter the shadows","kind":"wolf","partner":"bat"},
     {"room":1,"objective":"Hang the lantern","seconds":3}]},
-  {"id":"sol","name":"The last vigil","description":"The monastery’s fire has dimmed. Find the pilgrims and escort them through the last watch.","relic":"sunrise",
+  {"id":"sol","name":"The last vigil","description":"The monastery’s fire has dimmed. Find the pilgrims and escort them through the last watch.","relic":"sunrise","alternative":"weirguard_neck",
    "thanks":"The last pilgrim is asleep by the fire you lit. I’ll keep the next watch. Rest your feet.",
    "followups":[
      {"description":"The pilgrim who slept by our fire went back for the stragglers. Now the sentinel bars the steps.","thanks":"Our pilgrim is back with four more. He’s taken my watch and given me his blanket.","reinforcements":[[{"x":-2.6,"z":-1.6},{"x":-2.6,"z":1.6}]]},
