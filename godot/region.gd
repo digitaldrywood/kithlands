@@ -400,6 +400,8 @@ func flush() -> void:
 				instance.material_override = materials.Thicket
 			instance.lod_bias = 0.53
 			instance.visibility_range_end = 31
+		elif kind in ["fennVista", "fennPost"]:
+			instance.material_override = materials.Nursery
 		elif kind in ["Fan", "Coral"]:
 			instance.material_override = materials.Colony
 		elif kind in verge_kinds or kind == "WatchFescue":

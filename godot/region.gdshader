@@ -5,6 +5,7 @@ render_mode cull_disabled;
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
+uniform bool nursery;
 uniform bool conservatory;
 uniform bool spring;
 uniform bool basalt;
@@ -124,7 +125,8 @@ float refracted_light(vec3 surface, vec2 drift){
 void fragment(){
 	if(colony && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((foliage || thicket || spring) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
-	if(!ground && !pool && cuts_view(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	vec2 clearance=nursery ? vec2(.64,1.96) : vec2(1.44,6.25);
+	if(!ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
 	if(natural_rock) p = position.xz + position.y * vec2(.47,.81);
@@ -546,6 +548,18 @@ void fragment(){
 		ROUGHNESS=.24+.31*tarnish;
 		SPECULAR=.49;
 		EMISSION=COLOR.rgb*(.075+.24*edge*edge);
+	} else if(nursery){
+		float rim=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+		float pearl=smoothstep(.35,.62,COLOR.g)*smoothstep(.12,.26,COLOR.g-COLOR.r);
+		float bone=smoothstep(.35,.75,COLOR.r);
+		float tide=.5+.5*sin(13.*position.y+4.*stain+6.*rim-.85*TIME);
+		vec3 nacre=mix(vec3(.08,.64,.59),vec3(.48,.72,1.),tide);
+		vec4 pores=texture(lithic,p*2.3);
+		NORMAL=projected_bump(n,(pores.rg-.5)*.28*(1.-pearl),VIEW_MATRIX,NORMAL);
+		ALBEDO=mix(COLOR.rgb*(.69+.42*pores.b),nacre*(.36+.43*rim),pearl);
+		EMISSION=nacre*pearl*(.18+.45*rim*rim+.12*tide)+bone*vec3(.045,.033,.018);
+		ROUGHNESS=mix(.51+.24*pores.a,.16,pearl);
+		SPECULAR=.32+.52*pearl;
 	} else if(natural_rock){
 		// Only natural rock needs three projections. Reconstruct each packed
 		// slope in world space before blending, so a ridge can turn a corner.

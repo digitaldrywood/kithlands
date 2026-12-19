@@ -18,14 +18,14 @@ float sight_cone(vec3 eye, vec3 ray, vec4 subject){
 	return (1.-smoothstep(.60,1.68,distance2))*(1.-smoothstep(.959,.999,t));
 }
 
-bool cuts_view(vec3 p, vec3 eye, vec2 pixel, mat4 projection){
+bool cuts_view_range(vec3 p, vec3 eye, vec2 pixel, mat4 projection, vec2 squared_range){
 	// Leave the floor and bridge decking intact, and never perforate the
 	// directional light's orthographic shadow map.
 	if(p.y<.18 || projection[3][3]>.5 || (field_lead.w+field_second.w+field_third.w)<=0.) return false;
 	vec3 ray=p-eye;
 	// A camera inside a wall needs a clear near plane. Fade only surfaces
 	// close to the eye, leaving distant sections of that mesh untouched.
-	float amount=1.-smoothstep(1.44,6.25,dot(ray,ray));
+	float amount=1.-smoothstep(squared_range.x,squared_range.y,dot(ray,ray));
 	amount=max(amount,sight_cone(eye,ray,field_lead));
 	amount=max(amount,sight_cone(eye,ray,field_second));
 	amount=max(amount,sight_cone(eye,ray,field_third));
@@ -33,4 +33,8 @@ bool cuts_view(vec3 p, vec3 eye, vec2 pixel, mat4 projection){
 	if(amount<=0.) return false;
 	float pattern=fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
 	return amount*smoothstep(.18,.36,p.y)>pattern;
+}
+
+bool cuts_view(vec3 p, vec3 eye, vec2 pixel, mat4 projection){
+	return cuts_view_range(p,eye,pixel,projection,vec2(1.44,6.25));
 }

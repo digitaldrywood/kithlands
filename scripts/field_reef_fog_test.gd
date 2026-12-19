@@ -24,6 +24,8 @@ func _study() -> void:
 	weather.setup(valley, camera)
 	var surfaces := {}
 	preload("res://region_materials.gd").create(surfaces, weather)
+	_check(surfaces.Nursery.get_shader_parameter("nursery") == true, "Missing pearl finish")
+	_check(surfaces.Rock.get_shader_parameter("nursery") != true, "Pearl finish leaked to rocks")
 	root.add_child(climate)
 	# Exercise the real climate without loading or playing the ambience tracks.
 	climate.environment = weather
