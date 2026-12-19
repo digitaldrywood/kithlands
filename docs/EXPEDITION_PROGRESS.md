@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Credit on the killing blow
+
+I replayed a level-three pair’s accepted lantern hunt with the Briar Wolf wounded to 26 HP in an isolated save. Both Chrome runs used only 1 and 3. [Riposte left 8 HP](proofs/expedition-finish-NHzb6K/NHzb6K-opening.webp). On c2a06240, [Cinder killed the wolf but left 1/2](proofs/expedition-finish-NHzb6K/BCnHrP-kill.webp). [The same kill now earns 2/2](proofs/expedition-finish-NHzb6K/NHzb6K-kill.webp) and directs the party back to Elin. Both runs retained the 12 XP notice and the unclaimed drop.
+
+TestLanternFinishingBlow failed before the fix for both two and three heroes. The finisher consumes its window without damaging a dead enemy. In server/cmd/mill_preview, nice -n 18 go test . -run '^Test(LanternFinishingBlow|SecondLantern|SurgeLastHit|PartyLinks|FirstPair|PairAutoAndReload|PairBreaks|FollowUpLimit|DroverLeads|EveryJournalLevel)$' -count=1 passed. make balance-sim passed.
+
 ## December 18 · Two receipts from Tess
 
 At level three, [Tess recognizes the stolen seal](proofs/expedition-tess-2dwsXo/receipt.webp) and points to Linn’s trapped crew. Players can track the level-four rescue or the level-five toll investigation. After the rescue, only the toll remains. The journal remembers the next unfinished thread after a reload. This preserves the choice to tackle the toll first.

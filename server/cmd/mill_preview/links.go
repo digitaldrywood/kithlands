@@ -175,10 +175,12 @@ func (f *fieldSession) resolveDuet(id string, target *foeState, before, first in
 	}
 	switch l.Effect {
 	case "damage":
-		if target.HP <= 0 || (automatic && !f.allowFollowUp(skill.Owner, f.followUpProfile(skill.Owner), target, l.Amount)) {
-			return
+		if target.HP > 0 {
+			if automatic && !f.allowFollowUp(skill.Owner, f.followUpProfile(skill.Owner), target, l.Amount) {
+				return
+			}
+			f.hit(target, skill.Owner, l.Amount, "link")
 		}
-		f.hit(target, skill.Owner, l.Amount, "link")
 	case "recharge":
 		if !f.techniqueRecharge(l.Start, float64(l.Amount)) {
 			return
@@ -247,10 +249,9 @@ func (f *fieldSession) resolveLinks(id string, target *foeState, before int, pro
 		f.Cooldowns[key] = 0
 		switch l.Effect {
 		case "damage":
-			if target.HP <= 0 {
-				continue
+			if target.HP > 0 {
+				f.hit(target, skill.Owner, l.Amount, "link")
 			}
-			f.hit(target, skill.Owner, l.Amount, "link")
 		case "mana":
 			for i := range f.Progress.Size {
 				if f.Progress.HP[i] > 0 {
@@ -261,7 +262,9 @@ func (f *fieldSession) resolveLinks(id string, target *foeState, before int, pro
 			f.Shield += float64(l.Amount)
 		}
 		f.creditWatch("link")
-		f.Progress.Message = l.Name + "  •  " + l.Detail
+		if target == nil || target.HP > 0 {
+			f.Progress.Message = l.Name + "  •  " + l.Detail
+		}
 		f.dirty = true
 	}
 }

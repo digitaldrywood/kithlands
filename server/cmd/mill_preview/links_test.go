@@ -221,6 +221,43 @@ func TestSecondLantern(t *testing.T) {
 	}
 }
 
+func TestLanternFinishingBlow(t *testing.T) {
+	for _, tc := range []struct {
+		name, start, window string
+	}{
+		{"Breach", "slash", duetWindow},
+		{"Fracture", "interrupt", "link:interrupt"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, e := pairFight(t, "Breach")
+			if tc.name == "Fracture" {
+				f.unlock("mira")
+				f.awardXP(600)
+			}
+			q := f.rules.Watch.Quest
+			f.questItem("accepted:"+q.ID, 1)
+			f.resolveCast(tc.start, e)
+			if f.Cooldowns[tc.window] <= 0 || f.progress(q) != 0 {
+				t.Fatal("opening move", f.Cooldowns, f.progress(q))
+			}
+			e.HP = 1
+			first := len(f.events)
+			f.resolveCast("spark", e)
+			if f.progress(q) != 2 || f.Cooldowns[tc.window] > 0 || e.HP != 0 {
+				t.Fatal("lost the final combo", f.progress(q), f.Cooldowns, e.HP)
+			}
+			if !strings.Contains(f.Progress.Message, e.Name) {
+				t.Fatal("lost the kill notice", f.Progress.Message)
+			}
+			for _, event := range f.events[first:] {
+				if event.Kind == "link" {
+					t.Fatal("struck a dead target")
+				}
+			}
+		})
+	}
+}
+
 func TestSurgeLastHit(t *testing.T) {
 	f, e := pairFight(t, "Surge")
 	f.resolveCast("mend", e)
