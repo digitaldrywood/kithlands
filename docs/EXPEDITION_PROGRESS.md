@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Keep the speaker visible
+
+When a hero stands directly over the speaker, camera clearance hides the resident in the world. The portrait copied that hidden state. Compare [the empty circle](proofs/expedition-relic-46UctT/brin-1.webp) with [Carver Tarn](proofs/expedition-relic-46UctT/tarn-VmnsGD.webp). Replayed the same isolated Brin turn-in in headless Chrome at 1087 × 843 using the release web export from FIELD_PORT=21726 bash scripts/expedition.command build. Pressed F, 2 and Enter and verified the alternate claim with no browser errors.
+
 ## December 18 · Banking across a bridge
 
 Compare the earlier motion above the new motion on the [climb](proofs/expedition-bank-zyqu9196/climb.webp) and [descent](proofs/expedition-bank-zyqu9196/descend.webp). The bay gradually pitches down before reaching the downhill seam. The [uphill](proofs/expedition-bank-zyqu9196/climb-views.webp) and [downhill](proofs/expedition-bank-zyqu9196/descend-views.webp) strips show the side, rear and gameplay cameras. Headless Chrome captured 78 frames per build using FIELD_PROFILE=1 FIELD_PORT=21724 bash scripts/expedition.command web and FIELD_BRIDGE_ANGLES=1 node client/e2e/expedition-benchmark.mjs 21724. The comparison at 21725 used the same harness with actor and mount scripts from 2d2c6fe2.

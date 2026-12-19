@@ -30,6 +30,7 @@ func present(resident: Dictionary, still: bool) -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	Studio.portrait_lights(stage, camera, Color.TRANSPARENT)
 	var figure := resident.body.duplicate(0) as Node3D
+	figure.show()
 	stage.add_child(figure)
 	figure.rotation = Vector3(0., .38, 0.)
 	for side in ["L", "R"]:
