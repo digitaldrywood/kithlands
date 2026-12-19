@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Returning to changed homelands
+
+The nine level-eight and nine level-ten contracts have 90 new objectives, different enemy pairings and timed work. The route, guardian, wave count and prior aid agreements carry forward. Saves already inside a contract finish their original itinerary. Further clears repeat the veteran visit.
+
+In headless Chromium, [Brin followed the tapping](proofs/expedition-return-j32RV7/j32RV7-1.webp) and [fought the scavenger and shaft bat](proofs/expedition-return-j32RV7/j32RV7-2.webp). At tablet size, [Mira’s party returned to the root channels](proofs/expedition-return-j32RV7/tCTHw8-1.webp) and [began sealing them](proofs/expedition-return-j32RV7/tCTHw8-2.webp). Both used keyboard interaction in isolated saves.
+
+Passed make validate-data, make balance-sim and go test . -run 'TestField(Second|Veteran)?Contracts$|TestContractReturnVisits|TestVeteranWaveLevels|TestEliteLivery|TestNative' -count=1 -timeout 20m in server/cmd/mill_preview for the Go tests. These runs cover 27 departures through reward collection, including mid-fight reloads. They do not measure player reaction times or verify every possible party.
+
 ## December 18 · Seeing the guardian behind the tank
 
 Compare [Evening toll before](proofs/expedition-sentinel-Q3qIMg/2.webp) and [after](proofs/expedition-guardian-SQx6FH/SQx6FH.webp) at the same bearing, zoom and party positions. The Dusk Sentinel’s crest stays above Sol during [the opening](proofs/expedition-guardian-SQx6FH/sol1.webp) and [close combat](proofs/expedition-guardian-SQx6FH/sol4.webp). The solver captures the wolves’ new body offset before establishing the paw anchors. The two habitat guardians retain their own models. Combat reach and warning radii stay unchanged.

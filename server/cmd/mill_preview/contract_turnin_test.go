@@ -33,6 +33,27 @@ func TestContractReturnVisits(t *testing.T) {
 				if f.Contract == nil || !strings.Contains(f.frame(false).Story.Description, visit.Description) {
 					t.Fatal("incorrect departure story", tier, f.Progress.Message)
 				}
+				if tier > 1 {
+					for i, task := range visit.Tasks {
+						f.Contract.Index = i
+						stage := f.contractStage()
+						if stage.Objective != task.Objective || stage.Room != d.Stages[i].Room || stage.Elite != d.Stages[i].Elite || stage.Seconds != task.Seconds {
+							t.Fatal("incorrect return task", tier, i, stage)
+						}
+						if stage.Elite == "" && (stage.Kind != task.Kind || stage.Partner != task.Partner) {
+							t.Fatal("incorrect return patrol", tier, i, stage)
+						}
+						if clears < 3 && (seen[stage.Objective] || stage.Objective == d.Stages[i].Objective) {
+							t.Fatal("repeated objective", tier, stage.Objective)
+						}
+						seen[stage.Objective] = true
+					}
+					f.Contract.VisitTasks = false
+					if f.contractStage() != d.Stages[f.Contract.Index] {
+						t.Fatal("changed a legacy run")
+					}
+					f.Contract.VisitTasks = true
+				}
 				f.Contract.Index = len(d.Stages) - 1
 				f.nextContractStage()
 				f.warp(f.contractGoal().point)

@@ -23,7 +23,13 @@ type contractGuardian struct {
 	Phases  []fieldPhase
 }
 
+type contractTask struct {
+	Objective, Kind, Partner string
+	Seconds                  float64
+}
+
 type contractVisit struct {
+	Tasks               []contractTask
 	Description, Thanks string
 	Reinforcements      [][]point
 }
@@ -36,11 +42,25 @@ func (d contractDef) visit(tier int) contractVisit {
 }
 
 type contractDef struct {
+	PatrolNames                                       map[string]string
 	Followups                                         []contractVisit
 	Guardian                                          contractGuardian
 	ID, Name, Description, Relic, Alternative, Thanks string
 	Stages                                            []contractStage
 }
+
+func (d contractDef) stage(tier, index int) contractStage {
+	s := d.Stages[index]
+	if tier > 1 {
+		task := d.visit(tier).Tasks[index]
+		s.Objective = task.Objective
+		if s.Elite == "" {
+			s.Kind, s.Partner, s.Seconds = task.Kind, task.Partner, task.Seconds
+		}
+	}
+	return s
+}
+
 type contractCard struct {
 	Bring       string `json:"bring,omitempty"`
 	ID          string `json:"id"`
@@ -75,7 +95,7 @@ type contractView struct {
 // The party revisits a completed origin. Its original patrols are suspended
 // and restored on exit, even when a session resumes in the middle of a wave.
 type contractRun struct {
-	Ready             bool
+	Ready, VisitTasks bool
 	ID                string
 	Tier, Index, Wave int
 	Backup            [2]foeState
@@ -110,8 +130,30 @@ func (f *fieldSession) initContracts(dir string) error {
 			slot = f.economy.Equipment[i].Slot
 		}
 		for i, visit := range d.Followups {
+			if len(visit.Tasks) != len(d.Stages) {
+				return fmt.Errorf("incomplete tasks for %s tier %d", d.ID, i+2)
+			}
+			for j, task := range visit.Tasks {
+				base := d.Stages[j]
+				valid := task.Kind == "" && task.Partner == "" && task.Seconds == 0
+				if base.Seconds > 0 {
+					valid = task.Kind == "" && task.Partner == "" && task.Seconds > 0
+				} else if base.Elite == "" {
+					_, primary := f.rules.Foes[task.Kind]
+					_, partner := f.rules.Foes[task.Partner]
+					valid = task.Seconds == 0 && primary && (task.Partner == "") == (base.Partner == "") && (task.Partner == "" || partner)
+				}
+				if !valid || strings.TrimSpace(task.Objective) == "" {
+					return fmt.Errorf("invalid task for %s tier %d stage %d", d.ID, i+2, j)
+				}
+			}
 			if strings.TrimSpace(visit.Description) == "" || strings.TrimSpace(visit.Thanks) == "" {
 				return fmt.Errorf("incomplete contract %s tier %d", d.ID, i+2)
+			}
+		}
+		for kind, name := range d.PatrolNames {
+			if _, ok := f.rules.Foes[kind]; !ok || strings.TrimSpace(name) == "" {
+				return fmt.Errorf("invalid patrol %s in %s", kind, d.ID)
 			}
 		}
 		seen[d.ID] = true
@@ -183,7 +225,12 @@ func (f *fieldSession) contractStage() contractStage {
 	if f.Contract.Ready {
 		return contractStage{Room: -2, Objective: "Return to " + f.story(f.Contract.ID).Resident}
 	}
-	return f.accordStage(f.contract(f.Contract.ID).Stages[f.Contract.Index])
+	c := f.Contract
+	tier := 1
+	if c.VisitTasks {
+		tier = c.Tier
+	}
+	return f.accordStage(f.contract(c.ID).stage(tier, c.Index))
 }
 func (f *fieldSession) contractReturnHint() string {
 	return f.contractStage().Objective + " to collect your reward."
@@ -356,7 +403,7 @@ func (f *fieldSession) contractAction(id string) {
 		f.Progress.Message = reason
 		return
 	}
-	c := &contractRun{ID: id, Tier: min(3, 1+f.Marks["contract:"+id])}
+	c := &contractRun{ID: id, VisitTasks: true, Tier: min(3, 1+f.Marks["contract:"+id])}
 	for i, e := range []int{1, 3} {
 		target := f.story(id).stepID(e)
 		for j := range f.Foes {
@@ -663,6 +710,8 @@ func (f *fieldSession) spawnWave() {
 		if stage.Elite != "" {
 			hp = 460 + 95*level + 140*(c.Tier-1)
 			name = stage.Elite
+		} else if local := f.contract(c.ID).PatrolNames[kind]; local != "" {
+			name = local
 		}
 		pos := f.wavePosition(c.Wave, i)
 		if e.LootID != "" {
@@ -817,7 +866,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if booked == d.ID {
 			objective = "Accepted. Bring three heroes to camp to depart."
 			if available {
-				objective = "Ready to depart · " + d.Stages[0].Objective
+				objective = "Ready to depart · " + d.stage(tier, 0).Objective
 				if reason := f.departureBlock(); reason != "" {
 					objective = reason
 					available = false
