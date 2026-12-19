@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Aid from a town ally
+
+The first contract in each homeland offers one of two responses based on the promise kept there. In isolated browser fights, [interrupting](proofs/expedition-guardian-gqy9SY/interrupt-before.webp) the Rafter Duchess earned [Elin’s heal](proofs/expedition-guardian-gqy9SY/interrupt-after.webp). With ranged companions already clear, [escaping Last flight](proofs/expedition-guardian-gqy9SY/dodge-before.webp) earned [Ada’s mana](proofs/expedition-guardian-gqy9SY/dodge-after.webp). Basic orders do not automatically dodge. TestGuardianResponse covers all 18 choices, failed counters, downed heroes and reloading after a successful response.
+
 ## December 18 · Comparing a reserve relic
 
 The full suite caught a mismatch for a benched hero. The reward now presents the next patrol separately from the stat change. [Brin’s two choices](proofs/expedition-reserve-8YMUw1/brin.webp) show which fight each relic unlocks. TestBenchedContractPreview and TestContractRelicPaths passed on rerun.

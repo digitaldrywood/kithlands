@@ -15,9 +15,11 @@ type vowStop struct {
 	Action, Note string
 }
 type pledgeReturn struct {
-	Task, Signal string
-	Phase, Site  int
-	Seconds      float64
+	Counter, Ally, Aid string
+	Amount             float64
+	Task, Signal       string
+	Phase, Site        int
+	Seconds            float64
 }
 
 type vowRoute struct {

@@ -138,6 +138,8 @@ type incomingWave struct {
 }
 
 type contractView struct {
+	AllyCue        string         `json:"ally_cue,omitempty"`
+	AllyAnswered   bool           `json:"ally_answered,omitempty"`
 	Arrival        string         `json:"contract_arrival,omitempty"`
 	CampContract   string         `json:"camp_contract,omitempty"`
 	Reinforcements *incomingWave  `json:"reinforcements,omitempty"`
@@ -148,8 +150,9 @@ type contractView struct {
 // The party revisits a completed origin. Its original patrols are suspended
 // and restored on exit, even when a session resumes in the middle of a wave.
 type contractRun struct {
-	Route             int `json:",omitempty"`
-	Pledge            int `json:",omitempty"`
+	AnsweredUntil     float64 `json:",omitempty"`
+	Route             int     `json:",omitempty"`
+	Pledge            int     `json:",omitempty"`
 	Ready, VisitTasks bool
 	ID                string
 	Tier, Index, Wave int
@@ -260,6 +263,9 @@ func (f *fieldSession) initContracts(dir string) error {
 			}
 			if strings.TrimSpace(r.Task) == "" || strings.TrimSpace(r.Signal) == "" || r.Seconds <= 0 || r.Seconds > 1 || r.Phase < 1 || r.Phase > len(g.Phases) || slices.ContainsFunc(d.signals, func(s contractSignal) bool { return s.Phase == r.Phase || s.Task == r.Task }) {
 				return fmt.Errorf("invalid return for %s in %s", vow.Title, d.ID)
+			}
+			if strings.TrimSpace(r.Ally) == "" || (r.Counter != "interrupt" && r.Counter != "dodge") || r.Amount <= 0 || !slices.Contains([]string{"stun", "mana", "heal"}, r.Aid) || (r.Aid != "stun" && math.Trunc(r.Amount) != r.Amount) || slices.ContainsFunc(d.signals, func(s contractSignal) bool { return s.Counter == r.Counter }) {
+				return fmt.Errorf("invalid ally response for %s in %s", vow.Title, d.ID)
 			}
 			phases := slices.Clone(g.Phases)
 			phases[r.Phase-1].Windup += r.Seconds
@@ -384,6 +390,9 @@ func (f *fieldSession) validateContract(s *expedition) error {
 	d := f.contract(c.ID)
 	if s.Home != nil || s.Progress.Size != 3 || c.Index < 0 || c.Index >= len(d.Stages) || c.Tier < 1 || c.Tier > 3 {
 		return errors.New("invalid active contract")
+	}
+	if c.AnsweredUntil < 0 || c.AnsweredUntil > s.Elapsed+3.1 || c.AnsweredUntil > 0 && (c.Pledge == 0 || d.Stages[c.Index].Elite == "") {
+		return errors.New("invalid guardian ally response")
 	}
 	if c.Route != 0 && (!c.VisitTasks || d.route(c.Tier, c.Route).Objective == "" || c.Route != s.Marks["relic:"+d.ID]) {
 		return errors.New("invalid contract relic path")
@@ -700,6 +709,7 @@ func (f *fieldSession) finishContract(won, alternative bool) {
 func (f *fieldSession) nextContractStage() {
 	c := f.Contract
 	c.Wave = 0
+	c.AnsweredUntil = 0
 	c.Channel = 0
 	c.Delay = 0
 	if c.Index+1 >= len(f.contract(c.ID).Stages) {
@@ -911,11 +921,76 @@ func (f *fieldSession) contractTick(dt float64) {
 		}
 	}
 }
+func (s contractSignal) benefit() string {
+	switch s.Aid {
+	case "mana":
+		return fmt.Sprintf("+%g mana each", s.Amount)
+	case "heal":
+		return fmt.Sprintf("+%g HP each", s.Amount)
+	default:
+		return fmt.Sprintf("+%.1fs stun", s.Amount)
+	}
+}
+
+func (s contractSignal) instruction() string {
+	if s.Counter == "interrupt" {
+		return "Interrupt"
+	}
+	return "All dodge"
+}
+
+func (f *fieldSession) guardianSignal(e *foeState, cast string) *contractSignal {
+	c := f.Contract
+	if c == nil || c.AnsweredUntil != 0 || c.Ready || c.Pledge == 0 || c.Tier != 1 || e == nil || e.HP <= 0 || !e.Chasing || !c.owns(e.ID) || f.contractStage().Elite == "" {
+		return nil
+	}
+	s := f.contract(c.ID).signal(c.Pledge)
+	if s == nil || cast != s.phases[s.Phase-1].Name {
+		return nil
+	}
+	return s
+}
+
+func (f *fieldSession) answerGuardian(e *foeState, cast, counter string) {
+	s := f.guardianSignal(e, cast)
+	if s == nil || s.Counter != counter {
+		return
+	}
+	applied := false
+	if s.Aid == "stun" {
+		e.Stun = max(0, e.Stun) + s.Amount
+		e.Status = "Stunned"
+		applied = true
+	} else {
+		for i := range f.Progress.Size {
+			if f.Progress.HP[i] <= 0 {
+				continue
+			}
+			if s.Aid == "mana" {
+				before := f.Mana[i]
+				f.Mana[i] = min(100, before+s.Amount)
+				applied = applied || f.Mana[i] > before
+			} else {
+				heal := f.aid(&f.Progress, i, i, int(s.Amount))
+				if heal.Amount != 0 {
+					f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(i), Target: strconv.Itoa(i), Kind: "mend", Amount: heal.Amount, Passive: true})
+					applied = true
+				}
+			}
+		}
+	}
+	if applied {
+		f.Contract.AnsweredUntil = f.Elapsed + 3
+		f.dirty = true
+	}
+}
+
 func (f *fieldSession) guardianWarning(d contractDef, tier int) string {
 	phase := d.Guardian.Phases[1]
 	brief := d.Guardian.Warning + " " + phase.Name + " • " + phase.Rebound
 	if signal := d.signal(f.contractPledge(d.ID, tier)); signal != nil {
 		brief += fmt.Sprintf("\n%s %s · +%.1fs", signal.Signal, signal.phases[signal.Phase-1].Name, signal.Seconds)
+		brief += fmt.Sprintf("\n%s · %s for %s once", signal.Ally, signal.instruction(), signal.benefit())
 	}
 	if contractLevel(tier) < f.rules.Resonance.Level {
 		return brief
@@ -950,6 +1025,23 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 	if c != nil {
 		v.ContractID = c.ID
 		d := f.contract(c.ID)
+		if c.AnsweredUntil > f.Elapsed {
+			if signal := d.signal(c.Pledge); signal != nil {
+				result := signal.benefit()
+				if signal.Aid == "mana" {
+					result = "Mana restored"
+				}
+				if signal.Aid == "heal" {
+					result = "Party healed"
+				}
+				v.AllyCue = signal.Ally + " · " + result
+				v.AllyAnswered = true
+			}
+		} else if e := f.foe(f.Target); e != nil && e.Remaining > 0 {
+			if signal := f.guardianSignal(e, e.Cast); signal != nil && (signal.Counter != "dodge" || e.Marked != 0) {
+				v.AllyCue = signal.instruction() + " · " + signal.benefit()
+			}
+		}
 		if c.Index == 0 {
 			v.Arrival = d.visit(c.Tier).Description
 		}

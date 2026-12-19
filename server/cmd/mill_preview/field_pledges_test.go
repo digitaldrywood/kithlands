@@ -8,6 +8,80 @@ import (
 	"testing"
 )
 
+func TestGuardianResponse(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		for i, signal := range d.signals {
+			t.Run(d.ID+"/"+signal.Counter, func(t *testing.T) {
+				f := contractParty(t, d.ID)
+				f.questItem("vow:"+d.ID, i+1)
+				f.questItem("kept:"+d.ID, i+1)
+				f.contractAction(d.ID)
+				f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+				f.warp(f.contractGoal().point)
+				f.spawnWave()
+				idx := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
+				if idx < 0 {
+					t.Fatal("no active guardian")
+				}
+				e := &f.Foes[idx]
+				p := signal.phases[signal.Phase-1]
+				e.HP = int(float64(e.MaxHP) * p.Threshold / 100)
+				f.Members[tank] = e.point
+				f.Mana = [3]float64{25, 99, 0}
+				f.Progress.HP = [3]int{15, 15, 0}
+				f.markCast(e, p.Name, p.Windup, p.Radius, e.point)
+				view := f.frame(false)
+				if !strings.Contains(view.AllyCue, signal.instruction()) || view.AllyAnswered {
+					t.Fatal("missing cue", view.AllyCue)
+				}
+				f.answerGuardian(e, "wrong cast", signal.Counter)
+				if signal.Counter == "dodge" {
+					f.stopCast(e)
+				} else {
+					f.answerGuardian(e, p.Name, "dodge")
+				}
+				if f.Contract.AnsweredUntil != 0 {
+					t.Fatal("wrong counter paid out")
+				}
+				f.markCast(e, p.Name, p.Windup, p.Radius, e.point)
+				if signal.Counter == "dodge" {
+					e.Remaining = .001
+					for j := range f.Progress.Size {
+						f.Members[j] = e.point.add(point{p.Radius + 1, 0})
+					}
+					f.advanceFoe(idx, .01)
+				} else {
+					f.stopCast(e)
+				}
+				if v := f.frame(false); !v.AllyAnswered || !strings.Contains(v.AllyCue, signal.Ally) {
+					t.Fatal("missing ally", v.AllyCue, e.Status)
+				}
+				switch signal.Aid {
+				case "heal":
+					if f.Progress.HP != [3]int{15 + int(signal.Amount), 15 + int(signal.Amount), 0} {
+						t.Fatal("healing", f.Progress.HP)
+					}
+				case "stun":
+					if e.Stun != signal.Amount {
+						t.Fatal("stun", e.Stun)
+					}
+				case "mana":
+					if f.Mana != [3]float64{25 + signal.Amount, 100, 0} {
+						t.Fatal("mana", f.Mana)
+					}
+				}
+				f = reloadOrders(t, f)
+				f.Elapsed += 4
+				if f.frame(false).AllyCue != "" || f.guardianSignal(f.foe(f.Target), p.Name) != nil || f.Contract.AnsweredUntil == 0 {
+					t.Fatal("replayed signal")
+				}
+				f.nextContractStage()
+				reloadOrders(t, f)
+			})
+		}
+	}
+}
+
 func TestPledgeContracts(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		for i, signal := range d.signals {

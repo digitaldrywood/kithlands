@@ -38,6 +38,10 @@
         "site": 0,
         "task": "Test the hinge with Elin’s sluice key",
         "signal": "Elin bangs a bucket when the rafters start to shake.",
+        "counter": "interrupt",
+        "ally": "Elin",
+        "aid": "heal",
+        "amount": 7,
         "phase": 1,
         "seconds": 0.4
       }
@@ -75,6 +79,10 @@
         "site": 6,
         "task": "Check the hinge from Ada’s gravel shelf",
         "signal": "Ada whistles from the shallows as the Duchess folds her wings to dive.",
+        "counter": "dodge",
+        "ally": "Ada",
+        "aid": "mana",
+        "amount": 10,
         "phase": 3,
         "seconds": 0.4
       }
@@ -119,6 +127,10 @@
         "site": 0,
         "task": "Stoke the coals with a jarred ember",
         "signal": "The children rattle their clay lids when ash begins to rise.",
+        "counter": "dodge",
+        "ally": "Ember children",
+        "aid": "mana",
+        "amount": 11,
         "phase": 1,
         "seconds": 0.4
       }
@@ -156,6 +168,10 @@
         "site": 6,
         "task": "Stoke the coals with Seta’s apprentice",
         "signal": "The apprentice sounds the kiln gong at the first hiss of steam.",
+        "counter": "interrupt",
+        "ally": "Kiln apprentice",
+        "aid": "stun",
+        "amount": 1.8,
         "phase": 3,
         "seconds": 0.4
       }
@@ -200,6 +216,10 @@
         "site": 0,
         "task": "Fill the bowl beneath the white petals",
         "signal": "The bridge keeper calls out when the roots lift the white flowers.",
+        "counter": "dodge",
+        "ally": "Bridge keeper",
+        "aid": "heal",
+        "amount": 8,
         "phase": 1,
         "seconds": 0.4
       }
@@ -242,6 +262,10 @@
         "site": 6,
         "task": "Fill the bowl to the boat crews’ beat",
         "signal": "The crews break off mid-song when the spring starts to run dry.",
+        "counter": "interrupt",
+        "ally": "Boat crews",
+        "aid": "mana",
+        "amount": 12,
         "phase": 3,
         "seconds": 0.4
       }
@@ -286,6 +310,10 @@
         "site": 2,
         "task": "Raise the cage on Ulla’s marked chain",
         "signal": "Ulla strikes the chipped wheel when the Foreman reaches for the bell.",
+        "counter": "interrupt",
+        "ally": "Ulla",
+        "aid": "stun",
+        "amount": 2,
         "phase": 1,
         "seconds": 0.4
       }
@@ -328,6 +356,10 @@
         "site": 0,
         "task": "Raise the cage with the evening shift",
         "signal": "The shift taps twice on the ladder when grit falls from the roof.",
+        "counter": "dodge",
+        "ally": "Evening shift",
+        "aid": "heal",
+        "amount": 6,
         "phase": 3,
         "seconds": 0.4
       }
@@ -372,6 +404,10 @@
         "site": 2,
         "task": "Search the nest by the notched ribbon",
         "signal": "The smallest scout waves a white ribbon at the first fresh print.",
+        "counter": "dodge",
+        "ally": "Smallest scout",
+        "aid": "mana",
+        "amount": 9,
         "phase": 1,
         "seconds": 0.4
       }
@@ -409,6 +445,10 @@
         "site": 6,
         "task": "Search the nest with the fern hounds",
         "signal": "The hounds bay when the Runner turns toward the back of the line.",
+        "counter": "interrupt",
+        "ally": "Rescue hounds",
+        "aid": "stun",
+        "amount": 1.7,
         "phase": 3,
         "seconds": 0.4
       }
@@ -453,6 +493,10 @@
         "site": 2,
         "task": "Find the ledger page by its chalk ridges",
         "signal": "The apprentice hears the chalk fizz and knocks on the waste jar.",
+        "counter": "interrupt",
+        "ally": "Reef apprentice",
+        "aid": "mana",
+        "amount": 10,
         "phase": 1,
         "seconds": 0.4
       }
@@ -495,6 +539,10 @@
         "site": 6,
         "task": "Lift the page with a reef mint wash",
         "signal": "The ferry crew hoist a violet vial when the Heart starts to tip.",
+        "counter": "dodge",
+        "ally": "Ferry crew",
+        "aid": "heal",
+        "amount": 9,
         "phase": 3,
         "seconds": 0.4
       }
@@ -539,6 +587,10 @@
         "site": 2,
         "task": "Decode the cargo list with Siv",
         "signal": "Siv calls out the missing beat in the Mask’s footwork.",
+        "counter": "dodge",
+        "ally": "Siv",
+        "aid": "stun",
+        "amount": 1.6,
         "phase": 1,
         "seconds": 0.4
       }
@@ -581,6 +633,10 @@
         "site": 6,
         "task": "Read the list in the archive crystal",
         "signal": "The clerk sees the curtain stir in the crystal and snaps the ledger shut.",
+        "counter": "interrupt",
+        "ally": "Court clerk",
+        "aid": "mana",
+        "amount": 11,
         "phase": 3,
         "seconds": 0.4
       }
@@ -620,6 +676,10 @@
         "site": 2,
         "task": "Light the reed lantern on Nim’s float",
         "signal": "Nim tugs the float line when white sap clouds the channel.",
+        "counter": "interrupt",
+        "ally": "Nim",
+        "aid": "stun",
+        "amount": 1.9,
         "phase": 1,
         "seconds": 0.4
       }
@@ -662,6 +722,10 @@
         "site": 0,
         "task": "Light the lantern in the moth garden",
         "signal": "The gardeners ring a chime as the moths scatter from the outer ring.",
+        "counter": "dodge",
+        "ally": "Gardeners",
+        "aid": "heal",
+        "amount": 7,
         "phase": 3,
         "seconds": 0.4
       }
@@ -706,6 +770,10 @@
         "site": 2,
         "task": "Find the pilgrims by the twin door lamps",
         "signal": "The hosts strike their lamp hooks when the Sentinel lifts the bell rope.",
+        "counter": "interrupt",
+        "ally": "Lamp hosts",
+        "aid": "heal",
+        "amount": 8,
         "phase": 1,
         "seconds": 0.4
       }
@@ -748,6 +816,10 @@
         "site": 6,
         "task": "Follow Rua’s flashes to the pilgrims",
         "signal": "Rua flashes the mirror twice before the last light fails.",
+        "counter": "dodge",
+        "ally": "Rua",
+        "aid": "stun",
+        "amount": 1.5,
         "phase": 3,
         "seconds": 0.4
       }

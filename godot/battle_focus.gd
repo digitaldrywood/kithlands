@@ -146,6 +146,12 @@ static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
 	hud._text(row, status, 14, tone)
 
 
+static func _ally_cue(hud) -> String:
+	if hud.foe.is_empty() or (not hud.info.get("ally_answered", false) and hud.foe.get("remaining", 0.) <= hud.age):
+		return ""
+	return hud.info.get("ally_cue", "")
+
+
 static func _show_credit(hud) -> bool:
 	return (
 		not hud.foe.is_empty()
@@ -196,7 +202,14 @@ static func draw(hud) -> void:
 	var aim: Dictionary = hud.info.get("focus", {})
 	_range_row(hud, Rect2(x + 64, y + 50, 195, 25), aim)
 	var alert := Rect2(x + 24, y + 84, 296, 27)
-	if _show_credit(hud):
+	var cue := _ally_cue(hud)
+	if cue:
+		var badge := Rect2(x + 24, y + 114, 296, 27)
+		var accent := Color("93edc6") if hud.info.get("ally_answered", false) else Color("ffdc87")
+		hud.overlay_areas.append(badge)
+		hud._box(badge, accent, Color("10262af5"), 4)
+		hud._text(badge, cue, 15, accent)
+	elif _show_credit(hud):
 		var quest: Dictionary = aim.quest
 		var credit := Rect2(x + 24, y + 114, 296, 27)
 		hud._box(credit, hud.BRASS, Color("181711ef"), 4)
@@ -380,7 +393,7 @@ static func notice_rect(hud, extent: Vector2, above: bool, bottom: float, inset:
 	var rect := Rect2((hud.sheet.size.x + inset - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
 	if above:
 		var cast_space := 32 if not hud.foe.is_empty() else 0
-		if _show_credit(hud):
+		if _show_credit(hud) or _ally_cue(hud):
 			cast_space += 30
 		rect.position.y = hud.target.get_rect().end.y + cast_space + 9
 		var guiding: bool = hud.info.get("fellow", {}).get("active", false) and not hud.info.combat and not hud.info.get("hide_objective")

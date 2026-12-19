@@ -921,6 +921,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			for j := range f.Progress.Size {
 				if dodged&(1<<j) != 0 && f.Progress.HP[j] > 0 {
 					f.carvingOpening(e, cast, "dodge")
+					f.answerGuardian(e, cast, "dodge")
 					break
 				}
 			}
@@ -1036,6 +1037,7 @@ func (f *fieldSession) stopCast(e *foeState) {
 			e.ExposedLast = 0
 		}
 		f.carvingOpening(e, e.Cast, "interrupt")
+		f.answerGuardian(e, e.Cast, "interrupt")
 	}
 	e.endWindup()
 }
@@ -1411,6 +1413,9 @@ func (f *fieldSession) distributeXP(n, base, level int, kill bool) (int, int) {
 func (f *fieldSession) counterHint(skills []fieldSkill) {
 	e := f.foe(f.Target)
 	if e == nil || !f.threatensParty(e) {
+		return
+	}
+	if signal := f.guardianSignal(e, e.Cast); signal != nil && signal.Counter == "dodge" && e.Marked != 0 {
 		return
 	}
 	fallback := -1
