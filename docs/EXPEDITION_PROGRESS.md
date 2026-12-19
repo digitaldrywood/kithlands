@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Mounted head and neck motion
+
+The neck extends over the apex and draws back before the front feet land. The head counter-rotates against body pitch. Both motions follow reduced motion settings. Inspected the [bay’s standing jump](proofs/expedition-field-wTBBFae4/jump.webp) with node client/e2e/expedition-mount.mjs 21810 --standing-jump --close --profile. The six frames are ordered samples, with gaps between poses. Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 20000 with -- --contacts-only and again without filters. All 54 rider contacts and 63 standing cases passed across nine mounts. Visual review of the other eight mounts remains open.
+
 ## December 19 · Ashfall road edges
 
 Folded orchard leaves collect in patches around the brass edging and pieces of clinker break up the road margins. The new geometry stays in the existing plaza mesh. Both kiln sizes keep the same paving layout and clear centers. Checked [Rook's arrival](proofs/expedition-field-wTBBFae4/ashfall.webp) in Chrome using node client/e2e/expedition-turn.mjs 21810 --hero=rook --jump --trail. Ran godot --headless --path godot --script "$PWD/scripts/field_kiln_test.gd" --quit-after 600 for both sizes and 16 approaches. Native comparison remains open.

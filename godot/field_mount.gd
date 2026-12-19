@@ -689,8 +689,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			hoof_position = leg.contact
 			hoofbeat.emit(false)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
-	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + .11 * air
-	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait
+	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + (leap.neck_pitch if leap else 0.)
+	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait + (leap.head_pitch if leap else 0.)
 	_glance = lerpf(_glance, glance, 1. - exp(-dt * 5.))
 	_poll.rotation.y = _glance + .061 * sin(_time * 1.04) * (1. - _weight)
 	_ears[0].rotation.z = .26 * pow(maxf(.0, sin(_time * 2.82)), 12.)

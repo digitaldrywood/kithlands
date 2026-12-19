@@ -350,11 +350,18 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 	var extension := 0.
 	var drive := 0.
 	var contacts := 0
+	var neck := Vector2.ZERO
+	var gaze := 0.
 	for tick in ceili(leap._duration * rate) + 2:
 		if dock:
 			dt = [.009, .021, .008, .029][tick % 4]
 		var active := leap.advance(dt)
 		mount.advance(dt, Vector3.ZERO, leap if active else null)
+		if leap.flight > .35 and leap.flight < .6:
+			neck.x = maxf(neck.x, mount._crest.rotation.x)
+		if leap.flight > .9 and leap.flight < 1.:
+			neck.y = minf(neck.y, mount._crest.rotation.x)
+		gaze = maxf(gaze, absf(leap.pitch + leap.neck_pitch + leap.head_pitch))
 		for leg in mount._legs:
 			var sole := leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
 			var offset: Vector3 = sole - home[leg]
@@ -374,6 +381,8 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 				drive = maxf(drive, -offset.z / leg.limb_scale)
 	var label := "%s %d Hz reduced %s standing drift %.4f m, peak %.2f m/s, reach %.3f, drive %.3f, slide %.4f m/s, dock %s" % [model, rate, reduced, drift, speed, extension, drive, slide, dock]
 	print(label)
+	check(neck.x - neck.y > (.08 if reduced else .22), label + " missing neck extension")
+	check(gaze < (.10 if reduced else .22), label + " excessive head pitch")
 	check(contacts > rate and drift < .002 and slide < .08 and speed < 8. and extension > .32 and drive > .3, label)
 	mount.free()
 
