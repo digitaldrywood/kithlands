@@ -408,8 +408,44 @@ def watch():
         shaft(p + up * 0.35, p + up * 1.91, 0.018, brass, 4)
 
 
+def kiln_roof():
+    for row in range(7):
+        radius = 2.464 * (1 - row / 7)
+        count = max(8, round(radius * 11))
+        pitch = tau / count
+        y = 2.234 + row * 0.33
+        for slot in range(count):
+            angle = (slot + 0.5 * (row % 2)) * pitch
+            overhang = u(0.019, 0.069)
+            color = pick(clay)
+            soot = 1.12 - 0.085 * row
+            crown = radial(angle)
+            edge = []
+            inset = []
+            for offset, rise in ((-0.49, 0), (-0.26, 0.064), (0.1, 0.028), (0.49, 0)):
+                ray = radial(angle + pitch * offset)
+                lip = overhang + 0.047 * (1 - abs(offset) * 2)
+                edge.append(ray * (radius + 0.079 + lip) + up * (y - lip + rise))
+                inset.append(ray * (radius - 0.388) + up * (y + 0.38 + rise * 0.52))
+            for j in range(3):
+                a, b = edge[j : j + 2]
+                shadow = tone(color, soot * 0.48)
+                glaze = tone(color, soot * (1.22 if j == 0 else 1))
+                face((glaze, shadow, shadow, glaze), a, inset[j], inset[j + 1], b)
+                bevel = (up + crown) * 0.052
+                face((glaze, glaze, shadow, shadow), a, b, b - bevel, a - bevel)
+    for i in range(6):
+        ray = radial(i * tau / 6)
+        for j in range(6):
+            base = ray * (2.59 - j * 0.352) + up * (2.28 + j * 0.33)
+            end = base - ray * 0.39 + up * 0.37
+            shaft(base, end, 0.085, "83442e", 7, 0.052)
+            shaft(base, base.lerp(end, 0.085), 0.093, bronze, 7)
+        gem(ray * 2.59 + up * 2.28, 0.122, 0.182, bronze, 6)
+
+
 def kiln():
-    tiles(up * 2.234, 2.464, 2.309, 7, clay)
+    kiln_roof()
     for j in range(12):
         t = (j + 0.5) * tau / 12
         d = radial(t)

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · The kiln and glasshouse roofs
+
+I compared [the kiln before](proofs/expedition-arches-BEirSJ/pe6ivZ-rook-kiln-entry.webp) and [after](proofs/expedition-arches-BEirSJ/BEirSJ-rook-kiln-entry.webp). Bands and brass rivets sit on the posts, leaving the gate clear. Seven courses of overlapping tiles and capped ridges replace the flat cone. The [glasshouse before](proofs/expedition-arches-BEirSJ/pe6ivZ-fenn-glasshouse-roof.webp) had metalwork crossing the panes. [Fitted panes](proofs/expedition-arches-BEirSJ/BEirSJ-fenn-glasshouse-roof.webp) now meet at the ribs. Only two of the 281 meshes changed.
+
+FIELD_GLASS=1 FIELD_GEOLOGY=1 node client/e2e/expedition-benchmark.mjs ran on ports 21694 and 21696. I inspected both entrances and roofs plus the two plaza views with and without the HUD in Chrome. [Frame measurements](proofs/expedition-arches-BEirSJ/browser.csv) show unchanged draw calls at the four building views and 16.6 to 16.8 ms median frames. The larger rook pack grew by 52,434 bytes and fenn by 6,394 bytes. The changes are clearest up close. Native comparisons remain open.
+
 ## December 18 · Consecutive boss hits
 
 The Belfry Queen and Vesper remember who took their previous main blast. Getting caught twice in a row reduces that hero’s healing by 65% for six seconds. Guard, interrupt or move clear to break the sequence. Aftershocks do not advance it. The existing first-hit penalties still apply. No health, damage, timing or level increases.

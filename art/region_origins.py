@@ -247,13 +247,13 @@ def homes():
     # The orchard is ringed by clay bread ovens with terracotta shingles.
     shaft(up * -0.3, up * 2.23, 2.013, "ac5a43", 12, 1.86)
     for i in range(7):
-        r = 2.48 - i * 0.29
+        r = 2.398 - i * 0.29
         shaft(
             up * (2.2 + i * 0.27),
             up * (2.55 + i * 0.27),
             r,
-            pick(["8e3020", "be4821", "d37c3c"]),
-            12,
+            pick(["42222a", "58292a", "633331"]),
+            24,
             r - 0.379,
         )
     shaft(up * 3.91, up * 4.81, 0.51, steel, 12)
@@ -261,7 +261,11 @@ def homes():
     for j in range(12):
         d = radial(j * tau / 12)
         shaft(d * 2.016, d * 1.859 + up * 2.41, 0.098, pick(oak))
-        gem(d * 2.07 + up * 1.43, 0.19, 0.53, warm)
+        if d.z < 0.9:
+            for height in (1.24, 1.95):
+                center = d * (2.016 - 0.157 * height / 2.41) + up * height
+                shaft(center - up * 0.066, center + up * 0.066, 0.123, steel, 8)
+                gem(center + d * 0.12, 0.044, 0.054, brass)
     box((0, 0.84, 2), (1.26, 1.75, 0.31), "472637")
     for j in [-1, 1]:
         box((0.62 * j, 0.88, 2), (0.112, 1.82, 0.39), brass)

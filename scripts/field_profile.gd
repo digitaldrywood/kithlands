@@ -250,8 +250,8 @@ func _tour() -> void:
 				await _sediment_study(place, landmark)
 			if conversation:
 				await _conversation_study(place)
-			if glass and place == "fenn":
-				await _glass_study(landmark)
+			if glass:
+				await _roof_study(place, landmark)
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
 					await _geology_study(place, kind, landmark, sweep, bounce)
@@ -481,10 +481,10 @@ func _nearest_instance(kind: String, landmark: Vector3) -> Transform3D:
 	return found
 
 
-func _glass_study(landmark: Vector3) -> void:
+func _roof_study(place: String, landmark: Vector3) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
-	for kind in ["Glasshouse", "Dispensary"]:
+	for kind in (["Glasshouse", "Dispensary"] if place == "fenn" else ["Kiln"]):
 		var building := _nearest_instance(kind, landmark)
 		if not building.is_finite():
 			push_error("Missing " + kind)
@@ -498,7 +498,7 @@ func _glass_study(landmark: Vector3) -> void:
 			camera.position = building * (target + view)
 			camera.look_at(building * target)
 			await get_tree().create_timer(.35).timeout
-			await _window("fenn-" + kind.to_lower() + "-" + angle, 900)
+			await _window(place + "-" + kind.to_lower() + "-" + angle, 900)
 	camera.transform = original
 
 

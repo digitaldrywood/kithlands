@@ -261,12 +261,17 @@ def reef(dispensary=False):
                 a, h = rings[j + 1]
                 p, q = d * r + up * y, e * r + up * y
                 l, m = d * a + up * h, e * a + up * h
-                face(
-                    pick(["366385", "457f91", "419888", "489da5", "60b3b8"]), p, q, m, l
-                )
-                shaft(p, m, 0.018, verdigris, 4)
-                shaft(q, l, 0.018, verdigris, 4)
-                gem((p + m) * 0.5 + radial(t + pi / 14) * 0.033, 0.048, 0.076, gold, 4)
+                glass = pick(["366385", "457f91", "419888", "489da5", "60b3b8"])
+                normal = (l - p).cross(q - p).normalized()
+                center = (p + q + l + m) * 0.25 + normal * min(0.082, r * 0.054)
+                corners = (p, l, m, q)
+                for k, corner in enumerate(corners):
+                    face(glass, corners[k - 1], corner, center)
+                    width = (center - corner).cross(normal).normalized() * 0.019
+                    foot = corner + normal * 0.009
+                    ridge = center + normal * 0.017
+                    face(verdigris, foot - width, foot + width, ridge + width, ridge - width)
+                gem(center + normal * 0.027, 0.048, 0.076, gold, 4)
     for i in range(14):
         d = radial((i + 0.5) * tau / 14)
         if d.z < 0.875:
