@@ -34,7 +34,7 @@ func follow(hud) -> void:
 func refresh(hud, y: float) -> void:
 	order = ""
 	var quest: Dictionary = hud.tracked
-	if hud.collapsed or hud.info.combat or hud.info.get("hide_objective") or not quest:
+	if hud.collapsed or hud.info.combat or hud.info.get("hide_objective") or not quest or quest.has("wave"):
 		hide()
 		return
 	if Journal.has_stations(hud.info, quest):

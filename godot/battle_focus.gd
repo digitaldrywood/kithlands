@@ -21,6 +21,8 @@ static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 		return
 	if data.get("message", "") != hud.info.get("message", ""):
 		var text: String = data.get("message", "")
+		if text == "Reinforcements approaching!" and data.get("reinforcements") and not data.get("target"):
+			text = ""
 		if pickup:
 			text = "" if text == pickup else text.trim_prefix(pickup + " • ")
 		if text.begins_with("Looted ") or text.begins_with("Picked up "):
@@ -149,6 +151,7 @@ static func _show_credit(hud) -> bool:
 		not hud.foe.is_empty()
 		and not hud.foe.cast
 		and not hud.collapsed
+		and not hud.tracked.has("wave")
 		and hud.info.get("focus", {}).has("quest")
 	)
 

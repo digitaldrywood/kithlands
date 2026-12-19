@@ -201,6 +201,68 @@ func TestEliteLivery(t *testing.T) {
 	}
 }
 
+func TestContractWaveTracker(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.contractAction(d.ID)
+			for index, stage := range d.Stages {
+				if stage.Waves < 2 {
+					continue
+				}
+				f.Contract.Index = index
+				if f.frame(false).Story.Wave != nil {
+					t.Fatal("announced wave before engagement")
+				}
+				f.warp(f.contractGoal().point)
+				f.spawnWave()
+				f.questItem("settled:"+d.ID, offerAid)
+				helped := f.frame(false).Story.Wave
+				if stage.Waves == 2 && helped != nil || stage.Waves > 2 && (helped == nil || helped.Total != stage.Waves-1) {
+					t.Fatal("tracker ignored local aid", helped)
+				}
+				delete(f.Marks, "settled:"+d.ID)
+				size := 1
+				if stage.Partner != "" {
+					size++
+				}
+				for number := 1; number <= stage.Waves; number++ {
+					for i, enemy := range f.contractEnemies() {
+						if i == size {
+							break
+						}
+						f.Target = ""
+						wave := f.frame(false).Story.Wave
+						if wave == nil || *wave != (contractWave{Number: number, Total: stage.Waves, Left: size - i}) {
+							t.Fatal("incorrect wave without target", wave)
+						}
+						enemy.HP = 0
+						f.contractKill(enemy)
+					}
+					if number == stage.Waves {
+						break
+					}
+					v := f.frame(false)
+					if v.Reinforcements == nil || v.Story.Wave == nil || *v.Story.Wave != (contractWave{Number: number + 1, Total: stage.Waves, Incoming: true}) {
+						t.Fatal("wrong incoming wave", v.Story.Wave)
+					}
+					f.ReturningGrace = 1
+					if protected := f.frame(false); protected.Story.Wave != nil || protected.Reinforcements != nil {
+						t.Fatal("wave shown during recovery")
+					}
+					f.ReturningGrace = 0
+					f.contractTick(reinforcementDelay)
+				}
+				if f.frame(false).Story.Wave != nil {
+					t.Fatal("wave remained after final kill")
+				}
+				return
+			}
+			t.Fatal("no multi-wave stage")
+		})
+	}
+}
+
 func TestVeteranWaveLevels(t *testing.T) {
 	book := fresh(t).contractBook
 	count := 0

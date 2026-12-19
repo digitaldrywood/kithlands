@@ -106,6 +106,32 @@ type contractCard struct {
 
 const reinforcementDelay = 2.5
 
+type contractWave struct {
+	Number   int  `json:"number"`
+	Total    int  `json:"total"`
+	Left     int  `json:"left"`
+	Incoming bool `json:"incoming"`
+}
+
+func (f *fieldSession) waveProgress(stage contractStage) *contractWave {
+	c := f.Contract
+	if stage.Waves <= 1 || c.Wave == 0 || c.Ready || f.departed() || f.ReturningGrace > 0 {
+		return nil
+	}
+	wave := &contractWave{Number: c.Wave, Total: stage.Waves}
+	if c.Delay > 0 {
+		wave.Number++
+		wave.Incoming = true
+		return wave
+	}
+	for _, enemy := range f.contractEnemies() {
+		if enemy.HP > 0 {
+			wave.Left++
+		}
+	}
+	return wave
+}
+
 type incomingWave struct {
 	fieldCast
 	Entries []point `json:"entries"`
@@ -946,7 +972,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 				Entries:   entries,
 			}
 		}
-		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.briefing(c.Tier, c.Route) + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Story = storyCard{Wave: f.waveProgress(stage), Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.briefing(c.Tier, c.Route) + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
 		if c.Ready {
 			v.Story.Description = "Collect your reward and return to camp."

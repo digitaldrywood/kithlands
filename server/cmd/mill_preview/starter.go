@@ -70,6 +70,8 @@ type storyNote struct {
 }
 
 type storyCard struct {
+	Wave *contractWave `json:"wave,omitempty"`
+
 	Notes         []storyNote `json:"notes,omitempty"`
 	ChoiceSite    string      `json:"choice_site,omitempty"`
 	ChoiceName    string      `json:"choice_name,omitempty"`

@@ -1203,6 +1203,23 @@ func _draw_recipe() -> void:
 		_text(row, line, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 
 
+func _wave_header(header: Rect2, wave: Dictionary) -> void:
+	var label := ("J  ·  " if not touch else "") + "Wave %d/%d" % [wave.number, wave.total]
+	var status := "Incoming" if wave.incoming else "%d left" % wave.left
+	var ink := Color("ffba7a") if wave.incoming else LIGHT
+	var row := header.grow_individual(-12, -2, -12, -9)
+	_text(row, label, 16, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(row, status, 15, ink, HORIZONTAL_ALIGNMENT_RIGHT)
+	var width := (row.size.x + 4.) / float(wave.total)
+	for i in int(wave.total):
+		var fill := Color("345060")
+		if i + 1 < wave.number:
+			fill = Color("65cfac")
+		elif i + 1 == wave.number:
+			fill = ink if wave.incoming else GOLD
+		canvas.draw_rect(Rect2(row.position.x + i * width, row.end.y, width - 4., 4), fill)
+
+
 func _guide() -> void:
 	var area := journal_button.get_rect()
 	var header := Rect2(area.position, Vector2(area.size.x, 39))
@@ -1220,7 +1237,10 @@ func _guide() -> void:
 	var size := 15
 	while size > 12 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > header.size.x - 8:
 		size -= 1
-	_text(header.grow(-4), title, size, tint)
+	if tracked.get("wave") and not collapsed and not info.get("hide_objective", false):
+		_wave_header(header, tracked.wave)
+	else:
+		_text(header.grow(-4), title, size, tint)
 	if collapsed or info.get("hide_objective", false) or (info.combat and sheet.scale.x > 1):
 		return
 	var objective: String = info.objective

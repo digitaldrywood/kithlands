@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Holding the sluice
+
+The [old tracker](proofs/expedition-wave-1AclQH/3675-wave1left1.webp) depended on the selected foe to show the wave number. Now the journal header shows [live opposition](proofs/expedition-wave-1AclQH/3676-wave1left1.webp) and the countdown stays visible [between waves](proofs/expedition-wave-1AclQH/3676-incoming.webp). The map prompt and duplicate warning in the [earlier gap](proofs/expedition-wave-1AclQH/3675-incoming.webp) no longer cover the fight. On emulated portrait touch, compare [two enemies](proofs/expedition-wave-1AclQH/3677-wave1left2.webp), [the second wave arriving](proofs/expedition-wave-1AclQH/3677-incoming.webp) and [the last bat](proofs/expedition-wave-1AclQH/3677-wave2left1.webp).
+
+Ran go test . -run '^Test(ContractWaveTracker|VeteranWaveLevels|FieldContracts)$' -count=1 in server/cmd/mill_preview and the headless field_notice_test.gd and field_journal_test.gd scripts. The tracker test covers nine homelands, ally aid, recovery and cleared targets. Used FIELD_PORT=21727 bash scripts/expedition.command build and an isolated level-six company at the first sluice wave in headless Chrome. Both 1087 × 843 and 768 × 1024 completed the fight and advanced to fitting the replacement pin. Native and physical tablet checks remain open.
+
 ## December 18 · Keep the speaker visible
 
 When a hero stands directly over the speaker, camera clearance hides the resident in the world. The portrait copied that hidden state. Compare [the empty circle](proofs/expedition-relic-46UctT/brin-1.webp) with [Carver Tarn](proofs/expedition-relic-46UctT/tarn-VmnsGD.webp). Replayed the same isolated Brin turn-in in headless Chrome at 1087 × 843 using the release web export from FIELD_PORT=21726 bash scripts/expedition.command build. Pressed F, 2 and Enter and verified the alternate claim with no browser errors.
