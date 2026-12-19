@@ -26,7 +26,7 @@
     "id": "rook",
     "opening": {"speaker":"Ember jar","request":"One of the mother tree’s three coals still warms the clay. Follow the ash prints before her roots freeze."},
     "jump": {"style": "rook", "height": 0.71, "duration": 0.68},
-    "habitat": {"model": "kiln_newt", "motion": "vent", "warning": "Leave the ring, then back away from the newt", "recovery": 0.85, "pulse": {"name": "Cooling crust", "radius": 2.05, "windup": 1.65},
+    "habitat": {"model": "kiln_newt", "motion": "vent", "warning": "The second blast hits around the newt.", "recovery": 0.85, "clear": "First ring clear. Keep away from the newt.", "pulse": {"name": "Cooling crust", "warning": "Back away from the newt to stun it.", "radius": 2.05, "windup": 1.65},
       "encounters": [
         {"step": 1, "variant": "hatchling", "name": "Cinderling", "cast": "Ash puff", "radius": 1.65, "windup": 2.05, "reach": 3.6},
         {"step": 3, "variant": "hunter", "name": "Bellows Newt", "cast": "Coal spit", "radius": 2.05, "windup": 1.8, "reach": 4.25},
@@ -120,7 +120,7 @@
     "id": "fenn",
     "opening": {"speaker":"Discarded vials","request":"A blue stain seeps from a cork marked for fever draught. Find out what’s in the vial before the dye reaches your gills."},
     "jump": {"style": "fenn", "height": 0.93, "duration": 0.79},
-    "habitat": {"model": "reef_mantis", "motion": "surge", "travel": 0.42, "warning": "Leave the ring to strand the mantis", "recovery": 1.2,
+    "habitat": {"model": "reef_mantis", "motion": "surge", "travel": 0.42, "warning": "A missed lunge stuns the mantis.", "recovery": 1.2,
       "encounters": [
         {"step": 1, "variant": "hatchling", "name": "Tideglass Nymph", "cast": "Bubble skip", "radius": 1.65, "windup": 2.05, "reach": 3.6},
         {"step": 3, "variant": "hunter", "name": "Prismclaw", "cast": "Riptide snap", "radius": 2.05, "windup": 1.8, "reach": 4.25},

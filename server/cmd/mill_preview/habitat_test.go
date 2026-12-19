@@ -32,8 +32,12 @@ func TestOriginOpening(t *testing.T) {
 						e = &f.Foes[i]
 						f.Members[0] = mark.add(point{0, 3})
 					}
+					want := s.Warning
+					if mode == "dodge" {
+						want = f.rules.Origin.Clear
+					}
 					if !slices.ContainsFunc(f.frame(false).Enemies, func(v fieldEnemy) bool {
-						return v.ID == e.ID && v.CastWarning == s.Warning && v.WindupCue == f.rules.Foes[e.Kind].Release
+						return v.ID == e.ID && v.CastWarning == want && v.WindupCue == f.rules.Foes[e.Kind].Release
 					}) {
 						t.Fatal("missing warning", e)
 					}
@@ -225,6 +229,37 @@ func TestHabitatIdentity(t *testing.T) {
 }
 
 // Exercise the same frame payload that drives the danger ring and party HUD.
+func TestHabitatWarningReentry(t *testing.T) {
+	for _, id := range []string{"rook", "fenn"} {
+		t.Run(id, func(t *testing.T) {
+			f, i := nativeTrial(t, id)
+			e := &f.Foes[i]
+			f.Target = e.ID
+			mark := f.anchor()
+			h := f.story(id).Habitat
+			outside := f.rules.Origin.Clear
+			if h.Motion == "vent" {
+				outside = h.Clear
+			}
+			for _, delta := range []float64{-.05, .05, -.05} {
+				f.Members[0] = mark.add(point{Z: e.Radius + delta})
+				v := f.frame(false)
+				want := h.Warning
+				if delta > 0 {
+					want = outside
+				}
+				if v.Enemies[i].CastWarning != want || (v.Party[0].Impact > 0) != (delta < 0) {
+					t.Fatal("warning disagreed with impact after crossing the ring", delta, v.Enemies[i].CastWarning)
+				}
+			}
+			f.stopCast(e)
+			if v := f.frame(false); v.Enemies[i].CastWarning != "" || v.Party[0].Impact > 0 {
+				t.Fatal("interrupted cast retained an opening prompt")
+			}
+		})
+	}
+}
+
 func TestHabitatWarningFrame(t *testing.T) {
 	for _, id := range []string{"fenn", "rook"} {
 		f, i := nativeTrial(t, id)
@@ -247,6 +282,23 @@ func TestHabitatWarningFrame(t *testing.T) {
 			t.Logf("%s %s %s/%s %s %.2fs of %.2fs radius %.2f center (%.2f,%.2f) impact %.2f", id, v.Name, v.Model, v.Variant, v.Cast, v.Remaining, v.Duration, v.Radius, v.AOEX, v.AOEZ, wire.Party[0].Impact)
 			if v.fieldCast != e.fieldCast || v.Radius != e.Radius || center != (point{v.AOEX, v.AOEZ}) || wire.Party[0].Impact != impact {
 				t.Fatal("warning differs from impact", v)
+			}
+			h := f.story(id).Habitat
+			want := ""
+			if v.Cast != "" {
+				want = h.Warning
+				if h.Motion == "vent" && v.Cast == h.Pulse.Name {
+					want = h.Pulse.Warning
+				}
+				if impact == 0 {
+					want = f.rules.Origin.Clear
+					if h.Motion == "vent" && v.Cast != h.Pulse.Name {
+						want = h.Clear
+					}
+				}
+			}
+			if v.CastWarning != want {
+				t.Fatalf("cast %q warning %q, want %q", v.Cast, v.CastWarning, want)
 			}
 			if v.Cast != "" && (v.Status != "Casting" || wire.Message != f.story(id).Habitat.Warning) {
 				t.Fatal("missing warning", wire.Message, v)

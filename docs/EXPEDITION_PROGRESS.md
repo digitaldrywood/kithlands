@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Reading a dodge before impact
+
+The warning now changes as the solo hero crosses the damage boundary. [Ashfall Orchard](proofs/expedition-evade-Ny9EXsbF/rook126.webp) calls out the second blast around the newt. [Glasshouse Hollow](proofs/expedition-evade-Ny9EXsbF/fenn126.webp) explains that a miss stuns the mantis. [Kingfisher Weir](proofs/expedition-evade-Ny9EXsbF/alden125.webp) shows when to hit back. Compared three private headless Chrome runs on build 21827 using Tab, End, Enter and S. No damage or enemy levels changed.
+
+Ran make validate-data, make balance-sim and go test ./cmd/mill_preview -count=1 -run '^Test(OriginOpening|Habitat|GuideCombatHandoff|CampGuide|ImpactWarnings|GuardianTrialWarning)' from server for the Go checks. Reentry checks five centimetres on each side, followed by an interrupt. KITHLANDS_FOUNDER_PRESSURE=1 go test ./cmd/mill_preview -count=1 -v -run '^Test(FounderPressure|ThirdLevelPressure)$' compared all 38 starting builds. All won a single opening fight. With two identical opponents, ordinary attacks won 22 and basic skill use won 31. At level three the ravens patrol fell to ordinary attacks for six builds and to basic skills for all 38. The ruin patrol fell in all 76 trials. The duplicated packs are stress tests. These automated runs do not establish human reaction times.
+
 ## December 19 · Finding a guide from camp
 
 Press R and select Homelands. A recruited hero’s [new quest](proofs/expedition-camp-6IKTwGHL/offer.webp) shows the decision and guide. Travel & track brings the party to the homeland entrance and pins the guide without accepting the quest or walking. After leaving an escort, the [resume card](proofs/expedition-camp-6IKTwGHL/resume.webp) shows the next task and points back to the guide. Tracked visits skip the merchant introduction that intercepted the first interaction.

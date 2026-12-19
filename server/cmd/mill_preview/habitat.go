@@ -5,10 +5,10 @@ import "fmt"
 // Story encounter overlays preserve the base kind, XP, drops and save key.
 // Repeat contracts borrow these same patrol slots but own their boss phases.
 type storyHabitat struct {
-	Model, Motion, Warning string
-	Recovery, Travel       float64
-	Pulse                  struct {
-		Name           string
+	Model, Motion, Warning, Clear string
+	Recovery, Travel              float64
+	Pulse                         struct {
+		Name, Warning  string
 		Radius, Windup float64
 	}
 	Encounters []nativeEncounter
@@ -39,7 +39,7 @@ func (f *fieldSession) installHabitat(d storyDef) error {
 			return fmt.Errorf("missing surge duration: %s", d.ID)
 		}
 	case "vent":
-		if h.Pulse.Name == "" || h.Pulse.Windup <= 0 || h.Pulse.Radius <= 0 {
+		if h.Clear == "" || h.Pulse.Warning == "" || h.Pulse.Name == "" || h.Pulse.Windup <= 0 || h.Pulse.Radius <= 0 {
 			return fmt.Errorf("missing thermal pulse: %s", d.ID)
 		}
 	default:
@@ -107,6 +107,31 @@ func (f *fieldSession) approachMark(e *foeState, travel, dt float64) {
 		destination := mark.toward(e.point, .85)
 		e.point = e.toward(destination, e.dist(destination)*min(1., step/remaining))
 	}
+}
+
+func (f *fieldSession) openingWarning(i int, e *foeState) string {
+	if e.Returning || f.Contract.owns(e.ID) {
+		return ""
+	}
+	clear := f.rules.Origin.Clear
+	warning := ""
+	if n := f.natives[e.ID]; n != nil {
+		h := n.habitat
+		if e.Cast == n.Cast {
+			warning = h.Warning
+			if h.Motion == "vent" {
+				clear = h.Clear
+			}
+		} else if h.Motion == "vent" && e.Cast == h.Pulse.Name {
+			warning = h.Pulse.Warning
+		}
+	} else if s := f.currentPatrol(i).opener; s != nil && e.Cast == s.Name {
+		warning = s.Warning
+	}
+	if warning != "" && f.Progress.Size == 1 && f.Progress.HP[0] > 0 && !f.insideImpact(0, point{e.AOEX, e.AOEZ}, e.Radius) {
+		return clear
+	}
+	return warning
 }
 
 func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string, caught int) {

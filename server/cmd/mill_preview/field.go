@@ -97,6 +97,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initAlmanac(dir); err != nil {
 		return nil, err
 	}
+	if f.rules.Origin.Clear == "" {
+		return nil, errors.New("missing origin dodge feedback")
+	}
 	for kind, spec := range f.rules.Foes {
 		if spec.Projectile == "" && spec.Reach != 0 || spec.Projectile != "" && (spec.Reach <= foeMeleeReach || spec.Reach >= pursuitRange) {
 			return nil, fmt.Errorf("invalid basic attack range for %q", kind)
@@ -915,9 +918,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if liveBlast(&e) && !e.Aftershock {
 			spec := f.combatSpec(e.fieldEnemy)
 			e.WindupCue = spec.Release
-			if s := f.currentPatrol(i).opener; s != nil && e.Cast == s.Name {
-				e.CastWarning = s.Warning
-			}
+			e.CastWarning = f.openingWarning(i, &e)
 			if trap := f.world.Patrols[i].Trap; trap != nil {
 				switch e.Cast {
 				case trap.Opener.Name:

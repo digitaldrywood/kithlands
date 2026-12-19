@@ -167,7 +167,7 @@ type fieldRules struct {
 	Origin          struct {
 		Health, Damage float64
 		GuardianHP     int
-		Warning        string
+		Warning, Clear string
 	}
 	Traits map[string]struct {
 		Aid               aidRule
