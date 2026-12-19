@@ -26,7 +26,8 @@ assert([0, 1, 2, 3].includes(localStop));
 const firstOffer = process.argv.includes("--first-offer");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
-const visit = process.argv.includes("--visit");
+const hints = process.argv.includes("--hints");
+const visit = hints || process.argv.includes("--visit");
 const approach = process.argv.includes("--approach");
 const family = visit ? "resident" : approach ? "approach" : "pledge";
 const keyboard = process.argv.includes("--keyboard");
@@ -49,6 +50,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
+    KITHLANDS_COUNCIL_HINTS: hints ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
   },
@@ -127,6 +129,39 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (hints) {
+    const { council } = JSON.parse(
+      readFileSync(join(root, "shared/field_origins.json"), "utf8"),
+    ).stories.find((d) => d.id === hero);
+    await shot("instructor");
+    let card = await open();
+    assert.equal(card.replies.length, 3);
+    for (const attempt of [1, 2]) {
+      const index = (council.correct + 3 - attempt) % 3;
+      const slot = card.replies.findIndex((r) => r.id === hero + "-" + index);
+      assert(slot >= 0);
+      const updated = frame(
+        (f) => f.council?.response === council.hints[index],
+      );
+      await press(String(slot + 1));
+      card = (await updated).council;
+      assert.equal(card.replies.length, 3 - attempt);
+      await shot("hint-" + attempt);
+      await press("Escape");
+      await frame((f) => !f.council);
+      card = await open();
+      assert.equal(card.response, council.hints[index]);
+    }
+    const taught = frame((f) => f.council?.solved);
+    await press("1");
+    const result = (await taught).council;
+    assert(result.reward && result.replies.length === 2);
+    assert.equal(result.clue, council.response);
+    await shot("training");
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, result.reward);
+    return;
+  }
   if (ledger) {
     const { reprise } = JSON.parse(
       readFileSync(join(root, "shared/field_vault.json"), "utf8"),

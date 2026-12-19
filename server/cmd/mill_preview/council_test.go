@@ -25,9 +25,24 @@ func TestResidents(t *testing.T) {
 			if c.Reward == "" || len(c.Replies) != 3 || c.Solved {
 				t.Fatal("incomplete council", c)
 			}
-			wrong := fieldCommand{Action: "reply:" + c.Replies[(d.Council.Correct+1)%3].ID}
-			if pulse(f, wrong).Council.Solved || len(f.Equipment) != 0 || len(f.Recent) != 0 {
-				t.Fatal("wrong response gave reward")
+			if len(d.Council.Hints) != 3 || d.Council.Hints[d.Council.Correct] != "" {
+				t.Fatal("expected hints for the two incorrect answers")
+			}
+			previous := ""
+			for attempt := 1; attempt <= 2; attempt++ {
+				i := (d.Council.Correct + 3 - attempt) % 3
+				wrong := fieldCommand{Action: "reply:" + c.Replies[i].ID}
+				feedback := pulse(f, wrong).Council
+				if feedback.Solved || len(f.Equipment) != 0 || len(f.Recent) != 0 {
+					t.Fatal("wrong response gave reward")
+				}
+				if feedback.Response == "" || feedback.Response == previous || feedback.Response != d.Council.Hints[i] || len(feedback.Replies) != 3-attempt {
+					t.Fatalf("wrong hint for %s: %+v", wrong.Action, feedback)
+				}
+				previous = feedback.Response
+				if pulse(f, wrong).Council.Response != previous {
+					t.Fatal("replayed answer changed the hint")
+				}
 			}
 			earned := pulse(f, cmd).Council
 			if !earned.Solved || earned.Reward == "" || len(f.Equipment) != 1 || f.Equipment[0].Role != f.hero(d.ID).Role {

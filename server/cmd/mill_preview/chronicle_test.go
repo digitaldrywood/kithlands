@@ -581,6 +581,11 @@ func TestCouncilFixture(t *testing.T) {
 		f = mountedVisitor(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_HOMECOMING") == "1" {
 		pendingHomecoming(t, f, d)
+	} else if os.Getenv("KITHLANDS_COUNCIL_HINTS") == "1" {
+		if !f.storyAction("story:" + id) {
+			t.Fatal("invalid origin", id)
+		}
+		f.warp(f.place(d.stepID(-2)).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_VISIT") == "1" {
 		f = contractParty(t, id)
 		f.questItem("council:"+id, 1)

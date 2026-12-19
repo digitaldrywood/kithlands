@@ -8,7 +8,7 @@ import (
 type councilDef struct {
 	Question, Response, Item string
 	Reunion                  [2]string
-	Answers                  []string
+	Answers, Hints           []string
 	Correct                  int
 }
 type answer struct {
@@ -162,10 +162,14 @@ func (f *fieldSession) conversation() *councilCard {
 		return c
 	}
 	c.Reward = f.heroPrize(d.ID, cfg.Item).Name
+	latest := 0
 	for i, label := range cfg.Answers {
 		id := d.ID + "-" + strconv.Itoa(i)
-		if f.Marks["tried:"+id] != 0 {
-			c.Response = "Think about our custom and try again."
+		if attempt := f.Marks["tried:"+id]; attempt > 0 {
+			if attempt > latest && i < len(cfg.Hints) {
+				latest = attempt
+				c.Response = cfg.Hints[i]
+			}
 			continue
 		}
 		c.Replies = append(c.Replies, answer{ID: id, Label: label})
@@ -281,7 +285,7 @@ func (f *fieldSession) reply(action string) {
 			continue
 		}
 		if a.ID != c.HeroID+"-"+strconv.Itoa(cfg.Correct) {
-			f.questItem("tried:"+a.ID, 1)
+			f.questItem("tried:"+a.ID, len(cfg.Answers)-len(c.Replies)+1)
 			return
 		}
 		f.questItem("council:"+c.HeroID, 1)

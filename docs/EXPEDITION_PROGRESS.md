@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · A lesson from the ferryman
+
+Each of the nine instructors responds to both mistaken answers. The last attempt determines the clue when the player reopens the conversation. Older saves with two equally ranked mistakes keep their eliminated options and show the first matching hint.
+
+Ran go test ./cmd/mill_preview -run '^Test(Residents|ResidentReunion|HomelandTraining)$' from server, make validate-data, make balance-sim, the combat_read_time client test, Prettier and npm run build. A visiting-party fixture timed out before the conversation opened. The starter fixture in node client/e2e/expedition-council.mjs 21803 alden --hints --keyboard passed in headless Chrome. At [the instructor](proofs/expedition-instructor-ExnYChAd/instructor.webp), Ivo explains [the bell](proofs/expedition-instructor-ExnYChAd/hint-1.webp) and [the sack](proofs/expedition-instructor-ExnYChAd/hint-2.webp). Closing and reopening kept each answer. Choosing the rope gave [one reward and two techniques](proofs/expedition-instructor-ExnYChAd/training.webp). The fixture places Alden directly on the instructor, so it does not test approach spacing.
+
 ## December 19 · Light on the doorstep
 
 The existing entrance lamps now have a ground pattern baked into the contact map. Compare the kiln [before](proofs/expedition-threshold-TYU6vZ4w/78-rook-kiln-threshold.webp) and [after](proofs/expedition-threshold-TYU6vZ4w/79-rook-kiln-threshold.webp). The cooler reflections are subtler at the glasshouse [before](proofs/expedition-threshold-TYU6vZ4w/78-fenn-glasshouse-threshold.webp) and [after](proofs/expedition-threshold-TYU6vZ4w/79-fenn-glasshouse-threshold.webp) and the dispensary [before](proofs/expedition-threshold-TYU6vZ4w/78-fenn-dispensary-threshold.webp) and [after](proofs/expedition-threshold-TYU6vZ4w/79-fenn-dispensary-threshold.webp).
