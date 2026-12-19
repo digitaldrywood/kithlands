@@ -1,5 +1,7 @@
 package main
 
+import "math"
+
 // Keep visual danger prompts consistent with damage even at wall edges.
 func (f *fieldSession) insideImpact(i int, center point, radius float64) bool {
 	return f.Progress.HP[i] > 0 && f.Members[i].dist(center) <= radius && f.mesh.clear(center, f.Members[i])
@@ -11,11 +13,20 @@ type impactDamage struct {
 	firstAt float64
 }
 
-func (f *fieldSession) simultaneousDamage(j int, at float64, interrupted *foeState) impactDamage {
+func (f *fieldSession) simultaneousDamage(j int, at float64) impactDamage {
+	return f.impactWindow(j, at-impactTolerance, at+impactTolerance, nil)
+}
+
+func (f *fieldSession) survivesWarnings(j int, interrupted *foeState) bool {
+	hits := f.impactWindow(j, 0, math.Inf(1), interrupted)
+	return f.predictedDamage(j, hits.firstAt, hits) < f.Progress.HP[j]
+}
+
+func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeState) impactDamage {
 	var hits impactDamage
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		if e == interrupted || !liveBlast(e) || e.Returning || e.Remaining < at-impactTolerance || e.Remaining > at+impactTolerance {
+		if e == interrupted || !liveBlast(e) || e.Returning || e.Remaining < start || e.Remaining > end {
 			continue
 		}
 		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
@@ -23,8 +34,8 @@ func (f *fieldSession) simultaneousDamage(j int, at float64, interrupted *foeSta
 		}
 		guarded := f.guarded(j) && f.shieldCoversImpact(e)
 		damage := f.incomingDamage(e, j, f.announcedPower(e), true, guarded)
-		if hits.total == 0 {
-			hits.first = damage
+		if hits.total == 0 || e.Remaining < hits.firstAt-impactTolerance {
+			hits.first, hits.firstAt = damage, e.Remaining
 		}
 		hits.total += damage
 	}
@@ -43,7 +54,7 @@ func (f *fieldSession) predictedDamage(j int, at float64, hits impactDamage) int
 }
 
 func (f *fieldSession) lethalImpact(j int, at float64) bool {
-	hits := f.simultaneousDamage(j, at, nil)
+	hits := f.simultaneousDamage(j, at)
 	return f.predictedDamage(j, at, hits) >= f.Progress.HP[j]
 }
 

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Saving an interrupt for staggered hits
+
+An automatic tank weighs the whole set of announced hits at each ally’s current position, then compares the result without each reachable cast. Only the earliest remaining hit can spend Intercede. The player’s chosen enemy stays selected. Movement, future healing and unannounced attacks can still change the outcome.
+
+TestInterruptStaggeredRescue reproduced four wrong choices before the change. All seven cases now pass, including a manual cast, a ward that expires before impact, reversed enemy order and a caster beyond reach. Ran make balance-sim and go test -run 'Test(Interrupt|ProfileInterrupt|Impact|TacticsStaggered|ShieldThrough|TacticsRescue|Guardian|FieldBelfry)' -v . in server/cmd/mill_preview. All 37 top-level tests passed. The level-six Belfry still produced 27 wins and no knockdowns for both play styles. This checks the decision logic and leaves encounter difficulty open.
+
 ## December 18 · Sea fans and cooled seams
 
 Compared seven matched views in headless Chrome with FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs on isolated ports 21670 and 21672. The [reef before](proofs/expedition-fans-jlwCOL/WFKmvS-fenn-atoll.webp) and [after](proofs/expedition-fans-jlwCOL/jlwCOL-fenn-atoll.webp) show connected branches. [Basalt before](proofs/expedition-fans-jlwCOL/WFKmvS-rook-basalt.webp) and [after](proofs/expedition-fans-jlwCOL/jlwCOL-rook-basalt.webp) show split cooling seams and light on the inner faces. Changes are subtle at arrival with the HUD on and off. Reviewed the [reef sweep](proofs/expedition-fans-jlwCOL/fenn-3525.jpg) and [lava sweep](proofs/expedition-fans-jlwCOL/rook-3525.jpg). Close camera fades leave conspicuous dots in the [caldera](proofs/expedition-fans-jlwCOL/jlwCOL-rook-caldera.webp). Native Metal comparison remains open.

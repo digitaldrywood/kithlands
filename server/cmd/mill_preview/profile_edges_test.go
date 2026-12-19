@@ -289,6 +289,63 @@ func TestInterruptIntercedeExpiry(t *testing.T) {
 	}
 }
 
+func TestInterruptStaggeredRescue(t *testing.T) {
+	for _, mode := range []string{"fatal pair", "survives", "ward", "ward expired", "manual", "reversed", "outside reach"} {
+		t.Run(mode, func(t *testing.T) {
+			f, bait := startProfileFight(t, mixedParty(t))
+			f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+			f.warp(point{})
+			f.Members[healer], f.Members[striker] = point{X: 4}, point{X: 7}
+			early, late := &f.Foes[1], &f.Foes[2]
+			if mode == "reversed" {
+				early, late = late, early
+			}
+			bait.point = point{X: 1}
+			f.Target = bait.ID
+			f.markCast(bait, "bait", .25, 1, f.Members[tank])
+			damage := 0
+			for i, e := range []*foeState{early, late} {
+				e.point, e.Chasing, e.HP = point{X: float64(i + 2)}, true, 100
+				f.markCast(e, "pair", .6+float64(i)*.5, 1, f.Members[healer])
+				damage += f.incomingDamage(e, healer, f.announcedPower(e), true, false)
+			}
+			if damage > f.Progress.HP[healer] {
+				t.Fatal("pair exceeds full health", damage)
+			}
+			f.Progress.HP[healer] = damage
+			want := early
+			switch mode {
+			case "survives":
+				f.Progress.HP[healer]++
+				want = bait
+			case "ward":
+				f.Cooldowns["intercede:"+f.Lineup[healer]] = 2
+				want = bait
+			case "ward expired":
+				f.Cooldowns["intercede:"+f.Lineup[healer]] = .4
+			case "manual":
+				want = bait
+			case "outside reach":
+				early.X = 14
+				late.X = 2
+				want = late
+			}
+			if mode == "manual" {
+				f.cast("interrupt")
+			} else {
+				p := f.profilePair(tank).Normal
+				p.Moves = []string{"interrupt"}
+				setProfile(t, f, tank, "normal", p)
+				f.handoff(healer)
+				f.assist(.05, bait)
+			}
+			if want.Stun <= 0 || f.Target != bait.ID {
+				t.Fatalf("wanted %s, focus %s, stunned bait/early/late %v/%v/%v", want.ID, f.Target, bait.Stun, early.Stun, late.Stun)
+			}
+		})
+	}
+}
+
 func TestInterruptSimultaneousRescue(t *testing.T) {
 	for _, mode := range []string{"larger hit", "two allies", "out of reach", "manual"} {
 		t.Run(mode, func(t *testing.T) {
