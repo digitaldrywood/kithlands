@@ -510,7 +510,10 @@ func _drag_view(at: Vector2) -> void:
 		if delta.length_squared() < _drag_threshold_squared():
 			return
 		looking = true
-		travel_bearing = atlas.bearing if view_button == MOUSE_BUTTON_LEFT or orbit_finger >= 0 else INF
+		if view_button != MOUSE_BUTTON_LEFT and orbit_finger < 0:
+			travel_bearing = INF
+		elif not is_finite(travel_bearing):
+			travel_bearing = atlas.bearing
 	view_start = at
 	_turn_view(-delta.x * .006, delta.y * .004)
 	get_viewport().set_input_as_handled()

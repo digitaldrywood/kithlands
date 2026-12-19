@@ -384,6 +384,13 @@ func _controls() -> bool:
 		await pause(.22)
 		if not game.looking or is_finite(game.travel_bearing) != (button == MOUSE_BUTTON_LEFT):
 			return false
+		if button == MOUSE_BUTTON_LEFT:
+			await _pointer(button, false, at + delta)
+			await _pointer(button, true, at)
+			Input.parse_input_event(move)
+			await pause(.12)
+			if not game.looking or forward.dot(game.link.axis) < .99:
+				return false
 		var alignment: float = forward.dot(game.link.axis)
 		await _hold(KEY_W, false)
 		if button == MOUSE_BUTTON_LEFT and alignment < .99:
