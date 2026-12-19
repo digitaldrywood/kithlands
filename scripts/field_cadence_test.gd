@@ -13,12 +13,14 @@ func _initialize() -> void:
 					_run(hz, speed, proportional, gaps)
 		for proportional in [false, true]:
 			for gaps in [[3], [2, 4], [4, 2], [3, 4, 2, 3, 2, 4]]:
-				_bends(hz, proportional, gaps)
+				_bends(hz, proportional, gaps, 45, 3)
+				_bends(hz, proportional, gaps, 90, 3)
+				_bends(hz, proportional, gaps, 90, 1)
 	print("Timing failures ", failures)
 	quit(int(failures > 0))
 
 
-func _bends(hz: int, proportional: bool, gaps: Array) -> void:
+func _bends(hz: int, proportional: bool, gaps: Array, degrees: int, steps: int) -> void:
 	var stride := Stride.new()
 	var at := Vector3.ZERO
 	var goal := at
@@ -36,7 +38,7 @@ func _bends(hz: int, proportional: bool, gaps: Array) -> void:
 			stride.sample()
 			if tick < 8 * hz:
 				speed = 4.6 * (.22 if packet % 24 < 12 else 1.)
-				var heading := PI * .25 if packet % 6 < 3 else 0.
+				var heading := deg_to_rad(degrees) if packet % (2 * steps) < steps else 0.
 				goal += Vector3(sin(heading), 0., cos(heading)) * speed * (interval if proportional else 3) / 30.
 			interval = gaps[packet % gaps.size()]
 			next += interval * hz / 30
@@ -52,7 +54,7 @@ func _bends(hz: int, proportional: bool, gaps: Array) -> void:
 			lag = maxf(lag, goal.distance_to(at))
 		if tick >= 8 * hz + ceili(.21 * hz) and at != goal:
 			invalid = true
-	var label := "%d %s %s stalls %d peak %.3f lag %.3f" % [hz, "server" if proportional else "arrival", str(gaps), stalled, peak, lag]
+	var label := "%d %d %d %s %s stalls %d peak %.3f lag %.3f" % [hz, degrees, steps, "server" if proportional else "arrival", str(gaps), stalled, peak, lag]
 	print("BENDS ", label)
 	if invalid or stalled or peak > 6.5 or lag > 1.:
 		push_error(label)

@@ -820,7 +820,9 @@ func _process(dt: float) -> void:
 		bones.rider_balance = mount.rider_balance
 		bones.saddle_lift = mount.rider_lift
 		var seat_rotation: Quaternion = mount.seat.basis.orthonormalized().get_rotation_quaternion()
-		bones.saddle_pitch = seat_rotation.get_euler().x
+		var seat_angles := seat_rotation.get_euler()
+		bones.saddle_pitch = seat_angles.x
+		bones.saddle_roll = seat_angles.z
 		var level := seat_rotation.inverse() * Quaternion(up, Vector3.UP) * seat_rotation
 		bones.rider_level = Quaternion(Vector3.UP, ((level * Vector3.UP) / _rest_scale).normalized())
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)

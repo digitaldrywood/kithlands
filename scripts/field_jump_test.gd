@@ -783,11 +783,26 @@ func _balance(actor: ACTOR, model: String, rate: int) -> void:
 		for tick in rate / 2:
 			saddle.rotation.y += direction * 2. * dt
 			saddle.advance(dt, Vector3.BACK * 6.67 * dt)
-		check(direction * saddle.rider_balance.z < -.04, label + " failed to lean into turn")
+		var bank: float = saddle.seat.basis.orthonormalized().get_euler().z
+		var lean: float = bank + saddle.rider_balance.z
+		check(direction * bank < -.09 and absf(bank) < .14, label + " failed to bank into turn")
+		check(direction * lean < -.06 and absf(lean) < absf(bank), label + " rider failed to balance")
+		print("%s turn %d seat %.4f rider %.4f" % [label, direction, bank, lean])
+	for velocity in [Vector3.BACK * 1.4674, Vector3.FORWARD * 3.4, Vector3.RIGHT * 3., Vector3.ZERO]:
+		for tick in rate:
+			saddle.rotation.y += 2. * dt
+			saddle.advance(dt, velocity * dt)
+		var roll: float = saddle.seat.basis.orthonormalized().get_euler().z
+		if velocity.z > 0:
+			check(roll < -.02 and roll > -.05, label + " exaggerated walk lean")
+		elif velocity.z < 0:
+			check(roll > .045, label + " reverse lean")
+		else:
+			check(absf(roll) < .001, label + " banked while pivoting or strafing")
 	saddle.rotation.y = 0.
 	for tick in rate:
 		saddle.advance(dt, Vector3.ZERO)
-	check(saddle.rider_balance.length() < .002, label + " did not settle")
+	check(saddle.rider_balance.length() < .002 and absf(saddle._bank) < .001, label + " did not settle")
 
 
 func _mounted_walk(model: String, rate: int, speed: float) -> void:

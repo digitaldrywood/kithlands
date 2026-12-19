@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Riding and running through bends
+
+Mounts lean into a bend according to turn rate and forward speed. The rider absorbs part of the roll instead of adding a second lean. Reversing changes the bank direction. Strafing, stationary pivots, stops and jumps relax the bank. Fenn’s tail follows the combined roll. Testing the rider correction alone initially broke all six fluke checks. All passed after including saddle roll.
+
+Godot headless scripts/field_jump_test.gd passed. [Saddle and combined rider roll](proofs/expedition-banking-uRw7lXaS/bank.csv) compare nine mounts in both directions at 30, 60 and 120 Hz. At 6.67 m/s and 2 rad/s, the bay banked about 6.1° and the rider about 4.8°. [Hoof drift](proofs/expedition-banking-uRw7lXaS/contact.csv) peaked at 0.0012 m/s across 81 speed and rate combinations. Ran node client/e2e/expedition-mount.mjs on builds 21818 and 21820 with --walk --walk-turns --turn. [Canter](proofs/expedition-banking-uRw7lXaS/turn.webp) and [walk](proofs/expedition-banking-uRw7lXaS/walk-turn.webp) show the former build above the current one. Chrome frame timing and positions vary. The camera still shows stippled edges on intervening buildings.
+
+Tight corners retain recent movement timing while reversals still reset it. Compared scripts/field_cadence_test.gd on the stride code from 9c51b412 and this build. [34 of 72 bends](proofs/expedition-banking-uRw7lXaS/corners.csv) had stalls before and none after. All 192 timing cases and scripts/field_stride_test.gd passed. Ran node client/e2e/expedition-turn.mjs 21820 --hero=fenn --guide --escort --bend. [Fenn and the guide](proofs/expedition-banking-uRw7lXaS/fenn.webp) changed direction and held position. Native rendered motion review remains open.
+
 ## December 19 · From recruitment to a companion quest
 
 A newly active companion’s [camp card](proofs/expedition-bond-zkCpI3WI/joined.webp) shows their next quest level and contact. The level 2 party can [read Brin’s level 4 offer](proofs/expedition-bond-zkCpI3WI/bond.webp) without accepting it. Miner Linn is 60 m northeast. The journal identifies the Copper Thief and points to Warden Elin for easier work. After pinning and [reloading](proofs/expedition-bond-zkCpI3WI/camp-2.webp), the party is still at camp with the offer waiting. Combat, a solo story, a reserve hero or no remaining bond hides the link.

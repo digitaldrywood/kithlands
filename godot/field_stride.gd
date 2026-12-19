@@ -69,11 +69,11 @@ func advance(at: Vector3, target: Vector3, dt: float) -> Vector3:
 func _span(at: Vector3, target: Vector3) -> float:
 	var step := Vector2(target.x - _end.x, target.z - _end.z)
 	var distance := step.length()
-	var previous := _previous
+	var alignment := step.normalized().dot(_previous.normalized())
 	_previous = step
 	if (
 		_first or _interval < MIN_INTERVAL or _interval > MAX_INTERVAL or distance < .001
-		or step.dot(previous) < .5 * distance * previous.length()
+		or alignment < -.5
 	):
 		_history.clear()
 		return _period
@@ -106,4 +106,5 @@ func _span(at: Vector3, target: Vector3) -> float:
 	var reserve := minf(.065, (high - low) * .9)
 	var ideal := total.y / count + reserve
 	var adjustment := clampf((moving_time - ideal) * 2., -.2, .24)
-	return clampf(moving_time / (1. + adjustment), MIN_INTERVAL, minf(MAX_INTERVAL, _period + .105))
+	var floor_time := clampf(high, MIN_INTERVAL, _period + .065) if alignment < .5 else MIN_INTERVAL
+	return clampf(moving_time / (1. + adjustment), floor_time, minf(MAX_INTERVAL, _period + .105))

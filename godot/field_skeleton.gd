@@ -35,6 +35,7 @@ var riding := false
 var rider_balance := Vector3.ZERO
 var saddle_lift := 0.
 var saddle_pitch := 0.
+var saddle_roll := 0.
 var _rider_aspect := 1.
 var rider_level := Quaternion.IDENTITY
 var wide_saddle := false

@@ -150,6 +150,7 @@ var _step_time := 0.
 var _curvature := 0.
 var _bearing := 0.
 var _bend := 0.
+var _bank := 0.
 var _pivot := -1.
 var _pair := false
 var _lead := 0.
@@ -673,12 +674,16 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var shift := sin(_pivot * PI) if _pivot >= 0. else 0.
 	_barrel.position = _back + _air_offset + Vector3.UP * (breath + rise + lift - .053 * brace + .014 * shift)
 	_barrel.rotation.x = .066 * sin(beat - 1.) * bounce + .055 * brace * _direction.z + (leap.pitch if leap else 0.)
+	var lateral_accel := clampf(turn, -3., 3.) * travel.z / maxf(dt, .001)
+	var target_bank := -.115 * atan(lateral_accel / 9.81) if distance < .95 and not leap else 0.
+	_bank = lerpf(_bank, target_bank, 1. - exp(-dt * (14. if leap else 9.)))
+	_barrel.rotation.z = _bank
 	seat = _barrel.transform * _saddle.transform
 	_pace = lerpf(_pace, smoothstep(1.5, 6.2, speed), 1. - exp(-dt * 6.))
 	var flex: float = .36 * _gait.rise * sin(beat + _gait.phase - .48) * bounce
 	var turn_lean := _bend * gait
 	_rider_lean = move_toward(_rider_lean, .124 * _pace * _direction.z, (.7 if leap else 1.4) * dt)
-	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, -.32 * turn_lean, .65 * turn_lean)
+	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, -.32 * turn_lean, -.22 * _bank)
 	var audible := not leap and speed > .2 and distance <= .95
 	var individual := _walk > 0. or _gait_change > 0.
 	for i in _legs.size():

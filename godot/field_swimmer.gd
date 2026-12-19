@@ -30,7 +30,7 @@ func settle(
 	if bones.riding:
 		var side := Quaternion.from_euler(Vector3(-.16, .21, -1.21 + .04 * sin(cycle)))
 		var lift: float = bones.leap.tuck * .24 - bones.leap.compression if bones.leap else 0.
-		var response := Vector2(lift - bones.rider_balance.x * .3, -bones.rider_balance.z * 1.2)
+		var response := Vector2(lift - bones.rider_balance.x * .3, -(bones.saddle_roll + bones.rider_balance.z) * 1.2)
 		_trail = _trail.lerp(response, 1. - exp(-dt * 7.))
 		var fin := Quaternion.from_euler(
 			Vector3(.12 * sin(cycle - .72) + _trail.x, -.11 + _trail.y, .14 * cos(cycle))
