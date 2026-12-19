@@ -376,6 +376,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Inspect a founder’s first heirloom before recruiting](EXPEDITION_PROGRESS.md#december-18--first-heirloom-at-camp)
 - [x] [Guide two heroes to their missing party role after companion review](EXPEDITION_PROGRESS.md#december-18--last-party-slot)
 - [x] [Track remaining enemies through casts and reinforcements without a selected target](EXPEDITION_PROGRESS.md#december-18--holding-the-sluice)
+- [x] [Disturb silt and scatter cinders at foot and hoof contact](EXPEDITION_PROGRESS.md#december-19--footsteps-in-silt-and-ash)
 - [x] [Let mounted riders support their weight in the stirrups](EXPEDITION_PROGRESS.md#december-18--riding-through-the-stride)
 - [x] [Keep the healing preview clear of the leader](EXPEDITION_PROGRESS.md#december-18--reading-a-skill-during-combat)
 - [x] [Show dodge behavior in Party Orders](EXPEDITION_PROGRESS.md#december-18--when-companions-dodge)

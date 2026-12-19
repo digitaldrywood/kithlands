@@ -384,6 +384,27 @@ for (const [hero, skill] of subjects) {
       await page.waitForTimeout(850);
       await shot("land");
       assert.deepEqual(await position(), start);
+      if (process.argv.includes("--trail")) {
+        await page.keyboard.press("h");
+        await page.waitForTimeout(1300);
+        await shot("clean");
+        const launched = performance.now();
+        await page.keyboard.press("Space");
+        for (const [name, ms] of [
+          ["takeoff", 145],
+          ["touchdown", 790],
+          ["settling", 970],
+        ]) {
+          await page.waitForTimeout(
+            Math.max(0, launched + ms - performance.now()),
+          );
+          await shot(name);
+        }
+        await page.waitForTimeout(1250);
+        await shot("clear");
+        await page.keyboard.press("h");
+        assert.deepEqual(await position(), start);
+      }
       await page.keyboard.down("w");
       try {
         await page.waitForTimeout(250);

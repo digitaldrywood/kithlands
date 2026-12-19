@@ -793,6 +793,10 @@ func warm_combat(sky: Environment) -> void:
 	var camera := Camera3D.new()
 	stage.add_child(camera)
 	camera.environment = sky
+	var footsteps := preload("res://field_trail.gd").new()
+	stage.add_child(footsteps)
+	footsteps.mark(Vector3.FORWARD * 2., "rook", 1.)
+	footsteps.advance(.12, "rook", false)
 	# The battlefield variant includes local lights from lanterns and casts.
 	var light := OmniLight3D.new()
 	stage.add_child(light)

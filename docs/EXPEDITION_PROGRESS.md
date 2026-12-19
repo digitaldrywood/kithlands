@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Footsteps in silt and ash
+
+A step, fin beat or jump kicks up a small cloud at ground height. The effects use one shared batch with at most twelve recent contacts. Reduced motion suppresses them. A private browser warmup prepares the shader before the first jump. The compressed browser pack grew by 6,539 bytes using Brotli.
+
+Headless Chrome ran expedition-turn.mjs with --jump --arc --trail on fresh heroes. Glasshouse Hollow [takeoff](proofs/expedition-trail-iQHNiA/fenn-takeoff.webp), [landing](proofs/expedition-trail-iQHNiA/fenn-touchdown.webp), [settled](proofs/expedition-trail-iQHNiA/fenn-clear.webp) and [HUD](proofs/expedition-trail-iQHNiA/fenn-arc-3.webp). Ashfall Orchard [takeoff](proofs/expedition-trail-iQHNiA/rook-takeoff.webp), [landing](proofs/expedition-trail-iQHNiA/rook-touchdown.webp), [settled](proofs/expedition-trail-iQHNiA/rook-clear.webp) and [HUD](proofs/expedition-trail-iQHNiA/rook-arc-3.webp). Headless field_trail_test.gd covers expiry, capacity, changing zone and reduced motion. Mounted contact and native Metal still need visual review.
+
 ## December 18 · Riding through the stride
 
 The rider's knees now extend as the mount drops and bend again as it rises. Travel follows the fitted stirrup reach, eases into the jump pose, and decays at a stop. Fenn keeps tail contact. [Six frames of Alden on the Riverfolk Bay](proofs/expedition-riding-DCwzCe/stride.webp) show the side view from expedition-mount.mjs --stride. Chrome passed purchase, riding, jumping, dismount, reload and remount on a disposable save.

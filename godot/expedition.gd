@@ -18,6 +18,7 @@ var shelf := preload("res://company_shelf.gd").new()
 var weather := Atmosphere.new()
 var memorial := preload("res://paper_boats.gd").new()
 var feedback := Feedback.new()
+var trail := preload("res://field_trail.gd").new()
 var impacts := preload("res://combat_text.gd").new()
 var powers := preload("res://ancestry_effects.gd").new()
 var region
@@ -142,6 +143,7 @@ func _ready() -> void:
 	add_child(climate)
 	climate.setup(weather)
 	add_child(feedback)
+	add_child(trail)
 	feedback.warm_combat(weather.sky)
 	add_child(powers)
 	add_child(path)
@@ -1317,12 +1319,23 @@ func receive(data: Dictionary) -> void:
 		link.reveal()
 
 
+func _trail(at: Vector3, force: float) -> void:
+	if climate.active not in ["fenn", "rook"] or shelf.settings.values.motion > 0 or feedback.indoors:
+		return
+	at.y = _loot_height(at)
+	trail.mark(at, climate.active, force)
+
+
 func _hoofbeat(pair: bool, actor: Node3D) -> void:
+	if actor.mount and actors.get(state.party[int(state.leader)].id) == actor:
+		_trail(actor.mount.to_global(actor.mount.hoof_position), .85 if pair else .64)
 	feedback.hoofbeat(pair, Vector2(actor.position.x, actor.position.z), climate.active, actor._mount_model)
 
 
 func _jump_contact(landing: bool, actor: Node3D, origin: String) -> void:
 	var here := Vector2(actor.position.x, actor.position.z)
+	if actors.get(state.party[int(state.leader)].id) == actor:
+		_trail(actor.position, (1.48 if actor.mount else 1.18) if landing else .82)
 	if actor.mount:
 		feedback.mounted_jump(landing, here, climate.active, actor._mount_model, shelf.settings.values.motion > 0)
 	else:
@@ -1332,6 +1345,7 @@ func _jump_contact(landing: bool, actor: Node3D, origin: String) -> void:
 func _footfall(at: Vector3, swimming: bool, id: String) -> void:
 	var leader: Dictionary = state.party[int(state.leader)]
 	if leader.id == id and leader.hp > 0:
+		_trail(at, .76 if swimming else .62)
 		feedback.footfall(Vector2(at.x, at.z), climate.active, leader, state.get("inventory"), swimming)
 
 
@@ -1628,6 +1642,7 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 
 
 func _process(dt: float) -> void:
+	trail.advance(dt, climate.active, shelf.settings.values.motion > 0)
 	if wheel and weather.turn_wheel(wheel, dt, state.get("mill_running", false)):
 		if center.distance_squared_to(wheel.global_position) < 196. and not feedback.indoors:
 			feedback.mill_paddle(Vector2(wheel.global_position.x, wheel.global_position.z))

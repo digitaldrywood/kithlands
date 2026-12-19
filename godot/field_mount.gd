@@ -72,6 +72,7 @@ var ground: RefCounted
 var seat := Transform3D.IDENTITY
 var rider_balance := Vector3.ZERO
 var rider_lift := 0.
+var hoof_position := Vector3.ZERO
 var _pace := 0.
 var _rider_lean := 0.
 var _direction := Vector3.BACK
@@ -653,6 +654,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		var raised := leg.contact.y > .0001
 		leg.pose(_barrel.transform, _cycle, _weight, leap, stride, _direction, self, incline)
 		if audible and individual and raised and leg.contact.y <= .0001:
+			hoof_position = leg.contact
 			hoofbeat.emit(false)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + .11 * air
@@ -706,4 +708,5 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			var before := previous - _strikes[i] * last_spacing
 			var change := progress + _strikes[i] * (last_spacing - _spacing_scale)
 			if fposmod(before, 1.) + change >= 1.:
+				hoof_position = _legs[0 if i == 0 else 3 if i == 2 else 2].contact
 				hoofbeat.emit(i == 1)
