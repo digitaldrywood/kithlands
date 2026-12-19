@@ -1202,6 +1202,7 @@ Improve:
 - [x] [Show the effect of armor on normal hits](EXPEDITION_PROGRESS.md#december-19--armor-between-breakpoints) before looting, in Bags and when comparing gear. Check set swaps and workshop forecasts against equipped stats.
 - [x] [Inspect Daze without losing the party in portrait and during Springwell on desktop](EXPEDITION_PROGRESS.md#december-19--reading-a-counter-during-a-heal).
 - [x] [Navigate the journal and scroll longer quests by keyboard](EXPEDITION_PROGRESS.md#december-19--reading-quests-from-the-keyboard)
+- [x] [Match corpse prompts to touch and remapped controls and show potion payouts on collection](EXPEDITION_PROGRESS.md#december-19--loot-prompts-and-key-bindings)
 - [ ] Tooltips · [Bags and Party Orders](EXPEDITION_PROGRESS.md#december-19--loot-help-and-recruitment) checked with keyboard and touch emulation. [Inspect a companion during a boss cast](EXPEDITION_PROGRESS.md#december-19--inspecting-allies-under-attack) verified on portrait Chrome. [Gear comparisons before pickup](proofs/expedition-compare-rdhUX9PM/README.md) verified with mouse, touch emulation and native inspection. [Skill hover after map travel](proofs/expedition-trails-ff7XRNb4/hover.webp) checked in Chrome. Other surfaces still need review.
 - [x] [Keep skill and loot keys separate](EXPEDITION_PROGRESS.md#december-17--skill-and-loot-keys) after assigning Y, including the shortcut for a single pile.
 - [x] [Settings and action keys](proofs/expedition-settings/README.md) · [Preview, retry and recovery](proofs/expedition-options-XThaI05i/README.md)

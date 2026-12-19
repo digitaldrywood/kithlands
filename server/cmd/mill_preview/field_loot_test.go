@@ -630,7 +630,7 @@ func TestLootAutoRangedKill(t *testing.T) {
 	}
 	p := f.Drops[0]
 	checkLootLink(t, f, bat.ID, p.ID)
-	if !strings.Contains(f.Progress.Message, "Loot [Y]") || strings.Contains(f.Progress.Message, " gold") {
+	if !strings.Contains(f.Progress.Message, "Loot the body") || strings.Contains(f.Progress.Message, "[Y]") || strings.Contains(f.Progress.Message, " gold") {
 		t.Fatal(f.Progress.Message)
 	}
 	pulse(f, fieldCommand{Action: "approach-loot:" + p.ID})
@@ -652,6 +652,8 @@ func TestLootAutoMeleeKill(t *testing.T) {
 		t.Fatal("empty pile got an ID", id)
 	}
 	f.AutoLoot = true
+	f.Progress.Wins = 2
+	potions := f.count("potion")
 	bat := f.foe("mill_bat")
 	f.warp(bat.point)
 	f.hit(bat, tank, bat.HP, "link")
@@ -659,7 +661,13 @@ func TestLootAutoMeleeKill(t *testing.T) {
 		t.Fatal("melee kill collected unselected loot")
 	}
 	checkLootLink(t, f, bat.ID, f.Drops[0].ID)
-	f.takeLoot(bat.LootID + ":all")
+	if f.count("potion") != potions || strings.Contains(f.Progress.Message, "Potion") {
+		t.Fatal("premature potion payout", f.Progress.Message)
+	}
+	receipt := f.takeLoot(bat.LootID + ":all")
+	if f.count("potion") != potions+1 || !slices.Contains(receipt, f.material("potion").Name) {
+		t.Fatal("missing potion receipt", receipt)
+	}
 	checkLootLink(t, f, bat.ID, "")
 	if len(f.Drops) != 0 || f.Gold == 0 {
 		t.Fatal("selected loot left a pile or missed the payout")

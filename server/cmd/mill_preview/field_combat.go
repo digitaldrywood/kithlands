@@ -559,7 +559,6 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 	p := lootPile{point: e.point, Name: e.Name, Gold: spec.Gold}
 	if s.Wins%3 == 0 {
 		p.Items = append(p.Items, f.lootMaterial("potion", 1))
-		s.Message += " • Potion"
 	}
 	if spec.Boss {
 		quality := 3
@@ -567,7 +566,6 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 			r := f.rules.Tempest
 			quality += r.Rarity
 			p.Items = append(p.Items, f.lootMaterial(r.Material, r.Amount))
-			s.Message += " • " + strconv.Itoa(r.Amount) + " " + f.material(r.Material).Name
 		}
 		p.Items = append(p.Items, f.rewardItem("", quality, e.Level))
 	} else if s.Wins%2 == 1 {

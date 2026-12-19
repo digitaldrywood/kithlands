@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Loot prompts and key bindings
+
+A kill grants XP immediately. The defeat notice asks you to loot the body. The nearby prompt shows the correct shortcut or touch action. Potion and Tempest supply awards appear on collection. In Chrome [the bat was still holding six gold and a weapon](proofs/expedition-loot-BNC0hsU9/live-drop.webp) until a tap produced [the receipt](proofs/expedition-loot-BNC0hsU9/live-cleared.webp). [Y assigned to Strike](proofs/expedition-loot-BNC0hsU9/remap.webp) moved loot to 1.
+
+Checked build 21872 with `node client/e2e/expedition-loot.mjs 21872` using `--battle --click-loot`, `--battle --rebound` and `--rebound`. The first standalone remap test pressed the old key. It now exercises the quick pickup case where Shift+1 and Shift-click each take a single pile. Passed the script’s Prettier check, `make validate-data`, `make balance-sim` and `cd server && go test -count=1 -run '^Test(Loot|BossRoomLoot|Tempest|ContractTurn)' ./cmd/mill_preview`.
+
 ## December 19 · Gathering before the clues
 
 Reviewed prerequisites, objectives and payouts in the twelve Vale entries, four mainland Far Roads stories and their paired hunts, and Sunwash Delta. [Tor’s watch quest](proofs/expedition-early-0N5EPLPi/host.webp) now uses the map names. The new regression test failed in Brine before the fix. On all four routes a harvest from the named source after acceptance counts while you investigate the clues. Spending the full stack removes credit. The old saves without a source requirement still accept stock. Modern saves cannot reconstruct previously unrecorded harvests.

@@ -122,7 +122,7 @@ func (f *fieldSession) nearbyLoot(kits map[string]*gearLoadout) []lootView {
 func (f *fieldSession) enemyDrop(p lootPile) string {
 	id := f.drop(p)
 	if id != "" {
-		f.Progress.Message += " • Loot [Y]"
+		f.Progress.Message += " • Loot the body"
 	}
 	return id
 }

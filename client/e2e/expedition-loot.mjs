@@ -49,6 +49,7 @@ if (!camp && !battle && process.argv.includes("--long-name")) {
   writeFileSync(save, JSON.stringify(sample));
 }
 const rebound = process.argv.includes("--rebound");
+const lootKey = rebound ? "1" : "y";
 const clickLoot = process.argv.includes("--click-loot");
 if (clickLoot) {
   const sample = JSON.parse(readFileSync(save, "utf8"));
@@ -214,7 +215,7 @@ try {
       f.inventory.find((item) => item.id === ash.id)?.quantity ?? 0;
     assert.equal(count(start), 0);
     await shot("camp-return");
-    await page.keyboard.press("y");
+    await page.keyboard.press(lootKey);
     await shot("camp-loot");
     const inspect = process.argv.includes("--inspect");
     if (inspect) {
@@ -248,6 +249,8 @@ try {
     const killed = await frame((f) => f.loot?.length > 0, 45000);
     assert(killed.xp > start.xp);
     assert.equal(killed.gold, start.gold);
+    assert.match(killed.message, /Loot the body/);
+    assert(!killed.message.includes("[Y]"));
     const pile = killed.loot[0];
     const linked = (f) => f.enemies.find((e) => e.id === "mill_bat")?.loot_id;
     assert.equal(linked(killed), pile.id);
@@ -270,7 +273,7 @@ try {
       if (process.argv.includes("--prompt"))
         await page.touchscreen.tap(640, 577);
       else if (returning) await page.touchscreen.tap(728, 367);
-      else await page.keyboard.press("y");
+      else await page.keyboard.press(lootKey);
       await frame((f) => f.loot.some((p) => p.near));
       await shot("live-panel");
       if (returning) {
@@ -289,7 +292,7 @@ try {
         await shot("live-pouch");
         if (process.argv.includes("--prompt"))
           await page.touchscreen.tap(640, 577);
-        else await page.keyboard.press("y");
+        else await page.keyboard.press(lootKey);
         await shot("live-returned");
       }
       picked = await choose(310, 352, (f) => !f.loot.length);
@@ -352,7 +355,7 @@ try {
     if (process.argv.includes("--consecutive")) {
       const [both] = await Promise.all([
         frame((f) => !f.loot?.length && f.loot_receipt?.length),
-        page.keyboard.press("y"),
+        page.keyboard.press(lootKey),
       ]);
       assert.equal(both.gold, one.gold + bat.gold);
       assert.deepEqual(both.loot_receipt, ["+" + bat.gold + " gold"]);
@@ -378,10 +381,9 @@ try {
     await shot("reconnected");
     assert.deepEqual(errors, []);
     console.log("PASS · One click collected only the selected drop.");
-  } else if (process.argv.includes("--quick")) {
+  } else if (rebound || process.argv.includes("--quick")) {
     const [wolf, bat] = start.loot;
     assert(wolf.near && bat.near && wolf.items.length === 1);
-    const lootKey = rebound ? "1" : "y";
     if (rebound) {
       await shot("rebound-field");
       const [cast] = await Promise.all([
