@@ -95,15 +95,18 @@ func _draw() -> void:
 	var area := marker_rect(game)
 	if area.has_area():
 		_draw_marker(area)
-	# Point at the selected body even through shoulders, labels and cast rings.
-	draw_set_transform(point - Vector2.UP * radius, 0., Vector2.ONE * scale_ui)
-	var mark := PackedVector2Array([
-		Vector2(-10, -9), Vector2(0, -5), Vector2(10, -9), Vector2(0, 4), Vector2(-10, -9)
-	])
-	draw_colored_polygon(mark, SCARLET)
-	draw_polyline(mark, INK, 5., true)
-	draw_polyline(mark, GOLD, 2., true)
-	draw_set_transform(Vector2.ZERO)
+	else:
+		draw_set_transform(point + Vector2.UP * radius, 0., Vector2.ONE * scale_ui)
+		var mark := PackedVector2Array([
+			Vector2(-10, -9), Vector2(0, -5), Vector2(10, -9), Vector2(0, 4), Vector2(-10, -9)
+		])
+		draw_colored_polygon(mark, SCARLET)
+		draw_polyline(mark, INK, 5., true)
+		draw_polyline(mark, GOLD, 2., true)
+		draw_set_transform(Vector2.ZERO)
+	if hud.info.get("combat") and hud.info.get("focus", {}).get("elite"):
+		var room := minf(point.x - bounds.position.x, bounds.end.x - point.x)
+		radius = minf(radius + room, clampf(620. / maxf(.1, -local.z), 29., 78.) * scale_ui)
 	for side in [-1, 1]:
 		var dir: Vector2 = Vector2.RIGHT * side
 		var tip := point + dir * radius

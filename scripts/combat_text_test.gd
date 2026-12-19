@@ -24,7 +24,7 @@ func _test() -> void:
 	var game := {
 		"camera": camera,
 		"actors": {"boss": {"badge": tag}},
-		"hud": {"pursue": button, "target": button, "guide_bottom": 0., "journal_button": button}
+		"hud": {"info": {}, "pursue": button, "target": button, "guide_bottom": 0., "journal_button": button}
 	}
 	for size in [Vector2i(1280, 720), Vector2i(840, 1020)]:
 		view.size = size

@@ -63,6 +63,7 @@ var travel_bearing := INF
 var dueling := Vector3.ZERO
 var scout_offset := Vector3.ZERO
 var combat_pull := 0.0
+var melee_lift := 0.
 var ranged_view := 0.
 var work_pull := 0.0
 var work_angle := 0.
@@ -524,6 +525,9 @@ func _drag_view(at: Vector2) -> void:
 		if delta.length_squared() < _drag_threshold_squared():
 			return
 		looking = true
+		if melee_lift > 0. and absf(delta.y) > absf(delta.x) * .15:
+			tilt = minf(.63, tilt + melee_lift)
+			melee_lift = 0.
 		if view_button != MOUSE_BUTTON_LEFT and orbit_finger < 0:
 			travel_bearing = INF
 		elif not is_finite(travel_bearing):
@@ -1909,6 +1913,14 @@ func _advance_zoom(dt: float, reduced: bool) -> void:
 	zoom_velocity = (zoom_velocity - rate * slope * dt) * decay
 
 
+static func melee_clearance(line: Vector3, eye: Vector3, elevation: float) -> float:
+	var depth := absf(line.dot(eye))
+	var across := absf(line.dot(eye.cross(Vector3.UP)))
+	var overlap := 1. - smoothstep(.45, 1.35, across)
+	var near := smoothstep(.1, .65, depth) * (1. - smoothstep(1.9, 3.35, depth))
+	return minf(.61, maxf(0., 1.08 - elevation)) * overlap * near
+
+
 static func scout_clearance(arm: Vector3, head: Vector3, feet: Vector3, screen: Vector2, card: Rect2, fov: float, guide := Rect2()) -> Vector3:
 	var back := arm.normalized()
 	var depth := arm.length() - back.dot(head)
@@ -2141,7 +2153,14 @@ func _follow_party(dt: float) -> void:
 	focus.y += airborne * .85 * jump_follow
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)
-	var pitch := clampf(elevation + tilt, .12, 1.24)
+	var lift_goal := 0.
+	if fighting and not looking and is_zero_approx(tilt) and is_zero_approx(orbit):
+		lift_goal = melee_clearance(line, toward_eye, elevation)
+	if reduced or not hud.visible:
+		melee_lift = 0.
+	else:
+		melee_lift = lerpf(melee_lift, lift_goal, 1. - exp(-dt * (5. if lift_goal > melee_lift else 3.)))
+	var pitch := clampf(elevation + tilt + melee_lift, .12, 1.24)
 	if not hud.visible or reduced or fighting:
 		work_angle = 0.
 	else:

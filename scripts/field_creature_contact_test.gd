@@ -21,7 +21,7 @@ func _run() -> void:
 			_heading(kind, rate, .3, -3.)
 			_heading(kind, rate, .3, 3., true)
 	for rate in [30, 60, 120]:
-		for size in [1., 1.52]:
+		for size in [1., 1.52, 1.66]:
 			_stun(rate, size)
 			_track(rate, size)
 			_track(rate, size, true)
@@ -98,7 +98,9 @@ func _track(rate: int, size: float, bite := false) -> void:
 	root.add_child(actor)
 	actor.set_process(false)
 	var record := {"id": "runner", "kind": "wolf", "x": 0., "z": 0.}
-	if size > 1.:
+	if size == 1.66:
+		record.variant = "guardian"
+	elif size > 1.:
 		record.model = "wolf"
 	actor.spawn(record, true)
 	var previous := {}
@@ -171,7 +173,9 @@ func _stun(rate: int, size: float) -> void:
 	root.add_child(wolf)
 	wolf.set_process(false)
 	var record := {"id": "dazed", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "", "name": "Wolf"}
-	if size > 1.:
+	if size == 1.66:
+		record.variant = "guardian"
+	elif size > 1.:
 		record.model = "wolf"
 	wolf.spawn(record, true)
 	var feet := {}
@@ -200,7 +204,9 @@ func _retarget(rate: int, size: float, side: float) -> void:
 	root.add_child(wolf)
 	wolf.set_process(false)
 	var record := {"id": "turn", "kind": "wolf", "x": 0., "z": 0.}
-	if size > 1.:
+	if size == 1.66:
+		record.variant = "guardian"
+	elif size > 1.:
 		record.model = "wolf"
 	wolf.spawn(record, true)
 	wolf.rotation.y = 0.
@@ -243,7 +249,9 @@ func _bite(rate: int, size: float, side: float, moving: bool) -> void:
 	root.add_child(wolf)
 	wolf.set_process(false)
 	var record := {"id": "bite", "kind": "wolf", "x": 0., "z": 0.}
-	if size > 1.:
+	if size == 1.66:
+		record.variant = "guardian"
+	elif size > 1.:
 		record.model = "wolf"
 	wolf.spawn(record, true)
 	wolf.rotation.y = side * (PI - .07)
@@ -255,9 +263,14 @@ func _bite(rate: int, size: float, side: float, moving: bool) -> void:
 			wolf._stride.sample()
 			wolf.goal += wolf.aim * .31
 		wolf._process(dt)
+	var snout := wolf.rig.find_child("Snout", true, false) as MeshInstance3D
+	var bounds := wolf.global_transform.affine_inverse() * snout.global_transform * snout.get_aabb()
+	_check(bounds.end.z < 1.4, "Resting wolf muzzle overlaps its opponent")
 	var mark := wolf.position + Vector3.BACK * 2.
 	var offsets := []
 	wolf.melee_contact.connect(func(_edge):
+		var contact := wolf.global_transform.affine_inverse() * snout.global_transform * snout.get_aabb()
+		_check(contact.end.z > 1.4 and contact.end.z < 1.95, "Wolf bite outside melee contact")
 		var jaw: Node3D = wolf._creature._parts.Jaw
 		var across := (mark - wolf.position).cross(Vector3.UP).normalized()
 		offsets.append(absf(across.dot(jaw.global_position - wolf.position)))
@@ -281,7 +294,9 @@ func _reverse(rate: int, size: float) -> void:
 	root.add_child(wolf)
 	wolf.set_process(false)
 	var record := {"id": "chase", "kind": "wolf", "x": 0., "z": 0.}
-	if size > 1.:
+	if size == 1.66:
+		record.variant = "guardian"
+	elif size > 1.:
 		record.model = "wolf"
 	wolf.spawn(record, true)
 	var previous := {}

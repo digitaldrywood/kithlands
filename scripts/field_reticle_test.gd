@@ -126,7 +126,9 @@ func _run() -> void:
 		check(marker.has_point(head), "anchor at " + str(size))
 		for i in 3:
 			var room := Vector2(64, 47) * unit
-			var pos := numbers._slot(head, room, scene, unit)
+			var silhouettes := preload("res://field_sign.gd").clearances(camera, [hud.foe], scene.actors)
+			var pos := numbers._slot(head, room, scene, unit, silhouettes)
+			check(not Rect2(pos, room).intersects(silhouettes[0]), "damage obscured selected foe")
 			var rect := Rect2(pos, room)
 			check(pos.is_finite() and not marker.intersects(rect), "damage text covered focus")
 			numbers.active.append({"box": rect})

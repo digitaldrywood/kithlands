@@ -1293,6 +1293,23 @@ try {
     let turn = 0;
     while (Date.now() < deadline && trace.at(-1).foes[0]?.[1] > 0) {
       await useSkill(keys[turn++ % keys.length]);
+      if (process.argv.includes("--melee-view")) {
+        if (turn === 4) {
+          await shot("wide");
+          await page.mouse.move(tall ? 390 : 640, 410);
+          await page.keyboard.press("z");
+        }
+        if (turn === 7) await shot("close");
+        if (turn === 8) {
+          await page.mouse.down();
+          await page.mouse.move(tall ? 550 : 800, 320, { steps: 10 });
+          await page.mouse.up();
+        }
+        if (turn === 10) {
+          await shot("manual");
+          await page.keyboard.press("Home");
+        }
+      }
       if (turn === 12) await shot("fight");
       await page.waitForTimeout(740);
     }

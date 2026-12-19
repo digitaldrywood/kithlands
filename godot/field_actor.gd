@@ -167,8 +167,8 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	_rest_scale = rig.scale
 	body = rig.find_child("Flitter" if kind == "bat" else "Beast", true, false)
 	if enemy:
-		if kind == "wolf" and info.get("variant") == "guardian":
-			body.position.z -= .31
+		if kind == "wolf" and _rest_scale.z > 1.:
+			body.position.z -= 1.26 - 1.23 / _rest_scale.z
 		_creature = preload("res://field_creature_motion.gd").new()
 		_creature.bind(body)
 		# Large guardians and taller variants may project beyond our margin.

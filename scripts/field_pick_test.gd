@@ -122,6 +122,13 @@ func _test_host(camera: Camera3D) -> void:
 
 func _test_scout_view() -> void:
 	const Expedition = preload("res://expedition.gd")
+	var eye := Vector3(-4.4, 0., 11.65).normalized()
+	for direction in [eye, -eye]:
+		assert(Expedition.melee_clearance(direction * 1.5, eye, .58) > .48)
+		assert(Expedition.melee_clearance(direction * 4., eye, .58) == 0.)
+		assert(Expedition.melee_clearance(direction * 1.5, eye, 1.12) == 0.)
+	assert(Expedition.melee_clearance(eye.cross(Vector3.UP) * 1.5, eye, .58) == 0.)
+	assert(Expedition.melee_clearance(Vector3.ZERO, eye, .58) == 0.)
 	var frame := SubViewport.new()
 	root.add_child(frame)
 	var camera := Camera3D.new()

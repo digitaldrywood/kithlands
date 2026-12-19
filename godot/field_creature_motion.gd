@@ -180,6 +180,8 @@ func advance(
 		if absf(_pivot) > .9 and not was_turning and motion < .04:
 			_tracking = false
 			_cycle = 0.
+		var arc_length := minf(absf(turn), dt) * absf(body.position.z)
+		step += arc_length * contact / reach * 2. * (1. - absf(_pivot)) * motion
 		step = maxf(step, absf(turn) * absf(_pivot) / PIVOT_ARC)
 		motion = maxf(motion, absf(_pivot))
 	_cycle = fposmod(_cycle + step, 1.)
@@ -606,7 +608,7 @@ func _paw(
 				mark.heading = _paw_heading
 			var delta: Vector3 = _paw_inverse * mark.at - point
 			delta.y = 0.
-			mark.offset = delta.limit_length(.32)
+			mark.offset = delta.limit_length(.32 + absf(mark.chest.z) * .14)
 			mark.yaw = clampf(angle_difference(_paw_heading, mark.heading), -.6, .6)
 		mark.released = swing > 0.
 		var grip := smoothstep(.04, .83, motion) * (1. - smoothstep(0., 1., swing))

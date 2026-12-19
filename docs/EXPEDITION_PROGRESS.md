@@ -8,6 +8,16 @@ Holding Daze [covered Rowan and Vesper](proofs/expedition-skill-2kSsrrFl/56-tall
 
 Ran godot --headless --path godot --script "$PWD/scripts/field_action_tip_test.gd" --quit-after 500 and node client/e2e/expedition-party-battle.mjs 21787 --court --preview --inspect-skill with --desktop and --tall. Neither inspection issued a target or action. The --incoming --inspect-skill run checked that the heal remained in progress through capture and resolved once after handoff. Client combat_read_time.test.js, Prettier and npm run build passed. Portrait used Chrome touch emulation.
 
+## December 19 · Fighting Vesper at close range
+
+The [original fight](proofs/expedition-pivot-6oM4zrSl/fight.webp) hid Vesper behind Rowan. The camera now rises when the leader and selected foe line up in melee at the default bearing. Manual orbit and reduced motion disable the adjustment. Damage labels favor spaces beside both actors. The reticle uses one pointer and wider brackets on elites.
+
+Compare the [first side view](proofs/expedition-melee-Ib1yQ6vE/65-desktop-manual.webp) with the [adjusted stance](proofs/expedition-melee-Ib1yQ6vE/75-desktop-manual.webp). The large wolf’s resting snout extended 1.91 m from its center. The revised pose brings it back to 1.23 m. The hind legs step sooner on bends to accommodate the change. Server positions and attack distances are unchanged.
+
+Ran node client/e2e/expedition-party-battle.mjs 21796 --court --melee-view with --desktop and --tall. Both parties defeated Vesper. Inspected [desktop](proofs/expedition-melee-Ib1yQ6vE/75-desktop-wide.webp), [close](proofs/expedition-melee-Ib1yQ6vE/75-desktop-close.webp) and [reset](proofs/expedition-melee-Ib1yQ6vE/75-desktop-fight.webp), then [portrait](proofs/expedition-melee-Ib1yQ6vE/75-tall-wide.webp), [close](proofs/expedition-melee-Ib1yQ6vE/75-tall-close.webp), [drag before](proofs/expedition-melee-Ib1yQ6vE/65-tall-manual.webp), [drag after](proofs/expedition-melee-Ib1yQ6vE/75-tall-manual.webp) and [Home](proofs/expedition-melee-Ib1yQ6vE/75-tall-fight.webp). The close portrait view still crops part of the wolf’s back. Z selected close zoom. Browser touch emulation used mouse drag for orbit.
+
+Headless Godot passed field_creature_contact_test.gd, field_pick_test.gd, field_reticle_test.gd, combat_text_test.gd, field_patrol_test.gd, field_motion_test.gd and field_outfit_motion_test.gd. Tested 54 bites across three sizes at 30, 60 and 120 Hz. Prettier, combat_read_time.test.js and npm run build passed.
+
 ## December 19 · Ground patrol turns
 
 A wolf reversing over 30 cm could finish 134° short at 120 Hz. Seven ground rigs now finish turning after arrival and yield to fresh targets. The [reef mantis](proofs/expedition-pivot-6oM4zrSl/fenn.webp) and [kiln newt](proofs/expedition-pivot-6oM4zrSl/rook.webp) use the arc of each foot around the body to step through the turn. The seven views in each sheet show ticks 0, 6, 12, 18, 24, 36 and 60 at 60 Hz. The browser waits for each capture before changing poses.

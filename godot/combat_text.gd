@@ -59,7 +59,11 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 	var extent := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels)
 	var travel := 0. if reduced else 17. * scale_ui
 	var room := extent + Vector2(14 * scale_ui, travel + 4 * scale_ui)
-	var location := _slot(point, room, game, scale_ui)
+	var subjects: Array = [game.state.party[int(game.state.leader)]]
+	if game.hud.foe:
+		subjects.append(game.hud.foe)
+	var silhouettes := preload("res://field_sign.gd").clearances(game.camera, subjects, game.actors)
+	var location := _slot(point, room, game, scale_ui, silhouettes)
 	if location == Vector2.INF:
 		return
 	active.append(
@@ -93,7 +97,7 @@ func _reserve_badges(game, forbidden: Array[Rect2]) -> void:
 			forbidden.append(bounds.grow(10.))
 
 
-func _slot(point: Vector2, room: Vector2, game, unit: float) -> Vector2:
+func _slot(point: Vector2, room: Vector2, game, unit: float, silhouettes: Array[Rect2] = []) -> Vector2:
 	var hud = game.hud
 	var inset := 12 * unit
 	var low := 12 * unit
@@ -121,15 +125,20 @@ func _slot(point: Vector2, room: Vector2, game, unit: float) -> Vector2:
 		forbidden.append(mark.box.grow(6 * unit))
 	for item in active:
 		forbidden.append(item.box)
-	for dx in [0, -1, 1]:
-		for dy in [0, -1, 1, -2, 2, -3, 3, -4, 4]:
+	var fallback := Vector2.INF
+	for dy in [0, -1, 1, -2, 2, -3, 3, -4, 4]:
+		for dx in [0, -1, 1, -2, 2]:
 			var pos := Vector2(x, y) + Vector2(dx, dy) * room
 			if pos.x < inset or pos.x + room.x > canvas.x - inset or pos.y < low or pos.y > high:
 				continue
 			var rect := Rect2(pos, room)
-			if not forbidden.any(func(block: Rect2): return block.intersects(rect)):
+			if forbidden.any(func(block: Rect2): return block.intersects(rect)):
+				continue
+			if fallback == Vector2.INF:
+				fallback = pos
+			if not silhouettes.any(func(body: Rect2): return body.grow(12. * unit).intersects(rect)):
 				return pos
-	return Vector2.INF
+	return fallback
 
 
 func _draw() -> void:
