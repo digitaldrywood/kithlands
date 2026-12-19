@@ -264,6 +264,16 @@ func _topics(council, orders: Array) -> void:
 		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
 	council._layout()
 	await _proof("equipment")
+	var cycle := InputEventKey.new()
+	cycle.pressed = true
+	for sample in [[KEY_TAB, false, 5], [KEY_UP, false, 2], [KEY_DOWN, false, 5], [KEY_TAB, true, 2]]:
+		cycle.keycode = sample[0]
+		cycle.shift_pressed = sample[1]
+		var count := orders.size()
+		council._input(cycle)
+		council._input(cycle)
+		assert(orders.size() == count + 1 and orders.back() == "reply:topic:" + topics[sample[2]].id)
+		council._process(1.)
 	assert(not sheet.writing.get_children().any(func(label): return label.text.contains("company XP")))
 	card.errand.training = "Brin 10 XP · Rook 8 XP"
 	card.errand.xp = 2

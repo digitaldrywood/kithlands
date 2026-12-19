@@ -43,6 +43,9 @@ func openLiftOffer(t *testing.T, f *fieldSession) {
 	if offer == nil || offer.Status != "offer" || offer.Level != plan.Level || offer.XP != f.questXP(plan.Level, plan.XP) || offer.Gold != plan.Gold || offer.Item == "" || offer.Icon == "" || offer.Goal != len(plan.Wards) || v.Council.Question != plan.Mission {
 		t.Fatalf("incomplete rescue offer %+v", offer)
 	}
+	if !strings.Contains(offer.Bonus, f.hero(f.Lineup[f.Leader]).Name) || !strings.Contains(offer.Bonus, f.slotLabel(f.questPiece(lockQuest, "").Slot)) {
+		t.Fatal("missing rescue gear fit", offer.Bonus)
+	}
 	for _, id := range []string{"lock:accept", "lock:decline"} {
 		if !slices.ContainsFunc(v.Council.Replies, func(a answer) bool { return a.ID == id && a.Label != "" }) {
 			t.Fatalf("missing %s in %+v", id, v.Council.Replies)

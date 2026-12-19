@@ -444,6 +444,8 @@ func (f *fieldSession) describeOriginReward(d storyDef, status string, details *
 			if status == "offer" {
 				piece = f.fittedFor(piece, hero)
 				details.Item, details.Icon, details.Quantity = piece.Name, piece.Icon, 1
+				details.rewardArt = piece.rewardArt()
+				details.Bonus = f.economy.StarterRewards.Heirloom + " · " + f.questGearFit(piece, d.ID, details.Level)
 			} else {
 				quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
 				f.previewTurnIn(details, piece, d.ID, quality)

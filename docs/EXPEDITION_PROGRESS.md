@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Choosing a quest by its reward
+
+In headless Chrome at 1280 × 720, F opened Old Tor’s first offer. Tab switched to [the second quest](proofs/expedition-fit-v9b8DOVC/host.webp), showing Alden’s mail helm and its level-three requirement separately from the level-five quest. Enter [accepted that quest](proofs/expedition-fit-v9b8DOVC/active.webp) and left the other one available. Shift+Tab and the arrow keys also switch topics. Finished entries are skipped. Page Up and Page Down still browse pages.
+
+The preview uses the selected class for starter heirlooms, hosted equipment quests and the Ninth Lock rescue. The exact comparison stays at turn-in. Headless quest_sheet_test.gd checked pending inputs and skipped completed topics. TestQuestGearOffer, TestCareerRewards, TestOriginRewardPreview, TestOriginRewardPreviewRecruit, Ninth Lock tests, TestQuestTopic, TestValeConversation, TestLegacyQuestActionsOpenDialogue, preview vet, make validate-data and make balance-sim passed.
+
+The other seed 1912 run at 23d637bf used grand-relaxed with auto-loot. It reached Black Flood and tier three contracts with 688 encounters, two downs, zero wipes, 101 skipped interrupts and 45 save checks. The largest save was 300,941 bytes. Mira first fell at the same span as on the manual route. The two runs took different quest paths so they do not isolate the effect of auto-loot.
+
 ## December 19 · Shared supplies and loot pages
 
 In a disposable Chrome save at 1280 × 720, [Tess warned that Fenn’s order would leave two sage](proofs/expedition-shared-9JBNMelB/offer.webp) while Alden needed three back at camp. [Paying once](proofs/expedition-shared-9JBNMelB/paid.webp) spent two gold, advanced the order once and updated the warning. A stale choice after a stock change fails without charging. Surplus ingredients still allow an ordinary commission.

@@ -247,6 +247,20 @@ type journalPrize struct {
 	Role        string            `json:"role"`
 }
 
+func (f *fieldSession) questGearFit(piece fieldItem, id string, level int) string {
+	if id == "" {
+		id = f.Lineup[f.Leader]
+	}
+	parts := []string{f.hero(id).Name, f.slotLabel(piece.Slot)}
+	if piece.ArmorType != "" {
+		parts = append(parts, piece.ArmorType)
+	}
+	if minimum := f.wearTier(level).Minimum; minimum > 1 {
+		parts = append(parts, fmt.Sprintf("Requires Lv %d", minimum))
+	}
+	return strings.Join(parts, " · ")
+}
+
 func (f *fieldSession) previewTurnIn(details *errandDetails, base fieldItem, id string, quality int) {
 	if id == "" {
 		id = f.Lineup[f.Leader]

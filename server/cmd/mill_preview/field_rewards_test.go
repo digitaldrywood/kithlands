@@ -8,6 +8,28 @@ import (
 	"testing"
 )
 
+func TestQuestGearOffer(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("farmer").point)
+	serial := f.Serial
+	if !f.openQuestTopic("cloth") {
+		t.Fatal("no cloth offer")
+	}
+	piece := f.questPiece("cloth", "")
+	for _, status := range []string{"offer", "active"} {
+		d := f.conversation().Errand
+		if d.Status != status || !strings.Contains(d.Bonus, f.hero(f.Lineup[f.Leader]).Name) || !strings.Contains(d.Bonus, f.slotLabel(piece.Slot)) || f.Serial != serial {
+			t.Fatal("expected a fitted preview without rolling a reward", d, piece.Name)
+		}
+		if status == "offer" {
+			f.reply("reply:accept:cloth")
+		}
+	}
+	if hint := f.questGearFit(piece, "", 15); !strings.Contains(hint, fmt.Sprintf("Requires Lv %d", f.wearTier(15).Minimum)) {
+		t.Fatal("missing level", hint)
+	}
+}
+
 func TestCareerRewards(t *testing.T) {
 	game := testGame(t)
 	game.chooseFounder = true
@@ -49,6 +71,10 @@ func TestCareerRewards(t *testing.T) {
 					}
 				}
 				story := f.story(h.ID)
+				offer := f.originDetails(story, "offer")
+				if !strings.Contains(offer.Bonus, h.Name) || !strings.Contains(offer.Bonus, f.slotLabel(story.Chronicle.Reward)) || !strings.Contains(offer.Bonus, f.economy.StarterRewards.Heirloom) {
+					t.Fatal("missing heirloom fit", offer)
+				}
 				n := len(f.Equipment)
 				if f.chronicleReward(story).ID == "" || len(f.Equipment) != n+1 || f.chronicleReward(story).ID != "" {
 					t.Fatal("expected exactly one heirloom")

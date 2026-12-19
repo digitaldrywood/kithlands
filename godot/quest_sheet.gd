@@ -162,6 +162,19 @@ func _select(i: int) -> void:
 		topic_selected.emit(topics[index].id)
 
 
+func cycle_topic(step: int) -> void:
+	if awaiting_reply or topics.size() < 2:
+		return
+	var index := topics.find_custom(func(t): return t.id == selected)
+	if index < page * PAGE_SIZE or index >= (page + 1) * PAGE_SIZE:
+		index = page * PAGE_SIZE - 1 if step > 0 else mini(topics.size(), (page + 1) * PAGE_SIZE)
+	for offset in range(1, topics.size() + 1):
+		var topic: Dictionary = topics[posmod(index + step * offset, topics.size())]
+		if topic.status != "done" and topic.id != selected:
+			topic_selected.emit(topic.id)
+			return
+
+
 func _turn(step: int) -> void:
 	var pages := ceili(float(topics.size()) / PAGE_SIZE)
 	page = clampi(page + step, 0, maxi(0, pages - 1))

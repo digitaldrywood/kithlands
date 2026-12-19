@@ -369,6 +369,9 @@ func (f *fieldSession) hostCard() *councilCard {
 			loot = append(loot, f.economy.Rarities[q.Quality]+" "+piece.Name)
 			details.Icon = piece.Icon
 			details.rewardArt = piece.rewardArt()
+			if status == "offer" || status == "active" {
+				details.Bonus = f.questGearFit(piece, q.Companion, q.Level)
+			}
 		}
 	}
 	if q.Companion != "" {

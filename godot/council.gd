@@ -410,6 +410,9 @@ func _input(event: InputEvent) -> void:
 	if not scroll.visible:
 		if event.keycode == KEY_M and not sheet.clue.is_empty():
 			sheet.leave_or_locate()
+		elif event.keycode in [KEY_TAB, KEY_UP, KEY_DOWN]:
+			var back: bool = event.keycode == KEY_UP or (event.keycode == KEY_TAB and event.shift_pressed)
+			sheet.cycle_topic(-1 if back else 1)
 		elif event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 			sheet._turn(-1 if event.keycode == KEY_PAGEUP else 1)
 		elif not sheet.lead_buttons.is_empty() and event.keycode >= KEY_1 and event.keycode < KEY_1 + sheet.lead_buttons.size():

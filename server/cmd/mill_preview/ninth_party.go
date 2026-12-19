@@ -327,6 +327,7 @@ func (f *fieldSession) lockCard() *councilCard {
 			Replies: []answer{{ID: "lock:accept", Label: "Accept quest"}, {ID: "lock:decline", Label: "Not now"}},
 		}
 		card.Errand.Training = f.questTraining(p.Level, p.XP)
+		card.Errand.Bonus = f.questGearFit(piece, "", p.Level)
 		if f.Progress.Size < 3 {
 			card.Errand.Work = f.recruitmentHint()
 			card.Replies[0] = answer{ID: "lock:recruit", Label: "Track company banner"}
