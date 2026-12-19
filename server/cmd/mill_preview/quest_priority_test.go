@@ -613,8 +613,41 @@ func TestSmithStoryThreads(t *testing.T) {
 			} else if next != nil || f.Pinned != want {
 				t.Fatal("expected remote quest pin", f.Pinned, next)
 			}
+			for j, id := range chain[i:] {
+				f.questItem("done:"+id, 1)
+				f = reloadOrders(t, f)
+				lead := ""
+				if i+j+1 < len(chain) {
+					lead = chain[i+j+1]
+				}
+				if !slices.ContainsFunc(f.frame(false).Quests, func(q journalEntry) bool {
+					return q.ID == "smith" && q.Lead == lead && q.Description == completed.Description
+				}) {
+					t.Fatalf("after %s, expected Linn's original account and lead %q", id, lead)
+				}
+			}
 		})
 	}
+}
+
+func TestLegacySmithJournal(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:smith", 1)
+	f.questItem("done:letter", 1)
+	f = reloadOrders(t, f)
+	for _, row := range f.frame(false).Quests {
+		if row.ID != "smith" {
+			continue
+		}
+		smith := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == row.ID })]
+		if !row.Done || row.Lead != "watch" || slices.ContainsFunc(smith.Threads, func(thread questThread) bool {
+			return strings.Contains(row.Description, thread.Line)
+		}) {
+			t.Fatalf("legacy entry should retain its lead without inventing a conversation: %+v", row)
+		}
+		return
+	}
+	t.Fatal("lost legacy smith order")
 }
 
 func TestWatchFollowupPatrols(t *testing.T) {
@@ -718,8 +751,11 @@ func TestDroverLeads(t *testing.T) {
 			}
 			f.questItem("done:"+id, 1)
 		}
-		if slices.ContainsFunc(f.frame(false).Quests, func(q journalEntry) bool { return q.ID == "drovers" && q.Lead != "" }) {
-			t.Fatal("stale lead", tc)
+		f = reloadOrders(t, f)
+		if !slices.ContainsFunc(f.frame(false).Quests, func(q journalEntry) bool {
+			return q.ID == "drovers" && q.Lead == "" && strings.ReplaceAll(q.Description, "\n\n", " ") == card.Clue
+		}) {
+			t.Fatal("expected Tess's original account with no remaining lead", tc)
 		}
 	}
 }

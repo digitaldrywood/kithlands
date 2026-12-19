@@ -1319,9 +1319,14 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				}
 				row.Description += "\n\n" + f.place(child.NPC).Name + " · “" + line + "”"
 			}
-			if next, line := f.storyThread(q.Threads); next != nil {
+			if next, _ := f.storyThread(q.Threads); next != nil {
 				row.Lead = next.ID
-				row.Description += "\n\n" + line
+			}
+			for _, thread := range q.Threads {
+				if f.Marks["thread:"+q.ID+":"+thread.Quest] > 0 {
+					row.Description += "\n\n" + thread.Line
+					break
+				}
 			}
 			row.Progress = "Complete"
 			row.Objective = ""
@@ -1611,6 +1616,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		}
 		q = f.questNarrative(q)
 		f.questItem("done:"+q.ID, 1)
+		if next, _ := f.storyThread(q.Threads); next != nil {
+			f.Marks["thread:"+q.ID+":"+next.ID] = 1
+		}
 		if q.Evidence != nil || q.Item != "" {
 			f.retirePickedDrops()
 		}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Linn’s original clue
+
+The journal retains the thread heard at hand-in for smith, nettle, brew, soup and drovers. Older saves keep the lead and the ending without guessing which clue the player heard. All five smith branches failed after advancing in the old build. The new tests advance and reload through the remaining quests, check Tess’s handoff and cover a legacy save. In an isolated Chrome fixture [Linn’s brass shaving](proofs/expedition-thread-KA1vcM/smith.webp) remains after the bell, and View opens [The night watch](proofs/expedition-thread-KA1vcM/watch.webp) as an offer.
+
+The [campaign before this fix](proofs/expedition-thread-KA1vcM/campaign.txt) on 8ef9482f completed 708 encounters with 106 skipped interrupts, two knockdowns, no wipes, 45 reloads and 668 local quest approaches. The first knockdown was in encounter 613. The journey between Sol’s final bond and Candlefen included commission preparation and 45 encounters for 11 company XP. A completionist route through low-level areas is a poor proxy for new-player difficulty. From server run GOMAXPROCS=1 KITHLANDS_PILGRIMAGE=1219/grand-alt-relaxed KITHLANDS_PILGRIMAGE_LOOT=manual nice -n 19 go test ./cmd/mill_preview -timeout 45m -run '^TestPilgrimage$' -count=1 -v.
+
 ## December 19 · Live inventory comparisons
 
 In [the storage test](proofs/expedition-hints-0az0Id/locks.webp), the pointer stayed over the second helmet while the server locked and unlocked it. The protection line appeared and disappeared, then selecting the piece revealed its comparison. Mail, reserve persistence and the vault round trip passed in headless Chrome. The same row update runs in crafting, party and journal lists. Those views still need individual review.
