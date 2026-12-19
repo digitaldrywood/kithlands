@@ -331,6 +331,44 @@ func TestPairBreaks(t *testing.T) {
 	}
 }
 
+func TestComboPromptAvailability(t *testing.T) {
+	for _, combo := range []string{"Breach", "Fracture"} {
+		t.Run(combo, func(t *testing.T) {
+			f, e := pairFight(t, "Breach")
+			key := duetWindow
+			if combo == "Fracture" {
+				f.unlock("mira")
+				f.awardXP(600)
+				key = "link:interrupt"
+			}
+			f.Cooldowns[key] = 4
+			e.Chasing = true
+			check := func(want bool) fieldSkill {
+				t.Helper()
+				s := f.frame(false).Skills[2]
+				if s.ID != "spark" || s.Link == "" || (s.LinkTime > 0) != want || (s.LinkName == combo) != want {
+					t.Fatalf("want prompt %t, got %q %.2f, %s", want, s.LinkName, s.LinkTime, s.Reason)
+				}
+				return s
+			}
+			s := check(true)
+			f.Cooldowns[s.ID] = 4 - s.Duration
+			check(false)
+			f.Cooldowns[s.ID] -= 0.5
+			check(true)
+			f.Mana[s.Owner] = 0
+			check(false)
+			f.Mana[s.Owner] = 100
+			check(true)
+			f.Progress.HP[s.Owner] = 0
+			check(false)
+			f.Progress.HP[s.Owner] = 1
+			e.Chasing = false
+			check(false)
+		})
+	}
+}
+
 func TestFollowUpLimit(t *testing.T) {
 	f := marchingTrio(t)
 	f.awardXP(600)

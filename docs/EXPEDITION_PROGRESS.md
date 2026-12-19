@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Only show reachable combos
+
+I used Bulwark with Springwell still recovering in a hidden Chrome window on a private save. [Before](proofs/expedition-lineups-Xl88N4/DwVpLu-haven.webp), Haven offered a 4.6 second window with 6.8 seconds of cooldown left. [After](proofs/expedition-lineups-Xl88N4/g0GXy1-haven.webp), Springwell shows its cooldown alone. The skill description still teaches Haven. Both pairs and trios check the resource lock, combat state, cooldown and cast length before suggesting a finishing move.
+
+TestComboPromptAvailability reproduced a Breach prompt without mana and a Fracture prompt at exact expiry. Both failed on dd37e288 and passed after the change. In server/cmd/mill_preview, nice -n 18 go test . -run '^Test(ComboPromptAvailability|LanternFinishingBlow|SecondLantern|SurgeLastHit|PartyLinks|FirstPair|PairAutoAndReload|PairBreaks|FollowUpLimit|DroverLeads|EveryJournalLevel)$' -count=1 passed.
+
 ## December 18 · Credit on the killing blow
 
 I replayed a level-three pair’s accepted lantern hunt with the Briar Wolf wounded to 26 HP in an isolated save. Both Chrome runs used only 1 and 3. [Riposte left 8 HP](proofs/expedition-finish-NHzb6K/NHzb6K-opening.webp). On c2a06240, [Cinder killed the wolf but left 1/2](proofs/expedition-finish-NHzb6K/BCnHrP-kill.webp). [The same kill now earns 2/2](proofs/expedition-finish-NHzb6K/NHzb6K-kill.webp) and directs the party back to Elin. Both runs retained the 12 XP notice and the unclaimed drop.
