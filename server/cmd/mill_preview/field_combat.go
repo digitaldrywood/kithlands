@@ -819,11 +819,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		var levy levyRule
 		rebound := false
 		resonateOnHit := false
+		wounding := resonant
 		for _, announced := range spec.Phases {
 			if !echo && announced.Name == cast {
 				levy = announced.Levy
 				rebound = announced.Rebound != ""
 				resonateOnHit = announced.ResonateOnHit
+				wounding = wounding || resonateOnHit || announced.WoundOnHit
 				phase.Power = announced.Power + announced.Impact
 				if announced.Release != "" {
 					release = announced.Release
@@ -857,7 +859,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				} else {
 					exposed++
 				}
-				if (resonant || resonateOnHit) && !echo && blocked&(1<<j) == 0 {
+				if wounding && !echo && blocked&(1<<j) == 0 {
 					// A new primary refreshes the wound, never stacks it.
 					f.Cooldowns["wound:"+f.Lineup[j]] = f.rules.Resonance.WoundSeconds
 				}

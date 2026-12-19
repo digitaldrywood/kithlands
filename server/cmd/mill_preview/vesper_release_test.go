@@ -32,6 +32,7 @@ func TestQueenIsolation(t *testing.T) {
 		for j, original := range queen {
 			original.Release = ""
 			original.Impact = 0
+			original.WoundOnHit = false
 			if spec.Phases[j] != original {
 				t.Fatalf("unexpected elite phase at %s: %+v", stage.Patrol, spec.Phases[j])
 			}
@@ -47,6 +48,48 @@ func TestQueenIsolation(t *testing.T) {
 	for _, e := range f.Foes {
 		if (e.Kind == "boss") != (e.ID == f.reprise.Boss) {
 			t.Fatalf("unexpected Queen placement: %s", e.ID)
+		}
+	}
+}
+
+func TestQueenHealingPenalty(t *testing.T) {
+	for _, hp := range []int{100, 50, 20} {
+		for _, response := range []string{"stand", "guard", "interrupt", "dodge"} {
+			t.Run(fmt.Sprintf("%d_%s", hp, response), func(t *testing.T) {
+				f, e := belfryTrial(t, 6)
+				i := slices.IndexFunc(f.Foes, func(enemy foeState) bool { return enemy.ID == e.ID })
+				e.HP, e.Hits, e.Chasing, e.Timer = e.MaxHP*hp/100, 1, true, 0
+				e.Threat[tank] = 100
+				f.Target = e.ID
+				f.advanceFoe(i, .01)
+				if !liveBlast(e) || e.Level >= f.rules.Resonance.Level {
+					t.Fatal("expected normal first-visit bell", e)
+				}
+				warning := f.frame(false).Enemies[i].CastWarning
+				if (warning == "Unguarded hit · Healing -30% for 4s") != (hp != 50) {
+					t.Fatal("unexpected healing warning", e.Cast, warning)
+				}
+				duration := e.Remaining
+				if hp == 100 {
+					e.HP = e.MaxHP / 2
+				}
+				switch response {
+				case "guard", "interrupt":
+					f.resolveCast(response, e)
+					if f.frame(false).Enemies[i].CastWarning != "" {
+						t.Fatal("healing warning after counter")
+					}
+				case "dodge":
+					f.Members[tank].X = e.AOEX + e.Radius + 1
+				}
+				f.advanceFoe(i, duration)
+				for j, m := range f.frame(false).Party {
+					want := hp != 50 && response != "guard" && response != "interrupt" && (response != "dodge" || j != tank)
+					if (m.Wound > 0) != want || (m.HealLoss > 0) != want || e.Aftershock {
+						t.Fatal("unexpected bell impact", j, m.Wound, m.HealLoss, e.Aftershock)
+					}
+				}
+			})
 		}
 	}
 }

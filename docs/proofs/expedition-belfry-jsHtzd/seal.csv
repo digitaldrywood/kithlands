@@ -1,0 +1,33 @@
+rule,phase,policy,counters,knockdowns,minimum_hp_percent,aftershocks,echo_hits,win,seconds
+rebound,none,active,6,0,60,0,0,1,28.8
+rebound,none,slower,5,0,60,0,0,1,33.0
+rebound,none,uncountered,0,0,33,0,0,1,30.6
+rebound,none,basic,0,0,39,0,0,1,48.6
+rebound,middle,active,6,0,60,0,0,1,28.8
+rebound,middle,slower,5,0,60,0,0,1,33.0
+rebound,middle,uncountered,0,0,33,0,0,1,30.6
+rebound,middle,basic,0,0,39,0,0,1,48.6
+rebound,final,active,6,0,60,0,0,1,28.8
+rebound,final,slower,5,0,60,1,0,1,33.0
+rebound,final,uncountered,0,0,33,1,0,1,30.6
+rebound,final,basic,0,0,39,2,0,1,48.6
+rebound,middle and final,active,6,0,60,0,0,1,28.8
+rebound,middle and final,slower,5,0,60,1,0,1,33.0
+rebound,middle and final,uncountered,0,0,33,1,0,1,30.6
+rebound,middle and final,basic,0,0,39,2,0,1,48.6
+wound,none,active,6,0,60,0,0,1,28.8
+wound,none,slower,5,0,60,0,0,1,33.0
+wound,none,uncountered,0,0,33,0,0,1,30.6
+wound,none,basic,0,0,39,0,0,1,48.6
+wound,opening,active,6,0,60,0,0,1,28.8
+wound,opening,slower,5,0,60,0,0,1,33.0
+wound,opening,uncountered,0,0,33,0,0,1,30.6
+wound,opening,basic,0,0,16,0,0,1,52.2
+wound,final,active,6,0,60,0,0,1,28.8
+wound,final,slower,5,0,60,0,0,1,33.0
+wound,final,uncountered,0,0,33,0,0,1,30.6
+wound,final,basic,0,0,26,0,0,1,48.6
+wound,opening and final,active,6,0,60,0,0,1,28.8
+wound,opening and final,slower,5,0,60,0,0,1,33.0
+wound,opening and final,uncountered,0,0,33,0,0,1,30.6
+wound,opening and final,basic,0,1,0,0,0,1,52.2

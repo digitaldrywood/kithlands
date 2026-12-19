@@ -78,6 +78,7 @@ type fieldPhase struct {
 	ResonateOnHit                       bool
 	Levy                                levyRule
 	Name, Release, Bell, Rebound        string
+	WoundOnHit                          bool
 	Threshold, Windup, Radius, Interval float64
 	Power, Frequency, Impact            int
 	Pursuit                             float64

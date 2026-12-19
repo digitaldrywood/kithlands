@@ -1017,6 +1017,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Keep party target buttons available during area attacks](EXPEDITION_PROGRESS.md#december-18--finding-the-caster-behind-a-party-warning)
 - [x] [Complete the Ninth Lock fight, loot one body and release the wheel](EXPEDITION_PROGRESS.md#december-18--from-the-last-escort-to-the-release-wheel)
 - [x] [Compare four campaign approaches through the Archivist and recover a wiped party](EXPEDITION_PROGRESS.md#december-18--what-happens-when-the-leader-stops-using-skills)
+- [x] [Show and prevent the healing penalty on both Queen rings](EXPEDITION_PROGRESS.md#december-18--the-cost-of-ignoring-the-bells)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

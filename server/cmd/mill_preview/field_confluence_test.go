@@ -78,7 +78,7 @@ func (c *campaign) followFrontier() {
 	}
 }
 
-func (c *campaign) recoverArchivist(route string) {
+func (c *campaign) recoverParty(route string) {
 	c.f = reloadOrders(c.t, c.f)
 	if route == "reclaim" {
 		c.tick("recovery:release")
@@ -92,20 +92,28 @@ func (c *campaign) recoverArchivist(route string) {
 		}
 	}
 	c.tick("recovery:" + route)
-	if c.f.departed() || !c.f.Rescue.Active || c.f.frontierStage().Patrol != "cf_boss" {
-		c.fail("lost the Archivist encounter")
+	if c.f.departed() {
+		c.fail("failed to recover party")
 	}
 	c.f = reloadOrders(c.t, c.f)
 	leader := tank
 	c.input(fieldCommand{Leader: &leader})
 }
 
+func (c *campaign) recoverArchivist(route string) {
+	c.recoverParty(route)
+	if !c.f.Rescue.Active || c.f.frontierStage().Patrol != "cf_boss" {
+		c.fail("lost the Archivist encounter")
+	}
+}
+
 func (c *campaign) rescueRoute(stopAtBoss bool) {
 	checkRecovery := c.companionsOnly && c.f.graveyards
+	initialWipes := c.wipes
 
 	for range 750 {
 		if checkRecovery && c.f.departed() {
-			if c.wipes != 1 || c.f.frontierStage().Patrol != "cf_boss" {
+			if c.wipes != initialWipes+1 || c.f.frontierStage().Patrol != "cf_boss" {
 				c.fail("unexpected defeat before the Archivist")
 			}
 			c.recoverArchivist("reclaim")

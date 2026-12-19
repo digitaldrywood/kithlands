@@ -909,13 +909,27 @@ func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
 	c.acceptQuest("vesper")
 	c.visit("amber_gate")
 	c.visit("amber_arch")
+	f.graveyards = mode == "basic"
 	c.turn("engage:vault_hound")
 	for i := 0; i < 300 && f.Marks["kill:warden_hound"] == 0; i++ {
+		if f.departed() {
+			if mode != "basic" || c.wipes != 1 {
+				c.fail("unexpected defeat at Vesper")
+			}
+			c.recoverParty("reclaim")
+			f = c.f
+			f.graveyards = true
+			c.companionsOnly = false
+			c.report("Reclaimed at Vesper")
+			c.turn("engage:vault_hound")
+			continue
+		}
 		c.fight()
 	}
 	if f.Marks["kill:warden_hound"] != 1 {
 		c.fail("failed to defeat Vesper")
 	}
+	c.companionsOnly = mode == "basic"
 	c.visit("amber_return")
 	c.visit("hermit")
 	c.claim("vesper")
@@ -967,10 +981,11 @@ func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
 		}
 	}
 	c.report("All first contracts")
+	beforeRescue := c.wipes
 	c.f.graveyards = mode == "basic"
 	c.rescue()
 	c.report("Confluence")
-	if mode == "basic" && (c.wipes != 1 || c.companionsOnly) {
+	if mode == "basic" && (c.wipes != beforeRescue+1 || c.companionsOnly) {
 		c.fail("expected one defeat and a successful return")
 	}
 	f = c.f

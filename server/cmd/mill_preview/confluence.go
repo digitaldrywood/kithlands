@@ -90,6 +90,7 @@ func (f *fieldSession) initConfluence(dir string) error {
 	for i := range f.rescue.elitePhases {
 		f.rescue.elitePhases[i].Release = ""
 		f.rescue.elitePhases[i].Impact = 0
+		f.rescue.elitePhases[i].WoundOnHit = false
 	}
 	f.rescue.Boundary = len(f.rescue.Stages)
 	f.rescue.Stages = append(f.rescue.Stages, f.rescue.Return.Stages...)

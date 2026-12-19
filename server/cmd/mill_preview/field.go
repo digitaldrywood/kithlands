@@ -894,6 +894,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 						e.WindupCue = phase.Release
 					}
 					e.CastWarning = phase.Levy.Warning
+					if phase.WoundOnHit && unguarded {
+						r := f.rules.Resonance
+						e.CastWarning = fmt.Sprintf("Unguarded hit · Healing -%d%% for %gs", r.WoundPercent, r.WoundSeconds)
+					}
 					if phase.Rebound != "" {
 						e.CastWarning = phase.Rebound
 						if unguarded {

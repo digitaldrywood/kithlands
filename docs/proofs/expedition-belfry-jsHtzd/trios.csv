@@ -1,0 +1,514 @@
+rule,policy,tank,damage,healer,tank_level,damage_level,healer_level,counters,knockdowns,minimum_hp_percent,boss_hp,seconds
+baseline,uncountered,alden,rook,mira,6,6,6,0,0,6,0,46.9
+baseline,uncountered,alden,rook,fenn,6,6,6,0,0,20,0,47.8
+baseline,uncountered,alden,rook,oren,6,6,6,0,3,0,1972,55.0
+baseline,uncountered,alden,kest,mira,6,6,6,0,0,20,0,50.5
+baseline,uncountered,alden,kest,fenn,6,6,6,0,3,0,1972,49.6
+baseline,uncountered,alden,kest,oren,6,6,6,0,3,0,1972,67.6
+baseline,uncountered,alden,vara,mira,6,6,6,0,0,16,0,51.4
+baseline,uncountered,alden,vara,fenn,6,6,6,0,0,18,0,51.4
+baseline,uncountered,alden,vara,oren,6,6,6,0,0,9,0,49.6
+baseline,uncountered,brin,rook,mira,6,6,6,0,0,33,0,48.7
+baseline,uncountered,brin,rook,fenn,6,6,6,0,0,25,0,49.6
+baseline,uncountered,brin,rook,oren,6,6,6,0,0,26,0,46.9
+baseline,uncountered,brin,kest,mira,6,6,6,0,0,28,0,52.3
+baseline,uncountered,brin,kest,fenn,6,6,6,0,0,36,0,52.3
+baseline,uncountered,brin,kest,oren,6,6,6,0,0,9,0,51.4
+baseline,uncountered,brin,vara,mira,6,6,6,0,0,37,0,53.2
+baseline,uncountered,brin,vara,fenn,6,6,6,0,0,37,0,53.2
+baseline,uncountered,brin,vara,oren,6,6,6,0,0,41,0,53.2
+baseline,uncountered,sol,rook,mira,6,6,6,0,1,0,0,60.4
+baseline,uncountered,sol,rook,fenn,6,6,6,0,0,5,0,52.3
+baseline,uncountered,sol,rook,oren,6,6,6,0,0,12,0,46.9
+baseline,uncountered,sol,kest,mira,6,6,6,0,0,4,0,54.1
+baseline,uncountered,sol,kest,fenn,6,6,6,0,0,4,0,55.0
+baseline,uncountered,sol,kest,oren,6,6,6,0,0,25,0,50.5
+baseline,uncountered,sol,vara,mira,6,6,6,0,0,37,0,55.9
+baseline,uncountered,sol,vara,fenn,6,6,6,0,0,37,0,55.9
+baseline,uncountered,sol,vara,oren,6,6,6,0,0,33,0,54.1
+baseline,attentive,alden,rook,mira,6,6,6,8,0,34,0,44.2
+baseline,attentive,alden,rook,fenn,6,6,6,8,0,34,0,44.2
+baseline,attentive,alden,rook,oren,6,6,6,8,0,29,0,42.4
+baseline,attentive,alden,kest,mira,6,6,6,9,0,18,0,48.7
+baseline,attentive,alden,kest,fenn,6,6,6,9,0,16,0,48.7
+baseline,attentive,alden,kest,oren,6,6,6,9,0,6,0,46.9
+baseline,attentive,alden,vara,mira,6,6,6,7,0,72,0,46.9
+baseline,attentive,alden,vara,fenn,6,6,6,7,0,70,0,46.9
+baseline,attentive,alden,vara,oren,6,6,6,7,0,70,0,46.9
+baseline,attentive,brin,rook,mira,6,6,6,7,0,49,0,46.0
+baseline,attentive,brin,rook,fenn,6,6,6,8,0,17,0,46.9
+baseline,attentive,brin,rook,oren,6,6,6,7,0,17,0,45.1
+baseline,attentive,brin,kest,mira,6,6,6,8,0,65,0,49.6
+baseline,attentive,brin,kest,fenn,6,6,6,8,0,63,0,49.6
+baseline,attentive,brin,kest,oren,6,6,6,8,0,63,0,49.6
+baseline,attentive,brin,vara,mira,6,6,6,7,0,58,0,50.5
+baseline,attentive,brin,vara,fenn,6,6,6,7,0,55,0,50.5
+baseline,attentive,brin,vara,oren,6,6,6,7,0,55,0,50.5
+baseline,attentive,sol,rook,mira,6,6,6,9,0,29,0,48.7
+baseline,attentive,sol,rook,fenn,6,6,6,8,0,34,0,47.8
+baseline,attentive,sol,rook,oren,6,6,6,8,0,27,0,46.9
+baseline,attentive,sol,kest,mira,6,6,6,9,0,44,0,52.3
+baseline,attentive,sol,kest,fenn,6,6,6,9,0,44,0,52.3
+baseline,attentive,sol,kest,oren,6,6,6,9,0,44,0,51.4
+baseline,attentive,sol,vara,mira,6,6,6,6,0,75,0,51.4
+baseline,attentive,sol,vara,fenn,6,6,6,6,0,73,0,51.4
+baseline,attentive,sol,vara,oren,6,6,6,6,0,73,0,51.4
+baseline,relaxed,alden,rook,mira,6,6,6,8,0,34,0,51.1
+baseline,relaxed,alden,rook,fenn,6,6,6,8,0,34,0,51.1
+baseline,relaxed,alden,rook,oren,6,6,6,8,0,34,0,49.6
+baseline,relaxed,alden,kest,mira,6,6,6,8,0,20,0,52.6
+baseline,relaxed,alden,kest,fenn,6,6,6,8,0,20,0,52.6
+baseline,relaxed,alden,kest,oren,6,6,6,8,0,30,0,51.1
+baseline,relaxed,alden,vara,mira,6,6,6,7,0,72,0,52.6
+baseline,relaxed,alden,vara,fenn,6,6,6,7,0,70,0,52.6
+baseline,relaxed,alden,vara,oren,6,6,6,7,0,70,0,52.6
+baseline,relaxed,brin,rook,mira,6,6,6,8,0,46,0,51.1
+baseline,relaxed,brin,rook,fenn,6,6,6,8,0,44,0,51.1
+baseline,relaxed,brin,rook,oren,6,6,6,8,0,57,0,52.6
+baseline,relaxed,brin,kest,mira,6,6,6,7,0,34,0,54.1
+baseline,relaxed,brin,kest,fenn,6,6,6,7,0,31,0,54.1
+baseline,relaxed,brin,kest,oren,6,6,6,7,0,33,0,54.1
+baseline,relaxed,brin,vara,mira,6,6,6,6,0,71,0,55.6
+baseline,relaxed,brin,vara,fenn,6,6,6,6,0,71,0,55.6
+baseline,relaxed,brin,vara,oren,6,6,6,6,0,71,0,55.6
+baseline,relaxed,sol,rook,mira,6,6,6,8,0,41,0,52.6
+baseline,relaxed,sol,rook,fenn,6,6,6,8,0,40,0,52.6
+baseline,relaxed,sol,rook,oren,6,6,6,7,0,40,0,51.1
+baseline,relaxed,sol,kest,mira,6,6,6,9,0,53,0,55.6
+baseline,relaxed,sol,kest,fenn,6,6,6,9,0,53,0,55.6
+baseline,relaxed,sol,kest,oren,6,6,6,9,0,53,0,55.6
+baseline,relaxed,sol,vara,mira,6,6,6,6,0,38,0,57.1
+baseline,relaxed,sol,vara,fenn,6,6,6,6,0,38,0,57.1
+baseline,relaxed,sol,vara,oren,6,6,6,6,0,38,0,57.1
+baseline,basic,alden,rook,mira,6,6,6,0,3,0,1972,55.0
+baseline,basic,alden,rook,fenn,6,6,6,0,3,0,1972,51.4
+baseline,basic,alden,rook,oren,6,6,6,0,3,0,1972,51.4
+baseline,basic,alden,kest,mira,6,6,6,0,3,0,1972,56.8
+baseline,basic,alden,kest,fenn,6,6,6,0,3,0,1972,56.8
+baseline,basic,alden,kest,oren,6,6,6,0,3,0,1972,56.8
+baseline,basic,alden,vara,mira,6,6,6,0,3,0,1972,51.4
+baseline,basic,alden,vara,fenn,6,6,6,0,3,0,1972,45.1
+baseline,basic,alden,vara,oren,6,6,6,0,3,0,1972,45.1
+baseline,basic,brin,rook,mira,6,6,6,0,3,0,1972,51.4
+baseline,basic,brin,rook,fenn,6,6,6,0,3,0,1972,51.4
+baseline,basic,brin,rook,oren,6,6,6,0,3,0,1972,51.4
+baseline,basic,brin,kest,mira,6,6,6,0,3,0,1972,52.3
+baseline,basic,brin,kest,fenn,6,6,6,0,3,0,1972,53.2
+baseline,basic,brin,kest,oren,6,6,6,0,3,0,1972,53.2
+baseline,basic,brin,vara,mira,6,6,6,0,3,0,1972,45.1
+baseline,basic,brin,vara,fenn,6,6,6,0,3,0,1972,36.1
+baseline,basic,brin,vara,oren,6,6,6,0,3,0,1972,36.1
+baseline,basic,sol,rook,mira,6,6,6,0,3,0,1972,55.0
+baseline,basic,sol,rook,fenn,6,6,6,0,3,0,1972,51.4
+baseline,basic,sol,rook,oren,6,6,6,0,3,0,1972,51.4
+baseline,basic,sol,kest,mira,6,6,6,0,3,0,1972,56.8
+baseline,basic,sol,kest,fenn,6,6,6,0,3,0,1972,56.8
+baseline,basic,sol,kest,oren,6,6,6,0,3,0,1972,56.8
+baseline,basic,sol,vara,mira,6,6,6,0,3,0,1972,51.4
+baseline,basic,sol,vara,fenn,6,6,6,0,3,0,1972,45.1
+baseline,basic,sol,vara,oren,6,6,6,0,3,0,1972,45.1
+middle rebound,uncountered,alden,rook,mira,6,6,6,0,3,0,1972,49.6
+middle rebound,uncountered,alden,rook,fenn,6,6,6,0,3,0,1972,52.3
+middle rebound,uncountered,alden,rook,oren,6,6,6,0,3,0,1972,39.7
+middle rebound,uncountered,alden,kest,mira,6,6,6,0,3,0,1972,36.1
+middle rebound,uncountered,alden,kest,fenn,6,6,6,0,3,0,1972,51.4
+middle rebound,uncountered,alden,kest,oren,6,6,6,0,3,0,1972,41.5
+middle rebound,uncountered,alden,vara,mira,6,6,6,0,3,0,1972,36.1
+middle rebound,uncountered,alden,vara,fenn,6,6,6,0,0,16,0,51.4
+middle rebound,uncountered,alden,vara,oren,6,6,6,0,3,0,1972,41.5
+middle rebound,uncountered,brin,rook,mira,6,6,6,0,3,0,1972,38.8
+middle rebound,uncountered,brin,rook,fenn,6,6,6,0,0,8,0,48.7
+middle rebound,uncountered,brin,rook,oren,6,6,6,0,3,0,1972,43.3
+middle rebound,uncountered,brin,kest,mira,6,6,6,0,3,0,1972,37.9
+middle rebound,uncountered,brin,kest,fenn,6,6,6,0,3,0,1972,66.7
+middle rebound,uncountered,brin,kest,oren,6,6,6,0,3,0,1972,43.3
+middle rebound,uncountered,brin,vara,mira,6,6,6,0,0,37,0,53.2
+middle rebound,uncountered,brin,vara,fenn,6,6,6,0,0,37,0,53.2
+middle rebound,uncountered,brin,vara,oren,6,6,6,0,0,41,0,53.2
+middle rebound,uncountered,sol,rook,mira,6,6,6,0,3,0,1972,57.7
+middle rebound,uncountered,sol,rook,fenn,6,6,6,0,3,0,1972,41.5
+middle rebound,uncountered,sol,rook,oren,6,6,6,0,3,0,1972,51.4
+middle rebound,uncountered,sol,kest,mira,6,6,6,0,0,1,0,53.2
+middle rebound,uncountered,sol,kest,fenn,6,6,6,0,3,0,1972,73.9
+middle rebound,uncountered,sol,kest,oren,6,6,6,0,3,0,1972,57.7
+middle rebound,uncountered,sol,vara,mira,6,6,6,0,1,0,0,71.2
+middle rebound,uncountered,sol,vara,fenn,6,6,6,0,0,24,0,56.8
+middle rebound,uncountered,sol,vara,oren,6,6,6,0,3,0,1972,52.3
+middle rebound,attentive,alden,rook,mira,6,6,6,8,0,10,0,44.2
+middle rebound,attentive,alden,rook,fenn,6,6,6,8,0,29,0,44.2
+middle rebound,attentive,alden,rook,oren,6,6,6,8,0,1,0,44.2
+middle rebound,attentive,alden,kest,mira,6,6,6,8,0,10,0,48.7
+middle rebound,attentive,alden,kest,fenn,6,6,6,6,3,0,1972,60.4
+middle rebound,attentive,alden,kest,oren,6,6,6,8,0,1,0,46.9
+middle rebound,attentive,alden,vara,mira,6,6,6,7,0,72,0,46.9
+middle rebound,attentive,alden,vara,fenn,6,6,6,7,0,70,0,46.9
+middle rebound,attentive,alden,vara,oren,6,6,6,7,0,70,0,46.9
+middle rebound,attentive,brin,rook,mira,6,6,6,7,0,49,0,46.0
+middle rebound,attentive,brin,rook,fenn,6,6,6,8,0,17,0,46.9
+middle rebound,attentive,brin,rook,oren,6,6,6,7,0,17,0,45.1
+middle rebound,attentive,brin,kest,mira,6,6,6,8,0,65,0,49.6
+middle rebound,attentive,brin,kest,fenn,6,6,6,8,0,63,0,49.6
+middle rebound,attentive,brin,kest,oren,6,6,6,8,0,63,0,49.6
+middle rebound,attentive,brin,vara,mira,6,6,6,7,0,58,0,50.5
+middle rebound,attentive,brin,vara,fenn,6,6,6,7,0,55,0,50.5
+middle rebound,attentive,brin,vara,oren,6,6,6,7,0,55,0,50.5
+middle rebound,attentive,sol,rook,mira,6,6,6,9,0,34,0,49.6
+middle rebound,attentive,sol,rook,fenn,6,6,6,9,0,34,0,48.7
+middle rebound,attentive,sol,rook,oren,6,6,6,9,0,34,0,47.8
+middle rebound,attentive,sol,kest,mira,6,6,6,9,0,44,0,52.3
+middle rebound,attentive,sol,kest,fenn,6,6,6,9,0,44,0,52.3
+middle rebound,attentive,sol,kest,oren,6,6,6,9,0,44,0,51.4
+middle rebound,attentive,sol,vara,mira,6,6,6,6,0,75,0,51.4
+middle rebound,attentive,sol,vara,fenn,6,6,6,6,0,73,0,51.4
+middle rebound,attentive,sol,vara,oren,6,6,6,6,0,73,0,51.4
+middle rebound,relaxed,alden,rook,mira,6,6,6,9,0,34,0,51.1
+middle rebound,relaxed,alden,rook,fenn,6,6,6,9,0,34,0,51.1
+middle rebound,relaxed,alden,rook,oren,6,6,6,9,0,34,0,51.1
+middle rebound,relaxed,alden,kest,mira,6,6,6,9,0,37,0,52.6
+middle rebound,relaxed,alden,kest,fenn,6,6,6,9,0,37,0,52.6
+middle rebound,relaxed,alden,kest,oren,6,6,6,8,0,30,0,51.1
+middle rebound,relaxed,alden,vara,mira,6,6,6,7,0,72,0,52.6
+middle rebound,relaxed,alden,vara,fenn,6,6,6,7,0,70,0,52.6
+middle rebound,relaxed,alden,vara,oren,6,6,6,7,0,70,0,52.6
+middle rebound,relaxed,brin,rook,mira,6,6,6,8,0,46,0,51.1
+middle rebound,relaxed,brin,rook,fenn,6,6,6,8,0,44,0,51.1
+middle rebound,relaxed,brin,rook,oren,6,6,6,8,0,57,0,52.6
+middle rebound,relaxed,brin,kest,mira,6,6,6,7,0,34,0,54.1
+middle rebound,relaxed,brin,kest,fenn,6,6,6,7,0,31,0,54.1
+middle rebound,relaxed,brin,kest,oren,6,6,6,7,0,33,0,54.1
+middle rebound,relaxed,brin,vara,mira,6,6,6,6,0,71,0,55.6
+middle rebound,relaxed,brin,vara,fenn,6,6,6,6,0,71,0,55.6
+middle rebound,relaxed,brin,vara,oren,6,6,6,6,0,71,0,55.6
+middle rebound,relaxed,sol,rook,mira,6,6,6,8,0,41,0,52.6
+middle rebound,relaxed,sol,rook,fenn,6,6,6,8,0,40,0,52.6
+middle rebound,relaxed,sol,rook,oren,6,6,6,7,0,40,0,51.1
+middle rebound,relaxed,sol,kest,mira,6,6,6,9,0,53,0,55.6
+middle rebound,relaxed,sol,kest,fenn,6,6,6,9,0,53,0,55.6
+middle rebound,relaxed,sol,kest,oren,6,6,6,9,0,53,0,55.6
+middle rebound,relaxed,sol,vara,mira,6,6,6,6,0,38,0,57.1
+middle rebound,relaxed,sol,vara,fenn,6,6,6,6,0,38,0,57.1
+middle rebound,relaxed,sol,vara,oren,6,6,6,6,0,38,0,57.1
+middle rebound,basic,alden,rook,mira,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,alden,rook,fenn,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,alden,rook,oren,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,alden,kest,mira,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,alden,kest,fenn,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,alden,kest,oren,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,alden,vara,mira,6,6,6,0,3,0,1972,51.4
+middle rebound,basic,alden,vara,fenn,6,6,6,0,3,0,1972,45.1
+middle rebound,basic,alden,vara,oren,6,6,6,0,3,0,1972,45.1
+middle rebound,basic,brin,rook,mira,6,6,6,0,3,0,1972,51.4
+middle rebound,basic,brin,rook,fenn,6,6,6,0,3,0,1972,51.4
+middle rebound,basic,brin,rook,oren,6,6,6,0,3,0,1972,51.4
+middle rebound,basic,brin,kest,mira,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,brin,kest,fenn,6,6,6,0,3,0,1972,53.2
+middle rebound,basic,brin,kest,oren,6,6,6,0,3,0,1972,53.2
+middle rebound,basic,brin,vara,mira,6,6,6,0,3,0,1972,45.1
+middle rebound,basic,brin,vara,fenn,6,6,6,0,3,0,1972,36.1
+middle rebound,basic,brin,vara,oren,6,6,6,0,3,0,1972,36.1
+middle rebound,basic,sol,rook,mira,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,sol,rook,fenn,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,sol,rook,oren,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,sol,kest,mira,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,sol,kest,fenn,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,sol,kest,oren,6,6,6,0,3,0,1972,47.8
+middle rebound,basic,sol,vara,mira,6,6,6,0,3,0,1972,51.4
+middle rebound,basic,sol,vara,fenn,6,6,6,0,3,0,1972,45.1
+middle rebound,basic,sol,vara,oren,6,6,6,0,3,0,1972,45.1
+final rebound,uncountered,alden,rook,mira,6,6,6,0,3,0,1972,41.5
+final rebound,uncountered,alden,rook,fenn,6,6,6,0,3,0,1972,43.3
+final rebound,uncountered,alden,rook,oren,6,6,6,0,3,0,1972,39.7
+final rebound,uncountered,alden,kest,mira,6,6,6,0,3,0,1972,47.8
+final rebound,uncountered,alden,kest,fenn,6,6,6,0,3,0,1972,46.0
+final rebound,uncountered,alden,kest,oren,6,6,6,0,3,0,1972,42.4
+final rebound,uncountered,alden,vara,mira,6,6,6,0,2,0,0,54.1
+final rebound,uncountered,alden,vara,fenn,6,6,6,0,0,23,0,51.4
+final rebound,uncountered,alden,vara,oren,6,6,6,0,1,0,0,49.6
+final rebound,uncountered,brin,rook,mira,6,6,6,0,3,0,1972,47.8
+final rebound,uncountered,brin,rook,fenn,6,6,6,0,2,0,0,50.5
+final rebound,uncountered,brin,rook,oren,6,6,6,0,3,0,1972,47.8
+final rebound,uncountered,brin,kest,mira,6,6,6,0,0,22,0,52.3
+final rebound,uncountered,brin,kest,fenn,6,6,6,0,0,36,0,52.3
+final rebound,uncountered,brin,kest,oren,6,6,6,0,2,0,0,55.0
+final rebound,uncountered,brin,vara,mira,6,6,6,0,0,37,0,53.2
+final rebound,uncountered,brin,vara,fenn,6,6,6,0,0,37,0,53.2
+final rebound,uncountered,brin,vara,oren,6,6,6,0,0,41,0,53.2
+final rebound,uncountered,sol,rook,mira,6,6,6,0,3,0,1972,57.7
+final rebound,uncountered,sol,rook,fenn,6,6,6,0,0,5,0,52.3
+final rebound,uncountered,sol,rook,oren,6,6,6,0,3,0,1972,48.7
+final rebound,uncountered,sol,kest,mira,6,6,6,0,2,0,0,56.8
+final rebound,uncountered,sol,kest,fenn,6,6,6,0,2,0,0,55.9
+final rebound,uncountered,sol,kest,oren,6,6,6,0,3,0,1972,48.7
+final rebound,uncountered,sol,vara,mira,6,6,6,0,1,0,0,55.9
+final rebound,uncountered,sol,vara,fenn,6,6,6,0,0,37,0,55.9
+final rebound,uncountered,sol,vara,oren,6,6,6,0,1,0,0,55.0
+final rebound,attentive,alden,rook,mira,6,6,6,7,3,0,1972,44.2
+final rebound,attentive,alden,rook,fenn,6,6,6,9,3,0,1972,51.4
+final rebound,attentive,alden,rook,oren,6,6,6,8,0,29,0,42.4
+final rebound,attentive,alden,kest,mira,6,6,6,9,0,37,0,47.8
+final rebound,attentive,alden,kest,fenn,6,6,6,9,0,37,0,48.7
+final rebound,attentive,alden,kest,oren,6,6,6,7,3,0,1972,43.3
+final rebound,attentive,alden,vara,mira,6,6,6,7,0,72,0,46.9
+final rebound,attentive,alden,vara,fenn,6,6,6,7,0,70,0,46.9
+final rebound,attentive,alden,vara,oren,6,6,6,7,0,70,0,46.9
+final rebound,attentive,brin,rook,mira,6,6,6,8,0,42,0,46.9
+final rebound,attentive,brin,rook,fenn,6,6,6,8,0,46,0,46.0
+final rebound,attentive,brin,rook,oren,6,6,6,8,0,46,0,45.1
+final rebound,attentive,brin,kest,mira,6,6,6,8,0,65,0,49.6
+final rebound,attentive,brin,kest,fenn,6,6,6,8,0,63,0,49.6
+final rebound,attentive,brin,kest,oren,6,6,6,8,0,63,0,49.6
+final rebound,attentive,brin,vara,mira,6,6,6,7,0,58,0,50.5
+final rebound,attentive,brin,vara,fenn,6,6,6,7,0,55,0,50.5
+final rebound,attentive,brin,vara,oren,6,6,6,7,0,55,0,50.5
+final rebound,attentive,sol,rook,mira,6,6,6,9,0,13,0,49.6
+final rebound,attentive,sol,rook,fenn,6,6,6,8,0,34,0,47.8
+final rebound,attentive,sol,rook,oren,6,6,6,9,0,10,0,47.8
+final rebound,attentive,sol,kest,mira,6,6,6,9,0,44,0,52.3
+final rebound,attentive,sol,kest,fenn,6,6,6,9,0,44,0,52.3
+final rebound,attentive,sol,kest,oren,6,6,6,9,0,44,0,52.3
+final rebound,attentive,sol,vara,mira,6,6,6,6,0,75,0,51.4
+final rebound,attentive,sol,vara,fenn,6,6,6,6,0,73,0,51.4
+final rebound,attentive,sol,vara,oren,6,6,6,6,0,73,0,51.4
+final rebound,relaxed,alden,rook,mira,6,6,6,8,2,0,0,51.1
+final rebound,relaxed,alden,rook,fenn,6,6,6,8,0,34,0,51.1
+final rebound,relaxed,alden,rook,oren,6,6,6,8,0,34,0,49.6
+final rebound,relaxed,alden,kest,mira,6,6,6,8,3,0,1972,55.6
+final rebound,relaxed,alden,kest,fenn,6,6,6,8,0,37,0,52.6
+final rebound,relaxed,alden,kest,oren,6,6,6,8,0,24,0,51.1
+final rebound,relaxed,alden,vara,mira,6,6,6,7,0,72,0,52.6
+final rebound,relaxed,alden,vara,fenn,6,6,6,7,0,70,0,52.6
+final rebound,relaxed,alden,vara,oren,6,6,6,7,0,70,0,52.6
+final rebound,relaxed,brin,rook,mira,6,6,6,8,0,46,0,51.1
+final rebound,relaxed,brin,rook,fenn,6,6,6,8,0,44,0,51.1
+final rebound,relaxed,brin,rook,oren,6,6,6,8,0,57,0,52.6
+final rebound,relaxed,brin,kest,mira,6,6,6,8,0,6,0,55.6
+final rebound,relaxed,brin,kest,fenn,6,6,6,8,0,4,0,54.1
+final rebound,relaxed,brin,kest,oren,6,6,6,7,3,0,1972,49.6
+final rebound,relaxed,brin,vara,mira,6,6,6,6,0,71,0,55.6
+final rebound,relaxed,brin,vara,fenn,6,6,6,6,0,71,0,55.6
+final rebound,relaxed,brin,vara,oren,6,6,6,6,0,71,0,55.6
+final rebound,relaxed,sol,rook,mira,6,6,6,8,0,44,0,52.6
+final rebound,relaxed,sol,rook,fenn,6,6,6,8,0,44,0,52.6
+final rebound,relaxed,sol,rook,oren,6,6,6,8,0,44,0,52.6
+final rebound,relaxed,sol,kest,mira,6,6,6,9,0,53,0,55.6
+final rebound,relaxed,sol,kest,fenn,6,6,6,9,0,53,0,55.6
+final rebound,relaxed,sol,kest,oren,6,6,6,9,0,53,0,55.6
+final rebound,relaxed,sol,vara,mira,6,6,6,6,0,38,0,57.1
+final rebound,relaxed,sol,vara,fenn,6,6,6,6,0,38,0,57.1
+final rebound,relaxed,sol,vara,oren,6,6,6,6,0,38,0,57.1
+final rebound,basic,alden,rook,mira,6,6,6,0,3,0,1972,55.0
+final rebound,basic,alden,rook,fenn,6,6,6,0,3,0,1972,51.4
+final rebound,basic,alden,rook,oren,6,6,6,0,3,0,1972,51.4
+final rebound,basic,alden,kest,mira,6,6,6,0,3,0,1972,56.8
+final rebound,basic,alden,kest,fenn,6,6,6,0,3,0,1972,56.8
+final rebound,basic,alden,kest,oren,6,6,6,0,3,0,1972,56.8
+final rebound,basic,alden,vara,mira,6,6,6,0,3,0,1972,51.4
+final rebound,basic,alden,vara,fenn,6,6,6,0,3,0,1972,45.1
+final rebound,basic,alden,vara,oren,6,6,6,0,3,0,1972,45.1
+final rebound,basic,brin,rook,mira,6,6,6,0,3,0,1972,51.4
+final rebound,basic,brin,rook,fenn,6,6,6,0,3,0,1972,51.4
+final rebound,basic,brin,rook,oren,6,6,6,0,3,0,1972,51.4
+final rebound,basic,brin,kest,mira,6,6,6,0,3,0,1972,52.3
+final rebound,basic,brin,kest,fenn,6,6,6,0,3,0,1972,53.2
+final rebound,basic,brin,kest,oren,6,6,6,0,3,0,1972,53.2
+final rebound,basic,brin,vara,mira,6,6,6,0,3,0,1972,45.1
+final rebound,basic,brin,vara,fenn,6,6,6,0,3,0,1972,36.1
+final rebound,basic,brin,vara,oren,6,6,6,0,3,0,1972,36.1
+final rebound,basic,sol,rook,mira,6,6,6,0,3,0,1972,55.0
+final rebound,basic,sol,rook,fenn,6,6,6,0,3,0,1972,51.4
+final rebound,basic,sol,rook,oren,6,6,6,0,3,0,1972,51.4
+final rebound,basic,sol,kest,mira,6,6,6,0,3,0,1972,56.8
+final rebound,basic,sol,kest,fenn,6,6,6,0,3,0,1972,56.8
+final rebound,basic,sol,kest,oren,6,6,6,0,3,0,1972,56.8
+final rebound,basic,sol,vara,mira,6,6,6,0,3,0,1972,51.4
+final rebound,basic,sol,vara,fenn,6,6,6,0,3,0,1972,45.1
+final rebound,basic,sol,vara,oren,6,6,6,0,3,0,1972,45.1
+middle and final rebound,uncountered,alden,rook,mira,6,6,6,0,3,0,1972,45.1
+middle and final rebound,uncountered,alden,rook,fenn,6,6,6,0,3,0,1972,45.1
+middle and final rebound,uncountered,alden,rook,oren,6,6,6,0,3,0,1972,39.7
+middle and final rebound,uncountered,alden,kest,mira,6,6,6,0,3,0,1972,36.1
+middle and final rebound,uncountered,alden,kest,fenn,6,6,6,0,3,0,1972,51.4
+middle and final rebound,uncountered,alden,kest,oren,6,6,6,0,3,0,1972,41.5
+middle and final rebound,uncountered,alden,vara,mira,6,6,6,0,3,0,1972,36.1
+middle and final rebound,uncountered,alden,vara,fenn,6,6,6,0,0,16,0,51.4
+middle and final rebound,uncountered,alden,vara,oren,6,6,6,0,3,0,1972,41.5
+middle and final rebound,uncountered,brin,rook,mira,6,6,6,0,3,0,1972,38.8
+middle and final rebound,uncountered,brin,rook,fenn,6,6,6,0,0,8,0,48.7
+middle and final rebound,uncountered,brin,rook,oren,6,6,6,0,3,0,1972,43.3
+middle and final rebound,uncountered,brin,kest,mira,6,6,6,0,3,0,1972,37.9
+middle and final rebound,uncountered,brin,kest,fenn,6,6,6,0,3,0,1972,47.8
+middle and final rebound,uncountered,brin,kest,oren,6,6,6,0,3,0,1972,43.3
+middle and final rebound,uncountered,brin,vara,mira,6,6,6,0,0,37,0,53.2
+middle and final rebound,uncountered,brin,vara,fenn,6,6,6,0,0,37,0,53.2
+middle and final rebound,uncountered,brin,vara,oren,6,6,6,0,0,41,0,53.2
+middle and final rebound,uncountered,sol,rook,mira,6,6,6,0,3,0,1972,48.7
+middle and final rebound,uncountered,sol,rook,fenn,6,6,6,0,3,0,1972,41.5
+middle and final rebound,uncountered,sol,rook,oren,6,6,6,0,3,0,1972,48.7
+middle and final rebound,uncountered,sol,kest,mira,6,6,6,0,2,0,0,56.8
+middle and final rebound,uncountered,sol,kest,fenn,6,6,6,0,3,0,1972,49.6
+middle and final rebound,uncountered,sol,kest,oren,6,6,6,0,3,0,1972,49.6
+middle and final rebound,uncountered,sol,vara,mira,6,6,6,0,3,0,1972,54.1
+middle and final rebound,uncountered,sol,vara,fenn,6,6,6,0,0,24,0,56.8
+middle and final rebound,uncountered,sol,vara,oren,6,6,6,0,3,0,1972,52.3
+middle and final rebound,attentive,alden,rook,mira,6,6,6,9,2,0,0,51.4
+middle and final rebound,attentive,alden,rook,fenn,6,6,6,8,0,29,0,46.0
+middle and final rebound,attentive,alden,rook,oren,6,6,6,9,3,0,1972,48.7
+middle and final rebound,attentive,alden,kest,mira,6,6,6,7,3,0,1972,44.2
+middle and final rebound,attentive,alden,kest,fenn,6,6,6,8,0,21,0,47.8
+middle and final rebound,attentive,alden,kest,oren,6,6,6,8,0,1,0,46.0
+middle and final rebound,attentive,alden,vara,mira,6,6,6,7,0,72,0,46.9
+middle and final rebound,attentive,alden,vara,fenn,6,6,6,7,0,70,0,46.9
+middle and final rebound,attentive,alden,vara,oren,6,6,6,7,0,70,0,46.9
+middle and final rebound,attentive,brin,rook,mira,6,6,6,8,0,42,0,46.9
+middle and final rebound,attentive,brin,rook,fenn,6,6,6,8,0,46,0,46.0
+middle and final rebound,attentive,brin,rook,oren,6,6,6,8,0,46,0,45.1
+middle and final rebound,attentive,brin,kest,mira,6,6,6,8,0,65,0,49.6
+middle and final rebound,attentive,brin,kest,fenn,6,6,6,8,0,63,0,49.6
+middle and final rebound,attentive,brin,kest,oren,6,6,6,8,0,63,0,49.6
+middle and final rebound,attentive,brin,vara,mira,6,6,6,7,0,58,0,50.5
+middle and final rebound,attentive,brin,vara,fenn,6,6,6,7,0,55,0,50.5
+middle and final rebound,attentive,brin,vara,oren,6,6,6,7,0,55,0,50.5
+middle and final rebound,attentive,sol,rook,mira,6,6,6,9,0,34,0,49.6
+middle and final rebound,attentive,sol,rook,fenn,6,6,6,10,0,34,0,48.7
+middle and final rebound,attentive,sol,rook,oren,6,6,6,9,0,34,0,47.8
+middle and final rebound,attentive,sol,kest,mira,6,6,6,9,0,44,0,52.3
+middle and final rebound,attentive,sol,kest,fenn,6,6,6,9,0,44,0,52.3
+middle and final rebound,attentive,sol,kest,oren,6,6,6,9,0,44,0,52.3
+middle and final rebound,attentive,sol,vara,mira,6,6,6,6,0,75,0,51.4
+middle and final rebound,attentive,sol,vara,fenn,6,6,6,6,0,73,0,51.4
+middle and final rebound,attentive,sol,vara,oren,6,6,6,6,0,73,0,51.4
+middle and final rebound,relaxed,alden,rook,mira,6,6,6,9,2,0,0,54.1
+middle and final rebound,relaxed,alden,rook,fenn,6,6,6,9,2,0,0,54.1
+middle and final rebound,relaxed,alden,rook,oren,6,6,6,9,2,0,0,52.6
+middle and final rebound,relaxed,alden,kest,mira,6,6,6,9,0,37,0,52.6
+middle and final rebound,relaxed,alden,kest,fenn,6,6,6,9,0,37,0,52.6
+middle and final rebound,relaxed,alden,kest,oren,6,6,6,9,0,9,0,54.1
+middle and final rebound,relaxed,alden,vara,mira,6,6,6,7,0,72,0,52.6
+middle and final rebound,relaxed,alden,vara,fenn,6,6,6,7,0,70,0,52.6
+middle and final rebound,relaxed,alden,vara,oren,6,6,6,7,0,70,0,52.6
+middle and final rebound,relaxed,brin,rook,mira,6,6,6,8,0,46,0,51.1
+middle and final rebound,relaxed,brin,rook,fenn,6,6,6,8,0,44,0,51.1
+middle and final rebound,relaxed,brin,rook,oren,6,6,6,8,0,57,0,52.6
+middle and final rebound,relaxed,brin,kest,mira,6,6,6,8,0,6,0,55.6
+middle and final rebound,relaxed,brin,kest,fenn,6,6,6,8,0,4,0,54.1
+middle and final rebound,relaxed,brin,kest,oren,6,6,6,7,3,0,1972,49.6
+middle and final rebound,relaxed,brin,vara,mira,6,6,6,6,0,71,0,55.6
+middle and final rebound,relaxed,brin,vara,fenn,6,6,6,6,0,71,0,55.6
+middle and final rebound,relaxed,brin,vara,oren,6,6,6,6,0,71,0,55.6
+middle and final rebound,relaxed,sol,rook,mira,6,6,6,8,0,44,0,52.6
+middle and final rebound,relaxed,sol,rook,fenn,6,6,6,8,0,44,0,52.6
+middle and final rebound,relaxed,sol,rook,oren,6,6,6,8,0,44,0,52.6
+middle and final rebound,relaxed,sol,kest,mira,6,6,6,9,0,53,0,55.6
+middle and final rebound,relaxed,sol,kest,fenn,6,6,6,9,0,53,0,55.6
+middle and final rebound,relaxed,sol,kest,oren,6,6,6,9,0,53,0,55.6
+middle and final rebound,relaxed,sol,vara,mira,6,6,6,6,0,38,0,57.1
+middle and final rebound,relaxed,sol,vara,fenn,6,6,6,6,0,38,0,57.1
+middle and final rebound,relaxed,sol,vara,oren,6,6,6,6,0,38,0,57.1
+middle and final rebound,basic,alden,rook,mira,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,alden,rook,fenn,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,alden,rook,oren,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,alden,kest,mira,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,alden,kest,fenn,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,alden,kest,oren,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,alden,vara,mira,6,6,6,0,3,0,1972,51.4
+middle and final rebound,basic,alden,vara,fenn,6,6,6,0,3,0,1972,45.1
+middle and final rebound,basic,alden,vara,oren,6,6,6,0,3,0,1972,45.1
+middle and final rebound,basic,brin,rook,mira,6,6,6,0,3,0,1972,51.4
+middle and final rebound,basic,brin,rook,fenn,6,6,6,0,3,0,1972,51.4
+middle and final rebound,basic,brin,rook,oren,6,6,6,0,3,0,1972,51.4
+middle and final rebound,basic,brin,kest,mira,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,brin,kest,fenn,6,6,6,0,3,0,1972,53.2
+middle and final rebound,basic,brin,kest,oren,6,6,6,0,3,0,1972,53.2
+middle and final rebound,basic,brin,vara,mira,6,6,6,0,3,0,1972,45.1
+middle and final rebound,basic,brin,vara,fenn,6,6,6,0,3,0,1972,36.1
+middle and final rebound,basic,brin,vara,oren,6,6,6,0,3,0,1972,36.1
+middle and final rebound,basic,sol,rook,mira,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,sol,rook,fenn,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,sol,rook,oren,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,sol,kest,mira,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,sol,kest,fenn,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,sol,kest,oren,6,6,6,0,3,0,1972,47.8
+middle and final rebound,basic,sol,vara,mira,6,6,6,0,3,0,1972,51.4
+middle and final rebound,basic,sol,vara,fenn,6,6,6,0,3,0,1972,45.1
+middle and final rebound,basic,sol,vara,oren,6,6,6,0,3,0,1972,45.1
+opening and final wound,uncountered,alden,rook,mira,6,6,6,0,3,0,1972,54.1
+opening and final wound,uncountered,alden,rook,fenn,6,6,6,0,1,0,0,46.9
+opening and final wound,uncountered,alden,rook,oren,6,6,6,0,3,0,1972,38.8
+opening and final wound,uncountered,alden,kest,mira,6,6,6,0,0,3,0,51.4
+opening and final wound,uncountered,alden,kest,fenn,6,6,6,0,1,0,0,57.7
+opening and final wound,uncountered,alden,kest,oren,6,6,6,0,3,0,1972,60.4
+opening and final wound,uncountered,alden,vara,mira,6,6,6,0,0,7,0,51.4
+opening and final wound,uncountered,alden,vara,fenn,6,6,6,0,0,4,0,51.4
+opening and final wound,uncountered,alden,vara,oren,6,6,6,0,0,1,0,49.6
+opening and final wound,uncountered,brin,rook,mira,6,6,6,0,0,20,0,49.6
+opening and final wound,uncountered,brin,rook,fenn,6,6,6,0,0,11,0,49.6
+opening and final wound,uncountered,brin,rook,oren,6,6,6,0,0,19,0,46.9
+opening and final wound,uncountered,brin,kest,mira,6,6,6,0,0,15,0,52.3
+opening and final wound,uncountered,brin,kest,fenn,6,6,6,0,0,29,0,52.3
+opening and final wound,uncountered,brin,kest,oren,6,6,6,0,0,3,0,51.4
+opening and final wound,uncountered,brin,vara,mira,6,6,6,0,0,37,0,53.2
+opening and final wound,uncountered,brin,vara,fenn,6,6,6,0,0,37,0,53.2
+opening and final wound,uncountered,brin,vara,oren,6,6,6,0,0,41,0,53.2
+opening and final wound,uncountered,sol,rook,mira,6,6,6,0,1,0,0,60.4
+opening and final wound,uncountered,sol,rook,fenn,6,6,6,0,0,8,0,49.6
+opening and final wound,uncountered,sol,rook,oren,6,6,6,0,0,7,0,47.8
+opening and final wound,uncountered,sol,kest,mira,6,6,6,0,0,6,0,54.1
+opening and final wound,uncountered,sol,kest,fenn,6,6,6,0,0,16,0,54.1
+opening and final wound,uncountered,sol,kest,oren,6,6,6,0,3,0,1972,67.6
+opening and final wound,uncountered,sol,vara,mira,6,6,6,0,0,37,0,55.9
+opening and final wound,uncountered,sol,vara,fenn,6,6,6,0,0,37,0,55.9
+opening and final wound,uncountered,sol,vara,oren,6,6,6,0,0,33,0,54.1
+opening and final wound,attentive,alden,rook,mira,6,6,6,8,0,34,0,44.2
+opening and final wound,attentive,alden,rook,fenn,6,6,6,8,0,21,0,44.2
+opening and final wound,attentive,alden,rook,oren,6,6,6,8,0,23,0,42.4
+opening and final wound,attentive,alden,kest,mira,6,6,6,9,0,18,0,48.7
+opening and final wound,attentive,alden,kest,fenn,6,6,6,9,0,16,0,48.7
+opening and final wound,attentive,alden,kest,oren,6,6,6,9,0,6,0,46.9
+opening and final wound,attentive,alden,vara,mira,6,6,6,7,0,72,0,46.9
+opening and final wound,attentive,alden,vara,fenn,6,6,6,7,0,70,0,46.9
+opening and final wound,attentive,alden,vara,oren,6,6,6,7,0,70,0,46.9
+opening and final wound,attentive,brin,rook,mira,6,6,6,7,0,20,0,46.9
+opening and final wound,attentive,brin,rook,fenn,6,6,6,8,0,11,0,46.9
+opening and final wound,attentive,brin,rook,oren,6,6,6,7,0,11,0,45.1
+opening and final wound,attentive,brin,kest,mira,6,6,6,8,0,65,0,49.6
+opening and final wound,attentive,brin,kest,fenn,6,6,6,8,0,63,0,49.6
+opening and final wound,attentive,brin,kest,oren,6,6,6,8,0,63,0,49.6
+opening and final wound,attentive,brin,vara,mira,6,6,6,7,0,58,0,50.5
+opening and final wound,attentive,brin,vara,fenn,6,6,6,7,0,55,0,50.5
+opening and final wound,attentive,brin,vara,oren,6,6,6,7,0,55,0,50.5
+opening and final wound,attentive,sol,rook,mira,6,6,6,8,0,34,0,48.7
+opening and final wound,attentive,sol,rook,fenn,6,6,6,9,0,34,0,48.7
+opening and final wound,attentive,sol,rook,oren,6,6,6,8,0,34,0,46.9
+opening and final wound,attentive,sol,kest,mira,6,6,6,9,0,44,0,52.3
+opening and final wound,attentive,sol,kest,fenn,6,6,6,9,0,44,0,53.2
+opening and final wound,attentive,sol,kest,oren,6,6,6,9,0,36,0,51.4
+opening and final wound,attentive,sol,vara,mira,6,6,6,6,0,75,0,51.4
+opening and final wound,attentive,sol,vara,fenn,6,6,6,6,0,73,0,51.4
+opening and final wound,attentive,sol,vara,oren,6,6,6,6,0,73,0,51.4
+opening and final wound,relaxed,alden,rook,mira,6,6,6,8,0,34,0,51.1
+opening and final wound,relaxed,alden,rook,fenn,6,6,6,8,0,34,0,51.1
+opening and final wound,relaxed,alden,rook,oren,6,6,6,8,0,34,0,49.6
+opening and final wound,relaxed,alden,kest,mira,6,6,6,8,0,20,0,52.6
+opening and final wound,relaxed,alden,kest,fenn,6,6,6,8,0,20,0,52.6
+opening and final wound,relaxed,alden,kest,oren,6,6,6,8,0,30,0,51.1
+opening and final wound,relaxed,alden,vara,mira,6,6,6,7,0,72,0,52.6
+opening and final wound,relaxed,alden,vara,fenn,6,6,6,7,0,70,0,52.6
+opening and final wound,relaxed,alden,vara,oren,6,6,6,7,0,70,0,52.6
+opening and final wound,relaxed,brin,rook,mira,6,6,6,8,0,46,0,51.1
+opening and final wound,relaxed,brin,rook,fenn,6,6,6,8,0,44,0,51.1
+opening and final wound,relaxed,brin,rook,oren,6,6,6,8,0,57,0,52.6
+opening and final wound,relaxed,brin,kest,mira,6,6,6,7,0,34,0,54.1
+opening and final wound,relaxed,brin,kest,fenn,6,6,6,7,0,30,0,54.1
+opening and final wound,relaxed,brin,kest,oren,6,6,6,7,0,20,0,54.1
+opening and final wound,relaxed,brin,vara,mira,6,6,6,6,0,71,0,55.6
+opening and final wound,relaxed,brin,vara,fenn,6,6,6,6,0,71,0,55.6
+opening and final wound,relaxed,brin,vara,oren,6,6,6,6,0,71,0,55.6
+opening and final wound,relaxed,sol,rook,mira,6,6,6,8,0,35,0,52.6
+opening and final wound,relaxed,sol,rook,fenn,6,6,6,8,0,33,0,52.6
+opening and final wound,relaxed,sol,rook,oren,6,6,6,7,0,33,0,51.1
+opening and final wound,relaxed,sol,kest,mira,6,6,6,9,0,53,0,55.6
+opening and final wound,relaxed,sol,kest,fenn,6,6,6,9,0,53,0,55.6
+opening and final wound,relaxed,sol,kest,oren,6,6,6,9,0,53,0,55.6
+opening and final wound,relaxed,sol,vara,mira,6,6,6,6,0,38,0,57.1
+opening and final wound,relaxed,sol,vara,fenn,6,6,6,6,0,38,0,57.1
+opening and final wound,relaxed,sol,vara,oren,6,6,6,6,0,38,0,57.1
