@@ -12,6 +12,7 @@ signal craft(trade: String)
 signal storage_requested(category: int)
 signal view_find(id: String)
 signal recruit
+signal roster
 signal review_recruit(id: String)
 signal review_contract(id: String)
 signal party_help
@@ -263,7 +264,7 @@ func _ready() -> void:
 	_button(zoom, cycle_zoom.emit)
 	zoom.visible = touch
 	_button(power_button, powers.emit)
-	_button(march, formation.emit)
+	_button(march, _party_shortcut)
 	_button(pack, bag.emit)
 	_button(find_button, _open_find)
 	find_button.button_down.connect(func(): pressed_find = find_id)
@@ -445,6 +446,13 @@ func use_slot(i: int, check_lock := false) -> void:
 func interact_first() -> void:
 	if options:
 		interact_option(options[0])
+
+
+func _party_shortcut() -> void:
+	if info.party.size() == 1:
+		roster.emit()
+	else:
+		formation.emit()
 
 
 func interact_option(option: Dictionary) -> void:
@@ -703,7 +711,7 @@ func refresh(data: Dictionary) -> void:
 		options.append({"id": "@mail", "label": "Town mailbox"})
 	if storage.get("accessible"):
 		options.append({"id": "@vault", "label": "Company vault"})
-	if data.get("can_swap", false):
+	if data.party.size() > 1 and data.get("can_swap", false):
 		options.append(
 			{"id": "@roster", "label": "+   Add hero" if data.party.size() < 3 else "Manage party"}
 		)
@@ -791,10 +799,15 @@ func _layout() -> void:
 		else:
 			members[i].refresh_hint()
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
-	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [Shift+F]")
+	var shortcut := "Change formation"
+	var key := "Shift+F"
+	if info.party.size() == 1:
+		key = "R"
+		shortcut = "Choose a companion or start a recruitment story" if info.get("can_swap") else "View heroes and their stories. Recruit at camp or an inn."
+	_place(march, 18, 16 + info.party.size() * 70, 152, 39, shortcut + "  [" + key + "]")
 	_place(light, 175, march.position.y, 118, 39, "Almanac, weather and field notes  [L]")
 	if touch:
-		_place(march, 18, march.position.y, 113, 44, "Change formation")
+		_place(march, 18, march.position.y, 113, 44, shortcut)
 		_place(light, 136, march.position.y, 87, 44, "Almanac, weather and field notes")
 		_place(zoom, 228, march.position.y, 65, 44, "Change camera distance")
 	var dy := march.position.y + 79
@@ -1465,7 +1478,10 @@ func _paint() -> void:
 		_member(i)
 	for b in [march, light]:
 		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
-	_text(march.get_rect(), ("" if touch else "Shift+F · ") + str(info.formation).capitalize(), 15)
+	var shortcut := ("" if touch else "Shift+F · ") + str(info.formation).capitalize()
+	if info.party.size() == 1:
+		shortcut = ("" if touch else "R  ·  ") + ("Recruit" if info.get("can_swap") else "Roster")
+	_text(march.get_rect(), shortcut, 15, GOLD if info.party.size() == 1 and info.get("can_swap") else LIGHT)
 	_text(light.get_rect(), "Almanac" if touch else "L  ·  Almanac", 15)
 	if touch:
 		_box(zoom.get_rect(), BRASS)

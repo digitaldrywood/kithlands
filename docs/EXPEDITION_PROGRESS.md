@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Recruiting from the field
+
+[Recruit at camp](proofs/expedition-roster-t2FhtX/camp.webp) opens the [recommended hero](proofs/expedition-roster-t2FhtX/companions.webp). The same control shows Roster while travelling. Chrome with mouse and [portrait touch emulation](proofs/expedition-roster-t2FhtX/touch-roster.webp) opened the roster without changing formation or starting a story. The next deliberate tap [started Rook’s quest](proofs/expedition-roster-t2FhtX/recruitment.webp). Run node client/e2e/expedition-gather.mjs 21745 --roster. A separate three-hero fixture changed [Wedge to Column](proofs/expedition-roster-t2FhtX/formation.webp) in the same slot.
+
+Inspected both 1280×720 camera pairs in [Glasshouse Hollow and Ashfall Orchard](proofs/expedition-roster-t2FhtX/) with the HUD on and off using expedition-benchmark.mjs. 3726 precedes the shortcut and 3727 includes it. [Browser timing](proofs/expedition-roster-t2FhtX/timing.csv) stayed at 59.9–60 FPS over these brief windows. The subsequent camp-only duplicate removal was checked on the play build. Native Metal and physical touch checks remain open.
+
 ## December 19 · Before a linked pull
 
 Select the Mill Bat from the marsh. [The marker beside the Copper Thief](proofs/expedition-pursuit-1HE4Lr/warning.webp) now clears the target panel. [Hold the pointer still and switch between Alden and Mira](proofs/expedition-pursuit-1HE4Lr/switch.webp) to see the risk change with reach. Headless Chrome used paused patrols at the ends of their routes. The warning compares visible allies at the current and projected attack positions. Moving enemies can change the outcome.

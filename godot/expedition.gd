@@ -180,6 +180,7 @@ func _ready() -> void:
 	hud.view_find.connect(bag.show_find)
 	hud.manual.connect(show_bag.bind("guide"))
 	hud.recruit.connect(bag.show_recruits)
+	hud.roster.connect(show_bag.bind("roster"))
 	hud.review_recruit.connect(bag.show_recruits)
 	hud.review_contract.connect(bag.show_contract)
 	hud.steps.inspect_gear.connect(_inspect_reward)

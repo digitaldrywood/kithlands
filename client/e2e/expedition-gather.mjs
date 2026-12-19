@@ -16,6 +16,7 @@ const dir = mkdtempSync(join(root, "client/tmp/first-harvest-"));
 console.log(dir);
 const build = join(root, "client/tmp/expedition-" + port);
 const craft = process.argv.includes("--craft");
+const roster = process.argv.includes("--roster");
 const fallen = process.env.KITHLANDS_FALLEN_SAVE;
 if (fallen) copyFileSync(fallen, join(dir, "company.json"));
 const server = spawn(
@@ -65,6 +66,7 @@ try {
   }
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     headless: true,
+    hasTouch: roster,
     viewport,
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -116,6 +118,26 @@ try {
     await shot("returned");
     assert.deepEqual(errors, []);
     console.log("PASS · release, spirit walk and reclaim");
+  } else if (roster) {
+    assert(start.can_swap);
+    await shot("camp");
+    await page.mouse.click(84, 104);
+    await shot("companions");
+    await page.keyboard.press("Escape");
+    await shot("closed");
+    await page.setViewportSize({ width: 800, height: 1100 });
+    await shot("portrait");
+    await page.touchscreen.tap(88, 126);
+    await shot("touch-roster");
+    const end = await frame((f) => f.party?.length === 1);
+    assert.equal(end.formation, start.formation);
+    assert(!end.story?.id);
+    await page.touchscreen.tap(410, 961);
+    const recruited = await frame((f) => !!f.story?.id, 30000);
+    assert.equal(recruited.story.id, start.recruit_pick);
+    await shot("recruitment");
+    assert.deepEqual(errors, []);
+    console.log("PASS · solo shortcut and deliberate story start");
   } else if (craft) {
     const click = async (x, y) => {
       await page.mouse.click(x, y);

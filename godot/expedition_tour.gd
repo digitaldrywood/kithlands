@@ -1301,6 +1301,11 @@ func discovery() -> void:
 		await pause(.6)
 		await shot("settings")
 		game.atlas.options.hide()
+	if game.state.party.size() == 1:
+		game.hud.march.pressed.emit()
+		await pause(.5)
+		await shot("recruit")
+		game.bag.handle_escape()
 	for i in game.hud.options.size():
 		if game.hud.options[i].id == "@roster":
 			game.hud.nearby[i].button_down.emit()

@@ -378,6 +378,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Track remaining enemies through casts and reinforcements without a selected target](EXPEDITION_PROGRESS.md#december-18--holding-the-sluice)
 - [x] [Disturb silt and scatter cinders at foot and hoof contact](EXPEDITION_PROGRESS.md#december-19--footsteps-in-silt-and-ash)
 - [x] [Show the level and rewards before accepting a bell contract](EXPEDITION_PROGRESS.md#december-19--the-bell-divers-offer)
+- [x] [Show solo players where to recruit their first companion](EXPEDITION_PROGRESS.md#december-19--recruiting-from-the-field)
 - [x] [Warn when moving into attack range may draw another patrol](EXPEDITION_PROGRESS.md#december-19--before-a-linked-pull)
 - [x] [Remember a conversation while updating the next lead](EXPEDITION_PROGRESS.md#december-19--linns-original-clue)
 - [x] [Refresh open comparisons as items change](EXPEDITION_PROGRESS.md#december-19--live-inventory-comparisons)
