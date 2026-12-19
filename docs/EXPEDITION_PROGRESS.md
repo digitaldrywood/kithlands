@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Charcoal and orchard baskets
+
+[Ashfall baskets](proofs/expedition-embers-WcCPcL/orchard.webp) hold rounded fruit with leaves and stems. Charcoal has glowing seams. The close study camera moved to clear a quest marker in the [earlier view](proofs/expedition-flight-PlBVoK/rook-motion.webp). The gameplay camera stayed put. Only two of 281 meshes changed. Ashfall gained 64,233 bytes and Frontier gained 4,606 bytes.
+
+Checked the HUD and clean [browser views](proofs/expedition-embers-WcCPcL/) at 60 fps in both benchmarks. Headless field_terrain_test.gd checked 291,741 positions in nine homelands. python3 scripts/rebuild_field_art.py --only region_origins reproduced the same GLB. Native Metal comparison remains open.
+
 ## December 19 · Banking over the reef and orchard
 
 [Glasshouse](proofs/expedition-flight-PlBVoK/fenn-motion.webp) fish pitch along the rise of the swimming path, bank into turns and reduce tail movement when coasting. Their scales sample the same refracted light as the seabed. [Ashfall](proofs/expedition-flight-PlBVoK/rook-motion.webp) bees now lean inward according to speed and curvature. The close camera also exposes angular fruit and a foreground obstruction at the orchard square.

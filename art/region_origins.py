@@ -31,6 +31,7 @@ from region import (
     box,
     brass,
     export,
+    face,
     flower,
     gem,
     leaf,
@@ -472,6 +473,26 @@ def culture():
     bake("Candles")
 
 
+def clinker(p, j):
+    axis = radial(j * 1.74)
+    side = axis.cross(up)
+    radius = 0.07 + 0.015 * (j % 4)
+    heat = warm if j % 4 == 0 else "cd4625"
+    base, seam, crust = [], [], []
+    for i, (x, z) in enumerate(((-1, -0.3), (-0.42, -0.72), (0.74, -0.6), (1, 0.21), (0.2, 0.69), (-0.69, 0.51))):
+        v = radius * (axis * x + side * z)
+        h = radius * (0.26 + 0.07 * ((i + j) % 3))
+        base.append(p + v - up * 0.018)
+        seam.append(p + v * 0.94 + up * h)
+        crust.append(p + v * 0.78 + up * (h + 0.012))
+    face("281e25", *base)
+    peak = p + axis * radius * 0.18 + up * radius * 0.61
+    for i in range(6):
+        face(("38222a", "38222a", "96321c", "96321c"), base[i], base[i - 1], seam[i - 1], seam[i])
+        face(heat if i != j % 6 else "602d2a", seam[i], seam[i - 1], crust[i - 1], crust[i])
+        face(("49313a", "603535", "322730")[i % 3], crust[i], crust[i - 1], peak)
+
+
 def reef():
     kelp.bed()
     reef_colonies.build()
@@ -513,7 +534,7 @@ def reef():
     for j in range(9):
         d = radial(j * 2.4)
         p = d * u(0.25, 0.51)
-        gem(p + up * 0.032, 0.103, 0.076, "9a3522" if j % 4 else warm)
+        clinker(p, j)
     bake("Embers")
 
 

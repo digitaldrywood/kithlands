@@ -233,23 +233,52 @@ def alden():
             )
 
 
+def emberfruit(center, yaw, blush, leaf):
+    rings = []
+    for height, radius in ((-0.078, 0.052), (-0.012, 0.092), (0.043, 0.089), (0.078, 0.054)):
+        ring = [
+            center + radial(yaw + tau * i / 8) * radius + up * (height + 0.004 * (i % 2))
+            for i in range(8)
+        ]
+        if rings:
+            low = rings[-1]
+            for i in range(8):
+                lower = "6a231c" if len(rings) == 1 else blush
+                upper = "e96b26" if len(rings) == 3 and i < 4 else blush
+                face((lower, lower, upper, upper), low[i], low[i - 1], ring[i - 1], ring[i])
+        rings.append(ring)
+    face("562222", *rings[0])
+    dimple = center + up * 0.059
+    for i in range(8):
+        face((blush, blush, "772a14"), rings[-1][i], rings[-1][i - 1], dimple)
+    axis = radial(yaw)
+    stem = dimple + up * 0.065 + axis * 0.021
+    shaft(dimple, stem, 0.011, "532c1a", 4, 0.007)
+    if leaf:
+        blade(stem - up * 0.013, axis * 0.11 - up * 0.029, axis.cross(up) * 0.032, "88833a")
+
+
 def rook():
     # Burnt irrigation channels vein the orchard basalt.
     for i in range(11):
         d = radial(i * tau / 11)
         p = d * u(1.511, 2.532) + up * 0.007
         w = d.cross(up)
+        a = w * 0.005
+        tint = "572526"
         for j in range(7):
             q = p + d * u(0.205, 0.641) + w * u(-0.469, 0.476)
-            a = w * u(0.021, 0.067)
-            face("472324", p - a * 2, p + a * 2, q)
+            b = w * u(0.021, 0.067) * (0.08 if j == 6 else 0.78)
+            heat = pick(["bd5321", "904328", "9b341d", warm])
+            face("34202a", p - a * 2, p + a * 2, q + b * 2, q - b * 2)
             face(
-                pick(["bd5321", "904328", "9b341d", warm]),
+                (tint, tint, heat, heat),
                 p - a + up * 0.002,
                 p + a + up * 0.002,
-                q + up * 0.003,
+                q + b + up * 0.002,
+                q - b + up * 0.002,
             )
-            p = q
+            p, a, tint = q, b, heat
     for x in (-3.4, 3.5):
         p = V((x, 0, -5.421))
         for j in range(11):
@@ -261,14 +290,16 @@ def rook():
         for i in range(3):
             q = basket(p + right * (i - 1) * 0.67 + front * 0.882, 0.327, "543026")
             for j in range(11):
-                d = radial(2.4 * j)
-                gem(
-                    q + d * u(0, 0.243) + up * u(0.023, 0.117),
-                    0.098,
-                    0.107,
-                    pick(["bf4526", "d99228", "fa7334", warm]),
-                    6,
-                )
+                yaw = i * 0.91 + u(0, 0.24)
+                height = u(0.024, 0.041)
+                color = pick(["ae271a", "d99228", "ec5423", "d33524"])
+                if j < 7:
+                    center = q + radial(i * 0.91 + tau * j / 7) * 0.217 + up * height
+                elif j == 7:
+                    center = q + up * height
+                else:
+                    center = q + radial(i * 0.91 + tau * j / 3) * 0.113 + up * (height + 0.139)
+                emberfruit(center, yaw + 2.4 * j, color, j >= 8 or j % 3 == 1)
             planted(q + up * 0.138, ["893326", "9c4623", "d27b31"], scale=0.473)
 
 

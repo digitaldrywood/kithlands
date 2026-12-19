@@ -724,7 +724,7 @@ func _flight_study(place: String, landmark: Vector3) -> void:
 		_failed = true
 		return
 	var reef := place == "fenn"
-	camera.global_position = center + (Vector3(0., 1.2, 7.4) if reef else Vector3(.3, 1.1, 3.6))
+	camera.global_position = center + (Vector3(0., 1.2, 7.4) if reef else Vector3(2.8, 1.1, 1.9))
 	camera.look_at(center - Vector3.UP * (.0 if reef else .24))
 	for frame in 121:
 		if not reef:

@@ -378,6 +378,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Track remaining enemies through casts and reinforcements without a selected target](EXPEDITION_PROGRESS.md#december-18--holding-the-sluice)
 - [x] [Disturb silt and scatter cinders at foot and hoof contact](EXPEDITION_PROGRESS.md#december-19--footsteps-in-silt-and-ash)
 - [x] [Show the level and rewards before accepting a bell contract](EXPEDITION_PROGRESS.md#december-19--the-bell-divers-offer)
+- [x] [Distinguish orchard harvests from scattered embers](EXPEDITION_PROGRESS.md#december-19--charcoal-and-orchard-baskets)
 - [x] [Align reef fish and orchard insects with their turns and carry surface light onto scales](EXPEDITION_PROGRESS.md#december-19--banking-over-the-reef-and-orchard)
 - [x] [Warn when a second hero approaches the selected enemy’s threat leader](EXPEDITION_PROGRESS.md#december-19--watching-the-tanks-lead)
 - [x] [Keep the next hunt and its level visible when loot is waiting at camp](EXPEDITION_PROGRESS.md#december-19--the-next-hunt-and-the-pouch)
