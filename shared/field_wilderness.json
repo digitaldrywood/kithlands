@@ -1950,6 +1950,7 @@
           "objective": "Float a night reed at the shell font",
           "item": "reed",
           "source": "brine_ore0",
+          "supplied": "You have a night reed. Float it in the shell font northeast of the keel. Its wick will burn even in a storm.",
           "recovery": 2,
           "text": "The wick draws a line of light across the water. A dark fin turns under the eastern bell."
         },
@@ -2025,6 +2026,7 @@
           "objective": "Line the old hive with Lantern nettle",
           "item": "moss",
           "source": "rowan_ore0",
+          "supplied": "You have the Lantern nettle. Take it to the hollow hive northeast of the nettle patch. The bees need a soft lining.",
           "recovery": 3,
           "text": "Bees settle into the branch. Across the valley to the west, smoke rises from the roots of the Orphan Oak."
         },
@@ -2100,6 +2102,7 @@
           "objective": "Forge a pin from one Iron ore",
           "item": "iron",
           "source": "clinker_ore0",
+          "supplied": "You have the iron. Work it into a pin at the split anvil northeast of the seam.",
           "recovery": 3,
           "text": "The pin cools into place. Claws scrape inside the furnace across the valley to the east."
         },
@@ -2175,6 +2178,7 @@
           "objective": "Back the lens with one Silver ore",
           "item": "silver",
           "source": "rime_ore0",
+          "supplied": "You have the silver. Fit it behind the lens northeast of the choir’s abandoned harp.",
           "recovery": 4,
           "text": "Five stars match the choir’s chart. Head west to light the lanterns on the Blue Stair."
         },

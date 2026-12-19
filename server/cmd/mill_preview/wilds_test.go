@@ -381,6 +381,78 @@ func TestWildSupplyLegacy(t *testing.T) {
 	}
 }
 
+func TestWildSupplyBeforeClues(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, founderCamp(t, g, "alden"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Herbalism", "Mining"} {
+		pulse(f, fieldCommand{Action: "trade:learn:" + name})
+	}
+	for _, r := range f.wild.Regions {
+		for index, s := range r.Steps {
+			if s.Item == "" {
+				continue
+			}
+			source := f.place(s.Source)
+			gather := func() {
+				t.Helper()
+				f.Elapsed = max(f.Elapsed, f.Refill[s.Source])
+				f.warp(source.point)
+				before := f.count(s.Item)
+				f.useFacility(source, source.ID)
+				if f.count(s.Item) <= before {
+					t.Fatal("harvest failed", r.ID, f.Progress.Message)
+				}
+			}
+			gather()
+			if !f.routeReply(r, "accept") || f.hasRouteSupply(s) {
+				t.Fatal("pre-acceptance stock counted", r.ID)
+			}
+			gather()
+			if !f.hasRouteSupply(s) || f.wildStep(r) != 1 {
+				t.Fatal("early harvest lost or skipped a clue", r.ID)
+			}
+			if !f.take(s.Item, f.count(s.Item)) {
+				t.Fatal("could not spend supply", r.ID)
+			}
+			f.give(s.Item, 1)
+			if f.hasRouteSupply(s) {
+				t.Fatal("replacement counted", r.ID)
+			}
+			gather()
+			f = reloadOrders(t, f)
+			for _, clue := range r.Steps[1:index] {
+				site := f.place(clue.Site)
+				f.warp(site.point)
+				f.wildSite(site)
+			}
+			dest, _ := f.routeObjective(r, s)
+			if f.wildStep(r) != index || dest.ID != s.Site || f.missingSupply(r) != nil {
+				t.Fatal("route requested another harvest", r.ID, dest.ID)
+			}
+			q, _, _ := f.routeOffer(r)
+			if q.Description != s.Supplied || f.Progress.Message != s.Supplied || s.Supplied == "" {
+				t.Fatal("guide or clue requested another harvest", r.ID)
+			}
+			journal := f.frame(false).Quests
+			if !slices.ContainsFunc(journal, func(row journalEntry) bool {
+				return row.ID == r.ID && strings.Contains(row.Description, s.Supplied)
+			}) {
+				t.Fatal("journal lost supply directions", r.ID)
+			}
+			before := f.count(s.Item)
+			f.warp(dest.point)
+			f.wildSite(dest)
+			if f.wildStep(r) != index+1 || f.count(s.Item) != before-1 || f.Marks[s.supplyKey()] != 0 {
+				t.Fatal("early supply hand-in failed", r.ID)
+			}
+		}
+	}
+}
+
 func TestWildSupplyRegrowth(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true

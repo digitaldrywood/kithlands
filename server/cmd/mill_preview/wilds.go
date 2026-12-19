@@ -13,8 +13,8 @@ import (
 )
 
 type wildStep struct {
-	Site, Objective, Text, Item, Source, Guardian, Cleared string
-	Recovery                                               int
+	Site, Objective, Text, Item, Source, Guardian, Cleared, Supplied string
+	Recovery                                                         int
 }
 type wildHuntTarget struct {
 	Kind, Name, Creature, Livery string
@@ -151,7 +151,7 @@ func (f *fieldSession) checkWild() error {
 		}
 		for _, s := range r.Steps {
 			target := f.place(s.Site)
-			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (s.Cleared == "" || f.foe(s.Guardian) == nil || f.foe(s.Guardian).Level != r.Level || w.Foes[s.Guardian].Name == "") || s.Item != "" && (f.economy.Nodes[s.Source].Item != s.Item || s.Recovery < 1 || s.Recovery > len(h.Patrols)) || s.Item == "" && s.Recovery != 0 {
+			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (s.Cleared == "" || f.foe(s.Guardian) == nil || f.foe(s.Guardian).Level != r.Level || w.Foes[s.Guardian].Name == "") || s.Item != "" && (s.Supplied == "" || f.economy.Nodes[s.Source].Item != s.Item || s.Recovery < 1 || s.Recovery > len(h.Patrols)) || s.Item == "" && s.Recovery != 0 {
 				return fmt.Errorf("invalid wilderness stage %s", s.Site)
 			}
 		}
@@ -281,7 +281,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		}
 		f.questItem("route:"+r.ID, 1)
 		f.events = append(f.events, fieldEvent{Kind: "chime", Target: s.ID})
-		f.Progress.Message = step.Text
+		f.Progress.Message = f.routeClue(r, i+1)
 		return true
 	}
 	return true
@@ -321,14 +321,15 @@ func (f *fieldSession) recordRouteSupply(item, source string) {
 		if i == 0 || i == len(r.Steps) {
 			continue
 		}
-		step := r.Steps[i]
-		if step.Item != item || f.Marks[step.supplyKey()] == 0 {
-			continue
-		}
-		if source == step.Source {
-			f.Marks[step.supplyKey()] = supplyCollected
-		} else if f.count(item) == 0 {
-			f.Marks[step.supplyKey()] = supplyRequested
+		for _, step := range r.Steps[i:] {
+			if step.Item != item || f.Marks[step.supplyKey()] == 0 {
+				continue
+			}
+			if source == step.Source {
+				f.Marks[step.supplyKey()] = supplyCollected
+			} else if f.count(item) == 0 {
+				f.Marks[step.supplyKey()] = supplyRequested
+			}
 		}
 	}
 }
@@ -429,12 +430,22 @@ func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, s
 	return dest, "Loot " + name + " from " + pile.Name
 }
 
+func (f *fieldSession) routeClue(r wildRegion, i int) string {
+	if i < len(r.Steps) {
+		next := r.Steps[i]
+		if next.Item != "" && f.hasRouteSupply(next) {
+			return next.Supplied
+		}
+	}
+	return r.Steps[i-1].Text
+}
+
 func (f *fieldSession) routeOffer(r wildRegion) (questDef, string, int) {
 	i := f.wildStep(r)
 	status := f.routeStatus(r)
 	q := questDef{ID: r.ID, Name: r.Title, Level: r.Level, Description: r.Steps[0].Text, Objective: r.Brief, Goal: len(r.Steps) - 2, XP: r.XP, Gold: r.Gold, Quality: r.Quality}
 	if status == "active" {
-		q.Description = r.Steps[i-1].Text
+		q.Description = f.routeClue(r, i)
 		_, q.Objective = f.routeObjective(r, r.Steps[i])
 	} else if status == "ready" {
 		q.Description = r.Steps[i].Text
@@ -608,7 +619,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos)
 		row.StepsDone = i
 		if i > 0 {
-			row.Description += "  •  " + r.Steps[i-1].Text
+			row.Description += "  •  " + f.routeClue(r, i)
 		} else {
 			row.Offer = true
 			row.Progress = "Available"

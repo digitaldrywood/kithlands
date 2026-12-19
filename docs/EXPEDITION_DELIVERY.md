@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Reading the journal
+
+Press J. Use Tab or Shift+Tab to move between filters, quests and actions. Enter opens a highlighted quest. Page Down and Page Up scroll the details. On the Far Roads, accept the quest before you harvest its local supply. Keep at least one in your bags until the marked stop. You can investigate the clues before or after harvesting.
+
 ## Checking movement
 
 Drag with the left mouse button for a side view. Hold Shift and W to walk, release Shift to run, then use S to back up. Watch the leading hip and opposite shoulder move forward together. Space jumps while moving.

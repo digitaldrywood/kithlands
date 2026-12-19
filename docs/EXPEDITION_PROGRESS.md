@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Gathering before the clues
+
+Reviewed prerequisites, objectives and payouts in the twelve Vale entries, four mainland Far Roads stories and their paired hunts, and Sunwash Delta. [Tor’s watch quest](proofs/expedition-early-0N5EPLPi/host.webp) now uses the map names. The new regression test failed in Brine before the fix. On all four routes a harvest from the named source after acceptance counts while you investigate the clues. Spending the full stack removes credit. The old saves without a source requirement still accept stock. Modern saves cannot reconstruct previously unrecorded harvests.
+
+Inspected [the field tracker](proofs/expedition-early-0N5EPLPi/field.webp) and [the journal](proofs/expedition-early-0N5EPLPi/journal.webp) on an isolated save with the reed already gathered. Both point to the shell font. Opened Tor’s two offers with F and selected the second by mouse. Headless Chrome at 1280×720 used server 21871 with the unchanged 21869 web assets. Passed `make validate-data`, `make balance-sim` and `cd server && go test -count=1 -run '^Test(Wild|WatchChest|RemoteQuestChests|ValeChests)' ./cmd/mill_preview`. This covers the reported cases. The wider quest audit still needs playthroughs.
+
 ## December 19 · Reading quests from the keyboard
 
 Open J. Tab and Shift+Tab move between [filters](proofs/expedition-journal-YpbQQlqJ/filter.webp), [quest rows](proofs/expedition-journal-YpbQQlqJ/focus.webp), actions, tracking and navigation. [Enter opens the highlighted quest](proofs/expedition-journal-YpbQQlqJ/selected.webp) without pinning it. Page Down and Page Up scroll [the description and rewards](proofs/expedition-journal-YpbQQlqJ/bottom.webp). Inline text links still use the pointer.
