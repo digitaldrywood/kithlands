@@ -41,7 +41,14 @@ func (d contractDef) visit(tier int) contractVisit {
 	return d.Followups[tier-2]
 }
 
+type contractSignal struct {
+	pledgeReturn
+	phases []fieldPhase
+}
+
 type contractDef struct {
+	work                                              int
+	signals                                           []contractSignal
 	PatrolNames                                       map[string]string
 	Followups                                         []contractVisit
 	Guardian                                          contractGuardian
@@ -95,6 +102,7 @@ type contractView struct {
 // The party revisits a completed origin. Its original patrols are suspended
 // and restored on exit, even when a session resumes in the middle of a wave.
 type contractRun struct {
+	Pledge            int `json:",omitempty"`
 	Ready, VisitTasks bool
 	ID                string
 	Tier, Index, Wave int
@@ -116,7 +124,8 @@ func (f *fieldSession) initContracts(dir string) error {
 	}
 	seen := map[string]bool{}
 	casts := map[string]bool{}
-	for _, d := range f.contractBook {
+	for idx := range f.contractBook {
+		d := &f.contractBook[idx]
 		hero := f.hero(d.ID)
 		if seen[d.ID] || hero.ID == "" || d.Description == "" || d.Thanks == "" || len(d.Followups) != 2 || len(d.Stages) == 0 {
 			return fmt.Errorf("invalid contract %q", d.ID)
@@ -172,6 +181,23 @@ func (f *fieldSession) initContracts(dir string) error {
 			casts[p.Name] = true
 			upper = p.Threshold
 		}
+		d.work = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Seconds > 0 })
+		guardian := slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+		if d.work < 0 || d.work >= guardian {
+			return fmt.Errorf("missing preparation before guardian in %s", d.ID)
+		}
+		for _, vow := range f.story(d.ID).Chronicle.Vows {
+			r := vow.Return
+			if !slices.ContainsFunc(vow.Stops, func(stop vowStop) bool { return stop.Site == r.Site }) || slices.ContainsFunc(d.signals, func(s contractSignal) bool { return s.Site == r.Site }) {
+				return fmt.Errorf("invalid pledge landmark for contract %s", d.ID)
+			}
+			if strings.TrimSpace(r.Task) == "" || strings.TrimSpace(r.Signal) == "" || r.Seconds <= 0 || r.Seconds > 1 || r.Phase < 1 || r.Phase > len(g.Phases) || slices.ContainsFunc(d.signals, func(s contractSignal) bool { return s.Phase == r.Phase || s.Task == r.Task }) {
+				return fmt.Errorf("invalid return for %s in %s", vow.Title, d.ID)
+			}
+			phases := slices.Clone(g.Phases)
+			phases[r.Phase-1].Windup += r.Seconds
+			d.signals = append(d.signals, contractSignal{r, phases})
+		}
 		for _, i := range []int{1, 3} {
 			if f.foe(f.story(d.ID).stepID(i)) == nil {
 				return fmt.Errorf("missing patrol for contract %q", d.ID)
@@ -221,6 +247,26 @@ func (f *fieldSession) contract(id string) contractDef {
 	}
 	return contractDef{}
 }
+func (d contractDef) signal(pledge int) *contractSignal {
+	if pledge < 1 || pledge > len(d.signals) {
+		return nil
+	}
+	return &d.signals[pledge-1]
+}
+
+func (f *fieldSession) contractPledge(id string, tier int) int {
+	if tier != 1 {
+		return 0
+	}
+	if c := f.Contract; c != nil && c.ID == id {
+		return c.Pledge
+	}
+	if f.Marks["kept:"+id] == 0 {
+		return 0
+	}
+	return f.Marks["vow:"+id]
+}
+
 func (f *fieldSession) contractStage() contractStage {
 	if f.Contract.Ready {
 		return contractStage{Room: -2, Objective: "Return to " + f.story(f.Contract.ID).Resident}
@@ -230,7 +276,13 @@ func (f *fieldSession) contractStage() contractStage {
 	if c.VisitTasks {
 		tier = c.Tier
 	}
-	return f.accordStage(f.contract(c.ID).stage(tier, c.Index))
+	d := f.contract(c.ID)
+	stage := f.accordStage(d.stage(tier, c.Index))
+	if signal := d.signal(c.Pledge); signal != nil && c.Index == d.work {
+		stage.Objective = signal.Task
+		stage.Room = signal.Site
+	}
+	return stage
 }
 func (f *fieldSession) contractReturnHint() string {
 	return f.contractStage().Objective + " to collect your reward."
@@ -260,6 +312,9 @@ func (f *fieldSession) validateContract(s *expedition) error {
 	d := f.contract(c.ID)
 	if s.Home != nil || s.Progress.Size != 3 || c.Index < 0 || c.Index >= len(d.Stages) || c.Tier < 1 || c.Tier > 3 {
 		return errors.New("invalid active contract")
+	}
+	if c.Pledge != 0 && (c.Tier != 1 || d.signal(c.Pledge) == nil || c.Pledge != s.Marks["vow:"+d.ID] || s.Marks["kept:"+d.ID] <= 0) {
+		return errors.New("invalid contract pledge")
 	}
 	if c.Ready && (c.Index != len(d.Stages)-1 || c.Wave != 0 || c.Delay != 0 || c.Channel != 0) {
 		return errors.New("invalid contract turn-in")
@@ -404,6 +459,7 @@ func (f *fieldSession) contractAction(id string) {
 		return
 	}
 	c := &contractRun{ID: id, VisitTasks: true, Tier: min(3, 1+f.Marks["contract:"+id])}
+	c.Pledge = f.contractPledge(id, c.Tier)
 	for i, e := range []int{1, 3} {
 		target := f.story(id).stepID(e)
 		for j := range f.Foes {
@@ -775,6 +831,9 @@ func (f *fieldSession) contractTick(dt float64) {
 func (f *fieldSession) guardianWarning(d contractDef, tier int) string {
 	phase := d.Guardian.Phases[1]
 	brief := d.Guardian.Warning + " " + phase.Name + " • " + phase.Rebound
+	if signal := d.signal(f.contractPledge(d.ID, tier)); signal != nil {
+		brief += fmt.Sprintf("\n%s %s · +%.1fs", signal.Signal, signal.phases[signal.Phase-1].Name, signal.Seconds)
+	}
 	if contractLevel(tier) < f.rules.Resonance.Level {
 		return brief
 	}

@@ -14,7 +14,14 @@ type vowStop struct {
 	Site         int
 	Action, Note string
 }
+type pledgeReturn struct {
+	Task, Signal string
+	Phase, Site  int
+	Seconds      float64
+}
+
 type vowRoute struct {
+	Return             pledgeReturn
 	Title, Trade, Gift string
 	Stops              []vowStop
 	Question           string

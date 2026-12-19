@@ -33,7 +33,14 @@
         "The red key opens the wash drain. Elin’s bucket hits the dry bottom.",
         "",
         "A full turn sends the water back to the river. The kitchen taps cough air."
-      ]
+      ],
+      "return": {
+        "site": 0,
+        "task": "Test the hinge with Elin’s sluice key",
+        "signal": "Elin bangs a bucket when the rafters start to shake.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "A way upriver",
@@ -63,7 +70,14 @@
         "The current sweeps the fry past the gravel and strands them on the mill steps.",
         "The wheel flings the fry onto the bank. Elin runs for her net.",
         ""
-      ]
+      ],
+      "return": {
+        "site": 6,
+        "task": "Check the hinge from Ada’s gravel shelf",
+        "signal": "Ada whistles from the shallows as the Duchess folds her wings to dive.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ],
   "rook": [
@@ -100,7 +114,14 @@
         "",
         "A third pair of hands closes around each jar. The coals crumble to ash.",
         "Six children have warm hands. Six more wait outside with empty mittens."
-      ]
+      ],
+      "return": {
+        "site": 0,
+        "task": "Stoke the coals with a jarred ember",
+        "signal": "The children rattle their clay lids when ash begins to rise.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "The keeper’s vigil",
@@ -130,7 +151,14 @@
         "The black crust flakes away. The seed inside splits in the cold.",
         "A crack runs across the seed as soon as the white core touches it.",
         ""
-      ]
+      ],
+      "return": {
+        "site": 6,
+        "task": "Stoke the coals with Seta’s apprentice",
+        "signal": "The apprentice sounds the kiln gong at the first hiss of steam.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ],
   "mira": [
@@ -167,7 +195,14 @@
         "The last flower takes root first. Its runners knot around the white shoots.",
         "",
         "The green shoots wind around the unopened white petals."
-      ]
+      ],
+      "return": {
+        "site": 0,
+        "task": "Fill the bowl beneath the white petals",
+        "signal": "The bridge keeper calls out when the roots lift the white flowers.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "A chorus downstream",
@@ -202,7 +237,14 @@
         "",
         "Water rises on the first beat and falls on the next. The oars knock together.",
         "The first two beats lift the boat against its mooring. A rower drops her oar."
-      ]
+      ],
+      "return": {
+        "site": 6,
+        "task": "Fill the bowl to the boat crews’ beat",
+        "signal": "The crews break off mid-song when the spring starts to run dry.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ],
   "brin": [
@@ -239,7 +281,14 @@
         "The foreman sees his own pick under the missing worker’s name.",
         "The cartwright’s daughter runs a finger around the wheel. “Where’s the broken spoke?”",
         ""
-      ]
+      ],
+      "return": {
+        "site": 2,
+        "task": "Raise the cage on Ulla’s marked chain",
+        "signal": "Ulla strikes the chipped wheel when the Foreman reaches for the bell.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "The second way out",
@@ -274,7 +323,14 @@
         "The first pin comes out dripping. Water seeps through the west wall.",
         "",
         "The lift drops a handspan as the drill bites into its support."
-      ]
+      ],
+      "return": {
+        "site": 0,
+        "task": "Raise the cage with the evening shift",
+        "signal": "The shift taps twice on the ladder when grit falls from the roof.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ],
   "kest": [
@@ -311,7 +367,14 @@
         "",
         "A snare tears the ribbon in two. The scouts stop just short of the wire.",
         "The ribbon catches in the roots. From above, the trail disappears."
-      ]
+      ],
+      "return": {
+        "site": 2,
+        "task": "Search the nest by the notched ribbon",
+        "signal": "The smallest scout waves a white ribbon at the first fresh print.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "Noses to the ground",
@@ -341,7 +404,14 @@
         "The hounds circle the washing line. Even the closest fern trail is gone.",
         "",
         "The hounds follow the poacher’s boot prints away from the scouts."
-      ]
+      ],
+      "return": {
+        "site": 6,
+        "task": "Search the nest with the fern hounds",
+        "signal": "The hounds bay when the Runner turns toward the back of the line.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ],
   "fenn": [
@@ -378,7 +448,14 @@
         "A deckhand reaches for a dose to fill his water cup. Kes catches his wrist.",
         "The crew tips the first dose into the waste jar before Kes can stop them.",
         ""
-      ]
+      ],
+      "return": {
+        "site": 2,
+        "task": "Find the ledger page by its chalk ridges",
+        "signal": "The apprentice hears the chalk fizz and knocks on the waste jar.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "The colour of a cure",
@@ -413,7 +490,14 @@
         "",
         "The kelp goes clear. A ferryman holds two identical bottles up to the sun.",
         "Grey sediment coats the glass. The crew sends the batch back."
-      ]
+      ],
+      "return": {
+        "site": 6,
+        "task": "Lift the page with a reef mint wash",
+        "signal": "The ferry crew hoist a violet vial when the Heart starts to tip.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ],
   "vara": [
@@ -450,7 +534,14 @@
         "The clerk stands to read. Siv’s mother takes her daughter home.",
         "",
         "The scribe calls the roll. A small hand goes down in the front row and the families leave."
-      ]
+      ],
+      "return": {
+        "site": 2,
+        "task": "Decode the cargo list with Siv",
+        "signal": "Siv calls out the missing beat in the Mask’s footwork.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "The indelible page",
@@ -485,7 +576,14 @@
         "The bird faces left on the page. The archivist slides it back.",
         "The wings print above the seal. The circle where the bird belongs is empty.",
         ""
-      ]
+      ],
+      "return": {
+        "site": 6,
+        "task": "Read the list in the archive crystal",
+        "signal": "The clerk sees the curtain stir in the crystal and snaps the ledger shut.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ],
   "oren": [
@@ -517,7 +615,14 @@
         "",
         "The red current pulls the silver tails against the grate.",
         "The pool sits still. The brood crowds its edge, gasping at the surface."
-      ]
+      ],
+      "return": {
+        "site": 2,
+        "task": "Light the reed lantern on Nim’s float",
+        "signal": "Nim tugs the float line when white sap clouds the channel.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "The garden that drifts",
@@ -552,7 +657,14 @@
         "The canopy hides the reeds from the moon. The last moth flies past.",
         "",
         "The raft casts a solid shadow. The moths circle the bare rim instead."
-      ]
+      ],
+      "return": {
+        "site": 0,
+        "task": "Light the lantern in the moth garden",
+        "signal": "The gardeners ring a chime as the moths scatter from the outer ring.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ],
   "sol": [
@@ -589,7 +701,14 @@
         "A crew passes the dark doorway and heads back into the rain.",
         "Seeing a single flame, the crew moves on. A dry bed stands empty.",
         ""
-      ]
+      ],
+      "return": {
+        "site": 2,
+        "task": "Find the pilgrims by the twin door lamps",
+        "signal": "The hosts strike their lamp hooks when the Sentinel lifts the bell rope.",
+        "phase": 1,
+        "seconds": 0.4
+      }
     },
     {
       "title": "A beacon above the fog",
@@ -624,7 +743,14 @@
         "",
         "Four lights flash across the fog. The pilot drops anchor to wait for a clear signal.",
         "Six lights scatter across the fog. The pilot turns away from the harbour."
-      ]
+      ],
+      "return": {
+        "site": 6,
+        "task": "Follow Rua’s flashes to the pilgrims",
+        "signal": "Rua flashes the mirror twice before the last light fails.",
+        "phase": 3,
+        "seconds": 0.4
+      }
     }
   ]
 }

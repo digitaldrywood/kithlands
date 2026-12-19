@@ -627,7 +627,11 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	if f.Contract.owns(e.ID) {
 		spec.Aggro = e.Aggro
 		if f.contractStage().Elite != "" {
-			spec.Phases = f.contract(f.Contract.ID).Guardian.Phases
+			d := f.contract(f.Contract.ID)
+			spec.Phases = d.Guardian.Phases
+			if signal := d.signal(f.Contract.Pledge); signal != nil {
+				spec.Phases = signal.phases
+			}
 			spec.Power += 2
 		}
 	}

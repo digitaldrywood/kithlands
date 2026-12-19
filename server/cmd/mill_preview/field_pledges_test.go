@@ -2,10 +2,66 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
+
+func TestPledgeContracts(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		for i, signal := range d.signals {
+			t.Run(d.ID+"/"+strconv.Itoa(i+1), func(t *testing.T) {
+				f := contractParty(t, d.ID)
+				card := f.chronicleCard(f.story(d.ID))
+				if !strings.Contains(card.Replies[i].Preview, signal.phases[signal.Phase-1].Name) {
+					t.Fatal("missing warning preview")
+				}
+				f.questItem("vow:"+d.ID, i+1)
+				if f.contractPledge(d.ID, 1) != 0 {
+					t.Fatal("unfulfilled pledge awarded help")
+				}
+				f.questItem("kept:"+d.ID, 2-i)
+				if !strings.Contains(f.guardianWarning(d, 1), signal.Signal) || strings.Contains(f.guardianWarning(d, 2), signal.Signal) {
+					t.Fatal("wrong contract preview")
+				}
+				f.contractAction(d.ID)
+				f.Contract.Index = d.work
+				if f.frame(false).Story.Objective != signal.Task || f.contractGoal().ID != f.story(d.ID).stepID(signal.Site) {
+					t.Fatal("missing return task")
+				}
+				f.Contract.Pledge = 0
+				if f.contractStage() != d.Stages[d.work] || strings.Contains(f.guardianWarning(d, 1), signal.Signal) {
+					t.Fatal("changed legacy run")
+				}
+				f.Contract.Pledge = i + 1
+				f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+				f.warp(f.contractGoal().point)
+				f.spawnWave()
+				idx := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
+				e := &f.Foes[idx]
+				f.Members[0] = e.point
+				for j, p := range d.Guardian.Phases {
+					e.HP = int(float64(e.MaxHP) * p.Threshold / 100)
+					e.endWindup()
+					e.Hits, e.Timer = 1, 0
+					f.advanceFoe(idx, .01)
+					want := p.Windup
+					if j+1 == signal.Phase {
+						want += signal.Seconds
+					}
+					if e.Cast != p.Name || e.Duration != want {
+						t.Fatalf("cast %s got %v, want %v", e.Cast, e.Duration, want)
+					}
+				}
+				f = contractParty(t, d.ID)
+				f.questItem("vow:"+d.ID, i+1)
+				f.questItem("kept:"+d.ID, 2-i)
+				playContract(t, f, d, 1)
+			})
+		}
+	}
+}
 
 func playVow(t *testing.T, f *fieldSession, d storyDef, branch int, recovering bool) {
 	t.Helper()

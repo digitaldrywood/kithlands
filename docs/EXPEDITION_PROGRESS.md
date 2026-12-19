@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · The first contract remembers a pledge
+
+The [pledge choices](proofs/expedition-pledges-bMTLQc/bMTLQc-choice.webp) now change the first contract’s preparation site and give 0.4 seconds more time to react to one guardian attack. [Elin](proofs/expedition-pledges-bMTLQc/YSoowy-3.webp) helps with Roostfall, [Ada](proofs/expedition-pledges-bMTLQc/dbRySW-3.webp) with Last flight. Headless Chrome checked both Alden tasks through the next objective. TestPledgeContracts covered [18 contract clears](proofs/expedition-pledges-bMTLQc/routes.csv) using prepared parties, including reloads. Contracts already underway retain their original task. Later tiers are unchanged. TestPledgeRecovery, TestPledgeConsequences, make validate-data and make balance-sim passed. Fresh character playthroughs remain open.
+
 ## December 18 · Keeping healing taps off the ground
 
 The full-health slot now stays visible as a disabled cross while targeted healing is learned and combat is active. In headless Chrome on the previous build a 1024×768 tap at (230, 150) next to Mira [sent a walk command](proofs/expedition-mend-k2IfX3/iAEtfZ-step2.webp). The [same tap](proofs/expedition-mend-k2IfX3/k2IfX3-step2.webp) and [portrait equivalent](proofs/expedition-mend-k2IfX3/OBa74Q-step2.webp) now send no command. Both tests healed Rook from 26 to 31 and selected the casting bat without changing the leader. Verified the step requests and reviewed the images. Used a temporary party save with a delayed basic heal and a prolonged warning. Headless Godot field_resume_test.gd passed. Physical tablet testing remains open.
