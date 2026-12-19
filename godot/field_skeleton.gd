@@ -33,6 +33,7 @@ var footing := Callable()
 var leap: JUMP
 var riding := false
 var rider_balance := Vector3.ZERO
+var saddle_lift := 0.
 var saddle_pitch := 0.
 var _rider_aspect := 1.
 var rider_level := Quaternion.IDENTITY
@@ -1250,8 +1251,9 @@ func animate(
 		angles = rider_balance
 		angles.x += .14 + (.43 * leap.tuck + .85 * leap.compression if leap else 0.)
 		offset = Vector3.ZERO
-		if leap and not _swimmer:
-			offset = stirrup_rise * leap.rider_rise
+		if not _swimmer:
+			var push := leap.rider_rise if leap else 0.
+			offset = stirrup_rise * lerpf(saddle_lift, 1., push)
 		goal_r = stirrup_ankle
 		goal_l = Vector3(-goal_r.x, goal_r.y, goal_r.z)
 	elif leap:

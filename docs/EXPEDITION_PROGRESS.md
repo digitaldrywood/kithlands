@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Riding through the stride
+
+The rider's knees now extend as the mount drops and bend again as it rises. Travel follows the fitted stirrup reach, eases into the jump pose, and decays at a stop. Fenn keeps tail contact. [Six frames of Alden on the Riverfolk Bay](proofs/expedition-riding-DCwzCe/stride.webp) show the side view from expedition-mount.mjs --stride. Chrome passed purchase, riding, jumping, dismount, reload and remount on a disposable save.
+
+[All 54 contact cases](proofs/expedition-riding-DCwzCe/riders.csv) cover nine mounts at 30, 60 and 120 Hz plus three additional body builds at 60 Hz. The rigid reference removes the measured saddle displacement from each frame of a straight run. Vertical head travel dropped by 18–38% for standard riders with stirrups at 60 Hz. The shortest travel reduction was 3.9% for one stag rider with little leg extension available. Rein, stirrup and seat errors stayed below 0.22 mm. The headless field_jump_test.gd --contacts-only check now samples the entire second of settling between slope poses instead of counting that second as one frame.
+
 ## December 18 · Reading a skill during combat
 
 The [original preview](proofs/expedition-springwell-em2XPk/inspecting-3659.webp) hid Alden. The [revised desktop view](proofs/expedition-read-IDvcFq/desktop.webp) keeps the leader visible, even if that means covering some of a companion. Portrait keeps its existing placement. Checked the Iron Steward fight in headless Chrome with expedition-party-battle.mjs --incoming and ran field_action_tip_test.gd for target selection, dismissal and blocked positions.

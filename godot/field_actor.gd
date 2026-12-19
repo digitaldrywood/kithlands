@@ -791,6 +791,7 @@ func _process(dt: float) -> void:
 		mount.glance = -.28 * offset
 		mount.advance(dt, basis.inverse() * travel, bones.leap)
 		bones.rider_balance = mount.rider_balance
+		bones.saddle_lift = mount.rider_lift
 		var seat_rotation: Quaternion = mount.seat.basis.orthonormalized().get_rotation_quaternion()
 		bones.saddle_pitch = seat_rotation.get_euler().x
 		var level := seat_rotation.inverse() * Quaternion(up, Vector3.UP) * seat_rotation

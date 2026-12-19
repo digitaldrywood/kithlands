@@ -183,9 +183,13 @@ func _run() -> void:
 			_bridge_jump(profile, economy.mounts[card.id].model, 60, true)
 		if bridge_only:
 			continue
+		if economy.mounts.has(card.id):
+			var ride: String = economy.mounts[card.id].model
+			for rate in [30, 60, 120]:
+				_rider_contact(card, profile, ride, rate)
+			for appearance in ["100000", "200000", "300000"]:
+				_rider_contact(card, profile, ride, 60, appearance)
 		if contacts_only:
-			if economy.mounts.has(card.id):
-				_rider_contact(card, profile, economy.mounts[card.id].model, 60)
 			continue
 		var actor := ACTOR.new()
 		root.add_child(actor)
@@ -205,10 +209,6 @@ func _run() -> void:
 					_standing_jump(model, profile, rate, restrained)
 			_standing_jump(model, profile, 60, false, true)
 			_ride(actor, profile, model)
-			for rate in [30, 60, 120]:
-				_rider_contact(card, profile, model, rate)
-			for appearance in ["100000", "200000", "300000"]:
-				_rider_contact(card, profile, model, 60, appearance)
 		if not actor.bones._swimmer:
 			for rate in [30, 60, 120]:
 				_running(profile, rate)
@@ -470,8 +470,10 @@ func _saddle_offset(actor: ACTOR) -> Vector3:
 
 func _saddle_error(actor: ACTOR, actual: Vector3) -> float:
 	var expected := Vector3.ZERO
-	if actor.jumping and not actor.bones._legs.is_empty():
-		expected = actor.bones.stirrup_rise * actor.bones.leap.rider_rise * actor.rig.scale
+	if not actor.bones._legs.is_empty():
+		var push: float = actor.bones.leap.rider_rise if actor.jumping else 0.
+		var weight: float = push + (1. - push) * actor.mount.rider_lift
+		expected = actor.bones.stirrup_rise * weight * actor.rig.scale
 	return actual.distance_to(expected)
 
 
@@ -543,6 +545,8 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var tilt := Vector3.ZERO
 	var gaze_span := Vector2(INF, -INF)
 	var torso_span := Vector2(INF, -INF)
+	var supported := Vector2(INF, -INF)
+	var rigid := Vector2(INF, -INF)
 	var walk_start := rate * 7
 	var start := walk_start + rate * 4
 	for tick in start + 4 * rate:
@@ -559,6 +563,9 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			if frame == 0:
 				for rest in rate:
 					actor._process(1. / rate)
+					var settling := _saddle_offset(actor)
+					rise_speed = maxf(rise_speed, settling.distance_to(last_offset) * rate)
+					last_offset = settling
 		elif tick >= walk_start:
 			var walking_time := float(tick - walk_start) / rate
 			var angle := 2.4 * clampf(1. - absf(walking_time - 2.), 0., 1.)
@@ -589,6 +596,10 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			gaze_span = _span(gaze_span, rad_to_deg(asin(head_up.z)))
 			torso_span = _span(torso_span, rad_to_deg(asin(torso_up.z)))
 		var actual := _saddle_offset(actor)
+		if tick >= rate * 4.35 and tick < rate * 5.:
+			var height := bones.to_global(bones.get_bone_global_pose(head).origin).y
+			supported = _span(supported, height)
+			rigid = _span(rigid, height - (saddle.global_basis * actual).y)
 		if actor.jumping and not legs.is_empty():
 			if tick < rate * 2:
 				reduced_rise = maxf(reduced_rise, actual.y)
@@ -617,6 +628,10 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 		print("Mounted fluke lift ", fin_lift, " corner range ", fin_swing)
 		check(fin_lift > .06 and fin_swing.x < -.04 and fin_swing.y > .04, "Fluke missed jump or turn")
 	else:
+		var excursion := supported.y - supported.x
+		var pinned := rigid.y - rigid.x
+		print(model, " head travel ", excursion, " pinned ", pinned)
+		check(pinned - excursion > .24 * rise, model + " rigid stride")
 		check(absf(reduced_rise - rise * .44) < .002, model + " missed reduced rise")
 		print(model, " ", appearance, " ", rate, " Hz stirrup rise ", rise, " peak speed ", rise_speed)
 		check(rise > .012 and rise < .1 and rise_speed < .8, model + " missed jump rise")

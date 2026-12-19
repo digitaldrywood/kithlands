@@ -312,7 +312,12 @@ try {
   const road = await frame((f) => f.mount.riding);
   const start = road.party[road.leader];
   await page.mouse.down();
-  await page.mouse.move(558, 265, { steps: 16 });
+  const stride = process.argv.includes("--stride");
+  if (stride) {
+    await page.keyboard.press("h");
+    await page.keyboard.press("z");
+  }
+  await page.mouse.move(stride ? 455 : 558, 265, { steps: 16 });
   await page.keyboard.down("w");
   try {
     if (process.argv.includes("--walk")) {
@@ -335,6 +340,11 @@ try {
       }
     }
     await shot("side", 380);
+    if (stride) {
+      for (let i = 0; i < 6; i++) await shot("stride-" + i, 40);
+      await page.keyboard.press("z");
+      await page.keyboard.press("h");
+    }
     await page.keyboard.press("Space");
     const launched = performance.now();
     await shot("jump", 495);

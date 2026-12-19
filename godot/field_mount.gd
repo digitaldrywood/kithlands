@@ -71,6 +71,7 @@ void fragment(){
 var ground: RefCounted
 var seat := Transform3D.IDENTITY
 var rider_balance := Vector3.ZERO
+var rider_lift := 0.
 var _pace := 0.
 var _rider_lean := 0.
 var _direction := Vector3.BACK
@@ -630,7 +631,11 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var gait := _weight * (1. - air)
 	var breath := .005 * sin(2.1 * _time) * (1. - gait)
 	var bounce := gait * (1. - .42 * lateral) * (1. - .74 * _walk)
-	var rise: float = bounce * (_gait.rise * cos(beat + _gait.phase) - _gait.drop)
+	var crest := cos(beat + _gait.phase)
+	var rise: float = bounce * (_gait.rise * crest - _gait.drop)
+	var support: float = minf(5.25 * _gait.rise, .30) * bounce * (1. - crest)
+	var response := lerpf(rider_lift, support, 1. - exp(-36. * dt))
+	rider_lift = move_toward(rider_lift, response, 6. * dt)
 	var brace := sin(PI * clampf(_braking / .31, 0., 1.)) * _pace
 	var shift := sin(_pivot * PI) if _pivot >= 0. else 0.
 	_barrel.position = _back + _air_offset + Vector3.UP * (breath + rise + lift - .053 * brace + .014 * shift)
