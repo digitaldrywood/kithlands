@@ -179,7 +179,34 @@ try {
       JSON.stringify({ Music: 37, action_0: 1, action_1: 0, map_party: 0 }),
     );
   }
-  if (garden) {
+  if (process.argv.includes("--presets")) {
+    assert.equal(start.party[2].tactic.switch, "preset");
+    await page.keyboard.press("t");
+    await snapshot();
+    await click(966, 120);
+    await page.mouse.move(262, 449);
+    await page.waitForTimeout(850);
+    await shot("manual");
+    await click(1000, 449);
+    await snapshot((f) => f.party[2].tactic.label === "Lifeline");
+    await page.mouse.move(15, 15);
+    await shot("evade");
+    if (!process.argv.includes("--mouse")) {
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await snapshot();
+      await page.touchscreen.tap(384, 262);
+      await snapshot((f) => !!f.party[2].post);
+      await shot("held");
+      await page.touchscreen.tap(384, 262);
+      await snapshot((f) => !f.party[2].post);
+      await page.touchscreen.tap(380, 138);
+      await snapshot();
+      await page.touchscreen.tap(550, 628);
+      await snapshot((f) => f.party[1].tactic.label === "Skirmish");
+      await shot("skirmish");
+    }
+    assert.deepEqual(errors, []);
+  } else if (garden) {
     const close = process.argv.includes("--close");
     if (close) await page.keyboard.press("z");
     const crop = (f) => f.crops?.find((c) => c.plot === "plot");

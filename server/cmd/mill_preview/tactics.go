@@ -104,13 +104,14 @@ func (f *fieldSession) plan(i int) (int, tacticPlan) {
 type planSummary struct {
 	Label  string `json:"label"`
 	Detail string `json:"detail"`
+	Evade  bool   `json:"evade"`
 }
 
 func (f *fieldSession) planGuide() map[string][]planSummary {
 	guide := make(map[string][]planSummary, len(f.rules.Tactics))
 	for role, plans := range f.rules.Tactics {
 		for _, p := range plans {
-			guide[role] = append(guide[role], planSummary{p.Label, p.Detail})
+			guide[role] = append(guide[role], planSummary{Label: p.Label, Detail: p.Detail, Evade: p.Evade})
 		}
 	}
 	return guide

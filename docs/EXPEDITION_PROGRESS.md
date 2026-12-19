@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · When companions dodge
+
+The server now reports which presets evade attacks. Party Orders shows when holding a position suppresses dodging and how to restore it. Verified [Lifeline](proofs/expedition-orders-1EeKMo/evade.webp), [Hold](proofs/expedition-orders-1EeKMo/held.webp), Follow and [Skirmish](proofs/expedition-orders-1EeKMo/skirmish.webp) in headless Chrome using expedition-party.mjs with --presets and a disposable save. TestPlanGuide checks the displayed values against the server tactics.
+
 ## December 18 · Turning while walking slowly
 
 At 0.48 m/s Alden entered a stationary pivot for all 720 measured frames at 240 Hz. The skeleton used the distance in one frame to judge whether the hero had stopped. It now uses the same speed threshold as the stop animation. [All eight walking rigs](proofs/expedition-pace-HqeT33/turns.csv) followed the curved path without a stationary pivot at 30, 60, 120 and 240 Hz. The figures come from simulated frame intervals. The sea folk swim and have no planted boots.

@@ -113,7 +113,7 @@ func cancel() -> void:
 
 
 func _button(title: String, rect: Rect2, action: Callable) -> Button:
-	var b := Button.new()
+	var b := preload("res://field_hint_button.gd").new()
 	game.shelf._button(b, title, page)
 	b.position = rect.position
 	b.size = rect.size
@@ -197,6 +197,12 @@ func _roles(party: Array, leader: int) -> int:
 	return pick
 
 
+static func _dodge(enabled: bool, held: bool) -> String:
+	if not enabled:
+		return "Dodge off"
+	return "Dodge paused" if held else "Dodge on"
+
+
 func _companion(m: Dictionary, index: int) -> void:
 	var id: String = m.hero_id
 	var held := m.has("post")
@@ -240,16 +246,20 @@ func _companion(m: Dictionary, index: int) -> void:
 	_label("Companion skills", Rect2(0, y, width, 32), 18)
 	var plans: Array = game.world.plans[m.role]
 	for j in plans.size():
-		var b := _card(
-			plans[j].label,
-			_row(j % cols, cols, y + 36 + int(j / cols) * 57, 49),
-			_plan.bind(id, j),
-			j == int(m.tactic.mode) and m.tactic.get("switch", "preset") == "preset"
-		)
-		b.tooltip_text = plans[j].detail
-	var detail: String = m.tactic.detail
-	if int(m.tactic.mode) == 0:
-		detail = "Manual keeps basic attacks and heals. Take lead to use class skills."
+		var rect := _row(j % cols, cols, y + 36 + int(j / cols) * 57, 49)
+		var b := _card("", rect, _plan.bind(id, j), j == int(m.tactic.mode))
+		var enabled: bool = plans[j].evade
+		var dodge := _dodge(enabled, held)
+		var title := Rect2(rect.position + Vector2(0, 2), Vector2(rect.size.x, 24))
+		_label(plans[j].label, title, 17)
+		var status := _label(dodge, Rect2(rect.position + Vector2(0, 25), Vector2(rect.size.x, 20)), 15)
+		status.add_theme_color_override("font_color", Color("89e6c3") if enabled and not held else Color("e7ba89"))
+		b.tooltip_text = plans[j].detail + "\n" + dodge
+		b.accessibility_name = plans[j].label + " · " + b.tooltip_text
+	var selected: Dictionary = plans[int(m.tactic.mode)]
+	var detail: String = selected.detail
+	if held and selected.evade:
+		detail = "Choose Follow to let this companion dodge again."
 	_label(detail, Rect2(0, 540 if tall else 411, width, 55 if tall else 41), 17)
 
 
@@ -289,7 +299,7 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		card.tooltip_text = "Edit " + slot.capitalize()
 		var top := Rect2(rect.position, Vector2(rect.size.x, 23))
 		var bottom := Rect2(rect.position + Vector2(0, 22), Vector2(rect.size.x, 21))
-		var dodge := "Dodge on" if m.tactic[slot].evade else "Dodge off"
+		var dodge := _dodge(m.tactic[slot].evade, m.has("post"))
 		_label(card.tooltip_text + "   ·   " + dodge, top, 16)
 		var detail := _label(profiles.summary(m.role, m.tactic[slot]), bottom, 13 if tall else 15)
 		detail.add_theme_color_override("font_color", Color("c1dcea"))
@@ -329,7 +339,7 @@ func refresh() -> void:
 	var m: Dictionary = party[index]
 	var line: String = m.class_name + "   ·   " + m.role
 	if m.has("post"):
-		line += "   ·   Holding position"
+		line += "   ·   Holding position disables dodging"
 	_label(line, Rect2(0, 139, width, 34), 18)
 	var row := 615 if tall else 454
 	if (

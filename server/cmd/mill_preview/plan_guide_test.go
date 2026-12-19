@@ -19,6 +19,9 @@ func TestPlanGuide(t *testing.T) {
 			t.Fatalf("no choices for %s", role)
 		}
 		for j := range guide {
+			if guide[j].Evade != f.rules.Tactics[role][j].Evade {
+				t.Errorf("%s plan %d shows the wrong dodge setting", role, j)
+			}
 			f.command(fieldOrder{Mode: "plan", Hero: f.Lineup[i], Plan: &j})
 			card := f.tacticCard(i)
 			if i == f.Leader {
