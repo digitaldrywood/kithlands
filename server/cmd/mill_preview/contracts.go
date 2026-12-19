@@ -598,6 +598,9 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 		return true
 	}
 	stage := f.contractStage()
+	if f.Contract.Delay > 0 {
+		return true
+	}
 	if s.ID != f.contractGoal().ID || f.Contract.Wave > 0 {
 		f.Progress.Message = stage.Objective
 		return true
@@ -605,6 +608,9 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 	if stage.Seconds > 0 {
 		f.Contract.Channel = stage.Seconds
 		f.Progress.Message = stage.Objective
+	} else if stage.Elite != "" {
+		f.Contract.Delay = reinforcementDelay
+		f.Progress.Message = "Form up • Hold your ground or move to reposition."
 	} else {
 		f.spawnWave()
 	}
@@ -764,11 +770,15 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		progress := fmt.Sprintf("%d / %d", c.Index, len(d.Stages))
 		if stage.Waves > 1 && c.Wave > 0 {
 			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
-			if entries := f.waveEntries(); len(entries) > 0 {
-				v.Reinforcements = &incomingWave{
-					fieldCast: fieldCast{Cast: fmt.Sprintf("Wave %d of %d", c.Wave+1, stage.Waves), Remaining: c.Delay, Duration: reinforcementDelay},
-					Entries:   entries,
-				}
+		}
+		if entries := f.waveEntries(); len(entries) > 0 {
+			name := stage.Elite
+			if c.Wave > 0 {
+				name = fmt.Sprintf("Wave %d of %d", c.Wave+1, stage.Waves)
+			}
+			v.Reinforcements = &incomingWave{
+				fieldCast: fieldCast{Cast: name, Remaining: c.Delay, Duration: reinforcementDelay},
+				Entries:   entries,
 			}
 		}
 		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.visit(c.Tier).Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}

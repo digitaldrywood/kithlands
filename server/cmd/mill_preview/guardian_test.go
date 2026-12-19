@@ -74,6 +74,54 @@ func TestReinforcementFormation(t *testing.T) {
 	}
 }
 
+func TestGuardianArrival(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.contractAction(d.ID)
+			f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+			goal, stage := f.contractGoal(), f.contractStage()
+			f.warp(goal.point)
+			if !f.contractSite(goal) || f.Contract.Wave != 0 || f.Contract.Delay != reinforcementDelay {
+				t.Fatal("guardian skipped the countdown", f.Contract)
+			}
+			const step = .0625
+			for range 8 {
+				f.move(step)
+				f.contractTick(step)
+			}
+			f.contractSite(goal)
+			f = reloadOrders(t, f)
+			notice := f.frame(false).Reinforcements
+			if notice == nil || notice.Cast != stage.Elite || notice.Duration != reinforcementDelay || notice.Remaining != reinforcementDelay-.5 || len(notice.Entries) != 1 {
+				t.Fatal("repeat click or reload changed the guardian warning", notice)
+			}
+			entry := notice.Entries[0]
+			for range int((reinforcementDelay-.5)/step) - 1 {
+				f.move(step)
+				f.contractTick(step)
+			}
+			if f.Contract.Wave != 0 || f.inBattle() || f.anchor() != goal.point {
+				t.Fatal("premature pull or controlled hero moved", f.Contract.Wave, f.Members)
+			}
+			for i := range f.Progress.Size {
+				if i != f.Leader && f.attackReach(i) > 3 {
+					at := f.Members[i]
+					if at == goal.point || at.dist(entry) <= meleeBuffer || at.dist(entry) > f.attackReach(i) || !f.mesh.clear(at, entry) {
+						t.Fatal("back line not ready for guardian", i, at, entry)
+					}
+				}
+			}
+			f.move(step)
+			f.contractTick(step)
+			pair := f.contractEnemies()
+			if f.Contract.Wave != 1 || pair[0].Name != stage.Elite || !pair[0].Chasing || pair[0].point != entry || pair[1].HP > 0 || f.frame(false).Reinforcements != nil {
+				t.Fatal("expected exactly one guardian on its mark", f.Contract.Wave, pair)
+			}
+		})
+	}
+}
+
 func TestContractReinforcementClock(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) {

@@ -944,7 +944,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 			// Keep the marker on the map during a wave or a timed task, but
 			// don't offer to start the same objective again under the hotbar.
-			if c := f.Contract; c != nil && (c.Wave > 0 || c.Channel > 0) && site.ID == f.contractGoal().ID {
+			if c := f.Contract; c != nil && (c.Wave > 0 || c.Channel > 0 || c.Delay > 0) && site.ID == f.contractGoal().ID {
 				continue
 			}
 			if f.frontierBusy(site, frame.Focus) {

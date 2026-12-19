@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Form up before the pull
+
+Activating a guardian objective now marks the entry point and starts a 2.5 second countdown. Stationary parties form up for the pull. The controlled hero can move freely and manual holds retain priority. Repeated interaction cannot restart the countdown. TestGuardianArrival checks all nine contracts, including a reload during the countdown and a single spawn on the mark. The original stacked mid-cast fixtures still exercise emergencies.
+
+Headless Chromium shows [Brin preparing](proofs/expedition-arrival-5kNB9m/5kNB9m-1.webp) and [fighting the Brass Foreman](proofs/expedition-arrival-5kNB9m/5kNB9m-2.webp), with [Fenn’s party preparing](proofs/expedition-arrival-5kNB9m/AXlzaB-1.webp) and [engaging Quicksilver Heart](proofs/expedition-arrival-5kNB9m/AXlzaB-2.webp) at a tablet viewport. These saves resume just after activating the objective. KITHLANDS_GUARDIAN_DECISIONS=1 go test . -run '^TestGuardianDecisions$' -count=1 -v in server/cmd/mill_preview produced [27 complete level-six attempts](proofs/expedition-arrival-5kNB9m/decisions.txt). Active and delayed skill use each cleared nine contracts without a knockdown. Companions with basic player attacks cleared none. The delayed party reached a low of 10% in Fenn’s contract versus 85% in Brin’s. These are scripted single runs per configuration.
+
 ## December 18 · Read the second hit
 
 The selected guardian’s first warning names the farthest living party member in sight when someone stands exposed. It uses the same targeting rule as the second cast. Movement and casualties can change that prediction until the primary resolves. Blocking or dodging the entire strike prevents the second mark. A fork in the first ring turns into double chevrons on the actual Aftershock. The radius, timing and counter rules are unchanged.
