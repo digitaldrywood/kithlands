@@ -298,6 +298,9 @@ func TestPledgeReload(t *testing.T) {
 func TestPledgeHomecoming(t *testing.T) {
 	f := fresh(t)
 	f.Marks = map[string]int{}
+	for _, q := range f.memories {
+		f.Marks["done:"+q.ID] = 1
+	}
 	for _, d := range f.storyDefs {
 		restored := d.Steps[restoration][2]
 		if got := f.homecomingCard(d).Clue; got != restored {
