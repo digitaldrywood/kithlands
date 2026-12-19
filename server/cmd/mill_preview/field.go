@@ -789,6 +789,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Boons = append(frame.Boons, "Guarded")
 	}
 	incoming := f.incomingMend()
+	frame.WatchLit = f.done(f.rules.Watch.Quest.ID)
 	frame.CanTrackEnemies = f.rules.Tracking.Hunter != "" && f.hero(f.Lineup[f.Leader]).ClassID == f.rules.Tracking.Hunter
 	for i := range s.Size {
 		member := f.member(s, i)

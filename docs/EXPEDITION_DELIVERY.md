@@ -4,6 +4,8 @@
 
 ## Fighting with your first companion
 
+Ask Warden Elin in Kingfisher Vale for **The second lantern**. Bring two heroes at level 3 or three at level 4. Defeat the Briar Wolf at Wolf rise and land a combo in combat in either order. Return to Elin for 24 XP and 18 gold. Watch the lamp beside her when you claim the reward.
+
 At level 3, a two-hero party can chain skills. Use the first skill in combat, then land the second before the five-second timer runs out. You can order both from the same action bar. Healing must restore health and attacks must hit. Inspect either skill in Powers for your class’s skill names.
 
 - Tank and damage dealer — press **1** then **3** for **Breach**. The second hit deals six extra base damage.

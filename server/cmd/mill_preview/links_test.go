@@ -109,6 +109,118 @@ func TestFirstPair(t *testing.T) {
 	}
 }
 
+func TestSecondLantern(t *testing.T) {
+	for _, name := range []string{"Breach", "Brace", "Surge"} {
+		t.Run(name, func(t *testing.T) {
+			f, e := pairFight(t, name)
+			q := f.rules.Watch.Quest
+			dir := os.Getenv("KITHLANDS_LANTERN_FIXTURES")
+			save := func(stage string) {
+				t.Helper()
+				if dir == "" || name != "Breach" {
+					return
+				}
+				file := filepath.Join(dir, stage+".json")
+				if _, err := os.Stat(file); !os.IsNotExist(err) {
+					t.Fatal("fixture exists")
+				}
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+			}
+			move := func() {
+				e.Chasing = false
+				f.Target = ""
+				f.warp(f.place(q.NPC).point.add(point{Z: 1.5}))
+			}
+			reply := func(verb string) {
+				t.Helper()
+				c := campaign{t: t, f: f, v: pulse(f, fieldCommand{})}
+				c.questReply(q.ID, verb)
+			}
+			f.creditWatch("link")
+			f.questKill(e)
+			move()
+			f.Progress.XP = 64
+			if f.questAction("quest:accept:" + q.ID) {
+				t.Fatal("premature offer")
+			}
+			f.Progress.XP = 65
+			save("offer")
+			reply("accept")
+			if f.progress(q) != 0 || f.Pinned != q.ID {
+				t.Fatal("prior deeds counted")
+			}
+			f.warp(e.point.add(point{X: -1}))
+			e.Chasing = true
+			f.Target = e.ID
+			save("hunt")
+			l := f.duet()
+			combo := func() {
+				f.Cooldowns["guard"] = 8
+				f.resolveCast(l.Start, e)
+				f.resolveCast(l.Finish, e)
+			}
+			if name == "Breach" {
+				combo()
+				if f.progress(q) != 1 {
+					t.Fatal("missing combo")
+				}
+				f.hit(e, tank, 5000, "slash")
+			} else {
+				f.questKill(e)
+				f.questKill(e)
+				if f.progress(q) != 1 {
+					t.Fatal("duplicate credit")
+				}
+				if name == "Brace" {
+					move()
+					f.unlock("rook")
+					f.Progress.XP = 132
+					if got := f.watchObjective(); !strings.Contains(got, "Bulwark") || !strings.Contains(got, "Springwell") {
+						t.Fatal(got)
+					}
+					f.warp(e.point)
+					e.Chasing = true
+				}
+				combo()
+			}
+			if f.progress(q) != 2 || f.hostStatus(q) != "ready" {
+				t.Fatal("missing objective", f.progress(q), f.Progress.Message)
+			}
+			if f.questAction("quest:" + q.ID) {
+				t.Fatal("remote reward")
+			}
+			move()
+			save("return")
+			path := filepath.Join(t.TempDir(), "ready.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f = g
+			if f.frame(false).WatchLit {
+				t.Fatal("lantern already lit")
+			}
+			gold, xp := f.Gold, f.Progress.XP
+			reply("complete")
+			if f.Gold != gold+q.Gold || f.Progress.XP != xp+q.XP || f.questAction("quest:"+q.ID) {
+				t.Fatal("reward mismatch", f.Gold, gold, f.Progress.XP, xp)
+			}
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			resumed, err := testGame(t).newField(fieldShared, path)
+			if err != nil || !resumed.frame(false).WatchLit {
+				t.Fatal("watch did not resume", err)
+			}
+		})
+	}
+}
+
 func TestSurgeLastHit(t *testing.T) {
 	f, e := pairFight(t, "Surge")
 	f.resolveCast("mend", e)

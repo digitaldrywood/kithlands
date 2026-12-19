@@ -257,6 +257,7 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 
 func (f *fieldSession) regionalBook() []questDef {
 	book := slices.Clip(f.questBook)
+	book = f.watchQuest(book)
 	book = f.addHomecoming(book)
 	for i, q := range book {
 		if len(q.Sources) > 0 && f.Marks["accepted:"+q.ID] > 0 && f.Marks["fresh:"+q.ID] == 0 {

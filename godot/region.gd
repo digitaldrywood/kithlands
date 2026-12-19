@@ -98,6 +98,7 @@ const FLOOR := {
 	"sol": 4
 }
 var orchard: Node3D
+var watch_post
 var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
@@ -300,6 +301,11 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.id == "mint":
 			continue
+		if site.id == "warden":
+			var post := Vector3(site.x + .9, 0., site.z - 1.95)
+			post.y = footing.height(post)
+			watch_post = preload("res://lantern_window.gd").new("Watch post")
+			watch_post.watch(self, post)
 		if PEOPLE.has(site.id):
 			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z), site.id if site.kind == "npc" else "")
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
@@ -835,6 +841,8 @@ func ferry_hit(id: String, camera: Camera3D, mouse: Vector2) -> bool:
 
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
+	if watch_post:
+		watch_post.kindle(data.get("watch_lit", false))
 	for id in _ferries:
 		_ferries[id].set_open(id in data.get("open_ferries", []))
 	if renewal:

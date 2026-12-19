@@ -52,6 +52,68 @@ func (f *fieldSession) checkLinks() error {
 	return nil
 }
 
+type watchLesson struct {
+	Quest        questDef
+	Patrol       string
+	Instructions string
+	Success      string
+}
+
+func (f *fieldSession) watchObjective() string {
+	var link *partyLink
+	if f.Progress.Size == 2 {
+		link = f.duet()
+	} else if f.Progress.Size == 3 {
+		for i := range f.rules.Links {
+			if link == nil || f.rules.Links[i].Level < link.Level {
+				link = &f.rules.Links[i]
+			}
+		}
+	}
+	if link == nil {
+		return "Bring a companion from camp"
+	}
+	if f.level() < link.Level {
+		return fmt.Sprintf("Reach level %d for %s", link.Level, link.Name)
+	}
+	start, finish := f.ability(f.tacticSkill(link.Start)), f.ability(f.tacticSkill(link.Finish))
+	return fmt.Sprintf("%s then %s within %.0fs in combat", start.Name, finish.Name, link.Window)
+}
+
+func (f *fieldSession) watchQuest(book []questDef) []questDef {
+	q := f.rules.Watch.Quest
+	if f.Home != nil || f.Contract != nil || f.Progress.Size < 2 {
+		return book
+	}
+	accepted := f.Marks["accepted:"+q.ID] > 0
+	if !accepted && !f.done(q.ID) && (f.level() < q.Level || f.Progress.Size == 3 && !f.signatures()) {
+		return book
+	}
+	if !f.done(q.ID) && f.Marks[q.Event+":link"] == 0 {
+		action := f.watchObjective()
+		if f.Marks[q.Event+":patrol"] > 0 {
+			q.To = ""
+			q.Objective = action
+		} else {
+			q.Objective += ". " + action
+		}
+		q.Description += " " + f.rules.Watch.Instructions
+	} else if f.progress(q) >= q.Goal {
+		q.Objective = f.rules.Watch.Success
+	}
+	return append(book, q)
+}
+
+func (f *fieldSession) creditWatch(step string) {
+	q := f.rules.Watch.Quest
+	key := q.Event + ":" + step
+	if f.Home != nil || f.Contract != nil || f.Progress.Size < 2 || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.Marks[key] != 0 {
+		return
+	}
+	f.Marks[key] = 1
+	f.questItem(q.Event, 1)
+}
+
 const duetWindow = "link:duet"
 
 func (f *fieldSession) duet() *partyLink {
@@ -127,6 +189,7 @@ func (f *fieldSession) resolveDuet(id string, target *foeState, before, first in
 		}
 	}
 	delete(f.Cooldowns, duetWindow)
+	f.creditWatch("link")
 	if target == nil || target.HP > 0 {
 		f.Progress.Message = l.Name + " • " + l.Detail
 	}
@@ -197,6 +260,7 @@ func (f *fieldSession) resolveLinks(id string, target *foeState, before int, pro
 		case "ward":
 			f.Shield += float64(l.Amount)
 		}
+		f.creditWatch("link")
 		f.Progress.Message = l.Name + "  •  " + l.Detail
 		f.dirty = true
 	}

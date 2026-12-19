@@ -38,6 +38,20 @@
     "barrier":{"name":"Flux","detail":"an automatic hit or heal while guarded gives # mana to a companion.","value":6},
     "bloom":{"name":"Graft","detail":"an automatic heal hits the nearest engaged foe within 7m for # damage.","value":8}
   }},
+  "watch":{
+    "patrol":"wood_wolf",
+    "instructions":"Complete a party combo in any fight and clear the rise, in either order.",
+    "success":"Wolf rise is clear. The recruits know your signal.",
+    "quest":{
+      "id":"second_lamp","event":"watch:lamps","level":3,"name":"The second lantern","npc":"warden","icon":"guard","to":"wolf_rise",
+      "description":"My brother took the watch alone. His lantern came back in a wolf’s jaws. I won’t send the next watch out until they see two people cover each other.",
+      "objective":"Defeat the Briar Wolf at Wolf rise",
+      "returnNote":"Two lights answer from the ridge. Elin’s recruits are holding the road.",
+      "readyLine":"See those lamps? One moves while the other stands guard. They learned that from you.",
+      "coda":"Elin hangs her brother’s dented lantern by the gate. Beside it she lights a second one.",
+      "goal":2,"xp":24,"gold":18
+    }
+  },
   "duets":[
     {"start":"slash","finish":"spark","level":3,"name":"Breach","window":5,"effect":"damage","amount":6,"detail":"deal 6 extra base damage"},
     {"start":"guard","finish":"mend","level":3,"name":"Brace","window":5,"effect":"recharge","amount":2,"detail":"shorten Bulwark’s cooldown by 2s"},

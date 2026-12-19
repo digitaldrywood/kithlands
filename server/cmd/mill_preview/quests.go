@@ -153,6 +153,7 @@ type journalEntry struct {
 	Done        bool          `json:"done"`
 }
 type questView struct {
+	WatchLit    bool              `json:"watch_lit,omitempty"`
 	QuestHosts  map[string]string `json:"quest_hosts,omitempty"`
 	MillRunning bool              `json:"mill_running,omitempty"`
 	Boats       int               `json:"paper_boats,omitempty"`
@@ -178,7 +179,13 @@ func (f *fieldSession) initQuests(dir string) error {
 	if err = json.Unmarshal(b, &f.questBook); err != nil {
 		return err
 	}
-	known := map[string]bool{"": true}
+	watch := f.rules.Watch
+	q := watch.Quest
+	patrol := f.foe(watch.Patrol)
+	if q.ID == "" || q.Name == "" || q.Event == "" || q.Level < 1 || q.Level > f.rules.SignatureLevel || q.Goal != 2 || q.Gold < 1 || q.XP < 1 || q.Description == "" || q.Objective == "" || q.Coda == "" || q.ReadyLine == "" || q.ReturnNote == "" || f.place(q.NPC).Kind != "npc" || f.place(q.To).Kind != "search" || patrol == nil || patrol.dist(f.place(q.To).point) > 8 {
+		return fmt.Errorf("invalid watch lesson %q", q.ID)
+	}
+	known := map[string]bool{"": true, q.ID: true}
 	inspections := map[string]bool{}
 	for _, q := range f.questBook {
 		if q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
@@ -893,6 +900,9 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 
 func (f *fieldSession) questKill(e *foeState) {
 	f.questItem("kill:"+e.Kind, 1)
+	if e.ID == f.rules.Watch.Patrol {
+		f.creditWatch("patrol")
+	}
 	var credited *questDef
 	for i := range f.questBook {
 		q := &f.questBook[i]

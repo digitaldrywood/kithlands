@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · The second lantern
+
+Inspected staged Chrome saves for [the offer](proofs/expedition-lamps-3LuofR/offer.webp), [Breach](proofs/expedition-lamps-3LuofR/credit.webp), [the return route](proofs/expedition-lamps-3LuofR/ready.webp), [one light](proofs/expedition-lamps-3LuofR/topic.webp) and [both lamps](proofs/expedition-lamps-3LuofR/paid.webp). The server awarded 24 XP and 18 gold. TestSecondLantern checks both orders, three pairings, recruiting a third hero, duplicate credit and reloads.
+
+TestProfileProtectExposedHealer failed with both a missing and a fallen tank. A saved Auto damage profile can now take threat on the focused enemy while the party has no frontliner. TestProfileChainLateArrival confirms a new enemy still gets a separate safety check.
+
+Held W during [two](proofs/expedition-lamps-3LuofR/scan0.webp) [scans](proofs/expedition-lamps-3LuofR/scan1.webp) 65 ms apart in Chrome. All 15 movement samples aligned with the starting direction through [recovery](proofs/expedition-lamps-3LuofR/return.webp). [Right drag](proofs/expedition-lamps-3LuofR/steer.webp) changed direction. Native and physical touch checks remain open.
+
 ## December 18 · Fighting in pairs
 
 At level 3 a pair gets one five-second combination. The opener and follow-up use the actual skills of the chosen classes. Misses, empty healing and blocked automatic follow-ups grant no bonus. Changing control preserves the opening. Losing a member, ending the fight or resetting the roster closes it. Full-party links and area skill requirements are unchanged.
