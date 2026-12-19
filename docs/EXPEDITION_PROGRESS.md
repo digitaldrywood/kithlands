@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Browser memory across nine homelands
+
+On macOS run FIELD_PROFILE=1 FIELD_PORT=21721 nice -n 18 bash scripts/expedition.command web, then nice -n 19 node client/e2e/expedition-travel.mjs 21721 10 --rss. The isolated browser pauses at Sol for garbage collection and a ps snapshot of the Chrome processes reported by its own debugging session. RSS includes shared pages and should not be summed as unique memory. The [90 visits](proofs/expedition-memory-UlKmuE/visits.csv) passed with zero orphan nodes or stale enemies. On circuits 2–10 each homeland returned to exactly the same texture and buffer totals at its own stop. At Sol the renderer grew from 1060.7 to 1064.9 MiB and the GPU process from 665.7 to 680.9 MiB over all ten circuits. Resources went from 1153 to 1158. This warrants a longer check before claiming a plateau.
+
+The [camera sweep](proofs/expedition-memory-UlKmuE/views.csv) used FIELD_GLASS=1 FIELD_COAST_MOTION=1 and a local WebGL call trace on expedition-benchmark.mjs. Seven Fenn views held at 232,448,479 bytes and six Rook views at 232,029,343. Changing the camera to face the glasshouse entrance does not load another region. An older run also rose by exactly 37,901,088 bytes there, from 228,492,441 to 266,393,529. The jump is intermittent and predates the nursery material. This run did not reproduce it. The local trace counted whole WebAssembly views on some buffer uploads, so these tables use Godot’s counters. Native and physical tablet process measurements remain open.
+
 ## December 18 · Whale nursery pearls
 
 The [old sweep](proofs/expedition-refraction-1aFHdA/1aFHdA-motion.webp) showed the sand through the hanging pearls. The camera now fades the nursery inside 1.4 m while keeping the usual party and target clearance. I checked [the nearest pass](proofs/expedition-nursery-oA126A/oA126A-fenn-coast04.webp), [the side view](proofs/expedition-nursery-oA126A/oA126A-fenn-coast08.webp) and [both nine-frame sequences](proofs/expedition-nursery-oA126A/oA126A-motion.webp). The pearls have a smooth iridescent finish, the ribs a porous surface. The ribs still look angular up close.

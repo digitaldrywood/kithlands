@@ -1214,6 +1214,7 @@ Research and implement appropriate optimization techniques including:
 - [x] [Static terrain occlusion culling](proofs/expedition-banks-qsoJPtMG/README.md) for the four paired land and liquid grids. [Opaque proxies](proofs/expedition-motion/OCCLUSION.md) remain disabled where the camera can reveal the party through walls.
 - [x] [Frustum culling](proofs/expedition-motion/README.md#patrols-outside-the-camera) for off-camera enemy poses alongside engine mesh culling
 - [x] Shader optimization
+- [x] [Measure Chrome process memory and split graphics allocations over 90 visits](EXPEDITION_PROGRESS.md#december-18--browser-memory-across-nine-homelands)
 - [x] Asset streaming
 - [x] Region-based loading · [Sunwash gateway and bounded terrain reuse](EXPEDITION_PROGRESS.md#december-15--return-trips-and-the-sunwash-gateway)
 - [x] Lazy loading

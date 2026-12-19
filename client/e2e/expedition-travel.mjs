@@ -2,11 +2,31 @@
 // profile server. Never run the disconnected snapshot tour on a player save.
 import { meter } from "./expedition-audio.mjs";
 import { chromium } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
+
+async function residentBytes(browser) {
+  const { processInfo } = await browser.send("SystemInfo.getProcessInfo");
+  const roles = new Map(processInfo.map(({ id, type }) => [id, type]));
+  const output = execFileSync(
+    "ps",
+    ["-p", [...roles.keys()].join(","), "-o", "pid=,rss="],
+    { encoding: "utf8" },
+  );
+  const byRole = {};
+  for (const line of output.trim().split("\n")) {
+    const [pid, kb] = line.trim().split(/\s+/).map(Number);
+    const role = roles.get(pid);
+    assert(role && kb > 0);
+    byRole[role] = (byRole[role] ?? 0) + 1024 * kb;
+  }
+  assert(byRole.browser && byRole.renderer, "Missing Chrome processes");
+  return byRole;
+}
 
 const port = Number(process.argv[2]);
 const laps = Number(process.argv[3] ?? 8);
@@ -43,7 +63,11 @@ const context = await chromium.launchPersistentContext(join(dir, "profile"), {
 });
 try {
   const page = context.pages()[0];
-  const checkpoint = process.argv.includes("--checkpoint");
+  const measureRSS = process.argv.includes("--rss");
+  const checkpoint = measureRSS || process.argv.includes("--checkpoint");
+  const browser = measureRSS
+    ? await context.browser().newBrowserCDPSession()
+    : null;
   if (checkpoint)
     await page.addInitScript(() => {
       window.completedLap = 0;
@@ -74,6 +98,7 @@ try {
       const entry = {
         ...data,
         collected: atStop,
+        rss_bytes: atStop && browser ? await residentBytes(browser) : undefined,
         js_bytes: heap.usedSize,
         backing_bytes: heap.backingStorageSize,
       };
@@ -122,6 +147,10 @@ try {
     assert.equal(row.lap, 1 + Math.floor(i / ids.length));
     assert.equal(row.id, ids[i % ids.length]);
     assert.equal(row.orphans, 0);
+    if (measureRSS) {
+      assert(row.texture_bytes > 0 && row.buffer_bytes > 0);
+      assert.equal(row.texture_bytes + row.buffer_bytes, row.gpu_bytes);
+    }
     assert.equal(row.distant_foes, 0);
     assert(row.resident_foes >= 0);
     assert(row.js_bytes > 0 && row.backing_bytes > 0 && row.gpu_bytes > 0);

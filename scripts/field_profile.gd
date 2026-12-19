@@ -69,6 +69,9 @@ func _window(label: String, ms: int) -> void:
 				"primitives": _triangles[n >> 1],
 				"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 				"static_bytes": OS.get_static_memory_usage(),
+				"texture_bytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+				"buffer_bytes": Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED),
+				"resources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
 				"gpu_bytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
 			}
 		)
@@ -839,6 +842,8 @@ func _travel(laps: int) -> void:
 						"resources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
 						"static_bytes": Performance.get_monitor(Performance.MEMORY_STATIC),
 						"gpu_bytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
+						"texture_bytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+						"buffer_bytes": Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED),
 						"voices": game.feedback.voices
 					}
 				)
