@@ -103,7 +103,10 @@ func refresh(data: Dictionary) -> void:
 		for hero in data.get("roster", []) if data.get("roster") else []:
 			if hero.id == id:
 				var detour: Dictionary = data.get("detour", {})
-				if detour.get("reminder"):
+				if contract and data.get("contract_arrival"):
+					story = story.duplicate()
+					story.description = data.contract_arrival
+				elif detour.get("reminder"):
 					for quest in data.get("quests", []):
 						if quest.id == data.get("pinned"):
 							story = story.duplicate()

@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -161,5 +162,68 @@ func TestOneContractBooking(t *testing.T) {
 	pulse(f, fieldCommand{Action: "contract:rook"})
 	if f.Contract != nil || f.Marks["booked:alden"] != 0 || f.Marks["booked:rook"] != 1 {
 		t.Fatal("cancellation did not free the booking")
+	}
+}
+
+func TestCampContractArrival(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		for tier := 1; tier <= 3; tier++ {
+			f := contractParty(t, d.ID)
+			f.Marks = map[string]int{"contract:" + d.ID: tier - 1}
+			f.contractCommand(d.ID)
+			f.contractCommand("depart:" + d.ID)
+			v := f.frame(false)
+			if v.CampContract != "" || v.Arrival == "" || v.Arrival != d.visit(tier).Description || !strings.Contains(v.Story.Description, d.Guardian.Warning) {
+				t.Fatal(d.ID, tier, v.CampContract, v.Arrival, v.Story.Description)
+			}
+		}
+	}
+}
+
+func TestCampContract(t *testing.T) {
+	f := contractParty(t, "brin")
+	f.Chapters["alden"] = len(f.story("alden").Steps)
+	check := func(want string) {
+		t.Helper()
+		if got := f.frame(false).CampContract; got != want {
+			t.Fatalf("camp contract at level %d = %q, want %q", f.level(), got, want)
+		}
+	}
+	f.Progress.XP = f.rules.Levels[4]
+	check("")
+	f.Progress.XP = f.rules.Levels[5]
+	check("brin")
+	camp := f.anchor()
+	f.warp(f.place("warden").point)
+	check("")
+	f.warp(camp)
+	f.questItem("contract:alden", 1)
+	check("brin")
+	f.contractCommand("alden")
+	check("alden")
+	f.contractCommand("cancel:alden")
+	f.Progress.XP = f.rules.Levels[7]
+	check("alden")
+	f.Marks["contract:alden"] = 3
+	check("brin")
+	f.Progress.XP = f.rules.Levels[8]
+	check("")
+	f.Progress.XP = f.rules.Levels[9]
+	check("")
+	f.contractCommand("alden")
+	check("alden")
+}
+
+func TestCampContractRequiresFullParty(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.Chapters = map[string]int{"rook": len(f.story("rook").Steps)}
+	f.Progress.XP = f.rules.Levels[5]
+	if got := f.frame(false).CampContract; got != "" {
+		t.Fatal("offered contract without a full party", got)
+	}
+	f.unlock("mira")
+	if got := f.frame(false).CampContract; got != "rook" {
+		t.Fatal("missing contract after recruitment", got)
 	}
 }

@@ -65,6 +65,8 @@ type incomingWave struct {
 }
 
 type contractView struct {
+	Arrival        string         `json:"contract_arrival,omitempty"`
+	CampContract   string         `json:"camp_contract,omitempty"`
 	Reinforcements *incomingWave  `json:"reinforcements,omitempty"`
 	Contracts      []contractCard `json:"contracts"`
 	ContractID     string         `json:"contract_id"`
@@ -697,6 +699,26 @@ func (f *fieldSession) guardianWarning(d contractDef, tier int) string {
 	return brief + " Spread out. Two heroes in the circle trigger " + f.rules.Resonance.Name + " even if guarded."
 }
 
+func (f *fieldSession) campContract(cards []contractCard) string {
+	if f.Progress.Size != 3 || !f.canSwap() {
+		return ""
+	}
+	level := f.activeLevel()
+	var best contractCard
+	for _, card := range cards {
+		if card.Booked {
+			return card.ID
+		}
+		if !card.Available || card.Clears >= 3 || card.Level > level || level-card.Level > 2 {
+			continue
+		}
+		if card.Level > best.Level || card.Level == best.Level && best.Bring != "" && card.Bring == "" {
+			best = card
+		}
+	}
+	return best.ID
+}
+
 func (f *fieldSession) contractFrame(v *fieldFrame) {
 	v.Contracts = []contractCard{}
 	booked := f.bookedContract()
@@ -704,6 +726,9 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 	if c != nil {
 		v.ContractID = c.ID
 		d := f.contract(c.ID)
+		if c.Index == 0 {
+			v.Arrival = d.visit(c.Tier).Description
+		}
 		stage := f.contractStage()
 		goal := f.contractGoal()
 		if !c.Ready && f.helpedStage(d.Stages[c.Index]) {
@@ -767,7 +792,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if v.ContractID == d.ID {
 			objective = v.Objective
 		}
-		description := d.visit(tier).Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, tier)
+		description := d.visit(tier).Description + f.accordRecall(d.ID) + "\n" + f.guardianWarning(d, tier)
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}
@@ -777,4 +802,5 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		}
 		v.Contracts = append(v.Contracts, contractCard{Bring: bring, ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.contractBonus(d.ID, tier), Level: contractLevel(tier), Tier: tier, Clears: clears, Booked: booked == d.ID, Available: available, Active: v.ContractID == d.ID})
 	}
+	v.CampContract = f.campContract(v.Contracts)
 }

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · A contract at camp
+
+A full party can [open a nearby contract](proofs/expedition-camp-NsNAK2/GyRDcH-1.webp) without accepting. The closest unlocked tier at or below the party level wins within two levels, favoring heroes already present. An existing booking takes precedence. The roster still lists all contracts. [Review Brin’s guardian tactics](proofs/expedition-camp-NsNAK2/NsNAK2-2.webp) before accepting. [Mira’s accepted job](proofs/expedition-camp-NsNAK2/GyRDcH-5.webp) allows departure or cancellation. The arrival card now shows the local stakes and first objective in [Splitstone](proofs/expedition-camp-NsNAK2/NsNAK2-6.webp) and [Briarwell](proofs/expedition-camp-NsNAK2/GyRDcH-6.webp), leaving the full warning in the journal. Inspected headless Chrome mouse and touch-emulation runs with separate accept, close, reopen and depart actions. Camp, booking, swap and departure tests passed including arrival content at all 27 tiers. The headless Godot satchel comparison passed.
+
 ## December 18 · Decisions at level six
 
 [All 27 runs](proofs/expedition-handoff-VNG9av/level-six.txt) started with three level-six heroes, the homeland hero in the lineup and the same minimal gear setup. Each run covers the full contract, including waves before the guardian. The active skill routine cleared eight. Mira’s team lost Rook against the blight and wiped at the fountain. A slower routine that sometimes misses interrupts cleared all nine. The leader using only basic attacks with companion support lost all nine. Timing changes which cooldowns are available. This single seed cannot establish that slower play is generally better. Keep the fixed levels and check better-equipped trios before tuning damage. Run KITHLANDS_GUARDIAN_DECISIONS=1 go test . -run '^TestGuardianDecisions$' -count=1 -v in server/cmd/mill_preview.

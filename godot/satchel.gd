@@ -709,6 +709,12 @@ func _layout() -> void:
 		_reveal_selection.call_deferred()
 
 
+func show_contract(hero_id: String) -> void:
+	show_page("roster")
+	_filter(1, "roster/" + hero_id)
+	call_deferred("_reveal_selection")
+
+
 func show_recruits(hero_id := "") -> void:
 	show_page("roster")
 	var target: String = hero_id if hero_id else state.get("visiting", state.get("recruit_pick", picker.recommend(state)))
@@ -796,6 +802,9 @@ func _filter(index: int, preferred := "") -> void:
 	notebook.expanded = ""
 	review_ids = ""
 	selection = preferred
+	if page == "roster" and index == 1 and preferred.is_empty() and state.get("camp_contract"):
+		selection = "roster/" + state.camp_contract
+		call_deferred("_reveal_selection")
 	if page == "roster" and index == 0 and preferred.is_empty() and state.get("can_swap") and state.get("recruit_pick") and not _story():
 		selection = "roster/" + state.recruit_pick
 		call_deferred("_reveal_selection")

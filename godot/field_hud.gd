@@ -13,6 +13,7 @@ signal storage_requested(category: int)
 signal view_find(id: String)
 signal recruit
 signal review_recruit(id: String)
+signal review_contract(id: String)
 signal party_help
 signal journal
 signal inspect_recipe(id: String)
@@ -425,6 +426,8 @@ func interact_option(option: Dictionary) -> void:
 		storage_requested.emit(2 if id == "@mail" else 3)
 	elif id.begins_with("examine:"):
 		ordered.emit(id)
+	elif id.begins_with("@contract:"):
+		review_contract.emit(id.trim_prefix("@contract:"))
 	elif id == "@roster":
 		recruit.emit()
 	else:
@@ -673,6 +676,12 @@ func refresh(data: Dictionary) -> void:
 	if data.get("interrupted") and options.size() < 3:
 		var trip: Dictionary = data.interrupted
 		options.append({"id": "@resume:" + trip.id, "label": trip.label})
+	if data.get("camp_contract"):
+		for job in data.contracts:
+			if job.id == data.camp_contract:
+				var title := "Accepted contract" if job.get("booked") else "Party contract"
+				options.append({"id": "@contract:" + job.id, "label": "%s · Lv %d" % [title, job.level], "preview": job.name})
+				break
 	while nearby.size() < options.size():
 		var b := Button.new()
 		_button(b, _interact.bind(nearby.size()))
