@@ -131,6 +131,17 @@ func _run() -> void:
 				roof.material_override.get_shader_parameter("deposits") == expected,
 				id + " roof state"
 			)
+			if house != region._heritage:
+				var door: MeshInstance3D = house.walls.Door
+				_check(door.material_override.get_shader_parameter("entrance") == true, id + " door")
+				var portals := 0
+				for arch in roof.get_children():
+					if arch is MeshInstance3D and arch.material_override:
+						var finish: ShaderMaterial = arch.material_override
+						if finish.get_shader_parameter("entrance") == true:
+							_check(finish.has_meta("exterior"), id + " sheltered arch")
+							portals += 1
+				_check(portals == 1, id + " entrance relief")
 			for item in house.find_children("*", "MeshInstance3D", true, false):
 				if item == roof or roof.is_ancestor_of(item) or not item.material_override:
 					continue

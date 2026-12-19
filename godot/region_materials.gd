@@ -87,6 +87,15 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		exposed.set_meta("exterior", true)
 		weather.surfaces.append(exposed)
 		materials["Exterior" + kind] = exposed
+	for kind in ["Wood", "Rock"]:
+		var jamb: ShaderMaterial = materials[kind].duplicate(false)
+		jamb.set_shader_parameter("entrance", true)
+		weather.surfaces.append(jamb)
+		materials["Door" + kind] = jamb
+		var relief: ShaderMaterial = jamb.duplicate(false)
+		relief.set_meta("exterior", true)
+		weather.surfaces.append(relief)
+		materials["Portal" + kind] = relief
 	# Radial masonry has physical joints, so skip the rectangular grout grid.
 	var kiln: ShaderMaterial = materials.ExteriorPaving.duplicate(false)
 	kiln.set_meta("exterior", true)

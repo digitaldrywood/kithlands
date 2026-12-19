@@ -46,6 +46,7 @@ uniform vec4 deposits;
 uniform float wind_strength = 1.0;
 uniform bool foliage;
 uniform bool timber;
+uniform bool entrance;
 uniform bool ground;
 uniform bool vale;
 uniform vec2 toll;
@@ -75,6 +76,18 @@ float house_cover(vec3 eye, vec3 center, vec3 span, vec4 subject){
 }
 
 void vertex(){
+	if(entrance){
+		float reach=max(VERTEX.z-3.88,0.);
+		float compression=1./(1.+reach*4.);
+		float height=clamp((VERTEX.y-3.2)/1.1,0.,1.);
+		float overhead=height*height*(3.-2.*height);
+		float setback=reach*(1.-compression);
+		VERTEX.z-=setback*(1.-overhead);
+		float slope=mix(compression*compression,1.,overhead);
+		float rise=setback*6.*height*(1.-height)/1.1;
+		float nz=NORMAL.z/slope;
+		NORMAL=normalize(vec3(NORMAL.x,NORMAL.y-rise*nz,nz));
+	}
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.

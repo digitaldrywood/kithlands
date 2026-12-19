@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Clearance at the House of Reeds
+
+From the same point beside the hall, compare Oren’s legs and the nearest window across four camera angles [before](proofs/expedition-entrances-5NmvwkGh/before.webp), [with a recessed window](proofs/expedition-entrances-5NmvwkGh/recess.webp) and [after](proofs/expedition-entrances-5NmvwkGh/after.webp). The carved roots and rails now sit inside the walking boundary. Keeping the entire lower facade under one depth curve prevents the tall backing panel from covering the lamps and panes. The original arch depth returns above the windows. Plants can still overlap the ankles. Server movement and doorway entry rules are unchanged.
+
+Headless Chrome exports 21838, 21846 and 21848 used the same destination at (-996.49, 17.03) and four left-drag positions at close zoom. The headless field_exterior_test.gd checks both doors and their attached arches in all nine districts, protected interiors and 27 roofs across weather changes. Native Metal comparison remains pending.
+
 ## December 19 · Pausing on the trail
 
 The guide now waits where the player paused the quest. Server prompts, site routing, the map and character picking use that spot. [Lockhand Bren](proofs/expedition-parked-Q8TFnOtZ/guide.webp) walked 4.22 m, stayed put, answered a mouse click beside a second NPC and resumed on 1. Reproduce with node client/e2e/expedition-turn.mjs 21838 --guide --escort --pause-guide --hero=alden. TestPausedGuideLocation covered dialogue and reward claims in all nine homelands. The 18 solo and 18 party routes passed targeted Go tests. Godot headless atlas_test.gd and field_civic_test.gd passed. After a pause and turn, the swimmer now returns at up to 5.8 m/s instead of 6.21 at 120 Hz. Data validation, balance smoke, client build and combat timing checks passed. A fresh full Go suite was still running at publication.

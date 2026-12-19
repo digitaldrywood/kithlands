@@ -53,8 +53,15 @@ static func furnish(region: Node3D, id: String, houses: Array) -> void:
 		var arch := MeshInstance3D.new()
 		house.roof.add_child(arch)
 		arch.mesh = region.library[GATES[id]]
-		arch.material_override = house.roof.material_override
+		var wooden: bool = house.roof.material_override == region.materials.ExteriorWood
+		arch.material_override = region.materials.PortalWood if wooden else region.materials.PortalRock
 		arch.transform = house.roof.transform.affine_inverse()
+		var door: MeshInstance3D = house.walls.Door
+		door.material_override = (
+			region.materials.DoorWood
+			if door.material_override == region.materials.Wood
+			else region.materials.DoorRock
+		)
 
 
 static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void:
