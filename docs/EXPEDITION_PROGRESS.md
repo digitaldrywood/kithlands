@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Keeping healing taps off the ground
+
+The full-health slot now stays visible as a disabled cross while targeted healing is learned and combat is active. In headless Chrome on the previous build a 1024×768 tap at (230, 150) next to Mira [sent a walk command](proofs/expedition-mend-k2IfX3/iAEtfZ-step2.webp). The [same tap](proofs/expedition-mend-k2IfX3/k2IfX3-step2.webp) and [portrait equivalent](proofs/expedition-mend-k2IfX3/OBa74Q-step2.webp) now send no command. Both tests healed Rook from 26 to 31 and selected the casting bat without changing the leader. Verified the step requests and reviewed the images. Used a temporary party save with a delayed basic heal and a prolonged warning. Headless Godot field_resume_test.gd passed. Physical tablet testing remains open.
+
 ## December 18 · Finding the caster behind a party warning
 
 An enemy that starts casting stops reporting a pursuit victim. Each server snapshot now lists the heroes currently inside that caster’s impact, even with a shield up. The count beside each threatened hero includes that caster, with a gold arc for the time left. When the current target is outside that list the first press selects the earliest cast. Further presses cycle the attackers. Moving clear removes the caster.

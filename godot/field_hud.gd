@@ -740,8 +740,10 @@ func _layout() -> void:
 		else:
 			intercept.hide()
 		var heal := members[i].mend
-		if targeted_heal and m.hp > 0 and m.hp < m.max_hp:
-			_place(heal, 265, (48 if stacked else 25) + i * 70, 44, 31 if stacked else 44, "Heal " + m.name)
+		if targeted_heal and m.hp > 0 and (m.hp < m.max_hp or info.get("combat", false)):
+			heal.disabled = m.hp >= m.max_hp
+			var label: String = m.name + " at full health" if heal.disabled else "Heal " + m.name
+			_place(heal, 265, (48 if stacked else 25) + i * 70, 44, 31 if stacked else 44, label)
 			heal.tooltip_text = ""
 		else:
 			heal.hide()
@@ -988,7 +990,14 @@ func _member(i: int) -> void:
 		b.badge(self, m, leading)
 	if b.intercept.visible:
 		b.draw_intercept(self, m)
-	if b.mend.visible:
+	if b.mend.visible and b.mend.disabled:
+		var slot := b.mend.get_rect()
+		_box(slot, Color("526565"), Color("0f222dec"), 5)
+		var center := slot.get_center()
+		var tint := Color("739a91")
+		sheet.draw_rect(Rect2(center - Vector2(9, 3), Vector2(18, 6)), tint)
+		sheet.draw_rect(Rect2(center - Vector2(3, 9), Vector2(6, 18)), tint)
+	elif b.mend.visible:
 		BAR._icon(self, b.mend, "mend", false)
 		for skill in info.skills:
 			if skill.id == "mend" and skill.remaining > age and skill.cooldown > 0:
