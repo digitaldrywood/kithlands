@@ -703,3 +703,54 @@ func TestProfileSaveBurstSupport(t *testing.T) {
 		})
 	}
 }
+
+func TestProfileHealerAttackWindow(t *testing.T) {
+	f, j := veteranGuardian(t)
+	e := &f.Foes[j]
+	e.Chasing, e.Threat[tank] = true, 1000
+	f.handoff(healer)
+	p := f.profilePair(healer).Boss
+	p.Moves, p.Damage, p.Heal, p.Threat, p.Mana = []string{}, true, 100, 90, 10
+	setProfile(t, f, healer, "boss", p)
+	f.handoff(tank)
+	f.Attack = [3]float64{20, 20, 0}
+	f.Mana[healer] = 100
+	f.Cooldowns["spark"] = 20
+	f.markCast(e, "blast", .8, 2, f.anchor())
+	if f.allowBasic(healer, e, p) {
+		t.Fatal("attacked too close to impact")
+	}
+	f.markCast(e, "blast", 1.1, 2, f.anchor())
+	f.Haste = .1
+	if f.allowBasic(healer, e, p) {
+		t.Fatal("counted expired haste")
+	}
+	f.Haste = 2
+	if !f.allowBasic(healer, e, p) {
+		t.Fatal("missed safe hasted attack")
+	}
+	f.Haste = 0
+	f.markCast(e, "blast", 2.2, 2, f.anchor())
+	k := (j + 1) % len(f.Foes)
+	add := &f.Foes[k]
+	original := *add
+	add.Chasing, add.HP = true, 50
+	f.markCast(add, "blast", .8, 2, f.Members[striker])
+	if f.allowBasic(healer, e, p) {
+		t.Fatal("ignored earlier overlapping blast")
+	}
+	*add = original
+	hp := e.HP
+	f.fight(combatStep)
+	if f.Attack[healer] <= 0 || e.HP >= hp {
+		t.Fatal("missed safe attack after handoff", f.decisions, f.Attack)
+	}
+	for range 43 {
+		f.fight(combatStep)
+	}
+	if !slices.ContainsFunc(f.events, func(event fieldEvent) bool {
+		return event.Actor == "2" && event.Kind == "mend" && !event.Passive && event.Amount < 0
+	}) {
+		t.Fatal("healer was not ready on impact", f.decisions, f.Attack, e.Remaining, f.events)
+	}
+}

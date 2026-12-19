@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Getting the back line home
+
+A retreat used to drop melee avoidance along with the attack target. In a frozen wolf crossing the healer passed within 0.42 m in wedge formation. TestBacklineWithdrawal now checks the enemy’s 1.55 m strike distance for both ranged roles in all three formations. TestBacklineWithdrawalThroughChoke checks the fallback when there is no flank and the leader is pulling away. Explicit personal posts still take precedence.
+
+A damage-enabled healer now checks the earliest threat to each living party member against actual attack recovery, including expiring haste. The handoff test covers 0.8 and 2.2 second warnings, overlapping attacks and a 1.1 second warning with two haste durations. In an isolated headless Chromium replay starting inside a level-ten guardian warning with evasion disabled, Mira [dealt 14 damage](proofs/expedition-healer-FrYkrX/1.webp) and [restored 13 HP to Alden](proofs/expedition-healer-FrYkrX/2.webp) immediately after the hit. The simulation checks withdrawal separately. This replay does not measure human reaction time or how a player would position the party.
+
 ## December 18 · Your share of the contract
 
 Compare each item with the named hero’s kit before choosing. The contract pays once and the receipt identifies both the hero and the chosen piece. The hand-in points out the next tier or loot waiting at camp. In headless Chromium, Brin [compared hammer and guards](proofs/expedition-relic-zlZomV/zlZomV-1.webp), [selected the guards by keyboard](proofs/expedition-relic-zlZomV/zlZomV-2.webp) and [received them at camp](proofs/expedition-relic-zlZomV/zlZomV-3.webp). With emulated touch, Mira [compared vestment and ring](proofs/expedition-relic-zlZomV/MorkuC-1.webp), [selected the vestment](proofs/expedition-relic-zlZomV/MorkuC-2.webp) and [returned with it](proofs/expedition-relic-zlZomV/MorkuC-3.webp). Both runs used isolated ready-to-claim saves. The contract, guardian, keepsake and turn-in tests passed, including both payouts across all three tiers for nine homelands, repeated claims and reserve comparisons. Data validation and the balance simulation passed. Native rendering and physical touch were not tested here.

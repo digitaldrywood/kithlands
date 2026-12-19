@@ -1064,6 +1064,8 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	return true
 }
 
+const healerAttackInterval = 1.4
+
 func (f *fieldSession) attackSpeed(i, haste int, boosted bool) float64 {
 	speed := 1.0
 	if boosted {
@@ -1202,7 +1204,7 @@ func (f *fieldSession) fight(dt float64) {
 			f.Attack[i] = strike.interval
 		case role == healer:
 			f.hit(target, i, f.healerStrike(i), "attack")
-			f.Attack[i] = 1.4
+			f.Attack[i] = healerAttackInterval
 		}
 		if target.HP < hp {
 			f.releaseRhythm(i, target, -1)

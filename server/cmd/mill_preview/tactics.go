@@ -496,11 +496,15 @@ func (f *fieldSession) basicHealPatient(i, level, threshold int) int {
 }
 
 func (f *fieldSession) basicReadyBeforeImpact(i int, dt, impact float64) bool {
-	if f.Attack[i] <= 0 {
+	return f.recoveredBeforeImpact(i, f.Attack[i], dt, impact)
+}
+
+func (f *fieldSession) recoveredBeforeImpact(i int, remaining, dt, impact float64) bool {
+	if remaining <= 0 {
 		return true
 	}
 	_, _, _, haste, _ := f.memberBonuses(i)
-	remaining := f.Attack[i] - dt*f.attackSpeed(i, haste, f.Haste > 0)
+	remaining -= dt * f.attackSpeed(i, haste, f.Haste > 0)
 	for elapsed := combatStep; remaining > 0 && elapsed < impact; elapsed += combatStep {
 		remaining -= combatStep * f.attackSpeed(i, haste, f.Haste > elapsed)
 	}

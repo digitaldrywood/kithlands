@@ -295,7 +295,7 @@ func TestGuardianSwaps(t *testing.T) {
 // The tank and striker have just swung, so the only damage can come from
 // the healer. Compare threat selection as well as the displayed decision.
 func TestGuardianHealerWindow(t *testing.T) {
-	for _, mode := range []string{"safe", "reserve", "danger", "escaped", "injured", "near_limit", "ignore_limit"} {
+	for _, mode := range []string{"safe", "reserve", "danger", "long_warning", "escaped", "injured", "near_limit", "ignore_limit"} {
 		t.Run(mode, func(t *testing.T) {
 			f, j := veteranGuardian(t)
 			e := &f.Foes[j]
@@ -311,8 +311,10 @@ func TestGuardianHealerWindow(t *testing.T) {
 			case "injured":
 				f.Mana[healer] = float64(p.Mana - 1)
 				f.Progress.HP[striker] /= 3
-			case "danger", "escaped":
+			case "long_warning":
 				f.markCast(e, "Storm", 1.8, 2, f.anchor())
+			case "danger", "escaped":
+				f.markCast(e, "Storm", 1.1, 2, f.anchor())
 				if mode == "escaped" {
 					e.AOEX += 4
 				}
@@ -322,7 +324,7 @@ func TestGuardianHealerWindow(t *testing.T) {
 			hp := e.HP
 			f.fight(.05)
 			damage := hp - e.HP
-			hit := mode == "safe" || mode == "escaped" || mode == "ignore_limit"
+			hit := mode == "safe" || mode == "long_warning" || mode == "escaped" || mode == "ignore_limit"
 			victim := f.threatTarget(e, 0)
 			if (damage > 0) != hit || (victim == healer) != (mode == "ignore_limit") || (f.Support[healer].Remaining > 0) != (mode == "injured") {
 				t.Fatal("wrong healer behavior", damage, victim, f.Support, f.tacticCard(healer))
