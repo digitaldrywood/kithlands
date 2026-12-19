@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Tracking a runner in photo mode
+
+Hiding the interface slowed close tracking from 20 to 7 per second. Keep the same follow rate with or without the interface outside combat. Run node client/e2e/expedition-turn.mjs 21777 --gait --hero=oren and repeat with --hero=alden. Both passed in headless Chrome. Inspected [Oren](proofs/expedition-follow-7HiAw90c/oren-cam39.webp) and [Alden](proofs/expedition-follow-7HiAw90c/alden-cam39.webp) running, jumping and stopping. Both stayed near the middle of the viewport. These captures include a wider strip than the earlier gait sheets. The doorway still overlaps Oren's feet at the frame.
+
 ## December 19 · Weight transfer on foot
 
 Hips and shoulders previously turned together. The eight walking rigs now shift the leading hip forward against the shoulder swing and roll over each boot's sole. Fenn retains the swimming motion. [Alden](proofs/expedition-gait-hTBMy3kF/alden.webp) and [Brin](proofs/expedition-gait-hTBMy3kF/brin.webp) show the change most clearly. Inspected all nine browser sheets from node client/e2e/expedition-turn.mjs 21776 --gait --roster. Rows show walking, running, then stopping and backing up. Some running and jumping captures cropped the leading edge. Oren stops behind a post. Widened the capture for future runs. Head stability, other angles and native comparison remain open.

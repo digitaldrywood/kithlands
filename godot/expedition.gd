@@ -1924,9 +1924,10 @@ func _follow_party(dt: float) -> void:
 			airborne = actor.bones.leap.camera_lift()
 		# At portrait zoom a normal tracking delay can push a descending
 		# hero behind the journal or the skill bar. Keep the compass fixed.
-		var near := 0.
-		if hud.visible and not state.get("combat", false):
-			near = 1. - smoothstep(.40, .63, zoom_distance)
+		var near := 1. - smoothstep(.40, .63, zoom_distance)
+		if state.get("combat", false):
+			near = 0.
+		elif hud.visible:
 			if not reduced:
 				if not actor.bones.job.preserve_framing:
 					working = actor.bones.job.weight * near
