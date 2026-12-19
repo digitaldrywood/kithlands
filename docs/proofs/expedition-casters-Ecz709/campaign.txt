@@ -1,0 +1,33 @@
+=== RUN   TestFieldCampaignPressure
+=== RUN   TestFieldCampaignPressure/uncountered
+    field_campaign_test.go:821: Founding party 301.9s / 44.8s combat, 9 encounters, 208 actions, 768m walked, level 4 (140 XP), minimum HP 68%, 0 downs, 67 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:872: Valley trades 708.5s / 97.7s combat, 31 encounters, 397 actions, 1961m walked, level 6 (478 XP), minimum HP 20%, 0 downs, 296 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:902: Belfry 952.8s / 175.2s combat, 51 encounters, 497 actions, 2607m walked, level 7 (687 XP), minimum HP 20%, 0 downs, 383 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:936: Amber Court 1051.9s / 204.2s combat, 55 encounters, 548 actions, 2853m walked, level 8 (847 XP), minimum HP 20%, 0 downs, 656 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:945: Valley patrols 1469.5s / 267.0s combat, 90 encounters, 712 actions, 4000m walked, level 9 (1069 XP), minimum HP 20%, 0 downs, 990 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:950: All origins 2052.2s / 370.5s combat, 111 encounters, 1118 actions, 5357m walked, level 10 (1354 XP), minimum HP 20%, 0 downs, 1184 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:961: Five contracts 2494.5s / 496.1s combat, 134 encounters, 1411 actions, 6388m walked, level 11 (1717 XP), minimum HP 20%, 0 downs, 1447 gold, 1 aftershocks (0 hits)
+    field_campaign_test.go:983: All first contracts 2910.4s / 621.1s combat, 150 encounters, 1704 actions, 7350m walked, level 11 (1957 XP), minimum HP 20%, 0 downs, 1602 gold, 2 aftershocks (0 hits)
+    field_campaign_test.go:987: Confluence 3329.6s / 727.0s combat, 166 encounters, 1825 actions, 8554m walked, level 11 (2193 XP), minimum HP 20%, 0 downs, 1812 gold, 2 aftershocks (0 hits)
+    field_campaign_test.go:1001: All second contracts 4233.7s / 1040.9s combat, 205 encounters, 2420 actions, 10503m walked, level 13 (3062 XP), minimum HP 20%, 0 downs, 2532 gold, 4 aftershocks (0 hits)
+=== RUN   TestFieldCampaignPressure/basic
+    field_campaign_test.go:821: Founding party 301.9s / 44.8s combat, 9 encounters, 208 actions, 768m walked, level 4 (140 XP), minimum HP 68%, 0 downs, 67 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:872: Valley trades 728.5s / 127.5s combat, 33 encounters, 373 actions, 1977m walked, level 6 (488 XP), minimum HP 28%, 0 downs, 314 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:163: FIRST DOWN hero=alden encounter=53 elapsed=1004.7s location={291.35274244014624 0} objective="Watch enemy casts • Guard or interrupt" target="vault_belfry"
+    field_campaign_test.go:902: Belfry 1007.0s / 246.8s combat, 53 encounters, 429 actions, 2641m walked, level 7 (694 XP), minimum HP 0%, 1 downs, 401 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:157: WIPE encounter=55 elapsed=1141.9s location={355.8082826425961 -38.72787755582663} objective="Watch enemy casts • Guard or interrupt" target="vault_hound"
+    field_campaign_test.go:923: Reclaimed at Vesper 1141.9s / 317.6s combat, 55 encounters, 457 actions, 2893m walked, level 8 (758 XP), minimum HP 0%, 3 downs, 538 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:936: Amber Court 1168.4s / 337.6s combat, 56 encounters, 478 actions, 2907m walked, level 8 (846 XP), minimum HP 0%, 3 downs, 674 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:945: Valley patrols 1582.1s / 408.9s combat, 90 encounters, 601 actions, 4054m walked, level 9 (1068 XP), minimum HP 0%, 3 downs, 1011 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:950: All origins 2164.8s / 512.6s combat, 110 encounters, 1004 actions, 5417m walked, level 10 (1353 XP), minimum HP 0%, 3 downs, 1205 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:961: Five contracts 2679.1s / 713.1s combat, 133 encounters, 1207 actions, 6444m walked, level 11 (1716 XP), minimum HP 0%, 3 downs, 1462 gold, 3 aftershocks (0 hits)
+    field_campaign_test.go:983: All first contracts 3143.8s / 889.5s combat, 149 encounters, 1419 actions, 7397m walked, level 11 (1956 XP), minimum HP 0%, 3 downs, 1627 gold, 5 aftershocks (0 hits)
+    field_campaign_test.go:157: WIPE encounter=165 elapsed=3586.8s location={478.9061521312791 113.85881958902894} objective="Defeat the Undertow Archivist" target="cf_boss"
+    field_confluence_test.go:122: Reclaimed at the Archivist 3586.8s / 1036.4s combat, 165 encounters, 1480 actions, 8679m walked, level 11 (2073 XP), minimum HP 0%, 6 downs, 1627 gold, 5 aftershocks (0 hits)
+    field_campaign_test.go:987: Confluence 3629.5s / 1064.9s combat, 166 encounters, 1506 actions, 8711m walked, level 11 (2192 XP), minimum HP 0%, 6 downs, 1837 gold, 5 aftershocks (0 hits)
+    field_campaign_test.go:1001: All second contracts 4514.6s / 1356.1s combat, 205 encounters, 2121 actions, 10656m walked, level 13 (3061 XP), minimum HP 0%, 6 downs, 2563 gold, 5 aftershocks (0 hits)
+--- PASS: TestFieldCampaignPressure (104.48s)
+    --- PASS: TestFieldCampaignPressure/uncountered (50.59s)
+    --- PASS: TestFieldCampaignPressure/basic (53.89s)
+PASS
+ok  	github.com/digitaldrywood/kithlands/cmd/mill_preview	104.669s

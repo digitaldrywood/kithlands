@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 18 · Countering two bosses
+
+[Two full campaigns](proofs/expedition-casters-Ecz709/campaign.txt) completed 205 encounters each on seed 2048. The player who spent skills on damage and emergency healing but skipped counters finished with zero knockdowns. Leaving special skills to companions after recruitment led to six knockdowns and two wipes. The player reclaimed the party and took control to beat Vesper and the Archivist on retry.
+
+[24 matched fights](proofs/expedition-casters-Ecz709/choices.csv) used saves earned by the same founding trio on seeds 2048, 1218 and 1812. Each policy resumed with matching health, mana, position, lineup and clock. The six active fights required 153 seconds and recorded 482 damage and 466 healing on the tank. At 1.5 seconds between combat decisions with occasional missed interrupts, tank damage rose to 650. Skipping all player counters raised it to 863 and healing to 848. These are simulated decisions. Skipped options count available counter choices, not unique casts.
+
+Even the six basic-only replays ended in wins with one knockdown and 276.3 seconds of fighting. Arriving with the resources earned by active play makes these first bosses forgiving. That result differs from the full basic campaign where the party had already taken losses before Vesper. Keep the pressure of later fights under review. From server/cmd/mill_preview run KITHLANDS_CAMPAIGN_PRESSURE=1 go test . -run '^Test(FieldCampaignPressure|CampaignBossChoices)$' -count=1 -v.
+
+In isolated Chrome saves with deliberately extended, overlapping casts, [mouse selection](proofs/expedition-casters-Ecz709/Ecz709-stack.webp) switched from one Mill Bat to [the one casting Shriek](proofs/expedition-casters-Ecz709/Ecz709-picked.webp). [Touch emulation](proofs/expedition-casters-Ecz709/kY4rrU-stack.webp) selected [the wolf casting Howl](proofs/expedition-casters-Ecz709/kY4rrU-picked.webp). Both spells were still counting down at selection. Physical tablet timing remains open.
+
 ## December 18 · The second lantern
 
 Inspected staged Chrome saves for [the offer](proofs/expedition-lamps-3LuofR/offer.webp), [Breach](proofs/expedition-lamps-3LuofR/credit.webp), [the return route](proofs/expedition-lamps-3LuofR/ready.webp), [one light](proofs/expedition-lamps-3LuofR/topic.webp) and [both lamps](proofs/expedition-lamps-3LuofR/paid.webp). The server awarded 24 XP and 18 gold. TestSecondLantern checks both orders, three pairings, recruiting a third hero, duplicate credit and reloads.

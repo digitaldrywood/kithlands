@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -788,7 +789,60 @@ func TestFieldCampaignPressure(t *testing.T) {
 		t.Run(mode, func(t *testing.T) { runFieldCampaign(t, false, mode) })
 	}
 }
+
+func TestCampaignBossChoices(t *testing.T) {
+	if os.Getenv("KITHLANDS_CAMPAIGN_PRESSURE") != "1" {
+		t.Skip("matched boss checkpoints")
+	}
+	for _, seed := range []int64{2048, 1218, 1812} {
+		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {
+			runCampaignSeed(t, false, "choices", seed)
+		})
+	}
+}
+
+func (c *campaign) compareBossChoices(id string) {
+	path := filepath.Join(c.t.TempDir(), "arrival.json")
+	if err := c.f.save(path); err != nil {
+		c.t.Fatal(err)
+	}
+	for _, policy := range []string{"active", "delayed", "no-counters", "basic"} {
+		c.t.Run(id+"/"+policy, func(t *testing.T) {
+			f, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.graveyards = true
+			if f.Progress.HP != c.f.Progress.HP || f.Mana != c.f.Mana || f.Members != c.f.Members || f.Lineup != c.f.Lineup || f.Elapsed != c.f.Elapsed {
+				t.Fatal("arrival changed on load")
+			}
+			q := campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100,
+				relaxedParty: policy == "delayed", skipCounters: policy == "no-counters", companionsOnly: policy == "basic"}
+			if q.v.Combat {
+				q.encounters = 1
+			}
+			boss := f.foe(id)
+			if boss == nil {
+				t.Fatal("missing boss", id)
+			}
+			q.turn("engage:" + id)
+			for q.ticks < 1500 && boss.HP > 0 && q.wipes == 0 {
+				q.fight()
+			}
+			won := boss.HP <= 0 && q.wipes == 0
+			t.Logf("TRIAL %s,%s,%d,%t,%.1f,%d,%d,%d,%d,%d,%d,%d", id, policy, f.Seed, won, float64(q.ticks)/10, q.low, q.downs, q.tankHits, q.tankHeals, q.counters, q.skippedInterrupts, q.skippedCounters)
+			if q.combat == 0 || !won && (q.wipes == 0 || policy == "active") {
+				q.fail("boss replay failed")
+			}
+		})
+	}
+}
+
 func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
+	runCampaignSeed(t, relaxed, mode, 2048)
+}
+
+func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	if testing.Short() {
 		t.Skip("full campaign")
 	}
@@ -800,7 +854,7 @@ func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	initial.Seed = 2048
+	initial.Seed = seed
 	initial.AutoLoot = true
 	initial.Foes = nil // Regenerate the first patrol positions using that same seed.
 	if err = initial.save(tmp); err != nil {
@@ -880,6 +934,9 @@ func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
 	c.acceptQuest("queen")
 	c.visit("gateway")
 	c.visit("vault_seal")
+	if mode == "choices" {
+		c.compareBossChoices(f.reprise.Boss)
+	}
 	for _, e := range c.v.Enemies {
 		if e.Kind == "boss" {
 			c.turn("engage:" + e.ID)
@@ -909,6 +966,10 @@ func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
 	c.acceptQuest("vesper")
 	c.visit("amber_gate")
 	c.visit("amber_arch")
+	if mode == "choices" {
+		c.compareBossChoices("vault_hound")
+		return
+	}
 	f.graveyards = mode == "basic"
 	c.turn("engage:vault_hound")
 	for i := 0; i < 300 && f.Marks["kill:warden_hound"] == 0; i++ {
