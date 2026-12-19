@@ -79,6 +79,23 @@ func _run() -> void:
 				assert(gallery.practice.accessibility_name.contains(option.lesson.description))
 				for key in ["title", "role", "starter_armor", "playstyle", "starter_prop"]:
 					assert(button.accessibility_name.contains(option[key]))
+			gallery.compare_button.pressed.emit()
+			assert(gallery.comparing and not gallery.crop.visible and not gallery.armor_button.visible)
+			previous = Rect2()
+			for i in gallery.comparisons.size():
+				var row := gallery.comparisons[i]
+				assert(row.visible == (i < count))
+				if not row.visible:
+					continue
+				var rect := row.get_rect()
+				assert(gallery.card.encloses(rect) and not previous.intersects(rect))
+				assert(rect.size.y >= 44 and row.accessibility_name == gallery.classes[i].accessibility_name)
+				previous = rect
+				row.pressed.emit()
+				assert(gallery.path == i and gallery.comparing)
+			gallery.compare_button.pressed.emit()
+			assert(not gallery.comparing and gallery.crop.visible and gallery.armor_button.visible)
+			assert(gallery.path == count - 1)
 			gallery.show()
 			gallery.classes[0].grab_focus()
 			_accept()

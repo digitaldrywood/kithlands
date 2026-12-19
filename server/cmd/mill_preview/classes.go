@@ -373,7 +373,7 @@ func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classC
 			}
 			if basic, ok := f.openingSkill(s.ID, c.Trait); ok {
 				g.Company[0].Class = c.statClass
-				member := g.member(state{Size: 1}, 0)
+				member := g.memberWithArmor(state{Size: 1}, 0, f.rules.StarterDefense[c.StarterArmor])
 				power, armor, _ := f.startingBonuses(c.Trait, passive)
 				out[i].Lesson = &firstLesson{
 					Weapon: f.regalia(fieldHero{ClassID: c.ID, StarterProp: c.StarterProp}).Main,

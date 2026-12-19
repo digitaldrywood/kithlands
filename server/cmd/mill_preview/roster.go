@@ -323,7 +323,7 @@ func (f *fieldSession) previewSwap(hero fieldHero) *swapPreview {
 	g.Company = slices.Clone(g.Company)
 	g.Company[slot].Class = hero.Class
 	g.Company[slot].Name = hero.Name
-	member := g.member(f.statsFor(f.Progress, team, f.Masteries), slot)
+	member := g.memberWithArmor(f.statsFor(f.Progress, team, f.Masteries), slot, f.rules.StarterDefense[hero.StarterArmor])
 	kit := f.rewardLoadout(hero)
 	power, armor, _, _, _ := f.heroBonuses(hero.ID, kit)
 	orders := f.ordersFor(hero.ID, hero.Role).Switch

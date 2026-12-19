@@ -27,6 +27,10 @@ func (s state) weaveBonus(id int) (power, armor int) {
 }
 
 func (g *game) member(s state, id int) *combat.Combatant {
+	return g.memberWithArmor(s, id, 0)
+}
+
+func (g *game) memberWithArmor(s state, id, minimum int) *combat.Combatant {
 	slot := g.Company[id]
 	class := g.data.ClassByID(slot.Class)
 	c := character.New(slot.Name, slot.Class, class)
@@ -46,7 +50,7 @@ func (g *game) member(s state, id int) *combat.Combatant {
 	}
 	m := combat.NewPlayer(id, c, inv, g.data)
 	power, armor := s.weaveBonus(id)
-	m.ArmorAbsorb += armor
+	m.ArmorAbsorb = max(m.ArmorAbsorb, minimum) + armor
 	m.WeaponPower += power
 	return m
 }

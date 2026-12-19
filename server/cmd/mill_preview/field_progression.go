@@ -140,8 +140,10 @@ func (f *fieldSession) statsFor(s state, team [3]string, tracks map[string]maste
 func (f *fieldSession) stats(s state) state {
 	return f.statsFor(s, f.Lineup, f.Masteries)
 }
-func (f *fieldSession) member(s state, i int) *combat.Combatant { return f.game.member(f.stats(s), i) }
-func (f *fieldSession) injured(s state) int                     { return f.game.injured(f.stats(s)) }
+func (f *fieldSession) member(s state, i int) *combat.Combatant {
+	return f.game.memberWithArmor(f.stats(s), i, f.rules.StarterDefense[f.hero(f.Lineup[i]).StarterArmor])
+}
+func (f *fieldSession) injured(s state) int { return f.game.injured(f.stats(s)) }
 func (f *fieldSession) aid(s *state, source, target, amount int) event {
 	copyState := f.stats(*s)
 	// Apply once after bonuses and before the missing-HP cap. Small pulses

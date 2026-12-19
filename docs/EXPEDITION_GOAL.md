@@ -1155,6 +1155,7 @@ RPG experience.
 
 Improve:
 
+- [x] [Compare starting gear and combat stats across classes](proofs/expedition-compare-5zlbionp/compare-choice.webp) and apply material protection to damage, preview and party swaps.
 - [ ] Character creation · [Inspect armor on all nine races](proofs/expedition-armor-nqfKvqt4/races.webp). [Compare Alden’s four classes, armor, weapon and skills](proofs/expedition-first-Xlwdq7iT/founders.webp). [Compare all nine homelands before creating a hero](proofs/expedition-homes-iqw0sfvs/README.md). [Try a level-one skill](proofs/expedition-practice-q730d8wg/README.md) across 27 native combinations and three browser classes. Physical touch review remains open.
 - [x] [Main menu](proofs/expedition-haven-6UEz4zhN/README.md) · Current leader, homeland backdrop, keyboard selection, touch recovery and handoff before save.
 - [x] [Check portrait quest arrows and landscape field notes](EXPEDITION_PROGRESS.md#december-17--tablet-quest-controls) with simulated touch for Mira and portrait touch for Oren.

@@ -86,12 +86,17 @@ try {
   };
   const homelands = process.argv.includes("--homelands");
   const practice = process.argv.includes("--practice");
+  const compare = process.argv.includes("--compare");
   const allPaths = process.argv.includes("--paths");
   const faces = process.argv.includes("--faces");
   const draft =
-    allPaths || practice || homelands || process.argv.includes("--draft");
+    allPaths ||
+    practice ||
+    compare ||
+    homelands ||
+    process.argv.includes("--draft");
   const creations = [];
-  if (practice) {
+  if (practice || compare) {
     page.on("request", (r) => {
       if (r.method() !== "POST" || new URL(r.url()).pathname !== "/step")
         return;
@@ -237,6 +242,20 @@ try {
         assert.deepEqual(creations, [], "Practice submitted a character");
       }
     }
+    if (compare) {
+      const toggle = () => press(touch ? 755 : 1178, touch ? 722 : 99);
+      await toggle();
+      await shot("compare-alden");
+      await press(touch ? 74 : 101, 307);
+      await shot("compare-brin");
+      await press(touch ? 74 : 101, 196);
+      chosen = paths[1];
+      await press(touch ? 595 : 640, 151 + (1.5 * 382) / paths.length);
+      await shot("compare-choice");
+      if (touch) await toggle();
+      else await page.keyboard.press("Escape");
+      await shot("compare-model");
+    }
     if (homelands) {
       const roster = (await (await first).json()).roster;
       assert.equal(roster.length, 9);
@@ -267,10 +286,11 @@ try {
   const rejected = retryField
     ? page.waitForResponse((r) => r.url().endsWith(fieldPath))
     : null;
-  if (practice) assert.deepEqual(creations, [], "Created before confirmation");
+  if (practice || compare)
+    assert.deepEqual(creations, [], "Created before confirmation");
   const begin = performance.now();
   await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 641)]);
-  if (practice) {
+  if (practice || compare) {
     assert.equal(creations.length, 1);
     assert(creations[0].startsWith("create:alden:" + chosen.id + ":"));
   }

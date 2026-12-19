@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Comparing classes and starting protection
+
+Choose Compare to see [Alden’s four classes](proofs/expedition-compare-5zlbionp/compare-choice.webp) or [Brin’s five](proofs/expedition-compare-5zlbionp/compare-brin.webp). Click a row and press Escape or Show hero to see [the selected loadout](proofs/expedition-compare-5zlbionp/compare-model.webp). I checked that the [portrait layout](proofs/expedition-compare-5zlbionp/touch.webp) fits all five choices. The headless Chrome runs used client/e2e/expedition-headwear.mjs with --compare, then --compare --touch. Both created Rowan as a Pine Hunter after visiting Brin and returning. The field and reload agreed on level, stats, equipment, appearance and headwear. Touch was emulated.
+
+The original Stonebreaker inherited zero armor from the brawler. The field now applies the starter material minimum before reinforcement, passive traits and earned gear. TestFounderLoadouts checks every one of the 38 combinations. TestStarterDefense checks a reserve swap, incoming damage, weave and reload. The headless field_class_picker_test.gd exercise covered three through five rows in both layouts. The two character detail Vitest files passed 18 tests. The client build, shared data validator and balance simulator passed.
+
+With KITHLANDS_FOUNDER_PRESSURE=1, TestFounderPressure and TestThirdLevelPressure ran 380 fights. All 38 starters beat one opening foe. Using a starter skill raised wins against two from 22 to 31 and against three from 9 to 25. At level three, 6 of 38 beat the Briar Wolf with basic attacks alone and all 38 won with skills. All could isolate the Moss Jelly and win. TestLanternRuins pairs that jelly with its patrolling wolf. The idle solo hero fell, while active solo play won with two counters. The pair and trio both survived active play without a down. I kept the easier isolated encounter as a reward for pulling carefully.
+
 ## December 19 · Interrupting a second attacker
 
 In a staged Ninth Lock battle, Alden kept the ink moth selected while Scrip cast Stormbreak. Compare the [warning](proofs/expedition-incoming-pEzUudY3/alert.webp) with [letting the attack land](proofs/expedition-incoming-pEzUudY3/hit.webp). Alden dropped from 89 HP to 44. On a replay I [selected Scrip](proofs/expedition-incoming-pEzUudY3/select.webp) and [interrupted him](proofs/expedition-incoming-pEzUudY3/stop.webp) with Daze. Alden kept 89 HP. The other two heroes moved clear. I inspected the desktop views at 1280×720 and the [portrait warning](proofs/expedition-incoming-pEzUudY3/touch.webp) and [selection](proofs/expedition-incoming-pEzUudY3/tap.webp) in 768×1024 Chrome touch emulation.

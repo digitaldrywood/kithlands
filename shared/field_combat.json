@@ -1,5 +1,6 @@
 {
   "patrol_relief_seconds":9,
+  "starter_defense":{"Cloth":1,"Leather":3,"Mail":4,"Plate":6},
   "rally":{"level":3,"mana":60,"reach":8,"seconds":4,"cooldown":120},
   "resonance":{
     "woundSeconds":4,"woundPercent":30,"repeatSeconds":6,"repeatPercent":65,

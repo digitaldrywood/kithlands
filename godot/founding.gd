@@ -65,6 +65,9 @@ var editing := false
 var edit_button: Button
 var zoom_button: Button
 var armor_button: Button
+var compare_button: Button
+var comparisons: Array[Button] = []
+var comparing := false
 var homeland_button: Button
 var back_to_classes: Button
 var exploring := false
@@ -145,6 +148,8 @@ func _ready() -> void:
 	panel.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	for i in 9:
 		heroes.append(_button(_choose.bind(i)))
+	compare_button = _button(_toggle_comparison)
+	compare_button.accessibility_name = "Compare starting equipment and stats"
 	practice = _button(_practice)
 	practice.draw.connect(_draw_play)
 	STAGE.setup(self, figures, camera)
@@ -278,9 +283,26 @@ func _redress(distance: float) -> void:
 	_zoom(distance)
 
 
+func _toggle_comparison() -> void:
+	_cancel_practice()
+	if editing:
+		_toggle_style()
+	comparing = not comparing
+	drag = false
+	compare_button.accessibility_name = "Show hero" if comparing else "Compare starting equipment and stats"
+	for b in turns + [armor_button, zoom_button, crop]:
+		b.visible = not comparing
+	figures.render_target_update_mode = SubViewport.UPDATE_DISABLED if comparing else SubViewport.UPDATE_ALWAYS
+	_layout_classes()
+	panel.queue_redraw()
+
+
 func _toggle_homeland() -> void:
+	if comparing:
+		_toggle_comparison()
 	_cancel_practice()
 	exploring = not exploring
+	compare_button.visible = not exploring
 	practice.visible = not exploring
 	homeland_button.accessibility_name = "Show classes" if exploring else "Explore homeland"
 	back_to_classes.visible = exploring
@@ -294,6 +316,8 @@ func _toggle_homeland() -> void:
 
 
 func _toggle_style() -> void:
+	if comparing:
+		_toggle_comparison()
 	if exploring:
 		_toggle_homeland()
 	_cancel_practice()
@@ -393,6 +417,11 @@ func _rotate(event: InputEvent) -> void:
 # sends pointer clicks immediately. Deliver pending letters while the
 # name field still owns focus, before a click can select another draft.
 func _input(event: InputEvent) -> void:
+	if visible and comparing and event.is_action_pressed("ui_cancel"):
+		_toggle_comparison()
+		compare_button.grab_focus()
+		get_viewport().set_input_as_handled()
+		return
 	if not OS.has_feature("web") or not nickname.has_focus():
 		return
 	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
@@ -444,7 +473,8 @@ func refresh(data: Dictionary) -> void:
 	if not visible:
 		figures.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
-	figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if not comparing:
+		figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if index < 0:
 		starting_level = data.level
 		palette = data.customization
@@ -528,6 +558,8 @@ func _arrived(id: String, success: bool) -> void:
 	if index < 0 or roster[index].id != id or actor:
 		return
 	if not success:
+		if comparing:
+			_toggle_comparison()
 		arrival.disabled = false
 		arrival.text = "Load failed · Try again"
 		return
@@ -560,6 +592,8 @@ func _arrived(id: String, success: bool) -> void:
 func _practice() -> void:
 	if not actor or exploring or begin.disabled or actor.practicing:
 		return
+	if comparing:
+		_toggle_comparison()
 	if zoom > 1.:
 		var previous := zoom
 		_zoom(1.)
@@ -586,6 +620,7 @@ func _specialize(i: int) -> void:
 		classes[j].accessibility_name = "%s. %s. %s. %s" % [
 			CLASS_PICKER.describe(option, j == path), _weapon(option), _starting_stats(option), option.lesson.name
 		]
+		comparisons[j].accessibility_name = classes[j].accessibility_name
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
 	if actor:
@@ -599,6 +634,8 @@ func _specialize(i: int) -> void:
 
 
 func _cycle(step: int) -> void:
+	if comparing:
+		_toggle_comparison()
 	_remember()
 	accessory = posmod(accessory + step, headwear.size())
 	if actor:
@@ -662,6 +699,8 @@ func _layout() -> void:
 	crop.size = card.size - Vector2(0, 60)
 	preview.size = card.size
 	_layout_gallery()
+	compare_button.position = Vector2(690, 700) if portrait else Vector2(1122, 77)
+	compare_button.size = Vector2(130 if portrait else 112, 44)
 	armor_button.position = card.position + Vector2(9, 8)
 	armor_button.size = Vector2(78, 43)
 	zoom_button.position = card.position + Vector2(371, 8)
@@ -709,7 +748,14 @@ func _layout_classes() -> void:
 	while classes.size() < count:
 		var button := _button(_specialize.bind(classes.size()))
 		panel.move_child(button, practice.get_index())
+		comparisons.append(_button(_specialize.bind(classes.size())))
 		classes.append(button)
+	var stride := 382. / count
+	for i in comparisons.size():
+		var row := comparisons[i]
+		row.visible = comparing and i < count
+		row.position = card.position + Vector2(9, 70 + stride * i)
+		row.size = Vector2(card.size.x - 18, stride - 5)
 	var gap := 12. if count <= 3 else 6.
 	var height := minf(83., (273. - gap * (count - 1)) / count)
 	var width := (800. - 10. * (count - 1)) / count
@@ -935,6 +981,20 @@ func _draw_homeland(h: Dictionary) -> void:
 
 
 func _draw_world(h: Dictionary) -> void:
+	if comparing:
+		_draw_comparison(h)
+	else:
+		_draw_model(h)
+	var top := card.position
+	var caption := "H E R O   N A M E" if _valid else _name_hint
+	_text(caption, top.x, 561, card.size.x, 15, GOLD if _valid else Color("ffad92"), true)
+	for i in 2:
+		var box := _plate(style_buttons[i], false)
+		_chevron(box, i == 1)
+	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
+
+
+func _draw_model(h: Dictionary) -> void:
 	var top := card.position
 	var center := card.get_center()
 	panel.draw_style_box(_style(Color("1a2737"), EDGE, 6), card.grow(5))
@@ -967,12 +1027,33 @@ func _draw_world(h: Dictionary) -> void:
 	_text(_starting_stats(c), top.x, card.end.y - 11, card.size.x, 16, MILK)
 	if zoom < 1.4:
 		_text(h.homeland, top.x, top.y + 22, card.size.x, 16, DIM, true)
-	var caption := "H E R O   N A M E" if _valid else _name_hint
-	_text(caption, top.x, 561, card.size.x, 15, GOLD if _valid else Color("ffad92"), true)
-	for i in 2:
-		var box := _plate(style_buttons[i], false)
-		_chevron(box, i == 1)
-	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
+
+
+func _draw_comparison(h: Dictionary) -> void:
+	panel.draw_style_box(_style(INK, EDGE, 7), card.grow(4))
+	var x := card.position.x
+	var y := card.position.y
+	var title := "Level %d   ·   %s" % [starting_level, h.ancestry]
+	_text(title, x, y + 26, card.size.x, 20, GOLD, true)
+	var labels := ["Class", "HP", "Power", "Armor", "Reach"]
+	for j in labels.size():
+		_text(labels[j], x + (10 if j == 0 else 185 + 65 * (j - 1)), y + 58, 175 if j == 0 else 65, 16, DIM, true)
+	for i in h.classes.size():
+		var option: Dictionary = h.classes[i]
+		var row := _plate(comparisons[i], i == path)
+		var mid := row.get_center().y
+		var first: Dictionary = option.lesson
+		var color := GOLD if i == path else MILK
+		_text(option.title, x + 15, mid - 5, 166, _fit_size(bold, option.title, 166, 18), color, true)
+		for j in 4:
+			var key: String = ["max_hp", "power", "armor", "reach"][j]
+			var value := str(first[key]).trim_suffix(".0") + (" m" if key == "reach" else "")
+			_text(value, x + 185 + 65 * j, mid - 5, 65, 17, color, true)
+		var armor: String = option.starter_armor
+		if option.armor_type != armor:
+			armor += " (up to " + option.armor_type + ")"
+		var gear := "%s   ·   %s   ·   %s" % [option.role, _weapon(option), armor]
+		_text(gear, x + 18, mid + 21, 422, _fit_size(regular, gear, 422, 16), Color(ROLE[option.role]))
 
 
 func _weapon(c: Dictionary) -> String:
@@ -1028,10 +1109,12 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		Vector2(x, 730 if portrait else 108),
 		"Choose a class",
 		HORIZONTAL_ALIGNMENT_CENTER,
-		800 if portrait else 338,
+		800 if portrait else 220,
 		22,
 		GOLD
 	)
+	var tab := _plate(compare_button, comparing)
+	_text("Show hero" if comparing else "Compare", tab.position.x, tab.position.y + 28, tab.size.x, 17, GOLD, true)
 	for i in h.classes.size():
 		var option: Dictionary = h.classes[i]
 		var box := _plate(classes[i], i == path)

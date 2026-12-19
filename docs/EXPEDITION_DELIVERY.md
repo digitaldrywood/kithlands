@@ -2,6 +2,12 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Comparing classes
+
+On Choose Your Hero, choose Compare beside the class heading. Select a row to try a class, then choose Show hero or press Escape to inspect its model. Switch races to see their options. Your name, appearance and class stay with each draft until you leave the screen. Begin adventure confirms your choice.
+
+Armor is the protection rating. The material under the class name is what you start in. Pine Hunters start in leather and can also equip mail. The armor minimums are 1 for cloth, 3 for leather, 4 for mail and 6 for plate. A higher class rating still applies. Every three points absorb one point from a normal hit, down to a minimum hit of one.
+
 ## Interrupting a second enemy
 
 Watch for a blue Select line beneath the incoming attack timer. Click or tap that warning to target the caster without walking toward it. If an interrupt is ready and in range, the new target shows the ability to use. In the Ninth Lock, select Scrip and press 5 for Daze when Alden has that skill equipped. You can also step out of the circle and keep fighting your current enemy.

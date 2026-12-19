@@ -96,11 +96,39 @@ func TestFounderLoadouts(t *testing.T) {
 					t.Fatal("could not create founder")
 				}
 				m, preview := v.Party[0], class.Lesson
+				if floor := f.rules.StarterDefense[class.StarterArmor]; floor <= 0 || m.Armor < floor {
+					t.Fatal("missing armor protection", class.StarterArmor, floor, m.Armor)
+				}
 				if preview == nil || preview.Weapon == "" || preview.Weapon != m.StarterWeapon || preview.MaxHP != m.MaxHP || preview.Power != m.Power || preview.Armor != m.Armor || preview.Reach != f.attackReach(0) {
 					t.Fatalf("preview %+v, started with %s, HP %d, power %d, armor %d, reach %g", preview, m.StarterWeapon, m.MaxHP, m.Power, m.Armor, f.attackReach(0))
 				}
 			})
 		}
+	}
+}
+
+func TestStarterDefense(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("brin")
+	f.Progress.Weave = 1
+	f = reloadOrders(t, f)
+	preview := f.previewSwap(f.hero("brin"))
+	f.swap("brin")
+	if preview == nil || f.Lineup[tank] != "brin" {
+		t.Fatal("missing tank swap")
+	}
+	m := f.frame(false).Party[tank]
+	plate := f.rules.StarterDefense["Plate"]
+	if m.Armor != plate+1 || m.Armor != preview.Armor {
+		t.Fatal("plate and weave", plate, m.Armor, preview.Armor)
+	}
+	e := f.foe("ravens")
+	if hit := f.incomingDamage(e, tank, 12, false, false); hit != 12-m.Armor/3 {
+		t.Fatal("armor did not absorb damage", hit, m.Armor)
+	}
+	f = reloadOrders(t, f)
+	if restored := f.frame(false).Party[tank].Armor; restored != m.Armor {
+		t.Fatal("armor changed on reload", restored, m.Armor)
 	}
 }
 
