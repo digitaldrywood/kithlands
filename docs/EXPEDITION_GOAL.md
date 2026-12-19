@@ -629,6 +629,7 @@ Include elite enemies, uncommon creatures and memorable bosses.
 Use the weight, responsiveness and coordination of classic fantasy MMO movement as a quality reference. Compare original Kithlands animation with real gait and jumping footage. Judge the result in motion at normal play speed as well as frame by frame.
 
 - [x] [Blend push-off into flight and plant a mount’s feet when stopping after touchdown](EXPEDITION_PROGRESS.md#december-18--carrying-speed-through-jump-contact)
+- [x] [Clear nearby carried objects when looking back at a hero](EXPEDITION_PROGRESS.md#december-18--keeping-vara-visible-beside-a-vendor)
 - [x] [Check sideways steps on homeland slopes](EXPEDITION_PROGRESS.md#december-17--talons-at-ramp-edges) in both directions with a stop and a brief reversal. Include Kest’s outer talons at the start of a grade.
 - [x] [Shorten sideways steps](EXPEDITION_PROGRESS.md#december-17--sideways-steps) and check planted ankles through direction changes and braking at 30, 60 and 120 Hz across the eight walking races.
 - [x] [Reverse the arm swing when backpedaling](EXPEDITION_PROGRESS.md#december-17--arm-swing-while-backing-up) across eight walking races and verify forward motion at two speeds.

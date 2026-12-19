@@ -1769,6 +1769,14 @@ func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
 				covered = offset.y > -.15 and offset.y < 2.1 * size.y and Vector2(offset.x, offset.z).length_squared() < reach * reach
 				size.x *= .64
 			covered = covered or _blocks_view(camera.position, anchor, rig.position, size, hidden)
+			if not covered and rig.position.distance_squared_to(camera.position) < 12. and entry.has("prop"):
+				var prop: MeshInstance3D = entry.prop
+				if prop.visible and prop.mesh:
+					var sight := camera.position.direction_to(anchor)
+					var item := prop.to_global(prop.get_aabb().get_center()) - camera.position
+					var depth := item.dot(sight)
+					var margin := .18 if hidden else 0.
+					covered = depth > -.1 and depth < 1.65 + margin and item.slide(sight).length() < .54 * rig.scale.x + margin
 		if entry.body.visible == covered:
 			entry.body.visible = not covered
 			entry.contact.visible = not covered

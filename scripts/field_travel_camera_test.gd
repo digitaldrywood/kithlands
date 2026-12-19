@@ -86,6 +86,18 @@ func _bystanders(game) -> void:
 	game._clear_bystanders([person], anchor, true)
 	_check(person.body.visible, "Hid interactive host")
 	var nearby := rig.position
+	root.add_child(rig)
+	var item := MeshInstance3D.new()
+	item.mesh = BoxMesh.new()
+	person.body.add_child(item)
+	person.prop = item
+	item.global_position = game.camera.position.lerp(anchor, .25)
+	game._clear_bystanders([person], anchor, true)
+	_check(not person.body.visible, "Held basket blocked the hero")
+	item.global_position += Vector3.RIGHT * 2.
+	game._clear_bystanders([person], anchor, true)
+	_check(person.body.visible, "Host hidden after moving basket")
+	person.erase("prop")
 	rig.position = game.camera.position - Vector3.UP * 1.5
 	game._clear_bystanders([person], anchor, true)
 	_check(not person.body.visible and not person.contact.visible, "Camera inside host")
