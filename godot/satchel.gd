@@ -1379,6 +1379,8 @@ func _quest_icon(e: Dictionary) -> Texture2D:
 
 
 func _quest_caption(e: Dictionary) -> String:
+	if e.get("completion_reward"):
+		return "Story   ·   " + Journal.story_progress(e)
 	if e.get("prologue") and state.get("fellow", {}).get("active"):
 		return "Guide quest   ·   " + str(e.progress)
 	if e.get("prologue") and state.get("visiting"):
@@ -1656,7 +1658,24 @@ func _heritage(hero: Dictionary, lines: PackedStringArray) -> void:
 	GUIDE.heritage(hero, lines)
 
 
+func _homeland_details(story: Dictionary, lines: PackedStringArray) -> void:
+	FELLOW.describe(state, lines)
+	HOUSE.describe(state, lines)
+	for hero in _array("roster"):
+		if hero.id == story.id:
+			_heritage(hero, lines)
+			break
+
+
 func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
+	var main_story: bool = page == "quests" and story.has("completion_reward")
+	if main_story and reading_story == "home:" + story.id:
+		lines.append("[url=story_homeland][color=#91dbef]‹  Back to objective[/color][/url]")
+		Roster.project(state, lines)
+		_homeland_details(story, lines)
+		Journal.objective_action(self, story)
+		_leave_mission()
+		return
 	if page == "quests" and not state.get("fellow", {}).get("active") and story.get("notes"):
 		var expanded: bool = reading_story == story.id
 		Journal.story_notes(story.notes, lines, expanded)
@@ -1664,9 +1683,10 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 			Journal.objective_action(self, story)
 			_leave_mission()
 			return
-	Roster.project(state, lines)
+	if not main_story:
+		Roster.project(state, lines)
 	lines.append(story.description)
-	lines.append("[color=#f3ce87]" + story.objective + "[/color]   " + str(story.progress))
+	Journal.story_task(story, lines)
 	var guide: Dictionary = state.get("fellow", {})
 	if page == "quests" and guide.get("active"):
 		for source in guide.get("sources", []):
@@ -1703,12 +1723,10 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 	if story.get("practice_trade"):
 		Journal.practice_link(self, story.practice_trade, story.id, lines)
 	lines.append("You keep your progress if you leave.")
-	FELLOW.describe(state, lines)
-	HOUSE.describe(state, lines)
-	for hero in _array("roster"):
-		if hero.id == story.id:
-			_heritage(hero, lines)
-			break
+	if main_story:
+		lines.append("[url=story_homeland][color=#91dbef]Homeland & side quests  ›[/color][/url]")
+	else:
+		_homeland_details(story, lines)
 	if story.action and not story.action.ends_with(":leave"):
 		Journal.objective_action(self, story)
 	_leave_mission()

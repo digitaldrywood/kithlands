@@ -108,6 +108,53 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (process.argv.includes("--opening")) {
+      const shot = async (label) => {
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: join(dir, label + ".png") });
+      };
+      assert(first.story.offer && first.story.completion_reward);
+      const firstSite = first.world.sites.find(
+        (s) => "use:" + s.id === first.story.action,
+      );
+      await shot("start");
+      await page.keyboard.press("j");
+      await shot("offer");
+      await page.keyboard.press("Escape");
+      const route = await fetch(base + "/step?slot=1", {
+        method: "POST",
+        body: JSON.stringify({ go: true, x: firstSite.x, z: firstSite.z }),
+      });
+      assert(route.ok);
+      await page.waitForResponse(async (r) => {
+        if (!r.url().includes("/step?") || !r.ok()) return false;
+        const f = await r.json();
+        return f.nearby?.some((s) => s.id === firstSite.id);
+      });
+      await page.keyboard.press("f");
+      await shot("details");
+      const council = (await command("")).council;
+      assert.equal(council.replies[0].id, "opening:" + hero);
+      await page.keyboard.press("Enter");
+      await shot("accepted");
+      const active = (await command("")).story;
+      assert(!active.offer);
+      assert.equal(active.completion_reward, first.story.completion_reward);
+      await page.keyboard.press("j");
+      await shot("journal");
+      if (hero === "rook" && !analog) {
+        await page.mouse.click(724, 486);
+        await shot("homeland");
+        await page.mouse.click(724, 286);
+        await shot("back");
+        const restored = await command("");
+        assert.equal(restored.story.action, active.action);
+        assert.equal(restored.story.progress, active.progress);
+      }
+      assert.deepEqual(errors, []);
+      console.log("PASS", hero, active.completion_reward);
+      continue;
+    }
     if (returning) {
       assert(first.fellow.returning && first.fellow.result);
       const start = first.fellow.guide;

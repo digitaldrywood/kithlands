@@ -416,8 +416,14 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 }
 
 func (f *fieldSession) originDetails(d storyDef, status string) *errandDetails {
+	details := &errandDetails{}
+	f.describeOriginReward(d, status, details)
+	return details
+}
+
+func (f *fieldSession) describeOriginReward(d storyDef, status string, details *errandDetails) {
 	hero := f.hero(d.ID)
-	details := &errandDetails{Status: status, Level: 1}
+	details.Status, details.Level = status, 1
 	if !f.unlocked(d.ID) {
 		details.Work = hero.Name + " joins your active party as " + hero.Role + "."
 		if f.Home != nil {
@@ -449,7 +455,26 @@ func (f *fieldSession) originDetails(d storyDef, status string) *errandDetails {
 	} else if status == "offer" && details.Work == "" {
 		details.Work = "Rewards come at the end of your story."
 	}
-	return details
+}
+
+func (f *fieldSession) originRewardPreview(d storyDef) string {
+	var offer errandDetails
+	f.describeOriginReward(d, "offer", &offer)
+	if offer.Received != "" {
+		return offer.Received
+	}
+	rows := make([]string, 0, 3)
+	if offer.XP != 0 || offer.Gold != 0 {
+		paid := questPayout{XP: offer.XP, Gold: offer.Gold, Training: offer.Training}
+		rows = append(rows, paid.summary())
+	}
+	if offer.Item != "" {
+		rows = append(rows, f.economy.StarterRewards.Heirloom+" "+offer.Item+" · "+f.slotLabel(d.Chronicle.Reward))
+	}
+	if !f.unlocked(d.ID) {
+		rows = append(rows, offer.Work)
+	}
+	return strings.Join(rows, "\n")
 }
 
 func (f *fieldSession) homecomingCard(d storyDef) *councilCard {

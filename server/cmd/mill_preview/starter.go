@@ -72,7 +72,8 @@ type storyNote struct {
 }
 
 type storyCard struct {
-	Wave *contractWave `json:"wave,omitempty"`
+	CompletionReward string        `json:"completion_reward,omitempty"`
+	Wave             *contractWave `json:"wave,omitempty"`
 
 	Notes         []storyNote `json:"notes,omitempty"`
 	ChoiceSite    string      `json:"choice_site,omitempty"`
@@ -419,6 +420,9 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	frame.Story.Notes = f.journalNotes(d, step)
 	f.fellowFrame(d, frame)
 	f.localErrandFrame(d, frame)
+	if frame.Fellow == nil || !frame.Fellow.Active {
+		frame.Story.CompletionReward = f.originRewardPreview(d)
+	}
 	frame.Objective = frame.Story.Objective
 }
 func (f *fieldSession) currentStoryCard() storyCard {

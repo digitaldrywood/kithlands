@@ -284,6 +284,18 @@ func _check_tracking() -> void:
 	assert(voyage_offer.action == "frontier:accept:voyage" and "".join(invitation).contains("Accept now"))
 	assert(not "".join(invitation).contains("Open the Rescue tab"))
 	assert(accepted.action == "frontier:go" and accepted.alternate == "frontier:cancel:rescue")
+	var opening := {"progress": "0 / 10", "objective": "Find the ember jar", "offer": true, "completion_reward": "10 gold\nRare [amber] ring"}
+	assert(Journal.tracker_line(opening) == opening.objective)
+	assert(Journal.story_progress(opening) == "Quest available")
+	opening.offer = false
+	opening.progress = "2 / 10"
+	opening.objective = "Light every petal on the bloom"
+	assert(Journal.story_progress(opening) == "2/10 steps complete")
+	assert(Journal.tracker_line(opening) == opening.objective)
+	var chapter := PackedStringArray()
+	Journal.story_task(opening, chapter)
+	assert(chapter.size() == 2 and chapter[0].contains(opening.objective))
+	assert(chapter[1].contains("10 gold\nRare [lb]amber] ring"))
 	assert(Journal.tracker_line({"progress": "Find the keeper", "objective": "Find Fen at Saffron Quay"}) == "Find Fen at Saffron Quay")
 	assert(Journal.tracker_line({"progress": "0 / 3 intakes", "objective": "Gather Silver"}) == "0/3    Gather Silver")
 	assert(Journal.tracker_line({"progress": "0 / 3", "subtask": true, "objective": "Cut wheat 1/3"}) == "Cut wheat 1/3")

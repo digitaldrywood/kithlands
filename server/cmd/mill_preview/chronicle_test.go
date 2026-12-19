@@ -691,3 +691,63 @@ func TestChronicleMoonfenFlax(t *testing.T) {
 		t.Fatal("harvest duplicated or missing")
 	}
 }
+
+func TestOriginRewardPreview(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	for _, h := range fresh(t).heroes {
+		t.Run(h.ID, func(t *testing.T) {
+			f, err := g.newField(fieldShared, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			frame := pulse(f, fieldCommand{Action: "create:" + h.ID + ":" + h.Paths[len(h.Paths)-1]})
+			d := f.story(h.ID)
+			preview := frame.Story.CompletionReward
+			offer := f.originDetails(d, "offer")
+			if !strings.Contains(preview, "12 XP · 10 gold") || !strings.Contains(preview, f.economy.StarterRewards.Heirloom+" "+offer.Item+" · "+f.slotLabel(d.Chronicle.Reward)) || strings.Contains(preview, "joins") {
+				t.Fatal("founder preview", preview)
+			}
+			serial := f.Serial
+			for i := range d.Steps {
+				f.Chapters[d.ID] = i
+				if got := f.currentStoryCard().CompletionReward; got != preview || f.Serial != serial {
+					t.Fatal("changed preview", i, got, serial, f.Serial)
+				}
+			}
+			f.finishChapter(d, homecoming, false)
+			paid := f.Recent[0]
+			if paid.XP != offer.XP || paid.Gold != offer.Gold || !strings.Contains(paid.Loot, offer.Item) {
+				t.Fatal("payout mismatch", paid, preview)
+			}
+			if !f.storyAction("story:"+d.ID) || !strings.Contains(f.currentStoryCard().CompletionReward, "Already collected") {
+				t.Fatal("repeat reward offered")
+			}
+			delete(f.Marks, "heirloom:"+d.ID)
+			if got := f.currentStoryCard().CompletionReward; !strings.Contains(got, offer.Item) || strings.Contains(got, "gold") {
+				t.Fatal("legacy journey still owes only the heirloom", got)
+			}
+		})
+	}
+}
+
+func TestOriginRewardPreviewRecruit(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(f.rules.Levels[10])
+	d := f.story("brin")
+	f.storyAction("story:" + d.ID)
+	preview := f.currentStoryCard().CompletionReward
+	offer := f.originDetails(d, "offer")
+	if !strings.Contains(preview, "reserve") || offer.Training == "" || !strings.Contains(preview, offer.Training) || !strings.Contains(preview, strconv.Itoa(offer.XP)+" XP · 10 gold") {
+		t.Fatal("reserve and training", preview)
+	}
+	run := &fellowshipRun{Guide: d.Fellow.home}
+	f.Fellows = map[string]*fellowshipRun{d.ID: run}
+	if got := f.currentStoryCard().CompletionReward; got != "" {
+		t.Fatal("guide offers story prize", got)
+	}
+	run.Paused = true
+	if got := f.currentStoryCard().CompletionReward; got != preview {
+		t.Fatal("paused guide hid reward", got)
+	}
+}

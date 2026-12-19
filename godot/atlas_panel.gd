@@ -85,7 +85,7 @@ static func _card(a, rect: Rect2):
 	if active:
 		if a.tracked.get("hunt"):
 			heading = "Lv %d" % a.tracked.level
-		var progress: String = str(a.tracked.get("progress", ""))
+		var progress: String = preload("res://field_journal.gd").story_progress(a.tracked)
 		if progress:
 			heading += "   ·   " + progress
 		task = a.tracked.get("objective", "")

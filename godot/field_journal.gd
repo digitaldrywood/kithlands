@@ -603,10 +603,13 @@ static func direct_crew(meta: Variant, book) -> void:
 			book.comparing_reward = not book.comparing_reward
 			book._update()
 			book.lore.scroll_to_line(0)
-	elif meta == "story_notes":
+	elif meta in ["story_notes", "story_homeland"]:
 		var current: Dictionary = book._story()
-		if book.page == "quests" and current.get("notes") and book.selection == "quests/" + current.id:
-			book.reading_story = "" if book.reading_story == current.id else current.id
+		var homeland := str(meta) == "story_homeland"
+		var required := "completion_reward" if homeland else "notes"
+		if book.page == "quests" and current.get(required) and book.selection == "quests/" + current.id:
+			var section: String = ("home:" if homeland else "") + current.id
+			book.reading_story = "" if book.reading_story == section else section
 			book._update()
 			book.lore.scroll_to_line(0)
 	elif str(meta).begins_with("choice:"):
@@ -816,9 +819,26 @@ static func ranked_name(entry: Dictionary) -> String:
 	return entry.name
 
 
+static func story_progress(entry: Dictionary) -> String:
+	if entry.get("completion_reward"):
+		if entry.get("offer"):
+			return "Quest available"
+		return str(entry.progress).replace(" / ", "/") + " steps complete"
+	return str(entry.get("progress", ""))
+
+
+static func story_task(entry: Dictionary, lines: PackedStringArray) -> void:
+	var title := "[color=#f3ce87]%s[/color]" % entry.objective
+	if not entry.get("completion_reward"):
+		lines.append(title + "   " + str(entry.progress))
+		return
+	lines.append(title)
+	lines.append("[color=#8de0b2]Story reward[/color]   " + entry.completion_reward.replace("[", "[lb]"))
+
+
 static func tracker_line(entry: Dictionary) -> String:
 	var objective: String = entry.label if entry.get("ready", false) else entry.objective
-	if entry.get("subtask", false):
+	if entry.get("subtask", false) or entry.get("completion_reward"):
 		return objective
 	var progress := str(entry.get("progress", "")).replace(" / ", "/")
 	var count := progress.get_slice(" ", 0)

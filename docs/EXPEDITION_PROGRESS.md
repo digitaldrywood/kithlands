@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Opening objectives and rewards
+
+All nine stories now name the actual puzzle at the two early trials. The [tracker](proofs/expedition-rewards-E82d7Q3Q/start.webp) gives the next task without attaching the ten-step journey counter to a single object. The journal distinguishes an [offer](proofs/expedition-rewards-E82d7Q3Q/offer.webp) from an [accepted chapter](proofs/expedition-rewards-E82d7Q3Q/rook.webp). It keeps the current completion reward visible beside the objective. The preview accounts for company experience, separate training, fitted heirlooms, recruitment and previous claims. Optional [homeland details](proofs/expedition-rewards-E82d7Q3Q/homeland.webp) have their own view with a [return link](proofs/expedition-rewards-E82d7Q3Q/back.webp).
+
+Ran node client/e2e/expedition-turn.mjs 21814 --opening --hero=rook and again with --hero=fenn --analog. Both used movement commands on private saves, F to open, Enter to accept and J to check rewards. Checked [Fenn’s quest](proofs/expedition-rewards-E82d7Q3Q/fenn.webp) and Rook’s side quest link and return. Earlier browser checks on 21813 covered Alden. Ran go test ./cmd/mill_preview -run '^Test(Trial.*|CampTrialResume|JournalOpening|OriginRewardPreview.*|StoryNotes|Homecoming.*|Chronicle.*|CareerOrigins|FounderOrigins)$' -count=1 in server, godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd" --quit-after 600, make validate-data, make balance-sim, client combat_read_time.test.js, Prettier and npm run build. The full Go suite for this change is still running.
+
 ## December 19 · Volcanic and aquatic crests
 
 The old strand treatment left the basalt spires and parts of the fins behind. Compare [before](proofs/expedition-crests-WDSTTeTc/before.webp), [after](proofs/expedition-crests-WDSTTeTc/angle.webp), [front](proofs/expedition-crests-WDSTTeTc/front.webp) and [touch](proofs/expedition-crests-WDSTTeTc/touch.webp). Columns show Natural, Swept back, High crown and Twin braids. One shape now carries the four volcanic and six reef surfaces together. The sweep tapers toward the trailing fins to avoid a kink. The brow stayed fixed across all six alternate shapes.
