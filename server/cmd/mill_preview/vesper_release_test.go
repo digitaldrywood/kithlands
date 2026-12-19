@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -198,6 +199,9 @@ func bossReleaseHP(t *testing.T, kind, echo string, tc releaseCase) [3]int {
 		}
 		enemyHP := e.HP
 		f.advanceFoe(i, duration)
+		if label == "" && (hp != f.Progress.HP || liveBlast(e)) {
+			t.Fatal("interrupted cast survived or dealt damage during stun")
+		}
 		f.advanceFoe(i, .01)
 		var impacts []fieldEvent
 		for _, event := range f.events {
@@ -206,6 +210,18 @@ func bossReleaseHP(t *testing.T, kind, echo string, tc releaseCase) [3]int {
 			}
 		}
 		if label == "" {
+			basics := 0
+			for _, event := range f.events {
+				if event.Actor != e.ID || event.Kind != "hit" {
+					continue
+				}
+				j, err := strconv.Atoi(event.Target)
+				if err != nil || j < 0 || j >= len(hp) || (!event.Melee && event.Projectile == "") || e.Stun > 0 || basics > 0 {
+					t.Fatalf("unexpected hit after interrupt: %+v", event)
+				}
+				hp[j] -= event.Amount
+				basics++
+			}
 			if len(impacts) != 0 {
 				t.Fatalf("interrupted cast released %+v", impacts)
 			}

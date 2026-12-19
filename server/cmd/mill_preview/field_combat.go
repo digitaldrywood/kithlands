@@ -332,6 +332,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 			}
 			f.stopCast(target)
 			target.Timer = 1.5
+			if target.Level >= 3 && f.elite(target) {
+				target.Timer = 0
+			}
 			f.hit(target, tank, 4+level, id)
 		}
 	case "rush":

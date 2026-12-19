@@ -31,6 +31,69 @@ func guardianAtTier(t *testing.T, tier int) (*fieldSession, int) {
 	return f, i
 }
 
+func TestGuardianDazeRecovery(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		hp       int
+		duration float64
+	}{
+		{"opening", 100, 2},
+		{"enraged", 45, .8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, i := veteranGuardian(t)
+			e := &f.Foes[i]
+			e.HP, e.Hits, e.Timer = e.MaxHP*tc.hp/100, 1, 0
+			f.advanceFoe(i, .01)
+			if !liveBlast(e) {
+				t.Fatal("missing opening cast")
+			}
+			f.resolveCast("interrupt", e)
+			if liveBlast(e) || e.Stun != tc.duration {
+				t.Fatal("interrupt did not apply the advertised stun", e.Stun)
+			}
+			hp := f.Progress.HP
+			f.advanceFoe(i, tc.duration/2)
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			if e.Stun != tc.duration/2 || liveBlast(e) {
+				t.Fatal("lost stun or repeated cast after reload")
+			}
+			f.advanceFoe(i, tc.duration/2)
+			if hp != f.Progress.HP || e.Hits != 2 {
+				t.Fatal("guardian hit during stun")
+			}
+			f.advanceFoe(i, .01)
+			if hp == f.Progress.HP || e.Hits != 3 {
+				t.Fatalf("guardian still idle after stun: timer %.2f hits %d", e.Timer, e.Hits)
+			}
+			f.advanceFoe(i, e.Timer)
+			phase := f.combatSpec(e.fieldEnemy).Phases[e.Phase-1]
+			if e.Cast != phase.Name || e.Remaining != phase.Windup {
+				t.Fatal("next strike lost its warning", e.Cast, e.Remaining)
+			}
+		})
+	}
+}
+
+func TestDazeKeepsPatrolRecovery(t *testing.T) {
+	for _, tc := range []struct {
+		kind  string
+		level int
+	}{
+		{"wolf", 7},
+		{"warden_hound", 2},
+	} {
+		f, e := profileParty(t)
+		e.Kind, e.Level = tc.kind, tc.level
+		f.markCast(e, "Sweep", 1.5, 2, e.point)
+		f.resolveCast("interrupt", e)
+		if liveBlast(e) || e.Timer != 1.5 || e.Stun != 2 {
+			t.Fatal("patrol or starter recovery changed", tc.kind, e.Timer, e.Stun)
+		}
+	}
+}
+
 func TestGuardianResonanceUsesCreatureLevel(t *testing.T) {
 	for _, company := range []int{1, 3, 4, 10} {
 		f, i := guardianAtTier(t, 2)

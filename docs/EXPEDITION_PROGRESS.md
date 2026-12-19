@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Daze recovery on guardians
+
+Daze used to stop a guardian for the advertised stun and then a second delay. TestGuardianDazeRecovery reproduced 1.49 seconds still on the clock one hundredth of a second after the stun. A level-three or higher elite can now resume its attack cycle on the next tick. Ordinary patrols and lower levels keep their grace period. Tests include normal and enraged phases, a reload during stun, damage during recovery, the next full warning, and the distinction between a canceled spell and a later basic hit. The targeted guardian, contract, counter and Wildfire suite and make balance-sim passed. Headless Chrome finished [Vesper](proofs/expedition-daze-wylTca/aftershock.webp) after three party handoffs.
+
+Repeating the [slower campaign settings](#december-18--missed-interrupts-across-two-campaigns), [1218](proofs/expedition-daze-wylTca/3438.txt) finished 695 encounters and [1812](proofs/expedition-daze-wylTca/3439.txt) finished 722. Both skipped 107 interrupts and reloaded 45 saves. Mira went down once on each first return voyage against Ilyra, previously on the third. Neither party wiped. The change corrects recovery timing but leaves the long stretch before that voyage largely forgiving. Encounter totals vary with travel and fight timing.
+
 ## December 18 · Missed interrupts across two campaigns
 
 The [1218 run](proofs/expedition-boundary-BACsWo/1218.txt) finished 700 encounters with 121 skipped interrupts. [1812](proofs/expedition-boundary-BACsWo/1812.txt) finished 716 with 123 skipped interrupts. Both reloaded 45 saves and finished without wiping. Each lost Mira once at level 15 on Ilyra’s span in Black Flood, in encounters 645 and 661 respectively. The earlier [faster campaigns](proofs/expedition-party-4eLYwp/README.md) had no downs. The room for error before the final voyage remains too large. Check midgame pressure and companion responses before changing enemy stats.
