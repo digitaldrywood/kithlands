@@ -489,6 +489,7 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] [Move the browser camera through the coral fade](EXPEDITION_PROGRESS.md#december-17--camera-motion-through-the-reef) and inspect 16 samples.
 - [x] [Branch the basalt seams](EXPEDITION_PROGRESS.md#december-17--branching-basalt-seams) within the existing triangle budget and verify closed edges and surface normals.
 - [x] [Measure reflected lava in headless Chrome](EXPEDITION_PROGRESS.md#december-17--reflected-lava-timing) with paired captures and WebGL GPU queries.
+- [x] [Grow linked sea fans and taper the hot seams in basalt](EXPEDITION_PROGRESS.md#december-18--sea-fans-and-cooled-seams)
 - [ ] Compare the same seven geology views and continuous camera motion on native Metal. Measure the cost of reflected lava on Metal.
 - [x] Emissive cracks and cooling lava
 - [x] Dynamic illumination from lava

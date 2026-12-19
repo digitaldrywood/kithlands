@@ -190,6 +190,64 @@ def reef_ledge(center, radius, direction, shell, pool):
         face("334551", bottom[i], bottom[i - 1], center - up * 0.14)
 
 
+def sea_fan(root, bearing):
+    span = radial(bearing)
+    normal = span.cross(up)
+
+    def branch(path, widths, colors, fine=False):
+        rings = []
+        for j, point in enumerate(path):
+            tangent = path[min(j + 1, len(path) - 1)] - path[max(0, j - 1)]
+            across = normal.cross(tangent).normalized()
+            front = tangent.normalized().cross(across)
+            axes = (front, -across, -front, across)
+            if fine:
+                axes = (front, -0.5 * front - 0.866 * across, -0.5 * front + 0.866 * across)
+            rings.append([point + axis * widths[j] for axis in axes])
+        for j, (a, b) in enumerate(zip(rings, rings[1:])):
+            gradient = (colors[j], colors[j], colors[j + 1], colors[j + 1])
+            for k in range(len(a)):
+                face(gradient, a[k - 1], a[k], b[k], b[k - 1])
+        if not fine:
+            face(colors[-1], *rings[-1])
+
+    crown = root + up * 0.23 + normal * 0.055
+    branch([root - up * 0.06, crown], [0.104, 0.056], ["81415b", "bc5966"])
+    for side in sides:
+        out = span * side
+        previous = None
+        for i in range(4):
+            spread = u(0.09, 0.22)
+            curl = u(-0.07, 0.07)
+            bark_color = pick(rose)
+            length = u(0.128, 0.292)
+            tip_color = pick(rose)
+            angle = 0.108 + 0.281 * i + (spread - 0.15) * 0.85
+            reach = (out * sin(angle) + up * cos(angle)) * (0.875 + spread)
+            bend = out * (0.054 + i * 0.027) - up * 0.078
+            elbow = crown + reach * 0.37 + bend + normal * curl
+            wrist = crown + reach * 0.73 + bend * 0.72 + normal * (curl + 0.062)
+            tip = crown + reach + up * length + normal * (curl * 2 + 0.035)
+            branch(
+                [crown, elbow, wrist, wrist.lerp(tip, 0.63) + out * curl, tip],
+                [0.053, 0.039, 0.026, 0.017, 0.008],
+                ["bc5966", bark_color, tip_color, "ef9b8a", "fad4ab"],
+            )
+            for joint, direction, height in [(elbow, 1, 0.43), (wrist, -1, 0.25)]:
+                split = joint + out * (direction * 0.099) + reach * 0.125 - normal * 0.041
+                end = split + up * (height * 0.52 + length * 0.35) + out * (0.04 + curl)
+                branch([joint, split, end], [0.025, 0.018, 0.004], [tip_color, "ef957b", "fbc19b"], True)
+            if previous:
+                inner, outer = previous
+                for a, b in (
+                    (inner, elbow.lerp(wrist, 0.43)),
+                    (elbow.lerp(wrist, 0.43), outer),
+                    (outer, wrist.lerp(tip, 0.37)),
+                ):
+                    branch([a, b], [0.014, 0.009], [bark_color, tip_color], True)
+            previous = elbow.lerp(wrist, 0.1), wrist
+
+
 def shelf():
     # Layered limestone mesas with bowl coral and long soft polyps.
     for i in range(5):
@@ -207,7 +265,7 @@ def shelf():
                 pick(["417a78", "376369"]),
             )
         if i % 2:
-            bryozoan(q + up * h, 0.87)
+            sea_fan(q + up * h, (i - 2) * 0.51)
         else:
             for k in range(6):
                 p = q + up * h + radial(k * 2.39) * 0.165
@@ -326,42 +384,49 @@ def lava_seam(rings, i, radius, stone, heat, rim, seed):
     rng = Random(seed * 17 + i + 971)
     a, b = i - 1, i
     base, low, high, collar, cap = rings
-    count = rng.randint(2, 5)
-    drift = rng.uniform(-0.38, 0.1)
-    path = [(low[a], high[a], heat)]
+    forks = (0, 3) if seed % 2 else (1, 5)
+    count = 5 if i in forks else 4
+    drift = rng.uniform(-0.31, 0.09)
+    path = [(low[a], high[a], "ff341b")]
     for step in range(1, count):
-        t = (step + rng.uniform(-0.33, 0.33)) / count
-        shear = 0.16 if (step + i + seed) % 2 else -0.16
-        shift = sin(pi * t) * (drift + shear + rng.uniform(-0.1, 0.1))
+        t = (step + rng.uniform(-0.27, 0.27)) / count
+        shear = rng.uniform(-0.19, 0.19)
+        shift = sin(pi * t) * drift + shear
         point = low[a].lerp(low[b], t) + up * (radius * shift)
-        width = radius * rng.uniform(0.012, 0.078)
-        tint = rng.choice(("ff5426", "ff6329", "ff8f38", "ff9c40"))
+        vent = step == count // 2
+        width = radius * (rng.uniform(0.044, 0.084) if vent else rng.uniform(0.008, 0.026))
+        tint = heat if vent else rng.choice(("ff3715", "ff5927", "ff7729"))
         point.y = min(point.y, collar[a].lerp(collar[b], t).y - width - radius * 0.04)
         path.append((point, point + up * width, tint))
-    path.append((low[b], high[b], heat))
+    path.append((low[b], high[b], "ff2916"))
     boundary = []
-    forks = (0, 3) if seed % 2 else (1, 5)
     for j, ((p, q, start), (s, t, end)) in enumerate(zip(path, path[1:])):
         boundary.append(p)
         if i in forks and j == count // 2:
             along = low[b] - low[a]
             along.y = 0
-            width = min(0.064, (s - p).length / along.length * 0.35)
+            width = min(0.046, (s - p).length / along.length * 0.32)
             mouth = p.lerp(s, width * along.length / (s - p).length)
             neighbor = s if s.y > path[j - 1][0].y else path[j - 1][0]
             kink = (neighbor - p) * rng.uniform(0.33, 0.54)
             kink.y = 0
             bend = p + kink - up * radius * rng.uniform(0.29, 0.47)
-            lip = bend + along * width * 0.58
+            lip = bend + along * width * 0.42
             tip = bend - kink * 0.82 - up * radius * rng.uniform(0.34, 0.68)
             boundary.extend((bend, tip, lip, mouth))
             face((start, "ff8831", "ff8831", start), p, bend, lip, mouth)
             face(("ff8831", "ff2414", "ff8831"), bend, tip, lip)
             face(start, p, mouth, q)
             p = mouth
-        face((start, end, end, start), p, s, t, q)
-    face(stone, base[a], base[b], low[b], *reversed(boundary))
-    face("3a3039", *(pair[1] for pair in path), collar[b], collar[a])
+        if j == (i + seed) % 2 * (count - 1):
+            face(("532122", "913327", "361920", "3c1b23"), p, s, t, q)
+        else:
+            face((start, end, end, start), p, s, t, q)
+    crust = ("160f19", "251721", "44252a")
+    edges = tuple(rng.choice(crust) for _ in path)
+    foot = (stone, stone) + tuple(rng.choice(crust) for _ in range(len(boundary) + 1))
+    face(foot, base[a], base[b], low[b], *reversed(boundary))
+    face(edges + ("3a3039", "3a3039"), *(pair[1] for pair in path), collar[b], collar[a])
     face(rim, collar[a], collar[b], cap[b], cap[a])
 
 
@@ -382,7 +447,7 @@ def basalt_column(base, top, foot, radius, stone, heat, seed):
             root.x, root.z = split.x, split.z
         rings[0].append(root)
         rings[1].append(split)
-        width = fracture(0.025, 0.105) if heat == warm else fracture(0.04, 0.19)
+        width = fracture(0.006, 0.019) if heat == warm else fracture(0.04, 0.19)
         rings[2].append(split + up * radius * width)
         rings[3].append(crest - up * radius * chip)
         rings[4].append(crest.lerp(lip, chip))
@@ -391,6 +456,12 @@ def basalt_column(base, top, foot, radius, stone, heat, seed):
     for i in range(6):
         seam = heat if i in (0, 1, 3, 5) else "552c2b"
         rim = "70524a" if i % 3 == 0 else "483842"
+        if heat == "a34029":
+            root, split, _, collar, cap = rings
+            face(stone, root[i - 1], root[i], split[i], split[i - 1])
+            face("3a3039", split[i - 1], split[i], collar[i], collar[i - 1])
+            face(rim, collar[i - 1], collar[i], cap[i], cap[i - 1])
+            continue
         if heat == warm and seam == heat:
             lava_seam(rings, i, radius, stone, heat, rim, seed)
             continue

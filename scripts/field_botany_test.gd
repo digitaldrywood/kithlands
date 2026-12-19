@@ -5,7 +5,7 @@ class TestWeather extends Node3D:
 	var surfaces := []
 
 
-const BUDGET := {"Basalt": 800, "Cinder": 1800, "Coral": 1650, "Fan": 1700, "Kelp": 900}
+const BUDGET := {"Atoll": 3100, "Basalt": 800, "Cinder": 1800, "Coral": 1650, "Fan": 1700, "Kelp": 900}
 
 
 func _initialize() -> void:

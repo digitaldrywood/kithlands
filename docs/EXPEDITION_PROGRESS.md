@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Sea fans and cooled seams
+
+Compared seven matched views in headless Chrome with FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs on isolated ports 21670 and 21672. The [reef before](proofs/expedition-fans-jlwCOL/WFKmvS-fenn-atoll.webp) and [after](proofs/expedition-fans-jlwCOL/jlwCOL-fenn-atoll.webp) show connected branches. [Basalt before](proofs/expedition-fans-jlwCOL/WFKmvS-rook-basalt.webp) and [after](proofs/expedition-fans-jlwCOL/jlwCOL-rook-basalt.webp) show split cooling seams and light on the inner faces. Changes are subtle at arrival with the HUD on and off. Reviewed the [reef sweep](proofs/expedition-fans-jlwCOL/fenn-3525.jpg) and [lava sweep](proofs/expedition-fans-jlwCOL/rook-3525.jpg). Close camera fades leave conspicuous dots in the [caldera](proofs/expedition-fans-jlwCOL/jlwCOL-rook-caldera.webp). Native Metal comparison remains open.
+
+Headless Godot field_botany_test.gd passed at 3,084 triangles for Atoll and 776 for Basalt. Fenn grew by 8,906 compressed bytes and Rook by 1,128. [Browser timings](proofs/expedition-fans-jlwCOL/browser.csv) show identical draw counts across the paired views.
+
 ## December 18 · Saving a wounded companion
 
 New automatic tank profiles include Guard after interrupts in Normal and Boss. Existing saved move lists stay intact. When an ally at or below the Guard threshold draws a pursuer, the tank checks challenge range and threat eligibility before spending the cooldown. Normal skill priority, direct control, available mana and cooldown holds still apply.

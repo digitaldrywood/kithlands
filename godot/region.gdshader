@@ -547,8 +547,9 @@ void fragment(){
 			vec2 flow=lava_flow(position.xz,TIME);
 			float heat=smoothstep(.31,.74,flow.x+.18*flow.y);
 			float rise=max(0.,position.y+.244);
-			float bounce=(.32+.68*heat)*surface.x*(1.-.91*weights.y)/(1.+3.6*rise*rise);
-			EMISSION+=vec3(.27,.046,.009)*bounce*(.57+.86*detail);
+			float facing=clamp(.55-1.45*slope.y,.08,1.);
+			float bounce=(.36+.64*heat)*surface.x*(1.-.91*weights.y)/(1.+1.72*rise*rise);
+			EMISSION+=vec3(.42,.082,.018)*bounce*(.24+facing)*(.48+1.05*detail);
 		}
 		ALBEDO *= surface.x*(1.24-.33*surface.y);
 		ROUGHNESS = clamp(surface.y-.48*sheen,.2,.97);
