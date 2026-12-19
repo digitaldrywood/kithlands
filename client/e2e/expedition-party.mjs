@@ -20,6 +20,7 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
+const recruit = process.argv.includes("--recruit");
 const reserve = process.argv.includes("--reserve");
 const tight = process.argv.includes("--tight");
 const workshop = tight || reserve || process.argv.includes("--workshop");
@@ -29,6 +30,7 @@ execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_PARTY_FIXTURE: save,
+    KITHLANDS_RECRUIT_FIXTURE: recruit ? "brin" : "",
     KITHLANDS_PACK_FIXTURE: tight ? "tight" : workshop ? "1" : "0",
   },
   stdio: "inherit",
@@ -118,7 +120,10 @@ try {
       async (response) => {
         if (!response.url().includes("/step?") || !response.ok()) return false;
         const frame = await response.json();
-        return frame.party?.length === 3 && ready(frame);
+        return (
+          (recruit ? frame.party?.length > 0 : frame.party?.length === 3) &&
+          ready(frame)
+        );
       },
       { timeout },
     );
@@ -138,13 +143,19 @@ try {
     // A previous adventure can still send a step during navigation. Wait
     // for the new document before listening for its first inventory frame.
     await page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" });
-    const initial =
-      workshop || garden
+    const initial = recruit
+      ? snapshot((f) => !!f.roster?.length, 120000)
+      : workshop || garden
         ? snapshot((f) => (garden ? !!f.seeds?.length : !!f.inventory), 120000)
         : null;
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 120000 });
+    if (recruit) {
+      const frame = await initial;
+      await shot("camp-" + frame.party.length);
+      return frame;
+    }
     const f = initial
       ? await initial
       : await snapshot((f) => f.party[2].tactic?.normal, 60000);
@@ -179,7 +190,35 @@ try {
       JSON.stringify({ Music: 37, action_0: 1, action_1: 0, map_party: 0 }),
     );
   }
-  if (process.argv.includes("--presets")) {
+  if (recruit) {
+    assert.equal(start.new_recruit, "brin");
+    const brin = start.roster.find((hero) => hero.id === "brin");
+    assert.deepEqual(brin.join_preview.slots, ["alden", "brin", ""]);
+    const press = async (x, y) => {
+      if (process.argv.includes("--mouse")) await page.mouse.click(x, y);
+      else await page.touchscreen.tap(x, y);
+      await page.waitForTimeout(550);
+    };
+    await press(155, 325);
+    await page.screenshot({ path: join(dir, "review.png") });
+    const joining = snapshot((f) => f.party.length === 2 && !!f.roster?.length);
+    await press(987, 600);
+    const joined = await joining;
+    await press(1093, 68);
+    await shot("joined");
+    for (const f of [joined, await reloadAdventure()]) {
+      assert.deepEqual(
+        f.party.map((m) => m.hero_id),
+        ["alden", "brin"],
+      );
+      assert.equal(f.party[f.leader].hero_id, "alden");
+      assert.equal(
+        f.roster.find((h) => h.id === "brin").class_id,
+        brin.open_class,
+      );
+    }
+    assert.deepEqual(errors, []);
+  } else if (process.argv.includes("--presets")) {
     assert.equal(start.party[2].tactic.switch, "preset");
     await page.keyboard.press("t");
     await snapshot();

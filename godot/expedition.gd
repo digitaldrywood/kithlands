@@ -190,6 +190,10 @@ func _ready() -> void:
 	hud.roster.connect(show_bag.bind("roster"))
 	hud.review_recruit.connect(bag.show_recruits)
 	hud.review_contract.connect(bag.show_contract)
+	hud.steps.review_join.connect(func(id: String):
+		bag.show_recruits(id)
+		bag.picker.review_join(id)
+	)
 	hud.steps.inspect_gear.connect(_inspect_reward)
 	add_child(sky)
 	sky.layer = 3

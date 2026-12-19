@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Keeping both heroes after homecoming
+
+At the end of Brin’s story the [camp card](proofs/expedition-recruit-tvVNl5GJ/camp-1.webp) now offers a [lineup review](proofs/expedition-recruit-tvVNl5GJ/review.webp) when Alden already fills the tank slot. The server offers Ember Mage for the open damage slot. Change and join keeps Alden in command and opens [Brin’s party controls](proofs/expedition-recruit-tvVNl5GJ/joined.webp). Inspect gear, roster and Done remain available without changing classes. A [reloaded adventure](proofs/expedition-recruit-tvVNl5GJ/camp-2.webp) keeps both heroes and the new class.
+
+Ran node client/e2e/expedition-party.mjs 21816 --recruit and again with --mouse. The fixture plays Brin’s story using the Go test helpers through homecoming. The browser handles review, confirmation, returning to the field and reloading from the adventure shelf. Ran go test ./cmd/mill_preview -run '^Test(RecruitCampReview|ReserveJoinClass)$' -count=1 in server, Godot headless scripts/field_journal_test.gd and scripts/field_class_picker_test.gd, Prettier and gofmt.
+
 ## December 19 · Inspecting allies under attack
 
 Hold a portrait to see the hero’s current priorities, threat and incoming aid. The card updates independently of combat warnings and stays up for 3.5 seconds after release. Compare [holding Oren](proofs/expedition-party-yKJeENHK/member.webp) with [release](proofs/expedition-party-yKJeENHK/released.webp) as threat changes from 34% to 44%. Rowan remains in control and Vesper, the ground warning, the cast and Daze are visible together. The first placement obscured Vesper. The revised card checks projected actor positions while open.

@@ -185,6 +185,23 @@ func _check_openings() -> void:
 	steps.refresh(hud, Vector2.ZERO)
 	assert(steps.gear.visible and steps.gear_id == "gear-2" and steps.help.text == "Roster")
 	assert(steps.gear.get_rect().end.x <= steps.help.position.x and steps.help.get_rect().end.x <= steps.skip.position.x)
+	var recruit: Dictionary = hud.info.roster[0]
+	recruit.open_class = "hunter"
+	recruit.classes = [{"id":"hunter", "role":"DPS"}]
+	recruit.join_preview = {"leader":"alden"}
+	var reviews := []
+	steps.review_join.connect(func(id): reviews.append(id))
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.join_review.visible and not steps.text.visible and steps.gear.visible)
+	assert("Keep Alden as Tank" in steps.join_review.text and "Review Brin as DPS" in steps.join_review.text)
+	assert(steps.join_review.get_rect().end.y <= steps.gear.position.y)
+	steps.join_review.pressed.emit()
+	assert(reviews == ["brin"])
+	recruit.erase("join_preview")
+	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.join_review.visible and steps.text.visible)
+	steps.join_review.pressed.emit()
+	assert(reviews == ["brin"])
 	hud.info.inventory.clear()
 	hud.info.roster[0].active = true
 	steps.refresh(hud, Vector2.ZERO)

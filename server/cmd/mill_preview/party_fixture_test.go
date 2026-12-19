@@ -28,6 +28,23 @@ func TestPartyFixture(t *testing.T) {
 		}
 	})
 	candidate := filepath.Join(work, "party.json")
+	if os.Getenv("KITHLANDS_RECRUIT_FIXTURE") == "brin" {
+		f := fresh(t)
+		d := f.story("brin")
+		pendingHomecoming(t, f, d)
+		use(t, f, d.stepID(homecoming))
+		v := pulse(f, fieldCommand{Action: "reply:homecoming:brin"})
+		if v.NewRecruit != "brin" || !v.CanSwap || len(v.Party) != 1 || v.Party[0].HeroID != "alden" {
+			t.Fatal("missing reserve introduction", v.Message)
+		}
+		if err := f.save(candidate); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Link(candidate, path); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
 	f := marchingTrio(t)
 	f.awardXP(f.rules.Levels[5])
 	f.rest(&f.Progress)
