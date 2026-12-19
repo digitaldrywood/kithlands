@@ -3,6 +3,8 @@ package main
 import "errors"
 
 type resonanceRules struct {
+	RepeatSeconds            float64
+	RepeatPercent            int
 	WoundSeconds             float64
 	WoundPercent             int
 	Level, Power             int
@@ -15,10 +17,25 @@ func (f *fieldSession) checkResonance() error {
 	if r.WoundSeconds <= 0 || r.WoundSeconds > 8 || r.WoundPercent < 1 || r.WoundPercent >= 100 {
 		return errors.New("invalid guardian wound")
 	}
+	if r.RepeatSeconds <= 0 || r.RepeatSeconds > 8 || r.RepeatPercent <= r.WoundPercent || r.RepeatPercent >= 100 {
+		return errors.New("invalid repeat wound")
+	}
 	if r.Level <= f.rules.SignatureLevel || r.Level > len(f.rules.Levels) || r.Power <= 0 || r.Interval <= 0 || r.Radius <= 0 || r.Windup <= 0 || r.Name == "" || r.Warning == "" || r.Alert == "" {
 		return errors.New("invalid guardian resonance")
 	}
 	return nil
+}
+
+func (f *fieldSession) woundPercent(id string) int {
+	if f.Cooldowns["deep:"+id] > 0 {
+		return f.rules.Resonance.RepeatPercent
+	}
+	return f.rules.Resonance.WoundPercent
+}
+
+func (f *fieldSession) clearWound(id string) {
+	delete(f.Cooldowns, "wound:"+id)
+	delete(f.Cooldowns, "deep:"+id)
 }
 
 func (f *fieldSession) resonant(e *foeState, spec foeSpec) bool {

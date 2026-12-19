@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 18 · Consecutive boss hits
+
+The Belfry Queen and Vesper remember who took their previous main blast. Getting caught twice in a row reduces that hero’s healing by 65% for six seconds. Guard, interrupt or move clear to break the sequence. Aftershocks do not advance it. The existing first-hit penalties still apply. No health, damage, timing or level increases.
+
+In Chrome, [the second warning](proofs/expedition-exposure-TMsnhT/TMsnhT-second.webp) preceded [Alden’s wound](proofs/expedition-exposure-TMsnhT/TMsnhT-result.webp). Starting from the same seal save, [guarding the second cast](proofs/expedition-exposure-TMsnhT/JhiSyk-result.webp) avoided the wound. A [staged wider circle](proofs/expedition-exposure-TMsnhT/mixed.webp) put Alden and Mira in danger and named only Alden for the extra penalty. TestRepeatedBossExposure checks both bosses, individual exposure, healing, three defenses, disengagement and reload.
+
+Compared [the same 24 fights before](proofs/expedition-casters-Ecz709/choices.csv) and [after](proofs/expedition-exposure-TMsnhT/choices.csv). All 12 active and delayed trials matched their previous results. Basic-only Vesper wins went from three to zero. Players who still attack and heal but skip counters can win all six matched fights. Across [81 level-six Belfry trials](proofs/expedition-exposure-TMsnhT/belfry.csv), all 27 trios won at each tested response speed with zero knockdowns. Ignoring counters cost 30 knockdowns and nine defeats. [Full pressure runs](proofs/expedition-exposure-TMsnhT/campaign.txt) finished 205 and 208 encounters. The basic run recovered from two wipes with manual play.
+
+Run KITHLANDS_CAMPAIGN_PRESSURE=1 go test . -run '^Test(FieldCampaignPressure|CampaignBossChoices|FieldBelfryTeams|RepeatedBossExposure)$' -count=1 -v in server/cmd/mill_preview. TestEveryJournalLevel now includes the level-three lantern quest once the full trio unlocks its skills. All 87 entries passed the 15-level audit. Response timings are simulated. Human reaction testing and spell art outside the reviewed encounters remain open.
+
 ## December 18 · Countering two bosses
 
 [Two full campaigns](proofs/expedition-casters-Ecz709/campaign.txt) completed 205 encounters each on seed 2048. The player who spent skills on damage and emergency healing but skipped counters finished with zero knockdowns. Leaving special skills to companions after recruitment led to six knockdowns and two wipes. The player reclaimed the party and took control to beat Vesper and the Archivist on retry.

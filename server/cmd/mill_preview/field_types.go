@@ -84,6 +84,7 @@ type fieldPhase struct {
 	Pursuit                             float64
 }
 type foeSpec struct {
+	RepeatWound                     bool
 	Projectile                      string
 	Reach                           float64
 	Model, Livery                   string
@@ -370,10 +371,11 @@ type fieldFrame struct {
 }
 
 type foeState struct {
-	Marked     uint8 `json:",omitempty"`
-	Aftershock bool  `json:",omitempty"`
-	Threat     [3]float64
-	Bind       float64
+	ExposedLast uint8 `json:",omitempty"`
+	Marked      uint8 `json:",omitempty"`
+	Aftershock  bool  `json:",omitempty"`
+	Threat      [3]float64
+	Bind        float64
 	fieldEnemy
 	Returning, Chasing bool
 	Reverse            bool

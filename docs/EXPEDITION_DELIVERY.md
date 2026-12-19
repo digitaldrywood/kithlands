@@ -24,6 +24,8 @@ After combat, any standing hero can help for free. Select the fallen hero to wal
 
 ## Reading a boss warning
 
+Against the Belfry Queen and Vesper, watch for **Repeat hit**. If the same hero takes two consecutive unguarded main blasts, they receive 65% less healing for six seconds. Move that hero clear, cover them with a shield at impact or interrupt the cast to break the sequence. Aftershocks do not count toward the pair. A defense prevents the next penalty. It does not remove an existing wound.
+
 Select the caster. The line under the cast bar names the heroes still in danger. Use the suggested key or tap the matching ability on the action bar. If you see a portrait number or F1, F2 or F3, take control of that companion and move them out of the circle. The fight continues while you switch.
 
 During Wildfire, [Oren the tank and Vara](proofs/expedition-party-4eLYwp/5.webp) need to separate or interrupt. If both get hit, watch the second circle. Here it targets [Oren the healer](proofs/expedition-party-4eLYwp/6.webp). The tank can stop it with Daze. Both characters can keep the name Oren.

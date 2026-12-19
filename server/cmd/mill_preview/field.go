@@ -817,7 +817,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		if remaining := f.Cooldowns["wound:"+f.Lineup[i]]; remaining > 0 {
 			frame.Party[i].Wound = remaining
-			frame.Party[i].HealLoss = f.rules.Resonance.WoundPercent
+			frame.Party[i].HealLoss = f.woundPercent(f.Lineup[i])
 		}
 	}
 	frame.Focus = f.focusReadout()
@@ -849,6 +849,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 		unguarded := false
+		var repeats []string
 		if liveBlast(&e) && !e.Returning {
 			var names []string
 			for j := range f.Progress.Size {
@@ -865,7 +866,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				if !guarded || f.lethalImpact(j, e.Remaining) {
 					e.ExposedSlots |= 1 << j
 					unguarded = unguarded || !guarded
-					names = append(names, f.impactName(j))
+					name := f.impactName(j)
+					if !guarded && e.ExposedLast&(1<<j) != 0 {
+						repeats = append(repeats, name)
+					}
+					names = append(names, name)
 				}
 			}
 			e.Exposed = strings.Join(names, ", ")
@@ -906,6 +911,17 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					if phase.WoundOnHit && unguarded {
 						r := f.rules.Resonance
 						e.CastWarning = fmt.Sprintf("Unguarded hit · Healing -%d%% for %gs", r.WoundPercent, r.WoundSeconds)
+					}
+					if spec.RepeatWound && len(repeats) > 0 {
+						r := f.rules.Resonance
+						risk := "Repeat hit"
+						if targets := strings.Join(repeats, ", "); targets != e.Exposed {
+							risk += " on " + targets
+						}
+						e.CastWarning = fmt.Sprintf("%s · Healing -%d%% for %gs", risk, r.RepeatPercent, r.RepeatSeconds)
+						if phase.ResonateOnHit {
+							e.CastWarning += fmt.Sprintf(" · -%d mana · Spread to avoid %s", phase.Levy.Mana, r.Name)
+						}
 					}
 					if phase.Rebound != "" {
 						e.CastWarning = phase.Rebound

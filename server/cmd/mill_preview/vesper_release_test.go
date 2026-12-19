@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"testing"
@@ -88,6 +89,75 @@ func TestQueenHealingPenalty(t *testing.T) {
 					if (m.Wound > 0) != want || (m.HealLoss > 0) != want || e.Aftershock {
 						t.Fatal("unexpected bell impact", j, m.Wound, m.HealLoss, e.Aftershock)
 					}
+				}
+			})
+		}
+	}
+}
+
+func TestRepeatedBossExposure(t *testing.T) {
+	for _, kind := range []string{"boss", "warden_hound"} {
+		for _, response := range []string{"stand", "dodge", "guard", "interrupt"} {
+			t.Run(kind+"/"+response, func(t *testing.T) {
+				f := fresh(t)
+				f.unlock("rook")
+				f.unlock("mira")
+				f.Progress.XP = f.rules.Levels[9]
+				f.rest(&f.Progress)
+				i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.Kind == kind })
+				e := &f.Foes[i]
+				f.warp(e.point)
+				f.Target, e.Chasing = e.ID, true
+				f.Members[healer].X += 4
+				cast := f.combatSpec(e.fieldEnemy).Phases[0].Name
+				f.markCast(e, cast, 2, 2.5, e.point)
+				f.advanceFoe(i, 2)
+				if e.ExposedLast != 3 || e.Aftershock {
+					t.Fatal("wrong first strike", e.ExposedLast, e.Aftershock)
+				}
+				f.Members[striker].X += 4
+				f.Members[healer] = e.point
+				f.markCast(e, cast, 2, 2.5, e.point)
+				if warning := f.frame(false).Enemies[i].CastWarning; warning != "Repeat hit on "+f.impactName(tank)+" · Healing -65% for 6s" {
+					t.Fatal("missing repeat warning", warning)
+				}
+				switch response {
+				case "guard", "interrupt":
+					f.resolveCast(response, e)
+				case "dodge":
+					f.Members[tank].X += 4
+				}
+				if liveBlast(e) {
+					f.advanceFoe(i, e.Remaining)
+				}
+				frame := f.frame(false)
+				if frame.Party[healer].HealLoss > 30 || frame.Party[striker].HealLoss > 30 {
+					t.Fatal("penalty crossed heroes")
+				}
+				if response != "stand" {
+					if e.ExposedLast&1 != 0 || frame.Party[tank].HealLoss > 30 {
+						t.Fatal("defense did not break the sequence")
+					}
+					return
+				}
+				if frame.Party[tank].HealLoss != 65 || frame.Party[tank].Wound != 6 {
+					t.Fatal("missing deep wound")
+				}
+				path := filepath.Join(t.TempDir(), "wounded.json")
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				resumed, err := testGame(t).newField(fieldShared, path)
+				if err != nil || resumed.Foes[i].ExposedLast != e.ExposedLast || resumed.frame(false).Party[tank].HealLoss != 65 {
+					t.Fatal("repeat penalty lost on reload", err)
+				}
+				if got := f.aid(&f.Progress, healer, tank, 20).Amount; got != -7 {
+					t.Fatal("wrong healing", got)
+				}
+				f.rest(&f.Progress)
+				e.disengage()
+				if e.ExposedLast != 0 || f.frame(false).Party[tank].Wound > 0 || f.Cooldowns["deep:"+f.Lineup[tank]] > 0 {
+					t.Fatal("penalty carried over")
 				}
 			})
 		}

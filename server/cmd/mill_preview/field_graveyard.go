@@ -435,7 +435,7 @@ func (f *fieldSession) recoverStep(c fieldCommand, dt float64) {
 		for i := range f.Progress.Size {
 			f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
 			f.Mana[i] = 100
-			delete(f.Cooldowns, "wound:"+f.Lineup[i])
+			f.clearWound(f.Lineup[i])
 		}
 		return
 	}

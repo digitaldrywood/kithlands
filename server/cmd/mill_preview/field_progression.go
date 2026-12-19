@@ -147,7 +147,7 @@ func (f *fieldSession) aid(s *state, source, target, amount int) event {
 	// Apply once after bonuses and before the missing-HP cap. Small pulses
 	// must still heal, even when the raw amount is just one point.
 	if amount > 0 && f.Cooldowns["wound:"+f.Lineup[target]] > 0 {
-		amount = max(1, amount-(amount*f.rules.Resonance.WoundPercent+50)/100)
+		amount = max(1, amount-(amount*f.woundPercent(f.Lineup[target])+50)/100)
 	}
 	e := f.game.aid(&copyState, source, target, amount)
 	s.HP = copyState.HP
@@ -157,7 +157,7 @@ func (f *fieldSession) rest(s *state) {
 	copyState := f.stats(*s)
 	f.game.rest(&copyState)
 	for _, id := range f.Lineup[:s.Size] {
-		delete(f.Cooldowns, "wound:"+id)
+		f.clearWound(id)
 	}
 	s.HP, s.Picked = copyState.HP, copyState.Picked
 }

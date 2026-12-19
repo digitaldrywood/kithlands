@@ -484,6 +484,7 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 	spec := f.rules.Foes[e.Kind]
 	e.LootID = ""
 	e.Lockdown = 0
+	e.ExposedLast = 0
 	e.Status = "Defeated"
 	e.Respawn = spec.Respawn
 	e.Chasing = false
@@ -597,6 +598,7 @@ func (e *foeState) disengage() {
 	e.Stun = 0
 	e.Bind, e.Lockdown = 0, 0
 	e.Hits = 0
+	e.ExposedLast = 0
 	e.Phase = 1
 	e.Timer = 0
 }
@@ -849,6 +851,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				X: center.X, Z: center.Z, Radius: radius,
 			})
 		}
+		var previous uint8
+		if spec.RepeatWound && !echo {
+			previous, e.ExposedLast = e.ExposedLast, 0
+		}
 		caught, exposed := 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
@@ -863,9 +869,17 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				} else {
 					exposed++
 				}
-				if wounding && !echo && blocked&(1<<j) == 0 {
-					// A new primary refreshes the wound, never stacks it.
-					f.Cooldowns["wound:"+f.Lineup[j]] = f.rules.Resonance.WoundSeconds
+				if !echo && blocked&(1<<j) == 0 {
+					id := f.Lineup[j]
+					if spec.RepeatWound {
+						e.ExposedLast |= 1 << j
+					}
+					if previous&(1<<j) != 0 {
+						f.Cooldowns["deep:"+id] = f.rules.Resonance.RepeatSeconds
+						f.Cooldowns["wound:"+id] = f.rules.Resonance.RepeatSeconds
+					} else if wounding {
+						f.Cooldowns["wound:"+id] = max(f.Cooldowns["deep:"+id], f.rules.Resonance.WoundSeconds)
+					}
 				}
 				hp := f.Progress.HP[j]
 				depth := radius - f.Members[j].dist(center)
@@ -1018,6 +1032,9 @@ func (f *fieldSession) markCast(e *foeState, name string, duration, radius float
 
 func (f *fieldSession) stopCast(e *foeState) {
 	if e.Remaining > 0 {
+		if !e.Aftershock {
+			e.ExposedLast = 0
+		}
 		f.carvingOpening(e, e.Cast, "interrupt")
 	}
 	e.endWindup()
@@ -1083,7 +1100,10 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	}
 	if f.Progress.HP[victim] == 0 {
 		delete(f.Cooldowns, duetWindow)
-		delete(f.Cooldowns, "wound:"+f.Lineup[victim])
+		f.clearWound(f.Lineup[victim])
+		for i := range f.Foes {
+			f.Foes[i].ExposedLast &^= 1 << victim
+		}
 		delete(f.Cooldowns, f.rhythmKey(victim))
 		f.Support[victim] = supportCast{}
 		if f.manualCaster() == victim {
