@@ -30,6 +30,15 @@ func TestBellReturn(t *testing.T) {
 		if c.v.Council == nil || c.v.Council.Backdrop != "vault" || len(c.v.Council.Replies) != 2 {
 			t.Fatal("ledger unavailable", c.v.Message)
 		}
+		if f.Replay != nil || !strings.Contains(c.v.Council.Question, fmt.Sprintf("Level %d", p.Level)) {
+			t.Fatal("ledger must show the recommended level before acceptance", c.v.Council)
+		}
+		for i, route := range p.Routes {
+			reply := c.v.Council.Replies[i]
+			if !strings.HasPrefix(reply.Label, "Accept "+route.Name) || !strings.Contains(reply.Preview, f.bellReward(route)) {
+				t.Fatal("unclear contract terms", reply)
+			}
+		}
 		c.turn("reply:" + c.v.Council.Replies[turn].ID)
 		r := f.Replay
 		if r == nil || r.Route != turn || c.v.Pinned != bellQuest {

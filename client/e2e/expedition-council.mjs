@@ -14,6 +14,7 @@ const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
+const ledger = process.argv.includes("--ledger");
 const benched = process.argv.includes("--benched");
 const reward = process.argv.includes("--reward");
 const patrol = process.argv.includes("--patrol");
@@ -37,6 +38,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
     KITHLANDS_COUNCIL_HERO: hero,
     KITHLANDS_COUNCIL_BENCHED: benched ? "1" : "0",
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
@@ -123,6 +125,28 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (ledger) {
+    const { reprise } = JSON.parse(
+      readFileSync(join(root, "shared/field_vault.json"), "utf8"),
+    );
+    const offer = await open();
+    assert(offer.question.includes("Level " + reprise.level));
+    assert.equal(offer.replies.length, reprise.routes.length);
+    for (const [i, route] of reprise.routes.entries()) {
+      assert(offer.replies[i].label.startsWith("Accept " + route.name));
+      assert(offer.replies[i].preview.includes("Reward"));
+    }
+    await shot("offer");
+    await press("Escape");
+    assert.notEqual((await frame(() => true)).pinned, "bell_diver");
+    const second = await open();
+    assert.deepEqual(second.replies, offer.replies);
+    await press(portrait ? "2" : "1");
+    await frame((f) => f.pinned === "bell_diver");
+    await shot("accepted");
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (localStop) {
     const id = "detour_" + hero + "_" + localStop;
     const mask = 1 << (localStop - 1);

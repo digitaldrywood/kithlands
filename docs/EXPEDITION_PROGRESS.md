@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · The Bell Diver’s offer
+
+Ys now names the fixed level before a route can start. Each button says Accept, names the first room and lists the materials. Farewell keeps both contracts available. Checked the desktop [offer](proofs/expedition-diver-tydZqO/keyboard-offer.webp) and [Dawn](proofs/expedition-diver-tydZqO/keyboard-accepted.webp), then the portrait [offer](proofs/expedition-diver-tydZqO/portrait-offer.webp) and [Dusk](proofs/expedition-diver-tydZqO/portrait-accepted.webp). Both Chrome runs used expedition-council.mjs with alden --ledger and keyboard input on a disposable post-Queen save. Escape and reopening preserve the choices. TestBellReturn takes both routes through combat and turn-in.
+
 ## December 19 · Footsteps in silt and ash
 
 A step, fin beat or jump kicks up a small cloud at ground height. The effects use one shared batch with at most twelve recent contacts. Reduced motion suppresses them. A private browser warmup prepares the shader before the first jump. The compressed browser pack grew by 6,539 bytes using Brotli.

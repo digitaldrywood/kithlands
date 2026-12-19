@@ -228,11 +228,11 @@ func (f *fieldSession) bellCard() *councilCard {
 	}
 	c := &councilCard{Backdrop: "vault", Approach: true, Name: p.Host, Place: p.Name, HeroID: f.Lineup[f.Leader], Clue: p.Offer}
 	if r == nil {
-		c.Question = "Which contract will you take?"
+		c.Question = fmt.Sprintf("Level %d · Which contract will you take?", p.Level)
 		c.Reward = fmt.Sprintf("%dg · %d XP · Both verses add %dg", p.Gold, f.questXP(p.Level, p.XP), p.Bonus)
 		for i, w := range p.Routes {
 			room := p.Verses[f.nextBell(i).Verse]
-			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:route:%d", f.Replays, i), Label: w.Name + " · " + room.Name + " · " + f.bellReward(w)})
+			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:route:%d", f.Replays, i), Label: "Accept " + w.Name + " · " + room.Name, Preview: "Reward · " + f.bellReward(w)})
 		}
 		return c
 	}

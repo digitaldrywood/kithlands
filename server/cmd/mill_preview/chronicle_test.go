@@ -558,7 +558,10 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if stop := os.Getenv("KITHLANDS_COUNCIL_LOCAL"); stop != "" {
+	if os.Getenv("KITHLANDS_COUNCIL_LEDGER") == "1" {
+		f = diverCrew(t)
+		f.Pinned = "bells"
+	} else if stop := os.Getenv("KITHLANDS_COUNCIL_LOCAL"); stop != "" {
 		n, err := strconv.Atoi(stop)
 		if err != nil || n < 1 || n > 3 {
 			t.Fatal("invalid local stop", stop)
