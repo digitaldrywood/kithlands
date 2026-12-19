@@ -171,6 +171,7 @@ var stick := Vector2.ZERO
 var finger := -1
 var info: Dictionary = {}
 var foe: Dictionary = {}
+var scout: Dictionary = {}
 var reticle := preload("res://field_reticle.gd").new()
 var skills: Array = []
 var danger := 0
@@ -705,7 +706,12 @@ func refresh(data: Dictionary) -> void:
 	attackers = PARTY_FRAME.attackers(data)
 	tracked = preload("res://field_journal.gd").tracked(info)
 	foe = {}
+	scout = {}
+	var preview: String = data.get("scout_id", "")
 	for enemy in data.enemies if data.enemies else []:
+		if preview and enemy.id == preview:
+			scout = enemy
+			break
 		if enemy.id == data.target and enemy.hp > 0:
 			foe = enemy
 			break

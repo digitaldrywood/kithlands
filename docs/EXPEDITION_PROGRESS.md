@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Scouting a patrol
+
+The server identifies the first eligible patrol within 14 metres and checks that the displayed enemy remains eligible when selected. If patrols trade places the selection stays with the one shown. After selection Tab resumes cycling. Tested stable ties, moving patrols, combat and stale range with go test . -run 'Test(Scout|Tab|Target)' -count=1 in server/cmd/mill_preview. The first preview cut off the end of Vesper’s title. Both frames now fit the name to the available width.
+
+Ran node client/e2e/expedition-party-battle.mjs 21779 --court --preview and repeated with --tall. Inspected [desktop preview](proofs/expedition-preview-nR8Z2vV4/desktop-preview.webp), [Tab selection](proofs/expedition-preview-nR8Z2vV4/desktop-selected.webp), [portrait preview](proofs/expedition-preview-nR8Z2vV4/tall-preview.webp) and [touch selection](proofs/expedition-preview-nR8Z2vV4/tall-selected.webp). Vesper approached from 6.3 to 6.1 metres while the party stayed put. Neither input initiated combat. The selected card still covers part of the boss in the close view.
+
 ## December 19 · Tracking a runner in photo mode
 
 Hiding the interface slowed close tracking from 20 to 7 per second. Keep the same follow rate with or without the interface outside combat. Run node client/e2e/expedition-turn.mjs 21777 --gait --hero=oren and repeat with --hero=alden. Both passed in headless Chrome. Inspected [Oren](proofs/expedition-follow-7HiAw90c/oren-cam39.webp) and [Alden](proofs/expedition-follow-7HiAw90c/alden-cam39.webp) running, jumping and stopping. Both stayed near the middle of the viewport. These captures include a wider strip than the earlier gait sheets. The doorway still overlaps Oren's feet at the frame.

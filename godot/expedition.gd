@@ -167,7 +167,7 @@ func _ready() -> void:
 	hud.ordered.connect(order)
 	hud.select_member.connect(_select_member)
 	hud.trade_lead.connect(_trade_lead)
-	hud.cycle_target.connect(func(): link.intent.target = "next")
+	hud.cycle_target.connect(func(): link.intent.target = "scout:" + hud.scout.id if hud.scout else "next")
 	hud.select_caster.connect(func(id): link.intent.target = id)
 	hud.target_attacker.connect(func(id): link.intent.target = "attacker:" + id)
 	hud.formation.connect(formation)
@@ -693,7 +693,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					_select_member(slot)
 			KEY_TAB:
-				link.intent.target = "next"
+				hud.cycle_target.emit()
 			KEY_ESCAPE:
 				if atlas.expanded:
 					atlas.toggle()

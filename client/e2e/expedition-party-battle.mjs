@@ -49,6 +49,8 @@ const ricochet = process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
 const court = process.argv.includes("--court");
+const preview = process.argv.includes("--preview");
+if (preview) assert(court, "Use --preview with --court");
 const briar = process.argv.includes("--briar");
 const wildfire = process.argv.includes("--wildfire");
 if (wildfire) assert(briar, "Use --wildfire with --court --briar");
@@ -319,6 +321,22 @@ try {
     if (f.section_tags) {
       recipes.frames++;
       if (Object.hasOwn(f, "recipes")) recipes.received++;
+    }
+    if (preview) {
+      const next = f.enemies.find((enemy) => enemy.id === f.scout_id);
+      const hero = f.party[f.leader];
+      trace.push({
+        scout: f.scout_id,
+        name: next?.name,
+        level: next?.level,
+        distance: next && Math.hypot(hero.x - next.x, hero.z - next.z),
+        position: [hero.x, hero.z],
+        focus: f.target,
+        scouting: f.focus?.scouting,
+        closing: f.focus?.closing,
+        combat: f.combat,
+      });
+      return;
     }
     const striker = f.party[1];
     const entry = {
@@ -1164,6 +1182,30 @@ try {
       );
     }
     assert.deepEqual(errors, []);
+  } else if (preview) {
+    await waitFor(() => recipes.frames >= 4);
+    const before = trace.at(-1);
+    assert.equal(before.scout, "vault_hound");
+    assert(!before.combat && !before.focus);
+    assert(before.name && before.level > 0 && before.distance > 0);
+    console.log("Preview", before);
+    await page.waitForTimeout(200);
+    await shot("preview");
+    if (tall) await page.touchscreen.tap(550, 150);
+    else await page.keyboard.press("Tab");
+    const selected = await waitFor((f) => !!f.focus);
+    assert.equal(selected.focus, before.scout);
+    const start = cursor - 1;
+    await page.waitForTimeout(900);
+    assert(trace.length > start + 2);
+    for (const frame of trace.slice(start)) {
+      assert.equal(frame.focus, before.scout);
+      assert(!frame.scout && frame.scouting && !frame.closing && !frame.combat);
+      assert.deepEqual(frame.position, before.position);
+    }
+    await shot("selected");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Preview matched selection without pursuit");
   } else if (court) {
     const opening = await enterCourt();
     if (process.argv.includes("--counter")) {

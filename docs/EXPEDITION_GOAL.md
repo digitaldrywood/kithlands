@@ -1170,6 +1170,7 @@ Improve:
 - [ ] HUD · [Mounted trainer labels and photo mode](proofs/expedition-first-Xlwdq7iT/pip.webp). [Ground warnings and shields for stacked heroes](proofs/expedition-shields-q1Wd3Ecb/README.md) verified on desktop and emulated touch. [Compare protection and impact time for each hero](proofs/expedition-clock-3f2dolxA/README.md). [Match target markers to the visible quest panel](proofs/expedition-flight-Rubey3Ao/marker.webp). [Second-circle visibility on touch](proofs/expedition-echo-Ld1l0lAo/README.md) reviewed against the overlapping quest prompt. [Close interaction framing](proofs/expedition-frame-gypWeMLU/README.md) checked from eight headings in landscape and portrait. [Separate action timers and notices](proofs/expedition-hud-CGkprO4Y/README.md) verified during cooldowns and live party play.
 - [x] [Action bars](proofs/expedition-actions/README.md)
 - [x] Party frames
+- [x] [Preview the first Tab or touch target](EXPEDITION_PROGRESS.md#december-19--scouting-a-patrol) with its level and distance before choosing to pursue.
 - [x] [Target frames](proofs/expedition-targets/README.md)
 - [x] Inventory · [Reserve packing at camp](proofs/expedition-reserve-HKIuxk/README.md), [per-hero filters](proofs/expedition-filters-0Gs1y6/README.md), [Stacks, sorting, pack routing and protected overflow](proofs/expedition-packs-osfp7i/README.md) and [sort order across reloads](proofs/expedition-satchel-T8ll4E/README.md) verified.
 - [x] Equipment inspection

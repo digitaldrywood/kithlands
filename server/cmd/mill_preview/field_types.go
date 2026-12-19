@@ -358,6 +358,7 @@ type fieldFrame struct {
 	Leader      int             `json:"leader"`
 	Formation   string          `json:"formation"`
 	Target      string          `json:"target"`
+	ScoutID     string          `json:"scout_id,omitempty"`
 	CanScout    bool            `json:"can_scout,omitempty"`
 	Skills      []fieldSkill    `json:"skills"`
 	Events      []fieldEvent    `json:"events"`

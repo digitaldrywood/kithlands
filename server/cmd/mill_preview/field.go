@@ -831,6 +831,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame.Focus = f.focusReadout()
 	var priority impactNotice
 	var selectedCast bool
+	nearest := scoutRange
 	for i, e := range f.Foes {
 		// Once called, keep sending the zero-HP state for the client to
 		// finish its death animation, including across dropped snapshots.
@@ -959,7 +960,15 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
-		frame.CanScout = !frame.Combat && (frame.CanScout || f.cycleCandidate(&e, false))
+		if !frame.Combat && f.cycleCandidate(&e, false) {
+			if d := e.dist(f.anchor()); d < nearest {
+				frame.ScoutID, nearest = e.ID, d
+			}
+		}
+	}
+	frame.CanScout = !frame.Combat && frame.ScoutID != ""
+	if frame.Combat || frame.Target != "" {
+		frame.ScoutID = ""
 	}
 	// A cast can expire, be interrupted or die with its caster. Don't
 	// keep asking the player to leave a circle that has disappeared.

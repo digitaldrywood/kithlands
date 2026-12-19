@@ -130,6 +130,9 @@ static func layout(hud, x: float, y: float) -> void:
 		var tip := "Incoming reinforcements" if hud.target.disabled else "Cycle nearby enemies  [Tab]"
 		if hud.target.disabled:
 			hud._place(hud.target, x, y, 344, 39, tip)
+		elif hud.scout:
+			tip = "Select %s without attacking" % hud.scout.name
+			hud._place(hud.target, x + 32, y, 280, 48, tip)
 		else:
 			hud._place(hud.target, x + 76, y, 192, 46 if hud.touch else 36, tip)
 
@@ -187,6 +190,12 @@ static func _show_credit(hud) -> bool:
 	)
 
 
+static func _name_size(hud, title: String, width: float, pt: int) -> int:
+	while pt > 12 and hud.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > width:
+		pt -= 1
+	return pt
+
+
 static func draw(hud) -> void:
 	if not hud.target.visible:
 		return
@@ -200,6 +209,21 @@ static func draw(hud) -> void:
 			var tint: Color = Color("ff9561") if left <= 1.0 else hud.GOLD
 			hud._text(Rect2(next.position, Vector2(next.size.x, 30)), "%s   ·   Incoming in %.1f s" % [wave.cast, ceilf(left * 10.0) / 10.0], 16, tint)
 			hud._bar(Rect2(next.position + Vector2(9, 29), Vector2(next.size.x - 18, 5)), left, wave.duration, tint)
+			return
+		if hud.scout:
+			var candidate: Dictionary = hud.scout
+			var leader: Dictionary = hud.info.party[int(hud.info.leader)]
+			var distance := Vector2(candidate.x - leader.x, candidate.z - leader.z).length()
+			var key := Rect2(next.position + Vector2(8, 8), Vector2(50, 32))
+			hud._box(key, hud.BRASS, Color("253449"), 4)
+			hud._text(key, "Tap" if hud.touch else "Tab", 15, hud.GOLD)
+			var name_area := Rect2(next.position + Vector2(67, 1), Vector2(205, 24))
+			var label_size := _name_size(hud, candidate.name, name_area.size.x, 16)
+			hud._text(name_area, candidate.name, label_size, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+			var level := Rect2(next.position + Vector2(67, 23), Vector2(57, 22))
+			var color := preload("res://quarry_portrait.gd").target_color(hud.info, candidate.level)
+			hud._text(level, "Lv %d" % candidate.level, 14, color, HORIZONTAL_ALIGNMENT_LEFT)
+			hud._text(Rect2(next.position + Vector2(122, 23), Vector2(150, 22)), "%.1f m   ·   Select" % distance, 14, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 			return
 		var action := "Tap to select enemy" if hud.touch else "Tab    ·    Select enemy"
 		hud._text(next, action, 16, hud.GOLD)
@@ -219,9 +243,7 @@ static func draw(hud) -> void:
 	hud._text(Rect2(x + 270, y + 39, 74, 28), "Next", 15, hud.LIGHT)
 	preload("res://quarry_portrait.gd").draw(hud, r.position, foe)
 	var title: String = foe.name
-	var pt := 18
-	while pt > 12 and hud.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > 190:
-		pt -= 1
+	var pt := _name_size(hud, title, 190., 18)
 	hud._text(Rect2(x + 65, y + 2, 193, 27), title, pt, Color("ffd2ad"))
 	var bar := Rect2(x + 66, y + 30, 191, 18)
 	hud._bar(bar, foe.hp, foe.max_hp, Color("ac303b"))

@@ -2,6 +2,43 @@ package main
 
 import "testing"
 
+func TestScoutPreview(t *testing.T) {
+	f := fresh(t)
+	f.Foes = f.Foes[:3]
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		e.point = f.anchor()
+		e.X += []float64{10, 7, 7}[i]
+	}
+	a, b := &f.Foes[0], &f.Foes[1]
+	preview := f.frame(false).ScoutID
+	if preview != b.ID {
+		t.Fatalf("nearest stable pick %q, want %q", preview, b.ID)
+	}
+	f.selectTarget("next")
+	if f.Target != preview || f.frame(false).ScoutID != "" {
+		t.Fatal("Tab and preview disagree or preview remained after selection")
+	}
+	f.selectTarget("clear")
+	a.X -= 5
+	f.selectTarget("scout:" + preview)
+	if f.Target != preview || f.Scouting != preview || f.engaging != "" || b.Chasing {
+		t.Fatal("moving patrol stole preview or selection pulled the target")
+	}
+	f.selectTarget("clear")
+	a.Chasing = true
+	f.selectTarget("scout:" + preview)
+	if f.Target != "" || f.frame(false).ScoutID != "" {
+		t.Fatal("idle patrol offered during combat")
+	}
+	a.Chasing = false
+	b.X += scoutRange
+	f.selectTarget("scout:" + preview)
+	if f.Target != "" {
+		t.Fatal("selected stale patrol beyond scout range")
+	}
+}
+
 func TestScoutRange(t *testing.T) {
 	f := fresh(t)
 	f.Foes = f.Foes[:1]

@@ -119,6 +119,17 @@ func (f *fieldSession) cycleCandidate(e *foeState, battle bool) bool {
 }
 
 func (f *fieldSession) selectTarget(id string) {
+	if preview, ok := strings.CutPrefix(id, "scout:"); ok {
+		e := f.foe(preview)
+		if f.Target != "" || e == nil || !f.cycleCandidate(e, f.inBattle()) {
+			return
+		}
+		f.Target, f.Scouting = e.ID, e.ID
+		if f.Progress.Message == scoutRangeNotice {
+			f.Progress.Message = ""
+		}
+		return
+	}
 	switch id {
 	case "":
 		return
