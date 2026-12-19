@@ -64,6 +64,39 @@ func (f *fieldSession) lockDest() string {
 	}
 }
 
+type recruitOption struct {
+	Hero  string `json:"hero"`
+	Role  string `json:"role"`
+	Class string `json:"class,omitempty"`
+}
+
+func (f *fieldSession) recruitOptions(roster []fieldHero) []recruitOption {
+	var options []recruitOption
+	for role, slot := range f.heroes[:3] {
+		if f.roleIndex(role) >= 0 {
+			continue
+		}
+		var pick *fieldHero
+		for i := range roster {
+			h := &roster[i]
+			if h.Active || h.Role != slot.Role {
+				continue
+			}
+			if h.Available {
+				pick = h
+				break
+			}
+			if pick == nil || h.Checkpoint != nil && (pick.Checkpoint == nil || f.Chapters[h.ID] > f.Chapters[pick.ID]) {
+				pick = h
+			}
+		}
+		if pick != nil {
+			options = append(options, recruitOption{Hero: pick.ID, Role: pick.Role, Class: pick.ClassID})
+		}
+	}
+	return options
+}
+
 type recruitPlan struct {
 	hero, class, hint string
 }

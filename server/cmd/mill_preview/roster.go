@@ -649,6 +649,9 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 			}
 		}
 	}
+	if v.RecruitGuide && f.Progress.Size == 1 {
+		v.RecruitOptions = f.recruitOptions(v.Roster)
+	}
 	for i := range v.Party {
 		v.Party[i].Primaries = f.primaries(f.Lineup[i])
 		v.Party[i].restedView = f.restedView(f.Lineup[i])

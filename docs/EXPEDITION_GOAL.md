@@ -1007,6 +1007,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Measure approach and guardian pressure separately and tune the Dusk Sentinel’s attacks](EXPEDITION_PROGRESS.md#december-18--the-sentinels-cadence)
 - [x] [Separate guardian silhouettes from normal patrols and set wolf stance before paw planting](EXPEDITION_PROGRESS.md#december-18--seeing-the-guardian-behind-the-tank)
 - [x] [Change the work and patrols on all 18 return visits](EXPEDITION_PROGRESS.md#december-18--returning-to-changed-homelands)
+- [x] [Offer one companion for each missing role after the founder’s story](EXPEDITION_PROGRESS.md#december-18--choosing-the-first-companion)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

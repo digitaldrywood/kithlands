@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Choosing the first companion
+
+The solo recruitment guide offers two roster previews whenever both missing roles have candidates in their current classes. Unlocked heroes take precedence, followed by saved stories with the most chapters completed. Viewing a hero neither starts a story nor changes a class. The full roster and last-slot guide remain available.
+
+Inspected headless Chromium with isolated saves. Using the mouse, [Alden](proofs/expedition-recruits-6pIOIh/6pIOIh-1.webp) reviewed [Rook](proofs/expedition-recruits-6pIOIh/6pIOIh-2.webp) and [Mira](proofs/expedition-recruits-6pIOIh/6pIOIh-3.webp). With simulated touch, [Kest](proofs/expedition-recruits-6pIOIh/ePMrUZ-1.webp) opened [Mira’s checkpoint](proofs/expedition-recruits-6pIOIh/ePMrUZ-2.webp) and [Alden’s fresh story](proofs/expedition-recruits-6pIOIh/ePMrUZ-3.webp). Escape closed the first preview in both cases. Godot headless script check and Web export passed, as did go test . -run 'Recruit|TestFieldPartySwap|Test.*Reserve|Test.*Vacancy' -count=1 in server/cmd/mill_preview.
+
 ## December 18 · Returning to changed homelands
 
 The nine level-eight and nine level-ten contracts have 90 new objectives, different enemy pairings and timed work. The route, guardian, wave count and prior aid agreements carry forward. Saves already inside a contract finish their original itinerary. Further clears repeat the veteran visit.

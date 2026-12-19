@@ -1,12 +1,14 @@
 extends Panel
 ## The orientation replaces ordinary hints. Movement advances it without
 ## pausing play, and opening the journal dismisses it for the company.
+signal preview_recruit(id: String)
 signal manual
 signal dismiss
 signal inspect_gear(id: String)
 signal review_orders(id: String)
 signal select_member(index: int)
 const Profiles := preload("res://companion_profiles.gd")
+var candidates: Array[Button] = [Button.new(), Button.new()]
 var orders := Button.new()
 var handoff := Button.new()
 var handoff_slot := -1
@@ -36,18 +38,29 @@ func _ready() -> void:
 	plate.set_border_width_all(1)
 	add_theme_stylebox_override("panel", plate)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for node in [title, text, help, skip, gear, orders, handoff]:
+	for node in [title, text, help, skip, gear, orders, handoff] + candidates:
 		add_child(node)
 		node.add_theme_font_size_override("font_size", 16)
 		node.add_theme_color_override(
 			"font_color", Color("f5d69b") if node != text else Color("f1f1e1")
 		)
-	for key in [help, skip, gear, orders, handoff]:
+	for key in [help, skip, gear, orders, handoff] + candidates:
 		key.focus_mode = Control.FOCUS_NONE
 		key.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var bg := plate.duplicate() as StyleBoxFlat
 		bg.bg_color = Color("183d40" if key in [help, handoff] else "111c26")
 		key.add_theme_stylebox_override("normal", bg)
+	for i in candidates.size():
+		var choice := candidates[i]
+		choice.position = Vector2(11 + 132 * i, 33)
+		choice.size = Vector2(126, 46)
+		choice.add_theme_font_size_override("font_size", 15)
+		choice.add_theme_color_override("font_color", Color("ffe1a1"))
+		choice.hide()
+		choice.pressed.connect(func():
+			if choice.is_visible_in_tree():
+				preview_recruit.emit(choice.get_meta("hero"))
+		)
 	title.position = Vector2(13, 9)
 	text.position = Vector2(13, 34)
 	text.size = Vector2(256, 45)
@@ -146,6 +159,32 @@ func _order_caption(info: Dictionary) -> String:
 	return ""
 
 
+func _show_candidates(info: Dictionary) -> bool:
+	var options: Array = info.get("recruit_options", [])
+	if options.size() != candidates.size():
+		return false
+	for i in options.size():
+		var option: Dictionary = options[i]
+		for hero in info.roster:
+			if hero.id != option.hero:
+				continue
+			var choice := candidates[i]
+			var status := "View story"
+			if hero.available:
+				status = "In reserve"
+			elif hero.get("checkpoint"):
+				status = "In progress"
+			choice.text = "%s · %s\n%s ›" % [hero.name, option.role, status]
+			choice.set_meta("hero", hero.id)
+			choice.accessibility_name = "Review %s, %s, %s" % [hero.name, option.role, status]
+			choice.show()
+			break
+	title.text = "Who will join you?"
+	text.hide()
+	help.text = "Roster" if gear.visible else "All heroes"
+	return true
+
+
 func _recruitment(info: Dictionary) -> void:
 	title.text = "Grow your company"
 	text.text = "Finish a new hero’s story to recruit them."
@@ -180,6 +219,8 @@ func refresh(hud, at: Vector2) -> void:
 				joined = hero
 				recruit_id = hero.id
 				break
+	for choice in candidates:
+		choice.hide()
 	handoff.hide()
 	if joined.get("active"):
 		_handoff(hud.info, hud.touch)
@@ -223,6 +264,8 @@ func refresh(hud, at: Vector2) -> void:
 					break
 		return
 	if recruiting:
+		if _show_candidates(hud.info):
+			return
 		_recruitment(hud.info)
 		if gear.visible:
 			help.text = "Recruit"

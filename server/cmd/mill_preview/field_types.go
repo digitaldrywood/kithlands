@@ -319,11 +319,12 @@ type fieldFrame struct {
 	NextLevelXP     int        `json:"next_level_xp"`
 	contractView
 	storyView
-	Roster       []fieldHero `json:"roster"`
-	RecruitGuide bool        `json:"recruit_guide,omitempty"`
-	RecruitPick  string      `json:"recruit_pick,omitempty"`
-	RecruitClass string      `json:"recruit_class,omitempty"`
-	CanSwap      bool        `json:"can_swap"`
+	Roster         []fieldHero     `json:"roster"`
+	RecruitOptions []recruitOption `json:"recruit_options,omitempty"`
+	RecruitGuide   bool            `json:"recruit_guide,omitempty"`
+	RecruitPick    string          `json:"recruit_pick,omitempty"`
+	RecruitClass   string          `json:"recruit_class,omitempty"`
+	CanSwap        bool            `json:"can_swap"`
 	gardenView
 	Gathering string `json:"gathering"`
 	marketView

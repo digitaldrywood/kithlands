@@ -177,7 +177,7 @@ func TestRecruitmentGuide(t *testing.T) {
 		t.Fatal(err)
 	}
 	act := func(action string) fieldFrame { return f.step(fieldCommand{Action: action}, time.Unix(5, 0)) }
-	if act("create:kest:chain").RecruitGuide || act("guide:companions").RecruitSeen {
+	if v := act("create:kest:chain"); v.RecruitGuide || len(v.RecruitOptions) != 0 || act("guide:companions").RecruitSeen {
 		t.Fatal("prompt before origin")
 	}
 	f.endSolo()
@@ -189,16 +189,34 @@ func TestRecruitmentGuide(t *testing.T) {
 	if !act("").RecruitGuide {
 		t.Fatal("missing invitation at camp")
 	}
+	checkOptions := func(tank, healer string) {
+		t.Helper()
+		v := act("")
+		if len(v.RecruitOptions) != 2 {
+			t.Fatal("missing solo options", v.RecruitOptions)
+		}
+		for i, id := range []string{tank, healer} {
+			want := f.hero(id)
+			if v.RecruitOptions[i] != (recruitOption{Hero: id, Role: want.Role, Class: want.ClassID}) {
+				t.Fatal(id, v.RecruitOptions)
+			}
+		}
+	}
+	checkOptions("alden", "mira")
+	f.Chapters["brin"], f.Chapters["sol"] = 1, 2
+	checkOptions("sol", "mira")
+	f.Unlocked["brin"] = true
+	checkOptions("brin", "mira")
 	f.unlock("rook")
 	if !act("").RecruitGuide {
 		t.Fatal("a reserve left the player alone without recruitment guidance")
 	}
 	f.Foes[0].Chasing = true
-	if f.frame(false).RecruitGuide {
+	if v := f.frame(false); v.RecruitGuide || len(v.RecruitOptions) != 0 {
 		t.Fatal("invitation during combat")
 	}
 	f.Foes[0].Chasing = false
-	if v := act("guide:companions"); v.RecruitGuide || v.FirstSteps || !v.RecruitSeen {
+	if v := act("guide:companions"); v.RecruitGuide || len(v.RecruitOptions) != 0 || v.FirstSteps || !v.RecruitSeen {
 		t.Fatal("dismissal failed")
 	}
 	if err = f.save(save); err != nil {
