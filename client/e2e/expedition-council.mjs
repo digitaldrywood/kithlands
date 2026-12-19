@@ -546,6 +546,23 @@ async function run() {
     console.log("PASS", hero, "homecoming");
     return;
   }
+  if (process.argv.includes("--handoff")) {
+    assert.equal(family, "pledge");
+    const origin = JSON.parse(
+      readFileSync(join(root, "shared/field_origins.json"), "utf8"),
+    ).stories.find((entry) => entry.id === hero);
+    const next = JSON.parse(
+      readFileSync(join(root, "shared/field_chronicles.json"), "utf8"),
+    )[hero];
+    const { story } = await frame((f) => f.story?.id === hero);
+    assert(story.description.includes(origin.steps.at(-1)[2]));
+    assert.equal(story.objective, next.steps[0][0]);
+    assert.equal(story.name, next.title);
+    assert(!story.promise);
+    await press("j");
+    await shot("handoff");
+    await press("Escape");
+  }
   const card = await open();
   assert.equal(card.hero_id, hero);
   if (visit) assert.equal(card.reward, "");
@@ -656,14 +673,21 @@ async function run() {
     await page.setViewportSize({ width: 840, height: 1080 });
     await shot("portrait");
     if (keyboard) await press("1");
-    else await page.touchscreen.tap(411, 712);
+    else await page.touchscreen.tap(411, 814);
     await shot("selected");
     assert.equal((await frame((f) => f.council)).council.solved, false);
     const done = frame((f) => f.council?.solved);
     if (keyboard) await press("Enter");
-    else await page.touchscreen.tap(411, 980);
+    else await page.touchscreen.tap(411, 1004);
     const { council: result, story } = await done;
-    assert(card.replies[keyboard ? 0 : 1].preview.startsWith(story.promise));
+    const [promise, followUp] =
+      card.replies[keyboard ? 0 : 1].preview.split("\n");
+    assert(story.promise && followUp);
+    assert.equal(promise, "After the guardian  ·  " + story.promise);
+    assert.equal(
+      result.follow_up,
+      "Next  ·  " + story.objective + "\n" + promise + "\n" + followUp,
+    );
     assert(story.path_reward && story.action && !story.choice_site);
     assert(card.replies[keyboard ? 0 : 1].label.endsWith(result.reward));
     await shot("answered");

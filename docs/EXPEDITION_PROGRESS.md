@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Clues before the council
+
+Each fifth story objective introduces the person or evidence behind the next investigation. [Fenn’s patient](proofs/expedition-handoff-RChpkszB/fenn-handoff.webp) identifies green glass without choosing a cure on the player's behalf. [Kes confirms the tint](proofs/expedition-handoff-RChpkszB/fenn-answered.webp) only after the player chooses it. Pip’s greeting explains the bubble mark. [Rook](proofs/expedition-handoff-RChpkszB/rook-handoff.webp) sees something beating in the ash. [Brin](proofs/expedition-handoff-RChpkszB/brin-handoff.webp) counts three children and four lunch boxes.
+
+Ran make validate-data and go test . -run '^TestChronicleChoices$' -count=1 under server/cmd/mill_preview. The full Go suite passed during this work. Ran node client/e2e/expedition-council.mjs 21779 HERO --handoff for all nine heroes in private saves beginning at the council visit. Inspected each journal and each confirmed choice. The test checks the title, objective, second choice, reward and follow-up after dismissing and reopening. Corrected an outdated assertion about the route title and moved portrait taps inside the controls for longer text. The browser fixture skips the earlier fights and does not test Pip’s quiz.
+
 ## December 19 · Scouting a patrol
 
 The server identifies the first eligible patrol within 14 metres and checks that the displayed enemy remains eligible when selected. If patrols trade places the selection stays with the one shown. After selection Tab resumes cycling. Tested stable ties, moving patrols, combat and stale range with go test . -run 'Test(Scout|Tab|Target)' -count=1 in server/cmd/mill_preview. The first preview cut off the end of Vesper’s title. Both frames now fit the name to the available width.

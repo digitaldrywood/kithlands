@@ -403,6 +403,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Offer the quarry rescue alongside the toll investigation after the wolf hunt](EXPEDITION_PROGRESS.md#december-18--two-receipts-from-tess)
 - [x] [Keep Kit’s work instructions and local hand-in locations in the journal](EXPEDITION_PROGRESS.md#december-19--finding-the-way-back)
 - [x] Check all 18 pledge reports against the displayed answers and actual inventory awards. [Rook’s winter jars](proofs/expedition-jars-DLNAyT/report.webp) now count pairs of hands. TestPledgeReportMarker checks every gathered clue and both gifts for each right answer.
+- [x] [Connect each origin’s fifth objective to its council choice](EXPEDITION_PROGRESS.md#december-19--clues-before-the-council) and check the result across nine journals in Chrome.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable
