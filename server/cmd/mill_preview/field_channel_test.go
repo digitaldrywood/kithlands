@@ -5,6 +5,57 @@ import (
 	"testing"
 )
 
+func TestSparkReachAtImpact(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		ranged, handoff bool
+		gap             float64
+		wantHit         bool
+	}{
+		{"manual withdrawal", false, false, 4.4, false},
+		{"handoff withdrawal", false, true, 4.4, false},
+		{"within reach", false, false, 2.5, true},
+		{"handoff within reach", false, true, 2.5, true},
+		{"ranged", true, true, 4.4, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := marchingTrio(t)
+			if !tc.ranged {
+				f.unlock("vara")
+				f.swap("vara")
+			}
+			f, e := startProfileFight(t, f)
+			f.handoff(striker)
+			f.Members[striker] = e.point.add(point{X: 2})
+			f.markCast(e, "Rockfall", 6, 2, e.point)
+			f.cast("spark")
+			if !f.signatures() || f.CastID != "spark" || f.meleeDPS(striker) == tc.ranged {
+				t.Fatal(f.Lineup, f.level(), f.Progress.Message)
+			}
+			hp := e.HP
+			if tc.handoff {
+				f.handoff(healer)
+			}
+			f.Members[striker] = e.point.add(point{X: tc.gap})
+			if !f.mesh.clear(f.Members[striker], e.point) {
+				t.Fatal("blocked test lane")
+			}
+			if tc.handoff {
+				if f.Support[striker].ID != "spark" {
+					t.Fatal("lost channel")
+				}
+				f.assist(2, nil)
+			} else {
+				f.finishCast()
+			}
+			frozen := tc.wantHit && !tc.ranged
+			if (e.HP < hp) != tc.wantHit || (e.Stun > 0) != frozen || (e.Remaining <= 0) != frozen {
+				t.Fatal(e.HP, e.Stun, e.Remaining)
+			}
+		})
+	}
+}
+
 // The paid action and its owner must stay the same when a channel changes
 // queues or the player takes over a different member.
 func TestSparkChannelOwnership(t *testing.T) {

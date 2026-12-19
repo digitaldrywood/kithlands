@@ -251,7 +251,7 @@ func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
 		s.Description = fmt.Sprintf("Hold nearby foes’ attention and block 75%% of damage for %.0fs. Protect everyone at level 4 with three heroes.", 4+f.talent(i, "guard"))
 	}
 	if s.ID == "spark" && f.meleeDPS(i) {
-		s.Range = 2.55
+		s.Range = f.attackReach(i)
 	}
 	switch s.ID {
 	case "mend", "slash", "spark":

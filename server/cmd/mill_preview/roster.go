@@ -894,6 +894,9 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	if i < 0 || target == nil || f.Progress.HP[i] <= 0 || target.dist(f.Members[i]) >= 11 || !f.mesh.clear(f.Members[i], target.point) {
 		return
 	}
+	if f.meleeDPS(i) && target.dist(f.Members[i]) > f.attackReach(i) {
+		return
+	}
 	trait := f.hero(f.Lineup[i]).Trait
 	signature := f.signatures()
 	if trait == "frost" {
@@ -901,9 +904,6 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 			target.Stun = 1.8 + f.talent(i, "freeze")
 			f.stopCast(target)
 		} else if level >= f.rules.ApprenticeLevel {
-			if target.dist(f.Members[i]) > 2.55 {
-				return
-			}
 			target.Bind = max(target.Bind, f.rules.Apprentice[trait].Seconds)
 		}
 	}
