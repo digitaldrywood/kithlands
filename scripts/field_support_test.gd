@@ -168,27 +168,38 @@ func _check_handoff(a: Node3D, build: String) -> void:
 		check(a.basis.z.normalized().dot(a.position.direction_to(recipient.position)) > .98, build + " turned away before contact")
 	a.spell_release.connect(cast)
 	a.melee_contact.connect(strike)
+	_check_turn(a, build, recipient, releases, contacts, 24, false)
+	for hz in [24, 30, 60, 120]:
+		_check_turn(a, build, recipient, releases, contacts, hz)
+	recipient.free()
+	a.facing_target = false
+	a.spell_release.disconnect(cast)
+	a.melee_contact.disconnect(strike)
+
+
+func _check_turn(a: Node3D, build: String, recipient: Node3D, releases: Array[Vector3], contacts: Array[Vector3], hz: int, reverse := true) -> void:
 	for shot in ["leaf", "", "leaf"]:
 		releases.clear()
 		contacts.clear()
 		check(a.casts("attack", shot) == (shot != ""), build + " attack mode")
 		a.gesture("attack", shot)
-		if shot:
+		if reverse:
+			a.rotation.y = PI - .01
+		elif shot:
 			a.rotation.y = 0.
+		if shot:
 			a.spell_recipient = recipient
 		else:
 			a.melee_recipient = recipient
-		for frame in 30:
-			a._process(1. / 24.)
+		for frame in hz:
+			a._process(1. / hz)
+			if reverse and frame == 0:
+				check(a.basis.z.z < .5, build + " snapped to target in one frame")
 		if shot:
 			check(releases.size() == 1 and contacts.is_empty(), build + " ranged attack")
 		else:
 			check(releases.is_empty() and contacts.size() == 1, build + " melee fallback")
 		check(a.spell_recipient == null and a.melee_recipient == null and a.basis.z.x > .98, build + " did not recover focus")
-	recipient.free()
-	a.facing_target = false
-	a.spell_release.disconnect(cast)
-	a.melee_contact.disconnect(strike)
 
 
 func _grip(item: MeshInstance3D, title: String) -> void:

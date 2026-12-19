@@ -1030,6 +1030,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Make repeated unguarded blasts a healing risk at the Belfry and Amber Court, with a separate warning for each affected hero.](EXPEDITION_PROGRESS.md#december-18--consecutive-boss-hits)
 - [x] [Count Breach and Fracture when the final spell kills the wolf](EXPEDITION_PROGRESS.md#december-18--credit-on-the-killing-blow)
 - [x] [Keep impossible combo prompts off the action bar](EXPEDITION_PROGRESS.md#december-18--only-show-reachable-combos)
+- [x] [Keep inspected enemies peaceful on a switch and finish turning before impact](EXPEDITION_PROGRESS.md#december-18--turning-to-strike-after-a-handoff)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

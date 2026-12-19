@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Turning to strike after a handoff
+
+The tank could inspect a slime at six metres and silently pull it on switching to a ranged hero. `TestFocusDuringBattle/peace` failed one tick after the switch before 8ef5b2fd. The test now checks that a fresh selection still initiates combat. Focus, scouting, handoff and pursuit tests and `make balance-sim` passed. `godot --headless --path godot --script "$PWD/scripts/field_support_test.gd"` caught all four Oathkeeper builds facing away from a rear target at impact. The test now checks spell and melee contact, recovery and the first turn frame at 24, 30, 60 and 120 Hz. `node client/e2e/expedition-party-battle.mjs 21707 --hybrids` passed. The [Chrome handoffs](proofs/expedition-turn-xkZewQ/xkZewQ.jpg) show Kest, Brin and Alden taking control. The leadership notice overlaps a cooldown label. The headless checks establish contact timing independently of these stills.
+
 ## December 18 · Orchard paving and reef sand
 
 I inspected the [four Chrome views](proofs/expedition-drift-dFiO8b/) with and without the HUD against the [earlier paving](proofs/expedition-arches-BEirSJ/). The grates remain visible and the sand changes subtly near the path edges. Draw calls stayed level and [p95 frame times](proofs/expedition-drift-dFiO8b/browser.csv) ranged from 18.1 to 18.5 ms. Reproduce with `FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 21705` against the profiling export. Headless kiln, ash silk, reef fog and exterior checks passed. Matching native views are still due.
