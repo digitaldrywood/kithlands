@@ -747,27 +747,31 @@ func (f *fieldSession) contractCard() *councilCard {
 	if f.fellowGift(c.ID) != "" {
 		thanks += "\n" + story.Fellow.Paths[f.Fellows[c.ID].Path].Dispatch
 	}
-	question := "Choose a relic and return to camp."
+	question := "Choose a relic to set your next hunt."
 	if c.Tier < 3 {
 		question += fmt.Sprintf(" Next contract · Lv %d", contractLevel(c.Tier+1))
 	}
+	notice := ""
 	enemies := f.contractEnemies()
 	ash := f.economy.Hunts.Ash
 	for _, drop := range f.Drops {
 		if !drop.fromContract(enemies) {
 			continue
 		}
-		question = "Your unclaimed loot will be waiting at camp."
+		notice = "Your unclaimed loot will be waiting at camp."
 		if slices.ContainsFunc(drop.Items, func(item fieldItem) bool { return item.ID == ash.ID }) {
-			question = "Open the glowing pouch at camp for " + ash.Name + "."
+			notice = "Open the glowing pouch at camp for " + ash.Name + "."
 			for _, r := range f.economy.Recipes {
 				if r.Quarry != "" && r.Needs[ash.ID] > 0 {
-					question += fmt.Sprintf("\nRare hunts at %s · %s %d\n%s", r.StationName, r.Profession, r.Level, r.Ingredients)
+					notice += fmt.Sprintf("\nRare hunts at %s · %s %d\n%s", r.StationName, r.Profession, r.Level, r.Ingredients)
 					break
 				}
 			}
 			break
 		}
+	}
+	if notice != "" {
+		question += "\n" + notice
 	}
 	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: story.Resident, Clue: thanks, Question: question, Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}, {ID: "contract:alternative", Label: "Claim & return to camp"}}}
 }

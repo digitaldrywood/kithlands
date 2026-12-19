@@ -16,6 +16,7 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const ledger = process.argv.includes("--ledger");
 const benched = process.argv.includes("--benched");
+const relic = process.argv.includes("--relic");
 const reward = process.argv.includes("--reward");
 const patrol = process.argv.includes("--patrol");
 const localStop = process.argv.includes("--local-stop")
@@ -41,6 +42,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
     KITHLANDS_COUNCIL_HERO: hero,
     KITHLANDS_COUNCIL_BENCHED: benched ? "1" : "0",
+    KITHLANDS_COUNCIL_RELIC: relic ? "1" : "0",
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
     KITHLANDS_COUNCIL_LOCAL: localStop ? String(localStop) : "",
     KITHLANDS_COUNCIL_FIRST: firstOffer ? "1" : "0",
@@ -369,6 +371,24 @@ async function run() {
     assert.equal(errand.status, "ready");
     assert.match(errand.bonus, /Brin .*\+1 power.*-\d+ ward/);
     assert.deepEqual(errors, []);
+    return;
+  }
+  if (relic) {
+    const card = await open();
+    assert.match(card.question, /Choose a relic.*Next contract · Lv 8/);
+    assert.match(card.question, /glowing pouch/);
+    assert.equal(card.errand.choices.length, 2);
+    for (const choice of card.errand.choices) assert(choice.next_hunt);
+    await shot("relics");
+    await press("2");
+    await shot("alternative");
+    const home = frame((f) => !f.contract_id && f.contracts?.length);
+    await press("Enter");
+    const camp = await home;
+    assert(camp.contracts.some((c) => c.id === hero && c.clears === 1));
+    await shot("camp");
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, card.errand.choices[1].next_hunt);
     return;
   }
   if (reward) {

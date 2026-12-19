@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · The next hunt and the pouch
+
+Leaving a drop behind used to replace the relic instructions. [Alden’s shield](proofs/expedition-relic-QbZAbr/desktop.webp) and [Rook’s gloves](proofs/expedition-relic-QbZAbr/portrait.webp) now show the next patrol alongside the pouch instructions. Chrome selected the second reward and confirmed the [return to camp](proofs/expedition-relic-QbZAbr/camp.webp). Run node client/e2e/expedition-council.mjs 21747 alden --relic and repeat with rook --relic --portrait. Both used keyboard selection in a headless browser.
+
+The journal also keeps gear from a resident’s question in the last eight rewards. From server run go test ./cmd/mill_preview -run '^Test(ContractPouchDirections|LootChampionReturnsToCamp|LootReturningChampions|Residents|ContractReturnVisits|ContractRelicPaths)$' -count=1. Coverage includes ordinary and mixed drops, both paths, nine councils, wrong answers and a saved revisit without a duplicate prize.
+
 ## December 19 · The first character sheet
 
 [Compare four Alden classes](proofs/expedition-start-MMathu/compare.webp). The [desktop choices](proofs/expedition-start-MMathu/reach.webp) show reach beside role and armor. Selecting a class shows its weapon, health, power and armor. The server comparison caught 12 missing bonuses. All 38 starts now agree with the stats after creation. Run go test ./cmd/mill_preview -run '^Test(FounderLoadouts|FounderHTTP|EveryCareerPassive|ReedWatchApproach|FoundersRespondToProximity)$' from server. Headless Godot passed field_class_picker_test.gd. Chrome touch emulation covered four practice skills and a save and reload with expedition-headwear.mjs 21746 --touch --practice. The first desktop pass through 38 choices exposed clipped weapon names. The revised --draft view keeps the full weapon name under the hero. Physical touch remains open.

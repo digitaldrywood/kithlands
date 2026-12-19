@@ -76,6 +76,27 @@ func TestContractReturnVisits(t *testing.T) {
 	}
 }
 
+func TestContractPouchDirections(t *testing.T) {
+	f := lootContractAtReturn(t, "alden", false)
+	f.warp(f.contractGoal().point)
+	f.contractSite(f.contractGoal())
+	ash := f.Drops[0]
+	plain := lootPile{ContractDrop: true}
+	for _, drops := range [][]lootPile{nil, {plain, plain}, {plain, ash}, {ash, plain}} {
+		f.Drops = drops
+		text := f.contractCard().Question
+		if !strings.Contains(text, "Choose a relic") || !strings.Contains(text, "Next contract · Lv 8") {
+			t.Fatal(text)
+		}
+		if strings.Count(text, "glowing pouch")+strings.Count(text, "unclaimed loot") != min(1, len(drops)) {
+			t.Fatal(text)
+		}
+		if strings.Contains(text, "Alchemy") != slices.ContainsFunc(drops, func(drop lootPile) bool { return drop.ID == ash.ID }) {
+			t.Fatal(text)
+		}
+	}
+}
+
 func TestContractRelicPaths(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		for option, reply := range []string{"claim", "alternative"} {

@@ -910,7 +910,7 @@ func TestLootPreviewSetSwap(t *testing.T) {
 	}
 }
 
-func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
+func lootContractAtReturn(t *testing.T, id string, auto bool) *fieldSession {
 	t.Helper()
 	f := contractParty(t, id)
 	f.AutoLoot = auto
@@ -957,13 +957,19 @@ func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
 		}
 		f = resumed
 	}
+	return f
+}
+
+func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
+	t.Helper()
+	f := lootContractAtReturn(t, id, auto)
 	v := f.frame(false)
 	for range 550 {
 		if f.Contract == nil {
 			break
 		}
 		if v.Council != nil {
-			for _, hint := range []string{"glowing pouch", "Juniper Apothecary", "Alchemy 2", "1 Bell ash", "1 Wild sage"} {
+			for _, hint := range []string{"Choose a relic", "Next contract · Lv 8", "glowing pouch", "Juniper Apothecary", "Alchemy 2", "1 Bell ash", "1 Wild sage"} {
 				if !strings.Contains(v.Council.Question, hint) {
 					t.Fatalf("missing %q in %q", hint, v.Council.Question)
 				}

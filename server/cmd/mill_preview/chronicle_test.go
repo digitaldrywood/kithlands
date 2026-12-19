@@ -558,7 +558,10 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_LEDGER") == "1" {
+	if os.Getenv("KITHLANDS_COUNCIL_RELIC") == "1" {
+		f = lootContractAtReturn(t, id, false)
+		f.warp(f.contractGoal().point)
+	} else if os.Getenv("KITHLANDS_COUNCIL_LEDGER") == "1" {
 		f = diverCrew(t)
 		f.Pinned = "bells"
 	} else if stop := os.Getenv("KITHLANDS_COUNCIL_LOCAL"); stop != "" {
