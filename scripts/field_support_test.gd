@@ -24,7 +24,46 @@ func check(ok: bool, label: String) -> void:
 		failed = true
 
 
+func _check_patient() -> void:
+	var caster := {"role": "Healer", "id": "2", "hp": 10, "incoming_heal": 4, "tactic": {"order_target": "foe"}}
+	var tank := {"id": "0", "hp": 8, "x": 3., "z": 0., "incoming_heal": 10}
+	var ally := {"id": "1", "hp": 6, "x": 1., "z": 4., "incoming_heal": 3}
+	var foe := {"foe": {"x": 0., "z": -2., "hp": 14}}
+	check(ACTOR.party_focus(caster, foe, null, [caster]) == Vector3(0., 0., -2.), "self heal lost enemy")
+	check(ACTOR.party_focus(caster, foe, null, [tank, ally, caster]) == Vector3(2., 0., 2.), "group heal direction")
+	ally.hp = 0
+	var focus: Vector3 = ACTOR.party_focus(caster, foe, null, [ally, caster, tank])
+	check(focus == Vector3.RIGHT * 3., "single living patient")
+	for hz in [24, 60, 120]:
+		var a := ACTOR.new()
+		root.add_child(a)
+		a.set_process(false)
+		a.spawn({"id": "2", "hero_id": "mira", "x": 0., "z": 0.}, false)
+		var patient := Node3D.new()
+		root.add_child(patient)
+		patient.position = focus
+		a.facing_target = true
+		a.aim = focus
+		for frame in hz:
+			a._process(1. / hz)
+		check(a.global_basis.z.dot(Vector3.RIGHT) > .99, "wind-up facing")
+		a.aim = Vector3.FORWARD
+		a.gesture("mend", "", patient)
+		patient.position.z = 1.
+		var releases := 0
+		for frame in hz:
+			a._process(1. / hz)
+			if a.bones.support.released:
+				releases += 1
+				check(a.global_basis.z.dot(patient.position.normalized()) > .99, "lost moving patient")
+		check(releases == 1, "missing or repeated release")
+		check(a.global_basis.z.dot(Vector3.FORWARD) > .99, "did not resume combat")
+		patient.free()
+		a.free()
+
+
 func _run() -> void:
+	_check_patient()
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
 	for hero in roster:

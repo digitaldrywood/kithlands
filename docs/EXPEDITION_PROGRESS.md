@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Facing the patient
+
+Healers turn toward living allies with projected healing, then follow the recipients through the release. Group heals face their center. Self-healing leaves enemy targeting intact. A simultaneous weapon strike retains priority.
+
+Headless field_support_test.gd checked moving patients at 24, 60 and 120 Hz, one release, recovery, group focus, self-healing and 25 support builds. field_reticle_test.gd passed. The [previous](proofs/expedition-patient-AeEob6/3781.webp), [current](proofs/expedition-patient-AeEob6/3782.webp) and [emulated touch](proofs/expedition-patient-AeEob6/3783.webp) Chrome runs of expedition-party-battle.mjs --headless --incoming verified exactly one 37 HP heal across the handoff. The tank and enemy are nearly in line in this encounter, so the angular check uses the separate moving-patient test.
+
 ## December 19 · Breaking contact
 
 When a melee enemy blocks the path back to formation, ranged companions caught within striking distance can step directly away before circling. The escape checks walls, party distance, other attacks, nearby patrols and ground warnings. A blocked step leaves the existing flank search available.

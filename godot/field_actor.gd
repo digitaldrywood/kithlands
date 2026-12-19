@@ -53,6 +53,7 @@ const BOW_TURN_RATE := 16.5
 const THROW_TURN_RATE := 18.
 var _strike_aim := Vector3.INF
 var spell_recipient: Node3D
+var _mend_targets: Array[Node3D] = []
 var melee_recipient: Node3D
 var _recovering_bite := false
 var attack := 0.0
@@ -292,7 +293,16 @@ func _show_phase(stage: int) -> void:
 		piece.visible = piece.get_meta("stage", 1) == stage
 
 
-static func party_focus(member: Dictionary, enemies: Dictionary, fallback: Variant) -> Variant:
+static func party_focus(member: Dictionary, enemies: Dictionary, fallback: Variant, party: Array = []) -> Variant:
+	if member.get("role") == "Healer" and member.get("hp", 0) > 0:
+		var center := Vector3.ZERO
+		var count := 0
+		for ally in party:
+			if ally.id != member.id and ally.hp > 0 and ally.get("incoming_heal", 0) > 0:
+				center += Vector3(ally.x, 0., ally.z)
+				count += 1
+		if count:
+			return center / count
 	var plan: Dictionary = member.get("tactic", {})
 	var id: String = plan.get("cast_target", plan.get("order_target", ""))
 	var recipient: Dictionary = enemies.get(id, {})
@@ -470,12 +480,14 @@ func jump(profile: Dictionary, reduced: bool) -> bool:
 	return true
 
 
-func gesture(event: String, projectile := "") -> void:
+func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
 	if event == "technique":
 		# Secondary combat labels arrive alongside the actual action.
 		return
 	if bones and event in ["mend", "guard"]:
 		bones.support.start(event == "guard")
+		if event == "mend" and bones.support.waiting() and recipient and recipient != self and not _mend_targets.has(recipient):
+			_mend_targets.append(recipient)
 	else:
 		if bones:
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
@@ -604,6 +616,7 @@ func _process(dt: float) -> void:
 		if down or not visible or gathering or _charge or not bones.leap.advance(dt):
 			bones.leap = null
 	if not visible:
+		_mend_targets.clear()
 		_finish_strike()
 		# Retire a pending impact if a scene transition hides its source.
 		if bones and (attack > 0. or mend_release.has_connections()):
@@ -658,6 +671,16 @@ func _process(dt: float) -> void:
 		direction = melee_recipient.global_position - global_position
 	elif attack > 0. and is_instance_valid(spell_recipient):
 		direction = spell_recipient.global_position - global_position
+	if not _mend_targets.is_empty():
+		if down or not bones.support.waiting():
+			_mend_targets.clear()
+		elif attack <= 0. and not working:
+			var toward := Vector3.ZERO
+			for ally in _mend_targets:
+				if is_instance_valid(ally) and ally.visible:
+					toward += ally.global_position - global_position
+			if toward.length_squared() > .0009:
+				direction = toward
 	direction.y = 0.
 	var flying := hostile and FLIGHT_TURN_RATE.has(kind) and attack <= 0.
 	var continue_turn := flying and not facing_target

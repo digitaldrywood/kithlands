@@ -1184,7 +1184,7 @@ func receive(data: Dictionary) -> void:
 				if focus == null and not data.combat and dist < 2.6:
 					focus = hero
 			else:
-				focus = Actor.party_focus(entity, nearby, enemy_focus if data.combat else null)
+				focus = Actor.party_focus(entity, nearby, enemy_focus if data.combat else null, data.party)
 				if selected and rescue_focus != null:
 					focus = rescue_focus
 			actors[entity.id].update(entity, selected, dist, focus, selected and not hostile and link.sent_movement)
@@ -1521,7 +1521,7 @@ func play_event(hit: Dictionary) -> void:
 		feedback.gather(sites.get(hit.target, {}))
 		return
 	if source and source.visible and not hit.get("passive", false):
-		source.gesture(hit.kind, hit.get("projectile", ""))
+		source.gesture(hit.kind, hit.get("projectile", ""), target)
 	if not target or target.position.distance_to(center) > 18:
 		return
 	if hit.get("drained_from"):
