@@ -31,7 +31,7 @@ func visitAssignment(c *campaign, key string) {
 			c.fail("incorrect work site bearing " + key)
 		}
 		if len(order.Options) == 2 {
-			if order.place.storyHost() && (len(c.v.Nearby) < 2 || c.v.Nearby[0].ID != order.place.ID || c.v.Nearby[1].ID != "@roster") {
+			if order.place.storyHost() && (len(c.v.Nearby) < 2 || c.v.Nearby[0].ID != order.place.ID || c.v.Nearby[1].ID != "story:project:"+key) {
 				c.t.Fatalf("expected conversation before project at %s, got %v", key, c.v.Nearby)
 			}
 			return
@@ -71,7 +71,7 @@ func TestVisitingInstructorBesideProject(t *testing.T) {
 			f.warp(f.place(site).point)
 			for _, trained := range []bool{false, true} {
 				v := pulse(f, fieldCommand{})
-				if len(v.Nearby) < 2 || v.Nearby[0].ID != site || v.Nearby[1].ID != "@roster" {
+				if len(v.Nearby) < 2 || v.Nearby[0].ID != site || v.Nearby[1].ID != "story:project:"+d.ID+":hall" {
 					t.Fatalf("expected instructor and project, got %+v", v.Nearby)
 				}
 				card := pulse(f, fieldCommand{Action: "use:" + v.Nearby[0].ID}).Council
@@ -82,6 +82,80 @@ func TestVisitingInstructorBesideProject(t *testing.T) {
 					pulse(f, fieldCommand{Action: "reply:" + card.Replies[d.Council.Correct].ID})
 				}
 				pulse(f, fieldCommand{Action: "reply:" + card.Dismiss})
+			}
+		})
+	}
+}
+
+func TestTownProjectConversations(t *testing.T) {
+	for i, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			act := func(action string) *councilCard {
+				return pulse(f, fieldCommand{Action: action}).Council
+			}
+			act("story:visit:" + d.ID)
+			start := f.anchor()
+			open := func(key string) *councilCard {
+				t.Helper()
+				card := act("story:project:" + key)
+				if card == nil || card.Solved || card.Dismiss != "project:"+key+":close" || len(card.Replies) != 2 {
+					t.Fatalf("invalid project card at %s: %+v", key, card)
+				}
+				for n, reply := range card.Replies {
+					if reply.ID != "project:"+key+":"+strconv.Itoa(n+1) || reply.Label == "" {
+						t.Fatalf("invalid choice at %s: %+v", key, reply)
+					}
+				}
+				return card
+			}
+			for _, task := range d.Project.Tasks {
+				key := d.ID + ":" + task.At
+				reply := "reply:project:" + key + ":"
+				correct := reply + strconv.Itoa(task.Correct)
+				worker := f.Lineup[f.roleIndex(f.roleOrder(task.Role))]
+				before := f.Masteries[worker].XP
+				f.warp(start)
+				if act("story:project:"+key) != nil || act(correct) != nil || f.done("town:"+key) || len(f.path) != 0 {
+					t.Fatalf("remote work at %s", key)
+				}
+				f.warp(f.place(d.projectSite(task.At)).point)
+				card := open(key)
+				if act("reply:"+card.Dismiss) != nil || act(correct) != nil || f.done("town:"+key) {
+					t.Fatalf("accepted reply after leaving %s", key)
+				}
+				open(key)
+				wrong := act(reply + strconv.Itoa(3-task.Correct))
+				if wrong == nil || wrong.Solved || task.Retry == "" || wrong.Response != task.Retry || f.done("town:"+key) || f.Masteries[worker].XP != before {
+					t.Fatalf("invalid retry at %s: %+v", key, wrong)
+				}
+				result := act(correct)
+				if result == nil || !result.Solved || result.Response == "" || result.FollowUp == "" {
+					t.Fatalf("missing project outcome at %s: %+v", key, result)
+				}
+				act(correct)
+				act("reply:" + result.Dismiss)
+				if !f.done("town:"+key) || f.Masteries[worker].XP != before+d.Project.prize.Mastery || act("story:project:"+key) != nil {
+					t.Fatalf("incorrect settlement or reopened task at %s", key)
+				}
+			}
+			f.warp(f.place(d.projectSite("bench")).point)
+			key := d.ID + ":bench"
+			card := open(key)
+			choice := i % 2
+			gold, materials, receipts := f.Gold, f.count(d.Detour.Item), len(f.Recent)
+			result := act("reply:" + card.Replies[choice].ID)
+			if result == nil || !result.Solved || result.Reward == "" || !f.done("town:"+key) {
+				t.Fatalf("missing bench reward: %+v", result)
+			}
+			act("reply:" + card.Replies[1-choice].ID)
+			if choice == 0 {
+				gold += d.Project.prize.Gold
+			} else {
+				materials += d.Project.prize.Quantity
+			}
+			if f.Gold != gold || f.count(d.Detour.Item) != materials || len(f.Recent) != receipts+1 {
+				t.Fatal("bench payout changed after replay")
 			}
 		})
 	}

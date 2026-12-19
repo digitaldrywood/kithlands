@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -17,9 +18,9 @@ type townProject struct {
 }
 type projectPrize struct{ Mastery, Training, Gold, Quantity int }
 type projectTask struct {
-	At, Role, Clue, Result string
-	Options                []string
-	Correct                int
+	At, Role, Clue, Retry, Result string
+	Options                       []string
+	Correct                       int
 }
 type workBearing struct {
 	Name      string `json:"name"`
@@ -70,7 +71,7 @@ func (f *fieldSession) readTownProjects(dir string, defs []storyDef) error {
 		}
 		roles, locations := map[string]bool{}, map[string]bool{}
 		for _, t := range p.Tasks {
-			if f.roleOrder(t.Role) < 0 || roles[t.Role] || t.Clue == "" || t.Result == "" ||
+			if f.roleOrder(t.Role) < 0 || roles[t.Role] || t.Clue == "" || t.Retry == "" || t.Result == "" ||
 				len(t.Options) != 2 || t.Options[0] == "" || t.Options[1] == "" ||
 				t.Options[0] == t.Options[1] || t.Correct < 1 || t.Correct > 2 {
 				return fmt.Errorf("invalid assignment in %s", d.ID)
@@ -196,7 +197,7 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 			v.Route = &workBearing{Name: p.Title, Progress: w.Role, Objective: w.Site, NextSite: w.place.ID}
 		}
 		if len(w.Options) > 0 {
-			option := fieldOption{ID: "@roster", Label: w.Role + " • Town project"}
+			option := fieldOption{ID: "story:project:" + w.ID, Label: w.Role + " • Town project"}
 			tracked := v.Route != nil && v.Route.NextSite == w.place.ID && !f.HideObjective && !strings.HasPrefix(f.journalView().Pinned, "rare_")
 			defaultSite := len(frame.Nearby) > 0 && frame.Nearby[0].ID == w.place.ID
 			if tracked && defaultSite && !w.place.storyHost() && f.investigationAt(w.place.ID) == nil {
@@ -205,6 +206,93 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 				frame.Nearby = append(frame.Nearby, option)
 			}
 		}
+	}
+}
+
+func (f *fieldSession) availableProject(id string) (workOrder, bool) {
+	if f.Visiting == "" || f.pending != "" || f.inBattle() || f.Rescue.Active || f.Progress.HP[f.Leader] <= 0 {
+		return workOrder{}, false
+	}
+	var frame fieldFrame
+	f.projectFrame(f.story(f.Visiting), &frame)
+	if frame.TownWork != nil {
+		for _, w := range frame.TownWork.Tasks {
+			if w.ID == id && w.Ready && !w.Done && len(w.Options) == 2 {
+				return w, true
+			}
+		}
+	}
+	return workOrder{}, false
+}
+
+func (f *fieldSession) openProject(id string) bool {
+	w, ok := f.availableProject(id)
+	if !ok {
+		return false
+	}
+	f.path = nil
+	f.openStoryChoice(w.place.ID)
+	f.meeting.project = id
+	return true
+}
+
+func (f *fieldSession) projectCard() *councilCard {
+	m := f.meeting
+	if f.Visiting == "" || !strings.HasPrefix(m.project, f.Visiting+":") || !f.near(f.place(m.storySite)) || f.inBattle() {
+		return nil
+	}
+	if m.paid != nil {
+		return m.paid
+	}
+	w, ok := f.availableProject(m.project)
+	if !ok {
+		return nil
+	}
+	d := f.story(f.Visiting)
+	prefix := "project:" + w.ID + ":"
+	card := &councilCard{
+		HeroID: d.ID, Name: d.Project.Title, Quest: w.Site, Place: w.Role,
+		Clue: d.Project.Need, Question: w.Clue, Response: m.puzzleHint, Dismiss: prefix + "close",
+	}
+	if w.Status != "" {
+		card.Place += " · " + w.Status
+	}
+	for i, label := range w.Options {
+		card.Replies = append(card.Replies, answer{ID: prefix + strconv.Itoa(i+1), Label: label})
+	}
+	return card
+}
+
+func (f *fieldSession) projectReply(card *councilCard, action string) {
+	for _, option := range card.Replies {
+		if action != "reply:"+option.ID || !f.projectAction(strings.TrimPrefix(option.ID, "project:")) {
+			continue
+		}
+		card.Solved = true
+		card.Replies = []answer{}
+		card.Question = ""
+		card.Response = f.Progress.Message
+		card.Clue = ""
+		var frame fieldFrame
+		f.projectFrame(f.story(f.Visiting), &frame)
+		if len(frame.TownWork.Tasks) == 0 {
+			card.Reward = f.Recent[0].Loot
+			if f.Recent[0].Gold > 0 {
+				card.Reward += fmt.Sprintf(" · %d gold", f.Recent[0].Gold)
+			}
+		} else {
+			for _, next := range frame.TownWork.Tasks {
+				if !next.Done {
+					card.FollowUp = fmt.Sprintf("Next · %s · %s · %.0f m", next.Role, next.Site, next.place.dist(f.anchor()))
+					if !next.Ready {
+						card.FollowUp += "\n" + next.Status
+					}
+					break
+				}
+			}
+		}
+		f.meeting.paid = card
+		return
 	}
 }
 
@@ -218,12 +306,7 @@ func (f *fieldSession) projectAction(action string) bool {
 	if !ok || d.Project == nil || (choice != "1" && choice != "2") {
 		return false
 	}
-	var frame fieldFrame
-	f.projectFrame(d, &frame)
-	for _, w := range frame.TownWork.Tasks {
-		if w.ID != key+":"+at || !w.Ready || w.Done || len(w.Options) != 2 {
-			continue
-		}
+	if w, available := f.availableProject(key + ":" + at); available {
 		n := int(choice[0] - '0')
 		if at == "bench" {
 			f.finishTownProject(d, n)
@@ -233,7 +316,10 @@ func (f *fieldSession) projectAction(action string) bool {
 					continue
 				}
 				if t.Correct != n {
-					f.Progress.Message = "Try again • " + t.Clue
+					f.Progress.Message = "Try again • " + t.Retry
+					if f.meeting.project == w.ID {
+						f.meeting.puzzleHint = t.Retry
+					}
 					return false
 				}
 				id := f.Lineup[f.roleIndex(f.roleOrder(w.Role))]

@@ -26,6 +26,7 @@ assert([0, 1, 2, 3].includes(localStop));
 const firstOffer = process.argv.includes("--first-offer");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
+const bench = process.argv.includes("--bench");
 const hints = process.argv.includes("--hints");
 const visit = process.argv.includes("--visit");
 const approach = process.argv.includes("--approach");
@@ -50,6 +51,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
+    KITHLANDS_COUNCIL_BENCH: bench ? "1" : "0",
     KITHLANDS_COUNCIL_HINTS: hints ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
@@ -129,16 +131,58 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (bench) {
+    const before = await frame((f) => f.nearby?.length);
+    await shot("bench");
+    assert.equal(before.nearby[0].id, "story:project:" + hero + ":bench");
+    const work = await open();
+    assert.equal(work.replies.length, 2);
+    await shot("payment");
+    const paid = frame((f) => f.council?.solved);
+    const choice = process.argv.includes("--materials") ? 2 : 1;
+    await press(String(choice));
+    const result = await paid;
+    assert(result.council.reward.includes(work.replies[choice - 1].label));
+    assert(!result.town_work.tasks?.length);
+    await shot("receipt");
+    await press("Escape");
+    const closed = await frame((f) => !f.council);
+    assert(!closed.nearby.some((o) => o.id === before.nearby[0].id));
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, result.council.reward);
+    return;
+  }
   if (visit || hints) await shot("instructor");
   if (visit && hints) {
     const { nearby, story } = await frame((f) => f.nearby?.length >= 2);
     assert.equal("use:" + nearby[0].id, story.instructor);
-    assert.equal(nearby[1].id, "@roster");
+    assert.equal(nearby[1].id, "story:project:" + hero + ":hall");
+    const project = JSON.parse(
+      readFileSync(join(root, "shared/field_town_projects.json"), "utf8"),
+    ).towns[hero];
+    const task = project.tasks.find((entry) => entry.at === "hall");
+    const offered = frame((f) => f.council?.question === task.clue);
     const [x, y] = portrait ? [680, 880] : [1140, 630];
     if (keyboard) await page.mouse.click(x, y);
     else await page.touchscreen.tap(x, y);
+    const work = (await offered).council;
+    assert.equal(work.name, project.title);
+    assert.deepEqual(
+      work.replies.map((r) => r.label),
+      task.options,
+    );
     await shot("project");
+    const retry = frame((f) => f.council?.response === task.retry);
+    await press(String(3 - task.correct));
+    assert(!(await retry).council.solved);
+    await shot("retry");
+    const done = frame((f) => f.council?.solved);
+    await press(String(task.correct));
+    const result = (await done).council;
+    assert(result.response.includes(task.result) && result.follow_up);
+    await shot("work-result");
     await press("Escape");
+    await frame((f) => !f.council);
   }
   if (hints) {
     const { council } = JSON.parse(

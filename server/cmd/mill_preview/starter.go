@@ -429,6 +429,9 @@ func (f *fieldSession) currentStoryCard() storyCard {
 
 func (f *fieldSession) storyAction(action string) bool {
 	id := strings.TrimPrefix(action, "story:")
+	if task, ok := strings.CutPrefix(id, "project:"); ok {
+		return f.openProject(task)
+	}
 	if task, ok := strings.CutPrefix(id, "work:"); ok {
 		return f.projectAction(task)
 	}

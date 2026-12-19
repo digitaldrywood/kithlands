@@ -476,7 +476,7 @@ func interact_option(option: Dictionary) -> void:
 		craft.emit(option.missing_trade)
 	elif id in ["@mail", "@vault"]:
 		storage_requested.emit(2 if id == "@mail" else 3)
-	elif id.begins_with("examine:"):
+	elif id.begins_with("examine:") or id.begins_with("story:project:"):
 		ordered.emit(id)
 	elif id.begins_with("@contract:"):
 		review_contract.emit(id.trim_prefix("@contract:"))

@@ -82,6 +82,9 @@ func (f *fieldSession) conversation() *councilCard {
 	if f.pending != "" {
 		return nil
 	}
+	if f.meeting.project != "" {
+		return f.projectCard()
+	}
 	if f.meeting.landing {
 		return f.landingCard()
 	}
@@ -196,6 +199,10 @@ func (f *fieldSession) reply(action string) {
 		return
 	}
 	if c.Solved {
+		return
+	}
+	if f.meeting.project != "" {
+		f.projectReply(c, action)
 		return
 	}
 	if c.Brush {

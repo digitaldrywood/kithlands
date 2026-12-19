@@ -57,6 +57,7 @@ func compareTopics(a, b questTopic, level int, pinned string) int {
 }
 
 type questMeeting struct {
+	project           string
 	storySite         string
 	residentReward    string
 	returningKeepsake bool

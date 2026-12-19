@@ -581,6 +581,16 @@ func TestCouncilFixture(t *testing.T) {
 		f = mountedVisitor(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_HOMECOMING") == "1" {
 		pendingHomecoming(t, f, d)
+	} else if os.Getenv("KITHLANDS_COUNCIL_BENCH") == "1" {
+		f = contractParty(t, id)
+		pulse(f, fieldCommand{Action: "story:visit:" + id})
+		for _, task := range d.Project.Tasks {
+			f.warp(f.place(d.projectSite(task.At)).point)
+			if !f.projectAction(id + ":" + task.At + ":" + strconv.Itoa(task.Correct)) {
+				t.Fatal("missing project contribution", task.At)
+			}
+		}
+		f.warpInFormation(f.place(d.projectSite("bench")).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_HINTS") == "1" && os.Getenv("KITHLANDS_COUNCIL_VISIT") != "1" {
 		if !f.storyAction("story:" + id) {
 			t.Fatal("invalid origin", id)
