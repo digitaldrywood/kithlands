@@ -11,6 +11,7 @@ const air = process.env.FIELD_AIR === "1";
 const bridgeAngles = process.env.FIELD_BRIDGE_ANGLES === "1";
 const bridgeJump = bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
+const pivot = process.env.FIELD_PIVOT === "1";
 const flight = process.env.FIELD_FLIGHT === "1";
 const ashTrail = process.env.FIELD_ASH_TRAIL === "1";
 const square = process.env.FIELD_SQUARE === "1";
@@ -254,7 +255,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof)|-atoll|-speaker\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof)|-atoll|-speaker\d+|-pivot\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -263,6 +264,13 @@ async function capture(dir) {
         key,
         page
           .screenshot({ path: join(dir, key + ".png") })
+          .then(async () => {
+            if (key.includes("-pivot")) {
+              await page.evaluate((label) => {
+                window.pivotCaptured = label;
+              }, key);
+            }
+          })
           .catch((err) => errors.push(err.message)),
       );
     });
@@ -283,6 +291,7 @@ async function capture(dir) {
         (bounce ? "&lava_bounce=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
         (coast ? "&coast_motion=1" : "") +
+        (pivot ? "&pivot=1" : "") +
         (flight ? "&flight=1" : "") +
         (ashTrail ? "&ash_trail=1" : "") +
         (square ? "&square=1" : "") +
@@ -363,6 +372,7 @@ async function capture(dir) {
                 (bounce ? 8 : 0) +
                 (sweep ? 16 : 0) +
                 (coast ? 18 : 0) +
+                (pivot ? 14 : 0) +
                 (flight ? 14 : 0) +
                 (ashTrail ? 3 : 0) +
                 (square ? 16 : 0) +

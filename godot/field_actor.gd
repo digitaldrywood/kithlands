@@ -48,7 +48,11 @@ const THROW_PEAK := .48
 var throwing := false
 const ENEMY_ATTACK_RATE := 2.7
 const WOLF_TURN_RATE := 7.2
-const FLIGHT_TURN_RATE := {"bat": 10., "boss": 6.5, "archivist": 5.5}
+const PATROL_TURN_RATE := {
+	"bat": 10., "boss": 6.5, "archivist": 5.5, "wolf": WOLF_TURN_RATE,
+	"reef_mantis": 7.8, "kiln_newt": 6.4, "goblin": 9., "slime": 6.,
+	"lockjaw": 5.8, "tollkeeper": 6.2
+}
 const BOW_TURN_RATE := 16.5
 const THROW_TURN_RATE := 18.
 var _strike_aim := Vector3.INF
@@ -682,8 +686,8 @@ func _process(dt: float) -> void:
 			if toward.length_squared() > .0009:
 				direction = toward
 	direction.y = 0.
-	var flying := hostile and FLIGHT_TURN_RATE.has(kind) and attack <= 0.
-	var continue_turn := flying and not facing_target
+	var patrolling := hostile and attack <= 0. and not down and PATROL_TURN_RATE.has(kind)
+	var continue_turn := patrolling and not facing_target
 	var walking := not hostile and not down and not facing_target and not working
 	var listening: bool = (
 		walking and bones.speaker.is_finite() and not jumping and not steering
@@ -738,8 +742,8 @@ func _process(dt: float) -> void:
 			var until_hit: float = (attack - 1. + bones.release_phase()) / rate
 			var portion := clampf(dt / maxf(.0001, until_hit), 0., 1.)
 			rotation.y = lerp_angle(rotation.y, facing, 1. - pow(1. - portion, 1.35))
-		elif flying:
-			rotation.y = rotate_toward(rotation.y, target, dt * FLIGHT_TURN_RATE[kind])
+		elif patrolling:
+			rotation.y = rotate_toward(rotation.y, target, dt * PATROL_TURN_RATE[kind])
 		elif hostile or working or attack > 0.:
 			rotation.y = target
 		elif listening or (mount and not jumping and speed <= .06):

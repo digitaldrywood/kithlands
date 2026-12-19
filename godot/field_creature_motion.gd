@@ -189,7 +189,7 @@ func advance(
 		var bank_target := clampf(_travel.x * motion + .64 * lean, -1., 1.)
 		_draft = lerpf(_draft, bank_target, 1. - exp(-dt * 7.))
 	if _native:
-		_native.travel(distance)
+		_native.travel(displacement, turn, dt)
 	# Movement, opening, heading and secondary motion advance even while
 	# the camera looks away. Re-entry uses this frame's exact pose.
 	if defer_pose:

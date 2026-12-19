@@ -1,10 +1,20 @@
 # Expedition production ledger
 
+The normal export passed node client/e2e/expedition-party-battle.mjs 21793 --court. Rowan and the shield effects partly obscure [Vesper in melee](proofs/expedition-pivot-6oM4zrSl/fight.webp). The [defeat](proofs/expedition-pivot-6oM4zrSl/result.webp) advanced the quest to Old Tor and left the drop for pickup.
+
 ## December 19 · Reading a counter during a heal
 
 Holding Daze [covered Rowan and Vesper](proofs/expedition-skill-2kSsrrFl/56-tall.webp). The [portrait card](proofs/expedition-skill-2kSsrrFl/58-tall.webp) temporarily uses the quest area when the lower placement hides more of the party. Compare the [desktop approach](proofs/expedition-skill-2kSsrrFl/58-desktop.webp) with [Alden’s interrupt during Mira’s heal](proofs/expedition-skill-2kSsrrFl/58-cast.webp).
 
 Ran godot --headless --path godot --script "$PWD/scripts/field_action_tip_test.gd" --quit-after 500 and node client/e2e/expedition-party-battle.mjs 21787 --court --preview --inspect-skill with --desktop and --tall. Neither inspection issued a target or action. The --incoming --inspect-skill run checked that the heal remained in progress through capture and resolved once after handoff. Client combat_read_time.test.js, Prettier and npm run build passed. Portrait used Chrome touch emulation.
+
+## December 19 · Ground patrol turns
+
+A wolf reversing over 30 cm could finish 134° short at 120 Hz. Seven ground rigs now finish turning after arrival and yield to fresh targets. The [reef mantis](proofs/expedition-pivot-6oM4zrSl/fenn.webp) and [kiln newt](proofs/expedition-pivot-6oM4zrSl/rook.webp) use the arc of each foot around the body to step through the turn. The seven views in each sheet show ticks 0, 6, 12, 18, 24, 36 and 60 at 60 Hz. The browser waits for each capture before changing poses.
+
+Compared [120 before and after turns](proofs/expedition-pivot-6oM4zrSl/angles.csv) at 12, 30, 60 and 120 Hz. The largest remaining error was 0.113°. Headless Godot passed field_creature_contact_test.gd, field_bank_test.gd, field_patrol_test.gd and field_motion_test.gd. The contact test checks a lifted toe and recovery during benchmark predator reversals. The bank test checks straight strides for three sizes. Neither guarantees zero foot drift throughout a pivot.
+
+Run FIELD_PIVOT=1 node client/e2e/expedition-benchmark.mjs 21792 against an isolated FIELD_PROFILE=1 export. The first server started before pack registration and missed assets. The first capture sequence also advanced before Chrome finished saving the frames. The accepted run used a fully built export and waited for Chrome acknowledgement. Native Metal review remains open.
 
 ## December 19 · Ashfall GPU timing
 

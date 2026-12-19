@@ -5,6 +5,9 @@ var joint := {}
 var mantis := false
 var step := 0.
 var span := .77
+var bearing := Vector3.BACK
+var curvature := 0.
+var pivot := 0.
 var limbs: Array[Limb] = []
 var _feet := PackedVector4Array()
 
@@ -40,12 +43,13 @@ class Limb:
 		length = knee.length()
 		reach = length + end.length() - .002
 
-	func place(frame: Transform3D, cycle: float, span: float, motion: float, lunge: float) -> void:
+	func place(frame: Transform3D, cycle: float, span: float, motion: float, lunge: float, bearing: Vector3, curvature: float) -> void:
 		var t := fposmod(cycle + offset, 1.)
 		var air := smoothstep(.56, 1., t)
 		var sweep := (.28 - t + air) * span
 		var lift := sin(PI * clampf((t - .56) / .44, 0., 1.))
-		var point := foot + Vector3(0., lift * .093 * motion, sweep * motion + lunge)
+		var point := foot.rotated(Vector3.UP, sweep * motion * curvature)
+		point += bearing * sweep * motion + Vector3(0., lift * .093 * motion, lunge)
 		var toe := point - frame * upper.position
 		# Limit horizontal reach during a lunge without raising the sole.
 		var span_sq := toe.x * toe.x + toe.z * toe.z
@@ -81,15 +85,20 @@ func bind(body: Node3D) -> void:
 			))
 
 
-func travel(distance: float) -> void:
-	# Displacement has already been converted into unscaled rig units.
+func travel(displacement: Vector3, turn: float, dt: float) -> void:
+	var distance := displacement.length() + absf(turn) * .59
+	var response := 1. - exp(-dt * 18.)
+	pivot = lerpf(pivot, smoothstep(.4, 3., absf(turn) / maxf(dt, .001)), response)
+	if distance > .00001:
+		bearing = bearing.lerp(displacement / distance, response)
+		curvature = lerpf(curvature, turn / distance, response)
 	step = fposmod(step + TAU * distance / span, TAU)
 
 
 func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float) -> void:
 	var body: Node3D = actor.body
 	var rig: Node3D = actor.rig
-	var motion: float = actor.motion
+	var motion := maxf(actor.motion, pivot)
 	var phase: float = actor.phase
 	var size: float = actor._rest_scale.y
 	var stride := motion * sin(step)
@@ -106,7 +115,7 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	var base_pose := body.transform
 	base_pose.origin += translation
 	for limb in limbs:
-		limb.place(base_pose, step / TAU, span, motion, shift * .61)
+		limb.place(base_pose, step / TAU, span, motion, shift * .61, bearing, curvature)
 	joint.Mask.rotation = Vector3(
 		(.27 if mantis else .12) * hit - .11 * opening - .18 * flinch + breath * .018,
 		.05 * sin(phase * 1.84) + stride * .08,

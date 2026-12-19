@@ -119,6 +119,7 @@ func _tour() -> void:
 	_bridge_angles = OS.get_environment("FIELD_BRIDGE_ANGLES") == "1"
 	var bound := _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
+	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
@@ -146,6 +147,7 @@ func _tour() -> void:
 		_bridge_angles = "bridge_angles=1" in flags
 		bound = _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
+		pivot = "pivot=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
 		square = "square=1" in flags
@@ -272,6 +274,8 @@ func _tour() -> void:
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
 					await _geology_study(place, kind, landmark, sweep, bounce)
+			if pivot:
+				await _pivot_study(place, game.actors[snapshot.party[int(snapshot.leader)].id])
 			if flight:
 				await _flight_study(place, landmark)
 			if ash_trail and place == "rook":
@@ -733,6 +737,43 @@ func _conversation_study(place: String) -> void:
 	host.erase("speaking")
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
+	camera.transform = original
+
+
+func _pivot_study(place: String, leader: Node3D) -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var actor := preload("res://field_actor.gd").new()
+	game.add_child(actor)
+	leader.hide()
+	var point := leader.global_position
+	var kind := "reef_mantis" if place == "fenn" else "kiln_newt"
+	actor.spawn({"id": "pivot", "kind": kind, "x": point.x, "z": point.z}, true)
+	actor.set_process(false)
+	actor.position = point
+	actor._stride.reset(point)
+	actor.rotation.y = 0.
+	actor.goal = point + Vector3.BACK.rotated(Vector3.UP, -3.) * .3
+	camera.global_position = point + Vector3(1.65, 1.42, 2.35)
+	camera.look_at(point + Vector3(0., .55, -.15))
+	for tick in 61:
+		if tick > 0:
+			actor._process(1. / 60.)
+		if tick in [0, 6, 12, 18, 24, 36, 60]:
+			await RenderingServer.frame_post_draw
+			var label := "%s-pivot%02d" % [place, tick]
+			_capture_motion(label, {"heading": actor.rotation.y})
+			if OS.has_feature("web"):
+				var browser = JavaScriptBridge.get_interface("window")
+				var deadline := Time.get_ticks_msec() + 8000
+				while browser.pivotCaptured != label:
+					if Time.get_ticks_msec() >= deadline:
+						push_error("Missing capture for " + label)
+						_failed = true
+						break
+					await get_tree().process_frame
+	actor.free()
+	leader.show()
 	camera.transform = original
 
 
