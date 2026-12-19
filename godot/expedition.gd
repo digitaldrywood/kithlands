@@ -1982,11 +1982,13 @@ func _follow_party(dt: float) -> void:
 	var traveling := 0.
 	var attention := 0.
 	var airborne := 0.
+	var stature := 0.
 	var toward_eye := Vector3(-4.4, 0., 11.65).normalized().rotated(Vector3.UP, orbit)
 	var clearance := 0.
 	var subject := Vector3.ZERO
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
+		stature = smoothstep(2.4, 2.79, float(actor.anchor_height))
 		if actor.jumping and not reduced:
 			airborne = actor.bones.leap.camera_lift()
 		# At portrait zoom a normal tracking delay can push a descending
@@ -2046,6 +2048,7 @@ func _follow_party(dt: float) -> void:
 		minimum += .031
 	var framed := maxf(zoom_distance, minimum) if hud.visible else zoom_distance
 	var view := lerpf(framed, maxf(framed, floor_lens), combat_pull)
+	view = maxf(view, .315 + .031 * stature)
 	var ride: Dictionary = state.get("mount", {})
 	var riding: bool = ride.get("riding", false)
 	var tall_mount: bool = riding and ride.model in preload("res://field_mount.gd").TALL
@@ -2160,10 +2163,12 @@ func _follow_party(dt: float) -> void:
 	var shared_center := center + study_bias + toward_eye * (.21 * depth) + Vector3.UP * .93
 	focus = focus.lerp(shared_center, study_pull)
 	focus.y += riding_pull * (.82 if tall_mount else .65)
+	var headroom := stature * (1. - smoothstep(.315, .48, view)) * (1. - riding_pull)
+	focus.y += .11 * headroom
 	var jump_follow := 1. - smoothstep(.33, .58, view)
 	if riding:
 		jump_follow = .55 * (1. - smoothstep(.56, .85, view))
-	focus.y += airborne * .85 * jump_follow
+	focus.y += airborne * (.85 + .15 * headroom) * jump_follow
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)
 	var lift_goal := 0.

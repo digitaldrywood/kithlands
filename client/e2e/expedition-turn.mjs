@@ -441,7 +441,7 @@ for (const [hero, skill] of subjects) {
       await page.mouse.move(558, 277, { steps: 10 });
     };
     if (process.argv.includes("--gait")) {
-      await page.keyboard.press("h");
+      if (!process.argv.includes("--hud")) await page.keyboard.press("h");
       await page.keyboard.press("z");
       await page.waitForTimeout(1000);
       await profileView();
