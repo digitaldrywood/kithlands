@@ -20,11 +20,7 @@ func (f *fieldSession) helpReason(i int) string {
 		return "Choose a fallen ally."
 	case f.inBattle():
 		return "Finish the fight first."
-	case f.anchor().dist(f.Members[i]) > helpReach:
-		return "Stand beside " + f.Company[i].Name + " to help them up."
-	case !f.aidVisible(f.Leader, i):
-		return "Move around the obstacle to help " + f.Company[i].Name + "."
-	case f.direction != (point{}) || len(f.path) > 0 || f.pending != "" || f.engaging != "":
+	case f.direction != (point{}) || f.pending != "" || f.engaging != "":
 		return "Stand still to help " + f.Company[i].Name + "."
 	case f.Casting.Remaining > 0 || f.channeling(f.Leader):
 		return "Finish casting first."
@@ -32,10 +28,37 @@ func (f *fieldSession) helpReason(i int) string {
 	return ""
 }
 
+func (f *fieldSession) canHelpFrom(at point, i int) bool {
+	return at.dist(f.Members[i]) <= helpReach && f.mesh.clear(at, f.Members[i])
+}
+
+func (f *fieldSession) cancelHelp() {
+	if f.helping != "" && f.helpCast.Duration == 0 {
+		f.path = nil
+	}
+	f.helping = ""
+	f.helpCast = fieldCast{}
+}
+
 func (f *fieldSession) startHelp(id string) {
 	i := slices.Index(f.Lineup[:f.Progress.Size], id)
 	if reason := f.helpReason(i); reason != "" {
 		f.Progress.Message = reason
+		return
+	}
+	f.lootWalk = nil
+	f.path = nil
+	if !f.canHelpFrom(f.anchor(), i) {
+		dest := f.Members[i]
+		path := f.travelMesh().route(f.anchor(), dest)
+		if len(path) == 0 || !f.canHelpFrom(path[len(path)-1], i) {
+			f.Progress.Message = "No path to " + f.Company[i].Name + "."
+			return
+		}
+		f.path = path
+		f.helping = id
+		f.helpCast = fieldCast{}
+		f.Progress.Message = "Moving to help " + f.Company[i].Name + "."
 		return
 	}
 	f.helping = id
@@ -46,7 +69,22 @@ func (f *fieldSession) startHelp(id string) {
 func (f *fieldSession) advanceHelp(dt float64) {
 	i := slices.Index(f.Lineup[:f.Progress.Size], f.helping)
 	if f.helpReason(i) != "" {
-		f.helping = ""
+		f.cancelHelp()
+		return
+	}
+	if f.helpCast.Duration == 0 {
+		if len(f.path) > 0 && (f.anchor().dist(f.Members[i]) > interactionReach || !f.aidVisible(f.Leader, i)) {
+			return
+		}
+		if !f.canHelpFrom(f.anchor(), i) {
+			f.cancelHelp()
+			return
+		}
+		f.startHelp(f.helping)
+		return
+	}
+	if !f.canHelpFrom(f.anchor(), i) || len(f.path) > 0 {
+		f.cancelHelp()
 		return
 	}
 	f.helpCast.Remaining -= dt

@@ -151,6 +151,79 @@ func TestPartyHelpUp(t *testing.T) {
 	}
 }
 
+func TestPartyHelpApproach(t *testing.T) {
+	for _, mode := range []string{"walk", "wall", "blocked", "switch", "move", "combat", "redirect", "reload"} {
+		t.Run(mode, func(t *testing.T) {
+			f, help := downedCompanion(t)
+			var obstacles []fieldRect
+			if mode == "wall" || mode == "blocked" {
+				height := 4.
+				if mode == "blocked" {
+					height = 30
+				}
+				obstacles = []fieldRect{{W: 1, D: height}}
+			}
+			f.mesh = makeMesh([]fieldRect{{W: 16, D: 20}}, obstacles)
+			f.Members[f.Leader] = point{X: -3}
+			body := point{X: 3}
+			f.Members[healer] = body
+			v := pulse(f, help)
+			if mode == "blocked" {
+				if len(v.Path) != 0 || f.helping != "" || v.Cast != "" {
+					t.Fatal("crossed blocked passage")
+				}
+				return
+			}
+			if len(v.Path) == 0 || v.Cast != "" || v.Caster != "" {
+				t.Fatal("expected walking without channel", v.Message)
+			}
+			switch mode {
+			case "switch":
+				next := striker
+				pulse(f, fieldCommand{Leader: &next})
+			case "move":
+				pulse(f, fieldCommand{DZ: 1})
+			case "combat":
+				e := &f.Foes[0]
+				e.point, e.Chasing, e.Timer = f.anchor(), true, 5
+				pulse(f, fieldCommand{})
+			case "redirect":
+				dest := point{X: -3, Z: 5}
+				v = pulse(f, fieldCommand{Go: true, point: dest})
+				if len(v.Path) == 0 || v.Path[len(v.Path)-1] != dest || f.helping != "" {
+					t.Fatal("new path lost", v.Path)
+				}
+				return
+			case "reload":
+				f = reloadOrders(t, f)
+			default:
+				for range 80 {
+					v = pulse(f, help)
+					if f.Members[healer] != body || f.Progress.HP[healer] > 0 {
+						t.Fatal("moved or revived before help")
+					}
+					if v.Cast != "" {
+						break
+					}
+				}
+				if v.Cast == "" || !f.canHelpFrom(f.anchor(), healer) || len(v.Path) > 0 || v.Remaining < 3.89 {
+					t.Fatal("expected full channel beside ally", v.Message, v.Remaining)
+				}
+				for range 41 {
+					pulse(f, fieldCommand{})
+				}
+				if f.Progress.HP[healer] <= 0 || f.Leader != tank {
+					t.Fatal("recovery failed or changed leader")
+				}
+				return
+			}
+			if f.helping != "" || len(f.path) != 0 || f.Progress.HP[healer] > 0 {
+				t.Fatal("approach survived interruption", f.helping, f.path)
+			}
+		})
+	}
+}
+
 func TestPartyHelpUpReach(t *testing.T) {
 	for _, obstacle := range []string{"distance", "wall"} {
 		t.Run(obstacle, func(t *testing.T) {

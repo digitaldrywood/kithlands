@@ -581,6 +581,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if id, ok := strings.CutPrefix(c.Action, "quest:"); ok {
 		c.Action = "talk:" + strings.TrimPrefix(id, "accept:")
 	}
+	if f.helping != "" && (c.Go || c.Target != "" || c.Order != nil) {
+		f.cancelHelp()
+	}
 	if f.lootWalk != nil {
 		if c.StopLoot == f.lootWalk.ID {
 			f.path = nil
@@ -612,7 +615,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		c.Action = ""
 	}
 	if f.helping != "" && (f.direction != (point{}) || c.Go || c.Action != "" || f.rider != "") {
-		f.helping = ""
+		f.cancelHelp()
 		f.Progress.Message = "Help interrupted."
 	}
 	if f.gathering != "" && c.Action == "use:"+f.gathering {
@@ -756,7 +759,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
 	frame.marketView = marketView{Inventory: make([]fieldItem, 0, len(f.Equipment)+len(f.economy.Materials)), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)), Professions: make([]profession, 0, len(f.economy.Professions))}
-	if f.helping != "" {
+	if f.helping != "" && f.helpCast.Duration > 0 {
 		frame.fieldCast = f.helpCast
 		frame.Caster = f.Lineup[f.Leader]
 	} else if f.gathering != "" {
@@ -799,7 +802,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if m.HP <= 0 && !f.departed() && !f.inBattle() {
 			frame.Party[i].HelpUp = f.helpReason(i)
 			if frame.Party[i].HelpUp == "" {
-				frame.Party[i].HelpUp = "Help up · Stand still for 4 seconds"
+				if f.canHelpFrom(f.anchor(), i) {
+					frame.Party[i].HelpUp = "Help up · Stand still for 4 seconds"
+				} else {
+					frame.Party[i].HelpUp = "Walk to " + m.Name + " and help for 4 seconds"
+				}
 			}
 		}
 		if m.HP > 0 {

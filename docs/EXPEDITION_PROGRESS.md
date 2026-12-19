@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Walk to a fallen companion
+
+After combat, [F1 from six metres away](proofs/expedition-aid-6n11Rf/6n11Rf-walk.webp) brought Rook to Alden before [four seconds of stationary aid](proofs/expedition-aid-6n11Rf/6n11Rf-aid.webp). Rook [kept control](proofs/expedition-aid-6n11Rf/6n11Rf-alive.webp) until [F1 again](proofs/expedition-aid-6n11Rf/6n11Rf-return.webp). A [portrait tap](proofs/expedition-aid-6n11Rf/njEBwW-walk.webp) gave the [same channel](proofs/expedition-aid-6n11Rf/njEBwW-aid.webp), [revival](proofs/expedition-aid-6n11Rf/njEBwW-alive.webp) and [handoff](proofs/expedition-aid-6n11Rf/njEBwW-return.webp) in headless Chrome with touch emulation. Both runs used a staged knockdown near camp. A first placement near the Mill Bat entered combat and correctly withheld Aid. Ran make balance-sim and go test . -run '^Test(PartyHelp.*|Graveyard.*|ProfileFallen.*|RecallHandoff.*)$' -count=1. The route test covers walls, inaccessible allies, redirection, movement, leader changes, combat, reload and repeated commands.
+
 ## December 18 · The cost of ignoring the bells
 
 Bell of dusk and Final toll now cut healing received by 30% for four seconds for each unguarded hero caught in the ring. Each impact refreshes the penalty. The middle cast still tests the back line. Both crew warning bonuses remain intact. The Queen’s level, health and direct damage are unchanged. Her borrowed Confluence phases exclude the penalty.
