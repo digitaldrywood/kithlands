@@ -402,7 +402,7 @@ func (f *fieldSession) swap(id string) {
 	f.dirty = true
 }
 func (f *fieldSession) resetActions() {
-	f.helping = ""
+	f.cancelHelp()
 	f.rider = ""
 	f.clearRhythms()
 	f.clearIntercede()

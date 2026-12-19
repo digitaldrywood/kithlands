@@ -144,6 +144,7 @@ type fieldRules struct {
 	}
 	Rested          restedRules
 	Profiles        map[string]profilePair
+	Rally           rallyRules
 	Resonance       resonanceRules
 	Rhythms         rhythmBook
 	ApprenticeLevel int `json:"apprentice_level"`
@@ -457,6 +458,7 @@ type fieldSession struct {
 	storyHosts        []fieldSite
 	helping           string
 	helpCast          fieldCast
+	rallying          bool
 	gathering         string
 	gatherCast        fieldCast
 	economy           economyRules

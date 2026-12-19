@@ -2,6 +2,12 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Bringing back a fallen companion
+
+During combat, switch to a level 3 or higher healer. Get within eight meters of the fallen hero with a clear line of sight, then tap their portrait or press their party key (F1–F3). Stand still for four seconds. The healer stops basic attacks and heals while casting. An unguarded heavy hit interrupts Rally. A successful cast spends 60 mana and starts a shared two-minute cooldown. Your ally returns at a quarter of their maximum health. You keep control of the healer.
+
+After combat, any standing hero can help for free. Select the fallen hero to walk over and help. Select them again once they stand to take control.
+
 ## Reading a boss warning
 
 Select the caster. The line under the cast bar names the heroes still in danger. Use the suggested key or tap the matching ability on the action bar. If you see a portrait number or F1, F2 or F3, take control of that companion and move them out of the circle. The fight continues while you switch.

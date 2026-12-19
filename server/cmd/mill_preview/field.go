@@ -151,6 +151,10 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initRounds(dir); err != nil {
 		return nil, err
 	}
+	rally := f.rules.Rally
+	if rally.Level < 1 || rally.Level > len(f.rules.Levels) || rally.Mana <= 0 || rally.Mana > 100 || rally.Seconds <= 0 || rally.Reach <= 0 || rally.Cooldown < rally.Seconds {
+		return nil, errors.New("invalid battle rally")
+	}
 	if err = f.checkResonance(); err != nil {
 		return nil, err
 	}
@@ -799,10 +803,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		priority := f.targetPriority(i)
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 		frame.Party[i].IncomingHeal = incoming[i]
-		if m.HP <= 0 && !f.departed() && !f.inBattle() {
+		if m.HP <= 0 && !f.departed() {
 			frame.Party[i].HelpUp = f.helpReason(i)
 			if frame.Party[i].HelpUp == "" {
-				if f.canHelpFrom(f.anchor(), i) {
+				if f.inBattle() || f.rallying {
+					r := f.rules.Rally
+					frame.Party[i].HelpUp = fmt.Sprintf("Rally · %g mana · %gs cast · %gs cooldown", r.Mana, r.Seconds, r.Cooldown)
+				} else if f.canHelpFrom(f.anchor(), i) {
 					frame.Party[i].HelpUp = "Help up · Stand still for 4 seconds"
 				} else {
 					frame.Party[i].HelpUp = "Walk to " + m.Name + " and help for 4 seconds"

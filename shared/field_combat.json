@@ -1,5 +1,6 @@
 {
   "patrol_relief_seconds":9,
+  "rally":{"level":3,"mana":60,"reach":8,"seconds":4,"cooldown":120},
   "resonance":{
     "woundSeconds":4,"woundPercent":30,
     "level":8,"interval":1.35,"radius":2.8,"windup":1.9,"power":18,

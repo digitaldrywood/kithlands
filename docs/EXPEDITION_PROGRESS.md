@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Battle Rally
+
+The healer gives up four seconds of basic healing to raise a fallen companion at quarter health. A clear eight-meter line, a stationary caster and protection against heavy hits matter. The party spends 60 mana and starts its two-minute cooldown only on success. Free help after combat remains available.
+
+In isolated Chromium saves, Mira used [F1 during the Mill Bat fight](proofs/expedition-rally-BhGnOi/BhGnOi-rally.webp) and [a portrait tap on emulated touch](proofs/expedition-rally-BhGnOi/XvCXjQ-rally.webp). [Alden stood up](proofs/expedition-rally-BhGnOi/XvCXjQ-alive.webp) while Mira stayed under player control. TestBattleRally covers role, level, range, mana, blocked sight, movement, handoff, heavy hits, combat ending, cooldown and reloading before and after completion. The final wheel now has a separate boundary check at 2.50 and 2.51 meters in TestQuestSiteReach. Data validation, balance smoke and the targeted graveyard, handoff, rescue and wheel tests passed.
+
 ## December 18 · Walk to a fallen companion
 
 After combat, [F1 from six metres away](proofs/expedition-aid-6n11Rf/6n11Rf-walk.webp) brought Rook to Alden before [four seconds of stationary aid](proofs/expedition-aid-6n11Rf/6n11Rf-aid.webp). Rook [kept control](proofs/expedition-aid-6n11Rf/6n11Rf-alive.webp) until [F1 again](proofs/expedition-aid-6n11Rf/6n11Rf-return.webp). A [portrait tap](proofs/expedition-aid-6n11Rf/njEBwW-walk.webp) gave the [same channel](proofs/expedition-aid-6n11Rf/njEBwW-aid.webp), [revival](proofs/expedition-aid-6n11Rf/njEBwW-alive.webp) and [handoff](proofs/expedition-aid-6n11Rf/njEBwW-return.webp) in headless Chrome with touch emulation. Both runs used a staged knockdown near camp. A first placement near the Mill Bat entered combat and correctly withheld Aid. Ran make balance-sim and go test . -run '^Test(PartyHelp.*|Graveyard.*|ProfileFallen.*|RecallHandoff.*)$' -count=1. The route test covers walls, inaccessible allies, redirection, movement, leader changes, combat, reload and repeated commands.

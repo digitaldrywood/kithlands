@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"math"
 	"slices"
 	"strconv"
 )
@@ -11,6 +13,33 @@ const graceMessage = "Protected for 5 seconds • Move to safety. Targeting, ski
 const weaknessDuration = 60
 const weaknessMessage = "Graveyard weakness • Deal 20% less damage for 60 seconds."
 
+type rallyRules struct {
+	Level                          int
+	Mana, Reach, Seconds, Cooldown float64
+}
+
+func (f *fieldSession) rallyReason(i int) string {
+	r := f.rules.Rally
+	h := f.roleIndex(healer)
+	switch {
+	case h < 0 || f.Progress.HP[h] <= 0:
+		return "No healer standing · Finish the fight first."
+	case f.heroLevel(f.Lineup[h]) < r.Level:
+		return fmt.Sprintf("Rally unlocks at healer level %d.", r.Level)
+	case f.Cooldowns["rally"] > 0:
+		return fmt.Sprintf("Rally ready in %.0fs.", math.Ceil(f.Cooldowns["rally"]))
+	case h != f.Leader:
+		return fmt.Sprintf("Control %s (F%d) to Rally.", f.Company[h].Name, h+1)
+	case f.Mana[h] < r.Mana:
+		return fmt.Sprintf("Rally needs %g mana.", r.Mana)
+	case f.anchor().dist(f.Members[i]) > r.Reach:
+		return fmt.Sprintf("Move within %g m of %s.", r.Reach, f.Company[i].Name)
+	case !f.aidVisible(h, i):
+		return "Move into sight of " + f.Company[i].Name + "."
+	}
+	return ""
+}
+
 const helpReach = 2.5
 const helpDuration = 4
 
@@ -18,24 +47,31 @@ func (f *fieldSession) helpReason(i int) string {
 	switch {
 	case i < 0 || i >= f.Progress.Size || f.Progress.HP[i] > 0 || f.Progress.HP[f.Leader] <= 0 || f.departed():
 		return "Choose a fallen ally."
-	case f.inBattle():
+	case f.inBattle() && f.helping != "" && !f.rallying:
 		return "Finish the fight first."
 	case f.direction != (point{}) || f.pending != "" || f.engaging != "":
 		return "Stand still to help " + f.Company[i].Name + "."
 	case f.Casting.Remaining > 0 || f.channeling(f.Leader):
 		return "Finish casting first."
+	case f.inBattle() || f.rallying:
+		return f.rallyReason(i)
 	}
 	return ""
 }
 
 func (f *fieldSession) canHelpFrom(at point, i int) bool {
-	return at.dist(f.Members[i]) <= helpReach && f.mesh.clear(at, f.Members[i])
+	reach := float64(helpReach)
+	if f.rallying {
+		reach = f.rules.Rally.Reach
+	}
+	return at.dist(f.Members[i]) <= reach && f.mesh.clear(at, f.Members[i])
 }
 
 func (f *fieldSession) cancelHelp() {
 	if f.helping != "" && f.helpCast.Duration == 0 {
 		f.path = nil
 	}
+	f.rallying = false
 	f.helping = ""
 	f.helpCast = fieldCast{}
 }
@@ -48,6 +84,14 @@ func (f *fieldSession) startHelp(id string) {
 	}
 	f.lootWalk = nil
 	f.path = nil
+	if f.inBattle() {
+		r := f.rules.Rally
+		f.rallying = true
+		f.helping = id
+		f.helpCast = fieldCast{"Rally " + f.Company[i].Name, r.Seconds, r.Seconds}
+		f.Progress.Message = "Stand still · Heavy hits interrupt Rally."
+		return
+	}
 	if !f.canHelpFrom(f.anchor(), i) {
 		dest := f.Members[i]
 		path := f.travelMesh().route(f.anchor(), dest)
@@ -91,7 +135,11 @@ func (f *fieldSession) advanceHelp(dt float64) {
 	if f.helpCast.Remaining > 1e-9 {
 		return
 	}
-	f.helping = ""
+	if f.rallying {
+		f.Mana[f.Leader] -= f.rules.Rally.Mana
+		f.Cooldowns["rally"] = f.rules.Rally.Cooldown
+	}
+	f.cancelHelp()
 	hp := (f.member(f.Progress, i).MaxHP + 3) / 4
 	f.Progress.HP[i] = hp
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: strconv.Itoa(i), Kind: "mend", Amount: -hp})

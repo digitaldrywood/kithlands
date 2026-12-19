@@ -1063,6 +1063,10 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	amount = f.absorbIntercede(victim, amount)
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
+	if f.rallying && victim == f.Leader && heavy && amount > 0 && !f.guarded(victim) {
+		f.cancelHelp()
+		f.Progress.Message = "Heavy hit interrupted Rally."
+	}
 	if f.graveyards && amount > 0 {
 		copy(f.recentHits[:], f.recentHits[1:])
 		hit := recoveryHit{
@@ -1213,7 +1217,7 @@ func (f *fieldSession) fight(dt float64) {
 		f.Mana[i] = min(100, f.Mana[i]+dt*float64(4+regen))
 		speed := f.attackSpeed(i, haste, f.Haste > 0)
 		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
-		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.channeling(i) {
+		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.channeling(i) || (i == f.Leader && f.rallying) {
 			continue
 		}
 		role := f.roleOrder(f.Company[i].Role)

@@ -119,6 +119,107 @@ func downedCompanion(t *testing.T) (*fieldSession, fieldCommand) {
 	return f, fieldCommand{Action: "help-up:" + f.Lineup[healer]}
 }
 
+func TestBattleRally(t *testing.T) {
+	for _, mode := range []string{"success", "battle ends", "heavy", "move", "switch", "blocked", "mana", "level", "range", "role", "reload"} {
+		t.Run(mode, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Progress.XP = 65
+			f.Progress.HP[tank] = 0
+			f.Leader = healer
+			f.Mana[healer] = 100
+			f.mesh = makeMesh([]fieldRect{{W: 32, D: 20}}, nil)
+			f.Members = [3]point{{X: 6}, {Z: 1}, {}}
+			f.Foes = f.Foes[:1]
+			e := &f.Foes[0]
+			e.point, e.Chasing, e.Returning, e.Timer = f.anchor(), true, false, 20
+			e.HP, e.MaxHP = 1000, 1000
+			cmd := fieldCommand{Action: "help-up:" + f.Lineup[tank]}
+			switch mode {
+			case "level":
+				f.Progress.XP = 64
+			case "mana":
+				f.Mana[healer] = 59
+			case "range":
+				f.Members[tank].X = 9
+			case "role":
+				f.Leader = striker
+			}
+			f.startHelp(f.Lineup[tank])
+			switch mode {
+			case "level", "mana", "range", "role":
+				if f.helping != "" || f.rallying || len(f.path) > 0 {
+					t.Fatal("invalid rally started")
+				}
+				return
+			}
+			if !f.rallying || f.helpCast.Duration != 4 {
+				t.Fatal(f.Progress.Message)
+			}
+			switch mode {
+			case "battle ends":
+				e.Chasing = false
+			case "heavy":
+				f.hurt(e, healer, 4, true)
+			case "move":
+				pulse(f, fieldCommand{DX: 1})
+			case "switch":
+				f.transferLeadership(striker)
+			case "blocked":
+				f.mesh = makeMesh([]fieldRect{{W: 32, D: 20}}, []fieldRect{{point: point{X: 3}, W: 1, D: 12}})
+			case "reload":
+				file := filepath.Join(t.TempDir(), "rally.json")
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				g, err := testGame(t).newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if g.rallying || g.helping != "" || g.Progress.HP[tank] > 0 {
+					t.Fatal("cast persisted")
+				}
+				return
+			case "success":
+				pulse(f, cmd)
+				if f.Attack[healer] > 0 || f.Mana[healer] != 100 || f.helpCast.Remaining >= 4 {
+					t.Fatal("healer acted while channeling")
+				}
+			}
+			if f.helping != "" {
+				f.advanceHelp(4)
+			}
+			if f.rallying || f.helping != "" {
+				t.Fatal("still channeling")
+			}
+			if mode == "success" || mode == "battle ends" {
+				if f.Progress.HP[tank] != (f.member(f.Progress, tank).MaxHP+3)/4 || f.Mana[healer] != 40 || f.Cooldowns["rally"] != 120 {
+					t.Fatal(f.Progress.HP, f.Mana, f.Cooldowns)
+				}
+				file := filepath.Join(t.TempDir(), "raised.json")
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				g, err := testGame(t).newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if g.Cooldowns["rally"] != 120 || g.Progress.HP[tank] != f.Progress.HP[tank] || g.Mana[healer] != 40 {
+					t.Fatal("reloading changed the result")
+				}
+				e.Chasing = true
+				f.Progress.HP[tank] = 0
+				f.Mana[healer] = 100
+				f.startHelp(f.Lineup[tank])
+				if f.rallying {
+					t.Fatal("bypassed cooldown")
+				}
+			} else if f.Progress.HP[tank] != 0 || f.Cooldowns["rally"] > 0 || f.Mana[healer] < 60 {
+				t.Fatal("interrupted rally completed")
+			}
+		})
+	}
+}
+
 func TestPartyHelpUp(t *testing.T) {
 	f, help := downedCompanion(t)
 	start := f.anchor()
