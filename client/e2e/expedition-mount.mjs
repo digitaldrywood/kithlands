@@ -130,7 +130,7 @@ const press = (x, y) =>
   touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
 const choose = () => press(737, 635);
 const toggle = () => (touch ? press(220, 641) : page.keyboard.press("F4"));
-try {
+async function exerciseMount() {
   const first = await openAdventure();
   const { hero, cost, name } = first.mount;
   assert(
@@ -184,6 +184,11 @@ try {
     downloads,
     process.argv.includes("--retry") ? [model, model] : [model],
   );
+  if (process.argv.includes("--preview-only")) {
+    assert.deepEqual(errors, []);
+    console.log("PASS", name, "preview", model);
+    return;
+  }
   await choose();
   await shot("review");
   await press(435, 635);
@@ -438,6 +443,10 @@ try {
     distance.toFixed(2),
     actions,
   );
+}
+
+try {
+  await exerciseMount();
 } catch (error) {
   if (page && !page.isClosed()) await shot("failed", 0);
   console.error(errors, actions);

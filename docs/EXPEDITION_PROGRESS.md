@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · The nine stable coats
+
+Reviewed [all nine mounts](proofs/expedition-coats-IHv09O/preview.webp) and [jump poses](proofs/expedition-coats-IHv09O/airborne.webp) in headless Chrome. The [bay comparison](proofs/expedition-coats-IHv09O/bay.webp) and [mounted stride](proofs/expedition-coats-IHv09O/ride.webp) show finer surface variation. Joint seams remain visible at the neck. Godot headless checked nine coat assignments, tack, lights and 54 rein contacts. The compressed pack grew by 1,327 bytes. Native motion review remains open.
+
 ## December 19 · The Bell Diver’s offer
 
 Ys now names the fixed level before a route can start. Each button says Accept, names the first room and lists the materials. Farewell keeps both contracts available. Checked the desktop [offer](proofs/expedition-diver-tydZqO/keyboard-offer.webp) and [Dawn](proofs/expedition-diver-tydZqO/keyboard-accepted.webp), then the portrait [offer](proofs/expedition-diver-tydZqO/portrait-offer.webp) and [Dusk](proofs/expedition-diver-tydZqO/portrait-accepted.webp). Both Chrome runs used expedition-council.mjs with alden --ledger and keyboard input on a disposable post-Queen save. Escape and reopening preserve the choices. TestBellReturn takes both routes through combat and turn-in.

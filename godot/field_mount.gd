@@ -4,6 +4,36 @@ signal hoofbeat(pair: bool)
 
 const Jump := preload("res://field_jump.gd")
 
+const COATS := {
+	"Burnished bay": ["oak", Vector2(1.6, .49), .40, .54, "8a5234", .13],
+	"Cragborn fleece": ["moraine", Vector2(1.48, 1.48), .12, 1.14, "827569", 0.],
+	"Cinder bristles": ["oak", Vector2(1.14, .32), .26, .92, "8f3516", 0.],
+	"Fallow stag": ["oak", Vector2(1.47, .43), .29, .54, "835835", .45],
+	"Winter pelt": ["oak", Vector2(1.26, .51), .24, .66, "638598", -.44],
+	"Ash hide": ["oak", Vector2(1.64, .57), .35, .67, "695091", -.24],
+	"Kingfisher plumage": ["oak", Vector2(.76, .23), .39, .75, "278486", 0.],
+	"Abyssal velvet": ["hide", Vector2(1.12, .82), .62, .59, "196788", 0.],
+	"Moss agate": ["hide", Vector2(.54, .54), .31, 1.26, "467653", 0.],
+}
+static var _coats := {}
+
+
+static func _coat(surface: String) -> ShaderMaterial:
+	if not _coats.has(surface):
+		var recipe: Array = COATS[surface]
+		var finish := ShaderMaterial.new()
+		finish.shader = preload("res://mount_coat.gdshader")
+		finish.set_shader_parameter("grain", load("res://surfaces/%s.png" % recipe[0]))
+		finish.set_shader_parameter("fibres", recipe[0] == "oak")
+		finish.set_shader_parameter("density", recipe[1])
+		finish.set_shader_parameter("gloss", recipe[2])
+		finish.set_shader_parameter("relief", recipe[3])
+		finish.set_shader_parameter("sheen", Color(recipe[4]))
+		finish.set_shader_parameter("dapple", recipe[5])
+		_coats[surface] = finish
+	return _coats[surface]
+
+
 const TALL := ["stag", "moonclaw", "groveback", "drake", "lynx"]
 const GAITS := {
 	"drake": {"spacing": .192, "stride": 1.02, "limb": .98, "rise": .078, "phase": .81, "drop": .046},
@@ -403,6 +433,8 @@ func setup(model: String) -> bool:
 			var material := mesh.surface_get_material(i) as StandardMaterial3D
 			if material and mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR:
 				material.vertex_color_use_as_albedo = true
+				if COATS.has(material.resource_name) and not material.emission_enabled:
+					item.set_surface_override_material(i, _coat(material.resource_name))
 	_barrel = rig.get_node("Barrel")
 	_back = _barrel.position
 	_saddle = _barrel.get_node("Saddle")
