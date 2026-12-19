@@ -136,6 +136,7 @@ func (f *fieldSession) endVisit() {
 	if f.Visiting == "" {
 		return
 	}
+	f.parkVisitingGuide()
 	id := rarePrefix + f.Visiting
 	f.Visiting = ""
 	if f.Hunting[id] == 0 {

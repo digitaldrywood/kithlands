@@ -57,7 +57,7 @@ func (f *fieldSession) travelToObjective(home, target string) bool {
 			return false
 		}
 	case fellowID(home, 0):
-		if !f.guideReady(home) {
+		if f.fellowGift(home) != "" {
 			return false
 		}
 	case detourID(home):
@@ -85,6 +85,7 @@ func (f *fieldSession) travelHome(id string) bool {
 		return false
 	}
 	f.Visiting = id
+	f.parkVisitingGuide()
 	f.resetActions()
 	f.warp(d.Start)
 	h := f.economy.Hunts.Homelands[id]
@@ -96,6 +97,14 @@ func (f *fieldSession) travelHome(id string) bool {
 		f.Progress.Message = f.hero(id).Homeland + " • Rare hunt at " + d.Workshop.Bench + " • Return through the gate."
 	}
 	return true
+}
+
+func (f *fieldSession) parkVisitingGuide() {
+	if run, path := f.activeFellow(); run != nil {
+		run.returnParcel(path)
+		run.Paused = true
+		run.Guide = f.story(f.Visiting).Fellow.home
+	}
 }
 
 func (f *fieldSession) returnFromVisit() bool {
@@ -160,6 +169,7 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 			frame.Story.Label = ""
 		}
 	}
+	f.fellowFrame(d, frame)
 	if row := f.pendingGuide(d.ID); row != nil && row.Ready {
 		frame.Quests = append(frame.Quests, *row)
 		if f.journalView().Pinned == row.ID {

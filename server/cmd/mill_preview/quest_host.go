@@ -160,10 +160,8 @@ func (f *fieldSession) questHosts() map[string]string {
 	}
 	if id := f.errandID(); f.guideReady(id) {
 		hosts[fellowID(id, 0)] = "ready"
-	} else if id := f.soloID(); id != "" {
-		if run := f.Fellows[id]; run == nil {
-			hosts[fellowID(id, 0)] = "offer"
-		}
+	} else if guide := f.trackableGuide(); guide != "" {
+		hosts[guide] = "offer"
 	}
 	if f.Rescue.Active && f.Rescue.Ready {
 		hosts[f.frontierStage().ID] = "ready"

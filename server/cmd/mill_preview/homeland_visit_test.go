@@ -7,6 +7,89 @@ import (
 	"testing"
 )
 
+func TestVisitGuideEscort(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for index, path := range d.Fellow.Paths {
+			t.Run(d.ID+"/"+path.Label, func(t *testing.T) {
+				c := campaign{t: t, f: contractParty(t, d.ID), low: 100, walkQuests: true}
+				party, size := c.f.Lineup, c.f.Progress.Size
+				id := fellowID(d.ID, 0)
+				travel := "story:visit:" + d.ID + ":" + id
+				c.turn(travel)
+				if c.f.Visiting != d.ID || c.v.Fellow == nil || c.f.Fellows[d.ID] != nil {
+					t.Fatal("expected an optional guide quest", c.v.Message)
+				}
+				c.visit(id)
+				if c.v.Council == nil || len(c.v.Council.Replies) != len(d.Fellow.Paths) {
+					t.Fatal("missing guide choices", c.v.Council)
+				}
+				c.turn("reply:" + c.v.Council.Replies[index].ID)
+				resumed := false
+				for range 390 {
+					run := c.f.Fellows[d.ID]
+					if run == nil || run.Path != index || c.v.Fellow == nil || !c.v.Fellow.Active || c.f.Visiting != d.ID || c.f.Home != nil {
+						t.Fatal("lost party escort", c.v.Message, c.v.Fellow)
+					}
+					if run.Pending {
+						break
+					}
+					if c.v.Combat {
+						c.fight()
+						continue
+					}
+					if !resumed && run.Stage > 0 {
+						stage := run.Stage
+						c.turn("story:leave")
+						if c.f.Visiting != "" || !run.Paused {
+							t.Fatal("departure failed to pause the escort", c.v.Message)
+						}
+						c.f = reloadOrders(t, c.f)
+						row := c.f.pendingGuide(d.ID)
+						if row == nil || row.Action != travel {
+							t.Fatal("journal lost party return", row)
+						}
+						c.turn(row.Action)
+						if c.f.Fellows[d.ID].Paused {
+							c.visit(id)
+							if c.v.Council == nil || len(c.v.Council.Replies) != 1 || c.v.Council.Replies[0].ID != "aid:resume:"+d.ID {
+								t.Fatal("missing guide resume", c.v.Council)
+							}
+							c.turn("reply:" + c.v.Council.Replies[0].ID)
+						}
+						if c.f.Fellows[d.ID].Stage != stage || c.f.Fellows[d.ID].Paused {
+							t.Fatal("lost escort checkpoint", c.v.Message)
+						}
+						resumed = true
+						continue
+					}
+					if len(c.f.path) > 0 || c.f.pending != "" || c.v.Remaining > 0 {
+						c.turn("")
+						continue
+					}
+					if !strings.HasPrefix(c.v.Story.Action, "use:aid_"+d.ID+"_") {
+						t.Fatal("lost guide objective", c.v.Story.Action)
+					}
+					c.turn(c.v.Story.Action)
+				}
+				if !resumed || !c.f.guideReady(d.ID) || c.v.Council == nil || c.v.Council.Errand == nil || !strings.Contains(c.v.Council.Clue, path.Outcome) {
+					t.Fatal("missing escort conclusion", c.v.Message, c.v.Fellow)
+				}
+				gold, count := c.f.Gold, c.f.count(path.Gift)
+				for range 2 {
+					c.turn("reply:aid:claim:" + d.ID)
+				}
+				if c.f.Gold != gold+d.Fellow.Gold || c.f.count(path.Gift) != count+d.Fellow.Quantity+path.Extra || c.f.fellowGift(d.ID) != path.Gift {
+					t.Fatal("escort payment was missing or repeated")
+				}
+				c.turn("story:leave")
+				if c.f.Visiting != "" || c.f.Lineup != party || c.f.Progress.Size != size || c.f.Chapters[d.ID] != len(d.Steps) || !c.f.completedOrigin(d.ID) || c.f.storyAction(travel) {
+					t.Fatal("party or completed journey changed", c.f.Lineup, c.f.Chapters)
+				}
+			})
+		}
+	}
+}
+
 func TestVisitGuideClaim(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		for index, path := range d.Fellow.Paths {
@@ -16,13 +99,19 @@ func TestVisitGuideClaim(t *testing.T) {
 				run := &fellowshipRun{Path: index, Stage: len(path.Stops) - 1, Paused: true, Guide: d.Fellow.home}
 				f.Fellows = map[string]*fellowshipRun{d.ID: run}
 				travel := "story:visit:" + d.ID + ":" + id
-				if f.storyAction(travel) {
-					t.Fatal("bypassed unfinished escort")
-				}
 				run.Pending = true
 				lineup, gold, count := f.Lineup, f.Gold, f.count(path.Gift)
 				qty := run.quantity(d.Fellow)
 				v := pulse(f, fieldCommand{Action: travel})
+				rows := 0
+				for _, q := range v.Quests {
+					if q.ID == id {
+						rows++
+					}
+				}
+				if rows != 1 {
+					t.Fatal("expected one local turn-in", rows)
+				}
 				if v.Guidance != id || v.Pinned != id || f.Visiting != d.ID || f.questHosts()[id] != "ready" {
 					t.Fatal("lost guide on trip", v.Guidance, v.Pinned, f.Visiting)
 				}
@@ -138,18 +227,12 @@ func TestGuideReunion(t *testing.T) {
 				t.Helper()
 				f.warp(d.Fellow.home)
 				v := pulse(f, fieldCommand{Action: "use:" + fellowID(d.ID, 0)})
-				if v.Council == nil || len(v.Council.Replies) != 0 || v.Council.Dismiss == "" || v.Fellow != nil {
+				if v.Council == nil || len(v.Council.Replies) != 0 || v.Council.Dismiss == "" || v.Fellow == nil {
 					t.Fatal("missing visit dialogue or offered solo actions", v.Council)
 				}
 				return v.Council
 			}
-			if card := meet(); !strings.Contains(card.Response, "Replay") {
-				t.Fatal(card)
-			}
-			f.Fellows = map[string]*fellowshipRun{d.ID: {Guide: d.Fellow.home, Paused: true}}
-			if card := meet(); !strings.Contains(card.Response, "Resume solo") {
-				t.Fatal(card)
-			}
+			f.Fellows = map[string]*fellowshipRun{}
 			for index, path := range d.Fellow.Paths {
 				f.Fellows[d.ID] = &fellowshipRun{Path: index, Stage: len(path.Stops), Guide: d.Fellow.home}
 				f = reloadOrders(t, f)

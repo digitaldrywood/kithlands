@@ -177,26 +177,14 @@ func (f *fieldSession) visitingGuide(d storyDef) *councilCard {
 	if id == "" || f.Visiting != id || f.meeting.fellow != id || !f.near(f.place(fellowID(id, 0))) || f.inBattle() {
 		return nil
 	}
-	if f.guideReady(id) {
+	gift := f.fellowGift(id)
+	if gift == "" {
 		return f.fellowCard(d)
 	}
 	v := d.Fellow
-	card := &councilCard{HeroID: id, Name: v.Name, Quest: v.Title, Dismiss: "aid:" + id + ":decline", Replies: []answer{}}
-	if gift := f.fellowGift(id); gift != "" {
-		path := v.Paths[f.Fellows[id].Path]
-		card.Clue = path.Label
-		card.Question = path.Reunion
-		card.Response = "Local contract bonus · " + f.material(gift).Name + " ×1"
-		card.Solved = true
-	} else if row := f.pendingGuide(id); row != nil {
-		card.Clue = row.Description
-		card.Question = row.Progress + " · " + row.Objective
-		card.Response = "Return to camp and choose Resume solo in the journal."
-	} else {
-		card.Clue = v.Clue
-		card.Question = v.Question
-		card.Response = "Replay " + f.hero(id).Name + "’s story from camp to help " + v.Name + "."
-	}
+	path := v.Paths[f.Fellows[id].Path]
+	card := &councilCard{HeroID: id, Name: v.Name, Quest: v.Title, Dismiss: "aid:" + id + ":decline", Replies: []answer{},
+		Clue: path.Label, Question: path.Reunion, Response: "Local contract bonus · " + f.material(gift).Name + " ×1", Solved: true}
 	return card
 }
 
@@ -260,7 +248,7 @@ func (f *fieldSession) guideReady(id string) bool {
 
 func (f *fieldSession) fellowReply(action string) {
 	id := f.errandID()
-	if f.Visiting != "" && (!f.guideReady(id) || action != "reply:aid:claim:"+id) {
+	if f.Visiting != "" && f.inBattle() {
 		return
 	}
 	d := f.story(id)
@@ -326,7 +314,7 @@ func (f *fieldSession) fellowGift(id string) string {
 }
 
 func (f *fieldSession) activeFellow() (*fellowshipRun, fellowPath) {
-	id := f.soloID()
+	id := f.errandID()
 	if r := f.Fellows[id]; r != nil && !r.Paused {
 		path := f.story(id).Fellow.Paths[r.Path]
 		if r.Stage < len(path.Stops) {
@@ -349,7 +337,7 @@ func (f *fieldSession) focusGuide(id string) {
 }
 
 func (f *fieldSession) switchFellow(action string) bool {
-	id := f.soloID()
+	id := f.errandID()
 	r := f.Fellows[id]
 	if r == nil || f.fellowGift(id) != "" {
 		return false
@@ -362,6 +350,7 @@ func (f *fieldSession) switchFellow(action string) bool {
 		return false
 	}
 	r.Paused = !r.Paused
+	delete(f.Marks, "track:"+fellowID(id, 0))
 	if f.meeting.fellow == id {
 		f.meeting = questMeeting{}
 	}
@@ -436,9 +425,9 @@ func (f *fieldSession) trackSupply(id string) {
 		return
 	}
 	for i, source := range path.Stops[r.Stage].Sources {
-		if id == fellowID(f.soloID(), source.At) {
+		if id == fellowID(f.errandID(), source.At) {
 			r.SecondFirst = i == 1
-			f.focusGuide(f.soloID())
+			f.focusGuide(f.errandID())
 			f.HideObjective = false
 			f.Progress.Message = "Tracking " + source.Name
 			f.dirty = true
@@ -448,10 +437,10 @@ func (f *fieldSession) trackSupply(id string) {
 }
 
 func (f *fieldSession) fellowOption(site fieldSite) (option, bool) {
-	if f.Visiting != "" {
-		return option{ID: site.ID, Label: "Talk to " + site.Name}, site.ID == fellowID(f.Visiting, 0) && !f.inBattle()
+	if f.Visiting != "" && f.inBattle() {
+		return option{}, false
 	}
-	id := f.soloID()
+	id := f.errandID()
 	if id == "" || !strings.HasPrefix(site.ID, "aid_"+id+"_") {
 		return option{}, false
 	}
@@ -484,7 +473,7 @@ func (f *fieldSession) startLeg(r *fellowshipRun, s fellowStop) {
 		return
 	}
 	p := f.anchor()
-	for _, q := range f.mesh.route(p, f.place(fellowID(f.soloID(), s.At)).point) {
+	for _, q := range f.mesh.route(p, f.place(fellowID(f.errandID(), s.At)).point) {
 		r.Seconds += p.dist(q) / 4.6
 		p = q
 	}
@@ -563,7 +552,7 @@ func (f *fieldSession) guideAtBench(r *fellowshipRun, path fellowPath, step floa
 	if kind == "" {
 		return false
 	}
-	at := f.place(fellowID(f.soloID(), pickup)).point
+	at := f.place(fellowID(f.errandID(), pickup)).point
 	if at.dist(f.anchor()) > 2.4 {
 		return false
 	}
@@ -607,7 +596,7 @@ func (f *fieldSession) walkGuide(r *fellowshipRun, goal point, gap, step float64
 // The six-second cycle is local to this task. Time stops while in combat,
 // between expeditions or on pause. No real-time or catch-up penalty on load.
 func (f *fieldSession) escort(dt float64) {
-	id := f.soloID()
+	id := f.errandID()
 	r := f.Fellows[id]
 	if r == nil || r.Paused {
 		return
@@ -639,7 +628,7 @@ func (f *fieldSession) escort(dt float64) {
 			if r.Collected&(1<<i) != 0 {
 				continue
 			}
-			site := f.place(fellowID(f.soloID(), source.At))
+			site := f.place(fellowID(f.errandID(), source.At))
 			if site.dist(goal) > 2.4 {
 				continue
 			}
@@ -695,7 +684,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	switch s.Mode {
 	case "collect":
 		for i, source := range s.Sources {
-			if site.ID == fellowID(f.soloID(), source.At) {
+			if site.ID == fellowID(f.errandID(), source.At) {
 				r.SecondFirst = false
 				r.Collected |= 1 << i
 				f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: site.ID})
@@ -731,7 +720,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 		r.Pending = true
 		r.Seconds = 0
 		r.Deadline = 0
-		f.meeting = questMeeting{fellow: f.soloID()}
+		f.meeting = questMeeting{fellow: f.errandID()}
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 	} else {
 		r.Stage++
@@ -745,10 +734,10 @@ func (f *fieldSession) trackableGuide() string {
 	if f.guideReady(id) {
 		return fellowID(id, 0)
 	}
-	if f.Visiting != "" {
+	if id == "" || f.fellowGift(id) != "" {
 		return ""
 	}
-	if id == "" || f.Fellows[id] != nil {
+	if run := f.Fellows[id]; run != nil && (f.Visiting == "" || !run.Paused) {
 		return ""
 	}
 	return fellowID(id, 0)
@@ -775,7 +764,7 @@ func (r *fellowshipRun) restartHint(path fellowPath) string {
 
 func (f *fieldSession) pendingGuide(id string) *journalEntry {
 	r := f.Fellows[id]
-	if r == nil || id == f.soloID() || f.fellowGift(id) != "" {
+	if r == nil || id == f.soloID() || f.Visiting == id && !r.Pending || f.fellowGift(id) != "" {
 		return nil
 	}
 	d := f.story(id)
@@ -802,8 +791,9 @@ func (f *fieldSession) pendingGuide(id string) *journalEntry {
 			row.Action = "use:" + row.ID
 			row.Description = path.Label
 		}
-	} else if f.Chapters[id] == len(d.Steps) {
-		row.Description += "\nThis starts a solo replay. Your recruitment and quest progress stay saved."
+	} else if f.visitReady(id) {
+		row.Action = "story:visit:" + id + ":" + row.ID
+		row.Description += "\nReturn with your party and talk to " + v.Name + " to resume.\nReward · " + row.Reward
 	}
 	return row
 }
@@ -815,7 +805,7 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 	if r := f.Fellows[d.ID]; r != nil {
 		path := v.Paths[r.Path]
 		if r.Stage < len(path.Stops) {
-			if !r.Paused {
+			if !r.Paused || r.Pending && f.Visiting == d.ID {
 				return
 			}
 			row.Local = true

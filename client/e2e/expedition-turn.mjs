@@ -18,6 +18,7 @@ const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
+const visitParty = process.argv.includes("--visit-party");
 const returning = occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
@@ -42,7 +43,8 @@ for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (returning)
+  if (visitParty) copyFileSync(join(build, "visit.json"), save);
+  else if (returning)
     copyFileSync(
       join(build, "arrival", occupied ? "occupied.json" : "return.json"),
       save,
@@ -54,7 +56,7 @@ for (const [hero, skill] of subjects) {
       "0",
       "-report-port",
       "-field",
-      ...(returning ? ["-save", save] : ["-create"]),
+      ...(returning || visitParty ? ["-save", save] : ["-create"]),
       "-shared",
       join(root, "shared"),
       "-web",
@@ -76,9 +78,17 @@ for (const [hero, skill] of subjects) {
         })
       ).json();
     const first = await command(
-      returning ? "" : "create:" + hero + ":" + skill,
+      visitParty
+        ? "story:visit:" + hero + ":aid_" + hero + "_0"
+        : returning
+          ? ""
+          : "create:" + hero + ":" + skill,
     );
     assert.equal(first.story.id, hero);
+    if (visitParty) {
+      assert.equal(first.visiting, hero);
+      assert.equal(first.party.length, 3);
+    }
     await command("guide:seen");
     context = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
@@ -253,6 +263,10 @@ for (const [hero, skill] of subjects) {
       await shot("confirmed");
       const accepted = await command("");
       assert(accepted.fellow.active);
+      if (visitParty) {
+        assert.equal(accepted.visiting, hero);
+        assert.equal(accepted.party.length, 3);
+      }
       if (process.argv.includes("--escort")) {
         const start = accepted.fellow.guide;
         if (process.argv.includes("--delayed")) {

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Bringing the party back to a guide
+
+After recruitment, take the party to a homeland and talk to its guide. [Bren’s two routes](proofs/expedition-visit-ltla6wzT/talk.webp) are available on a return visit. [Save the tools](proofs/expedition-visit-ltla6wzT/confirmed.webp) starts with the boat hook. Leaving pauses the journey. The journal offers party travel back to the guide, retaining work completed and restarting interrupted timed deliveries at pickup. A saved reward has one local turn-in. Completed guides remember the decision and keep supplying the corresponding contract reward.
+
+TestVisitGuideEscort walked both routes in all nine homes, leaving, reloading and returning before checking the chapter, lineup and a repeated claim. The 26 guide, fellowship and homeland visit tests passed with GOMAXPROCS=2 go test ./cmd/mill_preview -count=1 -run 'Test(VisitGuide|Guide|Fellowship|HomelandVisit|QuestHost)' from server. Ran make balance-sim and node client/e2e/expedition-turn.mjs 21823 --hero=alden --guide --visit-party using TestPartyFixture with KITHLANDS_VISIT_FIXTURE=alden and KITHLANDS_PARTY_FIXTURE pointing at visit.json in the build. Headless Chrome covered a three-hero arrival, preview, cancel, stale reply and confirmation.
+
 ## December 19 · Clearing the town camera
 
 Compared the [original view](proofs/expedition-sight-wBzgQRvp/116.webp), [rejected dark facades](proofs/expedition-sight-wBzgQRvp/118.webp) and [final cutaway](proofs/expedition-sight-wBzgQRvp/119.webp) at the same three angles. Seven building types cut down to their foundations when they block the party. Mesh dimensions now come from the material so the walls retain their vertex colors. Checked a mounted orbit and Home reset with node client/e2e/expedition-mount.mjs 21823 --sightlines in headless Chrome. The fountain can still clip at close range. Native review remains open.

@@ -46,6 +46,12 @@ func TestPartyFixture(t *testing.T) {
 		return
 	}
 	f := marchingTrio(t)
+	if id := os.Getenv("KITHLANDS_VISIT_FIXTURE"); id != "" {
+		if !f.unlocked(id) || f.story(id).ID == "" {
+			t.Fatal("expected a recruited hero", id)
+		}
+		f.Chapters = map[string]int{id: len(f.story(id).Steps)}
+	}
 	f.awardXP(f.rules.Levels[5])
 	f.rest(&f.Progress)
 	f.warp(f.rules.Spawn)
