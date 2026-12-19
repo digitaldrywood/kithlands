@@ -4,6 +4,8 @@ signal contact(landing: bool)
 
 const TAKEOFF := .145
 const TOUCHDOWN := .825
+const SUPPORT_SPAN := .065
+const PRELOAD_DEPTH := .82
 
 var mounted := false
 var flight := 0.
@@ -35,6 +37,10 @@ var _dip := .14
 var _swing := .74
 var _sweep := 0.
 var _wing_angle := 0.
+var _takeoff_speed := 1.
+var _landing_speed := 1.
+var _push_slope := 0.
+var _brake_slope := 0.
 
 
 func _init(profile: Dictionary, reduced: bool) -> void:
@@ -93,6 +99,21 @@ func _init(profile: Dictionary, reduced: bool) -> void:
 			_fold = .39
 			_spread = .54
 			_swing = .46
+
+
+func match_stride(vertical_scale: float) -> void:
+	var travel := 4. * _height * SUPPORT_SPAN / (TOUCHDOWN - TAKEOFF)
+	var depth := _amount * _dip * vertical_scale
+	_landing_speed = minf(1., 2. * depth / travel)
+	_takeoff_speed = minf(1., 2. * PRELOAD_DEPTH * depth / travel)
+	if depth > 0.:
+		_brake_slope = minf(2., travel / depth)
+		_push_slope = minf(2., travel / (PRELOAD_DEPTH * depth))
+
+
+func _support(distance: float, slope: float) -> float:
+	var t := clampf(distance / SUPPORT_SPAN, 0., 1.)
+	return (1. - t) * (1. - t) * (1. + (2. - slope) * t)
 
 
 func saddle() -> void:
@@ -156,11 +177,14 @@ func advance(dt: float) -> bool:
 	if previous < TOUCHDOWN and t >= TOUCHDOWN:
 		contact.emit(true)
 	flight = clampf(inverse_lerp(TAKEOFF, TOUCHDOWN, t), 0., 1.)
-	lift = _height * 4. * flight * (1. - flight)
+	var edge := minf(flight, 1. - flight)
+	var speed := _takeoff_speed if flight < .5 else _landing_speed
+	var blend_edge := maxf(0., 1. - edge / .16)
+	lift = _height * 4. * edge * (1. - edge - (1. - speed) * blend_edge * blend_edge)
 	tuck = _amount * smoothstep(0., .43, flight) * smoothstep(0., .49, 1. - flight)
-	var load := smoothstep(0., .08, t) * (1. - smoothstep(.08, TAKEOFF, t))
-	var land := smoothstep(TOUCHDOWN, .89, t) * (1. - smoothstep(.89, 1., t))
-	compression = _amount * _dip * (.82 * load + land)
+	var load := smoothstep(0., TAKEOFF - SUPPORT_SPAN, t) * (1. - _support(TAKEOFF - t, _push_slope))
+	var land := (1. - _support(t - TOUCHDOWN, _brake_slope)) * (1. - smoothstep(TOUCHDOWN + SUPPORT_SPAN, 1., t))
+	compression = _amount * _dip * (PRELOAD_DEPTH * load + land)
 	torso = Vector3(
 		_drive * tuck + 1.4 * compression,
 		_side * _bank * tuck * (1.65 - flight),

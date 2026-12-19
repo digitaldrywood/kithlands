@@ -359,8 +359,13 @@ for (const [hero, skill] of subjects) {
       await page.waitForTimeout(850);
       await page.keyboard.press("z");
       await page.waitForTimeout(850);
-      if (process.argv.includes("--profile-view")) {
-        await profileView();
+      const front = process.argv.includes("--front-view");
+      if (front || process.argv.includes("--profile-view")) {
+        if (front) {
+          await page.mouse.move(940, 360);
+          await page.mouse.down();
+          await page.mouse.move(505, 292, { steps: 16 });
+        } else await profileView();
         await page.mouse.up();
         await page.waitForTimeout(400);
       }
@@ -383,9 +388,34 @@ for (const [hero, skill] of subjects) {
       try {
         await page.waitForTimeout(250);
         await page.keyboard.press("Space");
-        await page.waitForTimeout(320);
-        await shot("leap");
-        if (process.argv.includes("--arc")) {
+        if (front) {
+          const startJump = performance.now();
+          const times = [];
+          let steering = false;
+          try {
+            while (performance.now() - startJump < 1100) {
+              const elapsed = performance.now() - startJump;
+              if (!steering && elapsed >= 340) {
+                await page.keyboard.down("q");
+                steering = true;
+              }
+              await page.screenshot({
+                path: join(dir, "moving-" + times.length + ".jpg"),
+                clip: { x: 420, y: 80, width: 440, height: 480 },
+                quality: 92,
+              });
+              times.push(Math.round(elapsed));
+            }
+          } finally {
+            if (steering) await page.keyboard.up("q");
+          }
+          assert(steering && times.length >= 6);
+          console.log(hero, "moving samples ms", times.join(" "));
+        } else {
+          await page.waitForTimeout(320);
+          await shot("leap");
+        }
+        if (!front && process.argv.includes("--arc")) {
           await page.keyboard.down("q");
           await page.waitForTimeout(140);
           await shot("steer");

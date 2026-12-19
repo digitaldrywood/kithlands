@@ -336,8 +336,19 @@ try {
     }
     await shot("side", 380);
     await page.keyboard.press("Space");
+    const launched = performance.now();
     await shot("jump", 495);
-    if (process.argv.includes("--steer-jump")) {
+    if (process.argv.includes("--landing-stop")) {
+      await page.waitForTimeout(
+        Math.max(0, 920 - (performance.now() - launched)),
+      );
+      await page.keyboard.up("w");
+      for (let i = 0; i < 7; i++)
+        await page.screenshot({
+          path: join(dir, "landing-stop-" + i + ".jpg"),
+          quality: 90,
+        });
+    } else if (process.argv.includes("--steer-jump")) {
       const apex = await frame((f) => f.mount.riding);
       const pivot = apex.party[apex.leader];
       await page.keyboard.up("w");

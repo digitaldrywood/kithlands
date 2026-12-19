@@ -125,6 +125,7 @@ var _finish := 0
 
 
 class Leg:
+	const SETTLE_STEP := .19
 	const PIVOT_CLEARANCE := .18
 	const SOLE_FORWARD := .063
 	var pivot_room: float
@@ -186,7 +187,14 @@ class Leg:
 		correction = Vector3.ZERO
 
 	func _settle(elapsed: float, home: Vector3) -> Vector3:
-		var u := clampf((elapsed - stop_delay) / .19, 0., 1.)
+		if stop_delay == SETTLE_STEP:
+			if elapsed < .07:
+				var lower := 1. - smoothstep(0., .07, elapsed)
+				toe = stop_toe * lower
+				return Vector3(stop_from.x, stop_from.y * lower, stop_from.z)
+			stop_from.y = 0.
+			stop_toe = 0.
+		var u := clampf((elapsed - stop_delay) / SETTLE_STEP, 0., 1.)
 		var blend := smoothstep(0., 1., u)
 		var rise := sin(PI * u) * smoothstep(.0, .18, stop_from.distance_to(home)) * (1. - smoothstep(.02, .14, stop_from.y))
 		yaw = stop_yaw * (1. - blend)
@@ -559,9 +567,10 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		_braced_jump = true
 		for leg in _legs:
 			leg.prepare_stop(true)
-	if leap or speed > .06:
+	var landing := leap != null and leap.flight >= 1.
+	if (leap and not landing) or speed > .06:
 		_braking = -1.
-	elif _moving and _weight > .05:
+	elif (_moving or (landing and _landing_speed > .06)) and _weight > .05:
 		_braking = 0.
 		for i in 2:
 			var left := _legs[i]
@@ -569,12 +578,15 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			var left_first := left.contact.y > right.contact.y or (left.contact.y == right.contact.y and left.fore)
 			left.prepare_stop(left_first)
 			right.prepare_stop(not left_first)
+			if landing:
+				var support := right if left_first else left
+				support.stop_delay = Leg.SETTLE_STEP
 	if _braking >= 0.:
 		_braking += dt
-		if _braking > .36:
+		if _braking > 2. * Leg.SETTLE_STEP:
 			_weight = 0.
 			_braking = -1.
-	_moving = not leap and speed > .06
+	_moving = (not leap or landing) and speed > .06
 	var level := Quaternion(global_basis.y.normalized(), Vector3.UP) * global_basis.z
 	var facing := atan2(level.x, level.z)
 	var turn := angle_difference(_bearing, facing) / maxf(dt, .001) if dt > 0. else 0.

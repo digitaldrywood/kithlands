@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Carrying speed through jump contact
+
+The original takeoff stopped the hips before launching them at full speed. The new trajectory matches push and absorption to the available leg travel, including shorter robe steps and the swimmer’s floating stance. The [measured hip speed change](proofs/expedition-jump-Y19XEN/contacts.csv) spans the samples immediately before and after each contact at 200 intervals per standing jump. Across nine races in both motion settings, the worst change fell from 7.291 to 0.527 m/s. Existing height, duration, interruption, sole contact, slope, camera and steering checks passed with `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd"`.
+
+The [nine Chrome sequences](proofs/expedition-jump-Y19XEN/) used `node client/e2e/expedition-turn.mjs 21710 --jump --arc --front-view --roster`. Top rows show a standing jump. Bottom rows show forward movement with lateral steering, sampled at the [recorded intervals](proofs/expedition-jump-Y19XEN/timing.txt). Sampling varied and some columns share a frame. A basket blocked Vara, and nearby scenery sometimes covers Fenn or Vara. Native visual review remains open.
+
+Stopping after contact used to cancel hoof placement while the landing animation was still active. The mount now settles one foot of each pair before lifting the other. [405 stops](proofs/expedition-jump-Y19XEN/braking.csv) covered nine mounts, three directions, five delays from 30 to 180 ms and 30, 60 and 120 Hz. Worst planted slide was 0.018 m/s. Support clearance is measured after 70 ms to allow for an airborne foot at the stop. [Chrome on the bay](proofs/expedition-jump-Y19XEN/E5L7ow.jpg) used `node client/e2e/expedition-mount.mjs 21711 --landing-stop --brake`. The well partially obscures the rear legs, so use the headless measurements for contact.
+
 ## December 18 · Lowering a greeting on departure
 
 A guide kept the roll of a wave or the inward twist from holding a ledger. The shoulder and wrist now ease into the walking pose over 0.32 seconds while the head and torso straighten. `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --departure` failed both the speed and residual rotation checks in all 54 cases before the fix. All nine races passed at 30, 60 and 120 Hz for both starting poses afterward. The full civic test also passed. [Chrome before and after](proofs/expedition-departure-67xdox/67xdox.jpg) with `node client/e2e/expedition-turn.mjs 21709 --guide --escort --hero=alden` and the previous export on 21708 shows the normal departure after dialogue. The guide travelled 1.65 m in both. The peak wave is covered by the headless test because the greeting can end during dialogue.

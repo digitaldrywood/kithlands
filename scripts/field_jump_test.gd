@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ACTOR := preload("res://field_actor.gd")
+const JUMP := preload("res://field_jump.gd")
 const CAREERS := preload("field_career_data.gd")
 var failed := false
 
@@ -26,6 +27,8 @@ func _camera(profile: Dictionary, hz: int, riding: bool) -> void:
 	var jump := preload("res://field_jump.gd").new(profile, false)
 	if riding:
 		jump.saddle()
+	else:
+		jump.match_stride(0. if profile.style == "fenn" else 1.)
 	var previous := Vector2.ZERO
 	var speed := Vector2.ZERO
 	var peak := Vector2.ZERO
@@ -48,6 +51,27 @@ func _camera(profile: Dictionary, hz: int, riding: bool) -> void:
 	check(height > .98 * jump._height and previous == Vector2.ZERO, label)
 
 
+func _impulse(actor: ACTOR, profile: Dictionary, reduced: bool) -> void:
+	var bones: Skeleton3D = actor.bones
+	var hip: Vector3 = Vector3.UP * bones._hip
+	var dt: float = profile.duration / 200.
+	check(actor.jump(profile, reduced), profile.style + " jump refused")
+	var heights := PackedFloat64Array()
+	for index in 201:
+		actor._process(dt)
+		var body: Transform3D = bones.get_bone_global_pose(bones._ids.Traveler)
+		heights.append(bones.to_global(body * hip).y)
+	var largest := 0.
+	for contact in [JUMP.TAKEOFF, JUMP.TOUCHDOWN]:
+		var event := roundi(contact * 200.) - 1
+		var approach := (heights[event] - heights[event - 1]) / dt
+		var leave := (heights[event + 1] - heights[event]) / dt
+		largest = maxf(largest, absf(leave - approach))
+	var label := "%s reduced=%s contact speed change %.3f m/s" % [profile.style, reduced, largest]
+	print(label)
+	check(largest < 1.5, label)
+
+
 func _run() -> void:
 	var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
 	var data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
@@ -63,6 +87,20 @@ func _run() -> void:
 		if "--camera" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if "--impulse" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for story in data.stories:
+			var hero := ACTOR.new()
+			root.add_child(hero)
+			hero.set_process(false)
+			hero.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+			for reduced in [false, true]:
+				for tick in 30:
+					hero._process(1. / 60.)
+				_impulse(hero, story.jump, reduced)
+			hero.free()
+		if "--impulse" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
 	if OS.get_cmdline_user_args().is_empty() or "--walk-only" in OS.get_cmdline_user_args():
 		for entry in economy.mounts.values():
@@ -75,8 +113,9 @@ func _run() -> void:
 	var walking_landings := "--walk-landings" in OS.get_cmdline_user_args()
 	var walking_turns := "--walk-turns" in OS.get_cmdline_user_args()
 	var steering := "--steer-landings" in OS.get_cmdline_user_args()
+	var stop_on_contact := "--landing-stops" in OS.get_cmdline_user_args()
 	var all := OS.get_cmdline_user_args().is_empty()
-	if walking_landings or walking_turns or steering or all:
+	if walking_landings or walking_turns or steering or stop_on_contact or all:
 		for card in CAREERS.roster():
 			var model: String = economy.mounts[card.id].model
 			var rider := ACTOR.new()
@@ -90,6 +129,8 @@ func _run() -> void:
 				soles[leg] = leg.contact - leg.rest
 			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
 			for rate in [30, 60, 120]:
+				if stop_on_contact or all:
+					_landing_stop(rider, profile, model, rate, soles)
 				if walking_turns or all:
 					for speed in [1.4674, 2.5]:
 						_bend_contact(rider, model, rate, soles, speed)
@@ -828,6 +869,44 @@ func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary
 	saddle.basis = Basis.IDENTITY
 	actor.ground = null
 	saddle.ground = null
+
+
+func _landing_stop(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:
+	var start := actor.transform
+	var dt := 1. / rate
+	var saddle = actor.mount
+	var slide := 0.
+	var peak := 0.
+	var gap := 0.
+	for axis in [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD]:
+		for delay in [.03, .06, .09, .12, .18]:
+			var arc := JUMP.new(profile, false)
+			arc.saddle()
+			var last := {}
+			var stop: float = arc._launch + arc.airtime + delay
+			for frame in range(-rate / 2, ceili((stop + .55) * rate)):
+				var jumping := frame >= 0 and arc.advance(dt)
+				var move: Vector3 = axis * (3.4 if axis.z < 0. else 6.67) * dt if frame * dt < stop else Vector3.ZERO
+				actor.position += actor.basis * move
+				saddle.advance(dt, move, arc if jumping else null)
+				if frame * dt < stop - dt:
+					continue
+				var low := INF
+				for leg in saddle._legs:
+					var sole: Vector3 = leg.foot.to_global(soles[leg])
+					low = minf(low, absf(sole.y))
+					if last.has(leg):
+						var speed := sole.distance_to(last[leg]) / dt
+						peak = maxf(peak, speed)
+						if absf(sole.y) < .0001 and absf(last[leg].y) < .0001:
+							slide = maxf(slide, speed)
+					last[leg] = sole
+				if frame * dt >= stop + .07:
+					gap = maxf(gap, low)
+	actor.transform = start
+	var label := "%s %d Hz landing stop slide %.3f m/s, peak %.2f m/s, support gap %.4f m" % [model, rate, slide, peak, gap]
+	print(label)
+	check(slide < .08 and peak < 12. and gap < .012, label)
 
 
 func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary, pace := 0., steer_at := 0.) -> void:

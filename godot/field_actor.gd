@@ -463,6 +463,9 @@ func jump(profile: Dictionary, reduced: bool) -> bool:
 	bones.leap = preload("res://field_jump.gd").new(profile, reduced)
 	if mount:
 		bones.leap.saddle()
+	else:
+		var scale_y := _rest_scale.y * (.65 if attire._armor == "Cloth" else 1.)
+		bones.leap.match_stride(0. if kind == "fenn" else scale_y)
 	return true
 
 
