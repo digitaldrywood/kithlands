@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
+#include "res://refracted_light.gdshaderinc"
+varying vec3 reef_position;
+varying float skyward;
 
 // Use the nearest point on the sightline even when the camera is low.
 // The whole fish moves as one so no fin is cut away.
@@ -21,6 +24,7 @@ void vertex() {
 	float phase = TIME * .39 + seed;
 	// Vary speed for the whole group before spacing the ranks. Independent
 	// angular speeds would eventually send the fish through one another.
+	float pace = 1. + .33 * cos(phase * 3.);
 	float lane = float(INSTANCE_ID % 3) - 1.;
 	phase += .11 * sin(phase * 3.) + float(INSTANCE_ID / 3) * .85 + .10 * lane;
 	float size = length(MODEL_MATRIX[0].xyz);
@@ -31,8 +35,9 @@ void vertex() {
 	// normals through the same shear to keep highlights on bending scales.
 	float flex = clamp((.10 - VERTEX.x) / .62, 0., 1.);
 	float wave = beat + VERTEX.x * 6.4;
-	float amplitude = .133 * flex * flex;
-	float slope = amplitude * 6.4 * cos(wave) - (.266 / .62) * flex * sin(wave);
+	float drive = .76 + .24 * smoothstep(.68, 1.18, pace);
+	float amplitude = .133 * drive * flex * flex;
+	float slope = amplitude * 6.4 * cos(wave) - (.266 / .62) * drive * flex * sin(wave);
 	VERTEX.z += amplitude * sin(wave);
 	NORMAL.x -= slope * NORMAL.z;
 	NORMAL = normalize(NORMAL);
@@ -42,20 +47,29 @@ void vertex() {
 	VERTEX.y += .029 * paddle * cos(beat);
 	float wide = 3.45 + .74 * lane;
 	float deep = 2.12 + .74 * lane;
-	vec2 tangent = normalize(vec2(-wide * sin(phase), deep * cos(phase)));
+	vec2 travel = vec2(-wide * sin(phase), deep * cos(phase));
+	float speed = length(travel);
+	vec2 tangent = travel / speed;
 	mat2 turn = mat2(tangent, vec2(-tangent.y, tangent.x));
-	float tilt = .25 * sin(2. * phase + seed) + .035 * sin(beat);
+	float tilt = atan(.075 * wide * deep * pace * pace / speed) + .026 * sin(beat);
 	mat2 bank = mat2(vec2(cos(tilt), sin(tilt)), vec2(-sin(tilt), cos(tilt)));
 	VERTEX.yz = bank * VERTEX.yz;
 	NORMAL.yz = bank * NORMAL.yz;
 	vec2 swim = vec2(wide * cos(phase), deep * sin(phase));
 	float bob = .21 * cos(phase * 2. + lane * .24) + .14 * sin(seed + phase);
+	float ascent = -.42 * sin(phase * 2. + lane * .24) + .14 * cos(seed + phase);
+	vec2 slope_dir = normalize(vec2(speed, ascent));
+	mat2 pitch = mat2(slope_dir, vec2(-slope_dir.y, slope_dir.x));
+	VERTEX.xy = pitch * VERTEX.xy;
+	NORMAL.xy = pitch * NORMAL.xy;
 	vec3 center = MODEL_MATRIX[3].xyz + vec3(swim.x, bob, swim.y);
 	float lift = max(rise(center, field_lead, CAMERA_POSITION_WORLD), rise(center, field_second, CAMERA_POSITION_WORLD));
 	lift = max(lift, max(rise(center, field_third, CAMERA_POSITION_WORLD), rise(center, field_mark, CAMERA_POSITION_WORLD)));
 	VERTEX.xz = turn * VERTEX.xz + swim / size;
 	VERTEX.y += (bob + lift * (1.45 + .47 * INSTANCE_CUSTOM.g)) / size;
 	NORMAL.xz = turn * NORMAL.xz;
+	reef_position = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+	skyward = NORMAL.y;
 	pigment = COLOR.rgb;
 }
 
@@ -107,8 +121,11 @@ void fragment() {
 		ink *= 1. + .10 * vein;
 		gloss = .56;
 	}
-	ALBEDO = ink;
+	float exposure = smoothstep(-.23, .68, FRONT_FACING ? skyward : -skyward);
+	float shimmer = refracted_light(reef_position, vec2(.012, -.008) * TIME) * exposure;
+	ALBEDO = ink * (vec3(.86, .96, 1.) + vec3(.5, 1.32, 1.23) * shimmer);
 	METALLIC = .035;
 	ROUGHNESS = gloss;
 	EMISSION = ink * .074 + vec3(.07, .37, .39) * line * .21;
+	EMISSION += vec3(.06, .24, .25) * shimmer * (.3 + ALBEDO);
 }

@@ -105,14 +105,17 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 				t * (1.08 if flock.bird else .55 if flock.fish else .41)
 				+ .17 * sin(i * 3. + t * .97)
 			)
+			var rate := .57
 			if flock.local:
 				# Darter: bursts separated by near-still hovers. Bees work
 				# short loops, beetles make lower, more deliberate passes.
 				match flock.origin:
 					"oren":
 						phase = .66 * t + .34 * sin(1.91 * t)
+						rate = .66 + .34 * 1.91 * cos(1.91 * t)
 					"rook":
 						phase = .59 * t + .21 * sin(2.56 * t)
+						rate = .59 + .21 * 2.56 * cos(2.56 * t)
 					"brin":
 						phase = .57 * t
 				phase += i * TAU / 3.
@@ -150,7 +153,9 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 				)
 			body.rotation.x = -.19 * cos(bob)
 			if flock.local:
-				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift))
+				var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
+				var lateral := rx * rz * rate * rate / tangent.length()
+				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift), lateral)
 			elif flock.fish:
 				animal.limbs[0].rotation.y = .63 * sin(t * 9.4)
 				body.rotation.y += .1 * sin(t * 9.4 - .6)

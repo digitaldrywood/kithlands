@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Banking over the reef and orchard
+
+[Glasshouse](proofs/expedition-flight-PlBVoK/fenn-motion.webp) fish pitch along the rise of the swimming path, bank into turns and reduce tail movement when coasting. Their scales sample the same refracted light as the seabed. [Ashfall](proofs/expedition-flight-PlBVoK/rook-motion.webp) bees now lean inward according to speed and curvature. The close camera also exposes angular fruit and a foreground obstruction at the orchard square.
+
+I inspected the [1280×720 views](proofs/expedition-flight-PlBVoK/) with and without the HUD at matching camera positions. 3746 precedes the changes, 3750 includes them. Both clean exports measured [60 FPS during short Chrome samples](proofs/expedition-flight-PlBVoK/timing.csv) with unchanged draw and triangle counts. The development pack grew 1,380 bytes. Use FIELD_PROFILE=1 with scripts/expedition.command build and run FIELD_FLIGHT=1 node client/e2e/expedition-benchmark.mjs PORT against an isolated preview for seven extra samples per region. The fish run on shader time. Bees are sampled every 20 simulated frames. Godot headless passed scripts/field_civic_test.gd -- --flight across the nine homelands after failing on the original banking in Rook, Brin and Oren. Native Metal and continuous motion review remain open.
+
 ## December 19 · Watching the tank’s lead
 
 In the Ninth Lock, take control of Mira. The Ink moth is on Alden, with Rook at 91% of Alden’s threat on [desktop](proofs/expedition-threat-bRNDOk/desktop.jpg) and in [portrait](proofs/expedition-threat-bRNDOk/touch.jpg). [After the hit](proofs/expedition-threat-bRNDOk/impact.jpg) the lead is safe again. Run node client/e2e/expedition-party-battle.mjs 21748 --enemy-aim and repeat with --touch. These headless Chrome runs used a prepared fight with elevated initial threat for Rook. Scrip’s swing still hit the tank.

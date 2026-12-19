@@ -153,7 +153,7 @@ func _blade(id: String, fore: bool) -> void:
 		prev = row
 
 
-static func fly(animal: Dictionary, id: String, t: float, lift: float, land: float) -> void:
+static func fly(animal: Dictionary, id: String, t: float, lift: float, land: float, lateral: float) -> void:
 	var body: Node3D = animal.body
 	var sweep := sin(t * 1.86)
 	var beat := t * (39. if id == "oren" else 49. if id == "rook" else 31.)
@@ -173,7 +173,7 @@ static func fly(animal: Dictionary, id: String, t: float, lift: float, land: flo
 			fold = .92
 		"rook":
 			body.rotation.x = height * (.13 + .24 * sweep - .23 * maxf(0., lift))
-	body.rotation.z = height * (.17 * sin(1.55 * t) + .095)
+	body.rotation.z = -height * atan(lateral / 9.81)
 	for n in 2:
 		var sign_x := 2. * n - 1.
 		var front: Node3D = animal.limbs[n]

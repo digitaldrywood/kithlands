@@ -11,6 +11,7 @@ const air = process.env.FIELD_AIR === "1";
 const bridgeAngles = process.env.FIELD_BRIDGE_ANGLES === "1";
 const bridgeJump = bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
+const flight = process.env.FIELD_FLIGHT === "1";
 const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
 const conversation = process.env.FIELD_CONVERSATION === "1";
@@ -252,7 +253,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof)|-atoll|-speaker\d+|-square\d+|-sweep\d+|-coast\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof)|-atoll|-speaker\d+|-flight\d+|-square\d+|-sweep\d+|-coast\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -281,6 +282,7 @@ async function capture(dir) {
         (bounce ? "&lava_bounce=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
         (coast ? "&coast_motion=1" : "") +
+        (flight ? "&flight=1" : "") +
         (square ? "&square=1" : "") +
         (riderGrade ? "&rider_grade=1" : "") +
         (bridgeJump ? "&bridge_jump=1" : "") +
@@ -359,6 +361,7 @@ async function capture(dir) {
                 (bounce ? 8 : 0) +
                 (sweep ? 16 : 0) +
                 (coast ? 18 : 0) +
+                (flight ? 14 : 0) +
                 (square ? 16 : 0) +
                 (exposures ? 6 : 0) +
                 (air ? 4 : 0))

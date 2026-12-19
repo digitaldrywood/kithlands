@@ -23,9 +23,8 @@ varying flat int finish;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D moraine : repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D geology : repeat_enable, filter_linear_mipmap_anisotropic;
+#include "res://refracted_light.gdshaderinc"
 uniform sampler2D scatter : repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 // Leaf variation on trees, baked contact on terrain. These surfaces never
 // coincide, so the WebGL sampler count stays unchanged.
 uniform sampler2D canopy_or_bed : hint_default_white, repeat_enable, filter_linear_mipmap;
@@ -110,18 +109,6 @@ vec2 lava_flow(vec2 at, float clock){
 	float crust=texture(grain,stream+vec2(-.08,.11)*clock).r;
 	float heat=texture(grain,stream*.62+vec2(.09,-.05)*clock+crust*.31).r;
 	return vec2(crust,heat);
-}
-float refracted_light(vec3 surface, vec2 drift){
-	vec2 projected=surface.xz+surface.y*vec2(-.38,-.12);
-	vec2 crest=textureLod(swell,projected*.084+drift,3.7).rg-.5;
-	vec3 entering=refract(normalize(vec3(.39,-1.,-.24)),
-		normalize(vec3(crest.x,1.,crest.y)),1./1.333);
-	vec2 lens=entering.xz/max(.52,-entering.y)*(.22-.013*clamp(surface.y,-3.,6.));
-	vec2 focus=projected*.061+lens;
-	float ridge=texture(geology,focus+drift*.64).a;
-	float crossing=texture(geology,focus.yx*1.42-drift*.72).a;
-	float ribbon=min(1.,ridge+.56*crossing);
-	return ribbon*(.68+.32*ribbon);
 }
 void fragment(){
 	if(colony && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;

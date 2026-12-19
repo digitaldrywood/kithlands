@@ -79,7 +79,7 @@ GROUPS = [
         None,
         "alden_land anchor bag barrier bedrock bezel bloom brin brin_land caldera chain compass confluence_land disc ember fenn fenn_land folio frost gale guard interrupt kest kest_land leech mend mira_land moonwell oath oren oren_land potion quake rally retreat rime rook_land roots rush sage scroll slash sol sol_land song spark tide vanguard vara vara_land vault_land ward",
     ),
-    ("", "gdshaderinc", None, "sightline regional_materials stream_bed millrace"),
+    ("", "gdshaderinc", None, "sightline regional_materials stream_bed millrace refracted_light"),
     (
         "",
         "gdshader",

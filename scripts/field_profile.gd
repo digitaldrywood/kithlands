@@ -112,6 +112,7 @@ func _tour() -> void:
 	_bridge_angles = OS.get_environment("FIELD_BRIDGE_ANGLES") == "1"
 	var bound := _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
+	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
 	var conversation := OS.get_environment("FIELD_CONVERSATION") == "1"
 	var glass := OS.get_environment("FIELD_GLASS") == "1"
@@ -137,6 +138,7 @@ func _tour() -> void:
 		_bridge_angles = "bridge_angles=1" in flags
 		bound = _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
+		flight = "flight=1" in flags
 		square = "square=1" in flags
 		conversation = "conversation=1" in flags
 		glass = "glass=1" in flags
@@ -261,6 +263,8 @@ func _tour() -> void:
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
 					await _geology_study(place, kind, landmark, sweep, bounce)
+			if flight:
+				await _flight_study(place, landmark)
 			if square and place == "rook":
 				await _square_study()
 			if orbit:
@@ -697,6 +701,38 @@ func _conversation_study(place: String) -> void:
 	host.erase("speaking")
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
+	camera.transform = original
+
+
+func _flight_study(place: String, landmark: Vector3) -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var center := Vector3.INF
+	var wildlife = game.region.residents._wildlife
+	if place == "fenn":
+		for node in game.region.find_children("*", "MultiMeshInstance3D", true, false):
+			var material = node.material_override
+			if material is ShaderMaterial and material.shader == preload("res://reef_current.gdshader"):
+				if node.global_position.distance_squared_to(landmark) < center.distance_squared_to(landmark):
+					center = node.global_position
+	else:
+		for group in wildlife._flocks:
+			if group.origin == place:
+				center = group.root.global_position
+	if not center.is_finite():
+		push_error("Missing wildlife in " + place)
+		_failed = true
+		return
+	var reef := place == "fenn"
+	camera.global_position = center + (Vector3(0., 1.2, 7.4) if reef else Vector3(.3, 1.1, 3.6))
+	camera.look_at(center - Vector3.UP * (.0 if reef else .24))
+	for frame in 121:
+		if not reef:
+			wildlife.follow(center + Vector3.RIGHT * 5., frame / 60., {"watch": 1})
+		await RenderingServer.frame_post_draw
+		if frame % 20 == 0:
+			_capture_motion("%s-flight%02d" % [place, frame / 20], {"frame": frame})
+	await get_tree().create_timer(.5).timeout
 	camera.transform = original
 
 

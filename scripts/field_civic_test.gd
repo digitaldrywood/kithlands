@@ -968,12 +968,20 @@ func _flight(id: String) -> void:
 		check(rear.mesh == group.animals[1].rear[0].mesh, id + " duplicated rear wing")
 		check(not rear.basis.is_equal_approx(limb.basis), id + " paired wing phase")
 		var least := INF
+		var shallow := INF
+		var steep := 0.
+		group.lift = 0.
 		for frame in 240:
 			wildlife.follow(Vector3(5., 0., 0.), frame / 12.)
 			for i in 3:
 				var a: Node3D = group.animals[i].body
 				var b: Node3D = group.animals[(i + 1) % 3].body
 				least = minf(least, a.position.distance_to(b.position))
+				shallow = minf(shallow, -a.rotation.z)
+				steep = maxf(steep, -a.rotation.z)
+		check(shallow >= -.001 and steep > .04, id + " banked out of the turn")
+		if id == "rook":
+			check(shallow < .01 and steep > .16, "Ashfall bees need a level hover and banked dash")
 		check(least > .68, id + " overlapping flight %.2f" % least)
 		group.lift = -1.
 		wildlife.follow(Vector3(5., 0., 0.), 1., {"weather": "Rain"})
@@ -1132,6 +1140,12 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--flight" in OS.get_cmdline_user_args():
+		for id in ["fenn", "rook", "oren", "brin", "alden", "mira", "vara", "kest", "sol"]:
+			_flight(id)
+		await process_frame
+		quit(1 if failed else 0)
+		return
 	if "--departure" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [30, 60, 120]:

@@ -129,6 +129,8 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 		rng.randf_range(.89, 1.04)
 	var fish := ShaderMaterial.new()
 	fish.shader = preload("res://reef_current.gdshader")
+	fish.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
+	fish.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
 	var light := ShaderMaterial.new()
 	light.shader = preload("res://reef_light.gdshader")
 	var beam_mesh := QuadMesh.new()
