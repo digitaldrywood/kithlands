@@ -650,6 +650,55 @@ func TestCombatPositionSurrounded(t *testing.T) {
 	}
 }
 
+func TestBacklineWithdrawal(t *testing.T) {
+	for _, member := range []int{healer, striker} {
+		for _, shape := range []string{"wedge", "column", "spread"} {
+			t.Run(fmt.Sprint(member, "/", shape), func(t *testing.T) {
+				f := marchingTrio(t)
+				f.Formation = shape
+				e := positionParty(f, point{X: 3})
+				e.Kind = "wolf"
+				f.Members[member] = point{X: 5.5}
+				f.direction = point{X: -1}
+				closest := math.Inf(1)
+				for range 52 {
+					before := f.Members[member]
+					f.move(.05)
+					at := f.Members[member]
+					closest = min(closest, e.dist(at))
+					if before.dist(at) > .05*f.moveSpeed(member)+1e-6 || !f.mesh.clear(before, at) {
+						t.Fatal("invalid retreat", before, at)
+					}
+				}
+				if closest <= foeMeleeReach || f.Members[member].X >= 0 || f.anchor().X > -11 || f.Target != e.ID {
+					t.Fatal("withdrawal crossed melee or left companion behind", closest, f.Members)
+				}
+			})
+		}
+	}
+}
+
+func TestBacklineWithdrawalThroughChoke(t *testing.T) {
+	f := marchingTrio(t)
+	e := positionParty(f, point{X: 3})
+	e.Kind = "wolf"
+	f.Formation = "column"
+	f.mesh = makeMesh([]fieldRect{{W: 48, D: 2.6}}, nil)
+	f.Members[healer] = point{X: 5.5}
+	f.direction = point{X: -1}
+	for range 45 {
+		before := f.Members[healer]
+		f.move(.05)
+		at := f.Members[healer]
+		if before.dist(at) > .05*f.moveSpeed(healer)+1e-6 || !f.mesh.clear(before, at) {
+			t.Fatal("crossed corridor wall", before, at)
+		}
+	}
+	if f.Members[healer].X >= 0 || f.Members[healer].dist(f.anchor()) > formationTether {
+		t.Fatal("healer stranded in choke", f.Members)
+	}
+}
+
 func TestBacklineCrossing(t *testing.T) {
 	for _, member := range []int{healer, striker} {
 		for _, obstacle := range []string{"target", "add"} {

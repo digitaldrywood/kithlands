@@ -170,12 +170,15 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 		}
 		goal = f.combatPosition(i, focus, wing)
 		next = f.mesh.approach(at, goal, step)
-		if f.attackReach(i) > 3 && next != at {
-			next = f.skirtMelee(at, next, goal)
-		}
 	} else {
 		goal = f.formationGoal(rank, wing)
 		next = f.followStep(at, goal, wing, step)
+	}
+	if next != at && f.attackReach(i) > 3 {
+		detour := f.skirtMelee(at, next, goal)
+		if focus != nil || detour != at || at.dist(f.anchor()) <= formationTether {
+			next = detour
+		}
 	}
 	if dodge {
 		return f.evade(i, at, next, goal, step, focus)
