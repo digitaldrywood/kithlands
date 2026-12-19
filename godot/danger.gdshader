@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
 uniform bool follow_up = false;
 uniform bool rebound = false;
+uniform int pattern = 0;
 uniform bool arrival = false;
 uniform float charge = 0.;
 uniform vec4 shelf = vec4(0.);
@@ -15,15 +16,34 @@ void vertex() {
 void fragment() {
 	float d = length(UV * 2.0 - 1.0);
 	float aa = clamp(fwidth(d), .004, .035);
-	float edge = smoothstep(.90 - aa, .935 + aa, d);
-	float rim = smoothstep(.94 - aa, .966 + aa, d);
+	float edge = smoothstep(.87 - aa, .89 + aa, d);
+	float rim = 1. - smoothstep(.021 - aa * .5, .032 + aa * .5, abs(d - .937));
 	float wave = 1.0 - smoothstep(.012, .024 + aa, abs(d - charge * .94));
 	float rising = 1.0 - smoothstep(charge * .94 - aa, charge * .94 + aa, d);
 	vec3 fill = mix(vec3(.72, .009, .031), vec3(.99, .058, .014), rising);
 	// A dark keyline keeps the outer edge distinct on snow and hot lava.
 	vec3 ink = mix(fill, vec3(.085, .008, .023), edge);
-	vec3 light = vec3(1., .68, .26);
+	vec3 light = vec3(1., .75, .32);
+	if (pattern == 1) {
+		light = vec3(.86, 1., .27);
+	} else if (pattern == 3) {
+		light = vec3(.61, 1., 1.);
+	} else if (pattern == 4) {
+		light = vec3(1., .92, .65);
+	}
 	float opacity = max(.17 + rising * .16 + charge * .06, max(.89 * edge, .71 * wave));
+	if ((pattern == 1 || pattern == 2) && !follow_up && !rebound) {
+		vec2 p = abs(UV * 2. - 1.);
+		float x = max(max(p.x, p.y), (p.x + p.y) * .707107);
+		float y = min(min(p.x, p.y), abs(p.x - p.y) * .707107);
+		float mark = pattern == 1 ? abs(length(vec2(x - .795, y)) - .057) - .021
+			: max(.66 + y * 2.6 - x, x - .905);
+		float border = 1. - smoothstep(.022 - aa, .022 + aa, mark);
+		float glyph = 1. - smoothstep(-aa, aa, mark);
+		ink = mix(ink, mix(vec3(.05, .008, .018), light, glyph), border);
+		opacity = max(opacity, border);
+		wave *= 1. - border;
+	}
 	if (rebound && !follow_up) {
 		vec2 p = abs(UV * 2. - 1.);
 		float x = max(p.x, p.y);
@@ -62,7 +82,7 @@ void fragment() {
 		wave *= 1. - border;
 		opacity = max(opacity, border * .97);
 	}
-	ALBEDO = mix(ink, light, max(rim, wave * .9));
+	ALBEDO = mix(ink, light, max(rim, wave * .9 * (1. - edge)));
 	float room = 1.;
 	if (bounds.z > bounds.x) {
 		vec2 gap = min(floor_pos - bounds.xy, bounds.zw - floor_pos);

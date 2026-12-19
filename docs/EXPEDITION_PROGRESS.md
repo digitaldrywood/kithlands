@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Reading overlapping attacks
+
+In the [portrait comparison](proofs/expedition-boundary-AsBS6oiK/portrait.webp), resetting the camera used to put a warning across the selected jelly. The middle and right frames show the new target layout before selection and after Home. On [desktop](proofs/expedition-boundary-AsBS6oiK/desktop.webp) and emulated touch, Alden, Rook and Mira stayed in place while selecting the second cast, with the wolf still called out as the first danger. Checked 1087×843 mouse and 720×1152 touch through Acid spill. Fangs and bubbles separate the two attack boundaries. The [newt and mantis](proofs/expedition-boundary-AsBS6oiK/habitats.webp) use dark outlines around hot ivory and ice blue rims over lava and shallow water. Their models take precedence over shared combat effects. Godot headless field_target_test.gd and field_loot_select_test.gd passed. These captures do not cover physical touch or Metal.
+
 ## December 19 · Two casts at Lantern Ruins
 
 When the selected enemy already poses the most urgent threat, the next exposed cast can now be selected directly beneath its warning. The server ranks threats to the controlled member first, then time to impact. Guarded nonlethal attacks drop out. Releasing a press after the caster changes or the countdown expires cannot select a different enemy.

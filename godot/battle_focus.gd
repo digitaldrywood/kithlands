@@ -414,7 +414,12 @@ static func draw_notice(hud, warning: String = "") -> void:
 		not above and size.y > size.x * 1.25 and hud.info.get("combat", false)
 		and hud.options.is_empty() and not (hud.loot_button and hud.loot_button.visible)
 	)
-	if beside_stick:
+	var under_target: bool = beside_stick and hud.pursue.visible and hud.target.visible and (
+		warning or selectable_cast(hud) or hud.foe.get("remaining", 0.) > hud.age
+	)
+	if under_target:
+		width = 316.
+	elif beside_stick:
 		if hud.joystick.visible:
 			inset = hud.joystick.get_rect().end.x + 6.
 			width = minf(width, size.x - inset - 52.)
@@ -462,6 +467,12 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var secondary := selectable_cast(hud) if not other else {}
 	var extra := 46. if secondary else 0.
 	var rect := notice_rect(hud, extent + Vector2(0., extra), above, bottom, inset)
+	if under_target:
+		var plaque: Rect2 = hud.pursue.get_rect().merge(hud.target.get_rect())
+		var top := plaque.end.y + 41.
+		if _show_credit(hud) or _ally_cue(hud):
+			top += 30.
+		rect.position = Vector2(plaque.get_center().x - rect.size.x * .5, top)
 	rect.size.y -= extra
 	if secondary:
 		var span := minf(width + 28., 326.)

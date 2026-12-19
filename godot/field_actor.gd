@@ -13,6 +13,7 @@ var signature: MeshInstance3D
 var weave: RefCounted
 
 const HIDE_KIT := preload("res://field_hide.gd")
+const WARNING_PATTERNS := {"slime": 1, "wolf": 2, "reef_mantis": 3, "kiln_newt": 4}
 const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
 const LANDING := preload("res://field_landing.gd")
 const FIN_CONTACTS := [
@@ -970,6 +971,7 @@ func telegraph(info: Dictionary) -> void:
 	var duration := maxf(.001, info.get("duration", 0.))
 	var progress := clampf(1. - float(info.get("remaining", 0.)) / duration, 0., 1.)
 	warning.material_override.set_shader_parameter("charge", progress)
+	warning.material_override.set_shader_parameter("pattern", WARNING_PATTERNS.get(kind, 0))
 	warning.material_override.set_shader_parameter("follow_up", info.get("follow_up", false))
 	warning.material_override.set_shader_parameter("rebound", info.has("rebound_target"))
 	if _surge:
