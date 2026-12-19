@@ -14,6 +14,12 @@ func notify(value: String) -> void:
 
 
 func _initialize() -> void:
+	var party := [{"id": "0", "name": "Alden"}, {"id": "1", "name": "Rook"}]
+	var duel := {"pursued": "0", "challenger": "1", "threat_pct": 93}
+	assert(FOCUS.threat_warning(duel, party) == "Rook 93% threat")
+	duel.erase("pursued")
+	assert(FOCUS.threat_warning(duel, party) == "")
+	assert(FOCUS.threat_warning({}, party) == "")
 	var hud := {
 		"foe": {"remaining": 1.4, "exposed": "Mira (Healer)", "exposed_slots": 4},
 		"info": {"leader": 0, "party": [{"name":"Mira"}, {"name":"Rook"}, {"name":"Mira"}]},

@@ -12,6 +12,8 @@ type focusReadout struct {
 	Quest        *focusQuest `json:"quest,omitempty"`
 	ShotReach    float64     `json:"shot_reach,omitempty"`
 	Elite        bool        `json:"elite,omitempty"`
+	Challenger   string      `json:"challenger,omitempty"`
+	ThreatPct    int         `json:"threat_pct,omitempty"`
 	Pursued      string      `json:"pursued,omitempty"`
 	Distance     float64     `json:"distance"`
 	Reach        float64     `json:"reach"`
@@ -147,6 +149,26 @@ func (f *fieldSession) enemyVictim(e foeState) string {
 	return ""
 }
 
+func (f *fieldSession) compareThreat(view *focusReadout, e *foeState, victim int) {
+	front := f.frontliner()
+	high := threatScore(e, victim, front, f.Shield > 0)
+	if high <= 0 || !f.threatCandidate(e, victim) {
+		return
+	}
+	best := 0.
+	for i := range f.Progress.Size {
+		if i == victim {
+			continue
+		}
+		score := threatScore(e, i, front, f.Shield > 0)
+		if score >= high*.8 && score > best && f.threatCandidate(e, i) {
+			best = score
+			view.Challenger = strconv.Itoa(i)
+			view.ThreatPct = int(100 * score / high)
+		}
+	}
+}
+
 func (f *fieldSession) focusReadout() *focusReadout {
 	e := f.foe(f.Target)
 	if e == nil {
@@ -162,7 +184,12 @@ func (f *fieldSession) focusReadout() *focusReadout {
 	}
 	// Ground casts have committed to a position. A current threat target
 	// would point to the wrong party member after a dodge or taunt.
-	view.Pursued = f.enemyVictim(*e)
+	if victim := f.pursuitVictim(e); victim >= 0 {
+		view.Pursued = strconv.Itoa(victim)
+		if f.Progress.Size > 1 {
+			f.compareThreat(view, e, victim)
+		}
+	}
 	if id := f.soloID(); id != "" && view.Quest != nil && f.Chapters[id] == sentinel && f.Marks["approach:"+id] == 0 {
 		d := f.story(id)
 		if e.ID == d.stepID(sentinel) {

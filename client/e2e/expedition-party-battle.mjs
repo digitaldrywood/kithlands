@@ -114,6 +114,7 @@ const enemyAim = process.argv.includes("--enemy-aim");
 if (enemyAim) {
   const state = JSON.parse(readFileSync(save, "utf8"));
   state.Attack.fill(12);
+  state.Foes.find((e) => e.id === "lock_scribe").Threat[1] = 390;
   state.Foes.find((e) => e.id === "lock_captain").Timer = 3;
   writeFileSync(save, JSON.stringify(state));
 }
@@ -380,6 +381,7 @@ try {
         .map((e) => [e.actor, e.kind, e.target, e.amount]),
     };
     if (enemyAim) {
+      entry.pressure = f.focus;
       entry.victim = f.enemies.find((e) => e.id === "lock_captain")?.victim;
       entry.swing = f.events?.find(
         (e) => e.actor === "lock_captain" && e.kind === "hit",
@@ -981,6 +983,9 @@ try {
   } else if (enemyAim) {
     const swap = await lead(2);
     assert.equal(swap.victim, "0");
+    assert.equal(swap.pressure.pursued, "0");
+    assert.equal(swap.pressure.challenger, "1");
+    assert(swap.pressure.threat_pct >= 80 && swap.pressure.threat_pct < 100);
     await shot("healer");
     const hit = await waitFor((f) => f.swing);
     assert.equal(hit.leader, 2);

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Watching the tank’s lead
+
+In the Ninth Lock, take control of Mira. The Ink moth is on Alden, with Rook at 91% of Alden’s threat on [desktop](proofs/expedition-threat-bRNDOk/desktop.jpg) and in [portrait](proofs/expedition-threat-bRNDOk/touch.jpg). [After the hit](proofs/expedition-threat-bRNDOk/impact.jpg) the lead is safe again. Run node client/e2e/expedition-party-battle.mjs 21748 --enemy-aim and repeat with --touch. These headless Chrome runs used a prepared fight with elevated initial threat for Rook. Scrip’s swing still hit the tank.
+
+From server run go test ./cmd/mill_preview -run '^Test(Focus.*|GuardPostThreat|RangedDefenseThreat|DefensiveThreatBoundaries|ProfileTankDownThreat)$' -count=1. The selected foe’s readout shares combat scoring and ignores dead and unreachable challengers. Checks include the 80% threshold, ties, a change of target, guard, control swaps, stuns and committed casts. Godot headless passed field_notice_test.gd.
+
 ## December 19 · The next hunt and the pouch
 
 Leaving a drop behind used to replace the relic instructions. [Alden’s shield](proofs/expedition-relic-QbZAbr/desktop.webp) and [Rook’s gloves](proofs/expedition-relic-QbZAbr/portrait.webp) now show the next patrol alongside the pouch instructions. Chrome selected the second reward and confirmed the [return to camp](proofs/expedition-relic-QbZAbr/camp.webp). Run node client/e2e/expedition-council.mjs 21747 alden --relic and repeat with rook --relic --portrait. Both used keyboard selection in a headless browser.

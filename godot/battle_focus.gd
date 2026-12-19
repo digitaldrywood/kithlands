@@ -87,6 +87,14 @@ static func preview(aim: Dictionary, count: int) -> String:
 	return "%s  ·  Your reach %s m" % [style, str(aim.reach).trim_suffix(".0")]
 
 
+static func threat_warning(aim: Dictionary, party: Array) -> String:
+	if aim.get("challenger") and aim.get("pursued"):
+		for hero in party:
+			if hero.id == aim.challenger:
+				return "%s %d%% threat" % [hero.name, aim.threat_pct]
+	return ""
+
+
 static func layout(hud, x: float, y: float) -> void:
 	var active: bool = not hud.foe.is_empty()
 	hud.pursue.visible = active
@@ -106,6 +114,9 @@ static func layout(hud, x: float, y: float) -> void:
 				var patrol := ", ".join(names) if names else "Nearby patrols"
 				var when := " as you close in" if aim.get("approach_risk", false) else " from here"
 				tip += "\nGold +  ·  %s may join%s." % [patrol, when]
+		var rival := threat_warning(aim, hud.info.party)
+		if rival:
+			tip += "\n%s · Passing the current target draws aggro." % rival
 		if aim.get("trial_contact"):
 			tip += "\nFor the trial, return to " + str(aim.trial_contact) + " before winning this fight."
 		if aim.get("elite", false):
@@ -253,8 +264,17 @@ static func draw(hud) -> void:
 	elif aim.get("pursued", ""):
 		for member in hud.info.party:
 			if member.id == aim.pursued:
-				hud._box(alert, Color("cf8055"), Color("291921ed"), 4)
+				var rival := threat_warning(aim, hud.info.party)
+				var edge := Color("ffb84a") if rival else Color("cf8055")
+				hud._box(alert, edge, Color("291921ed"), 4)
 				var line := "%s  ·  Targeting %s" % [attack_style(aim), member.name]
+				if rival:
+					var kind := "Ranged" if aim.get("shot_reach", 0.) > 0. else "Melee"
+					line = "%s on %s  ·  %s" % [kind, member.name, rival]
+					if hud.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > 284:
+						line = "Target: %s  ·  %s" % [str(member.name).left(8), rival]
+					var width := (alert.size.x - 10) * float(aim.threat_pct) / 100.
+					hud.canvas.draw_rect(Rect2(alert.position + Vector2(5, 24), Vector2(width, 2)), edge)
 				var size := 15
 				while size > 11 and hud.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 284:
 					size -= 1

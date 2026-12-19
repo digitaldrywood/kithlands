@@ -372,6 +372,17 @@ func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
 	return f.leadingThreat(e, f.Shield > 0)
 }
 
+func threatScore(e *foeState, i, front int, shielded bool) float64 {
+	score := e.Threat[i]
+	if i == front {
+		score += tankThreat
+		if shielded {
+			score += 1000
+		}
+	}
+	return score
+}
+
 func (f *fieldSession) leadingThreat(e *foeState, shielded bool) int {
 	victim := f.Leader
 	best := -1.0
@@ -380,13 +391,7 @@ func (f *fieldSession) leadingThreat(e *foeState, shielded bool) int {
 		if !f.threatCandidate(e, i) {
 			continue
 		}
-		score := e.Threat[i]
-		if i == front {
-			score += tankThreat
-			if shielded {
-				score += 1000
-			}
-		}
+		score := threatScore(e, i, front, shielded)
 		if score > best {
 			best = score
 			victim = i

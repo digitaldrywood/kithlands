@@ -250,6 +250,51 @@ func TestFoundersRespondToProximity(t *testing.T) {
 	}
 }
 
+func TestFocusThreatWarning(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	e := &f.Foes[0]
+	e.point = f.anchor()
+	f.Members[1], f.Members[2] = e.point, e.point
+	f.Target, e.Chasing = e.ID, true
+	e.Threat[0], e.Threat[1], e.Threat[2] = 100-tankThreat, 79, 12
+	check := func(target, rival string, pct int) {
+		t.Helper()
+		before := *e
+		got := f.focusReadout()
+		if got.Pursued != target || got.Challenger != rival || got.ThreatPct != pct || *e != before {
+			t.Fatalf("wanted %q, %q at %d%% without mutation, got %+v", target, rival, pct, got)
+		}
+	}
+	check("0", "", 0)
+	e.Threat[1] = 80
+	check("0", "1", 80)
+	e.Threat[2] = 97
+	check("0", "2", 97)
+	f.Leader = 2
+	check("0", "2", 97)
+	f.Leader = 0
+	f.Members[2] = e.point.add(point{X: pursuitRange + 1})
+	check("0", "1", 80)
+	f.Members[2] = e.point
+	e.Threat[2] = 100
+	check("0", "2", 100)
+	e.Threat[2] = 101
+	check("2", "0", 99)
+	f.Shield = 1
+	check("0", "", 0)
+	f.Shield = 0
+	e.Remaining = 1
+	check("", "", 0)
+	e.Remaining = 0
+	e.Stun = 1
+	check("", "", 0)
+	e.Stun = 0
+	f.Progress.HP[2] = 0
+	check("0", "1", 80)
+}
+
 func TestFocusPursuit(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")
