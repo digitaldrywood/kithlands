@@ -465,6 +465,43 @@ func pendingHomecoming(t *testing.T, f *fieldSession, d storyDef) {
 	pulse(f, fieldCommand{Action: "reply:homecoming:" + d.ID + ":decline"})
 }
 
+func TestHomecomingBondHandoff(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.storyDefs {
+		for _, branch := range []int{-1, 0, 1} {
+			t.Run(d.ID+"/"+strconv.Itoa(branch), func(t *testing.T) {
+				f.Marks = map[string]int{}
+				if branch >= 0 {
+					f.Marks["pledge:"+d.ID+":"+strconv.Itoa(branch)] = 1
+				}
+				id := memoryID(d.ID, max(0, branch))
+				index := slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == id })
+				if index < 0 {
+					t.Fatal("missing opening", id)
+				}
+				q := f.memories[index]
+				clue := f.homecomingCard(d).Clue
+				for _, want := range []string{q.Name, f.place(q.NPC).Name, "Lv " + strconv.Itoa(q.Level)} {
+					if want == "" || !strings.Contains(clue, want) {
+						t.Fatalf("missing %q in %q", want, clue)
+					}
+				}
+				if f.memoryStarted(id) {
+					t.Fatal("preview accepted the quest", id)
+				}
+				for _, prefix := range []string{"accepted:", "memory:", "done:"} {
+					f.Marks[prefix+id] = 1
+					replay := f.homecomingCard(d).Clue
+					if strings.Contains(replay, q.Name) {
+						t.Fatal("replay advertised the opening", prefix+id, replay)
+					}
+					delete(f.Marks, prefix+id)
+				}
+			})
+		}
+	}
+}
+
 func TestHomecomingTracker(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

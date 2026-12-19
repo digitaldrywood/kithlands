@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · From home to the Vale
+
+[Alden](proofs/expedition-handoff-VNG9av/VNG9av-1.webp) sends water to the village, then learns where Tess offers Water on credit. [Returning to camp](proofs/expedition-handoff-VNG9av/VNG9av-2.webp) leaves Elin's quest available. [Brin](proofs/expedition-handoff-VNG9av/T1bWcv-1.webp) needs Miner Linn and [joins the reserve](proofs/expedition-handoff-VNG9av/T1bWcv-2.webp) because Alden already fills Tank. Inspected both in headless Chrome, closing, reopening and finishing with keyboard controls on desktop and tablet layouts. TestHomecomingBondHandoff checks all 27 pledge states and omits previously started and completed openings. The three-hero reward names the contract's actual next level.
+
 ## December 18 · A second mark on the back line
 
 On the first contract, interrupt, dodge or guard the [second phase attack](proofs/expedition-rebound-JA4RVI/rook1.webp) to prevent Aftershock. An exposed hit marks the living hero farthest from the impact within line of sight. Move clear or [interrupt the follow-up](proofs/expedition-rebound-JA4RVI/rook4.webp). Higher contracts still punish stacking two guarded heroes. Each homeland briefing names the attack.
