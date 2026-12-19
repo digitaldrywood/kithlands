@@ -11,7 +11,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (cuts_view(world, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
+	float cover = view_coverage(world, CAMERA_POSITION_WORLD, PROJECTION_MATRIX, vec2(1.44,6.25));
 	vec2 p = vec2(UV.x - .5, .5 - UV.y);
 	float stars = 0.;
 	float path = 0.;
@@ -45,5 +45,5 @@ void fragment() {
 		opacity = .99 * (1.-smoothstep(.436,.459,rim));
 	}
 	ALBEDO = light;
-	ALPHA = opacity * smoothstep(.65,1.45,length(VERTEX));
+	ALPHA = (1.0-cover) * opacity * smoothstep(.65,1.45,length(VERTEX));
 }

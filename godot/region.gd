@@ -348,6 +348,7 @@ func flush() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = library[kind]
+		var house := kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]
 		mm.instance_count = transforms.size()
 		for i in transforms.size():
 			mm.set_instance_transform(i, transforms[i])
@@ -372,8 +373,10 @@ func flush() -> void:
 				instance.material_override = SURFACES.expose(materials, instance.material_override)
 		instance.visibility_range_end = 56.0 if kind == "SunArch" else 38.0
 		instance.visibility_range_end_margin = 4
-		if kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]:
-			instance.material_override = materials.Vernacular
+		if house:
+			var facade: ShaderMaterial = materials.Vernacular.duplicate()
+			facade.set_shader_parameter("house_size", mm.mesh.get_aabb().size)
+			instance.material_override = facade
 		elif kind == "Planks":
 			instance.material_override = (
 				materials.ExteriorDeck if _building_land else materials.Deck

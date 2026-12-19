@@ -208,6 +208,27 @@ async function exerciseMount() {
   const mounted = await frame((f) => f.mount.riding);
   await shot("mounted", 650);
   const vendor = mounted.party[mounted.leader];
+  if (process.argv.includes("--sightlines")) {
+    await page.keyboard.press("h");
+    await page.mouse.move(640, 415);
+    await page.mouse.down();
+    try {
+      for (let i = 0; i <= 12; i++) {
+        await page.mouse.move(1164 - i * 87, 312, { steps: i ? 5 : 18 });
+        await shot("orbit-" + i, 250);
+      }
+    } finally {
+      await page.mouse.up();
+    }
+    await page.keyboard.press("h");
+    await page.keyboard.press("Home");
+    await shot("return");
+    const rested = await frame((f) => f.mount.riding);
+    const at = rested.party[rested.leader];
+    assert(Math.hypot(at.x - vendor.x, at.z - vendor.z) < 0.01);
+    assert.deepEqual(errors, []);
+    return;
+  }
   await page.keyboard.down("s");
   try {
     await shot("reverse", 420);

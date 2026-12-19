@@ -13,6 +13,7 @@ uniform bool lava_bounce;
 uniform bool crafted;
 uniform bool hearth;
 uniform bool framed;
+uniform vec3 house_size;
 uniform bool dressed;
 uniform bool kiln;
 uniform bool wagon_span;
@@ -54,6 +55,25 @@ uniform bool reef;
 uniform bool submerged;
 varying vec3 position;
 varying vec3 axis;
+float house_cover(vec3 eye, vec3 center, vec3 span, vec4 subject){
+	if(subject.w<=0.) return 0.;
+	vec2 arm=eye.xz-subject.xz;
+	float reach=max(.01,length(arm));
+	vec2 along=arm/reach;
+	vec2 offset=center.xz-subject.xz;
+	float depth=dot(offset,along);
+	vec2 side=vec2(-along.y,along.x);
+	float width=dot(abs(side),span.xz);
+	float radius=dot(abs(along),span.xz);
+	float edge=abs(dot(offset,side))-width;
+	float near_t=clamp((depth-radius)/reach,0.,1.);
+	float ray_height=mix(subject.y,eye.y,near_t);
+	float margin=subject.w*(1.1-.65*near_t);
+	float gap=max(edge,depth-reach-radius);
+	gap=max(gap,ray_height-center.y-span.y);
+	return smoothstep(.0,1.4,depth)*(1.-smoothstep(margin,margin+1.5,gap));
+}
+
 void vertex(){
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
@@ -83,7 +103,18 @@ void vertex(){
 		float hero_depth=-(VIEW_MATRIX*vec4(field_lead.xyz,1.)).z;
 		cutting.z=(1.-smoothstep(2.9,3.85,depth))*smoothstep(.25,1.15,hero_depth-depth);
 	}
-	if(framed) finish=house_finish(COLOR.rgb);
+	if(framed){
+		finish=house_finish(COLOR.rgb);
+		if(PROJECTION_MATRIX[3][3]<.5 && field_lead.w>0.){
+			vec3 center=MODEL_MATRIX[3].xyz;
+			vec3 span=abs(MODEL_MATRIX[0].xyz)*house_size.x*.5+abs(MODEL_MATRIX[1].xyz)*house_size.y+abs(MODEL_MATRIX[2].xyz)*house_size.z*.5;
+			float cut=house_cover(CAMERA_POSITION_WORLD,center,span,field_lead);
+			cut=max(cut,house_cover(CAMERA_POSITION_WORLD,center,span,field_second));
+			cut=max(cut,house_cover(CAMERA_POSITION_WORLD,center,span,field_third));
+			cut=max(cut,house_cover(CAMERA_POSITION_WORLD,center,span,field_mark));
+			cutting.z=mix(span.y+.1,.22,cut);
+		}
+	}
 	if(conservatory) finish=conservatory_finish(COLOR.rgb);
 	if(kelp){
 		// A shared wave moves through each bed, with the tips lagging
@@ -125,7 +156,8 @@ void fragment(){
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((foliage || thicket || spring) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 clearance=nursery ? vec2(.64,1.96) : vec2(1.44,6.25);
-	if(!ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
+	if(framed && cutting.z>0. && cutting.w>cutting.z) discard;
+	if(!framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
 	if(natural_rock) p = position.xz + position.y * vec2(.47,.81);

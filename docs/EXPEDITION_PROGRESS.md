@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Clearing the town camera
+
+Compared the [original view](proofs/expedition-sight-wBzgQRvp/116.webp), [rejected dark facades](proofs/expedition-sight-wBzgQRvp/118.webp) and [final cutaway](proofs/expedition-sight-wBzgQRvp/119.webp) at the same three angles. Seven building types cut down to their foundations when they block the party. Mesh dimensions now come from the material so the walls retain their vertex colors. Checked a mounted orbit and Home reset with node client/e2e/expedition-mount.mjs 21823 --sightlines in headless Chrome. The fountain can still clip at close range. Native review remains open.
+
 ## December 19 · Riding and running through bends
 
 Mounts lean into a bend according to turn rate and forward speed. The rider absorbs part of the roll instead of adding a second lean. Reversing changes the bank direction. Strafing, stationary pivots, stops and jumps relax the bank. Fenn’s tail follows the combined roll. Testing the rider correction alone initially broke all six fluke checks. All passed after including saddle roll.
