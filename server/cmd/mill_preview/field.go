@@ -824,6 +824,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 	}
 	frame.Focus = f.focusReadout()
+	var priority impactNotice
+	var selectedCast bool
 	for i, e := range f.Foes {
 		// Once called, keep sending the zero-HP state for the client to
 		// finish its death animation, including across dropped snapshots.
@@ -855,6 +857,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		var repeats []string
 		if liveBlast(&e) && !e.Returning {
 			var names []string
+			slots := 0
 			for j := range f.Progress.Size {
 				if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 					continue
@@ -862,12 +865,12 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				if e.dist(f.anchor()) <= engageRange {
 					e.ImpactSlots |= 1 << j
 				}
-				if e.ID != f.Target {
+				if e.ID != f.Target && e.ImpactSlots == 0 {
 					continue
 				}
 				guarded := f.guarded(j) && f.shieldCoversImpact(&e)
 				if !guarded || f.lethalImpact(j, e.Remaining) {
-					e.ExposedSlots |= 1 << j
+					slots |= 1 << j
 					unguarded = unguarded || !guarded
 					name := f.impactName(j)
 					if !guarded && e.ExposedLast&(1<<j) != 0 {
@@ -876,7 +879,17 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					names = append(names, name)
 				}
 			}
-			e.Exposed = strings.Join(names, ", ")
+			if slots != 0 {
+				notice := impactNotice{fieldCast: e.fieldCast, ID: e.ID, Source: e.Name, Exposed: strings.Join(names, ", "), ExposedSlots: slots}
+				selected := e.ID == f.Target
+				if selected {
+					e.ExposedSlots = slots
+					e.Exposed = notice.Exposed
+				}
+				if notice.precedes(priority, f.Leader, selected) {
+					priority, selectedCast = notice, selected
+				}
+			}
 		}
 		e.Lockdown = min(e.Lockdown, e.Bind)
 		e.StunLeft = max(0, e.Stun)
@@ -955,6 +968,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				break
 			}
 		}
+	}
+	if priority.ExposedSlots != 0 && !selectedCast {
+		incoming := priority
+		frame.Incoming = &incoming
 	}
 	frame.RestedBonus = f.restedBonus
 	if !frame.Combat {

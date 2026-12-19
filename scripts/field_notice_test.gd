@@ -33,6 +33,15 @@ func _initialize() -> void:
 	hud.touch = false
 	hud.info.leader = 2
 	assert(FOCUS.impact_prompt(hud).contains("[5] Daze  or move clear"))
+	hud.info.incoming = {"source": "Wolf", "cast": "Rush", "remaining": .8, "exposed_slots": 4, "exposed": "Mira (Healer)"}
+	assert(FOCUS.impact_prompt(hud) == "Mira (Healer)  •  Leave the circle")
+	hud.touch = true
+	hud.info.leader = 0
+	assert(FOCUS.impact_prompt(hud) == "Mira (Healer)  •  Tap portrait 3 to take control")
+	hud.age = .8
+	assert(FOCUS.incoming_cast(hud).is_empty())
+	assert(FOCUS.impact_prompt(hud) == "Protect Mira (Healer)  •  Tap Daze")
+	hud.touch = false
 	hud.age = 1.4
 	assert(FOCUS.impact_prompt(hud).is_empty())
 	var aim := {"reach": 7., "shot_reach": 5.75}

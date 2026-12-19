@@ -58,6 +58,20 @@ func (f *fieldSession) lethalImpact(j int, at float64) bool {
 	return f.predictedDamage(j, at, hits) >= f.Progress.HP[j]
 }
 
+func (next impactNotice) precedes(current impactNotice, slot int, selected bool) bool {
+	if current.ExposedSlots == 0 {
+		return true
+	}
+	leader := 1 << slot
+	if next.ExposedSlots&leader != current.ExposedSlots&leader {
+		return next.ExposedSlots&leader != 0
+	}
+	if next.Remaining != current.Remaining {
+		return next.Remaining < current.Remaining
+	}
+	return selected
+}
+
 func (f *fieldSession) forecast(frame *fieldFrame) {
 	for i := range f.Foes {
 		e := &f.Foes[i]

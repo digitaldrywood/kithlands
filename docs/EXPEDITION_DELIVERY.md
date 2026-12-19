@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Interrupting a second enemy
+
+Watch for a blue Select line beneath the incoming attack timer. Click or tap that warning to target the caster without walking toward it. If an interrupt is ready and in range, the new target shows the ability to use. In the Ninth Lock, select Scrip and press 5 for Daze when Alden has that skill equipped. You can also step out of the circle and keep fighting your current enemy.
+
 ## Your first dodge
 
 Watch the circle under your feet. Step outside it before the cast finishes. The Sluice Bat dives at the spot you left. When the purple stun timer appears, press Enter to close the gap and use your first attack. Ranged heroes can fire from outside the circle. Rook and Fenn keep their own local fights.

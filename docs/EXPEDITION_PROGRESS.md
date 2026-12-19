@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Interrupting a second attacker
+
+In a staged Ninth Lock battle, Alden kept the ink moth selected while Scrip cast Stormbreak. Compare the [warning](proofs/expedition-incoming-pEzUudY3/alert.webp) with [letting the attack land](proofs/expedition-incoming-pEzUudY3/hit.webp). Alden dropped from 89 HP to 44. On a replay I [selected Scrip](proofs/expedition-incoming-pEzUudY3/select.webp) and [interrupted him](proofs/expedition-incoming-pEzUudY3/stop.webp) with Daze. Alden kept 89 HP. The other two heroes moved clear. I inspected the desktop views at 1280×720 and the [portrait warning](proofs/expedition-incoming-pEzUudY3/touch.webp) and [selection](proofs/expedition-incoming-pEzUudY3/tap.webp) in 768×1024 Chrome touch emulation.
+
+Warnings prioritize attacks on the controlled hero, then time to impact. Ties favor the current target. A shield suppresses the prompt unless the hit would still kill someone. The selection button cancels if the caster changes or expires before release. Tested with TestIncomingImpact, TestSelectThreateningCast, TestExposedParty, TestExposedNamesakes, TestExposedThroughGuard, TestCounterHint, headless field_notice_test.gd and field_target_test.gd. The earlier full make test passed on d339b118. The browser fixture used stewardParty with the Tempest opening aimed at the leader and the ink moth selected.
+
 ## December 19 · Dodging the first attack
 
 The first two patrols in Alden, Mira, Brin, Kest, Vara, Oren and Sol use 14 named attacks with independent timing and range. Bats and wolves rush the original mark. Slimes and stone throwers stay back. If everyone clears the circle the enemy is stunned for 1.45 to 1.95 seconds. Rook and Fenn keep their existing vent and surge fights.

@@ -45,6 +45,22 @@ func run() -> void:
 	root.add_child(stage)
 	stage.add_child(hud)
 	hud.set_process(false)
+	var selections := []
+	hud.select_caster.connect(func(id): selections.append(id))
+	hud.info = {"incoming": {"id": "scribe", "remaining": 1.2}}
+	hud.caster_button.button_down.emit()
+	hud.info.incoming.id = "steward"
+	hud.caster_button.pressed.emit()
+	assert(selections.is_empty())
+	hud.caster_button.button_down.emit()
+	hud.age = 1.2
+	hud.caster_button.pressed.emit()
+	assert(selections.is_empty())
+	hud.age = 0.
+	hud.caster_button.button_down.emit()
+	hud.caster_button.pressed.emit()
+	assert(selections == ["steward"])
+	hud.info = {}
 	# Only the target plaque is under test. World reticles need 3D actors.
 	for child in hud.get_children():
 		if child.get_script() == preload("res://field_reticle.gd"):
@@ -75,7 +91,7 @@ func plate() -> void:
 			"kind": model, "name": names[model], "level": 12, "phase": 1 + i % 2,
 			"hp": 654, "max_hp": 1200, "status": "Attacking", "cast": ""
 		}
-		hud.info = {"focus": {"distance": 2., "reach": 3., "clear": true, "closing": false}}
+		hud.info = {"party": [], "focus": {"distance": 2., "reach": 3., "clear": true, "closing": false}}
 		if i % 3 == 0:
 			hud.info.focus.shot_reach = 5.75
 		if i in [2, 3]:

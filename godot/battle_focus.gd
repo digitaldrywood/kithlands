@@ -334,11 +334,18 @@ static func approach_hint(info: Dictionary, skills: Array, message: String, touc
 	return ""
 
 
+static func incoming_cast(hud) -> Dictionary:
+	var other: Dictionary = hud.info.get("incoming", {})
+	return other if other.get("remaining", 0.) > hud.age else {}
+
+
 static func impact_prompt(hud) -> String:
-	var exposed: String = hud.foe.get("exposed", "")
-	if exposed.is_empty() or hud.foe.get("remaining", 0.) <= hud.age:
+	var other := incoming_cast(hud)
+	var danger: Dictionary = other if other else hud.foe
+	var exposed: String = danger.get("exposed", "")
+	if exposed.is_empty() or danger.get("remaining", 0.) <= hud.age:
 		return ""
-	var slots := int(hud.foe.get("exposed_slots", 0))
+	var slots := int(danger.get("exposed_slots", 0))
 	if slots == 0:
 		return ""
 	var threatened := (slots & (1 << int(hud.info.leader))) != 0
@@ -349,6 +356,8 @@ static func impact_prompt(hud) -> String:
 				var switch_key := "Tap portrait %d" % (i + 1) if hud.touch else "F%d" % (i + 1)
 				response = "%s to take control" % switch_key
 				break
+	if other:
+		return "%s  •  %s" % [exposed, response]
 	for i in hud.skills.size():
 		var skill: Dictionary = hud.skills[i]
 		if not skill.get("counter", false):
@@ -389,7 +398,10 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var font: Font = hud.font
 	var prompt := impact_prompt(hud)
 	var text: String = warning if prompt or warning else hud.toast
-	if prompt and hud.foe.get("rebound_target", ""):
+	var other := incoming_cast(hud)
+	if other:
+		text = "%s  ·  %.1fs" % [other.cast, maxf(.1, other.remaining - hud.age)]
+	elif prompt and hud.foe.get("rebound_target", ""):
 		text = "If hit, Aftershock targets %s" % hud.foe.rebound_target
 	var lines := PackedStringArray()
 	var widest := 0.
@@ -412,13 +424,23 @@ static func draw_notice(hud, warning: String = "") -> void:
 	if hint and lines.size() < 3:
 		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(hint)
+	if other:
+		var select := "Select  ·  %s" % other.source
+		widest = maxf(widest, font.get_string_size(select, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+		lines.append(select)
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
 	var rect := notice_rect(hud, extent, above, bottom, inset)
 	hud.overlay_areas.append(rect)
-	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
+	if other:
+		hud._place(hud.caster_button, rect.position.x, rect.position.y, rect.size.x, rect.size.y, "")
+		hud.caster_button.accessibility_name = "Select " + other.source
+	var hover: bool = other and hud.caster_button.is_hovered()
+	hud._box(rect, hud.GOLD if hover else Color("9c7848"), Color("18333af5") if hover else Color("0b111aea"), 5)
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
 	for i in lines.size():
 		var color: Color = hud.LIGHT if lines[i] == hint or (action_rows and i >= action_rows) else hud.GOLD
+		if other and i == lines.size() - 1:
+			color = Color("8aebec")
 		hud._text(row, lines[i], 16, color)
 		row.position.y += 21
 

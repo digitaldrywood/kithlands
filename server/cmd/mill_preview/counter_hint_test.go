@@ -20,9 +20,66 @@ func TestExposedParty(t *testing.T) {
 	check(f.Company[1].Name)
 	f.Target = ""
 	check("")
+	if n := f.frame(false).Incoming; n == nil || n.Source != e.Name || n.ExposedSlots != 1<<striker {
+		t.Fatal("missing warning without a target", n)
+	}
 	f.Target = e.ID
 	f.Members[1].X += 4
 	check("")
+}
+
+func TestIncomingImpact(t *testing.T) {
+	f, target := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+	f.warp(point{})
+	f.Target = target.ID
+	f.Members[striker] = point{X: -5}
+	f.Members[healer] = point{X: 5}
+	target.point = point{X: 2}
+	other := &f.Foes[1]
+	other.point, other.Chasing, other.HP = point{X: -2}, true, 100
+	f.markCast(target, "Sweep", .9, 1, f.Members[healer])
+	f.markCast(other, "Flank", 1.2, 1, f.anchor())
+	check := func(slot int) {
+		t.Helper()
+		frame := f.frame(false)
+		if frame.Target != target.ID || frame.Enemies[1].ExposedSlots != 0 || (f.Shield == 0 && frame.Enemies[0].ExposedSlots == 0) {
+			t.Fatal("changed selection or counter", frame.Target)
+		}
+		n := frame.Incoming
+		if slot < 0 {
+			if n != nil {
+				t.Fatal("unexpected warning", n)
+			}
+		} else if n == nil || n.ID != other.ID || n.Source != other.Name || n.fieldCast != other.fieldCast || n.ExposedSlots != 1<<slot || n.Exposed != f.impactName(slot) {
+			t.Fatal("bad warning", slot, n)
+		}
+	}
+	check(tank)
+	f.Shield = 2
+	f.Progress.HP[tank] = 1
+	check(tank)
+	f.Progress.HP[tank] = 100
+	f.Shield = 0
+	f.markCast(target, "Sweep", 1.2, 1, f.anchor())
+	check(-1)
+	other.Remaining = .8
+	check(tank)
+	f.Shield = 1
+	check(-1)
+	f.Shield = 0
+	f.markCast(other, "Flank", .5, 1, f.Members[striker])
+	check(-1)
+	f.markCast(target, "Sweep", .9, 1, f.Members[healer])
+	check(striker)
+	before := f.Members
+	response := f.step(fieldCommand{Target: f.frame(false).Incoming.ID}, f.last)
+	if response.Target != other.ID || response.Incoming != nil || f.Members != before || f.engaging != "" || f.Leader != tank {
+		t.Fatal("caster selection moved the party or changed control", response.Target, response.Incoming)
+	}
+	f.Target = target.ID
+	f.stopCast(other)
+	check(-1)
 }
 
 func TestExposedNamesakes(t *testing.T) {

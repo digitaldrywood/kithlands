@@ -185,6 +185,14 @@ type fieldCast struct {
 	Duration  float64 `json:"duration"`
 }
 
+type impactNotice struct {
+	fieldCast
+	ID           string `json:"id"`
+	Source       string `json:"source"`
+	Exposed      string `json:"exposed"`
+	ExposedSlots int    `json:"exposed_slots"`
+}
+
 type fieldMember struct {
 	Aid          *fieldAid `json:"aid,omitempty"`
 	HelpUp       string    `json:"help_up,omitempty"`
@@ -345,6 +353,7 @@ type fieldFrame struct {
 
 	Party       []fieldMember   `json:"party"`
 	Enemies     []fieldEnemy    `json:"enemies"`
+	Incoming    *impactNotice   `json:"incoming,omitempty"`
 	Leader      int             `json:"leader"`
 	Formation   string          `json:"formation"`
 	Target      string          `json:"target"`

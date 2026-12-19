@@ -24,6 +24,7 @@ signal manual
 signal powers
 signal cycle_target
 signal target_attacker(id: String)
+signal select_caster(id: String)
 
 const GUIDE := preload("res://power_guide.gd")
 const RARITY := {
@@ -138,6 +139,8 @@ var members: Array[PARTY_FRAME] = []
 var nearby: Array[Button] = []
 var loot_button: Button
 var target := Button.new()
+var caster_button := Button.new()
+var pressed_caster := ""
 var pursue := preload("res://field_hint_button.gd").new()
 var zoom := Button.new()
 var light := Button.new()
@@ -259,6 +262,8 @@ func _ready() -> void:
 		_button(b.mend, b.request_mend.bind(self, i))
 		b.mend.button_down.connect(b.begin_mend.bind(self, i))
 	_button(target, cycle_target.emit)
+	_button(caster_button, _select_caster)
+	caster_button.button_down.connect(func(): pressed_caster = FOCUS.incoming_cast(self).get("id", ""))
 	_button(pursue, pursue_target)
 	_button(light, cycle_light.emit)
 	_button(zoom, cycle_zoom.emit)
@@ -319,6 +324,12 @@ func _button(b: Button, callback: Callable) -> void:
 	b.pressed.connect(callback)
 	b.mouse_entered.connect(_redraw)
 	b.mouse_exited.connect(_redraw)
+
+
+func _select_caster() -> void:
+	if pressed_caster and pressed_caster == FOCUS.incoming_cast(self).get("id", ""):
+		select_caster.emit(pressed_caster)
+	pressed_caster = ""
 
 
 func _fold() -> void:
@@ -928,7 +939,7 @@ func _process(delta: float) -> void:
 		if member.get("tactic", {}).has("channel") or member.get("impact", 0.) > previous:
 			sheet.queue_redraw()
 			break
-	if info.cast:
+	if info.cast or info.get("incoming", {}).get("remaining", 0.) > previous or foe.get("remaining", 0.) > previous:
 		overlay.queue_redraw()
 	# Test at the start of the interval so the last frame clears the
 	# sweep, recovery lock, counter rim and combo label on expiry.
@@ -1522,6 +1533,8 @@ func _paint_bar(layer: Node2D, paint: Callable) -> void:
 
 func _paint_overlay() -> void:
 	overlay_areas.clear()
+	if info.is_empty() or bag_open or FOCUS.incoming_cast(self).is_empty():
+		caster_button.hide()
 	if info.is_empty():
 		return
 	canvas = overlay
@@ -1532,7 +1545,7 @@ func _paint_overlay() -> void:
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
 	var at_risk: bool = foe.has("exposed") and foe.get("remaining", 0.) > age
-	if not bag_open and (at_risk or warning or (toast_left > 0 and toast and hovered < 0)):
+	if not bag_open and (at_risk or warning or FOCUS.incoming_cast(self) or (toast_left > 0 and toast and hovered < 0)):
 		FOCUS.draw_notice(self, warning)
 	else:
 		# The room guide occupies the same strip as the victory message.
