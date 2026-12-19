@@ -30,6 +30,18 @@ func _initialize() -> void:
 		for length: float in [6.5, 7.]:
 			for u in [Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT, Vector3.BACK]:
 				_apron(u, length, scale)
+	var drift := Court.new("seeds-room_2")
+	drift._leaf_drifts()
+	_check(not drift._points.is_empty(), "No orchard drift")
+	for p in drift._points:
+		_check(p.y > .009 and p.y < .06, "Leaf outside walking surface")
+		_check(p.length() > 2.5 and p.length() < 4.5, "Leaf outside wheel shoulder")
+		for corner in 4:
+			var axis := drift._ray(PI * (.25 + corner * .5))
+			var across := axis.cross(Vector3.UP)
+			_check(absf(p.dot(axis) - 3.39) > .36 or absf(p.dot(across)) > .75, "Covered grate")
+	for normal in drift._normals:
+		_check(normal.is_normalized() and normal.y > 0., "Inverted leaf")
 	print("Two kiln sizes, 16 approaches, failures: ", failures)
 	quit(int(failures > 0))
 

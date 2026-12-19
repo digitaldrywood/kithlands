@@ -1,0 +1,5 @@
+run,view,frames,calls,primitives,median_ms,p95_ms
+dFiO8b,fenn,194,347,256567,16.6,18.3
+dFiO8b,fenn-clean,98,265,255150,16.7,18.5
+dFiO8b,rook,194,287,247613,16.7,18.4
+dFiO8b,rook-clean,97,208,246270,16.8,18.1

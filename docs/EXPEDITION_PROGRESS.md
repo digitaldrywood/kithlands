@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Orchard paving and reef sand
+
+I inspected the [four Chrome views](proofs/expedition-drift-dFiO8b/) with and without the HUD against the [earlier paving](proofs/expedition-arches-BEirSJ/). The grates remain visible and the sand changes subtly near the path edges. Draw calls stayed level and [p95 frame times](proofs/expedition-drift-dFiO8b/browser.csv) ranged from 18.1 to 18.5 ms. Reproduce with `FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 21705` against the profiling export. Headless kiln, ash silk, reef fog and exterior checks passed. Matching native views are still due.
+
 ## December 18 · Time to start a combo
 
 The [previous action bar](proofs/expedition-deadline-zCkb09/s0JQwv-recharging.webp) showed how long the combo had to land, placing its countdown over the cooldown. Go now reports the last time a player can start casting. Godot shows that deadline above the icon, leaves the cooldown inside and [explains both on hover](proofs/expedition-deadline-zCkb09/EdUdD0-tooltip.webp). Passive effects use a blue label and their own remaining time.

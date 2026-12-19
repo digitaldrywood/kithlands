@@ -1,7 +1,19 @@
 extends SceneTree
 ## Sample both sides of the wing stroke on the actual rendered mesh data.
-const MOTHS := preload("res://ash_silk.gd")
 const BED := preload("res://caldera_plaza.gd").BLOOM_OFFSET
+
+
+class MothProbe extends "res://ash_silk.gd":
+	var poses := {}
+
+	func _place_part(part: int, index: int, transform: Transform3D) -> void:
+		super._place_part(part, index, transform)
+		poses[Vector2i(part, index)] = transform
+
+	func placement(part: int, index: int) -> Transform3D:
+		if DisplayServer.get_name() == "headless":
+			return poses[Vector2i(part, index)]
+		return parts[part].get_instance_transform(index)
 
 
 func _initialize() -> void:
@@ -9,7 +21,7 @@ func _initialize() -> void:
 
 
 func _study() -> void:
-	var moths := MOTHS.new()
+	var moths := MothProbe.new()
 	root.add_child(moths)
 	moths.position = BED
 	moths.follow(Vector3(40., 0., 1.), .1)
@@ -20,7 +32,7 @@ func _study() -> void:
 			assert(moths.visible)
 			if frame >= hz:
 				for i in 2:
-					assert(moths.parts[0].get_instance_transform(i).origin.y > 2.7)
+					assert(moths.placement(0, i).origin.y > 2.7)
 		moths.follow(Vector3(0., 0., -6.), .25)
 		assert(moths.lift > .8)
 		for frame in hz * 2:
@@ -43,7 +55,7 @@ func _study() -> void:
 	for frame in 1800:
 		moths.pose(frame / 60.)
 		for i in 2:
-			var body := moths.parts[0].get_instance_transform(i)
+			var body := moths.placement(0, i)
 			var p := body.origin
 			hub = minf(hub, Vector2(p.x + BED.x, p.z + BED.z).length())
 			if frame:
@@ -53,7 +65,7 @@ func _study() -> void:
 					Vector2(motion.x, motion.z).normalized()))
 			past[i] = p
 			for j in range(1, 5):
-				var wing := moths.parts[j].get_instance_transform(i)
+				var wing := moths.placement(j, i)
 				assert(wing.basis.determinant() > 0.)
 				var local := body.affine_inverse() * wing.origin
 				assert(absf(absf(local.x) - .012) < .0001)

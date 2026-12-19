@@ -50,6 +50,7 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 	_wheel(scale)
 	if not small:
 		_coal_bed()
+		_leaf_drifts()
 		var moths := preload("res://ash_silk.gd").new()
 		moths.position = mid + BLOOM_OFFSET
 		region._scenery(moths)
@@ -237,6 +238,37 @@ func _coal_bed() -> void:
 			fire.quad(middle + end, middle + side, tip, middle + end, BRASS)
 		else:
 			quad(middle + end, middle + side, tip, middle + end, tone)
+
+
+func _leaf_drifts() -> void:
+	for corner in 4:
+		var grate := _ray(PI * (.25 + corner * .5))
+		var outward := grate.rotated(Y, rng.randf_range(.26, .41))
+		var tangent := outward.cross(Y)
+		for i in rng.randi_range(14, 26):
+			var along := rng.randfn(0., .46)
+			var radius := 4.09 - absf(rng.randfn(0., .45))
+			var base := outward * radius + tangent * along
+			if base.length() > 4.31 or base.length() < 2.74:
+				continue
+			if absf(base.dot(grate) - 3.39) < .53 and absf(base.dot(grate.cross(Y))) < .92:
+				continue
+			var axis := _ray(.64 + rng.randfn(0., .76)) * rng.randf_range(.085, .155)
+			var side := axis.cross(Y) * rng.randf_range(.32, .54)
+			var shade := base + Y * .012
+			var start := shade - axis * .7
+			var tip := shade + axis
+			quad(start, shade - side, tip, shade + side, COAL)
+			var mid := shade + Y * rng.randf_range(.018, .034)
+			var point := tip + Y * rng.randf_range(.01, .031)
+			var left := shade - side + Y * .006
+			var right := shade + side + Y * .005
+			var tint: String = ["b54d21", "af3022", "d28126", "803521", "812622"][i % 5]
+			start += Y * .005
+			quad(start, left, mid, start, tint)
+			quad(mid, left, point, mid, tint)
+			quad(start, mid, right, start, tint)
+			quad(mid, point, right, mid, tint)
 
 
 func _grate(u: Vector3, v: Vector3, s: float) -> void:

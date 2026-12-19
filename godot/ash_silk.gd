@@ -90,6 +90,10 @@ func follow(point: Vector3, delta: float) -> void:
 	pose(clock)
 
 
+func _place_part(part: int, index: int, transform: Transform3D) -> void:
+	parts[part].set_instance_transform(index, transform)
+
+
 func pose(t: float) -> void:
 	for i in 2:
 		# Slow over the flower, then climb and bank into a wider circuit.
@@ -101,7 +105,7 @@ func pose(t: float) -> void:
 		var size := 1.1 - .22 * i
 		var basis := Basis.from_euler(Vector3(.14 * sin(3. * t + i), yaw, -.24))
 		var torso := Transform3D(basis.scaled(Vector3.ONE * size), at)
-		parts[0].set_instance_transform(i, torso)
+		_place_part(0, i, torso)
 		var beat := (15. + i) * t + i + .47 * sin(3. * t)
 		for part in range(1, 3):
 			var roll := .32 + .89 * sin(beat - .43 * (part - 1))
@@ -109,4 +113,4 @@ func pose(t: float) -> void:
 				var side := 2. * j - 1.
 				var pivot := Vector3(.012 * side, .012, .026 if part == 1 else -.019)
 				var wing := Basis(Vector3.BACK, side * roll)
-				parts[2 * part - 1 + j].set_instance_transform(i, torso * Transform3D(wing, pivot))
+				_place_part(2 * part - 1 + j, i, torso * Transform3D(wing, pivot))

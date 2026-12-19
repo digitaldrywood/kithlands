@@ -92,6 +92,7 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	kiln.set_meta("exterior", true)
 	kiln.set_shader_parameter("course", Vector2.ZERO)
 	kiln.set_shader_parameter("kiln", true)
+	kiln.set_shader_parameter("scatter", preload("res://surfaces/strandline.png"))
 	materials.KilnPaving = kiln
 	weather.surfaces.append(kiln)
 	# Only the active crossing uses the ground light map. Never project

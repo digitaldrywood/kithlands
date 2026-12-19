@@ -286,10 +286,23 @@ void fragment(){
 				// at the masonry joints and never cross the brass inlay.
 				vec4 pits = texture(cleft,p*.57+cutting.xy);
 				float wear = mix(.78,.43,fired);
-				NORMAL = projected_bump(n,(pits.rg-.5)*wear,VIEW_MATRIX,NORMAL);
-				AO *= mix(1.,pits.b,wear);
+				vec2 lane=abs(cutting.zw);
+				float radius=length(lane);
+				float verge=smoothstep(1.35,2.42,min(lane.x,lane.y));
+				float shoulder=smoothstep(2.15,4.3,radius)*(.26+.74*verge);
+				float hollow=1.-smoothstep(.54,.96,min(stone.b,pits.b));
+				float scour=smoothstep(.29,.62,.48*stain+.52*detail+.24*hollow);
+				float drift=shoulder*scour;
+				vec4 grit=texture(scatter,position.xz*.74+.045*vec2(detail,stain));
+				float contact=mix(1.,grit.b,drift);
+				float chips=grit.a*drift;
+				vec2 relief=(pits.rg-.5)*wear+tilt*(.24+.31*shoulder)+(grit.rg-.5)*drift*1.54;
+				NORMAL = projected_bump(n,relief,VIEW_MATRIX,NORMAL);
+				AO *= mix(1.,pits.b,wear)*contact;
 				ALBEDO *= mix(.95,1.14,fired)*(.73+.49*detail)*mix(1.,pits.b,wear);
-				ROUGHNESS = clamp(.33+.24*stone.a+.21*fired+.14*stain-.32*sheen,.22,.94);
+				ALBEDO=mix(ALBEDO,vec3(.125,.101,.095)*(.62+.7*detail),.43*drift);
+				ALBEDO=mix(ALBEDO,mix(vec3(.018,.013,.017),vec3(.34,.21,.112),stain),chips)*contact;
+				ROUGHNESS = clamp(.29+.21*stone.a+.21*fired+.14*stain+.31*drift-.32*sheen,.22,.94);
 			}
 		}
 	} else if(deck){
@@ -684,10 +697,14 @@ void fragment(){
 			// The current has swept the travelled channel smooth. Low ridges
 			// curve with the bed instead of following the gravel texture.
 			float channel=smoothstep(-.2,1.02,UV.x+.46*(sand.b-.5)+.38*(stain-.5));
-			float phase=dot(bed,vec2(3.,10.))+sand.b*6.+stain*1.2;
+			float bend=sin(bed.x*1.37+bed.y*.61+stain*2.1);
+			float phase=dot(bed,vec2(3.,10.))+sand.b*5.+stain*1.2+bend*1.63;
+			float fork=dot(bed,vec2(-1.18,8.64))+3.8*stain-.9*bend;
+			float split=smoothstep(.28,.74,sand.b+.18*bend);
 			// Fade crests before their wavelengths fall below two pixels.
 			float resolved=1.-smoothstep(.85,3.1,fwidth(phase));
-			float wave=sin(phase);
+			float wave=mix(sin(phase),sin(fork),split);
+			wave+=.16*mix(sin(phase*2.),sin(fork*2.),split)*resolved;
 			float ripples=wave*resolved;
 			float ridge=smoothstep(.35,.9,sand.b+.35*(1.-UV.x)+.08*detail)*(1.-.59*channel);
 			float trench=smoothstep(.19,1.95,-UV.y);
@@ -705,7 +722,8 @@ void fragment(){
 			float trough=(.5-.5*wave)*dunes*resolved;
 			// Currents carry fine sand past heavier shell grit. Anchor
 			// patches to the bed so they stay still under moving light.
-			float grit_bed=trough*smoothstep(.33,.66,sand.a+.25*(stain-.5));
+			float bar=1.-smoothstep(.03,.29,abs(channel-.61+.16*bend));
+			float grit_bed=max(trough,bar*(.51+.49*detail))*smoothstep(.24,.61,sand.a+.36*(stain-.5));
 			// Keep contact in the sand just outside a shell, where the
 			// coverage channel is zero but the cavity channel is still dark.
 			float settled=max(rubble,grit_bed*.86)*smoothstep(.48,.87,n.y);
@@ -713,11 +731,12 @@ void fragment(){
 			float contact=mix(1.,chips.b,settled);
 			slope+=(chips.rg-.5)*1.85*settled;
 			// Derive the slope before masking to avoid false rims at rock edges.
-			slope+=bed_tilt(bed,.024*wave,.34)*dunes*resolved;
+			slope+=bed_tilt(bed,.036*wave,.43)*dunes*resolved;
 			NORMAL=bed_bump(slope,VIEW_MATRIX,NORMAL);
 			AO=mix(1.,face.b,outcrop)*contact*(1.-.17*trough);
 			ROUGHNESS=mix(.84-.15*dunes+.12*trough,face.a,outcrop);
-			ALBEDO=mix(silt,shelf,ridge*.73)*(1.-.17*grit_bed);
+			ALBEDO=mix(silt,shelf,ridge*.73)*(1.-.23*grit_bed);
+			ALBEDO=mix(ALBEDO,vec3(.144,.112,.076)*(.69+.84*detail),.36*bar*grit_bed);
 			vec3 nacre=mix(vec3(.37,.18,.125),vec3(.68,.61,.45),smoothstep(.23,.74,fleck));
 			ALBEDO=mix(ALBEDO,nacre,shell*.82)*contact;
 			ALBEDO*=mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
