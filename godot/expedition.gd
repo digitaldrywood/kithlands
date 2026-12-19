@@ -787,9 +787,12 @@ func _look_at_enemy() -> void:
 
 
 func _advance_look(dt: float) -> void:
+	if look_enemy != "" and state.get("target") != look_enemy:
+		look_enemy = ""
+		look_goal = Vector2.INF
 	if not look_goal.is_finite():
 		return
-	if not _field_open() or state.get("target") != look_enemy or looking:
+	if not _field_open() or looking:
 		look_goal = Vector2.INF
 		return
 	var delta := Vector2(angle_difference(orbit, look_goal.x), look_goal.y - tilt)
@@ -801,6 +804,7 @@ func _advance_look(dt: float) -> void:
 
 
 func _turn_view(yaw: float, pitch: float) -> void:
+	look_enemy = ""
 	look_goal = Vector2.INF
 	hold_course = false
 	_apply_view(yaw, pitch)
@@ -1913,12 +1917,14 @@ func _advance_zoom(dt: float, reduced: bool) -> void:
 	zoom_velocity = (zoom_velocity - rate * slope * dt) * decay
 
 
-static func melee_clearance(line: Vector3, eye: Vector3, elevation: float) -> float:
+static func melee_clearance(line: Vector3, eye: Vector3, elevation: float, angles := Vector2.ZERO, focused := false) -> float:
+	if not focused and not angles.is_zero_approx():
+		return 0.
 	var depth := absf(line.dot(eye))
 	var across := absf(line.dot(eye.cross(Vector3.UP)))
 	var overlap := 1. - smoothstep(.45, 1.35, across)
 	var near := smoothstep(.1, .65, depth) * (1. - smoothstep(1.9, 3.35, depth))
-	return minf(.61, maxf(0., 1.08 - elevation)) * overlap * near
+	return clampf(1.08 - elevation - angles.y, 0., .61 - minf(angles.y, 0.)) * overlap * near
 
 
 static func scout_clearance(arm: Vector3, head: Vector3, feet: Vector3, screen: Vector2, card: Rect2, fov: float, guide := Rect2()) -> Vector3:
@@ -2154,8 +2160,9 @@ func _follow_party(dt: float) -> void:
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)
 	var lift_goal := 0.
-	if fighting and not looking and is_zero_approx(tilt) and is_zero_approx(orbit):
-		lift_goal = melee_clearance(line, toward_eye, elevation)
+	if fighting and not looking:
+		var focused: bool = look_enemy != "" and state.target == look_enemy
+		lift_goal = melee_clearance(line, toward_eye, elevation, Vector2(orbit, tilt), focused)
 	if reduced or not hud.visible:
 		melee_lift = 0.
 	else:

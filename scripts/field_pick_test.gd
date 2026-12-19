@@ -141,6 +141,13 @@ func _test_scout_view() -> void:
 			for i in 12:
 				var enemy := Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 12.) * distance
 				var goal := Expedition.scout_view(-enemy, size.aspect())
+				var scout_eye := eye.rotated(Vector3.UP, goal.x)
+				var approach := enemy.normalized() * 1.5
+				var lift := Expedition.melee_clearance(approach, scout_eye, .58, goal, true)
+				assert(Expedition.melee_clearance(approach, scout_eye, .58, goal, false) == 0.)
+				assert(Expedition.melee_clearance(enemy.normalized() * 12., scout_eye, .58, goal, true) == 0.)
+				if distance >= 9.:
+					assert(is_equal_approx(.58 + goal.y + lift, 1.08))
 				var arm := Vector3(-4.4, 8.25, 11.65).rotated(Vector3.UP, goal.x)
 				arm = arm.rotated(arm.cross(Vector3.UP).normalized(), goal.y)
 				camera.position = focus + arm * .8

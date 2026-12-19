@@ -596,6 +596,11 @@ try {
       await page.touchscreen.tap(675, 159);
     } else await page.keyboard.press("Tab");
     await waitFor((f) => f.focus === "vault_hound");
+    if (process.argv.includes("--focus-view")) {
+      await page.keyboard.press("End");
+      await page.waitForTimeout(900);
+      assert.equal(trace.at(-1).focus, "vault_hound");
+    }
     await shot("target");
     if (tall) await page.touchscreen.tap(420, 183);
     else await page.mouse.click(522, 180, { button: "right" });

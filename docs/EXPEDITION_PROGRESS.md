@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Scouting into melee
+
+End keeps the camera on the selected target as it approaches. Close combat regains overhead clearance without changing the chosen bearing. Turning manually or switching targets clears the automatic framing. Inspected target selection, close combat, mouse orbit and Home reset on [desktop](proofs/expedition-field-wTBBFae4/desktop.webp) and [portrait](proofs/expedition-field-wTBBFae4/tall.webp). Both parties defeated Vesper using node client/e2e/expedition-party-battle.mjs 21810 --court --melee-view --focus-view with --desktop and --tall. The portrait run used touch selection and keyboard focus. Godot headless field_pick_test.gd checked 144 combinations of viewport, distance and bearing. Ran make validate-data, make balance-sim, client combat_read_time.test.js, Prettier on the three browser scripts and npm run build.
+
 ## December 19 · Mounted head and neck motion
 
 The neck extends over the apex and draws back before the front feet land. The head counter-rotates against body pitch. Both motions follow reduced motion settings. Inspected the [bay’s standing jump](proofs/expedition-field-wTBBFae4/jump.webp) with node client/e2e/expedition-mount.mjs 21810 --standing-jump --close --profile. The six frames are ordered samples, with gaps between poses. Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 20000 with -- --contacts-only and again without filters. All 54 rider contacts and 63 standing cases passed across nine mounts. Visual review of the other eight mounts remains open.
