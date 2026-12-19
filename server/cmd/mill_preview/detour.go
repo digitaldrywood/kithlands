@@ -184,6 +184,14 @@ func (f *fieldSession) detourWork(d storyDef, t trailState) string {
 	return fmt.Sprintf("%s · %d/%d", f.detourTask(d, id).Action, f.Marks["work:"+id], len(d.Detour.Tasks))
 }
 
+func (f *fieldSession) retryClue(d storyDef, t trailState) string {
+	step := f.Marks["retry:"+detourID(d.ID)]
+	if step < 1 || step > len(d.Detour.Retries) || t.status() != "active" || t.count != 0 {
+		return ""
+	}
+	return d.Detour.Retries[step-1]
+}
+
 func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
 	o := option{ID: site.ID, Label: site.Name}
 	id := f.errandID()
@@ -330,8 +338,10 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		if n != t.next {
 			f.Marks["order:"+key] = 0
 			f.Marks["lit:"+key] = 0
-			line = site.Name + " • Sequence reset. Check the journal for the clue."
+			f.Marks["retry:"+key] = t.count + 1
+			line = "Start again • " + f.retryClue(d, f.trail(d))
 		} else {
+			delete(f.Marks, "retry:"+key)
 			f.Marks["order:"+key]++
 			f.Marks["lit:"+key] |= bit
 		}
@@ -575,7 +585,7 @@ func (f *fieldSession) refugeOptions(d storyDef, t trailState, separator string)
 	for i, stop := range d.Detour.Stops[1:] {
 		if t.mask&(1<<i) == 0 {
 			item = stop.Refuge
-			options = append(options, stop.Name+separator+f.material(item).Name)
+			options = append(options, fmt.Sprintf("%s%s%s · Farming %d", stop.Name, separator, f.material(item).Name, f.refugeSeed(item).Level))
 		}
 	}
 	if len(options) == 1 && t.ready {
@@ -587,8 +597,8 @@ func (f *fieldSession) refugeOptions(d storyDef, t trailState, separator string)
 func (f *fieldSession) surveyPreview(d storyDef, t trailState, n int, separator string) string {
 	t.mask |= 1 << (n - 1)
 	t.ready = true
-	item, preview := f.refugeOptions(d, t, separator)
-	return fmt.Sprintf("%s · Farming %d", preview, f.refugeSeed(item).Level)
+	_, preview := f.refugeOptions(d, t, separator)
+	return preview
 }
 
 func (f *fieldSession) localStopRecord(d storyDef, t trailState, description string) string {
@@ -707,6 +717,9 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	}
 	if t.active {
 		row.Description = p.Help
+		if clue := f.retryClue(d, t); clue != "" {
+			row.Description = clue + "\n" + row.Description
+		}
 		if !flexible && frame.Detour.Work != "" {
 			separator := " • "
 			if p.Mode == "order" || p.Mode == "survey" {
@@ -988,6 +1001,9 @@ func (f *fieldSession) detourCard() *councilCard {
 		c.Clue = p.Active
 		switch {
 		case p.Puzzle != "":
+			if clue := f.retryClue(d, t); clue != "" {
+				c.Clue = clue
+			}
 			if f.meeting.puzzleHint != "" {
 				c.Errand.Work = f.meeting.puzzleHint
 			} else {

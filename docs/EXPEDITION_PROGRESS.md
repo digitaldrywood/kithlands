@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Puzzle retries and seed choices
+
+Brin and Fenn get a clue about the missed step until they restart correctly. Checked all fourteen wrong choices across seven steps through a save and reload. Kest and Sol can compare the Farming ranks of each possible seed before accepting. The final preview shows the rank once.
+
+Inspected [Brin at the guide](proofs/expedition-retries-H8WQUA5o/brin-host.webp) and [in the journal](proofs/expedition-retries-H8WQUA5o/brin-journal.webp), [Fenn at the guide](proofs/expedition-retries-H8WQUA5o/fenn-host.webp) and [in the journal](proofs/expedition-retries-H8WQUA5o/fenn-journal.webp), [Kest at the guide](proofs/expedition-retries-H8WQUA5o/kest-host.webp) and [in the journal](proofs/expedition-retries-H8WQUA5o/kest-journal.webp), [Sol at the guide](proofs/expedition-retries-H8WQUA5o/sol-host.webp) and [in the journal](proofs/expedition-retries-H8WQUA5o/sol-journal.webp). Headless Chrome at 1280×720 on build 21867 used isolated saves at each guide. The longer seed lists scroll in the journal. The offers show all three ranks at once. Passed `make validate-data`, `make balance-sim` and `cd server && go test -count=1 -run 'Test(Detour|Bakery|FirstBasket|OpeningPriority)' ./cmd/mill_preview`.
+
 ## December 19 · Nine movement routes
 
 Reviewed all nine heroes in fresh saves on Chrome export 21857. [Alden](proofs/expedition-strides-1oaD3rWR/alden.webp), [Rook](proofs/expedition-strides-1oaD3rWR/rook.webp), [Mira](proofs/expedition-strides-1oaD3rWR/mira.webp), [Brin](proofs/expedition-strides-1oaD3rWR/brin.webp), [Kest](proofs/expedition-strides-1oaD3rWR/kest.webp), [Fenn](proofs/expedition-strides-1oaD3rWR/fenn.webp), [Vara](proofs/expedition-strides-1oaD3rWR/vara.webp), [Oren](proofs/expedition-strides-1oaD3rWR/oren.webp), [Sol](proofs/expedition-strides-1oaD3rWR/sol.webp). Run node client/e2e/expedition-turn.mjs 21857 --gait --hero=sol with the desired founder. The four rows show a standing jump, moving jump, walk and initial stop, then running with a settled pose and reverse step. All [279 capture requests](proofs/expedition-strides-1oaD3rWR/requests.csv) were within 3 ms of schedule. Screenshots sample a live game and do not measure the time a frame was presented.

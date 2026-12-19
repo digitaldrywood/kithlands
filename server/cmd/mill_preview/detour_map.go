@@ -58,6 +58,7 @@ type detourPlan struct {
 	OpeningIntro, OpeningRequest             string
 	Gold, LegacyGold                         int
 	Sequence, Links                          []int
+	Retries                                  []string
 	LitLabel, DarkLabel                      string
 	Stops                                    []detourStop
 	Paths                                    [][][2]float64
@@ -143,6 +144,9 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 			s, _ := json.Marshal(map[string]any{"id": workID(d.ID, n), "name": site.Name, "story": d.ID, "kind": "detour_work", "prop": site.Model, "model": site.Model, "index": n, "x": center.X + site.X, "z": site.Z})
 			*sites = append(*sites, s)
 		}
+	}
+	if p.Mode == "order" && (len(p.Retries) != len(p.Sequence) || slices.Contains(p.Retries, "")) {
+		return nil, fmt.Errorf("missing retry clue for %s", d.ID)
 	}
 	if p.Mode == "order" && (len(p.Sequence) < 3 || slices.ContainsFunc(p.Sequence, func(n int) bool { return n < 1 || n > 3 })) {
 		return nil, fmt.Errorf("invalid sequence for %s", d.ID)

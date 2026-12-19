@@ -85,6 +85,11 @@
     "ready":"“You caught it! I can hear Dad’s lunchbox rattling. Let me settle up with you first.”",
     "help":"The brake and cage lie west of Nell. The brake must be free for the cage to drop. Catch the cart to the south.",
     "sequence":[2,1,3],
+    "retries":[
+      "The brake still grips the cable. Nothing can move yet.",
+      "The brake slipped back. The empty cage never went down.",
+      "The cart rolled past the buffers. Catch it as the cage lands."
+    ],
     "finish":"“I signed for Dad’s lunchbox, his pension book and six winters of back pay. I knew that rattle.”",
     "stops":[
       {"x":25,"z":41,"name":"Nell’s counting house","model":"Anvil","line":"Nell pulls her father’s stop key from her collar."},
@@ -134,6 +139,12 @@
     "ready":"“Four clear notes and the buoy’s coming up! Take your share before I dive.”",
     "help":"The buoys lie north of Inne’s raft. Dive to the seabed, rise to the sky, dive again, then halfway home.",
     "sequence":[3,1,3,2],
+    "retries":[
+      "The shell stays quiet. Gran began where the light fades.",
+      "The echo sinks. After the first dive, come up for air.",
+      "The shell falls silent. Gran’s deepest note sounded twice.",
+      "The last echo fades. Gran ended between sea and sky."
+    ],
     "finish":"“I scraped the salt off the buoy. All forty divers’ names are here. I found Gran’s just below the rim.”",
     "stops":[
       {"x":0,"z":-39,"name":"Inne’s dive raft","model":"Fan","line":"Inne sings four notes into a shell and places it in your hand."},

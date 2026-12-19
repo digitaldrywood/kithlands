@@ -301,7 +301,15 @@ func TestDetourSurveyJournal(t *testing.T) {
 				f.visitDetour(site)
 			}
 			visit(0)
+			offer := f.detourCard().Errand.Bonus
 			f.reply("reply:detour:" + id + ":accept")
+			journal := f.frame(false).Quests[0].Description
+			for _, stop := range p.Stops[1:] {
+				line := fmt.Sprintf("%s · %s · Farming %d", stop.Name, f.material(stop.Refuge).Name, f.refugeSeed(stop.Refuge).Level)
+				if strings.Count(offer, line) != 1 || strings.Count(journal, line) != 1 {
+					t.Fatal("missing seed requirement", line, offer, journal)
+				}
+			}
 			first, second := p.Tasks[0].Action, p.Tasks[1].Action
 			expected := [3]string{first, first, first}
 			for _, n := range []int{3, 1, 2, 1, 3} {
@@ -541,6 +549,63 @@ func TestDetourMistakes(t *testing.T) {
 		}
 		if !f.trail(d).ready {
 			t.Fatal("unrecoverable puzzle", d.ID)
+		}
+	}
+}
+
+func TestDetourRetryClues(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		p := d.Detour
+		if p.Mode != "order" {
+			continue
+		}
+		for step, wanted := range p.Sequence {
+			for wrong := 1; wrong <= 3; wrong++ {
+				if wrong == wanted {
+					continue
+				}
+				t.Run(fmt.Sprintf("%s/%d/%d", d.ID, step, wrong), func(t *testing.T) {
+					f := fresh(t)
+					f.storyAction("story:" + d.ID)
+					visit := func(n int) {
+						site := f.place(stopID(d.ID, n))
+						f.warp(site.point)
+						f.visitDetour(site)
+					}
+					visit(0)
+					f.reply("reply:detour:" + d.ID + ":accept")
+					for _, n := range p.Sequence[:step] {
+						visit(n)
+					}
+					visit(wrong)
+					clue := p.Retries[step]
+					if !strings.Contains(f.Progress.Message, clue) || f.trail(d).count != 0 {
+						t.Fatal("missing feedback", f.Progress.Message)
+					}
+					path := filepath.Join(t.TempDir(), "retry.json")
+					if err := f.save(path); err != nil {
+						t.Fatal(err)
+					}
+					var err error
+					f, err = testGame(t).newField(fieldShared, path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					v := f.frame(false)
+					puzzleStation(t, d, v)
+					if !strings.Contains(v.Quests[0].Description, clue) || v.Detour.Work != "" {
+						t.Fatal("lost clue or kept previous sequence", v.Quests[0])
+					}
+					visit(0)
+					if card := f.detourCard(); card == nil || card.Clue != clue {
+						t.Fatal("missing clue at host")
+					}
+					visit(p.Sequence[0])
+					if f.trail(d).count != 1 || strings.Contains(f.frame(false).Quests[0].Description, clue) {
+						t.Fatal("retry clue retained after restarting")
+					}
+				})
+			}
 		}
 	}
 }
