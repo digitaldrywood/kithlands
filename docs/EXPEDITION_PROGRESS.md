@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Read the second hit
+
+The selected guardian’s first warning names the farthest living party member in sight when someone stands exposed. It uses the same targeting rule as the second cast. Movement and casualties can change that prediction until the primary resolves. Blocking or dodging the entire strike prevents the second mark. A fork in the first ring turns into double chevrons on the actual Aftershock. The radius, timing and counter rules are unchanged.
+
+TestGuardianRebound checks all nine guardians including swapping ranged positions, interrupting, shielding, leaving the mark and reloading the second cast. The Godot notice test passed from the source project. Headless Chromium captures show [Lockwheel cry](proofs/expedition-forecast-JDYagx/JDYagx-1.webp) and [the second cast](proofs/expedition-forecast-JDYagx/JDYagx-2.webp), then [Ember levy](proofs/expedition-forecast-JDYagx/BWpNm7-1.webp), [Aftershock](proofs/expedition-forecast-JDYagx/BWpNm7-2.webp) and [Daze](proofs/expedition-forecast-JDYagx/BWpNm7-4.webp) in an emulated tablet layout with a keyboard interrupt. Both use isolated mid-fight saves with a stacked party. No physical tablet or native rendering claim.
+
 ## December 18 · Getting the back line home
 
 A retreat used to drop melee avoidance along with the attack target. In a frozen wolf crossing the healer passed within 0.42 m in wedge formation. TestBacklineWithdrawal now checks the enemy’s 1.55 m strike distance for both ranged roles in all three formations. TestBacklineWithdrawalThroughChoke checks the fallback when there is no flank and the leader is pulling away. Explicit personal posts still take precedence.

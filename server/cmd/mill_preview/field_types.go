@@ -215,22 +215,23 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
-	ExposedSlots int     `json:"exposed_slots,omitempty"`
-	Exposed      string  `json:"exposed,omitempty"`
-	WindupCue    string  `json:"windup_cue,omitempty"`
-	CastWarning  string  `json:"cast_warning,omitempty"`
-	Victim       string  `json:"victim,omitempty"`
-	AssistCount  int     `json:"assist_count,omitempty"`
-	Lockdown     float64 `json:"lockdown,omitempty"`
-	StunLeft     float64 `json:"stun_left,omitempty"`
-	FollowUp     bool    `json:"follow_up,omitempty"`
-	LootID       string  `json:"loot_id,omitempty"`
-	Variant      string  `json:"variant,omitempty"`
-	Model        string  `json:"model,omitempty"`
-	AOEX         float64 `json:"aoe_x"`
-	AOEZ         float64 `json:"aoe_z"`
-	Radius       float64 `json:"radius"`
-	Phase        int     `json:"phase"`
+	ExposedSlots  int     `json:"exposed_slots,omitempty"`
+	Exposed       string  `json:"exposed,omitempty"`
+	WindupCue     string  `json:"windup_cue,omitempty"`
+	CastWarning   string  `json:"cast_warning,omitempty"`
+	ReboundTarget string  `json:"rebound_target,omitempty"`
+	Victim        string  `json:"victim,omitempty"`
+	AssistCount   int     `json:"assist_count,omitempty"`
+	Lockdown      float64 `json:"lockdown,omitempty"`
+	StunLeft      float64 `json:"stun_left,omitempty"`
+	FollowUp      bool    `json:"follow_up,omitempty"`
+	LootID        string  `json:"loot_id,omitempty"`
+	Variant       string  `json:"variant,omitempty"`
+	Model         string  `json:"model,omitempty"`
+	AOEX          float64 `json:"aoe_x"`
+	AOEZ          float64 `json:"aoe_z"`
+	Radius        float64 `json:"radius"`
+	Phase         int     `json:"phase"`
 	point
 	fieldCast
 	ID      string  `json:"id"`

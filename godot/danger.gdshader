@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
 uniform bool follow_up = false;
+uniform bool rebound = false;
 uniform bool arrival = false;
 uniform float charge = 0.;
 uniform vec4 shelf = vec4(0.);
@@ -23,6 +24,20 @@ void fragment() {
 	vec3 ink = mix(fill, vec3(.085, .008, .023), edge);
 	vec3 light = vec3(1., .68, .26);
 	float opacity = max(.17 + rising * .16 + charge * .06, max(.89 * edge, .71 * wave));
+	if (rebound && !follow_up) {
+		vec2 p = abs(UV * 2. - 1.);
+		float x = max(p.x, p.y);
+		float y = min(p.x, p.y);
+		float stem = max(y - .023, abs(x - .589) - .081);
+		float fork = max(abs(y - .84 * (x - .65)) - .031, abs(x - .716) - .074);
+		float point_tip = .72 * abs(x - .788) + abs(y - .117) - .058;
+		float mark = min(min(stem, fork), point_tip);
+		float border = 1. - smoothstep(.022 - aa, .022 + aa, mark);
+		float glyph = 1. - smoothstep(-aa, aa, mark);
+		ink = mix(ink, vec3(.08, .009, .02), border);
+		ink = mix(ink, mix(vec3(1., .49, .12), vec3(1., .94, .67), charge), glyph);
+		opacity = max(opacity, border * .98);
+	}
 	if (follow_up) {
 		// Fold the disk into eight wedges. Each pair points out of the
 		// second hit. Keep the actual damage boundary and timing wave.

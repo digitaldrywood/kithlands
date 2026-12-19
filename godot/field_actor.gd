@@ -923,6 +923,7 @@ func telegraph(info: Dictionary) -> void:
 	var progress := clampf(1. - float(info.get("remaining", 0.)) / duration, 0., 1.)
 	warning.material_override.set_shader_parameter("charge", progress)
 	warning.material_override.set_shader_parameter("follow_up", info.get("follow_up", false))
+	warning.material_override.set_shader_parameter("rebound", info.has("rebound_target"))
 	if _surge:
 		_surge.visible = kind in NATIVE_FAUNA
 	if kind in NATIVE_FAUNA:

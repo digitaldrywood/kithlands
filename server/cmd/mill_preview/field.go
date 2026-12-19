@@ -721,6 +721,16 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	return frame
 }
 
+func (f *fieldSession) impactName(i int) string {
+	name := f.Company[i].Name
+	for other := range f.Progress.Size {
+		if other != i && strings.EqualFold(f.Company[other].Name, name) {
+			return name + " (" + f.Company[i].Role + ")"
+		}
+	}
+	return name
+}
+
 func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.creating {
 		return f.creationFrame(init, "")
@@ -826,20 +836,15 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				e.CastWarning = loss
 			}
 		}
+		unguarded := false
 		if e.ID == f.Target && liveBlast(&e) && !e.Returning {
 			var names []string
 			for j := range f.Progress.Size {
 				guarded := f.guarded(j) && f.shieldCoversImpact(&e)
 				if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) && (!guarded || f.lethalImpact(j, e.Remaining)) {
 					e.ExposedSlots |= 1 << j
-					label := f.Company[j].Name
-					for other := range f.Progress.Size {
-						if other != j && strings.EqualFold(f.Company[other].Name, label) {
-							label += " (" + f.Company[j].Role + ")"
-							break
-						}
-					}
-					names = append(names, label)
+					unguarded = unguarded || !guarded
+					names = append(names, f.impactName(j))
 				}
 			}
 			e.Exposed = strings.Join(names, ", ")
@@ -879,6 +884,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					e.CastWarning = phase.Levy.Warning
 					if phase.Rebound != "" {
 						e.CastWarning = phase.Rebound
+						if unguarded {
+							e.ReboundTarget = f.impactName(f.aftershockTarget(&e, point{e.AOEX, e.AOEZ}))
+						}
 					}
 					break
 				}

@@ -354,6 +354,14 @@ func TestGuardianRebound(t *testing.T) {
 				if notice.CastWarning != phase.Rebound || notice.WindupCue != phase.Release || notice.ExposedSlots != 1 {
 					t.Fatal("guardian warning", mode, notice.CastWarning, notice.WindupCue, notice.ExposedSlots)
 				}
+				if notice.ReboundTarget != f.Company[healer].Name {
+					t.Fatal("wrong rebound forecast", mode, notice.ReboundTarget)
+				}
+				f.Members[striker], f.Members[healer] = f.Members[healer], f.Members[striker]
+				if got := f.frame(false).Enemies[i].ReboundTarget; got != f.Company[striker].Name {
+					t.Fatal("rebound forecast ignored movement", mode, got)
+				}
+				f.Members[striker], f.Members[healer] = f.Members[healer], f.Members[striker]
 				f.events = nil
 				switch mode {
 				case "interrupt":
@@ -362,6 +370,11 @@ func TestGuardianRebound(t *testing.T) {
 					f.Shield = phase.Windup + .5
 				case "dodge":
 					f.Members[tank] = f.Members[striker]
+				}
+				if mode != "hit" {
+					if got := f.frame(false).Enemies[i].ReboundTarget; got != "" {
+						t.Fatal("prevented rebound still forecast", mode, got)
+					}
 				}
 				f.advanceFoe(i, phase.Windup)
 				cue := slices.ContainsFunc(f.events, func(event fieldEvent) bool { return event.Kind == "rupture" && event.Label == phase.Release })
@@ -372,6 +385,9 @@ func TestGuardianRebound(t *testing.T) {
 			mark := point{e.AOEX, e.AOEZ}
 			if mark != f.Members[healer] || e.Remaining != f.rules.Resonance.Windup {
 				t.Fatal("second mark", mark, f.Members)
+			}
+			if got := f.frame(false).Enemies[i].ReboundTarget; got != "" {
+				t.Fatal("aftershock forecast another rebound", got)
 			}
 			f = reloadOrders(t, f)
 			e = &f.Foes[i]

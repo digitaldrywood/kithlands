@@ -344,6 +344,8 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var font: Font = hud.font
 	var prompt := impact_prompt(hud)
 	var text: String = warning if prompt or warning else hud.toast
+	if prompt and hud.foe.get("rebound_target", ""):
+		text = "If hit, Aftershock targets %s" % hud.foe.rebound_target
 	var lines := PackedStringArray()
 	var widest := 0.
 	while prompt and lines.size() < 3:
