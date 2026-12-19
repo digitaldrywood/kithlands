@@ -23,8 +23,11 @@ func fresh(t *testing.T) *fieldSession {
 	f.step(fieldCommand{}, time.Unix(1, 0))
 	return f
 }
+
+const fieldPulse = 100 * time.Millisecond
+
 func pulse(f *fieldSession, c fieldCommand) fieldFrame {
-	return f.step(c, f.last.Add(100*time.Millisecond))
+	return f.step(c, f.last.Add(fieldPulse))
 }
 func waitFor(t *testing.T, f *fieldSession, ok func() bool) {
 	t.Helper()

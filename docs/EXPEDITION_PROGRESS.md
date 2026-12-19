@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 19 · Mira at the span
+
+On seed 1912 the first voyage put Rook and Mira in the same blast in Column. Both took 37. Mira healed Rook for 17 and had 63 mana when the next hit knocked her down and left Rook at 6 HP. The campaign had chosen Sustain, which does not dodge. Her boss profile does.
+
+[96 matched replays](proofs/expedition-span-pT8cVLCs/timing.csv) used saved fights on the first two crossings. Each formation had eight reaction settings per voyage. With Sustain there were 12 knockdowns and two wipes in Column, eight knockdowns in Wedge, and none in Spread. With Mira on Auto there were no knockdowns in any formation. That result applies to this team, seed and rotation. No enemy or healer values changed.
+
+The replay originally failed when it expected confirmation of a guard and an interrupt sent with just 40 ms left on the second crossing. The simulation advances in 100 ms steps. It now records rejected late presses separately and still fails on an unconfirmed timely counter. The CSV uses −100 for no counter attempt and counts successful guards and interrupts. A late press uses that input opportunity.
+
+The 688-encounter simulation ran with disposable saves. A test overlay reloaded both checkpoints independently using replayWarnings. To repeat through the campaign from server, run `GOMAXPROCS=1 KITHLANDS_SPAN_REPLAY=profiles KITHLANDS_PILGRIMAGE=1912/grand-relaxed KITHLANDS_PILGRIMAGE_LOOT=auto go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v -timeout 60m`.
+
 ## December 19 · Choosing a quest by its reward
 
 In headless Chrome at 1280 × 720, F opened Old Tor’s first offer. Tab switched to [the second quest](proofs/expedition-fit-v9b8DOVC/host.webp), showing Alden’s mail helm and its level-three requirement separately from the level-five quest. Enter [accepted that quest](proofs/expedition-fit-v9b8DOVC/active.webp) and left the other one available. Shift+Tab and the arrow keys also switch topics. Finished entries are skipped. Page Up and Page Down still browse pages.

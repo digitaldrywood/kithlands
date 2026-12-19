@@ -87,17 +87,17 @@ func rotationWithoutCounters(v fieldFrame) string {
 
 // KITHLANDS_WARNING_DELAYS=1 KITHLANDS_PILGRIMAGE=2048/profiles-archivist,9107/profiles-archivist go test . -run '^TestPilgrimage$' -count=1 -v
 func (p *pilgrimage) warningDelays(single bool) {
-	p.replayWarnings("cf_boss", "", single)
+	p.replayWarnings("cf_boss", "", single, false)
 }
 
-func (p *pilgrimage) replayWarnings(boss, formation string, single bool) {
+func (p *pilgrimage) replayWarnings(boss, formation string, single, autoHealer bool) {
 	if formation != "" {
-		p.t.Logf("Boss %s, formation %s", boss, formation)
+		p.t.Logf("Boss %s, formation %s, healer auto override %t", boss, formation, autoHealer)
 	}
 	if single {
-		p.t.Log("SINGLE seed,team,delay_ms,warnings,no_hint,interrupts,guards,during_cast,damage,low_pct,downs,wipes,won")
+		p.t.Log("SINGLE seed,team,delay_ms,warnings,no_hint,interrupts,guards,during_cast,damage,low_pct,downs,wipes,won,late")
 	} else {
-		p.t.Log("REACTION seed,team,delay_ms,warnings,first_blocked,interrupts,guards,aftershocks,hits,damage,low_pct,downs,wipes,won,seconds")
+		p.t.Log("REACTION seed,team,delay_ms,warnings,first_blocked,interrupts,guards,aftershocks,hits,damage,low_pct,downs,wipes,won,seconds,late")
 	}
 	for _, delay := range []int{-1, 0, 3, 7, 11, 15, 19, 23} {
 		g := testGame(p.t)
@@ -109,6 +109,12 @@ func (p *pilgrimage) replayWarnings(boss, formation string, single bool) {
 		if f.Progress.HP != p.f.Progress.HP || f.Members != p.f.Members || f.Elapsed != p.f.Elapsed || f.Mana != p.f.Mana || !maps.Equal(f.Cooldowns, p.f.Cooldowns) {
 			p.t.Fatal("unmatched warning replay")
 		}
+		if autoHealer {
+			f.updateProfile(healer, fieldOrder{Mode: "switch", Switch: "auto"})
+			if f.selected(f.profilePair(healer).Switch) != "boss" {
+				p.t.Fatal("healer did not select the boss profile")
+			}
+		}
 		c := campaign{t: p.t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
 		if formation != "" {
 			c.input(fieldCommand{Formation: formation})
@@ -117,31 +123,43 @@ func (p *pilgrimage) replayWarnings(boss, formation string, single bool) {
 			}
 		}
 		w := warningClock{delay: delay, single: single}
-		interrupts, guards, overlapping := 0, 0, 0
+		interrupts, guards, overlapping, late := 0, 0, 0, 0
 		for c.ticks < 3600 && c.wipes == 0 && f.foe(boss) != nil {
 			action := w.counter(c.v, c.ticks)
 			if action != "" && c.v.Remaining > 0 {
 				overlapping++
+			}
+			if action == "" {
+				if c.ticks%9 == 0 {
+					action = rotationWithoutCounters(c.v)
+				}
+				c.tick(action)
+				continue
+			}
+			before := c.counters
+			expired := f.expiredCounter(action, fieldPulse.Seconds())
+			c.tick(action)
+			if expired && c.counters == before {
+				late++
+				continue
+			}
+			if c.counters != before+1 {
+				c.fail("unconfirmed " + action)
 			}
 			switch action {
 			case "interrupt":
 				interrupts++
 			case "guard":
 				guards++
-			case "":
-				if c.ticks%9 == 0 {
-					action = rotationWithoutCounters(c.v)
-				}
 			default:
 				c.fail("unexpected counter")
 			}
-			c.tick(action)
 		}
 		won := c.wipes == 0 && f.Rescue.Secured[boss]
 		if single {
-			p.t.Logf("SINGLE %d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%t", f.Seed, strings.Join(f.Lineup[:], "-"), delay*100, w.warnings, w.unavailable, interrupts, guards, overlapping, c.guardianDamage, c.low, c.downs, c.wipes, won)
+			p.t.Logf("SINGLE %d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%t,%d", f.Seed, strings.Join(f.Lineup[:], "-"), delay*100, w.warnings, w.unavailable, interrupts, guards, overlapping, c.guardianDamage, c.low, c.downs, c.wipes, won, late)
 		} else {
-			p.t.Logf("REACTION %d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%t,%.1f", f.Seed, strings.Join(f.Lineup[:], "-"), delay*100, w.warnings, w.unavailable, interrupts, guards, c.aftershocks, c.guardianHits, c.guardianDamage, c.low, c.downs, c.wipes, won, f.Elapsed-p.f.Elapsed)
+			p.t.Logf("REACTION %d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%t,%.1f,%d", f.Seed, strings.Join(f.Lineup[:], "-"), delay*100, w.warnings, w.unavailable, interrupts, guards, c.aftershocks, c.guardianHits, c.guardianDamage, c.low, c.downs, c.wipes, won, f.Elapsed-p.f.Elapsed, late)
 		}
 		if !won && c.wipes == 0 || w.warnings == 0 || c.counters != interrupts+guards {
 			c.fail("incomplete warning replay or unconfirmed input")
