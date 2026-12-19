@@ -944,7 +944,8 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 	if e.ready:
 		var contact := str(e.get("turn_in", ""))
 		if contact:
-			lines.append("[color=#8de0b2]Turn in[/color]   " + contact)
+			var location := str(e.get("turn_in_place", ""))
+			lines.append("[color=#8de0b2]Turn in[/color]   " + contact + ("   ·   " + location if location and location != contact else ""))
 			var stop := str(e.label).trim_prefix("Go to ").trim_prefix("To ")
 			if e.action.begins_with("use:") and stop and stop.trim_prefix("Return to ") != contact:
 				lines.append("[color=#f3ce87]Next stop[/color]   " + stop)

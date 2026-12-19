@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Finding the way back
+
+Kit’s [work instructions](proofs/expedition-bakery-RmdQ4c/work-journal.webp) change with the selected wheat bed, mill or oven. After a [delivery](proofs/expedition-bakery-RmdQ4c/delivery-journal.webp), the journal keeps the first island’s outcome alongside the next task. The [turn-in](proofs/expedition-bakery-RmdQ4c/return-journal.webp) names the person and the place. Moving during a timed interaction [explains why it stopped](proofs/expedition-bakery-RmdQ4c/interrupted.webp).
+
+TestDetourCampaign checked the return location for both reward paths in nine homelands. TestDetourBakery checked interruption and changing instructions through reloads. Godot ran field_journal_test.gd headless. In isolated Chrome runs of expedition-council.mjs, Alden accepted the errand, milled, baked, delivered to Driftwood kitchen and saved. Separate runs checked movement during cutting and choosing a reward at the quay.
+
 ## December 19 · Charcoal and orchard baskets
 
 [Ashfall baskets](proofs/expedition-embers-WcCPcL/orchard.webp) hold rounded fruit with leaves and stems. Charcoal has glowing seams. The close study camera moved to clear a quest marker in the [earlier view](proofs/expedition-flight-PlBVoK/rook-motion.webp). The gameplay camera stayed put. Only two of 281 meshes changed. Ashfall gained 64,233 bytes and Frontier gained 4,606 bytes.

@@ -129,6 +129,7 @@ type journalEntry struct {
 	TrophySite  *fieldSite    `json:"trophy_site,omitempty"`
 	Prize       *journalPrize `json:"prize,omitempty"`
 	TurnIn      string        `json:"turn_in,omitempty"`
+	TurnInPlace string        `json:"turn_in_place,omitempty"`
 	Subtask     bool          `json:"subtask,omitempty"`
 	Supply      string        `json:"supply,omitempty"`
 	Sale        string        `json:"sale,omitempty"`

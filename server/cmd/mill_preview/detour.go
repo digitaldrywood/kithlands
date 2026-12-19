@@ -770,7 +770,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			dest = workID(d.ID, n)
 			frame.Detour.Work = work
 			frame.Detour.Destination = dest
-			row.Description = work + "\n" + f.bakeryPlan(d, t)
+			row.Description = p.Bakery.Sites[n].Hint + "\n" + work + "\n" + f.bakeryPlan(d, t)
 			row.Subtask = true
 			row.Objective = f.bakeryObjective(d, n)
 		} else if p.Bakery != nil && t.load && !t.ready {
@@ -794,6 +794,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 				row.Description = p.Ready
 			}
 			row.TurnIn = p.Host
+			row.TurnInPlace = aim.Name
 			row.Label = "Return to " + p.Host
 			row.Objective = row.Label + " · " + aim.Name
 		}

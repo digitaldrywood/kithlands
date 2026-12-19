@@ -235,6 +235,12 @@ async function run() {
     assert.equal(active.pinned, "detour_alden");
     await press("Escape");
     await shot("tracking");
+    assert.match(active.quests[0].description, /sickle/);
+    if (keyboard) {
+      await press("j");
+      await shot("work-journal");
+      await press("Escape");
+    }
     const reopened = await open([710, 220]);
     assert.equal(reopened.errand.status, "active");
     assert.match(reopened.clue, /sickle/);
@@ -248,6 +254,22 @@ async function run() {
       await page.mouse.click(455, 590);
       await shot("approach-bed");
       await nearby;
+      if (process.argv.includes("--interrupt")) {
+        const started = frame((f) => f.gathering === bed);
+        await press("f");
+        await started;
+        const stopped = frame(
+          (f) => !f.gathering && f.message?.includes("Stand still"),
+        );
+        await page.keyboard.down("w");
+        try {
+          const result = await stopped;
+          assert.equal(result.detour.harvest?.[bed] ?? 0, 0);
+        } finally {
+          await page.keyboard.up("w");
+        }
+        await shot("interrupted");
+      }
       for (let count = 1; count <= 3; count++) {
         const gathered = frame((f) => f.detour?.harvest?.[bed] === count);
         await press("f");
@@ -392,6 +414,12 @@ async function run() {
     return;
   }
   if (reward) {
+    if (keyboard) {
+      await frame((f) => f.quests?.[0]?.turn_in_place);
+      await press("j");
+      await shot("return-journal");
+      await press("Escape");
+    }
     const card = await open();
     assert.equal(card.errand.status, "ready");
     assert.equal(card.errand.choices.length, 2);

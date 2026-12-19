@@ -244,6 +244,9 @@ func _check_tracking() -> void:
 	Journal.describe(reader, offer, comparison)
 	assert(comparison[0].contains("Quest details") and comparison[1].ends_with("4 XP") and comparison[2] == "Token")
 	var finish := {"done": false, "ready": true, "turn_in": "Elin", "description": "A new shift", "reward": "16 XP", "label": "Go to Vale ferry", "action": "use:ferry"}
+	var quay := PackedStringArray()
+	Journal._objective({"done": false, "ready": true, "turn_in": "Kit", "turn_in_place": "Bread quay", "description": "Delivered", "reward": "24 XP", "label": "Return to Kit", "action": "use:quay"}, quay)
+	assert(quay[0].ends_with("Kit   ·   Bread quay") and quay[1].ends_with("24 XP"))
 	var remote := PackedStringArray()
 	Journal._objective(finish, remote)
 	assert(remote[0].ends_with("Elin") and remote[1].ends_with("Vale ferry") and remote[2].ends_with("16 XP"))

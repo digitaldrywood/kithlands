@@ -630,6 +630,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		c.Action = ""
 	}
 	if f.direction != (point{}) || c.Go || c.Action != "" {
+		if f.gathering != "" && c.Action == "" {
+			f.Progress.Message = "Interrupted by movement · Stand still until the bar fills."
+		}
 		f.gathering = ""
 		f.gatherCast = fieldCast{}
 	}

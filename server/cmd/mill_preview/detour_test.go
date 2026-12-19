@@ -165,7 +165,7 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign, slot string, stop
 				c.turn("reply:" + card.Replies[0].ID)
 				continue
 			}
-			if row := c.v.Quests[0]; !row.Ready || !strings.Contains(row.Objective, "Return to "+d.Detour.Host) || !strings.Contains(row.Objective, host.Name) || row.Action != "use:"+host.ID {
+			if row := c.v.Quests[0]; !row.Ready || !strings.Contains(row.Objective, "Return to "+d.Detour.Host) || !strings.Contains(row.Objective, host.Name) || row.TurnInPlace != host.Name || row.Action != "use:"+host.ID {
 				t.Fatal("missing return directions", row)
 			}
 			if stopAtReward {
@@ -1542,6 +1542,9 @@ func TestDetourBakery(t *testing.T) {
 	if f.gathering != "" || f.Marks["wheat:"+detourID(id)] != 0 || f.Marks["cut:"+station(0).ID] != 0 {
 		t.Fatal("interrupted harvest counted")
 	}
+	if !strings.Contains(f.Progress.Message, "Stand still") {
+		t.Fatal("missing interruption guidance", f.Progress.Message)
+	}
 	tracker := func(delivered int, destination, objective, stock string) {
 		t.Helper()
 		v := f.frame(false)
@@ -1551,6 +1554,14 @@ func TestDetourBakery(t *testing.T) {
 		row := v.Quests[0]
 		if row.ID != detourID(id) || row.Action != "use:"+destination || row.Progress != fmt.Sprintf("%d / 3", delivered) || !strings.Contains(row.Objective, objective) || row.Ready != (delivered == 3) {
 			t.Fatalf("expected %q after %d deliveries, got %+v", objective, delivered, row)
+		}
+		for i, job := range d.Detour.Bakery.Sites {
+			if strings.Contains(row.Description, job.Hint) != (destination == workID(id, i)) {
+				t.Fatalf("wrong journal instructions for %s: %s", destination, row.Description)
+			}
+		}
+		if row.Ready && row.TurnInPlace != host.Name {
+			t.Fatal("missing return location", row)
 		}
 		if stock != "" && v.Detour.Work != stock {
 			t.Fatalf("wanted stock %q, got %q", stock, v.Detour.Work)
