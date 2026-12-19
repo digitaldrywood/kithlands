@@ -5,7 +5,7 @@ class TestWeather extends Node3D:
 	var surfaces := []
 
 
-const BUDGET := {"Atoll": 3100, "Basalt": 800, "Cinder": 1800, "Coral": 1650, "Fan": 1700, "Kelp": 900}
+const BUDGET := {"Atoll": 3100, "Basalt": 800, "Caldera": 800, "Cinder": 1800, "Coral": 1650, "Fan": 1700, "Kelp": 900}
 
 
 func _initialize() -> void:
@@ -28,6 +28,8 @@ func _initialize() -> void:
 				if not vertices[i].is_finite() or not normals[i].is_finite() or normals[i].length() < 0.9:
 					return fail("Broken geometry on " + kind)
 			var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+			if kind == "Caldera" and not _vent_faces(vertices, data[Mesh.ARRAY_COLOR], indices):
+				return fail("Caldera must separate the molten center from its rock walls")
 			if kind == "Basalt" and not _closed_columns(vertices, normals, indices):
 				return fail("Check basalt edges, triangle area and face normals")
 			triangles += indices.size() / 3
@@ -54,7 +56,7 @@ func _initialize() -> void:
 			return fail("Reef surfaces need weather without canopy fading on " + kind)
 	if not materials.Thicket.get_shader_parameter("thicket"):
 		return fail("Lost thicket fading")
-	var masks := {"Colony": "colony", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock", "Basalt": "natural_rock"}
+	var masks := {"Colony": "colony", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock", "Basalt": "natural_rock", "Caldera": "natural_rock"}
 	for kind in masks:
 		if not materials[kind].get_shader_parameter(masks[kind]) or materials[kind] not in weather.surfaces:
 			return fail("Lost sightline mask or weather on " + kind)
@@ -68,6 +70,24 @@ func _initialize() -> void:
 	weather.free()
 	print("Verified vegetation, basalt and isolated materials ", counts)
 	quit()
+
+
+func _vent_faces(vertices: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:
+	if colors.size() != vertices.size():
+		return false
+	var molten := 0
+	for triangle in range(0, indices.size(), 3):
+		var count := 0
+		for corner in range(triangle, triangle + 3):
+			var i := indices[corner]
+			var p := vertices[i]
+			if colors[i].r > .79 and Vector2(p.x, p.z).length() < .5:
+				count += 1
+		if count == 3:
+			molten += 1
+		elif count != 0:
+			return false
+	return molten > 0 and molten * 3 < indices.size()
 
 
 func _closed_columns(vertices: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array) -> bool:

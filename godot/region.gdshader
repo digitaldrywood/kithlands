@@ -9,6 +9,7 @@ uniform bool nursery;
 uniform bool conservatory;
 uniform bool spring;
 uniform bool basalt;
+uniform bool caldera;
 uniform bool lava_bounce;
 uniform bool crafted;
 uniform bool hearth;
@@ -88,10 +89,18 @@ void vertex(){
 		float nz=NORMAL.z/slope;
 		NORMAL=normalize(vec3(NORMAL.x,NORMAL.y-rise*nz,nz));
 	}
+	bool vent=caldera && COLOR.r>.79 && length(VERTEX.xz)<.5;
+	if(vent){
+		float pulse=sin(TIME*2.8+dot(MODEL_MATRIX[3].xz,vec2(.38,.61))+VERTEX.x*6.-VERTEX.z*4.);
+		VERTEX.xz*=1.26;
+		VERTEX.y=.965+.16*(VERTEX.y-.416)+.047*pulse;
+		NORMAL=normalize(vec3(NORMAL.x,NORMAL.y/.16,NORMAL.z));
+	}
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
 	cutting = vec4(0.,0.,0.,VERTEX.y);
+	if(caldera) cutting.xyz=vec3(VERTEX.xz,vent ? 1. : 0.);
 	if(colony && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
 		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,1.6,0.);
 		cutting.z=1.-smoothstep(3.9,4.55,distance(CAMERA_POSITION_WORLD,center));
@@ -606,13 +615,21 @@ void fragment(){
 		float rim=1.-clamp(dot(NORMAL,VIEW),0.,1.);
 		float pearl=smoothstep(.35,.62,COLOR.g)*smoothstep(.12,.26,COLOR.g-COLOR.r);
 		float bone=smoothstep(.35,.75,COLOR.r);
-		float tide=.5+.5*sin(13.*position.y+4.*stain+6.*rim-.85*TIME);
-		vec3 nacre=mix(vec3(.08,.64,.59),vec3(.48,.72,1.),tide);
 		vec4 pores=texture(lithic,p*2.3);
-		NORMAL=projected_bump(n,(pores.rg-.5)*.28*(1.-pearl),VIEW_MATRIX,NORMAL);
-		ALBEDO=mix(COLOR.rgb*(.69+.42*pores.b),nacre*(.36+.43*rim),pearl);
-		EMISSION=nacre*pearl*(.18+.45*rim*rim+.12*tide)+bone*vec3(.045,.033,.018);
-		ROUGHNESS=mix(.51+.24*pores.a,.16,pearl);
+		vec2 bed=position.xz+position.y*vec2(.38,-.27);
+		vec4 layer=texture(cleft,bed*1.7+.11*detail);
+		float phase=position.y*64.+layer.b*5.+7.*detail+4.*stain;
+		float shell=.5+.5*sin(phase+rim*5.)*(1.-smoothstep(.65,3.,fwidth(phase)));
+		float tide=.5+.5*sin(13.*position.y+4.*stain+6.*rim-.85*TIME);
+		vec3 nacre=mix(vec3(.026,.25,.34),vec3(.31,.78,.72),tide);
+		nacre=mix(nacre,vec3(.72,.58,.93),shell*shell*(.22+.48*rim));
+		float salt=smoothstep(.38,.82,pores.a*.32+layer.a*.28+detail*.4);
+		float patina=bone*salt*(1.-smoothstep(.15,1.55,position.y));
+		vec3 ivory=COLOR.rgb*(.47+.55*pores.b)*mix(vec3(1.),vec3(.19,.59,.52),patina);
+		NORMAL=projected_bump(n,(pores.rg-.5)*mix(.45,.045,pearl),VIEW_MATRIX,NORMAL);
+		ALBEDO=mix(ivory,nacre*(.34+.45*rim)*(.64+.44*layer.b),pearl);
+		EMISSION=nacre*pearl*(.09+.48*rim*rim+.18*shell)+bone*vec3(.04,.026,.014);
+		ROUGHNESS=mix(.46+.27*pores.a,.13+.11*shell,pearl);
 		SPECULAR=.32+.52*pearl;
 	} else if(natural_rock){
 		// Only natural rock needs three projections. Reconstruct each packed
@@ -631,7 +648,15 @@ void fragment(){
 		vec3 bump = mat3(VIEW_MATRIX)*slope*1.36;
 		NORMAL = normalize(NORMAL+bump-NORMAL*dot(bump,NORMAL));
 		AO = surface.x;
-		if(basalt && COLOR.r>.98){
+		if(caldera && cutting.z>.5){
+			float radius=length(cutting.xy);
+			vec2 eddy=position.xz*1.72+vec2(-.12,.09)*TIME;
+			float swirl=texture(grain,eddy+surface.y*.19).r;
+			float crust=smoothstep(.24,.68,.59*surface.y+.42*swirl+radius*.45-.28);
+			vec3 magma=mix(vec3(2.2,.92,.18),vec3(1.37,.107,.016),crust);
+			EMISSION=magma*(1.-.96*smoothstep(.51,.86,crust));
+			ALBEDO=vec3(.065,.019,.012);
+		} else if((basalt || caldera) && COLOR.r>.98){
 			float heat=smoothstep(.17,.47,COLOR.g);
 			float crust=smoothstep(.28,.82,.58*surface.x+.42*detail);
 			vec3 core=mix(vec3(.29,.025,.004),vec3(1.28,.53,.073),heat);

@@ -400,6 +400,8 @@ func flush() -> void:
 		elif kind in ["Elder", "Caldera", "Atoll"] or kind in bank_kinds:
 			if kind == "Elder":
 				instance.material_override = materials.Grove
+			elif kind == "Caldera":
+				instance.material_override = materials.Caldera
 			elif kind == "Atoll":
 				instance.material_override = materials.Shelf
 			elif kind == "Pollard":

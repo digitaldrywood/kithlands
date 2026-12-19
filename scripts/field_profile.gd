@@ -97,6 +97,9 @@ func _stage_region(snapshot: Dictionary, zone: Dictionary) -> void:
 	snapshot.sky.place = zone.id
 	snapshot.events = []
 	snapshot.combat = false
+	snapshot.target = ""
+	for key in ["scout_id", "can_scout", "focus", "reinforcements"]:
+		snapshot.erase(key)
 	snapshot.nearby = []
 	snapshot.can_swap = false
 	snapshot.hide_objective = true
@@ -564,14 +567,14 @@ func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool,
 	await _window(place + "-" + kind.to_lower(), 1200)
 	if bounce and kind == "Basalt":
 		await _lava_study()
-	if _coast_motion and kind in ["Basalt", "Atoll"]:
-		await _coast_arc(camera, focus, place)
+	if _coast_motion:
+		await _coast_arc(camera, focus, place, kind == "Caldera")
 	if sweep and kind == "Atoll":
 		await _reef_sweep(camera, focus)
 	camera.transform = original
 
 
-func _coast_arc(camera: Camera3D, focus: Vector3, place: String) -> void:
+func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> void:
 	var original := camera.transform
 	if place == "fenn":
 		var closest := INF
@@ -598,11 +601,16 @@ func _coast_arc(camera: Camera3D, focus: Vector3, place: String) -> void:
 		var t := frame / 144.
 		var yaw := lerpf(-.6, .6, t)
 		var distance := (3.8 if place == "fenn" else 5.3) - 1.2 * sin(t * PI)
-		camera.global_position = focus + distance * (arm.rotated(Vector3.UP, yaw) + Vector3.UP * .54)
+		var elevation := .54
+		if vent:
+			distance = 5.3 - 2.9 * sin(t * PI)
+			elevation += .97 * sin(t * PI)
+		camera.global_position = focus + distance * (arm.rotated(Vector3.UP, yaw) + Vector3.UP * elevation)
 		camera.look_at(focus)
 		await RenderingServer.frame_post_draw
 		if frame % 18 == 0:
-			_capture_motion("%s-coast%02d" % [place, frame / 18], {"frame": frame, "yaw": yaw, "radius": distance})
+			var label := place + ("-vent" if vent else "-coast")
+			_capture_motion("%s%02d" % [label, frame / 18], {"frame": frame, "yaw": yaw, "radius": distance, "elevation": elevation})
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
 	camera.transform = original

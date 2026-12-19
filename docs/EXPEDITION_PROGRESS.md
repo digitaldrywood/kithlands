@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Pearl layers and molten vents
+
+The [hanging pearls](proofs/expedition-nacre-WDUfTZoy/fenn-coast04.webp) now show fine bands at close range and blue-green deposits along the foot of each nursery rib. At [Ashfall](proofs/expedition-nacre-WDUfTZoy/rook-caldera.webp) the orange spikes became a shallow moving pool with a crust. The headless botany test checks that each vent face belongs entirely to rock or molten material. The exterior test checks that only Ashfall gets the vent material. The benchmark clears the scouting target from the previous region when moving its synthetic party. Live targeting still comes from the server.
+
+Reviewed [Glasshouse Hollow](proofs/expedition-nacre-WDUfTZoy/fenn.webp) and [Ashfall Orchard](proofs/expedition-nacre-WDUfTZoy/rook.webp) with and without the HUD, the [three geology views](proofs/expedition-nacre-WDUfTZoy/rock.webp) and camera movement past [the nursery](proofs/expedition-nacre-WDUfTZoy/fenn-motion.webp), [basalt](proofs/expedition-nacre-WDUfTZoy/rook-motion.webp) and [over the vent](proofs/expedition-nacre-WDUfTZoy/vent-motion.webp). Smoke intermittently obscures the pool from the side. The overhead view shows the hot rim. Close plants still have angular edges.
+
+Headless Chrome at 1280×720 on export 21852 recorded [59.9–60 FPS across seven fixed views](proofs/expedition-nacre-WDUfTZoy/timings.json). Reflected lava changed mean GPU time by +0.59, +0.33, +0.23 and −0.31 ms across four alternating pairs. These samples cover a scripted tour, excluding load and transition times. Run FIELD_PROFILE=1 FIELD_PORT=21852 bash scripts/expedition.command web on an unused port with a private save and FIELD_COAST_MOTION=1 FIELD_LAVA_BOUNCE=1 FIELD_GPU_TIMING=1 node client/e2e/expedition-benchmark.mjs 21852. Native Metal comparison remains open.
+
 ## December 19 · Clearance at the House of Reeds
 
 From the same point beside the hall, compare Oren’s legs and the nearest window across four camera angles [before](proofs/expedition-entrances-5NmvwkGh/before.webp), [with a recessed window](proofs/expedition-entrances-5NmvwkGh/recess.webp) and [after](proofs/expedition-entrances-5NmvwkGh/after.webp). The carved roots and rails now sit inside the walking boundary. Keeping the entire lower facade under one depth curve prevents the tall backing panel from covering the lamps and panes. The original arch depth returns above the windows. Plants can still overlap the ankles. Server movement and doorway entry rules are unchanged.
