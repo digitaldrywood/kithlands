@@ -144,6 +144,7 @@ type errandChoice struct {
 	Icon       string `json:"icon"`
 	Summary    string `json:"summary"`
 	Comparison string `json:"comparison"`
+	NextHunt   string `json:"next_hunt,omitempty"`
 }
 
 func (f *fieldSession) showGearReceipt(details *errandDetails, g fieldItem) {

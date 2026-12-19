@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Comparing a reserve relic
+
+The full suite caught a mismatch for a benched hero. The reward now presents the next patrol separately from the stat change. [Brin’s two choices](proofs/expedition-reserve-8YMUw1/brin.webp) show which fight each relic unlocks. TestBenchedContractPreview and TestContractRelicPaths passed on rerun.
+
 ## December 18 · What the town kept
 
 At the [mother tree](proofs/expedition-tending-qW0Vml/rook-land3678.webp), the children hang [six ember jars](proofs/expedition-tending-qW0Vml/rook-first.webp). Seta makes room for an apprentice with [two seats and a kiln gong](proofs/expedition-tending-qW0Vml/rook-second.webp). At the [dispensary](proofs/expedition-tending-qW0Vml/fenn-land3678.webp), the new shipment carries [raised shell marks and paired ridges](proofs/expedition-tending-qW0Vml/fenn-first.webp) or [violet glass with a mint sign](proofs/expedition-tending-qW0Vml/fenn-second.webp). Unpledged visits retain their existing scenery. The server reads kept vows after restoration without changing the save format.

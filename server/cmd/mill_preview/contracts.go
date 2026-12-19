@@ -728,7 +728,7 @@ func (f *fieldSession) contractCard() *councilCard {
 		piece := f.fittedFor(f.gearAtSerial(prize.ID, quality, quality, details.Level, f.Serial+1), hero)
 		choice := f.gearChoice(piece.Slot, piece, hero, &kit)
 		route := d.route(min(3, c.Tier+1), len(details.Choices)+1)
-		choice.Comparison += "\nNext hunt · " + route.Objective
+		choice.NextHunt = route.Objective
 		details.Choices = append(details.Choices, choice)
 	}
 	details.Bonus = f.supplyNames(f.contractSupplies(c.ID))

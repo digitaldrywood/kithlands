@@ -92,7 +92,7 @@ func TestContractRelicPaths(t *testing.T) {
 					f.warp(f.contractGoal().point)
 					card := pulse(f, fieldCommand{Action: "use:" + f.contractGoal().ID}).Council
 					want := d.Followups[min(tier, 2)-1].Routes[option]
-					if card == nil || !strings.Contains(card.Errand.Choices[option].Comparison, want.Objective) {
+					if card == nil || card.Errand.Choices[option].NextHunt != want.Objective {
 						t.Fatal("missing route preview", tier, card)
 					}
 					pulse(f, fieldCommand{Action: "reply:contract:" + reply})

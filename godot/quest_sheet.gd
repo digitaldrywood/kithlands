@@ -278,6 +278,10 @@ func _rewards(data: Dictionary, y: float, pending: bool) -> float:
 		var bottom := _reward_text(button, reward.name, x, 5, w, 17, CREAM)
 		bottom = _reward_text(button, reward.summary, x, bottom, w, 15, GOLD)
 		bottom = _reward_text(button, reward.comparison, x, bottom, w, 15, Color("c4ebe4"))
+		if reward.get("next_hunt"):
+			var route := "Next hunt · " + str(reward.next_hunt)
+			button.accessibility_name += "  " + route
+			bottom = _reward_text(button, route, x, bottom, w, 15, Color("c4ebe4"))
 		button.size = Vector2(BODY + 10, maxf(65, bottom + 6))
 		art.position = Vector2(x - 55, (button.size.y - 46) * .5)
 		button.get_child(0).position.y = (button.size.y - 24) * .5
