@@ -1035,7 +1035,7 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 			return true
 	if not guide or not entry.has("stride"):
 		_release_stance(entry)
-		for key in ["turn_angle", "pivot", "start_yaw", "reversal", "last_report", "report_age", "velocity", "rate", "stride", "settle", "destination"]:
+		for key in ["turn_angle", "pivot", "start_yaw", "reversal", "last_report", "report_age", "velocity", "rate", "stride", "settle", "destination", "departure"]:
 			entry.erase(key)
 		for leg in entry.get("legs", []):
 			leg.thigh.rotation = Vector3.ZERO
@@ -1045,6 +1045,12 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 		if not guide:
 			rig.position = entry.home
 			return false
+		var arm: Node3D = entry.body.get_node("GloveR")
+		var wrist: Node3D = arm.get_node("WristR")
+		entry.departure = {
+			"elapsed": 0., "arm": arm.quaternion, "wrist": wrist.quaternion,
+			"lean": entry.body.rotation.z, "tilt": entry.body.get_node("Cowl").rotation.z,
+		}
 		entry.hand.basis = Basis.IDENTITY
 		entry.hand.set_blend_shape_value(0, 0.)
 		entry.hand.set_blend_shape_value(1, 0.)
@@ -1158,6 +1164,8 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	else:
 		_pivot(entry, offset, dt, .01 if guide.has("heading") else .72)
 	Pose.traveler_pose(rig, t, entry.stride * PI + PI, weight)
+	if entry.has("departure"):
+		_lower_arm(entry, dt)
 	if swimmer:
 		_swim_turn(entry, angle_difference(facing, rig.rotation.y) / dt, dt)
 	elif entry.has("pivot"):
@@ -1174,6 +1182,20 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	var look := clampf(angle_difference(rig.rotation.y, yaw), -.45, .45)
 	entry.look = lerpf(entry.get("look", 0.), look, 1. - exp(-dt * 10.))
 	head.rotation.y += entry.look
+
+
+func _lower_arm(entry: Dictionary, dt: float) -> void:
+	var pose: Dictionary = entry.departure
+	pose.elapsed += dt
+	var amount := smoothstep(0., .32, pose.elapsed)
+	var arm: Node3D = entry.body.get_node("GloveR")
+	var wrist: Node3D = arm.get_node("WristR")
+	arm.quaternion = pose.arm.slerp(Quaternion(Vector3.RIGHT, arm.rotation.x), amount)
+	wrist.quaternion = pose.wrist.slerp(Quaternion(Vector3.RIGHT, wrist.rotation.x), amount)
+	entry.body.rotation.z = pose.lean * (1. - amount)
+	entry.body.get_node("Cowl").rotation.z = pose.tilt * (1. - amount)
+	if amount >= 1.:
+		entry.erase("departure")
 
 
 func _shift(entry: Dictionary, t: float, watch: int, check: float, dt: float) -> void:

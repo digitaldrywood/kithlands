@@ -402,6 +402,32 @@ func _swimmer_turn(hz: int, direction: float) -> void:
 	check(speed < 3.6 and acceleration < 16. and sweep > .2 and trail > .1, label)
 
 
+func _departure(id: String, hz: int, wave: bool) -> void:
+	residents._person(id, Vector3.ZERO, 0, "Trader")
+	var person: Dictionary = residents.locals.back()
+	person.contact.bind(person.body)
+	person.greeted = 0. if wave else -6.
+	person.pause = 0.
+	residents._gesture(person, 1.)
+	var arm: Node3D = person.body.get_node("GloveR")
+	var wrist: Node3D = arm.get_node("WristR")
+	var start := arm.rotation
+	check(start.z > .5 if wave else start.y < -.5, id + " missing departure pose")
+	person.guide = "visitor"
+	residents.fellow._guide = {"visit": "visitor", "guide": {"x": .5, "z": .3}}
+	var dt := 1. / hz
+	var peak := 0.
+	for frame in int(hz * .5):
+		var before := arm.quaternion
+		var hand := wrist.quaternion
+		residents._escort(person, Vector3.ZERO, 1. + frame * dt, dt)
+		peak = maxf(peak, maxf(before.angle_to(arm.quaternion), hand.angle_to(wrist.quaternion)) * hz)
+	var label := "%s %d Hz wave %s peak %.2f" % [id, hz, wave, peak]
+	check(peak < 12., label + " abrupt departure")
+	check(absf(arm.rotation.z) + absf(arm.rotation.y) + absf(wrist.rotation.z) < .001, label + " retained gesture")
+	residents.fellow._guide = {}
+
+
 func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
 	var standing := 0.
@@ -1106,6 +1132,16 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--departure" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			for hz in [30, 60, 120]:
+				for wave in [false, true]:
+					_departure(id, hz, wave)
+			residents.unload(id)
+			await process_frame
+		if "--departure" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--footfalls" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "vara", "sol"]:
 			for hz in [30, 60, 120]:

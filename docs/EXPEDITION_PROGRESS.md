@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Lowering a greeting on departure
+
+A guide kept the roll of a wave or the inward twist from holding a ledger. The shoulder and wrist now ease into the walking pose over 0.32 seconds while the head and torso straighten. `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --departure` failed both the speed and residual rotation checks in all 54 cases before the fix. All nine races passed at 30, 60 and 120 Hz for both starting poses afterward. The full civic test also passed. [Chrome before and after](proofs/expedition-departure-67xdox/67xdox.jpg) with `node client/e2e/expedition-turn.mjs 21709 --guide --escort --hero=alden` and the previous export on 21708 shows the normal departure after dialogue. The guide travelled 1.65 m in both. The peak wave is covered by the headless test because the greeting can end during dialogue.
+
 ## December 18 · Keeping combo timers visible
 
 After taking control of Alden, the leadership card used to cover the first combo timer. [Desktop](proofs/expedition-bar-CCLe8F/CCLe8F.jpg) and [emulated tablet](proofs/expedition-bar-CCLe8F/trHVRC.jpg) now show the Aegis deadline alongside the portrait and skill. `node client/e2e/expedition-party-battle.mjs 21708 --hybrids` passed with and without `--touch`. The headless `field_finds_test.gd` caught ten overlaps before the change and none after, covering the entrance animation, four receipt lines and five screen sizes.
