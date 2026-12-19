@@ -1736,6 +1736,8 @@ static func _blocks_view(eye: Vector3, anchor: Vector3, feet: Vector3, size: Vec
 func _clear_travel_view() -> void:
 	var leader = actors[state.party[int(state.leader)].id]
 	var anchor: Vector3 = leader.position + Vector3.UP * (.84 * leader.rig.scale.y + .24 * riding_pull)
+	if leader.jumping and not leader.mount:
+		anchor.y += leader.rig.position.y
 	var traveling: bool = not state.get("combat", false) and not leader.down
 	for member in state.party:
 		var ally = actors.get(member.id)
@@ -1768,6 +1770,10 @@ func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
 				var reach := .81 * size.x + (.16 if hidden else 0.)
 				covered = offset.y > -.15 and offset.y < 2.1 * size.y and Vector2(offset.x, offset.z).length_squared() < reach * reach
 				size.x *= .64
+			var overlap := rig.position - anchor
+			var clearance := .46 * rig.scale.x + (.15 if hidden else 0.)
+			if absf(overlap.y + .84) < 1.45 and Vector2(overlap.x, overlap.z).length_squared() < clearance * clearance:
+				covered = true
 			covered = covered or _blocks_view(camera.position, anchor, rig.position, size, hidden)
 			if not covered and rig.position.distance_squared_to(camera.position) < 12. and entry.has("prop"):
 				var prop: MeshInstance3D = entry.prop

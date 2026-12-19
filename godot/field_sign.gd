@@ -180,6 +180,9 @@ static func arrange_captions(camera: Camera3D, tags: Array[Label3D], leader: Nod
 	var areas: Array[Rect2] = []
 	var head := raised_head(camera, leader)
 	if head.has_area():
+		var waist: Vector3 = leader.rig.global_position + Vector3.UP * .82 * leader.rig.scale.y
+		if not camera.is_position_behind(waist):
+			head = head.expand(camera.unproject_position(waist))
 		areas.append(head)
 	if leader.mount:
 		var muzzle: Vector3 = leader.mount._poll.global_position

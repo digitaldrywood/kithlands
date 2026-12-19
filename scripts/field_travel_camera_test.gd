@@ -98,6 +98,14 @@ func _bystanders(game) -> void:
 	game._clear_bystanders([person], anchor, true)
 	_check(person.body.visible, "Host hidden after moving basket")
 	person.erase("prop")
+	rig.position = anchor - Vector3.UP * .84
+	game._clear_bystanders([person], anchor, true)
+	_check(not person.body.visible, "Trainer intersects the hero")
+	game._clear_bystanders([person], anchor + Vector3.UP, true)
+	_check(not person.body.visible, "Trainer intersects the airborne hero")
+	rig.position += Vector3.RIGHT * 1.4
+	game._clear_bystanders([person], anchor, true)
+	_check(person.body.visible, "Trainer missing after landing")
 	rig.position = game.camera.position - Vector3.UP * 1.5
 	game._clear_bystanders([person], anchor, true)
 	_check(not person.body.visible and not person.contact.visible, "Camera inside host")

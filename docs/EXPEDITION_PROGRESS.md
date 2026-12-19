@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Jumping past a trainer
+
+The [full frame before](proofs/expedition-travel-haP51X/6331sZ.jpg) corrects the earlier diagnosis. The ice stays behind Vara. Isel’s name covered her back. [After the change](proofs/expedition-travel-haP51X/haP51X.jpg), the name moves left and the trainer yields while their bodies overlap. The cutaway follows the height of the airborne rig. The ring and gate stay in place. I inspected headless Chrome sequences for [Vara](proofs/expedition-travel-haP51X/show-vara3646.jpg) and [Fenn](proofs/expedition-travel-haP51X/show-fenn3646.jpg). Fenn’s standing view still includes the vendor at the bottom of the frame.
+
+Ran `FIELD_PORT=21712 nice -n 18 bash scripts/expedition.command build`, `node client/e2e/expedition-turn.mjs 21712 --jump --arc --front-view --hero=vara` and the same for fenn. Headless Godot passed field_sign_test.gd and field_travel_camera_test.gd with the isolated mount save. Native visual review remains open.
+
 ## December 18 · Keeping Vara visible beside a vendor
 
 The camera missed a basket because the vendor was standing off to one side. Compare [the blocked view](proofs/expedition-jump-Y19XEN/vara3645.jpg) and [the same angle after checking the carried item](proofs/expedition-jump-Y19XEN/vara-after3645.jpg). [Vara’s jump](proofs/expedition-jump-Y19XEN/show-vara3645.jpg) used `node client/e2e/expedition-turn.mjs 21711 --jump --arc --front-view --hero=vara`. The basket clears but the ice briefly blocks the moving jump. The headless travel camera test passed against an isolated mount fixture on port 63759, including the return of the vendor when the item moves aside.

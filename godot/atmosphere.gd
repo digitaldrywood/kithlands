@@ -291,7 +291,9 @@ func track(state: Dictionary, actors: Dictionary) -> void:
 				var lift: float = actor.bones.leap.lift if actor.jumping else 0.
 				ray = Vector4(point.x, point.y + 1.44 + lift * .82, point.z, 2.46 + lift * .24)
 			else:
-				ray = Vector4(point.x, point.y + 1.02, point.z, 1.26 if i == 0 else 1.09)
+				var chest: float = actor.rig.position.y + 1.02 * actor.rig.scale.y
+				var radius := (1.26 if i == 0 else 1.09) * maxf(1., actor.rig.scale.y)
+				ray = Vector4(point.x, point.y + chest, point.z, radius)
 		RenderingServer.global_shader_parameter_set(keys[i], ray)
 	var target = actors.get(state.get("target", ""))
 	var mark := Vector4.ZERO
