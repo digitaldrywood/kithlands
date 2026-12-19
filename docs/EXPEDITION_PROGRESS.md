@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Dodging the first attack
+
+The first two patrols in Alden, Mira, Brin, Kest, Vara, Oren and Sol use 14 named attacks with independent timing and range. Bats and wolves rush the original mark. Slimes and stone throwers stay back. If everyone clears the circle the enemy is stunned for 1.45 to 1.95 seconds. Rook and Fenn keep their existing vent and surge fights.
+
+I inspected the [warning](proofs/expedition-openers-G5MrVilT/warning.webp) and [counterattack cue](proofs/expedition-openers-G5MrVilT/opening.webp) in headless Chrome using isolated starter saves. Alden kept 35 HP after backing away from Rope dive. Brin also dodged Tunnel rush in the first pass. I replaced the stale detection notice and checked the new message on Alden. TestOriginOpening covers taking the hit, interrupting and dodging after reloading during the windup on all 14 attacks. The general balance simulator covers the underlying RPG, separate from these field scenarios.
+
 ## December 19 · Reef schools and kiln bridges
 
 The [pennantfish](proofs/expedition-shoal-H1uOaa/turn.webp) change their spacing through bends, beat their tails faster as they surge and pitch upward when clearing a sightline. The WebGL test ran the position calculations from field_school_test.gd in an isolated scene. Over 120 samples the angle between the inner and middle fish varied by 0.008 radians before and 0.386 after. Minimum horizontal centre spacing was 0.707 m overall and 1.160 m in the same lane with alternating tail beat seeds and no rest offsets. Fish at different depths can still overlap in projection.

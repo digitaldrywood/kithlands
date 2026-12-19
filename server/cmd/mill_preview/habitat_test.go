@@ -7,6 +7,72 @@ import (
 	"testing"
 )
 
+func TestOriginOpening(t *testing.T) {
+	count := 0
+	for _, d := range fresh(t).storyDefs {
+		for step, s := range d.Openers {
+			count++
+			for _, mode := range []string{"stay", "dodge", "interrupt"} {
+				t.Run(d.ID+"/"+s.Name+"/"+mode, func(t *testing.T) {
+					f := fresh(t)
+					pulse(f, fieldCommand{Action: "story:" + d.ID})
+					f.Chapters[d.ID] = step
+					i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == d.stepID(step) })
+					e := &f.Foes[i]
+					start := e.point
+					f.warp(e.add(point{-3, 0}))
+					mark, hp := f.anchor(), f.Progress.HP[0]
+					f.advanceFoe(i, .1)
+					if e.Cast != s.Name || e.Remaining != s.Windup || e.Radius != s.Radius {
+						t.Fatal("missing opener", e)
+					}
+					f.advanceFoe(i, .3)
+					if mode == "dodge" {
+						f = reloadOrders(t, f)
+						e = &f.Foes[i]
+						f.Members[0] = mark.add(point{0, 3})
+					}
+					if !slices.ContainsFunc(f.frame(false).Enemies, func(v fieldEnemy) bool {
+						return v.ID == e.ID && v.CastWarning == s.Warning && v.WindupCue == f.rules.Foes[e.Kind].Release
+					}) {
+						t.Fatal("missing warning", e)
+					}
+					if mode == "interrupt" {
+						f.stopCast(e)
+						f.advanceFoe(i, .1)
+						if liveBlast(e) || e.Marked != 0 || e.dist(start) > .1*f.rules.Foes[e.Kind].Speed+1e-6 || hp != f.Progress.HP[0] {
+							t.Fatal("interrupted strike continued", e)
+						}
+						return
+					}
+					f.advanceFoe(i, e.Remaining-.2)
+					if mark != (point{e.AOEX, e.AOEZ}) || (s.Travel > 0) != (start != e.point) || e.point == mark {
+						t.Fatal("bad approach", start, mark, e)
+					}
+					before := len(f.events)
+					f.advanceFoe(i, .21)
+					hits := 0
+					for _, event := range f.events[before:] {
+						if event.Kind == "rupture" && event.Actor == e.ID && event.Label == f.rules.Foes[e.Kind].Release {
+							hits++
+						}
+					}
+					evade := mode == "dodge"
+					if evade && f.Progress.Message != s.Name+" dodged • Strike back!" {
+						t.Fatal(f.Progress.Message)
+					}
+					if hits != 1 || liveBlast(e) || evade != (hp == f.Progress.HP[0]) || evade != (e.Stun == s.Recovery) {
+						t.Fatal("wrong impact", hits, hp, f.Progress.HP, e)
+					}
+				})
+			}
+		}
+	}
+	if count != 14 {
+		t.Fatal("unexpected opening count", count)
+	}
+}
+
 func nativeTrial(t *testing.T, id string) (*fieldSession, int) {
 	t.Helper()
 	f := fresh(t)

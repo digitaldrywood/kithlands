@@ -2,6 +2,10 @@
   {
     "id": "alden",
     "foeNames": {"1": "Sluice Bat", "3": "Floodgate Slime"},
+    "openers": {
+      "1": {"name": "Rope dive", "warning": "Dodge the dive to stun the bat.", "windup": 2.45, "radius": 1.45, "reach": 4, "travel": 0.68, "recovery": 1.8},
+      "3": {"name": "Sluice spray", "warning": "Dodge the spray to stun the slime.", "windup": 2.15, "radius": 1.85, "reach": 4.55, "travel": 0, "recovery": 1.45}
+    },
     "opening": {"speaker":"Warden Elin","request":"Hear that scraping? A bat’s tangled in the sluice rope. If the wheel catches now, it’ll tear the axle out. Drive the bat off, then help me reset the stone."},
     "jump": {"style": "alden", "height": 0.77, "duration": 0.73},
     "heritage": {"anchor": 2, "x": 0, "z": -1, "name": "The Ferry Winch", "mode": "sequence", "pattern": [2, 0, 1], "controls": ["Rope", "Drum", "Bell"], "hint": "Ring the bell before tying the rope. Wind the drum last.", "finish": "The ferry brings a cradle across the flood. Small knots mark the newborns.", "reward": "flax"},
@@ -46,6 +50,10 @@
   {
     "id": "mira",
     "foeNames": {"1": "Well Bat", "3": "Living Blight"},
+    "openers": {
+      "1": {"name": "Echo plunge", "warning": "Dodge the plunge to stun the bat.", "windup": 2.35, "radius": 1.5, "reach": 3.85, "travel": 0.5, "recovery": 1.75},
+      "3": {"name": "Spore pool", "warning": "Leave the pool to stun the blight.", "windup": 2.25, "radius": 2, "reach": 4.55, "travel": 0, "recovery": 1.55}
+    },
     "opening": {"speaker":"Speckled petals","request":"The speckles rub off on your fingers. They smell of stagnant water. A bat shrieks from the well, drowning out the whisper of your name."},
     "jump": {"style": "mira", "height": 1.02, "duration": 0.82},
     "heritage": {"anchor": 2, "x": -1, "z": 0, "name": "The Hollow Well", "mode": "links", "pattern": [0, 1, 0], "controls": ["Rain", "Mist", "Root"], "hint": "Fill all three wells. Rain feeds Mist, Mist feeds Root. Root feeds only itself.", "finish": "Three notes join. A spring long thought dry stirs beneath your feet.", "reward": "sage"},
@@ -65,6 +73,10 @@
   {
     "id": "brin",
     "foeNames": {"1": "Mine Raider", "3": "Shaft Wolf"},
+    "openers": {
+      "1": {"name": "Loose shale", "warning": "Dodge the shale to stun the raider.", "windup": 2.55, "radius": 1.7, "reach": 5.8, "travel": 0, "recovery": 1.75},
+      "3": {"name": "Tunnel rush", "warning": "Sidestep the rush to stun the wolf.", "windup": 2.1, "radius": 1.55, "reach": 4.55, "travel": 0.64, "recovery": 1.6}
+    },
     "opening": {"speaker":"Rock face","request":"Three knocks answer yours through the stone. Get past the raiders and bring the children up in the lift."},
     "jump": {"style": "brin", "height": 0.58, "duration": 0.64},
     "heritage": {"anchor": 3, "x": 0, "z": -1, "name": "The Supper Lift", "mode": "sequence", "pattern": [1, 2, 0], "controls": ["Crank", "Chain", "Latch"], "hint": "Seat the chain, slide the latch, then turn the crank.", "finish": "The lift brings two copper bowls up from the sealed seam. Someone kept the table set.", "reward": "iron"},
@@ -84,6 +96,10 @@
   {
     "id": "kest",
     "foeNames": {"1": "Trail Wolf", "3": "Egg Poacher"},
+    "openers": {
+      "1": {"name": "Briar pounce", "warning": "Dodge the pounce to stun the wolf.", "windup": 2.4, "radius": 1.5, "reach": 4.25, "travel": 0.63, "recovery": 1.95},
+      "3": {"name": "Sling volley", "warning": "Dodge the volley to stun the poacher.", "windup": 2, "radius": 1.7, "reach": 5.8, "travel": 0, "recovery": 1.55}
+    },
     "opening": {"speaker":"Flattened bracken","request":"A kestrel feather clings to a boot print beside the empty nest. Follow the trail and bring the eggs home."},
     "jump": {"style": "kest", "height": 1.24, "duration": 0.94},
     "heritage": {"anchor": 6, "x": 0, "z": -1, "name": "The Returning Wind", "mode": "dials", "pattern": [1, 2, 2], "controls": ["Gale", "Wing", "Tail"], "hint": "One gust, two folded wings, two tail feathers. Set the kite to fly.", "finish": "A strip of blue cloth flutters on the line. The lost scout has seen your signal.", "reward": "honey"},
@@ -128,6 +144,10 @@
   {
     "id": "vara",
     "foeNames": {"1": "Court Lookout", "3": "Watch Hound"},
+    "openers": {
+      "1": {"name": "Slate shower", "warning": "Dodge the slate to stun the lookout.", "windup": 2.5, "radius": 1.65, "reach": 5.8, "travel": 0, "recovery": 1.85},
+      "3": {"name": "Gate lunge", "warning": "Sidestep the lunge to stun the hound.", "windup": 2.05, "radius": 1.55, "reach": 4.35, "travel": 0.51, "recovery": 1.5}
+    },
     "opening": {"speaker":"Court informant","request":"I saw them write your sister’s name in the ledger. The lookout keeps it under the broken clock. I can hold the door, but you’ll have to get past him."},
     "jump": {"style": "vara", "height": 0.98, "duration": 0.8},
     "heritage": {"anchor": 3, "x": 0, "z": 1, "name": "The Melt Registry", "mode": "links", "pattern": [0, 1, 1], "controls": ["Seal", "Ink", "Ice"], "hint": "Light all names. Seal also turns Ink. Ink also turns Ice. Ice turns alone.", "finish": "A second ledger shines through the ice. The debts were paid three winters ago.", "reward": "silver"},
@@ -147,6 +167,10 @@
   {
     "id": "oren",
     "foeNames": {"1": "Reed Bat", "3": "Pool Blight"},
+    "openers": {
+      "1": {"name": "Reed swoop", "warning": "Dodge the swoop to stun the bat.", "windup": 2.45, "radius": 1.55, "reach": 4.2, "travel": 0.75, "recovery": 1.8},
+      "3": {"name": "Bitter bloom", "warning": "Leave the bloom to stun the blight.", "windup": 2.25, "radius": 1.95, "reach": 4.55, "travel": 0, "recovery": 1.55}
+    },
     "opening": {"speaker":"Reed shrine","request":"The reeds whisper of a seed adrift in the moonlight. Keep it safe until it takes root."},
     "jump": {"style": "oren", "height": 0.66, "duration": 0.8},
     "heritage": {"anchor": 5, "x": 1, "z": 0, "name": "The Floating Cradle", "mode": "dials", "pattern": [2, 2, 1], "controls": ["Reed", "Vine", "Seed"], "hint": "Two rings of reed, two twists of vine and one seed will hold a new home.", "finish": "A reed island breaks free. Its roots carry the name of the newest child.", "reward": "reed"},
@@ -166,6 +190,10 @@
   {
     "id": "sol",
     "foeNames": {"1": "Cloister Guardian", "3": "Oil Scavenger"},
+    "openers": {
+      "1": {"name": "Bell rush", "warning": "Sidestep the rush to stun the guardian.", "windup": 2.45, "radius": 1.6, "reach": 4.25, "travel": 0.68, "recovery": 1.85},
+      "3": {"name": "Broken tiles", "warning": "Dodge the tiles to stun the scavenger.", "windup": 2.05, "radius": 1.8, "reach": 5.8, "travel": 0, "recovery": 1.5}
+    },
     "opening": {"speaker":"Broken oath","request":"Only the last words of your oath survive the flood. Pass the guardian and find what remains of the cloister flame."},
     "jump": {"style": "sol", "height": 0.8, "duration": 0.78},
     "heritage": {"anchor": 4, "x": 0, "z": -1, "name": "The Hearth Choir", "mode": "links", "pattern": [1, 0, 1], "controls": ["Wick", "Oil", "Coal"], "hint": "Kindle every lamp. Wick also turns Oil. Oil also turns Coal. Coal turns alone.", "finish": "The bronze bell hums. Candlelight reaches the empty seats along the nave.", "reward": "sunroot"},

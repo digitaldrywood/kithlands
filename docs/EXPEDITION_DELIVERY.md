@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Your first dodge
+
+Watch the circle under your feet. Step outside it before the cast finishes. The Sluice Bat dives at the spot you left. When the purple stun timer appears, press Enter to close the gap and use your first attack. Ranged heroes can fire from outside the circle. Rook and Fenn keep their own local fights.
+
 ## Holding an enemy’s attention
 
 Select the enemy you want the tank to hold. “Melee on Alden · Rook 91% threat” means the enemy is attacking Alden and Rook is close to pulling it away. If you control Rook, hold your next big attack until Alden builds a lead. If you control Alden, keep hitting that enemy. The warning appears at 80% and shows only the closest challenger. A ground attack replaces it with a dodge warning.

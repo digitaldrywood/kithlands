@@ -896,6 +896,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if liveBlast(&e) && !e.Aftershock {
 			spec := f.combatSpec(e.fieldEnemy)
 			e.WindupCue = spec.Release
+			if s := f.currentPatrol(i).opener; s != nil && e.Cast == s.Name {
+				e.CastWarning = s.Warning
+			}
 			if trap := f.world.Patrols[i].Trap; trap != nil {
 				switch e.Cast {
 				case trap.Opener.Name:

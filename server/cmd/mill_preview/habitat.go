@@ -13,6 +13,11 @@ type storyHabitat struct {
 	}
 	Encounters []nativeEncounter
 }
+type storyStrike struct {
+	patrolStrike
+	Reach, Travel, Recovery float64
+}
+
 type nativeEncounter struct {
 	Step                  int
 	Variant, Name, Cast   string
@@ -89,10 +94,7 @@ func (f *fieldSession) nativeAppearance(e *fieldEnemy) {
 }
 
 // Commit to the position marked at the start, even if the player dodges.
-// Only the final part of the warning moves the mantis. Re-test the straight
-// path each frame so a corner or crossing cannot put it through a wall.
-func (f *fieldSession) surge(e *foeState, n *nativeEncounter, dt float64) {
-	travel := n.habitat.Travel
+func (f *fieldSession) approachMark(e *foeState, travel, dt float64) {
 	remaining := min(e.Remaining, travel)
 	step := dt - (e.Remaining - remaining)
 	if step <= 0 || e.Bind > 0 {
