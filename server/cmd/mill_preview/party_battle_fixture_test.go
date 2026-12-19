@@ -145,6 +145,48 @@ func TestPartyBattleFixture(t *testing.T) {
 	}
 }
 
+func TestWolfBreakContact(t *testing.T) {
+	f := marchingTrio(t)
+	f.journalAction("guide:seen")
+	e := f.foe("wood_wolf")
+	f.warp(e.add(point{Z: 1.45}))
+	f.Members[healer] = e.add(point{Z: -1.2})
+	f.Members[striker] = e.add(point{X: 1.9, Z: 4})
+	f.Target = e.ID
+	e.Chasing, e.Threat[tank], e.Timer = true, 300, 3
+	f.Attack = [3]float64{4, 4, 4}
+	path := filepath.Join(t.TempDir(), "wolf.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(g, fieldCommand{Init: true})
+	wolf := g.foe(e.ID)
+	if distance := wolf.dist(g.Members[healer]); distance > 1.21 || distance < 1.19 {
+		t.Fatal("lost opening positions", distance)
+	}
+	for tick := range 26 {
+		pulse(g, fieldCommand{})
+		distance := wolf.dist(g.Members[healer])
+		if distance <= foeMeleeReach || !g.aidVisible(healer, tank) {
+			t.Fatal("unable to withdraw while supporting tank", tick, distance, g.Members)
+		}
+	}
+	if distance := wolf.dist(g.Members[healer]); distance < 4.5 || distance >= g.attackReach(healer) || wolf.HP <= 0 {
+		t.Fatal("failed to rejoin ranged formation", distance, wolf.HP)
+	}
+	if dest := os.Getenv("KITHLANDS_WOLF_FIXTURE"); dest != "" {
+		if err := os.Link(path, dest); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestNinthLockDefenders(t *testing.T) {
 	f := lockCampaign(t).f
 	f.Lock = &lockRun{Phase: "steward", Leg: 3, Captains: f.Lineup}

@@ -1470,5 +1470,6 @@ Added December 12 at the player's request.
 - [x] Offer [four or five careers per ancestry](proofs/expedition-classes-1calfDYR/README.md), including a plate healer, a support damage dealer and a control tank. Keep the three active party slots.
 - [x] Keep [both sides of a ranged fight](proofs/expedition-range-tPoFbjGT/README.md) in view during class drill handoffs.
 - [x] [Try both flanks](proofs/expedition-sunrise-ZcLCBZSr/README.md) before abandoning ranged positions at a wall.
+- [x] [Step out of melee before circling back to ranged positions](EXPEDITION_PROGRESS.md#december-19--breaking-contact)
 - [x] [Avoid secondary melee threats and practice a two-way ranged fight](proofs/expedition-amber-NYl0iNOC/README.md).
 - [x] Position companions according to their reach, available cover and front line. Show incoming and outgoing ranged attacks and distinguish melee from ranged opponents on the target panel.

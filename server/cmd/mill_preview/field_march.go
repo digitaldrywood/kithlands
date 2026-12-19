@@ -229,7 +229,7 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 		if block := f.nearBlast(next, clearance); block != nil {
 			center := point{block.AOEX, block.AOEZ}
 			if f.attackReach(member) > 3 && goal.dist(center) <= block.Radius && f.mesh.clear(center, goal) {
-				return f.waitOutsideBlast(at, center, block.Radius+clearance, step)
+				return f.safeOutwardStep(at, center, block.Radius+clearance, step)
 			}
 			if danger := f.blastAt(next); danger != nil {
 				return f.skirtBlast(at, goal, danger, step)
@@ -293,7 +293,7 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 	return at.toward(best, step)
 }
 
-func (f *fieldSession) waitOutsideBlast(at, center point, radius, step float64) point {
+func (f *fieldSession) safeOutwardStep(at, center point, radius, step float64) point {
 	distance := at.dist(center)
 	if distance >= radius || distance == 0 {
 		return at

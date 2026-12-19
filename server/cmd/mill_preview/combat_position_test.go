@@ -699,6 +699,61 @@ func TestBacklineWithdrawalThroughChoke(t *testing.T) {
 	}
 }
 
+func TestBacklineBreakContact(t *testing.T) {
+	for _, member := range []int{healer, striker} {
+		f := marchingTrio(t)
+		e := positionParty(f, point{X: 1.5})
+		e.Kind = "wolf"
+		settleParty(t, f)
+		f.Members[member] = e.add(point{X: 1.2})
+		for range 2 {
+			before := f.Members[member]
+			f.move(.2 / f.moveSpeed(member))
+			if before.dist(f.Members[member]) > .200001 {
+				t.Fatal("escaped faster than movement speed", member)
+			}
+		}
+		if distance := e.dist(f.Members[member]); distance <= foeMeleeReach {
+			t.Errorf("member %d still within reach after two steps at %.3f m", member, distance)
+		}
+		settleParty(t, f)
+		if distance := e.dist(f.Members[member]); distance < 4.5 || distance >= f.attackReach(member) || !f.aidVisible(healer, tank) {
+			t.Fatal("lost firing position or healing lane", member, f.Members)
+		}
+	}
+}
+
+func TestBacklineBlockedRetreat(t *testing.T) {
+	for _, hazard := range []string{"blast", "wall", "melee", "patrol", "tether"} {
+		t.Run(hazard, func(t *testing.T) {
+			f := marchingTrio(t)
+			e := positionParty(f, point{})
+			e.Kind = "wolf"
+			at, goal := point{X: 1.2}, point{X: -5}
+			switch hazard {
+			case "blast":
+				e.AOEX, e.Radius, e.Remaining = 2.3, 1, 1
+			case "wall":
+				f.mesh = makeMesh([]fieldRect{{W: 2.6, D: 10}}, nil)
+			case "melee", "patrol":
+				other := *e
+				other.ID, other.point = "flanker", point{X: 3}
+				if hazard == "patrol" {
+					other.Chasing, other.Aggro = false, 4
+					other.X = at.X + f.detectionRange(other.ID, f.world.Patrols[1].Group, other.Aggro) + .25
+				}
+				f.Foes = append(f.Foes, other)
+			case "tether":
+				f.Members[f.Leader] = point{X: at.X - formationTether}
+			}
+			next := f.skirtMelee(at, at.toward(goal, .2), goal)
+			if next.X > at.X || next.dist(at) > .200001 || !f.mesh.clear(at, next) {
+				t.Fatal("unsafe retreat", at, next)
+			}
+		})
+	}
+}
+
 func TestBacklineCrossing(t *testing.T) {
 	for _, member := range []int{healer, striker} {
 		for _, obstacle := range []string{"target", "add"} {

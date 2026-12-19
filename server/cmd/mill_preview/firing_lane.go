@@ -279,7 +279,13 @@ func (f *fieldSession) skirtMelee(at, next, goal point) point {
 	if block == nil {
 		return next
 	}
-	return f.skirtCircle(at, goal, block.point, meleeBuffer, at.dist(next), func(p point) bool {
+	step := at.dist(next)
+	if block.dist(at) <= foeMeleeReach && block.dist(goal) >= meleeBuffer {
+		if escape := f.safeOutwardStep(at, block.point, meleeBuffer, step); escape != at {
+			return escape
+		}
+	}
+	return f.skirtCircle(at, goal, block.point, meleeBuffer, step, func(p point) bool {
 		return f.meleeAt(at, p, block) == nil
 	})
 }

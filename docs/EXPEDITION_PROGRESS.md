@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Breaking contact
+
+When a melee enemy blocks the path back to formation, ranged companions caught within striking distance can step directly away before circling. The escape checks walls, party distance, other attacks, nearby patrols and ground warnings. A blocked step leaves the existing flank search available.
+
+TestBacklineBreakContact reproduced both companions ending two 20 cm steps at 1.233 m from the wolf. They now clear its 1.55 m reach within the same two steps. TestBacklineBlockedRetreat covers five hazards. TestWolfBreakContact checks the healer’s sightline to the tank through 26 ticks after loading a live encounter. The Backline, CombatPosition and Tactics test groups passed, as did make balance-sim.
+
+[Headless Chrome comparison](proofs/expedition-withdraw-kfx0FY/wolf.webp) shows the previous build above the new one. Both runs loaded the same disposable save with Mira 1.2 m away. The [original](proofs/expedition-withdraw-kfx0FY/21755.csv) and [updated](proofs/expedition-withdraw-kfx0FY/21756.csv) positions end at 6.09 m. Browser responses vary in duration. The equal-distance test establishes the difference in clearance.
+
 ## December 19 · Finding the way back
 
 Kit’s [work instructions](proofs/expedition-bakery-RmdQ4c/work-journal.webp) change with the selected wheat bed, mill or oven. After a [delivery](proofs/expedition-bakery-RmdQ4c/delivery-journal.webp), the journal keeps the first island’s outcome alongside the next task. The [turn-in](proofs/expedition-bakery-RmdQ4c/return-journal.webp) names the person and the place. Moving during a timed interaction [explains why it stopped](proofs/expedition-bakery-RmdQ4c/interrupted.webp).
