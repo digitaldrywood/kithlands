@@ -318,6 +318,20 @@ async function run() {
         await shot("delivered");
         await press("j");
         await shot("delivery-journal");
+        await press("Escape");
+        const listing = page.waitForResponse(
+          (r) => r.url().includes("list=1") && r.ok(),
+        );
+        await press("F8");
+        const [adventure] = await (await listing).json();
+        assert.equal(adventure.location, kitchen.name);
+        assert.equal(adventure.recap, kitchen.firstBasket.line);
+        assert.match(adventure.objective, /Cut wheat/);
+        await shot("delivery-saved");
+        await page.setViewportSize({ width: 840, height: 1020 });
+        await shot("delivery-portrait");
+        await press("F8");
+        await frame((f) => f.detour?.lit === 2 && !f.detour?.cargo);
       }
     }
     assert.deepEqual(errors, []);

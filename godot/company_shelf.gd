@@ -32,6 +32,13 @@ var landscape := TextureRect.new()
 var back := Button.new()
 var status := Label.new()
 var retry := Button.new()
+var preview := Control.new()
+var vista := TextureRect.new()
+var tint := TextureRect.new()
+var place := Label.new()
+var chapter := Label.new()
+var recap := Label.new()
+var next_step := Label.new()
 
 
 func _ready() -> void:
@@ -53,6 +60,7 @@ func _ready() -> void:
 	settings.setup(self)
 	Folio.decorate(page)
 	_landscape()
+	_build_preview()
 	Folio.decorate(settings)
 	Folio.heading(settings.heading)
 	_button(tune, "Settings   ·   F9", page)
@@ -164,6 +172,115 @@ func _label(title: String, pt: int, y: int, color: Color) -> void:
 	page.add_child(label)
 
 
+func _build_preview() -> void:
+	page.add_child(preview)
+	preview.hide()
+	preview.clip_contents = true
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.add_child(vista)
+	vista.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vista.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vista.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var wash := GradientTexture2D.new()
+	wash.gradient = Gradient.new()
+	wash.gradient.colors = PackedColorArray([Color("08121fff"), Color("091524ed"), Color("09152412")])
+	wash.gradient.offsets = PackedFloat32Array([0., .56, .93])
+	tint.texture = wash
+	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.add_child(tint)
+	tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for label in [place, chapter, recap, next_step]:
+		preview.add_child(label)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	place.add_theme_color_override("font_color", GOLD)
+	chapter.add_theme_color_override("font_color", IVORY)
+	Folio.heading(chapter)
+	recap.add_theme_color_override("font_color", Color("d0e0e5"))
+	recap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	next_step.add_theme_color_override("font_color", Color("93efd4"))
+	preview.draw.connect(func():
+		preview.draw_rect(Rect2(Vector2.ZERO, preview.size), Color("0a1725"))
+	)
+
+
+func _arrange_slots() -> void:
+	var wide := page.size.x > 600.
+	var columns := 3 if wide else 1
+	var last := active
+	for card in cards:
+		if card.has("hero") or card.get("unavailable"):
+			last = maxi(last, int(card.slot))
+	var full := 9 if selecting_copy or confirming or last > 6 or not cards.any(func(c): return c.has("hero")) else (6 if last > 3 else 3)
+	var pitch := Vector2((page.size.x - 40) / columns, 130 if wide else 90)
+	for i in rows.size():
+		var row := rows[i]
+		if i < full:
+			row.size = pitch - Vector2(12, 10)
+			row.position = Vector2(26, 126) + Vector2(i % columns, floori(float(i) / columns)) * pitch
+		else:
+			var spacing := (page.size.x - 42.) / (9 - full)
+			row.position = Vector2(26. + (i - full) * spacing, 468. if wide else 886.)
+			row.size = Vector2(spacing - 10., 46.)
+	var top := 126. + pitch.y * floorf(float(full) / columns)
+	preview.position = Vector2(26., top)
+	preview.size = Vector2(page.size.x - 52., (458. if wide else 876.) - top if full < 9 else 0.)
+
+
+func _preview_card(index: int) -> void:
+	preview.hide()
+	if index < 0 or index >= cards.size() or selecting_copy or confirming:
+		return
+	var card: Dictionary = cards[index]
+	if not card.has("hero") or card.get("unavailable"):
+		return
+	var location: String = card.get("location", "")
+	var memory: String = card.get("recap", "")
+	var objective: String = card.get("objective", "")
+	if preview.size.y < 65.:
+		return
+	var tall := preview.size.y > 250.
+	var height := preview.size.y
+	var width := preview.size.x
+	var inset := 20.
+	var text_width := width - (40. if tall else 316.)
+	var start := height - 205. if tall else (2. if height < 100. else 14.)
+	if not memory and height > 155.:
+		start += 24.
+	if width < 600. and not tall:
+		text_width = width - 40.
+	vista.visible = HUD.PORTRAITS.has(card.hero)
+	if vista.visible:
+		vista.texture = load("res://gallery/%s.webp" % card.hero)
+	vista.position = Vector2(0. if tall else width * .44, 0.)
+	vista.size = Vector2(width - vista.position.x, height)
+	var wash: GradientTexture2D = tint.texture
+	wash.fill_from = Vector2(0., 1.) if tall else Vector2.ZERO
+	wash.fill_to = Vector2.ZERO if tall else Vector2.RIGHT * (1.6 if width < 600. else 1.)
+	place.text = card.name + ("   ·   " + location if location else "")
+	chapter.text = card.get("chapter", "")
+	recap.text = memory
+	next_step.text = "Next   ·   " + objective if objective else ""
+	var compact := height < 155.
+	next_step.visible = not compact
+	if compact and not memory:
+		recap.text = objective
+	var pt := 14 if compact else 17
+	for label in [place, chapter, recap, next_step]:
+		label.add_theme_font_size_override("font_size", pt)
+		label.size = Vector2(text_width, 0.)
+	place.position = Vector2(inset, start)
+	chapter.visible = not compact
+	chapter.add_theme_font_size_override("font_size", 23)
+	chapter.position = Vector2(inset, start + 27.)
+	recap.position = Vector2(inset, start + (27. if compact else 66.))
+	recap.max_lines_visible = 2 if compact else 3
+	recap.size.y = height - recap.position.y - (2. if compact else 40.)
+	next_step.position = Vector2(inset, height - 37.)
+	preview.show()
+
+
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var columns := 3 if screen.x >= screen.y else 1
@@ -173,13 +290,7 @@ func _layout() -> void:
 	for label in page.get_children():
 		if label is Label:
 			label.size.x = page.size.x
-	var pitch := Vector2((page.size.x - 40) / columns, 130 if columns == 3 else 90)
-	for i in rows.size():
-		rows[i].add_theme_font_size_override("font_size", 16 if columns == 3 else 15)
-		rows[i].size = pitch - Vector2(12, 10)
-		rows[i].position = (
-			Vector2(26, 126) + Vector2(i % columns, floori(float(i) / columns)) * pitch
-		)
+	_arrange_slots()
 	for label in [note, saved]:
 		label.clip_text = true
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -339,6 +450,7 @@ func _list() -> void:
 # A resize, hover or return from Settings must never restore slots from
 # a previous request after a failed save or copy.
 func _invalidate_cards() -> void:
+	preview.hide()
 	landscape.texture = null
 	retry.hide()
 	back.disabled = loading
@@ -429,6 +541,8 @@ func _start_copy() -> void:
 
 
 func _draw_cards() -> void:
+	preview.hide()
+	_arrange_slots()
 	empty_slot = 0
 	var can_copy := false
 	for card in cards:
@@ -485,8 +599,16 @@ func _rest_note() -> String:
 func _inspect(index: int) -> void:
 	if loading or selecting_copy or confirming or index >= cards.size():
 		return
+	if cards[index].has("hero"):
+		_preview_card(index)
+	else:
+		_preview_card(active - 1)
 	if cards[index].get("objective", ""):
-		note.text = cards[index].objective
+		if preview.visible:
+			note.text = _rest_note() if index == active - 1 else "Resume %s   ·   Slot %02d" % [cards[index].name, index + 1]
+		else:
+			var location: String = cards[index].get("location", "")
+			note.text = (location + "   ·   " if location else "") + cards[index].objective
 	elif not cards[index].has("hero") and not cards[index].get("unavailable", false):
 		note.text = "Return to character creation"
 		if index + 1 != active:
@@ -504,6 +626,7 @@ func _leave_card() -> void:
 func _clear_inspection() -> void:
 	if loading or selecting_copy or confirming or cards.is_empty():
 		return
+	_preview_card(active - 1)
 	if not empty_slot and cards[active - 1].has("hero"):
 		note.text = "All slots in use. Fresh starts need an empty slot." if cards.size() > 1 else _rest_note()
 	else:

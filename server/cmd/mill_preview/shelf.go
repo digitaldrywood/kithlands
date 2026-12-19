@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -22,6 +23,8 @@ type shelf struct {
 	sessions  [maxCompanies]*fieldSession
 }
 type saveCard struct {
+	Location  string `json:"location,omitempty"`
+	Recap     string `json:"recap,omitempty"`
 	Chapter   string `json:"chapter,omitempty"`
 	Objective string `json:"objective,omitempty"`
 	Party     int    `json:"party,omitempty"`
@@ -102,7 +105,10 @@ func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string) 
 			card.Level = f.heroLevel(id)
 			card.Minutes = int(f.Elapsed / 60)
 			card.Party = f.Progress.Size
-			card.Chapter, card.Objective = f.resumeNote()
+			v := f.frame(false)
+			card.Chapter, card.Objective = v.resumeNote()
+			card.Location = f.resumeLocation(&v)
+			card.Recap = shortRecap(f.resumeRecap(&v))
 		}
 		cards = append(cards, card)
 	}
@@ -143,6 +149,93 @@ func (s *shelf) duplicate(current *fieldSession, raw string) error {
 // describes its actual progress. Reading a shelf never advances the clock.
 func (f *fieldSession) resumeNote() (string, string) {
 	v := f.frame(false)
+	return v.resumeNote()
+}
+
+func (f *fieldSession) resumeLocation(v *fieldFrame) string {
+	var world struct {
+		Areas []struct {
+			fieldRect
+			Name string
+		}
+	}
+	if json.Unmarshal(f.raw, &world) == nil {
+		for _, area := range world.Areas {
+			if area.Name != "" && area.inside(f.anchor()) {
+				return area.Name
+			}
+		}
+	}
+	if v.RestArea != "" {
+		return v.RestArea
+	}
+	return f.almanac.Places[v.Sky.Place].Name
+}
+
+func shortRecap(text string) string {
+	line, _, _ := strings.Cut(text, "\n")
+	words := []rune(strings.TrimSpace(line))
+	if len(words) <= 100 {
+		return string(words)
+	}
+	prefix := string(words[:99])
+	if i := strings.LastIndexByte(prefix, ' '); i > 0 {
+		prefix = prefix[:i]
+	}
+	return prefix + "…"
+}
+
+func (f *fieldSession) resumeRecap(v *fieldFrame) string {
+	if f.Afterlife != nil {
+		switch f.Afterlife.Stage {
+		case "fallen":
+			return "Your party fell. Release at the graveyard or revive there with weakness."
+		case "spirit":
+			return "Return to your body as a spirit or revive at the graveyard with weakness."
+		case "weak":
+			return "Your party revived at the graveyard and is recovering from weakness."
+		}
+	}
+	if v.Guidance == "@frontier" && v.Frontier.Active {
+		return v.Frontier.Progress
+	}
+	if v.Guidance == "@story" {
+		if n := len(v.Story.Notes); n > 0 {
+			return v.Story.Notes[n-1].Text
+		}
+		return v.Story.Description
+	}
+	for _, q := range v.Quests {
+		if q.ID != v.Guidance || q.Done {
+			continue
+		}
+		if q.Offer {
+			offer := "Quest available"
+			if q.Region != "" {
+				offer += " in " + q.Region
+			}
+			if q.Level > 0 {
+				offer += fmt.Sprintf(" · Level %d", q.Level)
+			}
+			return offer
+		}
+		if id := f.errandID(); id != "" && q.ID == detourID(id) {
+			d := f.story(id)
+			if stop := f.firstBasket(d); stop != nil {
+				return stop.FirstBasket.Line
+			}
+			if v.Detour != nil && v.Detour.Cargo == id {
+				return d.Detour.Carry
+			}
+		}
+		if q.Progress != q.Objective {
+			return q.Progress
+		}
+	}
+	return ""
+}
+
+func (v *fieldFrame) resumeNote() (string, string) {
 	switch v.Guidance {
 	case "@frontier":
 		return v.Frontier.Name, v.Frontier.Objective

@@ -1430,6 +1430,7 @@ Design references include the [three switchable sets in Final Fantasy XII](https
 Added December 12 at the player's request.
 
 - [x] Explain the tools, skills, game structure and first experiments for young game makers in the README.
+- [x] [Preview the saved location, last story beat and next objective before switching slots](EXPEDITION_PROGRESS.md#december-18--returning-to-a-saved-story)
 - [x] Offer a save menu, resumable adventures and individual rested combat XP at safe lodgings.
 - [x] Give each hero two primary trades, related gathering skills and independent ranks. Leave common skills open to all.
 - [x] Limit animal and resource tracking to the controlled hero's capabilities.

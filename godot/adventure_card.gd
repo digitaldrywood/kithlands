@@ -76,6 +76,10 @@ func present(card: Dictionary, current: bool, copying: bool, first_empty := fals
 			action = "Save unavailable"
 		accessibility_name = "Slot %s, %s" % [tag, action]
 		_line(0, tag, 14, 8, 140, 14, ink)
+		if size.y < 60.:
+			_line(0, "+  " + slot, 0, 11, int(size.x), 16, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+			tooltip_text = "Create a hero in slot " + slot
+			return
 		var compact := empty and not copying and not first_empty and not current
 		if compact:
 			_line(1, "+", 0, int(size.y / 2) - 17, int(size.x), 24, PAPER, HORIZONTAL_ALIGNMENT_CENTER)
@@ -90,8 +94,12 @@ func present(card: Dictionary, current: bool, copying: bool, first_empty := fals
 	var chapter: String = card.get("chapter", "")
 	var objective: String = card.get("objective", "")
 	accessibility_name = "%s, %s, %s, %s, %s, %s" % [tag, card.name, career, group, clock, chapter]
-	accessibility_description = objective
-	tooltip_text = chapter + "\n" + objective
+	var details := PackedStringArray()
+	for key in ["location", "chapter", "recap", "objective"]:
+		if card.get(key, ""):
+			details.append(card[key])
+	accessibility_description = "\n".join(details)
+	tooltip_text = accessibility_description
 	var w := int(size.x) - 94
 	if wide:
 		_line(0, tag, 81, 5, 116, 14, ink)

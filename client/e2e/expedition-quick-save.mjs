@@ -173,7 +173,11 @@ try {
   await page.mouse.click(640, 204);
   const copyResponse = await copied;
   assert(copyResponse.ok());
-  assert.equal((await copyResponse.json())[1].party, 3);
+  const [source, copy] = await copyResponse.json();
+  assert.equal(copy.party, 3);
+  assert(source.location);
+  for (const key of ["location", "recap", "objective", "chapter"])
+    assert.equal(copy[key], source[key]);
   const duplicate = JSON.parse(readFileSync(save + ".company-02.json", "utf8"));
   await shot("copied");
   // A number key previews the slot. Only Enter may load it.
@@ -205,6 +209,27 @@ try {
     { handoffs: [["1", 1]], saved: 1, copied: 1, resumed: 1, hero: "rook" },
     "F2 must reach Go once before F8 and survive copying to slot 02",
   );
+  const reopened = page.waitForResponse(listing);
+  await page.keyboard.press("F8");
+  assert((await reopened).ok());
+  await page.waitForTimeout(600);
+  for (const slot of [6, 9]) {
+    await page.mouse.click(750, 664);
+    await page.waitForTimeout(360);
+    const updated = page.waitForResponse(
+      (r) => listing(r) && params(r).get("copy") === String(slot),
+    );
+    await page.keyboard.press(String(slot));
+    await page.keyboard.press("Enter");
+    const saved = await (await updated).json();
+    assert.equal(saved[slot - 1].location, source.location);
+    assert.equal(saved[slot - 1].hero, source.hero);
+    await shot("copy-" + slot);
+    await page.setViewportSize({ width: 840, height: 1020 });
+    await shot("portrait-" + slot);
+    await page.setViewportSize(landscape);
+    await page.waitForTimeout(450);
+  }
   assert.deepEqual(errors, []);
   console.log(
     "PASS · Fast handoff committed before save and resumed in the copied adventure",

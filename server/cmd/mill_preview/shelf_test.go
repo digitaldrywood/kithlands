@@ -40,6 +40,9 @@ func TestIndependentCompanies(t *testing.T) {
 		if len(cards) != 9 || cards[0].Name != "Rowan" || cards[1].Name != "Wren" || cards[1].Hero != "kest" || cards[1].Appearance != "123255" || cards[1].Headwear != "laurel" || !cards[2].Unavailable || cards[3].Name != "" {
 			t.Fatal(cards)
 		}
+		if cards[0].Location == "" || cards[1].Location == "" || cards[0].Location == cards[1].Location || cards[2].Location != "" || cards[3].Location != "" || cards[2].Recap != "" || cards[3].Recap != "" {
+			t.Fatal("slot locations", cards)
+		}
 		if cards[0].Chapter == "" || cards[1].Chapter == cards[0].Chapter || cards[1].Objective == "" || cards[1].Party != 1 || cards[3].Chapter != "" {
 			t.Fatal("invalid recap", cards)
 		}
@@ -207,4 +210,60 @@ func TestShelfReadyQuest(t *testing.T) {
 	check("Go to Warden Elin")
 	f.warp(f.place("warden").point)
 	check("Claim from Warden Elin")
+}
+
+func TestShelfJourney(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	path := filepath.Join(t.TempDir(), "save.json")
+	f, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{Action: "create:alden:cleave:Rowan"})
+	key := detourID("alden")
+	f.Pinned = key
+	f.questItem(key, 1)
+	f.Marks["lit:"+key] = 2
+	f.Marks["first_basket:"+key] = 2
+	island := f.place(stopID("alden", 2))
+	f.warp(island.point)
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	f, err = g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := f.frame(false)
+	if got := f.resumeLocation(&v); got != island.Name {
+		t.Fatal("island", got, island.Name)
+	}
+	if got := f.resumeRecap(&v); got != f.story("alden").Detour.Stops[2].FirstBasket.Line {
+		t.Fatal("first delivery", got, v.Guidance)
+	}
+	f.Afterlife = &fieldRecovery{Stage: "spirit"}
+	if !strings.Contains(f.resumeRecap(&v), "spirit") {
+		t.Fatal("lost spirit recovery")
+	}
+	f.Afterlife = nil
+	v.Guidance = "offer"
+	v.Quests = []journalEntry{{ID: "offer", Region: "Sootscar", Level: 6, Offer: true, Description: "Unseen outcome"}}
+	if got := f.resumeRecap(&v); got != "Quest available in Sootscar · Level 6" {
+		t.Fatal("unaccepted quest", got)
+	}
+	v.Guidance = "@story"
+	v.Story.Notes = []storyNote{{Text: "First"}, {Text: "Second\nAnswer"}}
+	if got := shortRecap(f.resumeRecap(&v)); got != "Second" {
+		t.Fatal(got)
+	}
+}
+
+func TestShelfVaultLocation(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("vault_exit").point)
+	v := f.frame(false)
+	if got := f.resumeLocation(&v); got == "" || got == f.almanac.Places["vale"].Name {
+		t.Fatal("vault", got)
+	}
 }

@@ -174,7 +174,7 @@ the party at the arch. See [the fight and the 27 party comparisons](docs/proofs/
    closing the game. If the last action is unconfirmed, return to play
    and check the result first. The game also saves automatically
    during play, normally every two seconds.
-3. Pick a card or press **1–9** to focus a slot and **Enter** to open it.
+3. Pick a card to play, or press **1–9** to preview a slot before pressing **Enter**. The preview shows where you stopped and what to do next. When the grid fills up, hover over a saved card for the full recap.
    To make another hero, pick an empty slot or use **Start fresh** and confirm the number.
    Each slot keeps its own party, quests and gear. **Copy current** lets
    you try a different path using an empty slot.
