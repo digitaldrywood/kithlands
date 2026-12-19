@@ -49,6 +49,42 @@ func (f *fieldSession) foe(id string) *foeState {
 
 var scoutRangeNotice = fmt.Sprintf("No enemies within %.0f m • Move closer to select one", scoutRange)
 
+func (f *fieldSession) nextAttacker(victim string) string {
+	slot, err := strconv.Atoi(victim)
+	if err != nil || slot < 0 || slot >= f.Progress.Size || f.Progress.HP[slot] <= 0 {
+		return ""
+	}
+	var first, urgent *foeState
+	after := false
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if !e.Chasing || e.dist(f.anchor()) > engageRange || f.enemyVictim(*e) != victim {
+			continue
+		}
+		if after {
+			return e.ID
+		}
+		if first == nil {
+			first = e
+		}
+		after = e.ID == f.Target
+		if after || urgent != nil && e.Timer >= urgent.Timer {
+			continue
+		}
+		reach := max(foeMeleeReach, f.basicSpec(e.fieldEnemy).Reach)
+		if e.dist(f.Members[slot]) <= reach && f.mesh.clear(e.point, f.Members[slot]) {
+			urgent = e
+		}
+	}
+	if !after && urgent != nil {
+		return urgent.ID
+	}
+	if first != nil {
+		return first.ID
+	}
+	return ""
+}
+
 func (f *fieldSession) selectTarget(id string) {
 	switch id {
 	case "":

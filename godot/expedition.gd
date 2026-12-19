@@ -160,6 +160,7 @@ func _ready() -> void:
 	hud.select_member.connect(_select_member)
 	hud.trade_lead.connect(_trade_lead)
 	hud.cycle_target.connect(func(): link.intent.target = "next")
+	hud.target_attacker.connect(func(id): link.intent.target = "attacker:" + id)
 	hud.formation.connect(formation)
 	hud.craft.connect(bag.show_trade)
 	hud.inspect_recipe.connect(bag.show_recipe)

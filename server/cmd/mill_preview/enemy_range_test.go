@@ -162,3 +162,37 @@ func TestRangedQuestApproach(t *testing.T) {
 		})
 	}
 }
+
+func TestCyclePartyAttackers(t *testing.T) {
+	f, focus := profileParty(t)
+	focus.Threat[tank] = 100
+	a, b := &f.Foes[1], &f.Foes[2]
+	for _, e := range []*foeState{a, b} {
+		e.point, e.HP, e.Chasing = f.Members[healer], 100, true
+		e.Threat[healer] = 80
+	}
+	a.Timer, b.Timer = 2, .5
+	positions := f.Members
+	cmd := fieldCommand{Target: "attacker:2"}
+	for _, want := range []string{b.ID, a.ID, b.ID} {
+		v := f.step(cmd, f.last)
+		if v.Target != want || v.Focus == nil || v.Focus.Pursued != "2" || f.Leader != tank || f.Members != positions || f.engaging != "" {
+			t.Fatal("wrong attacker or changed control", want, v.Target, v.Focus, f.engaging)
+		}
+	}
+	a.Remaining, b.Stun = 1, 1
+	f.engaging = focus.ID
+	f.Target = focus.ID
+	for _, invalid := range []string{"attacker:", "attacker:1", "attacker:2", "attacker:-1", "attacker:3"} {
+		f.step(fieldCommand{Target: invalid}, f.last)
+		if f.Target != focus.ID || f.engaging != focus.ID {
+			t.Fatal("stale selection interrupted pursuit", invalid, f.Target, f.engaging)
+		}
+	}
+	a.Remaining, b.Stun = 0, 0
+	a.X += 50
+	b.Returning = true
+	if got := f.nextAttacker("2"); got != "" {
+		t.Fatal("invalid pursuer", got)
+	}
+}

@@ -232,13 +232,6 @@ static func draw(hud) -> void:
 
 static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> void:
 	var rect := Rect2(x + 150, y + 1, 90, 23)
-	var count: int = hud.attackers.get(m.id, []).size()
-	if count > 0 and m.hp > 0:
-		var eye := Vector2(x + 50, y + 50)
-		hud.sheet.draw_circle(eye, 13, Color("200f18"), true, -1, true)
-		hud.sheet.draw_circle(eye, 11, Color("a12827"), true, -1, true)
-		hud.sheet.draw_arc(eye, 11, 0, TAU, 32, Color("ffc583"), 1.5, true)
-		hud._text(Rect2(eye - Vector2(11, 11), Vector2(22, 22)), str(count), 15, Color.WHITE)
 	if hud.danger == 2 or not m.get("impact"):
 		# Incoming strikes take precedence. Keep the health tint while the
 		# dodge countdown temporarily occupies this corner.

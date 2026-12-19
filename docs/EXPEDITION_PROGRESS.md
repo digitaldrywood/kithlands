@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Targeting a companion’s pursuer
+
+Press the red crosshair count beside a party frame. From an unrelated target, the server prefers the earliest unobstructed basic strike in reach. Subsequent presses cycle that member’s live pursuers. A stale press leaves pursuit alone. Ground casts retain their separate warning.
+
+Checked headless Chromium with two long-lived attackers in a test save. [Brin targeting the scavenger](proofs/expedition-attackers-W2odls/start.webp) switched to [Mira’s other attacker](proofs/expedition-attackers-W2odls/W2odls.webp) and back. Repeated on simulated [landscape](proofs/expedition-attackers-W2odls/TU8nYD.webp) and [portrait touch](proofs/expedition-attackers-W2odls/INfC4F.webp), including [a wounded healer with Mend cooling down](proofs/expedition-attackers-W2odls/Kpg7go.webp). All retained control of Brin. The level-two setup is for layout testing only. The headless Godot script check, Web export, make balance-sim and go test . -run 'TestCyclePartyAttackers|TestEnemyVictimSnapshot|TestProtectPartyHandoff' -count=1 passed.
+
 ## December 18 · Choosing the first companion
 
 The solo recruitment guide offers two roster previews whenever both missing roles have candidates in their current classes. Unlocked heroes take precedence, followed by saved stories with the most chapters completed. Viewing a hero neither starts a story nor changes a class. The full roster and last-slot guide remain available.

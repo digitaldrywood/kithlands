@@ -5,8 +5,36 @@ var _pressed_hero := ""
 var _serial := 0
 var _inspected := false
 var _request_heal := false
+var intercept := Button.new()
+var _defended := ""
 var mend := Button.new()
 var _patient := ""
+
+
+func begin_intercept(hud, slot: int) -> void:
+	var member: Dictionary = hud.info.party[slot]
+	_defended = member.get("hero_id", member.id)
+
+
+func select_attacker(hud, slot: int) -> void:
+	if not intercept.is_visible_in_tree() or slot >= hud.info.party.size():
+		return
+	var member: Dictionary = hud.info.party[slot]
+	if _defended == member.get("hero_id", member.id) and hud.attackers.get(member.id):
+		hud.target_attacker.emit(member.id)
+
+
+func draw_intercept(hud, member: Dictionary) -> void:
+	var box := intercept.get_rect()
+	var center := box.get_center()
+	var radius := minf(box.size.y * 0.5 - 5, 15)
+	var gold := Color("fff1b2") if intercept.is_hovered() else Color("ffb380")
+	hud._box(box, gold, Color("3c131aff"), 5)
+	hud.sheet.draw_circle(center, radius, Color("992829"), true, -1, true)
+	hud.sheet.draw_arc(center, radius, 0, TAU, 32, gold, 1.5, true)
+	for axis in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		hud.sheet.draw_line(center + axis * (radius - 3), center + axis * (radius + 4), gold, 2, true)
+	hud._text(box, str(hud.attackers.get(member.id, []).size()), 14 if radius < 12 else 17, Color.WHITE)
 
 
 func begin_mend(hud, slot: int) -> void:

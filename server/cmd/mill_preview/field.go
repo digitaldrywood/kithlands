@@ -552,6 +552,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		c.Action = "" // Changing display preferences must not interrupt gathering.
 	}
 	f.events = []fieldEvent{}
+	if victim, ok := strings.CutPrefix(c.Target, "attacker:"); ok {
+		c.Target = f.nextAttacker(victim)
+	}
 	if f.ReturningGrace > 0 && (c.Action != "" || c.Target != "" && c.Target != "clear" || c.Order != nil) {
 		f.endGrace()
 	}

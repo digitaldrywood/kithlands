@@ -22,6 +22,7 @@ signal locate_choice(id: String)
 signal manual
 signal powers
 signal cycle_target
+signal target_attacker(id: String)
 
 const GUIDE := preload("res://power_guide.gd")
 const RARITY := {
@@ -248,6 +249,8 @@ func _ready() -> void:
 		members.append(b)
 		_button(b, b.handoff.bind(self, i))
 		b.button_down.connect(b.begin.bind(self, i))
+		_button(b.intercept, b.select_attacker.bind(self, i))
+		b.intercept.button_down.connect(b.begin_intercept.bind(self, i))
 		_button(b.mend, b.request_mend.bind(self, i))
 		b.mend.button_down.connect(b.begin_mend.bind(self, i))
 	_button(target, cycle_target.emit)
@@ -720,13 +723,25 @@ func _layout() -> void:
 				targeted_heal = true
 	for i in members.size():
 		if i >= info.party.size():
+			members[i].intercept.hide()
 			members[i].mend.hide()
 			members[i].hide()
 			continue
 		var m: Dictionary = info.party[i]
+		var threats: Array = attackers.get(m.id, [])
+		var intercept := members[i].intercept
+		var stacked := targeted_heal and portrait
+		if m.hp > 0 and threats:
+			var hint := "Target enemies attacking %s\n%s" % [m.name, PARTY_FRAME.warning(threats)]
+			var left := 312 if targeted_heal and not portrait else 266
+			_place(intercept, left, (15 if stacked else 25) + i * 70, 44, 31 if stacked else 44, hint)
+			if touch:
+				intercept.tooltip_text = ""
+		else:
+			intercept.hide()
 		var heal := members[i].mend
 		if targeted_heal and m.hp > 0 and m.hp < m.max_hp:
-			_place(heal, 265, 25 + i * 70, 44, 44, "Heal " + m.name)
+			_place(heal, 265, (48 if stacked else 25) + i * 70, 44, 31 if stacked else 44, "Heal " + m.name)
 			heal.tooltip_text = ""
 		else:
 			heal.hide()
@@ -763,8 +778,8 @@ func _layout() -> void:
 	var tx := (w - 344) * 0.5
 	if portrait:
 		tx = w - 362
-	elif targeted_heal:
-		tx = maxf(312, tx)
+	elif info.party.size() > 1:
+		tx = maxf(360 if targeted_heal else 314, tx)
 	FOCUS.layout(self, tx, 128 if portrait else 14)
 	# Preserve bindings as new abilities appear. Unlearned powers stay in the guide.
 	var length := 0
@@ -971,6 +986,8 @@ func _member(i: int) -> void:
 	_box(r, GOLD if b.is_hovered() or leading else BRASS, ground)
 	if full_party:
 		b.badge(self, m, leading)
+	if b.intercept.visible:
+		b.draw_intercept(self, m)
 	if b.mend.visible:
 		BAR._icon(self, b.mend, "mend", false)
 		for skill in info.skills:
