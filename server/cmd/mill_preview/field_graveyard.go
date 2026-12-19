@@ -13,6 +13,8 @@ const graceMessage = "Protected for 5 seconds • Move to safety. Targeting, ski
 const weaknessDuration = 60
 const weaknessMessage = "Graveyard weakness • Deal 20% less damage for 60 seconds."
 
+const rescueCooldown = "party:rally"
+
 type rallyRules struct {
 	Level                          int
 	Mana, Reach, Seconds, Cooldown float64
@@ -45,8 +47,8 @@ func (f *fieldSession) aidOptions(i int) fieldAid {
 			return fieldAid{State: "down", Detail: "After combat", reason: "No healer standing · Finish the fight first."}
 		case f.heroLevel(f.Lineup[h]) < r.Level:
 			return fieldAid{State: "locked", Detail: fmt.Sprintf("Healer Lv %d", r.Level), reason: fmt.Sprintf("Rally unlocks at healer level %d.", r.Level)}
-		case f.Cooldowns["rally"] > 0:
-			left := f.Cooldowns["rally"]
+		case f.Cooldowns[rescueCooldown] > 0:
+			left := f.Cooldowns[rescueCooldown]
 			return fieldAid{State: "cooldown", Remaining: left, Duration: r.Cooldown, reason: fmt.Sprintf("Rally ready in %.0fs.", math.Ceil(left))}
 		case h != f.Leader:
 			return fieldAid{State: "switch", Detail: f.Company[h].Name, Healer: h + 1, reason: "Control " + f.Company[h].Name + " to Rally."}
@@ -180,7 +182,7 @@ func (f *fieldSession) advanceHelp(dt float64) {
 	}
 	if f.rallying {
 		f.Mana[f.Leader] -= f.rules.Rally.Mana
-		f.Cooldowns["rally"] = f.rules.Rally.Cooldown
+		f.Cooldowns[rescueCooldown] = f.rules.Rally.Cooldown
 	}
 	f.cancelHelp()
 	hp := (f.member(f.Progress, i).MaxHP + 3) / 4

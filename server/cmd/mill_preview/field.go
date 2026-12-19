@@ -245,6 +245,10 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if check.XP < 0 || !f.valid(f.statsFor(check, saved.Lineup, saved.Masteries)) || saved.Leader < 0 || saved.Leader >= saved.Progress.Size || saved.Cooldowns == nil {
 			return nil, errors.New("invalid field save")
 		}
+		if left := saved.Cooldowns["rally"]; left > f.rules.Ancestry["alden"].Cooldown && saved.Cooldowns[rescueCooldown] == 0 {
+			saved.Cooldowns[rescueCooldown] = left
+			delete(saved.Cooldowns, "rally")
+		}
 		// Reconcile by stable id when art and patrol positions change.
 		for i, next := range f.Foes {
 			for _, old := range saved.Foes {

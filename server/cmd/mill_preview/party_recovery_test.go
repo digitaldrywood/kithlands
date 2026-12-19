@@ -119,6 +119,49 @@ func downedCompanion(t *testing.T) (*fieldSession, fieldCommand) {
 	return f, fieldCommand{Action: "help-up:" + f.Lineup[healer]}
 }
 
+func TestRallyAndWatchCord(t *testing.T) {
+	f := stewardParty(t)
+	f.Progress.HP[striker] = 0
+	cord := f.ancestralAbility()
+	f.cast(cord.ID)
+	if f.Haste == 0 || f.Cooldowns[cord.ID] != cord.Cooldown {
+		t.Fatal("Watch Cord unavailable", f.Progress.Message)
+	}
+	f.handoff(healer)
+	f.startHelp(f.Lineup[striker])
+	if !f.rallying {
+		t.Fatal("Watch Cord blocked rescue", f.Progress.Message)
+	}
+	f.advanceHelp(f.rules.Rally.Seconds)
+	if f.Cooldowns[cord.ID] != cord.Cooldown || f.Cooldowns[rescueCooldown] != f.rules.Rally.Cooldown {
+		t.Fatal("cooldowns collided")
+	}
+	f.handoff(tank)
+	f.Cooldowns[cord.ID] = 0
+	if s := f.ancestralAbility(); s.Reason != "" {
+		t.Fatal("Rally blocked Watch Cord", s.Reason)
+	}
+	for _, left := range []float64{12, 100} {
+		delete(f.Cooldowns, rescueCooldown)
+		f.Cooldowns[cord.ID] = left
+		file := filepath.Join(t.TempDir(), "before.json")
+		if err := f.save(file); err != nil {
+			t.Fatal(err)
+		}
+		g, err := testGame(t).newField(fieldShared, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if left > cord.Cooldown {
+			if g.Cooldowns[rescueCooldown] != left || g.Cooldowns[cord.ID] != 0 {
+				t.Fatal("lost existing rescue")
+			}
+		} else if g.Cooldowns[cord.ID] != left || g.Cooldowns[rescueCooldown] != 0 {
+			t.Fatal("lost existing cord")
+		}
+	}
+}
+
 func TestStewardRescue(t *testing.T) {
 	f := stewardParty(t)
 	f.Progress.HP[striker] = 0
@@ -249,7 +292,7 @@ func TestBattleRally(t *testing.T) {
 				t.Fatal("still channeling")
 			}
 			if mode == "success" || mode == "battle ends" {
-				if f.Progress.HP[tank] != (f.member(f.Progress, tank).MaxHP+3)/4 || f.Mana[healer] != 40 || f.Cooldowns["rally"] != 120 {
+				if f.Progress.HP[tank] != (f.member(f.Progress, tank).MaxHP+3)/4 || f.Mana[healer] != 40 || f.Cooldowns[rescueCooldown] != 120 {
 					t.Fatal(f.Progress.HP, f.Mana, f.Cooldowns)
 				}
 				file := filepath.Join(t.TempDir(), "raised.json")
@@ -260,7 +303,7 @@ func TestBattleRally(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if g.Cooldowns["rally"] != 120 || g.Progress.HP[tank] != f.Progress.HP[tank] || g.Mana[healer] != 40 {
+				if g.Cooldowns[rescueCooldown] != 120 || g.Progress.HP[tank] != f.Progress.HP[tank] || g.Mana[healer] != 40 {
 					t.Fatal("reloading changed the result")
 				}
 				e.Chasing = true
@@ -270,7 +313,7 @@ func TestBattleRally(t *testing.T) {
 				if f.rallying {
 					t.Fatal("bypassed cooldown")
 				}
-			} else if f.Progress.HP[tank] != 0 || f.Cooldowns["rally"] > 0 || f.Mana[healer] < 60 {
+			} else if f.Progress.HP[tank] != 0 || f.Cooldowns[rescueCooldown] > 0 || f.Mana[healer] < 60 {
 				t.Fatal("interrupted rally completed")
 			}
 		})
