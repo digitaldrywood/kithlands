@@ -10,10 +10,24 @@ const LAVA := -.244
 static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array) -> void:
 	preload("res://caldera_plaza.gd").pave(region, chapter)
 	var obstacles := PackedVector2Array()
+	var groves := {}
+	var sequence := RandomNumberGenerator.new()
+	sequence.seed = "emberfruit-roots".hash()
 	for key in region.batches:
 		if key[0] in ["Basalt", "Caldera", "Cinder", "Kiln", "MotherTree"]:
 			for placement: Transform3D in region.batches[key]:
-				obstacles.append(Vector2(placement.origin.x, placement.origin.z))
+				var at := Vector2(placement.origin.x, placement.origin.z)
+				obstacles.append(at)
+				if key[0] == "Cinder":
+					var local: Vector2 = at - chapter.center
+					if LAND.height_at(local, shore) > LAVA - .11:
+						var cell := Vector2i((local / 22.).floor())
+						if not groves.has(cell):
+							groves[cell] = new("grove")
+							groves[cell].rng = sequence
+						groves[cell]._root_ball(local, placement.basis, shore, region.distance_to_floor(at, chapter.rooms))
+	for grove in groves.values():
+		grove._mount(region, chapter.center, "OrchardRoots")
 	for room in chapter.rooms:
 		if room.key.begins_with("path_"):
 			var apron := new("kiln-" + room.key)
@@ -24,6 +38,40 @@ static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array
 			var bank := new("orchard-" + room.key)
 			if bank.rng.randf() < .66:
 				bank._bank(region, room.rect, chapter, shore, obstacles)
+
+
+func _root_ball(p: Vector2, basis: Basis, shore: PackedVector2Array, clearance: float) -> void:
+	var scale := basis.x.length()
+	var reach := minf(clearance - .11, scale * 1.24)
+	if reach < .64:
+		return
+	var base := Vector3(p.x, -.27, p.y)
+	for i in 5:
+		var angle := TAU * i / 5. + rng.randf_range(-.28, .28)
+		var out := basis.x.normalized().rotated(Y, angle)
+		var side := out.cross(Y)
+		var length := reach * rng.randf_range(.82, 1.)
+		var bend := rng.randf_range(-.24, .24) * length
+		var start := base + basis * Vector3(-.065, rng.randf_range(.56, .84), .021) + out * scale * .13
+		var left := start - side * .115 * scale
+		var ridge := start + out * .137 * scale + Y * .049
+		var right := start + side * .115 * scale
+		for j in 4:
+			var t := float(j + 1) / 4.
+			var step := out * length * (.29 + .71 * t) + side * bend * sin(t * 5.1)
+			var soil := LAND.height_at(p + Vector2(step.x, step.z), shore)
+			var center := Vector3(p.x, maxf(soil, LAVA) - .052, p.y) + step
+			var width := scale * lerpf(.175, .02, t)
+			var a := center - side * width
+			var b := center + Y * (width * 1.71) + side * (.31 * width)
+			var c := center + side * width
+			quad(left, a, b, ridge, "633726")
+			quad(ridge, b, c, right, "452b28")
+			if j == 1 and i % 2 == 0:
+				crag(center - side * .11 - Y * .05, Vector3(.14, .21, .16) * scale, TALUS, 4)
+			left = a
+			ridge = b
+			right = c
 
 
 func _unobstructed(center: Vector2, obstacles: PackedVector2Array, clearance: float) -> bool:
@@ -128,15 +176,15 @@ func _crossing(
 	_mount(region, mid)
 
 
-func _mount(region: Node3D, mid: Vector2) -> void:
+func _mount(region: Node3D, mid: Vector2, label := "KilnApron") -> void:
 	if _points.is_empty():
 		return
 	var model := MeshInstance3D.new()
-	model.name = "KilnApron"
+	model.name = label
 	model.position = Vector3(mid.x, 0., mid.y)
 	model.mesh = finish()
 	model.material_override = region.materials.Rock
-	model.visibility_range_end = 32.
+	model.visibility_range_end = 25. if label == "OrchardRoots" else 32.
 	model.visibility_range_end_margin = 2.
 	region._scenery(model)
 

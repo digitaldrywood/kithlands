@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Water light and orchard roots
+
+Compare [the old floor](proofs/expedition-drift-dFiO8b/dFiO8b-fenn-clean.webp) with [the new sand and discarded medicine](proofs/expedition-refraction-1aFHdA/1aFHdA-fenn-clean.webp). A shared moving light pattern follows the sand, [glass roof](proofs/expedition-refraction-1aFHdA/1aFHdA-fenn-glasshouse-roof.webp) and coral. A tipped cobalt flask and a loose cork mark the first patrol. In [Ashfall](proofs/expedition-refraction-1aFHdA/1aFHdA-rook-clean.webp), the tree left of the bridge has spreading roots and stones. The [old trunk](proofs/expedition-drift-dFiO8b/dFiO8b-rook-clean.webp) ended in a cone. I inspected both arrival shots with the HUD on in [Glasshouse](proofs/expedition-refraction-1aFHdA/1aFHdA-fenn.webp) and [Ashfall](proofs/expedition-refraction-1aFHdA/1aFHdA-rook.webp), and [18 shoreline samples](proofs/expedition-refraction-1aFHdA/1aFHdA-motion.webp). Close passes still show dither on the reef crystal.
+
+[Browser measurements](proofs/expedition-refraction-1aFHdA/browser.csv) compare the prior export, a single orchard mesh and the final grouped roots. The Ashfall arrival dropped from 270,245 to 247,941 primitives after grouping, 328 above the previous 247,613. The four arrival views ran at 60 FPS with p95 frame times from 18.1 to 18.5 ms. Reproduce with `FIELD_PROFILE=1 FIELD_PORT=21714 nice -n 18 bash scripts/expedition.command web` and `FIELD_GLASS=1 FIELD_COAST_MOTION=1 nice -n 18 node client/e2e/expedition-benchmark.mjs 21714`. Headless field_botany_test.gd and field_reef_fog_test.gd check paving clearance, separate groves and the change from water to orchard lighting. Native Metal comparison remains open.
+
 ## December 18 · Finding the next delivery
 
 Kit’s new [basket message](proofs/expedition-bread-5eo3ha/basket-3646.webp) offers Gull oven or another island. I took the eastern path to Driftwood instead. [Gran’s reply](proofs/expedition-bread-5eo3ha/delivered-3646.webp) explains who goes to Elin and where to gather next. [The journal](proofs/expedition-bread-5eo3ha/delivery-journal-3646.webp) retains the choice and the two remaining stops. No automatic travel. All nine finished local errands name their host and location in the journal.

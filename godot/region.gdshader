@@ -48,6 +48,7 @@ uniform vec2 toll;
 uniform bool pool;
 uniform bool lava;
 uniform bool reef;
+uniform bool submerged;
 varying vec3 position;
 varying vec3 axis;
 void vertex(){
@@ -107,6 +108,18 @@ vec2 lava_flow(vec2 at, float clock){
 	float crust=texture(grain,stream+vec2(-.08,.11)*clock).r;
 	float heat=texture(grain,stream*.62+vec2(.09,-.05)*clock+crust*.31).r;
 	return vec2(crust,heat);
+}
+float refracted_light(vec3 surface, vec2 drift){
+	vec2 projected=surface.xz+surface.y*vec2(-.38,-.12);
+	vec2 crest=textureLod(swell,projected*.084+drift,3.7).rg-.5;
+	vec3 entering=refract(normalize(vec3(.39,-1.,-.24)),
+		normalize(vec3(crest.x,1.,crest.y)),1./1.333);
+	vec2 lens=entering.xz/max(.52,-entering.y)*(.22-.013*clamp(surface.y,-3.,6.));
+	vec2 focus=projected*.061+lens;
+	float ridge=texture(geology,focus+drift*.64).a;
+	float crossing=texture(geology,focus.yx*1.42-drift*.72).a;
+	float ribbon=min(1.,ridge+.56*crossing);
+	return ribbon*(.68+.32*ribbon);
 }
 void fragment(){
 	if(colony && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
@@ -684,15 +697,7 @@ void fragment(){
 			vec4 sand=texture(swell,bed*.082+stain*.024);
 			vec2 warp=(sand.rg-.5)*.11;
 			vec2 drift=vec2(.012,-.008)*TIME;
-			// A moving air-to-water interface steers light independently
-			// of the static sand. Deeper channels increase ray travel.
-			vec2 crest=texture(swell,bed*.108+drift).rg-.5;
-			vec3 entering = refract(normalize(vec3(.39,-1.,-.24)),
-					normalize(vec3(crest.x,1.,crest.y)),1./1.333);
-			vec2 lens=entering.xz*(.24+.072*max(0.,-UV.y))/max(.52,-entering.y);
-			float ray=texture(geology,uv*.58+warp+drift+lens).a;
-			float band=texture(geology,uv.yx*.72-warp-drift*.78+lens.yx).a;
-			float caustic=pow(min(1.,.92*ray+.87*band),2.);
+			float caustic=refracted_light(position,drift);
 			float pool_light=smoothstep(.22,.75,texture(grain,bed*.042+drift*.23).r+.07*(sand.b-.5));
 			// The current has swept the travelled channel smooth. Low ridges
 			// curve with the bed instead of following the gravel texture.
@@ -742,7 +747,9 @@ void fragment(){
 			ALBEDO*=mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
 			ROUGHNESS=mix(ROUGHNESS,.34+.22*stain,shell);
 			ALBEDO=mix(ALBEDO,vec3(.002,.022,.051),trench*.9);
-			EMISSION=vec3(.13,.42,.47)*caustic*(.14+.86*pool_light)*(1.-trench*.78)*(1.-.44*channel);
+			float shimmer=caustic*(.21+.79*pool_light)*(1.-trench*.78)*(1.-.21*channel);
+			ALBEDO*=vec3(.87,.92,.97)+vec3(.27,.68,.63)*shimmer;
+			EMISSION=vec3(.082,.32,.37)*shimmer;
 		} else if(habitat==6){
 			float ice = smoothstep(.32,.59,stain);
 			ROUGHNESS = mix(.88,.18,ice);
@@ -810,6 +817,12 @@ void fragment(){
 			}
 			EMISSION += bounce;
 		}
+	}
+	if(submerged && !ground && !pool){
+		float exposure=smoothstep(-.23,.68,skyward);
+		float shimmer=refracted_light(position,vec2(.012,-.008)*TIME)*exposure;
+		ALBEDO*=vec3(.86,.96,1.)+vec3(.5,1.32,1.23)*shimmer;
+		EMISSION+=vec3(.06,.24,.25)*shimmer*(.3+ALBEDO);
 	}
 	// glTF and the procedural floor both supply linear vertex colours.
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.

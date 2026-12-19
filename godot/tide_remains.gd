@@ -10,8 +10,7 @@ func build(id: String, step: int) -> void:
 			_shell(far, .82 if step == 1 else 1., step == 3)
 			match step:
 				1:
-					_vial(near, "286cdc")
-					_vial(near + Vector3(.27, 0., .15), "44bbca", .71)
+					_discarded_draught(near)
 				3:
 					_coral(near)
 					_vial(spill, "a470c5")
@@ -64,6 +63,79 @@ func _shell(p: Vector3, scale: float, rose: bool) -> void:
 			beam(u, tip, .022, "f9cc82", .009, 4)
 	for i in 3:
 		crag(p + Vector3(.3 - .31 * i, -.015, -.22 + .07 * i), Vector3(.18, .1 + .026 * i, .15), ["125666", "308898", lip], 5)
+
+
+func _discarded_draught(p: Vector3) -> void:
+	_draught(p, Y, 1., true)
+	var tilt := Vector3(.96, -.16, .23).normalized()
+	var heel := p + Vector3(.27, .147, -.104)
+	_draught(heel, tilt, .8, false)
+	var stain := heel + tilt * .43
+	stain.y = .012
+	for i in 14:
+		var a := X.rotated(Y, TAU * i / 14.)
+		var b := X.rotated(Y, TAU * (i + 1) / 14.)
+		var u := a * Vector3(.32, 0., .17) * (1. if i % 2 else .76)
+		var v := b * Vector3(.32, 0., .17) * (.76 if i % 2 else 1.)
+		quad(stain, stain + v * .57, stain + u * .57, stain, "174997")
+		quad(stain + u * .57, stain + v * .57, stain + v, stain + u, "237fba")
+	for i in 4:
+		var drop := stain + Vector3(.14 * i - .125, .002, .212 + .044 * sin(i * 2.))
+		beam(drop - Y * .022, drop, .041, "1c559e", .001, 6)
+	var cork := stain + Vector3(.174, .033, -.092)
+	beam(cork, cork + Z * .097, .044, "a3552a", .05, 8)
+	_lid(cork, -Z, .044)
+	_lid(cork + Z * .097, Z, .05)
+	beam(cork + Z * .052, cork + Z * .077, .05, "46345d", .053, 8)
+
+
+func _lid(p: Vector3, axis: Vector3, radius: float) -> void:
+	var start := axis.cross(X) * radius
+	for i in 8:
+		var a := start.rotated(axis, TAU * i / 8.)
+		var b := start.rotated(axis, TAU * (i + 1) / 8.)
+		quad(p, p + b, p + a, p, "cf9054")
+
+
+func _draught(foot: Vector3, axis: Vector3, size: float, sealed: bool) -> void:
+	var outline: Array[Vector2] = [
+		Vector2(.091, 0.), Vector2(.125, .034), Vector2(.164, .141),
+		Vector2(.151, .226), Vector2(.123, .286), Vector2(.067, .335),
+		Vector2(.05, .371), Vector2(.05, .433), Vector2(.073, .441),
+		Vector2(.073, .474), Vector2(.041, .474), Vector2(.041, .42)
+	]
+	var colors := [
+		"875237", "16346a", "1e5894", "2885bd", "59bbd5", "147294",
+		"3999a4", "986027", "db9f50", "f8ce82", "103445"
+	]
+	var front := axis.cross(X if sealed else Z).normalized()
+	for i in 10:
+		var a := front.rotated(axis, TAU * i / 10.)
+		var b := front.rotated(axis, TAU * (i + 1) / 10.)
+		var u := foot + a * outline[0].x * size
+		var v := foot + b * outline[0].x * size
+		quad(foot, u, v, foot, "102d45")
+		for j in colors.size():
+			var profile: Vector2 = outline[j + 1] * size
+			var center := foot + axis * profile.y
+			var next_u := center + a * profile.x
+			var next_v := center + b * profile.x
+			var hue: String = colors[j]
+			if j in [2, 3, 4] and i in [1, 6]:
+				hue = "95e8ea" if j == 4 else "4ba6c8"
+			quad(u, next_u, next_v, v, hue)
+			u = next_u
+			v = next_v
+		quad(foot + axis * .42 * size, v, u, foot + axis * .42 * size, "102138")
+	if sealed:
+		beam(foot + Y * .473, foot + Y * .54, .042, "ad6033", .052, 8)
+		_lid(foot + Y * .54, Y, .052)
+		slab(foot + Y * .54, Vector3(.067, .006, .018), "623427")
+		for i in 4:
+			var facing := Z.rotated(Y, i * PI * .5)
+			var seal := foot + facing * .155 + Y * .174
+			slab(seal, Vector3(.092, .092, .021), "edbd60", i * PI * .5, PI * .25)
+			slab(seal + facing * .014, Vector3(.053, .053, .014), "943d2f", i * PI * .5, PI * .25)
 
 
 func _vial(p: Vector3, hue: String, scale := 1.) -> void:

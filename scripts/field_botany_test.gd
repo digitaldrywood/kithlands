@@ -35,6 +35,8 @@ func _initialize() -> void:
 			return fail("%s has %d triangles" % [kind, triangles])
 		counts[kind] = triangles
 	scene.free()
+	if not _orchard_roots():
+		return fail("Check root clearance and independent orchard culling")
 	if not _ribbon_beds():
 		return fail("Check kelp normals and clearance at the glasshouse and dispensary")
 	if not _reef_clearance():
@@ -151,6 +153,40 @@ func _reef_clearance() -> bool:
 		if scale <= .5 or scale * sqrt(.5) + scale * scale * Vector2(.21, .086).length() >= .85:
 			return false
 	return true
+
+
+class Orchard extends Node3D:
+	var batches := {}
+	var materials := {}
+
+	func distance_to_floor(at: Vector2, rooms: Array) -> float:
+		var plaza: Rect2 = rooms[0].rect
+		return at.x - plaza.end.x
+
+	func _scenery(model: MeshInstance3D) -> void:
+		add_child(model)
+
+
+func _orchard_roots() -> bool:
+	var region := Orchard.new()
+	var shore := PackedVector2Array()
+	shore.resize(93 * 155)
+	var plaza := Rect2(-4., -4., 8., 8.)
+	var chapter := {"center": Vector2.ZERO, "rooms": [{"key": "court", "rect": plaza}]}
+	var trees := []
+	for x: float in [3., 5., 9., 31.]:
+		trees.append(Transform3D(Basis(Vector3.UP, x), Vector3(x, -.27, 1.)))
+	region.batches[["Cinder"]] = trees
+	region.materials.Rock = StandardMaterial3D.new()
+	preload("res://caldera_shores.gd").build(region, chapter, shore)
+	var ok := region.get_child_count() == 2
+	for grove in region.get_children():
+		var bounds: AABB = grove.mesh.get_aabb()
+		ok = ok and bounds.size.x < 7. and bounds.size.y > .3
+		for vertex: Vector3 in grove.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			ok = ok and vertex.is_finite() and not plaza.has_point(Vector2(vertex.x, vertex.z))
+	region.free()
+	return ok
 
 
 func fail(message: String) -> void:

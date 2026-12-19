@@ -462,6 +462,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 
 - [x] Detailed underwater terrain
 - [x] Procedurally blended sand, rock, coral and sediment
+- [x] [Carry surface light onto the glasshouse and keep orchard roots clear of the walks](EXPEDITION_PROGRESS.md#december-18--water-light-and-orchard-roots)
 - [x] Animated water caustics
 - [x] Bioluminescent vegetation
 - [x] Schools of moving fish

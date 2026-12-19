@@ -227,6 +227,9 @@ func change() -> void:
 	elif layered:
 		sky.fog_depth_curve = 1.28
 	environment.shelf.visible = active == "fenn"
+	for surface in environment.surfaces:
+		if surface.shader == preload("res://region.gdshader"):
+			surface.set_shader_parameter("submerged", active == "fenn")
 	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
 	environment.backdrop.set_shader_parameter("kiln", active == "rook")
 	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(district if on_road else active, Vector3.RIGHT))
