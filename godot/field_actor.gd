@@ -139,6 +139,8 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 			var crest := rig.find_child("Crown", true, false) as Node3D
 			crest.visible = form != "hatchling"
 			crest.scale = Vector3.ONE if form == "guardian" else Vector3(1., .47, .53)
+		elif info.get("variant") == "guardian":
+			rig.scale *= {"wolf": 1.66, "slime": 1.68, "bat": 1.33, "goblin": 1.34}.get(kind, 1.0)
 		elif info.has("model"):
 			rig.scale *= 1.52
 			anchor_height *= 1.52
@@ -159,6 +161,8 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	_rest_scale = rig.scale
 	body = rig.find_child("Flitter" if kind == "bat" else "Beast", true, false)
 	if enemy:
+		if kind == "wolf" and info.get("variant") == "guardian":
+			body.position.z -= .31
 		_creature = preload("res://field_creature_motion.gd").new()
 		_creature.bind(body)
 		# Large guardians and taller variants may project beyond our margin.

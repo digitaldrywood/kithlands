@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Seeing the guardian behind the tank
+
+Compare [Evening toll before](proofs/expedition-sentinel-Q3qIMg/2.webp) and [after](proofs/expedition-guardian-SQx6FH/SQx6FH.webp) at the same bearing, zoom and party positions. The Dusk Sentinel’s crest stays above Sol during [the opening](proofs/expedition-guardian-SQx6FH/sol1.webp) and [close combat](proofs/expedition-guardian-SQx6FH/sol4.webp). The solver captures the wolves’ new body offset before establishing the paw anchors. The two habitat guardians retain their own models. Combat reach and warning radii stay unchanged.
+
+Inspected the other six changed guardians in headless Chromium with isolated countdown saves. [Foreman](proofs/expedition-guardian-SQx6FH/lAlNdI.webp), [Bloom Eater](proofs/expedition-guardian-SQx6FH/EoPGAc.webp), [Rafter Duchess](proofs/expedition-guardian-SQx6FH/DwuRNr.webp), [Pale Runner](proofs/expedition-guardian-SQx6FH/XHj0Gc.webp), [Velvet Mask](proofs/expedition-guardian-SQx6FH/bplXLr.webp) and [Hollow Moon](proofs/expedition-guardian-SQx6FH/t0gb78.webp). Godot headless field_motion_test.gd exercises all nine through movement, collapse and revival. The target and server guardian identity checks passed. The tank can still obscure part of the muzzle in close combat. Native visual review remains open.
+
 ## December 18 · The Sentinel’s cadence
 
 In [27 level-six delayed runs](proofs/expedition-sentinel-Q3qIMg/matched.csv), each of three lineups entered every guardian fight at full health. The lowest member health against the Brass Foreman varied from 43 to 85 percent, but the Dusk Sentinel kept all three groups above 70 percent. [Four attack patterns](proofs/expedition-sentinel-Q3qIMg/patterns.csv) compare three trios with both normal and delayed responses. Base used 2.21, 2.03 and 1.76 seconds. Toll uses 1.9, 1.72 and 1.45 seconds, with a heavy attack every second swing in the opening phase. Chase tried 1.92, 1.6 and 1.36 with the original opening frequency. Drum tried 1.65, 1.48 and 1.25 with the Toll opening and wiped one delayed party. Toll kept all six parties alive and made the follow-up matter for Sol’s delayed group. Intervals are fixed across party compositions. The cast times, damage and starter worlds are unchanged.

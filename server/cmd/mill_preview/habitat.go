@@ -70,12 +70,18 @@ func (f *fieldSession) installHabitat(d storyDef) error {
 // its authored title, livery and mechanics even when using the first slot.
 func (f *fieldSession) nativeAppearance(e *fieldEnemy) {
 	n := f.natives[e.ID]
-	if n == nil {
-		return
+	if n != nil {
+		e.Model = n.habitat.Model
 	}
-	e.Model = n.habitat.Model
-	if f.Contract.owns(e.ID) && f.contractStage().Elite != "" {
-		e.Variant = "guardian"
+	if f.Contract.owns(e.ID) && e.Livery != "" {
+		for _, stage := range f.contract(f.Contract.ID).Stages {
+			if stage.Elite != "" && stage.Elite == e.Name && stage.Livery == e.Livery {
+				e.Variant = "guardian"
+				return
+			}
+		}
+	}
+	if n == nil {
 		return
 	}
 	e.Variant = n.Variant

@@ -1005,6 +1005,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Show the likely next target and a forked warning before a guardian can chain its attack](EXPEDITION_PROGRESS.md#december-18--read-the-second-hit)
 - [x] [Give the party time to form up before all nine contract guardians arrive](EXPEDITION_PROGRESS.md#december-18--form-up-before-the-pull)
 - [x] [Measure approach and guardian pressure separately and tune the Dusk Sentinel’s attacks](EXPEDITION_PROGRESS.md#december-18--the-sentinels-cadence)
+- [x] [Separate guardian silhouettes from normal patrols and set wolf stance before paw planting](EXPEDITION_PROGRESS.md#december-18--seeing-the-guardian-behind-the-tank)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

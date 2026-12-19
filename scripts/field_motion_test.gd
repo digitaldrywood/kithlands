@@ -63,6 +63,7 @@ func run() -> void:
 		check(not HideKit.variants.has("Ed6e7f4"), "rescue loaded coats")
 	_check_coats()
 	_check_quarries()
+	_check_guardians()
 	var job = actor.bones.job
 	var site := {"kind": "gather", "x": 1.8, "z": 0.}
 	# The server has stopped at the node while the client is still catching up.
@@ -301,6 +302,41 @@ func _check_quarries() -> void:
 			if kind == "slime":
 				check(foe.kiln_shell == null and foe.rig.find_child("Fronds", true, false).visible, "missing patrol fronds")
 		foe.free()
+
+
+func _check_guardians() -> void:
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
+	var contracts: Array = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_contracts.json")))
+	var stories = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_origins.json")))
+	var models := {}
+	for story in stories.stories:
+		if story.has("habitat"):
+			models[story.id] = story.habitat.model
+	for contract in contracts:
+		for stage in contract.stages:
+			if not stage.has("elite"):
+				continue
+			var foe := Actor.new()
+			root.add_child(foe)
+			foe.set_process(false)
+			var info := {"id": contract.id, "kind": stage.kind, "variant": "guardian", "livery": stage.livery, "x": 0., "z": 0.}
+			if models.has(contract.id):
+				info.model = models[contract.id]
+			foe.spawn(info, true)
+			var size := foe._rest_scale
+			check(size.y > 1.2 and foe.anchor_height > Actor.HEIGHTS[foe.kind], "guardian silhouette " + stage.elite)
+			var rest := foe.body.position
+			foe.motion = 1.
+			for i in 45:
+				foe._creature.advance(foe, Vector3(.04, 0, 0), .016, sin(i * PI / 45.), .12)
+			foe.loot_id = "test"
+			for i in 50:
+				foe._creature.fall(foe, .016)
+			foe._creature.revive(foe.rig, size)
+			check(foe.rig.scale.is_equal_approx(size), "guardian size after revive " + stage.elite)
+			if foe.kind == "wolf":
+				check(rest.z < 0. and is_equal_approx(foe.body.position.z, rest.z), "wolf stance " + stage.elite)
+			foe.free()
 
 
 func _check_coats() -> void:

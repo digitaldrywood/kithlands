@@ -264,6 +264,11 @@ func TestContractGuardianPhases(t *testing.T) {
 			f.spawnWave()
 			v := f.frame(false)
 			goal := f.contractGoal().ID
+			if !slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool {
+				return e.ID == v.Target && e.Variant == "guardian" && e.Name == f.contractStage().Elite
+			}) {
+				t.Fatal("guardian missing from encounter", v.Target)
+			}
 			if !slices.Contains(v.Available, goal) || slices.ContainsFunc(v.Nearby, func(o fieldOption) bool { return o.ID == goal }) {
 				t.Fatal("contract marker missing or duplicated")
 			}
