@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · The Sentinel’s cadence
+
+In [27 level-six delayed runs](proofs/expedition-sentinel-Q3qIMg/matched.csv), each of three lineups entered every guardian fight at full health. The lowest member health against the Brass Foreman varied from 43 to 85 percent, but the Dusk Sentinel kept all three groups above 70 percent. [Four attack patterns](proofs/expedition-sentinel-Q3qIMg/patterns.csv) compare three trios with both normal and delayed responses. Base used 2.21, 2.03 and 1.76 seconds. Toll uses 1.9, 1.72 and 1.45 seconds, with a heavy attack every second swing in the opening phase. Chase tried 1.92, 1.6 and 1.36 with the original opening frequency. Drum tried 1.65, 1.48 and 1.25 with the Toll opening and wiped one delayed party. Toll kept all six parties alive and made the follow-up matter for Sol’s delayed group. Intervals are fixed across party compositions. The cast times, damage and starter worlds are unchanged.
+
+From server/cmd/mill_preview, KITHLANDS_GUARDIAN_PARTY=brin KITHLANDS_GUARDIAN_DECISIONS=1 go test . -run '^TestGuardianDecisions$' -count=1 -v fixes the lineup to Brin’s trio across contracts. Omit KITHLANDS_GUARDIAN_PARTY for each homeland’s default group. The initial comparisons used a temporary test overlay and seed 100. Each observation tick is 0.1 seconds. These are individual scripted attempts. In headless Chromium, Sol [engages](proofs/expedition-sentinel-Q3qIMg/1.webp), [gets the full Evening toll warning](proofs/expedition-sentinel-Q3qIMg/2.webp) and [interrupts it with Daze](proofs/expedition-sentinel-Q3qIMg/3.webp). From the rear the tank obscures the guardian’s silhouette.
+
 ## December 18 · Form up before the pull
 
 Activating a guardian objective now marks the entry point and starts a 2.5 second countdown. Stationary parties form up for the pull. The controlled hero can move freely and manual holds retain priority. Repeated interaction cannot restart the countdown. TestGuardianArrival checks all nine contracts, including a reload during the countdown and a single spawn on the mark. The original stacked mid-cast fixtures still exercise emergencies.
