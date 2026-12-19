@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Guardians in pursuit
+
+The two campaign runs after adding Aftershock ([1218](proofs/expedition-handoff-VNG9av/3448.txt), [1812](proofs/expedition-handoff-VNG9av/3449.txt)) reached the first contract block over level and lost one hero each at Ilyra. They cannot measure an on-level party’s first visit. Keep contracts at 6, 8 and 10. In the middle phase a guardian can now start the existing 2.2-second warning at 6–7 m with clear sight. TestGuardianPursuit checked both sides of each range and root prevention. TestGuardianRebound, TestContractGuardianPhases, data validation and balance simulation passed. The campaign runs predate pursuit. Measure decisions with a level-six party before changing damage.
+
 ## December 18 · From home to the Vale
 
 [Alden](proofs/expedition-handoff-VNG9av/VNG9av-1.webp) sends water to the village, then learns where Tess offers Water on credit. [Returning to camp](proofs/expedition-handoff-VNG9av/VNG9av-2.webp) leaves Elin's quest available. [Brin](proofs/expedition-handoff-VNG9av/T1bWcv-1.webp) needs Miner Linn and [joins the reserve](proofs/expedition-handoff-VNG9av/T1bWcv-2.webp) because Alden already fills Tank. Inspected both in headless Chrome, closing, reopening and finishing with keyboard controls on desktop and tablet layouts. TestHomecomingBondHandoff checks all 27 pledge states and omits previously started and completed openings. The three-hero reward names the contract's actual next level.

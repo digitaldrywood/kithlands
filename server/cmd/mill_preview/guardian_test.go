@@ -259,6 +259,57 @@ func TestContractGuardianPhases(t *testing.T) {
 	}
 }
 
+func TestGuardianPursuit(t *testing.T) {
+	book := fresh(t).contractBook
+	if len(book) != 9 {
+		t.Fatal("expected nine homeland contracts", len(book))
+	}
+	for _, d := range book {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.contractAction(d.ID)
+			f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+			origin := f.contractGoal().point
+			f.warp(origin)
+			f.spawnWave()
+			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
+			e := &f.Foes[i]
+			phase := d.Guardian.Phases[1]
+			if e.Level != 6 || phase.Pursuit <= max(foeMeleeReach, f.combatSpec(e.fieldEnemy).Reach) || phase.Pursuit > pursuitRange {
+				t.Fatal("invalid guardian level or pursuit range", e.Level, phase.Pursuit)
+			}
+			e.HP = e.MaxHP / 2
+			offset := point{X: (phase.Pursuit + .1) / 2}
+			if !f.mesh.clear(origin.sub(offset), origin.add(offset)) {
+				offset = point{Z: offset.X}
+			}
+			start, outside := origin.sub(offset), origin.add(offset)
+			if !f.mesh.clear(start, outside) {
+				t.Fatal("no clear pursuit lane", start, outside)
+			}
+			e.point, e.Timer = start, 0
+			f.warp(outside)
+			f.advanceFoe(i, .01)
+			if e.Phase != 2 || liveBlast(e) || e.dist(outside) >= start.dist(outside) {
+				t.Fatal("guardian should close beyond pursuit range", e.Status, e.Cast)
+			}
+			inside := start.toward(outside, phase.Pursuit-.1)
+			f.warp(inside)
+			e.Bind = 1
+			held := e.point
+			f.advanceFoe(i, .01)
+			if liveBlast(e) || e.point != held || e.Status != "Rooted" {
+				t.Fatal("bound guardian pursued the party", e.Status, e.Cast)
+			}
+			e.Bind = 0
+			f.advanceFoe(i, .01)
+			if e.Cast != phase.Name || e.Remaining != phase.Windup || (point{e.AOEX, e.AOEZ}) != inside || e.point != held {
+				t.Fatal("missing ranged warning", e.Status, e.Cast, e.Remaining)
+			}
+		})
+	}
+}
+
 func TestGuardianRebound(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) {

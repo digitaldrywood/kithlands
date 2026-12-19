@@ -111,8 +111,8 @@ func (f *fieldSession) initContracts(dir string) error {
 		}
 		upper := 101.
 		for i, p := range g.Phases {
-			if p.Release == "" || (i == 1) != (p.Rebound != "") {
-				return fmt.Errorf("missing guardian release or invalid rebound in %s", d.ID)
+			if p.Release == "" || (i == 1) != (p.Rebound != "") || p.Pursuit < 0 || p.Pursuit > pursuitRange || (i == 1) != (p.Pursuit > 0) {
+				return fmt.Errorf("invalid guardian release, rebound or pursuit in %s", d.ID)
 			}
 			if p.Name == "" || casts[p.Name] || p.Threshold >= upper || p.Threshold <= 0 || p.Windup <= 0 || p.Radius <= 0 || p.Interval <= 0 || p.Frequency < 2 {
 				return fmt.Errorf("invalid guardian phase in %s", d.ID)

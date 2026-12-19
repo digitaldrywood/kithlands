@@ -7,7 +7,7 @@
    "guardian":{"warning":"The Duchess marks the farthest hero. Leave the circle or guard to avoid slower attacks.","effect":{"farthest":true,"delay":0.55,"mana":0,"leech":0},
      "phases":[
        {"name":"Roostfall","threshold":100,"radius":2.2,"windup":2.09,"interval":2.04,"frequency":3,"power":0,"release":"dive"},
-       {"name":"Lockwheel cry","threshold":63,"radius":2.8,"windup":2.2,"interval":1.86,"frequency":2,"power":2,"release":"dive","rebound":"An unguarded cry sends the flock after the hero farthest from the mark."},
+       {"name":"Lockwheel cry","pursuit":7,"threshold":63,"radius":2.8,"windup":2.2,"interval":1.86,"frequency":2,"power":2,"release":"dive","rebound":"An unguarded cry sends the flock after the hero farthest from the mark."},
        {"name":"Last flight","threshold":27,"radius":3.1,"windup":1.64,"interval":1.59,"frequency":2,"power":3,"release":"briar_swarm"}]},
    "stages":[
     {"room":0,"objective":"Inspect the ruined hinge","seconds":2},
@@ -23,7 +23,7 @@
    "guardian":{"warning":"The Collector marks whoever has aggro. Leave the circle or guard to keep your mana.","effect":{"farthest":false,"delay":0,"mana":15,"leech":0},
      "phases":[
        {"name":"Ash rake","threshold":100,"radius":2.6,"windup":2.21,"interval":2.16,"frequency":3,"power":0,"release":"vent"},
-       {"name":"Ember levy","threshold":63,"radius":2.85,"windup":2.2,"interval":1.98,"frequency":2,"power":2,"release":"forge","rebound":"An unguarded hit sends embers toward the hero farthest from the mark."},
+       {"name":"Ember levy","pursuit":6,"threshold":63,"radius":2.85,"windup":2.2,"interval":1.98,"frequency":2,"power":2,"release":"forge","rebound":"An unguarded hit sends embers toward the hero farthest from the mark."},
        {"name":"Quench","threshold":27,"radius":3.25,"windup":1.76,"interval":1.71,"frequency":2,"power":3,"release":"briar_fire"}]},
    "stages":[
     {"room":1,"objective":"Turn back the kiln newts","kind":"goblin"},
@@ -39,7 +39,7 @@
    "guardian":{"warning":"The Bloom Eater marks whoever has aggro. Leave the roots or guard to keep it from healing.","effect":{"farthest":false,"delay":0,"mana":0,"leech":2},
      "phases":[
        {"name":"Root hunger","threshold":100,"radius":2.0,"windup":2.02,"interval":1.97,"frequency":3,"power":0,"release":"briar"},
-       {"name":"Bitter nectar","threshold":63,"radius":2.9,"windup":2.2,"interval":1.79,"frequency":2,"power":2,"release":"drain","rebound":"An unguarded hit spreads blight to the hero farthest from the mark."},
+       {"name":"Bitter nectar","pursuit":6.5,"threshold":63,"radius":2.9,"windup":2.2,"interval":1.79,"frequency":2,"power":2,"release":"drain","rebound":"An unguarded hit spreads blight to the hero farthest from the mark."},
        {"name":"Thirst","threshold":27,"radius":3.5,"windup":1.57,"interval":1.52,"frequency":2,"power":3,"release":"briar_swarm"}]},
    "stages":[
     {"room":0,"objective":"Fill the pilgrim’s bowl","seconds":2},
@@ -55,7 +55,7 @@
    "guardian":{"warning":"The Foreman marks whoever has aggro. Interrupt Cave-in or leave the circle to avoid slower attacks.","effect":{"farthest":false,"delay":0.82,"mana":0,"leech":0},
      "phases":[
        {"name":"Shift bell","threshold":100,"radius":2.85,"windup":2.29,"interval":2.24,"frequency":3,"power":0,"release":"toll"},
-       {"name":"Stone press","threshold":63,"radius":3.1,"windup":2.2,"interval":2.06,"frequency":2,"power":2,"release":"rockfall","rebound":"An unguarded hit drops stone on the hero farthest from the mark."},
+       {"name":"Stone press","pursuit":6,"threshold":63,"radius":3.1,"windup":2.2,"interval":2.06,"frequency":2,"power":2,"release":"rockfall","rebound":"An unguarded hit drops stone on the hero farthest from the mark."},
        {"name":"Cave-in","threshold":27,"radius":3.8,"windup":1.84,"interval":1.79,"frequency":2,"power":3,"release":"rockfall"}]},
    "stages":[
     {"room":1,"objective":"Break the scavenger picket","kind":"goblin","partner":"goblin"},
@@ -71,7 +71,7 @@
    "guardian":{"warning":"The Runner marks the farthest hero. Every unguarded hit in the circle heals it.","effect":{"farthest":true,"delay":0,"mana":0,"leech":1},
      "phases":[
        {"name":"Pale track","threshold":100,"radius":1.9,"windup":1.99,"interval":1.94,"frequency":3,"power":0,"release":"howl"},
-       {"name":"Snap frost","threshold":63,"radius":2.2,"windup":2.2,"interval":1.76,"frequency":2,"power":2,"release":"briar_frost","rebound":"An unguarded hit sends frost after the hero farthest from the mark."},
+       {"name":"Snap frost","pursuit":7,"threshold":63,"radius":2.2,"windup":2.2,"interval":1.76,"frequency":2,"power":2,"release":"briar_frost","rebound":"An unguarded hit sends frost after the hero farthest from the mark."},
        {"name":"White pursuit","threshold":27,"radius":2.65,"windup":1.54,"interval":1.49,"frequency":2,"power":3,"release":"dive"}]},
    "stages":[
     {"room":2,"objective":"Search the broken nest","seconds":2},
@@ -87,7 +87,7 @@
    "guardian":{"warning":"The Heart marks the farthest hero. Draw the tide away, then leave the circle to keep your mana.","effect":{"farthest":true,"delay":0,"mana":13,"leech":0},
      "phases":[
        {"name":"Solvent","threshold":100,"radius":2.1,"windup":2.05,"interval":2.0,"frequency":3,"power":0,"release":"acid"},
-       {"name":"Glass tide","threshold":63,"radius":2.65,"windup":2.2,"interval":1.82,"frequency":2,"power":2,"release":"surge","rebound":"An unguarded hit draws a wave toward the hero farthest from the mark."},
+       {"name":"Glass tide","pursuit":7,"threshold":63,"radius":2.65,"windup":2.2,"interval":1.82,"frequency":2,"power":2,"release":"surge","rebound":"An unguarded hit draws a wave toward the hero farthest from the mark."},
        {"name":"Decant","threshold":27,"radius":3.2,"windup":1.6,"interval":1.55,"frequency":2,"power":3,"release":"undertow"}]},
    "stages":[
     {"room":1,"objective":"Drive the mantises off the leaking vats","kind":"slime","waves":2},
@@ -103,7 +103,7 @@
    "guardian":{"warning":"The Mask marks the farthest hero. Leave the circle or guard to prevent mana loss and slower attacks.","effect":{"farthest":true,"delay":0.42,"mana":8,"leech":0},
      "phases":[
        {"name":"False step","threshold":100,"radius":2.45,"windup":2.17,"interval":2.12,"frequency":3,"power":0,"release":"levy_seal"},
-       {"name":"Stolen time","threshold":63,"radius":2.65,"windup":2.2,"interval":1.94,"frequency":2,"power":2,"release":"levy_interest","rebound":"An unguarded hit marks the hero farthest from the first circle."},
+       {"name":"Stolen time","pursuit":6.5,"threshold":63,"radius":2.65,"windup":2.2,"interval":1.94,"frequency":2,"power":2,"release":"levy_interest","rebound":"An unguarded hit marks the hero farthest from the first circle."},
        {"name":"Curtain call","threshold":27,"radius":2.95,"windup":1.72,"interval":1.67,"frequency":2,"power":3,"release":"levy_debt"}]},
    "stages":[
     {"room":3,"objective":"Intercept the night courier","kind":"goblin","partner":"wolf"},
@@ -119,7 +119,7 @@
    "guardian":{"warning":"The Hollow Moon marks whoever has aggro. Leave the roots or guard to stop it stealing life and mana.","effect":{"farthest":false,"delay":0,"mana":6,"leech":1},
      "phases":[
        {"name":"Pale sap","threshold":100,"radius":2.3,"windup":2.12,"interval":2.07,"frequency":3,"power":0,"release":"drain"},
-       {"name":"Hollow roots","threshold":63,"radius":3.15,"windup":2.2,"interval":1.89,"frequency":2,"power":2,"release":"briar","rebound":"An unguarded hit sends roots toward the hero farthest from the mark."},
+       {"name":"Hollow roots","pursuit":6,"threshold":63,"radius":3.15,"windup":2.2,"interval":1.89,"frequency":2,"power":2,"release":"briar","rebound":"An unguarded hit sends roots toward the hero farthest from the mark."},
        {"name":"Moon harvest","threshold":27,"radius":3.38,"windup":1.67,"interval":1.62,"frequency":2,"power":3,"release":"briar_swarm"}]},
    "stages":[
     {"room":0,"objective":"Light the reed lantern","seconds":2},
@@ -135,7 +135,7 @@
    "guardian":{"warning":"The Sentinel marks whoever has aggro. Unguarded hits slow attacks and heal it. Interrupt Sunless hour.","effect":{"farthest":false,"delay":0.36,"mana":0,"leech":1},
      "phases":[
        {"name":"Evening toll","threshold":100,"radius":2.75,"windup":2.26,"interval":2.21,"frequency":3,"power":0,"release":"toll"},
-       {"name":"Night vigil","threshold":63,"radius":2.95,"windup":2.2,"interval":2.03,"frequency":2,"power":2,"release":"toll_shards","rebound":"An unguarded hit tolls again at the hero farthest from the mark."},
+       {"name":"Night vigil","pursuit":6.5,"threshold":63,"radius":2.95,"windup":2.2,"interval":2.03,"frequency":2,"power":2,"release":"toll_shards","rebound":"An unguarded hit tolls again at the hero farthest from the mark."},
        {"name":"Sunless hour","threshold":27,"radius":3.25,"windup":1.81,"interval":1.76,"frequency":2,"power":3,"release":"toll_final"}]},
    "stages":[
     {"room":1,"objective":"Open the monastery road","kind":"wolf","partner":"goblin"},
