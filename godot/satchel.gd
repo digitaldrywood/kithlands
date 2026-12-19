@@ -77,6 +77,9 @@ var filters := HBoxContainer.new()
 var ornament := TextureRect.new()
 var title := Label.new()
 var coins := Label.new()
+var bag_help := Button.new()
+var bag_guide := Panel.new()
+var pack_summary := Label.new()
 var last_loot := Button.new()
 var notice := Label.new()
 var close_button := Button.new()
@@ -150,6 +153,7 @@ func _ready() -> void:
 		"",
 		func(): ordered.emit("tracking:on" if state.get("hide_objective") else "tracking:off")
 	)
+	_setup_bag_help()
 	frame.add_child(sort_mode)
 	_button(sort_mode, "Auto · by use", _sort)
 	sort_mode.tooltip_text = "Change how the list is sorted. Items stay in their bags."
@@ -494,7 +498,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if not compact_bag:
 		return
-	if event.keycode == KEY_ESCAPE and expanded_navigation:
+	if (event.keycode in [KEY_QUESTION, KEY_SLASH] and not expanded_navigation) or (event.keycode == KEY_ESCAPE and bag_guide.visible):
+		if not event.echo:
+			_toggle_bag_help()
+			bag_help.grab_focus()
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_ESCAPE and expanded_navigation:
 		_toggle_navigation()
 		more.grab_focus()
 		get_viewport().set_input_as_handled()
@@ -505,7 +514,7 @@ func _input(event: InputEvent) -> void:
 		else:
 			controls.append_array(filters.get_children())
 			controls.append_array(list.get_children())
-			controls.append_array([action, compare, secondary, last_loot, shelf, auto_loot, loot_route, auto_pack, sort_mode])
+			controls.append_array([action, compare, secondary, last_loot, shelf, auto_loot, loot_route, auto_pack, sort_mode, bag_help])
 		controls.append_array([shortcut, more, close_button])
 		controls = controls.filter(func(c): return c.is_visible_in_tree() and not c.disabled)
 		var index := controls.find(get_viewport().gui_get_focus_owner())
@@ -516,6 +525,56 @@ func _input(event: InputEvent) -> void:
 		if next.get_parent() == list:
 			_show_row(next)
 		get_viewport().set_input_as_handled()
+
+
+func _setup_bag_help() -> void:
+	frame.add_child(bag_help)
+	_button(bag_help, "?", _toggle_bag_help)
+	bag_help.focus_mode = Control.FOCUS_ALL
+	bag_help.tooltip_text = "How loot and packs work  [?]"
+	bag_help.accessibility_name = "How loot and packs work"
+	frame.add_child(bag_guide)
+	bag_guide.add_theme_stylebox_override("panel", _plate(Color("0d1824"), BRASS))
+	bag_guide.hide()
+	bag_help.hide()
+	var topics := [
+		["Auto-loot", "Select a fallen enemy or pouch to loot it. Turn Auto-loot off to inspect the items before taking them."],
+		["Bag first or Packs first", "Choose where new gear goes. Only active heroes receive drops. Matching packs keep one spare per slot."],
+		["Auto-pack", "Move loose spares into matching packs. Locked gear stays put. At camp, reserves with filters can receive gear too."],
+		["Sort order", "Use the rightmost button to change the list order. Sorting never moves gear between bags."],
+		["Pack space", "Worn gear and materials use no slots. Open Bags & vault to change filters or buy and craft larger bags."]
+	]
+	for i in topics.size():
+		for j in 2:
+			var line := Label.new()
+			bag_guide.add_child(line)
+			_label(line, 18 if j == 0 else 16, GOLD if j == 0 else PAPER)
+			line.text = topics[i][j]
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_place(line, 16, 10 + 89 * i + 26 * j, 476, 26 if j == 0 else 62)
+	bag_guide.add_child(pack_summary)
+	_label(pack_summary, 16, GOLD)
+	pack_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pack_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_place(pack_summary, 12, 451, 484, 51)
+
+
+func _toggle_bag_help() -> void:
+	bag_guide.visible = not bag_guide.visible
+	_navigation(false)
+	_pack_summary()
+
+
+func _pack_summary() -> void:
+	if not bag_guide.visible:
+		return
+	var packs: Dictionary = state.get("storage", {}).get("packs", {})
+	var entries := PackedStringArray()
+	for hero in state.get("party", []):
+		var pack: Dictionary = packs.get(hero.hero_id, {})
+		if pack:
+			entries.append("%s  %d/%d" % [hero.name, pack.used, pack.capacity])
+	pack_summary.text = "    ·    ".join(entries)
 
 
 func _toggle_navigation() -> void:
@@ -548,8 +607,17 @@ func _navigation(expanded: bool) -> void:
 		tab.focus_mode = Control.FOCUS_ALL
 	tabs.columns = 4 if compact_bag else PAGES.size() - section.size() if expanded else section.size()
 	tabs.visible = not compact_bag or expanded
+	bag_help.visible = compact_bag and not expanded
 	if compact_bag:
-		for control in [filters, auto_loot, loot_route, auto_pack, sort_mode]:
+		if expanded:
+			bag_guide.hide()
+		bag_help.text = "‹" if bag_guide.visible else "?"
+		bag_help.accessibility_name = "Back to items" if bag_guide.visible else "How loot and packs work"
+		bag_help.tooltip_text = bag_help.accessibility_name + "  [?]"
+		details.visible = not bag_guide.visible
+		scroll.visible = not bag_guide.visible
+		filters.visible = not expanded and not bag_guide.visible
+		for control in [auto_loot, loot_route, auto_pack, sort_mode]:
 			control.visible = not expanded
 	more.text = "Back" if expanded else "Menus" if compact_bag else "More"
 	var stable_here: bool = page == "shop" and state.get("mount", {}).get("at_vendor", false)
@@ -609,8 +677,10 @@ func _compact_layout(viewport: Vector2) -> void:
 		frame.position.x = viewport.x - w - 18
 	title.show()
 	coins.show()
-	_place(title, 15, 9, 88, 43)
-	_place(coins, 98, 9, 104, 43)
+	_place(title, 15, 9, 65, 43)
+	_place(bag_help, 80, 10, 42, 42)
+	_place(bag_guide, 14, 110, w - 28, h - 160)
+	_place(coins, 124, 9, 80, 43)
 	_place(close_button, w - 66, 10, 50, 42)
 	var left := 14
 	for button in [auto_loot, loot_route, auto_pack, sort_mode]:
@@ -743,6 +813,7 @@ func show_page(id: String, destination := "") -> void:
 	if not visible or id not in ["bag", "equipment"]:
 		pair.clear()
 	crafted_id = ""
+	bag_guide.hide()
 	page = id
 	list.columns = 3 if page == "roster" else 1
 	expanded_navigation = false
@@ -1170,7 +1241,7 @@ func _select(key: String) -> void:
 func _update() -> void:
 	if state.is_empty():
 		return
-	coins.text = "%d gold" % state.gold
+	coins.text = ("%dg" if compact_bag and state.gold >= 1000 else "%d gold") % state.gold
 	tracking.text = "Tracking off" if state.get("hide_objective") else "Tracking on"
 	notice.text = state.message
 	if crafted_id and (state.get("combat", false) or not _array("inventory").any(func(item): return item.id == crafted_id and item.get("slot", "") != "")):
@@ -1183,6 +1254,7 @@ func _update() -> void:
 	if crafted_button.visible:
 		crafted_button.text = "View in Bags   ·   " + state.message
 		crafted_button.tooltip_text = state.message
+	_pack_summary()
 	var automatic: bool = state.get("auto_loot", false)
 	auto_loot.text = "Auto-loot: On" if automatic else "Auto-loot: Off"
 	auto_loot.add_theme_stylebox_override("normal", highlight if automatic else resting)

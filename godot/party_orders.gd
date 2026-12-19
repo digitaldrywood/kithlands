@@ -65,6 +65,8 @@ func _process(delta: float) -> void:
 		var key: String = (
 			selected + str(game.state.leader) + game.state.formation + str(game.state.combat)
 		)
+		if game.state.party.size() == 1:
+			key += _solo_guidance(game.state)
 		for member in game.state.party:
 			key += (
 				member.hero_id
@@ -219,7 +221,7 @@ func _companion(m: Dictionary, index: int) -> void:
 	var pinned: String = m.tactic.get("target_override", "")
 	var source := "Pinned target" if pinned else "Profile target"
 	_label(
-		source + "   ·   " + str(PRIORITIES.get(m.priority, "Leader’s target")),
+		source + "   ·   " + ("Attack foes threatening the back line" if m.priority == "protect" else str(PRIORITIES.get(m.priority, "Leader’s target"))),
 		Rect2(0, 232, width, 33),
 		18
 	)
@@ -236,6 +238,8 @@ func _companion(m: Dictionary, index: int) -> void:
 		)
 		choice.add_theme_font_size_override("font_size", 16)
 		if mode == "protect":
+			choice.text += "\nHealer first"
+			choice.add_theme_font_size_override("font_size", 15)
 			choice.tooltip_text = "Fight enemies targeting your back line. Protect the healer first."
 	if m.tactic.has("normal") and m.tactic.switch != "preset":
 		_quick(m, false)
@@ -320,6 +324,35 @@ func _quick(m: Dictionary, leading: bool) -> void:
 	_label(reason, Rect2(0, y + 100, w, 48 if tall else 23), 16)
 
 
+func _solo_guidance(state: Dictionary) -> String:
+	if state.get("visiting"):
+		return "You’re visiting a homeland.\nChoose Back to camp in the roster to recruit allies.\nYou can bring them back for local quests."
+	if state.get("contract_id") or (state.get("frontier") and state.frontier.active):
+		return "Finish this mission to return to camp.\nOpen the roster there to recruit a companion."
+	if state.get("story") and state.story.get("id"):
+		for hero in state.get("roster", []):
+			if hero.id == state.story.id and hero.get("visit_open"):
+				return "You’re replaying a story.\nChoose Leave story in the roster to return to camp.\nUse Homelands to visit with your party."
+		return "Finish this hero’s story to open their homeland to your party.\nAt camp, choose another hero’s story to recruit them."
+	if not state.get("can_swap"):
+		return "Visit camp or an inn to recruit companions.\nChoose a hero in the roster and finish their story."
+	for hero in state.get("roster", []):
+		if hero.id != state.get("recruit_pick"):
+			continue
+		var role: String = hero.role
+		var plan := ""
+		for option in hero.get("classes", []):
+			if option.id == state.get("recruit_class"):
+				role = option.role
+				plan = "Choose %s in Classes.\n" % option.title
+				break
+		var action := "Choose Join party." if hero.available else (
+			"Resume the story to recruit this hero." if hero.get("checkpoint") else "Finish this hero’s story to recruit them."
+		)
+		return "%s   ·   %s\n%s%s" % [hero.name, role, plan, action]
+	return "Choose a hero from the roster to fill an open role.\nComplete their story or bring someone out of reserve."
+
+
 func refresh() -> void:
 	for child in page.get_children():
 		page.remove_child(child)
@@ -367,7 +400,7 @@ func refresh() -> void:
 		_button("Cheer", Rect2(width - w, y, w, 46), _greet.bind(true))
 	if party.size() == 1:
 		_label(
-			"Homeland stories are solo journeys.\nUse the roster to recruit a hero or return to camp.",
+			_solo_guidance(game.state),
 			Rect2(15, 209, width - 30, 102),
 			20
 		)
@@ -414,7 +447,10 @@ func refresh() -> void:
 
 func _roster() -> void:
 	toggle()
-	game.show_bag("roster")
+	if game.state.get("recruit_pick"):
+		game.bag.show_recruits(game.state.recruit_pick)
+	else:
+		game.show_bag("roster")
 
 
 func _shape(shape: String) -> void:

@@ -65,7 +65,17 @@ func _run() -> void:
 	await key(KEY_ENTER)
 	var selected: String = bag.selection
 	check(bag.rows[selected] == last and bag.scroll.scroll_vertical > 0, "Select last item")
+	await key(KEY_SLASH)
+	check(bag.bag_guide.visible and not bag.scroll.visible and not bag.details.visible, "Help hides item actions")
+	bag.state.storage = {"packs": {"company": {"used": 0, "capacity": 4}, "alden": {"used": 1, "capacity": 3}}}
+	bag.refresh(bag.state)
+	check(bag.pack_summary.text == "Alden  1/3", "Live pack capacity")
+	await key(KEY_ESCAPE)
+	check(bag.visible and bag.scroll.visible and bag.selection == selected, "Return from help")
+	await key(KEY_ENTER)
+	check(bag.bag_guide.visible, "Focused help opens with Enter")
 	bag.show_page("equipment")
+	check(not bag.bag_guide.visible and not bag.bag_help.visible, "Help belongs to Bags")
 	bag.show_page("bag")
 	await process_frame
 	await process_frame

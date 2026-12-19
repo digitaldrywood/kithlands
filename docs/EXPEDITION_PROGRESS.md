@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Loot help and recruitment
+
+Use ? in [Bags](proofs/expedition-advice-N05vZE8s/bags.webp) to compare Auto-loot, routing, Auto-pack and list order against current pack usage. Escape or the back arrow restores the selected item. Tested slash and Escape at 1280×720 and taps at 720×1152 with three heroes, including a six-digit balance in a private save. Headless field_bag_navigation_test.gd, field_bag_order_test.gd and field_loot_order_test.gd passed. [Party Orders](proofs/expedition-advice-N05vZE8s/orders.webp) now opens the suggested recruit without starting their story and explains healer protection on the button. Verified the server accepted Protect party. Inspected the [first story](proofs/expedition-advice-N05vZE8s/story.webp) separately. Class suggestions, checkpoints, reserves, replays and visits passed headless text checks. Physical touch and native presentation remain unverified for this change.
+
 ## December 19 · Reading overlapping attacks
 
 In the [portrait comparison](proofs/expedition-boundary-AsBS6oiK/portrait.webp), resetting the camera used to put a warning across the selected jelly. The middle and right frames show the new target layout before selection and after Home. On [desktop](proofs/expedition-boundary-AsBS6oiK/desktop.webp) and emulated touch, Alden, Rook and Mira stayed in place while selecting the second cast, with the wolf still called out as the first danger. Checked 1087×843 mouse and 720×1152 touch through Acid spill. Fangs and bubbles separate the two attack boundaries. The [newt and mantis](proofs/expedition-boundary-AsBS6oiK/habitats.webp) use dark outlines around hot ivory and ice blue rims over lava and shallow water. Their models take precedence over shared combat effects. Godot headless field_target_test.gd and field_loot_select_test.gd passed. These captures do not cover physical touch or Metal.
