@@ -285,7 +285,10 @@ func (f *fieldSession) reply(action string) {
 			return
 		}
 		f.questItem("council:"+c.HeroID, 1)
-		f.meeting.residentReward = f.heroRewardAt(c.HeroID, cfg.Item, 1, 1).Name
+		prize := f.heroRewardAt(c.HeroID, cfg.Item, 1, 1)
+		paid := f.receipt(c.Name, 0, 0, prize.Name, "")
+		paid.GearID, paid.GearHeroID = prize.ID, c.HeroID
+		f.meeting.residentReward = prize.Name
 		f.Progress.Message = c.Name + " • " + f.meeting.residentReward
 		return
 	}

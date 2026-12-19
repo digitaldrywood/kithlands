@@ -26,11 +26,16 @@ func TestResidents(t *testing.T) {
 				t.Fatal("incomplete council", c)
 			}
 			wrong := fieldCommand{Action: "reply:" + c.Replies[(d.Council.Correct+1)%3].ID}
-			if pulse(f, wrong).Council.Solved || len(f.Equipment) != 0 {
+			if pulse(f, wrong).Council.Solved || len(f.Equipment) != 0 || len(f.Recent) != 0 {
 				t.Fatal("wrong response gave reward")
 			}
-			if earned := pulse(f, cmd).Council; !earned.Solved || earned.Reward == "" || len(f.Equipment) != 1 || f.Equipment[0].Role != f.hero(d.ID).Role {
+			earned := pulse(f, cmd).Council
+			if !earned.Solved || earned.Reward == "" || len(f.Equipment) != 1 || f.Equipment[0].Role != f.hero(d.ID).Role {
 				t.Fatal("missing or wrong reward")
+			}
+			want := questPayout{Name: d.Resident, Loot: earned.Reward, GearID: f.Equipment[0].ID, GearHeroID: d.ID}
+			if len(f.Recent) != 1 || f.Recent[0] != want {
+				t.Fatalf("expected resident receipt %+v, got %+v", want, f.Recent)
 			}
 			path := filepath.Join(t.TempDir(), "resume.json")
 			if err := f.save(path); err != nil {
@@ -46,6 +51,9 @@ func TestResidents(t *testing.T) {
 			use(t, g, d.stepID(-2))
 			if returned := pulse(g, cmd).Council; !returned.Solved || returned.Reward != "" || len(g.Equipment) != 1 {
 				t.Fatal("duplicate reward")
+			}
+			if len(g.Recent) != 1 || g.Recent[0] != want {
+				t.Fatalf("resident receipt changed after reload and revisit: %+v", g.Recent)
 			}
 		})
 	}
