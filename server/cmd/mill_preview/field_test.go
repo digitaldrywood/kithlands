@@ -274,7 +274,13 @@ func TestQuestSiteReach(t *testing.T) {
 		case "legacy", "aid", "frontier", "detour", "detour_work", "story", "wild", "secret", "npc", "sigil", "dial", "dungeon":
 			action := "use:" + site.ID
 			distance := 2.5
-			if site.Kind == "npc" || site.storyHost() {
+			if site.ID == steward {
+				f.warp(site.point.add(point{X: distance}))
+				if f.remoteQuestAction(action) {
+					t.Fatal("cannot release the wheel at the platform edge")
+				}
+				distance = 2.51
+			} else if site.Kind == "npc" || site.storyHost() {
 				distance = 3.6
 			}
 			f.warp(site.point.add(point{distance, 0}))
