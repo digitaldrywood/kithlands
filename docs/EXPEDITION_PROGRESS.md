@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Ashfall GPU timing
+
+The native profile now measures viewport GPU milliseconds separately from presentation intervals during eight alternating Ashfall samples. Windows with fewer than ten usable samples or less than 90% coverage omit percentiles. Headless Godot 4.7.2 loaded field_profile.gd and verified the median, 95th percentile and insufficient sample cases using synthetic timings. No Metal measurements are claimed.
+
+With permission to open a Mac window, use `FIELD_PROFILE=1 FIELD_BENCHMARK=1 FIELD_COAST_MOTION=1 FIELD_LAVA_BOUNCE=1 FIELD_QUALITY=high FIELD_PORT=21788 PROFILE_OUT="$(mktemp -d "$PWD/client/tmp/metal-XXXXXXXX")/mac" nice -n 19 bash scripts/expedition.command mac --resolution 1280x720 --disable-vsync` on a free port. Compare gpu-heat rows 1, 2, 4 and 7 with rows 0, 3, 5 and 6. Keep the display visible throughout. Review both arrivals, clean frames, geology close-ups and motion against the browser captures.
+
 ## December 19 · Boss room sightlines
 
 Compared the [empty strip above Vesper](proofs/expedition-sight-yTSrhp9d/tall.webp) with the new [resin seams](proofs/expedition-cavern-TmjCcXNx/den-tall.webp) and [desktop view](proofs/expedition-cavern-TmjCcXNx/den-desktop.webp). A single mesh per boss chamber follows the room edges, skipping the passage tiles. The first version had steep back-facing folds and regular horizontal stripes. Revised the corners and sampled mineral cracks with a second tilted texture coordinate. The existing geology texture supplies both samples.

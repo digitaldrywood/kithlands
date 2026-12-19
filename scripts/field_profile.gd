@@ -6,6 +6,8 @@ var game
 var _stamps: Array[int] = []
 var _draws: Array[int] = []
 var _triangles: Array[int] = []
+var _gpu_times: Array[float] = []
+var _timed_viewport := RID()
 var _fighting := 0
 var _sampling := false
 var _failed := false
@@ -23,6 +25,10 @@ func _sample() -> void:
 	if not _sampling:
 		return
 	_stamps.append(Time.get_ticks_usec())
+	if _timed_viewport.is_valid():
+		var elapsed := RenderingServer.viewport_get_measured_render_time_gpu(_timed_viewport)
+		if is_finite(elapsed) and elapsed > 0.:
+			_gpu_times.append(elapsed)
 	_draws.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	_triangles.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))
 	if game.state.get("combat", false):
@@ -31,6 +37,7 @@ func _sample() -> void:
 
 func _window(label: String, ms: int) -> void:
 	_stamps.clear()
+	_gpu_times.clear()
 	_draws.clear()
 	_triangles.clear()
 	_fighting = 0
@@ -609,6 +616,9 @@ func _lava_study() -> void:
 	if browser and browser.lavaTimer:
 		RenderingServer.frame_pre_draw.connect(_start_lava_frame)
 		RenderingServer.frame_post_draw.connect(_end_lava_frame)
+	elif not OS.has_feature("web"):
+		_timed_viewport = get_viewport().get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(_timed_viewport, true)
 	for i in 8:
 		var lit := i in [1, 2, 4, 7]
 		material.set_shader_parameter("lava_bounce", lit)
@@ -617,10 +627,28 @@ func _lava_study() -> void:
 			browser.lavaTimer.windowIndex = i
 			browser.lavaTimer.lit = lit
 		await _window("rook-heat%d" % i, 2000)
+		if _timed_viewport.is_valid():
+			var stats := _heat_stats(_gpu_times, _stamps.size(), lit)
+			if not stats.has("median_ms"):
+				push_warning("Insufficient GPU timestamps for rook-heat%d" % i)
+			print("PROFILE gpu-heat", i, " ", JSON.stringify(stats))
+	if _timed_viewport.is_valid():
+		RenderingServer.viewport_set_measure_render_time(_timed_viewport, false)
+		_timed_viewport = RID()
 	material.set_shader_parameter("lava_bounce", true)
 	if RenderingServer.frame_pre_draw.is_connected(_start_lava_frame):
 		RenderingServer.frame_pre_draw.disconnect(_start_lava_frame)
 		RenderingServer.frame_post_draw.disconnect(_end_lava_frame)
+
+
+static func _heat_stats(samples: Array[float], frames: int, lit: bool) -> Dictionary:
+	var n := samples.size()
+	var stats := {"lit": lit, "samples": n, "frames": frames}
+	if n >= 10 and n >= frames * .9:
+		samples.sort()
+		stats.median_ms = (samples[(n - 1) >> 1] + samples[n >> 1]) * .5
+		stats.p95_ms = samples[ceili(n * .95) - 1]
+	return stats
 
 
 func _start_lava_frame() -> void:

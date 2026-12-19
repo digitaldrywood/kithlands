@@ -528,7 +528,7 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] [Fit the glass panes, tile the kiln and clear its doorway](EXPEDITION_PROGRESS.md#december-18--the-kiln-and-glasshouse-roofs)
 - [x] [Keep fallen leaves clear of kiln vents and break up the sand along reef paths](EXPEDITION_PROGRESS.md#december-18--orchard-paving-and-reef-sand)
 - [x] [Grow linked sea fans and taper the hot seams in basalt](EXPEDITION_PROGRESS.md#december-18--sea-fans-and-cooled-seams)
-- [ ] Compare the same seven geology views and continuous camera motion on native Metal. Measure the cost of reflected lava on Metal.
+- [ ] Compare the same seven geology views and continuous camera motion on native Metal. Measure the cost of reflected lava on Metal. [GPU timing is instrumented](EXPEDITION_PROGRESS.md#december-19--ashfall-gpu-timing), awaiting the native run.
 - [x] Emissive cracks and cooling lava
 - [x] Dynamic illumination from lava
 - [x] Drifting embers and ash
