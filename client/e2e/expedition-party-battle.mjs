@@ -73,9 +73,9 @@ if (reckoning)
   assert(guardian?.release, "Choose a Reckoning boss with a ground release");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const tall = process.argv.includes("--tall");
-if (tall && !court && !reckoning && !process.argv.includes("--cycle"))
+if (tall && !lane && !court && !reckoning && !process.argv.includes("--cycle"))
   throw Error(
-    "Use --tall with --cycle, --reckoning or --court for portrait targeting",
+    "Use --tall with --lane, --cycle, --reckoning or --court for portrait targeting",
   );
 const portrait = tall || process.argv.includes("--touch");
 if (
