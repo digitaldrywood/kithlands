@@ -187,6 +187,48 @@ func TestProfileBossReserve(t *testing.T) {
 	}
 }
 
+func TestProfileProtectExposedHealer(t *testing.T) {
+	for _, scenario := range []string{"duo", "tank down"} {
+		t.Run(scenario, func(t *testing.T) {
+			f, e := profileParty(t)
+			if scenario == "duo" {
+				f, e = pairFight(t, "Surge")
+				f.rest(&f.Progress)
+			} else {
+				f.Progress.HP[tank] = 0
+				e.Threat[tank] = 900
+			}
+			f.Leader = f.roleIndex(healer)
+			i := f.roleIndex(striker)
+			e.Threat[f.Leader] = 1
+			if f.frontliner() >= 0 || f.leadingThreat(e, false) != f.Leader {
+				t.Fatal("expected exposed healer")
+			}
+			p := f.profilePair(i).Normal
+			p.Damage, p.Avoid = false, true
+			if f.allowBasic(i, e, p) {
+				t.Fatal("ignored support only")
+			}
+			p.Damage = true
+			setProfile(t, f, i, "normal", p)
+			f.Mana[i] = 100
+			f.Attack[i] = 0
+			e.HP, e.MaxHP = 900, 900
+			f.fight(.1)
+			if f.leadingThreat(e, false) != i || !f.allowBasic(i, e, p) {
+				t.Fatal("striker left the healer exposed", e.Threat, f.decisions)
+			}
+			if scenario == "tank down" {
+				f.Progress.HP[tank] = 20
+				e.Threat[tank] = 0
+				if f.allowBasic(i, e, p) {
+					t.Fatal("ignored returning tank")
+				}
+			}
+		})
+	}
+}
+
 func TestProfileTankDownThreat(t *testing.T) {
 	f, e := profileParty(t)
 	f.Leader = striker

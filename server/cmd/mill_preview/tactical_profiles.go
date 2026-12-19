@@ -350,7 +350,11 @@ func (f *fieldSession) threatPercent(i int, e *foeState, extra float64) int {
 // Project one attack on a copy. This includes equipment, threat talents,
 // opening bonuses and target state without drawing aggro or spending mana.
 func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int, kind string) bool {
-	if !p.Avoid || i == f.frontliner() {
+	front := f.frontliner()
+	if !p.Avoid || i == front {
+		return true
+	}
+	if front < 0 && i == f.roleIndex(striker) && e.Chasing && e.ID == f.Target {
 		return true
 	}
 	if guard := f.roleIndex(tank); guard >= 0 && f.Progress.HP[guard] > 0 && e.Threat[guard] <= 0 {
