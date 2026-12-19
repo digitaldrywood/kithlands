@@ -8,6 +8,10 @@ export async function closeProofBrowser(context, dir) {
     force: true,
     maxRetries: 3,
   });
+  await markProofCaptures(dir);
+}
+
+export async function markProofCaptures(dir) {
   const captures = {};
   for (const name of await readdir(dir)) {
     if (!/^[\w.-]+\.(png|jpe?g|webp)$/i.test(name)) continue;

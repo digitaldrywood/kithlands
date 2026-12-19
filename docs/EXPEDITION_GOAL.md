@@ -1312,6 +1312,8 @@ credentials or developer-account requirements that need my involvement.
 
 ## 14. CONTINUOUS PLAYTESTING AND QUALITY ASSURANCE
 
+- [x] [Retire unchanged benchmark captures](EXPEDITION_PROGRESS.md#december-19--benchmark-storage) on subsequent builds, including return trips.
+
 Actively play the game throughout development.
 
 Use available browser automation, native Godot testing, screenshots,

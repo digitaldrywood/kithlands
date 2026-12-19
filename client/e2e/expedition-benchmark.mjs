@@ -4,6 +4,7 @@ import { chromium } from "@playwright/test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { markProofCaptures } from "./expedition-cleanup.mjs";
 
 const death = process.env.FIELD_DEATH === "1";
 const tour = death ? "death_study" : "profile";
@@ -391,5 +392,6 @@ async function capture(dir) {
         2,
       ),
     );
+    await markProofCaptures(dir);
   }
 }

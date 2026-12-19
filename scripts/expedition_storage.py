@@ -41,11 +41,14 @@ def stamp(folder):
 
 
 def prune_captures(root, processes, now):
-    for marker in root.glob("*/.expedition-captures"):
+    markers = list(root.glob("*/.expedition-captures"))
+    markers.extend(root.glob("expedition-benchmark-??????/returning/.expedition-captures"))
+    for marker in markers:
         folder = marker.parent
-        if folder.is_symlink() or folder.name in processes or marker.is_symlink():
+        run = folder if folder.parent == root else folder.parent
+        if run.is_symlink() or folder.is_symlink() or run.name in processes or marker.is_symlink():
             continue
-        if not re.fullmatch(r"[\w-]+-[a-zA-Z0-9]{6}", folder.name):
+        if not re.fullmatch(r"[\w-]+-[a-zA-Z0-9]{6}", run.name):
             continue
         try:
             if not marker.is_file() or now - marker.stat().st_mtime < 86400:

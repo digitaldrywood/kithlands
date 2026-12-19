@@ -70,6 +70,25 @@ class StorageTest(unittest.TestCase):
                 self.assertTrue(marker.exists())
                 cleanup.assert_not_called()
 
+    def test_returning_benchmark_uses_parent_activity(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            run = root / "expedition-benchmark-1Bc23D"
+            folder = run / "returning"
+            folder.mkdir(parents=True)
+            capture = folder / "rook.png"
+            capture.touch()
+            report = folder / "report.json"
+            report.touch()
+            marker = folder / ".expedition-captures"
+            marker.write_text(json.dumps({capture.name: [0, str(capture.stat().st_mtime_ns)]}))
+            os.utime(marker, (1, 1))
+            prune(root, None, str(run / "state"), 90000)
+            self.assertTrue(capture.exists())
+            prune(root, None, "", 90000)
+            self.assertFalse(capture.exists())
+            self.assertTrue(report.exists())
+
     def test_rotating_builds(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

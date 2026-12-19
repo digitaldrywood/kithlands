@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Benchmark storage
+
+Browser benchmark runs now record image sizes and modification times for the first visit and the return trip. On a later build, the existing cleanup process removes unchanged single-link captures after a day. It skips running profiles, symlinks and modified images. Reports and saves stay in place. Five storage tests passed, including a return trip protected by its parent browser session. Compared the marker contents against four runs with 33, 33, 33 and 42 captures.
+
 ## December 19 · Pearl layers and molten vents
 
 The [hanging pearls](proofs/expedition-nacre-WDUfTZoy/fenn-coast04.webp) now show fine bands at close range and blue-green deposits along the foot of each nursery rib. At [Ashfall](proofs/expedition-nacre-WDUfTZoy/rook-caldera.webp) the orange spikes became a shallow moving pool with a crust. The headless botany test checks that each vent face belongs entirely to rock or molten material. The exterior test checks that only Ashfall gets the vent material. The benchmark clears the scouting target from the previous region when moving its synthetic party. Live targeting still comes from the server.
