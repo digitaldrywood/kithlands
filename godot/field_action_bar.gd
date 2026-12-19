@@ -37,7 +37,39 @@ static func _keycap(hud, r: Rect2, key: String) -> void:
 	hud._text(badge, key, 15, hud.GOLD)
 
 
+static func _combat_tip(hud, bounds: Rect2) -> Rect2:
+	var area: Vector2 = hud.sheet.size
+	if area.x < 1042. or (not hud.info.get("combat") and not hud.foe):
+		return bounds
+	var right := area.x - bounds.size.x - 14.
+	var best := bounds
+	var cost := INF
+	for x: float in [right, 14., bounds.position.x]:
+		var candidate := Rect2(Vector2(x, bounds.position.y), bounds.size)
+		if x == right and candidate.position.y < 250.:
+			continue
+		if x == 14. and (candidate.position.y < hud.guide_bottom + 6. or hud.joystick.visible):
+			continue
+		if hud.nearby.any(func(b): return b.visible and b.get_rect().grow(6.).intersects(candidate)):
+			continue
+		if hud.overlay_areas.any(func(r): return r.grow(6.).intersects(candidate)):
+			continue
+		var covered := 0.
+		for i in hud.skill_obstacles.size():
+			var intersection := candidate.intersection(hud.skill_obstacles[i])
+			if intersection.has_area():
+				covered += intersection.get_area()
+				if i == 0:
+					covered += bounds.get_area()
+		if covered < cost:
+			cost = covered
+			best = candidate
+	return best
+
+
 static func tooltip(hud) -> void:
+	if hud.bag_open or hud.receipt_covered:
+		return
 	if hud.hovered < 0 or hud.hovered >= hud.skills.size() or (hud.info.cast and not hud.touch):
 		return
 	var s: Dictionary = hud.skills[hud.hovered]
@@ -66,6 +98,7 @@ static func tooltip(hud) -> void:
 				return
 			bounds.position.y = above
 	bounds.position.y = maxf(8., bounds.position.y)
+	bounds = _combat_tip(hud, bounds)
 	hud.overlay_areas.append(bounds)
 	if hud.touch:
 		var tip := Vector2(r.get_center().x, r.position.y - 8.)

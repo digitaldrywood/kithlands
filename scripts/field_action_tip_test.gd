@@ -55,6 +55,29 @@ func run() -> void:
 	assert(hud.hovered == 0)
 	guard.mouse_exited.emit()
 	assert(hud.hovered == -1)
+	hud.bag_open = true
+	hud._preview(0)
+	hud._advance_skill_tip(.1)
+	assert(hud.hovered == -1 and hud.held_skill == -1)
+	hud.bag_open = false
+	hud.info.combat = true
+	hud.sheet.size = Vector2(1280, 720)
+	var middle := Rect2(400, 380, 448, 200)
+	hud.skill_obstacles.append(Rect2(528, 320, 120, 145))
+	var right := HUD.BAR._combat_tip(hud, middle)
+	assert(right.position.x > 800 and not right.intersects(hud.skill_obstacles[0]))
+	hud.info.combat = false
+	assert(HUD.BAR._combat_tip(hud, middle) == middle)
+	hud.foe = {"id": "target"}
+	assert(HUD.BAR._combat_tip(hud, middle) == right)
+	hud.skill_obstacles.append(Rect2(970, 420, 100, 82))
+	var left := HUD.BAR._combat_tip(hud, middle)
+	assert(left.position.x < 20 and not left.intersects(hud.skill_obstacles[1]))
+	hud.overlay_areas.append(left)
+	hud.skill_obstacles[1] = Rect2(818, 380, 448, 200)
+	assert(HUD.BAR._combat_tip(hud, middle) == right)
+	hud.sheet.size = Vector2(672, 940)
+	assert(HUD.BAR._combat_tip(hud, middle) == middle)
 	hud.free()
 	print("Action tip tap, hold, dismissal, unavailable skill and hover passed")
 	quit()

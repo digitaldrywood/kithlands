@@ -2029,6 +2029,16 @@ func _follow_party(dt: float) -> void:
 	camera.look_at(focus)
 	if booted:
 		_clear_travel_view()
+		hud.skill_obstacles.clear()
+		if hud.hovered >= 0 and hud.visible and (state.get("combat") or hud.foe):
+			var subjects: Array = [state.party[int(state.leader)]]
+			if hud.foe:
+				subjects.append(hud.foe)
+			for member in state.party:
+				if member.id != subjects[0].id:
+					subjects.append(member)
+			for rect in Sign.clearances(camera, subjects, actors):
+				hud.skill_obstacles.append(Rect2(rect.position / hud.sheet.scale, rect.size / hud.sheet.scale).grow(12.))
 	if booted and hud.visible and not region.residents.captions.is_empty():
 		var leader: Node3D = actors[state.party[int(state.leader)].id]
 		Sign.arrange_captions(camera, region.residents.captions, leader)

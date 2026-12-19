@@ -199,6 +199,7 @@ var touch_tip_left := 0.0
 var attackers := {}
 var inspected_slot := -1
 var overlay_areas: Array[Rect2] = []
+var skill_obstacles: Array[Rect2] = []
 var toast := ""
 var objective_pointer := Rect2()
 var toast_left := 0.0
@@ -399,6 +400,14 @@ func _release_skill(i: int) -> void:
 
 
 func _advance_skill_tip(delta: float) -> void:
+	if (bag_open or receipt_covered or not visible) and (hovered >= 0 or held_skill >= 0):
+		hovered = -1
+		held_skill = -1
+		hold_serial += 1
+		touch_tip_left = 0.
+		inspecting = true
+		_redraw()
+		return
 	if touch_tip_left <= 0. or (hovered >= 0 and hovered == held_skill):
 		return
 	touch_tip_left = maxf(0., touch_tip_left - delta)

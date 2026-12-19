@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Reading a skill during combat
+
+The [original preview](proofs/expedition-springwell-em2XPk/inspecting-3659.webp) hid Alden. The [revised desktop view](proofs/expedition-read-IDvcFq/desktop.webp) keeps the leader visible, even if that means covering some of a companion. Portrait keeps its existing placement. Checked the Iron Steward fight in headless Chrome with expedition-party-battle.mjs --incoming and ran field_action_tip_test.gd for target selection, dismissal and blocked positions.
+
 ## December 18 · When companions dodge
 
 The server now reports which presets evade attacks. Party Orders shows when holding a position suppresses dodging and how to restore it. Verified [Lifeline](proofs/expedition-orders-1EeKMo/evade.webp), [Hold](proofs/expedition-orders-1EeKMo/held.webp), Follow and [Skirmish](proofs/expedition-orders-1EeKMo/skirmish.webp) in headless Chrome using expedition-party.mjs with --presets and a disposable save. TestPlanGuide checks the displayed values against the server tactics.
