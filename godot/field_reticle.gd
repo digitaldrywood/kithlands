@@ -9,6 +9,13 @@ const GOLD := Color("ffdc83")
 const SCARLET := Color("ee4930")
 @onready var hud := get_parent()
 @onready var game := hud.get_parent()
+var look_area := Rect2()
+var look_tip := Rect2()
+var look_target := ""
+
+
+func points_to(mouse: Vector2, target: String) -> bool:
+	return is_visible_in_tree() and hud.sheet.visible and target != "" and target == look_target and (look_area.has_point(mouse) or look_tip.has_point(mouse))
 
 
 func _process(_delta: float) -> void:
@@ -20,6 +27,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	look_target = ""
 	for mark in cast_marks(game):
 		_draw_cast(mark)
 	if hud.danger != 2 and hud.info.get("combat"):
@@ -63,12 +71,18 @@ func _draw() -> void:
 		# for a nearby enemy standing under the pointer.
 		var aim: Dictionary = hud.info.get("focus", {})
 		if aim.has("distance"):
-			var pos := tip - direction * (56 * scale_ui)
+			var pos := tip - direction * (67 * scale_ui)
+			look_target = hud.foe.id
+			look_area = Rect2(pos - Vector2(38, 23) * scale_ui, Vector2(76, 46) * scale_ui)
+			look_tip = Rect2(tip - Vector2.ONE * 20 * scale_ui, Vector2.ONE * 40 * scale_ui)
 			draw_set_transform(pos, 0., Vector2.ONE * scale_ui)
-			draw_rect(Rect2(-30, -12, 60, 24), INK)
-			draw_rect(Rect2(-30, -12, 60, 24), GOLD, false, 1.)
-			draw_string(hud.font, Vector2(-30, 5), "%.1f m" % aim.distance,
-				HORIZONTAL_ALIGNMENT_CENTER, 60, 14, GOLD)
+			var plaque := Rect2(-36, -21, 72, 42)
+			draw_rect(plaque, Color("132733"))
+			draw_rect(plaque, GOLD, false, 1.)
+			draw_string(hud.font, Vector2(-36, -4), "%.1f m" % aim.distance,
+				HORIZONTAL_ALIGNMENT_CENTER, 72, 15, GOLD)
+			draw_string(hud.font, Vector2(-36, 14), "Look" if hud.touch else "Look · End",
+				HORIZONTAL_ALIGNMENT_CENTER, 72, 13, Color("daedea"))
 		draw_set_transform(tip, direction.angle(), Vector2.ONE * scale_ui)
 		var arrow := PackedVector2Array(
 			[Vector2(6, 0), Vector2(-15, -11), Vector2(-10, 0), Vector2(-15, 11), Vector2(6, 0)]

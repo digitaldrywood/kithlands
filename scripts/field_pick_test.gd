@@ -120,7 +120,35 @@ func _test_host(camera: Camera3D) -> void:
 	town.free()
 
 
+func _test_scout_view() -> void:
+	const Expedition = preload("res://expedition.gd")
+	var frame := SubViewport.new()
+	root.add_child(frame)
+	var camera := Camera3D.new()
+	frame.add_child(camera)
+	camera.fov = 37.
+	var focus := Vector3(0, .52, -.45)
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(820, 1180), Vector2i(768, 1024)]:
+		frame.size = size
+		for distance: float in [3., 6., 9., 13.9]:
+			for i in 12:
+				var enemy := Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 12.) * distance
+				var goal := Expedition.scout_view(-enemy, size.aspect())
+				var arm := Vector3(-4.4, 8.25, 11.65).rotated(Vector3.UP, goal.x)
+				arm = arm.rotated(arm.cross(Vector3.UP).normalized(), goal.y)
+				camera.position = focus + arm * .8
+				camera.look_at(focus)
+				var aim := camera.unproject_position(enemy + Vector3.UP * .9) / Vector2(size)
+				assert(aim.y > .17 and aim.y < .6, str(size, distance, aim))
+				if size.x < size.y:
+					assert(aim.x > .52 and aim.x < .85 and aim.y > .26, str(size, distance, aim))
+				else:
+					assert(aim.x < .49 and aim.x > .27, str(size, distance, aim))
+	frame.queue_free()
+
+
 func _test() -> void:
+	_test_scout_view()
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	var close := Foe.new()

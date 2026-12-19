@@ -48,6 +48,9 @@ var lens := 1.0
 var zoom_distance := 1.0
 var zoom_velocity := 0.
 var orbit := 0.0
+var look_goal := Vector2.INF
+var look_enemy := ""
+var hold_course := false
 var tilt := 0.0
 var view_button := MOUSE_BUTTON_NONE
 var _touch_drag := false
@@ -610,6 +613,10 @@ func _unhandled_input(event: InputEvent) -> void:
 					if not event.echo:
 						auto_run = not auto_run
 					return
+				KEY_END:
+					if not event.echo:
+						_look_at_enemy()
+					return
 				KEY_HOME, KEY_BACKSLASH:
 					_turn_view(-orbit, -tilt)
 					travel_bearing = atlas.bearing if looking and view_button == MOUSE_BUTTON_LEFT else INF
@@ -743,7 +750,57 @@ func _open_duel(opponent) -> void:
 		_turn_view(eye.signed_angle_to(behind, Vector3.UP), .19)
 
 
+static func scout_view(back: Vector3, aspect: float) -> Vector2:
+	var distance := back.length()
+	var range_weight := smoothstep(3., 12., distance)
+	var shoulder := lerpf(.56, .18, range_weight)
+	var angle := Vector3(-4.4, 0., 11.65).signed_angle_to(back, Vector3.UP)
+	var pitch := lerpf(.03, -.38, sqrt(range_weight))
+	if aspect < 1.:
+		return Vector2(angle + shoulder * minf(aspect, .76), minf(pitch, -.27))
+	return Vector2(angle - shoulder, pitch)
+
+
+func _look_at_enemy() -> void:
+	if not _field_open() or not state.get("target") or looking or spirits.departed():
+		return
+	var enemy = actors.get(state.target)
+	var hero = actors.get(state.party[int(state.leader)].id)
+	if not enemy or not hero or not enemy.visible or enemy.down:
+		return
+	var back: Vector3 = (hero.position - enemy.position).slide(Vector3.UP)
+	if back.length_squared() < .01:
+		return
+	look_enemy = state.target
+	look_goal = scout_view(back, get_viewport().get_visible_rect().size.aspect())
+	lens = maxf(lens, .8)
+	if link.axis != Vector2.ZERO or auto_run:
+		hold_course = true
+		if not is_finite(travel_bearing):
+			travel_bearing = atlas.bearing
+
+
+func _advance_look(dt: float) -> void:
+	if not look_goal.is_finite():
+		return
+	if not _field_open() or state.get("target") != look_enemy or looking:
+		look_goal = Vector2.INF
+		return
+	var delta := Vector2(angle_difference(orbit, look_goal.x), look_goal.y - tilt)
+	var done: bool = delta.length() < .003 or shelf.settings.values.motion > 0
+	var step := delta if done else delta * (1. - exp(-dt * 11.))
+	_apply_view(step.x, step.y)
+	if done:
+		look_goal = Vector2.INF
+
+
 func _turn_view(yaw: float, pitch: float) -> void:
+	look_goal = Vector2.INF
+	hold_course = false
+	_apply_view(yaw, pitch)
+
+
+func _apply_view(yaw: float, pitch: float) -> void:
 	orbit = wrapf(orbit + yaw, -PI, PI)
 	tilt = clampf(tilt + pitch, -.4, .63)
 	atlas.bearing = Lens.COMPASS + orbit
@@ -770,6 +827,9 @@ static func pick_supply(view: Camera3D, mouse: Vector2, bases: Dictionary, touch
 func handle_click(event: InputEventMouseButton) -> void:
 	if tactics.pending:
 		tactics.position_member(event.position)
+		return
+	if not spirits.departed() and hud.reticle.points_to(event.position, state.get("target", "")):
+		_look_at_enemy()
 		return
 	_stop_loot_walk()
 	var prior := spoils.selection()
@@ -937,9 +997,11 @@ func _field_pointer(dt: float, field_open: bool) -> void:
 	if _pointer_delay > 0.:
 		return
 	_pointer_delay = .075
-	var hit := _pick_field(get_viewport().get_mouse_position(), "")
+	var mouse := get_viewport().get_mouse_position()
+	var look: bool = hud.reticle.points_to(mouse, state.get("target", ""))
+	var hit := {} if look else _pick_field(mouse, "")
 	var site: String = hit.get("site", "")
-	if hit.is_empty() or hit.has("target") or (state.combat and not hit.has("pile")):
+	if not look and (hit.is_empty() or hit.has("target") or (state.combat and not hit.has("pile"))):
 		_clear_pointer()
 		return
 	if not _pointing:
@@ -1701,7 +1763,10 @@ func _process(dt: float) -> void:
 		_stop_loot_walk()
 	if not _field_open() or spirits.stage == "fallen":
 		link.axis = Vector2.ZERO
-	if is_finite(travel_bearing) and not looking:
+	if turning or looking or link.axis == Vector2.ZERO or not is_finite(travel_bearing):
+		hold_course = false
+	_advance_look(dt)
+	if is_finite(travel_bearing) and not looking and not hold_course:
 		var offset := angle_difference(atlas.bearing, travel_bearing)
 		if link.axis == Vector2.ZERO:
 			travel_bearing = INF
