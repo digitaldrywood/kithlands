@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -47,6 +48,7 @@ type workOrder struct {
 	Options []string `json:"options,omitempty"`
 	Ready   bool     `json:"ready,omitempty"`
 	Done    bool     `json:"done,omitempty"`
+	Tracked bool     `json:"tracked,omitempty"`
 }
 
 func (f *fieldSession) readTownProjects(dir string, defs []storyDef) error {
@@ -189,11 +191,19 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 	}
 	// Show the actual bearing, never a "use:" order. A follow command
 	// for the underlying site could start a different errand or puzzle.
+	for i := range v.Tasks {
+		w := &v.Tasks[i]
+		if !w.Done && f.Marks["track:town:"+w.ID] > 0 {
+			w.Tracked = true
+			v.Route = &workBearing{Name: p.Title, Progress: w.Role, Objective: w.Site, NextSite: w.place.ID}
+			break
+		}
+	}
 	guidePinned := f.journalView().Pinned == fellowID(d.ID, 0)
 	for _, w := range v.Tasks {
 		travel := w.place.routeEndsHere(f.path)
 		arrived := len(f.path) == 0 && len(w.Options) > 0 && f.Marks["track:"+detourID(d.ID)] == 0
-		if !guidePinned && f.pending == "" && w.Ready && (travel || arrived) {
+		if v.Route == nil && !guidePinned && f.pending == "" && w.Ready && (travel || arrived) {
 			v.Route = &workBearing{Name: p.Title, Progress: w.Role, Objective: w.Site, NextSite: w.place.ID}
 		}
 		if len(w.Options) > 0 {
@@ -207,6 +217,44 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 			}
 		}
 	}
+}
+
+func (f *fieldSession) clearProjectTrack(id string) bool {
+	cleared := false
+	for key := range f.Marks {
+		if strings.HasPrefix(key, "track:town:"+id+":") {
+			delete(f.Marks, key)
+			cleared = true
+		}
+	}
+	return cleared
+}
+
+func (f *fieldSession) trackProject(task string) bool {
+	id := f.Visiting
+	if id == "" || !strings.HasPrefix(task, id+":") {
+		return false
+	}
+	var frame fieldFrame
+	f.projectFrame(f.story(id), &frame)
+	for _, w := range frame.TownWork.Tasks {
+		if w.ID != task || w.Done {
+			continue
+		}
+		f.clearProjectTrack(id)
+		if f.Marks == nil {
+			f.Marks = map[string]int{}
+		}
+		delete(f.Marks, "track:"+detourID(id))
+		delete(f.Marks, "track:"+fellowID(id, 0))
+		delete(f.Marks, "track:"+rarePrefix+id)
+		f.Marks["track:town:"+task] = 1
+		f.HideObjective = false
+		f.dirty = true
+		f.Progress.Message = "Tracking " + w.Site + " · " + w.Role
+		return true
+	}
+	return false
 }
 
 func (f *fieldSession) availableProject(id string) (workOrder, bool) {
@@ -283,7 +331,8 @@ func (f *fieldSession) projectReply(card *councilCard, action string) {
 		} else {
 			for _, next := range frame.TownWork.Tasks {
 				if !next.Done {
-					card.FollowUp = fmt.Sprintf("Next · %s · %s · %.0f m", next.Role, next.Site, next.place.dist(f.anchor()))
+					card.Replies = []answer{{ID: "track:town:" + next.ID, Label: "Track " + next.Site}}
+					card.FollowUp = fmt.Sprintf("Next · %s · %s · %.0f m", next.Role, next.Site, math.Ceil(next.place.dist(f.anchor())))
 					if !next.Ready {
 						card.FollowUp += "\n" + next.Status
 					}
@@ -331,6 +380,7 @@ func (f *fieldSession) projectAction(action string) bool {
 				}
 			}
 		}
+		delete(f.Marks, "track:town:"+w.ID)
 		f.questItem("done:town:"+w.ID, 1)
 		f.events = append(f.events, fieldEvent{Kind: "chime", Target: w.place.ID})
 		return true

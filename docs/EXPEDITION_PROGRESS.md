@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Tracking a town assignment
+
+The [result at the ferry](proofs/expedition-job-3UNmsb56/work-result.webp) offers a choice to track the tank’s work. The [map](proofs/expedition-job-3UNmsb56/work-map.webp) points northeast 35 m without uncovering unexplored terrain. Tapping Track Little Lock in the [roster](proofs/expedition-job-3UNmsb56/project-roster.webp) switched the [HUD](proofs/expedition-job-3UNmsb56/switched.webp) to Mira’s job 88 m southeast. [Reopening the roster](proofs/expedition-job-3UNmsb56/roster-switched.webp) confirmed the change. The party stayed beside Ivo throughout.
+
+Ran node client/e2e/expedition-council.mjs 21808 alden --hints --visit using Chrome touch emulation. Ran go test ./cmd/mill_preview -run '^Test(VisitingInstructorBesideProject|TownProject.*|Residents|HomelandTraining|HomelandVisit.*)$' from server. All nine towns retained the destination on reload, rejected another town’s work and completed jobs, and allowed clearing the pin. Ran godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd" --quit-after 600, make validate-data, make balance-sim, Prettier, client combat_read_time.test.js and npm run build.
+
 ## December 19 · Town projects at the work site
 
 Select Town project at the work site to see the assigned party member, local problem and two actions. The roster still shows all assignments. At shared instructors F still starts training. Each of the 27 jobs now has an authored consequence for a wrong answer. Success names the worker, mastery gained and next site. The last job leads to a workshop choice between gold and materials.

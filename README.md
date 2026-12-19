@@ -212,6 +212,14 @@ Open **J** during the escort and select **Pause quest** to work on something els
 
 To build a route, compare the two lists of stops in [field_fellowships.json](shared/field_fellowships.json). Each stop identifies a place and the work to do there. A repair can list two `sources` at separate locations. The route’s `extra` value adds supplies to the final reward. [Go](server/cmd/mill_preview/fellowship.go) checks the task and remembers your progress. [Godot](godot/field_fellow.gd) draws the guide and timing cues. [The route tests](server/cmd/mill_preview/fellowship_test.go) play both choices for every guide.
 
+### Finish a town project with your party
+
+Return to a completed homeland with your tank, damage dealer and healer. Press **R** and select **Homelands** to see which jobs your party can do. Select **Track** beside a job to put it on the compass. Press **M** to check the map. You still have to walk or ride there.
+
+At the site, choose **Town project**. At a shared instructor, **F** opens the lesson and the separate project button opens the job. In Kingfisher Weir, for example, the damage dealer helps Ferryman Ivo release a ferry. A wrong signal gives you a clue. The right one earns mastery for that party member. Use **Track** on the result to find the next job, or close it and pick a different job in the roster. Bring all three party members to the workshop to collect the final payment in gold or materials.
+
+To write a job, look at [the town projects](shared/field_town_projects.json). Each task names the role and location, presents two choices, and gives a different line for a mistake and a success. The first answer is numbered 1. [The server](server/cmd/mill_preview/town_projects.go) checks that the worker is present before giving credit. [The roster](godot/homeland_guide.gd) shows the choices and sends your selection back to the server.
+
 ### Make a promise
 
 At a homeland council, press **F** or tap **Talk to**. Read the material

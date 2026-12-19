@@ -100,10 +100,14 @@ static func project(state: Dictionary, lines: PackedStringArray) -> void:
 		if task.get("ready"):
 			var bearing := preload("res://quest_route.gd").bearing(Vector2(task.dx, task.dz))
 			lines.append("[color=#f3ce87]%s   ·   %s[/color]    %s" % [task.site, bearing, _worker(task)])
+			if not task.get("tracked"):
+				lines.append("[url=track:town:%s][color=#91dbef][u]Track %s[/u][/color][/url]" % [task.id, task.site])
 		else:
 			lines.append(label + "    " + task.status)
 	for task in tasks:
-		if task.get("done"):
+		if task.get("tracked"):
+			lines.append("[url=town:unpin][color=#91dbef][u]Stop tracking %s[/u][/color][/url]" % task.site)
+		elif task.get("done"):
 			lines.append("[color=#8de0b2]%s   ·   %s[/color]" % [task.role, task.status])
 	if work.reward:
 		lines.append("[color=#f3ce87]" + work.reward + "[/color]")
@@ -121,6 +125,10 @@ static func _project_link(id: String, step: String, label: String) -> String:
 
 static func follow_project(meta: Variant, book) -> void:
 	var cmd := str(meta)
+	if cmd.begins_with("track:town:") or cmd == "town:unpin":
+		book.ordered.emit("pin:auto" if cmd == "town:unpin" else cmd)
+		book.handle_escape()
+		return
 	if not cmd.begins_with("story:work:") or cmd.ends_with(":go"):
 		return
 	book.ordered.emit(cmd)

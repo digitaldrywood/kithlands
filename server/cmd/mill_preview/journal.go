@@ -278,6 +278,10 @@ func (f *fieldSession) focusOpening(id string) {
 }
 
 func (f *fieldSession) journalAction(action string) bool {
+	if task, ok := strings.CutPrefix(action, "track:town:"); ok {
+		f.trackProject(task)
+		return true
+	}
 	if id, ok := strings.CutPrefix(action, "track:opening:"); ok {
 		if id != "" && id == f.soloID() && f.done(detourID(id)) && f.leadsToOpening(f.story(id)) && !f.inBattle() {
 			if run, _ := f.activeFellow(); run == nil {
@@ -407,6 +411,13 @@ func (f *fieldSession) journalAction(action string) bool {
 			run.DeferDetour = false
 		}
 		guide := f.trackableGuide()
+		if f.clearProjectTrack(name) {
+			f.dirty = true
+			if id == "" {
+				f.Progress.Message = "Stopped tracking the town project."
+				return true
+			}
+		}
 		if id != "" && (id == key || id == guide || id == hunt) {
 			if f.Marks == nil {
 				f.Marks = map[string]int{}

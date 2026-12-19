@@ -518,7 +518,12 @@ func _check_optional_tasks() -> void:
 	Fellow.describe(page.state, lines)
 	Town.project(page.state, lines)
 	assert("".join(lines).contains("Hall   ·   W  ·  7 m"))
-	assert(not "".join(lines).contains("[url="))
+	assert("[url=track:town:alden:hall]" in "".join(lines))
+	assert("[url=story:work:" not in "".join(lines) and "[url=use:" not in "".join(lines))
+	page.state.town_work.tasks[0].tracked = true
+	lines.clear()
+	Town.project(page.state, lines)
+	assert("[url=town:unpin]" in "".join(lines) and "[url=track:town:" not in "".join(lines))
 	House.follow_link("legacy", page)
 	Fellow.follow_link("fellow", page)
 	Town.follow_project("story:work:alden:hall:go", page)

@@ -199,6 +199,11 @@ func (f *fieldSession) reply(action string) {
 		return
 	}
 	if c.Solved {
+		if f.meeting.project != "" && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
+			if task, ok := strings.CutPrefix(c.Replies[0].ID, "track:town:"); ok && f.trackProject(task) {
+				f.meeting = questMeeting{}
+			}
+		}
 		return
 	}
 	if f.meeting.project != "" {

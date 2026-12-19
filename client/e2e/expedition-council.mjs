@@ -181,8 +181,33 @@ async function run() {
     const result = (await done).council;
     assert(result.response.includes(task.result) && result.follow_up);
     await shot("work-result");
+    const pin = frame((f) => !f.council && f.guidance === "@work");
+    await press("1");
+    const marked = await pin;
+    const route = marked.town_work.route;
+    assert(route.next_site && result.follow_up.includes(route.objective));
+    assert(!marked.path?.length);
+    await shot("tracked");
+    await press("m");
+    await shot("work-map");
     await press("Escape");
-    await frame((f) => !f.council);
+    await press("r");
+    await shot("project-roster");
+    if (hero === "alden" && !portrait && !keyboard) {
+      const changed = frame(
+        (f) =>
+          f.guidance === "@work" &&
+          f.town_work.route.next_site !== route.next_site,
+      );
+      await page.touchscreen.tap(704, 409);
+      const other = await changed;
+      assert.equal(other.town_work.route.progress, "Healer");
+      assert(!other.path?.length);
+      await shot("switched");
+      await press("r");
+      await shot("roster-switched");
+    }
+    await press("Escape");
   }
   if (hints) {
     const { council } = JSON.parse(

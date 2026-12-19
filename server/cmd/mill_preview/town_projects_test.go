@@ -161,6 +161,54 @@ func TestTownProjectConversations(t *testing.T) {
 	}
 }
 
+func TestTownProjectTracking(t *testing.T) {
+	towns := fresh(t).storyDefs
+	for i, d := range towns {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			pulse(f, fieldCommand{Action: "story:visit:" + d.ID})
+			first, next := d.Project.Tasks[0], d.Project.Tasks[1]
+			f.warp(f.place(d.projectSite(first.At)).point)
+			key := d.ID + ":" + first.At
+			pulse(f, fieldCommand{Action: "story:project:" + key})
+			v := pulse(f, fieldCommand{Action: "reply:project:" + key + ":" + strconv.Itoa(first.Correct)})
+			track := "track:town:" + d.ID + ":" + next.At
+			if v.Council == nil || !v.Council.Solved || len(v.Council.Replies) != 1 || v.Council.Replies[0].ID != track {
+				t.Fatalf("missing next task %s on %+v", track, v.Council)
+			}
+			check := func(action string) {
+				t.Helper()
+				start := f.anchor()
+				v := pulse(f, fieldCommand{Action: action})
+				if v.Council != nil || v.Guidance != "@work" || v.TownWork == nil || v.TownWork.Route == nil || v.TownWork.Route.NextSite != d.projectSite(next.At) {
+					t.Fatalf("lost project guidance after %q: %s %+v", action, v.Guidance, v.TownWork)
+				}
+				if f.anchor() != start || len(f.path) != 0 || f.pending != "" {
+					t.Fatalf("tracking started travel after %q", action)
+				}
+			}
+			check("reply:" + track)
+			other := towns[(i+1)%len(towns)]
+			check("track:town:" + other.ID + ":" + other.Project.Tasks[0].At)
+			check("track:town:" + key)
+			path := filepath.Join(t.TempDir(), "tracking.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			resumed, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f = resumed
+			check("")
+			v = pulse(f, fieldCommand{Action: "pin:auto"})
+			if v.Guidance == "@work" || v.TownWork == nil || v.TownWork.Route != nil {
+				t.Fatalf("town task remained pinned after clearing: %+v", v.TownWork)
+			}
+		})
+	}
+}
+
 func TestTownProjects(t *testing.T) {
 	for i, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

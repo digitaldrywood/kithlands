@@ -1074,6 +1074,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 			if run, _ := f.activeFellow(); run != nil {
 				run.DeferDetour = false
 			}
+			f.clearProjectTrack(d.ID)
 			f.Marks["track:"+key] = 1
 		}
 		if p.Mode == "ferry" && p.Bakery == nil {
