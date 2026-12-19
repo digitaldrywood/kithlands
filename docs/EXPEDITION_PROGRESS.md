@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Inspecting allies under attack
+
+Hold a portrait to see the hero’s current priorities, threat and incoming aid. The card updates independently of combat warnings and stays up for 3.5 seconds after release. Compare [holding Oren](proofs/expedition-party-yKJeENHK/member.webp) with [release](proofs/expedition-party-yKJeENHK/released.webp) as threat changes from 34% to 44%. Rowan remains in control and Vesper, the ground warning, the cast and Daze are visible together. The first placement obscured Vesper. The revised card checks projected actor positions while open.
+
+Ran node client/e2e/expedition-party-battle.mjs 21816 --court --tall --inspect-party --rewards with an isolated party. No skill or handoff was sent during the hold. Defeated Vesper, inspected [loot](proofs/expedition-party-yKJeENHK/rewards.webp) and checked the [receipt](proofs/expedition-party-yKJeENHK/collected.webp) against inventory and gold. Corrected the test’s stale touch coordinate for approaching a distant body. Ran Godot headless scripts/field_resume_test.gd, scripts/field_finds_test.gd and scripts/field_action_tip_test.gd, make validate-data, make balance-sim, client combat read time test, Prettier and npm run build. Chrome touch emulation only.
+
 ## December 19 · Opening objectives and rewards
 
 All nine stories now name the actual puzzle at the two early trials. The [tracker](proofs/expedition-rewards-E82d7Q3Q/start.webp) gives the next task without attaching the ten-step journey counter to a single object. The journal distinguishes an [offer](proofs/expedition-rewards-E82d7Q3Q/offer.webp) from an [accepted chapter](proofs/expedition-rewards-E82d7Q3Q/rook.webp). It keeps the current completion reward visible beside the objective. The preview accounts for company experience, separate training, fitted heirlooms, recruitment and previous claims. Optional [homeland details](proofs/expedition-rewards-E82d7Q3Q/homeland.webp) have their own view with a [return link](proofs/expedition-rewards-E82d7Q3Q/back.webp).

@@ -49,6 +49,7 @@ func _initialize() -> void:
 	var posted := Frame.hint(member, false, 1, true, 3)
 	assert(posted.contains("Follow to release") and posted.contains("Auto-dodge off"))
 	assert(not posted.contains("Evade and heal"))
+	assert(Frame.notice({"party": [{}, member], "leader": 0}, 1) == posted)
 	plan.erase("detail")
 	assert(Frame.notice({"party": [{}, member], "leader": 0}, 1).contains("Holding position"))
 	assert(not Frame.summary(member, true, 3).contains("Holding position"))

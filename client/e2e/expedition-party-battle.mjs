@@ -1270,6 +1270,36 @@ try {
     console.log("PASS · Preview matched selection without pursuit");
   } else if (court) {
     const opening = await enterCourt();
+    if (process.argv.includes("--inspect-party")) {
+      assert(tall && engine === chromium);
+      const touch = await browser.newCDPSession(page);
+      const orders = [];
+      const collect = (request) => {
+        if (request.method() === "POST" && request.url().includes("/step?")) {
+          const { action } = request.postDataJSON();
+          if (action) orders.push(action);
+        }
+      };
+      page.on("request", collect);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: 118, y: 195 }],
+      });
+      await page.waitForTimeout(630);
+      await waitFor((f) => f.counter === "interrupt");
+      await page.waitForTimeout(120);
+      await shot("member");
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await page.waitForTimeout(400);
+      await shot("released");
+      page.off("request", collect);
+      assert.deepEqual(orders, []);
+      assert.equal(trace.at(-1).leader, opening.leader);
+      assert.equal(trace.at(-1).focus, "vault_hound");
+    }
     if (process.argv.includes("--counter")) {
       await waitFor((f) => f.counter === "interrupt");
       await page.waitForTimeout(120);
@@ -1334,9 +1364,13 @@ try {
       const { id, gold, items } = defeated.drop;
       assert(gold > 0 && items?.some((i) => i.slot));
       assert(items.some((i) => i.id === "bell_ash"));
-      if (tall) await page.touchscreen.tap(370, 850);
+      await page.waitForTimeout(700);
+      if (tall) await page.touchscreen.tap(370, 755);
       else await page.keyboard.press("y");
-      if (!defeated.drop.near) await waitFor((f) => f.drop?.near);
+      if (!trace.at(-1).drop.near) {
+        cursor = trace.length;
+        await waitFor((f) => f.drop?.near);
+      }
       await page.waitForTimeout(350);
       await shot("rewards");
       if (tall) await page.touchscreen.tap(530, 793);

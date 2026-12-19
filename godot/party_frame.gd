@@ -169,6 +169,7 @@ static func hint(
 func begin(hud, slot: int) -> void:
 	_serial += 1
 	_inspected = false
+	hud.inspected_slot = -1
 	var m: Dictionary = hud.info.party[slot]
 	_pressed_hero = m.get("hero_id", m.id)
 	_switch_to = int(m.get("aid", {}).get("healer", 0)) - 1
@@ -191,16 +192,58 @@ func _same(hud, slot: int) -> bool:
 
 static func notice(data: Dictionary, slot: int) -> String:
 	var m: Dictionary = data.party[slot]
-	var details := summary(m, slot == data.leader, data.party.size())
-	var incoming := warning(attackers(data).get(m.get("id", ""), []))
-	if m.hp > 0 and incoming:
-		details = incoming + ("   ·   " + details if details else "")
-	return m.name + ("   ·   " + details.replace("\n", "   ·   ") if details else "")
+	return hint(m, slot == data.leader, slot, true, data.party.size(), attackers(data).get(m.id, []))
+
+
+static func draw_inspection(hud, slot: int) -> void:
+	var lines := PackedStringArray()
+	for line in notice(hud.info, slot).split("\n", false):
+		var rest: String = line
+		while rest:
+			var parts: PackedStringArray = hud._lines(rest, 324., 16)
+			lines.append(parts[0])
+			rest = parts[1]
+	var area: Vector2 = hud.sheet.size
+	var extent := Vector2(352, lines.size() * 21 + 18)
+	var portrait := area.y > area.x * 1.25
+	var right := area.x - extent.x - 14.
+	var candidates := [Vector2(right, 280 if portrait else 174), Vector2(14, 284)]
+	if hud.reward_left > 0:
+		hud.overlay_areas.append(hud._reward_rect())
+		candidates.insert(0, Vector2(right, hud._reward_rect().end.y + 10.))
+	if portrait and area.y - extent.y >= 800:
+		candidates.push_front(Vector2(right, area.y - extent.y - 247.))
+	var best := Rect2()
+	var cost := INF
+	for origin: Vector2 in candidates:
+		var box := Rect2(origin, extent)
+		if box.end.y > area.y - 110:
+			continue
+		var overlap := 0.
+		for obstacle in hud.overlay_areas:
+			overlap += box.intersection(obstacle.grow(6.)).get_area() * 100.
+		for button in hud.nearby:
+			if button.visible:
+				overlap += box.intersection(button.get_rect()).get_area() * 10.
+		for actor in hud.skill_obstacles:
+			overlap += box.intersection(actor).get_area()
+		if overlap < cost:
+			best = box
+			cost = overlap
+	if not best.has_area():
+		return
+	hud._box(best, hud.BRASS, Color("0c1626fa"))
+	var row := Rect2(best.position + Vector2(14, 9), Vector2(324, 21))
+	for i in lines.size():
+		var ink: Color = hud.GOLD if i == 0 or lines[i].begins_with("Targeted by") else hud.LIGHT
+		hud._text(row, lines[i], 16, ink, HORIZONTAL_ALIGNMENT_LEFT)
+		row.position.y += 21
 
 
 func _inspect(hud, slot: int) -> void:
-	hud.notify(notice(hud.info, slot))
 	hud.inspected_slot = slot
+	hud.inspection_left = 3.5
+	hud.overlay.queue_redraw()
 
 
 func handoff(hud, slot: int) -> void:

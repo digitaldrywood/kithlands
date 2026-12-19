@@ -31,6 +31,9 @@ func _check_combat_notices(hud: Hud) -> void:
 			for rows in [0, 4]:
 				hud.receipt_lines.resize(rows)
 				var area := hud._reward_rect()
+				if view.y > view.x * 1.25:
+					var credit := Rect2(view.x - 338, 242, 296, 27)
+					check(not area.grow(6.).intersects(credit), "notice hides quest progress")
 				if rows == 0:
 					area.size.y += 8.
 				check(not area.grow(4.).intersects(badge), "notice hides combo at " + str(view))

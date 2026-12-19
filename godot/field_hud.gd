@@ -203,6 +203,7 @@ var sites: Dictionary = {}
 var touch_tip_left := 0.0
 var attackers := {}
 var inspected_slot := -1
+var inspection_left := 0.
 var overlay_areas: Array[Rect2] = []
 var skill_obstacles: Array[Rect2] = []
 var toast := ""
@@ -515,7 +516,6 @@ func _requirement(s: Dictionary) -> String:
 
 
 func notify(message: String) -> void:
-	inspected_slot = -1
 	toast = message
 	toast_left = clampf(message.length() * .055, 3.4, 9.)
 	_redraw()
@@ -690,18 +690,14 @@ func refresh(data: Dictionary) -> void:
 		for site in data.world.sites:
 			sites[site.id] = site
 	FOCUS.refresh_notice(self, data, pickup)
-	if inspected_slot >= 0 and toast_left > 0:
+	if inspected_slot >= 0:
 		var i := inspected_slot
 		if (
 			data.leader != info.leader
 			or i >= data.party.size()
-			or data.party[i].get("hero_id") != info.party[i].get("hero_id")
+			or data.party[i].get("hero_id", data.party[i].id) != info.party[i].get("hero_id", info.party[i].id)
 		):
 			inspected_slot = -1
-			toast_left = 0
-			toast = ""
-		else:
-			toast = PARTY_FRAME.notice(data, i)
 	info = data
 	attackers = PARTY_FRAME.attackers(data)
 	tracked = preload("res://field_journal.gd").tracked(info)
@@ -925,6 +921,12 @@ func _process(delta: float) -> void:
 	age = frame_age.call(info, previous, delta) if frame_age.is_valid() else previous + delta
 	if age < previous:
 		_redraw()
+	if inspected_slot >= 0:
+		if not members[inspected_slot].is_pressed():
+			inspection_left -= delta
+		if inspection_left <= 0 or bag_open or receipt_covered or not visible or hovered >= 0:
+			inspected_slot = -1
+			overlay.queue_redraw()
 	_advance_skill_tip(delta)
 	_advance_reward(delta)
 	if reward_left > 0 and find_id:
@@ -1416,7 +1418,7 @@ func _reward_rect() -> Rect2:
 	var size := sheet.size
 	var extra := clampi(receipt_lines.size() - 2, 0, 2) * 19
 	if touch or size.x < 940:
-		return Rect2(size.x - 300, 244, 282, 76 + extra)
+		return Rect2(size.x - 300, 278 if size.y > size.x * 1.25 else 244, 282, 76 + extra)
 	var width := minf(314., size.x * .5 - 177.)
 	return Rect2(16, size.y - 222 - extra, width, 76 + extra)
 
@@ -1558,5 +1560,7 @@ func _paint_overlay() -> void:
 		preload("res://amber_court.gd").guide(self, w)
 	if not bag_open and reward_left > 0 and hovered < 0:
 		_reward()
+	if inspected_slot >= 0 and not bag_open and not receipt_covered and hovered < 0:
+		PARTY_FRAME.draw_inspection(self, inspected_slot)
 	BAR.tooltip(self)
 	canvas = sheet

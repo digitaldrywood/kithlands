@@ -2203,7 +2203,7 @@ func _follow_party(dt: float) -> void:
 	if booted:
 		_clear_travel_view()
 		hud.skill_obstacles.clear()
-		if hud.hovered >= 0 and hud.visible and (state.get("combat") or hud.foe):
+		if (hud.hovered >= 0 or hud.inspected_slot >= 0) and hud.visible and (state.get("combat") or hud.foe):
 			var subjects: Array = [state.party[int(state.leader)]]
 			if hud.foe:
 				subjects.append(hud.foe)
