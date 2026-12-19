@@ -201,7 +201,7 @@ func (f *fieldSession) guardCoversCast(s fieldSkill, e *foeState) bool {
 	return s.AOE || e.Radius <= 0 || f.insideImpact(s.Owner, point{e.AOEX, e.AOEZ}, e.Radius)
 }
 
-func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *foeState) bool {
+func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *foeState, custom bool) bool {
 	injured := func(i int) bool {
 		hp, capHP := f.Progress.HP[i], f.member(f.Progress, i).MaxHP
 		return hp > 0 && hp < capHP && hp*100 <= move.Threshold*capHP
@@ -220,6 +220,18 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 		for i := range f.Foes {
 			e := &f.Foes[i]
 			if f.threatensParty(e) && !f.shieldCoversImpact(e) && f.guardCoversCast(skill, e) {
+				return true
+			}
+			if !custom || f.Shield > 0 || !f.inChallengeReach(e, skill.Owner) {
+				continue
+			}
+			victim := f.pursuitVictim(e)
+			if victim < 0 || victim == skill.Owner || !injured(victim) {
+				continue
+			}
+			challenged := *e
+			challenged.applyChallenge(skill.Owner)
+			if f.threatCandidate(&challenged, skill.Owner) {
 				return true
 			}
 		}
@@ -354,7 +366,7 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 					continue
 				}
 			}
-			primary := f.shouldAssist(m, ability, recipient)
+			primary := f.shouldAssist(m, ability, recipient, custom)
 			if !primary && (!custom || m.Skill != "mend" || !ability.Upgraded) {
 				continue
 			}

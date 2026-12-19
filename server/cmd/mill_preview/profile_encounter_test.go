@@ -69,6 +69,113 @@ func TestDefensiveThreatBoundaries(t *testing.T) {
 	}
 }
 
+func TestGuardBackLineAfterHandoff(t *testing.T) {
+	for _, mode := range []string{"normal", "boss", "dps", "healthy", "far", "idle", "stunned", "dead", "hold", "spent", "empty", "disabled", "manual", "shielded", "stranded"} {
+		t.Run(mode, func(t *testing.T) {
+			f, focus := profileParty(t)
+			f.mesh = makeMesh([]fieldRect{{point: focus.point, W: 40, D: 40}}, nil)
+			focus.Threat[tank] = 100
+			f.Foes = f.Foes[:2]
+			add := &f.Foes[1]
+			add.point, add.Chasing, add.Timer = focus.add(point{X: 5}), true, .5
+			add.HP, add.MaxHP = 900, 900
+			victim := healer
+			if mode == "dps" {
+				victim = striker
+			}
+			add.Threat[victim] = 120
+			f.Members[victim] = add.add(point{X: 1})
+			f.Progress.HP[victim] = f.member(f.Progress, victim).MaxHP / 2
+			p := f.profilePair(tank).Normal
+			switch mode {
+			case "healthy":
+				f.Progress.HP[victim]++
+			case "far":
+				add.X += 4
+			case "idle":
+				add.Chasing = false
+			case "stunned":
+				add.Stun = 2
+			case "dead":
+				add.HP = 0
+			case "hold":
+				p.Cooldowns = "hold"
+			case "spent":
+				f.Cooldowns["guard"] = 4
+			case "empty":
+				f.Mana[tank] = 0
+			case "disabled":
+				p.Moves = []string{"interrupt", "slash"}
+			case "shielded":
+				f.Shield = 1
+			case "stranded":
+				f.Members[tank] = focus.add(point{X: -10})
+			}
+			setProfile(t, f, tank, "normal", p)
+			if mode == "boss" {
+				f.command(fieldOrder{Mode: "switch", Hero: f.Lineup[tank], Switch: "boss"})
+			}
+			if mode != "manual" {
+				f.handoff(healer)
+			}
+			before := f.Shield
+			f.assist(.1, focus)
+			want := mode == "normal" || mode == "boss" || mode == "dps"
+			if (f.Shield > before) != want || f.Target != focus.ID {
+				t.Fatal("unexpected guard or changed focus", mode, f.Shield, f.Target, f.decisions, f.Members)
+			}
+			if want && (f.leadingThreat(add, false) != tank || f.Cooldowns["guard"] == 0) {
+				t.Fatal("failed to regain lasting threat", add.Threat)
+			}
+		})
+	}
+}
+
+func TestRescueDuringContractPatrol(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.questItem("contract:"+d.ID, 1)
+			f.Progress.XP = f.rules.Levels[contractLevel(2)-1]
+			f.rest(&f.Progress)
+			f.contractAction(d.ID)
+			for f.Contract.Index < len(d.Stages) && f.contractStage().Partner == "" {
+				f.Contract.Index++
+			}
+			start := f.Contract.Index
+			if start >= len(d.Stages) {
+				t.Fatal("missing paired encounter")
+			}
+			f.warp(f.contractGoal().point)
+			f.spawnWave()
+			for _, e := range f.contractEnemies() {
+				e.Threat[healer] = 130
+			}
+			f.Progress.HP[healer] = 11
+			f.defaultAuto(tank)
+			f.defaultAuto(striker)
+			lead, focus := healer, f.Target
+			v := pulse(f, fieldCommand{Leader: &lead})
+			if f.Target != focus || f.Leader != healer || f.Shield <= 0 || f.Cooldowns["guard"] <= 0 {
+				t.Fatal("unprotected handoff", f.Target, f.Leader, f.Shield)
+			}
+			for tick := 1; tick < 1200 && f.Contract != nil && f.Contract.Index == start && !f.departed(); tick++ {
+				var cmd fieldCommand
+				if tick >= 15 && tick%10 == 5 && f.Cooldowns["mend"] <= 0 && v.Remaining <= 0 {
+					cmd.Action = "mend"
+				}
+				v = pulse(f, cmd)
+				if f.Progress.HP[healer] <= 0 || f.Leader != healer {
+					t.Fatal("lost healer during recovery", tick, f.Progress.HP)
+				}
+			}
+			if f.Contract == nil || f.Contract.Index <= start {
+				t.Fatal("did not clear patrol", f.Progress.Message)
+			}
+		})
+	}
+}
+
 func TestGuardianProfilePriority(t *testing.T) {
 	for _, mode := range []string{"interrupt", "guard", "far", "empty", "spent"} {
 		t.Run(mode, func(t *testing.T) {

@@ -311,6 +311,14 @@ func (f *fieldSession) mitigate(victim, amount int, heavy, guarded bool) int {
 	}
 	return max(1, amount)
 }
+func (f *fieldSession) inChallengeReach(e *foeState, i int) bool {
+	return e.Chasing && e.dist(f.Members[i]) <= 8
+}
+
+func (e *foeState) applyChallenge(i int) {
+	e.Threat[i] = slices.Max(e.Threat[:]) + 30
+}
+
 func (f *fieldSession) challenge() {
 	i := f.roleIndex(tank)
 	if i < 0 {
@@ -318,8 +326,8 @@ func (f *fieldSession) challenge() {
 	}
 	for j := range f.Foes {
 		e := &f.Foes[j]
-		if e.Chasing && e.dist(f.Members[i]) <= 8 {
-			e.Threat[i] = slices.Max(e.Threat[:]) + 30
+		if f.inChallengeReach(e, i) {
+			e.applyChallenge(i)
 		}
 	}
 }

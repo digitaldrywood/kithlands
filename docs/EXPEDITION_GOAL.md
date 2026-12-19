@@ -1009,6 +1009,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Change the work and patrols on all 18 return visits](EXPEDITION_PROGRESS.md#december-18--returning-to-changed-homelands)
 - [x] [Offer one companion for each missing role after the founder’s story](EXPEDITION_PROGRESS.md#december-18--choosing-the-first-companion)
 - [x] [Select and cycle a party member’s attackers without taking control of that member](EXPEDITION_PROGRESS.md#december-18--targeting-a-companions-pursuer)
+- [x] [Let a tank use Guard to draw pursuers off wounded companions during handoffs](EXPEDITION_PROGRESS.md#december-18--saving-a-wounded-companion)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

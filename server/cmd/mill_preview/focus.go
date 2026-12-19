@@ -123,15 +123,22 @@ func (f *fieldSession) attackReach(i int) float64 {
 	}
 }
 
-func (f *fieldSession) enemyVictim(e foeState) string {
+func (f *fieldSession) pursuitVictim(e *foeState) int {
 	if !e.Chasing || e.HP <= 0 || e.Returning || e.Remaining > 0 || e.Stun > 0 {
-		return ""
+		return -1
 	}
-	i := f.threatTarget(&e, 0)
+	i := f.leadingThreat(e, f.Shield > 0)
 	if i < 0 || i >= f.Progress.Size || f.Progress.HP[i] <= 0 {
-		return ""
+		return -1
 	}
-	return strconv.Itoa(i)
+	return i
+}
+
+func (f *fieldSession) enemyVictim(e foeState) string {
+	if i := f.pursuitVictim(&e); i >= 0 {
+		return strconv.Itoa(i)
+	}
+	return ""
 }
 
 func (f *fieldSession) focusReadout() *focusReadout {

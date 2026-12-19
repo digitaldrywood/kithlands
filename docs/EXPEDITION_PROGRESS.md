@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Saving a wounded companion
+
+New automatic tank profiles include Guard after interrupts in Normal and Boss. Existing saved move lists stay intact. When an ally at or below the Guard threshold draws a pursuer, the tank checks challenge range and threat eligibility before spending the cooldown. Normal skill priority, direct control, available mana and cooldown holds still apply.
+
+In [18 matched patrol runs](proofs/expedition-bulwark-akKpVe/patrols.csv), the level-eight healer started with 11 HP and both enemies’ attention. The player took over healing and delayed the first manual Mend attempt for 1.5 seconds. With Guard available all nine parties cleared the first paired stage. Removing Guard from the Normal skill list left five clears and four fallen healers. Measured activation using Guard’s own cooldown since another effect can grant a shield. This stress test does not predict ordinary encounter win rates.
+
+Inspected [before F3](proofs/expedition-bulwark-akKpVe/akKpVe-1.webp) and [after](proofs/expedition-bulwark-akKpVe/akKpVe-2.webp), then [before tapping Mira](proofs/expedition-bulwark-akKpVe/g6tSzO-1.webp) and [after](proofs/expedition-bulwark-akKpVe/g6tSzO-2.webp) in headless Chromium with isolated saves, extended enemy health and delayed swings. Both pursuers switched to Brin and the selected foe stayed the same. Passed TestRescueDuringContractPatrol, TestGuardBackLineAfterHandoff, the targeted profile, threat, protection and handoff tests, make validate-data and make balance-sim.
+
 ## December 18 · Targeting a companion’s pursuer
 
 Press the red crosshair count beside a party frame. From an unrelated target, the server prefers the earliest unobstructed basic strike in reach. Subsequent presses cycle that member’s live pursuers. A stale press leaves pursuit alone. Ground casts retain their separate warning.

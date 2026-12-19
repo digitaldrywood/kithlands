@@ -44,7 +44,7 @@
   ],
   "profiles":{
     "Tank":{
-      "normal":{"target":"protect","base":2,"mana":12,"heal":50,"threat":100,"cooldowns":"ready","evade":true,"avoid":false,"damage":true,"moves":["interrupt","slash"]},
+      "normal":{"target":"protect","base":2,"mana":12,"heal":50,"threat":100,"cooldowns":"ready","evade":true,"avoid":false,"damage":true,"moves":["interrupt","guard","slash"]},
       "boss":{"base":3,"mana":12,"heal":65,"threat":100,"cooldowns":"ready","evade":true,"avoid":false,"damage":true,"moves":["interrupt","guard","slash"]}
     },
     "DPS":{
@@ -104,7 +104,7 @@
   },
   "skills":[
     {"id":"slash","recovery":0.65,"name":"Crescent","icon":"slash","description":"Sweep every foe within reach.","owner":0,"cost":9,"cooldown":3,"duration":0,"unlock_level":1,"range":2.55},
-    {"id":"guard","name":"Bulwark","icon":"guard","description":"Block 75% of damage for 4 seconds. Protect everyone at level 4 with three heroes.","owner":0,"cost":12,"cooldown":9,"duration":0,"unlock_level":2,"range":0},
+    {"id":"guard","name":"Bulwark","icon":"guard","description":"Draw nearby attackers within 8 m and block 75% of damage for 4 seconds. Shield the party at level 4 with three heroes.","owner":0,"cost":12,"cooldown":9,"duration":0,"unlock_level":2,"range":0},
     {"id":"spark","recovery":0.65,"name":"Wildfire","icon":"spark","description":"Hurl a blazing ember at the selected enemy.","owner":1,"cost":18,"cooldown":5,"duration":1.1,"unlock_level":1,"range":9},
     {"id":"mend","recovery":0.65,"name":"Springwell","icon":"mend","description":"Restore health to all living allies.","owner":2,"cost":23,"cooldown":8,"duration":1.2,"unlock_level":1,"range":0},
     {"id":"interrupt","name":"Daze","icon":"interrupt","description":"Break a wind-up and stun for 2 seconds. Enraged foes recover in 0.8 seconds.","owner":0,"cost":8,"cooldown":7,"duration":0,"unlock_level":3,"range":5},
