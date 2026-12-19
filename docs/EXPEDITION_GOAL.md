@@ -1342,7 +1342,7 @@ This goal is complete only when:
 - [x] Cloth, leather, mail and plate are physically distinguishable.
 - [x] Character creation and progression work from a clean starting state.
 - [x] Every supported starter campaign is playable.
-- [ ] Party recruitment and real-time combat are functional and engaging.
+- [x] Party recruitment and real-time combat are functional and engaging. [Recruitment, rescue and boss decisions](EXPEDITION_PROGRESS.md#december-18--recruitment-and-combat-review). Human reaction timing and the wider spell art review remain open in section 9.
 - [x] Equipment, gathering, crafting and exploration form a meaningful interconnected gameplay loop. [Nine homeland crafts and the necklace at the sluice](EXPEDITION_PROGRESS.md#december-18--a-necklace-at-the-sluice).
 - [x] Dungeons and challenging encounters are playable.
 - [ ] Interface and camera controls are polished. [Starter path choices](proofs/expedition-tablet-7EuFxc2q/README.md) checked with mouse and touch across six screen sizes. [Cloudbreak portrait](proofs/expedition-courier-nAEgFo7a/portrait627.webp) checked in Chrome. [Two-finger orbit and distant enemy selection](EXPEDITION_PROGRESS.md#december-15--inspecting-distant-enemies) verified in Chrome touch emulation. [Keep a clear view of a watch seal](proofs/expedition-watchseal-mvN88bzh/framing.webp) verified at six sites in Chrome. [Clear sightlines during travel](proofs/expedition-sight-IOoO2WL9/travel.webp) checked on Metal and Chrome.

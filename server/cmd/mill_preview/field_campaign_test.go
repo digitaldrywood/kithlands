@@ -831,7 +831,10 @@ func (c *campaign) compareBossChoices(id string) {
 			}
 			won := boss.HP <= 0 && q.wipes == 0
 			t.Logf("TRIAL %s,%s,%d,%t,%.1f,%d,%d,%d,%d,%d,%d,%d", id, policy, f.Seed, won, float64(q.ticks)/10, q.low, q.downs, q.tankHits, q.tankHeals, q.counters, q.skippedInterrupts, q.skippedCounters)
-			if q.combat == 0 || !won && (q.wipes == 0 || policy == "active") {
+			if policy == "basic" && id == "vault_hound" && won {
+				q.fail("basic attacks alone defeated Vesper on the campaign route")
+			}
+			if q.combat == 0 || !won && (q.wipes == 0 || policy == "active" || policy == "delayed") {
 				q.fail("boss replay failed")
 			}
 		})

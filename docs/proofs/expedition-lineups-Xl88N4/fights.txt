@@ -1,0 +1,113 @@
+    field_balance_test.go:133: trial,uncountered,alden,rook,mira,6,6,6,0,3,0,1972,39.7
+    field_balance_test.go:133: trial,uncountered,alden,rook,fenn,6,6,6,0,1,0,0,50.5
+    field_balance_test.go:133: trial,uncountered,alden,rook,oren,6,6,6,0,3,0,1972,39.7
+    field_balance_test.go:133: trial,uncountered,alden,kest,mira,6,6,6,0,3,0,1972,42.4
+    field_balance_test.go:133: trial,uncountered,alden,kest,fenn,6,6,6,0,3,0,1972,67.6
+    field_balance_test.go:133: trial,uncountered,alden,kest,oren,6,6,6,0,3,0,1972,40.6
+    field_balance_test.go:133: trial,uncountered,alden,vara,mira,6,6,6,0,0,7,0,51.4
+    field_balance_test.go:133: trial,uncountered,alden,vara,fenn,6,6,6,0,0,4,0,51.4
+    field_balance_test.go:133: trial,uncountered,alden,vara,oren,6,6,6,0,1,0,0,51.4
+    field_balance_test.go:133: trial,uncountered,brin,rook,mira,6,6,6,0,0,20,0,49.6
+    field_balance_test.go:133: trial,uncountered,brin,rook,fenn,6,6,6,0,0,19,0,50.5
+    field_balance_test.go:133: trial,uncountered,brin,rook,oren,6,6,6,0,0,15,0,46.9
+    field_balance_test.go:133: trial,uncountered,brin,kest,mira,6,6,6,0,0,36,0,52.3
+    field_balance_test.go:133: trial,uncountered,brin,kest,fenn,6,6,6,0,0,29,0,52.3
+    field_balance_test.go:133: trial,uncountered,brin,kest,oren,6,6,6,0,0,3,0,51.4
+    field_balance_test.go:133: trial,uncountered,brin,vara,mira,6,6,6,0,0,37,0,53.2
+    field_balance_test.go:133: trial,uncountered,brin,vara,fenn,6,6,6,0,0,37,0,53.2
+    field_balance_test.go:133: trial,uncountered,brin,vara,oren,6,6,6,0,0,41,0,53.2
+    field_balance_test.go:133: trial,uncountered,sol,rook,mira,6,6,6,0,3,0,1972,49.6
+    field_balance_test.go:133: trial,uncountered,sol,rook,fenn,6,6,6,0,0,18,0,50.5
+    field_balance_test.go:133: trial,uncountered,sol,rook,oren,6,6,6,0,3,0,1972,42.4
+    field_balance_test.go:133: trial,uncountered,sol,kest,mira,6,6,6,0,3,0,1972,50.5
+    field_balance_test.go:133: trial,uncountered,sol,kest,fenn,6,6,6,0,1,0,0,56.8
+    field_balance_test.go:133: trial,uncountered,sol,kest,oren,6,6,6,0,3,0,1972,52.3
+    field_balance_test.go:133: trial,uncountered,sol,vara,mira,6,6,6,0,0,25,0,56.8
+    field_balance_test.go:133: trial,uncountered,sol,vara,fenn,6,6,6,0,0,37,0,55.9
+    field_balance_test.go:133: trial,uncountered,sol,vara,oren,6,6,6,0,0,23,0,53.2
+    field_balance_test.go:149: uncountered wins=18/27 downs=30 min HP 0% mean winning time 52.2s
+    field_balance_test.go:133: trial,attentive,alden,rook,mira,6,6,6,8,0,34,0,44.2
+    field_balance_test.go:133: trial,attentive,alden,rook,fenn,6,6,6,8,0,21,0,44.2
+    field_balance_test.go:133: trial,attentive,alden,rook,oren,6,6,6,8,0,23,0,42.4
+    field_balance_test.go:133: trial,attentive,alden,kest,mira,6,6,6,9,0,18,0,48.7
+    field_balance_test.go:133: trial,attentive,alden,kest,fenn,6,6,6,9,0,16,0,48.7
+    field_balance_test.go:133: trial,attentive,alden,kest,oren,6,6,6,9,0,6,0,46.9
+    field_balance_test.go:133: trial,attentive,alden,vara,mira,6,6,6,7,0,72,0,46.9
+    field_balance_test.go:133: trial,attentive,alden,vara,fenn,6,6,6,7,0,70,0,46.9
+    field_balance_test.go:133: trial,attentive,alden,vara,oren,6,6,6,7,0,70,0,46.9
+    field_balance_test.go:133: trial,attentive,brin,rook,mira,6,6,6,7,0,20,0,46.9
+    field_balance_test.go:133: trial,attentive,brin,rook,fenn,6,6,6,8,0,11,0,46.9
+    field_balance_test.go:133: trial,attentive,brin,rook,oren,6,6,6,7,0,11,0,45.1
+    field_balance_test.go:133: trial,attentive,brin,kest,mira,6,6,6,8,0,65,0,49.6
+    field_balance_test.go:133: trial,attentive,brin,kest,fenn,6,6,6,8,0,63,0,49.6
+    field_balance_test.go:133: trial,attentive,brin,kest,oren,6,6,6,8,0,63,0,49.6
+    field_balance_test.go:133: trial,attentive,brin,vara,mira,6,6,6,7,0,58,0,50.5
+    field_balance_test.go:133: trial,attentive,brin,vara,fenn,6,6,6,7,0,55,0,50.5
+    field_balance_test.go:133: trial,attentive,brin,vara,oren,6,6,6,7,0,55,0,50.5
+    field_balance_test.go:133: trial,attentive,sol,rook,mira,6,6,6,8,0,34,0,48.7
+    field_balance_test.go:133: trial,attentive,sol,rook,fenn,6,6,6,9,0,34,0,48.7
+    field_balance_test.go:133: trial,attentive,sol,rook,oren,6,6,6,8,0,34,0,46.9
+    field_balance_test.go:133: trial,attentive,sol,kest,mira,6,6,6,9,0,44,0,52.3
+    field_balance_test.go:133: trial,attentive,sol,kest,fenn,6,6,6,9,0,44,0,53.2
+    field_balance_test.go:133: trial,attentive,sol,kest,oren,6,6,6,9,0,36,0,51.4
+    field_balance_test.go:133: trial,attentive,sol,vara,mira,6,6,6,6,0,75,0,51.4
+    field_balance_test.go:133: trial,attentive,sol,vara,fenn,6,6,6,6,0,73,0,51.4
+    field_balance_test.go:133: trial,attentive,sol,vara,oren,6,6,6,6,0,73,0,51.4
+    field_balance_test.go:149: attentive wins=27/27 downs=0 min HP 6% mean winning time 48.5s
+    field_balance_test.go:133: trial,relaxed,alden,rook,mira,6,6,6,8,0,34,0,51.1
+    field_balance_test.go:133: trial,relaxed,alden,rook,fenn,6,6,6,8,0,34,0,51.1
+    field_balance_test.go:133: trial,relaxed,alden,rook,oren,6,6,6,8,0,34,0,49.6
+    field_balance_test.go:133: trial,relaxed,alden,kest,mira,6,6,6,8,0,20,0,52.6
+    field_balance_test.go:133: trial,relaxed,alden,kest,fenn,6,6,6,8,0,20,0,52.6
+    field_balance_test.go:133: trial,relaxed,alden,kest,oren,6,6,6,8,0,30,0,51.1
+    field_balance_test.go:133: trial,relaxed,alden,vara,mira,6,6,6,7,0,72,0,52.6
+    field_balance_test.go:133: trial,relaxed,alden,vara,fenn,6,6,6,7,0,70,0,52.6
+    field_balance_test.go:133: trial,relaxed,alden,vara,oren,6,6,6,7,0,70,0,52.6
+    field_balance_test.go:133: trial,relaxed,brin,rook,mira,6,6,6,8,0,46,0,51.1
+    field_balance_test.go:133: trial,relaxed,brin,rook,fenn,6,6,6,8,0,44,0,51.1
+    field_balance_test.go:133: trial,relaxed,brin,rook,oren,6,6,6,8,0,57,0,52.6
+    field_balance_test.go:133: trial,relaxed,brin,kest,mira,6,6,6,8,0,26,0,55.6
+    field_balance_test.go:133: trial,relaxed,brin,kest,fenn,6,6,6,7,0,30,0,55.6
+    field_balance_test.go:133: trial,relaxed,brin,kest,oren,6,6,6,7,0,7,0,54.1
+    field_balance_test.go:133: trial,relaxed,brin,vara,mira,6,6,6,6,0,71,0,55.6
+    field_balance_test.go:133: trial,relaxed,brin,vara,fenn,6,6,6,6,0,71,0,55.6
+    field_balance_test.go:133: trial,relaxed,brin,vara,oren,6,6,6,6,0,71,0,55.6
+    field_balance_test.go:133: trial,relaxed,sol,rook,mira,6,6,6,8,0,35,0,52.6
+    field_balance_test.go:133: trial,relaxed,sol,rook,fenn,6,6,6,8,0,33,0,52.6
+    field_balance_test.go:133: trial,relaxed,sol,rook,oren,6,6,6,7,0,33,0,51.1
+    field_balance_test.go:133: trial,relaxed,sol,kest,mira,6,6,6,9,0,53,0,55.6
+    field_balance_test.go:133: trial,relaxed,sol,kest,fenn,6,6,6,9,0,53,0,55.6
+    field_balance_test.go:133: trial,relaxed,sol,kest,oren,6,6,6,9,0,53,0,55.6
+    field_balance_test.go:133: trial,relaxed,sol,vara,mira,6,6,6,6,0,38,0,57.1
+    field_balance_test.go:133: trial,relaxed,sol,vara,fenn,6,6,6,6,0,38,0,57.1
+    field_balance_test.go:133: trial,relaxed,sol,vara,oren,6,6,6,6,0,38,0,57.1
+    field_balance_test.go:149: relaxed wins=27/27 downs=0 min HP 7% mean winning time 53.6s
+--- PASS: TestFieldBelfryTeams (32.92s)
+    field_campaign_test.go:833: TRIAL vault_belfry,active,2048,true,28.8,60,0,91,91,6,0,0
+    field_campaign_test.go:833: TRIAL vault_belfry,delayed,2048,true,33.0,60,0,114,91,5,1,0
+    field_campaign_test.go:833: TRIAL vault_belfry,no-counters,2048,true,30.6,33,0,121,121,0,0,22
+    field_campaign_test.go:833: TRIAL vault_belfry,basic,2048,true,52.2,16,0,284,241,0,0,0
+    field_campaign_test.go:833: TRIAL vault_hound,active,2048,true,20.7,59,0,103,89,3,0,0
+    field_campaign_test.go:833: TRIAL vault_hound,delayed,2048,true,23.4,44,0,96,96,4,2,0
+    field_campaign_test.go:833: TRIAL vault_hound,no-counters,2048,true,23.4,20,0,162,112,0,0,18
+    field_campaign_test.go:833: TRIAL vault_hound,basic,2048,false,49.5,0,3,192,115,0,0,0
+    field_campaign_test.go:833: TRIAL vault_belfry,active,1218,true,31.5,43,0,87,87,6,0,0
+    field_campaign_test.go:833: TRIAL vault_belfry,delayed,1218,true,33.0,63,0,85,85,5,3,0
+    field_campaign_test.go:833: TRIAL vault_belfry,no-counters,1218,true,32.4,36,0,141,133,0,0,24
+    field_campaign_test.go:833: TRIAL vault_belfry,basic,1218,true,54.9,0,1,295,224,0,0,0
+    field_campaign_test.go:833: TRIAL vault_hound,active,1218,true,21.6,68,0,60,60,4,0,0
+    field_campaign_test.go:833: TRIAL vault_hound,delayed,1218,true,24.9,35,0,140,140,3,2,0
+    field_campaign_test.go:833: TRIAL vault_hound,no-counters,1218,true,23.4,42,0,156,156,0,0,16
+    field_campaign_test.go:833: TRIAL vault_hound,basic,1218,false,42.3,0,3,180,103,0,0,0
+    field_campaign_test.go:833: TRIAL vault_belfry,active,1812,true,29.7,63,0,85,85,6,0,0
+    field_campaign_test.go:833: TRIAL vault_belfry,delayed,1812,true,33.0,60,0,75,75,6,0,0
+    field_campaign_test.go:833: TRIAL vault_belfry,no-counters,1812,true,31.5,36,0,127,125,0,0,22
+    field_campaign_test.go:833: TRIAL vault_belfry,basic,1812,true,53.1,0,1,295,224,0,0,0
+    field_campaign_test.go:833: TRIAL vault_hound,active,1812,true,20.7,68,0,56,54,4,0,0
+    field_campaign_test.go:833: TRIAL vault_hound,delayed,1812,true,24.9,35,0,140,140,3,2,0
+    field_campaign_test.go:833: TRIAL vault_hound,no-counters,1812,true,23.4,42,0,156,156,0,0,18
+    field_campaign_test.go:833: TRIAL vault_hound,basic,1812,false,48.6,0,3,180,103,0,0,0
+--- PASS: TestCampaignBossChoices (35.45s)
+--- PASS: TestProfileEmergencyHandoff (0.10s)
+--- PASS: TestAutoRecruitBossHandoff (0.18s)
+PASS

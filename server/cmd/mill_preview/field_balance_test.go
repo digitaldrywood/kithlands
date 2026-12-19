@@ -150,9 +150,12 @@ func TestFieldBelfryTeams(t *testing.T) {
 		switch policy {
 		case "uncountered":
 			unansweredDowns = downs
-		case "attentive":
+			if won == 0 || won == tries {
+				t.Errorf("expected some lineups to survive unanswered blasts and others to fall, got %d/%d wins", won, tries)
+			}
+		case "attentive", "relaxed":
 			if won < tries {
-				t.Error("an attentive party should succeed")
+				t.Errorf("every party should have a winning response at %s speed, got %d/%d wins", policy, won, tries)
 			}
 			if downs >= unansweredDowns {
 				t.Errorf("countering should reduce knockdowns, got %d against %d without counters", downs, unansweredDowns)
