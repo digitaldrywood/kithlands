@@ -369,7 +369,9 @@ for (const [hero, skill] of subjects) {
           assert.deepEqual(errors, []);
           continue;
         }
-        const goal = first.party[0];
+        const goal = process.argv.includes("--pause-guide")
+          ? { x: start.x + 5, z: start.z + 5 }
+          : first.party[0];
         const walkBack = await fetch(base + "/step?slot=1", {
           method: "POST",
           body: JSON.stringify({ go: true, x: goal.x, z: goal.z }),
@@ -386,6 +388,37 @@ for (const [hero, skill] of subjects) {
         await shot("stopped");
         console.log(hero, "escort travelled", farthest);
         assert(farthest > 1);
+        if (process.argv.includes("--pause-guide")) {
+          await page.waitForTimeout(950);
+          const paused = await command("story:pause");
+          assert(paused.fellow.paused);
+          const parked = paused.fellow.guide;
+          assert(Math.hypot(parked.x - start.x, parked.z - start.z) > 3);
+          await shot("parked");
+          const waiting = await command("");
+          assert.deepEqual(waiting.fellow.guide, parked);
+          assert(waiting.nearby?.some((choice) => choice.id === visit));
+          const guideResponse = (action) =>
+            page.waitForResponse(
+              (r) =>
+                r.ok() &&
+                r.url().includes("/step?") &&
+                r.request().postDataJSON()?.action === action,
+              { timeout: 8000 },
+            );
+          const contact = guideResponse("use:" + visit);
+          if (hero === "alden") await page.mouse.click(560, 340);
+          else await page.keyboard.press("f");
+          const meeting = await (await contact).json();
+          assert(meeting.council);
+          await shot("resume-offer");
+          const reply = guideResponse("reply:aid:resume:" + hero);
+          await page.keyboard.press("1");
+          const resumed = await (await reply).json();
+          assert(resumed.fellow.active);
+          assert.deepEqual(resumed.fellow.guide, parked);
+          await shot("rejoined");
+        }
       }
       if (fromCamp) {
         const camp = await command("story:leave");

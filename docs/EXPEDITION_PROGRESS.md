@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Pausing on the trail
+
+The guide now waits where the player paused the quest. Server prompts, site routing, the map and character picking use that spot. [Lockhand Bren](proofs/expedition-parked-Q8TFnOtZ/guide.webp) walked 4.22 m, stayed put, answered a mouse click beside a second NPC and resumed on 1. Reproduce with node client/e2e/expedition-turn.mjs 21838 --guide --escort --pause-guide --hero=alden. TestPausedGuideLocation covered dialogue and reward claims in all nine homelands. The 18 solo and 18 party routes passed targeted Go tests. Godot headless atlas_test.gd and field_civic_test.gd passed. After a pause and turn, the swimmer now returns at up to 5.8 m/s instead of 6.21 at 120 Hz. Data validation, balance smoke, client build and combat timing checks passed. A fresh full Go suite was still running at publication.
+
+Reviewed [standing and moving jumps](proofs/expedition-parked-Q8TFnOtZ/travel.webp) in Chrome on build 21834, in roster order from Alden to Sol. Standing jumps held position and all nine heroes travelled and steered in the moving test. The orbit produced mostly rear views. Frame spacing varied and these captures do not establish profile or native motion quality.
+
 ## December 19 · Loot help and recruitment
 
 Use ? in [Bags](proofs/expedition-advice-N05vZE8s/bags.webp) to compare Auto-loot, routing, Auto-pack and list order against current pack usage. Escape or the back arrow restores the selected item. Tested slash and Escape at 1280×720 and taps at 720×1152 with three heroes, including a six-digit balance in a private save. Headless field_bag_navigation_test.gd, field_bag_order_test.gd and field_loot_order_test.gd passed. [Party Orders](proofs/expedition-advice-N05vZE8s/orders.webp) now opens the suggested recruit without starting their story and explains healer protection on the button. Verified the server accepted Protect party. Inspected the [first story](proofs/expedition-advice-N05vZE8s/story.webp) separately. Class suggestions, checkpoints, reserves, replays and visits passed headless text checks. Physical touch and native presentation remain unverified for this change.

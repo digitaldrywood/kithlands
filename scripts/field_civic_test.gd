@@ -607,6 +607,19 @@ func _escort_route(id: String, hz: int) -> void:
 		check(counts.min() > 3 and corner < .24 and braking < .24 and peak_gap < .012, measure)
 	check(rate < 4. and lag < 1.2 and slowest > 1. and (id == "fenn" or (plants > 10 and gap < .012 and slip < .16)), label)
 	check(absf(rig.position.x - 7.99) < .002 and person.velocity.length() < .005, label + " missed stop")
+	var pause := {"visit": person.guide, "guide": target, "paused": true, "active": false}
+	residents.fellow.refresh({"fellow": pause}, false)
+	var paused_at := rig.position
+	for i in hz:
+		residents._escort(person, Vector3.ZERO, 5. + i * dt, dt)
+		check(rig.position.distance_to(paused_at) < .005, label + " pause shifted guide")
+	check(person.get("talk_site") == person.guide, label + " paused guide not selectable")
+	check(not residents.fellow._ring.visible and not residents.fellow._label.visible, label + " paused marker")
+	pause.paused = false
+	pause.active = true
+	residents.fellow.refresh({"fellow": pause, "combat": true}, false)
+	residents._escort(person, Vector3.ZERO, 6., dt)
+	check(not person.has("talk_site") and rig.position.distance_to(paused_at) < .005, label + " resume")
 	target.x = -8.
 	target.z = 0.
 	residents._escort(person, Vector3.ZERO, 6., dt)

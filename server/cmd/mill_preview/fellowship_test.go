@@ -6,9 +6,71 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
+
+func TestPausedGuideLocation(t *testing.T) {
+	for _, mode := range []string{"resume", "claim"} {
+		for _, d := range fresh(t).storyDefs {
+			t.Run(mode+"/"+d.ID, func(t *testing.T) {
+				f := contractParty(t, d.ID)
+				if mode == "claim" {
+					if !f.travelHome(d.ID) {
+						t.Fatal("cannot visit homeland")
+					}
+				} else if !f.storyAction("story:" + d.ID) {
+					t.Fatal("cannot start story")
+				}
+				path := d.Fellow.Paths[0]
+				id := fellowID(d.ID, 0)
+				at := f.place(fellowID(d.ID, path.Stops[0].At)).point
+				r := &fellowshipRun{Guide: at}
+				if mode == "claim" {
+					r.Stage = len(path.Stops) - 1
+					r.Pending = true
+				}
+				f.Fellows = map[string]*fellowshipRun{d.ID: r}
+				if f.place(id).point != d.Fellow.home || !f.switchFellow("pause") {
+					t.Fatal("active guide replaced the home objective")
+				}
+				f = reloadOrders(t, f)
+				r = f.Fellows[d.ID]
+				f.escort(.1)
+				nearby := func(v fieldFrame) bool {
+					return slices.ContainsFunc(v.Nearby, func(o fieldOption) bool { return o.ID == id })
+				}
+				f.warp(d.Fellow.home)
+				v := f.frame(false)
+				if v.Fellow == nil || !v.Fellow.Paused || v.Fellow.Guide != at || f.place(id).point != at || nearby(v) || !f.remoteQuestAction("use:"+id) {
+					t.Fatal("paused guide still uses home", at, d.Fellow.home, v.Fellow)
+				}
+				f.warp(at)
+				if !nearby(f.frame(false)) || f.remoteQuestAction("use:"+id) {
+					t.Fatal("missing local interaction")
+				}
+				v = pulse(f, fieldCommand{Action: "use:" + id})
+				if v.Council == nil || len(v.Council.Replies) != 1 || v.Council.Replies[0].ID != "aid:"+mode+":"+d.ID || len(f.path) > 0 {
+					t.Fatal("missing guide dialogue at pause position", v.Council)
+				}
+				gold := f.Gold
+				f.fellowReply("reply:" + v.Council.Replies[0].ID)
+				if r.Paused || r.Guide != at || f.place(id).point != d.Fellow.home {
+					t.Fatal("reply moved guide or lost home objective", r.Guide)
+				}
+				if mode == "claim" {
+					v = f.frame(false)
+					if !v.Fellow.Returning || v.Fellow.Guide != at || f.Gold != gold+d.Fellow.Gold {
+						t.Fatal("lost departure or reward", v.Fellow, f.Gold)
+					}
+				} else if !f.frame(false).Fellow.Active {
+					t.Fatal("guide did not resume")
+				}
+			})
+		}
+	}
+}
 
 func TestGuideBenchClearance(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {

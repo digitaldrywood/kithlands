@@ -101,8 +101,12 @@ func refresh(data: Dictionary, indoors: bool) -> void:
 	_ring.scale = Vector3.ONE * (1.26 if active else 1.)
 
 
+func waiting(id: String) -> bool:
+	return _guide.get("visit") == id and _guide.get("paused", false) and _guide.has("guide")
+
+
 func escort(id: String) -> Dictionary:
-	if _guide.get("visit") != id or (_paused and not _guide.get("returning", false)):
+	if _guide.get("visit") != id or (_paused and not waiting(id) and not _guide.get("returning", false)):
 		return {}
 	return _guide.guide
 

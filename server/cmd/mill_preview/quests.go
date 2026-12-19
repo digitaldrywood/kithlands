@@ -405,7 +405,7 @@ func (f *fieldSession) validDestination(q questDef) bool {
 func (f *fieldSession) place(id string) fieldSite {
 	for _, s := range f.world.Sites {
 		if s.ID == id {
-			return s
+			return f.guideSite(s)
 		}
 	}
 	return fieldSite{}

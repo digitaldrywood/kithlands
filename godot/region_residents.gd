@@ -677,7 +677,6 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			continue
 		if entry.has("guide"):
 			if _escort(entry, point, clock, clampf(get_process_delta_time(), .0001, .1)):
-				entry.erase("talk_site")
 				_ground(entry, point)
 				continue
 			entry.talk_site = entry.guide
@@ -1030,6 +1029,12 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 
 func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 	var guide: Dictionary = fellow.escort(entry.guide)
+	if fellow.waiting(entry.guide):
+		entry.talk_site = entry.guide
+		if Vector2(guide.x - entry.home.x, guide.z - entry.home.z).length_squared() < .000001:
+			guide = {}
+	else:
+		entry.erase("talk_site")
 	var rig: Node3D = entry.rig
 	if not guide and not entry.has("stride"):
 		return false
@@ -1121,6 +1126,10 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	velocity = (velocity - drive * (response * dt)) * decay
 	var facing := rig.rotation.y
 	var swimmer: bool = entry.body.has_node("Tail")
+	if escorting and swimmer:
+		var max_glide := 5.8
+		step = step.limit_length(max_glide * dt)
+		velocity = velocity.limit_length(max_glide)
 	if escorting and entry.has("velocity") and not entry.has("reversal") and step.dot(rig.basis.z) < 0. and change.length_squared() > .01:
 		var angle := angle_difference(facing, atan2(change.x, change.z))
 		if absf(angle) > PI * .5:

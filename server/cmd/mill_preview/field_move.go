@@ -332,6 +332,7 @@ func (f *fieldSession) interact() {
 		if site.ID != f.pending {
 			continue
 		}
+		site = f.guideSite(site)
 		if len(f.path) > 0 && f.anchor().dist(site.point) > interactionReach {
 			return
 		}

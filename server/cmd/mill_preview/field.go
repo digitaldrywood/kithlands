@@ -1014,6 +1014,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
 	for _, site := range f.world.Sites {
 		if action, ok := f.siteAction(site); ok {
+			site = f.guideSite(site)
 			frame.Available = append(frame.Available, site.ID)
 			if site.Kind == "chest" && f.Marks["inspect:"+site.ID] > 0 {
 				frame.OpenChests = append(frame.OpenChests, site.ID)
@@ -1174,15 +1175,14 @@ func (f *fieldSession) useSite(id string) {
 	if strings.HasPrefix(id, "rootbed_") && !f.springOpen(id) {
 		return
 	}
-	for _, s := range f.world.Sites {
-		if s.ID == id {
-			if (s.Kind == "ceremony" || s.Kind == "ferry" || f.activeQuestChest(s) || f.Marks["inspect:"+id] > 0) && !f.near(s) {
-				f.Progress.Message = "Move closer to interact."
-				return
-			}
-			f.pending = id
-			f.path = f.siteRoute(s)
-			break
-		}
+	s := f.place(id)
+	if s.ID == "" {
+		return
 	}
+	if (s.Kind == "ceremony" || s.Kind == "ferry" || f.activeQuestChest(s) || f.Marks["inspect:"+id] > 0) && !f.near(s) {
+		f.Progress.Message = "Move closer to interact."
+		return
+	}
+	f.pending = id
+	f.path = f.siteRoute(s)
 }

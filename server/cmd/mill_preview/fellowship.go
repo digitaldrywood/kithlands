@@ -163,7 +163,7 @@ func (f *fieldSession) validateFellows(s *expedition) error {
 		if run.Pending && (run.Stage != len(d.Fellow.Paths[run.Path].Stops)-1 || run.Retry || run.Seconds != 0) {
 			return fmt.Errorf("invalid fellowship turn-in for %s", id)
 		}
-		home := f.place(fellowID(id, 0))
+		home := d.Fellow.home
 		projected, _ := f.mesh.project(run.Guide)
 		if projected.dist(run.Guide) > .01 || home.dist(run.Guide) > 90 {
 			return fmt.Errorf("invalid companion position for %s", id)
@@ -262,7 +262,6 @@ func (f *fieldSession) fellowReply(action string) {
 	}
 	if r := f.Fellows[id]; r != nil {
 		if action == "reply:aid:resume:"+id && r.Paused && !r.Pending && f.switchFellow("resume") {
-			r.Guide = d.Fellow.home
 			f.meeting = questMeeting{}
 			return
 		}
@@ -270,10 +269,7 @@ func (f *fieldSession) fellowReply(action string) {
 			return
 		}
 		path := d.Fellow.Paths[r.Path]
-		if r.Paused {
-			r.Guide = d.Fellow.home
-			r.Paused = false
-		}
+		r.Paused = false
 		delete(f.Marks, "track:"+fellowID(id, 0))
 		r.Pending = false
 		r.Stage++
@@ -434,6 +430,16 @@ func (f *fieldSession) trackSupply(id string) {
 			return
 		}
 	}
+}
+
+func (f *fieldSession) guideSite(site fieldSite) fieldSite {
+	if site.Kind == "aid" && site.Prop == "npc" {
+		id := f.errandID()
+		if r := f.Fellows[id]; r != nil && r.Paused && site.ID == fellowID(id, 0) {
+			site.point = r.Guide
+		}
+	}
+	return site
 }
 
 func (f *fieldSession) fellowOption(site fieldSite) (option, bool) {
@@ -870,6 +876,7 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	}
 	card.Reward = f.guideReward(d.ID, v, r)
 	if r.Paused {
+		card.Guide = r.Guide
 		card.Paused = true
 		return
 	}

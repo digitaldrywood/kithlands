@@ -31,6 +31,18 @@ class Cluster:
 		pass
 
 
+func _check_parked_guide() -> void:
+	var chart := ATLAS.new()
+	var site := {"id": "guide", "x": 2., "z": 1.}
+	chart.frame = {"fellow": {"visit": "guide", "paused": true, "guide": {"x": 7., "z": 9.}}}
+	check(chart.world_point(site) == Vector2(7, 9), "Paused guide marks the conversation location")
+	check(chart.world_point({"x": 0., "z": 3.}) == Vector2(0, 3), "Unrelated points stay fixed")
+	chart.frame.fellow.paused = false
+	check(chart.world_point(site) == Vector2(2, 1), "Resuming restores the home objective")
+	chart.options.free()
+	chart.free()
+
+
 func _check_companions() -> void:
 	var a := Cluster.new()
 	var map := preload("res://wayfinder.gd").new()
@@ -481,6 +493,7 @@ func _run() -> void:
 	_check_puzzle()
 	_check_supplies()
 	_check_trail()
+	_check_parked_guide()
 	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)
 	for round_map in [true, false]:
