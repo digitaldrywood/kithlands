@@ -581,19 +581,30 @@ func TestCouncilFixture(t *testing.T) {
 		f = mountedVisitor(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_HOMECOMING") == "1" {
 		pendingHomecoming(t, f, d)
-	} else if os.Getenv("KITHLANDS_COUNCIL_HINTS") == "1" {
+	} else if os.Getenv("KITHLANDS_COUNCIL_HINTS") == "1" && os.Getenv("KITHLANDS_COUNCIL_VISIT") != "1" {
 		if !f.storyAction("story:" + id) {
 			t.Fatal("invalid origin", id)
 		}
 		f.warp(f.place(d.stepID(-2)).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_VISIT") == "1" {
 		f = contractParty(t, id)
-		f.questItem("council:"+id, 1)
+		if os.Getenv("KITHLANDS_COUNCIL_HINTS") != "1" {
+			f.questItem("council:"+id, 1)
+		}
 		pulse(f, fieldCommand{Action: "story:visit:" + id})
 		if f.Visiting != id {
 			t.Fatal("cannot visit", id)
 		}
-		f.warp(f.place(d.stepID(-2)).point)
+		host := f.place(d.stepID(-2))
+		if os.Getenv("KITHLANDS_COUNCIL_HINTS") == "1" {
+			path := f.siteRoute(host)
+			if !host.routeEndsHere(path) {
+				t.Fatal("missing instructor approach", id)
+			}
+			f.warpInFormation(path[len(path)-1])
+		} else {
+			f.warp(host.point)
+		}
 	} else if os.Getenv("KITHLANDS_COUNCIL_REWARD") == "1" {
 		c := campaign{t: t, f: f, low: 100}
 		c.tick("story:" + id)

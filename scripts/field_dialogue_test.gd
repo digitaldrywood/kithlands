@@ -104,12 +104,28 @@ func _run() -> void:
 	check(actions == PackedStringArray(["reply:lock:0:rook"]), "dispatch selected pilot once")
 	panel.handle_escape()
 	actions.clear()
+	var training := {
+		"dismiss":"resident:alden:decline", "hero_id":"alden", "name":"Ferryman Ivo",
+		"place":"Kingfisher Weir", "clue":"One knot for every family. Tonight your knot held.",
+		"question":"Mill Warden training • Choose one technique. Return here to change it.",
+		"response":"Choose a technique below.", "solved":true, "reward":"Amber sunrise of the Kingfisher",
+		"replies":[
+			{"id":"lesson:alden:warden:0", "label":"Hold the ford   ·   Block 1 more while guarded"},
+			{"id":"lesson:alden:warden:1", "label":"Broad arc   ·   +2 primary strike damage"},
+		],
+	}
 	var previous_size := root.size
 	var previous_touch := panel.touch
 	for size in [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(840, 1080)]:
 		root.size = size
 		for touch in [false, true]:
 			panel.touch = touch
+			panel.refresh({"council":training})
+			panel.show_dialogue()
+			await process_frame
+			check_layout()
+			check(panel.gift.get_rect().end.y <= panel.scroll.size.y + 1., "hidden training reward at %s touch %s" % [size, touch])
+			check(panel.replies[1].size.y * panel.sheet.scale.y >= 44., "small training choice at %s" % size)
 			panel.refresh({"council":compact})
 			panel.show_dialogue()
 			await process_frame

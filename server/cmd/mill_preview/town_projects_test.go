@@ -31,8 +31,8 @@ func visitAssignment(c *campaign, key string) {
 			c.fail("incorrect work site bearing " + key)
 		}
 		if len(order.Options) == 2 {
-			if order.place.storyHost() && (len(c.v.Nearby) < 2 || c.v.Nearby[0].ID != "@roster" || c.v.Nearby[1].ID != order.place.ID) {
-				c.t.Fatalf("expected project and conversation at %s, got %v", key, c.v.Nearby)
+			if order.place.storyHost() && (len(c.v.Nearby) < 2 || c.v.Nearby[0].ID != order.place.ID || c.v.Nearby[1].ID != "@roster") {
+				c.t.Fatalf("expected conversation before project at %s, got %v", key, c.v.Nearby)
 			}
 			return
 		}
@@ -59,6 +59,31 @@ func TestTownProjectBearing(t *testing.T) {
 	}
 	if host.routeEndsHere(nil) || host.routeEndsHere([]point{{X: 1.8}}) || !bench.routeEndsHere([]point{{}}) {
 		t.Fatal("incorrect project bearing for ordinary ground travel")
+	}
+}
+
+func TestVisitingInstructorBesideProject(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			pulse(f, fieldCommand{Action: "story:visit:" + d.ID})
+			site := d.stepID(-2)
+			f.warp(f.place(site).point)
+			for _, trained := range []bool{false, true} {
+				v := pulse(f, fieldCommand{})
+				if len(v.Nearby) < 2 || v.Nearby[0].ID != site || v.Nearby[1].ID != "@roster" {
+					t.Fatalf("expected instructor and project, got %+v", v.Nearby)
+				}
+				card := pulse(f, fieldCommand{Action: "use:" + v.Nearby[0].ID}).Council
+				if card == nil || card.Solved != trained || card.Name != d.Resident {
+					t.Fatalf("unexpected instructor interaction %+v", card)
+				}
+				if !trained {
+					pulse(f, fieldCommand{Action: "reply:" + card.Replies[d.Council.Correct].ID})
+				}
+				pulse(f, fieldCommand{Action: "reply:" + card.Dismiss})
+			}
+		})
 	}
 }
 

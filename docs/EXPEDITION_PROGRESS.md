@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Returning to an instructor
+
+The visiting-party timeout came from [the town project taking the first action](proofs/expedition-tutor-rSA6L1U6/82-instructor.webp). At shared story hosts F now starts the [conversation](proofs/expedition-tutor-rSA6L1U6/84-instructor.webp). Tapping the [separate project](proofs/expedition-tutor-rSA6L1U6/84-project.webp) still shows the role assignment. In Chrome touch emulation at 1280×720 the [old layout](proofs/expedition-tutor-rSA6L1U6/83-training.webp) put the second technique below the fold. The [reply](proofs/expedition-tutor-rSA6L1U6/84-hint-1.webp) and [two techniques plus receipt](proofs/expedition-tutor-rSA6L1U6/84-training.webp) fit beside the party. [Rook selected Kindling](proofs/expedition-tutor-rSA6L1U6/85-trained.webp) without receiving another item.
+
+Ran go test ./cmd/mill_preview -run '^Test(VisitingInstructorBesideProject|TownProject.*|Residents|HomelandTraining)$' from server across nine origins. Ran godot --headless --path godot --script "$PWD/scripts/field_dialogue_test.gd" --quit-after 600 for mouse and touch layouts at three sizes. Ran node client/e2e/expedition-council.mjs 21805 alden --hints --visit and node client/e2e/expedition-council.mjs 21805 rook --visit --keyboard, Prettier, combat_read_time.test.js and npm run build. Alden's fixture uses the end of the approach path. Rook's existing fixture starts on the instructor. Physical tablet review remains open.
+
 ## December 19 · A lesson from the ferryman
 
 Each of the nine instructors responds to both mistaken answers. The last attempt determines the clue when the player reopens the conversation. Older saves with two equally ranked mistakes keep their eliminated options and show the first matching hint.

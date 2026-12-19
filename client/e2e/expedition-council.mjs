@@ -27,7 +27,7 @@ const firstOffer = process.argv.includes("--first-offer");
 const mounted = process.argv.includes("--mounted");
 const homecoming = process.argv.includes("--homecoming");
 const hints = process.argv.includes("--hints");
-const visit = hints || process.argv.includes("--visit");
+const visit = process.argv.includes("--visit");
 const approach = process.argv.includes("--approach");
 const family = visit ? "resident" : approach ? "approach" : "pledge";
 const keyboard = process.argv.includes("--keyboard");
@@ -129,11 +129,21 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (visit || hints) await shot("instructor");
+  if (visit && hints) {
+    const { nearby, story } = await frame((f) => f.nearby?.length >= 2);
+    assert.equal("use:" + nearby[0].id, story.instructor);
+    assert.equal(nearby[1].id, "@roster");
+    const [x, y] = portrait ? [680, 880] : [1140, 630];
+    if (keyboard) await page.mouse.click(x, y);
+    else await page.touchscreen.tap(x, y);
+    await shot("project");
+    await press("Escape");
+  }
   if (hints) {
     const { council } = JSON.parse(
       readFileSync(join(root, "shared/field_origins.json"), "utf8"),
     ).stories.find((d) => d.id === hero);
-    await shot("instructor");
     let card = await open();
     assert.equal(card.replies.length, 3);
     for (const attempt of [1, 2]) {

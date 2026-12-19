@@ -199,7 +199,7 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 			option := fieldOption{ID: "@roster", Label: w.Role + " • Town project"}
 			tracked := v.Route != nil && v.Route.NextSite == w.place.ID && !f.HideObjective && !strings.HasPrefix(f.journalView().Pinned, "rare_")
 			defaultSite := len(frame.Nearby) > 0 && frame.Nearby[0].ID == w.place.ID
-			if tracked && defaultSite && f.investigationAt(w.place.ID) == nil {
+			if tracked && defaultSite && !w.place.storyHost() && f.investigationAt(w.place.ID) == nil {
 				frame.Nearby = append([]fieldOption{option}, frame.Nearby...)
 			} else {
 				frame.Nearby = append(frame.Nearby, option)

@@ -276,7 +276,7 @@ func _layout() -> void:
 	panel.custom_minimum_size = Vector2(width, y)
 	var fit := sheet.page_fit(view, touch)
 	var minimum_scale := minf(fit.x, .92) if confirm.visible else fit.x
-	if card.get("brush"):
+	if card.get("brush") or str(card.get("dismiss", "")).begins_with("resident:"):
 		minimum_scale = minf(fit.x, 1.)
 	var chrome_height := 196 if confirm.visible or farewell.visible else 132
 	var body := minf(y, maxf(136, fit.y / minimum_scale - chrome_height))
