@@ -31,6 +31,7 @@ func TestQueenIsolation(t *testing.T) {
 		}
 		for j, original := range queen {
 			original.Release = ""
+			original.Impact = 0
 			if spec.Phases[j] != original {
 				t.Fatalf("unexpected elite phase at %s: %+v", stage.Patrol, spec.Phases[j])
 			}

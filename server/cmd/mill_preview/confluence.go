@@ -89,6 +89,7 @@ func (f *fieldSession) initConfluence(dir string) error {
 	f.rescue.elitePhases = slices.Clone(f.rules.Foes["boss"].Phases)
 	for i := range f.rescue.elitePhases {
 		f.rescue.elitePhases[i].Release = ""
+		f.rescue.elitePhases[i].Impact = 0
 	}
 	f.rescue.Boundary = len(f.rescue.Stages)
 	f.rescue.Stages = append(f.rescue.Stages, f.rescue.Return.Stages...)

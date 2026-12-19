@@ -104,7 +104,8 @@ func TestFieldBelfryTeams(t *testing.T) {
 			}
 		}
 	}
-	for _, relaxed := range []bool{false, true} {
+	unansweredDowns := 0
+	for _, policy := range []string{"uncountered", "attentive", "relaxed"} {
 		won, downs, tries := 0, 0, 0
 		low := 100
 		elapsed := 0.0
@@ -117,10 +118,21 @@ func TestFieldBelfryTeams(t *testing.T) {
 						f.unlock(id)
 						f.swap(id)
 					}
+					if f.Lineup != [3]string{a, b, d} || f.Progress.Size != 3 {
+						t.Fatalf("expected %s %s %s, got %v: %s", a, b, d, f.Lineup, f.Progress.Message)
+					}
+					levels := f.heroLevels(f.Lineup, f.Masteries)
+					if levels != [3]int{6, 6, 6} || e.ID != f.reprise.Boss {
+						t.Fatalf("unexpected levels %v or boss %s", levels, e.ID)
+					}
 					f.warp(e.add(point{-1.4, 0}))
-					c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, relaxed: relaxed}
+					c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, relaxed: policy == "relaxed", skipCounters: policy == "uncountered"}
 					for f.Elapsed < 100 && c.v.Combat {
 						c.fight()
+					}
+					t.Logf("trial,%s,%s,%s,%s,%d,%d,%d,%d,%d,%d,%d,%.1f", policy, a, b, d, levels[0], levels[1], levels[2], c.counters, c.downs, c.low, e.HP, f.Elapsed)
+					if (policy == "uncountered") != (c.counters == 0) || c.combat == 0 {
+						t.Fatalf("%s %v had %d combat ticks and %d counters", policy, f.Lineup, c.combat, c.counters)
 					}
 					tries++
 					downs += c.downs
@@ -129,14 +141,22 @@ func TestFieldBelfryTeams(t *testing.T) {
 						won++
 						elapsed += f.Elapsed
 					} else {
-						t.Logf("relaxed=%t wipe: %v after %.1fs", relaxed, f.Lineup, f.Elapsed)
+						t.Logf("%s failed: %v after %.1fs", policy, f.Lineup, f.Elapsed)
 					}
 				}
 			}
 		}
-		t.Logf("relaxed=%t wins=%d/%d downs=%d min HP %d%% mean winning time %.1fs", relaxed, won, tries, downs, low, elapsed/float64(max(1, won)))
-		if !relaxed && won < tries {
-			t.Error("an attentive party should succeed")
+		t.Logf("%s wins=%d/%d downs=%d min HP %d%% mean winning time %.1fs", policy, won, tries, downs, low, elapsed/float64(max(1, won)))
+		switch policy {
+		case "uncountered":
+			unansweredDowns = downs
+		case "attentive":
+			if won < tries {
+				t.Error("an attentive party should succeed")
+			}
+			if downs >= unansweredDowns {
+				t.Errorf("countering should reduce knockdowns, got %d against %d without counters", downs, unansweredDowns)
+			}
 		}
 	}
 }

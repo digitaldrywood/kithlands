@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 18 · Belfry counters across both routes
+
+Shattered chime and Final toll each gain one point of impact power. The opening, melee damage, warning duration, health and level stay fixed. Confluence borrows the timing and excludes the extra damage. TestQueenIsolation checks this boundary.
+
+[567 isolated fights](proofs/expedition-bell-bceLcgwn/trials.csv) cover the 27 level-six default trios on seed 100. TestFieldBelfryTeams uses 0.9-second decisions with and without guard and interrupt, plus 1.5-second decisions with occasional skipped interrupts. The no-counter group still attacks and heals. Compared impact pairs (0,0), (5,8), (0,3), (2,0) and (1,1) with no crew. The strongest pair lost four attentive groups and the final-only increase lost one. With (1,1), all attentive and slower groups cleared without knockdowns. Without counters the original 26 clears and six knockdowns became 24 clears and ten knockdowns. Repeated (1,1) with done:bells and signal:dawn or signal:dusk. Each signal produced 25 clears without counters and 27 with each responsive policy. One slower Dusk party lost a member and still won.
+
+Ran make validate-data, make balance-sim and go test -v -run '^Test(FieldBelfry.*|FieldTelegraphDodge|Queen.*|CrewSignal|Bell.*|Vault.*|RescueCrew|Confluence.*)$' . from server/cmd/mill_preview for the Go checks. Also used temporary Go overlays on TestFieldCampaign and TestFieldCampaignRelaxed with both orders of the bell and chest pairs, ending at the Queen turn-in. Four fresh seed 2048 journeys finished this segment at level seven with zero knockdowns. The lowest health across the routes ranged from 38% to 60%. These runs do not measure human response or establish the difficulty of later encounters.
+
 ## December 18 · Saving an interrupt for staggered hits
 
 An automatic tank weighs the whole set of announced hits at each ally’s current position, then compares the result without each reachable cast. Only the earliest remaining hit can spend Intercede. The player’s chosen enemy stays selected. Movement, future healing and unannounced attacks can still change the outcome.
