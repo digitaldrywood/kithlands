@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Return gates at close zoom
+
+The blue crystal in [Alden’s view](proofs/expedition-hearth-DMoP0u/alden.webp) is part of the return gate. The upper structure now fades as it nears the camera in front of the player. The ring, shadow and destination stay put. [Ashfall Orchard](proofs/expedition-hearth-DMoP0u/rook.webp) shows the same rule with a different structure. Previous views appear above the new ones. Both runs used expedition-turn.mjs --analog with the same gestures. Walking distances vary with browser timing.
+
+Ran headless field_terrain_test.gd against the staged game. All nine gate meshes use the separate material. The test checks the original quest material and 291,741 terrain positions. The other seven gates still need visual inspection at close zoom.
+
 ## December 19 · Switching input devices
 
 The virtual stick cancels auto-run. A physical mouse leaving the game ends a camera drag and two-button movement even on a touch device. Canceled clicks release both buttons. Emulated finger drags, second-finger camera control and intentional auto-run survive pointer exit.

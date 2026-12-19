@@ -11,6 +11,7 @@ uniform bool spring;
 uniform bool basalt;
 uniform bool lava_bounce;
 uniform bool crafted;
+uniform bool hearth;
 uniform bool framed;
 uniform bool dressed;
 uniform bool kiln;
@@ -72,6 +73,12 @@ void vertex(){
 		cutting.xy=vec2(abs(NORMAL.x)>.8 ? VERTEX.z : VERTEX.x, VERTEX.y-.82*VERTEX.z);
 		cutting.z=1.;
 	}
+	if(hearth && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
+		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,1.2,0.);
+		float depth=-(VIEW_MATRIX*vec4(center,1.)).z;
+		float hero_depth=-(VIEW_MATRIX*vec4(field_lead.xyz,1.)).z;
+		cutting.z=(1.-smoothstep(2.9,3.85,depth))*smoothstep(.25,1.15,hero_depth-depth);
+	}
 	if(framed) finish=house_finish(COLOR.rgb);
 	if(conservatory) finish=conservatory_finish(COLOR.rgb);
 	if(kelp){
@@ -111,7 +118,7 @@ vec2 lava_flow(vec2 at, float clock){
 	return vec2(crust,heat);
 }
 void fragment(){
-	if(colony && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
+	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((foliage || thicket || spring) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 clearance=nursery ? vec2(.64,1.96) : vec2(1.44,6.25);
 	if(!ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;

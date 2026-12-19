@@ -27,6 +27,32 @@ func _verify(point: Vector3, heights: PackedVector2Array) -> void:
 		push_error("Surface at %s returned %.5f" % [point, sample])
 
 
+class SurfaceHost extends Node3D:
+	var surfaces: Array[ShaderMaterial] = []
+	var noise := NoiseTexture2D.new()
+
+
+func _check_hearth(region: REGION, id: String, sites: Array) -> void:
+	var gates := sites.filter(func(site): return site.get("story") == id and site.get("prop") == "gate")
+	if gates.size() != 1 or not region.library.has(id + "Hearth"):
+		push_error(id + " missing return gate")
+		failed = true
+		return
+	region.batches.clear()
+	var weather := SurfaceHost.new()
+	REGION.SURFACES.create(region.materials, weather)
+	region.story_site(gates[0])
+	region.flush()
+	var gate := region.get_child(-1) as MultiMeshInstance3D
+	if not gate or gate.multimesh.mesh != region.library[id + "Hearth"] or gate.material_override != region.materials.Hearth:
+		push_error(id + " missing gate surface")
+		failed = true
+	elif not gate.material_override.get_shader_parameter("hearth") or region.materials.Craft.get_shader_parameter("hearth"):
+		push_error(id + " gate fade also affects quest props")
+		failed = true
+	weather.free()
+
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -172,6 +198,7 @@ func run() -> void:
 			region, origin.id, chapter
 		)
 		_check_paving(region, origin.id, "Tracks")
+		_check_hearth(region, origin.id, world.sites)
 		region.free()
 		for contact_id in contact_ids:
 			if is_instance_id_valid(contact_id):

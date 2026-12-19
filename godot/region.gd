@@ -384,7 +384,9 @@ func flush() -> void:
 				if _building_land and kind in ["Flag2", "Paving"]
 				else materials[kind]
 			)
-		elif "Trace" in kind or kind.ends_with("Hearth"):
+		elif kind.ends_with("Hearth"):
+			instance.material_override = materials.Hearth
+		elif "Trace" in kind:
 			instance.material_override = materials.Craft
 		elif kind == "Basalt" and _active_land == "rook":
 			instance.material_override = materials.HotBasalt
