@@ -235,6 +235,10 @@ func TestEveryJournalLevel(t *testing.T) {
 		if f.activeLevel() != i+1 {
 			t.Fatalf("expected hero level %d", i+1)
 		}
+		if f.signatures() {
+			q := f.rules.Watch.Quest
+			expected[q.ID] = reward{q.Level, q.XP}
+		}
 		view := fieldFrame{}
 		checkReach := func(rows []journalEntry) {
 			t.Helper()
