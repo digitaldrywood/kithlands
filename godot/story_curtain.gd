@@ -99,7 +99,8 @@ func refresh(data: Dictionary) -> void:
 	var id: String = story.get("id", "")
 	var contract: bool = data.get("contract_id", "") != ""
 	var key := ("contract/" if contract else "story/") + id if id else ""
-	if not first and key != last_key and SATCHEL.LAND.has(id):
+	var tracking_guide: bool = id != "" and data.get("visiting") == id and str(data.get("guidance", "")).begins_with("aid_")
+	if not first and key != last_key and SATCHEL.LAND.has(id) and not tracking_guide:
 		for hero in data.get("roster", []) if data.get("roster") else []:
 			if hero.id == id:
 				var detour: Dictionary = data.get("detour", {})

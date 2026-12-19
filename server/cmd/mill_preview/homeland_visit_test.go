@@ -7,6 +7,61 @@ import (
 	"testing"
 )
 
+func TestCampGuideOffer(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			id := fellowID(d.ID, 0)
+			travel := "story:visit:" + d.ID + ":" + id
+			hero := func(v fieldFrame) fieldHero {
+				t.Helper()
+				i := slices.IndexFunc(v.Roster, func(h fieldHero) bool { return h.ID == d.ID })
+				if i < 0 || !v.Roster[i].VisitOpen {
+					t.Fatal("missing recruited hero", d.ID)
+				}
+				return v.Roster[i]
+			}
+			camp := hero(f.frame(false))
+			offer := camp.GuideOffer
+			if offer == nil || !offer.Offer || offer.ID != id || offer.Name != d.Fellow.Title || offer.Level != d.Fellow.Level || offer.Objective != "Talk to "+d.Fellow.Name || offer.Action != travel || camp.PendingGuide != nil {
+				t.Fatal("missing camp guide offer", offer, camp.PendingGuide)
+			}
+			v := pulse(f, fieldCommand{Action: offer.Action})
+			local := hero(v)
+			if f.Visiting != d.ID || v.Pinned != id || v.Guidance != id || f.Fellows[d.ID] != nil || local.GuideOffer != nil || local.PendingGuide != nil {
+				t.Fatal("travel failed to pin the guide or changed the quest", v.Pinned, v.Guidance, local.GuideOffer)
+			}
+			rows := 0
+			for _, row := range v.Quests {
+				if row.ID == id {
+					rows++
+					if !row.Local || !row.Offer || row.Action != "use:"+id {
+						t.Fatal("invalid local guide offer", row)
+					}
+				}
+			}
+			if rows != 1 {
+				t.Fatal("expected one local guide offer", rows)
+			}
+			f.warp(d.Fellow.home)
+			v = pulse(f, fieldCommand{Action: "use:" + id})
+			if v.Council == nil || len(v.Council.Replies) != len(d.Fellow.Paths) || f.Fellows[d.ID] != nil {
+				t.Fatal("expected a choice before acceptance", v.Council)
+			}
+			pulse(f, fieldCommand{Action: "reply:" + v.Council.Replies[0].ID})
+			back := hero(pulse(f, fieldCommand{Action: "story:leave"}))
+			if f.Visiting != "" || back.GuideOffer != nil || back.PendingGuide == nil || back.PendingGuide.Offer || back.PendingGuide.ID != id || back.PendingGuide.Action != travel {
+				t.Fatal("accepted quest must replace the offer at camp", back.GuideOffer, back.PendingGuide)
+			}
+			v = pulse(f, fieldCommand{Action: back.PendingGuide.Action})
+			i := slices.IndexFunc(v.Quests, func(q journalEntry) bool { return q.ID == id })
+			if v.Guidance != id || i < 0 || v.Quests[i].Action != "use:"+id || v.Quests[i].Objective != offer.Objective || !f.Fellows[d.ID].Paused {
+				t.Fatal("expected a manual return to the guide", v.Guidance)
+			}
+		})
+	}
+}
+
 func TestVisitGuideEscort(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		for index, path := range d.Fellow.Paths {

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Finding a guide from camp
+
+Press R and select Homelands. A recruited hero’s [new quest](proofs/expedition-camp-6IKTwGHL/offer.webp) shows the decision and guide. Travel & track brings the party to the homeland entrance and pins the guide without accepting the quest or walking. After leaving an escort, the [resume card](proofs/expedition-camp-6IKTwGHL/resume.webp) shows the next task and points back to the guide. Tracked visits skip the merchant introduction that intercepted the first interaction.
+
+Ran TestCampGuideOffer across nine homelands, plus TestVisitGuideEscort, TestVisitGuideClaim, TestGuidePinResume and TestGuideArchive. In headless Chrome, node client/e2e/expedition-turn.mjs 21826 --hero=alden --guide --from-camp used a disposable three-hero TestPartyFixture to open the tab, travel, cancel a choice, confirm the second route and revisit from camp. Inspected both arrivals and the corresponding cards. Also ran make validate-data, make balance-sim, Prettier, the client combat read time test and npm run build. Native layout and physical touch remain unverified.
+
 ## December 19 · Bringing the party back to a guide
 
 After recruitment, take the party to a homeland and talk to its guide. [Bren’s two routes](proofs/expedition-visit-ltla6wzT/talk.webp) are available on a return visit. [Save the tools](proofs/expedition-visit-ltla6wzT/confirmed.webp) starts with the boat hook. Leaving pauses the journey. The journal offers party travel back to the guide, retaining work completed and restarting interrupted timed deliveries at pickup. A saved reward has one local turn-in. Completed guides remember the decision and keep supplying the corresponding contract reward.

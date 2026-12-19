@@ -6,7 +6,9 @@ static func roster_row(book, row: Button, entry: Dictionary, category: int) -> v
 		row.get_child(2).text = (
 			"Visiting"
 			if entry.id == book.state.get("visiting", "")
-			else "Quest" if entry.get("pending_errand") else ("Open" if entry.get("visit_open") else "Finish story")
+			else "Quest" if entry.get("pending_errand") or entry.get("pending_guide")
+			else "New quest" if entry.get("guide_offer")
+			else "Open" if entry.get("visit_open") else "Finish story"
 		)
 	elif category == 2:
 		var path := str(entry.get("mastery", "")).capitalize()
@@ -56,12 +58,21 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			book._action(pending.action, "Resume solo", book.state.get("can_swap", false))
 		lines.append("Finish %s’s story to open this homeland to your company." % e.name)
 		return
-	lines.append("[color=#f3ce87]Free visit[/color]   Keep your party and story progress.")
+	var guide: Dictionary = e.get("pending_guide", e.get("guide_offer", {}))
+	if guide:
+		var phase := "New quest" if guide.get("offer") else ("Turn in" if guide.get("ready") else "Resume")
+		lines.append("[color=#f3ce87]%s   ·   Lv %d   %s[/color]" % [phase, guide.level, guide.name])
+		if guide.get("offer"):
+			lines.append(guide.description)
+		lines.append(guide.objective)
+		lines.append("Bring your party. Decide when you arrive." if guide.get("offer") else "Bring your party back to the guide.")
+	else:
+		lines.append("[color=#f3ce87]Free visit[/color]   Keep your party and story progress.")
 	if e.get("pending_errand"):
 		var quest: Dictionary = e.pending_errand
 		lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [quest.name, quest.progress])
 		lines.append(quest.objective)
-	else:
+	elif not guide:
 		lines.append("Trade, train or pick up work. Return through the gate or this tab.")
 	lines.append("")
 	var hunt: Dictionary = e.get("hunt", {})
@@ -75,6 +86,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if not book.state.get("can_swap", false):
 		lines.append("Gather at camp or an inn to travel.")
 	book._action("story:visit:" + e.id, "Visit homeland", book.state.get("can_swap", false))
+	if guide and book.state.get("can_swap", false):
+		book._alternate(guide.action, "Travel & track")
 
 
 static func project(state: Dictionary, lines: PackedStringArray) -> void:

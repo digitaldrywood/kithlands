@@ -18,7 +18,8 @@ const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
-const visitParty = process.argv.includes("--visit-party");
+const fromCamp = process.argv.includes("--from-camp");
+const visitParty = fromCamp || process.argv.includes("--visit-party");
 const returning = occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
@@ -77,15 +78,17 @@ for (const [hero, skill] of subjects) {
           body: JSON.stringify({ action }),
         })
       ).json();
-    const first = await command(
-      visitParty
-        ? "story:visit:" + hero + ":aid_" + hero + "_0"
-        : returning
-          ? ""
-          : "create:" + hero + ":" + skill,
+    let first = await command(
+      fromCamp
+        ? ""
+        : visitParty
+          ? "story:visit:" + hero + ":aid_" + hero + "_0"
+          : returning
+            ? ""
+            : "create:" + hero + ":" + skill,
     );
-    assert.equal(first.story.id, hero);
-    if (visitParty) {
+    if (!fromCamp) assert.equal(first.story.id, hero);
+    if (visitParty && !fromCamp) {
       assert.equal(first.visiting, hero);
       assert.equal(first.party.length, 3);
     }
@@ -118,6 +121,31 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    const travelFromCamp = async (label) => {
+      await page.keyboard.press("r");
+      await page.waitForTimeout(750);
+      await page.mouse.click(552, 182);
+      await page.waitForTimeout(750);
+      await page.screenshot({ path: join(dir, label + "-homelands.png") });
+      const trip = page.waitForResponse(
+        (r) =>
+          r.ok() &&
+          r.url().includes("/step?") &&
+          r.request().postDataJSON()?.action ===
+            "story:visit:" + hero + ":aid_" + hero + "_0",
+        { timeout: 8000 },
+      );
+      await page.mouse.click(980, 580);
+      const state = await (await trip).json();
+      assert.equal(state.visiting, hero);
+      assert.equal(state.guidance, state.fellow.visit);
+      assert.equal(state.party.length, 3);
+      assert(!state.fellow.active && !state.path?.length);
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: join(dir, label + "-arrival.png") });
+      return state;
+    };
+    if (fromCamp) first = await travelFromCamp("offer");
     if (process.argv.includes("--opening")) {
       const shot = async (label) => {
         await page.waitForTimeout(800);
@@ -358,6 +386,17 @@ for (const [hero, skill] of subjects) {
         await shot("stopped");
         console.log(hero, "escort travelled", farthest);
         assert(farthest > 1);
+      }
+      if (fromCamp) {
+        const camp = await command("story:leave");
+        assert(!camp.visiting && camp.party.length === 3);
+        await page.waitForTimeout(2500);
+        const back = await travelFromCamp("resume");
+        assert(back.fellow.paused);
+        assert.equal(
+          back.quests.find((q) => q.id === back.guidance).action,
+          "use:" + back.fellow.visit,
+        );
       }
       assert.deepEqual(errors, []);
       console.log(hero, "guide journey accepted only on confirmation");

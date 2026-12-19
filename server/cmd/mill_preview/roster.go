@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 type storyCheckpoint struct {
@@ -43,6 +44,7 @@ type fieldHero struct {
 	restedView
 	ClassGuide
 	Hunt          *huntPreview    `json:"hunt,omitempty"`
+	GuideOffer    *journalEntry   `json:"guide_offer,omitempty"`
 	PendingGuide  *journalEntry   `json:"pending_guide,omitempty"`
 	PendingErrand *journalEntry   `json:"pending_errand,omitempty"`
 	VisitOpen     bool            `json:"visit_open,omitempty"`
@@ -642,6 +644,15 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		}
 		if v.Roster[i].VisitOpen {
 			d := f.story(h.ID)
+			if h.ID != f.errandID() && f.Fellows[h.ID] == nil {
+				guide := d.Fellow
+				key := fellowID(h.ID, 0)
+				v.Roster[i].GuideOffer = &journalEntry{
+					ID: key, Name: guide.Title, Level: guide.Level, Offer: true,
+					Objective: "Talk to " + guide.Name, Action: "story:visit:" + h.ID + ":" + key,
+					Description: guide.Paths[0].Label + " or " + strings.ToLower(guide.Paths[1].Label) + "?",
+				}
+			}
 			v.Roster[i].StoryTitle = d.Chronicle.Title
 			v.Roster[i].Description = d.Chronicle.Title + "\n" + d.Steps[homecoming][2] + "\n\n" + v.Roster[i].Description
 		}

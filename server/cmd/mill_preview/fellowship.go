@@ -815,6 +815,12 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 			row.Objective = checkpoint.Recap
 			row.Progress = checkpoint.Progress
 			row.Description = path.Label + " · " + v.Name
+			if f.Visiting == d.ID && f.Marks["track:"+id] > 0 {
+				row.Action = "use:" + id
+				row.Label = "Talk to " + v.Name
+				row.Description += "\n" + row.Objective
+				row.Objective = row.Label
+			}
 			if r.Retry {
 				row.Description += "\n" + r.restartHint(path)
 			}
