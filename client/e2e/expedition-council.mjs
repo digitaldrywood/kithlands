@@ -237,7 +237,7 @@ async function run() {
           readFileSync(join(root, "shared/field_detours.json"), "utf8"),
         );
         const offset = active.party[active.leader].x + 1.1;
-        const walk = async ({ x, z }) => {
+        const walk = async ({ x, z }, arrival = 1.1) => {
           const held = new Set();
           try {
             for (let step = 0; step < 200; step++) {
@@ -246,7 +246,7 @@ async function run() {
               const dx = x + offset - at.x;
               const dz = z - at.z;
               const gap = Math.hypot(dx, dz);
-              if (gap < 1.1) return;
+              if (gap < arrival) return;
               const a = Math.round(
                 (Math.atan2(dz, dx) - 0.361) / (Math.PI / 4),
               );
@@ -286,10 +286,18 @@ async function run() {
         assert.match(flour.quests[0].objective, /Bake bread/);
         const bread = await job(alden.bakery.sites[3], "baking");
         assert.equal(bread.detour.cargo, "alden");
+        assert.match(
+          bread.message,
+          /Deliver to Gull oven or choose another island/,
+        );
         await shot("basket");
         const kitchen = alden.stops[2];
         assert.equal(bread.detour.destination, "detour_alden_1");
-        for (const [x, z] of alden.paths[1]) await walk({ x, z });
+        for (const [x, z] of alden.paths[1]) {
+          const host = alden.stops[0];
+          const atKit = x === host.x && z === host.z;
+          await walk({ x, z }, atKit ? 1.65 : 1.1);
+        }
         await walk(kitchen);
         await shot("island");
         const local = await frame(
@@ -300,6 +308,7 @@ async function run() {
         await press("f");
         const receipt = await delivered;
         assert(!receipt.detour.cargo);
+        assert.match(receipt.message, /Cut wheat/);
         assert.equal(receipt.quests[0].progress, "1 / 3");
         assert(
           receipt.quests[0].description.includes(

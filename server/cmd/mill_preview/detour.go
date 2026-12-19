@@ -352,6 +352,14 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 			}
 		}
 	}
+	if !f.HideObjective {
+		if f.trail(d).ready {
+			line = "Return to " + p.Host + " • " + line
+		} else if p.Bakery != nil {
+			next, _ := f.bakeryProgress(d)
+			line += " • " + f.bakeryObjective(d, next)
+		}
+	}
 	f.Progress.Message = line
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
 }
@@ -494,10 +502,18 @@ func (f *fieldSession) bake(site fieldSite) {
 		f.Marks["wheat:"+key]++
 		job.Action = fmt.Sprintf("%s · %d left", site.Name, job.Remaining-1)
 	}
-	_, work := f.bakeryProgress(d)
+	next, work := f.bakeryProgress(d)
 	f.Progress.Message = job.Action + " • " + work
-	if f.trail(d).load {
+	if t := f.trail(d); t.load {
 		f.Progress.Message = d.Detour.Carry
+		if !f.HideObjective {
+			f.Progress.Message += " • Deliver to " + d.Detour.Stops[t.next].Name
+			if t.goal-t.count > 1 && !t.directed {
+				f.Progress.Message += " or choose another island in the journal"
+			}
+		}
+	} else if !f.HideObjective && site.ID != workID(d.ID, next) {
+		f.Progress.Message += " • " + f.bakeryObjective(d, next)
 	}
 	f.dirty = true
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
@@ -779,6 +795,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			}
 			row.TurnIn = p.Host
 			row.Label = "Return to " + p.Host
+			row.Objective = row.Label + " · " + aim.Name
 		}
 	}
 	if p.Mode == "links" && t.active && !t.done {

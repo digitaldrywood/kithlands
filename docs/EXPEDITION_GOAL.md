@@ -187,6 +187,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Connect the [active roster to the current Bond quest](EXPEDITION_PROGRESS.md#december-17--from-a-homeland-to-a-personal-quest), preserve the story and task for all 18 offers and link earlier chapters during a party swap.
 - [x] Show [remaining stops and their story outcomes](EXPEDITION_PROGRESS.md#december-17--island-deliveries-and-unfinished-work) for Kit’s bread, Mira’s blooms and Oren’s trees across visits.
 - [x] Keep [unfinished errands accessible from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-unfinished-errands) without replacing the Vale pin. Check the preview and arrival objective across all nine homelands.
+- [x] [Explain bakery handoffs and who takes each finished starter errand](EXPEDITION_PROGRESS.md#december-18--finding-the-next-delivery)
 - [x] [Reopen starter errand gear from the original host](EXPEDITION_PROGRESS.md#december-17--returning-to-kit) and verify all 18 choices across reloads.
 - [x] [Revisit an unresolved pledge or guardian decision from the tracker](EXPEDITION_PROGRESS.md#december-17--revisiting-decisions) without replacing the main objective, walking automatically or making a choice.
 - [x] [Explain the council deadline](EXPEDITION_PROGRESS.md#december-17--council-deadlines) and preview rewards and rescue allies before committing. Warn before skipping the pledge.

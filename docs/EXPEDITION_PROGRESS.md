@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Finding the next delivery
+
+Kit’s new [basket message](proofs/expedition-bread-5eo3ha/basket-3646.webp) offers Gull oven or another island. I took the eastern path to Driftwood instead. [Gran’s reply](proofs/expedition-bread-5eo3ha/delivered-3646.webp) explains who goes to Elin and where to gather next. [The journal](proofs/expedition-bread-5eo3ha/delivery-journal-3646.webp) retains the choice and the two remaining stops. No automatic travel. All nine finished local errands name their host and location in the journal.
+
+Passed `node client/e2e/expedition-council.mjs 21712 alden --first-offer --keyboard --bread` after correcting the test approach to Kit. The earlier script required a 1.1 m approach through the 1.2 m collision boundary. It now uses 1.65 m at the host and keeps the original threshold at workstations and delivery sites. Prettier passed. From server/cmd/mill_preview, `nice -n 19 go test . -run '^Test(DetourCampaign|DetourBakery|BakeryIslandOrder)$' -count=1` passed. The wider `nice -n 19 go test . -run '^Test(Detour|Bakery|OpeningPriority|FirstQuestOrientation)' -count=1` suite passed. Only Alden received a fresh browser replay.
+
 ## December 18 · Jumping past a trainer
 
 The [full frame before](proofs/expedition-travel-haP51X/6331sZ.jpg) corrects the earlier diagnosis. The ice stays behind Vara. Isel’s name covered her back. [After the change](proofs/expedition-travel-haP51X/haP51X.jpg), the name moves left and the trainer yields while their bodies overlap. The cutaway follows the height of the airborne rig. The ring and gate stay in place. I inspected headless Chrome sequences for [Vara](proofs/expedition-travel-haP51X/show-vara3646.jpg) and [Fenn](proofs/expedition-travel-haP51X/show-fenn3646.jpg). Fenn’s standing view still includes the vendor at the bottom of the frame.

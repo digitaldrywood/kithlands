@@ -165,6 +165,9 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign, slot string, stop
 				c.turn("reply:" + card.Replies[0].ID)
 				continue
 			}
+			if row := c.v.Quests[0]; !row.Ready || !strings.Contains(row.Objective, "Return to "+d.Detour.Host) || !strings.Contains(row.Objective, host.Name) || row.Action != "use:"+host.ID {
+				t.Fatal("missing return directions", row)
+			}
 			if stopAtReward {
 				return
 			}
@@ -1594,6 +1597,9 @@ func TestDetourBakery(t *testing.T) {
 			t.Fatal("asked for more grain after milling", text)
 		}
 		work(3)
+		if !strings.Contains(f.Progress.Message, "Deliver to "+d.Detour.Stops[delivered+1].Name) || strings.Contains(f.Progress.Message, "another island") != (delivered < 2) {
+			t.Fatal("wrong delivery choice", f.Progress.Message)
+		}
 		if delivered == 1 {
 			reload()
 		}
@@ -1624,6 +1630,13 @@ func TestDetourBakery(t *testing.T) {
 		}
 		f.warp(stop.point)
 		f.visitDetour(stop)
+		next := "Bake bread"
+		if delivered == 2 {
+			next = "Return to Kit"
+		}
+		if !strings.Contains(f.Progress.Message, next) {
+			t.Fatal("lost delivery handoff", f.Progress.Message)
+		}
 		if f.trail(d).load || f.trail(d).count != delivered+1 {
 			t.Fatal("delivery did not consume one basket")
 		}
