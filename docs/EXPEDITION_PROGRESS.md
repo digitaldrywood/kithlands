@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Switching input devices
+
+The virtual stick cancels auto-run. A physical mouse leaving the game ends a camera drag and two-button movement even on a touch device. Canceled clicks release both buttons. Emulated finger drags, second-finger camera control and intentional auto-run survive pointer exit.
+
+Headless field_travel_camera_test.gd reproduced seven failed assertions before the fix and passed afterward. In [Chrome with touch emulation](proofs/expedition-stick-UWm2eH/movement.webp), expedition-turn.mjs 21758 --analog checked camera orbit, middle-click running, stick input at 0.217 and a complete stop after release for Alden and Rook. The nearest diamond marker occupies a large area at close zoom in Alden’s view. Physical hybrid hardware remains untested.
+
 ## December 19 · Facing the patient
 
 Healers turn toward living allies with projected healing, then follow the recipients through the release. Group heals face their center. Self-healing leaves enemy targeting intact. A simultaneous weapon strike retains priority.

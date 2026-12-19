@@ -62,7 +62,8 @@ func _run() -> void:
 	_check(game.lens == .315 and game.orbit == align, "Changed manual camera controls")
 	_bystanders(game)
 	_zoom(game)
-	_mouse_exit(game)
+	_mouse_exit(game, false)
+	_mouse_exit(game, true)
 	_touch_view(game)
 	unload_current_scene()
 	await create_timer(.35).timeout
@@ -147,8 +148,8 @@ func _zoom(game) -> void:
 	_check(game.zoom_distance == game.lens, "Reduced motion animated zoom")
 
 
-func _mouse_exit(game) -> void:
-	game.hud.touch = false
+func _mouse_exit(game, touch: bool) -> void:
+	game.hud.touch = touch
 	var press := InputEventMouseButton.new()
 	press.position = Vector2(510, 376)
 	press.pressed = true
@@ -163,6 +164,18 @@ func _mouse_exit(game) -> void:
 	motion.position = Vector2(17, 310)
 	game._input(motion)
 	_check(not game.running_with_mouse and not game.looking and game.orbit == orbit, "Mouse exit left a drag active")
+	game._end_look()
+	press.button_index = MOUSE_BUTTON_LEFT
+	game._unhandled_input(press)
+	press.button_index = MOUSE_BUTTON_RIGHT
+	game._input(press)
+	press.pressed = false
+	press.canceled = true
+	game._input(press)
+	_check(not game.looking and not game.running_with_mouse and game.view_button == MOUSE_BUTTON_NONE, "Canceled chord kept looking")
+	game._end_look()
+	press.pressed = true
+	press.canceled = false
 	press.button_index = MOUSE_BUTTON_MIDDLE
 	game._unhandled_input(press)
 	press.pressed = false
@@ -177,13 +190,24 @@ func _mouse_exit(game) -> void:
 
 func _touch_view(game) -> void:
 	game.hud.touch = true
+	for stick in [Vector2.DOWN, Vector2.RIGHT]:
+		game.auto_run = true
+		game.hud.stick = stick
+		game._process(.016)
+		_check(not game.auto_run and game.link.axis.is_equal_approx(stick.rotated(-game.atlas.bearing)), "Stick did not take over auto-run")
+		game.hud.stick = Vector2.ZERO
+		game._process(.016)
+		_check(game.link.axis.is_zero_approx(), "Auto-run resumed on stick release")
+		game.auto_run = false
 	game.tilt = 0.
 	game.orbit = 0.
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
+	press.device = InputEvent.DEVICE_ID_EMULATION
 	press.position = Vector2(530, 427)
 	press.pressed = true
 	game._unhandled_input(press)
+	game._notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
 	_check(game.view_button == MOUSE_BUTTON_LEFT and not game.link.intent.has("go"), "Touch moved on press")
 	var drag := InputEventMouseMotion.new()
 	drag.position = press.position + Vector2(8, 0)

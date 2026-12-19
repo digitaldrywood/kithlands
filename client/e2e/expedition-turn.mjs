@@ -590,6 +590,37 @@ for (const [hero, skill] of subjects) {
       assert(distance > 0.18);
       assert(Math.hypot(a - u, b - v) < 0.001);
       assert.equal(samples.at(-1), 0);
+      const speed = (matches) =>
+        page.waitForRequest(
+          (r) => {
+            if (!r.url().includes("/step?") || !r.postData()) return false;
+            const { dx, dz } = r.postDataJSON();
+            return matches(Math.hypot(dx, dz));
+          },
+          { timeout: 6000 },
+        );
+      const running = speed((s) => s > 0.99);
+      await page.mouse.click(680, 380, { button: "middle" });
+      await running;
+      const walking = speed((s) => s > 0.2 && s < 0.24);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [stick],
+      });
+      try {
+        await walking;
+        await shot("takeover");
+      } finally {
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      }
+      await speed((s) => s === 0);
+      const stopped = await position();
+      await page.waitForTimeout(500);
+      assert.deepEqual(await position(), stopped);
+      await shot("stopped");
       assert.deepEqual(errors, []);
       continue;
     }

@@ -50,6 +50,7 @@ var zoom_velocity := 0.
 var orbit := 0.0
 var tilt := 0.0
 var view_button := MOUSE_BUTTON_NONE
+var _touch_drag := false
 var view_start := Vector2.ZERO
 var orbit_finger := -1
 var running_with_mouse := false
@@ -495,6 +496,7 @@ func _field_open() -> bool:
 func _end_look() -> void:
 	orbit_finger = -1
 	view_button = MOUSE_BUTTON_NONE
+	_touch_drag = false
 	running_with_mouse = false
 	looking = false
 
@@ -503,7 +505,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
 		_mouse_inside = false
 		_clear_pointer()
-	if what == NOTIFICATION_WM_MOUSE_EXIT and view_button != MOUSE_BUTTON_NONE and orbit_finger < 0 and not hud.touch:
+	if what == NOTIFICATION_WM_MOUSE_EXIT and view_button != MOUSE_BUTTON_NONE and orbit_finger < 0 and not _touch_drag:
 		_end_look()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		auto_run = false
@@ -554,7 +556,9 @@ func _input(event: InputEvent) -> void:
 			_end_look()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-		if event.pressed and event.button_index != view_button:
+		if event.canceled:
+			_end_look()
+		elif event.pressed and event.button_index != view_button:
 			running_with_mouse = true
 			travel_bearing = INF
 			looking = true
@@ -565,7 +569,7 @@ func _input(event: InputEvent) -> void:
 				travel_bearing = atlas.bearing
 		elif not event.pressed and event.button_index == view_button:
 			var click: bool = (
-				not looking and not event.canceled
+				not looking
 				and event.position.distance_squared_to(view_start) < _drag_threshold_squared()
 			)
 			_end_look()
@@ -719,6 +723,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if view_button == MOUSE_BUTTON_NONE and orbit_finger < 0:
 		view_button = event.button_index
+		_touch_drag = event.device == InputEvent.DEVICE_ID_EMULATION
 		view_start = event.position
 
 
@@ -1682,7 +1687,8 @@ func _process(dt: float) -> void:
 			strafe,
 			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
 		)
-	if not _field_open() or spirits.stage == "fallen" or link.axis.y != 0. or running_with_mouse:
+	var stick: Vector2 = hud.stick if "stick" in hud else Vector2.ZERO
+	if not field_open or spirits.stage == "fallen" or link.axis.y != 0. or running_with_mouse or stick != Vector2.ZERO:
 		auto_run = false
 	if running_with_mouse or auto_run:
 		link.axis.y = -1.
@@ -1690,8 +1696,7 @@ func _process(dt: float) -> void:
 	# diagonals before scaling. The server still sets each hero's speed.
 	if Input.is_key_pressed(KEY_SHIFT):
 		link.axis = link.axis.limit_length() * .22
-	if "stick" in hud:
-		link.axis += hud.stick
+	link.axis += stick
 	if link.axis != Vector2.ZERO:
 		_stop_loot_walk()
 	if not _field_open() or spirits.stage == "fallen":
