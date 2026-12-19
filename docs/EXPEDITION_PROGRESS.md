@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Reef schools and kiln bridges
+
+The [pennantfish](proofs/expedition-shoal-H1uOaa/turn.webp) change their spacing through bends, beat their tails faster as they surge and pitch upward when clearing a sightline. The WebGL test ran the position calculations from field_school_test.gd in an isolated scene. Over 120 samples the angle between the inner and middle fish varied by 0.008 radians before and 0.386 after. Minimum horizontal centre spacing was 0.707 m overall and 1.160 m in the same lane with alternating tail beat seeds and no rest offsets. Fish at different depths can still overlap in projection.
+
+The bridge has an iron lip, diagonal ties and narrow hot seams above a recessed bed. Rebuilding region_origins with Blender changed only KilnSpan among 281 meshes. It went from 1,418 triangles to 1,374. The deck keeps the same width and the ties stay under the side entrance cutoff. Headless field_terrain_test.gd inspected 22 bridge openings and 291,741 terrain samples. The full Go suite also passed.
+
+I compared the 1280×720 Chrome views from FIELD_FLIGHT=1 with the same camera positions. The scene clock varies. [Glasshouse before](proofs/expedition-shoal-H1uOaa/3823-fenn.webp) and [after](proofs/expedition-shoal-H1uOaa/3825-fenn.webp), with [before](proofs/expedition-shoal-H1uOaa/3823-fenn-clean.webp) and [after](proofs/expedition-shoal-H1uOaa/3825-fenn-clean.webp) without the HUD. [Ashfall before](proofs/expedition-shoal-H1uOaa/3823-rook.webp) and [after](proofs/expedition-shoal-H1uOaa/3825-rook.webp), with [before](proofs/expedition-shoal-H1uOaa/3823-rook-clean.webp) and [after](proofs/expedition-shoal-H1uOaa/3825-rook-clean.webp) without the HUD. [Short samples](proofs/expedition-shoal-H1uOaa/samples.csv) stayed near 60 FPS. Reported GPU allocation rose by 8.4 MB in the reef sample and 4.2 MB in the orchard. These two runs alone cannot establish why. Native Metal comparisons remain open.
+
 ## December 19 · Return gates at close zoom
 
 The blue crystal in [Alden’s view](proofs/expedition-hearth-DMoP0u/alden.webp) is part of the return gate. The upper structure now fades as it nears the camera in front of the player. The ring, shadow and destination stay put. [Ashfall Orchard](proofs/expedition-hearth-DMoP0u/rook.webp) shows the same rule with a different structure. Previous views appear above the new ones. Both runs used expedition-turn.mjs --analog with the same gestures. Walking distances vary with browser timing.

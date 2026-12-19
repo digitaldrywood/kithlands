@@ -28,7 +28,7 @@ func _run() -> void:
 	for i in COUNT:
 		mm.set_instance_transform(i, Transform3D.IDENTITY)
 		mm.set_instance_color(i, Color.WHITE)
-		mm.set_instance_custom_data(i, Color(.3, float(i) / COUNT, .5, .5))
+		mm.set_instance_custom_data(i, Color(.3, float(i) / COUNT, .5, float(i % 2)))
 	school.multimesh = mm
 	var code: String = SOURCE.code
 	var end := code.find("float lift =")
@@ -53,6 +53,8 @@ func _run() -> void:
 	root.add_child(school)
 	var smallest := INF
 	var along := INF
+	var min_lag := INF
+	var max_lag := -INF
 	for tick in STEPS:
 		material.set_shader_parameter("clock_sample", TAU * tick / (.39 * STEPS))
 		var x := await _read(Vector2.RIGHT)
@@ -61,6 +63,11 @@ func _run() -> void:
 			push_error("One or more swimming instances did not render")
 			quit(1)
 			return
+		var inner := atan2(z[0] / 1.38, x[0] / 2.71)
+		var middle := atan2(z[1] / 2.12, x[1] / 3.45)
+		var lag := angle_difference(inner, middle)
+		min_lag = minf(min_lag, lag)
+		max_lag = maxf(max_lag, lag)
 		for i in COUNT:
 			for j in i:
 				var gap := Vector2(x[i] - x[j], z[i] - z[j]).length()
@@ -69,7 +76,11 @@ func _run() -> void:
 					along = minf(along, gap)
 	print("Minimum horizontal centre separation ", smallest, " m, same lane ", along, " m")
 	# Allow for raster quantization. Rest offsets consume at most .10 m.
-	if smallest < .65 or along < 1.07:
+	print("Change in angular spacing ", max_lag - min_lag, " radians")
+	if max_lag - min_lag < .25:
+		push_error("The school kept rigid ranks throughout the turn")
+		quit(1)
+	elif smallest < .65 or along < 1.07:
 		push_error("School squeezed together during a turn")
 		quit(1)
 	else:

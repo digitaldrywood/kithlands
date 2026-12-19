@@ -7,12 +7,15 @@ varying float skyward;
 
 // Use the nearest point on the sightline even when the camera is low.
 // The whole fish moves as one so no fin is cut away.
-float rise(vec3 center, vec4 subject, vec3 eye) {
-	if (subject.w <= 0.) return 0.;
+vec2 rise(vec3 center, vec3 velocity, vec4 subject, vec3 eye) {
+	if (subject.w <= 0.) return vec2(0.);
 	vec3 ray = eye - subject.xyz;
 	float t = clamp(dot(center - subject.xyz, ray) / max(.01, dot(ray, ray)), 0., .94);
-	float gap = length(center - subject.xyz - ray * t) / subject.w;
-	return 1. - smoothstep(.32, 2.35, gap);
+	vec3 delta = center - subject.xyz - ray * t;
+	float span = max(.001, length(delta));
+	float u = clamp((span / subject.w - .32) / 2.03, 0., 1.);
+	float slope = -6. * u * (1. - u) * dot(delta, velocity) / (2.03 * span * subject.w);
+	return vec2(1. - u * u * (3. - 2. * u), slope);
 }
 
 varying vec3 pigment;
@@ -24,11 +27,17 @@ void vertex() {
 	float phase = TIME * .39 + seed;
 	// Vary speed for the whole group before spacing the ranks. Independent
 	// angular speeds would eventually send the fish through one another.
-	float pace = 1. + .33 * cos(phase * 3.);
 	float lane = float(INSTANCE_ID % 3) - 1.;
-	phase += .11 * sin(phase * 3.) + float(INSTANCE_ID / 3) * .85 + .10 * lane;
+	float rank = float(INSTANCE_ID / 3);
+	float turn_in = phase * 2. + 2.1 * lane;
+	float surge = phase * 3. - .42 * rank;
+	float stagger = lane == 0. ? .36 : -.15 * lane;
+	float pace = 1. + .24 * cos(surge) + .22 * cos(turn_in);
+	phase += .08 * sin(surge) + .11 * sin(turn_in) + rank * .94 + stagger;
+	phase += .042 * (INSTANCE_CUSTOM.a - .5);
 	float size = length(MODEL_MATRIX[0].xyz);
 	float beat = TIME * (6.3 + INSTANCE_CUSTOM.a * 1.64) + INSTANCE_CUSTOM.b * 9.;
+	beat += .68 * sin(surge) + .86 * sin(turn_in);
 	flank = VERTEX.xy;
 	variety = INSTANCE_CUSTOM.b;
 	// A travelling wave grows from the shoulder to the fork. Transport
@@ -56,17 +65,27 @@ void vertex() {
 	VERTEX.yz = bank * VERTEX.yz;
 	NORMAL.yz = bank * NORMAL.yz;
 	vec2 swim = vec2(wide * cos(phase), deep * sin(phase));
-	float bob = .21 * cos(phase * 2. + lane * .24) + .14 * sin(seed + phase);
-	float ascent = -.42 * sin(phase * 2. + lane * .24) + .14 * cos(seed + phase);
+	float dive = phase * 2. + lane * .71 + INSTANCE_CUSTOM.b * 1.7;
+	float swell_phase = seed + phase - rank * .45;
+	float bob = .21 * cos(dive) + .14 * sin(swell_phase);
+	float ascent = -.42 * sin(dive) + .14 * cos(swell_phase);
+	vec3 center = MODEL_MATRIX[3].xyz + vec3(swim.x, bob, swim.y);
+	float lift = 1.45 + .47 * INSTANCE_CUSTOM.g;
+	vec3 velocity = vec3(travel.x, ascent, travel.y);
+	vec2 climb = rise(center, velocity, field_lead, CAMERA_POSITION_WORLD);
+	vec2 second = rise(center, velocity, field_second, CAMERA_POSITION_WORLD);
+	vec2 third = rise(center, velocity, field_third, CAMERA_POSITION_WORLD);
+	vec2 mark = rise(center, velocity, field_mark, CAMERA_POSITION_WORLD);
+	if (second.x > climb.x) climb = second;
+	if (third.x > climb.x) climb = third;
+	if (mark.x > climb.x) climb = mark;
+	ascent += clamp(climb.y * lift / speed, -.52, .52) * speed;
 	vec2 slope_dir = normalize(vec2(speed, ascent));
 	mat2 pitch = mat2(slope_dir, vec2(-slope_dir.y, slope_dir.x));
 	VERTEX.xy = pitch * VERTEX.xy;
 	NORMAL.xy = pitch * NORMAL.xy;
-	vec3 center = MODEL_MATRIX[3].xyz + vec3(swim.x, bob, swim.y);
-	float lift = max(rise(center, field_lead, CAMERA_POSITION_WORLD), rise(center, field_second, CAMERA_POSITION_WORLD));
-	lift = max(lift, max(rise(center, field_third, CAMERA_POSITION_WORLD), rise(center, field_mark, CAMERA_POSITION_WORLD)));
 	VERTEX.xz = turn * VERTEX.xz + swim / size;
-	VERTEX.y += (bob + lift * (1.45 + .47 * INSTANCE_CUSTOM.g)) / size;
+	VERTEX.y += (bob + lift * climb.x) / size;
 	NORMAL.xz = turn * NORMAL.xz;
 	reef_position = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 	skyward = NORMAL.y;

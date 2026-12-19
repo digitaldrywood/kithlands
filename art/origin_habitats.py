@@ -678,13 +678,28 @@ def crossings():
                 face(stone, rim[t - 1], rim[t], crown[t], crown[t - 1])
         for side in sides:
             box((side * 2.5, -0.042, z), (0.188, 0.151, 0.978), steel)
-            box((side * 2.684, -0.014, z), (0.178, 0.054, 0.998), flame)
-            for q in range(4):
+            box((side * 2.689, -0.056, z), (0.194, 0.096, 1.0), "291c20")
+            box((side * 2.77, -0.05, z), (0.076, 0.16, 0.998), "603d31")
+            for tie in sides:
                 box(
-                    (side * 2.678, 0.023, z + q * 0.25 - 0.376),
-                    (0.261, 0.043, 0.055),
-                    pitch,
+                    (side * 2.676, 0.042, z + tie * 0.27),
+                    (0.247, 0.026, 0.061),
+                    "855239",
+                    -side * tie * 0.44,
                 )
+            seam = 2.657 + 0.017 * sin(j * 3.1 + side)
+            for k, (lo, hi) in enumerate([(-0.47, -0.33), (-0.17, 0.18), (0.33, 0.47)]):
+                glow = flame if k == 1 else "d34a1f"
+                edge = [
+                    V((side * x, -0.006, z + dz))
+                    for x, dz in [
+                        (seam - 0.013, lo),
+                        (seam - 0.021, hi - 0.031),
+                        (seam + 0.009, hi),
+                        (seam + 0.026, lo + 0.047),
+                    ]
+                ]
+                face(("762819", glow, glow, "762819"), *edge[::side])
     for side in sides:
         x = side * 2.834
         for y in [0.32, 0.663]:

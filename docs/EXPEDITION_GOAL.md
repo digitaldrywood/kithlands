@@ -493,7 +493,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] [Carry surface light onto the glasshouse and keep orchard roots clear of the walks](EXPEDITION_PROGRESS.md#december-18--water-light-and-orchard-roots)
 - [x] Animated water caustics
 - [x] Bioluminescent vegetation
-- [x] Schools of moving fish
+- [x] Schools of moving fish · [Vary spacing through a turn](EXPEDITION_PROGRESS.md#december-19--reef-schools-and-kiln-bridges) and pitch up as the school clears a hero.
 - [x] Keep [three fishing pools](EXPEDITION_PROGRESS.md#december-16--fishing-in-clear-water) clear of ferries and foreground trees. Check each catch by clicking the ripples in Chrome.
 - [x] Floating organic particles
 - [x] Light shafts penetrating the water
@@ -515,6 +515,7 @@ SECOND BENCHMARK — ASHFALL ORCHARD
 
 Create a dramatic volcanic fantasy environment featuring:
 
+- [x] [Recess the heat channels at bridge crossings](EXPEDITION_PROGRESS.md#december-19--reef-schools-and-kiln-bridges) and preserve the rails and their lights.
 - [x] Flowing molten lava
 - [x] Procedural volcanic rock and obsidian · [fractured columns and reef shelves](proofs/expedition-geology-oQpIUqFI/README.md)
 - [x] [Clear kelp from the reef shelves and vary the hot fissures](EXPEDITION_PROGRESS.md#december-17--kelp-clearance-and-reflected-lava). Review both benchmark arrivals, clean views and three close-ups in Chrome.
