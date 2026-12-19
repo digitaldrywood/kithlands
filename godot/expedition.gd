@@ -2006,6 +2006,13 @@ func _follow_party(dt: float) -> void:
 		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
 		panel.size *= hud.sheet.scale
 		var reserved: Array[Rect2] = [panel]
+		if hud.visible and hud.pack.is_visible_in_tree():
+			for area: Rect2 in hud.overlay_areas:
+				reserved.append(Rect2(area.position * hud.sheet.scale, area.size * hud.sheet.scale))
+			var left: float = maxf(0., hud.bar_start - 36.)
+			var top: float = hud.pack.position.y - 30.
+			var size := Vector2(hud.pack.get_rect().end.x - left + 8., hud.sheet.size.y - top)
+			reserved.append(Rect2(Vector2(left, top) * hud.sheet.scale, size * hud.sheet.scale))
 		var marker := preload("res://field_reticle.gd").marker_rect(self)
 		if marker.has_area():
 			reserved.append(marker)

@@ -36,6 +36,11 @@ func _initialize() -> void:
 	lines.clear()
 	Guide.detail(boon, info, lines)
 	assert(lines.size() == 2 and lines[1] == "Food")
+	var link := {"link_by": 3.8, "link_time": 5.0}
+	assert(is_equal_approx(Guide.link_left(link, 1.), 2.8))
+	assert(Guide.link_left(link, 3.8) == 0.)
+	assert(Guide.link_left({"link_time": 5.}, 4.5) == .5)
+	assert(Guide.link_left({}, 0.) == 0.)
 	_badges()
 	print("Powers binding, range, reason and boon checks passed")
 	quit()

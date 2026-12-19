@@ -128,17 +128,21 @@ func (f *fieldSession) duet() *partyLink {
 	return nil
 }
 
-func (f *fieldSession) canFinishLink(s *fieldSkill, window float64) bool {
-	return !s.Locked && window > s.Remaining+s.Duration && f.inBattle()
+func (f *fieldSession) promptLink(s *fieldSkill, name string, window float64) {
+	if s.Locked || window <= s.Remaining+s.Duration || !f.inBattle() {
+		return
+	}
+	s.LinkTime = window
+	s.LinkBy = window - s.Duration
+	s.LinkName = name
 }
 
 func (f *fieldSession) duetHint(s *fieldSkill, l *partyLink) {
 	start := f.ability(f.tacticSkill(l.Start))
 	finish := f.ability(f.tacticSkill(l.Finish))
 	s.Link = fmt.Sprintf("Pair · Lv %d · %s\n%s then %s within %.0fs to %s.", l.Level, l.Name, start.Name, finish.Name, l.Window, l.Detail)
-	if s.ID == l.Finish && f.Progress.HP[0] > 0 && f.Progress.HP[1] > 0 && f.level() >= l.Level && f.canFinishLink(s, f.Cooldowns[duetWindow]) {
-		s.LinkTime = f.Cooldowns[duetWindow]
-		s.LinkName = l.Name
+	if s.ID == l.Finish && f.Progress.HP[0] > 0 && f.Progress.HP[1] > 0 && f.level() >= l.Level {
+		f.promptLink(s, l.Name, f.Cooldowns[duetWindow])
 	}
 }
 
@@ -214,9 +218,8 @@ func (f *fieldSession) linkHint(s *fieldSkill) {
 		}
 		start := f.ability(f.tacticSkill(l.Start))
 		s.Link = fmt.Sprintf("Party of 3 · Lv %d · %s\nAfter %s, finish within %.0fs to %s.", l.Level, l.Name, start.Name, l.Window, l.Detail)
-		if f.signatures() && f.level() >= l.Level && f.canFinishLink(s, f.Cooldowns["link:"+l.Start]) {
-			s.LinkTime = f.Cooldowns["link:"+l.Start]
-			s.LinkName = l.Name
+		if f.signatures() && f.level() >= l.Level {
+			f.promptLink(s, l.Name, f.Cooldowns["link:"+l.Start])
 		}
 	}
 }

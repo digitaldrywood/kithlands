@@ -362,6 +362,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 		lines.append(hint)
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
 	var rect := notice_rect(hud, extent, above, bottom, inset)
+	hud.overlay_areas.append(rect)
 	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
 	for i in lines.size():

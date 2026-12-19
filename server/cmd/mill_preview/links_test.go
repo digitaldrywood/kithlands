@@ -331,6 +331,41 @@ func TestPairBreaks(t *testing.T) {
 	}
 }
 
+func TestHavenStartDeadline(t *testing.T) {
+	for _, early := range []bool{true, false} {
+		f := marchingTrio(t)
+		f.awardXP(600)
+		f.grow()
+		f.Progress.HP[tank] = 15
+		e := f.foe("wood_wolf")
+		f.warp(e.point)
+		f.Target = e.ID
+		e.Chasing, e.Timer = true, 8
+		f.Attack = [3]float64{8, 8, 8}
+		f.cast("guard")
+		heal := f.frame(false).Skills[3]
+		if heal.LinkName != "Haven" || heal.LinkBy <= 0 || heal.LinkBy >= heal.LinkTime {
+			t.Fatal("missing cast deadline", heal)
+		}
+		offset := 0.1
+		if early {
+			offset = -offset
+		}
+		f.fight(heal.LinkBy + offset)
+		if prompt := f.frame(false).Skills[3]; (prompt.LinkName == "Haven") != early {
+			t.Fatal("incorrect deadline prompt", early, prompt)
+		}
+		f.cast("mend")
+		if f.CastID != "mend" {
+			t.Fatal("could not start heal", f.Progress.Message)
+		}
+		f.fight(heal.Duration)
+		if f.Progress.HP[tank] <= 15 || strings.Contains(f.Progress.Message, "Haven") != early {
+			t.Fatal("heal result did not match prompt", early, f.Progress.HP, f.Progress.Message)
+		}
+	}
+}
+
 func TestComboPromptAvailability(t *testing.T) {
 	for _, combo := range []string{"Breach", "Fracture"} {
 		t.Run(combo, func(t *testing.T) {
@@ -348,6 +383,9 @@ func TestComboPromptAvailability(t *testing.T) {
 				s := f.frame(false).Skills[2]
 				if s.ID != "spark" || s.Link == "" || (s.LinkTime > 0) != want || (s.LinkName == combo) != want {
 					t.Fatalf("want prompt %t, got %q %.2f, %s", want, s.LinkName, s.LinkTime, s.Reason)
+				}
+				if want && s.LinkBy != s.LinkTime-s.Duration || !want && s.LinkBy != 0 {
+					t.Fatal("wrong time to start casting", s.LinkTime, s.LinkBy, s.Duration)
 				}
 				return s
 			}

@@ -45,10 +45,14 @@ static func tooltip(hud) -> void:
 	var compact: bool = hud.sheet.size.x < 1042
 	var edge := 12 if compact else 296
 	var x := clampf(r.get_center().x - 224, edge, hud.sheet.size.x - edge - 448)
-	var y := r.position.y - 184
+	var y := r.position.y - 204
+	var link_left: float = hud.GUIDE.link_left(s, hud.age)
+	if link_left > 0.:
+		y -= 26
 	if hud.sheet.size.x < 940:
 		y -= 174 + hud.options.size() * 49
-	var pane := Rect2(x, y, 448, 172)
+	var pane := Rect2(x, y, 448, 198 if link_left > 0. else 172)
+	hud.overlay_areas.append(pane)
 	var owner := int(s.owner)
 	var has_owner: bool = owner >= 0 and owner < hud.info.party.size()
 	var accent: Color = hud.ACCENTS[owner] if has_owner else hud.GOLD
@@ -106,6 +110,12 @@ static func tooltip(hud) -> void:
 		hud._bar(mana, actor.mana, actor.max_mana, Color("2766a4"))
 		hud._text(mana, "%d / %d mana" % [actor.mana, actor.max_mana], 13, hud.LIGHT)
 	hud._text(line, hint, 15, color, HORIZONTAL_ALIGNMENT_LEFT)
+	if link_left > 0.:
+		var active := s.has("link_by")
+		var label := "Start within" if active else "Passive effect ends in"
+		var text := "%s  ·  %s %ss" % [s.link_name, label, countdown(link_left)]
+		var ink := Color("83ebd5") if active else Color("bcd5ff")
+		hud._text(Rect2(x + 13, y + 165, 422, 25), text, 15, ink, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 static func _caster(hud, r: Rect2, skill: Dictionary) -> void:
@@ -172,16 +182,10 @@ static func slot(hud, i: int) -> void:
 	if r.position.x > hud.bar_start + 1:
 		var edge := Vector2(r.position.x - 3, r.end.y + 8)
 		hud.canvas.draw_line(edge, edge + Vector2(0, 12), Color("b49b6c99"), 1.25)
-	var window: float = float(s.get("link_time", 0.0)) - hud.age
+	var window: float = hud.GUIDE.link_left(s, hud.age)
 	if window > 0:
-		hud.GUIDE.link_badge(hud, r, s.link_name)
-		hud._text(
-			Rect2(r.position.x, r.end.y - 19, r.size.x, 18),
-			"%.1fs" % window,
-			15,
-			Color("83ebd5")
-		)
-	elif s.get("approach"):
+		hud.GUIDE.link_badge(hud, r, s, countdown(window) + "s")
+	if s.get("approach"):
 		hud.GUIDE.approach(hud, r, s.approach)
 	if hud.glow > 0 and i in hud.gains:
 		hud.canvas.draw_rect(r.grow(1), hud.GOLD, false, 2 + sin(hud.glow * 10))

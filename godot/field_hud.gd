@@ -197,6 +197,7 @@ var sites: Dictionary = {}
 var touch_tip_left := 0.0
 var attackers := {}
 var inspected_slot := -1
+var overlay_areas: Array[Rect2] = []
 var toast := ""
 var objective_pointer := Rect2()
 var toast_left := 0.0
@@ -776,7 +777,7 @@ func _layout() -> void:
 	steps.refresh(self, Vector2(16, dy + 104))
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
-	joystick.position = Vector2(34, h - (294 if portrait else 201))
+	joystick.position = Vector2(34, h - (322 if portrait else 201))
 	route.context_button(self, dy + 104)
 	_layout_recipe(dy + 104)
 	var tx := (w - 344) * 0.5
@@ -1070,6 +1071,7 @@ func _member(i: int) -> void:
 func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:
 	if not from.cast or from.duration <= 0:
 		return
+	overlay_areas.append(r)
 	_box(r)
 	var remaining := maxf(0, float(from.remaining) - age)
 	_bar(r.grow(-3), from.duration - remaining, from.duration, fill)
@@ -1459,6 +1461,7 @@ func _paint_bar(layer: Node2D, paint: Callable) -> void:
 
 
 func _paint_overlay() -> void:
+	overlay_areas.clear()
 	if info.is_empty():
 		return
 	canvas = overlay

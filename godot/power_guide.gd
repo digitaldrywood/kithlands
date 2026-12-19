@@ -235,13 +235,17 @@ static func _mentoring(e: Dictionary, lines: PackedStringArray, progress: bool) 
 	lines.append("[color=#a5e3b4]" + hint + "[/color]")
 
 
+static func link_left(skill: Dictionary, age: float) -> float:
+	return maxf(0., float(skill.get("link_by", skill.get("link_time", 0.))) - age)
+
+
 # An active follow-through can borrow half an empty slot on either side.
 # Bound it by the adjacent live labels and keep a gap between their borders.
 static func badge_rect(hud, r: Rect2, width: float) -> Rect2:
 	var left := maxf(4., r.position.x - r.size.x * .5)
 	var right := minf(hud.sheet.size.x - 4., r.end.x + r.size.x * .5)
 	for i in mini(hud.skills.size(), hud.hotkeys.size()):
-		if not hud.hotkeys[i].visible or hud.skills[i].get("link_time", 0.) <= hud.age:
+		if not hud.hotkeys[i].visible or link_left(hud.skills[i], hud.age) <= 0.:
 			continue
 		var other: Rect2 = hud.hotkeys[i].get_rect()
 		if other.end.x < r.position.x:
@@ -253,17 +257,28 @@ static func badge_rect(hud, r: Rect2, width: float) -> Rect2:
 	return Rect2(roundf(x), r.position.y - 26, floorf(width), 23)
 
 
-static func link_badge(hud, r: Rect2, label: String) -> void:
-	var light := Color("83ebd5")
-	hud.canvas.draw_rect(r.grow(1), light, false, 2.0)
+static func link_badge(hud, r: Rect2, skill: Dictionary, seconds: String) -> void:
+	var active := skill.has("link_by")
+	var light := Color("83ebd5") if active else Color("bcd5ff")
+	if active:
+		hud.canvas.draw_rect(r.grow(1), light, false, 2.0)
 	var pt := 13
+	var label: String = skill.link_name
 	var width: float = hud.font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
-	var callout := badge_rect(hud, r, width + 10.)
-	while pt > 11 and width + 2. > callout.size.x:
+	var callout := badge_rect(hud, r, width + 49.)
+	var clock := Rect2(callout.end.x - 37, callout.position.y, 36, callout.size.y)
+	var title := Rect2(callout.position, Vector2(callout.size.x - 38, callout.size.y))
+	while pt > 11 and width + 4. > title.size.x:
 		pt -= 1
 		width = hud.font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
-	hud._box(callout, light)
-	hud._text(callout, label, pt, light)
+	hud._box(callout, light, Color("0a1a25fa"), 4)
+	if width + 4. <= title.size.x:
+		hud._text(title, label, pt, light)
+		var start := clock.position + Vector2(0, 5)
+		hud.canvas.draw_line(start, start + Vector2(0, 13), light.darkened(.45), 1.)
+	else:
+		clock = callout
+	hud._text(clock, seconds, 13, Color.WHITE)
 
 
 static func approach(hud, r: Rect2, label: String) -> void:

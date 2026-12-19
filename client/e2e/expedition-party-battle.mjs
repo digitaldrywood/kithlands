@@ -705,7 +705,7 @@ try {
         }
       }
     }
-    if (portrait) await page.touchscreen.tap(72, tall ? 985 : 990);
+    if (portrait) await page.touchscreen.tap(72, tall ? 956 : 990);
     else await page.keyboard.press("F8");
     await page.waitForTimeout(420);
     await shot("review");

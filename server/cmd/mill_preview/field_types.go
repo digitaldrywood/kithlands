@@ -103,6 +103,7 @@ type fieldSkill struct {
 	Link               string  `json:"link,omitempty"`
 	LinkName           string  `json:"link_name,omitempty"`
 	LinkTime           float64 `json:"link_time,omitempty"`
+	LinkBy             float64 `json:"link_by,omitempty"`
 	Basic              bool    `json:"basic"`
 	Learned            bool    `json:"learned"`
 	AOE                bool    `json:"aoe"`
