@@ -1076,10 +1076,16 @@ static func change_summary(item: Dictionary, rich := true) -> String:
 			if rich:
 				line = "[color=%s]%s[/color]" % ["#8de0b2" if gain else "#ffac99", line]
 			lines.append(line)
+	if d.get("protection"):
+		lines.append(d.protection)
 	return "\n".join(lines) if lines else "No change to rated stats"
 
 
 func bag_summary(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	if not e.equipped and e.get("change"):
+		var equipped_piece: Dictionary = bag._equipment(e.role, e.slot)
+		lines.append(change_summary(e))
+		lines.append("Compared with " + equipped_piece.get("name", "empty slot"))
 	var facts := PackedStringArray(["Level %d" % e.level])
 	if e.get("armor_type"):
 		facts.append(e.armor_type)
@@ -1089,13 +1095,8 @@ func bag_summary(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#f7cf86]" + e.combat_effect + "[/color]")
 	if e.get("attributes"):
 		lines.append("[color=#8ce1ca]" + e.attributes + "[/color]")
-	if not e.equipped:
-		if e.get("requirement"):
-			lines.append("[color=#ffc1a3]" + e.requirement + "[/color]")
-		if e.get("change"):
-			var equipped_piece: Dictionary = bag._equipment(e.role, e.slot)
-			lines.append("Compared with " + equipped_piece.get("name", "empty slot"))
-			lines.append(change_summary(e))
+	if not e.equipped and e.get("requirement"):
+		lines.append("[color=#ffc1a3]" + e.requirement + "[/color]")
 	if e.get("set_name"):
 		lines.append("[color=#8ce1ca]" + e.set_name + "[/color]   " + e.get("set_summary", ""))
 	if e.get("modifiers"):

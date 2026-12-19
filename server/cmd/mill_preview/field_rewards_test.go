@@ -273,6 +273,22 @@ func TestFieldLootDistribution(t *testing.T) {
 	t.Logf("%d of 1000 unusable by starting party", incompatible)
 }
 
+func TestArmorPreview(t *testing.T) {
+	for _, tc := range []struct {
+		armor, delta int
+		want         string
+	}{
+		{5, 1, "Normal hit · 1 → 2 absorbed"},
+		{6, -1, "Normal hit · 2 → 1 absorbed"},
+		{6, 1, "Absorb 2 · 2 armor to next point"},
+		{7, 1, "Absorb 2 · 1 armor to next point"},
+	} {
+		if got := protectionPreview(tc.armor, tc.delta); got != tc.want {
+			t.Fatalf("%+v got %q", tc, got)
+		}
+	}
+}
+
 func TestGearChangeMatchesActualStats(t *testing.T) {
 	f := fresh(t)
 	f.unlock("brin")
@@ -294,7 +310,16 @@ func TestGearChangeMatchesActualStats(t *testing.T) {
 			t.Fatal("wrong set comparison", d)
 		}
 		p, a, m := f.bonus(0)
+		foe := f.foe("mill_bat")
+		before := 100 - f.incomingDamage(foe, 0, 100, false, false)
 		f.commerce("equip:" + item.ID)
+		after := 100 - f.incomingDamage(foe, 0, 100, false, false)
+		if d.Armor != 0 && d.Protection != protectionPreview(v.Party[0].Armor, d.Armor) {
+			t.Fatalf("missing armor preview for %s: %+v", base, d)
+		}
+		if before != after && d.Protection != fmt.Sprintf("Normal hit · %d → %d absorbed", before, after) {
+			t.Fatalf("%s promised %q but blocked %d then %d", base, d.Protection, before, after)
+		}
 		x, y, z := f.bonus(0)
 		if d.Power != x-p || d.Armor != y-a || d.Mana != z-m {
 			t.Fatalf("%s change=%+v actual=%d/%d/%d", base, d, x-p, y-a, z-m)

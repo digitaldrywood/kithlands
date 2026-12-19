@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Reading armor upgrades
+
+Hover over loot or open its information button. In Bags, select an upgrade to see the same comparison before equipping it. Three armor absorbs one point from a normal hit. If an upgrade falls short, the comparison shows how much more armor would help. Heavy attacks, guarding and the minimum damage of one can change the final hit.
+
 ## Tracking the Cinderling
 
 At the Ember Jar in Ashfall Orchard, look for the pale circle a child scratched around the jar. Follow the four-toed [prints between the wheel tracks](proofs/expedition-prints-9MDMBeXx/rook-prints1.webp) across the bridge. When the Cinderling flashes, step clear of the ash puff.

@@ -1905,10 +1905,10 @@ func _detail(e: Dictionary) -> void:
 		"garden":
 			garden.describe(self, e, lines)
 		_:
-			if e.description:
-				lines.append(e.description)
 			if e.get("slot"):
 				equipment.bag_summary(self, e, lines)
+			if e.description:
+				lines.append(e.description)
 			if e.get("serve"):
 				var caption := "In combat" if state.combat else "Serve to party"
 				_action(e.serve, caption, not state.combat)

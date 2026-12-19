@@ -48,6 +48,9 @@ func TestReserveFitting(t *testing.T) {
 	if len(view.Items) != 5 || view.Items[2].Form != f.hero("brin").StarterProp || view.Items[0].Change == nil {
 		t.Fatal("wrong role, owner or comparison", view.Items)
 	}
+	if c := view.Items[1].Change; c == nil || c.Armor == 0 || c.Protection != protectionPreview(f.previewSwap(f.hero("brin")).Armor, c.Armor) {
+		t.Fatalf("missing reserve armor forecast: %+v", c)
+	}
 	view = request("outfit:brin:wear:" + piece(0))
 	if !view.Items[0].Equipped || f.Equipment[0].Equipped || f.Equipment[0].OwnerID != "brin" {
 		t.Fatal("reserve equip")

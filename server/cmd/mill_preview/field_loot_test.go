@@ -42,7 +42,11 @@ func TestLootFixture(t *testing.T) {
 		f.warp(f.foe("mill_bat").point.add(point{-1.5, 0}))
 	} else {
 		f.warp(f.rules.Spawn)
-		f.drop(lootPile{point: f.anchor().add(point{1, 0}), Name: "Moss wolf", Gold: 11, Items: []fieldItem{f.rollItem("", 2)}})
+		base := ""
+		if os.Getenv("KITHLANDS_LOOT_ARMOR") == "1" {
+			base = f.classPiece(f.hero(f.Lineup[tank]), "body").ID
+		}
+		f.drop(lootPile{point: f.anchor().add(point{1, 0}), Name: "Moss wolf", Gold: 11, Items: []fieldItem{f.rollItem(base, 2)}})
 		f.drop(lootPile{point: f.anchor().add(point{-2, 0}), Name: "Cave bat", Gold: 7})
 		if v := f.frame(true); len(v.Loot) != 2 || !v.Loot[0].Near || !v.Loot[1].Near {
 			t.Fatal(v.Loot)
@@ -868,7 +872,7 @@ func TestLootPreviewFollowsParty(t *testing.T) {
 	f.unlock("brin")
 	f.swap("brin")
 	g := preview()
-	if g.Requirement != "" || g.Change == nil || g.LootWearer != f.hero("brin").Name {
+	if g.Requirement != "" || g.Change == nil || g.Change.Protection == "" || g.LootWearer != f.hero("brin").Name {
 		t.Fatal("wrong replacement tank", g)
 	}
 	other := healer

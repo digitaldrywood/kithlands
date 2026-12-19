@@ -99,6 +99,7 @@ func TestGearRatingForecast(t *testing.T) {
 	for _, action := range []string{"upgrade", "upgrade", "upgrade", "socket", "enchant"} {
 		g := reviewedGear(t, f, id)
 		before := f.gearBonus(g.OwnerID)
+		armor := f.frame(false).Party[0].Armor
 		hint := map[string]string{"upgrade": g.UpgradeHint, "socket": g.SocketHint, "enchant": g.EnchantHint}[action]
 		cmd := action + ":" + id
 		if action != "upgrade" {
@@ -110,6 +111,9 @@ func TestGearRatingForecast(t *testing.T) {
 			t.Fatal(f.Progress.Message)
 		}
 		after := f.gearBonus(g.OwnerID)
+		if delta := after.Armor - before.Armor; delta > 0 && !strings.Contains(hint, protectionPreview(armor, delta)) {
+			t.Fatalf("missing armor treatment forecast: %s", hint)
+		}
 		expected := "Net gain if worn · " + gearStats{after.Power - before.Power, after.Armor - before.Armor, after.Mana - before.Mana}.label()
 		if before == after {
 			expected = "No immediate gain"

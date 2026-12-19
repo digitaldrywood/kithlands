@@ -1087,13 +1087,19 @@ func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast s
 	return f.applyHit(e, victim, power, heavy, cast, -1)
 }
 
+const armorPerAbsorb = 3
+
+func normalAbsorb(armor int) int {
+	return armor / armorPerAbsorb
+}
+
 func (f *fieldSession) incomingDamage(e *foeState, victim, power int, heavy, guarded bool) int {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
 		power = int(float64(power) * f.rules.Origin.Damage)
 	}
-	absorb := (m.ArmorAbsorb + armor) / 3
+	absorb := normalAbsorb(m.ArmorAbsorb + armor)
 	cover := f.crewCover(e, victim)
 	amount := max(1, power-absorb-cover)
 	if heavy {

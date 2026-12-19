@@ -5,6 +5,7 @@ import "fmt"
 // One per active role. Keep the raw totals for replacing a piece before
 // applying diminishing returns and set thresholds.
 type gearLoadout struct {
+	wearerArmor *int
 	haste, ward int
 	raw         gearStats
 	counts      map[string]int
@@ -30,13 +31,14 @@ func (f *fieldSession) ratedGear(raw gearStats) gearStats {
 }
 
 type gearChange struct {
-	Haste int    `json:"haste,omitempty"`
-	Ward  int    `json:"ward,omitempty"`
-	Power int    `json:"power"`
-	Armor int    `json:"armor"`
-	Mana  int    `json:"mana"`
-	Gain  string `json:"gain,omitempty"`
-	Loss  string `json:"loss,omitempty"`
+	Protection string `json:"protection,omitempty"`
+	Haste      int    `json:"haste,omitempty"`
+	Ward       int    `json:"ward,omitempty"`
+	Power      int    `json:"power"`
+	Armor      int    `json:"armor"`
+	Mana       int    `json:"mana"`
+	Gain       string `json:"gain,omitempty"`
+	Loss       string `json:"loss,omitempty"`
 }
 
 // Compare an unowned piece against its active role, before ratedView adds
@@ -84,5 +86,16 @@ func (f *fieldSession) comparison(g fieldItem, kit *gearLoadout) *gearChange {
 			}
 		}
 	}
+	if kit != nil && kit.wearerArmor != nil && d.Armor != 0 {
+		d.Protection = protectionPreview(*kit.wearerArmor, d.Armor)
+	}
 	return d
+}
+
+func protectionPreview(armor, change int) string {
+	before, after := normalAbsorb(armor), normalAbsorb(armor+change)
+	if before != after {
+		return fmt.Sprintf("Normal hit · %d → %d absorbed", before, after)
+	}
+	return fmt.Sprintf("Absorb %d · %d armor to next point", after, (after+1)*armorPerAbsorb-armor-change)
 }

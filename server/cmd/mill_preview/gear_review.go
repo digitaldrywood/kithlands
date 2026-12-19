@@ -95,6 +95,13 @@ func (f *fieldSession) forecastGear(g *fieldItem, kit *gearLoadout, station stri
 			return
 		}
 		*hint += "\nNet gain if worn · " + gain.label()
+		if gain.Armor > 0 && kit.wearerArmor != nil {
+			armor := *kit.wearerArmor
+			if g.Change != nil {
+				armor += g.Change.Armor
+			}
+			*hint += "\n" + protectionPreview(armor, gain.Armor)
+		}
 	}
 	if g.Upgrade < len(rules.Upgrades) {
 		add(&g.UpgradeHint, rules.Upgrades[g.Upgrade])

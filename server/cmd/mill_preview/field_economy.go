@@ -434,6 +434,10 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.GearSlots = f.economy.GearSlots
 	v.Benefits = f.boonCards()
 	kits := map[string]*gearLoadout{}
+	for i := range v.Party {
+		m := &v.Party[i]
+		kits[m.Role] = &gearLoadout{wearerArmor: &m.Armor}
+	}
 	station, vendor := f.facilities()
 	v.Station, v.StationName = station.Kind, station.Name
 	v.Vendor = vendor != ""
@@ -454,8 +458,11 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if g.Equipped {
 			kit := kits[g.Role]
 			if kit == nil {
-				kit = &gearLoadout{worn: map[string]fieldItem{}}
+				kit = &gearLoadout{}
 				kits[g.Role] = kit
+			}
+			if kit.worn == nil {
+				kit.worn = map[string]fieldItem{}
 			}
 			kit.add(g)
 			kit.worn[g.Slot] = g

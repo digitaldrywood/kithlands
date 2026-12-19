@@ -25,6 +25,9 @@ func (f *fieldSession) fittingFrame(v *fieldFrame, id string) {
 		}
 		style := f.styleFor(id)
 		loadout := gearLoadout{worn: map[string]fieldItem{}}
+		if h.Swap != nil {
+			loadout.wearerArmor = &h.Swap.Armor
+		}
 		for _, g := range f.Equipment {
 			if g.OwnerID == id {
 				loadout.add(g)

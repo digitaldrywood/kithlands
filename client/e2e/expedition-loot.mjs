@@ -34,6 +34,7 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_LOOT_FIXTURE: save,
+    KITHLANDS_LOOT_ARMOR: process.argv.includes("--armor") ? "1" : "0",
     KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
   },
   stdio: "inherit",
@@ -433,6 +434,10 @@ try {
     assert.equal(first.items.length, 1);
     const other = start.loot.find((p) => p.id !== first.id);
     const gear = first.items[0];
+    if (process.argv.includes("--armor")) {
+      assert(gear.change.armor > 0);
+      assert.match(gear.change.protection, /absorbed|armor to next point/);
+    }
     if (process.argv.includes("--long-name"))
       assert.match(gear.name, /Tidekeepers$/);
     const copies = (f) =>

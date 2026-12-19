@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Armor between breakpoints
+
+Alden’s Bracken mail adds six armor and raises normal absorption from one to three. Checked the [loot tooltip](proofs/expedition-protection-dKcUqNIb/desktop-hint.webp), [portrait inspection](proofs/expedition-protection-dKcUqNIb/portrait-inspect.webp) and [Bags after restarting](proofs/expedition-protection-dKcUqNIb/desktop-bag.webp) with node client/e2e/expedition-loot.mjs 21775 --inspect --armor. An earlier layout buried the change below the scroll cutoff. Comparisons now come first.
+
+TestArmorPreview, TestGearChangeMatchesActualStats, TestGearRatingForecast, TestReserveFitting and TestLootPreviewFollowsParty cover thresholds, incoming hits, changing sets, treatment previews, reserve equipment and switching leaders. The forecast uses current buffs. A reserve needs a valid party projection for the extra line. Workshop and reserve forecasts were checked in Go. The browser checks used emulated touch and mouse. Nine equipment client tests, the client build and make balance-sim passed.
+
 ## December 19 · The Cinderling’s trail
 
 The Ember Jar directs players to follow tracks. The [circle by the jar](proofs/expedition-prints-9MDMBeXx/rook-prints0.webp), [crossing](proofs/expedition-prints-9MDMBeXx/rook-prints1.webp) and [burned wood by the den](proofs/expedition-prints-9MDMBeXx/rook-prints2.webp) now show the route. One mesh follows the two story sites. The marks stay after the encounter. The first capture exposed prints below the nursery paving. The second raised them above the copper trim and reduced glare on the wheel tracks. A few prints fade where the ash thins.
