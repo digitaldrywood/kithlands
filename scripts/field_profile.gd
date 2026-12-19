@@ -10,6 +10,7 @@ var _fighting := 0
 var _sampling := false
 var _failed := false
 var _coast_motion := false
+var _bridge_angles := false
 
 
 func _ready() -> void:
@@ -108,7 +109,8 @@ func _tour() -> void:
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
-	var bound := OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
+	_bridge_angles = OS.get_environment("FIELD_BRIDGE_ANGLES") == "1"
+	var bound := _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
 	var conversation := OS.get_environment("FIELD_CONVERSATION") == "1"
@@ -132,7 +134,8 @@ func _tour() -> void:
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
 		air = "air=1" in flags
-		bound = "bridge_jump=1" in flags
+		_bridge_angles = "bridge_angles=1" in flags
+		bound = _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		square = "square=1" in flags
 		conversation = "conversation=1" in flags
@@ -330,14 +333,30 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 					push_error("Bridge jump refused")
 					return
 				actor._process(1. / 60.)
-				var aim := Vector3(actor.position.x, center.y + (1.15 if direction > 0. else 2.4), center.z)
-				game.camera.position = aim + Vector3(0., 1., 7.3)
-				game.camera.look_at(aim)
+				if _bridge_angles:
+					game._follow_party(1. / 60.)
 				if frame < 0:
 					continue
+				var play: Transform3D = game.camera.transform
+				var aim: Vector3 = actor.position + Vector3.UP * 1.65
+				game.camera.position = aim + Vector3(0., 1., 7.3)
+				game.camera.look_at(aim)
 				await RenderingServer.frame_post_draw
 				if frame % 9 == 0:
-					_capture_motion("kest-%s%02d" % [label, frame / 9], {"frame": frame})
+					var key := "kest-%s%02d" % [label, frame / 9]
+					var sample := {"frame": frame, "rider": actor.rig.global_position, "saddle": actor.mount._saddle.global_position}
+					_capture_motion(key, sample)
+					if _bridge_angles:
+						await get_tree().create_timer(.25).timeout
+						game.camera.position = aim - travel * 7.6 + Vector3.UP * 1.5
+						game.camera.look_at(aim)
+						await RenderingServer.frame_post_draw
+						_capture_motion(key + "-rear", sample)
+						await get_tree().create_timer(.25).timeout
+						game.camera.transform = play
+						await RenderingServer.frame_post_draw
+						_capture_motion(key + "-play", sample)
+						await get_tree().create_timer(.25).timeout
 			if OS.has_feature("web"):
 				await get_tree().create_timer(.6).timeout
 		return

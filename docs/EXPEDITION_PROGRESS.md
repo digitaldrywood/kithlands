@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Banking across a bridge
+
+Compare the earlier motion above the new motion on the [climb](proofs/expedition-bank-zyqu9196/climb.webp) and [descent](proofs/expedition-bank-zyqu9196/descend.webp). The bay gradually pitches down before reaching the downhill seam. The [uphill](proofs/expedition-bank-zyqu9196/climb-views.webp) and [downhill](proofs/expedition-bank-zyqu9196/descend-views.webp) strips show the side, rear and gameplay cameras. Headless Chrome captured 78 frames per build using FIELD_PROFILE=1 FIELD_PORT=21724 bash scripts/expedition.command web and FIELD_BRIDGE_ANGLES=1 node client/e2e/expedition-benchmark.mjs 21724. The comparison at 21725 used the same harness with actor and mount scripts from 2d2c6fe2.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --bridge-only and repeated with --contacts-only. [Results for nine mounts](proofs/expedition-bank-zyqu9196/motion.csv) include 288 crossings over two seams with steady travel or braking, both directions and four frame schedules. Peak saddle rotation fell from 2.202 to 1.459 rad/s. Maximum braking acceleration error fell from 14.079 to 9.848 m/s². New rider contacts stayed within 0.05 mm of the rig targets. The earlier run did not record those contacts. The browser comparison covers one rider and mount. Native motion review remains open.
+
 ## December 18 · Relics change the next patrol
 
 Brin can [compare the two hunts](proofs/expedition-relic-46UctT/brin-1.webp), [choose the guards](proofs/expedition-relic-46UctT/brin-2.webp) and [return to camp](proofs/expedition-relic-46UctT/brin-3.webp). The next visit pits the party against two pit hounds. The hammer leads to scavengers instead. The last claimed relic determines one paired encounter, including on veteran repeats. Selling or replacing the gear does not change the decision. Earlier saves keep the original patrol until the next claim. The Chrome run used an isolated ready-to-claim save and caught a blank speaker portrait.

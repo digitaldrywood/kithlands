@@ -537,8 +537,9 @@ func _flight_offset(leap: Jump, dt: float) -> Vector3:
 	else:
 		var interval := remaining + dt
 		var target_speed := (landing - _flight_floor) / interval
-		_floor_speed = lerpf(_floor_speed, target_speed, minf(1., 2.12 * dt / interval))
-		_flight_floor += _floor_speed * dt
+		var acceleration := 2. * (target_speed - _floor_speed) / interval
+		_flight_floor += dt * (_floor_speed + .5 * acceleration * dt)
+		_floor_speed += acceleration * dt
 	var up := global_basis.transposed() * Vector3.UP
 	var blend := smoothstep(0., .18, leap.flight) * (1. - smoothstep(.82, 1., leap.flight))
 	return up * (_flight_floor - _floor_at(at)) + (up - Vector3.UP) * (leap.lift + _back.y) * blend

@@ -32,6 +32,7 @@ const HEIGHTS = {
 }
 var rig: Node3D
 var mount
+var _flight_up := Vector3.UP
 var _mount_model := ""
 var _seat_height := 0.
 var body: Node3D
@@ -785,7 +786,7 @@ func _process(dt: float) -> void:
 	bones.delivering = cargo != null and not (working or mount or down or _loss > 0. or attack > 0. or _charge or bones.support.weight > 0.)
 	if mount:
 		mount.position.y = deck - PATCH_HEIGHT
-		var up := shadow.basis.z.cross(shadow.basis.x).normalized()
+		var up := _mount_up(travel, dt)
 		mount.basis = Basis(Quaternion(Vector3.UP, up))
 		mount.glance = -.28 * offset
 		mount.advance(dt, basis.inverse() * travel, bones.leap)
@@ -1009,13 +1010,34 @@ func shoe(at: Vector3) -> float:
 func _slope() -> void:
 	if position.x >= -150. and shadow.basis == Basis.IDENTITY:
 		return
+	var t := _surface_axes(position)
+	shadow.basis = t
+	ring.basis = t
+
+
+func _surface_axes(at: Vector3) -> Basis:
 	var t := Basis.IDENTITY
-	var bank: RefCounted = ground.grade(position)
+	var bank: RefCounted = ground.grade(at)
 	if bank:
-		var p := Vector2(position.x, position.z)
+		var p := Vector2(at.x, at.z)
 		var axis := Vector2(basis.x.x, basis.x.z) * .53
 		t.x.y = (bank.height(p + axis) - bank.height(p - axis)) / 1.06
 		axis = Vector2(basis.z.x, basis.z.z) * .53
 		t.z.y = (bank.height(p + axis) - bank.height(p - axis)) / 1.06
-	shadow.basis = t
-	ring.basis = t
+	return t
+
+
+func _mount_up(travel: Vector3, dt: float) -> Vector3:
+	var leap = bones.leap
+	if not ground or not leap or leap.flight <= 0. or leap.flight >= 1. or dt <= 0.:
+		var up := shadow.basis.z.cross(shadow.basis.x).normalized()
+		_flight_up = basis * up
+		return up
+	var remaining: float = (1. - leap.flight) * leap.airtime
+	var deck := _surface_axes(position + travel * (remaining / dt))
+	var landing := basis * deck.z.cross(deck.x).normalized()
+	var before := smoothstep(0., 1., leap.flight - dt / leap.airtime)
+	var after := smoothstep(0., 1., leap.flight)
+	var weight := (after - before) / maxf(.000001, 1. - before)
+	_flight_up = _flight_up.slerp(landing, weight).normalized()
+	return basis.transposed() * _flight_up

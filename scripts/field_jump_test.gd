@@ -180,6 +180,7 @@ func _run() -> void:
 		if not contacts_only and economy.mounts.has(card.id):
 			for rate in [30, 60, 120]:
 				_bridge_jump(profile, economy.mounts[card.id].model, rate)
+			_bridge_jump(profile, economy.mounts[card.id].model, 60, true)
 		if bridge_only:
 			continue
 		if contacts_only:
@@ -457,6 +458,45 @@ func _surface_error(mesh: Mesh, point: Vector3, upper: bool) -> float:
 	return absf(error)
 
 
+func _saddle_offset(actor: ACTOR) -> Vector3:
+	var bones: Skeleton3D = actor.bones
+	var legs: Array = actor.bones._legs
+	var joint: int = bones.find_bone("Tail") if legs.is_empty() else bones.find_bone("Traveler")
+	var pivot: Vector3 = Vector3.ZERO if legs.is_empty() else Vector3.UP * actor.bones._hip
+	var seat := Vector3.UP * (.19 if legs.is_empty() else .115)
+	var contact := bones.to_global(bones.get_bone_global_pose(joint) * pivot)
+	return actor.mount._saddle.to_local(contact) - seat
+
+
+func _saddle_error(actor: ACTOR, actual: Vector3) -> float:
+	var expected := Vector3.ZERO
+	if actor.jumping and not actor.bones._legs.is_empty():
+		expected = actor.bones.stirrup_rise * actor.bones.leap.rider_rise * actor.rig.scale
+	return actual.distance_to(expected)
+
+
+func _rider_grip(actor: ACTOR, model: String) -> Vector2:
+	var bones: Skeleton3D = actor.bones
+	var bridle: MeshInstance3D = actor.mount._bridle
+	var grip: Vector3 = actor.mount._rein_grip
+	var tread: Vector3 = actor.mount.TREADS.get(model, Vector3.ZERO)
+	var saddle: MeshInstance3D = actor.mount._saddle
+	var legs: Array = actor.bones._legs
+	var wrists := [bones.find_bone("WristL"), bones.find_bone("WristR")]
+	var gap := 0.
+	var slip := 0.
+	for i in 2:
+		var flip := Vector3(-1. if i == 0 else 1., 1., 1.)
+		var wrist := bones.get_bone_global_pose(wrists[i])
+		var palm := bones.to_global(wrist * (Vector3(.024, -.323, .132) * flip))
+		gap = maxf(gap, palm.distance_to(bridle.to_global(grip * flip)))
+		if not legs.is_empty():
+			var foot := bones.get_bone_global_pose(legs[i].foot)
+			var sole := bones.to_global(foot * Vector3(0., -.09 if model == "drake" else -.108, .10 * legs[i].size))
+			slip = maxf(slip, sole.distance_to(saddle.to_global(tread * flip)))
+	return Vector2(gap, slip)
+
+
 func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: int, appearance := "000000") -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -471,7 +511,6 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var saddle: MeshInstance3D = actor.mount._saddle
 	var legs: Array = actor.bones._legs
 	check(legs.is_empty() == (tread == Vector3.ZERO), model + " mismatched stirrups")
-	var wrists := [bones.find_bone("WristL"), bones.find_bone("WristR")]
 	for sign_x in [-1., 1.]:
 		var point := grip * Vector3(sign_x, 1., 1.)
 		var nearest := INF
@@ -495,9 +534,6 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var rise_speed := 0.
 	var fin_lift := 0.
 	var fin_swing := Vector2.ZERO
-	var joint: int = bones.find_bone("Tail") if legs.is_empty() else bones.find_bone("Traveler")
-	var pivot: Vector3 = Vector3.ZERO if legs.is_empty() else Vector3.UP * actor.bones._hip
-	var seat := Vector3.UP * (.19 if legs.is_empty() else .115)
 	var field := preload("res://field_footing.gd").new()
 	field.grades.append(preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.)))
 	var head := bones.find_bone("Cowl")
@@ -552,16 +588,13 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			var torso_up := (bones.global_basis * bones.get_bone_global_pose(torso).basis).y.normalized()
 			gaze_span = _span(gaze_span, rad_to_deg(asin(head_up.z)))
 			torso_span = _span(torso_span, rad_to_deg(asin(torso_up.z)))
-		var contact := bones.to_global(bones.get_bone_global_pose(joint) * pivot)
-		var actual := saddle.to_local(contact) - seat
-		var expected := Vector3.ZERO
+		var actual := _saddle_offset(actor)
 		if actor.jumping and not legs.is_empty():
-			expected = actor.bones.stirrup_rise * actor.bones.leap.rider_rise * actor.rig.scale
 			if tick < rate * 2:
 				reduced_rise = maxf(reduced_rise, actual.y)
 			else:
 				rise = maxf(rise, actual.y)
-		shift = maxf(shift, actual.distance_to(expected))
+		shift = maxf(shift, _saddle_error(actor, actual))
 		rise_speed = maxf(rise_speed, actual.distance_to(last_offset) * rate)
 		last_offset = actual
 		if legs.is_empty():
@@ -571,15 +604,9 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			if tick >= 5 * rate:
 				fin_swing.x = minf(fin_swing.x, fin.y + .11)
 				fin_swing.y = maxf(fin_swing.y, fin.y + .11)
-		for i in 2:
-			var flip := Vector3(-1. if i == 0 else 1., 1., 1.)
-			var wrist := bones.get_bone_global_pose(wrists[i])
-			var palm := bones.to_global(wrist * (Vector3(.024, -.323, .132) * flip))
-			gap = maxf(gap, palm.distance_to(bridle.to_global(grip * flip)))
-			if not legs.is_empty():
-				var foot := bones.get_bone_global_pose(legs[i].foot)
-				var sole := bones.to_global(foot * Vector3(0., -.09 if model == "drake" else -.108, .10 * legs[i].size))
-				slip = maxf(slip, sole.distance_to(saddle.to_global(tread * flip)))
+		var fit := _rider_grip(actor, model)
+		gap = maxf(gap, fit.x)
+		slip = maxf(slip, fit.y)
 	print("Jump pitch ", model, " ", appearance, " ", rate, " head ", gaze_span, " torso ", torso_span)
 	check(torso_span.y - torso_span.x > 18., model + " missing forward fold")
 	check(gaze_span.y - gaze_span.x < 7. and gaze_span.y < 12., model + " lost sight of trail")
@@ -1338,7 +1365,7 @@ func _soles(runner: ACTOR) -> Dictionary:
 	return soles
 
 
-func _bridge_jump(profile: Dictionary, model: String, rate: int) -> void:
+func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := false) -> void:
 	var field := preload("res://field_footing.gd").new()
 	field.grades.append(preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.)))
 	var deck := BoxMesh.new()
@@ -1348,6 +1375,11 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int) -> void:
 	var dt := 1. / rate
 	var worst := 0.
 	var braking := 0.
+	var bank_rate := Vector2.ZERO
+	var saddle_rate := Vector2.ZERO
+	var fit := Vector3.ZERO
+	var slide := 0.
+	var gap := 0.
 	for edge in [-202., -193.]:
 		for direction in [-1., 1.]:
 			for stop in [false, true]:
@@ -1359,8 +1391,14 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int) -> void:
 				actor.rotation.y = direction * PI * .5
 				actor.set_mount(model)
 				var heights: Array[float] = []
+				var prior_up := Vector3.ZERO
+				var prior_seat := Vector3.ZERO
+				var planted := {}
+				var touched := {}
 				var crossed := false
 				for tick in range(-rate, 2 * rate):
+					if variable:
+						dt = (.64 if tick % 2 == 0 else 1.36) / rate
 					if tick % (rate / 10) == 0:
 						actor._stride.sample()
 						if not stop or tick < rate * .6:
@@ -1369,21 +1407,54 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int) -> void:
 						check(actor.jump(profile, false), model + " refused bridge jump")
 					actor._process(dt)
 					var arc = actor.bones.leap
-					if not arc or arc.flight < .18 or arc.flight > .82:
+					if tick >= 0:
+						var grip := _rider_grip(actor, model)
+						fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
+					if tick > 0 and (not arc or arc.flight >= 1.):
+						for leg in actor.mount._legs:
+							if leg.contact.y > .00001:
+								planted.erase(leg)
+								continue
+							var sole: Vector3 = leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
+							gap = maxf(gap, absf(sole.y - field.height(sole) - field.sample(sole)))
+							if planted.has(leg):
+								slide = maxf(slide, sole.distance_to(planted[leg]) / dt)
+								touched[leg] = true
+							planted[leg] = sole
+					if not arc or arc.flight <= 0. or arc.flight > 1.:
+						continue
+					var up: Vector3 = actor.mount.global_basis.y
+					var seat: Vector3 = actor.mount._saddle.global_basis.y.normalized()
+					if prior_up != Vector3.ZERO:
+						var state := int(stop)
+						bank_rate[state] = maxf(bank_rate[state], prior_up.angle_to(up) / dt)
+						saddle_rate[state] = maxf(saddle_rate[state], prior_seat.angle_to(seat) / dt)
+					prior_up = up
+					prior_seat = seat
+					if arc.flight < .18 or arc.flight > .82:
 						continue
 					heights.append(actor.mount._barrel.global_position.y)
 					crossed = crossed or absf(actor.position.x - edge) < .25
 					if heights.size() >= 3:
-						var error := absf((heights[-1] - 2. * heights[-2] + heights[-3]) / (dt * dt) + 9.81)
+						var prior_dt := 2. / rate - dt
+						var velocity := (heights[-1] - heights[-2]) / dt
+						var last := (heights[-2] - heights[-3]) / prior_dt
+						var error := absf((velocity - last) * rate + 9.81)
 						if stop:
 							braking = maxf(braking, error)
 						else:
 							worst = maxf(worst, error)
-				check(heights.size() >= 10 and (stop or crossed) and not actor.jumping, model + " incomplete bridge flight")
+				check(touched.size() == 4 and heights.size() >= 10 and (stop or crossed) and not actor.jumping, model + " incomplete bridge flight")
 				actor.free()
 	var label := "%s %d Hz bridge acceleration error moving %.3f braking %.3f" % [model, rate, worst, braking]
+	label += " bank %.3f %.3f saddle %.3f %.3f rad/s" % [bank_rate.x, bank_rate.y, saddle_rate.x, saddle_rate.y]
+	label += " slide %.4f m/s gap %.2f mm variable=%s" % [slide, gap * 1000., variable]
+	label += " reins %.2f stirrup %.2f seat %.2f mm" % [fit.x * 1000., fit.y * 1000., fit.z * 1000.]
 	print(label)
+	check(fit.x < .002 and fit.y < .002 and fit.z < .002, label)
 	check(worst < 1. and braking < 12., label)
+	check(maxf(bank_rate.x, bank_rate.y) < .5 and maxf(saddle_rate.x, saddle_rate.y) < 1.55, label)
+	check(slide < .08 and gap < .001, label)
 
 
 func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: bool, jitter := 0.) -> void:
