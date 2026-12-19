@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 19 · Shared supplies and loot pages
+
+In a disposable Chrome save at 1280 × 720, [Tess warned that Fenn’s order would leave two sage](proofs/expedition-shared-9JBNMelB/offer.webp) while Alden needed three back at camp. [Paying once](proofs/expedition-shared-9JBNMelB/paid.webp) spent two gold, advanced the order once and updated the warning. A stale choice after a stock change fails without charging. Surplus ingredients still allow an ordinary commission.
+
+[Collecting nine gold and five items](proofs/expedition-shared-9JBNMelB/first.webp) then [gathering mint](proofs/expedition-shared-9JBNMelB/added.webp) kept the first page visible. [The second page](proofs/expedition-shared-9JBNMelB/second.webp) showed iron ore, brown trout and the new mint. Each page gets 4.5 seconds. Last Loot retains the original haul separately. Headless field_finds, field_notice and field_loot_select passed along with focused commission, ingredient, craft order and brew tests, preview vet, make validate-data and make balance-sim.
+
+## December 19 · Manual loot and the Belfry
+
+At cef697e0, TestPilgrimage with seed 1912, grand-alt-relaxed and manual loot reached Black Flood and tier three contracts through all nine starters and 27 alternate companion steps. In 745 simulated encounters, Mira went down once at the span. No wipes occurred despite 111 missed interrupts. There were 668 local quest approaches and 45 save checks. The largest save was 325,532 bytes.
+
+TestFieldBelfryTeams and TestCampaignBossChoices passed with KITHLANDS_CAMPAIGN_PRESSURE=1. All 27 level-six trios won with attentive or slower counters without a down. Without counters, 18 won with 31 downs across all attempts. This supports keeping the interrupt window while checking ordinary encounters separately.
+
 ## December 19 · Landing into a harvest and stopping to talk
 
 All nine heroes used to hit the ground immediately on starting a cast or harvest in midair. In 18 headless cases each arc now keeps both takeoff and touchdown. The cast can continue in flight. The harvesting pose waits for landing while the server keeps its original timer. In Chrome, [pressing F during Alden’s jump](proofs/expedition-motion-VWimKLqQ/airborne.webp) led to [the sickle stroke](proofs/expedition-motion-VWimKLqQ/cutting.webp) and [the mill objective](proofs/expedition-motion-VWimKLqQ/mill.webp).

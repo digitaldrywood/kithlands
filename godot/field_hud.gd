@@ -571,6 +571,17 @@ func _show_loot(entries: Array, feature: Dictionary) -> void:
 	reward_left = reward_duration - elapsed
 
 
+func _completed_quest(data: Dictionary) -> Dictionary:
+	var pending: Dictionary = {}
+	for q in info.get("quests", []) if info.get("quests") else []:
+		if not q.done:
+			pending[q.id] = true
+	for q in data.get("quests", []) if data.get("quests") else []:
+		if q.done and pending.has(q.id):
+			return q
+	return {}
+
+
 func _gain(data: Dictionary) -> String:
 	# Several nearby kills may pay out across successive server frames.
 	if info.is_empty() or data.has("world"):
@@ -586,8 +597,12 @@ func _gain(data: Dictionary) -> String:
 			gold_left = 0.0
 	var drops := finds.collect(info, data)
 	if find_id and find_id not in finds.recent:
-		reward_left = 0
 		find_id = ""
+		if receipt_lines.is_empty():
+			reward_left = 0
+		else:
+			reward_art = ART.coffer
+			reward_color = GOLD
 	if info.is_empty():
 		return ""
 	if (
@@ -603,11 +618,20 @@ func _gain(data: Dictionary) -> String:
 	var learned := GUIDE.gains(info, data)
 	var live_receipt := reward_left > 0 and not receipt_lines.is_empty()
 	var entries: Array = []
+	var completed := _completed_quest(data)
 	if data.get("loot_receipt"):
 		finds.last_loot = data.loot_receipt.duplicate()
 		entries.append_array(data.loot_receipt)
-	elif live_receipt and (learned or rank):
-		entries = Array(names)
+	elif live_receipt:
+		if names or completed:
+			reward_title = "Recent gains"
+		if completed:
+			entries.append("Complete   ·   " + completed.name)
+			if names.is_empty():
+				entries.append(completed.reward.replace("\n", " · "))
+		entries.append_array(Array(names))
+		if finds.new_lesson and feature:
+			entries.append("Lesson   ·   " + ("Bags › Crafting" if touch else "K   Crafting"))
 	if learned:
 		gains = learned
 		glow = 3.0
@@ -625,7 +649,7 @@ func _gain(data: Dictionary) -> String:
 		if rank:
 			entries.append(rank)
 		_show_loot(entries, feature)
-		return ""
+		return names[0] if feature and not data.get("loot_receipt") and not completed else ""
 	if not live_receipt and data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
 		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
@@ -655,18 +679,12 @@ func _gain(data: Dictionary) -> String:
 		)
 	elif rank:
 		_notice(SCROLL, rank, "Your party grows stronger")
-	var pending: Dictionary = {}
-	for q in info.get("quests", []) if info.get("quests") else []:
-		if not q.done:
-			pending[q.id] = true
-	for q in data.get("quests", []) if data.get("quests") else []:
-		if q.done and pending.has(q.id):
-			_notice(
-				RELICS.gear_icon(feature, ART.get(feature.get("icon", ""), ART.charm)),
-				"Complete   ·   " + q.name,
-				q.reward.replace("\n", " · ") if names.is_empty() else "   ·   ".join(names)
-			)
-			break
+	if completed:
+		_notice(
+			RELICS.gear_icon(feature, ART.get(feature.get("icon", ""), ART.charm)),
+			"Complete   ·   " + completed.name,
+			completed.reward.replace("\n", " · ") if names.is_empty() else "   ·   ".join(names)
+		)
 	if feature:
 		find_id = feature.id
 		if feature.slot:

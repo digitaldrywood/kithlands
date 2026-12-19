@@ -202,6 +202,26 @@ func _run() -> void:
 	check(not bag.visible, "bag covers replay")
 	check(hud.receipt_lines == PackedStringArray(coins.loot_receipt), "review lost chest contents")
 	check(hud.reward_title == "Last loot" and hud.reward_left == 9., "review lost pages")
+	hud.reward_left = 3.
+	hud.info = coins.duplicate(true)
+	var herbs := coins.duplicate(true)
+	herbs.erase("loot_receipt")
+	herbs.inventory[0].quantity += 1
+	check(hud._gain(herbs) == "+1 First", "duplicate herb notice")
+	check(hud.receipt_lines == PackedStringArray(["Pattern", "Lesson", "+1 First"]), "harvest erased unread lines")
+	check(hud.find_id == "first" and hud.reward_title == "Recent gains", "wrong mixed receipt")
+	hud.info = herbs
+	var stashed := herbs.duplicate(true)
+	stashed.inventory.pop_front()
+	hud._gain(stashed)
+	check(hud.reward_left > 0. and hud.find_id.is_empty(), "stashing hid the receipt")
+	hud.info = stashed
+	hud.info.quests = [{"id": "ford", "done": false}]
+	var turn_in := stashed.duplicate(true)
+	turn_in.quests = [{"id": "ford", "done": true, "name": "Ford", "reward": "15 XP"}]
+	hud._gain(turn_in)
+	check(hud.receipt_lines == PackedStringArray(["Pattern", "Lesson", "+1 First", "Complete   ·   Ford", "15 XP"]), "turn-in erased unread loot")
+	check(hud.finds.last_loot == coins.loot_receipt, "other gains changed Last loot")
 	hud.reward_left = 0.
 	hud.info = base.duplicate(true)
 	hud.info.skills = [{"learned": false}]

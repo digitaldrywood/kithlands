@@ -425,7 +425,10 @@ func (f *fieldSession) hostCard() *councilCard {
 		if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
 			c.Clue = w.Line
 			c.Replies = append(c.Replies, answer{ID: "witness:" + q.ID, Label: w.Reply})
-		} else if a, ok := f.commissionOffer(q); ok {
+		} else if a, warning, ok := f.commissionOffer(q); ok {
+			if warning != "" {
+				c.Question += "\n" + warning
+			}
 			c.Replies = append(c.Replies, a)
 		} else if f.Pinned != q.ID {
 			c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: "Track quest"})
@@ -764,15 +767,20 @@ func (f *fieldSession) questRecipe(q questDef) (fieldRecipe, bool) {
 	return fieldRecipe{}, false
 }
 
-func (f *fieldSession) commissionOffer(q questDef) (answer, bool) {
+func (f *fieldSession) commissionOffer(q questDef) (answer, string, bool) {
 	r, ok := f.commissionRecipe(q)
 	if !ok || f.hostStatus(q) != "active" || q.Companion != "" && !f.memoryActive(q) || f.Gold < q.Commission || !f.stocked(r) {
-		return answer{}, false
+		return answer{}, "", false
+	}
+	token, warning := f.commissionRisk(q, r)
+	label := fmt.Sprintf("Commission · %d gold", q.Commission)
+	if warning != "" {
+		label = fmt.Sprintf("Use supplies · %d gold", q.Commission)
 	}
 	return answer{
-		ID:    fmt.Sprintf("commission:%s:%d", q.ID, f.progress(q)),
-		Label: fmt.Sprintf("Commission · %d gold", q.Commission),
-	}, true
+		ID:    fmt.Sprintf("commission:%s:%d%s", q.ID, f.progress(q), token),
+		Label: label,
+	}, warning, true
 }
 
 func (q questDef) craftOrderKey() string {
@@ -790,7 +798,7 @@ func (f *fieldSession) commissionQuest(host, token string) {
 		if q.ID != f.meeting.selected || q.NPC != host || !f.done(q.After) {
 			continue
 		}
-		a, ok := f.commissionOffer(q)
+		a, _, ok := f.commissionOffer(q)
 		if !ok || a.ID != "commission:"+token {
 			return
 		}

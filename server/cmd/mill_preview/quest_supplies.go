@@ -276,6 +276,33 @@ func (claims ingredientClaims) needed(id string) int {
 	return total
 }
 
+func (f *fieldSession) commissionRisk(q questDef, r fieldRecipe) (string, string) {
+	claims := f.ingredientClaims()
+	var token, warning []string
+	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+		held := f.count(id)
+		left := held - r.Needs[id]
+		token = append(token, fmt.Sprintf("%s:%d", id, held))
+		var quests []string
+		need := 0
+		for _, claim := range claims[id] {
+			if claim.id == q.ID {
+				continue
+			}
+			need += claim.quantity
+			quests = append(quests, claim.quest)
+			token = append(token, fmt.Sprintf("%s:%d", claim.id, claim.quantity))
+		}
+		if left < need {
+			warning = append(warning, fmt.Sprintf("%s · %d to %d. Need %d for %s.", f.material(id).Name, held, left, need, strings.Join(quests, ", ")))
+		}
+	}
+	if len(warning) == 0 {
+		return "", ""
+	}
+	return ":review:" + strings.Join(token, ":"), strings.Join(warning, "\n")
+}
+
 func (f *fieldSession) questIngredients() map[string]int {
 	keep := make(map[string]int)
 	claims := f.ingredientClaims()

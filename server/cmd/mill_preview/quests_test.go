@@ -136,7 +136,15 @@ func TestCraftOrderCommission(t *testing.T) {
 		t.Fatal("missing village host")
 	}
 	f.reply("reply:topic:" + local.ID)
+	card := f.conversation()
+	if card == nil || !strings.Contains(card.Question, personal.Name) || len(card.Replies) == 0 {
+		t.Fatal("missing competing commission warning")
+	}
 	f.reply("reply:commission:" + local.ID + ":0")
+	if f.progress(local) != 0 || f.Gold != local.Commission {
+		t.Fatal("commission bypassed supply review")
+	}
+	f.reply("reply:" + card.Replies[0].ID)
 	if f.progress(local) != 1 || f.progress(personal) != 0 || f.Gold != 0 || f.Marks[local.Event] != 0 {
 		t.Fatal("commission must pay only the chosen order")
 	}

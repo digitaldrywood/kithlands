@@ -826,6 +826,53 @@ func TestMemoryResume(t *testing.T) {
 	}
 }
 
+func TestCommissionSharedSupplies(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.unlock("fenn")
+	f.unlock("brin")
+	f.Chapters = map[string]int{"fenn": len(f.story("fenn").Steps), "alden": len(f.story("alden").Steps)}
+	f.questItem("done:bond_fenn_0", 1)
+	f.questItem("accepted:bond_alden_0", 1)
+	f.warp(f.rules.Spawn)
+	f.swap("brin")
+	if slices.Contains(f.Lineup[:f.Progress.Size], "alden") {
+		t.Fatal("expected Alden in reserve")
+	}
+	id := "bond_fenn_2"
+	q := f.memories[slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == id })]
+	f.Gold = 10
+	f.setCount("sage", 3)
+	f.setCount("mint", 2)
+	f.warp(f.place(q.NPC).point)
+	if !f.openQuestTopic(id) {
+		t.Fatal("missing offer")
+	}
+	f.reply("reply:accept:" + id)
+	card := f.conversation()
+	if card == nil || !strings.Contains(card.Question, "Water on credit") || !strings.Contains(card.Question, "3 to 2") || strings.Contains(card.Question, q.Name) {
+		t.Fatal("missing shared supply warning", card)
+	}
+	request := "reply:" + card.Replies[0].ID
+	f.give("mint", 1)
+	f.reply(request)
+	f.reply("reply:commission:" + id + ":0")
+	if f.Gold != 10 || f.count("sage") != 3 || f.progress(q) != 0 {
+		t.Fatal("stale offer spent supplies")
+	}
+	confirmed := "reply:" + f.conversation().Replies[0].ID
+	f.reply(confirmed)
+	f.reply(confirmed)
+	if f.Gold != 10-q.Commission || f.count("sage") != 2 || f.progress(q) != 1 {
+		t.Fatal("expected one reviewed batch")
+	}
+	f.give("sage", 2)
+	safe := f.conversation()
+	if safe.Replies[0].ID != "commission:"+id+":1" || strings.Contains(safe.Question, "Water on credit") {
+		t.Fatal("warning with enough for both orders", safe)
+	}
+}
+
 func TestMemoryCommission(t *testing.T) {
 	for _, id := range []string{"bond_mira_3", "bond_fenn_2"} {
 		t.Run(id, func(t *testing.T) {
