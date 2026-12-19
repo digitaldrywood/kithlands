@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Turning while walking slowly
+
+At 0.48 m/s Alden entered a stationary pivot for all 720 measured frames at 240 Hz. The skeleton used the distance in one frame to judge whether the hero had stopped. It now uses the same speed threshold as the stop animation. [All eight walking rigs](proofs/expedition-pace-HqeT33/turns.csv) followed the curved path without a stationary pivot at 30, 60, 120 and 240 Hz. The figures come from simulated frame intervals. The sea folk swim and have no planted boots.
+
+Headless field_pivot_test.gd and field_stride_test.gd passed, including 96 straight walks, turns, changes of speed, slopes, falls and respawns. In headless Chrome I inspected [walking](proofs/expedition-pace-HqeT33/walk.webp), [steering](proofs/expedition-pace-HqeT33/diagonal.webp), [running](proofs/expedition-pace-HqeT33/run.webp) and [stopping](proofs/expedition-pace-HqeT33/rest.webp) via node client/e2e/expedition-turn.mjs 21735 --walk --hero=alden. The browser check does not verify a physical 240 Hz display.
+
 ## December 18 · Light from the kiln
 
 Iron ribs and bronze pins sit above the leaf-shaped openings. Both wheels use the same stone and cinder textures. The smaller nursery has its own vent radius. In Chrome I compared Ashfall [before](proofs/expedition-vents-hT5xhI/before-rook.webp) and [after](proofs/expedition-vents-hT5xhI/after-rook.webp), then [before](proofs/expedition-vents-hT5xhI/before-rook-clean.webp) and [after](proofs/expedition-vents-hT5xhI/after-rook-clean.webp) with the HUD off. The light now crosses the brass border and fades before the hub. The selection ring remains clear. Glasshouse [before](proofs/expedition-vents-hT5xhI/before-fenn.webp) and [after](proofs/expedition-vents-hT5xhI/after-fenn.webp), and [before](proofs/expedition-vents-hT5xhI/before-fenn-clean.webp) and [after](proofs/expedition-vents-hT5xhI/after-fenn-clean.webp) without the HUD, show no kiln glow.

@@ -44,6 +44,8 @@ func _run() -> void:
 		var slow_only := OS.get_environment("STUDIO_AMBLE")
 		if slow_only or (not out and not redirect):
 			if row.id != "fenn" and (not take or row.id == take):
+				for hz in [30, 60, 120, 240]:
+					_slow_turn(row, hz)
 				for hz in [30, 60, 120]:
 					for speed in [.44, .48, .62, 1.0]:
 						await _amble(row, hz, speed)
@@ -285,6 +287,44 @@ func _short(row: Dictionary) -> void:
 
 # A small analog input during a channel moves about 48 mm per snapshot.
 # Measure drift over the whole contact, including frames before an IK lock.
+func _slow_turn(row: Dictionary, hz: int) -> void:
+	var sample := {"hero_id": row.id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := _spawn(row, sample)
+	var skeleton: Skeleton3D = hero.bones
+	var planted := {}
+	var drift := 0.
+	var pivots := 0
+	var supports := 0
+	for frame in 4 * hz:
+		var time := float(frame) / hz
+		var heading := Vector3.BACK.rotated(Vector3.UP, .52 * sin(time * 2.))
+		if frame % (hz / 10) == 0:
+			sample.x += heading.x * .048
+			sample.z += heading.z * .048
+			hero.update(sample, false, 0., null)
+		hero.manual_heading = heading
+		hero._process(1. / hz)
+		if frame < hz:
+			continue
+		if hero.bones._pivot_step < 1.:
+			pivots += 1
+		for i in 2:
+			var leg: Dictionary = hero.bones._legs[i]
+			if not leg.fixed:
+				planted.erase(i)
+				continue
+			var boot := skeleton.global_transform * skeleton.get_bone_global_pose(leg.foot)
+			if not planted.has(i):
+				planted[i] = boot.origin
+				supports += 1
+			drift = maxf(drift, boot.origin.distance_to(planted[i]))
+	var label := "%s slow turn at %d Hz" % [row.id, hz]
+	print(label, " pivots ", pivots, " supports ", supports, " drift ", drift)
+	check(pivots == 0, label + " started a stationary pivot")
+	check(supports >= 3 and drift < .016, label + " lost a planted foot")
+	hero.free()
+
+
 func _amble(row: Dictionary, hz: int, speed: float) -> void:
 	var sample := {"hero_id": row.id, "id": "0", "x": 0., "z": 0., "hp": 9}
 	var hero := _spawn(row, sample)

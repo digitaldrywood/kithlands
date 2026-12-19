@@ -6,6 +6,7 @@ signal footfall(at: Vector3, swimming: bool)
 
 # Includes the residual gait fade after the second sole lands.
 const SETTLE_TIME := .68
+const MOTION_SPEED_SQUARED := .001
 const SIDES := ["L", "R"]
 const JUMP := preload("res://field_jump.gd")
 var career := "":
@@ -557,6 +558,9 @@ func _pace(dt: float, motion: float) -> void:
 		for leg in _legs:
 			leg.fixed = false
 			leg.transfer = 1.
+	var delta := pose.basis.inverse() * change
+	var interval := maxf(dt, .001)
+	var advancing := (delta / interval).length_squared() > MOTION_SPEED_SQUARED
 	var facing := _rig.global_rotation.y
 	var yaw := angle_difference(_old_facing, facing) if _turning else 0.
 	_turning = true
@@ -572,7 +576,7 @@ func _pace(dt: float, motion: float) -> void:
 	# Start the pivot on actual arrival. Waiting for the run blend to
 	# fade turns the supporting foot with the hips for several frames.
 	if (
-		change.length_squared() < .00001 and not _swimmer
+		not advancing and not _swimmer
 		and (_moved or engaged or steering or _pivot_step < 1. or _replant)
 		and not riding
 		and fallen == 0. and _work < .05 and _plant < .05 and not study
@@ -598,16 +602,15 @@ func _pace(dt: float, motion: float) -> void:
 		leg.release *= exp(-dt * 15.)
 		leg.transfer = minf(1., leg.transfer + dt * 10.)
 	_bank = lerpf(_bank, clampf(yaw / maxf(.001, dt), -5., 5.) * .031, 1. - exp(-dt * 8.))
-	var delta := pose.basis.inverse() * change
-	if delta.length_squared() > 0.000001:
+	if advancing:
 		_moved = true
 	# Also supports a stationary turntable animation without world displacement.
 	if not _moved:
 		delta = Vector3.BACK * motion * dt * 2.15
-	var target := delta / maxf(dt, .001)
+	var target := delta / interval
 	_landing_velocity = target
 	if _swimmer:
-		_swimming_forward = _moved and target.length_squared() > .001
+		_swimming_forward = _moved and advancing
 	elif _moved:
 		_settle(target, dt)
 	_brake = lerpf(_brake, clampf(_velocity.z - target.z, -1., 2.8), 1. - exp(-dt * 7.))
@@ -648,7 +651,7 @@ func _pace(dt: float, motion: float) -> void:
 # complete its step first, then pick up the supporting foot and place it
 # under the hips. Simply fading stride amplitude dragged both soles sideways.
 func _settle(velocity: Vector3, dt: float) -> void:
-	var walking := velocity.length_squared() > .001
+	var walking := velocity.length_squared() > MOTION_SPEED_SQUARED
 	if walking and not _flight and _stopping > .32 and _move < .36 and fallen == 0. and _evade_time <= 0.:
 		# Hold the leading foot at its last world-space mark. The other
 		# heel lifts before the body has accelerated to a full walk.
