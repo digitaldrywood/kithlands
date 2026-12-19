@@ -18,45 +18,88 @@ type rallyRules struct {
 	Mana, Reach, Seconds, Cooldown float64
 }
 
-func (f *fieldSession) rallyReason(i int) string {
-	r := f.rules.Rally
-	h := f.roleIndex(healer)
-	switch {
-	case h < 0 || f.Progress.HP[h] <= 0:
-		return "No healer standing · Finish the fight first."
-	case f.heroLevel(f.Lineup[h]) < r.Level:
-		return fmt.Sprintf("Rally unlocks at healer level %d.", r.Level)
-	case f.Cooldowns["rally"] > 0:
-		return fmt.Sprintf("Rally ready in %.0fs.", math.Ceil(f.Cooldowns["rally"]))
-	case h != f.Leader:
-		return fmt.Sprintf("Control %s (F%d) to Rally.", f.Company[h].Name, h+1)
-	case f.Mana[h] < r.Mana:
-		return fmt.Sprintf("Rally needs %g mana.", r.Mana)
-	case f.anchor().dist(f.Members[i]) > r.Reach:
-		return fmt.Sprintf("Move within %g m of %s.", r.Reach, f.Company[i].Name)
-	case !f.aidVisible(h, i):
-		return "Move into sight of " + f.Company[i].Name + "."
-	}
-	return ""
+type fieldAid struct {
+	State     string  `json:"state"`
+	Detail    string  `json:"detail"`
+	Healer    int     `json:"healer,omitempty"`
+	Remaining float64 `json:"remaining,omitempty"`
+	Duration  float64 `json:"duration,omitempty"`
+	reason    string
 }
 
 const helpReach = 2.5
 const helpDuration = 4
 
-func (f *fieldSession) helpReason(i int) string {
-	switch {
-	case i < 0 || i >= f.Progress.Size || f.Progress.HP[i] > 0 || f.Progress.HP[f.Leader] <= 0 || f.departed():
-		return "Choose a fallen ally."
-	case f.inBattle() && f.helping != "" && !f.rallying:
-		return "Finish the fight first."
-	case f.direction != (point{}) || f.pending != "" || f.engaging != "":
-		return "Stand still to help " + f.Company[i].Name + "."
-	case f.Casting.Remaining > 0 || f.channeling(f.Leader):
-		return "Finish casting first."
-	case f.inBattle() || f.rallying:
-		return f.rallyReason(i)
+func (f *fieldSession) aidOptions(i int) fieldAid {
+	if i < 0 || i >= f.Progress.Size || f.Progress.HP[i] > 0 || f.Progress.HP[f.Leader] <= 0 || f.departed() {
+		return fieldAid{State: "down", reason: "Choose a fallen ally."}
 	}
-	return ""
+	name := f.Company[i].Name
+	battle := f.inBattle() || f.rallying
+	if battle {
+		h, r := f.roleIndex(healer), f.rules.Rally
+		switch {
+		case f.helping != "" && !f.rallying:
+			return fieldAid{State: "down", Detail: "After combat", reason: "Finish the fight first."}
+		case h < 0 || f.Progress.HP[h] <= 0:
+			return fieldAid{State: "down", Detail: "After combat", reason: "No healer standing · Finish the fight first."}
+		case f.heroLevel(f.Lineup[h]) < r.Level:
+			return fieldAid{State: "locked", Detail: fmt.Sprintf("Healer Lv %d", r.Level), reason: fmt.Sprintf("Rally unlocks at healer level %d.", r.Level)}
+		case f.Cooldowns["rally"] > 0:
+			left := f.Cooldowns["rally"]
+			return fieldAid{State: "cooldown", Remaining: left, Duration: r.Cooldown, reason: fmt.Sprintf("Rally ready in %.0fs.", math.Ceil(left))}
+		case h != f.Leader:
+			return fieldAid{State: "switch", Detail: f.Company[h].Name, Healer: h + 1, reason: "Control " + f.Company[h].Name + " to Rally."}
+		case f.Mana[h] < r.Mana:
+			return fieldAid{State: "mana", Detail: fmt.Sprintf("%d / %g mana", int(f.Mana[h]), r.Mana), reason: fmt.Sprintf("Rally needs %g mana.", r.Mana)}
+		case f.anchor().dist(f.Members[i]) > r.Reach:
+			return fieldAid{State: "range", Detail: fmt.Sprintf("Within %g m", r.Reach), reason: fmt.Sprintf("Move within %g m of %s.", r.Reach, name)}
+		case !f.aidVisible(h, i):
+			return fieldAid{State: "sight", Detail: "Find clear sight", reason: "Move into sight of " + name + "."}
+		}
+	}
+	if f.direction != (point{}) || f.pending != "" || f.engaging != "" {
+		return fieldAid{State: "moving", Detail: "Stand still", reason: "Stand still to help " + name + "."}
+	}
+	if f.Casting.Remaining > 0 || f.channeling(f.Leader) {
+		return fieldAid{State: "busy", Detail: "Finish cast", reason: "Finish casting first."}
+	}
+	if battle {
+		r := f.rules.Rally
+		return fieldAid{State: "rally", Detail: fmt.Sprintf("%g mana · %gs", r.Mana, r.Seconds)}
+	}
+	if !f.canHelpFrom(f.anchor(), i) {
+		return fieldAid{State: "walk", Detail: "Walk to ally"}
+	}
+	return fieldAid{State: "help", Detail: "Hold still · 4s"}
+}
+
+func (f *fieldSession) describeAid(i int, m *fieldMember) {
+	a := f.aidOptions(i)
+	m.Aid = &a
+	m.HelpUp = a.reason
+	if m.HelpUp != "" {
+		return
+	}
+	switch a.State {
+	case "rally":
+		r := f.rules.Rally
+		m.HelpUp = fmt.Sprintf("Rally · %g mana · %gs cast · %gs cooldown", r.Mana, r.Seconds, r.Cooldown)
+	case "walk":
+		m.HelpUp = "Walk to " + m.Name + " and help for 4 seconds"
+	default:
+		m.HelpUp = "Help up · Stand still for 4 seconds"
+	}
+	if f.helping == f.Lineup[i] {
+		if f.helpCast.Duration > 0 {
+			a.State = "casting"
+			a.Duration, a.Remaining = f.helpCast.Duration, f.helpCast.Remaining
+			a.Detail = f.Company[f.Leader].Name
+		} else {
+			a.State = "approach"
+			a.Detail = "On the way"
+		}
+	}
 }
 
 func (f *fieldSession) canHelpFrom(at point, i int) bool {
@@ -78,7 +121,7 @@ func (f *fieldSession) cancelHelp() {
 
 func (f *fieldSession) startHelp(id string) {
 	i := slices.Index(f.Lineup[:f.Progress.Size], id)
-	if reason := f.helpReason(i); reason != "" {
+	if reason := f.aidOptions(i).reason; reason != "" {
 		f.Progress.Message = reason
 		return
 	}
@@ -112,7 +155,7 @@ func (f *fieldSession) startHelp(id string) {
 
 func (f *fieldSession) advanceHelp(dt float64) {
 	i := slices.Index(f.Lineup[:f.Progress.Size], f.helping)
-	if f.helpReason(i) != "" {
+	if f.aidOptions(i).reason != "" {
 		f.cancelHelp()
 		return
 	}

@@ -5,6 +5,7 @@ var _pressed_hero := ""
 var _serial := 0
 var _inspected := false
 var _request_heal := false
+var _switch_to := -1
 var intercept := Button.new()
 var _defended := ""
 var mend := Button.new()
@@ -147,8 +148,12 @@ static func hint(
 				else "Click or press F%d to control" % (slot + 1)
 			)
 		)
-	if member.get("help_up"):
-		lines.append("Tap to help up" if touch else "Click or press F%d to help up" % (slot + 1))
+	var aid: String = member.get("aid", {}).get("state", "")
+	if aid == "switch":
+		lines.append("Tap to switch to the healer" if touch else "Click or press F%d to switch to the healer" % (slot + 1))
+	elif aid in ["rally", "walk", "help"]:
+		var verb := "Rally" if aid == "rally" else "help up"
+		lines.append("Tap to " + verb if touch else "Click or press F%d to %s" % [slot + 1, verb])
 	var details := summary(member, leading, party_size)
 	if details:
 		lines.append(details)
@@ -166,6 +171,7 @@ func begin(hud, slot: int) -> void:
 	_inspected = false
 	var m: Dictionary = hud.info.party[slot]
 	_pressed_hero = m.get("hero_id", m.id)
+	_switch_to = int(m.get("aid", {}).get("healer", 0)) - 1
 	_request_heal = not hud.touch and Input.is_key_pressed(KEY_SHIFT)
 	if not hud.touch:
 		return
@@ -201,7 +207,12 @@ func handoff(hud, slot: int) -> void:
 	_serial += 1
 	if _inspected or not _same(hud, slot):
 		return
-	if hud.info.party[slot].get("help_up"):
+	var member: Dictionary = hud.info.party[slot]
+	if _switch_to >= 0:
+		if _switch_to == int(member.get("aid", {}).get("healer", 0)) - 1:
+			hud.select_member.emit(_switch_to)
+		return
+	if member.get("help_up"):
 		hud.ordered.emit("help-up:" + _pressed_hero)
 		return
 	if _request_heal:
@@ -266,6 +277,44 @@ static func draw_channel(hud, bar: Rect2, member: Dictionary, spell: Dictionary)
 	hud._text(reserve, str(int(member.mana)), 13, Color("dcf5ff"))
 
 
+static func draw_recovery(hud, rect: Rect2, aid: Dictionary) -> void:
+	var kind: String = aid.state
+	var caption: String = aid.detail
+	var title := "Rally"
+	var tint := Color("ffcf8e")
+	var left := maxf(0., float(aid.get("remaining", 0.)) - hud.age)
+	match kind:
+		"switch":
+			title = "Switch to"
+			tint = Color("a6dbff")
+		"help", "walk", "approach":
+			title = "Help up"
+			tint = Color("9ff3cb")
+		"rally":
+			title = "Rally ready"
+			tint = Color("9ff3cb")
+		"casting":
+			title = caption
+			caption = "Reviving  %.1fs" % left
+			tint = Color("9ff3cb")
+		"cooldown":
+			caption = "Ready in %ds" % ceili(left)
+		"range":
+			title = "Move closer"
+		"sight":
+			title = "Blocked"
+		"mana":
+			title = "Need mana"
+		"moving", "busy", "down":
+			title = "Help up"
+	if kind in ["casting", "cooldown"]:
+		hud._bar(rect, aid.duration - left, aid.duration, Color("247658") if kind == "casting" else Color("69502d"))
+	else:
+		hud.canvas.draw_rect(rect, Color("081620"))
+	hud._text(Rect2(rect.position, Vector2(rect.size.x, 15)), title, 13, tint)
+	hud._text(Rect2(rect.position + Vector2(0, 16), Vector2(rect.size.x, 16)), caption, 13, hud.LIGHT)
+
+
 func badge(hud, member: Dictionary, leading: bool) -> void:
 	var plan: Dictionary = member.get("tactic", {})
 	var active: String = plan.get("active", "preset")
@@ -273,8 +322,17 @@ func badge(hud, member: Dictionary, leading: bool) -> void:
 	var title: String
 	var color := Color("9ecee2")
 	var fill := Color("152b39")
-	if member.get("help_up"):
-		title = "Aid"
+	var aid: String = member.get("aid", {}).get("state", "")
+	if aid == "switch":
+		title = "Switch"
+		color = Color("a6dbff")
+		fill = Color("173955")
+	elif aid in ["casting", "approach"]:
+		title = "Active"
+		color = Color("a4f2c8")
+		fill = Color("163e32")
+	elif aid in ["rally", "walk", "help"]:
+		title = "Rally" if aid == "rally" else "Aid"
 		color = Color("a4f2c8")
 		fill = Color("163e32")
 	elif member.hp <= 0:

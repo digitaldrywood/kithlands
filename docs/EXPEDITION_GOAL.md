@@ -1020,6 +1020,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Show and prevent the healing penalty on both Queen rings](EXPEDITION_PROGRESS.md#december-18--the-cost-of-ignoring-the-bells)
 - [x] [Approach a fallen ally with one portrait tap or function key](EXPEDITION_PROGRESS.md#december-18--walk-to-a-fallen-companion)
 - [x] [Bring back a fallen party member under fire with a level 3 healer](EXPEDITION_PROGRESS.md#december-18--battle-rally)
+- [x] [Show who took over after a fall and let the same portrait switch to the healer and start Rally](EXPEDITION_PROGRESS.md#december-18--rescue-under-pressure)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

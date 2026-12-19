@@ -30,22 +30,28 @@ static func sync(actor, info: Dictionary, quiet: bool) -> void:
 	var state := Vector3(
 		info.get("intercede", 0.), info.get("quickstep", 0.), info.get("lockdown", 0.)
 	)
-	var active: bool = state != Vector3.ZERO and actor.visible and not actor.down
+	var aid: Dictionary = info.get("aid", {})
+	var raising: bool = actor.down and aid.get("state") == "casting"
+	var active: bool = actor.visible and (raising or (state != Vector3.ZERO and not actor.down))
 	if not active and not actor.signature:
 		return
 	if not actor.signature:
 		actor.signature = new()
 		actor.add_child(actor.signature)
-	actor.signature.present(state, active, quiet, actor.anchor_height)
+	var rise := -1.
+	if raising:
+		rise = .6 if quiet else clampf(1. - float(aid.remaining) / float(aid.duration), 0., 1.)
+	actor.signature.present(state, active, quiet, actor.anchor_height, rise)
 
 
-func present(state: Vector3, active: bool, quiet: bool, height: float) -> void:
+func present(state: Vector3, active: bool, quiet: bool, height: float, rise := -1.) -> void:
 	if not active:
 		_clear()
 		return
 	if not visible:
 		_clock = 0.
 		show()
+	_paint.set_shader_parameter("rise", rise)
 	_paint.set_shader_parameter("remaining", state)
 	_paint.set_shader_parameter("size_hint", clampf(height / 2.25, .78, 1.47))
 	_paint.set_shader_parameter("phase", 0. if quiet else _clock)

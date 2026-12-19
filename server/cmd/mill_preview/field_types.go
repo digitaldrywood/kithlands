@@ -180,13 +180,14 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
-	HelpUp       string   `json:"help_up,omitempty"`
-	Intercede    float64  `json:"intercede,omitempty"`
-	Quickstep    float64  `json:"quickstep,omitempty"`
-	IncomingHeal int      `json:"incoming_heal,omitempty"`
-	Wound        float64  `json:"wound,omitempty"`
-	HealLoss     int      `json:"heal_loss,omitempty"`
-	Primaries    []string `json:"primaries"`
+	Aid          *fieldAid `json:"aid,omitempty"`
+	HelpUp       string    `json:"help_up,omitempty"`
+	Intercede    float64   `json:"intercede,omitempty"`
+	Quickstep    float64   `json:"quickstep,omitempty"`
+	IncomingHeal int       `json:"incoming_heal,omitempty"`
+	Wound        float64   `json:"wound,omitempty"`
+	HealLoss     int       `json:"heal_loss,omitempty"`
+	Primaries    []string  `json:"primaries"`
 	restedView
 	Reinforcement  string     `json:"reinforcement,omitempty"`
 	StarterWeapon  string     `json:"starter_weapon,omitempty"`

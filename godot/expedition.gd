@@ -660,7 +660,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F1, KEY_F2, KEY_F3:
 				var slot: int = event.keycode - KEY_F1
 				if slot < state.party.size() and state.party[slot].get("help_up"):
-					order("help-up:" + state.party[slot].hero_id)
+					var healer := int(state.party[slot].get("aid", {}).get("healer", 0))
+					if healer > 0:
+						_select_member(healer - 1)
+					else:
+						order("help-up:" + state.party[slot].hero_id)
 				elif event.shift_pressed:
 					if slot < state.party.size():
 						order("mend:" + state.party[slot].hero_id)
@@ -1126,6 +1130,11 @@ func receive(data: Dictionary) -> void:
 			_retire(id)
 	enemy_names.clear()
 	enemy_warnings.clear()
+	var rescue_focus: Variant = null
+	for ally in data.party:
+		if ally.get("aid", {}).get("state") == "casting":
+			rescue_focus = point(ally)
+			break
 	for group in [data.party, nearby.values()]:
 		for entity in group:
 			var hostile: bool = entity.has("kind")
@@ -1166,6 +1175,8 @@ func receive(data: Dictionary) -> void:
 					focus = hero
 			else:
 				focus = Actor.party_focus(entity, nearby, enemy_focus if data.combat else null)
+				if selected and rescue_focus != null:
+					focus = rescue_focus
 			actors[entity.id].update(entity, selected, dist, focus, selected and not hostile and link.sent_movement)
 			if not hostile:
 				var ride: Dictionary = data.get("mount", {})

@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform vec3 remaining;
 uniform float phase;
+uniform float rise = -1.0;
 uniform float size_hint = 1.0;
 varying vec2 band;
 
@@ -15,7 +16,9 @@ void vertex() {
 	vec3 right = vec3(front.z, 0., -front.x);
 	float y = VERTEX.y + .5;
 	float radius = mix(.59, .76, y);
-	if (remaining.z > 0.) radius = .79;
+	if (rise >= 0.) {
+		radius = mix(.93, .34, y);
+	} else if (remaining.z > 0.) radius = .79;
 	vec3 offset = (front * cos(a) + right * sin(a)) * radius;
 	offset.y = y * 1.42 + .07;
 	VERTEX = transpose(mat3(MODEL_MATRIX)) * (offset * size_hint);
@@ -32,7 +35,19 @@ void fragment() {
 	float x = fract(p.x + .5) - .5;
 	vec3 color = vec3(0.);
 	float opacity = 0.;
-	if (remaining.z > 0.) {
+	if (rise >= 0.) {
+		float path = p.x * 6. + .32 * p.y - phase * .14;
+		float lane = abs(fract(path + .5) - .5);
+		float step_y = fract(phase * .55 + floor(path + .5) * .618);
+		float tip = abs(p.y - step_y) + lane * .54;
+		float spark = ink(tip - .063, aa) * smoothstep(.0, .12, step_y);
+		float vein = (1. - smoothstep(.0, .13, lane)) * (1. - smoothstep(.04, .87, p.y));
+		float root = ink(abs(p.y - .035) - .014, aa);
+		float plume = (1. - smoothstep(.0, .36, lane)) * (1. - smoothstep(.0, .63, p.y));
+		float fade = 1. - smoothstep(.79, 1., p.y);
+		color = mix(vec3(.11,.97,.76), vec3(1.53,1.36,.67), max(spark, root));
+		opacity = clamp(spark + .64 * root + .65 * vein + .26 * plume, .0, 1.) * fade * (.64 + .36 * rise);
+	} else if (remaining.z > 0.) {
 		// Alternating oval and edge-on links between five low forged clasps.
 		float tooth = abs(fract(p.x * 5. + .5) - .5);
 		float drop = .115 * sin(tooth * PI);

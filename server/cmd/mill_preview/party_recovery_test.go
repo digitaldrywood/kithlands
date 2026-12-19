@@ -119,6 +119,52 @@ func downedCompanion(t *testing.T) (*fieldSession, fieldCommand) {
 	return f, fieldCommand{Action: "help-up:" + f.Lineup[healer]}
 }
 
+func TestStewardRescue(t *testing.T) {
+	f := stewardParty(t)
+	f.Progress.HP[striker] = 0
+	boss := f.foe("lock_captain")
+	boss.HP, boss.Timer = 800, 3.5
+	f.Target = boss.ID
+	f.Members[striker].Z += 2
+	f.Members[healer].X += 2
+	check := func(frame fieldFrame, slot int, want string) *fieldAid {
+		t.Helper()
+		a := frame.Party[slot].Aid
+		if !frame.Combat || a == nil || a.State != want || frame.Party[slot].HelpUp == "" {
+			t.Fatal("expected", want, "got", a, frame.Message)
+		}
+		return a
+	}
+	a := check(f.frame(false), striker, "switch")
+	next := a.Healer - 1
+	if next != healer || a.Detail != f.Company[healer].Name {
+		t.Fatal("wrong rescuer", a)
+	}
+	check(pulse(f, fieldCommand{Leader: &next}), striker, "rally")
+	cmd := fieldCommand{Action: "help-up:" + f.Lineup[striker]}
+	a = check(pulse(f, cmd), striker, "casting")
+	for range 44 {
+		frame := pulse(f, fieldCommand{})
+		if frame.Party[striker].HP > 0 {
+			if frame.Party[striker].Aid != nil || !frame.Combat || boss.HP <= 0 || f.Leader != healer {
+				t.Fatal("lost active fight or failed to clear prompt")
+			}
+			f.hurt(boss, tank, 5000, false)
+			wait := check(f.frame(false), tank, "cooldown")
+			if wait.Remaining < 119 || wait.Duration != 120 {
+				t.Fatal("inconsistent party cooldown", wait)
+			}
+			return
+		}
+		current := check(frame, striker, "casting")
+		if current.Remaining >= a.Remaining {
+			t.Fatal("stalled cast")
+		}
+		a = current
+	}
+	t.Fatal("Rook never returned")
+}
+
 func TestBattleRally(t *testing.T) {
 	for _, mode := range []string{"success", "battle ends", "heavy", "move", "switch", "blocked", "mana", "level", "range", "role", "reload"} {
 		t.Run(mode, func(t *testing.T) {
@@ -144,6 +190,14 @@ func TestBattleRally(t *testing.T) {
 			case "role":
 				f.Leader = striker
 			}
+			switch mode {
+			case "level", "mana", "range", "role":
+				want := map[string]string{"level": "locked", "mana": "mana", "range": "range", "role": "switch"}[mode]
+				a := f.frame(false).Party[tank].Aid
+				if a == nil || a.State != want || a.Detail == "" {
+					t.Fatal("incorrect recovery prompt", a)
+				}
+			}
 			f.startHelp(f.Lineup[tank])
 			switch mode {
 			case "level", "mana", "range", "role":
@@ -166,6 +220,9 @@ func TestBattleRally(t *testing.T) {
 				f.transferLeadership(striker)
 			case "blocked":
 				f.mesh = makeMesh([]fieldRect{{W: 32, D: 20}}, []fieldRect{{point: point{X: 3}, W: 1, D: 12}})
+				if a := f.frame(false).Party[tank].Aid; a == nil || a.State != "sight" {
+					t.Fatal("blocked line not visible", a)
+				}
 			case "reload":
 				file := filepath.Join(t.TempDir(), "rally.json")
 				if err := f.save(file); err != nil {

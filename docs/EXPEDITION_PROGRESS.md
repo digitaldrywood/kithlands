@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Rescue under pressure
+
+In a staged level 10 fight against Scrip, [Alden fell](proofs/expedition-rally-O2Srkx/loss.webp) and Rook took command. F1 on Alden [switched to Mira](proofs/expedition-rally-O2Srkx/handoff.webp). A separate fight started with Rook down. F2 [selected the healer](proofs/expedition-rally-O2Srkx/O2Srkx-ready.webp) and the next F2 [started Rally](proofs/expedition-rally-O2Srkx/O2Srkx-casting.webp). Mira faced Rook while lights rose around his body. The active cast replaces empty resource bars with a countdown. [Rook returned](proofs/expedition-rally-O2Srkx/O2Srkx-alive.webp) while Scrip had 727 HP. The [emulated touch run](proofs/expedition-rally-O2Srkx/Q5F0za-casting.webp) also [finished under threat](proofs/expedition-rally-O2Srkx/Q5F0za-alive.webp). An unavailable [Rally showed the remaining time](proofs/expedition-rally-O2Srkx/locked.webp) and kept control on Alden.
+
+Inspected hidden Chromium frames after a headless Godot export. TestStewardRescue also dropped the tank after a successful rescue to check shared cooldown. TestBattleRally checks the role, mana, range, level and line-of-sight prompts. All 38 selected Go tests passed. Native Metal, a physical tablet and unprompted player timing remain unverified for this sequence.
+
 ## December 18 · Battle Rally
 
 The healer gives up four seconds of basic healing to raise a fallen companion at quarter health. A clear eight-meter line, a stationary caster and protection against heavy hits matter. The party spends 60 mana and starts its two-minute cooldown only on success. Free help after combat remains available.

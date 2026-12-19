@@ -4,7 +4,9 @@
 
 ## Bringing back a fallen companion
 
-During combat, switch to a level 3 or higher healer. Get within eight meters of the fallen hero with a clear line of sight, then tap their portrait or press their party key (F1–F3). Stand still for four seconds. The healer stops basic attacks and heals while casting. An unguarded heavy hit interrupts Rally. A successful cast spends 60 mana and starts a shared two-minute cooldown. Your ally returns at a quarter of their maximum health. You keep control of the healer.
+If a hero falls in combat, read their portrait. When it says **Switch to Mira**, for example, tapping the fallen hero or pressing their party key (F1–F3) gives you control of Mira. Your previous hero follows their orders. When you see **Rally ready**, use the same key or portrait again. A green bar tracks the rescue.
+
+Rally requires a level 3 healer, a clear line of sight and a distance of eight meters or less. Stand still for four seconds. The healer pauses both basic attacks and automatic healing. An unguarded heavy hit interrupts Rally. A successful cast spends 60 mana and starts a shared two-minute cooldown. Your ally returns at a quarter of their maximum health. You keep control of the healer.
 
 After combat, any standing hero can help for free. Select the fallen hero to walk over and help. Select them again once they stand to take control.
 

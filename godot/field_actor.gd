@@ -403,7 +403,7 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direc
 		# Timed effects already appear beside each party health bar.
 		badge.visible = down
 		badge.modulate = Color("80e5da")
-		badge.text = "Fallen"
+		badge.text = "Reviving" if info.get("aid", {}).get("state") == "casting" else "Fallen"
 
 
 # Use consecutive server positions, not rendered drift. An outward step is

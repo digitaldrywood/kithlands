@@ -581,10 +581,12 @@ func _gain(data: Dictionary) -> String:
 	if not live_receipt and data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
 		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
+		var former: Dictionary = data.party[int(info.leader)]
+		var fallen: bool = former.hp <= 0 and info.party[int(info.leader)].hp > 0
 		_notice(
 			portrait(m.get("hero_id", ""), CRESTS[int(data.leader)]),
-			m.name + " leads",
-			m.role + "   ·   " + skill
+			former.name + " fell" if fallen else m.name + " leads",
+			"You control " + m.name if fallen else m.role + "   ·   " + skill
 		)
 	if feature:
 		var rarity: String = feature.rarity
@@ -1042,6 +1044,9 @@ func _member(i: int) -> void:
 		Frames.roundel(sheet, tip + Vector2(-28, 0), 3, accent)
 	_text(Rect2(x + 65, y + 1, 88, 23), m.name, 17, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	FOCUS.condition(self, m, x, y, accent)
+	if m.get("aid"):
+		PARTY_FRAME.draw_recovery(self, Rect2(x + 65, y + 26, 114, 32), m.aid)
+		return
 	var bar_width := 114 if full_party else 173
 	var plan: Dictionary = m.get("tactic", {})
 	var spell: Dictionary = plan.get("channel", {})

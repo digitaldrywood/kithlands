@@ -804,17 +804,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 		frame.Party[i].IncomingHeal = incoming[i]
 		if m.HP <= 0 && !f.departed() {
-			frame.Party[i].HelpUp = f.helpReason(i)
-			if frame.Party[i].HelpUp == "" {
-				if f.inBattle() || f.rallying {
-					r := f.rules.Rally
-					frame.Party[i].HelpUp = fmt.Sprintf("Rally · %g mana · %gs cast · %gs cooldown", r.Mana, r.Seconds, r.Cooldown)
-				} else if f.canHelpFrom(f.anchor(), i) {
-					frame.Party[i].HelpUp = "Help up · Stand still for 4 seconds"
-				} else {
-					frame.Party[i].HelpUp = "Walk to " + m.Name + " and help for 4 seconds"
-				}
-			}
+			f.describeAid(i, &frame.Party[i])
 		}
 		if m.HP > 0 {
 			frame.Party[i].Intercede = f.Cooldowns["intercede:"+f.Lineup[i]]
