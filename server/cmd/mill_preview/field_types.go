@@ -96,6 +96,7 @@ type foeSpec struct {
 }
 
 type fieldSkill struct {
+	Forecast           string  `json:"forecast,omitempty"`
 	Counter            bool    `json:"counter,omitempty"`
 	Approach           string  `json:"approach,omitempty"`
 	FollowThrough      string  `json:"follow_through,omitempty"`

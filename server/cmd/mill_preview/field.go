@@ -958,6 +958,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	for i, skill := range frame.Skills {
 		frame.Skills[i] = f.readiness(f.ability(skill))
 		f.linkHint(&frame.Skills[i])
+		if skill.ID == "mend" {
+			frame.Skills[i].Forecast = f.mendForecast(frame.Skills[i], frame.Party)
+		}
 	}
 	f.counterHint(frame.Skills)
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)

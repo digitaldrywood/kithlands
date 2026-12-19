@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
 )
 
@@ -257,4 +258,53 @@ func TestIncomingMendNectar(t *testing.T) {
 		}
 		f.finishCast()
 	})
+}
+
+func TestMendForecast(t *testing.T) {
+	f := aidBehindWall(t)
+	f.rest(&f.Progress)
+	forecast := func() string {
+		t.Helper()
+		hp, mana, events := f.Progress.HP, f.Mana, len(f.events)
+		frame := f.frame(false)
+		if hp != f.Progress.HP || mana != f.Mana || events != len(f.events) {
+			t.Fatal("forecast changed combat")
+		}
+		for _, s := range frame.Skills {
+			if s.ID == "mend" {
+				return s.Forecast
+			}
+		}
+		t.Fatal("missing mend")
+		return ""
+	}
+	if got := forecast(); got != "Living allies at full health" {
+		t.Fatalf("full health %q", got)
+	}
+	f.Progress.HP[tank] = 1
+	if got := forecast(); got != "" {
+		t.Fatalf("blocked %q", got)
+	}
+	f.Progress.HP[striker] -= 3
+	m := f.member(f.Progress, striker)
+	if got, want := forecast(), fmt.Sprintf("%s   +3 HP   ·   %d → %d / %d", m.Name, m.MaxHP-3, m.MaxHP, m.MaxHP); got != want {
+		t.Fatalf("cap %q want %q", got, want)
+	}
+	f.Progress.HP[healer] -= 5
+	if got := forecast(); got != "2 allies   ·   +8 HP total" {
+		t.Fatalf("group %q", got)
+	}
+	f.Progress.HP[striker] = 1
+	f.Cooldowns["wound:"+f.Lineup[striker]] = 3
+	before := forecast()
+	f.cast("mend")
+	if got := forecast(); got != "" {
+		t.Fatalf("pending cast %q", got)
+	}
+	hp := f.Progress.HP
+	f.finishCast()
+	gain := f.Progress.HP[striker] - hp[striker] + f.Progress.HP[healer] - hp[healer]
+	if want := fmt.Sprintf("2 allies   ·   +%d HP total", gain); before != want {
+		t.Fatalf("wound %q want %q", before, want)
+	}
 }

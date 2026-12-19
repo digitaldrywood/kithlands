@@ -143,6 +143,7 @@ var light := Button.new()
 var power_button := Button.new()
 var inspecting := false
 var hold_serial := 0
+var held_skill := -1
 var gains: Array[int] = []
 var glow := 0.0
 var march := Button.new()
@@ -244,6 +245,7 @@ func _ready() -> void:
 		_button(b, _activate.bind(i))
 		b.gui_input.connect(_hover_skill.bind(i))
 		b.button_down.connect(_hold.bind(i))
+		b.button_up.connect(_release_skill.bind(i))
 		b.mouse_exited.connect(_leave_skill.bind(i))
 	for i in 3:
 		var b := PARTY_FRAME.new()
@@ -381,12 +383,28 @@ func _hold(i: int) -> void:
 		hovered = -1
 		touch_tip_left = 0.
 		_redraw()
+		held_skill = i
 		hold_serial += 1
 		var serial := hold_serial
 		await get_tree().create_timer(0.45).timeout
 		if serial == hold_serial and hotkeys[i].is_pressed():
 			_preview(i)
 			inspecting = true
+
+
+func _release_skill(i: int) -> void:
+	if held_skill == i:
+		held_skill = -1
+		hold_serial += 1
+
+
+func _advance_skill_tip(delta: float) -> void:
+	if touch_tip_left <= 0. or (hovered >= 0 and hovered == held_skill):
+		return
+	touch_tip_left = maxf(0., touch_tip_left - delta)
+	if touch_tip_left == 0.:
+		hovered = -1
+		_redraw()
 
 
 func _activate(i: int) -> void:
@@ -868,11 +886,7 @@ func _process(delta: float) -> void:
 	age = frame_age.call(info, previous, delta) if frame_age.is_valid() else previous + delta
 	if age < previous:
 		_redraw()
-	if touch_tip_left > 0:
-		touch_tip_left -= delta
-		if touch_tip_left <= 0:
-			hovered = -1
-			_redraw()
+	_advance_skill_tip(delta)
 	_advance_reward(delta)
 	if reward_left > 0 and find_id:
 		find_button.position = _reward_rect().position + Vector2(4, 4)

@@ -56,6 +56,8 @@ Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to
 walk slowly. Release Shift to run again. On a tablet, drag the stick a
 little way from its center to walk, or farther to run.
 
+Hold an ability on the action bar to read it on a touchscreen. Lift your finger to finish inspecting it, then tap to cast. On a computer, hover to inspect. Springwell previews the ally and health gain based on current injuries. The result can change while the spell is casting.
+
 Tap **Space** to jump, even while running. [Compare all nine jumps](docs/proofs/expedition-first-Xlwdq7iT/poses.webp). Scroll to zoom, drag with the left mouse button to look around and press **Home** to reset the view.
 
 Alden rides the Riverfolk Bay, Brin the Cragborn Ram, Rook the Ashfall Boar and Mira the Brightleaf Stag. Fenn rides the Tideglass Nightfin, a reef panther with six glowing tendrils. Sol rides the Moonclaw Behemoth, a horned beast with a segmented scorpion tail. Kest’s Cloudbreak Drake spreads its wings during jumps, Vara’s Aurora Lynx trails three luminous tails and Oren’s Elder Groveback carries a tree and mushrooms on its shell. Put the rider in the lead and press **F4** to preview their mount. Finish that rider’s origin and reach company level 4. At Bram’s Provisions, choose **Trade → Stable**. Each mount costs 100 gold. Use **F4** or **Ride** to travel 45% faster with your party in the Vale and wilderness.

@@ -1,6 +1,9 @@
 package main
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 // Project only this paid cast. Movement, injury and control changes can all
 // change the recipients between snapshots, so never save these amounts.
@@ -20,10 +23,40 @@ func (f *fieldSession) incomingMend() (gain [enemyID]int) {
 		targetID = cast.Target
 	}
 
+	patient, _ := strings.CutPrefix(targetID, "ally:")
+	return f.projectMend(i, automatic, patient)
+}
+
+func (f *fieldSession) mendForecast(s fieldSkill, party []fieldMember) string {
+	if !s.Learned || s.Locked || s.Reason != "" {
+		return ""
+	}
+	count, total, recipient := 0, 0, 0
+	for target, gain := range f.projectMend(s.Owner, false, "") {
+		if gain > 0 {
+			count++
+			total += gain
+			recipient = target
+		}
+	}
+	switch count {
+	case 0:
+		if f.injured(f.Progress) < 0 {
+			return "Living allies at full health"
+		}
+		return ""
+	case 1:
+		m := party[recipient]
+		return fmt.Sprintf("%s   +%d HP   ·   %d → %d / %d", m.Name, total, m.HP, m.HP+total, m.MaxHP)
+	default:
+		return fmt.Sprintf("%d allies   ·   +%d HP total", count, total)
+	}
+}
+
+func (f *fieldSession) projectMend(i int, automatic bool, patient string) (gain [enemyID]int) {
 	level := f.heroLevel(f.Lineup[i])
 	projected := f.Progress
 	nectar := f.incomingNectar(i, automatic)
-	patient, _ := strings.CutPrefix(targetID, "ally:")
 	for target, amount := range f.mendAmountsFor(i, level, f.signatures(), automatic, patient) {
 		if amount == 0 || projected.HP[target] <= 0 {
 			continue

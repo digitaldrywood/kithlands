@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Reading Springwell before casting
+
+The [old tip](proofs/expedition-springwell-em2XPk/inspecting-3655.webp) [disappeared mid-hold](proofs/expedition-springwell-em2XPk/still-reading-3655.webp). I checked [the enlarged panel at 3.5 seconds](proofs/expedition-springwell-em2XPk/still-reading-3658.webp), [release](proofs/expedition-springwell-em2XPk/released-3658.webp) and [mouse hover](proofs/expedition-springwell-em2XPk/inspecting-3659.webp) in Chrome. Releasing sent no action. A separate tap started a cast. The [result after switching to Rook](proofs/expedition-springwell-em2XPk/healed-3658.webp) matched the forecast of 37 HP for Alden, from 47 to 84 of 89. The server uses current injuries and reach. Conditions can change before the heal lands.
+
+Ran nice -n 19 go test . -run '^Test(MendForecast|IncomingMend|DirectedMend)' -count=1 in server/cmd/mill_preview, FIELD_PORT=21723 nice -n 18 bash scripts/expedition.command build, nice -n 19 godot --headless --path client/tmp/expedition-21723/game --script "$PWD/scripts/field_action_tip_test.gd" and nice -n 19 node client/e2e/expedition-party-battle.mjs 21723 --incoming with and without --touch. A physical tablet remains to be checked.
+
 ## December 18 · Browser memory across nine homelands
 
 On macOS run FIELD_PROFILE=1 FIELD_PORT=21721 nice -n 18 bash scripts/expedition.command web, then nice -n 19 node client/e2e/expedition-travel.mjs 21721 10 --rss. The isolated browser pauses at Sol for garbage collection and a ps snapshot of the Chrome processes reported by its own debugging session. RSS includes shared pages and should not be summed as unique memory. The [90 visits](proofs/expedition-memory-UlKmuE/visits.csv) passed with zero orphan nodes or stale enemies. On circuits 2–10 each homeland returned to exactly the same texture and buffer totals at its own stop. At Sol the renderer grew from 1060.7 to 1064.9 MiB and the GPU process from 665.7 to 680.9 MiB over all ten circuits. Resources went from 1153 to 1158. This warrants a longer check before claiming a plateau.

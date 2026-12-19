@@ -386,6 +386,9 @@ try {
       );
     }
     if (incoming) {
+      entry.forecast = f.skills?.find((s) => s.id === "mend")?.forecast;
+      entry.recipient = f.party[0].name;
+      entry.maximum = f.party[0].max_hp;
       entry.projection = f.party.map((h) => h.incoming_heal ?? 0);
       entry.support = f.party[2].tactic.channel?.cast;
     }
@@ -1289,6 +1292,39 @@ try {
   } else if (incoming) {
     await page.waitForTimeout(150);
     await shot("wounded");
+    if (portrait && engine === chromium) {
+      const actions = [];
+      const collect = (request) => {
+        if (request.method() === "POST" && request.url().includes("/step?")) {
+          const action = request.postDataJSON().action;
+          if (action) actions.push(action);
+        }
+      };
+      page.on("request", collect);
+      const touch = await browser.newCDPSession(page);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: 349, y: 973 }],
+      });
+      await page.waitForTimeout(700);
+      await shot("inspecting");
+      await page.waitForTimeout(2800);
+      await shot("still-reading");
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await page.waitForTimeout(250);
+      await shot("released");
+      page.off("request", collect);
+      assert.deepEqual(actions, [], "Inspecting a skill issued a command");
+    } else if (!portrait) {
+      await page.mouse.move(515, 640);
+      await page.mouse.move(526, 650, { steps: 4 });
+      await page.waitForTimeout(250);
+      await shot("inspecting");
+      await page.mouse.move(600, 480);
+    }
     const initial = trace.at(-1);
     const start = trace.length;
     if (portrait) await page.touchscreen.tap(349, 973);
@@ -1320,6 +1356,10 @@ try {
     assert.equal(resolved.leader, 1);
     assert.deepEqual(resolved.projection, empty);
     assert.equal(resolved.hp[0], initial.hp[0] + amount);
+    assert.equal(
+      initial.forecast?.replace(/\s+/g, " "),
+      `${initial.recipient} +${amount} HP · ${initial.hp[0]} → ${resolved.hp[0]} / ${initial.maximum}`,
+    );
     const heals = frames.flatMap((f) =>
       f.hits.filter(([, kind]) => kind === "mend"),
     );

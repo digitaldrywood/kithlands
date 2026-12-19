@@ -26,10 +26,17 @@ func run() -> void:
 	# Simulate the completed inspection delay, then release without an order.
 	hud._preview(0)
 	hud.inspecting = true
+	hud._advance_skill_tip(6.)
+	assert(hud.hovered == 0 and hud.touch_tip_left == 2.7)
+	guard.button_up.emit()
 	guard.pressed.emit()
 	assert(orders.size() == 1 and hud.hovered == 0)
 	guard.mouse_exited.emit()
 	assert(hud.hovered == 0)
+	hud._advance_skill_tip(2.5)
+	assert(hud.hovered == 0)
+	hud._advance_skill_tip(.3)
+	assert(hud.hovered == -1)
 	guard.button_down.emit()
 	assert(hud.hovered == -1 and hud.touch_tip_left == 0)
 	hud.skills[0].locked = true

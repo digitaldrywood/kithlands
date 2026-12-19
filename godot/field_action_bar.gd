@@ -38,21 +38,42 @@ static func _keycap(hud, r: Rect2, key: String) -> void:
 
 
 static func tooltip(hud) -> void:
-	if hud.hovered < 0 or hud.hovered >= hud.skills.size() or hud.info.cast:
+	if hud.hovered < 0 or hud.hovered >= hud.skills.size() or (hud.info.cast and not hud.touch):
 		return
 	var s: Dictionary = hud.skills[hud.hovered]
 	var r: Rect2 = hud.hotkeys[hud.hovered].get_rect()
-	var compact: bool = hud.sheet.size.x < 1042
-	var edge := 12 if compact else 296
-	var x := clampf(r.get_center().x - 224, edge, hud.sheet.size.x - edge - 448)
-	var y := r.position.y - 204
 	var link_left: float = hud.GUIDE.link_left(s, hud.age)
-	if link_left > 0.:
-		y -= 26
-	if hud.sheet.size.x < 940:
-		y -= 174 + hud.options.size() * 49
-	var pane := Rect2(x, y, 448, 198 if link_left > 0. else 172)
-	hud.overlay_areas.append(pane)
+	var forecast: String = s.get("forecast", "")
+	var height := 172 + (26 if link_left > 0. else 0) + (28 if forecast else 0)
+	var area: Vector2 = hud.sheet.size
+	var zoom := 1.
+	if hud.touch:
+		var portrait_scale := 1.5 if area.y > area.x else 1.15
+		zoom = clampf(portrait_scale / hud.sheet.scale.x, 1., minf(1.55, (area.x - 24.) / 448.))
+	var extent := Vector2(448, height) * zoom
+	var edge := 12. if area.x < 1042 or hud.touch else 296.
+	var left := clampf(r.get_center().x - extent.x * .5, edge, area.x - edge - extent.x)
+	var bottom := r.position.y - (64. if hud.info.cast else 32.)
+	if area.x < 940:
+		bottom -= 174 + hud.options.size() * 49
+	elif hud.touch and hud.joystick.visible:
+		left = maxf(left, hud.joystick.get_rect().end.x + 10.)
+	var bounds := Rect2(Vector2(left, bottom - extent.y).round(), extent)
+	for notice: Rect2 in hud.overlay_areas:
+		if bounds.intersects(notice.grow(6.)):
+			var above := notice.position.y - extent.y - 8.
+			if above < 8.:
+				return
+			bounds.position.y = above
+	bounds.position.y = maxf(8., bounds.position.y)
+	hud.overlay_areas.append(bounds)
+	if hud.touch:
+		var tip := Vector2(r.get_center().x, r.position.y - 8.)
+		hud.canvas.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -10), tip + Vector2(9, -10)]), hud.GOLD)
+	hud.canvas.draw_set_transform(bounds.position, 0., Vector2.ONE * zoom)
+	var x := 0.
+	var y := 0.
+	var pane := Rect2(x, y, 448, height)
 	var owner := int(s.owner)
 	var has_owner: bool = owner >= 0 and owner < hud.info.party.size()
 	var accent: Color = hud.ACCENTS[owner] if has_owner else hud.GOLD
@@ -93,6 +114,10 @@ static func tooltip(hud) -> void:
 		Color("a4d6ff"),
 		HORIZONTAL_ALIGNMENT_LEFT
 	)
+	if forecast:
+		hud._box(Rect2(x + 12, y + 134, 424, 26), Color("367767"), Color("123837"), 4)
+		hud._text(Rect2(x + 20, y + 134, 408, 26), forecast, 16, Color("b1f7d4"), HORIZONTAL_ALIGNMENT_LEFT)
+		y += 28
 	hud.canvas.draw_line(Vector2(x + 13, y + 135), Vector2(x + 434, y + 135), hud.BRASS, 1)
 	var hint: String = hud._requirement(s)
 	var color := Color("ffb496") if s.get("reason", "") else Color("9ee7ab")
@@ -116,6 +141,7 @@ static func tooltip(hud) -> void:
 		var text := "%s  ·  %s %ss" % [s.link_name, label, countdown(link_left)]
 		var ink := Color("83ebd5") if active else Color("bcd5ff")
 		hud._text(Rect2(x + 13, y + 165, 422, 25), text, 15, ink, HORIZONTAL_ALIGNMENT_LEFT)
+	hud.canvas.draw_set_transform(Vector2.ZERO, 0., Vector2.ONE)
 
 
 static func _caster(hud, r: Rect2, skill: Dictionary) -> void:
