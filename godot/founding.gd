@@ -67,6 +67,8 @@ var zoom_button: Button
 var armor_button: Button
 var compare_button: Button
 var comparisons: Array[Button] = []
+var compare_tabs: Array[Button] = []
+var show_skills := false
 var comparing := false
 var homeland_button: Button
 var back_to_classes: Button
@@ -150,6 +152,11 @@ func _ready() -> void:
 		heroes.append(_button(_choose.bind(i)))
 	compare_button = _button(_toggle_comparison)
 	compare_button.accessibility_name = "Compare starting equipment and stats"
+	for label in ["Stats", "Skills"]:
+		var tab := _button(_compare_page.bind(label == "Skills"))
+		tab.accessibility_name = "Compare " + label.to_lower()
+		tab.hide()
+		compare_tabs.append(tab)
 	practice = _button(_practice)
 	practice.draw.connect(_draw_play)
 	STAGE.setup(self, figures, camera)
@@ -283,11 +290,17 @@ func _redress(distance: float) -> void:
 	_zoom(distance)
 
 
+func _compare_page(skills: bool) -> void:
+	show_skills = skills
+	panel.queue_redraw()
+
+
 func _toggle_comparison() -> void:
 	_cancel_practice()
 	if editing:
 		_toggle_style()
 	comparing = not comparing
+	show_skills = false
 	drag = false
 	compare_button.accessibility_name = "Show hero" if comparing else "Compare starting equipment and stats"
 	for b in turns + [armor_button, zoom_button, crop]:
@@ -620,6 +633,11 @@ func _specialize(i: int) -> void:
 		classes[j].accessibility_name = "%s. %s. %s. %s" % [
 			CLASS_PICKER.describe(option, j == path), _weapon(option), _starting_stats(option), option.lesson.name
 		]
+		if option.lesson.has("rank_description"):
+			classes[j].accessibility_name += ". %d mana, %.1f seconds cooldown. Level %d, %s. %s" % [
+				option.lesson.cost, option.lesson.cooldown, option.lesson.rank_level,
+				option.lesson.rank_name, option.lesson.rank_description
+			]
 		comparisons[j].accessibility_name = classes[j].accessibility_name
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
@@ -750,6 +768,10 @@ func _layout_classes() -> void:
 		panel.move_child(button, practice.get_index())
 		comparisons.append(_button(_specialize.bind(classes.size())))
 		classes.append(button)
+	for i in compare_tabs.size():
+		compare_tabs[i].visible = comparing
+		compare_tabs[i].position = card.position + Vector2(263 + 95 * i, 1)
+		compare_tabs[i].size = Vector2(91, 44)
 	var stride := 382. / count
 	for i in comparisons.size():
 		var row := comparisons[i]
@@ -1033,11 +1055,17 @@ func _draw_comparison(h: Dictionary) -> void:
 	panel.draw_style_box(_style(INK, EDGE, 7), card.grow(4))
 	var x := card.position.x
 	var y := card.position.y
-	var title := "Level %d   ·   %s" % [starting_level, h.ancestry]
-	_text(title, x, y + 26, card.size.x, 20, GOLD, true)
+	var title := "Lv %d   ·   %s" % [starting_level, h.ancestry]
+	_text(title, x + 8, y + 29, 247, _fit_size(bold, title, 247, 19), GOLD, true)
+	for i in compare_tabs.size():
+		var tab := _plate(compare_tabs[i], show_skills == (i == 1))
+		_text(["Stats", "Skills"][i], tab.position.x, tab.position.y + 28, tab.size.x, 17, GOLD, true)
+	if show_skills:
+		_draw_skill_comparison(h)
+		return
 	var labels := ["Class", "HP", "Power", "Armor", "Reach"]
 	for j in labels.size():
-		_text(labels[j], x + (10 if j == 0 else 185 + 65 * (j - 1)), y + 58, 175 if j == 0 else 65, 16, DIM, true)
+		_text(labels[j], x + (10 if j == 0 else 185 + 65 * (j - 1)), y + 63, 175 if j == 0 else 65, 16, DIM, true)
 	for i in h.classes.size():
 		var option: Dictionary = h.classes[i]
 		var row := _plate(comparisons[i], i == path)
@@ -1054,6 +1082,31 @@ func _draw_comparison(h: Dictionary) -> void:
 			armor += " (up to " + option.armor_type + ")"
 		var gear := "%s   ·   %s   ·   %s" % [option.role, _weapon(option), armor]
 		_text(gear, x + 18, mid + 21, 422, _fit_size(regular, gear, 422, 16), Color(ROLE[option.role]))
+
+
+func _draw_skill_comparison(h: Dictionary) -> void:
+	var columns := [148, 117, 62, 105]
+	var labels := ["Class", "First skill", "Mana", "Cooldown"]
+	var x := card.position.x + 13.
+	for j in columns.size():
+		_text(labels[j], x, card.position.y + 63, columns[j], 16, DIM, true)
+		x += columns[j]
+	for i in h.classes.size():
+		var option: Dictionary = h.classes[i]
+		var first: Dictionary = option.lesson
+		var row := _plate(comparisons[i], i == path)
+		var mid := row.get_center().y
+		var color := GOLD if i == path else MILK
+		var values := [option.title, first.name, str(first.cost), "%.1f s" % first.cooldown]
+		x = card.position.x + 13.
+		for j in columns.size():
+			var pt := _fit_size(bold, values[j], columns[j] - 4, 17)
+			_text(values[j], x, mid - 15, columns[j], pt, color, true)
+			x += columns[j]
+		var rank := "Lv %d   ·   %s" % [first.rank_level, first.rank_name]
+		_text(rank, row.position.x, mid + 6, row.size.x, 16, Color(ROLE[option.role]), true)
+		var detail: String = first.rank_description
+		_text(detail, row.position.x + 4, mid + 27, row.size.x - 8, _fit_size(regular, detail, row.size.x - 8, 16), MILK)
 
 
 func _weapon(c: Dictionary) -> String:

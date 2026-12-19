@@ -14,6 +14,10 @@ func _run() -> void:
 	create_timer(10.).timeout.connect(func(): quit(1))
 	var gallery := Founding.new()
 	root.add_child(gallery)
+	var combat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_combat.json"))
+	for rank in combat.apprentice.values():
+		var size := gallery._fit_size(gallery.regular, rank.description, 432, 16)
+		assert(gallery.regular.get_string_size(rank.description, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= 432, rank.description)
 	var holder := Control.new()
 	holder.size = Vector2(494, 463)
 	root.add_child(holder)
@@ -36,7 +40,8 @@ func _run() -> void:
 			"id": info[0], "title": info[1], "role": info[2],
 			"starter_armor": info[3], "armor_type": info[3],
 			"difficulty": "Easy", "playstyle": "Hold the front line",
-			"lesson": {"name": "Lesson", "description": "Preview an ability."},
+			"lesson": {"name": "Lesson", "description": "Preview an ability.", "cost": 8, "cooldown": 3.8,
+				"rank_name": "Pledge", "rank_level": 2, "rank_description": "Heal one ally. Reduce their next hit by up to 3 within 4 s."},
 			"signature": "Signature", "starter_prop": "Equipment",
 			"description": "A sweeping strike keeps packs at bay."
 		})
@@ -81,6 +86,11 @@ func _run() -> void:
 					assert(button.accessibility_name.contains(option[key]))
 			gallery.compare_button.pressed.emit()
 			assert(gallery.comparing and not gallery.crop.visible and not gallery.armor_button.visible)
+			for tab in gallery.compare_tabs:
+				assert(tab.visible and gallery.card.encloses(tab.get_rect()))
+				assert(not tab.get_rect().intersects(gallery.comparisons[0].get_rect()))
+			gallery.compare_tabs[1].pressed.emit()
+			assert(gallery.show_skills and "8 mana" in gallery.comparisons[0].accessibility_name)
 			previous = Rect2()
 			for i in gallery.comparisons.size():
 				var row := gallery.comparisons[i]
@@ -94,6 +104,7 @@ func _run() -> void:
 				row.pressed.emit()
 				assert(gallery.path == i and gallery.comparing)
 			gallery.compare_button.pressed.emit()
+			assert(not gallery.compare_tabs[0].visible and not gallery.show_skills)
 			assert(not gallery.comparing and gallery.crop.visible and gallery.armor_button.visible)
 			assert(gallery.path == count - 1)
 			gallery.show()

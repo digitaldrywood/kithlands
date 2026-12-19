@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Compare skills before creation
+
+Choose Compare and switch between Stats and Skills. Each row shows the starting ability’s mana cost and cooldown and the level-two effect. Compare [Alden on desktop](proofs/expedition-skills-Z1BedsIS/mouse-skills-alden.webp) and [portrait](proofs/expedition-skills-Z1BedsIS/touch-skills-alden.webp) with [Brin on desktop](proofs/expedition-skills-Z1BedsIS/mouse-skills-brin.webp) and [portrait](proofs/expedition-skills-Z1BedsIS/touch-skills-brin.webp). Selected Pine Hunter in [both](proofs/expedition-skills-Z1BedsIS/mouse-compare-choice.webp) [layouts](proofs/expedition-skills-Z1BedsIS/touch-compare-choice.webp). The new level-one hero [reloaded on desktop](proofs/expedition-skills-Z1BedsIS/mouse-restored.webp) and [in portrait](proofs/expedition-skills-Z1BedsIS/touch-restored.webp) with the selected equipment.
+
+Ran go test ./cmd/mill_preview -run '^TestAllClassLessons$' from server against the live action bar for every class selection. Ran godot --headless --path godot --script "$PWD/scripts/field_class_picker_test.gd" --quit-after 600, node client/e2e/expedition-headwear.mjs 21809 --compare with and without --touch, make validate-data, make balance-sim, client combat_read_time.test.js, Prettier and npm run build. Chrome emulated touch. Physical tablet and native visual checks remain open.
+
 ## December 19 · Tracking a town assignment
 
 The [result at the ferry](proofs/expedition-job-3UNmsb56/work-result.webp) offers a choice to track the tank’s work. The [map](proofs/expedition-job-3UNmsb56/work-map.webp) points northeast 35 m without uncovering unexplored terrain. Tapping Track Little Lock in the [roster](proofs/expedition-job-3UNmsb56/project-roster.webp) switched the [HUD](proofs/expedition-job-3UNmsb56/switched.webp) to Mira’s job 88 m southeast. [Reopening the roster](proofs/expedition-job-3UNmsb56/roster-switched.webp) confirmed the change. The party stayed beside Ivo throughout.

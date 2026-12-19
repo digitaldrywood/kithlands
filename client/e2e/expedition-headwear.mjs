@@ -246,7 +246,11 @@ try {
       const toggle = () => press(touch ? 755 : 1178, touch ? 722 : 99);
       await toggle();
       await shot("compare-alden");
+      await press(touch ? 770 : 815, 102);
+      await shot("skills-alden");
       await press(touch ? 74 : 101, 307);
+      await shot("skills-brin");
+      await press(touch ? 672 : 715, 102);
       await shot("compare-brin");
       await press(touch ? 74 : 101, 196);
       chosen = paths[1];

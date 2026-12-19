@@ -10,17 +10,20 @@ import (
 )
 
 type firstLesson struct {
-	Weapon      string  `json:"weapon"`
-	MaxHP       int     `json:"max_hp"`
-	Power       int     `json:"power"`
-	Armor       int     `json:"armor"`
-	Reach       float64 `json:"reach"`
-	RankName    string  `json:"rank_name"`
-	RankLevel   int     `json:"rank_level"`
-	Name        string  `json:"name"`
-	Description string  `json:"description"`
-	Level       int     `json:"level"`
-	Party       int     `json:"party"`
+	Weapon          string  `json:"weapon"`
+	MaxHP           int     `json:"max_hp"`
+	Power           int     `json:"power"`
+	Armor           int     `json:"armor"`
+	Reach           float64 `json:"reach"`
+	Cost            int     `json:"cost"`
+	Cooldown        float64 `json:"cooldown"`
+	RankName        string  `json:"rank_name"`
+	RankDescription string  `json:"rank_description"`
+	RankLevel       int     `json:"rank_level"`
+	Name            string  `json:"name"`
+	Description     string  `json:"description"`
+	Level           int     `json:"level"`
+	Party           int     `json:"party"`
 }
 
 // ClassGuide describes learning effort independently of campaign difficulty.
@@ -375,12 +378,14 @@ func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classC
 				g.Company[0].Class = c.statClass
 				member := g.memberWithArmor(state{Size: 1}, 0, f.rules.StarterDefense[c.StarterArmor])
 				power, armor, _ := f.startingBonuses(c.Trait, passive)
+				rank := f.rules.Apprentice[c.ID]
 				out[i].Lesson = &firstLesson{
 					Weapon: f.regalia(fieldHero{ClassID: c.ID, StarterProp: c.StarterProp}).Main,
 					MaxHP:  member.MaxHP, Power: member.WeaponPower + power, Armor: member.ArmorAbsorb + armor,
 					Reach: basicReach(s.Owner, f.rules.Mastery.Trees.Classes[c.Trait].Melee, false),
 					Name:  basic.Name, Description: basic.Description, Level: f.rules.SignatureLevel, Party: enemyID,
-					RankName: f.rules.Apprentice[c.ID].Name, RankLevel: f.rules.ApprenticeLevel,
+					Cost: basic.Cost, Cooldown: basic.Cooldown,
+					RankName: rank.Name, RankDescription: rank.Description, RankLevel: f.rules.ApprenticeLevel,
 				}
 				break
 			}

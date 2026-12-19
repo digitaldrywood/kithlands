@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -236,6 +237,10 @@ func TestAllClassLessons(t *testing.T) {
 				count++
 				if s.Name != c.Lesson.Name || s.Description != c.Lesson.Description || s.UpgradeName != c.Signature || s.UpgradeParty != c.Lesson.Party || s.UpgradeLevel != c.Lesson.Level || s.AOE || s.Cooldown <= 0 || s.Cost <= 0 {
 					t.Fatalf("%s %s: lesson %#v does not match %#v", hero.ID, c.ID, c.Lesson, s)
+				}
+				next := fmt.Sprintf("Lv %d · %s — %s", c.Lesson.RankLevel, c.Lesson.RankName, c.Lesson.RankDescription)
+				if s.Cost != c.Lesson.Cost || s.Cooldown != c.Lesson.Cooldown || s.NextRank != next {
+					t.Fatalf("%s %s: preview %d/%.2f/%q, action bar %d/%.2f/%q", hero.ID, c.ID, c.Lesson.Cost, c.Lesson.Cooldown, next, s.Cost, s.Cooldown, s.NextRank)
 				}
 				seen[s.Name] = true
 			}
