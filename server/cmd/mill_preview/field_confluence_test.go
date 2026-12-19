@@ -78,8 +78,42 @@ func (c *campaign) followFrontier() {
 	}
 }
 
+func (c *campaign) recoverArchivist(route string) {
+	c.f = reloadOrders(c.t, c.f)
+	if route == "reclaim" {
+		c.tick("recovery:release")
+		c.f = reloadOrders(c.t, c.f)
+		c.tick("recovery:walk")
+		for range 60 {
+			if c.f.canReclaim() {
+				break
+			}
+			c.turn("")
+		}
+	}
+	c.tick("recovery:" + route)
+	if c.f.departed() || !c.f.Rescue.Active || c.f.frontierStage().Patrol != "cf_boss" {
+		c.fail("lost the Archivist encounter")
+	}
+	c.f = reloadOrders(c.t, c.f)
+	leader := tank
+	c.input(fieldCommand{Leader: &leader})
+}
+
 func (c *campaign) rescueRoute(stopAtBoss bool) {
+	checkRecovery := c.companionsOnly && c.f.graveyards
+
 	for range 750 {
+		if checkRecovery && c.f.departed() {
+			if c.wipes != 1 || c.f.frontierStage().Patrol != "cf_boss" {
+				c.fail("unexpected defeat before the Archivist")
+			}
+			c.recoverArchivist("reclaim")
+			c.companionsOnly = false
+			c.f.graveyards = true
+			c.report("Reclaimed at the Archivist")
+			continue
+		}
 		if stopAtBoss && c.v.Combat && c.f.Target == "cf_boss" && c.f.frontierWard() == "" {
 			return
 		}
@@ -260,25 +294,7 @@ func resumeStations(t *testing.T, proactive bool, route string) {
 			if !live || retried || c.wipes != 1 || c.f.frontierStage().Patrol != "cf_boss" || c.f.count("reefglass") != 0 {
 				c.fail("unexpected defeat")
 			}
-			c.f = reloadOrders(t, c.f)
-			if route == "reclaim" {
-				c.tick("recovery:release")
-				c.f = reloadOrders(t, c.f)
-				c.tick("recovery:walk")
-				for range 60 {
-					if c.f.canReclaim() {
-						break
-					}
-					c.turn("")
-				}
-			}
-			c.tick("recovery:" + route)
-			if c.f.departed() || !c.f.Rescue.Active || c.f.frontierStage().Patrol != "cf_boss" {
-				c.fail("lost the Archivist encounter")
-			}
-			c.f = reloadOrders(t, c.f)
-			leader := tank
-			c.input(fieldCommand{Leader: &leader})
+			c.recoverArchivist(route)
 			c.enableCompanionAuto()
 			retried = true
 			continue

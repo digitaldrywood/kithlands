@@ -1,0 +1,41 @@
+policy,checkpoint,elapsed_seconds,combat_seconds,encounters,minimum_health_percent,knockdowns
+active,Founding party,301.9,44.8,9,68,0
+active,Valley trades,700.1,89.0,30,68,0
+active,Belfry,941.7,162.2,49,60,0
+active,Amber Court,1034.3,187.4,52,59,0
+active,Valley patrols,1451.7,251.4,87,59,0
+active,All origins,2035.9,355.9,108,59,0
+active,Five contracts,2473.7,476.5,131,59,0
+active,All first contracts,2881.5,591.8,147,59,0
+active,Confluence,3294.4,689.2,163,59,0
+active,All second contracts,4179.4,980.3,202,59,0
+slower,Founding party,365.2,48.1,9,68,0
+slower,Valley trades,831.6,108.0,33,68,0
+slower,Belfry,1094.2,192.8,53,38,0
+slower,Amber Court,1204.1,219.9,56,38,0
+slower,Valley patrols,1655.2,289.3,92,38,0
+slower,All origins,2384.9,402.1,113,38,0
+slower,Five contracts,2884.0,558.6,136,38,0
+slower,All first contracts,3353.2,710.4,152,38,0
+slower,Confluence,3805.1,832.7,169,38,0
+skip player counters,Founding party,301.9,44.8,9,68,0
+skip player counters,Valley trades,708.5,97.7,31,20,0
+skip player counters,Belfry,952.8,175.2,51,20,0
+skip player counters,Amber Court,1051.9,204.2,55,20,0
+skip player counters,Valley patrols,1469.5,267.0,90,20,0
+skip player counters,All origins,2052.2,370.5,111,20,0
+skip player counters,Five contracts,2494.5,496.1,134,20,0
+skip player counters,All first contracts,2910.4,621.1,150,20,0
+skip player counters,Confluence,3329.6,727.0,166,20,0
+skip player counters,All second contracts,4233.7,1040.9,205,20,0
+basic until reclaim,Founding party,301.9,44.8,9,68,0
+basic until reclaim,Valley trades,728.5,127.5,33,28,0
+basic until reclaim,Belfry,1003.4,242.7,53,28,0
+basic until reclaim,Amber Court,1113.2,283.4,56,6,0
+basic until reclaim,Valley patrols,1530.4,357.2,91,6,0
+basic until reclaim,All origins,2115.8,463.5,112,6,0
+basic until reclaim,Five contracts,2630.0,664.0,135,6,0
+basic until reclaim,All first contracts,3094.6,840.4,151,6,0
+basic until reclaim,Reclaimed at the Archivist,3537.6,988.4,167,0,3
+basic until reclaim,Confluence,3580.3,1016.9,168,0,3
+basic until reclaim,All second contracts,4465.4,1308.1,207,0,3

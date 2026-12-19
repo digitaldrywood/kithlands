@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -777,9 +778,17 @@ func (c *campaign) forgeStonecut(visit func(string)) {
 	}
 }
 
-func TestFieldCampaign(t *testing.T)        { runFieldCampaign(t, false) }
-func TestFieldCampaignRelaxed(t *testing.T) { runFieldCampaign(t, true) }
-func runFieldCampaign(t *testing.T, relaxed bool) {
+func TestFieldCampaign(t *testing.T)        { runFieldCampaign(t, false, "") }
+func TestFieldCampaignRelaxed(t *testing.T) { runFieldCampaign(t, true, "") }
+func TestFieldCampaignPressure(t *testing.T) {
+	if os.Getenv("KITHLANDS_CAMPAIGN_PRESSURE") != "1" {
+		t.Skip("extended campaign comparison")
+	}
+	for _, mode := range []string{"uncountered", "basic"} {
+		t.Run(mode, func(t *testing.T) { runFieldCampaign(t, false, mode) })
+	}
+}
+func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
 	if testing.Short() {
 		t.Skip("full campaign")
 	}
@@ -802,6 +811,8 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 		t.Fatal(err)
 	}
 	c := &campaign{walkQuests: true, collectNearby: true, relaxed: relaxed, t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
+	c.skipCounters = mode == "uncountered"
+	c.companionsOnly = mode == "basic"
 	c.visit("plot")
 	c.visit("mint")
 	for _, h := range f.heroes[:3] {
@@ -956,8 +967,13 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 		}
 	}
 	c.report("All first contracts")
+	c.f.graveyards = mode == "basic"
 	c.rescue()
 	c.report("Confluence")
+	if mode == "basic" && (c.wipes != 1 || c.companionsOnly) {
+		c.fail("expected one defeat and a successful return")
+	}
+	f = c.f
 	if !c.relaxed {
 		for _, h := range f.heroes {
 			c.visit("camp")
