@@ -9,6 +9,7 @@ var _triangles: Array[int] = []
 var _fighting := 0
 var _sampling := false
 var _failed := false
+var _coast_motion := false
 
 
 func _ready() -> void:
@@ -111,7 +112,8 @@ func _tour() -> void:
 	var glass := OS.get_environment("FIELD_GLASS") == "1"
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
 	var bounce := OS.get_environment("FIELD_LAVA_BOUNCE") == "1"
-	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep or bounce
+	_coast_motion = OS.get_environment("FIELD_COAST_MOTION") == "1"
+	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep or bounce or _coast_motion
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
 	var banks := OS.get_environment("FIELD_BANKS") == "1"
@@ -134,7 +136,8 @@ func _tour() -> void:
 		glass = "glass=1" in flags
 		sweep = "reef_sweep=1" in flags
 		bounce = "lava_bounce=1" in flags
-		geology = "geology=1" in flags or sweep or bounce
+		_coast_motion = "coast_motion=1" in flags
+		geology = "geology=1" in flags or sweep or bounce or _coast_motion
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		banks = "banks=1" in flags
@@ -517,8 +520,47 @@ func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool,
 	await _window(place + "-" + kind.to_lower(), 1200)
 	if bounce and kind == "Basalt":
 		await _lava_study()
+	if _coast_motion and kind in ["Basalt", "Atoll"]:
+		await _coast_arc(camera, focus, place)
 	if sweep and kind == "Atoll":
 		await _reef_sweep(camera, focus)
+	camera.transform = original
+
+
+func _coast_arc(camera: Camera3D, focus: Vector3, place: String) -> void:
+	var original := camera.transform
+	if place == "fenn":
+		var closest := INF
+		for node in game.region._landscape_root.get_children():
+			if not node is MultiMeshInstance3D or not node.material_override is ShaderMaterial or node.material_override.shader != preload("res://ribbon_kelp.gdshader"):
+				continue
+			for i in node.multimesh.instance_count:
+				var tuft: Transform3D = node.global_transform * node.multimesh.get_instance_transform(i)
+				if tuft.basis.x.length() < .8:
+					continue
+				var center := tuft.origin + Vector3.UP * .76
+				var distance := camera.global_position.distance_to(center)
+				if distance < closest and not camera.is_position_behind(center):
+					closest = distance
+					focus = center
+		if closest == INF:
+			push_error("Missing ribbon kelp")
+			_failed = true
+			return
+	var arm := (camera.global_position - focus).slide(Vector3.UP).normalized()
+	if place == "fenn":
+		arm = -arm
+	for frame in 145:
+		var t := frame / 144.
+		var yaw := lerpf(-.6, .6, t)
+		var distance := (3.8 if place == "fenn" else 5.3) - 1.2 * sin(t * PI)
+		camera.global_position = focus + distance * (arm.rotated(Vector3.UP, yaw) + Vector3.UP * .54)
+		camera.look_at(focus)
+		await RenderingServer.frame_post_draw
+		if frame % 18 == 0:
+			_capture_motion("%s-coast%02d" % [place, frame / 18], {"frame": frame, "yaw": yaw, "radius": distance})
+	if OS.has_feature("web"):
+		await get_tree().create_timer(.6).timeout
 	camera.transform = original
 
 

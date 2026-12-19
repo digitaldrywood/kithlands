@@ -24,12 +24,35 @@ func _tuft() -> ArrayMesh:
 				for k in 4:
 					var uv := Vector2(float(k in [1, 2]), t if k >= 2 else t - .1)
 					_paint[_paint.size() - 4 + k] = Color(uv.x, uv.y, j / 11., 1.)
+				if i > 1:
+					var join := (_normals[-1] + _normals[-5]).normalized()
+					for index in [-6, -5, -4, -3]:
+						_normals[index] = join
 			a = p - edge
 			b = p + edge
 	return finish()
 
 
+static func entrances(batches: Dictionary) -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	for key in batches:
+		if key[0] in ["Glasshouse", "Dispensary"]:
+			for house: Transform3D in batches[key]:
+				result.append(house.affine_inverse())
+	return result
+
+
+static func blocks_entry(doors: Array[Transform3D], root: Vector3, size: float) -> bool:
+	for local in doors:
+		var p := local * root
+		var reach := size * local.basis.x.length() * 1.2
+		if absf(p.x) < .68 + reach and p.z > 2.591 - reach and p.z < 3.85 + reach:
+			return true
+	return false
+
+
 func plant(region: Node3D, chapter: Dictionary) -> void:
+	var doors := entrances(region.batches)
 	var tuft := _tuft()
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://ribbon_kelp.gdshader")
@@ -52,7 +75,8 @@ func plant(region: Node3D, chapter: Dictionary) -> void:
 				base.y = region.footing.height(base) - .105
 				var scale := size if j == 1 else size * rng.randf_range(.38, .78)
 				var axes := Basis(Y, rng.randf() * TAU).scaled(Vector3.ONE * scale)
-				beds.append(Transform3D(axes, base))
+				if not blocks_entry(doors, base, scale):
+					beds.append(Transform3D(axes, base))
 		if beds.is_empty():
 			continue
 		var instances := MultiMesh.new()

@@ -999,6 +999,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Let nine guardians threaten a retreat during their middle phase](EXPEDITION_PROGRESS.md#december-18--guardians-in-pursuit)
 - [x] [Compare three approaches to all nine first contracts at level six](EXPEDITION_PROGRESS.md#december-18--decisions-at-level-six)
 - [x] [Offer a level-appropriate three-hero contract at camp and separate the briefing from arrival](EXPEDITION_PROGRESS.md#december-18--a-contract-at-camp)
+- [x] [Bend ribbon kelp with the current, keep both reef entrances clear and inspect moving views of both coasts](EXPEDITION_PROGRESS.md#december-18--currents-and-doorways)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

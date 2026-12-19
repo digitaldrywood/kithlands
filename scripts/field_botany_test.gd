@@ -35,6 +35,8 @@ func _initialize() -> void:
 			return fail("%s has %d triangles" % [kind, triangles])
 		counts[kind] = triangles
 	scene.free()
+	if not _ribbon_beds():
+		return fail("Check kelp normals and clearance at the glasshouse and dispensary")
 	if not _reef_clearance():
 		return fail("Kelp crossed a shelf or lost its root")
 	var weather := TestWeather.new()
@@ -93,6 +95,32 @@ func _closed_columns(vertices: PackedVector3Array, normals: PackedVector3Array, 
 		if not edges.has(Vector2i(edge.y, edge.x)):
 			return false
 	return not edges.is_empty()
+
+
+func _ribbon_beds() -> bool:
+	const Shoal := preload("res://shoal.gd")
+	var mesh := Shoal.new("ribbon_kelp")._tuft()
+	var normals: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	for blade in 11:
+		for joint in range(1, 10):
+			var start := blade * 40 + joint * 4
+			for i in range(start - 2, start + 2):
+				if not normals[i].is_normalized() or not normals[i].is_equal_approx(normals[start]):
+					return false
+	for kind in ["Glasshouse", "Dispensary"]:
+		for yaw in [0., PI / 2., -PI / 2.]:
+			for size: float in [.86, 1.]:
+				var house := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), Vector3(8., .4, -12.))
+				var doors := Shoal.entrances({[kind, 1, -2]: [house]})
+				for x: float in [-1.6, 0., 1.6]:
+					var root := house * Vector3(x, 0., 2.591)
+					if not Shoal.blocks_entry(doors, root, 1.):
+						return false
+					if x != 0. and Shoal.blocks_entry(doors, root, .25):
+						return false
+				if Shoal.blocks_entry(doors, house * Vector3(0., 0., -2.591), 1.):
+					return false
+	return true
 
 
 func _reef_clearance() -> bool:

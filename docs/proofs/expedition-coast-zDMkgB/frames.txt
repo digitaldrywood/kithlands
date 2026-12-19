@@ -1,0 +1,33 @@
+PROFILE first_frame_ms 8941
+PROFILE transition fenn 2087 ms
+PROFILE fenn {"calls":347,"combat_frames":0,"fps":60.0,"frames":193,"gpu_bytes":228157929.0,"median_ms":16.6,"nodes":5418.0,"p95_ms":18.4,"primitives":257343,"slowest_ms":19.1,"static_bytes":0}
+PROFILE fenn-clean {"calls":265,"combat_frames":0,"fps":60.0,"frames":98,"gpu_bytes":228157929.0,"median_ms":16.8,"nodes":5418.0,"p95_ms":18.2,"primitives":255926,"slowest_ms":19.0,"static_bytes":0}
+PROFILE fenn-glasshouse-entry {"calls":118,"combat_frames":0,"fps":60.0,"frames":55,"gpu_bytes":228157929.0,"median_ms":16.8,"nodes":5418.0,"p95_ms":18.0,"primitives":196686,"slowest_ms":18.4,"static_bytes":0}
+PROFILE fenn-glasshouse-roof {"calls":106,"combat_frames":0,"fps":60.0,"frames":55,"gpu_bytes":228157929.0,"median_ms":16.6,"nodes":5418.0,"p95_ms":18.4,"primitives":179815,"slowest_ms":18.6,"static_bytes":0}
+PROFILE fenn-dispensary-entry {"calls":50,"combat_frames":0,"fps":59.9,"frames":55,"gpu_bytes":228157929.0,"median_ms":16.8,"nodes":5418.0,"p95_ms":18.2,"primitives":178862,"slowest_ms":18.8,"static_bytes":0}
+PROFILE fenn-dispensary-roof {"calls":53,"combat_frames":0,"fps":60.1,"frames":56,"gpu_bytes":228157929.0,"median_ms":16.7,"nodes":5418.0,"p95_ms":17.5,"primitives":182197,"slowest_ms":18.2,"static_bytes":0}
+PROFILE fenn-atoll {"calls":168,"combat_frames":0,"fps":60.1,"frames":74,"gpu_bytes":228157929.0,"median_ms":16.6,"nodes":5418.0,"p95_ms":18.3,"primitives":189049,"slowest_ms":18.5,"static_bytes":0}
+PROFILE fenn-coast00 {"frame":0,"radius":3.8,"yaw":-0.6}
+PROFILE fenn-coast01 {"frame":18,"radius":3.34077988116189,"yaw":-0.45}
+PROFILE fenn-coast02 {"frame":36,"radius":2.95147186257614,"yaw":-0.3}
+PROFILE fenn-coast03 {"frame":54,"radius":2.69134456098646,"yaw":-0.15}
+PROFILE fenn-coast04 {"frame":72,"radius":2.6,"yaw":0.0}
+PROFILE fenn-coast05 {"frame":90,"radius":2.69134456098646,"yaw":0.15}
+PROFILE fenn-coast06 {"frame":108,"radius":2.95147186257614,"yaw":0.3}
+PROFILE fenn-coast07 {"frame":126,"radius":3.34077988116189,"yaw":0.45}
+PROFILE fenn-coast08 {"frame":144,"radius":3.8,"yaw":0.6}
+PROFILE transition rook 1482 ms
+PROFILE rook {"calls":287,"combat_frames":0,"fps":60.0,"frames":194,"gpu_bytes":226973459.0,"median_ms":16.6,"nodes":5474.0,"p95_ms":18.6,"primitives":237665,"slowest_ms":24.0,"static_bytes":0}
+PROFILE rook-clean {"calls":208,"combat_frames":0,"fps":60.0,"frames":98,"gpu_bytes":226973459.0,"median_ms":16.6,"nodes":5474.0,"p95_ms":18.4,"primitives":236322,"slowest_ms":18.7,"static_bytes":0}
+PROFILE rook-basalt {"calls":73,"combat_frames":0,"fps":60.1,"frames":74,"gpu_bytes":226973459.0,"median_ms":16.6,"nodes":5474.0,"p95_ms":18.4,"primitives":120929,"slowest_ms":18.7,"static_bytes":0}
+PROFILE rook-coast00 {"frame":0,"radius":5.3,"yaw":-0.6}
+PROFILE rook-coast01 {"frame":18,"radius":4.84077988116189,"yaw":-0.45}
+PROFILE rook-coast02 {"frame":36,"radius":4.45147186257614,"yaw":-0.3}
+PROFILE rook-coast03 {"frame":54,"radius":4.19134456098646,"yaw":-0.15}
+PROFILE rook-coast04 {"frame":72,"radius":4.1,"yaw":0.0}
+PROFILE rook-coast05 {"frame":90,"radius":4.19134456098646,"yaw":0.15}
+PROFILE rook-coast06 {"frame":108,"radius":4.45147186257614,"yaw":0.3}
+PROFILE rook-coast07 {"frame":126,"radius":4.84077988116189,"yaw":0.45}
+PROFILE rook-coast08 {"frame":144,"radius":5.3,"yaw":0.6}
+PROFILE rook-caldera {"calls":79,"combat_frames":0,"fps":59.9,"frames":73,"gpu_bytes":226973459.0,"median_ms":16.8,"nodes":5474.0,"p95_ms":18.3,"primitives":119523,"slowest_ms":18.4,"static_bytes":0}
+PROFILE finished

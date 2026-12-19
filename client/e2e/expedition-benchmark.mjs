@@ -15,7 +15,8 @@ const sweep = process.env.FIELD_REEF_SWEEP === "1";
 const conversation = process.env.FIELD_CONVERSATION === "1";
 const glass = process.env.FIELD_GLASS === "1";
 const bounce = process.env.FIELD_LAVA_BOUNCE === "1";
-const geology = process.env.FIELD_GEOLOGY === "1" || sweep || bounce;
+const coast = process.env.FIELD_COAST_MOTION === "1";
+const geology = process.env.FIELD_GEOLOGY === "1" || sweep || bounce || coast;
 const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
@@ -250,7 +251,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-climb\d+|-descend\d+|-(?:glasshouse|dispensary)-(?:entry|roof)|-atoll|-speaker\d+|-square\d+|-sweep\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-climb\d+|-descend\d+|-(?:glasshouse|dispensary)-(?:entry|roof)|-atoll|-speaker\d+|-square\d+|-sweep\d+|-coast\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -278,6 +279,7 @@ async function capture(dir) {
         (geology ? "&geology=1" : "") +
         (bounce ? "&lava_bounce=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
+        (coast ? "&coast_motion=1" : "") +
         (square ? "&square=1" : "") +
         (riderGrade ? "&rider_grade=1" : "") +
         (bridgeJump ? "&bridge_jump=1" : "") +
@@ -351,6 +353,7 @@ async function capture(dir) {
                 (geology ? 3 : 0) +
                 (bounce ? 8 : 0) +
                 (sweep ? 16 : 0) +
+                (coast ? 18 : 0) +
                 (square ? 16 : 0) +
                 (exposures ? 6 : 0) +
                 (air ? 4 : 0))
