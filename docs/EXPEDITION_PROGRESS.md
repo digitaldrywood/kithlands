@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 18 · Decisions at level six
+
+[All 27 runs](proofs/expedition-handoff-VNG9av/level-six.txt) started with three level-six heroes, the homeland hero in the lineup and the same minimal gear setup. Each run covers the full contract, including waves before the guardian. The active skill routine cleared eight. Mira’s team lost Rook against the blight and wiped at the fountain. A slower routine that sometimes misses interrupts cleared all nine. The leader using only basic attacks with companion support lost all nine. Timing changes which cooldowns are available. This single seed cannot establish that slower play is generally better. Keep the fixed levels and check better-equipped trios before tuning damage. Run KITHLANDS_GUARDIAN_DECISIONS=1 go test . -run '^TestGuardianDecisions$' -count=1 -v in server/cmd/mill_preview.
+
 ## December 18 · Guardians in pursuit
 
 The two campaign runs after adding Aftershock ([1218](proofs/expedition-handoff-VNG9av/3448.txt), [1812](proofs/expedition-handoff-VNG9av/3449.txt)) reached the first contract block over level and lost one hero each at Ilyra. They cannot measure an on-level party’s first visit. Keep contracts at 6, 8 and 10. In the middle phase a guardian can now start the existing 2.2-second warning at 6–7 m with clear sight. TestGuardianPursuit checked both sides of each range and root prevention. TestGuardianRebound, TestContractGuardianPhases, data validation and balance simulation passed. The campaign runs predate pursuit. Measure decisions with a level-six party before changing damage.

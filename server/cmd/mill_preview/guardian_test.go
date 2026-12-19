@@ -259,6 +259,25 @@ func TestContractGuardianPhases(t *testing.T) {
 	}
 }
 
+func TestGuardianDecisions(t *testing.T) {
+	if os.Getenv("KITHLANDS_GUARDIAN_DECISIONS") == "" {
+		t.Skip("set KITHLANDS_GUARDIAN_DECISIONS to compare level-six parties")
+	}
+	for _, d := range fresh(t).contractBook {
+		for _, style := range []string{"active", "delayed", "basic"} {
+			t.Run(d.ID+"/"+style, func(t *testing.T) {
+				f := contractParty(t, d.ID)
+				if levels := f.heroLevels(f.Lineup, f.Masteries); levels != [3]int{6, 6, 6} {
+					t.Fatal(levels)
+				}
+				c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, walkQuests: true, relaxedParty: style == "delayed", companionsOnly: style == "basic"}
+				won := c.attemptMission("contract", d.ID)
+				t.Logf("DECISIONS %s %s won=%t low=%d downs=%d aftershocks=%d echoes=%d", d.ID, style, won, c.low, c.downs, c.aftershocks, c.echoHits)
+			})
+		}
+	}
+}
+
 func TestGuardianPursuit(t *testing.T) {
 	book := fresh(t).contractBook
 	if len(book) != 9 {
