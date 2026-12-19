@@ -98,6 +98,16 @@ func (f *fieldSession) nextAttacker(victim string) string {
 	return ""
 }
 
+func (f *fieldSession) cycleCandidate(e *foeState, battle bool) bool {
+	if e.HP <= 0 || e.Returning {
+		return false
+	}
+	if battle {
+		return e.Chasing && e.dist(f.anchor()) < engageRange
+	}
+	return e.dist(f.anchor()) < scoutRange
+}
+
 func (f *fieldSession) selectTarget(id string) {
 	switch id {
 	case "":
@@ -107,14 +117,10 @@ func (f *fieldSession) selectTarget(id string) {
 		f.Target = ""
 	case "next":
 		inBattle := f.inBattle()
-		radius := scoutRange
-		if inBattle {
-			radius = engageRange
-		}
 		var choices []*foeState
 		for i := range f.Foes {
 			e := &f.Foes[i]
-			if e.HP > 0 && !e.Returning && (!inBattle || e.Chasing) && e.dist(f.anchor()) < radius {
+			if f.cycleCandidate(e, inBattle) {
 				choices = append(choices, e)
 			}
 		}

@@ -44,6 +44,8 @@ var world: Dictionary = {}
 var state: Dictionary = {}
 var center := Vector3(-5, 0, 0)
 var lens := 1.0
+var zoom_distance := 1.0
+var zoom_velocity := 0.
 var orbit := 0.0
 var tilt := 0.0
 var view_button := MOUSE_BUTTON_NONE
@@ -498,6 +500,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
 		_mouse_inside = false
 		_clear_pointer()
+	if what == NOTIFICATION_WM_MOUSE_EXIT and view_button != MOUSE_BUTTON_NONE and orbit_finger < 0 and not hud.touch:
+		_end_look()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		auto_run = false
 		_end_look()
@@ -542,7 +546,7 @@ func _input(event: InputEvent) -> void:
 		_drag_view(event.position)
 	elif event is InputEventMouseButton and view_button == MOUSE_BUTTON_MIDDLE:
 		if event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
-			if not looking:
+			if not looking and not event.canceled:
 				auto_run = not auto_run
 			_end_look()
 			get_viewport().set_input_as_handled()
@@ -801,7 +805,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 
 func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	var target := Pick.enemy(
-		camera, actors.values(), mouse, lens, hud.touch
+		camera, actors.values(), mouse, zoom_distance, hud.touch
 	)
 	if target:
 		return {"target": target}
@@ -830,7 +834,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		var page := Sign.resident_page(region.residents.locals, camera, mouse)
 		if page:
 			return {"page": page}
-	var meeting := envoy.pick(camera, mouse, 46.0 / lens)
+	var meeting := envoy.pick(camera, mouse, 46.0 / zoom_distance)
 	if meeting and not state.combat:
 		return {"order": meeting}
 	var supplies := {}
@@ -851,7 +855,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		if supply:
 			return {"order": "use:" + supply}
 	var site: String = ""
-	var nearest := 47.0 / lens
+	var nearest := 47.0 / zoom_distance
 	for id in resources:
 		var spot: Vector3 = resources[id]
 		var approach := point(sites[id]) if sites[id].kind == "fish" else spot
@@ -1803,8 +1807,23 @@ func _chest_in_view(actor: Node3D, chest: MeshInstance3D) -> bool:
 	return not _blocks_view(camera.position, seal, actor.position, actor.rig.scale, false)
 
 
+func _advance_zoom(dt: float, reduced: bool) -> void:
+	var gap := log(zoom_distance / lens)
+	if dt <= 0. or reduced or absf(gap) < .0005:
+		zoom_distance = lens
+		zoom_velocity = 0.
+		return
+	var rate := 26.
+	zoom_velocity = clampf(zoom_velocity, minf(0., -rate * gap), maxf(0., -rate * gap))
+	var slope := zoom_velocity + rate * gap
+	var decay := exp(-rate * dt)
+	zoom_distance = lens * exp((gap + slope * dt) * decay)
+	zoom_velocity = (zoom_velocity - rate * slope * dt) * decay
+
+
 func _follow_party(dt: float) -> void:
 	var reduced: bool = shelf.settings.values.motion > 0
+	_advance_zoom(dt, reduced)
 	var working := 0.
 	var traveling := 0.
 	var attention := 0.
@@ -1820,7 +1839,7 @@ func _follow_party(dt: float) -> void:
 		# hero behind the journal or the skill bar. Keep the compass fixed.
 		var near := 0.
 		if hud.visible and not state.get("combat", false):
-			near = 1. - smoothstep(.40, .63, lens)
+			near = 1. - smoothstep(.40, .63, zoom_distance)
 			if not reduced:
 				if not actor.bones.job.preserve_framing:
 					working = actor.bones.job.weight * near
@@ -1870,7 +1889,7 @@ func _follow_party(dt: float) -> void:
 	var minimum := .419 if reduced else .367
 	if hud.sheet.scale.x > 1.:
 		minimum += .031
-	var framed := maxf(lens, minimum) if hud.visible else lens
+	var framed := maxf(zoom_distance, minimum) if hud.visible else zoom_distance
 	var view := lerpf(framed, maxf(framed, floor_lens), combat_pull)
 	var ride: Dictionary = state.get("mount", {})
 	var riding: bool = ride.get("riding", false)
@@ -1929,7 +1948,7 @@ func _follow_party(dt: float) -> void:
 		# A tank and its target can both fit while the whole back line
 		# falls off the side of a tablet. Frame the engaged group at the
 		# wide lens. Leave deliberate close-ups and distant posts alone.
-		var wide_lens := smoothstep(.72, .98, lens)
+		var wide_lens := smoothstep(.72, .98, zoom_distance)
 		if wide_lens > 0. and state.party.size() > 1 and distance < 9.:
 			var right := toward_eye.cross(Vector3.UP)
 			var low := minf(0., line.dot(right))

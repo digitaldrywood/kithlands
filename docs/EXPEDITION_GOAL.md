@@ -376,6 +376,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Inspect a founder’s first heirloom before recruiting](EXPEDITION_PROGRESS.md#december-18--first-heirloom-at-camp)
 - [x] [Guide two heroes to their missing party role after companion review](EXPEDITION_PROGRESS.md#december-18--last-party-slot)
 - [x] [Track remaining enemies through casts and reinforcements without a selected target](EXPEDITION_PROGRESS.md#december-18--holding-the-sluice)
+- [x] [Clear the view between fights and ease camera zoom](EXPEDITION_PROGRESS.md#december-18--scouting-and-travel-zoom)
 - [x] [Earn an ally’s help by countering a guardian](EXPEDITION_PROGRESS.md#december-18--aid-from-a-town-ally)
 - [x] [Keep next hunts separate from reserve gear comparisons](EXPEDITION_PROGRESS.md#december-18--comparing-a-reserve-relic)
 - [x] [Show the result of a kept pledge in Ashfall Orchard and Glasshouse Hollow](EXPEDITION_PROGRESS.md#december-18--what-the-town-kept)

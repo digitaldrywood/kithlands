@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Scouting and travel zoom
+
+At Pilots’ Graveyard the [old target prompt](proofs/expedition-zoom-SNrHHP/before.webp) covered the boat. The [new view](proofs/expedition-zoom-SNrHHP/field.webp) leaves that space open. [Near the mill](proofs/expedition-zoom-SNrHHP/mill-field.webp) the prompt returns. Tab [selected a bat](proofs/expedition-zoom-SNrHHP/mill-selected.webp) without starting combat. The server uses the same range check for the prompt and Tab.
+
+I inspected the [transition](proofs/expedition-zoom-SNrHHP/zoom.webp), [close view](proofs/expedition-zoom-SNrHHP/close.webp), [wheel](proofs/expedition-zoom-SNrHHP/wheel.webp) and [Home reset](proofs/expedition-zoom-SNrHHP/home.webp) in headless Chrome. The headless field_travel_camera_test.gd checked equal zoom at 100 ms across 30, 60 and 120 Hz steps, reversal, Reduced Motion, two-button exit, canceled middle click, intentional running and touch orbit. TestScoutRange, TestFocusDuringBattle, field_notice_test.gd and field_loot_select_test.gd passed. Native rendering still needs review.
+
 ## December 18 · Aid from a town ally
 
 The first contract in each homeland offers one of two responses based on the promise kept there. In isolated browser fights, [interrupting](proofs/expedition-guardian-gqy9SY/interrupt-before.webp) the Rafter Duchess earned [Elin’s heal](proofs/expedition-guardian-gqy9SY/interrupt-after.webp). With ranged companions already clear, [escaping Last flight](proofs/expedition-guardian-gqy9SY/dodge-before.webp) earned [Ada’s mana](proofs/expedition-guardian-gqy9SY/dodge-after.webp). Basic orders do not automatically dodge. TestGuardianResponse covers all 18 choices, failed counters, downed heroes and reloading after a successful response.

@@ -12,7 +12,18 @@ func TestScoutRange(t *testing.T) {
 	if f.Progress.Message != "No enemies within 14 m • Move closer to select one" || f.Target != "" || f.engaging != "" {
 		t.Fatal("missing range cue", f.Progress.Message, f.Target)
 	}
+	if f.frame(false).CanScout {
+		t.Fatal("distant foe offered for scouting")
+	}
 	e.X -= 2
+	e.Returning = true
+	if f.frame(false).CanScout {
+		t.Fatal("returning foe offered for scouting")
+	}
+	e.Returning = false
+	if !f.frame(false).CanScout {
+		t.Fatal("nearby foe missing from scouting")
+	}
 	f.selectTarget("next")
 	if f.Progress.Message != "" || f.Scouting != e.ID || f.Target != e.ID || f.engaging != "" || e.Chasing {
 		t.Fatal("scouting should select without pulling")

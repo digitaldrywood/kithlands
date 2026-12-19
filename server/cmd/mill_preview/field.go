@@ -935,6 +935,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
+		frame.CanScout = !frame.Combat && (frame.CanScout || f.cycleCandidate(&e, false))
 	}
 	// A cast can expire, be interrupted or die with its caster. Don't
 	// keep asking the player to leave a circle that has disappeared.

@@ -104,9 +104,14 @@ static func layout(hud, x: float, y: float) -> void:
 			tip += "\nCrowned enemy · Activates Boss orders in combat"
 		hud._place(hud.pursue, x, y, 266, 79, tip)
 		hud._place(hud.target, x + 270, y, 74, 79, "Cycle nearby enemies  [Tab]")
+	elif not hud.target.disabled and not hud.info.get("combat") and not hud.info.get("can_scout"):
+		hud.target.hide()
 	else:
 		var tip := "Incoming reinforcements" if hud.target.disabled else "Cycle nearby enemies  [Tab]"
-		hud._place(hud.target, x, y, 344, 39, tip)
+		if hud.target.disabled:
+			hud._place(hud.target, x, y, 344, 39, tip)
+		else:
+			hud._place(hud.target, x + 76, y, 192, 46 if hud.touch else 36, tip)
 
 
 static func needs_approach(aim: Dictionary) -> bool:
@@ -163,6 +168,8 @@ static func _show_credit(hud) -> bool:
 
 
 static func draw(hud) -> void:
+	if not hud.target.visible:
+		return
 	var next: Rect2 = hud.target.get_rect()
 	hud._box(next, hud.GOLD if hud.target.is_hovered() else hud.BRASS)
 	var foe: Dictionary = hud.foe
@@ -395,7 +402,7 @@ static func notice_rect(hud, extent: Vector2, above: bool, bottom: float, inset:
 		var cast_space := 32 if not hud.foe.is_empty() else 0
 		if _show_credit(hud) or _ally_cue(hud):
 			cast_space += 30
-		rect.position.y = hud.target.get_rect().end.y + cast_space + 9
+		rect.position.y = hud.target.get_rect().end.y + cast_space + 9 if hud.target.visible else 14.
 		var guiding: bool = hud.info.get("fellow", {}).get("active", false) and not hud.info.combat and not hud.info.get("hide_objective")
 		if guiding or (hud.objective_pointer.has_area() and rect.grow(4.).intersects(hud.objective_pointer)):
 			rect.position.y = bottom - extent.y

@@ -61,6 +61,8 @@ func _run() -> void:
 	_check(ally.rig.visible and ally.shadow.visible, "New leader remained hidden")
 	_check(game.lens == .315 and game.orbit == align, "Changed manual camera controls")
 	_bystanders(game)
+	_zoom(game)
+	_mouse_exit(game)
 	_touch_view(game)
 	unload_current_scene()
 	await create_timer(.35).timeout
@@ -122,6 +124,57 @@ func _bystanders(game) -> void:
 	rig.free()
 
 
+func _zoom(game) -> void:
+	var reference := 0.
+	for hz in [30, 60, 120]:
+		game.lens = 1.
+		game._advance_zoom(0., false)
+		game.lens = .315
+		for i in int(hz / 10):
+			var before: float = game.zoom_distance
+			game._advance_zoom(1. / hz, false)
+			_check(game.zoom_distance < before and game.zoom_distance > game.lens, "Zoom skipped or overshot")
+		if reference:
+			_check(is_equal_approx(reference, game.zoom_distance), "Zoom depends on frame rate")
+		reference = game.zoom_distance
+		game.lens = 1.38
+		game._advance_zoom(1. / hz, false)
+		_check(game.zoom_distance > reference, "Wheel reversal moved the wrong way")
+		game._advance_zoom(.6, false)
+		_check(is_equal_approx(game.zoom_distance, game.lens), "Zoom did not settle")
+	game.lens = .315
+	game._advance_zoom(.01, true)
+	_check(game.zoom_distance == game.lens, "Reduced motion animated zoom")
+
+
+func _mouse_exit(game) -> void:
+	game.hud.touch = false
+	var press := InputEventMouseButton.new()
+	press.position = Vector2(510, 376)
+	press.pressed = true
+	press.button_index = MOUSE_BUTTON_LEFT
+	game._unhandled_input(press)
+	press.button_index = MOUSE_BUTTON_RIGHT
+	game._input(press)
+	_check(game.running_with_mouse and game.looking, "Two-button movement did not start")
+	game._notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
+	var orbit: float = game.orbit
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(17, 310)
+	game._input(motion)
+	_check(not game.running_with_mouse and not game.looking and game.orbit == orbit, "Mouse exit left a drag active")
+	press.button_index = MOUSE_BUTTON_MIDDLE
+	game._unhandled_input(press)
+	press.pressed = false
+	press.canceled = true
+	game._input(press)
+	_check(not game.auto_run, "Canceled middle click started running")
+	game.auto_run = true
+	game._notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
+	_check(game.auto_run, "Mouse exit canceled intentional running")
+	game.auto_run = false
+
+
 func _touch_view(game) -> void:
 	game.hud.touch = true
 	game.tilt = 0.
@@ -156,6 +209,8 @@ func _touch_view(game) -> void:
 	swipe.position = second.position + Vector2(-202, 100)
 	game._input(swipe)
 	_check(game.looking and is_zero_approx(game.orbit), "Second finger failed to look around")
+	game._notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
+	_check(game.orbit_finger == 1, "Mouse exit interrupted a touch drag")
 	second.pressed = false
 	game._input(second)
 	_check(game.hud.finger == 0 and game.orbit_finger == -1, "Camera release took the stick")
