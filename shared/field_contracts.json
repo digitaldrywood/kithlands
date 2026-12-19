@@ -5,9 +5,11 @@
    "followups":[
      {"description":"The pin held. Now bats have nested in the second gate, and the night ferry is riding low with grain.","thanks":"The ferry cleared both gates with a hand’s width to spare. The night crew’s already kneading dough.",
       "tasks":[{"objective":"Measure the grain ferry’s draft","seconds":2.5},{"objective":"Drive the roost from the second gate","kind":"bat","partner":"slime"},{"objective":"Wind the gate above the grain sacks","seconds":4},{"objective":"Keep the flock off the deck","kind":"bat","partner":"bat"},{"objective":"Break the Duchess’s hold on the lock"}],
+      "routes":[{"objective":"Hunt the flock and feeders in the reeds","kind":"bat","partner":"slime"},{"objective":"Shield the grain from rot feeders","kind":"slime","partner":"slime"}],
       "reinforcements":[[{"x":-2.5,"z":-1.6},{"x":-2.5,"z":1.6}]]},
      {"description":"High water brings bats down from the rafters. Help the night crew change the pin before the tide turns.","thanks":"Hear those two bells? One for each gate. I can steer this stretch in the dark again.",
       "tasks":[{"objective":"Brace the wheel against the tide","seconds":3},{"objective":"Hold the flooded wheel pit","kind":"slime","partner":"slime"},{"objective":"Drive the new pin home","seconds":3.5},{"objective":"Clear the bats from both bell ropes","kind":"bat","partner":"bat"},{"objective":"Bring down the Duchess at high tide"}],
+      "routes":[{"objective":"Flush the rafters and the feeder nest","kind":"bat","partner":"slime"},{"objective":"Hold the bell ropes against rot feeders","kind":"slime","partner":"slime"}],
       "reinforcements":[[{"x":-3,"z":0},{"x":3,"z":0}]]}],
    "guardian":{"warning":"The Duchess marks the farthest hero. Leave the circle or guard to avoid slower attacks.","effect":{"farthest":true,"delay":0.55,"mana":0,"leech":0},
      "phases":[
@@ -25,9 +27,11 @@
    "followups":[
      {"description":"A shoot came up where we buried that apple. The newts have followed its warmth to the coal cart.","thanks":"That little tree made it through the frost. I’ve put a kettle on the hearth beside it.",
       "tasks":[{"objective":"Clear the track to the sapling","kind":"wolf"},{"objective":"Drive the newts off the cart","kind":"goblin","partner":"goblin"},{"objective":"Lay hot coals around the shoot","seconds":3},{"objective":"Keep the newts from the roots","kind":"goblin"},{"objective":"Stop the Collector taking the shoot"}],
+      "routes":[{"objective":"Drive the newts off the fallen branch","kind":"wolf","partner":"wolf"},{"objective":"Fight through the ash to the cart axle","kind":"goblin","partner":"slime"}],
       "reinforcements":[[{"x":-2.4,"z":1.6}],[{"x":2.5,"z":1.8}]]},
      {"description":"The orchard needs a slow fire on frost nights. Get the coal back before the newts strip the hearth.","thanks":"The fruit is cold to the touch, but there’s no ice under the skin. Try one.",
       "tasks":[{"objective":"Guard the last of the hearth fire","kind":"slime"},{"objective":"Take back the winter coal","kind":"goblin","partner":"slime"},{"objective":"Bank the coals for a slow burn","seconds":4},{"objective":"Hold the line beneath the fruit","kind":"wolf"},{"objective":"Drive the Collector from the hearth"}],
+      "routes":[{"objective":"Hunt the coal raiders by starlight","kind":"wolf","partner":"wolf"},{"objective":"Defend the last sparks in the coal bin","kind":"goblin","partner":"goblin"}],
       "reinforcements":[[{"x":0,"z":3.4}],[{"x":-3.4,"z":-1}]]}],
    "guardian":{"warning":"The Collector marks whoever has aggro. Leave the circle or guard to keep your mana.","effect":{"farthest":false,"delay":0,"mana":15,"leech":0},
      "phases":[
@@ -46,9 +50,11 @@
    "followups":[
      {"description":"The spring still sings. The upper pool has gone quiet, and a blue stain is creeping down the channel.","thanks":"Two notes now. Cup your hands under the stream and you can feel them beating against each other.",
       "tasks":[{"objective":"Trace the stain against the current","seconds":2.5},{"objective":"Flush the silent pool of feeders","kind":"bat","partner":"slime"},{"objective":"Cut the Bloom Eater off at the lip"},{"objective":"Keep the blue tide from the spring","kind":"slime","partner":"slime"},{"objective":"Tune the upper pool to the spring","seconds":3.5}],
+      "routes":[{"objective":"Draw the bats into lantern light","kind":"bat","partner":"bat"},{"objective":"Purge the slimes in the dew pool","kind":"slime","partner":"slime"}],
       "reinforcements":[[{"x":-1.7,"z":2.5},{"x":1.7,"z":2.5}]]},
      {"description":"Blue film gathers where the two streams meet. Clear the pools before we open the root channels.","thanks":"I opened the channels one at a time. Every root took a drink.",
       "tasks":[{"objective":"Close the channels to the roots","seconds":3},{"objective":"Clear the banks above the fork","kind":"bat","partner":"bat"},{"objective":"Slay the Bloom Eater at the fork"},{"objective":"Guard the clean water below","kind":"slime","partner":"bat"},{"objective":"Skim the film from the fork","seconds":4}],
+      "routes":[{"objective":"Burn the film off the slime bank","kind":"slime","partner":"slime"},{"objective":"Defend the dew spring from both banks","kind":"slime","partner":"bat"}],
       "reinforcements":[[{"x":0,"z":3.4},{"x":0,"z":-3.4}]]}],
    "guardian":{"warning":"The Bloom Eater marks whoever has aggro. Leave the roots or guard to keep it from healing.","effect":{"farthest":false,"delay":0,"mana":0,"leech":2},
      "phases":[
@@ -67,9 +73,11 @@
    "followups":[
      {"description":"One of the miners you brought up heard tapping in the old cut. The search crew missed the last cage.","thanks":"The tapping was a miner with a bent pick. She rode up with the crew and asked for a bigger one.",
       "tasks":[{"objective":"Fight through to the tapping","kind":"goblin","partner":"bat"},{"objective":"Lower the cage to the old cut","seconds":4},{"objective":"Keep the search crew covered","kind":"bat"},{"objective":"Break the Foreman’s blockade"},{"objective":"Haul the last miner to daylight","seconds":3.5}],
+      "routes":[{"objective":"Cut through the scavenger picket","kind":"goblin","partner":"goblin"},{"objective":"Hold the cage door against pit hounds","kind":"wolf","partner":"wolf"}],
       "reinforcements":[[{"x":-2.6,"z":0}],[{"x":0,"z":-2.8}]]},
      {"description":"Loose rock has cut off the lower shift. Get the cage moving while we count heads at the top.","thanks":"I’ve matched every lamp to a name. You can tell the families to come down from the ridge.",
       "tasks":[{"objective":"Clear the rubble crew’s path","kind":"wolf","partner":"bat"},{"objective":"Free the cable from the rockfall","seconds":3.5},{"objective":"Cover the shift as they board","kind":"goblin"},{"objective":"Drive the Foreman off the lift"},{"objective":"Hang the crew’s lamps by the roster","seconds":3}],
+      "routes":[{"objective":"Clear the cut of shaft bats","kind":"bat","partner":"bat"},{"objective":"Shield the crew from scavengers","kind":"goblin","partner":"goblin"}],
       "reinforcements":[[{"x":-2.6,"z":-2.2}],[{"x":2.6,"z":2.2}]]}],
    "guardian":{"warning":"The Foreman marks whoever has aggro. Interrupt Cave-in or leave the circle to avoid slower attacks.","effect":{"farthest":false,"delay":0.82,"mana":0,"leech":0},
      "phases":[
@@ -88,9 +96,11 @@
    "followups":[
      {"description":"Remember the chick that tore my glove? It led us to a second nest. The pack got there first.","thanks":"I patched my glove. The little brute pulled out every stitch to line the nest for the others.",
       "tasks":[{"objective":"Follow the chick to the second nest","seconds":2.5},{"objective":"Break the pack’s circle","kind":"wolf","partner":"wolf"},{"objective":"Drive the Pale Runner off the nest"},{"objective":"Keep the brood safe on the descent","kind":"bat","partner":"wolf"},{"objective":"Settle both broods by the keeper","seconds":3}],
+      "routes":[{"objective":"Ambush the pack under cover of night","kind":"wolf","partner":"wolf"},{"objective":"Chase the cliff bats down the trail","kind":"bat","partner":"bat"}],
       "reinforcements":[[{"x":-2.6,"z":1.4},{"x":-1,"z":-2.5}]]},
      {"description":"The pack knows when the high nests hatch. Get the chicks down to the keeper before dusk.","thanks":"All tucked under one wing. If you listen closely you can hear the little ones snoring.",
       "tasks":[{"objective":"Wrap the hatchlings for the climb","seconds":3.5},{"objective":"Clear the skies over the high nests","kind":"bat","partner":"bat"},{"objective":"Cut off the Pale Runner’s pursuit"},{"objective":"Defend the trail at dusk","kind":"wolf","partner":"bat"},{"objective":"Tuck the chicks beneath one wing","seconds":2.5}],
+      "routes":[{"objective":"Keep the night flight off the chicks","kind":"bat","partner":"bat"},{"objective":"Track the raiders to the switchback","kind":"wolf","partner":"wolf"}],
       "reinforcements":[[{"x":-2.5,"z":2.5},{"x":2.5,"z":-2.5}]]}],
    "guardian":{"warning":"The Runner marks the farthest hero. Every unguarded hit in the circle heals it.","effect":{"farthest":true,"delay":0,"mana":0,"leech":1},
      "phases":[
@@ -108,9 +118,11 @@
    "followups":[
      {"description":"The glass survived. The ledger page with the dose is gone, and the new batch is already smoking.","thanks":"One drop per vat. I’ve scratched that into the glass too, in letters I can read through the steam.",
       "tasks":[{"objective":"Drive the thieves from the vats","kind":"goblin"},{"objective":"Lift the damp page from the drain","seconds":3},{"objective":"Defend the ledger from both sides","kind":"slime","partner":"bat"},{"objective":"Measure one drop for each vat","seconds":2.5},{"objective":"Stop the Heart from boiling over"}],
+      "routes":[{"objective":"Guard the seal on the stolen page","kind":"goblin","partner":"goblin"},{"objective":"Clear the mantises off the sample shelf","kind":"slime","partner":"slime"}],
       "reinforcements":[[{"x":-2.5,"z":-1.5}]]},
      {"description":"Another vat has split. Fetch the batch record so we can mix the right dose for what’s leaking.","thanks":"I can smell the onions in the kitchen again. That’s how I know the air is clear.",
       "tasks":[{"objective":"Clear the fumes of scavengers","kind":"bat"},{"objective":"Match the batch number to the leak","seconds":2.5},{"objective":"Keep the mixing bench clear","kind":"slime","partner":"slime"},{"objective":"Brew a dose for the split vat","seconds":4},{"objective":"Break the Heart feeding the leak"}],
+      "routes":[{"objective":"Defend the batch seal in the fumes","kind":"goblin","partner":"bat"},{"objective":"Keep the mantises off the open vials","kind":"bat","partner":"bat"}],
       "reinforcements":[[{"x":0,"z":3.6}]]}],
    "guardian":{"warning":"The Heart marks the farthest hero. Draw the tide away, then leave the circle to keep your mana.","effect":{"farthest":true,"delay":0,"mana":13,"leech":0},
      "phases":[
@@ -129,9 +141,11 @@
    "followups":[
      {"description":"Someone used the stolen seal before we got it back. Follow the courier and find out what slipped through.","thanks":"The cargo list says wool. I found six more seals sewn into the lining. Pass me a fresh sheet.",
       "tasks":[{"objective":"Corner the courier and his escort","kind":"goblin","partner":"goblin"},{"objective":"Trace the seal to a load of wool","seconds":3},{"objective":"Cut off the Velvet Mask at the pass"},{"objective":"Keep the watch away from the bales","kind":"wolf","partner":"goblin"},{"objective":"Unpick the lining of the wool sacks","seconds":3.5}],
+      "routes":[{"objective":"Catch the courier by his torch","kind":"goblin","partner":"bat"},{"objective":"Flank the courier and his hound","kind":"goblin","partner":"wolf"}],
       "reinforcements":[[{"x":1.5,"z":-2.7},{"x":-2,"z":-2.5}]]},
      {"description":"The smugglers change their cipher at every watch. Get tonight’s list before the bell rings.","thanks":"I matched the marks on the crates to the list. That’s enough to hold the whole shipment.",
       "tasks":[{"objective":"Take out the bell guard","kind":"bat","partner":"goblin"},{"objective":"Copy the cipher before the change","seconds":2.5},{"objective":"Seize the list from the Velvet Mask"},{"objective":"Drive the patrols off the shipment","kind":"goblin","partner":"goblin"},{"objective":"Mark the crates named on the list","seconds":4}],
+      "routes":[{"objective":"Catch the runners in the firelight","kind":"goblin","partner":"goblin"},{"objective":"Silence the bats above the bell","kind":"bat","partner":"bat"}],
       "reinforcements":[[{"x":2.9,"z":1.9},{"x":-2.9,"z":-1.9}]]}],
    "guardian":{"warning":"The Mask marks the farthest hero. Leave the circle or guard to prevent mana loss and slower attacks.","effect":{"farthest":true,"delay":0.42,"mana":8,"leech":0},
      "phases":[
@@ -150,9 +164,11 @@
    "followups":[
      {"description":"The reeds are whistling a warning. Something has trapped the moonlight beyond the last channel marker.","thanks":"The light reached the far bank. A boat I’d given up for lost just answered with two flashes.",
       "tasks":[{"objective":"Turn the lantern to the last marker","seconds":2.5},{"objective":"Clear the shadows from the marker","kind":"bat","partner":"slime"},{"objective":"Break the Hollow Moon’s grip"},{"objective":"Drive the pack off the far bank","kind":"wolf","partner":"wolf"},{"objective":"Sweep the water for a lost boat","seconds":4}],
+      "routes":[{"objective":"Pull the drowned shades from the reeds","kind":"slime","partner":"slime"},{"objective":"Drive off the bats in the moonbeam","kind":"bat","partner":"bat"}],
       "reinforcements":[[{"x":-2.5,"z":0},{"x":0,"z":2.5}]]},
      {"description":"The swarm gathers around the channel lights at low tide. Carry a fresh lantern out to the crossing.","thanks":"Two flashes from the far bank, two from ours. The crossing is open.",
       "tasks":[{"objective":"Fit a fresh wick for the crossing","seconds":3},{"objective":"Keep the swarm off the lights","kind":"bat","partner":"wolf"},{"objective":"Banish the Moon from the shallows"},{"objective":"Clear the landing at low tide","kind":"slime","partner":"bat"},{"objective":"Flash twice to open the crossing","seconds":2}],
+      "routes":[{"objective":"Guard the mooring against wolves","kind":"wolf","partner":"wolf"},{"objective":"Clear the moonlit landing of bats","kind":"bat","partner":"bat"}],
       "reinforcements":[[{"x":-2.3,"z":-2.3},{"x":2.3,"z":2.3}]]}],
    "guardian":{"warning":"The Hollow Moon marks whoever has aggro. Leave the roots or guard to stop it stealing life and mana.","effect":{"farthest":false,"delay":0,"mana":6,"leech":1},
      "phases":[
@@ -171,9 +187,11 @@
    "followups":[
      {"description":"The pilgrim who slept by our fire went back for the stragglers. Now the sentinel bars the steps.","thanks":"Our pilgrim is back with four more. He’s taken my watch and given me his blanket.",
       "tasks":[{"objective":"Drive the pack off the pilgrim’s trail","kind":"wolf","partner":"wolf"},{"objective":"Follow four sets of tracks","seconds":3.5},{"objective":"Cover the climb to the monastery","kind":"goblin","partner":"bat"},{"objective":"Light the steps for the last four","seconds":2.5},{"objective":"Force the Sentinel off the steps"}],
+      "routes":[{"objective":"Flush the bats from the dawn road","kind":"bat","partner":"bat"},{"objective":"Hold the chain gate against brigands","kind":"goblin","partner":"goblin"}],
       "reinforcements":[[{"x":-2.6,"z":-1.6},{"x":-2.6,"z":1.6}]]},
      {"description":"The watch fire burns low on long nights. Bring the late pilgrims through before the sentinel wakes.","thanks":"Every pair of boots is drying by the fire. I’ll wake their owners at first light.",
       "tasks":[{"objective":"Break the ambush on the night road","kind":"goblin","partner":"bat"},{"objective":"Gather the late arrivals by torchlight","seconds":3},{"objective":"Hold off pursuit at the stairs","kind":"wolf","partner":"goblin"},{"objective":"Bank the fire for the long night","seconds":4},{"objective":"Shield the sleepers from the Sentinel"}],
+      "routes":[{"objective":"Drive the pack into the sunrise","kind":"wolf","partner":"wolf"},{"objective":"Defend the chain gate from brigands","kind":"goblin","partner":"goblin"}],
       "reinforcements":[[{"x":0,"z":-3.2},{"x":0,"z":3.2}]]}],
    "guardian":{"warning":"The Sentinel marks whoever has aggro. Unguarded hits slow attacks and heal it. Interrupt Sunless hour.","effect":{"farthest":false,"delay":0.36,"mana":0,"leech":1},
      "phases":[

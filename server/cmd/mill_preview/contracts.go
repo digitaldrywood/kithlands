@@ -29,7 +29,7 @@ type contractTask struct {
 }
 
 type contractVisit struct {
-	Tasks               []contractTask
+	Tasks, Routes       []contractTask
 	Description, Thanks string
 	Reinforcements      [][]point
 }
@@ -54,6 +54,26 @@ type contractDef struct {
 	Guardian                                          contractGuardian
 	ID, Name, Description, Relic, Alternative, Thanks string
 	Stages                                            []contractStage
+}
+
+func (s contractStage) pairedPatrol() bool {
+	return s.Partner != "" && s.Elite == "" && s.Waves <= 1
+}
+
+func (d contractDef) route(tier, choice int) contractTask {
+	routes := d.visit(tier).Routes
+	if choice < 1 || choice > len(routes) {
+		return contractTask{}
+	}
+	return routes[choice-1]
+}
+
+func (d contractDef) briefing(tier, choice int) string {
+	description := d.visit(tier).Description
+	if route := d.route(tier, choice); route.Objective != "" {
+		description += "\nRelic path · " + route.Objective
+	}
+	return description
 }
 
 func (d contractDef) stage(tier, index int) contractStage {
@@ -102,6 +122,7 @@ type contractView struct {
 // The party revisits a completed origin. Its original patrols are suspended
 // and restored on exit, even when a session resumes in the middle of a wave.
 type contractRun struct {
+	Route             int `json:",omitempty"`
 	Pledge            int `json:",omitempty"`
 	Ready, VisitTasks bool
 	ID                string
@@ -138,7 +159,27 @@ func (f *fieldSession) initContracts(dir string) error {
 			}
 			slot = f.economy.Equipment[i].Slot
 		}
+		patrols := 0
+		for _, stage := range d.Stages {
+			if stage.pairedPatrol() {
+				patrols++
+			}
+		}
 		for i, visit := range d.Followups {
+			if patrols != 1 || len(visit.Routes) != 2 || visit.Routes[0].Objective == visit.Routes[1].Objective {
+				return fmt.Errorf("invalid relic paths for %s tier %d", d.ID, i+2)
+			}
+			a, b := visit.Routes[0], visit.Routes[1]
+			if a.Kind == b.Kind && a.Partner == b.Partner || a.Kind == b.Partner && a.Partner == b.Kind {
+				return fmt.Errorf("repeated relic patrol for %s tier %d", d.ID, i+2)
+			}
+			for _, task := range visit.Routes {
+				_, primary := f.rules.Foes[task.Kind]
+				_, partner := f.rules.Foes[task.Partner]
+				if !primary || !partner || task.Seconds != 0 || strings.TrimSpace(task.Objective) == "" {
+					return fmt.Errorf("invalid relic patrol for %s tier %d", d.ID, i+2)
+				}
+			}
 			if len(visit.Tasks) != len(d.Stages) {
 				return fmt.Errorf("incomplete tasks for %s tier %d", d.ID, i+2)
 			}
@@ -277,7 +318,12 @@ func (f *fieldSession) contractStage() contractStage {
 		tier = c.Tier
 	}
 	d := f.contract(c.ID)
-	stage := f.accordStage(d.stage(tier, c.Index))
+	stage := d.stage(tier, c.Index)
+	if stage.pairedPatrol() && c.Route != 0 && tier > 1 {
+		task := d.route(tier, c.Route)
+		stage.Objective, stage.Kind, stage.Partner = task.Objective, task.Kind, task.Partner
+	}
+	stage = f.accordStage(stage)
 	if signal := d.signal(c.Pledge); signal != nil && c.Index == d.work {
 		stage.Objective = signal.Task
 		stage.Room = signal.Site
@@ -312,6 +358,9 @@ func (f *fieldSession) validateContract(s *expedition) error {
 	d := f.contract(c.ID)
 	if s.Home != nil || s.Progress.Size != 3 || c.Index < 0 || c.Index >= len(d.Stages) || c.Tier < 1 || c.Tier > 3 {
 		return errors.New("invalid active contract")
+	}
+	if c.Route != 0 && (!c.VisitTasks || d.route(c.Tier, c.Route).Objective == "" || c.Route != s.Marks["relic:"+d.ID]) {
+		return errors.New("invalid contract relic path")
 	}
 	if c.Pledge != 0 && (c.Tier != 1 || d.signal(c.Pledge) == nil || c.Pledge != s.Marks["vow:"+d.ID] || s.Marks["kept:"+d.ID] <= 0) {
 		return errors.New("invalid contract pledge")
@@ -460,6 +509,9 @@ func (f *fieldSession) contractAction(id string) {
 	}
 	c := &contractRun{ID: id, VisitTasks: true, Tier: min(3, 1+f.Marks["contract:"+id])}
 	c.Pledge = f.contractPledge(id, c.Tier)
+	if choice := f.Marks["relic:"+id]; d.route(c.Tier, choice).Objective != "" {
+		c.Route = choice
+	}
 	for i, e := range []int{1, 3} {
 		target := f.story(id).stepID(e)
 		for j := range f.Foes {
@@ -602,7 +654,9 @@ func (f *fieldSession) finishContract(won, alternative bool) {
 	xp, training := f.awardQuestXP(contractLevel(c.Tier), contractBaseXP(c.Tier))
 	f.Gold += gold
 	base := d.Relic
+	f.Marks["relic:"+d.ID] = 1
 	if alternative {
+		f.Marks["relic:"+d.ID] = 2
 		base = d.Alternative
 	}
 	relic := f.heroRewardAt(d.ID, base, quality, contractLevel(c.Tier))
@@ -646,7 +700,10 @@ func (f *fieldSession) contractCard() *councilCard {
 	for _, base := range []string{d.Relic, d.Alternative} {
 		prize := f.heroPrize(c.ID, base)
 		piece := f.fittedFor(f.gearAtSerial(prize.ID, quality, quality, details.Level, f.Serial+1), hero)
-		details.Choices = append(details.Choices, f.gearChoice(piece.Slot, piece, hero, &kit))
+		choice := f.gearChoice(piece.Slot, piece, hero, &kit)
+		route := d.route(min(3, c.Tier+1), len(details.Choices)+1)
+		choice.Comparison += "\nNext hunt · " + route.Objective
+		details.Choices = append(details.Choices, choice)
 	}
 	details.Bonus = f.supplyNames(f.contractSupplies(c.ID))
 	story := f.story(c.ID)
@@ -889,7 +946,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 				Entries:   entries,
 			}
 		}
-		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.visit(c.Tier).Description + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.briefing(c.Tier, c.Route) + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
 		if c.Ready {
 			v.Story.Description = "Collect your reward and return to camp."
@@ -937,7 +994,11 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if v.ContractID == d.ID {
 			objective = v.Objective
 		}
-		description := d.visit(tier).Description + f.accordRecall(d.ID) + "\n" + f.guardianWarning(d, tier)
+		route := f.Marks["relic:"+d.ID]
+		if c != nil && c.ID == d.ID {
+			route = c.Route
+		}
+		description := d.briefing(tier, route) + f.accordRecall(d.ID) + "\n" + f.guardianWarning(d, tier)
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Relics change the next patrol
+
+Brin can [compare the two hunts](proofs/expedition-relic-46UctT/brin-1.webp), [choose the guards](proofs/expedition-relic-46UctT/brin-2.webp) and [return to camp](proofs/expedition-relic-46UctT/brin-3.webp). The next visit pits the party against two pit hounds. The hammer leads to scavengers instead. The last claimed relic determines one paired encounter, including on veteran repeats. Selling or replacing the gear does not change the decision. Earlier saves keep the original patrol until the next claim. The Chrome run used an isolated ready-to-claim save and caught a blank speaker portrait.
+
+In server/cmd/mill_preview, go test . -run '^Test(Contract|FieldContract|TempestContract|Pledge)' -count=1 passed, including previews, reloads, both patrol spawns and legacy departures. A temporary Go test overlay supplied each prior relic mark to playContract for tiers two and three. [All 36 simulated runs](proofs/expedition-relic-46UctT/combat.txt) finished combat and collected payment. These are prepared parties. A full campaign from creation through each branch remains unverified. Ran make validate-data and make balance-sim.
+
 ## December 18 · Reading Springwell before casting
 
 The [old tip](proofs/expedition-springwell-em2XPk/inspecting-3655.webp) [disappeared mid-hold](proofs/expedition-springwell-em2XPk/still-reading-3655.webp). I checked [the enlarged panel at 3.5 seconds](proofs/expedition-springwell-em2XPk/still-reading-3658.webp), [release](proofs/expedition-springwell-em2XPk/released-3658.webp) and [mouse hover](proofs/expedition-springwell-em2XPk/inspecting-3659.webp) in Chrome. Releasing sent no action. A separate tap started a cast. The [result after switching to Rook](proofs/expedition-springwell-em2XPk/healed-3658.webp) matched the forecast of 37 HP for Alden, from 47 to 84 of 89. The server uses current injuries and reach. Conditions can change before the heal lands.

@@ -37,6 +37,9 @@ func TestContractReturnVisits(t *testing.T) {
 					for i, task := range visit.Tasks {
 						f.Contract.Index = i
 						stage := f.contractStage()
+						if d.Stages[i].pairedPatrol() {
+							task = visit.Routes[0]
+						}
 						if stage.Objective != task.Objective || stage.Room != d.Stages[i].Room || stage.Elite != d.Stages[i].Elite || stage.Seconds != task.Seconds {
 							t.Fatal("incorrect return task", tier, i, stage)
 						}
@@ -70,6 +73,51 @@ func TestContractReturnVisits(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestContractRelicPaths(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		for option, reply := range []string{"claim", "alternative"} {
+			t.Run(d.ID+"/"+reply, func(t *testing.T) {
+				for tier := 1; tier <= 3; tier++ {
+					f := contractParty(t, d.ID)
+					f.Marks = map[string]int{"contract:" + d.ID: tier - 1}
+					f.contractAction(d.ID)
+					if f.Contract == nil || f.Contract.Route != 0 {
+						t.Fatal("changed a legacy departure", tier)
+					}
+					f.Contract.Index = len(d.Stages) - 1
+					f.nextContractStage()
+					f.warp(f.contractGoal().point)
+					card := pulse(f, fieldCommand{Action: "use:" + f.contractGoal().ID}).Council
+					want := d.Followups[min(tier, 2)-1].Routes[option]
+					if card == nil || !strings.Contains(card.Errand.Choices[option].Comparison, want.Objective) {
+						t.Fatal("missing route preview", tier, card)
+					}
+					pulse(f, fieldCommand{Action: "reply:contract:" + reply})
+					f = reloadOrders(t, f)
+					var board fieldFrame
+					f.contractFrame(&board)
+					if !slices.ContainsFunc(board.Contracts, func(c contractCard) bool {
+						return c.ID == d.ID && strings.Contains(c.Description, want.Objective)
+					}) {
+						t.Fatal("missing route at camp", tier)
+					}
+					f.contractAction(d.ID)
+					if f.Contract == nil || f.Contract.Route != option+1 {
+						t.Fatal("missing route at departure", tier)
+					}
+					f.Contract.Index = slices.IndexFunc(d.Stages, contractStage.pairedPatrol)
+					f = reloadOrders(t, f)
+					f.spawnWave()
+					pair := f.contractEnemies()
+					if pair[0].Kind != want.Kind || pair[1].Kind != want.Partner || f.contractStage().Objective != want.Objective {
+						t.Fatal("wrong relic patrol", tier, want, f.contractStage())
+					}
+				}
+			})
+		}
 	}
 }
 
@@ -113,7 +161,7 @@ func TestContractAlternativeRewards(t *testing.T) {
 				pulse(f, fieldCommand{Action: "reply:contract:invalid"})
 				f.meeting = questMeeting{}
 				pulse(f, claim)
-				if f.Contract == nil || f.Serial != serial || len(f.Equipment) != count || f.Gold != gold || f.Marks[key] != tier-1 {
+				if f.Contract == nil || f.Serial != serial || len(f.Equipment) != count || f.Gold != gold || f.Marks[key] != tier-1 || f.Marks["relic:"+d.ID] != 0 {
 					t.Fatal("invalid or closed conversation paid out")
 				}
 				again := pulse(f, talk).Council
@@ -123,7 +171,7 @@ func TestContractAlternativeRewards(t *testing.T) {
 				want := f.heroPrize(d.ID, d.Alternative)
 				pulse(f, claim)
 				pulse(f, claim)
-				if f.Contract != nil || f.Serial != serial+1 || len(f.Equipment) != count+1 || f.Gold != gold+payout || f.Marks[key] != tier || len(f.Recent) == 0 {
+				if f.Contract != nil || f.Serial != serial+1 || len(f.Equipment) != count+1 || f.Gold != gold+payout || f.Marks[key] != tier || f.Marks["relic:"+d.ID] != 2 || len(f.Recent) == 0 {
 					t.Fatal("expected exactly one contract payout")
 				}
 				gear := f.Equipment[count]

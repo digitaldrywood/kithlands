@@ -1,0 +1,108 @@
+=== RUN   TestRelicCombat/alden/2/1
+    93.3s The cracked sluice • +48 XP • +80 gold • Bracken mail of the Fox
+=== RUN   TestRelicCombat/alden/2/2
+    94.1s The cracked sluice • +48 XP • +80 gold • Bracken mail of the Fox
+=== RUN   TestRelicCombat/alden/3/1
+    97.6s The cracked sluice • +60 XP • +110 gold • Bracken mail of the Fox
+=== RUN   TestRelicCombat/alden/3/2
+    97.6s The cracked sluice • +60 XP • +110 gold • Bracken mail of the Fox
+=== RUN   TestRelicCombat/rook/2/1
+    108.5s A fire without light • +48 XP • +80 gold • Starfall branch of the Fox
+=== RUN   TestRelicCombat/rook/2/2
+    108.5s A fire without light • +48 XP • +80 gold • Starfall branch of the Fox
+=== RUN   TestRelicCombat/rook/3/1
+    110.5s A fire without light • +60 XP • +110 gold • Starfall branch of the Fox
+=== RUN   TestRelicCombat/rook/3/2
+    110.5s A fire without light • +60 XP • +110 gold • Starfall branch of the Fox
+=== RUN   TestRelicCombat/mira/2/1
+    92.9s The bitter spring • +48 XP • +80 gold • Lantern vestment of the Fox
+=== RUN   TestRelicCombat/mira/2/2
+    95.4s The bitter spring • +48 XP • +80 gold • Lantern vestment of the Fox
+=== RUN   TestRelicCombat/mira/3/1
+    100.6s The bitter spring • +60 XP • +110 gold • Lantern vestment of the Fox
+=== RUN   TestRelicCombat/mira/3/2
+    100.6s The bitter spring • +60 XP • +110 gold • Lantern vestment of the Fox
+=== RUN   TestRelicCombat/brin/2/1
+    88.3s Fault beneath the pass • +48 XP • +80 gold • Craghammer of the Fox
+=== RUN   TestRelicCombat/brin/2/2
+    88.3s Fault beneath the pass • +48 XP • +80 gold • Craghammer of the Fox
+=== RUN   TestRelicCombat/brin/3/1
+    91.4s Fault beneath the pass • +60 XP • +110 gold • Craghammer of the Fox
+=== RUN   TestRelicCombat/brin/3/2
+    90.6s Fault beneath the pass • +60 XP • +110 gold • Craghammer of the Fox
+=== RUN   TestRelicCombat/kest/2/1
+    95.0s The missing nest • +48 XP • +80 gold • Night mantle of the Fox
+=== RUN   TestRelicCombat/kest/2/2
+    93.3s The missing nest • +48 XP • +80 gold • Night mantle of the Fox
+=== RUN   TestRelicCombat/kest/3/1
+    99.3s The missing nest • +60 XP • +110 gold • Night mantle of the Fox
+=== RUN   TestRelicCombat/kest/3/2
+    100.1s The missing nest • +60 XP • +110 gold • Night mantle of the Fox
+=== RUN   TestRelicCombat/fenn/2/1
+    92.8s The antidote ledger • +48 XP • +80 gold • Springtide seal of the Fox
+=== RUN   TestRelicCombat/fenn/2/2
+    92.0s The antidote ledger • +48 XP • +80 gold • Springtide seal of the Fox
+=== RUN   TestRelicCombat/fenn/3/1
+    95.5s The antidote ledger • +60 XP • +110 gold • Springtide seal of the Fox
+=== RUN   TestRelicCombat/fenn/3/2
+    94.3s The antidote ledger • +60 XP • +110 gold • Springtide seal of the Fox
+=== RUN   TestRelicCombat/vara/2/1
+    106.8s Bells in the mist • +48 XP • +80 gold • Smoldering eye of the Fox
+=== RUN   TestRelicCombat/vara/2/2
+    107.6s Bells in the mist • +48 XP • +80 gold • Smoldering eye of the Fox
+=== RUN   TestRelicCombat/vara/3/1
+    111.8s Bells in the mist • +60 XP • +110 gold • Smoldering eye of the Fox
+=== RUN   TestRelicCombat/vara/3/2
+    110.4s Bells in the mist • +60 XP • +110 gold • Smoldering eye of the Fox
+=== RUN   TestRelicCombat/oren/2/1
+    94.0s A moonless fen • +48 XP • +80 gold • Briarhook of the Fox
+=== RUN   TestRelicCombat/oren/2/2
+    92.0s A moonless fen • +48 XP • +80 gold • Briarhook of the Fox
+=== RUN   TestRelicCombat/oren/3/1
+    99.5s A moonless fen • +60 XP • +110 gold • Briarhook of the Fox
+=== RUN   TestRelicCombat/oren/3/2
+    99.0s A moonless fen • +60 XP • +110 gold • Briarhook of the Fox
+=== RUN   TestRelicCombat/sol/2/1
+    107.4s The last vigil • +48 XP • +80 gold • Amber sunrise of the Fox
+=== RUN   TestRelicCombat/sol/2/2
+    108.2s The last vigil • +48 XP • +80 gold • Amber sunrise of the Fox
+=== RUN   TestRelicCombat/sol/3/1
+    115.4s The last vigil • +60 XP • +110 gold • Amber sunrise of the Fox
+=== RUN   TestRelicCombat/sol/3/2
+    115.4s The last vigil • +60 XP • +110 gold • Amber sunrise of the Fox
+    --- PASS: TestRelicCombat/alden/2/1 (1.47s)
+    --- PASS: TestRelicCombat/alden/2/2 (1.04s)
+    --- PASS: TestRelicCombat/alden/3/1 (1.92s)
+    --- PASS: TestRelicCombat/alden/3/2 (1.23s)
+    --- PASS: TestRelicCombat/rook/2/1 (2.06s)
+    --- PASS: TestRelicCombat/rook/2/2 (1.81s)
+    --- PASS: TestRelicCombat/rook/3/1 (2.07s)
+    --- PASS: TestRelicCombat/rook/3/2 (1.41s)
+    --- PASS: TestRelicCombat/mira/2/1 (1.58s)
+    --- PASS: TestRelicCombat/mira/2/2 (1.29s)
+    --- PASS: TestRelicCombat/mira/3/1 (2.19s)
+    --- PASS: TestRelicCombat/mira/3/2 (2.05s)
+    --- PASS: TestRelicCombat/brin/2/1 (2.11s)
+    --- PASS: TestRelicCombat/brin/2/2 (1.54s)
+    --- PASS: TestRelicCombat/brin/3/1 (1.19s)
+    --- PASS: TestRelicCombat/brin/3/2 (1.60s)
+    --- PASS: TestRelicCombat/kest/2/1 (1.98s)
+    --- PASS: TestRelicCombat/kest/2/2 (1.85s)
+    --- PASS: TestRelicCombat/kest/3/1 (2.14s)
+    --- PASS: TestRelicCombat/kest/3/2 (1.88s)
+    --- PASS: TestRelicCombat/fenn/2/1 (2.15s)
+    --- PASS: TestRelicCombat/fenn/2/2 (1.75s)
+    --- PASS: TestRelicCombat/fenn/3/1 (1.54s)
+    --- PASS: TestRelicCombat/fenn/3/2 (1.89s)
+    --- PASS: TestRelicCombat/vara/2/1 (2.05s)
+    --- PASS: TestRelicCombat/vara/2/2 (1.72s)
+    --- PASS: TestRelicCombat/vara/3/1 (1.99s)
+    --- PASS: TestRelicCombat/vara/3/2 (1.77s)
+    --- PASS: TestRelicCombat/oren/2/1 (1.84s)
+    --- PASS: TestRelicCombat/oren/2/2 (1.68s)
+    --- PASS: TestRelicCombat/oren/3/1 (1.58s)
+    --- PASS: TestRelicCombat/oren/3/2 (1.94s)
+    --- PASS: TestRelicCombat/sol/2/1 (1.70s)
+    --- PASS: TestRelicCombat/sol/2/2 (1.56s)
+    --- PASS: TestRelicCombat/sol/3/1 (1.73s)
+    --- PASS: TestRelicCombat/sol/3/2 (2.21s)
