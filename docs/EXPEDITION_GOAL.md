@@ -375,6 +375,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Inspect a founder’s first heirloom before recruiting](EXPEDITION_PROGRESS.md#december-18--first-heirloom-at-camp)
 - [x] [Guide two heroes to their missing party role after companion review](EXPEDITION_PROGRESS.md#december-18--last-party-slot)
 - [x] [Return to the landmarks from all 18 kept pledges](EXPEDITION_PROGRESS.md#december-18--the-first-contract-remembers-a-pledge)
+- [x] [Offer the quarry rescue alongside the toll investigation after the wolf hunt](EXPEDITION_PROGRESS.md#december-18--two-receipts-from-tess)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. [Manual campaign through Black Flood](EXPEDITION_PROGRESS.md#december-17--manual-campaign-through-black-flood) covers one fresh seed with explicit loot commands. [Alternate pledges and Black Flood](EXPEDITION_PROGRESS.md#december-17--alternate-pledges-and-black-flood) covers another seed with all nine alternate pledge routes, cooperative workshops and 45 reloads.
 
 ## December 15 priority · Make the first session playable

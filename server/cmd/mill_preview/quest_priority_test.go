@@ -672,6 +672,58 @@ func TestWatchLetters(t *testing.T) {
 	}
 }
 
+func TestDroverLeads(t *testing.T) {
+	for _, tc := range []struct {
+		level   int
+		rescued bool
+		track   string
+	}{{3, false, "mine"}, {5, false, "levy"}, {5, true, "levy"}} {
+		f := fresh(t)
+		f.awardXP(f.rules.Levels[tc.level-1])
+		for _, id := range []string{"letter", "watch", "waterline"} {
+			f.questItem("done:"+id, 1)
+		}
+		if tc.rescued {
+			f.questItem("done:mine", 1)
+		}
+		at := f.place("farmer").point
+		f.warp(at)
+		if !f.questAction("quest:accept:drovers") {
+			t.Fatal("missing drovers offer")
+		}
+		f.questItem("patrol:drovers", 5)
+		pulse(f, fieldCommand{Action: "use:farmer"})
+		card := pulse(f, fieldCommand{Action: "reply:complete:drovers"}).Council
+		want := []string{"mine", "levy"}
+		if tc.rescued {
+			want = want[1:]
+		}
+		if card == nil || !card.Solved || len(card.Replies) != len(want) || !strings.Contains(card.Clue, "Linn") {
+			t.Fatalf("missing Tess handoff %+v: %+v", tc, card)
+		}
+		for i, id := range want {
+			if card.Replies[i].ID != "track:"+id {
+				t.Fatal(tc, card.Replies)
+			}
+		}
+		pulse(f, fieldCommand{Action: "reply:track:" + tc.track})
+		if f.Pinned != tc.track || f.anchor() != at || len(f.path) != 0 || f.pending != "" || f.Marks["accepted:mine"] != 0 || f.Marks["accepted:levy"] != 0 {
+			t.Fatal("tracking moved the party or accepted an offer", tc, f.Pinned)
+		}
+		f = reloadOrders(t, f)
+		for _, id := range want {
+			rows := f.frame(false).Quests
+			if !slices.ContainsFunc(rows, func(q journalEntry) bool { return q.ID == "drovers" && q.Lead == id }) {
+				t.Fatal("missing lead after reload", tc, id)
+			}
+			f.questItem("done:"+id, 1)
+		}
+		if slices.ContainsFunc(f.frame(false).Quests, func(q journalEntry) bool { return q.ID == "drovers" && q.Lead != "" }) {
+			t.Fatal("stale lead", tc)
+		}
+	}
+}
+
 func TestWatchFollowupPriority(t *testing.T) {
 	f, card := watchReceipt(t, 2)
 	at := f.place("warden").point

@@ -548,8 +548,15 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			c.Replies = append(c.Replies, answer{ID: "track:" + lockQuest, Label: "Track company banner"})
 		}
 	}
-	if len(leads) == 0 && len(c.Replies) == 0 && len(threads) > 0 {
-		f.offerStoryThread(c, &details, threads)
+	if len(c.Replies) == 0 && len(threads) > 0 {
+		if len(leads) == 0 {
+			f.offerStoryThread(c, &details, threads)
+		} else if next, line := f.storyThread(threads); next != nil {
+			c.Clue += " " + line
+			if !slices.ContainsFunc(leads, func(q questDef) bool { return q.ID == next.ID }) {
+				leads = append(leads, *next)
+			}
+		}
 	}
 	if len(leads) > 0 {
 		level := f.activeLevel()

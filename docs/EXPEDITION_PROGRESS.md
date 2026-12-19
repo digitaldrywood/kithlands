@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Two receipts from Tess
+
+At level three, [Tess recognizes the stolen seal](proofs/expedition-tess-2dwsXo/receipt.webp) and points to Linn’s trapped crew. Players can track the level-four rescue or the level-five toll investigation. After the rescue, only the toll remains. The journal remembers the next unfinished thread after a reload. This preserves the choice to tackle the toll first.
+
+I inspected the 1087 × 843 Chrome hand-in from an isolated level-three fixture using F and 1. Both choices, their level warnings and the earned gear were visible. In server/cmd/mill_preview, nice -n 18 go test . -run '^Test(DroverLeads|WatchFollowupPriority|SmithStoryThreads|EveryJournalLevel)$' -count=1 passed, including both tracking choices without automatic travel or acceptance. make validate-data and make balance-sim passed. The full quest audit stays open.
+
 ## December 18 · The kiln and glasshouse roofs
 
 I compared [the kiln before](proofs/expedition-arches-BEirSJ/pe6ivZ-rook-kiln-entry.webp) and [after](proofs/expedition-arches-BEirSJ/BEirSJ-rook-kiln-entry.webp). Bands and brass rivets sit on the posts, leaving the gate clear. Seven courses of overlapping tiles and capped ridges replace the flat cone. The [glasshouse before](proofs/expedition-arches-BEirSJ/pe6ivZ-fenn-glasshouse-roof.webp) had metalwork crossing the panes. [Fitted panes](proofs/expedition-arches-BEirSJ/BEirSJ-fenn-glasshouse-roof.webp) now meet at the ribs. Only two of the 281 meshes changed.
