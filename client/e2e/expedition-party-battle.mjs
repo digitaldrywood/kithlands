@@ -148,6 +148,12 @@ if (incoming) {
   for (const foe of state.Foes) if (foe.Chasing) foe.Timer = 12;
   writeFileSync(save, JSON.stringify(state));
 }
+const release = process.argv.includes("--release");
+if (release) {
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.auto_loot = true;
+  writeFileSync(save, JSON.stringify(state));
+}
 const replay = process.argv.includes("--retry");
 const pauseClock = process.argv.includes("--pause-clock");
 if (pauseClock) assert(replay && !portrait);
@@ -315,6 +321,13 @@ try {
     }
     const striker = f.party[1];
     const entry = {
+      ...(release && {
+        nearby: f.nearby?.map((site) => [site.id, site.label]),
+        loot: f.loot?.map((pile) => pile.name),
+        combat: f.combat,
+        gold: f.gold,
+        receipt: f.loot_receipt,
+      }),
       ...(hybrids && {
         sun: (f.events ?? []).some(
           (e) => e.actor === f.party[2].id && e.projectile === "leaf",
@@ -428,6 +441,8 @@ try {
       last.channel !== entry.channel ||
       last.castTarget !== entry.castTarget ||
       last.focus !== entry.focus ||
+      (release &&
+        (last.objective !== entry.objective || last.gold !== entry.gold)) ||
       last.active !== entry.active
     ) {
       trace.push(entry);
@@ -1375,6 +1390,35 @@ try {
     assert.equal(finished.objective, "Defeat Ink moth");
     await shot("normal");
     await strike(0, "lock_scribe", "normal");
+    if (release) {
+      const clear = await waitFor(
+        (f) => f.objective === "Release the counterweight",
+      );
+      await page.waitForTimeout(400);
+      await shot("clear");
+      assert.equal(clear.combat, false);
+      assert.deepEqual(clear.nearby, [
+        ["amber_lock_steward", "Release the counterweight"],
+      ]);
+      assert.equal(clear.loot.length, 2);
+      assert.equal(clear.gold, 0);
+      await page.keyboard.press("y");
+      const collected = await waitFor((f) => f.gold > 0);
+      await page.waitForTimeout(250);
+      await shot("receipt");
+      assert.deepEqual(collected.loot, ["Ink moth"]);
+      assert(collected.receipt.includes("+" + collected.gold + " gold"));
+      assert(collected.receipt.length >= 2);
+      await page.keyboard.press("f");
+      const home = await waitFor(
+        (f) => f.objective === "Return to Quaymaster Senn",
+      );
+      assert.deepEqual(home.loot, collected.loot);
+      assert.equal(home.gold, collected.gold);
+      assert(!home.nearby.some(([id]) => id === "amber_lock_steward"));
+      await page.waitForTimeout(450);
+      await shot("after");
+    }
     assert.deepEqual(errors, []);
     console.log(
       "PASS · Rook followed Boss, direct control, Boss again, then Normal",

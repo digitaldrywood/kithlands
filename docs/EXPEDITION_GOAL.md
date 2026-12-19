@@ -1015,6 +1015,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Interrupt a lethal pair instead of a distracting first cast](EXPEDITION_PROGRESS.md#december-18--saving-an-interrupt-for-staggered-hits)
 - [x] [Check counters against three play styles and both bell signals](EXPEDITION_PROGRESS.md#december-18--belfry-counters-across-both-routes)
 - [x] [Keep party target buttons available during area attacks](EXPEDITION_PROGRESS.md#december-18--finding-the-caster-behind-a-party-warning)
+- [x] [Complete the Ninth Lock fight, loot one body and release the wheel](EXPEDITION_PROGRESS.md#december-18--from-the-last-escort-to-the-release-wheel)
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
 - [x] [Honor Guard during overlapping attacks](EXPEDITION_PROGRESS.md#december-17--overlapping-attacks) without changing a hit whose deadline passed.
 - [x] [Auto guard coverage and second-hit warnings](proofs/expedition-echo-Ld1l0lAo/README.md) · Verified solo protection versus group protection, guarded follow-up, interrupt, retry and touch escape.

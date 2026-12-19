@@ -181,6 +181,14 @@ func (f *fieldSession) lockOption(s fieldSite) (option, bool) {
 		}
 		return o, !f.done(lockQuest) && f.lockReady() && (f.Lock == nil || f.Progress.Size == 3) && f.soloID() == "" && f.Contract == nil
 	}
+	if s.ID == steward && f.Lock != nil && f.Lock.Phase == "steward" {
+		if defender := f.lockDefender(""); defender != nil {
+			o.Label = "Defeat " + defender.Name + " before releasing the counterweight."
+			return o, false
+		}
+		o.Label = "Release the counterweight"
+		return o, true
+	}
 	if s.ID == lockPrefix+"foundry" && f.Lock != nil {
 		o.Label = "Operate winch"
 		if f.Lock.Phase == "winch" {
@@ -517,7 +525,10 @@ func (f *fieldSession) returnCrew() {
 }
 func (f *fieldSession) visitLock(s fieldSite) {
 	p := &f.court.Dock
-	if _, ok := f.lockOption(s); !ok {
+	if o, ok := f.lockOption(s); !ok {
+		if s.ID == steward && f.inLock() && f.Lock != nil && f.Lock.Phase == "steward" {
+			f.Progress.Message = o.Label
+		}
 		return
 	}
 	if s.ID == lift {
@@ -556,13 +567,6 @@ func (f *fieldSession) visitLock(s fieldSite) {
 			f.Progress.Message = f.place(f.lockDest()).Name
 		}
 	case steward:
-		if r.Phase != "steward" {
-			return
-		}
-		if defender := f.lockDefender(""); defender != nil {
-			f.Progress.Message = "Defeat " + defender.Name + " before releasing the counterweight."
-			return
-		}
 		r.Phase = "return"
 		f.Progress.Message = "Return to " + p.Captain + " at " + p.Table + "."
 	default:

@@ -406,6 +406,9 @@ func (f *fieldSession) place(id string) fieldSite {
 const interactionReach = 1.9
 
 func (f *fieldSession) near(s fieldSite) bool {
+	if s.ID == steward {
+		return f.canLootFrom(f.anchor(), s.point)
+	}
 	reach := interactionReach
 	if (s.Kind == "npc" || s.storyHost()) && !f.huntTrail(s) {
 		reach = 3.5

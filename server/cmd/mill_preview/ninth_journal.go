@@ -102,10 +102,12 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 			q.Description = p.Finish
 			q.Objective = "Return to " + p.Captain
 		} else if r.Leg == 3 {
+			q.Progress = "Boats secured · " + q.Progress
 			q.Description = p.Finale
 			q.Objective = "Defeat the Iron Steward"
 			if defender := f.lockDefender(""); defender == nil {
 				q.Objective = "Release the counterweight"
+				q.Description = "The chamber is clear. Release the counterweight to free all three boats."
 			} else if defender.ID != lockGuard+"captain" {
 				q.Objective = "Defeat " + defender.Name
 				q.Description = q.Objective + " before releasing the counterweight."

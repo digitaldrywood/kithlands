@@ -160,6 +160,10 @@ func TestNinthLockDefenders(t *testing.T) {
 		if len(frame.Quests) != 1 || frame.Quests[0].Objective != want {
 			t.Fatal("wrong counterweight order", frame.Quests)
 		}
+		o, available := f.lockOption(site)
+		if frame.Quests[0].Progress != "Boats secured · 3 / 3" || available != (want == "Release the counterweight") || available && o.Label != want {
+			t.Fatal("misleading counterweight prompt", frame.Quests[0], o, available)
+		}
 	}
 	check("Defeat the Iron Steward")
 	f.foe("lock_captain").HP = 0
@@ -173,4 +177,12 @@ func TestNinthLockDefenders(t *testing.T) {
 		e.HP = 0
 	}
 	check("Release the counterweight")
+	f.Members[f.Leader] = site.point.add(point{X: 2.4})
+	if !f.near(site) {
+		t.Fatal("cannot reach wheel from its platform")
+	}
+	f.Members[f.Leader] = site.point.add(point{X: 2.6})
+	if f.near(site) {
+		t.Fatal("wheel reached beyond the platform")
+	}
 }
