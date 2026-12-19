@@ -392,12 +392,36 @@ func TestCourtFixture(t *testing.T) {
 	if out == "" {
 		t.Skip("browser fixture only")
 	}
-	p := arriveAtCourt(t, [3]string{"alden", "kest", "oren"}, 7331)
-	p.visit("amber_arch")
-	if p.v.Combat || p.f.Marks["kill:warden_hound"] != 0 {
-		t.Fatal("expected an unengaged boss")
+	var f *fieldSession
+	want := os.Getenv("KITHLANDS_PREVIEW_TARGET")
+	switch want {
+	case "vault_belfry":
+		f = marchingTrio(t)
+		f.awardXP(f.rules.Levels[6])
+		f.questItem("bells", 2)
+		f.warp(f.place("vault_return").point.add(point{7, 1.5}))
+	case "lock_captain":
+		f = lockCampaign(t).f
+		f.Lock = &lockRun{Phase: "steward", Leg: 3, Captains: f.Lineup}
+		f.wakeLock("captain")
+		f.warp(f.place(steward).point.add(point{Z: -10.8}))
+	case "", "vault_hound":
+		p := arriveAtCourt(t, [3]string{"alden", "kest", "oren"}, 7331)
+		p.visit("amber_arch")
+		if p.v.Combat || p.f.Marks["kill:warden_hound"] != 0 {
+			t.Fatal("expected an unengaged boss")
+		}
+		f = p.f
+	default:
+		t.Fatal("unknown preview target", want)
 	}
-	if err := p.f.save(out); err != nil {
+	if want != "" {
+		f.FirstSteps = false
+		if v := f.frame(false); v.ScoutID != want || v.Combat || v.Target != "" {
+			t.Fatalf("wanted idle %s, got scout %q, target %q, combat %t", want, v.ScoutID, v.Target, v.Combat)
+		}
+	}
+	if err := f.save(out); err != nil {
 		t.Fatal(err)
 	}
 }

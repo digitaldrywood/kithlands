@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Boss room sightlines
+
+Compared the [empty strip above Vesper](proofs/expedition-sight-yTSrhp9d/tall.webp) with the new [resin seams](proofs/expedition-cavern-TmjCcXNx/den-tall.webp) and [desktop view](proofs/expedition-cavern-TmjCcXNx/den-desktop.webp). A single mesh per boss chamber follows the room edges, skipping the passage tiles. The first version had steep back-facing folds and regular horizontal stripes. Revised the corners and sampled mineral cracks with a second tilted texture coordinate. The existing geology texture supplies both samples.
+
+Inspected the [Belfry Queen](proofs/expedition-cavern-TmjCcXNx/belfry-desktop.webp) and [portrait tracker clearance](proofs/expedition-cavern-TmjCcXNx/belfry-tall.webp) after the tracker hid the Queen on approach. Account for the journal even when a target is left of the target panel. Checked the [Iron Steward from the bridge](proofs/expedition-cavern-TmjCcXNx/steward-desktop.webp) and [after looking toward him](proofs/expedition-cavern-TmjCcXNx/steward-tall.webp). The Steward fixture isolates the captain after the escorts. These are approach checks, not full fights.
+
+Ran field_heartwood_test.gd and field_pick_test.gd with headless Godot. Checked four doorway orientations and three screen sizes. Ran node client/e2e/expedition-party-battle.mjs 21785 --court --preview for Vesper, --belfry and --steward, each desktop and with --tall. All six selections matched the preview without pursuit. The portrait Steward check used End to face the target. Native Metal, physical tablet and unrestricted orbit checks remain open.
+
 ## December 19 · Keeping Vesper in view
 
 Compare the [original desktop](proofs/expedition-preview-nR8Z2vV4/desktop-selected.webp) and [portrait](proofs/expedition-preview-nR8Z2vV4/tall-selected.webp) views to the [revised desktop](proofs/expedition-sight-yTSrhp9d/desktop.webp) and [portrait](proofs/expedition-sight-yTSrhp9d/tall.webp) views. The camera eases away from the target panel and the portrait quest tracker when scouting. It preserves the manual heading and zoom settings and skips the adjustment in reduced motion. The first portrait attempt still covered Vesper’s snout. The revised view clears the face, feet and alert. It exposes a dark strip above the far wall in portrait. Check the arena backdrop and other boss rooms before closing the camera review.

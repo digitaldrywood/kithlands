@@ -40,6 +40,9 @@ static func build(region: Node, pieces: Array) -> void:
 				if room.kind in ["cistern", "entrance", "forge"]:
 					detail = "Stopcock"
 				ledges[wall] = detail
+	for room in pieces:
+		if room.kind == "vault" or room.id == "hound":
+			region.add_child(cavern(room, tiles))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7182
 	var talus := {}
@@ -91,6 +94,55 @@ static func build(region: Node, pieces: Array) -> void:
 				bed.size.x = bed.end.x - divide
 				bed.position.x = divide
 		_sink(region, bed, key == "Resin")
+
+
+static func cavern(room: Dictionary, tiles: Dictionary) -> MeshInstance3D:
+	var stone := SurfaceTool.new()
+	stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+	stone.set_smooth_group(-1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(room.id)
+	var center := Vector2i(room.x, room.z)
+	var levels := [-2.2, .6, 2.6, 3.2, 4.5, 5.1, 7.7, 11.]
+	for axis: Vector2i in DIRECTIONS:
+		var across := Vector2i(-axis.y, axis.x)
+		var half := int((room.d if axis.y else room.w) * .5)
+		var span := int((room.w if axis.y else room.d) * .5)
+		var previous := PackedVector3Array()
+		for i in range(-span - 3, span + 4):
+			var column := PackedVector3Array()
+			var depth := rng.randf_range(-.55, .55)
+			var corner := absi(i) == span + 3
+			var shift := 0. if corner else rng.randf_range(-.15, .15)
+			for level in levels.size():
+				var lip := -.42 if level in [2, 4] else .18
+				var offset := depth + lip + rng.randf_range(-.36, .36)
+				var radius := half + 3. + (0. if corner else offset)
+				var along := float(i) + signf(i) * maxf(0., absf(i) - 2.) * (radius / (half + 3.) - 1.)
+				var pos := Vector2(axis) * radius + Vector2(across) * along
+				var y := float(levels[level]) + shift
+				column.append(Vector3(pos.x, y, pos.y))
+			var cell := Vector2(center) + Vector2(axis) * (half + .5) + Vector2(across) * (i - .5)
+			if previous and not tiles.has(Vector2i(cell.floor())):
+				for row in range(1, levels.size()):
+					var quad := [previous[row-1], previous[row], column[row], column[row-1]]
+					for index in [0, 1, 2, 0, 2, 3]:
+						var p: Vector3 = quad[index]
+						stone.set_uv(Vector2(i - 1 if index < 2 else i, p.y))
+						stone.add_vertex(p)
+			previous = column
+	stone.generate_normals()
+	var surface := ShaderMaterial.new()
+	surface.shader = preload("res://cavern_face.gdshader")
+	surface.set_shader_parameter("resin", room.id == "hound")
+	surface.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
+	var rock := MeshInstance3D.new()
+	rock.mesh = stone.commit()
+	rock.material_override = surface
+	rock.position = Vector3(room.x, 0., room.z)
+	rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rock.visibility_range_end = 48.
+	return rock
 
 
 static func branch_marks(pieces: Array) -> Dictionary:

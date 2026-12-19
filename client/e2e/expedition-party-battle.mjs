@@ -51,6 +51,14 @@ const hybrids = process.argv.includes("--hybrids");
 const court = process.argv.includes("--court");
 const preview = process.argv.includes("--preview");
 if (preview) assert(court, "Use --preview with --court");
+const belfry = process.argv.includes("--belfry");
+const steward = process.argv.includes("--steward");
+if (belfry || steward) assert(preview && belfry !== steward);
+const previewTarget = belfry
+  ? "vault_belfry"
+  : steward
+    ? "lock_captain"
+    : "vault_hound";
 const briar = process.argv.includes("--briar");
 const wildfire = process.argv.includes("--wildfire");
 if (wildfire) assert(briar, "Use --wildfire with --court --briar");
@@ -109,7 +117,11 @@ const [fixture, destination] = reckoning
               ]);
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
-  env: { ...process.env, [destination]: save },
+  env: {
+    ...process.env,
+    [destination]: save,
+    KITHLANDS_PREVIEW_TARGET: preview ? previewTarget : "",
+  },
   stdio: "inherit",
 });
 const enemyAim = process.argv.includes("--enemy-aim");
@@ -520,7 +532,10 @@ try {
       target,
     );
   }
-  const brief = hybrids || court || process.argv.includes("--brief");
+  const brief =
+    hybrids ||
+    (court && !belfry && !steward) ||
+    process.argv.includes("--brief");
   let fragment = "";
   if (brief)
     fragment = hybrids
@@ -1185,10 +1200,19 @@ try {
   } else if (preview) {
     await waitFor(() => recipes.frames >= 4);
     const before = trace.at(-1);
-    assert.equal(before.scout, "vault_hound");
+    assert.equal(before.scout, previewTarget);
     assert(!before.combat && !before.focus);
     assert(before.name && before.level > 0 && before.distance > 0);
     console.log("Preview", before);
+    if (steward && !tall) {
+      const { width, height } = page.viewportSize();
+      const x = Math.round(width * 0.84);
+      const y = Math.round(height * 0.54);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - 524, y - 47, { steps: 16 });
+      await page.mouse.up();
+    }
     await page.waitForTimeout(200);
     await shot("preview");
     if (tall) await page.touchscreen.tap(550, 150);
@@ -1196,6 +1220,7 @@ try {
     const selected = await waitFor((f) => !!f.focus);
     assert.equal(selected.focus, before.scout);
     const start = cursor - 1;
+    if (steward && tall) await page.keyboard.press("End");
     await page.waitForTimeout(900);
     assert(trace.length > start + 2);
     for (const frame of trace.slice(start)) {

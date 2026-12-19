@@ -1169,7 +1169,7 @@ Improve:
 - [x] [Select a second attacker from a live warning](EXPEDITION_PROGRESS.md#december-19--interrupting-a-second-attacker) and interrupt it without giving up control of the tank.
 - [x] [Keep close tracking consistent when hiding the HUD during travel](EXPEDITION_PROGRESS.md#december-19--tracking-a-runner-in-photo-mode) in Chrome.
 - [x] [Clear the selected boss from the target and journal panels](EXPEDITION_PROGRESS.md#december-19--keeping-vesper-in-view) at the Heartwood Den entrance in Chrome.
-- [ ] Inspect the far wall above the Heartwood Den and the other boss arenas at the wider portrait scouting angle.
+- [x] [Inspect the far wall above the Heartwood Den, Inverted Belfry and Ninth Lock](EXPEDITION_PROGRESS.md#december-19--boss-room-sightlines) at the wider portrait scouting angle in Chrome.
 - [ ] HUD · [Mounted trainer labels and photo mode](proofs/expedition-first-Xlwdq7iT/pip.webp). [Ground warnings and shields for stacked heroes](proofs/expedition-shields-q1Wd3Ecb/README.md) verified on desktop and emulated touch. [Compare protection and impact time for each hero](proofs/expedition-clock-3f2dolxA/README.md). [Match target markers to the visible quest panel](proofs/expedition-flight-Rubey3Ao/marker.webp). [Second-circle visibility on touch](proofs/expedition-echo-Ld1l0lAo/README.md) reviewed against the overlapping quest prompt. [Close interaction framing](proofs/expedition-frame-gypWeMLU/README.md) checked from eight headings in landscape and portrait. [Separate action timers and notices](proofs/expedition-hud-CGkprO4Y/README.md) verified during cooldowns and live party play.
 - [x] [Action bars](proofs/expedition-actions/README.md)
 - [x] Party frames

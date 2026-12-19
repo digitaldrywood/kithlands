@@ -169,6 +169,16 @@ func _test_scout_view() -> void:
 			crown = camera.unproject_position(left) * sheet / Vector2(size)
 			boots = camera.unproject_position(Vector3.ZERO) * sheet / Vector2(size)
 			assert(crown.x > guide.end.x + 48. and crown.y > card.end.y and boots.x <= sheet.x * .776, str(crown, boots))
+			var queen := Vector3(-1.2, 2.65, -6.5)
+			var full := arm / .8
+			var clearance := Expedition.scout_clearance(full, queen - focus, -focus, sheet, card, camera.fov, guide)
+			shifted = focus + full.cross(right).normalized() * clearance.x - right * clearance.z
+			camera.position = shifted + full + full.normalized() * clearance.y
+			camera.look_at(shifted)
+			crown = camera.unproject_position(queen) * sheet / Vector2(size)
+			boots = camera.unproject_position(Vector3.ZERO) * sheet / Vector2(size)
+			assert(not guide.has_point(crown) and not card.has_point(crown), str(size, crown))
+			assert(boots.x < sheet.x * .776 and boots.y < sheet.y * .771, str(size, boots))
 	frame.queue_free()
 
 
