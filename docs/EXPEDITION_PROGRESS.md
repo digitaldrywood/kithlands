@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 18 · Finding the caster behind a party warning
+
+An enemy that starts casting stops reporting a pursuit victim. Each server snapshot now lists the heroes currently inside that caster’s impact, even with a shield up. The count beside each threatened hero includes that caster, with a gold arc for the time left. When the current target is outside that list the first press selects the earliest cast. Further presses cycle the attackers. Moving clear removes the caster.
+
+Ran 13 Go tests with go test -run '^Test(SelectThreateningCast|CyclePartyAttackers|Impact.*|CounterHint|Interrupt.*)$' -v . in server/cmd/mill_preview and the headless Godot field_resume_test.gd. Inspected [mouse](proofs/expedition-cast-GRTNV8/GRTNV8-2.webp), [landscape touch](proofs/expedition-cast-GRTNV8/1b0ArF-2.webp) and [portrait touch](proofs/expedition-cast-GRTNV8/rMFJZG-2.webp) in headless Chrome. Tapping Mira’s two attackers switched from the scavenger to the bat and back, keeping Brin in control. Used isolated saves, extended enemy health and an 18-second test cast to verify the targets. The landscape test initially tapped the empty healing slot and moved the party. Retested with the actual button center. Touch was emulated.
+
 ## December 18 · Belfry counters across both routes
 
 Shattered chime and Final toll each gain one point of impact power. The opening, melee damage, warning duration, health and level stay fixed. Confluence borrows the timing and excludes the extra damage. TestQueenIsolation checks this boundary.

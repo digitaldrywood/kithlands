@@ -163,6 +163,49 @@ func TestRangedQuestApproach(t *testing.T) {
 	}
 }
 
+func TestSelectThreateningCast(t *testing.T) {
+	f, focus := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 90, D: 90}}, nil)
+	f.warp(point{})
+	f.Members[healer] = point{X: 5}
+	f.Members[striker] = point{X: 4}
+	focus.point, focus.Threat[tank] = point{X: 1}, 100
+	f.Target = focus.ID
+	a, b, c := &f.Foes[1], &f.Foes[2], &f.Foes[3]
+	for _, e := range []*foeState{a, b, c} {
+		e.point, e.HP, e.Chasing = f.Members[healer], 100, true
+		e.Threat[healer] = 5000
+	}
+	a.Timer = .1
+	f.markCast(b, "late", 1.5, 2, f.Members[healer])
+	f.markCast(c, "early", .8, 1.5, f.Members[healer])
+	f.Shield = 3
+	v := f.frame(false)
+	for _, e := range v.Enemies {
+		if e.ID == b.ID || e.ID == c.ID {
+			if e.ImpactSlots != 6 || e.ExposedSlots != 0 || e.Victim != "" {
+				t.Fatal("wrong off-target coverage", e)
+			}
+		}
+	}
+	positions := f.Members
+	for _, want := range []string{c.ID, a.ID, b.ID, c.ID} {
+		v = f.step(fieldCommand{Target: "attacker:2"}, f.last)
+		if v.Target != want || f.Leader != tank || f.Members != positions || f.engaging != "" {
+			t.Fatal("wrong target or changed party control", want, v.Target)
+		}
+	}
+	f.Members[healer] = point{X: 10}
+	a.Stun = 1
+	if f.nextAttacker("2") != "" || f.nextAttacker("1") == "" {
+		t.Fatal("impact did not follow remaining exposed members")
+	}
+	b.X, c.Returning = 35, true
+	if f.nextAttacker("1") != "" {
+		t.Fatal("returning or distant caster selected")
+	}
+}
+
 func TestCyclePartyAttackers(t *testing.T) {
 	f, focus := profileParty(t)
 	focus.Threat[tank] = 100

@@ -840,11 +840,20 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 		unguarded := false
-		if e.ID == f.Target && liveBlast(&e) && !e.Returning {
+		if liveBlast(&e) && !e.Returning {
 			var names []string
 			for j := range f.Progress.Size {
+				if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+					continue
+				}
+				if e.dist(f.anchor()) <= engageRange {
+					e.ImpactSlots |= 1 << j
+				}
+				if e.ID != f.Target {
+					continue
+				}
 				guarded := f.guarded(j) && f.shieldCoversImpact(&e)
-				if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) && (!guarded || f.lethalImpact(j, e.Remaining)) {
+				if !guarded || f.lethalImpact(j, e.Remaining) {
 					e.ExposedSlots |= 1 << j
 					unguarded = unguarded || !guarded
 					names = append(names, f.impactName(j))

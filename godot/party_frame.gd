@@ -28,12 +28,18 @@ func draw_intercept(hud, member: Dictionary) -> void:
 	var box := intercept.get_rect()
 	var center := box.get_center()
 	var radius := minf(box.size.y * 0.5 - 5, 15)
+	var casting: bool = member.get("impact", 0.) > hud.age
 	var gold := Color("fff1b2") if intercept.is_hovered() else Color("ffb380")
 	hud._box(box, gold, Color("3c131aff"), 5)
 	hud.sheet.draw_circle(center, radius, Color("992829"), true, -1, true)
-	hud.sheet.draw_arc(center, radius, 0, TAU, 32, gold, 1.5, true)
-	for axis in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-		hud.sheet.draw_line(center + axis * (radius - 3), center + axis * (radius + 4), gold, 2, true)
+	if casting:
+		var fraction := clampf((float(member.impact) - hud.age) / maxf(.01, member.get("impact_duration", member.impact)), 0., 1.)
+		hud.sheet.draw_arc(center, radius + 1, 0, TAU, 40, Color("612325"), 4, true)
+		hud.sheet.draw_arc(center, radius + 1, -PI / 2, TAU * fraction - PI / 2, 40, Color("ffdd70"), 4, true)
+	else:
+		hud.sheet.draw_arc(center, radius, 0, TAU, 32, gold, 1.5, true)
+		for axis in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			hud.sheet.draw_line(center + axis * (radius - 3), center + axis * (radius + 4), gold, 2, true)
 	hud._text(box, str(hud.attackers.get(member.id, []).size()), 14 if radius < 12 else 17, Color.WHITE)
 
 
@@ -102,13 +108,21 @@ static func attackers(data: Dictionary) -> Dictionary:
 	var result := {}
 	if data.party.size() < 2 or not data.get("enemies"):
 		return result
+	var spells := []
 	for enemy in data.enemies:
-		var victim: String = enemy.get("victim", "")
-		if victim.is_empty() or enemy.hp <= 0:
+		if enemy.hp <= 0:
 			continue
-		if not result.has(victim):
-			result[victim] = []
-		result[victim].append(enemy.name)
+		if enemy.get("impact_slots", 0) and enemy.get("remaining", 0.) > 0:
+			spells.append(enemy)
+			continue
+		var victim: String = enemy.get("victim", "")
+		if victim:
+			result.get_or_add(victim, []).append(enemy.name)
+	spells.sort_custom(func(a, b): return a.remaining > b.remaining)
+	for spell in spells:
+		for slot in data.party.size():
+			if int(spell.impact_slots) & (1 << slot):
+				result.get_or_add(str(slot), []).push_front(spell.name + " · " + spell.cast)
 	return result
 
 

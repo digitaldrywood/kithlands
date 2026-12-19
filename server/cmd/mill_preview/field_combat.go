@@ -54,11 +54,15 @@ func (f *fieldSession) nextAttacker(victim string) string {
 	if err != nil || slot < 0 || slot >= f.Progress.Size || f.Progress.HP[slot] <= 0 {
 		return ""
 	}
-	var first, urgent *foeState
+	var first, urgent, caster *foeState
 	after := false
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if !e.Chasing || e.dist(f.anchor()) > engageRange || f.enemyVictim(*e) != victim {
+		if !e.Chasing || e.Returning || e.dist(f.anchor()) > engageRange {
+			continue
+		}
+		casting := liveBlast(e) && f.insideImpact(slot, point{e.AOEX, e.AOEZ}, e.Radius)
+		if !casting && f.enemyVictim(*e) != victim {
 			continue
 		}
 		if after {
@@ -68,6 +72,12 @@ func (f *fieldSession) nextAttacker(victim string) string {
 			first = e
 		}
 		after = e.ID == f.Target
+		if casting {
+			if caster == nil || e.Remaining < caster.Remaining {
+				caster = e
+			}
+			continue
+		}
 		if after || urgent != nil && e.Timer >= urgent.Timer {
 			continue
 		}
@@ -75,6 +85,9 @@ func (f *fieldSession) nextAttacker(victim string) string {
 		if e.dist(f.Members[slot]) <= reach && f.mesh.clear(e.point, f.Members[slot]) {
 			urgent = e
 		}
+	}
+	if !after && caster != nil {
+		return caster.ID
 	}
 	if !after && urgent != nil {
 		return urgent.ID

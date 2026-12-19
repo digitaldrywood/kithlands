@@ -20,6 +20,11 @@ func _initialize() -> void:
 	assert(threats == {"0": ["Wolf", "Slime"], "1": ["Bat"]})
 	assert(Frame.notice(fight, 0).contains("Targeted by Wolf, Slime"))
 	assert(Frame.hint(member, true, 0, false, 2, threats["0"]).contains("Targeted by Wolf, Slime"))
+	fight.enemies.append({"name": "Queen", "cast": "Peal", "impact_slots": 3, "remaining": 1.2, "hp": 4})
+	fight.enemies.append({"name": "Wisp", "cast": "Burn", "impact_slots": 2, "remaining": .4, "hp": 8})
+	threats = Frame.attackers(fight)
+	assert(threats["0"] == ["Queen · Peal", "Wolf", "Slime"])
+	assert(threats["1"] == ["Wisp · Burn", "Queen · Peal", "Bat"])
 	fight.enemies = null
 	assert(Frame.attackers(fight).is_empty())
 	assert(not Frame.hint(member, true, 0, false, 1).contains("handoff"))

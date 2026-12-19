@@ -68,6 +68,7 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 			m := &frame.Party[j]
 			if (m.Impact == 0 || e.Remaining < m.Impact) && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 				m.Impact = e.Remaining
+				m.ImpactDuration = e.Duration
 				m.ImpactGuarded = f.guarded(j) && f.shieldCoversImpact(e)
 				m.ImpactLethal = f.lethalImpact(j, e.Remaining)
 			}

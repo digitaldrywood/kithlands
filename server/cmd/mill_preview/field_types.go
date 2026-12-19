@@ -186,26 +186,27 @@ type fieldMember struct {
 	HealLoss     int      `json:"heal_loss,omitempty"`
 	Primaries    []string `json:"primaries"`
 	restedView
-	Reinforcement string     `json:"reinforcement,omitempty"`
-	StarterWeapon string     `json:"starter_weapon,omitempty"`
-	Impact        float64    `json:"impact,omitempty"`
-	ImpactLethal  bool       `json:"impact_lethal,omitempty"`
-	ImpactGuarded bool       `json:"impact_guarded,omitempty"`
-	Tactic        tacticCard `json:"tactic"`
-	Level         int        `json:"level"`
-	VeteranXP     int        `json:"veteran_xp,omitempty"`
-	VeteranNext   int        `json:"veteran_next,omitempty"`
-	Priority      string     `json:"priority"`
-	Post          *point     `json:"post,omitempty"`
-	Appearance    string     `json:"appearance,omitempty"`
-	Headwear      string     `json:"headwear,omitempty"`
-	HeroID        string     `json:"hero_id"`
-	Power         int        `json:"power"`
-	Armor         int        `json:"armor"`
-	StarterArmor  string     `json:"starter_armor"`
-	StarterProp   string     `json:"starter_prop"`
-	ArmorType     string     `json:"armor_type"`
-	ClassName     string     `json:"class_name"`
+	Reinforcement  string     `json:"reinforcement,omitempty"`
+	StarterWeapon  string     `json:"starter_weapon,omitempty"`
+	Impact         float64    `json:"impact,omitempty"`
+	ImpactLethal   bool       `json:"impact_lethal,omitempty"`
+	ImpactDuration float64    `json:"impact_duration,omitempty"`
+	ImpactGuarded  bool       `json:"impact_guarded,omitempty"`
+	Tactic         tacticCard `json:"tactic"`
+	Level          int        `json:"level"`
+	VeteranXP      int        `json:"veteran_xp,omitempty"`
+	VeteranNext    int        `json:"veteran_next,omitempty"`
+	Priority       string     `json:"priority"`
+	Post           *point     `json:"post,omitempty"`
+	Appearance     string     `json:"appearance,omitempty"`
+	Headwear       string     `json:"headwear,omitempty"`
+	HeroID         string     `json:"hero_id"`
+	Power          int        `json:"power"`
+	Armor          int        `json:"armor"`
+	StarterArmor   string     `json:"starter_armor"`
+	StarterProp    string     `json:"starter_prop"`
+	ArmorType      string     `json:"armor_type"`
+	ClassName      string     `json:"class_name"`
 	point
 	unit
 	ID      string `json:"id"`
@@ -215,6 +216,7 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	ImpactSlots   int     `json:"impact_slots,omitempty"`
 	ExposedSlots  int     `json:"exposed_slots,omitempty"`
 	Exposed       string  `json:"exposed,omitempty"`
 	WindupCue     string  `json:"windup_cue,omitempty"`
