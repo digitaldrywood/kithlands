@@ -1,5 +1,4 @@
 extends SceneTree
-## Saved order previews must fit the 280-unit portrait button even when full.
 
 
 func _initialize() -> void:
@@ -40,8 +39,8 @@ func _initialize() -> void:
 					plan.damage = damage
 					var text := editor.summary(role, plan)
 					var font := ThemeDB.fallback_font
-					widest = maxf(widest, font.get_string_size(text, 0, -1, 13).x)
-	if widest > 274:
+					widest = maxf(widest, font.get_string_size(text, 0, -1, 21).x)
+	if widest > 558:
 		push_error("Portrait summary clips at %d" % widest)
 		quit(1)
 		return

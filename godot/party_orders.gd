@@ -2,7 +2,7 @@ extends CanvasLayer
 
 const Folio := preload("res://folio.gd")
 const Diagrams := preload("res://formation_diagrams.gd")
-const ARRANGEMENT := {"wedge": "Close support", "column": "Single file", "spread": "Wide flanks"}
+const ARRANGEMENT := {"wedge": "Stay close", "column": "Single file", "spread": "Fan out"}
 const QUICK_ORDERS := {KEY_T: "auto", KEY_N: "normal", KEY_B: "boss"}
 const PRIORITIES := {
 	"focus": "Leader’s target",
@@ -46,7 +46,7 @@ func _ready() -> void:
 func layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	tall = screen.y > screen.x
-	page.size = Vector2(570, 825) if tall else Vector2(880, 612)
+	page.size = Vector2(570, 936) if tall else Vector2(880, 612)
 	page.scale = Vector2.ONE * minf(screen.x / (page.size.x + 40), screen.y / (page.size.y + 40))
 	signature = ""
 	page.position = (screen - page.size * page.scale) / 2
@@ -158,7 +158,7 @@ func _choice(b: Button, active: bool) -> void:
 func _card(title: String, rect: Rect2, action: Callable, active: bool) -> Button:
 	var b := _button(title, rect, action)
 	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 16 if tall else 17)
+	b.add_theme_font_size_override("font_size", 19 if tall else 17)
 	_choice(b, active)
 	return b
 
@@ -193,6 +193,11 @@ func _roles(party: Array, leader: int) -> int:
 		var face := _card(
 			m.name + "\n" + status, _row(i, party.size(), 62, 73), _select.bind(m.hero_id), chosen
 		)
+		if tall:
+			face.add_theme_font_size_override("font_size", 17)
+			if status.begins_with("Auto · "):
+				face.text = m.name + "\nAuto"
+				face.accessibility_name = m.name + " · " + status
 		face.icon = game.shelf.HUD.portrait(m.hero_id)
 		face.add_theme_constant_override("icon_max_width", 40 if tall else 55)
 		face.add_theme_constant_override("h_separation", 7)
@@ -245,19 +250,22 @@ func _companion(m: Dictionary, index: int) -> void:
 	if m.tactic.has("normal") and m.tactic.switch != "preset":
 		_quick(m, false)
 		return
-	var y := 394 if tall else 325
+	var y := 388 if tall else 325
+	var heading := 60 if tall else 32
 	if m.tactic.has("normal"):
-		_card("Enable Auto", Rect2(width - 146, y, 146, 32), _switch.bind(id, "auto"), false)
-	_label("Companion skills", Rect2(0, y, width, 32), 18)
+		_card("Enable Auto", Rect2(width - 146, y, 146, heading), _switch.bind(id, "auto"), false)
+	_label("Companion skills", Rect2(0, y, width, heading), 20 if tall else 18)
 	var plans: Array = game.world.plans[m.role]
 	for j in plans.size():
-		var rect := _row(j % cols, cols, y + 36 + int(j / cols) * 57, 49)
+		var height := 76 if tall else 49
+		var rect := _row(j % cols, cols, y + heading + 4 + int(j / cols) * (height + 8), height)
 		var b := _card("", rect, _plan.bind(id, j), j == int(m.tactic.mode))
 		var enabled: bool = plans[j].evade
 		var dodge := _dodge(enabled, held)
-		var title := Rect2(rect.position + Vector2(0, 2), Vector2(rect.size.x, 24))
-		_label(plans[j].label, title, 17)
-		var status := _label(dodge, Rect2(rect.position + Vector2(0, 25), Vector2(rect.size.x, 20)), 15)
+		var title := Rect2(rect.position + Vector2(0, 2), Vector2(rect.size.x, 36 if tall else 24))
+		_label(plans[j].label, title, 21 if tall else 17)
+		var lower := Rect2(rect.position + Vector2(0, 37 if tall else 25), Vector2(rect.size.x, 34 if tall else 20))
+		var status := _label(dodge, lower, 19 if tall else 15)
 		status.add_theme_color_override("font_color", Color("89e6c3") if enabled and not held else Color("e7ba89"))
 		b.tooltip_text = plans[j].detail + "\n" + dodge
 		b.accessibility_name = plans[j].label + " · " + b.tooltip_text
@@ -265,7 +273,7 @@ func _companion(m: Dictionary, index: int) -> void:
 	var detail: String = selected.detail
 	if held and selected.evade:
 		detail = "Choose Follow to let this companion dodge again."
-	_label(detail, Rect2(0, 540 if tall else 411, width, 55 if tall else 41), 17)
+	_label(detail, Rect2(0, 615 if tall else 411, width, 96 if tall else 41), 20 if tall else 17)
 
 
 func _switch(id: String, mode: String) -> void:
@@ -277,8 +285,8 @@ func _party_switch(id: String, mode: String) -> void:
 
 
 func _party_profiles(m: Dictionary, party: Array) -> void:
-	var y := 402 if tall else 354
-	_label("Auto for all lets companions use class skills.", Rect2(0, y, page.size.x, 35), 18)
+	var y := 560 if tall else 354
+	_label("Auto for all lets companions use class skills.", Rect2(0, y, page.size.x, 35), 20 if tall else 18)
 	var modes := ["auto", "normal", "boss"]
 	for i in modes.size():
 		var mode: String = modes[i]
@@ -286,29 +294,48 @@ func _party_profiles(m: Dictionary, party: Array) -> void:
 		var caption: String = ["Auto for all", "Pin Normal", "Pin Boss"][i]
 		if not tall and not game.hud.touch:
 			caption += "   ·   Shift+" + ["T", "N", "B"][i]
-		_card(caption, _row(i, 3, y + 37, 49), _party_switch.bind(m.hero_id, mode), chosen)
+		_card(caption, _row(i, 3, y + 37, 68 if tall else 49), _party_switch.bind(m.hero_id, mode), chosen)
 
 
 func _quick(m: Dictionary, leading: bool) -> void:
 	var w := page.size.x
-	var y := 200 if leading else (411 if tall else 328)
+	var y := 200 if leading else 328
+	if tall:
+		y = 185 if leading else 390
 	var mode: String = m.tactic.switch
 	var slots := ["preset", "auto", "normal", "boss"]
 	for i in slots.size():
 		var label: String = ["Presets", "Auto", "Normal", "Boss"][i]
-		_card(label, _row(i, 4, y, 45), _switch.bind(m.hero_id, slots[i]), mode == slots[i])
+		_card(label, _row(i, 4, y, 63 if tall else 45), _switch.bind(m.hero_id, slots[i]), mode == slots[i])
 	for i in 2:
 		var slot: String = ["normal", "boss"][i]
 		var rect := _row(i, 2, y + 53, 45)
+		if tall:
+			rect = Rect2(0, y + 74 + i * 96, w, 86)
 		var card := _card("", rect, profiles.edit.bind(self, m, slot), false)
 		card.tooltip_text = "Edit " + slot.capitalize()
 		var top := Rect2(rect.position, Vector2(rect.size.x, 23))
 		var bottom := Rect2(rect.position + Vector2(0, 22), Vector2(rect.size.x, 21))
 		var dodge := _dodge(m.tactic[slot].evade, m.has("post"))
-		_label(card.tooltip_text + "   ·   " + dodge, top, 16)
-		var detail := _label(profiles.summary(m.role, m.tactic[slot]), bottom, 13 if tall else 15)
+		if tall:
+			top.position.y += 4
+			top.size.y = 38
+			bottom.position.y = rect.position.y + 42
+			bottom.size.y = 37
+		_label(card.tooltip_text + "   ·   " + dodge, top, 23 if tall else 16)
+		var detail := _label(profiles.summary(m.role, m.tactic[slot]), bottom, 21 if tall else 15)
 		detail.add_theme_color_override("font_color", Color("c1dcea"))
 	var reason: String = m.tactic.get("reason", "")
+	if tall:
+		if leading:
+			var handoff := "Tap a portrait in the field to take control." if game.hud.touch else "Press F1–F%d to switch heroes." % game.state.party.size()
+			_label(handoff, Rect2(0, y + 266, w, 38), 20)
+			_label("Auto uses Boss for bosses and some elites.", Rect2(0, y + 304, w, 38), 20)
+		else:
+			if mode == "auto":
+				reason = m.tactic.active.capitalize() + "   ·   " + reason
+			_label(reason, Rect2(0, y + 263, w, 62), 20)
+		return
 	if leading:
 		var swap := (
 			"Tap a field portrait" if game.hud.touch else "Press F1–F%d" % game.state.party.size()
@@ -322,7 +349,7 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		return
 	if mode == "auto":
 		reason = m.tactic.active.capitalize() + "   ·   " + reason
-	_label(reason, Rect2(0, y + 100, w, 48 if tall else 23), 16)
+	_label(reason, Rect2(0, y + 100, w, 23), 16)
 
 
 func _solo_guidance(state: Dictionary) -> String:
@@ -375,13 +402,13 @@ func refresh() -> void:
 	if m.has("post"):
 		line += "   ·   Holding position disables dodging"
 	_label(line, Rect2(0, 139, width, 34), 18)
-	var row := 615 if tall else 454
+	var row := 720 if tall else 454
 	if (
 		m.tactic.has("normal")
 		and m.hp > 0
 		and (party.size() == 1 or (m.tactic.switch == "preset" and index != int(game.state.leader)))
 	):
-		var button_width := 128 if tall else 162
+		var button_width := 151 if tall else 162
 		_card(
 			"Edit normal" if tall else "Normal profile",
 			Rect2(0, 3, button_width, 46),
@@ -423,24 +450,27 @@ func refresh() -> void:
 		_companion(m, index)
 	if party.size() > 1:
 		var key := "" if game.hud.touch else "  [Shift+F]"
-		_label("Formation" + key + "    ·    " + Diagrams.ADVICE[game.state.formation], Rect2(0, row, width, 32), 17)
+		_label("Formation" + key + "    ·    " + Diagrams.ADVICE[game.state.formation], Rect2(0, row, width, 32), 19 if tall else 17)
 		for i in ARRANGEMENT.size():
 			var shape: String = ARRANGEMENT.keys()[i]
 			var card := _card(
 				shape.capitalize() + "\n" + ARRANGEMENT[shape],
-				_row(i, 3, row + 37, 63),
+				_row(i, 3, row + 37, 78 if tall else 63),
 				_shape.bind(shape),
 				game.state.formation == shape
 			)
 			card.add_theme_constant_override("h_separation", 6)
+			if tall:
+				card.add_theme_font_size_override("font_size", 18)
+				card.add_theme_constant_override("icon_max_width", 36)
 			card.icon = Diagrams.icon(shape)
 			card.tooltip_text = Diagrams.ADVICE[shape]
 			card.accessibility_name = shape.capitalize() + ". " + card.tooltip_text
-		_button("Regroup everyone", _row(0, 2, page.size.y - 52, 50), _order.bind("", "rally"))
+		_button("Regroup everyone", _row(0, 2, page.size.y - (70 if tall else 52), 68 if tall else 50), _order.bind("", "rally"))
 	_button(
 		"Return",
 		(
-			_row(1, 2, page.size.y - 52, 50)
+			_row(1, 2, page.size.y - (70 if tall else 52), 68 if tall else 50)
 			if party.size() > 1
 			else Rect2(width / 2 - 115, page.size.y - 52, 230, 50)
 		),

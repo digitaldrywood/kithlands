@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Taking control by touch
+
+At 390 × 844 in touch-emulated Chrome, compare [the old side-by-side buttons](proofs/expedition-formation-Yu6XR7t3/197-wedge.webp) with [two full-width rows](proofs/expedition-touch-5xWoRxOR/orders.webp). A tap on Spread changed the formation. Tapping [Mira’s portrait](proofs/expedition-touch-5xWoRxOR/mira.webp) and then [Enable Auto](proofs/expedition-touch-5xWoRxOR/automatic.webp) exposed separate healing thresholds, mana reserves and dodge settings for regular fights and bosses. After closing and reopening Orders, tapping [Take lead](proofs/expedition-touch-5xWoRxOR/lead.webp) gave Mira control, returned Alden to Auto and retained Spread. The test checked the resulting server state. Small text still looks soft on this viewport.
+
+The headless field_profile_summary_test.gd measured the widest example at 423 units within 558 available. On [desktop](proofs/expedition-touch-5xWoRxOR/desktop.webp), T and Shift+F still cycled all three formations at 1280 × 720. Physical device testing remains open.
+
 ## December 19 · Changing formation
 
 Shift+F works in Party Orders as well as in the field. In Chrome at 1280 × 720 the same group cycled through [Wedge](proofs/expedition-formation-Yu6XR7t3/196-wedge.webp), [Column](proofs/expedition-formation-Yu6XR7t3/196-column.webp) and [Spread](proofs/expedition-formation-Yu6XR7t3/196-spread.webp). The control now explains how to use each formation. Hovering over [Spread](proofs/expedition-formation-Yu6XR7t3/196-shortcut.webp) while switching to [Wedge](proofs/expedition-formation-Yu6XR7t3/196-next.webp) kept the correct next action. The [Almanac](proofs/expedition-formation-Yu6XR7t3/196-light.webp) and other field controls now have a solid tooltip background.
