@@ -200,6 +200,10 @@ func advance(dt: float) -> bool:
 	return t < 1.
 
 
+func fluke_curl() -> float:
+	return _amount * smoothstep(.105, .54, flight) * (1. - smoothstep(.6, 1., flight))
+
+
 func camera_lift() -> float:
 	var progress := flight if mounted else inverse_lerp(TAKEOFF, TOUCHDOWN, _elapsed / _duration)
 	var edge := minf(progress, 1. - progress)

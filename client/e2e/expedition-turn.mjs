@@ -452,8 +452,8 @@ for (const [hero, skill] of subjects) {
           await page.waitForTimeout(Math.max(0, t - performance.now() + start));
           marks.push(Math.round(performance.now() - start));
           await page.screenshot({
-            path: join(dir, label + "-" + t + ".png"),
-            clip: { x: 240, y: 0, width: 960, height: 720 },
+            path: join(dir, label + "-" + t + ".jpg"),
+            quality: 92,
           });
         }
         console.log(hero, label, marks.join(" "));

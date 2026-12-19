@@ -9,6 +9,9 @@ var highest := 0.
 var lowest := INF
 var rest := 0.
 var samples := 0
+var jump_count := 0
+var worst_drift := 0.
+var profile: Dictionary
 
 
 func _initialize() -> void:
@@ -16,6 +19,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var path := preload("field_career_data.gd").SHARED.path_join("field_origins.json")
+	for story in JSON.parse_string(FileAccess.get_file_as_string(path)).stories:
+		if story.id == "fenn":
+			profile = story.jump
 	for build in ["000000", "100000", "200000", "300000"]:
 		for slope in [
 			Vector2.ZERO,
@@ -26,7 +33,8 @@ func _run() -> void:
 		]:
 			for hz in [30, 60]:
 				_route(build, slope, hz)
-	if samples != 27000:
+	print("Jumps ", jump_count, ", peak drift ", worst_drift)
+	if samples != 27000 or jump_count != 160:
 		push_error("Incomplete swimmer route")
 		failures += 1
 	print("Samples ", samples, ", maximum resting gap ", rest)
@@ -55,6 +63,10 @@ func _route(build: String, slope: Vector2, hz: int) -> void:
 		for i in node.mesh.get_surface_count():
 			pts.append_array(node.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
 		parts[actor.bones.find_bone(label)] = pts
+	for moving in [false, true]:
+		for reduced in [false, true]:
+			_jump(actor, parts, slope, hz, moving, reduced)
+	actor.rotation = Vector3.ZERO
 	var reached := false
 	var step := 2 if hz == 30 else 1
 	for state in STATES:
@@ -104,6 +116,40 @@ func _route(build: String, slope: Vector2, hz: int) -> void:
 		push_error("Missing gather reach for " + build)
 		failures += 1
 	actor.free()
+
+
+func _jump(actor, parts: Dictionary, slope: Vector2, hz: int, moving: bool, reduced: bool) -> void:
+	var dt := 1. / hz
+	var hip: int = actor.bones._ids.Tail
+	var launch := 0.
+	var peak := 0.
+	var lowest_gap := INF
+	var drift := 0.
+	for frame in range(-hz, hz):
+		if frame == 0 and not actor.jump(profile, reduced):
+			push_error("Fenn could not jump")
+			failures += 1
+			return
+		if moving:
+			actor.rotation.y += dt * 1.12
+			actor.position += actor.basis.z * 4.2 * dt
+			actor.goal = actor.position
+		actor._process(dt)
+		var socket: Vector3 = actor.rig.transform * actor.bones.get_bone_global_pose(hip).origin
+		if frame < 0:
+			launch = socket.y
+			continue
+		lowest_gap = minf(lowest_gap, _clearance(actor, parts, slope))
+		if actor.jumping:
+			var lift: float = actor.bones.leap.lift
+			peak = maxf(peak, lift)
+			if actor.bones.leap.flight > .35 and actor.bones.leap.flight < .65:
+				drift = maxf(drift, absf(socket.y - launch - lift))
+	worst_drift = maxf(worst_drift, drift)
+	jump_count += 1
+	if actor.jumping or lowest_gap < -.001 or drift > .09 or peak < profile.height * (.41 if reduced else .96):
+		failures += 1
+		push_error("Fenn %s Hz %s moving=%s reduced=%s gap=%.4f peak=%.4f drift=%.4f" % [hz, slope, moving, reduced, lowest_gap, peak, drift])
 
 
 func _clearance(actor: Node3D, parts: Dictionary, slope: Vector2) -> float:

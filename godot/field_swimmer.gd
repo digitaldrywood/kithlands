@@ -6,6 +6,8 @@ var _drift := 0.
 var _tail := Vector3.ZERO
 var _fluke := Vector3.ZERO
 var _floor := 0.
+var _launch_floor := 0.
+var _airborne := false
 var _ready := false
 var _side_roll := 0.
 var _trail := Vector2.ZERO
@@ -37,6 +39,7 @@ func settle(
 		)
 		bones.set_bone_pose_rotation(bones._ids.Tail, base.basis.get_rotation_quaternion().inverse() * side)
 		bones.set_bone_pose_rotation(bones._ids.Fluke, fin)
+		_airborne = false
 		_ready = false
 		return base
 	_trail = Vector2.ZERO
@@ -67,7 +70,7 @@ func settle(
 	if bones.leap:
 		var curl: float = bones.leap.tuck
 		tail *= Quaternion.from_euler(Vector3(.44, -.33, .11) * curl)
-		tip *= Quaternion.from_euler(Vector3(.51, .62, -.18) * curl)
+		tip *= Quaternion.from_euler(Vector3(.51, .62, -.18) * bones.leap.fluke_curl())
 	var world := _rig.global_transform
 	var hips := world * base
 	var joint := hips * Transform3D(Basis(tail), _tail)
@@ -75,7 +78,7 @@ func settle(
 	# A reaching swimmer must stay anchored at the hands. Curl the tail
 	# up a rising bank, or let it trail lower when the ground drops away.
 	if work > 0.:
-		var bend := clampf((.09 - low) * 1.4, -.27, .32) * work
+		var bend := clampf((.096 - low) * 1.4, -.27, .32) * work
 		var axis := base.basis.inverse() * Vector3.RIGHT
 		tail = Quaternion(axis.normalized(), bend) * tail
 		joint = hips * Transform3D(Basis(tail), _tail)
@@ -96,7 +99,14 @@ func settle(
 	var bank := _rig.rotation.z
 	var buffer := fallen * minf(.079, absf(bank - _side_roll) * 1.13)
 	_side_roll = bank
-	_floor = maxf(-low + buffer, lerpf(_floor, fix, 1. - exp(-dt * 24.)))
+	var altitude: float = bones.leap.lift if bones.leap else 0.
+	if altitude > 0.:
+		if not _airborne:
+			_launch_floor = _floor
+		var glide := smoothstep(0., .24, altitude)
+		fix = lerpf(fix, _launch_floor, glide)
+	_airborne = altitude > 0.
+	_floor = maxf(-low + buffer - altitude, lerpf(_floor, fix, 1. - exp(-dt * 24.)))
 	base.origin += world.basis.inverse() * Vector3.UP * _floor * (1. - work)
 	return base
 

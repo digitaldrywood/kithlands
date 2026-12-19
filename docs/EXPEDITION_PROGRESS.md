@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Fenn’s airborne tail
+
+[Fenn standing, moving, swimming and reversing](proofs/expedition-strides-1oaD3rWR/fenn.webp) in Chrome. The floor correction used to draw the hips down as the tail folded. In a stationary jump at 60 Hz it reached −17 cm near the apex. The rig now holds its launch offset in flight, lets the fin follow the tail and resumes ground tracking on descent. A slightly higher bend at full reach keeps the fin above a steep bank. The mounted pose has its own solver.
+
+The headless field_swim_test.gd checks 160 jumps at rest and in a moving turn across four builds, five slopes, normal and reduced motion at 30 and 60 Hz. The largest difference between hip displacement and intended lift in the middle of flight was 4.17 cm. All 27,000 other movement samples passed. Headless Chrome ran node client/e2e/expedition-turn.mjs 21857 --gait --hero=fenn. Full-width JPEG captures retained the frame edges and reduced the largest standing jump capture request delay from 211 to 3 ms. These timestamps measure requests, not presentation.
+
 ## December 19 · Benchmark storage
 
 Browser benchmark runs now record image sizes and modification times for the first visit and the return trip. On a later build, the existing cleanup process removes unchanged single-link captures after a day. It skips running profiles, symlinks and modified images. Reports and saves stay in place. Five storage tests passed, including a return trip protected by its parent browser session. Compared the marker contents against four runs with 33, 33, 33 and 42 captures.
