@@ -39,7 +39,19 @@ static func _keycap(hud, r: Rect2, key: String) -> void:
 
 static func _combat_tip(hud, bounds: Rect2) -> Rect2:
 	var area: Vector2 = hud.sheet.size
-	if area.x < 1042. or (not hud.info.get("combat") and not hud.foe):
+	if not hud.info.get("combat") and not hud.foe:
+		return bounds
+	if hud.touch and area.y > area.x * 1.25 and area.x >= 648:
+		var upper := Rect2(Vector2(12, maxf(300, hud.journal_button.position.y)), bounds.size)
+		if hud.overlay_areas.any(func(r): return r.grow(6.).intersects(upper)):
+			return bounds
+		var lower_cost := 0.
+		var upper_cost := 0.
+		for subject in hud.skill_obstacles:
+			lower_cost += bounds.intersection(subject).get_area()
+			upper_cost += upper.intersection(subject).get_area()
+		return upper if upper_cost < lower_cost else bounds
+	if area.x < 1042.:
 		return bounds
 	var right := area.x - bounds.size.x - 14.
 	var best := bounds
@@ -70,7 +82,7 @@ static func _combat_tip(hud, bounds: Rect2) -> Rect2:
 static func tooltip(hud) -> void:
 	if hud.bag_open or hud.receipt_covered:
 		return
-	if hud.hovered < 0 or hud.hovered >= hud.skills.size() or (hud.info.cast and not hud.touch):
+	if hud.hovered < 0 or hud.hovered >= hud.skills.size():
 		return
 	var s: Dictionary = hud.skills[hud.hovered]
 	var r: Rect2 = hud.hotkeys[hud.hovered].get_rect()
@@ -78,15 +90,38 @@ static func tooltip(hud) -> void:
 	var forecast: String = s.get("forecast", "")
 	var height := 172 + (26 if link_left > 0. else 0) + (28 if forecast else 0)
 	var area: Vector2 = hud.sheet.size
+	var compact: bool = hud.touch and area.y > area.x * 1.25 and area.x >= 648
+	var description: PackedStringArray = hud._lines(s.description, 420, 14)
+	var source: String = hud.GUIDE.source(s, hud.info)
+	var title_width := 0.
+	var inline_header := false
+	var single_line := description[1].is_empty()
+	var saved := 0
+	if compact:
+		title_width = ceilf(hud.font.get_string_size(s.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
+		if title_width + hud.font.get_string_size(source, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x <= 382:
+			inline_header = true
+			saved = 29
+		if single_line:
+			saved += 20
+		height -= saved
 	var zoom := 1.
-	if hud.touch:
+	if hud.touch and not compact:
 		var portrait_scale := 1.5 if area.y > area.x else 1.15
 		zoom = clampf(portrait_scale / hud.sheet.scale.x, 1., minf(1.55, (area.x - 24.) / 448.))
 	var extent := Vector2(448, height) * zoom
 	var edge := 12. if area.x < 1042 or hud.touch else 296.
 	var left := clampf(r.get_center().x - extent.x * .5, edge, area.x - edge - extent.x)
 	var bottom := r.position.y - (64. if hud.info.cast else 32.)
-	if area.x < 940:
+	if compact:
+		left = area.x - extent.x - 12.
+		bottom = area.y - 174.
+		for button in hud.nearby:
+			if button.visible and button.position.y < bottom and button.get_rect().end.y > bottom - extent.y - 6.:
+				bottom = button.position.y - 8.
+		if hud.loot_button and hud.loot_button.visible:
+			bottom = minf(bottom, hud.loot_button.position.y / hud.sheet.scale.y - 8.)
+	elif area.x < 940:
 		bottom -= 174 + hud.options.size() * 49
 	elif hud.touch and hud.joystick.visible:
 		left = maxf(left, hud.joystick.get_rect().end.x + 10.)
@@ -112,28 +147,36 @@ static func tooltip(hud) -> void:
 	var accent: Color = hud.ACCENTS[owner] if has_owner else hud.GOLD
 	hud._box(pane, Color("d88972") if s.locked else accent, Color("0a101bfa"))
 	var art: Texture2D = hud.ICONS.get(s.icon, hud.ICONS.bag)
-	hud.canvas.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
-	var title: String = (
-		s.name if hud.touch else "%s    [%s]" % [s.name, hud.action_keys[hud.hovered]]
-	)
-	var width := 320 if has_owner else 367
-	hud._text(Rect2(x + 69, y + 6, width, 26), title, 18, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
-	hud._text(
-		Rect2(x + 69, y + 32, width, 23),
-		hud.GUIDE.source(s, hud.info),
-		14,
-		accent,
-		HORIZONTAL_ALIGNMENT_LEFT
-	)
-	if has_owner:
-		var member: Dictionary = hud.info.party[owner]
-		var face := Rect2(x + 394, y + 11, 40, 40)
-		hud.canvas.draw_texture_rect(hud.portrait(member.hero_id, hud.CRESTS[owner]), face, false)
-		Frames.roundel(hud.canvas, face.get_center(), 20, accent, true)
-	var description: PackedStringArray = hud._lines(s.description, 420, 14)
-	for i in 2:
+	if inline_header:
+		hud.canvas.draw_texture_rect(art, Rect2(10, 6, 26, 26), false)
+		hud._text(Rect2(44, 5, title_width + 2, 26), s.name, 18, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+		hud._text(Rect2(54 + title_width, 5, 382 - title_width, 26), source, 14, accent, HORIZONTAL_ALIGNMENT_RIGHT)
+	else:
+		hud.canvas.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
+		var title: String = (
+			s.name if hud.touch else "%s    [%s]" % [s.name, hud.action_keys[hud.hovered]]
+		)
+		var width := 320 if has_owner else 367
+		hud._text(Rect2(x + 69, y + 6, width, 26), title, 18, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 		hud._text(
-			Rect2(x + 13, y + (73 if description[1].is_empty() else 63) + i * 20, 422, 21),
+			Rect2(x + 69, y + 32, width, 23),
+			source,
+			14,
+			accent,
+			HORIZONTAL_ALIGNMENT_LEFT
+		)
+		if has_owner:
+			var member: Dictionary = hud.info.party[owner]
+			var face := Rect2(x + 394, y + 11, 40, 40)
+			hud.canvas.draw_texture_rect(hud.portrait(member.hero_id, hud.CRESTS[owner]), face, false)
+			Frames.roundel(hud.canvas, face.get_center(), 20, accent, true)
+	y -= saved
+	var description_top := 73 if single_line and not compact else 63
+	if compact and single_line:
+		description_top += 20
+	for i in (1 if single_line else 2):
+		hud._text(
+			Rect2(x + 13, y + description_top + i * 20, 422, 21),
 			description[i],
 			14,
 			hud.LIGHT,

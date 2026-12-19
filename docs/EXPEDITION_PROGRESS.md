@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Reading a counter during a heal
+
+Holding Daze [covered Rowan and Vesper](proofs/expedition-skill-2kSsrrFl/56-tall.webp). The [portrait card](proofs/expedition-skill-2kSsrrFl/58-tall.webp) temporarily uses the quest area when the lower placement hides more of the party. Compare the [desktop approach](proofs/expedition-skill-2kSsrrFl/58-desktop.webp) with [Alden’s interrupt during Mira’s heal](proofs/expedition-skill-2kSsrrFl/58-cast.webp).
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_action_tip_test.gd" --quit-after 500 and node client/e2e/expedition-party-battle.mjs 21787 --court --preview --inspect-skill with --desktop and --tall. Neither inspection issued a target or action. The --incoming --inspect-skill run checked that the heal remained in progress through capture and resolved once after handoff. Client combat_read_time.test.js, Prettier and npm run build passed. Portrait used Chrome touch emulation.
+
 ## December 19 · Ashfall GPU timing
 
 The native profile now measures viewport GPU milliseconds separately from presentation intervals during eight alternating Ashfall samples. Windows with fewer than ten usable samples or less than 90% coverage omit percentiles. Headless Godot 4.7.2 loaded field_profile.gd and verified the median, 95th percentile and insufficient sample cases using synthetic timings. No Metal measurements are claimed.

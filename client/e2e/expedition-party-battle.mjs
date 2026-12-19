@@ -1229,6 +1229,38 @@ try {
       assert.deepEqual(frame.position, before.position);
     }
     await shot("selected");
+    if (process.argv.includes("--inspect-skill")) {
+      const orders = [];
+      const collect = (request) => {
+        if (request.method() === "POST" && request.url().includes("/step?")) {
+          const { action, target } = request.postDataJSON();
+          if (action || target) orders.push({ action, target });
+        }
+      };
+      page.on("request", collect);
+      if (tall) {
+        const touch = await browser.newCDPSession(page);
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x: 331, y: 1036 }],
+        });
+        await page.waitForTimeout(700);
+        await shot("skill");
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      } else {
+        await page.mouse.move(595, 646);
+        await page.mouse.move(601, 650, { steps: 3 });
+        await page.waitForTimeout(380);
+        await shot("skill");
+      }
+      await page.waitForTimeout(300);
+      page.off("request", collect);
+      assert.deepEqual(orders, []);
+      assert.equal(trace.at(-1).focus, before.scout);
+    }
     assert.deepEqual(errors, []);
     console.log("PASS · Preview matched selection without pursuit");
   } else if (court) {
@@ -1402,8 +1434,13 @@ try {
     if (portrait) await page.touchscreen.tap(349, 973);
     else await page.keyboard.press("4");
     const ordered = await waitFor((f) => !!f.cast);
+    if (!portrait && process.argv.includes("--inspect-skill")) {
+      await page.mouse.move(595, 646);
+      await page.mouse.move(601, 650, { steps: 3 });
+    }
     await page.waitForTimeout(110);
     await shot("casting");
+    assert.equal(trace.at(-1).cast, ordered.cast);
     const transferred = await lead(1);
     await page.waitForTimeout(110);
     await shot("support");
