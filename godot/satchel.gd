@@ -266,7 +266,7 @@ func _ready() -> void:
 	_button(secondary, "", _perform.bind(true))
 	_button(action, "", _perform.bind(false))
 	action.add_theme_stylebox_override("normal", highlight)
-	for control in [last_loot, sort_mode, auto_pack, loot_route, action, secondary, chapter, compare, close_button]:
+	for control in [tracking, last_loot, sort_mode, auto_pack, loot_route, action, secondary, chapter, compare, close_button]:
 		control.focus_mode = Control.FOCUS_ALL
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -496,7 +496,12 @@ func _input(event: InputEvent) -> void:
 			craft_search.select_all()
 			get_viewport().set_input_as_handled()
 		return
-	if not compact_bag:
+	if page == "quests" and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		var direction := -1 if event.keycode == KEY_PAGEUP else 1
+		lore.get_v_scroll_bar().value += direction * maxf(1, lore.size.y - 32)
+		get_viewport().set_input_as_handled()
+		return
+	if not compact_bag and (page != "quests" or event.keycode != KEY_TAB):
 		return
 	if (event.keycode in [KEY_QUESTION, KEY_SLASH] and not expanded_navigation) or (event.keycode == KEY_ESCAPE and bag_guide.visible):
 		if not event.echo:
@@ -509,13 +514,20 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_TAB:
 		var controls := []
-		if expanded_navigation:
+		if page == "quests":
+			controls.append_array(filters.get_children())
+			controls.append_array(list.get_children())
+			controls.append_array([action, secondary, chapter, compare, tracking])
+			controls.append_array(tabs.get_children())
+		elif expanded_navigation:
 			controls.append_array(tabs.get_children())
 		else:
 			controls.append_array(filters.get_children())
 			controls.append_array(list.get_children())
 			controls.append_array([action, compare, secondary, last_loot, shelf, auto_loot, loot_route, auto_pack, sort_mode, bag_help])
-		controls.append_array([shortcut, more, close_button])
+		if compact_bag:
+			controls.append(shortcut)
+		controls.append_array([more, close_button])
 		controls = controls.filter(func(c): return c.is_visible_in_tree() and not c.disabled)
 		var index := controls.find(get_viewport().gui_get_focus_owner())
 		if index < 0:
@@ -826,7 +838,7 @@ func show_page(id: String, destination := "") -> void:
 	for name in FILTERS.get(page, []):
 		var b := Button.new()
 		_button(b, name, _filter.bind(filters.get_child_count()))
-		if page in ["party", "bag", "craft"]:
+		if page in ["party", "bag", "craft", "quests"]:
 			b.focus_mode = Control.FOCUS_ALL
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if page in ["bag", "craft", "garden", "quests"]:
@@ -1311,7 +1323,7 @@ func _update() -> void:
 		var entry: Dictionary = items[key]
 		if not rows.has(key):
 			rows[key] = _row(list, _select.bind(key), page == "roster")
-			if page == "bag":
+			if page in ["bag", "quests"]:
 				rows[key].focus_mode = Control.FOCUS_ALL
 		var row: Button = rows[key]
 		if row.get_index() != index:

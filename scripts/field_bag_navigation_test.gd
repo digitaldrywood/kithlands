@@ -87,6 +87,7 @@ func _run() -> void:
 	bag.refresh(bag.state)
 	check(bag.selection != selected and not bag.rows.has(selected), "Discard missing selection")
 	_check_chapters()
+	await _check_journal_keys()
 	check(commands.is_empty(), "Browsing must not submit actions")
 	bag.queue_free()
 	await process_frame
@@ -125,3 +126,32 @@ func _check_chapters() -> void:
 	quests[2].done = true
 	bag._filter(bag.Journal.Tab.DONE, "quests/watch")
 	check(bag.action_id == "chapter:mine" and bag.chapter_id == "chapter:orchard", "Completed follow-up first")
+
+
+func _check_journal_keys() -> void:
+	for quest in bag.state.quests:
+		quest.description = "Follow the trail.\n".repeat(36)
+	for i in 12:
+		var offer: Dictionary = bag.state.quests[1].duplicate()
+		offer.id = "route%d" % i
+		offer.name = "Route %d" % i
+		bag.state.quests.append(offer)
+	bag._filter(bag.Journal.Tab.OFFERS)
+	await process_frame
+	await process_frame
+	if root.gui_get_focus_owner():
+		root.gui_get_focus_owner().release_focus()
+	await key(KEY_TAB)
+	check(root.gui_get_focus_owner() == bag.filters.get_child(0), "Tab enters Journal")
+	await key(KEY_TAB, true)
+	check(root.gui_get_focus_owner() == bag.close_button, "Reverse Tab stays inside Journal")
+	var last := bag.list.get_child(-1)
+	for i in bag.filters.get_child_count() + bag.list.get_child_count():
+		await key(KEY_TAB)
+	check(root.gui_get_focus_owner() == last and bag.scroll.scroll_vertical > 0, "Reveal last quest")
+	await key(KEY_ENTER)
+	check(bag.rows[bag.selection] == last, "Select last quest")
+	await key(KEY_PAGEDOWN)
+	check(bag.lore.get_v_scroll_bar().value > 0, "Read long quest")
+	await key(KEY_PAGEUP)
+	check(bag.lore.get_v_scroll_bar().value == 0, "Return to quest start")

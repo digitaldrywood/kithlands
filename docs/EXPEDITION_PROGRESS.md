@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Reading quests from the keyboard
+
+Open J. Tab and Shift+Tab move between [filters](proofs/expedition-journal-YpbQQlqJ/filter.webp), [quest rows](proofs/expedition-journal-YpbQQlqJ/focus.webp), actions, tracking and navigation. [Enter opens the highlighted quest](proofs/expedition-journal-YpbQQlqJ/selected.webp) without pinning it. Page Down and Page Up scroll [the description and rewards](proofs/expedition-journal-YpbQQlqJ/bottom.webp). Inline text links still use the pointer.
+
+Inspected Sol’s quest and an offscreen offer in headless Chrome on build 21869 at 1087×843. Godot 4.7.2 passed `godot --headless --path godot --quit-after 700 --script "$PWD/scripts/field_bag_navigation_test.gd"` including reverse traversal, the last row, long text, unchanged tracking and bag controls.
+
 ## December 19 · Puzzle retries and seed choices
 
 Brin and Fenn get a clue about the missed step until they restart correctly. Checked all fourteen wrong choices across seven steps through a save and reload. Kest and Sol can compare the Farming ranks of each possible seed before accepting. The final preview shows the rank once.
