@@ -166,8 +166,13 @@
     {"id":"ravens","kind":"wolf","x":9,"z":36,"to_x":19,"to_z":36,"level":3},
     {"id":"cove","kind":"goblin","x":-22,"z":50,"to_x":-22,"to_z":58,"level":5},
     {"id":"tomb","kind":"bat","x":-57,"z":56,"to_x":-45,"to_z":58,"level":5},
-    {"id":"ruin","kind":"slime","group":"lantern_ruins","x":-49,"z":39,"to_x":-40,"to_z":39,"level":3},
-    {"id":"shadeleaf","kind":"wolf","group":"lantern_ruins","x":-36,"z":36,"to_x":-28,"to_z":36,"level":3},
+    {"id":"ruin","kind":"slime","group":"lantern_ruins","x":-49,"z":39,"to_x":-40,"to_z":39,"level":3,
+      "trap":{
+        "opener":{"name":"Caustic bloom","warning":"An unguarded hit spreads the acid.","windup":2.45,"radius":1.9},
+        "followUp":{"name":"Acid spill","warning":"The pool spreads beyond the first ring.","windup":1.8,"radius":3.15}
+      }},
+    {"id":"shadeleaf","kind":"wolf","group":"lantern_ruins","x":-36,"z":36,"to_x":-28,"to_z":36,"level":3,
+      "opener":{"name":"Briar ambush","warning":"A missed leap stuns the wolf.","windup":1.95,"radius":1.65,"reach":5.5,"travel":0.57,"recovery":1.4}},
     {"id":"hedge","kind":"slime","x":-56,"z":17,"to_x":-56,"to_z":25,"level":2},
     {"id":"bank","kind":"slime","x":-10,"z":17,"to_x":-10,"to_z":26,"level":1},
     {"id":"bee","kind":"bat","x":-56,"z":-52,"to_x":-50,"to_z":-53,"level":2},
@@ -177,6 +182,7 @@
     {"id":"slate","kind":"goblin","x":11,"z":-36,"to_x":18,"to_z":-36,"level":3},
     {"id":"mine","kind":"goblin","x":28,"z":-35,"to_x":34,"to_z":-35,"level":4,
       "trap":{
+        "cue":"hoist",
         "opener":{"name":"Drop ore cart","warning":"An unguarded hit starts a rockslide.","windup":2.6,"radius":2.8},
         "followUp":{"name":"Rockslide","warning":"The second circle is wider.","windup":1.9,"radius":4.1}
       }},

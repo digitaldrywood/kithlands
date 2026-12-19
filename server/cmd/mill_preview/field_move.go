@@ -578,10 +578,10 @@ func (f *fieldSession) approachTarget() {
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
 	if f.Hunting[p.ID] > 0 {
-		p.opener = nil
+		p.Opener = nil
 	}
 	if f.Contract.owns(p.ID) {
-		p.opener = nil
+		p.Opener = nil
 		p.point = f.contractGoal().point
 		p.ToX = p.X + 1
 		p.ToZ = p.Z + 1

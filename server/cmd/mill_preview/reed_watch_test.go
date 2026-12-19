@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -93,6 +94,106 @@ func pullLanternRuins(t *testing.T, size int) (*fieldSession, *foeState, *foeSta
 	}
 	t.Fatal("missing linked pursuit", jelly.point, wolf.point, f.anchor())
 	return nil, nil, nil
+}
+
+func lanternWindup(t *testing.T, id string) (*fieldSession, int) {
+	t.Helper()
+	f := fresh(t)
+	f.Progress.XP = f.rules.Levels[2]
+	f.rest(&f.Progress)
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == id })
+	if i < 0 {
+		t.Fatal("missing patrol", id)
+	}
+	e := &f.Foes[i]
+	f.warp(e.point.add(point{Z: -3}))
+	f.Target = id
+	f.advanceFoe(i, .05)
+	f.advanceFoe(i, .2)
+	cast := e.fieldCast
+	mark := f.anchor()
+	f = reloadOrders(t, f)
+	e = &f.Foes[i]
+	if e.ID != id || !liveBlast(e) || e.fieldCast != cast || (point{e.AOEX, e.AOEZ}) != mark || e.Remaining >= e.Duration {
+		t.Fatal("reload lost the committed attack", id, cast, e.fieldCast)
+	}
+	return f, i
+}
+
+func TestLanternRuinsAmbush(t *testing.T) {
+	for _, response := range []string{"dodge", "stay"} {
+		t.Run(response, func(t *testing.T) {
+			f, i := lanternWindup(t, "shadeleaf")
+			e, s := &f.Foes[i], f.world.Patrols[i].Opener
+			view := f.frame(false).Enemies[i]
+			if s == nil || s.Name != "Briar ambush" || s.Recovery <= 0 || s.Travel <= 0 || e.Cast != s.Name || view.CastWarning != s.Warning || view.WindupCue != f.rules.Foes[e.Kind].Release || view.ExposedSlots != 1 {
+				t.Fatal("missing wolf warning", view.Cast, view.CastWarning, view.WindupCue)
+			}
+			start, mark, hp := e.point, f.anchor(), f.Progress.HP[tank]
+			if response == "dodge" {
+				f.Members[tank].X += e.Radius + 1
+			}
+			f.advanceFoe(i, e.Remaining-s.Travel/2)
+			if e.dist(mark) >= start.dist(mark) || e.dist(mark) <= .85 || e.X != mark.X || (point{e.AOEX, e.AOEZ}) != mark || hp != f.Progress.HP[tank] {
+				t.Fatal("wolf missed its approach to the original mark", start, mark, e.point)
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if liveBlast(e) || e.dist(mark) >= 1 || e.point == mark {
+				t.Fatal("wolf did not land beside the mark", e.point, mark)
+			}
+			if response == "dodge" {
+				if e.Stun != s.Recovery || hp != f.Progress.HP[tank] || e.Status != "Stunned" {
+					t.Fatal("dodging did not open a counterattack", e.Stun, f.Progress.HP)
+				}
+			} else if e.Stun > 0 || f.Progress.HP[tank] >= hp {
+				t.Fatal("wolf failed to hit a stationary target", e.Stun, f.Progress.HP)
+			}
+		})
+	}
+}
+
+func TestLanternRuinsBloom(t *testing.T) {
+	for _, response := range []string{"dodge", "guard", "escape spill", "stay"} {
+		t.Run(response, func(t *testing.T) {
+			f, i := lanternWindup(t, "ruin")
+			e, trap := &f.Foes[i], f.world.Patrols[i].Trap
+			view := f.frame(false).Enemies[i]
+			if trap == nil || trap.Opener.Name != "Caustic bloom" || e.Cast != trap.Opener.Name || view.CastWarning != trap.Opener.Warning || view.WindupCue != "acid" || view.ExposedSlots != 1 {
+				t.Fatal("missing jelly warning", view.Cast, view.CastWarning, view.WindupCue)
+			}
+			hp, mark, radius := f.Progress.HP[tank], f.anchor(), e.Radius
+			switch response {
+			case "dodge":
+				f.Members[tank].X += radius + 1
+			case "guard":
+				pulse(f, fieldCommand{Action: "guard"})
+				if f.Shield <= 0 {
+					t.Fatal("guard unavailable")
+				}
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if response == "dodge" || response == "guard" {
+				if liveBlast(e) || response == "dodge" && hp != f.Progress.HP[tank] {
+					t.Fatal("a defended bloom spread acid", e.Cast, f.Progress.HP)
+				}
+				return
+			}
+			view = f.frame(false).Enemies[i]
+			if hp <= f.Progress.HP[tank] || !liveBlast(e) || e.Cast != "Acid spill" || view.CastWarning != trap.FollowUp.Warning || view.WindupCue != "acid" || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != mark {
+				t.Fatal("missing wider spill after exposure", e.Cast, view.CastWarning, e.Radius)
+			}
+			hp = f.Progress.HP[tank]
+			if response == "escape spill" {
+				f.Members[tank].X += e.Radius + 1
+			} else {
+				f.Members[tank].X += (radius + e.Radius) / 2
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if liveBlast(e) || (hp > f.Progress.HP[tank]) != (response == "stay") {
+				t.Fatal("spill repeated or missed its footprint", hp, f.Progress.HP)
+			}
+		})
+	}
 }
 
 func TestLanternRuinsRetreat(t *testing.T) {

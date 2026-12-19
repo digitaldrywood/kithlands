@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Briar ambush at Lantern Ruins
+
+Scout the [level-three pair](proofs/expedition-ambush-UJlCC4JC/view-0.webp) or approach the jelly from the west to isolate it. [Briar ambush](proofs/expedition-ambush-UJlCC4JC/view-1.webp) commits the wolf to its original mark. Sidestepping gives 1.4 seconds to strike back. [Caustic bloom](proofs/expedition-ambush-UJlCC4JC/view-2.webp) punishes an unguarded hit with a [wider acid spill](proofs/expedition-ambush-UJlCC4JC/view-3.webp). Guarding or escaping the first pool prevents the second. The authored levels, health, drops and patrol paths stay fixed.
+
+Inspected headless Chrome build 21828 with a disposable level-three lanternLookout save and an engagement targeting shadeleaf. Ran make validate-data, make balance-sim and KITHLANDS_FOUNDER_PRESSURE=1 go test ./cmd/mill_preview -count=1 -v -run '^Test(LanternRuins|QuarryHoist|OriginOpening|ThirdLevelPressure|ReedWatch|Nettle|SoloPatrolArmor)' from server for the Go checks. TestLanternRuinsAmbush and TestLanternRuinsBloom separately covered saved attacks, moving targets, guarding, dodging and standing in the wider ring. Linked passive solo and duo attempts wiped. A passive trio survived with one down. Active solo, duo and trio attempts had no downs. All 38 builds beat the isolated jelly with either approach, with mean minimum health of 25.1% on ordinary attacks and 50.3% using basic skills.
+
 ## December 19 · Reading a dodge before impact
 
 The warning now changes as the solo hero crosses the damage boundary. [Ashfall Orchard](proofs/expedition-evade-Ny9EXsbF/rook126.webp) calls out the second blast around the newt. [Glasshouse Hollow](proofs/expedition-evade-Ny9EXsbF/fenn126.webp) explains that a miss stuns the mantis. [Kingfisher Weir](proofs/expedition-evade-Ny9EXsbF/alden125.webp) shows when to hit back. Compared three private headless Chrome runs on build 21827 using Tab, End, Enter and S. No damage or enemy levels changed.

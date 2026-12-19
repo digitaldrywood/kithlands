@@ -125,6 +125,11 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if !ok || g.data.MonsterByID(spec.Monster) == nil || p.ID == "" || seen[p.ID] || p.Level < 1 {
 			return nil, fmt.Errorf("invalid patrol %q", p.ID)
 		}
+		if s := p.Opener; s != nil {
+			if p.Trap != nil || s.Name == "" || s.Name == spec.Cast || s.Warning == "" || s.Reach < max(foeMeleeReach, spec.Reach) || s.Radius <= 0 || s.Travel < 0 || s.Windup <= s.Travel || s.Recovery <= 0 || spec.Release == "" || len(spec.Phases) > 0 || (s.Travel > 0 && spec.Projectile != "") {
+				return nil, fmt.Errorf("invalid opener for %q", p.ID)
+			}
+		}
 		if trap := p.Trap; trap != nil {
 			if trap.Opener.Name == trap.FollowUp.Name || len(spec.Phases) > 0 || spec.Release == "" {
 				return nil, fmt.Errorf("invalid patrol trap for %q", p.ID)
@@ -922,7 +927,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			if trap := f.world.Patrols[i].Trap; trap != nil {
 				switch e.Cast {
 				case trap.Opener.Name:
-					e.WindupCue = "hoist"
+					if trap.Cue != "" {
+						e.WindupCue = trap.Cue
+					}
 					e.CastWarning = trap.Opener.Warning
 				case trap.FollowUp.Name:
 					e.CastWarning = trap.FollowUp.Warning

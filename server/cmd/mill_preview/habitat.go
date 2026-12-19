@@ -125,7 +125,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState) string {
 		} else if h.Motion == "vent" && e.Cast == h.Pulse.Name {
 			warning = h.Pulse.Warning
 		}
-	} else if s := f.currentPatrol(i).opener; s != nil && e.Cast == s.Name {
+	} else if s := f.currentPatrol(i).Opener; s != nil && e.Cast == s.Name {
 		warning = s.Warning
 	}
 	if warning != "" && f.Progress.Size == 1 && f.Progress.HP[0] > 0 && !f.insideImpact(0, point{e.AOEX, e.AOEZ}, e.Radius) {

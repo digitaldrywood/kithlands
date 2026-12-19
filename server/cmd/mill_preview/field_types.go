@@ -40,13 +40,14 @@ type patrolStrike struct {
 }
 
 type patrolTrap struct {
+	Cue              string `json:"cue,omitempty"`
 	Opener, FollowUp patrolStrike
 }
 
 type patrol struct {
 	Trap          *patrolTrap `json:"trap,omitempty"`
 	storyName     string
-	opener        *storyStrike
+	Opener        *storyStrike `json:"opener,omitempty"`
 	storyGuardian bool
 	Group         string `json:"group,omitempty"`
 	point

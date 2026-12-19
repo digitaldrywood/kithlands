@@ -825,7 +825,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if heavy {
 		if native != nil && native.habitat.Motion == "surge" && e.Cast == native.Cast {
 			f.approachMark(e, native.habitat.Travel, dt)
-		} else if s := p.opener; s != nil && s.Travel > 0 && e.Cast == s.Name {
+		} else if s := p.Opener; s != nil && s.Travel > 0 && e.Cast == s.Name {
 			f.approachMark(e, s.Travel, dt)
 		}
 		e.Remaining -= dt
@@ -845,7 +845,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// Release the expired mark once, even on a clean dodge. A vent or
 		// aftershock can replace it with a new warning on the same tick.
 		release := spec.Release
-		opening := p.opener != nil && cast == p.opener.Name
+		opening := p.Opener != nil && cast == p.Opener.Name
 		trapStrike := p.Trap != nil && (cast == p.Trap.Opener.Name || cast == p.Trap.FollowUp.Name)
 		if release != "" && cast != spec.Cast && !opening && !trapStrike && len(f.rules.Foes[e.Kind].Phases) == 0 {
 			release = ""
@@ -958,7 +958,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		f.triggerTrinkets(dodged, blocked)
 		if opening && caught == 0 && dodged != 0 {
-			e.Stun = p.opener.Recovery
+			e.Stun = p.Opener.Recovery
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
 		} else if trapStrike && cast == p.Trap.Opener.Name && exposed > 0 {
@@ -980,7 +980,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if f.bellAttack(e) {
 			return
 		}
-		if s := p.opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
+		if s := p.Opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
 			f.markCast(e, s.Name, s.Windup, s.Radius, pos)
 			return
