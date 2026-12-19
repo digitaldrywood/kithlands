@@ -15,6 +15,7 @@ uniform bool hearth;
 uniform bool framed;
 uniform bool dressed;
 uniform bool kiln;
+uniform bool wagon_span;
 uniform float vent_radius;
 uniform bool deck;
 uniform sampler2D lithic : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -61,6 +62,9 @@ void vertex(){
 	if(colony && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
 		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,1.6,0.);
 		cutting.z=1.-smoothstep(3.9,4.55,distance(CAMERA_POSITION_WORLD,center));
+	}
+	if(wagon_span){
+		cutting.xyz=vec3(MODEL_MATRIX[0].xz,VERTEX.x);
 	}
 	if(dressed || deck){
 		cutting.xy=fract(MODEL_MATRIX[3].xz*vec2(.391,.623) + COLOR.rb*vec2(17.,31.));
@@ -809,6 +813,30 @@ void fragment(){
 				ROUGHNESS=mix(ROUGHNESS,.93,soot);
 			}
 		}
+	}
+	if((wagon_span || kiln) && skyward>.83){
+		vec2 local=abs(cutting.zw);
+		vec2 across=wagon_span ? cutting.xy : (local.x<local.y ? vec2(1.,0.) : vec2(0.,-1.));
+		float crossway=wagon_span ? cutting.z : dot(cutting.zw,across);
+		float road=wagon_span ? (1.-smoothstep(2.45,2.5,abs(crossway)))*(1.-smoothstep(.022,.065,abs(cutting.w))) : smoothstep(vent_radius*1.11,vent_radius*1.32,length(local))*step(.88,COLOR.a);
+		float distance_along=dot(position.xz,vec2(-across.y,across.x));
+		float offset=.115*sin(distance_along*.53)+.05*sin(distance_along*1.23)+.064*(detail-.5);
+		float axle=crossway-offset;
+		float rut=abs(axle)-.79;
+		float footprint=min(.11,fwidth(rut)*.52);
+		float track=(1.-smoothstep(.03,.108+footprint,abs(rut)))*road;
+		float traffic=track*smoothstep(.18,.67,.4*detail+.6*stain);
+		float ridge=1.-smoothstep(.018,.09+footprint,abs(abs(rut)-.128));
+		float verge=smoothstep(1.32,2.45,abs(crossway));
+		float ash=road*(.39*ridge+.88*verge)*smoothstep(.31,.69,.67*stain+.33*detail);
+		vec4 dust=texture(scatter,position.xz*.74+.045*vec2(detail,stain));
+		ash*=dust.b*(1.-track);
+		vec2 slope=across*sign(axle)*clamp(rut*18.,-1.,1.)*traffic;
+		NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(-slope.x,0.,-slope.y)*.26);
+		ALBEDO=mix(ALBEDO,vec3(.17,.116,.092)*(.58+detail),ash);
+		ALBEDO*=1.-.56*traffic;
+		ROUGHNESS=mix(mix(ROUGHNESS,.92,ash),.37,traffic);
+		SPECULAR=mix(SPECULAR,.42,traffic);
 	}
 	if(habitat>0 || ground_spill){
 		// Keep the terrain detail under a root, lamp or shell. A single

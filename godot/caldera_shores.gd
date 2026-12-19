@@ -9,6 +9,8 @@ const LAVA := -.244
 
 static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array) -> void:
 	preload("res://caldera_plaza.gd").pave(region, chapter)
+	var trail := new("cinderling")
+	trail._ash_trail(region, chapter)
 	var obstacles := PackedVector2Array()
 	var groves := {}
 	var sequence := RandomNumberGenerator.new()
@@ -38,6 +40,81 @@ static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array
 			var bank := new("orchard-" + room.key)
 			if bank.rng.randf() < .66:
 				bank._bank(region, room.rect, chapter, shore, obstacles)
+
+
+func _ash_trail(region: Node3D, chapter: Dictionary) -> void:
+	var ends := {}
+	for site in chapter.get("evidence", []):
+		if site.id in ["origin_rook_0", "origin_rook_1"]:
+			ends[site.id] = Vector2(site.x, site.z)
+	if ends.size() != 2:
+		return
+	var jar: Vector2 = ends.origin_rook_0
+	var den: Vector2 = ends.origin_rook_1
+	var distance := den.y - jar.y
+	var grade = region.footing.grade(Vector3(jar.x, 0., jar.y))
+	var center := Vector3(0., grade.height(jar) + .032, -.66)
+	var prior := center + X * 1.04
+	for segment in 49:
+		var angle := (segment + 1) * TAU / 48.
+		var radial := X.rotated(Y, angle)
+		var next := center + radial * (1.02 + .058 * sin(3. * angle) + .031 * cos(7. * angle))
+		var width := .025 + .011 * sin(angle * 4.)
+		var edge := (prior - center).normalized()
+		quad(prior - edge * width, next - radial * width, next + radial * width, prior + edge * width, "e0bc8d")
+		for corner in 4:
+			_paint[-1 - corner].a = .43 + .17 * cos(angle * 5. + corner)
+		prior = next
+	var exit := jar.y
+	for room in chapter.rooms:
+		var lane: Rect2 = room.rect
+		if room.key.begins_with("path_") and lane.has_point((jar + den) * .5) and lane.size.y > lane.size.x:
+			exit = lane.get_center().y + ceilf((lane.size.y - 14.) / 3.) * 1.5
+			break
+	var steps := roundi((distance - 2.) / .53)
+	for i in steps:
+		var z := .73 + i * .53 + rng.randf_range(-.06, .06)
+		var side := 1. if i % 2 else -1.
+		var x := (den.x - jar.x) * smoothstep(0., 5.4, z) + .32 * sin(z * .87)
+		var point := Vector2(x + side * .19, z)
+		var world := point + jar
+		var height: float = grade.height(world)
+		height += .032 if world.y <= exit + .2 else .002
+		var foot := Vector3(point.x, height, point.y)
+		var yaw := side * .32 - .83 * (1. - smoothstep(2.8, 5.4, z)) + .23 * cos(z * .87)
+		var forward := Z.rotated(Y, yaw)
+		var ink := rng.randf_range(.63, .96) if i % 7 != 4 else .37
+		_pad(foot, forward, .089, .075, ink)
+		for digit in 4:
+			var ray := forward.rotated(Y, (digit - 1.5) * .54)
+			var reach := .11 if digit in [0, 3] else .15
+			_pad(foot + ray * reach * .76, ray, .031, reach * .57, ink)
+	var prints := MeshInstance3D.new()
+	prints.name = "CinderlingTracks"
+	prints.mesh = finish()
+	prints.position = Vector3(jar.x, 0., jar.y)
+	prints.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ash := StandardMaterial3D.new()
+	ash.vertex_color_use_as_albedo = true
+	ash.vertex_color_is_srgb = false
+	ash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ash.roughness = 1.
+	prints.material_override = ash
+	prints.visibility_range_end = 26.
+	region._scenery(prints)
+
+
+func _pad(at: Vector3, forward: Vector3, width: float, reach: float, strength: float) -> void:
+	var right := Y.cross(forward)
+	var previous := at + right * width
+	for j in range(1, 8):
+		var angle := TAU * j / 7.
+		var edge := at + right * width * cos(angle) + forward * reach * sin(angle)
+		quad(at, previous, edge, at, "ffdfb2")
+		_paint[-3].a = strength
+		_paint[-2].a = strength * .16
+		_paint[-1].a = strength * .16
+		previous = edge
 
 
 func _root_ball(p: Vector2, basis: Basis, shore: PackedVector2Array, clearance: float) -> void:

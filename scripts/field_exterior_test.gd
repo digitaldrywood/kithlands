@@ -61,12 +61,24 @@ func _run() -> void:
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
+		_check(materials.LitSpan.get_shader_parameter("wagon_span") == (id == "rook"), id + " wagon wear")
+		_check(materials.LitSpan.get_shader_parameter("scatter") == kiln.get_shader_parameter("scatter"), id + " ash atlas")
 		var map = materials.LitSpan.get_shader_parameter("canopy_or_bed")
 		if id in ["fenn", "rook"]:
 			_check(map == materials[id].get_shader_parameter("canopy_or_bed"), id + " span map")
 			_check(materials.LitSpan.get_shader_parameter("ground_spill") == true, id + " spill")
 			_check(map != materials.ExteriorRock.get_shader_parameter("canopy_or_bed"), id + " walls")
 			var active: Node3D = region._landscape_root
+			var prints := active.get_node_or_null("CinderlingTracks") as MeshInstance3D
+			_check((prints != null) == (id == "rook"), id + " ash print placement")
+			if prints:
+				var bounds := prints.mesh.get_aabb()
+				_check(bounds.size.z > 17. and bounds.size.x < 5., "ash trail missed crossing")
+				for point: Vector3 in prints.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					if point.z < 5. and point.y < .029:
+						_check(false, "ash under the nursery paving")
+						break
+				_check(prints.mesh.get_surface_count() == 1, "split ash prints")
 			var wheels := 0
 			var nurseries := 0
 			for surface in active.find_children("*", "MeshInstance3D", true, false):

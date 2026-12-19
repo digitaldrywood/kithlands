@@ -113,6 +113,7 @@ func _tour() -> void:
 	var bound := _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
+	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
 	var conversation := OS.get_environment("FIELD_CONVERSATION") == "1"
 	var glass := OS.get_environment("FIELD_GLASS") == "1"
@@ -139,6 +140,7 @@ func _tour() -> void:
 		bound = _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		flight = "flight=1" in flags
+		ash_trail = "ash_trail=1" in flags
 		square = "square=1" in flags
 		conversation = "conversation=1" in flags
 		glass = "glass=1" in flags
@@ -265,6 +267,8 @@ func _tour() -> void:
 					await _geology_study(place, kind, landmark, sweep, bounce)
 			if flight:
 				await _flight_study(place, landmark)
+			if ash_trail and place == "rook":
+				await _ash_study()
 			if square and place == "rook":
 				await _square_study()
 			if orbit:
@@ -734,6 +738,24 @@ func _flight_study(place: String, landmark: Vector3) -> void:
 			_capture_motion("%s-flight%02d" % [place, frame / 20], {"frame": frame})
 	await get_tree().create_timer(.5).timeout
 	camera.transform = original
+
+
+func _ash_study() -> void:
+	var origin := game.camera.global_transform as Transform3D
+	var jar := Vector3.ZERO
+	var den := Vector3.ZERO
+	for site in game.region.prologues.rook.evidence:
+		if site.id == "origin_rook_0":
+			jar = Vector3(site.x, 0., site.z)
+		elif site.id == "origin_rook_1":
+			den = Vector3(site.x, 0., site.z)
+	for i in 3:
+		var target: Vector3 = [jar + Vector3(-1., 0., 1.1), Vector3(den.x, 0., lerpf(jar.z, den.z, .45)), den - Vector3.BACK * 3.][i]
+		game.camera.position = target + (Vector3(1.9, 6.5, -3.4) if i == 0 else Vector3(-.48, 3.4, -3.35))
+		game.camera.look_at(target)
+		await get_tree().create_timer(.35).timeout
+		await _window("rook-prints%d" % i, 850)
+	game.camera.global_transform = origin
 
 
 func _square_study() -> void:

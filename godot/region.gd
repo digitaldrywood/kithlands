@@ -641,6 +641,7 @@ func _stream_homeland(point: Vector3) -> void:
 		preload("res://soil_contacts.gd").apply(self, next, prologues[next].center, batches)
 		for key in ["bed_area", "canopy_or_bed"]:
 			materials.Pool.set_shader_parameter(key, materials[next].get_shader_parameter(key))
+		materials.LitSpan.set_shader_parameter("wagon_span", next == "rook")
 		if next in ["fenn", "rook"]:
 			for key in ["bed_area", "canopy_or_bed", "ground_spill"]:
 				materials.LitSpan.set_shader_parameter(key, materials[next].get_shader_parameter(key))

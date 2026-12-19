@@ -105,6 +105,7 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	# that texture onto nearby buildings sharing ExteriorRock.
 	var span: ShaderMaterial = materials.ExteriorRock.duplicate(false)
 	span.set_meta("exterior", true)
+	span.set_shader_parameter("scatter", kiln.get_shader_parameter("scatter"))
 	weather.surfaces.append(span)
 	materials.LitSpan = span
 

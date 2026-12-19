@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Tracking the Cinderling
+
+At the Ember Jar in Ashfall Orchard, look for the pale circle a child scratched around the jar. Follow the four-toed [prints between the wheel tracks](proofs/expedition-prints-9MDMBeXx/rook-prints1.webp) across the bridge. When the Cinderling flashes, step clear of the ash puff.
+
 ## Comparing classes
 
 On Choose Your Hero, choose Compare beside the class heading. Select a row to try a class, then choose Show hero or press Escape to inspect its model. Switch races to see their options. Your name, appearance and class stay with each draft until you leave the screen. Begin adventure confirms your choice.

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · The Cinderling’s trail
+
+The Ember Jar directs players to follow tracks. The [circle by the jar](proofs/expedition-prints-9MDMBeXx/rook-prints0.webp), [crossing](proofs/expedition-prints-9MDMBeXx/rook-prints1.webp) and [burned wood by the den](proofs/expedition-prints-9MDMBeXx/rook-prints2.webp) now show the route. One mesh follows the two story sites. The marks stay after the encounter. The first capture exposed prints below the nursery paving. The second raised them above the copper trim and reduced glare on the wheel tracks. A few prints fade where the ash thins.
+
+Ran field_exterior_test.gd and field_botany_test.gd headlessly. The exterior test checks district transitions, trail bounds, nursery clearance and separation of the orchard and reef materials. FIELD_ASH_TRAIL=1 node client/e2e/expedition-benchmark.mjs 21772 captured the route in isolated headless Chrome. Inspected [Ashfall with HUD](proofs/expedition-prints-9MDMBeXx/rook.webp) and [without](proofs/expedition-prints-9MDMBeXx/rook-clean.webp), plus [Glasshouse with HUD](proofs/expedition-prints-9MDMBeXx/fenn.webp) and [without](proofs/expedition-prints-9MDMBeXx/fenn-clean.webp). The three trail views use fixed cameras. Native Metal comparison and an unaided player navigation test remain open.
+
 ## December 19 · Comparing classes and starting protection
 
 Choose Compare to see [Alden’s four classes](proofs/expedition-compare-5zlbionp/compare-choice.webp) or [Brin’s five](proofs/expedition-compare-5zlbionp/compare-brin.webp). Click a row and press Escape or Show hero to see [the selected loadout](proofs/expedition-compare-5zlbionp/compare-model.webp). I checked that the [portrait layout](proofs/expedition-compare-5zlbionp/touch.webp) fits all five choices. The headless Chrome runs used client/e2e/expedition-headwear.mjs with --compare, then --compare --touch. Both created Rowan as a Pine Hunter after visiting Brin and returning. The field and reload agreed on level, stats, equipment, appearance and headwear. Touch was emulated.
