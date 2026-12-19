@@ -6,6 +6,7 @@ var _hint_body: Label
 func refresh_hint() -> void:
 	if is_instance_valid(_hint_body) and _hint_body.text != tooltip_text:
 		_hint_body.text = tooltip_text
+		_hint_body.get_parent().visible = not tooltip_text.is_empty()
 
 
 func _make_custom_tooltip(for_text: String) -> Object:

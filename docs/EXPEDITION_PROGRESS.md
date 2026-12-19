@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Live inventory comparisons
+
+In [the storage test](proofs/expedition-hints-0az0Id/locks.webp), the pointer stayed over the second helmet while the server locked and unlocked it. The protection line appeared and disappeared, then selecting the piece revealed its comparison. Mail, reserve persistence and the vault round trip passed in headless Chrome. The same row update runs in crafting, party and journal lists. Those views still need individual review.
+
 ## December 19 · The nine stable coats
 
 Reviewed [all nine mounts](proofs/expedition-coats-IHv09O/preview.webp) and [jump poses](proofs/expedition-coats-IHv09O/airborne.webp) in headless Chrome. The [bay comparison](proofs/expedition-coats-IHv09O/bay.webp) and [mounted stride](proofs/expedition-coats-IHv09O/ride.webp) show finer surface variation. Joint seams remain visible at the neck. Godot headless checked nine coat assignments, tack, lights and 54 rein contacts. The compressed pack grew by 1,327 bytes. Native motion review remains open.

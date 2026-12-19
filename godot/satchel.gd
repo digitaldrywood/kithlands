@@ -1275,11 +1275,12 @@ func _update() -> void:
 		if page == "party" and category == 4:
 			GUIDE.read_boon(row, entry)
 		# The selected piece already has a full comparison. Keep its details unobstructed.
-		row.tooltip_text = (
-			""
-			if key == selection and (page == "quests" or (page == "bag" and entry.get("slot")))
-			else title + "\n" + _hint(entry)
-		)
+		var hint := _hint(entry)
+		row.accessibility_name = title
+		row.accessibility_description = hint
+		var showing_detail: bool = key == selection and (page == "quests" or (page == "bag" and entry.get("slot")))
+		row.tooltip_text = "" if showing_detail else title + "\n" + hint
+		row.refresh_hint()
 		if key == selection:
 			heading.text = title
 			heading.tooltip_text = heading.text

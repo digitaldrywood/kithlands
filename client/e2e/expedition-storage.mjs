@@ -101,6 +101,32 @@ async function visit(company, siteID, run) {
     await shot(siteID);
     await page.keyboard.press("b");
     await shot(siteID + "-bags");
+    if (siteID === "market") {
+      await page.mouse.move(905, 280);
+      await page.waitForTimeout(950);
+      await shot("inspection");
+      for (const locked of [true, false]) {
+        await page.route(
+          "**/step?*",
+          (route) =>
+            route.continue({
+              postData: JSON.stringify({
+                ...route.request().postDataJSON(),
+                action: "lock:gear-2:" + Number(locked),
+              }),
+            }),
+          { times: 1 },
+        );
+        await frame((f) =>
+          f.inventory?.some(
+            (item) => item.id === "gear-2" && !!item.locked === locked,
+          ),
+        );
+        await shot(locked ? "protected" : "released");
+      }
+      await click(905, 280);
+      await shot("selected");
+    }
     await click(1010, 46);
     const opened = await frame((f) => f.storage?.fitting === "alden");
     await shot(siteID + "-open");
