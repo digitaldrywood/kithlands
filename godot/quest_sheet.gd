@@ -31,8 +31,10 @@ var picking := false
 var reward_index := -1
 var awaiting_reply := false
 var clue: Dictionary = {}
-var reward_heading: Label
-var reward_top := 0.
+var column_heading: Label
+var column_top := 0.
+var column_start := 0.
+var progress_label: Label
 var stacked_height := 0.
 var split := false
 var hero_level := 1
@@ -90,6 +92,7 @@ func _button(b: Button, call: Callable, fill: Color, parent: Control = self) -> 
 
 
 func _ready() -> void:
+	oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	hide()
 	var noise := FastNoiseLite.new()
 	noise.frequency = .046
@@ -331,7 +334,8 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 	inspect_button = null
 	lead_buttons.clear()
 	reward_buttons.clear()
-	reward_heading = null
+	column_heading = null
+	progress_label = null
 	split = false
 	close.position = Vector2(WIDTH - 63, 24)
 	close.size = Vector2(42, 42)
@@ -376,8 +380,14 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	else:
 		if not branching:
 			y = _section("Objectives", y)
+			if not data.get("choices"):
+				column_heading = writing.get_child(-1)
+				column_top = rules.back()
+				column_start = y
 		if not branching and data.get("goal", 0) > 0:
 			_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 122, 96)
+			if column_heading:
+				progress_label = writing.get_child(-1)
 		if not branching and card.question:
 			y = _write(card.question, y, 17) + 6
 		for i in data.get("steps", []).size():
@@ -390,8 +400,9 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	y = _section("Rewards collected" if data.status == "done" else "Rewards", y + 8)
 	prize_y = y
 	if data.get("choices"):
-		reward_heading = writing.get_child(-1)
-		reward_top = rules.back()
+		column_start = y
+		column_heading = writing.get_child(-1)
+		column_top = rules.back()
 	item.visible = not str(data.get("item", "")).is_empty() and data.get("quantity", 0) > 0
 	var rewards := PackedStringArray()
 	if data.get("gold", 0) > 0:
@@ -472,34 +483,42 @@ func _columns(wide: bool, split_height: float) -> void:
 	split = wide
 	height = split_height if split else stacked_height
 	size = Vector2(WIDTH * (2 if split else 1), height)
-	close.position = Vector2(size.x - 82, 19) if split else Vector2(WIDTH - 63, 24)
-	close.size = Vector2.ONE * (60 if split else 42)
-	var offset := Vector2(WIDTH, 116 - prize_y) * (1 if split else -1)
-	for i in range(reward_heading.get_index() + 1, writing.get_child_count()):
+	close.position = Vector2(size.x - 85, 16) if split else Vector2(WIDTH - 63, 24)
+	close.size = Vector2.ONE * (66 if split else 42)
+	var offset := Vector2(WIDTH, 116 - column_start) * (1 if split else -1)
+	prize_y += offset.y
+	for i in range(column_heading.get_index() + 1, writing.get_child_count()):
 		writing.get_child(i).position += offset
-	reward_heading.position = Vector2(WIDTH + MARGIN, 36) if split else Vector2(MARGIN, reward_top + 9)
-	reward_heading.add_theme_color_override("font_color", GOLD if split else RUST)
+	column_heading.position = Vector2(WIDTH + MARGIN, 36) if split else Vector2(MARGIN, column_top + 9)
+	column_heading.add_theme_color_override("font_color", GOLD if split else RUST)
+	if progress_label:
+		progress_label.position = Vector2(2 * WIDTH - 193, 40) if split else Vector2(WIDTH - 122, column_start - 33)
+		progress_label.add_theme_color_override("font_color", GOLD if split else RUST)
 	if item.visible:
 		item.position += offset
 	for button in [accept, back]:
-		button.size.y = 60 if split else 50
-		button.position.y = height - (74 if split else 72)
+		button.size.y = 66 if split else 50
+		button.position.y = height - (77 if split else 72)
 		button.position.x += offset.x
 	queue_redraw()
 
 
 func layout(view: Vector2, touch: bool) -> void:
 	var fit := page_fit(view, touch)
-	if reward_heading:
-		var split_height := maxf(reward_top + 98, stacked_height - prize_y + 116)
+	if column_heading:
+		var split_height := maxf(column_top + 98, stacked_height - column_start + 116)
 		var two_columns := minf(minf(fit.x, (view.x - 44) / (2 * WIDTH)), fit.y / split_height)
 		var single := minf(fit.x, fit.y / stacked_height)
-		_columns(view.x > view.y and two_columns > single * 1.16, split_height)
+		_columns((touch or not reward_buttons.is_empty()) and view.x > view.y and two_columns > single * 1.16, split_height)
 		if split:
 			fit.x = two_columns
 	scale = Vector2.ONE * minf(fit.x, fit.y / height)
 	var left := (view.x - size.x * scale.x) * .5 if view.y > view.x else minf(22, view.x * .025)
 	position = Vector2(left, (view.y - height * scale.y) * .5).round()
+	for control in get_children():
+		if control is Button or control == counter:
+			control.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
+			control.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 
 
 func _draw() -> void:
@@ -519,13 +538,16 @@ func _draw() -> void:
 	if split:
 		draw_line(Vector2(WIDTH, 98), Vector2(WIDTH, height - 88), Color("926237"), 2)
 	for y in rules:
-		if split and y == reward_top:
+		if split and y == column_top:
 			continue
-		draw_line(Vector2(MARGIN, y), Vector2(WIDTH - MARGIN, y), Color("926237"), 1)
-		var c := Vector2(WIDTH * .5, y)
+		var shift := Vector2(WIDTH, 116 - column_start) if split and y > column_top else Vector2.ZERO
+		draw_line(Vector2(MARGIN, y) + shift, Vector2(WIDTH - MARGIN, y) + shift, Color("926237"), 1)
+		var c := Vector2(WIDTH * .5, y) + shift
 		draw_colored_polygon([c + Vector2(-11, 0), c + Vector2(0, -4), c + Vector2(11, 0), c + Vector2(0, 4)], RUST)
 	for point in checks:
 		var p := Vector2(MARGIN + 10, point.x)
+		if split and point.x > column_top:
+			p += Vector2(WIDTH, 116 - column_start)
 		draw_rect(Rect2(p - Vector2.ONE * 8, Vector2.ONE * 16), Color("80552e"), false, 1.5)
 		if point.y:
 			draw_polyline([p + Vector2(-6, -1), p + Vector2(-1, 5), p + Vector2(10, -8)], Color("275537"), 3, true)

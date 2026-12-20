@@ -285,6 +285,15 @@ func _topics(council, orders: Array) -> void:
 		sheet.layout(view, view.x < 1000)
 		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
 		assert(sheet.back.position.y > sheet.prize_y + 56)
+	for view in [Vector2(1558, 720), Vector2(1280, 2770), Vector2(1558, 720)]:
+		sheet.layout(view, true)
+		assert(sheet.split == (view.x > view.y))
+		assert(sheet.back.position.y > sheet.prize_y + 56)
+		assert(sheet.item.position.x > sheet.WIDTH if sheet.split else sheet.item.position.x < sheet.WIDTH)
+		if sheet.split:
+			print("Quest scale ", sheet.scale.y, " height ", sheet.height, " button ", sheet.accept.size.y * sheet.scale.y * 390 / view.y)
+			for button in [sheet.accept, sheet.back, sheet.close]:
+				assert(button.size.y * sheet.scale.y * 390 / view.y >= 44.)
 	sheet.accept.pressed.emit()
 	assert(orders.back() == "reply:accept:" + quest.id)
 	card.errand.status = "done"

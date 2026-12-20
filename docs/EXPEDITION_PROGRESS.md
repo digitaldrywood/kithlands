@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Reading orders and quests on small screens
+
+Compare [the old labels](proofs/expedition-touch-5xWoRxOR/automatic.webp) with [the updated Boss and Normal controls](proofs/expedition-text-E9z6pWI4/203-automatic.webp) and [the companion presets](proofs/expedition-text-E9z6pWI4/203-mira.webp). The party panels draw text at the scaled size. The quest panel also refreshes cached buttons after layout, including when a quest moves to a different row.
+
+Headless Chrome at 390 × 844 showed [Old Tor’s offer](proofs/expedition-text-E9z6pWI4/212-host.webp) and [the accepted quest](proofs/expedition-text-E9z6pWI4/212-active.webp). At 844 × 390 [the same offer](proofs/expedition-text-E9z6pWI4/213-host.webp) placed the objectives and reward alongside the story. [After accepting](proofs/expedition-text-E9z6pWI4/213-active.webp), the counter and Farewell stayed in the right column. Headless quest_sheet_test.gd rotated an equipment offer twice and checked the 44-pixel minimum on its three main controls. This fixture measured 46.95 pixels for each.
+
 ## December 19 · Taking control by touch
 
 At 390 × 844 in touch-emulated Chrome, compare [the old side-by-side buttons](proofs/expedition-formation-Yu6XR7t3/197-wedge.webp) with [two full-width rows](proofs/expedition-touch-5xWoRxOR/orders.webp). A tap on Spread changed the formation. Tapping [Mira’s portrait](proofs/expedition-touch-5xWoRxOR/mira.webp) and then [Enable Auto](proofs/expedition-touch-5xWoRxOR/automatic.webp) exposed separate healing thresholds, mana reserves and dodge settings for regular fights and bosses. After closing and reopening Orders, tapping [Take lead](proofs/expedition-touch-5xWoRxOR/lead.webp) gave Mira control, returned Alden to Auto and retained Spread. The test checked the resulting server state. Small text still looks soft on this viewport.

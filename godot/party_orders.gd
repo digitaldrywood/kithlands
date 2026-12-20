@@ -26,6 +26,8 @@ var tall := false
 func _ready() -> void:
 	game = get_parent()
 	layer = 83
+	for control in [page, trigger, hint]:
+		control.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	game.shelf._button(trigger, "Party orders   ·   T", self)
 	trigger.pressed.connect(toggle)
 	game.hud.party_help.connect(_open_lesson)
