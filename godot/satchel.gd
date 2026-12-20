@@ -81,6 +81,12 @@ var coins := Label.new()
 var bag_help := Button.new()
 var bag_guide := Panel.new()
 var pack_summary := Label.new()
+var capacity := Button.new()
+var fill_count := Label.new()
+var feedback := Label.new()
+var report := Panel.new()
+var report_title := Label.new()
+var report_body := RichTextLabel.new()
 var last_loot := Button.new()
 var notice := Label.new()
 var close_button := Button.new()
@@ -163,6 +169,7 @@ func _ready() -> void:
 		func(): ordered.emit("tracking:on" if state.get("hide_objective") else "tracking:off")
 	)
 	_setup_bag_help()
+	_setup_capacity()
 	frame.add_child(sort_mode)
 	_button(sort_mode, "Auto · by use", _sort)
 	sort_mode.tooltip_text = "Change how the list is sorted. Items stay in their bags."
@@ -501,6 +508,14 @@ func _matches_craft(record: Dictionary) -> bool:
 func _input(event: InputEvent) -> void:
 	if not visible or not event is InputEventKey or not event.pressed:
 		return
+	if report.visible and event.keycode in [KEY_ESCAPE, KEY_PAGEUP, KEY_PAGEDOWN]:
+		if event.keycode != KEY_ESCAPE:
+			var step := -1 if event.keycode == KEY_PAGEUP else 1
+			report_body.get_v_scroll_bar().value += step * maxf(1, report_body.size.y - 32)
+		elif not event.echo:
+			_toggle_capacity()
+		get_viewport().set_input_as_handled()
+		return
 	if page == "craft":
 		if event.keycode == KEY_ESCAPE and craft_search.has_focus():
 			craft_search.release_focus()
@@ -550,10 +565,11 @@ func _input(event: InputEvent) -> void:
 			controls.append_array(tabs.get_children())
 		elif expanded_navigation:
 			controls.append_array(tabs.get_children())
+			controls.append_array([capacity, last_loot])
 		else:
 			controls.append_array(filters.get_children())
 			controls.append_array(list.get_children())
-			controls.append_array([action, compare, secondary, last_loot, shelf, auto_loot, loot_route, auto_pack, sort_mode, bag_help])
+			controls.append_array([action, compare, secondary, shelf, report_body, capacity, last_loot, auto_loot, loot_route, auto_pack, sort_mode, bag_help])
 		if compact_bag or page == "craft":
 			controls.append(shortcut)
 		controls.append_array([more, close_button])
@@ -566,6 +582,120 @@ func _input(event: InputEvent) -> void:
 		if next.get_parent() == list:
 			_show_row(next)
 		get_viewport().set_input_as_handled()
+
+
+func _setup_capacity() -> void:
+	frame.add_child(capacity)
+	_button(capacity, "", _toggle_capacity)
+	capacity.focus_mode = Control.FOCUS_ALL
+	capacity.add_child(fill_count)
+	_label(fill_count, 16, GOLD)
+	fill_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_place(fill_count, 6, 2, 76, 26)
+	capacity.add_child(feedback)
+	_label(feedback, 15, PAPER)
+	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback.max_lines_visible = 2
+	feedback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	capacity.draw.connect(_draw_capacity)
+	frame.add_child(report)
+	report.add_theme_stylebox_override("panel", _plate(Color("0d1824"), BRASS))
+	report.hide()
+	report.add_child(report_title)
+	_label(report_title, 21, GOLD)
+	report_title.text = "Bag space"
+	_place(report_title, 18, 10, 472, 32)
+	report.add_child(report_body)
+	report_body.add_theme_font_size_override("normal_font_size", 17)
+	report_body.add_theme_color_override("default_color", PAPER)
+	report_body.focus_mode = Control.FOCUS_ALL
+	report_body.selection_enabled = true
+	report_body.scroll_active = true
+	report_body.bbcode_enabled = false
+	report.draw.connect(_draw_packs)
+
+
+func _toggle_capacity() -> void:
+	report.visible = not report.visible
+	bag_guide.hide()
+	_navigation(false)
+	capacity.grab_focus()
+
+
+func _draw_capacity() -> void:
+	var pack: Dictionary = state.get("storage", {}).get("packs", {}).get("company", {})
+	if pack:
+		_meter(capacity, Rect2(12, 30, 64, 6), pack)
+	var x := capacity.size.x - 17.
+	var dy := 4. if report.visible else -4.
+	capacity.draw_polyline(PackedVector2Array([Vector2(x - 5, 22 + dy), Vector2(x, 22 - dy), Vector2(x + 5, 22 + dy)]), GOLD, 2., true)
+
+
+func _meter(target: Control, rect: Rect2, pack: Dictionary) -> void:
+	target.draw_rect(rect, Color("394b59"))
+	rect.size.x *= clampf(float(pack.used) / maxf(1., pack.capacity), 0., 1.)
+	if rect.size.x > 0.:
+		target.draw_rect(rect, Color("ee9769") if pack.used >= pack.capacity else Color("74cfba"))
+
+
+func _draw_packs() -> void:
+	var storage: Dictionary = state.get("storage", {})
+	var packs: Dictionary = storage.get("packs", {})
+	var font := report.get_theme_default_font()
+	var y := 72.
+	for hero in [{"hero_id": "company", "name": "Company bag"}] + _array("party"):
+		var pack: Dictionary = packs.get(hero.hero_id, {})
+		if not pack:
+			continue
+		var rule := "Shared"
+		if hero.hero_id != "company":
+			rule = str(pack.get("filter", "any")).capitalize()
+			for choice in storage.get("filters", []):
+				if choice.id == pack.get("filter"):
+					rule = choice.name
+					break
+		report.draw_string(font, Vector2(20, y), hero.name, HORIZONTAL_ALIGNMENT_LEFT, 211, 18, PAPER)
+		report.draw_string(font, Vector2(236, y), rule, HORIZONTAL_ALIGNMENT_LEFT, 140, 16, MUTED)
+		var used := "%d / %d" % [pack.used, pack.capacity]
+		report.draw_string(font, Vector2(380, y), used, HORIZONTAL_ALIGNMENT_RIGHT, 106, 17, GOLD)
+		_meter(report, Rect2(20, y + 10, 466, 7), pack)
+		y += 52.
+
+
+func _refresh_capacity() -> void:
+	capacity.visible = compact_bag
+	if not compact_bag:
+		return
+	var pack: Dictionary = state.get("storage", {}).get("packs", {}).get("company", {})
+	var width := frame.size.x - (150 if last_loot.visible else 28)
+	_place(capacity, 14, frame.size.y - 58, width, 44)
+	_place(feedback, 94, 1, width - 125, 42)
+	fill_count.text = "%d/%d" % [pack.used, pack.capacity] if pack else "Bags"
+	var message: String = state.get("message", "")
+	feedback.text = "Back to items" if report.visible else message.replace("\n", " ") if message else "Bag space and pack filters"
+	capacity.accessibility_name = "Back to items" if report.visible else "Bag space  " + fill_count.text + "  " + message
+	capacity.tooltip_text = "Back to items" if report.visible else "Show bag space and full message"
+	capacity.queue_redraw()
+	if not report.visible:
+		return
+	var rows := 1 if pack else 0
+	for hero in _array("party"):
+		if state.get("storage", {}).get("packs", {}).has(hero.hero_id):
+			rows += 1
+	var top := 52 + 52 * rows
+	_place(report_body, 20, top, 470, report.size.y - top - 16)
+	var parts := PackedStringArray()
+	if message:
+		parts.append(message)
+	if pack.get("next"):
+		var offer: Dictionary = pack.next
+		parts.append("%s   ·   %d slots   ·   %d gold\nCraft at %s with %s." % [offer.name, offer.capacity, offer.price, offer.station_name, offer.ingredients])
+	parts.append("Materials stack separately. Open Bags & vault to change filters or expand a bag.")
+	var text := "\n\n".join(parts)
+	if report_body.text != text:
+		report_body.text = text
+		report_body.scroll_to_line(0)
+	report.queue_redraw()
 
 
 func _setup_bag_help() -> void:
@@ -601,6 +731,7 @@ func _setup_bag_help() -> void:
 
 
 func _toggle_bag_help() -> void:
+	report.hide()
 	bag_guide.visible = not bag_guide.visible
 	_navigation(false)
 	_pack_summary()
@@ -652,12 +783,13 @@ func _navigation(expanded: bool) -> void:
 	if compact_bag:
 		if expanded:
 			bag_guide.hide()
+			report.hide()
 		bag_help.text = "‹" if bag_guide.visible else "?"
 		bag_help.accessibility_name = "Back to items" if bag_guide.visible else "How loot and packs work"
 		bag_help.tooltip_text = bag_help.accessibility_name + "  [?]"
-		details.visible = not bag_guide.visible
-		scroll.visible = not bag_guide.visible
-		filters.visible = not expanded and not bag_guide.visible
+		details.visible = not bag_guide.visible and not report.visible
+		scroll.visible = details.visible
+		filters.visible = not expanded and details.visible
 		for control in [auto_loot, loot_route, auto_pack, sort_mode]:
 			control.visible = not expanded
 	more.text = "Back" if expanded else "Menus" if compact_bag else "More"
@@ -670,6 +802,7 @@ func _navigation(expanded: bool) -> void:
 	else:
 		shortcut.text = "Stable" if stable_here else "Bags & vault" if page == "bag" else "Learn to gather"
 	_place_navigation()
+	_refresh_capacity()
 
 
 func _place_navigation() -> void:
@@ -692,6 +825,9 @@ func _review_loot() -> void:
 
 
 func handle_escape() -> void:
+	if report.visible:
+		_toggle_capacity()
+		return
 	if contract_review:
 		_review_contract("review_contract:")
 		return
@@ -720,7 +856,8 @@ func _compact_layout(viewport: Vector2) -> void:
 	coins.show()
 	_place(title, 15, 9, 65, 43)
 	_place(bag_help, 80, 10, 42, 42)
-	_place(bag_guide, 14, 110, w - 28, h - 160)
+	_place(bag_guide, 14, 110, w - 28, h - 174)
+	_place(report, 14, 110, w - 28, h - 174)
 	_place(coins, 124, 9, 80, 43)
 	_place(close_button, w - 66, 10, 50, 42)
 	var left := 14
@@ -731,14 +868,12 @@ func _compact_layout(viewport: Vector2) -> void:
 		left += width + 6
 	_place(filters, 14, 110, w - 28, 43)
 	_place(scroll, 14, 163, w - 28, list_height)
-	_place(details, 14, 172 + list_height, w - 28, h - list_height - 219)
+	_place(details, 14, 172 + list_height, w - 28, h - list_height - 236)
 	_place(illustration, 12, 10, 54, 54)
 	_place(heading, 78, 1, w - 120, 46)
 	_place(subtitle, 78, 45, w - 120, 24)
 	_place(lore, 16, 72, w - 60, 93)
-	notice.add_theme_font_size_override("font_size", 14)
-	_place(last_loot, w - 130, h - 46, 116, 42)
-	_place(notice, 14, h - 45, w - 28, 42)
+	_place(last_loot, w - 130, h - 58, 116, 44)
 	_place_actions()
 	_navigation(expanded_navigation)
 	call_deferred("_reveal_selection")
@@ -855,6 +990,7 @@ func show_page(id: String, destination := "") -> void:
 		pair.clear()
 	crafted_id = ""
 	bag_guide.hide()
+	report.hide()
 	page = id
 	list.columns = 3 if page == "roster" else 1
 	expanded_navigation = false
@@ -1292,9 +1428,8 @@ func _update() -> void:
 		crafted_id = ""
 	crafted_button.visible = page == "craft" and not crafted_id.is_empty()
 	last_loot.visible = compact_bag and not finds.last_loot.is_empty()
-	if compact_bag:
-		notice.size.x = frame.size.x - (150 if last_loot.visible else 28)
-	notice.visible = not crafted_button.visible
+	_refresh_capacity()
+	notice.visible = not compact_bag and not crafted_button.visible
 	if crafted_button.visible:
 		crafted_button.text = "View in Bags   ·   " + state.message
 		crafted_button.tooltip_text = state.message
@@ -1308,9 +1443,6 @@ func _update() -> void:
 		loot_route.text = "Packs first" if state.storage.get("route_loot", false) else "Bag first"
 		var pack: Dictionary = state.storage.packs.company
 		auto_pack.disabled = loot_route.disabled or pack.used == 0
-		notice.text = "Bags %d/%d   ·   Materials stack separately" % [pack.used, pack.capacity]
-		if state.message:
-			notice.text += ("\n" if compact_bag else "   ·   ") + state.message
 	notice.tooltip_text = notice.text
 	if page == "equipment":
 		equipment.refresh(state)

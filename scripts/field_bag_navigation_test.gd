@@ -72,10 +72,27 @@ func _run() -> void:
 	check(bag.pack_summary.text == "Alden  1/3", "Live pack capacity")
 	await key(KEY_ESCAPE)
 	check(bag.visible and bag.scroll.visible and bag.selection == selected, "Return from help")
+	bag.state.message = "A [rare] find. ".repeat(120) + "End of receipt"
+	bag.finds.last_loot = ["Ore"]
+	bag.refresh(bag.state)
+	await process_frame
+	check(bag.capacity.visible and bag.capacity.get_rect().end.y <= bag.frame.size.y - 12, "Footer clears frame")
+	check(bag.details.get_rect().end.y < bag.capacity.position.y and bag.capacity.get_rect().end.x < bag.last_loot.position.x, "Separate loot controls")
+	bag.capacity.grab_focus()
+	await key(KEY_ENTER)
+	check(bag.report.visible and bag.report_body.get_parsed_text().contains(bag.state.message), "Full plain text receipt")
+	check(not bag.filters.visible and not bag.details.visible and not bag.scroll.visible, "Hide item actions during review")
+	await key(KEY_PAGEDOWN)
+	check(bag.report_body.get_v_scroll_bar().value > 0, "Read long receipts")
+	await key(KEY_TAB)
+	check(bag.last_loot.has_focus(), "Tab reaches Last loot")
+	await key(KEY_ESCAPE)
+	check(bag.capacity.has_focus() and bag.scroll.visible and bag.selection == selected, "Return to selected item")
+	bag.bag_help.grab_focus()
 	await key(KEY_ENTER)
 	check(bag.bag_guide.visible, "Focused help opens with Enter")
 	bag.show_page("equipment")
-	check(not bag.bag_guide.visible and not bag.bag_help.visible, "Help belongs to Bags")
+	check(not bag.bag_guide.visible and not bag.bag_help.visible and not bag.capacity.visible, "Help belongs to Bags")
 	bag.show_page("bag")
 	await process_frame
 	await process_frame

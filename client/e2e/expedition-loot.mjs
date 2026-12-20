@@ -404,6 +404,26 @@ try {
       const armor = await twice(870, 615, "wear");
       assert(armor > start.party[0].armor);
       await shot("twice");
+      const panelTitle = () =>
+        page.screenshot({ clip: { x: 750, y: 135, width: 156, height: 28 } });
+      const filters = await panelTitle();
+      actions.length = 0;
+      await page.touchscreen.tap(910, 655);
+      await shot("capacity");
+      assert(!(await panelTitle()).equals(filters));
+      await page.keyboard.press("Escape");
+      await shot("items");
+      assert((await panelTitle()).equals(filters));
+      await page.setViewportSize(portrait);
+      await page.waitForTimeout(650);
+      await page.touchscreen.tap(305, 947);
+      await shot("portrait-capacity");
+      await page.touchscreen.tap(305, 947);
+      await shot("portrait-items");
+      await page.setViewportSize(landscape);
+      await page.waitForTimeout(650);
+      assert((await panelTitle()).equals(filters));
+      assert.deepEqual(actions, []);
       await page.touchscreen.tap(1110, 615);
       await shot("wearer");
       const surface = await context.newCDPSession(page);

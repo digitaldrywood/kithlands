@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Bag space and receipts
+
+[Before and after](proofs/expedition-capacity-UOIxZKAi/bags.webp) shows two different armor rolls. The status now clears the frame. Tap or focus the count and press Enter for [the full message and active packs](proofs/expedition-capacity-UOIxZKAi/space.webp). Escape returns to the selected item. Last loot stays separate. Chrome touch emulation passed both orientations, rapid equipment changes and save reload. Headless checks covered plain text, scrolling, focus, live counts, trade, pickup review, sorting and comparison. Physical tablet and native rendering remain unchecked.
+
 ## December 20 · Double taps on equipment
 
 Build 5211dafe is available on port 19728 and in the [Mac app](../client/tmp/expedition-22074/Kithlands.app). Verified the served pack, unchanged development save, ad hoc signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
