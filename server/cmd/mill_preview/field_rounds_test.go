@@ -126,6 +126,91 @@ func TestGuildRounds(t *testing.T) {
 	}
 }
 
+func lateSmithLesson(t *testing.T, f *fieldSession) {
+	t.Helper()
+	f.Elapsed, f.RestMinutes = 0, 0
+	f.warp(f.almanac.Places["vale"].center)
+	f.skyAction("round:vale:1:join")
+	f.Elapsed = float64((f.almanac.Watches[2].Hour - 8) * 60)
+	w := f.almanac.rounds.Towns["vale"].Shifts[1]
+	f.warpInFormation(w.position(max(0, w.length-2.6)))
+	r := f.skyReport()
+	if r.Watch != 2 || !r.Instructor.Active || !r.Instructor.Can || r.Instructor.Watch != 1 {
+		t.Fatal("expected a late lesson", r.Instructor)
+	}
+}
+
+func TestRoundPartyClearance(t *testing.T) {
+	for _, hz := range []int{30, 60, 120} {
+		f := marchingTrio(t)
+		lateSmithLesson(t, f)
+		stop := f.skyReport().Instructor.point
+		f.skyAction("round:vale:1:train")
+		last := stop
+		clearance := [3]float64{100, 100, 100}
+		for tick := 0; tick < 12*hz; tick++ {
+			f.Elapsed += 1 / float64(hz)
+			r := skyReport{Place: "vale", Watch: 2, Minute: 1020 + tick/hz}
+			f.reportRound(&r, true)
+			at := r.Instructor.point
+			if at.dist(last) > f.almanac.rounds.Speed/float64(hz)+.00001 || !f.mesh.clear(last, at) {
+				t.Fatalf("invalid instructor step %v to %v", last, at)
+			}
+			for i, p := range f.Members {
+				clearance[i] = min(clearance[i], guideClearance(last, at, p))
+			}
+			if tick == 3*hz {
+				f = reloadOrders(t, f)
+				back := f.skyReport().Instructor
+				if back.dist(at) > .001 || back.returnTime <= 0 {
+					t.Fatal("lost detour while saving", at, back)
+				}
+			}
+			last = at
+		}
+		w := f.almanac.rounds.Towns["vale"].Shifts[1]
+		t.Logf("%d Hz, arc %d, closest passes %v", hz, f.Rounds["vale"].HomeArc, clearance)
+		for i, gap := range clearance {
+			if gap < residentRoom {
+				t.Errorf("passed within %.3f m of hero %d", gap, i)
+			}
+		}
+		if last.dist(w.position(0)) > .001 {
+			t.Fatal("instructor did not return home", last)
+		}
+	}
+}
+
+func TestRoundPassingRoom(t *testing.T) {
+	f := fresh(t)
+	f.rider = f.Lineup[f.Leader]
+	f.Members[f.Leader] = point{X: 4.5}
+	for _, width := range []float64{.5, 8} {
+		f.mesh = makeMesh([]fieldRect{{point: point{X: 4}, W: 10, D: width}}, nil)
+		w := roundShift{route: []point{{}, {X: 9}}, length: 8}
+		arc := f.returnArc(&w)
+		if width < 1 {
+			if arc != 0 {
+				t.Fatal("left a narrow lane", arc)
+			}
+			continue
+		}
+		path := w.homePath(f.mesh, arc)
+		if arc == 0 || path.position(path.length).dist(w.position(w.length)) > .001 {
+			t.Fatal("mounted crossing lost the worksite", arc)
+		}
+		for i, p := range path.route[1:] {
+			if guideClearance(path.route[i], p, f.anchor()) < 1.5 {
+				t.Fatal("approached the mount too closely", arc)
+			}
+		}
+		f.Members[f.Leader] = w.position(w.length)
+		if f.returnArc(&w) != 0 {
+			t.Fatal("turning away from the only occupied point needs no detour")
+		}
+	}
+}
+
 func TestRoundWatchBoundary(t *testing.T) {
 	f := fresh(t)
 	for id, town := range f.almanac.rounds.Towns {
@@ -304,7 +389,7 @@ func TestRoundMigration(t *testing.T) {
 	if !f.validRounds(nil) {
 		t.Fatal("missing calendar must remain valid")
 	}
-	for _, bad := range []roundWork{{HomeFrom: -1}, {HomeFrom: 5, HomeAt: 10}, {HomeFrom: 1, HomeAt: 10}, {HomeAt: -1}, {Pending: 5}, {Start: -2}, {Offset: -1}, {Pending: 1, Results: [4]int{1}}, {Results: [4]int{0, 3}}} {
+	for _, bad := range []roundWork{{HomeArc: 1}, {HomeFrom: 1, HomeAt: 10, HomeArc: -4, Results: [4]int{1}}, {HomeFrom: -1}, {HomeFrom: 5, HomeAt: 10}, {HomeFrom: 1, HomeAt: 10}, {HomeAt: -1}, {Pending: 5}, {Start: -2}, {Offset: -1}, {Pending: 1, Results: [4]int{1}}, {Results: [4]int{0, 3}}} {
 		if f.validRounds(map[string]roundWork{"vale": bad}) {
 			t.Errorf("accepted malformed %+v", bad)
 		}

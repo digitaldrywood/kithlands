@@ -760,8 +760,17 @@ try {
     assert(
       start.sky.watch === 2 && prior.active && prior.can && prior.watch === 1,
     );
+    const crossing = process.argv.includes("--crossing");
     await page.keyboard.press("h");
-    await page.waitForTimeout(450);
+    if (crossing) {
+      await page.mouse.move(640, 310);
+      await page.mouse.down();
+      await page.mouse.move(640, 473, { steps: 12 });
+      await page.mouse.up();
+      for (let i = 0; i < 7; i++) await page.mouse.wheel(0, 160);
+      await page.keyboard.press("z");
+    }
+    await page.waitForTimeout(800);
     await shot("worksite");
     const response = await fetch("http://127.0.0.1:" + bound + "/step?slot=1", {
       method: "POST",
@@ -773,9 +782,31 @@ try {
     assert(next.watch === 2 && !next.active && next.count === prior.count + 1);
     assert(distance(next) < 0.01 && next.heading);
     await shot("handoff");
-    for (let i = 0; i < 18; i++) {
-      await page.waitForTimeout(235);
-      await shot("return-" + i);
+    if (crossing) {
+      const gaps = [];
+      for (let i = 0; i < 60; i++) {
+        const frame = await snapshot((f) => !f.sky.instructor.heading);
+        const p = frame.sky.instructor;
+        const gap = Math.min(
+          ...frame.party.map((member) =>
+            Math.hypot(member.x - p.x, member.z - p.z),
+          ),
+        );
+        gaps.push(gap);
+        await page.screenshot({
+          path: join(dir, "crossing-" + i + ".jpg"),
+          quality: 90,
+        });
+        console.log("Crossing", i, distance(p), gap);
+        if (distance(p) > 7) break;
+      }
+      assert(gaps.length >= 6);
+      assert(Math.min(...gaps) >= 0.94, "Instructor crossed the party");
+    } else {
+      for (let i = 0; i < 18; i++) {
+        await page.waitForTimeout(235);
+        await shot("return-" + i);
+      }
     }
     const home = (await snapshot()).sky.instructor;
     console.log("Instructor displacement", distance(home));

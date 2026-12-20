@@ -65,16 +65,7 @@ func TestPartyFixture(t *testing.T) {
 	f.rest(&f.Progress)
 	f.warp(f.rules.Spawn)
 	if os.Getenv("KITHLANDS_ROUND_FIXTURE") == "1" {
-		f.Elapsed, f.RestMinutes = 0, 0
-		f.warp(f.almanac.Places["vale"].center)
-		f.skyAction("round:vale:1:join")
-		f.Elapsed = float64((f.almanac.Watches[2].Hour - 8) * 60)
-		w := f.almanac.rounds.Towns["vale"].Shifts[1]
-		f.warpInFormation(w.position(max(0, w.length-2.6)))
-		r := f.skyReport()
-		if r.Watch != 2 || !r.Instructor.Active || !r.Instructor.Can || r.Instructor.Watch != 1 {
-			t.Fatal("expected a late lesson", r.Instructor)
-		}
+		lateSmithLesson(t, f)
 		if err := f.save(candidate); err != nil {
 			t.Fatal(err)
 		}

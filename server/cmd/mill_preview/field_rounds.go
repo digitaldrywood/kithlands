@@ -26,6 +26,7 @@ type roundShift struct {
 	stop                   fieldSite
 	route                  []point
 	length                 float64
+	detours                map[int]*roundShift
 }
 
 // Pending lessons survive a change of watch, travel or a cold reload.
@@ -37,6 +38,7 @@ type roundWork struct {
 	Results  [4]int  `json:"results"`
 	HomeFrom int     `json:"home_from,omitempty"`
 	HomeAt   float64 `json:"home_at,omitempty"`
+	HomeArc  int     `json:"home_arc,omitempty"`
 }
 type roundView struct {
 	offset     float64
@@ -113,6 +115,9 @@ func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {
 		if j.HomeFrom < 0 || j.HomeFrom > len(j.Results) || j.HomeAt < 0 || (j.HomeFrom == 0) != (j.HomeAt == 0) || (j.HomeFrom > 0 && j.Results[j.HomeFrom-1] == 0) {
 			return false
 		}
+		if j.HomeArc < -3 || j.HomeArc > 3 || j.HomeFrom == 0 && j.HomeArc != 0 {
+			return false
+		}
 		for _, n := range j.Results {
 			if n < 0 || n > 2 {
 				return false
@@ -150,6 +155,79 @@ func (w *roundShift) position(offset float64) point {
 		offset -= d
 	}
 	return at
+}
+
+func (w *roundShift) homePath(m navMesh, arc int) *roundShift {
+	if arc == 0 || len(w.route) < 2 {
+		return w
+	}
+	if path, ok := w.detours[arc]; ok {
+		return path
+	}
+	if w.detours == nil {
+		w.detours = make(map[int]*roundShift)
+	}
+	w.detours[arc] = w
+	start := w.position(w.length)
+	last := len(w.route) - 2
+	reach := min(7., start.dist(w.route[last]))
+	if reach < 3 {
+		return w
+	}
+	end := start.toward(w.route[last], reach)
+	forward := end.sub(start).mul(1 / reach)
+	side := point{-forward.Z, forward.X}.mul(float64(arc) * 1.65)
+	out := start.add(side)
+	in := end.sub(forward.mul(reach * .36)).add(side.mul(.64))
+	path := &roundShift{route: slices.Clone(w.route[:last+1]), length: w.length - reach}
+	if end != w.route[last] {
+		path.route = append(path.route, end)
+	}
+	for i := 1; i <= 24; i++ {
+		t := float64(i) / 24
+		s := 1 - t
+		p := end.mul(s * s * s).add(in.mul(3 * s * s * t)).add(out.mul(3 * s * t * t)).add(start.mul(t * t * t))
+		previous := path.route[len(path.route)-1]
+		if !m.clear(previous, p) {
+			return w
+		}
+		path.length += previous.dist(p)
+		path.route = append(path.route, p)
+	}
+	w.detours[arc] = path
+	return path
+}
+
+func (f *fieldSession) returnArc(w *roundShift) int {
+	best, margin := 0, math.Inf(-1)
+	for _, arc := range [...]int{0, 1, -1, 2, -2, 3, -3} {
+		path := w.homePath(f.mesh, arc)
+		if arc != 0 && path == w {
+			continue
+		}
+		gap := math.Inf(1)
+		start := path.position(path.length)
+		from := start
+		for i := len(path.route) - 2; i >= 0; i-- {
+			to := path.route[i]
+			for member, p := range f.Members[:f.Progress.Size] {
+				room := residentRoom
+				if member == f.Leader && f.rider != "" {
+					room = 1.5
+				}
+				room = min(room, start.dist(p), path.route[0].dist(p))
+				gap = min(gap, guideClearance(from, to, p)-room)
+			}
+			from = to
+		}
+		if gap >= 0 {
+			return arc
+		}
+		if gap > margin {
+			best, margin = arc, gap
+		}
+	}
+	return best
 }
 
 func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
@@ -222,6 +300,7 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 	if v.returnTime > 0 {
 		previous := &town.Shifts[j.HomeFrom-1]
 		previous.prepare(f.mesh, f.almanac.Places[r.Place].center, town.HomeOffset)
+		previous = previous.homePath(f.mesh, j.HomeArc)
 		left := v.returnTime * b.Speed
 		v.point = previous.position(min(left, previous.length))
 		v.Heading = nil
@@ -281,10 +360,12 @@ func (f *fieldSession) roundAction(r skyReport, action string) {
 	if f.Rounds == nil {
 		f.Rounds = map[string]roundWork{}
 	}
-	shift := f.almanac.rounds.Towns[r.Place].Shifts[v.Watch]
+	shift := &f.almanac.rounds.Towns[r.Place].Shifts[v.Watch]
 	if j.Pending == 0 {
 		j.HomeFrom = v.Watch + 1
-		j.HomeAt = f.Elapsed + float64(f.RestMinutes) + f.almanac.rounds.Turn + shift.length/f.almanac.rounds.Speed
+		j.HomeArc = f.returnArc(shift)
+		path := shift.homePath(f.mesh, j.HomeArc)
+		j.HomeAt = f.Elapsed + float64(f.RestMinutes) + f.almanac.rounds.Turn + path.length/f.almanac.rounds.Speed
 	}
 	if name := shift.pattern; name != "" && j.Pending == 0 {
 		f.Progress.Message += " • Learned " + name
