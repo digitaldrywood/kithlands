@@ -152,10 +152,7 @@ func toggle(requested: Dictionary = {}) -> void:
 
 
 func world_point(obj: Dictionary) -> Vector2:
-	var guide: Dictionary = frame.get("fellow", {})
-	if guide.get("paused", false) and obj.get("id", "") == guide.get("visit") and guide.has("guide"):
-		return Vector2(guide.guide.x, guide.guide.z)
-	return Vector2(obj.x, obj.z)
+	return preload("res://field_journal.gd").site_point(frame, obj.get("id", ""), Vector2(obj.x, obj.z))
 
 
 func _in_frontier(p: Vector2) -> bool:

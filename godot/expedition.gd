@@ -480,7 +480,7 @@ func order(id: String) -> void:
 				hud.approach_site(site)
 				return
 		if site.kind != "ferry":
-			atlas.waypoint = Vector2(site.x, site.z)
+			atlas.waypoint = atlas.world_point(site)
 	link.enqueue(id)
 	if id.begins_with("use:"):
 		var target := id.trim_prefix("use:")

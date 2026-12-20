@@ -509,6 +509,13 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		book._alternate(command, caption)
 
 
+static func site_point(state: Dictionary, id: String, home: Vector2) -> Vector2:
+	var fellow: Dictionary = state.get("fellow", {})
+	if fellow.get("paused") and id == fellow.get("visit") and fellow.has("guide"):
+		return Vector2(fellow.guide.x, fellow.guide.z)
+	return home
+
+
 static func nearby(state: Dictionary, site_id: String) -> Dictionary:
 	for option in state.nearby if state.get("nearby") else []:
 		if option.id == site_id:
@@ -978,7 +985,8 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 	var site: String = str(e.action).trim_prefix("use:")
 	if e.action.begins_with("use:") and book.journal_sites.has(site):
 		var hero: Dictionary = book.state.party[int(book.state.leader)]
-		var offset: Vector2 = book.journal_sites[site] - Vector2(hero.x, hero.z)
+		var target := site_point(book.state, site, book.journal_sites[site])
+		var offset := target - Vector2(hero.x, hero.z)
 		details.append(preload("res://quest_route.gd").bearing(offset))
 	return "    ·    ".join(details)
 

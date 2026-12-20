@@ -79,6 +79,20 @@ for (const [hero, skill] of subjects) {
         stdio: "inherit",
       },
     );
+  } else if (fromCamp && process.argv.includes("--pause-guide")) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestPartyFixture$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: {
+          ...process.env,
+          KITHLANDS_PARTY_FIXTURE: save,
+          KITHLANDS_VISIT_FIXTURE: hero,
+        },
+        stdio: "inherit",
+      },
+    );
   } else if (visitParty) copyFileSync(join(build, "visit.json"), save);
   else if (returning)
     copyFileSync(
@@ -683,6 +697,73 @@ for (const [hero, skill] of subjects) {
           const waiting = await command("");
           assert.deepEqual(waiting.fellow.guide, parked);
           assert(waiting.nearby?.some((choice) => choice.id === visit));
+          if (fromCamp) {
+            const camp = await command("story:leave");
+            assert(!camp.visiting && camp.party.length === 3);
+            await page.waitForTimeout(2500);
+            await page.reload();
+            await page
+              .locator("#arrival")
+              .waitFor({ state: "detached", timeout: 90000 });
+            await position();
+            const back = await travelFromCamp("parked");
+            assert(back.fellow.paused);
+            assert.deepEqual(back.fellow.guide, parked);
+            assert.equal(
+              back.quests.find((q) => q.id === back.guidance).action,
+              "use:" + visit,
+            );
+            const spawn = back.party[back.leader];
+            const walk = await fetch(base + "/step?slot=1", {
+              method: "POST",
+              body: JSON.stringify({ go: true, x: spawn.x - 5, z: spawn.z }),
+            });
+            assert(walk.ok);
+            const distant = await page.waitForResponse(
+              async (r) => {
+                if (!r.ok() || !r.url().includes("/step?")) return false;
+                const f = await r.json();
+                return (
+                  !f.path?.length &&
+                  !f.nearby?.some((choice) => choice.id === visit)
+                );
+              },
+              { timeout: 30000 },
+            );
+            const away = await distant.json();
+            assert.deepEqual(away.fellow.guide, parked);
+            const leader = away.party[away.leader];
+            await shot("parked-bearing");
+            const distance = (p) =>
+              Math.ceil(Math.hypot(p.x - leader.x, p.z - leader.z));
+            console.log("Home", distance(start), "parked", distance(parked));
+            assert.notEqual(distance(start), distance(parked));
+            await page.keyboard.press("j");
+            await shot("parked-journal");
+            await page.keyboard.press("Escape");
+            await page.waitForTimeout(400);
+            await page.keyboard.press("m");
+            await shot("parked-map");
+            await page.keyboard.press("Escape");
+            await page.waitForTimeout(450);
+            const approach = await fetch(base + "/step?slot=1", {
+              method: "POST",
+              body: JSON.stringify({ go: true, x: parked.x, z: parked.z }),
+            });
+            assert(approach.ok);
+            await page.waitForResponse(
+              async (r) => {
+                if (!r.ok() || !r.url().includes("/step?")) return false;
+                const f = await r.json();
+                return (
+                  !f.path?.length &&
+                  f.nearby?.some((choice) => choice.id === visit)
+                );
+              },
+              { timeout: 30000 },
+            );
+            await shot("parked-nearby");
+          }
           const guideResponse = (action) =>
             page.waitForResponse(
               (r) =>
@@ -692,17 +773,29 @@ for (const [hero, skill] of subjects) {
               { timeout: 8000 },
             );
           const contact = guideResponse("use:" + visit);
-          if (hero === "alden") await page.mouse.click(560, 340);
+          if (fromCamp) await page.mouse.click(132, 382);
+          else if (hero === "alden") await page.mouse.click(560, 340);
           else await page.keyboard.press("f");
           const meeting = await (await contact).json();
           assert(meeting.council);
+          assert(meeting.fellow.paused);
+          assert.deepEqual(meeting.fellow.guide, parked);
           await shot("resume-offer");
           const reply = guideResponse("reply:aid:resume:" + hero);
           await page.keyboard.press("1");
           const resumed = await (await reply).json();
           assert(resumed.fellow.active);
-          assert.deepEqual(resumed.fellow.guide, parked);
+          const step = Math.hypot(
+            resumed.fellow.guide.x - parked.x,
+            resumed.fellow.guide.z - parked.z,
+          );
+          assert(step <= 4.85 * resumed.step_limit + 0.001);
+          console.log("Resumed escort first step", step);
           await shot("rejoined");
+          if (fromCamp) {
+            assert.deepEqual(errors, []);
+            continue;
+          }
         }
       }
       if (fromCamp) {

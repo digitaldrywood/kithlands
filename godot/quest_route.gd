@@ -69,7 +69,8 @@ func refresh(hud, y: float) -> void:
 		hide()
 		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]
-	var offset := Vector2(site.x - leader.x, site.z - leader.z)
+	var target := Journal.site_point(hud.info, site.get("id", destination), Vector2(site.x, site.z))
+	var offset := target - Vector2(leader.x, leader.z)
 	var hosts = hud.info.get("quest_hosts")
 	var errand = hud.info.get("detour")
 	var can_use: bool = command.begins_with("use:") and not nearby.is_empty() and not nearby.get("missing_trade")
@@ -89,7 +90,8 @@ func refresh(hud, y: float) -> void:
 		if site.get("kind") == "story" and site.get("prop") != "npc":
 			caption = "Review reward  ›" if hosts and hosts.get(destination) == "ready" else "Inspect  ›"
 		else:
-			caption = "Talk to %s  ›" % (errand.speaker if errand and errand.host == destination else site.name)
+			var talk_to := "Talk to %s" % (errand.speaker if errand and errand.host == destination else site.name)
+			caption = "Start conversation  ›" if quest.get("objective") == talk_to else talk_to + "  ›"
 	elif can_use and site.get("kind") in ["detour_work", "detour"] and nearby.get("label"):
 		order = command
 		caption = nearby.label + "  ›"

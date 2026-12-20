@@ -370,6 +370,13 @@ func _check_tracking() -> void:
 	hud.ordered.connect(func(id): events.append(id))
 	route.refresh(hud, 10)
 	assert(route.caption == "SW  ·  5 m   ·   Show on map")
+	hud.info.fellow = {"paused": true, "visit": "inn", "guide": {"x": 13, "z": 2}}
+	route.refresh(hud, 10)
+	assert(route.caption == "E  ·  12 m   ·   Show on map" and route.order == "map:inn")
+	hud.info.fellow.visit = "dock"
+	route.refresh(hud, 10)
+	assert(route.caption == "SW  ·  5 m   ·   Show on map")
+	hud.info.erase("fellow")
 	assert(route.bearing(Vector2.UP) == "N  ·  1 m")
 	assert(route.bearing(Vector2.RIGHT) == "E  ·  1 m")
 	route.pressed_order = route.order
@@ -385,6 +392,10 @@ func _check_tracking() -> void:
 	route.follow(hud)
 	assert(events == ["map", "use:inn"])
 	assert(route.caption == "Talk to Kit  ›")
+	hud.tracked.objective = "Talk to Kit"
+	route.refresh(hud, 10)
+	assert(route.caption == "Start conversation  ›" and route.order == "use:inn")
+	hud.tracked.erase("objective")
 	hud.info.detour = {}
 	hud.info.quest_hosts = {"inn": "offer"}
 	hud.sites.inn.merge({"kind": "story", "prop": "treasure", "name": "Ember jar"}, true)
@@ -847,6 +858,10 @@ func _initialize() -> void:
 		"journal_sites": {"inn": Vector2(3., 4.)}
 	}
 	open.progress = "1 / 2"
+	assert(Journal.heading(book, open, "").ends_with("SE  ·  5 m"))
+	book.state.fellow = {"paused": true, "visit": "inn", "guide": {"x": 0, "z": -8}}
+	assert(Journal.heading(book, open, "").ends_with("N  ·  8 m"))
+	book.state.fellow.paused = false
 	assert(Journal.heading(book, open, "").ends_with("SE  ·  5 m"))
 	open.action = "use:unmarked"
 	assert(not Journal.heading(book, open, "").ends_with(" m"))

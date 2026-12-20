@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Finding a paused guide
+
+[Bren after the party leaves and returns](proofs/expedition-shifts-dTa936OQ/guide.webp). The quest tracker, journal, map and waypoint now share the paused guide’s location. In the three-person Alden test the original meeting place was 5 m away. The guide was 7 m east. All three displays showed the latter. When the objective already names the speaker, the action reads Start conversation.
+
+Both tracker and journal assertions failed before the change and passed after it. Godot headless field_journal_test.gd and atlas_test.gd passed. In headless Chrome, node client/e2e/expedition-turn.mjs 22114 --guide --escort --pause-guide --hero=alden --from-camp created a private party, escorted Bren 4.22 m, paused, left, reloaded the page, returned, walked out of dialogue range, then resumed through the tracker. The guide stayed put until confirmation and took a 0.41 m first step. TestPausedGuideLocation checked saved positions across nine homelands.
+
 ## December 20 · Instructors between watches
 
 [Pip leaves Emberforge in the rain](proofs/expedition-shifts-dTa936OQ/shift.webp). After a late lesson, the instructor turns at the old worksite and follows the same path back to the square. Players can join the next lesson along the way. A rest during that return skips the corresponding travel time once. Idle rounds start only if the instructor has time to get back before the next watch.
