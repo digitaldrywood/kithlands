@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Two checkpoints for one hero
+
+Leaving during a guide quest used to hide the main chapter in the journal. [Alden’s two entries](proofs/expedition-dual-G0HahQNh/active.webp) now lead to separate destinations. In headless Chrome, J → Active → The First Watch → View in roster → Resume story opened [the Sluice Bat objective](proofs/expedition-dual-G0HahQNh/resume.webp) at 1 / 10. Grain or Iron stays available. TestStoryAndGuideCheckpoints saved and reloaded both paths for every hero and verified each resume. Eight targeted Go tests, go vet for mill_preview and the Godot journal checks passed. No save format change.
+
 ## December 19 · Recall before leaving a contract
 
 The [action bar tip and confirmation](proofs/expedition-escape-D2OvEsh9/recall.webp) explain that the next contract starts at the first objective. In combat the tip warns about the immediate loss of progress without confirmation. Completed contracts require a reward pickup. Story checkpoints and rescue progress are retained. The server chooses the description for the current leader. TestContractRecallReview checked all nine contracts. Chrome showed the warning and stayed on The cracked sluice after pressing 8 then 1. Go vet, the Recall and retreat tests and make validate-data passed.

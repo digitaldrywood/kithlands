@@ -1876,17 +1876,18 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		label = "Replay story"
 	if checkpoint:
 		label = "Resume story"
+	var story_action := ("story:chapter:" if checkpoint.get("story") else "story:") + str(e.id)
 	if bond:
 		var caption := "View quest offer" if bond.get("offer") else ("View turn-in" if bond.ready else "Continue quest")
 		_action("view_bond:" + bond.id, caption)
-		_alternate("story:" + e.id, label)
+		_alternate(story_action, label)
 		secondary.disabled = not state.can_swap
 		return
 	if not e.active and e.available and state.can_swap and not e.get("swap", {}).get("blocked"):
 		_action("swap:" + e.id, picker.swap_label(e, state.party))
-		_alternate("story:" + e.id, label)
+		_alternate(story_action, label)
 		return
-	_action("story:" + e.id, label, state.can_swap)
+	_action(story_action, label, state.can_swap)
 
 
 func _mastery_details(e: Dictionary, lines: PackedStringArray) -> void:

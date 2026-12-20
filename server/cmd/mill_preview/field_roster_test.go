@@ -53,6 +53,47 @@ func TestStoryCheckpointRoster(t *testing.T) {
 	}
 }
 
+func TestStoryAndGuideCheckpoints(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			chapter := "story:chapter:" + d.ID
+			if f.storyAction(chapter) || !f.storyAction("story:"+d.ID) {
+				t.Fatal("invalid story start")
+			}
+			f.Chapters[d.ID] = 1
+			f.Fellows = map[string]*fellowshipRun{d.ID: {Guide: d.Fellow.home}}
+			if !f.storyAction("story:leave") {
+				t.Fatal("could not leave guide")
+			}
+			path := filepath.Join(t.TempDir(), "both.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, row := range g.frame(false).Roster {
+				if row.ID != d.ID {
+					continue
+				}
+				if row.Checkpoint == nil || row.Checkpoint.Story != d.Name || row.PendingGuide == nil {
+					t.Fatal("hidden checkpoint", row.Checkpoint, row.PendingGuide)
+				}
+				if !g.storyAction(chapter) || !g.Fellows[d.ID].Paused || g.currentStoryCard().Objective != row.Checkpoint.Objective {
+					t.Fatal("wrong chapter", g.Progress.Message)
+				}
+				if !g.storyAction("story:leave") || !g.storyAction(row.PendingGuide.Action) || g.currentStoryCard().Name != d.Fellow.Title || g.Chapters[d.ID] != 1 {
+					t.Fatal("wrong guide", g.Progress.Message)
+				}
+				return
+			}
+			t.Fatal("missing hero")
+		})
+	}
+}
+
 func TestFieldSoloHeroes(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		t.Run(h.ID, func(t *testing.T) {

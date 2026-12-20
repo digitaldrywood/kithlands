@@ -523,7 +523,7 @@ func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
 	if step < 0 || step >= len(d.Steps) {
 		return nil
 	}
-	if run != nil && (!run.Paused || step == 0) {
+	if run != nil && step == 0 {
 		path := d.Fellow.Paths[run.Path]
 		if run.Stage < len(path.Stops) {
 			checkpoint := run.checkpoint(d.Fellow)

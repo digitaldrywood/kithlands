@@ -482,7 +482,11 @@ func (f *fieldSession) storyAction(action string) bool {
 		f.storyDefeat()
 		return true
 	}
+	id, chapter := strings.CutPrefix(id, "chapter:")
 	d := f.story(id)
+	if chapter && (f.Chapters[id] <= 0 || f.Chapters[id] >= len(d.Steps)) {
+		return false
+	}
 	if d.ID == "" || !f.canSwap() || !f.beginSolo(id) {
 		f.Progress.Message = "Visit camp or the inn to start a story."
 		return false
@@ -496,6 +500,12 @@ func (f *fieldSession) storyAction(action string) bool {
 	}
 	if f.Chapters[id] >= len(d.Steps) || f.Chapters[id] < 0 {
 		f.Chapters[id] = 0
+	}
+	if chapter {
+		if run, path := f.activeFellow(); run != nil {
+			run.returnParcel(path)
+			run.Paused = true
+		}
 	}
 	f.warp(d.Start)
 	arrival := f.currentStoryCard()
