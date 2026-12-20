@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Boots on uneven paving
+
+A raised seam under the center of a trader left both boots 35 mm off the ground. Sampling the terrain under each boot at its own heel and toe now covers the initial stance and a turn across the seam. [Chrome close-up](proofs/expedition-seam-ZZLC53K4/turn.webp) shows the prior rig on the left and revised rig on the right in an isolated 35 mm ridge fixture. [All 48 checks](proofs/expedition-seam-ZZLC53K4/contact.txt) on raised and recessed ground at 30, 60 and 120 Hz measured at most 1.7 mm of heel or toe error outside the pivot. The full headless field_civic_test.gd passed. [A real visit to Tess](proofs/expedition-seam-ZZLC53K4/farm.webp) also showed a companion stepping in front of her as the leader strafed. Check companion spacing separately.
+
 ## December 19 · Choosing the next watch seal
 
 On seed 2048, three solo founders took the Reliquary, Smuggler’s silver and Silver Reed route from level 2. Alden, Rook and Mira wiped 1, 5 and 1 times and finished at levels 5, 4 and 4. The journal now [shows four Vale routes](proofs/expedition-seals-QGQgj7Vh/choices.webp), orders the level 5 hoard ahead of the level 6 offering and distinguishes old seals from fresh loot. Chrome at 1087 × 843 sent only chest:track:crown and [kept unexplored land hidden](proofs/expedition-seals-QGQgj7Vh/map.webp). TestWatchChestRoutes covered invalid tracking, no travel, save and reload, clearing spent routes and returning to Tor. Watch, Vale, quest, approach and memory tests passed along with vet, validate-data and balance-sim. No minimum level was added.

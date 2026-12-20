@@ -428,6 +428,31 @@ func _departure(id: String, hz: int, wave: bool) -> void:
 	residents.fellow._guide = {}
 
 
+func _visitor_seam(id: String, hz: int, height: float) -> void:
+	residents.elevation = func(at: Vector3) -> float: return height * (1. - smoothstep(.015, .09, absf(at.x)))
+	residents._person(id, Vector3.ZERO, 0, "Trader")
+	var person: Dictionary = residents.locals.back()
+	var rig: Node3D = person.rig
+	var patch: WARDROBE.Contact = person.contact
+	var dt := 1. / hz
+	var gap := 0.
+	person.speaking = true
+	for frame in 4 * hz:
+		var yaw := 0. if frame < hz else (2.95 if frame < 2 * hz else .1)
+		residents._receive(person, Vector3(sin(yaw), 0., cos(yaw)) * 2., frame * dt, dt)
+		residents._ground(person, rig.position)
+		if person.has("pivot"):
+			continue
+		for key in ["heel_l", "toe_l", "heel_r", "toe_r"]:
+			var marker: Vector4 = patch.ink.get_shader_parameter(key)
+			var at := patch.to_global(Vector3(marker.x, marker.z - WARDROBE.Contact.HEIGHT, marker.y))
+			gap = maxf(gap, absf(at.y - residents.elevation.call(at)))
+	residents.elevation = Callable()
+	var label := "%s visitor %d Hz seam %.3f gap %.4f" % [id, hz, height, gap]
+	print(label)
+	check(gap < .004, label)
+
+
 func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
 	var standing := 0.
@@ -1301,6 +1326,8 @@ func _run() -> void:
 					_swimmer_turn(hz, direction)
 		else:
 			for hz in [30, 60, 120]:
+				for height in [.035, -.035]:
+					_visitor_seam(id, hz, height)
 				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
 					_visitor_turn(id, hz, grade)
 					_footfalls(id, hz, grade)

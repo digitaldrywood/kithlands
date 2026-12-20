@@ -128,11 +128,14 @@ class CourierLeg extends Skeleton3D:
 		if ground.is_valid():
 			var rig := body.get_parent() as Node3D
 			var center := rig.transform * (foot * Vector3(hip.x + lateral, 0., offset + shin.position.z))
-			var span := rig.basis * foot.z * .13
-			var heel := (float(ground.call(center - span)) - center.y) / rig.scale.y
-			var toe := (float(ground.call(center + span)) - center.y) / rig.scale.y
-			height = (heel + toe) * .5
-			slope = (toe - heel) / .26
+			var box := shoe.get_aabb()
+			var rear := (box.position.z + box.size.z * .12) * shoe.scale.z
+			var front := (box.position.z + box.size.z * .88) * shoe.scale.z
+			var axis := rig.basis * foot.z
+			var heel := (float(ground.call(center + axis * rear)) - center.y) / rig.scale.y
+			var toe := (float(ground.call(center + axis * front)) - center.y) / rig.scale.y
+			slope = (toe - heel) / (front - rear)
+			height = heel - slope * rear
 		var down := hip.y - SOLE_HEIGHT * sqrt(1. + slope * slope) - lift - height
 		pitch -= atan(slope)
 		var roll := atan2(lateral, down + SOLE_HEIGHT)
@@ -812,7 +815,7 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 		rig.position.y = elevation.call(rig.position)
 		var contact: Contact = entry.contact
 		contact.slope(rig, elevation)
-		if contact.gradient.length_squared() > .0001:
+		if contact.curved or contact.gradient.length_squared() > .0001:
 			entry.turn_angle = 0.
 	if entry.has("turn_angle"):
 		_release_stance(entry)
@@ -1005,7 +1008,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			var lift := sin(PI * swing)
 			var arc_angle := turn_angle if turn_angle != 0. else facing * PI * .5
 			var support := smoothstep(.01, .10, Vector2(bank.x.y, bank.z.y).length()) if entry.has("turn_angle") else 0.
-			if courier:
+			if courier or leg.ground.is_valid():
 				support = 1.
 			leg.place(0., .032 * lift * lift, 0., bank, (angle - sweep) * arc_angle, 0., support * (1. - lift * lift))
 			continue
