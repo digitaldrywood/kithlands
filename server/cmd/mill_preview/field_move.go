@@ -110,7 +110,7 @@ func (f *fieldSession) move(dt float64) {
 	}
 }
 
-func (f *fieldSession) ferryLead(required string) fieldOption {
+func (f *fieldSession) questLead(required string) fieldOption {
 	for i := len(f.questBook) - 1; i >= 0; i-- {
 		q := f.questBook[i]
 		if q.ID != required {
@@ -131,6 +131,27 @@ func (f *fieldSession) roomLoot(exit fieldSite) bool {
 		}
 	}
 	return false
+}
+
+func (f *fieldSession) huntDoorPreview(site string) string {
+	var boss *foeState
+	switch {
+	case site == "vault_seal" && f.Marks["bells"] >= 2:
+		boss = f.foe(f.reprise.Boss)
+	case site == "amber_arch" && f.Marks["amber:opened"] > 0:
+		boss = f.foe("vault_" + f.court.Throne.ID)
+	}
+	if boss == nil {
+		return ""
+	}
+	for _, q := range f.questBook {
+		if q.Rematch != nil && q.Event == "kill:"+boss.Kind && f.hostStatus(q) == "offer" {
+			if lead := f.questLead(q.ID); lead.ID != "" {
+				return q.Name + "\nEarly wins won’t count\nSee " + lead.Label + " first"
+			}
+		}
+	}
+	return ""
 }
 
 func (f *fieldSession) bossDoor(id, room, exit string) string {
@@ -159,7 +180,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		if f.done(site.Requires) {
 			return option{ID: site.ID, Label: "Sail to " + f.place(site.Destination).Name}, true
 		}
-		lead := f.ferryLead(site.Requires)
+		lead := f.questLead(site.Requires)
 		return option{ID: site.ID, Label: "Ferry closed · Ask " + lead.Label}, lead.ID != ""
 	}
 	if (site.ID == "vault_return" || site.ID == "amber_return") && f.roomLoot(site) {
@@ -369,7 +390,7 @@ func (f *fieldSession) interact() {
 		if site.Kind == "ferry" {
 			if !f.done(site.Requires) {
 				opt, _ := f.siteAction(site)
-				f.Progress.Message = opt.Label + " · " + f.ferryLead(site.Requires).Preview
+				f.Progress.Message = opt.Label + " · " + f.questLead(site.Requires).Preview
 				return
 			}
 			dest := f.place(site.Destination)

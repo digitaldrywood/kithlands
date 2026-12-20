@@ -1311,6 +1311,63 @@ func TestBossRematchStory(t *testing.T) {
 	}
 }
 
+func TestBossDoorCreditPreview(t *testing.T) {
+	for _, tc := range []struct{ door, boss, hunt, prior, giver, host, mark string }{
+		{"vault_seal", "vault_belfry", "queen", "bells", "Miner Linn", "Warden Elin", "bells"},
+		{"amber_arch", "vault_hound", "vesper", "orchard", "Old Tor", "Old Tor", "amber:opened"},
+	} {
+		t.Run(tc.hunt, func(t *testing.T) {
+			f := fresh(t)
+			site := f.place(tc.door)
+			f.warp(site.point)
+			check := func(name string) {
+				t.Helper()
+				for _, option := range f.frame(false).Nearby {
+					if option.ID != tc.door {
+						continue
+					}
+					if name == "" {
+						if option.Preview != "" {
+							t.Fatal("unexpected credit warning", option)
+						}
+					} else if !strings.Contains(option.Label, "Lv 7 boss") || !strings.Contains(option.Preview, "Early wins won’t count") || !strings.Contains(option.Preview, name) {
+						t.Fatal("missing credit warning", option)
+					}
+					return
+				}
+				t.Fatal("missing door")
+			}
+			check("")
+			f.questItem("done:watch", 1)
+			f.questItem("done:mine", 1)
+			f.questItem(tc.mark, 1)
+			if tc.mark == "bells" {
+				f.questItem(tc.mark, 1)
+			}
+			f.Marks["accepted:"+tc.prior] = 1
+			check(tc.giver)
+			f = reloadOrders(t, f)
+			check(tc.giver)
+			f.Marks["done:"+tc.prior] = 1
+			check(tc.host)
+			early := reloadOrders(t, f)
+			if !early.questSite(site) || early.anchor() == f.anchor() || early.Marks["accepted:"+tc.hunt] != 0 {
+				t.Fatal("early entry changed")
+			}
+			e := f.foe(tc.boss)
+			f.hit(e, 0, e.HP+100, "attack")
+			check("")
+			f.revivePatrol(tc.boss)
+			check(tc.host)
+			f.Marks["accepted:"+tc.hunt] = 1
+			check("")
+			delete(f.Marks, "accepted:"+tc.hunt)
+			f.Marks["done:"+tc.hunt] = 1
+			check("")
+		})
+	}
+}
+
 func TestBossHuntCredit(t *testing.T) {
 	for _, tc := range []struct{ id, target string }{{"queen", "vault_belfry"}, {"vesper", "vault_hound"}} {
 		t.Run(tc.id, func(t *testing.T) {

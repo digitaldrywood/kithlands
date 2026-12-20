@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Before the first boss win
+
+At either open door, the nearby action names the unaccepted hunt and who to visit first. The [Belfry Queen](proofs/expedition-rematch-4xGbhWMD/belfry.webp) sequence in Chrome went from Miner Linn to Warden Elin to no warning on acceptance. F entered the belfry before hand-in. A [portrait tap](proofs/expedition-rematch-4xGbhWMD/den.webp) entered Vesper’s den early. Neither sent an acceptance. These were staged saves, including both hand-ins pending in the same adventure. Ten targeted tests passed, covering door state, save and reload, fresh kills, shared hunts, bell guidance and ferries. The warning requires being near a living boss’s open door. Walking straight through can miss it.
+
 ## December 19 · Daze after homecoming
 
 A solo founder keeps access to Daze from level 3 after returning from the starter story. A party needs a tank to interrupt. The original 5 m range, 8 mana cost and 7 s cooldown still apply. On [the six Vale quests](proofs/expedition-daze-A9NMZkaH/road.csv), all nine founders reached level 7 with no wipes. Rook’s minimum HP went from 14% to 49% using the same decision rules as [the earlier run](proofs/expedition-drovers-cC5yi9Rf/route.csv). The three tanks’ results were unchanged. The simulator pursues targets and reacts to casts, so these results do not establish human difficulty.

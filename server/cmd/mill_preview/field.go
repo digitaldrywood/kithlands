@@ -1026,7 +1026,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					if frame.FerryLeads == nil {
 						frame.FerryLeads = make(map[string]fieldOption)
 					}
-					frame.FerryLeads[site.Requires] = f.ferryLead(site.Requires)
+					frame.FerryLeads[site.Requires] = f.questLead(site.Requires)
 				}
 			}
 			f.surveySite(&frame, site)
@@ -1057,6 +1057,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				prompt.Travel = !frame.Combat && (f.wild.Routes[site.ID] != "" || site.Kind == "ferry" && f.done(site.Requires))
 				if site.Kind == "story" && !frame.Combat {
 					f.storyPrompt(&prompt)
+				} else if site.Kind == "dungeon" {
+					prompt.Preview = f.huntDoorPreview(site.ID)
 				}
 				frame.Nearby = append(frame.Nearby, prompt)
 			}
