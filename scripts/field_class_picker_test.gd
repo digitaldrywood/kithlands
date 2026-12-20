@@ -132,6 +132,16 @@ func _run() -> void:
 		options[i].lesson.merge({"max_hp": 35 - i, "power": 3, "armor": 4, "reach": 1.75})
 	gallery.roster = [hero]
 	gallery.index = 0
+	var frame := {"creating": true, "roster": [hero]}
+	gallery._set_entering(true)
+	gallery.refresh(frame, true)
+	assert(gallery.begin.disabled and not gallery.nickname.editable)
+	assert(gallery.heroes[0].get_mouse_filter_with_override() == Control.MOUSE_FILTER_IGNORE)
+	assert(gallery.compare_button.get_focus_mode_with_override() == Control.FOCUS_NONE)
+	gallery.refresh(frame)
+	assert(not gallery.begin.disabled and gallery.nickname.editable)
+	assert(gallery.heroes[0].get_mouse_filter_with_override() == Control.MOUSE_FILTER_STOP)
+	gallery.hide()
 	var data := {"party": [], "can_swap": true}
 	for count in [3, 4, 5, 3]:
 		hero.classes = options.slice(0, count)

@@ -337,7 +337,43 @@ try {
   if (practice || compare)
     assert.deepEqual(creations, [], "Created before confirmation");
   const begin = performance.now();
-  await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 641)]);
+  const enter = () => press(touch ? 620 : 1040, touch ? 903 : 641);
+  if (process.argv.includes("--slow-create")) {
+    assert(compare);
+    let release;
+    const hold = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/step?*", async (route) => {
+      if (route.request().postDataJSON()?.action?.startsWith("create:"))
+        await hold;
+      await route.continue();
+    });
+    const sent = page.waitForRequest(
+      (request) =>
+        request.url().includes("/step?") &&
+        request.postDataJSON()?.action?.startsWith("create:"),
+    );
+    await enter();
+    await sent;
+    await shot("entering", 400);
+    const selected = () =>
+      page.screenshot({
+        clip: touch
+          ? { x: 30, y: 752, width: 740, height: 68 }
+          : { x: 905, y: 156, width: 300, height: 244 },
+      });
+    const before = await selected();
+    await page.waitForTimeout(1800);
+    await press(touch ? 110 : 1040, touch ? 782 : 176);
+    await press(touch ? 186 : 213, 196);
+    await enter();
+    await shot("still-entering");
+    const stable = before.equals(await selected());
+    release();
+    assert(stable, "Changed hero during creation");
+    await hero();
+  } else await Promise.all([hero(), enter()]);
   if (practice || compare) {
     assert.equal(creations.length, 1);
     assert(creations[0].startsWith("create:alden:" + chosen.id + ":"));

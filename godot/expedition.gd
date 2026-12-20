@@ -1253,7 +1253,7 @@ func receive(data: Dictionary) -> void:
 			curtain.refresh(data)
 		founding.zoom_in_button = shelf.settings.zoom_in_button()
 		founding.reduced_motion = shelf.settings.values.motion > 0
-		founding.refresh(data)
+		founding.refresh(data, link.orders.any(func(id): return id.begins_with("create:")))
 		link.reveal()
 		if arrival and arrival.visible:
 			arrival.reveal()

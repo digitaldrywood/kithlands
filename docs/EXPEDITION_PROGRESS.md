@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Waiting for the chosen hero
+
+[The old and new creation screens during a delayed reply](proofs/expedition-confirm-H4QyfTdl/confirm.webp). The top row changed from Rowan the Pine Hunter to Rook while the server was still creating Rowan. In the bottom row and the [portrait check](proofs/expedition-confirm-H4QyfTdl/touch.webp), the draft stays locked through the handoff. If a later server frame still asks for creation after the request has left the queue, the draft becomes editable again.
+
+Headless Godot scripts/field_class_picker_test.gd passed the pending and retry cases. In headless Chrome node client/e2e/expedition-headwear.mjs 22116 --compare --slow-create failed during the delayed request. On 22118 both the desktop and --touch runs kept the same class after further clicks and a second confirmation, sent one creation request, entered the world and reloaded the saved hero.
+
 ## December 20 · Reading portrait map pins
 
 [Inspecting Elin and the millstone oven](proofs/expedition-cartography-AjOiw44h/inspect.webp). Tapping a portrait map pin now shows its name and quest status under the region title. The unexplored route arrow identifies the objective or service and gives its bearing without revealing the site. The arrow tests failed before the change and passed in headless Godot with scripts/atlas_test.gd. In Chrome, node client/e2e/expedition-trails.mjs 22116 alden --touch --inspect-map failed on an unchanged heading. Export 22118 passed both taps at 720 × 1280 with no movement or use requests. Physical tablet input remains unverified.

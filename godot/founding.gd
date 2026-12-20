@@ -124,7 +124,6 @@ var _format := RegEx.new()
 var _valid := true
 var _name_hint := ""
 
-var _ready_after := 0
 var _returned_at := -1000
 
 
@@ -473,7 +472,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed("ui_cancel"):
+	if not visible or begin.disabled or not event.is_action_pressed("ui_cancel"):
 		return
 	if comparing:
 		_toggle_comparison()
@@ -527,16 +526,24 @@ func _process(dt: float) -> void:
 		if zoom > 1.:
 			var goal := _focus() + _camera_offset()
 			camera.position = camera.position.lerp(goal, 1. - exp(-dt * 18.))
-		if begin.disabled and Time.get_ticks_msec() >= _ready_after:
-			begin.disabled = false
-			panel.queue_redraw()
 
 
-func refresh(data: Dictionary) -> void:
+func _set_entering(active: bool) -> void:
+	begin.disabled = active
+	panel.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if active else Control.MOUSE_BEHAVIOR_INHERITED
+	panel.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if active else Control.FOCUS_BEHAVIOR_INHERITED
+	nickname.editable = not active
+	_reset_gesture()
+	panel.queue_redraw()
+
+
+func refresh(data: Dictionary, queued := false) -> void:
 	visible = data.get("creating", false) and not data.get("roster", []).is_empty()
 	if not visible:
 		figures.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
+	if begin.disabled and not queued:
+		_set_entering(false)
 	if not comparing:
 		figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if index < 0:
@@ -722,9 +729,7 @@ func _enter() -> void:
 	if exploring or index < 0 or not actor or begin.disabled or not _valid:
 		return
 	var h: Dictionary = roster[index]
-	begin.disabled = true
-	_ready_after = Time.get_ticks_msec() + 1600
-	panel.queue_redraw()
+	_set_entering(true)
 	var word := nickname.text.strip_edges()
 	ordered.emit(
 		"create:%s:%s:%s:%s:%s" % [h.id, h.classes[path].id, word, headwear[accessory].id, _code()]
