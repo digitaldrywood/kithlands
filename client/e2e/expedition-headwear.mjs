@@ -159,6 +159,27 @@ try {
   await page.goto("http://127.0.0.1:" + port + "/");
   await arrival("creator");
   await shot("ready");
+  if (touch) {
+    const input = await ctx.newCDPSession(page);
+    const gesture = async (type, radius) => {
+      const touchPoints = radius
+        ? [
+            { x: 580 - radius, y: 338, id: 0 },
+            { x: 580 + radius, y: 338, id: 1 },
+          ]
+        : [];
+      await input.send("Input.dispatchTouchEvent", { type, touchPoints });
+      await page.waitForTimeout(65);
+    };
+    for (const opening of [true, false]) {
+      await gesture("touchStart", opening ? 43 : 113);
+      for (let i = 1; i <= 7; i++)
+        await gesture("touchMove", opening ? 43 + i * 10 : 113 - i * 10);
+      await gesture("touchEnd", 0);
+      await shot(opening ? "pinch-armor" : "pinch-return");
+    }
+    await input.detach();
+  }
   const choosePath = (index, count) => {
     const fraction = (index + 0.5) / count;
     return press(

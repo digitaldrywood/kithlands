@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Pinch to inspect armor
+
+[Alden at three points in the gesture](proofs/expedition-pinch-bTTrAQfK/inspection.webp) stays at the same angle as the player spreads two fingers to see the mail and pinches back to the full outfit. Drag with one finger to turn. Headless Godot checked release, focus loss and rotation after a pinch. Headless Chrome used touch emulation at 840 × 1020, then selected Silver wings, created Alden at level one and reloaded the save. Physical tablet review remains open.
+
 ## December 19 · Pricing a whole commission
 
 [Fenn’s offer](proofs/expedition-commission-nblLCwG4/offer.webp) shows the cost of buying all missing ingredients in the Vale plus every unpaid fee. [His journal entry](proofs/expedition-commission-nblLCwG4/journal.webp) keeps the next batch separate. Net excludes prior spending. Headless Chrome on 21997 showed the offer and accepted quest. Go commission and crafting tests checked both companion orders, stocks, partial payment, learned trades, garden yields and duplicate orders. Go vet passed for the preview package.

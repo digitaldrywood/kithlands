@@ -111,6 +111,9 @@ var card := Rect2()
 var panorama: Texture2D
 var turn := 0.22
 var drag := false
+var preview_touches := {}
+var pinch_span := 0.
+var pinch_zoom := 1.
 var bold := FontVariation.new()
 var regular: Font
 var tint := Color("80e2e8")
@@ -168,7 +171,8 @@ func _ready() -> void:
 	preview.texture = figures.get_texture()
 	preview.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	preview.gui_input.connect(_rotate)
-	preview.tooltip_text = "Drag to turn, scroll to zoom"
+	preview.tooltip_text = "Drag to turn. Pinch or scroll to zoom."
+	preview.visibility_changed.connect(_reset_gesture)
 	crop.add_child(arrival)
 	arrival.set_anchors_preset(Control.PRESET_CENTER)
 	arrival.size = Vector2(310, 70)
@@ -410,8 +414,32 @@ func _focus() -> Vector3:
 	return chest.lerp(target, smoothstep(ARMOR_VIEW, 4., zoom))
 
 
+func _reset_gesture() -> void:
+	drag = false
+	preview_touches.clear()
+	pinch_span = 0.
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_reset_gesture()
+
+
+func _touch_span() -> float:
+	var points := preview_touches.values()
+	return points[0].distance_to(points[1])
+
+
 func _rotate(event: InputEvent) -> void:
-	if event is InputEventMagnifyGesture:
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if event is InputEventScreenTouch and event.pressed and preview_touches.size() < 2:
+		preview_touches[event.index] = event.position
+		if preview_touches.size() == 2:
+			pinch_span = maxf(1., _touch_span())
+			pinch_zoom = zoom
+			manual_angle = true
+	if event is InputEventMagnifyGesture and preview_touches.is_empty():
 		_zoom(zoom * event.factor)
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -421,15 +449,23 @@ func _rotate(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and drag:
 		manual_angle = true
 		turn += event.relative.x * 0.014
-	if event is InputEventScreenDrag:
-		manual_angle = true
-		turn += event.relative.x * 0.014
+	if event is InputEventScreenDrag and preview_touches.has(event.index):
+		preview_touches[event.index] = event.position
+		if preview_touches.size() == 2:
+			_zoom(pinch_zoom * _touch_span() / pinch_span)
+		elif pinch_span == 0.:
+			manual_angle = true
+			turn += event.relative.x * 0.014
 
 
 # The Web display server queues keystrokes until the next frame, but
 # sends pointer clicks immediately. Deliver pending letters while the
 # name field still owns focus, before a click can select another draft.
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not event.pressed:
+		preview_touches.erase(event.index)
+		if preview_touches.is_empty():
+			pinch_span = 0.
 	if visible and comparing and event.is_action_pressed("ui_cancel"):
 		_toggle_comparison()
 		compare_button.grab_focus()

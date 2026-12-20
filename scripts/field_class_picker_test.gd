@@ -10,10 +10,43 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_preview(gallery: Founding) -> void:
+	var angle := gallery.turn
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = Vector2(100, 200)
+	gallery._rotate(touch)
+	touch.index = 1
+	touch.position.x = 160
+	gallery._rotate(touch)
+	var motion := InputEventScreenDrag.new()
+	motion.index = 1
+	motion.relative.x = 90
+	motion.position = Vector2(250, 200)
+	gallery._rotate(motion)
+	assert(is_equal_approx(gallery.zoom, 2.5) and gallery.turn == angle)
+	touch.pressed = false
+	gallery._input(touch)
+	motion.index = 0
+	gallery._rotate(motion)
+	assert(gallery.turn == angle)
+	touch.index = 0
+	gallery._input(touch)
+	touch.pressed = true
+	gallery._rotate(touch)
+	gallery._rotate(motion)
+	assert(is_equal_approx(gallery.turn, angle + 90. * .014))
+	gallery._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert(gallery.preview_touches.is_empty() and not gallery.drag)
+	gallery.turn = angle
+	gallery._zoom(1.)
+
+
 func _run() -> void:
 	create_timer(10.).timeout.connect(func(): quit(1))
 	var gallery := Founding.new()
 	root.add_child(gallery)
+	_check_preview(gallery)
 	var combat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_combat.json"))
 	for rank in combat.apprentice.values():
 		var size := gallery._fit_size(gallery.regular, rank.description, 432, 16)
