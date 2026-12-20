@@ -83,9 +83,16 @@ if (reckoning)
   assert(guardian?.release, "Choose a Reckoning boss with a ground release");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const tall = process.argv.includes("--tall");
-if (tall && !lane && !court && !reckoning && !process.argv.includes("--cycle"))
+if (
+  tall &&
+  !lane &&
+  !hybrids &&
+  !court &&
+  !reckoning &&
+  !process.argv.includes("--cycle")
+)
   throw Error(
-    "Use --tall with --lane, --cycle, --reckoning or --court for portrait targeting",
+    "Use --tall with --lane, --hybrids, --cycle, --reckoning or --court for portrait targeting",
   );
 const portrait = tall || process.argv.includes("--touch");
 if (
@@ -208,7 +215,7 @@ try {
       Number(bound) > 0 &&
       Number(bound) <= 65535,
   );
-  if (groundSpell && process.argv.includes("--reduced")) {
+  if ((groundSpell || hybrids) && process.argv.includes("--reduced")) {
     const prefs = await fetch("http://127.0.0.1:" + bound + "/preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -768,13 +775,16 @@ try {
       [opening.icons[0], opening.icons[2], opening.icons[3]],
       ["anchor", "song", "oath"],
     );
+    const close = process.argv.includes("--reduced");
+    if (close) await page.keyboard.press("z");
     for (const [index, key] of [
       [0, "1"],
       [1, "3"],
       [2, "4"],
       [0, "2"],
     ]) {
-      if (portrait) await page.touchscreen.tap(43, 30 + index * 47);
+      if (tall) await page.touchscreen.tap(52, 47 + index * 74);
+      else if (portrait) await page.touchscreen.tap(43, 30 + index * 47);
       else await page.keyboard.press("F" + (index + 1));
       if (index !== 0 || key === "2") await waitFor((f) => f.leader === index);
       await useSkill(key);

@@ -186,6 +186,8 @@ static func guide_rect(overlay) -> Rect2:
 
 
 static func guide_edge(overlay) -> float:
+	if not overlay.journal_button.visible:
+		return overlay.guide_bottom
 	return maxf(overlay.journal_button.get_rect().end.y, overlay.guide_bottom)
 
 

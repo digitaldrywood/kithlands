@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Portrait healer handoffs
+
+In the Iron Steward fight the close lens used to leave the target offscreen after switching from Kest to Alden with Reduced Motion. [Healer at 6.2 m](proofs/expedition-framing-2oHkK0bO/hold.webp) and [side view](proofs/expedition-framing-2oHkK0bO/turn0.webp) show the original on the left and the correction on the right. A distance-based minimum keeps the exchange in view without steering the camera. Hiding the HUD restores the chosen close lens. Portrait fights clear XP and journal shortcuts but retain wave progress. Headless field_ranged_camera.gd passed four angles per motion mode and checked the return of exploration controls. field_reticle_test.gd passed. Headless Chrome at 768 × 1024 passed expedition-party-battle.mjs --hybrids --tall --reduced with all three signatures and touch handoffs.
+
 ## December 20 · December 20 build verification
 
 Build af03c5ce is available on port 19728 and in the [local Mac app](../client/tmp/expedition-22046/Kithlands.app). The browser game pack matched the export and the development save matched the pre-deployment copy. The 153 MiB ad hoc signed arm64 app passed signature verification and a headless launch through creation, arrival and shutdown with an isolated home. Go vet passed for the preview server. The first `make test` hit its 25-minute timeout during the return voyage after pauses for other jobs. An uninterrupted `GOMAXPROCS=1 nice -n 19 go test -timeout=45m ./...` from server passed all 22 tested packages, including mill_preview in 1,466 seconds. The visible Metal comparison and physical tablet checks remain outstanding.

@@ -70,6 +70,7 @@ var scout_offset := Vector3.ZERO
 var combat_pull := 0.0
 var melee_lift := 0.
 var ranged_view := 0.
+var steady_span := 0.
 var work_pull := 0.0
 var work_angle := 0.
 var study_site: Dictionary = {}
@@ -2149,7 +2150,8 @@ func _follow_party(dt: float) -> void:
 	weather.motes.position = center + Vector3.UP
 	weather.track(state, actors)
 	# Keep the same compass heading as the camera lowers to eye level.
-	var fighting: bool = hud.visible and state.get("combat", false) and not reduced
+	var in_combat: bool = hud.visible and state.get("combat", false)
+	var fighting := in_combat and not reduced
 	# At portrait distance the rear rank can fill the frame. Ease back for
 	# melee and return to the chosen zoom without changing wheel settings.
 	var floor_lens := .59 if hud.sheet.scale.x > 1.0 else .51
@@ -2199,7 +2201,7 @@ func _follow_party(dt: float) -> void:
 		view = lerpf(view, maxf(view, minf(1.28, span)), study_pull)
 	# Fit a ranged exchange between the side margins. Use the leader's
 	# actual feet so a handoff doesn't briefly measure from the former tank.
-	var other = actors.get(state.target) if fighting else null
+	var other = actors.get(state.target) if in_combat else null
 	var share := 0.
 	var line := Vector3.ZERO
 	var span_needed := 0.
@@ -2210,17 +2212,18 @@ func _follow_party(dt: float) -> void:
 		line = other.position - leader.position
 		line.y = 0.
 		var distance := line.length()
-		share = smoothstep(2.1, 3.65, distance) * (1. - smoothstep(8., 11., distance))
+		share = smoothstep(1.5, 2.85, distance) if reduced else smoothstep(2.1, 3.65, distance)
+		share *= 1. - smoothstep(8., 11., distance)
 		var aspect := maxf(.5, get_viewport().get_visible_rect().size.aspect())
-		var width := absf(line.dot(toward_eye.cross(Vector3.UP)))
-		var along := absf(line.dot(toward_eye))
+		var width := distance if reduced else absf(line.dot(toward_eye.cross(Vector3.UP)))
+		var along := distance if reduced else absf(line.dot(toward_eye))
 		# Reserve a metre past each endpoint and allow for foreshortening.
 		span_needed = maxf((width * .5 + 1.) / (4.35 * aspect), .69 + .065 * along)
 		# A tank and its target can both fit while the whole back line
 		# falls off the side of a tablet. Frame the engaged group at the
 		# wide lens. Leave deliberate close-ups and distant posts alone.
 		var wide_lens := smoothstep(.72, .98, zoom_distance)
-		if wide_lens > 0. and state.party.size() > 1 and distance < 9.:
+		if not reduced and wide_lens > 0. and state.party.size() > 1 and distance < 9.:
 			var right := toward_eye.cross(Vector3.UP)
 			var low := minf(0., line.dot(right))
 			var high := maxf(0., line.dot(right))
@@ -2244,18 +2247,31 @@ func _follow_party(dt: float) -> void:
 			span_needed = maxf(span_needed, .72 + .075 * (near_edge - far_edge) + .075 * foreground)
 		else:
 			party_weight = 0.
-	var required := lerpf(view, maxf(view, minf(1.52, span_needed)), maxf(share, party_weight))
-	ranged_view = lerpf(ranged_view, required - view, 1. - exp(-dt * 6.))
-	if not hud.visible or reduced:
+	var required := minf(1.52, span_needed)
+	var framing_ease := 1. - exp(-dt * 6.)
+	if not hud.visible:
 		ranged_view = 0.
-	view += ranged_view
+		steady_span = 0.
+	elif reduced:
+		if ranged_view > 0.:
+			steady_span = view + ranged_view
+		steady_span = lerpf(steady_span, required * share, framing_ease)
+		ranged_view = 0.
+		view = maxf(view, steady_span)
+	else:
+		var extra := maxf(0., required - view) * maxf(share, party_weight)
+		ranged_view = lerpf(maxf(ranged_view, steady_span - view), extra, framing_ease)
+		steady_span = 0.
+		view += ranged_view
 	var close := 1.0 - smoothstep(0.315, 0.73, view)
 	close *= 1. - maxf(.53 * work_pull, .17 * travel_pull)
 	if optics and optics.dof_blur_far_enabled != (view < 0.4 and not reduced):
 		optics.dof_blur_far_enabled = view < 0.4 and not reduced
 	# Share the close frame with a nearby opponent without turning the compass.
 	var bias := Vector3.ZERO
-	if fighting:
+	if reduced:
+		bias = (line * .5 + Vector3.UP * .35) * share
+	elif fighting:
 		if other and other.visible and not other.down:
 			var toward: Vector3 = other.position - center
 			# In the overhead view, bias only toward foes between us and
@@ -2344,6 +2360,8 @@ func _follow_party(dt: float) -> void:
 	# warnings and the selected target have their own presentation.
 	if booted and (envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
 		var panel := Rect2(Vector2.ZERO, hud.journal_button.get_rect().end)
+		if not hud.journal_button.visible:
+			panel.size.y = hud.march.get_rect().end.y
 		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
 		panel.size *= hud.sheet.scale
 		var reserved: Array[Rect2] = [panel]

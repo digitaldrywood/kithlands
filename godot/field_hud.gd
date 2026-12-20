@@ -873,9 +873,13 @@ func _layout() -> void:
 		_place(light, 136, march.position.y, 87, 44, "Almanac, weather and field notes")
 		_place(zoom, 228, march.position.y, 65, 44, "Tap to zoom. Hold and release for a clear view. Tap anywhere to return.")
 	march.refresh_hint()
-	var dy := march.position.y + 79
+	var compact: bool = portrait and info.combat
+	power_button.visible = not compact
+	var dy := march.position.y + (48 if compact else 79)
 	_place(journal_button, 17, dy, 233, 39, "Open the journal  [J]")
 	_place(fold, 254, dy, 39, 39, "Show guidance" if collapsed else "Hide guidance")
+	journal_button.visible = not compact or tracked.get("wave") != null
+	fold.visible = journal_button.visible
 	fold.refresh_hint()
 	route.refresh(self, dy + 43)
 	steps.refresh(self, Vector2(16, dy + 104))
@@ -1562,6 +1566,20 @@ func _paint() -> void:
 		cell.position.y += cell.size.y
 		_text(cell, "Hold to hide", 11, LIGHT)
 	FOCUS.draw(self)
+	if power_button.visible:
+		_draw_experience()
+	if journal_button.visible:
+		_guide()
+	else:
+		guide_bottom = march.get_rect().end.y
+	_draw_recipe()
+	if touch:
+		_draw_stick()
+	for i in options.size():
+		_prompt(i)
+
+
+func _draw_experience() -> void:
 	var area := Rect2(14, march.position.y + 48, 170, 25)
 	# A veteran catching up to the company trains on an individual XP track.
 	var leader: Dictionary = info.party[int(info.leader)]
@@ -1579,12 +1597,6 @@ func _paint() -> void:
 		var width := area.size.x * clampf(float(bank) / maxf(1, leader.rested_cap), 0, 1)
 		sheet.draw_rect(Rect2(area.position.x, area.end.y, width, 2), tint)
 	_text(Rect2(184, march.position.y + 45, 83, 29), "Powers  ›", 15, LIGHT)
-	_guide()
-	_draw_recipe()
-	if touch:
-		_draw_stick()
-	for i in options.size():
-		_prompt(i)
 
 
 func _paint_bar(layer: Node2D, paint: Callable) -> void:

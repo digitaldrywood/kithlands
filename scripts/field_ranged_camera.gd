@@ -9,7 +9,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	if out.is_empty():
+	var headless := DisplayServer.get_name() == "headless"
+	if headless:
+		root.size = Vector2i(768, 1024)
+	elif out.is_empty():
 		quit(1)
 		return
 	create_timer(40.).timeout.connect(func(): quit(1))
@@ -23,16 +26,25 @@ func _run() -> void:
 	var threshold := 2.85 if early else 5.
 	while healer.position.distance_to(game.actors[game.state.target].position) < threshold:
 		await process_frame
+	var reduced := OS.get_environment("REDUCED_HANDOFF") == "1"
+	game.shelf.settings.values.motion = int(reduced)
+	print("Viewport ", root.get_visible_rect().size, " reduced ", reduced)
 	game._select_member(2)
 	while int(game.state.leader) != 2:
 		await process_frame
+	if early:
+		game.link.set_process(false)
 	for i in range(4):
 		var angle := wrapf(PI * .5 * i, -PI, PI)
 		var lens := 1. if i < 2 else .315
+		if reduced and i == 3:
+			var across: Vector3 = game.actors[game.state.target].position - healer.position
+			angle = Vector3(-4.4, 0., 11.65).signed_angle_to(across.cross(Vector3.UP), Vector3.UP)
 		game.orbit = angle
 		game.lens = lens
 		await create_timer(1.).timeout
-		await RenderingServer.frame_post_draw
+		if not headless:
+			await RenderingServer.frame_post_draw
 		var hero = game.actors[game.state.party[2].id]
 		var foe = game.actors[game.state.target]
 		var distance: float = hero.position.distance_to(foe.position)
@@ -47,6 +59,31 @@ func _run() -> void:
 			if game.camera.is_position_behind(point) or not Rect2(.08, .13, .84, .72).has_point(uv):
 				push_error("Combatant outside safe frame")
 				failed = true
-		if root.get_texture().get_image().save_png(out.path_join("angle%d.png" % i)) != OK:
+		if not headless and root.get_texture().get_image().save_png(out.path_join("angle%d.png" % i)) != OK:
 			failed = true
+	var hud = game.hud
+	if root.size.y > root.size.x * 1.25:
+		if hud.power_button.visible or hud.journal_button.visible or hud.fold.visible:
+			push_error("Portrait combat kept exploration controls over the fight")
+			failed = true
+		hud.tracked = {"wave": {"number": 1, "total": 2, "left": 3}}
+		hud._layout()
+		if not hud.journal_button.visible or hud.power_button.visible:
+			push_error("Portrait combat lost the wave counter")
+			failed = true
+		hud.tracked = {}
+		hud.info = hud.info.duplicate()
+		hud.info.combat = false
+		hud._layout()
+		if not hud.power_button.visible or not hud.journal_button.visible or not hud.fold.visible:
+			push_error("Exploration controls stayed hidden after combat")
+			failed = true
+	if reduced:
+		game.hud.hide()
+		game._follow_party(0.)
+		if game.steady_span != 0. or game.ranged_view != 0.:
+			push_error("Hidden HUD kept the ranged camera floor")
+			failed = true
+	unload_current_scene()
+	await create_timer(.35).timeout
 	quit(int(failed))
