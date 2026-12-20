@@ -2,7 +2,7 @@
 
 ## December 20 · Choosing a pledge and a conversation
 
-Build fa43fdf8 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22097/Kithlands.app). The served pack matched the export. The development save was unchanged. Strict signature verification, headless hero creation, arrival and shutdown, Go vet for cmd/mill_preview and make balance-sim passed.
+Build fa43fdf8 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22097/Kithlands.app). The served pack matched the export. The development save was unchanged. Strict signature verification, headless hero creation, arrival and shutdown, Go vet for cmd/mill_preview and make balance-sim passed. The full make test rerun passed all 22 packages with tests, including the mining and Sunwash journeys.
 
 [Oren and Tess in Chrome](proofs/expedition-discussion-v0xHftri/choices.webp) shows the two decisions. Oren can return to Nim to choose between A narrow crossing at level 6 and The wandering garden at level 3. Finishing without a pledge leads to A narrow crossing. Escape and reopening preserve the choice. Confirming leads to the guardian decision. Across all nine origins, a bond already started or completed stays locked.
 
