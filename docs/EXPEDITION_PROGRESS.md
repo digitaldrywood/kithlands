@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Returning for a fallen quarry
+
+[Same untracked visit in Chrome](proofs/expedition-trophy-OKGovRYW/arrival.webp) through Roster → Homelands → Visit homeland. Correcting the notification alone still left the bakery on the arrival card. Both now direct Alden to recover Hush membrane from Miller’s Ghost, with no auto-loot or movement. The only action was story:visit:alden. The original arrival assertion failed for all nine regions. The corrected hunt, homeland and regional technique tests and field vet passed, including a reload, a separate Vale pin, an explicit return and a subsequent manual pickup.
+
 ## December 19 · Following a local hunt recipe
 
 At the Millstone oven, [before learning](proofs/expedition-oven-kqNiwJIc/recipe-441.webp) and [after learning](proofs/expedition-oven-kqNiwJIc/recipe-442.webp), the missing River hide links to Breadboat curing alongside the ordinary recipe. [Portrait Chrome at 720 × 1280](proofs/expedition-oven-kqNiwJIc/touch.webp) followed the link to the Ferry Winch clue and tapped back to the filtered Here list with ghost and Call Miller’s Ghost restored. [Desktop keyboard run](proofs/expedition-oven-kqNiwJIc/navigation.webp) checked selection, arrows, Tab, reverse Tab and a second search after no results. The first Chrome pass opened Equipment while typing logging. A typed-key regression reproduced the failure and keeping the empty search in edit mode fixed it. Neither final run issued a game action. Bag navigation, tracking, trade review, cache lessons, journal, focused hunt and regional technique tests, data validation, balance simulation and field vet passed. The regional check covers one local ingredient per hunt across nine homelands. Browser touch emulation does not test the tablet keyboard.

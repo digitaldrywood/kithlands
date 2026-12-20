@@ -93,6 +93,8 @@ func (f *fieldSession) travelHome(id string) bool {
 		f.callQuarry(h.ID)
 	} else if f.resumeErrand(id) {
 		f.Progress.Message = f.hero(id).Homeland + " • " + d.Detour.Name + " • Return through the gate."
+	} else if f.unclaimedTrophy(h.ID) {
+		f.Progress.Message = f.hero(id).Homeland + " • " + f.quarryHint(h.ID)
 	} else {
 		f.Progress.Message = f.hero(id).Homeland + " • Rare hunt at " + d.Workshop.Bench + " • Return through the gate."
 	}
@@ -161,9 +163,12 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 		hunt := &f.economy.Hunts.Homelands[d.ID].huntTarget
 		row := f.huntEntry(hunt, frame.Story.Name, d.stepID(councilVisit))
 		frame.Quests = append([]journalEntry{row}, frame.Quests...)
-		if row.TrophySite != nil && f.journalView().Pinned == hunt.ID {
+		if pin := f.journalView().Pinned; row.TrophySite != nil && pin != detourID(d.ID) && pin != fellowID(d.ID, 0) {
 			frame.Story.Level = row.Level
 			frame.Story.Description = row.Description
+			if pin != hunt.ID {
+				frame.Story.Description += " Open the journal to track the drop."
+			}
 			frame.Story.Objective = row.Objective
 			frame.Story.Action = ""
 			frame.Story.Label = ""

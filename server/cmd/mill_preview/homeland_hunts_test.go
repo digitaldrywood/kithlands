@@ -228,11 +228,22 @@ func TestHomelandQuarries(t *testing.T) {
 			if !f.travelHome(d.ID) {
 				t.Fatal(f.Progress.Message)
 			}
+			if msg := f.Progress.Message; !strings.Contains(msg, h.Trophy.Name) || !strings.Contains(msg, h.Name) || strings.Contains(msg, d.Workshop.Bench) {
+				t.Fatal("arrival must direct the party to its unclaimed trophy", msg)
+			}
 			e = &f.Foes[i]
 			v = f.frame(false)
 			row = huntRow(v, true)
 			if v.Pinned != h.ID || row.TrophySite == nil || row.TrophySite.point != pile.point || seen(v) {
 				t.Fatal("lost trophy after leaving the homeland", row)
+			}
+			if !f.returnFromVisit() {
+				t.Fatal(f.Progress.Message)
+			}
+			delete(f.Marks, "track:"+h.ID)
+			untracked := pulse(f, visit)
+			if untracked.Pinned != "letter" || !strings.Contains(untracked.Story.Description, h.Name) || untracked.Story.Objective != row.Objective || untracked.Story.Action != "" {
+				t.Fatal("untracked arrival must explain pickup without replacing another pin", untracked.Pinned, untracked.Story)
 			}
 			if resumed := huntRow(resumeFromCamp(true), true); resumed.NextSite != pile.ID || resumed.TrophySite == nil || resumed.TrophySite.point != pile.point {
 				t.Fatal("explicit return lost the trophy route", resumed)
