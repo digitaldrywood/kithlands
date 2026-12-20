@@ -333,9 +333,10 @@ static func enemy_focus(info: Dictionary, party: Array) -> Variant:
 	return null
 
 
-func strike_at(at: Vector3) -> void:
+func strike_at(at: Vector3, recipient: Node3D = null) -> void:
 	_strike_aim = at
 	_recovering_bite = kind == "wolf"
+	melee_recipient = recipient if _recovering_bite else null
 
 
 func _finish_strike() -> void:
@@ -682,6 +683,10 @@ func _process(dt: float) -> void:
 	# A short step can finish before the hips have turned. Keep the
 	# last walking bearing through arrival, until the pivot catches up.
 	if _strike_aim.is_finite():
+		if is_instance_valid(melee_recipient) and melee_recipient.is_visible_in_tree():
+			var offset := basis * to_local(melee_recipient.global_position)
+			if offset.length_squared() <= 3.5 * 3.5:
+				_strike_aim = position + offset
 		direction = _strike_aim - position
 	elif attack > 0. and is_instance_valid(melee_recipient):
 		direction = melee_recipient.global_position - global_position
@@ -737,7 +742,9 @@ func _process(dt: float) -> void:
 			var to_contact := remaining / ENEMY_ATTACK_RATE
 			if kind == "wolf":
 				var turn_time := absf(angle_difference(rotation.y, facing)) / WOLF_TURN_RATE
-				attack_dt = maxf(0., dt - maxf(0., turn_time - to_contact))
+				var delay := clampf(turn_time - to_contact, 0., minf(dt, PI / WOLF_TURN_RATE - _strike_delay))
+				_strike_delay += delay
+				attack_dt -= delay
 				to_contact = maxf(to_contact, turn_time)
 			rotation.y = lerp_angle(rotation.y, facing, minf(1., dt / to_contact))
 		elif hostile and kind == "wolf":

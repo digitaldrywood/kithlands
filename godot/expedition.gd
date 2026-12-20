@@ -1800,7 +1800,7 @@ func play_event(hit: Dictionary) -> void:
 		and source.attack == 1. and source.goal.distance_to(target.goal) <= 3.5
 	):
 		if monster_swing:
-			source.strike_at(target.goal)
+			source.strike_at(target.goal, target)
 		elif not source.melee_contact.has_connections():
 			source.melee_recipient = target
 		# Bound methods compare equal even with different targets. Each
@@ -1860,7 +1860,7 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 		var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .57
 		if edge.distance_squared_to(at) > .04:
 			feedback.spell(edge, at, tint, false, true)
-	elif not launched and is_instance_valid(source) and source.position.distance_to(target.position) > 2.7:
+	elif not launched and not hit.get("melee", false) and is_instance_valid(source) and source.position.distance_to(target.position) > 2.7:
 		feedback.spell(
 			source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint,
 			hit.amount < 0, false, Callable(), null, "", false, shelf.settings.values.motion > 0

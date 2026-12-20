@@ -22,6 +22,8 @@ func _run() -> void:
 			_heading(kind, rate, .3, 3., true)
 	for rate in [30, 60, 120]:
 		for size in [1., 1.52, 1.66]:
+			for side in [-1., 1.]:
+				_crossing_bite(rate, size, side)
 			_stun(rate, size)
 			_track(rate, size)
 			_track(rate, size, true)
@@ -286,6 +288,55 @@ func _bite(rate: int, size: float, side: float, moving: bool) -> void:
 	var label := "bite %d Hz scale %.2f side %d moving %s" % [rate, size, side, moving]
 	print("%s lateral %s" % [label, offsets])
 	_check(offsets.size() == 1 and offsets[0] < .025 * size, label + " jaw missed mark")
+	wolf.free()
+
+
+func _crossing_bite(rate: int, size: float, side: float) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	var record := {"id": "crossing", "kind": "wolf", "x": 0., "z": 0.}
+	if size == 1.66:
+		record.variant = "guardian"
+	elif size > 1.:
+		record.model = "wolf"
+	wolf.spawn(record, true)
+	var victim := Node3D.new()
+	root.add_child(victim)
+	var dt := 1. / rate
+	for mode in ["cross", "vanish", "circle"]:
+		wolf.rotation.y = 0. if mode == "cross" else PI - .02
+		victim.position = Vector3.BACK * 1.8
+		victim.show()
+		wolf.gesture("hit")
+		wolf.strike_at(victim.position, victim)
+		var errors := []
+		wolf.melee_contact.connect(func(_edge):
+			var across := victim.position.cross(Vector3.UP).normalized()
+			var jaw: Node3D = wolf._creature._parts.Jaw
+			errors.append(absf(across.dot(jaw.global_position - wolf.position)))
+		, CONNECT_ONE_SHOT)
+		for tick in rate:
+			if mode == "cross":
+				victim.position.x += side * 4.6 * dt
+			elif mode == "circle":
+				victim.position = victim.position.rotated(Vector3.UP, side * 8. * dt)
+			else:
+				victim.hide()
+				victim.position = Vector3.RIGHT * side
+			var before := wolf.rotation.y
+			wolf._process(dt)
+			_check(absf(angle_difference(before, wolf.rotation.y)) <= ACTOR.WOLF_TURN_RATE * dt + .0001, "Bite snapped to moving hero")
+			if tick >= rate * .6:
+				_check(errors.size() == 1, "Moving target held contact past the strike window")
+		var label := "%s %d Hz scale %.2f side %d" % [mode, rate, size, side]
+		if mode == "cross":
+			print(label, " lateral ", errors)
+			_check(errors.size() == 1 and errors[0] < .025 * size, label + " missed moving hero")
+		elif mode == "vanish":
+			_check(errors.size() == 1 and errors[0] > .5, label + " chased hidden hero")
+		_check(errors.size() == 1 and wolf.melee_recipient == null, label + " stale contact")
+	victim.free()
 	wolf.free()
 
 
