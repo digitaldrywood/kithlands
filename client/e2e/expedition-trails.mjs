@@ -191,6 +191,22 @@ async function run() {
     if (command.go || command.action?.startsWith("use:")) moves.push(command);
   };
   page.on("request", captureMove);
+  if (process.argv.includes("--inspect-map")) {
+    assert(touch && hero === "alden");
+    const header = () =>
+      page.screenshot({ clip: { x: 168, y: 148, width: 384, height: 28 } });
+    const original = await header();
+    await press([280, 500]);
+    await shot("warden");
+    const warden = await header();
+    await press([221, 441]);
+    await shot("oven");
+    assert(!warden.equals(original), "The quest marker had no details");
+    assert(!warden.equals(await header()), "The workshop kept the quest label");
+    assert.deepEqual(moves, []);
+    assert.deepEqual(errors, []);
+    return;
+  }
   await press(trail);
   await shot("fog-click");
   await frame(() => true);

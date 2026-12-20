@@ -310,7 +310,7 @@ static func draw(a):
 		_label(
 			a,
 			Vector2(x, y + 56),
-			place if place else "Tap open ground to move",
+			_hint(a) if a.hover or a.mouse.distance_to(a.guide_arrow) < 18. else (place if place else "Tap open ground to move"),
 			17,
 			a.window.size.x - 262,
 			a.AQUA
@@ -423,6 +423,9 @@ static func _hint(a) -> String:
 		if status:
 			return a.hover.name + " · " + a.HOST_LABELS[status]
 		return a.hover.name
+	if a.mouse.distance_to(a.guide_arrow) < 18.:
+		var label: String = a.service.name if a.service else "Objective"
+		return label + "  ·  " + preload("res://quest_route.gd").bearing(a.compass.bearing)
 	if a.map.has_point(a.mouse) and not a.fog.known(a.unproject(a.mouse)):
 		return "Unexplored"
 	if a.preview:

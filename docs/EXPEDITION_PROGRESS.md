@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Reading portrait map pins
+
+[Inspecting Elin and the millstone oven](proofs/expedition-cartography-AjOiw44h/inspect.webp). Tapping a portrait map pin now shows its name and quest status under the region title. The unexplored route arrow identifies the objective or service and gives its bearing without revealing the site. The arrow tests failed before the change and passed in headless Godot with scripts/atlas_test.gd. In Chrome, node client/e2e/expedition-trails.mjs 22116 alden --touch --inspect-map failed on an unchanged heading. Export 22118 passed both taps at 720 × 1280 with no movement or use requests. Physical tablet input remains unverified.
+
 ## December 20 · Walking around the party after a lesson
 
 Build 7b729b7f is live on port 22114 and in the [local Mac app](../client/tmp/expedition-22117/Kithlands.app). Port 19728 still serves feac8174. Both served packs matched their exports.

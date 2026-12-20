@@ -465,6 +465,14 @@ func _check_map_clicks() -> void:
 	chart.pins.append({"site": target, "at": Vector2(220, 220)})
 	chart.shortcuts[Rect2(450, 110, 140, 40)] = target
 	chart.guide_arrow = Vector2(190, 220)
+	chart.mouse = chart.guide_arrow
+	chart.compass.bearing = Vector2(0, -42)
+	check(PANEL._hint(chart) == "Objective  ·  N  ·  42 m", "Arrow inspection lost the bearing")
+	chart.service = target
+	check(PANEL._hint(chart) == "Inn  ·  N  ·  42 m", "Service arrow showed a quest")
+	chart.service = {}
+	chart.mouse = Vector2(220, 220)
+	check(PANEL._hint(chart) == "Unexplored", "Inspection revealed a hidden site")
 	var moves := []
 	chart.destination.connect(func(point): moves.append(point))
 	var click := InputEventMouseButton.new()
