@@ -116,10 +116,10 @@ type journalEntry struct {
 	RouteChoices []fieldOption     `json:"route_choices,omitempty"`
 
 	OptionalLoot   *optionalLoot `json:"optional_loot,omitempty"`
-	speaker        string
-	Helper         *tradeHelper `json:"trade_helper,omitempty"`
-	Away           bool         `json:"away,omitempty"`
-	PatrolProgress string       `json:"patrol_progress,omitempty"`
+	Speaker        string        `json:"speaker,omitempty"`
+	Helper         *tradeHelper  `json:"trade_helper,omitempty"`
+	Away           bool          `json:"away,omitempty"`
+	PatrolProgress string        `json:"patrol_progress,omitempty"`
 
 	Recommended bool          `json:"recommended,omitempty"`
 	Recipe      string        `json:"recipe,omitempty"`
@@ -1563,6 +1563,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if dest.ID != "" {
 			row.Action = "use:" + dest.ID
 			row.Label = "Go to " + dest.Name
+			if active && f.near(dest) && dest.ID == f.activeSpeaker(q) {
+				row.Speaker = dest.ID
+			}
 			if dest.Kind == "search" {
 				row.Label = "Search " + dest.Name
 			}
@@ -1581,7 +1584,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 					}
 				}
 				if offer || row.Ready {
-					row.speaker = npc.ID
+					row.Speaker = npc.ID
 				}
 				if offer {
 					row.Action = "quest:accept:" + q.ID

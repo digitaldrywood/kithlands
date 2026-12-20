@@ -15,6 +15,7 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const ledger = process.argv.includes("--ledger");
+const commission = process.argv.includes("--commission");
 const benched = process.argv.includes("--benched");
 const relic = process.argv.includes("--relic");
 const reward = process.argv.includes("--reward");
@@ -29,6 +30,7 @@ const homecoming = process.argv.includes("--homecoming");
 const bench = process.argv.includes("--bench");
 const hints = process.argv.includes("--hints");
 const visit = process.argv.includes("--visit");
+const skip = process.argv.includes("--unpledged");
 const approach = process.argv.includes("--approach");
 const family = visit ? "resident" : approach ? "approach" : "pledge";
 const keyboard = process.argv.includes("--keyboard");
@@ -41,6 +43,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
     KITHLANDS_COUNCIL_HERO: hero,
     KITHLANDS_COUNCIL_BENCHED: benched ? "1" : "0",
@@ -54,6 +57,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_BENCH: bench ? "1" : "0",
     KITHLANDS_COUNCIL_HINTS: hints ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
+    KITHLANDS_COUNCIL_SKIP: skip ? "1" : "0",
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
   },
   stdio: "inherit",
@@ -131,6 +135,43 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (skip) {
+    const card = await open();
+    await shot("before-finishing");
+    const paths = JSON.parse(
+      readFileSync(join(root, "shared/field_memories.json"), "utf8"),
+    ).find((entry) => entry.companion === hero).openings;
+    const bond = (q) => "Lv " + q.level + " · " + q.name;
+    assert(card.question.includes(bond(paths[0])));
+    for (const path of paths) assert(card.response.includes(bond(path)));
+    assert.equal(card.dismiss, "unpledged:" + hero + ":decline");
+    await press("Escape");
+    await frame((f) => !f.council);
+    assert.equal((await open()).question, card.question);
+    await shot("reopened");
+    const next = frame((f) => f.council?.approach);
+    await press("2");
+    assert(!(await next).story.promise);
+    await shot("guardian-choice");
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, "unpledged");
+    return;
+  }
+  if (commission) {
+    await shot("tracking");
+    const arrival = frame((f) => f.council);
+    await page.mouse.click(132, 231);
+    const result = await arrival;
+    await shot("order");
+    assert.equal(result.council.selected, "brew");
+    assert(result.council.replies.some((r) => r.id === "commission:brew:0"));
+    await press("Escape");
+    assert.equal((await open()).selected, "cloth");
+    await shot("patch");
+    assert.deepEqual(errors, []);
+    console.log("PASS commission and reward");
+    return;
+  }
   if (bench) {
     const before = await frame((f) => f.nearby?.length);
     await shot("bench");

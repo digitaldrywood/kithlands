@@ -314,6 +314,21 @@ func TestUnpledgedFieldwork(t *testing.T) {
 			if card == nil || chapterReply(d.ID, card) != skip || !strings.Contains(card.Clue, d.Chronicle.Speaker) || len(card.Replies) != 2 || card.Replies[0].ID != card.Dismiss {
 				t.Fatal("missing pledge warning", card)
 			}
+			for i, choice := range d.Chronicle.Choices {
+				if !strings.Contains(card.Response, choice[0]) || !strings.Contains(card.Response, f.bondPreview(d.ID, i)) {
+					t.Fatal("missing pledge alternative", choice[0], card.Response)
+				}
+			}
+			if !strings.Contains(card.Question, f.bondPreview(d.ID, -1)) {
+				t.Fatal("missing default bond", card.Question)
+			}
+			key := "accepted:" + memoryID(d.ID, 1)
+			f.questItem(key, 1)
+			locked := f.conversation()
+			if !strings.Contains(locked.Question, f.bondPreview(d.ID, 1)) || strings.Contains(locked.Response, "Lv ") {
+				t.Fatal("locked bond shown as a choice", locked)
+			}
+			delete(f.Marks, key)
 			f.reply("reply:" + card.Dismiss)
 			f.reply(skip)
 			if f.conversation() != nil || f.Chapters[d.ID] != fieldwork || f.count(d.Chronicle.Resource) != before || f.Marks["chronicle:"+site] != 0 {
@@ -573,7 +588,9 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_RELIC") == "1" {
+	if os.Getenv("KITHLANDS_COUNCIL_COMMISSION") == "1" {
+		f = competingTopics(t)
+	} else if os.Getenv("KITHLANDS_COUNCIL_RELIC") == "1" {
 		f = lootContractAtReturn(t, id, false)
 		f.warp(f.contractGoal().point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_LEDGER") == "1" {
@@ -643,7 +660,10 @@ func TestCouncilFixture(t *testing.T) {
 		if !f.storyAction("story:" + id) {
 			t.Fatal("invalid origin", id)
 		}
-		if os.Getenv("KITHLANDS_COUNCIL_APPROACH") == "1" {
+		if os.Getenv("KITHLANDS_COUNCIL_SKIP") == "1" {
+			f.Chapters[id] = fieldwork
+			f.warp(f.place(d.stepID(fieldwork)).point)
+		} else if os.Getenv("KITHLANDS_COUNCIL_APPROACH") == "1" {
 			f.Chapters[id] = sentinel
 			f.warp(f.place(d.stepID(fieldwork)).point)
 		} else {

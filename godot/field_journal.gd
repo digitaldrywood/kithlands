@@ -519,7 +519,7 @@ static func nearby(state: Dictionary, site_id: String) -> Dictionary:
 static func conversation(entry: Dictionary) -> String:
 	var id: String = entry.get("id", "")
 	var action: String = entry.get("action", "")
-	if id and not entry.get("done") and action in ["quest:" + id, "quest:accept:" + id]:
+	if id and not entry.get("done") and (entry.get("speaker") or action in ["quest:" + id, "quest:accept:" + id]):
 		return "talk:" + id
 	return ""
 

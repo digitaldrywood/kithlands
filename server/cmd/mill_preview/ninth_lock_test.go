@@ -1139,8 +1139,9 @@ func testHomecoming(t *testing.T, f *fieldSession, save string) {
 				t.Fatal("remote witness credit")
 			}
 			f.warp(f.place(w.NPC).point)
-			f.questSite(f.place(w.NPC))
-			f.reply("reply:topic:" + q.ID)
+			if !f.openQuestTopic(q.ID) || f.meeting.host != w.NPC {
+				t.Fatal("journal did not select witness", w.NPC)
+			}
 			card := f.hostCard()
 			if card == nil || card.Clue != w.Line || len(card.Replies) != 1 || card.Replies[0].Label != w.Reply {
 				t.Fatal("missing witness", q.ID, w.NPC, card)

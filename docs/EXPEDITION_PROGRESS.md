@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Choosing a pledge and a conversation
+
+[Oren and Tess in Chrome](proofs/expedition-discussion-v0xHftri/choices.webp) shows the two decisions. Oren can return to Nim to choose between A narrow crossing at level 6 and The wandering garden at level 3. Finishing without a pledge leads to A narrow crossing. Escape and reopening preserve the choice. Confirming leads to the guardian decision. Across all nine origins, a bond already started or completed stays locked.
+
+The lower row shows Tess with a finished ferry patch and a funded order. Clicking The blue bottles in the tracker opens the two-gold commission. F opens the ready patch reward. Neither spends supplies or collects the reward until the player answers. The journal and tracker share the same conversation selection. The Ninth Lock check exercised local witness interviews.
+
+Reproduce with node client/e2e/expedition-council.mjs 22096 oren --unpledged --keyboard and node client/e2e/expedition-council.mjs 22096 alden --commission --keyboard. TestNinthLockRecovery, TestNinthRollCallRecovery, TestCommissionTopic, TestUnpledgedFieldwork, TestCommissionGarden, TestPledgeBondPreview, TestQuestTopic, TestSunwashJourney and TestExchangeMiningJourney passed.
+
 ## December 20 · Wilderness guardians and the interact key
 
 Build 03701d85 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22095/Kithlands.app). The served pack matched the export and the development save was unchanged. Strict signature verification, headless hero creation, arrival, shutdown, Go vet for cmd/mill_preview and make balance-sim passed.

@@ -224,7 +224,7 @@ func (f *fieldSession) preferTrackedSpeaker(v *fieldFrame) {
 	} else {
 		for _, q := range v.Quests {
 			if q.ID == v.Guidance && !q.Done && (q.Ready || q.ID == v.Pinned) {
-				speaker = q.speaker
+				speaker = q.Speaker
 				if speaker == "" {
 					speaker = strings.TrimPrefix(q.Action, "use:")
 				}
@@ -244,20 +244,37 @@ func (f *fieldSession) preferTrackedSpeaker(v *fieldFrame) {
 	}
 }
 
+func (f *fieldSession) activeSpeaker(q questDef) string {
+	if w, ok := f.nextWitness(q); ok {
+		return w.NPC
+	}
+	if _, ok := f.commissionRecipe(q); ok {
+		return q.NPC
+	}
+	return ""
+}
+
 func (f *fieldSession) openQuestTopic(id string) bool {
 	for _, q := range f.openBook() {
 		if q.ID != id || !f.done(q.After) {
 			continue
 		}
-		status := f.hostStatus(q)
-		if status != "offer" && status != "ready" {
+		speaker := q.NPC
+		switch f.hostStatus(q) {
+		case "offer", "ready":
+		case "active":
+			speaker = f.activeSpeaker(q)
+			if speaker == "" {
+				return false
+			}
+		default:
 			return false
 		}
-		if !f.near(f.place(q.NPC)) {
+		if !f.near(f.place(speaker)) {
 			f.Progress.Message = "Move closer to interact."
 			return false
 		}
-		if !f.openQuestHost(q.NPC) {
+		if !f.openQuestHost(speaker) {
 			return false
 		}
 		f.meeting.selected = id

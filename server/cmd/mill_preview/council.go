@@ -117,11 +117,21 @@ func (f *fieldSession) conversation() *councilCard {
 		return f.storyChoice(d.stepID(homecoming), f.homecomingCard(d))
 	}
 	if f.pendingPledge(d) && f.meeting.storySite == d.stepID(fieldwork) && f.near(f.place(d.stepID(fieldwork))) {
+		current := memoryID(d.ID, f.memoryBranch(d.ID))
+		locked := f.done(current) || f.memoryStarted(current)
+		var paths []string
+		for i, choice := range d.Chronicle.Choices {
+			line := choice[0]
+			if !locked {
+				line += "\n" + f.bondPreview(d.ID, i)
+			}
+			paths = append(paths, line)
+		}
 		return f.storyChoice(d.stepID(fieldwork), &councilCard{
 			HeroID: d.ID, Name: "Before you finish", Place: d.Chronicle.Title,
-			Clue:     "Return to " + d.Chronicle.Speaker + " to choose a pledge before you finish this task.",
-			Question: "Finishing now closes both paths for this journey.",
-			Response: d.Chronicle.Choices[0][0] + "\n" + d.Chronicle.Choices[1][0],
+			Clue:     "Return to " + d.Chronicle.Speaker + " to pledge. Finishing now closes both pledges for this journey.",
+			Question: f.bondPreview(d.ID, -1),
+			Response: strings.Join(paths, "\n"),
 			Replies: []answer{
 				{ID: "unpledged:" + d.ID + ":decline", Label: "Keep my options open"},
 				{ID: "unpledged:" + d.ID, Label: "Finish without a pledge"},

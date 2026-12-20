@@ -242,6 +242,46 @@ func TestCraftBudgetGardenYield(t *testing.T) {
 	}
 }
 
+func competingTopics(t *testing.T) *fieldSession {
+	t.Helper()
+	f := fresh(t)
+	f.openSchool()
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:cloth") || !f.questAction("quest:accept:brew") {
+		t.Fatal("missing Tess quests")
+	}
+	f.setCount("flax", 2)
+	weavePatch(t, f)
+	f.setCount("mint", 1)
+	f.setCount("sage", 1)
+	f.Gold = 2
+	f.Pinned = "brew"
+	return f
+}
+
+func TestCommissionTopic(t *testing.T) {
+	f := competingTopics(t)
+	if !f.openQuestHost("farmer") || f.hostCard().Selected != "cloth" {
+		t.Fatal("normal conversation should lead with the finished patch")
+	}
+	f.meeting = questMeeting{}
+	if !slices.ContainsFunc(f.frame(false).Quests, func(q journalEntry) bool { return q.ID == "brew" && q.Speaker == "farmer" }) {
+		t.Fatal("missing local discussion")
+	}
+	v := pulse(f, fieldCommand{Action: "talk:brew"})
+	if v.Council == nil || v.Council.Selected != "brew" || !slices.ContainsFunc(v.Council.Replies, func(a answer) bool { return a.ID == "commission:brew:0" }) {
+		t.Fatal("journal did not select the commission", v.Council)
+	}
+	if f.Gold != 2 || f.count("sage") != 1 || f.done("cloth") || f.Marks["order:brew"] != 0 {
+		t.Fatal("discussion spent materials or claimed a reward")
+	}
+	f.meeting = questMeeting{}
+	f.warp(f.place("camp").point)
+	if f.openQuestTopic("brew") {
+		t.Fatal("remote commission")
+	}
+}
+
 func TestCommissionGarden(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
