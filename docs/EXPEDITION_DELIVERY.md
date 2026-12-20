@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22046/Kithlands.app) to play the same changes as the browser build at af03c5ce. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22050/Kithlands.app) to play the same changes as the browser build at ba86c10f. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+In a fight with Reduced Motion on, zoom in and switch from your tank to a healer at range. The [camera keeps both the healer and target in view](proofs/expedition-framing-2oHkK0bO/hold.webp). In portrait mode the XP and journal shortcuts return when combat ends. Wave counts stay visible during a defense.
 
 In Choose Your Hero on a wide screen, hover over another class or focus it with the keyboard. [The class panel compares its gear and stats](proofs/expedition-reed-Lv2DBqB7/classes.webp) while your selected hero stays in view. Click to try the other outfit. On a portrait screen, tap Compare for the full list.
 
@@ -426,7 +428,7 @@ Use the new Mac browser package. Open **Aftershock drill.command**, then press *
 
 ## December 13 · Loot within reach
 
-[Inspect a fallen enemy](proofs/expedition-loot-kZsY9G/README.md). The prompt shows gold and remaining item counts. Tap the glow or press **Y**. Auto-loot starts off. Turn it on in the window or **B → Bags** to collect when you get close. Partial pickup, restart and collection checked in Chrome.
+[Inspect a fallen enemy](proofs/expedition-loot-kZsY9G/README.md). The prompt shows gold and remaining item counts. Tap the glow or press **Y**. Auto-loot starts off. Turn it on in the window or **B → Bags** to collect when you select a body or pouch. Partial pickup, restart and collection checked in Chrome.
 
 ## December 13 · Ashfall kiln
 

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Camera and paving release
+
+Build ba86c10f is live on port 19728. The served pack matched the local export and the player save was byte-identical before and after the restart. The keyboard hybrid drill passed in headless Chrome with Reduced Motion. The [152 MB local Mac build](../client/tmp/expedition-22050/Kithlands.app) passed strict signature verification, creation, arrival and shutdown with a temporary home. This checks startup without a visible native window. The matched Metal comparison remains open.
+
 ## December 20 · Trader foot placement at paving seams
 
 [Alden](proofs/expedition-ridges-88cb4ZVB/alden.webp) and [Oren](proofs/expedition-ridges-88cb4ZVB/oren.webp) in headless Chrome, original left and revision right. The rows show arrival, turning and planting on a 45 mm ridge. The previous heel and toe checks missed raised paving under the middle of the foot. The new checks use 33 positions along each planted sole. The largest measured error outside active pivots was 2.6 mm over 216 seam cases at 30, 60 and 120 Hz. The full headless field_civic_test.gd passed 54 fittings, 162 conversations, greetings, nine night shifts and ten flocks.
