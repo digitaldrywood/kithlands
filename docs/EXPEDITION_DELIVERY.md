@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22079/Kithlands.app) to play the same changes as the browser build at 28bf4482. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22081/Kithlands.app) to play the same changes as the browser build at 3d8b48d6. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+Accept Elin’s quest and approach the Sluice Bat. [Watch the target and the ring on the ground](proofs/expedition-bat-anbtsPJO/prompt.webp). Step outside the ring during Rope dive, then strike when the bat is stunned. You can still use F to speak with Elin.
 
 Press B and choose the slot count at the bottom. [Check each pack and read the full message](proofs/expedition-capacity-UOIxZKAi/space.webp). Escape returns to your item. Last loot opens the pickup list.
 

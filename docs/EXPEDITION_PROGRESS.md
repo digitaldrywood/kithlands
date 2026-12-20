@@ -2,11 +2,13 @@
 
 ## December 20 · Story enemies and the interact key
 
+Build 3d8b48d6 is live on port 19728 and in the [local Mac app](../client/tmp/expedition-22081/Kithlands.app). The served web pack matched the export, the development save was unchanged and the local app passed signature verification and a headless start, hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview and make balance-sim passed.
+
 [Sluice Bat before and after](proofs/expedition-bat-anbtsPJO/prompt.webp) shows the fight during Rope dive. The tracker still asks Alden to defeat the bat. The bottom right no longer offers F to do so. The map retains the encounter and reaching it no longer interrupts combat instructions. Headless Chrome ran expedition-turn.mjs --opening --hero=alden --fight-prompt. The old build failed the nearby action check and the new build passed. TestStoryFightPrompts checked both patrols and the guardian in all nine origins, including the opening, approach review and aid interaction. TestEarlyStoryPatrol, TestGuardianAgreements, TestGuardianPatrol and TestStoryHostSpacing passed. The previous bag upgrade build passed make test across 22 packages.
 
 ## December 20 · Quest supplies at bag upgrades
 
-Build 28bf4482 is on port 19728 and in the [local Mac app](../client/tmp/expedition-22079/Kithlands.app). The served pack matched the export and the development save stayed byte-identical. The 153 MiB local build passed strict ad hoc signature verification and headless creation, arrival and shutdown with a clean temporary home. Go vet passed for cmd/mill_preview and make balance-sim passed. Native Metal visuals are still pending.
+Build 28bf4482 was tested on port 19728 and in the local Mac app. The served pack matched the export and the development save stayed byte-identical. The 153 MiB local build passed strict ad hoc signature verification and headless creation, arrival and shutdown with a clean temporary home. Go vet passed for cmd/mill_preview and make balance-sim passed. Native Metal visuals are still pending.
 
 [Alden at the bench](proofs/expedition-flax-1PB7sJZm/upgrade.webp) shows the choice and the result. Rush weave would use all three flax while Tess needs two for Cloth for the ferryman. The first click keeps the four slots and all ingredients. Confirming spends three and fits eight slots. Buying does not consume materials. Headless Chrome ran expedition-party.mjs with --bag-supplies. TestBagSupplyReview covers both bag types, changed quantities, a stale warning after restocking and a safe upgrade with five flax. TestStorage and TestPatchSupplyReview passed alongside it.
 
