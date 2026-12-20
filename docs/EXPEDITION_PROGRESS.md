@@ -2,6 +2,8 @@
 
 ## December 20 · Running landings on four feet
 
+Build a0c9ccb3 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22083/Kithlands.app). Verified the export against the served pack, an unchanged development save, the local app signature and headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. The final build passed 72 rider contact checks and 36 mounted bridge checks.
+
 [Riverfolk Bay in Chrome](proofs/expedition-hooves-cdH379r7/running.mp4) shows the original profile, revised profile and revised rear view from left to right. The opening 1.6 seconds play at normal speed, then the landing repeats at quarter speed. The browser captures cover 10.29, 10.01 and 10.11 meters of travel. They align to the key press, so stride phase varies slightly. All three passed purchase, dismount, reload and remount. Run KITHLANDS_RIDER=alden node client/e2e/expedition-mount.mjs with the build port and --motion-strip --close --landing-run. Add --profile for the side view.
 
 [Hoof timing](proofs/expedition-hooves-cdH379r7/contact.csv) comes from field_jump_test.gd --run-landings. The original hind feet met the ground together in all 27 cases. Across nine rigs the new separation was 33–67 ms sampled at 30, 60 and 120 Hz. Each 120 Hz result was 41.7 ms. The second hoof now finishes its arc and releases independently. The stagger fades with speed and forward travel. Steering, walking, landing stops and camera turns passed their headless checks.
@@ -10,7 +12,7 @@
 
 ## December 20 · Story enemies and the interact key
 
-Build 3d8b48d6 is live on port 19728 and in the [local Mac app](../client/tmp/expedition-22081/Kithlands.app). The served web pack matched the export, the development save was unchanged and the local app passed signature verification and a headless start, hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview and make balance-sim passed.
+Build 3d8b48d6 passed make test across 22 packages and was tested on port 19728 and in the local Mac app. The served web pack matched the export, the development save was unchanged and the local app passed signature verification and a headless start, hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview and make balance-sim passed.
 
 [Sluice Bat before and after](proofs/expedition-bat-anbtsPJO/prompt.webp) shows the fight during Rope dive. The tracker still asks Alden to defeat the bat. The bottom right no longer offers F to do so. The map retains the encounter and reaching it no longer interrupts combat instructions. Headless Chrome ran expedition-turn.mjs --opening --hero=alden --fight-prompt. The old build failed the nearby action check and the new build passed. TestStoryFightPrompts checked both patrols and the guardian in all nine origins, including the opening, approach review and aid interaction. TestEarlyStoryPatrol, TestGuardianAgreements, TestGuardianPatrol and TestStoryHostSpacing passed. The previous bag upgrade build passed make test across 22 packages.
 
