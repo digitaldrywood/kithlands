@@ -2,6 +2,8 @@
 
 ## December 20 · Finding a paused guide
 
+Build 1592aafd is available on port 22114 with separate preview saves and in the [153 MiB local Mac app](../client/tmp/expedition-22113/Kithlands.app). Port 19728 retained the connected player’s prior build. Both served packs matched their exports. The new app passed strict signature verification and headless creation, arrival and shutdown. Go vet for cmd/mill_preview, make balance-sim, the 880 client tests and Vite build passed. Vite warned about large chunks. Native Metal rendering remains to be reviewed.
+
 [Bren after the party leaves and returns](proofs/expedition-shifts-dTa936OQ/guide.webp). The quest tracker, journal, map and waypoint now share the paused guide’s location. In the three-person Alden test the original meeting place was 5 m away. The guide was 7 m east. All three displays showed the latter. When the objective already names the speaker, the action reads Start conversation.
 
 Both tracker and journal assertions failed before the change and passed after it. Godot headless field_journal_test.gd and atlas_test.gd passed. In headless Chrome, node client/e2e/expedition-turn.mjs 22114 --guide --escort --pause-guide --hero=alden --from-camp created a private party, escorted Bren 4.22 m, paused, left, reloaded the page, returned, walked out of dialogue range, then resumed through the tracker. The guide stayed put until confirmation and took a 0.41 m first step. TestPausedGuideLocation checked saved positions across nine homelands.
