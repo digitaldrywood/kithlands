@@ -23,6 +23,7 @@ if [[ "$FIELD_PORT" == 18767 ]]; then echo "Reserved for the Old Mill." >&2; exi
 out="$PWD/client/tmp/expedition-$FIELD_PORT"
 managed=0
 if [[ "$mode" == build && ( ! -e "$out" || -f "$out/.expedition-build" ) ]]; then managed=1; fi
+if [[ "$mode" == app && "${FIELD_TEMP_APP:-0}" == 1 && ! -e "$out" && -z "${KITHLANDS_DEVELOPER_ID:-}" ]]; then managed=1; fi
 python3 scripts/expedition_storage.py prepare "$FIELD_PORT"
 destination=$out
 if [[ "$mode" == app ]]; then
@@ -119,6 +120,11 @@ if [[ "$mode" != mac && "${FIELD_COMPACT:-1}" == 1 ]]; then
 fi
 if [[ "$mode" == app ]]; then
   bash scripts/expedition_app.sh "$out" "$destination"
+  if [[ "$managed" == 1 ]]; then
+    rm -rf -- "$app_stage"
+    trap - EXIT
+    python3 scripts/expedition_storage.py stamp-app "$FIELD_PORT"
+  fi
   exit 0
 fi
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")

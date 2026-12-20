@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22055/Kithlands.app) to play the same changes as the browser build at 7c093b46. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22059/Kithlands.app) to play the same changes as the browser build at 4f77405f. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+In Ashfall Orchard, zoom in on the rock columns beside the lava pools. [Compare the previous view on the left with the revised shadows on the right](proofs/expedition-ash-GIvU2KQB/stone.webp). The matched native graphics review is still pending.
 
 Open Compare on Choose Your Hero and select a class. The smaller numbers show what you gain or lose if you switch. For example, [switching from Pine Hunter to Mill Warden](proofs/expedition-deltas-s1NLme2C/hunter.webp) gives Alden 5 more HP and 1 more armor, but costs 5.7 metres of reach. You can change your mind until you choose Begin Adventure.
 

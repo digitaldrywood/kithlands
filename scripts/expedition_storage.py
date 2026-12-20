@@ -31,8 +31,15 @@ def fingerprint(folder):
     return digest.hexdigest()
 
 
-def stamp(folder):
-    if not (folder / "web/index.pck").is_file() or not (folder / "field").is_file():
+def stamp(folder, app=False):
+    if app:
+        contents = folder / "Kithlands.app/Contents"
+        if {p.name for p in folder.iterdir()} != {"Kithlands.app", "compile.log"}:
+            raise ValueError("Expected only a temporary app and compile log")
+        for name in ("MacOS/Kithlands", "MacOS/KithlandsRenderer", "_CodeSignature/CodeResources"):
+            if not (contents / name).is_file():
+                raise ValueError("Expected a signed local app")
+    elif not (folder / "web/index.pck").is_file() or not (folder / "field").is_file():
         raise ValueError("Expected a completed browser build")
     value = fingerprint(folder)
     if value:
@@ -72,7 +79,7 @@ def prune_captures(root, processes, now):
 
 def prune(root, current, processes, now):
     prune_captures(root, processes, now)
-    candidates = []
+    candidates = {True: [], False: []}
     for path in root.glob("expedition-*/" + STAMP):
         folder = path.parent
         if folder.is_symlink() or path.is_symlink() or not path.is_file():
@@ -81,13 +88,19 @@ def prune(root, current, processes, now):
             continue
         if folder == current or folder.name in processes:
             continue
-        candidates.append((path.stat().st_mtime, path))
-    for modified, path in sorted(candidates, reverse=True)[1:]:
-        if now - modified < 3600:
-            continue
-        if path.read_text() == fingerprint(path.parent):
-            shutil.rmtree(path.parent)
-            print("Retired temporary build", path.parent.name)
+        app = (folder / "Kithlands.app").is_dir()
+        candidates[app].append((path.stat().st_mtime, path))
+    for app, builds in candidates.items():
+        keep = 2 if app else 1
+        for modified, path in sorted(builds, reverse=True):
+            if path.read_text() != fingerprint(path.parent):
+                continue
+            if keep:
+                keep -= 1
+                continue
+            if now - modified >= 3600:
+                shutil.rmtree(path.parent)
+                print("Retired temporary build", path.parent.name)
 
 
 def process_snapshot():
@@ -113,11 +126,11 @@ def main():
     folder = ROOT / ("expedition-" + port)
     if folder.is_symlink():
         raise SystemExit("Expected a local expedition directory")
-    if action == "stamp":
-        stamp(folder)
+    if action in ("stamp", "stamp-app"):
+        stamp(folder, app=action == "stamp-app")
         return
     if action != "prepare":
-        raise SystemExit("Expected prepare or stamp")
+        raise SystemExit("Expected prepare, stamp or stamp-app")
     processes = process_snapshot()
     if processes is None:
         if folder.exists():

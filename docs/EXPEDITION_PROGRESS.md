@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Temporary Mac builds
+
+Build 4f77405f is available on port 19728 and in the [local Mac app](../client/tmp/expedition-22059/Kithlands.app). Verified the served pack and unchanged development save, ad hoc signature, headless arrival and shutdown. For a disposable QA app, set `FIELD_TEMP_APP=1` and choose a fresh `FIELD_PORT` for `bash scripts/expedition.command app`. Standard app builds and Developer ID releases stay unmanaged. Cleanup keeps two recent inactive Mac builds and a separate browser rollback, skips running and modified folders, and waits an hour before retiring older marked exports. Verified the marker on the 152 MiB app. Eight storage tests passed. Retired five superseded local apps with matching ad hoc signatures and export logs. Preserved the previous app and browser build.
+
 ## December 20 · Reading basalt in shadow
 
 [Ashfall columns and vent](proofs/expedition-ash-GIvU2KQB/stone.webp), previous left and revised right. Cool light picks out upward-facing ridges while ash settles on exposed surfaces. The material reuses the packed rock texture and is restricted to HotBasalt and Caldera. The same 147 × 138 patch at (489, 134) in rook-coast04 went from 6.48 to 14.80 mean gray, with standard deviation rising from 1.18 to 7.15 on a 0–255 scale. All 34 camera positions matched the baseline. Chrome measured 59.9 FPS in the short basalt view on both runs with 75 draw calls. The vent went from 60.1 to 60.0 FPS with 81 calls. These short captures do not establish sustained frame rates. Headless botany, exterior and terrain checks covered material isolation, 27 roofs and 291,741 floor and slope samples across nine origins. Native image review remains open.
@@ -14,7 +18,7 @@ Each row shows the actual starting stats followed by differences against the sel
 
 ## December 20 · Camera and paving release
 
-Build ba86c10f is live on port 19728. The served pack matched the local export and the player save was byte-identical before and after the restart. The keyboard hybrid drill passed in headless Chrome with Reduced Motion. The [152 MB local Mac build](../client/tmp/expedition-22050/Kithlands.app) passed strict signature verification, creation, arrival and shutdown with a temporary home. This checks startup without a visible native window. The matched Metal comparison remains open.
+Build ba86c10f was tested on port 19728. The served pack matched the local export and the player save was byte-identical before and after the restart. The keyboard hybrid drill passed in headless Chrome with Reduced Motion. The 152 MB local Mac build passed strict signature verification, creation, arrival and shutdown with a temporary home. This checks startup without a visible native window. The matched Metal comparison remains open.
 
 ## December 20 · Trader foot placement at paving seams
 
@@ -26,7 +30,7 @@ In the Iron Steward fight the close lens used to leave the target offscreen afte
 
 ## December 20 · December 20 build verification
 
-Build af03c5ce is available on port 19728 and in the [local Mac app](../client/tmp/expedition-22046/Kithlands.app). The browser game pack matched the export and the development save matched the pre-deployment copy. The 153 MiB ad hoc signed arm64 app passed signature verification and a headless launch through creation, arrival and shutdown with an isolated home. Go vet passed for the preview server. The first `make test` hit its 25-minute timeout during the return voyage after pauses for other jobs. An uninterrupted `GOMAXPROCS=1 nice -n 19 go test -timeout=45m ./...` from server passed all 22 tested packages, including mill_preview in 1,466 seconds. The visible Metal comparison and physical tablet checks remain outstanding.
+Build af03c5ce was tested on port 19728 and in the local Mac app. The browser game pack matched the export and the development save matched the pre-deployment copy. The 153 MiB ad hoc signed arm64 app passed signature verification and a headless launch through creation, arrival and shutdown with an isolated home. Go vet passed for the preview server. The first `make test` hit its 25-minute timeout during the return voyage after pauses for other jobs. An uninterrupted `GOMAXPROCS=1 nice -n 19 go test -timeout=45m ./...` from server passed all 22 tested packages, including mill_preview in 1,466 seconds. The visible Metal comparison and physical tablet checks remain outstanding.
 
 ## December 20 · Swifts in flight
 
@@ -62,7 +66,7 @@ Breadboat curing at the Millstone oven previously spent one of two flax needed f
 
 ## December 20 · Private Mac staging
 
-Exporting the local Mac app now leaves the signed application and compile log. The temporary Godot project had used 212 MiB per build. Both a rejected export with a pre-existing sibling directory and a successful export cleared their private copies. The 153 MiB app at `client/tmp/expedition-22035/Kithlands.app` passed deep signature verification and headless creation, arrival, reload and shutdown. Browser export 22037 passed the Chrome `--target-turn --walk` run. Six storage tests and shell syntax checks passed. No Metal frames or public notarization were tested.
+Exporting the local Mac app now leaves the signed application and compile log. The temporary Godot project had used 212 MiB per build. Both a rejected export with a pre-existing sibling directory and a successful export cleared their private copies. The 153 MiB app from export 22035 passed deep signature verification and headless creation, arrival, reload and shutdown. Browser export 22037 passed the Chrome `--target-turn --walk` run. Six storage tests and shell syntax checks passed. No Metal frames or public notarization were tested.
 
 ## December 20 · Steering after a target glance
 

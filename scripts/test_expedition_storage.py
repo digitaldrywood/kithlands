@@ -152,6 +152,41 @@ class StorageTest(unittest.TestCase):
             self.assertFalse(capture.exists())
             self.assertTrue(report.exists())
 
+    def test_temporary_apps_keep_current_and_rollback_separate_from_web(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            builds = []
+            for port in range(21000, 21007):
+                folder = root / f"expedition-{port}"
+                contents = folder / "Kithlands.app/Contents"
+                for name in ("MacOS/Kithlands", "MacOS/KithlandsRenderer", "_CodeSignature/CodeResources"):
+                    asset = contents / name
+                    asset.parent.mkdir(parents=True, exist_ok=True)
+                    asset.touch()
+                (folder / "compile.log").touch()
+                stamp(folder, app=True)
+                os.utime(folder / STAMP, (port, port))
+                builds.append(folder)
+            old, running, unmarked, rollback, latest, edited, linked = builds
+            (unmarked / STAMP).unlink()
+            (unmarked / "user.json").touch()
+            with self.assertRaises(ValueError):
+                stamp(unmarked, app=True)
+            (edited / "compile.log").write_text("keep")
+            (linked / "link").symlink_to(latest)
+            web = root / "expedition-21007"
+            (web / "web").mkdir(parents=True)
+            (web / "web/index.pck").touch()
+            (web / "field").touch()
+            stamp(web)
+            os.utime(web / STAMP, (20000, 20000))
+            prune(root, None, str(running / "Kithlands.app"), 21500)
+            self.assertTrue(old.exists())
+            prune(root, None, str(running / "Kithlands.app"), 30000)
+            self.assertFalse(old.exists())
+            for folder in (running, unmarked, rollback, latest, edited, linked, web):
+                self.assertTrue(folder.exists(), folder)
+
     def test_rotating_builds(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
