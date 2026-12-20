@@ -126,6 +126,67 @@ async function visit(company, siteID, run) {
       }
       await click(905, 280);
       await shot("selected");
+      const actions = [];
+      page.on("request", (request) => {
+        if (!request.url().includes("/step?")) return;
+        const action = request.postDataJSON()?.action;
+        if (action) actions.push(action);
+      });
+      async function tabs(count) {
+        for (let i = 0; i < count; i++) await page.keyboard.press("Tab");
+      }
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("b");
+      await tabs(2);
+      await page.keyboard.press("Enter");
+      await tabs(9);
+      await shot("inspect-key");
+      await page.keyboard.press("Enter");
+      await tabs(1);
+      await shot("try-key");
+      await page.keyboard.press("Enter");
+      await tabs(1);
+      await shot("equip-key");
+      await tabs(1);
+      await shot("lock-key");
+      assert.deepEqual(actions, []);
+      await page.keyboard.press("Enter");
+      const protectedGear = await frame((f) =>
+        f.inventory?.some((item) => item.locked),
+      );
+      const locked = protectedGear.inventory.find((item) => item.locked);
+      assert.equal(locked.slot, "head");
+      await shot("unlock-key");
+      await page.keyboard.press("Enter");
+      await frame((f) =>
+        f.inventory?.some((item) => item.id === locked.id && !item.locked),
+      );
+      assert.deepEqual(actions, [
+        "lock:" + locked.id + ":1",
+        "lock:" + locked.id + ":0",
+      ]);
+      await tabs(6);
+      await page.keyboard.press("Enter");
+      await shot("salvage-back");
+      await page.keyboard.press("Escape");
+      await shot("salvage-cancel");
+      for (let i = 0; i < 7; i++) await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Enter");
+      await frame((f) =>
+        f.inventory?.some((item) => item.id === locked.id && item.equipped),
+      );
+      await shot("worn-key");
+      await page.waitForTimeout(400);
+      await page.keyboard.press("Enter");
+      await frame((f) =>
+        f.inventory?.some((item) => item.id === locked.id && !item.equipped),
+      );
+      assert.deepEqual(actions.slice(2), [
+        "outfit:alden:wear:" + locked.id,
+        "outfit:alden:remove:" + locked.id,
+      ]);
+      await page.keyboard.press("b");
+      await frame();
     }
     await click(1010, 46);
     const opened = await frame((f) => f.storage?.fitting === "alden");

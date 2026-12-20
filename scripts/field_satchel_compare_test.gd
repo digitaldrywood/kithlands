@@ -15,6 +15,16 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 
 
+func key(code: Key, shift := false) -> void:
+	for down in [true, false]:
+		var input := InputEventKey.new()
+		input.keycode = code
+		input.pressed = down
+		input.shift_pressed = shift
+		root.push_input(input)
+		await process_frame
+
+
 func _run() -> void:
 	var bag := Satchel.new()
 	root.add_child(bag)
@@ -48,8 +58,39 @@ func _run() -> void:
 	bag.compare.pressed.emit()
 	check(bag.selection == "bag/gear-2" and orders.is_empty(), "browse without equip")
 	bag._filter(6)
-	bag._perform(true)
+	bag.secondary.grab_focus()
+	await key(KEY_ENTER)
 	check(bag.page == "equipment" and orders.is_empty(), "inspect without equip")
+	var gear := bag.equipment
+	gear.inspected = oak
+	gear.inspected.salvage_hint = "Recover leather"
+	await key(KEY_TAB)
+	check(gear.try_on.has_focus(), "start with preview")
+	await key(KEY_ENTER)
+	check(gear.compare and orders.is_empty(), "preview without equipping")
+	await key(KEY_TAB)
+	check(gear.equip.has_focus(), "equip after preview")
+	await key(KEY_TAB)
+	check(gear.protect.has_focus(), "lock after equip")
+	gear.improve.salvage.grab_focus()
+	await key(KEY_ENTER)
+	check(gear.modal.visible and gear.back.has_focus(), "default to Back before salvage")
+	await key(KEY_TAB, true)
+	check(gear.confirm.has_focus(), "reverse tab inside confirmation")
+	await key(KEY_RIGHT)
+	check(gear.back.has_focus(), "confirmation retains arrow focus")
+	bag.handle_escape()
+	check(not gear.modal.visible and gear.improve.salvage.has_focus(), "cancel restores focus")
+	gear.try_on.disabled = true
+	gear.equip.grab_focus()
+	await key(KEY_TAB, true)
+	check(bag.close_button.has_focus(), "skip disabled preview")
+	await key(KEY_TAB)
+	check(gear.equip.has_focus() and orders.is_empty(), "wrap to equip without ordering")
+	await key(KEY_ENTER)
+	check(orders == PackedStringArray(["outfit:alden:wear:gear-2"]), "keyboard equip once")
+	orders.clear()
+	gear.fitting_until = 0
 	bag.show_page("bag")
 	check(bag.category == 6 and bag.selection == "bag/gear-2", "return from inspect")
 	bag._perform(false)

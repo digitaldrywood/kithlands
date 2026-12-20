@@ -96,6 +96,8 @@ var member_next := Button.new()
 var art := TextureRect.new()
 var backdrop := TextureRect.new()
 var modal := Panel.new()
+var back := Button.new()
+var storage := Button.new()
 var confirm_title := Label.new()
 var confirm_detail := Label.new()
 var confirm := Button.new()
@@ -163,7 +165,10 @@ func _button(
 	parent: Control, b: Button, bounds: Rect2, caption: String, callback: Callable, pt := 16
 ) -> void:
 	_put(parent, b, bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y)
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
+	var ring := _border(Color.TRANSPARENT, Color("ffda8b"))
+	ring.set_border_width_all(3)
+	b.add_theme_stylebox_override("focus", ring)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", pt)
 	b.add_theme_color_override("font_color", BONE)
@@ -193,6 +198,8 @@ func _ready() -> void:
 	busy.mouse_filter = Control.MOUSE_FILTER_STOP
 	busy.hide()
 	stylist.setup(self)
+	for panel in [modal, personal, stylist]:
+		panel.visibility_changed.connect(_panel_focus.bind(panel))
 	visibility_changed.connect(_visibility)
 	_visibility()
 
@@ -231,7 +238,7 @@ func _build_stage() -> void:
 	_button(left, zoom, Rect2(406, 456, 112, 36), "Zoom in", _zoom)
 	_button(left, member_prev, Rect2(156, 9, 42, 43), "‹", _member.bind(-1), 26)
 	_button(left, member_next, Rect2(482, 9, 42, 43), "›", _member.bind(1), 26)
-	_button(left, Button.new(), Rect2(534, 435, 136, 54), "Bags & vault", _packs)
+	_button(left, storage, Rect2(534, 435, 136, 54), "Bags & vault", _packs)
 
 
 func _build_details() -> void:
@@ -275,10 +282,52 @@ func _build_confirm() -> void:
 	_label(modal, confirm_detail, Rect2(22, 114, 390, 195), 17, BONE, true)
 	confirm_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_button(modal, cycle, Rect2(22, 316, 388, 48), "", _next_affix)
-	_button(modal, Button.new(), Rect2(22, 385, 186, 54), "Back", _cancel)
+	_button(modal, back, Rect2(22, 385, 186, 54), "Back", _cancel)
 	_button(modal, confirm, Rect2(224, 385, 186, 54), "Confirm", _commit)
 	confirm.add_theme_stylebox_override("normal", _border(Color("1d534e"), OCHRE))
 	modal.hide()
+
+
+func _panel_focus(panel: Control) -> void:
+	if not panel.is_visible_in_tree():
+		return
+	var owner := get_viewport().gui_get_focus_owner()
+	if owner and is_ancestor_of(owner):
+		if panel == modal:
+			back.grab_focus()
+		else:
+			owner.release_focus()
+
+
+func panel_open() -> bool:
+	return modal.visible or personal.visible or stylist.visible
+
+
+func dismiss_panel() -> bool:
+	if modal.visible:
+		_cancel()
+	elif stylist.visible:
+		stylist.cancel()
+	elif personal.visible:
+		personal.hide()
+	else:
+		return false
+	return true
+
+
+func navigation() -> Array:
+	if modal.visible:
+		return [back, cycle, confirm]
+	for panel in [stylist, personal]:
+		if panel.visible:
+			return panel.find_children("*", "Button", true, false)
+	if busy.visible:
+		return [member_prev, member_next]
+	return (
+		[try_on, equip, protect, pack] + improve.values()
+		+ [item_prev, item_next, member_prev, member_next, zoom, appearance_button, change_kit, storage]
+		+ plates.values()
+	)
 
 
 func _visibility() -> void:
@@ -765,6 +814,11 @@ func _commit() -> void:
 
 
 func _cancel() -> void:
+	var owner := get_viewport().gui_get_focus_owner()
+	if modal.visible and owner and modal.is_ancestor_of(owner):
+		var source: Button = improve.get(prompt, equip if prompt == "release" else change_kit)
+		if source.is_visible_in_tree() and not source.disabled:
+			source.grab_focus()
 	prompt = ""
 	modal.hide()
 

@@ -539,7 +539,9 @@ func _input(event: InputEvent) -> void:
 		lore.get_v_scroll_bar().value += direction * maxf(1, lore.size.y - 32)
 		get_viewport().set_input_as_handled()
 		return
-	if not compact_bag and (page not in ["quests", "craft"] or event.keycode != KEY_TAB):
+	var panel_open := page == "equipment" and equipment.panel_open()
+	var panel_arrow: bool = panel_open and event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]
+	if not compact_bag and not panel_arrow and (page not in ["quests", "craft", "equipment"] or event.keycode != KEY_TAB):
 		return
 	if (event.keycode in [KEY_QUESTION, KEY_SLASH] and not expanded_navigation) or (event.keycode == KEY_ESCAPE and bag_guide.visible):
 		if not event.echo:
@@ -550,9 +552,11 @@ func _input(event: InputEvent) -> void:
 		_toggle_navigation()
 		more.grab_focus()
 		get_viewport().set_input_as_handled()
-	elif event.keycode == KEY_TAB:
+	elif event.keycode == KEY_TAB or panel_arrow:
 		var controls := []
-		if page in ["quests", "craft"]:
+		if page == "equipment":
+			controls = equipment.navigation()
+		elif page in ["quests", "craft"]:
 			controls.append_array(filters.get_children())
 			if page == "craft":
 				controls.append(craft_search)
@@ -572,12 +576,19 @@ func _input(event: InputEvent) -> void:
 			controls.append_array([action, compare, secondary, shelf, report_body, capacity, last_loot, auto_loot, loot_route, auto_pack, sort_mode, bag_help])
 		if compact_bag or page == "craft":
 			controls.append(shortcut)
-		controls.append_array([more, close_button])
+		if not panel_open:
+			if page == "equipment":
+				controls.append_array(tabs.get_children())
+			controls.append_array([more, close_button])
 		controls = controls.filter(func(c): return c.is_visible_in_tree() and (not c is BaseButton or not c.disabled))
+		if controls.is_empty():
+			get_viewport().set_input_as_handled()
+			return
+		var reverse: bool = event.keycode in [KEY_LEFT, KEY_UP] if panel_arrow else event.shift_pressed
 		var index := controls.find(get_viewport().gui_get_focus_owner())
 		if index < 0:
-			index = 0 if event.shift_pressed else -1
-		var next: Control = controls[posmod(index + (-1 if event.shift_pressed else 1), controls.size())]
+			index = 0 if reverse else -1
+		var next: Control = controls[posmod(index + (-1 if reverse else 1), controls.size())]
 		next.grab_focus()
 		if next.get_parent() == list:
 			_show_row(next)
@@ -825,6 +836,8 @@ func _review_loot() -> void:
 
 
 func handle_escape() -> void:
+	if page == "equipment" and equipment.dismiss_panel():
+		return
 	if report.visible:
 		_toggle_capacity()
 		return

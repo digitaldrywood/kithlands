@@ -50,6 +50,7 @@ func setup(parent) -> void:
 		tabs.append(b)
 	host._put(self, scroll, 15, 149, 404, 282)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	scroll.add_child(list)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 5)
