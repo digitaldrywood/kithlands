@@ -6,10 +6,49 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import rebuild_field_art as rebuild
 from expedition_storage import STAMP, main, process_snapshot, prune, stamp
 
 
 class StorageTest(unittest.TestCase):
+    def test_art_check_keeps_differences_failures_and_requested_copies(self):
+        def generate(*args, cwd, **kwargs):
+            if result == "failure":
+                raise subprocess.CalledProcessError(1, "blender")
+            (cwd / rebuild.ASSETS / "civic.glb").write_bytes(result.encode())
+
+        for result, flags in [("match", []), ("match", ["--keep"]), ("changed", []), ("failure", [])]:
+            with self.subTest(result=result, flags=flags), TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root / "art").mkdir()
+                (root / "shared").mkdir()
+                (root / rebuild.ASSETS).mkdir(parents=True)
+                asset = root / rebuild.ASSETS / "civic.glb"
+                asset.write_bytes(b"match")
+                with (
+                    patch.object(rebuild, "ROOT", root),
+                    patch.object(rebuild, "RECIPES", {"civic": "civic"}),
+                    patch("sys.argv", ["rebuild_field_art.py", *flags]),
+                    patch.object(rebuild.subprocess, "run", side_effect=generate),
+                ):
+                    if result == "changed":
+                        with self.assertRaisesRegex(SystemExit, "Inspect changed"):
+                            rebuild.main()
+                    elif result == "failure":
+                        with self.assertRaises(subprocess.CalledProcessError):
+                            rebuild.main()
+                    else:
+                        rebuild.main()
+                self.assertEqual(asset.read_bytes(), b"match")
+                folders = list((root / "client/tmp").glob("field-art-*"))
+                if result == "match" and not flags:
+                    self.assertFalse(folders)
+                else:
+                    self.assertEqual(len(folders), 1)
+                    self.assertTrue((folders[0] / "civic.log").is_file())
+                    if result != "failure":
+                        self.assertEqual((folders[0] / rebuild.ASSETS / "civic.glb").read_bytes(), result.encode())
+
     @unittest.skipUnless(os.uname().sysname == "Darwin", "Mac app staging")
     def test_rejected_app_export_removes_only_its_stage(self):
         with TemporaryDirectory() as temp:

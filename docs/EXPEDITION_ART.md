@@ -140,23 +140,16 @@ does not fill the space beneath the chin. Compare face codes 020000 and
 ## Rebuild and review
 
 Run from the checkout root with Blender 4.2.2, uv and Godot 4.7.2.
-The expedition uses 44 source GLBs. The mill demo also has two legacy
-companions. Run the full comparison or select the generators being edited.
+The expedition uses 53 source GLBs. The mill demo also has two legacy companions. Run the full comparison or select the generators being edited.
 
 ```bash
 python3 scripts/rebuild_field_art.py
 python3 scripts/rebuild_field_art.py --only forge_heroes --only forge_kin
 ```
 
-The script snapshots the local art and shared data under a fresh
-`client/tmp/field-art-*` directory and runs Blender with factory settings.
-Each recipe writes a log alongside its temporary output. A mismatch exits
-with an error and leaves the original GLBs untouched. When changes are
-intentional, inspect the changed models and copy only accepted GLBs from
-the scratch directory's `godot/assets` folder. Reuse the existing import
-sidecars. Check the result in Godot and the exported game. A Blender
-version change may also produce byte differences. The vault uses its own
-seed so adding a tree outdoors cannot alter the masonry indoors.
+The script copies the local art and shared data into a fresh `client/tmp/field-art-*` directory and runs Blender with factory settings. If every rebuilt GLB matches the original byte for byte, the script removes that directory. Add `--keep` to retain a matching rebuild. Failed runs and mismatches leave the logs and output in place for inspection.
+
+For an intentional change, inspect the new models and copy only accepted GLBs from the scratch directory’s `godot/assets` folder. Reuse the existing import sidecars. Check the result in Godot and the exported game. A Blender version change may also produce byte differences. The vault uses its own seed so adding a tree outdoors cannot alter the masonry indoors.
 
 The two homeland predators use Blender rest poses and Godot animation.
 The reef mantis has alternating leg tripods, moving eye stalks and paired

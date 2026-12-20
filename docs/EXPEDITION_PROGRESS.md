@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Matching Blender rebuilds
+
+The rebuild script now removes the private copy when every generated GLB matches. Use `--keep` to retain it. Mismatches and errors leave the output for inspection. Seven storage tests passed. Blender re-created region_origins byte for byte and the scratch directory disappeared. A separate cleanup retired 33 old art checks, 22 staging directories and 15 verified ad hoc Mac copies in the linked worktree. Their allocated blocks totaled 5,109,562,912 bytes before removal, excluding linked and active builds. Actual free space depends on volume sharing and snapshots.
+
 ## December 20 · Healer damage during warnings
 
 At zero percent automatic healing, the healer no longer waits through an incoming blast for a heal the profile forbids. TestProfileHealerDamageHandoff returns control to the tank and verifies an attack 0.8 seconds before impact, with separate checks for mana, threat and support-only orders. TestProfileHealerAttackWindow still reserves the turn for healing at 100 percent. The focused profile, quest supply and guild tests passed.

@@ -45,6 +45,9 @@ def main():
         or "/Applications/Blender.app/Contents/MacOS/Blender",
     )
     parser.add_argument("--only", choices=sorted(RECIPES), action="append")
+    parser.add_argument(
+        "--keep", action="store_true", help="Keep logs and files after a matching rebuild"
+    )
     args = parser.parse_args()
     expected = {stem + ".glb" for group in RECIPES.values() for stem in group.split()}
     tracked = {f.name for f in (ROOT / ASSETS).glob("*.glb")} - LEGACY
@@ -92,6 +95,9 @@ def main():
         print(recipe, flush=True)
     if changed:
         raise SystemExit(f"Inspect changed GLBs before replacing originals: {changed}")
+    if not args.keep:
+        shutil.rmtree(work)
+        print("Removed matching temporary rebuild")
     print(f"{total} identical GLBs")
 
 
