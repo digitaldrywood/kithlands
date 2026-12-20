@@ -358,6 +358,67 @@ func checkPickupMarker(t *testing.T, f *fieldSession, id string, pile *lootPile,
 	t.Fatalf("missing journal entry %s", id)
 }
 
+func TestWildSupplyCommission(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	var route wildRegion
+	var supply wildStep
+	for _, r := range f.wild.Regions {
+		for _, s := range r.Steps {
+			if s.Item == "iron" {
+				route, supply = r, s
+			}
+		}
+	}
+	if supply.Item == "" || !f.routeReply(route, "accept") {
+		t.Fatal("missing iron route")
+	}
+	f.Gold = 100
+	f.setCount("iron", 2)
+	var order questDef
+	for _, q := range f.questBook {
+		if q.ID == "smith" {
+			order = q
+		}
+	}
+	f.warp(f.place(order.NPC).point)
+	f.openQuestHost(order.NPC)
+	f.reply("reply:topic:smith")
+	f.reply("reply:accept:smith")
+	card := f.conversation()
+	if card == nil || len(card.Replies) == 0 || card.Replies[0].ID != "commission:smith:0" {
+		t.Fatal("ordinary stock was reserved before recovering route iron", card)
+	}
+	f.recordRouteSupply(supply.Item, supply.Source)
+	f.reply("reply:" + card.Replies[0].ID)
+	if f.Gold != 100 || f.count("iron") != 2 || f.progress(order) != 0 {
+		t.Fatal("stale commission spent the split anvil supply", f.count("iron"), f.Gold)
+	}
+	review := f.conversation()
+	if review == nil || len(review.Replies) == 0 || !strings.Contains(review.Question, route.Title) || !strings.Contains(review.Replies[0].ID, ":review:") {
+		t.Fatal("missing route warning", review)
+	}
+	recipe, ok := f.commissionRecipe(order)
+	batch := f.batchReview(recipe, order.To, f.ingredientClaims(), false)
+	if !ok || batch == nil || !strings.Contains(batch.Detail, route.Title) {
+		t.Fatal("missing workshop warning", batch)
+	}
+	f.give("iron", 1)
+	f.reply("reply:" + review.Replies[0].ID)
+	if f.Gold != 100 || f.count("iron") != 3 {
+		t.Fatal("stale review spent changed stock")
+	}
+	f.reply("reply:commission:smith:0")
+	if f.Gold != 100-order.Commission || f.count("iron") != 1 || !f.hasRouteSupply(supply) || f.progress(order) != 1 {
+		t.Fatal("spare ore did not cover the commission", f.Gold, f.count("iron"))
+	}
+	f = reloadOrders(t, f)
+	sale := f.questSale(f.material("iron"), "market", f.ingredientClaims())
+	if sale == nil || !strings.Contains(sale.Detail, route.Title) {
+		t.Fatal("merchant missed the remaining pin supply after reload", sale)
+	}
+}
+
 func TestWildSupplyLegacy(t *testing.T) {
 	f := fresh(t)
 	for _, r := range f.wild.Regions {
@@ -369,7 +430,7 @@ func TestWildSupplyLegacy(t *testing.T) {
 			f.give(s.Item, 1)
 			f = reloadOrders(t, f)
 			dest, _ := f.routeObjective(r, s)
-			if dest.ID != s.Site {
+			if dest.ID != s.Site || f.questIngredients()[s.Item] != 1 {
 				t.Fatal("legacy route lost its supplies", r.ID)
 			}
 			f.warp(dest.point)
@@ -412,7 +473,7 @@ func TestWildSupplyBeforeClues(t *testing.T) {
 				t.Fatal("pre-acceptance stock counted", r.ID)
 			}
 			gather()
-			if !f.hasRouteSupply(s) || f.wildStep(r) != 1 {
+			if !f.hasRouteSupply(s) || f.wildStep(r) != 1 || f.questIngredients()[s.Item] != 1 {
 				t.Fatal("early harvest lost or skipped a clue", r.ID)
 			}
 			if !f.take(s.Item, f.count(s.Item)) {
@@ -446,7 +507,7 @@ func TestWildSupplyBeforeClues(t *testing.T) {
 			before := f.count(s.Item)
 			f.warp(dest.point)
 			f.wildSite(dest)
-			if f.wildStep(r) != index+1 || f.count(s.Item) != before-1 || f.Marks[s.supplyKey()] != 0 {
+			if f.wildStep(r) != index+1 || f.count(s.Item) != before-1 || f.Marks[s.supplyKey()] != 0 || f.questIngredients()[s.Item] != 0 {
 				t.Fatal("early supply hand-in failed", r.ID)
 			}
 		}

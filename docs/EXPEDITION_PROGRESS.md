@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Protecting the split anvil supply
+
+A stale quote for A sharper edge used both ore and three gold even when Brann needed one ore. Wilderness quests now reserve one recovered item until its hand-in. Collecting it before reading all clues also counts. Pre-acceptance stock stays available and older saves keep their existing supply rules.
+
+In headless Chrome [Linn warned that A Furnace for Winter would lose its ore](proofs/expedition-iron-VO8CKC9b/offer.webp). Confirming [delivered one batch](proofs/expedition-iron-VO8CKC9b/paid.webp) for three gold. TestWildSupplyCommission reproduced the old loss and verified stale quotes, workshop review, paying from three ore and a merchant warning after reloading with one left. TestWildSupplyBeforeClues and TestWildSupplyLegacy checked the reserve and release across the wilderness routes.
+
 ## December 19 · Jumping on foot across a raised span
 
 A runner’s hips used to follow the deck in midair. The eight bipedal heroes now aim for the landing surface and ease their foot placement back in near contact. Fenn retains the separate fin motion. Mounted and unmounted jumps share the landing estimate.

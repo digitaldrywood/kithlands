@@ -265,6 +265,17 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 			}
 		}
 	}
+	for _, r := range f.wild.Regions {
+		i := f.wildStep(r)
+		if i == 0 {
+			continue
+		}
+		for _, step := range r.Steps[i:] {
+			if step.Item != "" && f.hasRouteSupply(step) {
+				add(step.Item, questDef{ID: r.ID, Name: r.Title}, "", 1)
+			}
+		}
+	}
 	return claims
 }
 
