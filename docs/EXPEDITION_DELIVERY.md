@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22059/Kithlands.app) to play the same changes as the browser build at 4f77405f. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22061/Kithlands.app) to play the same changes as the browser build at b4270f21. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+Hold an ability to read its details on a touchscreen. [The description can move beside the joystick](proofs/expedition-handoff-Glox3zqP/compare.webp) to keep your hero visible. If you change leaders while pressing the racial ability in slot 9, lift your finger and tap again to use the new leader’s power.
 
 In Ashfall Orchard, zoom in on the rock columns beside the lava pools. [Compare the previous view on the left with the revised shadows on the right](proofs/expedition-ash-GIvU2KQB/stone.webp). The matched native graphics review is still pending.
 
