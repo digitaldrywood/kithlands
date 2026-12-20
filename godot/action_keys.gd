@@ -116,6 +116,8 @@ func select(i: int) -> void:
 		b.disabled = current
 		b.set_pressed_no_signal(current)
 		var caption := _name_for(owner) if owner >= 0 else "Free"
+		if KEYS[k] == "Q" and owner < 0 and int(settings.values.get("movement", 0)) in [0, 3]:
+			caption = "Strafe left"
 		if KEYS[k] == loot:
 			caption = "Loot"
 		b.text = KEYS[k] + "\n" + caption

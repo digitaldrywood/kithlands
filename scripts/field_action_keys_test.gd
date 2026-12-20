@@ -46,6 +46,11 @@ func _run() -> void:
 	ui.show()
 	ui.layout(false)
 	check(ui.keys[0].text == "1\nSlot 1" and ui.keys[9].text == "0\nFree", "founder fallback")
+	check(ui.keys[10].text == "Q\nStrafe left", "Q looked free in turn mode")
+	p.values.movement = 1
+	ui.select(0)
+	check(ui.keys[10].text == "Q\nFree", "arrow movement reserved Q")
+	p.values.movement = 0
 	for i in 9:
 		p.game.hud.skills.append({"name":"Glasshouse Tide", "icon":"tide"})
 	for wide in [true, false, true]:
@@ -81,6 +86,11 @@ func _run() -> void:
 	ui.assign(9)
 	check(ui.keys[0].text == "1\nLoot", "loot took another skill's key")
 	var journal := preload("res://field_journal.gd")
+	check("Q/E" in journal.notes()[0].description, "default strafe missing")
+	check("Q/E" not in journal.notes("Q23456789")[0].description, "assigned Q still advertised")
+	check("arrow keys" in journal.notes("", 1)[0].description, "arrow help")
+	check("W/S" not in journal.notes("", 2)[0].description, "pointer help")
+	check("A/D strafe" in journal.notes("", 3)[0].description, "strafe help")
 	var help: Array = journal.notes("Y03456789").filter(func(note): return note.id == "guide_coffer")
 	check(help.size() == 1 and "Shift+1" in help[0].description, "guide kept old shortcut")
 	ui._undo()

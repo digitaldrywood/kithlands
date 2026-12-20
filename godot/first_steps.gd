@@ -14,6 +14,7 @@ var candidates: Array[Button] = [Button.new(), Button.new()]
 var join_review := Button.new()
 var bond_review := Button.new()
 var bond_id := ""
+var movement_mode := 0
 var orders := Button.new()
 var handoff := Button.new()
 var handoff_slot := -1
@@ -370,9 +371,15 @@ func refresh(hud, at: Vector2) -> void:
 		text.text = (
 			"Tap the ground or drag the stick to move."
 			if hud.touch
-			else "Click the ground to walk or steer with WASD."
+			else _travel_input() + " to move."
 		)
 		help.text = "Field guide" if hud.touch else "Field guide   /"
+
+
+func _travel_input() -> String:
+	if movement_mode == 2:
+		return "Click the ground"
+	return "Click the ground or use " + ("arrow keys" if movement_mode == 1 else "WASD")
 
 
 func _opening(hud, site: Dictionary) -> void:
@@ -387,7 +394,7 @@ func _opening(hud, site: Dictionary) -> void:
 		text.text = (
 			"Tap the ground or use the stick to reach " + destination + "."
 			if hud.touch
-			else "Click the ground or use WASD to reach " + destination + "."
+			else _travel_input() + " to reach " + destination + "."
 		)
 		help.text = "Field guide" if hud.touch else "Field guide   /"
 		return

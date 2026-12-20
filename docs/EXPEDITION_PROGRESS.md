@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Movement help after rebinding
+
+[Q before and after assigning Crescent, updated field guide and touch journal](proofs/expedition-controls-iQFqCSnd/strafe.webp). In Chrome, opening F9 and choosing Action keys showed Strafe left. Saving Q for Crescent changed the field guide to explain right mouse plus A/D. Verified the saved slot in a disposable profile and inspected the portrait journal without keyboard labels. Headless `field_action_keys_test.gd` and `field_journal_test.gd` passed with Godot 4.7.2. Arrow and pointer presets no longer suggest WASD in the first steps.
+
 ## December 19 · Returning to camp for Crownwater
 
 [Desktop](proofs/expedition-return-yfzbmfmD/camp.webp) and [portrait touch](proofs/expedition-return-yfzbmfmD/portrait.webp) in Chrome with an accepted rescue, Hoard of the lost watch pinned and the party at the market. The Rescue tab now keeps Cancel trip separate from Pin quest. Pinning switched guidance to Crownwater. Show on map pointed 28 m east to camp without sending a movement or departure command. Unpin and pin again also worked on desktop. Verified with `godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd"` and `go test ./cmd/mill_preview -run '^TestFrontier(Booking|ResumeWithoutBooking)$' -count=1` from server.

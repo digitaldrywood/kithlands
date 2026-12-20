@@ -8,7 +8,7 @@ const NOTES := [
 		"Travel and speak to a local",
 		(
 			"Click the ground to travel or a person to interact. Press F for the nearest action."
-			+ " Move with WASD. Q/E strafe, Shift walks and Space jumps."
+			+ " {movement} Space jumps."
 		),
 		(
 			"Tap the ground to follow a path. Drag the stick lightly to walk. Tap the nearby"
@@ -135,7 +135,7 @@ const NOTES := [
 			+ " restores the interface. Z changes camera distance."
 		),
 		(
-			"Tap Adventures to switch saves. Choose Settings there to adjust sound,"
+			"Tap Saves or Rest & save to switch adventures. Choose Settings for sound,"
 			+ " display and movement. Hold Zoom and release to hide the interface. Drag to turn, pinch to zoom and tap to return."
 		),
 		(
@@ -155,13 +155,24 @@ static func loot_key(actions: String) -> String:
 
 static func entries(book) -> Array:
 	if book.category == Tab.GUIDE:
-		return notes(book.action_keys)
+		return notes(book.action_keys, book.movement_mode)
 	if book.category == Tab.TRAILS:
 		return book.trails.entries(book.state)
 	return book._journal()
 
 
-static func notes(actions := "") -> Array:
+static func movement_tip(actions: String, mode: int) -> String:
+	if mode == 2:
+		return "Hold both mouse buttons to run."
+	if mode == 1:
+		return "Move with the arrow keys. Hold Shift to walk."
+	var sides := "A/D strafe." if mode == 3 else "A/D turn. Hold the right mouse button to strafe with A/D."
+	if mode == 0 and not actions.contains("Q"):
+		sides = "A/D turn. Q/E strafe."
+	return "W/S move. " + sides + " Hold Shift to walk."
+
+
+static func notes(actions := "", mode := 0) -> Array:
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	var rows := []
 	for topic in NOTES:
@@ -172,7 +183,7 @@ static func notes(actions := "") -> Array:
 				"icon": topic[0],
 				"name": topic[1],
 				"caption": topic[2],
-				"description": topic[4 if touch else 3].replace("{loot}", loot_key(actions)),
+				"description": topic[4 if touch else 3].replace("{loot}", loot_key(actions)).replace("{movement}", movement_tip(actions, mode)),
 				"tip": topic[5]
 			}
 		)

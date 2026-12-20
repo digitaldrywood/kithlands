@@ -43,6 +43,7 @@ var shelf_options: Array[String] = []
 var picker := preload("res://class_picker.gd").new()
 var state: Dictionary = {}
 var action_keys := ""
+var movement_mode := 0
 var notebook := Exchange.new()
 var trails := preload("res://field_waysides.gd").new()
 var site_names: Dictionary = {}
@@ -613,7 +614,7 @@ func _navigation(expanded: bool) -> void:
 			var key := String.chr(MENU_KEYS.find_key(id))
 			if not action_keys.contains(key):
 				tab.tooltip_text = "%s  [%s]" % [PAGES[id], key]
-				if not compact_bag and not expanded:
+				if not compact_bag and not expanded and not DisplayServer.is_touchscreen_available() and not OS.has_feature("mobile"):
 					tab.text = tab.tooltip_text
 			else:
 				tab.tooltip_text = ""
