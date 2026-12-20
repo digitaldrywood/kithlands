@@ -976,6 +976,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 		_choose_loot(hit.pile, event.shift_pressed)
 		return
 	if hit.has("page"):
+		link.talk_to_resident(almanac.sky.place)
 		almanac.open(hit.page)
 		return
 	if hit.has("order"):

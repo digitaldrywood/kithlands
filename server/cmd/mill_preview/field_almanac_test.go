@@ -59,7 +59,7 @@ func TestAlmanacFieldNotes(t *testing.T) {
 			}
 			before := f.Gold
 			f.skyAction(f.almanac.Watches[(h.Watch+1)%4].Name)
-			f.skyAction("observe")
+			f.skyAction("observe:" + id)
 			if f.Gold != before {
 				t.Fatal("observed before watch")
 			}
@@ -68,13 +68,18 @@ func TestAlmanacFieldNotes(t *testing.T) {
 				t.Fatal(v.Sky)
 			}
 			f.Foes[0].Chasing = true
-			f.skyAction("observe")
+			f.skyAction("observe:" + id)
 			if f.Gold != before {
 				t.Fatal("observed during combat")
 			}
 			f.Foes[0].Chasing = false
-			pulse(f, fieldCommand{Action: "sky:observe"})
+			f.skyAction("observe:other")
 			f.skyAction("observe")
+			if f.Gold != before || len(f.Sightings) != 0 {
+				t.Fatal("recorded a stale or unbound sighting")
+			}
+			pulse(f, fieldCommand{Action: "sky:observe:" + id})
+			f.skyAction("observe:" + id)
 			f.skyAction("look:moon")
 			if f.Gold != before+f.almanac.Reward {
 				t.Fatal("field note did not pay exactly once")

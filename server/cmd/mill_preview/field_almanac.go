@@ -32,6 +32,7 @@ type habitat struct {
 	Hint    string   `json:"hint"`
 	Note    string   `json:"note"`
 	Weather []string `json:"weather"`
+	Meeting string   `json:"meeting"`
 	center  point
 }
 type calendar struct {
@@ -78,12 +79,12 @@ func (f *fieldSession) initAlmanac(dir string) error {
 			return fmt.Errorf("invalid watch %d", i)
 		}
 	}
-	centers := map[string]point{"vale": f.place("camp").point, "delta": f.place("sun_camp").point}
+	centers := map[string]fieldSite{"vale": f.place("camp"), "delta": f.place("sun_camp")}
 	for _, d := range f.storyDefs {
-		centers[d.ID] = d.Start.add(point{1, 0})
+		centers[d.ID] = fieldSite{point: d.Start.add(point{1, 0}), Name: "arrival square"}
 	}
 	for _, region := range f.wild.Regions {
-		centers[region.ID] = f.place(region.ID + "_camp").point
+		centers[region.ID] = f.place(region.ID + "_camp")
 	}
 	for id, center := range centers {
 		h := a.Places[id]
@@ -95,7 +96,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 				return fmt.Errorf("unknown weather %q at %s", sky, id)
 			}
 		}
-		h.center = center
+		h.center, h.Meeting = center.point, center.Name
 		a.Places[id] = h
 	}
 	// Stable content travels with the initial world, not every movement frame.
@@ -224,7 +225,7 @@ func (f *fieldSession) skyAction(action string) {
 			return
 		}
 		f.SkyLook = mode
-	case action == "observe":
+	case action == "observe:"+report.Place:
 		if !report.Present || slices.Contains(f.Sightings, report.Place) {
 			return
 		}

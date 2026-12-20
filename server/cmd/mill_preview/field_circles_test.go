@@ -29,6 +29,20 @@ func TestCircleWatches(t *testing.T) {
 				if now.Place != id || !now.Gather || now.Watch != c.Begin {
 					t.Fatalf("missing neighbours %+v", now)
 				}
+				if f.almanac.Places[id].Meeting == "" {
+					t.Fatal("missing return location")
+				}
+				f.path = []point{center.add(point{4, 0})}
+				pulse(f, fieldCommand{TalkPlace: "other"})
+				if len(f.path) == 0 {
+					t.Fatal("stale conversation cancelled the current route")
+				}
+				f.pending = "bench"
+				at := f.anchor()
+				pulse(f, fieldCommand{TalkPlace: id})
+				if len(f.path) != 0 || f.pending != "" || f.anchor() != at {
+					t.Fatal("kept walking through the conversation")
+				}
 				before := f.Gold
 				command("circle:other:1")
 				command(visit + "3")

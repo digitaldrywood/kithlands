@@ -136,12 +136,15 @@ func _neighbors() -> void:
 	var here: bool = sky.get("gather", false) and gathering == sky.place
 	var due: bool = sky.watch == (data.begin if mark == 0 else data.end)
 	var ready: bool = here and due and mark >= 0
-	var when: String = book.watches[int(data.begin if mark == 0 else data.end)].name
+	var watch: Dictionary = book.watches[int(data.begin if mark == 0 else data.end)]
+	var place: Dictionary = book.places[gathering]
+	var meeting := "%s · %s" % [place.name, place.get("meeting", "camp")]
+	var when := "%s (%02d:00)" % [watch.name, watch.hour]
 	record.hide()
 	page.visible = true
 	page.position.y = 380.
 	page.disabled = tokens.size() <= int(tokens.has(sky.place))
-	page.text = "Keepsakes   ›" if gathering == sky.place else "Next story   ›"
+	page.text = "Other stories   ›" if gathering == sky.place else "Next story   ›"
 	choice_b.visible = ready and mark == 0
 	choice_a.visible = ready
 	choice_a.text = data.choices[0].label if mark == 0 else "Receive   +%dg" % book.reward
@@ -151,17 +154,15 @@ func _neighbors() -> void:
 	if mark < 0:
 		note.text = data.choices[-mark - 1].reply
 	elif not here:
-		note.text = (
-			"Visit the camp or arrival square in %s at %s when safe."
-			% [book.places[gathering].name, when]
-		)
+		var promise := "You chose “%s”. " % data.choices[mark - 1].label if mark > 0 else ""
+		note.text = promise + "%s\nMeet at %s when safe." % [meeting, when]
 	elif mark > 0:
 		note.text = (
 			data.choices[mark - 1].reply
 			if due
 			else (
-				"You chose “%s”. Return at %s to hear how it went."
-				% [data.choices[mark - 1].label, when]
+				"You chose “%s”. Return at %s.\n%s"
+				% [data.choices[mark - 1].label, when, meeting]
 			)
 		)
 	else:
@@ -230,7 +231,7 @@ func _light() -> void:
 
 
 func _observe() -> void:
-	ordered.emit("sky:observe")
+	ordered.emit("sky:observe:" + archive)
 
 
 func _next_note() -> void:
@@ -441,7 +442,9 @@ func _draw_page() -> void:
 					break
 			_text(56, 405, a.token + "   ·   " + hint, IVORY, 14)
 		elif not choice_a.visible:
-			_text(24, 405, "You can rest until the next meeting.", MIST)
+			var here: bool = gathering == sky.place and sky.get("gather", false)
+			var hint := "Rest until the next meeting." if here else "Travel to the meeting place."
+			_text(24, 405, hint + "   ·   %dg reward" % book.reward, MIST, 15)
 		return
 	_text(
 		24,

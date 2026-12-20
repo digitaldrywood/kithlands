@@ -6,6 +6,7 @@ import (
 )
 
 type fieldCommand struct {
+	TalkPlace   string      `json:"talk_place,omitempty"`
 	InspectLoot string      `json:"inspect_loot,omitempty"`
 	StopLoot    string      `json:"stop_loot,omitempty"`
 	SurveyRev   int         `json:"survey_rev,omitempty"`

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Returning for a promised keepsake
+
+Clicking a resident cancels a queued walk or pending station visit. In Chrome the hero stopped during an active route, stayed still through the conversation, chose the mail skiff and collected the Letter float at night. Three gold and the completed choice survived a server restart. The [local promise](proofs/expedition-promises-RYGQW8ro/promise.webp) shows the hour, destination and reward. The [other fourteen meeting places](proofs/expedition-promises-RYGQW8ro/away.webp) were inspected using an isolated save with pending choices. TestCircleWatches checks a stale request, an active route, both decisions, saved progress and single payment in every location. TestAlmanacFieldNotes rejects delayed observations from another place. The headless field_loot_order_test.gd checks whether the latest click takes priority.
+
 ## December 20 · Making room at the quay
 
 At Sailcloth Quay the hero could hide Moss, and clicking the visible story label could send the hero walking. [Before and after](proofs/expedition-neighbors-gkmDElpr/quay.webp) shows the pair stepping clear, the label opening A borrowed light and Nix answering mouse and emulated touch input. Both neighbors respond while their shared prompt is visible. [The return visit](proofs/expedition-neighbors-gkmDElpr/return.webp) follows the mail skiff choice at dusk, the nighttime keepsake and the three gold reward. The completed choice and three gold survived a browser server restart with an isolated save. Headless sign and civic checks covered hidden prompts, trading partners and both sides of a crowd across nine ancestries at 30, 60 and 120 Hz. Physical tablet interaction and native motion still need inspection.

@@ -605,6 +605,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if f.helping != "" && (c.Go || c.Target != "" || c.Order != nil) {
 		f.cancelHelp()
 	}
+	if c.TalkPlace != "" && !c.Go && f.direction == (point{}) && f.skyReport().Place == c.TalkPlace {
+		f.path = nil
+		f.pending, f.engaging = "", ""
+	}
 	if c.InspectLoot != "" && !c.Go && f.direction == (point{}) {
 		for _, pile := range f.Drops {
 			if pile.ID == c.InspectLoot && f.inReach(pile.point) {
