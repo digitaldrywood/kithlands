@@ -63,15 +63,20 @@ func follow(point: Vector3) -> void:
 	var floor_space := absf(local.x) < 3.68 + inset and local.z < 3.22 + inset
 	var open := (entry or floor_space) and local.z >= -3.7
 	activity.follow(open)
-	if not open and not inside:
-		return
 	inside = open
-	roof.visible = not inside
 	# Recheck when the camera moves or zooms inside a room. A wall behind
 	# the lens cannot obscure the player, so it stays in the frame.
 	var camera := get_viewport().get_camera_3d()
 	var eye := to_local(camera.global_position) if camera else Vector3.BACK * 8.
+	var through := not inside and camera_in_room(eye, Vector2(4.13, 3.73), roof.visible)
+	roof.visible = not inside and not through
 	for section in walls:
 		var wall_distance := 4.13 if section in ["Left", "Right"] else 3.73
 		var margin := -.24 if not walls[section].visible else 0.
-		walls[section].visible = not inside or eye.dot(CUT[section]) < wall_distance + margin
+		var facing := local if through else eye
+		walls[section].visible = roof.visible or facing.dot(CUT[section]) < wall_distance + margin
+
+
+static func camera_in_room(eye: Vector3, extent: Vector2, closed: bool) -> bool:
+	var pad := .18 if closed else .55
+	return absf(eye.x) < extent.x + pad and absf(eye.z) < extent.y + pad and eye.y < 4.5 + pad

@@ -819,6 +819,26 @@ for (const [hero, skill] of subjects) {
       });
       await page.waitForTimeout(450);
       await shot("orbit");
+      const pinch = async (type, radius) => {
+        await touch.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: radius
+            ? [
+                { x: 620 - radius, y: 346, id: 0 },
+                { x: 620 + radius, y: 346, id: 1 },
+              ]
+            : [],
+        });
+        await page.waitForTimeout(60);
+      };
+      for (const wide of [true, false]) {
+        await pinch("touchStart", wide ? 180 : 60);
+        for (let i = 1; i <= 8; i++)
+          await pinch("touchMove", wide ? 180 - i * 15 : 60 + i * 15);
+        await pinch("touchEnd", 0);
+        await page.waitForTimeout(700);
+        await shot(wide ? "pinch-wide" : "pinch-close");
+      }
       const [u, v] = await position();
       assert.deepEqual(moves, []);
       assert(Math.max(...headings) - Math.min(...headings) < 0.01);

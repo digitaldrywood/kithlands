@@ -130,6 +130,18 @@ func _run() -> void:
 		_check(nursery.get_shader_parameter("deposits") == expected, id + " nursery weather")
 		for house in [region._hall, region._workshop, region._heritage]:
 			var roof: MeshInstance3D = house._roof if house == region._heritage else house.roof
+			var walls: Dictionary = house._walls if house == region._heritage else house.walls
+			var normals: Dictionary = house.CUT
+			for side in normals:
+				var player: Vector3 = house.to_global(normals[side] * 10.)
+				camera.global_position = house.to_global(Vector3.UP * 2.)
+				house.follow(player)
+				_check(not house.inside and not roof.visible, id + " camera entered " + side)
+				for other in walls:
+					_check(walls[other].visible == (other != side), id + " cutaway " + side)
+				camera.global_position = house.to_global(Vector3.UP * 9.)
+				house.follow(player)
+				_check(roof.visible and walls[side].visible, id + " did not restore " + side)
 			_check(roof.material_override.has_meta("exterior"), id + " missing roof exposure")
 			_check(
 				roof.material_override.get_shader_parameter("deposits") == expected,

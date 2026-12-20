@@ -136,7 +136,6 @@ func follow(point: Vector3) -> void:
 		(absf(p.x) < 5.3 + pad and absf(p.z) < 4.35 + pad)
 		or (absf(p.x) < 1.62 + pad and p.z > 4 and p.z < 6.8 + pad)
 	)
-	_roof.visible = not inside
 	_hint.visible = inside and not _combat and not _hint.text.is_empty()
 	if inside:
 		var size := get_viewport().get_visible_rect().size
@@ -151,9 +150,14 @@ func follow(point: Vector3) -> void:
 		)
 	var camera := get_viewport().get_camera_3d()
 	var eye := to_local(camera.global_position) if camera else Vector3.BACK * 8.
+	var through := not inside and preload("res://council_house.gd").camera_in_room(
+		eye, Vector2(5.37, 4.37), _roof.visible
+	)
+	_roof.visible = not inside and not through
+	var facing := p if through else eye
 	for section in _walls:
 		var limit := 5.37 if section in ["West", "East"] else 4.37
-		_walls[section].visible = not inside or eye.dot(CUT[section]) < limit
+		_walls[section].visible = _roof.visible or facing.dot(CUT[section]) < limit
 
 
 func _process(dt: float) -> void:

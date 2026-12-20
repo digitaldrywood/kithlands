@@ -56,6 +56,9 @@ var view_button := MOUSE_BUTTON_NONE
 var _touch_drag := false
 var view_start := Vector2.ZERO
 var orbit_finger := -1
+var _view_points := {}
+var _pinch_span := 0.
+var _pinch_lens := 1.
 var running_with_mouse := false
 var auto_run := false
 var looking := false
@@ -505,6 +508,8 @@ func _field_open() -> bool:
 
 
 func _end_look() -> void:
+	_view_points.clear()
+	_pinch_span = 0.
 	orbit_finger = -1
 	view_button = MOUSE_BUTTON_NONE
 	_touch_drag = false
@@ -546,7 +551,35 @@ func _drag_threshold_squared() -> float:
 	return 144. if hud.touch else 36.
 
 
+func _view_span() -> float:
+	var points := _view_points.values()
+	return points[0].distance_to(points[1])
+
+
 func _input(event: InputEvent) -> void:
+	if _pinch_span > 0.:
+		if not _field_open():
+			_end_look()
+			return
+		if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventScreenDrag and _view_points.has(event.index):
+			_view_points[event.index] = event.position
+			if _view_points.size() == 2:
+				lens = clampf(_pinch_lens * _pinch_span / maxf(1., _view_span()), .315, 1.38)
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventScreenTouch and not event.pressed and _view_points.has(event.index):
+			_view_points.erase(event.index)
+			if _view_points.is_empty():
+				_end_look()
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventScreenDrag and _view_points.has(event.index):
+		_view_points[event.index] = event.position
+	if event is InputEventScreenTouch and not event.pressed:
+		_view_points.erase(event.index)
 	if event is InputEventMouseMotion:
 		_mouse_inside = true
 	if view_button == MOUSE_BUTTON_NONE and orbit_finger < 0:
@@ -624,6 +657,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				orbit_finger = event.index
 				view_start = event.position
 				get_viewport().set_input_as_handled()
+			return
+		if event is InputEventScreenTouch and event.pressed and orbit_finger < 0:
+			if _pinch_span == 0. and (view_button == MOUSE_BUTTON_NONE or _touch_drag):
+				_view_points[event.index] = event.position
+				if _view_points.size() == 2:
+					_pinch_span = maxf(1., _view_span())
+					_pinch_lens = lens
+					view_button = MOUSE_BUTTON_NONE
+					looking = false
+					get_viewport().set_input_as_handled()
 			return
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
 			if event.pressed and view_button == MOUSE_BUTTON_NONE:

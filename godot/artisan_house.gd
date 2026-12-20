@@ -101,7 +101,7 @@ func open_shop(
 
 func follow(point: Vector3) -> void:
 	super.follow(point)
-	awning.visible = not inside
+	awning.visible = roof.visible if roof else not inside
 	if inside:
 		var t := Time.get_ticks_msec() * .001
 		flame.light_energy = 4.1 + .23 * sin(t * 6.8) + .13 * cos(t * 10.1)

@@ -10,6 +10,8 @@ After choosing a council pledge, open **Done → Recent rewards** to check the g
 
 ## Checking movement
 
+On a touchscreen, spread two fingers over the world to zoom in and pinch them together to zoom out. Use the same gesture on the hero preview to inspect armor. In the field, keep one thumb on the movement stick and drag with your other hand to look around while moving.
+
 Drag with the left mouse button for a side view. Hold Shift and W to walk, release Shift to run, then use S to back up. Watch the leading hip and opposite shoulder move forward together. Space jumps while moving.
 
 ## Reading armor upgrades

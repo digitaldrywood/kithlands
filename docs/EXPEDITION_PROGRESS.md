@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Zooming through a doorway
+
+[The old and new view from the workshop](proofs/expedition-sight-rx6k4doV/wall.webp) show Alden through the door and then across the open courtyard. Only the camera is inside, so the hero stays outdoors. [Rook zooming out and back](proofs/expedition-sight-rx6k4doV/rook.webp) keeps his facing and position. Headless Chrome on 22000 checked both heroes with the analog route, including the stick and second finger, a stationary orbit, two pinches and auto-run release. Headless Godot checked the mounted travel camera and the four walls and roofs on all 27 interiors.
+
 ## December 19 · Pinch to inspect armor
 
 [Alden at three points in the gesture](proofs/expedition-pinch-bTTrAQfK/inspection.webp) stays at the same angle as the player spreads two fingers to see the mail and pinches back to the full outfit. Drag with one finger to turn. Headless Godot checked release, focus loss and rotation after a pinch. Headless Chrome used touch emulation at 840 × 1020, then selected Silver wings, created Alden at level one and reloaded the save. Physical tablet review remains open.

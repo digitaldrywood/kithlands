@@ -239,3 +239,24 @@ func _touch_view(game) -> void:
 	game._input(second)
 	_check(game.hud.finger == 0 and game.orbit_finger == -1, "Camera release took the stick")
 	game.hud._release_stick()
+	var first := InputEventScreenTouch.new()
+	first.pressed = true
+	first.position = Vector2(410, 360)
+	press.pressed = true
+	press.position = first.position
+	game.lens = 1.
+	game._unhandled_input(press)
+	game._unhandled_input(first)
+	second.pressed = true
+	game._unhandled_input(second)
+	swipe.position = Vector2(610, 360)
+	game._input(swipe)
+	_check(is_equal_approx(game.lens, .5), "Pinch did not zoom")
+	_check(is_zero_approx(game.orbit) and not game.looking, "Pinch turned the camera")
+	press.pressed = false
+	game._input(press)
+	first.pressed = false
+	game._input(first)
+	second.pressed = false
+	game._input(second)
+	_check(game._view_points.is_empty() and not game.link.intent.has("go"), "Pinch moved the party")
