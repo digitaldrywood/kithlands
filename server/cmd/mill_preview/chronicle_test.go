@@ -753,7 +753,7 @@ func TestOriginRewardPreviewRecruit(t *testing.T) {
 	f.storyAction("story:" + d.ID)
 	preview := f.currentStoryCard().CompletionReward
 	offer := f.originDetails(d, "offer")
-	if !strings.Contains(preview, "reserve") || offer.Training == "" || !strings.Contains(preview, offer.Training) || !strings.Contains(preview, strconv.Itoa(offer.XP)+" XP · 10 gold") {
+	if !strings.Contains(preview, "reserve") || offer.XP != 2 || offer.Training != "Brin 12 XP" || !strings.Contains(preview, "2 company XP · 10 gold\nTraining · Brin 12 XP") {
 		t.Fatal("reserve and training", preview)
 	}
 	run := &fellowshipRun{Guide: d.Fellow.home}
