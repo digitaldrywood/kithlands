@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Approaching a quest giver
+
+[Touch](proofs/expedition-approach-7ko21Utw/392.webp) and [mouse](proofs/expedition-approach-7ko21Utw/393.webp) in Chrome at 1280 × 800 both showed “Move closer to talk to Warden Elin” at 5 m. No movement or dialogue request went to the server until the player chose a spot to walk to and tapped again. The prompt cleared in range. The earlier reward card appeared briefly in the browser and obscured the quest marker. Range warnings and site hints now leave the loot receipt alone. The headless field_finds_test.gd checks that a live receipt survives an approach and that arriving cannot clear a newer message.
+
 ## December 19 · Back on Android
 
 The old debug APK exited to Android Home from Compare. With automatic quit disabled, the emulator also delivered more than one request in a single frame. Kithlands now sends one cancellation through the active controls per frame. A clean API 36 ARM64 emulator at 1280 × 800 returned from Compare and Explore Homeland to the same Pine Hunter. [Two Back presses](proofs/expedition-tablet-ZTUxHvb8/menus.webp) went from Settings to saved adventures and then to creation. After starting The First Watch, Back closed [Bags](proofs/expedition-tablet-ZTUxHvb8/bags.webp) and left [Elin’s offer](proofs/expedition-tablet-ZTUxHvb8/offer.webp) unaccepted. The first region took over a minute to appear with Guest ANGLE under concurrent host load. Taps on Elin at 5 m did not elicit a visible reaction. After walking closer, tapping her opened the offer. See the [debug package and paired host](EXPEDITION_ANDROID.md#install-the-december-19-build-over-usb). Physical hardware remains unverified.

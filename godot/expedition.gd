@@ -351,7 +351,7 @@ func _choose_loot(id := "", quick := false) -> void:
 		if chosen.near:
 			order("loot:" + str(chosen.id) + ":all")
 		else:
-			hud._notice(hud.ART.coffer, "Move closer to loot", chosen.name)
+			hud.notify("Move closer to loot " + str(chosen.name))
 		return
 	if chosen.near:
 		approaching = ""
@@ -471,12 +471,10 @@ func order(id: String) -> void:
 		var site: Dictionary = sites[id.substr(4)]
 		if state.get("party") and not shelf.drill:
 			if state.get("site_hints", {}).has(site.id):
-				hud._notice(hud.SCROLL, site.name, state.site_hints[site.id])
+				hud.notify("%s  ·  %s" % [site.name, state.site_hints[site.id]])
 				return
 			if _quest_site(id, site) and not state.nearby.any(func(option): return option.id == site.id):
-				var leader: Dictionary = state.party[int(state.leader)]
-				var meters := Vector2(leader.x, leader.z).distance_to(Vector2(site.x, site.z))
-				hud._notice(hud.SCROLL, "Move closer  ·  %d m" % ceili(meters), site.name)
+				hud.approach_site(site)
 				return
 		if site.kind != "ferry":
 			atlas.waypoint = Vector2(site.x, site.z)

@@ -194,6 +194,17 @@ func _run() -> void:
 	hud.reward_left = 0.
 	coins.loot_receipt = ["+18 gold", "Sword", "Trout", "Sage", "Pattern", "Lesson"]
 	hud._gain(coins)
+	var speaker := {"id": "speaker", "kind": "story", "prop": "npc", "name": "Elin"}
+	var receipt = hud.receipt_lines.duplicate()
+	hud.approach_site(speaker)
+	hud._check_approach({"nearby": []})
+	check(hud.toast.contains("talk to Elin") and hud.receipt_lines == receipt, "speaker replaced loot")
+	hud._check_approach({"nearby": [speaker]})
+	check(hud.toast.is_empty() and hud.receipt_lines == receipt, "prompt stayed after arrival")
+	hud.approach_site(speaker)
+	hud.notify("New message")
+	hud._check_approach({"nearby": [speaker]})
+	check(hud.toast == "New message", "arrival hid another message")
 	hud._notice(null, "Another notice", "")
 	bag.review_loot.connect(hud.review_loot)
 	bag.show_page("bag")

@@ -207,6 +207,7 @@ var inspection_left := 0.
 var overlay_areas: Array[Rect2] = []
 var skill_obstacles: Array[Rect2] = []
 var toast := ""
+var approach_id := ""
 var objective_pointer := Rect2()
 var toast_left := 0.0
 var bag_open := false
@@ -517,7 +518,26 @@ func _requirement(s: Dictionary) -> String:
 	return "Ready"
 
 
+func approach_site(site: Dictionary) -> void:
+	var talk: bool = site.kind == "npc" or site.get("prop") == "npc"
+	notify(("Move closer to talk to " if talk else "Move closer to ") + str(site.name))
+	approach_id = site.id
+	toast_left = 6.
+
+
+func _check_approach(data: Dictionary) -> void:
+	if not approach_id:
+		return
+	if toast_left <= 0. or data.get("combat") or data.get("world") or data.get("council") or (
+		data.nearby and data.nearby.any(func(option): return option.id == approach_id)
+	):
+		approach_id = ""
+		toast_left = 0.
+		toast = ""
+
+
 func notify(message: String) -> void:
+	approach_id = ""
 	toast = message
 	toast_left = clampf(message.length() * .055, 3.4, 9.)
 	_redraw()
@@ -709,6 +729,7 @@ func refresh(data: Dictionary) -> void:
 	if data.get("world") and data.world.get("sites"):
 		for site in data.world.sites:
 			sites[site.id] = site
+	_check_approach(data)
 	FOCUS.refresh_notice(self, data, pickup)
 	if inspected_slot >= 0:
 		var i := inspected_slot
