@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Both endings at every council
+
+[Thirty-six journeys](proofs/expedition-journeys-qZYIkO8X/rewards.csv) exercised all nine default founders, both pledges and both hearing outcomes from fresh saves with guided command simulation. TestFounderCouncilJourney reloaded after decisions and evidence visits, checked the repair task after a wrong answer and retried the final claim after another reload. Each founder reached level 2 with 46–62 XP and 10 gold. The receipt matched the promised heirloom. TestFounderFirstReload and go vet ./cmd/mill_preview passed too. These runs do not cover older saves or manual input.
+
 ## December 19 · Zooming through a doorway
 
 [The old and new view from the workshop](proofs/expedition-sight-rx6k4doV/wall.webp) show Alden through the door and then across the open courtyard. Only the camera is inside, so the hero stays outdoors. [Rook zooming out and back](proofs/expedition-sight-rx6k4doV/rook.webp) keeps his facing and position. Headless Chrome on 22000 checked both heroes with the analog route, including the stick and second finger, a stationary orbit, two pinches and auto-run release. Headless Godot checked the mounted travel camera and the four walls and roofs on all 27 interiors.
