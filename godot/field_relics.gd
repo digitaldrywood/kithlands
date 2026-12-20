@@ -106,7 +106,16 @@ func fit(equipped: Dictionary, role: String) -> void:
 		)
 	_prop = prop
 	volley.fit(hand, charm.get_parent(), prop == "Longbow")
-	hand.mesh = library.get(prop)
+	var model := prop
+	if not equipped.has("main_hand"):
+		match equipped.get("career", ""):
+			"Skald":
+				if prop == "Longbow":
+					model = "Songbow"
+			"Ironbound":
+				if prop == "Craghammer":
+					model = "Wardpick"
+	hand.mesh = library.get(model)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
 	hand.visible = hand.mesh != null
 	var token: String = equipped.get("details", {}).get("charm", {}).get("icon", "")

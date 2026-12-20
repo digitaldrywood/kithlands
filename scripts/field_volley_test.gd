@@ -115,6 +115,15 @@ func _swing(id: String, card: Dictionary) -> void:
 	var slip := 0.
 	var label: String = id + " " + card.title
 	var hunter: bool = card.starter_prop == "Longbow"
+	var model: String = {"Skald": "Songbow", "Ironbound": "Wardpick"}.get(card.title, card.starter_prop)
+	_check(hand.mesh != null and hand.mesh == relics.library.get(model), label + " starter model")
+	if model != card.starter_prop:
+		var kit := {"prop": card.starter_prop, "career": card.title, "main_hand": "rare"}
+		relics.fit(kit, card.role)
+		_check(hand.mesh == relics.library[card.starter_prop], label + " weapon replacement")
+		kit.erase("main_hand")
+		relics.fit(kit, card.role)
+		_check(hand.mesh == relics.library[model], label + " starter restored")
 	_check(volley.active == hunter, label + " equipped arc")
 	_check(is_instance_valid(volley.quiver) == hunter, label + " bow equipment")
 	if hunter:

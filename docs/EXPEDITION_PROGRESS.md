@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Harp strings and a hooked maul
+
+[Compare Stonebreaker, Ironbound, Pine Hunter and Skald](proofs/expedition-harp-arTB2EBe/compare.webp). The Ironbound maul has a steel beak, brass collar and a capped striking face. The Harpstring longbow has two pierced limbs with five strings each, separate from the working bowstring. [Preview attacks and the remaining fittings](proofs/expedition-harp-arTB2EBe/fittings.webp) cover both Ironbound and all four Skald options in the browser. Real main-hand items still replace these starting props. Blender added 250,436 bytes to the shared source library. Three old vertex color buffers changed on export and were retained from the prior library. The headless field_volley_test.gd checked model selection across 38 builds, gear overrides and the seven archers’ draw and release.
+
 ## December 19 · Keeping browser shortcuts out of combat
 
 A disposable browser run on build 21955 sent both `retreat` and `potion` when pressing Control with 8 and 7. In `node client/e2e/expedition-turn.mjs 21957 --hero=alden --panel-keys`, Control, Meta and Alt with 8, 7 or F sent no actions and holding each with S left Alden still. Map, journal, bags and crafting opened normally. Plain 8 sent a single Recall after the panels closed. Shift combinations retain their existing behavior.
