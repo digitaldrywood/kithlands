@@ -610,7 +610,7 @@ func _roof_study(place: String, landmark: Vector3) -> void:
 			camera.position = building * (target + view)
 			camera.look_at(building * target)
 			await get_tree().create_timer(.35).timeout
-			await _window(place + "-" + kind.to_lower() + "-" + angle, 900)
+			await _window(place + "-" + kind.to_lower() + "-" + angle, 900, _benchmark_camera())
 	camera.transform = original
 
 

@@ -15,6 +15,33 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _check_footing(mesh: Mesh, kind: String) -> void:
+	var data := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var clinic := kind == "Dispensary"
+	var radius := 2.328 if clinic else 2.55
+	var top := 2.34 if clinic else .67
+	var sides := 16 if clinic else 14
+	var pigment := Vector3(38, 86, 108) if clinic else Vector3(52, 60, 77)
+	for channel in 3:
+		pigment[channel] = pow(pigment[channel] / 255., 2.2)
+	var edges := {}
+	for i in vertices.size():
+		var v := vertices[i]
+		if absf(normals[i].y) > .05 or absf(Vector2(v.x, v.z).length() - radius) > .004:
+			continue
+		if v.y > top + .004:
+			continue
+		var tint := Vector3(colors[i].r, colors[i].g, colors[i].b)
+		var error := (tint - pigment).abs()
+		if error[error.max_axis_index()] >= .006:
+			continue
+		edges[Vector3i(roundi(v.x * 100.), int(v.y > 0.), roundi(v.z * 100.))] = true
+	_check(edges.size() == sides * 2, kind + " footing pigments or geometry changed")
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -103,6 +130,8 @@ func _run() -> void:
 					_check(model.get_surface_count() == 1, "Split glass batch")
 					for kind in ["Glasshouse", "Dispensary"]:
 						if model == region.library.get(kind):
+							if not glazed.has(kind):
+								_check_footing(model, kind)
 							glazed[kind] = true
 					_check(model in [region.library.get("Glasshouse"), region.library.get("Dispensary")], "Unexpected glazed mesh")
 				if mesh.material_override == materials.LitSpan:

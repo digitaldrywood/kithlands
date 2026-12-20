@@ -138,7 +138,11 @@ void vertex(){
 			cutting.z=mix(span.y+.1,.22,cut);
 		}
 	}
-	if(conservatory) finish=conservatory_finish(COLOR.rgb);
+	if(conservatory){
+		finish=conservatory_finish(COLOR.rgb,VERTEX);
+		cutting.xy=VERTEX.xz;
+		cutting.z=length(VERTEX.xz)>2.51 ? 28. : 32.;
+	}
 	if(kelp){
 		// A shared wave moves through each bed, with the tips lagging
 		// the anchored bases. Displace in world space across rotated tufts.
@@ -178,7 +182,8 @@ vec2 lava_flow(vec2 at, float clock){
 void fragment(){
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((foliage || thicket || spring) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
-	vec2 clearance=nursery ? vec2(.64,1.96) : vec2(1.44,6.25);
+	vec2 clearance=vec2(1.44,6.25);
+	if(nursery) clearance=COLOR.r>.79 ? vec2(6.25,10.24) : vec2(.64,1.96);
 	if(framed && cutting.z>0. && cutting.w>cutting.z) discard;
 	if(!framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
@@ -585,6 +590,18 @@ void fragment(){
 		AO=relief.b;
 		ALBEDO*=(.61+.79*relief.a)*relief.b;
 		ROUGHNESS=clamp(ROUGHNESS+.28*(.52-relief.a)-.08*cover,.21,.97);
+	} else if(conservatory && finish==OAK){
+		vec2 panel=vec2(cutting.x,cutting.w);
+		float id=floor(panel.x*5.538+.5);
+		vec4 wood=texture(oak,panel.yx*vec2(.47,1.68)+id*vec2(.18,.37));
+		float edge=abs(panel.x*5.538-id);
+		float bevel=smoothstep(.39,.48,edge);
+		float tide=smoothstep(.09,.64,panel.y+.2*(detail-.5));
+		ALBEDO*=wood.b*(.88+1.24*wood.a+.28*bevel)*mix(vec3(.36,.63,.62),vec3(1.),tide);
+		EMISSION=ALBEDO*(OUTPUT_IS_SRGB ? .48 : .068);
+		ROUGHNESS=.84-.39*wood.a;
+		SPECULAR=.32;
+		NORMAL=projected_bump(n,(wood.gr-.5)*.72,VIEW_MATRIX,NORMAL);
 	} else if(conservatory && (finish==GLASS_PANE || finish==SKYLIGHT)){
 		float grazing=1.-clamp(dot(NORMAL,VIEW),0.,1.);
 		float fresnel=.045+.955*pow(grazing,4.);
@@ -662,6 +679,26 @@ void fragment(){
 			float crust=smoothstep(.28,.82,.58*surface.x+.42*detail);
 			vec3 core=mix(vec3(.29,.025,.004),vec3(1.28,.53,.073),heat);
 			EMISSION=core*mix(.21,1.,crust);
+		}
+		if(conservatory && finish==REEF_FOOTING && weights.y<.5){
+			float courses=cutting.z;
+			float height=cutting.w+.022*(detail-.5);
+			float row=height/.218;
+			float around=atan(cutting.y,cutting.x)*courses/TAU+.5*mod(floor(row),2.);
+			vec2 joint=fract(vec2(around+.032*(stain-.5),row))-.5;
+			vec2 edge=(.5-abs(joint))*vec2(15.4/courses,.218);
+			float span=max(.002,.43*length(fwidth(cutting.xyw)));
+			float seam=min(edge.x,edge.y);
+			float bed=smoothstep(.003-span,.021+span,seam);
+			float lip=bed*(1.-smoothstep(.02,.049+span,seam));
+			float wear=smoothstep(.04,.41,height+.16*(detail-.5));
+			float block=fract(52.982*fract(dot(vec2(mod(floor(around),courses),floor(row)),vec2(.06711,.00583))));
+			vec3 stone=mix(vec3(.091,.17,.19),vec3(.27,.32,.286),.66*block+.34*stain);
+			stone*=mix(vec3(.39,.68,.63),vec3(1.),wear)*(.41+.59*bed+.31*lip);
+			float fit=1.-smoothstep(.648,.704,height);
+			ALBEDO=mix(ALBEDO,stone,fit);
+			vec3 wash=OUTPUT_IS_SRGB ? vec3(.037,.089,.098) : vec3(.003,.009,.011);
+			EMISSION+=wash*surface.x*fit*(.39+.76*bed+.28*lip)*(.51+.49*wear);
 		}
 		if(orchard_ash && COLOR.r<.79 && weights.y<.98){
 			vec3 facet=mat3(INV_VIEW_MATRIX)*NORMAL;

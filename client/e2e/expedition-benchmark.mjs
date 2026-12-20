@@ -30,6 +30,13 @@ const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const garden = process.env.FIELD_GARDEN === "1";
 const arrivals = ["fenn", "fenn-clean", "rook", "rook-clean"];
 const geologyViews = ["fenn-atoll", "rook-basalt", "rook-caldera"];
+const buildingViews = [
+  "fenn-glasshouse",
+  "fenn-dispensary",
+  "rook-kiln",
+].flatMap((prefix) =>
+  ["entry", "roof", "threshold"].map((key) => prefix + "-" + key),
+);
 const arcViews = ["fenn-coast", "rook-coast", "rook-vent"].flatMap((prefix) =>
   Array.from({ length: 9 }, (_, i) => prefix + "0" + i),
 );
@@ -51,18 +58,17 @@ function checkView(key, sample) {
   return camera;
 }
 
-async function readGeology(path) {
+async function readViews(path, expected) {
   const text = await readFile(path, "utf8");
   const report = text.trimStart().startsWith("{") ? JSON.parse(text) : null;
   const lines = report ? report.evidence : text.split(/\r?\n/);
   const views = new Map();
-  const expected = [...arrivals, ...geologyViews, ...arcViews];
   if (
     report?.errors.length ||
     !lines.some((line) => line.includes("PROFILE finished")) ||
     lines.some((line) => line.includes("PROFILE incomplete"))
   )
-    throw Error("Incomplete geology run in " + path);
+    throw Error("Incomplete benchmark run in " + path);
   if (
     !report &&
     !lines.some((line) => line.includes("PROFILE renderer metal forward_plus"))
@@ -82,9 +88,14 @@ async function readGeology(path) {
   return views;
 }
 
-if (process.argv[2] === "--compare-geology") {
-  const first = await readGeology(process.argv[3]);
-  const second = await readGeology(process.argv[4]);
+if (["--compare-geology", "--compare-buildings"].includes(process.argv[2])) {
+  const survey = process.argv[2].slice("--compare-".length);
+  const expected =
+    survey === "buildings"
+      ? [...arrivals, ...buildingViews]
+      : [...arrivals, ...geologyViews, ...arcViews];
+  const first = await readViews(process.argv[3], expected);
+  const second = await readViews(process.argv[4], expected);
   for (const [key, camera] of first) {
     const other = second.get(key);
     if (
@@ -95,7 +106,7 @@ if (process.argv[2] === "--compare-geology") {
     )
       throw Error("Mismatched camera for " + key);
   }
-  console.log("Matched", first.size, "geology camera poses");
+  console.log("Matched", first.size, survey, "camera poses");
   process.exit(0);
 }
 
@@ -344,6 +355,7 @@ async function capture(dir) {
         paired &&
         (arrivals.includes(key) ||
           geologyViews.includes(key) ||
+          buildingViews.includes(key) ||
           arcViews.includes(key));
       if (tracked) views.set(key, JSON.parse(match[3]));
       if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
@@ -406,6 +418,7 @@ async function capture(dir) {
       for (const key of [
         ...arrivals,
         ...(geology ? geologyViews : []),
+        ...(glass ? buildingViews : []),
         ...(coast ? arcViews : []),
       ])
         checkView(key, views.get(key));

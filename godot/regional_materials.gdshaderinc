@@ -19,7 +19,18 @@ const int GLASS_PANE=6;
 const int LINEN=7;
 const int SKYLIGHT=8;
 
-int conservatory_finish(vec3 c){
+const int REEF_FOOTING=9;
+
+int conservatory_finish(vec3 c,vec3 point){
+	if(dyed(c,vec3(52.,60.,77.))){
+		if(point.y<.68 && abs(length(point.xz)-2.55)<.012) return REEF_FOOTING;
+		if(point.z>2.62) return ALLOY;
+	}
+	if(dyed(c,vec3(38.,86.,108.))) return REEF_FOOTING;
+	if(point.z>2.59 && abs(point.x)<.65 && point.y<1.55){
+		if(dyed(c,vec3(219.,163.,85.))) return ALLOY;
+		if(c.r>.08 && c.r<.23 && c.g<c.r*.52 && c.b<c.g) return OAK;
+	}
 	if(dyed(c,vec3(128.,242.,237.)) || dyed(c,vec3(84.,174.,185.)) ||
 			dyed(c,vec3(82.,140.,155.))) return GLASS_PANE;
 	if(dyed(c,vec3(54.,99.,133.)) || dyed(c,vec3(69.,127.,145.)) ||

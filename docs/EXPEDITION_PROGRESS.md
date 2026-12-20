@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Glasshouse doors and foundations
+
+The [Glasshouse entrance](proofs/expedition-conservatory-oTq9T1Zb/entry.webp) was blocked by three whale ribs. Nearby bone now clears the camera while [pearls remain visible](proofs/expedition-conservatory-oTq9T1Zb/pearl.webp). The [clinic door](proofs/expedition-conservatory-oTq9T1Zb/sill.webp) and its neighbor use the existing oak texture along each of the seven boards, with metal straps and rings. [Masonry under the windows](proofs/expedition-conservatory-oTq9T1Zb/atoll.webp) follows the fourteen and sixteen sides of the foundations. The same steel pigment appears in roof rings, so the finish checks the mesh radius and height. Headless field_exterior_test.gd now checks both edges of each foundation against the imported geometry and pigment. It and field_botany_test.gd passed.
+
+The left column uses the shaders at 94cc2213. The right column uses the revision. Inspected both 1280 × 720 arrivals with and without the HUD in [Glasshouse Hollow](proofs/expedition-conservatory-oTq9T1Zb/fenn.webp) and [Ashfall Orchard](proofs/expedition-conservatory-oTq9T1Zb/rook.webp). Fish and particle animation continue between shots. The revised build measured 59.9–60.1 FPS across 16 fixed Chrome views on this Mac. Its compressed profile pack grew by 1,205 bytes. These measurements exclude loading and camera travel.
+
+Run the isolated FIELD_PROFILE tour with FIELD_GLASS=1 and FIELD_COAST_MOTION=1. Compare the [original report](proofs/expedition-conservatory-oTq9T1Zb/before.json) and [revision](proofs/expedition-conservatory-oTq9T1Zb/after.json) with node client/e2e/expedition-benchmark.mjs --compare-buildings, then --compare-geology, passing the two report paths after each flag. The checks matched the four arrivals, nine building views, three rock studies and 27 moving views. Negative tests caught a 5 cm camera shift, the wrong HUD state, a missing shot, a duplicate pose and old reports without building camera matrices. Native Metal comparisons remain open.
+
 ## December 20 · Changing targets during pickup
 
 Build 67041d91 is available on port 19728 and in the [Mac app](../client/tmp/expedition-22064/Kithlands.app). Verified the served pack, unchanged development save, local signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
