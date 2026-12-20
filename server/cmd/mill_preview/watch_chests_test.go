@@ -7,6 +7,55 @@ import (
 	"testing"
 )
 
+func TestWatchChestRoutes(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("hermit").point)
+	const track = "chest:track:crown"
+	f.journalAction(track)
+	if f.Marks["chest-route:crown"] != 0 || !f.questAction("quest:accept:cache") {
+		t.Fatal("invalid offer tracking")
+	}
+	check := func(action string, count int) []fieldOption {
+		t.Helper()
+		for _, row := range f.frame(false).Quests {
+			if row.ID == "cache" {
+				if row.Action != "use:"+action || len(row.RouteChoices) != count || count > 0 && !strings.HasPrefix(row.Objective, "Check "+f.place(action).Name) {
+					t.Fatal(row.Action, row.RouteChoices)
+				}
+				return row.RouteChoices
+			}
+		}
+		t.Fatal("missing watch quest")
+		return nil
+	}
+	choices := check("abbey", 4)
+	if choices[0].ID != "" || !strings.Contains(choices[0].Label, "Lv 3 Moss Jelly") || choices[2].ID != track || !strings.Contains(choices[2].Label, "Lv 5 Copper Thief") || !strings.Contains(choices[3].Label, "Lv 6") {
+		t.Fatal(choices)
+	}
+	at := f.anchor()
+	v := pulse(f, fieldCommand{Action: track})
+	if f.anchor() != at || len(v.Path) != 0 || f.pending != "" || f.Pinned != "cache" || f.Refill["crown"] != 0 {
+		t.Fatal("tracking moved the party or opened the chest", v.Message)
+	}
+	f = reloadOrders(t, f)
+	f.journalAction("chest:track:strongbox")
+	if check("crown", 4)[2].ID != "" {
+		t.Fatal("wrong route after reload")
+	}
+	for i, id := range []string{"crown", "abbey", "cache"} {
+		site := f.place(id)
+		f.warp(site.point)
+		if !f.useFacility(site, "") {
+			t.Fatal(id)
+		}
+		f.journalAction(track)
+		check([]string{"abbey", "cache", "hermit"}[i], []int{3, 2, 0}[i])
+	}
+	if f.Marks["chest-route:crown"] != 0 {
+		t.Fatal("stale tracking after finding all three seals")
+	}
+}
+
 func TestWatchChestOfferMigration(t *testing.T) {
 	for _, tc := range []struct {
 		name         string

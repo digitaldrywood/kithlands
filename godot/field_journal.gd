@@ -591,7 +591,7 @@ static func direct_crew(meta: Variant, book) -> void:
 				book.ordered.emit(str(meta))
 				return
 		return
-	if book.page == "quests" and (str(meta).begins_with("patrol:track:") or str(meta).begins_with("bell:track:")):
+	if book.page == "quests" and (str(meta).begins_with("patrol:track:") or str(meta).begins_with("bell:track:") or str(meta).begins_with("chest:track:")):
 		var quest: Dictionary = book.items.get(book.selection, {})
 		for route in quest.get("route_choices", []):
 			if meta == route.id:

@@ -330,6 +330,10 @@ func (f *fieldSession) journalAction(action string) bool {
 		f.chooseCarving(action)
 		return true
 	}
+	if strings.HasPrefix(action, "chest:track:") {
+		f.trackChest(action)
+		return true
+	}
 	if strings.HasPrefix(action, "bell:track:") {
 		f.trackBell(action)
 		return true

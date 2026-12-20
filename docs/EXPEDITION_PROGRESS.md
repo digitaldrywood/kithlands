@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Choosing the next watch seal
+
+On seed 2048, three solo founders took the Reliquary, Smuggler’s silver and Silver Reed route from level 2. Alden, Rook and Mira wiped 1, 5 and 1 times and finished at levels 5, 4 and 4. The journal now [shows four Vale routes](proofs/expedition-seals-QGQgj7Vh/choices.webp), orders the level 5 hoard ahead of the level 6 offering and distinguishes old seals from fresh loot. Chrome at 1087 × 843 sent only chest:track:crown and [kept unexplored land hidden](proofs/expedition-seals-QGQgj7Vh/map.webp). TestWatchChestRoutes covered invalid tracking, no travel, save and reload, clearing spent routes and returning to Tor. Watch, Vale, quest, approach and memory tests passed along with vet, validate-data and balance-sim. No minimum level was added.
+
 ## December 19 · Training while a companion is away
 
 [Water on credit in Chrome](proofs/expedition-paused-d0QC86vk/paused.webp) shows the required companion’s training while the bond is paused. In a level 15 company with two level 10 tanks, replacing Alden with Brin previously changed the promised 4 XP to Brin. TestMemoryTrainingPreview reproduced that error, swapped Alden back and verified 1 company XP, 4 training XP for Alden and the final 2 mastery points at hand-in. Memory, training and quest tests and go vet ./cmd/mill_preview passed. The earlier migration, detour and founder suite also passed.

@@ -260,7 +260,7 @@ func (f *fieldSession) initQuests(dir string) error {
 		guard := f.approachGuard(road)
 		site := f.place(host)
 		_, node := f.economy.Nodes[host]
-		if guard.Level <= 0 || f.rules.Foes[guard.Kind].Name == "" || guard.dist(site.point) > salvageRadius || site.Kind != "npc" && !node || site.Kind == "npc" && len(road.Practice) == 0 {
+		if guard.Level <= 0 || f.rules.Foes[guard.Kind].Name == "" || guard.dist(site.point) > salvageRadius || site.Kind != "npc" && site.Kind != "chest" && !node || site.Kind == "npc" && len(road.Practice) == 0 {
 			return fmt.Errorf("invalid approach to %q", host)
 		}
 		road.guard = guard
@@ -976,6 +976,62 @@ func (f *fieldSession) revisiting(q questDef) bool {
 	return q.Revisit != nil && (f.Marks["revisit:"+q.ID] > 0 || f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) && f.Marks[q.Event] > 0)
 }
 
+func (f *fieldSession) chestChoices(q questDef) (fieldSite, []fieldOption) {
+	x := f.anchor().X
+	if x > 285 || f.homelandID() != "" {
+		return fieldSite{}, nil
+	}
+	var target fieldSite
+	var choices []fieldOption
+	selected := 0
+	for _, id := range q.Chests {
+		site := f.place(id)
+		inspect := f.Marks["inspect:"+id] > 0
+		if (x > 150) != (site.X > 150) || f.Refill[id] != 0 && !inspect {
+			continue
+		}
+		if target.ID == "" || f.Marks["chest-route:"+id] > 0 {
+			target = site
+			selected = len(choices)
+		}
+		label := site.Name
+		if guard := f.world.Approaches[id].guard; guard.Level > 0 {
+			label += fmt.Sprintf(" · Lv %d %s", guard.Level, f.rules.Foes[guard.Kind].Name)
+		}
+		if inspect {
+			label += " · Seal only"
+		}
+		choices = append(choices, fieldOption{ID: "chest:track:" + id, Label: label})
+	}
+	if len(choices) > 0 {
+		choices[selected].ID = ""
+	}
+	return target, choices
+}
+
+func (f *fieldSession) trackChest(action string) {
+	for _, q := range f.questBook {
+		if len(q.Chests) == 0 || f.hostStatus(q) != "active" {
+			continue
+		}
+		_, choices := f.chestChoices(q)
+		for _, option := range choices {
+			if option.ID != action {
+				continue
+			}
+			for _, id := range q.Chests {
+				delete(f.Marks, "chest-route:"+id)
+			}
+			id := strings.TrimPrefix(action, "chest:track:")
+			f.journalAction("pin:" + q.ID)
+			f.Marks["chest-route:"+id] = 1
+			f.Progress.Message = "Tracking " + f.place(id).Name
+			f.dirty = true
+			return
+		}
+	}
+}
+
 func (f *fieldSession) beginInspection(q questDef) {
 	for _, id := range q.Chests {
 		if f.Marks["legacy:opened:"+id] > 0 {
@@ -1014,6 +1070,7 @@ func (f *fieldSession) finishInspections(q questDef) {
 	if len(q.Chests) > 0 && f.progress(q) >= q.Goal {
 		for _, id := range q.Chests {
 			delete(f.Marks, "inspect:"+id)
+			delete(f.Marks, "chest-route:"+id)
 		}
 	}
 }
@@ -1478,16 +1535,12 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				row.Objective = action.Label
 			}
 		}
-		if active && !court && (!inside || f.anchor().X <= 285) {
-			for _, id := range q.Chests {
-				site := f.place(id)
-				if (f.Refill[id] == 0 || f.Marks["inspect:"+id] > 0) && inside == (site.X > 150) {
-					dest = site
-					row.Objective = q.Objective + " · " + site.Name
-					if f.Marks["inspect:"+id] > 0 {
-						row.Objective = "Inspect " + site.Name
-					}
-					break
+		if active && len(q.Chests) > 0 {
+			if site, choices := f.chestChoices(q); site.ID != "" {
+				dest, row.RouteChoices = site, choices
+				row.Objective = "Check " + site.Name + " for the watch seal"
+				if f.Marks["inspect:"+site.ID] > 0 {
+					row.Objective = "Inspect " + site.Name
 				}
 			}
 		}

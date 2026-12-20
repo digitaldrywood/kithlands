@@ -1,5 +1,9 @@
 {
   "approaches": {
+    "abbey": {"patrol": "ruin"},
+    "cache": {"patrol": "cove"},
+    "crown": {"patrol": "watch"},
+    "altar": {"patrol": "bog"},
     "fern": {"patrol": "stag"},
     "iron": {"patrol": "quarry"},
     "crystal": {"patrol": "quarry"},
