@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Rest brings fallen companions home
+
+At camp, switching to a restored companion used to take control back to a death site 19 m away. TestRestRegroupsFallenCompanions reproduced it and now tests every rest site, including immediate control transfer. Only downed party members move to the leader. Rested XP, reserve, repeated rest and formation tests passed, along with Go vet for mill_preview. In Chrome, an F2 press before the HUD caught up did not switch. After waiting for the revived portrait, [F2 gave control to Alden at camp](proofs/expedition-handoff-2P4Na6Le/camp.webp) with 90 / 90 HP.
+
 ## December 19 · Landing in fitted armor
 
 Alden’s equipped coat held him 20 mm off one slope. The landing calculation now uses the remaining faces of fitted clothing and caches their outer contact points. The headless knockdown test covered 38 starters and 38 equipped outfits on three slopes. Maximum resting error was 3.4 mm for starters and 5.5 mm for equipped characters, with a new 6 mm equipped limit. [Alden next to Brin](proofs/expedition-bank-qgql3TvI/archer.webp) shows the browser position. The camera review still shows a rigid cloak and raised arms. The full animation review remains open.

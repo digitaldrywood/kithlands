@@ -488,6 +488,12 @@ func (f *fieldSession) interact() {
 			// Rest heals, but repeated rests must not reset node timers or count
 			// as chores toward the next harvest.
 			picked := f.Progress.Picked
+			for i, hp := range f.Progress.HP[:f.Progress.Size] {
+				if hp == 0 {
+					f.Members[i] = f.anchor()
+					delete(f.posts, f.Lineup[i])
+				}
+			}
 			f.rest(&f.Progress)
 			f.Progress.Picked = picked
 			if f.Home == nil {

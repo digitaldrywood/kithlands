@@ -331,6 +331,37 @@ func TestFieldSkillGuidance(t *testing.T) {
 	}
 }
 
+func TestRestRegroupsFallenCompanions(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	tested := 0
+	for _, site := range f.world.Sites {
+		if site.Kind != "rest" {
+			continue
+		}
+		f.warp(site.point)
+		down := (f.Leader + 1) % f.Progress.Size
+		f.Members[down] = f.place("plot").point
+		if f.Members[down].dist(site.point) < 6 {
+			f.Members[down] = f.place("smith").point
+		}
+		f.Progress.HP[down] = 0
+		f.Mana[down] = 0
+		use(t, f, site.ID)
+		if f.Progress.HP[down] != f.member(f.Progress, down).MaxHP || f.Mana[down] != 100 {
+			t.Fatal(site.ID, "did not restore companion", f.Progress.Message)
+		}
+		pulse(f, fieldCommand{Leader: &down})
+		if f.Leader != down || !f.near(site) {
+			t.Fatal(site.ID, "control returned to the battlefield", f.anchor(), site.point)
+		}
+		tested++
+	}
+	if tested == 0 {
+		t.Fatal("missing rest sites")
+	}
+}
+
 func TestFieldRestCannotFarm(t *testing.T) {
 	f := fresh(t)
 	use(t, f, "plot")

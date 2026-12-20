@@ -1495,7 +1495,7 @@ Added December 12 at the player's request.
 
 - [x] Explain the tools, skills, game structure and first experiments for young game makers in the README.
 - [x] [Preview the saved location, last story beat and next objective before switching slots](EXPEDITION_PROGRESS.md#december-18--returning-to-a-saved-story)
-- [x] Offer a save menu, resumable adventures and individual rested combat XP at safe lodgings.
+- [x] Offer a save menu, resumable adventures and individual rested combat XP at safe lodgings. [Rest and switch to a revived ally](EXPEDITION_PROGRESS.md#december-19--rest-brings-fallen-companions-home).
 - [x] Give each hero two primary trades, related gathering skills and independent ranks. Leave common skills open to all.
 - [x] Limit animal and resource tracking to the controlled hero's capabilities.
 - [x] Give each homeland a taught and a discoverable [pattern](EXPEDITION_PATTERNS.md).
