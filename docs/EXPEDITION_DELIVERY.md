@@ -1,10 +1,12 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for dungeon waypoints, Linn’s toll seal and party handoffs. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for starting skill previews, dungeon waypoints and party handoffs. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22138/Kithlands.app) to play the same changes as the browser build at 70d646bb. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22143/Kithlands.app) to play the same changes as the browser build at cfd6b84d. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Try the starting skills](proofs/expedition-releases-MC8hu0DI/lessons.webp). On Choose Your Hero, preview Pine Hunter, Springkeeper and Ember Mage. Compare where the arrow, healing light and firebolt leave the character. Switching classes clears the previous effect.
 
 [Keep a Far Roads quest pinned underground](proofs/expedition-waypoints-U8b1zGQE/dungeons.webp). Enter the Sunken Vault or Amber Court. Press J to check who takes the turn-in and M to see the way out.
 
