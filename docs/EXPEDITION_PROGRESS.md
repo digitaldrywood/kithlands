@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Remembering council gifts
+
+The journal records the chosen pledge and its material once. [Rook’s story](proofs/expedition-pledges-Gs1YNQis/history.webp) and [recent rewards](proofs/expedition-pledges-Gs1YNQis/receipt.webp) agree on one Sunfibre. [Alden chose the other path](proofs/expedition-pledges-Gs1YNQis/alden.webp) by touch emulation and received one River pearl. Both cases ran in headless Chrome on 21992. The Go pledge and chronicle suites covered nine origins, both choices, repeat replies, reloads and replay history. Older decisions populate story history from their saved marks without awarding anything again.
+
 ## December 19 · Nine daytime scores
 
 Each homeland now arranges the same six recorded movements in a different order. Places that previously shared an entire sequence now use a different lead at each minute of the cycle. Shelter and night still take priority. Godot’s headless field_audio_test and field_audio_mix_test passed. The latter measured music RMS of 0.011 for travel, 0.030 for combat and 0.042 for bosses. Chrome completed nine visits with audio running and one peak effect voice on the isolated 21991 profile. This verifies playback and routing. It does not establish subjective listening quality.

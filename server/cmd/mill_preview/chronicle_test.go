@@ -60,6 +60,10 @@ func TestReplayJournal(t *testing.T) {
 				return nil
 			}
 			original := read()
+			gift := f.material(d.Chronicle.Choices[0][2]).Name + " ×1"
+			if !strings.Contains(original[councilVisit+1].Text, gift) {
+				t.Fatal("missing original pledge gift", gift)
+			}
 			if len(original) < len(d.Steps) || !f.storyAction("story:"+d.ID) {
 				t.Fatal("cannot replay")
 			}
@@ -246,6 +250,10 @@ func TestPledgeHandoff(t *testing.T) {
 				if c == nil || !c.Solved || c.Question != d.Chronicle.Choices[i][0] || c.Response != d.Chronicle.Choices[i][1] || c.Reward != f.material(d.Chronicle.Choices[i][2]).Name {
 					t.Fatal("missing decision receipt", c)
 				}
+				gift := f.material(d.Chronicle.Choices[i][2]).Name + " ×1"
+				if len(f.Recent) == 0 || f.Recent[0].Name != c.Question || f.Recent[0].Loot != gift || !strings.Contains(v.Story.Notes[councilVisit+1].Text, gift) {
+					t.Fatal("missing council gift", gift, f.Recent)
+				}
 				if c.FollowUp != "Next  ·  "+v.Story.Objective+"\nAfter the guardian  ·  "+route.Title+"\n"+route.Stops[0].Action || v.Story.Action != "use:"+d.stepID(fieldwork) {
 					t.Fatal("pledge misdirected fieldwork", c.FollowUp, v.Story)
 				}
@@ -357,6 +365,7 @@ func TestChronicleChoices(t *testing.T) {
 			}
 			use(t, f, d.stepID(councilVisit))
 			first, second := d.Chronicle.Choices[0][2], d.Chronicle.Choices[1][2]
+			before := len(f.Recent)
 			pulse(f, fieldCommand{Action: "reply:pledge:unknown:1"})
 			pulse(f, fieldCommand{Action: "reply:" + c.Replies[1].ID})
 			prompt.Preview = ""
@@ -367,6 +376,9 @@ func TestChronicleChoices(t *testing.T) {
 			pulse(f, fieldCommand{Action: "reply:" + c.Replies[0].ID})
 			if f.questHosts()[d.stepID(councilVisit)] != "" || f.count(second) != 1 || f.count(first) != 0 || !f.conversation().Solved {
 				t.Fatal("choice missing or duplicated")
+			}
+			if len(f.Recent) != before+1 {
+				t.Fatal("duplicate or missing pledge receipt", f.Recent)
 			}
 			selected := f.frame(false).Story
 			if selected.ChoiceSite != "" || selected.Promise != d.Chronicle.Vows[1].Title || selected.Action != "use:"+d.stepID(fieldwork) {
@@ -379,6 +391,9 @@ func TestChronicleChoices(t *testing.T) {
 			g, err := testGame(t).newField(fieldShared, path)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if len(g.Recent) != before+1 || g.Recent[0].Loot != g.material(second).Name+" ×1" {
+				t.Fatal("lost pledge receipt", g.Recent)
 			}
 			if g.Chapters[d.ID] != fieldwork || g.conversation() == nil || !g.conversation().Solved || g.conversation().Response != d.Chronicle.Choices[1][1] {
 				t.Fatal("lost pledge")

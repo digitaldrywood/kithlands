@@ -240,13 +240,14 @@ func (f *fieldSession) keepFinishedStory(d storyDef) {
 
 func (f *fieldSession) finishedNotes(d storyDef) []storyNote {
 	if prior, ok := f.PriorStories[d.ID]; ok && f.Chapters[d.ID] < len(d.Steps) {
-		saved := fieldQuests{Marks: prior}
+		saved := fieldSession{economy: f.economy}
+		saved.Marks = prior
 		return saved.journalNotes(d, len(d.Steps))
 	}
 	return f.journalNotes(d, len(d.Steps))
 }
 
-func (f *fieldQuests) journalNotes(d storyDef, step int) []storyNote {
+func (f *fieldSession) journalNotes(d storyDef, step int) []storyNote {
 	notes := f.storyNotes(d, step)
 	if step == 0 {
 		return notes
@@ -264,7 +265,7 @@ func (f *fieldQuests) journalNotes(d storyDef, step int) []storyNote {
 	return notes
 }
 
-func (f *fieldQuests) storyNotes(d storyDef, step int) []storyNote {
+func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 	var notes []storyNote
 	for i, entry := range d.Steps[:step] {
 		note := storyNote{entry[1], entry[2]}
@@ -276,7 +277,7 @@ func (f *fieldQuests) storyNotes(d storyDef, step int) []storyNote {
 			for branch, choice := range d.Chronicle.Choices {
 				if f.Marks["pledge:"+d.ID+":"+strconv.Itoa(branch)] > 0 {
 					notes[councilVisit].Text = d.Chronicle.Speaker + " · " + d.Chronicle.Clue + "\n" + d.Chronicle.Question + "\n\n" + note.Text
-					notes = append(notes, storyNote{choice[0], choice[1]})
+					notes = append(notes, storyNote{choice[0], choice[1] + "\n\nReceived  ·  " + f.pledgeGift(choice)})
 					break
 				}
 			}
@@ -361,9 +362,13 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 	}
 	return card
 }
+func (f *fieldSession) pledgeGift(choice [3]string) string {
+	return f.material(choice[2]).Name + " ×1"
+}
+
 func (f *fieldSession) pledge(card *councilCard, action string) {
 	d := f.story(card.HeroID)
-	if f.Chapters[d.ID] != fieldwork || !f.near(f.place(d.stepID(councilVisit))) {
+	if !f.pendingPledge(d) || !f.near(f.place(d.stepID(councilVisit))) {
 		return
 	}
 	for i, r := range card.Replies {
@@ -372,6 +377,7 @@ func (f *fieldSession) pledge(card *councilCard, action string) {
 			f.questItem(r.ID, 1)
 			f.questItem("vow:"+d.ID, i+1)
 			f.give(choice[2], 1)
+			f.receipt(choice[0], 0, 0, f.pledgeGift(choice), "")
 			f.Progress.Message = choice[1]
 			return
 		}

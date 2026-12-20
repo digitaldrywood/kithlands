@@ -801,7 +801,9 @@ async function run() {
     const done = frame((f) => f.council?.solved);
     if (keyboard) await press("Enter");
     else await page.touchscreen.tap(411, 1004);
-    const { council: result, story } = await done;
+    const { council: result, story, recent } = await done;
+    assert.equal(recent[0].name, result.question);
+    assert.equal(recent[0].loot, result.reward + " ×1");
     const [promise, followUp] =
       card.replies[keyboard ? 0 : 1].preview.split("\n");
     assert(story.promise && followUp);
@@ -818,6 +820,10 @@ async function run() {
     await page.setViewportSize({ width: 1280, height: 720 });
     await press("j");
     await shot("journal");
+    await page.mouse.click(695, 285);
+    await shot("pledge-history");
+    await page.mouse.click(352, 181);
+    await shot("pledge-receipt");
     assert.deepEqual(errors, []);
     console.log("PASS", hero, result.reward);
   }
