@@ -269,7 +269,13 @@ func (f *fieldSession) huntLoot(e *foeState, elite bool, p *lootPile) {
 	} else if elite {
 		ash := f.economy.Hunts.Ash
 		p.Items = append(p.Items, f.lootMaterial(ash.ID, 1))
-		f.Progress.Message += " • " + ash.Name + " • Call a hunt at the apothecary"
+		station := "the apothecary"
+		if f.Visiting != "" {
+			if d := f.story(f.Visiting); d.Workshop.Bench != "" {
+				station = d.Workshop.Bench
+			}
+		}
+		f.Progress.Message += " • " + ash.Name + " • Call a hunt at " + station
 	}
 }
 

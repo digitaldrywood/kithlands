@@ -49,6 +49,8 @@ func follow(meta: Variant, bag) -> void:
 		reveal.call_deferred(bag)
 		return
 	var trail := history.duplicate()
+	var query := ""
+	var ingredient := ""
 	var key := "craft/" + str(meta)
 	var category := 0
 	if meta == "back":
@@ -57,13 +59,23 @@ func follow(meta: Variant, bag) -> void:
 		var last: Dictionary = trail.pop_back()
 		key = last.key
 		category = last.filter
+		query = last.get("query", "")
+		ingredient = last.get("ingredient", "")
 	else:
 		if str(meta).begins_with("trade/"):
 			category = 2
 			key = "craft/" + str(meta).trim_prefix("trade/")
-		trail.append({"key": bag.selection, "filter": bag.category, "title": bag.heading.text})
+		trail.append({
+			"key": bag.selection, "filter": bag.category, "title": bag.heading.text,
+			"query": bag.craft_search.text, "ingredient": bag.search_ingredient
+		})
 	bag._filter(category)
+	if query or ingredient:
+		bag.craft_search.text = query
+		bag._search_craft(query, ingredient)
 	bag._select(key)
+	if bag.rows.has(key):
+		bag.rows[key].grab_focus()
 	history = trail
 	bag._update()
 	# Wait for the resized list before scrolling across recipe filters.
@@ -169,6 +181,12 @@ func ingredients(bag, e: Dictionary) -> String:
 	var parts := PackedStringArray()
 	var local: Dictionary = bag.state.get("workshop", {})
 	var prices: Dictionary = local.get("prices", {})
+	var technique := {}
+	if local:
+		for recipe in bag._array("recipes"):
+			if recipe.get("technique") and recipe.station == local.station:
+				technique = recipe
+				break
 	var bill := 0
 	var outside := false
 	var missing := []
@@ -204,6 +222,9 @@ func ingredients(bag, e: Dictionary) -> String:
 				hint = hint.replace(trade, link)
 			line += "   [color=#bbcada]%s[/color]" % hint
 		if not enough:
+			if technique.get("output") == id and technique.id != e.get("id") and technique.id != note.get("recipe"):
+				var verb := "Local recipe" if technique.technique.learned else "How to learn"
+				line += "\n[color=#8dd9ec][url=%s]%s   ·   %s[/url][/color]" % [technique.id, verb, technique.name]
 			missing.append(note.get("trade"))
 			if not prices.has(id):
 				outside = true

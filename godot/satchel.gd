@@ -133,7 +133,9 @@ func _ready() -> void:
 		frame.add_child(control)
 	frame.add_child(craft_search)
 	craft_search.accessibility_name = "Search crafting by name, ingredient, trade or station"
+	craft_search.tooltip_text = "Enter selects a result. Use ↑ and ↓ to browse, then Tab for actions."
 	craft_search.clear_button_enabled = true
+	craft_search.keep_editing_on_text_submit = true
 	craft_search.max_length = 64
 	craft_search.add_theme_font_size_override("font_size", 17)
 	craft_search.add_theme_color_override("font_color", PAPER)
@@ -143,7 +145,13 @@ func _ready() -> void:
 	search_box.content_margin_right = 10
 	craft_search.add_theme_stylebox_override("normal", search_box)
 	craft_search.text_changed.connect(_search_craft)
-	craft_search.text_submitted.connect(func(_text): craft_search.release_focus())
+	craft_search.text_submitted.connect(func(_text):
+		if rows.has(selection):
+			rows[selection].grab_focus()
+			_show_row(rows[selection])
+		else:
+			craft_search.select_all()
+	)
 	frame.add_child(equipment)
 	equipment.hide()
 	equipment.ordered.connect(ordered.emit)
@@ -498,13 +506,22 @@ func _input(event: InputEvent) -> void:
 			craft_search.grab_focus()
 			craft_search.select_all()
 			get_viewport().set_input_as_handled()
-		return
-	if page == "quests" and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		elif event.keycode in [KEY_UP, KEY_DOWN] and rows.has(selection) and rows[selection].has_focus():
+			var keys := items.keys()
+			var index := keys.find(selection) + (-1 if event.keycode == KEY_UP else 1)
+			if index >= 0 and index < keys.size():
+				_select(keys[index])
+				rows[selection].grab_focus()
+				_show_row(rows[selection])
+			get_viewport().set_input_as_handled()
+		if event.keycode not in [KEY_TAB, KEY_PAGEUP, KEY_PAGEDOWN]:
+			return
+	if page in ["quests", "craft"] and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 		var direction := -1 if event.keycode == KEY_PAGEUP else 1
 		lore.get_v_scroll_bar().value += direction * maxf(1, lore.size.y - 32)
 		get_viewport().set_input_as_handled()
 		return
-	if not compact_bag and (page != "quests" or event.keycode != KEY_TAB):
+	if not compact_bag and (page not in ["quests", "craft"] or event.keycode != KEY_TAB):
 		return
 	if (event.keycode in [KEY_QUESTION, KEY_SLASH] and not expanded_navigation) or (event.keycode == KEY_ESCAPE and bag_guide.visible):
 		if not event.echo:
@@ -517,9 +534,15 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_TAB:
 		var controls := []
-		if page == "quests":
+		if page in ["quests", "craft"]:
 			controls.append_array(filters.get_children())
-			controls.append_array(list.get_children())
+			if page == "craft":
+				controls.append(craft_search)
+				if rows.has(selection):
+					controls.append(rows[selection])
+				controls.append(crafted_button)
+			else:
+				controls.append_array(list.get_children())
 			controls.append_array([action, secondary, chapter, compare, tracking])
 			controls.append_array(tabs.get_children())
 		elif expanded_navigation:
@@ -528,10 +551,10 @@ func _input(event: InputEvent) -> void:
 			controls.append_array(filters.get_children())
 			controls.append_array(list.get_children())
 			controls.append_array([action, compare, secondary, last_loot, shelf, auto_loot, loot_route, auto_pack, sort_mode, bag_help])
-		if compact_bag:
+		if compact_bag or page == "craft":
 			controls.append(shortcut)
 		controls.append_array([more, close_button])
-		controls = controls.filter(func(c): return c.is_visible_in_tree() and not c.disabled)
+		controls = controls.filter(func(c): return c.is_visible_in_tree() and (not c is BaseButton or not c.disabled))
 		var index := controls.find(get_viewport().gui_get_focus_owner())
 		if index < 0:
 			index = 0 if event.shift_pressed else -1
@@ -1326,7 +1349,7 @@ func _update() -> void:
 		var entry: Dictionary = items[key]
 		if not rows.has(key):
 			rows[key] = _row(list, _select.bind(key), page == "roster")
-			if page in ["bag", "quests"]:
+			if page in ["bag", "quests", "craft"]:
 				rows[key].focus_mode = Control.FOCUS_ALL
 		var row: Button = rows[key]
 		if row.get_index() != index:

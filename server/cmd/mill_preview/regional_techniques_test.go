@@ -31,6 +31,15 @@ func TestRegionalTechniques(t *testing.T) {
 				f.give(key, 2)
 			}
 			r := localCard(t, f.frame(false))
+			call := f.rareCall(d)
+			if call.Needs[r.Output] != 1 || call.Station != r.Station || call.StationName != r.StationName {
+				t.Fatal("hunt missing local technique", call, r)
+			}
+			var pile lootPile
+			f.huntLoot(&foeState{}, true, &pile)
+			if !strings.Contains(f.Progress.Message, r.StationName) || len(pile.Items) != 1 {
+				t.Fatal("missing local hunt directions", f.Progress.Message, pile)
+			}
 			if !r.Stocked || r.Technique.Learned || r.CanMake || !strings.Contains(r.Technique.Source, d.Detour.Name) {
 				t.Fatal("bad lesson", r)
 			}

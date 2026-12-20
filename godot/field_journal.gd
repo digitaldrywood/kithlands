@@ -118,7 +118,7 @@ const NOTES := [
 		"herb",
 		"Gather and make",
 		"Fishing, plants, crops and recipes",
-		"Click ripples at the bank, a plant or an ore deposit. Press F nearby to gather. K opens trades.",
+		"Click ripples at the bank, a plant or an ore deposit. Press F nearby to gather. K opens Crafting. Search and press Enter, then use the arrow keys to browse results. Tab moves to actions.",
 		"Tap ripples at the bank, a plant or an ore deposit. You can also use the nearby action.",
 		(
 			"Stand still to gather. In Crafting, open Trades to learn a profession."

@@ -1,7 +1,7 @@
 {
   "healthPerLevel":75,
   "maxExtraLevels":8,
-  "ash": {"id":"bell_ash","name":"Bell ash","rarity":"epic","icon":"ore","value":12,"description":"Slay a boss or a contract champion. Take the ash to the apothecary to call a rare quarry."},
+  "ash": {"id":"bell_ash","name":"Bell ash","rarity":"epic","icon":"ore","value":12,"description":"Loot bosses or contract champions."},
   "targets":[
     {
       "id":"mine","ground":"quarry_road","name":"Aurik the Borrower","livery":"fcb94c","health":470,"power":3,

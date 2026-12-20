@@ -138,6 +138,10 @@ Watch the pair in the Ashfall Orchard square as they pass goods or celebrate. Th
 
 Press K, pick Recipes for the full list or Here for your current station, then click or tap Search. Combine a material and a trade, such as “timber logging”, or a name and an ingredient, such as “ashwing nettle”. Use the × inside the search box to clear it. Changing tabs also clears the search. Escape leaves the text field first, then closes Crafting.
 
+Press Command-F on Mac or Ctrl-F on other keyboards to focus Search. Press Enter to select a result. Use Up and Down to compare recipes, Page Up and Page Down to read instructions, and Tab to reach the available actions. If nothing matches, press Enter and type a replacement search.
+
+For a homeland hunt, check the missing ingredients. Choose How to learn to see the restoration clue, or Local recipe if you already know the method. The Recipe link still shows the standard method. Choose the hunt name above the instructions to return to your search.
+
 After making gear, choose View in Bags at the bottom of Crafting. Compare the new piece with what you’re wearing, then choose Equip or leave it in your bag.
 
 ## December 17 · Choosing a road

@@ -70,6 +70,23 @@ func _run() -> void:
 	bag.state.survey_filters = [ore]
 	bag.notebook.follow("survey/Herbalism/track", bag)
 	assert(commands.size() == 2)
+	bag.notebook.notes.hide = {"name": "River hide", "recipe": "cure"}
+	var local := {
+		"id": "local_alden", "name": "Breadboat curing", "station": "cook",
+		"output": "hide", "technique": {"learned": false}
+	}
+	bag.state.workshop = {"station": "cook"}
+	bag.state.recipes.append(local)
+	var hunt := {"id": "call_rare_alden", "needs": {"hide": 1}}
+	text = bag.notebook.ingredients(bag, hunt)
+	assert("[url=cure]" in text and "[url=local_alden]How to learn" in text)
+	local.technique.learned = true
+	assert("[url=local_alden]Local recipe" in bag.notebook.ingredients(bag, hunt))
+	bag.state.workshop.station = "forge"
+	assert("local_alden" not in bag.notebook.ingredients(bag, hunt))
+	bag.state.workshop.station = "cook"
+	bag.state.inventory.append({"id": "hide", "quantity": 1})
+	assert("local_alden" not in bag.notebook.ingredients(bag, hunt))
 	print("Recipe tracking and stale actions passed")
 	print("Handoff filters, stale input and shared ingredient grouping passed")
 	quit()

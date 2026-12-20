@@ -88,11 +88,73 @@ func _run() -> void:
 	check(bag.selection != selected and not bag.rows.has(selected), "Discard missing selection")
 	_check_chapters()
 	await _check_journal_keys()
+	await _check_craft_keys()
 	check(commands.is_empty(), "Browsing must not submit actions")
 	bag.queue_free()
 	await process_frame
 	print("Bag navigation failures: ", failures)
 	quit(int(failures > 0))
+
+
+func _check_craft_keys() -> void:
+	var recipes := []
+	for i in 14:
+		recipes.append({
+			"id": "tonic%d" % i, "name": "Tonic %d" % i, "station": "still", "station_name": "Still",
+			"profession": "Alchemy", "level": 1, "can_make": true,
+			"description": "Steep slowly.\n".repeat(24)
+		})
+	bag.handle_escape()
+	bag.refresh({
+		"gold": 4, "message": "", "combat": false, "station": "still",
+		"leader": 0, "party": [{"name": "Mira", "primaries": []}], "primary_limit": 2,
+		"professions": [], "recipes": recipes
+	})
+	bag.show_page("craft")
+	bag._filter(0)
+	await process_frame
+	bag.craft_search.grab_focus()
+	await key(KEY_ENTER)
+	check(bag.list.get_child(0).has_focus(), "Enter moves from search to the recipe")
+	for i in 14:
+		await key(KEY_DOWN)
+	check(bag.selection == "craft/tonic13" and bag.scroll.scroll_vertical > 0, "Scroll down through recipes")
+	await key(KEY_UP)
+	check(bag.selection == "craft/tonic12", "Previous recipe")
+	await process_frame
+	await key(KEY_PAGEDOWN)
+	check(bag.lore.get_v_scroll_bar().value > 0, "Read recipe instructions")
+	await key(KEY_PAGEUP)
+	check(bag.lore.get_v_scroll_bar().value == 0, "Return to recipe title")
+	await key(KEY_TAB)
+	check(bag.action.has_focus(), "Tab reaches the craft action")
+	await key(KEY_TAB, true)
+	check(bag.rows[bag.selection].has_focus(), "Return to the same recipe")
+	await key(KEY_TAB, true)
+	check(bag.craft_search.has_focus(), "Return to search")
+	bag.craft_search.text = "tonic 12"
+	bag._search_craft(bag.craft_search.text)
+	await key(KEY_ENTER)
+	await bag.notebook.follow("tonic7", bag)
+	check(bag.rows["craft/tonic7"].has_focus(), "Linked recipe receives focus")
+	await bag.notebook.follow("back", bag)
+	check(bag.craft_search.text == "tonic 12" and bag.items.size() == 1, "Restore filtered results")
+	check(bag.rows["craft/tonic12"].has_focus(), "Restore recipe focus")
+	await key(KEY_TAB, true)
+	bag.craft_search.text = "missing"
+	bag._search_craft("missing")
+	await key(KEY_ENTER)
+	check(bag.craft_search.has_focus() and bag.items.is_empty(), "Correct an empty search")
+	for letter in "tonic":
+		var typed := InputEventKey.new()
+		typed.keycode = letter.to_upper().unicode_at(0)
+		typed.unicode = letter.unicode_at(0)
+		typed.pressed = true
+		root.push_input(typed)
+		typed.pressed = false
+		root.push_input(typed)
+		await process_frame
+	check(bag.craft_search.text == "tonic" and bag.items.size() == 14, "Retype after no matches")
 
 
 func _check_chapters() -> void:
