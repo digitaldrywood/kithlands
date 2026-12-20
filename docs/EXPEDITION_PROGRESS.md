@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Turning before a rear strike
+
+[Vara in Chrome at 24 Hz](proofs/expedition-strike-N89CTQMn/reversal.webp) shows frames 0, 1, 2, 4, 6, 7, 8 and 12. Read the first two rows for f1b135dc and the last two for the change. The first step used to rotate her 116 degrees. At 27 degrees she now steps around before extending the sword. The camera and stationary mark are fixed for this test. The mark is invisible and the nearby townsfolk are bystanders. This checks the pose, not enemy reactions or a native render.
+
+All 20 melee builds failed the original rear turn check. Across 24, 30, 60 and 120 Hz, Vara’s maximum first-step tip travel dropped from 2.32 m to 0.25 m and her fully planted foot moved under 1 mm instead of 94 mm. A frontal attack still lands on the original animation beat. A circling target can delay a swing by at most a quarter second. The server still applies damage on its own clock. Group attacks share the first target and a new attack retires pending effects from an interrupted one.
+
+Run Godot headless with the limb, support, volley and contacts scripts in scripts/field_*_test.gd. Reproduce the Chrome sequence with FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=22123 bash scripts/expedition.command build and node client/e2e/expedition-turn.mjs 22123 --hero=vara --strike-turn. The earlier sequence used the same test export with only field_actor.gd restored from f1b135dc.
+
 ## December 20 · Matching contract saves to their patrols
 
 The contract fixture changed its seed after placing the patrols. Saving and restoring then moved the vault rooms around the old enemies. A temporary trace caught vault_toll trying to patrol from (254, 22) to (228, −22) on the new layout. The fixture now regenerates its patrols on the fixed layout before party setup. TestContractPatrolLayout compares every patrol’s ID and both endpoints after another save and reload. Gameplay code and player saves are unchanged.

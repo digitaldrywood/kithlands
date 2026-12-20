@@ -227,6 +227,24 @@ func _check_handoff(a: Node3D, build: String) -> void:
 	a.facing_target = false
 	a.spell_release.disconnect(cast)
 	a.melee_contact.disconnect(strike)
+	var interrupted: Array[Vector3] = []
+	var mark := Node3D.new()
+	root.add_child(mark)
+	a.gesture("attack", "leaf")
+	a.spell_recipient = mark
+	a.spell_release.connect(func(p: Vector3, _tone: Color): interrupted.append(p), CONNECT_ONE_SHOT)
+	mark.position = a.position - a.basis.z * 3.
+	a._process(1. / 60.)
+	a.gesture("attack")
+	check(interrupted == [Vector3.INF], build + " carried a cast into melee")
+	a.melee_recipient = mark
+	var turns: Array[Vector3] = []
+	a.melee_contact.connect(func(p: Vector3): turns.append(p), CONNECT_ONE_SHOT)
+	for tick in 60:
+		mark.position = a.position - a.basis.z * 3.
+		a._process(1. / 60.)
+	check(turns.size() == 1 and turns[0].is_finite(), build + " stalled on moving target")
+	mark.free()
 
 
 func _check_turn(a: Node3D, build: String, recipient: Node3D, releases: Array[Vector3], contacts: Array[Vector3], hz: int, reverse := true) -> void:

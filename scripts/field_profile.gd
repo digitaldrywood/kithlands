@@ -188,11 +188,13 @@ func _tour() -> void:
 	var hollow := caches or OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
+	var strike_turn := false
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
-		benchmark = "benchmark=1" in flags
+		strike_turn = "strike_turn=1" in flags
+		benchmark = strike_turn or "benchmark=1" in flags
 		air = "air=1" in flags
 		_bridge_angles = "bridge_angles=1" in flags
 		_foot_bridge = "foot_bridge=1" in flags
@@ -232,6 +234,9 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
+	if strike_turn:
+		await _strike_turn()
+		return
 	if benchmark and garden:
 		await _garden()
 		print("PROFILE incomplete" if _failed else "PROFILE finished")
@@ -365,6 +370,36 @@ func _tour() -> void:
 	print("PROFILE incomplete" if _failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(_failed))
+
+
+func _strike_turn() -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var actor = game.actors[game.state.party[int(game.state.leader)].id]
+	actor.set_process(false)
+	actor.rotation.y = 0.
+	actor.facing_target = true
+	actor.aim = actor.position + Vector3.BACK * 2.
+	for tick in 24:
+		actor._process(1. / 24.)
+	var mark := Node3D.new()
+	game.add_child(mark)
+	mark.global_position = actor.global_position + Vector3.FORWARD * 1.6
+	actor.aim = mark.position
+	actor.gesture("attack")
+	actor.melee_recipient = mark
+	var focus: Vector3 = actor.position + Vector3.UP * .96
+	game.camera.position = focus + Vector3(3.8, 2.35, 1.8)
+	game.camera.look_at(focus)
+	for frame in 13:
+		if frame:
+			actor._process(1. / 24.)
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var label := "strike%d" % frame
+		_capture_motion(label, {"yaw": actor.rotation.y, "attack": actor.attack})
+		await _wait_for_capture(label)
 
 
 func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:

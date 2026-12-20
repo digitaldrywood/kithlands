@@ -181,6 +181,80 @@ func _staff_clearance(actor: Node3D, label: String) -> void:
 	_check(closest >= .32 and crown >= .24, label + " staff crossed the body")
 
 
+func _rear_strike(actor: ACTOR, label: String) -> void:
+	if not actor.bones.has_melee_pose():
+		return
+	var target := Node3D.new()
+	root.add_child(target)
+	var contacts: Array[Vector3] = []
+	var record := func(_tip: Vector3): contacts.append(actor.global_basis.z)
+	actor.melee_contact.connect(record)
+	var worst := 0.
+	var slide := 0.
+	var slowest := 0.
+	var first_step := 0.
+	for hz in [24, 30, 60, 120]:
+		contacts.clear()
+		actor.facing_target = false
+		var dt := 1. / float(hz)
+		for tick in 12:
+			actor._process(dt)
+		var forward := -actor.global_basis.z.normalized()
+		target.global_position = actor.global_position + forward * 1.6
+		actor.facing_target = true
+		actor.aim = target.global_position
+		actor.gesture("attack")
+		actor.melee_recipient = target
+		var bones = actor.bones
+		var hand: MeshInstance3D = actor.attire.relics.hand
+		var edge := Vector3.UP * hand.get_aabb().end.y
+		var tip := _point(actor, "WristR", hand.transform * edge)
+		var plant := Vector3.INF
+		for tick in hz:
+			var yaw := actor.rotation.y
+			actor._process(dt)
+			var turn := absf(angle_difference(yaw, actor.rotation.y))
+			worst = maxf(worst, turn / dt)
+			if tick == 0:
+				first_step = maxf(first_step, tip.distance_to(_point(actor, "WristR", hand.transform * edge)))
+			if bones._plant > .999 and bones._legs:
+				var leg = bones._legs[int(bones._step_side > 0.)]
+				var foot: Vector3 = bones.to_global(bones.get_bone_global_pose(leg.foot).origin)
+				if plant.is_finite():
+					slide = maxf(slide, foot.distance_to(plant))
+				else:
+					plant = foot
+			if contacts.is_empty():
+				slowest = maxf(slowest, (tick + 1) * dt)
+		_check(contacts.size() == 1 and contacts[0].normalized().dot(forward) > .999, label + " missed rear contact at %d Hz" % hz)
+	print(label, " rear yaw ", worst, " rad/s, tip ", first_step, " m, plant ", slide, " m, windup ", slowest)
+	_check(worst <= 12.01 and first_step < .6 and slide < .026 and slowest < .36, label + " abrupt turn, foot slide or stalled contact")
+	actor.melee_contact.disconnect(record)
+	var impacts: Array[Vector3] = []
+	target.global_position = actor.global_position - actor.global_basis.z.normalized() * 1.6
+	actor.gesture("attack")
+	actor.melee_recipient = target
+	actor.melee_contact.connect(func(point: Vector3): impacts.append(point), CONNECT_ONE_SHOT)
+	actor.gesture("attack")
+	_check(impacts.is_empty() and actor.melee_recipient == target, label + " lost primary of group attack")
+	actor._process(1. / 60.)
+	actor.gesture("attack")
+	_check(impacts == [Vector3.INF], label + " carried an interrupted contact into next swing")
+	target.global_position = actor.global_position + actor.global_basis.z.normalized() * 1.6
+	actor.aim = target.global_position
+	actor.melee_recipient = target
+	actor.melee_contact.connect(func(point: Vector3): impacts.append(point), CONNECT_ONE_SHOT)
+	var expected: float = actor.bones.release_phase() / (2.38 * actor.bones.tempo())
+	for tick in 60:
+		actor._process(1. / 60.)
+		if impacts.size() == 2:
+			_check(absf((tick + 1) / 60. - expected) <= 1. / 60., label + " delayed forward strike")
+			break
+	_check(impacts.size() == 2 and impacts[1].is_finite(), label + " missed replacement swing")
+	actor.facing_target = false
+	target.free()
+
+
 func _run() -> void:
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
@@ -202,6 +276,7 @@ func _run() -> void:
 			_swing(actor, label)
 			_guard_turn(actor, label)
 			_staff_clearance(actor, label)
+			_rear_strike(actor, label)
 			actor.free()
 			count += 1
 	_check(largest_drift < .006, "swing drift exceeds 6 mm")

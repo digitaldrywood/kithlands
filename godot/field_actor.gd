@@ -55,12 +55,14 @@ const PATROL_TURN_RATE := {
 	"reef_mantis": 7.8, "kiln_newt": 6.4, "goblin": 9., "slime": 6.,
 	"lockjaw": 5.8, "tollkeeper": 6.2
 }
+const STRIKE_TURN_RATE := 11.5
 const BOW_TURN_RATE := 16.5
 const THROW_TURN_RATE := 18.
 var _strike_aim := Vector3.INF
 var spell_recipient: Node3D
 var _mend_targets: Array[Node3D] = []
 var melee_recipient: Node3D
+var _strike_delay := 0.
 var _recovering_bite := false
 var attack := 0.0
 var recoil := 0.0
@@ -337,6 +339,7 @@ func strike_at(at: Vector3) -> void:
 
 
 func _finish_strike() -> void:
+	_strike_delay = 0.
 	if throwing:
 		throwing = false
 		_creature.drop_stone()
@@ -497,6 +500,12 @@ func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
 			_mend_targets.append(recipient)
 	else:
 		if bones:
+			if attack == 1. and _strike_delay == 0. and (melee_recipient != null or spell_recipient != null):
+				return
+			if melee_recipient != null:
+				melee_contact.emit(Vector3.INF)
+			if spell_recipient != null:
+				spell_release.emit(Vector3.INF, Color.WHITE)
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		_finish_strike()
 		_recovering_bite = false
@@ -742,9 +751,13 @@ func _process(dt: float) -> void:
 			var turn_rate := THROW_TURN_RATE if throwing else BOW_TURN_RATE
 			rotation.y = rotate_toward(rotation.y, target, dt * turn_rate)
 		elif not hostile and attack > 0. and (is_instance_valid(melee_recipient) or is_instance_valid(spell_recipient)):
-			var until_hit: float = (attack - 1. + bones.release_phase()) / rate
-			var portion := clampf(dt / maxf(.0001, until_hit), 0., 1.)
-			rotation.y = lerp_angle(rotation.y, facing, 1. - pow(1. - portion, 1.35))
+			var plant_time: float = maxf(0., (attack - 1. + .7 * bones.release_phase()) / rate)
+			var turn_time := absf(angle_difference(rotation.y, facing)) / STRIKE_TURN_RATE
+			var delay := clampf(turn_time - plant_time, 0., minf(dt, .25 - _strike_delay))
+			_strike_delay += delay
+			attack_dt -= delay
+			var portion := dt / maxf(.0001, maxf(plant_time, turn_time))
+			rotation.y = lerp_angle(rotation.y, facing, minf(1., portion))
 		elif patrolling:
 			rotation.y = rotate_toward(rotation.y, target, dt * PATROL_TURN_RATE[kind])
 		elif hostile or working or attack > 0.:

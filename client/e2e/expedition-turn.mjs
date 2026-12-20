@@ -186,6 +186,31 @@ for (const [hero, skill] of subjects) {
       const player = (await r.json()).party[0];
       return [player.x, player.z];
     };
+    if (process.argv.includes("--strike-turn")) {
+      await page.addInitScript(() => {
+        window.benchmarkCaptured = "";
+      });
+      const frames = [];
+      page.on("console", (message) => {
+        if (message.text().includes("PROFILE strike"))
+          frames.push(message.text());
+      });
+      await page.goto(base + "/?strike_turn=1");
+      for (let i = 0; i <= 12; i++) {
+        const label = "strike" + i;
+        for (let j = 0; j < 650 && !frames[i] && !errors.length; j++)
+          await page.waitForTimeout(150);
+        assert.deepEqual(errors, []);
+        assert(frames[i]?.includes("PROFILE " + label + " "), label);
+        console.log(frames[i]);
+        await page.screenshot({ path: join(dir, label + ".png") });
+        await page.evaluate((name) => {
+          window.benchmarkCaptured = name;
+        }, label);
+      }
+      assert.deepEqual(errors, []);
+      continue;
+    }
     await page.goto(base + "/");
     await page
       .locator("#arrival")
