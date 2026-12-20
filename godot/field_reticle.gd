@@ -12,6 +12,16 @@ const SCARLET := Color("ee4930")
 var look_area := Rect2()
 var look_tip := Rect2()
 var look_target := ""
+var _marker := Rect2()
+var _marked := ""
+
+
+func hits_marker(mouse: Vector2, target: String) -> bool:
+	if not target or target != _marked or not is_visible_in_tree() or not hud.sheet.visible:
+		return false
+	var unit := _marker.size.x / 134.
+	var local := (mouse - _marker.position) / unit
+	return Rect2(18, 13, 113, 30).has_point(local) or local.distance_to(Vector2(24, 27)) <= 22.
 
 
 func points_to(mouse: Vector2, target: String) -> bool:
@@ -28,6 +38,7 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	look_target = ""
+	_marked = ""
 	for mark in cast_marks(game):
 		_draw_cast(mark)
 	if hud.danger != 2 and hud.info.get("combat"):
@@ -94,6 +105,8 @@ func _draw() -> void:
 	_attack_edge(camera, enemy.global_position, scale_ui)
 	var area := marker_rect(game)
 	if area.has_area():
+		_marker = area
+		_marked = enemy.actor_id
 		_draw_marker(area)
 	else:
 		draw_set_transform(point + Vector2.UP * radius, 0., Vector2.ONE * scale_ui)
@@ -333,7 +346,8 @@ func _draw_marker(area: Rect2) -> void:
 	var foe: Dictionary = hud.foe
 	draw_set_transform(area.position, 0., Vector2.ONE * unit)
 	draw_rect(Rect2(18, 14, 112, 28), INK)
-	draw_rect(Rect2(18, 14, 112, 28), GOLD, false, 2.)
+	var hovered: bool = not hud.touch and hits_marker(get_viewport().get_mouse_position(), foe.id)
+	draw_rect(Rect2(18, 14, 112, 28), Color("fff3bf") if hovered else GOLD, false, 4. if hovered else 2.)
 	draw_rect(Rect2(42, 17, 85, 22), Color("4a1c21"))
 	var fill := 85. * clampf(float(foe.hp) / foe.max_hp, 0., 1.)
 	draw_rect(Rect2(42, 17, fill, 22), Color("bb3037"))

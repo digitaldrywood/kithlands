@@ -196,6 +196,39 @@ func _test_scout_view() -> void:
 	frame.queue_free()
 
 
+func _test_wings() -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(1280, 720)
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	for kind in ["bat", "boss"]:
+		var actor := preload("res://field_actor.gd").new()
+		stage.add_child(actor)
+		actor.spawn({"id": "flyer", "kind": kind, "x": 0., "z": 0.}, true)
+		actor.rotation = Vector3.ZERO
+		actor.rig.rotation = Vector3.ZERO
+		actor.badge.hide()
+		var focus := Vector3.UP * actor.anchor_height * .5
+		camera.position = focus + Vector3(0., .4, 2.5)
+		camera.look_at(focus)
+		for side in ["WingL", "WingR"]:
+			var wing := actor.body.get_node(side) as MeshInstance3D
+			var ray := Vector3(-.65 if side == "WingL" else .65, .04, 2.)
+			var hit := wing.mesh.generate_triangle_mesh().intersect_ray(ray, Vector3.FORWARD)
+			assert(not hit.is_empty(), kind + side)
+			for beat: float in [-.45, .44]:
+				wing.rotation.z = beat
+				var mouse := camera.unproject_position(wing.to_global(hit.position))
+				for touch in [false, true]:
+					assert(Pick.enemy(camera, [actor], mouse, 1., touch) == "flyer", kind + side)
+					wing.hide()
+					assert(Pick.enemy(camera, [actor], mouse, 1., touch) == "")
+					wing.show()
+		actor.free()
+	stage.free()
+
+
 func _test() -> void:
 	_test_scout_view()
 	var camera := Camera3D.new()
@@ -206,6 +239,7 @@ func _test() -> void:
 	root.add_child(close)
 	root.add_child(far)
 	await process_frame
+	_test_wings()
 	for yaw in [0., 1.57, 3.14]:
 		var center := Vector3.UP * 1.2
 		camera.position = center + Vector3(0, 3, 7).rotated(Vector3.UP, yaw)

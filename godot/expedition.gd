@@ -1013,6 +1013,8 @@ func handle_click(event: InputEventMouseButton) -> void:
 
 
 func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
+	if hud.reticle.hits_marker(mouse, state.get("target", "")):
+		return {"target": state.target}
 	var target := Pick.enemy(
 		camera, actors.values(), mouse, zoom_distance, hud.touch
 	)
@@ -1144,7 +1146,7 @@ func _field_pointer(dt: float, field_open: bool) -> void:
 	var look: bool = hud.reticle.points_to(mouse, state.get("target", ""))
 	var hit := {} if look else _pick_field(mouse, "")
 	var site: String = hit.get("site", "")
-	if not look and (hit.is_empty() or hit.has("target") or (state.combat and not hit.has("pile"))):
+	if not look and not hit.has("target") and (hit.is_empty() or (state.combat and not hit.has("pile"))):
 		_clear_pointer()
 		return
 	if not _pointing:

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Selecting a wing in flight
+
+Right-clicking the selected enemy’s health bar or tapping it in portrait now attacks that enemy. Both [browser captures](proofs/expedition-wingpick-3978D9pF/marker.webp) came from expedition-party-battle.mjs --target-marker, with --touch for portrait. Each sent engage:lock_scribe without a ground move. Godot headless field_pick_test.gd checked both bat and boss wings through two poses and field_target_test.gd checked marker bounds and stale targets. All 880 client tests passed. Native visual review remains open.
+
 ## December 20 · Reading the next basic heal
 
 In party combat, a mint cross and countdown mark the healer’s current choice. The timer measures basic action recovery. A new injury, blocked view, handoff, spell or change of orders can move or clear the marker. The health fill stays visible. A committed spell still shows the striped forecast and HP amount.

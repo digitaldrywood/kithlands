@@ -2,6 +2,28 @@ extends RefCounted
 const Sign := preload("res://field_sign.gd")
 
 
+static func wing_depth(actor, camera: Camera3D, mouse: Vector2) -> float:
+	var origin := camera.project_ray_origin(mouse)
+	var direction := camera.project_ray_normal(mouse)
+	var depth := INF
+	for side in ["WingL", "WingR"]:
+		var wing := actor.body.get_node_or_null(side) as MeshInstance3D
+		if not wing or not wing.is_visible_in_tree() or not (wing.layers & camera.cull_mask):
+			continue
+		var local := wing.global_transform.affine_inverse()
+		var start := local * origin
+		var ray := local.basis * direction
+		if wing.get_aabb().intersects_ray(start, ray) == null:
+			continue
+		var surface := wing.mesh.generate_triangle_mesh()
+		if not surface:
+			continue
+		var hit := surface.intersect_ray(start, ray)
+		if hit:
+			depth = minf(depth, -camera.to_local(wing.to_global(hit.position)).z)
+	return depth
+
+
 static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, touch: bool) -> String:
 	var best := INF
 	var front := INF
@@ -25,6 +47,14 @@ static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, 
 		var width := camera.unproject_position(chest).distance_to(
 			camera.unproject_position(chest + camera.global_basis.x * height.y * .16)
 		)
+		if actor.get("kind") in ["bat", "boss"]:
+			var wing := wing_depth(actor, camera, mouse)
+			if wing < INF:
+				if best > 0. or wing < front:
+					best = 0.
+					front = wing
+					chosen = actor.actor_id
+				continue
 		# Forgive small misses on touch without capturing distant movement clicks.
 		if gap > maxf(width, 38. if touch else 24.) + 9. / lens:
 			continue

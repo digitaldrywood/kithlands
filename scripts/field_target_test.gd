@@ -49,6 +49,18 @@ func run() -> void:
 	root.add_child(stage)
 	stage.add_child(hud)
 	hud.set_process(false)
+	hud.reticle._marked = "scribe"
+	for scale_ui: float in [.65, 1., 1.25]:
+		var origin := Vector2(420, 260)
+		hud.reticle._marker = Rect2(origin, Vector2(134, 58) * scale_ui)
+		var bar := origin + Vector2(99, 26) * scale_ui
+		assert(hud.reticle.hits_marker(bar, "scribe"))
+		assert(hud.reticle.hits_marker(origin + Vector2(24, 27) * scale_ui, "scribe"))
+		assert(not hud.reticle.hits_marker(bar, "captain"))
+		assert(not hud.reticle.hits_marker(origin + Vector2(103, 53) * scale_ui, "scribe"))
+		hud.sheet.hide()
+		assert(not hud.reticle.hits_marker(bar, "scribe"))
+		hud.sheet.show()
 	var selections := []
 	hud.select_caster.connect(func(id): selections.append(id))
 	hud.info = {"incoming": {"id": "scribe", "remaining": 1.2}}

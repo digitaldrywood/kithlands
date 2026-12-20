@@ -131,6 +131,7 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   },
   stdio: "inherit",
 });
+const marker = process.argv.includes("--target-marker");
 const enemyAim = process.argv.includes("--enemy-aim");
 if (enemyAim) {
   const state = JSON.parse(readFileSync(save, "utf8"));
@@ -160,7 +161,7 @@ if (splitThreat) {
 }
 const basicHeal = process.argv.includes("--basic-heal");
 const incoming = basicHeal || process.argv.includes("--incoming");
-if (incoming) {
+if (incoming || marker) {
   assert(!court && !detour && !reckoning && !splitThreat);
   // Isolate a single ordered Springwell. Keep other damage and automatic
   // healing out of the measurement window in this private save.
@@ -1548,6 +1549,33 @@ try {
     }
     assert.deepEqual(errors, []);
     console.log("PASS · Handoff uses the incoming hero’s heritage power");
+  } else if (marker) {
+    const opening = trace.at(-1);
+    assert.equal(opening.focus, "lock_scribe");
+    await page.waitForTimeout(1350);
+    const [x, y] = portrait ? [312, 220] : [655, 219];
+    if (!portrait) await page.mouse.move(x, y);
+    await page.waitForTimeout(150);
+    await shot("marker");
+    const selected = page.waitForRequest(
+      (r) => {
+        if (!r.url().includes("/step?")) return false;
+        const command = r.postDataJSON();
+        return Boolean(command.target || command.go || command.action);
+      },
+      { timeout: 5000 },
+    );
+    if (portrait) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y, { button: "right" });
+    const command = (await selected).postDataJSON();
+    assert.equal(
+      command.action,
+      "engage:" + opening.focus,
+      JSON.stringify(command),
+    );
+    assert(!command.go);
+    assert.deepEqual(errors, []);
+    console.log("PASS · Health marker issued", command.action);
   } else if (basicHeal) {
     const start = await waitFor((f) => f.autoHeal[0] > 0);
     await page.waitForTimeout(180);
