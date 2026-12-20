@@ -82,6 +82,9 @@ func (f *fieldSession) conversation() *councilCard {
 	if f.pending != "" {
 		return nil
 	}
+	if f.meeting.routeSupply != nil {
+		return f.routeSupplyCard()
+	}
 	if f.meeting.project != "" {
 		return f.projectCard()
 	}
@@ -206,6 +209,13 @@ func (f *fieldSession) reply(action string) {
 	}
 	if c.Dismiss != "" && action == "reply:"+c.Dismiss {
 		f.meeting = questMeeting{}
+		return
+	}
+	if r := f.meeting.routeSupply; r != nil {
+		if action == "reply:"+c.Replies[1].ID {
+			f.meeting = questMeeting{}
+			f.advanceRoute(*r, f.wildStep(*r))
+		}
 		return
 	}
 	if c.Solved {

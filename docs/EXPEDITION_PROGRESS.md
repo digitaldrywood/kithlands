@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Sharing supplies on the Far Roads
+
+The shell font now asks before using a night reed promised to another quest. [Desktop and portrait](proofs/expedition-reeds-BQH1CadZ/reeds.webp) show the remaining count and competing quest. Both Chrome runs of expedition-council.mjs 22186 oren --route-supply (--keyboard and --portrait) used F and keys 1 and 2 to keep, reopen and spend. TestRouteSupplyHandoff reproduced eight conflicts before the fix and checked stale replies, duplicate spending and spare stock. TestWildHuntGuidance checked all four districts for accepted hunts, turn-ins, explicit pins and the next offer. The targeted Wild, Guidance and supply handoff tests and make balance-sim passed. Physical touch and native rendering remain open.
+
 ## December 20 · Selecting a wing in flight
 
 Right-clicking the selected enemy’s health bar or tapping it in portrait now attacks that enemy. Both [browser captures](proofs/expedition-wingpick-3978D9pF/marker.webp) came from expedition-party-battle.mjs --target-marker, with --touch for portrait. Each sent engage:lock_scribe without a ground move. Godot headless field_pick_test.gd checked both bat and boss wings through two poses and field_target_test.gd checked marker bounds and stale targets. All 880 client tests passed. Native visual review remains open.

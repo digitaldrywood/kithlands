@@ -262,6 +262,35 @@ func TestWildDistrictHunts(t *testing.T) {
 	}
 }
 
+func TestWildHuntGuidance(t *testing.T) {
+	for _, r := range fresh(t).wild.Regions {
+		t.Run(r.ID, func(t *testing.T) {
+			f := fresh(t)
+			h := r.Hunt
+			f.warp(f.place(h.Host).point)
+			f.questItem(h.Host, 1)
+			for _, n := range []int{0, h.Goal} {
+				f.Marks["hunt:"+h.Host] = n
+				v := fieldFrame{Level: r.Level}
+				f.wildFrame(&v)
+				if got := v.guidance(); got != h.Host {
+					t.Fatalf("hunt at %d/%d lost to %s", n, h.Goal, got)
+				}
+				v.Pinned = r.ID
+				if got := v.guidance(); got != r.ID {
+					t.Fatal("hunt displaced explicit route pin", got)
+				}
+			}
+			f.questItem("done:"+h.Host, 1)
+			v := fieldFrame{Level: r.Level}
+			f.wildFrame(&v)
+			if got := v.guidance(); got != r.ID {
+				t.Fatal("paid hunt displaced next offer", got)
+			}
+		})
+	}
+}
+
 func TestWildSharedPatrolNotice(t *testing.T) {
 	for _, r := range fresh(t).wild.Regions {
 		for i, step := range r.Steps {

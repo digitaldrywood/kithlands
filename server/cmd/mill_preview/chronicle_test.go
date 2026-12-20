@@ -630,6 +630,19 @@ func TestCouncilFixture(t *testing.T) {
 		f.warp(f.place(d.stepID(councilVisit)).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_KEPT") == "1" {
 		replayKeptPledge(f, d, 0)
+	} else if os.Getenv("KITHLANDS_COUNCIL_SUPPLY") == "1" {
+		r := f.wild.Regions[slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.ID == "brine" })]
+		q := f.memories[slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == memoryID("oren", 0) })]
+		f.unlock(q.Companion)
+		f.swap(q.Companion)
+		f.Chapters = map[string]int{q.Companion: len(f.story(q.Companion).Steps)}
+		f.questItem("accepted:"+q.ID, 1)
+		f.routeReply(r, "accept")
+		f.Marks["route:"+r.ID] = 3
+		f.Pinned = r.ID
+		f.setCount(q.Item, q.Goal)
+		f.recordRouteSupply(q.Item, r.Steps[3].Source)
+		f.warp(f.place(r.Steps[3].Site).add(point{Z: 1.2}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_COMMISSION") == "1" {
 		f = competingTopics(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_RELIC") == "1" {

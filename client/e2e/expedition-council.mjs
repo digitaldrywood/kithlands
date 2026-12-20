@@ -15,6 +15,7 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const ledger = process.argv.includes("--ledger");
+const supply = process.argv.includes("--route-supply");
 const commission = process.argv.includes("--commission");
 const benched = process.argv.includes("--benched");
 const relic = process.argv.includes("--relic");
@@ -45,6 +46,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
     KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
     KITHLANDS_COUNCIL_HERO: hero,
@@ -140,6 +142,24 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (supply) {
+    const card = await open();
+    assert.equal(card.dismiss, "keep:brine_2");
+    assert.match(card.question, /4 to 3/);
+    await shot("supplies");
+    const declined = frame(
+      (f) => !f.council && f.available.includes("brine_2"),
+    );
+    await press("1");
+    await declined;
+    assert.deepEqual((await open()).replies, card.replies);
+    const spent = frame((f) => !f.council && f.available.includes("brine_3"));
+    await press("2");
+    await spent;
+    assert.deepEqual(errors, []);
+    console.log("PASS route supply review");
+    return;
+  }
   if (kept) {
     const card = await open();
     assert(card.solved);

@@ -306,20 +306,63 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 			_, f.Progress.Message = f.routeObjective(r, step)
 			return true
 		}
-		if step.Item != "" && (!f.hasRouteSupply(step) || !f.take(step.Item, 1)) {
-			_, f.Progress.Message = f.routeObjective(r, step)
-			return true
-		}
 		if step.Item != "" {
-			delete(f.Marks, step.supplyKey())
-			delete(f.Marks, "recovery:"+step.Site)
+			if !f.hasRouteSupply(step) {
+				_, f.Progress.Message = f.routeObjective(r, step)
+				return true
+			}
+			if f.supplyCard(r, step) != nil {
+				f.meeting = questMeeting{routeSupply: &r}
+				f.events = append(f.events, fieldEvent{Kind: "council", Target: step.Site})
+				return true
+			}
 		}
-		f.questItem("route:"+r.ID, 1)
-		f.events = append(f.events, fieldEvent{Kind: "chime", Target: s.ID})
-		f.Progress.Message = f.routeClue(r, i+1)
+		f.advanceRoute(r, i)
 		return true
 	}
 	return true
+}
+
+func (f *fieldSession) advanceRoute(r wildRegion, i int) {
+	step := r.Steps[i]
+	if step.Item != "" {
+		if !f.take(step.Item, 1) {
+			return
+		}
+		delete(f.Marks, step.supplyKey())
+		delete(f.Marks, "recovery:"+step.Site)
+	}
+	f.questItem("route:"+r.ID, 1)
+	f.events = append(f.events, fieldEvent{Kind: "chime", Target: step.Site})
+	f.Progress.Message = f.routeClue(r, i+1)
+}
+
+func (f *fieldSession) supplyCard(r wildRegion, step wildStep) *councilCard {
+	token, warning := f.supplyRisk(r.ID, map[string]int{step.Item: 1})
+	if warning == "" {
+		return nil
+	}
+	return &councilCard{
+		Name: "Quest supplies", HeroID: f.Lineup[f.Leader], Quest: r.Title, Clue: step.Objective, Question: warning,
+		Dismiss: "keep:" + step.Site,
+		Replies: []answer{
+			{ID: "keep:" + step.Site, Label: "Keep my supplies"},
+			{ID: "spend:" + step.Site + token, Label: "Use 1 × " + f.material(step.Item).Name},
+		},
+	}
+}
+
+func (f *fieldSession) routeSupplyCard() *councilCard {
+	r := *f.meeting.routeSupply
+	i := f.wildStep(r)
+	if i == 0 || i >= len(r.Steps) || f.inBattle() {
+		return nil
+	}
+	step := r.Steps[i]
+	if step.Item == "" || !f.near(f.place(step.Site)) || !f.hasRouteSupply(step) || step.Guardian != "" && f.Marks["guardian:"+step.Guardian] == 0 {
+		return nil
+	}
+	return f.supplyCard(r, step)
 }
 
 func (f *fieldSession) routeStatus(r wildRegion) string {
@@ -698,7 +741,13 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	}
 	for _, r := range regions {
 		if f.Marks[r.Hunt.Host] > 0 || f.inHuntDistrict(r, pos) || f.Pinned == r.Hunt.Host {
-			frame.Quests = append(frame.Quests, f.huntNotice(r))
+			hunt := f.huntNotice(r)
+			hunt.Local = !hunt.Done && !hunt.Offer && f.inHuntDistrict(r, pos)
+			if hunt.Local && (hunt.Ready || f.wildStep(r) == 0) {
+				frame.Quests = slices.Insert(frame.Quests, 0, hunt)
+			} else {
+				frame.Quests = append(frame.Quests, hunt)
+			}
 		}
 	}
 	f.crossingFrame(frame)

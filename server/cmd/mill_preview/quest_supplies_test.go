@@ -740,6 +740,68 @@ func TestCompanionSupplyJournal(t *testing.T) {
 	}
 }
 
+func TestRouteSupplyHandoff(t *testing.T) {
+	book := fresh(t)
+	pairs := 0
+	for _, region := range book.wild.Regions {
+		for i, step := range region.Steps {
+			if step.Item == "" {
+				continue
+			}
+			for _, q := range book.memories {
+				if q.Item != step.Item {
+					continue
+				}
+				pairs++
+				t.Run(region.ID+"/"+q.ID, func(t *testing.T) {
+					f := fresh(t)
+					f.questItem("accepted:"+q.ID, 1)
+					f.routeReply(region, "accept")
+					f.Marks["route:"+region.ID] = i
+					f.Marks["guardian:"+step.Guardian] = 1
+					f.setCount(q.Item, q.Goal)
+					f.recordRouteSupply(q.Item, step.Source)
+					site := f.place(step.Site)
+					f.warp(site.point)
+					f.wildSite(site)
+					card := f.conversation()
+					if card == nil || !strings.Contains(card.Question, q.Name) || len(card.Replies) != 2 || f.count(q.Item) != q.Goal || f.wildStep(region) != i {
+						t.Fatal("route did not protect quest supplies", card, f.count(q.Item), f.wildStep(region))
+					}
+					f.reply("reply:" + card.Dismiss)
+					if f.conversation() != nil || f.count(q.Item) != q.Goal || f.wildStep(region) != i {
+						t.Fatal("declining changed the route")
+					}
+					f.wildSite(site)
+					confirm := "reply:" + card.Replies[1].ID
+					f.setCount(q.Item, q.Goal+1)
+					f.reply(confirm)
+					if f.wildStep(region) != i || f.count(q.Item) != q.Goal+1 {
+						t.Fatal("stale review consumed supplies")
+					}
+					f.setCount(q.Item, q.Goal)
+					f.wildSite(site)
+					f.reply(confirm)
+					f.reply(confirm)
+					if f.wildStep(region) != i+1 || f.count(q.Item) != q.Goal-1 {
+						t.Fatal("confirmed handoff failed")
+					}
+					f.Marks["route:"+region.ID] = i
+					f.setCount(q.Item, q.Goal+1)
+					f.recordRouteSupply(q.Item, step.Source)
+					f.wildSite(site)
+					if f.wildStep(region) != i+1 || f.count(q.Item) != q.Goal || f.conversation() != nil {
+						t.Fatal("spare supply blocked")
+					}
+				})
+			}
+		}
+	}
+	if pairs != 8 {
+		t.Fatal("unexpected route conflicts", pairs)
+	}
+}
+
 func TestCompanionRouteHandoff(t *testing.T) {
 	book := fresh(t)
 	pairs := 0
