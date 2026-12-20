@@ -84,6 +84,7 @@ try {
     const elapsed = await page.evaluate(() => Math.round(performance.now()));
     console.log("Arrival", label, elapsed, "ms");
   };
+  const heritage = process.argv.includes("--heritage");
   const homelands = process.argv.includes("--homelands");
   const releases = process.argv.includes("--releases");
   const practice = releases || process.argv.includes("--practice");
@@ -96,10 +97,11 @@ try {
     practice ||
     compare ||
     homelands ||
+    heritage ||
     process.argv.includes("--draft");
   const crestHero = crests && !draft ? (touch ? "rook" : "fenn") : null;
   const creations = [];
-  if (practice || compare) {
+  if (practice || compare || heritage) {
     page.on("request", (r) => {
       if (r.method() !== "POST" || new URL(r.url()).pathname !== "/step")
         return;
@@ -188,6 +190,44 @@ try {
       touch ? 790 : 151 + fraction * 273,
     );
   };
+  if (heritage) {
+    const { roster } = await (await first).json();
+    assert.equal(roster.length, 9);
+    await press(touch ? 175 : 203, 555);
+    for (const [i, founder] of roster.entries()) {
+      assert(founder.lineage_preview.description);
+      await press(
+        (touch ? 74 : 101) + 112 * (i % 3),
+        196 + 111 * Math.floor(i / 3),
+      );
+      await shot("heritage-" + founder.id);
+    }
+    await press(touch ? 74 : 101, 196);
+    await press(touch ? 175 : 203, 657);
+    await shot("culture");
+    if (touch) await press(691, 905);
+    else {
+      await page.keyboard.press("Escape");
+      await shot("back");
+      const count = roster[0].classes.length;
+      await choosePath(0, count);
+      await shot("selected");
+      await page.mouse.move(1065, 151 + (1.5 * 273) / count);
+      const comparison = () =>
+        page.screenshot({ clip: { x: 905, y: 500, width: 320, height: 98 } });
+      await shot("pointer");
+      const hunter = await comparison();
+      await page.keyboard.press("Tab");
+      await shot("first-tab");
+      await page.keyboard.press("Tab");
+      await shot("keyboard");
+      assert(!hunter.equals(await comparison()), "Tab kept the hover preview");
+      await page.mouse.move(1075, 151 + (1.5 * 273) / count);
+      await shot("pointer-return");
+      assert(hunter.equals(await comparison()), "Mouse did not regain preview");
+    }
+    assert.deepEqual(creations, [], "Inspection created a hero");
+  }
   if (releases) {
     const { roster } = await (await first).json();
     for (const [hero, path] of [

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Inspecting ancestry skills
+
+In Choose Your Hero, open [Watch Cord](proofs/expedition-heritage-yn9Gq8Ma/alden.webp) or [Moonwell](proofs/expedition-heritage-yn9Gq8Ma/mira.webp) below the passive. Changing ancestry keeps the panel open. All nine [desktop](proofs/expedition-heritage-yn9Gq8Ma/ancestry.webp) and [portrait touch](proofs/expedition-heritage-yn9Gq8Ma/touch.webp) panels show the effect, mana, cooldown, level and party requirement from the creation response. In the [class comparison](proofs/expedition-heritage-yn9Gq8Ma/focus.webp), Tab moves the preview from Pine Hunter to Springkeeper even while the pointer rests on Pine Hunter. Moving the mouse returns to Pine Hunter. Verified in headless Chromium with expedition-headwear.mjs --heritage and --heritage --touch through level one creation and reload. TestFounderHTTP checks that ordinary play omits preview data. Physical tablet review remains open.
+
 ## December 20 · Tracking the main story again
 
 [The First Watch and Kit’s hand-in](proofs/expedition-retrack-eATP0VlG/journal.webp) on a 720 × 1152 touch viewport. With the stamp pinned, selecting the main story now offers Track main story. Tapping it exposes Show on map, leaves the offer unaccepted and keeps the hero in place. Pinning the return again and talking to Kit paid six gold. When a speaker is already nearby, the conversation and tracking controls are both available. Tracking an active guide defers the earlier errand until the guide pauses. Tracking a visit clears the town task bearing and keeps the Vale selection.

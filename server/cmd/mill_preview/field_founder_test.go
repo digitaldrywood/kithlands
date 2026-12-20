@@ -29,6 +29,9 @@ func TestFounderHTTP(t *testing.T) {
 		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
 			t.Fatal(err)
 		}
+		if !v.Creating && strings.Contains(w.Body.String(), `"lineage_preview"`) {
+			t.Fatal("creation skill previews leaked into a field frame")
+		}
 		return v
 	}
 	v := post(`{"init":true}`)
@@ -40,7 +43,12 @@ func TestFounderHTTP(t *testing.T) {
 		t.Fatal("incomplete creation frame")
 	}
 	guides := make(map[string]ClassGuide)
+	ancestry := fresh(t).rules.Ancestry
 	for _, h := range v.Roster {
+		want := ancestry[h.ID]
+		if h.LineagePreview == nil || *h.LineagePreview != want.fieldSkill || h.LineageID != want.ID || h.LineageLevel != want.Unlock || h.LineageSkill != want.Name {
+			t.Fatalf("wrong ancestry preview for %s: %+v", h.ID, h.LineagePreview)
+		}
 		guides[h.Trait] = h.ClassGuide
 	}
 	for _, h := range v.Roster {

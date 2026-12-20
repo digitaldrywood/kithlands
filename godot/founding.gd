@@ -105,6 +105,9 @@ var comparisons: Array[Button] = []
 var compare_tabs: Array[Button] = []
 var show_skills := false
 var comparing := false
+var heritage_button: Button
+var heritage := false
+var keyboard_navigation := false
 var homeland_button: Button
 var back_to_classes: Button
 var exploring := false
@@ -220,9 +223,10 @@ func _ready() -> void:
 	edit_button = _button(_toggle_style)
 	zoom_button = _button(_toggle_zoom)
 	armor_button = _button(_toggle_armor)
-	homeland_button = _button(_toggle_homeland)
+	heritage_button = _button(_toggle_homeland.bind(true))
+	homeland_button = _button(_toggle_homeland.bind(false))
 	homeland_button.accessibility_name = "Explore homeland"
-	back_to_classes = _button(_toggle_homeland)
+	back_to_classes = _button(_return_to_classes)
 	back_to_classes.accessibility_name = "Back to classes"
 	back_to_classes.hide()
 	for direction in [-1, 1]:
@@ -348,14 +352,21 @@ func _toggle_comparison() -> void:
 	panel.queue_redraw()
 
 
-func _toggle_homeland() -> void:
+func _return_to_classes() -> void:
+	var source := heritage_button if heritage else homeland_button
+	_toggle_homeland(heritage)
+	source.grab_focus()
+
+
+func _toggle_homeland(ability: bool) -> void:
 	if comparing:
 		_toggle_comparison()
 	_cancel_practice()
-	exploring = not exploring
+	exploring = not exploring or ability != heritage
+	heritage = exploring and ability
 	compare_button.visible = not exploring
 	practice.visible = not exploring
-	homeland_button.accessibility_name = "Show classes" if exploring else "Explore homeland"
+	homeland_button.accessibility_name = "Show classes" if exploring and not heritage else "Explore homeland"
 	back_to_classes.visible = exploring
 	begin.visible = not exploring
 	if not exploring:
@@ -370,10 +381,11 @@ func _toggle_style() -> void:
 	if comparing:
 		_toggle_comparison()
 	if exploring:
-		_toggle_homeland()
+		_return_to_classes()
 	_cancel_practice()
 	editing = not editing
 	homeland_button.visible = not editing
+	heritage_button.visible = not editing and roster[index].has("lineage_preview")
 	for b in heroes:
 		b.visible = not editing
 	for b in adjustments + tools:
@@ -495,6 +507,13 @@ func _rotate(event: InputEvent) -> void:
 # sends pointer clicks immediately. Deliver pending letters while the
 # name field still owns focus, before a click can select another draft.
 func _input(event: InputEvent) -> void:
+	if visible:
+		if event is InputEventKey and event.pressed and not keyboard_navigation:
+			keyboard_navigation = true
+			panel.queue_redraw()
+		elif keyboard_navigation and (event is InputEventMouse or event is InputEventScreenTouch):
+			keyboard_navigation = false
+			panel.queue_redraw()
 	if event is InputEventScreenTouch and not event.pressed:
 		preview_touches.erase(event.index)
 		if preview_touches.is_empty():
@@ -512,8 +531,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_comparison()
 		compare_button.grab_focus()
 	elif exploring:
-		_toggle_homeland()
-		homeland_button.grab_focus()
+		_return_to_classes()
 	elif editing:
 		_toggle_style()
 		edit_button.grab_focus()
@@ -630,6 +648,11 @@ func _choose(i: int) -> void:
 	manual_angle = false
 	turn = 0.55 if h.id == "fenn" else 0.19
 	nickname.placeholder_text = h.name
+	heritage_button.visible = not editing and h.has("lineage_preview")
+	if heritage_button.visible:
+		heritage_button.accessibility_name = "Inspect %s, level %d, %d heroes" % [
+			h.lineage_skill, h.lineage_level, h.lineage_preview.min_party
+		]
 	panorama = load("res://gallery/%s.webp" % h.id)
 	hall.set_shader_parameter("homeland", panorama)
 	for j in heroes.size():
@@ -840,6 +863,8 @@ func _layout() -> void:
 	practice.size = Vector2(411 if portrait else 338, 58)
 	begin.position = Vector2(472, 864) if portrait else Vector2(896, 601)
 	begin.size = Vector2(338, 66)
+	heritage_button.position = Vector2(edit_button.position.x, 536)
+	heritage_button.size = Vector2(332, 40)
 	homeland_button.position = Vector2(edit_button.position.x, 634)
 	homeland_button.size = Vector2(332, 44)
 	back_to_classes.position = Vector2(581, 882) if portrait else Vector2(913, 611)
@@ -955,7 +980,7 @@ func _chevron(box: Rect2, forward: bool, surface: Control = panel) -> void:
 
 
 func _plate(b: Button, chosen: bool) -> Rect2:
-	var active := b.is_hovered() or b.has_focus()
+	var active := b.has_focus() if keyboard_navigation else b.is_hovered()
 	var border := GOLD if chosen else Color("b69461") if active else Color("384654")
 	var fill := Color("302a26") if chosen else Color("223444") if active else Color("101b28")
 	var rect := b.get_rect()
@@ -1052,23 +1077,56 @@ func _draw_gallery(h: Dictionary) -> void:
 		_text(race_names[i], box.position.x, box.end.y - 9, box.size.x, size, DIM)
 	_rule(x + 4, 461, 324)
 	panel.draw_string(
-		display, Vector2(x, 487), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 21, MILK
+		display, Vector2(x, 483), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 21, MILK
 	)
-	_text("Passive   ·   " + h.passive.name, x, 512, 332, 17, GOLD, true)
-	_text(h.passive.description, x, 535, 332, 17, DIM)
-	_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 560, 332, 16, DIM, true)
-	var rect := _plate(homeland_button, exploring)
+	_text("Passive   ·   " + h.passive.name, x, 505, 332, 17, GOLD, true)
+	_text(h.passive.description, x, 527, 332, 17, DIM)
+	if heritage_button.visible:
+		var skill: Dictionary = h.lineage_preview
+		var box := _plate(heritage_button, heritage)
+		panel.draw_texture_rect(HUD.ICONS[skill.icon], Rect2(x + 7, 541, 30, 30), false)
+		var label := "%s  ·  Lv %d  ·  %d heroes" % [h.lineage_skill, h.lineage_level, skill.min_party]
+		_text(label, x + 38, 562, 264, _fit_size(bold, label, 264, 16), GOLD, true)
+		_chevron(Rect2(x + 300, box.position.y, 30, box.size.y), not heritage)
+	else:
+		_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 560, 332, 16, DIM, true)
+	var rect := _plate(homeland_button, exploring and not heritage)
 	_text(homeland_button.accessibility_name, x, rect.position.y + 29, rect.size.x, 18, GOLD, true)
 
 
+func _draw_heritage(h: Dictionary) -> void:
+	var skill: Dictionary = h.lineage_preview
+	var x := 265 if portrait else 903
+	var w := 545 if portrait else 324
+	var image := Rect2(64, 770, 148, 148) if portrait else Rect2(991, 132, 148, 148)
+	panel.draw_style_box(_style(INK, EDGE, 5), image.grow(6))
+	panel.draw_texture_rect(HUD.ICONS[skill.icon], image, false)
+	_text("A N C E S T R A L   S K I L L", x, 731 if portrait else 104, w, 14, GOLD, true)
+	panel.draw_string(display, Vector2(x, 765 if portrait else 327), h.lineage_skill, HORIZONTAL_ALIGNMENT_CENTER, w, 24, MILK)
+	panel.draw_multiline_string(regular, Vector2(x, 800 if portrait else 367), skill.description, HORIZONTAL_ALIGNMENT_CENTER, w, 18, -1, MILK)
+	_rule(x + 22, 854 if portrait else 467, w - 44)
+	var details := 300 if portrait else w
+	_text("Requires level %d and %d heroes" % [h.lineage_level, skill.min_party], x, 894 if portrait else 505, details, 17, GOLD, true)
+	_text("%d mana   ·   %ds cooldown" % [skill.cost, skill.cooldown], x, 924 if portrait else 539, details, 17, MILK)
+
+
 func _draw_homeland(h: Dictionary) -> void:
+	var close := _plate(back_to_classes, false)
+	_text(back_to_classes.accessibility_name, close.position.x + 10, close.position.y + 32, close.size.x - 10, 18, GOLD, true)
+	_chevron(Rect2(close.position, Vector2(50, close.size.y)), false)
+	if heritage:
+		_draw_heritage(h)
+	else:
+		_draw_culture(h)
+
+
+func _draw_culture(h: Dictionary) -> void:
 	var image := Rect2(34, 738, 208, 208) if portrait else Rect2(961, 164, 208, 208)
 	var x := 265 if portrait else 903
 	var width := 545 if portrait else 324
 	var title_y := 743 if portrait else 135
 	var copy_y := 777 if portrait else 408
 	var shop_y := 883 if portrait else 523
-	var close := _plate(back_to_classes, false)
 	panel.draw_style_box(_style(INK, EDGE, 5), image.grow(6))
 	panel.draw_texture_rect(panorama, image, false)
 	panel.draw_rect(image, GOLD, false, 1.)
@@ -1089,11 +1147,6 @@ func _draw_homeland(h: Dictionary) -> void:
 		_text("V I L L A G E   W O R K S H O P", x, shop_y, shop_width, 13, GOLD, true)
 		_text(workshops[h.id], x, shop_y + 28, shop_width, 19, MILK, true)
 		_text(artisans.get(h.id, ""), x, shop_y + 51, shop_width, 16, DIM)
-	_text(
-		back_to_classes.accessibility_name, close.position.x + 10, close.position.y + 32,
-		close.size.x - 10, 18, GOLD, true
-	)
-	_chevron(Rect2(close.position, Vector2(50, close.size.y)), false)
 
 
 func _draw_world(h: Dictionary) -> void:
@@ -1253,7 +1306,7 @@ func _class_delta(option: Dictionary, selected: Dictionary) -> String:
 func _inspected_class(choices: Array) -> int:
 	for buttons in [classes, comparisons]:
 		for i in choices.size():
-			if buttons[i].visible and buttons[i].is_hovered():
+			if not keyboard_navigation and buttons[i].visible and buttons[i].is_hovered():
 				return i
 	for buttons in [classes, comparisons]:
 		for i in choices.size():

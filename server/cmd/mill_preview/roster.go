@@ -44,16 +44,17 @@ type fieldHero struct {
 	Primaries     []string               `json:"primaries"`
 	restedView
 	ClassGuide
-	Hunt          *huntPreview    `json:"hunt,omitempty"`
-	GuideOffer    *journalEntry   `json:"guide_offer,omitempty"`
-	PendingGuide  *journalEntry   `json:"pending_guide,omitempty"`
-	PendingErrand *journalEntry   `json:"pending_errand,omitempty"`
-	VisitOpen     bool            `json:"visit_open,omitempty"`
-	StoryTitle    string          `json:"story_title,omitempty"`
-	History       []storyNote     `json:"history,omitempty"`
-	Locker        *personalLocker `json:"locker,omitempty"`
-	StarterArmor  string          `json:"starter_armor"`
-	StarterProp   string          `json:"starter_prop"`
+	Hunt           *huntPreview    `json:"hunt,omitempty"`
+	GuideOffer     *journalEntry   `json:"guide_offer,omitempty"`
+	PendingGuide   *journalEntry   `json:"pending_guide,omitempty"`
+	PendingErrand  *journalEntry   `json:"pending_errand,omitempty"`
+	VisitOpen      bool            `json:"visit_open,omitempty"`
+	StoryTitle     string          `json:"story_title,omitempty"`
+	History        []storyNote     `json:"history,omitempty"`
+	Locker         *personalLocker `json:"locker,omitempty"`
+	StarterArmor   string          `json:"starter_armor"`
+	StarterProp    string          `json:"starter_prop"`
+	LineagePreview *fieldSkill     `json:"lineage_preview,omitempty"`
 
 	ArmorType    string       `json:"armor_type"`
 	Paths        []string     `json:"paths,omitempty"`
@@ -576,6 +577,9 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].LineageID = lineage.ID
 		v.Roster[i].LineageSkill = lineage.Name
 		v.Roster[i].LineageLevel = lineage.Unlock
+		if v.Creating {
+			v.Roster[i].LineagePreview = &lineage.fieldSkill
+		}
 		v.Roster[i].masteryView = f.masteryView(h.ID)
 		v.Roster[i].Primaries = f.primaries(h.ID)
 		v.Roster[i].restedView = f.restedView(h.ID)
