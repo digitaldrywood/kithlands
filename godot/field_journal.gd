@@ -83,7 +83,7 @@ const NOTES := [
 		"Heal or attack?",
 		"Mana and threat",
 		"Shift-click a portrait or press Shift + F1–F3 to heal that ally. Group heals still cover visible allies. Press T to edit healer orders.",
-		"Tap Orders, choose the healer and edit Normal.",
+		"Hold the heal icon beside an injured ally to inspect. Tap to heal. Use the action bar for group heals. Tap Orders to edit healer priorities.",
 		(
 			"Enable Deal damage and Avoid aggro. Set Keep mana to reserve energy for"
 			+ " healing. The healer attacks when allies are safe and threat is low."

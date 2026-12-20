@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Checking a targeted heal
+
+[Hover over Rook](proofs/expedition-patient-PlwcCVYa/hover.webp) or [hold the heal icon](proofs/expedition-patient-PlwcCVYa/hold.webp) to see the actual spell rank and effective HP gain or the reason the cast would fail. [Tapping after release](proofs/expedition-patient-PlwcCVYa/tap.webp) restored exactly 5 HP to Rook while Mira stayed in control. Alden also gained 9 HP from an independent automatic heal. The browser check distinguishes manual requests from automatic actions and verifies the selected recipient, amount and cooldown. Run node client/e2e/expedition-turn.mjs PORT --directed-mend with and without --portrait. Both layouts passed in headless Chromium. TestDirectedMendPreview covers missing healers, blocked sightlines, group spells, HP limits and unchanged resources during inspection. Physical touch and native rendering remain open.
+
 ## December 20 · Choosing the second survey stop
 
 After the first ribbon or lamp, the completed site names both remaining choices. The map keeps the explored landmark but retires its objective ring. [Kest in portrait](proofs/expedition-roost-Vv088MGd/kest.webp) has Shrike and Kite left. [Sol in landscape](proofs/expedition-roost-Vv088MGd/sol.webp) has Seal and Heron. Headless Chromium resumed disposable saves with all three sites explored and the two unfinished sites prepared. The server response listed both alternatives in each case. TestDetourSurveyRefuges verifies all spared sites, including split visits and reloads, and TestDetourCampaign checks repeatable puzzle stations.

@@ -12,6 +12,8 @@ var intercept := Button.new()
 var _defended := ""
 var mend := Button.new()
 var _patient := ""
+var _mend_serial := 0
+var _mend_started := 0
 
 
 func begin_intercept(hud, slot: int) -> void:
@@ -49,13 +51,31 @@ func draw_intercept(hud, member: Dictionary) -> void:
 func begin_mend(hud, slot: int) -> void:
 	var m: Dictionary = hud.info.party[slot]
 	_patient = m.get("hero_id", m.id)
+	_mend_started = Time.get_ticks_msec()
+	hud.inspected_slot = -1
+	_mend_serial += 1
+	var ticket := _mend_serial
+	await get_tree().create_timer(.45).timeout
+	if ticket != _mend_serial or not mend.is_pressed() or not mend.is_visible_in_tree():
+		return
+	var patient := _patient
+	_patient = ""
+	if slot < hud.info.party.size():
+		var current: Dictionary = hud.info.party[slot]
+		if patient == current.get("hero_id", current.id):
+			_inspect(hud, slot)
 
 
 func request_mend(hud, slot: int) -> void:
-	if not mend.visible or slot >= hud.info.party.size():
+	_mend_serial += 1
+	if not _patient or not mend.is_visible_in_tree() or slot >= hud.info.party.size():
 		return
 	var m: Dictionary = hud.info.party[slot]
-	if _patient == m.get("hero_id", m.id) and m.hp > 0 and m.hp < m.max_hp:
+	if _patient != m.get("hero_id", m.id) or m.hp <= 0 or m.hp >= m.max_hp:
+		return
+	if Time.get_ticks_msec() - _mend_started >= 450:
+		_inspect(hud, slot)
+	else:
 		hud.ordered.emit("mend:" + _patient)
 
 
@@ -158,6 +178,10 @@ static func hint(
 	elif aid in ["rally", "walk", "help"]:
 		var verb := "Rally" if aid == "rally" else "help up"
 		lines.append("Tap to " + verb if touch else "Click or press F%d to %s" % [slot + 1, verb])
+	if member.get("mend_preview", ""):
+		lines.append(member.mend_preview)
+		if touch:
+			lines.append("Heal icon   ·   Tap to request")
 	var details := summary(member, leading, party_size)
 	if details:
 		lines.append(details)

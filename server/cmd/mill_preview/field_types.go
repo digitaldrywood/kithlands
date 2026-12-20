@@ -205,6 +205,7 @@ type fieldMember struct {
 	Quickstep    float64   `json:"quickstep,omitempty"`
 	AutoHealIn   *float64  `json:"auto_heal_in,omitempty"`
 	IncomingHeal int       `json:"incoming_heal,omitempty"`
+	MendPreview  string    `json:"mend_preview,omitempty"`
 	Wound        float64   `json:"wound,omitempty"`
 	HealLoss     int       `json:"heal_loss,omitempty"`
 	Primaries    []string  `json:"primaries"`

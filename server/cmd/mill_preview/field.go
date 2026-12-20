@@ -1028,6 +1028,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		f.linkHint(&frame.Skills[i])
 		if skill.ID == "mend" {
 			frame.Skills[i].Forecast = f.mendForecast(frame.Skills[i], frame.Party)
+			f.previewDirectedMend(frame.Skills[i], frame.Party)
 		}
 	}
 	f.counterHint(frame.Skills)

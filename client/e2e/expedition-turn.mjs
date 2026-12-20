@@ -32,7 +32,9 @@ const guardian =
   !!exitSite || !!boat || process.argv.includes("--wild-guardian");
 const bellLedger = process.argv.includes("--bell-ledger");
 const keepsakeCamp = process.argv.includes("--keepsake-camp");
+const directedMend = process.argv.includes("--directed-mend");
 const fromCamp =
+  directedMend ||
   guardian ||
   targetTurn ||
   bellLedger ||
@@ -42,14 +44,26 @@ const veteranGuide = process.argv.includes("--veteran-guide");
 const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
 const keepsake = process.argv.includes("--keepsake");
-const upright = keepsake && process.argv.includes("--portrait");
+const upright =
+  (keepsake || directedMend) && process.argv.includes("--portrait");
 const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const subjects =
-  guardian || targetTurn || bellLedger || keepsake || keepsakeCamp
-    ? [[guardian || keepsake || keepsakeCamp ? "alden" : "rook"]]
+  directedMend ||
+  guardian ||
+  targetTurn ||
+  bellLedger ||
+  keepsake ||
+  keepsakeCamp
+    ? [
+        [
+          directedMend || guardian || keepsake || keepsakeCamp
+            ? "alden"
+            : "rook",
+        ],
+      ]
     : roster || founder
       ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
           .filter(({ id }) => !founder || id === founder)
@@ -70,7 +84,17 @@ for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (keepsake) {
+  if (directedMend) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestDirectedMendFixture$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: { ...process.env, KITHLANDS_MEND_FIXTURE: save },
+        stdio: "inherit",
+      },
+    );
+  } else if (keepsake) {
     execFileSync(
       "go",
       ["test", ".", "-run", "^TestKeepsakeReturn$/^alden$", "-count=1"],
@@ -274,6 +298,72 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (directedMend) {
+      const actions = [];
+      page.on("request", (r) => {
+        if (r.method() === "POST" && r.url().includes("/step?")) {
+          const action = r.postDataJSON()?.action;
+          if (action?.startsWith("mend")) actions.push(action);
+        }
+      });
+      const patient = first.party[1];
+      console.log(first.leader, patient.mend_preview);
+      assert.match(patient.mend_preview, /\+5 HP/);
+      assert.equal(first.leader, 2);
+      const point = { x: 307, y: 143 };
+      const input = await context.newCDPSession(page);
+      if (upright) {
+        await input.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [point],
+        });
+      } else await page.mouse.move(116, 109);
+      await page.waitForTimeout(1100);
+      await page.screenshot({ path: join(dir, "inspect.png") });
+      if (upright) {
+        await input.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      }
+      await page.waitForTimeout(450);
+      assert.deepEqual(actions, []);
+      const before = await command("");
+      assert.equal(before.leader, 2);
+      assert.equal(before.party[1].hp, patient.hp);
+      assert.equal(before.party[1].mend_preview, patient.mend_preview);
+      assert.equal(before.skills.find((s) => s.id === "mend").remaining, 0);
+      const cast = page.waitForResponse(
+        (r) =>
+          r.url().includes("/step?") &&
+          r.request().postDataJSON()?.action === "mend:rook",
+        { timeout: 8000 },
+      );
+      if (upright) await page.touchscreen.tap(point.x, point.y);
+      else {
+        await page.keyboard.down("Shift");
+        await page.mouse.click(116, 109);
+        await page.keyboard.up("Shift");
+      }
+      const after = await (await cast).json();
+      assert.deepEqual(actions, ["mend:rook"]);
+      assert.equal(after.leader, 2);
+      assert.equal(after.party[1].hp, patient.max_hp);
+      assert(
+        after.events.some(
+          (event) =>
+            event.kind === "mend" &&
+            event.target === "1" &&
+            event.amount === -5,
+        ),
+      );
+      assert(after.party[2].mana < before.party[2].mana);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: join(dir, "healed.png") });
+      assert.deepEqual(errors, []);
+      console.log("PASS directed heal");
+      continue;
+    }
     if (keepsakeCamp) {
       const pending = first.roster.find((h) => h.id === hero).pending_errand;
       assert.equal(pending.id, "keepsake_alden");

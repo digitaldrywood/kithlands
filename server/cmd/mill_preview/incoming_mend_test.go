@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"testing"
 )
 
@@ -362,5 +363,62 @@ func TestMendForecast(t *testing.T) {
 	gain := f.Progress.HP[striker] - hp[striker] + f.Progress.HP[healer] - hp[healer]
 	if want := fmt.Sprintf("2 allies   ·   +%d HP total", gain); before != want {
 		t.Fatalf("wound %q want %q", before, want)
+	}
+}
+
+func TestDirectedMendFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_MEND_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_MEND_FIXTURE")
+	}
+	f := marchingTrio(t)
+	f.rest(&f.Progress)
+	f.handoff(healer)
+	f.Progress.HP[tank] = 1
+	f.Progress.HP[striker] -= 5
+	f.FirstSteps = false
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDirectedMendPreview(t *testing.T) {
+	duo := fresh(t)
+	duo.unlock("rook")
+	duo.Progress.HP[tank] = 1
+	if got := duo.frame(false).Party[tank].MendPreview; got != "" {
+		t.Fatal("missing healer advertised a mend", got)
+	}
+	f := marchingTrio(t)
+	f.rest(&f.Progress)
+	f.Progress.HP[tank] = 1
+	f.Progress.HP[striker] -= 5
+	hp, mana := f.Progress.HP, f.Mana
+	party := f.frame(false).Party
+	m := party[striker]
+	want := fmt.Sprintf("Mend · +5 HP · %d → %d / %d", m.MaxHP-5, m.MaxHP, m.MaxHP)
+	if m.MendPreview != want || party[tank].MendPreview == "" || party[healer].MendPreview != "" || f.Progress.HP != hp || f.Mana != mana {
+		t.Fatal("wrong directed preview", m.MendPreview, party[tank].MendPreview, party[healer].MendPreview)
+	}
+	f.castFor("mend", f.Lineup[striker])
+	if f.Progress.HP[striker] != m.MaxHP || f.Progress.HP[tank] != 1 {
+		t.Fatal("forecast disagrees with cast")
+	}
+	if got := f.frame(false).Party[tank].MendPreview; got != "Mend is recharging." {
+		t.Fatal("expected cooldown", got)
+	}
+	blocked := aidBehindWall(t)
+	if got := blocked.frame(false).Party[tank].MendPreview; got != "" {
+		t.Fatal("group heal advertised individual targeting", got)
+	}
+	f = marchingTrio(t)
+	f.rest(&f.Progress)
+	f.mesh, f.Members = blocked.mesh, blocked.Members
+	f.Progress.HP[tank] = 1
+	f.Progress.HP[striker] -= 3
+	hint := f.frame(false).Party[tank].MendPreview
+	f.castFor("mend", f.Lineup[tank])
+	if hint != "Mend · Mira needs a clear line to Alden." || hint != "Mend · "+f.Progress.Message {
+		t.Fatal("blocked preview", hint, f.Progress.Message)
 	}
 }

@@ -27,6 +27,26 @@ func (f *fieldSession) incomingMend() (gain [enemyID]int) {
 	return f.projectMend(i, automatic, patient)
 }
 
+func (f *fieldSession) previewDirectedMend(s fieldSkill, party []fieldMember) {
+	if !s.Basic || !s.Learned || len(party) < 2 || s.Owner >= len(party) {
+		return
+	}
+	for slot, m := range party {
+		if m.HP <= 0 || m.HP >= m.MaxHP {
+			continue
+		}
+		if reason := f.patientReason(s, slot); reason != "" {
+			if !strings.HasPrefix(reason, s.Name+" ") {
+				reason = s.Name + " · " + reason
+			}
+			party[slot].MendPreview = reason
+			continue
+		}
+		gain := f.projectMend(s.Owner, false, f.Lineup[slot])[slot]
+		party[slot].MendPreview = fmt.Sprintf("%s · +%d HP · %d → %d / %d", s.Name, gain, m.HP, m.HP+gain, m.MaxHP)
+	}
+}
+
 func (f *fieldSession) mendForecast(s fieldSkill, party []fieldMember) string {
 	if !s.Learned || s.Locked || s.Reason != "" {
 		return ""

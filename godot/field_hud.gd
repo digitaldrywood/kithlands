@@ -886,6 +886,8 @@ func _layout() -> void:
 		if targeted_heal and m.hp > 0 and (m.hp < m.max_hp or info.get("combat", false)):
 			heal.disabled = m.hp >= m.max_hp
 			var label: String = m.name + " at full health" if heal.disabled else "Heal " + m.name
+			if m.get("mend_preview", ""):
+				label += " · " + m.mend_preview
 			_place(heal, 265, (48 if stacked else 25) + i * 70, 44, 31 if stacked else 44, label)
 			heal.tooltip_text = ""
 		else:
@@ -895,8 +897,10 @@ func _layout() -> void:
 		)
 		if not touch and m.hp > 0 and info.party.size() > 1:
 			for skill in info.skills:
-				if skill.id == "mend" and skill.learned:
+				if skill.id == "mend" and skill.learned and m.hp < m.max_hp:
 					hint += "\nShift-click to request " + skill.name
+					if not skill.get("basic", false):
+						hint += " (group)"
 					break
 		_place(members[i], 16, 15 + i * 70, 248, 64, hint)
 		if touch:
@@ -1020,7 +1024,7 @@ func _process(delta: float) -> void:
 	if age < previous:
 		_redraw()
 	if inspected_slot >= 0:
-		if not members[inspected_slot].is_pressed():
+		if not members[inspected_slot].is_pressed() and not members[inspected_slot].mend.is_pressed():
 			inspection_left -= delta
 		if inspection_left <= 0 or bag_open or receipt_covered or not visible or hovered >= 0:
 			inspected_slot = -1

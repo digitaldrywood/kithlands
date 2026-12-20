@@ -307,6 +307,20 @@ func (f *fieldSession) cast(id string) {
 	f.castFor(id, "")
 }
 
+func (f *fieldSession) patientReason(skill fieldSkill, slot int) string {
+	switch {
+	case skill.Reason != "":
+		return skill.Reason
+	case slot < 0 || f.Progress.HP[slot] <= 0:
+		return "Choose a living party member."
+	case f.Progress.HP[slot] >= f.member(f.Progress, slot).MaxHP:
+		return f.Company[slot].Name + " is healthy."
+	case !f.aidVisible(skill.Owner, slot):
+		return f.Company[skill.Owner].Name + " needs a clear line to " + f.Company[slot].Name + "."
+	}
+	return ""
+}
+
 func (f *fieldSession) castFor(id, patient string) {
 	if s := f.ancestralAbility(); s.ID == id {
 		f.useHeritage(s)
@@ -317,16 +331,8 @@ func (f *fieldSession) castFor(id, patient string) {
 			continue
 		}
 		skill = f.readiness(f.ability(skill))
-		if patient != "" && skill.Reason == "" {
-			slot := slices.Index(f.Lineup[:f.Progress.Size], patient)
-			switch {
-			case slot < 0 || f.Progress.HP[slot] <= 0:
-				skill.Reason = "Choose a living party member."
-			case f.Progress.HP[slot] >= f.member(f.Progress, slot).MaxHP:
-				skill.Reason = f.Company[slot].Name + " is healthy."
-			case !f.aidVisible(skill.Owner, slot):
-				skill.Reason = f.Company[skill.Owner].Name + " needs a clear line to " + f.Company[slot].Name + "."
-			}
+		if patient != "" {
+			skill.Reason = f.patientReason(skill, slices.Index(f.Lineup[:f.Progress.Size], patient))
 		}
 		switch {
 		case skill.Reason != "":
