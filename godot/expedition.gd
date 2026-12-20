@@ -721,8 +721,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event is InputEventKey and event.pressed:
 			match event.keycode:
-				KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
-					_turn_view(.14 if event.keycode == KEY_BRACKETLEFT else -.14, 0.)
+				KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_BRACELEFT, KEY_BRACERIGHT:
+					if not looking:
+						travel_bearing = INF
+					_turn_view(.14 if event.keycode in [KEY_BRACKETLEFT, KEY_BRACELEFT] else -.14, 0.)
 					return
 				KEY_NUMLOCK:
 					if not event.echo:

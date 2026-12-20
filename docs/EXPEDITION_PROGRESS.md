@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Steering after a target glance
+
+[Chrome movement sequence](proofs/expedition-course-KrtL7EoS/steer.webp) from left to right with W held, End, left bracket and right bracket. Top row runs with standard motion, bottom walks with Shift and reduced motion. The previous running build eased back to the original course after the first manual turn. Holding Shift also changed the bracket key codes to braces. The corrected build keeps the travel direction during End and takes the new heading on a manual turn unless free look is active. The final two movement samples differ by 0.14 radians after 700 ms each. `node client/e2e/expedition-turn.mjs PORT --target-turn` and the `--walk --reduced` variant create their own disposable Rook party. Both passed alongside headless projected picking, the scout and Tab tests, field vet and Prettier.
+
 ## December 19 · Resume the chosen chapter
 
 [Alden after reloading three unfinished tasks](proofs/expedition-resume-QQnoWVPA/chapter.webp). Roster → Alden → Resume story was the only command in Chrome. The saved objective, arrival and tracker agree on the Sluice Bat. Before the fix a tracked errand displaced the chapter across all nine stories. After explicitly choosing a chapter, the main story has guidance, the Vale pin is intact and the saved errand and companion can each be resumed from camp. Checkpoint, guide, unfinished errand, solo hero and homeland quarry tests and field vet passed.

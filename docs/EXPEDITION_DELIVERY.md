@@ -1,4 +1,4 @@
-# Play the December 19 expedition
+# Play the December 20 expedition
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
@@ -180,7 +180,7 @@ Press Y to inspect a glowing drop. Press Y again to cycle through nearby drops. 
 
 ## December 15 · First session
 
-W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless you assigned Q to a skill. Left-drag to look around while moving. Hold right to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Tap Space to jump in place or while moving. The jump follows the ground route and cannot skip collision. Scroll to zoom. Home or backslash restores the camera. Esc clears a target or opens Adventures when nothing is selected.
+W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless you assigned Q to a skill. Left-drag to look around while moving. Hold right to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Tap Space to jump in place or while moving. The jump follows the ground route and cannot skip collision. Scroll to zoom. End looks toward your selected enemy without changing your course. Use the bracket keys to steer from that view, even while holding Shift to walk. Home or backslash restores the camera. Esc clears a target or opens Adventures when nothing is selected.
 
 On touchscreens, [drag the scenery to look around](proofs/expedition-scan-ZjDqz2v2/orbit.webp). You can hold the movement stick with one thumb and scan with the other. Tap an enemy once to select it and again to approach. With a mouse, left-click to select and right-click to approach. Attacks can start automatically in range.
 

@@ -1,6 +1,25 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
+
+func TestScoutTurnFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_SCOUT_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_SCOUT_FIXTURE")
+	}
+	f := marchingTrio(t)
+	f.Leader = striker
+	f.warp(f.Foes[0].add(point{X: -6}))
+	for i := range f.Foes {
+		f.Foes[i].Pause = 120
+	}
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func TestScoutPreview(t *testing.T) {
 	f := fresh(t)

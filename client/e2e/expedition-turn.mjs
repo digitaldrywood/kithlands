@@ -1,7 +1,7 @@
 // Render an out-and-back step on a private in-memory server. The Godot
 // stride test checks the angle. Inspect these images for the actual pose.
 import { chromium } from "@playwright/test";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -18,13 +18,15 @@ const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
-const fromCamp = process.argv.includes("--from-camp");
+const targetTurn = process.argv.includes("--target-turn");
+const fromCamp = targetTurn || process.argv.includes("--from-camp");
 const visitParty = fromCamp || process.argv.includes("--visit-party");
 const returning = occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
-const subjects =
-  roster || founder
+const subjects = targetTurn
+  ? [["rook"]]
+  : roster || founder
     ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
         .filter(({ id }) => !founder || id === founder)
         .map(({ id, trait }) => [id, trait])
@@ -44,7 +46,17 @@ for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (visitParty) copyFileSync(join(build, "visit.json"), save);
+  if (targetTurn) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestScoutTurnFixture$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: { ...process.env, KITHLANDS_SCOUT_FIXTURE: save },
+        stdio: "inherit",
+      },
+    );
+  } else if (visitParty) copyFileSync(join(build, "visit.json"), save);
   else if (returning)
     copyFileSync(
       join(build, "arrival", occupied ? "occupied.json" : "return.json"),
@@ -92,6 +104,14 @@ for (const [hero, skill] of subjects) {
       assert.equal(first.visiting, hero);
       assert.equal(first.party.length, 3);
     }
+    if (targetTurn) {
+      const motion = Number(process.argv.includes("--reduced"));
+      const prefs = await fetch(base + "/preferences", {
+        method: "POST",
+        body: JSON.stringify({ motion }),
+      });
+      assert.equal((await prefs.json()).motion, motion);
+    }
     await command("guide:seen");
     context = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
@@ -121,6 +141,51 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (targetTurn) {
+      let bearing;
+      page.on("request", (r) => {
+        if (!r.url().includes("/step?") || r.method() !== "POST") return;
+        const { dx, dz } = r.postDataJSON();
+        if (Math.hypot(dx, dz) > 0.1) bearing = Math.atan2(dx, dz);
+      });
+      const view = async (label, delay = 700) => {
+        await page.waitForTimeout(delay);
+        await page.screenshot({ path: join(dir, label + ".png") });
+        assert(Number.isFinite(bearing));
+        console.log(label, bearing);
+        return bearing;
+      };
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(500);
+      if (walk) await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      try {
+        const initial = await view("walk", 200);
+        await page.keyboard.press("End");
+        const scan = await view("look");
+        assert.equal(scan, initial);
+        assert((await command("")).target);
+        await page.keyboard.press("BracketLeft");
+        const left = await view("left");
+        await page.keyboard.press("BracketRight");
+        const right = await view("right");
+        assert(
+          Math.abs(Math.sin(left - scan)) > 0.05,
+          "Manual turn reverted to the pre-scan course",
+        );
+        assert(
+          Math.abs(
+            Math.atan2(Math.sin(left - right), Math.cos(left - right)) - 0.14,
+          ) < 0.005,
+          "Second turn did not persist",
+        );
+      } finally {
+        await page.keyboard.up("w");
+        if (walk) await page.keyboard.up("Shift");
+      }
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (process.argv.includes("--panel-keys")) {
       const sent = [];
       page.on("request", (request) => {
