@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Testing the packaged Mac game without a window
+
+Built with FIELD_PORT=22013 GOMAXPROCS=1 nice -n 19 bash scripts/expedition.command app and verified with codesign --verify --deep --strict. The 152 MiB local arm64 app passed two runs of Contents/MacOS/Kithlands --headless and go vet ./cmd/mill_preview passed. The second run used a temporary home with existing desktop.json and desktop.log placeholders plus conflicting film, proof, practice and profiling options. Both placeholders were unchanged, no desktop lock was created in that home, and the temporary profile directory was empty afterward. The launcher checks the creator, first level, story identity, successful shutdown and reload of the saved founder. This does not measure frame time, render pixels or verify sound.
+
 ## December 19 · Thirty browser travel circuits
 
 [All 270 arrivals](proofs/expedition-circuits-jTH1Q5Mi/travel.csv) on d1950c78 completed in headless Chrome at 1280 × 720 with no orphaned nodes or distant enemies. The first circuit had a median time of 1,043 ms to the first destination frame. Across the remaining 261 visits the median was 637 ms, the 95th percentile 705 ms and the maximum 715 ms. Each homeland returned to exactly its own texture and buffer totals on circuits 2–30. Sol’s resource count rose from 1,159 to 1,167 by circuit 21 and stayed there. Objects varied from 14,950 to 14,960 over the last ten circuits.

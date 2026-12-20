@@ -85,6 +85,7 @@ Choose where to play.
 
 - **Mac window** — Run `./scripts/expedition.command mac`. The first run
    takes longer while Godot prepares the art. Close the window to stop.
+- **Mac app** — Install the matching Godot macOS export template and Apple command line tools. Run `./scripts/expedition.command app` and open `client/tmp/expedition-18768/Kithlands.app` in Finder. To check it without opening a window, run `client/tmp/expedition-18768/Kithlands.app/Contents/MacOS/Kithlands --headless`. The check makes a hero, enters the world, reloads the save and deletes its temporary adventure.
 - **Browser** — For this option, install the matching Godot web export
    templates. Run `./scripts/expedition.command web` and open
    [the game](http://127.0.0.1:18772/) in a WebGL 2 browser. Leave Terminal

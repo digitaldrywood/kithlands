@@ -2,6 +2,8 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+[Open the local Apple silicon app](../client/tmp/expedition-22013/Kithlands.app) for the same Vale and boss quest changes. The app has its own save slots. This build passed the headless launch check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
 ## Following the Vale road alone
 
 Choose **Quest solo** when you return from your first story. Talk to Elin and accept **A bell beneath the river**. After **The night watch**, follow the lead to Tess for **The tainted shallows** and **A road for the flock**. Walk to Linn at the shaft for **The missing shift** and **The second toll**. Pinning a lead leaves the decision to accept it with you. Press R to recruit when you want company.

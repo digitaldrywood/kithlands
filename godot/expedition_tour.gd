@@ -21,6 +21,8 @@ func _process(_dt: float) -> void:
 
 
 func shot(label: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var code := image.save_png(prefix + "-" + label + ".png")
@@ -191,6 +193,18 @@ func run(parent: Node, file: String) -> void:
 			return
 		await pause(1)
 		assert(not game.get_viewport().disable_3d, "Field still hidden after creation")
+		if DisplayServer.get_name() == "headless":
+			var ready: bool = (
+				not game.get_viewport().disable_3d
+				and game.state.party.size() == 1
+				and game.state.party[0].name == "Robin"
+				and game.state.level == 1
+				and game.state.story.id == game.state.party[0].hero_id
+			)
+			if ready:
+				print("Kithlands headless arrival passed")
+			await game.shutdown(0 if ready else 1)
+			return
 		await shot("opening")
 		if game.curtain.visible:
 			await key(KEY_SPACE)

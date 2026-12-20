@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -10,6 +11,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -35,12 +38,17 @@ func desktop() error {
 		return err
 	}
 	profile := filepath.Join(home, "Kithlands")
-	if os.Getenv("FIELD_PROOF") != "" {
+	smoke := slices.Contains(os.Args[1:], "--headless")
+	if smoke || os.Getenv("FIELD_PROOF") != "" {
 		profile, err = os.MkdirTemp("", "kithlands-proof-*")
 		if err != nil {
 			return err
 		}
-		log.Printf("Separate desktop QA profile %s", profile)
+		if smoke {
+			defer os.RemoveAll(profile)
+		} else {
+			log.Printf("Separate desktop QA profile %s", profile)
+		}
 	}
 	if err = os.MkdirAll(profile, 0700); err != nil {
 		return err
@@ -60,14 +68,20 @@ func desktop() error {
 	defer func() { _ = output.Close() }()
 	log.SetOutput(output)
 	defer log.SetOutput(os.Stderr)
-	err = runDesktop(dir, resources, profile, output)
-	if err != nil {
+	err = runDesktop(dir, resources, profile, output, smoke)
+	if smoke {
+		data, readErr := os.ReadFile(output.Name())
+		if err != nil || readErr != nil || bytes.Contains(data, []byte("ERROR:")) || !bytes.Contains(data, []byte("Kithlands headless arrival passed")) {
+			return errors.Join(err, readErr, fmt.Errorf("desktop check failed\n%s", data))
+		}
+		fmt.Println("Desktop hero creation, homeland arrival and shutdown passed")
+	} else if err != nil {
 		log.Print(err)
 	}
 	return err
 }
 
-func runDesktop(dir, resources, profile string, output *os.File) error {
+func runDesktop(dir, resources, profile string, output *os.File, smoke bool) error {
 	var lc net.ListenConfig
 	listener, err := lc.Listen(context.Background(), "tcp4", "127.0.0.1:0")
 	if err != nil {
@@ -91,9 +105,20 @@ func runDesktop(dir, resources, profile string, output *os.File) error {
 	server := &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
+	renderCtx := context.Background()
+	args := []string{"--rendering-method", "forward_plus", "--rendering-driver", "metal"}
+	env := os.Environ()
+	if smoke {
+		var cancel context.CancelFunc
+		renderCtx, cancel = context.WithTimeout(renderCtx, 75*time.Second)
+		defer cancel()
+		args = []string{"--headless", "--max-fps", "30", "--audio-driver", "Dummy"}
+		env = slices.DeleteFunc(env, func(v string) bool { return strings.HasPrefix(v, "FIELD_") })
+		env = append(env, "HOME="+profile, "FIELD_PROOF="+filepath.Join(profile, "arrival"), "FIELD_FOUNDER=1")
+	}
 	// #nosec G204 -- fixed sibling inside the locally signed bundle, no supplied arguments.
-	cmd := exec.CommandContext(context.Background(), filepath.Join(dir, "KithlandsRenderer"), "--rendering-method", "forward_plus", "--rendering-driver", "metal")
-	cmd.Env = append(os.Environ(), "FIELD_PORT="+port, "FIELD_PROFILE=")
+	cmd := exec.CommandContext(renderCtx, filepath.Join(dir, "KithlandsRenderer"), args...)
+	cmd.Env = append(env, "FIELD_PORT="+port, "FIELD_PROFILE=")
 	cmd.Stdout, cmd.Stderr = output, output
 	log.Print("Kithlands desktop ready")
 	renderErr := cmd.Run()
@@ -102,6 +127,15 @@ func runDesktop(dir, resources, profile string, output *os.File) error {
 	stopErr := server.Shutdown(ctx)
 	if err = <-done; errors.Is(err, http.ErrServerClosed) {
 		err = nil
+	}
+	if smoke && renderErr == nil {
+		saved, loadErr := g.newField(shared, filepath.Join(profile, "desktop.json"))
+		if loadErr != nil {
+			return loadErr
+		}
+		if saved.creating || saved.Founder == "" || saved.Progress.Size != 1 {
+			return errors.New("missing desktop founder on reload")
+		}
 	}
 	log.Print("Kithlands desktop closed")
 	return errors.Join(renderErr, stopErr, err)

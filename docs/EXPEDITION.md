@@ -436,6 +436,8 @@ Open Kithlands.app from Finder. The launcher serves the authoritative Go game on
 
 Desktop saves live under `~/Library/Application Support/Kithlands/` starting with `desktop.json`. A file lock prevents simultaneous writes. The diagnostic file is `desktop.log`. No other game saves are imported or overwritten.
 
+To check the packaged app without opening a window, run `client/tmp/expedition-18768/Kithlands.app/Contents/MacOS/Kithlands --headless` on a current build. The launcher starts a private loopback server, creates a new hero through the game’s creator, checks the hero’s level and homeland, reloads the temporary save and removes its test folder. The command fails if the app does not reach the starting area, encounters a script error or cannot reload. It skips Metal, sound and visual comparisons. Older launchers can ignore the flag and open a window. Rebuild first if you have an older app.
+
 For a production renderer test, use a unique output prefix. This path starts an isolated profile automatically. The game closes after recording creation, recruitment and travel.
 
 ```sh
