@@ -931,13 +931,23 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.bellKill(e.ID)
 }
 func (f *fieldSession) guardianObjective(id string) bool {
-	if id == f.wild.Crossing.Guardian {
-		return f.Marks[bells] == len(f.wild.Crossing.Shrines) && f.Marks[passage] == 0
+	_, active := f.guardianQuest(id)
+	return active
+}
+
+func (f *fieldSession) guardianQuest(id string) (string, bool) {
+	if t := f.wild.Crossing; id == t.Guardian {
+		return t.Title, f.Marks[bells] == len(t.Shrines) && f.Marks[passage] == 0
 	}
-	if id == f.wild.Delta.Tale.Guardian {
-		return f.Marks[deltaFlow] > 0 && f.Marks[deltaGrate] == 0 && f.Marks[deltaDone] == 0
+	if t := f.wild.Delta.Tale; id == t.Guardian {
+		return t.Title, f.Marks[deltaFlow] > 0 && f.Marks[deltaGrate] == 0 && f.Marks[deltaDone] == 0
 	}
-	return f.regionalGuardianObjective(id)
+	for _, r := range f.wild.Regions {
+		if i := f.wildStep(r); i < len(r.Steps) && r.Steps[i].Guardian == id {
+			return r.Title, true
+		}
+	}
+	return "", false
 }
 
 func (f *fieldSession) questGuardianHeld(id string) bool {
@@ -959,16 +969,6 @@ func (f *fieldSession) restoreQuestGuardians() {
 			}
 		}
 	}
-}
-
-func (f *fieldSession) regionalGuardianObjective(id string) bool {
-	for _, r := range f.wild.Regions {
-		i := f.wildStep(r)
-		if i < len(r.Steps) && r.Steps[i].Guardian == id {
-			return true
-		}
-	}
-	return false
 }
 
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }

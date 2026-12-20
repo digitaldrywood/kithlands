@@ -274,7 +274,8 @@ func TestSunwashGuardianReturn(t *testing.T) {
 		t.Errorf("missing wait before credit: %q", got)
 	}
 	e.disengage()
-	e.HP = 1
+	e.HP, e.Respawn, e.Returning, e.Status = 1, 0, false, ""
+	checkGuardianPrompt(t, f, "sun_gate", f.wild.Delta.Tale.Title, e)
 	f.warp(e.point)
 	pulse(f, fieldCommand{Action: "engage:" + id})
 	waitFor(t, f, func() bool { return e.HP == 0 })

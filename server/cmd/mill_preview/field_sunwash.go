@@ -345,11 +345,9 @@ func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journal
 		dest = "sun_gate"
 		row.Description = t.Release
 		row.Progress = "Final grate"
-		row.Objective = "Defeat " + f.wild.Foes[t.Guardian].Name
-		if f.Marks["guardian:"+t.Guardian] > 0 {
+		row.Objective = f.guardianHint(t.Guardian)
+		if row.Objective == "" {
 			row.Objective = f.place(dest).Name
-		} else if wait := f.patrolReturn(t.Guardian); wait != "" {
-			row.Objective = wait
 		}
 	case d.ready():
 		dest = "sun_heart"

@@ -205,6 +205,41 @@ func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
 	return o, false
 }
 
+func (f *fieldSession) guardedSite(site fieldSite) string {
+	if site.Kind != "wild" {
+		return ""
+	}
+	crossing, delta := f.wild.Crossing, f.wild.Delta.Tale
+	switch site.ID {
+	case crossing.Seal:
+		if f.crossingAvailable(site.ID) && f.Marks[passage] == 0 {
+			return f.guardianHint(crossing.Guardian)
+		}
+	case "sun_gate":
+		if f.deltaOption(site.ID) && f.Marks[deltaDone] == 0 {
+			return f.guardianHint(delta.Guardian)
+		}
+	default:
+		for _, r := range f.wild.Regions {
+			i := f.wildStep(r)
+			if i < len(r.Steps) && r.Steps[i].Site == site.ID && r.Steps[i].Guardian != "" {
+				return f.guardianHint(r.Steps[i].Guardian)
+			}
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) guardianHint(id string) string {
+	if f.Marks["guardian:"+id] > 0 {
+		return ""
+	}
+	if wait := f.patrolReturn(id); wait != "" {
+		return wait
+	}
+	return "Defeat " + f.wild.Foes[id].Name
+}
+
 func (f *fieldSession) wildStep(r wildRegion) int {
 	return min(max(0, f.Marks["route:"+r.ID]), len(r.Steps))
 }

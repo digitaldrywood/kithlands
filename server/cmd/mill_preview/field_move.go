@@ -381,7 +381,7 @@ func (f *fieldSession) interact() {
 		}
 		f.path = nil
 		f.pending = ""
-		if f.storyFight(site) {
+		if f.storyFight(site) || f.guardedSite(site) != "" {
 			return
 		}
 		if f.rider != "" && site.Kind != "npc" && !(site.Kind == "wild" && f.questHosts()[site.ID] != "") {

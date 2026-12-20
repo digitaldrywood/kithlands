@@ -19,34 +19,46 @@ const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
 const targetTurn = process.argv.includes("--target-turn");
-const fromCamp = targetTurn || process.argv.includes("--from-camp");
+const guardian = process.argv.includes("--wild-guardian");
+const fromCamp = guardian || targetTurn || process.argv.includes("--from-camp");
 const visitParty = fromCamp || process.argv.includes("--visit-party");
 const returning = occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
-const subjects = targetTurn
-  ? [["rook"]]
-  : roster || founder
-    ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
-        .filter(({ id }) => !founder || id === founder)
-        .map(({ id, trait }) => [id, trait])
-    : returning
-      ? [["brin"]]
-      : analog
-        ? [
-            ["alden", "cleave"],
-            ["rook", "flame"],
-          ]
-        : [
-            ["alden", "cleave"],
-            ["fenn", "barrier"],
-          ];
+const subjects =
+  guardian || targetTurn
+    ? [[guardian ? "alden" : "rook"]]
+    : roster || founder
+      ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
+          .filter(({ id }) => !founder || id === founder)
+          .map(({ id, trait }) => [id, trait])
+      : returning
+        ? [["brin"]]
+        : analog
+          ? [
+              ["alden", "cleave"],
+              ["rook", "flame"],
+            ]
+          : [
+              ["alden", "cleave"],
+              ["fenn", "barrier"],
+            ];
 assert(subjects.length);
 for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (targetTurn) {
+  if (guardian) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestWildGuardianFixture$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: { ...process.env, KITHLANDS_GUARDIAN_FIXTURE: save },
+        stdio: "inherit",
+      },
+    );
+  } else if (targetTurn) {
     execFileSync(
       "go",
       ["test", ".", "-run", "^TestScoutTurnFixture$", "-count=1"],
@@ -141,6 +153,42 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (guardian) {
+      const watch = async (test) =>
+        (
+          await page.waitForResponse(
+            async (r) =>
+              r.url().includes("/step?") && r.ok() && test(await r.json()),
+            { timeout: 40000 },
+          )
+        ).json();
+      const boss = await watch((f) => f.combat && f.target === "brine_boss");
+      await page.screenshot({ path: join(dir, "guardian.png") });
+      console.log("Guardian", boss.focus?.quest, boss.nearby);
+      assert(boss.available.includes("brine_3"));
+      assert(!boss.nearby?.some((o) => o.id === "brine_3"));
+      assert.deepEqual(boss.focus.quest, {
+        name: "Night of the Lanterns",
+        count: 0,
+        goal: 1,
+      });
+      await watch(
+        (f) =>
+          !f.combat &&
+          f.nearby?.some(
+            (o) => o.id === "brine_3" && o.label === "Ring the chapel bell",
+          ),
+      );
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: join(dir, "bell.png") });
+      await page.keyboard.press("f");
+      await watch((f) => f.quests?.some((q) => q.id === "brine" && q.ready));
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: join(dir, "return.png") });
+      assert.deepEqual(errors, []);
+      console.log("PASS guardian, bell and return");
+      continue;
+    }
     if (targetTurn) {
       let bearing;
       page.on("request", (r) => {

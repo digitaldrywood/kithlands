@@ -67,6 +67,11 @@ func (f *fieldSession) focusCredit(e *foeState) *focusQuest {
 		}
 		return nil
 	}
+	if _, wild := f.wild.Foes[e.Kind]; wild && e.HP > 0 && !e.Returning && f.Marks["guardian:"+e.ID] == 0 {
+		if title, active := f.guardianQuest(e.ID); active {
+			return &focusQuest{title, 0, 1}
+		}
+	}
 	var match *focusQuest
 	for _, book := range [][]questDef{f.questBook, f.memories} {
 		for _, q := range book {

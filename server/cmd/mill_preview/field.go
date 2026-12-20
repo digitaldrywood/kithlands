@@ -1033,6 +1033,12 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			if f.storyFight(site) {
 				continue
 			}
+			if hint := f.guardedSite(site); hint != "" {
+				if f.near(site) {
+					frame.addSiteHint(site.ID, hint)
+				}
+				continue
+			}
 			if site.ID == f.interrupted && !frame.Combat && f.pending == "" && len(f.path) == 0 && f.anchor().dist(site.point) > 2.3 {
 				if _, resource := f.economy.Nodes[site.ID]; !resource && site.Kind != "secret" {
 					frame.Interrupted = &fieldOption{ID: site.ID, Label: "Resume · " + site.Name}
@@ -1067,10 +1073,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		} else if (site.Kind == "detour_work" || site.Kind == "detour") && !frame.Combat && f.near(site) {
 			if hint := f.detourSiteHint(site); hint != "" {
-				if frame.SiteHints == nil {
-					frame.SiteHints = make(map[string]string)
-				}
-				frame.SiteHints[site.ID] = hint
+				frame.addSiteHint(site.ID, hint)
 			}
 		}
 	}
@@ -1162,6 +1165,13 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 	return false
 }
 
+func (frame *fieldFrame) addSiteHint(id, hint string) {
+	if frame.SiteHints == nil {
+		frame.SiteHints = make(map[string]string)
+	}
+	frame.SiteHints[id] = hint
+}
+
 func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 	if site.Kind != "chest" {
 		return false
@@ -1192,6 +1202,12 @@ func (f *fieldSession) useSite(id string) {
 	}
 	if (s.Kind == "ceremony" || s.Kind == "ferry" || f.activeQuestChest(s) || f.Marks["inspect:"+id] > 0) && !f.near(s) {
 		f.Progress.Message = "Move closer to interact."
+		return
+	}
+	if hint := f.guardedSite(s); hint != "" {
+		if !f.inBattle() {
+			f.Progress.Message = hint
+		}
 		return
 	}
 	f.pending = id

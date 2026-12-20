@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Wilderness guardians and the interact key
+
+[Saltmaw and the chapel bell](proofs/expedition-guardian-9jPLPIVk/chapel.webp) shows the old and new fight across the top. The original F prompt offered an action the party could not perform. The revised target panel shows Night of the Lanterns at 0/1. Below, victory unlocks F to ring the bell and Y to loot Saltmaw separately. Ringing it updates the journal to return to Lio. The party stays at the chapel.
+
+TestWildGuardianPrompts, TestCrossingSequence and TestSunwashGuardianReturn cover the four district guardians, Lockjaw and the Collector. The landmark stays on the map. Early kills lead to a respawn countdown. A queued interaction cannot interrupt the fight or spend the follow-up automatically. TestStoryFightPrompts, TestWildStories and TestBakerySiteHints also passed. The headless Chrome check ran with node client/e2e/expedition-turn.mjs 22094 --wild-guardian on an isolated save.
+
 ## December 20 · Anchored facial expressions
 
 Build 713c1003 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22091/Kithlands.app). Verified the served pack against the export, the unchanged development save, strict app signature, headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Rebuilding forge_heroes and forge_kin reproduced all nine GLBs byte for byte.

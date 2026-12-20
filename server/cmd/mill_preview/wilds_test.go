@@ -141,6 +141,110 @@ func TestWildHostConversationStaysPut(t *testing.T) {
 	}
 }
 
+func checkGuardianPrompt(t *testing.T, f *fieldSession, site, title string, enemy *foeState) {
+	t.Helper()
+	f.warp(f.place(site).point)
+	if v := f.frame(false); v.SiteHints[site] != "Defeat "+enemy.Name || slices.ContainsFunc(v.Nearby, func(o fieldOption) bool { return o.ID == site }) {
+		t.Error("wrong guardian approach", site, v.SiteHints[site])
+	}
+	f.Target = enemy.ID
+	enemy.Chasing = true
+	frame := f.frame(false)
+	if !slices.Contains(frame.Available, site) {
+		t.Error("missing guardian landmark", site)
+	}
+	if slices.ContainsFunc(frame.Nearby, func(o fieldOption) bool { return o.ID == site }) {
+		t.Error("offered interaction during guardian fight", site)
+	}
+	if frame.Focus == nil || frame.Focus.Quest == nil || *frame.Focus.Quest != (focusQuest{title, 0, 1}) {
+		t.Error("missing guardian credit", title)
+	}
+	f.HideObjective = true
+	if f.focusCredit(enemy) != nil {
+		t.Error("hidden objective revealed", title)
+	}
+	f.HideObjective = false
+	f.Progress.Message = "Fighting"
+	f.useSite(site)
+	if f.pending != "" || len(f.path) != 0 {
+		t.Error("queued a guarded interaction", site)
+	}
+	f.pending = site
+	f.interact()
+	if f.pending != "" || f.Progress.Message != "Fighting" {
+		t.Error("arrival interrupted combat", site, f.Progress.Message)
+	}
+	f.Target = ""
+	enemy.Chasing = false
+}
+
+func TestWildGuardianFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_GUARDIAN_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_GUARDIAN_FIXTURE")
+	}
+	f := marchingTrio(t)
+	for _, r := range f.wild.Regions {
+		for i, step := range r.Steps {
+			if step.Guardian != "brine_boss" {
+				continue
+			}
+			f.questItem("route:"+r.ID, i)
+			f.Pinned = r.ID
+			f.awardXP(f.rules.Levels[r.Level])
+			f.rest(&f.Progress)
+			f.warp(f.place(step.Site).add(point{Z: 1.5}))
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			return
+		}
+	}
+	t.Fatal("missing Candlefen guardian")
+}
+
+func TestWildGuardianPrompts(t *testing.T) {
+	for _, r := range fresh(t).wild.Regions {
+		t.Run(r.ID, func(t *testing.T) {
+			f := marchingTrio(t)
+			i := slices.IndexFunc(r.Steps, func(s wildStep) bool { return s.Guardian != "" })
+			if i < 1 {
+				t.Fatal("missing guardian")
+			}
+			step := r.Steps[i]
+			e := f.foe(step.Guardian)
+			if f.focusCredit(e) != nil {
+				t.Fatal("credit before quest")
+			}
+			f.questItem("route:"+r.ID, i)
+			f.Pinned = r.ID
+			checkGuardianPrompt(t, f, step.Site, r.Title, e)
+			hp := e.HP
+			e.HP, e.Respawn = 0, 12.5
+			v := f.frame(false)
+			wait := e.Name + " returns in 13s"
+			if !slices.Contains(v.Available, step.Site) || v.SiteHints[step.Site] != wait {
+				t.Error("missing respawn landmark", step.Site)
+			}
+			if slices.ContainsFunc(v.Nearby, func(o fieldOption) bool { return o.ID == step.Site }) {
+				t.Error("offered interaction before respawn", step.Site)
+			}
+			if !slices.ContainsFunc(v.Quests, func(q journalEntry) bool { return q.ID == r.ID && q.Objective == wait }) {
+				t.Error("wrong respawn guidance", step.Site)
+			}
+			e.HP, e.Respawn = hp, 0
+			f.questKill(e)
+			v = f.frame(false)
+			if f.focusCredit(e) != nil || v.SiteHints[step.Site] != "" {
+				t.Error("stale guardian objective", step.Site)
+			}
+			if !slices.ContainsFunc(v.Nearby, func(o fieldOption) bool { return o.ID == step.Site && o.Label == step.Cleared }) {
+				t.Fatal("missing follow-up after victory", step.Site)
+			}
+		})
+	}
+}
+
 func TestWildStories(t *testing.T) {
 	f := fresh(t)
 	file := filepath.Join(t.TempDir(), "expedition.json")

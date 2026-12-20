@@ -276,7 +276,7 @@ func (f *fieldSession) crossingFrame(frame *fieldFrame) {
 		destination = t.Seal
 		row.Description = t.Showdown
 		row.Ready = status == "ready"
-		row.Objective = "Defeat " + t.Keeper.Name
+		row.Objective = f.guardianHint(t.Guardian)
 		if row.Ready {
 			row.Description = t.Release
 			row.TurnIn = f.place(t.Seal).Name

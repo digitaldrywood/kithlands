@@ -121,6 +121,14 @@ func TestCrossingSequence(t *testing.T) {
 	if f.tollKeeper().HP <= 0 {
 		t.Fatal("correct notes did not wake the keeper")
 	}
+	checkGuardianPrompt(t, f, title.Seal, title.Title, f.tollKeeper())
+	keeper := f.tollKeeper()
+	keeper.HP, keeper.Respawn = 0, 12.5
+	var frame fieldFrame
+	f.crossingFrame(&frame)
+	if frame.Quests[0].Objective != keeper.Name+" returns in 13s" {
+		t.Fatal("missing keeper countdown", frame.Quests[0].Objective)
+	}
 	f.visitCrossing(title.Seal)
 	if f.Marks[passage] > 0 {
 		t.Fatal("bypassed guardian")
