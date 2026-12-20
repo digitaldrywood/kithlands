@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Private Mac staging
+
+Exporting the local Mac app now leaves the signed application and compile log. The temporary Godot project had used 212 MiB per build. Both a rejected export with a pre-existing sibling directory and a successful export cleared their private copies. The 153 MiB app at `client/tmp/expedition-22035/Kithlands.app` passed deep signature verification and headless creation, arrival, reload and shutdown. Browser export 22037 passed the Chrome `--target-turn --walk` run. Six storage tests and shell syntax checks passed. No Metal frames or public notarization were tested.
+
 ## December 20 · Steering after a target glance
 
 [Chrome movement sequence](proofs/expedition-course-KrtL7EoS/steer.webp) from left to right with W held, End, left bracket and right bracket. Top row runs with standard motion, bottom walks with Shift and reduced motion. The previous running build eased back to the original course after the first manual turn. Holding Shift also changed the bracket key codes to braces. The corrected build keeps the travel direction during End and takes the new heading on a manual turn unless free look is active. The final two movement samples differ by 0.14 radians after 700 ms each. `node client/e2e/expedition-turn.mjs PORT --target-turn` and the `--walk --reduced` variant create their own disposable Rook party. Both passed alongside headless projected picking, the scout and Tab tests, field vet and Prettier.

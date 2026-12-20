@@ -10,6 +10,30 @@ from expedition_storage import STAMP, main, process_snapshot, prune, stamp
 
 
 class StorageTest(unittest.TestCase):
+    @unittest.skipUnless(os.uname().sysname == "Darwin", "Mac app staging")
+    def test_rejected_app_export_removes_only_its_stage(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            for name in ("expedition.command", "expedition_storage.py"):
+                (scripts / name).write_bytes(Path(__file__).with_name(name).read_bytes())
+            destination = root / "client/tmp/expedition-18768"
+            previous = destination / "game"
+            previous.mkdir(parents=True)
+            keep = previous / "keep"
+            keep.write_text("existing")
+            result = subprocess.run(
+                ["bash", str(scripts / "expedition.command"), "app"],
+                env={"HOME": temp, "PATH": os.environ["PATH"], "FIELD_DEATH": "1"},
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("Use mac or web", result.stderr)
+            self.assertEqual(list(destination.iterdir()), [previous])
+            self.assertEqual(keep.read_text(), "existing")
+
     def test_only_expired_unmodified_captures_are_removed(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

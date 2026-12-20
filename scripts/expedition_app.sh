@@ -46,7 +46,7 @@ sign_bundle() {
   /usr/bin/codesign --verify --strict -R="$requirement" "$renderer"
   /usr/bin/codesign --verify --strict -R="$requirement" "$bundle"
   local staging
-  staging=$(mktemp -d "$out/notary-XXXXXXXX")
+  staging=$(mktemp -d "$destination/notary-XXXXXXXX")
   /usr/bin/ditto -c -k --keepParent "$bundle" "$staging/Kithlands.zip"
   /usr/bin/unzip -tq "$staging/Kithlands.zip"
   echo "Prepared $staging/Kithlands.zip for notarization. No submission was made."
@@ -54,7 +54,8 @@ sign_bundle() {
 }
 
 out=$1
-app="$out/Kithlands.app"
+destination=${2:-$out}
+app="$destination/Kithlands.app"
 preset="$out/game/export_presets.cfg"
 cat > "$out/game/desktop.options" <<'CONFIG'
 [preset.0.options]

@@ -24,7 +24,16 @@ out="$PWD/client/tmp/expedition-$FIELD_PORT"
 managed=0
 if [[ "$mode" == build && ( ! -e "$out" || -f "$out/.expedition-build" ) ]]; then managed=1; fi
 python3 scripts/expedition_storage.py prepare "$FIELD_PORT"
-mkdir -p "$out/game" "$out/web"
+destination=$out
+if [[ "$mode" == app ]]; then
+  mkdir -p "$destination"
+  app_stage=$(mktemp -d "$destination/expedition-stage-XXXXXXXX")
+  trap 'rm -rf -- "$app_stage"' EXIT
+  out=$app_stage
+else
+  mkdir -p "$out/web"
+fi
+mkdir -p "$out/game"
 save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
 tour=profile
@@ -43,11 +52,11 @@ if [[ -n "${FIELD_PROFILE:-}" && -n "${FIELD_PROOF:-}" ]]; then
   exit 2
 fi
 qa="${FIELD_PROFILE:-}${FIELD_PROOF:-}"
-if [[ "$mode" == app ]]; then
+if [[ "$mode" == app || "$mode" == build ]]; then
   save=""
-elif [[ "$mode" == build || -n "$qa" ]]; then
+elif [[ -n "$qa" ]]; then
   save=$(mktemp -d)/qa.json
-  if [[ -n "$qa" && -n "${FIELD_SCENARIO:-}" ]]; then
+  if [[ -n "${FIELD_SCENARIO:-}" ]]; then
     cp "$FIELD_SCENARIO" "$save"
   fi
 elif [[ "$save" == "$legacy" || "$save" -ef "$legacy" ]]; then
@@ -98,9 +107,9 @@ godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$out/game/region.gd"
 # Godot 4.7 may exit successfully even when a nested preload failed.
 # Check the staged entry point before launching a server or signing an app.
-godot --headless --path "$out/game" --check-only --script res://expedition.gd 2>&1 | tee "$out/compile.log"
-if grep -Eq '^(SCRIPT ERROR|ERROR):' "$out/compile.log"; then
-  echo "Expedition script check failed. See $out/compile.log" >&2
+godot --headless --path "$out/game" --check-only --script res://expedition.gd 2>&1 | tee "$destination/compile.log"
+if ! awk '/^(SCRIPT ERROR|ERROR):/ { exit 1 }' "$destination/compile.log"; then
+  echo "Expedition script check failed. See $destination/compile.log" >&2
   exit 1
 fi
 # Only touch the staged imports. The archive hashes below must cover the
@@ -108,7 +117,10 @@ fi
 if [[ "$mode" != mac && "${FIELD_COMPACT:-1}" == 1 ]]; then
   python3 scripts/expedition_scenes.py "$out/game"
 fi
-if [[ "$mode" == app ]]; then exec bash scripts/expedition_app.sh "$out"; fi
+if [[ "$mode" == app ]]; then
+  bash scripts/expedition_app.sh "$out" "$destination"
+  exit 0
+fi
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.
 if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) ]]; then args+=(-create); fi
