@@ -170,12 +170,13 @@ func _run() -> void:
 		if "--walk-only" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	var running_landings := "--run-landings" in OS.get_cmdline_user_args()
 	var walking_landings := "--walk-landings" in OS.get_cmdline_user_args()
 	var walking_turns := "--walk-turns" in OS.get_cmdline_user_args()
 	var steering := "--steer-landings" in OS.get_cmdline_user_args()
 	var stop_on_contact := "--landing-stops" in OS.get_cmdline_user_args()
 	var all := OS.get_cmdline_user_args().is_empty()
-	if walking_landings or walking_turns or steering or stop_on_contact or all:
+	if running_landings or walking_landings or walking_turns or steering or stop_on_contact or all:
 		for card in CAREERS.roster():
 			var model: String = economy.mounts[card.id].model
 			var rider := ACTOR.new()
@@ -195,6 +196,8 @@ func _run() -> void:
 				if walking_turns or all:
 					for speed in [1.4674, 2.5]:
 						_bend_contact(rider, model, rate, soles, speed)
+				if running_landings or all:
+					_moving_landing(rider, profile, model, rate, soles)
 				if walking_landings or all:
 					for speed in [.72, 1.4674, 2., 2.25, 2.5, 2.75, 2.9]:
 						_moving_landing(rider, profile, model, rate, soles, speed)
@@ -1265,6 +1268,7 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 		var planted := {}
 		var front := INF
 		var rear := INF
+		var hind_contacts := {}
 		var previous := Vector2.ZERO
 		for tick in range(-rate, ceili(arc._duration * rate) + (rate if pace > 0. else rate / 3)):
 			var jumping := tick >= 0 and tick * dt < arc._duration and arc.advance(dt)
@@ -1298,6 +1302,8 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 						front = minf(front, arc._elapsed)
 					else:
 						rear = minf(rear, arc._elapsed)
+						if not hind_contacts.has(leg.leading):
+							hind_contacts[leg.leading] = arc._elapsed
 				if last.has(leg):
 					var movement := maxf(sole.distance_to(last[leg].sole), toe.distance_to(last[leg].toe)) / dt
 					speed = maxf(speed, movement)
@@ -1308,6 +1314,11 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 			for pair in 2:
 				var separation: float = feet[pair].distance_to(feet[pair + 2])
 				clearance = minf(clearance, separation)
+		if i == 0 and pace == 0. and steer_at == 0.:
+			var gap := float(hind_contacts.get(false, 0.)) - float(hind_contacts.get(true, 0.))
+			var timing := "%s %d Hz hind interval %.4f s" % [model, rate, gap]
+			print(timing)
+			check(hind_contacts.size() == 2 and gap > 0. and absf(gap - .042) <= dt, timing)
 		check(planted.size() == 4 and rear - front > .055 and rear - front < .22, "%s %.2f %d Hz landing order %s planted %d gap %.3f" % [model, pace, rate, axis, planted.size(), rear - front])
 	actor.transform = start
 	var label := "%s %d Hz landing slide %.4f m/s, peak %.2f m/s, spacing %.3f m, pace %.4f" % [model, rate, slide, speed, clearance, pace]

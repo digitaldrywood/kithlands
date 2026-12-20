@@ -5,6 +5,7 @@ signal contact(landing: bool)
 const TAKEOFF := .145
 const TOUCHDOWN := .825
 const SUPPORT_SPAN := .065
+const HIND_TOUCHDOWN := .10
 const PRELOAD_DEPTH := .82
 
 var mounted := false
@@ -156,7 +157,6 @@ func _bound(dt: float) -> bool:
 		lift = -.14 * _amount * (1. - recovery)
 	compression = maxf(0., -lift)
 	var reach := smoothstep(.40, .83, flight)
-	var trailing := smoothstep(.68, 1. + .10 / airtime, flight)
 	var push := smoothstep(.06, _launch + .15, _elapsed)
 	tuck = _amount * push * (1. - smoothstep(.55, 1.12, flight))
 	pitch = _amount * (-.16 * push + .29 * smoothstep(.24, .91, flight)) * (1. - recovery)
@@ -166,13 +166,18 @@ func _bound(dt: float) -> bool:
 	head_pitch = -.62 * pitch - .45 * neck_pitch + _amount * .055 * stretch
 	rider_rise = _amount * smoothstep(.065, _launch + .12, _elapsed) * (1. - smoothstep(.56, 1. + _absorb / airtime, flight))
 	var fold := push * (1. - reach)
-	var gather := smoothstep(.03, .57, flight) * (1. - trailing)
 	var front_y := maxf(0., lift - _clearance * reach) + .38 * _amount * fold
-	var rear_y := maxf(0., lift - _clearance * (1. - gather)) + .34 * _amount * gather
 	var extension := .57 - .16 * smoothstep(.84, 1., flight)
 	fore = Vector3(0., front_y, extension * reach - .20 * fold)
-	hind = Vector3(0., rear_y, -.43 * (1. - trailing) + .23 * trailing)
+	hind = hind_pose(HIND_TOUCHDOWN)
 	return _elapsed < _duration
+
+
+func hind_pose(touchdown: float) -> Vector3:
+	var trailing := smoothstep(.68, 1. + touchdown / airtime, flight)
+	var gather := smoothstep(.03, .57, flight) * (1. - trailing)
+	var rear_y := maxf(0., lift - _clearance * (1. - gather)) + .34 * _amount * gather
+	return Vector3(0., rear_y, -.43 * (1. - trailing) + .23 * trailing)
 
 
 func advance(dt: float) -> bool:

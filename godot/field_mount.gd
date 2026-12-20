@@ -324,6 +324,12 @@ class Leg:
 		var tuck := 0.
 		if leap:
 			var target := leap.fore if fore else leap.hind
+			var stagger := 0.
+			if not fore and not leading:
+				stagger = .042 * smoothstep(.65, 1., direction.z) * smoothstep(.3, .95, mount._pace)
+				if stagger > 0.:
+					target = leap.hind_pose(Jump.HIND_TOUCHDOWN + stagger)
+			var touchdown := Jump.HIND_TOUCHDOWN + stagger
 			target.z *= limb_scale
 			var elapsed := (leap.flight - 1.) * leap.airtime
 			var split := smoothstep(.46, .84, leap.flight) * (1. - smoothstep(.0, .085, elapsed))
@@ -341,8 +347,8 @@ class Leg:
 			target.z = lerpf(target.z, -.16 if fore else -.12, redirect * landing)
 			if fore and elapsed > 0.:
 				target -= direction * minf(.82 * limb_scale, elapsed * mount._landing_speed) * weight
-			elif not fore and elapsed > .1:
-				target -= direction * minf(.55 * limb_scale, (elapsed - .1) * mount._landing_speed) * weight
+			elif not fore and elapsed > touchdown:
+				target -= direction * minf(.55 * limb_scale, (elapsed - touchdown) * mount._landing_speed) * weight
 			var blend := leap.blend
 			if fore and elapsed >= 0.:
 				var backing := smoothstep(.0, .7, reverse)
@@ -351,10 +357,10 @@ class Leg:
 				blend = lerpf(blend, 1., backing) * (1. - transfer)
 				goal.y += .32 * reverse * weight * transfer * (1. - transfer)
 			elif elapsed >= 0.:
-				var transfer := smoothstep(.14 + .04 * reverse, .26 + .04 * reverse, elapsed)
+				var transfer := smoothstep(.14 + .04 * reverse, .26 + .04 * reverse, elapsed - stagger)
 				blend = 1. - transfer
 				goal.y += .32 * weight * transfer * (1. - transfer)
-			tuck = (1. - smoothstep(.40, .83, leap.flight)) if fore else smoothstep(.05, .54, leap.flight) * (1. - smoothstep(.68, 1. + .10 / leap.airtime, leap.flight))
+			tuck = (1. - smoothstep(.40, .83, leap.flight)) if fore else smoothstep(.05, .54, leap.flight) * (1. - smoothstep(.68, 1. + touchdown / leap.airtime, leap.flight))
 			tuck *= blend
 			goal = goal.lerp(rest + target, blend)
 			flex *= 1. - blend

@@ -321,13 +321,19 @@ async function exerciseMount() {
   const close = (standingJump || pivot) && process.argv.includes("--close");
   const steer = process.argv.includes("--landing-turn");
   const strafe = process.argv.includes("--landing-strafe");
-  if (steer || strafe) {
+  const runThrough = process.argv.includes("--landing-run");
+  if (steer || strafe || runThrough) {
     assert(
       process.argv.includes("--motion-strip"),
       "Use --motion-strip for landing direction checks",
     );
     assert(
-      !(steer && strafe) && !process.argv.includes("--landing-stop"),
+      [
+        steer,
+        strafe,
+        runThrough,
+        process.argv.includes("--landing-stop"),
+      ].filter(Boolean).length === 1,
       "Choose one landing input",
     );
   }
@@ -349,10 +355,17 @@ async function exerciseMount() {
     await shot("ready", 350);
     const moving =
       process.argv.includes("--motion-strip") &&
-      (strafe || steer || process.argv.includes("--landing-stop"));
+      (strafe ||
+        steer ||
+        runThrough ||
+        process.argv.includes("--landing-stop"));
     let pivot;
     if (process.argv.includes("--motion-strip")) {
-      pivot = await captureJump(moving ? 940 : 0, strafe, steer);
+      pivot = await captureJump(
+        runThrough ? 1480 : moving ? 940 : 0,
+        strafe,
+        steer,
+      );
     } else {
       await page.keyboard.press("Space");
       await shot("push", 115);
@@ -365,6 +378,10 @@ async function exerciseMount() {
     const at = settled.party[settled.leader];
     const travel = Math.hypot(at.x - from.x, at.z - from.z);
     assert(moving ? travel > 1 : travel < 0.001);
+    if (runThrough) {
+      console.log("Running jump travel", travel.toFixed(2));
+      assert(travel > 8, "Mount stopped before the recovery stride");
+    }
     if (strafe || steer) {
       const distance = Math.hypot(pivot.x - from.x, pivot.z - from.z);
       const across =
