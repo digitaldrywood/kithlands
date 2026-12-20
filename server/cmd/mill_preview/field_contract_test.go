@@ -10,7 +10,9 @@ func contractParty(t *testing.T, id string) *fieldSession {
 	f := fresh(t)
 	f.Seed = 100
 	f.Foes = nil
+	start := f.last
 	f = reloadOrders(t, f)
+	f.step(fieldCommand{}, start)
 	f.unlock("rook")
 	f.unlock("mira")
 	f.unlock(id)
@@ -26,6 +28,11 @@ func contractParty(t *testing.T, id string) *fieldSession {
 
 func TestContractPatrolLayout(t *testing.T) {
 	f := contractParty(t, "alden")
+	before := f.Elapsed
+	pulse(f, fieldCommand{})
+	if diff := f.Elapsed - before; diff != fieldPulse.Seconds() {
+		t.Fatal("first contract pulse advanced by", diff)
+	}
 	reloaded := reloadOrders(t, f)
 	if len(f.world.Patrols) != len(reloaded.world.Patrols) || len(f.Foes) != len(f.world.Patrols) {
 		t.Fatal("contract patrol count changed on reload")

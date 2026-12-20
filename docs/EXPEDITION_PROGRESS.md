@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Restoring the first combat tick
+
+The longer Go run caught failures in TestRescueDuringContractPatrol, TestGuardianSwaps and TestVeteranWipeMetrics. Reloading the contract layout left the test clock uninitialized. The first command processed without advancing combat. The fixture now initializes the reloaded session at its original start time before giving the party orders. TestContractPatrolLayout verifies that the first pulse advances 100 ms. That check and the three failing tests passed together. The complete suite was restarted on the corrected fixture. No live combat or save timing changed.
+
 ## December 20 · Dungeon waypoints and the toll seal
 
 Build 70d646bb is on port 22114 and in the Apple silicon app. Both local game packs matched their exports after replacing the idle preview. The existing game on 19728 stayed on feac8174. All 880 client tests and Vite passed. The Mac app passed strict signature verification, isolated headless character creation, arrival and shutdown. The full Go suite is pending. The two browser checks below used isolated saves.
