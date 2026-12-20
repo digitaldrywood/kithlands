@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Continuous mounted landing views
+
+[Nightfin, Groveback and Moonclaw in Chrome](proofs/expedition-flight-S7MpCV85/landing.mp4) from left to right. The first 1.3 seconds after Space play at normal speed, then at one-third speed with a short hold between runs. Each recording had 109 frames. The largest interval during the comparison was 17 ms. These are capture intervals, not a performance measurement. All three reach with the front legs, land front first and compress before rising. Nightfin stays in the air longest. Inspected the reaches and recovery in profile. Each run also passed purchase, dismount, reload and remount. Use `KITHLANDS_RIDER=fenn node client/e2e/expedition-mount.mjs 22021 --motion-strip --close --profile` and repeat with oren and sol. Frame times are logged in milliseconds relative to Space. The capture rejects gaps over 100 ms through 1.3 seconds. Native and moving comparisons remain open.
+
 ## December 19 · Three unusual steeds at rest and in flight
 
 Inspected standing jumps in profile for [Sol and Moonclaw](proofs/expedition-saddle-ohm1wKav/sol.webp), [Fenn and Nightfin](proofs/expedition-saddle-ohm1wKav/fenn.webp) and [Oren and Groveback](proofs/expedition-saddle-ohm1wKav/oren.webp). In Chrome run `KITHLANDS_RIDER=sol node client/e2e/expedition-mount.mjs 22021 --standing-jump --close --profile`, then repeat with fenn and oren. Each rider paid 100 gold, jumped without drifting, rode, dismounted, reloaded the save and mounted again. Nightfin extended its front paws before contact. Groveback’s shell cleared the paving. Moonclaw’s curled tail obscures part of Sol’s shoulder in this view. Checking 706 sickle vertices in 900 uneven frames gave at least 0.89 rig units to the nearest head, shoulder or mantle joint. This measures joint clearance only. Individual screen captures sometimes skip the reach phase, so keep the continuous motion check open.

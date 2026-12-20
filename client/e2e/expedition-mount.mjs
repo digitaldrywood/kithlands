@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -119,6 +124,48 @@ async function rideKeys(label, keys) {
     } finally {
       await page.keyboard.up(key);
     }
+  }
+}
+
+async function captureJump() {
+  const session = await context.newCDPSession(page);
+  const frames = [];
+  session.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
+    frames.push({ time: Math.round(metadata.timestamp * 1000), data });
+    void session.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+  });
+  let start;
+  try {
+    await session.send("Page.startScreencast", {
+      format: "jpeg",
+      quality: 90,
+      maxWidth: 960,
+      maxHeight: 540,
+      everyNthFrame: 1,
+    });
+    await page.waitForTimeout(300);
+    start = Date.now();
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(1800);
+    await session.send("Page.stopScreencast");
+  } finally {
+    await session.detach();
+  }
+  const times = [];
+  for (const { time, data } of frames) {
+    const elapsed = time - start;
+    if (elapsed < 0) continue;
+    const name = "flight-" + String(times.length).padStart(3, "0") + ".jpg";
+    writeFileSync(join(dir, name), Buffer.from(data, "base64"));
+    times.push(elapsed);
+  }
+  console.log("Jump frames (ms)", JSON.stringify(times));
+  assert(times.at(-1) >= 1300, "Recording ended before recovery");
+  let previous = 0;
+  for (const time of times) {
+    assert(time - previous <= 100, "Capture gap after " + previous + " ms");
+    if (time >= 1300) break;
+    previous = time;
   }
 }
 
@@ -245,7 +292,9 @@ async function exerciseMount() {
   await page.mouse.move(820, 350);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
   await page.waitForTimeout(650);
-  const standingJump = process.argv.includes("--standing-jump");
+  const standingJump =
+    process.argv.includes("--standing-jump") ||
+    process.argv.includes("--motion-strip");
   const pivot = process.argv.includes("--pivot");
   const close = (standingJump || pivot) && process.argv.includes("--close");
   if (close) {
@@ -261,11 +310,15 @@ async function exerciseMount() {
     const idle = await frame((f) => f.mount.riding);
     const from = idle.party[idle.leader];
     await shot("ready", 350);
-    await page.keyboard.press("Space");
-    await shot("push", 115);
-    await shot("rise", 190);
-    await shot("extend", 185);
-    await shot("recover", 230);
+    if (process.argv.includes("--motion-strip")) {
+      await captureJump();
+    } else {
+      await page.keyboard.press("Space");
+      await shot("push", 115);
+      await shot("rise", 190);
+      await shot("extend", 185);
+      await shot("recover", 230);
+    }
     await shot("settle", 650);
     const settled = await frame((f) => f.mount.riding);
     const at = settled.party[settled.leader];
