@@ -191,6 +191,12 @@ func _run() -> void:
 		if not all:
 			quit(int(failed))
 			return
+	if "--brake-turn" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			for rate in [30, 60, 120]:
+				_brake_turn(card, economy.mounts[card.id].model, rate)
+		quit(int(failed))
+		return
 	if "--conversation-only" in OS.get_cmdline_user_args():
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)
@@ -269,6 +275,48 @@ func _run() -> void:
 		actor.free()
 		print("%s jump %.3f m, reduced %.3f m" % [card.id, normal, reduced])
 	quit(1 if failed else 0)
+
+
+func _brake_turn(card: Dictionary, model: String, rate: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.set_mount(model)
+	var saddle = actor.mount
+	var dt := 1. / rate
+	var soles := {}
+	for leg in saddle._legs:
+		soles[leg] = leg.contact - leg.rest
+	var slide := 0.
+	var pairs := 0
+	for direction in [Vector3.RIGHT, Vector3.LEFT]:
+		actor.rotation.y = 0.
+		var travel := Vector3.BACK * 6.67 * dt
+		for frame in roundi(rate * (.55 if direction == Vector3.RIGHT else .73)):
+			actor.position += travel
+			saddle.advance(dt, travel)
+		actor.goal = actor.position
+		actor.manual_heading = direction
+		var last := {}
+		for leg in saddle._legs:
+			last[leg] = leg.foot.to_global(soles[leg])
+		for frame in rate * 2:
+			actor._process(dt)
+			if frame == rate / 10:
+				check(saddle._glance * direction.x > .04, model + " late turn cue")
+			for leg in saddle._legs:
+				var foot: Vector3 = leg.foot.to_global(soles[leg])
+				var previous: Vector3 = last[leg]
+				if frame < rate and absf(foot.y) < .0001 and absf(previous.y) < .0001:
+					slide = maxf(slide, foot.distance_to(previous) / dt)
+					pairs += 1
+				last[leg] = foot
+		check(actor.basis.z.dot(direction) > .999 and saddle._pivot < 0., model + " lost turn after stop")
+	var label := "%s %d Hz braking turn %.4f m/s on %d planted pairs" % [model, rate, slide, pairs]
+	print(label)
+	check(slide < .08 and pairs > rate, label)
+	actor.free()
 
 
 func _conversation(card: Dictionary, model: String, rate: int, bearing: float) -> void:

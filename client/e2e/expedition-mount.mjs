@@ -420,6 +420,19 @@ async function exerciseMount() {
       await page.keyboard.up("w");
     }
   }
+  if (process.argv.includes("--brake-turn")) {
+    await page.keyboard.down("w");
+    await page.waitForTimeout(520);
+    await page.keyboard.up("w");
+    await page.keyboard.down("a");
+    try {
+      await shot("braking-turn", 165);
+      await shot("stepping-turn", 245);
+    } finally {
+      await page.keyboard.up("a");
+    }
+    await shot("finished-turn", 850);
+  }
   if (process.argv.includes("--brake")) {
     await page.keyboard.down("w");
     await page.waitForTimeout(520);

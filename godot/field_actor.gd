@@ -696,6 +696,7 @@ func _process(dt: float) -> void:
 		and attack <= 0. and speed <= .06 and not _charge and not gathering
 	)
 	var offset := 0.
+	var glance := 0.
 	if not listening or not mount:
 		_conversation_side = 0.
 	if listening:
@@ -748,6 +749,8 @@ func _process(dt: float) -> void:
 			rotation.y = rotate_toward(rotation.y, target, dt * PATROL_TURN_RATE[kind])
 		elif hostile or working or attack > 0.:
 			rotation.y = target
+		elif mount and not jumping and speed <= .06 and mount.settling():
+			glance = clampf(angle_difference(prior_yaw, facing), -.23, .23)
 		elif listening or (mount and not jumping and speed <= .06):
 			rotation.y = rotate_toward(rotation.y, target, dt * 2.6)
 		else:
@@ -817,7 +820,7 @@ func _process(dt: float) -> void:
 		mount.position.y = deck - PATCH_HEIGHT
 		var up := _mount_up(travel, dt)
 		mount.basis = Basis(Quaternion(Vector3.UP, up))
-		mount.glance = -.28 * offset
+		mount.glance = -.28 * offset if listening else glance
 		mount.advance(dt, basis.inverse() * travel, bones.leap)
 		bones.rider_balance = mount.rider_balance
 		bones.saddle_lift = mount.rider_lift

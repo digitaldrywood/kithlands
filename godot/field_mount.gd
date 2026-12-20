@@ -516,6 +516,10 @@ func hold_reins(bones: Skeleton3D) -> void:
 		preload("res://field_volley.gd").reach(bones, side, goal, pole)
 
 
+func settling() -> bool:
+	return _moving or _braking >= 0.
+
+
 func _turn_steps(turn: float, dt: float, grounded: bool) -> void:
 	if not grounded or absf(turn * dt) > .35:
 		if _pivot >= 0.:

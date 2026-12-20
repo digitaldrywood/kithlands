@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Turning as the mount stops
+
+A rider can tap left or right as the mount stops. The animal looks into the turn immediately and finishes its two braking steps before pivoting. The camera still turns immediately. In the [browser sequence](proofs/expedition-braking-w1E12PI1/turn.webp) the bay turns on the paving in Hearthvale. The [paired measurements](proofs/expedition-braking-w1E12PI1/slide.csv) cover both directions on all nine mounts at 30, 60 and 120 Hz. Peak speed of a planted hoof fell from 2.8434 to 0.0324 m/s on flat ground. Godot headless `scripts/field_jump_test.gd -- --brake-turn` checked the head cue, sole contacts, single input and final bearing. `node client/e2e/expedition-mount.mjs 21956 --brake-turn` checked purchase, riding and remount after reload.
+
 ## December 19 · Training on a replay
 
 A level 10 Alden replaying the mill story with a level 11 company sees [3 XP on Ada’s chart](proofs/expedition-training-w48QCAso/alden.webp) and in the rescue trial. Completing it awards Alden 3 XP and the company 2 XP. The receipt separates them when they differ. The payout rules are unchanged. TestGuardianReplayTraining checks the guided route and the spent reward. The keyboard browser run continued through the council and contract.
