@@ -381,7 +381,7 @@ async function capture(dir) {
     const hollow = process.env.FIELD_HOLLOW === "1" ? "&hollow=1" : "";
     const crossing = process.env.FIELD_CROSSING === "1" ? "&crossing=1" : "";
     const exhibit = process.env.FIELD_WILDLIFE;
-    const wildlife = ["1", "pack"].includes(exhibit)
+    const wildlife = ["1", "pack", "footing"].includes(exhibit)
       ? `&wildlife=${exhibit}`
       : "";
     await page.goto(

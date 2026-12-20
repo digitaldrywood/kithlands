@@ -35,7 +35,7 @@ var _boots := {}
 var _plant := 0.
 var _slope := Vector3.ZERO
 var _tilt := Quaternion.IDENTITY
-var _bank: RefCounted
+var _footing: RefCounted
 var _frame := Transform3D.IDENTITY
 var _loosened := {}
 var _vanish: ShaderMaterial
@@ -490,19 +490,17 @@ func _read_ground(actor: Node3D) -> void:
 	var plane: Basis = actor.shadow.basis
 	_slope = Vector3(plane.x.y, 0., plane.z.y)
 	_tilt = Quaternion(Vector3.UP, (Vector3.UP - _slope).normalized())
-	_bank = (
-		actor.ground.grade(actor.position) if actor.ground and actor.position.x < -150. else null
-	)
-	if _bank or not _pads.is_empty():
+	_footing = actor.ground if actor.position.x < -150. else null
+	if _footing or not _pads.is_empty():
 		_frame = actor.transform.scaled_local(actor._rest_scale)
 
 
 func _grade(point: Vector3) -> float:
 	point.z += _plant
-	if not _bank:
+	if not _footing:
 		return _slope.dot(point)
 	var at := _frame * point
-	return (_bank.height(Vector2(at.x, at.z)) - _frame.origin.y) / _frame.basis.y.length()
+	return (_footing.resident_height(at) - _frame.origin.y) / _frame.basis.y.length()
 
 
 func _wolf_step(

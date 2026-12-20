@@ -15,6 +15,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for land in ["fenn", "rook"]:
+		for kind in ["wolf", "goblin"]:
+			for size in [1., 1.52]:
+				_raised_crossing(land, kind, size)
 	for kind in ["bat", "boss", "archivist", "wolf", "reef_mantis", "kiln_newt", "lockjaw", "tollkeeper", "slime", "goblin"]:
 		for rate in [12, 30, 60, 120]:
 			_heading(kind, rate, .035, PI / 2.)
@@ -397,6 +401,64 @@ func _reverse(rate: int, size: float) -> void:
 	_check(attacks == 4, label + " interrupted lunge")
 	print("%s speed %.3f tick %d turn %.3f low %.5f narrow %.4f attacks %d" % [label, speed, peak_tick, turn, low, narrow, attacks])
 	wolf.free()
+
+
+func _raised_crossing(land: String, kind: String, size: float) -> void:
+	var grid := preload("res://field_footing.gd").new()
+	var bank := preload("res://homeland_grade.gd").new(land, Vector2(-210., 0.))
+	grid.grades.append(bank)
+	var bare := preload("res://field_footing.gd").new()
+	bare.grades.append(bank)
+	var peak := 0.
+	var drift := 0.
+	for distance in [0., 12., 19.]:
+		var center: Vector2 = bank.center + bank.gradient.normalized() * distance
+		for x in range(-36, 37):
+			for z in range(-36, 37):
+				grid._land[Vector2i(center * grid.SCALE) + Vector2i(x, z)] = DECK
+		for angle in [0., PI * .5, PI, PI * .75]:
+			var actor := ACTOR.new()
+			root.add_child(actor)
+			actor.set_process(false)
+			actor.ground = grid
+			var info := {"id": "study", "kind": kind, "x": center.x, "z": center.y}
+			if size > 1.:
+				info.model = kind
+			actor.spawn(info, true)
+			actor.phase = 0.
+			actor.rotation.y = angle
+			actor._process(1. / 60.)
+			var soles := _feet(actor)
+			_check(soles.size() == (4 if kind == "wolf" else 6), "Missing foot contacts")
+			for sole in soles:
+				peak = maxf(peak, absf(sole.y - grid.resident_height(sole)))
+			if distance == 12.:
+				var reference := ACTOR.new()
+				root.add_child(reference)
+				reference.set_process(false)
+				reference.ground = bare
+				reference.spawn(info, true)
+				reference.phase = 0.
+				reference.rotation.y = angle
+				reference._process(1. / 60.)
+				for step in 48:
+					for subject in [actor, reference]:
+						subject.motion = 1.
+						var stride := Vector3.BACK * .045
+						subject.position += subject.basis * stride
+						subject.position.y = subject._surface_height(subject.position)
+						subject._slope()
+						var hit := maxf(0., sin(step * TAU / 48.))
+						subject._creature.advance(subject, stride / subject._rest_scale, 1. / 60., hit, 0.)
+					var actual := _feet(actor)
+					var expected := _feet(reference)
+					for i in actual.size():
+						drift = maxf(drift, actual[i].distance_to(expected[i] + Vector3.UP * DECK))
+				reference.free()
+			actor.free()
+	var label := "%s %s x%.2f raised crossing sole error %.5f m, stride drift %.5f m" % [land, kind, size, peak, drift]
+	print(label)
+	_check(peak < .008 * size and drift < .001, label)
 
 
 func _sequence(kind: String, size: float) -> void:

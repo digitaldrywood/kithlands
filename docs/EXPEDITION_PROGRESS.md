@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Paws and boots on raised decks
+
+A wolf on a 104 mm raised test deck put its paws 104 mm below the surface. A goblin’s soles sank 54–64 mm. The rigs now sample the supporting surface under each foot. The headless field_creature_contact_test.gd checked both homeland gradients, both sizes, four headings and three elevations. Standing contact error peaked at 1.2 mm for paws and 9.12 mm for boots. In 48 steps through a lunge on each incline the lifted path differed from the bare path by at most 0.02 mm after subtracting the deck height.
+
+FIELD_WILDLIFE=footing with expedition-benchmark.mjs on isolated FIELD_PROFILE builds staged both creatures at the crossings. The left image precedes the fix. At [Ashfall with HUD](proofs/expedition-deck-BpwWWUqe/rook.webp) and [without](proofs/expedition-deck-BpwWWUqe/rook-clean.webp) the deck rises 12.5 mm. The [Glasshouse crossing](proofs/expedition-deck-BpwWWUqe/fenn.webp) has [no extra height at center](proofs/expedition-deck-BpwWWUqe/fenn-clean.webp) and serves as the unchanged comparison. Inspected all four pairs in Chrome. [Camera transforms and draw calls](proofs/expedition-deck-BpwWWUqe/views.json) matched. Native Metal inspection remains open.
+
 ## December 20 · Checking a targeted heal
 
 [Hover over Rook](proofs/expedition-patient-PlwcCVYa/hover.webp) or [hold the heal icon](proofs/expedition-patient-PlwcCVYa/hold.webp) to see the actual spell rank and effective HP gain or the reason the cast would fail. [Tapping after release](proofs/expedition-patient-PlwcCVYa/tap.webp) restored exactly 5 HP to Rook while Mira stayed in control. Alden also gained 9 HP from an independent automatic heal. The browser check distinguishes manual requests from automatic actions and verifies the selected recipient, amount and cooldown. Run node client/e2e/expedition-turn.mjs PORT --directed-mend with and without --portrait. Both layouts passed in headless Chromium. TestDirectedMendPreview covers missing healers, blocked sightlines, group spells, HP limits and unchanged resources during inspection. Physical touch and native rendering remain open.

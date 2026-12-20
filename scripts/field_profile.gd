@@ -221,13 +221,15 @@ func _tour() -> void:
 		hollow = caches or "hollow=1" in flags
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
+		if "wildlife=footing" in flags:
+			exhibit = "footing"
 		laps = 8 if "travel=1" in flags else 0
 		if laps:
 			for flag in flags:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
 	benchmark = benchmark or banks or caches or patrol_sites or bounce
-	var wildlife := exhibit in ["1", "pack"]
+	var wildlife := exhibit in ["1", "pack", "footing"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
 	# Reuse real world data for a controlled rendering-only transition.
@@ -321,9 +323,15 @@ func _tour() -> void:
 			elif crossing or wildlife:
 				_at_rail(snapshot, wildlife)
 				if wildlife:
-					visitor = _pack(snapshot) if exhibit == "pack" else _wildlife(snapshot)
+					visitor = _pack(snapshot) if exhibit == "pack" else _wildlife(snapshot, exhibit == "footing")
 				await get_tree().create_timer(1.2).timeout
 			game.set_process(false)
+			if exhibit == "footing":
+				target = visitor.global_position + Vector3.UP * .43
+				var angle := Vector3(-.5, .25, 2.65) if place == "fenn" else Vector3(1.9, .4, 1.35)
+				game.camera.position = target + angle
+				game.camera.look_at(target)
+				await get_tree().create_timer(.32).timeout
 			if hollow:
 				game.actors[snapshot.party[int(snapshot.leader)].id].hide()
 				game.camera.position = target + Vector3(-.64, 2.42, 4.15)
@@ -1201,17 +1209,32 @@ func _at_rail(snapshot: Dictionary, wildlife: bool) -> void:
 
 # Place the actual regional rig in the same lighting as the hero test.
 # Keep this isolated from selection, combat, drops and the server save.
-func _wildlife(snapshot: Dictionary) -> Node3D:
+func _wildlife(snapshot: Dictionary, footing := false) -> Node3D:
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	game.actors[lead.id].hide()
 	var visitor := preload("res://field_actor.gd").new()
 	game.add_child(visitor)
 	visitor.ground = game.region.footing
 	var model := "reef_mantis" if snapshot.story.id == "fenn" else "kiln_newt"
-	visitor.spawn({
-		"id": "visitor", "kind": "slime", "model": model, "variant": "guardian",
-		"x": lead.x, "z": lead.z
-	}, true)
+	if footing:
+		model = "wolf" if snapshot.story.id == "fenn" else "goblin"
+		var center := Vector3(lead.x, 0., lead.z)
+		var best := center
+		var support := -1.
+		for x in range(-8, 9):
+			for z in range(-8, 9):
+				var at := center + Vector3(x, 0., z) * .125
+				var level: float = visitor.ground.sample(at) - .001 * at.distance_to(center)
+				if level > support:
+					best = at
+					support = level
+		visitor.spawn({"id": "visitor", "kind": model, "x": best.x, "z": best.z}, true)
+		print("PROFILE deck ", model, " ", visitor.ground.sample(best))
+	else:
+		visitor.spawn({
+			"id": "visitor", "kind": "slime", "model": model, "variant": "guardian",
+			"x": lead.x, "z": lead.z
+		}, true)
 	visitor.rotation.y = -.89
 	visitor.ring.hide()
 	visitor.badge.hide()
