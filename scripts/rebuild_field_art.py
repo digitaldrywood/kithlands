@@ -59,7 +59,9 @@ def main():
     shutil.copytree(
         ROOT / "art", work / "art", ignore=shutil.ignore_patterns("__pycache__")
     )
-    shutil.copytree(ROOT / "shared", work / "shared")
+    (work / "shared").mkdir()
+    for source in (ROOT / "shared").glob("field_*.json"):
+        shutil.copy2(source, work / "shared" / source.name)
     (work / ASSETS).mkdir(parents=True)
     env = os.environ.copy()
     for name in ("REGION_ROOT", "REGION_OUT", "FORGE_OUT", "PREDATOR_DIR", "KIN_ONLY"):

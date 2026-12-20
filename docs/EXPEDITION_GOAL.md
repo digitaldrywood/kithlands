@@ -464,7 +464,7 @@ Research, evaluate and install appropriate trustworthy free tools, plugins,
 MCP integrations and Codex skills for:
 
 - [x] Godot development
-- [x] Blender automation · [Keep mismatches and retire identical copies](EXPEDITION_PROGRESS.md#december-20--matching-blender-rebuilds).
+- [x] Blender automation · [Smaller Blender staging folders](EXPEDITION_PROGRESS.md#december-20--smaller-blender-staging-folders). [Keep mismatches and retire identical copies](EXPEDITION_PROGRESS.md#december-20--matching-blender-rebuilds).
 - [x] Procedural 3D modeling
 - [x] Character modeling and rigging
 - [x] Skeletal animation

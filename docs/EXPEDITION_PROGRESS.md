@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Smaller Blender staging folders
+
+Field art recipes use field JSON files. Rebuilds now skip the unrelated dungeon image library. Eight tests passed with python3 -B -m unittest discover -s scripts -p test_expedition_storage.py, including keeping the requested logs and any mismatched assets.
+
+The local cleanup found 254 inactive temporary staging folders older than two days with all 19 dungeon images matching their tracked sources by size and SHA-256. Removed 4,826 redundant copies totaling 14,267,853,862 bytes. The isolated client/tmp/go-expedition build cache went from 1,742 MiB to 8 KiB. Left the normal Go cache, saves, project sources and original proof captures in place. Logical file size can exceed physical space recovered on a shared filesystem.
+
 ## December 20 · Returning to a kept pledge
 
 Build feac8174 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22107/Kithlands.app). The served pack matched the export. The development save was unchanged. Strict signature verification, headless hero creation, arrival and shutdown, go vet ./cmd/mill_preview, 880 client tests and the Vite build passed. Vite warned about large chunks. Native Metal review remains open.

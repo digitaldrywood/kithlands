@@ -13,6 +13,8 @@ from expedition_storage import STAMP, main, process_snapshot, prune, stamp
 class StorageTest(unittest.TestCase):
     def test_art_check_keeps_differences_failures_and_requested_copies(self):
         def generate(*args, cwd, **kwargs):
+            self.assertEqual((cwd / "shared/field_world.json").read_text(), "{}")
+            self.assertFalse((cwd / "shared/dungeons").exists())
             if result == "failure":
                 raise subprocess.CalledProcessError(1, "blender")
             (cwd / rebuild.ASSETS / "civic.glb").write_bytes(result.encode())
@@ -21,7 +23,9 @@ class StorageTest(unittest.TestCase):
             with self.subTest(result=result, flags=flags), TemporaryDirectory() as temp:
                 root = Path(temp)
                 (root / "art").mkdir()
-                (root / "shared").mkdir()
+                (root / "shared/dungeons/art").mkdir(parents=True)
+                (root / "shared/dungeons/art/room.png").write_bytes(b"unused")
+                (root / "shared/field_world.json").write_text("{}")
                 (root / rebuild.ASSETS).mkdir(parents=True)
                 asset = root / rebuild.ASSETS / "civic.glb"
                 asset.write_bytes(b"match")
