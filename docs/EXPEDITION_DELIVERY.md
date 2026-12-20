@@ -1,10 +1,14 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for portrait map inspection, hero confirmation and combat framing. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for the Sunwash crossings, pledge previews and portrait controls. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22120/Kithlands.app) to play the same changes as the browser build at d1940e33. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22122/Kithlands.app) to play the same changes as the browser build at 06960268. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Return from Sunwash](proofs/expedition-boats-8UoQoPEz/packets.webp). After collecting the river reward, track a quest in Candlefen or Hartwood. At its packet boat, click Travel now in the quest tracker. On arrival, the tracker names the person waiting for you.
+
+[Revisit Ada after completing the first contract](proofs/expedition-replay-vXVF8xS8/pledge.webp). If you skipped the original pledge, you can still choose a path on replay. The first-contract benefit disappears once you have cleared it.
 
 [Confirm your hero](proofs/expedition-confirm-H4QyfTdl/touch.webp). Once you press Begin adventure the selected hero stays on screen until the world opens or the server asks for another choice.
 

@@ -2,6 +2,8 @@
 
 ## December 20 · Taking a packet boat to turn in a quest
 
+Build 06960268 is live on port 22114 with separate preview saves. Port 19728 remains on feac8174. Both packs matched their exports. The [local 153 MiB Apple silicon app](../client/tmp/expedition-22122/Kithlands.app) passed strict signature verification and isolated headless creation, arrival and shutdown.
+
 [Candlefen and Hartwood before and after boarding](proofs/expedition-boats-8UoQoPEz/packets.webp). Once Sunwash has paid out, a tracked quest at either dock offers Travel now. The tracker still points to the destination host after landing. Reading the quest does not board the boat.
 
 TestTrackedCrossing failed on both paid docks before the change. Afterward it checked locked docks, both travel prompts and party landings. TestFarRoadsTurnInWaypoints, TestFerryFormation and TestSunwashGates passed. Headless Chrome node client/e2e/expedition-turn.mjs 22121 --boat=sun_coast and --boat=sun_hive followed each tracked turn-in through the tracker button to Lio and Sable. go vet ./cmd/mill_preview, make balance-sim, 880 client tests, Vite and Prettier passed.
@@ -14,7 +16,7 @@ TestPledgeAfterFirstContract reproduced the stale benefit on all 18 choices. It 
 
 ## December 20 · Keeping the back line visible
 
-Build d1940e33 is live on port 22114 and in the [153 MiB Mac app](../client/tmp/expedition-22120/Kithlands.app). Both the preview and the unchanged port 19728 matched their exported packs. Strict signature verification, isolated headless Mac arrival, go vet ./cmd/mill_preview, 880 client tests, Prettier on the three browser scripts and the Vite build passed. The full Go retry is still running.
+Build d1940e33 was released on port 22114 and in the 153 MiB Mac app. Both the preview and the unchanged port 19728 matched their exported packs. Strict signature verification, isolated headless Mac arrival, go vet ./cmd/mill_preview, 880 client tests, Prettier on the three browser scripts and the Vite build passed. The full Go retry is still running.
 
 [The Iron Steward before and after, followed by healer control](proofs/expedition-backline-B3PtlaXX/framing.webp). The old Reduced Motion view cut off both ranged allies. The wide portrait camera now fits the nearby party and their opponent using distances that stay constant while orbiting. Close zoom still follows the leader and target.
 
