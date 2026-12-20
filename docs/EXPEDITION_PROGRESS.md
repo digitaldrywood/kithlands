@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Stopping on the landing frame
+
+[Moving Bay in Chrome](proofs/expedition-braking-qyUuTSb6/landing.mp4) at speed and in slow motion. The previous build is above the correction, with profile, rear three-quarter and gameplay views from left to right. Each run used the same stable route and released W 940–952 ms after Space. Frame gaps were at most 34 ms. Arrival positions differ with input timing, so use these for pose review only. All six purchases, rides, dismounts and reloads passed. Reproduce with `--motion-strip --landing-stop`, adding `--close` and optionally `--profile`.
+
+In the exact-frame Godot test, the lowest forefoot could remain 60.4 mm above the floor. Of the 27 combinations of nine steeds and three rates, 24 failed. Grounding the support foot on every stop made delayed stops snap at 120 Hz. Limiting this change to the transition out of flight fixed both. `--landing-stops --walk-landings --steer-landings` passed with steady and variable intervals, both slopes of each homeland grade, standing, forward, backward and lateral stops. In the first 70 ms the support gap rounded to 0.0000 m, peak foot speed was 5.81 m/s and slide at most 0.005 m/s. Native motion comparisons remain open.
+
 ## December 19 · Returning for a fallen quarry
 
 [Same untracked visit in Chrome](proofs/expedition-trophy-OKGovRYW/arrival.webp) through Roster → Homelands → Visit homeland. Correcting the notification alone still left the bakery on the arrival card. Both now direct Alden to recover Hush membrane from Miller’s Ghost, with no auto-loot or movement. The only action was story:visit:alden. The original arrival assertion failed for all nine regions. The corrected hunt, homeland and regional technique tests and field vet passed, including a reload, a separate Vale pin, an explicit return and a subsequent manual pickup.

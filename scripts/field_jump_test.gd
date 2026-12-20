@@ -175,6 +175,7 @@ func _run() -> void:
 			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
 			for rate in [30, 60, 120]:
 				if stop_on_contact or all:
+					_contact_stop(rider, profile, model, rate, soles)
 					_landing_stop(rider, profile, model, rate, soles)
 				if walking_turns or all:
 					for speed in [1.4674, 2.5]:
@@ -1043,6 +1044,73 @@ func _mount_grade(actor: ACTOR, model: String, origin: String, soles: Dictionary
 	saddle.basis = Basis.IDENTITY
 	actor.ground = null
 	saddle.ground = null
+
+
+func _contact_stop(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:
+	var start := actor.transform
+	var saddle = actor.mount
+	var gap := 0.
+	var peak := 0.
+	var slide := 0.
+	var field := preload("res://field_footing.gd").new()
+	var grade := preload("res://homeland_grade.gd").new(profile.style, Vector2(-210., 0.))
+	field.grades.append(grade)
+	var uphill := grade.gradient.normalized()
+	for axis in [Vector3.ZERO, Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD]:
+		var velocity: Vector3 = axis * (3.4 if axis.z < 0. else 6.67)
+		for terrain in ["flat", "irregular", "uphill", "downhill"]:
+			var arc := JUMP.new(profile, false)
+			arc.saddle()
+			var last := {}
+			var landed := false
+			var uneven: bool = terrain != "flat"
+			var incline: bool = terrain in ["uphill", "downhill"]
+			actor.transform = start
+			saddle.basis = Basis.IDENTITY
+			actor.ground = field if incline else null
+			saddle.ground = actor.ground
+			if incline:
+				actor.rotation.y = atan2(uphill.x, uphill.y) + (PI if terrain == "downhill" else 0.)
+				var target := grade.center + uphill * ((grade.offset + grade.rise * .5) / grade.gradient.length())
+				actor.position = Vector3(target.x, 0., target.y) - actor.basis * velocity * (.5 + arc._launch + arc.airtime)
+			for frame in range(-rate / 2, rate * 2):
+				var dt: float = ([.7, 1.6, .9, .8][posmod(frame, 4)] if uneven else 1.) / rate
+				var jumping := frame >= 0 and arc.advance(dt)
+				landed = landed or (jumping and arc.flight >= 1.)
+				var move := Vector3.ZERO if landed else velocity * dt
+				actor.position += actor.basis * move
+				if incline:
+					actor.position.y = field.height(actor.position)
+					actor._slope()
+					var up := actor.shadow.basis.z.cross(actor.shadow.basis.x).normalized()
+					saddle.basis = Basis(Quaternion(Vector3.UP, up))
+				saddle.advance(dt, move, arc if jumping else null)
+				var low := INF
+				for leg in saddle._legs:
+					var sole: Vector3 = leg.foot.to_global(soles[leg])
+					var error := absf(sole.y - (field.height(sole) if incline else 0.))
+					if leg.fore:
+						low = minf(low, error)
+					if landed and last.has(leg):
+						var speed := sole.distance_to(last[leg]) / dt
+						peak = maxf(peak, speed)
+						if error < .0001 and absf(last[leg].y - (field.height(last[leg]) if incline else 0.)) < .0001:
+							slide = maxf(slide, speed)
+					last[leg] = sole
+				if landed:
+					gap = maxf(gap, low)
+					if arc.flight > 1. + .07 / arc.airtime:
+						break
+			check(landed, model + " missed landing during stop")
+	actor.transform = start
+	actor.ground = null
+	saddle.ground = null
+	actor.shadow.basis = Basis.IDENTITY
+	actor.ring.basis = Basis.IDENTITY
+	saddle.basis = Basis.IDENTITY
+	var label := "%s %d Hz contact stop front gap %.4f m, peak %.2f m/s, slide %.3f m/s" % [model, rate, gap, peak, slide]
+	print(label)
+	check(gap < .012 and peak < 12. and slide < .08, label)
 
 
 func _landing_stop(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:

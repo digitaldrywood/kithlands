@@ -604,6 +604,9 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			if landing:
 				var support := right if left_first else left
 				support.stop_delay = Leg.SETTLE_STEP
+				if support.fore and not _moving:
+					support.stop_from.y = 0.
+					support.stop_toe = 0.
 	if _braking >= 0.:
 		_braking += dt
 		if _braking > 2. * Leg.SETTLE_STEP:

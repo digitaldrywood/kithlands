@@ -127,7 +127,7 @@ async function rideKeys(label, keys) {
   }
 }
 
-async function captureJump() {
+async function captureJump(stopAfter = 0) {
   const session = await context.newCDPSession(page);
   const frames = [];
   session.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
@@ -143,12 +143,19 @@ async function captureJump() {
       maxHeight: 540,
       everyNthFrame: 1,
     });
+    if (stopAfter) await page.keyboard.down("w");
     await page.waitForTimeout(300);
     start = Date.now();
     await page.keyboard.press("Space");
-    await page.waitForTimeout(1800);
+    if (stopAfter) {
+      await page.waitForTimeout(Math.max(0, stopAfter - (Date.now() - start)));
+      await page.keyboard.up("w");
+      console.log("Stopped after", Date.now() - start, "ms");
+    }
+    await page.waitForTimeout(1800 - stopAfter);
     await session.send("Page.stopScreencast");
   } finally {
+    if (stopAfter) await page.keyboard.up("w");
     await session.detach();
   }
   const times = [];
@@ -310,8 +317,11 @@ async function exerciseMount() {
     const idle = await frame((f) => f.mount.riding);
     const from = idle.party[idle.leader];
     await shot("ready", 350);
+    const moving =
+      process.argv.includes("--motion-strip") &&
+      process.argv.includes("--landing-stop");
     if (process.argv.includes("--motion-strip")) {
-      await captureJump();
+      await captureJump(moving ? 940 : 0);
     } else {
       await page.keyboard.press("Space");
       await shot("push", 115);
@@ -322,7 +332,8 @@ async function exerciseMount() {
     await shot("settle", 650);
     const settled = await frame((f) => f.mount.riding);
     const at = settled.party[settled.leader];
-    assert(Math.hypot(at.x - from.x, at.z - from.z) < 0.001);
+    const travel = Math.hypot(at.x - from.x, at.z - from.z);
+    assert(moving ? travel > 1 : travel < 0.001);
   }
   if (pivot) {
     if (close) await shot("before-pivot", 0);
