@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Choosing the second survey stop
+
+After the first ribbon or lamp, the completed site names both remaining choices. The map keeps the explored landmark but retires its objective ring. [Kest in portrait](proofs/expedition-roost-Vv088MGd/kest.webp) has Shrike and Kite left. [Sol in landscape](proofs/expedition-roost-Vv088MGd/sol.webp) has Seal and Heron. Headless Chromium resumed disposable saves with all three sites explored and the two unfinished sites prepared. The server response listed both alternatives in each case. TestDetourSurveyRefuges verifies all spared sites, including split visits and reloads, and TestDetourCampaign checks repeatable puzzle stations.
+
 ## December 20 · Inspecting ancestry skills
 
 In Choose Your Hero, open [Watch Cord](proofs/expedition-heritage-yn9Gq8Ma/alden.webp) or [Moonwell](proofs/expedition-heritage-yn9Gq8Ma/mira.webp) below the passive. Changing ancestry keeps the panel open. All nine [desktop](proofs/expedition-heritage-yn9Gq8Ma/ancestry.webp) and [portrait touch](proofs/expedition-heritage-yn9Gq8Ma/touch.webp) panels show the effect, mana, cooldown, level and party requirement from the creation response. In the [class comparison](proofs/expedition-heritage-yn9Gq8Ma/focus.webp), Tab moves the preview from Pine Hunter to Springkeeper even while the pointer rests on Pine Hunter. Moving the mouse returns to Pine Hunter. Verified in headless Chromium with expedition-headwear.mjs --heritage and --heritage --touch through level one creation and reload. TestFounderHTTP checks that ordinary play omits preview data. Physical tablet review remains open.

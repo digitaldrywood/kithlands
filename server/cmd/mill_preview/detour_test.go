@@ -23,9 +23,17 @@ func puzzleStation(t *testing.T, d storyDef, v fieldFrame) string {
 	objective := p.Puzzle
 	if p.Mode == "survey" {
 		objective = p.Survey
+		for i := len(stations) - 1; i >= 0; i-- {
+			if view.Lit&(1<<i) != 0 {
+				stations = slices.Delete(stations, i, i+1)
+			}
+		}
 	}
 	if view.Destination != "" || !slices.Equal(view.Stations, stations) || q.ID != detourID(d.ID) || q.Action != "" || q.Objective != objective || objective == "" || !strings.Contains(q.Description, p.Help) {
-		t.Fatalf("expected a clue and all three stations, got %+v and %+v", view, q)
+		t.Fatalf("expected a clue and available stations, got %+v and %+v", view, q)
+	}
+	if p.Mode == "survey" {
+		return stations[0]
 	}
 	if p.Mode == "order" {
 		notes := map[string][]string{
@@ -403,6 +411,13 @@ func TestDetourSurveyRefuges(t *testing.T) {
 						t.Fatal("nest before the second station was marked")
 					}
 					puzzleStation(t, d, frame)
+					if n == second {
+						completed := f.place(stopID(id, spared%3+1))
+						hint := f.detourSiteHint(completed)
+						if !strings.Contains(hint, p.Stops[spared].Name) || !strings.Contains(hint, p.Stops[second].Name) || slices.Contains(frame.Detour.Stations, completed.ID) {
+							t.Fatal("expected both remaining choices", hint, frame.Detour.Stations)
+						}
+					}
 					site := f.place(stopID(id, n))
 					f.warp(site.point)
 					for i := f.Marks["work:"+site.ID]; i < len(p.Tasks); i++ {

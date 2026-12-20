@@ -447,6 +447,15 @@ func (f *fieldSession) detourSiteHint(site fieldSite) string {
 	if site.Kind == "detour" && (p.Mode != "ferry" || t.load) {
 		for i := 1; i < len(p.Stops); i++ {
 			if site.ID == stopID(id, i) && t.mask&(1<<(i-1)) != 0 {
+				if p.Survey != "" {
+					var options []string
+					for j, stop := range p.Stops[1:] {
+						if t.mask&(1<<j) == 0 {
+							options = append(options, stop.Name)
+						}
+					}
+					return "Completed · Choose " + strings.Join(options, " or ")
+				}
 				return "Already helped · Visit " + p.Stops[t.next].Name
 			}
 		}
@@ -774,18 +783,21 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	} else if (p.Puzzle != "" || p.Survey != "") && t.status() == "active" {
 		frame.Detour.Destination = ""
 		for n := 1; n <= 3; n++ {
-			frame.Detour.Stations = append(frame.Detour.Stations, stopID(d.ID, n))
-		}
-		if p.Survey != "" {
-			row.Objective = p.Survey
-			if t.count == 1 {
+			if p.Survey != "" && t.mask&(1<<(n-1)) != 0 {
+				continue
+			}
+			id := stopID(d.ID, n)
+			frame.Detour.Stations = append(frame.Detour.Stations, id)
+			if p.Survey != "" && t.count == 1 && f.Marks["work:"+id] == len(p.Tasks)-1 {
 				for i, site := range frame.Nearby {
-					n := slices.Index(frame.Detour.Stations, site.ID)
-					if n >= 0 && f.Marks["work:"+site.ID] == len(p.Tasks)-1 {
-						frame.Nearby[i].Preview = "Spare " + f.surveyPreview(d, t, n+1, "\n")
+					if site.ID == id {
+						frame.Nearby[i].Preview = "Spare " + f.surveyPreview(d, t, n, "\n")
 					}
 				}
 			}
+		}
+		if p.Survey != "" {
+			row.Objective = p.Survey
 			_, options := f.detourBonus(d, t)
 			row.Description += "\n" + options
 		} else {
