@@ -1,5 +1,7 @@
 # Play the December 20 expedition
 
+As [Kest](proofs/expedition-roost-Vv088MGd/kest.webp) or [Sol](proofs/expedition-roost-Vv088MGd/sol.webp), explore all three survey sites, finish one and press M. The two remaining choices have gold rings. The site you leave untouched determines your seed reward.
+
 On Choose Your Hero, select [Watch Cord](proofs/expedition-heritage-yn9Gq8Ma/alden.webp) below Alden’s passive, then switch to [Mira](proofs/expedition-heritage-yn9Gq8Ma/mira.webp). Compare the party speed boost with a free mana refill. Both require level 6 and three heroes. Back to classes returns to your draft.
 
 Open J → All and select [The First Watch](proofs/expedition-retrack-eATP0VlG/journal.webp) while tracking Kit’s errand. Choose Track main story to restore the bearing. You can switch back to Kit from the same list. Tracking leaves your hero in place and keeps quest offers open.
@@ -32,7 +34,7 @@ At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). This build uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22256/Kithlands.app) to play the same changes as the browser build at 0e0a40e3. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22258/Kithlands.app) to play the same changes as the browser build at 0b097f1e. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
