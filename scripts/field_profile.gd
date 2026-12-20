@@ -74,7 +74,7 @@ func _window(label: String, ms: int, expected_camera: Array = []) -> void:
 	var n := intervals.size()
 	var paired := not expected_camera.is_empty()
 	var camera := _benchmark_camera() if paired else []
-	var expected_hud := not label.ends_with("-clean")
+	var expected_hud := label in ["fenn", "rook"]
 	if paired and (
 		camera != expected_camera
 		or game.hud.visible != expected_hud
@@ -110,17 +110,30 @@ func _window(label: String, ms: int, expected_camera: Array = []) -> void:
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
 		if paired:
-			var browser = JavaScriptBridge.get_interface("window")
-			var deadline := Time.get_ticks_msec() + 8000
-			while browser.benchmarkCaptured is String and browser.benchmarkCaptured != label:
-				if Time.get_ticks_msec() >= deadline:
-					push_error("Missing capture for " + label)
-					_failed = true
-					break
-				await get_tree().process_frame
-	elif OS.get_environment("PROFILE_OUT"):
-		var image := get_viewport().get_texture().get_image()
-		image.save_png(OS.get_environment("PROFILE_OUT") + "-" + label + ".png")
+			await _wait_for_capture(label)
+	else:
+		_save_capture(label)
+
+
+func _wait_for_capture(label: String) -> void:
+	var browser = JavaScriptBridge.get_interface("window")
+	var deadline := Time.get_ticks_msec() + 8000
+	while browser.benchmarkCaptured is String and browser.benchmarkCaptured != label:
+		if Time.get_ticks_msec() >= deadline:
+			push_error("Missing capture for " + label)
+			_failed = true
+			break
+		await get_tree().process_frame
+
+
+func _save_capture(label: String) -> void:
+	var prefix := OS.get_environment("PROFILE_OUT")
+	if prefix.is_empty():
+		return
+	var image := get_viewport().get_texture().get_image()
+	if not image or image.is_empty() or image.save_png(prefix + "-" + label + ".png") != OK:
+		push_error("Unable to save native capture for " + label)
+		_failed = true
 
 
 func _stage_region(snapshot: Dictionary, zone: Dictionary) -> void:
@@ -147,6 +160,7 @@ func _tour() -> void:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	print("PROFILE first_frame_ms ", Time.get_ticks_msec())
+	print("PROFILE renderer ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_current_rendering_method())
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
@@ -615,7 +629,7 @@ func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool,
 	camera.position = focus + approach * 4.6 + Vector3.UP * 2.8
 	camera.look_at(focus)
 	await get_tree().create_timer(.35).timeout
-	await _window(place + "-" + kind.to_lower(), 1200)
+	await _window(place + "-" + kind.to_lower(), 1200, _benchmark_camera())
 	if bounce and kind == "Basalt":
 		await _lava_study()
 	if _coast_motion:
@@ -661,7 +675,13 @@ func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> 
 		await RenderingServer.frame_post_draw
 		if frame % 18 == 0:
 			var label := place + ("-vent" if vent else "-coast")
-			_capture_motion("%s%02d" % [label, frame / 18], {"frame": frame, "yaw": yaw, "radius": distance, "elevation": elevation})
+			var key := "%s%02d" % [label, frame / 18]
+			_capture_motion(key, {
+				"frame": frame, "yaw": yaw, "radius": distance, "elevation": elevation,
+				"camera": _benchmark_camera(), "hud": game.hud.visible,
+			})
+			if OS.has_feature("web"):
+				await _wait_for_capture(key)
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
 	camera.transform = original
@@ -759,9 +779,8 @@ func _reef_sweep(camera: Camera3D, focus: Vector3) -> void:
 
 func _capture_motion(label: String, sample: Dictionary) -> void:
 	print("PROFILE ", label, " ", JSON.stringify(sample))
-	if not OS.has_feature("web") and OS.get_environment("PROFILE_OUT"):
-		var image := get_viewport().get_texture().get_image()
-		image.save_png(OS.get_environment("PROFILE_OUT") + "-" + label + ".png")
+	if not OS.has_feature("web"):
+		_save_capture(label)
 
 
 func _conversation_study(place: String) -> void:

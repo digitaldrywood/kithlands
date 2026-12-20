@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Matching coastal camera positions
+
+Two independent headless Chrome launches matched all 34 views at 1280 × 720. Inspected [HUD and clear arrivals](proofs/expedition-poses-qhdSKHB7/arrival.webp), [formation views on both runs](proofs/expedition-poses-qhdSKHB7/geology.webp) and [27 frames from the second pass](proofs/expedition-poses-qhdSKHB7/arcs.webp). Animated smoke and lava vary between runs. The three basalt faces nearest the hot pool still lose surface detail in shadow. FIELD_PROFILE=1 built the private export. FIELD_COAST_MOTION=1 FIELD_RETURNING=1 captured each camera after the preceding screenshot completed. Run `node client/e2e/expedition-benchmark.mjs --compare-geology docs/proofs/expedition-poses-qhdSKHB7/first.json docs/proofs/expedition-poses-qhdSKHB7/returning.json` to compare logged positions, rotations, lens, viewport and HUD. The second input can also be the console log from a Metal Forward+ run with FIELD_BENCHMARK=1 and FIELD_COAST_MOTION=1. Native captures and GPU timing remain pending.
+
 ## December 20 · Compare classes on touchscreens
 
 Each row shows the actual starting stats followed by differences against the selected class. [Pine Hunter selected](proofs/expedition-deltas-s1NLme2C/hunter.webp) and [five dwarf classes](proofs/expedition-deltas-s1NLme2C/dwarf.webp) show changes in HP, power, armor and reach. The accessibility labels announce the comparison. Checked 124 class pairings against the available widths and ran field_class_picker_test.gd. Headless Chrome expedition-headwear.mjs --compare passed at 1280 × 720 and with --touch at 840 × 1020, including switching classes, creating a single hunter, saving and resuming.

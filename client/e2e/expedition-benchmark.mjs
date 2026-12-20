@@ -1,7 +1,7 @@
 // Use FIELD_PROFILE=1 or FIELD_DEATH=1 with scripts/expedition.command web.
 // For the death study set FIELD_DEATH=1 on this capture as well.
 import { chromium } from "@playwright/test";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { markProofCaptures } from "./expedition-cleanup.mjs";
@@ -28,6 +28,77 @@ const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const garden = process.env.FIELD_GARDEN === "1";
+const arrivals = ["fenn", "fenn-clean", "rook", "rook-clean"];
+const geologyViews = ["fenn-atoll", "rook-basalt", "rook-caldera"];
+const arcViews = ["fenn-coast", "rook-coast", "rook-vent"].flatMap((prefix) =>
+  Array.from({ length: 9 }, (_, i) => prefix + "0" + i),
+);
+
+function checkView(key, sample) {
+  const camera = sample?.camera;
+  if (
+    !Array.isArray(camera) ||
+    camera.length !== 15 ||
+    !camera.every(Number.isFinite) ||
+    camera[0] <= 0 ||
+    camera[0] >= 180 ||
+    camera[1] <= 0 ||
+    camera[2] <= 0 ||
+    sample.hud !== (key === "fenn" || key === "rook") ||
+    (arcViews.includes(key) && sample.frame !== Number(key.slice(-2)) * 18)
+  )
+    throw Error("Invalid benchmark pose for " + key);
+  return camera;
+}
+
+async function readGeology(path) {
+  const text = await readFile(path, "utf8");
+  const report = text.trimStart().startsWith("{") ? JSON.parse(text) : null;
+  const lines = report ? report.evidence : text.split(/\r?\n/);
+  const views = new Map();
+  const expected = [...arrivals, ...geologyViews, ...arcViews];
+  if (
+    report?.errors.length ||
+    !lines.some((line) => line.includes("PROFILE finished")) ||
+    lines.some((line) => line.includes("PROFILE incomplete"))
+  )
+    throw Error("Incomplete geology run in " + path);
+  if (
+    !report &&
+    !lines.some((line) => line.includes("PROFILE renderer metal forward_plus"))
+  )
+    throw Error("Expected a Metal Forward+ log in " + path);
+  for (const line of lines) {
+    const match = line.match(/PROFILE ([\w-]+) (\{.*\})/);
+    if (!match || !expected.includes(match[1])) continue;
+    const [, key, json] = match;
+    if (views.has(key)) throw Error("Duplicate pose " + key);
+    views.set(key, checkView(key, JSON.parse(json)));
+  }
+  for (const key of expected) {
+    if (!views.has(key) || (report && !report.shots.includes(key)))
+      throw Error("Missing " + key + " in " + path);
+  }
+  return views;
+}
+
+if (process.argv[2] === "--compare-geology") {
+  const first = await readGeology(process.argv[3]);
+  const second = await readGeology(process.argv[4]);
+  for (const [key, camera] of first) {
+    const other = second.get(key);
+    if (
+      camera.some(
+        (value, i) =>
+          Math.abs(value - other[i]) > (i < 3 ? 0 : i < 6 ? 0.001 : 0.0001),
+      )
+    )
+      throw Error("Mismatched camera for " + key);
+  }
+  console.log("Matched", first.size, "geology camera poses");
+  process.exit(0);
+}
+
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw Error("Usage: node client/e2e/expedition-benchmark.mjs PORT");
@@ -269,15 +340,19 @@ async function capture(dir) {
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
-      const pair = paired && /^(fenn|rook)(-clean)?$/.test(key);
-      if (pair) views.set(key, JSON.parse(match[3]));
+      const tracked =
+        paired &&
+        (arrivals.includes(key) ||
+          geologyViews.includes(key) ||
+          arcViews.includes(key));
+      if (tracked) views.set(key, JSON.parse(match[3]));
       if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
       shots.set(
         key,
         page
           .screenshot({ path: join(dir, key + ".png") })
           .then(async () => {
-            if (pair) {
+            if (tracked) {
               await page.evaluate((label) => {
                 window.benchmarkCaptured = label;
               }, key);
@@ -328,16 +403,16 @@ async function capture(dir) {
     });
     await Promise.all(shots.values());
     if (paired) {
+      for (const key of [
+        ...arrivals,
+        ...(geology ? geologyViews : []),
+        ...(coast ? arcViews : []),
+      ])
+        checkView(key, views.get(key));
       for (const place of ["fenn", "rook"]) {
         const on = views.get(place);
         const off = views.get(place + "-clean");
-        if (
-          on?.hud !== true ||
-          off?.hud !== false ||
-          on.camera?.length !== 15 ||
-          !on.camera.every(Number.isFinite) ||
-          JSON.stringify(on.camera) !== JSON.stringify(off.camera)
-        )
+        if (JSON.stringify(on.camera) !== JSON.stringify(off.camera))
           errors.push("Mismatched HUD pair for " + place);
       }
     }
