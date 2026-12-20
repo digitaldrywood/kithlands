@@ -459,7 +459,9 @@ func (f *fieldSession) safeStrikeTarget(i int, p tacticProfile, ability fieldSki
 	level := f.heroLevel(f.Lineup[i])
 	chain := f.signatures() && f.hero(f.Lineup[i]).ClassID == "chain"
 	safe := func(e *foeState) bool {
-		if !f.threatSafe(i, p, e, f.sparkPower(i, e, level), "spark") {
+		preview := *e
+		f.applySparkControl(&preview, i, level)
+		if !f.threatSafe(i, p, &preview, f.sparkPower(i, e, level), "spark") {
 			return false
 		}
 		if chain {

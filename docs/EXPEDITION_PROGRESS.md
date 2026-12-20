@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Icebreaker and tank threat
+
+Vara’s automatic Cold snap now counts the bonus damage from Icebreaker when the strike itself binds or freezes its target. TestIcebreakerThreat reproduced the unsafe choice in both party sizes before the change. It now checks a one-point lead, a five-point increase in tank threat, unchanged enemy state during planning, and a manual strike that draws aggro. The forecast covers the decision to cast. Threat can still change during the cast.
+
+From server/cmd/mill_preview run GOMAXPROCS=2 nice -n19 go test . -run '^Test(IcebreakerThreat|Profile.*|RangedDefenseThreat|DefensiveThreatBoundaries|.*Ricochet.*|.*Chain.*|.*Apprentice.*|.*Lesson.*)$' -count=1. This suite and make balance-sim passed. A separate headless Chrome check with node client/e2e/expedition-party-battle.mjs 22170 --ricochet confirmed Kest’s three hits against two targets. The inspected bounce-5.jpg shows Alden holding the Copper Thief’s attention.
+
 ## December 20 · Keeping the scout in view through a handoff
 
 After End or a click on the offscreen arrow, scouting updates the view when control moves to another hero or the display crosses between landscape and portrait. A manual turn cancels that behavior. On tall narrow displays the leader notice moves above the movement stick while an enemy is selected. [Portrait comparison](proofs/expedition-scouting-k4NZjYxm/swap.webp) shows the original, camera adjustment alone, final standard motion and final reduced motion. Each row switches from Rook to Alden to Mira. The Chrome test expedition-turn.mjs --target-turn --scout-swap checks direction with short walking inputs, selection without pulling the bat and a manual turn that survives switching back. Both motion modes passed. The separate --target-turn --walk check preserved the initial bearing. Headless field_pick_test.gd, field_target_test.gd and field_finds_test.gd passed. Physical tablet rotation remains unverified.

@@ -919,6 +919,21 @@ func (f *fieldSession) chainTarget(target *foeState, actor, power int, profile *
 	return nil, blocked
 }
 
+func (f *fieldSession) applySparkControl(target *foeState, i, level int) bool {
+	trait := f.hero(f.Lineup[i]).Trait
+	if trait != "frost" {
+		return false
+	}
+	if f.signatures() {
+		target.Stun = 1.8 + f.talent(i, "freeze")
+		return true
+	}
+	if level >= f.rules.ApprenticeLevel {
+		target.Bind = max(target.Bind, f.rules.Apprentice[trait].Seconds)
+	}
+	return false
+}
+
 func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	i := f.roleIndex(striker)
 	if i < 0 || target == nil || f.Progress.HP[i] <= 0 || target.dist(f.Members[i]) >= 11 || !f.mesh.clear(f.Members[i], target.point) {
@@ -927,15 +942,9 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	if f.meleeDPS(i) && target.dist(f.Members[i]) > f.attackReach(i) {
 		return
 	}
-	trait := f.hero(f.Lineup[i]).Trait
 	signature := f.signatures()
-	if trait == "frost" {
-		if signature {
-			target.Stun = 1.8 + f.talent(i, "freeze")
-			f.stopCast(target)
-		} else if level >= f.rules.ApprenticeLevel {
-			target.Bind = max(target.Bind, f.rules.Apprentice[trait].Seconds)
-		}
+	if f.applySparkControl(target, i, level) {
+		f.stopCast(target)
 	}
 	// Select the plan before a lethal primary hit can end Boss mode.
 	// The original target is paid for, but a bounce can find a new add

@@ -1481,7 +1481,7 @@ Added December 12 at the player's request. This work is part of the goal and mus
 - [x] [Protect exposed allies during a handoff without diverting emergency heals](EXPEDITION_PROGRESS.md#december-18--intercede-during-a-handoff)
 - [x] [Show a reserve’s available role change alongside a new recruitment story](EXPEDITION_PROGRESS.md#december-18--a-healer-in-reserve)
 - [x] [Keep settled heroes in place when switching control at rest](EXPEDITION_PROGRESS.md#december-18--stationary-handoffs) [Cast the incoming hero’s heritage skill immediately from Party Orders](EXPEDITION_PROGRESS.md#december-19--moonwell-on-the-first-keypress).
-- [x] Check [safe damage priorities](EXPEDITION_PROGRESS.md#december-17--safe-damage-priorities) against tank threat, chain attacks, Focus orders and mid-cast handoffs.
+- [x] Check [safe damage priorities](EXPEDITION_PROGRESS.md#december-17--safe-damage-priorities) against tank threat, chain attacks, Focus orders and mid-cast handoffs. [Icebreaker and tank threat](EXPEDITION_PROGRESS.md#december-20--icebreaker-and-tank-threat)
 - [x] Match [automatic basic healing](EXPEDITION_PROGRESS.md#december-16--rescue-and-sustain) to the preset threshold. Verify the forecast, actual patient and manual override.
 - [x] [Incoming healing](proofs/expedition-triage-t9R19hWr/README.md) follows the current patient through a leadership change and shows the caster’s remaining mana.
 - [x] [Check sight when choosing a patient and when direct healing lands](proofs/expedition-aidline-9rRsU4JI/README.md#healing-across-walls).

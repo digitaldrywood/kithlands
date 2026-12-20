@@ -6,6 +6,46 @@ import (
 	"testing"
 )
 
+func TestIcebreakerThreat(t *testing.T) {
+	for _, signature := range []bool{false, true} {
+		f := fresh(t)
+		f.unlock("vara")
+		if signature {
+			f.unlock("mira")
+		}
+		f.awardXP(300)
+		track := f.Masteries["vara"]
+		track.Lessons[f.rules.Mastery.Trees.Classes["frost"].Slot] = 2
+		f.Masteries["vara"] = track
+		f, e := startProfileFight(t, f)
+		level := f.heroLevel("vara")
+		if f.signatures() != signature || level < f.rules.ApprenticeLevel || f.talent(striker, "control") <= 1 {
+			t.Fatal("missing Frostblade training", level, signature)
+		}
+		p := f.profilePair(striker).Normal
+		p.Avoid, p.Threat = true, 99
+		_, plain := f.projectAttack(striker, e, f.sparkPower(striker, e, level), "spark")
+		e.Threat[tank] = 20
+		e.Threat[striker] = tankThreat + e.Threat[tank] - plain - 1
+		before := e.Threat
+		if f.safeStrikeTarget(striker, p, fieldSkill{ID: "spark"}, e, e) != nil {
+			t.Errorf("ignored Icebreaker threat with signature=%t", signature)
+		}
+		if e.Stun != 0 || e.Bind != 0 || e.Threat != before || e.HP != e.MaxHP {
+			t.Fatal("preview changed the target")
+		}
+		e.Threat[tank] += 5
+		if f.safeStrikeTarget(striker, p, fieldSkill{ID: "spark"}, e, e) != e {
+			t.Fatal("held fire after the tank regained a safe lead")
+		}
+		e.Threat = before
+		f.castSpark(e, level, false)
+		if f.threatTarget(e, 0) != striker {
+			t.Fatal("expected the same manual strike to pull aggro", e.Threat)
+		}
+	}
+}
+
 func TestRangedDefenseThreat(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")
