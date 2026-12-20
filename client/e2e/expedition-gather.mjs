@@ -156,8 +156,19 @@ try {
     );
     await page.waitForTimeout(1500);
     await key("k");
+    const inspectRecipe = async (count) => {
+      await page.mouse.move(336, 322);
+      await page.waitForTimeout(850);
+      await shot("bindings-" + count);
+      await page.mouse.move(1120, 625);
+    };
     await shot("sources");
-    await click(775, 398);
+    await inspectRecipe(0);
+    await page.setViewportSize({ width: 800, height: 1100 });
+    await shot("supplies-portrait");
+    await page.setViewportSize(viewport);
+    await page.waitForTimeout(450);
+    await click(775, 427);
     await shot("seed");
     await click(865, 583);
     await frame((f) => plot(f)?.id === "flax");
@@ -167,10 +178,10 @@ try {
     await click(761, 576);
     await frame((f) => f.party[0].primaries.includes("Weaving"));
     await shot("weaving");
-    await click(703, 431);
+    await click(703, 455);
     await frame((f) => f.survey && f.survey_icons?.mint === "herb");
     await shot("tracking-herbs");
-    await click(703, 431);
+    await click(703, 455);
     await frame(
       (f) =>
         f.survey &&
@@ -178,7 +189,8 @@ try {
         !f.survey_icons?.mint,
     );
     await click(952, 582);
-    await click(777, 368);
+    await shot("after-weaving");
+    await click(777, 396);
     await shot("growing");
     await click(860, 580);
     for (const n of [1, 2]) {
@@ -199,8 +211,10 @@ try {
         (await inventory()).find((i) => i.id === "flax")?.quantity,
         n,
       );
+      await key("k");
+      await inspectRecipe(n);
+      if (n === 1) await key("Escape");
     }
-    await key("k");
     await click(706, 183);
     await shot("stocked");
     await click(965, 580);
@@ -209,24 +223,21 @@ try {
     await shot("workshop");
     await click(475, 365);
     await frame((f) => f.station === "craft" && !f.path?.length);
+    await page.waitForTimeout(500);
     await shot("bench");
-    await click(859, 580);
-    await frame(
-      (f) =>
-        f.inventory?.some((i) => i.template_id === "riverwrap") ||
-        f.message.startsWith("Crafted "),
-    );
+    await Promise.all([
+      frame((f) => f.inventory?.some((i) => i.template_id === "riverwrap")),
+      click(859, 580),
+    ]);
     const gear = (await inventory()).find((i) => i.template_id === "riverwrap");
     assert(gear && !gear.equipped && gear.power + gear.armor > 0);
     await shot("craft-receipt");
     await click(645, 650);
     await shot("crafted");
-    await click(857, 609);
-    await frame(
-      (f) =>
-        f.inventory?.some((i) => i.id === gear.id && i.equipped) ||
-        f.message.startsWith("Equipped "),
-    );
+    await Promise.all([
+      frame((f) => f.inventory?.some((i) => i.id === gear.id && i.equipped)),
+      click(857, 609),
+    ]);
     const equipped = await inventory();
     assert(
       equipped.some(

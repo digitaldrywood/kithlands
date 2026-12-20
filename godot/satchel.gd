@@ -1513,6 +1513,11 @@ func _update() -> void:
 			rows.erase(key)
 	var index := 0
 	var task := Journal.tracked(state) if page in ["shop", "craft"] else {}
+	var stock := {}
+	if page == "craft":
+		for item in _array("inventory"):
+			if not item.get("slot") and item.get("id"):
+				stock[item.id] = item.get("quantity", 0)
 	for key in items:
 		var entry: Dictionary = items[key]
 		if not rows.has(key):
@@ -1553,11 +1558,16 @@ func _update() -> void:
 		if page == "party" and category == 4:
 			GUIDE.read_boon(row, entry)
 		# The selected piece already has a full comparison. Keep its details unobstructed.
-		var hint := _hint(entry)
+		var hint := notebook.supply_hint(row, entry, stock) if page == "craft" else ""
+		var recipe_bill := not hint.is_empty()
+		if not recipe_bill:
+			hint = _hint(entry)
 		row.accessibility_name = title
 		row.accessibility_description = hint
 		var showing_detail: bool = key == selection and (page == "quests" or (page == "bag" and entry.get("slot")))
-		row.tooltip_text = "" if showing_detail else title + "\n" + hint
+		if recipe_bill or row.recipe_hint:
+			row.set_recipe_hint(frame, title + "\n" + hint if recipe_bill else "")
+		row.tooltip_text = "" if showing_detail or recipe_bill else title + "\n" + hint
 		row.refresh_hint()
 		if key == selection:
 			heading.text = title

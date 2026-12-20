@@ -325,6 +325,22 @@ func _recipe_preview(bag: Satchel) -> void:
 	bag.show_page("craft")
 	check(bag._source() == [first, starter, harder] and recipes[1] == harder, "simple wearable recipe first")
 	bag.notebook.notes = {"mint": {"name": "River mint", "hint": "Herbalism"}, "flax": {"name": "Flax", "hint": "Garden"}}
+	state.world.material_notes = bag.notebook.notes
+	for quantity in [0, 1, 2, 4]:
+		state.inventory = [{"id": "flax", "name": "Flax", "slot": "", "quantity": quantity}] if quantity else []
+		bag.refresh(state)
+		var row: Button = bag.rows["craft/bind"]
+		var summary := "Need %d Flax" % (2 - quantity) if quantity < 2 else "Stocked"
+		check(row.get_node("Supplies").text == summary, "binding supplies " + summary)
+		check("Weaving Lv 1  ·  Camp workbench" in row.recipe_hint and "Flax    %d / 2" % quantity in row.recipe_hint, "live recipe bill")
+		check(row.tooltip_text.is_empty() and row.accessibility_description in row.recipe_hint and "Flax" in row.accessibility_description, "accessible recipe bill")
+	state.inventory = []
+	bag.refresh(state)
+	var mixed: Button = bag.rows["craft/second"]
+	check(mixed.get_node("Supplies").text == "Missing 3", "sum shortages across different materials")
+	check("Flax    0 / 2" in mixed.recipe_hint and "River mint    0 / 1" in mixed.recipe_hint, "separate ingredient counts")
+	var kit := {"needs": {"mint": 1}, "caption": "Field kit"}
+	check(bag.notebook.supply_hint(mixed, kit, {}).is_empty() and not mixed.get_node("Supplies").visible, "kit keeps its own bill")
 	state.inventory = [{"id": "mint", "name": "River mint", "slot": "", "icon": "herb", "quantity": 1, "value": 2, "equipped": false, "rarity": "common", "description": "Mint"}]
 	state.station = "forge"
 	first.name = "River mint bowl"

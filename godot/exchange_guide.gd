@@ -175,6 +175,58 @@ static func _service(bag, id: String, merchant: bool, primary := false) -> void:
 		bag._alternate(command, caption)
 
 
+func supply_hint(row: Button, recipe: Dictionary, stock: Dictionary) -> String:
+	var badge := row.get_node_or_null("Supplies") as Label
+	var title := row.get_child(1) as Label
+	if not recipe.get("needs") or not recipe.has("station") or notes.is_empty():
+		if badge:
+			badge.hide()
+			title.offset_right = -12
+		return ""
+	var lines := PackedStringArray()
+	lines.append("%s Lv %d  ·  %s" % [recipe.profession, recipe.level, recipe.station_name])
+	var ids: Array = recipe.needs.keys()
+	ids.sort()
+	var missing := 0
+	var shortages := 0
+	var item := ""
+	for id in ids:
+		var held := int(stock.get(id, 0))
+		var required := int(recipe.needs[id])
+		var material: String = notes.get(id, {}).get("name", id)
+		var line := "%s    %d / %d" % [material, held, required]
+		if held < required:
+			item = material
+			shortages += 1
+			missing += required - held
+			line += "    ·    Need %d" % (required - held)
+		lines.append(line)
+	if recipe.get("description"):
+		lines.append(recipe.description)
+	if not badge:
+		badge = Label.new()
+		badge.name = "Supplies"
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_theme_font_size_override("font_size", 15)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(badge)
+		badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		badge.offset_right = -12
+		badge.offset_top = title.offset_top
+		badge.offset_bottom = title.offset_bottom
+	badge.show()
+	badge.text = "Stocked"
+	if shortages == 1:
+		badge.text = "Need %d %s" % [missing, item]
+	if shortages > 1 or badge.get_minimum_size().x > 138.:
+		badge.text = "Missing %d" % missing
+	badge.add_theme_color_override("font_color", Color("ffb485") if missing else Color("9edebe"))
+	badge.offset_left = -12. - badge.get_minimum_size().x
+	title.offset_right = badge.offset_left - 10.
+	return "\n".join(lines)
+
+
 func ingredients(bag, e: Dictionary) -> String:
 	if notes.is_empty():
 		return e.get("ingredients", "")

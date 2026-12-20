@@ -127,9 +127,29 @@ func _check_craft_keys() -> void:
 		"leader": 0, "party": [{"name": "Mira", "primaries": []}], "primary_limit": 2,
 		"professions": [], "recipes": recipes
 	})
+	bag.notebook.notes = {"mint": {"name": "River mint", "hint": "Herbalism"}}
+	for recipe_data in recipes:
+		recipe_data.needs = {"mint": 1}
+	recipes[1].description = "Steep slowly."
 	bag.show_page("craft")
 	bag._filter(0)
 	await process_frame
+	var recipe: Button = bag.rows["craft/tonic1"]
+	var pointer := InputEventMouseMotion.new()
+	pointer.position = recipe.get_global_rect().get_center()
+	root.push_input(pointer, true)
+	await process_frame
+	recipe._show_bill()
+	await process_frame
+	check(recipe._make_custom_tooltip(recipe.tooltip_text) == null, "No second tooltip over the craft button")
+	check(is_instance_valid(recipe._bill), "Hover opens a supply list")
+	if is_instance_valid(recipe._bill):
+		check(recipe._bill.mouse_filter == Control.MOUSE_FILTER_IGNORE and recipe._hint_body.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Recipe bill passes clicks")
+		check(not recipe._bill.get_global_rect().intersects(bag.action.get_global_rect()), "Recipe bill leaves Craft clear")
+		pointer.position = bag.action.get_global_rect().get_center()
+		root.push_input(pointer, true)
+		await process_frame
+		check(not is_instance_valid(recipe._bill), "Moving to Craft dismisses supplies")
 	bag.craft_search.grab_focus()
 	await key(KEY_ENTER)
 	check(bag.list.get_child(0).has_focus(), "Enter moves from search to the recipe")
