@@ -176,6 +176,9 @@ func TestHabitatResume(t *testing.T) {
 			t.Fatal(err)
 		}
 		v := g.frame(false).Enemies[i]
+		if id == "rook" && v.WindupCue != "vent_pulse" || id == "fenn" && v.WindupCue != "surge" {
+			t.Fatal("changed warning on reload", id, v.WindupCue)
+		}
 		if v.fieldCast != e.fieldCast || v.point != e.point || v.Name != e.Name || v.Variant != "hatchling" || v.Model != f.story(id).Habitat.Model {
 			t.Fatal("changed attack on reload", v, e)
 		}
@@ -284,11 +287,13 @@ func TestHabitatWarningFrame(t *testing.T) {
 				t.Fatal("warning differs from impact", v)
 			}
 			h := f.story(id).Habitat
-			want := ""
+			want, cue := "", ""
 			if v.Cast != "" {
+				cue = h.Motion
 				want = h.Warning
 				if h.Motion == "vent" && v.Cast == h.Pulse.Name {
 					want = h.Pulse.Warning
+					cue = "vent_pulse"
 				}
 				if impact == 0 {
 					want = f.rules.Origin.Clear
@@ -296,6 +301,9 @@ func TestHabitatWarningFrame(t *testing.T) {
 						want = h.Clear
 					}
 				}
+			}
+			if v.WindupCue != cue {
+				t.Fatalf("cast %q cue %q, want %q", v.Cast, v.WindupCue, cue)
 			}
 			if v.CastWarning != want {
 				t.Fatalf("cast %q warning %q, want %q", v.Cast, v.CastWarning, want)

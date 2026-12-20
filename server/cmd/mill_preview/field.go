@@ -930,6 +930,12 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if liveBlast(&e) && !e.Aftershock {
 			spec := f.combatSpec(e.fieldEnemy)
 			e.WindupCue = spec.Release
+			if n := f.natives[e.ID]; n != nil && !f.Contract.owns(e.ID) {
+				e.WindupCue = n.habitat.Motion
+				if n.habitat.Motion == "vent" && e.Cast == n.habitat.Pulse.Name {
+					e.WindupCue = "vent_pulse"
+				}
+			}
 			e.CastWarning = f.openingWarning(i, &e)
 			if trap := f.world.Patrols[i].Trap; trap != nil {
 				switch e.Cast {

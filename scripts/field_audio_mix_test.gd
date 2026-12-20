@@ -222,8 +222,35 @@ func _warnings(fx: Feedback) -> void:
 	_check(fx.voices == 14, "two simultaneous warnings over a full mix")
 	await create_timer(1.).timeout
 	_check(fx.voices == 0 and is_zero_approx(fx.score.volume_db), "busy mix cleanup")
+	foe.follow_up = false
+	foe.aoe_x = -1.
+	for row in [["vent_pulse", "crackle"], ["surge", "clack"], ["vent", "hiss"]]:
+		foe.model = "reef_mantis" if row[0] == "surge" else "kiln_newt"
+		foe.cast = row[0]
+		foe.windup_cue = row[0]
+		captures.Effects.clear_buffer()
+		fx.observe(scene, "fenn" if row[0] == "surge" else "rook", 0)
+		var sound := fx.get_child(-1)
+		var source := Vector3(7., 1., 4.) if row[0] == "surge" else Vector3(-1., 1., 2.)
+		_check(sound is AudioStreamPlayer3D and sound.global_position == source, row[0] + " location")
+		_check(sound.stream == fx.sounds.get(row[1]), row[0] + " warning sample")
+		await _listen(row[0], "Effects", .26)
+		_check(fx.score.volume_db < -3., row[0] + " music reduction")
+		foe.remaining = 0.
+		fx.observe(scene, "rook", 0)
+		_check(fx.windups.is_empty(), "expired " + row[0])
+		foe.remaining = 1.
+		await create_timer(.95).timeout
+		_check(fx.voices == 0 and is_zero_approx(fx.score.volume_db), row[0] + " recovery")
+	for i in 12:
+		fx.play_effect("boot", Vector2.ZERO, -18., 1., true)
+	fx._warn("vent", Vector2.ZERO)
+	fx._warn("surge", Vector2.ZERO)
+	_check(fx.voices == 14, "habitat warnings lost in combat")
+	await create_timer(1.2).timeout
 	var effects := AudioServer.get_bus_index(&"Effects")
 	AudioServer.set_bus_mute(effects, true)
+	fx._warn("vent_pulse", Vector2.ZERO)
 	fx._warn("echo", Vector2.ZERO)
 	_check(fx.score.warning_time == 0., "silent warning changed music")
 	AudioServer.set_bus_mute(effects, false)

@@ -1254,7 +1254,7 @@ Include:
 - [x] Combat impacts
 - [x] [Separate the sound of the shooter from the impact](EXPEDITION_PROGRESS.md#december-17--hearing-an-incoming-shot) for arrows, stones, acid and tide shots. Test both stereo directions and two simultaneous ricochet contacts.
 - [x] Spell effects
-- [x] Creature sounds
+- [x] Creature sounds · [Mantis and newt attack warnings](EXPEDITION_PROGRESS.md#december-20--hearing-the-second-blast)
 - [x] Gathering and crafting sounds
 - [x] [Match the latch, lid and reward sounds to a confirmed chest opening](EXPEDITION_PROGRESS.md#december-17--reaching-for-the-latch) and preserve camera framing.
 - [x] Restore [the latest chest or corpse receipt](EXPEDITION_PROGRESS.md#december-17--pickup-history-after-reconnecting) in Bags after a reload without repeating the pickup.

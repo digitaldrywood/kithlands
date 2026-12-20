@@ -245,7 +245,7 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 		var native := species in ["reef_mantis", "kiln_newt"]
 		calls[foe.id] = species if native else foe.kind
 		var cue: String = "echo" if foe.get("follow_up", false) else foe.get("windup_cue", "")
-		if not native and (foe.get("radius", 0.) <= 0. or foe.get("remaining", 0.) <= 0.):
+		if foe.get("radius", 0.) <= 0. or foe.get("remaining", 0.) <= 0.:
 			continue
 		var cast: String = foe.get("cast", "")
 		if not data.combat or not cast or foe.hp <= 0:
@@ -254,14 +254,9 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 		var prior: String = windups.get(foe.id, "")
 		if prior == cast:
 			continue
-		var at := Vector2(foe.x, foe.z)
-		if not native:
-			at = Vector2(foe.aoe_x, foe.aoe_z)
-			if here.distance_squared_to(at) < 576.:
-				_warn(cue, at)
-		elif here.distance_squared_to(at) < 576.:
-			var cue_id := "clack" if species == "reef_mantis" else ("crackle" if prior else "hiss")
-			play_effect(cue_id, at, -2.)
+		var at := Vector2(foe.x, foe.z) if cue == "surge" else Vector2(foe.aoe_x, foe.aoe_z)
+		if here.distance_squared_to(at) < 576.:
+			_warn(cue, at)
 	windups = active
 	score.follow(data, here, zone, weather, indoors)
 	var now := Time.get_ticks_msec()
@@ -282,7 +277,10 @@ func _warn(cue: String, at: Vector2) -> void:
 			play_effect("bark", at, -4., 1.32, true, true)
 		"briar_frost", "choir", "toll":
 			play_effect("rime", at, -3., 1.42, true, true)
-		"flood", "undertow", "surge", "acid":
+		"surge", "vent", "vent_pulse":
+			var sound: String = {"surge": "clack", "vent": "hiss", "vent_pulse": "crackle"}[cue]
+			play_effect(sound, at, -2., 0., true, true)
+		"flood", "undertow", "acid":
 			play_effect("splash", at, -3., 1.48, true, true)
 		_:
 			play_effect("clack", at, -3., .71, true, true)

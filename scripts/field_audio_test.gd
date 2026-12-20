@@ -236,7 +236,8 @@ func run() -> void:
 	check(fx.voices == 0, "movement and ambience cleanup")
 	snapshot.combat = true
 	var foe := {"id": "native", "kind": "bat", "model": "reef_mantis", "hp": 8,
-		"x": walker.x + 2., "z": walker.z, "aggro": 5, "cast": "mark"}
+		"x": walker.x + 2., "z": walker.z, "aggro": 5, "cast": "mark", "windup_cue": "surge",
+		"aoe_x": walker.x, "aoe_z": walker.z, "radius": 2., "remaining": 1.}
 	snapshot.enemies = [foe]
 	fx.observe(snapshot, "fenn", 0)
 	check(fx.sounds.has("clack") and fx.calls.native == "reef_mantis", "mantis warning")
@@ -249,9 +250,11 @@ func run() -> void:
 	check(fx.windups.is_empty(), "interrupted cue reset")
 	foe.model = "kiln_newt"
 	foe.cast = "vent"
+	foe.windup_cue = "vent"
 	fx.observe(snapshot, "rook", 0)
 	check(fx.sounds.has("hiss"), "newt windup")
 	foe.cast = "pulse"
+	foe.windup_cue = "vent_pulse"
 	fx.observe(snapshot, "rook", 0)
 	check(fx.sounds.has("crackle"), "follow-up cue")
 	# Test shared source samples in the same frame as a party action.

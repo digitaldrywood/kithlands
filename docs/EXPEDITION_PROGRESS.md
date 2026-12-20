@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Hearing the second blast
+
+[Cooling crust and Bubble skip on reload](proofs/expedition-windup-AS36ZETp/marks.webp). The server supplies the actual attack cue so the kiln newt’s second blast crackles even when the opening hiss happened before the save. The hiss and crackle come from the warning circle. The reef mantis signals its lunge from the animal. Both use reserved warning voices and reduce the score by 3.5 dB while audible. TestHabitatResume and TestHabitatWarningFrame check the saved cast and wire data. Headless Godot audio and mix tests measured effects peaks of 0.1232 for the second blast, 0.0556 for the lunge and 0.1012 for the first vent. The tests also filled twelve ordinary voices, checked two simultaneous warnings and checked recovery and mute. Isolated Chrome runs measured effects-only peaks of 0.138 and 0.191 during the two encounters. Those browser measurements cover the whole mix of effects, not individual samples.
+
 ## December 20 · Finding the dungeon quest giver
 
 [The inverted belfry before and after](proofs/expedition-offer-aGbZELDs/queen.webp) shows the same pinned offer in Chrome. The next conversation is in Kingfisher Vale, while Elin’s instructions still name the Sunken Vault. TestDungeonJournalRegions checks all four offers at Linn, Elin and Tor and verifies that accepting each one changes its region to the Sunken Vault or Amber Court.
