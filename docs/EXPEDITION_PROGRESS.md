@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Paying for the missing ingredients
+
+With seven gold and sage growing at Cider Row, [the old journal](proofs/expedition-sage-GDk7LpyS/before.webp) quoted both seven and thirteen gold for The blue bottles. The [new quote](proofs/expedition-sage-GDk7LpyS/final.webp) counts only the mint and Tess’s fee. Buying mint at Bram’s leaves [two gold for the commission](proofs/expedition-sage-GDk7LpyS/paid.webp). The displayed net compares the reward with remaining costs. It excludes money already spent.
+
+The active journal shows the bed name, current task and expected yield. The full quote counts each planted harvest once across all batches and excludes ingredients the leader can gather. Collection remains manual. The offer keeps its cost breakdown. Active single batches show the breakdown once.
+
+Compared the same private save in headless Chrome before and after the change, then opened the merchant with F, reviewed one River mint, paid five gold and reopened the journal with J. TestCommissionGarden checked watering, ripening, an early payment attempt, harvest and final payment. TestCommissionHarvestBudget checked three batches and Herbalism. Passed go test . -run '^Test(Commission|CraftBudget|MemoryCommission|FlaxRouteTiming|ValePatch|CropDirections|CompanionSharedField|CompanionSupply|InvestigationAdvice|QuestTopicPriority|NoSelectedHealerAdvice|PatrolLevelDirections)' -count=1 in server/cmd/mill_preview and make balance-sim.
+
 ## December 20 · Leaded glass over the reef doors
 
 The [Glasshouse](proofs/expedition-fanlight-q9nuPBCH/glasshouse.webp) and [dispensary](proofs/expedition-fanlight-q9nuPBCH/dispensary.webp) had the same fractures above their doors as the rock wall. The four amber leaves now follow the iron ribs. The shader reuses the grain map and keeps both meshes in their original batches. The expanded scripts/field_exterior_test.gd checks the pigment, plane and radius of the thirteen rim points on both imported models. Godot --headless passed the exterior test across all nine homelands.

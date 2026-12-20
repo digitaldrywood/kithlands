@@ -381,39 +381,33 @@ func (f *fieldSession) ingredientSite(item string) fieldSite {
 	return best
 }
 
-func (f *fieldSession) commissionBudget(q questDef, r fieldRecipe) string {
+func (f *fieldSession) commissionBudget(q questDef, r fieldRecipe, showBreakdown bool) string {
 	batches := q.Goal - f.progress(q)
 	if batches <= 0 {
 		return ""
 	}
-	market := f.economy.Exchange.Markets["market"]
 	fees := batches * q.Commission
-	supplies := 0
-	for id, n := range r.Needs {
-		missing := n*batches - f.count(id)
-		if missing <= 0 {
-			continue
-		}
-		price, sold := f.ask(market, id)
-		if !sold {
-			return fmt.Sprintf("Remaining fees · %dg plus supplies", fees)
-		}
-		supplies += missing * price
+	supplies, ok := f.supplyCost(r, batches)
+	if !ok {
+		return fmt.Sprintf("Remaining fees · %dg plus supplies", fees)
 	}
 	total := supplies + fees
+	balance := fmt.Sprintf("%dg left to pay · %dg reward · Net %+dg", total, q.Gold, q.Gold-total)
+	if !showBreakdown {
+		return balance
+	}
 	line := fmt.Sprintf("Remaining fees · %dg", fees)
 	if supplies > 0 {
 		line = fmt.Sprintf("Missing supplies in the Vale · %dg + %dg fees", supplies, fees)
 	}
-	return fmt.Sprintf("%s\n%dg left to pay · %dg reward · Net %+dg", line, total, q.Gold, q.Gold-total)
+	return line + "\n" + balance
 }
 
-func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
-	shop := f.place("market")
-	market := f.economy.Exchange.Markets[shop.ID]
+func (f *fieldSession) supplyCost(r fieldRecipe, batches int) (int, bool) {
+	market := f.economy.Exchange.Markets["market"]
 	cost := 0
 	for id, n := range r.Needs {
-		missing := n - f.count(id)
+		missing := n*batches - f.count(id)
 		if missing <= 0 {
 			continue
 		}
@@ -430,9 +424,17 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 		}
 		price, sold := f.ask(market, id)
 		if !sold {
-			return craftFunding{}
+			return 0, false
 		}
 		cost += price * missing
+	}
+	return cost, true
+}
+
+func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
+	cost, ok := f.supplyCost(r, 1)
+	if !ok {
+		return craftFunding{}
 	}
 	total := cost + fee
 	if total == 0 {
@@ -453,6 +455,7 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 	for id, n := range r.Needs {
 		keep[id] = max(keep[id], n)
 	}
+	shop := f.place("market")
 	plan, remaining := f.catchSales(shop, short, keep, "", 0)
 	if remaining == 0 {
 		plan.text = line + plan.text
@@ -579,6 +582,7 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 	fee := 0
 	if !trained {
 		fee = q.Commission
+		row.Description = f.commissionBudget(q, r, batches > 1) + "\n" + row.Description
 	}
 	budget := f.craftBudget(r, fee)
 	if f.stocked(r) {
@@ -618,8 +622,7 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 	if crop.ID != "" {
 		bed := f.Beds[crop.ID]
 		seed := f.seed(bed.ID)
-		landmark := f.place(f.economy.PlotGuides[crop.ID].Landmark)
-		row.Description = fmt.Sprintf("Harvest %s ×%d near %s\n", seed.Name, f.cropYield(seed, bed), landmark.Name) + row.Description
+		row.Description = fmt.Sprintf("%s · %s · Yield ×%d\n", crop.Name, f.bedLabel(crop.ID), f.cropYield(seed, bed)) + row.Description
 		if bed.Due <= f.Elapsed {
 			row.Objective = f.bedLabel(crop.ID)
 			return crop

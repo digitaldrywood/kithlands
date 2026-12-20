@@ -1469,7 +1469,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		if len(row.RouteChoices) > 0 && q.ID == "bells" {
 			row.Description = "The first bell you ring decides which crew helps you dodge the Queen’s attacks.\n" + row.Description
-		} else if !row.Ready {
+		} else if !row.Ready && (offer || inside || q.Commission == 0) {
 			if hint := f.questAdvice(q); hint != "" {
 				row.Description = hint + "\n" + row.Description
 			}

@@ -316,14 +316,20 @@ func TestCommissionGarden(t *testing.T) {
 	if !f.questAction("quest:accept:brew") {
 		t.Fatal("missing order")
 	}
+	remaining := "7g left to pay · 20g reward · Net +13g"
+	bed := "Cider Row · Water Wild sage · Yield ×2"
 	check := func(site, objective, cost string) {
 		t.Helper()
 		var frame fieldFrame
 		f.questRows(&frame)
 		for _, row := range frame.Quests {
 			if row.ID == "brew" {
-				if row.Action != "use:"+site || !strings.Contains(row.Objective, objective) || !strings.Contains(row.Description, cost) || strings.Contains(row.Description, "short") || row.Sale != "" {
+				if row.Action != "use:"+site || !strings.Contains(row.Objective, objective) || !strings.Contains(row.Description, cost) ||
+					!strings.HasPrefix(row.Description, bed) || !strings.Contains(row.Description, remaining) || strings.Contains(row.Description, "short") || row.Sale != "" {
 					t.Fatal("wrong supply directions", row)
+				}
+				if strings.Contains(row.Description, "Remaining fees") || strings.Contains(row.Description, "Missing supplies in the Vale") {
+					t.Fatal("duplicate cost breakdown", row)
 				}
 				return
 			}
@@ -335,12 +341,15 @@ func TestCommissionGarden(t *testing.T) {
 	check("market", "Buy River mint ×1", "7 gold (5 supplies + 2 fee)")
 	f.warp(f.place("market").point)
 	f.commerce("buy:mint")
+	remaining = "2g left to pay · 20g reward · Net +18g"
 	check("orchard", "Water Wild sage", "Commission fee · 2 gold")
 	f.warp(f.place("orchard").point)
 	f.commerce("water:orchard:sage")
+	bed = "Cider Row · Wild sage •"
 	check("orchard", "Wild sage •", "Commission fee · 2 gold")
 	f.Elapsed = f.Beds["orchard"].Due
 	f.warp(f.place("farmer").point)
+	bed = "Cider Row · Harvest Wild sage · Yield ×2"
 	check("orchard", "Harvest Wild sage", "Commission fee · 2 gold")
 	f.openQuestHost("farmer")
 	f.reply("reply:topic:brew")
@@ -350,6 +359,7 @@ func TestCommissionGarden(t *testing.T) {
 	}
 	f.warp(f.place("orchard").point)
 	f.commerce("harvest:orchard:sage")
+	bed = "Commission fee · 2 gold"
 	check("farmer", "Bring", "Commission fee · 2 gold")
 	f.warp(f.place("farmer").point)
 	f.openQuestHost("farmer")
@@ -357,6 +367,28 @@ func TestCommissionGarden(t *testing.T) {
 	f.reply("reply:commission:brew:0")
 	if f.Gold != 0 || f.Marks["order:brew"] != 1 || f.count("sage") != 1 {
 		t.Fatal("wrong ingredients or fee after harvest")
+	}
+}
+
+func TestCommissionHarvestBudget(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.setCount("mint", 0)
+	f.setCount("sage", 0)
+	q := questDef{ID: "brew", Event: "craft:brew", Goal: 3, Commission: 2, Gold: 20}
+	r, ok := f.commissionRecipe(q)
+	if !ok {
+		t.Fatal("missing untrained commission")
+	}
+	f.warp(f.place("orchard").point)
+	f.commerce("seed:sage")
+	if text := f.commissionBudget(q, r, true); !strings.Contains(text, "27g left to pay · 20g reward · Net -7g") {
+		t.Fatal("expected three mint and one sage after one harvest", text)
+	}
+	f.warp(f.place("camp").point)
+	f.schoolAction("learn:Herbalism")
+	if text := f.commissionBudget(q, r, true); !strings.Contains(text, "6g left to pay · 20g reward · Net +14g") {
+		t.Fatal("expected only fees for a herbalist", text)
 	}
 }
 
