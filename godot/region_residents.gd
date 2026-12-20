@@ -129,6 +129,7 @@ class CourierLeg extends Skeleton3D:
 			var rig := body.get_parent() as Node3D
 			var center := rig.transform * (foot * Vector3(hip.x + lateral, 0., offset + shin.position.z))
 			var box := shoe.get_aabb()
+			center += rig.basis * foot.x * (box.get_center().x * shoe.scale.x)
 			var rear := (box.position.z + box.size.z * .12) * shoe.scale.z
 			var front := (box.position.z + box.size.z * .88) * shoe.scale.z
 			var axis := rig.basis * foot.z
@@ -136,6 +137,10 @@ class CourierLeg extends Skeleton3D:
 			var toe := (float(ground.call(center + axis * front)) - center.y) / rig.scale.y
 			slope = (toe - heel) / (front - rear)
 			height = heel - slope * rear
+			for sample in range(1, 8):
+				var z := lerpf(rear, front, sample * .125)
+				var level := (float(ground.call(center + axis * z)) - center.y) / rig.scale.y
+				height = maxf(height, level - slope * z)
 		var down := hip.y - SOLE_HEIGHT * sqrt(1. + slope * slope) - lift - height
 		pitch -= atan(slope)
 		var roll := atan2(lateral, down + SOLE_HEIGHT)
@@ -811,11 +816,20 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	if not grounded:
 		_swim_turn(entry, entry.rate, dt)
 		return
-	if not entry.has("stance") and not entry.has("turn_angle") and elevation.is_valid():
+	var arriving := not entry.has("stance") and not entry.has("turn_angle")
+	if elevation.is_valid() and (arriving or entry.has("pivot")):
 		rig.position.y = elevation.call(rig.position)
 		var contact: Contact = entry.contact
 		contact.slope(rig, elevation)
-		if contact.curved or contact.gradient.length_squared() > .0001:
+		if not contact.curved:
+			for side in ["L", "R"]:
+				var thigh: Node3D = body.get_node("Thigh" + side)
+				var probe := rig.basis.x * thigh.position.x
+				var ground := float(elevation.call(rig.position + probe))
+				if absf(ground - rig.position.y - contact.gradient.dot(probe)) > .001:
+					contact.curved = true
+					break
+		if arriving and (contact.curved or contact.gradient.length_squared() > .0001):
 			entry.turn_angle = 0.
 	if entry.has("turn_angle"):
 		_release_stance(entry)

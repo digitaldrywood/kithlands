@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Trader foot placement at paving seams
+
+[Alden](proofs/expedition-ridges-88cb4ZVB/alden.webp) and [Oren](proofs/expedition-ridges-88cb4ZVB/oren.webp) in headless Chrome, original left and revision right. The rows show arrival, turning and planting on a 45 mm ridge. The previous heel and toe checks missed raised paving under the middle of the foot. The new checks use 33 positions along each planted sole. The largest measured error outside active pivots was 2.6 mm over 216 seam cases at 30, 60 and 120 Hz. The full headless field_civic_test.gd passed 54 fittings, 162 conversations, greetings, nine night shifts and ten flocks.
+
 ## December 20 · Portrait healer handoffs
 
 In the Iron Steward fight the close lens used to leave the target offscreen after switching from Kest to Alden with Reduced Motion. [Healer at 6.2 m](proofs/expedition-framing-2oHkK0bO/hold.webp) and [side view](proofs/expedition-framing-2oHkK0bO/turn0.webp) show the original on the left and the correction on the right. A distance-based minimum keeps the exchange in view without steering the camera. Hiding the HUD restores the chosen close lens. Portrait fights clear XP and journal shortcuts but retain wave progress. Headless field_ranged_camera.gd passed four angles per motion mode and checked the return of exploration controls. field_reticle_test.gd passed. Headless Chrome at 768 × 1024 passed expedition-party-battle.mjs --hybrids --tall --reduced with all three signatures and touch handoffs.

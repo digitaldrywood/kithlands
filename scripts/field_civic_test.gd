@@ -428,27 +428,45 @@ func _departure(id: String, hz: int, wave: bool) -> void:
 	residents.fellow._guide = {}
 
 
-func _visitor_seam(id: String, hz: int, height: float) -> void:
-	residents.elevation = func(at: Vector3) -> float: return height * (1. - smoothstep(.015, .09, absf(at.x)))
+func _visitor_seams(id: String, hz: int) -> void:
+	for height in [.035, -.035, .045, -.045]:
+		_visitor_seam(id, hz, height)
+	for side in [-1., 1.]:
+		_visitor_seam(id, hz, .045, side)
+	for side in [-1., 0., 1.]:
+		_visitor_seam(id, hz, .045, side, 1.43)
+
+
+func _visitor_seam(id: String, hz: int, height: float, side := 0., turn := 2.95) -> void:
 	residents._person(id, Vector3.ZERO, 0, "Trader")
 	var person: Dictionary = residents.locals.back()
 	var rig: Node3D = person.rig
+	var center := absf(person.body.get_node("ThighR").position.x) * rig.scale.x * side
+	residents.elevation = func(at: Vector3) -> float: return height * (1. - smoothstep(.015, .09, absf(at.x - center)))
 	var patch: WARDROBE.Contact = person.contact
 	var dt := 1. / hz
 	var gap := 0.
 	person.speaking = true
-	for frame in 4 * hz:
-		var yaw := 0. if frame < hz else (2.95 if frame < 2 * hz else .1)
+	for frame in 5 * hz:
+		var yaw := 0. if frame < hz else (turn if frame < 3 * hz else .1)
 		residents._receive(person, Vector3(sin(yaw), 0., cos(yaw)) * 2., frame * dt, dt)
 		residents._ground(person, rig.position)
 		if person.has("pivot"):
 			continue
-		for key in ["heel_l", "toe_l", "heel_r", "toe_r"]:
-			var marker: Vector4 = patch.ink.get_shader_parameter(key)
-			var at := patch.to_global(Vector3(marker.x, marker.z - WARDROBE.Contact.HEIGHT, marker.y))
-			gap = maxf(gap, absf(at.y - residents.elevation.call(at)))
+		for suffix in ["l", "r"]:
+			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + suffix)
+			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + suffix)
+			var clearance := INF
+			for sample in 33:
+				var marker := heel.lerp(toe, sample / 32.)
+				var at := patch.to_global(Vector3(marker.x, marker.z - WARDROBE.Contact.HEIGHT, marker.y))
+				var separation: float = at.y - residents.elevation.call(at)
+				clearance = minf(clearance, separation)
+				if frame < hz and sample in [0, 32]:
+					gap = maxf(gap, absf(separation))
+			gap = maxf(gap, absf(clearance))
 	residents.elevation = Callable()
-	var label := "%s visitor %d Hz seam %.3f gap %.4f" % [id, hz, height, gap]
+	var label := "%s visitor %d Hz seam %.3f at %.3f turn %.2f gap %.4f" % [id, hz, height, center, turn, gap]
 	print(label)
 	check(gap < .004, label)
 
@@ -1281,6 +1299,14 @@ func _run() -> void:
 		if "--departure" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if "--seams" in OS.get_cmdline_user_args():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "vara", "sol"]:
+			for hz in [30, 60, 120]:
+				_visitor_seams(id, hz)
+			residents.unload(id)
+			await process_frame
+		quit(int(failed))
+		return
 	if "--footfalls" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "vara", "sol"]:
 			for hz in [30, 60, 120]:
@@ -1351,8 +1377,7 @@ func _run() -> void:
 					_swimmer_turn(hz, direction)
 		else:
 			for hz in [30, 60, 120]:
-				for height in [.035, -.035]:
-					_visitor_seam(id, hz, height)
+				_visitor_seams(id, hz)
 				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
 					_visitor_turn(id, hz, grade)
 					_footfalls(id, hz, grade)
