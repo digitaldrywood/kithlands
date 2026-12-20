@@ -158,7 +158,25 @@ async function run() {
     if (portrait) await page.touchscreen.tap(...point);
     else await page.mouse.click(...point, { button: "right" });
     await opened;
+    await page.mouse.move(10, 10);
     await shot("shop");
+    const use = (x, y) =>
+      portrait ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+    const fitting = frame((f) => f.storage?.mailbox && f.storage.fitting);
+    await use(...(portrait ? [464, 59] : [840, 70]));
+    const { storage } = await fitting;
+    await shot("mailbox");
+    if (hero === "fenn") {
+      assert(storage.mail["gear-1"].includes("brin"));
+      await use(...(portrait ? [582, 786] : [1130, 323]));
+      await shot("recipient");
+      const delivered = frame((f) => f.storage?.packs.brin?.used === 1);
+      await use(...(portrait ? [410, 925] : [960, 472]));
+      await delivered;
+      await shot("delivered");
+      const gear = JSON.parse(readFileSync(save, "utf8")).Equipment;
+      assert.equal(gear.find((g) => g.id === "gear-1").pack_id, "brin");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS workshop vendor", hero);
     return;

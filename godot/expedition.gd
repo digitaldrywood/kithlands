@@ -185,11 +185,7 @@ func _ready() -> void:
 	hud.formation.connect(formation)
 	hud.craft.connect(bag.show_trade)
 	hud.inspect_recipe.connect(bag.show_recipe)
-	hud.storage_requested.connect(func(category: int):
-		bag.show_page("equipment")
-		bag.equipment._packs()
-		bag.equipment.personal._tab(category)
-	)
+	hud.storage_requested.connect(bag.show_storage)
 	hud.cycle_light.connect(change_light)
 	hud.photo_requested.connect(_start_photo)
 	hud.cycle_zoom.connect(func(): lens = .63 if lens > .8 else .315 if lens > .5 else 1.)

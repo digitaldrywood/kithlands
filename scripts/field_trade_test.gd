@@ -95,6 +95,14 @@ func _run() -> void:
 	}
 	bag.refresh(state)
 	bag.show_page("shop")
+	check(not bag.mailbox.visible, "hide mail without server access")
+	state.storage = {"mailbox": true}
+	bag.refresh(state)
+	check(bag.mailbox.visible and not bag.mailbox.get_rect().intersects(bag.coins.get_rect()), "separate mail from gold")
+	state.erase("storage")
+	bag.refresh(state)
+	bag.mailbox.pressed.emit()
+	check(not bag.mailbox.visible and bag.page == "shop", "reject stale mailbox press")
 	check("In bag    7" in bag.lore.text, "stock must come from inventory")
 	bag._perform(false)
 	check("7 to 8" in bag.lore.text and "15 to 10" in bag.lore.text, "purchase projection")

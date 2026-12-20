@@ -69,6 +69,7 @@ var compact_bag: bool:
 var more := Button.new()
 var expanded_navigation := false
 var shortcut := Button.new()
+var mailbox := Button.new()
 var craft_search := LineEdit.new()
 var crafted_button := Button.new()
 var crafted_id := ""
@@ -214,6 +215,10 @@ func _ready() -> void:
 	frame.add_child(more)
 	_button(more, "More", _toggle_navigation)
 	more.focus_mode = Control.FOCUS_ALL
+	frame.add_child(mailbox)
+	_button(mailbox, "Mailbox", show_storage.bind(2))
+	mailbox.focus_mode = Control.FOCUS_ALL
+	mailbox.tooltip_text = "Send spare gear to another hero’s pack"
 	frame.add_child(shortcut)
 	_button(shortcut, "", _open_shortcut)
 	shortcut.focus_mode = Control.FOCUS_ALL
@@ -429,6 +434,14 @@ func _place_actions() -> void:
 		lore.size.y = floorf(lore.size.y / 25.0) * 25.0
 
 
+func show_storage(index: int) -> void:
+	if index == 2 and not state.get("storage", {}).get("mailbox"):
+		return
+	show_page("equipment")
+	equipment._packs()
+	equipment.personal._tab(index)
+
+
 func _open_shortcut() -> void:
 	if page in ["shop", "party"]:
 		stable_requested.emit()
@@ -541,7 +554,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var panel_open := page == "equipment" and equipment.panel_open()
 	var panel_arrow: bool = panel_open and event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]
-	if not compact_bag and not panel_arrow and (page not in ["quests", "craft", "equipment"] or event.keycode != KEY_TAB):
+	if not compact_bag and not panel_arrow and (page not in ["quests", "craft", "equipment", "shop"] or event.keycode != KEY_TAB):
 		return
 	if (event.keycode in [KEY_QUESTION, KEY_SLASH] and not expanded_navigation) or (event.keycode == KEY_ESCAPE and bag_guide.visible):
 		if not event.echo:
@@ -556,7 +569,7 @@ func _input(event: InputEvent) -> void:
 		var controls := []
 		if page == "equipment":
 			controls = equipment.navigation()
-		elif page in ["quests", "craft"]:
+		elif page in ["quests", "craft", "shop"]:
 			controls.append_array(filters.get_children())
 			if page == "craft":
 				controls.append(craft_search)
@@ -574,7 +587,9 @@ func _input(event: InputEvent) -> void:
 			controls.append_array(filters.get_children())
 			controls.append_array(list.get_children())
 			controls.append_array([action, compare, secondary, shelf, report_body, capacity, last_loot, auto_loot, loot_route, auto_pack, sort_mode, bag_help])
-		if compact_bag or page == "craft":
+		if page == "shop":
+			controls.append(mailbox)
+		if compact_bag or page in ["craft", "shop"]:
 			controls.append(shortcut)
 		if not panel_open:
 			if page == "equipment":
@@ -939,7 +954,8 @@ func _layout() -> void:
 	frame.size = Vector2(w, h)
 	frame.position = ((viewport - frame.size * frame.scale) * 0.5).round()
 	_place(ornament, 20, 10, 46, 46)
-	_place(title, 75, 12, w - (490 if tracking.visible else 300), 43)
+	_place(mailbox, w - 362, 10, 136, 46)
+	_place(title, 75, 12, w - (490 if tracking.visible or page == "shop" else 300), 43)
 	_place(coins, w - 221, 12, 137, 43)
 	_place(close_button, w - 67, 11, 49, 44)
 	_navigation(expanded_navigation)
@@ -1016,7 +1032,7 @@ func show_page(id: String, destination := "") -> void:
 	for name in FILTERS.get(page, []):
 		var b := Button.new()
 		_button(b, name, _filter.bind(filters.get_child_count()))
-		if page in ["party", "bag", "craft", "quests"]:
+		if page in ["party", "bag", "craft", "quests", "shop"]:
 			b.focus_mode = Control.FOCUS_ALL
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if page in ["bag", "craft", "garden", "quests"]:
@@ -1434,6 +1450,7 @@ func _select(key: String) -> void:
 func _update() -> void:
 	if state.is_empty():
 		return
+	mailbox.visible = page == "shop" and state.get("storage", {}).get("mailbox", false)
 	coins.text = ("%dg" if compact_bag and state.gold >= 1000 else "%d gold") % state.gold
 	tracking.text = "Tracking off" if state.get("hide_objective") else "Tracking on"
 	notice.text = state.message
@@ -1500,7 +1517,7 @@ func _update() -> void:
 		var entry: Dictionary = items[key]
 		if not rows.has(key):
 			rows[key] = _row(list, _select.bind(key), page == "roster")
-			if page in ["bag", "quests", "craft"]:
+			if page in ["bag", "quests", "craft", "shop"]:
 				rows[key].focus_mode = Control.FOCUS_ALL
 		var row: Button = rows[key]
 		if row.get_index() != index:

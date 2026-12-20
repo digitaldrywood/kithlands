@@ -632,6 +632,10 @@ func TestCouncilFixture(t *testing.T) {
 		replayKeptPledge(f, d, 0)
 	} else if os.Getenv("KITHLANDS_COUNCIL_MERCHANT") == "1" {
 		pulse(f, fieldCommand{Action: "story:" + id})
+		if id == "fenn" {
+			f.unlock("brin")
+			f.rollGear("weirguard_head", 1)
+		}
 		w := d.Workshop
 		across := point{-w.Z, w.X}
 		center := f.place("shop_" + id).sub(across.mul(w.Layout.Counter.X)).add(w.point.mul(w.Layout.Counter.Z))

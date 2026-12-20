@@ -336,7 +336,15 @@ func refresh() -> void:
 	if category in [1, 2] and bag and bag.used >= bag.capacity:
 		tip.text = "Bag full. Extra loot is safe. Try a kingdom vault."
 	if category == 2 and storage.get("mailbox"):
+		nameplate.text = "Town mailbox"
 		tip.text = "Mail delivers gear instantly to another hero’s pack."
+		if not ready:
+			_line("Checking delivery options…", host.PALE)
+			return
+		if groups[2].is_empty():
+			mailing = ""
+			_line("No spare gear to mail. Move unworn gear from a hero’s pack to the company bag first.", host.PALE, 92)
+			return
 		if not mailing.is_empty():
 			for item in groups[2]:
 				if item.id == mailing:

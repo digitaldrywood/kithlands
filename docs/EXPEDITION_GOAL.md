@@ -440,7 +440,7 @@ Finish and verify the following in ordinary play before expanding content. Keep 
 - [x] Show [distance inside each blast and guard status](EXPEDITION_PROGRESS.md#december-17--distance-from-safety) and check guardian retries after release and reload across all nine origins.
 - [x] Show the [final hits before a wipe](EXPEDITION_PROGRESS.md#december-16--last-hits-before-a-wipe) and keep active dungeon quests through both forms of recovery.
 - [x] On a full wipe, offer release at a regional graveyard and a clear route back to the body. Offer instant graveyard revival with temporary weakness as an alternative to the spirit run. Verify saving, reloading, party recovery and no lost or duplicated items. [Six saved Vesper defeats](proofs/expedition-wildfire-9KGReY4T/README.md#recovery-after-defeat) now exercise both routes through victory.
-- [x] Place shared vaults in major kingdoms. Add instant item mail between characters via town mailboxes. Verify both transfer methods, including full bags, equipment restrictions and save recovery.
+- [x] Place shared vaults in major kingdoms. Add instant item mail between characters via town mailboxes. [Sending gear from Trade](EXPEDITION_PROGRESS.md#december-20--sending-gear-from-trade). Verify both transfer methods, including full bags, equipment restrictions and save recovery.
 - [x] Let Space jump during travel with a distinct takeoff, airborne pose and landing for each of the nine races. Preserve steering and normal collision, menu prompts and reduced motion. Verify on Mac and browser.
 - [x] Repeat a clean first session and a returning player's session on both platforms. Record where players get lost and fix blocking friction before further expansion.
 

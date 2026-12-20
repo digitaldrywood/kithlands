@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Sending gear from Trade
+
+Town merchants now offer Mailbox next to the gold balance whenever the server allows delivery. Pick Mail beside a spare piece, then choose a recipient. The panel waits for eligibility data and explains how to move gear into an empty company bag. I inspected [the shop, recipients and delivery receipt](proofs/expedition-post-yYj3Fxrj/mail.webp) in headless Chrome. With isolated saves, expedition-council.mjs 22202 fenn --merchant passed with --keyboard and --portrait. Both sent the helm to Brin and checked the saved pack ID. The staged field_trade_test.gd and field_bag_navigation_test.gd, TestStorageTownMail, TestWorkshopServices, 880 client tests, Prettier, Vite and both compression round trips passed. Physical touch remains unverified.
+
 ## December 20 · Shopping at the workshop
 
 The workshop marker accepted clicks while the merchant standing beside it missed all 162 body picks. All nine merchants now respond to body clicks and display Shop and Mailbox under their names. The headless field_quest_hosts_test.gd and field_sign_test.gd checks passed, along with TestWorkshopServices, 880 client tests, Prettier and the Vite build. In expedition-council.mjs with --merchant, both --keyboard and --portrait opened Trade through Isa. I inspected the [desktop and portrait results](proofs/expedition-vendor-z09X7fZL/shop.webp). The signed local Apple silicon build passed headless creation, arrival and shutdown. Native visuals and physical touch remain unverified.
