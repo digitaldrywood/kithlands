@@ -21,6 +21,11 @@ static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 		return
 	if data.get("message", "") != hud.info.get("message", ""):
 		var text: String = data.get("message", "")
+		if data.get("new_recruit") and not data.get("story", {}).get("id") and data.new_recruit == hud.info.get("story", {}).get("id") and data.get("recent"):
+			var paid: Dictionary = data.recent[0]
+			if paid.get("gear_hero_id") == data.new_recruit and paid.get("gold"):
+				var training: String = paid.get("training", "")
+				text = "%s+%d %s • +%d gold" % [training + " • " if training else "", paid.get("xp", 0), "company XP" if training else "XP", paid.gold]
 		if text == "Reinforcements approaching!" and data.get("reinforcements") and not data.get("target"):
 			text = ""
 		if pickup:
@@ -453,6 +458,11 @@ static func draw_notice(hud, warning: String = "") -> void:
 		bottom -= 128 + hud.options.size() * 49
 	elif hud.reward_left > 0 and not hud.touch:
 		width = minf(width, size.x - 710.)
+	if not above and not hud.info.get("combat") and hud.steps.visible and hud.steps.recruit_id:
+		var guide: Rect2 = hud.steps.get_rect()
+		if bottom > guide.position.y and bottom - 75. < guide.end.y:
+			inset = guide.end.x + 6.
+			width = minf(width, size.x - inset - 52.)
 	var font: Font = hud.font
 	var prompt := impact_prompt(hud)
 	var text: String = warning if prompt or warning else hud.toast

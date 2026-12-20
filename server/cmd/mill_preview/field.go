@@ -1135,6 +1135,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Objective = "Explore the valley and hunt for relics"
 	}
 	if f.Initiate != "" {
+		frame.CompanyLevel = frame.Level
 		frame.Level = f.activeLevel()
 		frame.XP = f.Masteries[f.Initiate].Training
 		frame.NextLevelXP = 0

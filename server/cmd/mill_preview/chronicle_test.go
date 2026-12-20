@@ -696,6 +696,11 @@ func TestCouncilFixture(t *testing.T) {
 	} else if os.Getenv("KITHLANDS_COUNCIL_MOUNTED") == "1" {
 		f = mountedVisitor(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_HOMECOMING") == "1" {
+		if os.Getenv("KITHLANDS_COUNCIL_VETERAN") == "1" {
+			f.unlock("rook")
+			f.unlock("mira")
+			f.awardXP(f.rules.Levels[10])
+		}
 		pendingHomecoming(t, f, d)
 	} else if os.Getenv("KITHLANDS_COUNCIL_BENCH") == "1" {
 		f = contractParty(t, id)

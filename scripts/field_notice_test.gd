@@ -179,5 +179,17 @@ func _initialize() -> void:
 				toast_left = 0. if guard == "expired" else 2.75
 				FOCUS.refresh_notice(self, receipt)
 				assert(toast.is_empty())
+	info = {"story": {"id": "brin"}}
+	var payment := {"gear_hero_id": "brin", "gold": 10, "xp": 2, "training": "Brin 12 XP"}
+	var returned := {"new_recruit": "brin", "recent": [payment], "message": "Return to camp"}
+	FOCUS.refresh_notice(self, returned)
+	assert(toast == "Brin 12 XP • +2 company XP • +10 gold")
+	payment.erase("training")
+	FOCUS.refresh_notice(self, returned)
+	assert(toast == "+2 XP • +10 gold")
+	info = returned.duplicate(true)
+	returned.message = "Gather supplies"
+	FOCUS.refresh_notice(self, returned)
+	assert(toast == returned.message)
 	print("Field notice follows approach, arrival, target changes and story messages")
 	quit()

@@ -676,7 +676,11 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 				}
 				f.Progress.Message += "  •  " + placement
 			}
-			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +10 gold", xp)
+			if training != "" {
+				f.Progress.Message = fmt.Sprintf("%s • +%d company XP • +10 gold  •  %s", training, xp, f.Progress.Message)
+			} else {
+				f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +10 gold", xp)
+			}
 		} else if reward != "" {
 			f.receipt(d.Name, 0, 0, reward, "")
 		}

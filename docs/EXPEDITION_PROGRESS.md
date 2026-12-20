@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Brin returns to a veteran company
+
+The homecoming screen showed 12 personal XP and 2 company XP, but the first regression check showed only +2 XP after recruitment. The first browser pass then exposed a false level 11 announcement and a portrait notice behind the roster guide. The HUD now compares company levels when leaving solo play and uses the paid receipt to keep XP and gold clear of the guide. The item and roster panels still show the heirloom and placement. [Desktop and portrait review](proofs/expedition-returns-v2JCVSST/training.webp) shows two independent saves with different rolls. Both expedition-council.mjs 22205 brin --veteran --keyboard and --veteran --portrait used keyboard dialogue and matched the offer to the receipt. Passed field_notice_test.gd, field_finds_test.gd, TestReserveHomecomingTraining, TestFounderFirstReload, TestVeteranOriginReceipt, TestRecruitCampReview, TestHomecomingBondHandoff, make balance-sim, Prettier, 880 client tests and the Vite build. Physical tablet review remains open.
+
 ## December 20 · Sending gear from Trade
 
 Town merchants now offer Mailbox next to the gold balance whenever the server allows delivery. Pick Mail beside a spare piece, then choose a recipient. The panel waits for eligibility data and explains how to move gear into an empty company bag. I inspected [the shop, recipients and delivery receipt](proofs/expedition-post-yYj3Fxrj/mail.webp) in headless Chrome. With isolated saves, expedition-council.mjs 22202 fenn --merchant passed with --keyboard and --portrait. Both sent the helm to Brin and checked the saved pack ID. The staged field_trade_test.gd and field_bag_navigation_test.gd, TestStorageTownMail, TestWorkshopServices, 880 client tests, Prettier, Vite and both compression round trips passed. Physical touch remains unverified.

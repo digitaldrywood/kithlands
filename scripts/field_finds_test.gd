@@ -52,6 +52,10 @@ func _check_combat_notices(hud: Hud) -> void:
 
 
 func _run() -> void:
+	var recruit := {"level": 2, "company_level": 11}
+	check(not Hud.gained_level(recruit, {"level": 11}), "returning to a veteran company is not a level gain")
+	check(Hud.gained_level(recruit, {"level": 12}), "company reached a new level on return")
+	check(Hud.gained_level(recruit, {"level": 3, "company_level": 11}), "personal level during recruitment")
 	var history := Finds.new()
 	var old := {
 		"id": "first", "name": "First", "slot": "", "icon": "herb", "quantity": 1,

@@ -425,7 +425,13 @@ func TestReserveHomecomingTraining(t *testing.T) {
 	for i, id := range home {
 		training[i] = f.Masteries[id].Training
 	}
-	pulse(f, fieldCommand{Action: action})
+	if active := f.frame(false); active.CompanyLevel != f.level() || active.Level >= active.CompanyLevel {
+		t.Fatal("missing veteran company level during recruitment", active.CompanyLevel, active.Level)
+	}
+	returned := pulse(f, fieldCommand{Action: action})
+	if !strings.Contains(returned.Message, card.Errand.Training) || !strings.Contains(returned.Message, "2 company XP") {
+		t.Fatal("homecoming message lost personal or company XP", returned.Message)
+	}
 	verify := func() {
 		t.Helper()
 		if !f.unlocked(d.ID) || f.Lineup != home || f.Progress.XP != xp+2 {

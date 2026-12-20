@@ -648,6 +648,12 @@ func _completed_quest(data: Dictionary) -> Dictionary:
 	return {}
 
 
+static func gained_level(previous: Dictionary, current: Dictionary) -> bool:
+	if current.has("company_level"):
+		return previous.has("company_level") and current.level > previous.level
+	return current.level > previous.get("company_level", previous.level)
+
+
 func _gain(data: Dictionary) -> String:
 	# Several nearby kills may pay out across successive server frames.
 	if info.is_empty() or data.has("world"):
@@ -680,7 +686,7 @@ func _gain(data: Dictionary) -> String:
 	var names := PackedStringArray()
 	for drop in drops:
 		names.append("+%d %s" % [drop.count, drop.item.name])
-	var rank := "Level %d" % data.level if data.level > info.level else ""
+	var rank := "Level %d" % data.level if gained_level(info, data) else ""
 	var learned := GUIDE.gains(info, data)
 	var live_receipt := reward_left > 0 and not receipt_lines.is_empty()
 	var entries: Array = []

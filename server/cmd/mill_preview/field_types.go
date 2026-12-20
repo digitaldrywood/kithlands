@@ -341,6 +341,7 @@ type fieldFrame struct {
 	CanTrackEnemies bool       `json:"can_track_enemies"`
 	Trackable       []string   `json:"trackable"`
 	Frontier        rescueView `json:"frontier"`
+	CompanyLevel    int        `json:"company_level,omitempty"`
 	NextLevelXP     int        `json:"next_level_xp"`
 	contractView
 	storyView

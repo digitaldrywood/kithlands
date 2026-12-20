@@ -30,7 +30,8 @@ const localStop = process.argv.includes("--local-stop")
 assert([0, 1, 2, 3].includes(localStop));
 const firstOffer = process.argv.includes("--first-offer");
 const mounted = process.argv.includes("--mounted");
-const homecoming = process.argv.includes("--homecoming");
+const veteran = process.argv.includes("--veteran");
+const homecoming = veteran || process.argv.includes("--homecoming");
 const bench = process.argv.includes("--bench");
 const hints = process.argv.includes("--hints");
 const visit = process.argv.includes("--visit");
@@ -62,6 +63,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_SEAL: seal ? "1" : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
+    KITHLANDS_COUNCIL_VETERAN: veteran ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
     KITHLANDS_COUNCIL_BENCH: bench ? "1" : "0",
     KITHLANDS_COUNCIL_HINTS: hints ? "1" : "0",
@@ -800,6 +802,23 @@ async function run() {
   await press("Space");
   await shot("arrival");
   if (homecoming) {
+    if (veteran) {
+      const card = await open();
+      assert.equal(card.errand.status, "ready");
+      assert.equal(card.errand.training, "Brin 12 XP");
+      assert.equal(card.errand.xp, 2);
+      await shot("offer");
+      const home = frame((f) => f.new_recruit === hero);
+      await press("1");
+      const result = await home;
+      assert.equal(result.recent[0].training, card.errand.training);
+      assert(result.message.includes(card.errand.training));
+      assert(result.message.includes("2 company XP"));
+      await shot("payout");
+      assert.deepEqual(errors, []);
+      console.log("PASS veteran homecoming", hero);
+      return;
+    }
     for (const stage of ["resumed", "reopened"]) {
       const state = await frame((f) => f.story?.id === hero && !f.council);
       const site = state.story.action.slice(4);
