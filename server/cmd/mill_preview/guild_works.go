@@ -47,11 +47,12 @@ type worksCard struct {
 	Options     []yardOffer `json:"options"`
 }
 type yardOffer struct {
-	Verb    string `json:"verb"`
-	Command string `json:"command"`
-	Cost    string `json:"cost"`
-	Payout  string `json:"payout"`
-	Blocked string `json:"blocked,omitempty"`
+	Verb    string    `json:"verb"`
+	Command string    `json:"command"`
+	Cost    string    `json:"cost"`
+	Payout  string    `json:"payout"`
+	Blocked string    `json:"blocked,omitempty"`
+	Lot     *guildLot `json:"lot,omitempty"`
 }
 
 func (f *fieldSession) readWorks(dir string) error {
@@ -250,6 +251,17 @@ func (f *fieldSession) quoteYard(y guildYard, merchant, action string) yardBill 
 		b.Blocked = "Train " + b.job.Profession
 	case missing:
 		b.Blocked = "Need supplies"
+	default:
+		if token, warning := f.supplyRisk("", b.needs); warning != "" {
+			if remote {
+				warning += fmt.Sprintf("\nFreight    Guild seals ×%d", w.Freight)
+			}
+			b.Lot = &guildLot{
+				Command: fmt.Sprintf("%s%s:%d:%d:%d", b.Command, token, b.gold, b.seals, b.goods[b.job.Output]),
+				Label:   b.Verb + " · " + y.Name,
+				Detail:  warning + "\n\n" + b.Cost + "\n" + b.Payout,
+			}
+		}
 	}
 	return b
 }
@@ -284,6 +296,7 @@ func (f *fieldSession) yardCard(y guildYard, merchant string, combat bool) works
 		b := f.quoteYard(y, merchant, op)
 		if combat {
 			b.Blocked = "Leave combat"
+			b.Lot = nil
 		}
 		card.Options = append(card.Options, b.yardOffer)
 		card.Ready = card.Ready || b.Blocked == ""
@@ -291,6 +304,7 @@ func (f *fieldSession) yardCard(y guildYard, merchant string, combat bool) works
 	return card
 }
 func (f *fieldSession) runWorks(id, merchant string) {
+	action, _, _ := strings.Cut(id, ":review:")
 	for _, y := range f.economy.Exchange.Works.Yards {
 		actions := []string{"open"}
 		key := y.key()
@@ -299,11 +313,19 @@ func (f *fieldSession) runWorks(id, merchant string) {
 		}
 		for _, act := range actions {
 			b := f.quoteYard(y, merchant, act)
-			if b.Command != "works:"+id {
+			if b.Command != "works:"+action {
 				continue
 			}
 			if b.Blocked != "" {
 				f.Progress.Message = b.Blocked
+				return
+			}
+			command := b.Command
+			if b.Lot != nil {
+				command = b.Lot.Command
+			}
+			if command != "works:"+id {
+				f.Progress.Message = "Review quest supplies before starting this shift."
 				return
 			}
 			for k, n := range b.needs {

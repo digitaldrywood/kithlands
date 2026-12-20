@@ -856,7 +856,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Vegetation · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
 - [ ] Wildlife · [Close camera flight paths](EXPEDITION_PROGRESS.md#december-19--keeping-wildlife-out-of-the-lens) checked in all nine starter zones headlessly and two in Chrome. [Wing lighting in flight and at rest](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [Kest and Sol’s nesting sites](proofs/expedition-roost-PxrtIqRe/stations.webp), [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
 - [x] Resources
-- [ ] Economy · [Check full commission costs](EXPEDITION_PROGRESS.md#december-19--pricing-a-whole-commission) before accepting. · [Local offers](EXPEDITION_PROGRESS.md#december-19--merchant-offers-and-commissions) match sale proceeds in nine homelands.
+- [ ] Economy ·  [Protect workshop supplies](EXPEDITION_PROGRESS.md#december-20--workshop-quest-supplies). [Check full commission costs](EXPEDITION_PROGRESS.md#december-19--pricing-a-whole-commission) before accepting. · [Local offers](EXPEDITION_PROGRESS.md#december-19--merchant-offers-and-commissions) match sale proceeds in nine homelands.
 - [ ] Settlements
 - [x] History
 - [ ] Customs

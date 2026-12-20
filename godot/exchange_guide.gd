@@ -533,10 +533,15 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			if reason:
 				note += "   [color=#f3b298]" + reason + "[/color]"
 			lines[0] += "\n" + note
+			var command: String = opt.command
+			var caption: String = opt.verb
+			if opt.get("lot"):
+				command = "check_lot:" + opt.lot.command
+				caption = "Review " + opt.verb.to_lower()
 			if i == 0:
-				bag._action(opt.command, opt.verb, reason.is_empty())
+				bag._action(command, caption, reason.is_empty())
 			else:
-				bag._alternate(opt.command, opt.verb)
+				bag._alternate(command, caption)
 				bag.secondary.disabled = not reason.is_empty()
 		return
 	if bag.category == 2:
@@ -674,7 +679,7 @@ static func handle_review(bag, id: String) -> bool:
 		bag.review_ids = ""
 	elif (
 		id.begins_with("sell:gear-")
-		or ((id.begins_with("make:") or id.begins_with("workkit:")) and id.contains(":review:"))
+		or ((id.begins_with("make:") or id.begins_with("workkit:") or id.begins_with("works:")) and id.contains(":review:"))
 		or id.begins_with("lot:")
 		or id.begins_with("finish:")
 		or id.begins_with("order:review:")
@@ -695,6 +700,13 @@ static func handle_review(bag, id: String) -> bool:
 
 static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 	var offer: Dictionary = e.get("lot", {})
+	if bag.page == "shop" and bag.category == 4:
+		for option in e.options:
+			if option.get("lot") and bag.review_ids == option.lot.command:
+				offer = option.lot
+				break
+		if offer.is_empty():
+			bag.review_ids = ""
 	for key in ["batch_review", "keep_review"]:
 		if e.get(key) and bag.review_ids == e[key].command:
 			offer = e[key]

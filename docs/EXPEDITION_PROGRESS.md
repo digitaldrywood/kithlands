@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Workshop quest supplies
+
+[Vale paper mill](proofs/expedition-paper-9SUG6bcO/fern.webp) shows who needs your supplies and how much you will have left. The server checks the current quote before processing or exporting. The browser run canceled with three ferns, then confirmed exactly one shift and left two. The 45-second cooldown began after confirmation. Headless field_trade_test.gd passed primary and alternate review, cancellation, changed stock and surplus paths. Go race tests covered Mira’s ferns, a reed export, blocked work and stale or repeated confirmations.
+
 ## December 20 · Glasshouse rib nursery
 
 The [same close pass before and after](proofs/expedition-nursery-Bl57dW29/pearls.webp) shows the nine suspended pearls with bronze supports and smooth whale ribs. Only fennVista changed across 281 meshes. Its triangle count rose from 2,708 to 12,308. A second background Blender build produced identical bytes. The Glasshouse pack grew from 1,212,371 to 1,296,818 bytes. At the atoll, headless Chrome recorded 169 draw calls in both runs and 18.5 versus 18.4 ms p95. These short samples do not establish a performance gain. Inspected all 27 coast and vent frames and [the matched arrivals](proofs/expedition-nursery-Bl57dW29/views.webp) in Chrome at 1280×720. A 900 ms capture delay exceeded the old 600 ms wait. Both HUD pairs passed camera, projection and visibility checks with the new acknowledgement. Native Metal comparison remains open.

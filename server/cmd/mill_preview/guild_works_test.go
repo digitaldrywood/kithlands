@@ -188,3 +188,90 @@ func TestGuildPrices(t *testing.T) {
 		t.Fatal("accepted retail loop")
 	}
 }
+
+func TestGuildWorksQuestSupplies(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	y := f.economy.Exchange.Works.Yards[0]
+	f.warp(f.place(y.Merchant).point)
+	f.Trades[y.Process.Profession] = 45
+	f.questItem(y.key(), 1)
+	f.questItem("accepted:"+memoryID("mira", 1), 1)
+	f.setCount("fern", 3)
+	f.setCount("flaxlinen", 2)
+	quote := func() yardOffer {
+		t.Helper()
+		return f.yardCard(y, y.Merchant, false).Options[0]
+	}
+	opt := quote()
+	if opt.Blocked != "" || opt.Lot == nil || !strings.Contains(opt.Lot.Detail, "A verse for Fern") || !strings.Contains(opt.Lot.Detail, "3 to 2") {
+		t.Fatalf("missing supply warning %+v", opt)
+	}
+	if busy := f.yardCard(y, y.Merchant, true).Options[0]; busy.Blocked == "" || busy.Lot != nil {
+		t.Fatal("offered review in combat", busy)
+	}
+	reject := func(cmd string) {
+		t.Helper()
+		goods, marks := maps.Clone(f.Goods), maps.Clone(f.Marks)
+		before := f.Refill[y.key()]
+		f.commerce(cmd)
+		if !maps.Equal(f.Goods, goods) || !maps.Equal(f.Marks, marks) || f.Refill[y.key()] != before {
+			t.Fatal("processed unconfirmed shift", cmd)
+		}
+	}
+	reject(opt.Command)
+	f.setCount("fern", 4)
+	if quote().Lot != nil {
+		t.Fatal("surplus should not require review")
+	}
+	reject(opt.Lot.Command)
+	f.setCount("fern", 3)
+	f.setCount("flaxlinen", 3)
+	reject(opt.Lot.Command)
+	current := quote().Lot
+	if current == nil {
+		t.Fatal("missing updated review")
+	}
+	f.commerce(current.Command)
+	if f.count("fern") != 2 || f.count("flaxlinen") != 2 || f.Marks[y.key()] != 2 {
+		t.Fatal("missing confirmed shift", f.Progress.Message)
+	}
+	f.Elapsed += float64(y.Interval)
+	reject(current.Command)
+	f.setCount("fern", 4)
+	f.commerce(quote().Command)
+	if f.count("fern") != 3 || f.Marks[y.key()] != 3 {
+		t.Fatal("surplus shift failed", f.Progress.Message)
+	}
+}
+
+func TestGuildWorksRouteExport(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	y := f.economy.Exchange.Works.Yards[1]
+	f.warp(f.place(y.Merchant).point)
+	f.Trades[y.Export.Profession] = 45
+	f.questItem(y.key(), 1)
+	for id, n := range y.Export.Needs {
+		f.setCount(id, n)
+	}
+	before := f.Gold
+	raw := f.yardCard(y, y.Merchant, false).Options[1]
+	if raw.Blocked != "" || raw.Lot != nil {
+		t.Fatal("unexpected export warning", raw)
+	}
+	f.questItem("route:brine", 1)
+	f.questItem("supply:brine_2", supplyCollected)
+	f.commerce(raw.Command)
+	if f.count("reed") != 2 || f.Gold != before {
+		t.Fatal("old export consumed the route supply")
+	}
+	offer := f.yardCard(y, y.Merchant, false).Options[1]
+	if offer.Lot == nil || !strings.Contains(offer.Lot.Detail, "Night of the Lanterns") {
+		t.Fatal("missing route warning", offer)
+	}
+	f.commerce(offer.Lot.Command)
+	if f.count("reed") != 0 || f.Gold <= before {
+		t.Fatal("confirmed export failed", f.Progress.Message)
+	}
+}

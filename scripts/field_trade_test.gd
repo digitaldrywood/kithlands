@@ -187,6 +187,7 @@ func _run() -> void:
 	bag.refresh(trade)
 	bag._perform(false)
 	check(bag.selection.is_empty() and bag.action_id.is_empty() and commands == after_sale, "never sell the next stack")
+	_works_review(bag)
 	_release_review(bag)
 	_recipe_preview(bag)
 	await _scaled_list(bag)
@@ -194,6 +195,42 @@ func _run() -> void:
 	await process_frame
 	print("Trade review failures: ", failures)
 	quit(1 if failures else 0)
+
+
+func _works_review(bag: Satchel) -> void:
+	var process := {"command": "works:a:b:process:1", "verb": "Process", "cost": "Fern", "payout": "Paper"}
+	var ship := {"command": "works:a:b:export:1", "verb": "Export", "cost": "Paper", "payout": "Gold"}
+	var mill := {"id": "mill", "name": "Paper mill", "description": "Vale", "progress": "Open", "ready": true, "options": [process, ship]}
+	var state := {"vendor": true, "combat": false, "market": "Vale", "gold": 12, "message": "", "works": [mill]}
+	var expected := commands.duplicate()
+	bag.refresh(state)
+	bag.show_page("shop")
+	bag._filter(4)
+	for opt in mill.options:
+		var secondary: bool = opt == ship
+		var quote := {"label": opt.verb, "command": opt.command + ":review:1", "detail": "Needed for Mira"}
+		opt.lot = quote
+		bag.refresh(state)
+		bag._perform(secondary)
+		check(commands == expected and bag.action_id == quote.command and quote.detail in bag.lore.text, "review " + opt.verb)
+		bag._perform(true)
+		check(commands == expected and bag.review_ids.is_empty(), "cancel " + opt.verb)
+		bag._perform(secondary)
+		opt.erase("lot")
+		bag.refresh(state)
+		bag.Exchange.handle_review(bag, quote.command)
+		check(commands == expected and bag.review_ids.is_empty(), "discard stale " + opt.verb)
+		opt.lot = quote
+		bag.refresh(state)
+		bag._perform(secondary)
+		bag._perform(false)
+		expected.append(quote.command)
+		check(commands == expected, "confirm " + opt.verb)
+		opt.erase("lot")
+		bag.refresh(state)
+		bag._perform(secondary)
+		expected.append(opt.command)
+		check(commands == expected, "spend spare " + opt.verb)
 
 
 func _release_review(bag: Satchel) -> void:
