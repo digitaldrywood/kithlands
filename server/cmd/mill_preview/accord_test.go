@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -358,6 +359,7 @@ func TestGuardianVictoryNotice(t *testing.T) {
 				}
 				f.HideObjective = hide
 				f.Progress.Wins = 2
+				potions := f.count("potion")
 				before := f.Progress.XP
 				f.hit(e, 0, e.MaxHP*10, "link")
 				v := f.frame(false)
@@ -368,13 +370,22 @@ func TestGuardianVictoryNotice(t *testing.T) {
 				if f.Chapters[d.ID] != restoration || gain <= 0 || e.LootID == "" {
 					t.Fatal("guardian outcome", gain, v.Story)
 				}
-				for _, want := range []string{e.Name, fmt.Sprintf("+%d XP", gain), "3 rested XP", "Potion"} {
+				for _, want := range []string{e.Name, fmt.Sprintf("+%d XP", gain), "3 rested XP", "Loot the body"} {
 					if !strings.Contains(v.Message, want) {
 						t.Fatalf("missing %q in %q", want, v.Message)
 					}
 				}
 				if strings.Contains(v.Message, d.Steps[sentinel][2]) == hide || strings.Contains(v.Message, d.Steps[restoration][1]) == hide || !strings.Contains(v.Story.Description, d.Steps[sentinel][2]) {
 					t.Fatal("lost story or ignored tracking", v.Message, v.Story)
+				}
+				potion := f.material("potion").Name
+				if f.count("potion") != potions || strings.Contains(v.Message, potion) {
+					t.Fatal("guardian potion awarded before looting", v.Message)
+				}
+				f.warp(e.point)
+				receipt := f.takeLoot(e.LootID + ":all")
+				if f.count("potion") != potions+1 || !slices.Contains(receipt, potion) {
+					t.Fatal("missing guardian potion on pickup", receipt)
 				}
 			}
 		})
