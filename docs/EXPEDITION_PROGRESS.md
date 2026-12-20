@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Turning in a standing jump and looking back
+
+[Riverfolk Bay before and after](proofs/expedition-pivot-HgBNdULS/pivot.mp4) plays at normal speed and then one-third speed. The revised mount on the right turns while airborne and steps through the remaining angle after landing. Watch the forefeet at touchdown. Both runs used a stationary Space jump with D held for 1.19 seconds. Nearby residents and building cutaways differ. One earlier capture missed 667 ms and was discarded.
+
+[Contact samples](proofs/expedition-pivot-HgBNdULS/turn.csv) cover both directions on all nine mounts at 30, 60 and 120 Hz. During standing jumps the worst planted sole speed fell from 2.2963 to 0.0019 m/s. Each test required actual turning during flight and convergence after recovery. Godot headless scripts/field_jump_test.gd passed --standing-turns and --yaw-landings, including 126 moving cases. The browser test used expedition-mount.mjs 22102 --motion-strip --standing-turn --close.
+
+[Keep W down while looking back](proofs/expedition-pivot-HgBNdULS/course.webp). The old build above reversed course when Party Orders closed. The revision below resumed the original heading. [Release W to change course or hold it through the map](proofs/expedition-pivot-HgBNdULS/release.webp). Chrome expedition-turn.mjs 22102 --target-turn passed alone and with --rear-view, including --stop-in-panel and --map-turn. The tests checked outgoing movement commands while the panel was open. Headless scripts/field_travel_camera_test.gd passed with a private mount purchase.
+
 ## December 20 · Healing from Party Orders and reviewing a pledge
 
 Build 45a59246 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22101/Kithlands.app). The served pack matched the export. The development save stayed unchanged. Strict signature verification, headless creation, arrival and shutdown and Go vet for cmd/mill_preview passed.

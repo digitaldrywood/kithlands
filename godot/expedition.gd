@@ -1853,16 +1853,17 @@ func _process(dt: float) -> void:
 	_field_pointer(dt, field_open)
 	if not field_open:
 		_end_look()
-		travel_bearing = INF
+		if not (tactics.curtain.visible or atlas.expanded or bag.visible or almanac.visible):
+			travel_bearing = INF
 	var shortcut := Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT)
-	if mode in [0, 3] and field_open and not shortcut:
+	if mode in [0, 3] and (field_open or is_finite(travel_bearing)) and not shortcut:
 		var horizontal := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
 		var strafe := float(Input.is_key_pressed(KEY_E))
 		if not hud.action_keys.contains("Q"):
 			strafe -= float(Input.is_key_pressed(KEY_Q))
 		if view_button == MOUSE_BUTTON_RIGHT or running_with_mouse or mode == 3:
 			strafe += horizontal
-		elif horizontal != 0.:
+		elif field_open and horizontal != 0.:
 			turning = true
 			if is_finite(travel_bearing):
 				travel_bearing -= horizontal * dt * 2.4
@@ -1882,14 +1883,16 @@ func _process(dt: float) -> void:
 	if Input.is_key_pressed(KEY_SHIFT):
 		link.axis = link.axis.limit_length() * .22
 	link.axis += stick
-	if link.axis != Vector2.ZERO:
-		_stop_loot_walk()
-	if not _field_open() or spirits.stage == "fallen":
+	if not field_open or spirits.stage == "fallen":
+		if link.axis == Vector2.ZERO or spirits.stage == "fallen":
+			travel_bearing = INF
 		link.axis = Vector2.ZERO
+	elif link.axis != Vector2.ZERO:
+		_stop_loot_walk()
 	if turning or looking or link.axis == Vector2.ZERO or not is_finite(travel_bearing):
 		hold_course = false
 	_advance_look(dt)
-	if is_finite(travel_bearing) and not looking and not hold_course:
+	if field_open and is_finite(travel_bearing) and not looking and not hold_course:
 		var offset := angle_difference(atlas.bearing, travel_bearing)
 		if link.axis == Vector2.ZERO:
 			travel_bearing = INF

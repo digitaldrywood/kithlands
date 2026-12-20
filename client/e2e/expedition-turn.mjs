@@ -251,6 +251,39 @@ for (const [hero, skill] of subjects) {
         console.log(label, bearing);
         return bearing;
       };
+      if (process.argv.includes("--rear-view")) {
+        await page.keyboard.down("w");
+        try {
+          const start = await view("forward", 350);
+          await page.mouse.move(890, 353);
+          await page.mouse.down();
+          await page.mouse.move(366, 353, { steps: 8 });
+          assert.equal(await view("rear", 250), start);
+          const panel = process.argv.includes("--map-turn") ? "m" : "t";
+          const stop = process.argv.includes("--stop-in-panel");
+          await page.keyboard.press(panel);
+          await view("panel", 350);
+          await page.mouse.up();
+          if (stop) await page.keyboard.up("w");
+          bearing = undefined;
+          await page.waitForTimeout(250);
+          assert.equal(bearing, undefined);
+          await page.keyboard.press(panel);
+          if (stop) {
+            await page.waitForTimeout(250);
+            assert.equal(bearing, undefined);
+            await page.keyboard.down("w");
+          }
+          const resumed = await view("resumed", 700);
+          assert(Math.cos(resumed - start) * (stop ? -1 : 1) > 0.999);
+        } finally {
+          await page.mouse.up();
+          await page.keyboard.up("w");
+        }
+        assert.deepEqual(errors, []);
+        console.log("PASS rear view and party orders");
+        continue;
+      }
       await page.keyboard.press("Tab");
       await page.waitForTimeout(500);
       if (walk) await page.keyboard.down("Shift");
