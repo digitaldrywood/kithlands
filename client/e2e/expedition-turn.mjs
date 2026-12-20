@@ -3,7 +3,12 @@
 import { chromium } from "@playwright/test";
 import { execFileSync, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,6 +63,12 @@ for (const [hero, skill] of subjects) {
         stdio: "inherit",
       },
     );
+    if (process.argv.includes("--orders-heal")) {
+      const fixture = JSON.parse(readFileSync(save, "utf8"));
+      fixture.Progress.HP[0] -= 16;
+      fixture.Leader = 2;
+      writeFileSync(save, JSON.stringify(fixture));
+    }
   } else if (targetTurn) {
     execFileSync(
       "go",
@@ -163,6 +174,43 @@ for (const [hero, skill] of subjects) {
           )
         ).json();
       const boss = await watch((f) => f.combat && f.target === "brine_boss");
+      if (process.argv.includes("--orders-heal")) {
+        assert.equal(boss.leader, 2);
+        await page.keyboard.press("t");
+        await page.waitForTimeout(450);
+        const wounded = await watch(() => true);
+        console.log("Before", wounded.party[0].hp, wounded.party[2].mana);
+        assert(wounded.combat);
+        assert(wounded.party[0].hp < wounded.party[0].max_hp);
+        await page.screenshot({ path: join(dir, "orders.png") });
+        const result = page.waitForResponse(
+          async (r) =>
+            r.url().includes("/step?") &&
+            r.ok() &&
+            (r.request().postDataJSON()?.action === "mend:alden" ||
+              (await r.json()).leader !== 2),
+        );
+        await page.keyboard.press("Shift+F1");
+        const reply = await result;
+        const healed = await reply.json();
+        console.log("Mend", healed.leader, healed.message, healed.events);
+        assert.equal(healed.leader, 2);
+        assert(healed.party[2].mana < wounded.party[2].mana);
+        assert.equal(reply.request().postDataJSON().action, "mend:alden");
+        assert(
+          healed.events.some((e) => e.kind === "mend" && e.target === "0"),
+        );
+        await page.waitForTimeout(350);
+        await page.screenshot({ path: join(dir, "mend.png") });
+        const returned = watch((f) => f.leader === 0);
+        await page.keyboard.press("F1");
+        await returned;
+        await page.waitForTimeout(450);
+        await page.screenshot({ path: join(dir, "tank.png") });
+        assert.deepEqual(errors, []);
+        console.log("PASS heal and transfer");
+        continue;
+      }
       await page.screenshot({ path: join(dir, "guardian.png") });
       console.log("Guardian", boss.focus?.quest, boss.nearby);
       assert(boss.available.includes("brine_3"));

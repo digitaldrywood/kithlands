@@ -18,6 +18,7 @@ var curtain := ColorRect.new()
 var page := Control.new()
 var pending := ""
 var hint := Button.new()
+var meters: Array[Dictionary] = []
 var signature := ""
 var selected := ""
 var tall := false
@@ -100,6 +101,7 @@ func _process(delta: float) -> void:
 		if key != signature:
 			signature = key
 			refresh()
+		_refresh_meters()
 
 
 func _open_lesson() -> void:
@@ -185,6 +187,34 @@ func _row(index: int, count: int, y: float, height: float) -> Rect2:
 	return Rect2(index * (w + 10), y, w, height)
 
 
+func _meter(face: Button, y: float, height: float, color: Color) -> ColorRect:
+	var track := ColorRect.new()
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.position = Vector2(10, y)
+	track.size = Vector2(face.size.x - 20, height)
+	track.color = Color("050e19")
+	face.add_child(track)
+	var fill := ColorRect.new()
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill.color = color
+	fill.size = track.size
+	track.add_child(fill)
+	return fill
+
+
+func _refresh_meters() -> void:
+	for i in meters.size():
+		var member: Dictionary = game.state.party[i]
+		var bars := meters[i]
+		var health := clampf(float(member.hp) / maxf(1, member.max_hp), 0, 1)
+		bars.health.scale.x = health
+		bars.health.color = Color("dc634c") if health < .35 else Color("39bf90")
+		bars.mana.scale.x = clampf(float(member.mana) / maxf(1, member.max_mana), 0, 1)
+		bars.face.accessibility_name = "%s, %s, %d of %d health, %d of %d mana" % [
+			member.name, bars.status, member.hp, member.max_hp, member.mana, member.max_mana
+		]
+
+
 func _roles(party: Array, leader: int) -> int:
 	var pick := 0
 	if not party.any(func(m): return m.hero_id == selected):
@@ -200,17 +230,24 @@ func _roles(party: Array, leader: int) -> int:
 				("Auto · " if m.tactic.switch == "auto" else "") + str(m.tactic.active).capitalize()
 			)
 		var face := _card(
-			m.name + "\n" + status, _row(i, party.size(), 62, 73), _select.bind(m.hero_id), chosen
+			m.name + "\n" + status, _row(i, party.size(), 56, 82), _select.bind(m.hero_id), chosen
 		)
 		if tall:
 			face.add_theme_font_size_override("font_size", 17)
 			if status.begins_with("Auto · "):
 				face.text = m.name + "\nAuto"
 				face.accessibility_name = m.name + " · " + status
+		if not game.hud.touch and party.size() > 1:
+			face.text = "F%d  ·  %s" % [i + 1, face.text]
 		face.icon = game.shelf.HUD.portrait(m.hero_id)
-		face.add_theme_constant_override("icon_max_width", 40 if tall else 55)
+		face.add_theme_constant_override("icon_max_width", 40 if tall else 48)
 		face.add_theme_constant_override("h_separation", 7)
 		face.tooltip_text = m.name + "  ·  " + m.class_name
+		meters.append({
+			"face": face, "status": status,
+			"health": _meter(face, 66, 6, Color("39bf90")),
+			"mana": _meter(face, 73, 4, Color("4299eb"))
+		})
 	return pick
 
 
@@ -355,7 +392,10 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		var swap := (
 			"Tap a field portrait" if game.hud.touch else "Press F1–F%d" % game.state.party.size()
 		)
-		_label(swap + " to switch mid-fight. Saved orders resume.", Rect2(0, y + 101, w, 25), 16)
+		var controls := swap + " to switch mid-fight. Saved orders resume."
+		if not game.hud.touch and game.state.combat:
+			controls = swap + " to switch. Shift + F1–F%d to heal." % game.state.party.size()
+		_label(controls, Rect2(0, y + 101, w, 25), 16)
 		_label(
 			"Auto uses Boss for bosses and some elites, Normal otherwise.",
 			Rect2(0, y + 127, w, 25),
@@ -397,6 +437,7 @@ func _solo_guidance(state: Dictionary) -> String:
 
 
 func refresh() -> void:
+	meters.clear()
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
@@ -575,6 +616,8 @@ func handle_key(event: InputEventKey) -> bool:
 		):
 			game.formation()
 		elif event.keycode in [KEY_F1, KEY_F2, KEY_F3]:
+			if event.shift_pressed:
+				return false
 			var i := event.keycode - KEY_F1
 			if i < game.state.party.size() and game.state.party[i].hp > 0:
 				_lead(i)

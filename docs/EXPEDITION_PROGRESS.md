@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Healing from Party Orders and reviewing a pledge
+
+[Alden before and after Deep mend](proofs/expedition-orders-tDtUVPZ5/actions.webp) shows Mira still leading after Shift+F1 in Party Orders. During Saltmaw’s attack, Alden went from 33 to 47 HP and Mira spent mana. F1 alone handed control back to Alden. Health and mana update on the party cards without rebuilding them after each hit. [Portrait layout](proofs/expedition-orders-tDtUVPZ5/portrait.webp) checked at 840 × 1020.
+
+The lower right shows Oren reviewing the choice to skip a pledge. Pressing 2 submitted nothing. Both Escape and 1 let Oren reopen the choice without losing either path. Pressing 2 then Enter sent exactly one reply. The prior build failed both browser checks by transferring control and skipping the pledge on the first keypress.
+
+Headless Chrome passed expedition-turn.mjs 22100 --wild-guardian --orders-heal, expedition-council.mjs 22100 oren --unpledged --keyboard and expedition-party.mjs 22100 with default touch controls and with --quick-lead --mouse. The party checks covered saving and reloading companion profiles, switching all three heroes and casting Moonwell on the handoff. The separate client suite passed 880 tests and the Vite production build passed with a chunk size warning.
+
 ## December 20 · Choosing a pledge and a conversation
 
 Build fa43fdf8 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22097/Kithlands.app). The served pack matched the export. The development save was unchanged. Strict signature verification, headless hero creation, arrival and shutdown, Go vet for cmd/mill_preview and make balance-sim passed. The full make test rerun passed all 22 packages with tests, including the mining and Sunwash journeys.
