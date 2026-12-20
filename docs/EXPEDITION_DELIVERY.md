@@ -1,5 +1,7 @@
 # Play the December 20 expedition
 
+In Glasshouse Hollow, zoom in on the doors of the [Glasshouse](proofs/expedition-fanlight-q9nuPBCH/glasshouse.webp) and [dispensary](proofs/expedition-fanlight-q9nuPBCH/dispensary.webp). Four amber leaves sit between the ribs of each window. Compare the old and new entrances on the left and right. The compressed browser startup pack grew by 1,010 bytes.
+
 [Try a second pinch](proofs/expedition-supply-D83R4L6R/pinch.webp). Zoom in, leave one finger on the ground, then put the other finger back and pinch inward to zoom out.
 
 At Sunspool Farm, grow flax in two beds for Tess and press J. [The journal identifies the bed](proofs/expedition-supply-D83R4L6R/cloth.webp) and updates the countdown. For [The blue bottles](proofs/expedition-supply-D83R4L6R/brew.webp), look for the catch and sale amounts when you have too little gold to commission the brew.
@@ -50,7 +52,7 @@ At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). This build uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22275/Kithlands.app) to play the same changes as the browser build at c0bcc5a7. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22280/Kithlands.app) to play the same changes as the browser build at 67da8c00. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
