@@ -359,7 +359,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Give each of nine contracts a second and third story tied to its earlier outcome](EXPEDITION_PROGRESS.md#december-18--returning-to-the-orchard)
 - [x] [Claim completed solo guide work during party visits without starting a replay](EXPEDITION_PROGRESS.md#december-18--collecting-a-guide-reward-together)
 - [x] [Keep the chosen guide on the arrival panel and tracker through turn-in](EXPEDITION_PROGRESS.md#december-18--from-camp-to-lockhand-bren)
-- [x] [Remember requested clues through reload until the next attempt](EXPEDITION_PROGRESS.md#december-18--one-puzzle-hint-at-a-time)
+- [x] [Remember requested clues through reload until the next attempt](EXPEDITION_PROGRESS.md#december-18--one-puzzle-hint-at-a-time) · [Reading the switches and keeping the clue](EXPEDITION_PROGRESS.md#december-20--reading-the-switches-and-keeping-the-clue)
 - [x] [Explain active and reserve roles before starting and flag collected rewards on replay](EXPEDITION_PROGRESS.md#december-18--recruitment-at-the-opening-offer)
 - [x] [Preview a reserve companion’s next quest and make joining the primary action](EXPEDITION_PROGRESS.md#december-18--a-companions-next-quest)
 - [x] [Show turn-in status and the returning hero’s rewards for paused companion stories](EXPEDITION_PROGRESS.md#december-18--rewards-while-a-companion-waits)

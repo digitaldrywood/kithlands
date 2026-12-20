@@ -18,6 +18,7 @@ const ledger = process.argv.includes("--ledger");
 const merchant = process.argv.includes("--merchant");
 const spring = process.argv.includes("--spring");
 const supply = process.argv.includes("--route-supply");
+const sequence = process.argv.includes("--sequence");
 const garden = process.argv.includes("--garden");
 const commission = process.argv.includes("--commission");
 const benched = process.argv.includes("--benched");
@@ -55,6 +56,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_MERCHANT: merchant ? "1" : "0",
     KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
+    KITHLANDS_COUNCIL_SEQUENCE: sequence ? "1" : "",
     KITHLANDS_COUNCIL_GARDEN: garden ? "1" : "",
     KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
@@ -259,6 +261,23 @@ async function run() {
     console.log("PASS", hero, "unpledged");
     return;
   }
+  if (sequence) {
+    const card = await open();
+    const record = card.errand.work;
+    assert(record && !record.includes("Try next"));
+    assert.equal(card.replies[0].id, "detour:" + hero + ":hint");
+    await shot("history");
+    const clue = frame((f) => f.council?.errand?.work?.includes("Try next"));
+    await press("Enter");
+    const updated = (await clue).council.errand.work;
+    assert(updated.startsWith(record + "\nTry next • "));
+    await shot("clue");
+    await press("Escape");
+    assert.equal((await open()).errand.work, updated);
+    await shot("reopened");
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (garden) {
     const order = await frame((f) => f.pinned === "brew");
     const brew = order.quests.find((q) => q.id === "brew");
@@ -420,10 +439,36 @@ async function run() {
     const id = "detour_" + hero + "_" + localStop;
     const mask = 1 << (localStop - 1);
     const following = "detour_" + hero + (localStop === 1 ? "_2" : "_1");
-    const stop = JSON.parse(
+    const plan = JSON.parse(
       readFileSync(join(root, "shared/field_detours.json"), "utf8"),
-    )[hero].stops[localStop];
+    )[hero];
+    const stop = plan.stops[localStop];
     const here = await frame((f) => f.nearby?.some((o) => o.id === id));
+    if (plan.mode === "links") {
+      const changed = plan.links[localStop - 1];
+      const preview = (state, label) => {
+        assert(!state.detour.destination);
+        const affected = plan.stops
+          .slice(1)
+          .filter((_, i) => changed & (1 << i))
+          .map((s) => s.name + " → " + label);
+        assert.equal(
+          state.nearby.find((o) => o.id === id).preview,
+          affected.join("\n"),
+        );
+      };
+      preview(here, plan.litLabel);
+      await shot("before");
+      for (const lit of [changed, 0]) {
+        const change = frame((f) => f.detour?.lit === lit);
+        if (portrait) await page.touchscreen.tap(640, 866);
+        else await press("f");
+        preview(await change, lit ? plan.darkLabel : plan.litLabel);
+        await shot(lit ? "switched" : "restored");
+      }
+      assert.deepEqual(errors, []);
+      return;
+    }
     assert.equal(here.detour.destination, id);
     if (stop.firstBasket) {
       const delivery = here.nearby.find((o) => o.id === id);

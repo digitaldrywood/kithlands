@@ -680,6 +680,18 @@ func TestCouncilFixture(t *testing.T) {
 	} else if os.Getenv("KITHLANDS_COUNCIL_LEDGER") == "1" {
 		f = diverCrew(t)
 		f.Pinned = "bells"
+	} else if os.Getenv("KITHLANDS_COUNCIL_SEQUENCE") == "1" {
+		f = startLocalStop(t, id, 1)
+		sequence := f.story(id).Detour.Sequence
+		if len(sequence) < 2 {
+			t.Fatal("expected a sequence puzzle")
+		}
+		for _, n := range sequence[:len(sequence)-1] {
+			site := f.place(stopID(id, n))
+			f.warp(site.point)
+			f.visitDetour(site)
+		}
+		f.warp(f.place(stopID(id, 0)).point.add(point{-1, .7}))
 	} else if stop := os.Getenv("KITHLANDS_COUNCIL_LOCAL"); stop != "" {
 		n, err := strconv.Atoi(stop)
 		if err != nil || n < 1 || n > 3 {

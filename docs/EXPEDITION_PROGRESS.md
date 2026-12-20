@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Reading the switches and keeping the clue
+
+The nearby prompt lists the result of turning the current valve or tilting the current mirror. [Cinder and Crown](proofs/expedition-puzzles-OKR3jwq6/rook.webp) open together. [Morning and Noon](proofs/expedition-puzzles-OKR3jwq6/vara.webp) shine together. The preview reverses after the switch. No route is selected. A requested clue now stays below [Fenn’s notes](proofs/expedition-puzzles-OKR3jwq6/fenn.webp) or [Brin’s completed steps](proofs/expedition-puzzles-OKR3jwq6/brin.webp) when reopening the conversation. It clears on the next attempt.
+
+Inspected headless Chrome captures from expedition-council.mjs using 22308 rook --local-stop --stop=1 --keyboard, 22308 vara --local-stop --stop=1 --portrait and 22309 with fenn or brin --sequence --keyboard. TestLinkedStationPreview compared the outcome of all 42 available moves against the preview. TestLinkedStationRecovery, TestDetourSequenceRecord, TestDetourRequestedHint, TestDetourHostConversation, survey, retry and mistake tests passed, including save and reload. Also ran make balance-sim, 17 client tests and the client build.
+
 ## December 20 · Walking over the planted foot
 
 Walking now lifts the hips over the planted foot and gives both boots a brief overlap as weight transfers. Running still compresses over the supporting leg. [Linking Gait Dynamics to Mechanical Cost of Legged Locomotion](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805771/) describes the difference in timing. The game measures a hip midpoint as a proxy. Brin, Sol and Oren also needed heel and toe motion at Shift speed. The boot roll now uses forward speed in world space.

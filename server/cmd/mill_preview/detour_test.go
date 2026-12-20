@@ -658,9 +658,32 @@ func TestDetourSequenceRecord(t *testing.T) {
 			if card := f.detourCard(); card == nil || card.Errand.Work != record {
 				t.Fatal("host forgot sequence")
 			}
+			f.reply("reply:detour:" + id + ":hint")
+			want := record + "\nTry next • " + d.Detour.Stops[f.trail(d).next].Name
+			checkHint := func() {
+				t.Helper()
+				card := f.detourCard()
+				if card == nil || card.Errand.Work != want || len(card.Replies) != 0 {
+					t.Fatal("missing sequence or saved hint", card)
+				}
+			}
+			checkHint()
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			f, err = testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			visit(0)
+			checkHint()
 			visit(1 + f.trail(d).next%3)
 			if v := f.frame(false); v.Detour.Work != "" || strings.Contains(v.Quests[0].Description, record) || v.Detour.Lit != 0 {
 				t.Fatal("stale sequence", v.Detour)
+			}
+			visit(0)
+			if card := f.detourCard(); card == nil || card.Errand.Work != "" || len(card.Replies) != 1 {
+				t.Fatal("stale host hint", card)
 			}
 		})
 	}
@@ -2052,6 +2075,43 @@ func TestDetourTaskChannels(t *testing.T) {
 			}
 			if _, ok := f.siteAction(site); ok != (reversible || d.Detour.Spring != nil) || f.trail(d).mask != want || f.Marks["work:"+site.ID] != 0 {
 				t.Fatal("incorrect task completion")
+			}
+		})
+	}
+}
+
+func TestLinkedStationPreview(t *testing.T) {
+	for _, id := range []string{"rook", "vara"} {
+		t.Run(id, func(t *testing.T) {
+			f := startLocalStop(t, id, 1)
+			d := f.story(id)
+			p := d.Detour
+			for mask := range 7 {
+				for index, changed := range p.Links {
+					f.Marks["lit:"+detourID(id)] = mask
+					site := f.place(stopID(id, index+1))
+					f.warp(site.point)
+					frame := f.frame(false)
+					i := slices.IndexFunc(frame.Nearby, func(o fieldOption) bool { return o.ID == site.ID })
+					if i < 0 || frame.Detour.Destination != "" || f.trail(d).mask != mask {
+						t.Fatal("preview changed the puzzle or gave away the route", site.Name, mask)
+					}
+					f.visitDetour(site)
+					var want []string
+					for j, stop := range p.Stops[1:] {
+						if changed&(1<<j) == 0 {
+							continue
+						}
+						label := p.DarkLabel
+						if f.trail(d).mask&(1<<j) != 0 {
+							label = p.LitLabel
+						}
+						want = append(want, stop.Name+" → "+label)
+					}
+					if got := frame.Nearby[i].Preview; got != strings.Join(want, "\n") {
+						t.Fatalf("%s mask %d preview %q, want %v", site.Name, mask, got, want)
+					}
+				}
 			}
 		})
 	}

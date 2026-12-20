@@ -203,6 +203,13 @@ func (f *fieldSession) detourWork(d storyDef, t trailState) string {
 	return fmt.Sprintf("%s · %d/%d", f.detourTask(d, id).Action, f.Marks["work:"+id], len(d.Detour.Tasks))
 }
 
+func (f *fieldSession) requestedHint(d storyDef, t trailState) string {
+	if t.next == 0 || f.Marks["hint:"+detourID(d.ID)] != t.next {
+		return ""
+	}
+	return "Try next • " + d.Detour.Stops[t.next].Name
+}
+
 func (f *fieldSession) retryClue(d storyDef, t trailState) string {
 	step := f.Marks["retry:"+detourID(d.ID)]
 	if step < 1 || step > len(d.Detour.Retries) || t.status() != "active" || t.count != 0 {
@@ -788,11 +795,15 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			}
 			id := stopID(d.ID, n)
 			frame.Detour.Stations = append(frame.Detour.Stations, id)
-			if p.Survey != "" && t.count == 1 && f.Marks["work:"+id] == len(p.Tasks)-1 {
-				for i, site := range frame.Nearby {
-					if site.ID == id {
-						frame.Nearby[i].Preview = "Spare " + f.surveyPreview(d, t, n, "\n")
-					}
+			for i, site := range frame.Nearby {
+				if site.ID != id {
+					continue
+				}
+				if p.Mode == "links" {
+					changed := p.Links[n-1]
+					frame.Nearby[i].Preview = strings.Join(p.signals(t.mask^changed, changed, " → "), "\n")
+				} else if p.Survey != "" && t.count == 1 && f.Marks["work:"+id] == len(p.Tasks)-1 {
+					frame.Nearby[i].Preview = "Spare " + f.surveyPreview(d, t, n, "\n")
 				}
 			}
 		}
@@ -802,8 +813,8 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			row.Description += "\n" + options
 		} else {
 			row.Objective = p.Puzzle
-			if f.Marks["hint:"+row.ID] == t.next {
-				row.Description = p.Host + " • Try next • " + aim.Name + "\n" + row.Description
+			if hint := f.requestedHint(d, t); hint != "" {
+				row.Description = p.Host + " • " + hint + "\n" + row.Description
 			} else {
 				row.Description += " • Ask " + p.Host + " for a hint."
 			}
@@ -1073,8 +1084,11 @@ func (f *fieldSession) detourCard() *councilCard {
 			if clue := f.retryClue(d, t); clue != "" {
 				c.Clue = clue
 			}
-			if f.meeting.puzzleHint != "" {
-				c.Errand.Work = f.meeting.puzzleHint
+			if hint := f.requestedHint(d, t); hint != "" {
+				if c.Errand.Work != "" {
+					c.Errand.Work += "\n"
+				}
+				c.Errand.Work += hint
 			} else {
 				reply("hint", "Ask for a hint")
 			}
@@ -1126,11 +1140,10 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		f.questReceipt(id, k.Title, 0, k.Gold, "", "", "")
 		f.Progress.Message = k.Title + " • +" + c.Reward
 	case action == "reply:detour:"+d.ID+":hint":
-		next := f.trail(d).next
-		f.Marks["hint:"+key] = next
+		t := f.trail(d)
+		f.Marks["hint:"+key] = t.next
 		f.dirty = true
-		f.meeting.puzzleHint = "Try next • " + p.Stops[next].Name
-		f.Progress.Message = p.Host + " • " + f.meeting.puzzleHint
+		f.Progress.Message = p.Host + " • " + f.requestedHint(d, t)
 	case c.Errand.Status == "ready" && selected < len(p.Rewards) && f.trail(d).status() == "ready":
 		gear := f.errandGear(d, f.hero(f.Lineup[f.Leader]), p.Rewards[selected])
 		loot := f.material(p.Item).Name + " ×2"
