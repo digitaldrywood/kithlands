@@ -83,8 +83,11 @@ static func _marks(mesh: Mesh, threshold: float) -> Array:
 		return mesh.get_meta(&"contact_points")
 	var envelope := {}
 	for i in mesh.get_surface_count():
-		var vertices: PackedVector3Array = mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
-		for p in vertices:
+		var arrays := mesh.surface_get_arrays(i)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices = arrays[Mesh.ARRAY_INDEX]
+		for index in (indices if indices != null else range(vertices.size())):
+			var p := vertices[index]
 			if p.x < threshold:
 				continue
 			var band := Vector2i(roundi(p.y * 25.), roundi(p.z * 16.))
@@ -144,7 +147,5 @@ static func height(actor: Node3D, normal: Vector3) -> float:
 		elif HEMS.has(cut) and (cut == "Cloth" or not (costume.cut & 4)):
 			low = minf(low, _support(axis, torso * coat.transform, HEMS[cut]))
 		else:
-			var bounds := coat.mesh.get_aabb()
-			var edge := Vector3(bounds.end.x * .953, bounds.position.y + .041, -.046)
-			low = minf(low, axis.dot(torso * (coat.transform * edge)))
+			low = minf(low, _support(axis, torso * coat.transform, _marks(coat.mesh, .10)))
 	return maxf(0., -low / normal.y) * smoothstep(.0, .08, actor._loss)

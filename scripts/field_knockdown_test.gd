@@ -145,7 +145,8 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			maximum = maxf(maximum, gap)
 			if frame == 84:
 				resting = maxf(resting, absf(gap))
-			if not is_finite(gap) or absf(gap) > (.035 if frame == 84 else .05):
+			var rest_limit := .006 if equipped else .035
+			if not is_finite(gap) or absf(gap) > (rest_limit if frame == 84 else .05):
 				_fail("%s grade %s frame %d gap %.4f" % [label, slope, frame, gap])
 		if not hero.position.is_zero_approx() or not hero.rig.transform.is_finite():
 			_fail(id + " displaced player")

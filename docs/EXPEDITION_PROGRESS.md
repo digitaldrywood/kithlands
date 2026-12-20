@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Landing in fitted armor
+
+Alden’s equipped coat held him 20 mm off one slope. The landing calculation now uses the remaining faces of fitted clothing and caches their outer contact points. The headless knockdown test covered 38 starters and 38 equipped outfits on three slopes. Maximum resting error was 3.4 mm for starters and 5.5 mm for equipped characters, with a new 6 mm equipped limit. [Alden next to Brin](proofs/expedition-bank-qgql3TvI/archer.webp) shows the browser position. The camera review still shows a rigid cloak and raised arms. The full animation review remains open.
+
 ## December 19 · Two checkpoints for one hero
 
 Leaving during a guide quest used to hide the main chapter in the journal. [Alden’s two entries](proofs/expedition-dual-G0HahQNh/active.webp) now lead to separate destinations. In headless Chrome, J → Active → The First Watch → View in roster → Resume story opened [the Sluice Bat objective](proofs/expedition-dual-G0HahQNh/resume.webp) at 1 / 10. Grain or Iron stays available. TestStoryAndGuideCheckpoints saved and reloaded both paths for every hero and verified each resume. Eight targeted Go tests, go vet for mill_preview and the Godot journal checks passed. No save format change.
