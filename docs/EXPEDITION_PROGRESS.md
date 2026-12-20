@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Rider contact during uneven frames
+
+`godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --contacts-only` passed 72 cases. The 18 new runs use each mount’s default rider build with two repeating sequences averaging 60 Hz, including individual frames of 33 or 50 ms. Through standing and running jumps, turns, walks and grades, maximum hand, boot and seat anchor errors in those 18 runs were 0.047, 0.031 and 0.032 mm respectively. Rise speed now uses the actual frame length in the check. These are rig measurements. They do not establish how clothing, tack or limb silhouettes look in motion.
+
 ## December 19 · Mac and browser at 24a499d4
 
 Built the 152 MiB local arm64 app with `FIELD_PORT=22022 GOMAXPROCS=1 nice -n 19 bash scripts/expedition.command app`. `codesign --verify --deep --strict` and two headless launches passed with separate temporary homes, including one after deleting export staging. The preview on 19728 matched the exported web package byte for byte. `go vet ./cmd/mill_preview` passed from server. The full `make test` run passed 22 packages, including mill_preview in 1321.859 seconds. `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd"` passed 162 conversation checks across 54 fittings with maximum aim error 0.0612 radians. Metal visuals and frame rates still need a windowed run.

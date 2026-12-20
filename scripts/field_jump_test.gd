@@ -238,6 +238,8 @@ func _run() -> void:
 			var ride: String = economy.mounts[card.id].model
 			for rate in [30, 60, 120]:
 				_rider_contact(card, profile, ride, rate)
+			for timing in [[1., 1., 4.], [1., 1., 6., 1., 1., 2.]]:
+				_rider_contact(card, profile, ride, 60, "000000", timing)
 			for appearance in ["100000", "200000", "300000"]:
 				_rider_contact(card, profile, ride, 60, appearance)
 		if contacts_only:
@@ -600,7 +602,7 @@ func _rider_grip(actor: ACTOR, model: String) -> Vector2:
 	return Vector2(gap, slip)
 
 
-func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: int, appearance := "000000") -> void:
+func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: int, appearance := "000000", timing := []) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
 	actor.set_process(false)
@@ -681,7 +683,8 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			check(actor.jump(profile, true), model + " standing jump blocked")
 		if tick == 3 * rate:
 			check(actor.jump(profile, false), model + " moving jump blocked")
-		actor._process(1. / rate)
+		var dt := 1. / rate if timing.is_empty() else float(timing[tick % timing.size()]) / 120.
+		actor._process(dt)
 		if tick >= start:
 			var look := (bones.global_basis * bones.get_bone_global_pose(head).basis).y.normalized()
 			var body := (bones.global_basis * bones.get_bone_global_pose(torso).basis).y.normalized()
@@ -707,7 +710,7 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			else:
 				rise = maxf(rise, actual.y)
 		shift = maxf(shift, _saddle_error(actor, actual))
-		rise_speed = maxf(rise_speed, actual.distance_to(last_offset) * rate)
+		rise_speed = maxf(rise_speed, actual.distance_to(last_offset) / dt)
 		last_offset = actual
 		if legs.is_empty():
 			var fin := bones.get_bone_pose_rotation(bones.find_bone("Fluke")).get_euler()
@@ -724,7 +727,7 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	check(gaze_span.y - gaze_span.x < 7. and gaze_span.y < 12., model + " lost sight of trail")
 	print(model, " ", appearance, " ", rate, " Hz slope seat torso head ", tilt)
 	check(tilt.x > .17 and tilt.y < .09 and tilt.z < .06, model + " rider followed grade " + str(tilt))
-	print(model, " ", appearance, " ", rate, " Hz maximum rein gap ", gap, " stirrup gap ", slip, " seat gap ", shift)
+	print(model, " ", appearance, " ", rate, " Hz maximum rein gap ", gap, " stirrup gap ", slip, " seat gap ", shift, " frame ticks ", timing)
 	if legs.is_empty():
 		print("Mounted fluke lift ", fin_lift, " corner range ", fin_swing)
 		check(fin_lift > .06 and fin_swing.x < -.04 and fin_swing.y > .04, "Fluke missed jump or turn")
