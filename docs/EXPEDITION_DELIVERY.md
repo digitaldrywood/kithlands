@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22101/Kithlands.app) to play the same changes as the browser build at 45a59246. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22103/Kithlands.app) to play the same changes as the browser build at cc9cf00e. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+While mounted and standing still, press Space and D together. [Watch the feet during takeoff and landing](proofs/expedition-pivot-HgBNdULS/pivot.mp4). While running with W, left-drag to look behind you and open Party Orders or the map. [Keep holding W to resume the same route](proofs/expedition-pivot-HgBNdULS/course.webp). Release W while the panel is open to face the new direction on your next step.
 
 Press T in combat to [check party health and mana](proofs/expedition-orders-tDtUVPZ5/actions.webp). Shift+F1 through Shift+F3 requests a heal for that slot. F1 through F3 switches control. To skip a pledge, choose Finish without a pledge and confirm. Escape keeps both paths open.
 
