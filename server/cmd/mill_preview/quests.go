@@ -1232,7 +1232,11 @@ func (row *journalEntry) linkHunt(other journalEntry, host string) {
 }
 
 func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, companyXP int) {
-	prize := questPayout{XP: companyXP, Gold: q.Gold, Training: f.questTrainingFor(companyXP, q.Level, q.XP)}
+	heroes := f.Lineup[:f.Progress.Size]
+	if row.Away {
+		heroes = []string{q.Companion}
+	}
+	prize := questPayout{XP: companyXP, Gold: q.Gold, Training: f.trainingPreview(heroes, companyXP, q.Level, q.XP)}
 	var loot []string
 	if q.Benefit != "" {
 		loot = append(loot, q.Benefit)

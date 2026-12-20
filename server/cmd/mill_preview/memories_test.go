@@ -99,9 +99,24 @@ func TestMemoryTrainingPreview(t *testing.T) {
 	f.questRows(&v)
 	for _, row := range v.Quests {
 		if row.ID == q.ID && strings.Contains(row.Reward, "+2 mastery") {
-			xp, _ := f.awardQuestXP(q.Level, q.XP)
-			if xp != 1 || f.memoryBonus(q, 0) != 2 {
-				t.Fatal("actual award differs from the preview")
+			if !f.questAction("quest:accept:" + q.ID) {
+				t.Fatal("could not accept memory")
+			}
+			f.give(q.Item, q.Goal)
+			investigateMemory(t, f, q)
+			f.warp(f.rules.Spawn)
+			brin := f.Masteries["brin"]
+			brin.Training = track.Training
+			f.Masteries["brin"] = brin
+			f.swap("brin")
+			away := f.frame(false).AwayBonds
+			if len(away) != 1 || away[0].Reward != row.Reward || !strings.Contains(row.Reward, "Alden 4 XP") {
+				t.Fatal("wrong training while away", away, row.Reward)
+			}
+			f.swap("alden")
+			f.warp(f.place(q.NPC).point)
+			if !f.questAction("quest:"+q.ID) || f.Recent[0].XP != 1 || f.Recent[0].Training != "Alden 4 XP" || f.Masteries["alden"].Training != track.Training+4 || f.memoryBonus(q, 0) != 0 {
+				t.Fatal("actual award differs from the preview", f.Recent)
 			}
 			return
 		}

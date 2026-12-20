@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Training while a companion is away
+
+[Water on credit in Chrome](proofs/expedition-paused-d0QC86vk/paused.webp) shows the required companion’s training while the bond is paused. In a level 15 company with two level 10 tanks, replacing Alden with Brin previously changed the promised 4 XP to Brin. TestMemoryTrainingPreview reproduced that error, swapped Alden back and verified 1 company XP, 4 training XP for Alden and the final 2 mastery points at hand-in. Memory, training and quest tests and go vet ./cmd/mill_preview passed. The earlier migration, detour and founder suite also passed.
+
 ## December 19 · Both endings at every council
 
 [Thirty-six journeys](proofs/expedition-journeys-qZYIkO8X/rewards.csv) exercised all nine default founders, both pledges and both hearing outcomes from fresh saves with guided command simulation. TestFounderCouncilJourney reloaded after decisions and evidence visits, checked the repair task after a wrong answer and retried the final claim after another reload. Each founder reached level 2 with 46–62 XP and 10 gold. The receipt matched the promised heirloom. TestFounderFirstReload and go vet ./cmd/mill_preview passed too. These runs do not cover older saves or manual input.

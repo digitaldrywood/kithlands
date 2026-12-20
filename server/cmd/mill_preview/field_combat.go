@@ -1370,11 +1370,15 @@ func (f *fieldSession) questTraining(level, base int) string {
 }
 
 func (f *fieldSession) questTrainingFor(company, level, base int) string {
+	return f.trainingPreview(f.Lineup[:f.Progress.Size], company, level, base)
+}
+
+func (f *fieldSession) trainingPreview(heroes []string, company, level, base int) string {
 	if company == base {
 		return ""
 	}
 	var entries []string
-	for _, id := range f.Lineup[:f.Progress.Size] {
+	for _, id := range heroes {
 		gap := max(0, f.Progress.XP-f.Masteries[id].Training)
 		personal := personalQuestXP(company, gap, f.heroLevel(id), level, base)
 		if personal != company {
