@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -208,6 +210,14 @@ func TestStewardRescue(t *testing.T) {
 	t.Fatal("Rook never returned")
 }
 
+func checkRecoveryPreview(t *testing.T, m fieldMember) {
+	t.Helper()
+	want := fmt.Sprintf("Revives with %d / %d HP", (m.MaxHP+3)/4, m.MaxHP)
+	if !strings.Contains(m.HelpUp, want) {
+		t.Fatal("missing recovery preview", m.HelpUp, want)
+	}
+}
+
 func TestBattleRally(t *testing.T) {
 	for _, mode := range []string{"success", "battle ends", "heavy", "move", "switch", "blocked", "mana", "level", "range", "role", "reload"} {
 		t.Run(mode, func(t *testing.T) {
@@ -240,6 +250,9 @@ func TestBattleRally(t *testing.T) {
 				if a == nil || a.State != want || a.Detail == "" {
 					t.Fatal("incorrect recovery prompt", a)
 				}
+			}
+			if mode == "success" {
+				checkRecoveryPreview(t, f.frame(false).Party[tank])
 			}
 			f.startHelp(f.Lineup[tank])
 			switch mode {
@@ -324,7 +337,9 @@ func TestPartyHelpUp(t *testing.T) {
 	f, help := downedCompanion(t)
 	start := f.anchor()
 	leader := f.Leader
+	checkRecoveryPreview(t, f.frame(false).Party[healer])
 	v := pulse(f, help)
+	checkRecoveryPreview(t, v.Party[healer])
 	if v.Cast == "" || v.Duration != 4 || v.Remaining < 3.89 || v.Remaining > 4 {
 		t.Fatal("missing four-second recovery", v.Cast, v.Duration, v.Remaining, v.Message)
 	}

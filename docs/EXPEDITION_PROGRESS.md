@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Previewing field recovery
+
+The fallen companion hint now uses the actual HP calculation for both field aid and combat Rally. A distant companion also shows the option to regroup at camp. With the cursor still over Alden in Chrome, F2 took Brin to him and the [23 / 90 HP preview](proofs/expedition-aid-7JhVVJW6/away.webp) matched [the result after four seconds of aid](proofs/expedition-aid-7JhVVJW6/returned.webp). The hint then switched to control instructions. Rally, aid, interruption, rescue, camp and vet checks passed. Repeating the earlier immediate F2 after camp rest sent the correct leader request, so the one missed input remains inconclusive.
+
 ## December 19 · Rest brings fallen companions home
 
 At camp, switching to a restored companion used to take control back to a death site 19 m away. TestRestRegroupsFallenCompanions reproduced it and now tests every rest site, including immediate control transfer. Only downed party members move to the leader. Rested XP, reserve, repeated rest and formation tests passed, along with Go vet for mill_preview. In Chrome, an F2 press before the HUD caught up did not switch. After waiting for the revived portrait, [F2 gave control to Alden at camp](proofs/expedition-handoff-2P4Na6Le/camp.webp) with 90 / 90 HP.

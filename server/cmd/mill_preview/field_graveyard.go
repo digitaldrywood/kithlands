@@ -30,7 +30,7 @@ type fieldAid struct {
 }
 
 const helpReach = 2.5
-const helpDuration = 4
+const helpDuration = 4.0
 
 func (f *fieldSession) aidOptions(i int) fieldAid {
 	if i < 0 || i >= f.Progress.Size || f.Progress.HP[i] > 0 || f.Progress.HP[f.Leader] <= 0 || f.departed() {
@@ -76,6 +76,10 @@ func (f *fieldSession) aidOptions(i int) fieldAid {
 	return fieldAid{State: "help", Detail: "Hold still · 4s"}
 }
 
+func revivedHP(maxHP int) int {
+	return (maxHP + 3) / 4
+}
+
 func (f *fieldSession) describeAid(i int, m *fieldMember) {
 	a := f.aidOptions(i)
 	m.Aid = &a
@@ -88,9 +92,13 @@ func (f *fieldSession) describeAid(i int, m *fieldMember) {
 		r := f.rules.Rally
 		m.HelpUp = fmt.Sprintf("Rally · %g mana · %gs cast · %gs cooldown", r.Mana, r.Seconds, r.Cooldown)
 	case "walk":
-		m.HelpUp = "Walk to " + m.Name + " and help for 4 seconds"
+		m.HelpUp = fmt.Sprintf("Walk to %s, then stand still for %gs", m.Name, helpDuration)
 	default:
-		m.HelpUp = "Help up · Stand still for 4 seconds"
+		m.HelpUp = fmt.Sprintf("Stand still for %gs", helpDuration)
+	}
+	m.HelpUp += fmt.Sprintf("\nRevives with %d / %d HP", revivedHP(m.MaxHP), m.MaxHP)
+	if a.State == "walk" {
+		m.HelpUp += "\nRest at camp to regroup at full health"
 	}
 	if f.helping == f.Lineup[i] {
 		if f.helpCast.Duration > 0 {
@@ -185,7 +193,7 @@ func (f *fieldSession) advanceHelp(dt float64) {
 		f.Cooldowns[rescueCooldown] = f.rules.Rally.Cooldown
 	}
 	f.cancelHelp()
-	hp := (f.member(f.Progress, i).MaxHP + 3) / 4
+	hp := revivedHP(f.member(f.Progress, i).MaxHP)
 	f.Progress.HP[i] = hp
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: strconv.Itoa(i), Kind: "mend", Amount: -hp})
 	f.Progress.Message = f.Company[i].Name + " is back on their feet."
