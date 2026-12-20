@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Returning to a kept pledge
+
+[Ada remembers the first bucket](proofs/expedition-guard-bcUApYWT/replay.webp). Replaying a homeland after keeping a pledge used to direct the player back to evidence that could no longer be collected. The speaker now describes the outcome, identifies the completed pledge and gives the next fieldwork and restoration objectives. A first pledge still shows its gift and the first evidence stop.
+
+TestKeptPledgeHandoff failed on the previous response and passed after the fix across both choices in every homeland after a save and reload. TestPledgeHandoff, TestPledgeReload, TestCombatPositionHandoffOrders and make balance-sim passed. Headless Chrome expedition-council.mjs 22108 alden --kept showed the trout and bell objectives together without scrolling.
+
 ## December 20 · Guard positions on slopes
 
 Set Position now uses the same terrain intersection as movement and spirit travel. Before the change, 18 of 27 guard commands missed their ground targets. The largest error was 2.551 m on Kest’s shelf. Headless scripts/field_travel_camera_test.gd now checks each homeland at the base, halfway up and at the crest. All 27 outgoing orders landed within 2 mm of the requested coordinates. The server still checks reachability and the 10 m limit.

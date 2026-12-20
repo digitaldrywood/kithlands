@@ -274,6 +274,39 @@ func TestPledgeHandoff(t *testing.T) {
 	}
 }
 
+func replayKeptPledge(f *fieldSession, d storyDef, i int) {
+	f.storyAction("story:" + d.ID)
+	f.questItem("pledge:"+d.ID+":"+strconv.Itoa(i), 1)
+	f.questItem("vow:"+d.ID, i+1)
+	f.questItem("evidence:"+d.ID, len(d.Chronicle.Vows[i].Stops))
+	f.questItem("kept:"+d.ID, 1)
+	f.Chapters[d.ID] = len(d.Steps)
+	f.storyAction("story:" + d.ID)
+	f.Chapters[d.ID] = fieldwork
+	f.warp(f.place(d.stepID(councilVisit)).point)
+}
+
+func TestKeptPledgeHandoff(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for i, route := range d.Chronicle.Vows {
+			t.Run(d.ID+"/"+route.Title, func(t *testing.T) {
+				f := fresh(t)
+				replayKeptPledge(f, d, i)
+				f = reloadOrders(t, f)
+				v := pulse(f, fieldCommand{Init: true})
+				c := v.Council
+				if c == nil || !c.Solved || c.Response != route.Outcome || c.Reward != "" || c.FollowUp != "Next  ·  "+v.Story.Objective+"\nPledge kept  ·  "+route.Title+"\nAfter the guardian  ·  "+d.Steps[restoration][1] {
+					t.Fatal("wrong replay objective", c)
+				}
+				f.Chapters[d.ID] = restoration
+				if _, ok := f.vowTarget(d); ok || f.frame(false).Story.Action != "use:"+d.stepID(restoration) {
+					t.Fatal("kept pledge blocked restoration")
+				}
+			})
+		}
+	}
+}
+
 func TestCampDecisionReminder(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -588,7 +621,9 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_COMMISSION") == "1" {
+	if os.Getenv("KITHLANDS_COUNCIL_KEPT") == "1" {
+		replayKeptPledge(f, d, 0)
+	} else if os.Getenv("KITHLANDS_COUNCIL_COMMISSION") == "1" {
 		f = competingTopics(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_RELIC") == "1" {
 		f = lootContractAtReturn(t, id, false)

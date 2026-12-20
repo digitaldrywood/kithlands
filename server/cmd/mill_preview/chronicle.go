@@ -332,11 +332,18 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 			card.Clue = d.Steps[councilVisit][2]
 			card.Question = choice[0]
 			card.Response = choice[1]
+			card.Reward = f.material(choice[2]).Name
 			card.FollowUp = "Next  ·  " + d.Steps[fieldwork][1]
 			if route := f.vow(d); route != nil {
-				card.FollowUp += "\nAfter the guardian  ·  " + route.Title + "\n" + route.Stops[0].Action
+				if f.Marks["kept:"+d.ID] > 0 {
+					card.Clue = ""
+					card.Reward = ""
+					card.Response = route.Outcome
+					card.FollowUp += "\nPledge kept  ·  " + route.Title + "\nAfter the guardian  ·  " + d.Steps[restoration][1]
+				} else {
+					card.FollowUp += "\nAfter the guardian  ·  " + route.Title + "\n" + route.Stops[0].Action
+				}
 			}
-			card.Reward = f.material(choice[2]).Name
 			card.Replies = []answer{}
 			return card
 		}

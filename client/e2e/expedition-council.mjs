@@ -30,6 +30,7 @@ const homecoming = process.argv.includes("--homecoming");
 const bench = process.argv.includes("--bench");
 const hints = process.argv.includes("--hints");
 const visit = process.argv.includes("--visit");
+const kept = process.argv.includes("--kept");
 const skip = process.argv.includes("--unpledged");
 const approach = process.argv.includes("--approach");
 const family = visit ? "resident" : approach ? "approach" : "pledge";
@@ -57,6 +58,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_BENCH: bench ? "1" : "0",
     KITHLANDS_COUNCIL_HINTS: hints ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
+    KITHLANDS_COUNCIL_KEPT: kept ? "1" : "0",
     KITHLANDS_COUNCIL_SKIP: skip ? "1" : "0",
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
   },
@@ -135,6 +137,18 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (kept) {
+    const card = await open();
+    assert(card.solved);
+    assert.match(
+      card.follow_up,
+      /\nPledge kept  ·  .+\nAfter the guardian  ·  .+/,
+    );
+    await shot("kept");
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, card.follow_up);
+    return;
+  }
   if (skip) {
     const card = await open();
     await shot("before-finishing");
