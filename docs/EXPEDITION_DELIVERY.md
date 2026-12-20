@@ -2,9 +2,13 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22074/Kithlands.app) to play the same changes as the browser build at 5211dafe. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22079/Kithlands.app) to play the same changes as the browser build at 28bf4482. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+Press B and choose the slot count at the bottom. [Check each pack and read the full message](proofs/expedition-capacity-UOIxZKAi/space.webp). Escape returns to your item. Last loot opens the pickup list.
+
+With Cloth for the ferryman active, learn Weaving and bring three flax to the camp workbench. Open Equipment, Bags & vault, Pack, then Expand. [Rush weave needs all three](proofs/expedition-flax-1PB7sJZm/upgrade.webp). Choose Back to keep the flax or gather two more to make both the upgrade and Tess’s patch.
 
 Press B and select a wearable item. Choose Inspect gear, then drag to turn the hero. [Spread two fingers to zoom in and pinch to return](proofs/expedition-fitting-XMDCywg6/pinch.webp). You can also use the wheel. Equip and Unequip ignore an immediate second tap.
 

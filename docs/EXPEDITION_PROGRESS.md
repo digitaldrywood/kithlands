@@ -2,6 +2,8 @@
 
 ## December 20 · Quest supplies at bag upgrades
 
+Build 28bf4482 is on port 19728 and in the [local Mac app](../client/tmp/expedition-22079/Kithlands.app). The served pack matched the export and the development save stayed byte-identical. The 153 MiB local build passed strict ad hoc signature verification and headless creation, arrival and shutdown with a clean temporary home. Go vet passed for cmd/mill_preview and make balance-sim passed. Native Metal visuals are still pending.
+
 [Alden at the bench](proofs/expedition-flax-1PB7sJZm/upgrade.webp) shows the choice and the result. Rush weave would use all three flax while Tess needs two for Cloth for the ferryman. The first click keeps the four slots and all ingredients. Confirming spends three and fits eight slots. Buying does not consume materials. Headless Chrome ran expedition-party.mjs with --bag-supplies. TestBagSupplyReview covers both bag types, changed quantities, a stale warning after restocking and a safe upgrade with five flax. TestStorage and TestPatchSupplyReview passed alongside it.
 
 ## December 20 · Bag space and receipts
@@ -10,7 +12,7 @@
 
 ## December 20 · Double taps on equipment
 
-Build 5211dafe is available on port 19728 and in the [Mac app](../client/tmp/expedition-22074/Kithlands.app). Verified the served pack, unchanged development save, ad hoc signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
+Build 5211dafe was tested on port 19728 and in the Mac app. Verified the served pack, unchanged development save, ad hoc signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
 
 [Bags after two taps](proofs/expedition-fitting-XMDCywg6/bags.webp) shows two separately rolled mail drops. On the left, the second tap removed the first drop. On the right, the new one stayed equipped. Bags and Inspect now request wear or removal for the named hero, and they ignore a second fitting for 350 ms. The separate reserve release confirmation is unchanged. The [inspection screen](proofs/expedition-fitting-XMDCywg6/inspect.webp) showed Alden at 4 armor after removal and 11 after putting the same piece back on. The bottom status text still sits close to the frame in Bags.
 
