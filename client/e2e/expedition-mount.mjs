@@ -297,6 +297,21 @@ async function exerciseMount() {
     } finally {
       await page.mouse.up();
     }
+    if (process.argv.includes("--close")) {
+      await page.keyboard.press("Home");
+      await page.keyboard.press("z");
+      await page.waitForTimeout(850);
+      await page.mouse.move(640, 415);
+      await page.mouse.down();
+      try {
+        for (let i = 0; i <= 12; i++) {
+          await page.mouse.move(1164 - i * 87, 465, { steps: i ? 5 : 18 });
+          await shot("near-" + i, 250);
+        }
+      } finally {
+        await page.mouse.up();
+      }
+    }
     await page.keyboard.press("h");
     await page.keyboard.press("Home");
     await shot("return");

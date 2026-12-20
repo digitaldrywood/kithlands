@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Market roofs and fountain
+
+[Compare the market before and after](proofs/expedition-facades-dRZItuMB/square.webp). In the top row a companion grazes a shop’s sightline and exposes a hollow wall. At two other angles, the fountain shows half a crystal. In the bottom row the roof stays attached to the walls. When a building obstructs the party, it fades to its foundation. The fountain’s crystal and jets clear together above the basin.
+
+[The same mounted turn beside the wall](proofs/expedition-facades-dRZItuMB/pivot.webp) shows the roof through takeoff, turn and landing. Compared expedition-mount.mjs 22102 and 22104 with --sightlines --close in headless Chrome at 13 normal and 13 close angles, followed by Home with the HUD restored. Also ran 22104 --motion-strip --standing-turn --close and headless field_botany_test.gd. Native Metal rendering remains unverified for this change.
+
 ## December 20 · Turning in a standing jump and looking back
 
 Build cc9cf00e is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22103/Kithlands.app). The served pack matched the export. The development save stayed unchanged. The package passed strict signature verification and headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.

@@ -378,7 +378,9 @@ func flush() -> void:
 		instance.visibility_range_end_margin = 4
 		if house:
 			var facade: ShaderMaterial = materials.Vernacular.duplicate()
-			facade.set_shader_parameter("house_size", mm.mesh.get_aabb().size)
+			var bounds := mm.mesh.get_aabb()
+			facade.set_shader_parameter("house_size", bounds.size)
+			facade.set_shader_parameter("house_center", bounds.get_center())
 			instance.material_override = facade
 		elif kind == "Planks":
 			instance.material_override = (
