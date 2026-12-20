@@ -1,8 +1,8 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) to try [Vara’s Icebreaker threat check](EXPEDITION_PROGRESS.md#december-20--icebreaker-and-tank-threat) and [scouting across party switches](proofs/expedition-scouting-k4NZjYxm/swap.webp). Select an enemy with Tab, press End and switch heroes with F1 through F3. Turning the camera yourself ends automatic framing. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) to see the [new Glasshouse shells](proofs/expedition-scallop-fWaLUZuN/glasshouse.webp), try [Vara’s Icebreaker threat check](EXPEDITION_PROGRESS.md#december-20--icebreaker-and-tank-threat) and [scouting across party switches](proofs/expedition-scouting-k4NZjYxm/swap.webp). Select an enemy with Tab, press End and switch heroes with F1 through F3. Turning the camera yourself ends automatic framing. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22171/Kithlands.app) to play the same changes as the browser build at 22039d81. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22179/Kithlands.app) to play the same changes as the browser build at 372d71f4. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
