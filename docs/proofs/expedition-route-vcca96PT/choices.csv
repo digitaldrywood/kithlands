@@ -1,0 +1,9 @@
+boss,policy,seed,won,seconds,minimum_hp_percent,downs,tank_damage,tank_healing,counters,skipped_interrupts,skipped_counters
+vault_belfry,active,19073,true,27.9,64,0,93,93,6,0,0
+vault_belfry,delayed,19073,true,31.5,38,0,129,125,5,1,0
+vault_belfry,no-counters,19073,true,29.7,61,0,121,98,0,0,26
+vault_belfry,basic,19073,true,51.3,0,1,280,209,0,0,0
+vault_hound,active,19073,true,18.9,59,0,59,59,4,0,0
+vault_hound,delayed,19073,true,21.9,44,0,92,92,4,1,0
+vault_hound,no-counters,19073,true,22.5,0,1,159,82,0,0,18
+vault_hound,basic,19073,false,52.2,0,3,198,121,0,0,0

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Manual loot through the third contracts
+
+[Seed 19073](proofs/expedition-route-vcca96PT/manual.txt) on 7477d55b reached home at level 15 with all nine origin stories, the first pledge path, Vale tasks, wilderness caches, cooperatives, Black Flood and three contracts per hero. The server driver covered 721 encounters in 147,935 ticks with one down, 655 local quest approaches and 46 save checks. The largest save was 319,820 bytes. Reproduce from server with `KITHLANDS_PILGRIMAGE=19073/grand KITHLANDS_PILGRIMAGE_LOOT=manual go test ./cmd/mill_preview -timeout 65m -run '^TestPilgrimage$' -v -count=1`. The driver issued a pickup command for each selected pile and left others behind. A separate [matched boss comparison](proofs/expedition-route-vcca96PT/choices.csv) used TestCampaignBossChoices with its seed list temporarily set to 19073. With companions acting normally and only basic attacks from the leader, one hero fell at the Queen and the team wiped at Vesper. Decisions every 0.9 or 1.5 seconds with active counters cleared both fights without losses. Both tests preceded the changes to the Copper Loom and Flooded Cloister.
+
 ## December 19 · Approaching a quest giver
 
 [Touch](proofs/expedition-approach-7ko21Utw/392.webp) and [mouse](proofs/expedition-approach-7ko21Utw/393.webp) in Chrome at 1280 × 800 both showed “Move closer to talk to Warden Elin” at 5 m. No movement or dialogue request went to the server until the player chose a spot to walk to and tapped again. The prompt cleared in range. The earlier reward card appeared briefly in the browser and obscured the quest marker. Range warnings and site hints now leave the loot receipt alone. The headless field_finds_test.gd checks that a live receipt survives an approach and that arriving cannot clear a newer message.
