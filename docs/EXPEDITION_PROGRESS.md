@@ -2,7 +2,7 @@
 
 ## December 20 · Healing around corners
 
-A healer could stay in range of the wolf but lose sight of a wounded ally holding position. TestAidGeometryPostedAlly reloads that encounter at the Old Mill and verifies that the healer restores HP without moving either teammate. TestAidGeometryCorridor checks both a narrow passage and a blind turn, including the return to range after recovery. The targeted AidGeometry, FiringLane, SpreadAtSpan, MobileFiringLane and CombatPosition tests and make balance-sim passed. These are server checks only.
+A healer could stay in range of the wolf but lose sight of a wounded ally holding position. TestAidGeometryPostedAlly reloads that encounter at the Old Mill and verifies that the healer restores HP without moving either teammate. TestAidGeometryCorridor checks both a narrow passage and a blind turn, including the return to range after recovery. The targeted AidGeometry, FiringLane, SpreadAtSpan, MobileFiringLane and CombatPosition tests and make balance-sim passed. [Headless Chrome comparison](proofs/expedition-corner-0J0Nkg0b/hold.webp) used copies of the same staged Old Mill save with Hold issued to Rook before play. On e6a22bbe, Rook stayed at 2/49 HP for all 42 observed updates. On 3f116a9e, he reached 15 and then 28/49 HP in 41 updates without moving. The Mac build passed strict signature verification and headless hero creation, homeland arrival and shutdown. Native rendering remains unverified for this encounter.
 
 ## December 20 · Paws and boots on raised decks
 
