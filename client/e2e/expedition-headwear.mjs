@@ -212,9 +212,10 @@ try {
       const count = roster[0].classes.length;
       await choosePath(0, count);
       await shot("selected");
-      await page.mouse.move(1065, 151 + (1.5 * 273) / count);
       const comparison = () =>
         page.screenshot({ clip: { x: 905, y: 500, width: 320, height: 98 } });
+      const selected = await comparison();
+      await page.mouse.move(1065, 151 + (1.5 * 273) / count);
       await shot("pointer");
       const hunter = await comparison();
       await page.keyboard.press("Tab");
@@ -225,6 +226,12 @@ try {
       await page.mouse.move(1075, 151 + (1.5 * 273) / count);
       await shot("pointer-return");
       assert(hunter.equals(await comparison()), "Mouse did not regain preview");
+      await page.mouse.move(640, 80);
+      await shot("pointer-exit");
+      assert(
+        selected.equals(await comparison()),
+        "Leaving the list restored a stale keyboard comparison",
+      );
     }
     assert.deepEqual(creations, [], "Inspection created a hero");
   }

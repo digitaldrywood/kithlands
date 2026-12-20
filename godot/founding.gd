@@ -979,8 +979,12 @@ func _chevron(box: Rect2, forward: bool, surface: Control = panel) -> void:
 	surface.draw_polyline(points, GOLD, 3.0, true)
 
 
+func _inspecting(button: Button) -> bool:
+	return button.has_focus() if keyboard_navigation else button.is_hovered()
+
+
 func _plate(b: Button, chosen: bool) -> Rect2:
-	var active := b.has_focus() if keyboard_navigation else b.is_hovered()
+	var active := _inspecting(b)
 	var border := GOLD if chosen else Color("b69461") if active else Color("384654")
 	var fill := Color("302a26") if chosen else Color("223444") if active else Color("101b28")
 	var rect := b.get_rect()
@@ -1306,11 +1310,7 @@ func _class_delta(option: Dictionary, selected: Dictionary) -> String:
 func _inspected_class(choices: Array) -> int:
 	for buttons in [classes, comparisons]:
 		for i in choices.size():
-			if not keyboard_navigation and buttons[i].visible and buttons[i].is_hovered():
-				return i
-	for buttons in [classes, comparisons]:
-		for i in choices.size():
-			if buttons[i].visible and buttons[i].has_focus():
+			if buttons[i].visible and _inspecting(buttons[i]):
 				return i
 	return path
 

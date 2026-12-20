@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Leaving the class list
+
+With Mill Warden selected, hover Pine Hunter, press Tab twice, move over Pine Hunter again and then leave the class list. [The earlier panel on the left](proofs/expedition-inspect-vGvAFH3K/classes.webp) still compares Springkeeper. The new panel on the right restores Riposte and Crescent. The highlight and comparison now use the same input device.
+
+The new check in node client/e2e/expedition-headwear.mjs 22284 --heritage reproduced the failure. The same run on 22286 passed through creation and reloading the save. Godot headless field_class_picker_test.gd now checks Escape from both ancestry and homeland panels.
+
 ## December 20 · A steadier walking stride
 
 Sol’s head moved 13.1 cm vertically during a walk at 1.5 m/s and 15.2 cm at a run at 4.2 m/s. At 60 Hz the new stride measures 7.4 and 10.7 cm respectively. [Head travel](proofs/expedition-walk-84VoW8GI/head.csv) covers forward and reverse motion at 30, 60 and 120 Hz. Fenn’s swimming measurements stayed the same.

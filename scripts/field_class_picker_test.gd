@@ -49,10 +49,15 @@ func _check_back(gallery: Founding) -> void:
 	gallery.roster = [{"classes": []}]
 	gallery.index = 0
 	gallery.show()
-	gallery._toggle_homeland()
+	gallery._toggle_homeland(false)
 	assert(gallery.exploring and not gallery.begin.visible)
 	gallery._unhandled_input(escape)
 	assert(not gallery.exploring and gallery.begin.visible and gallery.homeland_button.has_focus())
+	gallery.heritage_button.show()
+	gallery._toggle_homeland(true)
+	assert(gallery.heritage and gallery.exploring and not gallery.begin.visible)
+	gallery._unhandled_input(escape)
+	assert(not gallery.exploring and gallery.begin.visible and gallery.heritage_button.has_focus())
 	gallery._toggle_style()
 	gallery._unhandled_input(escape)
 	assert(not gallery.editing and gallery.edit_button.has_focus())
