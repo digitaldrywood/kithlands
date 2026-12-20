@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Farming rank on the return journey
+
+The reward line keeps the planting rank beside the chosen seed after the second site. [Kest](proofs/expedition-seeds-tMwTqa11/kest.webp) spared Kite tooth and can plant Sunroot at Farming 3. [Sol](proofs/expedition-seeds-tMwTqa11/sol.webp) spared the Gate of the heron and can plant Moonblossom at Farming 2. The journal still shows the nest and both completed sites.
+
+TestDetourSurveyRefuges passed all twelve routes including interleaved visits and reload. Inspected both journals in headless Chrome using expedition-council.mjs 22316 with kest --reward --keyboard and sol --reward --keyboard --portrait. Both runs reached the paid state.
+
 ## December 20 · Lanterns at the reef doors
 
 The [Glasshouse](proofs/expedition-lamps-R69VTvAB/fenn-glasshouse-entry.webp) and [Dispensary](proofs/expedition-lamps-R69VTvAB/fenn-dispensary-entry.webp) now have luminous fluted glass with a subtle moving core. The caps shade the local light on the building. Compare the [Glasshouse approach](proofs/expedition-lamps-R69VTvAB/fenn-glasshouse-threshold.webp) and [Dispensary approach](proofs/expedition-lamps-R69VTvAB/fenn-dispensary-threshold.webp) from left to right. The light only reaches the building mesh.

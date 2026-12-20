@@ -748,6 +748,11 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	}
 	row := journalEntry{Local: true, Offer: t.status() == "offer", Region: f.almanac.Places[d.ID].Name, Level: p.Level, ID: detourID(d.ID), Name: p.Name, Description: p.Hook, Objective: aim.Name, Progress: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(d), Done: t.done}
 	if !t.done {
+		if p.Mode == "survey" && t.ready {
+			if item, _ := f.detourBonus(d, t); item != "" {
+				row.Reward += fmt.Sprintf(" (Farming %d)", f.refugeSeed(item).Level)
+			}
+		}
 		row.Reward += " • Choose " + f.slotLabel(p.Rewards[0].Slot) + " or " + f.slotLabel(p.Rewards[1].Slot)
 	}
 	if t.active {

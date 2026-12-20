@@ -444,6 +444,10 @@ func TestDetourSurveyRefuges(t *testing.T) {
 					if v.Detour.Roost != stopID(id, spared) || !strings.Contains(v.Quests[0].Description, p.Nest+" "+p.Stops[spared].Name) {
 						t.Fatal("wrong nest after reload", v.Detour, v.Quests[0])
 					}
+					want := fmt.Sprintf("%s (Farming %d)", f.material(bonus).Name, f.refugeSeed(bonus).Level)
+					if v.Detour.Status == "ready" && !strings.Contains(v.Quests[0].Reward, want) {
+						t.Fatalf("return journal missing %q after reload: %s", want, v.Quests[0].Reward)
+					}
 				}
 				checkNest()
 				if v := f.frame(false).Detour; v.Status != "ready" || v.Lit != 7^(1<<(spared-1)) || v.Destination != host.ID || len(v.Stations) != 0 {
