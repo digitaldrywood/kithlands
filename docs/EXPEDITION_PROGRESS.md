@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Instructors between watches
+
+[Pip leaves Emberforge in the rain](proofs/expedition-shifts-dTa936OQ/shift.webp). After a late lesson, the instructor turns at the old worksite and follows the same path back to the square. Players can join the next lesson along the way. A rest during that return skips the corresponding travel time once. Idle rounds start only if the instructor has time to get back before the next watch.
+
+TestRoundWatchBoundary sampled 40 town and watch combinations with and without a past reward. TestRoundLateLesson checked a late handoff, a new lesson while walking back, reload, rest during the walk and delivery of the next reward. Guild rounds, departures, migration, instructor clearance, the almanac clock and paused guide location passed. Headless field_civic_test.gd -- --instructors passed 54 route and return cases at 30, 60 and 120 Hz. Chrome expedition-party.mjs 22110 --instructor measured 13.68 m of displacement from the smithy and showed the turn before departure. The route crosses the clustered party and needs a separate spacing review. The full 22-package Go run passed before this instructor change.
+
 ## December 20 · Smaller Blender staging folders
 
 Field art recipes use field JSON files. Rebuilds now skip the unrelated dungeon image library. Eight tests passed with python3 -B -m unittest discover -s scripts -p test_expedition_storage.py, including keeping the requested logs and any mismatched assets.

@@ -31,15 +31,18 @@ type roundShift struct {
 // Pending lessons survive a change of watch, travel or a cold reload.
 // Only the accepted route is persisted, never a frame-by-frame position.
 type roundWork struct {
-	Pending int     `json:"pending"` // 1-based, 0 if off duty
-	Start   float64 `json:"start"`
-	Offset  float64 `json:"offset"`
-	Results [4]int  `json:"results"`
+	Pending  int     `json:"pending"` // 1-based, 0 if off duty
+	Start    float64 `json:"start"`
+	Offset   float64 `json:"offset"`
+	Results  [4]int  `json:"results"`
+	HomeFrom int     `json:"home_from,omitempty"`
+	HomeAt   float64 `json:"home_at,omitempty"`
 }
 type roundView struct {
-	offset   float64
-	outbound bool
-	Heading  *point `json:"heading,omitempty"`
+	offset     float64
+	outbound   bool
+	returnTime float64
+	Heading    *point `json:"heading,omitempty"`
 	point
 	Name     string  `json:"name"`
 	Stop     string  `json:"stop"`
@@ -107,6 +110,9 @@ func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {
 		if _, ok := f.almanac.rounds.Towns[id]; !ok || j.Start < 0 || j.Offset < 0 || j.Pending < 0 || j.Pending > 4 || (j.Pending > 0 && j.Results[j.Pending-1] != 0) {
 			return false
 		}
+		if j.HomeFrom < 0 || j.HomeFrom > len(j.Results) || j.HomeAt < 0 || (j.HomeFrom == 0) != (j.HomeAt == 0) || (j.HomeFrom > 0 && j.Results[j.HomeFrom-1] == 0) {
+			return false
+		}
 		for _, n := range j.Results {
 			if n < 0 || n > 2 {
 				return false
@@ -172,15 +178,22 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 	// A loop starts in the square, pauses at work, then walks back.
 	half := b.Pause + w.length/b.Speed
 	elapsed := float64((r.Minute+1440-f.almanac.Watches[r.Watch].Hour*60)%1440) + f.Elapsed - math.Floor(f.Elapsed)
+	clock := f.Elapsed + float64(f.RestMinutes)
+	v.returnTime = max(0, j.HomeAt-clock)
+	remaining := float64((f.almanac.Watches[(r.Watch+1)%4].Hour-f.almanac.Watches[r.Watch].Hour+24)%24)*60 - elapsed
+	if j.HomeFrom != 0 {
+		elapsed = min(elapsed, max(0, clock-j.HomeAt))
+	}
 	phase := math.Mod(elapsed, half*2)
+	if remaining+phase < 2*half {
+		phase = 0
+	}
 	offset := max(0, phase-b.Pause) * b.Speed
 	if phase >= half {
 		offset = w.length - max(0, phase-half-b.Pause)*b.Speed
 	}
 	if v.Active {
 		offset = j.Offset + max(0, f.Elapsed-j.Start)*b.Speed
-	} else if v.Result != 0 {
-		offset = w.length
 	}
 	offset = max(0, min(w.length, offset))
 	v.point = w.position(offset)
@@ -190,7 +203,7 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 	switch {
 	case v.Active && f.Elapsed <= j.Start && !v.Arrived:
 		direction = 1
-	case !v.Active && v.Result == 0:
+	case !v.Active:
 		until := b.Pause - phase
 		direction = 1
 		if phase >= half {
@@ -205,6 +218,19 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 		ahead := w.position(max(0, min(w.length, offset+direction*.25)))
 		heading := ahead.sub(v.point)
 		v.Heading = &heading
+	}
+	if v.returnTime > 0 {
+		previous := &town.Shifts[j.HomeFrom-1]
+		previous.prepare(f.mesh, f.almanac.Places[r.Place].center, town.HomeOffset)
+		left := v.returnTime * b.Speed
+		v.point = previous.position(min(left, previous.length))
+		v.Heading = nil
+		if left >= previous.length {
+			heading := previous.position(max(0, previous.length-.25)).sub(v.point)
+			v.Heading = &heading
+		}
+		v.Arrived, v.outbound = false, false
+		offset = 0
 	}
 	displacement := w.position(w.length).sub(f.anchor())
 	v.DX, v.DZ = displacement.X, displacement.Z
@@ -234,7 +260,7 @@ func (f *fieldSession) roundAction(r skyReport, action string) {
 	switch {
 	case !v.Active && verb == "join":
 		j.Pending = v.Watch + 1
-		j.Start, j.Offset = f.Elapsed, v.offset
+		j.Start, j.Offset = f.Elapsed+v.returnTime, v.offset
 		if !v.Arrived && !v.outbound {
 			j.Start += f.almanac.rounds.Turn
 		}
@@ -255,7 +281,12 @@ func (f *fieldSession) roundAction(r skyReport, action string) {
 	if f.Rounds == nil {
 		f.Rounds = map[string]roundWork{}
 	}
-	if name := f.almanac.rounds.Towns[r.Place].Shifts[v.Watch].pattern; name != "" && j.Pending == 0 {
+	shift := f.almanac.rounds.Towns[r.Place].Shifts[v.Watch]
+	if j.Pending == 0 {
+		j.HomeFrom = v.Watch + 1
+		j.HomeAt = f.Elapsed + float64(f.RestMinutes) + f.almanac.rounds.Turn + shift.length/f.almanac.rounds.Speed
+	}
+	if name := shift.pattern; name != "" && j.Pending == 0 {
 		f.Progress.Message += " • Learned " + name
 	}
 	f.Rounds[r.Place] = j

@@ -126,6 +126,96 @@ func TestGuildRounds(t *testing.T) {
 	}
 }
 
+func TestRoundWatchBoundary(t *testing.T) {
+	f := fresh(t)
+	for id, town := range f.almanac.rounds.Towns {
+		for watch := range town.Shifts {
+			until := (watch + 1) % len(town.Shifts)
+			end := f.almanac.Watches[until].Hour * 60
+			for _, done := range []int{0, 1} {
+				j := roundWork{}
+				j.Results[watch] = done
+				f.Rounds = map[string]roundWork{id: j}
+				var last point
+				for tick := -900; tick <= 30; tick++ {
+					f.Elapsed = 1440 + float64(tick)/10
+					minute := (end + int(f.Elapsed)) % 1440
+					r := skyReport{Place: id, Watch: watch, Minute: minute}
+					if tick >= 0 {
+						r.Watch = until
+					}
+					f.reportRound(&r, true)
+					if tick > -900 && r.Instructor.dist(last) > f.almanac.rounds.Speed*.1+.0001 {
+						t.Fatalf("%s watch %d completed %d jumped at %d from %v to %v", id, watch, done, tick, last, r.Instructor.point)
+					}
+					last = r.Instructor.point
+				}
+			}
+		}
+	}
+}
+
+func TestRoundLateLesson(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.almanac.Places["vale"].center)
+	f.skyAction("round:vale:1:join")
+	f.Elapsed = float64((f.almanac.Watches[2].Hour-8)*60) - 1
+	stop := f.skyReport().Instructor.point
+	f.warp(stop)
+	f.skyAction("round:vale:1:train")
+	if v := f.skyReport().Instructor; v.Result != 1 || v.point.dist(stop) > .001 || v.Heading == nil {
+		t.Fatal("missing return turn", v)
+	}
+	f.Elapsed += 1.5
+	r := f.skyReport()
+	if r.Watch != 2 || !r.Instructor.Can || r.Instructor.dist(stop) > .001 {
+		t.Fatal("lost instructor at handoff", r.Instructor)
+	}
+	f.skyAction("round:vale:2:join")
+	f.Elapsed += f.almanac.rounds.Turn - 1.5 + .25
+	v := f.skyReport().Instructor
+	if !v.Active || v.Arrived || v.Watch != 2 || v.returnTime <= 0 || v.dist(stop) < .1 {
+		t.Fatal("new lesson interrupted return", v)
+	}
+	f = reloadOrders(t, f)
+	if back := f.skyReport().Instructor; !back.Active || back.dist(v.point) > .001 {
+		t.Fatal("lost return on reload", back)
+	}
+	t.Run("rest during return", func(t *testing.T) {
+		rested := reloadOrders(t, f)
+		rested.warp(rested.almanac.Places["vale"].center)
+		rested.skyAction(rested.almanac.Watches[3].Name)
+		rested = reloadOrders(t, rested)
+		atHome := rested.skyReport()
+		if atHome.Watch != 3 || !atHome.Instructor.Active || atHome.Instructor.Watch != 2 || atHome.Instructor.returnTime > 0 || atHome.Instructor.Heading == nil {
+			t.Fatal("rest lost the pending turn", atHome.Instructor)
+		}
+		rested.Elapsed += rested.almanac.rounds.Turn + .25
+		departed := rested.skyReport().Instructor
+		if math.Abs(departed.offset-.25*rested.almanac.rounds.Speed) > .001 {
+			t.Fatal("rest repeated the return delay", departed)
+		}
+	})
+	last := v.point
+	for i := 0; i < 600; i++ {
+		f.Elapsed += .05
+		v = f.skyReport().Instructor
+		if v.dist(last) > f.almanac.rounds.Speed*.05+.0001 || !v.Active || v.Watch != 2 {
+			t.Fatal("interrupted route", last, v)
+		}
+		last = v.point
+		if v.Arrived {
+			f.warp(v.point)
+			f.skyAction("round:vale:2:supply")
+			if f.Rounds["vale"].Results != [4]int{0, 1, 2, 0} {
+				t.Fatal("wrong rewards", f.Rounds["vale"])
+			}
+			return
+		}
+	}
+	t.Fatal("never reached next worksite")
+}
+
 func TestRoundDepartures(t *testing.T) {
 	f := fresh(t)
 	b := f.almanac.rounds
@@ -214,7 +304,7 @@ func TestRoundMigration(t *testing.T) {
 	if !f.validRounds(nil) {
 		t.Fatal("missing calendar must remain valid")
 	}
-	for _, bad := range []roundWork{{Pending: 5}, {Start: -2}, {Offset: -1}, {Pending: 1, Results: [4]int{1}}, {Results: [4]int{0, 3}}} {
+	for _, bad := range []roundWork{{HomeFrom: -1}, {HomeFrom: 5, HomeAt: 10}, {HomeFrom: 1, HomeAt: 10}, {HomeAt: -1}, {Pending: 5}, {Start: -2}, {Offset: -1}, {Pending: 1, Results: [4]int{1}}, {Results: [4]int{0, 3}}} {
 		if f.validRounds(map[string]roundWork{"vale": bad}) {
 			t.Errorf("accepted malformed %+v", bad)
 		}

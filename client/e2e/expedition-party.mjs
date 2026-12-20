@@ -20,6 +20,7 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
+const instructor = process.argv.includes("--instructor");
 const recruit = process.argv.includes("--recruit");
 const reserve = process.argv.includes("--reserve");
 const supplies = process.argv.includes("--bag-supplies");
@@ -31,6 +32,7 @@ execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_PARTY_FIXTURE: save,
+    KITHLANDS_ROUND_FIXTURE: instructor ? "1" : "0",
     KITHLANDS_RECRUIT_FIXTURE: recruit ? "brin" : "",
     KITHLANDS_PACK_FIXTURE: supplies
       ? "supplies"
@@ -752,6 +754,32 @@ try {
     await shot("done");
     await click(580, 184);
     await shot("trails");
+    assert.deepEqual(errors, []);
+  } else if (instructor) {
+    const prior = start.sky.instructor;
+    assert(
+      start.sky.watch === 2 && prior.active && prior.can && prior.watch === 1,
+    );
+    await page.keyboard.press("h");
+    await page.waitForTimeout(450);
+    await shot("worksite");
+    const response = await fetch("http://127.0.0.1:" + bound + "/step?slot=1", {
+      method: "POST",
+      body: JSON.stringify({ action: "sky:round:vale:1:train" }),
+    });
+    assert(response.ok);
+    const distance = (p) => Math.hypot(p.x - prior.x, p.z - prior.z);
+    const next = (await response.json()).sky.instructor;
+    assert(next.watch === 2 && !next.active && next.count === prior.count + 1);
+    assert(distance(next) < 0.01 && next.heading);
+    await shot("handoff");
+    for (let i = 0; i < 18; i++) {
+      await page.waitForTimeout(235);
+      await shot("return-" + i);
+    }
+    const home = (await snapshot()).sky.instructor;
+    console.log("Instructor displacement", distance(home));
+    assert(distance(home) > 3);
     assert.deepEqual(errors, []);
   } else if (process.argv.includes("--position")) {
     await page.keyboard.press("t");

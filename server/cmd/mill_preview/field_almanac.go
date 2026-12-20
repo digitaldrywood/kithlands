@@ -242,6 +242,13 @@ func (f *fieldSession) skyAction(action string) {
 		if advance == 0 {
 			return
 		}
+		clock := f.Elapsed + float64(f.RestMinutes)
+		for id, lesson := range f.Rounds {
+			if lesson.Pending != 0 && lesson.HomeAt > clock {
+				lesson.Start -= min(float64(advance), lesson.HomeAt-clock)
+				f.Rounds[id] = lesson
+			}
+		}
 		f.RestMinutes += advance
 		f.Progress.Message = "Rested until " + strings.ToLower(watch.Name) + "."
 	default:
