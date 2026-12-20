@@ -257,6 +257,8 @@ func _ready() -> void:
 	_button(chapter, "", func():
 		if chapter_id.begins_with("review_contract:"):
 			_review_contract(chapter_id)
+		elif page == "quests" and chapter_id.begins_with("pin:"):
+			ordered.emit(chapter_id)
 		elif page == "roster" and chapter_id.begins_with("review_join:"):
 			picker.review_join(chapter_id.trim_prefix("review_join:"))
 		else:

@@ -447,7 +447,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if e.get("expedition"):
 		_expedition(book, e, lines)
-		if e.active or not e.available or e.get("cancel", ""):
+		if e.active or not e.available:
 			return
 	else:
 		var can_compare: bool = not e.ready and not e.done and e.has("prize") and not e.prize.is_empty()
@@ -490,7 +490,12 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	var pinned: bool = e.id == book.state.get("pinned", "")
 	if book._story() or book.state.get("frontier", {}).get("active"):
 		lines.append("Vale pins resume after this mission.")
-	book._alternate("pin:auto" if pinned else "pin:" + e.id, "Unpin" if pinned else "Pin quest")
+	var command: String = "pin:auto" if pinned else "pin:" + e.id
+	var caption := "Unpin" if pinned else "Pin quest"
+	if e.get("expedition") and e.get("cancel"):
+		book._chapter(command, caption)
+	else:
+		book._alternate(command, caption)
 
 
 static func nearby(state: Dictionary, site_id: String) -> Dictionary:

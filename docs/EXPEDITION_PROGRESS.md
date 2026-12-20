@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Returning to camp for Crownwater
+
+[Desktop](proofs/expedition-return-yfzbmfmD/camp.webp) and [portrait touch](proofs/expedition-return-yfzbmfmD/portrait.webp) in Chrome with an accepted rescue, Hoard of the lost watch pinned and the party at the market. The Rescue tab now keeps Cancel trip separate from Pin quest. Pinning switched guidance to Crownwater. Show on map pointed 28 m east to camp without sending a movement or departure command. Unpin and pin again also worked on desktop. Verified with `godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd"` and `go test ./cmd/mill_preview -run '^TestFrontier(Booking|ResumeWithoutBooking)$' -count=1` from server.
+
 ## December 19 · Touch camera controls
 
 [Tap Zoom, hold and release, turn, pinch and return](proofs/expedition-camera-ohbAAsfq/back.webp) in portrait Chrome at 720×1280. A tap or Escape returns to the field. Combat restores the controls automatically. Inspected both exits and desktop H twice at 1087×843. The leader stayed at (−33, −3.2) with no gameplay actions or script errors. The three-member mount fixture passed `godot --headless --path godot --script "$PWD/scripts/field_travel_camera_test.gd"` against a disposable field host. Physical touch hardware still needs checking.

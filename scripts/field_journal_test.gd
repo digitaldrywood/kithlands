@@ -34,6 +34,7 @@ class Page:
 	var state := {}
 	var action := ""
 	var alternate := ""
+	var chapter := ""
 	var enabled := true
 	var page := "quests"
 	var trade := ""
@@ -56,6 +57,9 @@ class Page:
 
 	func _array(key: String) -> Array:
 		return state.get(key, [])
+
+	func _chapter(id: String, _label: String) -> void:
+		chapter = id
 
 	func _alternate(id: String, _label: String) -> void:
 		alternate = id
@@ -316,12 +320,21 @@ func _check_tracking() -> void:
 	assert(legacy == PackedStringArray(["Night"]))
 	var accepted := Page.new()
 	var booking := PackedStringArray()
-	Journal.describe(accepted, {
+	var booked := {
 		"id": "confluence", "expedition": true, "available": true, "active": false,
 		"done": false, "action": "frontier:go", "label": "Depart for Crownwater",
 		"objective": "Read the call", "description": "", "reward": "", "checkpoint": "",
 		"cancel": "frontier:cancel:rescue"
-	}, booking)
+	}
+	accepted.state = {"pinned": "cache"}
+	Journal.describe(accepted, booked, booking)
+	assert(accepted.chapter == "pin:confluence")
+	var away := Page.new()
+	booked.action = "use:camp"
+	away.state = {"frontier": booked, "guidance": "@frontier", "pinned": "confluence"}
+	Journal.describe(away, booked, PackedStringArray())
+	assert(away.action == "show_map" and away.chapter == "pin:auto")
+	assert(away.alternate == "frontier:cancel:rescue")
 	assert(booking[0].contains("Accepted") and not "".join(booking).contains("Read the call"))
 	var voyage_offer := Page.new()
 	var invitation := PackedStringArray()
