@@ -2,6 +2,8 @@
 
 ## December 20 · Glasshouse doors and foundations
 
+Build a5b98dd9 is available on port 19728 and in the [Mac app](../client/tmp/expedition-22071/Kithlands.app). The playable Brotli pack grew by 955 bytes. Verified the served pack, unchanged development save, ad hoc signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
+
 The [Glasshouse entrance](proofs/expedition-conservatory-oTq9T1Zb/entry.webp) was blocked by three whale ribs. Nearby bone now clears the camera while [pearls remain visible](proofs/expedition-conservatory-oTq9T1Zb/pearl.webp). The [clinic door](proofs/expedition-conservatory-oTq9T1Zb/sill.webp) and its neighbor use the existing oak texture along each of the seven boards, with metal straps and rings. [Masonry under the windows](proofs/expedition-conservatory-oTq9T1Zb/atoll.webp) follows the fourteen and sixteen sides of the foundations. The same steel pigment appears in roof rings, so the finish checks the mesh radius and height. Headless field_exterior_test.gd now checks both edges of each foundation against the imported geometry and pigment. It and field_botany_test.gd passed.
 
 The left column uses the shaders at 94cc2213. The right column uses the revision. Inspected both 1280 × 720 arrivals with and without the HUD in [Glasshouse Hollow](proofs/expedition-conservatory-oTq9T1Zb/fenn.webp) and [Ashfall Orchard](proofs/expedition-conservatory-oTq9T1Zb/rook.webp). Fish and particle animation continue between shots. The revised build measured 59.9–60.1 FPS across 16 fixed Chrome views on this Mac. Its compressed profile pack grew by 1,205 bytes. These measurements exclude loading and camera travel.
@@ -10,7 +12,7 @@ Run the isolated FIELD_PROFILE tour with FIELD_GLASS=1 and FIELD_COAST_MOTION=1.
 
 ## December 20 · Changing targets during pickup
 
-Build 67041d91 is available on port 19728 and in the [Mac app](../client/tmp/expedition-22064/Kithlands.app). Verified the served pack, unchanged development save, local signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
+Build 67041d91 was tested on port 19728 and in the local Mac app. Verified the served pack, unchanged development save, local signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
 
 If you hold the collection button on a wolf and move toward a bat, the button now updates to the bat but ignores the old click. Hiding the button or briefly changing targets also cancels the press. The keyboard shortcut still follows the current target.
 

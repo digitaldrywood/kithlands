@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22064/Kithlands.app) to play the same changes as the browser build at 67041d91. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22071/Kithlands.app) to play the same changes as the browser build at a5b98dd9. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+In Glasshouse Hollow, turn the camera toward the [conservatory front door](proofs/expedition-conservatory-oTq9T1Zb/entry.webp) from inside the whale nursery. Zoom in and out. The nearest ribs should clear the entrance while the hanging pearls stay visible.
 
 While riding, hold W and press Space. Drag with the left mouse button to look sideways. As the mount lands, keep the left button down, press the right button and release W. Watch the [short recovery step](proofs/expedition-yaw-UqDuLc4k/landing.mp4) as the mount turns.
 
