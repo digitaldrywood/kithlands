@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Following the heel through a stride
+
+The back of a long robe blends both heels across the center fold. [Rook’s rear and profile views](proofs/expedition-heels-kHj64otM/stride.webp) show the original above each revision in a walk, three running samples and a moving jump. The former narrow point above the boot now describes a broader fold. These are timed Chrome samples, so the legs are not in identical phases. [Mira from the front](proofs/expedition-heels-kHj64otM/mira.webp) kept the knee guard covered. Her gold leaf tips still lose definition in some poses. The headless outfit motion check exercises 38 kits and compares fitted cloth aprons against their lining at five poses. The finish and drape checks passed. The full motion on Metal remains unverified.
+
 ## December 20 · Keeping pace through quick commands
 
 Quick orders can shorten the interval between regular movement updates. The stride now tracks recent intervals across speed changes while estimating travel speed from the current gait. Replaying the same [84 uneven update sequences](proofs/expedition-command-stride-ERzKXk5o/stalls.csv) on e1d7dab2 and the revised code reduced stalled frames from 2,657 to zero. A stall here means advancing below five percent of the requested pace during sustained travel. The script field_cadence_test.gd passed all 276 scenarios at 30, 60 and 120 Hz. The separate headless field_stride_test.gd passed foot support, turns, falls and respawn. [Rook and Fenn](proofs/expedition-command-stride-ERzKXk5o/routes.webp) walked, turned diagonally, ran and stopped in headless Chrome using expedition-turn.mjs --walk. Rook’s robe still hides the boots from behind. The captures show the poses, while the timing comparison uses simulated arrivals. Native Metal playback remains open.

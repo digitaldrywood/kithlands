@@ -167,6 +167,19 @@ func _trial(id: String, card: Dictionary, profile := {}, reverse := false) -> vo
 			a.update(info, false, 0., a.position + Vector3.LEFT if i > 190 else null)
 		a._process(1. / 60.)
 		if i % 4 == 0:
+			if not bones._swimmer and card.starter_armor == "Cloth" and i in [0, 56, 92, 136, 220]:
+				a.attire._process(1. / 60.)
+				var apron := body.get_node("FittedLegs") as MeshInstance3D
+				var lining := apron.material_override as ShaderMaterial
+				var coat := body.get_node("Coat") as MeshInstance3D
+				var shell := coat.get_active_material(0) as ShaderMaterial
+				_check(apron.visible and lining.get_shader_parameter("apron"), id + " unfitted apron")
+				for key in ["ankle", "knee", "boot_lift", "hem_wake", "length_scale", "flexible"]:
+					var value: Variant = shell.get_shader_parameter(key)
+					_check(value != null and value == lining.get_shader_parameter(key), id + " separated trim " + key)
+				if i == 92:
+					var wake: Vector3 = shell.get_shader_parameter("hem_wake")
+					_check(wake.z > .35, id + " motion did not reach the hem")
 			_hair(bones, chest, tips, body.get_node("Coat").transform.affine_inverse())
 			if bones._swimmer:
 				var gap := minf(

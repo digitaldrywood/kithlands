@@ -13,13 +13,17 @@ void drape(inout vec3 point, inout vec3 normal) {
 	vec3 base = point;
 	float drop = max(0., .979 - point.y);
 	if(drop>0.0001) {
-		float side = smoothstep(-.099,.099,point.x);
-		float shin = smoothstep(.38,.81,drop);
+		float train = (1.-smoothstep(-.18,.0,base.z))*smoothstep(.32,.74,drop);
+		float span = .099+.119*train;
+		float side = smoothstep(-span,span,point.x);
+		float shin = smoothstep(.38-.12*train,.81-.09*train,drop);
 		vec4 delta = mix(knee, ankle, shin);
 		float dir = sign(point.z);
 		float push = max(0., dir*mix(delta.y,delta.w,side));
-		float middle = 1.0 - smoothstep(.0,.105,abs(point.x));
+		float middle = 1.0 - smoothstep(.0,.105+.095*train,abs(point.x));
 		push = mix(push, max(push,max(dir*delta.y,dir*delta.w)), 0.72*middle);
+		float trail = mix(max(0.,-delta.y),max(0.,-delta.w),side);
+		push = mix(push,trail,train*.86);
 		float gain = smoothstep(.0, length_scale, drop)*flexible;
 		float edge = smoothstep(.003,.116,abs(point.z));
 		push = min(.38, push);
@@ -45,7 +49,11 @@ void drape(inout vec3 point, inout vec3 normal) {
 		float loose = smoothstep(.35,.91,drop);
 		float back = 1.-smoothstep(-.18,.03,point.z);
 		float wave = sin(TIME*4.1+point.x*8.-drop*5.);
-		point.z -= loose*back*(.109*hem_wake.z+.019*wave);
+		float stride = smoothstep(.035,.34,abs(ankle.y-ankle.w));
+		float heel = smoothstep(.02,.25,-mix(ankle.y,ankle.w,side));
+		float sweep = train*stride*clamp(hem_wake.z,0.,1.);
+		point.y += sweep*(.041+.026*heel);
+		point.z -= loose*back*(.093*hem_wake.z+.019*wave);
 		// Weight the air pressure to the side free of the supporting shin.
 		// Rotate the shading through the same fold as the skirt and inset.
 		float clear = smoothstep(-.34,.06,sign(hem_wake.x)*point.x);
