@@ -1,10 +1,12 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for dungeon quest offers, manual looting while moving and starting skill previews. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for creature attack warnings, dungeon quest offers and looting while moving. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22148/Kithlands.app) to play the same changes as the browser build at 6409d3f8. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22150/Kithlands.app) to play the same changes as the browser build at c817c178. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Listen for the attack before it lands](proofs/expedition-windup-AS36ZETp/marks.webp). In Glasshouse Hollow, listen for the mantis clack and step out of its circle. In Ashfall Orchard, dodge the hiss, then listen for the crackle and stay clear of the newt until its second blast lands.
 
 [Check the region on a dungeon offer](proofs/expedition-offer-aGbZELDs/queen.webp). Before you accept, the journal points to the quest giver in Kingfisher Vale. Accept the offer from Linn, Elin or Tor and check the journal again for the dungeon region.
 
