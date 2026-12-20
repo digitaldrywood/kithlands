@@ -79,7 +79,7 @@
       }
     },
     "shop_alden": {
-      "notes": "Lin trades the first catch for a share of the bakehouse profits. Honey and pumpkins fetch more here.",
+      "notes": "Lin trades the first catch for a share of the bakehouse profits.",
       "ask": {
         "apple": 4,
         "brook": 6
@@ -90,7 +90,7 @@
       }
     },
     "shop_rook": {
-      "notes": "Cora needs polished amber to inspect the fire from the cool gallery. The kiln runs short on ore.",
+      "notes": "Cora needs polished amber to inspect the fire from the cool gallery.",
       "ask": {
         "iron": 9,
         "redcap": 10
@@ -101,7 +101,7 @@
       }
     },
     "shop_mira": {
-      "notes": "Orla presses the first flower from each bed into a book. She buys river reeds and surplus moss.",
+      "notes": "Orla presses the first flower from each bed into a book.",
       "ask": {
         "sage": 6,
         "apple": 4
@@ -112,7 +112,7 @@
       }
     },
     "shop_brin": {
-      "notes": "Flint weighs iron against a bronze bell. He offers a premium for glass sand and resin.",
+      "notes": "Flint weighs iron against a bronze bell.",
       "ask": {
         "iron": 8,
         "trout": 8
@@ -123,7 +123,7 @@
       }
     },
     "shop_kest": {
-      "notes": "Alder tests the bend of fresh fronds before packing a bow case. Bring hide or ferns for better prices.",
+      "notes": "Alder tests the bend of fresh fronds before packing a bow case.",
       "ask": {
         "flax": 6,
         "potion": 12
@@ -134,7 +134,7 @@
       }
     },
     "shop_fenn": {
-      "notes": "Isa uses pike skin to finish a lens. She pays extra for deep amber and lacquer.",
+      "notes": "Isa uses pike skin to finish a lens.",
       "ask": {
         "trout": 7,
         "brook": 6
@@ -145,7 +145,7 @@
       }
     },
     "shop_vara": {
-      "notes": "Nim checks dyed cloth in blue light. Fine linen and cord earn a winter premium.",
+      "notes": "Nim checks dyed cloth in blue light.",
       "ask": {
         "flax": 6,
         "mint": 6
@@ -156,7 +156,7 @@
       }
     },
     "shop_oren": {
-      "notes": "Alder hangs a length of flax in each window. He buys basket dyes made with flowers and roots.",
+      "notes": "Alder hangs a length of flax in each window.",
       "ask": {
         "flax": 6,
         "iron": 13
@@ -167,7 +167,7 @@
       }
     },
     "shop_sol": {
-      "notes": "Ione melts silver for the welcoming feast. She pays extra for pike and trout.",
+      "notes": "Ione melts silver for the welcoming feast.",
       "ask": {
         "brook": 6,
         "potion": 11
@@ -1293,7 +1293,7 @@
       "earn": 1,
       "gold": 7,
       "interval": 360,
-      "description": "Lin trades the first catch for a share of the bakehouse profits. Honey and pumpkins fetch more here."
+      "description": "Lin trades the first catch for a share of the bakehouse profits."
     },
     {
       "id": "alden_bundle",
@@ -1332,7 +1332,7 @@
       "earn": 1,
       "gold": 12,
       "interval": 360,
-      "description": "Cora needs polished amber to inspect the fire from the cool gallery. The kiln runs short on ore."
+      "description": "Cora needs polished amber to inspect the fire from the cool gallery."
     },
     {
       "id": "rook_bundle",
@@ -1371,7 +1371,7 @@
       "earn": 1,
       "gold": 9,
       "interval": 360,
-      "description": "Orla presses the first flower from each bed into a book. She buys river reeds and surplus moss."
+      "description": "Orla presses the first flower from each bed into a book."
     },
     {
       "id": "mira_bundle",
@@ -1410,7 +1410,7 @@
       "earn": 1,
       "gold": 7,
       "interval": 360,
-      "description": "Flint weighs iron against a bronze bell. He offers a premium for glass sand and resin."
+      "description": "Flint weighs iron against a bronze bell."
     },
     {
       "id": "brin_bundle",
@@ -1449,7 +1449,7 @@
       "earn": 1,
       "gold": 7,
       "interval": 360,
-      "description": "Alder tests the bend of fresh fronds before packing a bow case. Bring hide or ferns for better prices."
+      "description": "Alder tests the bend of fresh fronds before packing a bow case."
     },
     {
       "id": "kest_bundle",
@@ -1488,7 +1488,7 @@
       "earn": 1,
       "gold": 9,
       "interval": 360,
-      "description": "Isa uses pike skin to finish a lens. She pays extra for deep amber and lacquer."
+      "description": "Isa uses pike skin to finish a lens."
     },
     {
       "id": "fenn_bundle",
@@ -1527,7 +1527,7 @@
       "earn": 1,
       "gold": 11,
       "interval": 360,
-      "description": "Nim checks dyed cloth in blue light. Fine linen and cord earn a winter premium."
+      "description": "Nim checks dyed cloth in blue light."
     },
     {
       "id": "vara_bundle",
@@ -1566,7 +1566,7 @@
       "earn": 1,
       "gold": 7,
       "interval": 360,
-      "description": "Alder hangs a length of flax in each window. He buys basket dyes made with flowers and roots."
+      "description": "Alder hangs a length of flax in each window."
     },
     {
       "id": "oren_bundle",
@@ -1605,7 +1605,7 @@
       "earn": 1,
       "gold": 9,
       "interval": 360,
-      "description": "Ione melts silver for the welcoming feast. She pays extra for pike and trout."
+      "description": "Ione melts silver for the welcoming feast."
     },
     {
       "id": "sol_bundle",

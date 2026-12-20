@@ -221,6 +221,36 @@ func TestWildernessTradeReview(t *testing.T) {
 	}
 }
 
+func TestWorkshopMarketBids(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			if !f.storyAction("story:" + d.ID) {
+				t.Fatal(f.Progress.Message)
+			}
+			shop := "shop_" + d.ID
+			preview := f.frame(false).Workshop
+			f.warp(f.place(shop).point)
+			market := f.frame(false).Market
+			if preview == nil || preview.Bids == "" || !strings.HasSuffix(market, preview.Bids) {
+				t.Fatal("missing local bids", preview, market)
+			}
+			for id, price := range f.economy.Exchange.Markets[shop].Bid {
+				offer := f.material(id).Name + " " + strconv.Itoa(price) + "g"
+				if !strings.Contains(preview.Bids, offer) {
+					t.Fatal("missing offer", offer, preview.Bids)
+				}
+				f.give(id, 1)
+				before := f.Gold
+				f.commerce("sell:" + id)
+				if f.Gold-before != price {
+					t.Fatal(offer, f.Progress.Message)
+				}
+			}
+		})
+	}
+}
+
 func TestWorkshopQuotes(t *testing.T) {
 	f := fresh(t)
 	for _, d := range f.storyDefs {

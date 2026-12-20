@@ -464,6 +464,7 @@ static func empty_shop(bag, message: String) -> String:
 	bag.review_ids = ""
 	if bag.state.get("vendor", false):
 		if bag.category == 1:
+			var market := str(bag.state.get("market", ""))
 			var task := Journal.tracked(bag.state)
 			var destination := str(task.get("action", "")).trim_prefix("use:")
 			if task.get("supply") and Journal.nearby(bag.state, destination):
@@ -476,8 +477,8 @@ static func empty_shop(bag, message: String) -> String:
 						return task.objective
 			if not bag.items.is_empty():
 				bag.heading.text = "Choose an item"
-				return "Select an item to see how much the merchant will pay."
-			return "Nothing to sell yet. Collect loot from fights and keep your worn gear."
+				return "Select an item for a quote.\n\n" + market
+			return "Nothing to sell yet.\n\n" + market
 		return message
 	var local: Dictionary = bag.state.get("workshop", {})
 	if local.is_empty():
@@ -491,7 +492,7 @@ static func empty_shop(bag, message: String) -> String:
 	bag.heading.text = local.merchant
 	bag.subtitle.text = local.room
 	_service(bag, local.shop, true, true)
-	return "Earn gold in fights and side trips. In Crafting, choose Here for local recipes."
+	return str(local.get("bids", "")) + "\n\nIn Crafting, choose Here for local recipes."
 
 
 static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:

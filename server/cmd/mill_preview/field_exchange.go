@@ -372,6 +372,29 @@ func (f *fieldSession) roadCleared(id string) bool {
 	}
 	return false
 }
+func (f *fieldSession) marketBids(merchant string) string {
+	x := &f.economy.Exchange
+	ids := make(map[string]bool)
+	for id := range x.Markets[merchant].Bid {
+		ids[id] = true
+	}
+	for _, y := range x.Works.Yards {
+		if y.Merchant == merchant && f.yardPairs(y) >= x.Works.LicensePairs {
+			ids[y.Demand] = true
+		}
+	}
+	var offers []string
+	for id := range ids {
+		g := f.material(id)
+		offers = append(offers, fmt.Sprintf("%s %dg", g.Name, f.localBid(g, merchant)))
+	}
+	slices.Sort(offers)
+	if len(offers) == 0 {
+		return ""
+	}
+	return "Pays per item  ·  " + strings.Join(offers, "  ·  ")
+}
+
 func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 	if merchant == "" {
 		return
@@ -396,6 +419,9 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 	}
 	if notes := x.Markets[merchant].Notes; notes != "" {
 		v.Market += "  ·  " + notes
+	}
+	if bids := f.marketBids(merchant); bids != "" {
+		v.Market += "\n" + bids
 	}
 	var bestOrder string
 	bestGold := 0

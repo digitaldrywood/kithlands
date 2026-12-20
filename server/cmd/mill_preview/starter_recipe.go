@@ -7,6 +7,7 @@ import "slices"
 type workshopGuide struct {
 	Room     string         `json:"room"`
 	Merchant string         `json:"merchant"`
+	Bids     string         `json:"bids,omitempty"`
 	Shop     string         `json:"shop"`
 	Bench    string         `json:"bench"`
 	Station  string         `json:"station"`
@@ -20,6 +21,7 @@ func (f *fieldSession) guideWorkshop(v *fieldFrame, station fieldSite) {
 	}
 	w := d.Workshop
 	g := &workshopGuide{Room: w.Name, Merchant: w.Merchant, Shop: "shop_" + d.ID, Bench: "bench_" + d.ID, Station: w.Station, Prices: map[string]int{}}
+	g.Bids = f.marketBids(g.Shop)
 	v.Workshop = g
 	market := f.economy.Exchange.Markets[g.Shop]
 	// Lead with a beginner recipe whose entire bill can be sourced here.

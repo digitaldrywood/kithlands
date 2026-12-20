@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Merchant offers and commissions
+
+In Copperbell Works, [Flint offers 17 gold for Amber](proofs/expedition-bids-x0j8OOfE/quote.webp). [Selling it](proofs/expedition-bids-x0j8OOfE/sold.webp) in headless Chrome on 21990 paid exactly 17 and left his offers visible. Workshop previews and stalls use current local prices, including earned guild demand. The nine homelands retain their customs and separate commissions. TestWorkshopMarketBids compares the previews and actual sales across all nine. TestGuildWorks checks licensed sales.
+
 ## December 19 · Clearing the stall at boot height
 
 [Rook stopping at the stall](proofs/expedition-stall-TXQXFO06/boots.webp) shows the original beam above and the corrected view below. The cutaway starts just above the bridge deck. [Fenn’s crossing](proofs/expedition-stall-TXQXFO06/grade.webp) kept the walking surface intact. Headless Chrome passed both routes on 21988. Godot field grade and botany tests passed.

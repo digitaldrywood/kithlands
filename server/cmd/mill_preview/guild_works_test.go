@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"maps"
 	"path/filepath"
 	"strings"
@@ -149,7 +150,7 @@ func TestGuildWorks(t *testing.T) {
 		f.give(y.Demand, 1)
 		before := f.Gold
 		f.commerce("sell:" + g.ID)
-		if f.Gold != before+y.Bid {
+		if f.Gold != before+y.Bid || !strings.Contains(f.frame(false).Market, fmt.Sprintf("%s %dg", g.Name, y.Bid)) {
 			t.Fatal("premium sale", y.Name)
 		}
 	}
