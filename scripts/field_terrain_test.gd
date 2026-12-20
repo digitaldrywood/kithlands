@@ -89,8 +89,8 @@ func run() -> void:
 		var chapter := {"rooms": rooms, "center": focus}
 		var water: bool = origin.id in ["alden", "oren", "sol", "rook"]
 		region.footing.configure(world, region.residents)
-		var heights := LAND.build(region, origin.id, chapter, water)
-		_check_blocks(origin.id, focus, rooms)
+		var heights := LAND.build(region, origin.id, chapter, water, region._floor_rows)
+		_check_blocks(region, origin.id, focus, rooms)
 		_check_contacts(origin.id, focus, region.batches)
 		var parts := region.find_children("*", "MeshInstance3D", false, false)
 		var mesh: Mesh = parts[0].mesh
@@ -416,7 +416,18 @@ func _verify_edge(
 			_verify(Vector3(p.x - focus.x, y - .018, p.y - focus.y), heights)
 
 
-func _check_blocks(id: String, focus: Vector2, rooms: Array) -> void:
+func _check_blocks(region: REGION, id: String, focus: Vector2, rooms: Array) -> void:
+	region._floor_rooms = rooms
+	region._floor_focus = focus
+	var reference := rooms.duplicate()
+	for z in range(-78, 79, 3):
+		for x in range(-48, 49, 3):
+			var point := focus + Vector2(x + .96, z - .02)
+			if region.distance_to_floor(point, rooms) != region.distance_to_floor(point, reference):
+				push_error("%s changed scenery clearance at %s" % [id, point])
+				failed = true
+				return
+	region._floor_rows = []
 	var patches: Array[LAND.Patch] = []
 	for room in rooms:
 		patches.append(LAND.Patch.new(room))
@@ -425,8 +436,8 @@ func _check_blocks(id: String, focus: Vector2, rooms: Array) -> void:
 		for index in blocks.size():
 			var col: int = index * LAND.BLOCK
 			var nearby: Array[LAND.Patch] = blocks[index]
-			for y in [row, mini(row + LAND.BLOCK - 1, 154)]:
-				for x in [col, mini(col + LAND.BLOCK - 1, LAND.N - 1)]:
+			for y in [row, mini(row + LAND.BLOCK, 154)]:
+				for x in [col, mini(col + LAND.BLOCK, LAND.N - 1)]:
 					var p := focus + Vector2(LAND._outer(x - 46), LAND._outer(y - 77, 75))
 					var retained := LAND.RIDGE_LIMIT
 					var omitted := INF

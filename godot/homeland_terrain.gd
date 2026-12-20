@@ -48,10 +48,23 @@ static func height_at(offset: Vector2, shore: PackedVector2Array) -> float:
 	return low * (1. - d.y) + shore[i + N].y * (d.y - d.x) + high * d.x
 
 
+static func floor_distance(p: Vector2, focus: Vector2, rows: Array) -> float:
+	var local := p - focus
+	if absf(local.x) > 44. or absf(local.y) > 75.:
+		return INF
+	var col := floori((local.x + 46.) / BLOCK)
+	var row := floori((local.y + 77.) / BLOCK)
+	var best := INF
+	for patch: Patch in rows[row][col]:
+		var gap := (p - patch.center).abs() - patch.half
+		best = minf(best, maxf(gap.x, gap.y))
+	return best
+
+
 static func _row_blocks(focus: Vector2, row: int, patches: Array[Patch]) -> Array:
 	var blocks := []
 	var north := _outer(row - 77, 75)
-	var south := _outer(mini(row + BLOCK - 1, 154) - 77, 75)
+	var south := _outer(mini(row + BLOCK, 154) - 77, 75)
 	var candidates: Array[Patch] = []
 	for room in patches:
 		var z := room.center.y - focus.y
@@ -61,7 +74,7 @@ static func _row_blocks(focus: Vector2, row: int, patches: Array[Patch]) -> Arra
 	distances.resize(candidates.size())
 	for col in range(0, N, BLOCK):
 		var west := _outer(col - 46)
-		var east := _outer(mini(col + BLOCK - 1, N - 1) - 46)
+		var east := _outer(mini(col + BLOCK, N - 1) - 46)
 		var center := focus + Vector2(west + east, north + south) * .5
 		var radius := maxf(east - west, south - north) * .5
 		var nearest := RIDGE_LIMIT
@@ -80,7 +93,7 @@ static func _row_blocks(focus: Vector2, row: int, patches: Array[Patch]) -> Arra
 
 
 static func build(
-	region: Node3D, id: String, chapter: Dictionary, water: bool
+	region: Node3D, id: String, chapter: Dictionary, water: bool, floor_rows: Array = []
 ) -> PackedVector2Array:
 	var focus: Vector2 = chapter.center
 	var grade := preload("res://homeland_grade.gd").new(id, focus)
@@ -121,6 +134,7 @@ static func build(
 		var z := _outer(j - 77, 75)
 		if j % BLOCK == 0:
 			blocks = _row_blocks(focus, j, patches)
+			floor_rows.append(blocks)
 		for i in N:
 			var nearby: Array[Patch] = blocks[floori(float(i) / BLOCK)]
 			var p := focus + Vector2(_outer(i - 46), z)

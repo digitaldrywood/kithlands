@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Scenery placement during travel
+
+Scenery reuses the terrain’s room lists while each homeland is built. The exact full search still handles the outer slopes and distant banks. All nine ordered scenery batches matched their previous hashes in headless Godot. Terrain, water and botany tests passed. [Two more Chrome laps](proofs/expedition-ground-JsfPu4xJ/scenery.csv) compare 21994 with 21995. The median first frame improved from 1123 to 1051 ms on arrival and 711 to 647 ms on return. [Glasshouse Hollow and Ashfall Orchard](proofs/expedition-ground-JsfPu4xJ/scenery.webp) retain the reef, furnace banks and road edges in the seven test views.
+
 ## December 19 · Faster terrain generation
 
 [Two Chrome laps](proofs/expedition-ground-JsfPu4xJ/travel.csv) compare exports 21993 and 21994 on the same nine stops with identical timing probes and cached light brushes. Each group of six by six ground vertices now considers every nearby room plus any candidate for the nearest distant bank. Landscape construction was faster at every stop. Median time to first frame fell from 1239 to 1123 ms on the first lap and 838 to 711 ms on the second. These are isolated local runs, including normal timing variation. [Seven browser views](proofs/expedition-ground-JsfPu4xJ/terrain.webp) show the reef and orchard with and without the HUD and three close views. Headless Godot compared all nine height and path arrays and placement lists before and after the change. Hashes matched. The terrain test checked 291,741 positions and the nearest bank at each block corner. Reusing brushes also reduced median repeat time in a separate 490-stamp test from 15.03 to 6.70 ms with identical pixels.

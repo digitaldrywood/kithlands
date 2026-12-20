@@ -143,6 +143,9 @@ var _hall: Node3D
 var _workshop: Node3D
 var _sky: Node3D
 var _building_land := false
+var _floor_rows := []
+var _floor_rooms: Array
+var _floor_focus: Vector2
 var _broad_scatter := false
 var _ferries := {}
 var _toll_site := Vector3.INF
@@ -1049,6 +1052,10 @@ func story_site(site: Dictionary) -> void:
 
 
 func distance_to_floor(p: Vector2, rooms: Array) -> float:
+	if not _floor_rows.is_empty() and is_same(rooms, _floor_rooms):
+		var distance := LAND.floor_distance(p, _floor_focus, _floor_rows)
+		if distance <= LAND.RIDGE_LIMIT:
+			return distance
 	var best := 100.0
 	for room in rooms:
 		var rect: Rect2 = room.rect
@@ -1063,7 +1070,9 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	var rooms: Array = chapter.rooms
 	var water := id in ["alden", "oren", "sol", "rook"]
 	rng.seed = id.hash()
-	var shore := LAND.build(self, id, chapter, water)
+	_floor_rooms = rooms
+	_floor_focus = focus
+	var shore := LAND.build(self, id, chapter, water, _floor_rows)
 	footing.dressing = footing.grade(Vector3(focus.x, 0, focus.y))
 	for item in chapter.evidence:
 		story_site(item)
@@ -1225,6 +1234,8 @@ func landscape(id: String, chapter: Dictionary) -> void:
 		var caldera := preload("res://caldera.gd").new()
 		_scenery(caldera)
 		caldera.setup(materials.Lava, focus, shore, batches)
+	_floor_rows.clear()
+	_floor_rooms = []
 
 
 # Collect footprints after the road union is known. Doorways can then face
