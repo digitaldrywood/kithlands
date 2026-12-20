@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Compare before selecting
+
+Hover or focus another class with the keyboard on a wide display. [Alden keeps his mail and sword](proofs/expedition-reed-Lv2DBqB7/classes.webp) while the class panel compares the hunter’s bow, leather armor, stat changes and Quickshot. [Three alternatives to the hunter](proofs/expedition-reed-Lv2DBqB7/other.webp) show signed changes in the reverse direction. The first version obscured the model with a tooltip. Inspected the replacement in both the hero and Compare views in headless Chrome. Measured all 124 ordered pairings from the server roster against the 338-pixel width in Godot. Headless field_class_picker_test.gd passed. Portrait keeps the side-by-side Compare controls.
+
 ## December 20 · Quest supplies at turn-in
 
 [Tess at the archive handoff](proofs/expedition-reed-Lv2DBqB7/handoff.webp) explains the last reed is also promised to Night of the Lanterns. The warning clears after payment. A saved Vara party in headless Chrome confirmed once and collected the reward. Focused Go tests covered all eight material overlaps with wilderness routes, including Oren’s choice of keepsake, exact and spare stock, changed inventory and duplicate payment. Tess’s patch now checks both Kest’s and Vara’s flax. Headless quest_sheet_test.gd passed.

@@ -116,6 +116,15 @@ func _run() -> void:
 	hunter.lesson.merge({"weapon": "Pinewatch longbow", "max_hp": 25, "power": 3, "armor": 1, "reach": 8.0})
 	assert(gallery._loadout(hunter).contains("Pinewatch longbow"))
 	assert(gallery._starting_stats(hunter) == "25 HP   ·   3 power   ·   1 armor   ·   8 m reach")
+	var warden: Dictionary = options[0].duplicate(true)
+	warden.lesson.merge({"max_hp": 35, "power": 3, "armor": 4, "reach": 1.75})
+	hunter.id = "hunt"
+	hunter.title = "Pine Hunter"
+	var hint := gallery._class_delta(hunter, warden)
+	assert("-10 HP" in hint and "-3 armor" in hint)
+	assert("+6.25 m reach" in hint and "power" not in hint)
+	assert("+10 HP" in gallery._class_delta(warden, hunter))
+	assert("Same starting stats" == gallery._class_delta(hunter, hunter))
 	gallery.roster = [hero]
 	gallery.index = 0
 	var data := {"party": [], "can_swap": true}
@@ -139,6 +148,8 @@ func _run() -> void:
 				assert(gallery.path == i)
 				var option: Dictionary = hero.classes[i]
 				assert(button.accessibility_name.contains(option.lesson.name))
+				button.grab_focus()
+				assert(gallery._inspected_class(hero.classes) == i)
 				assert(gallery.practice.accessibility_name.contains(option.lesson.description))
 				for key in ["title", "role", "starter_armor", "playstyle", "starter_prop"]:
 					assert(button.accessibility_name.contains(option[key]))

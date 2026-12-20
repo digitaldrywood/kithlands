@@ -1177,6 +1177,48 @@ func _starting_stats(c: Dictionary) -> String:
 	]
 
 
+func _class_delta(option: Dictionary, selected: Dictionary) -> String:
+	var first: Dictionary = option.lesson
+	var current: Dictionary = selected.lesson
+	if not first.has("reach") or not current.has("reach"):
+		return ""
+	var changes := PackedStringArray()
+	for key in ["max_hp", "power", "armor", "reach"]:
+		var difference := snappedf(first[key] - current[key], .01)
+		if is_zero_approx(difference):
+			continue
+		var stat: String = {"max_hp": "HP", "reach": "m reach"}.get(key, key)
+		var sign := "+" if difference > 0 else ""
+		changes.append(sign + str(difference).trim_suffix(".0") + " " + stat)
+	return "  ·  ".join(changes) if changes else "Same starting stats"
+
+
+func _inspected_class(choices: Array) -> int:
+	for buttons in [classes, comparisons]:
+		for i in choices.size():
+			if buttons[i].visible and buttons[i].is_hovered():
+				return i
+	for buttons in [classes, comparisons]:
+		for i in choices.size():
+			if buttons[i].visible and buttons[i].has_focus():
+				return i
+	return path
+
+
+func _draw_changes(option: Dictionary, selected: Dictionary, x: float, y: float, w: float) -> void:
+	var first: Dictionary = option.lesson
+	var lines := [
+		option.title + " vs " + selected.title,
+		_weapon(option) + "   ·   " + option.starter_armor + " armor",
+		_class_delta(option, selected),
+		"%s   ·   %d mana   ·   %.1f s cooldown" % [first.name, first.cost, first.cooldown],
+	]
+	for i in lines.size():
+		var font := bold if i == 0 else regular
+		var size := _fit_size(font, lines[i], w, 17)
+		_text(lines[i], x, y + i * 23, w, size, [GOLD, MILK, Color("8adace"), DIM][i], i == 0)
+
+
 func _loadout(c: Dictionary) -> String:
 	var text := "Level %d   ·   %s   ·   %s armor" % [starting_level, _weapon(c), c.starter_armor]
 	if c.get("armor_type") and c.armor_type != c.starter_armor:
@@ -1272,17 +1314,21 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var rank := "Lv %d   ·   %s" % [first.rank_level, first.rank_name]
 	var signature := "Lv %d   ·   %s   ·   %d heroes" % [first.level, c.signature, first.party]
 	var y := lesson.end.y + 22
-	if portrait:
-		y += 5.
-		_text(rank + "      ›      " + signature, x, y, detail_width, 17, GOLD, true)
+	var inspected := path if portrait else _inspected_class(h.classes)
+	if inspected != path:
+		_draw_changes(h.classes[inspected], c, x, y, w)
 	else:
-		_text(rank, x, y, w, 16, MILK, true)
-		y += 23.
-		_text(signature, x, y, w, 17, GOLD, true)
-	panel.draw_multiline_string(
-		regular, Vector2(x, y + 21), c.description, HORIZONTAL_ALIGNMENT_CENTER,
-		detail_width - 1, 16, 2, DIM
-	)
+		if portrait:
+			y += 5.
+			_text(rank + "      ›      " + signature, x, y, detail_width, 17, GOLD, true)
+		else:
+			_text(rank, x, y, w, 16, MILK, true)
+			y += 23.
+			_text(signature, x, y, w, 17, GOLD, true)
+		panel.draw_multiline_string(
+			regular, Vector2(x, y + 21), c.description, HORIZONTAL_ALIGNMENT_CENTER,
+			detail_width - 1, 16, 2, DIM
+		)
 	var box := begin.get_rect()
 	var hot := begin.is_hovered() or begin.has_focus()
 	var ready := _valid and actor != null and not begin.disabled
