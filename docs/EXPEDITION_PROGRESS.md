@@ -6,7 +6,7 @@ Build 03701d85 is live on port 19728 and in the [152 MiB local Mac app](../clien
 
 [Saltmaw and the chapel bell](proofs/expedition-guardian-9jPLPIVk/chapel.webp) shows the old and new fight across the top. The original F prompt offered an action the party could not perform. The revised target panel shows Night of the Lanterns at 0/1. Below, victory unlocks F to ring the bell and Y to loot Saltmaw separately. Ringing it updates the journal to return to Lio. The party stays at the chapel.
 
-TestWildGuardianPrompts, TestCrossingSequence and TestSunwashGuardianReturn cover the four district guardians, Lockjaw and the Collector. The landmark stays on the map. Early kills lead to a respawn countdown. A queued interaction cannot interrupt the fight or spend the follow-up automatically. TestStoryFightPrompts, TestWildStories and TestBakerySiteHints also passed. The headless Chrome check ran with node client/e2e/expedition-turn.mjs 22094 --wild-guardian on an isolated save.
+TestWildGuardianPrompts, TestCrossingSequence and TestSunwashGuardianReturn cover the four district guardians, Lockjaw and the Collector. The first full suite run found two older journey tests trying to use distant guarded sites. TestExchangeMiningJourney and TestSunwashJourney passed after switching to the campaign driver's walking mode. The landmark stays on the map. Early kills lead to a respawn countdown. A queued interaction cannot interrupt the fight or spend the follow-up automatically. TestStoryFightPrompts, TestWildStories and TestBakerySiteHints also passed. The headless Chrome check ran with node client/e2e/expedition-turn.mjs 22094 --wild-guardian on an isolated save.
 
 ## December 20 · Anchored facial expressions
 

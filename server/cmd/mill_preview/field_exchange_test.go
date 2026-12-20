@@ -286,7 +286,7 @@ func TestExchangeMiningJourney(t *testing.T) {
 	f.unlock("mira")
 	f.awardXP(f.rules.Levels[2])
 	f.rest(&f.Progress)
-	c := campaign{t: t, f: f, low: 100}
+	c := campaign{t: t, f: f, low: 100, walkQuests: true}
 	for turn := 0; turn < 10 && f.tradeLevel("Mining") < 5; turn++ {
 		for _, s := range []string{"iron", "silver", "crystal", "barrow"} {
 			c.visit(s)

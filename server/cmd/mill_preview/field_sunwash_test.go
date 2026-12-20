@@ -42,7 +42,7 @@ func TestSunwashJourney(t *testing.T) {
 	f.unlock("mira")
 	f.awardXP(f.rules.Levels[7])
 	f.rest(&f.Progress)
-	c := campaign{t: t, f: f, low: 100}
+	c := campaign{t: t, f: f, low: 100, walkQuests: true}
 	for _, id := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "sun_home"} {
 		c.visit(id)
 	}
