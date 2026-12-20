@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Leaded glass over the reef doors
+
+The [Glasshouse](proofs/expedition-fanlight-q9nuPBCH/glasshouse.webp) and [dispensary](proofs/expedition-fanlight-q9nuPBCH/dispensary.webp) had the same fractures above their doors as the rock wall. The four amber leaves now follow the iron ribs. The shader reuses the grain map and keeps both meshes in their original batches. The expanded scripts/field_exterior_test.gd checks the pigment, plane and radius of the thirteen rim points on both imported models. Godot --headless passed the exterior test across all nine homelands.
+
+Inspected the full 1280 × 720 views before and after the change in headless Chrome. In the [Glasshouse Hollow](proofs/expedition-fanlight-q9nuPBCH/fenn-pair.webp) and [Ashfall Orchard](proofs/expedition-fanlight-q9nuPBCH/rook-pair.webp) comparisons, the left column shows 23d01824, the right shows the revision, and the lower row hides the HUD. Fish, ash and water move between shots. The dark strip at lower left in the reef is consistent with the overhead passage casting a shadow across the curb.
+
+With FIELD_GLASS=1 and FIELD_GEOLOGY=1, node client/e2e/expedition-benchmark.mjs --compare-buildings matched 13 camera positions in the [original](proofs/expedition-fanlight-q9nuPBCH/before.json) and [revised](proofs/expedition-fanlight-q9nuPBCH/after.json) reports. The sixteen fixed views measured 59.9–60.1 FPS after loading. Native Metal comparison remains open.
+
 ## December 20 · Continuing a pinch after lifting one finger
 
 [Compare repeated pinches in Chrome](proofs/expedition-supply-D83R4L6R/pinch.webp). Each row shows the initial view, zoom in, zoom out with a replacement finger and release. The old camera on top stayed close. Below it the camera takes the new finger spacing as its starting point. Alden remained at (−43, −36) throughout the two browser runs.

@@ -20,8 +20,10 @@ const int LINEN=7;
 const int SKYLIGHT=8;
 
 const int REEF_FOOTING=9;
+const int FANLIGHT=10;
 
 int conservatory_finish(vec3 c,vec3 point){
+	if(dyed(c,vec3(255.,180.,73.))) return FANLIGHT;
 	if(dyed(c,vec3(52.,60.,77.))){
 		if(point.y<.68 && abs(length(point.xz)-2.55)<.012) return REEF_FOOTING;
 		if(point.z>2.62) return ALLOY;

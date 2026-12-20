@@ -42,6 +42,25 @@ func _check_footing(mesh: Mesh, kind: String) -> void:
 	_check(edges.size() == sides * 2, kind + " footing pigments or geometry changed")
 
 
+func _check_fanlight(mesh: Mesh, kind: String) -> void:
+	var data := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var amber := Vector3(1., pow(180. / 255., 2.2), pow(73. / 255., 2.2))
+	var rim := {}
+	for i in vertices.size():
+		var tint := Vector3(colors[i].r, colors[i].g, colors[i].b)
+		var error := (tint - amber).abs()
+		if error[error.max_axis_index()] >= .006:
+			continue
+		var v := vertices[i]
+		var offset := Vector2(v.x, v.y - 1.543)
+		_check(absf(v.z - 2.591) < .005 and offset.y >= -.005, kind + " amber outside fanlight")
+		_check(absf(offset.length() - .632) < .005, kind + " fanlight radius changed")
+		rim[roundi(absf(offset.angle()) * 12. / PI)] = true
+	_check(rim.size() == 13, kind + " missing amber fanlight sectors")
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -132,6 +151,7 @@ func _run() -> void:
 						if model == region.library.get(kind):
 							if not glazed.has(kind):
 								_check_footing(model, kind)
+								_check_fanlight(model, kind)
 							glazed[kind] = true
 					_check(model in [region.library.get("Glasshouse"), region.library.get("Dispensary")], "Unexpected glazed mesh")
 				if mesh.material_override == materials.LitSpan:

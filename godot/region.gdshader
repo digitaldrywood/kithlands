@@ -604,6 +604,30 @@ void fragment(){
 		AO=relief.b;
 		ALBEDO*=(.61+.79*relief.a)*relief.b;
 		ROUGHNESS=clamp(ROUGHNESS+.28*(.52-relief.a)-.08*cover,.21,.97);
+	} else if(conservatory && finish==FANLIGHT){
+		vec2 fan=vec2(abs(cutting.x),cutting.w-1.543);
+		vec2 folded=vec2(max(fan.x,fan.y),min(fan.x,fan.y));
+		float radius=length(fan);
+		vec2 vein=vec2(dot(folded,vec2(.92388,.38268)),dot(folded,vec2(-.38268,.92388)));
+		float leaf=length(vec2(vein.x-.331,abs(vein.y)+.16))-.261;
+		float border=radius-.536;
+		float seam=min(abs(leaf),min(abs(border),abs(radius-.152)));
+		float pixel=max(.0005,.48*fwidth(radius));
+		float lead=1.-smoothstep(.006-pixel,.006+pixel,seam);
+		float ripple=texture(grain,fan*vec2(4.2,2.7)+.19*detail).r;
+		float amber=smoothstep(-.088,.14,vein.y+.08*(ripple-.5)+.21*(radius-.36));
+		vec3 honey=mix(vec3(.81,.22,.035),vec3(1.,.74,.33),amber);
+		vec3 enamel=mix(vec3(.021,.23,.26),honey,1.-smoothstep(-pixel,pixel,leaf));
+		enamel=mix(enamel,vec3(.12,.66,.59),smoothstep(-pixel,pixel,border));
+		enamel=mix(enamel,vec3(1.,.52,.12),1.-smoothstep(.152-pixel,.152+pixel,radius));
+		float bevel=smoothstep(.006,.021,seam);
+		vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
+		float gleam=1.-smoothstep(.02,.16,abs(ray.y+.26*ray.x+.18*(stain-.5)+.08*bevel));
+		ALBEDO=mix(enamel*.24,vec3(.055,.082,.079),lead);
+		EMISSION=(enamel*(.32+.39*detail+.85*ripple)*(.7+.3*bevel)+vec3(.19,.31,.32)*gleam)*(1.-lead);
+		METALLIC=.69*lead;
+		ROUGHNESS=.14+.14*stain+.19*lead;
+		SPECULAR=.53;
 	} else if(conservatory && finish==OAK){
 		vec2 panel=vec2(cutting.x,cutting.w);
 		float id=floor(panel.x*5.538+.5);
