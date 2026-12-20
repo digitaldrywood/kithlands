@@ -241,6 +241,8 @@ func _tour() -> void:
 		await _groups("field")
 	var previous := ""
 	var route := ["fenn", "rook"] if benchmark else ["alden", "mira", "alden"]
+	if benchmark and flight:
+		route.append_array(["alden", "kest", "sol"])
 	if riding:
 		route = ["kest"]
 	if banks:
@@ -281,6 +283,14 @@ func _tour() -> void:
 			await _cache_study(snapshot, place)
 		elif banks:
 			await _bank_study(place, landmark)
+		elif benchmark and flight and place in ["alden", "kest", "sol"]:
+			game.set_process(false)
+			game.hud.hide()
+			game.sky.hide()
+			await _flight_study(place, landmark)
+			game.hud.show()
+			game.sky.show()
+			game.set_process(true)
 		elif benchmark:
 			var visitor: Node3D
 			var target: Vector3
@@ -834,6 +844,8 @@ func _flight_study(place: String, landmark: Vector3) -> void:
 	var original := camera.transform
 	var center := Vector3.INF
 	var wildlife = game.region.residents._wildlife
+	var swift: Node3D
+	var start := 0.
 	if place == "fenn":
 		for node in game.region.find_children("*", "MultiMeshInstance3D", true, false):
 			var material = node.material_override
@@ -844,6 +856,9 @@ func _flight_study(place: String, landmark: Vector3) -> void:
 		for group in wildlife._flocks:
 			if group.origin == place:
 				center = group.root.global_position
+				if group.bird:
+					swift = group.animals[0].body
+					start = -.35 - group.seed
 	if not center.is_finite():
 		push_error("Missing wildlife in " + place)
 		_failed = true
@@ -853,10 +868,16 @@ func _flight_study(place: String, landmark: Vector3) -> void:
 	camera.look_at(center - Vector3.UP * (.0 if reef else .24))
 	for frame in 121:
 		if not reef:
-			wildlife.follow(center + Vector3.RIGHT * 5., frame / 60., {"watch": 1})
+			wildlife.follow(center + Vector3.RIGHT * 5., start + frame / 60., {"watch": 1})
+		if swift:
+			camera.global_position = swift.global_position + Vector3(1.7, .32, -1.22)
+			camera.look_at(swift.global_position)
 		await RenderingServer.frame_post_draw
 		if frame % 20 == 0:
-			_capture_motion("%s-flight%02d" % [place, frame / 20], {"frame": frame})
+			var sample := {"frame": frame}
+			if swift:
+				sample.bank = rad_to_deg(swift.rotation.z)
+			_capture_motion("%s-flight%02d" % [place, frame / 20], sample)
 	await get_tree().create_timer(.5).timeout
 	camera.transform = original
 

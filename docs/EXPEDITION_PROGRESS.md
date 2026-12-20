@@ -1,8 +1,12 @@
 # Expedition production ledger
 
+## December 20 · Swifts in flight
+
+[Alden, Kest and Sol in Chrome](proofs/expedition-swifts-Pg3YlbcE/turns.webp) show the same two-second turn at three courts. Swifts now bank inward with the turn and pitch with the vertical speed. The lead bird’s inward lean varied from 14.4 to 22.2 degrees across seven samples. I inspected all 21 swift frames from the extended flight benchmark. Headless field_civic_test.gd -- --flight checked the heading against the direction of travel, lean against measured lateral acceleration and level posture at rest. Motion review for the other animal families remains open.
+
 ## December 20 · Matching Blender rebuilds
 
-The rebuild script now removes the private copy when every generated GLB matches. Use `--keep` to retain it. Mismatches and errors leave the output for inspection. Seven storage tests passed. Blender re-created region_origins byte for byte and the scratch directory disappeared. A separate cleanup retired 33 old art checks, 22 staging directories and 15 verified ad hoc Mac copies in the linked worktree. Their allocated blocks totaled 5,109,562,912 bytes before removal, excluding linked and active builds. Actual free space depends on volume sharing and snapshots.
+The rebuild script now removes the private copy when every generated GLB matches. Use `--keep` to retain it. Mismatches and errors leave the output for inspection. Seven storage tests passed. Blender re-created region_origins byte for byte and the scratch directory disappeared. A separate cleanup retired 33 old art checks, 22 staging directories and 15 verified ad hoc Mac copies in the linked worktree. Their allocated blocks totaled 5,109,542,912 bytes before removal, excluding linked and active builds. Actual free space depends on volume sharing and snapshots.
 
 ## December 20 · Healer damage during warnings
 

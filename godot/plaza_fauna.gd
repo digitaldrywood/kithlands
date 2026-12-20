@@ -113,7 +113,9 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 				+ .17 * sin(i * 3. + t * .97)
 			)
 			var rate := .57
-			if flock.local:
+			if flock.bird:
+				rate = 1.08 + .17 * .97 * cos(i * 3. + t * .97)
+			elif flock.local:
 				# Darter: bursts separated by near-still hovers. Bees work
 				# short loops, beetles make lower, more deliberate passes.
 				match flock.origin:
@@ -164,15 +166,22 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 					smoothstep(.44, 1., -lift)
 				)
 			body.rotation.x = -.19 * cos(bob)
-			if flock.local:
+			var lateral := 0.
+			if flock.local or flock.bird:
 				var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
-				var lateral := rx * rz * rate * rate / tangent.length()
+				var length := tangent.length()
+				lateral = rx * rz * rate * rate / length
+				if flock.bird:
+					var climb := .31 * 2.4 * cos(bob) - .16 * 1.5 * sin(t * 1.5)
+					body.rotation.x = -atan2(climb, rate * length)
+			if flock.local:
 				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift), lateral)
 			elif flock.fish:
 				animal.limbs[0].rotation.y = .63 * sin(t * 9.4)
 				body.rotation.y += .1 * sin(t * 9.4 - .6)
 			else:
-				body.rotation.z = (.32 + .26 * cos(t * 1.36)) * (1. + minf(0., lift))
+				var bank := -atan(lateral / 9.81) if flock.bird else .32 + .26 * cos(t * 1.36)
+				body.rotation.z = bank * (1. + minf(0., lift))
 				var glide := smoothstep(-.16, .34, sin(t * 2.81)) if flock.bird else 0.0
 				var rhythm := t * (22. if flock.bird else 38.) + i * 1.27 + .41 * sin(t * 2.13)
 				var beat := sin(rhythm)

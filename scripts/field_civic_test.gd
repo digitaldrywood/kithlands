@@ -1032,6 +1032,29 @@ func _flight(id: String) -> void:
 	check(not raised.is_equal_approx(limb.basis), id + " tail or wing stuck")
 	if not group.fish:
 		_paired_wings(id, group.animals[0])
+	if group.bird:
+		var heading_error := 0.
+		var shallow := INF
+		var steep := 0.
+		var error := 0.
+		var dt := 1. / 30.
+		for frame in 180:
+			var t := frame * dt
+			wildlife.follow(Vector3.ZERO, t - dt)
+			var before := first.position
+			wildlife.follow(Vector3.ZERO, t + dt)
+			var after := first.position
+			wildlife.follow(Vector3.ZERO, t)
+			var acceleration := (before + after - 2. * first.position) / (dt * dt)
+			var inward := Vector3.UP.cross(after - before).normalized()
+			heading_error = maxf(heading_error, first.basis.z.angle_to(after - before))
+			var bank := -first.rotation.z
+			error = maxf(error, absf(bank - atan(acceleration.dot(inward) / 9.81)))
+			shallow = minf(shallow, bank)
+			steep = maxf(steep, bank)
+		check(heading_error < .004, id + " swift flight heading %.4f" % heading_error)
+		check(shallow > 0. and steep > shallow * 2., id + " swift bank through turns")
+		check(error < .005, id + " swift bank differs from lateral acceleration %.4f" % error)
 	if id in ["brin", "oren", "rook"]:
 		check(group.animals.size() == 3 and group.animals[0].rear.size() == 2, id + " flight rig")
 		var rear: MeshInstance3D = group.animals[0].rear[0]
@@ -1083,6 +1106,8 @@ func _flight(id: String) -> void:
 		group.lift = -1.
 		wildlife.follow(Vector3(5, 0, 0), 4., {"watch": 3})
 		_paired_wings(id, group.animals[0])
+		if group.bird:
+			check(absf(first.rotation.z) < .001, id + " roosting swift still banking")
 		var low := INF
 		var parts := first.find_children("*", "MeshInstance3D", true, false)
 		parts.append(first)
