@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Changing targets during pickup
+
+If you hold the collection button on a wolf and move toward a bat, the button now updates to the bat but ignores the old click. Hiding the button or briefly changing targets also cancels the press. The keyboard shortcut still follows the current target.
+
+In [Chrome before and after](proofs/expedition-pickup-Kuii8NHF/release.webp), the top row shows the old button taking 7 gold from the bat on release. The bottom row shows both drops still available. A [new click](proofs/expedition-pickup-Kuii8NHF/fresh.webp) collected exactly 7 gold and left the wolf’s gold and item. Reproduced with expedition-loot.mjs --click-loot --moving-prompt. The old code also failed six headless mouse and touch checks. The updated field_loot_select_test.gd, field_loot_window_test.gd, field_loot_order_test.gd and field_loot_pose_test.gd passed.
+
 ## December 20 · Sharp turns on landing
 
 A mounted rider used to twist a planted foot when turning sharply on landing. The mount now slows its turn as the front feet reach the ground and takes a short recovery step when a leg runs out of reach. The movement command still takes effect immediately.

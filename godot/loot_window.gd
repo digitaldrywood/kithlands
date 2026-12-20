@@ -36,6 +36,8 @@ func _ready() -> void:
 	add_child(prompt)
 	prompt.hide()
 	_button(prompt, "Loot", _inspect)
+	prompt.button_down.connect(func(): prompt.set_meta("pressed_pile", prompt.get_meta("pile", "")))
+	prompt.hidden.connect(_cancel_prompt_press)
 	prompt.add_theme_stylebox_override("normal", _plate(DEEP, GOLD))
 	prompt.icon = ART.coffer
 	prompt.expand_icon = true
@@ -133,9 +135,17 @@ func refresh(data: Dictionary) -> void:
 			_read(_reading)
 
 
+func _cancel_prompt_press() -> void:
+	if prompt.has_meta("pressed_pile"):
+		prompt.set_meta("pressed_pile", "")
+
+
 func _inspect() -> void:
-	if prompt.visible:
-		inspect.emit(prompt.get_meta("pile"), Input.is_key_pressed(KEY_SHIFT))
+	var id: String = prompt.get_meta("pile", "")
+	var pressed: String = prompt.get_meta("pressed_pile", id)
+	prompt.remove_meta("pressed_pile")
+	if prompt.visible and id and pressed == id:
+		inspect.emit(id, Input.is_key_pressed(KEY_SHIFT))
 
 
 # One contextual action above the hotbar, even when several drops overlap.
@@ -147,6 +157,8 @@ func offer(origin: Vector2, touch: bool) -> void:
 	if not pile.near and origin.distance_squared_to(Vector2(pile.x, pile.z)) > 144.:
 		prompt.hide()
 		return
+	if prompt.get_meta("pile", "") != pile.id:
+		_cancel_prompt_press()
 	prompt.set_meta("pile", pile.id)
 	# Keep the epithet in the tooltip and full inventory heading.
 	var action := "Collect" if _automatic else "Loot"

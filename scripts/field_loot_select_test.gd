@@ -44,9 +44,54 @@ func _check_layout(prompt: Button) -> void:
 	hud.free()
 
 
+func _check_prompt_press(window, piles: Array) -> void:
+	var actions := []
+	var record := func(id: String, _quick: bool): actions.append(id)
+	window.inspect.connect(record)
+	window.refresh({"loot": piles, "auto_loot": true})
+	var prompt: Button = window.prompt
+	for touch in [false, true]:
+		window.offer(Vector2.ZERO, touch)
+		prompt.button_down.emit()
+		piles[2].x = .5
+		window.offer(Vector2.ZERO, touch)
+		_check(prompt.get_meta("pile") == "jelly", "Keyboard shortcut lost its current target")
+		prompt.button_up.emit()
+		prompt.pressed.emit()
+		_check(actions.is_empty(), "Release looted a different corpse")
+		actions.clear()
+		prompt.button_down.emit()
+		prompt.hide()
+		window.offer(Vector2.ZERO, touch)
+		prompt.button_up.emit()
+		prompt.pressed.emit()
+		_check(actions.is_empty(), "Hidden prompt kept an old click")
+		actions.clear()
+		prompt.button_down.emit()
+		piles[2].x = 1.
+		window.offer(Vector2.ZERO, touch)
+		piles[2].x = .5
+		window.offer(Vector2.ZERO, touch)
+		prompt.button_up.emit()
+		prompt.pressed.emit()
+		_check(actions.is_empty(), "Restored pile accepted an interrupted click")
+		actions.clear()
+		prompt.button_down.emit()
+		window.offer(Vector2.ZERO, touch)
+		prompt.button_up.emit()
+		prompt.pressed.emit()
+		_check(actions == ["jelly"], "Fresh click lost its intended target")
+		actions.clear()
+		piles[2].x = 1.
+	window.inspect.disconnect(record)
+	window.refresh({"loot": piles})
+	window.offer(Vector2.ZERO, false)
+
+
 func _run() -> void:
 	var window := preload("res://loot_window.gd").new()
 	root.add_child(window)
+	window.prompt.reparent(root, false)
 	var piles := []
 	for id in ["blocked", "bat", "jelly", "rat"]:
 		piles.append({"id": id, "near": id != "blocked", "name": id, "x": 1., "z": 0., "gold": 1})
@@ -85,6 +130,7 @@ func _run() -> void:
 	piles[3].x = 1.
 	piles[3].erase("quest_items")
 	window.offer(Vector2.ZERO, false)
+	_check_prompt_press(window, piles)
 	window.inspect.connect(func(id: String, quick: bool):
 		_check(not quick, "Normal click took a pile")
 		window.open(id)
@@ -122,6 +168,7 @@ func _run() -> void:
 	window.refresh({"loot": []})
 	window.offer(Vector2.ZERO, true)
 	_check(not window.prompt.visible, "Empty field still offers loot")
+	window.prompt.free()
 	window.free()
 
 	var lights := preload("res://loot_lights.gd").new()

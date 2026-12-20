@@ -305,6 +305,40 @@ try {
     await shot("live-cleared");
     assert.deepEqual(errors, []);
     console.log("PASS · Live combat and selected corpse pickup.");
+  } else if (clickLoot && process.argv.includes("--moving-prompt")) {
+    const [wolf, bat] = start.loot;
+    assert(wolf.near && bat.near);
+    await shot("wolf");
+    await page.mouse.move(640, 577);
+    await page.mouse.down();
+    await page.keyboard.down("q");
+    try {
+      await frame((f) => f.party[f.leader].x < bat.x + 0.9, 4000);
+    } finally {
+      await page.keyboard.up("q");
+    }
+    await shot("bat");
+    await page.mouse.up();
+    await shot("released");
+    const untouched = await frame(() => true);
+    assert.equal(untouched.gold, start.gold);
+    assert.deepEqual(
+      untouched.loot.map((drop) => drop.id),
+      [wolf.id, bat.id],
+    );
+    const [picked] = await Promise.all([
+      frame((f) => f.loot_receipt?.length),
+      page.mouse.click(640, 577),
+    ]);
+    assert.deepEqual(
+      picked.loot.map((drop) => drop.id),
+      [wolf.id],
+    );
+    assert.equal(picked.gold, start.gold + bat.gold);
+    assert.deepEqual(picked.loot_receipt, ["+" + bat.gold + " gold"]);
+    await shot("fresh");
+    assert.deepEqual(errors, []);
+    console.log("PASS · A held prompt never collects a replacement drop.");
   } else if (clickLoot) {
     const [wolf, bat] = start.loot;
     assert(wolf.near && bat.near && wolf.items.length === 1);
