@@ -115,6 +115,11 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 			var rate := .57
 			if flock.bird:
 				rate = 1.08 + .17 * .97 * cos(i * 3. + t * .97)
+			elif flock.fish:
+				var current: float = clock + flock.seed
+				var pulse := .97 * current - .32 * i
+				phase = .55 * current + .15 * sin(pulse) - .42 * i
+				rate = .55 + .15 * .97 * cos(pulse)
 			elif flock.local:
 				# Darter: bursts separated by near-still hovers. Bees work
 				# short loops, beetles make lower, more deliberate passes.
@@ -131,9 +136,15 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 			var rx := 1.59 - i * .08 if flock.local else 3.15 - i * .26
 			var rz := .76 + i * .12 if flock.local else 1.62 + i * .26
 			var bob := 2.4 * t + .72 * i
+			if flock.fish:
+				rx = 3.15
+				rz = 1.62
+				bob = 1.68 * t + .34 * i
 			body.position = Vector3(
 				rx * sin(phase), .31 * sin(bob) + .16 * cos(t * 1.5), rz * cos(phase)
 			)
+			if flock.fish:
+				body.position.y = .19 * sin(bob) + .13 * cos(t * 1.5)
 			if flock.local:
 				match flock.origin:
 					"oren":
@@ -158,7 +169,8 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 				var rise := lens_clearance(offset) * smoothstep(-.84, 0., lift)
 				if rise > 0.:
 					body.global_position += camera.global_basis.y * rise
-			body.rotation.y = atan2(rx * cos(phase), -rz * sin(phase))
+			var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
+			body.rotation.y = atan2(tangent.x, tangent.y)
 			if lift < 0.:
 				body.rotation.y = lerp_angle(
 					body.rotation.y,
@@ -167,18 +179,24 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 				)
 			body.rotation.x = -.19 * cos(bob)
 			var lateral := 0.
-			if flock.local or flock.bird:
-				var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
+			var speed := 0.
+			if flock.local or flock.bird or flock.fish:
 				var length := tangent.length()
+				speed = rate * length
 				lateral = rx * rz * rate * rate / length
 				if flock.bird:
 					var climb := .31 * 2.4 * cos(bob) - .16 * 1.5 * sin(t * 1.5)
-					body.rotation.x = -atan2(climb, rate * length)
+					body.rotation.x = -atan2(climb, speed)
 			if flock.local:
 				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift), lateral)
 			elif flock.fish:
-				animal.limbs[0].rotation.y = .63 * sin(t * 9.4)
-				body.rotation.y += .1 * sin(t * 9.4 - .6)
+				var climb := .19 * 1.68 * cos(bob) - .13 * 1.5 * sin(t * 1.5)
+				var beat := t * 9.4 + .84 * sin(.97 * t) + .36 * sin(2. * phase)
+				var drive := smoothstep(.65, 2.1, speed)
+				body.rotation.x = -atan2(climb, speed)
+				body.rotation.z = -atan(lateral / 6.)
+				body.rotation.y += .072 * sin(beat)
+				animal.limbs[0].rotation.y = (.42 + .24 * drive) * sin(beat - .92)
 			else:
 				var bank := -atan(lateral / 9.81) if flock.bird else .32 + .26 * cos(t * 1.36)
 				body.rotation.z = bank * (1. + minf(0., lift))

@@ -170,6 +170,7 @@ func _tour() -> void:
 	var bound := _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
+	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
@@ -201,6 +202,7 @@ func _tour() -> void:
 		bound = _foot_bridge or _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		pivot = "pivot=1" in flags
+		shoal = "shoal=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
 		square = "square=1" in flags
@@ -345,6 +347,8 @@ func _tour() -> void:
 				await _pivot_study(place, game.actors[snapshot.party[int(snapshot.leader)].id])
 			if flight:
 				await _flight_study(place, landmark)
+			if shoal and place == "fenn":
+				await _flight_study(place, landmark, true)
 			if ash_trail and place == "rook":
 				await _ash_study()
 			if square and place in ["rook", "fenn"]:
@@ -914,14 +918,15 @@ func _pivot_study(place: String, leader: Node3D) -> void:
 	camera.transform = original
 
 
-func _flight_study(place: String, landmark: Vector3) -> void:
+func _flight_study(place: String, landmark: Vector3, shoal := false) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
 	var center := Vector3.INF
 	var wildlife = game.region.residents._wildlife
-	var swift: Node3D
+	var subject: Node3D
 	var start := 0.
-	if place == "fenn":
+	var reef := place == "fenn" and not shoal
+	if reef:
 		for node in game.region.find_children("*", "MultiMeshInstance3D", true, false):
 			var material = node.material_override
 			if material is ShaderMaterial and material.shader == preload("res://reef_current.gdshader"):
@@ -931,28 +936,29 @@ func _flight_study(place: String, landmark: Vector3) -> void:
 		for group in wildlife._flocks:
 			if group.origin == place:
 				center = group.root.global_position
-				if group.bird:
-					swift = group.animals[0].body
+				if group.bird or shoal:
+					subject = group.animals[0].body
 					start = -.35 - group.seed
 	if not center.is_finite():
 		push_error("Missing wildlife in " + place)
 		_failed = true
 		return
-	var reef := place == "fenn"
 	camera.global_position = center + (Vector3(0., 1.2, 7.4) if reef else Vector3(2.8, 1.1, 1.9))
 	camera.look_at(center - Vector3.UP * (.0 if reef else .24))
 	for frame in 121:
 		if not reef:
 			wildlife.follow(center + Vector3.RIGHT * 5., start + frame / 60., {"watch": 1})
-		if swift:
-			camera.global_position = swift.global_position + Vector3(1.7, .32, -1.22)
-			camera.look_at(swift.global_position)
+		if subject:
+			var offset := Vector3(.15, .18, 1.42) if shoal else Vector3(1.7, .32, -1.22)
+			camera.global_position = subject.global_position + offset
+			camera.look_at(subject.global_position)
 		await RenderingServer.frame_post_draw
 		if frame % 20 == 0:
 			var sample := {"frame": frame}
-			if swift:
-				sample.bank = rad_to_deg(swift.rotation.z)
-			_capture_motion("%s-flight%02d" % [place, frame / 20], sample)
+			if subject:
+				sample.bank = rad_to_deg(subject.rotation.z)
+				sample.pitch = rad_to_deg(subject.rotation.x)
+			_capture_motion("%s-%s%02d" % [place, "shoal" if shoal else "flight", frame / 20], sample)
 	await get_tree().create_timer(.5).timeout
 	camera.transform = original
 

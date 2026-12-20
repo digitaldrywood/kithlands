@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Fish at the Glasshouse plaza
+
+[Swimming and turning](proofs/expedition-shoal-bBsqrLxs/turn.webp) shows the old pass above the revision. The four plaza fish now follow staggered phases of a shared ellipse, pitch with the vertical speed, bank into turns and drive the tail harder at speed. Adjacent fin panels meet along their rays. The 30-second headless flight test measured minimum center spacing increasing from 0.127 to 0.614 m and peak heading error falling from 43.88° to 4.13°. Run `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --flight`.
+
+`FIELD_SHOAL=1 FIELD_GEOLOGY=1 FIELD_GLASS=1 node client/e2e/expedition-benchmark.mjs PORT` recorded 23 frames in each isolated Chrome run on ports 22246 and 22247. Inspected the seven swimming frames, [arrivals with and without HUD](proofs/expedition-shoal-bBsqrLxs/arrivals.webp) and [three geology and nine building views](proofs/expedition-shoal-bBsqrLxs/views.webp). The 16 fixed cameras matched. The seven arrival and geology views held 16.6–16.7 ms median and unchanged draw counts, with atoll p95 going from 18.6 to 21.9 ms. These views do not measure close-up fish cost. Native Metal comparison remains open.
+
 ## December 20 · Keepsake history
 
 [Returning the stamp and reading the entry](proofs/expedition-keepsakes-bibFgoJc/receipt.webp) in Chrome with tablet touch emulation. Journal → Done keeps the return, the host’s closing words, the paid reward and a link to the original errand. TestKeepsakeReturn reproduced a missing entry for Alden before the fix. TestKeepsakeReturn and TestKeepsakeFromCamp passed across nine homelands, including duplicate reply protection, travel, receipt recovery, eight newer rewards and reload. Saves with no payout record and no matching recent receipt retain the story without inventing a payout.

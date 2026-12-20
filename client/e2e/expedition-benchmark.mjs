@@ -15,6 +15,7 @@ const bridgeJump =
   footBridge || bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
 const pivot = process.env.FIELD_PIVOT === "1";
+const shoal = process.env.FIELD_SHOAL === "1";
 const flight = process.env.FIELD_FLIGHT === "1";
 const ashTrail = process.env.FIELD_ASH_TRAIL === "1";
 const square = process.env.FIELD_SQUARE === "1";
@@ -347,7 +348,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold)|-atoll|-speaker\d+|-pivot\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold)|-atoll|-speaker\d+|-pivot\d+|-shoal\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -395,6 +396,7 @@ async function capture(dir) {
         (sweep ? "&reef_sweep=1" : "") +
         (coast ? "&coast_motion=1" : "") +
         (pivot ? "&pivot=1" : "") +
+        (shoal ? "&shoal=1" : "") +
         (flight ? "&flight=1" : "") +
         (ashTrail ? "&ash_trail=1" : "") +
         (square ? "&square=1" : "") +
@@ -492,6 +494,7 @@ async function capture(dir) {
                 (sweep ? 16 : 0) +
                 (coast ? 27 : 0) +
                 (pivot ? 14 : 0) +
+                (shoal ? 7 : 0) +
                 (flight ? 35 : 0) +
                 (ashTrail ? 3 : 0) +
                 (square ? 32 : 0) +

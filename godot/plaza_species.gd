@@ -158,8 +158,13 @@ func _flank(r: Vector4, angle: float) -> Vector3:
 	return Vector3(r.z * sin(angle) * (1. - .18 * maxf(0., height)), r.y + r.w * height, r.x)
 
 
-func _scales(rows: Array) -> void:
-	var sides := 20
+func _scales(sections: Array) -> void:
+	var rows: Array[Vector4] = []
+	for i in sections.size() - 1:
+		for j in 4:
+			rows.append(sections[i].lerp(sections[i + 1], j * .25))
+	rows.append(sections.back())
+	var sides := 36
 	for i in rows.size():
 		var row: Vector4 = rows[i]
 		for j in sides:
@@ -174,7 +179,10 @@ func _scales(rows: Array) -> void:
 			ink = ink.lerp(paint("10223e"), 1. - smoothstep(.008, .032, bars))
 			ink = ink.lerp(paint("db9951"), smoothstep(.095, .154, band))
 			ink = ink.lerp(paint("d9ddb6"), 1. - smoothstep(-.86, -.22, h))
-			ink = ink.lerp(paint("ecc980"), .78 * (1. - smoothstep(.01, .21, absf(h - .18))))
+			var stripe := absf(h - .16 - .07 * sin(23. * p.z))
+			ink = ink.lerp(paint("ecc980"), .89 * (1. - smoothstep(.015, .128, stripe)))
+			if absf(h) < .69 and p.z < .096 and i % 3 == (j % 2):
+				ink = ink.lerp(paint("97cfd0"), .085)
 			_points.append(p)
 			_normals.append(along.cross(around).normalized())
 			_paint.append(ink)
@@ -190,12 +198,15 @@ func _scales(rows: Array) -> void:
 func _fish(part: int):
 	if part == 1:
 		for s: float in [-1., 1.]:
-			var base := Y * s * .008
-			for i in 7:
-				var t := float(i) / 7.
-				var b := Vector3(0, s * (.134 * t + .008), -.124 - .055 * t * t)
-				var c := Vector3(0, b.y + s * .02, b.z - .017 * t)
-				quad(base, b, c, base, "f3ad32" if i % 2 else "ee7525")
+			var root := Vector3(0, 0, .004)
+			var tip := Vector3(0, 0, -.096)
+			for i in 10:
+				var t := float(i + 1) / 10.
+				var base := Vector3(0, s * .011 * t, .004)
+				var edge := Vector3(0, s * .136 * t, -.096 - .086 * t * t)
+				quad(root, tip, edge, base, "67372b" if i == 9 else "f3ad32" if i % 3 else "ce6525")
+				root = base
+				tip = edge
 		return
 	_scales(
 		[
@@ -213,16 +224,19 @@ func _fish(part: int):
 			Vector4(.199, -.013, .005, .008)
 		]
 	)
-	for i in 11:
-		var t := float(i) / 11.
-		var b := Vector3(0, .16 - .074 * t * t, .056 - t * .19)
-		quad(
-			Vector3(0, .09, .05),
-			b,
-			b - Z * .021 - Y * .014 * t,
-			Vector3(0, .06, -.085),
-			"23787b" if i % 2 else "46a6a8"
-		)
+	for side: float in [-1., 1.]:
+		var base := Vector3(0, side * .092, .084)
+		var edge := Vector3(0, side * .111, .084)
+		for i in 16:
+			var t := float(i + 1) / 16.
+			var spine := Vector3(0, side * (.092 - .08 * t * t), .084 - .218 * t)
+			var ray := Vector3(0, side * (.107 + .058 * sin(PI * pow(t, .72)) - .043 * t * t), .084 - .24 * t)
+			var rim := edge.lerp(base, .12)
+			var next := ray.lerp(spine, .12)
+			quad(base, rim, next, spine, "1b6a7a" if i % 3 else "37959c")
+			quad(rim, edge, ray, next, "e9be6c")
+			base = spine
+			edge = ray
 	for side: float in [-1., 1.]:
 		_eye(Vector3(.039 * side, .027, .137), side, .018)
 		quad(

@@ -1133,7 +1133,29 @@ func _flight(id: String) -> void:
 	var raised := limb.basis
 	wildlife.follow(Vector3.ZERO, 1.58)
 	check(not raised.is_equal_approx(limb.basis), id + " tail or wing stuck")
-	if not group.fish:
+	if group.fish:
+		var heading_error := 0.
+		var least := INF
+		var peak_bank := 0.
+		var dt := 1. / 30.
+		for frame in 900:
+			var t := frame * dt
+			wildlife.follow(Vector3.ZERO, t - dt)
+			var before: Array = group.animals.map(func(a): return a.body.position)
+			wildlife.follow(Vector3.ZERO, t + dt)
+			var after: Array = group.animals.map(func(a): return a.body.position)
+			wildlife.follow(Vector3.ZERO, t)
+			for i in group.animals.size():
+				var fish: Node3D = group.animals[i].body
+				heading_error = maxf(heading_error, fish.basis.z.angle_to(after[i] - before[i]))
+				peak_bank = maxf(peak_bank, -fish.rotation.z)
+				for j in i:
+					least = minf(least, fish.position.distance_to(group.animals[j].body.position))
+		print("Shoal heading error %.2f degrees, closest %.3f m, bank %.2f degrees" % [rad_to_deg(heading_error), least, rad_to_deg(peak_bank)])
+		check(heading_error < .095, "Fish swimming across their heading")
+		check(least > .46, "Fish crossing through one another")
+		check(peak_bank > .08 and peak_bank < .45, "Fish need a gentle bank in turns")
+	else:
 		_paired_wings(id, group.animals[0])
 	if group.bird:
 		var heading_error := 0.
