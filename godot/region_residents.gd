@@ -301,6 +301,8 @@ func _circle(id: String, center: Vector2) -> void:
 		var actor: Dictionary = locals.back()
 		actor.origin = id
 		Circle.join(actor, id, c, side)
+		if i == 1:
+			actor.partner = locals[-2]
 		if traditions.has(id):
 			actor.custom = traditions[id]
 			actor.visitor = circles[actor.custom.source]
@@ -697,7 +699,7 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			continue
 		var t: float = clock + entry.phase
 		if entry.has("square"):
-			_work_shift(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), report)
+			_work_shift(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), report, visitors)
 			if entry.has("cue") and entry.cue.visible:
 				captions.append(entry.cue)
 			_ground(entry, point)
@@ -715,8 +717,8 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 		_ground(entry, point)
 
 
-func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Dictionary) -> void:
-	Circle.advance(entry, point, t, dt, sky)
+func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Dictionary, visitors: Array[Rect2] = []) -> void:
+	Circle.advance(entry, point, t, dt, sky, visitors)
 	var body: Node3D = entry.body
 	if body.has_node("Tail"):
 		return

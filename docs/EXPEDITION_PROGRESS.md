@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Making room at the quay
+
+At Sailcloth Quay the hero could hide Moss, and clicking the visible story label could send the hero walking. [Before and after](proofs/expedition-neighbors-gkmDElpr/quay.webp) shows the pair stepping clear, the label opening A borrowed light and Nix answering mouse and emulated touch input. Both neighbors respond while their shared prompt is visible. [The return visit](proofs/expedition-neighbors-gkmDElpr/return.webp) follows the mail skiff choice at dusk, the nighttime keepsake and the three gold reward. The completed choice and three gold survived a browser server restart with an isolated save. Headless sign and civic checks covered hidden prompts, trading partners and both sides of a crowd across nine ancestries at 30, 60 and 120 Hz. Physical tablet interaction and native motion still need inspection.
+
 ## December 20 · Reading the next automatic action
 
 The target frame shows the controlled hero’s automatic action and estimated time until it is ready, with distance and a short phase number. The server uses the current patient decision, attack clock, haste duration and mana regeneration. Priorities can change before the action lands. [Fenn at level one](proofs/expedition-auto-7f3XMFdo/healing.webp) switched from healing to attacking after a mantis lunge. [Rowan against Vesper](proofs/expedition-auto-7f3XMFdo/tank.webp) shows the countdown during a cast, interruption, second phase and manual camera turn. The Chrome portrait run used expedition-party-battle.mjs with --court --tall --counter --melee-view and defeated Vesper. TestFocusBasicAction checks a handoff, expiring haste, mana, healing, channeling, idle targets and range. The headless target test covered ten enemy families. The generic balance simulator was a separate smoke test.

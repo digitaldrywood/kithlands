@@ -875,6 +875,35 @@ func _instructor_route(id: String, hz: int) -> void:
 	residents.report = {}
 
 
+func _square_visitors(id: String, hz: int, side: float) -> void:
+	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
+	residents._person(id, Vector3.ZERO, 1, "Trader")
+	var entry: Dictionary = residents.locals.back()
+	WARDROBE.Circle.join(entry, id, {"hours": [{"act": "pass"}]}, side)
+	var report := {"watch": 0, "place": id}
+	var rig: Node3D = entry.rig
+	var crowd: Array[Rect2] = [residents.visitor_bounds(Vector3.ZERO), Rect2(-1., -1.8, 2., 1.)]
+	var label := "%s %d Hz side %.0f" % [id, hz, side]
+	var previous := Vector2.ZERO
+	var peak := 0.
+	for i in 5 * hz:
+		var dt := (.65 if i % 2 else 1.35) / hz
+		if i == 3 * hz:
+			crowd.clear()
+		residents._work_shift(entry, Vector3.ZERO, float(i) / hz, dt, report, crowd)
+		residents._ground(entry, Vector3.ZERO)
+		var at := Vector2(rig.position.x, rig.position.z)
+		peak = maxf(peak, previous.distance_to(at) / dt)
+		previous = at
+		if i >= 2 * hz and i < 3 * hz:
+			var gap := WARDROBE.Circle._clearance(at, crowd)
+			check(at.x * side > .2, label + " crossed the other trader")
+			check(gap >= .49 * maxf(1., rig.scale.x), label + " visitor clearance %.3f" % gap)
+			check(entry.velocity.length() < .01, label + " did not settle")
+	check(peak <= 1.66 and previous.length() < .3 and not entry.has("aside"), label + " did not walk back")
+	residents.elevation = Callable()
+
+
 func _square_steps(id: String, hz: int, festival: bool, uneven := false) -> float:
 	if uneven:
 		residents.elevation = func(at: Vector3) -> float: return .06 * at.x - .09 * at.z
@@ -1339,6 +1368,9 @@ func _run() -> void:
 		quit(1 if failed else 0)
 		return
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+		for hz in [30, 60, 120]:
+			for side in [-1., 1.]:
+				_square_visitors(id, hz, side)
 		for festival in [false, true]:
 			var baseline := _square_steps(id, 30, festival)
 			check(absf(_square_steps(id, 60, festival, true) - baseline) < .01, id + " uneven square steps")

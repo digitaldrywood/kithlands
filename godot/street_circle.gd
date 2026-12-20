@@ -39,8 +39,37 @@ static func join(actor: Dictionary, id: String, circle: Dictionary, side: float)
 		actor.cue = cue
 
 
+static func _clearance(at: Vector2, visitors: Array[Rect2]) -> float:
+	var gap := INF
+	for box in visitors:
+		gap = minf(gap, at.distance_to(at.clamp(box.position, box.end)))
+	return gap
+
+
+static func _make_room(a: Dictionary, goal: Vector2, visitors: Array[Rect2]) -> Vector2:
+	var clearance := .49 * maxf(1., a.rig.scale.x)
+	var margin := .16 if a.has("aside") else 0.
+	if visitors.is_empty() or _clearance(goal, visitors) >= clearance + margin:
+		a.erase("aside")
+		return goal
+	var home := Vector2(a.home.x, a.home.z)
+	var best: Vector2 = a.get("aside", home)
+	var score := _clearance(best, visitors)
+	if score < clearance:
+		for offset in [Vector2(.32, -.96), Vector2(.32, .96), Vector2(1., 0.), Vector2(.85, -.75), Vector2(.85, .75)]:
+			var candidate := home + Vector2(offset.x * a.side, offset.y)
+			var gap := _clearance(candidate, visitors)
+			if gap > score:
+				score = gap
+				best = candidate
+				if score >= clearance + .1:
+					break
+	a.aside = best
+	return best
+
+
 static func advance(
-	a: Dictionary, point: Vector3, t: float, dt: float, report: Dictionary
+	a: Dictionary, point: Vector3, t: float, dt: float, report: Dictionary, visitors: Array[Rect2] = []
 ) -> void:
 	var blend := 1. - exp(-dt * 5.)
 	var side: float = a.side
@@ -74,17 +103,20 @@ static func advance(
 	var h: Vector3 = a.home
 	var offset: float = side * (.26 - .32 * reach) if trade or both else side * .16
 	var last: float = rig.position.x
-	rig.position.x = lerpf(last, h.x + offset, blend)
 	var previous_z := rig.position.z
 	var orbit := maxf(0., rhythm * side) if festival else 0.
-	rig.position.z = lerpf(previous_z, h.z + .68 * orbit, blend)
+	var goal := _make_room(a, Vector2(h.x + offset, h.z + .68 * orbit), visitors)
+	var start := Vector2(last, previous_z)
+	var next := start.move_toward(goal, minf(start.distance_to(goal) * blend, 1.65 * dt))
+	rig.position.x = next.x
+	rig.position.z = next.y
 	var shift := Vector3(rig.position.x - last, 0., rig.position.z - previous_z)
 	a.velocity = shift / maxf(dt, .0001)
 	a.path = a.get("path", 0.) + shift.length()
 	a.weight = lerpf(a.get("weight", 0.), smoothstep(.025, .79, a.velocity.length()), 1. - exp(-dt * 12.))
 	var near := point.distance_squared_to(h) < 3.4
 	var yaw := (
-		atan2(point.x - h.x, point.z - h.z) if near else -side * (1.4 if trade or speaking else .82)
+		atan2(point.x - rig.position.x, point.z - rig.position.z) if near else -side * (1.4 if trade or speaking else .82)
 	)
 	if festival and not near:
 		yaw = lerp_angle(-side * 1.48, -side * 2.36, orbit)

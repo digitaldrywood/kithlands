@@ -241,7 +241,8 @@ static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> S
 	var page := ""
 	var nearest := INF
 	for person in people:
-		var tag: Label3D = person.get("nameplate", person.get("cue"))
+		var speaker: Dictionary = person.get("partner", person)
+		var tag: Label3D = speaker.get("nameplate", speaker.get("cue"))
 		if not tag or not tag.is_visible_in_tree() or not (tag.layers & camera.cull_mask) or camera.is_position_behind(tag.global_position):
 			continue
 		var caption := caption_bounds(camera, tag)
@@ -251,10 +252,10 @@ static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> S
 			score = -1. / (1. + score)
 		else:
 			var rig: Node3D = person.get("rig")
-			if not rig or not rig.is_visible_in_tree():
+			if not rig or not rig.is_visible_in_tree() or (person.has("body") and not person.body.visible):
 				continue
 			var feet := rig.global_position
-			var height := tag.global_position - feet
+			var height := rig.global_basis * tag.position if person.has("partner") else tag.global_position - feet
 			if camera.is_position_behind(feet):
 				continue
 			var low := camera.unproject_position(feet + height * .08)
@@ -267,7 +268,7 @@ static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> S
 			continue
 		nearest = score
 		page = "mentor" if person.has("nameplate") else "circle"
-		if person.get("exchange", false):
+		if speaker.get("exchange", false):
 			page = "exchange"
 	return page
 

@@ -1022,9 +1022,11 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		var station: String = region._outposts.pick(camera, mouse, stations, hud.touch)
 		if station:
 			return {"order": "use:" + station}
-		var page := Sign.resident_page(region.residents.locals, camera, mouse)
-		if page:
-			return {"page": page}
+		for land in [region, wilderness, frontier]:
+			if land.visible and not land.residents.captions.is_empty():
+				var page := Sign.resident_page(land.residents.locals, camera, mouse)
+				if page:
+					return {"page": page}
 	var meeting := envoy.pick(camera, mouse, hud.touch)
 	if meeting and not state.combat:
 		return {"order": meeting}
@@ -2383,9 +2385,11 @@ func _follow_party(dt: float) -> void:
 					subjects.append(member)
 			for rect in Sign.clearances(camera, subjects, actors):
 				hud.skill_obstacles.append(Rect2(rect.position / hud.sheet.scale, rect.size / hud.sheet.scale).grow(12.))
-	if booted and hud.visible and not region.residents.captions.is_empty():
-		var leader: Node3D = actors[state.party[int(state.leader)].id]
-		Sign.arrange_captions(camera, region.residents.captions, leader)
+	if booted and hud.visible:
+		for land in [region, wilderness, frontier]:
+			if land.visible and not land.residents.captions.is_empty():
+				var leader: Node3D = actors[state.party[int(state.leader)].id]
+				Sign.arrange_captions(camera, land.residents.captions, leader)
 	# Ordinary names yield to the party panel as the camera moves. Cast
 	# warnings and the selected target have their own presentation.
 	if booted and (envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
