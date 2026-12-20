@@ -727,6 +727,14 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		var leg := _legs[i]
 		var raised := leg.contact.y > .0001
 		leg.pose(_barrel.transform, _cycle, _weight, leap, stride, _direction, self, incline)
+		if leap and leap.flight >= .85 and leg.contact.y <= .0001:
+			if not (leap.fore_landed if leg.fore else leap.hind_landed):
+				if leg.fore:
+					leap.fore_landed = true
+				else:
+					leap.hind_landed = true
+				var sole := Vector3(0., -leg.rest.y, leg.SOLE_FORWARD)
+				leap.hoof_landed.emit(leg.fore, leg.foot.to_global(sole))
 		if audible and individual and raised and leg.contact.y <= .0001:
 			hoof_position = leg.contact
 			hoofbeat.emit(false)

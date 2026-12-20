@@ -51,6 +51,7 @@ func _jumps(fx: Feedback) -> void:
 	fx.jump(here, "alden", "rook", false, false)
 	fx.hoofbeat(false, here, "alden")
 	fx.mounted_jump(false, here, "alden", "drake", false)
+	fx.mounted_touchdown(false, here, "alden", "drake", false)
 	AudioServer.set_bus_volume_linear(effects, 1.)
 	_check(fx.voices == 0, "muted jump allocated voices")
 	for pair in [false, true]:
@@ -69,6 +70,22 @@ func _jumps(fx: Feedback) -> void:
 		_check(paw and paw.stream == fx.sounds[cue] and paw.bus == &"Effects", cue)
 		await _listen(cue, "Effects")
 		await _released(fx, cue)
+	for model in ["bay", "lynx"]:
+		var cue := "pad" if model == "lynx" else "hoof"
+		for reduced in [false, true]:
+			var label := "%s landing reduced=%s" % [model, reduced]
+			captures.Effects.clear_buffer()
+			fx.mounted_touchdown(true, here, "alden", model, reduced)
+			await create_timer(.1).timeout
+			var hind := Vector2(.4, -2.)
+			fx.mounted_touchdown(false, hind, "alden", model, reduced)
+			var beat := fx.get_child(-1) as AudioStreamPlayer3D
+			_check(beat and beat.stream == fx.sounds[cue], label + " rear contact")
+			_check(beat and beat.global_position.is_equal_approx(Vector3(hind.x, 1., hind.y)), label + " rear location")
+			var trim := -21. if reduced else -14.
+			_check(beat and is_equal_approx(beat.volume_db, fx._effect_db(cue) + trim), label + " rear level")
+			await _listen(label, "Effects")
+			await _released(fx, label)
 	var accents := {"nightfin": "fin", "lynx": "glaze", "drake": "wings", "moonclaw": "lames", "groveback": "sprig"}
 	for model in accents:
 		for landing in [false, true]:

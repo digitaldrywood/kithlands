@@ -147,6 +147,13 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if "--impact" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
+			_rider_contact(card, profile, economy.mounts[card.id].model, 30)
+		quit(int(failed))
+		return
 	if OS.get_cmdline_user_args().is_empty() or "--standing-turns" in OS.get_cmdline_user_args():
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)
@@ -682,6 +689,8 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var shift := 0.
 	var rise := 0.
 	var reduced_rise := 0.
+	var touchdown := Vector2(INF, INF)
+	var absorption := Vector2(INF, INF)
 	var last_offset := Vector3.ZERO
 	var rise_speed := 0.
 	var fin_lift := 0.
@@ -761,6 +770,12 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			supported = _span(supported, height)
 			rigid = _span(rigid, height - (saddle.global_basis * actual).y)
 		if actor.jumping and not legs.is_empty():
+			var arc = actor.bones.leap
+			var jump_index := 0 if tick < rate * 2 else 1
+			if arc.flight >= 1. and is_inf(touchdown[jump_index]):
+				touchdown[jump_index] = actual.y
+			if (arc.flight - 1.) * arc.airtime >= arc._absorb and is_inf(absorption[jump_index]):
+				absorption[jump_index] = actual.y
 			if tick < rate * 2:
 				reduced_rise = maxf(reduced_rise, actual.y)
 			else:
@@ -799,6 +814,11 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 		check(absf(reduced_rise - rise * .44) < .002, model + " missed reduced rise")
 		print(model, " ", appearance, " ", rate, " Hz stirrup rise ", rise, " peak speed ", rise_speed)
 		check(rise > .012 and rise < .1 and rise_speed < .8, model + " missed jump rise")
+		print(model, " rider support at contact ", touchdown, " compression ", absorption)
+		for i in 2:
+			var peak := reduced_rise if i == 0 else rise
+			check(touchdown[i] > .4 * peak and touchdown[i] < peak, model + " rider sat before forefoot contact")
+			check(absorption[i] > .28 * peak and absorption[i] < .65 * peak, model + " lost support at maximum compression")
 	check(shift < .002, model + " seat slipped " + appearance)
 	check(slip < .002, model + " lost stirrup contact")
 	check(gap < .002, model + " lost rein contact")
@@ -1356,6 +1376,8 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 		var front := INF
 		var rear := INF
 		var hind_contacts := {}
+		var landings := []
+		arc.hoof_landed.connect(func(fore: bool, at: Vector3): landings.append([fore, at]))
 		var previous := Vector2.ZERO
 		for tick in range(-rate, ceili(arc._duration * rate) + (rate if pace > 0. else rate / 3)):
 			var jumping := tick >= 0 and tick * dt < arc._duration and arc.advance(dt)
@@ -1398,6 +1420,15 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 						slide = maxf(slide, movement)
 						planted[leg] = true
 				last[leg] = {"sole":sole, "toe":toe, "down":down}
+			var expected := int(is_finite(front)) + int(is_finite(rear))
+			check(landings.size() == expected, model + " landing feedback mistimed or repeated")
+			for index in mini(expected, landings.size()):
+				var fore := index == 0
+				if arc._elapsed != (front if fore else rear):
+					continue
+				var offset := 1 if fore else 0
+				var at: Vector3 = landings[index][1]
+				check(landings[index][0] == fore and (at.distance_to(feet[offset]) < .001 or at.distance_to(feet[offset + 2]) < .001), model + " landing away from hoof")
 			for pair in 2:
 				var separation: float = feet[pair].distance_to(feet[pair + 2])
 				clearance = minf(clearance, separation)

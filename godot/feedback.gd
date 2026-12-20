@@ -403,6 +403,13 @@ func hoofbeat(pair: bool, here: Vector2, zone: String, model := "", trim := 0.) 
 	play_effect(cue, here, trim + (-9. if pair else -12.), pitch)
 
 
+func mounted_touchdown(fore: bool, here: Vector2, zone: String, model: String, reduced: bool) -> void:
+	if fore:
+		mounted_jump(true, here, zone, model, reduced)
+	else:
+		hoofbeat(false, here, zone, model, -9. if reduced else -2.)
+
+
 func mounted_jump(landing: bool, here: Vector2, zone: String, model: String, reduced: bool) -> void:
 	var trim := -7. if reduced else 0.
 	hoofbeat(landing, here, zone, model, trim)

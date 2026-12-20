@@ -1,6 +1,7 @@
 extends RefCounted
 
 signal contact(landing: bool)
+signal hoof_landed(fore: bool, at: Vector3)
 
 const TAKEOFF := .145
 const TOUCHDOWN := .825
@@ -9,6 +10,8 @@ const HIND_TOUCHDOWN := .10
 const PRELOAD_DEPTH := .82
 
 var mounted := false
+var fore_landed := false
+var hind_landed := false
 var flight := 0.
 var pitch := 0.
 var rider_rise := 0.
@@ -164,7 +167,9 @@ func _bound(dt: float) -> bool:
 	var brace := smoothstep(.68, .98, flight) * (1. - smoothstep(landing, landing + _absorb, _elapsed))
 	neck_pitch = _amount * (.065 * blend + .145 * stretch - .14 * brace + .055 * recovery * (1. - recovery))
 	head_pitch = -.62 * pitch - .45 * neck_pitch + _amount * .055 * stretch
-	rider_rise = _amount * smoothstep(.065, _launch + .12, _elapsed) * (1. - smoothstep(.56, 1. + _absorb / airtime, flight))
+	var settle := smoothstep(.56, 1. + _absorb / airtime, flight)
+	var support := 1. - .54 * settle - .46 * recovery
+	rider_rise = _amount * smoothstep(.065, _launch + .12, _elapsed) * support
 	var fold := push * (1. - reach)
 	var front_y := maxf(0., lift - _clearance * reach) + .38 * _amount * fold
 	var extension := .57 - .16 * smoothstep(.84, 1., flight)

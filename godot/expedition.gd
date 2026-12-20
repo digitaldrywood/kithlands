@@ -776,6 +776,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var profile: Dictionary = world.get("jumps", {}).get(leader.hero_id, {})
 			if actor and actor.jump(profile, shelf.settings.values.motion > 0):
 				actor.bones.leap.contact.connect(_jump_contact.bind(actor, leader.hero_id))
+				if actor.mount:
+					actor.bones.leap.hoof_landed.connect(_mounted_landing.bind(actor))
 				get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_ESCAPE and auto_run:
@@ -1551,10 +1553,20 @@ func _hoofbeat(pair: bool, actor: Node3D) -> void:
 	feedback.hoofbeat(pair, Vector2(actor.position.x, actor.position.z), climate.active, actor._mount_model)
 
 
+func _mounted_landing(fore: bool, at: Vector3, actor: Node3D) -> void:
+	var here := Vector2(at.x, at.z)
+	var reduced: bool = shelf.settings.values.motion > 0
+	if actors.get(state.party[int(state.leader)].id) == actor:
+		_trail(at, 1.48 if fore else .94)
+	feedback.mounted_touchdown(fore, here, climate.active, actor._mount_model, reduced)
+
+
 func _jump_contact(landing: bool, actor: Node3D, origin: String) -> void:
+	if landing and actor.mount:
+		return
 	var here := Vector2(actor.position.x, actor.position.z)
 	if actors.get(state.party[int(state.leader)].id) == actor:
-		_trail(actor.position, (1.48 if actor.mount else 1.18) if landing else .82)
+		_trail(actor.position, 1.18 if landing else .82)
 	if actor.mount:
 		feedback.mounted_jump(landing, here, climate.active, actor._mount_model, shelf.settings.values.motion > 0)
 	else:

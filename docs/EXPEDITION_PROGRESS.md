@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Rider support through touchdown
+
+At peak compression the bay rider’s hips settled to within a millimeter of the saddle. The revised jump keeps weight in the stirrups through compression and releases it during recovery. The 30 Hz moving test measured 40 mm of lift at first contact and 33 mm during compression on the bay. Each jump now sends a front and a quieter rear landing from the first planted hoof in each pair. The trail in the reef and orchard uses those points. Running landings checked contact timing and position at 30, 60 and 120 Hz in eight directions on nine mounts. Run field_jump_test.gd with --impact and --run-landings separately. The headless field_audio_mix_test.gd with the Dummy driver passed, including the position and gain of the second impact on the bay and lynx. Browser comparison pending.
+
 ## December 20 · The second verse
 
 The Bell Diver’s Ledger now previews the opening danger on each route and the company and recruit XP. The journal can track the optional guard without starting travel. Defeat that guard and tracking returns to the required verse or bell. The tuning puzzle names the missed bonus before the choice closes. Turn-in shows the total gold, and the lift and objective warn about unclaimed loot. TestBellReturn played both contracts through the Queen and back to Ys with 24 and 42 gold respectively. TestBellBonusTracking checked reloads and both collection orders. TestBellTraining matched the ledger to a 15 XP company award and 36 XP for Mira. TestBellLiftLoot checked the locked lift and the warning before and after collecting loot. The ready tracker and journal use the destination label, so they now receive that warning too. The atlas test switches between the Tollhouse and Choir Loft guards without revealing either room or renaming either chest. Browser review pending.
