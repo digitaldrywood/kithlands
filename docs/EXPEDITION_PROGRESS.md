@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Finding a friendly guardian
+
+Headless field_envoy_test.gd reproduced a miss at the feet. It now checks feet, chest, head, the nameplate, hidden geometry, nearby ground and the size of a long name. In Chrome I right-clicked [Siltbell’s name](proofs/expedition-envoy-ewTX5IwT/238-near.webp) and [the base of the body](proofs/expedition-envoy-ewTX5IwT/235-near.webp) in separate saves. Both opened the rescue without combat. The [old heading](proofs/expedition-envoy-ewTX5IwT/233-result.webp) let the last word of the crate directions spill onto the title. Check [the new layout](proofs/expedition-envoy-ewTX5IwT/235-result.webp), [one step east](proofs/expedition-envoy-ewTX5IwT/235-move.webp) and [undo](proofs/expedition-envoy-ewTX5IwT/235-undo.webp). The field_trial_input_test.gd keyboard checks passed.
+
+The [Cinder Tollman](proofs/expedition-envoy-ewTX5IwT/237-start.webp) and its shadow yield when the camera would put them directly in front of Rook. Compare [the oversized name](proofs/expedition-envoy-ewTX5IwT/old-block.jpg) and [the cleared view](proofs/expedition-envoy-ewTX5IwT/237-block.webp). The name hides if the available space is too small. [Orbiting farther](proofs/expedition-envoy-ewTX5IwT/237-side.webp) brought the guardian back. A ground click moved Rook 1.9 metres without opening a trial.
+
 ## December 19 · Shadows during flight
 
 The body shadow softens and spreads as the hero rises. Toe and fin contacts still depend on their own distance from the terrain. The shader uses the existing ground plane. Headless field_jump_test.gd --impulse checked lift and return to ground on all nine rigs with standard and reduced motion.

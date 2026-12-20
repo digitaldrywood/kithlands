@@ -367,6 +367,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Offer the first story objective when a starter errand ends](EXPEDITION_PROGRESS.md#december-18--from-the-quay-to-the-wheel)
 - [x] [Keep unfinished errands and home pins when accepting a starter story](EXPEDITION_PROGRESS.md#december-18--change-focus-at-the-opening)
 - [x] [Preserve the story clue while collecting a defeated enemy’s loot](EXPEDITION_PROGRESS.md#december-18--read-the-clue-after-looting)
+- [x] [Click a friendly guardian or its name and keep the rescue directions legible](EXPEDITION_PROGRESS.md#december-19--finding-a-friendly-guardian).
 - [x] [Show board progress and unavailable moves in starter trials](EXPEDITION_PROGRESS.md#december-18--progress-in-the-starter-trials)
 - [x] [Keep early number keys out of combat while a trial opens](EXPEDITION_PROGRESS.md#december-18--resume-with-fast-input)
 - [x] [Separate the immediate objective from work promised after the guardian](EXPEDITION_PROGRESS.md#december-18--the-promise-and-the-next-task)

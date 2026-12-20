@@ -917,7 +917,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		var page := Sign.resident_page(region.residents.locals, camera, mouse)
 		if page:
 			return {"page": page}
-	var meeting := envoy.pick(camera, mouse, 46.0 / zoom_distance)
+	var meeting := envoy.pick(camera, mouse, hud.touch)
 	if meeting and not state.combat:
 		return {"order": meeting}
 	var supplies := {}
@@ -1855,6 +1855,14 @@ func _clear_travel_view() -> void:
 		if ally.rig.visible == covered:
 			ally.rig.visible = not covered
 			ally.shadow.visible = not covered and not ally.mount
+	var guardian = envoy.guide
+	if guardian:
+		var size := Vector3.ONE * (float(guardian.anchor_height) / 1.98)
+		var hidden := traveling and _blocks_view(
+			camera.position, anchor, guardian.position, size, not guardian.rig.visible
+		)
+		guardian.rig.visible = not hidden
+		guardian.shadow.visible = not hidden
 	for land in [region, frontier, wilderness]:
 		if land.visible:
 			_clear_bystanders(land.residents.locals, anchor, traveling)
@@ -2227,7 +2235,7 @@ func _follow_party(dt: float) -> void:
 		Sign.arrange_captions(camera, region.residents.captions, leader)
 	# Ordinary names yield to the party panel as the camera moves. Cast
 	# warnings and the selected target have their own presentation.
-	if booted and (not enemy_names.is_empty() or not enemy_warnings.is_empty()):
+	if booted and (envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
 		var panel := Rect2(Vector2.ZERO, hud.journal_button.get_rect().end)
 		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
 		panel.size *= hud.sheet.scale
@@ -2250,6 +2258,11 @@ func _follow_party(dt: float) -> void:
 			for warning in enemy_warnings:
 				if is_instance_valid(warning):
 					Sign.cast_caption(camera, warning, reserved, hud.touch)
+		if envoy.show_name:
+			reserved.append_array(Sign.clearances(camera, state.party, actors))
+			if atlas.is_visible_in_tree() and not atlas.expanded:
+				reserved.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
+			envoy.caption(camera, reserved)
 		for tag in enemy_names:
 			if is_instance_valid(tag):
 				Sign.enemy_caption(camera, tag, reserved)

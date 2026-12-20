@@ -25,9 +25,10 @@ func key(code: Key) -> void:
 
 func snapshot(serial: int, needle: int = 0, xp := 0, guided := false) -> void:
 	trial.refresh({
-		"story": {"id": "oren", "name": "Test"},
+		"story": {"id": "oren", "name": "The mill below the water"},
 		"trial": {
 			"serial": "trial:origin_oren_0:%d:" % serial, "kind": "signal",
+			"status": "Ring from crate: 1 east, 1 north",
 			"needle": needle, "manual": true, "goal": "421", "board": "", "count": 0,
 			"tint": "b5e38a", "title": "A woven cradle", "task": "Catch",
 			"note": "", "guided": guided, "award": 0 if guided else 3, "xp": xp,
@@ -39,6 +40,9 @@ func _run() -> void:
 	root.add_child(trial)
 	trial.ordered.connect(func(id: String): commands.append(id))
 	snapshot(1)
+	await process_frame
+	check(trial.header.get_line_count() == 1 and trial.status.get_line_count() == 1, "Trial directions need their own line")
+	check(trial.status.text.contains("1 east, 1 north") and trial.status.position.y >= trial.title.get_rect().end.y, "Trial title must clear the directions")
 	key(KEY_3)
 	await create_timer(.13).timeout
 	key(KEY_3)
@@ -86,7 +90,7 @@ func _run() -> void:
 	view.status = "2/3 caught"
 	view.blocked = 2
 	trial.refresh({"story": {"id": "oren", "name": "Test"}, "trial": view})
-	check(trial.header.text.ends_with(view.status), "Show current board progress")
+	check(trial.status.text.ends_with(view.status), "Show current board progress")
 	check(not trial.buttons[0].disabled and trial.buttons[1].disabled, "Dim blocked controls only")
 	snapshot(15)
 	check(not trial.buttons[1].disabled, "Clear blocked controls on a new board")

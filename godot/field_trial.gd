@@ -31,6 +31,7 @@ const RULES := {
 var panel := Panel.new()
 var land := TextureRect.new()
 var header := Label.new()
+var status := Label.new()
 var title := Label.new()
 var board := Control.new()
 var task := Label.new()
@@ -74,7 +75,7 @@ func _label(node: Label, rect: Rect2, pt: int, color: Color) -> void:
 	node.add_theme_font_size_override("font_size", pt)
 	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if node in [title, header]:
+	if node in [title, header, status]:
 		node.add_theme_constant_override("outline_size", 5)
 		node.add_theme_color_override("font_outline_color", INK)
 
@@ -113,8 +114,9 @@ func _ready() -> void:
 	land.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	land.modulate = Color(.78, .8, .88)
 	_place(land, 2, 2, 778, 98)
-	_label(header, Rect2(26, 11, 620, 32), 16, BRASS)
-	_label(title, Rect2(24, 36, 648, 58), 33, PAPER)
+	_label(header, Rect2(24, 5, 630, 25), 16, BRASS)
+	_label(title, Rect2(24, 28, 630, 44), 31, PAPER)
+	_label(status, Rect2(24, 72, 630, 25), 17, PAPER)
 	_button("close", "Esc   ×", 671, 27, 86)
 	panel.add_child(board)
 	_place(board, 22, 118, 358, 312)
@@ -308,9 +310,10 @@ func refresh(frame: Dictionary, queued: Array = []) -> void:
 	accent = Color(data.tint)
 	land.texture = LAND.get(frame.story.id)
 	title.text = data.title
-	header.text = "  %s     /     MOVE %d" % [str(frame.story.name).to_upper(), int(data.count) + 1]
+	header.text = str(frame.story.name).to_upper()
+	status.text = "Move %d" % (int(data.count) + 1)
 	if data.get("status"):
-		header.text += "     /     " + str(data.status)
+		status.text += "    ·    " + str(data.status)
 	task.text = data.task
 	help.text = RULES[data.kind]
 	_guide_prompt(confirming_guide)
