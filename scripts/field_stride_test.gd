@@ -400,6 +400,10 @@ func opposition(id: String, hz: int, speed: float) -> void:
 	var push := 0.
 	var level := 0
 	var head := skeleton.find_bone("Cowl")
+	var midstance := Vector2.ZERO
+	var transfer := Vector2.ZERO
+	var double_support := 0
+	var suspended := 0
 	var high := -INF
 	var low := INF
 	for frame in 3 * hz:
@@ -415,6 +419,15 @@ func opposition(id: String, hz: int, speed: float) -> void:
 		low = minf(low, height)
 		var chest := skeleton.get_bone_global_pose(shoulders[1]).origin.z - skeleton.get_bone_global_pose(shoulders[0]).origin.z
 		var hips := skeleton.get_bone_global_pose(skeleton._legs[1].thigh).origin.z - skeleton.get_bone_global_pose(skeleton._legs[0].thigh).origin.z
+		var pelvis := .5 * (skeleton.get_bone_global_pose(skeleton._legs[0].thigh).origin + skeleton.get_bone_global_pose(skeleton._legs[1].thigh).origin)
+		var phase := absf(wrapf(skeleton._phase - skeleton._contact * .5, -.25, .25))
+		if phase < .045:
+			midstance += Vector2((skeleton.global_transform * pelvis).y, 1.)
+		elif phase > .205:
+			transfer += Vector2((skeleton.global_transform * pelvis).y, 1.)
+		var planted := int(skeleton._legs[0].fixed) + int(skeleton._legs[1].fixed)
+		double_support += int(planted == 2)
+		suspended += int(planted == 0)
 		var feet := skeleton.get_bone_global_pose(skeleton._legs[1].foot).origin.z - skeleton.get_bone_global_pose(skeleton._legs[0].foot).origin.z
 		shoulder_energy += chest * chest
 		hip_energy += hips * hips
@@ -437,8 +450,20 @@ func opposition(id: String, hz: int, speed: float) -> void:
 			sums[i] += pair
 			squares[i] += pair * pair
 			products[i] += wrist * boot
+	check(midstance.y > 0. and transfer.y > 0., id + " missing gait samples")
+	var rise := midstance.x / midstance.y - transfer.x / transfer.y
+	var loading := "support %s %d %.2f %.4f %d %d" % [id, hz, speed, rise, double_support, suspended]
+	print(loading)
+	if absf(speed) < 1.7:
+		check(rise > .03 and double_support > 0 and suspended == 0, loading)
+	elif absf(speed) >= 4.2:
+		check(rise < -.05 and double_support == 0 and suspended > 0, loading)
 	var travel := high - low
-	var bounds := Vector2(.04, .08) if absf(speed) < 1.7 else Vector2(.08, .12)
+	var bounds := Vector2(.02, .1)
+	if absf(speed) < 1.7:
+		bounds = Vector2(.04, .08)
+	elif absf(speed) >= 4.2:
+		bounds = Vector2(.08, .12)
 	var head_report := "head travel %s %d %.2f %.4f" % [id, hz, speed, travel]
 	print(head_report)
 	check(travel > bounds.x and travel < bounds.y, head_report)
@@ -601,6 +626,9 @@ func run() -> void:
 					sidestep(founder, rate, speed)
 		if "--sidestep" in OS.get_cmdline_user_args():
 			continue
+		if founder != "fenn":
+			for speed in [1.012, 2.2, 2.35, 2.5, 4.6]:
+				opposition(founder, 60, speed)
 		for rate in [30, 60, 120]:
 			if founder != "fenn":
 				for speed in [-4.2, -1.5, 1.5, 4.2]:

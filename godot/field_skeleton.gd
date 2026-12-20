@@ -113,6 +113,7 @@ var _sidestep := 0.
 var _stride := 1.24
 var _walk_weight := 0.
 var _run := 0.0
+var _walk_support := 0.
 var _direction := Vector3.BACK
 var _landing_velocity := Vector3.ZERO
 var _swimming_forward := false
@@ -641,6 +642,8 @@ func _pace(dt: float, motion: float) -> void:
 	# beyond the reach of a planted ankle on the inside of a bend.
 	var travel := lerpf(.54, .71, _run) / maxf(.91, _style.cadence)
 	_stride = lerpf(travel, .325, _sidestep) / _contact
+	_walk_support = 0. if riding or _swimmer else 1. - smoothstep(1.7, 2.85, speed)
+	_contact += .06 * (1. - _sidestep) * _walk_support
 	# A light stick deflection still needs a full transfer of weight.
 	# Shorten the distance between plants instead of shrinking the swing
 	# inside a full-length cycle, which carries both soles along the ground.
@@ -847,7 +850,8 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	leg.roll = _toe_roll(leg, index)
 	var rocker := 0.
 	if not leap and not riding and _stopping >= SETTLE_TIME and fallen == 0.:
-		var weight := smoothstep(.79, 1.48, absf(_velocity.z)) * _move * smoothstep(.55, .92, absf(_direction.z))
+		var forward_speed := absf(_velocity.z) * _rig.global_basis.z.length()
+		var weight := smoothstep(.55, 1.48, forward_speed) * _move * smoothstep(.55, .92, absf(_direction.z))
 		var heel := (1. - smoothstep(.0, .24, t / support)) + smoothstep(.77, 1., swing)
 		var toe := smoothstep(.73, 1., t / support) * (1. - smoothstep(.0, .24, swing))
 		rocker = (toe * (.145 + .035 * _run) - heel * (.09 - .056 * _run)) * weight * _direction.z
@@ -1182,9 +1186,12 @@ func animate(
 		- _direction.x * _move * .091
 	)
 	var stride_lift := lerpf(.024, .045, _run)
+	var transition := _walk_support * (1. - _walk_support)
+	var stride_drop := lerpf(stride_lift, -.032, _walk_support) * cos(beat * 2.)
+	stride_drop += .072 * transition * sin(beat * 2.)
 	var drop := (
 		0.012
-		+ _move * (0.051 + stride_lift * cos(beat * 2))
+		+ _move * (0.051 + stride_drop)
 		+ absf(_brake) * (.013 + .018 * mass)
 		+ alert * (.052 - .033 * mass)
 		+ absf(shift) * .011

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Walking over the planted foot
+
+Walking now lifts the hips over the planted foot and gives both boots a brief overlap as weight transfers. Running still compresses over the supporting leg. [Linking Gait Dynamics to Mechanical Cost of Legged Locomotion](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805771/) describes the difference in timing. The game measures a hip midpoint as a proxy. Brin, Sol and Oren also needed heel and toe motion at Shift speed. The boot roll now uses forward speed in world space.
+
+Across [96 comparisons](proofs/expedition-stance-PiYexxy5/support.csv) at 30, 60 and 120 Hz, the hip midpoint at midstance changed from 4.6–7.0 cm below the handoff to 4.2–5.9 cm above at ±1.5 m/s. Both feet were planted for 11–13% of the samples, with no flight frames. All 48 run measurements at ±4.2 m/s matched the prior build. An early blend nearly eliminated head movement at 2.35 m/s. The [13-speed check](proofs/expedition-stance-PiYexxy5/sweep.csv) includes the revised transition, Shift-walk, casting speed and the full 4.6 m/s run. Each sample uses the last two seconds of a three-second steady movement test. Midstance and handoff average the hip height within 4.5% of a stride on either side of the supporting and passing phase centers.
+
+Compare Brin [walking](proofs/expedition-stance-PiYexxy5/walk.webp), [running](proofs/expedition-stance-PiYexxy5/run.webp) and [backing up](proofs/expedition-stance-PiYexxy5/reverse.webp) in headless Chrome. The old build is above the new build. Capture times follow the key press, so the poses can differ slightly. A passerby partially obscures the run. Godot headless passed field_stride_test.gd, field_motion_test.gd and field_jump_test.gd with --running and --foot-bridge. The browser check used expedition-turn.mjs with --hero=brin --gait on builds 22302 and 22306. Resident animation, swimming and mounted travel use separate motion. Native motion review remains open.
+
 ## December 20 · Finding a planted ingredient
 
 The full server run failed five TestCraftQuestDirections cases when a harvest quote lost the directions to its bed. The [garden journal](proofs/expedition-bed-uEKaiTw2/garden.webp) now keeps the location hint with the yield and commission costs. Inspected The blue bottles in headless Chrome using expedition-council.mjs 22302 alden --keyboard --garden. TestCraftQuestDirections, TestCommissionGarden, TestCraftBudgetGardenYield and TestFirstBasket passed after the fix. The orchard test also checks the hint through watering, growth and harvest.
