@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Three unusual steeds at rest and in flight
+
+Inspected standing jumps in profile for [Sol and Moonclaw](proofs/expedition-saddle-ohm1wKav/sol.webp), [Fenn and Nightfin](proofs/expedition-saddle-ohm1wKav/fenn.webp) and [Oren and Groveback](proofs/expedition-saddle-ohm1wKav/oren.webp). In Chrome run `KITHLANDS_RIDER=sol node client/e2e/expedition-mount.mjs 22021 --standing-jump --close --profile`, then repeat with fenn and oren. Each rider paid 100 gold, jumped without drifting, rode, dismounted, reloaded the save and mounted again. Nightfin extended its front paws before contact. Groveback’s shell cleared the paving. Moonclaw’s curled tail obscures part of Sol’s shoulder in this view. Checking 706 sickle vertices in 900 uneven frames gave at least 0.89 rig units to the nearest head, shoulder or mantle joint. This measures joint clearance only. Individual screen captures sometimes skip the reach phase, so keep the continuous motion check open.
+
 ## December 19 · Rider contact during uneven frames
 
 `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --contacts-only` passed 72 cases. The 18 new runs use each mount’s default rider build with two repeating sequences averaging 60 Hz, including individual frames of 33 or 50 ms. Through standing and running jumps, turns, walks and grades, maximum hand, boot and seat anchor errors in those 18 runs were 0.047, 0.031 and 0.032 mm respectively. Rise speed now uses the actual frame length in the check. These are rig measurements. They do not establish how clothing, tack or limb silhouettes look in motion.
