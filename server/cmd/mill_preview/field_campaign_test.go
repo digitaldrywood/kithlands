@@ -25,6 +25,7 @@ type campaign struct {
 	tankHits, tankHeals, tankBasics           int
 	aidCasts                                  int
 	relaxed, relaxedParty, companionsOnly     bool
+	soloBasics                                bool
 	slowTurns, skippedInterrupts, wipes       int
 	t                                         *testing.T
 	f                                         *fieldSession
@@ -210,7 +211,7 @@ func (c *campaign) fight() {
 	v := c.v
 	// Keep input cadence and auto-attacks, but leave special abilities to
 	// companions once the full party is together.
-	basicsOnly := c.companionsOnly && v.Combat && len(v.Party) == 3
+	basicsOnly := c.soloBasics || (c.companionsOnly && v.Combat && len(v.Party) == 3)
 	if v.Remaining > 0 {
 		c.turn("")
 		return
@@ -440,6 +441,60 @@ func (c *campaign) claim(id string) {
 	c.questReply(id, "complete")
 	if !c.f.done(id) {
 		c.fail("unclaimed " + id)
+	}
+}
+
+func TestFounderDroverRoad(t *testing.T) {
+	filter, passive := strings.CutSuffix(os.Getenv("KITHLANDS_DROVER"), ":passive")
+	if filter == "" {
+		t.Skip("set KITHLANDS_DROVER to a founder ID or all, optionally followed by :passive")
+	}
+	found := false
+	for _, d := range fresh(t).storyDefs {
+		if filter != "all" && filter != d.ID {
+			continue
+		}
+		found = true
+		t.Run(d.ID, func(t *testing.T) {
+			f, path := pilgrimWorld(t, 2048, d.ID)
+			p := &pilgrimage{
+				campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
+				path:     path, prepared: true,
+			}
+			p.turn("guide:seen")
+			p.recruit(d.ID)
+			p.turn("guide:companions")
+			p.refit()
+			p.checkpoint("Homecoming")
+			p.soloBasics = passive
+			leads := map[string]string{"watch": "waterline", "drovers": "mine"}
+			for _, id := range []string{"letter", "watch", "waterline", "drovers", "mine", "levy"} {
+				if p.f.Marks["accepted:"+id] != 0 {
+					p.fail("automatic acceptance " + id)
+				}
+				p.patrolQuests(id)
+				lead := leads[id]
+				if lead != "" {
+					before := p.f.anchor()
+					p.turn("reply:track:" + lead)
+					if p.f.Pinned != lead || p.f.anchor() != before || len(p.f.path) > 0 {
+						p.fail("missing manual lead " + lead)
+					}
+				}
+				p.refit()
+				p.checkpoint(id)
+				if !passive && p.wipes > 0 {
+					p.fail("solo defeat with manual skills on " + id)
+				}
+				if !p.f.done(id) || p.f.Progress.Size != 1 || lead != "" && p.f.Pinned != lead {
+					p.fail("lost solo route after " + id)
+				}
+				t.Logf("solo %s %s level %d gold %d encounters %d pickups %d wipes %d", d.ID, id, p.f.level(), p.f.Gold, p.encounters, p.pilesTaken, p.wipes)
+			}
+		})
+	}
+	if !found {
+		t.Fatal("unknown founder", filter)
 	}
 }
 

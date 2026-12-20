@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Six Vale quests with nine solo founders
+
+[Cumulative results after every hand-in](proofs/expedition-drovers-cC5yi9Rf/route.csv) cover all nine default classes on seed 2048. From server, run KITHLANDS_DROVER=all go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v or use all:passive. Both runs play the origin, choose Quest solo, collect nearby drops explicitly, equip direct upgrades, walk to each NPC and reload after homecoming and each of six quests. Pinning the next lead never started movement or accepted work. All nine reached level 7 with no defeats using manual skills. With manual skills withheld after homecoming, five founders suffered 19 wipes in The missing shift and The second toll. Basic attacks, pursuit, automatic healing and recovery still ran. None of the three healers wiped. This measures the server simulation before changing skill access, with no player reading time or manual dodging.
+
 ## December 19 · Leaving camp alone
 
 After the founder returns, [Quest solo](proofs/expedition-solo-uQvGvjvJ/home.webp) opens the journal. In Chrome at 1087 × 843, Alden saw [Elin’s first lead](proofs/expedition-solo-uQvGvjvJ/journal.webp), closed the journal and used R to [review Rook](proofs/expedition-solo-uQvGvjvJ/roster.webp). Mira’s [pinned cooking quest](proofs/expedition-solo-uQvGvjvJ/touch.webp) stayed selected at 720 × 1280 with touch emulation. The only action sent on either save was guide:companions. Both leaders stayed in place, with no quest accepted and no new recruit. The headless journal test passed.
