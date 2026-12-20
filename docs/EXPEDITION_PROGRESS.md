@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Keeping commands inside the open panel
+
+In Chrome on build 21939, pressing 8 in the map sent Recall and took Alden out of The First Watch. Pressing F in the journal and bags sent a camp command. On build 21945, `node client/e2e/expedition-turn.mjs 21945 --hero=alden --panel-keys` [switched from the map through the journal, bags and crafting](proofs/expedition-keys-bDrDCPjA/panels.jpg). Pressing 8, F, Shift+F and 1 sent no field actions or targets in any panel. Escape returned to Alden’s original position. Pressing 8 in the field sent exactly one Recall.
+
 ## December 19 · Fitted boots and fins on grades
 
 Run `godot --headless --path godot --script "$PWD/scripts/field_outfit_motion_test.gd" -- --terrain` to send every career across both ends of its home slope with a full level ten kit. Each trial uses 100 ms movement updates, alternating short and long frames, a running jump, a turn and a stop. It measures the equipped mesh against the ground instead of using the ankle as a proxy.

@@ -592,6 +592,19 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _menu_shortcut(key: Key) -> bool:
+	if bag.MENU_KEYS.has(key):
+		show_bag(bag.MENU_KEYS[key])
+	elif key == KEY_M:
+		bag.handle_escape()
+		atlas.toggle()
+	elif key in [KEY_SLASH, KEY_QUESTION]:
+		show_bag("guide")
+	else:
+		return false
+	return true
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if (
 		shelf.veil.visible
@@ -634,6 +647,15 @@ func _unhandled_input(event: InputEvent) -> void:
 					lens = 1.
 					return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if atlas.expanded or bag.visible:
+			if event.keycode == KEY_ESCAPE:
+				if atlas.expanded:
+					atlas.toggle()
+				else:
+					bag.handle_escape()
+			else:
+				_menu_shortcut(event.keycode)
+			return
 		if spirits.departed():
 			if event.keycode == KEY_F:
 				spirits.advance()
@@ -685,8 +707,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if index >= 0 and index < state.skills.size():
 			hud.use_slot(index)
 			return
-		if bag.MENU_KEYS.has(event.keycode):
-			show_bag(bag.MENU_KEYS[event.keycode])
+		if _menu_shortcut(event.keycode):
 			return
 		match event.keycode:
 			KEY_F1, KEY_F2, KEY_F3:
@@ -705,17 +726,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_TAB:
 				hud.cycle_target.emit()
 			KEY_ESCAPE:
-				if atlas.expanded:
-					atlas.toggle()
-				elif bag.visible:
-					bag.handle_escape()
-				else:
-					link.intent.target = "clear"
-			KEY_M:
-				bag.handle_escape()
-				atlas.toggle()
-			KEY_SLASH, KEY_QUESTION:
-				show_bag("guide")
+				link.intent.target = "clear"
 			KEY_L:
 				change_light()
 			KEY_F:

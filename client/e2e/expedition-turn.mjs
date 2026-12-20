@@ -121,6 +121,36 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (process.argv.includes("--panel-keys")) {
+      const sent = [];
+      page.on("request", (request) => {
+        if (!request.url().includes("/step?") || request.method() !== "POST")
+          return;
+        const { action, target } = request.postDataJSON();
+        if (action || target) sent.push(action || target);
+      });
+      await page.waitForTimeout(1250);
+      for (const panel of ["m", "j", "b", "k"]) {
+        await page.keyboard.press(panel);
+        await page.waitForTimeout(500);
+        sent.length = 0;
+        for (const key of ["8", "f", "Shift+f", "1"]) {
+          await page.keyboard.press(key);
+          await position();
+        }
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: join(dir, panel + ".jpg") });
+        assert.deepEqual(sent, [], "Field commands through " + panel);
+      }
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: join(dir, "field.jpg") });
+      await page.keyboard.press("8");
+      await page.waitForTimeout(850);
+      assert.deepEqual(sent, ["retreat"]);
+      assert.deepEqual(errors, []);
+      continue;
+    }
     const travelFromCamp = async (label) => {
       await page.keyboard.press("r");
       await page.waitForTimeout(750);
