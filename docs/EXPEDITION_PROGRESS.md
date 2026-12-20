@@ -2,6 +2,8 @@
 
 ## December 20 · Keeping the back line visible
 
+Build d1940e33 is live on port 22114 and in the [153 MiB Mac app](../client/tmp/expedition-22120/Kithlands.app). Both the preview and the unchanged port 19728 matched their exported packs. Strict signature verification, isolated headless Mac arrival, go vet ./cmd/mill_preview, 880 client tests, Prettier on the three browser scripts and the Vite build passed. The full Go retry is still running.
+
 [The Iron Steward before and after, followed by healer control](proofs/expedition-backline-B3PtlaXX/framing.webp). The old Reduced Motion view cut off both ranged allies. The wide portrait camera now fits the nearby party and their opponent using distances that stay constant while orbiting. Close zoom still follows the leader and target.
 
 Headless Godot scripts/field_ranged_camera.gd with TestHybridDrill, PARTY_PORTRAIT=1 and REDUCED_HANDOFF=1 at 720 × 1152 put the two companions at 127% and 123% of the viewport width before the correction. Afterward all three heroes and the Steward stayed within the safe frame at four angles with both motion settings. The test also checked zoom and orbit after the healer handoff. Inspected Chrome at 740 × 1120 with node client/e2e/expedition-party-battle.mjs 22119 --hybrids --tall --reduced. Three signature abilities and touch handoffs passed.
@@ -18,7 +20,7 @@ Headless Godot scripts/field_class_picker_test.gd passed the pending and retry c
 
 ## December 20 · Walking around the party after a lesson
 
-Build 7b729b7f is live on port 22114 and in the [local Mac app](../client/tmp/expedition-22117/Kithlands.app). Port 19728 still serves feac8174. Both served packs matched their exports.
+Build 7b729b7f was released on port 22114 and in the local Mac app. Port 19728 still serves feac8174. Both served packs matched their exports.
 
 [Pip leaving the forge before and after the change](proofs/expedition-passing-sbgZLwrd/passing.webp). The top row shows Pip walking through Alden. The lower row shows the return across the paving and into the lane. The route accounts for the standing party and a mounted leader when the lesson ends. Saving midwalk keeps the same bend. A player can still move into the route after departure, and tight spaces can limit clearance.
 

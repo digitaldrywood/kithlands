@@ -1,10 +1,16 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for the instructor and quest tracker changes. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for portrait map inspection, hero confirmation and combat framing. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22117/Kithlands.app) to play the same changes as the browser build at 7b729b7f. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22120/Kithlands.app) to play the same changes as the browser build at d1940e33. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Confirm your hero](proofs/expedition-confirm-H4QyfTdl/touch.webp). Once you press Begin adventure the selected hero stays on screen until the world opens or the server asks for another choice.
+
+[Tap a map marker in portrait](proofs/expedition-cartography-AjOiw44h/inspect.webp) to see the name and any quest status below the region title.
+
+[Turn on Reduced Motion and fight the Iron Steward](proofs/expedition-backline-B3PtlaXX/framing.webp). Start at the default zoom in portrait, then switch to the healer.
 
 [Pause an escort and return with a party](proofs/expedition-shifts-dTa936OQ/guide.webp). Compare the distance in the tracker, journal and map. Walk up and select Start conversation to resume.
 
