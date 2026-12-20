@@ -399,6 +399,9 @@ func opposition(id: String, hz: int, speed: float) -> void:
 	var strike := 0.
 	var push := 0.
 	var level := 0
+	var head := skeleton.find_bone("Cowl")
+	var high := -INF
+	var low := INF
 	for frame in 3 * hz:
 		hero.manual_heading = Vector3.RIGHT
 		if frame % (hz / 10) == 0:
@@ -407,6 +410,9 @@ func opposition(id: String, hz: int, speed: float) -> void:
 		hero._process(1. / hz)
 		if frame < hz:
 			continue
+		var height := (skeleton.global_transform * skeleton.get_bone_global_pose(head)).origin.y
+		high = maxf(high, height)
+		low = minf(low, height)
 		var chest := skeleton.get_bone_global_pose(shoulders[1]).origin.z - skeleton.get_bone_global_pose(shoulders[0]).origin.z
 		var hips := skeleton.get_bone_global_pose(skeleton._legs[1].thigh).origin.z - skeleton.get_bone_global_pose(skeleton._legs[0].thigh).origin.z
 		var feet := skeleton.get_bone_global_pose(skeleton._legs[1].foot).origin.z - skeleton.get_bone_global_pose(skeleton._legs[0].foot).origin.z
@@ -431,6 +437,11 @@ func opposition(id: String, hz: int, speed: float) -> void:
 			sums[i] += pair
 			squares[i] += pair * pair
 			products[i] += wrist * boot
+	var travel := high - low
+	var bounds := Vector2(.04, .08) if absf(speed) < 1.7 else Vector2(.08, .12)
+	var head_report := "head travel %s %d %.2f %.4f" % [id, hz, speed, travel]
+	print(head_report)
+	check(travel > bounds.x and travel < bounds.y, head_report)
 	var roll_report := "sole %s %d %.2f %.4f %.4f %d" % [id, hz, speed, strike, push, level]
 	print(roll_report)
 	check(strike > .01 and push > .03 and level > 0, roll_report)

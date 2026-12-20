@@ -1181,9 +1181,10 @@ func animate(
 		- _bank * _move
 		- _direction.x * _move * .091
 	)
+	var stride_lift := lerpf(.024, .045, _run)
 	var drop := (
 		0.012
-		+ _move * (0.051 + 0.055 * cos(beat * 2))
+		+ _move * (0.051 + stride_lift * cos(beat * 2))
 		+ absf(_brake) * (.013 + .018 * mass)
 		+ alert * (.052 - .033 * mass)
 		+ absf(shift) * .011

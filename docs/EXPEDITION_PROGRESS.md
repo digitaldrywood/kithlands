@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · A steadier walking stride
+
+Sol’s head moved 13.1 cm vertically during a walk at 1.5 m/s and 15.2 cm at a run at 4.2 m/s. At 60 Hz the new stride measures 7.4 and 10.7 cm respectively. [Head travel](proofs/expedition-walk-84VoW8GI/head.csv) covers forward and reverse motion at 30, 60 and 120 Hz. Fenn’s swimming measurements stayed the same.
+
+Compare Sol [walking](proofs/expedition-walk-84VoW8GI/walk.webp), [running](proofs/expedition-walk-84VoW8GI/run.webp) and [backing up](proofs/expedition-walk-84VoW8GI/reverse.webp) in headless Chrome. The top row shows the previous build. The bottom row shows the new one. Captures use the same input schedule and can differ in stride phase. A guard obscures part of the old run.
+
+Godot headless passed field_stride_test.gd, field_cadence_test.gd and field_outfit_motion_test.gd. The stride suite checks vertical travel across all eight walking rigs as well as foot support on slopes. The browser comparison used node client/e2e/expedition-turn.mjs with ports 22283 and 22284 and --hero=sol --gait. Native visual review remains open.
+
 ## December 20 · Returning to both saved companies
 
 Compared private copies of two occupied slots on the older server and 830ff6bd. Both servers loaded and rewrote each copy, restarted and loaded it again. The saved fields matched between builds. In an isolated headless Chrome profile I loaded the first company, opened Adventures with F8, selected slot 2 and pressed Enter, then used the same controls to return to slot 1. Both companies resumed in their original regions. Player files and captures stayed local.
