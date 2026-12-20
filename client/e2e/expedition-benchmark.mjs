@@ -15,6 +15,7 @@ const bridgeJump =
   footBridge || bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
 const pivot = process.env.FIELD_PIVOT === "1";
+const lensPass = process.env.FIELD_LENS_PASS === "1";
 const shoal = process.env.FIELD_SHOAL === "1";
 const flight = process.env.FIELD_FLIGHT === "1";
 const ashTrail = process.env.FIELD_ASH_TRAIL === "1";
@@ -30,6 +31,7 @@ const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const garden = process.env.FIELD_GARDEN === "1";
 const arrivals = ["fenn", "fenn-clean", "rook", "rook-clean"];
+const lensViews = Array.from({ length: 7 }, (_, i) => "fenn-lens0" + i);
 const geologyViews = ["fenn-atoll", "rook-basalt", "rook-caldera"];
 const buildingViews = [
   "fenn-glasshouse",
@@ -89,12 +91,18 @@ async function readViews(path, expected) {
   return views;
 }
 
-if (["--compare-geology", "--compare-buildings"].includes(process.argv[2])) {
+if (
+  ["--compare-geology", "--compare-buildings", "--compare-lens"].includes(
+    process.argv[2],
+  )
+) {
   const survey = process.argv[2].slice("--compare-".length);
   const expected =
     survey === "buildings"
       ? [...arrivals, ...buildingViews]
-      : [...arrivals, ...geologyViews, ...arcViews];
+      : survey === "lens"
+        ? [...arrivals, ...lensViews]
+        : [...arrivals, ...geologyViews, ...arcViews];
   const first = await readViews(process.argv[3], expected);
   const second = await readViews(process.argv[4], expected);
   for (const [key, camera] of first) {
@@ -348,7 +356,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold)|-atoll|-speaker\d+|-pivot\d+|-shoal\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold)|-atoll|-speaker\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -357,6 +365,7 @@ async function capture(dir) {
         (arrivals.includes(key) ||
           geologyViews.includes(key) ||
           buildingViews.includes(key) ||
+          lensViews.includes(key) ||
           arcViews.includes(key));
       if (tracked) views.set(key, JSON.parse(match[3]));
       if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
@@ -396,6 +405,7 @@ async function capture(dir) {
         (sweep ? "&reef_sweep=1" : "") +
         (coast ? "&coast_motion=1" : "") +
         (pivot ? "&pivot=1" : "") +
+        (lensPass ? "&lens_pass=1" : "") +
         (shoal ? "&shoal=1" : "") +
         (flight ? "&flight=1" : "") +
         (ashTrail ? "&ash_trail=1" : "") +
@@ -421,6 +431,7 @@ async function capture(dir) {
         ...arrivals,
         ...(geology ? geologyViews : []),
         ...(glass ? buildingViews : []),
+        ...(lensPass ? lensViews : []),
         ...(coast ? arcViews : []),
       ])
         checkView(key, views.get(key));
@@ -494,6 +505,7 @@ async function capture(dir) {
                 (sweep ? 16 : 0) +
                 (coast ? 27 : 0) +
                 (pivot ? 14 : 0) +
+                (lensPass ? lensViews.length : 0) +
                 (shoal ? 7 : 0) +
                 (flight ? 35 : 0) +
                 (ashTrail ? 3 : 0) +

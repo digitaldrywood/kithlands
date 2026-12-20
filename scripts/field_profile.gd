@@ -171,6 +171,7 @@ func _tour() -> void:
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
+	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
@@ -203,6 +204,7 @@ func _tour() -> void:
 		riding = "rider_grade=1" in flags or bound
 		pivot = "pivot=1" in flags
 		shoal = "shoal=1" in flags
+		lens_pass = "lens_pass=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
 		square = "square=1" in flags
@@ -355,6 +357,8 @@ func _tour() -> void:
 				await _pivot_study(place, game.actors[snapshot.party[int(snapshot.leader)].id])
 			if flight:
 				await _flight_study(place, landmark)
+			if lens_pass and place == "fenn":
+				await _lens_pass(landmark)
 			if shoal and place == "fenn":
 				await _flight_study(place, landmark, true)
 			if ash_trail and place == "rook":
@@ -923,6 +927,48 @@ func _pivot_study(place: String, leader: Node3D) -> void:
 					await get_tree().process_frame
 	actor.free()
 	leader.show()
+	camera.transform = original
+
+
+func _lens_pass(landmark: Vector3) -> void:
+	var school: MultiMeshInstance3D
+	for node in game.region.find_children("*", "MultiMeshInstance3D", true, false):
+		var material = node.material_override
+		if material is ShaderMaterial and material.shader == preload("res://reef_current.gdshader"):
+			school = node
+			break
+	if not school:
+		push_error("Missing reef school")
+		_failed = true
+		return
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var specimen := MultiMeshInstance3D.new()
+	specimen.multimesh = school.multimesh.duplicate()
+	specimen.multimesh.visible_instance_count = 1
+	specimen.multimesh.set_instance_transform(0, Transform3D.IDENTITY)
+	specimen.multimesh.set_instance_custom_data(0, Color(0., 0., .5, .5))
+	var paint: ShaderMaterial = school.material_override.duplicate()
+	var frozen := Shader.new()
+	frozen.code = paint.shader.code.replace("TIME", "0.")
+	paint.shader = frozen
+	specimen.material_override = paint
+	game.add_child(specimen)
+	var aim := landmark + Vector3(-3., 1.1, -3.)
+	var phase := .15 - .11 * sin(2.1)
+	var bob := .21 * cos(phase * 2. - .71 + .85) + .14 * sin(phase)
+	var orbit := Vector3(2.71 * cos(phase), bob, 1.38 * sin(phase))
+	specimen.global_position = aim + Vector3(3., .08, 0.) - orbit
+	var gaps := [2.4, 1.9, 1.6, 1.3, 1., .7, .4]
+	for i in gaps.size():
+		camera.global_position = aim + Vector3(3. + gaps[i], 1.52, 0.)
+		camera.look_at(aim)
+		await RenderingServer.frame_post_draw
+		var label := "fenn-lens%02d" % i
+		_capture_motion(label, {"gap": gaps[i], "camera": _benchmark_camera(), "hud": game.hud.visible})
+		if OS.has_feature("web"):
+			await _wait_for_capture(label)
+	specimen.free()
 	camera.transform = original
 
 

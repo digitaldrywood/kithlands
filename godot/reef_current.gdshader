@@ -4,6 +4,7 @@ render_mode cull_disabled;
 #include "res://refracted_light.gdshaderinc"
 varying vec3 reef_position;
 varying float skyward;
+varying flat float lens_fade;
 
 // Use the nearest point on the sightline even when the camera is low.
 // The whole fish moves as one so no fin is cut away.
@@ -85,6 +86,8 @@ void vertex() {
 	VERTEX.xy = pitch * VERTEX.xy;
 	NORMAL.xy = pitch * NORMAL.xy;
 	VERTEX.xz = turn * VERTEX.xz + swim / size;
+	center.y += lift * climb.x;
+	lens_fade = 1. - smoothstep(1.32, 2.05, distance(center, CAMERA_POSITION_WORLD) / size);
 	VERTEX.y += (bob + lift * climb.x) / size;
 	NORMAL.xz = turn * NORMAL.xz;
 	reef_position = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
@@ -93,6 +96,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (lens_fade > 0. && lens_fade > fract(52.982 * fract(dot(FRAGCOORD.xy, vec2(.06711, .00583))))) discard;
 	if (dot(NORMAL, VIEW) < 0.) NORMAL = -NORMAL;
 	vec3 ink = pigment;
 	float line = 0.;

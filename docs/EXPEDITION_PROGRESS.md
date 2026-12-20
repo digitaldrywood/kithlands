@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Close passes by reef fish
+
+The large pennantfish could climb into the camera while clearing a hero. The school now fades each fish as a unit using the distance from its raised center to the lens, scaled by body size. The swimming path and tail motion are unchanged. In the [close pass](proofs/expedition-clearance-cGPIvptz/pass.webp), the upper row shows the original shader. The lower row shows the same pose with the hero visible even at a horizontal gap of 40 cm.
+
+FIELD_LENS_PASS=1 node client/e2e/expedition-benchmark.mjs PORT staged one fish with its swim clock fixed using a private shader copy. The seven horizontal gaps ranged from 2.4 m to 0.4 m. The --compare-lens check matched all eleven headless Chrome cameras in [before](proofs/expedition-clearance-cGPIvptz/before.json) and [after](proofs/expedition-clearance-cGPIvptz/after.json), including [Glasshouse Hollow](proofs/expedition-clearance-cGPIvptz/fenn.webp) and [Ashfall Orchard](proofs/expedition-clearance-cGPIvptz/rook.webp) with and without the HUD. No browser errors. Both Glasshouse runs measured a median 16.7 ms with the HUD and 16.6 ms without. Native visual review remains open.
+
 ## December 20 · Turning in place and strafing
 
 In headless Chrome [Alden](proofs/expedition-pivot-xZB3O22d/alden.webp) and [Fenn](proofs/expedition-pivot-xZB3O22d/fenn.webp) backed up and stepped forward before rotating in place. The top row shows the stop, right-button turn and settled heading. The bottom row shows a walk, diagonal step and run. The previous movement check could pass while holding D to turn or tapping forward after backing up. The heading test now checks a half turn, less than a millimetre of displacement during the pivot and the direction of the next forward command. The diagonal check uses E or the right arrow and verifies 45 degrees at the original walking speed.
