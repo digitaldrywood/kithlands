@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Who gets the Honeyglass heal
+
+The [previous trinket](proofs/expedition-inspect-vGvAFH3K/22284.webp) promised six points to the most wounded party member. [The updated trinket](proofs/expedition-inspect-vGvAFH3K/22286.webp) states that the wearer needs line of sight and six is the maximum. The socket offer shares this description. The extra line moves the owner field below the scroll edge at 1280×720.
+
+Checked both builds in headless Chrome with copies of the same crafted charm. Open Equipment with I and select Trinket. In server/cmd/mill_preview, go test . -run '^TestTrinket' -count=1 passed with a wall hiding the most wounded ally and a wound reducing the next ally’s heal.
+
 ## December 20 · Leaving the class list
 
 With Mill Warden selected, hover Pine Hunter, press Tab twice, move over Pine Hunter again and then leave the class list. [The earlier panel on the left](proofs/expedition-inspect-vGvAFH3K/classes.webp) still compares Springkeeper. The new panel on the right restores Riposte and Crescent. The highlight and comparison now use the same input device.

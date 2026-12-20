@@ -7,6 +7,7 @@ import (
 )
 
 func TestTrinketCraftAndResume(t *testing.T) {
+	const healHint = "Heal the ally in sight missing the most HP (up to 6)"
 	for _, socket := range []string{"craft", "forge"} {
 		for _, enchant := range []string{"craft", "forge"} {
 			t.Run(socket+"/"+enchant, func(t *testing.T) {
@@ -19,7 +20,7 @@ func TestTrinketCraftAndResume(t *testing.T) {
 				g := f.Equipment[0]
 				f.commerce("equip:" + g.ID)
 				bill := f.describeGear(g, &fieldFrame{}, nil, gearBills{})
-				if !strings.Contains(bill.SocketHint, "cooldown") || !strings.Contains(bill.SocketHint, "Heal") || !strings.Contains(bill.EnchantHint, "Leave") || !strings.Contains(bill.EnchantHint, "guarded") {
+				if !strings.Contains(bill.SocketHint, "cooldown") || !strings.Contains(bill.SocketHint, healHint) || !strings.Contains(bill.EnchantHint, "Leave") || !strings.Contains(bill.EnchantHint, "guarded") {
 					t.Fatal("missing preview", bill)
 				}
 				order := func(action, station string) {
@@ -38,6 +39,9 @@ func TestTrinketCraftAndResume(t *testing.T) {
 				bill = f.describeGear(g, &fieldFrame{}, nil, gearBills{})
 				if !g.Equipped || g.Gem == "" || g.Enchant == "" || bill.CombatEffect != f.economy.Artifice.Enchant[enchant].trinketText()+"\n"+f.economy.Artifice.Socket[socket].trinketText() || strings.Contains(bill.Modifiers, "ring") {
 					t.Fatal("missing combination", g, f.Progress.Message)
+				}
+				if socket == "craft" && !strings.Contains(bill.CombatEffect, healHint) {
+					t.Fatal("missing healing conditions", bill.CombatEffect)
 				}
 				e := &f.Foes[0]
 				f.warp(e.point)
@@ -118,6 +122,20 @@ func TestTrinketParty(t *testing.T) {
 	e.endWindup()
 	if e.Marked != 0 {
 		t.Fatal("stale mark after interrupt")
+	}
+}
+
+func TestTrinketHealingRequiresSight(t *testing.T) {
+	f := aidBehindWall(t)
+	f.Equipment = []fieldItem{{Slot: "charm", OwnerID: f.Lineup[healer], Equipped: true, Enchant: "Dewsong", Gem: "Honeyglass"}}
+	f.Progress.HP[striker] -= 10
+	f.Progress.HP[healer] -= 3
+	f.Cooldowns["wound:"+f.Lineup[striker]] = 3
+	before := f.Progress.HP
+	f.triggerTrinkets(1<<healer, 0)
+	gain := f.Progress.HP[striker] - before[striker]
+	if gain <= 0 || gain >= 6 || f.Progress.HP[tank] != before[tank] || f.Progress.HP[healer] != before[healer] {
+		t.Fatal("expected reduced healing on the visible striker", before, f.Progress.HP)
 	}
 }
 

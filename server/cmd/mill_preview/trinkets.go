@@ -13,7 +13,7 @@ func (t treatment) trinketText() string {
 		return "Take a ring hit while guarded"
 	}
 	if t.Mend > 0 {
-		return fmt.Sprintf("Heal the most wounded member for %d", t.Mend)
+		return fmt.Sprintf("Heal the ally in sight missing the most HP (up to %d)", t.Mend)
 	}
 	if t.Recharge > 0 {
 		return fmt.Sprintf("Cut your primary skill cooldown by %gs", t.Recharge)
