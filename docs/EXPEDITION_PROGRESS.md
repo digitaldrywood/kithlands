@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Dungeon waypoints and the toll seal
+
+Build 70d646bb is on port 22114 and in the Apple silicon app. Both local game packs matched their exports after replacing the idle preview. The existing game on 19728 stayed on feac8174. All 880 client tests and Vite passed. The Mac app passed strict signature verification, isolated headless character creation, arrival and shutdown. The full Go suite is pending. The two browser checks below used isolated saves.
+
 ## December 20 · Keeping a Far Roads quest pinned underground
 
 [Tracker, journal and map in the Sunken Vault and Amber Court](proofs/expedition-waypoints-U8b1zGQE/dungeons.webp). A dungeon used to hide the pinned Far Roads route and substitute another objective. Active routes, ready turn-ins and explicitly pinned offers now point through the local exit. The journal keeps the original destination and updates the next stop without issuing a move. The Ninth Lock and Bell replay keep their own rules.
