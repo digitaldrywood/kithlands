@@ -45,11 +45,25 @@ func _run() -> void:
 	for h in roster:
 		h.starter_armor = h.get("starter_armor", h.armor_type)
 	var classes := CAREERS.classes(roster)
+	var jumps := {}
+	if "--terrain" in OS.get_cmdline_user_args():
+		var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
+		var data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
+		for story in data.stories:
+			jumps[story.id] = story.jump
 	var count := 0
 	for hero in roster:
 		for path in hero.paths:
-			await _trial(hero.id, classes[path])
+			if jumps.is_empty():
+				await _trial(hero.id, classes[path])
+			else:
+				for reverse in [false, true]:
+					await _trial(hero.id, classes[path], jumps[hero.id], reverse)
 			count += 1
+	if not jumps.is_empty():
+		_check(count == 38, "incomplete roster")
+		quit(int(failed))
+		return
 	print(
 		"Outfits ",
 		count,
@@ -79,12 +93,26 @@ func _run() -> void:
 	quit(int(failed))
 
 
-func _trial(id: String, card: Dictionary) -> void:
+func _trial(id: String, card: Dictionary, profile := {}, reverse := false) -> void:
 	var a := ACTOR.new()
 	root.add_child(a)
 	var info := {
 		"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 100, "status": "", "appearance": "000335"
 	}
+	var direction := Vector2.ZERO
+	if not profile.is_empty():
+		var field := preload("res://field_footing.gd").new()
+		var grade := preload("res://homeland_grade.gd").new(id, Vector2(-210., 0.))
+		field.grades.append(grade)
+		a.ground = field
+		direction = grade.gradient.normalized()
+		var edge := grade.center + direction * (grade.offset / grade.gradient.length())
+		if reverse:
+			edge += direction * (grade.rise / grade.gradient.length())
+			direction = -direction
+		var start: Vector2 = edge - direction * 4.6 * (1. + profile.duration * .78)
+		info.x = start.x
+		info.z = start.y
 	a.spawn(info, false)
 	a.set_process(false)
 	var kit := []
@@ -126,6 +154,10 @@ func _trial(id: String, card: Dictionary) -> void:
 				base_fin.mesh.get_faces() + fin.transform * fin.mesh.get_faces()
 			)
 			break
+	if not profile.is_empty():
+		_terrain(a, direction, profile, shoes, "%s %s downhill=%s" % [id, card.title, reverse])
+		a.free()
+		return
 	var contacts := 0
 	for i in 236:
 		if i % 4 == 0:
@@ -180,6 +212,61 @@ func _trial(id: String, card: Dictionary) -> void:
 	a.attire.refresh([], card.role, card.title, card)
 	_check(not bones.skeleton_updated.is_connected(harness._bend_cuffs), id + " stale cuff update")
 	a.free()
+
+
+func _terrain(a: Node3D, direction: Vector2, profile: Dictionary, shoes: Dictionary, label: String) -> void:
+	a.rotation.y = atan2(direction.x, direction.y)
+	a.bones.footing = a.shoe
+	for bone in shoes:
+		var unique := {}
+		for point in shoes[bone]:
+			unique[point] = true
+		shoes[bone] = PackedVector3Array(unique.keys())
+	var low := INF
+	var worst := -1
+	var events := []
+	var landing := INF
+	var high := -INF
+	var drift := 0.
+	var supports := 0
+	var planted := {}
+	for tick in 180:
+		if tick % 6 == 0:
+			a._stride.sample()
+			if tick < 138:
+				var step := direction.rotated(1.1 if tick >= 114 else 0.)
+				a.goal += Vector3(step.x, 0., step.y) * .46
+		if tick == 60:
+			_check(a.jump(profile, false), label + " jump refused")
+			a.bones.leap.contact.connect(func(landed: bool): events.append(landed))
+		a._process((1.36 if tick % 2 == 0 else .64) / 60.)
+		if tick < 60:
+			continue
+		var gap := INF
+		for bone in shoes:
+			var pose: Transform3D = a.bones.global_transform * a.bones.get_bone_global_pose(bone)
+			for p in pose * shoes[bone]:
+				gap = minf(gap, p.y - a.ground.height(p))
+		if gap < low:
+			low = gap
+			worst = tick
+		high = maxf(high, gap)
+		if not events.is_empty() and events.pop_back():
+			landing = gap
+		for leg in a.bones._legs:
+			if not leg.fixed or absf(leg.roll) > .01 or landing == INF:
+				planted.erase(leg.foot)
+				continue
+			var pos: Vector3 = a.bones.global_transform * a.bones.get_bone_global_pose(leg.foot).origin
+			if planted.has(leg.foot):
+				supports += 1
+				drift = maxf(drift, pos.distance_to(planted[leg.foot]))
+			else:
+				planted[leg.foot] = pos
+	print("%s low %.5f tick %d land %.5f peak %.5f drift %.5f" % [label, low, worst, landing, high, drift])
+	_check(low > -.002 and drift < .003 and high > .25 and a.motion < .05, label + " lost contact")
+	_check(a.bones._swimmer != null or supports > 0, label + " no planted steps")
+	_check(absf(landing) < (.26 if a.bones._swimmer else .01), label + " missed landing")
 
 
 func _gap(a: Node3D, bone: int, shoes: Dictionary) -> float:

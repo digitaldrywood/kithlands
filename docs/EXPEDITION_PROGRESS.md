@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Fitted boots and fins on grades
+
+Run `godot --headless --path godot --script "$PWD/scripts/field_outfit_motion_test.gd" -- --terrain` to send every career across both ends of its home slope with a full level ten kit. Each trial uses 100 ms movement updates, alternating short and long frames, a running jump, a turn and a stop. It measures the equipped mesh against the ground instead of using the ankle as a proxy.
+
+Across 66 boot runs the deepest penetration was 0.56 mm, the largest touchdown gap was 2.41 mm and the largest planted drift was 1.21 mm. Fenn’s ten swimming trials kept at least 10 cm under the tail and fins. The original walking and collar checks passed all 38 outfits. These are geometry checks. They do not establish the feel of a jump on a device.
+
 ## December 19 · Reviewing trade orders
 
 At Flint’s counter in Splitstone Pass, [A test of steel](proofs/expedition-trade-55GihYY9/orders.webp) used to take the only ore for A Furnace for Winter. [Review supplies](proofs/expedition-trade-55GihYY9/review.webp) identifies the quest and shows how much ore would remain. In Chrome, cancelling preserved the ore and confirming [paid seven gold and one seal](proofs/expedition-trade-55GihYY9/paid.webp). The order then went on cooldown.
