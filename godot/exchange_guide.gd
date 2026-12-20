@@ -652,6 +652,7 @@ static func handle_review(bag, id: String) -> bool:
 		or (id.begins_with("make:") and id.contains(":review:"))
 		or id.begins_with("lot:")
 		or id.begins_with("finish:")
+		or id.begins_with("order:review:")
 		or id.begins_with("order:patron:")
 		or id.begins_with("order:charter:")
 		or id.begins_with("invest:")

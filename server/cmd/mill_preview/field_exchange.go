@@ -351,6 +351,16 @@ func (f *fieldSession) orderQuote(q commission) orderCard {
 	default:
 		o.Ready = true
 		o.Progress = "Ready"
+		if len(q.Needs) > 0 && o.Charter == nil {
+			if token, warning := f.supplyRisk("", q.Needs); warning != "" {
+				o.Progress = "Review supplies"
+				o.Lot = &guildLot{
+					Command: fmt.Sprintf("order:review:%s:%d:%d%s", q.ID, f.Gold, f.Marks["seals"], token),
+					Label:   o.Name,
+					Detail:  warning + "\n\nReward    " + o.Reward,
+				}
+			}
+		}
 	}
 	return o
 }
@@ -395,6 +405,7 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 		}
 		card := f.orderQuote(q)
 		if v.Combat {
+			card.Lot = nil
 			card.Ready = false
 			card.Progress = "Leave combat"
 		}
@@ -425,6 +436,11 @@ func (f *fieldSession) deliver(id, merchant string) {
 		return
 	}
 	x := &f.economy.Exchange
+	request := "order:" + id
+	supply, confirming := strings.CutPrefix(id, "review:")
+	if confirming {
+		id, _, _ = strings.Cut(supply, ":")
+	}
 	token, reviewed := strings.CutPrefix(id, "charter:")
 	if reviewed {
 		id, _, _ = strings.Cut(token, ":")
@@ -437,6 +453,12 @@ func (f *fieldSession) deliver(id, merchant string) {
 		if !card.Ready {
 			f.Progress.Message = card.Progress
 			return
+		}
+		if confirming || card.Lot != nil {
+			if card.Lot == nil || card.Lot.Command != request {
+				f.Progress.Message = "Review quest supplies before trading."
+				return
+			}
 		}
 		gold, seals := f.delivery(q)
 		gear := card.Charter != nil

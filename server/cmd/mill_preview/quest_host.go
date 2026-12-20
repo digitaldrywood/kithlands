@@ -775,7 +775,7 @@ func (f *fieldSession) commissionOffer(q questDef) (answer, string, bool) {
 	if !ok || f.hostStatus(q) != "active" || q.Companion != "" && !f.memoryActive(q) || f.Gold < q.Commission || !f.stocked(r) {
 		return answer{}, "", false
 	}
-	token, warning := f.commissionRisk(q, r)
+	token, warning := f.supplyRisk(q.ID, r.Needs)
 	label := fmt.Sprintf("Commission · %d gold", q.Commission)
 	if warning != "" {
 		label = fmt.Sprintf("Use supplies · %d gold", q.Commission)

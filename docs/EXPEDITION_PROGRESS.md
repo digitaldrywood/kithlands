@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Reviewing trade orders
+
+At Flint’s counter in Splitstone Pass, [A test of steel](proofs/expedition-trade-55GihYY9/orders.webp) used to take the only ore for A Furnace for Winter. [Review supplies](proofs/expedition-trade-55GihYY9/review.webp) identifies the quest and shows how much ore would remain. In Chrome, cancelling preserved the ore and confirming [paid seven gold and one seal](proofs/expedition-trade-55GihYY9/paid.webp). The order then went on cooldown.
+
+TestWildernessTradeReview checks ordinary stock, unreviewed spending, a changed bag after reloading, a surplus delivery and a repeated confirmation. Exchange, workshop, charter, commission, sale and crafting tests passed. The server rechecks the supply counts, claims, gold and guild seals at payment.
+
 ## December 19 · Finding a friendly guardian
 
 Headless field_envoy_test.gd reproduced a miss at the feet. It now checks feet, chest, head, the nameplate, hidden geometry, nearby ground and the size of a long name. In Chrome I right-clicked [Siltbell’s name](proofs/expedition-envoy-ewTX5IwT/238-near.webp) and [the base of the body](proofs/expedition-envoy-ewTX5IwT/235-near.webp) in separate saves. Both opened the rescue without combat. The [old heading](proofs/expedition-envoy-ewTX5IwT/233-result.webp) let the last word of the crate directions spill onto the title. Check [the new layout](proofs/expedition-envoy-ewTX5IwT/235-result.webp), [one step east](proofs/expedition-envoy-ewTX5IwT/235-move.webp) and [undo](proofs/expedition-envoy-ewTX5IwT/235-undo.webp). The field_trial_input_test.gd keyboard checks passed.

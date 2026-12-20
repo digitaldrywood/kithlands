@@ -176,6 +176,51 @@ func TestExchangePrices(t *testing.T) {
 	}
 }
 
+func TestWildernessTradeReview(t *testing.T) {
+	f := fresh(t)
+	orders := f.economy.Exchange.Orders
+	q := orders[slices.IndexFunc(orders, func(q commission) bool { return q.ID == "brin_sample" })]
+	regions := f.wild.Regions
+	r := regions[slices.IndexFunc(regions, func(r wildRegion) bool { return r.ID == "clinker" })]
+	s := r.Steps[slices.IndexFunc(r.Steps, func(s wildStep) bool { return s.Item == "iron" })]
+	f.warp(f.place(q.Merchant).point)
+	f.setCount(s.Item, 1)
+	if !f.routeReply(r, "accept") || !f.orderQuote(q).Ready || f.orderQuote(q).Lot != nil {
+		t.Fatal("pre-existing stock blocked", f.orderQuote(q))
+	}
+	f.recordRouteSupply(s.Item, s.Source)
+	direct := "order:" + q.ID
+	gold, seals := f.Gold, f.Marks["seals"]
+	f.commerce(direct)
+	if f.Gold != gold || f.Marks["seals"] != seals || !f.hasRouteSupply(s) {
+		t.Fatal("trade order spent the last route item without review")
+	}
+	quote := f.orderQuote(q)
+	if quote.Lot == nil || !strings.Contains(quote.Lot.Detail, r.Title) || !strings.Contains(quote.Lot.Detail, quote.Reward) {
+		t.Fatal("missing cost or reward", quote)
+	}
+	f = reloadOrders(t, f)
+	f.give(s.Item, 1)
+	f.commerce(quote.Lot.Command)
+	if f.count(s.Item) != 2 || f.Gold != gold || f.orderQuote(q).Lot != nil {
+		t.Fatal("stale trade review spent changed stock")
+	}
+	f.commerce(direct)
+	if f.count(s.Item) != 1 || !f.hasRouteSupply(s) || f.Gold != gold+q.Gold || f.Marks["seals"] != seals+q.Earn {
+		t.Fatal("spare iron did not cover trade", f.Progress.Message)
+	}
+	f.Elapsed = f.Refill[direct]
+	next := f.orderQuote(q)
+	if next.Lot == nil {
+		t.Fatal("second order did not warn")
+	}
+	f.commerce(next.Lot.Command)
+	f.commerce(next.Lot.Command)
+	if f.count(s.Item) != 0 || f.hasRouteSupply(s) || f.Gold != gold+2*q.Gold || f.Marks["seals"] != seals+2*q.Earn {
+		t.Fatal("reviewed trade should pay once")
+	}
+}
+
 func TestWorkshopQuotes(t *testing.T) {
 	f := fresh(t)
 	for _, d := range f.storyDefs {
