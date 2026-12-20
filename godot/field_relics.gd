@@ -50,6 +50,7 @@ var _lag := Vector3.ZERO
 var _previous := Basis.IDENTITY
 var _settled := false
 var _prop := ""
+var _staff_roll := 0.
 
 
 static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
@@ -67,6 +68,7 @@ static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
 
 
 func setup(body: Node3D) -> void:
+	_staff_roll = .14 if body.has_node("Tail") else .55
 	if library.is_empty():
 		var source := KIT.instantiate()
 		for prop in source.find_children("*", "MeshInstance3D", true, false):
@@ -158,6 +160,7 @@ func animate(
 			"Linden":
 				# Keep the crest above the silhouette through the casting arc.
 				rest.x += .56
+				rest.z += _staff_roll
 				peak += Vector3(1.47, -.27, -.07)
 			"Starfall", "Briarhook":
 				rest.x += .32

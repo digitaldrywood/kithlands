@@ -154,6 +154,33 @@ func _braking() -> void:
 	_check(worst < .025, "boots slid to a stop")
 
 
+func _staff_clearance(actor: Node3D, label: String) -> void:
+	var relics = actor.attire.relics
+	if relics._prop != "Linden":
+		return
+	var base: float = relics.hand.mesh.get_aabb().position.y
+	var closest := INF
+	var crown := INF
+	actor.rotation.y = 0.
+	for pace in [0., 2., 4.6, -2.]:
+		for tick in 108:
+			if tick % 6 == 0:
+				actor._stride.sample()
+				actor.goal.z += pace * .1
+			actor._process(1. / 60.)
+			var grip: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.WristR) * relics.hand.transform
+			var coat: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.Traveler) * actor.attire._costume.pieces.Coat.transform
+			var shaft := coat.affine_inverse() * grip
+			for i in 11:
+				var end := shaft * (Vector3.UP * base * float(i) / 10.)
+				closest = minf(closest, Vector2(end.x, end.z).length())
+				var top := shaft * (Vector3.UP * float(i) / 10.)
+				if top.y <= 1.89:
+					crown = minf(crown, Vector2(top.x, top.z).length())
+	print(label, " lower shaft radius ", closest, " upper shaft radius ", crown)
+	_check(closest >= .32 and crown >= .24, label + " staff crossed the body")
+
+
 func _run() -> void:
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
@@ -174,6 +201,7 @@ func _run() -> void:
 			_collect(actor, label)
 			_swing(actor, label)
 			_guard_turn(actor, label)
+			_staff_clearance(actor, label)
 			actor.free()
 			count += 1
 	_check(largest_drift < .006, "swing drift exceeds 6 mm")

@@ -133,8 +133,8 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 	if not shader:
 		shader = Shader.new()
 		shader.code = DRAPE
-	_flex = {"Plate": .68, "Cloth": .71, "Mail": 1.08}.get(armor, 1.)
-	var reach: float = .412 if armor == "Cloth" else .325
+	_flex = {"Plate": .68, "Cloth": 1., "Mail": 1.08}.get(armor, 1.)
+	var reach: float = .36 if armor == "Cloth" else .325
 	# The independent leg-slot apron must bend with its parent robe,
 	# including the edge trim and gems. Its own paint leaves armor rigid.
 	if armor == "Cloth":

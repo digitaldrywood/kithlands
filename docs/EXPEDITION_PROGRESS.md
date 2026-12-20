@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · The crook and the knee guard
+
+[Mira in the same front approach](proofs/expedition-linden-kiI972SY/stride.webp) on exports 21980, 21985 and 21986. The middle image moves the crook clear but reveals the knee guard through the skirt. The right image also lets the robe move with the knee. Fenn uses a smaller grip adjustment for his swimming posture. The limb test samples the upper and lower shaft in coat coordinates while idle, walking, running and reversing on all three Springkeepers. The nine-race drape and 38-outfit motion checks passed. These samples do not establish clearance in every cast or equipment combination.
+
 ## December 19 · Front and rear jump review
 
 All 18 headless Chrome routes passed on 21980. Run node client/e2e/expedition-turn.mjs 21980 --gait --roster with --front-view or --rear-view. The first two rows show standing and running jumps facing the camera, then the same pair from behind. The camera faces the direction of travel, so an idle hero can initially stand sideways. [Sol](proofs/expedition-angles-fd4FjSnp/sol.webp), [Fenn](proofs/expedition-angles-fd4FjSnp/fenn.webp), [Rook](proofs/expedition-angles-fd4FjSnp/rook.webp), [Alden](proofs/expedition-angles-fd4FjSnp/alden.webp), [Mira](proofs/expedition-angles-fd4FjSnp/mira.webp), [Brin](proofs/expedition-angles-fd4FjSnp/brin.webp), [Vara](proofs/expedition-angles-fd4FjSnp/vara.webp), [Kest](proofs/expedition-angles-fd4FjSnp/kest.webp), [Oren](proofs/expedition-angles-fd4FjSnp/oren.webp). Each row samples 95, 210, 350, 490, 650, 800 and 1050 ms after input. The close angle exposed a staff crossing Mira’s hem, foreground fish and butterflies near the lens, and a crossbar hiding Rook’s boots at a stop. Native and uneven terrain comparisons remain open.
