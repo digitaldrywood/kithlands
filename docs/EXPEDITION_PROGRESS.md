@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Front and rear jump review
+
+All 18 headless Chrome routes passed on 21980. Run node client/e2e/expedition-turn.mjs 21980 --gait --roster with --front-view or --rear-view. The first two rows show standing and running jumps facing the camera, then the same pair from behind. The camera faces the direction of travel, so an idle hero can initially stand sideways. [Sol](proofs/expedition-angles-fd4FjSnp/sol.webp), [Fenn](proofs/expedition-angles-fd4FjSnp/fenn.webp), [Rook](proofs/expedition-angles-fd4FjSnp/rook.webp), [Alden](proofs/expedition-angles-fd4FjSnp/alden.webp), [Mira](proofs/expedition-angles-fd4FjSnp/mira.webp), [Brin](proofs/expedition-angles-fd4FjSnp/brin.webp), [Vara](proofs/expedition-angles-fd4FjSnp/vara.webp), [Kest](proofs/expedition-angles-fd4FjSnp/kest.webp), [Oren](proofs/expedition-angles-fd4FjSnp/oren.webp). Each row samples 95, 210, 350, 490, 650, 800 and 1050 ms after input. The close angle exposed a staff crossing Mira’s hem, foreground fish and butterflies near the lens, and a crossbar hiding Rook’s boots at a stop. Native and uneven terrain comparisons remain open.
+
 ## December 19 · Fenn over a raised deck
 
 The swimmer followed changes in ground height during flight. Predicting the landing and blending from the launch height after smoothing removed the jolt. The bridge test now includes Fenn, checks tail and fin vertices near the surface and compares the hip arc to a level crossing at 30, 60 and 120 Hz. At 120 Hz the measured peak extra vertical acceleration fell from 52.03 to 0.014 m/s² while cruising and from 103.64 to 6.87 m/s² while braking. All nine heroes passed both directions. The swimmer suite passed 160 jumps and 27,000 movement samples on five grades. [Six frames from Chrome](proofs/expedition-glide-M8NOTcBa/grade.webp) show Fenn jumping up the Glasshouse Hollow incline. The measured bridge uses a separate raised test deck.

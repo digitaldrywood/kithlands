@@ -492,7 +492,13 @@ for (const [hero, skill] of subjects) {
       if (!process.argv.includes("--hud")) await page.keyboard.press("h");
       await page.keyboard.press("z");
       await page.waitForTimeout(1000);
-      await profileView();
+      const rear = process.argv.includes("--rear-view");
+      if (process.argv.includes("--front-view")) {
+        assert(!rear);
+        await page.mouse.move(940, 356);
+        await page.mouse.down();
+        await page.mouse.move(416, 277, { steps: 20 });
+      } else if (!rear) await profileView();
       const capture = async (label, times) => {
         const start = performance.now();
         const marks = [];
@@ -531,7 +537,7 @@ for (const [hero, skill] of subjects) {
         await capture("reverse", [320, 450, 580, 710]);
       } finally {
         await page.keyboard.up("s");
-        await page.mouse.up();
+        if (!rear) await page.mouse.up();
       }
       const back = await position();
       assert(Math.hypot(end[0] - back[0], end[1] - back[1]) > 0.3);
