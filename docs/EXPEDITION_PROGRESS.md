@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Finding the dungeon quest giver
+
+[The inverted belfry before and after](proofs/expedition-offer-aGbZELDs/queen.webp) shows the same pinned offer in Chrome. The next conversation is in Kingfisher Vale, while Elin’s instructions still name the Sunken Vault. TestDungeonJournalRegions checks all four offers at Linn, Elin and Tor and verifies that accepting each one changes its region to the Sunken Vault or Amber Court.
+
 ## December 20 · Reading loot during a ground route
 
 [Ground click before and after](proofs/expedition-lootwalk-j2f2bXDO/route.webp). On the old build the hero finished the route three meters from the wolf. In the lower row Y interrupts the route and keeps the loot window open. Chrome verified both --walking and --auto-run through Shift+Y. The server checks reach and leaves newer movement alone. The field link test covers queued inputs.

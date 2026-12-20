@@ -268,6 +268,45 @@ func TestLastRecruitGuide(t *testing.T) {
 	}
 }
 
+func TestDungeonJournalRegions(t *testing.T) {
+	for _, id := range []string{"bells", "queen", "orchard", "vesper"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			for _, q := range f.questBook {
+				if q.ID != id {
+					continue
+				}
+				f.questItem("done:"+q.After, 1)
+				host := f.place(q.NPC)
+				f.warp(host.point)
+				check := func(offer bool, region string) {
+					t.Helper()
+					for _, row := range f.frame(false).Quests {
+						if row.ID == id {
+							if row.Offer != offer || row.Region != region || offer && row.Objective != "Speak to "+host.Name {
+								t.Fatalf("offer=%t region=%q objective=%q", row.Offer, row.Region, row.Objective)
+							}
+							return
+						}
+					}
+					t.Fatal("missing journal entry")
+				}
+				check(true, "Kingfisher Vale")
+				if !f.questAction("quest:accept:" + id) {
+					t.Fatal("cannot accept at host")
+				}
+				region := "The Sunken Vault"
+				if q.To == "amber_gate" {
+					region = "Amber Court"
+				}
+				check(false, region)
+				return
+			}
+			t.Fatal("missing dungeon quest")
+		})
+	}
+}
+
 func TestJournalOfferRegions(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")
@@ -319,7 +358,7 @@ func TestJournalOfferRegions(t *testing.T) {
 	f.questKill(f.foe("bank"))
 	check(f.frame(false).Quests, "letter", "Kingfisher Vale", false, true)
 	f.questItem("done:watch", 1)
-	check(f.frame(false).Quests, "orchard", "Amber Court", true, false)
+	check(f.frame(false).Quests, "orchard", "Kingfisher Vale", true, false)
 	for _, d := range f.storyDefs {
 		var frame fieldFrame
 		f.detourFrame(d, &frame)

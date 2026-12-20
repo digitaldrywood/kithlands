@@ -1374,11 +1374,14 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		dest := f.place(q.To)
 		row.Region = f.almanac.Places["vale"].Name
-		switch q.To {
-		case "gateway":
-			row.Region = dest.Name
-		case "amber_gate":
-			row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
+		offer := f.hostStatus(q) == "offer"
+		if !offer {
+			switch q.To {
+			case "gateway":
+				row.Region = dest.Name
+			case "amber_gate":
+				row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
+			}
 		}
 		if !row.Done && row.Ready && q.ReturnNote != "" && (q.Evidence == nil || f.Marks["picked:"+q.ID+":"+evidenceSource] == 0) {
 			row.Description = q.ReturnNote
@@ -1440,7 +1443,6 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.RouteChoices = f.patrolChoices(q)
 			row.Objective = f.patrolHint(q, dest)
 		}
-		offer := f.hostStatus(q) == "offer"
 		if offer {
 			row.Offer = true
 			row.Recommended = q.recommended(f.activeLevel())
