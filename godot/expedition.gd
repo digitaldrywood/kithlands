@@ -72,7 +72,7 @@ const HANDOFF_RAMP := .12
 var combat_leader := ""
 var handoff_age := 0.
 var scout_offset := Vector3.ZERO
-var dialogue_offset := Vector2.ZERO
+var dialogue_offset := Vector3.ZERO
 var combat_pull := 0.0
 var melee_lift := 0.
 var ranged_view := 0.
@@ -2098,26 +2098,36 @@ func _advance_zoom(dt: float, reduced: bool) -> void:
 	zoom_velocity = (zoom_velocity - rate * slope * dt) * decay
 
 
-static func dialogue_clearance(arm: Vector3, visitor: Vector3, speaker: Vector3, screen: Vector2, edge: float, fov: float) -> Vector2:
-	if screen.x <= screen.y or screen.x - edge < screen.y * .68:
-		return Vector2.ZERO
+static func dialogue_clearance(arm: Vector3, visitor: Vector3, speaker: Vector3, screen: Vector2, page: Rect2, fov: float) -> Vector3:
+	var portrait := screen.x <= screen.y
+	if portrait and page.position.y < screen.y * .24:
+		return Vector3.ZERO
+	if not portrait and screen.x - page.end.x < screen.y * .68:
+		return Vector3.ZERO
 	var eye := arm.normalized()
 	var right := Vector3.UP.cross(eye).normalized()
 	var up := eye.cross(right)
 	var focal := screen.y * .5 / tan(deg_to_rad(fov) * .5)
-	var left := (edge + 16. - .5 * screen.x) / focal
-	var limit := (.5 * screen.x - 16.) / focal
-	var low := -INF
-	var high := INF
-	var extra := 0.
+	var limit := Vector2(screen.x * .5 - 16., screen.y * .46) / focal
+	var start := -limit
+	if portrait:
+		start.y = (screen.y * .5 - minf(page.position.y, screen.y * .32) + 12.) / focal
+	else:
+		start.x = (page.end.x + 16. - screen.x * .5) / focal
+	var low := -Vector2.INF
+	var high := Vector2.INF
+	var padding := Vector2(.48, .39)
 	for face: Vector3 in [visitor, speaker]:
 		var depth := arm.length() - face.dot(eye)
-		var x := face.dot(right)
-		low = maxf(low, x + .48 - limit * depth)
-		high = minf(high, x - .48 - left * depth)
-		extra = maxf(extra, (absf(face.dot(up)) + .39) * focal / (.46 * screen.y) - depth)
-	extra = maxf(extra, (low - high) / (limit - left))
-	return Vector2(clampf(0., low - limit * extra, high - left * extra), extra)
+		var center := Vector2(face.dot(right), face.dot(up))
+		low = low.max(center + padding - limit * depth)
+		high = high.min(center - padding - start * depth)
+	var fit := (low - high) / (limit - start)
+	var extra := maxf(0., maxf(fit.x, fit.y))
+	if not portrait:
+		extra = maxf(extra, maxf(low.y, -high.y) / limit.y)
+	var pan := Vector2.ZERO.clamp(low - limit * extra, high - start * extra)
+	return Vector3(pan.x, extra, pan.y)
 
 
 static func melee_clearance(line: Vector3, eye: Vector3, elevation: float, angles := Vector2.ZERO, focused := false) -> float:
@@ -2461,21 +2471,22 @@ func _follow_party(dt: float) -> void:
 		focus += arm.cross(Vector3.UP.cross(arm)).normalized() * scout_offset.x
 		focus -= Vector3.UP.cross(arm).normalized() * scout_offset.z
 		view += scout_offset.y / arm.length()
-	var conversation := Vector2.ZERO
+	var conversation := Vector3.ZERO
 	if booted and council.visible and not council.right_page and not reduced and not in_combat and is_instance_valid(council.speaker.get("eyes")):
 		var eyes: MeshInstance3D = council.speaker.eyes
 		var leader = actors[state.party[int(state.leader)].id]
 		if eyes.is_visible_in_tree() and leader.bones:
 			var visitor: Vector3 = leader.bones.face_position() - focus
 			var speaker := eyes.to_global(eyes.get_aabb().get_center()) - focus
-			var edge := council.sheet.get_global_rect().end.x
-			conversation = dialogue_clearance(arm * view, visitor, speaker, get_viewport().get_visible_rect().size, edge, camera.fov)
+			var page := council.sheet.get_global_rect()
+			conversation = dialogue_clearance(arm * view, visitor, speaker, get_viewport().get_visible_rect().size, page, camera.fov)
 	if reduced or not hud.visible or not booted or in_combat:
-		dialogue_offset = Vector2.ZERO
+		dialogue_offset = Vector3.ZERO
 	else:
 		dialogue_offset = dialogue_offset.lerp(conversation, 1. - exp(-dt * 9.))
 	if dialogue_offset.length_squared() > .000001:
 		focus += Vector3.UP.cross(arm).normalized() * dialogue_offset.x
+		focus += arm.cross(Vector3.UP.cross(arm)).normalized() * dialogue_offset.z
 		view += dialogue_offset.y / arm.length()
 	camera.position = focus + arm * view
 	if booted and (tilt < 0. or orbit != 0.):

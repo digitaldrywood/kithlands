@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Portrait quest hand-ins
+
+[Before, during and after the hand-in](proofs/expedition-upright-xAVrH3bR/tablet.webp) at 720 × 1152 in headless Chrome with touch emulation. Kit and Alden stay visible above the page at close zoom. Tapping Return keepsake awarded six gold and left the party stationary. The projected picking test covered 720 camera positions and the dialogue suite reported zero failures. Physical tablet and native Metal views remain unchecked.
+
 ## December 20 · Keeping the speaker beside the page
 
 At close zoom, Kit could disappear completely behind his own quest text. [The original obstruction and the two approach directions](proofs/expedition-talking-ziifbkji/kit.webp) show the view at the stall. The camera now makes space for both faces beside a single landscape page and eases back after dismissal. With Reduced Motion, the page opens on the other side if needed. Portrait layouts and broad reward sheets with too little room retain their previous framing. [Chrome before, during and after dialogue](proofs/expedition-talking-ziifbkji/panel.webp) shows a left approach, Reduced Motion and a right approach. `node client/e2e/expedition-turn.mjs 22240 --keepsake` passed alone, with `--speaker-left`, and with `--speaker-left --reduced`. All three returned the stamp for six gold. A comparison of the awning above the characters checked camera recovery. `field_pick_test.gd` passed 432 projected face placements and two layout exclusions. `field_dialogue_test.gd` reported zero failures. The projection check does not cover scenery between the camera and a face.

@@ -128,7 +128,8 @@ func _test_dialogue_view() -> void:
 	frame.add_child(camera)
 	camera.fov = 37.
 	var checks := 0
-	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1440, 900)]:
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1440, 900), Vector2i(720, 1152), Vector2i(820, 1180)]:
+		var page := Rect2(22., 12., 460., size.y - 24.) if size.x > size.y else Rect2(32., size.y * .32, size.x - 64., size.y * .65)
 		frame.size = size
 		for zoom: float in [.37, .66, 1.]:
 			var arm := Vector3(-4.4, 2. if zoom < .5 else 8., 11.65) * zoom
@@ -136,16 +137,18 @@ func _test_dialogue_view() -> void:
 			for i in 16:
 				for distance: float in [1., 2., 3.5]:
 					var speaker := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.) * distance + Vector3.UP * 1.1
-					var offset := Expedition.dialogue_clearance(arm, visitor, speaker, size, 482., camera.fov)
+					var offset := Expedition.dialogue_clearance(arm, visitor, speaker, size, page, camera.fov)
 					var focus := Vector3.UP.cross(arm).normalized() * offset.x
+					focus += arm.cross(Vector3.UP.cross(arm)).normalized() * offset.z
 					camera.position = focus + arm + arm.normalized() * offset.y
 					camera.look_at(focus)
 					for face: Vector3 in [visitor, speaker]:
 						var pixel := camera.unproject_position(face)
-						assert(pixel.x > 482. and pixel.x < size.x and pixel.y > 0. and pixel.y < size.y)
+						assert(pixel.x > 0. and pixel.x < size.x and pixel.y > 0. and pixel.y < size.y)
+						assert(pixel.x > page.end.x if size.x > size.y else pixel.y < page.position.y)
 					checks += 1
-	assert(Expedition.dialogue_clearance(Vector3.BACK * 5., Vector3.ZERO, Vector3.LEFT, Vector2(720, 1280), 690., 37.) == Vector2.ZERO)
-	assert(Expedition.dialogue_clearance(Vector3.BACK * 5., Vector3.ZERO, Vector3.LEFT, Vector2(1280, 720), 930., 37.) == Vector2.ZERO)
+	assert(Expedition.dialogue_clearance(Vector3.BACK * 5., Vector3.ZERO, Vector3.LEFT, Vector2(720, 1280), Rect2(30, 12, 660, 1256), 37.) == Vector3.ZERO)
+	assert(Expedition.dialogue_clearance(Vector3.BACK * 5., Vector3.ZERO, Vector3.LEFT, Vector2(1280, 720), Rect2(30, 12, 900, 696), 37.) == Vector3.ZERO)
 	print("Dialogue framing checked ", checks, " camera positions")
 	frame.free()
 

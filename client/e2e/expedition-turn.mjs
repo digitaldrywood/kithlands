@@ -42,6 +42,7 @@ const veteranGuide = process.argv.includes("--veteran-guide");
 const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
 const keepsake = process.argv.includes("--keepsake");
+const upright = keepsake && process.argv.includes("--portrait");
 const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
@@ -220,8 +221,10 @@ for (const [hero, skill] of subjects) {
     await command("guide:seen");
     context = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
-      hasTouch: analog,
-      viewport: { width: 1280, height: 720 },
+      hasTouch: analog || upright,
+      viewport: upright
+        ? { width: 720, height: 1152 }
+        : { width: 1280, height: 720 },
       ...(process.platform === "darwin"
         ? { channel: "chrome", args: ["--use-angle=metal"] }
         : {}),
@@ -334,7 +337,8 @@ for (const [hero, skill] of subjects) {
           r.request().postDataJSON()?.action === "reply:detour:alden:return",
         { timeout: 8000 },
       );
-      await page.keyboard.press("1");
+      if (upright) await page.touchscreen.tap(225, 1060);
+      else await page.keyboard.press("1");
       await reply;
       await page.waitForTimeout(190);
       await page.screenshot({ path: join(dir, "nod.png") });
@@ -345,6 +349,10 @@ for (const [hero, skill] of subjects) {
       assert(!paid.path?.length);
       await page.keyboard.press("Escape");
       await capture("farewell");
+      if (upright) {
+        assert.deepEqual(errors, []);
+        continue;
+      }
       const images = ["approach", "offer", "farewell"].map((name) =>
         readFileSync(join(dir, name + ".png")).toString("base64"),
       );

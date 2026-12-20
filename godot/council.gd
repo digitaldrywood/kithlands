@@ -254,6 +254,8 @@ func _fit(label: Label, x: float, y: float, width: float) -> float:
 
 func _place_page(view: Vector2) -> void:
 	sheet.layout(view, touch)
+	if view.x <= view.y and is_instance_valid(speaker.get("eyes")):
+		sheet.position.y = roundf(view.y * .975 - sheet.size.y * sheet.scale.y)
 	var width := sheet.size.x * sheet.scale.x
 	if right_page and view.x > view.y and view.x - width >= view.y * .68:
 		sheet.position.x = roundf(view.x - width - sheet.position.x)
