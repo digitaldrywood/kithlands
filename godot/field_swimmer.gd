@@ -3,6 +3,7 @@ extends RefCounted
 ## the fluke after the body changes direction. No simulation displacement.
 var cycle := 0.
 var _drift := 0.
+var _slip := 0.
 var _tail := Vector3.ZERO
 var _fluke := Vector3.ZERO
 var _floor := 0.
@@ -30,6 +31,7 @@ func settle(
 	bones, base: Transform3D, dt: float, work: float, load: float, flinch: float
 ) -> Transform3D:
 	if bones.riding:
+		_slip = 0.
 		var side := Quaternion.from_euler(Vector3(-.16, .21, -1.21 + .04 * sin(cycle)))
 		var lift: float = bones.leap.tuck * .24 - bones.leap.compression if bones.leap else 0.
 		var response := Vector2(lift - bones.rider_balance.x * .3, -(bones.saddle_roll + bones.rider_balance.z) * 1.2)
@@ -48,8 +50,10 @@ func settle(
 	var sweep: float = (1. - .66 * work) * (1. - fallen)
 	# Keep the fluke trailing, even when the shoulders pitch forward to
 	# move, bend to gather, or twist into an attack.
+	var lateral: float = bones._direction.x * move * (.62 + .38 * bones._run)
+	_slip = lerpf(_slip, lateral, 1. - exp(-dt * 8.))
 	var pitch := .052 + .056 * sin(cycle - .64) - .071 * load
-	var yaw: float = (.129 + .303 * move) * sin(cycle - .63) - _drift * 1.72
+	var yaw: float = (.129 + .303 * move) * sin(cycle - .63) - _drift * 1.72 + _slip * .32
 	var roll: float = .051 * cos(cycle - .39) - _drift * .41
 	var aim := Quaternion.from_euler(Vector3(pitch, yaw, roll) * sweep)
 	var tail := base.basis.get_rotation_quaternion().inverse() * aim
@@ -61,7 +65,7 @@ func settle(
 		(
 			Vector3(
 				.112 * cos(cycle - 1.45) + .19 * load + .23 * flinch,
-				(.23 + .32 * move) * sin(cycle - 1.91) - _drift * 1.17,
+				(.23 + .32 * move) * sin(cycle - 1.91) - _drift * 1.17 + _slip * .15,
 				.153 * cos(cycle - 1.45)
 			)
 			* sweep

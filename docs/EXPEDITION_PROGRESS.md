@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Fenn changes direction
+
+The forward swim pitch now follows the forward component of travel. Sideways travel leaves the tail and fluke trailing the hips. [Inspected browser views](proofs/expedition-swim-3JklUDrQ/swim.webp) show E, Q, S and rest in expedition-cloak.mjs 22190 --hero=fenn --stock --swim. The initial headless field_swim_test.gd -- --direction failed on sideways travel and backing up at 30, 60 and 120 Hz. After the change, mean lateral displacement at the fluke joint trailed each strafe by 0.16–0.17 rig units. The full test passed 35,100 clearance samples and 160 jumps across four appearances, five slopes and two frame rates. Residents use separate swimming poses. Native playback is still pending.
+
 ## December 20 · Silver for the spring or the lens
 
 Saltglass Spring now asks before using another quest’s silver or barter apple. [The spring repair](proofs/expedition-spring-xu6E89Q1/spring.webp) names the Cloudbreak quest that still needs the last ore. In headless Chrome, expedition-council.mjs 22188 oren --spring --keyboard kept the ore, reopened the prompt and confirmed the repair. TestSunwashSharedSupplies failed before the change on both payment paths. The Sunwash, route handoff, companion handoff and hunt guidance tests passed after the fix, along with make balance-sim.

@@ -140,6 +140,29 @@ try {
   await page.waitForTimeout(1100);
   await shot("settled");
   assert(shots[4].x > shots[1].x + 0.3, "No forward progress");
+  if (process.argv.includes("--swim")) {
+    assert.equal(hero, "fenn");
+    let previous = 0;
+    for (const key of ["e", "q", "s"]) {
+      const from = (await frame()).party[0];
+      const axis = key === "s" ? "x" : "z";
+      await page.keyboard.down(key);
+      try {
+        const moving = await frame(
+          (f) => Math.abs(f.party[0][axis] - from[axis]) > 1.15,
+        );
+        const delta = moving.party[0][axis] - from[axis];
+        if (key === "q") assert(delta * previous < 0);
+        if (key === "s") assert(delta < 0);
+        previous = delta;
+        for (let i = 0; i < 3; i++) await shot(key + "-" + i);
+      } finally {
+        await page.keyboard.up(key);
+      }
+    }
+    await page.waitForTimeout(950);
+    await shot("rest");
+  }
   writeFileSync(
     join(dir, "route.json"),
     JSON.stringify({ hero, stock, cloak, shots }, null, 2),

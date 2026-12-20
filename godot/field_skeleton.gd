@@ -1232,7 +1232,8 @@ func animate(
 			footfall.emit(_rig.global_position, true)
 		offset.y = job.hips.y * _work
 		offset.x += wave * .33
-		lean += (.212 + .089 * _run) * _move * (1. - _work)
+		var forward := 1. if riding else maxf(0., _direction.z)
+		lean += (.212 + .089 * _run) * _move * (1. - _work) * forward
 		twist += wave - stride * (.163 - mass * .068)
 		roll -= wave * .53
 	else:

@@ -2,7 +2,7 @@ extends SceneTree
 ## Evaluate actual tail and fin vertices, including the whole-rig knockout.
 const KIT := preload("res://field_actor.gd")
 const STATES := [
-	"idle", "cruise", "dash", "bank", "evade", "brake", "swing", "gather", "down", "recover"
+	"idle", "cruise", "dash", "bank", "right", "left", "reverse", "evade", "brake", "swing", "gather", "down", "recover"
 ]
 var failures := 0
 var highest := 0.
@@ -23,6 +23,11 @@ func _run() -> void:
 	for story in JSON.parse_string(FileAccess.get_file_as_string(path)).stories:
 		if story.id == "fenn":
 			profile = story.jump
+	for hz in [30, 60, 120]:
+		_direction_change(hz)
+	if "--direction" in OS.get_cmdline_user_args():
+		quit(int(failures > 0))
+		return
 	for build in ["000000", "100000", "200000", "300000"]:
 		for slope in [
 			Vector2.ZERO,
@@ -34,7 +39,7 @@ func _run() -> void:
 			for hz in [30, 60]:
 				_route(build, slope, hz)
 	print("Jumps ", jump_count, ", peak drift ", worst_drift)
-	if samples != 27000 or jump_count != 160:
+	if samples != 35100 or jump_count != 160:
 		push_error("Incomplete swimmer route")
 		failures += 1
 	print("Samples ", samples, ", maximum resting gap ", rest)
@@ -45,6 +50,50 @@ func _run() -> void:
 		)
 	)
 	quit(1 if failures else 0)
+
+
+func _direction_change(hz: int) -> void:
+	var actor := KIT.new()
+	root.add_child(actor)
+	actor.spawn({"hero_id": "fenn", "id": "0", "x": 0., "z": 0.}, false)
+	actor.set_process(false)
+	actor.rotation = Vector3.ZERO
+	var bones = actor.bones
+	var dt := 1. / hz
+	var previous := Vector3.ZERO
+	var peak := 0.
+	for direction: Vector3 in [Vector3.BACK, Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.ZERO]:
+		var drift := 0.
+		var lean := 0.
+		var count := 0
+		for tick in hz * 2:
+			actor.position += direction * 4.2 * dt
+			bones.animate(dt, direction.length(), 0., false, false, true)
+			var hip: Transform3D = bones.get_bone_global_pose(bones._ids.Tail)
+			var fin: Transform3D = bones.get_bone_global_pose(bones._ids.Fluke)
+			var span := fin.origin - hip.origin
+			if previous != Vector3.ZERO:
+				peak = maxf(peak, previous.distance_to(span) / dt)
+			previous = span
+			if tick >= hz:
+				drift += span.x
+				lean += bones.get_bone_global_pose(bones._ids.Traveler).basis.y.z
+				count += 1
+		drift /= count
+		lean /= count
+		if direction == Vector3.ZERO and (absf(drift) > .06 or absf(lean) > .05):
+			failures += 1
+			push_error("Swimmer kept leaning after stopping")
+		if absf(direction.x) > 0. and (drift * direction.x > -.09 or absf(lean) > .21):
+			failures += 1
+			push_error("Swimmer did not trail sideways travel")
+		if direction.z != 0. and lean * direction.z < .12:
+			failures += 1
+			push_error("Swimmer leaned against travel")
+	if peak > 3.2:
+		failures += 1
+		push_error("Abrupt fin reversal at %d Hz: %.3f" % [hz, peak])
+	actor.free()
 
 
 func _route(build: String, slope: Vector2, hz: int) -> void:
@@ -82,7 +131,11 @@ func _route(build: String, slope: Vector2, hz: int) -> void:
 			"recover":
 				actor.down = false
 		for frame in range(0, 90, step):
-			if state == "evade":
+			if state in ["right", "left", "reverse"]:
+				var direction := -actor.basis.z if state == "reverse" else actor.basis.x * (1. if state == "right" else -1.)
+				actor.position += direction * .07 * step
+				actor.goal = actor.position
+			elif state == "evade":
 				actor.position += actor.basis.x * .066 * step
 				actor.goal = actor.position
 			elif state in ["cruise", "dash", "bank"]:
