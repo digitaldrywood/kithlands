@@ -2,6 +2,8 @@
 
 ## December 20 · Returning to a kept pledge
 
+Build feac8174 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22107/Kithlands.app). The served pack matched the export. The development save was unchanged. Strict signature verification, headless hero creation, arrival and shutdown, go vet ./cmd/mill_preview, 880 client tests and the Vite build passed. Vite warned about large chunks. Native Metal review remains open.
+
 [Ada remembers the first bucket](proofs/expedition-guard-bcUApYWT/replay.webp). Replaying a homeland after keeping a pledge used to direct the player back to evidence that could no longer be collected. The speaker now describes the outcome, identifies the completed pledge and gives the next fieldwork and restoration objectives. A first pledge still shows its gift and the first evidence stop.
 
 TestKeptPledgeHandoff failed on the previous response and passed after the fix across both choices in every homeland after a save and reload. TestPledgeHandoff, TestPledgeReload, TestCombatPositionHandoffOrders and make balance-sim passed. Headless Chrome expedition-council.mjs 22108 alden --kept showed the trout and bell objectives together without scrolling.
@@ -14,7 +16,7 @@ Set Position now uses the same terrain intersection as movement and spirit trave
 
 ## December 20 · Market roofs and fountain
 
-Build 503c1cbf is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22105/Kithlands.app). The served pack matched the export and the development save stayed unchanged. Strict signature verification, headless arrival and shutdown, go vet ./cmd/mill_preview, 880 client tests and the client build passed. Vite warned about large chunks.
+Build 503c1cbf ran on port 19728 and in the 152 MiB local Mac app. The served pack matched the export and the development save stayed unchanged. Strict signature verification, headless arrival and shutdown, go vet ./cmd/mill_preview, 880 client tests and the client build passed. Vite warned about large chunks.
 
 [Compare the market before and after](proofs/expedition-facades-dRZItuMB/square.webp). In the top row a companion grazes a shop’s sightline and exposes a hollow wall. At two other angles, the fountain shows half a crystal. In the bottom row the roof stays attached to the walls. When a building obstructs the party, it fades to its foundation. The fountain’s crystal and jets clear together above the basin.
 

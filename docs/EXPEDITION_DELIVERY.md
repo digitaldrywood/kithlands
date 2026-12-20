@@ -2,9 +2,13 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22105/Kithlands.app) to play the same changes as the browser build at 503c1cbf. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22107/Kithlands.app) to play the same changes as the browser build at feac8174. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+Press T, select a companion and choose Set position. Click a reachable spot within 10 m on a hillside. [Choose Follow to release the order](proofs/expedition-guard-bcUApYWT/guard.webp). While holding position, the companion will stay put through enemy attacks.
+
+Replay a homeland after keeping a pledge. During fieldwork, talk to the council speaker again. [Ada remembers the cistern](proofs/expedition-guard-bcUApYWT/replay.webp) and points Alden to the bell once the guardian falls.
 
 At the market fountain, hold the left mouse button and turn the view past the striped awnings. [Watch the roof and fountain](proofs/expedition-facades-dRZItuMB/square.webp) as the party passes behind them. Press Home to reset the camera.
 
