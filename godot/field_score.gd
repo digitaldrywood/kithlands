@@ -12,6 +12,17 @@ const REEF := [1, 5, 0, 4, 2, 3]
 const RIDGE := [4, 2, 0, 3, 1, 5]
 const HALL := [3, 0, 1, 5, 4, 2]
 const NIGHT := [5, 1, 4, 2, 0, 3]
+const HOMELANDS := {
+	"alden": MEADOW,
+	"brin": PEAKS,
+	"fenn": REEF,
+	"kest": RIDGE,
+	"mira": [3, 1, 5, 0, 4, 2],
+	"oren": [0, 4, 1, 2, 3, 5],
+	"rook": [5, 2, 1, 3, 0, 4],
+	"sol": [3, 1, 4, 5, 2, 0],
+	"vara": [1, 5, 3, 4, 0, 2],
+}
 const INDEX := "res://world_index.json"
 var pack: HTTPRequest
 var opening: AudioStreamPlayer
@@ -76,14 +87,10 @@ func follow(
 		_route = HALL
 	elif weather == 2 and zone not in ["vault", "court"]:
 		_route = NIGHT
-	elif zone in ["brin", "rook", "sol", "vault", "court"]:
+	elif zone in ["vault", "court"]:
 		_route = PEAKS
-	elif zone in ["fenn", "oren"]:
-		_route = REEF
-	elif zone in ["vara", "kest"]:
-		_route = RIDGE
 	else:
-		_route = MEADOW
+		_route = HOMELANDS.get(zone, MEADOW)
 	# Only an engaged guardian raises the score. Selecting a distant guardian
 	# during a skirmish must not change the current fight.
 	var next := (2 if data.get("climax", false) else 1) if data.combat else 0

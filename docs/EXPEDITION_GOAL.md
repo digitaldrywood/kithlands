@@ -860,7 +860,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Customs
 - [x] NPCs
 - [ ] Enemies · [Eight Far Roads patrol forms on Mac and Chrome](EXPEDITION_PROGRESS.md#december-15--far-roads-patrols). Wider review remains open.
-- [ ] Music and environmental sound
+- [ ] Music and environmental sound · [Nine daytime sequences](EXPEDITION_PROGRESS.md#december-19--nine-daytime-scores) reuse the synchronized recordings.
 - [x] Quest themes
 - [x] [Regional crafting specializations](proofs/expedition-techniques/README.md)
 

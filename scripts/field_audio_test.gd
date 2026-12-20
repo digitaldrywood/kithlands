@@ -83,7 +83,19 @@ func run() -> void:
 	fx.observe(snapshot, "kest", 0)
 	music._process(.4)
 	check(music.movement == 4, "ridge movement")
-	for route in [music.MEADOW, music.PEAKS, music.RIDGE, music.REEF, music.NIGHT, music.HALL]:
+	var routes := []
+	for zone in ["alden", "brin", "fenn", "kest", "mira", "oren", "rook", "sol", "vara"]:
+		fx.observe(snapshot, zone, 0)
+		check(music._route not in routes, "repeated music route at " + zone)
+		routes.append(music._route)
+	for group in [["alden", "mira"], ["brin", "rook", "sol"], ["fenn", "oren"], ["kest", "vara"]]:
+		for minute in music.LEADS.size():
+			var heard := []
+			for zone in group:
+				var lead: int = music.HOMELANDS[zone][minute]
+				check(lead not in heard, "unchanged music on arrival in " + zone)
+				heard.append(lead)
+	for route in routes + [music.NIGHT, music.HALL]:
 		var order: Array = route.duplicate()
 		order.sort()
 		check(order == range(music.LEADS.size()), "incomplete music route")

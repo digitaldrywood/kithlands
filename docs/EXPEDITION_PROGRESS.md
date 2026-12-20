@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Nine daytime scores
+
+Each homeland now arranges the same six recorded movements in a different order. Places that previously shared an entire sequence now use a different lead at each minute of the cycle. Shelter and night still take priority. Godot’s headless field_audio_test and field_audio_mix_test passed. The latter measured music RMS of 0.011 for travel, 0.030 for combat and 0.042 for bosses. Chrome completed nine visits with audio running and one peak effect voice on the isolated 21991 profile. This verifies playback and routing. It does not establish subjective listening quality.
+
 ## December 19 · Merchant offers and commissions
 
 In Copperbell Works, [Flint offers 17 gold for Amber](proofs/expedition-bids-x0j8OOfE/quote.webp). [Selling it](proofs/expedition-bids-x0j8OOfE/sold.webp) in headless Chrome on 21990 paid exactly 17 and left his offers visible. Workshop previews and stalls use current local prices, including earned guild demand. The nine homelands retain their customs and separate commissions. TestWorkshopMarketBids compares the previews and actual sales across all nine. TestGuildWorks checks licensed sales.
