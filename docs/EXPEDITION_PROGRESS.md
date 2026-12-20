@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Taking a keepsake home
+
+[Kit’s brass bread stamp](proofs/expedition-stamp-RLVFqHS1/return.webp) now has its own ready quest after both the local errand and the chest are complete. In the homeland, pin the return in J to find the host and check the reward. Returning the item closes that objective and preserves the original entry. `go test . -run '^Test(KeepsakeReturn|HomelandHollows|Journal|Detour|HomelandVisit)' -count=1` passed in server/cmd/mill_preview, including reload, unpin, rejection of premature tracking and duplicate payout checks in all nine homelands. `node client/e2e/expedition-turn.mjs 22232 --keepsake` loaded an isolated save at Kit, opened the journal and spoke to him with F. Choosing 1 awarded six gold and cleared the pin. No automated travel was requested.
+
 ## December 20 · Hold position when taking control
 
 [Iron Steward fight in Chrome](proofs/expedition-handoff-bSNaAeyc/party.webp) shows Alden running, Mira taking over, then Alden back in control. On the prior build pressing F3 sent a full-speed movement vector with Mira’s selection. `node client/e2e/expedition-party-battle.mjs 22230 --handoff-run` confirmed zero movement on the handoff and the next three commands. The test also injected a return to Alden into an outgoing request to exercise a leadership change without local selection. The next command was stationary and a fresh W press worked. The test does not simulate the damage that forces a change after a knockout.

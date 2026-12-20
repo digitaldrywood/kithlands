@@ -160,8 +160,8 @@ func (f *fieldSession) journalView() fieldJournal {
 	if name := f.errandID(); name != "" {
 		key := detourID(name)
 		run, _ := f.activeFellow()
-		if f.Marks["track:"+key] > 0 && !f.done(key) && (run == nil || !run.DeferDetour) {
-			view.Pinned = key
+		if active := f.localErrandKey(name); active != "" && f.Marks["track:"+key] > 0 && (run == nil || !run.DeferDetour) {
+			view.Pinned = active
 		}
 	}
 	if guide := f.trackableGuide(); guide != "" && f.Marks["track:"+guide] > 0 {
@@ -234,7 +234,7 @@ func (v *fieldFrame) guidance() string {
 		if v.TownWork != nil && v.TownWork.Route != nil {
 			return "@work"
 		}
-		if strings.HasPrefix(v.Pinned, "detour_") || strings.HasPrefix(v.Pinned, "aid_") {
+		if strings.HasPrefix(v.Pinned, "detour_") || strings.HasPrefix(v.Pinned, "keepsake_") || strings.HasPrefix(v.Pinned, "aid_") {
 			for _, q := range v.Quests {
 				if q.ID == v.Pinned && !q.Done {
 					return q.ID
@@ -435,22 +435,27 @@ func (f *fieldSession) journalAction(action string) bool {
 				return true
 			}
 		}
-		if id != "" && (id == key || id == guide || id == hunt) {
+		if id != "" && (id == f.localErrandKey(name) || id == guide || id == hunt) {
 			if f.Marks == nil {
 				f.Marks = map[string]int{}
 			}
 			delete(f.Marks, "track:"+key)
 			delete(f.Marks, "track:"+guide)
 			delete(f.Marks, "track:"+rarePrefix+name)
-			f.Marks["track:"+id] = 1
 			d := f.story(name)
-			if id == hunt {
+			track := id
+			switch id {
+			case hunt:
 				f.Progress.Message = "Tracking " + f.economy.Hunts.Homelands[name].Name
-			} else if id == guide {
+			case guide:
 				f.Progress.Message = d.Fellow.Title + " · Talk to " + d.Fellow.Name
-			} else {
+			case key:
 				f.Progress.Message = "Tracking " + d.Detour.Name
+			default:
+				track = key
+				f.Progress.Message = "Tracking " + d.Detour.Hollow.Keepsake.Title
 			}
+			f.Marks["track:"+track] = 1
 			f.dirty = true
 			f.HideObjective = false
 			return true

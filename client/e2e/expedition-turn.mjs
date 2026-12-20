@@ -36,12 +36,14 @@ const fromCamp =
 const veteranGuide = process.argv.includes("--veteran-guide");
 const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
-const returning = occupied || process.argv.includes("--return-guide");
+const keepsake = process.argv.includes("--keepsake");
+const returning =
+  keepsake || occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const subjects =
-  guardian || targetTurn || bellLedger
-    ? [[guardian ? "alden" : "rook"]]
+  guardian || targetTurn || bellLedger || keepsake
+    ? [[guardian || keepsake ? "alden" : "rook"]]
     : roster || founder
       ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
           .filter(({ id }) => !founder || id === founder)
@@ -62,7 +64,17 @@ for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (guardian) {
+  if (keepsake) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestKeepsakeReturn$/^alden$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: { ...process.env, KITHLANDS_RETURN_KEEPSAKE: save },
+        stdio: "inherit",
+      },
+    );
+  } else if (guardian) {
     execFileSync(
       "go",
       [
@@ -249,6 +261,32 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (keepsake) {
+      const entry = first.quests.find((q) => q.id === "keepsake_alden");
+      assert.equal(first.guidance, entry.id);
+      assert.equal(entry.turn_in, "Kit");
+      const capture = async (name) => {
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: join(dir, name + ".png") });
+      };
+      await capture("pinned");
+      await page.keyboard.press("j");
+      await capture("journal");
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(500);
+      await page.keyboard.press("f");
+      await capture("offer");
+      const offered = await command("");
+      assert.equal(offered.council.quest, entry.name);
+      await page.keyboard.press("1");
+      await capture("returned");
+      const paid = await command("");
+      assert.equal(paid.gold, offered.gold + offered.council.errand.gold);
+      assert.notEqual(paid.guidance, entry.id);
+      assert(!paid.path?.length);
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (bellLedger) {
       await page.keyboard.press("f");
       await page.waitForTimeout(1000);

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -235,9 +236,36 @@ func TestKeepsakeReturn(t *testing.T) {
 			if f.Gold != gold || f.hasKeepsake(d.ID) {
 				t.Fatal("skipped local errand")
 			}
+			key := "keepsake_" + d.ID
+			f.journalAction("pin:" + key)
+			if f.journalView().Pinned == key {
+				t.Fatal("tracked before the local errand was complete")
+			}
 			f.questItem("done:"+detourID(d.ID), 1)
-			f.visitDetour(host)
+			f.journalAction("pin:" + key)
+			f = reloadOrders(t, f)
 			v := f.frame(false)
+			if v.Pinned != key || v.guidance() != key || len(f.path) != 0 {
+				t.Fatalf("lost return pin %q, guidance %q", v.Pinned, v.guidance())
+			}
+			if !slices.ContainsFunc(v.Quests, func(q journalEntry) bool {
+				return q.ID == key && q.Ready && !q.Done && q.Name == k.Title && q.TurnIn == d.Detour.Host && q.TurnInPlace == d.Detour.Stops[0].Name && q.Action == "use:"+host.ID && strings.Contains(q.Description, k.Item) && q.Reward == fmt.Sprintf("%d gold", k.Gold)
+			}) || !slices.ContainsFunc(v.Quests, func(q journalEntry) bool { return q.ID == detourID(d.ID) && q.Done }) {
+				t.Fatal("missing return directions, reward or original history")
+			}
+			f.journalAction("pin:auto")
+			if f.journalView().Pinned == key {
+				t.Fatal("could not stop tracking return")
+			}
+			f.journalAction("pin:" + key)
+			if path := os.Getenv("KITHLANDS_RETURN_KEEPSAKE"); path != "" && d.ID == "alden" {
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+			}
+			host = f.place(stopID(d.ID, 0))
+			f.warp(host.point)
+			f.visitDetour(host)
 			if v.Detour.Status != "ready" {
 				t.Fatal("missing return marker")
 			}
@@ -246,6 +274,10 @@ func TestKeepsakeReturn(t *testing.T) {
 			}
 			f.reply(action)
 			f.reply(action)
+			f.journalAction("pin:" + key)
+			if f.journalView().Pinned == key || f.Marks["track:"+detourID(d.ID)] > 0 {
+				t.Fatal("kept tracking after the return")
+			}
 			if c := f.conversation(); c == nil || !c.Solved || c.Clue != k.Finish || c.Question == "" || f.frame(false).Detour.Status != "done" || f.Gold != gold+k.Gold {
 				t.Fatalf("wrong return %+v", c)
 			}

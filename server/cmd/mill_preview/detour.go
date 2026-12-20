@@ -140,9 +140,21 @@ func (f *fieldSession) trail(d storyDef) trailState {
 	}
 	return t
 }
+func (f *fieldSession) localErrandKey(name string) string {
+	if name == "" {
+		return ""
+	}
+	if key := detourID(name); !f.done(key) {
+		return key
+	}
+	if f.hasKeepsake(name) {
+		return "keepsake_" + name
+	}
+	return ""
+}
+
 func (f *fieldSession) canPinDetour(id string) bool {
-	name := f.errandID()
-	return name != "" && id == detourID(name) && !f.done(id)
+	return id != "" && id == f.localErrandKey(f.errandID())
 }
 func (f *fieldSession) detourTask(d storyDef, siteID string) detourTask {
 	tasks := d.Detour.Tasks
@@ -742,7 +754,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		case f.hasKeepsake(d.ID):
 			frame.Detour.Status = "ready"
 			row.Description += "\nShow " + p.Host + " the " + h.Keepsake.Item + " from " + h.Name + "."
-		case f.done("keepsake_"+d.ID):
+		case f.done("keepsake_" + d.ID):
 			row.Description += "\n" + h.Keepsake.Title + " · " + h.Keepsake.Finish
 		default:
 			row.Description += "\n" + p.Host + " lost a " + h.Keepsake.Item + ". Search " + h.Cache + " in " + h.Name + "."
@@ -850,6 +862,19 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Description = p.Nest + " " + p.Stops[n].Name + ".\n" + row.Description
 	}
 	frame.Quests = append([]journalEntry{row}, frame.Quests...)
+	if d.ID == f.errandID() && f.hasKeepsake(d.ID) {
+		k := p.Hollow.Keepsake
+		label := "Return to " + p.Host
+		frame.Detour.Destination = frame.Detour.Host
+		delivery := journalEntry{
+			ID: "keepsake_" + d.ID, Name: k.Title, Region: row.Region, Level: p.Level,
+			Local: true, Ready: true, Progress: "1 / 1", Reward: fmt.Sprintf("%d gold", k.Gold),
+			Description: "Show " + p.Host + " the " + k.Item + " from " + p.Hollow.Name + ".",
+			TurnIn:      p.Host, TurnInPlace: p.Stops[0].Name, Label: label,
+			Objective: label + " · " + p.Stops[0].Name, Action: "use:" + frame.Detour.Host,
+		}
+		frame.Quests = append([]journalEntry{delivery}, frame.Quests...)
+	}
 }
 
 func (t trailState) status() string {
@@ -1052,6 +1077,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		k := p.Hollow.Keepsake
 		id := "keepsake_" + d.ID
 		f.questItem("done:"+id, 1)
+		delete(f.Marks, "track:"+key)
 		f.Gold += k.Gold
 		f.questReceipt(id, k.Title, 0, k.Gold, "", "", "")
 		f.Progress.Message = k.Title + " • +" + c.Reward

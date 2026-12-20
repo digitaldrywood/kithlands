@@ -282,7 +282,7 @@ static func tracked(info: Dictionary) -> Dictionary:
 					return quest
 		if info.get("town_work", {}).get("route"):
 			return info.town_work.route
-		if id.begins_with("detour_") or id.begins_with("aid_"):
+		if id.begins_with("detour_") or id.begins_with("keepsake_") or id.begins_with("aid_"):
 			for quest in info.get("quests", []):
 				if quest.id == id and not quest.done:
 					return quest
