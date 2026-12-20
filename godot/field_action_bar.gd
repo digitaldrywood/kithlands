@@ -56,11 +56,12 @@ static func _combat_tip(hud, bounds: Rect2) -> Rect2:
 	var right := area.x - bounds.size.x - 14.
 	var best := bounds
 	var cost := INF
-	for x: float in [right, 14., bounds.position.x]:
+	var inset: float = hud.joystick.get_rect().end.x + 10. if hud.joystick.visible else 14.
+	for x: float in [right, inset, bounds.position.x]:
 		var candidate := Rect2(Vector2(x, bounds.position.y), bounds.size)
 		if x == right and candidate.position.y < 250.:
 			continue
-		if x == 14. and (candidate.position.y < hud.guide_bottom + 6. or hud.joystick.visible):
+		if x == inset and candidate.position.y < hud.guide_bottom + 6.:
 			continue
 		if hud.nearby.any(func(b): return b.visible and b.get_rect().grow(6.).intersects(candidate)):
 			continue

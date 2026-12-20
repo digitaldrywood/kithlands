@@ -150,6 +150,7 @@ var power_button := preload("res://field_hint_button.gd").new()
 var inspecting := false
 var hold_serial := 0
 var held_skill := -1
+var lineage_press := ""
 var gains: Array[int] = []
 var glow := 0.0
 var march := preload("res://field_hint_button.gd").new()
@@ -175,11 +176,18 @@ var info: Dictionary = {}
 var foe: Dictionary = {}
 var scout: Dictionary = {}
 var reticle := preload("res://field_reticle.gd").new()
-var skills: Array = []
+var skills: Array = []:
+	set(value):
+		skills = value
+		_check_lineage()
 var danger := 0
 var high_contrast := false
 var action_keys := "123456789"
-var incoming_hero := ""
+var incoming_hero := "":
+	set(value):
+		incoming_hero = value
+		if value:
+			_check_lineage()
 var gather_focus := preload("res://site_prompt.gd").GatherFocus.new()
 var options: Array = []
 var hovered := -1
@@ -397,7 +405,32 @@ func _leave_skill(i: int) -> void:
 		_redraw()
 
 
+func _lineage_id() -> String:
+	if incoming_hero:
+		for hero in info.get("roster", []):
+			if hero.id == incoming_hero:
+				return hero.get("lineage_id", "")
+		return ""
+	return skills[8].id if skills.size() > 8 else ""
+
+
+func _check_lineage() -> void:
+	if (held_skill != 8 and hovered != 8) or _lineage_id() == lineage_press:
+		return
+	if held_skill == 8:
+		_release_skill(8)
+		inspecting = true
+	if hovered == 8:
+		hovered = -1
+		touch_tip_left = 0.
+		_redraw()
+
+
 func _preview(i: int) -> void:
+	if i == 8:
+		lineage_press = _lineage_id()
+		if skills.size() <= 8 or skills[8].id != lineage_press:
+			return
 	hovered = i
 	touch_tip_left = 2.7 if touch else 0.0
 	_redraw()
@@ -405,11 +438,13 @@ func _preview(i: int) -> void:
 
 func _hold(i: int) -> void:
 	inspecting = false
+	if i == 8:
+		lineage_press = _lineage_id()
+	held_skill = i
 	if touch:
 		hovered = -1
 		touch_tip_left = 0.
 		_redraw()
-		held_skill = i
 		hold_serial += 1
 		var serial := hold_serial
 		await get_tree().create_timer(0.45).timeout
@@ -453,10 +488,9 @@ func use_slot(i: int, check_lock := false) -> void:
 	# Only the ninth slot follows control. Resolve it at input time, before
 	# a later switch can redirect the order. The server validates readiness.
 	if i == 8 and incoming_hero:
-		for hero in info.get("roster", []):
-			if hero.id == incoming_hero and hero.get("lineage_id", ""):
-				ordered.emit(hero.lineage_id)
-				return
+		var lineage := _lineage_id()
+		if lineage:
+			ordered.emit(lineage)
 		return
 	var skill: Dictionary = skills[i]
 	if check_lock and skill.locked:

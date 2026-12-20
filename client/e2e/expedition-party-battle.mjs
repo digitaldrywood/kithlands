@@ -1401,6 +1401,9 @@ try {
     assert.deepEqual(errors, []);
     console.log("PASS · Vesper defeated through browser controls");
   } else if (process.argv.includes("--heritage")) {
+    const overlap = process.argv.includes("--overlap");
+    if (overlap) assert(portrait && engine === chromium && !tall);
+    const input = overlap ? await browser.newCDPSession(page) : null;
     // Delay Mira's handoff in flight. On return, delay the preceding poll
     // so that the handoff and the cast leave in a single command.
     await page.waitForTimeout(500);
@@ -1421,6 +1424,12 @@ try {
       };
       await page.route("**/step?*", delay);
       const switching = page.waitForRequest(match, { timeout: 6000 });
+      const orders = [];
+      const record = (request) => {
+        if (request.url().includes("/step?") && request.postDataJSON()?.action)
+          orders.push(request.postDataJSON().action);
+      };
+      if (input) page.on("request", record);
       const cast = page.waitForResponse(
         (r) =>
           r.url().includes("/step?") && !!r.request().postDataJSON()?.action,
@@ -1428,14 +1437,39 @@ try {
       );
       try {
         if (slot === 0) await switching;
-        if (portrait) await page.touchscreen.tap(43, 30 + slot * 47);
+        if (input) {
+          await input.send("Input.dispatchTouchEvent", {
+            type: "touchStart",
+            touchPoints: [{ x: 580, y: 973 }],
+          });
+          await page.keyboard.press("F" + (slot + 1));
+        } else if (portrait) await page.touchscreen.tap(43, 30 + slot * 47);
         else await page.keyboard.press("F" + (slot + 1));
         if (slot !== 0) await switching;
-        if (portrait) await page.touchscreen.tap(580, 973);
-        else await page.keyboard.press("9");
+        if (input) {
+          await input.send("Input.dispatchTouchEvent", {
+            type: "touchEnd",
+            touchPoints: [],
+          });
+          await page.waitForTimeout(80);
+        }
+        if (!input && portrait) await page.touchscreen.tap(580, 973);
+        else if (!input) await page.keyboard.press("9");
         await page.waitForTimeout(120);
       } finally {
         release();
+      }
+      if (input) {
+        cursor = trace.length;
+        await waitFor((f) => f.leader === slot);
+        await waitFor((f) => f.leader === slot);
+        page.off("request", record);
+        assert.deepEqual(
+          orders,
+          [],
+          "Releasing a held ability after switching sent an order",
+        );
+        await page.touchscreen.tap(580, 973);
       }
       const response = await cast;
       await page.unroute("**/step?*", delay);
@@ -1443,7 +1477,7 @@ try {
       assert.equal(state.leader, slot);
       const command = response.request().postDataJSON();
       assert.equal(command.action, skill);
-      assert.equal(command.leader, slot === 0 ? 0 : undefined);
+      assert.equal(command.leader, slot === 0 && !input ? 0 : undefined);
       assert.equal(state.skills.at(-1).id, skill);
       assert(
         state.skills.at(-1).remaining > 0,

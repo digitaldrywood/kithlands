@@ -76,6 +76,17 @@ func run() -> void:
 	hud.overlay_areas.append(left)
 	hud.skill_obstacles[1] = Rect2(818, 380, 448, 200)
 	assert(HUD.BAR._combat_tip(hud, middle) == right)
+	hud.touch = true
+	hud.joystick.show()
+	hud.joystick.position = Vector2(34, 519)
+	hud.joystick.size = Vector2(144, 144)
+	hud.overlay_areas.clear()
+	hud.skill_obstacles.assign([Rect2(871, 405, 120, 155)])
+	var beside := HUD.BAR._combat_tip(hud, Rect2(740, 362, 515, 198))
+	assert(beside.position.x > hud.joystick.get_rect().end.x)
+	assert(not beside.intersects(hud.skill_obstacles[0]))
+	hud.joystick.hide()
+	hud.touch = false
 	hud.sheet.size = Vector2(672, 940)
 	assert(HUD.BAR._combat_tip(hud, middle) == middle)
 	hud.touch = true
@@ -86,6 +97,59 @@ func run() -> void:
 	assert(upper.end.y <= 500 and not upper.intersects(hud.skill_obstacles[0]))
 	hud.overlay_areas.append(upper)
 	assert(HUD.BAR._combat_tip(hud, low) == low)
+	_lineage_handoff(hud)
 	hud.free()
 	print("Action tip tap, hold, dismissal, unavailable skill and hover passed")
 	quit()
+
+
+func _lineage_handoff(hud: HUD) -> void:
+	hud.info.roster = [{"id": "mira", "lineage_id": "moonwell"}, {"id": "alden", "lineage_id": "rally"}]
+	hud.skills[0].locked = false
+	hud.skills.resize(9)
+	hud.skills[8] = {"id": "rally", "locked": false}
+	var mira: Array = hud.skills.duplicate()
+	mira[8] = {"id": "moonwell", "locked": false}
+	var lineage: Button = hud.hotkeys[8]
+	orders.clear()
+	lineage.button_down.emit()
+	hud.incoming_hero = "mira"
+	lineage.button_up.emit()
+	lineage.pressed.emit()
+	assert(orders.is_empty(), "A handoff redirected an earlier tap")
+	lineage.button_down.emit()
+	lineage.button_up.emit()
+	lineage.pressed.emit()
+	assert(orders == ["moonwell"])
+	lineage.button_down.emit()
+	hud.incoming_hero = ""
+	hud.skills = mira
+	lineage.button_up.emit()
+	lineage.pressed.emit()
+	assert(orders == ["moonwell", "moonwell"])
+	lineage.button_down.emit()
+	hud._preview(8)
+	hud.inspecting = true
+	hud.incoming_hero = "alden"
+	assert(hud.hovered == -1 and hud.held_skill == -1 and hud.touch_tip_left == 0.)
+	lineage.button_up.emit()
+	lineage.pressed.emit()
+	assert(orders.size() == 2)
+	hud.incoming_hero = ""
+	var alden: Array = mira.duplicate()
+	alden[8] = {"id": "rally", "locked": false}
+	lineage.button_down.emit()
+	hud.skills = alden
+	lineage.button_up.emit()
+	lineage.pressed.emit()
+	assert(orders.size() == 2)
+	hud._preview(8)
+	hud.skills = mira
+	assert(hud.hovered == -1 and hud.touch_tip_left == 0.)
+	var guard: Button = hud.hotkeys[0]
+	guard.button_down.emit()
+	hud.incoming_hero = "alden"
+	guard.button_up.emit()
+	guard.pressed.emit()
+	hud.use_slot(8)
+	assert(orders == ["moonwell", "moonwell", "guard", "rally"])

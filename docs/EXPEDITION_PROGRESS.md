@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Switching during an ability press
+
+Pressing slot 9 on touch, switching to a new leader before releasing, and then lifting the finger used to send an order for the incoming hero. The HUD now discards the old press and closes stale details. A fresh tap still works immediately. In headless Chrome the original failed expedition-party-battle.mjs --heritage --touch --overlap. The revised version passed with and without --overlap. With delayed responses, neither switch sent a stale order and the [fresh taps](proofs/expedition-handoff-Glox3zqP/taps.webp) each cast once. Holding a skill on landscape touch now lets its description fit beside the joystick [without covering Alden](proofs/expedition-handoff-Glox3zqP/compare.webp). Inspected at 960 × 600, 1024 × 768, 840 × 1020 and 768 × 1024. No inspection sent a cast. Headless field_action_tip_test.gd and party_lesson_test.gd passed.
+
 ## December 20 · Temporary Mac builds
 
 Build 4f77405f is available on port 19728 and in the [local Mac app](../client/tmp/expedition-22059/Kithlands.app). Verified the served pack and unchanged development save, ad hoc signature, headless arrival and shutdown. For a disposable QA app, set `FIELD_TEMP_APP=1` and choose a fresh `FIELD_PORT` for `bash scripts/expedition.command app`. Standard app builds and Developer ID releases stay unmanaged. Cleanup keeps two recent inactive Mac builds and a separate browser rollback, skips running and modified folders, and waits an hour before retiring older marked exports. Verified the marker on the 152 MiB app. Eight storage tests passed. Retired five superseded local apps with matching ad hoc signatures and export logs. Preserved the previous app and browser build.
