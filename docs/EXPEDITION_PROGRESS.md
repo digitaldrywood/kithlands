@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Party portraits during a rescue
+
+[Held clicks on Rook’s portrait](proofs/expedition-handoff-g33QzW9o/press.webp) show a fall during a switch on the left and a revival during a rescue on the right. In the isolated Chrome boss encounter, the test substituted those two states in step responses while the mouse was down and recorded outgoing commands. The previous build sent help-up:rook without a fresh click. The new one sent no order in either case and switched to Rook once on the next click. This checks input handling, not the server’s recovery rules.
+
+Run node client/e2e/expedition-party-battle.mjs 22132 --handoff-race on the browser export. The headless scripts/party_lesson_test.gd test also checks that a change from ordinary aid to Rally needs fresh confirmation, a deliberate rescue works and losing one HP does not interrupt a switch. Both the previous browser build and the original headless implementation failed before the change.
+
 ## December 20 · Bow release preview
 
 Port 22114 and the Apple silicon app now run 79a1ff9c. Both local servers stopped during an interruption. Restored 19728 with its existing save path and feac8174. Compared both served packs to their respective exports. The Mac app passed strict signature verification and isolated headless creation, homeland arrival and shutdown. Native Metal motion review remains open.

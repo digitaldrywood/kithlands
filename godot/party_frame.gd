@@ -2,6 +2,8 @@ extends "res://field_hint_button.gd"
 ## Entire frame is a handoff target. Holding on a touch screen inspects the
 ## current orders without sending a leader change when the finger lifts.
 var _pressed_hero := ""
+var _pressed_alive := false
+var _pressed_aid := ""
 var _serial := 0
 var _inspected := false
 var _request_heal := false
@@ -172,6 +174,8 @@ func begin(hud, slot: int) -> void:
 	hud.inspected_slot = -1
 	var m: Dictionary = hud.info.party[slot]
 	_pressed_hero = m.get("hero_id", m.id)
+	_pressed_alive = m.hp > 0
+	_pressed_aid = m.get("aid", {}).get("state", "")
 	_switch_to = int(m.get("aid", {}).get("healer", 0)) - 1
 	_request_heal = not hud.touch and Input.is_key_pressed(KEY_SHIFT)
 	if not hud.touch:
@@ -251,6 +255,8 @@ func handoff(hud, slot: int) -> void:
 	if _inspected or not _same(hud, slot):
 		return
 	var member: Dictionary = hud.info.party[slot]
+	if _pressed_alive != (member.hp > 0) or _pressed_aid != member.get("aid", {}).get("state", ""):
+		return
 	if _switch_to >= 0:
 		if _switch_to == int(member.get("aid", {}).get("healer", 0)) - 1:
 			hud.select_member.emit(_switch_to)

@@ -100,3 +100,28 @@ func _check_handoff(hud: HUD) -> void:
 	hud.use_slot(0)
 	assert(hud.toast_left > 0. and hud.toast == hud.info.message)
 	assert(sent.size() == 4 and sent.back() == "slash")
+	var frame = hud.members[1]
+	var ally: Dictionary = hud.info.party[1]
+	frame.begin(hud, 1)
+	ally.hp = 0
+	ally.help_up = "Help Mira"
+	ally.aid = {"state": "help"}
+	frame.handoff(hud, 1)
+	assert(sent.size() == 4 and hud.incoming_hero.is_empty(), "A fall converted a switch to a rescue")
+	frame.begin(hud, 1)
+	ally.aid.state = "rally"
+	frame.handoff(hud, 1)
+	assert(sent.size() == 4, "A rescue changed to Rally")
+	frame.begin(hud, 1)
+	frame.handoff(hud, 1)
+	assert(sent.size() == 5 and sent.back() == "help-up:mira")
+	frame.begin(hud, 1)
+	ally.hp = 10
+	ally.erase("aid")
+	ally.erase("help_up")
+	frame.handoff(hud, 1)
+	assert(hud.incoming_hero.is_empty(), "Revival converted a rescue to a switch")
+	frame.begin(hud, 1)
+	ally.hp -= 1
+	frame.handoff(hud, 1)
+	assert(hud.incoming_hero == "mira")

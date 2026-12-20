@@ -218,6 +218,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Review the party before changing class](EXPEDITION_PROGRESS.md#december-17--class-changes-at-camp) when someone would join or move to reserve. Show the next leader and any open roles.
 - [x] [Restore an in-flight Recall after a leadership change](EXPEDITION_PROGRESS.md#december-17--recall-across-a-handoff) and prevent losing a paid cast when replacing its owner at camp.
 - [x] [Resume unfinished recruitments from the roster](EXPEDITION_PROGRESS.md#december-17--returning-to-a-story) with a chapter recap. Prevent carrying timed parcels through camp while switching heroes.
+- [x] [Cancel a portrait click when the ally falls, revives or needs a different rescue](EXPEDITION_PROGRESS.md#december-20--party-portraits-during-a-rescue). Keep ordinary handoffs responsive through damage.
 - [x] [Show attackers on every party portrait](EXPEDITION_PROGRESS.md#december-17--party-attackers) and keep the open tooltip current through target changes and handoffs.
 - [x] [Pick story objects using the placed mesh bounds](EXPEDITION_PROGRESS.md#december-17--story-object-clicks) with mouse and touch. Keep distant inspection manual.
 - [x] [Start the first companion on automatic orders](EXPEDITION_PROGRESS.md#december-17--first-companion-orders) and preserve explicit hero orders during recruitment and handoff.

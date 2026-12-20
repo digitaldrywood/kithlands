@@ -641,7 +641,52 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (groundSpell) {
+  if (process.argv.includes("--handoff-race")) {
+    let fallen = false;
+    let delivered = 0;
+    const commands = [];
+    await page.route("**/step?*", async (route) => {
+      const request = route.request().postDataJSON();
+      if (request.action || request.leader === 1) commands.push(request);
+      const response = await route.fetch();
+      const json = await response.json();
+      const ally = json.party[1];
+      if (fallen) {
+        ally.hp = 0;
+        ally.help_up = "Help up";
+        ally.aid = { state: "help", detail: "Help up" };
+      } else {
+        ally.hp = ally.max_hp;
+        delete ally.help_up;
+        delete ally.aid;
+      }
+      await route.fulfill({ response, json });
+      delivered++;
+    });
+    const settle = async () => {
+      const start = delivered;
+      for (let i = 0; i < 200 && delivered < start + 3; i++)
+        await page.waitForTimeout(40);
+      assert(delivered >= start + 3);
+    };
+    await settle();
+    await page.mouse.move(55, 115);
+    for (const down of [true, false]) {
+      await page.mouse.down();
+      fallen = down;
+      await settle();
+      await shot(down ? "fallen" : "revived");
+      await page.mouse.up();
+      await settle();
+      assert.deepEqual(commands, []);
+    }
+    await page.mouse.click(55, 115);
+    await waitFor((f) => f.leader === 1);
+    assert.equal(commands.length, 1);
+    assert.equal(commands[0].leader, 1);
+    assert.deepEqual(errors, []);
+    console.log("PASS · Fresh click required after a fall or revival");
+  } else if (groundSpell) {
     const warning = await openingWarning();
     assert.equal(warning.cast, groundSpell.cast);
     assert(warning.radius > 0);
@@ -1694,6 +1739,8 @@ try {
   console.log("Recipe tables", JSON.stringify(recipes));
   writeFileSync(join(dir, "events.json"), JSON.stringify(trace, null, 2));
   try {
+    if (page && process.argv.includes("--handoff-race"))
+      await page.unrouteAll({ behavior: "wait" });
     await closeProofBrowser(browser, dir);
   } finally {
     server.kill();
