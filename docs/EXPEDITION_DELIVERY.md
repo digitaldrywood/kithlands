@@ -2,7 +2,17 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22039/Kithlands.app) for the same camera controls, chapter selection, quest supply checks and mounted landings as the browser build at 3c4402c8. The app has its own save slots. This build passed the headless launch check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22046/Kithlands.app) to play the same changes as the browser build at af03c5ce. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
+## What to try in this build
+
+In Choose Your Hero on a wide screen, hover over another class or focus it with the keyboard. [The class panel compares its gear and stats](proofs/expedition-reed-Lv2DBqB7/classes.webp) while your selected hero stays in view. Click to try the other outfit. On a portrait screen, tap Compare for the full list.
+
+In Trade, open Works. If a shift would use materials you need for a quest, [review what you would spend](proofs/expedition-paper-9SUG6bcO/fern.webp). Cancel keeps your supplies. If two quests need the same item, [the handoff names the other quest](proofs/expedition-reed-Lv2DBqB7/handoff.webp). Choose Farewell to gather more before handing anything over.
+
+A healer with automatic healing at 0% and damage enabled can keep attacking during a boss warning. The healer still respects your mana reserve and waits for the tank to establish threat.
+
+Visit [the Glasshouse nursery](proofs/expedition-nursery-Bl57dW29/pearls.webp) to see the new pearl settings. Look up over Alden, Kest or Sol’s home square to watch [the swifts turn](proofs/expedition-swifts-Pg3YlbcE/turns.webp).
 
 ## Camera and quest controls
 
