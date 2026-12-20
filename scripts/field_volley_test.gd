@@ -8,6 +8,10 @@ const FIT := preload("res://headwear.gd").FIT
 var failed := false
 
 
+class Mark extends Node3D:
+	var anchor_height := 2.36
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -31,14 +35,15 @@ func _run() -> void:
 				archers += 1
 				for hz in [24, 60, 120]:
 					for travel in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
-						_moving_draw(hero.id, paths[path], hz, travel)
+						for quiet in [false, true]:
+							_moving_draw(hero.id, paths[path], hz, travel, quiet)
 	_check(builds == 38 and archers == 7, "Missing career combinations")
 	quit(1 if failed else 0)
 
 
-func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3) -> void:
+func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet: bool) -> void:
 	var actor := ACTOR.new()
-	var target := Node3D.new()
+	var target := Mark.new()
 	root.add_child(actor)
 	root.add_child(target)
 	var sample := {"hero_id": id, "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
@@ -46,12 +51,14 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3) -> voi
 	actor.set_process(false)
 	actor.attire.refresh([], card.role, card.title, {"starter_armor": card.get("starter_armor", card.armor_type), "starter_prop": card.starter_prop})
 	var volley = actor.attire.relics.volley
+	volley.lift = volley.QUIET_LIFT if quiet else volley.LIFT
 	var releases: Array[Vector3] = []
 	actor.spell_release.connect(func(at: Vector3, _tint: Color): releases.append(at))
 	var dt := 1. / hz
 	var interval := roundi(hz / 10.)
 	var peak := 0.
 	var error := INF
+	var nock_error := INF
 	var release_frame := -1
 	var seen := false
 	for frame in range(-hz, hz):
@@ -61,7 +68,7 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3) -> voi
 			actor.update(sample, true, 0., null, true)
 		actor.manual_heading = Vector3.FORWARD
 		if frame == 0:
-			target.position = actor.position + Vector3.BACK * 5.
+			target.position = actor.position + Vector3.BACK * 5. + Vector3.UP * travel.x * .65
 			actor.gesture("spark", "arrow")
 			actor.spell_recipient = target
 		if frame >= 0:
@@ -72,20 +79,22 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3) -> voi
 			continue
 		peak = maxf(peak, absf(angle_difference(yaw, actor.rotation.y)) / dt)
 		if not releases.is_empty() and not is_finite(error):
-			var facing := (target.position - actor.position).slide(Vector3.UP).normalized()
+			var point := target.position + Vector3.UP * target.anchor_height * .55
+			var flight: Transform3D = volley.flight(point - releases[0], volley.lift, 0.)
 			release_frame = frame
 			for link in actor.bones._links:
 				link.on_skeleton_update()
 			actor.bones._apply()
 			var axis: Vector3 = -volley._arrow.global_basis.x
-			error = rad_to_deg(axis.slide(Vector3.UP).angle_to(facing))
+			error = rad_to_deg(axis.angle_to(-flight.basis.x))
+			nock_error = volley._arrow.global_position.distance_to(releases[0] + flight.origin)
 		seen = seen or volley._arrow.visible
-	var label: String = "%s %s %d %s" % [id, card.title, hz, travel]
-	print("Moving draw %s speed %.3f miss %.3f" % [label, peak, error])
+	var label: String = "%s %s %d %s quiet=%s" % [id, card.title, hz, travel, quiet]
+	print("Moving draw %s speed %.3f miss %.3f nock %.4f" % [label, peak, error, nock_error])
 	_check(seen and releases.size() == 1, label + " missing draw or release")
 	var expected: float = volley.RELEASE / (2.38 * actor.bones.tempo())
 	_check(absf((release_frame + 1) * dt - expected) < dt, label + " shifted release")
-	_check(peak < 17. and error < .1, label + " aim")
+	_check(peak < 17. and error < .1 and nock_error < .001, label + " aim")
 	actor.free()
 	target.free()
 

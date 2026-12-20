@@ -8,7 +8,7 @@ class ShotFeedback:
 	extends Feedback
 	var draws := 0
 
-	func play_effect(id: String, _at := Vector2.INF, _trim := 0., _pitch := 0., _independent := false) -> void:
+	func play_effect(id: String, _at := Vector2.INF, _trim := 0., _pitch := 0., _independent := false, _warning := false) -> void:
 		if id == "bow":
 			draws += 1
 

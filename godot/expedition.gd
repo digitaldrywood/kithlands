@@ -1736,6 +1736,9 @@ func play_event(hit: Dictionary) -> void:
 			source.mend_release.connect(launch, CONNECT_ONE_SHOT)
 			return
 		if (source.throwing or target.hostile) and hit.amount > 0 and source.attack == 1.:
+			if source.bones and source.bones.volley.active:
+				var volley = source.bones.volley
+				volley.lift = volley.QUIET_LIFT if shelf.settings.values.motion > 0 else volley.LIFT
 			source.spell_recipient = target
 			source.spell_release.connect(launch, CONNECT_ONE_SHOT)
 			return

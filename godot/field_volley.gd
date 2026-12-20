@@ -2,6 +2,8 @@ extends RefCounted
 ## Pine Hunter presentation only. Both palms and the gathering spark share
 ## one animated point in skeleton space. No targeting or combat state here.
 const RELEASE := .61
+const LIFT := .26
+const QUIET_LIFT := .08
 const GRIP := Vector3(.024, -.323, .132)
 const CENTER := Vector3(.20, 0., 0.)
 const REACH := .76
@@ -10,6 +12,8 @@ const LENGTH := .84
 const DRAW := .55
 static var _shaft: ArrayMesh
 static var _case: ArrayMesh
+var target := Vector3.INF
+var lift := LIFT
 var quiver: MeshInstance3D
 var _arrow: MeshInstance3D
 var _loaded := false
@@ -211,7 +215,7 @@ func _shine(tint: Color, strength: float) -> StandardMaterial3D:
 
 
 func tip() -> Vector3:
-	return _nock + Vector3.LEFT * LENGTH
+	return _nock + Vector3.LEFT * LENGTH * _arrow.scale.x
 
 
 func spark() -> Vector3:
@@ -237,9 +241,21 @@ func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 	var pivot := middle + Vector3(-.104, -.095 + .267 * pull - .23 * settle, .36 + .30 * pull)
 	pivot += Vector3(.04, .021, .042) * loose
 	var upright := Basis(Vector3.UP, PI * .5) * Basis(Vector3.RIGHT, .245 - .18 * pull + .25 * settle)
-	var finish := pivot + upright * REST - Vector3(0., 0., lerpf(CENTER.x, DRAW, pull))
-	finish += Vector3(-.155, .046, -.091) * loose
 	var main := reach(bones, "R", pivot, Vector3(.46, -.73, .22), _weight)
+	if target.is_finite():
+		var sight := bones.to_local(target + Vector3.UP * (4. * lift)) - main.origin
+		var aimed := upright
+		for step in 3:
+			var line := sight - aimed * REST
+			if line.z < .4:
+				break
+			var arc := Quaternion(Vector3.BACK, line.normalized())
+			aimed = Basis(arc) * upright
+		var aligned := smoothstep(.55, .92, sight.slide(Vector3.UP).normalized().z)
+		upright = upright.slerp(aimed, aligned * pull * (1. - settle))
+	_arrow.scale.x = 1. / (bones.global_basis * upright.x).length()
+	var finish := pivot + upright * (REST + Vector3.RIGHT * lerpf(CENTER.x, DRAW, pull))
+	finish += Vector3(-.155, .046, -.091) * loose
 	var other := reach(bones, "L", finish, Vector3(-.89, .28, -.34), _weight)
 	_frame = (main.basis.inverse() * upright).get_rotation_quaternion()
 	var local := upright.inverse() * (other.origin - main.origin)

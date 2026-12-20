@@ -506,6 +506,7 @@ func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
 				melee_contact.emit(Vector3.INF)
 			if spell_recipient != null:
 				spell_release.emit(Vector3.INF, Color.WHITE)
+			bones.volley.target = Vector3.INF
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		_finish_strike()
 		_recovering_bite = false
@@ -850,6 +851,10 @@ func _process(dt: float) -> void:
 		bones.saddle_roll = seat_angles.z
 		var level := seat_rotation.inverse() * Quaternion(up, Vector3.UP) * seat_rotation
 		bones.rider_level = Quaternion(Vector3.UP, ((level * Vector3.UP) / _rest_scale).normalized())
+	if bones.volley.active and is_instance_valid(spell_recipient):
+		bones.volley.target = spell_recipient.global_position + Vector3.UP * spell_recipient.anchor_height * .55
+	elif attack == 0.:
+		bones.volley.target = Vector3.INF
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if mount:
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * _seat_height)

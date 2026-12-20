@@ -690,7 +690,7 @@ Use the weight, responsiveness and coordination of classic fantasy MMO movement 
 - [x] [Reduce wolf animation cost](EXPEDITION_PROGRESS.md#december-17--wolf-animation-cost) and compare the sampled poses against the previous build.
 - [x] [Preserve wolf paw placement offscreen](EXPEDITION_PROGRESS.md#december-17--paws-on-reentry) through stops, turns and defeat without updating the hidden paw meshes.
 - [x] [Throw stones from the animated hand](EXPEDITION_PROGRESS.md#december-17--throwing-a-stone) and cancel unreleased shots on interruption, defeat or hiding.
-- [x] [Nock a physical arrow on the longbow](EXPEDITION_PROGRESS.md#december-17--nocking-a-longbow) and check the draw, handoff and weapon change for seven hunter and Skald combinations.
+- [x] [Nock a physical arrow on the longbow](EXPEDITION_PROGRESS.md#december-17--nocking-a-longbow) and check the draw, handoff and weapon change for seven hunter and Skald combinations. [Match the full arrow to the launch arc](EXPEDITION_PROGRESS.md#december-20--aiming-along-the-arrow-arc).
 - [x] [Give residents room during mounted conversations](EXPEDITION_PROGRESS.md#december-17--room-at-the-bridle) and test both shoulders and a frontal approach on all nine mounts.
 - [x] [Turn the controlled hero toward the speaker](EXPEDITION_PROGRESS.md#december-17--listening-to-residents) on foot and in the saddle, check the first turn from rest and release the pose on combat.
 - [x] [Talk to quest givers while mounted](EXPEDITION_PROGRESS.md#december-17--talking-from-the-saddle) in the Vale and check wilderness hunt acceptance. Keep combat, trade, loot and gathering dismounts.

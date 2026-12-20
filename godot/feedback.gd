@@ -100,7 +100,7 @@ const SHOT_RELEASE := {
 }
 # Tint, silhouette and arc height. The event supplies the visual identity.
 const SHOTS := {
-	"arrow": [Color("87ffdc"), 1, .26],
+	"arrow": [Color("87ffdc"), 1, VOLLEY.LIFT],
 	"ember": [Color("ff9436"), 0, .22],
 	"leaf": [Color("acff8c"), 4, .43],
 	"sun": [Color("ffcf68"), 5, .19],
@@ -896,7 +896,7 @@ func spell(
 			play_effect(release[0], Vector2(origin.x, origin.z), -2. if projectile == "arrow" else -5., release[1])
 		var shot: Array = SHOTS.get(projectile, [tint, 0, .28])
 		tint = shot[0]
-		lift = .08 if quiet else shot[2]
+		lift = VOLLEY.QUIET_LIFT if quiet else shot[2]
 		paint.set_shader_parameter("shape", shot[1])
 		paint.set_shader_parameter("hostile", hostile)
 	elif quiet:

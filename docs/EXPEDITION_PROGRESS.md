@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Aiming along the arrow arc
+
+[Kest’s uphill shot in Chrome](proofs/expedition-flight-YOEjmdrt/release.webp) shows frames 6–9 at 24 Hz, with 0c5aebf8 above and the new draw below. The earlier arrow was level until release in frame 8. The raised bow now holds the shaft along its launch tangent. The nearby resident is in the background. This is a staged shot at an invisible mark using the game’s own projectile tween. Reproduce with FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=22128 bash scripts/expedition.command build and node client/e2e/expedition-turn.mjs 22128 --hero=kest --strike-turn.
+
+The old horizontal check missed a 25.4° change in Brin’s uphill shot and a 41.6 cm jump at the nock. The revised headless check compares both ends of the arrow with the first airborne transform. All 126 moving shots passed within 0.1° and 1 mm across seven archers, three travel directions paired with three target heights, 24/60/120 Hz and both motion settings. It covers a five metre starting gap. Very close shots and steep grades still need inspection.
+
+The flight test had a stale audio override and failed to load even though the process returned success. Updated the override, checked the flight failure count and ran scripts/expedition_qa.awk over the flight, volley, contacts, support and limb logs. No Godot errors or shutdown leaks appeared.
+
 ## December 20 · Rear strike preview
 
 Build 15e74f51 is on port 22114. Compared both served packs with the exports after changing only the idle preview. Port 19728 stayed on feac8174. Headless Chrome passed the hybrid party handoffs in portrait with reduced motion, and I inspected all four combat captures. The 880 client tests, Vite build, Apple silicon app signature check and isolated headless desktop arrival passed. Native Metal motion review remains open.

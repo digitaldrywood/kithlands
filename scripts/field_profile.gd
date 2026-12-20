@@ -372,6 +372,10 @@ func _tour() -> void:
 		await game.shutdown(int(_failed))
 
 
+class StrikeMark extends Node3D:
+	var anchor_height := 2.36
+
+
 func _strike_turn() -> void:
 	game.set_process(false)
 	game.hud.hide()
@@ -383,22 +387,39 @@ func _strike_turn() -> void:
 	actor.aim = actor.position + Vector3.BACK * 2.
 	for tick in 24:
 		actor._process(1. / 24.)
-	var mark := Node3D.new()
+	var mark := StrikeMark.new()
 	game.add_child(mark)
-	mark.global_position = actor.global_position + Vector3.FORWARD * 1.6
+	var bow: bool = actor.bones.volley.active
+	var flights: Array[Tween] = []
+	if bow:
+		mark.global_position = actor.global_position + Vector3.BACK * 5. + Vector3.UP * .65
+		actor.spell_release.connect(func(point: Vector3, color: Color):
+			game.feedback.spell(point, mark.position + Vector3.UP * mark.anchor_height * .55, color, false, false, Callable(), mark, "arrow")
+			var motion: Tween = get_tree().get_processed_tweens().back()
+			motion.pause()
+			flights.append(motion)
+		, CONNECT_ONE_SHOT)
+		actor.gesture("attack", "arrow")
+		actor.spell_recipient = mark
+	else:
+		mark.global_position = actor.global_position + Vector3.FORWARD * 1.6
+		actor.gesture("attack")
+		actor.melee_recipient = mark
 	actor.aim = mark.position
-	actor.gesture("attack")
-	actor.melee_recipient = mark
 	var focus: Vector3 = actor.position + Vector3.UP * .96
-	game.camera.position = focus + Vector3(3.8, 2.35, 1.8)
+	if bow:
+		focus += Vector3(.0, .38, .65)
+	game.camera.position = focus + (Vector3(3.2, .48, -.2) if bow else Vector3(3.8, 2.35, 1.8))
 	game.camera.look_at(focus)
 	for frame in 13:
 		if frame:
+			if flights and flights[0].is_valid():
+				flights[0].custom_step(1. / 24.)
 			actor._process(1. / 24.)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var label := "strike%d" % frame
-		_capture_motion(label, {"yaw": actor.rotation.y, "attack": actor.attack})
+		_capture_motion(label, {"yaw": actor.rotation.y, "attack": actor.attack, "fired": not flights.is_empty()})
 		await _wait_for_capture(label)
 
 
