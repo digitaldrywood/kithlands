@@ -22,6 +22,7 @@ console.log(dir);
 const save = join(dir, "fixture.json");
 const recruit = process.argv.includes("--recruit");
 const reserve = process.argv.includes("--reserve");
+const supplies = process.argv.includes("--bag-supplies");
 const tight = process.argv.includes("--tight");
 const workshop = tight || reserve || process.argv.includes("--workshop");
 const garden = process.argv.includes("--garden");
@@ -31,7 +32,13 @@ execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_PARTY_FIXTURE: save,
     KITHLANDS_RECRUIT_FIXTURE: recruit ? "brin" : "",
-    KITHLANDS_PACK_FIXTURE: tight ? "tight" : workshop ? "1" : "0",
+    KITHLANDS_PACK_FIXTURE: supplies
+      ? "supplies"
+      : tight
+        ? "tight"
+        : workshop
+          ? "1"
+          : "0",
   },
   stdio: "inherit",
 });
@@ -121,8 +128,9 @@ try {
         if (!response.url().includes("/step?") || !response.ok()) return false;
         const frame = await response.json();
         return (
-          (recruit ? frame.party?.length > 0 : frame.party?.length === 3) &&
-          ready(frame)
+          (recruit || supplies
+            ? frame.party?.length > 0
+            : frame.party?.length === 3) && ready(frame)
         );
       },
       { timeout },
@@ -143,15 +151,20 @@ try {
     // A previous adventure can still send a step during navigation. Wait
     // for the new document before listening for its first inventory frame.
     await page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" });
-    const initial = recruit
-      ? snapshot((f) => !!f.roster?.length, 120000)
-      : workshop || garden
-        ? snapshot((f) => (garden ? !!f.seeds?.length : !!f.inventory), 120000)
-        : null;
+    const initial = supplies
+      ? snapshot((f) => !!f.storage, 120000)
+      : recruit
+        ? snapshot((f) => !!f.roster?.length, 120000)
+        : workshop || garden
+          ? snapshot(
+              (f) => (garden ? !!f.seeds?.length : !!f.inventory),
+              120000,
+            )
+          : null;
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 120000 });
-    if (recruit) {
+    if (recruit || supplies) {
       const frame = await initial;
       await shot("camp-" + frame.party.length);
       return frame;
@@ -190,7 +203,26 @@ try {
       JSON.stringify({ Music: 37, action_0: 1, action_1: 0, map_party: 0 }),
     );
   }
-  if (process.argv.includes("--quick-lead")) {
+  if (supplies) {
+    await page.keyboard.press("i");
+    await shot("bench");
+    await click(677, 610);
+    const frame = await snapshot((f) => f.storage?.fitting === "alden");
+    const { next, capacity } = frame.storage.packs.alden;
+    assert.match(next.warning, /Cloth for the ferryman/);
+    await shot("personal");
+    await click(934, 258);
+    await click(1142, 209);
+    await shot("warning");
+    await click(1070, 512);
+    await shot("confirm");
+    assert.equal((await snapshot()).storage.packs.alden.capacity, capacity);
+    await click(1070, 512);
+    await snapshot((f) => f.storage.packs.alden.capacity === next.capacity);
+    await shot("expanded");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Reviewed quest supplies before expanding a pack");
+  } else if (process.argv.includes("--quick-lead")) {
     assert.equal(start.party[2].hero_id, "mira");
     assert.equal(start.skills[8].id, "rally");
     await page.keyboard.press("t");

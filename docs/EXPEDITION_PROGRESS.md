@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Quest supplies at bag upgrades
+
+[Alden at the bench](proofs/expedition-flax-1PB7sJZm/upgrade.webp) shows the choice and the result. Rush weave would use all three flax while Tess needs two for Cloth for the ferryman. The first click keeps the four slots and all ingredients. Confirming spends three and fits eight slots. Buying does not consume materials. Headless Chrome ran expedition-party.mjs with --bag-supplies. TestBagSupplyReview covers both bag types, changed quantities, a stale warning after restocking and a safe upgrade with five flax. TestStorage and TestPatchSupplyReview passed alongside it.
+
 ## December 20 · Bag space and receipts
 
 [Before and after](proofs/expedition-capacity-UOIxZKAi/bags.webp) shows two different armor rolls. The status now clears the frame. Tap or focus the count and press Enter for [the full message and active packs](proofs/expedition-capacity-UOIxZKAi/space.webp). Escape returns to the selected item. Last loot stays separate. Chrome touch emulation passed both orientations, rapid equipment changes and save reload. Headless checks covered plain text, scrolling, focus, live counts, trade, pickup review, sorting and comparison. Physical tablet and native rendering remain unchecked.

@@ -832,6 +832,74 @@ func TestCompanionRouteHandoff(t *testing.T) {
 	}
 }
 
+func bagSupplyFixture(t *testing.T) *fieldSession {
+	t.Helper()
+	f := fresh(t)
+	f.Foes = nil
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:cloth") {
+		t.Fatal("missing patch order")
+	}
+	f.warp(f.place("bench").point)
+	tier := f.economy.Storage.Tiers[0]
+	f.Studies = map[string]heroStudy{f.Lineup[f.Leader]: {Primaries: []string{tier.Profession}}}
+	for id, n := range tier.Needs {
+		f.setCount(id, n)
+	}
+	return f
+}
+
+func TestBagSupplyReview(t *testing.T) {
+	for _, dest := range []string{companyBag, "alden"} {
+		t.Run(dest, func(t *testing.T) {
+			f := bagSupplyFixture(t)
+			quote := func() *bagOffer {
+				t.Helper()
+				offer := pulse(f, fieldCommand{Fitting: "alden"}).Storage.Packs[dest].Next
+				if offer == nil || !offer.CanMake {
+					t.Fatal("missing upgrade", offer)
+				}
+				return offer
+			}
+			offer := quote()
+			if offer.Review == "" || !strings.Contains(offer.Warning, "Cloth for the ferryman") {
+				t.Fatal("missing quest warning", offer)
+			}
+			cmd := "bag:craft:" + dest + ":" + offer.ID
+			f.commerce(cmd)
+			if f.count("flax") != 3 || f.BagTiers[dest] != 0 || f.Progress.Message != offer.Warning {
+				t.Fatal("spent without review", f.Progress.Message)
+			}
+			f.setCount("flax", 4)
+			f.commerce(cmd + offer.Review)
+			if f.count("flax") != 4 || f.BagTiers[dest] != 0 {
+				t.Fatal("stale review spent supplies")
+			}
+			current := quote()
+			f.setCount("flax", 5)
+			if safe := quote(); safe.Review != "" || safe.Warning != "" {
+				t.Fatal("warned with enough supplies", safe)
+			}
+			f.commerce(cmd + current.Review)
+			if f.count("flax") != 5 || f.BagTiers[dest] != 0 {
+				t.Fatal("expired review spent supplies")
+			}
+			if dest == companyBag {
+				f.commerce(cmd)
+				if f.count("flax") != 2 || f.BagTiers[dest] != 1 {
+					t.Fatal("safe upgrade failed")
+				}
+			} else {
+				f.setCount("flax", 4)
+				f.commerce(cmd + quote().Review)
+				if f.count("flax") != 1 || f.BagTiers[dest] != 1 {
+					t.Fatal("reviewed upgrade failed")
+				}
+			}
+		})
+	}
+}
+
 func TestPatchSupplyReview(t *testing.T) {
 	for _, companion := range []string{"kest", "vara"} {
 		t.Run(companion, func(t *testing.T) {

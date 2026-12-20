@@ -45,6 +45,15 @@ func TestPartyFixture(t *testing.T) {
 		}
 		return
 	}
+	if os.Getenv("KITHLANDS_PACK_FIXTURE") == "supplies" {
+		if err := bagSupplyFixture(t).save(candidate); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Link(candidate, path); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
 	f := marchingTrio(t)
 	if id := os.Getenv("KITHLANDS_VISIT_FIXTURE"); id != "" {
 		if !f.unlocked(id) || f.story(id).ID == "" {

@@ -134,6 +134,7 @@ func _line(text: String, color: Color, height := 38) -> void:
 	var label := Label.new()
 	host._label(list, label, Rect2(0, 0, 380, height), 16, color)
 	label.custom_minimum_size.y = height
+	label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.text = text
 
@@ -162,26 +163,36 @@ func _confirm(command: String) -> void:
 func _upgrade(bag: Dictionary, ready: bool) -> void:
 	var dest: String = "company" if category == 2 else host.who
 	var owner: String = "Company bag" if category == 2 else host.current.name + "’s pack"
-	_line(owner + "   ·   " + _capacity(bag) + " slots used", host.OCHRE)
+	_line(owner + "   ·   " + _capacity(bag) + " slots used", host.OCHRE, 27)
 	tip.text = "Switch between Pack and Bag to choose who gets the extra space."
 	if not ready:
+		pending = ""
 		_line("Checking upgrades…", host.PALE)
 		return
 	if not bag.get("next"):
+		pending = ""
 		_line("Fully expanded.", host.AQUA)
 		return
 	var offer: Dictionary = bag.next
-	_line("%s    %d → %d slots" % [offer.name, bag.capacity, offer.capacity], host.BONE)
+	_line("%s    %d → %d slots" % [offer.name, bag.capacity, offer.capacity], host.BONE, 27)
 	_line("Buy for %d gold   ·   You have %d" % [offer.price, host.state.gold], host.PALE, 26)
 	var craft := "%s Lv %d   ·   %s" % [offer.profession, offer.level, offer.station_name]
-	_line(craft + "\n" + offer.ingredients, host.PALE, 61)
+	_line(craft, host.PALE, 25)
+	_line(offer.ingredients, host.BONE, 25)
+	var review: String = offer.get("review", "")
+	if review:
+		_line(offer.warning, host.OCHRE, 46)
 	var actions := HBoxContainer.new()
 	list.add_child(actions)
 	actions.add_theme_constant_override("separation", 8)
 	for method: String in ["buy", "craft"]:
 		var command := "bag:%s:%s:%s" % [method, dest, offer.id]
+		if method == "craft":
+			command += review
 		var caption := "Buy · %d gold" % offer.price if method == "buy" else "Craft with supplies"
 		var enabled: bool = offer.can_buy if method == "buy" else offer.can_make
+		if pending.begins_with("bag:" + method + ":") and (pending != command or not enabled):
+			pending = ""
 		var button := _action(
 			actions,
 			"Confirm " + method if pending == command else caption,
@@ -190,7 +201,9 @@ func _upgrade(bag: Dictionary, ready: bool) -> void:
 		)
 		button.disabled = not enabled
 		button.tooltip_text = offer[method + "_hint"]
-	if pending:
+	if review and pending.begins_with("bag:craft:"):
+		tip.text = "Crafting uses quest supplies. Confirm to craft anyway or choose Back to cancel."
+	elif pending:
 		tip.text = "Confirm to expand " + owner + ". Choose Back to cancel."
 	elif not offer.can_buy or not offer.can_make:
 		tip.text = ("Buy   ·   " + offer.buy_hint if not offer.can_buy else "Ready to buy.")

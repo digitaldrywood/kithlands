@@ -57,6 +57,8 @@ type bagOffer struct {
 	CanMake     bool   `json:"can_make"`
 	BuyHint     string `json:"buy_hint"`
 	CraftHint   string `json:"craft_hint"`
+	Review      string `json:"review,omitempty"`
+	Warning     string `json:"warning,omitempty"`
 }
 type bagStatus struct {
 	Filter   string    `json:"filter,omitempty"`
@@ -379,6 +381,7 @@ func (f *fieldSession) nextBag(id, station string, vendor, combat bool) *bagOffe
 		offer.CraftHint = "Gather the missing materials."
 	default:
 		offer.CanMake = true
+		offer.Review, offer.Warning = f.supplyRisk("", t.Needs)
 	}
 	return offer
 }
@@ -391,7 +394,17 @@ func (f *fieldSession) extendBag(args, station string, vendor bool) {
 	}
 	// A stale or replayed quote cannot silently purchase the following tier.
 	offer := f.nextBag(id, station, vendor, false)
-	if offer == nil || expected != offer.ID {
+	if offer == nil {
+		return
+	}
+	if verb == "craft" && expected != offer.ID+offer.Review {
+		f.Progress.Message = "Supplies changed. Review the bag upgrade again."
+		if expected == offer.ID && offer.Warning != "" {
+			f.Progress.Message = offer.Warning
+		}
+		return
+	}
+	if verb == "buy" && expected != offer.ID {
 		return
 	}
 	switch verb {
