@@ -136,6 +136,8 @@ async function captureJump(stopAfter = 0, strafe = false, steer = false) {
     void session.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
   });
   let start;
+  const twist = process.argv.includes("--standing-turn");
+  if (twist) assert.equal(stopAfter, 0);
   try {
     await session.send("Page.startScreencast", {
       format: "jpeg",
@@ -147,7 +149,12 @@ async function captureJump(stopAfter = 0, strafe = false, steer = false) {
     if (stopAfter) await page.keyboard.down("w");
     await page.waitForTimeout(300);
     start = Date.now();
+    if (twist) await page.keyboard.down("d");
     await page.keyboard.press("Space");
+    if (twist) {
+      await page.waitForTimeout(Math.max(0, 1190 - (Date.now() - start)));
+      await page.keyboard.up("d");
+    }
     if (stopAfter) {
       await page.waitForTimeout(Math.max(0, stopAfter - (Date.now() - start)));
       const turning = strafe || steer ? frame((s) => s.mount.riding) : null;
@@ -168,6 +175,7 @@ async function captureJump(stopAfter = 0, strafe = false, steer = false) {
   } finally {
     if (steer) await page.mouse.up({ button: "right" });
     if (strafe) await page.keyboard.up("e");
+    if (twist) await page.keyboard.up("d");
     if (stopAfter) await page.keyboard.up("w");
     await session.detach();
   }

@@ -147,6 +147,16 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if OS.get_cmdline_user_args().is_empty() or "--standing-turns" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
+			for rate in [30, 60, 120]:
+				for side in [-1., 1.]:
+					_standing_turn(card, profile, economy.mounts[card.id].model, rate, side)
+		if "--standing-turns" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--yaw-landings" in OS.get_cmdline_user_args():
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)
@@ -1198,6 +1208,52 @@ func _landing_stop(actor: ACTOR, profile: Dictionary, model: String, rate: int, 
 	var label := "%s %d Hz landing stop slide %.3f m/s, peak %.2f m/s, support gap %.4f m" % [model, rate, slide, peak, gap]
 	print(label)
 	check(slide < .08 and peak < 12. and gap < .012, label)
+
+
+func _standing_turn(card: Dictionary, profile: Dictionary, model: String, rate: int, side: float) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.attire.refresh([], card.role, card.title, card)
+	actor.rotation.y = PI
+	actor.set_mount(model)
+	var soles := {}
+	var last := {}
+	for leg in actor.mount._legs:
+		soles[leg] = leg.contact - leg.rest
+	var dt := 1. / rate
+	for tick in rate:
+		actor._process(dt)
+	check(actor.jump(profile, false), model + " standing jump refused")
+	var leap = actor.bones.leap
+	var slide := 0.
+	var air_turn := 0.
+	var samples := 0
+	var target := 0.
+	for tick in 3 * rate:
+		if actor.jumping:
+			target = side * minf(2.9, (tick + 1) * dt * 2.4)
+			actor.manual_heading = Vector3.FORWARD.rotated(Vector3.UP, target)
+		actor._process(dt)
+		if not actor.jumping:
+			continue
+		if leap.flight > 0. and leap.flight < 1.:
+			air_turn = maxf(air_turn, side * angle_difference(PI, actor.rotation.y))
+		for leg in actor.mount._legs:
+			var at: Vector3 = leg.foot.to_global(soles[leg])
+			if absf(at.y - actor.mount.global_position.y) < .0001:
+				if last.has(leg):
+					samples += 1
+					slide = maxf(slide, at.distance_to(last[leg]) / dt)
+				last[leg] = at
+			else:
+				last.erase(leg)
+	var error := absf(angle_difference(PI + target, actor.rotation.y))
+	var label := "%s %d Hz side %.0f contacts %d slide %.4f m/s airborne %.3f remaining %.4f" % [model, rate, side, samples, slide, air_turn, error]
+	print(label)
+	check(samples >= rate / 3 and slide < .08 and air_turn > .5 and error < .01, label)
+	actor.free()
 
 
 func _yaw_landing(card: Dictionary, profile: Dictionary, model: String, rate: int, command: String, side: float) -> void:
