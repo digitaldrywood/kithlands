@@ -1090,7 +1090,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	switch {
 	case frame.Combat:
-		frame.Objective = "Watch enemy casts • Guard or interrupt"
+		frame.Objective = "Watch enemy casts • Move clear of marked ground"
+		for _, skill := range frame.Skills {
+			if skill.Counter {
+				frame.Objective = "Counter with " + skill.Name
+				break
+			}
+		}
 	case s.Size < 3:
 		frame.Objective = "Play a hero’s story at the company banner"
 	case s.BossWins == 0:

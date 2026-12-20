@@ -721,7 +721,7 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		if s.ID == "guard" {
 			s.AOE = f.signatures()
 		}
-		if f.Home != nil {
+		if f.Home != nil || (s.ID == "interrupt" && f.Progress.Size == 1) {
 			s.Owner = 0
 			return s
 		}

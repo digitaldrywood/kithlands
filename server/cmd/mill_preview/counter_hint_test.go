@@ -158,6 +158,58 @@ func TestExposedNamesakes(t *testing.T) {
 	assertThreat(tank)
 }
 
+func TestSoloDazeAfterHomecoming(t *testing.T) {
+	for _, id := range []string{"mira", "rook"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.Lineup = [3]string{id}
+			f.Unlocked = map[string]bool{id: true}
+			if err := f.loadRoster(&f.fieldRoster, 1); err != nil {
+				t.Fatal(err)
+			}
+			f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+			f.warp(point{})
+			e := &f.Foes[0]
+			e.point, e.Chasing, e.HP = point{X: 2}, true, 100
+			f.Target = e.ID
+			f.markCast(e, "Sweep", 1.5, 3, e.point)
+			f.Progress.XP = f.rules.Levels[1]
+			v := f.frame(false)
+			if v.Skills[4].Learned || v.Skills[1].Learned || v.Objective != "Watch enemy casts • Move clear of marked ground" {
+				t.Fatal("early counter", v.Skills[4], v.Objective)
+			}
+			f.Progress.XP = f.rules.Levels[2]
+			v = f.frame(false)
+			daze := v.Skills[4]
+			if !daze.Counter || daze.Owner != 0 || daze.Role != f.Company[0].Role || v.Skills[1].Learned || v.Objective != "Counter with "+daze.Name {
+				t.Fatal("missing solo interrupt", daze, v.Objective)
+			}
+			e.X = daze.Range + 1
+			if v = f.frame(false); v.Skills[4].Counter || v.Objective == "Counter with "+daze.Name {
+				t.Fatal("out of range")
+			}
+			e.X = 2
+			mana := f.Mana[0]
+			f.cast(daze.ID)
+			if e.Remaining > 0 || e.Stun <= 0 || f.Mana[0] != mana-float64(daze.Cost) || f.Cooldowns[daze.ID] <= 0 {
+				t.Fatal("failed to stop cast")
+			}
+			if id == "mira" {
+				f.unlock("rook")
+			} else {
+				f.unlock("mira")
+			}
+			if f.frame(false).Skills[4].Learned {
+				t.Fatal("a party needs a tank for Daze")
+			}
+			f.unlock("alden")
+			if s := f.frame(false).Skills[4]; !s.Learned || s.Owner != 0 || f.Lineup[s.Owner] != "alden" || s.Remaining <= 0 {
+				t.Fatal("tank handoff lost cooldown", s)
+			}
+		})
+	}
+}
+
 func TestCounterHint(t *testing.T) {
 	f, e := profileParty(t)
 	check := func(want string) {

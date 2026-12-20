@@ -2,6 +2,12 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## Following the Vale road alone
+
+Choose **Quest solo** when you return from your first story. Talk to Elin and accept **A bell beneath the river**. After **The night watch**, follow the lead to Tess for **The tainted shallows** and **A road for the flock**. Walk to Linn at the shaft for **The missing shift** and **The second toll**. Pinning a lead leaves the decision to accept it with you. Press R to recruit when you want company.
+
+At level 3, watch for Daze in slot 5. Get within five meters and press 5 or tap the skill before a cast lands. If you add a companion, the tank takes over Daze. A pair without a tank needs to dodge. Check your bags before selling gear. Bulk sale and salvage skip one-time starter gifts. Lock any older heirlooms that lack the one-time marker.
+
 ## Reading the journal
 
 Press J. Use Tab or Shift+Tab to move between filters, quests and actions. Enter opens a highlighted quest. Page Down and Page Up scroll the details. On the Far Roads, accept the quest before you harvest its local supply. Keep at least one in your bags until the marked stop. You can investigate the clues before or after harvesting.

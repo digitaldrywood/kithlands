@@ -39,17 +39,14 @@ const NOTES := [
 		"Read a battle",
 		"Targets, skills and cooldowns",
 		(
-			"Tab selects a foe. End turns the view toward it. Enter or right-click pursues and attacks."
-			+ " Hover over a skill for details."
+			"Tab targets. End faces the foe. Enter or right-click attacks. Hover for skill details."
 		),
 		(
-			"Tap Look to see a foe offscreen. Tap a foe to attack, then again to pursue. Hold a skill to read its"
-			+ " effects and unlock conditions."
+			"Tap Look to face a foe. Tap to attack, then again to pursue. Hold a skill for details."
 		),
 		(
-			"You attack automatically in range. Step outside the red circle or interrupt"
-			+ " before its inner ring reaches the edge. The dark sweep on a skill shows"
-			+ " how long until it’s ready."
+			"Auto-attacks start in range. Dodge red circles or use Daze at level 3."
+			+ " Parties need a tank for Daze. Shading shows cooldown."
 		)
 	],
 	[

@@ -352,7 +352,7 @@ levels through personal XP. Older saves already inside a recruitment story
 keep their existing power and health until the hero returns to camp.
 Press Powers under XP to see the leader's current skill and upcoming upgrade.
 At level one use Strike, Ember or Mend according to role, plus automatic
-attacks, Potion and Recall. Bulwark arrives at level 2 and Daze at 3.
+attacks, Potion and Recall. At level 2, tanks and heroes in their starter stories learn Bulwark. At level 3, any solo hero can stop a cast with Daze (5) within five meters. In a party, Daze belongs to the tank. If you have no tank, move clear of marked ground.
 With three heroes at level 4, basic role skills become class signatures
 including area attacks and group healing. Rush unlocks at 5 and the leader's
 ancestry ability at 6 with a full company. Solo stories keep the basic forms.
