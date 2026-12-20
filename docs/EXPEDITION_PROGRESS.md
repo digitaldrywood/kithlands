@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · December 20 build verification
+
+Build af03c5ce is available on port 19728 and in the [local Mac app](../client/tmp/expedition-22046/Kithlands.app). The browser game pack matched the export and the development save matched the pre-deployment copy. The 153 MiB ad hoc signed arm64 app passed signature verification and a headless launch through creation, arrival and shutdown with an isolated home. Go vet passed for the preview server. The first `make test` hit its 25-minute timeout during the return voyage after pauses for other jobs. An uninterrupted `GOMAXPROCS=1 nice -n 19 go test -timeout=45m ./...` from server passed all 22 tested packages, including mill_preview in 1,466 seconds. The visible Metal comparison and physical tablet checks remain outstanding.
+
 ## December 20 · Swifts in flight
 
 [Alden, Kest and Sol in Chrome](proofs/expedition-swifts-Pg3YlbcE/turns.webp) show the same two-second turn at three courts. Swifts now bank inward with the turn and pitch with the vertical speed. The lead bird’s inward lean varied from 14.4 to 22.2 degrees across seven samples. I inspected all 21 swift frames from the extended flight benchmark. Headless field_civic_test.gd -- --flight checked the heading against the direction of travel, lean against measured lateral acceleration and level posture at rest. Motion review for the other animal families remains open.

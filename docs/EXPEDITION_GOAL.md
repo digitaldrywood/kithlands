@@ -474,7 +474,7 @@ MCP integrations and Codex skills for:
 - [x] Texture generation and processing
 - [x] Asset optimization and compression
 - [x] Visual benchmarking
-- [x] Automated gameplay testing
+- [x] Automated gameplay testing · [December 20 build verification](EXPEDITION_PROGRESS.md#december-20--december-20-build-verification).
 - [x] Game UI and UX
 - [x] Performance profiling
 
