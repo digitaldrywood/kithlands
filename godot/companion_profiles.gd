@@ -44,16 +44,22 @@ func summary(role: String, plan: Dictionary) -> String:
 	return " · ".join([rule, reserve, SPENDING[plan.cooldowns]])
 
 
-func edit(owner: Node, member: Dictionary, which: String) -> void:
-	panel = owner
-	hero = member.hero_id
-	slot = which
-	previous.clear()
-	draft = _settings(member.tactic[slot])
-	mode = member.tactic.switch
-	if mode == "preset":
-		mode = "auto"
-	panel.refresh()
+func edit(owner: Node, id: String, which: String) -> void:
+	if owner.game.link.pending_profile:
+		return
+	for member in owner.game.state.party:
+		if member.hero_id != id or not member.tactic.has(which):
+			continue
+		panel = owner
+		hero = id
+		slot = which
+		previous.clear()
+		draft = _settings(member.tactic[slot])
+		mode = member.tactic.switch
+		if mode == "preset":
+			mode = "auto"
+		panel.refresh()
+		return
 
 
 func _settings(source: Dictionary) -> Dictionary:
@@ -84,13 +90,14 @@ func close() -> void:
 
 
 func _save() -> void:
-	panel.game.link.intent.order = {
+	panel.game.link.pending_profile = {
 		"hero": hero,
 		"mode": "profile",
 		"slot": slot,
 		"switch": mode,
 		"profile": draft.duplicate(true)
 	}
+	panel.game.link.delay = 0.
 	close()
 
 

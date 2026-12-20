@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Party orders during a switch
+
+In headless Chrome on 22248, F3 then Shift+B sent Alden’s name after Mira took over. Reopening Mira’s Boss editor also lost Nearest threat when the only other change was a higher mana reserve. On 22251, [three delayed handoffs](proofs/expedition-party-orders-pEJ9qcmX/switch.webp) applied Boss, Normal and Auto to all three heroes. The first switch was in flight, the second followed the order in the same poll, and the third preceded the order in the same poll. Individual orders still belong to the named hero.
+
+[Before, saving and reopening](proofs/expedition-party-orders-pEJ9qcmX/save.webp) shows the Boss target persisting through a second edit while Normal remains unchanged. Tested `node client/e2e/expedition-party.mjs 22251 --reopen-profile` and `--handoff-orders`. The headless `field_save_queue_test.gd` checked a queued profile and party override on menu entry and a failed save without a retry. Section caching, loot orders and the 720 dialogue framing checks also passed.
+
 ## December 20 · Fish at the Glasshouse plaza
 
 [Swimming and turning](proofs/expedition-shoal-bBsqrLxs/turn.webp) shows the old pass above the revision. The four plaza fish now follow staggered phases of a shared ellipse, pitch with the vertical speed, bank into turns and drive the tail harder at speed. Adjacent fin panels meet along their rays. The 30-second headless flight test measured minimum center spacing increasing from 0.127 to 0.614 m and peak heading error falling from 43.88° to 4.13°. Run `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --flight`.

@@ -224,6 +224,110 @@ try {
     await shot("expanded");
     assert.deepEqual(errors, []);
     console.log("PASS · Reviewed quest supplies before expanding a pack");
+  } else if (process.argv.includes("--handoff-orders")) {
+    for (const [index, mode, key, sequence] of [
+      [2, "boss", "b", "in-flight"],
+      [0, "normal", "n", "order-first"],
+      [1, "auto", "t", "leader-first"],
+    ]) {
+      const change = "F" + (index + 1);
+      const pin = "Shift+" + key;
+      const combined = sequence !== "in-flight";
+      const sent = page.waitForResponse(
+        (r) =>
+          r.url().includes("/step?") &&
+          r.request().postDataJSON()?.order?.mode === "party_profiles",
+        { timeout: 12000 },
+      );
+      let unblock;
+      const gate = new Promise((resolve) => {
+        unblock = resolve;
+      });
+      const match = (request) =>
+        request.url().includes("/step?") &&
+        (combined || request.postDataJSON()?.leader === index);
+      const delay = async (route) => {
+        if (match(route.request())) await gate;
+        await route.continue();
+      };
+      await page.route("**/step?*", delay);
+      try {
+        const blocked = page.waitForRequest(match, { timeout: 6000 });
+        if (!combined) await page.keyboard.press(change);
+        await blocked;
+        if (sequence === "leader-first") await page.keyboard.press(change);
+        await page.keyboard.press(pin);
+        if (sequence === "order-first") await page.keyboard.press(change);
+        await page.waitForTimeout(180);
+      } finally {
+        unblock();
+      }
+      const response = await sent;
+      await page.unroute("**/step?*", delay);
+      const payload = response.request().postDataJSON();
+      const result = await response.json();
+      assert.equal(payload.leader, combined ? index : undefined);
+      assert.equal(result.leader, index);
+      assert.equal(payload.order.hero, start.party[index].hero_id);
+      assert(result.party.every((m) => m.tactic.switch === mode));
+      await shot(sequence);
+    }
+    assert.deepEqual(errors, []);
+  } else if (process.argv.includes("--reopen-profile")) {
+    await page.keyboard.press("t");
+    await shot("orders");
+    await click(310, 483);
+    await snapshot((f) => f.party.every((h) => h.tactic.switch === "auto"));
+    await click(966, 120);
+    await shot("healer");
+    await click(875, 468);
+    await click(950, 47);
+    await shot("changed");
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    const saving = (r) =>
+      r.url().includes("/step?") && r.postDataJSON()?.order?.mode === "profile";
+    const delay = async (route) => {
+      if (saving(route.request())) await gate;
+      await route.continue();
+    };
+    await page.route("**/step?*", delay);
+    const requested = page.waitForRequest(saving, { timeout: 8000 });
+    try {
+      await page.mouse.click(970, 668);
+      await requested;
+      await page.waitForTimeout(250);
+      await page.mouse.click(875, 468);
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: join(dir, "saving.png") });
+    } finally {
+      release();
+    }
+    const saved = await snapshot(
+      (f) => f.party[2].tactic.boss.target === "nearest",
+    );
+    await page.unroute("**/step?*", delay);
+    assert.equal(saved.party[2].tactic.active, "normal");
+    await shot("saved");
+    await click(875, 468);
+    await shot("reopened");
+    await click(612, 213);
+    await click(970, 668);
+    const boss = saved.party[2].tactic.boss;
+    const updated = await snapshot(
+      (f) => f.party[2].tactic.boss.mana === boss.mana + 5,
+    );
+    assert.deepEqual(updated.party[2].tactic.boss, {
+      ...boss,
+      mana: boss.mana + 5,
+    });
+    assert.deepEqual(
+      updated.party[2].tactic.normal,
+      saved.party[2].tactic.normal,
+    );
+    assert.deepEqual(errors, []);
   } else if (process.argv.includes("--quick-lead")) {
     assert.equal(start.party[2].hero_id, "mira");
     assert.equal(start.skills[8].id, "rally");

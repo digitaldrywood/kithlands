@@ -76,6 +76,7 @@ func _process(delta: float) -> void:
 		var key: String = (
 			selected + str(game.state.leader) + game.state.formation + str(game.state.combat)
 		)
+		key += str(not game.link.pending_profile.is_empty())
 		if game.state.party.size() == 1:
 			key += _solo_guidance(game.state)
 		for member in game.state.party:
@@ -330,11 +331,14 @@ func _switch(id: String, mode: String) -> void:
 	game.link.intent.order = {"hero": id, "mode": "switch", "switch": mode}
 
 
-func _party_switch(id: String, mode: String) -> void:
+func _party_switch(mode: String) -> void:
+	var id: String = game.hud.incoming_hero
+	if id.is_empty():
+		id = game.state.party[int(game.state.leader)].hero_id
 	game.link.intent.order = {"hero": id, "mode": "party_profiles", "switch": mode}
 
 
-func _party_profiles(m: Dictionary, party: Array) -> void:
+func _party_profiles(party: Array) -> void:
 	var y := 560 if tall else 354
 	_label("Auto for all lets companions use class skills.", Rect2(0, y, column_width, 35), 20 if tall else 18)
 	var modes := ["auto", "normal", "boss"]
@@ -344,7 +348,7 @@ func _party_profiles(m: Dictionary, party: Array) -> void:
 		var caption: String = ["Auto for all", "Pin Normal", "Pin Boss"][i]
 		if not tall and not game.hud.touch:
 			caption += "   ·   Shift+" + ["T", "N", "B"][i]
-		_card(caption, _row(i, 3, y + 37, 68 if tall else 49), _party_switch.bind(m.hero_id, mode), chosen)
+		_card(caption, _row(i, 3, y + 37, 68 if tall else 49), _party_switch.bind(mode), chosen)
 
 
 func _quick(m: Dictionary, leading: bool) -> void:
@@ -362,8 +366,9 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		var rect := _row(i, 2, y + 53, 45)
 		if tall:
 			rect = Rect2(0, y + 74 + i * 96, w, 86)
-		var card := _card("", rect, profiles.edit.bind(self, m, slot), false)
-		card.tooltip_text = "Edit " + slot.capitalize()
+		var card := _card("", rect, profiles.edit.bind(self, m.hero_id, slot), false)
+		card.disabled = not game.link.pending_profile.is_empty()
+		card.tooltip_text = "Saving profile…" if card.disabled else "Edit " + slot.capitalize()
 		var top := Rect2(rect.position, Vector2(rect.size.x, 23))
 		var bottom := Rect2(rect.position + Vector2(0, 22), Vector2(rect.size.x, 21))
 		var dodge := _dodge(m.tactic[slot].evade, m.has("post"))
@@ -372,8 +377,8 @@ func _quick(m: Dictionary, leading: bool) -> void:
 			top.size.y = 38
 			bottom.position.y = rect.position.y + 42
 			bottom.size.y = 37
-		_label(card.tooltip_text + "   ·   " + dodge, top, 23 if tall else 16)
-		var detail := _label(profiles.summary(m.role, m.tactic[slot]), bottom, 21 if tall else 15)
+		_label(card.tooltip_text if card.disabled else card.tooltip_text + "   ·   " + dodge, top, 23 if tall else 16)
+		var detail := _label(slot.capitalize() if card.disabled else profiles.summary(m.role, m.tactic[slot]), bottom, 21 if tall else 15)
 		detail.add_theme_color_override("font_color", Color("c1dcea"))
 	var reason: String = m.tactic.get("reason", "")
 	if tall:
@@ -466,18 +471,19 @@ func refresh() -> void:
 		and (party.size() == 1 or (m.tactic.switch == "preset" and index != int(game.state.leader)))
 	):
 		var button_width := 151 if tall else 162
+		var saving: bool = not game.link.pending_profile.is_empty()
 		_card(
-			"Edit normal" if tall else "Normal profile",
+			"Saving…" if saving else "Edit normal" if tall else "Normal profile",
 			Rect2(0, 3, button_width, 46),
-			profiles.edit.bind(self, m, "normal"),
+			profiles.edit.bind(self, m.hero_id, "normal"),
 			false
-		)
+		).disabled = saving
 		_card(
-			"Edit boss" if tall else "Boss profile",
+			"Saving…" if saving else "Edit boss" if tall else "Boss profile",
 			Rect2(width - button_width, 3, button_width, 46),
-			profiles.edit.bind(self, m, "boss"),
+			profiles.edit.bind(self, m.hero_id, "boss"),
 			false
-		)
+		).disabled = saving
 	if index == int(game.state.leader) and not game.state.combat:
 		var y := (364 if across else 460) if party.size() == 1 else 3
 		var w := 118 if tall else 160
@@ -496,7 +502,7 @@ func refresh() -> void:
 		)
 	elif index == int(game.state.leader) and m.tactic.has("normal"):
 		_quick(m, true)
-		_party_profiles(m, party)
+		_party_profiles(party)
 	elif index == int(game.state.leader):
 		_label(
 			"You lead this hero.\nChoose a companion to give orders or switch leaders.",
@@ -596,8 +602,7 @@ func handle_key(event: InputEventKey) -> bool:
 		and QUICK_ORDERS.has(event.keycode)
 		and game.state.party.size() > 1
 	):
-		var leader: Dictionary = game.state.party[int(game.state.leader)]
-		_party_switch(leader.hero_id, QUICK_ORDERS[event.keycode])
+		_party_switch(QUICK_ORDERS[event.keycode])
 		return true
 	if event.keycode in [KEY_F6, KEY_F7] and trigger.visible:
 		_greet(event.keycode == KEY_F7)

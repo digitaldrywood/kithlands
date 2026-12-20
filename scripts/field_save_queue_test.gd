@@ -6,8 +6,11 @@ class Probe extends "res://field_link.gd":
 
 	func _send(direction: Vector2) -> void:
 		assert(direction == Vector2.ZERO)
-		sent.append([intent.get("leader", -1), orders.pop_front()])
-		intent.clear()
+		var payload := _take_intent()
+		var row := [payload.get("leader", -1), orders.pop_front()]
+		if payload.has("order"):
+			row.append(payload.order)
+		sent.append(row)
 		in_flight = true
 		call_deferred("_complete_step")
 
@@ -15,7 +18,7 @@ class Probe extends "res://field_link.gd":
 		if sent.size() == fail_at:
 			retry()
 		else:
-			in_flight = false
+			receive(RESULT_SUCCESS, 200, PackedStringArray(), '{"party":[{}]}'.to_utf8_buffer())
 
 
 func _initialize() -> void:
@@ -62,5 +65,14 @@ func _test() -> void:
 	assert(link.sent.size() == 5 and link.orders.is_empty())
 	assert(await link.prepare_save())
 	assert(link.sent.size() == 5)
-	print("PASS · Pending commands, idle menu, handoff and failed pickup")
+	link.pending_profile = {"mode": "profile", "hero": "mira"}
+	link.intent.order = {"mode": "party_profiles", "hero": "alden"}
+	assert(await link.prepare_save())
+	assert(link.sent.size() == 7)
+	assert(link.sent[5][2].mode == "profile" and link.sent[6][2].mode == "party_profiles")
+	link.pending_profile = {"mode": "profile", "hero": "mira"}
+	link.fail_at = 8
+	assert(not await link.prepare_save())
+	assert(await link.prepare_save() and link.sent.size() == 8)
+	print("PASS · Pending commands, profile saves, idle menu, handoff and failed pickup")
 	quit()

@@ -462,6 +462,8 @@ func _select_member(slot: int) -> void:
 		_stop_handoff_run()
 	hud.incoming_hero = state.party[slot].hero_id
 	link.intent.leader = slot
+	if link.intent.get("order", {}).get("mode") == "party_profiles":
+		link.intent.order.hero = hud.incoming_hero
 	link.delay = 0.
 
 

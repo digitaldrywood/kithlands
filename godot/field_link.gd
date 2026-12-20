@@ -7,6 +7,8 @@ var endpoint := ""
 var initialized := false
 var survey_revision := 0
 var intent := {}
+var pending_profile := {}
+var _sending_profile := false
 var fitting := ""
 var read_story := ""
 var axis := Vector2.ZERO
@@ -82,18 +84,32 @@ func prepare_save() -> bool:
 	var failures := _failures
 	while in_flight:
 		await get_tree().process_frame
-	var count := maxi(orders.size(), 0 if intent.is_empty() else 1)
+	var inputs := 0 if intent.is_empty() else 1
+	if pending_profile:
+		inputs = 2 if intent.has("order") else 1
+	var count := maxi(orders.size(), inputs)
 	for i in count:
 		if _failures != failures or not is_processing():
 			return false
 		_send(Vector2.ZERO)
 		while in_flight:
 			await get_tree().process_frame
-	return _failures == failures and intent.is_empty() and orders.is_empty()
+	return _failures == failures and intent.is_empty() and orders.is_empty() and pending_profile.is_empty()
+
+
+func _take_intent() -> Dictionary:
+	var payload := intent.duplicate()
+	intent.clear()
+	if pending_profile:
+		_sending_profile = true
+		if payload.has("order"):
+			intent.order = payload.order
+		payload.order = pending_profile
+	return payload
 
 
 func _send(direction: Vector2) -> void:
-	var payload := intent.duplicate()
+	var payload := _take_intent()
 	if fitting:
 		payload.fitting = fitting
 	if read_story:
@@ -107,7 +123,6 @@ func _send(direction: Vector2) -> void:
 	sent_movement = not direction.is_zero_approx()
 	payload.dx = direction.x
 	payload.dz = direction.y
-	intent.clear()
 	in_flight = true
 	delay = 0.095 if orders.is_empty() else 0.0
 	var request_headers := headers.duplicate()
@@ -132,6 +147,9 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 	if not _complete(data):
 		retry("invalid section cache")
 		return
+	if _sending_profile:
+		pending_profile = {}
+		_sending_profile = false
 	initialized = true
 	_resuming_drill = false
 	snapshot.emit(data)
@@ -203,6 +221,8 @@ func retry(reason := "") -> void:
 	in_flight = false
 	initialized = false
 	orders.clear()
+	pending_profile = {}
+	_sending_profile = false
 	intent.clear()
 	delay = 1.25
 	disconnected.emit()
