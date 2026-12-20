@@ -991,6 +991,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 	}
+	f.describeAutoHeal(&frame)
 	frame.CanScout = !frame.Combat && frame.ScoutID != ""
 	if frame.Combat || frame.Target != "" {
 		frame.ScoutID = ""

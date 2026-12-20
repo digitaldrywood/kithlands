@@ -158,7 +158,8 @@ if (splitThreat) {
   boss.Threat = [0, 0, 0];
   writeFileSync(save, JSON.stringify(state));
 }
-const incoming = process.argv.includes("--incoming");
+const basicHeal = process.argv.includes("--basic-heal");
+const incoming = basicHeal || process.argv.includes("--incoming");
 if (incoming) {
   assert(!court && !detour && !reckoning && !splitThreat);
   // Isolate a single ordered Springwell. Keep other damage and automatic
@@ -167,6 +168,7 @@ if (incoming) {
   state.Progress.HP[0] -= 42;
   state.Attack.fill(12);
   state.Profiles.mira.boss.moves = [];
+  if (basicHeal) state.Attack[2] = 3.2;
   for (const foe of state.Foes) if (foe.Chasing) foe.Timer = 12;
   writeFileSync(save, JSON.stringify(state));
 }
@@ -432,6 +434,7 @@ try {
       entry.recipient = f.party[0].name;
       entry.maximum = f.party[0].max_hp;
       entry.projection = f.party.map((h) => h.incoming_heal ?? 0);
+      entry.autoHeal = f.party.map((h) => h.auto_heal_in ?? null);
       entry.support = f.party[2].tactic.channel?.cast;
     }
     if (reckoning || briar) {
@@ -1545,6 +1548,21 @@ try {
     }
     assert.deepEqual(errors, []);
     console.log("PASS · Handoff uses the incoming hero’s heritage power");
+  } else if (basicHeal) {
+    const start = await waitFor((f) => f.autoHeal[0] > 0);
+    await page.waitForTimeout(180);
+    await shot("priority");
+    const later = await waitFor(
+      (f) => f.autoHeal[0] > 0 && f.autoHeal[0] < start.autoHeal[0] - 0.4,
+    );
+    assert.deepEqual(later.autoHeal.slice(1), [null, null]);
+    assert.deepEqual(later.projection, [0, 0, 0]);
+    assert.deepEqual(later.hp, start.hp);
+    const resolved = await waitFor((f) => f.hp[0] > start.hp[0]);
+    assert.deepEqual(resolved.hp.slice(1), start.hp.slice(1));
+    await shot("restored");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Basic heal reached Alden", start.hp, resolved.hp);
   } else if (incoming) {
     await page.waitForTimeout(150);
     await shot("wounded");
@@ -1612,6 +1630,7 @@ try {
     for (const f of frames) {
       const pending = f.cast || f.support;
       assert.deepEqual(f.projection, pending ? [amount, 0, 0] : empty);
+      if (pending) assert.deepEqual(f.autoHeal, [null, null, null]);
       if (pending) assert.deepEqual(f.hp, initial.hp);
     }
     assert.equal(resolved.leader, 1);

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Reading the next basic heal
+
+In party combat, a mint cross and countdown mark the healer’s current choice. The timer measures basic action recovery. A new injury, blocked view, handoff, spell or change of orders can move or clear the marker. The health fill stays visible. A committed spell still shows the striped forecast and HP amount.
+
+[Desktop combat](proofs/expedition-triage-IVAgDSaG/priority.webp) shows two separate fights. In the top row Mira’s basic heal took Alden from 47 to 65 HP. In the bottom row Springwell’s 37 HP forecast survived a switch to Rook and resolved at 84 HP. The [portrait run](proofs/expedition-triage-IVAgDSaG/portrait.webp) repeated the basic heal using Chrome touch emulation. Run node client/e2e/expedition-party-battle.mjs PORT with --basic-heal, --basic-heal --touch and --incoming on a playable browser export.
+
+From server/cmd/mill_preview run GOMAXPROCS=2 nice -n19 go test . -run '^Test(BasicHealReadiness|Focus.*|.*Mend.*|.*Triage.*|.*Heal.*)$' -count=1. The targeted Go tests, make balance-sim and Godot headless field_resume_test.gd passed.
+
 ## December 20 · Glasshouse pearl beds
 
 The [Glasshouse](proofs/expedition-scallop-fWaLUZuN/glasshouse.webp) and [dispensary](proofs/expedition-scallop-fWaLUZuN/dispensary.webp) comparisons show the old entrance on the left. The new shell has two fluted valves around a smooth closed pearl. The first placement let coral posts poke through the lower valve. Moving each display forward and clearing nearby growth exposed the hinge and left the sill clear. Inspected both [arrivals with and without the HUD](proofs/expedition-scallop-fWaLUZuN/arrivals.webp) in headless Chrome. Metal verification remains open.

@@ -60,7 +60,14 @@ func _initialize() -> void:
 	var bar := Rect2(81., 41., 114., 15.)
 	assert(Frame.aid_segment(bar, member) == Rect2())
 	member.max_hp = 24
+	member.auto_heal_in = 1.75
+	assert(Frame.auto_heal_label(member, .5) == "1.3s")
+	assert(Frame.auto_heal_label(member, 2.) == "Now")
+	assert(Frame.summary(member, false, 3).contains("automatic heal"))
+	assert(Frame.aid_segment(bar, member) == Rect2())
 	member.incoming_heal = 12
+	assert(Frame.auto_heal_label(member, 0.).is_empty())
+	member.erase("auto_heal_in")
 	var area := Frame.aid_segment(bar, member)
 	assert(area == Rect2(109.5, 41., 57., 15.))
 	for leading in [true, false]:

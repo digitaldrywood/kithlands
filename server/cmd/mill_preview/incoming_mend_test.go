@@ -35,6 +35,62 @@ func mendSnapshot(t *testing.T, f *fieldSession) (amounts [enemyID]int) {
 	return
 }
 
+func TestBasicHealReadiness(t *testing.T) {
+	f, e := profileParty(t)
+	f.Attack[healer] = 1.8
+	check := func(slot int) float64 {
+		t.Helper()
+		hp, attack, mana := f.Progress.HP, f.Attack, f.Mana
+		frame := f.frame(false)
+		var delay float64
+		for i, member := range frame.Party {
+			if (member.AutoHealIn != nil) != (slot == i) || member.IncomingHeal != 0 {
+				t.Fatalf("expected only basic heal on %d, got %+v", slot, member)
+			}
+			if i == slot {
+				delay = *member.AutoHealIn
+			}
+		}
+		if hp != f.Progress.HP || attack != f.Attack || mana != f.Mana {
+			t.Fatal("preview changed combat state")
+		}
+		return delay
+	}
+	check(-1)
+	f.Progress.HP[tank] /= 2
+	normal := check(tank)
+	f.Haste = .5
+	if boosted := check(tank); boosted <= 0 || boosted >= normal {
+		t.Fatal("unexpected timer", boosted, normal)
+	}
+	f.Mana[healer] = 6
+	check(-1)
+	f.Mana[healer] = 100
+	f.Support[healer].Remaining = .4
+	check(-1)
+	f.Support[healer].Remaining = 0
+	p := f.profilePair(healer).Normal
+	p.Heal = 35
+	setProfile(t, f, healer, "normal", p)
+	check(-1)
+	f.transferLeadership(healer)
+	if check(tank) != f.focusReadout().AutoIn {
+		t.Fatal("target and patient timers disagree")
+	}
+	f.Progress.HP[striker] = 1
+	f.Progress.HP[tank] = f.member(f.Progress, tank).MaxHP
+	f.Attack[healer] = 0
+	if check(striker) != 0 {
+		t.Fatal("ready basic heal should have no delay")
+	}
+	f.fight(combatStep)
+	if f.Progress.HP[striker] <= 1 {
+		t.Fatal("predicted recipient did not receive the basic heal")
+	}
+	e.Chasing = false
+	check(-1)
+}
+
 func checkMendLanding(t *testing.T, f *fieldSession, resolve func()) {
 	t.Helper()
 	before := f.Progress.HP

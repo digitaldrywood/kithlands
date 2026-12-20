@@ -189,14 +189,34 @@ func (f *fieldSession) describeAutoAction(view *focusReadout, e *foeState) {
 	if role == healer && f.automaticPatient(i, e, 100) >= 0 {
 		view.AutoAction = "heal"
 	}
+	view.AutoIn = f.basicActionDelay(i)
+}
+
+func (f *fieldSession) basicActionDelay(i int) float64 {
 	_, _, regen, haste, _ := f.memberBonuses(i)
 	speed := f.attackSpeed(i, haste, false)
 	boost := f.attackSpeed(i, haste, true)
 	early := min(f.Haste, f.Attack[i]/boost)
-	view.AutoIn = early + max(0, f.Attack[i]-early*boost)/speed
-	if role == striker {
+	delay := early + max(0, f.Attack[i]-early*boost)/speed
+	if f.roleOrder(f.Company[i].Role) == striker {
 		cost := float64(f.strikerBasic(i).cost)
-		view.AutoIn = max(view.AutoIn, (cost-f.Mana[i])/float64(4+regen))
+		delay = max(delay, (cost-f.Mana[i])/float64(4+regen))
+	}
+	return delay
+}
+
+func (f *fieldSession) describeAutoHeal(frame *fieldFrame) {
+	if !frame.Combat || f.Progress.Size < 2 || f.ReturningGrace > 0 || f.departed() {
+		return
+	}
+	i := f.roleIndex(healer)
+	if i < 0 || f.Progress.HP[i] <= 0 || f.channeling(i) || i == f.Leader && f.rallying {
+		return
+	}
+	profile, custom := f.activeProfile(i)
+	if patient := f.automaticPatient(i, nil, healThreshold(profile, custom && i != f.Leader)); patient >= 0 {
+		delay := f.basicActionDelay(i)
+		frame.Party[patient].AutoHealIn = &delay
 	}
 }
 

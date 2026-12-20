@@ -71,6 +71,8 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 		return member.get("help_up", "Down   ·   Rest to recover")
 	var incoming := int(member.get("incoming_heal", 0))
 	var aid := "\nIncoming heal   ·   +%d HP" % incoming if incoming > 0 else ""
+	if member.has("auto_heal_in") and not incoming:
+		aid = "\nFirst in line for an automatic heal"
 	var plan: Dictionary = member.get("tactic", {})
 	var mode: String = plan.get("switch", "preset")
 	var active: String = plan.get("active", "")
@@ -289,10 +291,28 @@ static func aid_segment(bar: Rect2, member: Dictionary) -> Rect2:
 	return Rect2(left, bar.position.y, right - left, bar.size.y)
 
 
+static func auto_heal_label(member: Dictionary, age: float) -> String:
+	if not member.has("auto_heal_in") or member.get("incoming_heal", 0) or member.hp <= 0 or member.hp >= member.max_hp:
+		return ""
+	var left := float(member.auto_heal_in) - age
+	return "%.1fs" % (ceilf(left * 10.) / 10.) if left > 0. else "Now"
+
+
 static func draw_aid(hud, bar: Rect2, member: Dictionary) -> bool:
 	var segment := aid_segment(bar, member)
 	if not segment.has_area():
-		return false
+		var timer := auto_heal_label(member, hud.age)
+		if timer.is_empty():
+			return false
+		var badge := Rect2(bar.end.x - 46., bar.position.y, 46., bar.size.y)
+		var mint := Color("c1ffda")
+		hud.canvas.draw_rect(badge, Color("041c254f"))
+		hud.canvas.draw_rect(Rect2(badge.position + Vector2(6, 3), Vector2(3, 9)), mint)
+		hud.canvas.draw_rect(Rect2(badge.position + Vector2(3, 6), Vector2(9, 3)), mint)
+		hud._text(badge.grow_side(SIDE_LEFT, -13.), timer, 12, mint)
+		bar.size.x -= badge.size.x
+		hud._text(bar, "%d / %d" % [member.hp, member.max_hp], 12, Color.WHITE)
+		return true
 	hud.canvas.draw_rect(segment, Color("11625f"))
 	var x := segment.position.x - segment.size.y
 	while x < segment.end.x:
