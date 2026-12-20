@@ -36,7 +36,17 @@ func _sample() -> void:
 		_fighting += 1
 
 
-func _window(label: String, ms: int) -> void:
+func _benchmark_camera() -> Array:
+	var camera: Camera3D = game.camera
+	var pose := camera.get_camera_transform()
+	var size := get_viewport().get_visible_rect().size
+	var values := [camera.fov, size.x, size.y]
+	for axis in [pose.origin, pose.basis.x, pose.basis.y, pose.basis.z]:
+		values.append_array([axis.x, axis.y, axis.z])
+	return values
+
+
+func _window(label: String, ms: int, expected_camera: Array = []) -> void:
 	_stamps.clear()
 	_gpu_times.clear()
 	_draws.clear()
@@ -62,6 +72,16 @@ func _window(label: String, ms: int) -> void:
 	_draws.sort()
 	_triangles.sort()
 	var n := intervals.size()
+	var paired := not expected_camera.is_empty()
+	var camera := _benchmark_camera() if paired else []
+	var expected_hud := not label.ends_with("-clean")
+	if paired and (
+		camera != expected_camera
+		or game.hud.visible != expected_hud
+		or game.sky.visible != expected_hud
+	):
+		push_error("Mismatched benchmark view " + label)
+		_failed = true
 	print(
 		"PROFILE ",
 		label,
@@ -69,6 +89,8 @@ func _window(label: String, ms: int) -> void:
 		JSON.stringify(
 			{
 				"frames": n + 1,
+				"camera": camera,
+				"hud": game.hud.visible,
 				"combat_frames": _fighting,
 				"fps": snappedf(1e6 * n / (_stamps.back() - _stamps.front()), .1),
 				"median_ms": intervals[n >> 1] * .001,
@@ -87,6 +109,15 @@ func _window(label: String, ms: int) -> void:
 	)
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
+		if paired:
+			var browser = JavaScriptBridge.get_interface("window")
+			var deadline := Time.get_ticks_msec() + 8000
+			while browser.benchmarkCaptured is String and browser.benchmarkCaptured != label:
+				if Time.get_ticks_msec() >= deadline:
+					push_error("Missing capture for " + label)
+					_failed = true
+					break
+				await get_tree().process_frame
 	elif OS.get_environment("PROFILE_OUT"):
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(OS.get_environment("PROFILE_OUT") + "-" + label + ".png")
@@ -267,10 +298,11 @@ func _tour() -> void:
 				game.camera.position = target + Vector3(-.64, 2.42, 4.15)
 				game.camera.look_at(target)
 				await get_tree().create_timer(.32).timeout
-			await _window(place, 3200)
+			var expected_camera := _benchmark_camera()
+			await _window(place, 3200, expected_camera)
 			game.hud.hide()
 			game.sky.hide()
-			await _window(place + "-clean", 1600)
+			await _window(place + "-clean", 1600, expected_camera)
 			if OS.get_environment("FIELD_SEDIMENT") == "1":
 				await _sediment_study(place, landmark)
 			if conversation:

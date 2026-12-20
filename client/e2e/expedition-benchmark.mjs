@@ -134,10 +134,17 @@ async function capture(dir) {
   const evidence = [];
   const errors = [];
   const shots = new Map();
+  const paired =
+    !death && !garden && !patrolSites && !riderGrade && !bridgeJump;
+  const views = new Map();
   const landscapes = [];
   let timing = {};
   try {
     const page = browser.pages()[0] || (await browser.newPage());
+    if (paired)
+      await page.addInitScript(() => {
+        window.benchmarkCaptured = "";
+      });
     await page.addInitScript(() => {
       const stalls = [];
       if (PerformanceObserver.supportedEntryTypes.includes("longtask")) {
@@ -262,13 +269,19 @@ async function capture(dir) {
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
+      const pair = paired && /^(fenn|rook)(-clean)?$/.test(key);
+      if (pair) views.set(key, JSON.parse(match[3]));
       if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
       shots.set(
         key,
         page
           .screenshot({ path: join(dir, key + ".png") })
           .then(async () => {
-            if (key.includes("-pivot")) {
+            if (pair) {
+              await page.evaluate((label) => {
+                window.benchmarkCaptured = label;
+              }, key);
+            } else if (key.includes("-pivot")) {
               await page.evaluate((label) => {
                 window.pivotCaptured = label;
               }, key);
@@ -314,6 +327,20 @@ async function capture(dir) {
       timeout: patrolSites ? 600000 : death ? 300000 : 120000,
     });
     await Promise.all(shots.values());
+    if (paired) {
+      for (const place of ["fenn", "rook"]) {
+        const on = views.get(place);
+        const off = views.get(place + "-clean");
+        if (
+          on?.hud !== true ||
+          off?.hud !== false ||
+          on.camera?.length !== 15 ||
+          !on.camera.every(Number.isFinite) ||
+          JSON.stringify(on.camera) !== JSON.stringify(off.camera)
+        )
+          errors.push("Mismatched HUD pair for " + place);
+      }
+    }
     if (bridgeJump) {
       for (const direction of ["climb", "descend"]) {
         for (let i = 0; i < 13; i++) {
