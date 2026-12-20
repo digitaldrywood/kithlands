@@ -2,7 +2,7 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22022/Kithlands.app) for the same dungeon encounters, Crownwater tracking and movement controls as the browser build at 24a499d4. The app has its own save slots. This build passed the headless launch check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22028/Kithlands.app) for the same crafting search, hunt recipes and trophy reminders as the browser build at 575164fc. The app has its own save slots. This build passed the headless launch check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Camera and quest controls
 
