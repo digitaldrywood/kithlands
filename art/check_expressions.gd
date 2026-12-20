@@ -109,6 +109,8 @@ func _test_rig(id: String, code: String) -> bool:
 	for frame in 25:
 		model.bones.animate(.015, 0., 1., false, true, true)
 	valid = valid and hand.get_blend_shape_value(0) < .01 and hand.get_blend_shape_value(1) < .01
+	if id not in ["kest", "oren"]:
+		valid = _test_mouth(eyes.mesh, id, code) and valid
 	if code == "000000":
 		var shape: Vector3 = model.rig.scale * bones.get_bone_pose_scale(bones._ids.Cowl)
 		valid = valid and absf(shape.x / shape.y - 1.) < .1
@@ -150,6 +152,52 @@ func _test_beard(id: String) -> bool:
 				dyed += 1
 	model.free()
 	return valid and dyed > 1000 and metal > 40
+
+
+func _test_mouth(mesh: Mesh, hero: String, code: String) -> bool:
+	var cutoff := mesh.get_aabb().position.y + .027
+	var rest_depth := -INF
+	var pressed_depth := -INF
+	var positions := {}
+	var motion := {}
+	var edges := {}
+	for i in mesh.get_surface_count():
+		var surface := mesh.surface_get_arrays(i)
+		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+		var focus: PackedVector3Array = mesh.surface_get_blend_shape_arrays(i)[1][Mesh.ARRAY_VERTEX]
+		for j in range(0, indices.size(), 3):
+			if vertices[indices[j]].y > cutoff:
+				continue
+			var corners := PackedInt32Array()
+			for k in 3:
+				var index := indices[j + k]
+				var p := vertices[index]
+				rest_depth = maxf(rest_depth, p.z)
+				pressed_depth = maxf(pressed_depth, focus[index].z)
+				var key: int = positions.get_or_add(p, positions.size())
+				motion[key] = maxf(motion.get(key, 0.), p.distance_to(focus[index]))
+				corners.append(key)
+			for k in 3:
+				var a := corners[k]
+				var b := corners[k - 1]
+				var edge := Vector2i(mini(a, b), maxi(a, b))
+				edges[edge] = edges.get(edge, 0) + 1
+	var rim := 0
+	var slip := 0.
+	for edge in edges:
+		if edges[edge] == 1:
+			rim += 1
+			slip = maxf(slip, maxf(motion[edge.x], motion[edge.y]))
+	var travel := 0. if motion.is_empty() else float(motion.values().max())
+	var compression := rest_depth - pressed_depth
+	print("%s %s mouth edges %d drift %.3f mm travel %.3f mm compression %.3f mm" % [
+		hero, code, rim, slip * 1000., travel * 1000., compression * 1000.
+	])
+	return (
+		rim == 44 and slip < .00005 and travel > .001 and travel < .003
+		and compression > .0002 and compression < .002
+	)
 
 
 func _test_lids(hero: String) -> bool:

@@ -488,7 +488,7 @@ def mouth(h, point, kind):
         "alden": ("8a4530", "b96c54"),
         "rook": ("312130", "b74c24"),
     }[kind]
-    first = motion.mark(h)
+    focus = motion.targets(h, "Focus")
     width = 0.031 if kind in ("sol", "alden", "brin") else 0.0274
     width += {
         "alden": 0.001,
@@ -503,23 +503,34 @@ def mouth(h, point, kind):
     )
     last = None
     seam = []
+    offsets = {}
     for i in range(23):
         t = i / 11 - 1
         x = t * width
-        volume = (1.0 - t * t) ** 0.9
+        volume = (1.0 - t * t) ** 1.16
         y = 0.054 + arc * t * t + 0.00053 * sin(pi * abs(t) * 2) + 0.00046 * t
         upper = 0.0041 + 0.0019 * exp(-(((abs(t) - 0.29) / 0.21) ** 2))
-        row = [
-            point(x, y + dy * volume, 0.00018 + (dz + 0.00052) * volume)
-            for dy, dz in [
-                (-0.0087, 0.0001),
-                (-0.0047, 0.0056),
-                (-0.0014, 0.0048),
-                (0, 0.0039),
-                (0.0024, 0.0055),
-                (upper, 0.0004),
-            ]
-        ]
+        row = []
+        for dy, dz in [
+            (-0.0087, 0),
+            (-0.0047, 0.0042),
+            (-0.0014, 0.0047),
+            (0, 0.0037),
+            (0.0024, 0.0051),
+            (upper, 0),
+        ]:
+            height = y + dy * volume
+            weight = volume if dz else 0
+            depth = 0.00018 + (dz - 0.00018) * weight if weight else -0.00051
+            p = point(x, height, depth)
+            row.append(p)
+            target = point(
+                x + x * 0.036 * weight,
+                height - ((height - 0.054) * 0.24 + abs(x) * 0.067) * weight,
+                depth - 0.00085 * weight,
+            )
+            dx, dy_world, dz_world = motion.V(target) - motion.V(p)
+            offsets[p] = motion.V((dx, -dz_world, dy_world))
         if i:
             for j in range(5):
                 # Likewise each corner of the mouth is one shared point.
@@ -528,16 +539,21 @@ def mouth(h, point, kind):
                     points.pop()
                 elif i == 22:
                     points.pop(2)
-                h.face(lower if j < 3 else lip, *points)
+                tint = lower if j < 3 else lip
+                h.face(tint, *points)
+                for p in points:
+                    focus[h.lookup[p, tint]] = offsets[p]
         last = row
-        seam.append(point(x, y, 0.00018 + 0.00505 * volume))
+        center = point(x, y, 0.00018 + 0.00408 * volume) if volume else row[3]
+        seam.append((center, offsets[row[3]]))
+    first = motion.mark(h)
+    path = [point_on_lip for point_on_lip, _ in seam]
     h.thread(
-        "37202a", seam, [0.00019 + 0.00059 * sin(pi * i / 22) for i in range(23)], 5
+        "37202a", path, [0.00019 + 0.00059 * sin(pi * i / 22) for i in range(23)], 5
     )
-
-    # Compress and widen the lips on exertion. Keep the corners attached
-    # when a lineage stretches or narrows the lower face.
-    motion.press(h, first, point(0, 0.054)[1])
+    for i in range(first, motion.mark(h)):
+        x = h.vertices[i].x + h.pivot.x
+        focus[i] = min(seam, key=lambda sample: abs(sample[0][0] - x))[1]
 
 
 def neck(h, skin, y, dx=1.0, dz=1.0):
