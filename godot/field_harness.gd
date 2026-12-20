@@ -26,6 +26,7 @@ var _wrists := {}
 var _sleeves: Array[MeshInstance3D] = []
 var _anchors: Array[Dictionary] = []
 var _left: MeshInstance3D
+var _draw_hand: MeshInstance3D
 var _rig: Skeleton3D
 var _loop := Vector3.ZERO
 var _tilt := Basis.IDENTITY
@@ -86,6 +87,7 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 			piece.position = PALM * flip * (1. - size)
 		_mount(wrist, "wrists", flip)
 		if side == "L":
+			_draw_hand = wrist
 			_left = _mount(wrist, "off_hand")
 		if not root.has_node("Tail"):
 			_fit_boot(side)
@@ -142,7 +144,8 @@ func _cover(found: bool) -> void:
 
 
 func fit(
-	items: Dictionary, armor: String, role: String, tints: Dictionary, accent: Color, starter := ""
+	items: Dictionary, armor: String, role: String, tints: Dictionary, accent: Color, starter := "",
+	quiver: MeshInstance3D = null, career := ""
 ) -> void:
 	var buckler := starter == "Stonecut" and not items.has("off_hand")
 	if buckler:
@@ -176,6 +179,10 @@ func fit(
 			for surface in target.get_surface_count():
 				joint.set_surface_override_material(surface, null)
 	_line_cuffs(armor in ["Cloth", "Leather"])
+	var carried_on_back: bool = quiver != null and items.get("off_hand", {}).get("form", "") == "Longbow"
+	var support := quiver if carried_on_back else _draw_hand
+	if _left.get_parent() != support:
+		_left.reparent(support, false)
 	_left.position = GRIP
 	_left.rotation = Vector3(.4, .0, -.2)
 	if role == "Tank" or items.get("off_hand", {}).get("form", "") == "Stonecut":
@@ -190,6 +197,9 @@ func fit(
 	if book:
 		_left.position += SMITH.BOOK_OFFSET
 		_left.rotation = SMITH.BOOK_TILT
+	if carried_on_back:
+		_left.position = Vector3(-.15, .0, -.105 if career == "Skald" else -.077)
+		_left.rotation = Vector3(0., PI, 0.) if career == "Skald" else Vector3(0., PI, 1.35)
 	_carried = _left.transform
 	_loop = _carried.affine_inverse() * GRIP
 	_tilt = Basis.from_euler(Vector3(-1.23, -.45, .07) if book else Vector3(.11, .31, -.04))
@@ -212,6 +222,8 @@ func fit(
 		var section: String = "gaiter" if robed and anchor.part == "feet" else anchor.part
 		if buckler and section == "off_hand":
 			section = "buckler"
+		elif carried_on_back and section == "off_hand" and career == "Skald":
+			section = "revel_horn"
 		var rarity := maxi(0, tints.keys().find(item.rarity))
 		var profile := _wearer if anchor.part == "head" else ""
 		var key := [

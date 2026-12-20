@@ -94,6 +94,8 @@ func build(
 			_fin(false)
 		"fluke":
 			_fin(true)
+		"revel_horn":
+			_revel_horn()
 		"buckler":
 			_buckler(item.role == "Healer")
 		"off_hand":
@@ -667,6 +669,34 @@ func _focus() -> void:
 		_wand(p, UP * .281, .009, trim, .004)
 	_gem(UP * .157, X * .083, UP * .102, Z * .075, stone, 1.28)
 	_emblem(UP * .026 + Z * .027, .019)
+
+
+func _revel_horn() -> void:
+	var brass := Color("d59b46").lerp(trim, .21)
+	var rim := Color("ffda8a")
+	var previous := PackedVector3Array()
+	for i in 19:
+		var t := float(i) / 18.
+		var angle := 2.45 * (t - .5)
+		var radial := Vector3(-sin(angle), cos(angle), 0.)
+		var p := Vector3(.19, .061, .045 * t) - radial * .2
+		var radius := .014 + .027 * t + .066 * pow(t, 6.)
+		var band := i in [1, 6, 13, 17]
+		if band:
+			radius += .006
+		var ring := _section(p, radial * radius, Z * radius)
+		if i:
+			_join(previous, ring, rim if band else brass, .32)
+		previous = ring
+		if i in [3, 15]:
+			_wand(p, X * p.x - Z * .073, .016, HIDE)
+			_emblem(p + Z * radius, .026)
+		if i == 18:
+			var edge := _section(p, radial * (radius - .012), Z * (radius - .012))
+			_join(ring, edge, rim, .31)
+			var throat := p - Vector3(cos(angle), sin(angle), 0.) * .09
+			_join(edge, _section(throat, radial * .026, Z * .026), Color("592e19"), .13)
+			_wand(throat - X * .01, throat, .029, DARK)
 
 
 func _plumes() -> void:

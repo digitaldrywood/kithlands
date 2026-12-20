@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · A free hand for the bowstring
+
+The equipped [Skald horn](proofs/expedition-horn-NldCbztz/brin.webp) and [Pine Hunter lure](proofs/expedition-horn-NldCbztz/kest.webp) strap to the quiver. Previously both were feather lures in the drawing hand. The headless `field_volley_test.gd` swaps both accessories on the same rig, checks that changing to Frostblade restores the wrist attachment and measures arrow clearance for every archer at 24, 60 and 120 Hz. Two private browser runs used the cloak test route with a level six founder and an equipped off-hand in place of the cloak. Both completed the run and stop.
+
 ## December 19 · Training in the journal
 
 [Warden Elin’s turn-in](proofs/expedition-company-l1qgq1DK/journal.webp) shows Brin and Rook earning 3 XP each alongside the 2 company XP and 8 gold. Personal differences now appear on mainland and companion quest previews, Far Roads routes and hunts, the crossing, delta, lift, bell replay, rescue and local guide offers. Previously only the conversation and receipt showed these differences. The training line stays with the historical receipt after reload and eight more rewards. TestEveryJournalLevel checked company amounts and quest levels across 87 entries and 15 levels. TestPersonalTrainingReceipt checked the before and after text against the mixed party, including reload. Route pacing still needs a separate review.

@@ -137,6 +137,17 @@ func _swing(id: String, card: Dictionary) -> void:
 	var vertices := PackedVector3Array()
 	for i in hand.mesh.get_surface_count():
 		vertices.append_array(hand.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+	var accessory: MeshInstance3D = relics.harness._left
+	if hunter:
+		var item := {"slot": "off_hand", "form": "Longbow", "rarity": "rare", "role": card.role, "equipped": true}
+		var kit := {"starter_armor": card.get("starter_armor", card.armor_type), "starter_prop": card.starter_prop}
+		actor.attire.refresh([item], card.role, "Skald" if card.title == "Pine Hunter" else "Pine Hunter", kit)
+		var alternate := accessory.mesh
+		actor.attire.refresh([], card.role, "Frostblade", {"starter_armor": "Leather", "starter_prop": "Icebrand"})
+		_check(accessory.get_parent() == support and not accessory.visible, label + " reset off-hand")
+		actor.attire.refresh([item], card.role, card.title, kit)
+		_check(accessory.mesh != null and accessory.mesh != alternate, label + " horn and lure share a mesh")
+		_check(accessory.get_parent() == volley.quiver, label + " blocked drawing hand")
 	var releases: Array[Vector3] = []
 	actor.spell_release.connect(func(at: Vector3, _tint: Color): releases.append(at))
 	var tests := [60, 24, 120] if hunter else [60]
@@ -166,6 +177,8 @@ func _swing(id: String, card: Dictionary) -> void:
 				var nock: Vector3 = hand.to_global(volley._nock)
 				var tip: Vector3 = volley._arrow.to_global(Vector3.LEFT * volley.LENGTH)
 				var axis := (tip - nock).normalized()
+				var bounds := accessory.global_transform * accessory.get_aabb()
+				_check(accessory.is_visible_in_tree() and bounds.grow(.04).intersects_segment(nock, tip) == null, label + " arrow struck off-hand")
 				var rest: Vector3 = hand.to_global(volley.REST)
 				_check(volley._arrow.global_position.distance_to(nock) < .0001, label + " loose arrow")
 				_check((rest - nock).cross(axis).length() < .015, label + " missed arrow rest")
