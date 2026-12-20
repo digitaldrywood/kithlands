@@ -132,12 +132,47 @@ func _check_contents(roads: Node3D, sample: MeshInstance3D) -> void:
 	check(sample.get_child_count() == before, "Opening effects persisted")
 
 
+func _answer(people: Node3D, person: Dictionary, site_id: String) -> void:
+	var rig: Node3D = person.rig
+	var head: Node3D = person.body.get_node("Cowl")
+	var visitor := rig.position + rig.basis.z * 2.
+	person.speaking = true
+	person.attention = 1.
+	person.listener = visitor + Vector3.UP * head.global_position.y
+	portrait.acknowledge()
+	check(not person.has("reply_time"), site_id + " moved with reduced motion")
+	portrait.present(person, false)
+	for hz: int in [30, 60, 120]:
+		var dt := 1. / hz
+		for i in hz:
+			portrait._process(dt)
+			people._receive(person, visitor, i * dt, dt)
+		var level := head.rotation.x
+		portrait.acknowledge()
+		var peak := 0.
+		var speed := 0.
+		for i in hz:
+			var previous := head.rotation.x
+			portrait._process(dt)
+			people._receive(person, visitor, i * dt, dt)
+			peak = maxf(peak, head.rotation.x - level)
+			speed = maxf(speed, absf(head.rotation.x - previous) / dt)
+			if i == int(.25 * hz):
+				check(portrait.head.rotation.x > .105 and head.rotation.x > level + .10, site_id + " portrait and speaker out of step")
+		check(peak > .11 and peak < .24 and speed < 2., site_id + " nod peak %f speed %f" % [peak, speed])
+		check(absf(head.rotation.x - level) < .025 and not person.has("reply_time"), site_id + " nod stuck")
+	person.erase("speaking")
+	person.erase("listener")
+	portrait.present(person, true)
+
+
 func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: String) -> void:
 	var rig: Node3D = person.rig
 	var feet := rig.global_position
 	check(Vector2(feet.x, feet.z).distance_to(Vector2(site.x, site.z)) < 1.9, site.id + " outside interaction range")
 	people.follow(feet + Vector3.BACK * 2.)
 	portrait.present(person, true)
+	_answer(people, person, site.id)
 	check(portrait.visible and portrait.head.mesh == person.body.get_node("Cowl").mesh, site.id + " portrait")
 	var tag := Sign.new()
 	root.add_child(tag)

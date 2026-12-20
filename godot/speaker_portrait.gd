@@ -1,5 +1,6 @@
 extends TextureRect
 
+const Pose := preload("res://pose.gd")
 const Studio := preload("res://hero_stage.gd")
 var stage: SubViewport
 var head: MeshInstance3D
@@ -7,6 +8,7 @@ var eyes: MeshInstance3D
 var elapsed := 0.
 var next_frame := 0.
 var answered := -1.
+var subject: Dictionary = {}
 var phase := 0.
 
 
@@ -38,6 +40,7 @@ func present(resident: Dictionary, still: bool) -> void:
 		figure.get_node("Glove" + side + "/Wrist" + side).rotation = Vector3.ZERO
 	head = figure.get_node("Cowl")
 	eyes = head.get_node("Expression")
+	subject = resident
 	phase = resident.phase
 	answered = -1.
 	elapsed = 0.
@@ -63,22 +66,25 @@ func _process(delta: float) -> void:
 func acknowledge() -> void:
 	if stage and is_processing():
 		answered = elapsed
+		subject.reply_time = 0.
 
 
 func _pose() -> void:
 	var beat := fmod(elapsed + .44, 3.6 + phase * .18)
 	var blink := smoothstep(.0, .09, beat) * (1. - smoothstep(.1, .23, beat))
 	var glance := smoothstep(.9, 1.23, beat) * (1. - smoothstep(1.6, 1.9, beat))
-	var nod := smoothstep(.18, .42, elapsed) * (1. - smoothstep(.43, .8, elapsed))
+	var nod := .11 * smoothstep(.18, .42, elapsed) * (1. - smoothstep(.43, .8, elapsed))
 	var since := elapsed - answered
-	var reply := smoothstep(0., .23, since) * (1. - smoothstep(.27, .64, since))
+	var pitch := Pose.reply_nod(since, phase) if answered >= 0. else 0.
+	var reply := clampf(pitch / .165, 0., 1.)
 	var focus := smoothstep(.15, .49, elapsed) * (1. - smoothstep(1.6, 2., elapsed))
 	if answered >= 0.:
+		nod = lerpf(nod, pitch, smoothstep(0., .16, since))
 		focus *= 1. - smoothstep(0., .36, since)
 		glance *= 1. - reply
 	var gaze := lerpf(-.32, .5, glance) * (1. - blink)
 	head.rotation = Vector3(
-		maxf(.11 * nod, .16 * reply) + .024 * sin(2.1 * elapsed + phase),
+		nod + .024 * sin(2.1 * elapsed + phase),
 		-.17 + .11 * glance - .05 * reply,
 		.032 * sin(1.6 * elapsed) + .043 * focus
 	)
@@ -89,6 +95,7 @@ func _pose() -> void:
 
 
 func clear() -> void:
+	subject = {}
 	set_process(false)
 	hide()
 	texture = null

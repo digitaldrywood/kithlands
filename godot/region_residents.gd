@@ -819,6 +819,13 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 			entry.inclination = inclination
 		else:
 			entry.erase("inclination")
+	if entry.has("reply_time"):
+		var since := float(entry.reply_time) + dt
+		head.rotation.x += Pose.reply_nod(since, entry.phase)
+		if since >= .9:
+			entry.erase("reply_time")
+		else:
+			entry.reply_time = since
 	if not grounded:
 		_swim_turn(entry, entry.rate, dt)
 		return

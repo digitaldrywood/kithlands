@@ -2,6 +2,13 @@ extends RefCounted
 
 
 # Animate pivot meshes inside the imported scene, leaving the root free for navigation.
+static func reply_nod(since: float, phase: float) -> float:
+	var beat := since * (1. + .08 * sin(phase))
+	var dip := smoothstep(.025, .244, beat) * (1. - smoothstep(.27, .59, beat))
+	var settle := smoothstep(.46, .63, beat) * (1. - smoothstep(.63, .82, beat))
+	return (.165 + .018 * cos(phase)) * dip - .017 * settle
+
+
 static func pose(actor: Node3D, time: float, walking: bool, attack: float, bat: bool) -> void:
 	if bat:
 		var body := actor.find_child("Flitter", true, false) as Node3D

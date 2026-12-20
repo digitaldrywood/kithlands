@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · A nod at the quay
+
+[Kit at the stall](proofs/expedition-thanks-FLT63wDY/quay.webp) shares the portrait’s nod when he accepts the stamp. [Chrome comparison](proofs/expedition-thanks-FLT63wDY/kit.webp) shows the old pose above the revision, from offer through acceptance to settling. Capture timing and the strafe distance vary slightly. `node client/e2e/expedition-turn.mjs 22237 --keepsake` used Q to step away from the host, Z for close zoom, F to talk and 1 to return the stamp. The prior build at 22235 also paid six gold but only the portrait nodded. `field_quest_hosts_test.gd` reproduced the missing gesture in all 66 combinations of 13 hosts and nine merchants at 30, 60 and 120 Hz. All passed with the shared motion, including the check for no reply gesture under Reduced Motion. Headless `field_civic_test.gd -- --glance` passed as well. Native visual review remains open.
+
 ## December 20 · Returning with a keepsake from camp
 
 After finding a keepsake before the errand, the chest receipt and the local journal now name the prerequisite. Once the errand is complete, J → Active keeps the return visible away from home. Resume solo before recruitment or use Travel & track with the company. Neither action walks to the host. The first [Chrome arrival](proofs/expedition-return-Fe7utcte/camp.webp) pointed to the workshop despite the correct pin. The [revised arrival](proofs/expedition-return-Fe7utcte/tracked.webp) names Kit and his brass bread stamp. `node client/e2e/expedition-turn.mjs 22235 --keepsake-camp` checked three travelers, the arrival reminder, pin and absence of a walking route. `go test . -run '^Test(HomelandVisit|ChestPickupReceipt|KeepsakeFromCamp|UnfinishedErrandReturn|KeepsakeReturn)$' -count=1` in server/cmd/mill_preview covered all nine homelands with solo and party returns from camp, refusal away from camp, reloads and removal after payment.

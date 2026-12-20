@@ -314,11 +314,25 @@ for (const [hero, skill] of subjects) {
       await capture("journal");
       await page.keyboard.press("Escape");
       await page.waitForTimeout(500);
+      await page.keyboard.down("q");
+      await page.waitForTimeout(350);
+      await page.keyboard.up("q");
+      await page.keyboard.press("z");
+      await page.waitForTimeout(800);
       await page.keyboard.press("f");
       await capture("offer");
       const offered = await command("");
       assert.equal(offered.council.quest, entry.name);
+      const reply = page.waitForResponse(
+        (r) =>
+          r.url().includes("/step?") &&
+          r.request().postDataJSON()?.action === "reply:detour:alden:return",
+        { timeout: 8000 },
+      );
       await page.keyboard.press("1");
+      await reply;
+      await page.waitForTimeout(190);
+      await page.screenshot({ path: join(dir, "nod.png") });
       await capture("returned");
       const paid = await command("");
       assert.equal(paid.gold, offered.gold + offered.council.errand.gold);
