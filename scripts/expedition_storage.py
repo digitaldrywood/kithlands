@@ -48,8 +48,8 @@ def stamp(folder, app=False):
 
 
 def prune_captures(root, processes, now):
-    markers = list(root.glob("*/.expedition-captures"))
-    markers.extend(root.glob("expedition-benchmark-??????/returning/.expedition-captures"))
+    markers = list(root.glob("expedition-benchmark-??????/returning/.expedition-captures"))
+    markers.extend(root.glob("*/.expedition-captures"))
     for marker in markers:
         folder = marker.parent
         run = folder if folder.parent == root else folder.parent
@@ -73,6 +73,7 @@ def prune_captures(root, processes, now):
                 if stat.st_nlink == 1 and signature == [stat.st_size, str(stat.st_mtime_ns)]:
                     capture.unlink()
             marker.unlink()
+            folder.rmdir()
         except (OSError, ValueError):
             continue
 

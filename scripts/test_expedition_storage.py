@@ -77,6 +77,26 @@ class StorageTest(unittest.TestCase):
             self.assertEqual(list(destination.iterdir()), [previous])
             self.assertEqual(keep.read_text(), "existing")
 
+    def test_remove_only_empty_retired_capture_directories(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            unmarked = root / "alden-trail-abcdef"
+            unmarked.mkdir()
+            run = root / "expedition-benchmark-ab12CD"
+            returning = run / "returning"
+            returning.mkdir(parents=True)
+            for folder in (run, returning):
+                capture = folder / "play.png"
+                capture.touch()
+                marker = folder / ".expedition-captures"
+                marker.write_text(json.dumps({capture.name: [0, str(capture.stat().st_mtime_ns)]}))
+                os.utime(marker, (1, 1))
+            prune(root, None, str(run), 90000)
+            self.assertTrue(returning.exists())
+            prune(root, None, "", 90000)
+            self.assertTrue(unmarked.exists())
+            self.assertFalse(run.exists())
+
     def test_only_expired_unmodified_captures_are_removed(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
