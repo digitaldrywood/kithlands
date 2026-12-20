@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Keeping browser shortcuts out of combat
+
+A disposable browser run on build 21955 sent both `retreat` and `potion` when pressing Control with 8 and 7. In `node client/e2e/expedition-turn.mjs 21957 --hero=alden --panel-keys`, Control, Meta and Alt with 8, 7 or F sent no actions and holding each with S left Alden still. Map, journal, bags and crafting opened normally. Plain 8 sent a single Recall after the panels closed. Shift combinations retain their existing behavior.
+
 ## December 19 · Turning as the mount stops
 
 A rider can tap left or right as the mount stops. The animal looks into the turn immediately and finishes its two braking steps before pivoting. The camera still turns immediately. In the [browser sequence](proofs/expedition-braking-w1E12PI1/turn.webp) the bay turns on the paving in Hearthvale. The [paired measurements](proofs/expedition-braking-w1E12PI1/slide.csv) cover both directions on all nine mounts at 30, 60 and 120 Hz. Peak speed of a planted hoof fell from 2.8434 to 0.0324 m/s on flat ground. Godot headless `scripts/field_jump_test.gd -- --brake-turn` checked the head cue, sole contacts, single input and final bearing. `node client/e2e/expedition-mount.mjs 21956 --brake-turn` checked purchase, riding and remount after reload.

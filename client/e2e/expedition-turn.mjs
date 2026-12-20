@@ -130,6 +130,24 @@ for (const [hero, skill] of subjects) {
         if (action || target) sent.push(action || target);
       });
       await page.waitForTimeout(1250);
+      for (const modifier of ["Control", "Meta", "Alt"]) {
+        for (const key of ["8", "7", "f"]) {
+          await page.keyboard.press(modifier + "+" + key);
+          await position();
+        }
+        const start = await position();
+        await page.keyboard.down(modifier);
+        await page.keyboard.down("s");
+        await page.waitForTimeout(350);
+        await page.keyboard.up("s");
+        await page.keyboard.up(modifier);
+        assert.deepEqual(
+          await position(),
+          start,
+          "Movement through " + modifier,
+        );
+        assert.deepEqual(sent, [], "Field commands through " + modifier);
+      }
       for (const panel of ["m", "j", "b", "k"]) {
         await page.keyboard.press(panel);
         await page.waitForTimeout(500);

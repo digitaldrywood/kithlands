@@ -606,6 +606,8 @@ func _menu_shortcut(key: Key) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and (event.ctrl_pressed or event.meta_pressed or event.alt_pressed):
+		return
 	if (
 		shelf.veil.visible
 		or stable.curtain.visible
@@ -1758,7 +1760,8 @@ func _process(dt: float) -> void:
 	if not field_open:
 		_end_look()
 		travel_bearing = INF
-	if mode in [0, 3] and field_open:
+	var shortcut := Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT)
+	if mode in [0, 3] and field_open and not shortcut:
 		var horizontal := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
 		var strafe := float(Input.is_key_pressed(KEY_E))
 		if not hud.action_keys.contains("Q"):
