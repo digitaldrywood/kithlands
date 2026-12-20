@@ -904,6 +904,10 @@ func _mounted_walk(model: String, rate: int, speed: float) -> void:
 	mount.hoofbeat.connect(func(pair: bool): sounds[int(pair)] += 1)
 	for leg in mount._legs:
 		soles[leg] = leg.contact - leg.rest
+	var resting := {}
+	for leg in mount._legs:
+		resting[leg] = leg.foot.to_global(soles[leg])
+	var startup := 0.
 	var support := 4
 	var slide := 0.
 	var height := Vector2(INF, -INF)
@@ -914,6 +918,12 @@ func _mounted_walk(model: String, rate: int, speed: float) -> void:
 		mount.position += travel
 		mount.advance(dt, travel)
 		if tick < rate:
+			for leg in resting.keys():
+				var foot: Vector3 = leg.foot.to_global(soles[leg])
+				if foot.y > .0001:
+					resting.erase(leg)
+				else:
+					startup = maxf(startup, foot.distance_to(resting[leg]))
 			sounds.fill(0)
 			continue
 		height = _span(height, mount.seat.origin.y)
@@ -933,6 +943,9 @@ func _mounted_walk(model: String, rate: int, speed: float) -> void:
 		support = mini(support, down)
 	var label := "%s %d Hz %.2f m/s support %d slide %.4f seat %.3f contacts %d sounds %s" % [model, rate, speed, support, slide, height.y - height.x, strikes, sounds]
 	print(label)
+	if speed < 2.:
+		print("First stance drift %.5f m" % startup)
+		check(startup < .002 and resting.is_empty(), label + " startup %.5f" % startup)
 	check(feet.size() == 4 and slide < .02, label)
 	if speed < 2.:
 		check(support >= 2 and height.y - height.x < .06, label)

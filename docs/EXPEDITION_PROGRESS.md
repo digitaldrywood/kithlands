@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · The first mounted step
+
+The walk test now measures each supporting foot from rest until its first lift. The old test skipped a second and missed up to 35.8 cm of drift. Starting the walk with the resting contacts planted kept the largest displacement at 0.10 mm in the logged samples. Nine mounts walked at 0.72 and 1.47 m/s at 30, 60 and 120 Hz. The 2.5 m/s transition checks and the full headless field_jump_test.gd suite also passed. Chrome WebGL comparisons show the old gait at left and the revised gait at right, at rest, 117 ms and 450 ms at 1.47 m/s. See the [bay](proofs/expedition-first-step-wDSCbUSe/step-0.webp), [ram](proofs/expedition-first-step-wDSCbUSe/step-6.webp) and [drake](proofs/expedition-first-step-wDSCbUSe/step-12.webp). These start checks cover straight, level walking.
+
 ## December 19 · Linn and the optional replay
 
 After an early victory against the Queen, taking a replay before A chord of brass could send the player to fight a guard in Choir Loft instead of recording the bell inspection. Both routes failed TestBellCampaignDuringReplay before the fix. Pending campaign inspections now take priority once per bell. After reloading, both routes allowed the hand-in and retained the untuned replay and its next objective. The Bell, Vault, WatchChest and Revisit test groups passed.

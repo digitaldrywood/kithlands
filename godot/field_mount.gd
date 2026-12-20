@@ -246,7 +246,7 @@ class Leg:
 		return home.rotated(Vector3.UP, yaw) + Vector3.UP * .13 * limb_scale * lift
 
 	func _plant(mount: Node3D, point: Vector3, recovery: float, reach: float, landing: bool) -> Vector3:
-		if not mount._grip or (mount._walk > .5 and mount._weight < .5):
+		if not mount._grip or (mount._walk > .5 and mount._weight < .5 and not planted):
 			planted = false
 			correction = Vector3.ZERO
 			yaw = 0.
@@ -616,7 +616,6 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
 	_air_offset = _flight_offset(leap, dt)
 	var movement := global_position.distance_to(_previous_position)
-	_previous_position = global_position
 	_grip = (not leap or leap.flight >= 1.) and speed > .28 and movement > .0001 and movement < .95 and absf(turn * dt) < .35
 	var curve_limit := .5 + 3. * _walk
 	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, .5), -curve_limit, curve_limit) if _grip else 0., 1. - exp(-dt * 14.))
@@ -627,6 +626,13 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		if not leap and _weight >= .01 and absf(target_walk - _walk) > .01:
 			_gait_change = .21
 		_walk = target_walk if _weight < .01 else move_toward(_walk, target_walk, dt * 3.)
+	if _grip and not leap and _walk > .99 and _weight < .01:
+		_cycle = .18
+		for leg in _legs:
+			leg.planted = true
+			leg.anchor = _previous_position + global_basis * leg.contact
+			leg.heading = facing
+	_previous_position = global_position
 	var stride := lerpf(lerpf(2.28, 3.48, smoothstep(2., 6.2, speed)), 1.44, _walk)
 	if distance > .00001:
 		var heading := Vector3(travel.x, 0., travel.z) / distance
