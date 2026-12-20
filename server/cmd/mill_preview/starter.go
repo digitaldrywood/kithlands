@@ -504,6 +504,7 @@ func (f *fieldSession) storyAction(action string) bool {
 		f.Chapters[id] = 0
 	}
 	if chapter {
+		f.focusOpening(id)
 		if run, path := f.activeFellow(); run != nil {
 			run.returnParcel(path)
 			run.Paused = true

@@ -62,6 +62,10 @@ func TestStoryAndGuideCheckpoints(t *testing.T) {
 				t.Fatal("invalid story start")
 			}
 			f.Chapters[d.ID] = 1
+			f.Pinned = "letter"
+			errand := detourID(d.ID)
+			f.questItem(errand, 1)
+			f.questItem("track:"+errand, 1)
 			f.Fellows = map[string]*fellowshipRun{d.ID: {Guide: d.Fellow.home}}
 			if !f.storyAction("story:leave") {
 				t.Fatal("could not leave guide")
@@ -83,6 +87,12 @@ func TestStoryAndGuideCheckpoints(t *testing.T) {
 				}
 				if !g.storyAction(chapter) || !g.Fellows[d.ID].Paused || g.currentStoryCard().Objective != row.Checkpoint.Objective {
 					t.Fatal("wrong chapter", g.Progress.Message)
+				}
+				if v := g.frame(false); v.Guidance != "@story" || v.Pinned != "letter" || g.Marks[errand] != 1 {
+					t.Fatal("chapter did not resume independently", v.Guidance, v.Pinned, g.Marks[errand])
+				}
+				if row.PendingErrand == nil || !g.storyAction("story:leave") || !g.storyAction(row.PendingErrand.Action) || g.frame(false).Guidance != errand || g.Chapters[d.ID] != 1 {
+					t.Fatal("wrong errand", g.Progress.Message)
 				}
 				if !g.storyAction("story:leave") || !g.storyAction(row.PendingGuide.Action) || g.currentStoryCard().Name != d.Fellow.Title || g.Chapters[d.ID] != 1 {
 					t.Fatal("wrong guide", g.Progress.Message)

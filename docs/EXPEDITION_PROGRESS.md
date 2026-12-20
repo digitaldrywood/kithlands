@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Resume the chosen chapter
+
+[Alden after reloading three unfinished tasks](proofs/expedition-resume-QQnoWVPA/chapter.webp). Roster → Alden → Resume story was the only command in Chrome. The saved objective, arrival and tracker agree on the Sluice Bat. Before the fix a tracked errand displaced the chapter across all nine stories. After explicitly choosing a chapter, the main story has guidance, the Vale pin is intact and the saved errand and companion can each be resumed from camp. Checkpoint, guide, unfinished errand, solo hero and homeland quarry tests and field vet passed.
+
 ## December 19 · Stopping on the landing frame
 
 [Moving Bay in Chrome](proofs/expedition-braking-qyUuTSb6/landing.mp4) at speed and in slow motion. The previous build is above the correction, with profile, rear three-quarter and gameplay views from left to right. Each run used the same stable route and released W 940–952 ms after Space. Frame gaps were at most 34 ms. Arrival positions differ with input timing, so use these for pose review only. All six purchases, rides, dismounts and reloads passed. Reproduce with `--motion-strip --landing-stop`, adding `--close` and optionally `--profile`.
