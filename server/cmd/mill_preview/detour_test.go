@@ -1482,6 +1482,19 @@ func TestFirstBasket(t *testing.T) {
 					continue
 				}
 				f.Marks["load:"+key] = 1
+				if i == 0 {
+					f.trackDetourStop(stopID(id, first+1))
+					row := f.frame(false).Quests[0]
+					gift := d.Detour.Stops[first+1].FirstBasket
+					if !strings.Contains(row.Description, gift.Tip) || !strings.Contains(row.Description, f.material(item).Name) || len(row.Stops) != 2 || f.firstBasket(d) != nil {
+						t.Fatal("preview should explain the gift without claiming it", row)
+					}
+					for _, option := range row.Stops {
+						if option.Preview == "" || option.Preview == f.material(item).Name {
+							t.Fatal("missing alternate gift", option)
+						}
+					}
+				}
 				stop := f.place(stopID(id, (first+i)%3+1))
 				f.warp(stop.point)
 				f.visitDetour(stop)
@@ -1724,8 +1737,15 @@ func TestDetourBakery(t *testing.T) {
 		}
 		stop := f.place(stopID(id, delivered+1))
 		tracker(delivered, stop.ID, "Deliver to "+stop.Name, "")
-		entry := f.frame(false).Quests[0].Description
+		row := f.frame(false).Quests[0]
+		entry := row.Description
 		waiting, _, ok := strings.Cut(entry, "\n")
+		if delivered == 0 {
+			waiting = row.Objective
+			for _, option := range row.Stops {
+				waiting += "\n" + option.Label
+			}
+		}
 		if !ok || !strings.Contains(entry, fmt.Sprintf("%s · Wheat 0 · Flour %d", d.Detour.Carry, 2-delivered)) {
 			t.Fatal("missing provisions", entry)
 		}

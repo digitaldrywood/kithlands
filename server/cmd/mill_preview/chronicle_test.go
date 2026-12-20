@@ -675,6 +675,9 @@ func TestCouncilFixture(t *testing.T) {
 			t.Fatal("invalid local stop", stop)
 		}
 		f = startLocalStop(t, id, n)
+		if f.story(id).Detour.Bakery != nil {
+			f.Marks["load:"+detourID(id)] = 1
+		}
 	} else if os.Getenv("KITHLANDS_COUNCIL_FIRST") == "1" {
 		f = firstOffer(t, testGame(t))
 	} else if os.Getenv("KITHLANDS_COUNCIL_SEAL") == "1" {
@@ -688,6 +691,14 @@ func TestCouncilFixture(t *testing.T) {
 			f.questKill(f.foe("watch"))
 		}
 		f.questItem("picked:levy:evidence", 1)
+	} else if os.Getenv("KITHLANDS_COUNCIL_SUPPER") == "1" {
+		f.questItem("done:letter", 1)
+		f.questItem("done:watch", 1)
+		f.warp(f.place("warden").point.add(point{-1.62, .73}))
+		if !f.questAction("quest:accept:soup") {
+			t.Fatal("missing supper offer")
+		}
+		f.questItem("craft:broth", 1)
 	} else if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {
 		f.questItem("done:letter", 1)
 		f.warp(f.place("warden").point.add(point{-1.62, .73}))

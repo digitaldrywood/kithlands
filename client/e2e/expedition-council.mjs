@@ -23,6 +23,7 @@ const benched = process.argv.includes("--benched");
 const relic = process.argv.includes("--relic");
 const reward = process.argv.includes("--reward");
 const seal = process.argv.includes("--seal");
+const supper = process.argv.includes("--supper");
 const patrol = process.argv.includes("--patrol");
 const localStop = process.argv.includes("--local-stop")
   ? Number(process.argv.find((arg) => arg.startsWith("--stop="))?.slice(7) ?? 3)
@@ -49,6 +50,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_SUPPER: supper ? "1" : "0",
     KITHLANDS_COUNCIL_MERCHANT: merchant ? "1" : "0",
     KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
@@ -411,6 +413,28 @@ async function run() {
     )[hero].stops[localStop];
     const here = await frame((f) => f.nearby?.some((o) => o.id === id));
     assert.equal(here.detour.destination, id);
+    if (stop.firstBasket) {
+      await press("j");
+      await shot("first-basket");
+      assert(here.quests[0].description.includes(stop.firstBasket.tip));
+      const choices = here.quests[0].other_stops;
+      assert.equal(choices.length, 2);
+      assert(choices.every((s) => s.preview));
+      if (keyboard !== portrait) {
+        const changed = frame((f) => f.detour?.destination === choices[0].id);
+        if (portrait) await page.touchscreen.tap(167, 697);
+        else await page.mouse.click(714, 316);
+        const result = await changed;
+        assert(!result.detour.lit);
+        assert.equal(result.detour.cargo, hero);
+        assert(!result.path?.length);
+        assert(result.quests[0].description.includes(choices[0].preview));
+        assert(!result.quests[0].description.includes(stop.firstBasket.tip));
+        await shot("new-stop");
+      }
+      assert.deepEqual(errors, []);
+      return;
+    }
     const option = here.nearby.find((o) => o.id === id);
     assert(here.quests[0].objective.startsWith(option.label));
     if (process.argv.includes("--close")) {
@@ -724,6 +748,20 @@ async function run() {
     await shot("discount");
     assert.deepEqual(errors, []);
     console.log("PASS recovered toll seal");
+    return;
+  }
+  if (supper) {
+    const card = await open();
+    await shot("supper");
+    assert.equal(card.selected, "soup");
+    assert.equal(card.errand.status, "ready");
+    const paid = frame((f) => f.council?.errand?.status === "done");
+    await press("1");
+    const { council } = await paid;
+    await shot("quarry");
+    assert.match(council.clue, /empty stools/);
+    assert.match(council.clue, /quarry/);
+    assert.deepEqual(errors, []);
     return;
   }
   if (patrol) {

@@ -648,7 +648,7 @@ func (f *fieldSession) localStopRecord(d storyDef, t trailState, description str
 			}
 		}
 	}
-	if len(pending) > 0 {
+	if len(pending) > 0 && !(p.Bakery != nil && t.load && t.count == 0) {
 		if p.Mode == "ferry" {
 			pending = []string{"Still waiting · " + strings.Join(pending, ", ")}
 		}
@@ -849,16 +849,19 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if t.canChooseStop(p) && f.errandID() == d.ID {
 		for n := 1; n < len(p.Stops); n++ {
 			if n != t.next && t.mask&(1<<(n-1)) == 0 {
-				row.Stops = append(row.Stops, fieldOption{ID: stopID(d.ID, n), Label: p.Stops[n].Name})
+				option := fieldOption{ID: stopID(d.ID, n), Label: p.Stops[n].Name}
+				if gift := p.Stops[n].FirstBasket; gift != nil && t.count == 0 {
+					option.Preview = f.material(gift.Item).Name
+				}
+				row.Stops = append(row.Stops, option)
 			}
 		}
 	}
 	if p.Bakery != nil && !t.done {
 		if stop := f.firstBasket(d); stop != nil {
 			row.Description += "\n" + stop.FirstBasket.Line
-		} else if t.load && t.count == 0 {
-			_, choices := f.detourBonus(d, t)
-			row.Description += "\n" + choices
+		} else if gift := aim.FirstBasket; gift != nil && t.load && t.count == 0 {
+			row.Description = fmt.Sprintf("First delivery here earns %s.\n%s\n%s", f.material(gift.Item).Name, gift.Tip, row.Description)
 		}
 	}
 	if t.active && flexible {

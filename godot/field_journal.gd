@@ -1038,7 +1038,10 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 		for hunt in e.get("shared_hunts", []):
 			lines.append("[url=chapter:%s][color=#91dbef]%s[/color][/url]" % [hunt.id, hunt.label])
 		for stop in e.get("other_stops", []):
-			lines.append("[url=detour:track:%s][color=#91dbef]Track %s instead[/color][/url]" % [stop.id, stop.label])
+			var label := "Track %s instead" % stop.label
+			if stop.get("preview"):
+				label = "Track %s   ·   %s" % [stop.label, stop.preview]
+			lines.append("[url=detour:track:%s][color=#91dbef]%s[/color][/url]" % [stop.id, label])
 		if e.get("lessons"):
 			var lessons := PackedStringArray(["[color=#f3ce87]Prepare one carving before combat[/color]"])
 			for lesson in e.lessons:

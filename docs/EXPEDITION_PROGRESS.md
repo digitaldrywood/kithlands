@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Choosing who eats first
+
+Bake Kit’s first basket and press J. The [old list](proofs/expedition-basket-vaUJJxob/before.webp) repeated the island names and pushed Little Lock’s reward below the fold. Now the journal shows what each island offers and explains how to use the highlighted ingredient. [Change from Little Lock to Gull oven](proofs/expedition-basket-vaUJJxob/gifts.webp) to compare a blacksmith’s blade with a meal that adds armor. In portrait Chrome, [Driftwood’s tip](proofs/expedition-basket-vaUJJxob/weaving.webp) leads to Pella’s weaving shift. [Tapping Gull oven](proofs/expedition-basket-vaUJJxob/tap.webp) updates the advice. The party stays put and keeps the basket until delivery.
+
+After The night watch, Elin used to ask for leftovers after scraping the pot empty. [Something warm](proofs/expedition-basket-vaUJJxob/supper.webp) now leads to Linn’s absent crew at the quarry.
+
+Headless Chrome used node client/e2e/expedition-council.mjs 22288 alden with --local-stop --keyboard, --local-stop --stop=2 --portrait and --supper --keyboard. Passed Godot field_journal_test.gd, 12 client quest tests, npm run build, make validate-data, make balance-sim and go test . -run '^Test(FirstBasket|Detour|SmithStoryThreads|Towrope|WatchFollowup)' -count=1 in server/cmd/mill_preview.
+
 ## December 20 · Who gets the Honeyglass heal
 
 The [previous trinket](proofs/expedition-inspect-vGvAFH3K/22284.webp) promised six points to the most wounded party member. [The updated trinket](proofs/expedition-inspect-vGvAFH3K/22286.webp) states that the wearer needs line of sight and six is the maximum. The socket offer shares this description. The extra line moves the owner field below the scroll edge at 1280×720.
