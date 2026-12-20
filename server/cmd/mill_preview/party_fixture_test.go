@@ -45,8 +45,12 @@ func TestPartyFixture(t *testing.T) {
 		}
 		return
 	}
-	if os.Getenv("KITHLANDS_PACK_FIXTURE") == "supplies" {
-		if err := bagSupplyFixture(t).save(candidate); err != nil {
+	if kind := os.Getenv("KITHLANDS_PACK_FIXTURE"); kind == "supplies" || kind == "ledger" {
+		crew := bagSupplyFixture
+		if kind == "ledger" {
+			crew = mixedDiverCrew
+		}
+		if err := crew(t).save(candidate); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.Link(candidate, path); err != nil {

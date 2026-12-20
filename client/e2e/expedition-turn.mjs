@@ -30,7 +30,9 @@ const exitSite = process.argv
   ?.slice(7);
 const guardian =
   !!exitSite || !!boat || process.argv.includes("--wild-guardian");
-const fromCamp = guardian || targetTurn || process.argv.includes("--from-camp");
+const bellLedger = process.argv.includes("--bell-ledger");
+const fromCamp =
+  guardian || targetTurn || bellLedger || process.argv.includes("--from-camp");
 const veteranGuide = process.argv.includes("--veteran-guide");
 const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
@@ -38,7 +40,7 @@ const returning = occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const subjects =
-  guardian || targetTurn
+  guardian || targetTurn || bellLedger
     ? [[guardian ? "alden" : "rook"]]
     : roster || founder
       ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
@@ -109,6 +111,7 @@ for (const [hero, skill] of subjects) {
       },
     );
   } else if (
+    bellLedger ||
     veteranGuide ||
     (fromCamp && process.argv.includes("--pause-guide"))
   ) {
@@ -121,6 +124,7 @@ for (const [hero, skill] of subjects) {
           ...process.env,
           KITHLANDS_PARTY_FIXTURE: save,
           KITHLANDS_VISIT_FIXTURE: hero,
+          KITHLANDS_PACK_FIXTURE: bellLedger ? "ledger" : "",
         },
         stdio: "inherit",
       },
@@ -245,6 +249,42 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (bellLedger) {
+      await page.keyboard.press("f");
+      await page.waitForTimeout(1000);
+      const offer = await command("");
+      assert.match(
+        offer.council.reward,
+        /company XP.*\nTraining · .* XP\nBoth verses/,
+      );
+      await page.screenshot({ path: join(dir, "ledger.png") });
+      await page.setViewportSize({ width: 430, height: 860 });
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: join(dir, "ledger-portrait.png") });
+      const accepted = page.waitForResponse(
+        async (r) =>
+          r.ok() &&
+          r.url().includes("/step?") &&
+          (await r.json()).quests?.some(
+            (q) => q.id === "bell_diver" && q.route_choices?.length === 2,
+          ),
+        { timeout: 15000 },
+      );
+      await page.keyboard.press("1");
+      const route = (await (await accepted).json()).quests.find(
+        (q) => q.id === "bell_diver",
+      );
+      assert.equal(route.route_choices[0].id, "");
+      assert.match(route.route_choices[1].label, /Bonus/);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(500);
+      await page.keyboard.press("j");
+      await page.waitForTimeout(1000);
+      await page.screenshot({ path: join(dir, "ledger-choices.png") });
+      assert.deepEqual(errors, []);
+      console.log(offer.council.reward);
+      continue;
+    }
     if (guardian) {
       const watch = async (test) =>
         (

@@ -207,6 +207,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		return option{ID: site.ID, Label: site.Name}, f.bellReady()
 	}
 	if site.ID == f.reprise.Lift.ID {
+		if f.bellLiftReady() && f.roomLoot(site) {
+			return option{ID: site.ID, Label: "Lift · Loot remains"}, true
+		}
 		return option{ID: site.ID, Label: site.Name}, f.bellLiftReady()
 	}
 	if site.Kind == "search" {

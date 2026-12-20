@@ -35,7 +35,7 @@ func TestBellReturn(t *testing.T) {
 		}
 		for i, route := range p.Routes {
 			reply := c.v.Council.Replies[i]
-			if !strings.HasPrefix(reply.Label, "Accept "+route.Name) || !strings.Contains(reply.Preview, f.bellReward(route)) {
+			if !strings.HasPrefix(reply.Label, "Accept "+route.Name) || !strings.Contains(reply.Preview, route.Warning) || !strings.Contains(reply.Preview, f.bellReward(route)) {
 				t.Fatal("unclear contract terms", reply)
 			}
 		}
@@ -50,7 +50,18 @@ func TestBellReturn(t *testing.T) {
 			t.Fatal("first verse missing", c.v.Message)
 		}
 		if turn == 1 {
-			c.visit(p.Verses[1-r.Verse].Site)
+			q := f.bellTask()
+			if len(q.RouteChoices) != 2 {
+				t.Fatal("missing optional detour", q)
+			}
+			c.turn(q.RouteChoices[1].ID)
+			if q = f.bellTask(); q.Action != "use:"+p.Verses[1-r.Verse].Site {
+				t.Fatal("detour did not point to the other guard", q)
+			}
+			c.visit(strings.TrimPrefix(q.Action, "use:"))
+			if q = f.bellTask(); q.Action != "use:"+w.Bell || len(q.RouteChoices) != 0 {
+				t.Fatal("expected to resume the bell after collecting both verses", q)
+			}
 		}
 		c.visit(w.Bell)
 		if c.v.Council == nil || len(c.v.Council.Replies) != 3 {
@@ -144,6 +155,10 @@ func TestBellSentryWaitsForAnswer(t *testing.T) {
 				return v.Council
 			}
 			card := open()
+			other := f.reprise.Verses[1-r.Verse]
+			if !strings.Contains(card.Response, other.Name) || !strings.Contains(card.Response, fmt.Sprintf("%dg", f.reprise.Bonus)) {
+				t.Fatal("missing warning before tuning", card.Response)
+			}
 			answer := f.reprise.Riddles[r.Riddle].Answer
 			pulse(f, fieldCommand{Action: "reply:" + card.Replies[(answer+1)%3].ID})
 			if r.Quiet || r.Tuned || f.foe(w.Watch) == nil {
@@ -154,6 +169,10 @@ func TestBellSentryWaitsForAnswer(t *testing.T) {
 			pulse(f, fieldCommand{Action: "reply:" + card.Replies[answer].ID})
 			if !r.Tuned {
 				t.Fatal("correct answer rejected", f.Progress.Message)
+			}
+			f.bellKill(other.Guard)
+			if r.Found[1-r.Verse] || len(f.bellTask().RouteChoices) != 0 || f.bellGold() != f.reprise.Gold {
+				t.Fatal("bonus available after tuning", f.bellTask())
 			}
 			f.warp(f.reprise.Chart.point)
 			waitPastRespawn()
@@ -509,4 +528,113 @@ func TestBellGate(t *testing.T) {
 	if f.validBells(&f.expedition) {
 		t.Fatal("invalid room accepted")
 	}
+}
+
+func mixedDiverCrew(t *testing.T) *fieldSession {
+	f := diverCrew(t)
+	p := &f.reprise
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	id := f.Lineup[healer]
+	m := f.Masteries[id]
+	m.Training = f.rules.Levels[p.Level-1]
+	f.Masteries[id] = m
+	f.rest(&f.Progress)
+	return f
+}
+
+func TestBellTraining(t *testing.T) {
+	f := mixedDiverCrew(t)
+	p := &f.reprise
+	id := f.Lineup[healer]
+	m := f.Masteries[id]
+	offer := f.bellCard()
+	company := f.questXP(p.Level, p.XP)
+	training := fmt.Sprintf("%s %d XP", f.hero(id).Name, p.XP)
+	if company >= p.XP || !strings.Contains(f.bellTask().Reward, training) {
+		t.Fatal("expected a mixed-level company", f.bellTask().Reward)
+	}
+	if !strings.Contains(offer.Reward, f.bellTask().Reward) || !strings.Contains(offer.Reward, fmt.Sprintf("Both verses add %dg", p.Bonus)) {
+		t.Fatal("contract hides training or bonus", offer.Reward)
+	}
+	f.bellReply(offer, "reply:"+offer.Replies[0].ID)
+	f.Replay.Found = [2]bool{true, true}
+	f.Replay.Quiet, f.Replay.Tuned, f.Replay.Ready = true, true, true
+	claim := f.bellCard()
+	if claim.Reward != f.journalPrize(p.Level, p.XP, p.Gold+p.Bonus, f.bellReward(p.Routes[0])) {
+		t.Fatal("missing personal training at turn-in", claim.Reward)
+	}
+	f.bellReply(claim, "reply:"+claim.Replies[0].ID)
+	if paid := f.Recent[0]; paid.Training != training || paid.XP != company || paid.Gold != p.Gold+p.Bonus || f.Masteries[id].Training != m.Training+p.XP {
+		t.Fatal("contract payout differs from offer", paid)
+	}
+}
+
+func TestBellBonusTracking(t *testing.T) {
+	for route := range 2 {
+		f := diverCrew(t)
+		card := f.bellCard()
+		f.bellReply(card, "reply:"+card.Replies[route].ID)
+		r := f.Replay
+		first, bonus := f.reprise.Verses[r.Verse], f.reprise.Verses[1-r.Verse]
+		at := f.anchor()
+		q := f.bellTask()
+		if q.Action != "use:"+first.Site || len(q.RouteChoices) != 2 || q.RouteChoices[0].ID != "" {
+			t.Fatal("missing required verse", q)
+		}
+		action := q.RouteChoices[1].ID
+		f.HideObjective = true
+		v := pulse(f, fieldCommand{Action: action})
+		if f.HideObjective || v.Pinned != bellQuest || f.anchor() != at || len(v.Path) != 0 || f.bellTask().Action != "use:"+bonus.Site {
+			t.Fatal("tracking should only change the bearing", f.bellTask(), v.Path)
+		}
+		f = reloadOrders(t, f)
+		if f.bellTask().Action != "use:"+bonus.Site {
+			t.Fatal("lost bonus on reload")
+		}
+		if route == 1 {
+			f.bellKill(first.Guard)
+			q = f.bellTask()
+			if q.Action != "use:"+bonus.Site || q.Progress != "1 / 3" {
+				t.Fatal("lost the optional objective", q)
+			}
+			pulse(f, fieldCommand{Action: q.RouteChoices[0].ID})
+			if f.bellTask().Action != "use:"+f.reprise.Routes[route].Bell {
+				t.Fatal("could not switch back to the bell")
+			}
+		}
+		f.bellKill(bonus.Guard)
+		pulse(f, fieldCommand{Action: action})
+		q = f.bellTask()
+		if len(q.RouteChoices) != 0 || f.Replay.TrackBonus || q.Action == "use:"+bonus.Site || f.bellGold() != f.reprise.Gold+f.reprise.Bonus {
+			t.Fatal("stale bonus route", q)
+		}
+	}
+}
+
+func TestBellLiftLoot(t *testing.T) {
+	f := diverCrew(t)
+	lift := f.reprise.Lift
+	f.warp(lift.point)
+	f.Replay = &bellRun{Found: [2]bool{true, false}, Tuned: true, Quiet: true}
+	at := f.foe(f.reprise.Boss).point
+	id := f.drop(lootPile{point: at, Gold: 2})
+	if _, ok := f.siteAction(lift); ok {
+		t.Fatal("loot activated a locked lift")
+	}
+	f.bellKill(f.reprise.Boss)
+	check := func(warn bool) {
+		t.Helper()
+		a, ok := f.siteAction(lift)
+		q := f.bellTask()
+		if !ok || q.Action != "use:"+lift.ID || strings.Contains(a.Label, "Loot remains") != warn || strings.Contains(q.Objective, "Loot remains") != warn {
+			t.Fatal("lift and tracker disagree about unclaimed loot", a, q)
+		}
+	}
+	check(true)
+	f.warp(at)
+	if len(f.takeLoot(id+":all")) == 0 {
+		t.Fatal("could not collect the loot")
+	}
+	f.warp(lift.point)
+	check(false)
 }

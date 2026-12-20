@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · The second verse
+
+The Bell Diver’s Ledger now previews the opening danger on each route and the company and recruit XP. The journal can track the optional guard without starting travel. Defeat that guard and tracking returns to the required verse or bell. The tuning puzzle names the missed bonus before the choice closes. Turn-in shows the total gold, and the lift and objective warn about unclaimed loot. TestBellReturn played both contracts through the Queen and back to Ys with 24 and 42 gold respectively. TestBellBonusTracking checked reloads and both collection orders. TestBellTraining matched the ledger to a 15 XP company award and 36 XP for Mira. TestBellLiftLoot checked the locked lift and the warning before and after collecting loot. Browser review pending.
+
 ## December 20 · Healing after a dodge
 
 A wall separated Mira from a wounded Rook. The previous dodge ended directly behind the wall, even with Rook at 2 HP. Mira now prefers an escape with sight of both allies when Rook reaches her healing threshold. TestAidGeometryDodge checks the heal with Mend on cooldown, an unchanged route for a scratch and a 0.19 second warning where getting clear takes priority. The targeted Go movement and healing tests and make balance-sim passed. This is a server simulation with a test wall.

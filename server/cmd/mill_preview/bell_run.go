@@ -40,6 +40,7 @@ type bellRun struct {
 	Route, Verse, Riddle int
 	Found                [2]bool
 	Tuned, Quiet, Ready  bool
+	TrackBonus           bool `json:",omitempty"`
 }
 
 func (f *fieldSession) checkBells() error {
@@ -124,7 +125,35 @@ func (f *fieldSession) bellChoices() []fieldOption {
 	return choices
 }
 
+func (f *fieldSession) verseChoices() []fieldOption {
+	r, p := f.Replay, &f.reprise
+	if r == nil || r.Tuned || r.Found[1-r.Verse] || !f.inBellRun() {
+		return nil
+	}
+	main := p.Verses[r.Verse].Name + " · Required verse"
+	if r.Found[r.Verse] {
+		main = p.Routes[r.Route].Name + " bell"
+	}
+	other := p.Verses[1-r.Verse]
+	choices := []fieldOption{{Label: main}, {Label: fmt.Sprintf("%s · Bonus %dg", other.Name, p.Bonus)}}
+	for i := range choices {
+		if (i == 1) != r.TrackBonus {
+			choices[i].ID = fmt.Sprintf("bell:track:verse:%d:%d", f.Replays, i)
+		}
+	}
+	return choices
+}
+
 func (f *fieldSession) trackBell(action string) {
+	for i, option := range f.verseChoices() {
+		if option.ID != "" && option.ID == action {
+			f.Replay.TrackBonus = i == 1
+			f.HideObjective = false
+			f.Progress.Message = "Tracking " + option.Label
+			f.dirty = true
+			return
+		}
+	}
 	for i, option := range f.bellChoices() {
 		if option.ID != action {
 			continue
@@ -229,19 +258,18 @@ func (f *fieldSession) bellCard() *councilCard {
 	c := &councilCard{Backdrop: "vault", Approach: true, Name: p.Host, Place: p.Name, HeroID: f.Lineup[f.Leader], Clue: p.Offer}
 	if r == nil {
 		c.Question = fmt.Sprintf("Level %d · Which contract will you take?", p.Level)
-		c.Reward = fmt.Sprintf("%dg · %d XP · Both verses add %dg", p.Gold, f.questXP(p.Level, p.XP), p.Bonus)
+		c.Reward = fmt.Sprintf("%s\nBoth verses add %dg", f.bellTask().Reward, p.Bonus)
 		for i, w := range p.Routes {
 			room := p.Verses[f.nextBell(i).Verse]
-			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:route:%d", f.Replays, i), Label: "Accept " + w.Name + " · " + room.Name, Preview: "Reward · " + f.bellReward(w)})
+			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:route:%d", f.Replays, i), Label: "Accept " + w.Name + " · " + room.Name, Preview: w.Warning + "\nReward · " + f.bellReward(w)})
 		}
 		return c
 	}
 	w := p.Routes[r.Route]
-	c.Reward = f.bellReward(w)
+	c.Reward = f.bellTask().Reward
 	if chart && r.Ready {
 		c.Clue = "The choir is silent again. I’ll record your verses in the ledger."
 		c.Question = w.Name + " · Belfry Queen defeated"
-		c.Reward = f.bellTask().Reward
 		c.Replies = []answer{{ID: fmt.Sprintf("bell:%d:claim", f.Replays), Label: "Complete quest"}}
 		return c
 	}
@@ -254,6 +282,9 @@ func (f *fieldSession) bellCard() *councilCard {
 	c.Clue = p.Riddles[r.Riddle].Clue
 	c.Question = "Strike the missing note on the " + w.Name + " bell."
 	c.Response = "A false note wakes the sentry."
+	if !r.Found[1-r.Verse] {
+		c.Response += fmt.Sprintf("\nTuning now gives up %dg. Defeat the %s guard first for both verses.", p.Bonus, p.Verses[1-r.Verse].Name)
+	}
 	for i, n := range p.Notes {
 		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:note:%d", f.Replays, i), Label: n})
 	}
@@ -290,6 +321,7 @@ func (f *fieldSession) bellReply(c *councilCard, action string) {
 			f.Progress.Message = "False note! Defeat the sentry and try again."
 		} else {
 			r.Tuned = true
+			r.TrackBonus = false
 			f.revivePatrol(p.Boss)
 			f.Progress.Message = w.Warning
 		}
@@ -357,6 +389,9 @@ func (f *fieldSession) bellKill(id string) {
 		for i, v := range p.Verses {
 			if id == v.Guard && !r.Found[i] {
 				r.Found[i] = true
+				if i != r.Verse {
+					r.TrackBonus = false
+				}
 				if !f.HideObjective {
 					f.Progress.Message += " • " + v.Name + " verse · " + f.bellTask().Objective
 				}
@@ -374,13 +409,17 @@ func (f *fieldSession) bellKill(id string) {
 	}
 }
 
+func (f *fieldSession) bellGold() int {
+	if r := f.Replay; r != nil && r.Found[1-r.Verse] {
+		return f.reprise.Gold + f.reprise.Bonus
+	}
+	return f.reprise.Gold
+}
+
 func (f *fieldSession) claimBell() {
 	r, p := f.Replay, &f.reprise
 	w := p.Routes[r.Route]
-	gold := p.Gold
-	if r.Found[1-r.Verse] {
-		gold += p.Bonus
-	}
+	gold := f.bellGold()
 	f.Replay = nil
 	f.Replays++
 	xp, training := f.awardQuestXP(p.Level, p.XP)
@@ -426,12 +465,13 @@ func (f *fieldSession) markPeal(e *foeState, w bellRoute, cast string, windup, r
 
 func (f *fieldSession) bellTask() journalEntry {
 	p, r := &f.reprise, f.Replay
-	q := journalEntry{Offer: r == nil, Region: f.place("gateway").Name, Level: p.Level, ID: bellQuest, Name: p.Name, Description: p.Offer, Progress: fmt.Sprintf("Clears · %d", f.Replays), Objective: p.Chart.Name, Reward: f.journalPrize(p.Level, p.XP, p.Gold, "")}
+	q := journalEntry{Offer: r == nil, Region: f.place("gateway").Name, Level: p.Level, ID: bellQuest, Name: p.Name, Description: p.Offer, Progress: fmt.Sprintf("Clears · %d", f.Replays), Objective: p.Chart.Name}
+	loot := ""
 	dest := p.Chart
 	if r != nil {
 		w := p.Routes[r.Route]
 		q.Name += " · " + w.Name
-		q.Reward += " · " + f.bellReward(w)
+		loot = f.bellReward(w)
 		q.Objective = "Defeat the guard at " + p.Verses[r.Verse].Name
 		dest = f.place(p.Verses[r.Verse].Site)
 		q.Progress = "0 / 3"
@@ -444,9 +484,16 @@ func (f *fieldSession) bellTask() journalEntry {
 			q.Progress = "1 / 3"
 		}
 		if r.Found[1-r.Verse] {
-			q.Reward += fmt.Sprintf(" · +%dg", p.Bonus)
+			q.Description = fmt.Sprintf("%s verse found · The reward includes %dg extra.", p.Verses[1-r.Verse].Name, p.Bonus)
 		} else if !r.Tuned {
-			q.Description = fmt.Sprintf("Optional · Defeat the %s guard before tuning for %dg extra.", p.Verses[1-r.Verse].Name, p.Bonus)
+			other := p.Verses[1-r.Verse]
+			q.RouteChoices = f.verseChoices()
+			q.Description = fmt.Sprintf("Optional · Defeat the %s guard before tuning for %dg extra.", other.Name, p.Bonus)
+			if r.TrackBonus {
+				q.Description = "Next · " + q.Objective
+				q.Objective = "Bonus · Defeat the guard at " + other.Name
+				dest = f.place(other.Site)
+			}
 		}
 		if r.Ready {
 			q.Ready = true
@@ -462,6 +509,7 @@ func (f *fieldSession) bellTask() journalEntry {
 			dest = f.place("vault_seal")
 		}
 	}
+	q.Reward = f.journalPrize(p.Level, p.XP, f.bellGold(), loot)
 	a := f.anchor()
 	switch {
 	case a.X >= 285 && a.X < 310 && a.Z > -75:
@@ -470,6 +518,9 @@ func (f *fieldSession) bellTask() journalEntry {
 		}
 		if f.bellLiftReady() {
 			dest = p.Lift
+			if f.roomLoot(dest) {
+				q.Objective = "Loot remains · " + q.Objective
+			}
 		} else {
 			dest = f.place("vault_return")
 		}
