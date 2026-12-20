@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22091/Kithlands.app) to play the same changes as the browser build at 713c1003. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22095/Kithlands.app) to play the same changes as the browser build at 03701d85. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+On Night of the Lanterns, target [Saltmaw at the chapel](proofs/expedition-guardian-9jPLPIVk/chapel.webp). After the fight press Y to loot and F to ring the bell. Return to Lio on foot or by mount.
 
 [Compare the combat expressions](proofs/expedition-lips-25tCiLby/press.webp). Each pair shows the original and revised mouth. Watch Fenn in the sixth row as the lips draw inward.
 

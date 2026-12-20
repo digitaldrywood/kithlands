@@ -2,13 +2,15 @@
 
 ## December 20 · Wilderness guardians and the interact key
 
+Build 03701d85 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22095/Kithlands.app). The served pack matched the export and the development save was unchanged. Strict signature verification, headless hero creation, arrival, shutdown, Go vet for cmd/mill_preview and make balance-sim passed.
+
 [Saltmaw and the chapel bell](proofs/expedition-guardian-9jPLPIVk/chapel.webp) shows the old and new fight across the top. The original F prompt offered an action the party could not perform. The revised target panel shows Night of the Lanterns at 0/1. Below, victory unlocks F to ring the bell and Y to loot Saltmaw separately. Ringing it updates the journal to return to Lio. The party stays at the chapel.
 
 TestWildGuardianPrompts, TestCrossingSequence and TestSunwashGuardianReturn cover the four district guardians, Lockjaw and the Collector. The landmark stays on the map. Early kills lead to a respawn countdown. A queued interaction cannot interrupt the fight or spend the follow-up automatically. TestStoryFightPrompts, TestWildStories and TestBakerySiteHints also passed. The headless Chrome check ran with node client/e2e/expedition-turn.mjs 22094 --wild-guardian on an isolated save.
 
 ## December 20 · Anchored facial expressions
 
-Build 713c1003 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22091/Kithlands.app). Verified the served pack against the export, the unchanged development save, strict app signature, headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Rebuilding forge_heroes and forge_kin reproduced all nine GLBs byte for byte.
+Build 713c1003 was tested in the browser and the 152 MiB local Mac app. Verified the served pack against the export, the unchanged development save, strict app signature, headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Rebuilding forge_heroes and forge_kin reproduced all nine GLBs byte for byte.
 
 [Combat expression close-ups](proofs/expedition-lips-25tCiLby/press.webp) and [ordinary creator views](proofs/expedition-lips-25tCiLby/creator.webp) show Alden, Mira, Vara, Brin, Sol, Fenn and Rook from top to bottom. Each row pairs the previous and revised face, then the previous and revised side view. The close-ups use separate Chrome exports with Focus at 1, the lids open, camera span 0.147 and yaw 0.48 and 1.34 radians. Hair, tusks and beards obscure some angles. The normal desktop exports used node client/e2e/expedition-headwear.mjs with the build port and --faces for character selection, headwear, creation, saving and reload.
 
