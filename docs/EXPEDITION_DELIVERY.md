@@ -2,11 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22083/Kithlands.app) to play the same changes as the browser build at a0c9ccb3. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22085/Kithlands.app) to play the same changes as the browser build at 8de87058. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
-While mounted, hold W, press Space and keep riding through the landing. [Compare the old and new landings](proofs/expedition-hooves-cdH379r7/running.mp4). Watch the hind feet from behind as the rider settles back into the saddle.
+While mounted, hold W, press Space and keep riding through the landing. [Compare the old and new landings](proofs/expedition-hooves-cdH379r7/running.mp4). Watch the hind feet from behind as the rider settles back into the saddle. [Watch Kest lean over the revised drake crest](proofs/expedition-hooves-cdH379r7/heights.mp4) in the lower right.
 
 Accept Elin’s quest and approach the Sluice Bat. [Watch the target and the ring on the ground](proofs/expedition-bat-anbtsPJO/prompt.webp). Step outside the ring during Rope dive, then strike when the bat is stunned. You can still use F to speak with Elin.
 

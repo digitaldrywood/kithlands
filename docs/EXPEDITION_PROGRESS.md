@@ -2,13 +2,15 @@
 
 ## December 20 · Room for the drake rider
 
+Build 8de87058 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22085/Kithlands.app). Verified the served pack against the export and the development save against the original. The app passed signature verification, headless creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Blender reproduced the exact GLB.
+
 Kest’s head intersected the copper crest during the forward fold. I moved the vanes upright and spread the ivory horns. The exported drake grew by four bytes. [Blender mesh checks](proofs/expedition-hooves-cdH379r7/drake.csv) confirmed 838 intersecting poses on the old model after filtering for likely collisions. The revised model passed all 7,650 sampled poses, covering four appearances, steady 30, 60 and 120 Hz and uneven frame times. The headless field_jump_test.gd --contacts-only suite now checks crest clearance for the drake, stag and lynx. All 72 rider checks passed.
 
 [Boar, stag, ram and revised drake](proofs/expedition-hooves-cdH379r7/heights.mp4) and [Nightfin, lynx, Groveback and Moonclaw](proofs/expedition-hooves-cdH379r7/wilds.mp4) show the eight other mounts in Chrome. Read left to right across each row. Each clip replays the landing at quarter speed. The drake test turned three steps left before the run to avoid the fountain. It crossed 10.07 meters, then passed dismount, reload and remount. The other seven runs used the original approach. Native motion review remains open.
 
 ## December 20 · Running landings on four feet
 
-Build a0c9ccb3 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22083/Kithlands.app). Verified the export against the served pack, an unchanged development save, the local app signature and headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. The final build passed 72 rider contact checks and 36 mounted bridge checks.
+Build a0c9ccb3 was tested on port 19728 and in the local Mac app. Verified the export against the served pack, an unchanged development save, the local app signature and headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. The final build passed 72 rider contact checks and 36 mounted bridge checks.
 
 [Riverfolk Bay in Chrome](proofs/expedition-hooves-cdH379r7/running.mp4) shows the original profile, revised profile and revised rear view from left to right. The opening 1.6 seconds play at normal speed, then the landing repeats at quarter speed. The browser captures cover 10.29, 10.01 and 10.11 meters of travel. They align to the key press, so stride phase varies slightly. All three passed purchase, dismount, reload and remount. Run KITHLANDS_RIDER=alden node client/e2e/expedition-mount.mjs with the build port and --motion-strip --close --landing-run. Add --profile for the side view.
 
