@@ -559,6 +559,9 @@ func (f *fieldSession) routeToWildSite(row *journalEntry, target fieldSite) {
 	next := ""
 	switch {
 	case !f.wild.Wilderness.inside(pos):
+		if pos.X > 150 {
+			return
+		}
 		next = "roads"
 	case f.wild.Delta.Sunwash.inside(pos):
 		if !f.wild.Delta.Sunwash.inside(target.point) {
@@ -612,7 +615,8 @@ func (row *journalEntry) via(stop fieldSite) {
 func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	pos := f.anchor()
 	inside := f.wild.Wilderness.inside(pos)
-	if !inside && (pos.X > 150 || pos.X < -150 || f.soloID() != "" || f.Contract != nil) {
+	dungeon := !inside && pos.X > 150 && pos.X < 400 && !f.inLock() && !f.inBellRun()
+	if !inside && (pos.X > 150 && !dungeon || pos.X < -150 || f.soloID() != "" || f.Contract != nil) {
 		return
 	}
 	regions := slices.Clone(f.wild.Regions)
@@ -645,6 +649,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		}
 		q.via(home)
 	}
+	first := len(frame.Quests)
 	rows := make([]journalEntry, 0, len(regions))
 	for _, r := range regions {
 		i := f.wildStep(r)
@@ -699,6 +704,29 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	f.crossingFrame(frame)
 	f.deltaFrame(frame, inside)
 	f.quarryRows(frame, home)
+	if !dungeon {
+		return
+	}
+	exit := "vault_exit"
+	switch {
+	case pos.X > 310 && pos.Z < -34:
+		exit = "amber_return"
+	case pos.X > 310:
+		exit = "amber_exit"
+	case pos.X > 285:
+		exit = "vault_return"
+	}
+	stop := f.place(exit)
+	kept := frame.Quests[:first]
+	for _, row := range frame.Quests[first:] {
+		if row.Done || row.Offer && row.ID != f.Pinned {
+			continue
+		}
+		row.Local, row.NextSite, row.TrophySite = false, "", nil
+		row.via(stop)
+		kept = append(kept, row)
+	}
+	frame.Quests = kept
 }
 
 func (f *fieldSession) inHuntDistrict(r wildRegion, p point) bool {

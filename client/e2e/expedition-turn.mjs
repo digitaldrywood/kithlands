@@ -25,7 +25,11 @@ const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
 const targetTurn = process.argv.includes("--target-turn");
 const boat = process.argv.find((arg) => arg.startsWith("--boat="))?.slice(7);
-const guardian = !!boat || process.argv.includes("--wild-guardian");
+const exitSite = process.argv
+  .find((arg) => arg.startsWith("--exit="))
+  ?.slice(7);
+const guardian =
+  !!exitSite || !!boat || process.argv.includes("--wild-guardian");
 const fromCamp = guardian || targetTurn || process.argv.includes("--from-camp");
 const visitParty = fromCamp || process.argv.includes("--visit-party");
 const returning = occupied || process.argv.includes("--return-guide");
@@ -61,18 +65,28 @@ for (const [hero, skill] of subjects) {
         "test",
         ".",
         "-run",
-        boat ? "^TestPacketBoatFixture$" : "^TestWildGuardianFixture$",
+        exitSite
+          ? "^TestFarRoadsExitFixture$"
+          : boat
+            ? "^TestPacketBoatFixture$"
+            : "^TestWildGuardianFixture$",
         "-count=1",
       ],
       {
         cwd: join(root, "server/cmd/mill_preview"),
-        env: boat
+        env: exitSite
           ? {
               ...process.env,
-              KITHLANDS_PACKET_FIXTURE: save,
-              KITHLANDS_PACKET_DOCK: boat,
+              KITHLANDS_EXIT_FIXTURE: save,
+              KITHLANDS_EXIT_SITE: exitSite,
             }
-          : { ...process.env, KITHLANDS_GUARDIAN_FIXTURE: save },
+          : boat
+            ? {
+                ...process.env,
+                KITHLANDS_PACKET_FIXTURE: save,
+                KITHLANDS_PACKET_DOCK: boat,
+              }
+            : { ...process.env, KITHLANDS_GUARDIAN_FIXTURE: save },
         stdio: "inherit",
       },
     );
@@ -225,6 +239,23 @@ for (const [hero, skill] of subjects) {
             { timeout: 40000 },
           )
         ).json();
+      if (exitSite) {
+        const start = await watch((f) => !!f.guidance);
+        const pinned = start.quests.find((q) => q.id === start.guidance);
+        console.log(exitSite, start.guidance, pinned?.action, pinned?.turn_in);
+        assert.equal(start.guidance, "brine_watch");
+        assert.equal(pinned.action, "use:" + exitSite);
+        await page.screenshot({ path: join(dir, "waypoint.png") });
+        for (const key of ["j", "Escape", "m"]) {
+          await page.keyboard.press(key);
+          await page.waitForTimeout(450);
+          if (key !== "Escape")
+            await page.screenshot({ path: join(dir, key + ".png") });
+        }
+        assert.deepEqual(errors, []);
+        console.log("PASS", exitSite);
+        continue;
+      }
       if (boat) {
         const start = await watch((f) => f.nearby?.some((s) => s.id === boat));
         const pinned = start.quests.find((q) => q.id === start.guidance);

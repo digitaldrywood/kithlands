@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Keeping a Far Roads quest pinned underground
+
+[Tracker, journal and map in the Sunken Vault and Amber Court](proofs/expedition-waypoints-U8b1zGQE/dungeons.webp). A dungeon used to hide the pinned Far Roads route and substitute another objective. Active routes, ready turn-ins and explicitly pinned offers now point through the local exit. The journal keeps the original destination and updates the next stop without issuing a move. The Ninth Lock and Bell replay keep their own rules.
+
+TestFarRoadsDungeonWaypoints reproduced a switch to Letter at the Vault entrance. It now checks an active route, a ready patrol and a Sunwash return across four exits and back in the Vale. The existing Far Roads, Vale, wild story, coach and patrol checks passed, along with go vet ./cmd/mill_preview. I inspected Chrome using node client/e2e/expedition-turn.mjs 22136 --exit=vault_exit and --exit=amber_return. Both saves were staged at the exit with Tavi’s patrol ready.
+
 ## December 20 · Recovering Linn’s toll seal
 
 [The Second Toll before and after handoff](proofs/expedition-seal-yLJzQBfM/fare.webp). Once the six thieves are defeated and their stolen seal is in hand, Linn explains the three-gold discount for single coach rides. She no longer asks for two items the game does not contain. The discount comes from the same data as the fares and never applies to a pass. The level requirement on reward gear has its own line so the numeral stays with the label.

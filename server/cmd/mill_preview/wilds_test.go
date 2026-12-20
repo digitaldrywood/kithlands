@@ -178,6 +178,26 @@ func checkGuardianPrompt(t *testing.T, f *fieldSession, site, title string, enem
 	enemy.Chasing = false
 }
 
+func TestFarRoadsExitFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_EXIT_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_EXIT_FIXTURE")
+	}
+	f := marchingTrio(t)
+	f.questItem("route:brine", 1)
+	f.questItem("brine_watch", 1)
+	for _, r := range f.wild.Regions {
+		if r.ID == "brine" {
+			f.questItem("hunt:"+r.Hunt.Host, r.Hunt.Goal)
+		}
+	}
+	f.Pinned = "brine_watch"
+	f.warp(f.place(os.Getenv("KITHLANDS_EXIT_SITE")).point)
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestPacketBoatFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_PACKET_FIXTURE")
 	if path == "" {
@@ -1100,6 +1120,45 @@ func TestValeReturnWaypoints(t *testing.T) {
 		f.warp(f.place(exit).point)
 		if check("letter", exit, true).TurnIn != f.place("warden").Name {
 			t.Fatal("lost handoff")
+		}
+	}
+}
+
+func TestFarRoadsDungeonWaypoints(t *testing.T) {
+	f := marchingTrio(t)
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing patrol")
+	}
+	for _, r := range f.wild.Regions {
+		f.questItem("route:"+r.ID, 1)
+		f.questItem(r.Hunt.Host, 1)
+		f.questItem("hunt:"+r.Hunt.Host, r.Hunt.Goal)
+	}
+	f.questItem(deltaGrate, 1)
+	for _, id := range []string{"brine", "brine_watch", f.wild.Delta.Tale.ID} {
+		f.journalAction("pin:" + id)
+		for _, exit := range []string{"vault_exit", "vault_return", "amber_exit", "amber_return", "roads"} {
+			if exit == "roads" {
+				f.warp(f.place("camp").point)
+			} else {
+				f.warp(f.place(exit).point)
+			}
+			at := f.anchor()
+			v := f.frame(false)
+			if v.Guidance != id || at != f.anchor() || len(f.path) > 0 || f.pending != "" {
+				t.Fatalf("tracking %s at %s gave %s", id, exit, v.Guidance)
+			}
+			for _, want := range []string{"brine", "brine_watch", f.wild.Delta.Tale.ID} {
+				i := slices.IndexFunc(v.Quests, func(q journalEntry) bool { return q.ID == want })
+				if i < 0 {
+					t.Fatalf("missing %s at %s", want, exit)
+				}
+				row := v.Quests[i]
+				if row.Action != "use:"+exit || row.Local || row.Ready != (want != "brine") || row.Ready && row.TurnIn == "" {
+					t.Fatal(exit, row)
+				}
+			}
 		}
 	}
 }
