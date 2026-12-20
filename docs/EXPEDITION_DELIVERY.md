@@ -2,7 +2,15 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22013/Kithlands.app) for the same Vale and boss quest changes. The app has its own save slots. This build passed the headless launch check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22022/Kithlands.app) for the same dungeon encounters, Crownwater tracking and movement controls as the browser build at 24a499d4. The app has its own save slots. This build passed the headless launch check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
+## Camera and quest controls
+
+On a touchscreen, tap Zoom to change distance or hold it for a moment and release to hide the interface. Drag to turn and pinch to zoom. Tap once to restore the controls without moving the party. On a keyboard, press H to hide or restore the interface. Home resets the view.
+
+Open Settings with F9 and choose Action keys. Q normally strafes left. If you assign Q to a skill, hold the right mouse button and use A/D to strafe with the default movement preset. Press / to see the controls for your current preset.
+
+After accepting a Crownwater trip, open Journal and choose Rescue. Pin quest puts the trip back on the tracker. Away from camp, choose Show on map for directions. Cancel trip gives up the booking. Unpin keeps it.
 
 ## Following the Vale road alone
 

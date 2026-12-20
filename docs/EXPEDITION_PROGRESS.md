@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Mac and browser at 24a499d4
+
+Built the 152 MiB local arm64 app with `FIELD_PORT=22022 GOMAXPROCS=1 nice -n 19 bash scripts/expedition.command app`. `codesign --verify --deep --strict` and two headless launches passed with separate temporary homes, including one after deleting export staging. The preview on 19728 matched the exported web package byte for byte. `go vet ./cmd/mill_preview` passed from server. The full `make test` run passed 22 packages, including mill_preview in 1321.859 seconds. `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd"` passed 162 conversation checks across 54 fittings with maximum aim error 0.0612 radians. Metal visuals and frame rates still need a windowed run.
+
 ## December 19 · Movement help after rebinding
 
 [Q before and after assigning Crescent, updated field guide and touch journal](proofs/expedition-controls-iQFqCSnd/strafe.webp). In Chrome, opening F9 and choosing Action keys showed Strafe left. Saving Q for Crescent changed the field guide to explain right mouse plus A/D. Verified the saved slot in a disposable profile and inspected the portrait journal without keyboard labels. Headless `field_action_keys_test.gd` and `field_journal_test.gd` passed with Godot 4.7.2. Arrow and pointer presets no longer suggest WASD in the first steps.
