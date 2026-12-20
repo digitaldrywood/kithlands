@@ -193,7 +193,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 		return nil
 	}
 	v := d.Fellow
-	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: fmt.Sprintf("Level %d · %d XP · %d gold · +1 supply per local contract", v.Level, f.questXP(v.Level, v.XP), v.Gold), Replies: []answer{}}
+	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: fmt.Sprintf("Level %d · %s", v.Level, f.journalPrize(v.Level, v.XP, v.Gold, "+1 supply per local contract")), Replies: []answer{}}
 	if run := f.Fellows[d.ID]; run != nil {
 		path := v.Paths[run.Path]
 		if run.Pending && !f.inBattle() {
@@ -761,7 +761,11 @@ func (f *fieldSession) homelandXP(id string, level, base int) int {
 
 func (f *fieldSession) guideReward(id string, v *fellowshipDef, r *fellowshipRun) string {
 	path := v.Paths[r.Path]
-	return fmt.Sprintf("%d XP · %d gold · %s ×%d", f.homelandXP(id, v.Level, v.XP), v.Gold, f.material(path.Gift).Name, r.quantity(v))
+	loot := fmt.Sprintf("%s ×%d", f.material(path.Gift).Name, r.quantity(v))
+	if id == f.errandID() {
+		return f.journalPrize(v.Level, v.XP, v.Gold, loot)
+	}
+	return questPayout{XP: f.homelandXP(id, v.Level, v.XP), Gold: v.Gold, Loot: loot}.summary()
 }
 
 func (r *fellowshipRun) restartHint(path fellowPath) string {

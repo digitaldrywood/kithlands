@@ -139,7 +139,28 @@ func TestHomelandTrainingReceipt(t *testing.T) {
 	}
 	f.warp(f.place(fellowID(d.ID, 0)).point)
 	f.meeting.fellow = d.ID
-	f.Fellows = map[string]*fellowshipRun{d.ID: {Pending: true, Stage: len(d.Fellow.Paths[0].Stops) - 1}}
+	if offer := f.fellowCard(d); offer == nil || !strings.Contains(offer.Reward, "Training · Alden 2 XP") {
+		t.Fatal("guide offer", offer)
+	}
+	run := &fellowshipRun{Guide: d.Fellow.home, Stage: len(d.Fellow.Paths[0].Stops) - 1}
+	f.Fellows = map[string]*fellowshipRun{d.ID: run}
+	var active, paused fieldFrame
+	f.fellowFrame(d, &active)
+	if !strings.HasPrefix(active.Fellow.Reward, "1 company XP · ") || !strings.Contains(active.Fellow.Reward, "Training · Alden 2 XP") {
+		t.Errorf("active guide reward %q", active.Fellow.Reward)
+	}
+	run.Paused = true
+	f.fellowFrame(d, &paused)
+	if resume := f.fellowCard(d); resume == nil || len(paused.Quests) != 1 || paused.Quests[0].Reward != active.Fellow.Reward || resume.Reward != active.Fellow.Reward {
+		t.Fatal("paused guide reward", paused.Quests)
+	}
+	other := f.story("brin")
+	f.Fellows[other.ID] = &fellowshipRun{Paused: true}
+	if row := f.pendingGuide(other.ID); row == nil || !strings.HasPrefix(row.Reward, "8 XP · ") || strings.Contains(row.Reward, "Alden") {
+		t.Errorf("inactive guide reward %+v", row)
+	}
+	run.Paused = false
+	run.Pending = true
 	guide := f.fellowCard(d)
 	if guide == nil || guide.Errand.Training != "Alden 2 XP" || guide.Errand.XP != 1 {
 		t.Fatal("guide preview", guide)

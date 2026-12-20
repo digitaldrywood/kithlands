@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Training on a paused guide route
+
+Lockhand Bren’s offer, the accepted route and [the paused journal entry](proofs/expedition-supplies-QCWXoR8L/guide.webp) now separate the company reward from the training Alden receives. I inspected Grain or Iron after choosing Save the tools in node client/e2e/expedition-turn.mjs 22213 --hero=alden --guide --veteran-guide. The level 15 company receives 1 XP and Alden receives 2 XP. TestHomelandTrainingReceipt compares the guide’s offer, route, pause, resume and payment, and checks that an absent hero retains his own preview.
+
 ## December 20 · Keeping the last ore
 
 The forge used to take ore reserved for an accepted quest. Upgrade, socket and enchant quotes now name the affected quest and show the quantity before and after spending. Back keeps the supplies. Use supplies approves that exact bill. A changed inventory or competing claim invalidates the approval. In [the smith’s shop](proofs/expedition-supplies-QCWXoR8L/forge.webp), reinforcing the helm took iron from four to three against the four owed for The kiln wakes. I inspected the review and completed upgrade from node client/e2e/expedition-storage.mjs 22213. TestUpgradeQuestSupplies, TestPermanentTreatmentQuestSupplies, TestArtificeLifecycle and TestGearBillsMatchIndividualQuotes passed, including surplus ore, stale bills and confirmation for each treatment.

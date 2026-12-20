@@ -31,7 +31,9 @@ const exitSite = process.argv
 const guardian =
   !!exitSite || !!boat || process.argv.includes("--wild-guardian");
 const fromCamp = guardian || targetTurn || process.argv.includes("--from-camp");
-const visitParty = fromCamp || process.argv.includes("--visit-party");
+const veteranGuide = process.argv.includes("--veteran-guide");
+const visitParty =
+  veteranGuide || fromCamp || process.argv.includes("--visit-party");
 const returning = occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
@@ -106,7 +108,10 @@ for (const [hero, skill] of subjects) {
         stdio: "inherit",
       },
     );
-  } else if (fromCamp && process.argv.includes("--pause-guide")) {
+  } else if (
+    veteranGuide ||
+    (fromCamp && process.argv.includes("--pause-guide"))
+  ) {
     execFileSync(
       "go",
       ["test", ".", "-run", "^TestPartyFixture$", "-count=1"],
@@ -120,6 +125,16 @@ for (const [hero, skill] of subjects) {
         stdio: "inherit",
       },
     );
+    if (veteranGuide) {
+      const company = JSON.parse(readFileSync(save, "utf8"));
+      const { levels } = JSON.parse(
+        readFileSync(join(root, "shared/field_combat.json"), "utf8"),
+      );
+      company.Progress.XP = levels[14];
+      for (const [id, track] of Object.entries(company.Masteries))
+        track.Training = levels[id === hero ? 9 : 14];
+      writeFileSync(save, JSON.stringify(company));
+    }
   } else if (visitParty) copyFileSync(join(build, "visit.json"), save);
   else if (returning)
     copyFileSync(
@@ -712,6 +727,10 @@ for (const [hero, skill] of subjects) {
       await shot("nearby");
       await page.keyboard.press("f");
       await shot("talk");
+      if (veteranGuide) {
+        const offer = await command("");
+        assert.match(offer.council.reward, /Training · /);
+      }
       await page.keyboard.press("1");
       await shot("preview");
       assert(!(await command("")).fellow.active);
@@ -737,6 +756,20 @@ for (const [hero, skill] of subjects) {
       await shot("confirmed");
       const accepted = await command("");
       assert(accepted.fellow.active);
+      if (veteranGuide) {
+        assert.match(accepted.fellow.reward, /Training · /);
+        const held = await command("story:pause");
+        assert(held.fellow.paused);
+        await page.keyboard.press("j");
+        await page.waitForTimeout(550);
+        await page.mouse.click(342, 401);
+        await shot("paused-journal");
+        await page.mouse.move(889, 457);
+        await page.mouse.wheel(0, 520);
+        await shot("paused-reward");
+        console.log("PASS · guide training before acceptance and on the route");
+        continue;
+      }
       if (visitParty) {
         assert.equal(accepted.visiting, hero);
         assert.equal(accepted.party.length, 3);
