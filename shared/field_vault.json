@@ -8,11 +8,18 @@
   ],
   "branches":[
     [
-      {"id":"loom","kind":"forge","name":"The Copper Loom","enemy":"goblin","level":4,"pack":[{"id":"lookout","kind":"bat","x":-1.6,"z":1,"to_x":1.6,"to_z":1,"level":3}]},
+      {"id":"loom","kind":"forge","name":"The Copper Loom","enemy":"goblin","level":4,"pack":[{"id":"lookout","kind":"bat","x":-1.6,"z":1,"to_x":1.6,"to_z":1,"level":3,
+        "opener":{"name":"Rafter dive","warning":"Sidestep the dive to stun the bat.","windup":1.95,"radius":1.6,"reach":6.5,"travel":0.49,"recovery":1.6}
+      }]},
       {"id":"dawn","kind":"shrine","name":"The First Watch","enemy":"wolf","level":5,"site":{"id":"dawn","kind":"sigil","name":"Dawn bell","tone":0.5,"z":-3}}
     ],
     [
-      {"id":"pool","kind":"cistern","name":"Flooded Cloister","enemy":"slime","level":5,"pack":[{"id":"mirror","kind":"slime","x":-1.6,"z":-1,"to_x":1.6,"to_z":-1,"level":4}]},
+      {"id":"pool","kind":"cistern","name":"Flooded Cloister","enemy":"slime","level":5,"pack":[{"id":"mirror","kind":"slime","x":-1.6,"z":-1,"to_x":1.6,"to_z":-1,"level":4,
+        "trap":{
+          "opener":{"name":"Cloister splash","warning":"Dodge or guard to stop the acid spreading.","windup":2.1,"radius":1.85},
+          "followUp":{"name":"Rising acid","warning":"Get outside the wider ring.","windup":1.65,"radius":3.1}
+        }
+      }]},
       {"id":"dusk","kind":"shrine","name":"The Last Watch","enemy":"bat","level":6,"site":{"id":"dusk","kind":"sigil","name":"Dusk bell","tone":0.375,"z":3}}
     ],
     [{"id":"toll","kind":"forge","name":"The Tollhouse","enemy":"goblin","level":5,"site":{"id":"strongbox","kind":"chest","name":"Toll keeper’s chest","x":3}}],

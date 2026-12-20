@@ -96,7 +96,7 @@ func pullLanternRuins(t *testing.T, size int) (*fieldSession, *foeState, *foeSta
 	return nil, nil, nil
 }
 
-func lanternWindup(t *testing.T, id string) (*fieldSession, int) {
+func patrolWindup(t *testing.T, id string) (*fieldSession, int) {
 	t.Helper()
 	f := fresh(t)
 	f.Progress.XP = f.rules.Levels[2]
@@ -121,13 +121,22 @@ func lanternWindup(t *testing.T, id string) (*fieldSession, int) {
 }
 
 func TestLanternRuinsAmbush(t *testing.T) {
+	checkPatrolDive(t, "shadeleaf", "Briar ambush")
+}
+
+func TestCopperLoomDive(t *testing.T) {
+	checkPatrolDive(t, "vault_loom_lookout", "Rafter dive")
+}
+
+func checkPatrolDive(t *testing.T, id, name string) {
+	t.Helper()
 	for _, response := range []string{"dodge", "stay"} {
 		t.Run(response, func(t *testing.T) {
-			f, i := lanternWindup(t, "shadeleaf")
+			f, i := patrolWindup(t, id)
 			e, s := &f.Foes[i], f.world.Patrols[i].Opener
 			view := f.frame(false).Enemies[i]
-			if s == nil || s.Name != "Briar ambush" || s.Recovery <= 0 || s.Travel <= 0 || e.Cast != s.Name || view.CastWarning != s.Warning || view.WindupCue != f.rules.Foes[e.Kind].Release || view.ExposedSlots != 1 {
-				t.Fatal("missing wolf warning", view.Cast, view.CastWarning, view.WindupCue)
+			if s == nil || s.Name != name || s.Recovery <= 0 || s.Travel <= 0 || e.Cast != s.Name || view.CastWarning != s.Warning || view.WindupCue != f.rules.Foes[e.Kind].Release || view.ExposedSlots != 1 {
+				t.Fatal("missing dive warning", view.Cast, view.CastWarning, view.WindupCue)
 			}
 			start, mark, hp := e.point, f.anchor(), f.Progress.HP[tank]
 			if response == "dodge" {
@@ -135,30 +144,39 @@ func TestLanternRuinsAmbush(t *testing.T) {
 			}
 			f.advanceFoe(i, e.Remaining-s.Travel/2)
 			if e.dist(mark) >= start.dist(mark) || e.dist(mark) <= .85 || e.X != mark.X || (point{e.AOEX, e.AOEZ}) != mark || hp != f.Progress.HP[tank] {
-				t.Fatal("wolf missed its approach to the original mark", start, mark, e.point)
+				t.Fatal("attacker missed its approach to the original mark", start, mark, e.point)
 			}
 			f.advanceFoe(i, e.Remaining+.01)
 			if liveBlast(e) || e.dist(mark) >= 1 || e.point == mark {
-				t.Fatal("wolf did not land beside the mark", e.point, mark)
+				t.Fatal("attacker did not land beside the mark", e.point, mark)
 			}
 			if response == "dodge" {
 				if e.Stun != s.Recovery || hp != f.Progress.HP[tank] || e.Status != "Stunned" {
 					t.Fatal("dodging did not open a counterattack", e.Stun, f.Progress.HP)
 				}
 			} else if e.Stun > 0 || f.Progress.HP[tank] >= hp {
-				t.Fatal("wolf failed to hit a stationary target", e.Stun, f.Progress.HP)
+				t.Fatal("attacker failed to hit a stationary target", e.Stun, f.Progress.HP)
 			}
 		})
 	}
 }
 
 func TestLanternRuinsBloom(t *testing.T) {
+	checkAcidSpread(t, "ruin", "Caustic bloom", "Acid spill")
+}
+
+func TestFloodedCloisterSplash(t *testing.T) {
+	checkAcidSpread(t, "vault_pool_mirror", "Cloister splash", "Rising acid")
+}
+
+func checkAcidSpread(t *testing.T, id, opener, spill string) {
+	t.Helper()
 	for _, response := range []string{"dodge", "guard", "escape spill", "stay"} {
 		t.Run(response, func(t *testing.T) {
-			f, i := lanternWindup(t, "ruin")
+			f, i := patrolWindup(t, id)
 			e, trap := &f.Foes[i], f.world.Patrols[i].Trap
 			view := f.frame(false).Enemies[i]
-			if trap == nil || trap.Opener.Name != "Caustic bloom" || e.Cast != trap.Opener.Name || view.CastWarning != trap.Opener.Warning || view.WindupCue != "acid" || view.ExposedSlots != 1 {
+			if trap == nil || trap.Opener.Name != opener || e.Cast != trap.Opener.Name || view.CastWarning != trap.Opener.Warning || view.WindupCue != "acid" || view.ExposedSlots != 1 {
 				t.Fatal("missing jelly warning", view.Cast, view.CastWarning, view.WindupCue)
 			}
 			hp, mark, radius := f.Progress.HP[tank], f.anchor(), e.Radius
@@ -179,7 +197,7 @@ func TestLanternRuinsBloom(t *testing.T) {
 				return
 			}
 			view = f.frame(false).Enemies[i]
-			if hp <= f.Progress.HP[tank] || !liveBlast(e) || e.Cast != "Acid spill" || view.CastWarning != trap.FollowUp.Warning || view.WindupCue != "acid" || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != mark {
+			if hp <= f.Progress.HP[tank] || !liveBlast(e) || e.Cast != spill || view.CastWarning != trap.FollowUp.Warning || view.WindupCue != "acid" || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != mark {
 				t.Fatal("missing wider spill after exposure", e.Cast, view.CastWarning, e.Radius)
 			}
 			hp = f.Progress.HP[tank]
