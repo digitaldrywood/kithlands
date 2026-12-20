@@ -621,6 +621,24 @@ func _rider_grip(actor: ACTOR, model: String) -> Vector2:
 	return Vector2(gap, slip)
 
 
+func _crest_points(poll: MeshInstance3D) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for surface in poll.mesh.get_surface_count():
+		var vertices: PackedVector3Array = poll.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for point in vertices:
+			if point.y > .14:
+				points.append(point)
+	return points
+
+
+func _crown_clearance(poll: MeshInstance3D, head_pose: Transform3D, bounds: AABB, points: PackedVector3Array) -> float:
+	var relative := head_pose.affine_inverse() * poll.global_transform
+	var gap := INF
+	for point in relative * points:
+		gap = minf(gap, point.distance_squared_to(point.clamp(bounds.position, bounds.end)))
+	return sqrt(gap)
+
+
 func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: int, appearance := "000000", timing := []) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -669,6 +687,12 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 	var torso_span := Vector2(INF, -INF)
 	var supported := Vector2(INF, -INF)
 	var rigid := Vector2(INF, -INF)
+	var crown: MeshInstance3D = actor.rig.find_child("Cowl", true, false)
+	var crest := PackedVector3Array()
+	var clearance := INF
+	if model in ["stag", "drake", "lynx"]:
+		crest = _crest_points(actor.mount._poll)
+		check(not crest.is_empty(), model + " missing crest")
 	var walk_start := rate * 7
 	var start := walk_start + rate * 4
 	for tick in start + 4 * rate:
@@ -704,6 +728,9 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 			check(actor.jump(profile, false), model + " moving jump blocked")
 		var dt := 1. / rate if timing.is_empty() else float(timing[tick % timing.size()]) / 120.
 		actor._process(dt)
+		if not crest.is_empty():
+			var head_pose := bones.global_transform * bones.get_bone_global_pose(head)
+			clearance = minf(clearance, _crown_clearance(actor.mount._poll, head_pose, crown.get_aabb(), crest))
 		if tick >= start:
 			var look := (bones.global_basis * bones.get_bone_global_pose(head).basis).y.normalized()
 			var body := (bones.global_basis * bones.get_bone_global_pose(torso).basis).y.normalized()
@@ -741,6 +768,10 @@ func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: 
 		var fit := _rider_grip(actor, model)
 		gap = maxf(gap, fit.x)
 		slip = maxf(slip, fit.y)
+	if not crest.is_empty():
+		var label := "%s %s %d Hz crest clearance %.4f" % [model, appearance, rate, clearance]
+		print(label)
+		check(clearance > .04, label)
 	print("Jump pitch ", model, " ", appearance, " ", rate, " head ", gaze_span, " torso ", torso_span)
 	check(torso_span.y - torso_span.x > 18., model + " missing forward fold")
 	check(gaze_span.y - gaze_span.x < 7. and gaze_span.y < 12., model + " lost sight of trail")

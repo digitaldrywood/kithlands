@@ -298,6 +298,7 @@ async function exerciseMount() {
     assert.deepEqual(errors, []);
     return;
   }
+  const runThrough = process.argv.includes("--landing-run");
   await page.keyboard.down("s");
   try {
     await shot("reverse", 420);
@@ -311,6 +312,11 @@ async function exerciseMount() {
   } finally {
     await page.keyboard.up("s");
   }
+  if (runThrough) {
+    await page.keyboard.press("[");
+    await page.keyboard.press("[");
+    await page.keyboard.press("[");
+  }
   await page.mouse.move(820, 350);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
   await page.waitForTimeout(650);
@@ -321,7 +327,6 @@ async function exerciseMount() {
   const close = (standingJump || pivot) && process.argv.includes("--close");
   const steer = process.argv.includes("--landing-turn");
   const strafe = process.argv.includes("--landing-strafe");
-  const runThrough = process.argv.includes("--landing-run");
   if (steer || strafe || runThrough) {
     assert(
       process.argv.includes("--motion-strip"),

@@ -1,0 +1,9 @@
+appearance_code,hz,timing_sequence_length,before_candidate_frames,before_intersecting_frames,after_frames_checked,after_intersecting_frames
+000000,120,0,293,175,1800,0
+000000,30,0,74,41,450,0
+000000,60,0,153,90,900,0
+000000,60,3,147,86,900,0
+000000,60,6,142,80,900,0
+100000,60,0,102,63,900,0
+200000,60,0,204,176,900,0
+300000,60,0,214,127,900,0
