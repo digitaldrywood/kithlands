@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Clearing the stall at boot height
+
+[Rook stopping at the stall](proofs/expedition-stall-TXQXFO06/boots.webp) shows the original beam above and the corrected view below. The cutaway starts just above the bridge deck. [Fenn’s crossing](proofs/expedition-stall-TXQXFO06/grade.webp) kept the walking surface intact. Headless Chrome passed both routes on 21988. Godot field grade and botany tests passed.
+
 ## December 19 · Keeping wildlife out of the lens
 
 Flocks lift clear of a close camera without separating tails, wings or wing tips from the body. Distant paths and settled roosts stay in place. The court fish now have a smooth curved flank with shaded bands and a pale lateral line. [Fenn at 490 ms](proofs/expedition-flock-MFV5oCWE/fenn.webp) and [Mira at 800 ms](proofs/expedition-flock-MFV5oCWE/mira.webp) compare rear approaches on 21980 and 21987, with the earlier view above. School phases vary between runs. Chrome passed both travel routes. The Godot civic flight test places a tilted camera at six distances from each flock and checks near and far responses.
