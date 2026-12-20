@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Reading the next automatic action
+
+The target frame shows the controlled hero’s automatic action and estimated time until it is ready, with distance and a short phase number. The server uses the current patient decision, attack clock, haste duration and mana regeneration. Priorities can change before the action lands. [Fenn at level one](proofs/expedition-auto-7f3XMFdo/healing.webp) switched from healing to attacking after a mantis lunge. [Rowan against Vesper](proofs/expedition-auto-7f3XMFdo/tank.webp) shows the countdown during a cast, interruption, second phase and manual camera turn. The Chrome portrait run used expedition-party-battle.mjs with --court --tall --counter --melee-view and defeated Vesper. TestFocusBasicAction checks a handoff, expiring haste, mana, healing, channeling, idle targets and range. The headless target test covered ten enemy families. The generic balance simulator was a separate smoke test.
+
 ## December 20 · Hearing the second blast
 
 [Cooling crust and Bubble skip on reload](proofs/expedition-windup-AS36ZETp/marks.webp). The server supplies the actual attack cue so the kiln newt’s second blast crackles even when the opening hiss happened before the save. The hiss and crackle come from the warning circle. The reef mantis signals its lunge from the animal. Both use reserved warning voices and reduce the score by 3.5 dB while audible. TestHabitatResume and TestHabitatWarningFrame check the saved cast and wire data. Headless Godot audio and mix tests measured effects peaks of 0.1232 for the second blast, 0.0556 for the lunge and 0.1012 for the first vent. The tests also filled twelve ordinary voices, checked two simultaneous warnings and checked recovery and mute. Isolated Chrome runs measured effects-only peaks of 0.138 and 0.191 during the two encounters. Those browser measurements cover the whole mix of effects, not individual samples.

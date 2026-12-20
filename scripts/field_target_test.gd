@@ -9,6 +9,10 @@ var count := 0
 
 
 func _initialize() -> void:
+	assert(FOCUS.auto_label({}, 0.) == "")
+	assert(FOCUS.auto_label({"auto_action":"heal", "auto_in":1.25}, .5) == "Auto heal 0.8s")
+	assert(FOCUS.auto_label({"auto_action":"strike"}, 0.) == "Auto strike ready")
+	assert(FOCUS.auto_label({"auto_action":"shot", "auto_in":.2}, .3) == "Auto shot ready")
 	var mixed := {"level": 14, "leader": 0, "party": [{"level": 14}, {"level": 10}]}
 	assert(ART.target_color(mixed, 8) == Color("a6afb6"))
 	mixed.leader = 1

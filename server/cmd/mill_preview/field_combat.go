@@ -1210,6 +1210,13 @@ func (f *fieldSession) attackSpeed(i, haste int, boosted bool) float64 {
 	return speed + (f.talent(i, "tempo") + float64(haste)/100)
 }
 
+func (f *fieldSession) automaticPatient(i int, target *foeState, threshold int) int {
+	if f.Mana[i] < 7 || !f.prioritizeHeal(i, target, target != nil) {
+		return -1
+	}
+	return f.basicHealPatient(i, f.heroLevel(f.Lineup[i]), threshold)
+}
+
 func (f *fieldSession) fight(dt float64) {
 	if f.departed() {
 		return
@@ -1304,13 +1311,13 @@ func (f *fieldSession) fight(dt float64) {
 		profile, custom := f.activeProfile(i)
 		custom = custom && i != f.Leader
 		target := f.basicTarget(i, target, profile, custom)
-		if role == healer && f.Mana[i] >= 7 && f.prioritizeHeal(i, target, target != nil) {
+		if role == healer {
 			threshold := 100
 			if custom && closest != nil {
 				threshold = profile.Heal
 			}
-			level := f.heroLevel(f.Lineup[i])
-			if ally := f.basicHealPatient(i, level, threshold); ally >= 0 {
+			if ally := f.automaticPatient(i, target, threshold); ally >= 0 {
+				level := f.heroLevel(f.Lineup[i])
 				f.decisions[i] = "Healing"
 				f.heal(i, ally, basicHealAmount(level))
 				f.Attack[i] = 3.2

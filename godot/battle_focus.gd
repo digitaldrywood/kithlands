@@ -104,6 +104,10 @@ static func layout(hud, x: float, y: float) -> void:
 		var tip := ("Attack " if scouting_in_range(aim) else "Pursue ") + str(hud.foe.name) + ("" if hud.touch else "  [Enter]")
 		if aim:
 			tip += "\n%s  ·  Your basic attack reaches %s m" % [attack_style(aim), str(aim.reach).trim_suffix(".0")]
+		if aim.get("auto_action"):
+			tip += "\nYour basic action repeats automatically while in range."
+			if aim.auto_action == "heal":
+				tip += "\nHealing takes priority while an ally needs care."
 		if aim.has("detection"):
 			tip += "\nSpots you within %s m with a clear view." % str(aim.detection).trim_suffix(".0")
 			if aim.has("assist_ids"):
@@ -149,6 +153,14 @@ static func proximity(aim: Dictionary) -> String:
 	return "%.1f m away" % aim.distance if aim.clear else "Blocked"
 
 
+static func auto_label(aim: Dictionary, age: float) -> String:
+	var name: String = {"shot": "Auto shot", "strike": "Auto strike", "heal": "Auto heal"}.get(aim.get("auto_action", ""), "")
+	if name.is_empty():
+		return ""
+	var left := maxf(0., float(aim.get("auto_in", 0.)) - age)
+	return name + (" %.1fs" % (ceilf(left * 10.) / 10.) if left > 0. else " ready")
+
+
 static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
 	var phase: int = hud.foe.phase
 	var status: String = hud.foe.status
@@ -163,6 +175,17 @@ static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
 		hud._text(key, command, 13, hud.LIGHT)
 		row = row.grow_side(SIDE_LEFT, -105.)
 		status = proximity(aim) if phase <= 1 else "Phase %d" % phase
+	elif aim.get("auto_action") and not aim.closing:
+		var detail := "%.1f m" % aim.distance
+		if phase > 1:
+			detail += " · P%d" % phase
+		var label := auto_label(aim, hud.age)
+		var split: float = row.end.x - hud.font.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var width := split - row.position.x - 5.
+		var color := Color("99efad") if aim.auto_action == "heal" else Color("9ce8ed")
+		hud._text(Rect2(row.position, Vector2(width, row.size.y)), label, _name_size(hud, label, width, 14), color, HORIZONTAL_ALIGNMENT_LEFT)
+		hud._text(row, detail, 13, hud.LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+		return
 	elif aim:
 		status = ("Closing" if aim.closing else "In range") + " · %.1f m" % aim.distance
 		if not aim.closing:

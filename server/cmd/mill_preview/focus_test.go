@@ -5,6 +5,46 @@ import (
 	"testing"
 )
 
+func TestFocusBasicAction(t *testing.T) {
+	f, e := profileParty(t)
+	check := func(action string) {
+		t.Helper()
+		view := f.focusReadout()
+		if view == nil || view.AutoAction != action {
+			t.Fatalf("expected %q, got %+v", action, view)
+		}
+	}
+	f.Attack[tank] = 1.6
+	check("strike")
+	normal := f.focusReadout().AutoIn
+	f.Haste = .5
+	partial := f.focusReadout().AutoIn
+	f.Haste = 3
+	if full := f.focusReadout().AutoIn; full >= partial || partial >= normal || full <= 0 {
+		t.Fatal("wrong haste countdown", full, partial, normal)
+	}
+	f.transferLeadership(striker)
+	f.Mana[striker], f.Attack[striker] = 0, 0
+	check("shot")
+	if f.focusReadout().AutoIn <= 0 {
+		t.Fatal("missing mana recovery")
+	}
+	f.transferLeadership(healer)
+	check("shot")
+	f.Progress.HP[tank] /= 2
+	check("heal")
+	f.Mana[healer] = 0
+	check("shot")
+	f.Support[healer].Remaining = .8
+	check("")
+	f.Support[healer].Remaining = 0
+	e.Chasing = false
+	check("")
+	e.Chasing = true
+	e.X += 10
+	check("")
+}
+
 func TestScoutTurnFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_SCOUT_FIXTURE")
 	if path == "" {

@@ -4,6 +4,8 @@ import "strconv"
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
+	AutoAction   string      `json:"auto_action,omitempty"`
+	AutoIn       float64     `json:"auto_in,omitempty"`
 	TrialContact string      `json:"trial_contact,omitempty"`
 	AssistIDs    []string    `json:"assist_ids,omitempty"`
 	ApproachRisk bool        `json:"approach_risk,omitempty"`
@@ -174,6 +176,30 @@ func (f *fieldSession) compareThreat(view *focusReadout, e *foeState, victim int
 	}
 }
 
+func (f *fieldSession) describeAutoAction(view *focusReadout, e *foeState) {
+	i := f.Leader
+	if !e.Chasing || e.Returning || e.HP <= 0 || f.Progress.HP[i] <= 0 || f.ReturningGrace > 0 || f.channeling(i) || f.rallying || !view.Clear || view.Distance >= view.Reach {
+		return
+	}
+	role := f.roleOrder(f.Company[i].Role)
+	view.AutoAction = "strike"
+	if f.shotStyle(i, "attack") != "" {
+		view.AutoAction = "shot"
+	}
+	if role == healer && f.automaticPatient(i, e, 100) >= 0 {
+		view.AutoAction = "heal"
+	}
+	_, _, regen, haste, _ := f.memberBonuses(i)
+	speed := f.attackSpeed(i, haste, false)
+	boost := f.attackSpeed(i, haste, true)
+	early := min(f.Haste, f.Attack[i]/boost)
+	view.AutoIn = early + max(0, f.Attack[i]-early*boost)/speed
+	if role == striker {
+		cost := float64(f.strikerBasic(i).cost)
+		view.AutoIn = max(view.AutoIn, (cost-f.Mana[i])/float64(4+regen))
+	}
+}
+
 func (f *fieldSession) focusReadout() *focusReadout {
 	e := f.foe(f.Target)
 	if e == nil {
@@ -187,6 +213,7 @@ func (f *fieldSession) focusReadout() *focusReadout {
 		Distance: e.dist(here), Reach: f.attackReach(f.Leader),
 		Clear: f.mesh.clear(e.point, here), Closing: f.engaging == e.ID,
 	}
+	f.describeAutoAction(view, e)
 	// Ground casts have committed to a position. A current threat target
 	// would point to the wrong party member after a dodge or taunt.
 	if victim := f.pursuitVictim(e); victim >= 0 {
