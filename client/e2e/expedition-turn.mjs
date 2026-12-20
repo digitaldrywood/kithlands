@@ -350,6 +350,17 @@ for (const [hero, skill] of subjects) {
       await page.keyboard.press("Escape");
       await capture("farewell");
       if (upright) {
+        const history = paid.quests.filter((q) => q.id === entry.id);
+        assert.equal(history.length, 1);
+        assert(history[0].done && !history[0].ready && !history[0].action);
+        assert.equal(history[0].previous, "detour_alden");
+        assert(history[0].reward.includes(entry.reward));
+        await page.keyboard.press("j");
+        await page.waitForTimeout(600);
+        await page.touchscreen.tap(318, 165);
+        await capture("done");
+        await page.touchscreen.tap(218, 385);
+        await capture("history");
         assert.deepEqual(errors, []);
         continue;
       }

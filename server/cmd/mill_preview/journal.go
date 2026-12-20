@@ -97,6 +97,8 @@ func (f *fieldSession) restorePayouts() {
 	for _, d := range f.storyDefs {
 		key := detourID(d.ID)
 		restore(key, d.Detour.Name, f.done(key))
+		keepsake := "keepsake_" + d.ID
+		restore(keepsake, d.Detour.Hollow.Keepsake.Title, f.done(keepsake))
 		if f.fellowGift(d.ID) != "" {
 			restore(fellowID(d.ID, 0), d.Fellow.Title, true)
 			if d.Fellow.PreviousTitle != "" {

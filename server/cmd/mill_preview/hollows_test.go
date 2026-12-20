@@ -288,6 +288,35 @@ func TestKeepsakeReturn(t *testing.T) {
 			if f.hasKeepsake(d.ID) || f.Gold != gold+k.Gold || f.conversation().Clue != k.Finish {
 				t.Fatal("lost keepsake outcome")
 			}
+			checkHistory := func() {
+				t.Helper()
+				frame := f.frame(false)
+				found := 0
+				for _, q := range frame.Quests {
+					if q.ID != key {
+						continue
+					}
+					found++
+					if !q.Done || q.Ready || q.Action != "" || q.Previous != detourID(d.ID) || q.Name != k.Title || !strings.Contains(q.Description, k.Finish) || q.Reward != (questPayout{Gold: k.Gold}).summary() {
+						t.Fatalf("incorrect keepsake history %+v", q)
+					}
+				}
+				if found != 1 || frame.Guidance == key {
+					t.Fatalf("found %d completed returns, guidance %q", found, frame.Guidance)
+				}
+			}
+			checkHistory()
+			delete(f.PaidQuests, key)
+			f.restorePayouts()
+			checkHistory()
+			for range 8 {
+				f.receipt("Other reward", 0, 1, "", "")
+			}
+			if !f.storyAction("story:leave") {
+				t.Fatal("could not leave after returning the keepsake")
+			}
+			f = reloadOrders(t, f)
+			checkHistory()
 		})
 	}
 }

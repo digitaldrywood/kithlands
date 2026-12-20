@@ -875,6 +875,13 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if d.ID == f.errandID() && f.hasKeepsake(d.ID) {
 		frame.Detour.Destination = frame.Detour.Host
 		frame.Quests = append([]journalEntry{f.keepsakeEntry(d)}, frame.Quests...)
+	} else if t.done && f.done("keepsake_"+d.ID) {
+		k := p.Hollow.Keepsake
+		frame.Quests = append(frame.Quests, journalEntry{
+			ID: "keepsake_" + d.ID, Name: k.Title, Region: row.Region, Level: row.Level,
+			Local: true, Done: true, Previous: row.ID, Progress: "Complete",
+			Description: "You returned the " + k.Item + " to " + p.Host + ".\n" + k.Finish,
+		})
 	}
 }
 

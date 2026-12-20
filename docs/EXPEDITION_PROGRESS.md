@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Keepsake history
+
+[Returning the stamp and reading the entry](proofs/expedition-keepsakes-bibFgoJc/receipt.webp) in Chrome with tablet touch emulation. Journal → Done keeps the return, the host’s closing words, the paid reward and a link to the original errand. TestKeepsakeReturn reproduced a missing entry for Alden before the fix. TestKeepsakeReturn and TestKeepsakeFromCamp passed across nine homelands, including duplicate reply protection, travel, receipt recovery, eight newer rewards and reload. Saves with no payout record and no matching recent receipt retain the story without inventing a payout.
+
 ## December 20 · Portrait quest hand-ins
 
 [Before, during and after the hand-in](proofs/expedition-upright-xAVrH3bR/tablet.webp) at 720 × 1152 in headless Chrome with touch emulation. Kit and Alden stay visible above the page at close zoom. Tapping Return keepsake awarded six gold and left the party stationary. The projected picking test covered 720 camera positions and the dialogue suite reported zero failures. Physical tablet and native Metal views remain unchecked.
