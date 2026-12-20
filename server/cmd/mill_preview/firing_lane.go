@@ -166,13 +166,7 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 		}
 		if patient >= 0 && !f.mesh.clear(p, f.Members[patient]) {
 			if !haveCovered {
-				limit := 100
-				if profile, active := f.activeProfile(i); active {
-					limit = profile.Heal
-				}
-				hp := f.Progress.HP[patient]
-				capacity := f.member(f.Progress, patient).MaxHP
-				if hp >= capacity || hp*100 > limit*capacity {
+				if !f.needsHealingLane(i, patient) {
 					return true
 				}
 				covered, haveCovered = p, true
@@ -249,6 +243,19 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 	return e.toward(lead, depth)
 }
 
+func (f *fieldSession) needsHealingLane(source, patient int) bool {
+	hp := f.Progress.HP[patient]
+	if hp <= 0 {
+		return false
+	}
+	capacity := f.member(f.Progress, patient).MaxHP
+	if hp >= capacity {
+		return false
+	}
+	profile, active := f.activeProfile(source)
+	return !active || hp*100 <= profile.Heal*capacity
+}
+
 func (f *fieldSession) dodgeLaneCost(member int, end point, focus *foeState, reach float64) float64 {
 	cost := 0.0
 	distance := focus.dist(end)
@@ -256,8 +263,11 @@ func (f *fieldSession) dodgeLaneCost(member int, end point, focus *foeState, rea
 		cost += 4
 	}
 	if f.roleOrder(f.Company[member].Role) == healer {
-		if front := f.frontliner(); front >= 0 && !f.mesh.clear(end, f.Members[front]) {
-			cost += 6
+		front := f.frontliner()
+		for i := range f.Progress.Size {
+			if i != member && !f.mesh.clear(end, f.Members[i]) && (i == front || f.needsHealingLane(member, i)) {
+				cost += 6
+			}
 		}
 	}
 	for i := range f.Progress.Size {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Healing after a dodge
+
+A wall separated Mira from a wounded Rook. The previous dodge ended directly behind the wall, even with Rook at 2 HP. Mira now prefers an escape with sight of both allies when Rook reaches her healing threshold. TestAidGeometryDodge checks the heal with Mend on cooldown, an unchanged route for a scratch and a 0.19 second warning where getting clear takes priority. The targeted Go movement and healing tests and make balance-sim passed. This is a server simulation with a test wall.
+
 ## December 20 · Supplies in the recipe list
 
 The recipe list now names the missing material and quantity when one ingredient is short. For multiple shortages it shows the total units missing. Hover or read the row with assistive technology for the trade, level, station, bag count and shortfall per ingredient. Stocked means the ingredients are present. Learning the trade, reaching its level and using the correct station still matter. The [comparison](proofs/expedition-bindings-FjCvGZbc/stock.webp) starts with the previous hover and follows a new healer through two flax harvests. [Portrait](proofs/expedition-bindings-FjCvGZbc/portrait.webp) shows the list without hover. I inspected the [workbench, crafting receipt and equipped result](proofs/expedition-bindings-FjCvGZbc/workbench.webp) after node client/e2e/expedition-gather.mjs 22221 --craft. Moving directly from a recipe to Craft had lost the first click when a native tooltip covered the button. The new supply card stays in the list column and passes clicks through. Repeating the same immediate click while hovering Reed leather crafted River bindings on the first try. Headless field_trade_test.gd and field_bag_navigation_test.gd passed, including surplus material, two shortages in one recipe and a kit without a station.

@@ -1099,7 +1099,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Resume the furthest matching recruit and show the party at camp](EXPEDITION_PROGRESS.md#december-18--the-party-at-camp) while reviewing solo classes. Keep ready reserves first.
 - [x] [Select the suggested recruit when opening the roster at camp](EXPEDITION_PROGRESS.md#december-18--joining-from-the-roster), prioritize open slots and verify both joining and replacing.
 - [x] [Name a reserve, recruit or class change for an open party slot](EXPEDITION_PROGRESS.md#december-18--finding-a-healer-before-the-belfry) in boss guidance. Check the advice before and after acceptance.
-- [x] [Reposition the healer for a wounded ally behind cover](EXPEDITION_PROGRESS.md#december-18--healing-around-cover) while respecting Hold, profile thresholds and frontline visibility.
+- [x] [Reposition the healer for a wounded ally behind cover](EXPEDITION_PROGRESS.md#december-18--healing-around-cover) while respecting Hold, profile thresholds and frontline visibility. [Healing after a dodge](EXPEDITION_PROGRESS.md#december-20--healing-after-a-dodge)
 - [x] [Keep the front line engaged while a ranged leader inspects an idle patrol](EXPEDITION_PROGRESS.md#december-18--inspecting-a-second-enemy)
 - [x] [Keep the tank and ranged attacker in reach during a distant healer takeover](EXPEDITION_PROGRESS.md#december-18--switching-from-a-distant-healer) and let separated allies escape blasts while respecting hold and retreat orders.
 - [x] [Black Flood manual counters during companion spells](proofs/expedition-captain-jYrwE1SM/README.md) · Replayed 28 variants on a single level 14 save. Auto with only player basic attacks still wiped. Manual instant counters made a clear possible.

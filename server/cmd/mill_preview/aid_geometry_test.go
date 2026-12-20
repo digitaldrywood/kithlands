@@ -194,3 +194,49 @@ func TestAidGeometryRipple(t *testing.T) {
 		t.Fatal("self heal failed to spend Ripple")
 	}
 }
+
+func TestAidGeometryDodge(t *testing.T) {
+	f, _ := profileParty(t)
+	e := positionParty(f, point{X: 1.5})
+	f.mesh = makeMesh([]fieldRect{{W: 24, D: 24}}, []fieldRect{{point: point{-4, -1.7}, W: .75, D: .6}})
+	f.Members[striker] = point{-4, -3.5}
+	start := point{-4, 0}
+	f.Members[healer] = start
+	p := f.profilePair(healer).Normal
+	p.Heal = 60
+	setProfile(t, f, healer, "normal", p)
+	e.AOEX, e.AOEZ, e.Radius, e.Remaining = -4, -.55, 1.55, 2
+	if f.blastAt(start) != e || f.aidVisible(healer, striker) {
+		t.Fatal("expected a blast behind cover")
+	}
+	dodge := func() point {
+		at := start
+		for tick := 0; tick < 20 && f.blastAt(at) != nil; tick++ {
+			at = f.evade(healer, at, at, at, f.moveSpeed(healer)*.1, e)
+		}
+		return at
+	}
+	healthy := dodge()
+	f.Progress.HP[striker]--
+	if dodge() != healthy {
+		t.Fatal("minor injury changed the escape route")
+	}
+	f.Progress.HP[striker] = 2
+	e.Remaining = .19
+	urgent := f.evade(healer, start, start, start, f.moveSpeed(healer)*e.Remaining, e)
+	if f.blastAt(urgent) != nil {
+		t.Fatal("risked an impact to gain sight of the patient", urgent)
+	}
+	e.Remaining = 2
+	safe := dodge()
+	f.Members[healer] = safe
+	if f.blastAt(safe) != nil || !f.aidVisible(healer, tank) || !f.aidVisible(healer, striker) {
+		t.Fatal("lost healing lane after dodge", healthy, safe)
+	}
+	f.Attack[healer] = 0
+	f.Cooldowns["mend"] = 8
+	f.fight(.1)
+	if f.Progress.HP[striker] <= 2 || f.decisions[healer] != "Healing" {
+		t.Fatal("missed the heal after escaping", f.Progress.HP, f.decisions)
+	}
+}
