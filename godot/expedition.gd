@@ -2535,8 +2535,8 @@ func _follow_party(dt: float) -> void:
 		var marker := preload("res://field_reticle.gd").marker_rect(self)
 		if marker.has_area():
 			reserved.append(marker)
+		reserved.append_array(Sign.clearances(camera, state.party, actors))
 		if not enemy_warnings.is_empty():
-			reserved.append_array(Sign.clearances(camera, state.party, actors))
 			for button in [hud.target, hud.pursue]:
 				if button.is_visible_in_tree():
 					reserved.append(button.get_global_rect())
@@ -2544,7 +2544,6 @@ func _follow_party(dt: float) -> void:
 				if is_instance_valid(warning):
 					Sign.cast_caption(camera, warning, reserved, hud.touch)
 		if envoy.show_name:
-			reserved.append_array(Sign.clearances(camera, state.party, actors))
 			if atlas.is_visible_in_tree() and not atlas.expanded:
 				reserved.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
 			envoy.caption(camera, reserved)

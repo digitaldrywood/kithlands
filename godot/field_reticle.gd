@@ -246,7 +246,11 @@ static func marker_rect(scene) -> Rect2:
 	var chest := view.unproject_position(at.lerp(enemy.global_position, .49)) / unit
 	if area.end.y > chest.y - 12. or not Rect2(Vector2(4, 8), edge - Vector2(8, 124)).encloses(area):
 		return Rect2()
-	return Rect2(area.position * unit, area.size * unit)
+	var marker := Rect2(area.position * unit, area.size * unit)
+	for body in preload("res://field_sign.gd").clearances(view, overlay.info.get("party", []), scene.actors):
+		if marker.intersects(body):
+			return Rect2()
+	return marker
 
 
 static func cast_marks(scene) -> Array[Dictionary]:
@@ -282,6 +286,8 @@ static func cast_marks(scene) -> Array[Dictionary]:
 			var plaque := marker_rect(scene)
 			if plaque.has_area():
 				reserved.append(Rect2(plaque.position / unit, plaque.size / unit).grow(6.))
+			for body in preload("res://field_sign.gd").clearances(view, info.party, scene.actors):
+				reserved.append(Rect2(body.position / unit, body.size / unit).grow(4.))
 			for actor in scene.actors.values():
 				var tag: Label3D = actor.badge
 				if tag.is_visible_in_tree() and tag.text:

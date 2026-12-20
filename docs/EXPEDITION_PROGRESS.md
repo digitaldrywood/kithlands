@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Keeping companions visible during targeting
+
+[Rook behind a Briar Wolf](proofs/expedition-shared-view-z1QIRMb2/rook.webp) shows the old marker on the left and the compact arrow on the right. These are crops of the same staged 1280 × 720 encounter. The fixed target panel remains visible. Overhead health bars yield when they would cover a party member, and secondary cast labels and ordinary enemy names look for space around the party. [The Iron Steward and the Ink Moth](proofs/expedition-shared-view-z1QIRMb2/lock.webp) still have full markers when space permits. The portrait touch simulation switched enemies twice without changing the leader using node client/e2e/expedition-party-battle.mjs 22269 --cycle --tall. Physical tablet review is pending.
+
+Godot --headless passed field_reticle_test.gd, combat_text_test.gd, field_sign_test.gd and field_pick_test.gd. The new marker test reproduced the overlap at three viewport sizes before the fix and now checks the bar returning and a cast label moving clear. In client, npm test -- src/ui/target_cursor.test.js src/ui/combat_read_time.test.js passed four checks and npm run build passed with a chunk size warning.
+
 ## December 20 · Tor remembers the crossing
 
 The completed journal now keeps Tor’s response to the final watch seal alongside the three clues found. TestWatchChestSeals covered two routes, reopening empty chests, reward duplication, save reloads, an absent last seal and legacy completions. TestRevisitSolvedSites also passed. In [the completed journal](proofs/expedition-testimony-eGjk47Yu/tor.webp), Tor spots his daughter on boat four after the choir roll turns up. Inspected the entry and scrolled to the last line in headless Chrome at 1280 × 720 using a staged save. The test fixture visits chests directly, so this is not a check of level pacing.

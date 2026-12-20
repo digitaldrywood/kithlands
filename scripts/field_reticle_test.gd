@@ -71,7 +71,7 @@ func _run() -> void:
 		hud.sheet.size = Vector2(size) / unit
 		var head := camera.unproject_position(Vector3.UP * selected.anchor_height)
 		var marker := Focus.marker_rect(scene)
-		var caster := {"name": "Rook", "hero_id": "rook", "hp": 70, "tactic": {"cast_target": "b", "channel": {"duration": 1., "remaining": .8}}}
+		var caster := {"id": "1", "name": "Rook", "hero_id": "rook", "hp": 70, "tactic": {"cast_target": "b", "channel": {"duration": 1., "remaining": .8}}}
 		hud.age = .2
 		hud.info.target = "a"
 		hud.info.party = [caster]
@@ -87,6 +87,15 @@ func _run() -> void:
 		if marks:
 			var badge: Rect2 = marks[0].box
 			check(not badge.intersects(marker) and is_equal_approx(marks[0].progress, .4), "split target label")
+			var companion := Foe.new()
+			view.add_child(companion)
+			scene.actors[caster.id] = companion
+			companion.position = camera.project_position(badge.get_center(), 7.) - Vector3.UP * .85
+			var body: Rect2 = preload("res://field_sign.gd").clearances(camera, [caster], scene.actors)[0]
+			var rerouted := Focus.cast_marks(scene)
+			check(body.intersects(badge) and rerouted.size() == 1 and not body.intersects(rerouted[0].box), "caster label hid a hero at " + str(size))
+			scene.actors.erase(caster.id)
+			companion.queue_free()
 			var room := Vector2(60., 38.) * unit
 			var pos := numbers._slot(badge.get_center(), room, scene, unit)
 			check(pos.is_finite() and not Rect2(pos, room).intersects(badge), "damage obscured caster")
@@ -94,7 +103,7 @@ func _run() -> void:
 		var other := {"b": {"x": -2., "z": 3., "hp": 1}}
 		var actor := preload("res://field_actor.gd")
 		check(actor.party_focus(caster, other, fallback) == Vector3(-2., 0., 3.), "caster faces selection")
-		var guard := {"name": "Alden", "hero_id": "alden", "hp": 77, "tactic": {"order_target": "b"}}
+		var guard := {"id": "0", "name": "Alden", "hero_id": "alden", "hp": 77, "tactic": {"order_target": "b"}}
 		hud.info.party = [guard]
 		var interception := Focus.cast_marks(scene)
 		check(interception.size() == 1 and interception[0].portrait == "alden", "missing companion target")
@@ -154,6 +163,13 @@ func _run() -> void:
 			hud.target.position = Vector2.ZERO
 			hud.pursue.position = Vector2.ZERO
 			selected.position.x = 0
+		hud.info.party = [{"id":"b"}]
+		neighbor.position.y = .22
+		check(not Focus.marker_rect(scene).has_area(), "health marker covered a companion at " + str(size))
+		neighbor.position.x = 3.
+		check(Focus.marker_rect(scene).has_area(), "marker did not return after the ally cleared it")
+		neighbor.position = Vector3.ZERO
+		hud.info.erase("party")
 		neighbor.badge.show()
 		var higher := Focus.marker_rect(scene)
 		check(higher.has_area() and higher.end.y < head.y, "other name overlapped marker")
