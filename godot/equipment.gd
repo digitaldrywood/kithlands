@@ -100,6 +100,7 @@ var back := Button.new()
 var storage := Button.new()
 var confirm_title := Label.new()
 var confirm_detail := Label.new()
+var terms_scroll := ScrollContainer.new()
 var confirm := Button.new()
 var cycle := Button.new()
 var pattern := 0
@@ -279,7 +280,11 @@ func _build_confirm() -> void:
 	modal.add_theme_stylebox_override("panel", _border(Color("101e2b"), OCHRE))
 	_label(modal, confirm_title, Rect2(25, 26, 384, 85), 23, OCHRE, true)
 	confirm_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label(modal, confirm_detail, Rect2(22, 114, 390, 195), 17, BONE, true)
+	_put(modal, terms_scroll, 22, 114, 390, 195)
+	terms_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_label(terms_scroll, confirm_detail, Rect2(0, 0, 390, 195), 17, BONE, true)
+	confirm_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	confirm_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	confirm_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_button(modal, cycle, Rect2(22, 316, 388, 48), "", _next_affix)
 	_button(modal, back, Rect2(22, 385, 186, 54), "Back", _cancel)
@@ -739,6 +744,8 @@ func _review(action: String) -> void:
 		pattern = 0
 	prompt = action
 	cycle.visible = prompt == "rework"
+	terms_scroll.size.y = 195 if cycle.visible else 256
+	terms_scroll.scroll_vertical = 0
 	quote = _terms()
 	if cycle.visible:
 		confirm_title.text = "Rework " + inspected.name + "?"
@@ -760,7 +767,7 @@ func _review(action: String) -> void:
 	confirm_detail.text = quote
 	var blocked: String = inspected.get(action + "_blocked", "")
 	confirm.disabled = not blocked.is_empty()
-	confirm.text = action.capitalize()
+	confirm.text = "Use supplies" if inspected.has(action + "_review") else action.capitalize()
 	if blocked and blocked != quote:
 		confirm_detail.text += "\n\n" + blocked
 	if action == "salvage" and not blocked:
@@ -810,6 +817,7 @@ func _commit() -> void:
 		)
 		if inspected.get("reworks", 0):
 			expected += ":%d" % inspected.reworks
+	expected += str(inspected.get(verb + "_review", ""))
 	ordered.emit(verb + ":" + inspected.id + expected)
 
 

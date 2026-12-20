@@ -41,6 +41,9 @@ type artificeRules struct {
 // Transient fields live only on copies in a network frame. Do not persist prices
 // or eligibility: station, combat and supply state must be checked on each order.
 type GearDetails struct {
+	UpgradeReview  string      `json:"upgrade_review,omitempty"`
+	SocketReview   string      `json:"socket_review,omitempty"`
+	EnchantReview  string      `json:"enchant_review,omitempty"`
 	LootWearer     string      `json:"loot_wearer,omitempty"`
 	Attributes     string      `json:"attributes,omitempty"`
 	AttributeHint  string      `json:"attribute_hint,omitempty"`
@@ -222,6 +225,20 @@ func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[strin
 		info.UpgradeHint, info.UpgradeBlocked = f.quote(g, "upgrade", v.Station, v.Combat)
 		info.SocketHint, info.SocketBlocked = f.quote(g, "socket", v.Station, v.Combat)
 		info.EnchantHint, info.EnchantBlocked = f.quote(g, "enchant", v.Station, v.Combat)
+		review := func(action, blocked string, hint *string) string {
+			if blocked != "" {
+				return ""
+			}
+			plan, _ := f.gearPlan(g, action, v.Station)
+			token, warning := f.supplyRisk("", plan.Needs)
+			if warning != "" {
+				*hint += "\n\nQuest supplies\n" + warning
+			}
+			return token
+		}
+		info.UpgradeReview = review("upgrade", info.UpgradeBlocked, &info.UpgradeHint)
+		info.SocketReview = review("socket", info.SocketBlocked, &info.SocketHint)
+		info.EnchantReview = review("enchant", info.EnchantBlocked, &info.EnchantHint)
 		bills[key] = info
 	}
 	info.Modifiers = f.modifiers(g)
@@ -258,6 +275,10 @@ func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[strin
 }
 
 func (f *fieldSession) improve(action, id, station string) {
+	id, receipt, reviewing := strings.Cut(id, ":review:")
+	if reviewing {
+		receipt = ":review:" + receipt
+	}
 	id, expected, quoted := strings.Cut(id, ":")
 	for i, g := range f.Equipment {
 		if g.ID != id {
@@ -270,7 +291,7 @@ func (f *fieldSession) improve(action, id, station string) {
 		case "salvage":
 			token = g.disposalKey()
 		}
-		if quoted && expected != token {
+		if quoted && expected != token || reviewing && (!quoted || action == "salvage") {
 			f.Progress.Message = "Gear changed. Review the current cost."
 			return
 		}
@@ -292,6 +313,11 @@ func (f *fieldSession) improve(action, id, station string) {
 			return
 		}
 		t, _ := f.gearPlan(g, action, station)
+		review, _ := f.supplyRisk("", t.Needs)
+		if receipt != review {
+			f.Progress.Message = "Review quest supplies before improving gear."
+			return
+		}
 		for key, n := range t.Needs {
 			f.take(key, n)
 		}

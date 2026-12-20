@@ -110,6 +110,91 @@ func TestSetThresholdsAndRings(t *testing.T) {
 	}
 }
 
+func TestUpgradeQuestSupplies(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.warp(f.place("smith").point)
+	f.rollGear("stonecut", 1)
+	gear := f.Equipment[0]
+	f.Gold = 20
+	f.setCount("iron", 4)
+	f.setCount("filings", 2)
+	f.questItem("accepted:bond_rook_1", 1)
+	offer := func() *GearDetails {
+		v := fieldFrame{}
+		v.Station = "forge"
+		return f.describeGear(gear, &v, nil, gearBills{})
+	}
+	command := "upgrade:" + gear.ID + ":0"
+	before := offer()
+	if before.UpgradeReview == "" || !strings.Contains(before.UpgradeHint, "The kiln wakes") {
+		t.Fatal("missing delivery warning", before)
+	}
+	for _, action := range []string{"upgrade:" + gear.ID, command, command + before.UpgradeReview + ":old"} {
+		f.commerce(action)
+		if f.Gold != 20 || f.count("iron") != 4 || f.count("filings") != 2 || gear != f.Equipment[0] {
+			t.Fatal("spent reserved ore", action)
+		}
+	}
+	f.give("iron", 1)
+	if offer().UpgradeReview != "" {
+		t.Fatal("surplus should be usable")
+	}
+	f.commerce(command + before.UpgradeReview)
+	if f.count("iron") != 5 {
+		t.Fatal("accepted outdated review")
+	}
+	f.commerce(command)
+	if f.count("iron") != 4 || f.Gold != 15 || f.Equipment[0].Upgrade != 1 {
+		t.Fatal("could not spend surplus", f.Progress.Message)
+	}
+	f.rollGear("stonecut", 1)
+	command = "upgrade:" + f.Equipment[1].ID + ":0"
+	f.commerce(command + offer().UpgradeReview)
+	if f.count("iron") != 3 || f.count("filings") != 0 || f.Gold != 10 || f.Equipment[1].Upgrade != 1 {
+		t.Fatal("reviewed upgrade failed", f.Progress.Message)
+	}
+}
+
+func TestPermanentTreatmentQuestSupplies(t *testing.T) {
+	for action, supply := range map[string]string{"socket": "crystal", "enchant": "silver"} {
+		t.Run(action, func(t *testing.T) {
+			f := fresh(t)
+			f.Foes = nil
+			f.warp(f.place("smith").point)
+			f.rollGear("stonecut", 1)
+			g := f.Equipment[0]
+			f.Gold = 100
+			plan, _ := f.gearPlan(g, action, "forge")
+			for id, amount := range plan.Needs {
+				f.setCount(id, amount)
+			}
+			for _, q := range f.memories {
+				if q.Item == supply {
+					f.questItem("accepted:"+q.ID, 1)
+					break
+				}
+			}
+			v := fieldFrame{}
+			v.Station = "forge"
+			info := f.describeGear(g, &v, nil, gearBills{})
+			review := info.SocketReview
+			if action == "enchant" {
+				review = info.EnchantReview
+			}
+			command := action + ":" + g.ID + ":forge"
+			f.commerce(command)
+			if review == "" || f.Equipment[0] != g || f.Gold != 100 || f.count(supply) == 0 {
+				t.Fatal("failed to reserve", supply, info)
+			}
+			f.commerce(command + review)
+			if f.Equipment[0] == g || f.Gold != 100-plan.Gold || f.count(supply) != 0 {
+				t.Fatal("failed to confirm", supply, f.Progress.Message)
+			}
+		})
+	}
+}
+
 func TestArtificeLifecycle(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Keeping the last ore
+
+The forge used to take ore reserved for an accepted quest. Upgrade, socket and enchant quotes now name the affected quest and show the quantity before and after spending. Back keeps the supplies. Use supplies approves that exact bill. A changed inventory or competing claim invalidates the approval. In [the smith’s shop](proofs/expedition-supplies-QCWXoR8L/forge.webp), reinforcing the helm took iron from four to three against the four owed for The kiln wakes. I inspected the review and completed upgrade from node client/e2e/expedition-storage.mjs 22213. TestUpgradeQuestSupplies, TestPermanentTreatmentQuestSupplies, TestArtificeLifecycle and TestGearBillsMatchIndividualQuotes passed, including surplus ore, stale bills and confirmation for each treatment.
+
 ## December 20 · Room for the Pilot
 
 At one metre the Nameless Pilot’s book hid the tank and the cast timer covered the crest. The opening camera now looks across that pairing and reserves space for tall opponents. In the [portrait comparison](proofs/expedition-giants-rqPwq7Dg/boss.webp), the first two rows show the same close attack before and after with Reduced Motion. The third shows normal motion and the fourth shows control passing among the Iron Steward party. I inspected these browser captures from expedition-party-battle.mjs with --reckoning --tall --close, with and without --reduced, and --hybrids --tall --reduced. The headless field_ranged_camera.gd checks passed 384 projections across two heights, four gaps, eight angles, three zooms and two motion settings. Sampling every frame of the close zoom caught reversals of 0.51 and 0.76 metres with an additive camera offset. Easing the minimum distance instead kept both reversals below 0.05 metres. These checks cover the opening angle and projected bounds. Manual orbits can still put the book between the viewer and the tank.

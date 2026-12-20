@@ -188,6 +188,14 @@ async function visit(company, siteID, run) {
       await page.keyboard.press("b");
       await frame();
     }
+    if (siteID === "smith") {
+      await click(905, 280);
+      await click(1116, 596);
+      await shot("forge-selection");
+      await run({ frame, click, shot });
+      assert.deepEqual(errors, []);
+      return;
+    }
     await click(1010, 46);
     const opened = await frame((f) => f.storage?.fitting === "alden");
     await shot(siteID + "-open");
@@ -208,6 +216,20 @@ async function visit(company, siteID, run) {
   }
 }
 try {
+  const forge = structuredClone(fixture);
+  forge.Gold = 20;
+  forge.Goods = { ...forge.Goods, iron: 4, filings: 1 };
+  forge.marks = { ...forge.marks, "accepted:bond_rook_1": 1 };
+  await visit(forge, "smith", async ({ click, shot, frame }) => {
+    await click(826, 532);
+    await shot("forge-review");
+    await click(887, 558);
+    assert.equal((await frame()).gold, forge.Gold);
+    await click(826, 532);
+    await click(1080, 558);
+    await frame((f) => f.inventory?.some((item) => item.upgrade === 1));
+    await shot("forge-improved");
+  });
   await visit(fixture, "market", async ({ opened, click, shot, frame }) => {
     assert(opened.storage.mailbox && !opened.storage.accessible);
     assert.deepEqual(opened.storage.mail["gear-1"], ["brin"]);
