@@ -1525,7 +1525,7 @@ for (const [hero, skill] of subjects) {
     }
     if (walk) {
       const key = hero === "alden" ? "s" : "ArrowDown";
-      const side = hero === "alden" ? "d" : "ArrowRight";
+      const side = hero === "alden" ? "e" : "ArrowRight";
       const shot = (name) =>
         page.screenshot({ path: join(dir, name + ".png") });
       const axis = async (value) => {
@@ -1561,10 +1561,10 @@ for (const [hero, skill] of subjects) {
           )
             break;
         }
-        assert(
-          Math.hypot(diagonal.dx - straight.dx, diagonal.dz - straight.dz) >
-            0.1,
-        );
+        const cosine =
+          (diagonal.dx * straight.dx + diagonal.dz * straight.dz) / 0.22 ** 2;
+        assert(Math.abs(cosine - Math.SQRT1_2) < 0.002);
+        assert(diagonal.dx * straight.dz - diagonal.dz * straight.dx > 0);
         await shot("diagonal");
         await page.keyboard.up(side);
         await page.keyboard.up("Shift");
@@ -1745,6 +1745,32 @@ for (const [hero, skill] of subjects) {
     console.log(hero, "return distance", step);
     assert(step > 0 && step < 1.6 && (u - a) * (a - x) + (v - b) * (b - z) < 0);
     await shot("rest");
+    await page.mouse.move(902, 330);
+    await page.mouse.down({ button: "right" });
+    try {
+      await page.mouse.move(378, 330, { steps: 12 });
+      await shot("pivot");
+    } finally {
+      await page.mouse.up({ button: "right" });
+    }
+    await page.waitForTimeout(700);
+    const [stillX, stillZ] = await position();
+    assert(Math.hypot(stillX - u, stillZ - v) < 0.001);
+    await shot("facing");
+    await page.keyboard.down("ArrowUp");
+    try {
+      const request = await page.waitForRequest((r) => {
+        if (!r.url().includes("/step?") || !r.postData()) return false;
+        const { dx, dz } = r.postDataJSON();
+        return Math.hypot(dx, dz) > 0.99;
+      });
+      const { dx, dz } = request.postDataJSON();
+      const alignment =
+        (dx * (a - x) + dz * (b - z)) / Math.hypot(a - x, b - z);
+      assert(alignment > 0.98, "Forward did not follow the half turn");
+    } finally {
+      await page.keyboard.up("ArrowUp");
+    }
     assert.deepEqual(errors, []);
   } finally {
     server.kill();

@@ -729,7 +729,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Idle breathing and looking around
 - [ ] Walking · [Slow analog and Shift movement](proofs/expedition-walk-Yeo7jA5K/README.md) checked across eight rigs. [32 slope crossings](EXPEDITION_PROGRESS.md#december-16--turning-on-a-hillside) checked against boot vertices. Uneven routes still need broader visual review.
 - [ ] Running · [Uneven updates](proofs/expedition-tempo-GZph7wIz/README.md) checked at four speeds. [All 38 fitted outfits](EXPEDITION_PROGRESS.md#december-19--fitted-boots-and-fins-on-grades) passed uphill and downhill jumps, turns and braking under uneven frame times. Native motion review remains open.
-- [ ] Turning · [Right-angle cadence](EXPEDITION_PROGRESS.md#december-19--riding-and-running-through-bends) checked across 72 bends. [One-step reversals](proofs/expedition-turn-GiQJiIiw/README.md) reviewed on Mac and Chrome. Other founder and outfit combinations still need visual review.
+- [ ] Turning · [Turning in place and strafing](EXPEDITION_PROGRESS.md#december-20--turning-in-place-and-strafing) · [Right-angle cadence](EXPEDITION_PROGRESS.md#december-19--riding-and-running-through-bends) checked across 72 bends. [One-step reversals](proofs/expedition-turn-GiQJiIiw/README.md) reviewed on Mac and Chrome. Other founder and outfit combinations still need visual review.
 - [ ] Starting and stopping · [Slow departures and arrival](proofs/expedition-walk-Yeo7jA5K/README.md) measured at four speeds. [Variable timing and changes of pace on diagonal turns](EXPEDITION_PROGRESS.md#december-17--changing-pace-on-a-bend) tested on all nine party rigs. Native visual review of mixed turns remains.
 - [x] Basic attacks
 - [x] Class-specific attacks

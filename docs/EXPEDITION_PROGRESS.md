@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Turning in place and strafing
+
+In headless Chrome [Alden](proofs/expedition-pivot-xZB3O22d/alden.webp) and [Fenn](proofs/expedition-pivot-xZB3O22d/fenn.webp) backed up and stepped forward before rotating in place. The top row shows the stop, right-button turn and settled heading. The bottom row shows a walk, diagonal step and run. The previous movement check could pass while holding D to turn or tapping forward after backing up. The heading test now checks a half turn, less than a millimetre of displacement during the pivot and the direction of the next forward command. The diagonal check uses E or the right arrow and verifies 45 degrees at the original walking speed.
+
+Ran expedition-turn.mjs 22318 with --hero=alden and --hero=fenn, each with and without --walk. Both passed. Other outfits, angles and native motion remain open.
+
 ## December 20 · Threat while switching heroes
 
 A tank with 10 raw threat against a rival with 28 previously showed 36% on the portrait even while holding the enemy. The portrait now counts the front line bonus and shield just as the pursuing enemy does. That example shows 100% and 87%. A valid zero stays visible. Heroes outside pursuit and enemies that are idle, returning, stunned or committed to ground casts have no current percentage. Companion damage limits are unchanged.
