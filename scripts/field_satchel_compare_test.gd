@@ -53,12 +53,16 @@ func _run() -> void:
 	bag.show_page("bag")
 	check(bag.category == 6 and bag.selection == "bag/gear-2", "return from inspect")
 	bag._perform(false)
-	check(orders == PackedStringArray(["equip:gear-2"]), "one equip")
+	bag._perform(false)
+	var wear := "outfit:alden:wear:gear-2"
+	check(orders == PackedStringArray([wear]), "double tap sent a second wear request")
+	orders.clear()
 	check(bag.category == 6 and bag.action.text == "Equip Alden", "no optimistic equip")
 	var changed := frame.duplicate(true)
 	var now: Dictionary = changed.inventory[1]
 	now.equipped = true
 	now.owner_name = "Alden"
+	now.owner_id = "alden"
 	now.erase("change")
 	var old: Dictionary = changed.inventory[0]
 	old.equipped = false
@@ -67,6 +71,15 @@ func _run() -> void:
 	old.change = {"armor":-3}
 	bag.refresh(changed)
 	check(bag.category == 0 and bag.selection == "bag/gear-2", "follow confirmed equip")
+	bag._perform(false)
+	bag._perform(false)
+	check(orders.is_empty(), "fast refresh turned the tap into unequip")
+	bag.equipment.fitting_until = 0
+	bag._perform(false)
+	bag._perform(false)
+	var remove := "outfit:alden:remove:gear-2"
+	check(orders == PackedStringArray([remove]), "double tap sent a second removal request")
+	orders.clear()
 	check("switch to Heron" in bag.lore.text and "Lose" in bag.lore.text, "reverse comparison")
 	bag.compare.pressed.emit()
 	check(bag.selection == "bag/gear-1", "former gear reachable")
@@ -82,7 +95,7 @@ func _run() -> void:
 	blocked.inventory[1].requirement = "Requires level 8"
 	bag.refresh(blocked)
 	check(not bag.compare.visible and bag.action.disabled, "respect requirements")
-	check(orders.size() == 1, "comparison produced additional commands")
+	check(orders.is_empty(), "comparison produced additional commands")
 	bag.hide()
 	var contract := {"id":"brin", "active":false, "bring":"alden", "available":true, "booked":true, "description":"Protect the stair.", "bonus":"Bring Brin", "objective":"Ready", "reward":"30 gold"}
 	var hero := {"id":"brin", "name":"Brin", "title":"Stonebreaker", "swap":{"slot":1, "orders":"auto", "max_hp":44, "power":7, "armor":6, "worn":1}}
@@ -102,7 +115,7 @@ func _run() -> void:
 	check(bag.contract_review == "" and bag.action_id == "contract:depart:brin", "stale contract review")
 	bag.contract_swap_until = Time.get_ticks_msec() + 450
 	bag._perform(false)
-	check(orders.size() == 1, "double click departed")
+	check(orders.is_empty(), "double click departed")
 	await process_frame
 	await process_frame
 	bag.queue_free()

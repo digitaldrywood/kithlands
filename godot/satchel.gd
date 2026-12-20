@@ -285,6 +285,9 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if page == "bag" and id.begins_with("outfit:"):
+		equipment.request_fitting(id)
+		return
 	if id.begins_with("review_contract:"):
 		_review_contract(id)
 		return
@@ -1045,6 +1048,7 @@ func _compare() -> void:
 
 func _gear_actions(item: Dictionary, lines: PackedStringArray) -> bool:
 	var caption := "Equip"
+	var wearer: String = item.get("owner_id", "")
 	if item.equipped:
 		caption = "Unequip"
 		if item.get("owner_name"):
@@ -1055,8 +1059,10 @@ func _gear_actions(item: Dictionary, lines: PackedStringArray) -> bool:
 		for hero in _array("party"):
 			if hero.role == item.role:
 				caption = "Equip " + hero.name
+				wearer = hero.hero_id
 				break
-	_action("equip:" + item.id, caption, item.equipped or not item.get("requirement"))
+	var command := Equipment.fitting_order(item, wearer)
+	_action(command, caption, not command.is_empty() and (item.equipped or not item.get("requirement")))
 	# Remember only the two IDs. Recheck the live slot and eligibility on
 	# every refresh, including after a swap, sale or change of party.
 	if item.get("change") and not item.equipped:

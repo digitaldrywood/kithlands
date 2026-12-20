@@ -15,6 +15,47 @@ func lockerFor(v fieldFrame, id string) *personalLocker {
 	return nil
 }
 
+func TestActiveOutfitRepeatedCommands(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("brin")
+	for range 3 {
+		f.rollGear("weirguard_head", 1)
+	}
+	old, replacement, packed := f.Equipment[0].ID, f.Equipment[1].ID, f.Equipment[2].ID
+	f.commerce("outfit:brin:pack:" + packed)
+	f.commerce("outfit:alden:wear:" + old)
+	if f.Equipment[2].PackID != "brin" || !f.Equipment[0].Equipped || f.Equipment[0].OwnerID != "alden" {
+		t.Fatal("missing initial pack or worn piece", f.Equipment)
+	}
+	checkOnce := func(command string, stale ...string) {
+		t.Helper()
+		before := len(f.events)
+		f.commerce(command)
+		if len(f.events) != before+1 || f.events[before].Kind != "equip" {
+			t.Fatalf("%s should emit one equip event: %v", command, f.events)
+		}
+		gear := slices.Clone(f.Equipment)
+		bonus := f.gearBonus("alden")
+		for _, repeat := range append([]string{command}, stale...) {
+			f.commerce(repeat)
+			if !slices.Equal(gear, f.Equipment) || f.gearBonus("alden") != bonus || len(f.events) != before+1 {
+				t.Fatalf("%s changed equipment, bonuses or events: %v %v", repeat, f.Equipment, f.events)
+			}
+		}
+	}
+	checkOnce("outfit:alden:wear:"+replacement, "outfit:brin:remove:"+replacement, "outfit:alden:remove:"+old, "outfit:alden:wear:"+packed)
+	if f.Equipment[0].Equipped || f.Equipment[0].OwnerID != "" || f.Equipment[0].PackID != "" {
+		t.Fatal("old piece did not return to company bag", f.Equipment[0])
+	}
+	if g := f.Equipment[1]; !g.Equipped || g.OwnerID != "alden" || g.PackID != "" || f.gearBonus("alden").Armor == 0 {
+		t.Fatal("replacement did not provide armor to Alden", g)
+	}
+	checkOnce("outfit:alden:remove:" + replacement)
+	if g := f.Equipment[1]; g.Equipped || g.OwnerID != "" || g.PackID != "" || f.gearBonus("alden") != (gearStats{}) {
+		t.Fatal("removed piece did not return to company bag or still provides bonuses", g)
+	}
+}
+
 func TestReserveFitting(t *testing.T) {
 	f := marchingTrio(t)
 	f.unlock("brin")

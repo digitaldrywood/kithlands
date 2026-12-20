@@ -26,6 +26,7 @@ const build = join(
 );
 const dir = mkdtempSync(join(root, "client/tmp/loot-"));
 console.log(dir);
+const fitting = process.argv.includes("--fitting");
 const camp = process.argv.includes("--camp");
 const battle = process.argv.includes("--battle");
 const save = join(dir, "fixture.json");
@@ -34,7 +35,8 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_LOOT_FIXTURE: save,
-    KITHLANDS_LOOT_ARMOR: process.argv.includes("--armor") ? "1" : "0",
+    KITHLANDS_LOOT_ARMOR:
+      fitting || process.argv.includes("--armor") ? "1" : "0",
     KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
   },
   stdio: "inherit",
@@ -50,7 +52,7 @@ if (!camp && !battle && process.argv.includes("--long-name")) {
 }
 const rebound = process.argv.includes("--rebound");
 const lootKey = rebound ? "1" : "y";
-const clickLoot = process.argv.includes("--click-loot");
+const clickLoot = fitting || process.argv.includes("--click-loot");
 if (clickLoot) {
   const sample = JSON.parse(readFileSync(save, "utf8"));
   sample.auto_loot = true;
@@ -372,6 +374,70 @@ try {
       assert(level > 0.0001 && level < 1);
     }
     await shot("receipt");
+    if (fitting) {
+      const item = wolf.items[0];
+      const actions = [];
+      let delay = 480;
+      await page.route("**/step?*", async (route) => {
+        const action = route.request().postDataJSON()?.action ?? "";
+        if (/^(equip|outfit):/.test(action)) {
+          actions.push(action);
+          if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+        await route.continue();
+      });
+      const twice = async (x, y, verb) => {
+        actions.length = 0;
+        await page.touchscreen.tap(x, y);
+        await page.waitForTimeout(delay ? 85 : 210);
+        await page.touchscreen.tap(x, y);
+        await frame(() => actions.length > 0);
+        const latest = await frame(() => true);
+        const command = "outfit:alden:" + verb + ":" + item.id;
+        console.log(verb, actions, latest.party[0].armor);
+        assert.deepEqual(actions, [command]);
+        assert.notEqual(latest.message, "That item is unavailable.");
+        return latest.party[0].armor;
+      };
+      await page.keyboard.press("b");
+      await shot("bag");
+      const armor = await twice(870, 615, "wear");
+      assert(armor > start.party[0].armor);
+      await shot("twice");
+      await page.touchscreen.tap(1110, 615);
+      await shot("wearer");
+      const surface = await context.newCDPSession(page);
+      const fingers = async (type, xs) => {
+        await surface.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: xs.map((x, id) => ({ x, y: 361, id })),
+        });
+        await page.waitForTimeout(90);
+      };
+      const zoom = () =>
+        page.screenshot({ clip: { x: 492, y: 606, width: 90, height: 24 } });
+      const full = await zoom();
+      await fingers("touchStart", [365]);
+      await fingers("touchStart", [365, 455]);
+      await fingers("touchMove", [312, 508]);
+      await fingers("touchEnd", []);
+      await shot("pinched");
+      assert(!full.equals(await zoom()), "Spread did not zoom in");
+      await fingers("touchStart", [312]);
+      await fingers("touchStart", [312, 508]);
+      await fingers("touchMove", [365, 455]);
+      await fingers("touchEnd", []);
+      await shot("restored");
+      assert(full.equals(await zoom()), "Pinch did not restore full view");
+      await surface.detach();
+      assert.equal(await twice(1095, 470, "remove"), start.party[0].armor);
+      await shot("removed");
+      delay = 0;
+      assert.equal(await twice(1095, 470, "wear"), armor);
+      await shot("reworn");
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(300);
+    }
     if (process.argv.includes("--handoff")) {
       assert.equal(one.leader, 0);
       const [changed] = await Promise.all([
@@ -405,6 +471,10 @@ try {
     assert(!still.loot_receipt);
     assert.equal(still.gold, one.gold + (consecutive ? bat.gold : 0));
     const resumed = await restart();
+    if (fitting) {
+      const worn = resumed.inventory.find((i) => i.id === wolf.items[0].id);
+      assert(worn?.equipped && worn.owner_id === "alden");
+    }
     assert.equal(resumed.gold, still.gold);
     assert.equal(resumed.auto_loot, true);
     assert(!resumed.loot_receipt);

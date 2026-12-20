@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Double taps on equipment
+
+[Bags after two taps](proofs/expedition-fitting-XMDCywg6/bags.webp) shows two separately rolled mail drops. On the left, the second tap removed the first drop. On the right, the new one stayed equipped. Bags and Inspect now request wear or removal for the named hero, and they ignore a second fitting for 350 ms. The separate reserve release confirmation is unchanged. The [inspection screen](proofs/expedition-fitting-XMDCywg6/inspect.webp) showed Alden at 4 armor after removal and 11 after putting the same piece back on. The bottom status text still sits close to the frame in Bags.
+
+[Pinch in and out](proofs/expedition-fitting-XMDCywg6/pinch.webp) shows the same pose through both zoom levels. Touch drag now ignores the duplicate mouse motion. A finger left behind after a pinch cannot turn the model until a new gesture. Hiding the view or losing focus clears the gesture.
+
+Headless Chrome expedition-loot.mjs --fitting sent two taps 85 ms apart against a 480 ms delay for the first wear and removal. It also checked two taps 210 ms apart without the delay. Each pair sent a single order and the server still showed the mail on Alden after restart. All 22 packages with tests passed make test, including TestActiveOutfitRepeatedCommands. Headless field_inspection_test.gd covered nine heroes and synthetic touch, mouse and magnify input. The satchel comparison, bag order, bag navigation and storage scripts passed. Physical tablet input still needs review.
+
 ## December 20 · Glasshouse doors and foundations
 
 Build a5b98dd9 is available on port 19728 and in the [Mac app](../client/tmp/expedition-22071/Kithlands.app). The playable Brotli pack grew by 955 bytes. Verified the served pack, unchanged development save, ad hoc signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.

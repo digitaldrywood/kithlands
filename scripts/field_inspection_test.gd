@@ -21,6 +21,11 @@ func _run() -> void:
 		DirAccess.make_dir_recursive_absolute(out)
 	var panel := Tailor.new()
 	root.add_child(panel)
+	_gestures(panel)
+	if "--gestures" in OS.get_cmdline_user_args():
+		panel.free()
+		quit(int(failed))
+		return
 	panel.set_process(false)
 	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
 	var roster: Array = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_roster.json")))
@@ -55,6 +60,81 @@ func _run() -> void:
 		print("Checked ", row.id, " inspections and object poses")
 	panel.free()
 	quit(int(failed))
+
+
+func _gestures(panel: Tailor) -> void:
+	panel._frame()
+	var original := panel.turn
+	var full := panel.camera.size
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_LEFT
+	mouse.pressed = true
+	mouse.device = InputEvent.DEVICE_ID_EMULATION
+	var motion := InputEventMouseMotion.new()
+	motion.relative.x = 20.
+	motion.device = mouse.device
+	panel.view.gui_input.emit(mouse)
+	panel.view.gui_input.emit(motion)
+	check(not panel.dragging and panel.turn == original, "Emulated mouse rotated the equipment preview")
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = Vector2(50, 100)
+	panel.view.gui_input.emit(touch)
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(70, 100)
+	drag.relative.x = 20.
+	panel.view.gui_input.emit(drag)
+	panel.view.gui_input.emit(motion)
+	var angle := panel.turn
+	check(is_equal_approx(angle, original + .26), "Finger drag must turn the preview exactly once")
+	touch.index = 3
+	touch.position.x = 170.
+	panel.view.gui_input.emit(touch)
+	drag.index = 3
+	drag.position.x = 175.
+	panel.view.gui_input.emit(drag)
+	check(not panel.closeup, "Small finger jitter changed the equipment zoom")
+	drag.position.x = 240.
+	panel.view.gui_input.emit(drag)
+	check(panel.closeup and panel.camera.size < full, "Spreading fingers did not inspect equipment")
+	var magnify := InputEventMagnifyGesture.new()
+	magnify.factor = .8
+	panel.view.gui_input.emit(magnify)
+	check(panel.closeup, "Trackpad gesture interrupted an active pinch")
+	drag.position.x = 150.
+	panel.view.gui_input.emit(drag)
+	check(not panel.closeup and panel.camera.size == full, "Pinching did not return to the full outfit")
+	touch.pressed = false
+	panel._input(touch)
+	drag.index = 0
+	panel.view.gui_input.emit(drag)
+	check(panel.turn == angle, "Pinch or trailing finger rotated the equipment preview")
+	touch.index = 0
+	panel._input(touch)
+	magnify.factor = 1.2
+	panel.view.gui_input.emit(magnify)
+	check(panel.closeup, "Trackpad magnification did not zoom in")
+	magnify.factor = .8
+	panel.view.gui_input.emit(magnify)
+	check(not panel.closeup, "Trackpad magnification did not zoom out")
+	touch.pressed = true
+	panel.view.gui_input.emit(touch)
+	panel.view.gui_input.emit(drag)
+	check(is_equal_approx(panel.turn, angle + .26), "New touch did not rotate after a pinch")
+	panel.hide()
+	panel.show()
+	check(panel.preview_touches.is_empty(), "Equipment retained touch input after hiding")
+	mouse.device = 0
+	motion.device = 0
+	panel.view.gui_input.emit(mouse)
+	panel.view.gui_input.emit(motion)
+	check(is_equal_approx(panel.turn, angle + .52), "Mouse drag did not turn the equipment preview")
+	panel._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(not panel.dragging, "Equipment retained mouse drag on focus loss")
+	panel.view.gui_input.emit(touch)
+	panel._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(panel.preview_touches.is_empty(), "Equipment retained touch input on focus loss")
+	panel.turn = original
 
 
 func _mirror(panel: Control, row: Dictionary) -> void:

@@ -63,6 +63,9 @@ var view := TextureRect.new()
 var actor: Node3D
 var turn := .19
 var dragging := false
+var preview_touches := {}
+var pinch_span := 0.
+var fitting_until := 0
 var closeup := false
 var zoom_in_button := MOUSE_BUTTON_WHEEL_DOWN
 var left := Panel.new()
@@ -217,6 +220,8 @@ func _build_stage() -> void:
 	view.texture = figures.get_texture()
 	view.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	view.gui_input.connect(_rotate)
+	zoom.tooltip_text = "Drag the hero to turn. Pinch or scroll to zoom."
+	view.visibility_changed.connect(_reset_gesture)
 	_put(left, view, 158, 59, 364, 364)
 	_label(left, stage_name, Rect2(198, 8, 284, 45), 19, OCHRE, true)
 	_label(left, summary, Rect2(155, 424, 370, 37), 16, BONE, true)
@@ -283,15 +288,61 @@ func _visibility() -> void:
 	)
 	figures.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 	set_process(active)
+	set_process_input(active)
 	if not active:
 		personal.hide()
 		stylist.cancel()
 		_cancel()
 		compare = false
+
+
+func _reset_gesture() -> void:
+	dragging = false
+	preview_touches.clear()
+	pinch_span = 0.
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_reset_gesture()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not event.pressed:
+		preview_touches.erase(event.index)
+		if preview_touches.is_empty():
+			pinch_span = 0.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
 		dragging = false
 
 
+func _touch_span() -> float:
+	var points := preview_touches.values()
+	return maxf(1., points[0].distance_to(points[1]))
+
+
 func _rotate(event: InputEvent) -> void:
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if event is InputEventScreenTouch and event.pressed and preview_touches.size() < 2:
+		dragging = false
+		preview_touches[event.index] = event.position
+		if preview_touches.size() == 2:
+			pinch_span = _touch_span()
+	if event is InputEventScreenDrag and preview_touches.has(event.index):
+		preview_touches[event.index] = event.position
+		if preview_touches.size() == 2:
+			var span := _touch_span()
+			if absf(span - pinch_span) >= maxf(6., pinch_span * .12):
+				if closeup != (span > pinch_span):
+					_zoom()
+				pinch_span = span
+		elif pinch_span == 0.:
+			turn += event.relative.x * .013
+	if not preview_touches.is_empty():
+		return
+	if event is InputEventMagnifyGesture and event.factor != 1. and closeup != (event.factor > 1.):
+		_zoom()
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			dragging = event.pressed
@@ -301,8 +352,6 @@ func _rotate(event: InputEvent) -> void:
 			closeup = event.button_index == zoom_in_button
 			_frame()
 	if event is InputEventMouseMotion and dragging:
-		turn += event.relative.x * .013
-	if event is InputEventScreenDrag:
 		turn += event.relative.x * .013
 
 
@@ -570,6 +619,21 @@ func _pack() -> void:
 	ordered.emit(verb + ":" + inspected.id)
 
 
+static func fitting_order(item: Dictionary, hero_id: String) -> String:
+	var owner: String = item.get("owner_id", "")
+	if item.equipped or owner:
+		return "outfit:%s:remove:%s" % [owner if owner else hero_id, item.id]
+	return "outfit:%s:wear:%s" % [hero_id, item.id] if hero_id else ""
+
+
+func request_fitting(command: String) -> void:
+	var now := Time.get_ticks_msec()
+	if command.is_empty() or now < fitting_until:
+		return
+	fitting_until = now + 350
+	ordered.emit(command)
+
+
 func _equip() -> void:
 	if inspected.is_empty():
 		browse.emit("craft")
@@ -578,11 +642,7 @@ func _equip() -> void:
 		_review("release")
 		return
 	compare = false
-	if reserve:
-		var verb := "remove" if inspected.equipped else "wear"
-		ordered.emit("outfit:" + who + ":" + verb + ":" + inspected.id)
-	else:
-		ordered.emit("equip:" + inspected.id)
+	request_fitting(fitting_order(inspected, who))
 
 
 func _reserve(item: Dictionary) -> bool:
