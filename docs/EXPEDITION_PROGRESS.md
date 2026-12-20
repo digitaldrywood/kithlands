@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Rowan in the opening scene
+
+The chapter card now reads the same live portrait as the party bar. Before, [Rowan without silver wings](proofs/expedition-buckler-rkA7kVAO/resume.jpg) appeared after choosing that headpiece. [The same character on build 21950](proofs/expedition-cameo-6S7CAYzD/rowan.jpg) wears it in the creator, introduction and HUD after reload. Verified in headless Chrome with `node client/e2e/expedition-headwear.mjs 21950 --draft` and with the headless field_dialogue_test.
+
 ## December 19 · The first shield
 
 The Mill Warden carries a blue buckler with an iron boss. The Oathkeeper carries a bronze sun over red. Compare [Alden before and after](proofs/expedition-buckler-rkA7kVAO/compare.jpg) on builds 21946 and 21949. [Eight shield bearers and three practice moves](proofs/expedition-buckler-rkA7kVAO/roster.jpg) include the switch to Pine Hunter. [Creating and resuming Rowan](proofs/expedition-buckler-rkA7kVAO/resume.jpg) used `node client/e2e/expedition-headwear.mjs 21949 --practice` and a private Chrome profile.

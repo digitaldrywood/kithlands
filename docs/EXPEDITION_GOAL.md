@@ -637,7 +637,7 @@ Improve:
 - [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
 - [x] Equipment attachment
 - [ ] Character customization · [Rook and Fenn crest shapes](EXPEDITION_PROGRESS.md#december-19--volcanic-and-aquatic-crests) verified through save and reload. · [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) verified on desktop and emulated touch.
-- [ ] Visible individuality between characters · [Nine quest givers](proofs/expedition-residents-xBmXw4RT/hosts.webp) keep their field faces, headwear and clothing in dialogue. Wider cast review remains open.
+- [ ] Visible individuality between characters · [The opening portrait](EXPEDITION_PROGRESS.md#december-19--rowan-in-the-opening-scene) reflects the saved appearance. [Nine quest givers](proofs/expedition-residents-xBmXw4RT/hosts.webp) keep their field faces, headwear and clothing in dialogue. Wider cast review remains open.
 
 Maintain a diverse set of original playable societies including aquatic,
 volcanic, treant, human, dwarven, elven, ogre and frost-oriented peoples,

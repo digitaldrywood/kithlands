@@ -23,7 +23,7 @@ var skip := Button.new()
 var last_key := ""
 var first := true
 var elapsed := 0.0
-var portrait: Texture2D
+var hero_id := ""
 var face := Vector2.ZERO
 var horizon := 210.0
 var radius := 65.0
@@ -124,7 +124,7 @@ func refresh(data: Dictionary) -> void:
 
 func _present(story: Dictionary, hero: Dictionary, contract: bool) -> void:
 	panorama.texture = SATCHEL.LAND[hero.id]
-	portrait = HUD.PORTRAITS[hero.id]
+	hero_id = hero.id
 	headline.text = story.name
 	byline.text = ("%s   ·   %s" % [hero.name, hero.get("ancestry", "")]).to_upper()
 	chapter.text = hero.get("homeland", hero.title)
@@ -204,7 +204,7 @@ func _paint() -> void:
 		ornament.draw_circle(p, 1.0 + i % 3 * 0.45, tint)
 	ornament.draw_circle(face, radius + 5, NIGHT)
 	ornament.draw_texture_rect(
-		portrait, Rect2(face - Vector2.ONE * radius, Vector2.ONE * radius * 2), false
+		HUD.portrait(hero_id), Rect2(face - Vector2.ONE * radius, Vector2.ONE * radius * 2), false
 	)
 	for r in [radius + 1, radius + 5]:
 		ornament.draw_arc(face, r, 0, TAU, 72, GOLD, 1.8, true)
