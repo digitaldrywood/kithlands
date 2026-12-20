@@ -141,7 +141,13 @@ func _cover(found: bool) -> void:
 		ornament.visible = not found and ornament.mesh != null
 
 
-func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, accent: Color) -> void:
+func fit(
+	items: Dictionary, armor: String, role: String, tints: Dictionary, accent: Color, starter := ""
+) -> void:
+	var buckler := starter == "Stonecut" and not items.has("off_hand")
+	if buckler:
+		items = items.duplicate()
+		items.off_hand = {"role": role, "form": starter, "rarity": "common"}
 	_cover(items.has("head"))
 	var robed := armor == "Cloth"
 	for sleeve in _sleeves:
@@ -204,6 +210,8 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 		):
 			continue
 		var section: String = "gaiter" if robed and anchor.part == "feet" else anchor.part
+		if buckler and section == "off_hand":
+			section = "buckler"
 		var rarity := maxi(0, tints.keys().find(item.rarity))
 		var profile := _wearer if anchor.part == "head" else ""
 		var key := [

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · The first shield
+
+The Mill Warden carries a blue buckler with an iron boss. The Oathkeeper carries a bronze sun over red. Compare [Alden before and after](proofs/expedition-buckler-rkA7kVAO/compare.jpg) on builds 21946 and 21949. [Eight shield bearers and three practice moves](proofs/expedition-buckler-rkA7kVAO/roster.jpg) include the switch to Pine Hunter. [Creating and resuming Rowan](proofs/expedition-buckler-rkA7kVAO/resume.jpg) used `node client/e2e/expedition-headwear.mjs 21949 --practice` and a private Chrome profile.
+
+The buckler is part of the starter costume. It adds no armor, inventory item or save field. The support test checks real shield replacement, unequipping, grip, guard and healing. Headless Godot passed field_support_test, field_gear_test and field_inspection_test. The earlier full `make test` passed at 42ad7573. Go vet and the affected kit, supply and contract suites passed on the later server changes.
+
 ## December 19 · Recalling a party during a contract
 
 On The Cracked Sluice, pressing 8 out of combat [asks before abandoning the run](proofs/expedition-recall-gNcQ5KGR/choice.webp). [In Chrome](proofs/expedition-recall-gNcQ5KGR/result.jpg), Stay kept Alden, Rook and Mira on the quay. Confirming on the second attempt started the 1.2 second cast, returned the party to camp and put Recall on cooldown. The matching server tests cover nine homelands, including a stale confirmation after Stay, a mismatched exit command, emergency casting in a fight and victory during the cast.

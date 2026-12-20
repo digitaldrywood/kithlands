@@ -94,6 +94,8 @@ func build(
 			_fin(false)
 		"fluke":
 			_fin(true)
+		"buckler":
+			_buckler(item.role == "Healer")
 		"off_hand":
 			match item.get("form", item.role):
 				"Longbow":
@@ -539,6 +541,39 @@ func _fin(tip: bool) -> void:
 		_emblem(at + u * r * .94, .019 if tip else .032)
 
 
+func _buckler(sun: bool) -> void:
+	var bronze := Color("b58a54")
+	var iron := Color("52606b")
+	var edge := _section(Z * .013, X * .217, UP * .217)
+	var rear := _section(-Z * .012, X * .212, UP * .212)
+	var lip := _section(Z * .027, X * .201, UP * .201)
+	var board := _section(Z * .022, X * .185, UP * .185)
+	var hub := _section(Z * .052, X * .094, UP * .094)
+	var boss := _section(Z * .063, X * .082, UP * .082)
+	var cap := _section(Z * .105, X * .044, UP * .044)
+	_join(edge, rear, iron, .32)
+	_join(lip, edge, bronze, .34)
+	_join(board, lip, iron, .29)
+	var paint := Color("482126") if sun else Color("18324a")
+	var boss_metal := bronze if sun else iron
+	for i in board.size():
+		var panel := paint.lightened(.07) if not sun and i in [0, 1, 9, 10] else paint
+		_quad(hub[i - 1], hub[i], board[i], board[i - 1], panel, .04)
+	_join(boss, hub, bronze, .36)
+	_join(cap, boss, boss_metal, .31)
+	for i in cap.size():
+		_triangle(cap[i], cap[i - 1], Z * .117, boss_metal, .31)
+		_triangle(rear[i - 1], rear[i], Z * .027, HIDE, .04)
+		if i % 2 == 0:
+			var stud := lip[i] * .96
+			_gem(stud, X * .009, UP * .009, Z * .009, bronze, .35)
+		if sun and i % 2 == 0:
+			var point := board[i] * .94 + Z * .011
+			var wing := (board[i] - board[i - 1]) * .32
+			_triangle(hub[i] - wing, hub[i] + wing, point, bronze, .3)
+	_shield_back(false, .013)
+
+
 func _shield() -> void:
 	var shape := [
 		Vector2(0, .36),
@@ -681,7 +716,7 @@ func _disc(form: String) -> void:
 	_shield_back(frost)
 
 
-func _shield_back(small := false) -> void:
+func _shield_back(small := false, depth := .061) -> void:
 	# The boss stands proud of the wrist. Bring its leather grip back to
 	# the shared palm centre, even as the elbow and forearm turn in a brace.
 	var hold := (
@@ -691,7 +726,7 @@ func _shield_back(small := false) -> void:
 	_wand(hold - UP * wing, hold + UP * wing, .021, HIDE, .04)
 	for side: float in [-1., 1.]:
 		var end := hold + UP * wing * side
-		var foot := UP * wing * side + Z * (.056 if small else .061)
+		var foot := UP * wing * side + Z * (.056 if small else depth)
 		_wand(end, foot, .016, trim, .24)
 		_wand(end, end - UP * .028 * side, .024, trim)
 		_wand(foot - Z * .021, foot + Z * .015, .034, STEEL)

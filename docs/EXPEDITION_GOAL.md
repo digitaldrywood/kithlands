@@ -383,7 +383,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Align reef fish and orchard insects with their turns and carry surface light onto scales](EXPEDITION_PROGRESS.md#december-19--banking-over-the-reef-and-orchard)
 - [x] [Warn when a second hero approaches the selected enemy’s threat leader](EXPEDITION_PROGRESS.md#december-19--watching-the-tanks-lead)
 - [x] [Keep the next hunt and its level visible when loot is waiting at camp](EXPEDITION_PROGRESS.md#december-19--the-next-hunt-and-the-pouch)
-- [x] [Compare level-one stats and actual starter weapons before choosing a class](EXPEDITION_PROGRESS.md#december-19--the-first-character-sheet)
+- [x] [Compare level-one stats and actual starter weapons before choosing a class](EXPEDITION_PROGRESS.md#december-19--the-first-character-sheet) [Starter shields](EXPEDITION_PROGRESS.md#december-19--the-first-shield) follow the selected career.
 - [x] [Show solo players where to recruit their first companion](EXPEDITION_PROGRESS.md#december-19--recruiting-from-the-field)
 - [x] [Warn when moving into attack range may draw another patrol](EXPEDITION_PROGRESS.md#december-19--before-a-linked-pull)
 - [x] [Remember a conversation while updating the next lead](EXPEDITION_PROGRESS.md#december-19--linns-original-clue)

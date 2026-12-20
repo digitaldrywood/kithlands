@@ -106,10 +106,20 @@ func _check_build(id: String, card: Dictionary) -> void:
 	var gear := {
 		"equipped": true, "role": card.role, "slot": "off_hand", "rarity": "rare", "level": 9
 	}
+	var starter: Mesh
+	var buckler: bool = card.starter_prop == "Stonecut"
 	for kit in [[], [gear]]:
 		a.attire.refresh(kit, card.role, card.title, card)
-		if kit:
-			_grip(a.attire.relics.harness._left, card.title)
+		var off_hand: MeshInstance3D = a.attire.relics.harness._left
+		if kit or buckler:
+			check(off_hand.visible and off_hand.mesh != null, build + " missing off-hand")
+			_grip(off_hand, card.title)
+		if buckler:
+			if kit:
+				check(off_hand.mesh != starter, build + " real shield not fitted")
+			else:
+				starter = off_hand.mesh
+				check(not a.attire._worn.details.has("off_hand"), build + " cosmetic counted as gear")
 		for grade in [-.16, .16]:
 			bones.footing = func(p: Vector3) -> float: return p.z * grade
 			for i in 65:
@@ -157,7 +167,7 @@ func _check_build(id: String, card: Dictionary) -> void:
 								check(facing.y.y > .9, build + " inverted lantern")
 				if frame == 14:
 					check(bones.support.weight > .95 and a.attack == 0., build + " lost gesture")
-					if guarding and kit:
+					if guarding and (kit or buckler):
 						var shield: MeshInstance3D = a.attire.relics.harness._left
 						check(shield.visible, build + " missing shield")
 						var normal := shield.global_basis.z.normalized()
@@ -170,6 +180,9 @@ func _check_build(id: String, card: Dictionary) -> void:
 			)
 		if card.title == "Oathkeeper":
 			_check_handoff(a, build)
+	if buckler:
+		a.attire.refresh([], card.role, card.title, card)
+		check(a.attire.relics.harness._left.mesh == starter, build + " missing starter after unequip")
 	a.gesture("attack")
 	a._process(STEP)
 	var clock := a.attack
