@@ -353,6 +353,11 @@ func _run() -> void:
 	curtain.refresh(camp)
 	curtain.refresh(start)
 	check(curtain.visible, "chapter introduction")
+	var wheel := InputEventMouseButton.new()
+	wheel.pressed = true
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	curtain._input(wheel)
+	check(curtain.visible, "scroll skipped introduction")
 	curtain.refresh(camp)
 	check(not curtain.visible, "return to camp dismisses introduction")
 	start.contract_id = "alden"

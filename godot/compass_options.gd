@@ -101,6 +101,8 @@ func _gui_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton or not event.pressed:
 		return
 	accept_event()
+	if event.canceled or event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return
 	if not panel.has_point(event.position) or event.button_index == MOUSE_BUTTON_RIGHT:
 		hide()
 		return

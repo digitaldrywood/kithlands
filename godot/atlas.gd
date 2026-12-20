@@ -394,8 +394,12 @@ func _gui_input(event: InputEvent) -> void:
 		if expanded:
 			queue_redraw()
 	if event is InputEventMouseButton and event.pressed:
+		accept_event()
+		if event.canceled or event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			return
 		if coaches.opened:
-			coaches.click(self, event.position)
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				coaches.click(self, event.position)
 		elif compass.menu.has_point(event.position):
 			options.display()
 		elif not expanded:
@@ -441,7 +445,6 @@ func _gui_input(event: InputEvent) -> void:
 			):
 				destination.emit(unproject(p))
 				_close_chart(event)
-		accept_event()
 
 
 # A small painted relief generated once per layer. The exact floor mask is sampled

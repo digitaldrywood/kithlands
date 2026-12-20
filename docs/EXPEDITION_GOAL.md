@@ -293,7 +293,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Prioritize a lethal cast over an earlier survivable hit when the tank has one interrupt](EXPEDITION_PROGRESS.md#december-18--interrupting-a-lethal-cast)
 - [x] [Steer emergency dodges away from idle patrols when time allows](EXPEDITION_PROGRESS.md#december-18--dodging-near-a-patrol)
 - [x] [Keep ranged companions clear of unselected patrols when a safe firing lane exists](EXPEDITION_PROGRESS.md#december-18--changing-leaders-near-a-patrol)
-- [x] [Place companions in formation on arrival by ferry and coach](EXPEDITION_PROGRESS.md#december-18--arriving-together)
+- [x] [Place companions in formation on arrival by ferry and coach](EXPEDITION_PROGRESS.md#december-18--arriving-together) [Check coach purchases with mouse and touch](EXPEDITION_PROGRESS.md#december-19--paying-for-the-coach).
 - [x] [Allow explicit travel from the tracker at an unlocked crossing](EXPEDITION_PROGRESS.md#december-18--boarding-at-the-crossing)
 - [x] [Show the return crossing before distant Vale objectives](EXPEDITION_PROGRESS.md#december-18--finding-the-return-ferry)
 - [x] [Reward returning the stolen toll seal with lower coach fares](EXPEDITION_PROGRESS.md#december-18--the-price-of-the-second-toll)

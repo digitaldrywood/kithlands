@@ -83,6 +83,8 @@ func _input(event: InputEvent) -> void:
 		):
 			return
 	elif (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+		if event.canceled or (event is InputEventMouseButton and event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
+			return
 		_dismiss()
 	else:
 		return

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Paying for the coach
+
+On build 21950 a wheel tick over Buy pass and travel spent 120 gold. On build 21951, [mouse and touch emulation](proofs/expedition-coach-qMOk9W8E/pass.jpg) each started at camp with five unlocked routes. Scrolling both ways, middle-clicking and right-clicking sent no coach commands and preserved position and 2,000 gold. A left-click or tap sent one purchase, leaving 1,880 gold in Candlefen. Headless atlas_test, field_dialogue_test and the Go TestCoach cases passed. Scrolling also leaves compass preferences and chapter cards alone.
+
 ## December 19 · Rowan in the opening scene
 
 The chapter card now reads the same live portrait as the party bar. Before, [Rowan without silver wings](proofs/expedition-buckler-rkA7kVAO/resume.jpg) appeared after choosing that headpiece. [The same character on build 21950](proofs/expedition-cameo-6S7CAYzD/rowan.jpg) wears it in the creator, introduction and HUD after reload. Verified in headless Chrome with `node client/e2e/expedition-headwear.mjs 21950 --draft` and with the headless field_dialogue_test.

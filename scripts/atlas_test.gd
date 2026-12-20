@@ -419,6 +419,41 @@ func _check_service_map() -> void:
 	chart.free()
 
 
+func _check_coach_payment() -> void:
+	var chart := ATLAS.new()
+	root.add_child(chart)
+	var orders := []
+	chart.options.ordered.connect(func(command): orders.append(command))
+	var click := InputEventMouseButton.new()
+	click.pressed = true
+	click.position = Vector2(50, 50)
+	var area := Rect2(0, 0, 100, 100)
+	chart.options.panel = area
+	chart.options.zones.resize(7)
+	chart.options.zones[6] = area
+	for button in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_MIDDLE]:
+		click.button_index = button
+		chart._gui_input(click)
+		chart.options._gui_input(click)
+		check(not chart.expanded and chart.options.objective, "Scroll changed the compass")
+	for device in [0, InputEvent.DEVICE_ID_EMULATION]:
+		chart.toggle()
+		chart.coaches.opened = true
+		chart.coaches.route = "Candlefen"
+		chart.coaches.chosen = "brine:pass:120"
+		chart.coaches.buttons[area] = "confirm"
+		click.device = device
+		for button in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			click.button_index = button
+			chart._gui_input(click)
+			check(orders.is_empty() and chart.coaches.opened, "Payment without a primary click")
+		click.button_index = MOUSE_BUTTON_LEFT
+		chart._gui_input(click)
+		check(orders == ["coach:brine:pass:120"] and not chart.expanded, "Pass confirmation failed")
+		orders.clear()
+	chart.free()
+
+
 func _check_map_clicks() -> void:
 	var chart := ATLAS.new()
 	root.add_child(chart)
@@ -485,6 +520,7 @@ func _run() -> void:
 		await _host_proof(out)
 	_check_region_levels()
 	_check_map_clicks()
+	_check_coach_payment()
 	_check_service_map()
 	_check_vault()
 	_check_inlays()
