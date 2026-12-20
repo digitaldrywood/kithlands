@@ -60,8 +60,8 @@ func (f *fieldSession) travelToObjective(home, target string) bool {
 		if f.fellowGift(home) != "" {
 			return false
 		}
-	case detourID(home):
-		if f.Marks[target] == 0 || f.done(target) {
+	case detourID(home), "keepsake_" + home:
+		if f.pendingErrandKey(home) != target {
 			return false
 		}
 	default:
@@ -131,7 +131,9 @@ func (f *fieldSession) resumeErrand(id string) bool {
 
 func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 	f.detourFrame(d, frame)
-	if f.resumeErrand(d.ID) {
+	if f.hasKeepsake(d.ID) && f.journalView().Pinned == "keepsake_"+d.ID {
+		frame.Detour.Reminder = f.keepsakeEntry(d).Description
+	} else if f.resumeErrand(d.ID) {
 		frame.Detour.Reminder = d.Detour.Active
 		if frame.Detour.Status == "ready" {
 			frame.Detour.Reminder = d.Detour.Ready
@@ -163,7 +165,7 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 		hunt := &f.economy.Hunts.Homelands[d.ID].huntTarget
 		row := f.huntEntry(hunt, frame.Story.Name, d.stepID(councilVisit))
 		frame.Quests = append([]journalEntry{row}, frame.Quests...)
-		if pin := f.journalView().Pinned; row.TrophySite != nil && pin != detourID(d.ID) && pin != fellowID(d.ID, 0) {
+		if pin := f.journalView().Pinned; row.TrophySite != nil && !f.canPinDetour(pin) && pin != fellowID(d.ID, 0) {
 			frame.Story.Level = row.Level
 			frame.Story.Description = row.Description
 			if pin != hunt.ID {

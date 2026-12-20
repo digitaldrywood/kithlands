@@ -153,6 +153,13 @@ func (f *fieldSession) localErrandKey(name string) string {
 	return ""
 }
 
+func (f *fieldSession) pendingErrandKey(name string) string {
+	if f.Marks[detourID(name)] == 0 && !f.hasKeepsake(name) {
+		return ""
+	}
+	return f.localErrandKey(name)
+}
+
 func (f *fieldSession) canPinDetour(id string) bool {
 	return id != "" && id == f.localErrandKey(f.errandID())
 }
@@ -861,19 +868,26 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		frame.Detour.Roost = stopID(d.ID, n)
 		row.Description = p.Nest + " " + p.Stops[n].Name + ".\n" + row.Description
 	}
+	if !t.done && f.Refill[hollowChest(d.ID)] == 1 {
+		row.Description += "\nAfter this errand, show " + p.Host + " the " + p.Hollow.Keepsake.Item + " from " + p.Hollow.Name + "."
+	}
 	frame.Quests = append([]journalEntry{row}, frame.Quests...)
 	if d.ID == f.errandID() && f.hasKeepsake(d.ID) {
-		k := p.Hollow.Keepsake
-		label := "Return to " + p.Host
 		frame.Detour.Destination = frame.Detour.Host
-		delivery := journalEntry{
-			ID: "keepsake_" + d.ID, Name: k.Title, Region: row.Region, Level: p.Level,
-			Local: true, Ready: true, Progress: "1 / 1", Reward: fmt.Sprintf("%d gold", k.Gold),
-			Description: "Show " + p.Host + " the " + k.Item + " from " + p.Hollow.Name + ".",
-			TurnIn:      p.Host, TurnInPlace: p.Stops[0].Name, Label: label,
-			Objective: label + " · " + p.Stops[0].Name, Action: "use:" + frame.Detour.Host,
-		}
-		frame.Quests = append([]journalEntry{delivery}, frame.Quests...)
+		frame.Quests = append([]journalEntry{f.keepsakeEntry(d)}, frame.Quests...)
+	}
+}
+
+func (f *fieldSession) keepsakeEntry(d storyDef) journalEntry {
+	p := d.Detour
+	k := p.Hollow.Keepsake
+	label := "Return to " + p.Host
+	return journalEntry{
+		ID: "keepsake_" + d.ID, Name: k.Title, Region: f.almanac.Places[d.ID].Name, Level: p.Level,
+		Local: true, Ready: true, Progress: "1 / 1", Reward: fmt.Sprintf("%d gold", k.Gold),
+		Description: "Show " + p.Host + " the " + k.Item + " from " + p.Hollow.Name + ".",
+		TurnIn:      p.Host, TurnInPlace: p.Stops[0].Name, Label: label,
+		Objective: label + " · " + p.Stops[0].Name, Action: "use:" + stopID(d.ID, 0),
 	}
 }
 

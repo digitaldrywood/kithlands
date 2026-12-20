@@ -64,6 +64,10 @@ func TestPartyFixture(t *testing.T) {
 			t.Fatal("expected a recruited hero", id)
 		}
 		f.Chapters = map[string]int{id: len(f.story(id).Steps)}
+		if os.Getenv("KITHLANDS_PACK_FIXTURE") == "keepsake" {
+			f.questItem("done:"+detourID(id), 1)
+			f.Refill[hollowChest(id)] = 1
+		}
 	}
 	f.awardXP(f.rules.Levels[5])
 	f.rest(&f.Progress)

@@ -31,8 +31,13 @@ const exitSite = process.argv
 const guardian =
   !!exitSite || !!boat || process.argv.includes("--wild-guardian");
 const bellLedger = process.argv.includes("--bell-ledger");
+const keepsakeCamp = process.argv.includes("--keepsake-camp");
 const fromCamp =
-  guardian || targetTurn || bellLedger || process.argv.includes("--from-camp");
+  guardian ||
+  targetTurn ||
+  bellLedger ||
+  keepsakeCamp ||
+  process.argv.includes("--from-camp");
 const veteranGuide = process.argv.includes("--veteran-guide");
 const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
@@ -42,8 +47,8 @@ const returning =
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const subjects =
-  guardian || targetTurn || bellLedger || keepsake
-    ? [[guardian || keepsake ? "alden" : "rook"]]
+  guardian || targetTurn || bellLedger || keepsake || keepsakeCamp
+    ? [[guardian || keepsake || keepsakeCamp ? "alden" : "rook"]]
     : roster || founder
       ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
           .filter(({ id }) => !founder || id === founder)
@@ -124,6 +129,7 @@ for (const [hero, skill] of subjects) {
     );
   } else if (
     bellLedger ||
+    keepsakeCamp ||
     veteranGuide ||
     (fromCamp && process.argv.includes("--pause-guide"))
   ) {
@@ -136,7 +142,11 @@ for (const [hero, skill] of subjects) {
           ...process.env,
           KITHLANDS_PARTY_FIXTURE: save,
           KITHLANDS_VISIT_FIXTURE: hero,
-          KITHLANDS_PACK_FIXTURE: bellLedger ? "ledger" : "",
+          KITHLANDS_PACK_FIXTURE: bellLedger
+            ? "ledger"
+            : keepsakeCamp
+              ? "keepsake"
+              : "",
         },
         stdio: "inherit",
       },
@@ -261,6 +271,36 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (keepsakeCamp) {
+      const pending = first.roster.find((h) => h.id === hero).pending_errand;
+      assert.equal(pending.id, "keepsake_alden");
+      assert.equal(pending.turn_in, "Kit");
+      await page.keyboard.press("j");
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: join(dir, "camp.png") });
+      await page.mouse.click(260, 174);
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: join(dir, "selected.png") });
+      const travel = page.waitForResponse(
+        (r) =>
+          r.url().includes("/step?") &&
+          r.request().postDataJSON()?.action ===
+            "story:visit:" + hero + ":" + pending.id,
+        { timeout: 8000 },
+      );
+      await page.mouse.click(980, 580);
+      const back = await (await travel).json();
+      await position();
+      await page.waitForTimeout(1200);
+      await page.screenshot({ path: join(dir, "arrived.png") });
+      assert.equal(back.guidance, pending.id);
+      assert.equal(back.detour.reminder, pending.description);
+      assert.equal(back.visiting, hero);
+      assert.equal(back.party.length, 3);
+      assert(!back.path?.length);
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (keepsake) {
       const entry = first.quests.find((q) => q.id === "keepsake_alden");
       assert.equal(first.guidance, entry.id);

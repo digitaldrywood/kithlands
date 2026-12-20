@@ -620,10 +620,17 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		if v.Roster[i].VisitOpen {
 			v.Roster[i].Hunt = f.huntPreview(h.ID)
 		}
-		if h.ID != f.errandID() && f.Marks[detourID(h.ID)] > 0 && !f.done(detourID(h.ID)) {
-			var local fieldFrame
-			f.detourFrame(f.story(h.ID), &local)
-			row := &local.Quests[0]
+		if key := f.pendingErrandKey(h.ID); h.ID != f.errandID() && key != "" {
+			d := f.story(h.ID)
+			var row journalEntry
+			if key == detourID(h.ID) {
+				var local fieldFrame
+				f.detourFrame(d, &local)
+				row = local.Quests[0]
+			} else {
+				row = f.keepsakeEntry(d)
+			}
+			row.Local = false
 			row.Region = h.Homeland
 			row.Action = ""
 			row.Label = h.Homeland
@@ -631,7 +638,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 				row.Action = "story:errand:" + h.ID
 				row.Label = h.Name
 			}
-			v.Roster[i].PendingErrand = row
+			v.Roster[i].PendingErrand = &row
 		}
 		// A paused recruitment resumes on personal XP. An active legacy
 		// story can still use company level until it returns to camp.

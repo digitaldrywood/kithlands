@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Returning with a keepsake from camp
+
+After finding a keepsake before the errand, the chest receipt and the local journal now name the prerequisite. Once the errand is complete, J → Active keeps the return visible away from home. Resume solo before recruitment or use Travel & track with the company. Neither action walks to the host. The first [Chrome arrival](proofs/expedition-return-Fe7utcte/camp.webp) pointed to the workshop despite the correct pin. The [revised arrival](proofs/expedition-return-Fe7utcte/tracked.webp) names Kit and his brass bread stamp. `node client/e2e/expedition-turn.mjs 22235 --keepsake-camp` checked three travelers, the arrival reminder, pin and absence of a walking route. `go test . -run '^Test(HomelandVisit|ChestPickupReceipt|KeepsakeFromCamp|UnfinishedErrandReturn|KeepsakeReturn)$' -count=1` in server/cmd/mill_preview covered all nine homelands with solo and party returns from camp, refusal away from camp, reloads and removal after payment.
+
 ## December 20 · Taking a keepsake home
 
 [Kit’s brass bread stamp](proofs/expedition-stamp-RLVFqHS1/return.webp) now has its own ready quest after both the local errand and the chest are complete. In the homeland, pin the return in J to find the host and check the reward. Returning the item closes that objective and preserves the original entry. `go test . -run '^Test(KeepsakeReturn|HomelandHollows|Journal|Detour|HomelandVisit)' -count=1` passed in server/cmd/mill_preview, including reload, unpin, rejection of premature tracking and duplicate payout checks in all nine homelands. `node client/e2e/expedition-turn.mjs 22232 --keepsake` loaded an isolated save at Kit, opened the journal and spoke to him with F. Choosing 1 awarded six gold and cleared the pin. No automated travel was requested.

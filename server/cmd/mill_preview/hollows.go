@@ -235,6 +235,9 @@ func (f *fieldSession) hollowSupplies(id string) (string, []string) {
 		lesson := r.lesson.Label + " supplies · +1 XP per craft"
 		d := f.story(strings.TrimPrefix(id, "relic_"))
 		clue := d.Detour.Hollow.Keepsake.Item + " · Show " + d.Detour.Host
+		if !f.done(detourID(d.ID)) {
+			clue += " after “" + d.Detour.Name + "”"
+		}
 		return pattern + lesson + " • ", append([]string{clue}, append(supplies, lesson)...)
 	}
 	return "", nil

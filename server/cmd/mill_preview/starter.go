@@ -442,8 +442,8 @@ func (f *fieldSession) storyAction(action string) bool {
 		return f.projectAction(task)
 	}
 	if hero, ok := strings.CutPrefix(id, "errand:"); ok {
-		key := detourID(hero)
-		if f.story(hero).ID == "" || f.Marks[key] <= 0 || f.done(key) || f.visitReady(hero) || f.Rescue.Active || f.Progress.HP[f.Leader] <= 0 || !f.storyAction("story:"+hero) {
+		key := f.pendingErrandKey(hero)
+		if f.story(hero).ID == "" || key == "" || f.visitReady(hero) || f.Rescue.Active || f.Progress.HP[f.Leader] <= 0 || !f.storyAction("story:"+hero) {
 			return false
 		}
 		if run, path := f.activeFellow(); run != nil {

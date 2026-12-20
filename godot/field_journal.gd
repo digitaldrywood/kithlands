@@ -394,6 +394,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			return
 		if e.get("hunt"):
 			lines.append("Trophy   ·   " + e.reward)
+		elif e.get("ready") and e.get("reward"):
+			lines.append("Reward   ·   " + e.reward)
 		if not book.state.get("can_swap"):
 			lines.append("Gather at camp or an inn to travel with your party.")
 		lines.append(e.description)

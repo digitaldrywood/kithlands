@@ -318,7 +318,12 @@ func TestChestPickupReceipt(t *testing.T) {
 					names = append(names, name)
 				}
 				slices.Sort(names)
-				want = append(want, d.Detour.Hollow.Keepsake.Item+" · Show "+d.Detour.Host)
+				want = append(want, d.Detour.Hollow.Keepsake.Item+" · Show "+d.Detour.Host+" after “"+d.Detour.Name+"”")
+				if !slices.ContainsFunc(v.Quests, func(q journalEntry) bool {
+					return q.ID == detourID(d.ID) && strings.Contains(q.Description, d.Detour.Hollow.Keepsake.Item) && !q.Done
+				}) {
+					t.Fatal("missing keepsake prerequisite in the journal")
+				}
 				want = append(want, names...)
 				if pattern := f.foundPattern(id); pattern != "" {
 					want = append(want, strings.TrimSuffix(pattern, " • "))

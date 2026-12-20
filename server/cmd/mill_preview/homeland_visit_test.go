@@ -307,6 +307,57 @@ func TestGuideReunion(t *testing.T) {
 	}
 }
 
+func TestKeepsakeFromCamp(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			for _, company := range []bool{false, true} {
+				f := fresh(t)
+				key := "keepsake_" + d.ID
+				action := "story:errand:" + d.ID
+				if company {
+					f = contractParty(t, d.ID)
+					action = "story:visit:" + d.ID + ":" + key
+				}
+				if f.storyAction(action) {
+					t.Fatal("travel without a keepsake")
+				}
+				f.questItem("done:"+detourID(d.ID), 1)
+				f.Refill[hollowChest(d.ID)] = 1
+				f = reloadOrders(t, f)
+				camp := f.frame(false)
+				i := slices.IndexFunc(camp.Roster, func(h fieldHero) bool { return h.ID == d.ID })
+				row := camp.Roster[i].PendingErrand
+				if row == nil || row.ID != key || !row.Ready || row.TurnIn != d.Detour.Host || row.Local || (company && row.Action != "") || (!company && row.Action != action) {
+					t.Fatalf("company %v, lost return at camp %+v", company, row)
+				}
+				party := f.Lineup
+				f.warp(f.place("market").point)
+				if f.storyAction(action) {
+					t.Fatal("departed away from camp")
+				}
+				f.warp(f.rules.Spawn)
+				back := pulse(f, fieldCommand{Action: action})
+				if back.Guidance != key || back.Pinned != key || back.Roster[i].PendingErrand != nil || len(f.path) > 0 || f.errandID() != d.ID {
+					t.Fatalf("company %v, wrong return %q %q %q", company, back.Guidance, back.Pinned, f.errandID())
+				}
+				if back.Detour == nil || !strings.Contains(back.Detour.Reminder, d.Detour.Hollow.Keepsake.Item) || !strings.Contains(back.Detour.Reminder, d.Detour.Host) {
+					t.Fatal("arrival sent the party away from the keepsake owner")
+				}
+				if company && (f.Lineup != party || f.Visiting != d.ID) || !company && f.soloID() != d.ID {
+					t.Fatal("changed journey type")
+				}
+				host := f.place(stopID(d.ID, 0))
+				f.warp(host.point)
+				f.visitDetour(host)
+				f.reply("reply:detour:" + d.ID + ":return")
+				if !f.storyAction("story:leave") || f.frame(false).Roster[i].PendingErrand != nil || f.storyAction(action) {
+					t.Fatal("completed return still offered")
+				}
+			}
+		})
+	}
+}
+
 func TestUnfinishedErrandReturn(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
