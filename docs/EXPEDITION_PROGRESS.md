@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Wearing the first heirloom after a reload
+
+In server, I ran go test ./cmd/mill_preview -run '^TestCareerOrigins$' -v -count=1 -timeout 40m with KITHLANDS_CAREERS set to 1, pledge and repair. Across nine homelands, 38 race and class combinations each reached camp unpledged, through the first pledge with a correct answer and through the second pledge after a mistake and repair. All 114 runs reached level 2 after three encounters without a knockout. Each save reloaded with 10 gold and the expected XP on the receipt. Each founder could equip the one heirloom matching the receipt. The pledge runs retained two gifts for a direct solution and one for a repair. These server runs used guided puzzle input and seed 2048. They do not cover all side quests, old saves or the reverse pairing of answers and pledges.
+
 ## December 20 · Brin returns to a veteran company
 
 The homecoming screen showed 12 personal XP and 2 company XP, but the first regression check showed only +2 XP after recruitment. The first browser pass then exposed a false level 11 announcement and a portrait notice behind the roster guide. The HUD now compares company levels when leaving solo play and uses the paid receipt to keep XP and gold clear of the guide. The item and roster panels still show the heirloom and placement. [Desktop and portrait review](proofs/expedition-returns-v2JCVSST/training.webp) shows two independent saves with different rolls. Both expedition-council.mjs 22205 brin --veteran --keyboard and --veteran --portrait used keyboard dialogue and matched the offer to the receipt. Passed field_notice_test.gd, field_finds_test.gd, TestReserveHomecomingTraining, TestFounderFirstReload, TestVeteranOriginReceipt, TestRecruitCampReview, TestHomecomingBondHandoff, make balance-sim, Prettier, 880 client tests and the Vite build. Physical tablet review remains open.

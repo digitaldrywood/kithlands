@@ -419,12 +419,14 @@ The tour creates a disposable save, sends ordinary player commands to the
 server, and writes local PNGs. Omit FIELD_ORIGINS for the bridge tour.
 Add FIELD_FILM=1 for timed JPEG captures. Proof media stays out of Git.
 
-To check the route from the character picker through the Sunwash ferry, run these commands from the repository root. The first checks a single company’s journey, including both species in each district hunt. The second checks every starting race and class pairing. The third takes both companion story branches in separate campaigns and uses ground movement before out-of-range quest interactions.
+To check the route from the character picker through the Sunwash ferry, run these commands from the repository root. The first checks a single company’s journey, including both species in each district hunt. The second plays each of the 38 starting race and class pairings through three routes. Each run returns to camp, reloads the save and equips the exact heirloom from the quest receipt. The routes skip the pledge, fulfill the first pledge directly or repair a mistake on the second pledge. The third takes both companion story branches in separate campaigns and uses ground movement before out-of-range quest interactions.
 
 ```sh
 cd server
 go test ./cmd/mill_preview -run '^TestWildJourney$' -count=1 -v
-KITHLANDS_CAREERS=1 go test ./cmd/mill_preview -run '^TestCareerOrigins$' -count=1 -v
+for route in 1 pledge repair; do
+  KITHLANDS_CAREERS="$route" go test ./cmd/mill_preview -run '^TestCareerOrigins$' -count=1 -v || break
+done
 KITHLANDS_PILGRIMAGE=2048/grand,7331/grand-alt go test ./cmd/mill_preview -run '^TestPilgrimage$' -timeout=90m -count=1 -v
 ```
 
