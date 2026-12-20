@@ -647,7 +647,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 	}
 	f.suggestEquipment(v, kits)
-	f.guideWorkshop(v, station)
+	f.guideWorkshop(v, station, claims)
 	if f.Studies != nil {
 		for i := range v.Recipes {
 			r := &v.Recipes[i]
@@ -911,16 +911,16 @@ func (f *fieldSession) commerce(command string) {
 			f.prepareDelivery(id, facility)
 			return
 		}
+		id, _, _ = strings.Cut(id, ":review:")
 		if strings.HasPrefix(id, "call_"+rarePrefix) {
-			f.callHomelandHunt(id, facility)
+			f.callHomelandHunt(id, facility, command)
 			return
 		}
 		if strings.HasPrefix(id, "local_") {
-			f.makeTechnique(id, facility)
+			f.makeTechnique(id, facility, command)
 			return
 		}
 		id, personal := strings.CutPrefix(id, "keep:")
-		id, _, reviewed := strings.Cut(id, ":review:")
 		for _, r := range f.economy.Recipes {
 			if r.ID == id {
 				if !f.hasProfession(r.Profession) {
@@ -943,9 +943,7 @@ func (f *fieldSession) commerce(command string) {
 					s.Message = "Review the current order and supplies."
 					return
 				}
-				review := f.batchReview(r, facility.ID, f.ingredientClaims(), personal)
-				if review != nil && command != review.Command || review == nil && reviewed {
-					s.Message = "Review quest supplies before crafting."
+				if !f.approveBatch(r, facility.ID, command, personal) {
 					return
 				}
 				f.craftRecipe(r, personal)

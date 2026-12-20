@@ -17,6 +17,56 @@ func localCard(t *testing.T, v fieldFrame) fieldRecipe {
 	return fieldRecipe{}
 }
 
+func TestRegionalTechniqueQuestSupplies(t *testing.T) {
+	f := contractParty(t, "alden")
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:cloth") {
+		t.Fatal("missing cloth order")
+	}
+	d := f.story("alden")
+	f.warp(f.rules.Spawn)
+	if !f.travelHome(d.ID) {
+		t.Fatal(f.Progress.Message)
+	}
+	f.warp(f.place("bench_" + d.ID).point)
+	f.questItem(d.heritageID(3), 1)
+	for id := range d.localBill() {
+		f.setCount(id, 2)
+	}
+	card := func() fieldRecipe { return localCard(t, f.frame(false)) }
+	r := card()
+	if !r.CanMake || r.BatchReview == nil || !strings.Contains(r.BatchReview.Detail, "Cloth for the ferryman") {
+		t.Fatal("missing quest warning", r.BatchReview, f.Progress.Message)
+	}
+	before := f.count(r.Output)
+	check := func(flax, made int) {
+		t.Helper()
+		if f.count("flax") != flax || f.count(r.Output) != before+made {
+			t.Fatal("unexpected craft", f.count("flax"), f.count(r.Output), f.Progress.Message)
+		}
+	}
+	f.commerce("make:" + r.ID)
+	check(2, 0)
+	f.give("flax", 1)
+	f.commerce(r.BatchReview.Command)
+	check(3, 0)
+	if card().BatchReview != nil {
+		t.Fatal("spare flax should be available")
+	}
+	f.commerce("make:" + r.ID)
+	check(2, 1)
+	f.commerce(r.BatchReview.Command)
+	check(2, 1)
+	next := card().BatchReview
+	if next == nil {
+		t.Fatal("missing warning after using spare flax")
+	}
+	f.commerce(next.Command)
+	check(1, 2)
+	f.commerce(next.Command)
+	check(1, 2)
+}
+
 func TestRegionalTechniques(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

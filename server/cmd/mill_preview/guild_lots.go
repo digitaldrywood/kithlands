@@ -62,6 +62,15 @@ func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string, keep int) *gui
 		Detail:  fmt.Sprintf("%s %d × %s at %d gold each.\n\nGold    %d to %d\nChange    %+d gold", label, n, g.Name, g.Value, f.Gold, f.Gold+delta*n, delta*n),
 	}
 }
+func (f *fieldSession) approveBatch(r fieldRecipe, bench, command string, personal bool) bool {
+	review := f.batchReview(r, bench, f.ingredientClaims(), personal)
+	if review != nil && command != review.Command || review == nil && strings.Contains(command, ":review:") {
+		f.Progress.Message = "Review quest supplies before crafting."
+		return false
+	}
+	return true
+}
+
 func (f *fieldSession) batchReview(r fieldRecipe, bench string, claims ingredientClaims, personal bool) *guildLot {
 	atRisk := false
 	for id, cost := range r.Needs {

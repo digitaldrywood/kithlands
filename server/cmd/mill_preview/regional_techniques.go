@@ -74,7 +74,7 @@ func (f *fieldSession) localRecipe(d storyDef) fieldRecipe {
 
 // Regional recipes never join the portable or general catalogue. Rebuild from
 // the active homeland at command time and demand this exact bench.
-func (f *fieldSession) makeTechnique(id string, site fieldSite) {
+func (f *fieldSession) makeTechnique(id string, site fieldSite, command string) {
 	d := f.heritageStory()
 	if d.ID == "" || id != "local_"+d.ID || site.ID != "bench_"+d.ID {
 		f.Progress.Message = "Visit the homeland workshop for this technique."
@@ -87,6 +87,9 @@ func (f *fieldSession) makeTechnique(id string, site fieldSite) {
 	}
 	if !f.canMake(r, site.Kind) {
 		f.Progress.Message = "Bring " + r.Ingredients + " to " + d.Workshop.Bench + "."
+		return
+	}
+	if !f.approveBatch(r, site.ID, command, false) {
 		return
 	}
 	f.makeRecipe(r)

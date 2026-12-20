@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Preserving quest ingredients at homeland benches
+
+Breadboat curing at the Millstone oven previously spent one of two flax needed for Cloth for the ferryman without warning. [Desktop](proofs/expedition-cloth-4ZJKvmyv/desktop.webp) and [portrait touch emulation](proofs/expedition-cloth-4ZJKvmyv/portrait.webp) show the review, cancellation with both materials unchanged, and one confirmed River hide. Each run issued only the confirmed craft. The server now uses the ordinary batch review for local methods and rare calls, rechecking inventory and claims at the current station. The regression test failed before the fix. It now covers a direct attempt, spare materials, stale and repeated confirmations. Regional techniques, guild lots, quarry and hunt tests, focused race tests and field vet passed.
+
 ## December 20 · Private Mac staging
 
 Exporting the local Mac app now leaves the signed application and compile log. The temporary Godot project had used 212 MiB per build. Both a rejected export with a pre-existing sibling directory and a successful export cleared their private copies. The 153 MiB app at `client/tmp/expedition-22035/Kithlands.app` passed deep signature verification and headless creation, arrival, reload and shutdown. Browser export 22037 passed the Chrome `--target-turn --walk` run. Six storage tests and shell syntax checks passed. No Metal frames or public notarization were tested.

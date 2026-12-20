@@ -114,7 +114,7 @@ func (f *fieldSession) rareCall(d storyDef) fieldRecipe {
 	}
 }
 
-func (f *fieldSession) callHomelandHunt(id string, station fieldSite) {
+func (f *fieldSession) callHomelandHunt(id string, station fieldSite, command string) {
 	d := f.story(f.Visiting)
 	if d.ID == "" || station.ID != "bench_"+d.ID {
 		f.Progress.Message = "Visit the homeland workshop with your party."
@@ -127,6 +127,9 @@ func (f *fieldSession) callHomelandHunt(id string, station fieldSite) {
 	}
 	if id != r.ID || !f.canMake(r, station.Kind) {
 		f.Progress.Message = "Check your quarry and supplies."
+		return
+	}
+	if !f.approveBatch(r, station.ID, command, false) {
 		return
 	}
 	f.makeRecipe(r)
