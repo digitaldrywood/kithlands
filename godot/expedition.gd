@@ -865,7 +865,11 @@ func _open_duel(opponent) -> void:
 		return
 	var eye := Vector3(-4.4, 0., 11.65).normalized()
 	var behind := separation.normalized()
-	if eye.dot(behind) < -.15:
+	var alignment := eye.dot(behind)
+	if opponent.anchor_height > 4. and separation.length() < 2.5 and absf(alignment) > .7:
+		var yaw := eye.signed_angle_to(behind, Vector3.UP)
+		_turn_view(yaw - (1.14 if yaw >= 0. else -1.14), .12)
+	elif alignment < -.15:
 		_turn_view(eye.signed_angle_to(behind, Vector3.UP), .19)
 
 
@@ -2138,6 +2142,8 @@ func _combat_ease(dt: float) -> float:
 
 func _follow_party(dt: float) -> void:
 	var framing_ease := _combat_ease(dt)
+	if dt == 0. and combat_leader:
+		framing_ease = 1.
 	var reduced: bool = shelf.settings.values.motion > 0
 	_advance_zoom(dt, reduced)
 	var working := 0.
@@ -2253,6 +2259,8 @@ func _follow_party(dt: float) -> void:
 	var share := 0.
 	var line := Vector3.ZERO
 	var span_needed := 0.
+	var boss_lift := 0.
+	var span_limit := 1.52
 	var party_bias := Vector3.ZERO
 	var party_weight := 0.
 	if other and other.visible and not other.down:
@@ -2264,7 +2272,12 @@ func _follow_party(dt: float) -> void:
 		var portrait_fit := 1. - smoothstep(.7, 1., aspect)
 		share = smoothstep(1.5, 2.85, distance) if reduced else smoothstep(2.1, 3.65, distance)
 		share = lerpf(share, smoothstep(.85, 1.9, distance), portrait_fit)
+		var height := float(other.anchor_height)
+		var broad := smoothstep(2.5, 2.95, height)
+		var tall := smoothstep(3., 5.1, height)
+		share = maxf(share, maxf(tall, broad * portrait_fit))
 		share *= 1. - smoothstep(8., 11., distance)
+		boss_lift = (1.16 + .52 * portrait_fit) * tall * share
 		var width := distance if reduced else absf(line.dot(toward_eye.cross(Vector3.UP)))
 		var along := distance if reduced else absf(line.dot(toward_eye))
 		# Reserve a metre past each endpoint and allow for foreshortening.
@@ -2318,11 +2331,16 @@ func _follow_party(dt: float) -> void:
 			span_needed = maxf(span_needed, .72 + .075 * (near_edge - far_edge) + .075 * foreground)
 		else:
 			party_weight = 0.
-	var required := minf(1.52, span_needed)
+		if broad > 0.:
+			var vertical_fit := maxf(.74, height * .24) * broad
+			var shoulder_room := maxf(0., height * .36 - 1.)
+			span_needed = maxf(span_needed + shoulder_room / (4.35 * aspect), vertical_fit)
+			span_limit += .16 * tall
+	var required := minf(span_limit, span_needed)
 	if not hud.visible:
 		ranged_view = 0.
 		steady_span = 0.
-	elif reduced:
+	elif reduced or boss_lift > 0.:
 		if ranged_view > 0.:
 			steady_span = view + ranged_view
 		steady_span = lerpf(steady_span, required * maxf(share, party_weight), framing_ease)
@@ -2350,13 +2368,9 @@ func _follow_party(dt: float) -> void:
 			var wide := toward_eye * ahead * .52
 			bias = (toward.limit_length(2.7) * .46).lerp(wide, smoothstep(.54, .73, view))
 			bias = bias.lerp(line * .5 + Vector3.UP * .35, share)
-			# Keep a tall opponent's face below the cast timer while the
-			# leader and the near edge of the danger circle stay in frame.
-			var tall := smoothstep(3.3, 5.1, float(other.anchor_height))
-			var melee := 1. - smoothstep(2.7, 5., toward.length())
 			bias.x = lerpf(bias.x, party_bias.x, party_weight)
 			bias.z = lerpf(bias.z, party_bias.z, party_weight)
-			bias += Vector3.UP * (1.16 * tall * melee * smoothstep(.64, .95, view))
+	bias.y += boss_lift
 	dueling = dueling.lerp(bias, framing_ease if in_combat else 1 - exp(-dt * 5.0))
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	var shared_center := center + study_bias + toward_eye * (.21 * depth) + Vector3.UP * .93

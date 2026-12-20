@@ -8,6 +8,56 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_boss_view(game) -> void:
+	var tank = game.actors[game.state.party[0].id]
+	var boss = game.actors[game.state.target]
+	var position: Vector3 = tank.position
+	var height: float = boss.anchor_height
+	var lens: float = game.lens
+	var orbit: float = game.orbit
+	var screen := root.get_visible_rect().size
+	var safe := Rect2(.025, .19, .95, .64)
+	var checks := 0
+	for size in [height, 5.1]:
+		boss.anchor_height = size
+		var crest: Vector3 = boss.position + Vector3.UP * (size - .2)
+		for gap in [1., 1.5, 3., 6.]:
+			tank.position = boss.position + Vector3(1, 0, 1).normalized() * gap
+			for zoom in [.315, .65, 1.]:
+				game.lens = zoom
+				for bearing in 8:
+					game.orbit = wrapf(PI * .25 * bearing, -PI, PI)
+					for frame in 20:
+						game._follow_party(.065)
+					var shoulder: Vector3 = game.camera.global_basis.x * size * .25
+					for point in [crest - shoulder, crest + shoulder, tank.position]:
+						var uv: Vector2 = game.camera.unproject_position(point) / screen
+						if game.camera.is_position_behind(point) or not safe.has_point(uv):
+							push_error("Boss view at height %s, gap %s, zoom %s, bearing %d lost %s" % [size, gap, zoom, bearing, uv])
+							failed = true
+					checks += 1
+					if size == 5.1 and gap == 1. and bearing == 0:
+						var distance: float = game.camera.position.distance_to(boss.position)
+						game.lens = .65 if zoom < .65 else .315
+						var travel := 0.
+						var previous := distance
+						for frame in 60:
+							game._follow_party(1. / 60.)
+							var current: float = game.camera.position.distance_to(boss.position)
+							travel += absf(current - previous)
+							previous = current
+						var bounce := travel - absf(previous - distance)
+						if bounce > .1:
+							push_error("Boss zoom reversed by %s metres from lens %s" % [bounce * .5, zoom])
+							failed = true
+						game.lens = zoom
+	print("Checked ", checks, " boss views")
+	tank.position = position
+	boss.anchor_height = height
+	game.lens = lens
+	game.orbit = orbit
+
+
 func _check_handoffs(game) -> void:
 	var original: Dictionary = game.state
 	var lens: float = game.lens
@@ -84,6 +134,7 @@ func _run() -> void:
 		while game.link.in_flight:
 			await process_frame
 		if headless and not early:
+			_check_boss_view(game)
 			_check_handoffs(game)
 		for i in 4:
 			game.orbit = wrapf(PI * .5 * i, -PI, PI)

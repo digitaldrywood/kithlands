@@ -219,7 +219,7 @@ try {
       Number(bound) <= 65535,
   );
   if (
-    (groundSpell || hybrids || ricochet) &&
+    (groundSpell || hybrids || ricochet || reckoning) &&
     process.argv.includes("--reduced")
   ) {
     const prefs = await fetch("http://127.0.0.1:" + bound + "/preferences", {
@@ -1007,6 +1007,7 @@ try {
     // and release over the live transport without advancing combat from JS.
     const warning = await openingWarning();
     assert(warning.radius > 0);
+    if (process.argv.includes("--close")) await page.keyboard.press("z");
     await shot("warning");
     const {
       waves,
