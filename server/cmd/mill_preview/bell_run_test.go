@@ -578,7 +578,7 @@ func TestBellBonusTracking(t *testing.T) {
 		first, bonus := f.reprise.Verses[r.Verse], f.reprise.Verses[1-r.Verse]
 		at := f.anchor()
 		q := f.bellTask()
-		if q.Action != "use:"+first.Site || len(q.RouteChoices) != 2 || q.RouteChoices[0].ID != "" {
+		if q.Action != "use:"+first.Site || q.Label != first.Name+" guard" || len(q.RouteChoices) != 2 || q.RouteChoices[0].ID != "" {
 			t.Fatal("missing required verse", q)
 		}
 		action := q.RouteChoices[1].ID
@@ -588,8 +588,8 @@ func TestBellBonusTracking(t *testing.T) {
 			t.Fatal("tracking should only change the bearing", f.bellTask(), v.Path)
 		}
 		f = reloadOrders(t, f)
-		if f.bellTask().Action != "use:"+bonus.Site {
-			t.Fatal("lost bonus on reload")
+		if q = f.bellTask(); q.Action != "use:"+bonus.Site || q.Label != bonus.Name+" guard" {
+			t.Fatal("lost bonus on reload", q)
 		}
 		if route == 1 {
 			f.bellKill(first.Guard)
@@ -626,7 +626,7 @@ func TestBellLiftLoot(t *testing.T) {
 		t.Helper()
 		a, ok := f.siteAction(lift)
 		q := f.bellTask()
-		if !ok || q.Action != "use:"+lift.ID || strings.Contains(a.Label, "Loot remains") != warn || strings.Contains(q.Objective, "Loot remains") != warn {
+		if !ok || q.Action != "use:"+lift.ID || strings.Contains(a.Label, "Loot remains") != warn || strings.Contains(q.Objective, "Loot remains") != warn || strings.Contains(q.Label, "Loot remains") != warn {
 			t.Fatal("lift and tracker disagree about unclaimed loot", a, q)
 		}
 	}

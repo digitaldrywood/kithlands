@@ -127,6 +127,10 @@ func layout() -> void:
 
 
 func _map_site(site: Dictionary) -> Dictionary:
+	if _verse_guard(site) and tracked.get("label"):
+		var guard := site.duplicate()
+		guard.name = tracked.label
+		return guard
 	var chapter = frame.get("story")
 	if chapter and site.id == chapter.get("choice_site"):
 		var choice := site.duplicate()
@@ -180,8 +184,9 @@ func _across_seal(at: Vector2) -> bool:
 
 func _verse_guard(site: Dictionary) -> bool:
 	return (
-		site.kind == "chest"
+		site.get("kind") == "chest"
 		and options.objective
+		and not frame.get("hide_objective")
 		and tracked.get("local", false)
 		and tracked.get("id") == "bell_diver"
 		and tracked.get("action") == "use:" + site.id

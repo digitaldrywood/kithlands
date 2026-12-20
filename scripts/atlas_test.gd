@@ -82,8 +82,8 @@ func _check_trail() -> void:
 
 func _check_vault() -> void:
 	var a := ATLAS.new()
-	var chest := {"id": "strongbox", "kind": "chest", "x": 233., "z": 22.}
-	var other := {"id": "reliquary", "kind": "chest", "x": 271., "z": -22.}
+	var chest := {"id": "strongbox", "kind": "chest", "name": "Toll keeper’s chest", "x": 233., "z": 22.}
+	var other := {"id": "reliquary", "kind": "chest", "name": "Chorister’s cache", "x": 271., "z": -22.}
 	var exit := {"id": "vault_return", "kind": "dungeon", "x": 289., "z": 5.}
 	var dawn := {"id": "dawn", "kind": "sigil", "x": 274., "z": 41.}
 	var dusk := {"id": "dusk", "kind": "sigil", "x": 230., "z": -41.}
@@ -95,8 +95,23 @@ func _check_vault() -> void:
 	check(a.compass.target_id == chest.id and a.compass.bearing == Vector2(25, 22), "Replay finds the guard at a spent chest on cold start")
 	check(a._site_badge(chest) == "quest" and not a._on_layer(other), "Only the requested guard is marked")
 	check(PANEL._rows(a, true) == [chest, dawn, dusk], "No unreachable belfry shortcut")
+	a.tracked.label = "Tollhouse guard"
+	check(a._map_site(chest).name == a.tracked.label and chest.name == "Toll keeper’s chest", "Spent chest identifies the verse guard without renaming loot")
+	a.tracked.action = "use:reliquary"
+	a.tracked.label = "Choir Loft guard"
+	a.expanded = true
+	a.compass.inspect(a)
+	check(a.compass.target_id == other.id and not a._on_layer(chest), "Switch guards without leaving a marker at the first room")
+	check(not a.fog.known(a.world_point(other)) and a.found.is_empty(), "Tracking a verse does not reveal the room or treasure")
+	check(a._map_site(other).name == a.tracked.label and a._map_site(chest).name == chest.name, "Map labels follow the selected guard")
+	a.frame.hide_objective = true
+	a.compass.inspect(a)
+	check(not a.compass.target_id and not a._on_layer(other), "Hidden objectives do not leave a guard badge on the map")
+	a.frame.erase("hide_objective")
+	a.expanded = false
 	a.options.objective = false
 	a.compass.inspect(a)
+	check(a._map_site(other).name == other.name and not a._on_layer(other), "Hide the guard with bearings off")
 	check(not a.compass.target_id and not a._on_layer(chest), "Replay does not discover the chest")
 	a.options.objective = true
 	a.tracked = {"id": "bells", "action": "use:dusk"}

@@ -281,6 +281,17 @@ for (const [hero, skill] of subjects) {
       await page.keyboard.press("j");
       await page.waitForTimeout(1000);
       await page.screenshot({ path: join(dir, "ledger-choices.png") });
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(500);
+      const detour = await command(route.route_choices[1].id);
+      const bonus = detour.quests.find((q) => q.id === "bell_diver");
+      assert.notEqual(bonus.action, route.action);
+      assert.match(bonus.label, /guard$/);
+      assert(!detour.path?.length);
+      await page.waitForTimeout(500);
+      await page.keyboard.press("m");
+      await page.waitForTimeout(1000);
+      await page.screenshot({ path: join(dir, "ledger-map.png") });
       assert.deepEqual(errors, []);
       console.log(offer.council.reward);
       continue;

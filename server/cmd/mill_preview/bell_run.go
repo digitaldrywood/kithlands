@@ -344,6 +344,13 @@ func (f *fieldSession) revivePatrol(id string) {
 	}
 }
 
+func (f *fieldSession) bellLiftLabel() (string, bool) {
+	if f.roomLoot(f.reprise.Lift) {
+		return "Lift · Loot remains", true
+	}
+	return f.reprise.Lift.Name, false
+}
+
 func (f *fieldSession) bellLiftReady() bool {
 	if f.Replay != nil {
 		return f.Replay.Ready
@@ -474,6 +481,7 @@ func (f *fieldSession) bellTask() journalEntry {
 		loot = f.bellReward(w)
 		q.Objective = "Defeat the guard at " + p.Verses[r.Verse].Name
 		dest = f.place(p.Verses[r.Verse].Site)
+		dest.Name = p.Verses[r.Verse].Name + " guard"
 		q.Progress = "0 / 3"
 		if r.Found[r.Verse] {
 			q.Objective = "Solve the " + w.Name + " bell"
@@ -493,6 +501,7 @@ func (f *fieldSession) bellTask() journalEntry {
 				q.Description = "Next · " + q.Objective
 				q.Objective = "Bonus · Defeat the guard at " + other.Name
 				dest = f.place(other.Site)
+				dest.Name = other.Name + " guard"
 			}
 		}
 		if r.Ready {
@@ -518,7 +527,9 @@ func (f *fieldSession) bellTask() journalEntry {
 		}
 		if f.bellLiftReady() {
 			dest = p.Lift
-			if f.roomLoot(dest) {
+			var unclaimed bool
+			dest.Name, unclaimed = f.bellLiftLabel()
+			if unclaimed {
 				q.Objective = "Loot remains · " + q.Objective
 			}
 		} else {
