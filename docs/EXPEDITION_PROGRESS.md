@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Stitching the leaves into the robe
+
+[Mira in Chrome](proofs/expedition-stitches-F1w40SiV/leaf.webp) shows the original robe, the stitched panels with extra lining clearance and the final knee movement. Compare the diamond on the raised knee in column three. The new panel triangles share their edge positions with the embroidery, and each knee pushes a wider area without stretching the seam across the center line. [Rook and Kest](proofs/expedition-stitches-F1w40SiV/fittings.webp) followed the same front route with expedition-turn.mjs --gait --front-view. Timed browser captures can differ in stride phase. The revised field_finish_test.gd found 57 isolated ornaments in seven original designs and none in the rebuild. All 38 outfit checks and the nine ancestry drape checks passed. Two Blender 4.2.2 background exports matched byte for byte. The wardrobe GLB decreased from 2,699,508 to 2,694,188 bytes at the same 49,930 triangles and 41 primitives. Native Metal inspection remains open.
+
 ## December 20 · Following the heel through a stride
 
 The back of a long robe blends both heels across the center fold. [Rook’s rear and profile views](proofs/expedition-heels-kHj64otM/stride.webp) show the original above each revision in a walk, three running samples and a moving jump. The former narrow point above the boot now describes a broader fold. These are timed Chrome samples, so the legs are not in identical phases. [Mira from the front](proofs/expedition-heels-kHj64otM/mira.webp) kept the knee guard covered. Her gold leaf tips still lose definition in some poses. The headless outfit motion check exercises 38 kits and compares fitted cloth aprons against their lining at five poses. The finish and drape checks passed. The full motion on Metal remains unverified.

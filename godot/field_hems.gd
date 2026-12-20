@@ -24,12 +24,16 @@ void drape(inout vec3 point, inout vec3 normal) {
 		push = mix(push, max(push,max(dir*delta.y,dir*delta.w)), 0.72*middle);
 		float trail = mix(max(0.,-delta.y),max(0.,-delta.w),side);
 		push = mix(push,trail,train*.86);
+		float front = smoothstep(.04,.16,base.z)*smoothstep(.09,.26,drop);
+		float left = delta.y*(1.-smoothstep(-.078,.168,base.x));
+		float right = delta.w*smoothstep(-.168,.078,base.x);
+		push = mix(push,max(0.,max(left,right)),front);
 		float gain = smoothstep(.0, length_scale, drop)*flexible;
 		float edge = smoothstep(.003,.116,abs(point.z));
 		push = min(.38, push);
 		point.z += dir * push * gain * (.18+.82*edge);
 		point.x += mix(delta.x, delta.z, side)*gain*.78;
-		point.x += sign(point.x)*gain*push*.091;
+		point.x += smoothstep(.0,.085,abs(base.x))*sign(base.x)*gain*push*.091;
 		// A bent thigh broadens the side panel just under the belt.
 		// The outside hip needs a little room even at the side seam,
 		// where longitudinal drape would otherwise vanish.

@@ -123,6 +123,34 @@ func _check(part: MeshInstance3D, coat := false) -> void:
 		counts[kind] = counts.get(kind, 0) + 1
 
 
+func _check_stitches(label: String, mesh: Mesh) -> void:
+	var links := {}
+	var vertices := mesh.get_faces()
+	for i in range(0, vertices.size(), 3):
+		for j in 3:
+			var at := vertices[i + j]
+			if not links.has(at):
+				links[at] = []
+			links[at].append(vertices[i + (j + 1) % 3])
+			links[at].append(vertices[i + (j + 2) % 3])
+	var detached := 0
+	for start in links.keys():
+		if not links.has(start):
+			continue
+		var stack := [start]
+		var size := 0
+		while not stack.is_empty():
+			var at: Vector3 = stack.pop_back()
+			if links.has(at):
+				stack.append_array(links[at])
+				links.erase(at)
+				size += 1
+		if size <= 5:
+			detached += 1
+	if detached:
+		_fail("%s has %d loose embroidery pieces" % [label, detached])
+
+
 func _run() -> void:
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
@@ -145,6 +173,9 @@ func _run() -> void:
 			_outlines(actor, card)
 			kits += 1
 		actor.free()
+	var shapes: Dictionary = preload("res://field_costume.gd").shapes
+	for label in ["Glade", "Ashfall", "Highland", "Foundry", "Falconer", "Icewing", "Reedwing"]:
+		_check_stitches(label, shapes[label])
 	for kind in ["cloth", "leather", "steel", "ringmail", "skin", "Obsidian"]:
 		if not counts.has(kind):
 			failed = true

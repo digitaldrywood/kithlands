@@ -62,6 +62,8 @@ def panel(o, name, center, sweep, length, flare, point, outer, reverse=False):
             bias = min(1, down / 0.24)
             w = 0.203 + 0.057 * bias + flare * down + roll
             depth = 0.163 + 0.042 * bias + 0.094 * down + roll
+            if name == "Glade":
+                depth += 0.037 * t * t
             band.append((w * sin(a), 0.994 - down, depth * cos(a)))
         if prior:
             for k in range(6):
@@ -70,21 +72,20 @@ def panel(o, name, center, sweep, length, flare, point, outer, reverse=False):
                     color = dark
                 if row == 2 or (row == 4 and name == "Foundry"):
                     color = binding
-                o.face(color, prior[k], prior[k + 1], band[k + 1], band[k])
-            if row in (3, 4):
-                # Embroidered split diamond follows the folded surface.
-                x, y, z = band[3]
-                tip = (x * 1.021, y, z * 1.021)
-                x, y, z = prior[3]
-                root = (x * 1.021, y, z * 1.021)
-                for offset in (-1, 1):
-                    side = band[3 + offset] if row == 3 else prior[3 + offset]
-                    mid = tip if row == 3 else root
-                    edge = tuple(0.54 * q + 0.46 * r for q, r in zip(side, mid))
-                    if offset < 0:
-                        o.face(binding, tip, edge, root)
+                lower = prior[k : k + 2]
+                upper = band[k : k + 2]
+                if row in (3, 4) and k in (2, 3):
+                    join = upper if row == 3 else lower
+                    center_index = 3 - k
+                    middle = join[center_index]
+                    side = join[1 - center_index]
+                    edge = tuple(0.62 * q + 0.38 * r for q, r in zip(side, middle))
+                    join[center_index] = edge
+                    if k == 2:
+                        o.face(binding, prior[3], band[3], edge)
                     else:
-                        o.face(binding, root, edge, tip)
+                        o.face(binding, band[3], prior[3], edge)
+                o.face(color, lower[0], lower[1], upper[1], upper[0])
         prior = band
 
 
