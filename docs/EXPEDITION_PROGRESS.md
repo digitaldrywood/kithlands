@@ -2,6 +2,8 @@
 
 ## December 20 · Double taps on equipment
 
+Build 5211dafe is available on port 19728 and in the [Mac app](../client/tmp/expedition-22074/Kithlands.app). Verified the served pack, unchanged development save, ad hoc signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
+
 [Bags after two taps](proofs/expedition-fitting-XMDCywg6/bags.webp) shows two separately rolled mail drops. On the left, the second tap removed the first drop. On the right, the new one stayed equipped. Bags and Inspect now request wear or removal for the named hero, and they ignore a second fitting for 350 ms. The separate reserve release confirmation is unchanged. The [inspection screen](proofs/expedition-fitting-XMDCywg6/inspect.webp) showed Alden at 4 armor after removal and 11 after putting the same piece back on. The bottom status text still sits close to the frame in Bags.
 
 [Pinch in and out](proofs/expedition-fitting-XMDCywg6/pinch.webp) shows the same pose through both zoom levels. Touch drag now ignores the duplicate mouse motion. A finger left behind after a pinch cannot turn the model until a new gesture. Hiding the view or losing focus clears the gesture.
@@ -10,7 +12,7 @@ Headless Chrome expedition-loot.mjs --fitting sent two taps 85 ms apart against 
 
 ## December 20 · Glasshouse doors and foundations
 
-Build a5b98dd9 is available on port 19728 and in the [Mac app](../client/tmp/expedition-22071/Kithlands.app). The playable Brotli pack grew by 955 bytes. Verified the served pack, unchanged development save, ad hoc signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
+Build a5b98dd9 was tested on port 19728 and in the local Mac app. The playable Brotli pack grew by 955 bytes. Verified the served pack, unchanged development save, ad hoc signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
 
 The [Glasshouse entrance](proofs/expedition-conservatory-oTq9T1Zb/entry.webp) was blocked by three whale ribs. Nearby bone now clears the camera while [pearls remain visible](proofs/expedition-conservatory-oTq9T1Zb/pearl.webp). The [clinic door](proofs/expedition-conservatory-oTq9T1Zb/sill.webp) and its neighbor use the existing oak texture along each of the seven boards, with metal straps and rings. [Masonry under the windows](proofs/expedition-conservatory-oTq9T1Zb/atoll.webp) follows the fourteen and sixteen sides of the foundations. The same steel pigment appears in roof rings, so the finish checks the mesh radius and height. Headless field_exterior_test.gd now checks both edges of each foundation against the imported geometry and pigment. It and field_botany_test.gd passed.
 

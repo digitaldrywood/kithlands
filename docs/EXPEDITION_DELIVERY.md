@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22071/Kithlands.app) to play the same changes as the browser build at a5b98dd9. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22074/Kithlands.app) to play the same changes as the browser build at 5211dafe. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+Press B and select a wearable item. Choose Inspect gear, then drag to turn the hero. [Spread two fingers to zoom in and pinch to return](proofs/expedition-fitting-XMDCywg6/pinch.webp). You can also use the wheel. Equip and Unequip ignore an immediate second tap.
 
 In Glasshouse Hollow, turn the camera toward the [conservatory front door](proofs/expedition-conservatory-oTq9T1Zb/entry.webp) from inside the whale nursery. Zoom in and out. The nearest ribs should clear the entrance while the hanging pearls stay visible.
 
