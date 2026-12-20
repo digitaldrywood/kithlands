@@ -1,8 +1,8 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) to see [Mira’s embroidered robe](proofs/expedition-stitches-F1w40SiV/leaf.webp) in motion, along with story return details and automatic action countdowns. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) to try [scouting across party switches](proofs/expedition-scouting-k4NZjYxm/swap.webp). Select an enemy with Tab, press End and switch heroes with F1 through F3. Turning the camera yourself ends automatic framing. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22166/Kithlands.app) to play the same changes as the browser build at c60846dd. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22169/Kithlands.app) to play the same changes as the browser build at 51dbb1e5. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
