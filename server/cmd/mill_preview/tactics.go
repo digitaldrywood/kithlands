@@ -36,7 +36,7 @@ type tacticCard struct {
 	profilePair
 	Active  string     `json:"active"`
 	Reason  string     `json:"reason"`
-	Threat  int        `json:"threat"`
+	Threat  *int       `json:"threat,omitempty"`
 	Mode    int        `json:"mode"`
 	Label   string     `json:"label"`
 	Detail  string     `json:"detail"`
@@ -167,8 +167,8 @@ func (f *fieldSession) tacticCard(i int) tacticCard {
 			c.OrderTarget, c.OrderName = aim.ID, aim.Name
 		}
 	}
-	if aim != nil && aim.Chasing {
-		c.Threat = f.threatPercent(i, aim, 0)
+	if aim != nil {
+		c.Threat = f.liveThreat(i, aim)
 	}
 	return c
 }

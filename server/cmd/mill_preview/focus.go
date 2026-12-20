@@ -156,6 +156,23 @@ func (f *fieldSession) enemyVictim(e foeState) string {
 	return ""
 }
 
+func (f *fieldSession) liveThreat(i int, e *foeState) *int {
+	victim := f.pursuitVictim(e)
+	if victim < 0 || !f.threatCandidate(e, victim) || !f.threatCandidate(e, i) {
+		return nil
+	}
+	front := f.frontliner()
+	high := threatScore(e, victim, front, f.Shield > 0)
+	if high <= 0 {
+		return nil
+	}
+	pct := 100
+	if i != victim {
+		pct = int(100 * threatScore(e, i, front, f.Shield > 0) / high)
+	}
+	return &pct
+}
+
 func (f *fieldSession) compareThreat(view *focusReadout, e *foeState, victim int) {
 	front := f.frontliner()
 	high := threatScore(e, victim, front, f.Shield > 0)

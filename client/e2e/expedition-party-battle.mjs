@@ -425,6 +425,7 @@ try {
     };
     if (enemyAim) {
       entry.pressure = f.focus;
+      entry.threat = f.party.map((h) => h.tactic.threat);
       entry.victim = f.enemies.find((e) => e.id === "lock_captain")?.victim;
       entry.swing = f.events?.find(
         (e) => e.actor === "lock_captain" && e.kind === "hit",
@@ -1130,11 +1131,19 @@ try {
       "on the marked ground",
     );
   } else if (enemyAim) {
+    const striker = await lead(1);
+    assert.equal(striker.pressure.challenger, "1");
+    assert.equal(striker.threat[1], striker.pressure.threat_pct);
     const swap = await lead(2);
     assert.equal(swap.victim, "0");
     assert.equal(swap.pressure.pursued, "0");
     assert.equal(swap.pressure.challenger, "1");
     assert(swap.pressure.threat_pct >= 80 && swap.pressure.threat_pct < 100);
+    assert.equal(swap.threat[0], 100);
+    if (!portrait) {
+      await page.mouse.move(55, 32);
+      await page.waitForTimeout(400);
+    }
     await shot("healer");
     const hit = await waitFor((f) => f.swing);
     assert.equal(hit.leader, 2);

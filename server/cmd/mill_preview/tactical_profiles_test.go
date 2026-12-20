@@ -182,6 +182,60 @@ func TestProfileFinishingShot(t *testing.T) {
 	}
 }
 
+func TestProfileLiveThreat(t *testing.T) {
+	f, e := profileParty(t)
+	check := func(i int, want string) {
+		t.Helper()
+		body, err := json.Marshal(f.tacticCard(i))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var card map[string]json.RawMessage
+		if err := json.Unmarshal(body, &card); err != nil {
+			t.Fatal(err)
+		}
+		if got := string(card["threat"]); got != want {
+			t.Fatalf("slot %d threat = %q, want %q", i, got, want)
+		}
+	}
+
+	e.Threat[tank], e.Threat[striker] = 10, 28
+	if aim := f.focusReadout(); aim.Pursued != "0" || aim.Challenger != "1" || aim.ThreatPct != 87 {
+		t.Fatal("unexpected focus threat", aim)
+	}
+	check(tank, "100")
+	check(striker, "87")
+	check(healer, "0")
+
+	e.Threat[striker] = 40
+	check(tank, "80")
+	check(striker, "100")
+	f.Shield = 1
+	check(tank, "100")
+	check(striker, "3")
+	f.Shield = 0
+	check(striker, "100")
+
+	f.Members[striker] = e.point.add(point{X: pursuitRange + 1})
+	check(striker, "")
+	check(tank, "100")
+	f.Progress.HP[healer] = 0
+	check(healer, "")
+	e.Remaining = 1
+	check(tank, "")
+	e.Remaining = 0
+	e.Stun = 1
+	check(tank, "")
+	e.Stun = 0
+	e.Returning = true
+	check(tank, "")
+	e.Returning = false
+	e.Chasing = false
+	check(tank, "")
+	f.Target = ""
+	check(tank, "")
+}
+
 func TestProfileHealerSafety(t *testing.T) {
 	for _, tc := range []string{"safe", "reserve", "threat", "urgent", "minor", "wait", "support", "no tank", "opening", "forecast"} {
 		t.Run(tc, func(t *testing.T) {

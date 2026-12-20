@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Threat while switching heroes
+
+A tank with 10 raw threat against a rival with 28 previously showed 36% on the portrait even while holding the enemy. The portrait now counts the front line bonus and shield just as the pursuing enemy does. That example shows 100% and 87%. A valid zero stays visible. Heroes outside pursuit and enemies that are idle, returning, stunned or committed to ground casts have no current percentage. Companion damage limits are unchanged.
+
+In headless Chrome, expedition-party-battle.mjs 22318 --enemy-aim switched control from Alden to Rook to [Mira](proofs/expedition-aggro-9t2cI9jH/healer.jpg) and back. Rook’s controlled value matched the moth warning at 91%. [Alden’s portrait at impact](proofs/expedition-aggro-9t2cI9jH/impact.jpg) showed 100% on Scrip while Mira led. TestProfileLiveThreat reproduced 36% before the change. It passed afterward with TestFocusThreatWarning, TestFocusPursuit, TestGuardPostThreat, TestProfileHealerSafety and TestProfileFinishingShot. The ten-battle balance smoke ran across twenty levels.
+
 ## December 20 · Farming rank on the return journey
 
 The reward line keeps the planting rank beside the chosen seed after the second site. [Kest](proofs/expedition-seeds-tMwTqa11/kest.webp) spared Kite tooth and can plant Sunroot at Farming 3. [Sol](proofs/expedition-seeds-tMwTqa11/sol.webp) spared the Gate of the heron and can plant Moonblossom at Farming 2. The journal still shows the nest and both completed sites.
