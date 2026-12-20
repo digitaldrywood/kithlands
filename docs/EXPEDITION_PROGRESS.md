@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Light inside the vent
+
+Compare the [vent rim](proofs/expedition-vent-kK6YBrNg/rook-vent04.webp) and [lower view](proofs/expedition-vent-kK6YBrNg/rook-caldera.webp) with the old build on the left. The first attempt lit only the innermost faces. The revised light reaches just above the molten center, where the smoke rises. The right lip catches the glow. A dotted pattern is still visible on some rocks near the plume in both builds. The [basalt columns](proofs/expedition-vent-kK6YBrNg/rook-basalt.webp) and [coast](proofs/expedition-vent-kK6YBrNg/rook-coast04.webp) now use the slope of each face along with its surface texture for reflected lava.
+
+Inspected the 1280×720 arrivals with and without the HUD in [Ashfall Orchard](proofs/expedition-vent-kK6YBrNg/rook.webp) and [Glasshouse Hollow](proofs/expedition-vent-kK6YBrNg/fenn.webp). Headless Chrome ran FIELD_GLASS=1 FIELD_COAST_MOTION=1 with FIELD_PROFILE exports. Running node client/e2e/expedition-benchmark.mjs with --compare-buildings and --compare-geology on the [original](proofs/expedition-vent-kK6YBrNg/before.json) and [revised](proofs/expedition-vent-kK6YBrNg/after.json) reports matched 43 distinct poses. Animated lava, fish and smoke vary between runs. Native Metal review remains open.
+
+At the vent both runs recorded 81 draw calls and 113,013 primitives. The median frame took 16.6 ms before and 17.0 ms after. The 95th percentile rose from 18.2 to 20.2 ms in this pair of runs. The compressed player pack grew by 243 bytes. Godot headless field_botany_test.gd checked inward-facing rock in four quadrants, the separate molten surface and material assignments.
+
 ## December 20 · Choosing who eats first
 
 Bake Kit’s first basket and press J. The [old list](proofs/expedition-basket-vaUJJxob/before.webp) repeated the island names and pushed Little Lock’s reward below the fold. Now the journal shows what each island offers and explains how to use the highlighted ingredient. [Change from Little Lock to Gull oven](proofs/expedition-basket-vaUJJxob/gifts.webp) to compare a blacksmith’s blade with a meal that adds armor. In portrait Chrome, [Driftwood’s tip](proofs/expedition-basket-vaUJJxob/weaving.webp) leads to Pella’s weaving shift. [Tapping Gull oven](proofs/expedition-basket-vaUJJxob/tap.webp) updates the advice. The party stays put and keeps the basket until delivery.

@@ -103,7 +103,11 @@ void vertex(){
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
 	cutting = vec4(0.,0.,0.,VERTEX.y);
-	if(caldera) cutting.xyz=vec3(VERTEX.xz,vent ? 1. : 0.);
+	if(caldera){
+		vec3 offset=mat3(MODEL_MATRIX)*VERTEX;
+		cutting.xy=offset.xz/max(.001,length(MODEL_MATRIX[0].xyz));
+		cutting.z=vent ? 1. : 0.;
+	}
 	if(colony && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
 		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,1.6,0.);
 		cutting.z=1.-smoothstep(3.9,4.55,distance(CAMERA_POSITION_WORLD,center));
@@ -738,8 +742,16 @@ void fragment(){
 			vec3 wash=OUTPUT_IS_SRGB ? vec3(.037,.089,.098) : vec3(.003,.009,.011);
 			EMISSION+=wash*surface.x*fit*(.39+.76*bed+.28*lip)*(.51+.49*wear);
 		}
+		vec3 facet=mat3(INV_VIEW_MATRIX)*NORMAL;
+		if(caldera && cutting.z<.5 && COLOR.r<.79){
+			vec3 source=vec3(-cutting.x,1.12-cutting.w,-cutting.y);
+			float span2=dot(source,source);
+			float inward=max(0.,dot(facet,source)*inversesqrt(span2+.04)+.18);
+			float falloff=(1.-smoothstep(.16,.84,span2))/(1.+2.1*span2);
+			vec3 fire=OUTPUT_IS_SRGB ? vec3(.94,.256,.052) : vec3(.78,.087,.012);
+			EMISSION+=fire*inward*falloff*surface.x*(.47+.92*detail);
+		}
 		if(orchard_ash && COLOR.r<.79 && weights.y<.98){
-			vec3 facet=mat3(INV_VIEW_MATRIX)*NORMAL;
 			float aperture=clamp(.49+dot(facet,vec3(-.28,.59,.24)),.06,1.);
 			float exposed=(1.-weights.y)*surface.x*surface.x;
 			float ash=smoothstep(.38,.79,.46*surface.y+.31*detail+.23*stain);
@@ -751,7 +763,7 @@ void fragment(){
 			vec2 flow=lava_flow(position.xz,TIME);
 			float heat=smoothstep(.31,.74,flow.x+.18*flow.y);
 			float rise=max(0.,position.y+.244);
-			float facing=clamp(.55-1.45*slope.y,.08,1.);
+			float facing=clamp(.55-facet.y,.08,1.);
 			float bounce=(.36+.64*heat)*surface.x*(1.-.91*weights.y)/(1.+1.72*rise*rise);
 			EMISSION+=vec3(.42,.082,.018)*bounce*(.24+facing)*(.48+1.05*detail);
 		}

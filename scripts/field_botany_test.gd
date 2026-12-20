@@ -28,8 +28,8 @@ func _initialize() -> void:
 				if not vertices[i].is_finite() or not normals[i].is_finite() or normals[i].length() < 0.9:
 					return fail("Broken geometry on " + kind)
 			var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
-			if kind == "Caldera" and not _vent_faces(vertices, data[Mesh.ARRAY_COLOR], indices):
-				return fail("Caldera must separate the molten center from its rock walls")
+			if kind == "Caldera" and not _vent_faces(vertices, normals, colors, indices):
+				return fail("Caldera needs a separate molten center surrounded by inward-facing rock")
 			if kind == "Scallop" and not _pearl(vertices, normals, colors, indices):
 				return fail("Check pearl closure, curvature and alignment with the seabed light")
 			if kind == "Basalt" and not _closed_mesh(vertices, normals, indices):
@@ -80,10 +80,11 @@ func _initialize() -> void:
 	quit()
 
 
-func _vent_faces(vertices: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:
+func _vent_faces(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:
 	if colors.size() != vertices.size():
 		return false
 	var molten := 0
+	var walls := 0
 	for triangle in range(0, indices.size(), 3):
 		var count := 0
 		for corner in range(triangle, triangle + 3):
@@ -91,11 +92,16 @@ func _vent_faces(vertices: PackedVector3Array, colors: PackedColorArray, indices
 			var p := vertices[i]
 			if colors[i].r > .79 and Vector2(p.x, p.z).length() < .5:
 				count += 1
+			elif colors[i].r < .79:
+				var source := Vector3(0, 1.12, 0) - p
+				if source.length_squared() < .48 and normals[i].dot(source.normalized()) > .45:
+					var quadrant := int(p.x > 0.) + 2 * int(p.z > 0.)
+					walls |= 1 << quadrant
 		if count == 3:
 			molten += 1
 		elif count != 0:
 			return false
-	return molten > 0 and molten * 3 < indices.size()
+	return walls == 15 and molten > 0 and molten * 3 < indices.size()
 
 
 func _pearl(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:
