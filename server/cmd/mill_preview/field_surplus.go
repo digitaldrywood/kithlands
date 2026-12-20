@@ -21,12 +21,25 @@ func (g fieldItem) covers(other fieldItem) bool {
 	return p >= 0 && a >= 0 && g.Mana >= other.Mana && (p > 0 || a > 0 || g.Mana > other.Mana || g.Haste > other.Haste || g.Ward > other.Ward || g.Value >= other.Value)
 }
 
+func (f *fieldSession) oneTimeReward(g fieldItem) string {
+	if g.Heirloom != "" {
+		return "This is a one-time homecoming heirloom."
+	}
+	if strings.HasPrefix(g.ID, errandGearID("")) {
+		return "This is a one-time starter quest reward."
+	}
+	if f.companionKeepsake(g) != nil {
+		return "This is a one-time companion reward."
+	}
+	return ""
+}
+
 func (f *fieldSession) surplus() []string {
 	type group struct{ Role, Slot, Material, Set string }
 	best := map[group][]fieldItem{}
 	keep := map[string]bool{}
 	for _, g := range f.Equipment {
-		if g.protected() || f.companionKeepsake(g) != nil {
+		if g.protected() || f.oneTimeReward(g) != "" {
 			keep[g.ID] = true
 			continue
 		}

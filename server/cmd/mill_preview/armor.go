@@ -153,6 +153,15 @@ func (f *fieldSession) restoreItems(items []fieldItem) error {
 	rules := f.economy.Artifice
 	for i := range items {
 		g := &items[i]
+		if g.Heirloom == "" && g.ID != "" {
+			for _, receipt := range f.Recent {
+				if receipt.GearID == g.ID && receipt.GearHeroID != "" && f.story(receipt.GearHeroID).Name == receipt.Name && receipt.Name != "" {
+					g.Heirloom = receipt.GearHeroID
+					f.dirty = true
+					break
+				}
+			}
+		}
 		if g.PackID != "" && (g.Equipped || g.OwnerID != "" || f.hero(g.PackID).ID == "") {
 			return fmt.Errorf("invalid pack for %s", g.ID)
 		}

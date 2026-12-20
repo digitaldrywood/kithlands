@@ -251,8 +251,8 @@ func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[strin
 	info.SalvageHint = fmt.Sprintf("Destroy for %d %s", n, f.material(f.economy.Artifice.Salvage).Name)
 	if reason != "" {
 		info.SalvageHint = reason
-	} else if f.companionKeepsake(g) != nil {
-		info.SalvageHint += "\nThis is a one-time companion reward."
+	} else if warning := f.oneTimeReward(g); warning != "" {
+		info.SalvageHint += "\n" + warning
 	}
 	return &info
 }

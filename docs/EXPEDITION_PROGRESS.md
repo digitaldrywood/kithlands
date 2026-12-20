@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Keeping the first rewards
+
+Starter quest rewards and homecoming heirlooms are excluded from both bulk actions. The individual [sale reviews at Bram’s shop](proofs/expedition-heirlooms-wl7HUm2M/warnings.webp) identify the one-time rewards before confirmation. No item was sold. Tests covered stronger duplicates for all nine origins, stale sale and salvage commands, both individual warnings and two reloads. Older saves recover heirloom identity if the matching story receipt still has the gear and hero IDs. Once the receipt has expired there is no reliable way to identify an unmarked heirloom. Use Lock on those older items. Career rewards, errand gear, keepsakes, bulk disposal, salvage and go vet ./cmd/mill_preview passed.
+
 ## December 19 · Room at the farm
 
 Alden strafed left from the same save near Tess. [Before](proofs/expedition-seam-ZZLC53K4/farm.webp), Rook walked in front of her. [After](proofs/expedition-stalls-l23Pj37J/visit.webp), he took the open side behind her. Followers now check static Vale vendors and quest givers when choosing a slot and walking to it. Passage takes priority if there is no room to detour. TestFormationAtShop passed 120 combinations of five hosts, eight headings and three formations, including settling at the destination. All 46 targeted formation, handoff, march, narrow passage, spacing and escort tests passed along with go vet ./cmd/mill_preview. This check excludes moving crowds.

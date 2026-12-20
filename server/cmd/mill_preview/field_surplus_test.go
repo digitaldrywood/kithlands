@@ -7,6 +7,62 @@ import (
 	"testing"
 )
 
+func TestStarterRewardsSurviveBulkDisposal(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("market").point)
+	for _, d := range f.storyDefs {
+		f.Equipment = nil
+		f.chronicleReward(d)
+		for _, prize := range d.Detour.Rewards {
+			f.storeGear(f.errandGear(d, f.hero(d.ID), prize))
+		}
+		for _, gift := range f.Equipment {
+			if gift.ID == "" || gift.Heirloom != d.ID && gift.ID != errandGearID(d.ID) {
+				t.Fatal("missing reward identity", d.ID, gift.ID)
+			}
+			better := gift
+			better.ID, better.Heirloom = "gear-upgrade", ""
+			better.Mana++
+			extra := better
+			extra.ID = "gear-extra"
+			f.Equipment = []fieldItem{better, gift, extra}
+			review := f.frame(false)
+			if !better.covers(gift) || !slices.Equal(review.Surplus, []string{extra.ID}) {
+				t.Fatal(d.ID, gift.ID, review.Surplus)
+			}
+			for _, action := range []string{"surplus:", "reclaim:"} {
+				f.commerce(action + gift.ID + "," + extra.ID)
+				if len(f.Equipment) != 3 {
+					t.Fatal("stale disposal removed a starter reward", d.ID, action)
+				}
+			}
+			offer := f.gearOffer(gift, "market")
+			info := f.describeGear(gift, &review, nil, gearBills{})
+			if offer == nil || !strings.Contains(offer.Detail, "one-time") || !strings.Contains(info.SalvageHint, "one-time") {
+				t.Fatal("missing individual warning", d.ID, gift.ID)
+			}
+		}
+	}
+}
+
+func TestHeirloomReceiptMigration(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	heirloom := f.chronicleReward(d)
+	f.Equipment[0].Heirloom = ""
+	ordinary := f.Equipment[0]
+	ordinary.ID = "gear-ordinary"
+	f.Equipment = append(f.Equipment, ordinary)
+	paid := f.receipt(d.Name, 12, 10, heirloom.Name, "")
+	paid.GearHeroID, paid.GearID = d.ID, heirloom.ID
+	f = reloadOrders(t, f)
+	f.Recent = nil
+	f = reloadOrders(t, f)
+	if f.Equipment[0].Heirloom != d.ID || f.Equipment[1].Heirloom != "" || len(f.surplus()) != 0 {
+		t.Fatal("lost provenance or tagged ordinary copy", f.Equipment)
+	}
+}
+
 func TestCompanionKeepsakesSurviveBulkDisposal(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("market").point)

@@ -17,6 +17,7 @@ type fieldItem struct {
 	Source    string    `json:"source,omitempty"`
 	Delivery  string    `json:"delivery,omitempty"`
 	Serve     string    `json:"serve,omitempty"`
+	Heirloom  string    `json:"heirloom,omitempty"`
 	Relic     string    `json:"relic,omitempty"`
 	Design    string    `json:"design,omitempty"`
 	Lot       *guildLot `json:"lot,omitempty"`
