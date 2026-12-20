@@ -35,13 +35,43 @@ func (f *fieldSession) formationGoal(rank int, wing point) point {
 	lead := f.anchor()
 	for _, offset := range []point{first.sub(lead).mul(2), f.Facing.mul(-1.25), wing, wing.mul(-1), f.Facing, f.Facing.add(wing), f.Facing.sub(wing)} {
 		if p := lead.add(offset); p.dist(first) >= .7 && p.dist(lead) >= .7 && f.mesh.clear(lead, p) {
+			if _, busy := f.residentNear(p); busy {
+				continue
+			}
 			return p
 		}
 	}
 	return goal
 }
 
+const residentRoom = .94
+
+func (f *fieldSession) residentNear(at point) (point, bool) {
+	for _, center := range f.residents {
+		diff := at.sub(center)
+		if along(diff, diff) < residentRoom*residentRoom {
+			return center, true
+		}
+	}
+	return point{}, false
+}
+
 func (f *fieldSession) formationSlot(rank int, wing point) point {
+	goal := f.travelSlot(rank, wing)
+	if _, crowded := f.residentNear(goal); !crowded {
+		return goal
+	}
+	lead := f.anchor()
+	for _, direction := range [...]point{wing, f.Facing.mul(-1), wing.mul(-1), f.Facing} {
+		p := goal.add(direction.mul(1.15))
+		if _, busy := f.residentNear(p); !busy && p.dist(lead) >= .85 && f.mesh.clear(lead, p) {
+			return p
+		}
+	}
+	return goal
+}
+
+func (f *fieldSession) travelSlot(rank int, wing point) point {
 	lead := f.anchor()
 	offset := f.Facing.mul(-1.25 * float64(rank))
 	switch f.Formation {

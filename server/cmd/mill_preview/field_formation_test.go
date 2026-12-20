@@ -209,6 +209,51 @@ func TestStationaryHandoffInterrupted(t *testing.T) {
 	}
 }
 
+func TestFormationAtShop(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	for _, id := range []string{"farmer", "warden", "hermit", "market", "shaft"} {
+		host := f.place(id)
+		for _, shape := range []string{"wedge", "column", "spread"} {
+			for turn := range 8 {
+				f.Formation = shape
+				angle := float64(turn) * math.Pi / 4
+				f.Facing = point{math.Cos(angle), math.Sin(angle)}
+				start := host.add(point{Z: 1.1})
+				f.warpInFormation(start)
+				check := func() {
+					t.Helper()
+					for i, at := range f.Members {
+						if i != f.Leader && host.dist(at) < .82 {
+							t.Fatalf("%s %s turn %d companion %d stands %.3fm from host", id, shape, turn, i, host.dist(at))
+						}
+					}
+				}
+				check()
+				f.direction = point{X: -1}
+				for tick := range 60 {
+					if tick == 10 {
+						f.direction = point{}
+					}
+					before := f.Members
+					f.move(.05)
+					check()
+					for i, at := range f.Members {
+						if at.dist(before[i]) > .05*f.moveSpeed(i)+.000001 || !f.mesh.clear(before[i], at) {
+							t.Fatalf("%s %s turn %d illegal step for %d", id, shape, turn, i)
+						}
+					}
+				}
+				last := f.Members
+				f.move(.05)
+				if last != f.Members || f.anchor().dist(start) < 1.5 || !f.restingFormation() {
+					t.Errorf("%s %s turn %d party did not settle %v -> %v", id, shape, turn, last, f.Members)
+				}
+			}
+		}
+	}
+}
+
 func TestFormationTurns(t *testing.T) {
 	for _, shape := range []string{"wedge", "spread", "column"} {
 		t.Run(shape, func(t *testing.T) {

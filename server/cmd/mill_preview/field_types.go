@@ -481,6 +481,7 @@ type fieldSession struct {
 	heroes            []fieldHero
 	storyDefs         []storyDef
 	storyHosts        []fieldSite
+	residents         []point
 	helping           string
 	helpCast          fieldCast
 	rallying          bool

@@ -173,6 +173,9 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 	} else {
 		goal = f.formationGoal(rank, wing)
 		next = f.followStep(at, goal, wing, step)
+		if center, busy := f.residentNear(next); busy && next.dist(center) < at.dist(center) && !f.inBattle() {
+			next = f.passResident(at, next, goal, center, step)
+		}
 	}
 	if next != at && f.attackReach(i) > 3 {
 		detour := f.skirtMelee(at, next, goal)
@@ -182,6 +185,22 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 	}
 	if dodge {
 		return f.evade(i, at, next, goal, step, focus)
+	}
+	return next
+}
+
+func (f *fieldSession) passResident(at, next, goal, center point, step float64) point {
+	if distance := next.dist(center); distance > .001 {
+		edge := center.add(next.sub(center).mul(residentRoom / distance))
+		if edge.dist(goal) < at.dist(goal)-.05*step && edge.dist(f.anchor()) >= .7 && f.mesh.clear(at, edge) {
+			return at.toward(edge, step)
+		}
+	}
+	side := f.skirtCircle(at, goal, center, residentRoom, step, func(p point) bool {
+		return p.dist(at) > step+.001 || p.dist(f.anchor()) >= .7
+	})
+	if side != at {
+		return side
 	}
 	return next
 }

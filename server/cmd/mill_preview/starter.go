@@ -322,6 +322,8 @@ func (f *fieldSession) initStories(dir string) error {
 	for _, site := range f.world.Sites {
 		if site.storyHost() {
 			f.storyHosts = append(f.storyHosts, site)
+		} else if site.Kind == "npc" || site.Kind == "merchant" {
+			f.residents = append(f.residents, site.point)
 		}
 	}
 	return nil

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Room at the farm
+
+Alden strafed left from the same save near Tess. [Before](proofs/expedition-seam-ZZLC53K4/farm.webp), Rook walked in front of her. [After](proofs/expedition-stalls-l23Pj37J/visit.webp), he took the open side behind her. Followers now check static Vale vendors and quest givers when choosing a slot and walking to it. Passage takes priority if there is no room to detour. TestFormationAtShop passed 120 combinations of five hosts, eight headings and three formations, including settling at the destination. All 46 targeted formation, handoff, march, narrow passage, spacing and escort tests passed along with go vet ./cmd/mill_preview. This check excludes moving crowds.
+
 ## December 19 · Boots on uneven paving
 
 A raised seam under the center of a trader left both boots 35 mm off the ground. Sampling the terrain under each boot at its own heel and toe now covers the initial stance and a turn across the seam. [Chrome close-up](proofs/expedition-seam-ZZLC53K4/turn.webp) shows the prior rig on the left and revised rig on the right in an isolated 35 mm ridge fixture. [All 48 checks](proofs/expedition-seam-ZZLC53K4/contact.txt) on raised and recessed ground at 30, 60 and 120 Hz measured at most 1.7 mm of heel or toe error outside the pivot. The full headless field_civic_test.gd passed. [A real visit to Tess](proofs/expedition-seam-ZZLC53K4/farm.webp) also showed a companion stepping in front of her as the leader strafed. Check companion spacing separately.
