@@ -1,10 +1,14 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) to see the [new Glasshouse shells](proofs/expedition-scallop-fWaLUZuN/glasshouse.webp), try [Vara’s Icebreaker threat check](EXPEDITION_PROGRESS.md#december-20--icebreaker-and-tank-threat) and [scouting across party switches](proofs/expedition-scouting-k4NZjYxm/swap.webp). Select an enemy with Tab, press End and switch heroes with F1 through F3. Turning the camera yourself ends automatic framing. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) to try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). This build uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22179/Kithlands.app) to play the same changes as the browser build at 372d71f4. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22182/Kithlands.app) to play the same changes as the browser build at d347de79. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Watch the green cross on a party member’s health bar](proofs/expedition-triage-IVAgDSaG/portrait.webp). The countdown shows when the healer can use a basic heal again. The cross can move if someone else needs help first. A striped section with a number like +37 shows how much health a spell in progress could restore.
+
+[Scout across party switches](proofs/expedition-scouting-k4NZjYxm/swap.webp). Select an enemy with Tab, press End and switch heroes with F1 through F3. Turning the camera yourself ends automatic framing. You can also inspect the [new Glasshouse shells](proofs/expedition-scallop-fWaLUZuN/glasshouse.webp) or try [Vara’s Icebreaker threat check](EXPEDITION_PROGRESS.md#december-20--icebreaker-and-tank-threat).
 
 [Make a promise at Sailcloth Quay](proofs/expedition-promises-RYGQW8ro/promise.webp). At dusk, click Moss or Nix while walking past the fire. Choose a boat to help. Return at night to hear what happened and claim your keepsake. While traveling, press L and use Local stories, then Other stories to check the meeting place and hour.
 
