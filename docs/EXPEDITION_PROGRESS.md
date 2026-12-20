@@ -2,13 +2,15 @@
 
 ## December 20 · Keyboard equipment fitting
 
+Build a797e7d8 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22087/Kithlands.app). Verified the served pack against the export, the unchanged development save, strict app signature, headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Native graphics review remains open.
+
 In Chrome, [Inspect gear](proofs/expedition-fitting-sgIlrsqC/inspect-key.webp) opened the selected rare helmet. Tab focused [Try on](proofs/expedition-fitting-sgIlrsqC/try-key.webp), Enter fitted it for [preview](proofs/expedition-fitting-sgIlrsqC/equip-key.webp) and the next two stops were Equip and Lock. The server received no inventory command until Lock. The [locked helmet](proofs/expedition-fitting-sgIlrsqC/unlock-key.webp) showed Unlock. After unlocking it, [Salvage opened with Back selected](proofs/expedition-fitting-sgIlrsqC/salvage-back.webp). Escape [restored focus](proofs/expedition-fitting-sgIlrsqC/salvage-cancel.webp). Shift+Tab returned to Equip. [Equipping the helmet](proofs/expedition-fitting-sgIlrsqC/worn-key.webp) raised armor from 4 to 9 and power from 6 to 8.
 
 Run node client/e2e/expedition-storage.mjs with the export port. It checks the exact lock, unlock, wear and remove commands and continues through merchant mail, reserve persistence and vault deposit and withdrawal. Ran field_satchel_compare_test.gd, field_storage_test.gd, field_bag_navigation_test.gd, field_bag_order_test.gd and field_finds_test.gd in headless Godot. Checked JavaScript syntax and Prettier. The browser fitting run used a 1280 × 720 keyboard layout.
 
 ## December 20 · Room for the drake rider
 
-Build 8de87058 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22085/Kithlands.app). Verified the served pack against the export and the development save against the original. The app passed signature verification, headless creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Blender reproduced the exact GLB.
+Build 8de87058 was tested on port 19728 and in the local Mac app. Verified the served pack against the export and the development save against the original. The app passed signature verification, headless creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Blender reproduced the exact GLB.
 
 Kest’s head intersected the copper crest during the forward fold. I moved the vanes upright and spread the ivory horns. The exported drake grew by four bytes. [Blender mesh checks](proofs/expedition-hooves-cdH379r7/drake.csv) confirmed 838 intersecting poses on the old model after filtering for likely collisions. The revised model passed all 7,650 sampled poses, covering four appearances, steady 30, 60 and 120 Hz and uneven frame times. The headless field_jump_test.gd --contacts-only suite now checks crest clearance for the drake, stag and lynx. All 72 rider checks passed.
 
