@@ -312,6 +312,20 @@ func TestContractRecallReview(t *testing.T) {
 				t.Fatal("missing contract")
 			}
 			f.Contract.Index = 1
+			skill := f.tacticSkill("retreat")
+			if got := f.ability(skill); got.Owner != f.Leader || !strings.Contains(got.Description, "first objective") {
+				t.Fatal("missing reset warning", got)
+			}
+			f.Foes[0].Chasing = true
+			if got := f.ability(skill); !strings.Contains(got.Description, "without confirmation") {
+				t.Fatal("missing combat warning", got)
+			}
+			f.Foes[0].Chasing = false
+			f.Contract.Ready = true
+			if got := f.readiness(f.ability(skill)); !got.Locked || !strings.Contains(got.Description, "reward") {
+				t.Fatal("missing turn-in warning", got)
+			}
+			f.Contract.Ready = false
 			start := f.anchor()
 			recall := fieldCommand{Action: "retreat"}
 			confirm := fieldCommand{Action: "reply:contract:recall:" + d.ID}

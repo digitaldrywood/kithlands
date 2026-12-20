@@ -1,5 +1,12 @@
 {
   "patrol_relief_seconds":9,
+  "recall":{
+    "contract":"Confirm to return to camp. This contract restarts from the first objective.",
+    "escape":"Escape to camp without confirmation. You lose this contract’s progress.",
+    "complete":"Collect the contract reward before returning to camp.",
+    "story":"Return to camp. Resume this chapter from the journal or roster.",
+    "rescue":"Return to camp. Your rescue progress is saved."
+  },
   "starter_defense":{"Cloth":1,"Leather":3,"Mail":4,"Plate":6},
   "rally":{"level":3,"mana":60,"reach":8,"seconds":4,"cooldown":120},
   "resonance":{

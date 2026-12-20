@@ -142,6 +142,7 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
+	Recall         struct{ Contract, Escape, Complete, Story, Rescue string }
 	StarterDefense map[string]int `json:"starter_defense"`
 	PatrolRelief   float64        `json:"patrol_relief_seconds"`
 	Tracking       struct {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Recall before leaving a contract
+
+The [action bar tip and confirmation](proofs/expedition-escape-D2OvEsh9/recall.webp) explain that the next contract starts at the first objective. In combat the tip warns about the immediate loss of progress without confirmation. Completed contracts require a reward pickup. Story checkpoints and rescue progress are retained. The server chooses the description for the current leader. TestContractRecallReview checked all nine contracts. Chrome showed the warning and stayed on The cracked sluice after pressing 8 then 1. Go vet, the Recall and retreat tests and make validate-data passed.
+
 ## December 19 · Finding a paused story
 
 Press J and select [All or Active](proofs/expedition-paused-8xg3UJ30/entries.webp). A paused story shows its current title, portrait, homeland, progress, last event and next objective. [View in roster selects the correct hero](proofs/expedition-paused-8xg3UJ30/handoff.webp). Resume story still requires a separate choice at camp or an inn. Story titles come from the current chapter and guide-only checkpoints keep their own entry. TestStoryCheckpointRoster saved and resumed the first step on all nine heroes. The Godot journal test checked guide exclusion. A private Chrome run verified the party remained at camp through selection, then returned to The First Watch with Defeat the Sluice Bat at 1 / 10.

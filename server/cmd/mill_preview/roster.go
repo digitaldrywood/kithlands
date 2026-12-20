@@ -699,7 +699,22 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 	hero := f.heroes[s.Owner]
 	s.Role = hero.Role
 	switch s.ID {
-	case "potion", "retreat":
+	case "retreat":
+		hint := f.rules.Recall
+		switch {
+		case f.Contract != nil && f.Contract.Ready:
+			s.Description = hint.Complete
+		case f.Contract != nil && f.inBattle():
+			s.Description = hint.Escape
+		case f.Contract != nil:
+			s.Description = hint.Contract
+		case f.Rescue.Active:
+			s.Description = hint.Rescue
+		case f.soloID() != "" && f.Chapters[f.soloID()] > 0:
+			s.Description = hint.Story
+		}
+		fallthrough
+	case "potion":
 		s.Owner = f.Leader
 		return s
 	case "guard", "interrupt":
