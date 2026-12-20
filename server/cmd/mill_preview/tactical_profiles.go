@@ -494,19 +494,21 @@ func (f *fieldSession) allowBasic(i int, e *foeState, p tacticProfile) bool {
 	var strike basicStrike
 	if i == f.roleIndex(healer) {
 		strike = basicStrike{damage: f.healerStrike(i), kind: "attack"}
-		for j := range f.Progress.Size {
-			hp := f.Progress.HP[j]
-			if hp <= 0 {
-				continue
-			}
-			limit := f.member(f.Progress, j).MaxHP
-			blast := f.blastAt(f.Members[j])
-			if hp*100 <= p.Heal*limit && hp < limit || blast != nil && !f.recoveredBeforeImpact(i, healerAttackInterval, 0, blast.Remaining) {
-				f.decisions[i] = "Ready to heal"
-				if !f.aidVisible(i, j) {
-					f.decisions[i] = "Heal blocked"
+		if p.Heal > 0 {
+			for j := range f.Progress.Size {
+				hp := f.Progress.HP[j]
+				if hp <= 0 {
+					continue
 				}
-				return false
+				limit := f.member(f.Progress, j).MaxHP
+				blast := f.blastAt(f.Members[j])
+				if hp*100 <= p.Heal*limit && hp < limit || blast != nil && !f.recoveredBeforeImpact(i, healerAttackInterval, 0, blast.Remaining) {
+					f.decisions[i] = "Ready to heal"
+					if !f.aidVisible(i, j) {
+						f.decisions[i] = "Heal blocked"
+					}
+					return false
+				}
 			}
 		}
 	} else {

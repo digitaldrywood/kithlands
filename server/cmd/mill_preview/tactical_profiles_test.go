@@ -754,3 +754,38 @@ func TestProfileHealerAttackWindow(t *testing.T) {
 		t.Fatal("healer was not ready on impact", f.decisions, f.Attack, e.Remaining, f.events)
 	}
 }
+
+func TestProfileHealerDamageHandoff(t *testing.T) {
+	f, j := veteranGuardian(t)
+	e := &f.Foes[j]
+	e.Chasing, e.Threat[tank] = true, 1000
+	f.handoff(healer)
+	p := f.profilePair(healer).Boss
+	p.Moves, p.Cooldowns, p.Heal = []string{}, "hold", 0
+	p.Damage, p.Avoid, p.Threat, p.Mana = true, true, 90, 35
+	setProfile(t, f, healer, "boss", p)
+	f.handoff(tank)
+	f.Attack = [3]float64{20, 20, 0}
+	f.Cooldowns["spark"] = 20
+	f.markCast(e, "blast", .8, 2, f.anchor())
+	f.Mana[healer] = 30
+	if f.allowBasic(healer, e, p) || f.decisions[healer] != "Saving mana" {
+		t.Fatal("ignored the damage reserve", f.decisions)
+	}
+	f.Mana[healer] = 100
+	e.Threat[tank] = 0
+	if f.allowBasic(healer, e, p) || f.decisions[healer] != "Waiting for tank" {
+		t.Fatal("attacked before the tank", f.decisions)
+	}
+	e.Threat[tank] = 1000
+	support := p
+	support.Damage = false
+	if f.allowBasic(healer, e, support) || f.decisions[healer] != "Support only" {
+		t.Fatal("ignored support-only mode", f.decisions)
+	}
+	hp := e.HP
+	f.fight(combatStep)
+	if f.Attack[healer] <= 0 || e.HP >= hp || f.decisions[healer] != "Attacking" {
+		t.Fatal("saved an attack for disabled healing", f.decisions, f.Attack, e.Remaining)
+	}
+}

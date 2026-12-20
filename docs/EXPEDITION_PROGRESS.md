@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Healer damage during warnings
+
+At zero percent automatic healing, the healer no longer waits through an incoming blast for a heal the profile forbids. TestProfileHealerDamageHandoff returns control to the tank and verifies an attack 0.8 seconds before impact, with separate checks for mana, threat and support-only orders. TestProfileHealerAttackWindow still reserves the turn for healing at 100 percent. The focused profile, quest supply and guild tests passed.
+
 ## December 20 · Compare before selecting
 
 Hover or focus another class with the keyboard on a wide display. [Alden keeps his mail and sword](proofs/expedition-reed-Lv2DBqB7/classes.webp) while the class panel compares the hunter’s bow, leather armor, stat changes and Quickshot. [Three alternatives to the hunter](proofs/expedition-reed-Lv2DBqB7/other.webp) show signed changes in the reverse direction. The first version obscured the model with a tooltip. Inspected the replacement in both the hero and Compare views in headless Chrome. Measured all 124 ordered pairings from the server roster against the 338-pixel width in Godot. Headless field_class_picker_test.gd passed. Portrait keeps the side-by-side Compare controls.

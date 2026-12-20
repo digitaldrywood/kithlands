@@ -204,6 +204,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Give the Belfry Queen distinct phase attacks](EXPEDITION_PROGRESS.md#december-17--fighting-the-belfry-queen) with readable warnings and results on the first visit.
 - [x] [Keep the speaker’s next offer in the conversation](EXPEDITION_PROGRESS.md#december-17--linn-and-the-stolen-lamp) without accepting it automatically.
 - [x] [Guide the party through the shuffled vault](EXPEDITION_PROGRESS.md#december-17--a-chord-of-brass) and make both bell strikes and the door opening clear.
+- [x] [Respect zero percent automatic healing during blast warnings](EXPEDITION_PROGRESS.md#december-20--healer-damage-during-warnings) after returning control to the tank.
 - [x] [Enable blast avoidance in new Normal profiles](EXPEDITION_PROGRESS.md#december-17--dodging-rockfall) and show the saved Dodge setting for both profiles in Party Orders.
 - [x] [Let companions return fire against ranged attackers](EXPEDITION_PROGRESS.md#december-17--return-fire-at-slate-pass) while respecting the player’s threat settings and manual pursuit.
 - [x] [Recover optional evidence from Copper Thieves](EXPEDITION_PROGRESS.md#december-17--evidence-on-the-ore-road) for additional pay and a different hand-in.
