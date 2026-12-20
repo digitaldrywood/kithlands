@@ -11,6 +11,7 @@ uniform bool spring;
 uniform bool basalt;
 uniform bool caldera;
 uniform bool lava_bounce;
+uniform bool orchard_ash;
 uniform bool crafted;
 uniform bool hearth;
 uniform bool framed;
@@ -661,6 +662,15 @@ void fragment(){
 			float crust=smoothstep(.28,.82,.58*surface.x+.42*detail);
 			vec3 core=mix(vec3(.29,.025,.004),vec3(1.28,.53,.073),heat);
 			EMISSION=core*mix(.21,1.,crust);
+		}
+		if(orchard_ash && COLOR.r<.79 && weights.y<.98){
+			vec3 facet=mat3(INV_VIEW_MATRIX)*NORMAL;
+			float aperture=clamp(.49+dot(facet,vec3(-.28,.59,.24)),.06,1.);
+			float exposed=(1.-weights.y)*surface.x*surface.x;
+			float ash=smoothstep(.38,.79,.46*surface.y+.31*detail+.23*stain);
+			ALBEDO+=vec3(.074,.072,.081)*exposed*ash;
+			vec3 skylight=OUTPUT_IS_SRGB ? vec3(.085,.099,.13) : vec3(.008,.011,.018);
+			EMISSION+=skylight*exposed*aperture*(.39+.75*detail+.36*ash);
 		}
 		if(lava_bounce){
 			vec2 flow=lava_flow(position.xz,TIME);

@@ -78,6 +78,8 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	weather.surfaces.append(glass)
 	var hot: ShaderMaterial = materials.Basalt.duplicate(false)
 	hot.set_shader_parameter("lava_bounce", true)
+	hot.set_shader_parameter("orchard_ash", true)
+	materials.Caldera.set_shader_parameter("orchard_ash", true)
 	materials.HotBasalt = hot
 	weather.surfaces.append(hot)
 	# Interior floors, walls and furnishings use the originals. Share the

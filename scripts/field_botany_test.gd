@@ -46,6 +46,10 @@ func _initialize() -> void:
 	var weather := TestWeather.new()
 	var materials := {}
 	preload("res://region_materials.gd").create(materials, weather)
+	for kind in ["Rock", "Basalt", "Caldera", "HotBasalt", "Shelf", "Colony"]:
+		var orchard: bool = kind in ["Caldera", "HotBasalt"]
+		if (materials[kind].get_shader_parameter("orchard_ash") == true) != orchard:
+			return fail("Misplaced orchard ash on " + kind)
 	for kind in ["Shelf", "Colony"]:
 		var surface: ShaderMaterial = materials[kind]
 		if (

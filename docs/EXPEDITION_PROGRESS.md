@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Reading basalt in shadow
+
+[Ashfall columns and vent](proofs/expedition-ash-GIvU2KQB/stone.webp), previous left and revised right. Cool light picks out upward-facing ridges while ash settles on exposed surfaces. The material reuses the packed rock texture and is restricted to HotBasalt and Caldera. The same 147 × 138 patch at (489, 134) in rook-coast04 went from 6.48 to 14.80 mean gray, with standard deviation rising from 1.18 to 7.15 on a 0–255 scale. All 34 camera positions matched the baseline. Chrome measured 59.9 FPS in the short basalt view on both runs with 75 draw calls. The vent went from 60.1 to 60.0 FPS with 81 calls. These short captures do not establish sustained frame rates. Headless botany, exterior and terrain checks covered material isolation, 27 roofs and 291,741 floor and slope samples across nine origins. Native image review remains open.
+
 ## December 20 · Matching coastal camera positions
 
 Two independent headless Chrome launches matched all 34 views at 1280 × 720. Inspected [HUD and clear arrivals](proofs/expedition-poses-qhdSKHB7/arrival.webp), [formation views on both runs](proofs/expedition-poses-qhdSKHB7/geology.webp) and [27 frames from the second pass](proofs/expedition-poses-qhdSKHB7/arcs.webp). Animated smoke and lava vary between runs. The three basalt faces nearest the hot pool still lose surface detail in shadow. FIELD_PROFILE=1 built the private export. FIELD_COAST_MOTION=1 FIELD_RETURNING=1 captured each camera after the preceding screenshot completed. Run `node client/e2e/expedition-benchmark.mjs --compare-geology docs/proofs/expedition-poses-qhdSKHB7/first.json docs/proofs/expedition-poses-qhdSKHB7/returning.json` to compare logged positions, rotations, lens, viewport and HUD. The second input can also be the console log from a Metal Forward+ run with FIELD_BENCHMARK=1 and FIELD_COAST_MOTION=1. Native captures and GPU timing remain pending.
