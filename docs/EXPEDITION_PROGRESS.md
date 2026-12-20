@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Party handoff preview
+
+Build bc157146 is available on port 22114 and in the local Apple silicon app. The idle preview was replaced after checking for connections and a save. Port 19728 remained on feac8174. Both served packs matched their exports. All 880 client tests, the Vite build, strict Mac signature verification and isolated headless desktop creation, arrival and shutdown passed. The browser reproduction and inspected frames are below. Native Metal and physical touch review are still open.
+
 ## December 20 · Party portraits during a rescue
 
 [Held clicks on Rook’s portrait](proofs/expedition-handoff-g33QzW9o/press.webp) show a fall during a switch on the left and a revival during a rescue on the right. In the isolated Chrome boss encounter, the test substituted those two states in step responses while the mouse was down and recorded outgoing commands. The previous build sent help-up:rook without a fresh click. The new one sent no order in either case and switched to Rook once on the next click. This checks input handling, not the server’s recovery rules.

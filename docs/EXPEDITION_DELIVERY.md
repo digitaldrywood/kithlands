@@ -1,10 +1,12 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for smoother melee turns, bow shots and portrait controls. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for party handoffs, melee turns and bow shots. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22131/Kithlands.app) to play the same changes as the browser build at 79a1ff9c. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22133/Kithlands.app) to play the same changes as the browser build at bc157146. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Switch heroes during a fight](proofs/expedition-handoff-g33QzW9o/press.webp). If your ally falls or revives between pressing and releasing their portrait, click again to confirm the new action. Taking damage while staying on their feet won’t interrupt a switch.
 
 [Watch Kest draw and release](proofs/expedition-flight-YOEjmdrt/release.webp). Try a Pine Hunter against an enemy uphill. The top row shows the old shot. In the bottom row the arrow follows the angle of the bow at release.
 
