@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Why Ride is unavailable
+
+[F4 in desktop Chrome](proofs/expedition-ride-PluU1k8M/403.webp) and [the Ride button in portrait touch Chrome](proofs/expedition-ride-PluU1k8M/405.webp) both showed the server’s clearance warning at the lodge. Both runs started with the bay owned, sent no mount request against the building and cleared the message when Alden stepped away. The next press sent exactly one mount:ride:alden and the rider and Dismount button appeared. Before this change touch could not activate the disabled button, and the reason was available only on hover.
+
 ## December 19 · Two linked dungeon patrols
 
 At the [Copper Loom](proofs/expedition-route-vcca96PT/loom.webp), sidestep the bat to stun it for 1.6 seconds. In the [Flooded Cloister](proofs/expedition-route-vcca96PT/cloister.webp), dodge or guard the jelly splash to prevent the wider acid ring. Both openings use existing patrols, authored levels and health. TestCopperLoomDive and TestFloodedCloisterSplash reload during the warning and check a hit, a dodge, and for acid a block and a late escape. The BellReturn, FieldCampaign, FieldVaultPacks and LanternRuins tests, data validation and balance simulation passed. Inspected desktop and portrait WebGL with isolated saves. [Paired runs](proofs/expedition-route-vcca96PT/pairs.csv) used temporary combat-entry and exit logging in runCampaignSeed up to the Silent Door for three seeds. The leader’s active rotation checks counters on its own target. Damage received rose from 15.5 to 25.5 on average across the six active pulls. With only leader basics, damage fell at the Loom and increased at the Cloister. These are different paths through the same layout, not identical party states.

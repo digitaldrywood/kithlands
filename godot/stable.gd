@@ -4,6 +4,7 @@ const Jump := preload("res://field_jump.gd")
 const PREVIEW_RUN_SPEED := 6.66
 
 var trigger := Button.new()
+var last_block := ""
 var curtain := ColorRect.new()
 var page := Panel.new()
 var title := Label.new()
@@ -193,8 +194,14 @@ func _process(dt: float) -> void:
 	trigger.text = "Dismount" if current.riding else "Ride" if current.owned else "Stable"
 	if not game.hud.touch:
 		trigger.text += "  ·  F4"
-	trigger.disabled = current.owned and not current.riding and not current.get("ride_blocked", "").is_empty()
-	trigger.tooltip_text = current.get("ride_blocked", "") if trigger.disabled else current.name
+	var blocked: String = current.get("ride_blocked", "") if current.owned and not current.riding else ""
+	trigger.tooltip_text = blocked if blocked else current.name
+	trigger.accessibility_description = trigger.tooltip_text
+	if last_block and last_block != blocked:
+		if game.hud.toast == last_block:
+			game.hud.toast_left = 0.
+			game.hud.toast = ""
+		last_block = ""
 
 
 func toggle() -> void:
@@ -202,11 +209,16 @@ func toggle() -> void:
 		_close()
 		return
 	offer = game.state.get("mount", {})
-	if not offer or game.spirits.departed() or game.state.get("combat", false):
+	if not offer or game.spirits.departed():
 		return
 	if offer.owned and not game.bag.visible:
-		if offer.riding or not offer.get("ride_blocked", ""):
+		if not offer.riding and offer.get("ride_blocked", ""):
+			last_block = offer.ride_blocked
+			game.hud.notify(last_block)
+		elif not game.state.get("combat", false):
 			game.order("mount:off" if offer.riding else "mount:ride:" + offer.hero)
+		return
+	if game.state.get("combat", false):
 		return
 	from_party = game.bag.visible and game.bag.page == "party"
 	game.bag.handle_escape()
