@@ -8,6 +8,55 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_handoffs(game) -> void:
+	var original: Dictionary = game.state
+	var lens: float = game.lens
+	var orbit: float = game.orbit
+	game.state = original.duplicate()
+	var reference := 0.
+	for hz in [30, 60, 120]:
+		game.state.leader = 0
+		game._combat_ease(1.)
+		game.state.leader = 2
+		var blend := 0.
+		for frame in int(hz / 5.):
+			blend = lerpf(blend, 1., game._combat_ease(1. / hz))
+		if reference and not is_equal_approx(reference, blend):
+			push_error("Combat camera response changes with frame rate")
+			failed = true
+		reference = blend
+	var target: Vector3 = game.actors[game.state.target].position + Vector3.UP
+	var screen := root.get_visible_rect().size
+	var safe := Rect2(.08, .13, .84, .72)
+	for zoom in [1., .315]:
+		game.lens = zoom
+		var peak := 0.
+		for bearing in 8:
+			game.orbit = wrapf(PI * .25 * bearing, -PI, PI)
+			game.state.leader = 0
+			for frame in 25:
+				game._follow_party(.05)
+			for slot in [2, 0]:
+				game.state.leader = slot
+				var previous: Vector2 = game.camera.unproject_position(target) / screen
+				for frame in 36:
+					game._follow_party(1. / 30.)
+					var point: Vector2 = game.camera.unproject_position(target) / screen
+					peak = maxf(peak, previous.distance_to(point))
+					if game.camera.is_position_behind(target) or not safe.has_point(point):
+						push_error("Lost target at bearing %d, slot %d, frame %d: %s" % [bearing, slot, frame, point])
+						failed = true
+						break
+					previous = point
+		print("Handoff lens ", zoom, " peak step ", peak)
+		if peak > .055:
+			push_error("Target jumped during handoff")
+			failed = true
+	game.state = original
+	game.lens = lens
+	game.orbit = orbit
+
+
 func _run() -> void:
 	var narrow := OS.get_environment("PARTY_PORTRAIT") == "1"
 	var headless := DisplayServer.get_name() == "headless"
@@ -34,6 +83,8 @@ func _run() -> void:
 		game.link.set_process(false)
 		while game.link.in_flight:
 			await process_frame
+		if headless and not early:
+			_check_handoffs(game)
 		for i in 4:
 			game.orbit = wrapf(PI * .5 * i, -PI, PI)
 			await create_timer(1.).timeout

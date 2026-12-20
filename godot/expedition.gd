@@ -68,6 +68,9 @@ var auto_run := false
 var looking := false
 var travel_bearing := INF
 var dueling := Vector3.ZERO
+const HANDOFF_RAMP := .12
+var combat_leader := ""
+var handoff_age := 0.
 var scout_offset := Vector3.ZERO
 var combat_pull := 0.0
 var melee_lift := 0.
@@ -2119,7 +2122,22 @@ static func scout_clearance(arm: Vector3, head: Vector3, feet: Vector3, screen: 
 	return Vector3(clampf(lift, 0., clampf(allowance, 0., lerpf(3., 5., journal_weight))) * share, retreat * share, lateral)
 
 
+func _combat_ease(dt: float) -> float:
+	var id: String = state.party[int(state.leader)].id if booted and hud.visible and state.get("combat") else ""
+	if combat_leader and id and combat_leader != id:
+		handoff_age = 0.
+	elif not combat_leader:
+		handoff_age = HANDOFF_RAMP
+	combat_leader = id
+	var remaining := HANDOFF_RAMP - handoff_age
+	var ramp := minf(remaining, dt)
+	handoff_age += ramp
+	var elapsed := dt - ramp * (remaining - .5 * ramp) / HANDOFF_RAMP
+	return 1. - exp(-6. * elapsed)
+
+
 func _follow_party(dt: float) -> void:
+	var framing_ease := _combat_ease(dt)
 	var reduced: bool = shelf.settings.values.motion > 0
 	_advance_zoom(dt, reduced)
 	var working := 0.
@@ -2158,7 +2176,7 @@ func _follow_party(dt: float) -> void:
 					var weight: float = job.weight if working > 0. else 1.
 					attention = near * weight * (1. - smoothstep(4.9, 7., subject.length()))
 		center = (
-			center.lerp(actor.position, 1 - exp(-dt * (7. + 13. * near)))
+			center.lerp(actor.position, framing_ease if combat_leader else 1 - exp(-dt * (7. + 13. * near)))
 			if center.distance_to(actor.position) < 10
 			else actor.position
 		)
@@ -2242,9 +2260,11 @@ func _follow_party(dt: float) -> void:
 		line = other.position - leader.position
 		line.y = 0.
 		var distance := line.length()
-		share = smoothstep(1.5, 2.85, distance) if reduced else smoothstep(2.1, 3.65, distance)
-		share *= 1. - smoothstep(8., 11., distance)
 		var aspect := maxf(.5, get_viewport().get_visible_rect().size.aspect())
+		var portrait_fit := 1. - smoothstep(.7, 1., aspect)
+		share = smoothstep(1.5, 2.85, distance) if reduced else smoothstep(2.1, 3.65, distance)
+		share = lerpf(share, smoothstep(.85, 1.9, distance), portrait_fit)
+		share *= 1. - smoothstep(8., 11., distance)
 		var width := distance if reduced else absf(line.dot(toward_eye.cross(Vector3.UP)))
 		var along := distance if reduced else absf(line.dot(toward_eye))
 		# Reserve a metre past each endpoint and allow for foreshortening.
@@ -2299,7 +2319,6 @@ func _follow_party(dt: float) -> void:
 		else:
 			party_weight = 0.
 	var required := minf(1.52, span_needed)
-	var framing_ease := 1. - exp(-dt * 6.)
 	if not hud.visible:
 		ranged_view = 0.
 		steady_span = 0.
@@ -2324,7 +2343,7 @@ func _follow_party(dt: float) -> void:
 		bias = (line * .5 * share).lerp(party_bias, party_weight) + Vector3.UP * .35 * maxf(share, party_weight)
 	elif fighting:
 		if other and other.visible and not other.down:
-			var toward: Vector3 = other.position - center
+			var toward: Vector3 = other.position - actors[state.party[int(state.leader)].id].position
 			# In the overhead view, bias only toward foes between us and
 			# the camera, where the action bar can cover a second attack.
 			var ahead := clampf(toward.dot(toward_eye) - .65, 0., 3.1)
@@ -2338,7 +2357,7 @@ func _follow_party(dt: float) -> void:
 			bias.x = lerpf(bias.x, party_bias.x, party_weight)
 			bias.z = lerpf(bias.z, party_bias.z, party_weight)
 			bias += Vector3.UP * (1.16 * tall * melee * smoothstep(.64, .95, view))
-	dueling = dueling.lerp(bias, 1 - exp(-dt * 5.0))
+	dueling = dueling.lerp(bias, framing_ease if in_combat else 1 - exp(-dt * 5.0))
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	var shared_center := center + study_bias + toward_eye * (.21 * depth) + Vector3.UP * .93
 	focus = focus.lerp(shared_center, study_pull)
