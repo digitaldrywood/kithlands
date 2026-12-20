@@ -181,6 +181,15 @@ func TestPersonalTrainingReceipt(t *testing.T) {
 	if got := f.questTraining(1, 12); got != want {
 		t.Fatal("before leveling", got, want)
 	}
+	var preview string
+	for _, row := range f.frame(false).Quests {
+		if row.ID == "letter" {
+			preview = row.Reward
+		}
+	}
+	if !strings.Contains(preview, "2 company XP") || !strings.Contains(preview, want) {
+		t.Fatalf("journal omitted personal training before turn-in: %q", preview)
+	}
 	if !f.questAction("quest:letter") || f.Recent[0].Training != want || f.Recent[0].XP != 2 || f.questTraining(1, 12) != "" {
 		t.Fatal("receipt must use pre-award levels", f.Recent)
 	}
@@ -200,7 +209,7 @@ func TestPersonalTrainingReceipt(t *testing.T) {
 	}
 	rows := []journalEntry{{ID: "letter", Done: true}}
 	g.paidRewards(rows)
-	if !strings.Contains(rows[0].Reward, want) || g.Recent[0].Training != "" {
+	if rows[0].Reward != preview || g.Recent[0].Training != "" {
 		t.Fatal("historical training", rows[0].Reward, g.Recent[0])
 	}
 }

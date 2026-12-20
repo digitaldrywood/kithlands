@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Training in the journal
+
+[Warden Elin’s turn-in](proofs/expedition-company-l1qgq1DK/journal.webp) shows Brin and Rook earning 3 XP each alongside the 2 company XP and 8 gold. Personal differences now appear on mainland and companion quest previews, Far Roads routes and hunts, the crossing, delta, lift, bell replay, rescue and local guide offers. Previously only the conversation and receipt showed these differences. The training line stays with the historical receipt after reload and eight more rewards. TestEveryJournalLevel checked company amounts and quest levels across 87 entries and 15 levels. TestPersonalTrainingReceipt checked the before and after text against the mixed party, including reload. Route pacing still needs a separate review.
+
 ## December 19 · Harp strings and a hooked maul
 
 [Compare Stonebreaker, Ironbound, Pine Hunter and Skald](proofs/expedition-harp-arTB2EBe/compare.webp). The Ironbound maul has a steel beak, brass collar and a capped striking face. The Harpstring longbow has two pierced limbs with five strings each, separate from the working bowstring. [Preview attacks and the remaining fittings](proofs/expedition-harp-arTB2EBe/fittings.webp) cover both Ironbound and all four Skald options in the browser. Real main-hand items still replace these starting props. Blender added 250,436 bytes to the shared source library. Three old vertex color buffers changed on export and were retained from the prior library. The headless field_volley_test.gd checked model selection across 38 builds, gear overrides and the seven archers’ draw and release.

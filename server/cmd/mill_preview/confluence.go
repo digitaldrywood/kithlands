@@ -507,7 +507,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		Level:  10,
 		Active: f.Rescue.Active, Available: f.frontierAvailable(), Done: s.ID == "",
 		Stage: min(len(plan.Stages), f.Rescue.Index+1), Name: plan.Name,
-		Description: plan.Intro, Objective: s.Objective, Reward: fmt.Sprintf("%d XP • %d gold", f.questXP(10, plan.XP), plan.Gold),
+		Description: plan.Intro, Objective: s.Objective, Reward: f.journalPrize(10, plan.XP, plan.Gold, ""),
 		NextSite: s.ID, Checkpoint: f.frontierCheckpoint(), Rescued: []string{}, Repaired: []string{},
 		Progress: fmt.Sprintf("%d / %d", f.Rescue.Index, plan.Boundary),
 	}

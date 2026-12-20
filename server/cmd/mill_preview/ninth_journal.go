@@ -61,7 +61,7 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	}
 	p := &f.court.Dock
 	r := f.Lock
-	q := journalEntry{Offer: r == nil && !f.done(lockQuest), Region: p.Name, Level: p.Level, ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: fmt.Sprintf("%d / 3 heroes", f.Progress.Size), Reward: fmt.Sprintf("%d XP · %d gold · %s", f.questXP(p.Level, p.XP), p.Gold, f.questGearLabel(lockQuest, p.Quality))}
+	q := journalEntry{Offer: r == nil && !f.done(lockQuest), Region: p.Name, Level: p.Level, ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: fmt.Sprintf("%d / 3 heroes", f.Progress.Size), Reward: f.journalPrize(p.Level, p.XP, p.Gold, f.questGearLabel(lockQuest, p.Quality))}
 	next := f.place(lift)
 	inside := f.inLock() && r != nil
 	if inside {

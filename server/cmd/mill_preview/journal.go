@@ -20,7 +20,11 @@ type questPayout struct {
 }
 
 func (paid questPayout) summary() string {
-	text := fmt.Sprintf("%d XP · %d gold", paid.XP, paid.Gold)
+	unit := "XP"
+	if paid.Training != "" {
+		unit = "company XP"
+	}
+	text := fmt.Sprintf("%d %s · %d gold", paid.XP, unit, paid.Gold)
 	if paid.Loot != "" {
 		text += " · " + paid.Loot
 	}
@@ -28,6 +32,15 @@ func (paid questPayout) summary() string {
 		text += "\nTraining · " + paid.Training
 	}
 	return text
+}
+
+func (f *fieldSession) journalPrize(level, base, gold int, loot string) string {
+	return questPayout{
+		XP:       f.questXP(level, base),
+		Gold:     gold,
+		Loot:     loot,
+		Training: f.questTraining(level, base),
+	}.summary()
 }
 
 func (f *fieldSession) recordPayout(id string, paid questPayout) {

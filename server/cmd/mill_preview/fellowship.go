@@ -842,7 +842,7 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 		row.Action = "use:" + id
 		row.Label = "Talk to " + v.Name
 		row.Objective = row.Label
-		row.Reward = fmt.Sprintf("%d XP · %d gold", f.questXP(v.Level, v.XP), v.Gold)
+		row.Reward = f.journalPrize(v.Level, v.XP, v.Gold, "")
 		row.Description = "Escort and timed delivery. Choose one route permanently."
 		for _, p := range v.Paths {
 			row.Description += fmt.Sprintf("\n%s · %s ×%d", p.Label, f.material(p.Gift).Name, v.Quantity+p.Extra)

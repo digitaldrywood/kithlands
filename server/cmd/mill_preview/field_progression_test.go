@@ -279,7 +279,11 @@ func TestEveryJournalLevel(t *testing.T) {
 			}
 			reduction := min(len(payout)-1, max(0, i+1-want.level-5))
 			xp := (want.xp*payout[reduction] + 99) / 100
-			if !strings.HasPrefix(q.Reward, fmt.Sprintf("%d XP", xp)) {
+			unit := "XP"
+			if strings.Contains(q.Reward, "\nTraining · ") {
+				unit = "company XP"
+			}
+			if !strings.HasPrefix(q.Reward, fmt.Sprintf("%d %s", xp, unit)) {
 				t.Fatalf("hero %d, %s expected %d XP, got %q", i+1, q.ID, xp, q.Reward)
 			}
 			seen[q.ID] = true

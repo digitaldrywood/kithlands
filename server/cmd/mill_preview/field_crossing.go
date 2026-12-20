@@ -244,7 +244,7 @@ func (f *fieldSession) crossingFrame(frame *fieldFrame) {
 		return
 	}
 	t := f.wild.Crossing
-	row := journalEntry{Region: f.wild.Wilderness.Name, Level: t.Level, ID: t.ID, Name: t.Title, Description: t.Intro, Reward: f.travelReward(t.ID, fmt.Sprintf("%d XP · %d gold · %s", f.questXP(t.Level, t.XP), t.Gold, f.questGearLabel(t.ID, t.Quality))), Done: f.Marks[passage] > 0}
+	row := journalEntry{Region: f.wild.Wilderness.Name, Level: t.Level, ID: t.ID, Name: t.Title, Description: t.Intro, Reward: f.journalPrize(t.Level, t.XP, t.Gold, f.travelReward(t.ID, f.questGearLabel(t.ID, t.Quality))), Done: f.Marks[passage] > 0}
 	f.previewQuestGear(&row, t.Quality)
 	n := f.Marks[readings]
 	host, status := f.crossingHost()

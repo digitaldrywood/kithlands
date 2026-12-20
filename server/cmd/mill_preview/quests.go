@@ -1232,18 +1232,19 @@ func (row *journalEntry) linkHunt(other journalEntry, host string) {
 }
 
 func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, companyXP int) {
-	row.Reward = fmt.Sprintf("%d XP · %d gold", companyXP, q.Gold)
+	prize := questPayout{XP: companyXP, Gold: q.Gold, Training: f.questTrainingFor(companyXP, q.Level, q.XP)}
+	var loot []string
 	if q.Benefit != "" {
-		row.Reward += " · " + q.Benefit
+		loot = append(loot, q.Benefit)
 	}
 	if q.Companion != "" {
-		row.Reward += " · " + f.material(f.memoryGift(q.Companion)).Name
+		loot = append(loot, f.material(f.memoryGift(q.Companion)).Name)
 		if bonus := f.previewMemoryBonus(q, companyXP); bonus > 0 {
-			row.Reward += fmt.Sprintf(" · +%d mastery", bonus)
+			loot = append(loot, fmt.Sprintf("+%d mastery", bonus))
 		}
 	}
 	if q.Quality > 0 {
-		row.Reward += " · " + f.questGearLabel(q.ID, q.Quality)
+		loot = append(loot, f.questGearLabel(q.ID, q.Quality))
 		f.previewQuestGear(row, q.Quality)
 		if q.Keepsake != nil && row.Prize != nil {
 			row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
@@ -1254,6 +1255,8 @@ func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, compa
 			}
 		}
 	}
+	prize.Loot = strings.Join(loot, " · ")
+	row.Reward = prize.summary()
 }
 
 func (f *fieldSession) questRows(frame *fieldFrame) {
