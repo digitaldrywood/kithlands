@@ -1892,7 +1892,8 @@ func _process(dt: float) -> void:
 	link.read_story = bag.archive_selection()
 	link.fitting = bag.equipment.who if bag.equipment.is_visible_in_tree() else ""
 	link.axis = Vector2.ZERO
-	if mode != 2:
+	var shortcut := Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT)
+	if mode != 2 and not shortcut:
 		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var field_open := _field_open()
 	hud.receipt_covered = not field_open
@@ -1901,7 +1902,6 @@ func _process(dt: float) -> void:
 		_end_look()
 		if not (tactics.curtain.visible or atlas.expanded or bag.visible or almanac.visible):
 			travel_bearing = INF
-	var shortcut := Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT)
 	if mode in [0, 3] and (field_open or is_finite(travel_bearing)) and not shortcut:
 		var horizontal := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
 		var strafe := float(Input.is_key_pressed(KEY_E))

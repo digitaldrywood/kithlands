@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Movement during keyboard shortcuts
+
+Holding Control and Down Arrow together for 350 ms moved Alden 1.24 meters. The same modifier check now protects both movement schemes. In isolated Chrome, `node client/e2e/expedition-turn.mjs 22228 --panel-keys` confirmed that Control, Command and Alt with S or Down Arrow leave the server position unchanged for Alden and Fenn. Down Arrow alone still moves each hero. [Both journeys](proofs/expedition-shortcuts-RBfac4Jz/panels.webp) also checked that commands stay out of the field while the map, journal, bags or crafting panel is open and that Recall works again on return.
+
 ## December 20 · Wolves follow a sidestep
 
 [Chrome at bite contact](proofs/expedition-crossing-p9Gi4iYt/aim.webp) shows the old pose above the revised pose. The white marker moves left, holds still or moves right at 1.8 m initial range. Across 18 crossings at 4.6 m/s, three wolf sizes and 30, 60 and 120 Hz, the largest sideways jaw error fell from 33.5 cm to under a millimeter. This measures alignment with the attack line only. The headless creature suite also checks disappearance and circling, caps turn speed and requires one contact within 0.6 seconds. The server still determines the hit. A late melee impact no longer fires a projectile when the hero has stepped away. Native visual review remains open.

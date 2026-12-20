@@ -556,19 +556,26 @@ for (const [hero, skill] of subjects) {
           await page.keyboard.press(modifier + "+" + key);
           await position();
         }
-        const start = await position();
-        await page.keyboard.down(modifier);
-        await page.keyboard.down("s");
-        await page.waitForTimeout(350);
-        await page.keyboard.up("s");
-        await page.keyboard.up(modifier);
-        assert.deepEqual(
-          await position(),
-          start,
-          "Movement through " + modifier,
-        );
+        for (const key of ["s", "ArrowDown"]) {
+          const start = await position();
+          await page.keyboard.down(modifier);
+          await page.keyboard.down(key);
+          await page.waitForTimeout(350);
+          await page.keyboard.up(key);
+          await page.keyboard.up(modifier);
+          assert.deepEqual(
+            await position(),
+            start,
+            "Movement through " + modifier + "+" + key,
+          );
+        }
         assert.deepEqual(sent, [], "Field commands through " + modifier);
       }
+      const beforeArrow = await position();
+      await page.keyboard.down("ArrowDown");
+      await page.waitForTimeout(350);
+      await page.keyboard.up("ArrowDown");
+      assert.notDeepEqual(await position(), beforeArrow, "ArrowDown blocked");
       for (const panel of ["m", "j", "b", "k"]) {
         await page.keyboard.press(panel);
         await page.waitForTimeout(500);
