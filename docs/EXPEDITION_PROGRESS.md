@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Recalling a party during a contract
+
+On The Cracked Sluice, pressing 8 out of combat [asks before abandoning the run](proofs/expedition-recall-gNcQ5KGR/choice.webp). [In Chrome](proofs/expedition-recall-gNcQ5KGR/result.jpg), Stay kept Alden, Rook and Mira on the quay. Confirming on the second attempt started the 1.2 second cast, returned the party to camp and put Recall on cooldown. The matching server tests cover nine homelands, including a stale confirmation after Stay, a mismatched exit command, emergency casting in a fight and victory during the cast.
+
 ## December 19 · Building a portable kit with quest ore
 
 At Emberforge, crafting a Hinged frame with two ore now [shows the shortfall for A sharper edge](proofs/expedition-kits-A5XWR4QZ/review.webp). In Chrome on build 21945, [Cancel](proofs/expedition-kits-A5XWR4QZ/cancel.webp) kept both ore, the silver and 22 gold. [Confirm](proofs/expedition-kits-A5XWR4QZ/built.webp) built one frame shared by both workshop kits and awarded three Blacksmithing points. TestFieldKitQuestSupplies checks that accepting the quest invalidates an old build command, changing stock invalidates the previous quote, spare ore skips review and replaying the same confirmation cannot charge twice.

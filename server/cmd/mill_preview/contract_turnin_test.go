@@ -302,6 +302,48 @@ func TestContractGuideSupplies(t *testing.T) {
 	}
 }
 
+func TestContractRecallReview(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			pulse(f, fieldCommand{Action: "contract:" + d.ID})
+			pulse(f, fieldCommand{Action: "contract:depart:" + d.ID})
+			if f.Contract == nil {
+				t.Fatal("missing contract")
+			}
+			f.Contract.Index = 1
+			start := f.anchor()
+			recall := fieldCommand{Action: "retreat"}
+			confirm := fieldCommand{Action: "reply:contract:recall:" + d.ID}
+			check := func() {
+				t.Helper()
+				if f.Contract == nil || f.Contract.Index != 1 || f.anchor() != start || f.CastID != "" || f.Cooldowns["retreat"] != 0 {
+					t.Fatal("lost progress before confirmation", f.Progress.Message)
+				}
+			}
+			card := pulse(f, recall).Council
+			if card == nil || !strings.Contains(card.Clue, "Recall") || card.Replies[0].ID != "contract:stay" || "reply:"+card.Replies[1].ID != confirm.Action {
+				t.Fatal("missing Recall warning", card)
+			}
+			check()
+			pulse(f, fieldCommand{Action: "reply:contract:abandon:" + d.ID})
+			check()
+			pulse(f, fieldCommand{Action: "reply:contract:stay"})
+			pulse(f, confirm)
+			check()
+			pulse(f, recall)
+			pulse(f, confirm)
+			if f.CastID != "retreat" || f.Contract == nil || f.conversation() != nil {
+				t.Fatal("confirmation skipped cast", f.Progress.Message)
+			}
+			f.finishCast()
+			if f.Contract != nil || f.anchor() != f.rules.Spawn || f.Cooldowns["retreat"] <= 0 {
+				t.Fatal("recall did not return to camp with cooldown")
+			}
+		})
+	}
+}
+
 func TestContractTurnIn(t *testing.T) {
 	book := fresh(t).contractBook
 	if len(book) != 9 {
@@ -339,7 +381,9 @@ func TestContractTurnIn(t *testing.T) {
 			f.Contract.Index = len(d.Stages) - 1
 			end := f.contractGoal()
 			f.warp(end.point)
+			f.Foes[0].Chasing = true
 			f.cast("retreat")
+			f.Foes[0].Chasing = false
 			if f.CastID != "retreat" {
 				t.Fatal("could not start recall before victory", f.Progress.Message)
 			}

@@ -246,7 +246,13 @@ func (f *fieldSession) reply(action string) {
 	}
 	if f.meeting.contract != "" {
 		if f.meeting.contractExit {
-			if action == "reply:"+c.Replies[1].ID {
+			if action != "reply:"+c.Replies[1].ID {
+				return
+			}
+			if f.meeting.contractRecall {
+				f.meeting = questMeeting{}
+				f.castFor("retreat", "")
+			} else {
 				f.contractAction("leave")
 			}
 			return

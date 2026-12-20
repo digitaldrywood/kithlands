@@ -297,6 +297,13 @@ func (f *fieldSession) pendingGuardTargets(dt float64) []string {
 }
 
 func (f *fieldSession) cast(id string) {
+	if id == "retreat" && f.Contract != nil && !f.Contract.Ready && !f.inBattle() {
+		if skill := f.readiness(f.ability(f.tacticSkill(id))); skill.Reason == "" {
+			f.reviewContractExit()
+			f.meeting.contractRecall = true
+			return
+		}
+	}
 	f.castFor(id, "")
 }
 

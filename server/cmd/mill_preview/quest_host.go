@@ -65,6 +65,7 @@ type questMeeting struct {
 	landing           bool
 	contract          string
 	contractExit      bool
+	contractRecall    bool
 	liftOffer         bool
 	brushSite         string
 	brush             *brushPuzzle

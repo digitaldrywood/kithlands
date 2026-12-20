@@ -248,7 +248,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Resume unfinished guide quests from camp](EXPEDITION_PROGRESS.md#december-17--returning-to-a-guide) even after recruitment. Verify a saved turn-in and party restoration in all nine homelands.
 - [x] [Carry kept pledges into all nine homecomings and acknowledge early boss victories](EXPEDITION_PROGRESS.md#december-18--what-changed-before-the-quest) through turn-in and the completed journal.
 - [x] [Protect pending contract rewards from Recall and show the effect of each guardian decision at homecoming.](EXPEDITION_PROGRESS.md#december-18--guardian-choices-and-contract-rewards)
-- [x] [Review the payout in the journal and confirm abandonment before leaving through the gate or journal.](EXPEDITION_PROGRESS.md#december-18--leaving-a-contract)
+- [x] [Review the payout in the journal and confirm abandonment before leaving through the gate or journal.](EXPEDITION_PROGRESS.md#december-18--leaving-a-contract) [Out-of-combat Recall](EXPEDITION_PROGRESS.md#december-19--recalling-a-party-during-a-contract) also asks before ending the run.
 - [x] [Open awarded gear from recent journal receipts, including items routed into personal bags.](EXPEDITION_PROGRESS.md#december-18--finding-awarded-gear)
 - [x] [Show pledge practice, link it to the correct hero’s profession and preview saved progress before enrollment.](EXPEDITION_PROGRESS.md#december-18--pledge-practice)
 - [x] [Give early smiths a manual iron route and track supplies alongside a quest through crafting and equipping.](EXPEDITION_PROGRESS.md#december-18--first-forge-trip)

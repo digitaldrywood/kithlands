@@ -451,7 +451,13 @@ func (f *fieldSession) contractExitCard() *councilCard {
 	d := f.contract(c.ID)
 	warning := "Leaving now ends this run. You’ll start at the first objective next time."
 	leave := answer{ID: "contract:abandon:" + c.ID, Label: "Abandon and return to camp"}
-	if c.Ready {
+	if f.meeting.contractRecall {
+		if c.Ready {
+			return nil
+		}
+		warning = "Recall ends this run. You’ll start at the first objective next time."
+		leave = answer{ID: "contract:recall:" + c.ID, Label: "Abandon and cast Recall"}
+	} else if c.Ready {
 		warning = f.contractReturnHint() + " Leaving now forfeits the reward and your victory won’t count."
 		leave = answer{ID: "contract:forfeit:" + c.ID, Label: "Forfeit reward and leave"}
 	}
