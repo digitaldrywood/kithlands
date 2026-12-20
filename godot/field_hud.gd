@@ -7,6 +7,7 @@ signal trade_lead(hero_id: String)
 signal formation
 signal cycle_light
 signal cycle_zoom
+signal photo_requested
 signal bag
 signal craft(trade: String)
 signal storage_requested(category: int)
@@ -142,6 +143,7 @@ var target := Button.new()
 var caster_button := Button.new()
 var pressed_caster := ""
 var pursue := preload("res://field_hint_button.gd").new()
+var zoom_started := 0
 var zoom := preload("res://field_hint_button.gd").new()
 var light := preload("res://field_hint_button.gd").new()
 var power_button := preload("res://field_hint_button.gd").new()
@@ -269,7 +271,13 @@ func _ready() -> void:
 	caster_button.button_down.connect(func(): pressed_caster = FOCUS.selectable_cast(self).get("id", ""))
 	_button(pursue, pursue_target)
 	_button(light, cycle_light.emit)
-	_button(zoom, cycle_zoom.emit)
+	zoom.button_down.connect(func(): zoom_started = Time.get_ticks_msec())
+	_button(zoom, func():
+		if Time.get_ticks_msec() - zoom_started >= 550:
+			photo_requested.emit()
+		else:
+			cycle_zoom.emit()
+	)
 	zoom.visible = touch
 	_button(power_button, powers.emit)
 	_button(march, _party_shortcut)
@@ -863,7 +871,7 @@ func _layout() -> void:
 	if touch:
 		_place(march, 18, march.position.y, 113, 44, shortcut)
 		_place(light, 136, march.position.y, 87, 44, "Almanac, weather and field notes")
-		_place(zoom, 228, march.position.y, 65, 44, "Change camera distance")
+		_place(zoom, 228, march.position.y, 65, 44, "Tap to zoom. Hold and release for a clear view. Tap anywhere to return.")
 	march.refresh_hint()
 	var dy := march.position.y + 79
 	_place(journal_button, 17, dy, 233, 39, "Open the journal  [J]")
@@ -1548,7 +1556,11 @@ func _paint() -> void:
 	_text(light.get_rect(), "Almanac" if touch else "L  ·  Almanac", 15)
 	if touch:
 		_box(zoom.get_rect(), BRASS)
-		_text(zoom.get_rect(), "Zoom", 15, GOLD)
+		var cell := zoom.get_rect()
+		cell.size.y *= .5
+		_text(cell, "Zoom", 15, GOLD)
+		cell.position.y += cell.size.y
+		_text(cell, "Hold to hide", 11, LIGHT)
 	FOCUS.draw(self)
 	var area := Rect2(14, march.position.y + 48, 170, 25)
 	# A veteran catching up to the company trains on an individual XP track.

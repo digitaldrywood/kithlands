@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Touch camera controls
+
+[Tap Zoom, hold and release, turn, pinch and return](proofs/expedition-camera-ohbAAsfq/back.webp) in portrait Chrome at 720×1280. A tap or Escape returns to the field. Combat restores the controls automatically. Inspected both exits and desktop H twice at 1087×843. The leader stayed at (−33, −3.2) with no gameplay actions or script errors. The three-member mount fixture passed `godot --headless --path godot --script "$PWD/scripts/field_travel_camera_test.gd"` against a disposable field host. Physical touch hardware still needs checking.
+
 ## December 19 · Why Ride is unavailable
 
 [F4 in desktop Chrome](proofs/expedition-ride-PluU1k8M/403.webp) and [the Ride button in portrait touch Chrome](proofs/expedition-ride-PluU1k8M/405.webp) both showed the server’s clearance warning at the lodge. Both runs started with the bay owned, sent no mount request against the building and cleared the message when Alden stepped away. The next press sent exactly one mount:ride:alden and the rider and Dismount button appeared. Before this change touch could not activate the disabled button, and the reason was available only on hover.

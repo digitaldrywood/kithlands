@@ -136,7 +136,7 @@ const NOTES := [
 		),
 		(
 			"Tap Adventures to switch saves. Choose Settings there to adjust sound,"
-			+ " display and movement."
+			+ " display and movement. Hold Zoom and release to hide the interface. Drag to turn, pinch to zoom and tap to return."
 		),
 		(
 			"Each adventure has its own company and quest log. The local game server saves"

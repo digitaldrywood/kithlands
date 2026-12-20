@@ -260,3 +260,19 @@ func _touch_view(game) -> void:
 	second.pressed = false
 	game._input(second)
 	_check(game._view_points.is_empty() and not game.link.intent.has("go"), "Pinch moved the party")
+	game.hud.zoom.button_down.emit()
+	game.hud.zoom_started -= 600
+	game.hud.zoom.pressed.emit()
+	_check(game.touch_photo and not game.hud.visible and not game.sky.visible, "Photo kept the interface")
+	press.pressed = true
+	game._unhandled_input(press)
+	press.pressed = false
+	game._input(press)
+	_check(not game.touch_photo and game.hud.visible and game.sky.visible, "Tap did not restore controls")
+	_check(not game.link.intent.has("go"), "Photo dismissal moved the party")
+	game._start_photo()
+	var cancel := InputEventKey.new()
+	cancel.pressed = true
+	cancel.keycode = KEY_ESCAPE
+	game._unhandled_input(cancel)
+	_check(game.hud.visible and game._field_open(), "Back opened another menu")

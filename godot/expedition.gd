@@ -55,6 +55,7 @@ var hold_course := false
 var tilt := 0.0
 var view_button := MOUSE_BUTTON_NONE
 var _touch_drag := false
+var touch_photo := false
 var view_start := Vector2.ZERO
 var orbit_finger := -1
 var _view_points := {}
@@ -186,6 +187,7 @@ func _ready() -> void:
 		bag.equipment.personal._tab(category)
 	)
 	hud.cycle_light.connect(change_light)
+	hud.photo_requested.connect(_start_photo)
 	hud.cycle_zoom.connect(func(): lens = .63 if lens > .8 else .315 if lens > .5 else 1.)
 	hud.bag.connect(show_bag)
 	bag.finds = hud.finds
@@ -507,6 +509,24 @@ func _field_open() -> bool:
 	)
 
 
+func _start_photo() -> void:
+	if not _field_open() or state.get("combat"):
+		hud.notify("Finish the fight before taking a photo.")
+		return
+	auto_run = false
+	_end_look()
+	touch_photo = true
+	hud.hide()
+	sky.hide()
+
+
+func _leave_photo() -> void:
+	touch_photo = false
+	_end_look()
+	hud.show()
+	sky.show()
+
+
 func _end_look() -> void:
 	_view_points.clear()
 	_pinch_span = 0.
@@ -635,7 +655,9 @@ func _input(event: InputEvent) -> void:
 				and event.position.distance_squared_to(view_start) < _drag_threshold_squared()
 			)
 			_end_look()
-			if click:
+			if click and touch_photo:
+				_leave_photo()
+			elif click:
 				handle_click(event)
 		get_viewport().set_input_as_handled()
 
@@ -654,6 +676,11 @@ func _menu_shortcut(key: Key) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if touch_photo and event is InputEventKey and event.pressed and not event.echo:
+		_leave_photo()
+		if event.keycode in [KEY_ESCAPE, KEY_H]:
+			get_viewport().set_input_as_handled()
+			return
 	if founding and OS.has_feature("android") and event.is_action_pressed("ui_cancel") and shelf.trigger.visible:
 		shelf.trigger.pressed.emit()
 		get_viewport().set_input_as_handled()
@@ -1800,6 +1827,8 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 
 
 func _process(dt: float) -> void:
+	if touch_photo and (not _field_open() or state.get("combat")):
+		_leave_photo()
 	trail.advance(dt, climate.active, shelf.settings.values.motion > 0)
 	if wheel and weather.turn_wheel(wheel, dt, state.get("mill_running", false)):
 		if center.distance_squared_to(wheel.global_position) < 196. and not feedback.indoors:
