@@ -1283,7 +1283,7 @@ Research and implement appropriate optimization techniques including:
 - [x] Compressed web delivery
 - [x] [Efficient animation storage](proofs/expedition-motion/STORAGE.md)
 - [x] Reuse unchanged loot in long campaigns and verify [native](proofs/expedition-lootcache-d28LLgOL/mac-open.webp) and [browser](proofs/expedition-lootcache-d28LLgOL/web-open.webp) pickup with 888 saved drops.
-- [ ] Memory management · [Distant enemy cleanup and WebGL heap checks](proofs/expedition-tempo-bjxnkK83/README.md). [Reuse unchanged recipe tables](proofs/expedition-recipe-cache-CGkprO4Y/README.md). [Twenty travel circuits and terrain cleanup](proofs/expedition-travel-64ivS2UX/README.md). [First hero startup](proofs/expedition-arrival-MqJ3fRVV/README.md) reduced static memory at scene entry by 4.52 MiB. Full process memory remains open.
+- [ ] Memory management · [Distant enemy cleanup and WebGL heap checks](proofs/expedition-tempo-bjxnkK83/README.md). [Reuse unchanged recipe tables](proofs/expedition-recipe-cache-CGkprO4Y/README.md). [Twenty travel circuits and terrain cleanup](proofs/expedition-travel-64ivS2UX/README.md). [First hero startup](proofs/expedition-arrival-MqJ3fRVV/README.md) reduced static memory at scene entry by 4.52 MiB. See [browser renderer and GPU process measurements](EXPEDITION_PROGRESS.md#december-19--thirty-browser-travel-circuits). Native and tablet memory remain open.
 - [x] [Shader prewarming](proofs/expedition-shaders/README.md) for seven WebGL combat programs
 
 Investigate KTX2, Basis Universal, mesh compression and other suitable
@@ -1301,7 +1301,7 @@ Target:
 - [x] [Keep one loading screen through the first playable draw](proofs/expedition-arrival-frZL4fIF/README.md) and expose recovery after a failed pack.
 - [x] Start shared scenery downloads during engine startup for [returning players](EXPEDITION_PROGRESS.md#december-17--returning-to-a-saved-hero). Check that character creation stays lightweight and a warm reload transfers no archives.
 - [ ] Short startup and region transition times · [Reuse nearby roads for scenery](EXPEDITION_PROGRESS.md#december-19--scenery-placement-during-travel) across all nine homelands. · [Faster terrain generation](EXPEDITION_PROGRESS.md#december-19--faster-terrain-generation) checked on 18 visits. · [Vale woodland placement](EXPEDITION_ART.md#check-the-vale-woods) saves about 20 ms on the M1 Max. [Separate creator, field and reload checks](proofs/expedition-arrival-MqJ3fRVV/README.md) confirm less startup work. [Cache-enabled Chrome reloads](proofs/expedition-arrival-frZL4fIF/README.md#measuring-a-normal-reload) still took 6.2–6.5 seconds in two local samples. [Browser loading measurements](proofs/expedition-launch-KSgsfR59/README.md) show faster cold starts with grouped archive reads and 29.5% smaller landscapes. Multi-second startup and region loads remain open.
-- [ ] Stable memory consumption · [Chrome handle reuse and 180 visits](proofs/expedition-handles-3dv53SLp/README.md). Full process and physical tablet measurements remain open.
+- [ ] Stable memory consumption · [Chrome process memory over 270 arrivals](EXPEDITION_PROGRESS.md#december-19--thirty-browser-travel-circuits). [Chrome handle reuse and 180 visits](proofs/expedition-handles-3dv53SLp/README.md). Live play, native Mac and physical tablet measurements remain open.
 
 Maintain:
 

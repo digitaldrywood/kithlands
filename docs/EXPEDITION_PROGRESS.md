@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Thirty browser travel circuits
+
+[All 270 arrivals](proofs/expedition-circuits-jTH1Q5Mi/travel.csv) on d1950c78 completed in headless Chrome at 1280 × 720 with no orphaned nodes or distant enemies. The first circuit had a median time of 1,043 ms to the first destination frame. Across the remaining 261 visits the median was 637 ms, the 95th percentile 705 ms and the maximum 715 ms. Each homeland returned to exactly its own texture and buffer totals on circuits 2–30. Sol’s resource count rose from 1,159 to 1,167 by circuit 21 and stayed there. Objects varied from 14,950 to 14,960 over the last ten circuits.
+
+At Sol, Chrome renderer resident memory ranged from 1,049.4 to 1,060.5 MiB and ended at 1,053.1 MiB. Over the last ten circuits the renderer range was 1,051.8–1,053.1 MiB and the GPU process range was 678.5–679.9 MiB. Do not add these measurements together because they can include the same pages. Run FIELD_PROFILE=1 FIELD_PORT=22011 nice -n 19 bash scripts/expedition.command build, serve the private export with a disposable save and run nice -n 19 node client/e2e/expedition-travel.mjs PORT 30 --rss against that port. This isolated tour collects garbage before each Sol sample and stages scene changes from snapshots. Sustained live gameplay, Metal and physical tablet memory are separate checks.
+
 ## December 19 · Before the first boss win
 
 At either open door, the nearby action names the unaccepted hunt and who to visit first. The [Belfry Queen](proofs/expedition-rematch-4xGbhWMD/belfry.webp) sequence in Chrome went from Miner Linn to Warden Elin to no warning on acceptance. F entered the belfry before hand-in. A [portrait tap](proofs/expedition-rematch-4xGbhWMD/den.webp) entered Vesper’s den early. Neither sent an acceptance. These were staged saves, including both hand-ins pending in the same adventure. Ten targeted tests passed, covering door state, save and reload, fresh kills, shared hunts, bell guidance and ferries. The warning requires being near a living boss’s open door. Walking straight through can miss it.
