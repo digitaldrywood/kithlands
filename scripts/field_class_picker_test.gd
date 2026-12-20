@@ -120,11 +120,16 @@ func _run() -> void:
 	warden.lesson.merge({"max_hp": 35, "power": 3, "armor": 4, "reach": 1.75})
 	hunter.id = "hunt"
 	hunter.title = "Pine Hunter"
+	assert(gallery._stat_change(8., 1.75) == "+6.25")
+	assert(gallery._stat_change(1.75, 8.) == "-6.25")
+	assert(gallery._stat_change(1.751, 1.75).is_empty())
 	var hint := gallery._class_delta(hunter, warden)
 	assert("-10 HP" in hint and "-3 armor" in hint)
 	assert("+6.25 m reach" in hint and "power" not in hint)
 	assert("+10 HP" in gallery._class_delta(warden, hunter))
 	assert("Same starting stats" == gallery._class_delta(hunter, hunter))
+	for i in options.size():
+		options[i].lesson.merge({"max_hp": 35 - i, "power": 3, "armor": 4, "reach": 1.75})
 	gallery.roster = [hero]
 	gallery.index = 0
 	var data := {"party": [], "can_swap": true}
@@ -168,10 +173,14 @@ func _run() -> void:
 					continue
 				var rect := row.get_rect()
 				assert(gallery.card.encloses(rect) and not previous.intersects(rect))
-				assert(rect.size.y >= 44 and row.accessibility_name == gallery.classes[i].accessibility_name)
+				assert(rect.size.y >= 44 and row.accessibility_name.begins_with(gallery.classes[i].accessibility_name))
+				var baseline: Dictionary = hero.classes[gallery.path]
+				assert(("Compared with %s, " % baseline.title) in row.accessibility_name)
+				assert(gallery._class_delta(hero.classes[i], baseline) in row.accessibility_name)
 				previous = rect
 				row.pressed.emit()
 				assert(gallery.path == i and gallery.comparing)
+				assert(row.accessibility_name == gallery.classes[i].accessibility_name)
 			gallery.compare_button.pressed.emit()
 			assert(not gallery.compare_tabs[0].visible and not gallery.show_skills)
 			assert(not gallery.comparing and gallery.crop.visible and gallery.armor_button.visible)

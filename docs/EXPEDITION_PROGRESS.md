@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Compare classes on touchscreens
+
+Each row shows the actual starting stats followed by differences against the selected class. [Pine Hunter selected](proofs/expedition-deltas-s1NLme2C/hunter.webp) and [five dwarf classes](proofs/expedition-deltas-s1NLme2C/dwarf.webp) show changes in HP, power, armor and reach. The accessibility labels announce the comparison. Checked 124 class pairings against the available widths and ran field_class_picker_test.gd. Headless Chrome expedition-headwear.mjs --compare passed at 1280 × 720 and with --touch at 840 × 1020, including switching classes, creating a single hunter, saving and resuming.
+
 ## December 20 · Camera and paving release
 
 Build ba86c10f is live on port 19728. The served pack matched the local export and the player save was byte-identical before and after the restart. The keyboard hybrid drill passed in headless Chrome with Reduced Motion. The [152 MB local Mac build](../client/tmp/expedition-22050/Kithlands.app) passed strict signature verification, creation, arrival and shutdown with a temporary home. This checks startup without a visible native window. The matched Metal comparison remains open.

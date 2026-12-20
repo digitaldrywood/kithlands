@@ -690,6 +690,8 @@ func _specialize(i: int) -> void:
 				option.lesson.rank_name, option.lesson.rank_description
 			]
 		comparisons[j].accessibility_name = classes[j].accessibility_name
+		if j != path and option.lesson.has("reach"):
+			comparisons[j].accessibility_name += ". Compared with %s, %s" % [h.classes[path].title, _class_delta(option, h.classes[path])]
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
 	if actor:
@@ -1123,16 +1125,24 @@ func _draw_comparison(h: Dictionary) -> void:
 		var mid := row.get_center().y
 		var first: Dictionary = option.lesson
 		var color := GOLD if i == path else MILK
-		_text(option.title, x + 15, mid - 5, 166, _fit_size(bold, option.title, 166, 18), color, true)
+		var selected: Dictionary = h.classes[path]
+		var caption: String = "Selected" if i == path else "vs " + selected.title
+		_text(option.title, x + 15, mid - 15, 166, _fit_size(bold, option.title, 166, 18), color, true)
+		_text(caption, x + 15, mid + 5, 166, _fit_size(regular, caption, 166, 15), GOLD if i == path else DIM)
 		for j in 4:
 			var key: String = ["max_hp", "power", "armor", "reach"][j]
 			var value := str(first[key]).trim_suffix(".0") + (" m" if key == "reach" else "")
-			_text(value, x + 185 + 65 * j, mid - 5, 65, 17, color, true)
+			var column := x + 185 + 65 * j
+			_text(value, column, mid - 15, 65, 17, color, true)
+			if i != path:
+				var change := _stat_change(first[key], selected.lesson[key])
+				var ink := Color("8adace") if change.begins_with("+") else Color("ffb698")
+				_text(change if change else "–", column, mid + 5, 65, 15, ink if change else DIM, true)
 		var armor: String = option.starter_armor
 		if option.armor_type != armor:
 			armor += " (up to " + option.armor_type + ")"
 		var gear := "%s   ·   %s   ·   %s" % [option.role, _weapon(option), armor]
-		_text(gear, x + 18, mid + 21, 422, _fit_size(regular, gear, 422, 16), Color(ROLE[option.role]))
+		_text(gear, x + 18, mid + 27, 422, _fit_size(regular, gear, 422, 16), Color(ROLE[option.role]))
 
 
 func _draw_skill_comparison(h: Dictionary) -> void:
@@ -1177,6 +1187,13 @@ func _starting_stats(c: Dictionary) -> String:
 	]
 
 
+func _stat_change(value: float, baseline: float) -> String:
+	var difference := snappedf(value - baseline, .01)
+	if is_zero_approx(difference):
+		return ""
+	return ("+" if difference > 0 else "") + str(difference).trim_suffix(".0")
+
+
 func _class_delta(option: Dictionary, selected: Dictionary) -> String:
 	var first: Dictionary = option.lesson
 	var current: Dictionary = selected.lesson
@@ -1184,12 +1201,11 @@ func _class_delta(option: Dictionary, selected: Dictionary) -> String:
 		return ""
 	var changes := PackedStringArray()
 	for key in ["max_hp", "power", "armor", "reach"]:
-		var difference := snappedf(first[key] - current[key], .01)
-		if is_zero_approx(difference):
+		var difference := _stat_change(first[key], current[key])
+		if difference.is_empty():
 			continue
 		var stat: String = {"max_hp": "HP", "reach": "m reach"}.get(key, key)
-		var sign := "+" if difference > 0 else ""
-		changes.append(sign + str(difference).trim_suffix(".0") + " " + stat)
+		changes.append(difference + " " + stat)
 	return "  ·  ".join(changes) if changes else "Same starting stats"
 
 
