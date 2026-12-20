@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Lanterns at the reef doors
+
+The [Glasshouse](proofs/expedition-lamps-R69VTvAB/fenn-glasshouse-entry.webp) and [Dispensary](proofs/expedition-lamps-R69VTvAB/fenn-dispensary-entry.webp) now have luminous fluted glass with a subtle moving core. The caps shade the local light on the building. Compare the [Glasshouse approach](proofs/expedition-lamps-R69VTvAB/fenn-glasshouse-threshold.webp) and [Dispensary approach](proofs/expedition-lamps-R69VTvAB/fenn-dispensary-threshold.webp) from left to right. The light only reaches the building mesh.
+
+Headless Chrome captured 43 views per run. The geology and building comparisons matched 34 and 13 camera poses respectively, including shared views. [Glasshouse Hollow](proofs/expedition-lamps-R69VTvAB/fenn.webp) retained 345 calls with the HUD and 266 without. [Ashfall Orchard](proofs/expedition-lamps-R69VTvAB/rook.webp) retained 285 and 209. The Glasshouse HUD p95 was 18.6 ms in both runs. Both [before](proofs/expedition-lamps-R69VTvAB/before.json) and [after](proofs/expedition-lamps-R69VTvAB/after.json) recorded no browser errors. Godot field_exterior_test.gd checked both lantern pairs and 27 roofs. field_botany_test.gd passed. Native visual comparison remains open.
+
 ## December 20 · Reading the switches and keeping the clue
 
 The nearby prompt lists the result of turning the current valve or tilting the current mirror. [Cinder and Crown](proofs/expedition-puzzles-OKR3jwq6/rook.webp) open together. [Morning and Noon](proofs/expedition-puzzles-OKR3jwq6/vara.webp) shine together. The preview reverses after the switch. No route is selected. A requested clue now stays below [Fenn’s notes](proofs/expedition-puzzles-OKR3jwq6/fenn.webp) or [Brin’s completed steps](proofs/expedition-puzzles-OKR3jwq6/brin.webp) when reopening the conversation. It clears on the next attempt.

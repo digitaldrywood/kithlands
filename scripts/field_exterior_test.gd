@@ -61,6 +61,36 @@ func _check_fanlight(mesh: Mesh, kind: String) -> void:
 	_check(rim.size() == 13, kind + " missing amber fanlight sectors")
 
 
+func _check_reef_lanterns(mesh: Mesh, kind: String) -> void:
+	var data := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var aqua := Vector3(128., 242., 237.)
+	for channel in 3:
+		aqua[channel] = pow(aqua[channel] / 255., 2.2)
+	var rims := {}
+	for i in vertices.size():
+		var v := vertices[i]
+		var offset := Vector3(absf(v.x) - .998, v.y - 1.685, v.z - 2.39)
+		var radial := Vector2(offset.x, offset.z)
+		if absf(offset.y) > .22 or radial.length() > .2:
+			continue
+		var tint := Vector3(colors[i].r, colors[i].g, colors[i].b)
+		var error := (tint - aqua).abs()
+		if error[error.max_axis_index()] >= .006:
+			continue
+		var radius := .19 if offset.y > 0. else .158
+		_check(absf(absf(offset.y) - .21) < .005, kind + " lantern glass height changed")
+		_check(absf(radial.length() - radius) < .005, kind + " lantern glass taper changed")
+		var rim := Vector2i(int(v.x > 0.), int(offset.y > 0.))
+		if not rims.has(rim):
+			rims[rim] = {}
+		rims[rim][Vector2i((radial * 100.).round())] = true
+	_check(rims.size() == 4, kind + " expected two aqua lanterns")
+	for rim in rims:
+		_check(rims[rim].size() == 6, kind + " expected six-sided lantern glass")
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -152,6 +182,7 @@ func _run() -> void:
 							if not glazed.has(kind):
 								_check_footing(model, kind)
 								_check_fanlight(model, kind)
+								_check_reef_lanterns(model, kind)
 							glazed[kind] = true
 					_check(model in [region.library.get("Glasshouse"), region.library.get("Dispensary")], "Unexpected glazed mesh")
 				if mesh.material_override == materials.LitSpan:

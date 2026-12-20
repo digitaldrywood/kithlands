@@ -608,6 +608,18 @@ void fragment(){
 		AO=relief.b;
 		ALBEDO*=(.61+.79*relief.a)*relief.b;
 		ROUGHNESS=clamp(ROUGHNESS+.28*(.52-relief.a)-.08*cover,.21,.97);
+	} else if(conservatory && finish==REEF_LAMP){
+		vec3 lamp=reef_lamp_offset(cutting.xwy);
+		float rim=length(lamp.xz)/(.174+.07619*lamp.y);
+		float bevel=smoothstep(.872,.983,rim);
+		float wave=.012*sin(TIME*1.6+cutting.x*4.)+.034*(detail-.5);
+		float wick=1.-smoothstep(.015,.18,abs(lamp.y-wave)+.071*bevel);
+		float flute=sin(106.*rim+8.*detail);
+		vec3 glass=mix(vec3(.018,.28,.34),vec3(.14,.78,.71),.5+.5*flute);
+		ALBEDO=glass*.22;
+		EMISSION=glass*(.68-.39*bevel)+vec3(.87,.93,.61)*wick*(.71+.44*detail);
+		ROUGHNESS=.13+.08*bevel;
+		SPECULAR=.56;
 	} else if(conservatory && finish==FANLIGHT){
 		vec2 fan=vec2(abs(cutting.x),cutting.w-1.543);
 		vec2 folded=vec2(max(fan.x,fan.y),min(fan.x,fan.y));
@@ -1031,6 +1043,14 @@ void fragment(){
 			}
 			EMISSION += bounce;
 		}
+	}
+	if(conservatory && finish!=REEF_LAMP){
+		vec3 lamp=reef_lamp_offset(cutting.xwy);
+		lamp.y-=clamp(lamp.y,-.075,.075);
+		float distance_sq=dot(lamp,lamp);
+		float spill=(1.-smoothstep(.045,.52,distance_sq))/(1.+18.*distance_sq);
+		float shade=1.-.85*smoothstep(.08,.26,abs(lamp.y)-.46*length(lamp.xz));
+		EMISSION+=vec3(.18,.86,.76)*(.08+ALBEDO)*spill*shade;
 	}
 	if(submerged && !ground && !pool){
 		float exposure=smoothstep(-.23,.68,skyward);

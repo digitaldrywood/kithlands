@@ -21,6 +21,11 @@ const int SKYLIGHT=8;
 
 const int REEF_FOOTING=9;
 const int FANLIGHT=10;
+const int REEF_LAMP=11;
+
+vec3 reef_lamp_offset(vec3 point){
+	return vec3(abs(point.x)-.998,point.y-1.685,point.z-2.39);
+}
 
 int conservatory_finish(vec3 c,vec3 point){
 	if(dyed(c,vec3(255.,180.,73.))) return FANLIGHT;
@@ -33,7 +38,12 @@ int conservatory_finish(vec3 c,vec3 point){
 		if(dyed(c,vec3(219.,163.,85.))) return ALLOY;
 		if(c.r>.08 && c.r<.23 && c.g<c.r*.52 && c.b<c.g) return OAK;
 	}
-	if(dyed(c,vec3(128.,242.,237.)) || dyed(c,vec3(84.,174.,185.)) ||
+	if(dyed(c,vec3(128.,242.,237.))){
+		vec3 lamp=reef_lamp_offset(point);
+		if(abs(lamp.y)<.22 && dot(lamp.xz,lamp.xz)<.04) return REEF_LAMP;
+		return GLASS_PANE;
+	}
+	if(dyed(c,vec3(84.,174.,185.)) ||
 			dyed(c,vec3(82.,140.,155.))) return GLASS_PANE;
 	if(dyed(c,vec3(54.,99.,133.)) || dyed(c,vec3(69.,127.,145.)) ||
 			dyed(c,vec3(65.,152.,136.)) || dyed(c,vec3(72.,157.,165.)) ||
