@@ -1758,7 +1758,7 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 		f.visitLock(s)
 		return true
 	}
-	if f.bellSite(s) || f.inspectSite(s) || f.courtSite(s) {
+	if f.inspectSite(s) || f.bellSite(s) || f.courtSite(s) {
 		return true
 	}
 	key := "visit:" + s.ID

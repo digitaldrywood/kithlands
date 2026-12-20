@@ -369,6 +369,40 @@ func TestQueenFirstEncounter(t *testing.T) {
 	}
 }
 
+func TestBellCampaignDuringReplay(t *testing.T) {
+	for i, route := range diverCrew(t).reprise.Routes {
+		t.Run(route.Bell, func(t *testing.T) {
+			f := diverCrew(t)
+			f.questItem("done:mine", 1)
+			c := campaign{t: t, f: f, low: 100, walkQuests: true}
+			c.tick("")
+			c.visit(f.reprise.Chart.ID)
+			c.turn("reply:" + c.v.Council.Replies[i].ID)
+			f.warp(f.place("shaft").point)
+			if f.Replay == nil || !f.questAction("quest:accept:bells") {
+				t.Fatal("missing contracts", f.Progress.Message)
+			}
+			f = reloadOrders(t, f)
+			for _, id := range []string{"dawn", "dusk"} {
+				site := f.place(id)
+				f.warp(site.point)
+				if f.Marks["inspect:"+id] == 0 || !f.questSite(site) || f.Marks["inspect:"+id] != 0 {
+					t.Fatal("missing inspection", id, f.Progress.Message)
+				}
+			}
+			f.warp(f.place("shaft").point)
+			if !f.questAction("quest:bells") || f.Replay == nil || f.Replay.Tuned || f.Replay.Route != i {
+				t.Fatal("campaign hand-in changed the replay", f.Progress.Message, f.Replay)
+			}
+			bell := f.place(route.Bell)
+			f.warp(bell.point)
+			if !f.questSite(bell) || f.Progress.Message != f.bellTask().Objective {
+				t.Fatal("lost replay guidance", f.Progress.Message)
+			}
+		})
+	}
+}
+
 func TestBellSaveAndAttack(t *testing.T) {
 	f := diverCrew(t)
 	p := &f.reprise

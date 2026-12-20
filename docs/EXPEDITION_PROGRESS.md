@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Linn and the optional replay
+
+After an early victory against the Queen, taking a replay before A chord of brass could send the player to fight a guard in Choir Loft instead of recording the bell inspection. Both routes failed TestBellCampaignDuringReplay before the fix. Pending campaign inspections now take priority once per bell. After reloading, both routes allowed the hand-in and retained the untuned replay and its next objective. The Bell, Vault, WatchChest and Revisit test groups passed.
+
 ## December 19 · Leaving a creator panel
 
 [Desktop save menu and comparison](proofs/expedition-back-MOqROLkl/menu.webp) show two separate Escape presses. [Portrait homeland and appearance](proofs/expedition-back-MOqROLkl/back.webp) show the return to classes and races. Both Chrome runs returned from armor zoom and created Rowan exactly once as a level 1 Pine Hunter with appearance 100000. The headless field_class_picker_test.gd checks focus and panel state. The creator handles cancellation after focused controls and the save menu.

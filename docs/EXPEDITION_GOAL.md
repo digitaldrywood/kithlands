@@ -1427,7 +1427,7 @@ This goal is complete only when:
 - [x] Android compatibility has been validated to the extent available.
 - [x] Performance and download sizes have been measured and optimized.
 - [x] Extended testing demonstrates stable saves and progression.
-- [x] Critical defects and progression blockers are resolved. [Campaign, migration and recovery checks](proofs/expedition-party-4eLYwp/README.md) found no remaining known blocker. Reopen on a failed route, lost progress or a critical defect.
+- [x] Critical defects and progression blockers are resolved. [Linn’s inspections during a replay](EXPEDITION_PROGRESS.md#december-19--linn-and-the-optional-replay) verified on both routes. [Campaign, migration and recovery checks](proofs/expedition-party-4eLYwp/README.md) found no remaining known blocker. Reopen on a failed route, lost progress or a critical defect.
 - [x] Visual evidence has been captured and personally inspected.
 - [x] Remaining limitations are honestly documented.
 
