@@ -566,6 +566,21 @@ func _escort_reversal(id: String, hz: int, interval: int) -> void:
 	residents.fellow._guide = {}
 
 
+func _measure_transfer(person: Dictionary, peaks: Array, label: String) -> void:
+	var phase := cos(PI * float(person.stride))
+	if absf(phase) < .9:
+		return
+	var body: Node3D = person.body
+	var right: Node3D = body.get_node("ThighR")
+	var left: Node3D = body.get_node("ThighL")
+	var center := body.transform * ((left.position + right.position) * .5)
+	var share := center.x / right.position.x * signf(phase)
+	var side := 0 if phase < 0. else 1
+	peaks[side] = maxf(peaks[side], share)
+	check(share > .05 and share < .46, label + " missed supporting hip " + str(share))
+	check(absf(body.rotation.z + body.get_node("Cowl").rotation.z) < .01, label + " tilted head")
+
+
 func _escort_route(id: String, hz: int) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .09 * at.x - .06 * at.z
 	residents._person(id, Vector3.ZERO, 1, "Trader")
@@ -586,6 +601,7 @@ func _escort_route(id: String, hz: int) -> void:
 	var braking := 0.
 	var peak_gap := 0.
 	var counts := [0, 0]
+	var transfer := [0., 0.]
 	var previous := {}
 	var last := {}
 	var next := 0.
@@ -606,6 +622,8 @@ func _escort_route(id: String, hz: int) -> void:
 		rate = maxf(rate, absf(angle_difference(yaw, rig.rotation.y)) * hz)
 		lag = maxf(lag, Vector2(rig.position.x - target.x, rig.position.z - target.z).length())
 		var steady := (t > .6 and t < 2.) or (t > 2.65 and t < 3.) or (t > 4.65 and t < 5.)
+		if id != "fenn" and t > .6 and t < 2.:
+			_measure_transfer(person, transfer, id + " guide")
 		if steady:
 			slowest = minf(slowest, rig.position.distance_to(before) * hz)
 		if id == "fenn":
@@ -645,6 +663,7 @@ func _escort_route(id: String, hz: int) -> void:
 	var label := "%s escort %d Hz lag %.3f yaw %.3f slowest %.3f gap %.4f slip %.3f plants %d" % [id, hz, lag, rate, slowest, gap, slip, plants]
 	print(label)
 	if id != "fenn":
+		check(transfer.min() > .08 and absf(person.body.position.x) < .001, label + " transfer " + str(transfer))
 		var measure := "%s %d Hz corner %.3f braking %.3f gap %.4f samples %d %d" % [id, hz, corner, braking, peak_gap, counts[0], counts[1]]
 		print(measure)
 		check(counts.min() > 3 and corner < .24 and braking < .24 and peak_gap < .012, measure)
@@ -833,6 +852,7 @@ func _instructor_route(id: String, hz: int) -> void:
 	var lag := 0.
 	var spin := 0.
 	var steps := 0.
+	var transfer := [0., 0.]
 	var dt := 1. / hz
 	for frame in 5 * hz:
 		var t := frame * dt
@@ -864,7 +884,9 @@ func _instructor_route(id: String, hz: int) -> void:
 		gap = maxf(gap, support)
 		if t >= .6 and t < 2.:
 			slip = maxf(slip, drift)
+			_measure_transfer(entry, transfer, id + " instructor")
 	if id != "fenn":
+		check(transfer.min() > .15 and absf(entry.body.position.x) < .001, id + " instructor transfer " + str(transfer))
 		var cadence := steps * 30.
 		check(cadence >= 155. and cadence <= 180., "%s instructor %.1f steps/min" % [id, cadence])
 	var label := "%s instructor %d Hz gap %.4f slip %.3f m/s peak %.2f m/s lag %.3f yaw %.2f rad/s" % [id, hz, gap, slip, speed, lag, spin]

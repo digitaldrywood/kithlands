@@ -1004,13 +1004,19 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 	else:
 		body.rotation.z = 0.
 	var courier := entry.has("pace")
-	if courier:
+	if courier or step_length > .5:
 		var hip: Vector3 = entry.legs[1].thigh.position
-		var transfer := hip.x * .29 * cos(PI * steps) * weight
+		var shift := .29 if courier else (.14 if step_length > 1. else .23)
+		var transfer := hip.x * shift * cos(PI * steps) * weight
 		var lean := transfer * .88
+		var head: Node3D = body.get_node("Cowl")
 		body.position.x = transfer + hip.y * sin(lean)
-		body.rotation.z = lean
-		body.get_node("Cowl").rotation.z = -lean
+		if entry.has("departure"):
+			body.rotation.z += lean
+			head.rotation.z -= lean
+		else:
+			body.rotation.z = lean
+			head.rotation.z = -lean
 	var clearance := absf(bank.x.y) * .18 + absf(bank.z.y) * unit * .5 * spread * spread
 	var crouch := .062 if step_length > 1. else .029
 	if entry.has("settle"):
@@ -1088,6 +1094,7 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 			leg.reset_bone_poses()
 			leg.correction = Transform3D.IDENTITY
 		if not guide:
+			entry.body.position.x = 0.
 			rig.position = entry.home
 			return false
 		var arm: Node3D = entry.body.get_node("GloveR")
@@ -1220,6 +1227,8 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 		entry.erase("turn_angle")
 	else:
 		_pivot(entry, offset, dt, .01 if guide.has("heading") else .72)
+	entry.body.position.x = 0.
+	entry.body.get_node("Cowl").rotation.z = 0.
 	Pose.traveler_pose(rig, t, entry.stride * PI + PI, weight)
 	if entry.has("departure"):
 		_lower_arm(entry, dt)

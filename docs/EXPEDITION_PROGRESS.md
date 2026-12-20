@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Weight over the planted foot
+
+Instructors and guides held their hips centered through each stride. They now lean over the supporting leg, counterbalance at the neck and straighten on arrival. The shorter shift at running speed leaves room for a guide’s longer step. Swimming guides keep their fin motion. The old build measured zero transfer. I checked the full Godot headless field_civic_test.gd run at 30, 60 and 120 Hz. Across nine lineages the largest steady support gaps were 3.5 mm for instructors and 1.2 mm for guides, with peak slip of 0.040 and 0.052 m/s respectively. The [Vale instructor](proofs/expedition-footing-ynh7CnSx/lesson.webp) crosses after a lesson in Chrome builds 22213 above and 22215 below, sampled at similar travel distances with expedition-party.mjs --instructor --crossing --mouse --close. I also checked [Lockhand Bren leaving, pausing and rejoining](proofs/expedition-footing-ynh7CnSx/guide.webp) in expedition-turn.mjs 22215 --hero=alden --guide --escort --pause-guide. The guide traveled 4.22 metres and stayed at the pause point on the first resume frame. Native visual inspection remains open.
+
 ## December 20 · Training on a paused guide route
 
 Lockhand Bren’s offer, the accepted route and [the paused journal entry](proofs/expedition-supplies-QCWXoR8L/guide.webp) now separate the company reward from the training Alden receives. I inspected Grain or Iron after choosing Save the tools in node client/e2e/expedition-turn.mjs 22213 --hero=alden --guide --veteran-guide. The level 15 company receives 1 XP and Alden receives 2 XP. TestHomelandTrainingReceipt compares the guide’s offer, route, pause, resume and payment, and checks that an absent hero retains his own preview.

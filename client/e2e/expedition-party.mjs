@@ -762,7 +762,15 @@ try {
     );
     const crossing = process.argv.includes("--crossing");
     await page.keyboard.press("h");
-    if (crossing) {
+    if (crossing && process.argv.includes("--close")) {
+      await page.mouse.move(640, 310);
+      await page.mouse.down();
+      await page.mouse.move(1164, 352, { steps: 12 });
+      await page.mouse.up();
+      await page.keyboard.press("z");
+      await page.waitForTimeout(350);
+      for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 100);
+    } else if (crossing) {
       await page.mouse.move(640, 310);
       await page.mouse.down();
       await page.mouse.move(640, 473, { steps: 12 });
