@@ -87,6 +87,27 @@ func _run() -> void:
 	council.refresh({"council": card})
 	council.show_dialogue()
 	assert(council.scroll.visible and sheet.visible and council.shade.color.a == 0)
+	council.handle_escape()
+	var ledger: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_vault.json")).reprise
+	var replies := []
+	for i in 2:
+		var route: Dictionary = ledger.routes[i]
+		replies.append({
+			"id": "bell:0:route:%d" % i, "label": "Accept %s · %s" % [route.name, ledger.verses[i].name],
+			"preview": route.warning + "\nReward · Silver ore + 2 Rusted fern"
+		})
+	card = card.duplicate(true)
+	card.merge({
+		"name": ledger.host, "place": ledger.name, "clue": ledger.offer, "approach": true,
+		"question": "Level %d · Which contract will you take?" % ledger.level, "replies": replies,
+		"reward": "15 company XP · 24 gold\nTraining · Mira 36 XP\nBoth verses add 18g"
+	}, true)
+	council.refresh({"council": card})
+	council.show_dialogue()
+	for view in [Vector2(1280, 720), Vector2(720, 1440)]:
+		council._layout(view)
+		print("Ledger ", view, " payout ends ", council.gift.get_rect().end.y, " body ", council.scroll.size.y)
+		assert(council.gift.visible and council.gift.get_rect().end.y <= council.scroll.size.y, "Ledger reward below fold")
 	council.free()
 	print("Quest sheet sizing, paging, selection, rewards, turn-in, dismissal and conversation switching passed")
 	quit()

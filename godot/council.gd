@@ -243,15 +243,15 @@ func _fit(label: Label, x: float, y: float, width: float) -> float:
 	return height
 
 
-func _layout() -> void:
+func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	if not visible or card.is_empty():
 		return
-	var view := get_viewport().get_visible_rect().size
 	if not scroll.visible:
 		sheet.layout(view, touch)
 		return
 	var width := sheet.BODY - 6
-	var gap := 6. if confirm.visible else 10.
+	var compact: bool = confirm.visible or (card.get("approach", false) and not card.replies.is_empty())
+	var gap := 6. if compact else 10.
 	var y := gap
 	for line in [location, clue, question, response]:
 		line.visible = not line.text.is_empty()
@@ -277,7 +277,7 @@ func _layout() -> void:
 		y += _fit(follow_up, 0, y + 4, width) + 12
 	panel.custom_minimum_size = Vector2(width, y)
 	var fit := sheet.page_fit(view, touch)
-	var minimum_scale := minf(fit.x, .92) if confirm.visible else fit.x
+	var minimum_scale := minf(fit.x, .92) if compact else fit.x
 	if card.get("brush") or str(card.get("dismiss", "")).get_slice(":", 0) in ["resident", "project"]:
 		minimum_scale = minf(fit.x, 1.)
 	var chrome_height := 196 if confirm.visible or farewell.visible else 132
