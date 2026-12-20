@@ -207,7 +207,36 @@ try {
 
   const start = await enter();
   assert.equal(start.auto_loot, clickLoot);
-  if (camp) {
+  if (process.argv.includes("--auto-run")) {
+    const position = (f) => [f.party[f.leader].x, f.party[f.leader].z];
+    const distance = (f, g) => {
+      const [x, z] = position(f);
+      const [u, v] = position(g);
+      return Math.hypot(x - u, z - v);
+    };
+    assert(!start.auto_loot && start.loot[0].near);
+    await page.mouse.click(620, 350, { button: "middle" });
+    const running = await frame((f) => distance(f, start) > 0.02, 5000);
+    assert(running.loot[0].near);
+    await page.keyboard.press(lootKey);
+    await shot("opened");
+    const opened = await frame(() => true);
+    await page.waitForTimeout(1100);
+    await shot("reading");
+    const reading = await frame(() => true);
+    assert(distance(reading, opened) < 0.01, "Ran past manual loot");
+    assert.equal(reading.gold, start.gold);
+    assert.deepEqual(reading.loot[0], start.loot[0]);
+    assert.deepEqual(reading.loot, opened.loot);
+    assert.equal(reading.loot.length, start.loot.length);
+    const [taken] = await Promise.all([
+      frame((f) => f.loot.length === start.loot.length - 1, 5000),
+      page.keyboard.press("Shift+" + lootKey),
+    ]);
+    assert.equal(taken.gold, start.gold + start.loot[0].gold);
+    assert.deepEqual(errors, []);
+    console.log("PASS · Manual loot stops auto-run and waits for collection");
+  } else if (camp) {
     assert.equal(start.loot.length, 1);
     const [pouch] = start.loot;
     assert(pouch.near && !pouch.gold);

@@ -356,12 +356,12 @@ func _choose_loot(id := "", quick := false) -> void:
 		else:
 			hud.notify("Move closer to loot " + str(chosen.name))
 		return
+	auto_run = false
 	if chosen.near:
 		approaching = ""
 		_open_or_collect(chosen.id)
 	else:
 		spoils.dismiss()
-		auto_run = false
 		approaching = chosen.id
 		link.enqueue("approach-loot:" + approaching)
 

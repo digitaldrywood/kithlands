@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Stopping to inspect a corpse
+
+[Moss Wolf before and after](proofs/expedition-autorun-YCbO48WR/loot.webp) shows the same input sequence in two isolated Chrome runs. In the top row the hero ran seven meters away while the loot window was open. In the bottom row the hero stopped and the window stayed open. The fixture rolls different gear on each run. The --auto-run case in expedition-loot.mjs checks actual movement before Y, a stationary hero and unchanged loot while reading, then collection of the selected corpse with Shift+Y.
+
 ## December 20 · Releasing a starting skill
 
 [Practice sequence](proofs/expedition-releases-MC8hu0DI/lessons.webp) shows Pine Hunter, Springkeeper and Ember Mage on desktop, then the hunter after a pinch in portrait before and after the camera fix. A pinch preserves automatic framing until you turn your hero. Practice slows the arrow and firebolt for inspection. Combat timing stays unchanged. The headless support test checks release counts, origins, cleanup and Reduced Motion across the roster. Browser tests switched classes, created a hero and restored the save. Portrait input was emulated. Native and physical tablet review remain open.
