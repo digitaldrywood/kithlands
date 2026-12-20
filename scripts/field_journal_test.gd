@@ -710,7 +710,30 @@ func _check_story_notes() -> void:
 	assert("Back to objective" in entries[0] and "Second" in entries[1] and "First" in entries[2])
 
 
+func _check_story_tracking() -> void:
+	var page := Page.new()
+	var story := {"id": "alden", "prologue": true, "action": "use:origin_alden_0"}
+	page.state = {"story": story, "guidance": "detour_alden"}
+	for route in ["detour_alden", "aid_alden_0", "keepsake_alden", "rare_alden", "@work"]:
+		page.state.guidance = route
+		Journal.objective_action(page, story)
+		assert(page.action == "pin:story:alden")
+		page.action = ""
+	page.state.nearby = [{"id": "origin_alden_0", "label": "Talk to Elin"}]
+	Journal.objective_action(page, story)
+	assert(page.action == story.action and page.chapter == "pin:story:alden")
+	page.state.nearby.clear()
+	page.state.guidance = "@story"
+	page.chapter = ""
+	Journal.objective_action(page, story)
+	assert(page.action == "show_map" and page.chapter.is_empty())
+	page.state.hide_objective = true
+	Journal.objective_action(page, story)
+	assert(page.action == "pin:story:alden")
+
+
 func _initialize() -> void:
+	_check_story_tracking()
 	_check_story_notes()
 	var errand := {"id": "detour_alden", "region": "Quay", "done": false, "ready": true, "objective": "Kit", "description": "Three deliveries", "progress": "3 / 3", "action": ""}
 	var original := []

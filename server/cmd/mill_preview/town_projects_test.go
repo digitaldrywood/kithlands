@@ -201,6 +201,13 @@ func TestTownProjectTracking(t *testing.T) {
 			}
 			f = resumed
 			check("")
+			f.Pinned = "letter"
+			at := f.anchor()
+			v = pulse(f, fieldCommand{Action: "pin:story:" + d.ID})
+			if v.Guidance != "@story" || v.TownWork.Route != nil || v.Pinned != "letter" || f.anchor() != at || len(f.path) != 0 {
+				t.Fatal("resuming visit lost the Vale pin, moved or left a project tracked")
+			}
+			check(track)
 			v = pulse(f, fieldCommand{Action: "pin:auto"})
 			if v.Guidance == "@work" || v.TownWork == nil || v.TownWork.Route != nil {
 				t.Fatalf("town task remained pinned after clearing: %+v", v.TownWork)

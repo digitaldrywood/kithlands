@@ -315,6 +315,29 @@ for (const [hero, skill] of subjects) {
       await capture("pinned");
       await page.keyboard.press("j");
       await capture("journal");
+      if (upright) {
+        const track = async (x, action, guidance) => {
+          const reply = page.waitForResponse(
+            (r) =>
+              r.url().includes("/step?") &&
+              r.request().postDataJSON()?.action === action,
+            { timeout: 8000 },
+          );
+          await page.touchscreen.tap(x, 1030);
+          const view = await (await reply).json();
+          assert.equal(view.guidance, guidance);
+          assert.equal(view.story.offer, true);
+          assert(!view.path?.length);
+          assert.equal(view.gold, first.gold);
+        };
+        await page.touchscreen.tap(228, 232);
+        await capture("main");
+        await track(188, "pin:story:alden", "@story");
+        await capture("tracked");
+        await page.touchscreen.tap(228, 310);
+        await capture("resume");
+        await track(496, "pin:" + entry.id, entry.id);
+      }
       await page.keyboard.press("Escape");
       await page.waitForTimeout(500);
       const strafe = process.argv.includes("--speaker-left") ? "e" : "q";

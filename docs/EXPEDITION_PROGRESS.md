@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Tracking the main story again
+
+[The First Watch and Kit’s hand-in](proofs/expedition-retrack-eATP0VlG/journal.webp) on a 720 × 1152 touch viewport. With the stamp pinned, selecting the main story now offers Track main story. Tapping it exposes Show on map, leaves the offer unaccepted and keeps the hero in place. Pinning the return again and talking to Kit paid six gold. When a speaker is already nearby, the conversation and tracking controls are both available. Tracking an active guide defers the earlier errand until the guide pauses. Tracking a visit clears the town task bearing and keeps the Vale selection.
+
+`node client/e2e/expedition-turn.mjs 22253 --keepsake --portrait` and `godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd"` passed. TestOpeningPriority, TestGuideTrackingFromJournal, TestTownProjectTracking and TestKeepsakeFromCamp covered the nine homelands. TestGuidePinResume, TestDetourPin and TestJournalPreferences also passed.
+
 ## December 20 · Party orders during a switch
 
 In headless Chrome on 22248, F3 then Shift+B sent Alden’s name after Mira took over. Reopening Mira’s Boss editor also lost Nearest threat when the only other change was a higher mana reserve. On 22251, [three delayed handoffs](proofs/expedition-party-orders-pEJ9qcmX/switch.webp) applied Boss, Normal and Auto to all three heroes. The first switch was in flight, the second followed the order in the same poll, and the third preceded the order in the same poll. Individual orders still belong to the named hero.

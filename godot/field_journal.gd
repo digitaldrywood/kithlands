@@ -539,6 +539,19 @@ static func has_stations(state: Dictionary, entry: Dictionary) -> bool:
 
 
 static func objective_action(book, entry: Dictionary) -> void:
+	var info: Dictionary = book.state
+	if book.page == "quests" and entry.get("prologue") and entry.id == info.get("story", {}).get("id") and not info.get("contract_id"):
+		if info.get("hide_objective") or info.get("guidance", "@story") != "@story":
+			var command := "pin:story:" + str(entry.id)
+			var caption := "Track main story"
+			if info.get("fellow", {}).get("active"):
+				caption = "Track guide"
+			elif info.get("visiting"):
+				caption = "Track visit"
+			if entry.action.begins_with("use:") and nearby(info, entry.action.trim_prefix("use:")).is_empty():
+				book._action(command, caption)
+				return
+			book._chapter(command, caption)
 	if not entry.action:
 		if entry.get("next_site") and route_id(book.state) == entry.id:
 			book._action("show_map", "Show on map")
@@ -912,7 +925,7 @@ static func caption(e: Dictionary) -> String:
 static func decorate(book, row: Button, entry: Dictionary) -> void:
 	if entry.get("help") or entry.has("trail"):
 		return
-	var tracked_now: bool = book.route_id == entry.id
+	var tracked_now: bool = book.route_id == entry.id and not (entry.get("prologue") and book.state.get("guidance") == "@work")
 	var pinned: bool = book.state.get("pinned", "") == entry.id
 	var stamp := row.get_node_or_null("Status") as Label
 	if not stamp:

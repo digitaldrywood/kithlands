@@ -293,6 +293,26 @@ func (f *fieldSession) focusOpening(id string) {
 }
 
 func (f *fieldSession) journalAction(action string) bool {
+	if id, ok := strings.CutPrefix(action, "pin:story:"); ok {
+		if id == "" || id != f.errandID() {
+			return true
+		}
+		f.clearProjectTrack(id)
+		delete(f.Marks, "track:"+rarePrefix+id)
+		f.HideObjective = false
+		f.dirty = true
+		if run, _ := f.activeFellow(); run != nil {
+			f.focusGuide(id)
+			f.Progress.Message = "Following " + f.story(id).Fellow.Title
+		} else {
+			f.focusOpening(id)
+			f.Progress.Message = "Following the main story."
+			if f.Visiting != "" {
+				f.Progress.Message = "Following the homeland visit."
+			}
+		}
+		return true
+	}
 	if task, ok := strings.CutPrefix(action, "track:town:"); ok {
 		f.trackProject(task)
 		return true

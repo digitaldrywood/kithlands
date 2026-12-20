@@ -1131,6 +1131,28 @@ func TestGuideSupplies(t *testing.T) {
 	}
 }
 
+func TestGuideTrackingFromJournal(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			f.Fellows = map[string]*fellowshipRun{d.ID: {Guide: d.Fellow.home}}
+			f.journalAction("pin:" + detourID(d.ID))
+			if f.frame(false).Guidance != detourID(d.ID) {
+				t.Fatal("missing local pin")
+			}
+			at := f.anchor()
+			v := pulse(f, fieldCommand{Action: "pin:story:" + d.ID})
+			if v.Guidance != "@story" || !v.Fellow.Active || v.Story.Name != d.Fellow.Title || len(f.path) != 0 || f.anchor() != at {
+				t.Fatal("tracking did not focus the active guide in place")
+			}
+			if !f.storyAction("story:pause") || f.frame(false).Guidance != detourID(d.ID) {
+				t.Fatal("pausing the guide lost the local pin")
+			}
+		})
+	}
+}
+
 func TestGuidePinResume(t *testing.T) {
 	f := fresh(t)
 	home := f.frame(false).Quests[0].ID

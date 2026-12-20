@@ -667,6 +667,20 @@ func TestOpeningPriority(t *testing.T) {
 			if !before.active || f.frame(false).Guidance != key {
 				t.Fatal("missing tracked errand")
 			}
+			track := "pin:story:" + d.ID
+			at := f.anchor()
+			f.journalAction("tracking:off")
+			f.journalAction(track + "_other")
+			if !f.HideObjective || f.journalView().Pinned != key {
+				t.Fatal("an unrelated story changed tracking")
+			}
+			for range 2 {
+				view := pulse(f, fieldCommand{Action: track})
+				if view.Guidance != "@story" || view.HideObjective || view.Pinned != home || !view.Story.Offer || f.anchor() != at || len(f.path) != 0 || f.trail(d) != before {
+					t.Fatal("tracking an offer displaced the Vale pin, moved, accepted or lost progress", view.Guidance, view.Pinned)
+				}
+			}
+			f.journalAction("pin:" + key)
 			f.warp(f.place(d.stepID(0)).point)
 			f.advanceStory(d.stepID(0), false)
 			offer := f.openingCard(d)
@@ -686,6 +700,12 @@ func TestOpeningPriority(t *testing.T) {
 			f.journalAction("pin:" + key)
 			if f.frame(false).Guidance != key {
 				t.Fatal("cannot resume errand")
+			}
+			f.journalAction(track)
+			f = reloadOrders(t, f)
+			v = f.frame(false)
+			if v.Guidance != "@story" || v.Pinned != home || v.Story.Offer || f.trail(d) != before || v.Story.Objective != d.Steps[1][1] {
+				t.Fatal("main story pin did not survive reload", v.Guidance, v.Pinned)
 			}
 		})
 	}
