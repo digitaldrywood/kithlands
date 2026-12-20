@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Faster terrain generation
+
+[Two Chrome laps](proofs/expedition-ground-JsfPu4xJ/travel.csv) compare exports 21993 and 21994 on the same nine stops with identical timing probes and cached light brushes. Each group of six by six ground vertices now considers every nearby room plus any candidate for the nearest distant bank. Landscape construction was faster at every stop. Median time to first frame fell from 1239 to 1123 ms on the first lap and 838 to 711 ms on the second. These are isolated local runs, including normal timing variation. [Seven browser views](proofs/expedition-ground-JsfPu4xJ/terrain.webp) show the reef and orchard with and without the HUD and three close views. Headless Godot compared all nine height and path arrays and placement lists before and after the change. Hashes matched. The terrain test checked 291,741 positions and the nearest bank at each block corner. Reusing brushes also reduced median repeat time in a separate 490-stamp test from 15.03 to 6.70 ms with identical pixels.
+
 ## December 19 · Remembering council gifts
 
 The journal records the chosen pledge and its material once. [Rook’s story](proofs/expedition-pledges-Gs1YNQis/history.webp) and [recent rewards](proofs/expedition-pledges-Gs1YNQis/receipt.webp) agree on one Sunfibre. [Alden chose the other path](proofs/expedition-pledges-Gs1YNQis/alden.webp) by touch emulation and received one River pearl. Both cases ran in headless Chrome on 21992. The Go pledge and chronicle suites covered nine origins, both choices, repeat replies, reloads and replay history. Older decisions populate story history from their saved marks without awarding anything again.

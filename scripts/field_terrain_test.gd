@@ -90,6 +90,7 @@ func run() -> void:
 		var water: bool = origin.id in ["alden", "oren", "sol", "rook"]
 		region.footing.configure(world, region.residents)
 		var heights := LAND.build(region, origin.id, chapter, water)
+		_check_blocks(origin.id, focus, rooms)
 		_check_contacts(origin.id, focus, region.batches)
 		var parts := region.find_children("*", "MeshInstance3D", false, false)
 		var mesh: Mesh = parts[0].mesh
@@ -415,6 +416,33 @@ func _verify_edge(
 			_verify(Vector3(p.x - focus.x, y - .018, p.y - focus.y), heights)
 
 
+func _check_blocks(id: String, focus: Vector2, rooms: Array) -> void:
+	var patches: Array[LAND.Patch] = []
+	for room in rooms:
+		patches.append(LAND.Patch.new(room))
+	for row in range(0, 155, LAND.BLOCK):
+		var blocks := LAND._row_blocks(focus, row, patches)
+		for index in blocks.size():
+			var col: int = index * LAND.BLOCK
+			var nearby: Array[LAND.Patch] = blocks[index]
+			for y in [row, mini(row + LAND.BLOCK - 1, 154)]:
+				for x in [col, mini(col + LAND.BLOCK - 1, LAND.N - 1)]:
+					var p := focus + Vector2(LAND._outer(x - 46), LAND._outer(y - 77, 75))
+					var retained := LAND.RIDGE_LIMIT
+					var omitted := INF
+					for patch in patches:
+						var edges := (p - patch.center).abs() - patch.half
+						var distance := maxf(edges.x, edges.y)
+						if patch in nearby:
+							retained = minf(retained, distance)
+						else:
+							omitted = minf(omitted, distance)
+					if omitted < retained or omitted <= LAND.DETAIL_LIMIT:
+						push_error("%s lost a terrain patch at %s" % [id, p])
+						failed = true
+						return
+
+
 func _check_spill() -> void:
 	const SOIL := preload("res://soil_contacts.gd")
 	var center := Vector2(-1000., 22.)
@@ -429,6 +457,10 @@ func _check_spill() -> void:
 		["Embers", 0]: [base.translated(Vector3.LEFT * 47.)],
 	}
 	bed = SOIL.bake(center, stamps)
+	var unlit := SOIL.bake(center, {["Slate", 0]: [base]})
+	if unlit.get_format() != Image.FORMAT_R8 or SOIL.bake(center, stamps).get_data() != bed.get_data():
+		push_error("A previous homeland changed the contact map")
+		failed = true
 	var at := SOIL.SIZE / 2
 	var step := Vector2i.RIGHT * int(SOIL.DENSITY)
 	if (

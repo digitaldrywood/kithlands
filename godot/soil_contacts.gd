@@ -70,6 +70,8 @@ const POOLS := {
 # This is the shell-local centre of the oval in art/region_origins.py.
 const PEARL := Vector3(0., .413, .25)
 const NEUTRAL := 128. / 255.
+static var _shadows := {}
+static var _lights := {}
 
 
 static func bake(center: Vector2, batches: Dictionary) -> Image:
@@ -130,7 +132,8 @@ static func _thresholds(bed: Image, center: Vector2, batches: Dictionary) -> boo
 static func _stamp(
 	bed: Image, center: Vector2, batches: Dictionary, radii: Dictionary, light: bool
 ) -> bool:
-	var brushes := {}
+	var brushes := _lights if light else _shadows
+	var stamped := false
 	for key in batches:
 		var kind: String = key[0]
 		if not radii.has(kind):
@@ -153,7 +156,8 @@ static func _stamp(
 			if not brushes.has(brush_key):
 				brushes[brush_key] = _brush(radius, light, brush_key < 0)
 			bed.blend_rect(brushes[brush_key], Rect2i(Vector2i.ZERO, side), pos)
-	return not brushes.is_empty()
+			stamped = true
+	return stamped
 
 
 static func _brush(radius: int, light: bool, cool: bool) -> Image:

@@ -2,6 +2,9 @@ extends RefCounted
 ## Shared walkable floor and waterline mesh for the current homeland.
 
 const N := 93
+const BLOCK := 6
+const RIDGE_LIMIT := 25.
+const DETAIL_LIMIT := 7.
 const TILE := 31
 const LEVEL := -.244
 # Pool waves move by .021 m, molten rock by up to .053 m. Allow depth precision too.
@@ -45,6 +48,37 @@ static func height_at(offset: Vector2, shore: PackedVector2Array) -> float:
 	return low * (1. - d.y) + shore[i + N].y * (d.y - d.x) + high * d.x
 
 
+static func _row_blocks(focus: Vector2, row: int, patches: Array[Patch]) -> Array:
+	var blocks := []
+	var north := _outer(row - 77, 75)
+	var south := _outer(mini(row + BLOCK - 1, 154) - 77, 75)
+	var candidates: Array[Patch] = []
+	for room in patches:
+		var z := room.center.y - focus.y
+		if z + room.half.y >= north - RIDGE_LIMIT and z - room.half.y <= south + RIDGE_LIMIT:
+			candidates.append(room)
+	var distances := PackedFloat64Array()
+	distances.resize(candidates.size())
+	for col in range(0, N, BLOCK):
+		var west := _outer(col - 46)
+		var east := _outer(mini(col + BLOCK - 1, N - 1) - 46)
+		var center := focus + Vector2(west + east, north + south) * .5
+		var radius := maxf(east - west, south - north) * .5
+		var nearest := RIDGE_LIMIT
+		for k in candidates.size():
+			var room := candidates[k]
+			var edges := (center - room.center).abs() - room.half
+			distances[k] = maxf(edges.x, edges.y)
+			nearest = minf(nearest, distances[k] + radius)
+		var limit := maxf(DETAIL_LIMIT, nearest) + radius
+		var nearby: Array[Patch] = []
+		for k in candidates.size():
+			if distances[k] <= limit:
+				nearby.append(candidates[k])
+		blocks.append(nearby)
+	return blocks
+
+
 static func build(
 	region: Node3D, id: String, chapter: Dictionary, water: bool
 ) -> PackedVector2Array:
@@ -82,13 +116,13 @@ static func build(
 	for room in chapter.rooms:
 		room.trail = room.key.get_slice("_", 0) in ["trail", "cut", "landing"]
 		patches.append(Patch.new(room))
+	var blocks := []
 	for j in 155:
 		var z := _outer(j - 77, 75)
-		var nearby: Array[Patch] = []
-		for room in patches:
-			if absf(room.center.y - focus.y - z) <= room.half.y + 25.:
-				nearby.append(room)
+		if j % BLOCK == 0:
+			blocks = _row_blocks(focus, j, patches)
 		for i in N:
+			var nearby: Array[Patch] = blocks[floori(float(i) / BLOCK)]
 			var p := focus + Vector2(_outer(i - 46), z)
 			var bank := 100.0
 			var margin := 10.
@@ -102,7 +136,7 @@ static func build(
 				bank = minf(bank, distance)
 				# Beyond seven metres only the distant bank affects the mesh.
 				# Even the widest building clearance ends at 6.5 metres.
-				if distance > 7.:
+				if distance > DETAIL_LIMIT:
 					continue
 				if water and edges.x < 5. and edges.y < 5.:
 					# The navigation floor is a union of boxes. A smooth minimum
@@ -159,7 +193,7 @@ static func build(
 				var ridge := (
 					.61 + .19 * sin(p.x * .19 + p.y * .28) + .16 * cos(p.y * .31 - p.x * .09)
 				)
-				h += upland * smoothstep(8., 25., bank) * (ridge + wave * .11)
+				h += upland * smoothstep(8., RIDGE_LIMIT, bank) * (ridge + wave * .11)
 			var mix := clampf(2.24 - path + wave * 0.51 + region.rng.randf_range(-0.42, 0.42), 0, 1)
 			var tint := soil.lerp(road, mix)
 			var value := clampf(
