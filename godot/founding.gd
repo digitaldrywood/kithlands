@@ -10,9 +10,43 @@ class PreviewActor extends "res://field_actor.gd":
 	var practicing := false
 	var healing := false
 
-	func play_lesson(heal: bool) -> void:
+	var _effects: Node3D
+	var _quiet := false
+
+	func _ready() -> void:
+		spell_release.connect(_release_lesson)
+		mend_release.connect(_release_lesson)
+
+	func _release_lesson(point: Vector3, color: Color) -> void:
+		if not practicing or _quiet or not point.is_finite():
+			return
+		if not _effects:
+			_effects = preload("res://feedback.gd").new()
+			_effects.top_level = true
+			add_child(_effects)
+		var shot := ""
+		var target := global_position + Vector3.UP * anchor_height * .5
+		if not healing:
+			var bow: bool = bones.volley.active
+			shot = "arrow" if bow else "ember"
+			target = point + global_basis.z.normalized() * 3.6
+			if bow:
+				target -= Vector3.UP * (4. * bones.volley.lift)
+		var flight: Tween = _effects.spell(point, target, color, healing, false, Callable(), null, shot)
+		if not healing:
+			flight.set_speed_scale(.36 if shot == "arrow" else .51)
+
+	func _clear_lesson() -> void:
+		if _effects:
+			for stream in _effects.get_children():
+				stream.hide()
+				stream.queue_free()
+
+	func play_lesson(heal: bool, quiet: bool) -> void:
 		if practicing:
 			return
+		_clear_lesson()
+		_quiet = quiet
 		healing = heal
 		practicing = true
 		gesture("mend" if heal else "attack")
@@ -21,6 +55,7 @@ class PreviewActor extends "res://field_actor.gd":
 		return bones.support.phase if healing else 1. - attack
 
 	func cancel_lesson() -> void:
+		_clear_lesson()
 		if not practicing:
 			return
 		practicing = false
@@ -437,7 +472,6 @@ func _rotate(event: InputEvent) -> void:
 		if preview_touches.size() == 2:
 			pinch_span = maxf(1., _touch_span())
 			pinch_zoom = zoom
-			manual_angle = true
 	if event is InputEventMagnifyGesture and preview_touches.is_empty():
 		_zoom(zoom * event.factor)
 	if event is InputEventMouseButton and event.pressed:
@@ -511,8 +545,10 @@ func _process(dt: float) -> void:
 			# Short heroes still carry a full-length weapon.
 			var extra := maxf(height * 1.17, 3.62) - full
 			camera.v_offset = .39 * extra * frame
-			var reach: bool = actor.bones.has_melee_pose() and not manual_angle
-			camera.h_offset = .088 * height * frame if reach else 0.
+			var offset := .088 if actor.bones.has_melee_pose() else 0.
+			if actor.bones.volley.active:
+				offset = .17
+			camera.h_offset = 0. if manual_angle else offset * height * frame
 			if zoom == 1.:
 				camera.size = full + extra * frame
 		actor.rotation.y = lerp_angle(actor.rotation.y, heading, 1 - exp(-16 * dt))
@@ -669,7 +705,7 @@ func _practice() -> void:
 		var previous := zoom
 		_zoom(1.)
 		resume_zoom = previous
-	actor.play_lesson(roster[index].classes[path].role == "Healer")
+	actor.play_lesson(roster[index].classes[path].role == "Healer", reduced_motion)
 	panel.queue_redraw()
 
 

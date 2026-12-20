@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Releasing a starting skill
+
+[Practice sequence](proofs/expedition-releases-MC8hu0DI/lessons.webp) shows Pine Hunter, Springkeeper and Ember Mage on desktop, then the hunter after a pinch in portrait before and after the camera fix. A pinch preserves automatic framing until you turn your hero. Practice slows the arrow and firebolt for inspection. Combat timing stays unchanged. The headless support test checks release counts, origins, cleanup and Reduced Motion across the roster. Browser tests switched classes, created a hero and restored the save. Portrait input was emulated. Native and physical tablet review remain open.
+
 ## December 20 · Restoring the first combat tick
 
 The longer Go run caught failures in TestRescueDuringContractPatrol, TestGuardianSwaps and TestVeteranWipeMetrics. Reloading the contract layout left the test clock uninitialized. The first command processed without advancing combat. The fixture now initializes the reloaded session at its original start time before giving the party orders. TestContractPatrolLayout verifies that the first pulse advances 100 ms. That check and the three failing tests passed together. The complete suite was restarted on the corrected fixture. No live combat or save timing changed.

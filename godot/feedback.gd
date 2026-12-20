@@ -885,7 +885,7 @@ func spell(
 	origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false,
 	arrival := Callable(), follow: Node3D = null,
 	projectile := "", hostile := false, quiet := false, bounced := false
-) -> void:
+) -> Tween:
 	_prepare_trail()
 	var paint := ShaderMaterial.new()
 	paint.shader = SHOT if projectile else _trail_program
@@ -968,3 +968,4 @@ func spell(
 	else:
 		motion.tween_method(advance, .47 if melee else 0., 1., duration)
 	motion.tween_callback(stream.queue_free)
+	return motion

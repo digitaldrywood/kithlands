@@ -85,7 +85,8 @@ try {
     console.log("Arrival", label, elapsed, "ms");
   };
   const homelands = process.argv.includes("--homelands");
-  const practice = process.argv.includes("--practice");
+  const releases = process.argv.includes("--releases");
+  const practice = releases || process.argv.includes("--practice");
   const compare = process.argv.includes("--compare");
   const allPaths = process.argv.includes("--paths");
   const crests = process.argv.includes("--crests");
@@ -187,6 +188,38 @@ try {
       touch ? 790 : 151 + fraction * 273,
     );
   };
+  if (releases) {
+    const { roster } = await (await first).json();
+    for (const [hero, path] of [
+      [0, "chain"],
+      [0, "spring"],
+      [1, "flame"],
+    ]) {
+      const options = roster[hero].classes;
+      const index = options.findIndex((c) => c.id === path);
+      assert(index >= 0);
+      await press((touch ? 74 : 101) + 112 * hero, 196);
+      await page.waitForTimeout(1100);
+      await choosePath(index, options.length);
+      await page.waitForTimeout(350);
+      await press(touch ? 225 : 1065, touch ? 896 : 465);
+      await page.waitForTimeout(path === "chain" ? 400 : 190);
+      for (let i = 0; i < 9; i++) {
+        await page.screenshot({
+          path: join(dir, path + i + ".jpg"),
+          quality: 92,
+          clip: { x: touch ? 375 : 415, y: 105, width: 435, height: 545 },
+        });
+      }
+      await choosePath((index + 1) % options.length, options.length);
+      await shot(path + "-switched", 250);
+      assert.deepEqual(creations, []);
+      assert.deepEqual(issues, []);
+    }
+    console.log("PASS · Preview shots without creation");
+    await press(touch ? 74 : 101, 196);
+    await page.waitForTimeout(650);
+  }
   if (faces || allPaths) {
     const roster = JSON.parse(
       readFileSync(join(root, "shared/field_roster.json"), "utf8"),

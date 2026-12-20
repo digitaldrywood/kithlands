@@ -62,6 +62,44 @@ func _check_patient() -> void:
 		a.free()
 
 
+func _lesson(id: String, card: Dictionary) -> void:
+	var actor := preload("res://founding.gd").PreviewActor.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": id, "hero_id": id, "x": 0., "z": 0.}, false)
+	actor.attire.refresh([], card.role, card.title, card)
+	actor.rotation.y = .78
+	actor._process(STEP)
+	var label: String = id + "/" + card.title
+	var healing: bool = card.role == "Healer"
+	var expected: bool = healing or actor.attire.relics.caster
+	var origins: Array[Vector3] = []
+	var record := func(at: Vector3, _color: Color): origins.append(at)
+	actor.spell_release.connect(record)
+	actor.mend_release.connect(record)
+	for quiet in [true, false]:
+		origins.clear()
+		actor.play_lesson(healing, quiet)
+		for tick in 110:
+			actor._process(STEP)
+		check(not actor.practicing, label + " lesson did not end")
+		check(origins.size() == int(expected), label + " release count")
+		if quiet or not expected:
+			check(actor._effects == null, label + " unwanted trail")
+			continue
+		if not actor._effects or actor._effects.get_child_count() != 1:
+			check(false, label + " missing shot")
+			continue
+		var shot: MeshInstance3D = actor._effects.get_child(0)
+		check(shot.global_position.distance_to(origins[0]) < .001, label + " displaced release")
+		check((shot.name == "Shot_arrow") == actor.bones.volley.active, label + " arrow type")
+		actor.rotation.y += .2
+		check(shot.global_position.distance_to(origins[0]) < .001, label + " rotating trail")
+		actor.cancel_lesson()
+		check(not shot.visible and shot.is_queued_for_deletion(), label + " old trail retained")
+	actor.free()
+
+
 func _run() -> void:
 	_check_patient()
 	var roster := CAREERS.roster()
@@ -69,9 +107,10 @@ func _run() -> void:
 	for hero in roster:
 		for trait_name in hero.paths:
 			var card: Dictionary = classes[trait_name].duplicate()
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			_lesson(hero.id, card)
 			if card.role == "DPS":
 				continue
-			card.starter_armor = card.get("starter_armor", card.armor_type)
 			_check_build(hero.id, card)
 			builds += 1
 	print(
