@@ -89,6 +89,51 @@ func TestStoryHostSpacing(t *testing.T) {
 	}
 }
 
+func TestStoryFightPrompts(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			check := func(step int, interactable bool) {
+				t.Helper()
+				id := d.stepID(step)
+				f.warp(f.place(id).point)
+				v := f.frame(false)
+				if !slices.Contains(v.Available, id) {
+					t.Fatal("lost map marker", id)
+				}
+				if slices.ContainsFunc(v.Nearby, func(o fieldOption) bool { return o.ID == id }) != interactable {
+					t.Fatal("wrong interaction", id, v.Nearby)
+				}
+			}
+			check(0, true)
+			for _, step := range []int{1, 3, sentinel} {
+				f.Chapters[d.ID] = step
+				pulse(f, fieldCommand{})
+				check(step, false)
+				foe := f.foe(d.stepID(step))
+				if foe == nil {
+					t.Fatal("missing encounter", step)
+				}
+				foe.Chasing = true
+				check(step, false)
+				f.pending = foe.ID
+				f.Progress.Message = "Moving"
+				f.interact()
+				if f.pending != "" || f.Progress.Message != "Moving" {
+					t.Fatal("arrival interrupted combat", step, f.Progress.Message)
+				}
+				foe.Chasing = false
+			}
+			check(fieldwork, true)
+			f.questItem("approach:"+d.ID, standWatch)
+			check(sentinel, false)
+			f.Marks["approach:"+d.ID] = offerAid
+			check(sentinel, true)
+		})
+	}
+}
+
 func TestEarlyStoryPatrol(t *testing.T) {
 	for _, story := range fresh(t).storyDefs {
 		t.Run(story.ID, func(t *testing.T) {

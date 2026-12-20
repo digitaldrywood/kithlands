@@ -1030,6 +1030,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				}
 			}
 			f.surveySite(&frame, site)
+			if f.storyFight(site) {
+				continue
+			}
 			if site.ID == f.interrupted && !frame.Combat && f.pending == "" && len(f.path) == 0 && f.anchor().dist(site.point) > 2.3 {
 				if _, resource := f.economy.Nodes[site.ID]; !resource && site.Kind != "secret" {
 					frame.Interrupted = &fieldOption{ID: site.ID, Label: "Resume · " + site.Name}

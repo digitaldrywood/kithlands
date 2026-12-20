@@ -345,6 +345,21 @@ func (f *fieldSession) huntTrail(site fieldSite) bool {
 	return f.Visiting != "" && f.Hunting[rarePrefix+f.Visiting] > 0 && site.ID == (storyDef{ID: f.Visiting}).stepID(councilVisit)
 }
 
+func (f *fieldSession) storyFight(site fieldSite) bool {
+	if site.Kind != "story" || f.Contract != nil || f.Visiting != "" {
+		return false
+	}
+	d := f.story(f.soloID())
+	step := f.Chapters[d.ID]
+	if d.ID == "" || site.ID != d.stepID(step) {
+		return false
+	}
+	if step == sentinel {
+		return !d.preparing(&f.expedition)
+	}
+	return f.earlyStoryPatrol(d, step)
+}
+
 func (f *fieldSession) interact() {
 	if f.pending == "" {
 		return
@@ -366,6 +381,9 @@ func (f *fieldSession) interact() {
 		}
 		f.path = nil
 		f.pending = ""
+		if f.storyFight(site) {
+			return
+		}
 		if f.rider != "" && site.Kind != "npc" && !(site.Kind == "wild" && f.questHosts()[site.ID] != "") {
 			f.rider = ""
 		}

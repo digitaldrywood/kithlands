@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Story enemies and the interact key
+
+[Sluice Bat before and after](proofs/expedition-bat-anbtsPJO/prompt.webp) shows the fight during Rope dive. The tracker still asks Alden to defeat the bat. The bottom right no longer offers F to do so. The map retains the encounter and reaching it no longer interrupts combat instructions. Headless Chrome ran expedition-turn.mjs --opening --hero=alden --fight-prompt. The old build failed the nearby action check and the new build passed. TestStoryFightPrompts checked both patrols and the guardian in all nine origins, including the opening, approach review and aid interaction. TestEarlyStoryPatrol, TestGuardianAgreements, TestGuardianPatrol and TestStoryHostSpacing passed. The previous bag upgrade build passed make test across 22 packages.
+
 ## December 20 · Quest supplies at bag upgrades
 
 Build 28bf4482 is on port 19728 and in the [local Mac app](../client/tmp/expedition-22079/Kithlands.app). The served pack matched the export and the development save stayed byte-identical. The 153 MiB local build passed strict ad hoc signature verification and headless creation, arrival and shutdown with a clean temporary home. Go vet passed for cmd/mill_preview and make balance-sim passed. Native Metal visuals are still pending.

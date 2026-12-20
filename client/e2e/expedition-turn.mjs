@@ -291,6 +291,49 @@ for (const [hero, skill] of subjects) {
       const active = (await command("")).story;
       assert(!active.offer);
       assert.equal(active.completion_reward, first.story.completion_reward);
+      if (process.argv.includes("--fight-prompt")) {
+        const enemy = first.world.sites.find(
+          (s) => "use:" + s.id === active.action,
+        );
+        const walk = async () => {
+          const r = await fetch(base + "/step?slot=1", {
+            method: "POST",
+            body: JSON.stringify({ go: true, x: enemy.x, z: enemy.z }),
+          });
+          assert(r.ok);
+        };
+        let observed = Infinity;
+        let lastWalk = 0;
+        const reached = page.waitForResponse(
+          async (response) => {
+            if (!response.url().includes("/step?") || !response.ok())
+              return false;
+            const f = await response.json();
+            const hero = f.party[0];
+            const gap = Math.hypot(hero.x - enemy.x, hero.z - enemy.z);
+            if (Math.floor(gap) < observed) {
+              observed = Math.floor(gap);
+              console.log("Distance", observed, f.combat, f.story.objective);
+            }
+            if (f.combat && gap < 1.8) return true;
+            if (f.combat && Date.now() - lastWalk > 400) {
+              lastWalk = Date.now();
+              await walk();
+            }
+            return false;
+          },
+          { timeout: 30000 },
+        );
+        await walk();
+        const encounter = await (await reached).json();
+        await shot("fight");
+        assert.equal(encounter.story.action, active.action);
+        assert(encounter.available.includes(enemy.id));
+        assert(!encounter.nearby?.some((o) => o.id === enemy.id));
+        assert.deepEqual(errors, []);
+        console.log("PASS", hero, active.objective);
+        continue;
+      }
       await page.keyboard.press("j");
       await shot("journal");
       if (hero === "rook" && !analog) {
