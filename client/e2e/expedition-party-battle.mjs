@@ -645,7 +645,51 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (process.argv.includes("--handoff-race")) {
+  if (process.argv.includes("--handoff-run")) {
+    await waitFor(() => recipes.frames >= 4);
+    const step = (match) =>
+      page.waitForRequest(
+        (r) => r.url().includes("/step?") && match(r.postDataJSON()),
+        { timeout: 8000 },
+      );
+    const moving = ({ dx, dz }) => Math.hypot(dx, dz) > 0.9;
+    const started = step(moving);
+    await page.mouse.click(620, 350, { button: "middle" });
+    await started;
+    await shot("running");
+    const switching = step((r) => r.leader === 2);
+    await page.keyboard.press("F3");
+    const handoff = (await switching).postDataJSON();
+    assert.equal(Math.hypot(handoff.dx, handoff.dz), 0, "Inherited auto-run");
+    await waitFor((f) => f.leader === 2);
+    for (let i = 0; i < 3; i++) {
+      const next = (await step(() => true)).postDataJSON();
+      assert.equal(Math.hypot(next.dx, next.dz), 0);
+    }
+    await shot("healer");
+    let transferred = false;
+    const transfer = async (route) => {
+      const request = route.request().postDataJSON();
+      if (transferred || !moving(request)) return route.continue();
+      transferred = true;
+      await route.continue({
+        postData: JSON.stringify({ ...request, leader: 0 }),
+      });
+    };
+    await page.route("**/step?*", transfer);
+    await page.mouse.click(620, 350, { button: "middle" });
+    await waitFor((f) => transferred && f.leader === 0);
+    const returned = (await step(() => true)).postDataJSON();
+    assert.equal(Math.hypot(returned.dx, returned.dz), 0, "Server handoff");
+    await page.unroute("**/step?*", transfer);
+    await shot("returned");
+    const resumed = step(moving);
+    await page.keyboard.down("w");
+    await resumed;
+    await page.keyboard.up("w");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Handoff stops auto-run and preserves manual movement");
+  } else if (process.argv.includes("--handoff-race")) {
     let fallen = false;
     let delivered = 0;
     const commands = [];

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Hold position when taking control
+
+[Iron Steward fight in Chrome](proofs/expedition-handoff-bSNaAeyc/party.webp) shows Alden running, Mira taking over, then Alden back in control. On the prior build pressing F3 sent a full-speed movement vector with Mira’s selection. `node client/e2e/expedition-party-battle.mjs 22230 --handoff-run` confirmed zero movement on the handoff and the next three commands. The test also injected a return to Alden into an outgoing request to exercise a leadership change without local selection. The next command was stationary and a fresh W press worked. The test does not simulate the damage that forces a change after a knockout.
+
 ## December 20 · Movement during keyboard shortcuts
 
 Holding Control and Down Arrow together for 350 ms moved Alden 1.24 meters. The same modifier check now protects both movement schemes. In isolated Chrome, `node client/e2e/expedition-turn.mjs 22228 --panel-keys` confirmed that Control, Command and Alt with S or Down Arrow leave the server position unchanged for Alden and Fenn. Down Arrow alone still moves each hero. [Both journeys](proofs/expedition-shortcuts-RBfac4Jz/panels.webp) also checked that commands stay out of the field while the map, journal, bags or crafting panel is open and that Recall works again on return.

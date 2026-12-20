@@ -457,9 +457,17 @@ func _trade_lead(hero_id: String) -> void:
 func _select_member(slot: int) -> void:
 	if slot < 0 or slot >= state.party.size() or state.party[slot].hp <= 0:
 		return
+	if slot != int(state.leader):
+		_stop_handoff_run()
 	hud.incoming_hero = state.party[slot].hero_id
 	link.intent.leader = slot
 	link.delay = 0.
+
+
+func _stop_handoff_run() -> void:
+	if auto_run:
+		auto_run = false
+		link.axis = Vector2.ZERO
 
 
 func _field_labels() -> void:
@@ -1317,6 +1325,8 @@ func receive(data: Dictionary) -> void:
 	):
 		feedback.fanfare()
 	var arriving := state.is_empty()
+	if not arriving and state.party[int(state.leader)].hero_id != data.party[int(data.leader)].hero_id:
+		_stop_handoff_run()
 	var was_fighting: bool = state.get("combat", false)
 	feedback.pickup(state, data, 0. if shelf.settings.values.motion > 0 else region.CHEST_REACH)
 	state = data
