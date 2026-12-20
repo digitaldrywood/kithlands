@@ -1,8 +1,8 @@
 # Play the December 20 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 6debc8cf. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build ba3c3a19. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-In Ashfall Orchard, rotate the camera above a smoking vent. [Compare the glow on the inner rim](proofs/expedition-vent-kK6YBrNg/rook-vent04.webp) with the earlier view on the left.
+In Ashfall Orchard, rotate the camera above a smoking vent. [Check that the glowing opening stays visible](proofs/expedition-columns-UJSFXH3w/orbit.webp). [Compare the glow on the inner rim](proofs/expedition-vent-kK6YBrNg/rook-vent04.webp) with the earlier view on the left.
 
 Bake your first basket for Kit, then press J. [Compare the island rewards](proofs/expedition-basket-vaUJJxob/gifts.webp) by tracking a different stop. The first island you deliver to determines your bonus. Gull oven offers sage for cooking, Driftwood kitchen offers flax for weaving and Little Lock offers iron ore for smithing.
 
@@ -64,7 +64,7 @@ At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). Port 19728 uses expedition-dev.json, port 22114 uses expedition-preview.json and the Mac app keeps separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22294/Kithlands.app) to play the same changes as the browser build at 6debc8cf. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22298/Kithlands.app) to play the same changes as the browser build at ba3c3a19. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
