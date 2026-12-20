@@ -223,6 +223,13 @@ func enqueue(id: String) -> void:
 	delay = 0
 
 
+func inspect_loot(id: String) -> void:
+	cancel_navigation()
+	intent.erase("go")
+	intent.inspect_loot = id
+	delay = 0.
+
+
 func stop_loot(id: String) -> void:
 	orders.erase("approach-loot:" + id)
 	intent.stop_loot = id
@@ -230,6 +237,7 @@ func stop_loot(id: String) -> void:
 
 
 func cancel_navigation() -> void:
+	intent.erase("inspect_loot")
 	for i in range(orders.size() - 1, -1, -1):
 		if _is_navigation(orders[i]):
 			orders.remove_at(i)

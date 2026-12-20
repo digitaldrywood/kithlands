@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Reading loot during a ground route
+
+[Ground click before and after](proofs/expedition-lootwalk-j2f2bXDO/route.webp). On the old build the hero finished the route three meters from the wolf. In the lower row Y interrupts the route and keeps the loot window open. Chrome verified both --walking and --auto-run through Shift+Y. The server checks reach and leaves newer movement alone. The field link test covers queued inputs.
+
 ## December 20 · Stopping to inspect a corpse
 
 [Moss Wolf before and after](proofs/expedition-autorun-YCbO48WR/loot.webp) shows the same input sequence in two isolated Chrome runs. In the top row the hero ran seven meters away while the loot window was open. In the bottom row the hero stopped and the window stayed open. The fixture rolls different gear on each run. The --auto-run case in expedition-loot.mjs checks actual movement before Y, a stationary hero and unchanged loot while reading, then collection of the selected corpse with Shift+Y.

@@ -599,6 +599,30 @@ func TestLootDoesNotFollowRespawn(t *testing.T) {
 	}
 }
 
+func TestInspectLootDuringTravel(t *testing.T) {
+	f := fresh(t)
+	dest := f.foe("mill_bat").point
+	f.Foes = nil
+	near := f.drop(lootPile{point: f.anchor(), Gold: 4})
+	far := f.drop(lootPile{point: dest, Gold: 7})
+	pulse(f, fieldCommand{Go: true, point: dest, InspectLoot: near})
+	if len(f.path) == 0 {
+		t.Fatal("inspection overrode a new destination")
+	}
+	for _, id := range []string{"expired", far} {
+		pulse(f, fieldCommand{InspectLoot: id})
+		if len(f.path) == 0 {
+			t.Fatal("invalid inspection cancelled travel", id)
+		}
+	}
+	at, gold := f.anchor(), f.Gold
+	pulse(f, fieldCommand{InspectLoot: near})
+	pulse(f, fieldCommand{})
+	if f.anchor() != at || len(f.path) != 0 || len(f.Drops) != 2 || f.Gold != gold {
+		t.Fatal("inspection continued travel or collected loot", at, f.anchor())
+	}
+}
+
 func TestLootWalkCancellation(t *testing.T) {
 	f := fresh(t)
 	at := f.foe("mill_bat").point

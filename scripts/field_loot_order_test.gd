@@ -32,6 +32,15 @@ func _initialize() -> void:
 
 	link.stop_loot("second")
 	_check(link.orders == ["loot:near:gold"] and link.intent.stop_loot == "second", "Escape kept the queued walk or lost a pickup")
+	link.navigate(Vector2(5., 2.))
+	link.inspect_loot("near")
+	_check(not link.intent.has("go") and link.intent.inspect_loot == "near", "Walk outlasted inspection")
+	link.enqueue("use:bench")
+	_check(not link.intent.has("inspect_loot"), "Inspection outlasted a newer order")
+	link.inspect_loot("near")
+	_check(link.orders == ["loot:near:gold"], "Inspection kept an old route or lost a pickup")
+	link.navigate(Vector2(4., 5.))
+	_check(not link.intent.has("inspect_loot"), "Inspection overrode a new ground click")
 	link.free()
 	if not errors:
 		print("Loot navigation orders passed")

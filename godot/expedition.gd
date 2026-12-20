@@ -370,6 +370,7 @@ func _open_or_collect(id: String) -> void:
 	if state.get("auto_loot", false):
 		order("loot:" + id + ":all")
 	else:
+		link.inspect_loot(id)
 		spoils.open(id)
 
 
