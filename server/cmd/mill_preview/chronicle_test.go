@@ -646,6 +646,17 @@ func TestCouncilFixture(t *testing.T) {
 		f = startLocalStop(t, id, n)
 	} else if os.Getenv("KITHLANDS_COUNCIL_FIRST") == "1" {
 		f = firstOffer(t, testGame(t))
+	} else if os.Getenv("KITHLANDS_COUNCIL_SEAL") == "1" {
+		f.questItem("done:drovers", 1)
+		f.warp(f.place("shaft").point)
+		if !f.questAction("quest:accept:levy") {
+			t.Fatal("could not accept the second toll")
+		}
+		for range 3 {
+			f.questKill(f.foe("archer"))
+			f.questKill(f.foe("watch"))
+		}
+		f.questItem("picked:levy:evidence", 1)
 	} else if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {
 		f.questItem("done:letter", 1)
 		f.warp(f.place("warden").point.add(point{-1.62, .73}))

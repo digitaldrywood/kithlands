@@ -19,6 +19,7 @@ const commission = process.argv.includes("--commission");
 const benched = process.argv.includes("--benched");
 const relic = process.argv.includes("--relic");
 const reward = process.argv.includes("--reward");
+const seal = process.argv.includes("--seal");
 const patrol = process.argv.includes("--patrol");
 const localStop = process.argv.includes("--local-stop")
   ? Number(process.argv.find((arg) => arg.startsWith("--stop="))?.slice(7) ?? 3)
@@ -52,6 +53,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
     KITHLANDS_COUNCIL_LOCAL: localStop ? String(localStop) : "",
     KITHLANDS_COUNCIL_FIRST: firstOffer ? "1" : "0",
+    KITHLANDS_COUNCIL_SEAL: seal ? "1" : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
@@ -640,6 +642,22 @@ async function run() {
     await shot("paid");
     assert.deepEqual(errors, []);
     console.log("PASS", hero, council.errand.received);
+    return;
+  }
+  if (seal) {
+    const card = await open();
+    await shot("seal");
+    assert.equal(card.selected, "levy");
+    assert.equal(card.errand.status, "ready");
+    assert.match(card.clue, /3 gold less for each single coach ride/);
+    assert.doesNotMatch(card.clue, /bring me/i);
+    const paid = frame((f) => f.council?.errand?.status === "done");
+    await press("1");
+    const { council } = await paid;
+    assert.match(council.clue, /Single coach rides now cost 3 gold less/);
+    await shot("discount");
+    assert.deepEqual(errors, []);
+    console.log("PASS recovered toll seal");
     return;
   }
   if (patrol) {

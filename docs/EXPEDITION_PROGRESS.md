@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Recovering Linn’s toll seal
+
+[The Second Toll before and after handoff](proofs/expedition-seal-yLJzQBfM/fare.webp). Once the six thieves are defeated and their stolen seal is in hand, Linn explains the three-gold discount for single coach rides. She no longer asks for two items the game does not contain. The discount comes from the same data as the fares and never applies to a pass. The level requirement on reward gear has its own line so the numeral stays with the label.
+
+Inspected both screens in headless Chrome with node client/e2e/expedition-council.mjs 22135 alden --seal --keyboard. The fixture starts after recovering the seal. TestPatrolEvidence separately checked manual pickup, auto-loot and skipping the clue through save and reload. TestCoachSeal and TestCoachTickets checked actual fares. make validate-data and make balance-sim passed.
+
 ## December 20 · Party handoff preview
 
 Build bc157146 is available on port 22114 and in the local Apple silicon app. The idle preview was replaced after checking for connections and a save. Port 19728 remained on feac8174. Both served packs matched their exports. All 880 client tests, the Vite build, strict Mac signature verification and isolated headless desktop creation, arrival and shutdown passed. The browser reproduction and inspected frames are below. Native Metal and physical touch review are still open.

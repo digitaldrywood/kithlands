@@ -887,6 +887,7 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 		premise := q.Description
 		q.Description = fmt.Sprintf("%s · %d gold bonus included\n%s", e.Name, e.Gold, e.Finding)
 		if e.CoachDiscount > 0 {
+			q.ReadyLine += fmt.Sprintf(" You’ll pay %d gold less for each single coach ride.", e.CoachDiscount)
 			q.Coda += fmt.Sprintf(" Single coach rides now cost %d gold less.", e.CoachDiscount)
 			q.Description += fmt.Sprintf(" Turn it in to save %d gold per coach ride.", e.CoachDiscount)
 		}

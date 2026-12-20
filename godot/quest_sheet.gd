@@ -428,7 +428,8 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	if data.get("training"):
 		y = _write("Training   " + data.training, y + 6, 17, Color("31553d"))
 	if data.get("bonus"):
-		y = _write(data.bonus, y + 6, 17, Color("31553d"))
+		var bonus: String = data.bonus.replace(" · Requires Lv ", "\nRequires Lv ")
+		y = _write(bonus, y + 6, 17, Color("31553d"))
 	if data.get("received"):
 		y = _write(data.received, y + 6, 18, Color("31553d"))
 	if data.status == "done" and data.get("gear_id"):

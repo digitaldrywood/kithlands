@@ -235,7 +235,12 @@ func TestPatrolEvidence(t *testing.T) {
 				f.warp(f.place(q.NPC).point)
 				gold := f.Gold
 				story := f.questDirections(q)
-				if story.Gold != want || (story.ReadyLine == q.Evidence.Ready) != (mode != "skip") || !f.questAction("quest:"+q.ID) {
+				if discount := q.Evidence.CoachDiscount; discount > 0 {
+					if strings.Contains(story.ReadyLine, strconv.Itoa(discount)+" gold less") != (mode != "skip") {
+						t.Fatal("incorrect coach discount at turn-in", story.ReadyLine)
+					}
+				}
+				if story.Gold != want || strings.HasPrefix(story.ReadyLine, q.Evidence.Ready) != (mode != "skip") || !f.questAction("quest:"+q.ID) {
 					t.Fatal("incorrect outcome", q.ID, story.ReadyLine, story.Gold)
 				}
 				if f.Gold != gold+want || f.Recent[0].Gold != want || f.questAction("quest:"+q.ID) || f.sourcePile(q, questSource{Site: evidenceSource}) != nil {
