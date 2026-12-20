@@ -282,8 +282,20 @@ func _touch_view(game) -> void:
 	game._input(press)
 	first.pressed = false
 	game._input(first)
+	swipe.position = Vector2(660, 360)
+	game._input(swipe)
+	first.index = 2
+	first.pressed = true
+	first.position = Vector2(360, 360)
+	game._unhandled_input(first)
+	_check(is_equal_approx(game.lens, .5), "Replacing a finger jumped the camera")
+	swipe.position = Vector2(510, 360)
+	game._input(swipe)
+	_check(is_equal_approx(game.lens, 1.), "Second pinch failed to use the new span")
 	second.pressed = false
 	game._input(second)
+	first.pressed = false
+	game._input(first)
 	_check(game._view_points.is_empty() and not game.link.intent.has("go"), "Pinch moved the party")
 	game.hud.zoom.button_down.emit()
 	game.hud.zoom_started -= 600

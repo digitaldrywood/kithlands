@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Continuing a pinch after lifting one finger
+
+[Compare repeated pinches in Chrome](proofs/expedition-supply-D83R4L6R/pinch.webp). Each row shows the initial view, zoom in, zoom out with a replacement finger and release. The old camera on top stayed close. Below it the camera takes the new finger spacing as its starting point. Alden remained at (−43, −36) throughout the two browser runs.
+
+Godot --headless with scripts/field_travel_camera_test.gd passed after buying the mount in a private copy of TestMountFixture. The test moves the remaining finger, introduces a different touch ID and checks for both a steady lens on contact and successful zoom on drag. Headless Chrome used synthetic touch events. Physical tablet testing remains open.
+
 ## December 20 · Planning harvests and fish sales
 
 [Cloth for the ferryman](proofs/expedition-supply-D83R4L6R/cloth.webp) points to Cider Row east of Tess when that flax can be picked sooner than the nearer crop. A ripe bed still comes first. When the growing plants will yield too little, the journal considers a second planting on the way. Travel estimates use straight-line distance and movement speed. Obstacles can change the actual walking time.

@@ -720,7 +720,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			return
 		if event is InputEventScreenTouch and event.pressed and orbit_finger < 0:
-			if _pinch_span == 0. and (view_button == MOUSE_BUTTON_NONE or _touch_drag):
+			if _view_points.size() < 2 and (view_button == MOUSE_BUTTON_NONE or _touch_drag):
 				_view_points[event.index] = event.position
 				if _view_points.size() == 2:
 					_pinch_span = maxf(1., _view_span())
