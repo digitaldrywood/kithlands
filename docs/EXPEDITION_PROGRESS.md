@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Jumping on foot across a raised span
+
+A runner’s hips used to follow the deck in midair. The eight bipedal heroes now aim for the landing surface and ease their foot placement back in near contact. Fenn retains the separate fin motion. Mounted and unmounted jumps share the landing estimate.
+
+[Matched headless runs](proofs/expedition-crossing-LTMJtUf4/hip.csv) compare hip acceleration on a 12 cm deck against the same run on flat ground during the middle 58% of flight. Each value is the largest absolute difference in m/s² across both edges in both directions. At 30, 60 and 120 Hz the worst steady run fell from 177.38 to 0.014 and the worst midair stop from 133.31 to 9.93. This isolates the effect of terrain. The remaining stop motion includes normal stride changes. The field_jump_test.gd runs passed with --foot-bridge, --running, --camera, --impulse and --bridge-only.
+
+In headless Chrome, FIELD_FOOT_BRIDGE=1 captured Kest’s [climb](proofs/expedition-crossing-LTMJtUf4/climb-224.webp) and [descent](proofs/expedition-crossing-LTMJtUf4/descend-224.webp). A torch partly hides the landing in the side study. Adding FIELD_BRIDGE_ANGLES=1 showed Kest stayed in view [going up](proofs/expedition-crossing-LTMJtUf4/climb-play226.webp) and [coming down](proofs/expedition-crossing-LTMJtUf4/descend-play226.webp) with the follow camera.
+
 ## December 19 · Landscape party orders
 
 At 844 × 390, [orders](proofs/expedition-orders-fHdOd0Ez/215-orders.webp) put formation and group actions beside the selected member. In headless Chrome I tapped Spread, chose [Mira and Auto](proofs/expedition-orders-fHdOd0Ez/215-automatic.webp), opened [her Boss profile](proofs/expedition-orders-fHdOd0Ez/215-edit.webp), cancelled and [took the lead](proofs/expedition-orders-fHdOd0Ez/215-lead.webp). The server retained Spread and returned Alden to Auto. [Portrait](proofs/expedition-orders-fHdOd0Ez/216-automatic.webp) kept the stacked controls. At [1280 × 720](proofs/expedition-orders-fHdOd0Ez/217-spread.webp), Shift+F cycled Wedge, Column and Spread. These were emulated touch screens. Headless field_profile_summary, field_symbols and party_lesson tests passed.

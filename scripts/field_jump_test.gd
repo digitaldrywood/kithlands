@@ -104,6 +104,14 @@ func _run() -> void:
 		push_error("Missing field origins")
 		quit(1)
 		return
+	if OS.get_cmdline_user_args().is_empty() or "--foot-bridge" in OS.get_cmdline_user_args():
+		for story in data.stories:
+			if story.id != "fenn":
+				for hz in [30, 60, 120]:
+					_foot_bridge(story.jump, hz)
+		if "--foot-bridge" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--running" in OS.get_cmdline_user_args():
 		for story in data.stories:
 			if story.id != "fenn":
@@ -1434,6 +1442,61 @@ func _soles(runner: ACTOR) -> Dictionary:
 					points.append(local)
 		soles[leg.foot] = points
 	return soles
+
+
+func _foot_bridge(profile: Dictionary, rate: int) -> void:
+	var field := preload("res://field_footing.gd").new()
+	field.grades.append(preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.)))
+	var deck := BoxMesh.new()
+	deck.size = Vector3(9., .12, 3.)
+	field.place(deck, Transform3D(Basis.IDENTITY, Vector3(-197.5, .06, 0.)), true)
+	var dt := 1. / rate
+	var worst := Vector2.ZERO
+	for edge in [-202., -193.]:
+		for direction in [-1., 1.]:
+			for stop in [false, true]:
+				var flat := _crossing(profile, rate, edge, direction, stop, preload("res://field_footing.gd").new())
+				var path := _crossing(profile, rate, edge, direction, stop, field)
+				check(path.size() == flat.size(), "Mismatched samples")
+				for i in path.size():
+					path[i] -= flat[i]
+					if i >= 2:
+						var change := path[i] - 2. * path[i - 1] + path[i - 2]
+						worst[int(stop)] = maxf(worst[int(stop)], absf(change) / (dt * dt))
+	var label := "%s %d Hz bridge excess acceleration %s" % [profile.style, rate, worst]
+	check(worst.x < .1 and worst.y < 12., label)
+	print(label)
+
+
+func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, stop: bool, field: RefCounted) -> Array[float]:
+	var dt := 1. / rate
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.ground = field
+	actor.spawn({"hero_id": profile.style, "id": "0", "x": edge - direction * (1. + .48 * profile.duration) * 4.6, "z": 0.}, false)
+	actor.rotation.y = direction * PI * .5
+	actor.bones.footing = actor.shoe
+	var samples: Array[float] = []
+	var crossed := false
+	for tick in range(-rate, rate):
+		if tick % (rate / 10) == 0:
+			actor._stride.sample()
+			if not stop or tick < rate * .4 * profile.duration:
+				actor.goal.x += direction * .46
+		if tick == 0:
+			check(actor.jump(profile, false), "Jump refused at bridge")
+		actor._process(dt)
+		var arc = actor.bones.leap
+		if not arc or arc.flight < .21 or arc.flight > .79:
+			continue
+		crossed = crossed or (actor.position.x - edge) * direction > 0.
+		var pose: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.Traveler)
+		var hip: Vector3 = actor.bones.to_global(pose * (Vector3.UP * actor.bones._hip))
+		samples.append(hip.y - arc.lift)
+	check(samples.size() >= 4 and (crossed or stop), "Incomplete bridge crossing " + profile.style)
+	actor.free()
+	return samples
 
 
 func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := false) -> void:

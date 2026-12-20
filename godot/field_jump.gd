@@ -18,6 +18,8 @@ var fore := Vector3.ZERO
 var hind := Vector3.ZERO
 var _launch := 0.
 var airtime := 0.
+var _flight_floor := INF
+var _floor_speed := 0.
 var _absorb := 0.
 var _clearance := 0.
 var lift := 0.
@@ -49,6 +51,7 @@ func _init(profile: Dictionary, reduced: bool) -> void:
 	_amount = .44 if reduced else 1.
 	_height = profile.height * _amount
 	_duration = profile.duration
+	airtime = (TOUCHDOWN - TAKEOFF) * _duration
 	match profile.style:
 		"rook":
 			_drive = .31
@@ -202,6 +205,29 @@ func advance(dt: float) -> bool:
 
 func fluke_curl() -> float:
 	return _amount * smoothstep(.105, .54, flight) * (1. - smoothstep(.6, 1., flight))
+
+
+func flight_floor(at: Vector3, velocity: Vector3, dt: float, ground: RefCounted) -> float:
+	var elapsed := flight * airtime
+	var remaining := airtime - elapsed
+	var end := at + velocity * remaining
+	var landing: float = ground.height(end) + ground.sample(end)
+	if _flight_floor == INF:
+		var start := at - velocity * elapsed
+		_flight_floor = ground.height(start) + ground.sample(start)
+		_floor_speed = (landing - _flight_floor) / airtime
+		_flight_floor += _floor_speed * elapsed
+	else:
+		var interval := remaining + dt
+		var target_speed := (landing - _flight_floor) / interval
+		var acceleration := 2. * (target_speed - _floor_speed) / interval
+		_flight_floor += dt * (_floor_speed + .5 * acceleration * dt)
+		_floor_speed += acceleration * dt
+	return _flight_floor
+
+
+func clearance_weight() -> float:
+	return smoothstep(0., .18, flight) * (1. - smoothstep(.82, 1., flight))
 
 
 func camera_lift() -> float:

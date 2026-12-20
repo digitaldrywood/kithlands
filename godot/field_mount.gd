@@ -134,9 +134,6 @@ var _plumes: Array[Node3D] = []
 var _tail: Array[Node3D] = []
 var _tendrils: Array[Node3D] = []
 var _air_offset := Vector3.ZERO
-var _in_flight := false
-var _flight_floor := 0.
-var _floor_speed := 0.
 var _previous_position := Vector3.ZERO
 var _grip := false
 var _landing_speed := 0.
@@ -556,28 +553,14 @@ func _floor_at(point: Vector3) -> float:
 
 func _flight_offset(leap: Jump, dt: float) -> Vector3:
 	if not ground or not leap or leap.flight <= 0. or leap.flight >= 1. or dt <= 0.:
-		_in_flight = false
 		return Vector3.ZERO
 	var at := global_position
 	var velocity := (at - _previous_position) / dt
 	velocity.y = 0.
-	var elapsed := leap.flight * leap.airtime
-	var remaining := leap.airtime - elapsed
-	var landing := _floor_at(at + velocity * remaining)
-	if not _in_flight:
-		_in_flight = true
-		_flight_floor = _floor_at(at - velocity * elapsed)
-		_floor_speed = (landing - _flight_floor) / leap.airtime
-		_flight_floor += _floor_speed * elapsed
-	else:
-		var interval := remaining + dt
-		var target_speed := (landing - _flight_floor) / interval
-		var acceleration := 2. * (target_speed - _floor_speed) / interval
-		_flight_floor += dt * (_floor_speed + .5 * acceleration * dt)
-		_floor_speed += acceleration * dt
+	var floor_y := leap.flight_floor(at, velocity, dt, ground)
 	var up := global_basis.transposed() * Vector3.UP
-	var blend := smoothstep(0., .18, leap.flight) * (1. - smoothstep(.82, 1., leap.flight))
-	return up * (_flight_floor - _floor_at(at)) + (up - Vector3.UP) * (leap.lift + _back.y) * blend
+	var blend := leap.clearance_weight()
+	return up * (floor_y - _floor_at(at)) + (up - Vector3.UP) * (leap.lift + _back.y) * blend
 
 
 func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:

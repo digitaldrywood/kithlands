@@ -831,6 +831,9 @@ func _process(dt: float) -> void:
 		mount.hold_reins(bones)
 	elif jumping:
 		rig.position.y = bones.leap.lift
+		if ground and kind != "fenn" and dt > 0. and bones.leap.flight > 0. and bones.leap.flight < 1.:
+			var floor_y: float = bones.leap.flight_floor(position, travel / dt, dt, ground)
+			rig.position.y += (floor_y - position.y) * bones.leap.clearance_weight()
 	if was_fallen or _loss > 0.:
 		# Gather the cloak around the spine as the shoulder rolls under it.
 		var mantle: int = bones._ids.Mantle

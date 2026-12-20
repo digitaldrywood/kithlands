@@ -13,6 +13,7 @@ var _sampling := false
 var _failed := false
 var _coast_motion := false
 var _bridge_angles := false
+var _foot_bridge := false
 
 
 func _ready() -> void:
@@ -120,7 +121,8 @@ func _tour() -> void:
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
 	_bridge_angles = OS.get_environment("FIELD_BRIDGE_ANGLES") == "1"
-	var bound := _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
+	_foot_bridge = OS.get_environment("FIELD_FOOT_BRIDGE") == "1"
+	var bound := _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
@@ -148,7 +150,8 @@ func _tour() -> void:
 		benchmark = "benchmark=1" in flags
 		air = "air=1" in flags
 		_bridge_angles = "bridge_angles=1" in flags
-		bound = _bridge_angles or "bridge_jump=1" in flags
+		_foot_bridge = "foot_bridge=1" in flags
+		bound = _foot_bridge or _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		pivot = "pivot=1" in flags
 		flight = "flight=1" in flags
@@ -338,18 +341,22 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 	actor._pending_heading = Vector3.ZERO
 	if bound:
 		actor.set_process(false)
+		if _foot_bridge:
+			actor.set_mount("")
+		var step := .46 if _foot_bridge else .667
+		var start := 4.6 * (1. + .48 * float(game.world.jumps[lead.hero_id].duration)) if _foot_bridge else 10.67
 		for direction in [1., -1.]:
 			var label := "climb" if direction > 0. else "descend"
 			var edge: float = landmark.x + (8. if direction > 0. else 17.)
 			var travel: Vector3 = Vector3.RIGHT * direction
 			actor.rotation.y = direction * PI * .5
-			actor.position = Vector3(edge, 0., center.z) - travel * 10.67
+			actor.position = Vector3(edge, 0., center.z) - travel * start
 			actor.goal = actor.position
 			actor._stride.reset(actor.position)
 			for frame in range(-60, 109):
 				if frame % 6 == 0:
 					actor._stride.sample()
-					actor.goal += travel * .667
+					actor.goal += travel * step
 				if frame == 0 and not actor.jump(game.world.jumps[lead.hero_id], false):
 					_failed = true
 					push_error("Bridge jump refused")
@@ -360,13 +367,15 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 				if frame < 0:
 					continue
 				var play: Transform3D = game.camera.transform
-				var aim: Vector3 = actor.position + Vector3.UP * 1.65
-				game.camera.position = aim + Vector3(0., 1., 7.3)
+				var aim: Vector3 = actor.position + Vector3.UP * (1.15 if _foot_bridge else 1.65)
+				game.camera.position = aim + Vector3(0., 1., 5. if _foot_bridge else 7.3)
 				game.camera.look_at(aim)
 				await RenderingServer.frame_post_draw
 				if frame % 9 == 0:
 					var key := "kest-%s%02d" % [label, frame / 9]
-					var sample := {"frame": frame, "rider": actor.rig.global_position, "saddle": actor.mount._saddle.global_position}
+					var sample := {"frame": frame, "rider": actor.rig.global_position}
+					if actor.mount:
+						sample.saddle = actor.mount._saddle.global_position
 					_capture_motion(key, sample)
 					if _bridge_angles:
 						await get_tree().create_timer(.25).timeout

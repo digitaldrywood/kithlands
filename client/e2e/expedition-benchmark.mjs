@@ -10,7 +10,9 @@ const death = process.env.FIELD_DEATH === "1";
 const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
 const bridgeAngles = process.env.FIELD_BRIDGE_ANGLES === "1";
-const bridgeJump = bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
+const footBridge = process.env.FIELD_FOOT_BRIDGE === "1";
+const bridgeJump =
+  footBridge || bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
 const pivot = process.env.FIELD_PIVOT === "1";
 const flight = process.env.FIELD_FLIGHT === "1";
@@ -298,6 +300,7 @@ async function capture(dir) {
         (square ? "&square=1" : "") +
         (riderGrade ? "&rider_grade=1" : "") +
         (bridgeJump ? "&bridge_jump=1" : "") +
+        (footBridge ? "&foot_bridge=1" : "") +
         (bridgeAngles ? "&bridge_angles=1" : "") +
         (orbit ? "&orbit=1" : "") +
         (exposures ? "&exposures=1" : "") +

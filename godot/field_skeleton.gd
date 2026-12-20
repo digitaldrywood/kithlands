@@ -1245,6 +1245,11 @@ func animate(
 		var floor_target := lerpf(low, high, .23)
 		_ground = lerpf(_ground, floor_target, 1. - exp(-dt * 18.))
 		offset.y += _ground
+		if leap and not riding:
+			var air := leap.clearance_weight()
+			goal_l.y -= air * _legs[0].floor
+			goal_r.y -= air * _legs[1].floor
+			offset.y -= air * _ground
 	# Compress the knees, slip a shoulder toward the exit, catch the weight
 	# and recover. Re-project each tick if the hero turns toward the attacker.
 	_evade_time = maxf(0., _evade_time - dt)
