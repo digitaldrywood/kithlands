@@ -186,7 +186,7 @@ func _present() -> void:
 	confirm.visible = not card.replies.is_empty() and (card.get("pilots") or _path(card.replies[0].id))
 	if _answering_vow():
 		response.text = "A wrong answer means a repair and a smaller reward."
-	elif confirm.visible and not card.get("approach") and not card.get("pilots"):
+	elif confirm.visible and not _skipping_pledge() and not card.get("approach") and not card.get("pilots"):
 		response.text = "Confirmed choices are permanent."
 		if card.response:
 			response.text = card.response + "\n" + response.text
@@ -294,14 +294,20 @@ func _answering_vow() -> bool:
 	return not card.replies.is_empty() and card.replies[0].id.begins_with("vow:")
 
 
+func _skipping_pledge() -> bool:
+	return str(card.get("dismiss", "")).begins_with("unpledged:")
+
+
 static func _path(id: String) -> bool:
-	return id.begins_with("vow:") or id.begins_with("approach:") or id.begins_with("pledge:") or (id.begins_with("aid:") and not id.begins_with("aid:claim:") and not id.begins_with("aid:resume:"))
+	return id.begins_with("unpledged:") or id.begins_with("vow:") or id.begins_with("approach:") or id.begins_with("pledge:") or (id.begins_with("aid:") and not id.begins_with("aid:claim:") and not id.begins_with("aid:resume:"))
 
 
 func _mark_choice() -> void:
 	confirm.disabled = selected.is_empty() or pending > 0
 	confirm.text = "Choose trial or combat" if card.get("approach") else "Select a path above"
-	if _answering_vow():
+	if _skipping_pledge():
+		confirm.text = "Select an answer above"
+	elif _answering_vow():
 		confirm.text = "Choose an answer above"
 	elif card.get("pilots"):
 		confirm.text = "Select a pilot above"
@@ -315,7 +321,9 @@ func _mark_choice() -> void:
 			scroll.ensure_control_visible(button)
 			confirm.text = "Confirm path %d" % (i + 1)
 			var prize: String = button.get_child(2).text
-			if _answering_vow():
+			if _skipping_pledge():
+				confirm.text = "Keep my options open" if selected == card.dismiss else "Confirm skipping both pledges"
+			elif _answering_vow():
 				confirm.text = "Confirm answer %d" % (i + 1)
 			elif card.get("pilots"):
 				confirm.text = "Send " + card.replies[i].label
@@ -357,6 +365,9 @@ func _choose(i: int) -> void:
 	if not visible or pending > 0 or card.is_empty() or i < 0 or i >= card.replies.size():
 		return
 	var id: String = card.replies[i].id
+	if _skipping_pledge() and id == card.dismiss:
+		handle_escape()
+		return
 	if card.get("pilots") or _path(id):
 		cursor = i
 		selected = id

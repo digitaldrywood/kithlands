@@ -145,14 +145,29 @@ async function run() {
     assert(card.question.includes(bond(paths[0])));
     for (const path of paths) assert(card.response.includes(bond(path)));
     assert.equal(card.dismiss, "unpledged:" + hero + ":decline");
-    await press("Escape");
-    await frame((f) => !f.council);
-    assert.equal((await open()).question, card.question);
-    await shot("reopened");
-    const next = frame((f) => f.council?.approach);
+    const submitted = [];
+    page.on("request", (r) => {
+      if (!r.url().includes("/step?") || r.method() !== "POST") return;
+      if (r.postDataJSON()?.action === "reply:" + card.replies[1].id)
+        submitted.push(r);
+    });
     await press("2");
+    await shot("review-skip");
+    assert.equal(submitted.length, 0);
+    for (const cancel of ["Escape", "1"]) {
+      const closed = frame((f) => !f.council);
+      await press(cancel);
+      await closed;
+      assert.equal((await open()).question, card.question);
+      await page.waitForTimeout(500);
+      await press("2");
+      assert.equal(submitted.length, 0);
+    }
+    const next = frame((f) => f.council?.approach);
+    await press("Enter");
     assert(!(await next).story.promise);
     await shot("guardian-choice");
+    assert.equal(submitted.length, 1);
     assert.deepEqual(errors, []);
     console.log("PASS", hero, "unpledged");
     return;
