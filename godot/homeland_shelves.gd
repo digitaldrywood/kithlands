@@ -14,6 +14,28 @@ static func _outline(mesh: Mesh) -> PackedVector2Array:
 	return Geometry2D.convex_hull(points)
 
 
+static func clear_displays(batches: Dictionary, displays: Array[Transform3D]) -> void:
+	for key in batches.keys():
+		if key[0] not in ["Scallop", "Kelp", "Coral", "Fan", "Slate"]:
+			continue
+		var fitted: Array[Transform3D] = []
+		for prop: Transform3D in batches[key]:
+			var clear := true
+			for display in displays:
+				if prop == display:
+					continue
+				var offset := prop.origin - display.origin
+				if Vector2(offset.x, offset.z).length() < .86 + prop.basis.x.length() * .83:
+					clear = false
+					break
+			if clear:
+				fitted.append(prop)
+		if fitted.is_empty():
+			batches.erase(key)
+		else:
+			batches[key] = fitted
+
+
 static func fit_kelp(batches: Dictionary, atoll: Mesh, kelp: Mesh) -> void:
 	var ledge := _outline(atoll)
 	var width := 0.

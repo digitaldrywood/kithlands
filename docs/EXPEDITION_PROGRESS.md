@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Glasshouse pearl beds
+
+The [Glasshouse](proofs/expedition-scallop-fWaLUZuN/glasshouse.webp) and [dispensary](proofs/expedition-scallop-fWaLUZuN/dispensary.webp) comparisons show the old entrance on the left. The new shell has two fluted valves around a smooth closed pearl. The first placement let coral posts poke through the lower valve. Moving each display forward and clearing nearby growth exposed the hinge and left the sill clear. Inspected both [arrivals with and without the HUD](proofs/expedition-scallop-fWaLUZuN/arrivals.webp) in headless Chrome. Metal verification remains open.
+
+Blender 4.2.2 rebuilt region_origins.glb. Compared vertex attribute and index buffers for all 281 meshes. Only Scallop changed, from 1,136 to 2,260 triangles. The GLB shrank by 27,344 bytes. The streamed Fenn and frontier packs grew by 12,723 and 13,106 bytes. The playable Brotli startup pack grew by 892 bytes. All 13 camera poses matched at 1280 × 720. The new fixed views measured 59.9–60.0 FPS here. These samples exclude load time.
+
+Run FIELD_GLASS=1 node client/e2e/expedition-benchmark.mjs against an isolated FIELD_PROFILE=1 export. Compare the saved evidence with node client/e2e/expedition-benchmark.mjs --compare-buildings docs/proofs/expedition-scallop-fWaLUZuN/{before,after}.json. Godot headless passed field_botany_test.gd and field_terrain_test.gd with an isolated starting frame. The client build and 880 tests passed.
+
 ## December 20 · Icebreaker and tank threat
 
 Vara’s automatic Cold snap now counts the bonus damage from Icebreaker when the strike itself binds or freezes its target. TestIcebreakerThreat reproduced the unsafe choice in both party sizes before the change. It now checks a one-point lead, a five-point increase in tank threat, unchanged enemy state during planning, and a manual strike that draws aggro. The forecast covers the decision to cast. Threat can still change during the cast.

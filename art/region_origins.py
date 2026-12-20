@@ -4,7 +4,7 @@ Run blender -b --factory-startup --python-exit-code 1 -P art/region_origins.py.
 """
 
 import sys
-from math import tau
+from math import cos, pi, sin, tau
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -493,25 +493,69 @@ def clinker(p, j):
         face(("49313a", "603535", "322730")[i % 3], crust[i], crust[i - 1], peak)
 
 
+def scallop():
+    hinge = V((0, 0.17, -0.58))
+    pigments = [
+        (pick(["ba736b", "985876", "c58c75"]), pick(["905969", "794567", "984c53"]))
+        for _ in range(13)
+    ]
+    for lid, angle in enumerate((1.06, 0.19)):
+        forward = V((0, sin(angle), cos(angle)))
+        inside = V((0, cos(angle), -sin(angle))) * (1 if lid else -1)
+        rings = []
+        for t, depth, tint in [
+            (0, 0, "714358"),
+            (0.42, -0.055, ""),
+            (0.81, -0.045, ""),
+            (0.98, -0.032, "dcab94"),
+            (1, 0, "e2c8b0"),
+            (0.93, 0.02, "d29b91"),
+            (0.74, 0.022, "e2caba"),
+            (0.44, 0.028, "b08091"),
+            (0, 0.046, "7d5062"),
+        ]:
+            row = []
+            for j in range(53):
+                a = (j / 52 - 0.5) * 2.44
+                flute = (1 - cos(j * pi / 2)) * 0.5
+                length = t * (1.164 + 0.038 * flute - 0.108 * a * a)
+                cup = (0.18 + 0.034 * flute) * sin(t * pi) + 0.035 * flute * t
+                p = hinge + V(((0.084 + 0.94 * length) * sin(a), 0, 0))
+                p += forward * (length * cos(a)) + inside * (depth - cup)
+                color = tint or pigments[min(j // 4, 12)][lid]
+                row.append((p, color))
+            rings.append(row)
+        for left, right in itertools.pairwise(rings + rings[:1]):
+            for j in range(52):
+                quad = [left[j], left[j + 1], right[j + 1], right[j]]
+                if not lid:
+                    quad.reverse()
+                points, colors = zip(*quad)
+                face(colors, *points)
+        for side in (0, -1):
+            edge = [row[side][0] for row in rings]
+            face("955e6b", *(edge if bool(side) != bool(lid) else reversed(edge)))
+    center = V((0, 0.413, 0.25))
+    rows = []
+    for j in range(1, 10):
+        a = pi * j / 10
+        rows.append(
+            [
+                center + (radial(i * tau / 20) * sin(a) + up * cos(a)) * 0.22
+                for i in range(20)
+            ]
+        )
+    for i in range(20):
+        face("75f4fe", center + up * 0.22, rows[0][i], rows[0][i - 1])
+        for upper, lower in itertools.pairwise(rows):
+            face("75f4fe", upper[i - 1], upper[i], lower[i], lower[i - 1])
+        face("75f4fe", center - up * 0.22, rows[-1][i - 1], rows[-1][i])
+
+
 def reef():
     kelp.bed()
     reef_colonies.build()
-    for j in range(13):
-        d = radial(0.36 + j * 0.203)
-        p = V((d.x, 0, d.z))
-        for k in [1, -1]:
-            root = V((0, 0.18, -0.58))
-            t = root + V(
-                (
-                    d.x * 0.926,
-                    d.z * (0.78 if k == 1 else 0.14),
-                    d.z * (0.72 if k == 1 else 1.19),
-                )
-            )
-            mid = root.lerp(t, 0.54) + up * (0.19 * k)
-            shaft(root, mid, 0.063, "d6abc3", 6, 0.092)
-            shaft(mid, t, 0.092, pick(["f1e3cf", "c6b1ce", "ffcda9"]), 6, 0.121)
-    oval((0, 0.413, 0.25), 0.224, 0.22, 0.22, "75f4fe")
+    scallop()
     bake("Scallop")
     for i in range(5):
         d = radial(i * tau / 5)

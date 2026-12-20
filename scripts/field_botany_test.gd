@@ -5,7 +5,7 @@ class TestWeather extends Node3D:
 	var surfaces := []
 
 
-const BUDGET := {"Atoll": 3100, "Basalt": 800, "Caldera": 800, "Cinder": 1800, "Coral": 1650, "Fan": 1700, "Kelp": 900}
+const BUDGET := {"Atoll": 3100, "Basalt": 800, "Caldera": 800, "Cinder": 1800, "Coral": 1650, "Fan": 1700, "Kelp": 900, "Scallop": 2300}
 
 
 func _initialize() -> void:
@@ -30,7 +30,9 @@ func _initialize() -> void:
 			var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
 			if kind == "Caldera" and not _vent_faces(vertices, data[Mesh.ARRAY_COLOR], indices):
 				return fail("Caldera must separate the molten center from its rock walls")
-			if kind == "Basalt" and not _closed_columns(vertices, normals, indices):
+			if kind == "Scallop" and not _pearl(vertices, normals, colors, indices):
+				return fail("Check pearl closure, curvature and alignment with the seabed light")
+			if kind == "Basalt" and not _closed_mesh(vertices, normals, indices):
 				return fail("Check basalt edges, triangle area and face normals")
 			triangles += indices.size() / 3
 		if triangles <= 0 or triangles > BUDGET[kind]:
@@ -41,6 +43,8 @@ func _initialize() -> void:
 		return fail("Check root clearance and independent orchard culling")
 	if not _ribbon_beds():
 		return fail("Check kelp normals and clearance at the glasshouse and dispensary")
+	if not _display_clearance():
+		return fail("Check shell and coral clearance beside the dispensary")
 	if not _reef_clearance():
 		return fail("Kelp crossed a shelf or lost its root")
 	var weather := TestWeather.new()
@@ -94,7 +98,20 @@ func _vent_faces(vertices: PackedVector3Array, colors: PackedColorArray, indices
 	return molten > 0 and molten * 3 < indices.size()
 
 
-func _closed_columns(vertices: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array) -> bool:
+func _pearl(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:
+	var center := preload("res://soil_contacts.gd").PEARL
+	var surface := PackedInt32Array()
+	for i in indices:
+		if colors[i].g - colors[i].r < .26:
+			continue
+		var offset := vertices[i] - center
+		if absf(offset.length() - .22) > .002 or normals[i].dot(offset.normalized()) < .99:
+			return false
+		surface.append(i)
+	return surface.size() % 3 == 0 and _closed_mesh(vertices, normals, surface)
+
+
+func _closed_mesh(vertices: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array) -> bool:
 	var points := {}
 	var edges := {}
 	for vertex in vertices:
@@ -147,6 +164,18 @@ func _ribbon_beds() -> bool:
 				if Shoal.blocks_entry(doors, house * Vector3(0., 0., -2.591), 1.):
 					return false
 	return true
+
+
+func _display_clearance() -> bool:
+	var display := Transform3D(Basis(Vector3.UP, PI / 2.), Vector3(8., .4, -12.))
+	var near := display.translated(Vector3(.65, .1, .15))
+	var far := display.translated(Vector3(2., 0., 0.))
+	var shells := ["Scallop", 0, -1]
+	var coral := ["Coral", 1, -1]
+	var fan := ["Fan", 0, -1]
+	var batches := {shells: [near, display, far], coral: [near], fan: [far, near]}
+	preload("res://homeland_shelves.gd").clear_displays(batches, [display])
+	return not batches.has(coral) and batches[shells] == [display, far] and batches[fan] == [far]
 
 
 func _reef_clearance() -> bool:

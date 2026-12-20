@@ -129,6 +129,7 @@ var masks: Array[Rect2] = []
 var _fishing_banks: Array[Rect2] = []
 var scatter: Array[Rect2] = []
 
+var _pearl_displays: Array[Transform3D] = []
 var footing := preload("res://field_footing.gd").new()
 var land_keys: Array[String] = []
 var _active_land := ""
@@ -413,7 +414,7 @@ func flush() -> void:
 				instance.material_override = materials.Thicket
 			instance.lod_bias = 0.53
 			instance.visibility_range_end = 31
-		elif kind in ["fennVista", "fennPost"]:
+		elif kind in ["fennVista", "fennPost", "Scallop"]:
 			instance.material_override = materials.Nursery
 		elif kind in ["Fan", "Coral"]:
 			instance.material_override = materials.Colony
@@ -647,7 +648,10 @@ func _stream_homeland(point: Vector3) -> void:
 		_broad_scatter = preload("res://graphics_profile.gd").lean_surface(get_viewport())
 		landscape(next, prologues[next])
 		if next == "fenn":
-			preload("res://homeland_shelves.gd").fit_kelp(batches, library.Atoll, library.Kelp)
+			const Shelves := preload("res://homeland_shelves.gd")
+			Shelves.fit_kelp(batches, library.Atoll, library.Kelp)
+			Shelves.clear_displays(batches, _pearl_displays)
+			_pearl_displays.clear()
 		preload("res://soil_contacts.gd").apply(self, next, prologues[next].center, batches)
 		for key in ["bed_area", "canopy_or_bed"]:
 			materials.Pool.set_shader_parameter(key, materials[next].get_shader_parameter(key))
@@ -1307,7 +1311,8 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 			"brin":
 				place("Anvil", accent.x, accent.y, 0.76, -angle)
 			"fenn":
-				place("Scallop", accent.x, accent.y, 1, -angle)
+				accent += toward * .77
+				_pearl_displays.append(place("Scallop", accent.x, accent.y, .81, -angle))
 			"vara":
 				place("Frost", accent.x, accent.y, 1, 0)
 			"oren":
