@@ -1,6 +1,6 @@
 # Play the December 20 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build f021d9cb. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build c27d738d. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
 With your first bread basket, try tracking Gull oven at [Little Lock](proofs/expedition-delivery-FmYqGiiy/play.webp). Check the bonus below Deliver bread before pressing F. The island you serve first determines what Kit gives you when you return. For crafting orders, the [garden journal](proofs/expedition-bed-uEKaiTw2/garden.webp) shows the landmark near your planted ingredients.
 
@@ -10,7 +10,7 @@ Bake your first basket for Kit, then press J. [Compare the island rewards](proof
 
 In Choose Your Hero, use Tab to compare classes, then move the pointer over another class and off the list. [Your selected class’s skills return](proofs/expedition-inspect-vGvAFH3K/classes.webp). For equipped Honeyglass, press I and select [Trinket](proofs/expedition-inspect-vGvAFH3K/22286.webp) to check who receives the heal.
 
-Hold Shift and W to walk, then release Shift to run. [Sol’s walk](proofs/expedition-walk-84VoW8GI/walk.webp) shows the previous stride above and the steadier one below. Try S to step backward.
+Hold Shift and W to walk, then release Shift to run. In [Brin’s walk](proofs/expedition-stance-PiYexxy5/walk.webp), watch the hips rise over the supporting foot in the bottom row. Compare with [running](proofs/expedition-stance-PiYexxy5/run.webp), where the knee bends under the load. Try S to step backward.
 
 Accept The blue bottles from Tess without Alchemy or Herbalism. Plant Wild sage at Cider Row. With neither ingredient in your bags, [the journal quotes seven gold](proofs/expedition-sage-GDk7LpyS/final.webp). Buy River mint at Bram’s, then press J to see [the two gold still due](proofs/expedition-sage-GDk7LpyS/paid.webp). Harvest the sage before paying Tess.
 
@@ -66,7 +66,7 @@ At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). Port 19728 uses expedition-dev.json, port 22114 uses expedition-preview.json and the Mac app keeps separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22304/Kithlands.app) to play the same changes as the browser build at f021d9cb. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22307/Kithlands.app) to play the same changes as the browser build at c27d738d. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
