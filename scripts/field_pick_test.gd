@@ -120,6 +120,36 @@ func _test_host(camera: Camera3D) -> void:
 	town.free()
 
 
+func _test_dialogue_view() -> void:
+	const Expedition = preload("res://expedition.gd")
+	var frame := SubViewport.new()
+	root.add_child(frame)
+	var camera := Camera3D.new()
+	frame.add_child(camera)
+	camera.fov = 37.
+	var checks := 0
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1440, 900)]:
+		frame.size = size
+		for zoom: float in [.37, .66, 1.]:
+			var arm := Vector3(-4.4, 2. if zoom < .5 else 8., 11.65) * zoom
+			var visitor := Vector3.UP * .6
+			for i in 16:
+				for distance: float in [1., 2., 3.5]:
+					var speaker := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.) * distance + Vector3.UP * 1.1
+					var offset := Expedition.dialogue_clearance(arm, visitor, speaker, size, 482., camera.fov)
+					var focus := Vector3.UP.cross(arm).normalized() * offset.x
+					camera.position = focus + arm + arm.normalized() * offset.y
+					camera.look_at(focus)
+					for face: Vector3 in [visitor, speaker]:
+						var pixel := camera.unproject_position(face)
+						assert(pixel.x > 482. and pixel.x < size.x and pixel.y > 0. and pixel.y < size.y)
+					checks += 1
+	assert(Expedition.dialogue_clearance(Vector3.BACK * 5., Vector3.ZERO, Vector3.LEFT, Vector2(720, 1280), 690., 37.) == Vector2.ZERO)
+	assert(Expedition.dialogue_clearance(Vector3.BACK * 5., Vector3.ZERO, Vector3.LEFT, Vector2(1280, 720), 930., 37.) == Vector2.ZERO)
+	print("Dialogue framing checked ", checks, " camera positions")
+	frame.free()
+
+
 func _test_scout_view() -> void:
 	const Expedition = preload("res://expedition.gd")
 	var eye := Vector3(-4.4, 0., 11.65).normalized()
@@ -230,6 +260,7 @@ func _test_wings() -> void:
 
 
 func _test() -> void:
+	_test_dialogue_view()
 	_test_scout_view()
 	var camera := Camera3D.new()
 	root.add_child(camera)

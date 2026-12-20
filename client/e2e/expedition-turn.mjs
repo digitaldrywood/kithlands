@@ -209,7 +209,7 @@ for (const [hero, skill] of subjects) {
       assert.equal(first.visiting, hero);
       assert.equal(first.party.length, 3);
     }
-    if (targetTurn) {
+    if (targetTurn || keepsake) {
       const motion = Number(process.argv.includes("--reduced"));
       const prefs = await fetch(base + "/preferences", {
         method: "POST",
@@ -314,11 +314,16 @@ for (const [hero, skill] of subjects) {
       await capture("journal");
       await page.keyboard.press("Escape");
       await page.waitForTimeout(500);
-      await page.keyboard.down("q");
-      await page.waitForTimeout(350);
-      await page.keyboard.up("q");
+      const strafe = process.argv.includes("--speaker-left") ? "e" : "q";
+      const [x, z] = await position();
+      await page.keyboard.down(strafe);
+      for (let i = 0; i < 12; i++) {
+        const [px, pz] = await position();
+        if (Math.hypot(px - x, pz - z) >= 1.35) break;
+      }
+      await page.keyboard.up(strafe);
       await page.keyboard.press("z");
-      await page.waitForTimeout(800);
+      await capture("approach");
       await page.keyboard.press("f");
       await capture("offer");
       const offered = await command("");
@@ -338,6 +343,40 @@ for (const [hero, skill] of subjects) {
       assert.equal(paid.gold, offered.gold + offered.council.errand.gold);
       assert.notEqual(paid.guidance, entry.id);
       assert(!paid.path?.length);
+      await page.keyboard.press("Escape");
+      await capture("farewell");
+      const images = ["approach", "offer", "farewell"].map((name) =>
+        readFileSync(join(dir, name + ".png")).toString("base64"),
+      );
+      const [during, after] = await page.evaluate(async (frames) => {
+        const ctx = new OffscreenCanvas(32, 18).getContext("2d");
+        const samples = [];
+        for (const data of frames) {
+          const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+          const bitmap = await createImageBitmap(
+            new Blob([bytes], { type: "image/png" }),
+          );
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(bitmap, 490, 56, 300, 90, 0, 0, 32, 18);
+          bitmap.close();
+          samples.push(ctx.getImageData(0, 0, 32, 18).data);
+        }
+        return samples
+          .slice(1)
+          .map(
+            (pixels) =>
+              pixels.reduce(
+                (sum, value, i) => sum + Math.abs(value - samples[0][i]),
+                0,
+              ) / pixels.length,
+          );
+      }, images);
+      console.log("Scene difference during dialogue and after", during, after);
+      assert(after < 9, "Camera did not return after Escape");
+      if (process.argv.includes("--reduced"))
+        assert(during < 9, "Conversation moved the reduced motion view");
+      else if (strafe === "e")
+        assert(during > 12, "Speaker stayed behind the quest panel");
       assert.deepEqual(errors, []);
       continue;
     }

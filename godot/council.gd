@@ -29,6 +29,7 @@ var hover := _style(Color("72452c"), GOLD)
 var chosen := _style(RUST, GOLD)
 var replies: Array[Button] = []
 var speaker: Dictionary = {}
+var right_page := false
 var card: Dictionary = {}
 var hero: Dictionary = {}
 var pending := 0.0
@@ -144,8 +145,16 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 				speaker.speaking = true
 				host.present(resident, still)
 				break
+	right_page = false
 	show()
 	_present()
+	if still and is_instance_valid(speaker.get("eyes")):
+		var eyes: MeshInstance3D = speaker.eyes
+		var camera := get_viewport().get_camera_3d()
+		var face := eyes.to_global(eyes.get_aabb().get_center())
+		if camera and not camera.is_position_behind(face) and camera.unproject_position(face).x < sheet.get_global_rect().end.x + 32.:
+			right_page = true
+			_layout()
 
 
 func _present() -> void:
@@ -243,11 +252,18 @@ func _fit(label: Label, x: float, y: float, width: float) -> float:
 	return height
 
 
+func _place_page(view: Vector2) -> void:
+	sheet.layout(view, touch)
+	var width := sheet.size.x * sheet.scale.x
+	if right_page and view.x > view.y and view.x - width >= view.y * .68:
+		sheet.position.x = roundf(view.x - width - sheet.position.x)
+
+
 func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	if not visible or card.is_empty():
 		return
 	if not scroll.visible:
-		sheet.layout(view, touch)
+		_place_page(view)
 		return
 	var width := sheet.BODY - 6
 	var compact: bool = confirm.visible or (card.get("approach", false) and not card.replies.is_empty())
@@ -286,7 +302,7 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	sheet.height = body + chrome_height
 	sheet.size = Vector2(sheet.WIDTH, sheet.height)
 	_place(confirm if confirm.visible else farewell, 22, sheet.height - 72, sheet.WIDTH - 44, 50)
-	sheet.layout(view, touch)
+	_place_page(view)
 	sheet.queue_redraw()
 
 
