@@ -11,6 +11,12 @@ func _initialize() -> void:
 			for proportional in [false, true]:
 				for gaps in [[3], [9], [2, 4], [3, 4, 2, 3, 2, 4], [3, 3, 4, 3, 2, 3]]:
 					_run(hz, speed, proportional, gaps)
+		for gaps in [[3, 4, 3, 3, 1], [3, 3, 1, 1, 4], [4, 3, 3, 1, 3, 3], [4, 1, 3, 1]]:
+			for speed in [.48, 2.2, 4.6, 5.65]:
+				_run(hz, speed, true, gaps)
+			_bends(hz, true, gaps, 45, 3)
+			_bends(hz, true, gaps, 90, 3)
+			_bends(hz, true, gaps, 90, 1)
 		for proportional in [false, true]:
 			for gaps in [[3], [2, 4], [4, 2], [3, 4, 2, 3, 2, 4]]:
 				_bends(hz, proportional, gaps, 45, 3)

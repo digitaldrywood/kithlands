@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Keeping pace through quick commands
+
+Quick orders can shorten the interval between regular movement updates. The stride now tracks recent intervals across speed changes while estimating travel speed from the current gait. Replaying the same [84 uneven update sequences](proofs/expedition-command-stride-ERzKXk5o/stalls.csv) on e1d7dab2 and the revised code reduced stalled frames from 2,657 to zero. A stall here means advancing below five percent of the requested pace during sustained travel. The script field_cadence_test.gd passed all 276 scenarios at 30, 60 and 120 Hz. The separate headless field_stride_test.gd passed foot support, turns, falls and respawn. [Rook and Fenn](proofs/expedition-command-stride-ERzKXk5o/routes.webp) walked, turned diagonally, ran and stopped in headless Chrome using expedition-turn.mjs --walk. Rook’s robe still hides the boots from behind. The captures show the poses, while the timing comparison uses simulated arrivals. Native Metal playback remains open.
+
 ## December 20 · Returning for a promised keepsake
 
 Clicking a resident cancels a queued walk or pending station visit. In Chrome the hero stopped during an active route, stayed still through the conversation, chose the mail skiff and collected the Letter float at night. Three gold and the completed choice survived a server restart. The [local promise](proofs/expedition-promises-RYGQW8ro/promise.webp) shows the hour, destination and reward. The [other fourteen meeting places](proofs/expedition-promises-RYGQW8ro/away.webp) were inspected using an isolated save with pending choices. TestCircleWatches checks a stale request, an active route, both decisions, saved progress and single payment in every location. TestAlmanacFieldNotes rejects delayed observations from another place. The headless field_loot_order_test.gd checks whether the latest click takes priority.

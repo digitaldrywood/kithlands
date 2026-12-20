@@ -17,6 +17,7 @@ var _previous_period := .1
 var _first := true
 var _interval := 0.
 var _previous := Vector2.ZERO
+var _gaps: Array[float] = []
 var _history: Array[Vector2] = []
 
 
@@ -29,6 +30,7 @@ func reset(at: Vector3) -> void:
 	_interval = 0.
 	_previous = Vector2.ZERO
 	_history.clear()
+	_gaps.clear()
 	_period = .1
 	_previous_period = .1
 
@@ -72,19 +74,21 @@ func _span(at: Vector3, target: Vector3) -> float:
 	var alignment := step.normalized().dot(_previous.normalized())
 	_previous = step
 	if (
-		_first or _interval < MIN_INTERVAL or _interval > MAX_INTERVAL or distance < .001
+		_first or _interval < .001 or _interval > MAX_INTERVAL or distance < .001
 		or alignment < -.5
 	):
 		_history.clear()
+		_gaps.clear()
 		return _period
+	_gaps.append(_interval)
+	if _gaps.size() > WINDOW:
+		_gaps.pop_front()
 	var remaining := Vector2(target.x - at.x, target.z - at.z).length()
 	var total := Vector2.ZERO
-	var low := _interval
-	var high := _interval
+	var low: float = _gaps.min()
+	var high: float = _gaps.max()
 	for pair in _history:
 		total += pair
-		low = minf(low, pair.y)
-		high = maxf(high, pair.y)
 	# Respond immediately to a switch between running and precision walking.
 	if total.y > 0.:
 		var ratio := distance * total.y / (_interval * total.x)
@@ -98,7 +102,7 @@ func _span(at: Vector3, target: Vector3) -> float:
 	if count >= WINDOW:
 		_history.pop_front()
 	if total.y == 0. or (high - low < .006 and remaining <= distance + .0001):
-		return _period
+		return clampf(high, _period, _period + .065)
 	total += current
 	var moving_time := remaining * total.y / total.x
 	# With stable timing, gradually spend any spare distance. Allow up to
@@ -106,5 +110,7 @@ func _span(at: Vector3, target: Vector3) -> float:
 	var reserve := minf(.065, (high - low) * .9)
 	var ideal := total.y / count + reserve
 	var adjustment := clampf((moving_time - ideal) * 2., -.2, .24)
-	var floor_time := clampf(high, MIN_INTERVAL, _period + .065) if alignment < .5 else MIN_INTERVAL
+	var floor_time := MIN_INTERVAL
+	if alignment < .5 or low < MIN_INTERVAL:
+		floor_time = clampf(high, MIN_INTERVAL, _period + .065)
 	return clampf(moving_time / (1. + adjustment), floor_time, minf(MAX_INTERVAL, _period + .105))
