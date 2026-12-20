@@ -87,6 +87,23 @@ static func fit_kelp(batches: Dictionary, atoll: Mesh, kelp: Mesh) -> void:
 			batches[key] = fitted
 
 
+static func vent_clearance(batches: Dictionary) -> PackedVector3Array:
+	var vents := PackedVector3Array()
+	for key in batches:
+		if key[0] == "Caldera":
+			for rock: Transform3D in batches[key]:
+				vents.append(Vector3(rock.origin.x, rock.origin.z, rock.basis.x.length()))
+	return vents
+
+
+static func fits_bluff(p: Vector2, scale: float, vents: PackedVector3Array) -> bool:
+	for vent in vents:
+		var radius := 2.25 * scale + vent.z
+		if p.distance_squared_to(Vector2(vent.x, vent.y)) < radius * radius:
+			return false
+	return true
+
+
 static func build(
 	region: Node3D,
 	id: String,
@@ -103,6 +120,7 @@ static func build(
 	var meshes: Array[Mesh] = [
 		PROFILE.new(id + "-low").carve(id, false), PROFILE.new(id + "-high").carve(id, true)
 	]
+	var vents := vent_clearance(region.batches) if id == "rook" else PackedVector3Array()
 	var batches := {}
 	for ix in range(-9, 10):
 		for iz in range(-14, 15):
@@ -128,6 +146,8 @@ static func build(
 				if scale < .56 or rng.randf() < .16:
 					continue
 			elif rng.randf() < .34:
+				continue
+			if not vents.is_empty() and not fits_bluff(p, scale, vents):
 				continue
 			var base := LAND.height_at(local, shore)
 			var key := Vector3i(floori(local.x / 17.), int(high), floori(local.y / 17.))

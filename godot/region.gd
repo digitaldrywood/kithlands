@@ -1125,7 +1125,9 @@ func landscape(id: String, chapter: Dictionary) -> void:
 		else:
 			neighborhood(id, room, rooms, building)
 	footing.dressing = null
-	preload("res://homeland_shelves.gd").build(self, id, chapter, shore, building)
+	const Shelves := preload("res://homeland_shelves.gd")
+	if id != "rook":
+		Shelves.build(self, id, chapter, shore, building)
 	for i in range(-21, 22):
 		for j in _outposts.rows:
 			var p := (
@@ -1236,6 +1238,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				if roots > -.08:
 					place("Daisy" if id == "mira" else "Tuft", p.x - 0.62, p.y - 0.55, k, a, roots)
 	if id == "rook":
+		Shelves.build(self, id, chapter, shore, building)
 		preload("res://caldera_shores.gd").build(self, chapter, shore)
 		var caldera := preload("res://caldera.gd").new()
 		_scenery(caldera)

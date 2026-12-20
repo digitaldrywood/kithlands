@@ -39,6 +39,13 @@ func _initialize() -> void:
 			return fail("%s has %d triangles" % [kind, triangles])
 		counts[kind] = triangles
 	scene.free()
+	const Shelves := preload("res://homeland_shelves.gd")
+	var vent := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.25), Vector3(-8., -.17, 4.))
+	var vents := Shelves.vent_clearance({["Caldera", -1, 0]: [vent], ["Slate", 0, 0]: [Transform3D.IDENTITY]})
+	if vents.size() != 1 or Shelves.fits_bluff(Vector2(-7.8, 4.2), 1., vents):
+		return fail("Basalt columns would cover the vent")
+	if Shelves.fits_bluff(Vector2(-4.6, 4.), 1., vents) or not Shelves.fits_bluff(Vector2(-4.6, 4.), .8, vents):
+		return fail("Column clearance must respect both formation sizes")
 	if not _orchard_roots():
 		return fail("Check root clearance and independent orchard culling")
 	if not _ribbon_beds():

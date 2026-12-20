@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Space around the vents
+
+A basalt cluster stood 27 cm from the vent center. Its fading columns obscured the glowing opening in the [old view on the left](proofs/expedition-columns-UJSFXH3w/vent.webp). Ashfall now reserves space for each vent before placing the cliffs. The same seed retained 186 of 216 clusters. The [nine camera angles](proofs/expedition-columns-UJSFXH3w/orbit.webp) show the opening throughout the arc. Some foreground branches still show the fade pattern near the edges.
+
+Inspected [both arrivals with and without the HUD](proofs/expedition-columns-UJSFXH3w/arrivals.webp) in headless Chrome. The [new run](proofs/expedition-columns-UJSFXH3w/after.json) matched all 34 geology camera poses from the [lighting run](proofs/expedition-vent-kK6YBrNg/after.json) with no browser errors. The vent view dropped from 81 draw calls to 78 and from 113,013 primitives to 109,765. Godot headless passed field_botany_test.gd and field_exterior_test.gd. Native Metal motion review remains open.
+
 ## December 20 · Light inside the vent
 
 Compare the [vent rim](proofs/expedition-vent-kK6YBrNg/rook-vent04.webp) and [lower view](proofs/expedition-vent-kK6YBrNg/rook-caldera.webp) with the old build on the left. The first attempt lit only the innermost faces. The revised light reaches just above the molten center, where the smoke rises. The right lip catches the glow. A dotted pattern is still visible on some rocks near the plume in both builds. The [basalt columns](proofs/expedition-vent-kK6YBrNg/rook-basalt.webp) and [coast](proofs/expedition-vent-kK6YBrNg/rook-coast04.webp) now use the slope of each face along with its surface texture for reflected lava.
