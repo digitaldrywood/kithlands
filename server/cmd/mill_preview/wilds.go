@@ -311,7 +311,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 				_, f.Progress.Message = f.routeObjective(r, step)
 				return true
 			}
-			if f.supplyCard(r, step) != nil {
+			if f.supplyCard(r.ID, r.Title, step.Site, step.Objective, step.Item) != nil {
 				f.meeting = questMeeting{routeSupply: &r}
 				f.events = append(f.events, fieldEvent{Kind: "council", Target: step.Site})
 				return true
@@ -337,17 +337,17 @@ func (f *fieldSession) advanceRoute(r wildRegion, i int) {
 	f.Progress.Message = f.routeClue(r, i+1)
 }
 
-func (f *fieldSession) supplyCard(r wildRegion, step wildStep) *councilCard {
-	token, warning := f.supplyRisk(r.ID, map[string]int{step.Item: 1})
+func (f *fieldSession) supplyCard(quest, title, site, objective, item string) *councilCard {
+	token, warning := f.supplyRisk(quest, map[string]int{item: 1})
 	if warning == "" {
 		return nil
 	}
 	return &councilCard{
-		Name: "Quest supplies", HeroID: f.Lineup[f.Leader], Quest: r.Title, Clue: step.Objective, Question: warning,
-		Dismiss: "keep:" + step.Site,
+		Name: "Quest supplies", HeroID: f.Lineup[f.Leader], Quest: title, Clue: objective, Question: warning,
+		Dismiss: "keep:" + site,
 		Replies: []answer{
-			{ID: "keep:" + step.Site, Label: "Keep my supplies"},
-			{ID: "spend:" + step.Site + token, Label: "Use 1 × " + f.material(step.Item).Name},
+			{ID: "keep:" + site, Label: "Keep my supplies"},
+			{ID: "spend:" + site + token, Label: "Use 1 × " + f.material(item).Name},
 		},
 	}
 }
@@ -362,7 +362,7 @@ func (f *fieldSession) routeSupplyCard() *councilCard {
 	if step.Item == "" || !f.near(f.place(step.Site)) || !f.hasRouteSupply(step) || step.Guardian != "" && f.Marks["guardian:"+step.Guardian] == 0 {
 		return nil
 	}
-	return f.supplyCard(r, step)
+	return f.supplyCard(r.ID, r.Title, step.Site, step.Objective, step.Item)
 }
 
 func (f *fieldSession) routeStatus(r wildRegion) string {

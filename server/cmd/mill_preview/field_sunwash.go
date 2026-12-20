@@ -201,7 +201,27 @@ func (f *fieldSession) intakeTarget(s deltaCrew) (dest, objective, cost string) 
 	return s.Site, s.BarterTask, item
 }
 
+func (f *fieldSession) intakeSupplyCard(site string) *councilCard {
+	if !f.deltaOption(site) || !f.near(f.place(site)) || f.inBattle() {
+		return nil
+	}
+	t := f.wild.Delta.Tale
+	for _, section := range t.Sections {
+		if section.Site == site {
+			dest, objective, cost := f.intakeTarget(section)
+			if dest == site && cost != "" {
+				return f.supplyCard(t.ID, t.Title, site, objective, cost)
+			}
+		}
+	}
+	return nil
+}
+
 func (f *fieldSession) visitDelta(id string) string {
+	return f.visitDeltaWithReview(id, "")
+}
+
+func (f *fieldSession) visitDeltaWithReview(id, reply string) string {
 	t := f.wild.Delta.Tale
 	if !f.deltaOption(id) {
 		return "The lock is still."
@@ -235,6 +255,14 @@ func (f *fieldSession) visitDelta(id string) string {
 		}
 		if s.Site == id {
 			dest, objective, cost := f.intakeTarget(s)
+			if dest == id && cost != "" {
+				card := f.supplyCard(t.ID, t.Title, id, objective, cost)
+				if card != nil && reply != "reply:"+card.Replies[1].ID {
+					f.meeting = questMeeting{intakeSupply: id}
+					f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+					return objective
+				}
+			}
 			if dest != id || cost != "" && !f.take(cost, 1) {
 				return "First: " + objective
 			}

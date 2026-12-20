@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Silver for the spring or the lens
+
+Saltglass Spring now asks before using another quest’s silver or barter apple. [The spring repair](proofs/expedition-spring-xu6E89Q1/spring.webp) names the Cloudbreak quest that still needs the last ore. In headless Chrome, expedition-council.mjs 22188 oren --spring --keyboard kept the ore, reopened the prompt and confirmed the repair. TestSunwashSharedSupplies failed before the change on both payment paths. The Sunwash, route handoff, companion handoff and hunt guidance tests passed after the fix, along with make balance-sim.
+
 ## December 20 · Sharing supplies on the Far Roads
 
 The shell font now asks before using a night reed promised to another quest. [Desktop and portrait](proofs/expedition-reeds-BQH1CadZ/reeds.webp) show the remaining count and competing quest. Both Chrome runs of expedition-council.mjs 22186 oren --route-supply (--keyboard and --portrait) used F and keys 1 and 2 to keep, reopen and spend. TestRouteSupplyHandoff reproduced eight conflicts before the fix and checked stale replies, duplicate spending and spare stock. TestWildHuntGuidance checked all four districts for accepted hunts, turn-ins, explicit pins and the next offer. The targeted Wild, Guidance and supply handoff tests and make balance-sim passed. Physical touch and native rendering remain open.

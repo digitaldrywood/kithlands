@@ -15,6 +15,7 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const ledger = process.argv.includes("--ledger");
+const spring = process.argv.includes("--spring");
 const supply = process.argv.includes("--route-supply");
 const commission = process.argv.includes("--commission");
 const benched = process.argv.includes("--benched");
@@ -46,6 +47,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
     KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
@@ -142,18 +144,23 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
-  if (supply) {
+  if (supply || spring) {
+    const site = spring ? "sun_spring" : "brine_2";
     const card = await open();
-    assert.equal(card.dismiss, "keep:brine_2");
-    assert.match(card.question, /4 to 3/);
+    assert.equal(card.dismiss, "keep:" + site);
+    assert.match(card.question, spring ? /1 to 0/ : /4 to 3/);
     await shot("supplies");
-    const declined = frame(
-      (f) => !f.council && f.available.includes("brine_2"),
-    );
+    const declined = frame((f) => !f.council && f.available.includes(site));
     await press("1");
     await declined;
     assert.deepEqual((await open()).replies, card.replies);
-    const spent = frame((f) => !f.council && f.available.includes("brine_3"));
+    const spent = frame(
+      (f) =>
+        !f.council &&
+        (spring
+          ? !f.available.includes(site)
+          : f.available.includes("brine_3")),
+    );
     await press("2");
     await spent;
     assert.deepEqual(errors, []);

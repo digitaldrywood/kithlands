@@ -82,6 +82,9 @@ func (f *fieldSession) conversation() *councilCard {
 	if f.pending != "" {
 		return nil
 	}
+	if site := f.meeting.intakeSupply; site != "" {
+		return f.intakeSupplyCard(site)
+	}
 	if f.meeting.routeSupply != nil {
 		return f.routeSupplyCard()
 	}
@@ -209,6 +212,13 @@ func (f *fieldSession) reply(action string) {
 	}
 	if c.Dismiss != "" && action == "reply:"+c.Dismiss {
 		f.meeting = questMeeting{}
+		return
+	}
+	if site := f.meeting.intakeSupply; site != "" {
+		if action == "reply:"+c.Replies[1].ID {
+			f.meeting = questMeeting{}
+			f.Progress.Message = f.visitDeltaWithReview(site, action)
+		}
 		return
 	}
 	if r := f.meeting.routeSupply; r != nil {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -330,6 +331,52 @@ func TestSunwashGuardianReturn(t *testing.T) {
 	}
 	if next.foe(id) == nil {
 		t.Fatal("Lockjaw did not return after the grate opened")
+	}
+}
+
+func TestSunwashSharedSupplies(t *testing.T) {
+	for _, item := range []string{"silver", "apple"} {
+		t.Run(item, func(t *testing.T) {
+			f := sunwashFounder(t)
+			var q questDef
+			for _, candidate := range f.memories {
+				if candidate.Item == item {
+					q = candidate
+					break
+				}
+			}
+			if q.ID == "" {
+				t.Fatal("missing companion delivery")
+			}
+			f.questItem("accepted:"+q.ID, 1)
+			f.questItem("cache:sun_bones", 1)
+			f.setCount(item, q.Goal)
+			f.warp(f.place("sun_spring").point)
+			visit := fieldCommand{Action: "use:sun_spring"}
+			pulse(f, visit)
+			card := f.conversation()
+			if card == nil || !strings.Contains(card.Question, q.Name) || len(card.Replies) != 2 || f.count(item) != q.Goal || f.Marks["sun_spring"] != 0 {
+				t.Fatal("unreviewed repair", card, f.count(item))
+			}
+			f.reply("reply:" + card.Dismiss)
+			if f.count(item) != q.Goal || f.Marks["sun_spring"] != 0 || f.conversation() != nil {
+				t.Fatal("declining changed the spring")
+			}
+			pulse(f, visit)
+			confirm := "reply:" + card.Replies[1].ID
+			f.setCount(item, q.Goal+1)
+			f.reply(confirm)
+			if f.Marks["sun_spring"] != 0 || f.count(item) != q.Goal+1 {
+				t.Fatal("stale confirmation spent supplies")
+			}
+			f.setCount(item, q.Goal)
+			pulse(f, visit)
+			pulse(f, fieldCommand{Action: confirm})
+			f.reply(confirm)
+			if f.count(item) != q.Goal-1 || f.Marks["sun_spring"] != 1 || f.conversation() != nil {
+				t.Fatal("confirmed repair should spend one item")
+			}
+		})
 	}
 }
 

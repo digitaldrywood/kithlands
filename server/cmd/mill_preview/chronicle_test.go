@@ -630,6 +630,14 @@ func TestCouncilFixture(t *testing.T) {
 		f.warp(f.place(d.stepID(councilVisit)).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_KEPT") == "1" {
 		replayKeptPledge(f, d, 0)
+	} else if os.Getenv("KITHLANDS_COUNCIL_SPRING") == "1" {
+		f = sunwashFounder(t)
+		r := f.wild.Regions[slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.ID == "rime" })]
+		f.routeReply(r, "accept")
+		step := r.Steps[slices.IndexFunc(r.Steps, func(s wildStep) bool { return s.Item == "silver" })]
+		f.setCount(step.Item, 1)
+		f.recordRouteSupply(step.Item, step.Source)
+		f.warp(f.place("sun_spring").add(point{Z: 1.2}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_SUPPLY") == "1" {
 		r := f.wild.Regions[slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.ID == "brine" })]
 		q := f.memories[slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == memoryID("oren", 0) })]
