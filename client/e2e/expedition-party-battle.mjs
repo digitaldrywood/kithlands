@@ -776,7 +776,11 @@ try {
       ["anchor", "song", "oath"],
     );
     const close = process.argv.includes("--reduced");
-    if (close) await page.keyboard.press("z");
+    if (close) {
+      await page.waitForTimeout(1100);
+      await shot("party-wide");
+      await page.keyboard.press("z");
+    }
     for (const [index, key] of [
       [0, "1"],
       [1, "3"],

@@ -2228,7 +2228,28 @@ func _follow_party(dt: float) -> void:
 		# falls off the side of a tablet. Frame the engaged group at the
 		# wide lens. Leave deliberate close-ups and distant posts alone.
 		var wide_lens := smoothstep(.72, .98, zoom_distance)
-		if not reduced and wide_lens > 0. and state.party.size() > 1 and distance < 9.:
+		if reduced and wide_lens > 0. and aspect < 1. and state.party.size() > 1 and distance < 9.:
+			var positions := [Vector3.ZERO, line]
+			var lower := Vector3.ZERO.min(line)
+			var upper := Vector3.ZERO.max(line)
+			for member in state.party:
+				var ally = actors.get(member.id)
+				if not ally or ally == leader or ally.down or not ally.visible:
+					continue
+				var offset: Vector3 = ally.position - leader.position
+				offset.y = 0.
+				offset *= 1. - smoothstep(7., 9., offset.length())
+				positions.append(offset)
+				lower = lower.min(offset)
+				upper = upper.max(offset)
+			party_bias = (upper + lower) * .5
+			var radius := 0.
+			for position: Vector3 in positions:
+				radius = maxf(radius, position.distance_to(party_bias))
+			party_weight = wide_lens * (1. - smoothstep(.82, 1., aspect)) * (1. - smoothstep(8., 9., distance))
+			party_weight *= smoothstep(0., 1.3, radius - distance * .5)
+			span_needed = lerpf(span_needed, maxf(span_needed, (radius + 1.) / (4.35 * aspect)), party_weight)
+		elif not reduced and wide_lens > 0. and state.party.size() > 1 and distance < 9.:
 			var right := toward_eye.cross(Vector3.UP)
 			var low := minf(0., line.dot(right))
 			var high := maxf(0., line.dot(right))
@@ -2260,7 +2281,7 @@ func _follow_party(dt: float) -> void:
 	elif reduced:
 		if ranged_view > 0.:
 			steady_span = view + ranged_view
-		steady_span = lerpf(steady_span, required * share, framing_ease)
+		steady_span = lerpf(steady_span, required * maxf(share, party_weight), framing_ease)
 		ranged_view = 0.
 		view = maxf(view, steady_span)
 	else:
@@ -2275,7 +2296,7 @@ func _follow_party(dt: float) -> void:
 	# Share the close frame with a nearby opponent without turning the compass.
 	var bias := Vector3.ZERO
 	if reduced:
-		bias = (line * .5 + Vector3.UP * .35) * share
+		bias = (line * .5 * share).lerp(party_bias, party_weight) + Vector3.UP * .35 * maxf(share, party_weight)
 	elif fighting:
 		if other and other.visible and not other.down:
 			var toward: Vector3 = other.position - center

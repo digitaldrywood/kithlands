@@ -9,9 +9,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var narrow := OS.get_environment("PARTY_PORTRAIT") == "1"
 	var headless := DisplayServer.get_name() == "headless"
 	if headless:
-		root.size = Vector2i(768, 1024)
+		root.size = Vector2i(720, 1152) if narrow else Vector2i(768, 1024)
 	elif out.is_empty():
 		quit(1)
 		return
@@ -29,6 +30,21 @@ func _run() -> void:
 	var reduced := OS.get_environment("REDUCED_HANDOFF") == "1"
 	game.shelf.settings.values.motion = int(reduced)
 	print("Viewport ", root.get_visible_rect().size, " reduced ", reduced)
+	if narrow:
+		game.link.set_process(false)
+		while game.link.in_flight:
+			await process_frame
+		for i in 4:
+			game.orbit = wrapf(PI * .5 * i, -PI, PI)
+			await create_timer(1.).timeout
+			for member in game.state.party + [{"id": game.state.target}]:
+				var point: Vector3 = game.actors[member.id].position + Vector3.UP
+				var uv: Vector2 = game.camera.unproject_position(point) / root.get_visible_rect().size
+				print("Party ", i, " ", member.id, " ", uv)
+				if game.camera.is_position_behind(point) or not Rect2(.06, .1, .88, .8).has_point(uv):
+					push_error("Party member outside the portrait frame")
+					failed = true
+		game.link.set_process(true)
 	game._select_member(2)
 	while int(game.state.leader) != 2:
 		await process_frame

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Keeping the back line visible
+
+[The Iron Steward before and after, followed by healer control](proofs/expedition-backline-B3PtlaXX/framing.webp). The old Reduced Motion view cut off both ranged allies. The wide portrait camera now fits the nearby party and their opponent using distances that stay constant while orbiting. Close zoom still follows the leader and target.
+
+Headless Godot scripts/field_ranged_camera.gd with TestHybridDrill, PARTY_PORTRAIT=1 and REDUCED_HANDOFF=1 at 720 × 1152 put the two companions at 127% and 123% of the viewport width before the correction. Afterward all three heroes and the Steward stayed within the safe frame at four angles with both motion settings. The test also checked zoom and orbit after the healer handoff. Inspected Chrome at 740 × 1120 with node client/e2e/expedition-party-battle.mjs 22119 --hybrids --tall --reduced. Three signature abilities and touch handoffs passed.
+
 ## December 20 · Waiting for the chosen hero
 
 [The old and new creation screens during a delayed reply](proofs/expedition-confirm-H4QyfTdl/confirm.webp). The top row changed from Rowan the Pine Hunter to Rook while the server was still creating Rowan. In the bottom row and the [portrait check](proofs/expedition-confirm-H4QyfTdl/touch.webp), the draft stays locked through the handoff. If a later server frame still asks for creation after the request has left the queue, the draft becomes editable again.
