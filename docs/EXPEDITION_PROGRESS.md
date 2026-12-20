@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 19 · Moonwell on the first keypress
+
+In Party Orders with Alden leading, press F3 then 9 before the next reply. Build 21951 sent Mira’s slot together with Alden’s Watch Cord, leaving Moonwell unused. [Build 21953](proofs/expedition-handoff-qVtlo6On/moonwell.jpg) sends Mira and Moonwell in a single command. The portrait, field effect and cooldown agree. The Take lead button shares the same handoff.
+
+Ran `node client/e2e/expedition-party.mjs 21953 --quick-lead` with one delayed step and verified the outbound skill, returned leader and active cooldown. The headless party_lesson_test and Prettier passed.
+
 ## December 19 · Paying for the coach
 
 On build 21950 a wheel tick over Buy pass and travel spent 120 gold. On build 21951, [mouse and touch emulation](proofs/expedition-coach-qMOk9W8E/pass.jpg) each started at camp with five unlocked routes. Scrolling both ways, middle-clicking and right-clicking sent no coach commands and preserved position and 2,000 gold. A left-click or tap sent one purchase, leaving 1,880 gold in Candlefen. Headless atlas_test, field_dialogue_test and the Go TestCoach cases passed. Scrolling also leaves compass preferences and chapter cards alone.

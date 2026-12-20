@@ -190,7 +190,34 @@ try {
       JSON.stringify({ Music: 37, action_0: 1, action_1: 0, map_party: 0 }),
     );
   }
-  if (recruit) {
+  if (process.argv.includes("--quick-lead")) {
+    assert.equal(start.party[2].hero_id, "mira");
+    assert.equal(start.skills[8].id, "rally");
+    await page.keyboard.press("t");
+    await shot("orders");
+    const change = page.waitForRequest(
+      (r) => r.url().includes("/step?") && r.postDataJSON()?.leader === 2,
+      { timeout: 10000 },
+    );
+    await page.route(
+      "**/step?*",
+      async (route) => {
+        try {
+          await page.keyboard.press("F3");
+          await page.keyboard.press("9");
+        } finally {
+          await route.continue();
+        }
+      },
+      { times: 1 },
+    );
+    assert.equal((await change).postDataJSON().action, "moonwell");
+    const lead = await snapshot((f) => f.leader === 2);
+    assert.equal(lead.skills[8].id, "moonwell");
+    assert(lead.skills[8].remaining > 0);
+    await shot("moonwell");
+    assert.deepEqual(errors, []);
+  } else if (recruit) {
     assert.equal(start.new_recruit, "brin");
     const brin = start.roster.find((hero) => hero.id === "brin");
     assert.deepEqual(brin.join_preview.slots, ["alden", "brin", ""]);

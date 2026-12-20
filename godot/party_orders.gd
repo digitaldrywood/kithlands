@@ -512,7 +512,7 @@ func _shape(shape: String) -> void:
 
 
 func _lead(index: int) -> void:
-	game.link.intent.leader = index
+	game._select_member(index)
 	if curtain.visible:
 		toggle()
 
