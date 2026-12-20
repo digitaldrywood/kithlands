@@ -393,6 +393,60 @@ for (const [hero, skill] of subjects) {
       }
       await page.keyboard.press("Tab");
       await page.waitForTimeout(500);
+      if (process.argv.includes("--scout-swap")) {
+        const selected = await command("");
+        assert(selected.target);
+        const checkView = async (label, leader) => {
+          await page.waitForTimeout(950);
+          const frame = await command("");
+          assert.equal(frame.leader, leader);
+          assert.equal(frame.target, selected.target);
+          assert(!frame.combat);
+          await page.screenshot({ path: join(dir, label + ".png") });
+        };
+        const course = async () => {
+          await page.keyboard.down("Shift");
+          try {
+            const step = page.waitForRequest((request) => {
+              if (!request.url().includes("/step?") || !request.postData())
+                return false;
+              const { dx, dz } = request.postDataJSON();
+              return Math.abs(Math.hypot(dx, dz) - 0.22) < 0.001;
+            });
+            await page.keyboard.down("w");
+            const { dx, dz } = (await step).postDataJSON();
+            return Math.atan2(dx, dz);
+          } finally {
+            await page.keyboard.up("w");
+            await page.keyboard.up("Shift");
+          }
+        };
+        await page.keyboard.press("End");
+        await checkView("scout", selected.leader);
+        const wide = await course();
+        await page.setViewportSize({ width: 720, height: 1060 });
+        await checkView("portrait", selected.leader);
+        const tall = await course();
+        assert(Math.cos(tall - wide) < 0.95, "Stale landscape angle");
+        await page.keyboard.press("F1");
+        await checkView("tank", 0);
+        await page.keyboard.press("F3");
+        await checkView("healer", 2);
+        const healer = await course();
+        assert(Math.cos(tall - healer) < 0.999, "Stale leader angle");
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await checkView("landscape", 2);
+        await page.keyboard.press("End");
+        await checkView("refocused", 2);
+        await page.keyboard.press("BracketLeft");
+        const manual = await course();
+        await page.keyboard.press("F1");
+        await checkView("manual", 0);
+        assert(Math.cos(manual - (await course())) > 0.999, "Lost manual turn");
+        assert.deepEqual(errors, []);
+        console.log("PASS scouting through resize and handoff");
+        continue;
+      }
       if (walk) await page.keyboard.down("Shift");
       await page.keyboard.down("w");
       try {

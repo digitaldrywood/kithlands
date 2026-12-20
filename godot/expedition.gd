@@ -51,6 +51,8 @@ var zoom_velocity := 0.
 var orbit := 0.0
 var look_goal := Vector2.INF
 var look_enemy := ""
+var look_leader := ""
+var look_aspect := 1.
 var hold_course := false
 var tilt := 0.0
 var view_button := MOUSE_BUTTON_NONE
@@ -881,30 +883,45 @@ static func scout_view(back: Vector3, aspect: float) -> Vector2:
 func _look_at_enemy() -> void:
 	if not _field_open() or not state.get("target") or looking or spirits.departed():
 		return
+	if _frame_scout(state.party[int(state.leader)].id, get_viewport().get_visible_rect().size.aspect()):
+		lens = maxf(lens, .8)
+
+
+func _frame_scout(leader: String, aspect: float) -> bool:
 	var enemy = actors.get(state.target)
-	var hero = actors.get(state.party[int(state.leader)].id)
+	var hero = actors.get(leader)
 	if not enemy or not hero or not enemy.visible or enemy.down:
-		return
+		return false
 	var back: Vector3 = (hero.position - enemy.position).slide(Vector3.UP)
 	if back.length_squared() < .01:
-		return
+		return false
 	look_enemy = state.target
-	look_goal = scout_view(back, get_viewport().get_visible_rect().size.aspect())
-	lens = maxf(lens, .8)
+	look_leader = leader
+	look_aspect = aspect
+	look_goal = scout_view(back, aspect)
 	if link.axis != Vector2.ZERO or auto_run:
 		hold_course = true
 		if not is_finite(travel_bearing):
 			travel_bearing = atlas.bearing
+	return true
 
 
 func _advance_look(dt: float) -> void:
 	if look_enemy != "" and state.get("target") != look_enemy:
 		look_enemy = ""
 		look_goal = Vector2.INF
-	if not look_goal.is_finite():
+	if look_enemy == "":
 		return
-	if not _field_open() or looking:
+	if not _field_open() or looking or spirits.departed():
 		look_goal = Vector2.INF
+		return
+	var leader: String = state.party[int(state.leader)].id
+	var aspect := get_viewport().get_visible_rect().size.aspect()
+	if leader != look_leader or (aspect < 1.) != (look_aspect < 1.):
+		if not _frame_scout(leader, aspect):
+			look_goal = Vector2.INF
+			return
+	if not look_goal.is_finite():
 		return
 	var delta := Vector2(angle_difference(orbit, look_goal.x), look_goal.y - tilt)
 	var done: bool = delta.length() < .003 or shelf.settings.values.motion > 0

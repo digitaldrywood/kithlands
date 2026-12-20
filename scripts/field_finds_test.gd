@@ -39,6 +39,14 @@ func _check_combat_notices(hud: Hud) -> void:
 				check(not area.grow(4.).intersects(badge), "notice hides combo at " + str(view))
 				check(not area.grow(4.).intersects(cast), "notice hides cast at " + str(view))
 	hud.receipt_lines.clear()
+	var foe := hud.foe
+	hud.foe = {"id": "bat"}
+	hud.handoff_notice = true
+	var handoff := hud._reward_rect().grow(8.)
+	check(handoff.end.y < hud.sheet.size.y - 322., "handoff hides the movement stick")
+	check(handoff.position.y > 500., "handoff hides the selected opponent")
+	hud.handoff_notice = false
+	hud.foe = foe
 	hud.sheet.size = original
 	hud.touch = was_touch
 

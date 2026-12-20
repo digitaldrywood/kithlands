@@ -197,6 +197,7 @@ var finds := preload("res://field_finds.gd").new()
 var find_button := Button.new()
 var find_id := ""
 var pressed_find := ""
+var handoff_notice := false
 var reward_art: Texture2D
 var reward_title := ""
 var reward_detail := ""
@@ -588,6 +589,7 @@ func notify(message: String) -> void:
 func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> void:
 	find_id = ""
 	receipt_lines.clear()
+	handoff_notice = false
 	reward_art = art
 	reward_title = title
 	reward_detail = detail
@@ -724,6 +726,7 @@ func _gain(data: Dictionary) -> String:
 			former.name + " fell" if fallen else m.name + " leads",
 			"You control " + m.name if fallen else m.role + "   ·   " + skill
 		)
+		handoff_notice = true
 	if feature:
 		var rarity: String = feature.rarity
 		var caption: String = (
@@ -1507,6 +1510,8 @@ func _reward_rect() -> Rect2:
 	# Never cover the action rail, interaction prompts, casts or the centre of the field.
 	var size := sheet.size
 	var extra := clampi(receipt_lines.size() - 2, 0, 2) * 19
+	if handoff_notice and foe and size.x < 940 and size.y > size.x * 1.25 and size.y >= 930.:
+		return Rect2(16, size.y - 418, 282, 76)
 	if touch or size.x < 940:
 		return Rect2(size.x - 300, 278 if size.y > size.x * 1.25 else 244, 282, 76 + extra)
 	var width := minf(314., size.x * .5 - 177.)
