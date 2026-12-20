@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Returning to both saved companies
+
+Compared private copies of two occupied slots on the older server and 830ff6bd. Both servers loaded and rewrote each copy, restarted and loaded it again. The saved fields matched between builds. In an isolated headless Chrome profile I loaded the first company, opened Adventures with F8, selected slot 2 and pressed Enter, then used the same controls to return to slot 1. Both companies resumed in their original regions. Player files and captures stayed local.
+
+The idle server on 19728 had no connected clients. Both save files predated the process. I backed them up, switched the server to the tested export and compared both originals byte for byte with the preflight copies and backups. The packs served on 19728 and 22114 matched the release pack. The two servers retain separate saves.
+
 ## December 20 · Paying for the missing ingredients
 
 With seven gold and sage growing at Cider Row, [the old journal](proofs/expedition-sage-GDk7LpyS/before.webp) quoted both seven and thirteen gold for The blue bottles. The [new quote](proofs/expedition-sage-GDk7LpyS/final.webp) counts only the mint and Tess’s fee. Buying mint at Bram’s leaves [two gold for the commission](proofs/expedition-sage-GDk7LpyS/paid.webp). The displayed net compares the reward with remaining costs. It excludes money already spent.

@@ -419,7 +419,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 
 - [x] [Keep questing solo or recruit after homecoming](EXPEDITION_PROGRESS.md#december-19--leaving-camp-alone) with the current quest selection preserved.
 
-Finish and verify the following in ordinary play before expanding content. Keep the local browser preview at http://127.0.0.1:19728/ current as integrated changes pass testing. Use a separate development save and preserve it between updates. Preserve existing saves, Mac and browser support, touch access and the remaining goals below. Use an original Kithlands interface and encounters.
+Finish and verify the following in ordinary play before expanding content. Keep the local browser preview at http://127.0.0.1:19728/ current as integrated changes pass testing. [Both saves resumed on the updated build](EXPEDITION_PROGRESS.md#december-20--returning-to-both-saved-companies). Use a separate development save and preserve it between updates. Preserve existing saves, Mac and browser support, touch access and the remaining goals below. Use an original Kithlands interface and encounters.
 
 - [x] [Check return gates at close zoom across all nine homelands](EXPEDITION_PROGRESS.md#december-19--return-gates-at-close-zoom)
 - [x] [Stop unintended movement when switching between mouse and touch](EXPEDITION_PROGRESS.md#december-19--switching-input-devices)
