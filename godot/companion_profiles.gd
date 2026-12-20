@@ -112,13 +112,14 @@ func _number(key: String, label: String, bounds: Rect2) -> void:
 	var x := bounds.position.x
 	var y := bounds.position.y
 	var width := bounds.size.x
+	var step := 62 if panel.across else 45
 	panel._label(
 		label + "   " + str(int(draft[key])) + ("%" if key != "mana" else ""),
-		Rect2(x + 45, y, width - 90, 44),
+		Rect2(x + step, y, width - 2 * step, bounds.size.y),
 		16
 	)
-	panel._card("−", Rect2(x, y, 45, 44), _adjust.bind(key, -5), false).disabled = draft[key] <= 0
-	panel._card("+", Rect2(x + width - 45, y, 45, 44), _adjust.bind(key, 5), false).disabled = (
+	panel._card("−", Rect2(x, y, step, bounds.size.y), _adjust.bind(key, -5), false).disabled = draft[key] <= 0
+	panel._card("+", Rect2(x + width - step, y, step, bounds.size.y), _adjust.bind(key, 5), false).disabled = (
 		draft[key] >= 100
 	)
 
@@ -178,11 +179,11 @@ func _priorities(member: Dictionary, y: float, width: float, names: Dictionary) 
 		var id: String = list[i]
 		var index: int = draft.moves.find(id)
 		var title := ("%d   " % (index + 1) if index >= 0 else "Off   ") + str(names.get(id, id))
-		var rect: Rect2 = panel._row(i, list.size(), y + 36, 46)
+		var rect: Rect2 = panel._row(i, list.size(), y + 36, 66 if panel.across else 46)
 		if index > 0:
 			rect.size.x -= 61
 			panel._card(
-				"Up", Rect2(rect.end.x + 4, rect.position.y, 57, 46), _move.bind(id, true), false
+				"Up", Rect2(rect.end.x + 4, rect.position.y, 57, rect.size.y), _move.bind(id, true), false
 			)
 		panel._card(title, rect, _move.bind(id, false), index >= 0)
 
@@ -194,7 +195,7 @@ func _target() -> void:
 
 
 func draw(member: Dictionary) -> void:
-	var width: float = panel.page.size.x
+	var width: float = panel.column_width
 	var tall: bool = panel.tall
 	var target_width := 265 if tall else 310
 	var target: String = panel.PRIORITIES.get(draft.get("target", "focus"), "Leader’s target")
@@ -204,7 +205,7 @@ func draw(member: Dictionary) -> void:
 		24 if tall else 30
 	)
 	panel._card(
-		"Target   ·   " + target + "   ›",
+		("Target  " if tall else "Target   ·   ") + target + "  ›",
 		Rect2(width - target_width, 1, target_width, 46),
 		_target,
 		false
@@ -217,26 +218,30 @@ func draw(member: Dictionary) -> void:
 	panel._label(hint, Rect2(0, 49, width, 32), 17)
 	for i in MODES.size():
 		var key: String = MODES.keys()[i]
-		panel._card(MODES[key], panel._row(i, 3, 86, 46), _switch.bind(key), mode == key)
-	var y := 151.
+		panel._card(MODES[key], panel._row(i, 3, 86, 64 if panel.across else 46), _switch.bind(key), mode == key)
+	var y := 174. if panel.across else 151.
+	var row_step := 80. if panel.across else 57.
+	var control_height := 66 if panel.across else 44
 	var tank: bool = member.role == "Tank"
 	var medic: bool = member.role == "Healer"
-	_number("mana", "Keep mana", panel._row(0, 2, y, 44))
+	_number("mana", "Keep mana", panel._row(0, 2, y, control_height))
 	if tank or medic:
-		_number("heal", "Heal at" if medic else "Guard at", panel._row(1, 2, y, 44))
+		_number("heal", "Heal at" if medic else "Guard at", panel._row(1, 2, y, control_height))
 	else:
-		_number("threat", "Threat cap", panel._row(1, 2, y, 44))
-	y += 57.
-	_flag("damage", "Deal damage", panel._row(0, 2, y, 46))
-	_flag("evade", "Dodge blasts", panel._row(1, 2, y, 46))
-	y += 57.
+		_number("threat", "Threat cap", panel._row(1, 2, y, control_height))
+	y += row_step
+	_flag("damage", "Deal damage", panel._row(0, 2, y, control_height + 2))
+	_flag("evade", "Dodge blasts", panel._row(1, 2, y, control_height + 2))
+	y += row_step
 	if not tank:
-		_flag("avoid", "Avoid aggro", panel._row(0, 2, y, 46))
+		_flag("avoid", "Avoid aggro", panel._row(0, 2, y, control_height + 2))
 		if medic:
-			_number("threat", "Threat cap", panel._row(1, 2, y, 44))
+			_number("threat", "Threat cap", panel._row(1, 2, y, control_height))
 		else:
-			panel._label("Keep damage below the cap", panel._row(1, 2, y, 44), 16)
-	y += 57. if not tank else 0.
+			panel._label("Keep damage below the cap", panel._row(1, 2, y, control_height), 16)
+	y += row_step if not tank else 0.
+	if panel.across:
+		panel.origin = Vector2(width + 20, -y)
 	var names := {}
 	for skill in panel.game.state.skills:
 		names[skill.id] = skill.name
@@ -253,19 +258,22 @@ func draw(member: Dictionary) -> void:
 	for i in SPENDING.size():
 		var key: String = SPENDING.keys()[i]
 		panel._card(
-			SPENDING[key],
-			panel._row(i, SPENDING.size(), y + 31, 45),
+			"Ready" if tall and key == "ready" else SPENDING[key],
+			panel._row(i, SPENDING.size(), y + 31, 66 if panel.across else 45),
 			_change.bind("cooldowns", key),
 			draft.cooldowns == key
 		)
-	_priorities(member, y + (109 if tall else 85), width, names)
-	var bottom: float = panel.page.size.y - 52
+	_priorities(member, y + (142 if panel.across else (109 if tall else 85)), width, names)
+	var button_height := 66 if panel.across else 50
+	var bottom: float = panel.page.size.y - button_height - 2
+	if panel.across:
+		panel.origin = Vector2(width + 20, 0)
 	var other := "boss" if slot == "normal" else "normal"
-	panel._button("Cancel", panel._row(0, 3, bottom, 50), close)
+	panel._button("Cancel", panel._row(0, 3, bottom, button_height), close)
 	panel._card(
 		"Copy " + other.capitalize() if previous.is_empty() else "Undo copy",
-		panel._row(1, 3, bottom, 50),
+		panel._row(1, 3, bottom, button_height),
 		_copy.bind(member.tactic[other]),
 		false
 	)
-	panel._card("Save " + slot.capitalize(), panel._row(2, 3, bottom, 50), _save, true)
+	panel._card("Save " + slot.capitalize(), panel._row(2, 3, bottom, button_height), _save, true)

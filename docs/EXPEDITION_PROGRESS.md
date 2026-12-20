@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Landscape party orders
+
+At 844 × 390, [orders](proofs/expedition-orders-fHdOd0Ez/215-orders.webp) put formation and group actions beside the selected member. In headless Chrome I tapped Spread, chose [Mira and Auto](proofs/expedition-orders-fHdOd0Ez/215-automatic.webp), opened [her Boss profile](proofs/expedition-orders-fHdOd0Ez/215-edit.webp), cancelled and [took the lead](proofs/expedition-orders-fHdOd0Ez/215-lead.webp). The server retained Spread and returned Alden to Auto. [Portrait](proofs/expedition-orders-fHdOd0Ez/216-automatic.webp) kept the stacked controls. At [1280 × 720](proofs/expedition-orders-fHdOd0Ez/217-spread.webp), Shift+F cycled Wedge, Column and Spread. These were emulated touch screens. Headless field_profile_summary, field_symbols and party_lesson tests passed.
+
 ## December 19 · Reading orders and quests on small screens
 
 Compare [the old labels](proofs/expedition-touch-5xWoRxOR/automatic.webp) with [the updated Boss and Normal controls](proofs/expedition-text-E9z6pWI4/203-automatic.webp) and [the companion presets](proofs/expedition-text-E9z6pWI4/203-mira.webp). The party panels draw text at the scaled size. The quest panel also refreshes cached buttons after layout, including when a quest moves to a different row.

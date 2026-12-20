@@ -21,6 +21,9 @@ var hint := Button.new()
 var signature := ""
 var selected := ""
 var tall := false
+var across := false
+var column_width := 0.
+var origin := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -47,8 +50,12 @@ func _ready() -> void:
 
 func layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	tall = screen.y > screen.x
+	across = game.hud.touch and get_window().size.y < 640 and screen.x > screen.y * 1.72
+	tall = screen.y > screen.x or across
+	column_width = 570. if tall else 880.
 	page.size = Vector2(570, 936) if tall else Vector2(880, 612)
+	if across:
+		page.size = Vector2(1160, 484)
 	page.scale = Vector2.ONE * minf(screen.x / (page.size.x + 40), screen.y / (page.size.y + 40))
 	signature = ""
 	page.position = (screen - page.size * page.scale) / 2
@@ -120,7 +127,7 @@ func cancel() -> void:
 func _button(title: String, rect: Rect2, action: Callable) -> Button:
 	var b := preload("res://field_hint_button.gd").new()
 	game.shelf._button(b, title, page)
-	b.position = rect.position
+	b.position = rect.position + origin
 	b.size = rect.size
 	b.pressed.connect(action)
 	return b
@@ -131,7 +138,7 @@ func _label(title: String, rect: Rect2, pt: int) -> Label:
 	page.add_child(label)
 	label.clip_text = true
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.position = rect.position
+	label.position = rect.position + origin
 	label.size = rect.size
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -174,7 +181,7 @@ func _plan(hero: String, mode: int) -> void:
 
 
 func _row(index: int, count: int, y: float, height: float) -> Rect2:
-	var w: float = (page.size.x - 10 * (count - 1)) / count
+	var w: float = (column_width - 10 * (count - 1)) / count
 	return Rect2(index * (w + 10), y, w, height)
 
 
@@ -216,15 +223,17 @@ static func _dodge(enabled: bool, held: bool) -> String:
 func _companion(m: Dictionary, index: int) -> void:
 	var id: String = m.hero_id
 	var held := m.has("post")
-	_card("Take lead", _row(0, 3, 177, 49), _lead.bind(index), false)
+	var top := 173 if across else 177
+	var command_height := 63 if across else 49
+	_card("Take lead", _row(0, 3, top, command_height), _lead.bind(index), false)
 	_card(
 		"Follow" if held else "Hold here",
-		_row(1, 3, 177, 49),
+		_row(1, 3, top, command_height),
 		_order.bind(id, "follow" if held else "hold"),
 		held
 	)
-	_card("Set position", _row(2, 3, 177, 49), _post.bind(id, m.name), false)
-	var width := page.size.x
+	_card("Set position", _row(2, 3, top, command_height), _post.bind(id, m.name), false)
+	var width := column_width
 	var cols := 2 if tall else 4
 	var pinned: String = m.tactic.get("target_override", "")
 	var source := "Pinned target" if pinned else "Profile target"
@@ -249,11 +258,13 @@ func _companion(m: Dictionary, index: int) -> void:
 			choice.text += "\nHealer first"
 			choice.add_theme_font_size_override("font_size", 15)
 			choice.tooltip_text = "Fight enemies targeting your back line. Protect the healer first."
+	if across:
+		origin = Vector2(column_width + 20, -380)
 	if m.tactic.has("normal") and m.tactic.switch != "preset":
 		_quick(m, false)
 		return
 	var y := 388 if tall else 325
-	var heading := 60 if tall else 32
+	var heading := 64 if tall else 32
 	if m.tactic.has("normal"):
 		_card("Enable Auto", Rect2(width - 146, y, 146, heading), _switch.bind(id, "auto"), false)
 	_label("Companion skills", Rect2(0, y, width, heading), 20 if tall else 18)
@@ -288,7 +299,7 @@ func _party_switch(id: String, mode: String) -> void:
 
 func _party_profiles(m: Dictionary, party: Array) -> void:
 	var y := 560 if tall else 354
-	_label("Auto for all lets companions use class skills.", Rect2(0, y, page.size.x, 35), 20 if tall else 18)
+	_label("Auto for all lets companions use class skills.", Rect2(0, y, column_width, 35), 20 if tall else 18)
 	var modes := ["auto", "normal", "boss"]
 	for i in modes.size():
 		var mode: String = modes[i]
@@ -300,7 +311,7 @@ func _party_profiles(m: Dictionary, party: Array) -> void:
 
 
 func _quick(m: Dictionary, leading: bool) -> void:
-	var w := page.size.x
+	var w := column_width
 	var y := 200 if leading else 328
 	if tall:
 		y = 185 if leading else 390
@@ -330,6 +341,8 @@ func _quick(m: Dictionary, leading: bool) -> void:
 	var reason: String = m.tactic.get("reason", "")
 	if tall:
 		if leading:
+			if across:
+				origin = Vector2(column_width + 20, -445)
 			var handoff := "Tap a portrait in the field to take control." if game.hud.touch else "Press F1–F%d to switch heroes." % game.state.party.size()
 			_label(handoff, Rect2(0, y + 266, w, 38), 20)
 			_label("Auto uses Boss for bosses and some elites.", Rect2(0, y + 304, w, 38), 20)
@@ -387,7 +400,8 @@ func refresh() -> void:
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
-	var width := page.size.x
+	var width := column_width
+	origin = Vector2.ZERO
 	var party: Array = game.state.party
 	if party.is_empty():
 		return
@@ -424,7 +438,7 @@ func refresh() -> void:
 			false
 		)
 	if index == int(game.state.leader) and not game.state.combat:
-		var y := 460 if party.size() == 1 else 3
+		var y := (364 if across else 460) if party.size() == 1 else 3
 		var w := 118 if tall else 160
 		_button("Bow", Rect2(0, y, w, 46), _greet.bind(false))
 		_button("Cheer", Rect2(width - w, y, w, 46), _greet.bind(true))
@@ -450,6 +464,9 @@ func refresh() -> void:
 		)
 	else:
 		_companion(m, index)
+	if across:
+		origin = Vector2(column_width + 20, 0)
+		row = 250 if m.hp > 0 and index == int(game.state.leader) else 344
 	if party.size() > 1:
 		var key := "" if game.hud.touch else "  [Shift+F]"
 		_label("Formation" + key + "    ·    " + Diagrams.ADVICE[game.state.formation], Rect2(0, row, width, 32), 19 if tall else 17)
@@ -468,13 +485,15 @@ func refresh() -> void:
 			card.icon = Diagrams.icon(shape)
 			card.tooltip_text = Diagrams.ADVICE[shape]
 			card.accessibility_name = shape.capitalize() + ". " + card.tooltip_text
+		if across and (index != int(game.state.leader) or m.hp <= 0):
+			origin = Vector2.ZERO
 		_button("Regroup everyone", _row(0, 2, page.size.y - (70 if tall else 52), 68 if tall else 50), _order.bind("", "rally"))
 	_button(
 		"Return",
 		(
 			_row(1, 2, page.size.y - (70 if tall else 52), 68 if tall else 50)
 			if party.size() > 1
-			else Rect2(width / 2 - 115, page.size.y - 52, 230, 50)
+			else Rect2(width / 2 - 115, 300 if across else page.size.y - 52, 230, 50)
 		),
 		toggle
 	)
