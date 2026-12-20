@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Finding a planted ingredient
+
+The full server run failed five TestCraftQuestDirections cases when a harvest quote lost the directions to its bed. The [garden journal](proofs/expedition-bed-uEKaiTw2/garden.webp) now keeps the location hint with the yield and commission costs. Inspected The blue bottles in headless Chrome using expedition-council.mjs 22302 alden --keyboard --garden. TestCraftQuestDirections, TestCommissionGarden, TestCraftBudgetGardenYield and TestFirstBasket passed after the fix. The orchard test also checks the hint through watering, growth and harvest.
+
 ## December 20 · Delivering away from the pin
 
 Kit gives the extra material at turn-in. The journal names the tracked island, and the delivery prompt names the island underfoot and its bonus. Changing the pin leaves that local offer intact. H still hides all prompts.

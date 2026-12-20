@@ -622,6 +622,9 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 	if crop.ID != "" {
 		bed := f.Beds[crop.ID]
 		seed := f.seed(bed.ID)
+		if guide := f.economy.PlotGuides[crop.ID]; guide.Hint != "" {
+			row.Description = guide.Hint + "\n" + row.Description
+		}
 		row.Description = fmt.Sprintf("%s · %s · Yield ×%d\n", crop.Name, f.bedLabel(crop.ID), f.cropYield(seed, bed)) + row.Description
 		if bed.Due <= f.Elapsed {
 			row.Objective = f.bedLabel(crop.ID)

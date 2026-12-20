@@ -328,6 +328,9 @@ func TestCommissionGarden(t *testing.T) {
 					!strings.HasPrefix(row.Description, bed) || !strings.Contains(row.Description, remaining) || strings.Contains(row.Description, "short") || row.Sale != "" {
 					t.Fatal("wrong supply directions", row)
 				}
+				if strings.HasPrefix(bed, "Cider Row") && !strings.Contains(row.Description, f.economy.PlotGuides["orchard"].Hint) {
+					t.Fatal("missing directions to the planted bed", row)
+				}
 				if strings.Contains(row.Description, "Remaining fees") || strings.Contains(row.Description, "Missing supplies in the Vale") {
 					t.Fatal("duplicate cost breakdown", row)
 				}

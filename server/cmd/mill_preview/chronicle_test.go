@@ -661,6 +661,17 @@ func TestCouncilFixture(t *testing.T) {
 		f.setCount(q.Item, q.Goal)
 		f.recordRouteSupply(q.Item, r.Steps[3].Source)
 		f.warp(f.place(r.Steps[3].Site).add(point{Z: 1.2}))
+	} else if os.Getenv("KITHLANDS_COUNCIL_GARDEN") == "1" {
+		f.openSchool()
+		f.Gold = 7
+		f.setCount("mint", 1)
+		f.setCount("sage", 0)
+		f.warp(f.place("farmer").point)
+		if !f.questAction("quest:accept:brew") {
+			t.Fatal("missing garden order")
+		}
+		f.Beds["plot"] = farmBed{ID: "sage", Due: f.Elapsed, Watered: true}
+		f.Pinned = "brew"
 	} else if os.Getenv("KITHLANDS_COUNCIL_COMMISSION") == "1" {
 		f = competingTopics(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_RELIC") == "1" {

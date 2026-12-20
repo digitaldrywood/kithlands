@@ -18,6 +18,7 @@ const ledger = process.argv.includes("--ledger");
 const merchant = process.argv.includes("--merchant");
 const spring = process.argv.includes("--spring");
 const supply = process.argv.includes("--route-supply");
+const garden = process.argv.includes("--garden");
 const commission = process.argv.includes("--commission");
 const benched = process.argv.includes("--benched");
 const relic = process.argv.includes("--relic");
@@ -54,6 +55,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_MERCHANT: merchant ? "1" : "0",
     KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
+    KITHLANDS_COUNCIL_GARDEN: garden ? "1" : "",
     KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
     KITHLANDS_COUNCIL_HERO: hero,
@@ -255,6 +257,16 @@ async function run() {
     assert.equal(submitted.length, 1);
     assert.deepEqual(errors, []);
     console.log("PASS", hero, "unpledged");
+    return;
+  }
+  if (garden) {
+    const order = await frame((f) => f.pinned === "brew");
+    const brew = order.quests.find((q) => q.id === "brew");
+    assert.match(brew.objective, /Harvest Wild sage/);
+    assert.match(brew.description, /Kingfisher Camp/);
+    await press("j");
+    await shot("garden");
+    assert.deepEqual(errors, []);
     return;
   }
   if (commission) {
