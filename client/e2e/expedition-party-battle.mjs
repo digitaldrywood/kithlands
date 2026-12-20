@@ -215,7 +215,10 @@ try {
       Number(bound) > 0 &&
       Number(bound) <= 65535,
   );
-  if ((groundSpell || hybrids) && process.argv.includes("--reduced")) {
+  if (
+    (groundSpell || hybrids || ricochet) &&
+    process.argv.includes("--reduced")
+  ) {
     const prefs = await fetch("http://127.0.0.1:" + bound + "/preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

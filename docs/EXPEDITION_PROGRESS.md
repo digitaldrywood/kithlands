@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Bow release preview
+
+Port 22114 and the Apple silicon app now run 79a1ff9c. Both local servers stopped during an interruption. Restored 19728 with its existing save path and feac8174. Compared both served packs to their respective exports. The Mac app passed strict signature verification and isolated headless creation, homeland arrival and shutdown. Native Metal motion review remains open.
+
+On the regular Web export I ran node client/e2e/expedition-party-battle.mjs 22130 --ricochet and repeated it with --strafe --reduced. The runner originally ignored the motion flag in this encounter. After enabling and checking it I inspected Chrome frames for the stationary shot and the reduced-motion strafe. Both recorded the expected three impacts from Kest to the watch, the archer and back to the watch.
+
 ## December 20 · Aiming along the arrow arc
 
 [Kest’s uphill shot in Chrome](proofs/expedition-flight-YOEjmdrt/release.webp) shows frames 6–9 at 24 Hz, with 0c5aebf8 above and the new draw below. The earlier arrow was level until release in frame 8. The raised bow now holds the shaft along its launch tangent. The nearby resident is in the background. This is a staged shot at an invisible mark using the game’s own projectile tween. Reproduce with FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=22128 bash scripts/expedition.command build and node client/e2e/expedition-turn.mjs 22128 --hero=kest --strike-turn.

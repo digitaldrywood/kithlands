@@ -1,10 +1,12 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for smoother turns in combat, Sunwash crossings and portrait controls. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for smoother melee turns, bow shots and portrait controls. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22126/Kithlands.app) to play the same changes as the browser build at 15e74f51. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22131/Kithlands.app) to play the same changes as the browser build at 79a1ff9c. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Watch Kest draw and release](proofs/expedition-flight-YOEjmdrt/release.webp). Try a Pine Hunter against an enemy uphill. The top row shows the old shot. In the bottom row the arrow follows the angle of the bow at release.
 
 [Turn to strike](proofs/expedition-strike-N89CTQMn/reversal.webp). As Vara, let a nearby enemy get behind you, then attack. Watch the boots and sword as she turns. The top two rows show the earlier swing and the bottom two show the new one.
 
