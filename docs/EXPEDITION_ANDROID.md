@@ -10,7 +10,11 @@ With the SDK settings below, run `QA_AFTERSHOCK=1 scripts/expedition-android-qa.
 
 The local debug export `client/tmp/expedition-android-a6Ow3xJt/field.apk` was 89,381,599 bytes, SHA-256 `9edd71b2cada7dc745a16bba3d2e09e1e43cd9ef53674c88051b682038a3e108`. This is an emulator check. Physical tablet performance and touch comfort remain open.
 
-## Install the December 12 targeting build over USB
+## Install the December 19 build over USB
+
+The local ARM64 debug build is 94,960,429 bytes. Its SHA-256 is `9dc3001c50586ad0fc072483cf9e76ac22cc52097ab7898d63b911dd765af64a`. Back steps out of Compare or Explore Homeland. From the main character picker, Back opens Your Adventures. Use Home to leave the app.
+
+For another checkout, run the build command below and substitute its output folder in the install command. Build the matching host from the same checkout with `(cd server && go build -o ../client/tmp/tablet-host ./cmd/mill_preview)` and use `client/tmp/tablet-host` in place of the local field binary.
 
 This ARM64 debug package needs a paired Mac for game logic and saves.
 Use the browser on your tablet for a simpler trial. The instructions
@@ -21,9 +25,8 @@ From the 3D checkout, start the matching host in one terminal. Keep it
 open. The printed number is the host port for this session.
 
 ```bash
-cd client/tmp/Kithlands-Browser-kdeHasVf
 mkdir -p "$HOME/Library/Application Support/Kithlands"
-./field -field -create -shared "$PWD/shared" -port 0 -report-port \
+client/tmp/expedition-android-4UN5fwn9/field -field -create -shared "$PWD/shared" -port 0 -report-port \
   -save "$HOME/Library/Application Support/Kithlands/tablet-targeting.json"
 ```
 
@@ -33,7 +36,7 @@ already installed under this package name, stop and use the browser
 or a fresh test device. The procedure does not remove an existing app.
 
 ```bash
-adb -d install -t client/tmp/expedition-android-mr2HtKXM/field.apk
+adb -d install -t client/tmp/expedition-android-4UN5fwn9/field.apk
 adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT
 adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa
 ```

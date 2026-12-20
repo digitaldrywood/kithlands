@@ -10,6 +10,7 @@ const Atmosphere = preload("res://atmosphere.gd")
 const Feedback = preload("res://feedback.gd")
 var link := Link.new()
 var arrival
+var _back_frame := -1
 var landscapes := preload("res://world_packs.gd").new()
 var atlas := Lens.new()
 var stable := preload("res://stable.gd").new()
@@ -130,6 +131,7 @@ func _ready() -> void:
 	portrait_fill.hide()
 	add_child(portrait_fill)
 	if OS.has_feature("android"):
+		get_tree().quit_on_go_back = false
 		arrival = load("res://android_arrival.gd").new()
 		add_child(arrival)
 		link.disconnected.connect(arrival.hide)
@@ -518,6 +520,18 @@ func _end_look() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and OS.has_feature("android"):
+		if _back_frame == Engine.get_process_frames():
+			return
+		_back_frame = Engine.get_process_frames()
+		var back := InputEventKey.new()
+		back.keycode = KEY_ESCAPE
+		back.pressed = true
+		get_viewport().push_input(back)
+		var release := InputEventKey.new()
+		release.keycode = KEY_ESCAPE
+		get_viewport().push_input(release)
+		return
 	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
 		_mouse_inside = false
 		_clear_pointer()
@@ -557,6 +571,9 @@ func _view_span() -> float:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode == KEY_BACK and OS.has_feature("android"):
+		get_viewport().set_input_as_handled()
+		return
 	if _pinch_span > 0.:
 		if not _field_open():
 			_end_look()
@@ -639,6 +656,10 @@ func _menu_shortcut(key: Key) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if founding and OS.has_feature("android") and event.is_action_pressed("ui_cancel") and shelf.trigger.visible:
+		shelf.trigger.pressed.emit()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and (event.ctrl_pressed or event.meta_pressed or event.alt_pressed):
 		return
 	if (

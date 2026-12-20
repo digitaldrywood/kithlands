@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Back on Android
+
+The old debug APK exited to Android Home from Compare. With automatic quit disabled, the emulator also delivered more than one request in a single frame. Kithlands now sends one cancellation through the active controls per frame. A clean API 36 ARM64 emulator at 1280 × 800 returned from Compare and Explore Homeland to the same Pine Hunter. [Two Back presses](proofs/expedition-tablet-ZTUxHvb8/menus.webp) went from Settings to saved adventures and then to creation. After starting The First Watch, Back closed [Bags](proofs/expedition-tablet-ZTUxHvb8/bags.webp) and left [Elin’s offer](proofs/expedition-tablet-ZTUxHvb8/offer.webp) unaccepted. The first region took over a minute to appear with Guest ANGLE under concurrent host load. Taps on Elin at 5 m did not elicit a visible reaction. After walking closer, tapping her opened the offer. See the [debug package and paired host](EXPEDITION_ANDROID.md#install-the-december-19-build-over-usb). Physical hardware remains unverified.
+
 ## December 19 · The first mounted step
 
 The walk test now measures each supporting foot from rest until its first lift. The old test skipped a second and missed up to 35.8 cm of drift. Starting the walk with the resting contacts planted kept the largest displacement at 0.10 mm in the logged samples. Nine mounts walked at 0.72 and 1.47 m/s at 30, 60 and 120 Hz. The 2.5 m/s transition checks and the full headless field_jump_test.gd suite also passed. Chrome WebGL comparisons show the old gait at left and the revised gait at right, at rest, 117 ms and 450 ms at 1.47 m/s. See the [bay](proofs/expedition-first-step-wDSCbUSe/step-0.webp), [ram](proofs/expedition-first-step-wDSCbUSe/step-6.webp) and [drake](proofs/expedition-first-step-wDSCbUSe/step-12.webp). These start checks cover straight, level walking.
