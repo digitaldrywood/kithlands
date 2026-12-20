@@ -2,6 +2,8 @@
 
 ## December 20 · Choosing a pledge and a conversation
 
+Build fa43fdf8 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22097/Kithlands.app). The served pack matched the export. The development save was unchanged. Strict signature verification, headless hero creation, arrival and shutdown, Go vet for cmd/mill_preview and make balance-sim passed.
+
 [Oren and Tess in Chrome](proofs/expedition-discussion-v0xHftri/choices.webp) shows the two decisions. Oren can return to Nim to choose between A narrow crossing at level 6 and The wandering garden at level 3. Finishing without a pledge leads to A narrow crossing. Escape and reopening preserve the choice. Confirming leads to the guardian decision. Across all nine origins, a bond already started or completed stays locked.
 
 The lower row shows Tess with a finished ferry patch and a funded order. Clicking The blue bottles in the tracker opens the two-gold commission. F opens the ready patch reward. Neither spends supplies or collects the reward until the player answers. The journal and tracker share the same conversation selection. The Ninth Lock check exercised local witness interviews.
@@ -10,7 +12,7 @@ Reproduce with node client/e2e/expedition-council.mjs 22096 oren --unpledged --k
 
 ## December 20 · Wilderness guardians and the interact key
 
-Build 03701d85 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22095/Kithlands.app). The served pack matched the export and the development save was unchanged. Strict signature verification, headless hero creation, arrival, shutdown, Go vet for cmd/mill_preview and make balance-sim passed.
+Build 03701d85 was tested in the browser and the 152 MiB local Mac app. The served pack matched the export and the development save was unchanged. Strict signature verification, headless hero creation, arrival, shutdown, Go vet for cmd/mill_preview and make balance-sim passed.
 
 [Saltmaw and the chapel bell](proofs/expedition-guardian-9jPLPIVk/chapel.webp) shows the old and new fight across the top. The original F prompt offered an action the party could not perform. The revised target panel shows Night of the Lanterns at 0/1. Below, victory unlocks F to ring the bell and Y to loot Saltmaw separately. Ringing it updates the journal to return to Lio. The party stays at the chapel.
 

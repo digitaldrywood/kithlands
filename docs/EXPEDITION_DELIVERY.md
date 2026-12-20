@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22095/Kithlands.app) to play the same changes as the browser build at 03701d85. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22097/Kithlands.app) to play the same changes as the browser build at fa43fdf8. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Check Oren’s choice and Tess’s orders](proofs/expedition-discussion-v0xHftri/choices.webp). Leave Nim without a pledge and interact at the fieldwork site to compare both bond quests before deciding. Near Tess, click Discuss quest on a tracked commission to ask about the order even if another quest is ready to turn in.
 
 On Night of the Lanterns, target [Saltmaw at the chapel](proofs/expedition-guardian-9jPLPIVk/chapel.webp). After the fight press Y to loot and F to ring the bell. Return to Lio on foot or by mount.
 
