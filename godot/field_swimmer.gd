@@ -90,10 +90,10 @@ func settle(
 	)
 	if bones.leap:
 		height -= .39 * bones.leap.compression
-	var fix := height - low
 	if not _ready:
-		_floor = fix
+		_floor = height - low
 		_ready = true
+	var fix := lerpf(_floor, height - low, 1. - exp(-dt * 24.))
 	# The whole rig rolls over after the skeleton update. Reserve the
 	# remaining vertical travel for the next tick, then settle onto the fin.
 	var bank := _rig.rotation.z
@@ -106,7 +106,7 @@ func settle(
 		var glide := smoothstep(0., .24, altitude)
 		fix = lerpf(fix, _launch_floor, glide)
 	_airborne = altitude > 0.
-	_floor = maxf(-low + buffer - altitude, lerpf(_floor, fix, 1. - exp(-dt * 24.)))
+	_floor = maxf(-low + buffer - altitude, fix)
 	base.origin += world.basis.inverse() * Vector3.UP * _floor * (1. - work)
 	return base
 

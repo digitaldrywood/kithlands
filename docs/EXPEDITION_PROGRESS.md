@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Fenn over a raised deck
+
+The swimmer followed changes in ground height during flight. Predicting the landing and blending from the launch height after smoothing removed the jolt. The bridge test now includes Fenn, checks tail and fin vertices near the surface and compares the hip arc to a level crossing at 30, 60 and 120 Hz. At 120 Hz the measured peak extra vertical acceleration fell from 52.03 to 0.014 m/s² while cruising and from 103.64 to 6.87 m/s² while braking. All nine heroes passed both directions. The swimmer suite passed 160 jumps and 27,000 movement samples on five grades. [Six frames from Chrome](proofs/expedition-glide-M8NOTcBa/grade.webp) show Fenn jumping up the Glasshouse Hollow incline. The measured bridge uses a separate raised test deck.
+
 ## December 19 · Shoulder and cloak during a fall
 
 The free arm now rolls across the chest, and the cloak hem settles toward the local ground plane. Compare Alden’s [old silhouette](proofs/expedition-bank-qgql3TvI/archer.webp) and [new silhouette](proofs/expedition-fall-NQ1qtqT7/settled.webp) in Chrome. The free hand sample moved from 0.86 m to 0.42 m above level ground. The knockdown checks now measure the palm against shoulder height and the bank and check that cloth releases on standing. All 228 combinations of outfit and slope passed, along with field_drape_test and field_limb_test. The ground tests measure solid geometry separately from shader displacement. The new cloak still needs Metal inspection.

@@ -111,9 +111,8 @@ func _run() -> void:
 		return
 	if OS.get_cmdline_user_args().is_empty() or "--foot-bridge" in OS.get_cmdline_user_args():
 		for story in data.stories:
-			if story.id != "fenn":
-				for hz in [30, 60, 120]:
-					_foot_bridge(story.jump, hz)
+			for hz in [30, 60, 120]:
+				_foot_bridge(story.jump, hz)
 		if "--foot-bridge" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
@@ -1531,6 +1530,15 @@ func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, st
 	actor.rotation.y = direction * PI * .5
 	actor.bones.footing = actor.shoe
 	var samples: Array[float] = []
+	var fins := {}
+	if profile.style == "fenn":
+		for part in ["Tail", "Fluke"]:
+			var node := actor.rig.find_child(part, true, false) as MeshInstance3D
+			var points := PackedVector3Array()
+			for i in node.mesh.get_surface_count():
+				points.append_array(node.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+			fins[actor.bones.find_bone(part)] = points
+	var lowest := INF
 	var crossed := false
 	for tick in range(-rate, rate):
 		if tick % (rate / 10) == 0:
@@ -1541,12 +1549,20 @@ func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, st
 			check(actor.jump(profile, false), "Jump refused at bridge")
 		actor._process(dt)
 		var arc = actor.bones.leap
+		if tick >= 0:
+			for bone in fins:
+				var part_pose: Transform3D = actor.bones.global_transform * actor.bones.get_bone_global_pose(bone)
+				for vertex in part_pose * fins[bone]:
+					if vertex.y <= actor.position.y + .32:
+						lowest = minf(lowest, vertex.y - field.height(vertex) - field.sample(vertex))
 		if not arc or arc.flight < .21 or arc.flight > .79:
 			continue
 		crossed = crossed or (actor.position.x - edge) * direction > 0.
 		var pose: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.Traveler)
 		var hip: Vector3 = actor.bones.to_global(pose * (Vector3.UP * actor.bones._hip))
 		samples.append(hip.y - arc.lift)
+	if fins:
+		check(is_finite(lowest) and lowest >= -.001, "Fenn bridge clearance %.4f at %d Hz" % [lowest, rate])
 	check(samples.size() >= 4 and (crossed or stop), "Incomplete bridge crossing " + profile.style)
 	actor.free()
 	return samples
