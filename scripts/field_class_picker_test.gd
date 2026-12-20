@@ -42,11 +42,36 @@ func _check_preview(gallery: Founding) -> void:
 	gallery._zoom(1.)
 
 
+func _check_back(gallery: Founding) -> void:
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	gallery.roster = [{"classes": []}]
+	gallery.index = 0
+	gallery.show()
+	gallery._toggle_homeland()
+	assert(gallery.exploring and not gallery.begin.visible)
+	gallery._unhandled_input(escape)
+	assert(not gallery.exploring and gallery.begin.visible and gallery.homeland_button.has_focus())
+	gallery._toggle_style()
+	gallery._unhandled_input(escape)
+	assert(not gallery.editing and gallery.edit_button.has_focus())
+	gallery._toggle_comparison()
+	gallery._unhandled_input(escape)
+	assert(not gallery.comparing and gallery.compare_button.has_focus())
+	gallery._zoom(3.)
+	gallery._unhandled_input(escape)
+	assert(gallery.zoom == 1.)
+	gallery.hide()
+	gallery.index = -1
+
+
 func _run() -> void:
 	create_timer(10.).timeout.connect(func(): quit(1))
 	var gallery := Founding.new()
 	root.add_child(gallery)
 	_check_preview(gallery)
+	_check_back(gallery)
 	var combat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_combat.json"))
 	for rank in combat.apprentice.values():
 		var size := gallery._fit_size(gallery.regular, rank.description, 432, 16)

@@ -466,15 +466,30 @@ func _input(event: InputEvent) -> void:
 		preview_touches.erase(event.index)
 		if preview_touches.is_empty():
 			pinch_span = 0.
-	if visible and comparing and event.is_action_pressed("ui_cancel"):
-		_toggle_comparison()
-		compare_button.grab_focus()
-		get_viewport().set_input_as_handled()
-		return
 	if not OS.has_feature("web") or not nickname.has_focus():
 		return
 	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
 		DisplayServer.process_events()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or not event.is_action_pressed("ui_cancel"):
+		return
+	if comparing:
+		_toggle_comparison()
+		compare_button.grab_focus()
+	elif exploring:
+		_toggle_homeland()
+		homeland_button.grab_focus()
+	elif editing:
+		_toggle_style()
+		edit_button.grab_focus()
+	elif zoom > 1.:
+		_cancel_practice()
+		_zoom(1.)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _process(dt: float) -> void:

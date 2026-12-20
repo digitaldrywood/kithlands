@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Leaving a creator panel
+
+[Desktop save menu and comparison](proofs/expedition-back-MOqROLkl/menu.webp) show two separate Escape presses. [Portrait homeland and appearance](proofs/expedition-back-MOqROLkl/back.webp) show the return to classes and races. Both Chrome runs returned from armor zoom and created Rowan exactly once as a level 1 Pine Hunter with appearance 100000. The headless field_class_picker_test.gd checks focus and panel state. The creator handles cancellation after focused controls and the save menu.
+
 ## December 19 · Testing the packaged Mac game without a window
 
 Built with FIELD_PORT=22013 GOMAXPROCS=1 nice -n 19 bash scripts/expedition.command app and verified with codesign --verify --deep --strict. The 152 MiB local arm64 app passed two runs of Contents/MacOS/Kithlands --headless and go vet ./cmd/mill_preview passed. The second run used a temporary home with existing desktop.json and desktop.log placeholders plus conflicting film, proof, practice and profiling options. Both placeholders were unchanged, no desktop lock was created in that home, and the temporary profile directory was empty afterward. The launcher checks the creator, first level, story identity, successful shutdown and reload of the saved founder. This does not measure frame time, render pixels or verify sound.
