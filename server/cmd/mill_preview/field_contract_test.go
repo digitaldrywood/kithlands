@@ -9,6 +9,8 @@ func contractParty(t *testing.T, id string) *fieldSession {
 	t.Helper()
 	f := fresh(t)
 	f.Seed = 100
+	f.Foes = nil
+	f = reloadOrders(t, f)
 	f.unlock("rook")
 	f.unlock("mira")
 	f.unlock(id)
@@ -20,6 +22,20 @@ func contractParty(t *testing.T, id string) *fieldSession {
 	f.rollGear("stonecut", 1)
 	f.Equipment[0].Equipped = true
 	return f
+}
+
+func TestContractPatrolLayout(t *testing.T) {
+	f := contractParty(t, "alden")
+	reloaded := reloadOrders(t, f)
+	if len(f.world.Patrols) != len(reloaded.world.Patrols) || len(f.Foes) != len(f.world.Patrols) {
+		t.Fatal("contract patrol count changed on reload")
+	}
+	for i, p := range f.world.Patrols {
+		next := reloaded.world.Patrols[i]
+		if p.ID != next.ID || p.point != next.point || p.ToX != next.ToX || p.ToZ != next.ToZ {
+			t.Fatalf("contract reload moved %s from %v to %v", p.ID, p.point, next.point)
+		}
+	}
 }
 
 func TestFieldContracts(t *testing.T) {

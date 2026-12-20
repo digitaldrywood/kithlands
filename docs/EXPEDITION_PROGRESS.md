@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Matching contract saves to their patrols
+
+The contract fixture changed its seed after placing the patrols. Saving and restoring then moved the vault rooms around the old enemies. A temporary trace caught vault_toll trying to patrol from (254, 22) to (228, −22) on the new layout. The fixture now regenerates its patrols on the fixed layout before party setup. TestContractPatrolLayout compares every patrol’s ID and both endpoints after another save and reload. Gameplay code and player saves are unchanged.
+
+Sampled allocations from go test -count=1 -run '^TestPledgeContracts$/^(alden|rook|mira)$' with CPU and memory profiles dropped from 11,896 MiB to 4,242 MiB across six runs. The share attributed to navMesh.route dropped from 8,055 MiB to 178 MiB. These are cumulative allocation estimates from a single profile pair, not peak memory or a runtime speed guarantee. TestContractPatrolLayout, TestFieldContractExit, TestContractWaveTracker and TestContractKillExperience passed.
+
+The earlier go test -timeout=55m ./... on the instructor build passed all 22 tested packages, including 1,591 seconds for mill_preview. The 25-minute limit would have failed again, so make test now uses the verified 55-minute limit. A fresh run with the newer quest and fixture changes is pending.
+
 ## December 20 · Taking a packet boat to turn in a quest
 
 Build 06960268 is live on port 22114 with separate preview saves. Port 19728 remains on feac8174. Both packs matched their exports. The [local 153 MiB Apple silicon app](../client/tmp/expedition-22122/Kithlands.app) passed strict signature verification and isolated headless creation, arrival and shutdown.

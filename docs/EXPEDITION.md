@@ -404,9 +404,9 @@ Android tablets and a second Mac remain open.
 
 ## Reproduce local proof
 
-Run `go test ./cmd/mill_preview` from server. From the project root run
-`make test`, `make validate-data` and `make balance-sim`. The balance simulator
-covers the original Go battle system. Field tests exercise the new clock.
+Run `make test`, `make validate-data` and `make balance-sim` from the project root. The simulator covers the original Go battle system. To run just the expedition suite, use `cd server && go test -timeout=55m ./cmd/mill_preview`. The longer timeout accommodates campaign replays when the computer is also building the game.
+
+For a repeatable contract test, set the seed before generating the dungeon patrols. If you change a fresh session’s seed, clear the initial enemies and reload the fixture before the first encounter, as in `contractParty`. Otherwise a save can restore enemies from one layout in another layout’s rooms.
 
 ```sh
 mkdir -p client/tmp

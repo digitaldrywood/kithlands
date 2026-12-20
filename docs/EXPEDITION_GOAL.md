@@ -1349,7 +1349,7 @@ Test real gameplay flows including:
 - [x] Exploring dungeons · [Amber Court puzzle and quest returns](proofs/expedition-return-l4VFoOmf/walk.webp), [Seeded branch symbols](proofs/expedition-inlays-xHCHBxWk/doors.webp) and [Sunken Vault navigation](proofs/expedition-inlays-xHCHBxWk/chart.webp)
 - [x] Trading
 - [x] Saving
-- [x] Reloading
+- [x] Reloading · [Matching contract saves to their patrols](EXPEDITION_PROGRESS.md#december-20--matching-contract-saves-to-their-patrols)
 - [x] Switching characters
 - [x] Recovering from defeat
 
