@@ -11,6 +11,7 @@ import (
 )
 
 type storyCheckpoint struct {
+	Story     string `json:"story,omitempty"`
 	Progress  string `json:"progress"`
 	Recap     string `json:"recap"`
 	Objective string `json:"objective,omitempty"`
@@ -538,6 +539,7 @@ func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
 	}
 	notes := f.storyNotes(d, step)
 	checkpoint := &storyCheckpoint{
+		Story:     d.chapterTitle(step),
 		Progress:  fmt.Sprintf("%d / %d", step, len(d.Steps)),
 		Recap:     notes[len(notes)-1].Text,
 		Objective: d.Steps[step][1],

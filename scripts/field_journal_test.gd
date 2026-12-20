@@ -656,6 +656,16 @@ func _check_story_notes() -> void:
 	var archive := Journal.finished_stories([{"id": "brin"}, {"id": "mira", "name": "Mira", "story_title": "The well", "history": notes}])
 	assert(archive.size() == 1 and archive[0].done and archive[0].archive == "mira")
 	var page := Page.new()
+	var saved := {"story": "River bell", "progress": "2 / 9", "recap": "Found the bell", "objective": "Return to the ferry"}
+	var paused := Journal.with_pending_errands([], [
+		{"id": "alden", "name": "Alden", "homeland": "Quay", "checkpoint": saved},
+		{"id": "rook", "checkpoint": {"progress": "1 / 2", "recap": "Guide only"}}
+	])
+	assert(paused.size() == 1 and paused[0].paused_story == "alden")
+	assert("Paused" in Journal.heading(page, paused[0], "") and "Alden" in Journal.caption(paused[0]))
+	Journal.describe(page, paused[0], entries)
+	assert(page.action == "bond_hero:alden" and "Return to the ferry" in entries[1] and "camp" in entries[-1])
+	entries.clear()
 	Journal.describe(page, archive[0], entries)
 	assert("Second" in entries[0] and "First" in entries[1] and page.action == "bond_hero:mira")
 	entries.clear()

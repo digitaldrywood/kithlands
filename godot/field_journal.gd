@@ -185,6 +185,14 @@ static func notes(actions := "") -> Array:
 static func with_pending_errands(quests: Array, roster: Array) -> Array:
 	var rows := quests.duplicate()
 	for hero in roster:
+		var saved: Dictionary = hero.get("checkpoint", {})
+		if saved.get("story"):
+			rows.append({
+				"id": "paused_" + hero.id, "paused_story": hero.id, "name": saved.story,
+				"label": hero.name, "region": hero.homeland, "progress": saved.progress,
+				"description": saved.recap, "objective": saved.get("objective", ""), "action": "", "reward": "",
+				"done": false, "ready": false
+			})
 		var hunt: Dictionary = hero.get("hunt", {})
 		for pending in [hero.get("pending_errand"), hunt.get("pending"), hero.get("pending_guide")]:
 			if pending:
@@ -197,6 +205,8 @@ static func with_pending_errands(quests: Array, roster: Array) -> Array:
 static func priority(q: Dictionary, level: int) -> int:
 	if q.done:
 		return 9
+	if q.get("paused_story"):
+		return 2
 	if q.get("return_home"):
 		return 3
 	if q.get("local", false):
@@ -346,6 +356,15 @@ static func _resume_bond(book, entry: Dictionary, lines: PackedStringArray) -> v
 
 
 static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
+	if e.get("paused_story"):
+		lines.append("[color=#f3ce87]%s   ·   %s[/color]" % [e.label, e.region])
+		if e.objective:
+			lines.append("[color=#8de0b2]Next[/color]   " + e.objective)
+		lines.append("\n" + e.description)
+		if not book.state.get("can_swap"):
+			lines.append("\nReturn to camp or an inn to resume this story.")
+		book._action("bond_hero:" + e.paused_story, "View in roster")
+		return
 	if e.get("archive"):
 		if e.history.is_empty():
 			lines.append("Opening story…")
@@ -852,6 +871,8 @@ static func paused_bond(e: Dictionary) -> bool:
 
 
 static func caption(e: Dictionary) -> String:
+	if e.get("paused_story"):
+		return e.label + "   ·   " + e.region
 	if e.get("return_home"):
 		return e.region
 	if paused_bond(e):
@@ -892,7 +913,7 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 	elif entry.get("return_home"):
 		status = "Turn in" if entry.ready else "Away"
 		tint = book.GOLD
-	elif entry.get("action") == "story:resume":
+	elif entry.get("paused_story") or entry.get("action") == "story:resume":
 		status = "Paused"
 		tint = book.GOLD
 	elif pinned:
@@ -927,7 +948,7 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 	var state := "Offer" if e.get("offer") else "In progress"
 	if e.get("return_home"):
 		state = "Return to turn in" if e.ready else "Away"
-	elif e.get("action") == "story:resume":
+	elif e.get("paused_story") or e.get("action") == "story:resume":
 		state = "Paused"
 	elif e.get("ready"):
 		state = "Ready"

@@ -35,14 +35,14 @@ func TestStoryCheckpointRoster(t *testing.T) {
 				checkpoint = row.Checkpoint
 			}
 		}
-		if checkpoint == nil || checkpoint.Recap != d.Steps[0][2] || checkpoint.Progress == "" || checkpoint.Objective != d.Steps[1][1] {
+		if checkpoint == nil || checkpoint.Story == "" || checkpoint.Story != d.Name || checkpoint.Recap != d.Steps[0][2] || checkpoint.Progress == "" || checkpoint.Objective != d.Steps[1][1] {
 			t.Fatal(hero.ID, checkpoint)
 		}
 		if !g.storyAction("story:"+hero.ID) || g.Chapters[hero.ID] != 1 {
 			t.Fatal("lost story", hero.ID)
 		}
 		v := g.frame(false)
-		if v.Story.Objective != d.Steps[1][1] || v.Story.Progress != checkpoint.Progress {
+		if v.Story.Name != checkpoint.Story || v.Story.Objective != d.Steps[1][1] || v.Story.Progress != checkpoint.Progress {
 			t.Fatal(hero.ID, v.Story.Objective)
 		}
 		for _, row := range v.Roster {

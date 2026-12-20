@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Finding a paused story
+
+Press J and select [All or Active](proofs/expedition-paused-8xg3UJ30/entries.webp). A paused story shows its current title, portrait, homeland, progress, last event and next objective. [View in roster selects the correct hero](proofs/expedition-paused-8xg3UJ30/handoff.webp). Resume story still requires a separate choice at camp or an inn. Story titles come from the current chapter and guide-only checkpoints keep their own entry. TestStoryCheckpointRoster saved and resumed the first step on all nine heroes. The Godot journal test checked guide exclusion. A private Chrome run verified the party remained at camp through selection, then returned to The First Watch with Defeat the Sluice Bat at 1 / 10.
+
 ## December 19 · A free hand for the bowstring
 
 The equipped [Skald horn](proofs/expedition-horn-NldCbztz/brin.webp) and [Pine Hunter lure](proofs/expedition-horn-NldCbztz/kest.webp) strap to the quiver. Previously both were feather lures in the drawing hand. The headless `field_volley_test.gd` swaps both accessories on the same rig, checks that changing to Frostblade restores the wrist attachment and measures arrow clearance for every archer at 24, 60 and 120 Hz. Two private browser runs used the cloak test route with a level six founder and an equipped off-hand in place of the cloak. Both completed the run and stop.

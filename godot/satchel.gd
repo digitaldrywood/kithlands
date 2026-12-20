@@ -1451,6 +1451,8 @@ func _quest_prize(piece: Dictionary) -> String:
 
 
 func _quest_icon(e: Dictionary) -> Texture2D:
+	if e.get("paused_story"):
+		return HUD.portrait(e.paused_story, ART.charm)
 	if e.get("archive"):
 		return HUD.portrait(e.archive, ART.charm)
 	if e.has("trail"):

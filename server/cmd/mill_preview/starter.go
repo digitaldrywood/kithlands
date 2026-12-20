@@ -354,6 +354,13 @@ func (f *fieldSession) renewalStage(d storyDef) int {
 	}
 }
 
+func (d storyDef) chapterTitle(step int) string {
+	if step >= councilVisit {
+		return d.Chronicle.Title
+	}
+	return d.Name
+}
+
 func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	land := f.heritageStory()
 	frame.Renewal = f.renewalStage(land)
@@ -380,7 +387,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	} else if step > 0 {
 		text = d.Steps[step-1][2]
 	}
-	frame.Story = storyCard{Level: 1, ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
+	frame.Story = storyCard{Level: 1, ID: d.ID, Name: d.chapterTitle(step), Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
 	if f.earlyStoryPatrol(d, step) {
 		if wait := f.patrolReturn(d.stepID(step)); wait != "" {
 			frame.Story.Description += " " + frame.Story.Objective
@@ -390,12 +397,9 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	frame.Story.Offer = step == 0
 	frame.Story.Instructor = "use:" + d.stepID(-2)
 	frame.Story.Lesson = f.lesson(d.ID).Name
-	if step >= councilVisit {
-		frame.Story.Name = d.Chronicle.Title
-		if step == fieldwork {
-			if c := f.chronicleCard(d); c.Solved {
-				frame.Story.Description = c.Response + " " + text
-			}
+	if step == fieldwork {
+		if c := f.chronicleCard(d); c.Solved {
+			frame.Story.Description = c.Response + " " + text
 		}
 	}
 	frame.Trial = f.trialView(d)
