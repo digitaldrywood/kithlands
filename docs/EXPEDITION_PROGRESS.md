@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Training on a replay
+
+A level 10 Alden replaying the mill story with a level 11 company sees [3 XP on Ada’s chart](proofs/expedition-training-w48QCAso/alden.webp) and in the rescue trial. Completing it awards Alden 3 XP and the company 2 XP. The receipt separates them when they differ. The payout rules are unchanged. TestGuardianReplayTraining checks the guided route and the spent reward. The keyboard browser run continued through the council and contract.
+
 ## December 19 · Moonwell on the first keypress
 
 In Party Orders with Alden leading, press F3 then 9 before the next reply. Build 21951 sent Mira’s slot together with Alden’s Watch Cord, leaving Moonwell unused. [Build 21953](proofs/expedition-handoff-qVtlo6On/moonwell.jpg) sends Mira and Moonwell in a single command. The portrait, field effect and cooldown agree. The Take lead button shares the same handoff.

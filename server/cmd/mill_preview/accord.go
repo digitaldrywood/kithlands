@@ -166,9 +166,15 @@ func (f *fieldSession) resolveAccord(d storyDef) {
 		// teaches as much as the corresponding encounter, including guided play.
 		f.Progress.Message = d.Chronicle.Accord.Result
 		if f.Marks["rescueXP:"+d.ID] == 0 {
+			before := f.Masteries[d.ID].Training
 			f.questItem("rescueXP:"+d.ID, 1)
-			xp, _ := f.awardQuestXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
-			f.Progress.Message = fmt.Sprintf("+%d XP • %s", xp, f.Progress.Message)
+			company, _ := f.awardQuestXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
+			earned := f.Masteries[d.ID].Training - before
+			reward := fmt.Sprintf("+%d XP", earned)
+			if earned != company {
+				reward += fmt.Sprintf(" • Company +%d XP", company)
+			}
+			f.Progress.Message = reward + " • " + f.Progress.Message
 		}
 		f.Marks[key] = offerAid
 		f.tradeEvent("chime")

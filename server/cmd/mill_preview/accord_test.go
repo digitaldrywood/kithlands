@@ -288,6 +288,44 @@ func TestGuardianReplay(t *testing.T) {
 	}
 }
 
+func TestGuardianReplayTraining(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	f.Progress.XP = f.rules.Levels[10]
+	if !f.storyAction("story:"+d.ID) || f.activeLevel() != 11 || f.heroLevel(d.ID) != 10 {
+		t.Fatal("expected a level ten veteran in a level eleven company")
+	}
+	f.Chapters[d.ID] = sentinel
+	f.warp(f.place(d.stepID(fieldwork)).point)
+	offer := f.approachRewards(d)
+	use(t, f, d.stepID(fieldwork))
+	pulse(f, fieldCommand{Action: "reply:approach:alden:aid"})
+	use(t, f, d.stepID(sentinel))
+	view := f.trialView(d)
+	if view == nil {
+		t.Fatal("missing rescue trial")
+	}
+	preview := view.XP
+	before, training := f.Progress.XP, f.Masteries[d.ID].Training
+	f.HideObjective = true
+	var result fieldFrame
+	for n := 0; n < trialLimit && view != nil; n++ {
+		result = pulse(f, fieldCommand{Action: view.Serial + "guide"})
+		view = result.Trial
+	}
+	gain := f.Masteries[d.ID].Training - training
+	company := f.Progress.XP - before
+	if gain <= company || preview != gain || !strings.Contains(offer, fmt.Sprintf("Trial   %d XP", gain)) {
+		t.Fatalf("trial showed %d, earned %d personal and %d company, offer %s", preview, gain, company, offer)
+	}
+	if !strings.HasPrefix(result.Message, fmt.Sprintf("+%d XP • Company +%d XP", gain, company)) {
+		t.Fatal("missing personal and company rewards", result.Message)
+	}
+	if f.rescueXP(d) != 0 {
+		t.Fatal("trial still offers training after payout")
+	}
+}
+
 func TestGuardianPreviewCap(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")
