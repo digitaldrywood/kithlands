@@ -395,26 +395,65 @@ def honey():
     medallion(up * 3.59 + front * 1.23, 0.42, amber, 6)
 
 
+def loft(rings, color):
+    face(color, *reversed(rings[0]))
+    for a, b in itertools.pairwise(rings):
+        for i in range(len(a)):
+            face(color, a[i - 1], a[i], b[i], b[i - 1])
+    face(color, *rings[-1])
+
+
+def whale_rib(p, d):
+    rings = []
+    for i in range(15):
+        t = i / 14
+        reach = 4.6 * t - 4.7 * t**2 + 1.4 * t**3
+        center = p + d * reach - up * (5.42 * t**2)
+        axis = d * (4.6 - 9.4 * t + 4.2 * t**2) - up * (10.84 * t)
+        normal = axis.normalized().cross(right)
+        radius = 0.17 - 0.129 * t
+        rings.append([
+            center + (right * (0.82 * cos(a)) + normal * sin(a)) * radius
+            for a in (tau * k / 8 for k in range(8))
+        ])
+    loft(rings, pale)
+
+
+def nursery_pearl(p, drop):
+    q = p - up * max(drop, 0.67)
+    rod(p, q + up * 0.42, 0.026, brass)
+    turn(q, [(0.32, 0.12), (0.36, 0.13), (0.4, 0.07), (0.45, 0.05)], [brass, bronze, brass])
+    turn(q, [(-0.46, 0.03), (-0.4, 0.09), (-0.35, 0.115)], [brass, bronze])
+    rows = [
+        (-0.39, 0.055), (-0.36, 0.128), (-0.29, 0.194), (-0.19, 0.234),
+        (-0.08, 0.246), (0.05, 0.228), (0.17, 0.184), (0.28, 0.132), (0.36, 0.076),
+    ]
+    loft([[q + up * y + radial(-tau * k / 16) * r for k in range(16)] for y, r in rows], turquoise)
+    for k in range(4):
+        rings = []
+        for y, r in rows:
+            a = k * pi / 2 + y * 1.7
+            center = q + up * y + radial(a) * (r + 0.006)
+            rings.append([
+                center + radial(a + pi / 2) * 0.022,
+                center + radial(a) * 0.015,
+                center - radial(a + pi / 2) * 0.022,
+                center - radial(a) * 0.015,
+            ])
+        loft(rings, brass)
+
+
 def whale():
     """Rib nursery. Each hanging pearl anchors a separate strand of kelp."""
     for j in range(-4, 5):
         p = right * j * 0.57 + up * (3.96 - j * j * 0.071)
         rod(p - right * 0.37, p + right * 0.32, 0.16, pale)
         for s in [-1, 1]:
-            d = front * s
-            q = p + d * 1.16 - up * 0.57
-            b = q + d * 0.45 - up * 1.68
-            rod(p, q, 0.17, pale, 0.12)
-            rod(q, b, 0.124, "d1bfa9", 0.094)
-            rod(b, b - d * 0.31 - up * 3.17, 0.102, pale, 0.041)
+            whale_rib(p, front * s)
         drop = 0.95 + 0.77 * cos(j * 1.74)
         if j % 2 == 0:
             vine(p, drop, drift=0.33)
-        q = p - up * drop
-        rod(p, q, 0.026, brass)
-        band(q, 0.32, 0.039, bronze)
-        gem(q, 0.238, 0.47, turquoise)
-        gem(q + up * 0.071 + front * 0.142, 0.085, 0.148, "f4f8e9")
+        nursery_pearl(p, drop)
     for i in range(11):
         p = radial(i * 2.41) * 1.76
         rod(p - up * 2, p + up * 0.48, 0.352, verdigris, 0.16)
