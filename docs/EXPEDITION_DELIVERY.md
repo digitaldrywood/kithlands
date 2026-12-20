@@ -1,10 +1,12 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for the Sunwash crossings, pledge previews and portrait controls. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for smoother turns in combat, Sunwash crossings and portrait controls. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22122/Kithlands.app) to play the same changes as the browser build at 06960268. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22126/Kithlands.app) to play the same changes as the browser build at 15e74f51. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Turn to strike](proofs/expedition-strike-N89CTQMn/reversal.webp). As Vara, let a nearby enemy get behind you, then attack. Watch the boots and sword as she turns. The top two rows show the earlier swing and the bottom two show the new one.
 
 [Return from Sunwash](proofs/expedition-boats-8UoQoPEz/packets.webp). After collecting the river reward, track a quest in Candlefen or Hartwood. At its packet boat, click Travel now in the quest tracker. On arrival, the tracker names the person waiting for you.
 

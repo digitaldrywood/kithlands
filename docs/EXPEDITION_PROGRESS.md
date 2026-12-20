@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Rear strike preview
+
+Build 15e74f51 is on port 22114. Compared both served packs with the exports after changing only the idle preview. Port 19728 stayed on feac8174. Headless Chrome passed the hybrid party handoffs in portrait with reduced motion, and I inspected all four combat captures. The 880 client tests, Vite build, Apple silicon app signature check and isolated headless desktop arrival passed. Native Metal motion review remains open.
+
 ## December 20 · Turning before a rear strike
 
 [Vara in Chrome at 24 Hz](proofs/expedition-strike-N89CTQMn/reversal.webp) shows frames 0, 1, 2, 4, 6, 7, 8 and 12. Read the first two rows for f1b135dc and the last two for the change. The first step used to rotate her 116 degrees. At 27 degrees she now steps around before extending the sword. The camera and stationary mark are fixed for this test. The mark is invisible and the nearby townsfolk are bystanders. This checks the pose, not enemy reactions or a native render.
