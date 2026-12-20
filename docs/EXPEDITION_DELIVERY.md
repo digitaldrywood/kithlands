@@ -1,8 +1,8 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for story return details, roadside conversations, automatic action countdowns, creature warnings and dungeon quest offers. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for steadier movement during quick commands, story return details and automatic action countdowns. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22156/Kithlands.app) to play the same changes as the browser build at 45142242. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22158/Kithlands.app) to play the same changes as the browser build at c8244299. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
