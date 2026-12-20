@@ -3,6 +3,7 @@ package main
 import (
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -905,6 +906,14 @@ func TestMemoryCommission(t *testing.T) {
 			first := "reply:commission:" + id + ":0"
 			f.Gold = 100
 			visit()
+			offer := f.conversation().Errand
+			budget := map[string]string{
+				"bond_mira_3": "38g left to pay · 32g reward · Net -6g",
+				"bond_fenn_2": "26g left to pay · 18g reward · Net -8g",
+			}[id]
+			if offer == nil || !strings.Contains(offer.Work, budget) {
+				t.Fatal("missing full commission cost", offer)
+			}
 			f.reply(first)
 			if f.memoryAccepted(q) || f.Gold != 100 {
 				t.Fatal("commission before acceptance")
@@ -935,7 +944,7 @@ func TestMemoryCommission(t *testing.T) {
 			pulse(f, fieldCommand{Action: "trade:learn:" + r.Profession})
 			visit()
 			f.reply(first)
-			if !f.hasProfession(r.Profession) || f.progress(q) != 0 || f.Gold != gold || f.conversation().Question != q.Objective {
+			if !f.hasProfession(r.Profession) || f.progress(q) != 0 || f.Gold != gold || f.conversation().Question != q.Objective || strings.Contains(f.conversation().Errand.Work, "left to pay") {
 				t.Fatal("trained hero must use the original recipe", f.Progress.Message)
 			}
 			f.warp(f.place("camp").point)
@@ -953,6 +962,9 @@ func TestMemoryCommission(t *testing.T) {
 			f.reply(first)
 			if f.progress(q) != 1 || f.Gold != gold-q.Commission || !f.stocked(r) {
 				t.Fatal("expected exactly one paid batch", f.Progress.Message)
+			}
+			if !strings.HasPrefix(f.questAdvice(q), "Remaining fees · "+strconv.Itoa(q.Commission)+"g\n") {
+				t.Fatal("charged for supplies on hand or a completed batch", f.questAdvice(q))
 			}
 			path := filepath.Join(t.TempDir(), "commission.json")
 			if err := f.save(path); err != nil {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Pricing a whole commission
+
+[Fenn’s offer](proofs/expedition-commission-nblLCwG4/offer.webp) shows the cost of buying all missing ingredients in the Vale plus every unpaid fee. [His journal entry](proofs/expedition-commission-nblLCwG4/journal.webp) keeps the next batch separate. Net excludes prior spending. Headless Chrome on 21997 showed the offer and accepted quest. Go commission and crafting tests checked both companion orders, stocks, partial payment, learned trades, garden yields and duplicate orders. Go vet passed for the preview package.
+
 ## December 19 · Scenery placement during travel
 
 Scenery reuses the terrain’s room lists while each homeland is built. The exact full search still handles the outer slopes and distant banks. All nine ordered scenery batches matched their previous hashes in headless Godot. Terrain, water and botany tests passed. [Two more Chrome laps](proofs/expedition-ground-JsfPu4xJ/scenery.csv) compare 21994 with 21995. The median first frame improved from 1123 to 1051 ms on arrival and 711 to 647 ms on return. [Glasshouse Hollow and Ashfall Orchard](proofs/expedition-ground-JsfPu4xJ/scenery.webp) retain the reef, furnace banks and road edges in the seven test views.

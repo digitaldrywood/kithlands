@@ -112,6 +112,9 @@ func (f *fieldSession) approachAdvice(npc fieldSite) string {
 }
 
 func (f *fieldSession) questAdvice(q questDef) string {
+	if r, ok := f.commissionRecipe(q); ok {
+		return f.commissionBudget(q, r)
+	}
 	if q.ID == "bells" {
 		return f.crewSignal()
 	}

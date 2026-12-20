@@ -6,6 +6,8 @@
 
 Press J. Use Tab or Shift+Tab to move between filters, quests and actions. Enter opens a highlighted quest. Page Down and Page Up scroll the details. On the Far Roads, accept the quest before you harvest its local supply. Keep at least one in your bags until the marked stop. You can investigate the clues before or after harvesting.
 
+After choosing a council pledge, open **Done → Recent rewards** to check the gift. Select the active story and open **Story so far** to find the gift alongside your decision after it drops out of the last eight rewards.
+
 ## Checking movement
 
 Drag with the left mouse button for a side view. Hold Shift and W to walk, release Shift to run, then use S to back up. Watch the leading hip and opposite shoulder move forward together. Space jumps while moving.
@@ -141,6 +143,12 @@ Each homeland’s first contract is level 6. Clear it to open level 8, then clea
 ## December 15 · Talking to residents
 
 [Right-click Ada](proofs/expedition-council-yVrdDfv9/pledge.webp), [tap Ulla](proofs/expedition-council-yVrdDfv9/ulla.webp) or press F when the speaker is your nearby prompt. Read the choices and click a reply or press its number. For a permanent path, review the highlighted choice and its reward, then click Confirm path or press Enter. Escape leaves without committing a preview. Ordinary answers take effect immediately.
+
+## Pricing an order
+
+Open **Trade → Sell** at a merchant to see local offers, even with empty bags. An item requested under Orders can have a different price from a direct sale.
+
+When a quest offers to hire a crafter, check the quote above the rewards before accepting. It assumes you buy any missing supplies in the Vale. For example, [Fenn’s two batches](proofs/expedition-commission-nblLCwG4/offer.webp) cost 26 gold from scratch and pay 18 gold, plus a River pearl, mastery and XP. Gather supplies to spend less. The [journal](proofs/expedition-commission-nblLCwG4/journal.webp) shows the next batch and what remains for the whole job. Net counts only future payments and the quest reward. It excludes gold you’ve already spent.
 
 ## December 15 · Paying for workshop tools
 

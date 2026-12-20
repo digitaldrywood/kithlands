@@ -348,6 +348,33 @@ func (f *fieldSession) ingredientSite(item string) fieldSite {
 	return best
 }
 
+func (f *fieldSession) commissionBudget(q questDef, r fieldRecipe) string {
+	batches := q.Goal - f.progress(q)
+	if batches <= 0 {
+		return ""
+	}
+	market := f.economy.Exchange.Markets["market"]
+	fees := batches * q.Commission
+	supplies := 0
+	for id, n := range r.Needs {
+		missing := n*batches - f.count(id)
+		if missing <= 0 {
+			continue
+		}
+		price, sold := f.ask(market, id)
+		if !sold {
+			return fmt.Sprintf("Remaining fees · %dg plus supplies", fees)
+		}
+		supplies += missing * price
+	}
+	total := supplies + fees
+	line := fmt.Sprintf("Remaining fees · %dg", fees)
+	if supplies > 0 {
+		line = fmt.Sprintf("Missing supplies in the Vale · %dg + %dg fees", supplies, fees)
+	}
+	return fmt.Sprintf("%s\n%dg left to pay · %dg reward · Net %+dg", line, total, q.Gold, q.Gold-total)
+}
+
 func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 	shop := f.place("market")
 	market := f.economy.Exchange.Markets[shop.ID]

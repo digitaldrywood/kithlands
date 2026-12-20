@@ -320,6 +320,7 @@ func TestCommissionBudget(t *testing.T) {
 		}
 		t.Fatal("lost order")
 	}
+	check("13g left to pay · 20g reward · Net +7g", true)
 	check("Next batch · 13 gold (11 supplies + 2 fee) · 6 short", true)
 	check("Sell Brook trout ×2 for 6 gold", true)
 	spot := f.place("millrace")
@@ -337,6 +338,7 @@ func TestCommissionBudget(t *testing.T) {
 	check("13 gold (11 supplies + 2 fee)", false)
 	pulse(f, fieldCommand{Action: "buy:mint"})
 	check("8 gold (6 supplies + 2 fee)", false)
+	check("8g left to pay · 20g reward · Net +12g", false)
 	pulse(f, fieldCommand{Action: "buy:sage"})
 	check("Commission fee · 2 gold", false)
 	f.warp(f.place("farmer").point)
