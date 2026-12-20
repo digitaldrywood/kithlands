@@ -494,7 +494,7 @@ async function capture(dir) {
                 (pivot ? 14 : 0) +
                 (flight ? 35 : 0) +
                 (ashTrail ? 3 : 0) +
-                (square ? 16 : 0) +
+                (square ? 32 : 0) +
                 (exposures ? 6 : 0) +
                 (air ? 4 : 0))
     )

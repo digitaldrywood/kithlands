@@ -121,8 +121,11 @@ static func advance(
 	if festival and not near:
 		yaw = lerp_angle(-side * 1.48, -side * 2.36, orbit)
 	rig.rotation.y = rotate_toward(rig.rotation.y, lerp_angle(rig.rotation.y, yaw, blend), 3. * dt)
-	POSE.traveler_pose(rig, t, a.path * PI / .31, a.weight)
 	var body: Node3D = a.body
+	var breath := t
+	if body.has_node("Tail"):
+		breath += side * .21 + absf(h.z) * .07
+	POSE.traveler_pose(rig, breath, a.path * PI / .31, a.weight)
 	var head: Node3D = body.get_node("Cowl")
 	var l: Node3D = body.get_node("GloveL")
 	var r: Node3D = body.get_node("GloveR")

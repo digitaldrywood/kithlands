@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Working across the Glasshouse counter
+
+The swimming workers turned without any tail response and repeated the same fin movement at exactly the same time. The new test failed at 30, 60 and 120 Hz before the change. The pair now trail turns independently while coordinating their hands. [Glasshouse views](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) show why the work area moved away from the medicine rack and how the pair turn to greet a visitor. Reviewed all 16 Chrome frames apiece for Glasshouse and Ashfall with FIELD_SQUARE=1 node client/e2e/expedition-benchmark.mjs 22193. Headless field_civic_test.gd -- --square, make validate-data and the circle and tradition tests passed. Native playback is pending.
+
 ## December 20 · Fenn changes direction
 
 The forward swim pitch now follows the forward component of travel. Sideways travel leaves the tail and fluke trailing the hips. [Inspected browser views](proofs/expedition-swim-3JklUDrQ/swim.webp) show E, Q, S and rest in expedition-cloak.mjs 22190 --hero=fenn --stock --swim. The initial headless field_swim_test.gd -- --direction failed on sideways travel and backing up at 30, 60 and 120 Hz. After the change, mean lateral displacement at the fluke joint trailed each strafe by 0.16–0.17 rig units. The full test passed 35,100 clearance samples and 160 jumps across four appearances, five slopes and two frame rates. Residents use separate swimming poses. Native playback is still pending.

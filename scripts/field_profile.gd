@@ -347,8 +347,8 @@ func _tour() -> void:
 				await _flight_study(place, landmark)
 			if ash_trail and place == "rook":
 				await _ash_study()
-			if square and place == "rook":
-				await _square_study()
+			if square and place in ["rook", "fenn"]:
+				await _square_study(place)
 			if orbit:
 				await _orbit_study(place)
 			if air:
@@ -975,12 +975,12 @@ func _ash_study() -> void:
 	game.camera.global_transform = origin
 
 
-func _square_study() -> void:
+func _square_study(place: String) -> void:
 	var residents = game.region.residents
-	var pair: Array = residents.locals.filter(func(a): return a.get("square") == "rook")
+	var pair: Array = residents.locals.filter(func(a): return a.get("square") == place)
 	if pair.size() != 2 or not pair[0].has("custom"):
 		_failed = true
-		push_error("Missing orchard workers")
+		push_error("Missing workers in " + place)
 		return
 	var camera: Camera3D = game.camera
 	var original := camera.transform
@@ -988,9 +988,11 @@ func _square_study() -> void:
 	camera.position = focus + Vector3(.3, .42, 3.75)
 	camera.look_at(focus)
 	var visitor := focus + Vector3.BACK * 5.
-	var report := {"watch": pair[0].custom.watch, "openings": ["rook"], "place": "rook"}
+	var report := {"watch": pair[0].custom.watch, "openings": [place], "place": place}
 	for frame in range(-60, 241):
 		var clock := (frame / 60. - absf(pair[0].home.z) * .17 / 1.54)
+		if place == "fenn" and frame == 120:
+			visitor = focus + Vector3.BACK * 1.2 - Vector3.UP
 		for worker in pair:
 			worker.rig.show()
 			residents._work_shift(worker, visitor, clock, 1. / 60., report)
@@ -999,7 +1001,7 @@ func _square_study() -> void:
 			continue
 		await RenderingServer.frame_post_draw
 		if frame % 16 == 0:
-			var label := "rook-square%02d" % (frame / 16)
+			var label := "%s-square%02d" % [place, frame / 16]
 			_capture_motion(label, {"frame": frame})
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout

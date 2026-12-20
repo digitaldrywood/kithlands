@@ -718,11 +718,13 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 
 
 func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Dictionary, visitors: Array[Rect2] = []) -> void:
+	var rig: Node3D = entry.rig
+	var facing := rig.rotation.y
 	Circle.advance(entry, point, t, dt, sky, visitors)
 	var body: Node3D = entry.body
 	if body.has_node("Tail"):
+		_swim_turn(entry, angle_difference(facing, rig.rotation.y) / maxf(dt, .0001), dt)
 		return
-	var rig: Node3D = entry.rig
 	var bank := _prepare_legs(entry)
 	var legs: Array = entry.legs
 	var swing := int(entry.get("swing", -1))

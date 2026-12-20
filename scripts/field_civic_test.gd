@@ -875,6 +875,40 @@ func _instructor_route(id: String, hz: int) -> void:
 	residents.report = {}
 
 
+func _swimming_workers(hz: int) -> void:
+	var pair: Array[Dictionary] = []
+	for side in [-1., 1.]:
+		residents._person("fenn", Vector3.RIGHT * side * .74, 1, "Weaver" if side < 0. else "Miner")
+		var worker: Dictionary = residents.locals.back()
+		WARDROBE.Circle.join(worker, "fenn", {"hours": [{"act": "pass"}]}, side)
+		pair.append(worker)
+	var report := {"watch": 0, "place": "fenn"}
+	var visitor := Vector3.BACK * 5.
+	var separation := 0.
+	var peak := 0.
+	var previous := [0., 0.]
+	var response := 0.
+	for i in 6 * hz:
+		if i == 3 * hz:
+			visitor = Vector3.BACK * 1.2
+		var t := float(i) / hz
+		for j in 2:
+			var entry := pair[j]
+			residents._work_shift(entry, visitor, t, 1. / hz, report)
+			var tail: Node3D = entry.body.get_node("Tail")
+			if i > 0:
+				peak = maxf(peak, absf(angle_difference(previous[j], tail.rotation.y)) * hz)
+			previous[j] = tail.rotation.y
+			if i >= 3 * hz:
+				response = maxf(response, absf(entry.get("sweep", 0.)))
+		if i < 3 * hz:
+			separation += absf(previous[0] - previous[1]) / (3. * hz)
+	var label := "Glasshouse workers %d Hz mean separation %.3f rad, peak %.3f rad/s, turn %.3f rad" % [hz, separation, peak, response]
+	print(label)
+	check(separation > .11 and peak < 5. and response > .12, label)
+	residents.unload("fenn")
+
+
 func _square_visitors(id: String, hz: int, side: float) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
 	residents._person(id, Vector3.ZERO, 1, "Trader")
@@ -1299,6 +1333,13 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if OS.get_cmdline_user_args().is_empty() or "--square" in OS.get_cmdline_user_args() or "--swimming-workers" in OS.get_cmdline_user_args():
+		for hz in [30, 60, 120]:
+			_swimming_workers(hz)
+			await process_frame
+		if "--swimming-workers" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--escort" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [30, 60, 120]:
