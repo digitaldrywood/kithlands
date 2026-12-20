@@ -178,6 +178,34 @@ func checkGuardianPrompt(t *testing.T, f *fieldSession, site, title string, enem
 	enemy.Chasing = false
 }
 
+func TestPacketBoatFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_PACKET_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_PACKET_FIXTURE")
+	}
+	f := marchingTrio(t)
+	f.questItem(deltaStart, 1)
+	f.questItem(deltaFlow, 1)
+	f.questItem("guardian:"+f.wild.Delta.Tale.Guardian, 1)
+	f.questItem(deltaDone, 1)
+	f.awardXP(f.rules.Levels[9])
+	f.rest(&f.Progress)
+	dock := os.Getenv("KITHLANDS_PACKET_DOCK")
+	for _, r := range f.wild.Regions {
+		if f.wild.Delta.Tale.Ferries[dock] != r.ID+"_home" {
+			continue
+		}
+		f.questItem("route:"+r.ID, len(r.Steps)-1)
+		f.Pinned = r.ID
+		f.warp(f.place(dock).point)
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	t.Fatal("unknown boat", dock)
+}
+
 func TestWildGuardianFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_GUARDIAN_FIXTURE")
 	if path == "" {
@@ -1001,6 +1029,21 @@ func TestTrackedCrossing(t *testing.T) {
 	f.questItem("done:passage_roosts", 1)
 	if !available("weir_boat") {
 		t.Fatal("earned ferry unavailable")
+	}
+	for dock := range f.wild.Delta.Tale.Ferries {
+		f.warp(f.place(dock).point)
+		if available(dock) {
+			t.Fatal("locked packet boat offered travel", dock)
+		}
+	}
+	f.questItem(deltaDone, 1)
+	for dock, landing := range f.wild.Delta.Tale.Ferries {
+		f.warp(f.place(dock).point)
+		if !available(dock) {
+			t.Errorf("missing packet boat travel at %s", dock)
+		}
+		pulse(f, fieldCommand{Action: "use:" + dock})
+		checkLanding(t, f, f.place(landing).point)
 	}
 }
 

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Taking a packet boat to turn in a quest
+
+[Candlefen and Hartwood before and after boarding](proofs/expedition-boats-8UoQoPEz/packets.webp). Once Sunwash has paid out, a tracked quest at either dock offers Travel now. The tracker still points to the destination host after landing. Reading the quest does not board the boat.
+
+TestTrackedCrossing failed on both paid docks before the change. Afterward it checked locked docks, both travel prompts and party landings. TestFarRoadsTurnInWaypoints, TestFerryFormation and TestSunwashGates passed. Headless Chrome node client/e2e/expedition-turn.mjs 22121 --boat=sun_coast and --boat=sun_hive followed each tracked turn-in through the tracker button to Lio and Sable. go vet ./cmd/mill_preview, make balance-sim, 880 client tests, Vite and Prettier passed.
+
 ## December 20 · Pledging after the first contract
 
 [Ada’s pledge and River pearl receipt](proofs/expedition-replay-vXVF8xS8/pledge.webp). If you skipped the pledge, cleared the first contract and returned to the story, both choices still promised a warning and ally assistance that only apply to the first tier. The preview now checks that homeland’s contract history. The actual pledge, guardian route, training and rewards are unchanged.

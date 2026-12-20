@@ -24,7 +24,8 @@ const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
 const targetTurn = process.argv.includes("--target-turn");
-const guardian = process.argv.includes("--wild-guardian");
+const boat = process.argv.find((arg) => arg.startsWith("--boat="))?.slice(7);
+const guardian = !!boat || process.argv.includes("--wild-guardian");
 const fromCamp = guardian || targetTurn || process.argv.includes("--from-camp");
 const visitParty = fromCamp || process.argv.includes("--visit-party");
 const returning = occupied || process.argv.includes("--return-guide");
@@ -56,10 +57,22 @@ for (const [hero, skill] of subjects) {
   if (guardian) {
     execFileSync(
       "go",
-      ["test", ".", "-run", "^TestWildGuardianFixture$", "-count=1"],
+      [
+        "test",
+        ".",
+        "-run",
+        boat ? "^TestPacketBoatFixture$" : "^TestWildGuardianFixture$",
+        "-count=1",
+      ],
       {
         cwd: join(root, "server/cmd/mill_preview"),
-        env: { ...process.env, KITHLANDS_GUARDIAN_FIXTURE: save },
+        env: boat
+          ? {
+              ...process.env,
+              KITHLANDS_PACKET_FIXTURE: save,
+              KITHLANDS_PACKET_DOCK: boat,
+            }
+          : { ...process.env, KITHLANDS_GUARDIAN_FIXTURE: save },
         stdio: "inherit",
       },
     );
@@ -187,6 +200,30 @@ for (const [hero, skill] of subjects) {
             { timeout: 40000 },
           )
         ).json();
+      if (boat) {
+        const start = await watch((f) => f.nearby?.some((s) => s.id === boat));
+        const pinned = start.quests.find((q) => q.id === start.guidance);
+        console.log("Boat", boat, start.guidance, pinned?.action);
+        await page.screenshot({ path: join(dir, "boat.png") });
+        assert.equal(pinned.action, "use:" + boat);
+        assert(start.nearby.find((s) => s.id === boat).travel);
+        const crossing = page.waitForResponse(
+          (r) =>
+            r.url().includes("/step?") &&
+            r.request().postDataJSON()?.action === pinned.action,
+          { timeout: 5000 },
+        );
+        await page.mouse.click(132, 382);
+        const arrival = await (await crossing).json();
+        const goal = arrival.quests.find((q) => q.id === pinned.id);
+        assert.equal(goal.action, "use:" + pinned.id + "_home");
+        assert.equal(arrival.guidance, pinned.id);
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: join(dir, "landed.png") });
+        assert.deepEqual(errors, []);
+        console.log("PASS", boat, goal.action);
+        continue;
+      }
       const boss = await watch((f) => f.combat && f.target === "brine_boss");
       if (process.argv.includes("--orders-heal")) {
         assert.equal(boss.leader, 2);

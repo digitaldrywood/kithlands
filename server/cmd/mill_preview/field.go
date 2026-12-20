@@ -1063,7 +1063,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				if q := f.investigationAt(site.ID); q != nil && !frame.Combat {
 					prompt.Inspection = q.ID
 				}
-				prompt.Travel = !frame.Combat && (f.wild.Routes[site.ID] != "" || site.Kind == "ferry" && f.done(site.Requires))
+				prompt.Travel = !frame.Combat && (f.wild.Routes[site.ID] != "" ||
+					f.wild.Delta.Tale.Ferries[site.ID] != "" && f.deltaOption(site.ID) ||
+					site.Kind == "ferry" && f.done(site.Requires))
 				if site.Kind == "story" && !frame.Combat {
 					f.storyPrompt(&prompt)
 				} else if site.Kind == "dungeon" {
