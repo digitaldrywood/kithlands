@@ -833,6 +833,9 @@ func (f *fieldSession) sealStory(q questDef) questDef {
 			notes = append(notes, f.place(id).Name+" • "+seal.Finding)
 			if n == q.Goal {
 				q.ReadyLine = seal.Ready
+				if f.done(q.ID) {
+					notes = append([]string{f.place(q.NPC).Name + " • “" + seal.Ready + "”"}, notes...)
+				}
 			}
 		}
 	}

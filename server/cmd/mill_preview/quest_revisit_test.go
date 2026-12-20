@@ -62,13 +62,17 @@ func TestWatchChestSeals(t *testing.T) {
 				t.Fatal("missing completed watch quest")
 				return ""
 			}
-			want := q.Coda
+			want := q.Coda + "\nOld Tor • “" + q.Seals[route[2]].Ready + "”"
 			for i := len(route) - 1; i >= 0; i-- {
 				id := route[i]
 				want += "\n" + f.place(id).Name + " • " + q.Seals[id].Finding
 			}
 			if got := history(); got != want {
 				t.Fatal("missing or misplaced seal", got)
+			}
+			delete(f.Marks, "seal:"+route[2])
+			if got := history(); strings.Contains(got, "Old Tor") || !strings.Contains(got, q.Seals[route[1]].Finding) {
+				t.Fatal("assigned a witness response without a final seal", got)
 			}
 			for _, id := range route {
 				delete(f.Marks, "seal:"+id)

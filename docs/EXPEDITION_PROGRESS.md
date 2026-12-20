@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Tor remembers the crossing
+
+The completed journal now keeps Tor’s response to the final watch seal alongside the three clues found. TestWatchChestSeals covered two routes, reopening empty chests, reward duplication, save reloads, an absent last seal and legacy completions. TestRevisitSolvedSites also passed. In [the completed journal](proofs/expedition-testimony-eGjk47Yu/tor.webp), Tor spots his daughter on boat four after the choir roll turns up. Inspected the entry and scrolled to the last line in headless Chrome at 1280 × 720 using a staged save. The test fixture visits chests directly, so this is not a check of level pacing.
+
 ## December 20 · Healing around corners
 
 A healer could stay in range of the wolf but lose sight of a wounded ally holding position. TestAidGeometryPostedAlly reloads that encounter at the Old Mill and verifies that the healer restores HP without moving either teammate. TestAidGeometryCorridor checks both a narrow passage and a blind turn, including the return to range after recovery. The targeted AidGeometry, FiringLane, SpreadAtSpan, MobileFiringLane and CombatPosition tests and make balance-sim passed. [Headless Chrome comparison](proofs/expedition-corner-0J0Nkg0b/hold.webp) used copies of the same staged Old Mill save with Hold issued to Rook before play. On e6a22bbe, Rook stayed at 2/49 HP for all 42 observed updates. On 3f116a9e, he reached 15 and then 28/49 HP in 41 updates without moving. The Mac build passed strict signature verification and headless hero creation, homeland arrival and shutdown. Native rendering remains unverified for this encounter.
