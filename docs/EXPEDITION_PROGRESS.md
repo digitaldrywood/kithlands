@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Keeping wildlife out of the lens
+
+Flocks lift clear of a close camera without separating tails, wings or wing tips from the body. Distant paths and settled roosts stay in place. The court fish now have a smooth curved flank with shaded bands and a pale lateral line. [Fenn at 490 ms](proofs/expedition-flock-MFV5oCWE/fenn.webp) and [Mira at 800 ms](proofs/expedition-flock-MFV5oCWE/mira.webp) compare rear approaches on 21980 and 21987, with the earlier view above. School phases vary between runs. Chrome passed both travel routes. The Godot civic flight test places a tilted camera at six distances from each flock and checks near and far responses.
+
 ## December 19 · The crook and the knee guard
 
 [Mira in the same front approach](proofs/expedition-linden-kiI972SY/stride.webp) on exports 21980, 21985 and 21986. The middle image moves the crook clear but reveals the knee guard through the skirt. The right image also lets the robe move with the knee. Fenn uses a smaller grip adjustment for his swimming posture. The limb test samples the upper and lower shaft in coat coordinates while idle, walking, running and reversing on all three Springkeepers. The nine-race drape and 38-outfit motion checks passed. These samples do not establish clearance in every cast or equipment combination.

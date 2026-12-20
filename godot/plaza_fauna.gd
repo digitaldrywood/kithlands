@@ -77,7 +77,14 @@ func _instance(parent: Node3D, shape: Mesh, left := false) -> MeshInstance3D:
 	return node
 
 
+static func lens_clearance(offset: Vector3) -> float:
+	var near := 1. - smoothstep(.55, 2.6, Vector2(offset.x, offset.z).length())
+	var rise := maxf(0., 1.05 - offset.y)
+	return near * rise * smoothstep(-2.45, -1.15, offset.y)
+
+
 func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
 	for flock in _flocks:
 		var root: Node3D = flock.root
 		root.visible = root.position.distance_squared_to(point) < 310
@@ -144,6 +151,11 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 				if elevation.is_valid():
 					nest.y += elevation.call(root.position + nest)
 				body.position = body.position.lerp(nest, smoothstep(0., 1., -lift))
+			if camera and lift > -.84:
+				var offset := camera.global_basis.transposed() * (body.global_position - camera.global_position)
+				var rise := lens_clearance(offset) * smoothstep(-.84, 0., lift)
+				if rise > 0.:
+					body.global_position += camera.global_basis.y * rise
 			body.rotation.y = atan2(rx * cos(phase), -rz * sin(phase))
 			if lift < 0.:
 				body.rotation.y = lerp_angle(

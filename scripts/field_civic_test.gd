@@ -1036,6 +1036,23 @@ func _flight(id: String) -> void:
 		check(first.global_position.y > 1., id + " did not flee")
 		wildlife.follow(Vector3(40., 0., 0.), 1.)
 		check(not group.root.visible, id + " distant insects still rendering")
+	group.lift = 1.
+	wildlife.follow(group.root.position, 2.)
+	var natural := first.global_position
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.rotation = Vector3(-.31, .54, 0.)
+	camera.make_current()
+	for range_m in [.01, .45, 1., 1.5, 2., 3.]:
+		camera.global_position = natural + camera.global_basis.z * range_m
+		wildlife.follow(group.root.position, 2.)
+		var shift := camera.global_basis.transposed() * (first.global_position - natural)
+		check(shift.y >= 0. and absf(shift.x) + absf(shift.z) < .001, id + " changed flight path sideways")
+		if range_m < .5:
+			check(shift.y >= 1., id + " flew through the lens")
+		if range_m > 2.6:
+			check(shift.is_zero_approx(), id + " changed distant flight")
+	camera.free()
 	if not group.fish:
 		# Start at rest, off the player's path, under a full night sky.
 		group.lift = -1.

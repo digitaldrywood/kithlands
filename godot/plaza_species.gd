@@ -153,6 +153,40 @@ func _bird(id: String, part: int, p: Array):
 			beam(ankle, ankle + Vector3(.012 * toe, -.004, .033), .004, INK, .001, 4)
 
 
+func _flank(r: Vector4, angle: float) -> Vector3:
+	var height := cos(angle)
+	return Vector3(r.z * sin(angle) * (1. - .18 * maxf(0., height)), r.y + r.w * height, r.x)
+
+
+func _scales(rows: Array) -> void:
+	var sides := 20
+	for i in rows.size():
+		var row: Vector4 = rows[i]
+		for j in sides:
+			var a := TAU * j / sides
+			var p := _flank(row, a)
+			var along := _flank(rows[mini(i + 1, rows.size() - 1)], a) - _flank(rows[maxi(0, i - 1)], a)
+			var around := _flank(row, a + .01) - _flank(row, a - .01)
+			var h := cos(a)
+			var band := p.z + .023 * h + .018 * h * h
+			var ink := paint("26949a").lerp(paint("133252"), smoothstep(-.6, .55, h))
+			var bars := minf(absf(band + .069), absf(band - .074))
+			ink = ink.lerp(paint("10223e"), 1. - smoothstep(.008, .032, bars))
+			ink = ink.lerp(paint("db9951"), smoothstep(.095, .154, band))
+			ink = ink.lerp(paint("d9ddb6"), 1. - smoothstep(-.86, -.22, h))
+			ink = ink.lerp(paint("ecc980"), .78 * (1. - smoothstep(.01, .21, absf(h - .18))))
+			_points.append(p)
+			_normals.append(along.cross(around).normalized())
+			_paint.append(ink)
+			if i > 0:
+				var b := i * sides + j
+				var c := i * sides + (j + 1) % sides
+				_indices.append_array([b - sides, c, b, b - sides, c - sides, c])
+	var last := (rows.size() - 1) * sides
+	for j in range(1, sides - 1):
+		_indices.append_array([0, j + 1, j, last, last + j, last + j + 1])
+
+
 func _fish(part: int):
 	if part == 1:
 		for s: float in [-1., 1.]:
@@ -163,20 +197,21 @@ func _fish(part: int):
 				var c := Vector3(0, b.y + s * .02, b.z - .017 * t)
 				quad(base, b, c, base, "f3ad32" if i % 2 else "ee7525")
 		return
-	_loft(
+	_scales(
 		[
 			Vector4(-.148, 0, .009, .014),
 			Vector4(-.115, 0, .03, .05),
 			Vector4(-.083, .001, .043, .083),
+			Vector4(-.059, .004, .053, .101),
 			Vector4(-.029, .007, .061, .116),
 			Vector4(.014, .013, .069, .125),
+			Vector4(.047, .015, .069, .122),
 			Vector4(.078, .014, .066, .114),
 			Vector4(.118, .006, .058, .085),
+			Vector4(.141, .004, .047, .071),
 			Vector4(.164, .002, .034, .056),
 			Vector4(.199, -.013, .005, .008)
-		],
-		["d78324", INK, "15688a", "36a2a5", "dbac4d", INK, "cb852b", "bd5224"],
-		"efca8e"
+		]
 	)
 	for i in 11:
 		var t := float(i) / 11.

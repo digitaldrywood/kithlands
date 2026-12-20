@@ -852,7 +852,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Architecture · [Barley Narrows bakehouses](proofs/expedition-cargo-YCi6pUoo/ovens.webp) now open painted shutters over warm panes as each delivery arrives. Other settlements remain under review.
 - [x] Show the three pollen clues on [Mothveil’s flowers](EXPEDITION_PROGRESS.md#december-17--mothveil-in-bloom) and keep harvested flowers distinct after reload.
 - [ ] Vegetation · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
-- [ ] Wildlife · [Wing lighting in flight and at rest](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [Kest and Sol’s nesting sites](proofs/expedition-roost-PxrtIqRe/stations.webp), [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
+- [ ] Wildlife · [Close camera flight paths](EXPEDITION_PROGRESS.md#december-19--keeping-wildlife-out-of-the-lens) checked in all nine starter zones headlessly and two in Chrome. [Wing lighting in flight and at rest](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [Kest and Sol’s nesting sites](proofs/expedition-roost-PxrtIqRe/stations.webp), [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
 - [x] Resources
 - [ ] Economy
 - [ ] Settlements
