@@ -208,7 +208,7 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 				}
 			}
 		}
-		if haveCovered {
+		if haveCovered && e.ID == "" {
 			return covered
 		}
 		if gap <= 1.35 {
@@ -216,7 +216,9 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 		}
 		gap = 1.35
 	}
-	patient = -1
+	if e.ID == "" {
+		patient = -1
+	}
 	for _, d := range [...]float64{depth - 1.8, 3.5, 2.65} {
 		if p, ok := row(d); ok {
 			return p
@@ -231,6 +233,17 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 			return p
 		}
 	}
+	if healing && e.ID != "" && f.Progress.Size == 3 {
+		other := 3 - i - f.Leader
+		if f.needsHealingLane(i, other) {
+			if p, ok := f.healingCorner(at, f.Members[other], e, threats, idle, spacing); ok {
+				return p
+			}
+		}
+	}
+	if haveCovered {
+		return covered
+	}
 	if haveExposed {
 		return exposed
 	}
@@ -241,6 +254,39 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 	// The leader has a clear shot. Their lane remains usable in a narrow
 	// passage even when neither flank is walkable.
 	return e.toward(lead, depth)
+}
+
+func (f *fieldSession) healingCorner(at, patient point, enemy *fieldEnemy, threats []point, idle []patrolZone, spacing float64) (point, bool) {
+	lead := f.anchor()
+	span := patient.sub(lead)
+	d := patient.dist(lead)
+	if d < .1 {
+		return point{}, false
+	}
+	side := point{-span.Z / d, span.X / d}
+	for _, fraction := range [...]float64{.5, .625, .375, .75, .25} {
+		center := lead.add(span.mul(fraction))
+		for _, offset := range [...]float64{0, .7, -.7, 1.4, -1.4} {
+			p := center.add(side.mul(offset))
+			if p.dist(lead) > formationTether || p.dist(lead) < 1.35 || p.dist(patient) < 1.35 || enemy.dist(p) < spacing {
+				continue
+			}
+			if !f.mesh.clear(lead, p) || !f.mesh.clear(patient, p) || f.blastAt(p) != nil || f.patrolRisk(at, p, idle) > 0 {
+				continue
+			}
+			safe := true
+			for _, threat := range threats {
+				if p.dist(threat) < spacing && f.mesh.clear(threat, p) {
+					safe = false
+					break
+				}
+			}
+			if safe {
+				return p, true
+			}
+		}
+	}
+	return point{}, false
 }
 
 func (f *fieldSession) needsHealingLane(source, patient int) bool {

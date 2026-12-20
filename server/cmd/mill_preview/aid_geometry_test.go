@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 // Two lanes around a short wall. Alden is four metres from Mira, but
 // reaching him requires a detour. Rook has a clear eight-metre lane.
@@ -59,6 +62,59 @@ func TestAidGeometryFlank(t *testing.T) {
 	}
 }
 
+func TestAidGeometryCorridor(t *testing.T) {
+	for _, turn := range []bool{false, true} {
+		f, _ := profileParty(t)
+		e := positionParty(f, point{X: 1.5})
+		e.Timer = 20
+		f.Formation = "wedge"
+		lanes := []fieldRect{
+			{point: point{-1.5, 0}, W: 9, D: 2},
+			{point: point{-1.5, -2}, W: 1.8, D: 5},
+		}
+		post := point{-1.4, -3.5}
+		if turn {
+			lanes[1] = fieldRect{point: point{-2, -2}, W: 2.4, D: 5}
+			lanes = append(lanes, fieldRect{point: point{-4, -4}, W: 4, D: 2})
+			post = point{-5, -4}
+		}
+		f.mesh = makeMesh(lanes, nil)
+		f.Members[striker] = post
+		f.Members[healer] = point{-4.59, .8}
+		f.posts = map[string]point{f.Lineup[striker]: post}
+		p := f.profilePair(healer).Normal
+		p.Heal = 60
+		p.Moves = []string{}
+		setProfile(t, f, healer, "normal", p)
+		f.Progress.HP[striker]--
+		settleParty(t, f)
+		start := f.Members[healer]
+		if f.aidVisible(healer, striker) || e.dist(start) < 4.5 {
+			t.Fatalf("expected a screened ally before injury, turn=%t at %v", turn, start)
+		}
+		f.Progress.HP[striker] = 2
+		settleParty(t, f)
+		at := f.Members[healer]
+		if !f.aidVisible(healer, striker) || !f.aidVisible(healer, tank) || e.dist(at) < foeMeleeReach+.55 || f.Members[striker] != post || f.anchor() != (point{}) {
+			t.Errorf("no safe lane to both allies, turn=%t at %v", turn, at)
+			continue
+		}
+		if f.mesh.clear(at, e.point) == turn {
+			t.Errorf("unexpected enemy sight, turn=%t at %v", turn, at)
+		}
+		f.Attack[healer] = 0
+		f.fight(.1)
+		if f.Progress.HP[striker] <= 2 {
+			t.Fatal("missed the heal", f.Progress.HP, f.decisions)
+		}
+		f.rest(&f.Progress)
+		settleParty(t, f)
+		if f.Members[healer] != start {
+			t.Fatal("did not return to range", start, f.Members[healer])
+		}
+	}
+}
+
 func TestAidGeometryWoodWolf(t *testing.T) {
 	f, first := profileParty(t)
 	first.Chasing = false
@@ -85,6 +141,46 @@ func TestAidGeometryWoodWolf(t *testing.T) {
 	if f.Progress.HP[striker] <= 2 || f.Members[tank] != start[tank] || f.Members[striker].dist(start[striker]) > .01 || !f.aidVisible(healer, tank) {
 		t.Fatal("expected a heal without moving the other two heroes", f.Progress.HP, f.Members)
 	}
+}
+
+func TestAidGeometryPostedAlly(t *testing.T) {
+	f, first := profileParty(t)
+	first.Chasing = false
+	e := f.foe("wood_wolf")
+	e.Chasing, e.Timer, e.Threat[tank] = true, 20, 400
+	f.Target = e.ID
+	f.Formation = "wedge"
+	f.Members = [3]point{{11, -3.5}, {5, -6.5}, {12.35, 1.09}}
+	f.Progress.HP[striker] = 2
+	f.Attack[healer] = .6
+	p := f.profilePair(healer).Normal
+	p.Moves = []string{}
+	p.Heal = 60
+	setProfile(t, f, healer, "normal", p)
+	path := filepath.Join(t.TempDir(), "corner.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(g, fieldCommand{Init: true})
+	if g.aidVisible(healer, striker) {
+		t.Fatal("expected cover before moving")
+	}
+	g.command(fieldOrder{Mode: "hold", Hero: g.Lineup[striker]})
+	start := g.Members
+	for range 45 {
+		pulse(g, fieldCommand{})
+		if g.Members[striker] != start[striker] || g.Members[tank] != start[tank] {
+			t.Fatal("displaced leader or held ally", g.Members)
+		}
+		if g.Progress.HP[striker] > 2 {
+			return
+		}
+	}
+	t.Fatal("ally stayed wounded", g.Members, g.Progress.HP, g.decisions)
 }
 
 func TestAidGeometryBasic(t *testing.T) {

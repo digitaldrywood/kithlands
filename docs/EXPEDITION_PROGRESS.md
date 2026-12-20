@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Healing around corners
+
+A healer could stay in range of the wolf but lose sight of a wounded ally holding position. TestAidGeometryPostedAlly reloads that encounter at the Old Mill and verifies that the healer restores HP without moving either teammate. TestAidGeometryCorridor checks both a narrow passage and a blind turn, including the return to range after recovery. The targeted AidGeometry, FiringLane, SpreadAtSpan, MobileFiringLane and CombatPosition tests and make balance-sim passed. These are server checks only.
+
 ## December 20 · Paws and boots on raised decks
 
 A wolf on a 104 mm raised test deck put its paws 104 mm below the surface. A goblin’s soles sank 54–64 mm. The rigs now sample the supporting surface under each foot. The headless field_creature_contact_test.gd checked both homeland gradients, both sizes, four headings and three elevations. Standing contact error peaked at 1.2 mm for paws and 9.12 mm for boots. In 48 steps through a lunge on each incline the lifted path differed from the bare path by at most 0.02 mm after subtracting the deck height.

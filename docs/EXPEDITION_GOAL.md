@@ -1515,4 +1515,4 @@ Added December 12 at the player's request.
 - [x] [Follow the healing target through release and return to combat](EXPEDITION_PROGRESS.md#december-19--facing-the-patient)
 - [x] [Step out of melee before circling back to ranged positions](EXPEDITION_PROGRESS.md#december-19--breaking-contact)
 - [x] [Avoid secondary melee threats and practice a two-way ranged fight](proofs/expedition-amber-NYl0iNOC/README.md).
-- [x] Position companions according to their reach, available cover and front line. Show incoming and outgoing ranged attacks and distinguish melee from ranged opponents on the target panel.
+- [x] Position companions according to their reach, available cover and front line. Show incoming and outgoing ranged attacks and distinguish melee from ranged opponents on the target panel. [Healing around corners](EXPEDITION_PROGRESS.md#december-20--healing-around-corners)
