@@ -57,10 +57,15 @@ func _impulse(actor: ACTOR, profile: Dictionary, reduced: bool) -> void:
 	var dt: float = profile.duration / 200.
 	check(actor.jump(profile, reduced), profile.style + " jump refused")
 	var heights := PackedFloat64Array()
+	var peak_shadow := 0.
+	var material := actor.shadow.material_override as ShaderMaterial
 	for index in 201:
 		actor._process(dt)
 		var body: Transform3D = bones.get_bone_global_pose(bones._ids.Traveler)
 		heights.append(bones.to_global(body * hip).y)
+		peak_shadow = maxf(peak_shadow, material.get_shader_parameter("lift"))
+	check(peak_shadow > .95 * profile.height * (.44 if reduced else 1.), "Missing shadow lift " + profile.style)
+	check(material.get_shader_parameter("lift") == 0., "Shadow did not settle " + profile.style)
 	var largest := 0.
 	for contact in [JUMP.TAKEOFF, JUMP.TOUCHDOWN]:
 		var event := roundi(contact * 200.) - 1

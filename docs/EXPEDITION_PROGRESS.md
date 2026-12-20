@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 19 · Shadows during flight
+
+The body shadow softens and spreads as the hero rises. Toe and fin contacts still depend on their own distance from the terrain. The shader uses the existing ground plane. Headless field_jump_test.gd --impulse checked lift and return to ground on all nine rigs with standard and reduced motion.
+
+In the Chrome comparisons the upper row uses the movement from 6f2ba6c4 and the lower row includes both bridge compensation and softer contact shading. Compare the climb from the [side](proofs/expedition-clearance-ehtHuijA/climb-230.webp), [rear](proofs/expedition-clearance-ehtHuijA/climb-rear-230.webp) and [follow camera](proofs/expedition-clearance-ehtHuijA/climb-play-230.webp) and the descent from the [side](proofs/expedition-clearance-ehtHuijA/descend-230.webp), [rear](proofs/expedition-clearance-ehtHuijA/descend-rear-230.webp) and [follow camera](proofs/expedition-clearance-ehtHuijA/descend-play-230.webp). The directional shadow remains visible at the apex. The contact change is easiest to see looking down at the deck.
+
+In the benchmark regions [Fenn](proofs/expedition-clearance-ehtHuijA/fenn-234.webp) and [Rook](proofs/expedition-clearance-ehtHuijA/rook-234.webp) jump from rest in the upper row and while moving below. A resident crosses the edge of the Rook crop. Both Chrome gait runs verified travel and reversal. Native comparisons remain open.
+
 ## December 19 · Protecting the split anvil supply
 
 A stale quote for A sharper edge used both ore and three gold even when Brann needed one ore. Wilderness quests now reserve one recovered item until its hand-in. Collecting it before reading all clues also counts. Pre-acceptance stock stays available and older saves keep their existing supply rules.

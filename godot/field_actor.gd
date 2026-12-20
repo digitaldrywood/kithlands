@@ -43,6 +43,7 @@ var hostile: bool
 var ground: RefCounted
 const PATCH_HEIGHT := .038
 var shadow := MeshInstance3D.new()
+var _shadow_lift := 0.
 var goal: Vector3
 const LUNGE_PEAK := .69
 const THROW_PEAK := .48
@@ -189,6 +190,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	if not enemy:
 		shadow.mesh.size = Vector2(2.1, 2.6)
 		dark.shader = preload("res://sole.gdshader")
+		dark.set_shader_parameter(&"lift", 0.)
 	else:
 		var span := Vector2(2.2, 3.36 if kind == "kiln_newt" else 2.18)
 		shadow.mesh.size = preload("res://creature_contact.gd").SPAN.get(kind, span) * _rest_scale.y
@@ -900,6 +902,10 @@ func _process(dt: float) -> void:
 func _project_contacts() -> void:
 	var mat := shadow.material_override as ShaderMaterial
 	mat.set_shader_parameter(&"standing", 1. - bones.fallen)
+	var lift: float = bones.leap.lift if jumping and not mount else 0.
+	if lift != _shadow_lift:
+		_shadow_lift = lift
+		mat.set_shader_parameter(&"lift", lift)
 	if bones.fallen >= 1.:
 		return
 	# Work in the sloped plane's coordinates so pitch, bank and nonuniform

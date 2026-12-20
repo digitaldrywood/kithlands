@@ -7,6 +7,7 @@ uniform vec4 toe_l;
 uniform vec4 heel_r;
 uniform vec4 toe_r;
 uniform float standing = 0.0;
+uniform float lift = 0.0;
 varying vec2 ground;
 
 void vertex() {
@@ -26,8 +27,10 @@ float contact(vec4 start, vec4 end) {
 }
 
 void fragment() {
-	float r = length(ground / vec2(0.675, 0.84));
+	float height = smoothstep(0.0, 1.0, lift);
+	float r = length(ground / vec2(0.675, 0.84)) / (1.0 + 0.34 * height);
 	float body = mix(0.76, 0.46, standing) * (1.0 - smoothstep(0.04, 0.96, r));
+	body *= 1.0 - 0.64 * height;
 	float feet = max(contact(heel_l, toe_l), contact(heel_r, toe_r));
 	float edge = max(abs(UV.x - 0.5), abs(UV.y - 0.5));
 	ALBEDO = vec3(0.012, 0.008, 0.024);
