@@ -1,10 +1,12 @@
 # Play the December 20 expedition
 
-[Open the latest preview](http://127.0.0.1:22114/) for roadside conversations, automatic action countdowns, creature warnings and dungeon quest offers. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
+[Open the latest preview](http://127.0.0.1:22114/) for story return details, roadside conversations, automatic action countdowns, creature warnings and dungeon quest offers. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22154/Kithlands.app) to play the same changes as the browser build at 144740a8. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22156/Kithlands.app) to play the same changes as the browser build at 45142242. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Make a promise at Sailcloth Quay](proofs/expedition-promises-RYGQW8ro/promise.webp). At dusk, click Moss or Nix while walking past the fire. Choose a boat to help. Return at night to hear what happened and claim your keepsake. While traveling, press L and use Local stories, then Other stories to check the meeting place and hour.
 
 [Watch Fenn’s automatic actions](proofs/expedition-auto-7f3XMFdo/healing.webp). During combat, check the line below the enemy’s health for your next automatic strike, shot or heal. The timer estimates readiness and changes when healing becomes more urgent. [During a boss fight](proofs/expedition-auto-7f3XMFdo/tank.webp), P2 means the second phase. The separate bar below the target counts down the enemy cast.
 
