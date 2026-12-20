@@ -2,6 +2,8 @@
 
 ## December 20 · Anchored facial expressions
 
+Build 713c1003 is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22091/Kithlands.app). Verified the served pack against the export, the unchanged development save, strict app signature, headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Rebuilding forge_heroes and forge_kin reproduced all nine GLBs byte for byte.
+
 [Combat expression close-ups](proofs/expedition-lips-25tCiLby/press.webp) and [ordinary creator views](proofs/expedition-lips-25tCiLby/creator.webp) show Alden, Mira, Vara, Brin, Sol, Fenn and Rook from top to bottom. Each row pairs the previous and revised face, then the previous and revised side view. The close-ups use separate Chrome exports with Focus at 1, the lids open, camera span 0.147 and yaw 0.48 and 1.34 radians. Hair, tusks and beards obscure some angles. The normal desktop exports used node client/e2e/expedition-headwear.mjs with the build port and --faces for character selection, headwear, creation, saving and reload.
 
 [Blender mesh samples](proofs/expedition-lips-25tCiLby/contact.csv) measure forward separation in millimeters from the underlying skull triangles. Positive numbers indicate open space. The worst rim sample on Brin moved 3.24 mm clear of the skin at full exertion. All seven revised rigs keep the rim just inside the skin and every sampled interior vertex in front. The central seam follows the lips. The seven GLBs shrank by 6,284 bytes in total. Kest and Oren kept their own geometry.
@@ -10,7 +12,7 @@
 
 ## December 20 · Keyboard equipment fitting
 
-Build a797e7d8 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22087/Kithlands.app). Verified the served pack against the export, the unchanged development save, strict app signature, headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Native graphics review remains open.
+Build a797e7d8 was tested on port 19728 and in the local Mac app. Verified the served pack against the export, the unchanged development save, strict app signature, headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview. Native graphics review remains open.
 
 In Chrome, [Inspect gear](proofs/expedition-fitting-sgIlrsqC/inspect-key.webp) opened the selected rare helmet. Tab focused [Try on](proofs/expedition-fitting-sgIlrsqC/try-key.webp), Enter fitted it for [preview](proofs/expedition-fitting-sgIlrsqC/equip-key.webp) and the next two stops were Equip and Lock. The server received no inventory command until Lock. The [locked helmet](proofs/expedition-fitting-sgIlrsqC/unlock-key.webp) showed Unlock. After unlocking it, [Salvage opened with Back selected](proofs/expedition-fitting-sgIlrsqC/salvage-back.webp). Escape [restored focus](proofs/expedition-fitting-sgIlrsqC/salvage-cancel.webp). Shift+Tab returned to Equip. [Equipping the helmet](proofs/expedition-fitting-sgIlrsqC/worn-key.webp) raised armor from 4 to 9 and power from 6 to 8.
 

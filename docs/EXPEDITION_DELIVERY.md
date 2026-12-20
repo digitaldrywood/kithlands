@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22087/Kithlands.app) to play the same changes as the browser build at a797e7d8. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22091/Kithlands.app) to play the same changes as the browser build at 713c1003. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+[Compare the combat expressions](proofs/expedition-lips-25tCiLby/press.webp). Each pair shows the original and revised mouth. Watch Fenn in the sixth row as the lips draw inward.
 
 Press B, select a wearable item and choose [Inspect gear](proofs/expedition-fitting-sgIlrsqC/inspect-key.webp). Tab to Try on and press Enter. Tab again for Equip or once more for Lock. Shift+Tab moves back. Escape [cancels a salvage review](proofs/expedition-fitting-sgIlrsqC/salvage-cancel.webp) and keeps the item selected.
 
