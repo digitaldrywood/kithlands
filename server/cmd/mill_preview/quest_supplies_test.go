@@ -379,6 +379,53 @@ func TestCompanionSupplyDirections(t *testing.T) {
 	}
 }
 
+func TestFlaxRouteTiming(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:cloth") {
+		t.Fatal("missing offer")
+	}
+	f.warp(f.place("farm").point)
+	check := func(site, verb string) {
+		t.Helper()
+		start := f.anchor()
+		var frame fieldFrame
+		f.questRows(&frame)
+		for _, row := range frame.Quests {
+			if row.ID == "cloth" {
+				if f.Beds[site].ID == "flax" && !strings.Contains(row.Description, f.economy.PlotGuides[site].Hint) {
+					t.Errorf("missing planted bed directions for %s in %s", site, row.Description)
+				}
+				if row.Action != "use:"+site || !strings.HasPrefix(row.Objective, verb) || f.anchor() != start {
+					t.Errorf("want %s at %s, got %s at %s", verb, site, row.Objective, row.Action)
+				}
+				return
+			}
+		}
+		t.Fatal("missing cloth")
+	}
+	f.Beds["farm"] = farmBed{ID: "flax", Due: f.Elapsed + 17, Watered: true}
+	f.Beds["orchard"] = farmBed{ID: "flax", Due: f.Elapsed + 1, Watered: true}
+	check("orchard", "Flax • 1s")
+	f.Elapsed += .8
+	check("orchard", "Flax • 1s")
+	f.Elapsed += .3
+	check("orchard", "Harvest Flax")
+	delete(f.Beds, "orchard")
+	f.warp(f.place("plot").point)
+	check("plot", "Plant Flax")
+	f.give("flax", 1)
+	check("farm", "Flax • 16s")
+	f.setCount("flax", 0)
+	f.Beds["farm"] = farmBed{ID: "flax", Due: f.Elapsed + 15, Fed: true}
+	check("farm", "Flax • 15s")
+	f.Beds["plot"] = farmBed{ID: "flax", Due: f.Elapsed + 3}
+	check("plot", "Water Flax")
+	f.Beds["plot"] = farmBed{ID: "flax", Due: f.Elapsed + 4, Watered: true}
+	f.Beds["farm"] = farmBed{ID: "flax", Due: f.Elapsed + 1, Watered: true}
+	check("plot", "Flax • 4s")
+}
+
 func TestCropDirectionsOccupiedPlots(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("farmer").point)

@@ -182,6 +182,30 @@ func TestCraftBudgetReservesIngredients(t *testing.T) {
 	}
 }
 
+func TestCommissionPartialCatch(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Gold = 4
+	for _, id := range []string{"mint", "sage", "pike"} {
+		f.setCount(id, 0)
+	}
+	f.setCount("brook", 1)
+	f.setCount("trout", 1)
+	r, ok := f.questRecipe(questDef{Event: "craft:brew"})
+	if !ok {
+		t.Fatal("missing brew recipe")
+	}
+	b := f.craftBudget(r, 2)
+	if b.sale != "" || b.destination != "camp" || !strings.Contains(b.text, "Catch Brook trout ×1") || !strings.Contains(b.text, "Sell Brown trout ×1") || !strings.Contains(b.text, "Sell Brook trout ×2") {
+		t.Fatal("expected to fish only for the uncovered two gold", b)
+	}
+	f.give("brook", 1)
+	ready := f.craftBudget(r, 2)
+	if ready.destination != "market" || ready.sale != "brook" || !strings.HasSuffix(b.text, strings.SplitN(ready.text, "\n", 2)[1]) {
+		t.Fatal("market directions diverged from the plan", b, ready)
+	}
+}
+
 func TestCommissionSpareCatch(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()

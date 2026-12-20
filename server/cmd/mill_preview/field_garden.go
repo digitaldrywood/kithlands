@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 )
 
@@ -197,7 +198,7 @@ func (f *fieldSession) bedLabel(plot string) string {
 	if !b.Watered && !b.Fed {
 		return "Water " + s.Name
 	}
-	return fmt.Sprintf("%s • %.0fs", s.Name, b.Due-f.Elapsed)
+	return fmt.Sprintf("%s • %.0fs", s.Name, max(1, math.Ceil(b.Due-f.Elapsed-1e-6)))
 }
 
 func (f *fieldSession) sow(plot, id string) {
@@ -220,6 +221,10 @@ func (f *fieldSession) sow(plot, id string) {
 	}
 }
 
+func (s seedKind) wateringTimeSaved() float64 {
+	return s.Duration * .25
+}
+
 func (f *fieldSession) tend(plot string) {
 	b, ok := f.Beds[plot]
 	if !ok {
@@ -232,7 +237,7 @@ func (f *fieldSession) tend(plot string) {
 		if !b.Watered && !b.Fed {
 			label = "water"
 			b.Watered = true
-			b.Due = max(f.Elapsed, b.Due-s.Duration*.25)
+			b.Due = max(f.Elapsed, b.Due-s.wateringTimeSaved())
 			f.Beds[plot] = b
 			f.dirty = true
 		}

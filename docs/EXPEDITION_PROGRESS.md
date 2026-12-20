@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Planning harvests and fish sales
+
+[Cloth for the ferryman](proofs/expedition-supply-D83R4L6R/cloth.webp) points to Cider Row east of Tess when that flax can be picked sooner than the nearer crop. A ripe bed still comes first. When the growing plants will yield too little, the journal considers a second planting on the way. Travel estimates use straight-line distance and movement speed. Obstacles can change the actual walking time.
+
+[The blue bottles](proofs/expedition-supply-D83R4L6R/brew.webp) needs nine more gold in this save. With a Brook trout and a Brown trout in the bag, one more Brook trout covers the difference. The journal used to ask for two. The sale plan keeps quest and recipe supplies aside.
+
+Compared both saves in headless Chrome at 1280 × 720 against f0405110. Checked the target, catch count, journal text and stationary party. Ran GOMAXPROCS=1 nice -n19 go test . -run '^Test(FlaxRouteTiming|ValePatch|CropDirections|Commission|CraftBudget|CompanionSharedField|CompanionSupply)' -count=1 and make balance-sim.
+
 ## December 20 · Keeping bracers clear of the reins
 
 On the original rigs the wrist guards crossed the tack in 16 of 36 starter outfit and body combinations during a hillside ride. The rider’s elbows now bend farther back. The bay, boar and ram have joined reins in front of the wrist. Nightfin and Moonclaw carry the line farther forward. The five GLBs grew by 4,620 bytes in total. Rebuilding with python3 scripts/rebuild_field_art.py --only mounts --only mount_boar --only mount_nightfin --only mount_moonclaw produced byte-identical models.

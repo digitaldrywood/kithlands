@@ -99,40 +99,66 @@ func (f *fieldSession) recoveryDirections(q questDef) questDef {
 	return q
 }
 
-func (f *fieldSession) cropSource(item string, allowPlanting bool) fieldSite {
-	var target fieldSite
-	if !allowPlanting && len(f.Beds) == 0 {
+func (f *fieldSession) cropSource(item string, missing int) fieldSite {
+	var ripe, target, empty fieldSite
+	if missing == 0 && len(f.Beds) == 0 {
 		return target
 	}
-	bestRank, bestDistance := 3, math.Inf(1)
+	at, speed := f.anchor(), f.moveSpeed(f.Leader)
+	seed := f.seed(item)
+	earliest, distance, vacant := math.Inf(1), math.Inf(1), math.Inf(1)
 	for _, site := range f.world.Sites {
 		if site.Kind != "plant" {
 			continue
 		}
 		bed := f.Beds[site.ID]
-		var rank int
-		switch {
-		case bed.ID == item && bed.Due <= f.Elapsed:
-			rank = 0
-		case bed.ID == item:
-			rank = 1
-		case allowPlanting && bed.ID == "" && f.economy.Plots[site.ID] == item:
-			rank = 2
-		default:
+		walk := site.dist(at)
+		if bed.ID == "" && f.economy.Plots[site.ID] == item && walk < vacant {
+			empty, vacant = site, walk
+		}
+		if bed.ID != item {
 			continue
 		}
-		distance := site.dist(f.anchor())
-		if rank < bestRank || rank == bestRank && distance < bestDistance {
-			target, bestRank, bestDistance = site, rank, distance
+		if bed.Due <= f.Elapsed {
+			if ripe.ID == "" || walk < ripe.dist(at) {
+				ripe = site
+			}
+			continue
+		}
+		if missing > 0 {
+			missing -= f.cropYield(seed, bed)
+		}
+		wait := bed.Due - f.Elapsed
+		if !bed.Watered && !bed.Fed {
+			wait -= seed.wateringTimeSaved()
+		}
+		ready := max(max(0, walk-bedReach)/speed, wait)
+		if ready < earliest || ready == earliest && walk < distance {
+			target, earliest, distance = site, ready, walk
+		}
+	}
+	if ripe.ID != "" {
+		return ripe
+	}
+	if missing > 0 && empty.ID != "" {
+		if target.ID == "" || vacant < distance {
+			return empty
+		}
+		roundTrip := max(0, vacant-bedReach) + max(0, target.dist(empty.point)-bedReach)
+		if roundTrip/speed < earliest {
+			return empty
 		}
 	}
 	return target
 }
 
 func (f *fieldSession) cropDirections(q questDef, missing int) questDef {
-	target := f.cropSource(q.Item, true)
+	target := f.cropSource(q.Item, missing)
 	if target.ID != "" {
 		q.To = target.ID
+		if guide, ok := f.economy.PlotGuides[target.ID]; ok && f.Beds[target.ID].ID == q.Item {
+			q.Description = guide.Hint + "\n" + q.Description
+		}
 		q.Objective = fmt.Sprintf("%s · Need %d more", f.bedLabel(target.ID), missing)
 		return q
 	}
@@ -427,11 +453,44 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 	for id, n := range r.Needs {
 		keep[id] = max(keep[id], n)
 	}
+	plan, remaining := f.catchSales(shop, short, keep, "", 0)
+	if remaining == 0 {
+		plan.text = line + plan.text
+		return plan
+	}
+	for _, tip := range f.economy.FishingIncome {
+		node := f.economy.Nodes[tip.Site]
+		fish := f.material(node.Item)
+		price := f.localBid(fish, shop.ID)
+		if keep[fish.ID] != 0 || !f.hasProfession(node.Profession) || price <= 0 {
+			continue
+		}
+		missing := (remaining + price - 1) / price
+		sale, _ := f.catchSales(shop, short, keep, fish.ID, missing)
+		landmark := f.place(tip.Landmark)
+		hint := fmt.Sprintf("Catch %s ×%d near %s. Look for ripples at the bank.\n", fish.Name, missing, landmark.Name)
+		objective := fmt.Sprintf("Fish for gold · %s ×%d", fish.Name, missing)
+		spot := f.place(tip.Site)
+		if spot.dist(f.anchor()) <= 12 {
+			objective = "Look for ripples · " + fish.Name
+			if f.Refill[spot.ID] > f.Elapsed {
+				objective = f.harvestHint(spot, fish.ID, missing)
+			}
+		}
+		return craftFunding{text: line + hint + sale.text, objective: objective, destination: landmark.ID}
+	}
+	return craftFunding{text: line}
+}
+
+func (f *fieldSession) catchSales(shop fieldSite, short int, keep map[string]int, extra string, amount int) (craftFunding, int) {
 	var plan craftFunding
 	remaining := short
 	for _, tip := range f.economy.FishingIncome {
 		fish := f.material(f.economy.Nodes[tip.Site].Item)
 		available := f.count(fish.ID) - keep[fish.ID]
+		if fish.ID == extra {
+			available += amount
+		}
 		price := f.localBid(fish, shop.ID)
 		if available <= 0 || price <= 0 {
 			continue
@@ -443,39 +502,17 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 		quantity := min(available, (remaining+price-1)/price)
 		if plan.sale == "" {
 			plan = craftFunding{
-				text: line + "At " + shop.Name + ", choose Sell. ", destination: shop.ID, sale: fish.ID,
+				text: "At " + shop.Name + ", choose Sell. ", destination: shop.ID, sale: fish.ID,
 				objective: fmt.Sprintf("Sell %s ×%d at %s", fish.Name, quantity, shop.Name),
 			}
 		}
 		plan.text += fmt.Sprintf("Sell %s ×%d for %d gold.\n", fish.Name, quantity, quantity*price)
 		remaining -= quantity * price
 		if remaining <= 0 {
-			return plan
+			return plan, 0
 		}
 	}
-	for _, tip := range f.economy.FishingIncome {
-		node := f.economy.Nodes[tip.Site]
-		fish := f.material(node.Item)
-		price := f.localBid(fish, shop.ID)
-		if keep[fish.ID] != 0 || !f.hasProfession(node.Profession) || price <= 0 {
-			continue
-		}
-		quantity := (short + price - 1) / price
-		sale := fmt.Sprintf("At %s, choose Sell. Sell %s ×%d for %d gold.\n", shop.Name, fish.Name, quantity, quantity*price)
-		missing := quantity - f.count(fish.ID)
-		landmark := f.place(tip.Landmark)
-		hint := fmt.Sprintf("Catch %s ×%d near %s. Look for ripples at the bank.\n", fish.Name, missing, landmark.Name)
-		objective := fmt.Sprintf("Fish for gold · %s ×%d", fish.Name, missing)
-		spot := f.place(tip.Site)
-		if spot.dist(f.anchor()) <= 12 {
-			objective = "Look for ripples · " + fish.Name
-			if f.Refill[spot.ID] > f.Elapsed {
-				objective = f.harvestHint(spot, fish.ID, missing)
-			}
-		}
-		return craftFunding{text: line + hint + sale, objective: objective, destination: landmark.ID}
-	}
-	return craftFunding{text: line}
+	return craftFunding{}, remaining
 }
 
 func (f *fieldSession) fundingLead(row *journalEntry, budget craftFunding) fieldSite {
@@ -566,7 +603,7 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 		if held >= r.Needs[id] {
 			continue
 		}
-		site := f.cropSource(id, false)
+		site := f.cropSource(id, 0)
 		if site.ID == "" {
 			unplanted = append(unplanted, id)
 		} else if crop.ID == "" || f.Beds[site.ID].Due < f.Beds[crop.ID].Due {
