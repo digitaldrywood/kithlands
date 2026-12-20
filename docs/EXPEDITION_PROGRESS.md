@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Keeping bracers clear of the reins
+
+On the original rigs the wrist guards crossed the tack in 16 of 36 starter outfit and body combinations during a hillside ride. The rider’s elbows now bend farther back. The bay, boar and ram have joined reins in front of the wrist. Nightfin and Moonclaw carry the line farther forward. The five GLBs grew by 4,620 bytes in total. Rebuilding with python3 scripts/rebuild_field_art.py --only mounts --only mount_boar --only mount_nightfin --only mount_moonclaw produced byte-identical models.
+
+Godot --headless with scripts/field_jump_test.gd -- --bracers tested 102 frames at 30 Hz per ride, four body builds per mount, starter materials and the rare wrist materials available to each default role. [All 64 combinations](proofs/expedition-reins-EqbbCVO4/contact.csv) passed with hand, stirrup and seat errors below 0.04 mm. The test checks cuff edges against neck, head and bridle triangles and the reverse direction at the bridle. The separate --contacts-only run passed 72 trials including 30, 60 and 120 Hz and uneven frames. These checks do not cover every class, rarity or camera angle.
+
+[Six running jumps in Chrome](proofs/expedition-reins-EqbbCVO4/jumps.mp4) show the bay, boar and ram above the drake, Nightfin and Moonclaw. Used expedition-mount.mjs --motion-strip --close --profile --landing-run with isolated vendor saves wearing rare wrist gear. Inspected launch, flight, extension and recovery. Each ride covered over eight metres, with at most 17 ms between recorded frames. The first three captures used export 22271. The others used 22273 with the final Nightfin adjustment. Native visual inspection is pending.
+
 ## December 20 · Keeping companions visible during targeting
 
 [Rook behind a Briar Wolf](proofs/expedition-shared-view-z1QIRMb2/rook.webp) shows the old marker on the left and the compact arrow on the right. These are crops of the same staged 1280 × 720 encounter. The fixed target panel remains visible. Overhead health bars yield when they would cover a party member, and secondary cast labels and ordinary enemy names look for space around the party. [The Iron Steward and the Ink Moth](proofs/expedition-shared-view-z1QIRMb2/lock.webp) still have full markers when space permits. The portrait touch simulation switched enemies twice without changing the leader using node client/e2e/expedition-party-battle.mjs 22269 --cycle --tall. Physical tablet review is pending.

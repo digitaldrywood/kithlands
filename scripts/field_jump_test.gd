@@ -147,6 +147,20 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if "--bracers" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for card in CAREERS.roster():
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
+			var materials := [card.starter_armor]
+			for piece in economy.equipment:
+				if piece.slot == "wrists" and piece.role == card.role and piece.armor_type not in materials:
+					materials.append(piece.armor_type)
+			for material in materials:
+				for appearance in ["000000", "100000", "200000", "300000"]:
+					_bracers(card, profile, economy.mounts[card.id].model, appearance, material)
+		if "--bracers" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--impact" in OS.get_cmdline_user_args():
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)
@@ -636,6 +650,94 @@ func _rider_grip(actor: ACTOR, model: String) -> Vector2:
 			var sole := bones.to_global(foot * Vector3(0., -.09 if model == "drake" else -.108, .10 * legs[i].size))
 			slip = maxf(slip, sole.distance_to(saddle.to_global(tread * flip)))
 	return Vector2(gap, slip)
+
+
+func _mesh_edges(mesh: Mesh, bounds := AABB()) -> PackedVector3Array:
+	var vertices := mesh.get_faces()
+	var unique := {}
+	for i in vertices.size():
+		var a := vertices[i]
+		var b := vertices[i - 2 if i % 3 == 2 else i + 1]
+		if bounds.has_volume() and not bounds.intersects_segment(a, b):
+			continue
+		unique[[a, b] if a < b else [b, a]] = true
+	var lines := PackedVector3Array()
+	for edge in unique:
+		lines.append(edge[0])
+		lines.append(edge[1])
+	return lines
+
+
+func _pierces(surface: TriangleMesh, lines: PackedVector3Array) -> bool:
+	for i in range(0, lines.size(), 2):
+		if surface.intersect_segment(lines[i], lines[i + 1]):
+			return true
+	return false
+
+
+func _bracers(card: Dictionary, profile: Dictionary, model: String, appearance: String, material: String) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0., "appearance": appearance}, false)
+	var item := {"role": card.role, "slot": "wrists", "armor_type": material, "rarity": "rare", "equipped": true}
+	actor.attire.refresh([item], card.role, card.title, card)
+	actor.set_mount(model)
+	var label := "%s %s %s" % [model, appearance, material]
+	var bones: Skeleton3D = actor.bones
+	var surfaces := {}
+	for part in [actor.mount._crest, actor.mount._poll, actor.mount._bridle]:
+		if not surfaces.has(part):
+			surfaces[part] = part.mesh.generate_triangle_mesh()
+	var cuffs := {}
+	var bridle: MeshInstance3D = actor.mount._bridle
+	for side in ["L", "R"]:
+		var cuff: MeshInstance3D = actor.attire._anchors[side]
+		var lines := _mesh_edges(cuff.mesh)
+		check(cuff.visible and not lines.is_empty(), label + " missing cuff")
+		cuffs[bones.find_bone("Wrist" + side)] = {
+			"mesh": cuff.mesh, "lines": lines, "poses": [], "bounds": AABB()
+		}
+	var field := preload("res://field_footing.gd").new()
+	field.grades.append(preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.)))
+	actor.ground = field
+	actor.mount.ground = field
+	actor.position = Vector3(-205., 0., 0.)
+	actor.goal = actor.position
+	actor._stride.reset(actor.position)
+	var contact := Vector3.ZERO
+	for tick in 102:
+		if tick >= 12 and tick % 3 == 0:
+			actor.goal += Vector3.RIGHT * .667
+		if tick == 36:
+			check(actor.jump(profile, false), label + " missed jump")
+		actor._process(1. / 30.)
+		var grip := _rider_grip(actor, model)
+		contact = contact.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
+		for wrist in cuffs:
+			var cuff: Dictionary = cuffs[wrist]
+			var pose := bones.global_transform * bones.get_bone_global_pose(wrist)
+			for part in surfaces:
+				var relative: Transform3D = part.global_transform.affine_inverse() * pose
+				if _pierces(surfaces[part], relative * cuff.lines):
+					check(false, "%s %s crossed %s at %d" % [label, bones.get_bone_name(wrist), part.name, tick])
+					actor.free()
+					return
+				if part == bridle:
+					var bounds: AABB = relative * cuff.mesh.get_aabb()
+					cuff.bounds = bounds if cuff.poses.is_empty() else cuff.bounds.merge(bounds)
+					cuff.poses.append(relative.affine_inverse())
+	for wrist in cuffs:
+		var cuff: Dictionary = cuffs[wrist]
+		var surface: TriangleMesh = cuff.mesh.generate_triangle_mesh()
+		var lines := _mesh_edges(bridle.mesh, cuff.bounds.grow(.001))
+		for tick in cuff.poses.size():
+			if _pierces(surface, cuff.poses[tick] * lines):
+				check(false, "%s rein pierced %s at %d" % [label, bones.get_bone_name(wrist), tick])
+				break
+	check(contact[contact.max_axis_index()] < .002, label + " lost riding contact " + str(contact))
+	print(label, " bracers clear, hand/foot/seat error ", contact)
+	actor.free()
 
 
 func _crest_points(poll: MeshInstance3D) -> PackedVector3Array:

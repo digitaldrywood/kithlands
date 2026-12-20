@@ -544,7 +544,7 @@ func hold_reins(bones: Skeleton3D) -> void:
 	for side in ["L", "R"]:
 		var mirror := Vector3(-1. if side == "L" else 1., 1., 1.)
 		var goal := frame * (_rein_grip * mirror)
-		var pole := Vector3(.24, -.85, -.35) * mirror
+		var pole := Vector3(.48, -.61, -.81) * mirror
 		preload("res://field_volley.gd").reach(bones, side, goal, pole)
 
 
