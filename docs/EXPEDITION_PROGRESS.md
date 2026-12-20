@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Delivering away from the pin
+
+Kit gives the extra material at turn-in. The journal names the tracked island, and the delivery prompt names the island underfoot and its bonus. Changing the pin leaves that local offer intact. H still hides all prompts.
+
+Inspected two headless Chrome runs with Gull oven tracked. [Keyboard at Little Lock](proofs/expedition-delivery-FmYqGiiy/play.webp) showed iron ore. [Portrait touch at Driftwood kitchen](proofs/expedition-delivery-FmYqGiiy/touch.webp) showed flax. Both confirmed 1/3 after delivery. Run client/e2e/expedition-council.mjs with the build port followed by alden --local-stop --keyboard or alden --local-stop --stop=2 --portrait. The Go test TestFirstBasket reproduced the empty prompt for all three islands before the change. It now checks the mismatched pin, later deliveries, reload and actual reward counts. All TestFirstBasket, TestBakery and TestDetour cases passed, along with make balance-sim, 17 client tests and the Vite build.
+
 ## December 20 · Space around the vents
 
 A basalt cluster stood 27 cm from the vent center. Its fading columns obscured the glowing opening in the [old view on the left](proofs/expedition-columns-UJSFXH3w/vent.webp). Ashfall now reserves space for each vent before placing the cliffs. The same seed retained 186 of 216 clusters. The [nine camera angles](proofs/expedition-columns-UJSFXH3w/orbit.webp) show the opening throughout the arc. Some foreground branches still show the fade pattern near the edges.

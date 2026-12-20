@@ -1496,7 +1496,26 @@ func TestFirstBasket(t *testing.T) {
 					}
 				}
 				stop := f.place(stopID(id, (first+i)%3+1))
+				pin := stopID(id, (first+1)%3+1)
+				if i == 0 {
+					f.trackDetourStop(pin)
+				}
 				f.warp(stop.point)
+				frame := f.frame(false)
+				index := slices.IndexFunc(frame.Nearby, func(o fieldOption) bool { return o.ID == stop.ID })
+				if index < 0 {
+					t.Fatal("missing delivery prompt", frame.Nearby)
+				}
+				want := ""
+				if i == 0 {
+					want = stop.Name + "\nAt turn-in · " + f.material(item).Name
+					if frame.Detour.Destination != pin || f.firstBasket(d) != nil {
+						t.Fatal("approach changed the route or committed the gift")
+					}
+				}
+				if got := frame.Nearby[index].Preview; got != want {
+					t.Fatalf("delivery preview %q, want %q", got, want)
+				}
 				f.visitDetour(stop)
 			}
 			path := filepath.Join(t.TempDir(), "basket.json")

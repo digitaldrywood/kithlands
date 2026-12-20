@@ -861,7 +861,15 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		if stop := f.firstBasket(d); stop != nil {
 			row.Description += "\n" + stop.FirstBasket.Line
 		} else if gift := aim.FirstBasket; gift != nil && t.load && t.count == 0 {
-			row.Description = fmt.Sprintf("First delivery here earns %s.\n%s\n%s", f.material(gift.Item).Name, gift.Tip, row.Description)
+			row.Description = fmt.Sprintf("First delivery to %s earns %s.\n%s\n%s", aim.Name, f.material(gift.Item).Name, gift.Tip, row.Description)
+			for i, nearby := range frame.Nearby {
+				for n, stop := range p.Stops {
+					if stop.FirstBasket != nil && nearby.ID == stopID(d.ID, n) {
+						frame.Nearby[i].Preview = stop.Name + "\nAt turn-in · " + f.material(stop.FirstBasket.Item).Name
+						break
+					}
+				}
+			}
 		}
 	}
 	if t.active && flexible {

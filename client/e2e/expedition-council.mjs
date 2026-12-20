@@ -414,6 +414,9 @@ async function run() {
     const here = await frame((f) => f.nearby?.some((o) => o.id === id));
     assert.equal(here.detour.destination, id);
     if (stop.firstBasket) {
+      const delivery = here.nearby.find((o) => o.id === id);
+      assert(delivery.preview.startsWith(stop.name + "\nAt turn-in · "));
+      await shot("delivery");
       await press("j");
       await shot("first-basket");
       assert(here.quests[0].description.includes(stop.firstBasket.tip));
@@ -431,6 +434,19 @@ async function run() {
         assert(result.quests[0].description.includes(choices[0].preview));
         assert(!result.quests[0].description.includes(stop.firstBasket.tip));
         await shot("new-stop");
+        assert.equal(
+          result.nearby.find((o) => o.id === id).preview,
+          delivery.preview,
+        );
+        await press("j");
+        await shot("off-route");
+        const delivered = frame((f) => f.detour?.lit === mask);
+        if (keyboard) await press("f");
+        else await page.touchscreen.tap(640, 866);
+        const after = await delivered;
+        assert(!after.detour.cargo);
+        assert(after.quests[0].description.includes(stop.firstBasket.line));
+        await shot("delivered");
       }
       assert.deepEqual(errors, []);
       return;
