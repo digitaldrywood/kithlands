@@ -2,13 +2,15 @@
 
 ## December 20 · Walking around the party after a lesson
 
+Build 7b729b7f is live on port 22114 and in the [local Mac app](../client/tmp/expedition-22117/Kithlands.app). Port 19728 still serves feac8174. Both served packs matched their exports.
+
 [Pip leaving the forge before and after the change](proofs/expedition-passing-sbgZLwrd/passing.webp). The top row shows Pip walking through Alden. The lower row shows the return across the paving and into the lane. The route accounts for the standing party and a mounted leader when the lesson ends. Saving midwalk keeps the same bend. A player can still move into the route after departure, and tight spaces can limit clearance.
 
 Headless Chrome with node client/e2e/expedition-party.mjs 22114 --instructor --crossing --mouse failed on the previous export at 0.073 m. The same test on 22116 passed at 1.390 m minimum sampled separation. TestRoundPartyClearance measured a minimum of 1.367 m at 30, 60 and 120 Hz. The round tests, go vet ./cmd/mill_preview, make balance-sim, 880 client tests, Vite build, local Mac signature and isolated headless arrival passed. The earlier make test reached its 25-minute timeout during TestWildJourney. That test passed separately in 23.6 seconds. The full suite retry is pending.
 
 ## December 20 · Finding a paused guide
 
-Build 1592aafd is available on port 22114 with separate preview saves and in the [153 MiB local Mac app](../client/tmp/expedition-22113/Kithlands.app). Port 19728 retained the connected player’s prior build. Both served packs matched their exports. The new app passed strict signature verification and headless creation, arrival and shutdown. Go vet for cmd/mill_preview, make balance-sim, the 880 client tests and Vite build passed. Vite warned about large chunks. Native Metal rendering remains to be reviewed.
+Build 1592aafd was available on port 22114 with separate preview saves and in the 153 MiB local Mac app. Port 19728 retained the connected player’s prior build. Both served packs matched their exports. The new app passed strict signature verification and headless creation, arrival and shutdown. Go vet for cmd/mill_preview, make balance-sim, the 880 client tests and Vite build passed. Vite warned about large chunks. Native Metal rendering remains to be reviewed.
 
 [Bren after the party leaves and returns](proofs/expedition-shifts-dTa936OQ/guide.webp). The quest tracker, journal, map and waypoint now share the paused guide’s location. In the three-person Alden test the original meeting place was 5 m away. The guide was 7 m east. All three displays showed the latter. When the objective already names the speaker, the action reads Start conversation.
 

@@ -2,11 +2,13 @@
 
 [Open the latest preview](http://127.0.0.1:22114/) for the instructor and quest tracker changes. It uses expedition-preview.json. [Continue the existing game](http://127.0.0.1:19728/) on build feac8174 with expedition-dev.json. These local previews and the Mac app use separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22113/Kithlands.app) to play the same changes as the browser build at 1592aafd. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22117/Kithlands.app) to play the same changes as the browser build at 7b729b7f. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
 [Pause an escort and return with a party](proofs/expedition-shifts-dTa936OQ/guide.webp). Compare the distance in the tracker, journal and map. Walk up and select Start conversation to resume.
+
+[Watch Pip walk around your party](proofs/expedition-passing-sbgZLwrd/passing.webp) when you finish a lesson at the forge after the watch changes.
 
 [Watch Pip finish a late lesson](proofs/expedition-shifts-dTa936OQ/shift.webp). You can accept the next lesson on the walk back to the square.
 
