@@ -2,9 +2,11 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22050/Kithlands.app) to play the same changes as the browser build at ba86c10f. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22055/Kithlands.app) to play the same changes as the browser build at 7c093b46. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+Open Compare on Choose Your Hero and select a class. The smaller numbers show what you gain or lose if you switch. For example, [switching from Pine Hunter to Mill Warden](proofs/expedition-deltas-s1NLme2C/hunter.webp) gives Alden 5 more HP and 1 more armor, but costs 5.7 metres of reach. You can change your mind until you choose Begin Adventure.
 
 In a fight with Reduced Motion on, zoom in and switch from your tank to a healer at range. The [camera keeps both the healer and target in view](proofs/expedition-framing-2oHkK0bO/hold.webp). In portrait mode the XP and journal shortcuts return when combat ends. Wave counts stay visible during a defense.
 
