@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Guard positions on slopes
+
+Set Position now uses the same terrain intersection as movement and spirit travel. Before the change, 18 of 27 guard commands missed their ground targets. The largest error was 2.551 m on Kest’s shelf. Headless scripts/field_travel_camera_test.gd now checks each homeland at the base, halfway up and at the crest. All 27 outgoing orders landed within 2 mm of the requested coordinates. The server still checks reachability and the 10 m limit.
+
+[Place Mira and resume following](proofs/expedition-guard-bcUApYWT/guard.webp). Headless Chrome expedition-party.mjs 22106 --position checked that only the chosen companion held the post and that Follow cleared it. The Chrome run used level ground at the mill.
+
 ## December 20 · Market roofs and fountain
 
 Build 503c1cbf is live on port 19728 and in the [152 MiB local Mac app](../client/tmp/expedition-22105/Kithlands.app). The served pack matched the export and the development save stayed unchanged. Strict signature verification, headless arrival and shutdown, go vet ./cmd/mill_preview, 880 client tests and the client build passed. Vite warned about large chunks.

@@ -944,6 +944,10 @@ static func pick_supply(view: Camera3D, mouse: Vector2, bases: Dictionary, touch
 	return chosen
 
 
+func ground_at(mouse: Vector2) -> Variant:
+	return region.footing.pick(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+
+
 func handle_click(event: InputEventMouseButton) -> void:
 	if tactics.pending:
 		tactics.position_member(event.position)
@@ -957,7 +961,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 	var mouse: Vector2 = event.position
 	if spirits.departed():
 		if spirits.stage == "spirit":
-			var ground = region.footing.pick(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+			var ground = ground_at(mouse)
 			if ground != null:
 				navigate(Vector2(ground.x, ground.z))
 		return
@@ -984,9 +988,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 				return
 		order("use:" + site)
 		return
-	var point = region.footing.pick(
-		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
-	)
+	var point = ground_at(mouse)
 	if point != null:
 		navigate(Vector2(point.x, point.z))
 

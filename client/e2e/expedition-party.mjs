@@ -753,6 +753,23 @@ try {
     await click(580, 184);
     await shot("trails");
     assert.deepEqual(errors, []);
+  } else if (process.argv.includes("--position")) {
+    await page.keyboard.press("t");
+    await shot("orders");
+    await click(966, 120);
+    await shot("companion");
+    await click(960, 244);
+    await shot("choose-ground");
+    await page.mouse.click(818, 388);
+    const marked = await snapshot((f) => f.party[2].post);
+    assert(!marked.party[0].post && !marked.party[1].post);
+    await shot("guarding");
+    await page.keyboard.press("t");
+    await shot("posted");
+    await click(640, 244);
+    await snapshot((f) => !f.party[2].post);
+    await shot("following");
+    assert.deepEqual(errors, []);
   } else if (process.argv.includes("--actions")) {
     const mouse = process.argv.includes("--mouse");
     await page.locator("#canvas").focus();

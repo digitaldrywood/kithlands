@@ -65,10 +65,35 @@ func _run() -> void:
 	_mouse_exit(game, false)
 	_mouse_exit(game, true)
 	_touch_view(game)
+	_guard_positions(game, game.state.party[slot].hero_id)
 	unload_current_scene()
 	await create_timer(.35).timeout
 	print("Travel sightline checks complete")
 	quit(int(failed))
+
+
+func _guard_positions(game, hero: String) -> void:
+	var camera: Camera3D = game.camera
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var banks: Array = game.region.footing.grades
+	_check(banks.size() == 9, "Expected nine homeland slopes")
+	for bank in banks:
+		var uphill: Vector2 = bank.gradient.normalized()
+		for fraction in [0., .5, 1.]:
+			var distance: float = (bank.offset + bank.rise * fraction) / bank.gradient.length()
+			var point: Vector2 = bank.center + uphill * distance
+			var target := Vector3(point.x, bank.height(point), point.y)
+			camera.look_at_from_position(target + Vector3(-4.4, 8.25, 11.65), target)
+			click.position = camera.unproject_position(target)
+			game.tactics._post(hero, "Set position")
+			game.handle_click(click)
+			var order: Dictionary = game.link.intent.get("order", {})
+			_check(order.get("hero") == hero and order.get("mode") == "guard", "Guard order missing")
+			var aim := Vector2(order.get("x", INF), order.get("z", INF))
+			_check(aim.distance_to(point) < .002, "Guard missed %s by %.3f m" % [point, aim.distance_to(point)])
+			game.link.intent.erase("order")
 
 
 func _bystanders(game) -> void:

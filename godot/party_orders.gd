@@ -570,10 +570,7 @@ func _post(hero: String, title: String) -> void:
 
 
 func position_member(mouse: Vector2) -> void:
-	var cam: Camera3D = game.camera
-	var p = Plane(Vector3.UP, 0).intersects_ray(
-		cam.project_ray_origin(mouse), cam.project_ray_normal(mouse)
-	)
+	var p = game.ground_at(mouse)
 	if p != null:
 		game.link.intent.order = {"hero": pending, "mode": "guard", "x": p.x, "z": p.z}
 	cancel()
