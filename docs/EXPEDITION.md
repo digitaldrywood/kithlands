@@ -168,6 +168,8 @@ In Equipment choose Appearance to preview changes for the selected hero.
 Choose Apply to save or Cancel to discard. Personal packs store spare gear
 and protect it from sale and salvage.
 
+Bulk sale and salvage skip starter quest rewards, homecoming heirlooms and companion keepsakes. You can still review and dispose of them individually. Check the [one-time item warning](proofs/expedition-heirlooms-wl7HUm2M/warnings.webp) before confirming. For older saves, use Lock in Inspect gear if an heirloom no longer has a matching receipt.
+
 ## After a fight
 
 **Manual pickup is the default.** You earn XP immediately. Gold and items stay with the fallen enemy. Look for gold sparks or the Loot button above the action bar. Click or tap the body, or press **Y** to inspect the indicated drop. Nearby quest items take priority. Press the loot key again or choose **Next** to switch bodies. If you bound Y to a skill, check the prompt for the replacement key.
@@ -182,17 +184,8 @@ New gold appears briefly on the bag above your total.
 
 ## First journey
 
-1. Choose an ancestry. Select **Explore homeland** to compare village life
-   and workshops. Choose **Back to classes** and pick one of three classes. Drag to rotate the preview.
-   Enter a name or leave the default, then select Begin adventure. Your first
-   hero starts alone, at level one in their homeland. Press J for the next
-   objective. Leaving an origin preserves completed steps. During a trial,
-   use its on-screen controls. Z undoes a move, R resets the board and G
-   guides one step. Guidance awards story credit but skips mastery.
-2. At camp or an inn, choose **Add hero** or press R. Choose a portrait,
-   open Classes and start a recruitment story. Complete it to unlock the
-   companion. A new role joins automatically. For an occupied role, choose
-   Replace in the roster. Each named hero can join only once.
+1. Choose an ancestry and select **Explore homeland** to compare villages and workshops. Choose **Back to classes** to see four or five classes for your ancestry. Drag to rotate the preview. Enter a name or keep the default and select **Begin adventure**. You start alone at level one. Press J for the next objective. If you leave your homeland, the game remembers completed steps. During a trial, Z undoes a move, R resets the board and G guides one step. Guidance awards story credit but skips mastery.
+2. After homecoming, choose [Quest solo](proofs/expedition-solo-uQvGvjvJ/home.webp) to see [your next lead](proofs/expedition-solo-uQvGvjvJ/journal.webp). If you already pinned a quest, [the journal keeps it selected](proofs/expedition-solo-uQvGvjvJ/touch.webp). Travel to the quest giver and accept the work in person. For a companion, press R at camp or an inn. Choose a portrait, open Classes and complete the recruitment story. A new role joins automatically. For an occupied role, choose Replace in the roster. Each named hero can join only once.
 3. W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless Q is assigned to a skill. Hold the right mouse button to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Drag left to look around while moving. Scroll to zoom. Home or backslash restores the camera. Hold Shift to slow down, or click the ground. Enemies detect the company. Click or
    Tab to target. Press Enter or right-click to pursue. On touch, tap the target panel to close the distance. Use 1–8 for abilities and 9 for
    ancestry. Reassign slots under F9 → Action keys. Move out of warning circles. Shift+F changes formation and F1–F3

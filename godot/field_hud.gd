@@ -305,6 +305,8 @@ func _ready() -> void:
 				ordered.emit("guide:recruit:" + steps.recruit_id)
 			else:
 				ordered.emit("guide:companions" if steps.recruiting else "guide:seen")
+				if steps.quest_solo:
+					journal.emit()
 	)
 	sheet.add_child(joystick)
 	joystick.visible = false

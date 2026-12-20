@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Leaving camp alone
+
+After the founder returns, [Quest solo](proofs/expedition-solo-uQvGvjvJ/home.webp) opens the journal. In Chrome at 1087 × 843, Alden saw [Elin’s first lead](proofs/expedition-solo-uQvGvjvJ/journal.webp), closed the journal and used R to [review Rook](proofs/expedition-solo-uQvGvjvJ/roster.webp). Mira’s [pinned cooking quest](proofs/expedition-solo-uQvGvjvJ/touch.webp) stayed selected at 720 × 1280 with touch emulation. The only action sent on either save was guide:companions. Both leaders stayed in place, with no quest accepted and no new recruit. The headless journal test passed.
+
 ## December 19 · Keeping the first rewards
 
 Starter quest rewards and homecoming heirlooms are excluded from both bulk actions. The individual [sale reviews at Bram’s shop](proofs/expedition-heirlooms-wl7HUm2M/warnings.webp) identify the one-time rewards before confirmation. No item was sold. Tests covered stronger duplicates for all nine origins, stale sale and salvage commands, both individual warnings and two reloads. Older saves recover heirloom identity if the matching story receipt still has the gear and hero IDs. Once the receipt has expired there is no reliable way to identify an unmarked heirloom. Use Lock on those older items. Career rewards, errand gear, keepsakes, bulk disposal, salvage and go vet ./cmd/mill_preview passed.

@@ -158,8 +158,18 @@ func _check_openings() -> void:
 	steps.refresh(hud, Vector2.ZERO)
 	assert(steps.gear.visible and steps.gear_id == "ring" and steps.help.text == "Recruit" and steps.recruit_id.is_empty())
 	assert(steps.gear.get_rect().end.x <= steps.help.position.x and steps.help.get_rect().end.x <= steps.skip.position.x)
+	hud.info.roster.append({"id":"mira", "name":"Mira", "role":"Healer", "available":false})
+	hud.info.recruit_options = [{"hero":"rook", "role":"DPS"}, {"hero":"mira", "role":"Healer"}]
+	for touch in [false, true]:
+		hud.touch = touch
+		steps.refresh(hud, Vector2.ZERO)
+		assert(steps.quest_solo and steps.skip.text == "Quest solo" and steps.help.text == "Roster")
+		assert(steps.gear.get_rect().end.x <= steps.help.position.x and steps.help.get_rect().end.x <= steps.skip.position.x)
+		assert(steps.skip.get_rect().end.x <= steps.size.x)
+	hud.info.erase("recruit_options")
 	hud.info.inventory[0].owner_id = "alden"
 	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.quest_solo and steps.skip.text == "Skip")
 	assert(not steps.gear.visible and steps.help.text == "View Rook" and steps.help.position.x == 11)
 	pick.checkpoint = {"progress":"3 / 10"}
 	steps.refresh(hud, Vector2.ZERO)

@@ -30,6 +30,7 @@ var destination_offset := Vector3.ZERO
 var direction := Vector2.ZERO
 var advanced := false
 var recruiting := false
+var quest_solo := false
 var recruit_id := ""
 
 
@@ -70,6 +71,8 @@ func _ready() -> void:
 	text.position = Vector2(13, 34)
 	text.size = Vector2(256, 45)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for button in [gear, help, skip]:
+		button.clip_text = true
 	help.position = Vector2(11, 84)
 	help.size = Vector2(164, 41)
 	skip.text = "Skip"
@@ -202,9 +205,18 @@ func _show_candidates(info: Dictionary) -> bool:
 			choice.accessibility_name = "Review %s, %s, %s" % [hero.name, option.role, status]
 			choice.show()
 			break
-	title.text = "Who will join you?"
+	title.text = "Recruit or quest solo"
 	text.hide()
 	help.text = "Roster" if gear.visible else "All heroes"
+	skip.text = "Quest solo"
+	skip.tooltip_text = "Open the journal. Recruit later from the roster."
+	skip.position.x = 168
+	skip.size.x = 101
+	help.position.x = 91 if gear.visible else 11
+	help.size.x = 72 if gear.visible else 151
+	if gear.visible:
+		gear.text = "Gear"
+		gear.size.x = 74
 	return true
 
 
@@ -290,6 +302,12 @@ func refresh(hud, at: Vector2) -> void:
 			recipient = {"id": member.hero_id, "role": member.role}
 	gear_id = _heirloom(hud.info, recipient) if recipient else ""
 	gear.visible = not gear_id.is_empty()
+	quest_solo = recruiting and joined.is_empty() and hud.info.party.size() == 1 and _show_candidates(hud.info)
+	if quest_solo:
+		return
+	skip.tooltip_text = ""
+	gear.text = "Inspect gear"
+	gear.size.x = 106
 	if joined:
 		help.text = "Roster" if gear.visible else "View in roster"
 	help.position.x = 122 if gear.visible else 11
@@ -315,8 +333,6 @@ func refresh(hud, at: Vector2) -> void:
 					break
 		return
 	if recruiting:
-		if _show_candidates(hud.info):
-			return
 		_recruitment(hud.info)
 		if gear.visible:
 			help.text = "Recruit"
