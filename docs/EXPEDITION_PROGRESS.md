@@ -2,6 +2,8 @@
 
 ## December 20 · Changing targets during pickup
 
+Build 67041d91 is available on port 19728 and in the [Mac app](../client/tmp/expedition-22064/Kithlands.app). Verified the served pack, unchanged development save, local signature, isolated headless hero creation, arrival and shutdown. Go vet passed for cmd/mill_preview.
+
 If you hold the collection button on a wolf and move toward a bat, the button now updates to the bat but ignores the old click. Hiding the button or briefly changing targets also cancels the press. The keyboard shortcut still follows the current target.
 
 In [Chrome before and after](proofs/expedition-pickup-Kuii8NHF/release.webp), the top row shows the old button taking 7 gold from the bat on release. The bottom row shows both drops still available. A [new click](proofs/expedition-pickup-Kuii8NHF/fresh.webp) collected exactly 7 gold and left the wolf’s gold and item. Reproduced with expedition-loot.mjs --click-loot --moving-prompt. The old code also failed six headless mouse and touch checks. The updated field_loot_select_test.gd, field_loot_window_test.gd, field_loot_order_test.gd and field_loot_pose_test.gd passed.
@@ -18,7 +20,7 @@ Also passed --steer-landings, --landing-stops and --brake-turn headlessly. Chrom
 
 ## December 20 · Switching during an ability press
 
-Build b4270f21 is available on port 19728 and in the [Mac app](../client/tmp/expedition-22061/Kithlands.app). Checked the served pack, unchanged player save, signature, isolated headless character creation, arrival and shutdown.
+Build b4270f21 was tested on port 19728 and in the local Mac app. Checked the served pack, unchanged player save, signature, isolated headless character creation, arrival and shutdown.
 
 Pressing slot 9 on touch, switching to a new leader before releasing, and then lifting the finger used to send an order for the incoming hero. The HUD now discards the old press and closes stale details. A fresh tap still works immediately. In headless Chrome the original failed expedition-party-battle.mjs --heritage --touch --overlap. The revised version passed with and without --overlap. With delayed responses, neither switch sent a stale order and the [fresh taps](proofs/expedition-handoff-Glox3zqP/taps.webp) each cast once. Holding a skill on landscape touch now lets its description fit beside the joystick [without covering Alden](proofs/expedition-handoff-Glox3zqP/compare.webp). Inspected at 960 × 600, 1024 × 768, 840 × 1020 and 768 × 1024. No inspection sent a cast. Headless field_action_tip_test.gd and party_lesson_test.gd passed.
 

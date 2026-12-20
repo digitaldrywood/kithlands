@@ -2,9 +2,13 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22061/Kithlands.app) to play the same changes as the browser build at b4270f21. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22064/Kithlands.app) to play the same changes as the browser build at 67041d91. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
+
+While riding, hold W and press Space. Drag with the left mouse button to look sideways. As the mount lands, keep the left button down, press the right button and release W. Watch the [short recovery step](proofs/expedition-yaw-UqDuLc4k/landing.mp4) as the mount turns.
+
+With Auto Loot enabled, hold Collect and move closer to a different body. If [the name changes](proofs/expedition-pickup-Kuii8NHF/release.webp), release and click again to collect from the new body.
 
 Hold an ability to read its details on a touchscreen. [The description can move beside the joystick](proofs/expedition-handoff-Glox3zqP/compare.webp) to keep your hero visible. If you change leaders while pressing the racial ability in slot 9, lift your finger and tap again to use the new leader’s power.
 
