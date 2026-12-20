@@ -71,6 +71,14 @@ func _run() -> void:
 	council._input(key)
 	assert(orders.back() == "reply:detour:alden:complete")
 	council.handle_escape()
+	var risk := card.duplicate(true)
+	risk.question = "Night reed · 4 to 0. Need 1 for Night of the Lanterns."
+	risk.replies = [{"id": "complete:archive:review:reed:4", "label": "Use supplies"}]
+	council.refresh({"council": risk})
+	council.show_dialogue()
+	assert(sheet.writing.get_children().any(func(node): return node is Label and node.text == "Also needed for another quest"))
+	assert(sheet.accept.text == "Use supplies")
+	council.handle_escape()
 	await _rewards(council, orders, card.duplicate(true))
 	await _topics(council, orders)
 	card.erase("errand")

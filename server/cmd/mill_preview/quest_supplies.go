@@ -12,6 +12,13 @@ func (f *fieldSession) bagContribution(q questDef) int {
 	return max(0, q.Goal-f.Marks["delivery:"+q.ID])
 }
 
+func (f *fieldSession) handoffReview(q questDef) (string, string) {
+	if q.Item == "" || f.bagContribution(q) == 0 {
+		return "", ""
+	}
+	return f.supplyRisk(q.ID, map[string]int{q.Item: f.bagContribution(q)})
+}
+
 func (f *fieldSession) handoffSummary(q questDef) string {
 	bags := f.bagContribution(q)
 	var parts []string

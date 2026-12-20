@@ -417,16 +417,23 @@ func (f *fieldSession) hostCard() *councilCard {
 	case "offer":
 		c.Replies = append(c.Replies, answer{ID: "accept:" + q.ID, Label: "Accept quest"})
 	case "ready":
+		token, warning := f.handoffReview(q)
+		if warning != "" {
+			c.Question += "\n" + warning
+		}
 		if q.Keepsake != nil {
 			for _, choice := range details.Choices {
-				c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID + ":" + choice.ID, Label: choice.Name})
+				c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID + ":" + choice.ID + token, Label: choice.Name})
 			}
 		} else {
 			label := "Complete quest"
 			if details.OptionalLoot != nil {
 				label = "Finish without clue"
 			}
-			c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID, Label: label})
+			if warning != "" {
+				label = "Use supplies"
+			}
+			c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID + token, Label: label})
 		}
 	case "active":
 		if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
@@ -483,7 +490,11 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	gearCount := len(f.Equipment)
 	var choice string
 	if verb == "complete" && len(c.Errand.Choices) > 0 {
-		id, choice, _ = strings.Cut(id, ":")
+		base, token, _ := strings.Cut(id, ":review:")
+		id, choice, _ = strings.Cut(base, ":")
+		if token != "" {
+			id += ":review:" + token
+		}
 	}
 	route := slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.Steps[0].Site == m.host && r.ID == id })
 	if m.host == "sun_home" && id == f.wild.Delta.Tale.ID {
@@ -512,6 +523,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 		if !f.questChoice(cmd, choice) {
 			return
+		}
+		if base, _, reviewed := strings.Cut(id, ":review:"); reviewed {
+			id = base
+			c.Question, _, _ = strings.Cut(c.Question, "\n")
 		}
 	}
 	if verb == "accept" {

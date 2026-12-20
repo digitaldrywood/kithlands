@@ -389,6 +389,9 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 			if column_heading:
 				progress_label = writing.get_child(-1)
 		if not branching and card.question:
+			var review: bool = card.get("replies") is Array and not card.replies.is_empty() and card.replies[0].id.contains(":review:")
+			if review:
+				y = _write("Also needed for another quest", y, 18, RUST) + 4
 			y = _write(card.question, y, 17) + 6
 		for i in data.get("steps", []).size():
 			var done: bool = (int(data.lit) & (1 << i)) != 0

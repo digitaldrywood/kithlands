@@ -1131,21 +1131,37 @@ func (f *fieldSession) preparationRecipe(q questDef, site fieldSite) (fieldRecip
 	if p == nil || site.ID != p.Site || !f.needsPreparation(q) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 || f.count(q.Item) < q.Goal {
 		return fieldRecipe{}, false
 	}
-	return fieldRecipe{
+	r := fieldRecipe{
 		ID: "quest_" + q.ID, Name: p.Product, Level: q.Level, Profession: "Quest",
 		Station: site.Kind, StationName: site.Name, Icon: q.Icon, Description: p.Description,
 		Ingredients: fmt.Sprintf("%s ×%d", f.material(q.Item).Name, q.Goal),
 		Needs:       map[string]int{q.Item: q.Goal}, Stocked: true, CanMake: !f.inBattle(),
-	}, true
+	}
+	if token, warning := f.supplyRisk(q.ID, r.Needs); warning != "" {
+		r.BatchReview = &guildLot{
+			Command: "make:" + r.ID + token,
+			Label:   p.Action,
+			Detail:  r.Name + " will use quest supplies.\n\n" + warning,
+		}
+	}
+	return r, true
 }
 
-func (f *fieldSession) prepareDelivery(id string, site fieldSite) {
+func (f *fieldSession) prepareDelivery(command string, site fieldSite) {
+	id, _, _ := strings.Cut(command, ":review:")
 	for _, q := range f.questBook {
 		if id != "quest_"+q.ID {
 			continue
 		}
 		r, ok := f.preparationRecipe(q, site)
-		if !ok || !r.CanMake || !f.take(q.Item, q.Goal) {
+		if !ok || !r.CanMake {
+			return
+		}
+		if r.BatchReview != nil && "make:"+command != r.BatchReview.Command || r.BatchReview == nil && command != id {
+			f.Progress.Message = "Review quest supplies before crafting."
+			return
+		}
+		if !f.take(q.Item, q.Goal) {
 			return
 		}
 		f.questItem("delivery:"+q.ID, q.Goal)
@@ -1629,6 +1645,7 @@ func (f *fieldSession) questAction(action string) bool {
 }
 
 func (f *fieldSession) questChoice(action, choice string) bool {
+	base, _, _ := strings.Cut(action, ":review:")
 	for _, e := range f.Foes {
 		if e.Chasing {
 			return false
@@ -1660,8 +1677,12 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			f.Progress.Message = f.questDirections(q).Objective
 			return true
 		}
-		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.hostStatus(q) != "ready" {
+		if base != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.hostStatus(q) != "ready" {
 			continue
+		}
+		if token, _ := f.handoffReview(q); action != base+token {
+			f.Progress.Message = "Review quest supplies before turning in."
+			return false
 		}
 		var keepsake fieldItem
 		if q.Keepsake != nil {

@@ -739,3 +739,142 @@ func TestCompanionSupplyJournal(t *testing.T) {
 		t.Fatal("could not deliver sage")
 	}
 }
+
+func TestCompanionRouteHandoff(t *testing.T) {
+	book := fresh(t)
+	pairs := 0
+	for _, region := range book.wild.Regions {
+		for _, step := range region.Steps {
+			if step.Item == "" {
+				continue
+			}
+			for _, q := range book.memories {
+				if q.Item != step.Item {
+					continue
+				}
+				pairs++
+				t.Run(region.ID+"/"+q.ID, func(t *testing.T) {
+					f := fresh(t)
+					f.unlock(q.Companion)
+					f.swap(q.Companion)
+					f.Chapters = map[string]int{q.Companion: len(f.story(q.Companion).Steps)}
+					if q.ID == memoryID(q.Companion, 1) {
+						f.questItem("pledge:"+q.Companion+":1", 1)
+					}
+					if q.After != "" {
+						f.questItem("done:"+memoryID(q.Companion, 0), 1)
+						if q.After != "opening" {
+							f.questItem("done:"+q.After, 1)
+						}
+					}
+					f.warp(f.place(q.NPC).point)
+					if !f.questAction("quest:accept:"+q.ID) || !f.routeReply(region, "accept") {
+						t.Fatal("missing quest offer")
+					}
+					f.setCount(q.Item, q.Goal)
+					f.recordRouteSupply(q.Item, step.Source)
+					if q.Investigate != "" {
+						investigateMemory(t, f, q)
+						f.warp(f.place(q.NPC).point)
+					}
+					if !f.openQuestTopic(q.ID) {
+						t.Fatal("missing handoff")
+					}
+					card := f.hostCard()
+					raw := "complete:" + q.ID
+					expected := []string{raw}
+					if q.Keepsake != nil {
+						expected = nil
+						for _, choice := range card.Errand.Choices {
+							expected = append(expected, raw+":"+choice.ID)
+						}
+					}
+					if len(expected) == 0 || len(card.Replies) != len(expected) || !strings.Contains(card.Question, region.Title) {
+						t.Fatal("missing route warning", card.Question, card.Replies)
+					}
+					for i, reply := range card.Replies {
+						if !strings.HasPrefix(reply.ID, expected[i]+":review:") {
+							t.Fatal("unprotected reply", reply.ID)
+						}
+					}
+					confirm := "reply:" + card.Replies[0].ID
+					gold := f.Gold
+					f.reply("reply:" + expected[0])
+					if f.questAction("quest:"+q.ID) || f.done(q.ID) || f.Gold != gold || f.count(q.Item) != q.Goal || !f.hasRouteSupply(step) {
+						t.Fatal("unreviewed handoff")
+					}
+					f.setCount(q.Item, q.Goal+1)
+					if spare := f.hostCard(); len(spare.Replies) != len(expected) || spare.Replies[0].ID != expected[0] || strings.Contains(spare.Question, region.Title) {
+						t.Fatal("spare supply still blocked", spare.Question)
+					}
+					f.hostReply(card, confirm)
+					if f.done(q.ID) || f.Gold != gold || f.count(q.Item) != q.Goal+1 {
+						t.Fatal("stale handoff accepted")
+					}
+					f.setCount(q.Item, q.Goal)
+					f.reply(confirm)
+					if !f.done(q.ID) || f.Gold != gold+q.Gold || f.count(q.Item) != 0 || f.Marks[step.supplyKey()] != supplyRequested || !f.hostCard().Solved {
+						t.Fatal("confirmed handoff failed", f.Progress.Message)
+					}
+					if strings.Contains(f.hostCard().Question, region.Title) {
+						t.Fatal("completed handoff still warns about spending supplies")
+					}
+					f.reply(confirm)
+					if f.Gold != gold+q.Gold {
+						t.Fatal("duplicate payout")
+					}
+				})
+			}
+		}
+	}
+	if pairs != 8 {
+		t.Fatal("unexpected number of competing delivery quests", pairs)
+	}
+}
+
+func TestPatchSupplyReview(t *testing.T) {
+	for _, companion := range []string{"kest", "vara"} {
+		t.Run(companion, func(t *testing.T) {
+			f := fresh(t)
+			f.warp(f.place("farmer").point)
+			if !f.questAction("quest:accept:cloth") {
+				t.Fatal("missing patch order")
+			}
+			q := f.memories[slices.IndexFunc(f.memories, func(q questDef) bool { return q.Companion == companion && q.Item == "flax" })]
+			f.setCount("flax", q.Goal)
+			f.warp(f.place("bench").point)
+			quote := func() *guildLot {
+				t.Helper()
+				var v fieldFrame
+				f.economyFrame(&v)
+				if len(v.Recipes) == 0 || v.Recipes[0].ID != "quest_cloth" || !v.Recipes[0].CanMake {
+					t.Fatal("missing patch")
+				}
+				return v.Recipes[0].BatchReview
+			}
+			if quote() != nil {
+				t.Fatal("patch counted its own materials")
+			}
+			f.questItem("accepted:"+q.ID, 1)
+			offer := quote()
+			if offer == nil || !strings.Contains(offer.Detail, q.Name) {
+				t.Fatal("missing warning", offer)
+			}
+			f.commerce("make:quest_cloth")
+			if f.count("flax") != q.Goal || f.Marks["delivery:cloth"] != 0 {
+				t.Fatal("spent flax without review")
+			}
+			f.setCount("flax", q.Goal+2)
+			f.commerce(offer.Command)
+			if f.count("flax") != q.Goal+2 || quote() != nil {
+				t.Fatal("stale patch offer")
+			}
+			f.setCount("flax", q.Goal)
+			f.commerce(offer.Command)
+			f.commerce(offer.Command)
+			if f.count("flax") != q.Goal-2 || f.Marks["delivery:cloth"] != 2 {
+				t.Fatal("expected one patch", f.Progress.Message)
+			}
+		})
+	}
+}

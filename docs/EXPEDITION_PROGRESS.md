@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Quest supplies at turn-in
+
+[Tess at the archive handoff](proofs/expedition-reed-Lv2DBqB7/handoff.webp) explains the last reed is also promised to Night of the Lanterns. The warning clears after payment. A saved Vara party in headless Chrome confirmed once and collected the reward. Focused Go tests covered all eight material overlaps with wilderness routes, including Oren’s choice of keepsake, exact and spare stock, changed inventory and duplicate payment. Tess’s patch now checks both Kest’s and Vara’s flax. Headless quest_sheet_test.gd passed.
+
 ## December 20 · Workshop quest supplies
 
 [Vale paper mill](proofs/expedition-paper-9SUG6bcO/fern.webp) shows who needs your supplies and how much you will have left. The server checks the current quote before processing or exporting. The browser run canceled with three ferns, then confirmed exactly one shift and left two. The 45-second cooldown began after confirmation. Headless field_trade_test.gd passed primary and alternate review, cancellation, changed stock and surplus paths. Go race tests covered Mira’s ferns, a reed export, blocked work and stale or repeated confirmations.
