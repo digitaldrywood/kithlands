@@ -845,6 +845,9 @@ func _process(dt: float) -> void:
 		var width: Vector3 = bones.get_bone_rest(mantle).basis.get_scale()
 		width.x *= 1. - .52 * smoothstep(.44, .94, _loss)
 		bones.set_bone_pose_scale(mantle, width)
+		var up := (global_basis * normal).normalized()
+		var plane := Vector4(up.x, up.y, up.z, -up.dot(global_position))
+		_drape.settle(plane, smoothstep(.64, 1., _loss))
 	_drape.advance(dt, motion, bones.running())
 	attire.draft = _drape.hem
 	# Stow the longbow before its lower tip sweeps below the bank.

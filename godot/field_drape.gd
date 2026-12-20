@@ -5,7 +5,9 @@ const FINISH := preload("res://field_finish.gd")
 const FOLDS := """
 uniform vec3 draft = vec3(0.0);
 uniform vec3 trailing = vec3(0.0);
-void fold(inout vec3 p, inout vec3 normal, float length_ratio) {
+uniform vec4 bank_plane = vec4(0.0);
+uniform float settled = 0.0;
+void fold(inout vec3 p, inout vec3 normal, float length_ratio, mat4 model) {
 	// Pin the yoke. The moving folds start below the shoulder seam.
 	float h = clamp((length_ratio - .08) / .92, 0.0, 1.0);
 	float weight = h*h*(2.-h);
@@ -38,6 +40,16 @@ void fold(inout vec3 p, inout vec3 normal, float length_ratio) {
 	normal.xy -= normal.z*vec2(4.4*weight*slope, bend);
 	normal.y += dot(normal, p-rest)*1.56;
 	normal.x += normal.z*(.17*sway + .26*sign(p.x)*roll);
+	if(settled > 0.) {
+		vec4 local_plane = bank_plane * model;
+		float gap = dot(local_plane, vec4(p, 1.));
+		float sag = settled * smoothstep(.12, .94, h);
+		float edge = .024 + .012 * sin(rest.x * 31. + h * 4.);
+		float drop_by = max(0., gap - edge) * sag;
+		vec3 down = local_plane.xyz / max(.0001, dot(local_plane.xyz, local_plane.xyz));
+		p -= down * drop_by;
+		normal = mix(normal, normalize(local_plane.xyz) * sign(dot(normal, down)), sag * .78);
+	}
 	normal = normalize(normal);
 }
 """
@@ -54,7 +66,7 @@ uniform sampler2D finish : repeat_enable, filter_linear_mipmap;
 	+ """
 void vertex() {
 	vec3 rest = NORMAL;
-	fold(VERTEX, NORMAL, (drop.x - VERTEX.y) * drop.y);
+	fold(VERTEX, NORMAL, (drop.x - VERTEX.y) * drop.y, MODEL_MATRIX);
 	// Parallel transport the original weave over the new surface.
 	TANGENT = normalize(TANGENT - NORMAL * dot(TANGENT, NORMAL));
 	BINORMAL = cross(NORMAL,TANGENT) * sign(dot(cross(rest,TANGENT),BINORMAL));
@@ -263,6 +275,15 @@ func _tresses(head: MeshInstance3D, kind: String) -> void:
 			head.set_surface_override_material(i, _hair)
 			preload("res://field_wisps.gd").new().fit(head, i, _hair)
 			return
+
+
+func settle(plane: Vector4, weight: float) -> void:
+	if _cape:
+		_cape.set_shader_parameter("bank_plane", plane)
+		_cape.set_shader_parameter("settled", weight)
+	for surface in _coat:
+		surface.set_shader_parameter("bank_plane", plane)
+		surface.set_shader_parameter("settled", weight)
 
 
 func advance(dt: float, movement: float, run := .5) -> void:

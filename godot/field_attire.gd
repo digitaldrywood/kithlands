@@ -38,7 +38,7 @@ void vertex(){
 	}
 	if(apron) drape(VERTEX, NORMAL);
 	if(UV.x<0.0){
-		fold(VERTEX, NORMAL, UV2.y);
+		fold(VERTEX, NORMAL, UV2.y, MODEL_MATRIX);
 	}
 }
 // A continuous woven device on each actual mantle. The shape code is the

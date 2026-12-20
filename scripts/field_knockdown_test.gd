@@ -152,6 +152,15 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			_fail(id + " displaced player")
 		if frame == 84 and (hero.bones.fallen < .99 or hero.attire.relics.hand.visible):
 			_fail(id + " did not settle")
+		if frame == 84:
+			var arm: Transform3D = hero.rig.transform * hero.bones.get_bone_global_pose(hero.bones._ids.GloveL)
+			var wrist: Transform3D = hero.rig.transform * hero.bones.get_bone_global_pose(hero.bones._ids.WristL)
+			var palm := wrist * Vector3(.05, -.32, .15)
+			var floor_up := Vector3(-slope.x, 1., -slope.y).normalized()
+			if floor_up.dot(palm - arm.origin) > -.1 or floor_up.dot(palm) < .04:
+				_fail(label + " free arm did not settle across the chest")
+			if hero._drape._cape.get_shader_parameter("settled") != 1.:
+				_fail(label + " cloak did not land")
 		if id == "fenn" and frame == 84:
 			# A single fluke touching the ground can mask a floating body.
 			var joint: Transform3D = hero.rig.transform * hero.bones.get_bone_global_pose(hero.bones._ids.WristR)
@@ -169,6 +178,8 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			if absf(patch.y - .038 - slope.dot(Vector2(patch.x, patch.z))) > .001:
 				_fail("Fenn shadow left the bank")
 		if frame == 138:
+			if hero._drape._cape.get_shader_parameter("settled") != 0.:
+				_fail(label + " cloak did not release")
 			if hero.bones.fallen or not hero.rig.position.is_zero_approx():
 				_fail(id + " did not rise")
 			if not hero.rig.basis.is_equal_approx(Basis.from_scale(hero._rest_scale)):

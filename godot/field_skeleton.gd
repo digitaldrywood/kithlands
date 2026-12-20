@@ -1467,6 +1467,12 @@ func animate(
 		arm = lerpf(arm, -.87 if lead else -.53, fallen)
 		elbow = lerpf(elbow, -.4 if lead else -1.27, fallen)
 		spread = lerpf(spread, -.094 if lead else .057, fallen)
+		if not lead and fallen > 0.:
+			var settle := smoothstep(.38, 1., fallen)
+			arm = lerpf(arm, -1.4, settle)
+			elbow = lerpf(elbow, -.28, settle)
+			rotation = lerpf(rotation, .81, settle)
+			spread = lerpf(spread, -.20, settle)
 		if _swimmer and lead:
 			spread -= .24 * fallen
 		if push_up > 0.:

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Shoulder and cloak during a fall
+
+The free arm now rolls across the chest, and the cloak hem settles toward the local ground plane. Compare Alden’s [old silhouette](proofs/expedition-bank-qgql3TvI/archer.webp) and [new silhouette](proofs/expedition-fall-NQ1qtqT7/settled.webp) in Chrome. The free hand sample moved from 0.86 m to 0.42 m above level ground. The knockdown checks now measure the palm against shoulder height and the bank and check that cloth releases on standing. All 228 combinations of outfit and slope passed, along with field_drape_test and field_limb_test. The ground tests measure solid geometry separately from shader displacement. The new cloak still needs Metal inspection.
+
 ## December 19 · Previewing field recovery
 
 The fallen companion hint now uses the actual HP calculation for both field aid and combat Rally. A distant companion also shows the option to regroup at camp. With the cursor still over Alden in Chrome, F2 took Brin to him and the [23 / 90 HP preview](proofs/expedition-aid-7JhVVJW6/away.webp) matched [the result after four seconds of aid](proofs/expedition-aid-7JhVVJW6/returned.webp). The hint then switched to control instructions. Rally, aid, interruption, rescue, camp and vet checks passed. Repeating the earlier immediate F2 after camp rest sent the correct leader request, so the one missed input remains inconclusive.
