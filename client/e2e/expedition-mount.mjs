@@ -127,7 +127,8 @@ async function rideKeys(label, keys) {
   }
 }
 
-async function captureJump(stopAfter = 0) {
+async function captureJump(stopAfter = 0, strafe = false, steer = false) {
+  let pivot;
   const session = await context.newCDPSession(page);
   const frames = [];
   session.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
@@ -149,12 +150,24 @@ async function captureJump(stopAfter = 0) {
     await page.keyboard.press("Space");
     if (stopAfter) {
       await page.waitForTimeout(Math.max(0, stopAfter - (Date.now() - start)));
+      const turning = strafe || steer ? frame((s) => s.mount.riding) : null;
+      if (steer) await page.mouse.down({ button: "right" });
       await page.keyboard.up("w");
-      console.log("Stopped after", Date.now() - start, "ms");
+      if (turning) {
+        if (strafe) await page.keyboard.down("e");
+        console.log("Turned after", Date.now() - start, "ms");
+        await page.waitForTimeout(460);
+        if (steer) await page.mouse.up({ button: "right" });
+        if (strafe) await page.keyboard.up("e");
+        const snapshot = await turning;
+        pivot = snapshot.party[snapshot.leader];
+      } else console.log("Stopped after", Date.now() - start, "ms");
     }
-    await page.waitForTimeout(1800 - stopAfter);
+    await page.waitForTimeout(Math.max(0, 1800 - (Date.now() - start)));
     await session.send("Page.stopScreencast");
   } finally {
+    if (steer) await page.mouse.up({ button: "right" });
+    if (strafe) await page.keyboard.up("e");
     if (stopAfter) await page.keyboard.up("w");
     await session.detach();
   }
@@ -167,13 +180,15 @@ async function captureJump(stopAfter = 0) {
     times.push(elapsed);
   }
   console.log("Jump frames (ms)", JSON.stringify(times));
-  assert(times.at(-1) >= 1300, "Recording ended before recovery");
+  const recovery = steer || strafe ? 1600 : 1300;
+  assert(times.at(-1) >= recovery, "Recording ended before recovery");
   let previous = 0;
   for (const time of times) {
     assert(time - previous <= 100, "Capture gap after " + previous + " ms");
-    if (time >= 1300) break;
+    if (time >= recovery) break;
     previous = time;
   }
+  return pivot;
 }
 
 async function shot(name, delay = 360) {
@@ -304,11 +319,26 @@ async function exerciseMount() {
     process.argv.includes("--motion-strip");
   const pivot = process.argv.includes("--pivot");
   const close = (standingJump || pivot) && process.argv.includes("--close");
-  if (close) {
-    await page.keyboard.press("h");
-    await page.keyboard.press("z");
+  const steer = process.argv.includes("--landing-turn");
+  const strafe = process.argv.includes("--landing-strafe");
+  if (steer || strafe) {
+    assert(
+      process.argv.includes("--motion-strip"),
+      "Use --motion-strip for landing direction checks",
+    );
+    assert(
+      !(steer && strafe) && !process.argv.includes("--landing-stop"),
+      "Choose one landing input",
+    );
+  }
+  if (close || steer) {
+    if (close) {
+      await page.keyboard.press("h");
+      await page.keyboard.press("z");
+    }
     await page.mouse.down();
-    if (process.argv.includes("--profile"))
+    if (steer) await page.mouse.move(558, close ? 276 : 350, { steps: 12 });
+    else if (process.argv.includes("--profile"))
       await page.mouse.move(455, 276, { steps: 12 });
     else await page.mouse.move(675, 370, { steps: 8 });
     await page.waitForTimeout(900);
@@ -319,9 +349,10 @@ async function exerciseMount() {
     await shot("ready", 350);
     const moving =
       process.argv.includes("--motion-strip") &&
-      process.argv.includes("--landing-stop");
+      (strafe || steer || process.argv.includes("--landing-stop"));
+    let pivot;
     if (process.argv.includes("--motion-strip")) {
-      await captureJump(moving ? 940 : 0);
+      pivot = await captureJump(moving ? 940 : 0, strafe, steer);
     } else {
       await page.keyboard.press("Space");
       await shot("push", 115);
@@ -334,6 +365,15 @@ async function exerciseMount() {
     const at = settled.party[settled.leader];
     const travel = Math.hypot(at.x - from.x, at.z - from.z);
     assert(moving ? travel > 1 : travel < 0.001);
+    if (strafe || steer) {
+      const distance = Math.hypot(pivot.x - from.x, pivot.z - from.z);
+      const across =
+        ((pivot.x - from.x) * (at.z - pivot.z) -
+          (pivot.z - from.z) * (at.x - pivot.x)) /
+        distance;
+      assert(distance > 1 && Math.abs(across) > 0.5, "Missing lateral landing");
+      console.log("Landing travel", distance.toFixed(2), across.toFixed(2));
+    }
   }
   if (pivot) {
     if (close) await shot("before-pivot", 0);
@@ -366,8 +406,8 @@ async function exerciseMount() {
       assert(Math.hypot(to.x - from.x, to.z - from.z) < 0.001);
     }
   }
+  if (close || steer) await page.mouse.up();
   if (close) {
-    await page.mouse.up();
     await page.mouse.move(820, 350);
     await page.keyboard.press("z");
     await page.keyboard.press("h");

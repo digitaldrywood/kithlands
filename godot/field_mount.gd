@@ -146,6 +146,8 @@ var _recovering := 0.
 var _step_time := 0.
 var _curvature := 0.
 var _bearing := 0.
+var _turn_recovery := 0.
+var _redirecting := 0.
 var _bend := 0.
 var _bank := 0.
 var _pivot := -1.
@@ -156,6 +158,8 @@ var _finish := 0
 
 class Leg:
 	const SETTLE_STEP := .19
+	const REDIRECT_STEP := .115
+	const SWING_SPEED := 9.
 	const PIVOT_CLEARANCE := .18
 	const SOLE_FORWARD := .063
 	var pivot_room: float
@@ -170,6 +174,7 @@ class Leg:
 	var planted := false
 	var anchor := Vector3.ZERO
 	var correction := Vector3.ZERO
+	var redirect_time := 0.
 	var heading := 0.
 	var twist := 0.
 	var yaw := 0.
@@ -249,6 +254,7 @@ class Leg:
 		if not mount._grip or (mount._walk > .5 and mount._weight < .5 and not planted):
 			planted = false
 			correction = Vector3.ZERO
+			redirect_time = 0.
 			yaw = 0.
 			twist = 0.
 			return point
@@ -269,9 +275,11 @@ class Leg:
 				var side := signf(rest.x)
 				var clearance := PIVOT_CLEARANCE * (1. - smoothstep(.14, .32, absf(target.z - base.z)))
 				target.x += side * maxf(0., clearance - side * (target.x - base.x))
-		if point.y > .0001:
+		if point.y > .0001 or redirect_time > 0.:
 			return target
 		if not planted:
+			if mount._redirecting > 0. and contact.distance_to(target) > SWING_SPEED * mount._step_time:
+				return target
 			anchor = mount.to_global(target)
 			heading = mount._bearing + lead
 			planted = true
@@ -283,7 +291,15 @@ class Leg:
 		yaw = clampf(angle_difference(mount._bearing, heading), -swivel, swivel)
 		twist = yaw - lead
 		local.y = target.y
-		correction = (local - target).limit_length(.55 if landing else .32 + .16 * walk)
+		var max_reach := .55 if landing else .32 + .16 * walk
+		var span := Vector2(local.x - rest.x, local.z - rest.z)
+		if mount._redirecting > 0. and (local.distance_to(target) > max_reach or absf(yaw) >= swivel or span.length_squared() > .60 * .60):
+			redirect_time = REDIRECT_STEP
+			planted = false
+			correction = Vector3.ZERO
+			twist = 0.
+			return target
+		correction = (local - target).limit_length(max_reach)
 		return target + correction
 
 	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
@@ -352,6 +368,16 @@ class Leg:
 			contact = _settle(mount._braking, rest + sole)
 		else:
 			contact = _plant(mount, goal + sole, recovery, reach, leap != null and leap.flight >= 1.)
+			if mount._redirecting > 0. and not planted:
+				var destination := contact
+				contact = last_contact.move_toward(destination, SWING_SPEED * mount._step_time)
+				contact.y = maxf(contact.y, minf(.1, contact.distance_to(destination)))
+			if redirect_time > 0.:
+				redirect_time = maxf(0., redirect_time - mount._step_time)
+				var height := .105 * sin(PI * redirect_time / REDIRECT_STEP)
+				contact.y = maxf(height, contact.y)
+				yaw = move_toward(last_yaw, yaw, 8. * mount._step_time)
+				planted = false
 			toe = (1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y)
 		if mount._braced_jump:
 			var release := smoothstep(-.07 if fore else 0., .3, leap.flight)
@@ -361,7 +387,7 @@ class Leg:
 			contact.y = lift
 			toe = lerpf(stop_toe, toe, leap.blend)
 			yaw = lerpf(stop_yaw, yaw, release)
-		if mount._recovering > 0. or mount._gait_change > 0.:
+		if mount._redirecting <= 0. and (mount._recovering > 0. or mount._gait_change > 0.):
 			var dt: float = mount._step_time
 			contact = last_contact.move_toward(contact, (7.5 if mount._gait_change > 0. else 9.) * dt)
 			toe = move_toward(last_toe, toe, (8. if mount._gait_change > 0. else 15.) * dt)
@@ -567,6 +593,10 @@ func _flight_offset(leap: Jump, dt: float) -> Vector3:
 	return up * (floor_y - _floor_at(at)) + (up - Vector3.UP) * (leap.lift + _back.y) * blend
 
 
+func turn_rate(rate: float) -> float:
+	return lerpf(rate, 5., smoothstep(0., .13, _turn_recovery))
+
+
 func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	if not _barrel:
 		return
@@ -577,6 +607,10 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_time += dt
 	var distance := Vector2(travel.x, travel.z).length()
 	var speed := distance / maxf(dt, .001)
+	if leap:
+		_turn_recovery = .49 * smoothstep(-.12, 0., (leap.flight - 1.) * leap.airtime)
+	else:
+		_turn_recovery = maxf(0., _turn_recovery - dt)
 	_step_time = dt
 	_gait_change = maxf(0., _gait_change - dt) if not leap and speed > .06 else 0.
 	_recovering = maxf(0., _recovering - dt)
@@ -616,6 +650,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var level := Quaternion(global_basis.y.normalized(), Vector3.UP) * global_basis.z
 	var facing := atan2(level.x, level.z)
 	var turn := angle_difference(_bearing, facing) / maxf(dt, .001) if dt > 0. else 0.
+	_redirecting = .2 if _turn_recovery > 0. and absf(turn) > 2.5 else maxf(0., _redirecting - dt)
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
 	_air_offset = _flight_offset(leap, dt)
 	var movement := global_position.distance_to(_previous_position)

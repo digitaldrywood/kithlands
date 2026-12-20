@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 20 · Sharp turns on landing
+
+A mounted rider used to twist a planted foot when turning sharply on landing. The mount now slows its turn as the front feet reach the ground and takes a short recovery step when a leg runs out of reach. The movement command still takes effect immediately.
+
+[Riverfolk Bay](proofs/expedition-yaw-UqDuLc4k/landing.mp4) shows a side view of a right-button turn, a rear view of a sidestep and the normal play camera, from left to right. [Elder Groveback](proofs/expedition-yaw-UqDuLc4k/groveback.mp4) turns beside the fountain. The original is above the revision. Both videos repeat the landing at one-third speed. The fountain partly obscures the Groveback’s feet. Chrome input arrived 943–977 ms after Space, and the sidesteps started in different positions. Use these recordings to judge the motion and the [controlled runs](proofs/expedition-yaw-UqDuLc4k/turns.csv) for measurements.
+
+In field_jump_test.gd --yaw-landings, all nine mounts turned 90 degrees on touchdown and reversed 150 ms after touchdown in separate tests, in each direction at 30, 60 and 120 Hz. All 108 sharp turns exceeded 0.08 m/s of planted slide before the fix. All passed afterward, as did the 18 W+D and E controls at 60 Hz. Worst planted slide fell from 16.054 to 0.012 m/s. Peak foot speed including swing fell from 38.652 to 23.985 m/s, still fast in an abrupt reversal. The CSV uses m/s for slide and peak, metres for joint displacement and seat error, seconds for the longest unsupported interval, and radians for early turn and final heading error. Every mount planted all four feet during recovery.
+
+Also passed --steer-landings, --landing-stops and --brake-turn headlessly. Chrome expedition-mount.mjs --motion-strip runs covered --landing-turn at both distances and --landing-strafe up close, including purchase, dismount, reload and remount. Native rendering still needs a visual check.
+
 ## December 20 · Switching during an ability press
 
 Build b4270f21 is available on port 19728 and in the [Mac app](../client/tmp/expedition-22061/Kithlands.app). Checked the served pack, unchanged player save, signature, isolated headless character creation, arrival and shutdown.

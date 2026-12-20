@@ -754,7 +754,10 @@ func _process(dt: float) -> void:
 		elif listening or (mount and not jumping and speed <= .06):
 			rotation.y = rotate_toward(rotation.y, target, dt * 2.6)
 		else:
-			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
+			var rate_limit := 8. + 4. * motion
+			if mount:
+				rate_limit = mount.turn_rate(rate_limit)
+			rotation.y = rotate_toward(rotation.y, target, dt * rate_limit)
 		if (walking or continue_turn) and not listening and absf(angle_difference(rotation.y, facing)) >= .002:
 			_pending_heading = direction
 	if ground:

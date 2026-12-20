@@ -147,6 +147,21 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if OS.get_cmdline_user_args().is_empty() or "--yaw-landings" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			var model: String = economy.mounts[card.id].model
+			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
+			for rate in [30, 60, 120]:
+				for side in [-1., 1.]:
+					_yaw_landing(card, profile, model, rate, "orbit", side)
+					_yaw_landing(card, profile, model, rate, "reverse", side)
+				if rate == 60:
+					_yaw_landing(card, profile, model, rate, "W+D", -1.)
+					_yaw_landing(card, profile, model, rate, "E", 1.)
+		if "--yaw-landings" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--walk-only" in OS.get_cmdline_user_args():
 		for entry in economy.mounts.values():
 			for rate in [30, 60, 120]:
@@ -1149,6 +1164,87 @@ func _landing_stop(actor: ACTOR, profile: Dictionary, model: String, rate: int, 
 	var label := "%s %d Hz landing stop slide %.3f m/s, peak %.2f m/s, support gap %.4f m" % [model, rate, slide, peak, gap]
 	print(label)
 	check(slide < .08 and peak < 12. and gap < .012, label)
+
+
+func _yaw_landing(card: Dictionary, profile: Dictionary, model: String, rate: int, command: String, side: float) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.attire.refresh([], card.role, card.title, card)
+	actor.rotation.y = PI
+	actor.set_mount(model)
+	var soles := {}
+	for leg in actor.mount._legs:
+		soles[leg] = leg.contact - leg.rest
+	var dt := 1. / rate
+	var touch := INF
+	var delay := .15 if command == "reverse" else 0.
+	var previous := {}
+	var planted := {}
+	var slide := 0.
+	var peak := 0.
+	var socket := 0.
+	var saddle := 0.
+	var flight := 0.
+	var gap := 0.
+	var gain := 0.
+	var error := 0.
+	for tick in range(-rate, 3 * rate):
+		if tick == 0:
+			check(actor.jump(profile, false), model + " failed to jump")
+			touch = actor.bones.leap._launch + actor.bones.leap.airtime
+		var elapsed := tick * dt - touch
+		var steer := elapsed - delay
+		var heading := 0.
+		if steer >= 0.:
+			match command:
+				"W+D": heading = side * steer * 2.4
+				"orbit": heading = side * PI * .5
+				"reverse": heading = side * 3.1
+		actor.manual_heading = Vector3.FORWARD.rotated(Vector3.UP, heading)
+		if tick % (rate / 10) == 0:
+			actor._stride.sample()
+			var movement := Vector3.RIGHT if command == "E" and steer >= 0. else actor.manual_heading
+			actor.goal += movement * .667
+		actor._process(dt)
+		if elapsed < -.02:
+			continue
+		var yaw := angle_difference(PI, actor.rotation.y)
+		if steer <= .1:
+			gain = side * yaw
+		error = absf(angle_difference(heading, yaw))
+		saddle = maxf(saddle, _saddle_error(actor, _saddle_offset(actor)))
+		var grounded := false
+		for leg in actor.mount._legs:
+			var sole: Vector3 = leg.foot.to_global(soles[leg])
+			var toe: Vector3 = sole + leg.foot.global_basis.z * .075
+			var down := absf(sole.y - actor.mount.global_position.y) < .0001
+			grounded = grounded or down
+			socket = maxf(socket, leg.hip.position.distance_to(leg.socket))
+			if previous.has(leg):
+				var speed := maxf(sole.distance_to(previous[leg].sole), toe.distance_to(previous[leg].toe)) / dt
+				peak = maxf(peak, speed)
+				if down and previous[leg].down:
+					slide = maxf(slide, speed)
+					planted[leg] = true
+			previous[leg] = {"sole": sole, "toe": toe, "down": down}
+		if elapsed >= 0.:
+			flight = 0. if grounded else flight + dt
+			gap = maxf(gap, flight)
+		if elapsed >= .9:
+			break
+	var label := "%s yaw %d Hz %s %d slide %.3f peak %.3f socket %.3f seat %.4f gap %.3f gain %.3f error %.3f feet %d" % [model, rate, command, side, slide, peak, socket, saddle, gap, gain, error, planted.size()]
+	print(label)
+	check(slide < .08 and peak < 25. and socket < .37 and saddle < .002 and gap < .225 and planted.size() == 4, label)
+	check(error < (.16 if command == "W+D" else .015) and is_equal_approx(actor.mount.turn_rate(12.), 12.), label)
+	if command == "E":
+		check(absf(gain) < .01, label)
+	elif command == "W+D":
+		check(gain > .08 and gain < .25, label)
+	else:
+		check(gain > .35 and gain < .65, label)
+	actor.free()
 
 
 func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary, pace := 0., steer_at := 0.) -> void:
