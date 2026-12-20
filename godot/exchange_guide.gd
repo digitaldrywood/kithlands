@@ -248,6 +248,8 @@ func _samples(bag, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	if _reviewing(bag, e, lines):
+		return
 	if bag.category == 6:
 		bag.lore.add_theme_font_size_override("normal_font_size", 16)
 		var task: String = "[color=#f3ce87]%s[/color]" % e.task
@@ -258,9 +260,10 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			lines.append(ingredients(bag, e))
 		lines.append("[color=#9edebe]While packed[/color]   " + e.perk)
 		lines.append("Both kits share the first two steps.\n" + e.trail)
-		bag._action(e.get("command", ""), e.action, e.has("command"))
-		return
-	if _reviewing(bag, e, lines):
+		if e.get("lot"):
+			bag._action("check_lot:" + e.lot.command, "Review supplies")
+		else:
+			bag._action(e.get("command", ""), e.action, e.has("command"))
 		return
 	if bag.category == 2:
 		var leader: Dictionary = bag.state.party[int(bag.state.leader)]
@@ -649,7 +652,7 @@ static func handle_review(bag, id: String) -> bool:
 		bag.review_ids = ""
 	elif (
 		id.begins_with("sell:gear-")
-		or (id.begins_with("make:") and id.contains(":review:"))
+		or ((id.begins_with("make:") or id.begins_with("workkit:")) and id.contains(":review:"))
 		or id.begins_with("lot:")
 		or id.begins_with("finish:")
 		or id.begins_with("order:review:")
@@ -686,6 +689,8 @@ static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 	if offer.is_empty() or (bag.page == "shop" and bag.category == 2):
 		return false
 	if bag.review_ids != offer.command:
+		if bag.page == "craft" and bag.category == 6:
+			return false
 		if bag.page != "shop" or (bag.category not in [3, 5] and not e.get("slot")):
 			var caption: String = offer.label
 			if bag.page == "shop" and bag.category == 0:

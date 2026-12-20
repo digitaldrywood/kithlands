@@ -27,6 +27,7 @@ type kitLedger struct {
 	Revision int             `json:"revision,omitempty"`
 }
 type kitCard struct {
+	Lot     *guildLot      `json:"lot,omitempty"`
 	ID      string         `json:"id"`
 	Name    string         `json:"name"`
 	Icon    string         `json:"icon"`
@@ -184,7 +185,16 @@ func (f *fieldSession) kitOffer(g kitDesign, finish kitPart, station fieldSite, 
 	case !f.stocked(fieldRecipe{Needs: p.Needs}):
 		c.Reason = "Missing supplies."
 	default:
-		c.Command = cmd + p.ID + ":" + station.ID
+		command := cmd + p.ID + ":" + station.ID
+		if token, warning := f.supplyRisk("", p.Needs); warning != "" {
+			c.Lot = &guildLot{
+				Command: command + token,
+				Label:   c.Action,
+				Detail:  fmt.Sprintf("%s\n\nCost    %d gold", warning, p.Gold),
+			}
+		} else {
+			c.Command = command
+		}
 	}
 	return c
 }
@@ -198,7 +208,11 @@ func (f *fieldSession) buildKit(cmd string, station fieldSite) {
 				continue
 			}
 			card := f.kitOffer(g, finish, station, f.canSwap(), false)
-			if card.Command != "workkit:"+cmd {
+			command := card.Command
+			if card.Lot != nil {
+				command = card.Lot.Command
+			}
+			if command != "workkit:"+cmd {
 				return
 			}
 			p, _ := f.kitNext(g, finish)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 19 · Building a portable kit with quest ore
+
+At Emberforge, crafting a Hinged frame with two ore now [shows the shortfall for A sharper edge](proofs/expedition-kits-A5XWR4QZ/review.webp). In Chrome on build 21945, [Cancel](proofs/expedition-kits-A5XWR4QZ/cancel.webp) kept both ore, the silver and 22 gold. [Confirm](proofs/expedition-kits-A5XWR4QZ/built.webp) built one frame shared by both workshop kits and awarded three Blacksmithing points. TestFieldKitQuestSupplies checks that accepting the quest invalidates an old build command, changing stock invalidates the previous quote, spare ore skips review and replaying the same confirmation cannot charge twice.
+
 ## December 19 · Keeping commands inside the open panel
 
 In Chrome on build 21939, pressing 8 in the map sent Recall and took Alden out of The First Watch. Pressing F in the journal and bags sent a camp command. On build 21945, `node client/e2e/expedition-turn.mjs 21945 --hero=alden --panel-keys` [switched from the map through the journal, bags and crafting](proofs/expedition-keys-bDrDCPjA/panels.jpg). Pressing 8, F, Shift+F and 1 sent no field actions or targets in any panel. Escape returned to Alden’s original position. Pressing 8 in the field sent exactly one Recall.

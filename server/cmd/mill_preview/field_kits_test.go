@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -187,5 +188,54 @@ func TestFieldKitBenefits(t *testing.T) {
 	f.Portable.Active = "phials"
 	if find() != h+1 || h == 0 {
 		t.Fatal("specimens")
+	}
+}
+
+func TestFieldKitQuestSupplies(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.Gold = 22
+	f.Trades["Blacksmithing"] = 5
+	f.setCount("iron", 2)
+	f.setCount("silver", 1)
+	f.warp(f.place("smith").point)
+	plain := f.frame(false).Kits[0]
+	if plain.Command == "" || plain.Lot != nil {
+		t.Fatal("expected ordinary build", plain)
+	}
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:smith") {
+		t.Fatal("could not accept A sharper edge")
+	}
+	f.warp(f.place("smith").point)
+	checkUnbuilt := func(iron int) {
+		t.Helper()
+		if f.Portable.Made["frame"] || f.Gold != 22 || f.count("iron") != iron || f.count("silver") != 1 {
+			t.Fatal("stale kit offer spent supplies")
+		}
+	}
+	f.commerce(plain.Command)
+	checkUnbuilt(2)
+	review := f.frame(false).Kits[0]
+	if review.Command != "" || review.Lot == nil || review.Lot.Label != plain.Action || !strings.Contains(review.Lot.Detail, "2 to 1. Need 2 for A sharper edge") {
+		t.Fatal("missing kit warning", review.Lot)
+	}
+	f.setCount("iron", 3)
+	if surplus := f.frame(false).Kits[0]; surplus.Lot != nil || surplus.Command != plain.Command {
+		t.Fatal("unnecessary review", surplus)
+	}
+	f.commerce(review.Lot.Command)
+	checkUnbuilt(3)
+	f.setCount("iron", 1)
+	f.commerce(review.Lot.Command)
+	checkUnbuilt(1)
+	updated := f.frame(false).Kits[0]
+	if updated.Lot == nil || !strings.Contains(updated.Lot.Detail, "1 to 0") {
+		t.Fatal("missing updated warning", updated.Lot)
+	}
+	f.commerce(updated.Lot.Command)
+	f.commerce(updated.Lot.Command)
+	if !f.Portable.Made["frame"] || f.Gold != 0 || f.count("iron") != 0 || f.count("silver") != 0 || f.Portable.Revision != 1 {
+		t.Fatal("reviewed kit should build exactly once")
 	}
 }
