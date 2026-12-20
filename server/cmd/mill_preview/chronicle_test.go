@@ -630,6 +630,12 @@ func TestCouncilFixture(t *testing.T) {
 		f.warp(f.place(d.stepID(councilVisit)).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_KEPT") == "1" {
 		replayKeptPledge(f, d, 0)
+	} else if os.Getenv("KITHLANDS_COUNCIL_MERCHANT") == "1" {
+		pulse(f, fieldCommand{Action: "story:" + id})
+		w := d.Workshop
+		across := point{-w.Z, w.X}
+		center := f.place("shop_" + id).sub(across.mul(w.Layout.Counter.X)).add(w.point.mul(w.Layout.Counter.Z))
+		f.warp(center)
 	} else if os.Getenv("KITHLANDS_COUNCIL_SPRING") == "1" {
 		f = sunwashFounder(t)
 		r := f.wild.Regions[slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.ID == "rime" })]

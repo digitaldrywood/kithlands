@@ -91,11 +91,21 @@ func _run() -> void:
 			check(person.has("talk_site"), "Missing body binding")
 			if person.has("talk_site"):
 				await _inspect(people, person, hosts[person.talk_site], args[1] if args.size() > 1 else "")
+	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_origins.json")))
+	check(origins.stories.size() == 9, "Expected nine workshops")
+	for story in origins.stories:
+		var shop := preload("res://region_residents.gd").new()
+		root.add_child(shop)
+		var counter: Dictionary = story.workshop.layout.counter
+		var vendor := {"kind": "merchant", "workshop": true, "model": "Trader", "id": "shop_" + story.id, "name": story.workshop.merchant, "x": counter.x, "z": counter.z}
+		shop.populate(story.id, [vendor], [])
+		await _inspect(shop, shop.locals[0], vendor, "")
+		shop.free()
 	roads.free()
 	town.free()
 	portrait.free()
 	if not failed:
-		print("Thirteen quest hosts checked for body picks, cues, portrait and visibility")
+		print("Thirteen quest hosts and nine merchants checked for body picks, cues, portrait and visibility")
 	quit(int(failed))
 
 
@@ -148,6 +158,18 @@ func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: Strin
 			for height: float in [.12, .9, 1.67]:
 				var click := camera.unproject_position(feet + rig.global_basis.y * height)
 				check(Pick.host(camera, people.locals, click, touch) == site.id, site.id + " missed")
+	if site.kind == "merchant":
+		var anchor := camera.unproject_position(tag.global_position)
+		var obstruction := Rect2(anchor - Vector2(0., 6.), Vector2(68., 52.))
+		tag.present(camera, site, "", false, [obstruction], Rect2(), {}, true)
+		check(tag.text.contains("Shop") and tag.text.contains("Mailbox"), site.id + " missing services")
+		check(not Sign.caption_bounds(camera, tag).intersects(obstruction), site.id + " covered visitor")
+		rig.hide()
+		QuestHosts.align(tag, site.id, people.locals, camera)
+		check(not tag.visible and Pick.host(camera, people.locals, camera.unproject_position(focus), true).is_empty(), site.id + " hidden merchant")
+		tag.free()
+		portrait.clear()
+		return
 	for status in ["offer", "active", "ready"]:
 		var cue := QuestHosts.cue(site, {site.id: status})
 		tag.present(camera, site, "", false, [], Rect2(), cue)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Shopping at the workshop
+
+The workshop marker accepted clicks while the merchant standing beside it missed all 162 body picks. All nine merchants now respond to body clicks and display Shop and Mailbox under their names. The headless field_quest_hosts_test.gd and field_sign_test.gd checks passed, along with TestWorkshopServices, 880 client tests, Prettier and the Vite build. In expedition-council.mjs with --merchant, both --keyboard and --portrait opened Trade through Isa. I inspected the [desktop and portrait results](proofs/expedition-vendor-z09X7fZL/shop.webp). The signed local Apple silicon build passed headless creation, arrival and shutdown. Native visuals and physical touch remain unverified.
+
 ## December 20 · Working across the Glasshouse counter
 
 The swimming workers turned without any tail response and repeated the same fin movement at exactly the same time. The new test failed at 30, 60 and 120 Hz before the change. The pair now trail turns independently while coordinating their hands. [Glasshouse views](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) show why the work area moved away from the medicine rack and how the pair turn to greet a visitor. Reviewed all 16 Chrome frames apiece for Glasshouse and Ashfall with FIELD_SQUARE=1 node client/e2e/expedition-benchmark.mjs 22193. Headless field_civic_test.gd -- --square, make validate-data and the circle and tradition tests passed. Native playback is pending.

@@ -15,6 +15,7 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const ledger = process.argv.includes("--ledger");
+const merchant = process.argv.includes("--merchant");
 const spring = process.argv.includes("--spring");
 const supply = process.argv.includes("--route-supply");
 const commission = process.argv.includes("--commission");
@@ -47,6 +48,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_MERCHANT: merchant ? "1" : "0",
     KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
     KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
@@ -144,6 +146,23 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (merchant) {
+    await page.waitForTimeout(1400);
+    await shot("counter");
+    const point = portrait ? [270, 698] : [552, 428];
+    await page.mouse.move(...point);
+    await shot("services");
+    const opened = frame((f) =>
+      f.events?.some((e) => e.kind === "open" && e.target === "shop_" + hero),
+    );
+    if (portrait) await page.touchscreen.tap(...point);
+    else await page.mouse.click(...point, { button: "right" });
+    await opened;
+    await shot("shop");
+    assert.deepEqual(errors, []);
+    console.log("PASS workshop vendor", hero);
+    return;
+  }
   if (supply || spring) {
     const site = spring ? "sun_spring" : "brine_2";
     const card = await open();

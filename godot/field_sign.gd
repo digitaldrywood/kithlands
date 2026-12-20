@@ -131,7 +131,8 @@ static func cast_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2], to
 	var bounds := caption_bounds(camera, tag)
 	var step := bounds.size + Vector2(4., 3.)
 	var origin := bounds.position
-	for side in [0, -1, 1]:
+	var columns := [0., -.25, .25, -.5, .5, -1., 1.] if tag.text.contains("\n") else [0., -1., 1.]
+	for side in columns:
 		for row in [0, -1, -2, -3, 1, 2]:
 			bounds.position = (origin + Vector2(side, row) * step).clamp(screen.position, screen.end - bounds.size)
 			if _clear(bounds, areas):
@@ -319,7 +320,7 @@ func point_to(camera: Camera3D, anchor: Vector3, touch: bool, areas: Array[Rect2
 
 func present(
 	camera: Camera3D, site: Dictionary, objective: String, touch: bool,
-	areas: Array[Rect2] = [], head := Rect2(), errand: Dictionary = {}
+	areas: Array[Rect2] = [], head := Rect2(), errand: Dictionary = {}, over_body := false
 ) -> void:
 	var previous_target := click_point()
 	if quest_mark:
@@ -337,13 +338,18 @@ func present(
 		return
 	var px := world_height / screen.size.y
 	var cursor := viewport.get_mouse_position()
-	var over := not touch and cursor.distance_to(camera.unproject_position(previous_target)) < 28
+	var over := not touch and (over_body or cursor.distance_to(camera.unproject_position(previous_target)) < 28)
 	if not touch and not over:
 		var body := camera.unproject_position(position - Vector3.UP * 1.2)
 		over = cursor.distance_to(body) < 26
 	var caption: String = objective if objective else site.name if over else ""
 	if over and not objective and site.kind == "merchant":
-		caption += "   ·   Mailbox"
+		text = caption + "\nShop · Mailbox"
+		modulate = Color("ffedc8")
+		cast_caption(camera, self, areas, touch)
+		if badge:
+			badge.hide()
+		return
 	pixel_size = minf(.007, world_height * .025 / font_size)
 	var mark := Rect2()
 	if errand:

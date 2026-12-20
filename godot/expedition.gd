@@ -98,6 +98,7 @@ var booted := false
 var founding
 var resources := {}
 var _pointing := false
+var _hover_host := ""
 var _mouse_inside := false
 var _pointer_delay := 0.
 var path := MeshInstance3D.new()
@@ -1124,6 +1125,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 
 
 func _clear_pointer() -> void:
+	_hover_host = ""
 	if _pointing:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 		_pointing = false
@@ -1146,6 +1148,7 @@ func _field_pointer(dt: float, field_open: bool) -> void:
 	var look: bool = hud.reticle.points_to(mouse, state.get("target", ""))
 	var hit := {} if look else _pick_field(mouse, "")
 	var site: String = hit.get("site", "")
+	_hover_host = str(hit.get("order", site)).trim_prefix("use:")
 	if not look and not hit.has("target") and (hit.is_empty() or (state.combat and not hit.has("pile"))):
 		_clear_pointer()
 		return
@@ -1489,7 +1492,7 @@ func receive(data: Dictionary) -> void:
 				marker.visible = resident or (not objective.is_empty() and id in data.available)
 		if resident:
 			marker.position.y = 2.46 + region.footing.height(marker.position)
-			if site.kind in ["npc", "wild", "dungeon"]:
+			if site.kind in ["npc", "wild", "dungeon", "merchant"]:
 				QuestHosts.align(marker, id, wilderness.residents.locals if site.get("wild") else region.residents.locals, camera)
 		if marker.visible:
 			# Only a visible, tracked story prop can invite an approach.
@@ -1509,7 +1512,7 @@ func receive(data: Dictionary) -> void:
 					if marker.badge and marker.badge.visible:
 						hud.objective_pointer = hud.sheet.get_global_transform_with_canvas().affine_inverse() * areas.back()
 					continue
-			marker.present(camera, site, objective, hud.touch, areas, head, cue)
+			marker.present(camera, site, objective, hud.touch, areas, head, cue, id == _hover_host)
 	herbs.visible = data.herbs
 	bag.refresh(data)
 	trial.refresh(data, link.orders)
