@@ -58,6 +58,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_BENCH: bench ? "1" : "0",
     KITHLANDS_COUNCIL_HINTS: hints ? "1" : "0",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
+    KITHLANDS_COUNCIL_CLEARED: process.argv.includes("--cleared") ? "1" : "0",
     KITHLANDS_COUNCIL_KEPT: kept ? "1" : "0",
     KITHLANDS_COUNCIL_SKIP: skip ? "1" : "0",
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
@@ -770,6 +771,10 @@ async function run() {
     ),
   );
   await shot("paths");
+  if (process.argv.includes("--cleared")) {
+    assert(card.replies.every((r) => !r.preview.includes("First contract")));
+    assert(card.replies.every((r) => r.preview.includes("After the guardian")));
+  }
   await press("ArrowUp");
   await shot("review");
   const dismissed = page.waitForResponse(

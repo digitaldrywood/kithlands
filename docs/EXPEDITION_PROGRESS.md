@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Pledging after the first contract
+
+[Ada’s pledge and River pearl receipt](proofs/expedition-replay-vXVF8xS8/pledge.webp). If you skipped the pledge, cleared the first contract and returned to the story, both choices still promised a warning and ally assistance that only apply to the first tier. The preview now checks that homeland’s contract history. The actual pledge, guardian route, training and rewards are unchanged.
+
+TestPledgeAfterFirstContract reproduced the stale benefit on all 18 choices. It passed after the change alongside TestPledgeContracts and TestKeptPledgeHandoff. In headless Chrome node client/e2e/expedition-council.mjs 22121 alden --cleared verified both choices, dismissal and reopening, confirmation on a portrait touchscreen emulation and the reward in the journal.
+
 ## December 20 · Keeping the back line visible
 
 Build d1940e33 is live on port 22114 and in the [153 MiB Mac app](../client/tmp/expedition-22120/Kithlands.app). Both the preview and the unchanged port 19728 matched their exported packs. Strict signature verification, isolated headless Mac arrival, go vet ./cmd/mill_preview, 880 client tests, Prettier on the three browser scripts and the Vite build passed. The full Go retry is still running.

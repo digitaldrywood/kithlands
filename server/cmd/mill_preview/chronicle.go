@@ -349,7 +349,7 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 		}
 		route := c.Vows[i]
 		preview := fmt.Sprintf("After the guardian  ·  %s\n%s\nUp to %s ×2  ·  %s", route.Title, route.Stops[0].Action, f.material(route.Gift).Name, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4)))
-		if aid := f.contract(d.ID).signal(i + 1); aid != nil {
+		if aid := f.contract(d.ID).signal(i + 1); aid != nil && f.Marks["contract:"+d.ID] == 0 {
 			preview += fmt.Sprintf("\nFirst contract · %s +%.1fs warning", aid.phases[aid.Phase-1].Name, aid.Seconds)
 			preview += "\n" + aid.instruction() + " · " + aid.benefit() + " once"
 		}

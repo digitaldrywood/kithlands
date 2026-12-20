@@ -621,7 +621,14 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_KEPT") == "1" {
+	if os.Getenv("KITHLANDS_COUNCIL_CLEARED") == "1" {
+		f.storyAction("story:" + id)
+		f.Chapters[id] = len(d.Steps)
+		f.questItem("contract:"+id, 1)
+		f.storyAction("story:" + id)
+		f.Chapters[id] = councilVisit
+		f.warp(f.place(d.stepID(councilVisit)).point)
+	} else if os.Getenv("KITHLANDS_COUNCIL_KEPT") == "1" {
 		replayKeptPledge(f, d, 0)
 	} else if os.Getenv("KITHLANDS_COUNCIL_COMMISSION") == "1" {
 		f = competingTopics(t)

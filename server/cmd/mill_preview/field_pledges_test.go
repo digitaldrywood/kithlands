@@ -82,6 +82,28 @@ func TestGuardianResponse(t *testing.T) {
 	}
 }
 
+func TestPledgeAfterFirstContract(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.contractBook {
+		story := f.story(d.ID)
+		before := f.chronicleCard(story)
+		f.questItem("contract:"+d.ID, 1)
+		after := f.chronicleCard(story)
+		for i, signal := range d.signals {
+			old, current := before.Replies[i], after.Replies[i]
+			if !strings.Contains(old.Preview, signal.instruction()) || !strings.Contains(old.Preview, "First contract") {
+				t.Fatalf("%s lost the first contract preview", old.ID)
+			}
+			if strings.Contains(current.Preview, "First contract") || strings.Contains(current.Preview, signal.instruction()) {
+				t.Errorf("%s still offers spent contract help", current.ID)
+			}
+			if old.ID != current.ID || old.Label != current.Label || !strings.Contains(current.Preview, story.Chronicle.Vows[i].Title) {
+				t.Errorf("%s lost the pledge route", old.ID)
+			}
+		}
+	}
+}
+
 func TestPledgeContracts(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		for i, signal := range d.signals {
