@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Outside the circle
+
+In f548ad51 the selected enemy’s cast bar confirms when the hero has stepped out of the attack. Compare [the earlier dodge](proofs/expedition-dodge-EWYvTQrW/p.jpg), [the new Rockfall message](proofs/expedition-dodge-EWYvTQrW/c.jpg) and [impact](proofs/expedition-dodge-EWYvTQrW/release.jpg). The message uses the server’s impact slots. It drops away on reentry, target changes, party danger or cast expiry.
+
+Ran node client/e2e/expedition-party-battle.mjs 22561 with --rockfall --touch --dodge, --acid --dodge, --rockfall --flank and --dive --touch --dodge. Inspected the above frames and [Acid Surge](proofs/expedition-dodge-EWYvTQrW/d.jpg) and [Diving strike](proofs/expedition-dodge-EWYvTQrW/f.jpg). The portrait cases used the joystick in headless Chrome. Headless field_notice_test.gd checked reentry, a newly exposed companion, different casters and follow-ups. Checked field_hud.gd, Prettier, the Mac signature and a headless app launch. Physical touch and native visuals remain unverified.
+
 ## December 21 · Benchmark camera checks
 
 Inspected [Glasshouse Hollow](proofs/expedition-arrival-check-zi6aRvkP/fenn.webp) and [Ashfall Orchard](proofs/expedition-arrival-check-zi6aRvkP/rook.webp) with the interface on and off in isolated Chrome. The [browser report](proofs/expedition-arrival-check-zi6aRvkP/report.json) records matching cameras at 1280×720. The linked previews are scaled for review. The original PNGs remain in client/tmp/expedition-benchmark-Q2gHuc for the Mac comparison.
