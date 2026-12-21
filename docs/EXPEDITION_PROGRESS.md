@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Looking over the distillery
+
+In 8723d2b0, an elevated camera checks where the view to the hero crosses the roof. On [approach](proofs/expedition-overlook-ZMMKpTlb/approach.webp) Fenn used to stand in a circular hole in the roof. The first correction still closed the roof on [the final step](proofs/expedition-overlook-ZMMKpTlb/arrival.webp). The lower image in each pair shows the updated view. The roof stays visible at spawn, off to the right of the route.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_exterior_test.gd" with an isolated init frame. The previous implementation obstructed 108 elevated views across 27 roofs. Checked clearing and restoration from each side, the final vial position, corners and interiors. Inspected node client/e2e/expedition-turn.mjs 22662 --hero=fenn --opening --arrival-pair --vials and node client/e2e/expedition-council.mjs 22662 fenn --merchant in headless Chrome. Both passed, including mailing the spare helm to Brin. The port 22114 pack matched the build. The wider roof sweep is a geometry test. Visual checks covered Glasshouse Hollow only.
+
 ## December 21 · A stain on the vial table
 
 In 333d18c6 the [front row of sealed bottles](proofs/expedition-draught-f0mZQj4k/bottles.webp) gives way to a tipped draught, a stained cork and blue dye spilling down the counter. Compared [the distant prompt](proofs/expedition-draught-f0mZQj4k/approach.webp) with [the walk up without labels](proofs/expedition-draught-f0mZQj4k/inspect.webp). The foreground roof is still conspicuous around the cutout in that view. Native visual comparison remains open.

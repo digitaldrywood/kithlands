@@ -1,12 +1,12 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves and includes the [leaking vial](proofs/expedition-draught-f0mZQj4k/inspect.webp) from 333d18c6.
+[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves and includes the [clear view of the vial table](proofs/expedition-overlook-ZMMKpTlb/approach.webp) from 8723d2b0.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22660/Kithlands.app) to play the revised opening stories and Glasshouse model from 333d18c6. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22663/Kithlands.app) to play the revised opening stories and camera changes from 8723d2b0. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Start Fenn’s investigation
 
-Right-click from a distance to see [which way to walk](proofs/expedition-reach-ybfezLsJ/b.webp). Walk up to the [table of discarded vials](proofs/expedition-tables-Ck1qn22d/vials.webp) under the gold exclamation mark. Right-click a bottle or press F, then choose Accept quest. If you are standing inside the table, take a step back to see it again.
+Right-click from a distance to see [which way to walk](proofs/expedition-reach-ybfezLsJ/b.webp). Walk up to the [table of discarded vials](proofs/expedition-overlook-ZMMKpTlb/arrival.webp) under the gold exclamation mark. Right-click a bottle or press F, then choose Accept quest. If you are standing inside the table, take a step back to see it again.
 
 ## Read the road in Ashfall Orchard
 
