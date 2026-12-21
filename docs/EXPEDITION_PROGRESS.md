@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Guardian plans
+
+Build 00a81a7f shows [both plans](proofs/expedition-guardian-plans-toVhv72v/options.webp) with XP, loot or unaided mastery and the local contract benefit. Select either to read the puzzle objective or [the guardian’s opening warning](proofs/expedition-guardian-plans-toVhv72v/combat.webp) before confirming. Compare Fenn’s portrait view [before](proofs/expedition-guardian-plans-toVhv72v/rotation-before.webp) and [after](proofs/expedition-guardian-plans-toVhv72v/rotation-after.webp) refreshing text on rotation. Headless Chrome passed Fenn and Rook with keyboard selection and compact layouts. Targeted Go tests checked unaided payouts across all nine routes. The Godot dialogue test passed headlessly. Native rendering and physical touch remain unchecked for these panels.
+
 ## December 21 · A trail under the fern
 
 In 4d5b3063, [Kest brushes away fronds](proofs/expedition-plants-aOBfXtBA/f-action.webp) and [finds two paw prints](proofs/expedition-plants-aOBfXtBA/f.webp). [Mira brings white blossoms close to listen](proofs/expedition-plants-aOBfXtBA/j-action.webp). [Oren cuts flax on the wet bank](proofs/expedition-plants-aOBfXtBA/i-action.webp) and [leaves stubble](proofs/expedition-plants-aOBfXtBA/d.webp). The old reward cue repeated the bending motion during [Mira’s conversation](proofs/expedition-plants-aOBfXtBA/a.webp), [Oren’s on the boardwalk](proofs/expedition-plants-aOBfXtBA/b.webp) and [Kest’s investigation](proofs/expedition-plants-aOBfXtBA/c.webp). It now lets the hero stand up, including after [mining](proofs/expedition-plants-aOBfXtBA/g.webp) and [lifting a net](proofs/expedition-plants-aOBfXtBA/h.webp).
