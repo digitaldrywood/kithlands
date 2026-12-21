@@ -36,10 +36,14 @@ const keepsakeCamp = process.argv.includes("--keepsake-camp");
 const directedMend = process.argv.includes("--directed-mend");
 const guideSupply = process.argv.includes("--guide-supply");
 const watchLead = process.argv.includes("--watch-lead");
+const pasture = process.argv
+  .find((arg) => arg.startsWith("--pasture="))
+  ?.slice(10);
 const turnIns = process.argv.includes("--turn-ins");
 const touchRecovery = process.argv.includes("--touch-recovery");
 const recoverySave = touchRecovery || process.argv.includes("--recovery-save");
 const fromCamp =
+  pasture ||
   recoverySave ||
   watchLead ||
   turnIns ||
@@ -61,6 +65,7 @@ const returning =
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const subjects =
+  pasture ||
   recoverySave ||
   directedMend ||
   guardian ||
@@ -95,7 +100,13 @@ for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (recoverySave) {
+  if (pasture) {
+    assert(["dry", "waterline", "drovers", "levy"].includes(pasture));
+    copyFileSync(
+      join(process.env.KITHLANDS_PASTURE_DIR, pasture + ".json"),
+      save,
+    );
+  } else if (recoverySave) {
     execFileSync(
       "go",
       ["test", ".", "-run", "^TestGraveyardWalk$", "-count=1"],
@@ -437,6 +448,21 @@ for (const [hero, skill] of subjects) {
       assert(!alive.recovery);
       await page.keyboard.press("m");
       await capture("living-map");
+      assert.deepEqual(errors, []);
+      continue;
+    }
+    if (pasture) {
+      const steps = ["waterline", "drovers", "levy"];
+      for (const [i, id] of steps.entries())
+        assert.equal(
+          first.quests.some((q) => q.id === id && q.done),
+          i <= steps.indexOf(pasture),
+          id,
+        );
+      for (const label of ["arrival", "drink", "rest"]) {
+        await page.waitForTimeout(label === "arrival" ? 200 : 3100);
+        await page.screenshot({ path: join(dir, label + ".png") });
+      }
       assert.deepEqual(errors, []);
       continue;
     }

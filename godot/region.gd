@@ -108,6 +108,7 @@ var story_patrols := {}
 var story_bounds := {}
 var harvest: Dictionary = {}
 var _apiary: Node3D
+var _pasture: Node3D
 var _inspection_until := {}
 var _lids := {}
 var _unopened := {}
@@ -221,6 +222,11 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	for site in world.sites:
 		if site.get("wild", false):
 			continue
+		if site.id == "farmer":
+			_pasture = preload("res://sunspool_flock.gd").new()
+			_pasture.position = Vector3(site.x - 3.85, 0., site.z + 1.42)
+			_pasture.set_process(false)
+			_scenery(_pasture)
 		if site.kind == "fish":
 			_fishing_banks.append(Rect2(-4.8, site.z - 3.5, 9.6, 9.5))
 		if site.kind == "ferry":
@@ -684,6 +690,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		preload("res://broken_watch.gd").new("Raven crossing").build(self, _toll_site, _watch_gate)
 		_toll_site = Vector3.INF
 		flush()
+	if _pasture:
+		_pasture.approach(point, materials.Craft)
 	if _apiary and point.distance_squared_to(_apiary.position) < 20. * 20.:
 		_apiary.swarm.pollinate(Time.get_ticks_msec() * .001)
 	residents.follow(point, _sky.current == 2, visitors)
@@ -861,6 +869,8 @@ func ferry_hit(id: String, camera: Camera3D, mouse: Vector2) -> bool:
 
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
+	if _pasture and data.get("quests") != null:
+		_pasture.refresh(data.quests)
 	if watch_post:
 		watch_post.kindle(data.get("watch_lit", false))
 	for id in _ferries:

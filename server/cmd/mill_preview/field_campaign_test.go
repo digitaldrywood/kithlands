@@ -530,12 +530,32 @@ func TestSoloDroverRoad(t *testing.T) {
 	if f.Pinned != "waterline" || f.Marks["accepted:waterline"] != 0 || at != f.anchor() || len(f.path) != 0 {
 		c.fail("lead changed on reload")
 	}
+	pasture := os.Getenv("KITHLANDS_PASTURE_DIR")
+	capture := func(id string) {
+		t.Helper()
+		if pasture != "" {
+			if err := f.save(filepath.Join(pasture, id+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if pasture != "" {
+		c.visit("farmer")
+		capture("dry")
+	}
 	for _, id := range []string{"waterline", "drovers", "mine", "levy"} {
 		c.patrolQuests(id)
+		if id == "waterline" || id == "drovers" {
+			capture(id)
+		}
 		t.Logf("%s: level %d, %d fights, minimum HP %d%%, %.1f m", id, f.level(), c.encounters, c.low, c.walked)
 	}
 	if c.downs > 0 || c.wipes > 0 || f.Progress.Size != 1 {
 		c.fail("solo drover route required assistance or recovery")
+	}
+	if pasture != "" {
+		c.visit("farmer")
+		capture("levy")
 	}
 }
 
