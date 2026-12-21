@@ -218,7 +218,12 @@ static func hint(
 	if member.hp > 0 and names:
 		lines.append(warning(names))
 	if member.hp > 0 and member.get("impact_damage", 0) > 0:
-		lines.append("If hit   ·   −%d HP" % int(member.impact_damage))
+		if member.get("impact_total", 0) > 0:
+			if member.get("chain_lethal", false):
+				lines.append("Fatal if all attacks land")
+			lines.append("If hit   ·   −%d HP next   ·   −%d HP total" % [member.impact_damage, member.impact_total])
+		else:
+			lines.append("If hit   ·   −%d HP" % int(member.impact_damage))
 	if not leading and member.hp > 0:
 		lines.append(
 			(
@@ -293,6 +298,8 @@ static func draw_inspection(hud, slot: int) -> void:
 		var ink: Color = hud.LIGHT
 		if lines.is_empty():
 			ink = hud.GOLD
+		elif line.begins_with("Fatal"):
+			ink = Color("ff927d")
 		elif line.begins_with("Targeted by") or line.begins_with("Also targeted by") or line.begins_with("If hit"):
 			ink = Color("ffb190")
 		elif line.begins_with("Incoming heal") or line.begins_with("First in line"):
@@ -411,6 +418,10 @@ static func impact_segment(bar: Rect2, member: Dictionary, age: float) -> Rect2:
 static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 	var loss := impact_segment(bar, member, hud.age)
 	if loss.has_area():
+		if member.get("impact_total", 0) > member.impact_damage:
+			var later := bar.size.x * maxf(0., member.hp - member.impact_total) / float(member.max_hp)
+			var start := bar.position.x + later
+			hud.canvas.draw_rect(Rect2(start, bar.position.y, maxf(0., loss.position.x - start), bar.size.y), Color("9a551b"))
 		hud.canvas.draw_rect(loss, Color("812112"))
 		var x := loss.position.x - loss.size.y
 		while x < loss.end.x:

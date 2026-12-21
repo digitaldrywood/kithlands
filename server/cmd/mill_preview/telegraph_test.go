@@ -86,7 +86,7 @@ func TestImpactCombinedRescue(t *testing.T) {
 		t.Fatal("missed combined lethal impact", total, m.ImpactDamage)
 	}
 	second.Remaining += combatStep
-	if m := f.frame(false).Party[tank]; m.ImpactLethal || m.ImpactDamage != f.incomingDamage(first, tank, f.announcedPower(first), true, false) {
+	if m := f.frame(false).Party[tank]; m.ImpactLethal || !m.ChainLethal || m.ImpactTotal != total || m.ImpactDamage != f.incomingDamage(first, tank, f.announcedPower(first), true, false) {
 		t.Fatal("included a later warning in the first hit", m.ImpactDamage)
 	}
 	level := f.heroLevel(f.Lineup[healer])
@@ -103,13 +103,61 @@ func TestImpactCombinedRescue(t *testing.T) {
 	if target() != striker {
 		t.Fatal("planned rescue for a cancelled follow-up")
 	}
-	if f.frame(false).Party[tank].ImpactLethal {
+	if m := f.frame(false).Party[tank]; m.ImpactLethal || m.ChainLethal || m.ImpactTotal != 0 {
 		t.Fatal("counted a stunned attacker")
 	}
 	second.Stun = 0
 	f.fight(combatStep)
 	if f.Progress.HP[tank] <= total || f.Progress.HP[striker] != 1 || f.frame(false).Party[tank].ImpactLethal {
 		t.Fatal("did not rescue the threatened tank", f.Progress.HP, f.Support)
+	}
+}
+
+func TestImpactWithinStep(t *testing.T) {
+	f, first := profileParty(t)
+	second := &f.Foes[1]
+	second.Chasing = true
+	second.point = first.point
+	for j := range f.Progress.Size {
+		f.Mana[j] = 0
+	}
+	total := 0
+	for i, e := range []*foeState{first, second} {
+		f.markCast(e, f.combatSpec(e.fieldEnemy).Cast, .02*float64(i+1), 1, f.anchor())
+		total += f.incomingDamage(e, tank, f.announcedPower(e), true, false)
+	}
+	f.Progress.HP[tank] = total
+	warning := f.frame(false).Party[tank]
+	f.fight(combatStep)
+	lost := total - f.Progress.HP[tank]
+	if lost != total || warning.ImpactDamage != lost || !warning.ImpactLethal {
+		t.Fatalf("warned %d lethal=%t, lost %d of %d HP", warning.ImpactDamage, warning.ImpactLethal, lost, total)
+	}
+}
+
+func TestImpactGuardedChain(t *testing.T) {
+	f, first := profileParty(t)
+	second := &f.Foes[1]
+	second.Chasing = true
+	second.point = first.point
+	f.Shield = 2
+	f.Target = first.ID
+	total := 0
+	for i, e := range []*foeState{first, second} {
+		f.markCast(e, f.combatSpec(e.fieldEnemy).Cast, .02*float64(i+1), 1, f.anchor())
+		total += f.incomingDamage(e, tank, f.announcedPower(e), true, true)
+	}
+	for _, delay := range []float64{.04, .5} {
+		second.Remaining = delay
+		for _, hp := range []int{total, total + 1} {
+			f.Progress.HP[tank] = hp
+			frame := f.frame(false)
+			m := frame.Party[tank]
+			exposed := frame.Enemies[0].ExposedSlots&(1<<tank) != 0
+			if !m.ImpactGuarded || exposed != (hp == total) || exposed != (m.ImpactLethal || m.ChainLethal) {
+				t.Fatalf("guard warning at %.2fs with %d HP: exposed=%t, lethal=%t, chain=%t", delay, hp, exposed, m.ImpactLethal, m.ChainLethal)
+			}
+		}
 	}
 }
 
@@ -135,6 +183,14 @@ func TestImpactSharedProtection(t *testing.T) {
 		t.Fatal("missed protection on the first hit")
 	}
 	second.Remaining += 2 * combatStep
+	if m := f.frame(false).Party[tank]; m.ImpactTotal != total || m.ChainLethal || f.Cooldowns[key] != 2 {
+		t.Fatal("staggered forecast counted protection twice", m.ImpactTotal, total)
+	}
+	first.Remaining, second.Remaining = .04, .02
+	if m := f.frame(false).Party[tank]; m.ImpactDamage != total || m.ImpactTotal != 0 || m.Impact != .02 || f.Cooldowns[key] != 2 {
+		t.Fatal("shield should absorb the first enemy processed on a shared step", m.ImpactDamage, total)
+	}
+	first.Remaining, second.Remaining = 1, 1+2*combatStep
 	f.Cooldowns[key] = first.Remaining + combatStep
 	rescue := func() int { return f.healRescue(healer, f.heroLevel(f.Lineup[healer]), 100, true, nil) }
 	if rescue() == tank {

@@ -129,6 +129,31 @@ func TestRockfallFlank(t *testing.T) {
 	}
 }
 
+func TestImpactChainFixture(t *testing.T) {
+	f := stewardParty(t)
+	f.Attack = [3]float64{12, 12, 12}
+	total := 0
+	for i, id := range []string{"lock_captain", "lock_scribe"} {
+		e := f.foe(id)
+		spec := f.combatSpec(e.fieldEnemy)
+		cast := spec.Cast
+		if len(spec.Phases) > 0 {
+			cast = spec.Phases[e.Phase-1].Name
+		}
+		f.markCast(e, cast, 2.5+float64(i)*.8, 2.4, f.anchor())
+		total += f.incomingDamage(e, tank, f.announcedPower(e), true, false)
+	}
+	f.Progress.HP[tank] = total
+	if m := f.frame(false).Party[tank]; !m.ChainLethal || m.ImpactLethal || m.ImpactTotal != total {
+		t.Fatal("missing lethal chain", m.ImpactTotal, total)
+	}
+	if path := os.Getenv("KITHLANDS_CHAIN_FIXTURE"); path != "" {
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestPartyBattleFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_BATTLE_FIXTURE")
 	f := stewardParty(t)

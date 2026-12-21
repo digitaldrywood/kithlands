@@ -18,6 +18,7 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
+const chain = process.argv.includes("--chain");
 const melee = process.argv.includes("--melee");
 const flank = process.argv.includes("--flank");
 const groundSpells = [
@@ -103,13 +104,14 @@ const tall = process.argv.includes("--tall");
 if (
   tall &&
   !lane &&
+  !chain &&
   !hybrids &&
   !court &&
   !reckoning &&
   !process.argv.includes("--cycle")
 )
   throw Error(
-    "Use --tall with --lane, --hybrids, --cycle, --reckoning or --court for portrait targeting",
+    "Use --tall with --chain, --lane, --hybrids, --cycle, --reckoning or --court for portrait targeting",
   );
 const portrait = tall || process.argv.includes("--touch");
 if (
@@ -137,10 +139,12 @@ const [fixture, destination] = reckoning
             ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
             : melee
               ? ["TestMeleeFixture", "KITHLANDS_MELEE_FIXTURE"]
-              : (groundSpell?.fixture ?? [
-                  "TestPartyBattleFixture",
-                  "KITHLANDS_BATTLE_FIXTURE",
-                ]);
+              : chain
+                ? ["TestImpactChainFixture", "KITHLANDS_CHAIN_FIXTURE"]
+                : (groundSpell?.fixture ?? [
+                    "TestPartyBattleFixture",
+                    "KITHLANDS_BATTLE_FIXTURE",
+                  ]);
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
@@ -496,6 +500,16 @@ try {
         .filter((e) => e.amount)
         .map((e) => [e.actor, e.kind, e.target, e.amount]),
     };
+    if (chain) {
+      const hero = f.party[0];
+      entry.chain = {
+        hp: hero.hp,
+        next: hero.impact_damage,
+        total: hero.impact_total,
+        lethal: hero.impact_lethal,
+        fatal: hero.chain_lethal,
+      };
+    }
     if (hoverRival) {
       const rival = f.enemies.find((e) => e.id === "lock_captain");
       entry.rival = rival?.victim;
@@ -568,6 +582,7 @@ try {
       reckoning ||
       briar ||
       incoming ||
+      chain ||
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
@@ -832,6 +847,33 @@ try {
     assert.equal(commands[0].leader, 1);
     assert.deepEqual(errors, []);
     console.log("PASS · Fresh click required after a fall or revival");
+  } else if (chain) {
+    const opening = await waitFor((f) => f.chain?.fatal);
+    assert.equal(opening.chain.total, opening.chain.hp);
+    assert(opening.chain.next > 0 && opening.chain.next < opening.chain.hp);
+    assert(!opening.chain.lethal);
+    const touch = portrait ? await browser.newCDPSession(page) : null;
+    if (touch)
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: 55, y: 44 }],
+      });
+    else await page.mouse.move(75, 36);
+    await page.waitForTimeout(750);
+    await shot("chain");
+    if (touch)
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    const second = await waitFor((f) => f.chain?.lethal && !f.chain.total);
+    assert.equal(second.chain.hp, opening.chain.hp - opening.chain.next);
+    assert.equal(second.chain.next, second.chain.hp);
+    await shot("follow-up");
+    const fallen = await waitFor((f) => f.chain?.hp === 0);
+    assert(!fallen.chain.total && !fallen.chain.fatal);
+    assert.deepEqual(errors, []);
+    console.log("PASS chain", opening.chain, second.chain);
   } else if (melee) {
     await waitFor((f) => f.leader === 1 && trace.length >= 5);
     await page.waitForTimeout(650);

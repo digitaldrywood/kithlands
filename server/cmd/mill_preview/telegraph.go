@@ -76,25 +76,47 @@ func (next impactNotice) precedes(current impactNotice, slot int, selected bool)
 }
 
 func (f *fieldSession) forecast(frame *fieldFrame) {
+	var imminent [len(f.Members)]impactDamage
+	var totals [len(f.Members)]int
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if !liveBlast(e) || e.Returning {
 			continue
 		}
+		deadline := max(combatStep, e.Remaining)
 		for j := range frame.Party {
-			m := &frame.Party[j]
-			if (m.Impact == 0 || e.Remaining < m.Impact) && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+			if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+				continue
+			}
+			guarded := f.guarded(j) && f.shieldCoversImpact(e)
+			damage := f.incomingDamage(e, j, f.announcedPower(e), true, guarded)
+			totals[j] += damage
+			m, next := &frame.Party[j], &imminent[j]
+			if next.total == 0 || deadline < next.firstAt-impactTolerance {
+				*next = impactDamage{first: damage, firstAt: deadline}
+				m.ImpactGuarded = guarded
+			}
+			if deadline <= next.firstAt+impactTolerance {
+				next.total += damage
+				m.ImpactGuarded = m.ImpactGuarded && guarded
+			}
+			if m.Impact == 0 || e.Remaining < m.Impact {
 				m.Impact = e.Remaining
 				m.ImpactDuration = e.Duration
-				m.ImpactGuarded = f.guarded(j) && f.shieldCoversImpact(e)
 			}
 		}
 	}
 	for j := range frame.Party {
 		m := &frame.Party[j]
-		if m.Impact > 0 {
-			m.ImpactDamage = f.impactLoss(j, m.Impact)
-			m.ImpactLethal = m.ImpactDamage >= f.Progress.HP[j]
+		if m.Impact == 0 {
+			continue
+		}
+		next, total := imminent[j], totals[j]
+		m.ImpactDamage = f.predictedDamage(j, m.Impact, next)
+		m.ImpactLethal = m.ImpactDamage >= f.Progress.HP[j]
+		if total > next.total {
+			m.ImpactTotal = m.ImpactDamage + total - next.total
+			m.ChainLethal = !m.ImpactLethal && m.ImpactTotal >= f.Progress.HP[j]
 		}
 	}
 }

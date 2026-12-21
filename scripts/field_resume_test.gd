@@ -102,13 +102,19 @@ func _initialize() -> void:
 	assert(Frame.impact_segment(bar, member, .2) == Rect2(90.5, 41., 19., 15.))
 	assert(Frame.impact_segment(bar, member, .75) == Rect2())
 	assert(Frame.hint(member, true, 0, false, 3).contains("If hit   ·   −4 HP"))
+	member.impact_total = 7
+	assert(Frame.hint(member, true, 0, false, 3).contains("−4 HP next   ·   −7 HP total"))
+	member.chain_lethal = true
+	assert(Frame.hint(member, true, 0, false, 3).contains("Fatal if all attacks land"))
+	member.erase("chain_lethal")
+	member.erase("impact_total")
 	member.incoming_heal = 3
 	assert(Frame.impact_segment(bar, member, 0.).end.x == Frame.aid_segment(bar, member).position.x)
 	var display := HealthDisplay.new()
 	for touch in [false, true]:
 		display.touch = touch
 		for support in [{"incoming_heal": 12}, {"auto_heal_in": .25}]:
-			var forecast := {"hp": 70, "max_hp": 91, "impact_damage": 18, "impact": 1.2}
+			var forecast := {"hp": 70, "max_hp": 91, "impact_damage": 18, "impact_total": 54, "impact": 1.2}
 			forecast.merge(support)
 			display.labels.clear()
 			Frame.draw_health(display, bar, forecast)

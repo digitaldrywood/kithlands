@@ -864,6 +864,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			frame.Party[i].HealLoss = f.woundPercent(f.Lineup[i])
 		}
 	}
+	f.forecast(&frame)
 	frame.Focus = f.focusReadout()
 	var selectedCast, otherCast impactNotice
 	nearest := scoutRange
@@ -910,7 +911,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					continue
 				}
 				guarded := f.guarded(j) && f.shieldCoversImpact(&e)
-				if !guarded || f.lethalImpact(j, e.Remaining) {
+				member := &frame.Party[j]
+				nextHit := e.Remaining <= max(combatStep, member.Impact)+impactTolerance
+				if !guarded || (nextHit && (member.ImpactLethal || member.ChainLethal)) || f.lethalImpact(j, e.Remaining) {
 					slots |= 1 << j
 					unguarded = unguarded || !guarded
 					name := f.impactName(j)
@@ -1037,7 +1040,6 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.RestArea = f.restArea()
 	}
 	frame.Difficulty = f.difficultyCard()
-	f.forecast(&frame)
 	for i, skill := range frame.Skills {
 		frame.Skills[i] = f.readiness(f.ability(skill))
 		f.linkHint(&frame.Skills[i])
