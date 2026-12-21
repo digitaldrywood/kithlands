@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Turning to face a moving hero
+
+Build 357d5872 lets the [reef mantis](proofs/expedition-steering-yUwAjI7b/fenn-01.webp), [kiln newt](proofs/expedition-steering-yUwAjI7b/rook-01.webp), [bat](proofs/expedition-steering-yUwAjI7b/fenn-23.webp) and [winged boss](proofs/expedition-steering-yUwAjI7b/rook-23.webp) turn into a melee hit and recover without snapping back. Each row runs left to right at 35 ms intervals. I inspected both Chrome sequences with FIELD_LOCAL_LUNGE=1 node client/e2e/expedition-benchmark.mjs 22636. In the first run a lantern obscured the boss. The second camera angle kept its wings in view. The two runs matched at 80 samples after accounting for the boss’s half turn in the new setup.
+
+The [headless steering results](proofs/expedition-steering-yUwAjI7b/turns.csv) cover ten models, seven scenarios, two directions and four update rates. Ordinary melee follows a nearby visible hero. A fixed ground impact can turn the model without delaying the attack. The ground scenario was added after the first run, so its baseline columns are empty. Ranged models were exercised synthetically in the steering test. Their ordinary projectiles still use the server’s attack rules. The local reaction can trail the server’s health change during a reversal. Ran field_creature_contact_test.gd, field_contacts_test.gd, field_reactions_test.gd, field_patrol_test.gd, field_landing_test.gd, field_motion_test.gd and field_cast_impact_test.gd with Godot headless.
+
 ## December 21 · Trying two skills together
 
 In 4db12305 open Compare, choose Outfits and press Preview both skills. Watch [Strike alongside Quickshot](proofs/expedition-paired-j2d8LDjT/desk-duet.webp), then use Next outfit to [compare Strike with Mend](proofs/expedition-paired-j2d8LDjT/desk-duet-heal.webp). The name under each model stays in place. Changing the pairing or switching tabs stops both actions. Only Begin adventure submits the character.

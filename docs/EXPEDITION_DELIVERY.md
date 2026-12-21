@@ -1,8 +1,8 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 4db12305. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build 357d5872. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22634/Kithlands.app) to play the same changes as the browser build at 4db12305. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22638/Kithlands.app) to play the same changes as the browser build at 357d5872. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try two classes together
 
@@ -15,6 +15,8 @@ Press F8 to save and open Adventures, press 1 or 2 to preview a company, then pr
 Press F1, F2 or F3 or tap a party portrait to switch heroes. The notice shows the new leader above the orders your previous hero resumed.
 
 ## Combat and creature movement
+
+Circle a reef mantis or kiln newt as it attacks. [Watch it turn into the swing](EXPEDITION_PROGRESS.md#december-21--turning-to-face-a-moving-hero). The turn affects the animation. A hit already registered by the server still counts.
 
 [Check the target panel](EXPEDITION_PROGRESS.md#december-21--keeping-the-attacker-visible) when a creature notices you. When you move out of your target’s attack circle, look under the cast bar for “Outside the circle”. Keep watching the ground for other attacks.
 
