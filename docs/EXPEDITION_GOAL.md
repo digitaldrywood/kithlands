@@ -536,7 +536,7 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] [Move the browser camera through the coral fade](EXPEDITION_PROGRESS.md#december-17--camera-motion-through-the-reef) and inspect 16 samples.
 - [x] [Branch the basalt seams](EXPEDITION_PROGRESS.md#december-17--branching-basalt-seams) within the existing triangle budget and verify closed edges and surface normals.
 - [x] [Measure reflected lava in headless Chrome](EXPEDITION_PROGRESS.md#december-17--reflected-lava-timing) with paired captures and WebGL GPU queries.
-- [x] [Fit the glass panes, tile the kiln and clear its doorway](EXPEDITION_PROGRESS.md#december-18--the-kiln-and-glasshouse-roofs)
+- [x] [Fit the glass panes, tile the kiln and clear its doorway](EXPEDITION_PROGRESS.md#december-18--the-kiln-and-glasshouse-roofs) · [Firebrick under the grate](EXPEDITION_PROGRESS.md#december-20--firebrick-under-the-grate)
 - [x] [Keep fallen leaves clear of kiln vents and break up the sand along reef paths](EXPEDITION_PROGRESS.md#december-18--orchard-paving-and-reef-sand)
 - [x] [Grow linked sea fans and taper the hot seams in basalt](EXPEDITION_PROGRESS.md#december-18--sea-fans-and-cooled-seams)
 - [x] [Inspect the nursery, basalt and vent camera arcs in Chrome](EXPEDITION_PROGRESS.md#december-19--pearl-layers-and-molten-vents) including 27 moving frames and the seven fixed views.

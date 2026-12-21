@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Firebrick under the grate
+
+Ashfall’s six kiln grates spanned a gap above the lava. Their new brickwork meets the sloped room edge and catches the furnace light. The server’s movement boundaries are unchanged. The [paired Chrome views](proofs/expedition-firebrick-mKq3deca/README.md) include the grate, entrance and both benchmark arrivals with and without the HUD. All 13 pairs matched in camera and HUD state. The six published pairs were inspected at 1280 × 720. Native Metal comparison remains open.
+
+Headless Godot passed field_exterior_test.gd with matching light positions and orientations, floor clearance, six supports and no stray reef supports. field_kiln_test.gd passed both plaza sizes and 16 approaches. The local Mac app passed strict signature verification, headless creation, arrival and shutdown. Both served packs matched the release export and the two player saves remained byte-identical.
+
 ## December 20 · Five heritage counters
 
 Build 3955a867 offers a racial shield or stun when the usual class counters are unavailable. It checks cover, range and shield duration and skips area attacks that would draw idle enemies. In the Amber Court, Sol used Cloister Bell to stop Vesper’s Briar circle while Daze and Bulwark were cooling down. I inspected the prompt and stun in [desktop Chrome](proofs/expedition-bell-CuZgs10U/desktop.webp) and [Chrome touch emulation](proofs/expedition-bell-CuZgs10U/touch.webp). All 19 targeted Go tests passed. For each of the five counters, an input one millisecond before impact worked and an input at impact left the ability available. The automated runs do not measure human reaction time or physical tablet performance.
