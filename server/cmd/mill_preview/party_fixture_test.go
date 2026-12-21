@@ -89,6 +89,8 @@ func TestPartyFixture(t *testing.T) {
 		f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
 	}
 	switch os.Getenv("KITHLANDS_PACK_FIXTURE") {
+	case "turn-ins":
+		readyCraftOrders(f)
 	case "guide-supply":
 		id := os.Getenv("KITHLANDS_VISIT_FIXTURE")
 		d := f.story(id)

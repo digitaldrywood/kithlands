@@ -108,6 +108,8 @@ type journalDiscovery struct {
 }
 
 type journalEntry struct {
+	TurnInDistance float64 `json:"turn_in_distance,omitempty"`
+
 	Discovery    *journalDiscovery `json:"discovery,omitempty"`
 	RoleConflict string            `json:"role_conflict,omitempty"`
 	SharedHunts  []fieldOption     `json:"shared_hunts,omitempty"`
@@ -1604,6 +1606,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		switch dest.ID {
 		case "vault_exit", "vault_return", "amber_exit", "amber_return":
 			row.via(dest)
+		}
+		if row.Ready && dest.ID == npc.ID && row.Action == "use:"+npc.ID {
+			row.TurnInDistance = f.anchor().dist(npc.point)
 		}
 		if active && q.huntingGround != nil && row.Action == "use:"+q.To {
 			row.Beacon = q.huntingGround

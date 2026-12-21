@@ -650,6 +650,12 @@ func _check_offers() -> void:
 	camp.erase("pinned")
 	camp.quests.append(active)
 	assert(Journal.route_id(camp) == "active")
+	var nearby := ready.duplicate()
+	nearby.merge({"id": "near", "action": "use:warden", "turn_in_distance": 23.2, "label": "Go to Warden Elin"}, true)
+	var distant := ready.duplicate()
+	distant.merge({"id": "far", "action": "use:shaft", "turn_in_distance": 59.2}, true)
+	assert(Journal.ordered([distant, nearby, ready], 2) == [ready, nearby, distant])
+	assert(Journal.caption(nearby) == "Go to Warden Elin   ·   24 m")
 	camp.quests.append(ready)
 	assert(Journal.route_id(camp) == "claim")
 	var info := {"level": 1, "quests": [hard, active, easy]}

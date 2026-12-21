@@ -191,6 +191,41 @@ func TestAdventureGuidance(t *testing.T) {
 	check("@frontier")
 }
 
+func readyCraftOrders(f *fieldSession) {
+	for _, id := range []string{"smith", "brew", "soup"} {
+		f.questItem("accepted:"+id, 1)
+		f.questItem("order:"+id, 1)
+	}
+	f.Pinned = ""
+}
+
+func TestNearestTurnIn(t *testing.T) {
+	f := fresh(t)
+	readyCraftOrders(f)
+	check := func(id, label string) {
+		t.Helper()
+		v := f.frame(false)
+		_, note := f.resumeNote()
+		if v.Guidance != id || note != label {
+			t.Fatalf("expected %s / %s, got %s / %s", id, label, v.Guidance, note)
+		}
+	}
+	check("soup", "Go to Warden Elin")
+	f.journalAction("pin:smith")
+	check("smith", "Go to Miner Linn")
+	f.journalAction("pin:auto")
+	f = reloadOrders(t, f)
+	check("soup", "Go to Warden Elin")
+	f.warp(f.place("warden").point)
+	check("soup", "Claim from Warden Elin")
+	if !f.questAction("quest:soup") {
+		t.Fatal("could not claim soup")
+	}
+	check("brew", "Go to Tess the Weaver")
+	f.warp(f.place("shaft").point)
+	check("smith", "Claim from Miner Linn")
+}
+
 func TestShelfReadyQuest(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:letter", 1)

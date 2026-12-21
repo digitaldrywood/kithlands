@@ -199,8 +199,11 @@ func (q journalEntry) guidanceRank(level int) int {
 
 func (q journalEntry) before(other journalEntry, level int) bool {
 	a, b := q.guidanceRank(level), other.guidanceRank(level)
-	if a != b || a < 3 {
+	if a != b {
 		return a < b
+	}
+	if a < 3 {
+		return a == 2 && q.TurnInDistance > 0 && (other.TurnInDistance == 0 || q.TurnInDistance < other.TurnInDistance)
 	}
 	if q.Recommended != other.Recommended {
 		return q.Recommended

@@ -34,7 +34,9 @@ const bellLedger = process.argv.includes("--bell-ledger");
 const keepsakeCamp = process.argv.includes("--keepsake-camp");
 const directedMend = process.argv.includes("--directed-mend");
 const guideSupply = process.argv.includes("--guide-supply");
+const turnIns = process.argv.includes("--turn-ins");
 const fromCamp =
+  turnIns ||
   guideSupply ||
   directedMend ||
   guardian ||
@@ -158,6 +160,7 @@ for (const [hero, skill] of subjects) {
     bellLedger ||
     keepsakeCamp ||
     veteranGuide ||
+    turnIns ||
     guideSupply ||
     (fromCamp && process.argv.includes("--pause-guide"))
   ) {
@@ -169,14 +172,16 @@ for (const [hero, skill] of subjects) {
         env: {
           ...process.env,
           KITHLANDS_PARTY_FIXTURE: save,
-          KITHLANDS_VISIT_FIXTURE: hero,
+          KITHLANDS_VISIT_FIXTURE: turnIns ? "" : hero,
           KITHLANDS_PACK_FIXTURE: bellLedger
             ? "ledger"
             : keepsakeCamp
               ? "keepsake"
               : guideSupply
                 ? "guide-supply"
-                : "",
+                : turnIns
+                  ? "turn-ins"
+                  : "",
         },
         stdio: "inherit",
       },
@@ -303,6 +308,27 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (turnIns) {
+      const distances = first.quests
+        .filter((q) => q.turn_in_distance)
+        .sort((a, b) => a.turn_in_distance - b.turn_in_distance);
+      assert.equal(distances.length, 3);
+      assert.equal(first.guidance, distances[0].id);
+      for (const [key, label] of [
+        ["j", "journal"],
+        ["m", "map"],
+        ["F8", "adventures"],
+      ]) {
+        await page.keyboard.press(key);
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: join(dir, label + ".png") });
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(400);
+      }
+      assert.deepEqual(errors, []);
+      console.log(distances.map((q) => q.label));
+      continue;
+    }
     if (guideSupply) {
       assert.equal(first.guidance, "@work");
       const shot = async (name) => {

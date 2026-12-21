@@ -235,7 +235,9 @@ static func before(a: Dictionary, b: Dictionary, level: int) -> bool:
 	var right := priority(b, level)
 	if left != right:
 		return left < right
-	if left <= 2 or a.done:
+	if left == 2:
+		return a.get("turn_in_distance", INF) < b.get("turn_in_distance", INF)
+	if left < 2 or a.done:
 		return false
 	if a.get("recommended", false) != b.get("recommended", false):
 		return a.get("recommended", false)
@@ -916,6 +918,8 @@ static func caption(e: Dictionary) -> String:
 		return "Complete"
 	var label: String = e.get("label", "")
 	if e.ready:
+		if e.has("turn_in_distance"):
+			return "%s   ·   %d m" % [label, ceili(e.turn_in_distance)]
 		return label if label else "Ready to claim"
 	if not e.get("action", "") and label:
 		return label
