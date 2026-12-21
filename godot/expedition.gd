@@ -778,11 +778,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				shelf.trigger.pressed.emit()
 			return
 		if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			var pending: String = link.pending_scout()
 			if (
-				_field_open() and hud.foe and not spoils.visible and not tactics.pending
+				_field_open() and (hud.foe or pending) and not spoils.visible and not tactics.pending
 				and not event.get_modifiers_mask() and not get_viewport().gui_get_focus_owner()
 			):
-				hud.pursue_target()
+				if pending:
+					order("engage:" + pending)
+				else:
+					hud.pursue_target()
 				get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_F4 and _field_open() and not spoils.visible and not tactics.pending:
@@ -845,6 +849,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_select_member(slot)
 			KEY_TAB:
 				hud.cycle_target.emit()
+				get_viewport().set_input_as_handled()
 			KEY_ESCAPE:
 				link.intent.target = "clear"
 			KEY_L:

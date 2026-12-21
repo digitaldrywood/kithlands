@@ -16,6 +16,7 @@ var sent_movement := false
 var delay := 0.0
 var in_flight := false
 var sending_mount := false
+var _sent_target := ""
 
 var menu_open := false
 var _failures := 0
@@ -101,8 +102,14 @@ func prepare_save() -> bool:
 	return _failures == failures and intent.is_empty() and orders.is_empty() and pending_profile.is_empty()
 
 
+func pending_scout() -> String:
+	var target: String = intent.get("target", _sent_target if in_flight else "")
+	return target.trim_prefix("scout:") if target.begins_with("scout:") else ""
+
+
 func _take_intent() -> Dictionary:
 	var payload := intent.duplicate()
+	_sent_target = payload.get("target", "")
 	intent.clear()
 	if pending_profile:
 		_sending_profile = true

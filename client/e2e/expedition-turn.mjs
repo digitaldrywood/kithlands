@@ -295,7 +295,9 @@ for (const [hero, skill] of subjects) {
         ? { width: 1024, height: 640 }
         : upright
           ? { width: 720, height: 1152 }
-          : { width: 1280, height: 720 },
+          : process.argv.includes("--narrow-trial")
+            ? { width: 940, height: 540 }
+            : { width: 1280, height: 720 },
       ...(process.platform === "darwin"
         ? { channel: "chrome", args: ["--use-angle=metal"] }
         : {}),
@@ -1528,9 +1530,78 @@ for (const [hero, skill] of subjects) {
             );
             if (kind === "gears") assert.equal(solved.gear_board, goal);
             assert(!solved.path?.length);
-            await page.keyboard.press("h");
             await shot("solved");
             console.log("Trial", site.id, start, goal, solved.story?.action);
+            if (process.argv.includes("--second-trial")) {
+              const enemy = solved.story.action.slice(4);
+              const post = first.world.sites.find((s) => s.id === enemy);
+              assert(post);
+              page.on("request", (req) => {
+                if (!req.url().includes("/step?") || !req.postData()) return;
+                const { target, action } = req.postDataJSON();
+                if (target || action) console.log("Input", target, action);
+              });
+              await walk(post);
+              const sight = await waitForFrame((f) => f.scout_id === enemy);
+              await walk(sight.party[0]);
+              await waitForFrame(
+                (f) => !f.path?.length && f.scout_id === enemy,
+              );
+              await page.keyboard.press("Tab");
+              await waitForFrame((f) => f.target === enemy);
+              await page.keyboard.press("Enter");
+              await waitForFrame((f) => f.combat && f.target === enemy).catch(
+                async (error) => {
+                  const missed = await command("");
+                  console.log(
+                    "Approach failed",
+                    missed.target,
+                    missed.focus,
+                    missed.message,
+                  );
+                  await shot("approach-failure");
+                  throw error;
+                },
+              );
+              await shot("second-fight");
+              const clear = await waitForFrame(
+                (f) => !f.combat && f.story?.action?.startsWith("use:"),
+              );
+              assert(!clear.path?.length);
+              await shot("second-victory");
+              const lab = first.world.sites.find(
+                (s) => "use:" + s.id === clear.story.action,
+              );
+              assert(lab);
+              await walk({ x: lab.x - 1.25, z: lab.z + 1.1 });
+              await waitForFrame(
+                (f) =>
+                  !f.path?.length && f.nearby?.some((s) => s.id === lab.id),
+              );
+              await shot("pour-site");
+              await page.keyboard.press("f");
+              const opened = await waitForFrame((f) => f.trial);
+              assert.equal(opened.trial.kind, "pour");
+              await shot("pour");
+              const pours = { fenn: "145", rook: "1454145" }[hero];
+              assert(pours);
+              for (let i = 0; i < pours.length; i++) {
+                await page.keyboard.press(pours[i]);
+                if (i + 1 < pours.length)
+                  await waitForFrame((f) => f.trial?.count === i + 1);
+              }
+              const result = await waitForFrame(
+                (f) =>
+                  !f.trial &&
+                  f.story?.action &&
+                  f.story.action !== clear.story.action,
+              );
+              assert(!result.path?.length);
+              assert(result.message.includes(result.story.notes.at(-1).text));
+              assert(result.message.includes("mastery"));
+              await shot("turn-in-clue");
+              console.log("Return", result.story.action, result.message);
+            }
           }
           console.log(
             "Next",

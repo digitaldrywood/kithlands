@@ -63,6 +63,18 @@ func _test() -> void:
 	await _check_card()
 	var link := Probe.new()
 	root.add_child(link)
+	link.intent.target = "scout:fox"
+	assert(link.pending_scout() == "fox")
+	link._take_intent()
+	link.in_flight = true
+	assert(link.pending_scout() == "fox")
+	link.intent.target = "clear"
+	assert(link.pending_scout().is_empty())
+	link.intent.target = "scout:bat"
+	assert(link.pending_scout() == "bat")
+	link._take_intent()
+	link.in_flight = false
+	assert(link.pending_scout().is_empty())
 	var frame := {"step_limit": .4}
 	assert(link.frame_age(frame, .1, 3.) == .1)  # Disconnected.
 	link.initialized = true
