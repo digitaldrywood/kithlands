@@ -119,6 +119,25 @@ static func threat_lines(plan: Dictionary) -> String:
 	return "\n".join(lines)
 
 
+static func profile_label(plan: Dictionary) -> String:
+	var mode: String = plan.get("switch", "preset")
+	if mode == "auto" and plan.get("active", ""):
+		return "Auto · " + str(plan.active).capitalize()
+	if mode in ["normal", "boss"]:
+		return mode.capitalize() + " (pinned)"
+	if plan.get("mode") == 0:
+		return "Basic attacks only"
+	return plan.get("label", "")
+
+
+static func resumed_orders(member: Dictionary) -> String:
+	var post := post_status(member)
+	var action := post + " · Dodge off" if post else profile_label(member.get("tactic", {}))
+	if not action or member.hp <= 0:
+		return ""
+	return "%s  ·  %s" % [member.name, action]
+
+
 static func summary(member: Dictionary, leading: bool, party_size: int) -> String:
 	if member.hp <= 0:
 		return member.get("help_up", "Down   ·   Rest to recover")
@@ -134,11 +153,7 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 		var status := "You control this hero"
 		if threat:
 			status += "\n" + threat
-		var resume: String = plan.get("label", "")
-		if mode == "auto":
-			resume = "Auto · " + active.capitalize()
-		elif mode in ["normal", "boss"]:
-			resume = mode.capitalize() + " (pinned)"
+		var resume := profile_label(plan)
 		if party_size > 1 and resume:
 			status += "\nOn handoff   ·   " + resume
 		return status + aid

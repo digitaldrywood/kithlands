@@ -1314,6 +1314,7 @@ try {
     const striker = await lead(1);
     assert.equal(striker.pressure.challenger, "1");
     assert.equal(striker.threat[1], striker.pressure.threat_pct);
+    if (process.argv.includes("--show-orders")) await shot("striker");
     const swap = await lead(2);
     assert.equal(swap.victim, "0");
     assert.equal(swap.pressure.pursued, "0");
@@ -1355,6 +1356,7 @@ try {
     assert(!hit.swing.projectile);
     await shot("impact");
     await lead(0);
+    if (process.argv.includes("--show-orders")) await shot("tank");
     assert.deepEqual(errors, []);
     console.log("PASS · Scrip struck the tank while the healer led");
   } else if (splitCast) {

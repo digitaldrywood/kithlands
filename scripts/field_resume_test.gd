@@ -30,6 +30,10 @@ func _initialize() -> void:
 	var member := {"name": "Tank", "role": "Tank", "tactic": plan, "hp": 6}
 	member.id = "0"
 	var basic := {"tactic": {"switch": "preset", "mode": 0, "label": "Manual"}, "hp": 6}
+	basic.name = "Rook"
+	assert(Frame.resumed_orders(basic) == "Rook  ·  Basic attacks only")
+	assert(Frame.resumed_orders(member) == "Tank  ·  Auto · Normal")
+	assert(Frame.resumed_orders(member.merged({"hp": 0}, true)).is_empty())
 	assert(Frame.summary(basic, false, 3).contains("Auto basics · Manual skills"))
 	var fight := {"party": [member, {}], "leader": 0, "enemies": [
 		{"victim": "0", "name": "Wolf", "hp": 9},
@@ -60,7 +64,9 @@ func _initialize() -> void:
 	plan.erase("threats")
 	plan.active = "boss"
 	assert(Frame.summary(member, true, 3).contains("Auto · Boss"))
+	assert(Frame.resumed_orders(member) == "Tank  ·  Auto · Boss")
 	plan.switch = "boss"
+	assert(Frame.resumed_orders(member) == "Tank  ·  Boss (pinned)")
 	assert(Frame.summary(member, true, 3).contains("Boss (pinned)"))
 	plan.switch = "preset"
 	assert(Frame.summary(member, true, 3).contains("Guard"))
@@ -73,6 +79,7 @@ func _initialize() -> void:
 	assert(Frame.hint(member, false, 1, false, 3).contains("Moving to post"))
 	member.x = 2.
 	assert(Frame.post_status(member) == "Holding")
+	assert(Frame.resumed_orders(member) == "Tank  ·  Holding · Dodge off")
 	plan.detail = "Evade and heal"
 	var posted := Frame.hint(member, false, 1, true, 3)
 	assert(posted.contains("Follow to release") and posted.contains("Auto-dodge off"))

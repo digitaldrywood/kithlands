@@ -734,13 +734,14 @@ func _gain(data: Dictionary) -> String:
 		return names[0] if feature and not data.get("loot_receipt") and not completed else ""
 	if not live_receipt and data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
-		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
 		var former: Dictionary = data.party[int(info.leader)]
 		var fallen: bool = former.hp <= 0 and info.party[int(info.leader)].hp > 0
+		var orders := PARTY_FRAME.resumed_orders(former)
+		var title := "%s leads  ·  %s" % [m.name, m.role]
 		_notice(
 			portrait(m.get("hero_id", ""), CRESTS[int(data.leader)]),
-			former.name + " fell" if fallen else m.name + " leads",
-			"You control " + m.name if fallen else m.role + "   ·   " + skill
+			former.name + " fell" if fallen else title,
+			"You control " + m.name if fallen or not orders else orders
 		)
 		handoff_notice = true
 	if feature:
