@@ -229,7 +229,10 @@ func (f *fieldSession) resumeRecap(v *fieldFrame) string {
 		case "fallen":
 			return "Your party fell. Release at the graveyard or revive there with weakness."
 		case "spirit":
-			return "Return to your body as a spirit or revive at the graveyard with weakness."
+			if v.Afterlife != nil && v.Afterlife.CanReclaim {
+				return "You reached your body. Reclaim it here to avoid graveyard weakness."
+			}
+			return "As a spirit, follow the arrow to your body or revive at the graveyard with weakness."
 		case "weak":
 			return "Your party revived at the graveyard and is recovering from weakness."
 		}
@@ -240,9 +243,20 @@ func (f *fieldSession) resumeRecap(v *fieldFrame) string {
 	if v.Guidance == "@frontier" && v.Frontier.Active {
 		return v.Frontier.Progress
 	}
+	if v.Guidance == "@work" {
+		for _, task := range v.TownWork.Tasks {
+			if task.Tracked && !task.Ready && task.Status != "" {
+				return task.Status + " · " + v.TownWork.Need
+			}
+		}
+		return v.TownWork.Route.Progress + " · " + v.TownWork.Need
+	}
 	if v.Guidance == "@story" {
 		if f.Contract != nil {
 			return f.contractRecap(v)
+		}
+		if guide := v.Fellow; guide != nil && guide.Active && guide.Cue != "" {
+			return guide.Name + " · " + guide.Cue
 		}
 		if n := len(v.Story.Notes); n > 0 {
 			return v.Story.Notes[n-1].Text
@@ -272,6 +286,9 @@ func (f *fieldSession) resumeRecap(v *fieldFrame) string {
 				return d.Detour.Carry
 			}
 		}
+		if q.Ready && q.TurnIn != "" && q.Description != "" {
+			return q.Description
+		}
 		if q.Progress != q.Objective {
 			return q.Progress
 		}
@@ -280,6 +297,20 @@ func (f *fieldSession) resumeRecap(v *fieldFrame) string {
 }
 
 func (v *fieldFrame) resumeNote() (string, string) {
+	if r := v.Afterlife; r != nil {
+		switch r.Stage {
+		case "fallen":
+			return "Company fallen", "Release spirit"
+		case "spirit":
+			if r.CanReclaim {
+				return "Spirit walk", "Reclaim body"
+			}
+			if r.Distance > 0 {
+				return "Spirit walk", fmt.Sprintf("Walk to body · %.0f m", math.Ceil(r.Distance))
+			}
+			return "Spirit walk", "Walk to body"
+		}
+	}
 	if job := v.resumeBooking(); job != nil {
 		return job.Name, job.Objective
 	}

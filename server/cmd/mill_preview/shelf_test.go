@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
+	"math"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -231,6 +233,60 @@ func TestNearestTurnIn(t *testing.T) {
 	check("brew", "Go to Tess the Weaver")
 	f.warp(f.place("shaft").point)
 	check("smith", "Claim from Miner Linn")
+}
+
+func TestShelfProjectAndGuide(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			pulse(f, fieldCommand{Action: "story:visit:" + d.ID})
+			run, stop := guideSupplyStage(t, d)
+			f.Fellows = map[string]*fellowshipRun{d.ID: run}
+			pulse(f, fieldCommand{Action: "track:town:" + d.ID + ":" + d.Project.Tasks[0].At})
+			v := reloadOrders(t, f).frame(false)
+			if v.Guidance != "@work" || !strings.Contains(f.resumeRecap(&v), v.TownWork.Need) {
+				t.Fatal("missing project context")
+			}
+			v = pulse(f, fieldCommand{Action: "guide:track:" + fellowID(d.ID, stop.Sources[1].At)})
+			if v.Guidance != "@story" || !strings.Contains(f.resumeRecap(&v), "Materials 0/2") {
+				t.Fatal("missing guide progress", f.resumeRecap(&v))
+			}
+			run.Collected = 2
+			run.SecondFirst = false
+			v = reloadOrders(t, f).frame(false)
+			if !strings.Contains(f.resumeRecap(&v), "Materials 1/2") || v.Story.Action != "use:"+fellowID(d.ID, stop.Sources[0].At) {
+				t.Fatal("lost remaining material", f.resumeRecap(&v), v.Story.Action)
+			}
+		})
+	}
+}
+
+func TestShelfRecovery(t *testing.T) {
+	f := fallenCompany(t)
+	readyCraftOrders(f)
+	f.Pinned = "soup"
+	check := func(want string) {
+		t.Helper()
+		v := f.frame(false)
+		_, next := v.resumeNote()
+		if next != want {
+			t.Fatalf("expected %s, got %s", want, next)
+		}
+	}
+	check("Release spirit")
+	v := pulse(f, fieldCommand{Action: "recovery:release"})
+	if v.Afterlife == nil || v.Afterlife.Distance <= 0 {
+		t.Fatal("missing route to body")
+	}
+	check(fmt.Sprintf("Walk to body · %.0f m", math.Ceil(v.Afterlife.Distance)))
+	f.warp(v.Afterlife.point)
+	check("Reclaim body")
+	pulse(f, fieldCommand{Action: "recovery:reclaim"})
+	check("Go to Warden Elin")
+	v = f.frame(false)
+	if !strings.Contains(f.resumeRecap(&v), "broth") {
+		t.Fatal("missing quest context after recovery", f.resumeRecap(&v))
+	}
 }
 
 func TestShelfReadyQuest(t *testing.T) {

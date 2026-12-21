@@ -7,6 +7,7 @@ import {
   copyFileSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   writeFileSync,
 } from "node:fs";
 import assert from "node:assert/strict";
@@ -35,7 +36,9 @@ const keepsakeCamp = process.argv.includes("--keepsake-camp");
 const directedMend = process.argv.includes("--directed-mend");
 const guideSupply = process.argv.includes("--guide-supply");
 const turnIns = process.argv.includes("--turn-ins");
+const recoverySave = process.argv.includes("--recovery-save");
 const fromCamp =
+  recoverySave ||
   turnIns ||
   guideSupply ||
   directedMend ||
@@ -55,6 +58,7 @@ const returning =
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const subjects =
+  recoverySave ||
   directedMend ||
   guardian ||
   targetTurn ||
@@ -63,7 +67,7 @@ const subjects =
   keepsakeCamp
     ? [
         [
-          directedMend || guardian || keepsake || keepsakeCamp
+          recoverySave || directedMend || guardian || keepsake || keepsakeCamp
             ? "alden"
             : "rook",
         ],
@@ -88,7 +92,19 @@ for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (directedMend) {
+  if (recoverySave) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestGraveyardWalk$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: { ...process.env, KITHLANDS_FALLEN_DIR: dir },
+        stdio: "inherit",
+      },
+    );
+    const fixture = readdirSync(dir).find((file) => file.startsWith("fallen-"));
+    copyFileSync(join(dir, fixture, "fallen.json"), save);
+  } else if (directedMend) {
     execFileSync(
       "go",
       ["test", ".", "-run", "^TestDirectedMendFixture$", "-count=1"],
@@ -308,6 +324,36 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (recoverySave) {
+      const review = async (label, expected) => {
+        const listing = page.waitForResponse(
+          (r) => new URL(r.url()).searchParams.get("list") === "1" && r.ok(),
+          { timeout: 8000 },
+        );
+        await page.keyboard.press("F8");
+        const [card] = await (await listing).json();
+        assert.match(card.objective, expected);
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: join(dir, label + ".png") });
+        await page.keyboard.press("Escape");
+        await position();
+      };
+      await review("fallen", /^Release spirit$/);
+      await command("recovery:release");
+      await position();
+      await review("spirit", /^Walk to body · [1-9][0-9]* m$/);
+      await command("recovery:walk");
+      await page.waitForResponse(
+        async (r) =>
+          r.url().includes("/step?") &&
+          r.ok() &&
+          (await r.json()).recovery?.can_reclaim,
+        { timeout: 30000 },
+      );
+      await review("reclaim", /^Reclaim body$/);
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (turnIns) {
       const distances = first.quests
         .filter((q) => q.turn_in_distance)
