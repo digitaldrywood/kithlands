@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Choosing a guide supply
+
+With a town project or a rare hunt pinned, all nine homelands accepted a different supply destination but kept the previous tracker, even after reloading. Build 47d67409 clears those competing markers when the guide takes focus. The selected guide’s task and supply link now appear above the town project. The previous Vale pin stays with the company.
+
+In headless Chrome, node client/e2e/expedition-turn.mjs 22370 --hero=alden --guide-supply opened Grain or Iron and clicked Track Iron wedge instead. The [journal before and after, selected task and map](proofs/expedition-guide-jJIKpCPA/journal.webp) and [tracker comparison](proofs/expedition-guide-jJIKpCPA/hud.webp) show the switch from the ferry winch to the wedge. All three positions stayed unchanged. The map showed the bearing without revealing unexplored ground.
+
+Ran go test ./cmd/mill_preview -run '^Test(Guide|TownProjectTracking|FellowshipContractSupply|HomelandHunt|AdventureGuidance|ErrandGuideReturn)' -count=1 from server and reran TestGuideSupplyFocus with the fixture. Checked both supply choices, invalid commands, preserved hunt progress and save reloads. Godot ran scripts/field_journal_test.gd headlessly. The local Mac app passed signature verification, headless creation, arrival and shutdown. Both servers matched the normal web export and both development saves matched their backups.
+
 ## December 20 · Crossing plank seams
 
 Build 3ce64b8f gives the party the same footing across narrow joints as residents. At a missing grid sample with raised neighbors on both sides, the lower neighbor supports the foot. Wider openings remain clear. On a simulated sloping bridge with nine planks and 4 cm joints, [the largest planted foot error](proofs/expedition-deckstep-IcXiSWRn/contact.csv) fell from 117.91 mm to 0.01 mm. The test compares world positions against the known deck surface inside its edges. Comparing against the runtime sampler alone previously hid that drop.
