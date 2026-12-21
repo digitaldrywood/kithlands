@@ -88,6 +88,8 @@ func refresh(hud, y: float) -> void:
 	elif can_use and nearby.get("travel"):
 		order = command
 		caption = "Travel now  ›"
+		if site.get("kind") == "dungeon":
+			caption = "Leave dungeon  ›" if nearby.label == site.name else nearby.label + "  ›"
 	elif can_use and nearby.get("trial") and site.get("kind") == "story":
 		order = command
 		caption = nearby.label + "  ›"

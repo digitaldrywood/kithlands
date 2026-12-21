@@ -1178,6 +1178,35 @@ func TestVaultAssembly(t *testing.T) {
 	}
 }
 
+func TestDungeonExitPrompts(t *testing.T) {
+	f := fresh(t)
+	for _, id := range []string{"vault_exit", "vault_return", "amber_exit", "amber_return", "vault_seal", "amber_arch"} {
+		site := f.place(id)
+		f.warp(site.point)
+		options := f.frame(false).Nearby
+		index := slices.IndexFunc(options, func(o fieldOption) bool { return o.ID == id })
+		exit := strings.HasSuffix(id, "_exit") || strings.HasSuffix(id, "_return")
+		if index < 0 || options[index].Travel != exit {
+			t.Fatal(id, options)
+		}
+		if !exit {
+			continue
+		}
+		f.drop(lootPile{point: site.point, Gold: 2})
+		if action, ok := f.siteAction(site); !ok || action.Label != "Exit · Loot remains" {
+			t.Fatal(id, action)
+		}
+		destination := f.quarryLanding.point
+		if strings.HasPrefix(id, "amber_") {
+			destination = f.court.Gate.point
+		}
+		pulse(f, fieldCommand{Action: "use:" + id})
+		if f.anchor() != destination {
+			t.Fatal(id, f.anchor(), destination)
+		}
+	}
+}
+
 func TestVaultBellGuidance(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:mine", 1)

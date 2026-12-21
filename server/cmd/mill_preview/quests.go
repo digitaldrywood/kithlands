@@ -454,6 +454,14 @@ func (f *fieldSession) place(id string) fieldSite {
 
 const interactionReach = 1.9
 
+func (s fieldSite) dungeonExit() bool {
+	switch s.ID {
+	case "vault_exit", "vault_return", "amber_exit", "amber_return":
+		return true
+	}
+	return false
+}
+
 func (f *fieldSession) near(s fieldSite) bool {
 	if s.ID == steward {
 		return f.canLootFrom(f.anchor(), s.point)
@@ -1670,8 +1678,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				}
 			}
 		}
-		switch dest.ID {
-		case "vault_exit", "vault_return", "amber_exit", "amber_return":
+		if dest.dungeonExit() {
 			row.via(dest)
 		}
 		if row.Ready && dest.ID == npc.ID && row.Action == "use:"+npc.ID {

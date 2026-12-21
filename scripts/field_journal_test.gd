@@ -548,6 +548,23 @@ func _check_tracking() -> void:
 		assert(page.action == "talk:one")
 
 
+func _check_exit_actions() -> void:
+	var hud := Tracker.new()
+	var route := preload("res://quest_route.gd").new()
+	hud.sites.inn.kind = "dungeon"
+	hud.sites.inn.name = "Return to the mine"
+	hud.info.nearby = [{"id": "inn", "label": "Return to the mine", "travel": true}]
+	route.refresh(hud, 10)
+	assert(route.order == "use:inn" and route.caption == "Leave dungeon  ›")
+	hud.info.nearby[0].label = "Exit · Loot remains"
+	route.refresh(hud, 10)
+	assert(route.order == "use:inn" and route.caption == "Exit · Loot remains  ›")
+	hud.info.nearby[0].erase("travel")
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	route.free()
+
+
 func _check_bell_actions() -> void:
 	var hud := Tracker.new()
 	var route := preload("res://quest_route.gd").new()
@@ -876,6 +893,7 @@ func _check_journal_rows() -> void:
 func _initialize() -> void:
 	await process_frame
 	_check_journal_rows()
+	_check_exit_actions()
 	_check_bell_actions()
 	_check_rescue_actions()
 	_check_story_tracking()

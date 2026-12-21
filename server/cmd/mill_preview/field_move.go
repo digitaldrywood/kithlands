@@ -221,7 +221,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		lead := f.ferryLead(site.Requires)
 		return option{ID: site.ID, Label: "Ferry closed · " + lead.Label}, lead.ID != ""
 	}
-	if (site.ID == "vault_return" || site.ID == "amber_return") && f.roomLoot(site) {
+	if site.dungeonExit() && f.roomLoot(site) {
 		return option{ID: site.ID, Label: "Exit · Loot remains"}, true
 	}
 	if site.ID == "amber_arch" && f.Marks["amber:opened"] > 0 {
