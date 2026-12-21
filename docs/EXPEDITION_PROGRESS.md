@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Bram at the counter
+
+In b85985ad Bram is an interaction target from head to boots. Previously a close click at his head or legs missed and a click on his torso could hit the market marker instead. In headless Chrome, right-clicking [Bram’s head](proofs/expedition-bram-UbH4inKK/landed.webp) after switching to Rook opened [Trade](proofs/expedition-bram-UbH4inKK/trade.webp) without starting a route or changing leaders. His shoulder still partly overlaps Rook at close zoom in the test save, which starts the party on the market point.
+
+Ran `node client/e2e/expedition-mount.mjs 22775 --switch-jump --trade` with a copy of TestMountFixture, plus headless field_travel_camera_test.gd and field_pick_test.gd. Verified three merchant hit points, 720 dialogue camera positions and projected mouse and touch picking. The two client layout and terrain suites, client build and Prettier check of expedition-mount.mjs passed. Checked the raw and compressed preview pack against build 22775.
+
 ## December 21 · Jumping during a switch
 
 In d133945b press F2 then Space while the switch is pending. The outgoing hero [waits on the ground](proofs/expedition-handoff-GF12Z0h9/waiting.webp), then [Rook jumps](proofs/expedition-handoff-GF12Z0h9/takeoff.webp) and [lands](proofs/expedition-handoff-GF12Z0h9/landed.webp). Changing the selection, losing focus, disconnecting or receiving a different leader cancels the queued jump. A nearby trader partially overlaps Rook from this close angle.
