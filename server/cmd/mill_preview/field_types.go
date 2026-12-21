@@ -253,6 +253,7 @@ type fieldEnemy struct {
 	CastWarning   string  `json:"cast_warning,omitempty"`
 	OpeningClear  bool    `json:"opening_clear,omitempty"`
 	PulseRisk     bool    `json:"pulse_risk,omitempty"`
+	PulseRadius   float64 `json:"pulse_radius,omitempty"`
 	ReboundTarget string  `json:"rebound_target,omitempty"`
 	Victim        string  `json:"victim,omitempty"`
 	AssistCount   int     `json:"assist_count,omitempty"`

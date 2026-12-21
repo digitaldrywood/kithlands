@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -349,6 +350,9 @@ func TestHabitatPulseHandoff(t *testing.T) {
 			t.Fatal(id, f.Visiting, f.Progress.Size, e.Cast)
 		}
 		f.handoff(healer)
+		if got := f.frame(false).Enemies[index].PulseRadius; got != d.Habitat.Pulse.Radius {
+			t.Fatalf("%s party pulse preview %.2f, want %.2f", id, got, d.Habitat.Pulse.Radius)
+		}
 		leader := f.anchor()
 		first := point{e.AOEX, e.AOEZ}
 		firstRadius := e.Radius
@@ -361,7 +365,7 @@ func TestHabitatPulseHandoff(t *testing.T) {
 			}
 			f.advanceFoe(index, .05)
 		}
-		if e.Cast != d.Habitat.Pulse.Name || f.pendingPulse(e) != 0 {
+		if e.Cast != d.Habitat.Pulse.Name || f.pendingPulse(e) != 0 || f.frame(false).Enemies[index].PulseRadius != 0 {
 			t.Fatal(id, "pulse failed to replace opening blast", e.Cast)
 		}
 		if f.insideImpact(tank, first, firstRadius) || f.insideImpact(tank, e.point, d.Habitat.Pulse.Radius) {
@@ -448,6 +452,13 @@ func TestHabitatWarningFrame(t *testing.T) {
 						want = h.Clear
 					}
 				}
+			}
+			var radius float64
+			if cue == "vent" {
+				radius = h.Pulse.Radius
+			}
+			if v.PulseRadius != radius || bytes.Contains(data, []byte(`"pulse_radius":`)) != (radius > 0) {
+				t.Fatalf("%s cast %q pulse preview %.2f, want %.2f and omit when zero", id, v.Cast, v.PulseRadius, radius)
 			}
 			if v.OpeningClear != (v.Cast != "" && impact == 0) {
 				t.Fatalf("unexpected opening clearance for %q at impact %f", v.Cast, impact)

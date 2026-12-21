@@ -965,6 +965,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.WindupCue = spec.Release
 			if n := f.natives[e.ID]; n != nil && !f.Contract.owns(e.ID) {
 				e.WindupCue = n.habitat.Motion
+				e.PulseRadius = f.pendingPulse(&e)
 				if n.habitat.Motion == "vent" && e.Cast == n.habitat.Pulse.Name {
 					e.WindupCue = "vent_pulse"
 				}

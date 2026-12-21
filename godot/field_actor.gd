@@ -93,6 +93,7 @@ var bones
 var attire: Node3D
 var _cast_light: OmniLight3D
 var warning: MeshInstance3D
+var _pulse_preview: MeshInstance3D
 var _surge: MeshInstance3D
 var _livery := ""
 var kiln_shell: MeshInstance3D
@@ -1046,6 +1047,35 @@ func _outside_view() -> bool:
 	return false
 
 
+func _preview_pulse(info: Dictionary) -> void:
+	var radius := float(info.get("pulse_radius", 0.))
+	if radius <= 0.:
+		if _pulse_preview:
+			_pulse_preview.hide()
+		return
+	if not _pulse_preview:
+		_pulse_preview = MeshInstance3D.new()
+		warning.add_child(_pulse_preview)
+		_pulse_preview.top_level = true
+		var band := PlaneMesh.new()
+		band.subdivide_width = 127
+		band.subdivide_depth = 1
+		_pulse_preview.mesh = band
+		_pulse_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var paint := ShaderMaterial.new()
+		paint.shader = preload("res://vent_preview.gdshader")
+		paint.render_priority = -1
+		_pulse_preview.material_override = paint
+	_pulse_preview.global_position = Vector3(info.x, .083, info.z)
+	_pulse_preview.scale = Vector3(radius, 1., radius)
+	var material: ShaderMaterial = _pulse_preview.material_override
+	material.set_shader_parameter("first_ring", Vector3(info.aoe_x, info.aoe_z, info.radius))
+	if ground:
+		var bank: RefCounted = ground.grade(_pulse_preview.global_position)
+		material.set_shader_parameter("shelf", bank.parameters() if bank else Vector4.ZERO)
+	_pulse_preview.show()
+
+
 func telegraph(info: Dictionary) -> void:
 	if not visible or info.get("radius", 0.0) <= 0:
 		if warning:
@@ -1105,6 +1135,7 @@ func telegraph(info: Dictionary) -> void:
 	warning.show()
 	warning.global_position = Vector3(info.aoe_x, 0.086, info.aoe_z)
 	warning.scale = Vector3(info.radius, 1, info.radius)
+	_preview_pulse(info)
 
 	if ground:
 		if ground.has_method("cast_bounds"):

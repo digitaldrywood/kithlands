@@ -410,6 +410,7 @@ try {
           actor: caster.id,
           cast: caster.cast,
           effect: caster.windup_cue,
+          pulseRadius: caster.pulse_radius,
           travel: caster.opener_travel,
           cue: caster.cast_warning,
           clear: caster.opening_clear,
@@ -1014,8 +1015,11 @@ try {
   } else if (groundSpell) {
     const warning = await openingWarning();
     assert.equal(warning.cast, groundSpell.cast);
+    assert.equal(warning.pulseRadius, groundSpell.habitat?.pulse?.radius);
     assert(warning.radius > 0);
     const dodge = process.argv.includes("--dodge");
+    const catchPulse = process.argv.includes("--catch-pulse");
+    if (catchPulse) assert(dodge && portrait && warning.pulseRadius);
     const strafe =
       groundSpell.habitat?.pulse || groundSpell.opener?.travel === 0
         ? "q"
@@ -1027,7 +1031,9 @@ try {
     if (stick) {
       await stick.send("Input.dispatchTouchEvent", {
         type: "touchStart",
-        touchPoints: [{ x: 104, y: 936 }],
+        touchPoints: [
+          { x: warning.pulseRadius && !catchPulse ? 36 : 104, y: 936 },
+        ],
       });
     } else if (dodge) await page.keyboard.down(strafe);
     await shot("warning");
@@ -1125,8 +1131,12 @@ try {
       assert.equal(pulse.cast, groundSpell.habitat.pulse.name);
       assert.equal(pulse.radius, groundSpell.habitat.pulse.radius);
       assert.equal(pulse.effect, "vent_pulse");
+      assert.equal(pulse.pulseRadius, undefined);
       assert.deepEqual([pulse.x, pulse.z], released.enemyPosition);
-      if (dodge) {
+      if (catchPulse) {
+        assert(!pulse.clear && !outside(released, pulse));
+        assert(released.predicted > 0);
+      } else if (dodge) {
         assert.equal(pulse.clear, true);
         assert(outside(released, pulse));
       }
@@ -1136,12 +1146,16 @@ try {
       assert.equal(impact.waves[0].label, groundSpell.label);
       for (const key of ["actor", "x", "z", "radius"])
         assert.equal(impact.waves[0][key], pulse[key]);
-      if (dodge) {
+      if (catchPulse) {
+        assert(!outside(impact, pulse));
+        assert.equal(impact.hp, released.hp - released.predicted);
+        assert.equal(impact.stunLeft, 0);
+      } else if (dodge) {
         assert(outside(impact, pulse));
         assert.equal(impact.hp, trace[0].hp);
       }
     }
-    if (groundSpell.opener && dodge) {
+    if (groundSpell.opener && dodge && !catchPulse) {
       assert.equal(impact.status, "Stunned");
       assert(
         impact.stunLeft > 0 && impact.stunLeft <= groundSpell.opener.recovery,

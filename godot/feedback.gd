@@ -820,6 +820,7 @@ func warm_combat(sky: Environment) -> void:
 		SHOT,
 		preload("res://signature_aura.gdshader"),
 		preload("res://danger.gdshader"),
+		preload("res://vent_preview.gdshader"),
 		preload("res://rupture.gdshader"),
 		preload("res://acid_surge.gdshader"),
 		preload("res://pounce.gdshader"),
