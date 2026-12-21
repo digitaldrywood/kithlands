@@ -53,7 +53,11 @@ const THROW_PEAK := .48
 var throwing := false
 const ENEMY_ATTACK_RATE := 2.7
 const WOLF_TURN_RATE := 7.2
-const LUNGE_TURN_RATE := {"wolf": WOLF_TURN_RATE, "lockjaw": 6.8, "tollkeeper": 6.4}
+const LUNGE_TURN_RATE := {
+	"wolf": WOLF_TURN_RATE, "lockjaw": 6.8, "tollkeeper": 6.4,
+	"bat": 11., "boss": 7.5, "archivist": 6.8, "goblin": 10.,
+	"slime": 7., "reef_mantis": 8.6, "kiln_newt": 7.4,
+}
 const PATROL_TURN_RATE := {
 	"bat": 10., "boss": 6.5, "archivist": 5.5, "wolf": WOLF_TURN_RATE,
 	"reef_mantis": 7.8, "kiln_newt": 6.4, "goblin": 9., "slime": 6.,
@@ -67,7 +71,7 @@ var spell_recipient: Node3D
 var _mend_targets: Array[Node3D] = []
 var melee_recipient: Node3D
 var _strike_delay := 0.
-var _recovering_bite := false
+var _melee_lunge := false
 var attack := 0.0
 var recoil := 0.0
 var phase := 0.0
@@ -337,10 +341,10 @@ static func enemy_focus(info: Dictionary, party: Array) -> Variant:
 	return null
 
 
-func strike_at(at: Vector3, recipient: Node3D = null) -> void:
+func strike_at(at: Vector3, recipient: Node3D = null, fixed_impact := false) -> void:
 	_strike_aim = at
-	_recovering_bite = LUNGE_TURN_RATE.has(kind)
-	melee_recipient = recipient if _recovering_bite else null
+	_melee_lunge = not fixed_impact and LUNGE_TURN_RATE.has(kind)
+	melee_recipient = recipient if _melee_lunge else null
 
 
 func _finish_strike() -> void:
@@ -531,7 +535,7 @@ func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
 			bones.draw_turn = 0.
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		_finish_strike()
-		_recovering_bite = false
+		_melee_lunge = false
 		throwing = hostile and kind == "goblin" and projectile == "stone" and not down
 		attack = 1.
 
@@ -764,14 +768,15 @@ func _process(dt: float) -> void:
 			if LUNGE_TURN_RATE.has(kind):
 				var limit: float = LUNGE_TURN_RATE[kind]
 				var turn_time := absf(angle_difference(rotation.y, facing)) / limit
-				var delay := clampf(turn_time - to_contact, 0., minf(dt, PI / limit - _strike_delay))
-				_strike_delay += delay
-				attack_dt -= delay
+				if _melee_lunge:
+					var delay := clampf(turn_time - to_contact, 0., minf(dt, PI / limit - _strike_delay))
+					_strike_delay += delay
+					attack_dt -= delay
 				to_contact = maxf(to_contact, turn_time)
 			rotation.y = lerp_angle(rotation.y, facing, minf(1., dt / to_contact))
-		elif hostile and LUNGE_TURN_RATE.has(kind):
-			var limit: float = LUNGE_TURN_RATE[kind] if attack > 0. else PATROL_TURN_RATE[kind]
-			var release := 1. - smoothstep(.16, .46, attack) if _recovering_bite else 1.
+		elif hostile and attack > 0. and not throwing and LUNGE_TURN_RATE.has(kind):
+			var limit: float = LUNGE_TURN_RATE[kind]
+			var release := 1. - smoothstep(.16, .46, attack) if _melee_lunge else 1.
 			rotation.y = rotate_toward(rotation.y, target, dt * limit * release)
 		elif throwing or (not hostile and attack > 0. and attire.relics.volley.active):
 			if is_instance_valid(spell_recipient):

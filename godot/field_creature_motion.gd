@@ -400,7 +400,7 @@ func advance(
 			_plant = rig.position.z / size
 			body.rotation.y = .048 * gait - .16 * hit
 			if wolf:
-				var lock_on := smoothstep(0., .93, hit) if actor._recovering_bite else 0.
+				var lock_on := smoothstep(0., .93, hit) if actor._melee_lunge else 0.
 				body.rotation.y *= 1. - lock_on
 				var hind := cos(angle - .46) * motion
 				var coil := _brace if _rushing or _finishing_rush else _opening * (1. - hit)

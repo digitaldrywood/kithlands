@@ -1679,7 +1679,7 @@ func play_event(hit: Dictionary) -> void:
 				var path: Vector3 = mark - beast.position
 				wave.rotation.y = atan2(path.x, path.z) if path.length_squared() > .01 else beast.rotation.y
 				beast.gesture(hit.kind)
-				beast.strike_at(mark)
+				beast.strike_at(mark, null, true)
 		feedback.rupture(hit)
 		powers.add_child(wave)
 		wave.release(hit, region.footing, shelf.settings.values.motion > 0, state.get("enemies", []))

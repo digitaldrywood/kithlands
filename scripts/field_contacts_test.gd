@@ -283,7 +283,7 @@ func _enemy_contacts() -> void:
 				enemy.gesture("hit")
 				enemy.strike_at(victim)
 				enemy.update(info, false, 1., Vector3.LEFT)
-				var duration := maxf(.115, absf(angle_difference(start, PI * .5)) / ACTOR.WOLF_TURN_RATE) if kind == "wolf" else .115
+				var duration := maxf(.115, absf(angle_difference(start, PI * .5)) / ACTOR.LUNGE_TURN_RATE[kind])
 				var peak := 0.
 				var slip := 0.
 				var previous := {}

@@ -25,9 +25,9 @@ func _run() -> void:
 		quit(1)
 		return
 	for rate in [12, 30, 60, 120]:
-		for kind in ["lockjaw", "tollkeeper"]:
+		for kind in ACTOR.PATROL_TURN_RATE:
 			for side in [-1., 1.]:
-				_guardian_lunge(kind, rate, side)
+				_enemy_lunge(kind, rate, side)
 	for land in ["fenn", "rook"]:
 		for kind in ["wolf", "goblin"]:
 			for size in [1., 1.52]:
@@ -66,17 +66,17 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
-func _guardian_lunge(kind: String, hz: int, side: float) -> void:
+func _enemy_lunge(kind: String, hz: int, side: float) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
 	actor.set_process(false)
-	actor.spawn({"id": "guardian", "kind": kind, "x": 0., "z": 0.}, true)
+	actor.spawn({"id": "attacker", "kind": kind, "x": 0., "z": 0.}, true)
 	var victim := Node3D.new()
 	root.add_child(victim)
 	var dt := 1. / hz
 	var contacts := []
 	actor.melee_contact.connect(func(_edge): contacts.append(actor.basis.z.dot(victim.position.normalized())))
-	for mode in ["ahead", "behind", "cross", "circle", "hidden", "interrupt"]:
+	for mode in ["ahead", "behind", "cross", "circle", "hidden", "interrupt", "ground"]:
 		contacts.clear()
 		actor.rotation.y = 0. if mode in ["ahead", "cross"] else side * 3.1
 		actor.facing_target = true
@@ -84,7 +84,10 @@ func _guardian_lunge(kind: String, hz: int, side: float) -> void:
 		victim.position = Vector3.BACK * 1.8
 		actor.gesture("hit")
 		victim.show()
-		actor.strike_at(victim.position, victim)
+		if mode == "ground":
+			actor.strike_at(victim.position, null, true)
+		else:
+			actor.strike_at(victim.position, victim)
 		if mode == "hidden":
 			victim.hide()
 			victim.position = Vector3.RIGHT
@@ -106,12 +109,12 @@ func _guardian_lunge(kind: String, hz: int, side: float) -> void:
 		print(label)
 		_check(peak <= ACTOR.LUNGE_TURN_RATE[kind] + .001, label + " snapped")
 		_check(contacts.size() == 1 and actor.melee_recipient == null, label + " missed release")
-		_check(contact <= (.115 if mode == "ahead" else .6) + dt, label + " late hit")
+		_check(contact <= (.115 if mode in ["ahead", "ground"] else .6) + dt, label + " late hit")
 		if mode == "hidden":
 			_check(contacts and absf(contacts[0]) < .001, label + " chased hidden target")
 		elif mode == "interrupt":
 			_check(contact <= dt * 2.01, label + " pending contact after interruption")
-		elif mode != "circle":
+		elif mode not in ["circle", "ground"]:
 			_check(contacts and contacts[0] > .999, label + " missed target")
 	victim.free()
 	actor.free()
