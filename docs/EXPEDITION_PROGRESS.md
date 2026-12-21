@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Glassback and the Tollman
+
+In db595470 [Glassback](proofs/expedition-predator-stuns-TROgVKsI/surge.webp) drops its hammers and [the Cinder Tollman](proofs/expedition-predator-stuns-TROgVKsI/vent.webp) crouches, folding its gills and curling its tail. Each strip shows the previous stun, new stun and recovery. The newt’s shorter reaction is more subtle at normal camera distance. Headless Chrome confirmed both misses with full player health and no early stun between Molten seed and the [Cooling crust pulse](proofs/expedition-predator-stuns-TROgVKsI/pulse.webp). Godot covered both families and all three sizes at four frame rates with both motion settings. All 48 cases passed body drop, head angle, planted feet, floor clearance, shadow and recovery checks. Habitat, guardian and opening tests passed in Go. The Mac app passed signature and headless launch checks. Native visual review remains open.
+
 ## December 21 · After a missed strike
 
 In 3ddbacf4 [Hushwing](proofs/expedition-stagger-YS1Ej72j/swoop.webp) loses altitude, [the False Witness](proofs/expedition-stagger-YS1Ej72j/seals.webp) bends at the knees and [Siltbell](proofs/expedition-stagger-YS1Ej72j/wash.webp) flattens after a dodge. Each strip shows the previous stunned pose, the new stunned pose and recovery in headless Chrome. The browser checked missed openings and recovery in all three fights and Brin’s Rail charge. Godot checked interruption, recovery and revival at 12, 30, 60 and 120 Hz with both motion settings. Checks included bat wing clearance, goblin boot drift, slime volume and projected shadows. The Mac app passed local signature and headless arrival checks. Its motion still needs native visual inspection.
