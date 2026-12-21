@@ -37,7 +37,7 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 	if a.compass.field_target and not a.preview:
 		sites[a.compass.field_target.id] = a.compass.field_target
 	for site in a.world.sites:
-		if a.story and site.get("story") == a.story.id and (site.get("prop") == "gate" or site.id.ends_with("_-2")):
+		if a.homeland_service(site):
 			ids.append(site.id)
 		if site.id in ids and a._on_layer(site) and not a.compass.resource(site):
 			if not a.expanded or site.id == a.compass.target_id or a.fog.known(a.world_point(site)):
@@ -147,6 +147,10 @@ static func _button(a, box: Rect2, site: Dictionary):
 	var active: bool = site.id == a.compass.target_id
 	var fill := Color("554328") if active else Color("22343a")
 	var edge: Color = a.GOLD if active else Color("716445")
+	var focused: bool = site.id == a.landmark_id
+	if focused:
+		edge = a.AQUA
+		fill = Color("17454a")
 	a.draw_rect(box, Color("405653") if box.has_point(a.mouse) else fill)
 	a.draw_rect(box, edge, false, 1)
 	var inset := 23 if a.portrait else 17
@@ -162,6 +166,16 @@ static func _button(a, box: Rect2, site: Dictionary):
 		text = preload("res://quest_route.gd").bearing(a.compass.bearing)
 		if not a.service and icon not in a.HOST_LABELS:
 			icon = "quest"
+	if focused:
+		var direction := preload("res://quest_route.gd").bearing(a.world_point(site) - a.center)
+		if box.size.y >= 38:
+			var center := box.get_center() + Vector2.RIGHT * (inset - 3)
+			var width := box.size.x - inset * 2 - 6
+			a.compass.icon(a, icon, ip, 29 if a.portrait else 22)
+			_label(a, center - Vector2(0, box.size.y * .22), text, 17 if a.portrait else 14, width, a.AQUA)
+			_label(a, center + Vector2(0, box.size.y * .22), direction, 15 if a.portrait else 12, width, a.IVORY)
+			return
+		text = direction
 	if site.kind == "dial" and a.fog.known(a.world_point(site)):
 		var tree := _tree_status(site, int(a.frame.get("lights", 0)))
 		if tree:

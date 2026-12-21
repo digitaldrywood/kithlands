@@ -83,6 +83,7 @@ var shortcuts: Dictionary = {}
 var close := Rect2()
 var hover: Dictionary = {}
 var tracked: Dictionary = {}
+var landmark_id := ""
 var service: Dictionary = {}
 var guide_arrow := Vector2.INF
 var compass := preload("res://wayfinder.gd").new()
@@ -152,6 +153,7 @@ func _map_site(site: Dictionary) -> Dictionary:
 func toggle(requested: Dictionary = {}) -> void:
 	coaches.reset()
 	expanded = not expanded
+	landmark_id = ""
 	nearby_chart = false
 	service = _map_site(requested) if expanded and requested and _on_layer(requested) and not compass.resource(requested) else {}
 	wide_chart = false
@@ -345,7 +347,10 @@ func update_state(data: Dictionary) -> void:
 		if absf(center.x - section.x) < 48:
 			story = section
 			break
+	if landmark_id not in frame.get("available", []) or landmark_id == compass.target_id:
+		landmark_id = ""
 	if old != origin():
+		landmark_id = ""
 		nearby_chart = false
 		chart_switch = Rect2()
 		service = {}
@@ -446,6 +451,7 @@ func _gui_input(event: InputEvent) -> void:
 			elif _inspect_district(p):
 				queue_redraw()
 			elif story and chart_switch.has_point(p):
+				landmark_id = ""
 				nearby_chart = not nearby_chart
 				pins.clear()
 				shortcuts.clear()
@@ -464,6 +470,14 @@ func _gui_input(event: InputEvent) -> void:
 				queue_redraw()
 			elif selected and selected.id != compass.target_id and supply_name(selected.id):
 				track_supply.emit("guide:track:" + selected.id)
+				mouse = p
+				queue_redraw()
+			elif selected and selected.id != compass.target_id and homeland_service(selected):
+				landmark_id = "" if landmark_id == selected.id else selected.id
+				if landmark_id and nearby_chart and not map.grow(-5).has_point(project(world_point(selected))):
+					nearby_chart = false
+					pins.clear()
+					shortcuts.clear()
 				mouse = p
 				queue_redraw()
 			elif not selected.is_empty() or p.distance_to(guide_arrow) < 18:
@@ -834,6 +848,14 @@ func _symbol(p: Vector2, kind: String) -> void:
 	compass.icon(self, kind, p, 23)
 
 
+func homeland_service(site: Dictionary) -> bool:
+	return (
+		story and site.get("story") == story.id
+		and (site.get("prop") == "gate" or site.id.ends_with("_-2"))
+		and _on_layer(site) and fog.known(world_point(site))
+	)
+
+
 func _arrange() -> void:
 	pins.clear()
 	shortcuts.clear()
@@ -846,6 +868,8 @@ func _arrange() -> void:
 			continue
 		if _on_layer(site) and fog.known(world_point(site)) and not compass.resource(site):
 			if site.id == compass.target_id:
+				hosts.push_front(site)
+			elif site.id == landmark_id:
 				hosts.push_front(site)
 			elif _host_status(site) or _tracked_station(site) or site.kind == "ferry":
 				hosts.append(site)
@@ -927,6 +951,9 @@ func _titles() -> void:
 		if pin.site.id == compass.target_id or _tracked_station(pin.site):
 			draw_circle(pin.at, 16, INK, false, 6, true)
 			draw_circle(pin.at, 16, GOLD, false, 3, true)
+		elif pin.site.id == landmark_id:
+			draw_circle(pin.at, 16, INK, false, 6, true)
+			draw_circle(pin.at, 16, AQUA, false, 3, true)
 	if wide_chart and expedition.get("id") == "wild":
 		PANEL.districts(self)
 		return

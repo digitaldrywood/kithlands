@@ -72,12 +72,28 @@ func _check_homeland_shortcuts() -> void:
 	chart.expanded = true
 	chart.world = {"areas": [], "sites": [camp, trainer]}
 	chart.frame = {"available": [camp.id, trainer.id]}
-	chart.story = {"id": "shore"}
+	chart.story = {"id": "shore", "x": -315., "z": 0.}
 	chart.center = Vector2(-272, -2)
 	chart.nearby_chart = true
 	check(PANEL._rows(chart, false).is_empty(), "Do not reveal unexplored services")
 	chart.fog.receive({"survey_rev": 2, "surveyed": [[-83, 0], [-81, -3]]})
 	check(PANEL._rows(chart, false) == [camp, trainer], "Keep discovered services beyond the nearby map")
+	chart.window = Rect2(0, 0, 600, 440)
+	chart.map = Rect2(0, 0, 440, 440)
+	chart.factor = 440. / 96.
+	var row := Rect2(450, 110, 140, 40)
+	chart.shortcuts[row] = camp
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = row.get_center()
+	chart._gui_input(click)
+	check(chart.landmark_id == camp.id and not chart.nearby_chart and chart.expanded, "Reveal distant camp")
+	chart.shortcuts[row] = trainer
+	chart._gui_input(click)
+	check(chart.landmark_id == trainer.id, "Switch to trainer")
+	chart._gui_input(click)
+	check(chart.landmark_id.is_empty(), "Clear trainer")
 	chart.frame.available = [camp.id]
 	check(PANEL._rows(chart, false) == [camp], "Hide unavailable services")
 	chart.free()

@@ -874,6 +874,24 @@ for (const [hero, skill] of subjects) {
         await page.mouse.move(850, 595);
         await capture("tower-return");
         assert(region.equals(await chart()), "Map switch moved");
+        const focus = async (y, name) => {
+          await page.mouse.click(1020, y);
+          await page.mouse.move(850, 595);
+          await capture(name);
+          const view = await command("");
+          assert.equal(view.guidance, entry.id);
+          assert(!view.path?.length);
+        };
+        await page.mouse.click(1020, 402);
+        await page.waitForTimeout(500);
+        await focus(308, "camp-focus");
+        const camp = await services();
+        assert(!rows.equals(camp), "Camp bearing missing");
+        await focus(356, "trainer-focus");
+        assert(!camp.equals(await services()), "Trainer bearing missing");
+        await focus(356, "clear-focus");
+        assert(rows.equals(await services()), "Directions still selected");
+        assert(region.equals(await chart()), "Region map did not return");
         assert.deepEqual(await position(), at);
         assert.deepEqual(errors, []);
         continue;
