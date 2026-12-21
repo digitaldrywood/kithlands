@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Swimming across sightlines
+
+In 7d18ca2a the Glasshouse fish blend their climbing angles when two people line up behind them. In `node client/e2e/expedition-shoal.mjs`, two party sightlines produced a 55.09° pitch change between adjacent samples before the change. The largest step is now 2.25° for the party pair and 1.80° for two residents. The test samples the shader every 2 mm across a synthetic crossing. It checks that neither person loses clearance and that the blend adds no height for a lone hero or an empty lane. These angles describe the test path, not a frame rate measurement.
+
+Ran `node client/e2e/expedition-turn.mjs 22601 --hero=fenn --opening --arrival-pair --school-orbit` in isolated Chrome. Inspected [Fenn’s arrival](proofs/expedition-shoal-h3mZA1kz/arrival.webp) and [24 plaza views](proofs/expedition-shoal-h3mZA1kz/orbit.webp). The quest paid 12 XP, 10 gold and a Moondrop Dew band. Headless `field_exterior_test.gd` checked the resident list and 27 roofs. The served exports matched and both saves remained byte-identical. Matched Metal images are pending.
+
 ## December 21 · Overlapping warnings
 
 In 133fe5bc Alden has 74 HP. The Steward will hit for 45 and the moth for 29. The striped segment shows the next loss, amber shows the rest, and the timer counts down to the first hit. Hover the party frame or press and hold to see both amounts. Compare [desktop](proofs/expedition-chain-FzPJUV8k/desktop-chain.webp) and [portrait](proofs/expedition-chain-FzPJUV8k/portrait-chain.webp) with the remaining lethal hit on [desktop](proofs/expedition-chain-FzPJUV8k/desktop-follow-up.webp) and [portrait](proofs/expedition-chain-FzPJUV8k/portrait-follow-up.webp). These forecasts assume everyone stays put and no heal intervenes. Hits due within the next full 50 ms combat step share one warning. Shorter steps can resolve them separately.
