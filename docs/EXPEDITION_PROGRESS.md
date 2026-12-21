@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Jumping during a switch
+
+In d133945b press F2 then Space while the switch is pending. The outgoing hero [waits on the ground](proofs/expedition-handoff-GF12Z0h9/waiting.webp), then [Rook jumps](proofs/expedition-handoff-GF12Z0h9/takeoff.webp) and [lands](proofs/expedition-handoff-GF12Z0h9/landed.webp). Changing the selection, losing focus, disconnecting or receiving a different leader cancels the queued jump. A nearby trader partially overlaps Rook from this close angle.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_travel_camera_test.gd"` with a private server using TestMountFixture and a purchased mount. The old scene jumped before confirmation and failed to launch the new hero. The new scene passed the confirmed, rejected and cancelled switches along with the existing travel checks. Inspected the delayed response in headless Chrome with `node client/e2e/expedition-mount.mjs 22774 --switch-jump` using a copy of the original fixture. Under client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-mount.mjs` passed. Both compressed and raw preview requests yielded the 22774 pack. Native graphics review remains open.
+
 ## December 21 · Backline in a passage
 
 In f03053f0 the healer can withdraw along the open side of a narrow passage when the other side ends at the tank. A companion just outside formation range can step back inside it. The original code left the healer on the tank, one metre from the wolf. A first revision still crowded the tank if the player delayed switching. TestWolfDeadEndHandoff now reloads the fight and gives the tank ten updates to reposition before taking control.
