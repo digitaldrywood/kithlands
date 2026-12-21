@@ -469,6 +469,32 @@ func _check_coach_payment() -> void:
 	chart.free()
 
 
+func _check_spirit_chart() -> void:
+	var chart := ATLAS.new()
+	root.add_child(chart)
+	chart.frame = {"recovery": {"stage": "spirit", "x": -42., "z": 14.}}
+	chart.center = Vector2(20., -12.)
+	chart.tracked = {"id": "mine", "action": "use:shaft"}
+	var moves := []
+	chart.destination.connect(func(point): moves.append(point))
+	chart.toggle()
+	check(chart.position == Vector2.ZERO and chart.window.has_point(chart.size * .5), "Spirit map inherited minimap offset")
+	check(chart._spirit_chart() and chart._map_center() == Vector2(-11., 1.), "Spirit chart lost the midpoint")
+	var click := InputEventMouseButton.new()
+	click.pressed = true
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = chart.map.get_center()
+	chart._gui_input(click)
+	check(chart.expanded and moves.is_empty(), "Inspecting recovery started travel")
+	click.position = chart.close.get_center()
+	chart._gui_input(click)
+	check(not chart.expanded and chart.tracked.id == "mine", "Closing recovery lost the quest")
+	chart.frame.clear()
+	chart.toggle()
+	check(not chart._spirit_chart() and chart._map_center() == chart.origin(), "Living map retained spirit bounds")
+	chart.free()
+
+
 func _check_map_clicks() -> void:
 	var chart := ATLAS.new()
 	root.add_child(chart)
@@ -543,6 +569,7 @@ func _run() -> void:
 		await _host_proof(out)
 	_check_region_levels()
 	_check_map_clicks()
+	_check_spirit_chart()
 	_check_coach_payment()
 	_check_service_map()
 	_check_vault()

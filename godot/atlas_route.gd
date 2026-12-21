@@ -36,13 +36,22 @@ static func clip(box: Rect2, round_map: bool, p: Vector2, q: Vector2) -> Vector2
 static func draw(a):
 	if a.waypoint != null and a.compass.is_resource_point(a.waypoint):
 		return
+	_path(a, a.frame.get("path", []), false)
+	if a.waypoint != null:
+		var dest: Vector2 = a.project(a.waypoint)
+		if a.compass._visible(a, dest, 8):
+			a.draw_circle(dest, 7, INK, false, 4, true)
+			a.draw_circle(dest, 7, a.IVORY, false, 2, true)
+
+
+static func _path(a, route: Array, spirit_path: bool):
 	var box: Rect2 = a.map.grow(-6)
 	var previous: Vector2 = a.project(a.center)
 	var length := 0.
 	var next := 32.
-	for step in a.frame.get("path", []):
+	for step in route:
 		var world: Vector2 = a.world_point(step)
-		if a.compass.is_resource_point(world):
+		if not spirit_path and a.compass.is_resource_point(world):
 			break
 		var p: Vector2 = a.project(world)
 		var t := clip(box, not a.expanded, previous, p)
@@ -63,8 +72,36 @@ static func draw(a):
 				next += 52.
 			length += piece
 		previous = p
-	if a.waypoint != null:
-		var dest: Vector2 = a.project(a.waypoint)
-		if a.compass._visible(a, dest, 8):
-			a.draw_circle(dest, 7, INK, false, 4, true)
-			a.draw_circle(dest, 7, a.IVORY, false, 2, true)
+
+
+static func spirit(a) -> void:
+	var info: Dictionary = a.frame.recovery
+	var body: Vector2 = a.world_point(info)
+	var route: Array = info.get("route", [])
+	var radius: Vector2 = (body - a.center).abs() * .5
+	for point in route:
+		radius = radius.max((a.world_point(point) - a._map_center()).abs())
+	var fit: Vector2 = (a.map.size * .5 - Vector2(54, 52)) / radius.max(Vector2.ONE)
+	a.factor = minf(12., minf(fit.x, fit.y))
+	a.draw_rect(Rect2(Vector2.ZERO, a.size), Color("07111abe"))
+	a.draw_rect(a.window, a.INK)
+	a.draw_rect(a.window.grow(-2), a.AQUA, false, 1.5)
+	a._backdrop()
+	a.fog.draw(a)
+	a.draw_rect(a.map, Color("477279"), false, 1.5)
+	_path(a, route, true)
+	var here: Vector2 = a.project(a.center)
+	var there: Vector2 = a.project(body)
+	var near: bool = here.distance_to(there) < 82.
+	a.draw_circle(there, 17, INK, true, -1, true)
+	a.draw_circle(there, 16, GOLD, false, 2., true)
+	a.draw_line(there - Vector2.UP * 9, there + Vector2.UP * 9, GOLD, 4., true)
+	a.draw_line(there - Vector2.RIGHT * 9, there + Vector2.RIGHT * 9, GOLD, 4., true)
+	a._caption(there + Vector2(0, -23), "Your body", 16, GOLD)
+	if not info.can_reclaim:
+		a.compass.icon(a, "leader", here, 27)
+		a._caption(here + Vector2(0, 34 if not near or here.y >= there.y else -22), "You", 16, a.AQUA)
+	a._caption(a.window.position + Vector2(a.window.size.x * .5, 38), "Spirit walk", 23, a.IVORY)
+	a._caption(a.close.get_center() + Vector2(0, 8), "×", 28, a.AQUA)
+	var footer := "Reclaim body" if info.can_reclaim else "Walk to body   ·   %d m" % ceili(info.get("distance", body.distance_to(a.center)))
+	a._caption(Vector2(a.map.get_center().x, a.map.end.y + 35), footer, 18, a.AQUA)

@@ -235,6 +235,12 @@ func TestGraveyardWalk(t *testing.T) {
 	if v.Afterlife.Stage != "spirit" || f.anchor() != f.rules.Spawn {
 		t.Fatal("missing spirit", v.Message)
 	}
+	if len(v.Afterlife.Route) == 0 || v.Afterlife.Next == nil || v.Afterlife.Route[len(v.Afterlife.Route)-1].dist(body) > .01 {
+		t.Fatal("missing spirit route", v.Afterlife)
+	}
+	if f.Afterlife.Route != nil || f.Afterlife.Next != nil || len(f.path) != 0 {
+		t.Fatal("preview changed recovery or started travel")
+	}
 	reload()
 	pulse(f, fieldCommand{Action: "recovery:reclaim"})
 	if !f.departed() {

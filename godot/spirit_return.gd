@@ -12,6 +12,7 @@ var hits: Array = []
 var recap_height := 0
 var primary := Button.new()
 var revive := Button.new()
+var chart := Button.new()
 var stage := ""
 var action := ""
 var destination := Vector2.ZERO
@@ -39,10 +40,11 @@ func _ready() -> void:
 	_label(detail, 16, PAPER)
 	detail.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for button in [primary, revive]:
+	for button in [primary, revive, chart]:
 		panel.add_child(button)
 		button.focus_mode = Control.FOCUS_ALL
 	_button(primary, "", advance)
+	_button(chart, "Map  M", func(): get_parent().atlas.toggle())
 	_button(revive, "Revive at graveyard", func(): ordered.emit("recovery:revive"))
 	primary.add_theme_stylebox_override("normal", _plate(Color("195453"), Color("84d9c6")))
 	primary.focus_mode = Control.FOCUS_ALL
@@ -155,7 +157,9 @@ func _layout() -> void:
 	_place(title, 8, 10 if departed() else 0, 494, 38)
 	_place(recap, 16, 48, 478, extra)
 	_place(detail, 16, 45 + extra, 478, 46)
-	_place(primary, 16, 98 + extra, 234, button_height)
+	chart.visible = stage == "spirit"
+	_place(chart, 16, 98 + extra, 82, button_height)
+	_place(primary, 108 if chart.visible else 16, 98 + extra, 142 if chart.visible else 234, button_height)
 	_place(revive, 260, 98 + extra, 234, button_height)
 
 
@@ -170,6 +174,8 @@ func refresh(data: Dictionary) -> void:
 		cairn.queue_free()
 		cairn = null
 	if prior != departed():
+		if not departed() and game.atlas.expanded:
+			game.atlas.toggle()
 		if departed():
 			previous_hud = game.hud.visible
 			previous_sky = game.sky.visible
@@ -179,7 +185,9 @@ func refresh(data: Dictionary) -> void:
 				game.atlas.toggle()
 		game.hud.visible = not departed() and previous_hud
 		game.sky.visible = not departed() and previous_sky
-	visible = not stage.is_empty()
+	if stage == "spirit":
+		game.sky.visible = game.atlas.expanded
+	visible = not stage.is_empty() and not game.atlas.expanded
 	_show_hits(info.get("hits", []) if stage == "fallen" else [])
 	if not visible:
 		return

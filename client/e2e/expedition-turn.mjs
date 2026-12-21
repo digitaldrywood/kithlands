@@ -342,6 +342,21 @@ for (const [hero, skill] of subjects) {
       await command("recovery:release");
       await position();
       await review("spirit", /^Walk to body · [1-9][0-9]* m$/);
+      const capture = async (name) => {
+        await page.waitForTimeout(750);
+        await page.screenshot({ path: join(dir, name + ".png") });
+      };
+      const start = await position();
+      await capture("spirit-choices");
+      await page.keyboard.press("m");
+      await capture("spirit-map");
+      await page.setViewportSize({ width: 720, height: 1152 });
+      await capture("spirit-portrait");
+      await page.keyboard.press("Escape");
+      await capture("spirit-closed");
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(650);
+      assert.deepEqual(await position(), start);
       await command("recovery:walk");
       await page.waitForResponse(
         async (r) =>
@@ -351,6 +366,16 @@ for (const [hero, skill] of subjects) {
         { timeout: 30000 },
       );
       await review("reclaim", /^Reclaim body$/);
+      await page.mouse.click(442, 135);
+      await capture("reclaim-map");
+      await page.keyboard.press("m");
+      await position();
+      await page.keyboard.press("f");
+      await capture("alive");
+      const alive = await command("");
+      assert(!alive.recovery);
+      await page.keyboard.press("m");
+      await capture("living-map");
       assert.deepEqual(errors, []);
       continue;
     }

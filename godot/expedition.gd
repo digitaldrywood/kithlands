@@ -755,6 +755,10 @@ func _unhandled_input(event: InputEvent) -> void:
 					lens = 1.
 					return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if spirits.stage == "spirit" and (event.keycode == KEY_M or atlas.expanded):
+			if event.keycode in [KEY_M, KEY_ESCAPE]:
+				atlas.toggle()
+			return
 		if atlas.expanded or bag.visible:
 			if event.keycode == KEY_ESCAPE:
 				if atlas.expanded:

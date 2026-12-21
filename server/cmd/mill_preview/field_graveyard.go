@@ -226,6 +226,7 @@ type fieldRecovery struct {
 	Remaining  float64 `json:"remaining"`
 	CanReclaim bool    `json:"can_reclaim"`
 	Next       *point  `json:"next,omitempty"`
+	Route      []point `json:"route,omitempty"`
 	Distance   float64 `json:"distance,omitempty"`
 }
 
@@ -490,7 +491,8 @@ func (f *fieldSession) recoveryFrame(v *fieldFrame) {
 	r.CanReclaim = f.canReclaim()
 	if r.Stage == "spirit" && !r.CanReclaim {
 		at := f.anchor()
-		for _, p := range f.mesh.route(at, r.point) {
+		r.Route = f.mesh.route(at, r.point)
+		for _, p := range r.Route {
 			d := at.dist(p)
 			if r.Next == nil && d > 0.05 {
 				r.Next = &p

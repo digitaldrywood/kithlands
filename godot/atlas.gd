@@ -102,7 +102,15 @@ func layout() -> void:
 	var screen := get_viewport_rect().size
 	portrait = expanded and screen.y > screen.x * 1.18
 	scale = Vector2.ONE * (1.8 if portrait else 1.0)
-	if portrait:
+	if _spirit_chart():
+		position = Vector2.ZERO
+		scale = Vector2.ONE * minf(1.6 if portrait else 1., minf(screen.x / 360., screen.y / 330.))
+		size = screen / scale
+		var dim := (size - Vector2(28, 28)).min(Vector2(870, 810))
+		window = Rect2(((size - dim) * .5).round(), dim.round())
+		map = Rect2(window.position + Vector2(10, 62), window.size - Vector2(20, 122))
+		close = Rect2(window.end.x - 56, window.position.y + 5, 50, 50)
+	elif portrait:
 		size = screen / scale
 		position = Vector2.ZERO
 		var w := minf(size.x - 28, (size.y - 485) * 1.12)
@@ -265,15 +273,25 @@ func origin() -> Vector2:
 	return Vector2(252, 0) if center.x > 150 else Vector2.ZERO
 
 
+func _spirit_chart() -> bool:
+	return expanded and frame.get("recovery", {}).get("stage") == "spirit"
+
+
+func _map_center() -> Vector2:
+	if _spirit_chart():
+		return (center + world_point(frame.recovery)) * .5
+	return origin()
+
+
 func project(p: Vector2) -> Vector2:
 	if expanded:
-		return map.get_center() + (p - origin()) * factor
+		return map.get_center() + (p - _map_center()) * factor
 	return map.get_center() + (p - center).rotated(bearing) * factor
 
 
 func unproject(p: Vector2) -> Vector2:
 	var delta := (p - map.get_center()) / factor
-	return origin() + delta if expanded else center + delta.rotated(-bearing)
+	return _map_center() + delta if expanded else center + delta.rotated(-bearing)
 
 
 func _wild_chart() -> Dictionary:
@@ -398,6 +416,10 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		accept_event()
 		if event.canceled or event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			return
+		if _spirit_chart():
+			if event.button_index == MOUSE_BUTTON_RIGHT or close.has_point(event.position) or not window.has_point(event.position):
+				_close_chart(event)
 			return
 		if coaches.opened:
 			if event.button_index == MOUSE_BUTTON_LEFT:
@@ -963,6 +985,9 @@ func _draw() -> void:
 		else (story.d if story else (116.0 if center.x > 150 else 138.0))
 	)
 	factor = map.size.y / extent if expanded else [2.1, 3.2, 5.2][options.magnification]
+	if _spirit_chart():
+		preload("res://atlas_route.gd").spirit(self)
+		return
 	compass.inspect(self)
 	if expanded:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("07111abd"))
