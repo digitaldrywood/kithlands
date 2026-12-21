@@ -1145,7 +1145,7 @@ func TestLootChampionReturnsToCamp(t *testing.T) {
 }
 
 func TestLootGuardianHomecoming(t *testing.T) {
-	for _, mode := range []string{"manual", "auto", "partial", "claimed"} {
+	for _, mode := range []string{"manual", "auto", "partial", "claimed", "legacy"} {
 		t.Run(mode, func(t *testing.T) {
 			f := fresh(t)
 			f.AutoLoot = mode == "auto"
@@ -1196,7 +1196,28 @@ func TestLootGuardianHomecoming(t *testing.T) {
 			if !reflect.DeepEqual(f.Drops, before) || f.Chapters[d.ID] != homecoming {
 				t.Fatal("opening the homecoming card moved the loot", f.Drops)
 			}
-			arrival := pulse(f, fieldCommand{Action: "reply:homecoming:" + d.ID})
+			if mode == "legacy" {
+				f.Chapters[d.ID] = len(d.Steps)
+				xp, gold := f.Progress.XP, f.Gold
+				f = reloadOrders(t, f)
+				if f.Progress.XP != xp || f.Gold != gold || !strings.Contains(f.Progress.Message, d.Chronicle.Guard+"’s pouch at camp") {
+					t.Fatal("restoring the last chapter should return the pouch without paying again", f.Progress.Message)
+				}
+				atCamp := slices.Clone(f.Drops)
+				f = reloadOrders(t, f)
+				if !reflect.DeepEqual(f.Drops, atCamp) || f.Progress.XP != xp || f.Gold != gold {
+					t.Fatal("a second reload repeated the homecoming")
+				}
+			} else {
+				arrival := pulse(f, fieldCommand{Action: "reply:homecoming:" + d.ID})
+				notice := strings.Contains(f.Progress.Message, "pouch at camp")
+				if notice != (arrival.CampPouch != "") || !strings.Contains(arrival.Message, arrival.CampPouch) {
+					t.Fatal("camp pouch notice differs from arrival", arrival.CampPouch, arrival.Message)
+				}
+				if mode != "claimed" && (!notice || !strings.Contains(f.Progress.Message, d.Chronicle.Guard)) {
+					t.Fatal("missing camp pickup directions", f.Progress.Message)
+				}
+			}
 			if f.anchor() != f.rules.Spawn || !f.completedOrigin(d.ID) || len(f.Drops) != len(before) {
 				t.Fatal("homecoming lost or duplicated loot", f.Drops)
 			}
@@ -1205,18 +1226,11 @@ func TestLootGuardianHomecoming(t *testing.T) {
 			}) {
 				t.Fatal("homecoming changed a different pile at the same spot")
 			}
-			notice := strings.Contains(f.Progress.Message, "pouch at camp")
-			if notice != (arrival.CampPouch != "") || !strings.Contains(arrival.Message, arrival.CampPouch) {
-				t.Fatal("camp pouch notice differs from arrival", arrival.CampPouch, arrival.Message)
-			}
 			if mode == "claimed" {
-				if notice {
+				if strings.Contains(f.Progress.Message, "pouch at camp") {
 					t.Fatal("promised an empty pouch", f.Progress.Message)
 				}
 				return
-			}
-			if !notice || !strings.Contains(f.Progress.Message, d.Chronicle.Guard) {
-				t.Fatal("missing camp pickup directions", f.Progress.Message)
 			}
 			if slices.ContainsFunc(f.Foes, func(foe foeState) bool { return foe.LootID == id }) {
 				t.Fatal("guardian still owns the camp pouch")

@@ -241,9 +241,9 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 	return receipt
 }
 
-func (f *fieldSession) bringGuardianLoot(d storyDef) bool {
+func (f *fieldSession) bringGuardianLoot(d storyDef) {
 	if f.Marks["settled:"+d.ID] != standWatch {
-		return false
+		return
 	}
 	guardian := d.stepID(sentinel)
 	for i := range f.Foes {
@@ -257,12 +257,13 @@ func (f *fieldSession) bringGuardianLoot(d storyDef) bool {
 			p := &f.Drops[j]
 			if p.ID == id && !p.ContractDrop && (p.Gold > 0 || len(p.Items) > 0) {
 				p.point = f.campPouchPosition()
-				return true
+				f.campPouch = "Open " + d.Chronicle.Guard + "’s pouch at camp"
+				f.Progress.Message = f.campPouch + "  •  " + f.Progress.Message
+				return
 			}
 		}
 		break
 	}
-	return false
 }
 
 func (f *fieldSession) unlinkEmptyLoot(p *lootPile) {

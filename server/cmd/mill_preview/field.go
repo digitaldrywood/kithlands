@@ -338,6 +338,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				paid.GearID, paid.GearHeroID = gear.ID, id
 				f.Progress.Message += " • " + gear.Name
 			}
+			if complete {
+				f.bringGuardianLoot(d)
+			}
 		}
 	}
 	if !f.restoreGraveyard() {

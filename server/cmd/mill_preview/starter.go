@@ -720,10 +720,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 			f.Recent[0].GearHeroID = d.ID
 			f.Progress.Message += " • " + reward
 		}
-		if f.bringGuardianLoot(d) {
-			f.campPouch = "Open " + d.Chronicle.Guard + "’s pouch at camp"
-			f.Progress.Message = f.campPouch + "  •  " + f.Progress.Message
-		}
+		f.bringGuardianLoot(d)
 	} else if kill && !f.HideObjective {
 		if i == sentinel || f.earlyStoryPatrol(d, i) {
 			f.Progress.Message += "  •  " + d.Steps[i][2]
