@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Clearing the workshop corner
+
+The Pearl Distillery wall, awning and roof occupied much of the right side of Fenn’s view. The camera stopped just outside the workshop. Halls, galleries and workshops now check whether the sightline grazes a nearby corner, clearing both intervening walls while leaving the opposite walls in place. Opening this view does not put the visitor inside the building.
+
+Headless Godot field_exterior_test.gd reproduced the obstruction at 108 corners across 27 buildings before the change. It passed afterward, including the checks for staying open during small movements, restoring the exterior at distance and keeping it closed when facing away. Headless Chrome expedition-turn.mjs PORT --hero=fenn with and without --hud shows the previous build above the revision [during play](proofs/expedition-eaves-ts5S9B1P/hud.webp) and [without the HUD](proofs/expedition-eaves-ts5S9B1P/clear.webp). These are live input replays, so the stopping points differ slightly.
+
 ## December 20 · Close passes by reef fish
 
 The large pennantfish could climb into the camera while clearing a hero. The school now fades each fish as a unit using the distance from its raised center to the lens, scaled by body size. The swimming path and tail motion are unchanged. In the [close pass](proofs/expedition-clearance-cGPIvptz/pass.webp), the upper row shows the original shader. The lower row shows the same pose with the hero visible even at a horizontal gap of 40 cm.

@@ -222,6 +222,26 @@ func _run() -> void:
 				camera.global_position = house.to_global(Vector3.UP * 9.)
 				house.follow(player)
 				_check(roof.visible and walls[side].visible, id + " did not restore " + side)
+			var extent := Vector2(5.37, 4.37) if house == region._heritage else Vector2(4.13, 3.73)
+			for sign_x in [-1., 1.]:
+				for sign_z in [-1., 1.]:
+					var corner := Vector3(sign_x * (extent.x + .78), 3.76, sign_z * (extent.y - 2.25))
+					var visitor := Vector3(sign_x * (extent.x - 1.83), 0., sign_z * (extent.y + 4.62))
+					camera.global_position = house.to_global(corner)
+					house.follow(house.to_global(visitor))
+					_check(not house.inside and not roof.visible, id + " grazing corner blocked")
+					for side in walls:
+						var far_side: bool = normals[side].dot(Vector3(sign_x, 0., sign_z)) < 0.
+						_check(walls[side].visible == far_side, id + " grazing wall " + side)
+					camera.global_position = house.to_global(corner + Vector3(sign_x * .8, 0., 0.))
+					house.follow(house.to_global(visitor))
+					_check(not roof.visible, id + " corner flicker")
+					camera.global_position = house.to_global(corner + Vector3(sign_x * 4., 0., 0.))
+					house.follow(house.to_global(visitor))
+					_check(roof.visible, id + " corner not restored")
+					camera.global_position = house.to_global(corner)
+					house.follow(house.to_global(Vector3(sign_x * 10., 0., 0.)))
+					_check(roof.visible, id + " exterior opened behind camera")
 			_check(roof.material_override.has_meta("exterior"), id + " missing roof exposure")
 			_check(
 				roof.material_override.get_shader_parameter("deposits") == expected,

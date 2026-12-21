@@ -68,15 +68,28 @@ func follow(point: Vector3) -> void:
 	# the lens cannot obscure the player, so it stays in the frame.
 	var camera := get_viewport().get_camera_3d()
 	var eye := to_local(camera.global_position) if camera else Vector3.BACK * 8.
-	var through := not inside and camera_in_room(eye, Vector2(4.13, 3.73), roof.visible)
+	var through := not inside and camera_in_room(eye, local, Vector2(4.13, 3.73), roof.visible)
 	roof.visible = not inside and not through
 	for section in walls:
 		var wall_distance := 4.13 if section in ["Left", "Right"] else 3.73
 		var margin := -.24 if not walls[section].visible else 0.
-		var facing := local if through else eye
-		walls[section].visible = roof.visible or facing.dot(CUT[section]) < wall_distance + margin
+		var facing := eye.dot(CUT[section])
+		if through:
+			facing = maxf(facing, local.dot(CUT[section]))
+		walls[section].visible = roof.visible or facing < wall_distance + margin
 
 
-static func camera_in_room(eye: Vector3, extent: Vector2, closed: bool) -> bool:
+static func camera_in_room(eye: Vector3, subject: Vector3, extent: Vector2, closed: bool) -> bool:
 	var pad := .18 if closed else .55
-	return absf(eye.x) < extent.x + pad and absf(eye.z) < extent.y + pad and eye.y < 4.5 + pad
+	var gap := Vector2(absf(eye.x), absf(eye.z)) - extent
+	var distance := maxf(gap.x, gap.y)
+	if eye.y >= 4.5 + pad or distance >= 1.18 + pad:
+		return false
+	if distance < pad:
+		return true
+	if gap.x > 0. and signf(eye.x) * subject.x >= extent.x:
+		return false
+	if gap.y > 0. and signf(eye.z) * subject.z >= extent.y:
+		return false
+	var half := Vector3(extent.x + pad, 4.5 + pad, extent.y + pad)
+	return AABB(-half, 2. * half).intersects_segment(eye, subject) != null

@@ -1714,7 +1714,7 @@ for (const [hero, skill] of subjects) {
       assert.deepEqual(errors, []);
       continue;
     }
-    await page.keyboard.press("h");
+    if (!process.argv.includes("--hud")) await page.keyboard.press("h");
     await page.keyboard.press("z");
     await page.mouse.move(684, 290);
     await page.mouse.wheel(0, -101);
