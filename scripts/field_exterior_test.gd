@@ -114,6 +114,37 @@ func _check_sill(sill: MeshInstance3D, footing: RefCounted) -> void:
 	_check(sill.mesh.get_aabb().position.y * sill.basis.y.length() < -.45, "Shallow kiln footing")
 
 
+func _check_beacon(mesh: Mesh, kind: String) -> void:
+	var data := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var clinic := kind == "Dispensary"
+	var center := 6.806 if clinic else 5.44
+	var radius := .208 if clinic else .31
+	var height := .488 if clinic else .55
+	var pigment := Vector3(128, 242, 237) if clinic else Vector3(129, 238, 220)
+	for channel in 3:
+		pigment[channel] = pow(pigment[channel] / 255., 2.2)
+	var corners := {}
+	for i in vertices.size():
+		var v := vertices[i]
+		var tint := Vector3(colors[i].r, colors[i].g, colors[i].b)
+		var error := (tint - pigment).abs()
+		if v.y <= 4.85 or Vector2(v.x, v.z).length() >= .32:
+			continue
+		var authored := error[error.max_axis_index()] < .006
+		if clinic:
+			var selected := v.y > 6.30 and tint.y > .65 and tint.z > .65
+			_check(selected == authored, "Dispensary beacon selection crossed a roof pigment")
+		if not authored:
+			continue
+		var rise := absf(v.y - center)
+		var span := Vector2(v.x, v.z).length()
+		_check((rise < .005 and absf(span - radius) < .005) or (absf(rise - height) < .005 and span < .005), kind + " unexpected beacon vertex")
+		corners[Vector3i((v * 100.).round())] = true
+	_check(corners.size() == 8, kind + " beacon needs two tips and six girdle vertices")
+
+
 func _check_footing(mesh: Mesh, kind: String) -> void:
 	var data := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -491,6 +522,7 @@ func _run() -> void:
 						if model == region.library.get(kind):
 							if not glazed.has(kind):
 								_check_footing(model, kind)
+								_check_beacon(model, kind)
 								_check_fanlight(model, kind)
 								_check_reef_lanterns(model, kind)
 							glazed[kind] = true

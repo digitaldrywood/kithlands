@@ -22,6 +22,7 @@ const int SKYLIGHT=8;
 const int REEF_FOOTING=9;
 const int FANLIGHT=10;
 const int REEF_LAMP=11;
+const int REEF_BEACON=14;
 const int EMBER=12;
 const int IRON=13;
 
@@ -38,6 +39,10 @@ vec3 reef_lamp_offset(vec3 point){
 }
 
 int conservatory_finish(vec3 c,vec3 point){
+	if(point.y>4.85 && dot(point.xz,point.xz)<.1024){
+		if(dyed(c,vec3(129.,238.,220.))) return REEF_BEACON;
+		if(point.y>6.30 && c.g>.65 && c.b>.65) return REEF_BEACON;
+	}
 	if(dyed(c,vec3(255.,180.,73.))) return FANLIGHT;
 	if(dyed(c,vec3(52.,60.,77.))){
 		if(point.y<.68 && abs(length(point.xz)-2.55)<.012) return REEF_FOOTING;

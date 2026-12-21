@@ -193,6 +193,10 @@ void vertex(){
 		finish=conservatory_finish(COLOR.rgb,VERTEX);
 		cutting.xy=VERTEX.xz;
 		cutting.z=length(VERTEX.xz)>2.51 ? 28. : 32.;
+		if(finish==REEF_BEACON){
+			vec3 shape=VERTEX.y>6.30 ? vec3(.208,.488,6.806) : vec3(.31,.55,5.44);
+			cutting=vec4(VERTEX.xz/shape.x,shape.x/shape.y,(VERTEX.y-shape.z)/shape.y);
+		}
 	}
 	if(kelp){
 		// A shared wave moves through each bed, with the tips lagging
@@ -1175,7 +1179,31 @@ void fragment(){
 		float spill=length(vec3(cutting.x,max(0.,cutting.w-1.16),cutting.y-2.18));
 		EMISSION+=vec3(.31,.057,.006)*(1.-smoothstep(.65,1.43,spill))*(.42+detail);
 	}
-	if(conservatory && finish!=REEF_LAMP){
+	if(conservatory && finish==REEF_BEACON){
+		vec3 gem=cutting.xwy;
+		mat3 local_view=transpose(mat3(MODEL_MATRIX))*mat3(INV_VIEW_MATRIX);
+		vec3 normal_gem=normalize(local_view*NORMAL);
+		vec3 through=normalize((local_view*refract(-VIEW,NORMAL,.68))*vec3(1.,cutting.z,1.));
+		vec3 interior=gem-through*min(0.,dot(gem,through));
+		float core=1.-smoothstep(.035,.38,length(interior*vec3(1.,.62,1.))+.06*(stain-.5));
+		vec2 span_gem=abs(gem.xz);
+		float seam=min(span_gem.y,abs(.8660254*span_gem.x-.5*span_gem.y));
+		float edge=1.-smoothstep(.0,.055,min(seam,abs(gem.y)));
+		float reflection_gem=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+		float light=.5+.5*dot(normal_gem,normalize(vec3(-.35,.8,.44)));
+		vec3 tint=mix(vec3(.012,.085,.16),vec3(.032,.54,.49),light);
+		ALBEDO=tint*.29;
+		EMISSION=tint*(.5+.43*detail)+vec3(.47,1.,.89)*(core*.94+edge*.39+reflection_gem*.53);
+		ROUGHNESS=.11+.06*stain;
+		SPECULAR=.65;
+	}
+	if(conservatory && finish!=REEF_LAMP && finish!=REEF_BEACON){
+		if(cutting.w>4.15){
+			float height_gem=cutting.w>5.55 ? 6.806 : 5.44;
+			vec3 offset_gem=vec3(cutting.xy,cutting.w-height_gem);
+			float falloff=1.-smoothstep(.085,1.02,dot(offset_gem,offset_gem));
+			EMISSION+=vec3(.045,.49,.46)*(.16+ALBEDO)*falloff*falloff;
+		}
 		vec3 lamp=reef_lamp_offset(cutting.xwy);
 		lamp.y-=clamp(lamp.y,-.075,.075);
 		float distance_sq=dot(lamp,lamp);
