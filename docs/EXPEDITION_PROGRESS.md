@@ -1,8 +1,14 @@
 # Expedition production ledger
 
+## December 21 · Trout at the riverbank
+
+In 0164ad2f, Alden stands on the [grassy bank](proofs/expedition-riverbank-BDGXURjY/work.webp) while the [rack sits over water](proofs/expedition-riverbank-BDGXURjY/clear.webp). The server keeps the approach half a metre inside the walkable room. The posts extend through the water while only the visible part accepts clicks. The [wire rises with the catch](proofs/expedition-riverbank-BDGXURjY/lifting.webp) before [Ada’s guardian choice](proofs/expedition-riverbank-BDGXURjY/finished.webp). The quest ID and saved progress are unchanged.
+
+I inspected both runs in headless Chrome. Run `node client/e2e/expedition-council.mjs 22698 alden --keyboard --fieldwork --click-net` for right-click and omit `--click-net` for F. TestAldenFieldworkAtNorthWaterline checks the route from Ada. The exterior check uses a fresh init frame and verifies the waterline and rack bounds. Data validation, the balance simulator, targeted chronicle tests and 32 client tests passed.
+
 ## December 21 · Lifting the nets
 
-In 4cafe20d, [Fenn’s torn reef net](proofs/expedition-nets-1eb6kL4J/fenn.webp) catches green bottle glass. [Alden’s trout](proofs/expedition-nets-1eb6kL4J/alden.webp) trails a strand of bell wire. Both nets rise during the 1.5 second action. Interrupt it and the catch drops back. Finish and the raised ropes remain empty. Alden’s rack still stands on paving. Move it closer to the water in the next riverbank pass.
+In 4cafe20d, [Fenn’s torn reef net](proofs/expedition-nets-1eb6kL4J/fenn.webp) catches green bottle glass. [Alden’s trout](proofs/expedition-nets-1eb6kL4J/alden.webp) trails a strand of bell wire. Both nets rise during the 1.5 second action. Interrupt it and the catch drops back. Finish and the raised ropes remain empty. The [riverbank pass](#december-21--trout-at-the-riverbank) moved Alden’s rack off the paving.
 
 I inspected both sequences in headless Chrome at 1280 × 720. Run `node client/e2e/expedition-council.mjs 22695 fenn --keyboard --fieldwork` and repeat with `alden`. The test checks that accepting a pledge leaves the path empty, walks to the site with a separate movement command, presses F, observes the channel and checks that the pledge survives the transition to the guardian. The Godot exterior test covers interruption, completion and unloading. A mesh comparison found only the two changed racks and their four moving pieces.
 
