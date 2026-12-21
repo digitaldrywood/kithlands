@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Changing mounts after landing
+
+Build c9f1a7b3 lets the rider finish the jump before sending a manual mount request. F4 shows [the pending dismount](proofs/expedition-landing-b0L9Vswt/waiting.webp) and [the result](proofs/expedition-landing-b0L9Vswt/dismounted.webp). The touch shortcut supports [cancellation](proofs/expedition-landing-b0L9Vswt/cancelled.webp) and [mounting after a jump on foot](proofs/expedition-landing-b0L9Vswt/waiting-ride.webp). Combat and party handoffs cancel pending requests. Forced dismounts still follow server state immediately.
+
+Headless field_jump_test.gd passed --switch-in-air for nine origins at 30, 60 and 120 Hz, and --impulse with both motion settings. Inspected Chrome expedition-mount.mjs 22445 --switch-in-air with keyboard and with --touch for the mount button. Both used Space to jump and verified purchase, cancellation, dismount, reload and remount with disposable saves. Eight client tests, Prettier, Vite build, Mac signature and headless arrival passed. Both local servers matched the exported package and both development saves were byte-identical after restart. Native visual review remains open.
+
 ## December 20 · Seeing the tank through the Pilot
 
 Build 15b79b2f fades the parts of oversized archivists and winged bosses between a hero and the camera. Compare the same wedge [without](proofs/expedition-sight-3MStGB2w/baseline.jpg) and [with](proofs/expedition-sight-3MStGB2w/tall.jpg) the fade. The [landscape view](proofs/expedition-sight-3MStGB2w/wide.jpg) and [Ilyra](proofs/expedition-sight-3MStGB2w/singer.jpg) also show the tank. Close up, the fade has a stippled edge. A [touch dodge](proofs/expedition-sight-3MStGB2w/evaded.jpg) cleared Aftershock by 1.93 metres and restored the book. Only newly generated Aftershock practice saves start in the wedge. Existing positions and attack ranges are unchanged.
