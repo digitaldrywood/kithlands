@@ -1058,7 +1058,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					if frame.FerryLeads == nil {
 						frame.FerryLeads = make(map[string]fieldOption)
 					}
-					frame.FerryLeads[site.Requires] = f.questLead(site.Requires)
+					frame.FerryLeads[site.Requires] = f.ferryLead(site.Requires)
 				}
 			}
 			f.surveySite(&frame, site)

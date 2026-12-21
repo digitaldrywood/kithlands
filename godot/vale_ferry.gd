@@ -10,7 +10,7 @@ const LAMP := Vector3(.68, 1.2, -1.18)
 var _boat := MeshInstance3D.new()
 var _glow := OmniLight3D.new()
 var _glass := StandardMaterial3D.new()
-var _ready_to_sail := false
+var _rigged := false
 
 
 func setup(open: bool) -> void:
@@ -44,10 +44,11 @@ func setup(open: bool) -> void:
 	set_open(open)
 
 
-func set_open(open: bool) -> void:
-	if _boat.mesh and open == _ready_to_sail:
+func set_open(open: bool, patched := false) -> void:
+	var rigged := open or patched
+	if _boat.mesh and open == _glow.visible and rigged == _rigged:
 		return
-	_ready_to_sail = open
+	_rigged = rigged
 	var c := Carving.new("Vale ferry")
 	_hull(c)
 	_landing(c)
@@ -65,7 +66,7 @@ func hit(camera: Camera3D, mouse: Vector2) -> bool:
 	var hull := AABB(Vector3(-.85, -.3, -2.), Vector3(1.7, .8, 4.))
 	var roof := AABB(Vector3(-.9, .5, -1.), Vector3(1.8, 1.6, 2.))
 	return hull.intersects_ray(origin, ray) != null or (
-		_ready_to_sail and roof.intersects_ray(origin, ray) != null
+		_rigged and roof.intersects_ray(origin, ray) != null
 	)
 
 
@@ -132,7 +133,7 @@ func _rig(c: Carving, open: bool) -> void:
 	var fore := -Z * .89
 	var aft := Z * .89
 	c.beam(fore, fore + Y * 2.08, .08, "58301e", .06)
-	c.beam(aft, aft + Y * (2.08 if open else .68), .08, "643823", .06)
+	c.beam(aft, aft + Y * (2.08 if _rigged else .68), .08, "643823", .06)
 	c.beam(fore + Y * 1.54, LAMP + Y * .34, .041, "895131")
 	c.beam(fore + Y * 1.13, fore.lerp(LAMP - Y * 1.2, .57) + Y * 1.54, .032, "653a21")
 	c.beam(LAMP + Y * .34, LAMP + Y * .14, .013, "312b2e")
@@ -141,7 +142,7 @@ func _rig(c: Carving, open: bool) -> void:
 	for j in 4:
 		var edge := LAMP + X.rotated(Y, j * PI / 2.) * .084
 		c.beam(edge - Y * .11, edge + Y * .11, .011, "4a3524", -1., 4)
-	if open:
+	if _rigged:
 		c.beam(fore + Y * 1.90, aft + Y * 1.90, .046, "673e29")
 		for mast in [fore, aft]:
 			c.beam(mast + Y * 2.08, mast + Y * 2.19, .082, "c18a3f", .026)
@@ -149,7 +150,7 @@ func _rig(c: Carving, open: bool) -> void:
 				c.beam(mast + Y * 2., mast + X * .88 * side + Y * 1.64, .034, "815333")
 				c.rope(mast + X * .88 * side + Y * 1.64, mast * 1.6 + X * .7 * side + Y * .32, .075, .014, "b8925d")
 		for side in [-1, 1]:
-			_awning(c, side)
+			_awning(c, side, open)
 	else:
 		c.beam(aft + Y * .57, aft + Y * .83 + X * .05, .047, "c08859", .007)
 		c.beam(aft + Y * .61, aft + Y * .76 - X * .06, .042, "d49b63", .012)
@@ -167,16 +168,36 @@ func _canvas(side: int, u: float, v: float) -> Vector3:
 	return Vector3(side * u * .91, 2.085 - .41 * u - sag, .99 * v)
 
 
-func _awning(c: Carving, side: int) -> void:
+func _seam(c: Carving, a: Vector3, b: Vector3) -> void:
+	for n in 3:
+		var p := a.lerp(b, n / 3.) + Y * .012
+		var q := a.lerp(b, (n + .61) / 3.) + Y * .012
+		c.beam(p, q, .011, "753825", -1., 4)
+
+
+func _awning(c: Carving, side: int, open: bool) -> void:
 	for i in 8:
 		var v := i * .25 - 1.
+		var torn := not open and i in ([1, 2] if side == 1 else [5, 6])
 		for j in 5:
 			var u := j * .2
 			var a := _canvas(side, u, v)
 			var b := _canvas(side, u + .2, v)
 			var d := _canvas(side, u, v + .25)
 			var e := _canvas(side, u + .2, v + .25)
-			c.quad(a, b, e, d, CLOTH[i])
+			if torn and j == 2:
+				var tip := b.lerp(e, .35) - Y * (.18 if i % 2 else .41)
+				c.quad(a, b - Y * .11, tip, d, CLOTH[i])
+				c.beam(a, b - Y * .11, .009, "f1cb79", -1., 4)
+				break
+			var patch := i in [3, 4] and j in [1, 2, 3]
+			c.quad(a, b, e, d, "e9d4a3" if patch else CLOTH[i])
+			if patch:
+				_seam(c, a if i == 3 else d, b if i == 3 else e)
+				if j == 1:
+					_seam(c, a, d)
+				elif j == 3:
+					_seam(c, b, e)
 			c.beam(a, b, .009, "f1cb79", -1., 4)
 			if j == 4:
 				var hem := b.lerp(e, .5) - Y * .21

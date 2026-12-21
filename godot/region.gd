@@ -873,8 +873,14 @@ func refresh(data: Dictionary) -> void:
 		_pasture.refresh(data.quests)
 	if watch_post:
 		watch_post.kindle(data.get("watch_lit", false))
-	for id in _ferries:
-		_ferries[id].set_open(id in data.get("open_ferries", []))
+	if not _ferries.is_empty():
+		var patched := false
+		for row in data.quests if data.get("quests") != null else []:
+			if row.get("id") == "cloth":
+				patched = row.get("done", false)
+				break
+		for id in _ferries:
+			_ferries[id].set_open(id in data.get("open_ferries", []), patched)
 	if renewal:
 		restore_site(int(data.get("renewal", 0)), int(data.get("tending", 0)))
 	residents.fellow.refresh(data, indoors())

@@ -28,7 +28,7 @@ console.log(dir);
 const ferry = process.argv.find((arg) => arg.startsWith("--ferry="))?.slice(8);
 const save = join(dir, "passage.json");
 if (ferry) {
-  assert(["closed", "open"].includes(ferry));
+  assert(["closed", "stitched", "hunt", "open"].includes(ferry));
   assert(
     process.env.KITHLANDS_FERRY_FIXTURES,
     "Run TestSoloFerryJourney with KITHLANDS_FERRY_FIXTURES first",
@@ -113,7 +113,16 @@ async function run() {
   if (ferry) {
     const open = ferry === "open";
     if (open) assert(first.open_ferries.includes("weir_boat"));
-    else assert.equal(first.ferry_leads.passage_roosts.id, "farmer");
+    else if (ferry === "hunt") {
+      const lead = first.ferry_leads.passage_roosts;
+      assert.match(lead.id, /^(ferry|briar)_roost$/);
+      assert.match(lead.preview, /Lv 4 .*0\/2/);
+    } else assert.equal(first.ferry_leads.passage_roosts.id, "farmer");
+    if (!open)
+      assert.equal(
+        first.quests.some((q) => q.id === "cloth" && q.done),
+        ferry !== "closed",
+      );
     await page.goto(base + "/");
     await page
       .locator("#arrival")
@@ -130,10 +139,20 @@ async function run() {
       const cmd = request.postDataJSON();
       if (cmd.go || cmd.action?.startsWith("use:")) moves.push(cmd);
     });
-    const marker = touch ? [377, 530] : [549, 407];
-    const clip = touch
-      ? { x: 265, y: 440, width: 200, height: 46 }
-      : { x: 453, y: 303, width: 190, height: 36 };
+    const desktop = {
+      closed: [565, 381],
+      stitched: [549, 407],
+      hunt: [565, 381],
+      open: [528, 407],
+    };
+    const [x, y] = desktop[ferry];
+    const marker = touch ? [x - 171, y + 123] : [x, y];
+    const clip = {
+      x: marker[0] - 105,
+      y: marker[1] + (ferry === "stitched" ? 30 : -103),
+      width: 210,
+      height: 58,
+    };
     const before = await page.screenshot({ clip });
     if (touch) await press(marker);
     else await page.mouse.move(...marker);

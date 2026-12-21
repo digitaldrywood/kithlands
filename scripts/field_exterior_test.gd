@@ -134,6 +134,20 @@ func _check_reef_lanterns(mesh: Mesh, kind: String) -> void:
 		_check(rims[rim].size() == 6, kind + " expected six-sided lantern glass")
 
 
+func _check_ferries(region: Node3D) -> void:
+	_check(region._ferries.size() == 2, "Missing ferry")
+	for ferry in region._ferries.values():
+		ferry.set_open(false, true)
+		var repaired: Mesh = ferry._boat.mesh
+		_check(ferry._rigged and not ferry._glow.visible, "Patched ferry has no roof or lit too soon")
+		ferry.set_open(false, true)
+		_check(repaired == ferry._boat.mesh, "Unchanged ferry rebuilt")
+		ferry.set_open(true, true)
+		_check(repaired != ferry._boat.mesh and ferry._glow.visible, "No boarding light or roof repair")
+		ferry.set_open(false)
+		_check(not ferry._rigged and not ferry._glow.visible, "Ferry retained another company's repair")
+
+
 func _check_pasture(region: Node3D) -> void:
 	var pen = region._pasture
 	var here: Vector3 = pen.position
@@ -189,6 +203,7 @@ func _run() -> void:
 	sky.setup(region, camera, true)
 	region.setup(world, sky)
 	region.residents.configure(world)
+	_check_ferries(region)
 	_check_pasture(region)
 	_check_layers(region.footing)
 	var materials := region.materials

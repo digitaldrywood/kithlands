@@ -27,6 +27,10 @@ func TestSoloFerryJourney(t *testing.T) {
 			if locked || len(p.v.OpenFerries) != 2 {
 				p.fail("missing ferry after turn-in")
 			}
+		} else if stage == "hunt" {
+			if !locked || lead.ID != "ferry_roost" && lead.ID != "briar_roost" || len(p.v.OpenFerries) != 0 {
+				p.fail("missing active ferry hunt")
+			}
 		} else if !locked || lead.ID != "farmer" || lead.Preview != title || len(p.v.OpenFerries) != 0 {
 			t.Fatalf("wrong ferry lead at %s: %+v", stage, lead)
 		}
@@ -38,8 +42,12 @@ func TestSoloFerryJourney(t *testing.T) {
 	p.acceptQuest("cloth")
 	p.route("market", "buy:flax", "buy:flax", "bench", "make:quest_cloth", "quest:cloth")
 	checkpoint("patched", "A roof for the crossing")
+	p.approachQuest("use:weir_boat")
+	checkpoint("stitched", "A roof for the crossing")
 	p.patrolQuests("watch")
 	p.acceptQuest(id)
+	p.approachQuest("use:weir_boat")
+	checkpoint("hunt", "A roof for the crossing")
 	for _, q := range p.f.questBook {
 		if q.ID == id {
 			p.followPatrol(q)
@@ -94,7 +102,13 @@ func TestFerryPassage(t *testing.T) {
 	if f.questAction("quest:accept:"+id) || !f.questAction("quest:accept:cloth") {
 		t.Fatal("wrong offer before cloth")
 	}
+	if lead := f.ferryLead(id); lead.ID != "farm" {
+		t.Fatalf("expected flax fields, got %+v", lead)
+	}
 	f.give("flax", 2)
+	if lead := f.ferryLead(id); lead.ID != "bench" {
+		t.Fatalf("expected workbench, got %+v", lead)
+	}
 	weavePatch(t, f)
 	if !f.questAction("quest:cloth") {
 		t.Fatal("cloth turn-in failed")
@@ -124,6 +138,12 @@ func TestFerryPassage(t *testing.T) {
 			t.Fatal("premature reward")
 		}
 		f.questKill(f.foe(step.enemy))
+		lead := f.ferryLead(id)
+		if step.count < 2 && lead.ID != q.To && lead.ID != q.Alternate ||
+			step.count >= 2 && step.count < 4 && lead.ID != q.Alternate ||
+			step.count == 4 && lead.ID != q.NPC {
+			t.Fatalf("wrong lead after %d kills: %+v", step.count, lead)
+		}
 		if got := f.progress(q); got != step.count {
 			t.Fatalf("after %s got %d kills, want %d", step.enemy, got, step.count)
 		}

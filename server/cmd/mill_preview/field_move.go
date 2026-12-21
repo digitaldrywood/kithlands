@@ -110,18 +110,56 @@ func (f *fieldSession) move(dt float64) {
 	}
 }
 
-func (f *fieldSession) questLead(required string) fieldOption {
+func (f *fieldSession) questLead(required string) questDef {
 	for i := len(f.questBook) - 1; i >= 0; i-- {
 		q := f.questBook[i]
 		if q.ID != required {
 			continue
 		}
 		if f.done(q.After) {
-			return fieldOption{ID: q.NPC, Label: f.place(q.NPC).Name, Preview: q.Name}
+			return q
 		}
 		required = q.After
 	}
-	return fieldOption{}
+	return questDef{}
+}
+
+func (f *fieldSession) ferryLead(required string) fieldOption {
+	q := f.questLead(required)
+	if q.ID == "" {
+		return fieldOption{}
+	}
+	lead := fieldOption{ID: q.NPC, Label: "Ask " + f.place(q.NPC).Name, Preview: q.Name}
+	switch f.hostStatus(q) {
+	case "ready":
+		lead.Label = "Return to " + f.place(q.NPC).Name
+	case "active":
+		switch {
+		case len(q.Patrols) == 2:
+			dest := f.patrolDestination(q)
+			lead.ID = dest.ID
+			lead.Label = dest.Name
+			patrol := q.Patrols[0]
+			if dest.ID == q.Alternate {
+				patrol = q.Patrols[1]
+			}
+			count, quota := f.patrolQuota(q, patrol)
+			foe := f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name
+			lead.Preview = fmt.Sprintf("Lv %d · %s %d/%d", q.Level, foe, count, quota)
+			if wait := f.patrolReturn(patrol); wait != "" && dest.dist(f.anchor()) <= 12 {
+				lead.Preview = wait
+			}
+		case f.needsPreparation(q) && f.count(q.Item) >= q.Goal:
+			lead.ID = q.Prepare.Site
+			lead.Label = f.place(lead.ID).Name
+			lead.Preview = q.Prepare.Action
+		case q.Item != "":
+			lead.ID = q.To
+			lead.Label = f.place(q.To).Name
+			lead.Preview = q.Objective
+		}
+	}
+	return lead
 }
 
 func (f *fieldSession) roomLoot(exit fieldSite) bool {
@@ -147,7 +185,7 @@ func (f *fieldSession) huntDoorPreview(site string) string {
 	for _, q := range f.questBook {
 		if q.Rematch != nil && q.Event == "kill:"+boss.Kind && f.hostStatus(q) == "offer" {
 			if lead := f.questLead(q.ID); lead.ID != "" {
-				return q.Name + "\nEarly wins won’t count\nSee " + lead.Label + " first"
+				return q.Name + "\nEarly wins won’t count\nSee " + f.place(lead.NPC).Name + " first"
 			}
 		}
 	}
@@ -180,8 +218,8 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		if f.done(site.Requires) {
 			return option{ID: site.ID, Label: "Sail to " + f.place(site.Destination).Name}, true
 		}
-		lead := f.questLead(site.Requires)
-		return option{ID: site.ID, Label: "Ferry closed · Ask " + lead.Label}, lead.ID != ""
+		lead := f.ferryLead(site.Requires)
+		return option{ID: site.ID, Label: "Ferry closed · " + lead.Label}, lead.ID != ""
 	}
 	if (site.ID == "vault_return" || site.ID == "amber_return") && f.roomLoot(site) {
 		return option{ID: site.ID, Label: "Exit · Loot remains"}, true
@@ -409,7 +447,7 @@ func (f *fieldSession) interact() {
 		if site.Kind == "ferry" {
 			if !f.done(site.Requires) {
 				opt, _ := f.siteAction(site)
-				f.Progress.Message = opt.Label + " · " + f.questLead(site.Requires).Preview
+				f.Progress.Message = opt.Label + " · " + f.ferryLead(site.Requires).Preview
 				return
 			}
 			dest := f.place(site.Destination)
