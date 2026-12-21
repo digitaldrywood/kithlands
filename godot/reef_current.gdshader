@@ -30,6 +30,13 @@ float clear_face(vec3 center, vec4 face, vec3 eye) {
 	return approach * below * clamp(1.02 - delta.y, 0., 2.68);
 }
 
+vec2 blend_rise(vec2 a, vec2 b) {
+	float band = .08 * (a.x + b.x);
+	if (band <= 0.) return vec2(0.);
+	float weight = clamp(.5 + .5 * (a.x - b.x) / band, 0., 1.);
+	return mix(b, a, weight) + .08 * weight * (1. - weight) * (a + b);
+}
+
 varying vec3 pigment;
 varying vec2 flank;
 varying float variety;
@@ -89,16 +96,15 @@ void vertex() {
 	vec2 second = rise(center, velocity, field_second, eye);
 	vec2 third = rise(center, velocity, field_third, eye);
 	vec2 mark = rise(center, velocity, field_mark, eye);
-	if (second.x > climb.x) climb = second;
-	if (third.x > climb.x) climb = third;
-	if (mark.x > climb.x) climb = mark;
+	climb = blend_rise(blend_rise(climb, second), blend_rise(third, mark));
 	for (int i = 0; i < resident_count; i++) {
 		vec4 face = residents[i];
 		if (face.w <= 0.) continue;
 		float height = clear_face(center, face, eye);
-		if (height > lift * climb.x) {
-			float ahead = clear_face(center + .012 * velocity, face, eye);
-			climb = vec2(height, (ahead - height) / .012) / lift;
+		if (height * 1.08 > .92 * lift * climb.x) {
+			float ahead = clear_face(center + .006 * velocity, face, eye);
+			float behind = clear_face(center - .006 * velocity, face, eye);
+			climb = blend_rise(climb, vec2(height, (ahead - behind) / .012) / lift);
 		}
 	}
 	ascent += clamp(climb.y * lift / speed, -.52, .52) * speed;
