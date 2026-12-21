@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Returning to the first speaker
+
+In 025f9dc0, [Warden Elin](proofs/expedition-recap-CVgCudQz/alden-pinned.webp) and the [court informant](proofs/expedition-recap-CVgCudQz/vara-pinned.webp) keep a gray question mark after acceptance. Press F nearby or right-click to review the [Sluice Bat](proofs/expedition-recap-CVgCudQz/alden-clicked.webp) or the [Court Lookout](proofs/expedition-recap-CVgCudQz/vara-clicked.webp). Farewell preserves the side quest. Track main story brings back [Alden’s](proofs/expedition-recap-CVgCudQz/alden-tracking.webp) or [Vara’s](proofs/expedition-recap-CVgCudQz/vara-tracking.webp) objective without walking. An active guide keeps priority until paused in the journal.
+
+Ran node client/e2e/expedition-turn.mjs 22525 --hero=alden --opening --recap and repeated with --hero=vara in headless Chrome. Inspected both after accepting, pinning a side quest, using F, closing, reloading and right-clicking. Thirteen targeted Go tests passed, including the opening reminder across all chapters, stale replies, rewards, guide priority, visits and spent opening objects. The earlier make test at 418681fb passed. The fresh make test was still running after make balance-sim. Both local web exports matched the served pack, both development saves matched the backups, and the local Mac signature and headless arrival checks passed.
+
 ## December 21 · Changing the canter lead
 
 In 1ab25fe9, mounts finish the three-beat canter on the inside foreleg in a sustained bend. The outside legs have farther to travel, so the mount takes shorter strides through the turn. Each hoof changes timing in the air. The mount keeps its lead on the straight and waits for landing recovery before changing again. The last hoofbeat and trail follow the new lead.
