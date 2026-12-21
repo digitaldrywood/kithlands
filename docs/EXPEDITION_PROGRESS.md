@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 21 · Holding the line during a sidestep
+
+At 7.34 m a healer’s sidestep used to pull the tank 2.71 m away from the enemy, beyond melee reach. In 714b4fd5 an engaged frontliner holds position through a short sidestep or a return toward the target within interception range. A retreat or distant click still calls the tank back. In server/cmd/mill_preview, go test . -run '^TestCombatPositionHealerEdgeStrafe$' -count=1 failed before the change and passed afterward. Ran go test . -run '^Test(CombatPosition|Backline|TacticsEscape).*' -count=1 and make balance-sim. The full story run passed make test. The new full run including this change is in progress.
+
+Ran node client/e2e/expedition-party-battle.mjs 22670 --release in headless Chrome with disposable saves. The original test assumed that the boss always died closest to the hero. This run put the moth closer. The updated test checks distance, both receipts and the remaining body across the quest step. [Two pickups at the counterweight](proofs/expedition-range-uiQzNIea/loot.webp) show 5 gold, the quest changing after pressing F, then 50 gold, a potion and Stonecut edge. The browser preview pack matched build 22670. The Apple silicon app from 22671 passed codesign --verify --deep --strict and a headless arrival and shutdown. Native visual checks remain open.
+
+## December 21 · Choosing attack range
+
+Select a lone enemy with Tab to see its attack style, detection distance and your own reach before pressing Enter. Nearby allies that could join the fight still take priority. In 93cab286, [Fenn](proofs/expedition-range-uiQzNIea/e.webp) fired at 6.74 m and [Rook](proofs/expedition-range-uiQzNIea/f.webp) at 7.70 m. Both stood still as enemies closed to 4.73 m and 5.52 m. [Alden](proofs/expedition-range-uiQzNIea/g.webp) started a melee strike at 2.30 m and settled at 2.10 m. Distances come from the first server response and the following sample. The browser captures show the action slightly later.
+
+Ran node client/e2e/expedition-turn.mjs 22668 --hero=fenn --opening --attack-range, then repeated with rook and alden. Inspected all three selection, contact and approach sequences. The test walks to scouting distance, stops and verifies that Tab alone cannot move the hero. Ran godot --headless --path godot --script "$PWD/scripts/field_notice_test.gd" --quit-after 600. In client, npm test -- src/scenes/world_interact.test.js src/scenes/quest_text.test.js --maxWorkers=1 passed 32 tests and npm run build passed.
+
 ## December 21 · One cue for a successful dodge
 
 The [original Bubble skip warning](proofs/expedition-opening-dodge-XgXTjF8k/a.webp) repeated the same instruction. In 67ea4e11 the server marks a clear solo opening attack so the HUD shows [when to strike the nymph](proofs/expedition-opening-dodge-XgXTjF8k/b.webp) or [why to stay away from the newt](proofs/expedition-opening-dodge-XgXTjF8k/c.webp). Party warnings and overlapping enemy casts keep their own prompts.
