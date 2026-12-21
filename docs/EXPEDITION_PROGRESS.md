@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Shadows beneath the school
+
+In ecca1be2, the Glasshouse school casts moving shadows using the same turn, climb and camera clearance as the visible fish. Look at the paving to the right of the starfish in the [fixed comparison](proofs/expedition-school-XDmstYwP/shadows.webp), casting off above and on below. The [difference image](proofs/expedition-school-XDmstYwP/change.webp) shows only darkening, amplified six times. The effect is subtle at normal zoom. [Moving school](proofs/expedition-school-XDmstYwP/fenn.webp) and [orchard control](proofs/expedition-school-XDmstYwP/rook.webp) show the HUD on and off at matching camera poses. The [close approach](proofs/expedition-school-XDmstYwP/approach.webp) keeps the hero visible.
+
+Ran FIELD_PROFILE=1 FIELD_PORT=22519 bash scripts/expedition.command build and FIELD_LENS_PASS=1 FIELD_SCHOOL_SHADOWS=1 node client/e2e/expedition-benchmark.mjs 54740 against the isolated export in headless Chrome. Inspected 13 views after a retry when the earlier browser closed without writing its report. At 1280 × 720, the stationary school added two draw calls (266 to 268) and 7,412 primitives (286,228 to 293,640). Both median frame times were 16.7 ms. The moving Glasshouse entrance with the HUD measured 16.6 ms median and 18.3 ms at the 95th percentile. These short samples cannot establish performance on other hardware. The headless field_civic_test.gd passed. The earlier make test run at 13eb2f30 passed. The signed local app passed headless hero creation, arrival and shutdown. Both web servers returned the expected pack and the development saves matched their backups. Native Metal appearance remains unchecked.
+
 ## December 21 · Choosing a heal
 
 In b48b8d7f, [holding Shift over the party](proofs/expedition-mend-VVhkwUfM/shift.webp) showed Mira could restore 12 HP to Alden or 5 to Rook. A quick Shift-click while [Mend recharged](proofs/expedition-mend-VVhkwUfM/recharging.webp) left Mira in control. In portrait emulation, [holding the button](proofs/expedition-mend-VVhkwUfM/touch-inspect.webp) spent no mana. [Tapping once](proofs/expedition-mend-VVhkwUfM/touch-healed.webp) took Rook from 20 to 25. [Tapping the countdown](proofs/expedition-mend-VVhkwUfM/touch-recharging.webp) explained the delay. Camp regeneration continued independently.
