@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Guardian foot contact
+
+[Lockjaw the Silt Eater](proofs/expedition-stride-vCWwz62k/fenn.webp) in Sunwash and [the Toll Collector](proofs/expedition-stride-vCWwz62k/rook.webp) at the crossing now ease their feet off the ground and back into contact. In 97f2cffd the leg continues to compensate for the body’s forward travel during the swing. At a steady stride the [largest sudden change in toe speed](proofs/expedition-stride-vCWwz62k/feet.csv) across the lift and landing boundaries fell from 105% of body speed to 8.3% in a 200-sample cycle. That measures the transition at the contact points, not sliding over a complete stride.
+
+Ran godot --headless --path godot --script with scripts/field_reactions_test.gd, field_creature_contact_test.gd, field_motion_test.gd and field_landing_test.gd. The reaction check failed on all ten feet against the previous guardian script in the 22582 profile project and passed on the new revision. FIELD_GUARDIAN_STRIDE=1 node client/e2e/expedition-benchmark.mjs on a private FIELD_PROFILE build 22583 captured twenty poses per creature. The loops show the real rigs stepping in place at reduced playback speed on the two benchmark sets. I inspected all forty frames after moving the camera around a post that blocked the Collector in the first run.
+
+The separate release check node client/e2e/expedition-turn.mjs 22584 --wild-guardian completed Saltmaw, the bell and the return. The 22585 Mac app passed signature verification and headless hero creation, arrival and shutdown. Chrome rendered both arrival pairs with and without the HUD. The matching Metal captures still require a visible run. Both served browser packs matched 22584 and the two dev saves were byte-identical after the switch.
+
 ## December 21 · Quest titles in the journal
 
 Compare Fenn’s journal [before](proofs/expedition-journal-pOTVfpFW/a.webp) and [after](proofs/expedition-journal-pOTVfpFW/b.webp) 4368b100. A bell beneath the river now fits on the first line. The status sits beside the objective and only takes the width it needs. Longer titles can use a second line. The [last offers](proofs/expedition-journal-pOTVfpFW/lower.webp) stay reachable by scrolling.
