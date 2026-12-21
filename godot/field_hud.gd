@@ -1275,12 +1275,15 @@ func _lines(text: String, width: float, pt: int) -> PackedStringArray:
 
 
 func _draw_stick() -> void:
-	var c := joystick.get_rect().get_center()
-	Frames.roundel(sheet, c, 67, Color("0c101884"))
-	sheet.draw_arc(c, 66, 0, TAU, 48, Color("eac27faa"), 2.0, true)
+	draw_stick(sheet, joystick.get_rect().get_center())
+
+
+func draw_stick(surface: Control, c: Vector2) -> void:
+	Frames.roundel(surface, c, 67, Color("0c101884"))
+	surface.draw_arc(c, 66, 0, TAU, 48, Color("eac27faa"), 2.0, true)
 	var knob := c + stick * 42
-	Frames.roundel(sheet, knob, 24, Color("12343aca"))
-	Frames.roundel(sheet, knob, 24, GOLD, true)
+	Frames.roundel(surface, knob, 24, Color("12343aca"))
+	Frames.roundel(surface, knob, 24, GOLD, true)
 
 
 # Use the empty journal hint strip only while camp controls are available.

@@ -36,7 +36,8 @@ const keepsakeCamp = process.argv.includes("--keepsake-camp");
 const directedMend = process.argv.includes("--directed-mend");
 const guideSupply = process.argv.includes("--guide-supply");
 const turnIns = process.argv.includes("--turn-ins");
-const recoverySave = process.argv.includes("--recovery-save");
+const touchRecovery = process.argv.includes("--touch-recovery");
+const recoverySave = touchRecovery || process.argv.includes("--recovery-save");
 const fromCamp =
   recoverySave ||
   turnIns ||
@@ -271,7 +272,7 @@ for (const [hero, skill] of subjects) {
     await command("guide:seen");
     context = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
-      hasTouch: analog || upright,
+      hasTouch: analog || upright || touchRecovery,
       viewport: upright
         ? { width: 720, height: 1152 }
         : { width: 1280, height: 720 },
@@ -348,16 +349,54 @@ for (const [hero, skill] of subjects) {
       };
       const start = await position();
       await capture("spirit-choices");
-      await page.keyboard.press("m");
+      if (touchRecovery) await page.touchscreen.tap(442, 141);
+      else await page.keyboard.press("m");
       await capture("spirit-map");
+      if (touchRecovery) await page.touchscreen.tap(805, 408);
       await page.setViewportSize({ width: 720, height: 1152 });
       await capture("spirit-portrait");
-      await page.keyboard.press("Escape");
+      if (touchRecovery) await page.touchscreen.tap(679, 236);
+      else await page.keyboard.press("Escape");
       await capture("spirit-closed");
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.waitForTimeout(650);
       assert.deepEqual(await position(), start);
-      await command("recovery:walk");
+      if (touchRecovery) {
+        const input = await context.newCDPSession(page);
+        const steer = async () => {
+          await input.send("Input.dispatchTouchEvent", {
+            type: "touchStart",
+            touchPoints: [{ x: 66, y: 562 }],
+          });
+          await page.waitForTimeout(650);
+        };
+        const release = async () => {
+          await input.send("Input.dispatchTouchEvent", {
+            type: "touchEnd",
+            touchPoints: [],
+          });
+          await page.waitForTimeout(650);
+        };
+        const stationary = async () => {
+          const stopped = await position();
+          await page.waitForTimeout(450);
+          assert.deepEqual(await position(), stopped);
+          return stopped;
+        };
+        await steer();
+        await capture("steering");
+        await release();
+        const moved = await stationary();
+        assert.notDeepEqual(moved, start);
+        await steer();
+        await page.keyboard.press("m");
+        await capture("steering-map");
+        await release();
+        await page.touchscreen.tap(1044, 44);
+        await page.waitForTimeout(700);
+        assert.notDeepEqual(await stationary(), moved);
+        await page.touchscreen.tap(564, 141);
+      } else await command("recovery:walk");
       await page.waitForResponse(
         async (r) =>
           r.url().includes("/step?") &&
@@ -370,7 +409,8 @@ for (const [hero, skill] of subjects) {
       await capture("reclaim-map");
       await page.keyboard.press("m");
       await position();
-      await page.keyboard.press("f");
+      if (touchRecovery) await page.touchscreen.tap(564, 141);
+      else await page.keyboard.press("f");
       await capture("alive");
       const alive = await command("");
       assert(!alive.recovery);

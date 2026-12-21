@@ -13,6 +13,7 @@ var recap_height := 0
 var primary := Button.new()
 var revive := Button.new()
 var chart := Button.new()
+var joystick := Control.new()
 var stage := ""
 var action := ""
 var destination := Vector2.ZERO
@@ -28,6 +29,13 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.draw.connect(_bearing)
+	add_child(joystick)
+	joystick.hide()
+	joystick.size = Vector2.ONE * 144
+	var hud = get_parent().hud
+	joystick.gui_input.connect(hud._move_stick)
+	joystick.draw.connect(func(): hud.draw_stick(joystick, joystick.size * .5))
+	joystick.visibility_changed.connect(hud._release_stick)
 	add_child(panel)
 	panel.add_theme_stylebox_override("panel", _plate(Color("091724f5"), Color("b2d7ce"), 12))
 	for line in [title, detail]:
@@ -158,6 +166,14 @@ func _layout() -> void:
 	_place(recap, 16, 48, 478, extra)
 	_place(detail, 16, 45 + extra, 478, 46)
 	chart.visible = stage == "spirit"
+	chart.text = "Map" if touch else "Map  M"
+	joystick.visible = chart.visible and get_parent().hud.touch and get_parent()._field_open()
+	joystick.scale = Vector2.ONE * factor
+	var bottom := screen.y - 102. * factor
+	var saves: Button = get_parent().shelf.trigger
+	if saves.visible:
+		bottom = minf(bottom, saves.position.y - 16. * factor)
+	joystick.position = Vector2(34. * factor, bottom - joystick.size.y * factor)
 	_place(chart, 16, 98 + extra, 82, button_height)
 	_place(primary, 108 if chart.visible else 16, 98 + extra, 142 if chart.visible else 234, button_height)
 	_place(revive, 260, 98 + extra, 234, button_height)
@@ -231,13 +247,15 @@ func refresh(data: Dictionary) -> void:
 		if info.can_reclaim:
 			detail.text = "Your company can rise here without penalty.\nGraveyard revival costs 20% damage for 60 seconds."
 		else:
-			detail.text = "Follow the arrow or choose Walk to body.\nGraveyard revival costs 20% damage for 60 seconds."
+			detail.text = ("Drag the stick to follow the arrow, or tap Walk to body." if joystick.visible else "Follow the arrow or choose Walk to body.") + "\nGraveyard revival costs 20% damage for 60 seconds."
 		action = "reclaim" if info.can_reclaim else "walk"
 		primary.text = "Reclaim body" if info.can_reclaim else "Walk to body"
 		shade.queue_redraw()
 
 
 func _process(_delta: float) -> void:
+	if joystick.is_visible_in_tree():
+		joystick.queue_redraw()
 	if shade.visible and stage in ["spirit", "protected"]:
 		shade.queue_redraw()
 
