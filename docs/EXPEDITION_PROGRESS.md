@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Claws before the lunge
+
+In f4bfae54 the [Tideglass Nymph](proofs/expedition-charge-YmYzYX7v/surge1331.webp) draws back its claws before the 0.42 s lunge. The [Cinderling](proofs/expedition-charge-YmYzYX7v/ash1332.webp) lifts its tail and opens its jaw before both Ash puff and Cooling crust. Inspected both fights in isolated headless Chrome at 1280×720. The first Ashfall pass was hard to read from above, so I added the tail lift and replayed it. Headless Godot field_bank_test.gd covered three sizes at 12, 30, 60 and 120 Hz with reduced motion on and off, checking toe drift, clearance, release and recovery. field_creature_contact_test.gd and field_rupture_test.gd passed, as did go test ./cmd/mill_preview -run '^Test(OriginOpening|Habitat.*)$' -count=1, make balance-sim, five HUD and terrain tests and the client build. Native Metal visual review remains open.
+
 ## December 21 · Switching during Coal spit
 
 In 43c481ce a companion allowed to dodge avoids running straight back into a newt’s second blast. TestHabitatPulseHandoff first reproduced Alden returning to 1.38 m inside a 2.05 m pulse, then verified the Cinderling and Bellows Newt on an Ashfall return visit. Both fights ended the second cast with the enemy stunned, the party unharmed and the manually controlled healer stationary.

@@ -740,7 +740,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Class-specific attacks
 - [x] Spellcasting
 - [x] Blocking
-- [x] Dodging · [Switching during Coal spit](EXPEDITION_PROGRESS.md#december-21--switching-during-coal-spit) · [Two blasts at the orchard](EXPEDITION_PROGRESS.md#december-21--two-blasts-at-the-orchard) · [One cue for a successful dodge](EXPEDITION_PROGRESS.md#december-21--one-cue-for-a-successful-dodge)
+- [x] Dodging · [Claws before the lunge](EXPEDITION_PROGRESS.md#december-21--claws-before-the-lunge) · [Switching during Coal spit](EXPEDITION_PROGRESS.md#december-21--switching-during-coal-spit) · [Two blasts at the orchard](EXPEDITION_PROGRESS.md#december-21--two-blasts-at-the-orchard) · [One cue for a successful dodge](EXPEDITION_PROGRESS.md#december-21--one-cue-for-a-successful-dodge)
 - [x] Taking damage
 - [x] Healing
 - [ ] Death · [Free arm and cloak](EXPEDITION_PROGRESS.md#december-19--shoulder-and-cloak-during-a-fall) settle during the roll. [Fitted coats](EXPEDITION_PROGRESS.md#december-19--landing-in-fitted-armor) now use visible surfaces. [Starter and equipped falls on three slopes](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) now include the new combinations. [Held loot poses](proofs/expedition-fallen-SX2uFAaF/README.md) reviewed on ten enemy rigs and live on Mac and Chrome for the bat and jelly. Wider live encounter and party coverage remains open.
