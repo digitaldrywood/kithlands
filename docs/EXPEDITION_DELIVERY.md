@@ -1,8 +1,8 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves and includes [attack range previews](proofs/expedition-range-uiQzNIea/e.webp) and [tank positioning during healer sidesteps](EXPEDITION_PROGRESS.md#december-21--holding-the-line-during-a-sidestep) plus [planted predator strikes](EXPEDITION_PROGRESS.md#december-21--bracing-through-a-strike) from 9985d924. Select a foe with Tab, press End to [frame it without moving](proofs/expedition-sighting-GLraQnYy/d.webp), then press Enter to attack.
+[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves. Build 23e95595 adds [paired armor inspection](EXPEDITION_PROGRESS.md#december-21--comparing-armor-up-close). It includes [attack range previews](proofs/expedition-range-uiQzNIea/e.webp) and [tank positioning during healer sidesteps](EXPEDITION_PROGRESS.md#december-21--holding-the-line-during-a-sidestep) plus [planted predator strikes](EXPEDITION_PROGRESS.md#december-21--bracing-through-a-strike) from 9985d924. Select a foe with Tab, press End to [frame it without moving](proofs/expedition-sighting-GLraQnYy/d.webp), then press Enter to attack.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22677/Kithlands.app) to play the latest quest, camera and combat changes from 9985d924. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22680/Kithlands.app) to try paired armor inspection and the combat changes in 23e95595. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Start Fenn’s investigation
 
@@ -22,7 +22,7 @@ With auto-loot off, click a body and check the line under each piece of gear. [T
 
 ## Try two classes together
 
-On Choose Your Hero, open Compare and choose Outfits. Press [Preview both skills](EXPEDITION_PROGRESS.md#december-21--trying-two-skills-together) to see both level-one moves. Next outfit changes the model on the right. Select its class to move it to the left. Begin adventure starts with the class on the left.
+On Choose Your Hero, open Compare and choose Outfits. Use [Inspect](proofs/expedition-paired-rdtPPsaA/touch-inspect-alden.webp) to see both sets of armor without the weapons in the way. Drag to rotate both heroes. Pinch or scroll to adjust the view. Press [Preview both skills](EXPEDITION_PROGRESS.md#december-21--trying-two-skills-together) to see both level-one moves. Next outfit changes the model on the right. Select its class to move it to the left. Begin adventure starts with the class on the left.
 
 ## Save and switch heroes
 
