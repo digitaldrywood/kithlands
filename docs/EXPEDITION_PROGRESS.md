@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Orchard lanes and refuge fish
+
+In a10b9df9 the basket sits beside a tree and copper leaves trace the orchard path. Compare the lane [with the HUD](proofs/expedition-current-wzVNNzyt/rook.webp), [without it](proofs/expedition-current-wzVNNzyt/rook-clean.webp) and [around the bend](proofs/expedition-current-wzVNNzyt/rook-bend.webp). Earlier views are on the left. The browser comparison matched 16 camera positions.
+
+In 4cb97c22 fish rise around the line of sight to visible residents. Compare the 24 samples [before](proofs/expedition-current-wzVNNzyt/fenn-a.webp) and [after](proofs/expedition-current-wzVNNzyt/fenn-f.webp). Fish still cross in front of clothing. The samples cover a nominal circuit and do not synchronize swimming phases.
+
+Ran node client/e2e/expedition-turn.mjs 22543 --hero=fenn --opening --arrival-pair --school-orbit and inspected both contact sheets. The browser quest check, headless exterior checks, Prettier, Mac signature verification and headless hero creation passed. Both servers returned the new pack and both development saves matched their backups. Native Metal visuals and physical tablet play remain unverified.
+
 ## December 21 · The vials and the ember jar
 
 In ff6bbe4f, [Fenn’s bottles](proofs/expedition-arrivals-KKxAgReh/fenn-start.webp) and [Rook’s ember jar](proofs/expedition-arrivals-KKxAgReh/rook-start.webp) have a mark above the model instead of at the interaction point. The trainer’s label clears a standing hero’s head. An intermediate pass lost the inspection caption against the minimap. The caption now shifts sideways within reach of its mark. Each pair shows the original opening at left and the revision at right. The same fresh characters appear without the HUD in [Glasshouse Hollow](proofs/expedition-arrivals-KKxAgReh/fenn-start-clean.webp) and [Ashfall Orchard](proofs/expedition-arrivals-KKxAgReh/rook-start-clean.webp). Fish and other moving objects vary across frames.
