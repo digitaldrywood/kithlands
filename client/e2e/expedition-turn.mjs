@@ -1367,6 +1367,8 @@ for (const [hero, skill] of subjects) {
         assert.equal(selected.target, id);
         assert(selected.focus.distance > selected.focus.reach);
         await shot("selected");
+        await page.keyboard.press("End");
+        await shot("framed");
         assert.deepEqual(await position(), [
           ready.party[0].x,
           ready.party[0].z,

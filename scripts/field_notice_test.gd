@@ -33,6 +33,8 @@ func _check_spotting() -> void:
 	assert(not FOCUS.spotting(panel))
 	foe.name = "A very long guardian name that cannot fit"
 	panel.toast = foe.name + " spotted you!"
+	assert(FOCUS.spotting(panel))
+	panel.toast_left = 0.
 	assert(not FOCUS.spotting(panel))
 	target.free()
 
