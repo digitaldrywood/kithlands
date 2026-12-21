@@ -1,6 +1,7 @@
 extends "res://wild_carving.gd"
 ## Group the server's small walkable rectangles into lanes. Floor decoration
 ## follows those same bends, with every facet clipped to the actual grade.
+const Kiln := preload("res://caldera_plaza.gd")
 const HUES := {
 	"alden": ["6a4730", "885d43", "af804f", "d2a767"],
 	"rook": ["442d38", "6e4444", "342d37", "ff9d45"],
@@ -16,10 +17,12 @@ var _id: String
 var _style: Array
 var _grade: RefCounted
 var _layer := 0.
+var _firebrick := false
 
 
 func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector2]) -> void:
 	_id = id
+	_firebrick = id == "rook"
 	_style = HUES[id]
 	_grade = region.footing.dressing
 	var paths: Dictionary = {}
@@ -40,6 +43,8 @@ func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector
 		var stop: Vector2 = stops[key]
 		_layer = .003 * float(key)
 		path.bake_interval = .19
+		if _firebrick:
+			_join_courts(path, chapter.rooms)
 		for i in range(1, path.point_count - 1):
 			var tangent: Vector2 = (
 				(path.get_point_position(i + 1) - path.get_point_position(i - 1)) * .17
@@ -55,13 +60,16 @@ func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector
 	var road := MeshInstance3D.new()
 	road.name = "Crosscuts"
 	road.mesh = finish()
-	road.material_override = region.materials.Rock
+	road.material_override = region.materials.Firebrick if _firebrick else region.materials.Rock
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	region._scenery(road)
 
 
 func _pave(path: Curve2D, stops: Array) -> void:
-	var stride: float = {"alden": .43, "rook": .72, "brin": .63, "fenn": .86, "sol": .81}.get(
+	if _firebrick:
+		_orchard_lane(path, stops)
+		return
+	var stride: float = {"alden": .43, "brin": .63, "fenn": .86, "sol": .81}.get(
 		_id, 1.12
 	)
 	var n := ceili(path.get_baked_length() / stride)
@@ -94,11 +102,6 @@ func _pave(path: Curve2D, stops: Array) -> void:
 				_tile(p, side, 1.04, .156, wood)
 				for s in [-.68, .68]:
 					_band(a, b, u, v, s, .061, _style[3], .009)
-			"rook":
-				for j in [-1, 0, 1]:
-					_band(left, right, u, v, .65 * j, .31, _style[rng.randi() % 3])
-				if i % 3 == 0:
-					_tile(p, side, .095, .092, _style[3], .006)
 			"sol":
 				_band(left, right, u, v, 0., .78, _style[1])
 				for s in [-1., 1.]:
@@ -129,6 +132,57 @@ func _pave(path: Curve2D, stops: Array) -> void:
 				for s in [-.79, .79]:
 					_leaf(p + side * float(s), along, .52, .26, _style[2])
 					_leaf(p + side * float(s), along, .38, .14, _style[0], .004)
+
+
+func _join_courts(path: Curve2D, rooms: Array) -> void:
+	for room in rooms:
+		if room.key not in ["room_2", "refuge"]:
+			continue
+		var hub: Vector2 = room.rect.get_center()
+		var radius := Kiln.EDGE * (Kiln.NURSERY_SCALE if room.key == "refuge" else 1.)
+		for at_start in [true, false]:
+			var end := path.get_point_position(0 if at_start else path.point_count - 1)
+			if hub.distance_to(end) < 9.:
+				var join := hub + hub.direction_to(end) * (radius - .12)
+				path.add_point(join, Vector2.ZERO, Vector2.ZERO, 0 if at_start else -1)
+
+
+func _orchard_lane(path: Curve2D, stops: Array) -> void:
+	var length := path.get_baked_length()
+	var count := ceili(length / .69)
+	var pitch := length / count
+	for row in [-1, 0, 1]:
+		var middle: bool = row == 0
+		var shift := 0. if middle else .5
+		for i in range(count if middle else count + 1):
+			var start := maxf(0., i - shift) * pitch + .014
+			var end := minf(count, i + 1. - shift) * pitch - .014
+			var d := (start + end) * .5
+			var p := path.sample_baked(d)
+			if stops.any(func(stop: Vector2): return p.distance_to(stop) < 1.36):
+				continue
+			var a := path.sample_baked(start)
+			var b := path.sample_baked(end)
+			var u := _frame(path, start)
+			var v := _frame(path, end)
+			var width := .98 + .36 * (1. - smoothstep(0., 2.7, minf(d, length - d)))
+			var outside := width + rng.randf_range(-.058, .036)
+			var lo := -.53 if middle else (.56 if row > 0 else -outside)
+			var hi := .53 if middle else (outside if row > 0 else -.56)
+			var corners := [a + u * lo, a + u * hi, b + v * hi, b + v * lo]
+			var slab := []
+			for j in 4:
+				var corner: Vector2 = corners[j]
+				var chip := rng.randf_range(.025, .16)
+				slab.append(corner.lerp(corners[j - 1], chip))
+				slab.append(corner.lerp(corners[(j + 1) % 4], chip * .68))
+			var palette := Kiln.PAVERS if middle else Kiln.HEARTH
+			_patch(slab, palette[rng.randi() % palette.size()], 0.)
+			if middle and i % 5 == 2:
+				var side := _frame(path, d)
+				_leaf(p, side, .32, .18, Kiln.IRON, .003)
+				_leaf(p, side, .26, .135, Kiln.BRASS, .005)
+				_leaf(p, side, .14, .062, Kiln.HEARTH[1], .007)
 
 
 func _frame(path: Curve2D, d: float) -> Vector2:
@@ -302,5 +356,16 @@ func _emit(poly: PackedVector2Array, c: String, bias: float) -> void:
 	var verts := PackedVector3Array()
 	for p in poly:
 		verts.append(Vector3(p.x, _grade.height(p) - .011 + _layer + bias, p.y))
+	var first := _paint.size()
 	for j in range(2, verts.size()):
 		quad(verts[0], verts[j - 1], verts[j], verts[0], c)
+	if _firebrick:
+		var tint := _paint[first]
+		if c == Kiln.BRASS:
+			tint.a = .25
+		elif c == Kiln.IRON:
+			tint.a = .5
+		elif c in Kiln.HEARTH:
+			tint.a = .75
+		for i in range(first, _paint.size()):
+			_paint[i] = tint

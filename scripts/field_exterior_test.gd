@@ -15,6 +15,29 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _check_lane(lane: MeshInstance3D, grade: RefCounted, rooms: Array) -> void:
+	_check(lane.mesh.get_surface_count() == 1, "Split orchard lane")
+	var data := lane.mesh.surface_get_arrays(0)
+	const Kiln := preload("res://caldera_plaza.gd")
+	for room in rooms:
+		if room.key not in ["room_2", "refuge"]:
+			continue
+		var radius := Kiln.EDGE * (Kiln.NURSERY_SCALE if room.key == "refuge" else 1.)
+		var inner := INF
+		for vertex: Vector3 in data[Mesh.ARRAY_VERTEX]:
+			inner = minf(inner, room.rect.get_center().distance_to(Vector2(vertex.x, vertex.z)))
+		_check(absf(inner - radius) < .2, "Lane misses " + room.key + " rim")
+	var finishes := {}
+	for color: Color in data[Mesh.ARRAY_COLOR]:
+		finishes[roundi(color.a * 4.)] = true
+	_check(finishes.has_all([1, 2, 3, 4]), "Missing bronze, iron, clay or stone")
+	for vertex: Vector3 in data[Mesh.ARRAY_VERTEX]:
+		var y: float = grade.height(Vector2(vertex.x, vertex.z))
+		if absf(vertex.y - y) > .02:
+			_check(false, "Orchard lane detached from grade")
+			break
+
+
 func _check_sill(sill: MeshInstance3D, footing: RefCounted) -> void:
 	var data := sill.mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -145,6 +168,9 @@ func _run() -> void:
 	_check(not materials.ExteriorRock.get_shader_parameter("conservatory"), "Glass on unrelated walls")
 	var kiln: ShaderMaterial = materials.KilnPaving
 	var nursery: ShaderMaterial = materials.NurseryPaving
+	var brick: ShaderMaterial = materials.Firebrick
+	_check(brick.get_shader_parameter("vent_radius") == 0., "Orchard path has a furnace")
+	_check(brick.get_shader_parameter("scatter") == kiln.get_shader_parameter("scatter"), "Duplicate ash on paths")
 	const Court := preload("res://caldera_plaza.gd")
 	_check(is_equal_approx(kiln.get_shader_parameter("vent_radius"), Court.VENT_RADIUS), "kiln grate alignment")
 	_check(is_equal_approx(nursery.get_shader_parameter("vent_radius"), Court.VENT_RADIUS * Court.NURSERY_SCALE), "nursery grate alignment")
@@ -159,6 +185,10 @@ func _run() -> void:
 		region._stream_homeland(Vector3(center.x, 0, center.y))
 		_check(materials.LitSpan.get_shader_parameter("wagon_span") == (id == "rook"), id + " wagon wear")
 		_check(materials.LitSpan.get_shader_parameter("scatter") == kiln.get_shader_parameter("scatter"), id + " ash atlas")
+		var lane := region._landscape_root.get_node("Crosscuts") as MeshInstance3D
+		_check(lane.material_override == (brick if id == "rook" else materials.Rock), id + " path finish")
+		if id == "rook":
+			_check_lane(lane, region.footing.grade(Vector3(center.x, 0., center.y)), region.prologues[id].rooms)
 		var map = materials.LitSpan.get_shader_parameter("canopy_or_bed")
 		if id in ["fenn", "rook"]:
 			_check(map == materials[id].get_shader_parameter("canopy_or_bed"), id + " span map")

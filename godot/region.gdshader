@@ -400,7 +400,7 @@ void fragment(){
 			vec2 vent = vec2(quadrant.x + quadrant.y, quadrant.x - quadrant.y) * .70710678;
 			vent.x -= vent_radius;
 			vec2 edge = max(abs(vent) - vent_radius * vec2(.073,.177), vec2(0.));
-			float falloff = max(0., 1. - dot(edge,edge) * 1.36);
+			float falloff = vent_radius > 0. ? max(0., 1. - dot(edge,edge) * 1.36) : 0.;
 			float draft = .92 + .055*sin(TIME*2.4+cutting.z) + .025*sin(TIME*5.1+cutting.w);
 			float iron = 1.-step(.62,COLOR.a);
 			float bounce = falloff*falloff*draft*(.52+.65*detail)*stone.b;
@@ -993,7 +993,7 @@ void fragment(){
 			}
 		}
 	}
-	if((wagon_span || kiln) && skyward>.83){
+	if((wagon_span || (kiln && vent_radius>0.)) && skyward>.83){
 		vec2 local=abs(cutting.zw);
 		vec2 across=wagon_span ? cutting.xy : (local.x<local.y ? vec2(1.,0.) : vec2(0.,-1.));
 		float crossway=wagon_span ? cutting.z : dot(cutting.zw,across);

@@ -1047,6 +1047,12 @@ func _flight_study(place: String, landmark: Vector3, shoal := false) -> void:
 
 func _ash_study() -> void:
 	var origin := game.camera.global_transform as Transform3D
+	var hero: Node3D = game.actors[game.state.party[int(game.state.leader)].id]
+	var bend := hero.global_position - origin.basis.x * 4.8
+	game.camera.position = bend + origin.basis.z * 6.8
+	game.camera.look_at(bend)
+	await get_tree().create_timer(.35).timeout
+	await _window("rook-bend", 950, _benchmark_camera())
 	var jar := Vector3.ZERO
 	var den := Vector3.ZERO
 	for site in game.region.prologues.rook.evidence:

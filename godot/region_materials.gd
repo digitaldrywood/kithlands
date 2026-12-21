@@ -112,6 +112,10 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	nursery.set_shader_parameter("vent_radius", Court.VENT_RADIUS * Court.NURSERY_SCALE)
 	materials.NurseryPaving = nursery
 	weather.surfaces.append(nursery)
+	var firebrick: ShaderMaterial = kiln.duplicate(false)
+	firebrick.set_shader_parameter("vent_radius", 0.)
+	materials.Firebrick = firebrick
+	weather.surfaces.append(firebrick)
 	# Only the active crossing uses the ground light map. Never project
 	# that texture onto nearby buildings sharing ExteriorRock.
 	var span: ShaderMaterial = materials.ExteriorRock.duplicate(false)
