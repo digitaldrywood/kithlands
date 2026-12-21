@@ -2,6 +2,7 @@ extends HTTPRequest
 ## One request in flight. One-shot inputs are consumed once, never replayed on timeout.
 signal snapshot(data: Dictionary)
 signal disconnected
+const POLL_INTERVAL := .095
 const SECTIONS := ["inventory", "recipes", "roster", "loot"]
 var endpoint := ""
 var initialized := false
@@ -12,7 +13,10 @@ var _sending_profile := false
 var fitting := ""
 var read_story := ""
 var axis := Vector2.ZERO
-var sent_movement := false
+var _sent_axis := Vector2.ZERO
+var sent_movement: bool:
+	get:
+		return not _sent_axis.is_zero_approx()
 var delay := 0.0
 var in_flight := false
 var sending_mount := false
@@ -27,6 +31,7 @@ var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
 var _tags := PackedStringArray()
 var _tables := {}
+var _browser_step: JavaScriptObject
 
 
 func changing_mount() -> bool:
@@ -41,7 +46,10 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		# The browser already decompresses Fetch responses before Godot reads them.
 		accept_gzip = false
-		endpoint = str(JavaScriptBridge.get_interface("window").location.origin) + "/step"
+		var browser = JavaScriptBridge.get_interface("window")
+		endpoint = str(browser.location.origin) + "/step"
+		if browser.kithlandsStep:
+			_browser_step = JavaScriptBridge.create_callback(_receive_step)
 	else:
 		headers.append("X-Field-Compression: gzip")
 		var port := OS.get_environment("FIELD_PORT")
@@ -76,8 +84,14 @@ func frame_age(data: Dictionary, previous: float, dt: float) -> float:
 
 func _process(dt: float) -> void:
 	delay -= dt
-	if _warming or menu_open or in_flight or delay > 0:
+	if _warming or menu_open or in_flight:
 		return
+	if delay > 0.:
+		if not initialized or delay > POLL_INTERVAL:
+			return
+		var moving := not axis.is_zero_approx()
+		if moving == sent_movement and axis.distance_squared_to(_sent_axis) < .09:
+			return
 	_send(axis)
 
 
@@ -132,27 +146,40 @@ func _send(direction: Vector2) -> void:
 	payload.init = not initialized
 	if initialized and survey_revision:
 		payload.survey_rev = survey_revision
-	sent_movement = not direction.is_zero_approx()
+	_sent_axis = direction
 	payload.dx = direction.x
 	payload.dz = direction.y
 	in_flight = true
-	delay = 0.095 if orders.is_empty() else 0.0
-	var request_headers := headers.duplicate()
+	delay = POLL_INTERVAL if orders.is_empty() else 0.0
 	var version := "2"
 	if initialized and not _tags.is_empty():
 		version += "/" + "/".join(_tags)
+	if _browser_step:
+		var browser = JavaScriptBridge.get_interface("window")
+		browser.kithlandsStep(endpoint, JSON.stringify(payload), version, timeout * 1000., _browser_step)
+		return
+	var request_headers := headers.duplicate()
 	request_headers.append("X-Field-Sections: " + version)
 	var err := request(endpoint, request_headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
 	if err != OK:
 		retry(error_string(err))
 
 
+func _receive_step(args: Array) -> void:
+	var code := int(args[0])
+	_decode.call_deferred(RESULT_SUCCESS if code else RESULT_CONNECTION_ERROR, code, args[1])
+
+
 func receive(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_decode(result, code, body.get_string_from_utf8())
+
+
+func _decode(result: int, code: int, body: String) -> void:
 	in_flight = false
 	if result != RESULT_SUCCESS or code != 200:
 		retry("transport %d, HTTP %d" % [result, code])
 		return
-	var data = JSON.parse_string(body.get_string_from_utf8())
+	var data = JSON.parse_string(body)
 	if not data is Dictionary or (not data.get("creating", false) and not data.get("party", [])):
 		retry("invalid party frame")
 		return

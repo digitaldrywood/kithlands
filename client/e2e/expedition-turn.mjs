@@ -20,7 +20,8 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const build = join(root, "client/tmp", "expedition-" + port);
 
-const liveFrames = process.argv.includes("--live-frames");
+const inputLag = process.argv.includes("--input-lag");
+const liveFrames = inputLag || process.argv.includes("--live-frames");
 const combatClick = process.argv.includes("--combat-click");
 const tabletFight =
   (combatClick || process.argv.includes("--wild-guardian")) &&
@@ -422,10 +423,40 @@ for (const [hero, skill] of subjects) {
       await page.evaluate(() => {
         window.sceneFrames.length = 0;
       });
-      for (const key of ["s", "w", "s", "w"]) {
-        await page.keyboard.down(key);
-        await page.waitForTimeout(1250);
-        await page.keyboard.up(key);
+      const latencies = [];
+      const change = async (key, down) => {
+        const sent = page.waitForRequest(
+          (request) => {
+            if (!request.url().includes("/step?") || !request.postData())
+              return false;
+            const { dz } = request.postDataJSON();
+            return down ? (key === "s" ? dz > 0 : dz < 0) : dz === 0;
+          },
+          { timeout: 2000 },
+        );
+        const before = performance.now();
+        await page.keyboard[down ? "down" : "up"](key);
+        await sent;
+        latencies.push(Math.round(performance.now() - before));
+      };
+      if (inputLag) {
+        const until = performance.now() + 5000;
+        for (const hold of [220, 310, 400, 490]) {
+          for (const key of ["s", "w"]) {
+            await change(key, true);
+            await page.waitForTimeout(hold);
+            await change(key, false);
+            await page.waitForTimeout(80);
+          }
+        }
+        assert.equal(latencies.length, 16);
+        await page.waitForTimeout(Math.max(0, until - performance.now()));
+      } else {
+        for (const key of ["s", "w", "s", "w"]) {
+          await page.keyboard.down(key);
+          await page.waitForTimeout(1250);
+          await page.keyboard.up(key);
+        }
       }
       const stamps = await page.evaluate(() => window.sceneFrames);
       page.off("response", track);
@@ -440,6 +471,7 @@ for (const [hero, skill] of subjects) {
       );
       const stats = {
         hero,
+        latencies,
         frames: stamps.length,
         elapsed,
         fps: (1000 * intervals.length) / elapsed,

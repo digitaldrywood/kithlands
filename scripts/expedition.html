@@ -194,6 +194,27 @@ window.fetch = (url, init) => {
     }
     return send(url, init);
 };
+window.kithlandsStep = async (url, body, sections, timeout, complete) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    let status = 0;
+    let text = '';
+    try {
+        const response = await window.fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-Field-Sections': sections},
+            body,
+            signal: controller.signal
+        });
+        if (response.ok) text = await response.text();
+        status = response.status;
+    } catch {
+        status = 0;
+    } finally {
+        clearTimeout(timer);
+    }
+    complete(status, text);
+};
 const arrival = document.getElementById('arrival');
 const retry = document.getElementById('retry');
 const message = document.getElementById('message');

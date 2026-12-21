@@ -5,6 +5,46 @@ const Link := preload("res://field_link.gd")
 var errors := 0
 
 
+class MovementProbe extends Link:
+	var samples: Array[Vector2] = []
+
+	func _send(direction: Vector2) -> void:
+		_sent_axis = direction
+		samples.append(direction)
+		delay = POLL_INTERVAL
+
+
+func _movement() -> void:
+	var probe := MovementProbe.new()
+	probe.delay = .09
+	probe.axis = Vector2.UP
+	probe._process(.01)
+	_check(probe.samples.is_empty(), "Input bypassed connection backoff")
+	probe.initialized = true
+	probe.in_flight = true
+	probe._process(.01)
+	probe.in_flight = false
+	probe.menu_open = true
+	probe._process(.01)
+	probe.menu_open = false
+	_check(probe.samples.is_empty(), "Movement escaped menu or overlapped a request")
+	probe._process(.01)
+	probe._process(.01)
+	probe.axis = Vector2(.04, -.99)
+	probe._process(.01)
+	_check(probe.samples == [Vector2.UP], "Held direction or small stick changes caused extra sends")
+	probe.axis = Vector2.DOWN
+	probe._process(.01)
+	probe.axis = Vector2.ZERO
+	probe._process(.01)
+	probe.axis = Vector2.RIGHT * .22
+	probe._process(.01)
+	probe.axis = Vector2.ZERO
+	probe._process(.01)
+	_check(probe.samples == [Vector2.UP, Vector2.DOWN, Vector2.ZERO, Vector2.RIGHT * .22, Vector2.ZERO], "Missed a turn, walk or stop")
+	probe.free()
+
+
 func _check(ok: bool, message: String) -> void:
 	if not ok:
 		push_error(message)
@@ -12,6 +52,7 @@ func _check(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	_movement()
 	var link := Link.new()
 	link.enqueue("approach-loot:far")
 	link.navigate(Vector2(7., 9.))

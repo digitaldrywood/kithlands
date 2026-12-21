@@ -46,6 +46,24 @@ func _initialize() -> void:
 	assert(not link._complete({"section_tags": changed}))
 	assert(link._complete({"creating": true}))
 	assert(link._tables.is_empty() and link._tags.is_empty())
+	await process_frame
+	var frames := []
+	link.snapshot.connect(func(frame): frames.append(frame))
+	link.in_flight = true
+	link._receive_step([200, '{"party":[{"name":"Tide · Élan"}]}'])
+	assert(link.in_flight and frames.is_empty())
+	await process_frame
+	assert(link.initialized and not link.in_flight and frames.size() == 1)
+	assert(frames[0].party[0].name == "Tide · Élan")
+	link.arrived = true
+	link.initialized = false
+	for status in [0, 503, 200]:
+		link.in_flight = true
+		link.enqueue("inspect")
+		link._receive_step([status, "{}"])
+		await process_frame
+		assert(not link.in_flight and not link.initialized and link.delay > 1.)
+		assert(frames.size() == 1 and link.orders.is_empty())
 	link.free()
 	print("Section cache passed: reset, partial change, mutated view, malformed and stale tags")
 	quit()
