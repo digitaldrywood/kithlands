@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Walking to a selected quest
+
+In 340cef72, right-clicking Fenn’s vial table from spawn shows [the bearing, distance and next input](proofs/expedition-reach-ybfezLsJ/b.webp). Compare [the old prompt](proofs/expedition-reach-ybfezLsJ/a.webp). Walk over yourself. If you reach it during the six-second prompt, F favors that site among the nearby options until you leave or interact. [At the table](proofs/expedition-reach-ybfezLsJ/near.webp), right-clicking opens the offer. Accepting is a separate decision.
+
+Ran node client/e2e/expedition-turn.mjs 22654 --hero=fenn --opening --arrival-pair --vials and repeated with 22656. Inspected both distant clicks, arrival and the offer in headless Chrome. Checked position, path, council and quest state after the distant click. Ran godot --headless --path godot --script "$PWD/scripts/field_finds_test.gd" --quit-after 600 for the moving leader, touch wording, overlapping targets, combat, timeout and loot. Both targeted client suites passed 32 tests and npm run build passed. Both local ports served the new pack and both development saves matched their backups.
+
 ## December 21 · The vial table at close range
 
 The four blocks on the [Glasshouse return](proofs/expedition-coals-zyr2PFwt/feet.webp) were the legs of the table at Fenn’s first quest. The floor cutoff in the camera mask kept the feet of the table after the top disappeared. In a9efc9df the thirteen displays with this footprint fade as whole objects when someone overlaps them or the top obscures the party. Compare [normal distance](proofs/expedition-tables-Ck1qn22d/normal.webp) and [close zoom](proofs/expedition-tables-Ck1qn22d/zoom.webp). Each pair shows the older view above the new one. An intermediate version also faded the table at the interaction point. Narrowing the overlap fixed that [on approach](proofs/expedition-tables-Ck1qn22d/vials.webp).
