@@ -262,6 +262,49 @@ func TestMeleePursuitHandoff(t *testing.T) {
 	}
 }
 
+func TestWolfDeadEndHandoff(t *testing.T) {
+	f := marchingTrio(t)
+	f.journalAction("guide:seen")
+	wolf := f.foe("wood_wolf")
+	wolf.Chasing, wolf.Threat[tank], wolf.Timer = true, 300, 8
+	f.Attack = [3]float64{10, 10, 10}
+	f.Formation = "column"
+	wolf.point = point{4.2, -6.5}
+	f.warp(point{3.2, -6.5})
+	f.Members[healer] = wolf.point
+	f.Members[striker] = point{9.8, -6.5}
+	f.Leader, f.Target = healer, wolf.ID
+	path := filepath.Join(t.TempDir(), "passage.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(g, fieldCommand{Init: true})
+	if g.Leader != healer || g.Members != f.Members {
+		t.Fatal("lost opening formation", g.Leader, g.Members)
+	}
+	for range 10 {
+		pulse(g, fieldCommand{})
+	}
+	held := g.Members
+	g.handoff(tank)
+	enemy := g.foe(wolf.ID)
+	for tick := range 36 {
+		pulse(g, fieldCommand{})
+		if !enemy.Chasing || g.Members[tank] != held[tank] || g.Members[striker].dist(held[striker]) > .5 || !g.aidVisible(healer, tank) {
+			t.Fatal("lost support during withdrawal", tick, g.Members)
+		}
+	}
+	if d := enemy.dist(g.Members[healer]); d < 4.5 || d >= g.attackReach(healer) {
+		t.Fatal("healer failed to clear the passage", d, g.Members)
+	}
+}
+
 func TestWolfBreakContact(t *testing.T) {
 	f := marchingTrio(t)
 	f.journalAction("guide:seen")

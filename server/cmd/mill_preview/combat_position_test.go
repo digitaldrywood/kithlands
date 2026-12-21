@@ -930,6 +930,64 @@ func TestBacklineBreakContact(t *testing.T) {
 	}
 }
 
+func TestBacklineDeadEndHandoff(t *testing.T) {
+	for _, member := range []int{healer, striker} {
+		for _, facing := range []float64{-1, 1} {
+			f := marchingTrio(t)
+			e := positionParty(f, point{X: facing})
+			e.Kind = "wolf"
+			f.mesh = makeMesh([]fieldRect{{point: point{X: facing * 5.5}, W: 11, D: 2.6}}, nil)
+			f.Formation = "column"
+			f.Leader = member
+			f.Members[member] = e.point
+			other := healer + striker - member
+			f.Members[other] = point{X: facing * 5.5}
+			held := f.Members[other]
+			f.handoff(tank)
+			settleParty(t, f)
+			post := f.Members[member]
+			if d := e.dist(post); d < 4.5 || d >= f.attackReach(member) || post.dist(f.anchor()) > formationTether {
+				t.Fatal("lost clear shot in passage", member, e.point, f.Members)
+			}
+			if f.Members[other] != held || post.dist(held) < .8 || !f.aidVisible(healer, tank) || f.anchor() != (point{}) {
+				t.Fatal("lost formation", member, e.point, f.Members)
+			}
+		}
+	}
+}
+
+func TestBacklineDeadEndHazards(t *testing.T) {
+	for _, hazard := range []string{"blast", "melee", "patrol", "crossing"} {
+		t.Run(hazard, func(t *testing.T) {
+			f := marchingTrio(t)
+			e := positionParty(f, point{X: 1})
+			e.Kind = "wolf"
+			f.mesh = makeMesh([]fieldRect{{point: point{X: 5.5}, W: 11, D: 2.6}}, nil)
+			f.Members[healer] = e.point
+			f.Members[striker] = point{X: 5.5}
+			if post := f.combatPosition(healer, e, point{}); post.X <= e.X {
+				t.Fatal("missing unobstructed escape", post)
+			}
+			switch hazard {
+			case "blast":
+				f.markCast(e, "Warning", 1, 1.2, point{X: 3})
+			case "melee", "patrol":
+				block := *e
+				block.ID, block.point = "flanker", point{X: 3.5}
+				if hazard == "patrol" {
+					block.Chasing, block.Aggro = false, 2
+				}
+				f.Foes = append(f.Foes, block)
+			case "crossing":
+				f.Members[healer] = point{X: .3}
+			}
+			if post := f.combatPosition(healer, e, point{}); post.X > e.X {
+				t.Fatal("unsafe escape through hostile ground", post)
+			}
+		})
+	}
+}
+
 func TestBacklineBlockedRetreat(t *testing.T) {
 	for _, hazard := range []string{"blast", "wall", "melee", "patrol", "tether"} {
 		t.Run(hazard, func(t *testing.T) {

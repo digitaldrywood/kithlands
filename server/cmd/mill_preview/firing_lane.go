@@ -243,6 +243,47 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 	if e.ID == "" {
 		patient = -1
 	}
+	if e.ID != "" && !haveCovered && along(at.sub(e.point), back) <= 0 {
+		if e.dist(at) >= 4.5 && clear(at) {
+			return at
+		}
+		if keep && at.dist(lead) > formationTether && e.dist(at) > 4.5 {
+			p := lead.toward(at, formationTether-.1)
+			if f.mesh.clear(at, p) && f.safePassage(at, p) && clear(p) {
+				return p
+			}
+		}
+		savedGap := gap
+		gap = .8
+		for _, axis := range [...]point{back.mul(-1), {1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			if along(axis, back) > -.5 {
+				continue
+			}
+			for _, d := range [...]float64{depth, depth - .8, 4.5} {
+				center := e.add(axis.mul(d))
+				for _, offset := range [...]float64{0, .9, -.9} {
+					p := center.add(point{-axis.Z, axis.X}.mul(offset))
+					if p.dist(lead) > formationTether || !f.mesh.clear(at, p) || f.patrolRisk(at, p, idle) != 0 {
+						continue
+					}
+					if guideClearance(at, p, e.point) < min(meleeBuffer, at.dist(e.point)) || f.crossesMelee(at, p, threats) != 0 {
+						continue
+					}
+					if f.Progress.Size == 3 {
+						other := 3 - i - f.Leader
+						ally := f.Members[other]
+						if f.Progress.HP[other] > 0 && guideClearance(at, p, ally) < min(gap, at.dist(ally)) {
+							continue
+						}
+					}
+					if f.safePassage(at, p) && clear(p) {
+						return p
+					}
+				}
+			}
+		}
+		gap = savedGap
+	}
 	for _, d := range [...]float64{depth - 1.8, 3.5, 2.65} {
 		if p, ok := row(d); ok {
 			return p
@@ -281,6 +322,20 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 	// The leader has a clear shot. Their lane remains usable in a narrow
 	// passage even when neither flank is walkable.
 	return e.toward(lead, depth)
+}
+
+func (f *fieldSession) safePassage(at, end point) bool {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if !liveBlast(e) {
+			continue
+		}
+		center := point{e.AOEX, e.AOEZ}
+		if end.dist(center) <= e.Radius || guideClearance(at, end, center) < min(e.Radius, at.dist(center)) {
+			return false
+		}
+	}
+	return true
 }
 
 func (f *fieldSession) healingCorner(at, patient point, enemy *fieldEnemy, threats []point, idle []patrolZone, spacing float64) (point, bool) {
