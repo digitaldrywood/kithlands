@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -319,6 +320,15 @@ func (f *fieldSession) frontierBusy(site fieldSite, focus *focusReadout) bool {
 	return e != nil && e.Chasing
 }
 
+func (f *fieldSession) waitingForCrew(goal frontierStep) bool {
+	crew := f.Rescue.Follower
+	if !(goal.Escort || goal.Bell) || crew.Stage != goal.ID {
+		return false
+	}
+	at := f.place(goal.ID).point
+	return crew.dist(at) > 5 || !f.mesh.clear(crew.point, at)
+}
+
 func (f *fieldSession) frontierSite(s fieldSite) bool {
 	if s.Kind != "frontier" {
 		return false
@@ -343,7 +353,7 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 		f.openLanding()
 		return true
 	}
-	if (goal.Escort || goal.Bell) && f.Rescue.Follower.Stage == goal.ID && (f.Rescue.Follower.dist(s.point) > 5 || !f.mesh.clear(f.Rescue.Follower.point, s.point)) {
+	if f.waitingForCrew(goal) {
 		f.Progress.Message = "Wait for your escort to arrive."
 		return true
 	}
@@ -526,6 +536,8 @@ func (f *fieldSession) frontierPrompt(s frontierStep) string {
 	switch {
 	case f.Rescue.Ready:
 		return "Review reward"
+	case f.waitingForCrew(s):
+		return fmt.Sprintf("Wait for crew · %.0f m", math.Ceil(f.Rescue.Follower.dist(f.place(s.ID).point)))
 	case s.Prompt != "":
 		return s.Prompt
 	case s.Bell:

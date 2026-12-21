@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -49,6 +50,9 @@ func TestRescueCrew(t *testing.T) {
 		goal := b.place(s.ID)
 		b.Rescue.Secured[s.Patrol] = true
 		b.warp(goal.point)
+		if prompt := b.frontierPrompt(s); !strings.HasPrefix(prompt, "Wait for crew · ") {
+			t.Fatal("missing escort distance", s.ID, prompt)
+		}
 		b.frontierSite(goal)
 		if b.Rescue.Index != index {
 			t.Fatal("left crew behind")
@@ -60,6 +64,9 @@ func TestRescueCrew(t *testing.T) {
 			if !b.mesh.clear(prev, next) || prev.dist(next) > .261 {
 				t.Fatal("crew shortcut", s.ID, prev, next)
 			}
+		}
+		if prompt := b.frontierPrompt(s); prompt != s.Prompt {
+			t.Fatal("crew arrived", s.ID, prompt)
 		}
 		prev := b.count(s.Cargo)
 		b.frontierSite(goal)
