@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Reading party health in combat
+
+Build 680677ae moves desktop party inspection away from the portraits. Hover over the tank or hold a portrait on touch to read current health, attackers, expected healing and orders. The panel uses the same placement checks as touch inspection and updates with combat.
+
+In headless Chrome, node client/e2e/expedition-party-battle.mjs 22356 --enemy-aim showed [Alden at full health](proofs/expedition-inspect-nt8K4TPZ/healer.jpg) and [Alden after the hits](proofs/expedition-inspect-nt8K4TPZ/impact.jpg). The party frames stayed readable while the card showed both attackers and the automatic heal priority. The same script with 22356 --court --tall --inspect-party kept [Briar circle visible during a hold](proofs/expedition-inspect-nt8K4TPZ/member.jpg), sent no accidental order and defeated Vesper. This used portrait touch emulation. Headless Godot passed field_resume_test.gd, party_lesson_test.gd and field_target_test.gd. Both browser packages matched the export and both development saves matched their backups.
+
 ## December 20 · Switching behind cover
 
 Switching to a healer behind a wall used to make the enemy chase the healer instead of striking a visible tank. TestPursuitHandoffGuard reproduced this when control moved from the striker to the healer. Build 68cce1b1 applies the same sight check to all party members. TestPursuitHandoffStrike checks wolf and goblin attacks against the tank and verifies that stepping out restores the healer as the highest threat. TestEnemyShotRequiresSight covers a solo shooter finding a route around cover.
