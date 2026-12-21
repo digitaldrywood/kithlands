@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
 #include "res://refracted_light.gdshaderinc"
+uniform int resident_count = 0;
+uniform vec4 residents[6];
 varying vec3 reef_position;
 varying float skyward;
 varying flat float lens_fade;
@@ -17,6 +19,15 @@ vec2 rise(vec3 center, vec3 velocity, vec4 subject, vec3 eye) {
 	float u = clamp((span / subject.w - .32) / 2.03, 0., 1.);
 	float slope = -6. * u * (1. - u) * dot(delta, velocity) / (2.03 * span * subject.w);
 	return vec2(1. - u * u * (3. - 2. * u), slope);
+}
+
+float clear_face(vec3 center, vec4 face, vec3 eye) {
+	vec3 ray = eye - face.xyz;
+	float t = clamp(dot(center.xz - face.xz, ray.xz) / max(.01, dot(ray.xz, ray.xz)), 0., .94);
+	vec3 delta = center - face.xyz - ray * t;
+	float approach = 1. - smoothstep(face.w, 2.6 * face.w, length(delta.xz));
+	float below = smoothstep(-3.2, -1.95, delta.y);
+	return approach * below * clamp(1.02 - delta.y, 0., 2.68);
 }
 
 varying vec3 pigment;
@@ -81,6 +92,15 @@ void vertex() {
 	if (second.x > climb.x) climb = second;
 	if (third.x > climb.x) climb = third;
 	if (mark.x > climb.x) climb = mark;
+	for (int i = 0; i < resident_count; i++) {
+		vec4 face = residents[i];
+		if (face.w <= 0.) continue;
+		float height = clear_face(center, face, eye);
+		if (height > lift * climb.x) {
+			float ahead = clear_face(center + .012 * velocity, face, eye);
+			climb = vec2(height, (ahead - height) / .012) / lift;
+		}
+	}
 	ascent += clamp(climb.y * lift / speed, -.52, .52) * speed;
 	vec2 slope_dir = normalize(vec2(speed, ascent));
 	mat2 pitch = mat2(slope_dir, vec2(-slope_dir.y, slope_dir.x));

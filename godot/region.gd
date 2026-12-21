@@ -123,8 +123,10 @@ var materials: Dictionary = {}
 var batches: Dictionary = {}
 const BRIDGE_LIGHTS := preload("res://bridge_lights.gd")
 var bridge_lights: BRIDGE_LIGHTS
+const REEF := preload("res://reef_current.gd")
 const SILK := preload("res://ash_silk.gd")
 var silkmoths: SILK
+var refuge_school: REEF.Refuge
 var rng := RandomNumberGenerator.new()
 var masks: Array[Rect2] = []
 var _fishing_banks: Array[Rect2] = []
@@ -641,6 +643,7 @@ func _stream_homeland(point: Vector3) -> void:
 		_season = -1
 		bridge_lights = null
 		silkmoths = null
+		refuge_school = null
 		_landscape_root.queue_free()
 		_landscape_root = null
 		_sky.motes.visible = true
@@ -695,6 +698,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	if _apiary and point.distance_squared_to(_apiary.position) < 20. * 20.:
 		_apiary.swarm.pollinate(Time.get_ticks_msec() * .001)
 	residents.follow(point, _sky.current == 2, visitors)
+	if refuge_school:
+		refuge_school.follow()
 	if _active_land and is_instance_valid(_hall):
 		_hall.follow(point)
 		_heritage.follow(point)

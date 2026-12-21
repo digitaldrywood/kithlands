@@ -1212,6 +1212,15 @@ for (const [hero, skill] of subjects) {
       if (process.argv.includes("--arrival-pair")) {
         await page.keyboard.press("h");
         await shot("start-clean");
+        if (process.argv.includes("--school-orbit")) {
+          const period = (2000 * Math.PI) / 0.39;
+          const start = performance.now();
+          for (let i = 0; i < 24; i++) {
+            const wait = start + (i * period) / 24 - performance.now();
+            if (wait > 0) await page.waitForTimeout(wait);
+            await page.screenshot({ path: join(dir, "orbit-" + i + ".png") });
+          }
+        }
         await page.keyboard.press("h");
         await shot("start-restored");
       }

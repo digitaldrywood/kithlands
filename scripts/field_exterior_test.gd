@@ -238,6 +238,21 @@ func _run() -> void:
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
+		_check((region.refuge_school != null) == (id == "fenn"), id + " resident clearance lifecycle")
+		if id == "fenn":
+			var school := region.refuge_school
+			region.residents.follow(school.faces[0].global_position, false, [])
+			school.follow()
+			var tracked := 0
+			for subject in school.subjects:
+				if subject.w > 0.:
+					tracked += 1
+			print("Refuge school watching ", tracked, " faces of ", school.faces.size())
+			_check(tracked >= 3, "Fish ignored residents")
+			school.faces[0].hide()
+			school.follow()
+			_check(school.subjects[0] == Vector4.ZERO, "Fish avoided hidden face")
+			school.faces[0].show()
 		_check(materials.LitSpan.get_shader_parameter("wagon_span") == (id == "rook"), id + " wagon wear")
 		_check(materials.LitSpan.get_shader_parameter("scatter") == kiln.get_shader_parameter("scatter"), id + " ash atlas")
 		var lane := region._landscape_root.get_node("Crosscuts") as MeshInstance3D

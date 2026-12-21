@@ -2,6 +2,36 @@ extends "res://wild_carving.gd"
 ## One indexed pennantfish shared by all the schools in Glasshouse.
 ## The shader swims the entire school without a per-frame CPU update.
 
+class Refuge:
+	var material: ShaderMaterial
+	var faces: Array[MeshInstance3D] = []
+	var centers := PackedVector3Array()
+	var subjects := PackedVector4Array()
+
+	func _init(fish: ShaderMaterial, residents: Array, anchor: Vector3) -> void:
+		material = fish.duplicate()
+		subjects.resize(6)
+		for person in residents:
+			if person.origin != "fenn" or person.home.distance_squared_to(anchor) > 64.:
+				continue
+			var face: MeshInstance3D = person.eyes
+			faces.append(face)
+			centers.append(face.get_aabb().get_center())
+			if faces.size() == subjects.size():
+				break
+		material.set_shader_parameter("resident_count", faces.size())
+
+	func follow() -> void:
+		for i in faces.size():
+			var face := faces[i]
+			if face.is_visible_in_tree():
+				var at := face.to_global(centers[i])
+				subjects[i] = Vector4(at.x, at.y, at.z, .82)
+			else:
+				subjects[i] = Vector4.ZERO
+		material.set_shader_parameter("residents", subjects)
+
+
 const SIDES := 12
 # Longitudinal position, spine height, half-height and half-breadth.
 const BODY := [
@@ -178,7 +208,11 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 			)
 		mm.custom_aabb = AABB(Vector3(-5.6, -1.84, -4.), Vector3(11.2, 5.68, 8.))
 		school.multimesh = mm
-		school.material_override = fish
+		if room.key == "refuge":
+			region.refuge_school = Refuge.new(fish, region.residents.locals, anchor)
+			school.material_override = region.refuge_school.material
+		else:
+			school.material_override = fish
 		school.position = anchor + Vector3(.28, 2.54, -.93)
 		school.visibility_range_end = 29.
 		region._scenery(school)

@@ -967,23 +967,25 @@ func _pivot_study(place: String, leader: Node3D) -> void:
 
 
 func _school_shadows(view: Array) -> void:
-	var schools: Array[MultiMeshInstance3D] = []
-	var original: ShaderMaterial
+	var schools: Dictionary[MultiMeshInstance3D, ShaderMaterial] = {}
 	for node in game.region.find_children("*", "MultiMeshInstance3D", true, false):
 		var paint = node.material_override
 		if paint is ShaderMaterial and paint.shader == preload("res://reef_current.gdshader"):
-			original = paint
-			schools.append(node)
+			schools[node] = paint
 	if schools.is_empty() or not game.weather.sun.shadow_enabled:
 		push_error("Missing schools or directional shadows")
 		_failed = true
 		return
-	var still: ShaderMaterial = original.duplicate()
 	var frozen := Shader.new()
-	frozen.code = original.shader.code.replace("TIME", "6.0")
-	still.shader = frozen
+	frozen.code = preload("res://reef_current.gdshader").code.replace("TIME", "6.0")
+	var paused: Dictionary[ShaderMaterial, ShaderMaterial] = {}
 	for school in schools:
-		school.material_override = still
+		var original := schools[school]
+		if not paused.has(original):
+			var still: ShaderMaterial = original.duplicate()
+			still.shader = frozen
+			paused[original] = still
+		school.material_override = paused[original]
 	await get_tree().create_timer(.5).timeout
 	var previous_scale := Engine.time_scale
 	Engine.time_scale = 0.
@@ -994,7 +996,7 @@ func _school_shadows(view: Array) -> void:
 	Engine.time_scale = previous_scale
 	for school in schools:
 		school.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		school.material_override = original
+		school.material_override = schools[school]
 
 
 func _lens_pass(landmark: Vector3) -> void:
