@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Switching from healer to damage
+
+In aca2bc4d, when Mira is clear and both allies are exposed, the warning says “F2 to control Rook” on [desktop](proofs/expedition-lifeline-Gpawf9d1/desktop.webp) or “Tap Rook’s portrait” on [emulated touch](proofs/expedition-lifeline-Gpawf9d1/touch.webp). The four frames show the warning, handoff, heal and survival. Rook has 60 HP against 76 combined damage. After handoff, Mira automatically casts Springwell for 19 HP using her boss profile. The lethal forecast clears when the heal lands. Rook remains under player control with 3 HP after both strikes.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22839 --chain --rescue` with and without --tall. Both runs use an isolated save with Mira outside the widened circles and the companions’ automatic dodges disabled. The initial test expected a tank leader and timed out. The corrected test starts on the healer. Inspected both sequences. `godot --headless --path godot --script "$PWD/scripts/field_notice_test.gd" --quit-after 150` checks fallback to numbered slots for repeated names. Five client tests, the client build and Prettier passed.
+
 ## December 21 · Rescuing several heroes
 
 In fc2d4db3 the warning lists fatal combinations per hero even when other heroes are inside the circle. The test puts Alden, Rook and Mira in both casts by widening the test circles to 9 m and disabling automatic dodges in a private save. In the [desktop view](proofs/expedition-rescue-O3Ve4siR/desktop.webp) and [emulated touch view](proofs/expedition-rescue-O3Ve4siR/touch.webp), only Alden and Rook face lethal totals of 74 and 76. Selecting the warning and interrupting the Steward clears both totals without moving. Mira still needs to dodge the moth. The test changes no live encounter values.
