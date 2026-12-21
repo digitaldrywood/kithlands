@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Protection through impact
+
+Build 738bd1b7 checks that shields last through the tick when an enemy hits. [Intercede](proofs/expedition-coverage-a35LSoLu/intercede.jpg) no longer skips a teammate whose protection expires on that tick. Fenn waits until the ward will last. Brin’s [Bulwark](proofs/expedition-coverage-a35LSoLu/guard.webp) shows the trained 4.6 seconds and uses that duration for counter advice. Oren considers engaged enemies outside Graft range before spending the healing cooldown on damage. An ally who needs treatment still gets it.
+
+TestOathkeeperDeadlines, TestWardThroughImpact and TestBloomDistantBoss reproduced the misses before the fixes. The final 39 focused Go tests including TestBulwarkTiming passed, as did make balance-sim. In headless Chrome, expedition-party-battle.mjs --hybrids verified the three handoffs and --reckoning --guard compared [forecast](proofs/expedition-coverage-a35LSoLu/covered.jpg) to [actual losses](proofs/expedition-coverage-a35LSoLu/guarded.jpg) for all three heroes. Inspected the trained tooltip with expedition-party.mjs --actions --mouse --trained-guard. Mac signature and headless arrival passed. Both servers matched the package and both development saves matched backups. The running full Go suite predates these changes.
+
 ## December 20 · Active techniques
 
 Build 950ccd57 marks the active technique and skips it with arrow keys. Choosing it again leaves the save and last message alone. Compare [Rime](proofs/expedition-lessons-Y4JPTXNy/vara-trained.webp) with [Icebreaker](proofs/expedition-lessons-Y4JPTXNy/vara-remembered.webp) and [Red tide](proofs/expedition-lessons-Y4JPTXNy/sol-trained.webp) with [Ebb](proofs/expedition-lessons-Y4JPTXNy/sol-remembered.webp). At level two the first pair of bonuses now reaches combat. Rime extends the root from 1.6 to 2 seconds and Red tide raises the drain cap from 4 to 6 health. Both disappear on retraining.
