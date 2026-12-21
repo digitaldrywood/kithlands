@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Potion targets and chapter reminders
+
+In 327ab445 hover over Potion to see which living ally is missing the most health. [Alden at 47 HP](proofs/expedition-remedies-gGOnE633/potion.jpg) would recover 30. Clicking the bottle [restored him to 77](proofs/expedition-remedies-gGOnE633/restored.jpg). The server recalculates the target when the action resolves. The Chrome test used node client/e2e/expedition-party-battle.mjs 22545 --potion. The first capture missed the hover, so the test now moves the mouse across the button before taking the picture. I inspected both states. The --incoming handoff test also passed.
+
+In f291bd67 [Warden Elin](proofs/expedition-remedies-gGOnE633/alden.webp) and [the Court informant](proofs/expedition-remedies-gGOnE633/vara.webp) have nine reminders each. Vara’s sister stays hers when the informant speaks. Ran node client/e2e/expedition-turn.mjs 22546 --hero=alden --opening --recap and repeated with vara. Inspected both conversations. The first Vara run logged a failed fetch despite restoring the objective. A fresh run passed the reload, right click and tracking checks without a console error. The cause of the first fetch error remains unconfirmed.
+
+From server/cmd/mill_preview, go test . -run '^Test(Opening|PotionForecast|MendForecast|DirectedMend|BasicHealReadiness|IncomingMend|FieldActiveObjective|StarterInspection)' passed. Also ran make validate-data, make balance-sim and Prettier checks. Both local servers returned the new pack. Both development saves matched their backups. The Mac app passed signature verification and headless creation, arrival and shutdown. Native rendering remains unverified.
+
 ## December 21 · Orchard lanes and refuge fish
 
 In a10b9df9 the basket sits beside a tree and copper leaves trace the orchard path. Compare the lane [with the HUD](proofs/expedition-current-wzVNNzyt/rook.webp), [without it](proofs/expedition-current-wzVNNzyt/rook-clean.webp) and [around the bend](proofs/expedition-current-wzVNNzyt/rook-bend.webp). Earlier views are on the left. The browser comparison matched 16 camera positions.
@@ -14,7 +22,7 @@ In ff6bbe4f, [Fenn’s bottles](proofs/expedition-arrivals-KKxAgReh/fenn-start.w
 
 Ran node client/e2e/expedition-turn.mjs 22535 --hero=fenn --opening --arrival-pair and repeated with rook. Inspected all eight 1280×720 arrival frames in headless Chrome, including the 22532 controls. Both tests hid and restored the HUD, opened the journal and accepted the first quest. Prettier, headless field_sign_test.gd and field_quest_hosts_test.gd passed. Verified both local pack downloads, both development saves and the signed Mac app’s headless launch. Metal rendering remains open. The review also found a fruit basket on the Ashfall side lane and a school of fish crossing residents’ faces near the dispensary.
 
-The full make test run at 025f9dc0 failed TestFieldActiveObjective and TestStarterInspection. They still expected the first speaker to stop offering conversation after acceptance. In a2f64091 the tests check the exact set of available interactions, the active chapter after speaking again and the difference between speakers and spent items. From server/cmd/mill_preview, go test . -run '^Test(FieldActiveObjective|StarterInspection|OpeningRecap.*)$' -count=1 passed. A new make test is running.
+The full make test run at 025f9dc0 failed TestFieldActiveObjective and TestStarterInspection. They still expected the first speaker to stop offering conversation after acceptance. In a2f64091 the tests check the exact set of available interactions, the active chapter after speaking again and the difference between speakers and spent items. From server/cmd/mill_preview, go test . -run '^Test(FieldActiveObjective|StarterInspection|OpeningRecap.*)$' -count=1 passed. The full make test rerun passed after the expectation fixes.
 
 ## December 21 · Keeping quest markers above hats
 
