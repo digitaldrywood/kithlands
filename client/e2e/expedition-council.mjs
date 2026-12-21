@@ -401,6 +401,37 @@ async function run() {
     await opened;
     await page.mouse.move(10, 10);
     await shot("shop");
+    if (keyboard && hero === "fenn" && !portrait) {
+      await press("Escape");
+      await shot("beside");
+      const status = await frame((f) => f.nearby?.length);
+      assert.equal(status.nearby[0].id, "shop_fenn");
+      const trades = [];
+      const track = (request) => {
+        if (
+          request.url().startsWith(base + "/step?") &&
+          request.postData()?.includes("use:shop_fenn")
+        ) {
+          trades.push(request);
+        }
+      };
+      page.on("request", track);
+      await page.mouse.click(610, 26, { button: "right" });
+      await shot("distant");
+      await press("f");
+      await shot("early");
+      assert.equal(trades.length, 0);
+      await press("Escape");
+      await shot("cancelled");
+      const reopened = frame((f) =>
+        f.events?.some((e) => e.kind === "open" && e.target === "shop_fenn"),
+      );
+      await press("f");
+      await reopened;
+      page.off("request", track);
+      assert.equal(trades.length, 1);
+      await shot("reopened");
+    }
     const use = (x, y) =>
       portrait ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
     const fitting = frame((f) => f.storage?.mailbox && f.storage.fitting);

@@ -216,7 +216,7 @@ func _run() -> void:
 	hud.info = {"party": [{"x": 0., "z": 0.}, {"x": 2., "z": 3.}], "leader": 1}
 	hud.sites[speaker.id] = {"x": 2., "z": -4.}
 	hud.touch = false
-	check(hud.approach_hint() == "N  ·  7 m  ·  Then press F", "wrong leader or binding")
+	check(hud.approach_hint() == "N  ·  7 m  ·  Then press F  ·  Esc to cancel", "wrong leader or binding")
 	hud.info.party[1].z = -1.
 	hud.touch = true
 	check(hud.approach_hint() == "N  ·  3 m  ·  Then tap again", "stale touch distance")
@@ -229,9 +229,23 @@ func _run() -> void:
 	hud.options = [{"id": "other"}, speaker]
 	hud._prioritize_arrival()
 	check(hud.options[0] == speaker, "F ignored chosen speaker")
-	hud.options = original_options
 	hud._check_approach({"nearby": []})
 	check(not hud.arrival_id, "retained speaker after leaving")
+	var sent := []
+	var record := func(id): sent.append(id)
+	hud.ordered.connect(record)
+	hud.options = [{"id": "shop"}]
+	hud.approach_site(speaker)
+	hud.interact_first()
+	check(sent.is_empty() and hud.approach_id == speaker.id, "early F opened unrelated site")
+	hud.cancel_approach()
+	hud.interact_first()
+	check(sent == ["use:shop"] and not hud.toast, "cancel did not restore nearby action")
+	hud.approach_site(speaker)
+	hud.interact_option({"id": "other"})
+	check(sent == ["use:shop", "use:other"] and not hud.approach_id, "explicit selection lost")
+	hud.ordered.disconnect(record)
+	hud.options = original_options
 	hud.approach_site(speaker)
 	hud._check_approach({"combat": true, "nearby": [speaker]})
 	check(not hud.arrival_id and not hud.toast, "combat kept speaker")

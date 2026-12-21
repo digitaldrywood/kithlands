@@ -496,6 +496,7 @@ func order(id: String) -> void:
 			if _quest_site(id, site) and not state.nearby.any(func(option): return option.id == site.id):
 				hud.approach_site(site)
 				return
+		hud.cancel_approach()
 		if site.kind != "ferry":
 			atlas.waypoint = atlas.world_point(site)
 	link.enqueue(id)
@@ -805,6 +806,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			spoils.dismiss()
 			_stop_loot_walk()
+			return
+		if event.keycode == KEY_ESCAPE and hud.approach_id and not tactics.pending and _field_open():
+			hud.cancel_approach()
 			return
 		if event.keycode == KEY_ESCAPE and not tactics.pending and _field_open() and not state.get("target") and shelf.trigger.visible:
 			shelf.trigger.pressed.emit()

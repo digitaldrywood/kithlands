@@ -514,7 +514,18 @@ func use_slot(i: int, check_lock := false) -> void:
 		ordered.emit(skill.id)
 
 
+func cancel_approach() -> void:
+	arrival_id = ""
+	if approach_id:
+		approach_id = ""
+		toast = ""
+		toast_left = 0.
+		_redraw()
+
+
 func interact_first() -> void:
+	if approach_id and toast_left > 0.:
+		return
 	if options:
 		interact_option(options[0])
 
@@ -527,10 +538,7 @@ func _party_shortcut() -> void:
 
 
 func interact_option(option: Dictionary) -> void:
-	arrival_id = ""
-	if approach_id:
-		toast_left = 0.
-		_check_approach(info)
+	cancel_approach()
 	gather_focus.select(option)
 	var id: String = option.id
 	if option.get("trade_helper"):
@@ -595,11 +603,10 @@ func _check_approach(data: Dictionary) -> void:
 			arrival_id = ""
 		return
 	if cancel or toast_left <= 0. or nearby:
-		if nearby and toast_left > 0.:
-			arrival_id = approach_id
-		approach_id = ""
-		toast_left = 0.
-		toast = ""
+		var arrived := nearby and toast_left > 0.
+		cancel_approach()
+		if arrived:
+			arrival_id = target
 
 
 func approach_hint() -> String:
@@ -608,7 +615,7 @@ func approach_hint() -> String:
 	var site: Dictionary = sites[approach_id]
 	var leader: Dictionary = info.party[int(info.leader)]
 	var offset := Vector2(site.x - leader.x, site.z - leader.z)
-	return route.bearing(offset) + ("  ·  Then tap again" if touch else "  ·  Then press F")
+	return route.bearing(offset) + ("  ·  Then tap again" if touch else "  ·  Then press F  ·  Esc to cancel")
 
 
 func _prioritize_arrival() -> void:
@@ -1119,6 +1126,8 @@ func _process(delta: float) -> void:
 	if toast_left > 0:
 		toast_left -= delta
 		if toast_left <= 0:
+			if approach_id:
+				cancel_approach()
 			overlay.queue_redraw()
 	if info.is_empty() or (age == previous and not gaining):
 		return
@@ -1683,7 +1692,7 @@ func _prompt(i: int) -> void:
 	var b := nearby[i]
 	var r := b.get_rect()
 	_box(r, GOLD if b.is_hovered() else BRASS)
-	if i == 0 and not touch:
+	if i == 0 and not touch and not approach_id:
 		var key := Rect2(r.position + Vector2(8, (r.size.y - 27) * .5), Vector2(27, 27))
 		_box(key, BRASS)
 		_text(key, "F", 15, GOLD)
