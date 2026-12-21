@@ -43,7 +43,14 @@ func TestLootFixture(t *testing.T) {
 	} else {
 		f.warp(f.rules.Spawn)
 		base := ""
-		if os.Getenv("KITHLANDS_LOOT_ARMOR") == "1" {
+		switch os.Getenv("KITHLANDS_LOOT_ARMOR") {
+		case "swap":
+			prepareLootSwap(f)
+			if f.Lineup[tank] != "brin" || len(f.Equipment) != 3 || !f.Equipment[0].Equipped {
+				t.Fatal("missing equipped helm")
+			}
+			base = "crag_head"
+		case "1":
 			base = f.classPiece(f.hero(f.Lineup[tank]), "body").ID
 		}
 		f.drop(lootPile{point: f.anchor().add(point{1, 0}), Name: "Moss wolf", Gold: 11, Items: []fieldItem{f.rollItem(base, 2)}})
@@ -903,13 +910,13 @@ func TestLootPreviewFollowsParty(t *testing.T) {
 		return v.Loot[0].Items[0]
 	}
 	blocked := preview()
-	if blocked.Requirement == "" || blocked.Change != nil || blocked.LootWearer != "" {
+	if blocked.Requirement == "" || blocked.Change != nil || blocked.LootWearer != "" || blocked.LootReplaces != "" {
 		t.Fatal("armor proficiency was ignored", blocked)
 	}
 	f.unlock("brin")
 	f.swap("brin")
 	g := preview()
-	if g.Requirement != "" || g.Change == nil || g.Change.Protection == "" || g.LootWearer != f.hero("brin").Name {
+	if g.Requirement != "" || g.Change == nil || g.Change.Protection == "" || g.LootWearer != f.hero("brin").Name || g.LootReplaces != "" {
 		t.Fatal("wrong replacement tank", g)
 	}
 	other := healer
@@ -926,23 +933,43 @@ func TestLootPreviewFollowsParty(t *testing.T) {
 	}
 }
 
-func TestLootPreviewSetSwap(t *testing.T) {
+func TestLootPreviewCharm(t *testing.T) {
 	f := fresh(t)
+	item := f.rollItem("sunrise", 2)
+	f.drop(lootPile{point: f.anchor(), Items: []fieldItem{item}})
+	g := f.frame(false).Loot[0].Items[0]
+	if g.GearDetails == nil || g.CombatEffect == "" || g.CombatEffect != f.trinketDetail(item) || g.SocketHint != "" || g.EnchantHint != "" {
+		t.Fatalf("wrong charm details %+v", g.GearDetails)
+	}
+}
+
+func prepareLootSwap(f *fieldSession) {
 	f.unlock("brin")
 	f.swap("brin")
 	for _, base := range []string{"weirguard_head", "bracken", "crag_legs"} {
 		f.rollGear(base, 4)
 		f.commerce("equip:" + f.Equipment[len(f.Equipment)-1].ID)
 	}
+}
+
+func TestLootPreviewSetSwap(t *testing.T) {
+	f := fresh(t)
+	prepareLootSwap(f)
 	item := f.rollItem("crag_head", 4)
 	id := f.drop(lootPile{point: f.anchor(), Items: []fieldItem{item}})
 	g := f.frame(false).Loot[0].Items[0]
 	if g.GearDetails == nil || g.Change == nil || g.Change.Loss != "Weirguard 2pc" || g.Change.Gain != "Crag 2pc" {
 		t.Fatalf("missing set thresholds %+v", g.GearDetails)
 	}
+	if g.LootReplaces != f.Equipment[0].Name || !strings.HasPrefix(g.SetSummary, "1 worn") || g.Modifiers == "" || g.SalvageHint != "" || g.UpgradeHint != "" {
+		t.Fatalf("wrong comparison details %+v", g.GearDetails)
+	}
 	f.takeLoot(id + ":all")
 	v := f.frame(false)
 	got := v.Inventory[len(v.Inventory)-1]
+	if got.LootReplaces != "" || got.SetSummary != g.SetSummary || got.Modifiers != g.Modifiers {
+		t.Fatal("inventory details disagree", g.GearDetails, got.GearDetails)
+	}
 	if got.ID != g.ID || got.Change == nil || *got.Change != *g.Change || got.Attributes != g.Attributes || got.AttributeHint != g.AttributeHint {
 		t.Fatal("satchel and drop disagree", g.GearDetails, got.GearDetails)
 	}

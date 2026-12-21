@@ -45,6 +45,7 @@ type GearDetails struct {
 	SocketReview   string      `json:"socket_review,omitempty"`
 	EnchantReview  string      `json:"enchant_review,omitempty"`
 	LootWearer     string      `json:"loot_wearer,omitempty"`
+	LootReplaces   string      `json:"loot_replaces,omitempty"`
 	Attributes     string      `json:"attributes,omitempty"`
 	AttributeHint  string      `json:"attribute_hint,omitempty"`
 	CombatEffect   string      `json:"combat_effect,omitempty"`
@@ -218,6 +219,31 @@ type treatmentState struct {
 }
 type gearBills map[treatmentState]GearDetails
 
+func (f *fieldSession) describeStats(info *GearDetails, g fieldItem, counts map[string]int) {
+	info.Modifiers = f.modifiers(g)
+	info.Attributes, info.AttributeHint = g.attributeInfo()
+	if g.Slot == "charm" {
+		info.CombatEffect = f.trinketDetail(g)
+	}
+	if g.PackID != "" {
+		info.OwnerName = f.hero(g.PackID).Name
+	}
+	if g.OwnerID != "" {
+		info.OwnerName = f.hero(g.OwnerID).Name
+	}
+	if g.SetName != "" {
+		active := counts[g.SetName]
+		if g.OwnerID != "" && !g.Equipped {
+			active = 0
+		}
+		parts := []string{fmt.Sprintf("%d worn", active)}
+		for _, tier := range f.economy.Sets[g.SetName] {
+			parts = append(parts, fmt.Sprintf("%dpc %s", tier.Pieces, tier.label()))
+		}
+		info.SetSummary = strings.Join(parts, " · ")
+	}
+}
+
 func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[string]int, bills gearBills) *GearDetails {
 	key := treatmentState{g.Upgrade, g.Gem != "", g.Enchant != "", g.Slot == "charm"}
 	info, found := bills[key]
@@ -241,28 +267,7 @@ func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[strin
 		info.EnchantReview = review("enchant", info.EnchantBlocked, &info.EnchantHint)
 		bills[key] = info
 	}
-	info.Modifiers = f.modifiers(g)
-	info.Attributes, info.AttributeHint = g.attributeInfo()
-	if g.Slot == "charm" {
-		info.CombatEffect = f.trinketDetail(g)
-	}
-	if g.PackID != "" {
-		info.OwnerName = f.hero(g.PackID).Name
-	}
-	if g.OwnerID != "" {
-		info.OwnerName = f.hero(g.OwnerID).Name
-	}
-	if g.SetName != "" {
-		active := counts[g.SetName]
-		if g.OwnerID != "" && !g.Equipped {
-			active = 0
-		}
-		parts := []string{fmt.Sprintf("%d worn", active)}
-		for _, tier := range f.economy.Sets[g.SetName] {
-			parts = append(parts, fmt.Sprintf("%dpc %s", tier.Pieces, tier.label()))
-		}
-		info.SetSummary = strings.Join(parts, " · ")
-	}
+	f.describeStats(&info, g, counts)
 	n, reason := f.salvage(g, v.Combat)
 	info.SalvageBlocked = reason
 	info.SalvageHint = fmt.Sprintf("Destroy for %d %s", n, f.material(f.economy.Artifice.Salvage).Name)

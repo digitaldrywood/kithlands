@@ -96,10 +96,18 @@ func (f *fieldSession) nearbyLoot(kits map[string]*gearLoadout) []lootView {
 				// satchel's active loadouts without quoting workshop services.
 				if near && m.Slot != "" {
 					m.GearDetails = &GearDetails{}
-					m.Attributes, m.AttributeHint = m.attributeInfo()
-					f.compareGear(&m, kits[m.Role])
+					kit := kits[m.Role]
+					var counts map[string]int
+					if kit != nil {
+						counts = kit.counts
+					}
+					f.describeStats(m.GearDetails, m, counts)
+					f.compareGear(&m, kit)
 					if m.Change != nil {
 						m.LootWearer = f.hero(f.wearer(m)).Name
+						if kit != nil {
+							m.LootReplaces = f.fitted(kit.worn[m.Slot]).Name
+						}
 					}
 				}
 				items[i] = f.fitted(m).ratedView()

@@ -369,7 +369,7 @@ func _read(key: String) -> void:
 				color = Color("8de0b2")
 			elif line.begins_with("Lose") or line == item.get("requirement", ""):
 				color = Color("ffac99")
-			elif line.begins_with("Compared") or line.begins_with("Needed for "):
+			elif line.begins_with("Compared") or line.begins_with("Needed for ") or line == item.get("combat_effect", ""):
 				color = GOLD
 			_fact(line, color)
 		_fact(item.get("description", ""), MUTED)
@@ -430,11 +430,17 @@ func _details(item: Dictionary) -> PackedStringArray:
 	if item.get("requirement"):
 		lines.append(item.requirement)
 	elif item.has("change") and item.get("loot_wearer"):
-		lines.append("Compared with %s’s gear" % item.loot_wearer)
+		var worn: String = item.get("loot_replaces", "")
+		lines.append("Compared with %s’s %s" % [item.loot_wearer, worn if worn else "empty slot"])
 		lines.append_array(Equipment.change_summary(item, false).split("\n"))
-	for key in ["attributes", "attribute_hint", "set_name"]:
+	for key in ["combat_effect", "attributes", "attribute_hint"]:
 		if item.get(key):
 			lines.append(item[key])
+	if item.get("set_name"):
+		var summary: String = item.get("set_summary", "")
+		lines.append(item.set_name + ("   ·   " + summary if summary else ""))
+	if item.get("modifiers"):
+		lines.append(item.modifiers)
 	return lines
 
 
@@ -470,9 +476,49 @@ func _present(pile: Dictionary) -> void:
 			detail += "   ·   ×%d" % item.quantity
 		var art: Texture2D = HUD.RELICS.gear_icon(item, ART.get(item.icon, ART.bag))
 		var row := _line(item.id, art, item.name, detail, GOLD if needed else _color(item))
+		if item.slot and not needed:
+			_comparison(row, item)
 		_inspector(row, item)
 	if _reading:
 		_read(_reading)
+
+
+func _comparison(row: Button, item: Dictionary) -> void:
+	var text := ""
+	var color := MUTED
+	if item.get("requirement"):
+		text = "Cannot equip"
+		color = Color("ffac99")
+	elif item.has("change") and item.get("loot_wearer"):
+		var wearer: String = item.loot_wearer
+		match Equipment.compare_ratings(item):
+			Equipment.Comparison.GAIN:
+				text = "Upgrade for " + wearer
+				color = Color("8de0b2")
+			Equipment.Comparison.TRADEOFF:
+				text = "Trade-off for " + wearer
+				color = GOLD
+			Equipment.Comparison.LOSS:
+				text = "Downgrade for " + wearer
+				color = Color("ffac99")
+			_:
+				text = "No stat change for " + wearer
+	if text.is_empty():
+		return
+	var verdict := Label.new()
+	verdict.name = "Comparison"
+	row.add_child(verdict)
+	_label(verdict, 15, color)
+	verdict.anchor_right = 1.
+	verdict.offset_left = 66
+	verdict.offset_right = -58
+	verdict.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	verdict.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	verdict.text = text
+	var title := row.get_child(1) as Label
+	var stats := row.get_child(2) as Label
+	verdict.minimum_size_changed.connect(_fit.bind(row, title, stats))
+	_fit(row, title, stats)
 
 
 func _inspector(row: Button, item: Dictionary) -> void:
@@ -484,16 +530,18 @@ func _inspector(row: Button, item: Dictionary) -> void:
 	info.tooltip_text = "Inspect without taking"
 	info.add_theme_color_override("font_color", GOLD)
 	info.add_theme_font_size_override("font_size", 22)
-	info.add_theme_stylebox_override("normal", _plate(DEEP, BRASS, 22))
-	info.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	info.offset_left = -52
-	info.offset_right = -8
-	info.offset_top = -22
-	info.offset_bottom = 22
+	info.add_theme_stylebox_override("normal", _plate(DEEP, BRASS, 6))
+	info.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	info.offset_left = -54
+	info.offset_right = 0
+	info.offset_top = 0
+	info.offset_bottom = 0
 	row.get_child(1).offset_right = -58
 	row.get_child(2).offset_right = -58
 	row.get_child(2).add_theme_font_size_override("font_size", 14)
 	var lines := PackedStringArray([item.name, _kind(item)])
+	if row.has_node("Comparison"):
+		lines.append(row.get_node("Comparison").text)
 	lines.append_array(_details(item))
 	if not item.slot and item.get("description"):
 		lines.append(item.description)
@@ -529,5 +577,11 @@ func _fit(row: Button, title: Label, stats: Label) -> void:
 	var top := maxf(29., 3. + title.get_minimum_size().y)
 	title.offset_bottom = top
 	stats.offset_top = top
-	stats.offset_bottom = top + 25
-	row.custom_minimum_size.y = top + 29
+	stats.offset_bottom = top + 22
+	var verdict := row.get_node_or_null("Comparison") as Label
+	if verdict:
+		verdict.offset_top = top + 22
+		verdict.offset_bottom = verdict.offset_top + verdict.get_minimum_size().y
+		row.custom_minimum_size.y = verdict.offset_bottom + 7
+	else:
+		row.custom_minimum_size.y = top + 29

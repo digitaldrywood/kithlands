@@ -1148,7 +1148,7 @@ static func base_stats(item: Dictionary) -> PackedStringArray:
 
 
 # Read the server's net change, which includes set thresholds and diminishing returns.
-func _has_change(d: Dictionary, direction: int) -> bool:
+static func _has_change(d: Dictionary, direction: int) -> bool:
 	if d.get("gain" if direction > 0 else "loss"):
 		return true
 	for key in RATINGS:
@@ -1157,14 +1157,25 @@ func _has_change(d: Dictionary, direction: int) -> bool:
 	return false
 
 
-func is_upgrade(item: Dictionary) -> bool:
+enum Comparison { SAME, GAIN, LOSS, TRADEOFF }
+
+
+static func compare_ratings(item: Dictionary) -> Comparison:
 	var d: Dictionary = item.get("change", {})
-	return not d.is_empty() and _has_change(d, 1) and not _has_change(d, -1)
+	if d.is_empty():
+		return Comparison.SAME
+	var loss := _has_change(d, -1)
+	if _has_change(d, 1):
+		return Comparison.TRADEOFF if loss else Comparison.GAIN
+	return Comparison.LOSS if loss else Comparison.SAME
+
+
+func is_upgrade(item: Dictionary) -> bool:
+	return compare_ratings(item) == Comparison.GAIN
 
 
 func is_tradeoff(item: Dictionary) -> bool:
-	var d: Dictionary = item.get("change", {})
-	return not d.is_empty() and _has_change(d, 1) and _has_change(d, -1)
+	return compare_ratings(item) == Comparison.TRADEOFF
 
 
 func _choice_before(a: Dictionary, b: Dictionary) -> bool:

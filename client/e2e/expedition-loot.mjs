@@ -27,6 +27,7 @@ const build = join(
 const dir = mkdtempSync(join(root, "client/tmp/loot-"));
 console.log(dir);
 const fitting = process.argv.includes("--fitting");
+const swap = process.argv.includes("--swap");
 const camp = process.argv.includes("--camp");
 const battle = process.argv.includes("--battle");
 const save = join(dir, "fixture.json");
@@ -35,8 +36,11 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_LOOT_FIXTURE: save,
-    KITHLANDS_LOOT_ARMOR:
-      fitting || process.argv.includes("--armor") ? "1" : "0",
+    KITHLANDS_LOOT_ARMOR: swap
+      ? "swap"
+      : fitting || process.argv.includes("--armor")
+        ? "1"
+        : "0",
     KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
   },
   stdio: "inherit",
@@ -622,7 +626,18 @@ try {
     assert.equal(first.items.length, 1);
     const other = start.loot.find((p) => p.id !== first.id);
     const gear = first.items[0];
+    if (swap) {
+      const worn = start.inventory.find(
+        (item) =>
+          item.equipped && item.slot === gear.slot && item.role === gear.role,
+      );
+      assert.equal(gear.loot_replaces, worn.name);
+      assert.equal(gear.change.loss, "Weirguard 2pc");
+      assert.equal(gear.change.gain, "Crag 2pc");
+      assert.match(gear.set_summary, /^1 worn/);
+    }
     if (process.argv.includes("--armor")) {
+      assert(!gear.loot_replaces);
       assert(gear.change.armor > 0);
       assert.match(gear.change.protection, /absorbed|armor to next point/);
     }
@@ -727,6 +742,9 @@ try {
       assert.equal(received[key], gear[key], key);
     }
     if (inspect) {
+      assert(!received.loot_replaces);
+      for (const key of ["combat_effect", "modifiers", "set_summary"])
+        assert.equal(received[key], gear[key], key);
       assert.deepEqual(received.change, gear.change);
       assert.equal(received.requirement, gear.requirement);
     }

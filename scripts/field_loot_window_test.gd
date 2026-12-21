@@ -39,6 +39,7 @@ func _run() -> void:
 		})
 	items[-1].merge({
 		"power": 9, "armor": 4, "role": "Tank", "loot_wearer": "Brin",
+		"loot_replaces": "Weirguard blade", "set_name": "Crag", "set_summary": "1 worn", "combat_effect": "Restore 3 mana",
 		"change": {"power": 2, "armor": -1, "gain": "Crag 2pc", "loss": "Weirguard 2pc"},
 		"attributes": "Wear Lv 5 · Might +2", "attribute_hint": "Power includes Might."
 	})
@@ -77,13 +78,20 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(out + "-end.png")
 	var inspect := last.get_child(-1) as Button
+	_check(inspect.get_rect().has_point(Vector2(last.size.x - 8, 5)) and inspect.get_rect().has_point(Vector2(last.size.x - 8, last.size.y - 5)), "inspect edge took loot")
 	_check(inspect.size.x >= 44 and inspect.size.y >= 44, "small inspect target")
 	_check(last.get_child(1).get_rect().end.x <= inspect.position.x, "inspect overlaps name")
 	_check("Brin" in last.tooltip_text and "Weirguard" in last.tooltip_text, "missing hover comparison")
+	_check("Trade-off for Brin" in last.tooltip_text and "Weirguard blade" in last.tooltip_text, "missing comparison in tooltip")
+	var verdict := last.get_node("Comparison") as Label
+	_check(verdict.text == "Trade-off for Brin", "mixed gain presented as upgrade")
+	_check(verdict.position.y >= last.get_child(2).get_rect().end.y and verdict.get_rect().end.y <= last.size.y, "comparison outside row")
 	inspect.pressed.emit()
 	for i in 4:
 		await process_frame
 	_check(window._study.visible and not window._scroll.visible and orders.is_empty(), "inspection took loot")
+	for text in ["Weirguard blade", "Gain", "Lose", "1 worn", "Restore 3 mana"]:
+		_check(text in _facts(window), "missing comparison detail " + text)
 	_check(window._single.visible and not window._take.visible and not window._auto.visible, "wrong detail controls")
 	if out:
 		await RenderingServer.frame_post_draw
@@ -95,6 +103,8 @@ func _run() -> void:
 	items[-1].erase("change")
 	window.refresh({"loot": [pile]})
 	await process_frame
+	_check("Weirguard blade" not in _facts(window), "blocked item shows stale comparison")
+	_check(window._rows.get_child(-1).get_node("Comparison").text == "Cannot equip", "blocked item offered upgrade")
 	_check(window._study.visible and "Requires" in window._facts.get_child(3).text, "stale comparison")
 	if out:
 		await RenderingServer.frame_post_draw
@@ -166,5 +176,14 @@ func _run() -> void:
 	pile.items.clear()
 	window.refresh(data)
 	_check(not window._study.visible and window._scroll.visible, "stale inspection after taking last item")
+	var spare: Dictionary = items[0].duplicate(true)
+	spare.loot_wearer = "Brin"
+	for option in [[{"armor": 1}, "Upgrade"], [{"loss": "Crag 2pc"}, "Downgrade"], [{}, "No stat change"]]:
+		spare.change = option[0]
+		pile.items = [spare]
+		window.refresh(data)
+		var row := window._rows.get_child(-1)
+		_check(row.get_node("Comparison").text == option[1] + " for Brin", "wrong verdict " + str(option))
+		_check("empty slot" in row.tooltip_text, "missing empty slot")
 	print("Loot panel layout and final row selection, failures ", errors)
 	quit(1 if errors else 0)
