@@ -356,7 +356,7 @@ func (f *fieldSession) threatCandidate(e *foeState, i int) bool {
 	}
 	at := f.Members[i]
 	if at.dist(f.anchor()) <= 4 && e.dist(f.anchor()) <= pursuitRange {
-		return true
+		return i == f.Leader || e.dist(at) <= pursuitRange && f.mesh.clear(e.point, at)
 	}
 	_, posted := f.posts[f.Lineup[i]]
 	intercept := e.Chasing && !posted && i == f.frontliner() && at.dist(e.point) <= f.attackReach(i)

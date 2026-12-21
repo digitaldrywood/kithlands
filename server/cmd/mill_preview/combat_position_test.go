@@ -287,6 +287,38 @@ func TestCombatPositionHandoffFlanker(t *testing.T) {
 	}
 }
 
+func TestCombatPositionHandoffIndependentLanes(t *testing.T) {
+	for _, lead := range []int{striker, healer} {
+		for _, shape := range []string{"wedge", "column", "spread"} {
+			t.Run(fmt.Sprintf("%d/%s", lead, shape), func(t *testing.T) {
+				f := marchingTrio(t)
+				f.Formation = shape
+				e := positionParty(f, point{X: 1.5})
+				settleParty(t, f)
+				ally := 3 - lead
+				f.Members[ally] = e.add(point{Z: 1.2})
+				f.handoff(lead)
+				before := f.Members
+				for range 48 {
+					f.move(.05)
+					if f.Members[tank] != before[tank] || f.anchor() != before[lead] {
+						t.Fatal("safe lane lost during withdrawal", before, f.Members)
+					}
+				}
+				if d := e.dist(f.Members[ally]); d < 4.5 || d >= f.attackReach(ally) {
+					t.Fatal("ranged ally lost firing distance", d)
+				}
+				e.Threat[tank] = 25
+				e.X += 1.7
+				settleParty(t, f)
+				if e.dist(f.Members[tank]) >= f.attackReach(tank) {
+					t.Fatal("tank failed to pursue", f.Members)
+				}
+			})
+		}
+	}
+}
+
 func TestCombatPositionHandoffOrders(t *testing.T) {
 	f := marchingTrio(t)
 	positionParty(f, point{X: 1.5})

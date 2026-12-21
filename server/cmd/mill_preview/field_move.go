@@ -74,7 +74,7 @@ func (f *fieldSession) move(dt float64) {
 		if focus == nil && len(entries) == 0 && f.restingFormation() {
 			return
 		}
-		if focus == nil || line.target != focus.ID || line.enemy.dist(focus.point) > .25 || line.shape != f.Formation || line.members != f.Members {
+		if focus == nil || line.target != focus.ID || line.enemy.dist(focus.point) > .25 || line.shape != f.Formation || line.members[f.Leader] != f.anchor() {
 			f.handoffLine = nil
 		}
 	}

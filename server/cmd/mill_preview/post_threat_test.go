@@ -128,6 +128,40 @@ func TestPursuitHandoff(t *testing.T) {
 	}
 }
 
+func TestPursuitHandoffGuard(t *testing.T) {
+	for _, mode := range []string{"distant", "covered", "exposed"} {
+		t.Run(mode, func(t *testing.T) {
+			f, e := profileParty(t)
+			e.point = point{}
+			f.Members[tank] = point{X: 1.5}
+			f.Members[striker] = point{X: 9}
+			f.Members[healer] = point{X: pursuitRange}
+			var walls []fieldRect
+			switch mode {
+			case "distant":
+				f.Members[healer].X++
+			case "covered":
+				walls = []fieldRect{{point: point{X: 10}, W: .6, D: 2}}
+			}
+			f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, walls)
+			f.command(fieldOrder{Mode: "hold", Hero: f.Lineup[healer]})
+			e.Threat = [3]float64{25, 0, 500}
+			want := tank
+			if mode == "exposed" {
+				want = healer
+			}
+			for _, leader := range []int{tank, striker, tank} {
+				if leader != f.Leader {
+					f.handoff(leader)
+				}
+				if got := f.threatTarget(e, 0); got != want || f.pursuitVictim(e) != want || (f.liveThreat(healer, e) != nil) != (want == healer) {
+					t.Fatalf("leader %d changed pursuit to %d, want %d", leader, got, want)
+				}
+			}
+		})
+	}
+}
+
 func TestPursuitBoundaries(t *testing.T) {
 	f, e := profileParty(t)
 	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)

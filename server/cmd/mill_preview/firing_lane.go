@@ -55,7 +55,7 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 	}
 	reach := f.attackReach(i)
 	at := f.Members[i]
-	keep := e.ID != "" && f.handoffLine != nil && f.handoffLine.target == e.ID
+	keep := e.ID != "" && f.handoffLine != nil && f.handoffLine.target == e.ID && f.handoffLine.members[i] == at
 	if reach <= 3 {
 		if keep && at.dist(lead) > .7 && e.dist(at) >= .8 && e.dist(at) < reach-.1 && f.mesh.clear(at, e.point) {
 			return at

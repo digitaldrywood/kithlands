@@ -214,7 +214,11 @@ func (f *fieldSession) holdingFront(e *foeState) bool {
 		return false
 	}
 	at := f.Members[i]
-	return at.dist(f.anchor()) <= 12 && e.dist(at) <= f.attackReach(i) && f.mesh.clear(at, e.point)
+	reach := f.attackReach(i)
+	if e.Threat[i] > 0 && e.dist(f.anchor()) <= pursuitRange && at.dist(f.anchor()) <= formationTether {
+		reach += foeMeleeReach
+	}
+	return at.dist(f.anchor()) <= 12 && e.dist(at) <= reach && f.mesh.clear(at, e.point)
 }
 
 func liveBlast(e *foeState) bool {
