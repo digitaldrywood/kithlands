@@ -940,8 +940,17 @@ func TestCouncilFixture(t *testing.T) {
 			t.Fatal("missing supper offer")
 		}
 		f.questItem("craft:broth", 1)
+	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "opening" {
+		f.storyAction("story:" + id)
+		e := f.foe(d.stepID(1))
+		f.hit(e, 0, e.MaxHP*10, "link")
+		f.warp(f.place(d.stepID(0)).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {
 		f.questItem("done:letter", 1)
+		if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "patrol" {
+			e := f.foe("mill_bat")
+			f.hit(e, 0, e.MaxHP*10, "link")
+		}
 		f.warp(f.place("warden").point.add(point{-1.62, .73}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_BENCHED") == "1" {
 		f, _ = benchedContractPreview(t)

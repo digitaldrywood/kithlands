@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"strconv"
 	"strings"
 )
@@ -85,9 +86,14 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 	if f.done(detourID(d.ID)) {
 		request = f.detourRequest(d)
 	}
+	objective := d.Steps[1][1]
+	if _, wait := f.patrolDelay(d.stepID(1)); wait > 0 && f.earlyStoryPatrol(d, 1) {
+		seconds := int(math.Ceil(min(wait, f.rules.PatrolRelief)))
+		objective += "\nReturns within " + strconv.Itoa(seconds) + "s of accepting"
+	}
 	return &councilCard{
 		Dismiss: "opening:" + d.ID + ":decline", HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: request,
-		Question: d.Steps[1][1], Errand: details,
+		Question: objective, Errand: details,
 		Replies: []answer{{ID: "opening:" + d.ID, Label: label}},
 	}
 }

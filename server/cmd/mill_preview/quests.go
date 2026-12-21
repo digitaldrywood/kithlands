@@ -546,19 +546,30 @@ func (f *fieldSession) patrolCounts(q questDef) (int, int) {
 }
 
 func (f *fieldSession) patrolLevels(q questDef) [2]int {
+	levels, _ := f.patrolState(q)
+	return levels
+}
+
+func (f *fieldSession) patrolState(q questDef) ([2]int, [2]float64) {
 	var levels [2]int
+	var waits [2]float64
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if e.ID == q.Patrols[0] {
-			levels[0] = e.Level
-		} else if e.ID == q.Patrols[1] {
-			levels[1] = e.Level
+		camp := 0
+		if e.ID == q.Patrols[1] {
+			camp = 1
+		} else if e.ID != q.Patrols[0] {
+			continue
+		}
+		levels[camp] = e.Level
+		if e.HP == 0 {
+			waits[camp] = e.Respawn
 		}
 		if levels[0] > 0 && levels[1] > 0 {
 			break
 		}
 	}
-	return levels
+	return levels, waits
 }
 
 func (f *fieldSession) patrolChoices(q questDef) []fieldOption {
@@ -644,11 +655,18 @@ func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 
 func (f *fieldSession) patrolLines(q questDef) [2]string {
 	first, second := f.patrolCounts(q)
-	levels := f.patrolLevels(q)
-	return [2]string{
-		fmt.Sprintf("Lv %d · %s %d/%d", levels[0], f.place(q.To).Name, first, (q.Goal+1)/2),
-		fmt.Sprintf("Lv %d · %s %d/%d", levels[1], f.place(q.Alternate).Name, second, q.Goal/2),
+	levels, waits := f.patrolState(q)
+	counts := [2]int{first, second}
+	goals := [2]int{(q.Goal + 1) / 2, q.Goal / 2}
+	var lines [2]string
+	active := f.hostStatus(q) == "active"
+	for i, site := range [2]string{q.To, q.Alternate} {
+		lines[i] = fmt.Sprintf("Lv %d · %s %d/%d", levels[i], f.place(site).Name, counts[i], goals[i])
+		if active && counts[i] < goals[i] && waits[i] > 0 {
+			lines[i] += fmt.Sprintf(" · Back in %ds", int(math.Ceil(waits[i])))
+		}
 	}
+	return lines
 }
 
 func (f *fieldSession) patrolObjective(q questDef) string {

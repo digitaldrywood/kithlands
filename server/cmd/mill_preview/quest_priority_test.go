@@ -45,6 +45,35 @@ func TestPatrolCampChoice(t *testing.T) {
 	}
 }
 
+func TestPatrolCampWaits(t *testing.T) {
+	f := fresh(t)
+	q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == "mine" })]
+	f.questItem("done:"+q.After, 1)
+	f.warp(f.place(q.NPC).point)
+	at := f.anchor()
+	first, second := f.foe(q.Patrols[0]), f.foe(q.Patrols[1])
+	first.HP, first.Respawn = 0, 17
+	second.HP, second.Respawn = 0, 2.1
+	if strings.Contains(f.patrolObjective(q), "Back in") || !f.questAction("quest:accept:"+q.ID) {
+		t.Fatal("incorrect offer", f.patrolObjective(q))
+	}
+	choices := f.patrolChoices(q)
+	wait := fmt.Sprintf("Back in %ds", int(math.Ceil(f.rules.PatrolRelief)))
+	if len(choices) != 2 || !strings.HasSuffix(choices[0].Label, wait) || !strings.HasSuffix(choices[1].Label, "Back in 3s") {
+		t.Fatal(choices)
+	}
+	f.trackPatrol(choices[1].ID)
+	second.HP = second.MaxHP
+	lines := f.patrolLines(q)
+	if !strings.HasSuffix(lines[0], wait) || strings.Contains(lines[1], "Back in") || f.anchor() != at || f.patrolDestination(q).ID != q.Alternate {
+		t.Fatal("live camp or manual directions changed", lines)
+	}
+	f.Marks["patrol:"+q.ID], f.Marks["first:"+q.ID] = 2, 2
+	if strings.Contains(f.patrolObjective(q), "Back in") {
+		t.Fatal("countdown on completed camp")
+	}
+}
+
 func TestPatrolLiveAlternative(t *testing.T) {
 	for _, reverse := range []bool{false, true} {
 		f := fresh(t)

@@ -47,6 +47,7 @@ const watchSupper =
       ? "active"
       : "";
 const patrol = process.argv.includes("--patrol");
+const earlyPatrol = process.argv.includes("--early-patrol");
 const localStop = process.argv.includes("--local-stop")
   ? Number(process.argv.find((arg) => arg.startsWith("--stop="))?.slice(7) ?? 3)
   : 0;
@@ -104,6 +105,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       ? "1"
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
+    KITHLANDS_COUNCIL_EARLY: earlyPatrol ? (patrol ? "patrol" : "opening") : "",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_VETERAN: veteran ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
@@ -1367,6 +1369,31 @@ async function run() {
     assert.deepEqual(errors, []);
     return;
   }
+  if (earlyPatrol && !patrol) {
+    const first = await frame((f) => f.story?.offer);
+    const offer = await open();
+    assert.equal(offer.replies[0].id, "opening:" + hero);
+    assert.match(offer.question, /Returns within \d+s of accepting/);
+    await shot("return-offer");
+    await press("Escape");
+    const declined = await frame((f) => f.story?.offer && !f.council);
+    assert.equal(declined.story.progress, first.story.progress);
+    await open();
+    const accepted = frame((f) => f.story?.id === hero && !f.story.offer);
+    await press("Enter");
+    const active = await accepted;
+    assert.match(active.story.objective, /returns in \d+s/);
+    assert(!active.path?.length);
+    await shot("return-active");
+    await frame(
+      (f) => f.story?.objective === offer.question.split("\n")[0],
+      20000,
+    );
+    await shot("return-live");
+    assert.deepEqual(errors, []);
+    console.log("PASS early patrol", hero);
+    return;
+  }
   if (patrol) {
     const first = await frame((f) => f.party?.length);
     const hero = first.party[first.leader];
@@ -1379,11 +1406,16 @@ async function run() {
     );
     await shot("patrol");
     const accepted = frame((f) => f.council?.errand?.status === "active");
-    await page.mouse.click(151, 663);
+    if (portrait) await page.mouse.click(151, 663);
+    else await page.mouse.click(830, 621);
     const active = await accepted;
-    assert.equal(active.council.question, offer.question);
+    if (earlyPatrol) {
+      assert.match(active.council.question, /Mill bridge 0\/1 · Back in \d+s/);
+    } else {
+      assert.equal(active.council.question, offer.question);
+    }
     const watch = active.quests.find((q) => q.id === "watch");
-    assert.equal(watch.patrol_progress, offer.question);
+    assert.equal(watch.patrol_progress, active.council.question);
     assert(!watch.description.includes(watch.patrol_progress));
     assert.equal(active.party[active.leader].x, hero.x);
     assert.equal(active.party[active.leader].z, hero.z);

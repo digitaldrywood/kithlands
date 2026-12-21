@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"math"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -303,9 +305,29 @@ func TestEarlyStoryPatrol(t *testing.T) {
 					host := story.stepID(0)
 					f.warp(f.place(host).point)
 					f.advanceStory(host, false)
-					if e.Respawn != delay {
-						t.Fatal("offer shortened the wait before acceptance")
+					checkOffer := func(wait float64) {
+						t.Helper()
+						card := f.conversation()
+						want := story.Steps[1][1]
+						if wait > 0 {
+							want += fmt.Sprintf("\nReturns within %ds of accepting", int(math.Ceil(wait)))
+						}
+						if card == nil || card.Question != want {
+							t.Fatal("wrong early patrol offer", want, card)
+						}
 					}
+					checkOffer(f.rules.PatrolRelief)
+					f.reply("reply:opening:" + story.ID + ":decline")
+					if e.Respawn != delay || f.Chapters[story.ID] != 0 || f.Progress.XP != xp || e.LootID != loot {
+						t.Fatal("declining an offer changed the patrol")
+					}
+					f.advanceStory(host, false)
+					e.Respawn = 2.5
+					checkOffer(2.5)
+					e.HP = e.MaxHP
+					checkOffer(0)
+					e.HP, e.Respawn = 0, delay
+					checkOffer(f.rules.PatrolRelief)
 					f.reply("reply:opening:" + story.ID)
 				} else {
 					e.Respawn = 2.5
