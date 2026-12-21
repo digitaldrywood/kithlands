@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Returning to Mo
+
+In 1c921058 choose the kitchen at Kingfisher Camp. [Rest options](proofs/expedition-keepsake-gqoPsQaO/rest.webp) opens the Almanac when the party has shelter. Choose Dusk or return on foot at that time. Click [Mo · Collect](proofs/expedition-keepsake-gqoPsQaO/collect.webp) to read the baker’s reply. Press 1 to receive three gold and the apple pip. The panel points to the exchange at The First Watch at dawn. Verified in headless Chromium with node client/e2e/expedition-gather.mjs 22750 --keepsake. Pressing 1 again left the balance at three gold. Inspected the conversation, Almanac, camp marker, reply and receipt. Godot ran scripts/quest_sheet_test.gd across all 15 stories with and without shelter. The browser run covered Mo’s kitchen branch only.
+
 ## December 21 · Talking to residents
 
 In c2282a06, click a resident or their name to talk. [Mo’s choices and the return time](proofs/expedition-conversation-NaT874ET/mo.webp) stay on the side opposite the speaker in landscape. Press 1 or 2 to reply, Escape to leave and L for the [full Almanac after speaking to Pip](proofs/expedition-conversation-NaT874ET/pip.webp). The [Bell Diver’s Ledger](proofs/expedition-conversation-NaT874ET/ledger.webp) shows common rewards above both contracts and puts Farewell below them. Each Accept button takes its contract immediately. Inspected headless Chromium captures from node client/e2e/expedition-gather.mjs 22749 and node client/e2e/expedition-turn.mjs 22749 --bell-ledger. Both passed. Headless Godot ran scripts/field_sign_test.gd and scripts/quest_sheet_test.gd, checking both people in a pair and the reply, return and collection states for all 15 stories. Native visual verification remains open.
