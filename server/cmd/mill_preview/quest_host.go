@@ -684,8 +684,11 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			if len(leads) == 1 {
 				details.Work = f.leadDirections(next, "offer")
 				a.Label = "Track lead"
-			} else if road, warn := f.guardedApproach(host); warn {
-				a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, f.rules.Foes[road.guard.Kind].Name)
+			} else {
+				a.Preview += f.leadRoute(host)
+				if road, warn := f.guardedApproach(host); warn {
+					a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, f.rules.Foes[road.guard.Kind].Name)
+				}
 			}
 			if f.hostStatus(next) == "ready" && len(leads) > 1 {
 				a.Preview += "\nReturn to " + host.Name
@@ -752,7 +755,17 @@ func (f *fieldSession) leadDirections(q questDef, status string) string {
 	if host.ID == f.meeting.host {
 		action = "Here with "
 	}
-	text := title + "\n" + action + host.Name
+	text := title + "\n" + action + host.Name + f.leadRoute(host)
+	if status == "offer" {
+		if hint := f.questAdvice(q); hint != "" {
+			text += "\n" + hint
+		}
+	}
+	return text
+}
+
+func (f *fieldSession) leadRoute(host fieldSite) string {
+	text := ""
 	if host.ID != "" && !f.near(host) {
 		var route journalEntry
 		f.routeToWildSite(&route, host)
@@ -763,11 +776,6 @@ func (f *fieldSession) leadDirections(q questDef, status string) string {
 		if host.ID != "" && !f.near(host) {
 			from := f.anchor()
 			text += fmt.Sprintf(" · %.0f m %s", math.Ceil(from.dist(host.point)), compassDirection(from, host.point))
-		}
-	}
-	if status == "offer" {
-		if hint := f.questAdvice(q); hint != "" {
-			text += "\n" + hint
 		}
 	}
 	return text

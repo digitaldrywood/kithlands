@@ -39,11 +39,13 @@ const relic = process.argv.includes("--relic");
 const reward = process.argv.includes("--reward");
 const seal = process.argv.includes("--seal");
 const supper = process.argv.includes("--supper");
-const watchSupper = process.argv.includes("--watch-ready")
-  ? "ready"
-  : process.argv.includes("--watch-active")
-    ? "active"
-    : "";
+const letters = process.argv.includes("--letters");
+const watchSupper =
+  letters || process.argv.includes("--watch-ready")
+    ? "ready"
+    : process.argv.includes("--watch-active")
+      ? "active"
+      : "";
 const patrol = process.argv.includes("--patrol");
 const localStop = process.argv.includes("--local-stop")
   ? Number(process.argv.find((arg) => arg.startsWith("--stop="))?.slice(7) ?? 3)
@@ -1232,6 +1234,46 @@ async function run() {
       await press("1");
       await review;
       await shot("watch");
+      if (letters) {
+        const delivery = frame(
+          (f) =>
+            f.council?.selected === "watch" &&
+            f.council.errand?.status === "done",
+        );
+        await press("1");
+        const receipt = await delivery;
+        const choices = receipt.council.replies;
+        await shot("letters");
+        assert.deepEqual(
+          choices.map((choice) => choice.id),
+          ["track:waterline", "track:mine", "track:orchard"],
+        );
+        assert.match(
+          choices[0].preview,
+          /^Lv 2 · Tess the Weaver · \d+ m northwest\n“/,
+        );
+        assert.match(
+          choices[1].preview,
+          /^Lv 4 · Miner Linn · \d+ m northeast\nRoad patrol · Lv 4 Copper Thief\n“/,
+        );
+        assert.match(
+          choices[2].preview,
+          /^Lv 6 · Old Tor · \d+ m north\nRoad patrol · Lv 3 Briar Wolf\n“/,
+        );
+        const track = frame((f) => !f.council && f.pinned === "waterline");
+        if (portrait && !keyboard) await page.touchscreen.tap(380, 730);
+        else await press("1");
+        const tracked = await track;
+        assert.equal(tracked.gold, receipt.gold);
+        const leader = receipt.party[receipt.leader];
+        assert.equal(tracked.party[tracked.leader].x, leader.x);
+        assert.equal(tracked.party[tracked.leader].z, leader.z);
+        assert(!tracked.path?.length);
+        for (const id of ["waterline", "mine", "orchard"]) {
+          assert.equal(tracked.quests.find((q) => q.id === id).offer, true);
+        }
+        await shot("tracked");
+      }
       assert.deepEqual(errors, []);
       return;
     }

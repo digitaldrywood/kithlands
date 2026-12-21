@@ -832,9 +832,9 @@ func TestWatchFollowupPatrols(t *testing.T) {
 	for _, level := range []int{2, 3, 4} {
 		f, card := watchReceipt(t, level)
 		want := map[string]string{
-			"track:waterline": "Lv 2 · Tess the Weaver",
-			"track:mine":      "Lv 4 · Miner Linn",
-			"track:orchard":   "Lv 6 · Old Tor",
+			"track:waterline": "Lv 2 · Tess the Weaver · 42 m northwest",
+			"track:mine":      "Lv 4 · Miner Linn · 78 m northeast",
+			"track:orchard":   "Lv 6 · Old Tor · 54 m north",
 		}
 		if level < 4 {
 			want["track:mine"] += "\nRoad patrol · Lv 4 Copper Thief"
