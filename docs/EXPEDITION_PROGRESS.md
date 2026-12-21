@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Wings against the mill
+
+In 903f7dad a selected creature catches light along its edges at closer distances. The Mill Bat’s wing membranes also transmit amber light between the ribs. Compare [the same dodge before and after](proofs/expedition-wing-KO31yBFu/mill.webp) and [the full portrait view](proofs/expedition-wing-KO31yBFu/portrait.jpg). The [desktop dive](proofs/expedition-wing-KO31yBFu/desktop.jpg) still has a narrow silhouette when the wing turns edge-on. Review it in motion on Metal.
+
+Inspected node client/e2e/expedition-party-battle.mjs 22564 --dive --touch --dodge and --dive --windup in headless Chrome. Compared with the 22561 dodge and checked the shared edge lighting on the wolf, goblin and slime in 22563 before correcting wing transmission. Headless field_highlight_test.gd confirmed separate selected materials and both wing color ranges. field_motion_test.gd, Mac signing and headless launch passed.
+
 ## December 21 · Outside the circle
 
 In f548ad51 the selected enemy’s cast bar confirms when the hero has stepped out of the attack. Compare [the earlier dodge](proofs/expedition-dodge-EWYvTQrW/p.jpg), [the new Rockfall message](proofs/expedition-dodge-EWYvTQrW/c.jpg) and [impact](proofs/expedition-dodge-EWYvTQrW/release.jpg). The message uses the server’s impact slots. It drops away on reentry, target changes, party danger or cast expiry.
