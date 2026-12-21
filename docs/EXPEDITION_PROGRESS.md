@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Finishing timed objectives
+
+In 9c813906 repeated clicks during a contract or rescue no longer reset the timer. The hinge and signal horn tests interrupt the action by walking away, restart it and repeat the input until the original deadline. In 4441a5a2 loading a save between the last chapter and the return to camp also brings the guardian’s unclaimed pouch. TestLootGuardianHomecoming checks two reloads, an unrelated pile, manual pickup and unchanged gold and XP. The [Chrome homecoming sequence](proofs/expedition-recovery-WBvLpdWH/return.webp) covers normal recruitment and pickup in build 22723 using `node client/e2e/expedition-council.mjs 22723 brin --veteran`. The legacy save and repeated inputs were tested in Go. Nine targeted tests and `make balance-sim` passed.
+
 ## December 21 · Ashfall vent clearance
 
 In a1939eb7 cinder trees grow shorter on low banks near active vents. The [comparison](proofs/expedition-vent-uyrTOzlf/compare.webp) shows the original on the left and the revision on the right. The tree at the plaza retains its canopy and fruit. The vent is visible in [all nine sampled views](proofs/expedition-vent-uyrTOzlf/sweep.webp). Godot ran field_botany_test.gd and field_exterior_test.gd headlessly using a fresh world for the exterior checks. Chrome recorded 43 images and all 435 camera positions matched the original browser run. This supersedes the obstruction in the previous viewer capture. Native Metal comparison remains open.
