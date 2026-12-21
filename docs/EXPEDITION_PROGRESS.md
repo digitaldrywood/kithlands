@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Rescuing several heroes
+
+In fc2d4db3 the warning lists fatal combinations per hero even when other heroes are inside the circle. The test puts Alden, Rook and Mira in both casts by widening the test circles to 9 m and disabling automatic dodges in a private save. In the [desktop view](proofs/expedition-rescue-O3Ve4siR/desktop.webp) and [emulated touch view](proofs/expedition-rescue-O3Ve4siR/touch.webp), only Alden and Rook face lethal totals of 74 and 76. Selecting the warning and interrupting the Steward clears both totals without moving. Mira still needs to dodge the moth. The test changes no live encounter values.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22838 --chain --break-chain --group-chain --hold-warning` and repeated with --tall instead of --hold-warning. Inspected both pairs. Ran `godot --headless --path godot --script "$PWD/scripts/field_notice_test.gd" --quit-after 150` including duplicate names, narrow labels and handoff advice when the leader is safe. Five client tests, the client build and Prettier passed. Handoff priority was checked in headless tests only.
+
 ## December 21 · Surviving overlapping attacks
 
 In fc5d0385 the [desktop warning](proofs/expedition-combo-Hw8E3Kju/desktop.webp) and [portrait touch warning](proofs/expedition-combo-Hw8E3Kju/touch.webp) show the server’s combined damage below the escape instruction when one exposed hero would die if all hits landed. Combo counts down to the first hit. Lethal means the first hit alone could kill. The extra line stays off for multiple exposed heroes or insufficient width. The party frames and individual tooltips still apply.
