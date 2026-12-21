@@ -20,7 +20,9 @@ static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array
 			for placement: Transform3D in region.batches[key]:
 				var at := Vector2(placement.origin.x, placement.origin.z)
 				obstacles.append(at)
-				if key[0] == "Cinder":
+				if key[0] == "Kiln":
+					new("kiln-sill")._kiln_sill(region, placement)
+				elif key[0] == "Cinder":
 					var local: Vector2 = at - chapter.center
 					if LAND.height_at(local, shore) > LAVA - .11:
 						var cell := Vector2i((local / 22.).floor())
@@ -40,6 +42,53 @@ static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array
 			var bank := new("orchard-" + room.key)
 			if bank.rng.randf() < .66:
 				bank._bank(region, room.rect, chapter, shore, obstacles)
+
+
+func _kiln_sill(region: Node3D, kiln: Transform3D) -> void:
+	var end := 2.98 / kiln.basis.z.length()
+	var course := (end - 1.84) / 3.
+	slab(Vector3(0., -.375, (end + 1.82) * .5), Vector3(1.91, .73, end - 1.82), "372932")
+	for row in 3:
+		var z := 1.84 + row * course
+		var count := 5 if row != 1 else 6
+		for column in count:
+			var x := -.99 + column * 1.98 / count
+			var pigment: String = CLINKER[rng.randi_range(0, CLINKER.size() - 1)]
+			_firebrick(x + .006, z + .006, 1.98 / count - .012, course - .012, pigment)
+	for i in _points.size():
+		var p := _points[i]
+		var along := clampf((p.z - 2.25) / (end - 2.25), 0., 1.)
+		var edge := kiln * Vector3(p.x, 0., end)
+		var rise: float = (region.footing.height(edge) - kiln.origin.y) / kiln.basis.y.length()
+		_points[i].y += along * (rise - .03)
+	for i in range(0, _points.size(), 4):
+		var normal := (_points[i + 2] - _points[i]).cross(_points[i + 1] - _points[i]).normalized()
+		for j in 4:
+			_normals[i + j] = normal
+	var sill := MeshInstance3D.new()
+	sill.name = "KilnSill"
+	sill.mesh = finish()
+	sill.transform = kiln
+	sill.material_override = region.materials.LitSpan
+	sill.visibility_range_end = 38.
+	sill.visibility_range_end_margin = 4.
+	region._scenery(sill)
+
+
+func _firebrick(x: float, z: float, width: float, depth: float, pigment: String) -> void:
+	var corner := Vector3(x, .046, z)
+	var u := X * width
+	var v := Z * depth
+	var rim := [corner, corner + u, corner + u + v, corner + v]
+	var bevel := .017
+	var face := [corner + (X + Z) * bevel, corner + u + (Z - X) * bevel,
+		corner + u + v - (X + Z) * bevel, corner + v + (X - Z) * bevel]
+	quad(face[0], face[1], face[2], face[3], pigment)
+	for i in 4:
+		var a: Vector3 = rim[i - 1] - Y * bevel
+		var b: Vector3 = rim[i] - Y * bevel
+		quad(a, b, face[i], face[i - 1], pigment)
+		quad(a - Y * .06, b - Y * .06, b, a, "492e30")
 
 
 func _ash_trail(region: Node3D, chapter: Dictionary) -> void:

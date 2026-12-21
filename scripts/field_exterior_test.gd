@@ -15,6 +15,26 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _check_sill(sill: MeshInstance3D, footing: RefCounted) -> void:
+	var data := sill.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var edge := -INF
+	var width := 0.
+	for i in vertices.size():
+		var point := vertices[i]
+		var forward := point.z * sill.basis.z.length()
+		if forward > 2.94:
+			var world := sill.transform * point
+			edge = maxf(edge, world.y - footing.height(world))
+		if point.z < 2.25 and normals[i].y > .95 and point.y > .035:
+			width = maxf(width, absf(point.x))
+		_check(point.z < 1.8 or point.z > 2.25 or point.y < .055, "Brick intersects grate")
+	_check(width > .9 and width < 1., "Kiln opening unsupported")
+	_check(edge > .005 and edge < .035, "Kiln edge misses floor by " + str(edge))
+	_check(sill.mesh.get_aabb().position.y * sill.basis.y.length() < -.45, "Shallow kiln footing")
+
+
 func _check_footing(mesh: Mesh, kind: String) -> void:
 	var data := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -155,25 +175,45 @@ func _run() -> void:
 						_check(false, "ash under the nursery paving")
 						break
 				_check(prints.mesh.get_surface_count() == 1, "split ash prints")
+			var sills: Array[Transform3D] = []
 			var wheels := 0
 			var nurseries := 0
 			for surface in active.find_children("*", "MeshInstance3D", true, false):
+				if surface.material_override == materials.LitSpan:
+					sills.append(surface.transform)
+					_check_sill(surface, region.footing)
 				if surface.material_override in [kiln, nursery]:
 					wheels += 1
 					nurseries += int(surface.material_override == nursery)
 					_check(surface.mesh.get_surface_count() == 1, "split kiln batch")
+			_check((not sills.is_empty()) == (id == "rook"), id + " incorrect sill placement")
 			_check(wheels == (2 if id == "rook" else 0), id + " misplaced kiln")
 			_check(nurseries == (1 if id == "rook" else 0), id + " misplaced nursery paving")
 			var lights := active.get_node_or_null("BridgeLights") as MultiMeshInstance3D
 			_check(lights != null and lights.multimesh.instance_count > 0, id + " lamps")
 			_check(region.bridge_lights == lights, id + " detached lamps")
 			_check_lamps(region.bridge_lights)
+			if id == "rook":
+				var rig = region.bridge_lights
+				_check(sills.size() == rig.door_normals.size(), "Missing kiln sill")
+				for index in rig.door_normals:
+					for i in sills.size():
+						var pose := sills[i]
+						var bulb := pose * Vector3(0., .96, 2.26)
+						if bulb.distance_to(rig.sources[index]) < .001:
+							_check(pose.basis.z.normalized().dot(rig.door_normals[index]) > .999, "Reversed sill")
+							sills.remove_at(i)
+							break
+				_check(sills.is_empty(), "Orphan kiln sill")
 			var crossing := false
+			var kilns := 0
 			var basalt := 0
 			var vents := 0
 			var kelp := 0
 			var glazed := {}
 			for mesh in active.find_children("*", "MultiMeshInstance3D", true, false):
+				if mesh.multimesh.mesh == region.library.get("Kiln"):
+					kilns += mesh.multimesh.instance_count
 				if mesh.material_override == glass:
 					var model: Mesh = mesh.multimesh.mesh
 					_check(model.get_surface_count() == 1, "Split glass batch")
@@ -193,6 +233,8 @@ func _run() -> void:
 					basalt += mesh.multimesh.instance_count
 				if mesh.material_override == materials.Kelp:
 					kelp += mesh.multimesh.instance_count
+			if id == "rook":
+				_check(kilns == region.bridge_lights.door_normals.size(), "Missing kiln source")
 			_check(glazed.size() == (2 if id == "fenn" else 0), id + " incorrect glass structures")
 			_check((vents > 0) == (id == "rook"), id + " misplaced lava vents")
 			_check((basalt > 0) == (id == "rook"), id + " misplaced lava reflection")
