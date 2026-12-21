@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Hauling a net
+
+In 9867782d, [Alden reaches forward](proofs/expedition-haul-FIpRGwNM/e-lifting.webp) and [draws the line in](proofs/expedition-haul-FIpRGwNM/e-draw.webp). [Fenn braces with the tail](proofs/expedition-haul-FIpRGwNM/f-lifting.webp) and [straightens as the glass rises](proofs/expedition-haul-FIpRGwNM/f-draw.webp). A line runs from the moving lower knot through both palms. Release it by moving away. The server still decides how much time the lift takes.
+
+I inspected both jobs in Chrome from either side and at close zoom. Run `node client/e2e/expedition-council.mjs 22700 alden --keyboard --fieldwork --side-view` and repeat with `fenn`. The headless labor suite passed 11,786 checks including hand contact within 3 mm at full weight, draw distance, torso movement and interruption on 27 rig and class pairs. Field motion, exterior, notices, 32 client tests and the client build also passed.
+
 ## December 21 · Trout at the riverbank
 
 In 0164ad2f, Alden stands on the [grassy bank](proofs/expedition-riverbank-BDGXURjY/work.webp) while the [rack sits over water](proofs/expedition-riverbank-BDGXURjY/clear.webp). The server keeps the approach half a metre inside the walkable room. The posts extend through the water while only the visible part accepts clicks. The [wire rises with the catch](proofs/expedition-riverbank-BDGXURjY/lifting.webp) before [Ada’s guardian choice](proofs/expedition-riverbank-BDGXURjY/finished.webp). The quest ID and saved progress are unchanged.

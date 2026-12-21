@@ -747,7 +747,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Revival
 - [x] Gathering
 - [x] Mining
-- [x] Fishing
+- [x] Fishing · [Hauling a net](EXPEDITION_PROGRESS.md#december-21--hauling-a-net)
 - [x] Crafting
 - [x] Interacting with objects
 - [x] Equipment inspection
