@@ -30,6 +30,15 @@ func _initialize() -> void:
 		for length: float in [6.5, 7.]:
 			for u in [Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT, Vector3.BACK]:
 				_apron(u, length, scale)
+	var bed := Court.new("seeds-room_2")
+	bed.fire = preload("res://wild_carving.gd").new("embers")
+	bed._coal_bed()
+	for mesh in [bed, bed.fire]:
+		for p: Vector3 in mesh._points:
+			_check(p.y > .011 and p.y < .06, "Planter outside walking surface")
+			_check(p.length() > .26, "Planter covers the wheel hub")
+		for normal: Vector3 in mesh._normals:
+			_check(normal.y > 0., "Inverted planter face")
 	var drift := Court.new("seeds-room_2")
 	drift._leaf_drifts()
 	_check(not drift._points.is_empty(), "No orchard drift")

@@ -243,10 +243,31 @@ func _coal_bed() -> void:
 		var u := base + a * .66 + Y * .041
 		var v := base + b * .66 + Y * .041
 		quad(left, u, v, right, IRON)
-		var x := u + a * .036
-		var y := v + b * .036
-		quad(u, x, y, v, BRASS if i % 4 == 0 else RIM)
-		quad(x, base + a * .76, base + b * .76, y, "49333a" if i % 4 else IRON)
+		var x := u + a * .068
+		var y := v + b * .068
+		quad(u, x, y, v, BRASS)
+		var r := _bloom_lobe(i)
+		var s := _bloom_lobe(i + 1)
+		var foot_a := base + a * (r + .045)
+		var foot_b := base + b * (s + .045)
+		var petal_a := base + a * r + Y * .025
+		var petal_b := base + b * s + Y * .025
+		quad(x, petal_a, petal_b, y, IRON)
+		var state := rng.state
+		quad(petal_a, foot_a, foot_b, petal_b, RIM)
+		var leaf := i % 4
+		if leaf == 1 or leaf == 2:
+			var root := x if leaf == 2 else y
+			var tip := petal_a if leaf == 2 else petal_b
+			var ridge := root.lerp(tip, .46) + Y * .007
+			var wing := x.lerp(petal_a, .46) if leaf == 1 else y.lerp(petal_b, .46)
+			var edge := ridge.lerp(wing, .56) + Y * .002
+			var lift := Y * .003
+			if leaf == 1:
+				quad(edge, tip + lift, ridge, root + lift, RIM)
+			else:
+				quad(edge, root + lift, ridge, tip + lift, BRASS)
+		rng.state = state
 	# A golden-angle scatter avoids rows of identical clinker chips.
 	for i in 67:
 		var dir := _ray(i * 2.39996)
@@ -262,6 +283,10 @@ func _coal_bed() -> void:
 			fire.quad(middle + end, middle + side, tip, middle + end, BRASS)
 		else:
 			quad(middle + end, middle + side, tip, middle + end, tone)
+
+
+func _bloom_lobe(index: int) -> float:
+	return .79 + .14 * sin(PI * .25 * (index % 4))
 
 
 func _leaf_drifts() -> void:
