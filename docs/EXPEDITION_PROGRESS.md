@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Resuming a solo chapter
+
+In a68a2edf, open the journal at camp or an inn, select a paused story and choose Resume solo. The game saves your party and restores the hero’s next objective. Outside camp the journal directs you back to safety.
+
+Inspected [Rook with mouse and keyboard](proofs/expedition-resume-EIVOoG0K/rook.webp) and [Fenn with emulated portrait touch](proofs/expedition-resume-EIVOoG0K/fenn.webp) after running `node client/e2e/expedition-council.mjs 22758 rook --resume-chapter --keyboard` and `node client/e2e/expedition-council.mjs 22758 fenn --resume-chapter --portrait`. Both resumed at 5/10 with the saved objective. Headless field_journal_test.gd and the server’s TestStoryAndGuideCheckpoints passed. The preview package matched build 22758 byte for byte.
+
 ## December 21 · Keeping idle skills on screen
 
 In 16356d63 the action bar retains its idle icons between snapshots. Using a disposable TestPartyBattleFixture frame with scripts/field_hud_cost.gd in headless Godot, [before](proofs/expedition-action-8hz3TGWb/before.txt) and [after](proofs/expedition-action-8hz3TGWb/after.txt) each show 120 redraws of the cooling skill in 120 frames. The eight idle skills, bag and rail dropped from 200 redraws combined to zero. The test also checks expiry, hiding a cooling skill, a lock change, coin receipt and restoring contrast after a full redraw. A short intermediate browser run on 22754 measured 56.7 FPS with Fenn and 50.3 with Rook. That does not establish a general FPS gain.
