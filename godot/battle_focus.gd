@@ -481,6 +481,11 @@ static func story_caption(info: Dictionary, text: String, pile_id: String) -> Di
 		return {}
 	if text == clue and story.get("name"):
 		return {"title": story.name, "clue": clue}
+	var award := text.trim_suffix(" • " + clue)
+	if award != text and award.ends_with(" mastery") and award.contains(" • +"):
+		var points := award.get_slice(" • +", 1).trim_suffix(" mastery")
+		if points.is_valid_int():
+			return {"title": award, "clue": clue}
 	var ending := "  •  " + clue
 	if not text.ends_with(ending):
 		return {}
@@ -550,7 +555,10 @@ static func draw_notice(hud, warning: String = "") -> void:
 		var pile: String = hud.loot_button.get_meta("pile", "") if hud.loot_button and hud.loot_button.visible else ""
 		caption = story_caption(hud.info, text, pile)
 		if caption and font.get_string_size(caption.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > width:
-			caption = {}
+			if caption.title.ends_with(" mastery"):
+				caption.title = caption.title.get_slice(" • ", 1)
+			else:
+				caption = {}
 		if caption:
 			text = caption.clue
 			lines.append(caption.title)
@@ -561,7 +569,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 		widest = maxf(widest, font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		prompt = parts[1]
 	var action_rows := 0 if caption else lines.size()
-	var limit := 4 if caption else 3
+	var limit := 5 if caption else 3
 	while text and lines.size() < limit:
 		var pair: PackedStringArray = hud._lines(text, width, 16)
 		if action_rows > 0 and lines.size() == 2 and pair[1]:

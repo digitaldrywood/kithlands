@@ -40,6 +40,10 @@ func _check_spotting() -> void:
 
 
 func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
 	_check_spotting()
 	var party := [{"id": "0", "name": "Alden"}, {"id": "1", "name": "Rook"}]
 	var duel := {"pursued": "0", "challenger": "1", "threat_pct": 93}
@@ -202,7 +206,26 @@ func _initialize() -> void:
 	FOCUS.refresh_notice(self, update)
 	assert(toast == "Victory")
 	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_origins.json"))
+	var trials: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_trials.json"))
+	var probe := preload("res://field_hud.gd").new()
+	root.add_child(probe)
 	for origin in origins.stories:
+		for stage in 2:
+			var trial: Dictionary = trials[origin.id][stage]
+			var result: String = origin.steps[2 + stage * 2][2]
+			var award := "%s • +%d mastery" % [trial.title, trial.mastery]
+			var report := award + " • " + result
+			var puzzle_info := {"story": {"name": origin.name, "notes": [{"text": result}]}}
+			assert(FOCUS.story_caption(puzzle_info, report, "") == {"title": award, "clue": result})
+			assert(FOCUS.story_caption(puzzle_info, report + "  •  Another objective", "").is_empty())
+			assert(FOCUS.story_caption(puzzle_info.merged({"hide_objective": true}), report, "").is_empty())
+			var rows := PackedStringArray()
+			var rest := result
+			while rest:
+				var pair := probe._lines(rest, 306., 16)
+				rows.append(pair[0])
+				rest = pair[1]
+			assert(" ".join(rows) == result and rows.size() <= 4, result)
 		for index in [1, 3]:
 			var clue: String = origin.steps[index][2]
 			var story := {"id": origin.id, "notes": [{"text": clue}]}
@@ -245,5 +268,6 @@ func _initialize() -> void:
 	returned.message = "Gather supplies"
 	FOCUS.refresh_notice(self, returned)
 	assert(toast == returned.message)
+	probe.free()
 	print("Field notice follows approach, arrival, target changes and story messages")
 	quit()
