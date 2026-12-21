@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Following the watch seals
+
+Build 21f4d204 connects the six discoveries in Hoard of the lost watch. The journal suggests the newest lead that still has an unchecked chest in the current region. An explicit route takes priority. In the Vale, [the stitching on a ferry ticket](proofs/expedition-watchlead-ax7Bx0hj/lead.webp) points to the Silver Reed offering. The party can [choose the watchman’s hoard instead](proofs/expedition-watchlead-ax7Bx0hj/override.webp) without losing the clue or starting travel.
+
+The focused Go run `go test . -run 'TestWatch(Seal|Chest)' -count=1` covered all six leads, two consecutive discoveries, empty chest inspection, manual routes, reloads and legacy saves. Headless Chrome ran `node client/e2e/expedition-turn.mjs 22392 --hero=alden --watch-lead` and clicked the alternate route. The journal changed destinations and the party stayed in place. The Godot journal test, Prettier, make validate-data, make balance-sim, Mac signature and headless entry passed. Both servers returned the expected pack and both dev saves were unchanged. The full Go suite was still running at publication.
+
 ## December 20 · Ashfall Orchard lanes
 
 Build bbc0ac94 carries the [orchard paving](proofs/expedition-orchardlane-h11KHum9/README.md) to the nursery and kiln rims. The curved lanes have irregular firebrick edges, staggered joints, dark stone centres and brass diamonds. They use the kiln surface without vent glow or straight wagon ruts. Navigation and saves are unchanged.
