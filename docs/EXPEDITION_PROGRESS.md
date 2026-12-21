@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Keeping manual orbits on the hero
+
+In ea3260cf, zoom in and rotate by dragging or using the bracket keys. The camera releases the nearby story object and follows the hero. Home restores automatic framing. Leaving the site also clears the override. Compare [Fenn](proofs/expedition-orbit-fcYiluua/fenn.webp) and [Rook](proofs/expedition-orbit-fcYiluua/rook.webp) in the opening squares on 22760 and 22762, left to right. Inspected standing and moving jump samples in headless Chrome with `node client/e2e/expedition-turn.mjs PORT --jump --front-view --arc --hero=HERO` for both heroes. The regular run faces away while running. Adding `--look-back` on 22762 holds free look through the moving jump and strafe. See [Rook](proofs/expedition-orbit-fcYiluua/rook-front.webp) and [Fenn](proofs/expedition-orbit-fcYiluua/fenn-front.webp). Samples are unevenly spaced. This checks framing, not frame pacing.
+
+Updated the orchard camera test to accept the opening offer and use the available basic attack. Ran `node client/e2e/expedition-work-camera.mjs 22762` through [the coal puzzle, inspection and release](proofs/expedition-orbit-fcYiluua/coal.webp). The headless field_travel_camera_test.gd run on a private three-hero mount save verified the approach, orbit and reset. Prettier, both targeted client suites and the client build passed. The preview package matches 22762. Native review remains open.
+
 ## December 21 · Turning after a pinch
 
 In afb60255, pinch to frame the hero and lift either finger. Drag the remaining finger to orbit. Resting or replacing it keeps the current angle. On native Mac the field handles trackpad magnification independently of the scroll direction preference. Touchscreen events take precedence when a platform sends both.
