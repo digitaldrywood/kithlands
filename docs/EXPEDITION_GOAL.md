@@ -1050,7 +1050,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Interrupt the Copper Thief or dodge the falling cart on Quarry Road](EXPEDITION_PROGRESS.md#december-18--the-hoist-on-quarry-road)
 - [x] [Reserve Oren’s healing cooldown for predictable boss hits](EXPEDITION_PROGRESS.md#december-18--saving-bloom-for-the-next-hit)
 - [x] [Warn from the marked ground before impact, even on a dodge](EXPEDITION_PROGRESS.md#december-18--hearing-danger-before-impact)
-- [x] [Name exposed heroes and suggest a reachable counter for the selected attack](EXPEDITION_PROGRESS.md#december-18--who-needs-protection)
+- [x] [Name exposed heroes and suggest a reachable counter for the selected attack](EXPEDITION_PROGRESS.md#december-18--who-needs-protection) · [Five heritage counters](EXPEDITION_PROGRESS.md#december-20--five-heritage-counters)
 - [x] [Distinguish heroes with the same name in combat and control prompts](EXPEDITION_PROGRESS.md#december-18--two-heroes-with-one-name)
 - [x] [Finish both pledge routes and check every founder and recruit combination](EXPEDITION_PROGRESS.md#december-18--two-complete-journeys-through-black-flood)
 - [x] [Keep the second ground warning legible under spent Wildfire](EXPEDITION_PROGRESS.md#december-18--clearing-the-second-circle)

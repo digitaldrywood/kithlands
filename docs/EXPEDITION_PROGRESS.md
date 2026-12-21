@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Five heritage counters
+
+Build 3955a867 offers a racial shield or stun when the usual class counters are unavailable. It checks cover, range and shield duration and skips area attacks that would draw idle enemies. In the Amber Court, Sol used Cloister Bell to stop Vesper’s Briar circle while Daze and Bulwark were cooling down. I inspected the prompt and stun in [desktop Chrome](proofs/expedition-bell-CuZgs10U/desktop.webp) and [Chrome touch emulation](proofs/expedition-bell-CuZgs10U/touch.webp). All 19 targeted Go tests passed. For each of the five counters, an input one millisecond before impact worked and an input at impact left the ability available. The automated runs do not measure human reaction time or physical tablet performance.
+
 ## December 20 · Reversing under uneven updates
 
 A sharp reversal discarded the recent packet intervals. That left the hero at the end of a short segment waiting for the next update. Running and walking now preserve the timing history through turns, and one short response is insufficient to identify a pace change.
