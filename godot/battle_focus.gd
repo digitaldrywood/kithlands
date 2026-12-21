@@ -83,6 +83,11 @@ static func attack_style(aim: Dictionary) -> String:
 static func preview(aim: Dictionary, count: int) -> String:
 	var style := attack_style(aim)
 	if aim.has("detection"):
+		if count == 0 and aim.has("reach"):
+			var foe := "Melee foe" if not aim.get("shot_reach") else "Foe range %s m" % str(aim.shot_reach).trim_suffix(".0")
+			return "%s · Aggro %s m · Your reach %s m" % [
+				foe, str(aim.detection).trim_suffix(".0"), str(aim.reach).trim_suffix(".0")
+			]
 		var warning := "  ·  +%d may join" % count if count > 0 else ""
 		if count > 0 and aim.get("approach_risk", false):
 			warning = "  ·  +%d if closer" % count
@@ -108,7 +113,7 @@ static func layout(hud, x: float, y: float) -> void:
 		var aim: Dictionary = hud.info.get("focus", {})
 		var tip := ("Attack " if scouting_in_range(aim) else "Pursue ") + str(hud.foe.name) + ("" if hud.touch else "  [Enter]")
 		if aim:
-			tip += "\n%s  ·  Your basic attack reaches %s m" % [attack_style(aim), str(aim.reach).trim_suffix(".0")]
+			tip += "\nEnemy attack  ·  %s\nYour basic attack reaches %s m" % [attack_style(aim), str(aim.reach).trim_suffix(".0")]
 		if aim.get("auto_action"):
 			tip += "\nYour basic action repeats automatically while in range."
 			if aim.auto_action == "heal":

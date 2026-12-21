@@ -84,6 +84,9 @@ func _initialize() -> void:
 	hud.age = 1.4
 	assert(FOCUS.impact_prompt(hud).is_empty())
 	var aim := {"reach": 7., "shot_reach": 5.75}
+	assert(FOCUS.preview({"detection": 4, "reach": 7.}, 0) == "Melee foe · Aggro 4 m · Your reach 7 m")
+	assert(FOCUS.preview(aim.merged({"detection": 6}), 0) == "Foe range 5.75 m · Aggro 6 m · Your reach 7 m")
+	assert(FOCUS.preview(aim.merged({"detection": 6}), 2).ends_with("+2 may join"))
 	assert(FOCUS.preview({"detection": 4.5}, 1) == "Melee  ·  Aggro 4.5 m  ·  +1 may join")
 	assert(FOCUS.preview({"detection": 6, "shot_reach": 7}, 0) == "Ranged 7 m  ·  Aggro 6 m")
 	assert(FOCUS.preview(aim, 0) == "Ranged 5.75 m  ·  Your reach 7 m")

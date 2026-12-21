@@ -1332,6 +1332,73 @@ for (const [hero, skill] of subjects) {
         console.log("PASS", hero, active.objective);
         continue;
       }
+      if (process.argv.includes("--attack-range")) {
+        const id = active.action.slice(4);
+        const waitForFrame = async (matches) => {
+          const response = await page.waitForResponse(
+            async (r) =>
+              r.url().includes("/step?") && r.ok() && matches(await r.json()),
+          );
+          return response.json();
+        };
+        const walk = async ({ x, z }) => {
+          const response = await fetch(base + "/step?slot=1", {
+            method: "POST",
+            body: JSON.stringify({ go: true, x, z }),
+          });
+          assert(response.ok);
+        };
+        await walk(first.world.sites.find((s) => s.id === id));
+        const spotted = await waitForFrame((f) => {
+          const foe = f.enemies.find((e) => e.id === id);
+          const actor = f.party[0];
+          return (
+            f.scout_id === id &&
+            Math.hypot(actor.x - foe.x, actor.z - foe.z) < 12
+          );
+        });
+        await walk(spotted.party[0]);
+        const ready = await waitForFrame(
+          (f) => !f.path?.length && f.scout_id === id,
+        );
+        assert(!ready.combat);
+        await page.keyboard.press("Tab");
+        const selected = await waitForFrame((f) => f.focus?.scouting);
+        assert.equal(selected.target, id);
+        assert(selected.focus.distance > selected.focus.reach);
+        await shot("selected");
+        assert.deepEqual(await position(), [
+          ready.party[0].x,
+          ready.party[0].z,
+        ]);
+        await page.keyboard.press("Enter");
+        const contact = await waitForFrame((f) => f.focus?.auto_action);
+        const { distance, reach, auto_action, clear } = contact.focus;
+        const ranged = reach > 3;
+        assert(clear && distance <= reach && distance > reach - 1.5);
+        assert.equal(auto_action, ranged ? "shot" : "strike");
+        assert.equal(contact.target, id);
+        await shot("contact");
+        const later = await command("");
+        const displacement = Math.hypot(
+          later.party[0].x - contact.party[0].x,
+          later.party[0].z - contact.party[0].z,
+        );
+        assert.equal(later.target, id);
+        assert(!later.focus.closing);
+        assert(displacement < 0.25);
+        if (ranged) assert(later.focus.distance < distance);
+        console.log(hero, auto_action, {
+          reach,
+          distance,
+          later: later.focus.distance,
+          displacement,
+        });
+        await shot("closing");
+        assert.deepEqual(errors, []);
+        console.log("PASS", hero, active.objective);
+        continue;
+      }
       if (process.argv.includes("--fight-prompt")) {
         const enemy = first.world.sites.find(
           (s) => "use:" + s.id === active.action,
