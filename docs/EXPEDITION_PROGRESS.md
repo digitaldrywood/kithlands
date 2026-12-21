@@ -1,5 +1,21 @@
 # Expedition production ledger
 
+## December 21 · Looking through a turn
+
+In 33652116 every mount angles its head and neck into a moving turn. The horse, stag, ram, Groveback and Nightfin also bend their tails with a slight delay at the tip. In a sustained turn of two radians per second at a canter the head leads the torso by about eight degrees. The response fades during a jump.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --canter-lead across nine mounts at 30, 60 and 120 Hz. Before the change, all 108 bend checks for the head and 72 for the five tails failed. Those checks, the return to straight travel, the hoof timing checks and the full field_jump_test.gd run passed after the change.
+
+The earlier 22525 build shows the original canter lead fix on the [Groveback](proofs/expedition-bends-rxbNYgMV/oren.webp), [drake](proofs/expedition-bends-rxbNYgMV/kest.webp), [Nightfin](proofs/expedition-bends-rxbNYgMV/fenn.webp), [Moonclaw](proofs/expedition-bends-rxbNYgMV/sol.webp), [lynx](proofs/expedition-bends-rxbNYgMV/vara.webp), [ram](proofs/expedition-bends-rxbNYgMV/brin.webp), [stag](proofs/expedition-bends-rxbNYgMV/mira.webp), [boar](proofs/expedition-bends-rxbNYgMV/rook.webp). Each strip shows A above D. I reviewed both turns, walking, takeoff, reach and touchdown in headless Chrome. Companions and the drake’s folded wings can hide the legs for part of the stride. The strips alone cannot establish every footfall. Ran KITHLANDS_RIDER=oren node client/e2e/expedition-mount.mjs 22525 --turn --canter-lead --walk --walk-turns and repeated with each rider shown.
+
+For the new steering, ran KITHLANDS_RIDER=oren node client/e2e/expedition-mount.mjs 22530 --turn --canter-lead and repeated with mira and alden. Inspected the [Groveback](proofs/expedition-bends-rxbNYgMV/oren-steer.webp), [stag](proofs/expedition-bends-rxbNYgMV/mira-steer.webp) and [bay](proofs/expedition-bends-rxbNYgMV/alden-steer.webp) in both directions. The signed local Mac build passed headless creation, arrival and shutdown. Native visuals and the other six revised steering poses still need review. Both web servers matched the current pack and both development saves matched their backups.
+
+## December 21 · A softer edge beyond Hearthvale
+
+In 94675b4c the Vale fades to a cooler daylight haze before the far plane. The sky and the terrain share the same fog color. The [Hearthvale comparison](proofs/expedition-bends-rxbNYgMV/vale.webp) shows the old abrupt cut above and the new road fading below the ridge beneath it. These are separate right turns in headless Chrome with Oren aboard the Groveback, so the positions and viewing directions differ. The result still has a wide area of pale mist between town and the hills.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_reef_fog_test.gd" and repeated with field_grade_test.gd. First arrival in rain previously left the default fog in place. The new check failed before initialization was fixed. Both tests now pass, including the origin reset and Vale camera arms at 5, 12 and 20.7 m with far planes of 36, 42 and 112 m. Native appearance remains unverified.
+
 ## December 21 · Returning to the first speaker
 
 In 025f9dc0, [Warden Elin](proofs/expedition-recap-CVgCudQz/alden-pinned.webp) and the [court informant](proofs/expedition-recap-CVgCudQz/vara-pinned.webp) keep a gray question mark after acceptance. Press F nearby or right-click to review the [Sluice Bat](proofs/expedition-recap-CVgCudQz/alden-clicked.webp) or the [Court Lookout](proofs/expedition-recap-CVgCudQz/vara-clicked.webp). Farewell preserves the side quest. Track main story brings back [Alden’s](proofs/expedition-recap-CVgCudQz/alden-tracking.webp) or [Vara’s](proofs/expedition-recap-CVgCudQz/vara-tracking.webp) objective without walking. An active guide keeps priority until paused in the journal.
@@ -12,7 +28,7 @@ In 1ab25fe9, mounts finish the three-beat canter on the inside foreleg in a sust
 
 The [contact data](proofs/expedition-leads-t8rmtQiX/canter.csv) covers nine mounts at 30, 60 and 120 Hz. Each run has six three-second sections at 6.67 m/s, with turns at ±2 radians per second, straight stretches and a direct reversal. After the first second of each section the test counts foreleg pairs ending on the expected side. The mount code from 418681fb missed 81 of 162 sections. All 693 measured pairs in this build ended on the expected side. Peak planted drift was 0.0019 m/s. The Groveback had stretched a shoulder too far on a turn after landing. The repeat measured 0.285 m and 0.349 m against the existing 0.37 m limit.
 
-Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" with -- --canter-lead, -- --yaw-landings and the full suite. Ran node client/e2e/expedition-mount.mjs 22523 --turn --canter-lead --walk --walk-turns in headless Chrome. Inspected the Riverfolk Bay [turning with A and D](proofs/expedition-leads-t8rmtQiX/turn.webp) and [walking, jumping and remounting](proofs/expedition-leads-t8rmtQiX/ride.webp) on a disposable save. The other eight mounts have contact measurements here. Their lead changes still need visual review, as does native Metal.
+Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" with -- --canter-lead, -- --yaw-landings and the full suite. Ran node client/e2e/expedition-mount.mjs 22523 --turn --canter-lead --walk --walk-turns in headless Chrome. Inspected the Riverfolk Bay [turning with A and D](proofs/expedition-leads-t8rmtQiX/turn.webp) and [walking, jumping and remounting](proofs/expedition-leads-t8rmtQiX/ride.webp) on a disposable save. [The remaining eight turns](#december-21--looking-through-a-turn) were subsequently inspected in Chrome. Native Metal remains open.
 
 ## December 21 · Shadows beneath the school
 
