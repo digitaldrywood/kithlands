@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Holding the line during a switch
+
+When a ranged companion moves back from melee after a switch, a tank already in a safe position can stay there. Target, formation, enemy and leader movement still trigger reassessment. An engaged tank can close a short gap when the enemy steps away. A nearby companion behind a wall or beyond 11 m no longer becomes a pursuit target just because the player took over the hero beside them.
+
+TestCombatPositionHandoffIndependentLanes reproduced the displacement in all six combinations of wedge, spread and column with the healer or damage dealer leading. TestPursuitHandoffGuard reproduced pursuit through cover and beyond reach, with a clear 11 m control. Both passed in a run of 88 targeted Go tests. make balance-sim passed. In [headless Chrome at the Ninth Lock](proofs/expedition-hold-wbq2FtiG/party.webp), expedition-party-battle.mjs 22334 --enemy-aim verified that Scrip struck Alden while Mira led. The --split-threat run verified Rook waited for Alden’s first hit before switching to Scrip. The controlled distance and wall cases were server tests.
+
 ## December 20 · Light on a passing hero
 
 The reef lanterns and orchard grate share the three nearby lights used for bridge posts. The light fades behind the door face and switches off indoors. From left to right, compare the same staged pose without and with the local lights at the [Glasshouse](proofs/expedition-doorways-rDc6TLRE/fenn-glasshouse.webp), [Dispensary](proofs/expedition-doorways-rDc6TLRE/fenn-dispensary.webp) and [kiln](proofs/expedition-doorways-rDc6TLRE/rook-kiln.webp). The camera and draw counts matched in each pair at 261, 184 and 242 calls respectively.
