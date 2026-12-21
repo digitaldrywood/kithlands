@@ -48,7 +48,7 @@ type huntRematch struct {
 }
 
 type chestSeal struct {
-	Finding, Ready string
+	Finding, Ready, Next, Hint string
 }
 
 type questLetter struct {
@@ -220,6 +220,9 @@ func (f *fieldSession) initQuests(dir string) error {
 			}
 			for _, id := range q.Chests {
 				seal := q.Seals[id]
+				if seal.Next == id || !slices.Contains(q.Chests, seal.Next) || strings.TrimSpace(seal.Hint) == "" {
+					return fmt.Errorf("invalid seal lead at %q", id)
+				}
 				if strings.TrimSpace(seal.Finding) == "" || strings.TrimSpace(seal.Ready) == "" {
 					return fmt.Errorf("missing seal story at %q", id)
 				}
@@ -982,24 +985,24 @@ func (f *fieldSession) revisiting(q questDef) bool {
 	return q.Revisit != nil && (f.Marks["revisit:"+q.ID] > 0 || f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) && f.Marks[q.Event] > 0)
 }
 
-func (f *fieldSession) chestChoices(q questDef) (fieldSite, []fieldOption) {
+func (f *fieldSession) chestChoices(q questDef) (fieldSite, []fieldOption, *journalDiscovery) {
 	x := f.anchor().X
 	if x > 285 || f.homelandID() != "" {
-		return fieldSite{}, nil
+		return fieldSite{}, nil, nil
 	}
-	var target fieldSite
 	var choices []fieldOption
-	selected := 0
+	var sites []fieldSite
+	selected, pinned := 0, -1
 	for _, id := range q.Chests {
 		site := f.place(id)
 		inspect := f.Marks["inspect:"+id] > 0
 		if (x > 150) != (site.X > 150) || f.Refill[id] != 0 && !inspect {
 			continue
 		}
-		if target.ID == "" || f.Marks["chest-route:"+id] > 0 {
-			target = site
-			selected = len(choices)
+		if f.Marks["chest-route:"+id] > 0 {
+			pinned = len(choices)
 		}
+		sites = append(sites, site)
 		label := site.Name
 		if guard := f.world.Approaches[id].guard; guard.Level > 0 {
 			label += fmt.Sprintf(" · Lv %d %s", guard.Level, f.rules.Foes[guard.Kind].Name)
@@ -1009,10 +1012,30 @@ func (f *fieldSession) chestChoices(q questDef) (fieldSite, []fieldOption) {
 		}
 		choices = append(choices, fieldOption{ID: "chest:track:" + id, Label: label})
 	}
-	if len(choices) > 0 {
-		choices[selected].ID = ""
+	if len(choices) == 0 {
+		return fieldSite{}, nil, nil
 	}
-	return target, choices
+	var clue *journalDiscovery
+	latest := 0
+	for _, id := range q.Chests {
+		order := f.Marks["seal:"+id]
+		if order <= latest {
+			continue
+		}
+		seal := q.Seals[id]
+		for i, site := range sites {
+			if seal.Next == site.ID {
+				latest, selected = order, i
+				clue = &journalDiscovery{Source: f.place(id).Name + " → " + site.Name, Finding: seal.Hint}
+				break
+			}
+		}
+	}
+	if pinned >= 0 {
+		selected = pinned
+	}
+	choices[selected].ID = ""
+	return sites[selected], choices, clue
 }
 
 func (f *fieldSession) trackChest(action string) {
@@ -1020,7 +1043,7 @@ func (f *fieldSession) trackChest(action string) {
 		if len(q.Chests) == 0 || f.hostStatus(q) != "active" {
 			continue
 		}
-		_, choices := f.chestChoices(q)
+		_, choices, _ := f.chestChoices(q)
 		for _, option := range choices {
 			if option.ID != action {
 				continue
@@ -1560,8 +1583,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 		}
 		if active && len(q.Chests) > 0 {
-			if site, choices := f.chestChoices(q); site.ID != "" {
-				dest, row.RouteChoices = site, choices
+			if site, choices, clue := f.chestChoices(q); site.ID != "" {
+				dest, row.RouteChoices, row.Discovery = site, choices, clue
 				row.Objective = "Check " + site.Name + " for the watch seal"
 				if f.Marks["inspect:"+site.ID] > 0 {
 					row.Objective = "Inspect " + site.Name

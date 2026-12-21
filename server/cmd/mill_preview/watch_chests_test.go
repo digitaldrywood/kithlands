@@ -56,6 +56,58 @@ func TestWatchChestRoutes(t *testing.T) {
 	}
 }
 
+func TestWatchSealLeads(t *testing.T) {
+	for _, id := range []string{"abbey", "cache", "altar", "crown", "strongbox", "reliquary"} {
+		t.Run(id, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.warp(f.place("hermit").point)
+			if !f.questAction("quest:accept:cache") {
+				t.Fatal("missing watch offer")
+			}
+			var q questDef
+			for _, entry := range f.questBook {
+				if entry.ID == "cache" {
+					q = entry
+				}
+			}
+			if _, _, clue := f.chestChoices(q); clue != nil {
+				t.Fatal("unearned lead")
+			}
+			site := f.place(id)
+			f.warp(site.point)
+			if !f.useFacility(site, "") {
+				t.Fatal("missing seal")
+			}
+			f = reloadOrders(t, f)
+			seal := q.Seals[id]
+			target, _, clue := f.chestChoices(q)
+			if target.ID != seal.Next || clue == nil || clue.Finding != seal.Hint || !strings.Contains(clue.Source, target.Name) {
+				t.Fatal(target.ID, clue)
+			}
+			if id == "cache" {
+				pos := f.anchor()
+				v := pulse(f, fieldCommand{Action: "chest:track:crown"})
+				f = reloadOrders(t, f)
+				override, _, note := f.chestChoices(q)
+				if override.ID != "crown" || note == nil || *note != *clue || len(v.Path) != 0 || f.anchor() != pos || f.progress(q) != 1 {
+					t.Fatal("manual route lost the clue, moved or earned progress")
+				}
+			}
+			f.warp(target.point)
+			if !f.useFacility(target, "") {
+				t.Fatal("missing next seal")
+			}
+			next, _, second := f.chestChoices(q)
+			if id == "abbey" && (next.ID != "altar" || second == nil || second.Finding != q.Seals["cache"].Hint) {
+				t.Fatal("missing second lead", next.ID, second)
+			}
+			if next.ID == id || next.ID == target.ID {
+				t.Fatal("sent back to inspected chest")
+			}
+		})
+	}
+}
+
 func TestWatchChestOfferMigration(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
@@ -185,6 +237,9 @@ func TestWatchChestInspections(t *testing.T) {
 			}
 			for i := start; i < q.Goal; i++ {
 				id := q.Chests[i]
+				if i == 2 && !tc.legacy {
+					f.journalAction("chest:track:" + id)
+				}
 				site := f.place(id)
 				var frame fieldFrame
 				f.questFrame(&frame)

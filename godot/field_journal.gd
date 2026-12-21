@@ -467,12 +467,13 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	else:
 		var can_compare: bool = not e.ready and not e.done and e.has("prize") and not e.prize.is_empty()
 		var comparing: bool = can_compare and book.comparing_reward
+		var clue_first: bool = not comparing and e.has("discovery") and e.has("route_choices")
 		if not e.ready and not e.done:
 			var level := int(e.get("level", 0))
 			var hero := int(book.state.get("level", 1))
 			var hint := level_warning(level, hero)
 			var heading := "[color=#%s]%s[/color]" % [level_color(level, hero).to_html(false), hint] if hint else ""
-			if can_compare:
+			if can_compare and not clue_first:
 				var label := "‹  Quest details" if comparing else "Compare gear  ›"
 				if heading:
 					heading += "     ·     "
@@ -491,6 +492,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			lines.append(book._quest_prize(e.prize))
 		else:
 			_objective(e, lines, book._quest_prize(e.prize) if e.ready and e.get("prize") else "")
+			if can_compare and clue_first:
+				lines.append("[url=compare_reward:%s][color=#91dbef]Compare gear  ›[/color][/url]" % e.id)
 		if e.get("action") == "story:resume":
 			var fighting: bool = book.state.get("combat", false)
 			book._action(e.action, "Escape combat first" if fighting else e.label, not fighting)
@@ -1038,6 +1041,7 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 			if not e.action and e.label:
 				lines.append("[color=#f3ce87]%s[/color]" % e.label)
 	else:
+		var objective_index := lines.size()
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
 		for hunt in e.get("shared_hunts", []):
 			lines.append("[url=chapter:%s][color=#91dbef]%s[/color][/url]" % [hunt.id, hunt.label])
@@ -1054,6 +1058,8 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 				else:
 					lessons.append("[color=#8de0b2]%s[/color]" % lesson.label)
 			lines.append("\n".join(lessons))
+		if e.get("discovery"):
+			lines.append("[color=#a8cbe1]%s[/color]\n%s" % [e.discovery.source, e.discovery.finding])
 		if e.get("route_choices"):
 			for route in e.route_choices:
 				if route.id:
@@ -1061,6 +1067,10 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 					lines.append("[url=%s][color=#91dbef]%s[/color][/url]" % [route.id, label])
 				else:
 					lines.append("[color=#8de0b2]Tracking   %s[/color]" % route.label)
+			if e.get("discovery") and not (DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")):
+				var summary := "\n".join(lines.slice(objective_index))
+				lines.resize(objective_index)
+				lines.append(summary)
 		elif e.get("patrol_progress"):
 			lines.append(e.patrol_progress)
 		if e.description:

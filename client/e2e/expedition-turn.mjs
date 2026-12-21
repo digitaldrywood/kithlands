@@ -35,11 +35,13 @@ const bellLedger = process.argv.includes("--bell-ledger");
 const keepsakeCamp = process.argv.includes("--keepsake-camp");
 const directedMend = process.argv.includes("--directed-mend");
 const guideSupply = process.argv.includes("--guide-supply");
+const watchLead = process.argv.includes("--watch-lead");
 const turnIns = process.argv.includes("--turn-ins");
 const touchRecovery = process.argv.includes("--touch-recovery");
 const recoverySave = touchRecovery || process.argv.includes("--recovery-save");
 const fromCamp =
   recoverySave ||
+  watchLead ||
   turnIns ||
   guideSupply ||
   directedMend ||
@@ -177,6 +179,7 @@ for (const [hero, skill] of subjects) {
     bellLedger ||
     keepsakeCamp ||
     veteranGuide ||
+    watchLead ||
     turnIns ||
     guideSupply ||
     (fromCamp && process.argv.includes("--pause-guide"))
@@ -189,16 +192,18 @@ for (const [hero, skill] of subjects) {
         env: {
           ...process.env,
           KITHLANDS_PARTY_FIXTURE: save,
-          KITHLANDS_VISIT_FIXTURE: turnIns ? "" : hero,
+          KITHLANDS_VISIT_FIXTURE: watchLead || turnIns ? "" : hero,
           KITHLANDS_PACK_FIXTURE: bellLedger
             ? "ledger"
             : keepsakeCamp
               ? "keepsake"
               : guideSupply
                 ? "guide-supply"
-                : turnIns
-                  ? "turn-ins"
-                  : "",
+                : watchLead
+                  ? "watch-lead"
+                  : turnIns
+                    ? "turn-ins"
+                    : "",
         },
         stdio: "inherit",
       },
@@ -416,6 +421,33 @@ for (const [hero, skill] of subjects) {
       assert(!alive.recovery);
       await page.keyboard.press("m");
       await capture("living-map");
+      assert.deepEqual(errors, []);
+      continue;
+    }
+    if (watchLead) {
+      const quest = (state) => state.quests.find((q) => q.id === "cache");
+      assert.equal(first.guidance, "cache");
+      assert.equal(quest(first).action, "use:altar");
+      assert.match(quest(first).discovery.finding, /silver reed/);
+      const start = await position();
+      await page.keyboard.press("j");
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: join(dir, "lead.png") });
+      const reroute = page.waitForResponse(
+        (r) =>
+          r.url().includes("/step?") &&
+          r.request().postDataJSON()?.action === "chest:track:crown" &&
+          r.ok(),
+        { timeout: 8000 },
+      );
+      await page.mouse.click(786, 455);
+      const chosen = await (await reroute).json();
+      assert.equal(quest(chosen).action, "use:crown");
+      assert.deepEqual(quest(chosen).discovery, quest(first).discovery);
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: join(dir, "override.png") });
+      await page.keyboard.press("Escape");
+      assert.deepEqual(await position(), start);
       assert.deepEqual(errors, []);
       continue;
     }

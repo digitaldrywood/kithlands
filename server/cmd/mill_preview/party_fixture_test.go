@@ -89,6 +89,17 @@ func TestPartyFixture(t *testing.T) {
 		f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
 	}
 	switch os.Getenv("KITHLANDS_PACK_FIXTURE") {
+	case "watch-lead":
+		f.warp(f.place("hermit").point)
+		if !f.questAction("quest:accept:cache") {
+			t.Fatal("missing watch offer")
+		}
+		f.warp(f.place("cache").point)
+		if !f.useFacility(f.place("cache"), "") {
+			t.Fatal("missing first seal")
+		}
+		f.warp(f.rules.Spawn)
+		f.journalAction("pin:cache")
 	case "turn-ins":
 		readyCraftOrders(f)
 	case "guide-supply":
