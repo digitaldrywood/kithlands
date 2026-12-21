@@ -844,6 +844,20 @@ try {
     assert.equal(trace[0].predicted > 0, !flank);
     if (dodge) await page.keyboard.down("e");
     await shot("warning");
+    if (process.argv.includes("--windup")) {
+      assert(!flank && !dodge);
+      for (const [fraction, stage] of [
+        [0.5, "windup"],
+        [0.22, "peak"],
+      ]) {
+        const sample = await waitFor(
+          (f) =>
+            !f.warning || f.warning.remaining <= warning.remaining * fraction,
+        );
+        assert(sample.warning && sample.warning.remaining > 0);
+        await shot(stage);
+      }
+    }
     if (groundSpell.flag === "rush") assert.equal(warning.travel, 0.64);
     if (groundSpell.flag === "rush" && !dodge) {
       for (const [left, stage] of [

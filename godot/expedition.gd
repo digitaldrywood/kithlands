@@ -1440,8 +1440,7 @@ func receive(data: Dictionary) -> void:
 			)
 			var focus: Variant = null
 			if hostile:
-				if actors[entity.id].kind in ["bat", "wolf"]:
-					actors[entity.id].reduced_windup = shelf.settings.values.motion > 0
+				actors[entity.id].reduced_windup = shelf.settings.values.motion > 0
 				focus = Actor.enemy_focus(entity, data.party)
 				if focus == null and not data.combat and dist < 2.6:
 					focus = hero

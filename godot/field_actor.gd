@@ -409,6 +409,8 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direc
 			_creature.prepare_dive(info, reduced_windup)
 		elif kind == "wolf":
 			_creature.prepare_rush(info, reduced_windup)
+		elif kind in ["goblin", "slime"]:
+			_creature.prepare_spell(kind, info, reduced_windup)
 		if _livery != info.get("livery", "") or _identity != info.kind:
 			_coat(info.get("livery", ""), info.kind, info.get("variant") == "regional")
 			if ground:

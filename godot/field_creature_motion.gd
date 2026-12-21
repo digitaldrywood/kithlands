@@ -22,6 +22,8 @@ var _travel := Vector3.BACK
 var _parts := {}
 var stun_left := 0.
 var _sag := 0.
+var _spell := Vector2.ZERO
+var _spell_goal := Vector2.ZERO
 var _brace := 0.
 var _brace_goal := 0.
 var _rushing := false
@@ -157,6 +159,35 @@ func bind(body: Node3D) -> void:
 					_parts[str(part.name)] = part
 
 
+func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
+	_spell_goal = Vector2.ZERO
+	var cue := "rockfall" if kind == "goblin" else "acid"
+	if info.get("windup_cue", "") != cue or stun_left > 0. or info.get("follow_up", false):
+		return
+	var duration := float(info.get("duration", 0.))
+	var left := float(info.get("remaining", 0.))
+	if duration <= 0. or left <= 0. or info.get("radius", 0.) <= 0.:
+		return
+	var progress := clampf(1. - left / duration, 0., 1.)
+	var drive := smoothstep(.77, .96, progress)
+	_spell_goal = Vector2(smoothstep(.02, .60, progress) * (1. - drive), drive)
+	if reduced:
+		_spell_goal *= .48
+
+
+func _rockfall(body: Node3D) -> void:
+	var lift := _spell.x
+	var drive := _spell.y
+	body.rotation.x += -.18 * lift + .29 * drive
+	body.rotation.y += .19 * lift - .12 * drive
+	_parts.Cowl.rotation.x += -.14 * lift - .18 * drive
+	_parts.Cowl.rotation.y -= .19 * lift - .12 * drive
+	_parts.HandR.rotation += Vector3(-1.85 * lift - .95 * drive, -.18 * lift, .82 * lift + .15 * drive)
+	_parts.HandL.rotation += Vector3(-1.56 * lift - .71 * drive, .11 * lift, -.88 * lift - .17 * drive)
+	_parts.ElbowR.rotation.x -= .65 * lift
+	_parts.ElbowL.rotation.x -= .69 * lift
+
+
 func prepare_rush(info: Dictionary, reduced: bool) -> void:
 	var travel := float(info.get("opener_travel", 0.))
 	var windup := float(info.get("duration", 0.)) - travel
@@ -209,6 +240,11 @@ func advance(
 	var contact := lerpf(.59, .32, _running)
 	var reach := lerpf(.47, .708, _running) if kind == "wolf" else lerpf(.291, .362, _running)
 	var step := distance * contact / reach
+	if kind in ["goblin", "slime"]:
+		var target := Vector2.ZERO if actor.throwing else _spell_goal
+		_spell = _spell.lerp(target, 1. - exp(-dt * (18. if target != Vector2.ZERO else 10.)))
+		if _spell.length_squared() < .000001:
+			_spell = Vector2.ZERO
 	if kind == "bat":
 		_climb = lerpf(_climb, _climb_goal, 1. - exp(-dt * 14.))
 		_fold = lerpf(_fold, _fold_goal, 1. - exp(-dt * 19.))
@@ -320,6 +356,7 @@ func advance(
 				- landing * .23
 				- _opening * .14
 			)
+			stretch *= 1. - .30 * _spell.x + .25 * _spell.y
 			var width := 1. / sqrt(stretch)
 			rig.scale = actor._rest_scale * Vector3(width, stretch, width)
 			rig.rotation.x = .067 * gait - .061 * flinch
@@ -327,11 +364,11 @@ func advance(
 			rig.quaternion = _tilt * rig.quaternion
 			rig.position.y += _slope.z * rig.position.z
 			_parts.Fronds.rotation = Vector3(
-				.13 * sin(phase * 4.2) - .25 * gait + .37 * hit - .19 * _opening - .45 * flinch,
+				.13 * sin(phase * 4.2) - .25 * gait + .37 * hit - .19 * _opening - .45 * flinch - .51 * _spell.x + .52 * _spell.y,
 				.08 * sin(phase * 2),
 				.13 * sin(phase * 3.14)
 			)
-			var gape := .11 * sin(phase * 3.4) + .42 * _opening - .19 * hit
+			var gape := .11 * sin(phase * 3.4) + .42 * _opening - .19 * hit + .78 * _spell.x - .19 * _spell.y
 			_parts.PalpL.rotation = Vector3(-.12 * hit + .12 * bounce, -gape, -.14 * _opening)
 			_parts.PalpR.rotation = Vector3(-.12 * hit + .12 * bounce, gape, .14 * _opening)
 			body.rotation.y = .087 * sin(phase * 3.1) + hit * .16
@@ -355,6 +392,7 @@ func advance(
 				# Stay under the hips in a bent-knee run. Load the leading
 				# leg during the punch and rise over it during recovery.
 				rise = rise * .59 - .024 * motion - .037 * _opening - .018 * hit
+				rise -= .032 * _spell.x + .094 * _spell.y
 			rig.position.y = rise * size
 			rig.position.z = size * ((.28 if wolf else .19) * hit - .157 * flinch)
 			_plant = rig.position.z / size
@@ -441,6 +479,8 @@ func advance(
 				_parts.ElbowL.rotation.x = -.18 - .19 * pump - .37 * _opening + .24 * hit
 				if actor.throwing:
 					_throw(body, actor.attack, actor.THROW_PEAK)
+				elif _spell != Vector2.ZERO:
+					_rockfall(body)
 				_parts.Chin.rotation.x = (
 					.062 + .045 * sin(phase * 3.4) + .34 * _opening + .12 * flinch
 				)
@@ -735,6 +775,8 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 func revive(rig: Node3D, size: Vector3) -> void:
 	_sag = 0.
+	_spell = Vector2.ZERO
+	_spell_goal = Vector2.ZERO
 	_brace = 0.
 	_brace_goal = 0.
 	_rushing = false

@@ -19,6 +19,8 @@ func _run() -> void:
 		for quiet in [true, false]:
 			_dive(rate, quiet)
 			_rush(rate, quiet)
+			for shape in ["goblin", "slime"]:
+				_spell(shape, rate, quiet)
 	if failed:
 		quit(1)
 		return
@@ -178,6 +180,55 @@ func _track(rate: int, size: float, bite := false) -> void:
 	_check(braking < 5. * size and drag < .4 * size, label + " slid during braking")
 	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
 	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
+	actor.free()
+
+
+func _spell(shape: String, rate: int, quiet: bool) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.reduced_windup = quiet
+	var cue := "rockfall" if shape == "goblin" else "acid"
+	var record := {"id": "caster", "kind": shape, "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "Windup", "name": "Caster", "duration": 2., "radius": 2., "aoe_x": 0., "aoe_z": 3., "windup_cue": cue}
+	actor.spawn(record, true)
+	actor.rotation.y = 0.
+	var strength := .48 if quiet else 1.
+	var boots := []
+	var drift := 0.
+	var rig = actor._creature
+	for tick in range(3 * rate):
+		record.remaining = maxf(0., 2. - float(tick) / rate)
+		if tick == rate * 2:
+			record.cast = ""
+			record.radius = 0.
+		actor.update(record, true, 2., Vector3.BACK)
+		actor._process(1. / rate)
+		var points := _feet(actor)
+		if tick == 0:
+			boots = points
+		for i in points.size():
+			drift = maxf(drift, boots[i].distance_to(points[i]))
+		if shape == "slime":
+			_check(absf(actor.rig.basis.determinant() - 1.) < .001, "Acid volume")
+		if tick == rate:
+			if shape == "slime":
+				_check(actor.rig.scale.y < 1. - .09 * strength and absf(rig._parts.PalpL.rotation.y) > .36 * strength, "Acid compression")
+			else:
+				_check(rig._parts.ElbowR.global_position.y > .72 and rig._parts.ElbowL.global_position.y > .63, "Rockfall arm lift")
+			_project(actor, actor.shadow.material_override)
+		if tick == 2 * rate - 1:
+			_check(rig._spell.y > .65 * strength, "Missing release")
+	_check(drift < .003, "Rockfall boot drift %.5f" % drift)
+	_check(rig._spell.is_zero_approx(), "Stale spell pose")
+	record.remaining = .7
+	record.radius = 2.
+	record.cast = "Windup"
+	for patch in [{"windup_cue": "forge"}, {"stun_left": .4}, {"follow_up": true}]:
+		var other := record.duplicate()
+		other.merge(patch, true)
+		actor.update(other, true, 2., Vector3.BACK)
+		actor._process(1. / rate)
+		_check(rig._spell.is_zero_approx(), "Unrelated cue")
 	actor.free()
 
 
