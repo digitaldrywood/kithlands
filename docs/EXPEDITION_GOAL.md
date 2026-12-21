@@ -532,6 +532,7 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] [Follow the Cinderling’s ash prints from the jar across the bridge](EXPEDITION_PROGRESS.md#december-19--the-cinderlings-trail) in the browser. Check the worn approaches and keep the drains clear.
 - [x] [Recess the heat channels at bridge crossings](EXPEDITION_PROGRESS.md#december-19--reef-schools-and-kiln-bridges) and preserve the rails and their lights.
 - [x] Flowing molten lava
+- [x] [The Last Bloom planter](EXPEDITION_PROGRESS.md#december-21--the-last-bloom-planter)
 - [x] Procedural volcanic rock and obsidian · [fractured columns and reef shelves](proofs/expedition-geology-oQpIUqFI/README.md)
 - [x] [Clear kelp from the reef shelves and vary the hot fissures](EXPEDITION_PROGRESS.md#december-17--kelp-clearance-and-reflected-lava). Review both benchmark arrivals, clean views and three close-ups in Chrome.
 - [x] [Restore solid reef shelves and clear nearby coral](EXPEDITION_PROGRESS.md#december-17--reef-visibility) in the browser. Inspect both regions from four camera angles.

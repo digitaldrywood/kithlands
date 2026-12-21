@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · The Last Bloom planter
+
+In 6854ae44 eight iron lobes and folded brass leaves mark the planting bed on Ashfall’s kiln. Compare [the two rims](proofs/expedition-bloom-bed-UCcfAoFS/rim.webp) at a matched camera angle and [the full plaza with and without the interface](proofs/expedition-bloom-bed-UCcfAoFS/rook.webp). The bed uses the existing kiln mesh and material. Its high points stay below 6 cm and its inner edge clears the wheel hub.
+
+Ran FIELD_PROFILE=1 FIELD_PORT=22614 bash scripts/expedition.command build and node client/e2e/expedition-benchmark.mjs 22614. Inspected both regions in Chrome and saved [the measurements](proofs/expedition-bloom-bed-UCcfAoFS/report.json). The native Metal comparison remains open. Headless field_kiln_test.gd and field_ash_silk_test.gd passed, along with 16 terrain tests and the client build.
+
+In ed66d05c the saved quest test now checks the cable before the repair and the return to Miner Linn afterward. The full run found a stale third fixture for completed orders. TestNearestTurnIn, TestResumeQuarryRepair and TestShelfRecovery passed on the corrected fixture.
+
 ## December 21 · Choosing a party crafter
 
 In efbdc568, Tess offers a [choice in portrait](proofs/expedition-crafter-qfLTMJNv/portrait.webp) when the party has the ingredients and a trained ally. [Pay for a batch](proofs/expedition-crafter-qfLTMJNv/paid.webp) or [take control of Mira](proofs/expedition-crafter-qfLTMJNv/craft.webp) and walk to the apothecary. Switching costs nothing. [Fenn’s shipment](proofs/expedition-crafter-qfLTMJNv/shipment.webp) shows the total cost for both batches and flags ingredients needed for another order.
