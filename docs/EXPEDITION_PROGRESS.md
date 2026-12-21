@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Ashfall fruiting branches
+
+Build 624876c2 adds supported emberfruit branches, follows changes in orchard elevation and keeps leaves visible when the camera looks away from the hero. See the [matched close-up, arrivals and camera angles](proofs/expedition-grafts-3x8cLijY/README.md). The supports and fruit share the existing root meshes. Fruit on the branches is decorative.
+
+Headless field_botany_test.gd checked winding, clearance, elevation, vertex placement and a maximum of 256 triangles per graft. Headless field_exterior_test.gd covered nine homelands. Headless Chrome matched 15 benchmark poses, plus the separate canopy comparison, and showed the hero from eight orbit angles. The app passed local signature verification and headless arrival. Native Metal image review is still pending. The earlier Go suite passed on 10786488. A fresh run includes the ferry changes.
+
 ## December 20 · Which drop will I loot
 
 Build 4dcc33d2 ties gold brackets to the loot shortcut’s actual target, whether it’s a [fallen bat](proofs/expedition-lootfocus-TBJbdYXD/live-drop.webp) or a [pouch](proofs/expedition-lootfocus-TBJbdYXD/beside.webp). An [arrow above the chest](proofs/expedition-lootfocus-TBJbdYXD/behind.webp) points toward a drop outside the view or behind the prompt. When two drops share the same click location, reachable loot takes priority. Quest items win ties within reach. Repeated clicks can still cycle through the pile.

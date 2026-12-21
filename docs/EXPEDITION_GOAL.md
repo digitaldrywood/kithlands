@@ -527,6 +527,8 @@ SECOND BENCHMARK — ASHFALL ORCHARD
 
 Create a dramatic volcanic fantasy environment featuring:
 
+- [x] [Support low fruiting branches and preserve leaves when looking away from the party.](EXPEDITION_PROGRESS.md#december-20--ashfall-fruiting-branches)
+
 - [x] [Follow the Cinderling’s ash prints from the jar across the bridge](EXPEDITION_PROGRESS.md#december-19--the-cinderlings-trail) in the browser. Check the worn approaches and keep the drains clear.
 - [x] [Recess the heat channels at bridge crossings](EXPEDITION_PROGRESS.md#december-19--reef-schools-and-kiln-bridges) and preserve the rails and their lights.
 - [x] Flowing molten lava
