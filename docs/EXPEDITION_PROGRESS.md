@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Map for the spirit walk
+
+Build ab26ad76 opens a recovery map with M or the Map button after releasing. The server supplies the same route used for the next arrow and walking distance. The view shows the spirit and body over existing exploration fog. It excludes ordinary objectives, gathering, coach controls and click-to-travel. Inspecting the route neither sets a path nor changes the selected quest. M, Escape, the close button or a right-click returns to the walk.
+
+Ran go test ./cmd/mill_preview -run '^Test(Graveyard|ShelfRecovery|Fallen)' -count=1 from server, Godot headlessly on scripts/atlas_test.gd and --check-only on godot/expedition.gd. The first Chrome run exposed a minimap offset that left the new chart offscreen. Added a check for map placement, center and quest preservation. Repeated node client/e2e/expedition-turn.mjs 22380 --recovery-save after the fix. Inspected the [48 m crossing and return to ordinary play](proofs/expedition-spiritmap-a4fsMF9d/route.webp) and [portrait chart](proofs/expedition-spiritmap-a4fsMF9d/portrait.webp). The test checks unchanged position across map inspection and uses the Map button at the body. The local Mac app passed signature verification and headless startup. Both local servers served the updated pack and the two development saves matched their backups. Physical tablet and native rendering checks remain open.
+
 ## December 20 · Resuming a spirit walk
 
 Build e25acac1 makes the saved adventure describe the action available after defeat. F8 shows Release spirit, Walk to body with the remaining route distance, or Reclaim body when close enough and in sight. Reclaiming restores the pinned quest. The preview also shows the guide’s current cue, the role and need for a tracked project, or the handoff description when an order is ready.
