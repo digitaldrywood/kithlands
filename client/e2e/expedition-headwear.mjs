@@ -163,7 +163,7 @@ try {
   await page.goto("http://127.0.0.1:" + port + "/");
   await arrival("creator");
   await shot("ready");
-  if (touch) {
+  async function pinch(prefix) {
     const input = await ctx.newCDPSession(page);
     const gesture = async (type, radius) => {
       const touchPoints = radius
@@ -180,10 +180,11 @@ try {
       for (let i = 1; i <= 7; i++)
         await gesture("touchMove", opening ? 43 + i * 10 : 113 - i * 10);
       await gesture("touchEnd", 0);
-      await shot(opening ? "pinch-armor" : "pinch-return");
+      await shot(prefix + (opening ? "pinch-armor" : "pinch-return"));
     }
     await input.detach();
   }
+  if (touch) await pinch("");
   const choosePath = (index, count) => {
     const fraction = (index + 0.5) / count;
     return press(
@@ -400,6 +401,22 @@ try {
         await shot("outfits");
         const warden = await caption(true);
         const hunter = await caption(false);
+        const inspect = () => press(touch ? 595 : 640, 149);
+        if (touch) await pinch("pair-");
+        else {
+          await page.mouse.move(520, 245);
+          for (const delta of [120, -120]) {
+            for (let i = 0; i < 5; i++) {
+              await page.mouse.wheel(0, delta);
+              await page.waitForTimeout(90);
+            }
+            await shot(delta > 0 ? "pair-wheel" : "pair-return");
+          }
+        }
+        await inspect();
+        await shot("inspect-alden");
+        assert(warden.equals(await caption(true)));
+        assert(hunter.equals(await caption(false)));
         const previewPair = async (name) => {
           const right = await caption(false);
           await press(touch ? 225 : 1065, touch ? 896 : 465);
@@ -432,6 +449,9 @@ try {
             196 + 111 * Math.floor(i / 3),
           );
           await shot("pair-" + founder.id, 1100);
+          await inspect();
+          await shot("inspect-" + founder.id);
+          await inspect();
           if (!touch) {
             const previews = new Set();
             const current = await caption(true);

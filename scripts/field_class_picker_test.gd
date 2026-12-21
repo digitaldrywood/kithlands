@@ -335,10 +335,35 @@ func _check_paired_lessons(gallery: Founding) -> void:
 		var selected := gallery.path
 		var other := gallery.alternate
 		var twin := gallery.twin
+		var span := gallery.camera.size
+		assert(gallery.inspect_pair.visible and not gallery.inspect_pair.disabled)
+		gallery.inspect_pair.pressed.emit()
+		assert(gallery.camera.size < span * .6)
+		assert(gallery.actor.attire.relics.inspect_hands and twin.attire.relics.inspect_hands)
+		assert(is_equal_approx(gallery.actor.position.x, -twin.position.x))
+		assert(gallery.actor.position.x < 0. and gallery.actor.position.x == gallery.actor.goal.x)
+		assert(twin.position.x == twin.goal.x)
+		assert(gallery.path == selected and gallery.alternate == other)
+		gallery.inspect_pair.pressed.emit()
+		assert(is_equal_approx(gallery.camera.size, span))
+		var solo_zoom := gallery.zoom
+		var wheel := InputEventMouseButton.new()
+		wheel.pressed = true
+		wheel.button_index = gallery.zoom_in_button
+		for tick in 6:
+			gallery._rotate(wheel)
+		assert(gallery.pair_zoom == 1.85 and gallery.zoom == solo_zoom)
+		var pinch := InputEventMagnifyGesture.new()
+		pinch.factor = .45
+		gallery._rotate(pinch)
+		assert(gallery.pair_zoom == 1. and gallery.zoom == solo_zoom)
+		gallery.inspect_pair.pressed.emit()
 		gallery.practice.pressed.emit()
+		assert(is_equal_approx(gallery.camera.size, span))
 		assert(gallery.comparing and gallery.outfits and gallery.twin == twin)
 		assert(gallery.path == selected and gallery.alternate == other)
 		assert(gallery.actor.practicing and twin.practicing)
+		assert(not gallery.actor.attire.relics.inspect_hands and not twin.attire.relics.inspect_hands)
 		assert(gallery.actor.healing == (hero.classes[selected].role == "Healer"))
 		assert(twin.healing == (hero.classes[other].role == "Healer"))
 		for model in [gallery.actor, twin]:
@@ -352,6 +377,7 @@ func _check_paired_lessons(gallery: Founding) -> void:
 			assert(gallery.path == other and gallery.alternate == selected)
 		else:
 			assert(not gallery.twin and gallery.comparison == Founding.Comparison.SKILLS)
+			assert(not gallery.inspect_pair.visible and not gallery.actor.attire.relics.inspect_hands)
 		assert(commands.is_empty())
 
 

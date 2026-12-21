@@ -111,6 +111,8 @@ var outfits: bool:
 		return comparison == Comparison.OUTFITS
 var alternate := 1
 var twin: PreviewActor
+var inspect_pair: Button
+var pair_zoom := 1.
 var next_outfit: Button
 var take_outfit: Button
 var comparing := false
@@ -233,6 +235,8 @@ func _ready() -> void:
 	arrival.add_theme_constant_override("icon_max_width", 54)
 	arrival.pressed.connect(_request_hero)
 	arrival.hide()
+	inspect_pair = _button(func(): _frame_pair(1. if pair_zoom > 1. else 1.85))
+	inspect_pair.hide()
 	edit_button = _button(_toggle_style)
 	zoom_button = _button(_toggle_zoom)
 	armor_button = _button(_toggle_armor)
@@ -376,15 +380,18 @@ func _sync_outfits() -> void:
 		twin = null
 	crop.visible = not comparing or outfits
 	figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS if crop.visible else SubViewport.UPDATE_DISABLED
-	preview.tooltip_text = "Drag to turn both outfits" if outfits else "Drag to turn. Pinch or scroll to zoom."
+	preview.tooltip_text = "Drag to turn. Pinch or scroll to zoom."
 	for disk in figures.get_children():
 		if disk is MeshInstance3D:
 			disk.scale.x = 1.76 if outfits else 1.
+	inspect_pair.disabled = not actor
 	next_outfit.disabled = not actor
 	take_outfit.disabled = not actor
 	if not actor:
 		return
 	if not outfits:
+		pair_zoom = 1.
+		actor.attire.relics.inspect_hands = false
 		_label_practice()
 		actor.position.x = 0.
 		actor.goal.x = 0.
@@ -400,21 +407,37 @@ func _sync_outfits() -> void:
 	_label_practice()
 	twin.attire.refresh([], option.role, option.title, option)
 	twin.rotation.y = actor.rotation.y
-	var span := maxf(4.12, height * 1.36) * (1.09 if h.id in ["sol", "brin"] else 1.)
+	_frame_pair(pair_zoom)
+	next_outfit.accessibility_name = "Next outfit after " + option.title
+	take_outfit.accessibility_name = "Select " + option.title + ", " + option.starter_armor + ", " + _weapon(option)
+
+
+func _frame_pair(value: float) -> void:
+	if not twin or not actor:
+		return
+	if value > 1. and (actor.practicing or twin.practicing):
+		_cancel_practice()
+	pair_zoom = clampf(value, 1., 1.85)
+	inspect_pair.accessibility_name = "Show both full outfits" if pair_zoom > 1. else "Inspect both sets of armor"
+	var span := maxf(4.12, height * 1.36) * (1.09 if actor.kind in ["sol", "brin"] else 1.)
+	var weight := (pair_zoom - 1.) / .85
+	for model in [actor, twin]:
+		model.attire.relics.inspect_hands = pair_zoom > 1.
+	var chest := STAGE.inspection_center(_head, actor.kind).y - height * .13
+	var focus := Vector3.UP * lerpf(span * .182, chest, weight)
+	span /= pair_zoom
 	camera.size = span
 	camera.h_offset = 0.
 	camera.v_offset = 0.
 	framing = 0.
-	var focus := Vector3.UP * (span * .182)
 	camera.position = focus + Vector3(0., 1., 7.)
 	camera.look_at(focus)
-	camera.environment.ambient_light_energy = studio_ambient
-	actor.position.x = -span * .224
+	camera.environment.ambient_light_energy = studio_ambient * (1. + .18 * weight)
+	actor.position.x = -span * lerpf(.224, .245, weight)
 	actor.goal.x = actor.position.x
 	twin.position.x = -actor.position.x
 	twin.goal.x = twin.position.x
-	next_outfit.accessibility_name = "Next outfit after " + option.title
-	take_outfit.accessibility_name = "Select " + option.title + ", " + option.starter_armor + ", " + _weapon(option)
+	panel.queue_redraw()
 
 
 func _mannequin(h: Dictionary) -> PreviewActor:
@@ -566,6 +589,13 @@ func _touch_span() -> float:
 	return points[0].distance_to(points[1])
 
 
+func _preview_zoom(value: float) -> void:
+	if outfits:
+		_frame_pair(value)
+	else:
+		_zoom(value)
+
+
 func _rotate(event: InputEvent) -> void:
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
@@ -573,12 +603,13 @@ func _rotate(event: InputEvent) -> void:
 		preview_touches[event.index] = event.position
 		if preview_touches.size() == 2:
 			pinch_span = maxf(1., _touch_span())
-			pinch_zoom = zoom
-	if not outfits and event is InputEventMagnifyGesture and preview_touches.is_empty():
-		_zoom(zoom * event.factor)
+			pinch_zoom = pair_zoom if outfits else zoom
+	var current := pair_zoom if outfits else zoom
+	if event is InputEventMagnifyGesture and preview_touches.is_empty():
+		_preview_zoom(current * event.factor)
 	if event is InputEventMouseButton and event.pressed:
-		if not outfits and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			_zoom(zoom + (.22 if event.button_index == zoom_in_button else -.22))
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_preview_zoom(current + (.22 if event.button_index == zoom_in_button else -.22))
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		drag = event.pressed
 	if event is InputEventMouseMotion and drag:
@@ -586,8 +617,8 @@ func _rotate(event: InputEvent) -> void:
 		turn += event.relative.x * 0.014
 	if event is InputEventScreenDrag and preview_touches.has(event.index):
 		preview_touches[event.index] = event.position
-		if not outfits and preview_touches.size() == 2:
-			_zoom(pinch_zoom * _touch_span() / pinch_span)
+		if preview_touches.size() == 2:
+			_preview_zoom(pinch_zoom * _touch_span() / pinch_span)
 		elif pinch_span == 0.:
 			manual_angle = true
 			turn += event.relative.x * 0.014
@@ -817,6 +848,7 @@ func _practice() -> void:
 	if not actor or exploring or begin.disabled or actor.practicing or (twin and twin.practicing):
 		return
 	if twin:
+		_frame_pair(1.)
 		twin.play_lesson(roster[index].classes[alternate].role == "Healer", reduced_motion)
 	elif comparing:
 		_toggle_comparison()
@@ -999,8 +1031,11 @@ func _layout_classes() -> void:
 		comparisons.append(_button(_specialize.bind(classes.size())))
 		classes.append(button)
 	crop.position = card.position + Vector2(0, 48 if outfits else 0)
-	crop.size.y = 318 if outfits else 398
+	crop.size.y = 311 if outfits else 398
 	preview.position.y = -48 if outfits else 0
+	inspect_pair.visible = outfits and count > 1
+	inspect_pair.position = card.position + Vector2(181, 49)
+	inspect_pair.size = Vector2(96, 38)
 	for b in [next_outfit, take_outfit]:
 		b.visible = outfits and count > 1
 		b.size = Vector2(213, 44)
@@ -1208,8 +1243,9 @@ func _draw_gallery(h: Dictionary) -> void:
 		var skill: Dictionary = h.lineage_preview
 		var box := _plate(heritage_button, heritage)
 		panel.draw_texture_rect(HUD.ICONS[skill.icon], Rect2(x + 7, 541, 30, 30), false)
-		var label := "%s  ·  Lv %d  ·  %d heroes" % [h.lineage_skill, h.lineage_level, skill.min_party]
-		_text(label, x + 38, 562, 264, _fit_size(bold, label, 264, 16), GOLD, true)
+		var requirement := "Needs level %d and %d heroes" % [h.lineage_level, skill.min_party]
+		_text(h.lineage_skill, x + 38, 553, 264, 16, GOLD, true)
+		_text(requirement, x + 38, 571, 264, 15, DIM)
 		_chevron(Rect2(x + 300, box.position.y, 30, box.size.y), not heritage)
 	else:
 		_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 560, 332, 16, DIM, true)
@@ -1367,6 +1403,8 @@ func _draw_comparison(h: Dictionary) -> void:
 
 
 func _draw_outfits(h: Dictionary) -> void:
+	var inspect := _plate(inspect_pair, pair_zoom > 1.)
+	_text("Full view" if pair_zoom > 1. else "Inspect", inspect.position.x, inspect.position.y + 25, inspect.size.x, 16, GOLD, true)
 	for i in 2:
 		var option: Dictionary = h.classes[path if i == 0 else alternate]
 		var x := card.position.x + 9 + 220 * i
@@ -1566,7 +1604,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var size := _fit_size(regular, detail, w - 52, 16)
 	_text(detail, x + 43, lesson.position.y + 45, w - 52, size, MILK)
 	var rank := "Lv %d   ·   %s" % [first.rank_level, first.rank_name]
-	var signature := "Lv %d   ·   %s   ·   %d heroes" % [first.level, c.signature, first.party]
+	var signature := "%s   ·   Needs Lv %d + %d heroes" % [c.signature, first.level, first.party]
 	var y := lesson.end.y + 22
 	var inspected := path if portrait else _inspected_class(h.classes)
 	if inspected != path:
@@ -1574,11 +1612,12 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	else:
 		if portrait:
 			y += 5.
-			_text(rank + "      ›      " + signature, x, y, detail_width, 17, GOLD, true)
+			var path_text := rank + "      ›      " + signature
+			_text(path_text, x, y, detail_width, _fit_size(bold, path_text, detail_width, 17), GOLD, true)
 		else:
 			_text(rank, x, y, w, 16, MILK, true)
 			y += 23.
-			_text(signature, x, y, w, 17, GOLD, true)
+			_text(signature, x, y, w, _fit_size(bold, signature, w, 17), GOLD, true)
 		panel.draw_multiline_string(
 			regular, Vector2(x, y + 21), c.description, HORIZONTAL_ALIGNMENT_CENTER,
 			detail_width - 1, 16, 2, DIM
