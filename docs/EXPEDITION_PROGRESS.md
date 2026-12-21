@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Movement request timing
+
+In 21c7c5eb movement starts, stops and sharp turns can use the next free request while steady movement keeps the normal polling interval. The browser forwards completed responses directly to Godot. Native builds continue using HTTPRequest. Both paths share section validation, failure handling and the one-request limit.
+
+Ran node client/e2e/expedition-turn.mjs PORT --input-lag in headless Chrome on 22750 and 22753. [Samples](proofs/expedition-response-WYcfZFFv/samples.json) cover 16 presses or releases each for Fenn and Rook per build. Across 32 inputs the median time from automation starting the key event to observing its matching movement request fell from 81.5 to 57.5 ms. The longest fell from 206 to 100 ms. This measures dispatch only. Rook’s press median rose from 68.5 to 75 ms while the release median fell from 122.5 to 73.5 ms. Rook averaged 49 FPS in the revised run with 52 replies compared with 52.8 FPS and 34 replies before. Short runs on one Mac cannot establish sustained performance.
+
+On 22753 the combat click moved Rook 2.97 m. Browser tests expedition-quick-save.mjs and expedition-shelf-failure.mjs checked the [handoff and resume](proofs/expedition-response-WYcfZFFv/switch.webp), lost replies and retries. Headless Godot passed field_loot_order_test.gd, field_save_queue_test.gd and field_sections_test.gd. The earlier movement-only build also passed field_jump_test.gd and the Aftershock clock test.
+
 ## December 21 · Live movement through the starter squares
 
 On 1c921058 the [Glasshouse Hollow](proofs/expedition-live-3kTHku5i/fenn.webp) and [Ashfall Orchard](proofs/expedition-live-3kTHku5i/rook.webp) cameras matched with the HUD on and off. Inspected all four 1280 × 720 originals. The [fixed tour](proofs/expedition-live-3kTHku5i/fixed.json) with Alden measured 60 FPS in each window using FIELD_PROFILE=1 FIELD_PORT=22751 bash scripts/expedition.command build and node client/e2e/expedition-benchmark.mjs 22751 on a private server. That tour suspends polling and holds the camera fixed.
