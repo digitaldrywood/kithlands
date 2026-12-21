@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Choosing a party crafter
+
+In efbdc568, Tess offers a [choice in portrait](proofs/expedition-crafter-qfLTMJNv/portrait.webp) when the party has the ingredients and a trained ally. [Pay for a batch](proofs/expedition-crafter-qfLTMJNv/paid.webp) or [take control of Mira](proofs/expedition-crafter-qfLTMJNv/craft.webp) and walk to the apothecary. Switching costs nothing. [Fenn’s shipment](proofs/expedition-crafter-qfLTMJNv/shipment.webp) shows the total cost for both batches and flags ingredients needed for another order.
+
+Inspected Chrome runs of node client/e2e/expedition-council.mjs 22612 alden with --shipment, --crafter, --crafter --portrait and --crafter --pay. Go tests covered reloading before crafting, insufficient gold, unavailable allies and assigning the batch to either competing order. The local Mac app passed signature verification and a headless launch. Both local web packs matched the build and both development saves matched their backups.
+
 ## December 21 · Coals at the bread stall
 
 The completion braziers in Alden’s, Kest’s and Rook’s homelands now use the old gemstone tips as a low bed of coals. A shared flame samples the existing water texture for turbulence. Compare [the stall](proofs/expedition-coals-pbFtNVSB/stall.webp), [three moments during the hand-in](proofs/expedition-coals-pbFtNVSB/animated.webp) and [Reduced Motion](proofs/expedition-coals-pbFtNVSB/still.webp). The fire is a camera-facing effect with depth testing. Each visible lit bowl adds one transparent draw. Between 9e6eed2b and a344846b the Brotli-compressed main pack grew by 1,201 bytes.
