@@ -375,6 +375,52 @@ func TestRecruitCompletedSave(t *testing.T) {
 	}
 }
 
+func TestRecoverHomecomingGear(t *testing.T) {
+	for _, mode := range []string{"missing", "bag", "vault", "claimed"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			id := "kest"
+			d := f.story(id)
+			f.storyAction("story:" + id)
+			f.Chapters[id] = len(d.Steps)
+			if mode != "missing" {
+				f.chronicleReward(d)
+				if mode == "vault" {
+					i := len(f.Equipment) - 1
+					f.Vault = append(f.Vault, f.Equipment[i])
+					f.Equipment = f.Equipment[:i]
+				}
+				if mode != "claimed" {
+					delete(f.Marks, "heirloom:"+id)
+				}
+			}
+			path := filepath.Join(t.TempDir(), "handoff.json")
+			for range 2 {
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				g, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				count := 0
+				for _, gear := range slices.Concat(g.Equipment, g.Vault) {
+					if gear.Heirloom == id {
+						count++
+					}
+				}
+				if count != 1 || g.Marks["heirloom:"+id] != 1 || g.Gold != f.Gold || g.Progress.XP != f.Progress.XP {
+					t.Fatal("incorrect handoff", count, g.Marks)
+				}
+				if mode == "missing" && (len(g.Recent) != 1 || g.Recent[0].GearHeroID != id || g.Recent[0].GearID == "") || mode != "missing" && len(g.Recent) != 0 {
+					t.Fatal("incorrect receipt", g.Recent)
+				}
+				f = g
+			}
+		})
+	}
+}
+
 func TestReserveHomecomingTraining(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

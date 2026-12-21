@@ -650,6 +650,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	f.chronicleStep(d, i)
 	if i+1 == len(d.Steps) {
 		delete(f.PriorStories, d.ID)
+		delete(f.Marks, "legacy_council:"+d.ID)
 		heirloom := f.chronicleReward(d)
 		reward := heirloom.Name
 		joining := !f.unlocked(d.ID)

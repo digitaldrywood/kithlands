@@ -202,6 +202,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.decodeExpedition(b, &saved); err != nil {
 		return nil, err
 	}
+	legacyStory := saved.StoryEdition == 0
 	switch saved.Version {
 	case 1:
 		// Only a copy of the legacy save is supplied by the launcher. Resolve
@@ -322,10 +323,21 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	// Finish the handoff without repeating the chapter's rewards. A replay
 	// can have a completion mark while its current chapter is still underway.
 	if id := f.soloID(); id != "" {
-		if n := len(f.story(id).Steps); n > 0 && f.Chapters[id] == n {
+		d := f.story(id)
+		complete := len(d.Steps) > 0 && f.Chapters[id] == len(d.Steps)
+		if complete || legacyStory && f.Marks["legacy_council:"+id] > 0 {
+			var gear fieldItem
+			if complete {
+				gear = f.chronicleReward(d)
+			}
 			f.finishSolo(id)
 			f.warp(f.rules.Spawn)
 			f.Progress.Message = "Journey complete. Your company is back at camp."
+			if gear.ID != "" {
+				paid := f.receipt(d.Name, 0, 0, gear.Name, "")
+				paid.GearID, paid.GearHeroID = gear.ID, id
+				f.Progress.Message += " • " + gear.Name
+			}
 		}
 	}
 	if !f.restoreGraveyard() {

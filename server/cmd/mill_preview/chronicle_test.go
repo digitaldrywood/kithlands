@@ -513,6 +513,37 @@ func TestChronicleMigration(t *testing.T) {
 	}
 }
 
+func TestLegacyCouncilContinuation(t *testing.T) {
+	f := fresh(t)
+	f.StoryEdition = 0
+	f.Chapters = map[string]int{}
+	for _, d := range f.storyDefs {
+		f.unlock(d.ID)
+		f.Chapters[d.ID] = councilVisit
+	}
+	path := filepath.Join(t.TempDir(), "legacy.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range f.storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !g.contractReady(g.contract(d.ID)) || !g.visitReady(d.ID) || len(g.finishedNotes(d)) != councilVisit || !g.storyAction("story:chapter:"+d.ID) {
+				t.Fatal("lost access or skipped the council", g.Chapters[d.ID])
+			}
+			for i := councilVisit; i < len(d.Steps); i++ {
+				playChapter(t, g, d, i)
+			}
+			if g.soloID() != "" || len(g.finishedNotes(d)) < len(d.Steps) || g.Marks["heirloom:"+d.ID] != 1 || g.Recent[0].Gold != 0 || g.Recent[0].XP != 0 || g.Recent[0].GearHeroID != d.ID {
+				t.Fatal("incorrect continuation payout or history", g.Recent)
+			}
+		})
+	}
+}
+
 func pendingHomecoming(t *testing.T, f *fieldSession, d storyDef) {
 	t.Helper()
 	if !f.storyAction("story:" + d.ID) {

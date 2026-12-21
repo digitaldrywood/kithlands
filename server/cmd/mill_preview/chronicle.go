@@ -141,9 +141,11 @@ func (f *fieldSession) migrateChapters(s *expedition) error {
 			return fmt.Errorf("invalid chapter for %s", id)
 		}
 		if s.StoryEdition == 0 && n == councilVisit && s.Unlocked[id] {
-			// Completed legacy stories keep their contract access. Replaying
-			// them offers the new chapters and their one-time rewards.
-			s.Chapters[id] = len(d.Steps)
+			if s.Marks == nil {
+				s.Marks = make(map[string]int)
+			}
+			s.Marks["completed_origin:"+id] = 1
+			s.Marks["legacy_council:"+id] = 1
 		}
 	}
 	if !f.validBells(s) {
@@ -239,6 +241,9 @@ func (f *fieldSession) keepFinishedStory(d storyDef) {
 }
 
 func (f *fieldSession) finishedNotes(d storyDef) []storyNote {
+	if f.Marks["legacy_council:"+d.ID] > 0 {
+		return f.journalNotes(d, f.Chapters[d.ID])
+	}
 	if prior, ok := f.PriorStories[d.ID]; ok && f.Chapters[d.ID] < len(d.Steps) {
 		saved := fieldSession{economy: f.economy}
 		saved.Marks = prior
@@ -521,6 +526,15 @@ func (f *fieldSession) chronicleReward(d storyDef) fieldItem {
 	key := "heirloom:" + d.ID
 	if f.Marks[key] > 0 {
 		return fieldItem{}
+	}
+	for _, items := range [][]fieldItem{f.Equipment, f.Vault} {
+		for _, item := range items {
+			if item.Heirloom == d.ID {
+				f.questItem(key, 1)
+				f.dirty = true
+				return fieldItem{}
+			}
+		}
 	}
 	hero := f.hero(d.ID)
 	piece := f.classPiece(hero, d.Chronicle.Reward)
