@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Tracked offer shield
+
+In 3e5cb1ea the tracked offer carries the tracker’s gold shield in the world, on the minimap and on the atlas. Other offers retain a plain exclamation mark. I inspected [Fenn’s vials](proofs/expedition-crest-w1PmcxOi/fenn-start.webp), [map](proofs/expedition-crest-w1PmcxOi/fenn-start-map.webp) and [clean view](proofs/expedition-crest-w1PmcxOi/fenn-start-clean.webp), then [Rook’s jar](proofs/expedition-crest-w1PmcxOi/rook-start.webp), [map](proofs/expedition-crest-w1PmcxOi/rook-start-map.webp) and [clean view](proofs/expedition-crest-w1PmcxOi/rook-start-clean.webp) in headless Chrome. Both opening offers were accepted after toggling the HUD and map using node client/e2e/expedition-turn.mjs 22731 --hero=fenn --opening --arrival-pair and the same command for rook. Headless atlas_test.gd, field_sign_test.gd and field_quest_hosts_test.gd passed, as did five client tests, Prettier and the client build. Native visual comparison remains open.
+
 ## December 21 · First quest sightlines
 
 In the browser build for f459f115, I checked [Fenn](proofs/expedition-return-z8LlNoBx/fenn-start.webp) and [Glasshouse Hollow without the HUD](proofs/expedition-return-z8LlNoBx/fenn-start-clean.webp), then [Rook](proofs/expedition-return-z8LlNoBx/rook-start.webp) and [Ashfall Orchard without the HUD](proofs/expedition-return-z8LlNoBx/rook-start-clean.webp). The vial table and ember jar are visible five metres away at screen right. Each has its own marker, though another gold marker competes with it on the left. Both quest offers and acceptances passed in headless Chrome using node client/e2e/expedition-turn.mjs 22729 --hero=fenn --opening --arrival-pair and the same command with --hero=rook. These views still need matching native captures.
