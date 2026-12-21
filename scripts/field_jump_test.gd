@@ -1241,6 +1241,14 @@ func _canter_lead(model: String, rate: int) -> void:
 			for i in 2:
 				var left: Vector3 = previous[mount._legs[i]]
 				clearance = minf(clearance, left.distance_to(previous[mount._legs[i + 2]]))
+		var look := mount._crest.rotation.y + mount._poll.rotation.y
+		if yaw == 0.:
+			check(absf(look) < .01, model + " looks away on straight")
+		else:
+			check(look * inside > .09 and absf(look) < .22, model + " head should lead bend")
+		if not (mount._wings or mount._plumes or mount._tail):
+			var sweep := mount._dock.rotation.y + mount._switch.rotation.y
+			check(absf(sweep) < .01 if yaw == 0. else sweep * inside < -.07, model + " tail should trail bend")
 		turns.append(correct)
 		check(abs(final_beats - correct) <= 1, model + " missing or extra final hoofbeat")
 		check(correct >= 3 and wrong == 0, "%s %d Hz yaw %.1f inside %.0f correct %d wrong %d" % [model, rate, yaw, inside, correct, wrong])

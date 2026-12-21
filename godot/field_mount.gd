@@ -774,10 +774,11 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			hoof_position = leg.contact
 			hoofbeat.emit(false)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
+	_crest.rotation.y = -.78 * turn_lean
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + (leap.neck_pitch if leap else 0.)
 	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait + (leap.head_pitch if leap else 0.)
 	_glance = lerpf(_glance, glance, 1. - exp(-dt * 5.))
-	_poll.rotation.y = _glance + .061 * sin(_time * 1.04) * (1. - _weight)
+	_poll.rotation.y = _glance - .48 * turn_lean + .061 * sin(_time * 1.04) * (1. - _weight)
 	_ears[0].rotation.z = .26 * pow(maxf(.0, sin(_time * 2.82)), 12.)
 	_ears[1].rotation.z = -.35 * pow(maxf(.0, sin(_time * 1.71)), 16.)
 	if _wings:
@@ -804,6 +805,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		_tail[3].rotation.x = .09 * sin(_time * 2.3)
 	else:
 		_dock.rotation.x = .32 * _weight + .1 * sin(beat) * gait
+		_switch.rotation.y = lerpf(_switch.rotation.y, .82 * _dock.rotation.y, 1. - exp(-dt * 7.))
+		_dock.rotation.y = .63 * turn_lean
 		_dock.rotation.z = .18 * sin(_time * 2.1)
 		_switch.rotation.x = .24 * _weight + .13 * sin(beat - .89) * gait
 		_switch.rotation.z = .23 * sin(_time * 2.1 - 1.)
