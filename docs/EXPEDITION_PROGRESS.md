@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Ashfall vent clearance
+
+In a1939eb7 cinder trees grow shorter on low banks near active vents. The [comparison](proofs/expedition-vent-uyrTOzlf/compare.webp) shows the original on the left and the revision on the right. The tree at the plaza retains its canopy and fruit. The vent is visible in [all nine sampled views](proofs/expedition-vent-uyrTOzlf/sweep.webp). Godot ran field_botany_test.gd and field_exterior_test.gd headlessly using a fresh world for the exterior checks. Chrome recorded 43 images and all 435 camera positions matched the original browser run. This supersedes the obstruction in the previous viewer capture. Native Metal comparison remains open.
+
 ## December 21 · Checking the camera paths
 
 In ccc4e15a the [browser viewer](proofs/expedition-review-om8donsF/viewer.webp) can step through each sweep. FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 53782 and the route verifier recorded 43 browser images and 435 camera positions. Eight deliberately invalid reports failed verification. Headless Chrome passed playback, scrubbing and switching regions. The last vent frame shows foreground leaves obscuring the view. Native Metal matching and visual approval remain open.
