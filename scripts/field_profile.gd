@@ -789,6 +789,8 @@ func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> 
 	var arm := (camera.global_position - focus).slide(Vector3.UP).normalized()
 	if place == "fenn":
 		arm = -arm
+	var label := place + ("-vent" if vent else "-coast")
+	var poses: Array[Dictionary] = []
 	for frame in 145:
 		var t := frame / 144.
 		var yaw := lerpf(-.6, .6, t)
@@ -800,8 +802,10 @@ func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> 
 		camera.global_position = focus + distance * (arm.rotated(Vector3.UP, yaw) + Vector3.UP * elevation)
 		camera.look_at(focus)
 		await RenderingServer.frame_post_draw
+		poses.append({"camera": _benchmark_camera(), "hud": game.hud.visible})
+		if game.hud.visible or game.sky.visible:
+			_failed = true
 		if frame % 18 == 0:
-			var label := place + ("-vent" if vent else "-coast")
 			var key := "%s%02d" % [label, frame / 18]
 			_capture_motion(key, {
 				"frame": frame, "yaw": yaw, "radius": distance, "elevation": elevation,
@@ -809,6 +813,8 @@ func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> 
 			})
 			if OS.has_feature("web"):
 				await _wait_for_capture(key)
+	for i in poses.size():
+		print("PROFILE path ", label, " ", i, " ", JSON.stringify(poses[i]))
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
 	camera.transform = original

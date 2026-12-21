@@ -10,9 +10,13 @@ header,footer{justify-content:space-between}
 h1{font:clamp(22px,3vw,34px) Georgia;margin:.25em 0}
 b{font:13px Georgia;letter-spacing:.23em;color:#d5b477}
 select,button{border:1px solid #756444;color:inherit;background:#14262d;border-radius:6px;padding:10px;font:inherit}
-figure{position:relative;margin:14px 0;aspect-ratio:16/9;overflow:hidden}
+figure{position:relative;margin:14px auto;aspect-ratio:16/9;max-width:1280px;overflow:hidden}
+#motion:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px}
+#frame{flex:1;min-width:120px}
+#sample{font-variant-numeric:tabular-nums;min-width:11em}
+button{cursor:pointer;min-width:5em}
 img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
-#new{clip-path:inset(0 0 0 var(--split))}
+#new{clip-path:inset(0 0 0 var(--split,0%))}
 figure input{opacity:0;cursor:ew-resize;touch-action:none}
 figure:focus-within{outline:2px solid #ffdc95}
 i{position:absolute;left:var(--split);height:100%;border-left:2px solid ivory;pointer-events:none;filter:drop-shadow(0 1px 3px black)}
@@ -20,9 +24,9 @@ i:after{content:"↔";position:absolute;background:#132127;color:ivory;border:1p
 a{color:#f5d69b}label{gap:5px}input{accent-color:#dcaa5e}p{color:#9eb6bf;font-size:14px;line-height:1.55}
 </style>
 <header><div><b>KITHLANDS</b><h1>Terrain studies</h1></div>
-<nav><select id="land" aria-label="Region"><option value="fenn">Glasshouse Hollow</option><option value="rook">Ashfall Orchard</option></select>
-<select id="platform" aria-label="Renderer"><option value="mac">Mac · Metal</option><option value="web">Chrome · WebGL</option></select>
-<select id="angle" hidden aria-label="Camera">
+<nav><label>Region <select id="land"><option value="fenn">Glasshouse Hollow</option><option value="rook">Ashfall Orchard</option></select></label>
+<label data-metal>Platform <select id="platform"><option value="mac">Mac · Metal</option><option value="web">Chrome · WebGL</option></select></label>
+<label id="scene">Scene <select id="angle" hidden>
 <option value="">Arrival</option>
 <!-- orbit -->
 <option value="-orbit-80">Turn −80°</option>
@@ -38,33 +42,104 @@ a{color:#f5d69b}label{gap:5px}input{accent-color:#dcaa5e}p{color:#9eb6bf;font-si
 <option value="-night">Night</option>
 <option value="-weather">Weather · Performance</option>
 <!-- /exposures -->
-</select>
+</select></label>
 <label><input id="hud" type="checkbox"> Show HUD</label></nav></header>
-<figure><img id="old" alt="Original terrain"><img id="new" alt="Revised terrain"><i></i>
-<input id="wipe" type="range" min="0" max="100" value="50" aria-label="Percentage of original view"></figure>
-<footer><a id="before">Before ↗</a><span>Drag or use the arrow keys to compare</span><a id="after">After ↗</a></footer>
-<p>Matched camera positions at 1280 × 720. These rendering tests place Alden in both regions. Quest text comes from the test party’s camp. Fish, particles and lighting continue moving between captures.</p>
+<section id="motion" hidden aria-label="Camera sweep">
+<button id="play" type="button">Play</button>
+<input id="frame" type="range" min="0" max="8" step="1" value="0" aria-label="Camera sample">
+<output id="sample" for="frame"></output>
+</section>
+<figure>
+<img data-split id="old" alt="Original terrain">
+<img id="new" alt="Revised terrain">
+<i data-split></i>
+<input data-split id="wipe" type="range" min="0" max="100" value="50" aria-label="Percentage of original view">
+</figure>
+<footer>
+<a data-split id="before">Before ↗</a>
+<span data-split>Drag or use the arrow keys to compare</span>
+<a id="after">After ↗</a>
+</footer>
+<span id="status" role="status"></span>
+<p>Original PNGs at 1280 × 720. Fish, particles and lighting can change between captures.</p>
 <script>
 const el=id=>document.getElementById(id)
-function loadViews(){
- for(const option of el('angle').querySelectorAll('[data-land]')){
-  option.hidden=option.dataset.land!==el('land').value
-  if(option.hidden && option.selected)el('angle').value=''
- }
- const angle=el('angle').value
- const hud=el('hud')
- hud.disabled=!!angle
- hud.closest('label').style.display=angle?'none':'flex'
- const suffix=angle || (hud.checked?'':'-clean')
- for(const [phase,id] of [['before','old'],['after','new']]){
-  const src=el('platform').value+'_'+phase+'-'+el('land').value+suffix+'.png'
-  el(id).src=src
-  el(phase).href=src
- }
+const frame=el('frame')
+const angle=el('angle')
+const platform=el('platform')
+const series=[['after','new']]
+if(el('old'))series.unshift(['before','old'])
+el('scene').style.display=angle.hidden?'none':'flex'
+let timer,playing=false,revision=0
+function pause(){
+ playing=false
+ clearTimeout(timer)
+ el('play').textContent='Play'
 }
-function adjust(){document.documentElement.style.setProperty('--split',el('wipe').value+'%')}
-el('wipe').oninput=adjust
-for(const id of ['land','platform','angle','hud'])el(id).onchange=loadViews
-loadViews();adjust()
+function loadViews(){
+ pause()
+ for(const option of angle.querySelectorAll('[data-land]')){
+  option.hidden=option.dataset.land!==el('land').value
+  option.disabled=option.hidden
+  if(option.hidden && option.selected)angle.value=''
+ }
+ const hud=el('hud')
+ hud.disabled=!!angle.value
+ hud.closest('label').style.display=angle.value?'none':'flex'
+ el('motion').hidden=!angle.selectedOptions[0].hasAttribute('data-motion')
+ showImages()
+}
+async function showImages(){
+ const current=++revision
+ const moving=!el('motion').hidden
+ const index=frame.valueAsNumber
+ const suffix=moving?angle.value+frame.value.padStart(2,'0'):angle.value || (el('hud').checked?'':'-clean')
+ const images=series.map(([phase,id])=>{
+  const image=new Image()
+  image.src=(platform?.value || 'web')+'_'+phase+'-'+el('land').value+suffix+'.png'
+  return {phase,id,image}
+ })
+ try{
+  await Promise.all(images.map(({image})=>image.decode()))
+ }catch{
+  if(current===revision){
+   pause()
+   el('status').textContent='Could not load the selected scene.'
+  }
+  return
+ }
+ if(current!==revision)return
+ for(const {phase,id,image} of images){
+  image.id=id
+  image.alt=el(id).alt
+  el(id).replaceWith(image)
+  el(phase).href=image.src
+ }
+ el('status').textContent=''
+ if(!moving)return
+ const label='Sample '+(index+1)+' / 9 · Frame '+index*18
+ el('sample').value=label
+ frame.setAttribute('aria-valuetext',label)
+ if(playing)timer=setTimeout(()=>{
+  frame.valueAsNumber=(index+1)%9
+  showImages()
+ },350)
+}
+el('play').onclick=()=>{
+ if(playing)return pause()
+ playing=true
+ el('play').textContent='Pause'
+ showImages()
+}
+frame.oninput=()=>{pause();showImages()}
+angle.onchange=()=>{frame.value='0';loadViews()}
+const wipe=el('wipe')
+if(wipe){
+ wipe.oninput=()=>document.documentElement.style.setProperty('--split',wipe.value+'%')
+ wipe.oninput()
+}
+if(platform)platform.onchange=loadViews
+for(const id of ['land','hud'])el(id).onchange=loadViews
+loadViews()
 </script>
 </html>

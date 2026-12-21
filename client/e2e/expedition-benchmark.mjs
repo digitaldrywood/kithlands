@@ -1,5 +1,6 @@
 // Use FIELD_PROFILE=1 or FIELD_DEATH=1 with scripts/expedition.command web.
 // For the death study set FIELD_DEATH=1 on this capture as well.
+import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -54,7 +55,8 @@ const buildingViews = [
     (key) => prefix + "-" + key,
   ),
 );
-const arcViews = ["fenn-coast", "rook-coast", "rook-vent"].flatMap((prefix) =>
+const arcs = ["fenn-coast", "rook-coast", "rook-vent"];
+const arcViews = arcs.flatMap((prefix) =>
   Array.from({ length: 9 }, (_, i) => prefix + "0" + i),
 );
 
@@ -98,7 +100,7 @@ async function readViews(path, expected, platform, prefix) {
   const views = new Map();
   if (
     report?.errors.length ||
-    !lines.some((line) => line.includes("PROFILE finished")) ||
+    lines.filter((line) => line.trim() === "PROFILE finished").length !== 1 ||
     lines.some((line) => line.includes("PROFILE incomplete"))
   )
     throw Error("Incomplete benchmark run in " + path);
@@ -119,40 +121,88 @@ async function readViews(path, expected, platform, prefix) {
       throw Error("Missing " + key + " in " + path);
   }
   if (platform) {
-    for (const key of ["fenn", "rook"]) {
+    const images = new Set();
+    if (report && new Set(report.shots).size !== report.shots.length)
+      throw Error("Repeated browser shot in " + path);
+    for (const key of expected) {
       const camera = views.get(key);
+      if (camera[1] !== 1280 || camera[2] !== 720)
+        throw Error("Expected a 1280x720 view for " + key);
       if (
-        camera[1] !== 1280 ||
-        camera[2] !== 720 ||
+        arrivals.includes(key) &&
+        !key.endsWith("-clean") &&
         JSON.stringify(camera) !== JSON.stringify(views.get(key + "-clean"))
       )
-        throw Error("Expected a matching 1280x720 HUD pair for " + key);
-      const frames = await Promise.all(
-        [key, key + "-clean"].map(async (label) => {
-          const file = report
-            ? join(dirname(path), label + ".png")
-            : prefix + "-" + label + ".png";
-          const image = await readFile(file);
+        throw Error("Mismatched HUD pair for " + key);
+      const file = report
+        ? join(dirname(path), key + ".png")
+        : prefix + "-" + key + ".png";
+      const image = await readFile(file);
+      if (
+        image.length < 45 ||
+        image.toString("hex", 0, 8) !== "89504e470d0a1a0a" ||
+        image.readUInt32BE(16) !== camera[1] ||
+        image.readUInt32BE(20) !== camera[2] ||
+        image.subarray(-8, -4).toString("ascii") !== "IEND"
+      )
+        throw Error("Invalid benchmark PNG " + file);
+      const digest = createHash("sha256").update(image).digest("hex");
+      if (images.has(digest)) throw Error("Duplicate benchmark image " + file);
+      images.add(digest);
+    }
+    if (expected.includes(arcViews[0])) {
+      for (const arc of arcs) {
+        const start = "PROFILE path " + arc + " ";
+        const samples = lines.filter((line) => line.startsWith(start));
+        if (samples.length !== 145)
+          throw Error("Incomplete camera path " + arc);
+        let previous;
+        for (const [i, sample] of samples.entries()) {
+          const label = start + i + " ";
+          if (!sample.startsWith(label))
+            throw Error("Out of sequence " + label);
+          const camera = checkView(
+            label,
+            JSON.parse(sample.slice(label.length)),
+          );
           if (
-            image.length < 45 ||
-            image.toString("hex", 0, 8) !== "89504e470d0a1a0a" ||
-            image.readUInt32BE(16) !== camera[1] ||
-            image.readUInt32BE(20) !== camera[2] ||
-            image.subarray(-8, -4).toString("ascii") !== "IEND"
+            camera[1] !== 1280 ||
+            camera[2] !== 720 ||
+            (previous &&
+              (camera[0] !== previous[0] ||
+                camera.slice(3).every((value, k) => value === previous[k + 3])))
           )
-            throw Error("Invalid benchmark PNG " + file);
-          return image;
-        }),
-      );
-      if (frames[0].equals(frames[1]))
-        throw Error("Duplicate HUD frames for " + key);
+            throw Error("Invalid camera movement " + label);
+          if (
+            i % 18 === 0 &&
+            JSON.stringify(camera) !==
+              JSON.stringify(views.get(arc + String(i / 18).padStart(2, "0")))
+          )
+            throw Error("Capture differs from path " + label);
+          views.set(arc + "/" + i, camera);
+          previous = camera;
+        }
+      }
     }
   }
   return views;
 }
 
+const route = [...arrivals, ...buildingViews, ...geologyViews, ...arcViews];
+if (process.argv[2] === "--verify-route") {
+  await readViews(process.argv[3], route, "web");
+  console.log(
+    "Verified",
+    route.length,
+    "browser views and",
+    arcs.length * 145,
+    "camera samples",
+  );
+  process.exit(0);
+}
 if (
   [
+    "--compare-route",
     "--compare-arrivals",
     "--compare-geology",
     "--compare-buildings",
@@ -161,14 +211,16 @@ if (
 ) {
   const survey = process.argv[2].slice("--compare-".length);
   const expected =
-    survey === "arrivals"
-      ? arrivals
-      : survey === "buildings"
-        ? [...arrivals, ...buildingViews, ...(ashTrail ? orchardViews : [])]
-        : survey === "lens"
-          ? [...arrivals, ...lensViews]
-          : [...arrivals, ...geologyViews, ...arcViews];
-  const strict = survey === "arrivals";
+    survey === "route"
+      ? route
+      : survey === "arrivals"
+        ? arrivals
+        : survey === "buildings"
+          ? [...arrivals, ...buildingViews, ...(ashTrail ? orchardViews : [])]
+          : survey === "lens"
+            ? [...arrivals, ...lensViews]
+            : [...arrivals, ...geologyViews, ...arcViews];
+  const strict = survey === "arrivals" || survey === "route";
   if (strict && !process.argv[5])
     throw Error(
       "Expected browser report.json, Metal log and native PROFILE_OUT prefix",
@@ -194,7 +246,9 @@ if (
     )
       throw Error("Mismatched camera for " + key);
   }
-  console.log("Matched", first.size, survey, "camera poses");
+  console.log("Matched", expected.length, survey, "camera poses");
+  if (survey === "route")
+    console.log("Matched", first.size - expected.length, "camera path samples");
   process.exit(0);
 }
 

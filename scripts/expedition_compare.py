@@ -1,4 +1,4 @@
-"""Assemble an offline split view of four 1280x720 benchmark series."""
+"""Review browser captures or compare before and after series at 1280x720."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -12,17 +12,28 @@ def build():
     for platform in ["mac", "web"]:
         for stage in ["before", "after"]:
             parser.add_argument(
-                f"--{platform}-{stage}", required=True, type=Path,
+                f"--{platform}-{stage}", required=platform == "web" and stage == "after", type=Path,
                 help="Path prefix before -fenn.png or a folder containing fenn.png",
             )
     parser.add_argument("--geology", action="store_true", help="Include FIELD_GEOLOGY formation views")
+    parser.add_argument("--glass", action="store_true", help="Include nine FIELD_GLASS architecture views")
+    parser.add_argument("--coast", action="store_true", help="Include FIELD_COAST_MOTION samples and geology")
     parser.add_argument("--orbit", action="store_true", help="Include four FIELD_ORBIT views per scene")
     parser.add_argument("--air", action="store_true", help="Include FIELD_AIR shaft and vent views")
     parser.add_argument("--exposures", action="store_true", help="Include FIELD_EXPOSURES light and weather views")
     paths = vars(parser.parse_args())
-    formations = {}
-    if paths.pop("geology"):
-        formations = {"fenn": ["-atoll"], "rook": ["-basalt", "-caldera"]}
+    metal = bool(paths["mac_before"] or paths["mac_after"])
+    split = bool(paths["web_before"])
+    if metal and not (paths["mac_before"] and paths["mac_after"] and split):
+        parser.error("Metal comparison requires --mac-before, --mac-after, --web-before and --web-after")
+    coast = paths.pop("coast")
+    views = {"fenn": [], "rook": []}
+    if paths.pop("geology") or coast:
+        views["fenn"].append("-atoll")
+        views["rook"].extend(["-basalt", "-caldera"])
+    if paths.pop("glass"):
+        for region, building in [("fenn", "glasshouse"), ("fenn", "dispensary"), ("rook", "kiln")]:
+            views[region].extend(f"-{building}-{angle}" for angle in ["entry", "roof", "threshold"])
     exposures = paths.pop("exposures")
     air = paths.pop("air")
     orbit = paths.pop("orbit")
@@ -34,9 +45,14 @@ def build():
     if exposures:
         suffixes.extend(["-noon", "-night", "-weather"])
     sources = {}
+    paths = {key: path for key, path in paths.items() if path is not None}
     for group, path in paths.items():
-        for region in ["fenn", "rook"]:
-            for suffix in suffixes + formations.get(region, []):
+        for region, scenes in views.items():
+            shots = suffixes + scenes
+            if coast:
+                for arc in (["coast", "vent"] if region == "rook" else ["coast"]):
+                    shots.extend(f"-{arc}{frame:02d}" for frame in range(9))
+            for suffix in shots:
                 view = f"{region}{suffix}.png"
                 src = path / view if path.is_dir() else Path(f"{path}-{view}")
                 with src.open("rb") as f:
@@ -51,15 +67,27 @@ def build():
     for name, src in sources.items():
         copyfile(src, dest / name)
     page = Path(__file__).with_suffix(".html").read_text()
-    if formations:
-        options = "".join(
-            f'<option data-land="{region}" value="{suffix}">{suffix[1:].title()}</option>'
-            for region, views in formations.items()
-            for suffix in views
-        )
-        arrival = '<option value="">Arrival</option>'
-        page = page.replace(arrival, arrival + options)
-    if air or orbit or exposures or formations:
+    page = "".join(
+        line for line in page.splitlines(keepends=True)
+        if (metal or "data-metal" not in line) and (split or "data-split" not in line)
+    )
+    if not metal:
+        title = "Browser comparison" if split else "Browser review only"
+        page = page.replace("Terrain studies", title + " · Chrome WebGL")
+    if not split:
+        page = page.replace("Revised terrain", "Browser capture")
+        page = page.replace('<a id="after">After ↗</a>', '<a id="after" download>Download PNG</a>')
+    options = "".join(
+        f'<option data-land="{region}" value="{suffix}">{suffix[1:].replace("-", " · ").title()}</option>'
+        for region, scenes in views.items()
+        for suffix in scenes
+    )
+    if coast:
+        options += '<option value="-coast" data-motion>Coast · Camera sweep</option>'
+        options += '<option value="-vent" data-land="rook" data-motion>Caldera vent · Camera sweep</option>'
+    arrival = '<option value="">Arrival</option>'
+    page = page.replace(arrival, arrival + options)
+    if air or orbit or exposures or options:
         page = page.replace('id="angle" hidden', 'id="angle"')
     for group, enabled in [("orbit", orbit), ("air", air), ("exposures", exposures)]:
         if not enabled:
