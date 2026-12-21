@@ -215,6 +215,8 @@ var touch_tip_left := 0.0
 var attackers := {}
 var inspected_slot := -1
 var inspection_left := 0.
+var _portrait_hover := -1
+var _portrait_delay := 0.
 var overlay_areas: Array[Rect2] = []
 var skill_obstacles: Array[Rect2] = []
 var toast := ""
@@ -845,7 +847,7 @@ func _place(b: Button, x: float, y: float, w: float, h: float, tip: String) -> v
 	b.position = Vector2(x, y).round()
 	b.size = Vector2(w, h).round()
 	b.accessibility_name = tip
-	b.tooltip_text = "" if b == journal_button or b == route else tip
+	b.tooltip_text = "" if b == journal_button or b == route or b is PARTY_FRAME else tip
 	b.visible = true
 
 
@@ -903,10 +905,6 @@ func _layout() -> void:
 						hint += " (group)"
 					break
 		_place(members[i], 16, 15 + i * 70, 248, 64, hint)
-		if touch:
-			members[i].tooltip_text = ""
-		else:
-			members[i].refresh_hint()
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
 	var shortcut := preload("res://formation_diagrams.gd").shortcut(info.get("formation", "wedge"))
 	var key := "Shift+F"
@@ -1012,6 +1010,28 @@ func _advance_reward(delta: float) -> void:
 	overlay.queue_redraw()
 
 
+func _advance_party_hover(delta: float) -> void:
+	var slot := -1
+	if visible and not bag_open and not receipt_covered and hovered < 0:
+		var control := get_viewport().gui_get_hovered_control()
+		if control is PARTY_FRAME and not control.is_pressed():
+			slot = members.find(control)
+	if slot != _portrait_hover:
+		if inspected_slot == _portrait_hover and inspected_slot >= 0:
+			inspected_slot = -1
+			overlay.queue_redraw()
+		_portrait_hover = slot
+		_portrait_delay = .25
+	if slot < 0:
+		return
+	_portrait_delay -= delta
+	if _portrait_delay <= 0.:
+		if inspected_slot != slot:
+			inspected_slot = slot
+			overlay.queue_redraw()
+		inspection_left = 3.5
+
+
 func _process(delta: float) -> void:
 	if gold_left > 0:
 		gold_left = maxf(0.0, gold_left - delta)
@@ -1023,6 +1043,8 @@ func _process(delta: float) -> void:
 	age = frame_age.call(info, previous, delta) if frame_age.is_valid() else previous + delta
 	if age < previous:
 		_redraw()
+	if not touch:
+		_advance_party_hover(delta)
 	if inspected_slot >= 0:
 		if not members[inspected_slot].is_pressed() and not members[inspected_slot].mend.is_pressed():
 			inspection_left -= delta

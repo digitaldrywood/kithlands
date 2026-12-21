@@ -60,10 +60,14 @@ func _initialize() -> void:
 	var bar := Rect2(81., 41., 114., 15.)
 	assert(Frame.aid_segment(bar, member) == Rect2())
 	member.max_hp = 24
+	plan.order_name = "Iron Steward"
+	plan.reason = "Waiting for tank"
 	member.auto_heal_in = 1.75
 	assert(Frame.auto_heal_label(member, .5) == "1.3s")
 	assert(Frame.auto_heal_label(member, 2.) == "Now")
-	assert(Frame.summary(member, false, 3).contains("automatic heal"))
+	var preview := Frame.hint(member, false, 0, false, 3, ["Ink moth"])
+	assert(preview.contains("6/24 HP") and preview.contains("Targeted by Ink moth"))
+	assert(preview.contains("automatic heal\nTarget   ·   Iron Steward\nWaiting for tank"))
 	assert(Frame.aid_segment(bar, member) == Rect2())
 	member.incoming_heal = 12
 	assert(Frame.auto_heal_label(member, 0.).is_empty())

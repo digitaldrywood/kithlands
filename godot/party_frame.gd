@@ -121,12 +121,13 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 		lines.append("Auto basics · Manual skills" if plan.get("mode") == 0 else plan.label)
 	if plan.has("threat"):
 		lines.append("Threat %d%%" % int(plan.threat))
+	var status := order + "   ·   ".join(lines) + aid
 	if plan.get("order_name", ""):
-		lines.append("Target   ·   " + str(plan.order_name))
+		status += "\nTarget   ·   " + str(plan.order_name)
 	var reason: String = plan.get("reason", "")
 	if reason:
-		lines.append(reason)
-	return order + "   ·   ".join(lines) + aid
+		status += "\n" + reason
+	return status
 
 
 static func attackers(data: Dictionary) -> Dictionary:
@@ -161,7 +162,10 @@ static func warning(names: Array) -> String:
 static func hint(
 	member: Dictionary, leading: bool, slot: int, touch: bool, party_size: int, names: Array = []
 ) -> String:
-	var lines := PackedStringArray([member.name + "   ·   " + member.role])
+	var title: String = member.name + "   ·   " + member.role
+	if member.has("max_hp"):
+		title += "   ·   %d/%d HP" % [member.hp, member.max_hp]
+	var lines := PackedStringArray([title])
 	if member.hp > 0 and names:
 		lines.append(warning(names))
 	if not leading and member.hp > 0:
@@ -227,17 +231,37 @@ static func notice(data: Dictionary, slot: int) -> String:
 
 static func draw_inspection(hud, slot: int) -> void:
 	var lines := PackedStringArray()
-	for line in notice(hud.info, slot).split("\n", false):
+	var colors := PackedColorArray()
+	var text: String = hud.members[slot].accessibility_name
+	var names: Array = hud.attackers.get(hud.info.party[slot].id, [])
+	if names.size() > 1 and hud.font.get_string_size(warning(names), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > 324.:
+		var first: String = "Targeted by " + names[0]
+		text = text.replace(first + ", ", first + "\nAlso targeted by ")
+	for line in text.split("\n", false):
+		var ink: Color = hud.LIGHT
+		if lines.is_empty():
+			ink = hud.GOLD
+		elif line.begins_with("Targeted by") or line.begins_with("Also targeted by"):
+			ink = Color("ffb190")
+		elif line.begins_with("Incoming heal") or line.begins_with("First in line"):
+			ink = Color("96efbf")
+		elif line.begins_with("Target   ·"):
+			ink = Color("90d8fc")
+		elif line.begins_with("Click") or line.begins_with("Tap") or line.begins_with("Party orders") or line.begins_with("Shift-click"):
+			ink = Color("b4c3d4")
 		var rest: String = line
 		while rest:
 			var parts: PackedStringArray = hud._lines(rest, 324., 16)
 			lines.append(parts[0])
+			colors.append(ink)
 			rest = parts[1]
 	var area: Vector2 = hud.sheet.size
-	var extent := Vector2(352, lines.size() * 21 + 18)
+	var extent := Vector2(352, lines.size() * 21 + 26)
 	var portrait := area.y > area.x * 1.25
 	var right := area.x - extent.x - 14.
-	var candidates := [Vector2(right, 280 if portrait else 174), Vector2(14, 284)]
+	var candidates := [Vector2(right, 280 if portrait else 244), Vector2(14, 310)]
+	if not portrait:
+		candidates.append(Vector2(right, maxf(10., area.y - extent.y - 120.)))
 	if hud.reward_left > 0:
 		hud.overlay_areas.append(hud._reward_rect())
 		candidates.insert(0, Vector2(right, hud._reward_rect().end.y + 10.))
@@ -247,7 +271,7 @@ static func draw_inspection(hud, slot: int) -> void:
 	var cost := INF
 	for origin: Vector2 in candidates:
 		var box := Rect2(origin, extent)
-		if box.end.y > area.y - 110:
+		if box.position.y < 10 or box.end.y > area.y - 110:
 			continue
 		var overlap := 0.
 		for obstacle in hud.overlay_areas:
@@ -265,8 +289,11 @@ static func draw_inspection(hud, slot: int) -> void:
 	hud._box(best, hud.BRASS, Color("0c1626fa"))
 	var row := Rect2(best.position + Vector2(14, 9), Vector2(324, 21))
 	for i in lines.size():
-		var ink: Color = hud.GOLD if i == 0 or lines[i].begins_with("Targeted by") else hud.LIGHT
-		hud._text(row, lines[i], 16, ink, HORIZONTAL_ALIGNMENT_LEFT)
+		if i == 1:
+			var start := row.position + Vector2(0, 4)
+			hud.canvas.draw_line(start, start + Vector2(row.size.x, 0), hud.BRASS, 1.)
+			row.position.y += 8
+		hud._text(row, lines[i], 17 if i == 0 else 16, colors[i], HORIZONTAL_ALIGNMENT_LEFT)
 		row.position.y += 21
 
 
