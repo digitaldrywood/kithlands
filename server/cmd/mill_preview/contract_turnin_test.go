@@ -97,6 +97,42 @@ func TestContractPouchDirections(t *testing.T) {
 	}
 }
 
+func TestContractPouchWarning(t *testing.T) {
+	f := lootContractAtReturn(t, "brin", false)
+	f.warp(f.contractGoal().point)
+	ash := f.Drops[0]
+	ash.point = f.anchor().add(point{3, -4})
+	plain := lootPile{point: f.anchor(), ContractDrop: true}
+	unrelated := ash
+	unrelated.ID = "old"
+	unrelated.ContractDrop = false
+	unrelated.point = f.anchor()
+	f.Drops = []lootPile{unrelated, plain, ash}
+	f.reviewContractExit()
+	hint := f.economy.Hunts.Ash.Name + " · 5 m northeast"
+	var frame fieldFrame
+	f.contractFrame(&frame)
+	if !strings.Contains(frame.Story.Description, hint) || !strings.Contains(frame.Story.Description, "to camp") {
+		t.Fatal(frame.Story.Description)
+	}
+	if clue := f.contractExitCard().Clue; !strings.Contains(clue, hint) || !strings.Contains(clue, "battlefield") {
+		t.Fatal(clue)
+	}
+	f.Contract.Ready = false
+	f.meeting.contractRecall = true
+	if clue := f.contractExitCard().Clue; !strings.Contains(clue, hint) || !strings.Contains(clue, "Recall") {
+		t.Fatal(clue)
+	}
+	f.Drops = f.Drops[:2]
+	if hint := f.pouchHint(); hint != "Unclaimed loot · within reach" {
+		t.Fatal(hint)
+	}
+	f.Drops = f.Drops[:1]
+	if f.pouchHint() != "" || strings.Contains(f.contractExitCard().Clue, "battlefield") {
+		t.Fatal("unrelated drop triggered exit warning")
+	}
+}
+
 func TestContractRelicPaths(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		for option, reply := range []string{"claim", "alternative"} {

@@ -780,6 +780,15 @@ async function run() {
       await press("F9");
       await page.waitForTimeout(600);
       await resume("Escape");
+      await press("j");
+      await shot("pouch-journal");
+      const review = frame((f) => f.council?.dismiss === "contract:stay");
+      await page.mouse.click(980, 578);
+      const exit = (await review).council;
+      assert.match(exit.clue, /Bell ash · \d+ m northeast/);
+      assert.match(exit.clue, /battlefield/);
+      await shot("pouch-exit");
+      await press("Escape");
     }
     const card = await open();
     assert.match(card.question, /Choose a relic.*Next contract · Lv 8/);
@@ -795,6 +804,11 @@ async function run() {
     assert(camp.contracts.some((c) => c.id === hero && c.clears === 1));
     await shot("camp");
     if (hero === "brin" && !portrait) {
+      assert(
+        camp.loot.some(
+          (p) => p.near && p.items.some((i) => i.name === "Bell ash"),
+        ),
+      );
       const route = card.errand.choices[1].next_hunt;
       const offer = camp.contracts.find((c) => c.id === hero);
       assert.equal(offer.objective, route);

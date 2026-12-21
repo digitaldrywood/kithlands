@@ -472,6 +472,9 @@ func (f *fieldSession) contractExitCard() *councilCard {
 		warning = f.contractReturnHint() + " Leaving now forfeits the reward and your victory won’t count."
 		leave = answer{ID: "contract:forfeit:" + c.ID, Label: "Forfeit reward and leave"}
 	}
+	if hint := f.pouchHint(); hint != "" {
+		warning += "\n" + hint + ". Unclaimed pouches stay on the battlefield."
+	}
 	return &councilCard{
 		HeroID: c.ID, Name: "Return to camp", Quest: d.Name,
 		Clue: warning, Question: "Leave this contract?", Dismiss: "contract:stay",
@@ -641,6 +644,39 @@ func (p lootPile) fromContract(enemies [2]*foeState) bool {
 	return p.ContractDrop || (p.ID != "" && (p.ID == enemies[0].LootID || p.ID == enemies[1].LootID))
 }
 
+func (f *fieldSession) contractPouch() (*lootPile, bool) {
+	enemies := f.contractEnemies()
+	var closest *lootPile
+	hasAsh := false
+	for i := range f.Drops {
+		p := &f.Drops[i]
+		if !p.fromContract(enemies) {
+			continue
+		}
+		ash := slices.ContainsFunc(p.Items, func(item fieldItem) bool { return item.ID == f.economy.Hunts.Ash.ID })
+		if closest == nil || ash && !hasAsh || ash == hasAsh && f.anchor().dist(p.point) < f.anchor().dist(closest.point) {
+			closest, hasAsh = p, ash
+		}
+	}
+	return closest, hasAsh
+}
+
+func (f *fieldSession) pouchHint() string {
+	p, ash := f.contractPouch()
+	if p == nil {
+		return ""
+	}
+	name := "Unclaimed loot"
+	if ash {
+		name = f.economy.Hunts.Ash.Name
+	}
+	where := "within reach"
+	if !f.inReach(p.point) {
+		where = fmt.Sprintf("%d m %s", max(1, int(math.Round(f.anchor().dist(p.point)))), compassDirection(f.anchor(), p.point))
+	}
+	return name + " · " + where
+}
+
 func (f *fieldSession) campPouchPosition() point {
 	camp := f.rules.Spawn
 	best, clearance := camp, -1.
@@ -765,14 +801,10 @@ func (f *fieldSession) contractCard() *councilCard {
 		question += fmt.Sprintf(" Next contract · Lv %d", contractLevel(c.Tier+1))
 	}
 	notice := ""
-	enemies := f.contractEnemies()
-	ash := f.economy.Hunts.Ash
-	for _, drop := range f.Drops {
-		if !drop.fromContract(enemies) {
-			continue
-		}
+	if drop, hasAsh := f.contractPouch(); drop != nil {
 		notice = "Your unclaimed loot will be waiting at camp."
-		if slices.ContainsFunc(drop.Items, func(item fieldItem) bool { return item.ID == ash.ID }) {
+		if hasAsh {
+			ash := f.economy.Hunts.Ash
 			notice = "Open the glowing pouch at camp for " + ash.Name + "."
 			for _, r := range f.economy.Recipes {
 				if r.Quarry != "" && r.Needs[ash.ID] > 0 {
@@ -780,7 +812,6 @@ func (f *fieldSession) contractCard() *councilCard {
 					break
 				}
 			}
-			break
 		}
 	}
 	if notice != "" {
@@ -1084,7 +1115,10 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		v.Story = storyCard{Wave: f.waveProgress(stage), Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.briefing(c.Tier, c.Route, stage.Objective) + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
 		if c.Ready {
-			v.Story.Description = "Collect your reward and return to camp."
+			v.Story.Description = "Choose a relic to set the patrol for your next hunt."
+			if hint := f.pouchHint(); hint != "" {
+				v.Story.Description += "\n" + hint + ". Your unclaimed pouches travel to camp with the relic."
+			}
 			v.Story.Progress = fmt.Sprintf("%d / %d", len(d.Stages), len(d.Stages))
 		}
 		if stage.Elite != "" {
