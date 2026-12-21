@@ -2590,6 +2590,35 @@ for (const [hero, skill] of subjects) {
         await page.waitForTimeout(700);
         await shot(wide ? "pinch-wide" : "pinch-close");
       }
+      await page.evaluate(async () => {
+        const canvas = document.querySelector("#canvas");
+        const point = (identifier, clientX) =>
+          new Touch({ identifier, target: canvas, clientX, clientY: 346 });
+        const send = async (type, touches, changedTouches) => {
+          canvas.dispatchEvent(
+            new TouchEvent(type, {
+              touches,
+              targetTouches: touches,
+              changedTouches,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+          await new Promise((done) => requestAnimationFrame(done));
+        };
+        const left = point(0, 440);
+        let right = point(1, 800);
+        await send("touchstart", [left], [left]);
+        await send("touchstart", [left, right], [right]);
+        await send("touchend", [right], [left]);
+        for (let i = 1; i <= 10; i++) {
+          right = point(1, 800 - i * 22);
+          await send("touchmove", [right], [right]);
+        }
+        await send("touchend", [], [right]);
+      });
+      await page.waitForTimeout(500);
+      await shot("remaining-finger");
       const [u, v] = await position();
       assert.deepEqual(moves, []);
       assert(Math.max(...headings) - Math.min(...headings) < 0.01);

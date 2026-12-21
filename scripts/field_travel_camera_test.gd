@@ -65,6 +65,7 @@ func _run() -> void:
 	_reset_course(game)
 	_mouse_exit(game, false)
 	_mouse_exit(game, true)
+	_trackpad_view(game)
 	_touch_view(game)
 	_guard_positions(game, game.state.party[slot].hero_id)
 	unload_current_scene()
@@ -247,6 +248,18 @@ func _mouse_exit(game, touch: bool) -> void:
 	game.auto_run = false
 
 
+func _trackpad_view(game) -> void:
+	var gesture := InputEventMagnifyGesture.new()
+	game.lens = 1.
+	var orbit: float = game.orbit
+	for pair in [[2., .5], [1.25, .4], [0., .4], [2., .315], [.1, 1.38]]:
+		gesture.factor = pair[0]
+		game._unhandled_input(gesture)
+		_check(is_equal_approx(game.lens, pair[1]), "Trackpad distance %s" % pair[1])
+	_check(game.orbit == orbit and not game.link.intent.has("go"), "Trackpad pinch moved the party or rotated the camera")
+	game.lens = 1.
+
+
 func _touch_view(game) -> void:
 	game.hud.touch = true
 	for stick in [Vector2.DOWN, Vector2.RIGHT]:
@@ -310,14 +323,21 @@ func _touch_view(game) -> void:
 	game._unhandled_input(second)
 	swipe.position = Vector2(610, 360)
 	game._input(swipe)
-	_check(is_equal_approx(game.lens, .5), "Pinch did not zoom")
+	var magnify := InputEventMagnifyGesture.new()
+	magnify.factor = 2.
+	game._unhandled_input(magnify)
+	_check(is_equal_approx(game.lens, .5), "Pinch did not zoom or counted twice")
 	_check(is_zero_approx(game.orbit) and not game.looking, "Pinch turned the camera")
 	press.pressed = false
 	game._input(press)
 	first.pressed = false
 	game._input(first)
+	swipe.position = Vector2(616, 360)
+	game._input(swipe)
+	_check(not game.looking and is_zero_approx(game.orbit), "Lifting a finger nudged the view")
 	swipe.position = Vector2(660, 360)
 	game._input(swipe)
+	_check(game.looking and is_equal_approx(game.orbit, -.3), "Remaining finger did not orbit from release position")
 	first.index = 2
 	first.pressed = true
 	first.position = Vector2(360, 360)

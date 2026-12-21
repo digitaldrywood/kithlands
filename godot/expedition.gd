@@ -589,7 +589,7 @@ func _drag_view(at: Vector2) -> void:
 		if melee_lift > 0. and absf(delta.y) > absf(delta.x) * .15:
 			tilt = minf(.63, tilt + melee_lift)
 			melee_lift = 0.
-		if view_button != MOUSE_BUTTON_LEFT and orbit_finger < 0:
+		if view_button != MOUSE_BUTTON_LEFT and orbit_finger < 0 and _pinch_span == 0.:
 			travel_bearing = INF
 		elif not is_finite(travel_bearing):
 			travel_bearing = atlas.bearing
@@ -622,12 +622,17 @@ func _input(event: InputEvent) -> void:
 			_view_points[event.index] = event.position
 			if _view_points.size() == 2:
 				lens = clampf(_pinch_lens * _pinch_span / maxf(1., _view_span()), .315, 1.38)
+			else:
+				_drag_view(event.position)
 			get_viewport().set_input_as_handled()
 			return
 		if event is InputEventScreenTouch and not event.pressed and _view_points.has(event.index):
 			_view_points.erase(event.index)
 			if _view_points.is_empty():
 				_end_look()
+			else:
+				view_start = _view_points.values()[0]
+				looking = false
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventScreenDrag and _view_points.has(event.index):
@@ -717,6 +722,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	):
 		return
 	if _field_open():
+		if event is InputEventMagnifyGesture:
+			if _view_points.is_empty() and event.factor > 0. and is_finite(event.factor):
+				lens = clampf(lens / event.factor, .315, 1.38)
+			get_viewport().set_input_as_handled()
+			return
 		if event is InputEventScreenTouch and event.pressed and hud.finger >= 0:
 			if event.index != hud.finger and orbit_finger < 0 and view_button == MOUSE_BUTTON_NONE:
 				orbit_finger = event.index
@@ -967,7 +977,7 @@ func _reset_view() -> void:
 	var moving := link.axis != Vector2.ZERO or auto_run or running_with_mouse
 	var heading := travel_bearing if is_finite(travel_bearing) else atlas.bearing
 	_turn_view(angle_difference(atlas.bearing, heading) if moving else -orbit, -tilt)
-	var scanning := looking and not running_with_mouse and (view_button == MOUSE_BUTTON_LEFT or orbit_finger >= 0)
+	var scanning := looking and not running_with_mouse and (view_button == MOUSE_BUTTON_LEFT or orbit_finger >= 0 or _pinch_span > 0.)
 	travel_bearing = atlas.bearing if scanning else INF
 	lens = 1.
 
