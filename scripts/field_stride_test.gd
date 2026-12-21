@@ -609,7 +609,54 @@ func changing_gait(id: String, hz: int) -> void:
 	hero.free()
 
 
+func brake_turn(id: String, rate: int, side: float, delay: int, packets: int, angle: float) -> void:
+	var actor := Actor.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	var sample := {"hero_id": id, "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
+	actor.spawn(sample, false)
+	var highest := 0.
+	var kick := 0.
+	var last := Vector2.ZERO
+	for tick in rate * 2:
+		if tick % (rate / 10) == 0:
+			if tick >= rate - packets * (rate / 10) and tick < rate:
+				sample.z += .42
+			actor.update(sample, true, 0., null, true)
+		var turning := tick >= rate + delay
+		actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, side * deg_to_rad(angle) if turning else 0.)
+		actor._process(1. / rate)
+		var ankles := Vector2.ZERO
+		for i in 2:
+			var leg: Dictionary = actor.bones._legs[i]
+			ankles[i] = actor.bones.get_bone_global_pose(leg.foot).origin.y
+		if turning:
+			highest = maxf(highest, minf(ankles.x, ankles.y))
+			kick = maxf(kick, maxf(ankles.x - last.x, ankles.y - last.y))
+		last = ankles
+	var label := "%s %d Hz brake %+.0f delay %d" % [id, rate, side, delay]
+	label += " packets %d angle %d" % [packets, angle]
+	print(label, " support ", highest, " rise ", kick)
+	check(highest <= .122, label + " lost support")
+	check(kick * rate < 4., label + " restarted swing")
+	check(actor.bones._pivot_step == 1., label + " did not settle")
+	actor.free()
+
+
 func run() -> void:
+	if "--brake-turn" in OS.get_cmdline_user_args():
+		for id in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
+			for rate in [30, 60, 120]:
+				for side in [-1., 1.]:
+					for delay in [0, rate / 10, rate / 5]:
+						brake_turn(id, rate, side, delay, 5, 90.)
+		for packets in range(1, 10):
+			for side in [-1., 1.]:
+				for angle in [45., 90., 135., 178.]:
+					for delay in [0, 6, 12, 18]:
+						brake_turn("alden", 60, side, delay, packets, angle)
+		quit(int(failed))
+		return
 	if "--sidestep" not in OS.get_cmdline_user_args():
 		for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
 			for rate in [30, 60, 120]:

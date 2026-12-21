@@ -337,21 +337,23 @@ for (const [hero, skill] of subjects) {
       const player = (await r.json()).party[0];
       return [player.x, player.z];
     };
-    if (process.argv.includes("--strike-turn")) {
+    const brake = process.argv.includes("--brake-turn");
+    if (brake || process.argv.includes("--strike-turn")) {
+      const prefix = brake ? "brake" : "strike";
       await page.addInitScript(() => {
         window.benchmarkCaptured = "";
       });
       const frames = [];
       page.on("console", (message) => {
-        if (message.text().includes("PROFILE strike"))
+        if (message.text().includes("PROFILE " + prefix))
           frames.push(message.text());
       });
       const rearDraw = process.argv.includes("--rear-draw");
       await page.goto(
-        base + "/?strike_turn=1" + (rearDraw ? "&rear_draw=1" : ""),
+        base + "/?" + prefix + "_turn=1" + (rearDraw ? "&rear_draw=1" : ""),
       );
-      for (let i = 0; i <= 12; i++) {
-        const label = "strike" + i;
+      for (let i = 0; i < (brake ? 21 : 13); i++) {
+        const label = prefix + i;
         for (let j = 0; j < 650 && !frames[i] && !errors.length; j++)
           await page.waitForTimeout(150);
         assert.deepEqual(errors, []);
@@ -363,7 +365,18 @@ for (const [hero, skill] of subjects) {
         }, label);
       }
       assert.deepEqual(errors, []);
-      if (rearDraw) {
+      if (brake) {
+        const poses = frames.map((line) =>
+          JSON.parse(line.slice(line.indexOf("{"))),
+        );
+        const planted = Math.min(...poses[0].ankles);
+        for (const { ankles, tick } of poses)
+          assert(
+            Math.min(...ankles) <= planted + 0.008,
+            "Lost footing at " + tick,
+          );
+        assert(Math.abs(poses.at(-1).yaw - Math.PI / 2) < 0.002);
+      } else if (rearDraw) {
         const poses = frames.map((line) =>
           JSON.parse(line.slice(line.indexOf("{"))),
         );

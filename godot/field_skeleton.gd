@@ -6,6 +6,7 @@ signal footfall(at: Vector3, swimming: bool)
 
 # Includes the residual gait fade after the second sole lands.
 const SETTLE_TIME := .68
+const BRAKE_STEPS := .324
 const MOTION_SPEED_SQUARED := .001
 const SIDES := ["L", "R"]
 const JUMP := preload("res://field_jump.gd")
@@ -79,6 +80,8 @@ var _turning := false
 var draw_turn := 0.
 var draw_start := 0.
 var _draw_landing := false
+var _pivot_landing := false
+var _pivot_height := .114
 var _pivot_step := 1.
 var _pivot_side := 1.
 var _pivot_angle := 0.
@@ -606,6 +609,11 @@ func _pace(dt: float, motion: float) -> void:
 			# This second, shorter pair of steps completes a full reversal.
 			if absf(_pivot_angle) > turn_threshold:
 				_pivot_side = signf(_pivot_angle)
+			if _flight or (_stopping < BRAKE_STEPS and not _pivot_landing):
+				var height_gap: float = _legs[1].last_goal.y - _legs[0].last_goal.y
+				if absf(height_gap) > .008:
+					_pivot_side = signf(height_gap)
+			_pivot_height = _legs[int(_pivot_side > 0.)].last_goal.y
 			_pivot_rate = clampf(absf(yaw) / maxf(dt, .001) * .61, 3.0, 4.9)
 			_pivot_step = minf(.5, dt * _pivot_rate)
 			_pivot_weight = clampf(absf(_pivot_angle) * 1.5, .47, 1.)
@@ -698,6 +706,7 @@ func _settle(velocity: Vector3, dt: float) -> void:
 			leg.transfer = 0.
 	if walking or fallen > .0:
 		_stopping = 1.
+		_pivot_landing = false
 	elif _flight and maxf(_move, _walk_weight) > .36:
 		_draw_landing = draw_turn != 0.
 		_stopping = 0.
@@ -707,6 +716,10 @@ func _settle(velocity: Vector3, dt: float) -> void:
 			leg.landing = leg.last_goal
 			leg.fixed = false
 			leg.release = Vector3.ZERO
+	if _stopping < BRAKE_STEPS and _pivot_step < 1.:
+		_pivot_landing = true
+	elif _stopping >= SETTLE_TIME and _pivot_step == 1.:
+		_pivot_landing = false
 	_stopping += dt
 	_flight = walking
 
@@ -779,7 +792,9 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	# A sideways landing must start inside the support limits below.
 	# Leave a small margin for the round trip through world coordinates.
 	p.x = side * clampf(p.x * side, .045, absf(leg.hip.x) + .315)
-	if _stopping < SETTLE_TIME and not _draw_landing:
+	if _pivot_landing and _pivot_step <= .5 and opening:
+		p.y = lerpf(_pivot_height, p.y, smoothstep(0., 1., pivot_phase))
+	elif _stopping < SETTLE_TIME and not _draw_landing and not _pivot_landing:
 		var first := index == _landing_leg
 		var u := clampf((_stopping - (.0 if first else .164)) / .16, 0., 1.)
 		var span := minf(1., p.distance_to(leg.landing) / .15)
@@ -839,7 +854,9 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		if (opening and _pivot_step > .5) or (not opening and pivot_phase <= .0):
 			if opening and old.distance_squared_to(p) > .000035:
 				_replant = true
-			if side * old.x < .027:
+			if _pivot_landing:
+				p.y = .114
+			elif side * old.x < .027:
 				p.y = maxf(p.y, .114 + minf(.046, .027 - side * old.x))
 			p.x = side * maxf(.027, side * old.x)
 			p.z = old.z
@@ -858,6 +875,8 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		leg.transfer = 1.
 	leg.pivot = _rig.to_global(Vector3(p.x, .114, p.z))
 	leg.roll = 0. if _draw_landing else _toe_roll(leg, index)
+	if _pivot_landing and opening:
+		leg.roll *= 1. - smoothstep(.18, .5, _pivot_step)
 	var rocker := 0.
 	if not leap and not riding and _stopping >= SETTLE_TIME and fallen == 0.:
 		var forward_speed := absf(_velocity.z) * _rig.global_basis.z.length()

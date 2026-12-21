@@ -206,13 +206,15 @@ func _tour() -> void:
 	var hollow := caches or OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
+	var brake_turn := false
 	var strike_turn := false
 	var rear_draw := false
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
-		strike_turn = "strike_turn=1" in flags
+		brake_turn = "brake_turn=1" in flags
+		strike_turn = brake_turn or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
 		benchmark = strike_turn or "benchmark=1" in flags
 		air = "air=1" in flags
@@ -266,6 +268,9 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
+	if brake_turn:
+		await _brake_turn()
+		return
 	if strike_turn:
 		await _strike_turn(rear_draw)
 		return
@@ -433,6 +438,42 @@ func _tour() -> void:
 
 class StrikeMark extends Node3D:
 	var anchor_height := 2.36
+
+
+func _brake_turn() -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var sample: Dictionary = game.state.party[int(game.state.leader)].duplicate()
+	var actor = game.actors[sample.id]
+	actor.set_process(false)
+	actor.rotation.y = 0.
+	actor.facing_target = false
+	var end: Vector3 = actor.position + Vector3.BACK * 2.1
+	var play: Vector3 = game.camera.position - actor.position
+	var index := 0
+	for tick in 90:
+		if tick % 6 == 0:
+			if tick >= 30 and tick < 60:
+				sample.z += .42
+			actor.update(sample, true, 0., null, true)
+		actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, PI * .5 if tick >= 60 else 0.)
+		actor._process(1. / 60.)
+		if tick not in [59, 63, 67, 71, 75, 79, 89]:
+			continue
+		var heights := []
+		for leg in actor.bones._legs:
+			heights.append(actor.bones.get_bone_global_pose(leg.foot).origin.y)
+		for arm: Vector3 in [Vector3(3.2, .36, .45), Vector3(.05, .42, -3.2), play]:
+			var center := end + Vector3.UP * .88
+			game.camera.position = center + arm
+			game.camera.look_at(center)
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var label := "brake%d" % index
+			_capture_motion(label, {"tick": tick, "ankles": heights, "yaw": actor.rotation.y})
+			await _wait_for_capture(label)
+			index += 1
 
 
 func _strike_turn(rear_draw: bool) -> void:
