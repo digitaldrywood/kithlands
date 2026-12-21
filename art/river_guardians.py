@@ -29,11 +29,34 @@ def ridge(p, rows, c, n=16):
     p.sweep([((0, y, z), w, h) for z, y, w, h in rows], c, n, 0, Z)
 
 
-def pupil(p, o, s, d=1):
-    v = V((s * 0.6, 0, 0.8))
-    p.oval(ink, o, 0.082 * d, 0.082 * d, 0.082 * d, 10, 1)
-    p.oval(eye, o + v * 0.032 * d, 0.059 * d, 0.061 * d, 0.058 * d, 9, 2)
-    p.oval(ink, o + v * 0.086 * d, 0.017 * d, 0.049 * d, 0.016 * d, 8, 1)
+def pupil(p, o, s, d=1, slit=True):
+    axis = V((s * 0.6, 0, 0.8))
+    rim = "b8701e" if slit else "13898d"
+    light = "ffd565" if slit else "80f6da"
+    width, height = (0.012, 0.041) if slit else (0.026, 0.029)
+    rings = [
+        (-0.081, 0.01, 0.01, ink),
+        (-0.057, 0.06, 0.06, ink),
+        (0, 0.082, 0.082, "202527"),
+        (0.046, 0.069, 0.069, "24241e"),
+        (0.061, 0.056, 0.056, "0b1016"),
+        (0.065, 0.052, 0.052, rim),
+        (0.076, 0.039, 0.046, light),
+        (0.084, width + 0.003, height + 0.002, light),
+        (0.085, width, height, "110e12"),
+        (0.089, width * 0.55, height * 0.55, "060810"),
+        (0.09, 0.003, 0.003, "060810"),
+    ]
+
+    def pigment(j, a, point):
+        shade = rings[j][3]
+        if 5 <= j <= 7:
+            streak = 0.18 * cos(11 * a + s) + 0.09 * cos(7 * a)
+            return blend(shade, "321b0d" if slit else "0b263a", 0.34 + streak + 0.2 * sin(a))
+        return shade
+
+    profile = [(o + axis * z * d, w * d, h * d) for z, w, h, _ in rings]
+    p.sweep(profile, pigment, 24, 1, axis)
 
 
 def thorn(p, o, dir, r, c):
@@ -415,7 +438,7 @@ def collector():
             ],
             "30757b",
         )
-        pupil(stalk, V((s * 0.268, 1.047, 0.498)), s, 1.24)
+        pupil(stalk, V((s * 0.268, 1.047, 0.498)), s, 1.24, slit=False)
         tube(
             stalk,
             [

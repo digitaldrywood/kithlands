@@ -119,8 +119,11 @@ static func _dress(rig: Node3D, livery: String, identity: String) -> void:
 static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: bool, towering: bool) -> void:
 	for i in mesh.mesh.get_surface_count():
 		var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
-		if not source or source.emission_enabled or not source.vertex_color_use_as_albedo:
+		if not source or source.emission_enabled:
 			continue
+		if not source.vertex_color_use_as_albedo:
+			if source.resource_name != "Polished horn" or (mesh.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR) == 0:
+				continue
 
 		var bell := kind == "slime" and mesh.name == &"Beast"
 		# The smooth stalk eyes share a base material with the hard shell.

@@ -18,12 +18,27 @@ func _run() -> void:
 		actor.rotation = Vector3.ZERO
 		actor.set_process(false)
 		var parts := {}
+		var eyes := 0
+		var lantern := false
 		for part: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
 			if part.is_visible_in_tree() and part.mesh:
 				var vertices := PackedVector3Array()
+				var face := part.name == &"Snout" if kind == "lockjaw" else part.name in [&"EyeL", &"EyeR"]
+				if face:
+					eyes += 1
 				for surface in part.mesh.get_surface_count():
+					var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
+					if source and source.resource_name == "Polished horn" and not part.get_active_material(surface) is ShaderMaterial:
+						_fail("Unpainted horn or iris on " + kind + " " + part.name)
+					if source and source.emission_enabled:
+						if face:
+							_fail("Iris uses a light source on " + kind)
+						if part.name == &"Escrow":
+							lantern = true
 					vertices.append_array(part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
 				parts[part] = vertices
+		if eyes != (1 if kind == "lockjaw" else 2) or (kind == "tollkeeper" and not lantern):
+			_fail("Missing guardian face or lantern on " + kind)
 		for slope in [Vector2.ZERO, Vector2(.17, -.13), Vector2(-.16, .19)]:
 			_sequence(actor, parts, slope)
 		_stride(actor)
