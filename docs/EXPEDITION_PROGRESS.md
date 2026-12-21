@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Resuming a spirit walk
+
+Build e25acac1 makes the saved adventure describe the action available after defeat. F8 shows Release spirit, Walk to body with the remaining route distance, or Reclaim body when close enough and in sight. Reclaiming restores the pinned quest. The preview also shows the guide’s current cue, the role and need for a tracked project, or the handoff description when an order is ready.
+
+In headless Chrome, node client/e2e/expedition-turn.mjs 22376 --recovery-save opened F8 at each recovery stage. The private fixture had a 48 m return walk. Repeating with --hero=alden --turn-ins showed why Elin needs the finished broth. [Four views of Adventures](proofs/expedition-resume-MQaxtCPi/cards.webp) show the preview and the slot objective together.
+
+Ran go test ./cmd/mill_preview -run '^Test(GraveyardWalk|Shelf|AdventureGuidance|NearestTurnIn|GuideSupplyFocus|TownProjectTracking)' -count=1 from server. The nine homeland tests reload a tracked project and a partially supplied guide. The signed local Mac app passed headless creation, arrival and shutdown. Both local servers served the verified browser pack and both development saves matched the backups.
+
 ## December 20 · Returning completed orders
 
 At Kingfisher Camp with three finished orders, automatic guidance used to send the party to Miner Linn because his quest came first in the file. Build fdb03a9c sorts direct Vale turn-ins by straight-line distance from the leader. Local objectives, immediate claims, campaign routes and explicit pins keep their existing priority. The journal lists distances beside the names. Build bd0adc3b adds return notes for the finished broth, medicine and blade so the journal stops asking for ingredients.
