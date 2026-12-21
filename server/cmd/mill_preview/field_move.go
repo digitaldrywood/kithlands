@@ -405,6 +405,16 @@ func (f *fieldSession) storyFight(site fieldSite) bool {
 	return f.earlyStoryPatrol(d, step)
 }
 
+func (site fieldSite) fieldworkOffset() float64 {
+	switch site.Prop {
+	case "ore":
+		return .75
+	case "flower":
+		return .34
+	}
+	return 0
+}
+
 func (f *fieldSession) interact() {
 	if f.pending == "" {
 		return
@@ -501,8 +511,8 @@ func (f *fieldSession) interact() {
 				f.Progress.Message = "Finish casting first."
 				return
 			}
-			if site.Kind == "story" && site.Prop == "ore" && f.Chapters[f.soloID()] == fieldwork {
-				stand := site.point.add(point{0, .75})
+			if offset := site.fieldworkOffset(); offset > 0 && site.Kind == "story" && f.Chapters[f.soloID()] == fieldwork {
+				stand := site.point.add(point{0, offset})
 				if f.anchor() != stand {
 					if !f.mesh.clear(f.anchor(), stand) || !f.mesh.clear(stand, site.point) {
 						f.Progress.Message = "No path to that site."

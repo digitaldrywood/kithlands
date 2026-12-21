@@ -5,7 +5,7 @@ const WOOD := Color("815135")
 const STEEL := Color("81919a")
 const BRASS := Color("cc9550")
 const WATER := preload("res://field_watering.gd")
-const HARVEST := ["wheat", "herbs", "apple", "redcap", "apiary", "pumpkin", "sunroot", "flax", "sage", "blossom"]
+const HARVEST := ["listen", "reap", "wheat", "herbs", "apple", "redcap", "apiary", "pumpkin", "sunroot", "flax", "sage", "blossom"]
 var _pour: WATER
 const SEW := ["weave", "stitch", "leather", "inscribe"]
 static var _library := {}
@@ -274,12 +274,21 @@ func line_after_pose(footing: Callable) -> void:
 			if _mode in ["apiary", "wheat"]:
 				touch = Vector3(-.095, .783, .70)
 				support = Vector3(.224, .813, .677)
+			elif _mode in ["listen", "trace", "reap"]:
+				touch = _ik.rig.to_local(focus)
+				if _mode == "trace":
+					touch += Vector3(-.26, -.085, -.05) * smoothstep(.44, .87, _elapsed)
+				elif _mode == "reap":
+					var sweep := smoothstep(.29, .61, _elapsed)
+					support = touch + Vector3(.35 - .29 * sweep, -.08, -.22)
 			elif _mode == "apple":
 				touch = Vector3(-.142, .163, .579)
 			elif _mode == "redcap":
 				touch = Vector3(-.102, .208, .657)
 			_ik.reach(_ik.left, touch, blend * pick)
 			_ik.reach(_ik.right, support, blend * pick)
+			if _mode == "reap":
+				_ik.strike(_tool, Vector3(-.11, 0., .232), touch - Vector3.UP * .083, blend * pick)
 			# Bring the sample back into view as the character stands.
 			if _mode in HARVEST:
 				var inspect := smoothstep(.56, .845, _elapsed)
@@ -291,6 +300,12 @@ func line_after_pose(footing: Callable) -> void:
 					+ Vector3(.054 + .043 * weigh, .068 * weigh, -.014) * cradle
 				)
 				_ik.reach(_ik.left, sample, blend * inspect)
+				if _mode == "listen":
+					_ik.reach(_ik.left, Vector3(-.207, 1.59, .194), blend * cradle)
+				if _mode == "reap":
+					_ik.reach(_ik.right, Vector3(.42, .85, .27), blend * cradle)
+					_ik.strike(_tool, Vector3.BACK, Vector3(.64, .74, 1.), blend * cradle)
+					return
 				# Longer channels let the free hand brush the find clean.
 				# This continues while waiting for the server's result.
 				var brush := Vector3(.146 + .024 * weigh, .04 * cos(_elapsed * 4.15), .055 * weigh)
@@ -391,6 +406,14 @@ func _cast(blend: float) -> void:
 	var bob := tip.lerp(water, cast) + Vector3.UP * .19 * sin(PI * cast)
 	_bob.global_position = bob
 	_stretch(_line, tip, bob)
+
+
+func plant_clearance(origin: Vector3, eye: Vector3, angle: float) -> float:
+	if _mode not in ["listen", "reap"]:
+		return angle
+	var back := origin - focus
+	back.y = 0.
+	return angle * smoothstep(.49, .94, back.normalized().dot(eye))
 
 
 func at_ground() -> bool:
@@ -545,6 +568,8 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			# Let the articulated left hand open over the plant, close on
 			# contact and bring it up. The right arm braces against the knee.
 			var reach := smoothstep(.06, .45, t) * (1. - smoothstep(.51, .94, t))
+			if _mode == "trace":
+				reach = smoothstep(.04, .41, t) * (1. - smoothstep(1.06, 1.47, t))
 			pick = reach
 			var gather := smoothstep(.40, .55, t) * (1. - smoothstep(.76, .97, t))
 			opening = .45 + .51 * reach - .83 * gather
@@ -571,6 +596,10 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 				spine = spine.lerp(Vector3(.084, .165 + .065 * sin(t * 4.15), .018), rise)
 				hips = hips.lerp(Vector3(-.021, -.063, .016), rise)
 				look = lerpf(look, .463 - .09 * sin((t - .88) * 4.15), rise)
+				if _mode == "listen":
+					spine.z -= .17 * rise
+					look -= .38 * rise
+					turn = -.28 * rise
 	# A loose pickup has no authored contact point to drive the wrist solver.
 	# Preserve the measured reach at contact, blending back into the class stance.
 	var reach_hips := hips
@@ -766,6 +795,17 @@ func _shaft(a: Vector3, b: Vector3, r: float, end: float, dye: Color) -> void:
 func _model(mode: String) -> ArrayMesh:
 	if mode == "water":
 		return WATER.can()
+	if mode == "reap":
+		_part.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_shaft(Vector3(0, 0, -.094), Vector3(0, 0, .143), .025, .022, WOOD)
+		_shaft(Vector3(0, 0, .102), Vector3(0, 0, .146), .028, .028, BRASS)
+		var edge := Vector3(0., 0., .146)
+		for i in range(1, 10):
+			var angle := i * .325
+			var next := Vector3(.108 * (cos(angle) - 1.), 0., .146 + .098 * sin(angle))
+			_shaft(edge, next, .023 - .002 * (i - 1), .023 - .002 * i, STEEL)
+			edge = next
+		return _finish()
 	if (
 		mode not in ["grind", "bake", "mine", "forge", "craft", "fish", "cook", "alchemy", "plant"]
 		and mode not in SEW
@@ -863,8 +903,8 @@ func _crop(kind: String) -> ArrayMesh:
 			for i in 4:
 				var leaf := Vector3.UP.rotated(Vector3.BACK, i * 1.57) * .061
 				_shaft(root * 1.52, root * 2.94 + leaf, .027, .001, Color("7f9a42"))
-		"flax", "sage", "blossom":
-			var bloom := Color({"flax": "78acff", "sage": "c897d8", "blossom": "f4d9ab"}[kind])
+		"flax", "sage", "blossom", "listen", "reap":
+			var bloom := Color({"flax": "78acff", "sage": "c897d8", "blossom": "f4d9ab", "listen": "f9fcff", "reap": "8fb2ef"}[kind])
 			for i in 5:
 				var tip := Vector3.UP.rotated(Vector3.BACK, i * 2.4) * .062 + root * (2.3 + .2 * i)
 				_shaft(-root, tip, .007, .004, Color("628039"))

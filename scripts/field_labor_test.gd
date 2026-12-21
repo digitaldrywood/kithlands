@@ -115,6 +115,7 @@ func _run() -> void:
 		await _review(index)
 		await _review_haul()
 		await _review_extract()
+		await _review_plants()
 	var separation := INF
 	for kind in WORK:
 		var poses: Dictionary = movements[kind]
@@ -131,6 +132,36 @@ func _run() -> void:
 	print("Closest peak elbow separation (rig mm): ", separation * 1000.)
 	print("Labor rig checks: ", checks, " failures: ", failed)
 	quit(int(failed != 0))
+
+
+func _review_plants() -> void:
+	var roles := {"mira": "listen", "oren": "reap", "kest": "trace"}
+	for actor in all:
+		if not roles.has(actor.kind):
+			continue
+		var kind: String = roles[actor.kind]
+		var job = actor.bones.job
+		var focus := actor.to_global(Vector3(0., .35, .69))
+		job.begin(kind, focus)
+		if kind != "trace":
+			_check(job.plant_clearance(actor.position, actor.basis.x, 1.) == 0., actor, kind, "side view lifted")
+			_check(job.plant_clearance(actor.position, -actor.basis.z, 1.) == 1., actor, kind, "rear view blocked")
+		for frame in 44:
+			job.advance(1. / 30., true, false, false)
+			actor.bones.animate(1. / 30., 0., 0., true, actor.attire.casting, false)
+			await process_frame
+			var hand: Vector3 = job._ik.left.to_global(job._ik.LEFT)
+			if frame == 13:
+				_check(hand.distance_to(focus) < .17, actor, kind, "missed plant " + str(hand.distance_to(focus)))
+				_check(job._tool.visible == (kind == "reap"), actor, kind, "wrong cutter")
+			if frame == 25 and kind == "trace":
+				_check(actor.rig.to_local(hand).x < -.11, actor, kind, "fronds not brushed aside")
+			if frame == 40:
+				_check(job._sprig.visible == (kind != "trace"), actor, kind, "wrong specimen")
+				if kind == "listen":
+					_check(actor.rig.to_local(hand).y > 1.41, actor, kind, "flower held too low")
+		job.advance(.32, false, false, true)
+		_check(not job._tool.visible and not job._sprig.visible, actor, kind, "gear visible after cancellation")
 
 
 func _review_extract() -> void:

@@ -143,8 +143,10 @@ var _pearl_displays: Array[Transform3D] = []
 var footing := preload("res://field_footing.gd").new()
 var land_keys: Array[String] = []
 var _active_land := ""
-var _vein_site := ""
-var _vein: MeshInstance3D
+const SAMPLE_ACTIONS := {"Ore": "extract", "Bloom": "listen", "Fronds": "trace", "Flax": "reap"}
+var _sample_action := ""
+var _field_sample_site := ""
+var _field_sample: MeshInstance3D
 var _net_site := ""
 var _net_ropes: MeshInstance3D
 var _net_catch: MeshInstance3D
@@ -661,8 +663,8 @@ func _stream_homeland(point: Vector3) -> void:
 		_trial_dials = null
 		_gear_board = ""
 		millwheels.clear()
-		_vein = null
-		_vein_site = ""
+		_field_sample = null
+		_field_sample_site = ""
 		_net_site = ""
 		_net_ropes = null
 		_net_catch = null
@@ -919,8 +921,8 @@ func refresh(data: Dictionary) -> void:
 		set_orchard_chapter(int(data.get("origin_step", 0)))
 	if _trial_dials:
 		_set_dials(data.get("gear_board", ""))
-	if _vein:
-		_vein.visible = int(data.get("origin_step", 0)) <= 6
+	if _field_sample:
+		_field_sample.visible = int(data.get("origin_step", 0)) <= 6
 	if _net_ropes:
 		_lift_net(data)
 	if renewal:
@@ -1088,20 +1090,26 @@ func _hang_net(site_id: String, evidence: String, pose: Transform3D) -> void:
 		story_bounds[site_id] = AABB(waterline, bounds.end - waterline)
 
 
-func _mount_vein(site_id: String, mesh: Mesh, pose: Transform3D) -> void:
-	_vein_site = site_id
-	_vein = MeshInstance3D.new()
-	_vein.mesh = mesh
-	_vein.material_override = materials.Craft
-	_vein.visibility_range_end = 31.
-	_vein.transform = pose
-	_scenery(_vein)
+func _mount_field_sample(site_id: String, mesh: Mesh, pose: Transform3D, action: String) -> void:
+	_sample_action = action
+	_field_sample_site = site_id
+	_field_sample = MeshInstance3D.new()
+	_field_sample.mesh = mesh
+	_field_sample.material_override = materials.Craft
+	_field_sample.visibility_range_end = 31.
+	_field_sample.transform = pose
+	_scenery(_field_sample)
 	story_bounds[site_id] = story_bounds[site_id].merge(pose * mesh.get_aabb())
 
 
+func has_fieldwork_motion(site_id: String) -> bool:
+	return not site_id.is_empty() and (site_id == _field_sample_site or site_id == _net_site)
+
+
 func work_site(site: Dictionary) -> Dictionary:
-	if _vein and _vein.visible and site.get("id", "") == _vein_site:
-		return site.merged({"work_spot": _vein.global_position + Vector3(0., .76, .33), "extract": true}, true)
+	if _field_sample and _field_sample.visible and site.get("id", "") == _field_sample_site:
+		var offset := Vector3(0., .76, .33) if _sample_action == "extract" else Vector3(0., .35, .31)
+		return site.merged({"work_spot": _field_sample.global_position + offset, "field_action": _sample_action}, true)
 	if not _net_ropes or site.get("id", "") != _net_site:
 		return site
 	var target := site.duplicate()
@@ -1175,8 +1183,11 @@ func story_site(site: Dictionary) -> void:
 					offset = 0.
 				var pose := place(evidence, x, z + offset, 1, -.18)
 				story_bounds[site.id] = pose * (library[evidence] as Mesh).get_aabb()
-				if library.has(evidence + "Ore"):
-					_mount_vein(site.id, library[evidence + "Ore"], pose)
+				if evidence.ends_with("Trace6"):
+					for suffix in SAMPLE_ACTIONS:
+						if library.has(evidence + suffix):
+							_mount_field_sample(site.id, library[evidence + suffix], pose, SAMPLE_ACTIONS[suffix])
+							break
 				if library.has(evidence + "Ropes") and library.has(evidence + "Catch"):
 					_hang_net(site.id, evidence, pose)
 				if evidence.ends_with("Trace2") and library.has(site.story + "Pointer"):

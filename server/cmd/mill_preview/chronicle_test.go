@@ -350,9 +350,11 @@ func TestAldenFieldworkAtNorthWaterline(t *testing.T) {
 	}
 }
 
-func TestOreFieldworkApproach(t *testing.T) {
+func TestFieldworkApproach(t *testing.T) {
+	offsets := map[string]float64{"ore": .75, "flower": .34}
 	for _, d := range fresh(t).storyDefs {
-		if d.Chronicle.Prop != "ore" {
+		offset, ok := offsets[d.Chronicle.Prop]
+		if !ok {
 			continue
 		}
 		t.Run(d.ID, func(t *testing.T) {
@@ -361,7 +363,7 @@ func TestOreFieldworkApproach(t *testing.T) {
 			f.Chapters[d.ID] = fieldwork
 			f.questItem("vow:"+d.ID, 1)
 			site := f.place(d.stepID(fieldwork))
-			stand := site.point.add(point{0, .75})
+			stand := site.point.add(point{0, offset})
 			cmd := fieldCommand{Action: "use:" + site.ID}
 			if !f.remoteQuestAction(cmd.Action) {
 				t.Fatal("fieldwork allowed remote travel")
@@ -370,19 +372,19 @@ func TestOreFieldworkApproach(t *testing.T) {
 			f.warp(start)
 			pulse(f, fieldCommand{})
 			if f.anchor() != start || f.pending != "" || f.remoteQuestAction(cmd.Action) {
-				t.Fatal("expected nearby ore to wait for explicit use")
+				t.Fatal("expected nearby site to wait for explicit use")
 			}
 			mesh := f.mesh
 			f.mesh = makeMesh([]fieldRect{{site.point, 5, 5}}, []fieldRect{{stand, .25, .25}})
 			f.useSite(site.ID)
 			f.interact()
 			if f.pending != "" || len(f.path) > 0 || f.gathering != "" {
-				t.Fatal("mining through a blocked stance")
+				t.Fatal("gathering through a blocked stance")
 			}
 			f.mesh = mesh
 			pulse(f, cmd)
 			if f.pending != site.ID || !slices.Equal(f.path, []point{stand}) || f.gathering != "" {
-				t.Fatal("must approach before mining", f.pending, f.path, f.gathering)
+				t.Fatal("must approach before gathering", f.pending, f.path, f.gathering)
 			}
 			pulse(f, fieldCommand{DX: -1})
 			if f.pending != "" || len(f.path) > 0 {
@@ -392,15 +394,15 @@ func TestOreFieldworkApproach(t *testing.T) {
 			pulse(f, cmd)
 			waitFor(t, f, func() bool { return f.gathering == site.ID })
 			if f.anchor() != stand || f.Facing != (point{0, -1}) || f.gatherCast.Remaining != 1.5 {
-				t.Fatal("incorrect mining stance", f.anchor(), f.Facing, f.gatherCast)
+				t.Fatal("incorrect gathering stance", f.anchor(), f.Facing, f.gatherCast)
 			}
 			pulse(f, fieldCommand{DX: 1})
 			if f.gathering != "" || f.pending != "" || f.count(d.Chronicle.Resource) != before || f.Chapters[d.ID] != fieldwork {
-				t.Fatal("interrupted mining progressed")
+				t.Fatal("interrupted gathering progressed")
 			}
 			use(t, f, site.ID)
 			if f.anchor() != stand || f.count(d.Chronicle.Resource) != before+1 || f.Chapters[d.ID] != sentinel {
-				t.Fatal("ore channel did not complete", f.anchor(), f.Progress.Message)
+				t.Fatal("gathering channel did not complete", f.anchor(), f.Progress.Message)
 			}
 		})
 	}
@@ -537,9 +539,7 @@ func TestChronicleChoices(t *testing.T) {
 			g.warp(g.place(d.stepID(fieldwork)).point)
 			cmd := fieldCommand{Action: "use:" + d.stepID(fieldwork)}
 			pulse(g, cmd)
-			if d.Chronicle.Prop == "ore" {
-				waitFor(t, g, func() bool { return len(g.path) == 0 })
-			}
+			waitFor(t, g, func() bool { return len(g.path) == 0 })
 			if g.gathering != d.stepID(fieldwork) {
 				t.Fatal("missing forage cast")
 			}

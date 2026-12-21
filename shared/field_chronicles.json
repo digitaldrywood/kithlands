@@ -69,6 +69,7 @@
   "question":"Which passage should we save for the next brood?",
   "choices":[["Open a channel through the reeds","Their children will learn the current on the way home.","riverpearl"],["Float a garden across the pools","I’ll plant the flowers that call the lantern moths.","sunfibre"]],
   "rooms":[],"roads":[],"route":[7,6,7,4],
+  "fieldOffset":{"x":2.5,"z":-5.5},
   "foe":"bat","guard":"Hushwing","livery":"997bcd","profession":"Farming","resource":"flax","prop":"flower","trade":"Weaving","reward":"neck",
   "steps":[["Meet Nim at the moon reed","“Cut flax from the wet bank. We need baskets small enough for a frog.”"],["Cut flax beside the pools","The reeds fall silent under a wide shadow. Hushwing has found the brood."],["Send Hushwing back to the caves","A hundred silver tails stir the mud. We have minutes to carry them."],["Weave floating nursery baskets","The first basket follows a ribbon of moonlight."],["Release the brood at the crossing","The smallest voices start the evening song."]]
  },

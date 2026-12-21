@@ -1810,7 +1810,7 @@ func play_event(hit: Dictionary) -> void:
 			frontier.ring_bell(hit.target)
 			feedback.chapel_bell(Vector2(sites[hit.target].x, sites[hit.target].z), .52)
 			return
-		if source and source.visible:
+		if source and source.visible and not region.has_fieldwork_motion(hit.target):
 			source.collect(sites.get(hit.target, {}), bag, hit.get("label", ""))
 		feedback.gather(sites.get(hit.target, {}))
 		return
@@ -2337,7 +2337,8 @@ func _follow_party(dt: float) -> void:
 					if working > 0. and job.at_ground():
 						var hands := actor.position.lerp(job.focus, .44) + Vector3.UP * .69
 						clearance = maxf(
-							_clearance(job.focus, toward_eye), _clearance(hands, toward_eye, actor)
+							job.plant_clearance(actor.position, toward_eye, _clearance(job.focus, toward_eye)),
+							_clearance(hands, toward_eye, actor)
 						) * working
 					var at: Vector3 = job.focus if working > 0. else actor.study_position(study_site)
 					subject = at - actor.position

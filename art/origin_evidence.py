@@ -679,6 +679,110 @@ def blooms(c):
         flower(q, (up + d * 0.72 + V((0, 0, 0.48))).normalized(), 0.165, c, angle)
 
 
+def listening_blossoms():
+    stalks = []
+    for i in range(7):
+        d = radial(1.57 + 2.4 * i)
+        p = d * (0.27 if not i else 0.19 + i * 0.048)
+        cut = p + d * 0.035 + up * (0.205 + 0.074 * sin(i * 1.9))
+        shaft(p - up * 0.04, cut, 0.024, "45613e", 6, 0.017)
+        shaft(cut, cut + up * 0.008, 0.017, "dbe984", 6)
+        for j in range(4):
+            leaf = radial(i * 2.4 + j * 1.87)
+            root = p.lerp(cut, 0.16 + j * 0.21)
+            petal(root, leaf * (0.28 - j * 0.025), leaf.cross(up) * 0.077,
+                  up * (0.045 + j * 0.046), ["386253", "468053", "74a962", "9fc366"][j])
+        stalks.append((cut, d))
+    bake("miraTrace6")
+    for i, (cut, d) in enumerate(stalks):
+        elbow = cut + up * 0.15 + d * 0.015
+        tip = elbow + up * (0.29 + 0.173 * sin(2.22 * i)) + d * 0.098
+        shaft(cut, elbow, 0.017, "6c9b47", 6, 0.014)
+        shaft(elbow, tip, 0.014, "8ab559", 6, 0.011)
+        facing = (up + d * 0.71).normalized()
+        flower(tip, facing, 0.21 if i in [0, 1, 3] else 0.151, "f9fcff", i)
+        gem(tip + facing * 0.093, 0.045, 0.051, "ffe691")
+
+
+def crushed_fern():
+    def frond(p, d, length, height, curl, color):
+        side = d.cross(up)
+        prev = p
+        for j in range(1, 9):
+            t = j / 8
+            q = p + d * (t * length) + up * (height * sin(t * 2.23)) + side * (curl * t * t)
+            shaft(prev, q, 0.016 - 0.01 * t, "cf9956", 5)
+            for sign in [-1, 1]:
+                reach = d * 0.112 + side * (sign * (0.186 - t * t * 0.153))
+                petal(q, reach, reach.cross(up).normalized() * (0.054 - t * 0.022),
+                      up * (0.019 + height * 0.073), color if j % 2 else "b38c43")
+            prev = q
+
+    track = radial(0.91)
+    across = track.cross(up)
+    bottom, soil = [], []
+    for i in range(13):
+        angle = -tau * i / 13
+        rim = track * (0.698 * cos(angle)) + across * (0.48 * sin(angle))
+        bottom.append(rim * 1.14 - up * 0.039)
+        soil.append(rim * (0.94 + 0.063 * sin(i * 4.4)) + up * 0.089)
+    shell(bottom, soil, "936445")
+    for side in [-1, 1]:
+        center = track * (side * 0.263 - 0.074) + across * (0.119 * side) + up * 0.09
+        pads = [(center, 0.103, 0.125)]
+        for j in [-1.5, -0.5, 0.5, 1.5]:
+            toe = center + track * (0.237 - abs(j) * 0.057) + across * (j * 0.105)
+            pads.append((toe, 0.072, 0.045))
+        for p, width, depth in pads:
+            ring = [track * (width * cos(-i * tau / 10)) + across * (depth * sin(-i * tau / 10)) for i in range(10)]
+            lip = [p + ray + up * 0.022 for ray in ring]
+            rim = [p + ray * 1.19 - up * 0.009 for ray in ring]
+            inset = [p + ray * 0.89 + up * 0.003 for ray in ring]
+            for i in range(10):
+                face("b18359", rim[i - 1], rim[i], lip[i], lip[i - 1])
+                face("523025", lip[i - 1], lip[i], inset[i], inset[i - 1])
+            face("30201e", *inset)
+        start = across * (side * 0.38) - track * (side * 0.261) + up * 0.073
+        frond(start, track * side, 0.47, 0.052, -0.052, "766437")
+    bake("kestTrace6")
+    for i in range(9):
+        d = radial(1.57 + i * 2.4)
+        frond(up * 0.082, d, 0.64 - 0.091 * sin(i * 1.87), 0.29 + 0.105 * sin(i * 2.85),
+              0.102 * cos(i), ["879244", "a34e25", "c8672e"][i % 3])
+
+
+def flax_bank():
+    stems = []
+    for i in range(21):
+        d = radial(1.57 + i * 2.4)
+        p = d * (0.29 if not i else 0.061 + 0.021 * i)
+        cut = p * 1.043 + up * (0.16 + 0.081 * sin(2.01 * i))
+        shaft(p - up * 0.038, cut, 0.021, "8e8c40", 5, 0.017)
+        shaft(cut, cut + up * 0.012, 0.017, "ffe4a2", 5)
+        for j in range(2):
+            blade = radial(i + j * 3.05)
+            petal(p.lerp(cut, 0.3 + j * 0.38), blade * 0.169, blade.cross(up) * 0.027,
+                  up * (0.136 + 0.057 * cos(i)), "8baf4a")
+        stems.append((cut, d))
+    bake("orenTrace6")
+    for i, (cut, d) in enumerate(stems):
+        joint = cut + up * 0.32 + d * 0.023
+        tip = joint + up * (0.451 + 0.211 * sin(i * 1.65)) + d * 0.119
+        shaft(cut, joint, 0.017, "a1ad42", 5, 0.014)
+        shaft(joint, tip, 0.014, "c6b657", 5, 0.009)
+        blade = radial(i * 1.9)
+        petal(joint, blade * 0.127, blade.cross(up) * 0.029, up * 0.181, "91b644")
+        bud = tip + blade * 0.105 - up * 0.093
+        shaft(joint.lerp(tip, 0.44), bud, 0.008, "b69845", 5)
+        gem(bud, 0.039, 0.054, "dba752")
+        normal = (up + d * 0.84).normalized()
+        for j in range(5):
+            axis = radial(j * tau / 5 + i)
+            petal(tip, axis * 0.112, axis.cross(up) * 0.056, normal * 0.033,
+                  "86aaff" if i % 3 else "5975e3")
+        gem(tip + normal * 0.026, 0.025, 0.024, linen)
+
+
 def rose_gate():
     # Twin slender branches carry leaves and unevenly spaced blossoms.
     for side in [-1, 1]:
@@ -1211,8 +1315,8 @@ def build():
     post(-0.512, 0, 0, 0.394, 0.236, oak[0], 0.312)
     band(-0.512, 0.393, 0, 0.312, brass)
     bake("miraTrace2")
-    blooms("9bc7ff")
-    bake("miraTrace6")
+    listening_blossoms()
+    bake("miraTrace6Bloom")
 
     crystal("ad9f83")
     bake("brinTrace0")
@@ -1317,23 +1421,8 @@ def build():
             )
         gem((x, 1.282, 0), 0.074, 0.102, ["d95178", "d89945", "856ac7", "dc94a5"][i])
     bake("miraTrace9")
-    for i in range(8):
-        angle = i * tau / 8
-        p = radial(angle)
-        vein = p.cross(up)
-        shaft((0, 0.08, 0), p * 0.808 + up * 0.254, 0.019, "e2bf5a")
-        for j in range(1, 7):
-            q = p * (j * 0.111) + up * (0.08 + j * 0.023)
-            for s in [-1, 1]:
-                shaft(
-                    q,
-                    q + p * 0.135 + vein * (s * (0.191 - j * 0.018)) + up * 0.078,
-                    0.047,
-                    "619337" if j % 2 else "aac753",
-                    5,
-                    0.005,
-                )
-    bake("kestTrace6")
+    crushed_fern()
+    bake("kestTrace6Fronds")
     frame(1.673)
     for y in [0.214, 0.858]:
         box((0, y, 0), (1.155, 0.072, 0.366), oak[2])
@@ -1376,13 +1465,8 @@ def build():
             for h in [0.132, 0.452]:
                 box((x, y + h, 0.195), (0.137, 0.048, 0.016), brass)
     bake("varaTrace9")
-    for i in range(17):
-        p = radial(i * 2.4) * (0.082 + 0.025 * i)
-        q = p * 1.365 + up * (1.021 + 0.291 * sin(i))
-        shaft(p, q, 0.024, "98ac4d")
-        for k in range(3):
-            oval(q + radial(k * tau / 3) * 0.052, 0.055, 0.04, 0.04, "8fb2ef")
-    bake("orenTrace6")
+    flax_bank()
+    bake("orenTrace6Flax")
     for x in [-0.297, 0.269]:
         for n in range(7):
             p = V((x, 0.112, n * 0.216 - 0.643))

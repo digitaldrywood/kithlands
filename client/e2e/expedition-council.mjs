@@ -1671,10 +1671,10 @@ async function run() {
         await page.mouse.click(685, 250, { button: "right" });
       } else await press("f");
       const active = await lifting;
-      if (site.prop === "ore") {
-        const miner = active.party[active.leader];
-        assert.equal(miner.x, site.x);
-        assert.equal(miner.z, site.z + 0.75);
+      if (["ore", "flower"].includes(site.prop)) {
+        const worker = active.party[active.leader];
+        assert.equal(worker.x, site.x);
+        assert.equal(worker.z, site.z + (site.prop === "ore" ? 0.75 : 0.34));
         assert(!active.path?.length);
         await page.waitForTimeout(140);
       }
