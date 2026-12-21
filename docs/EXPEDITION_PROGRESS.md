@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Steering a spirit by touch
+
+Build 687622df restores the [movement stick](proofs/expedition-spiritstick-IXZMwPNl/steering.webp) without combat controls during the spirit walk. It sits above Saves in [portrait](proofs/expedition-spiritstick-IXZMwPNl/spirit-closed.webp). Opening the [map while steering](proofs/expedition-spiritstick-IXZMwPNl/steering-map.webp) releases the stick. Reclaiming returns the [field controls](proofs/expedition-spiritstick-IXZMwPNl/alive.webp).
+
+Headless Chrome with simulated touch ran `node client/e2e/expedition-turn.mjs 22384 --hero=alden --touch-recovery` with a private fallen save. The test released through the server, tapped Map, tapped inside the route, rotated and closed it without changing position. It checked movement and stopping twice, including opening the map with M during a drag, then tapped Walk to body and Reclaim body. Inspected the captures, corrected a portrait overlap and repeated the run. The atlas test, expedition script check, Prettier check, Mac signature and headless Mac entry passed. Both local servers served the tested pack and both dev saves matched their backups. Physical tablet testing remains open.
+
 ## December 20 · Map for the spirit walk
 
 Build ab26ad76 opens a recovery map with M or the Map button after releasing. The server supplies the same route used for the next arrow and walking distance. The view shows the spirit and body over existing exploration fog. It excludes ordinary objectives, gathering, coach controls and click-to-travel. Inspecting the route neither sets a path nor changes the selected quest. M, Escape, the close button or a right-click returns to the walk.
