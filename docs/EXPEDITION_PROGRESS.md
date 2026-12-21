@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Checking the camera paths
+
+In ccc4e15a the [browser viewer](proofs/expedition-review-om8donsF/viewer.webp) can step through each sweep. FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 53782 and the route verifier recorded 43 browser images and 435 camera positions. Eight deliberately invalid reports failed verification. Headless Chrome passed playback, scrubbing and switching regions. The last vent frame shows foreground leaves obscuring the view. Native Metal matching and visual approval remain open.
+
 ## December 21 · Glassback and the Tollman
 
 In db595470 [Glassback](proofs/expedition-predator-stuns-TROgVKsI/surge.webp) drops its hammers and [the Cinder Tollman](proofs/expedition-predator-stuns-TROgVKsI/vent.webp) crouches, folding its gills and curling its tail. Each strip shows the previous stun, new stun and recovery. The newt’s shorter reaction is more subtle at normal camera distance. Headless Chrome confirmed both misses with full player health and no early stun between Molten seed and the [Cooling crust pulse](proofs/expedition-predator-stuns-TROgVKsI/pulse.webp). Godot covered both families and all three sizes at four frame rates with both motion settings. All 48 cases passed body drop, head angle, planted feet, floor clearance, shadow and recovery checks. Habitat, guardian and opening tests passed in Go. The Mac app passed signature and headless launch checks. Native visual review remains open.
