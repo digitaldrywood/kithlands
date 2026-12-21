@@ -751,9 +751,14 @@ try {
     await shot("portrait-collected");
 
     await page.keyboard.press("y");
+    const beside = await frame((f) =>
+      f.loot.some((p) => p.id === other.id && p.near),
+    );
+    assert.deepEqual(beside.loot, [{ ...taken.loot[0], near: true }]);
+    assert.equal(beside.gold, taken.gold);
     await shot("portrait-second");
     const enabled = await choose(95, 352, (f) => f.auto_loot);
-    assert.deepEqual(enabled.loot, taken.loot);
+    assert.deepEqual(enabled.loot, beside.loot);
     assert.equal(enabled.gold, taken.gold);
     await page.keyboard.press("Escape");
     await shot("portrait-waiting");
