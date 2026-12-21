@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Turning toward a quest
+
+In build 842f8e11 the gold needle points toward [Kit’s west wheat](proofs/expedition-bearing-3GaYiNLM/tracking.webp). [Turn the camera](proofs/expedition-bearing-3GaYiNLM/rotated.webp) to see the needle turn while the compass text stays west. [Turn Quest bearing off](proofs/expedition-bearing-3GaYiNLM/disabled.webp) to hide it. The [five tracker crops](proofs/expedition-bearing-3GaYiNLM/controls.png) show the old build, new build, orbit, Home and disabled states. The needle gives a direction only. It does not trace a walkable path or point out hidden gathering nodes.
+
+Rook and Vara now keep their own chapter when tracking a carving in a shared hunt. Commit f05d99bd also restores preparation after the main hunt is complete. Go tests TestCompanionCarvingLessons, TestCourtLesson.*, TestCourtCarvingRoute and TestSharedBossHunts passed, including stale selections from a benched companion. The headless journal test checks that the link only works in its own chapter. The companion flow still needs a browser playthrough.
+
+Ran expedition-council.mjs on 22445 and 22446 with alden --first-offer --keyboard --bearing in headless Chrome. Inspected both captures and verified Alden did not move. Headless field_journal_test.gd and atlas_test.gd, make balance-sim, eight client tests, Prettier, Vite build and local Mac signature and headless arrival passed. Both served packages matched the export and both saves stayed identical. Native visual review remains open.
+
 ## December 20 · Changing mounts after landing
 
 Build c9f1a7b3 lets the rider finish the jump before sending a manual mount request. F4 shows [the pending dismount](proofs/expedition-landing-b0L9Vswt/waiting.webp) and [the result](proofs/expedition-landing-b0L9Vswt/dismounted.webp). The touch shortcut supports [cancellation](proofs/expedition-landing-b0L9Vswt/cancelled.webp) and [mounting after a jump on foot](proofs/expedition-landing-b0L9Vswt/waiting-ride.webp). Combat and party handoffs cancel pending requests. Forced dismounts still follow server state immediately.
