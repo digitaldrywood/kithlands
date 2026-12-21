@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Footing through guardian turns
+
+In 159c46c9 [Lockjaw](proofs/expedition-guardian-turn-qPz8gICl/fenn.webp) and [the Tollkeeper](proofs/expedition-guardian-turn-qPz8gICl/rook.webp) step around their planted limbs while turning. Both sequences use 20 samples through a stationary target change. The crab alternates tripods and the crocodile shifts onto the heel pad while turning. Strike timing stays unchanged.
+
+FIELD_GUARDIAN_TURN=1 node client/e2e/expedition-benchmark.mjs 22623 captured both sequences in Chrome. Inspected all 40 frames. At a steady 3 radians per second in either direction the [largest slide ratio](proofs/expedition-guardian-turn-qPz8gICl/contact.csv) was below 0.08 for Lockjaw and 0.001 for the crab across 30, 60 and 120 Hz. This compares horizontal travel of the stance point against the distance swept by the same radius, after half a second to settle. Both had been near 1 without lifting. The test does not measure abrupt attacks. Headless field_reactions_test.gd, field_creature_contact_test.gd, field_motion_test.gd, field_patrol_test.gd and field_landing_test.gd passed along with five client tests, Vite build and Mac signature and headless launch checks. The iris highlights clipped to white in both close-ups.
+
 ## December 21 · Following a lead after a turn-in
 
 In 48798534 the [next lead](proofs/expedition-lead-XA2KpiF8/paid.webp) has its own heading and no progress count from the previous quest. After freeing Linn’s cart, see where to find Warden Elin before deciding whether to [track the lead](proofs/expedition-lead-XA2KpiF8/lead.webp). Nearby offers can open in place. For work already underway, the lead shows the objective. Remote offers and turn-ins show a compass direction and the distance rounded up to match the tracker.
