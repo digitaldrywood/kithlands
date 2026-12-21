@@ -174,6 +174,7 @@ var stick := Vector2.ZERO
 var finger := -1
 var info: Dictionary = {}
 var foe: Dictionary = {}
+var cleared_circle := false
 var scout: Dictionary = {}
 var reticle := preload("res://field_reticle.gd").new()
 var skills: Array = []:
@@ -799,6 +800,8 @@ func refresh(data: Dictionary) -> void:
 			or data.party[i].get("hero_id", data.party[i].id) != info.party[i].get("hero_id", info.party[i].id)
 		):
 			inspected_slot = -1
+	var previous_foe := foe
+	var same_leader: bool = info.get("leader", -1) == data.leader
 	info = data
 	attackers = PARTY_FRAME.attackers(data)
 	tracked = preload("res://field_journal.gd").tracked(info)
@@ -812,6 +815,10 @@ func refresh(data: Dictionary) -> void:
 		if enemy.id == data.target and enemy.hp > 0:
 			foe = enemy
 			break
+	cleared_circle = (
+		same_leader and data.get("combat", false) and data.party[int(data.leader)].hp > 0
+		and FOCUS.left_circle(previous_foe, foe, int(data.leader), cleared_circle)
+	)
 	skills = data.skills
 	options = []
 	for option in data.nearby if data.nearby else []:
@@ -1712,10 +1719,10 @@ func _paint_overlay() -> void:
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
-	var at_risk: bool = foe.has("exposed") and foe.get("remaining", 0.) > age
-	if not bag_open and (at_risk or warning or FOCUS.selectable_cast(self) or (toast_left > 0 and toast and hovered < 0)):
+	var active_circle: bool = (foe.has("exposed") or cleared_circle) and foe.get("remaining", 0.) > age
+	if not bag_open and (active_circle or warning or FOCUS.selectable_cast(self) or (toast_left > 0 and toast and hovered < 0)):
 		FOCUS.draw_notice(self, warning)
-	if not bag_open and not info.get("combat") and not warning and not at_risk:
+	if not bag_open and not info.get("combat") and not warning and not active_circle:
 		preload("res://amber_court.gd").guide(self, w)
 	if not bag_open and reward_left > 0 and hovered < 0:
 		_reward()

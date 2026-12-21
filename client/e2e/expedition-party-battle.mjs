@@ -114,9 +114,9 @@ if (
 const portrait = tall || process.argv.includes("--touch");
 if (
   engine === webkit &&
-  reckoning &&
   portrait &&
-  process.argv.includes("--evade")
+  ((reckoning && process.argv.includes("--evade")) ||
+    (groundSpell && process.argv.includes("--dodge")))
 )
   throw Error("The portrait dodge test uses Chrome touch events");
 const build = join(root, "client/tmp", "expedition-" + port);
@@ -842,7 +842,13 @@ try {
     const outside = ({ position: [x, z] }) =>
       Math.hypot(x - warning.x, z - warning.z) > warning.radius;
     assert.equal(trace[0].predicted > 0, !flank);
-    if (dodge) await page.keyboard.down("e");
+    const stick = dodge && portrait ? await browser.newCDPSession(page) : null;
+    if (stick) {
+      await stick.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: 104, y: 936 }],
+      });
+    } else if (dodge) await page.keyboard.down("e");
     await shot("warning");
     if (process.argv.includes("--windup")) {
       assert(!flank && !dodge);
@@ -892,12 +898,19 @@ try {
     }
     if (dodge) {
       const safe = await waitFor((f) => outside(f) || !f.warning);
-      await page.keyboard.up("e");
+      if (stick)
+        await stick.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      else await page.keyboard.up("e");
       assert.equal(safe.predicted, 0);
       assert(
         safe.warning && outside(safe),
         `did not clear the ${warning.cast} warning`,
       );
+      await page.waitForTimeout(75);
+      await shot("outside");
     }
     const released = await waitFor((f) => f.waves.length || !f.warning);
     assert.equal(released.waves.length, 1);

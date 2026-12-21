@@ -397,6 +397,20 @@ static func selectable_cast(hud) -> Dictionary:
 	return secondary if secondary.get("remaining", 0.) > hud.age else {}
 
 
+static func left_circle(previous: Dictionary, current: Dictionary, leader: int, cleared: bool) -> bool:
+	if current.get("radius", 0.) <= 0. or current.get("remaining", 0.) <= 0.:
+		return false
+	if current.remaining > previous.get("remaining", 0.) or not current.get("cast", ""):
+		return false
+	for key in ["id", "cast", "aoe_x", "aoe_z", "radius", "follow_up"]:
+		if previous.get(key) != current.get(key):
+			return false
+	var slot := 1 << leader
+	if int(current.get("impact_slots", 0)) & slot or current.get("exposed_slots", 0):
+		return false
+	return cleared or (int(previous.get("impact_slots", 0)) & slot) != 0
+
+
 static func impact_prompt(hud) -> String:
 	var other := incoming_cast(hud)
 	var danger: Dictionary = other if other else hud.foe
@@ -471,6 +485,10 @@ static func draw_notice(hud, warning: String = "") -> void:
 		text = "%s  ·  %ss" % [other.cast, hud.BAR.countdown(other.remaining - hud.age)]
 	elif prompt and hud.foe.get("rebound_target", ""):
 		text = "If hit, Aftershock targets %s" % hud.foe.rebound_target
+	var clear: bool = hud.cleared_circle and not other and not prompt and hud.foe.get("remaining", 0.) > hud.age
+	if clear:
+		prompt = "Outside the circle"
+		text = warning
 	var lines := PackedStringArray()
 	var widest := 0.
 	while prompt and lines.size() < 3:
@@ -526,7 +544,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
 	for i in lines.size():
 		var color: Color = hud.LIGHT if lines[i] == hint or (action_rows and i >= action_rows) else hud.GOLD
-		if other and i == lines.size() - 1:
+		if (clear and i < action_rows) or (other and i == lines.size() - 1):
 			color = Color("8aebec")
 		hud._text(row, lines[i], 16, color)
 		row.position.y += 21

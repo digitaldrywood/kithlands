@@ -20,6 +20,16 @@ func _initialize() -> void:
 	duel.erase("pursued")
 	assert(FOCUS.threat_warning(duel, party) == "")
 	assert(FOCUS.threat_warning({}, party) == "")
+	var inside := {"id": "thief", "cast": "Rockfall", "remaining": 1.5, "radius": 3., "impact_slots": 1}
+	var outside := inside.duplicate()
+	outside.remaining = .7
+	outside.erase("impact_slots")
+	assert(FOCUS.left_circle(inside, outside, 0, false))
+	assert(FOCUS.left_circle(outside, outside, 0, true))
+	assert(not FOCUS.left_circle(inside, outside, 1, false))
+	assert(not FOCUS.left_circle(outside, outside, 0, false))
+	for change in [{"id": "other"}, {"remaining": 1.6}, {"remaining": 0.}, {"aoe_x": 1.}, {"impact_slots": 1}, {"exposed_slots": 2}, {"follow_up": true}]:
+		assert(not FOCUS.left_circle(inside, outside.merged(change, true), 0, true))
 	var hud := {
 		"foe": {"remaining": 1.4, "exposed": "Mira (Healer)", "exposed_slots": 4},
 		"info": {"leader": 0, "party": [{"name":"Mira"}, {"name":"Rook"}, {"name":"Mira"}]},
