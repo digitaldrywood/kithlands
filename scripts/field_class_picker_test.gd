@@ -241,6 +241,7 @@ func _run() -> void:
 		picker.refresh(hero, {"can_swap": false, "party": []})
 		assert(last.disabled)
 		picker._expand(false)
+	_check_paired_lessons(gallery)
 	hero.available = false
 	picker.refresh(hero, {"can_swap": true, "party": [{"role": "Tank", "name": "Brin", "hero_id": "brin"}]})
 	picker._expand(true)
@@ -321,6 +322,37 @@ func _run() -> void:
 	_test_reserve_actions()
 	print("Founding and camp class selection passed")
 	quit()
+
+
+func _check_paired_lessons(gallery: Founding) -> void:
+	gallery.ordered.connect(func(order): commands.append(order))
+	gallery.alternate = 1
+	var hero: Dictionary = gallery.roster[gallery.index]
+	gallery._arrived(hero.id, true)
+	gallery.compare_button.pressed.emit()
+	gallery.compare_tabs[Founding.Comparison.OUTFITS].pressed.emit()
+	for action in [gallery.next_outfit, gallery.take_outfit, gallery.compare_tabs[Founding.Comparison.SKILLS]]:
+		var selected := gallery.path
+		var other := gallery.alternate
+		var twin := gallery.twin
+		gallery.practice.pressed.emit()
+		assert(gallery.comparing and gallery.outfits and gallery.twin == twin)
+		assert(gallery.path == selected and gallery.alternate == other)
+		assert(gallery.actor.practicing and twin.practicing)
+		assert(gallery.actor.healing == (hero.classes[selected].role == "Healer"))
+		assert(twin.healing == (hero.classes[other].role == "Healer"))
+		for model in [gallery.actor, twin]:
+			model._process(.05)
+			assert(model.progress() > 0.)
+		action.pressed.emit()
+		assert(not gallery.actor.practicing and not twin.practicing)
+		if action == gallery.next_outfit:
+			assert(gallery.path == selected and gallery.alternate == 2)
+		elif action == gallery.take_outfit:
+			assert(gallery.path == other and gallery.alternate == selected)
+		else:
+			assert(not gallery.twin and gallery.comparison == Founding.Comparison.SKILLS)
+		assert(commands.is_empty())
 
 
 func _test_reserve_actions() -> void:

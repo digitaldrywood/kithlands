@@ -346,6 +346,7 @@ func _redress(distance: float) -> void:
 
 
 func _compare_page(page: Comparison) -> void:
+	_cancel_practice()
 	comparison = page
 	_sync_outfits()
 	_layout_classes()
@@ -353,6 +354,7 @@ func _compare_page(page: Comparison) -> void:
 
 
 func _cycle_outfit() -> void:
+	_cancel_practice()
 	var count: int = roster[index].classes.size()
 	alternate = (alternate + 1) % count
 	if alternate == path:
@@ -383,6 +385,7 @@ func _sync_outfits() -> void:
 	if not actor:
 		return
 	if not outfits:
+		_label_practice()
 		actor.position.x = 0.
 		actor.goal.x = 0.
 		_zoom(zoom)
@@ -393,6 +396,8 @@ func _sync_outfits() -> void:
 	var option: Dictionary = h.classes[alternate]
 	if not twin:
 		twin = _mannequin(h)
+		twin.sampled.connect(practice.queue_redraw)
+	_label_practice()
 	twin.attire.refresh([], option.role, option.title, option)
 	twin.rotation.y = actor.rotation.y
 	var span := maxf(4.12, height * 1.36) * (1.09 if h.id in ["sol", "brin"] else 1.)
@@ -809,11 +814,13 @@ func _arrived(id: String, success: bool) -> void:
 
 
 func _practice() -> void:
-	if not actor or exploring or begin.disabled or actor.practicing:
+	if not actor or exploring or begin.disabled or actor.practicing or (twin and twin.practicing):
 		return
-	if comparing:
+	if twin:
+		twin.play_lesson(roster[index].classes[alternate].role == "Healer", reduced_motion)
+	elif comparing:
 		_toggle_comparison()
-	if zoom > 1.:
+	if not twin and zoom > 1.:
 		var previous := zoom
 		_zoom(1.)
 		resume_zoom = previous
@@ -822,6 +829,8 @@ func _practice() -> void:
 
 
 func _cancel_practice() -> void:
+	if twin:
+		twin.cancel_lesson()
 	if actor:
 		actor.cancel_lesson()
 		if resume_zoom > 0.:
@@ -854,11 +863,22 @@ func _specialize(i: int) -> void:
 		if outfits:
 			_sync_outfits()
 	practice.disabled = not actor
-	practice.accessibility_name = "Preview " + c.lesson.name + ". " + c.lesson.description
-	practice.tooltip_text = "Preview " + c.lesson.name
+	_label_practice()
 	tint = Color(ROLE[c.role])
 	practice.queue_redraw()
 	panel.queue_redraw()
+
+
+func _label_practice() -> void:
+	var options: Array = roster[index].classes
+	var first: Dictionary = options[path].lesson
+	practice.tooltip_text = "Preview " + first.name
+	practice.accessibility_name = practice.tooltip_text + ". " + first.description
+	if twin:
+		var second: Dictionary = options[alternate].lesson
+		practice.tooltip_text = "%s · %s\n%s · %s" % [options[path].title, first.name, options[alternate].title, second.name]
+		practice.accessibility_name = "Preview both skills. " + practice.tooltip_text
+	practice.queue_redraw()
 
 
 func _cycle(step: int) -> void:
@@ -1459,8 +1479,9 @@ func _draw_play() -> void:
 	var center := Vector2(23, 29)
 	var ink := DIM if practice.disabled else tint
 	practice.draw_arc(center, 13, 0., TAU, 32, Color(ink, .45), 1.5, true)
-	if actor and actor.practicing:
-		var end := TAU * actor.progress() - PI / 2.
+	var playing := actor if actor and actor.practicing else twin
+	if playing and playing.practicing:
+		var end := TAU * playing.progress() - PI / 2.
 		practice.draw_arc(center, 13, -PI / 2., end, 32, ink, 2.5, true)
 		practice.draw_circle(center, 3., ink)
 	else:
@@ -1536,10 +1557,14 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var first: Dictionary = c.lesson
 	var lesson := _plate(practice, false)
 	var label := "Preview %s   ·   Lv 1" % first.name
+	var detail: String = first.description
+	if twin:
+		label = "Preview both skills   ·   Lv 1"
+		detail = "%s   /   %s" % [first.name, h.classes[alternate].lesson.name]
 	var label_size := _fit_size(bold, label, w - 52, 17)
 	_text(label, x + 43, lesson.position.y + 23, w - 52, label_size, tint, true)
-	var size := _fit_size(regular, first.description, w - 52, 16)
-	_text(first.description, x + 43, lesson.position.y + 45, w - 52, size, MILK)
+	var size := _fit_size(regular, detail, w - 52, 16)
+	_text(detail, x + 43, lesson.position.y + 45, w - 52, size, MILK)
 	var rank := "Lv %d   ·   %s" % [first.rank_level, first.rank_name]
 	var signature := "Lv %d   ·   %s   ·   %d heroes" % [first.level, c.signature, first.party]
 	var y := lesson.end.y + 22

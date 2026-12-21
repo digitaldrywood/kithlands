@@ -400,8 +400,18 @@ try {
         await shot("outfits");
         const warden = await caption(true);
         const hunter = await caption(false);
+        const previewPair = async (name) => {
+          const right = await caption(false);
+          await press(touch ? 225 : 1065, touch ? 896 : 465);
+          await shot(name, 345);
+          assert(warden.equals(await caption(true)), "Lost selected outfit");
+          assert(right.equals(await caption(false)), "Lost alternate outfit");
+          assert.deepEqual(creations, [], "Preview submitted a character");
+        };
+        await previewPair("duet");
         await press(touch ? 482 : 525, 511);
         await shot("robe");
+        await previewPair("duet-heal");
         assert(warden.equals(await caption(true)), "Preview changed class");
         assert(!hunter.equals(await caption(false)), "Preview did not advance");
         await press(touch ? 482 : 525, 511);
