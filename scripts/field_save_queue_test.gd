@@ -25,7 +25,42 @@ func _initialize() -> void:
 	call_deferred("_test")
 
 
+func _check_card() -> void:
+	var row := preload("res://adventure_card.gd").new()
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		row.add_theme_stylebox_override(state, StyleBoxFlat.new())
+	root.add_child(row)
+	var card := {
+		"slot": 6, "hero": "rook", "name": "Rook", "career": "Ember Mage", "level": 6,
+		"party": 3, "chapter": "A Furnace for Winter",
+		"objective": "Far Roads ferry · Meet Brann the glasswright"
+	}
+	for extent in [Vector2(298, 120), Vector2(478, 80), Vector2(298, 120)]:
+		row.size = extent
+		row.present(card, true, false)
+		await process_frame
+		var task: Label = row._lines[5 if extent.x < 400 else 4]
+		assert(task.visible and task.text.replace("\n", " · ") == card.objective)
+		assert(task.get_line_count() == (2 if extent.x < 400 else 1))
+		assert(task.get_visible_line_count() == task.get_line_count())
+		assert(task.get_rect().end.y <= extent.y)
+		for label in row._lines:
+			if label.visible and label != task:
+				assert(not task.get_rect().intersects(label.get_rect()))
+		row.present({"slot": 6}, false, false)
+		assert(not task.visible)
+	for objective in ["Speak to Warden Elin", "Return to the watch post above the northern bridge"]:
+		card.objective = objective
+		row.present(card, false, false)
+		await process_frame
+		var task: Label = row._lines[5]
+		assert(task.text == objective and task.get_line_count() == task.get_visible_line_count())
+		assert(task.get_rect().end.y <= row.size.y)
+	row.free()
+
+
 func _test() -> void:
+	await _check_card()
 	var link := Probe.new()
 	root.add_child(link)
 	var frame := {"step_limit": .4}

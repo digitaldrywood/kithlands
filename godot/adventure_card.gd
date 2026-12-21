@@ -48,6 +48,10 @@ func _line(i: int, value: String, x: int, y: int, width: int, pt: int, color: Co
 func present(card: Dictionary, current: bool, copying: bool, first_empty := false) -> void:
 	clear_card()
 	var wide := size.x > 400
+	vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if wide else VERTICAL_ALIGNMENT_TOP
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var style := get_theme_stylebox(state) as StyleBoxFlat
+		style.content_margin_top = 0 if wide else 6
 	var slot := "%02d" % int(card.slot)
 	var tag := slot + ("   CURRENT" if current else "")
 	var ink := GOLD if current else DIM
@@ -108,10 +112,25 @@ func present(card: Dictionary, current: bool, copying: bool, first_empty := fals
 		_line(3, career + "   ·   " + group, 81, 27, w, 15, DIM)
 		_line(4, chapter if not objective else objective, 81, 51, w, 15, MINT)
 	else:
-		_line(0, tag, 81, 6, w - 77, 13, ink)
-		_line(1, clock, 81, 6, w, 13, DIM, HORIZONTAL_ALIGNMENT_RIGHT)
-		_line(2, card.name, 81, 25, w, 18, PAPER, HORIZONTAL_ALIGNMENT_LEFT, true)
-		_line(3, career, 81, 49, w, 15, DIM)
-		_line(4, chapter, 81, 70, w, 14, GOLD)
-		_line(5, objective, 13, 93, int(size.x) - 26, 14, MINT)
-		_line(6, group, 4, 6, 76, 13, DIM, HORIZONTAL_ALIGNMENT_CENTER)
+		_line(0, tag, 81, 3, w - 77, 13, ink)
+		_line(1, clock, 81, 3, w, 13, DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+		_line(2, card.name, 81, 18, w, 18, PAPER, HORIZONTAL_ALIGNMENT_LEFT, true)
+		_line(3, career, 81, 40, w, 15, DIM)
+		_line(4, chapter, 81, 59, w, 14, GOLD)
+		_line(6, group, 4, 60, 76, 13, DIM, HORIZONTAL_ALIGNMENT_CENTER)
+		var span := int(size.x) - 26
+		var font := ThemeDB.fallback_font
+		var wraps := font.get_string_size(objective, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > span
+		var parts := objective.split(" · ", false, 1)
+		if (
+			wraps and parts.size() == 2
+			and font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x <= span
+			and font.get_string_size(parts[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x <= span
+		):
+			objective = "\n".join(parts)
+		var task := _lines[5]
+		task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		task.max_lines_visible = 2
+		task.add_theme_constant_override("line_spacing", -2)
+		_line(5, objective, 13, 79 if wraps else 88, span, 14, MINT)
+		task.size.y = size.y - task.position.y - 2.

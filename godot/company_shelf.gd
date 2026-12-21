@@ -263,9 +263,7 @@ func _preview_card(index: int) -> void:
 	recap.text = memory
 	next_step.text = "Next   ·   " + objective if objective else ""
 	var compact := height < 155.
-	next_step.visible = not compact
-	if compact and not memory:
-		recap.text = objective
+	next_step.visible = not objective.is_empty()
 	var pt := 14 if compact else 17
 	for label in [place, chapter, recap, next_step]:
 		label.add_theme_font_size_override("font_size", pt)
@@ -274,10 +272,10 @@ func _preview_card(index: int) -> void:
 	chapter.visible = not compact
 	chapter.add_theme_font_size_override("font_size", 23)
 	chapter.position = Vector2(inset, start + 27.)
-	recap.position = Vector2(inset, start + (27. if compact else 66.))
-	recap.max_lines_visible = 2 if compact else 3
-	recap.size.y = height - recap.position.y - (2. if compact else 40.)
-	next_step.position = Vector2(inset, height - 37.)
+	recap.position = Vector2(inset, start + (21. if compact else 66.))
+	recap.max_lines_visible = 1 if compact and next_step.visible else (2 if compact else 3)
+	next_step.position = Vector2(inset, height - (25. if compact else 37.))
+	recap.size.y = (next_step.position.y if next_step.visible else height) - recap.position.y - 2.
 	preview.show()
 
 
