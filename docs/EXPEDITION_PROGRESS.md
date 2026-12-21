@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Choosing a foe with the mouse
+
+In ae100a1c the same picker drives the [hover preview](proofs/expedition-hover-CGvHem4D/hover.webp) and mouse click. A pair of pale brackets shows the enemy. Its portrait, name, level and controls appear when there’s room. [Moving away](proofs/expedition-hover-CGvHem4D/clear.webp) clears the preview. [Selecting Vesper](proofs/expedition-hover-CGvHem4D/selected.webp) at 6.3 m left the party still and outside combat. [Right-clicking](proofs/expedition-hover-CGvHem4D/attack.webp) started pursuit. Normal attacks in reach and enemy aggression still apply.
+
+Inspected headless Chrome node client/e2e/expedition-party-battle.mjs 22477 --court --preview --hover-target and repeated without --hover-target to check Tab. Godot headless field_pick_test.gd and field_target_test.gd covered screen edges, overlapping targets, 720 camera positions and 26 enemy records. The Mac app passed signature verification and headless creation, arrival and shutdown. Native visuals remain open.
+
+The full suite at 67a99d57 exposed a missing confirmation in TestSoloDroverRoad. In 0a98a9ed the campaign follows the offered seal review before choosing to forfeit the coach discount. TestSoloDroverRoad finished 34 fights at level seven without a wipe. TestCoachSealReview and TestCoachSeal also passed. Stopped the redundant pre-fix run at e6f80907 and started make test at ae100a1c.
+
 ## December 21 · Supper at the bridge
 
 In ce23868b the five Vale quests’ handoffs across 15 links distinguish work you have yet to accept, work underway and work ready for payment. When the night watch [still needs help](proofs/expedition-supper-0Xl8PYmS/active-receipt.webp), Elin keeps a bowl warm and [shows the remaining patrol](proofs/expedition-supper-0Xl8PYmS/active-watch.webp). When [the lamps cross the bridge](proofs/expedition-supper-0Xl8PYmS/ready-receipt.webp), review opens [the separate turn-in](proofs/expedition-supper-0Xl8PYmS/ready-watch.webp). The journal keeps the version heard at supper even after a reload. Earlier saves retain the original accounts.
