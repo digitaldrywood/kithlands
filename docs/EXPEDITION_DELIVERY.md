@@ -1,6 +1,6 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 3bb67a90. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build b48b8d7f. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
 Press K and choose Projects at a crafting station. With the partner project completed, the ingredients, catalyst and fee ready, choose [Joint craft](proofs/expedition-pledges-mTo2Z8G8/project.webp). Check the [fee and quest supplies](proofs/expedition-joint-ALxe2OIe/review.webp) before pressing Craft. Bulk sales and salvage now keep gear recorded on quest receipts.
 
@@ -132,7 +132,7 @@ After you turn in Hoard of the Lost Watch, press J and choose Done. [Read Tor’
 
 [Compare the goblin’s front boot on Ashfall stone](proofs/expedition-deck-BpwWWUqe/rook-clean.webp). The revised pose on the right follows the raised slab. These close views use staged enemies. The headless field_jump_test.gd --bridge-only check also passed for every mount at 30, 60 and 120 Hz and with uneven frame times.
 
-With a healer who still knows single-target Mend, [hover over a wounded ally](proofs/expedition-patient-PlwcCVYa/hover.webp) to see how much health the spell will restore. Shift-click the portrait to cast. On touchscreens, [hold the heal icon](proofs/expedition-patient-PlwcCVYa/hold.webp) to inspect and release without casting. [Tap once to heal](proofs/expedition-patient-PlwcCVYa/tap.webp). Automatic healing continues during inspection.
+With single-target Mend, [hold Shift over a party portrait](proofs/expedition-mend-VVhkwUfM/shift.webp) to compare how much health each wounded ally would gain. Shift-click to heal. On touchscreens, [hold the number](proofs/expedition-mend-VVhkwUfM/touch-inspect.webp) to inspect or [tap once to heal](proofs/expedition-mend-VVhkwUfM/touch-healed.webp). If Mend is unavailable, the same command shows why and keeps you in control of your healer. Automatic healing continues during inspection.
 
 As [Kest](proofs/expedition-roost-Vv088MGd/kest.webp) or [Sol](proofs/expedition-roost-Vv088MGd/sol.webp), explore all three survey sites, finish one and press M. The two remaining choices have gold rings. The site you leave untouched determines your seed reward.
 
@@ -168,7 +168,7 @@ At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). Port 19728 uses expedition-dev.json, port 22114 uses expedition-preview.json and the Mac app keeps separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22508/Kithlands.app) to play the same changes as the browser build at 3bb67a90. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22514/Kithlands.app) to play the same changes as the browser build at b48b8d7f. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 

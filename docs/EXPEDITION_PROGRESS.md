@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Choosing a heal
+
+In b48b8d7f, [holding Shift over the party](proofs/expedition-mend-VVhkwUfM/shift.webp) showed Mira could restore 12 HP to Alden or 5 to Rook. A quick Shift-click while [Mend recharged](proofs/expedition-mend-VVhkwUfM/recharging.webp) left Mira in control. In portrait emulation, [holding the button](proofs/expedition-mend-VVhkwUfM/touch-inspect.webp) spent no mana. [Tapping once](proofs/expedition-mend-VVhkwUfM/touch-healed.webp) took Rook from 20 to 25. [Tapping the countdown](proofs/expedition-mend-VVhkwUfM/touch-recharging.webp) explained the delay. Camp regeneration continued independently.
+
+Ran node client/e2e/expedition-turn.mjs 22513 --directed-mend with and without --portrait in headless Chrome. Inspected both runs. The action log contained one Mend and no handoff. The first portrait run exposed a rectangular cooldown drawing error. The headless Godot party lesson now checks 3,999 timer positions on each of three button sizes and both directions of a readiness change during a touch. The action tip and reticle checks passed. Directed Mend, incoming healing, forecast and aid geometry tests passed in Go. The earlier make test at aa6f5d18 passed. The full suite for 13eb2f30 was still running at publication. Both local servers served matching packs and both development saves matched their backups.
+
 ## December 21 · Holding the flank through a switch
 
 In 3bb67a90 the tank can stand on either side of a melee leader. A handoff preserves a usable position while letting a crowded companion move. In the Briar Wolf encounter, compare the earlier build on the left with the revision on the right while [Vara leads](proofs/expedition-melee-YzqAw2KH/vara.webp) and [Mira takes over](proofs/expedition-melee-YzqAw2KH/mira.webp). The earlier pair [merged at zero separation](proofs/expedition-melee-YzqAw2KH/before.json). The new pair [settled 1.28 m apart](proofs/expedition-melee-YzqAw2KH/after.json). Alden stayed 1.44 m from the wolf, Vara 1.25 m and Mira 6.24 m. Avoiding an idle patrol takes priority over extra space in a tight spot.
