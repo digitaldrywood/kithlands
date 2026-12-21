@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Repairing the ferry
+
+Build e2acac4d shows a [broken mast](proofs/expedition-ferrycloth-eQLGW5hD/closed.webp), [Tess’s linen patch and missing strips](proofs/expedition-ferrycloth-eQLGW5hD/stitched.webp) and [a complete canopy with the boarding lamp lit](proofs/expedition-ferrycloth-eQLGW5hD/open.webp). The landing now points to the fields, workbench, unfinished roost or Tess according to the party’s progress. The [level 4 hunt card](proofs/expedition-ferrycloth-eQLGW5hD/hunt-map.webp) counts bats at the named roost. After turn-in it shows [free passage](proofs/expedition-ferrycloth-eQLGW5hD/open-map.webp).
+
+TestSoloFerryJourney crossed both ways with 20 encounters and no downs. TestFerryPassage, TestFerryFormation, TestPatrolEvidence, TestBossRematchStory, make balance-sim and the headless exterior checks passed. Inspected expedition-trails.mjs --ferry=closed, stitched, hunt and open in headless Chrome, plus [portrait touch on hunt](proofs/expedition-ferrycloth-eQLGW5hD/portrait.webp). Reading the pin sent no travel command. The local Mac app passed signature verification and headless arrival. Both local packages matched the export and both development saves were unchanged.
+
 ## December 20 · The flock returns to Sunspool
 
 Build 10786488 shows [Tess’s farm across four saved games](proofs/expedition-sunspool-QHRPzAWW/README.md). The first pair drink after The tainted shallows. A second ewe and lamb return after A road for the flock. Visit after The second toll to see three sealed bales of wool. The final dialogue reflects whether you brought the stolen seal. The flock is visual and uses the server’s completed quest records without adding save fields.
