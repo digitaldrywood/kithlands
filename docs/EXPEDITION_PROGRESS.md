@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Talking to residents
+
+In c2282a06, click a resident or their name to talk. [Mo’s choices and the return time](proofs/expedition-conversation-NaT874ET/mo.webp) stay on the side opposite the speaker in landscape. Press 1 or 2 to reply, Escape to leave and L for the [full Almanac after speaking to Pip](proofs/expedition-conversation-NaT874ET/pip.webp). The [Bell Diver’s Ledger](proofs/expedition-conversation-NaT874ET/ledger.webp) shows common rewards above both contracts and puts Farewell below them. Each Accept button takes its contract immediately. Inspected headless Chromium captures from node client/e2e/expedition-gather.mjs 22749 and node client/e2e/expedition-turn.mjs 22749 --bell-ledger. Both passed. Headless Godot ran scripts/field_sign_test.gd and scripts/quest_sheet_test.gd, checking both people in a pair and the reply, return and collection states for all 15 stories. Native visual verification remains open.
+
 ## December 21 · Moving through hidden markers
 
 In 928a1b9f the field checks enemies and loot during combat, then routes the remaining clicks to the ground. During Ash puff the hidden story marker previously intercepted five nearby points in headless Godot. The browser sent no movement request at (705, 340). Replaying node client/e2e/expedition-turn.mjs 22746 --combat-click and repeating with --tablet moved Rook 2.97 and 2.98 meters toward the selected point. [Mouse and touch in Chrome](proofs/expedition-dodge-VajpkttP/step1341.webp) show the first ring clear. The next blast still requires another step away from the newt. node client/e2e/expedition-gather.mjs 22746 verified conversation, training and a saved mint harvest outside combat. The habitat tests, five client tests, Prettier and the client build passed. Touch used browser emulation.
