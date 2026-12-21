@@ -43,7 +43,15 @@ func _benchmark_camera() -> Array:
 	var values := [camera.fov, size.x, size.y]
 	for axis in [pose.origin, pose.basis.x, pose.basis.y, pose.basis.z]:
 		values.append_array([axis.x, axis.y, axis.z])
+	var sky: Environment = game.climate.environment.sky
+	values.append_array([sky.fog_depth_begin, sky.fog_depth_end])
 	return values
+
+
+func _focus_study(target: Vector3) -> void:
+	var camera: Camera3D = game.camera
+	camera.look_at(target)
+	game.climate.camera_depth(camera.global_position.distance_to(target), camera.far)
 
 
 func _window(label: String, ms: int, expected_camera: Array = []) -> void:
@@ -366,11 +374,15 @@ func _tour() -> void:
 				await _sediment_study(place, landmark)
 			if conversation:
 				await _conversation_study(place)
+			var sky: Environment = game.climate.environment.sky
+			var arrival_fog := Vector2(sky.fog_depth_begin, sky.fog_depth_end)
 			if glass or doorways:
 				await _roof_study(place, landmark, doorways)
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
 					await _geology_study(place, kind, landmark, sweep, bounce)
+			sky.fog_depth_begin = arrival_fog.x
+			sky.fog_depth_end = arrival_fog.y
 			if pivot:
 				await _pivot_study(place, game.actors[snapshot.party[int(snapshot.leader)].id])
 			if flight:
@@ -704,7 +716,7 @@ func _doorway_study(label: String, building: Transform3D) -> void:
 	var camera: Camera3D = game.camera
 	var focus := actor.global_position + Vector3.UP * 1.02
 	camera.position = focus + building.basis.orthonormalized() * Vector3(2.85, .53, .94)
-	camera.look_at(focus)
+	_focus_study(focus)
 	var view := _benchmark_camera()
 	for stage in ["unlit", "lit"]:
 		rig.follow(actor.global_position, stage == "unlit", .3)
@@ -733,7 +745,7 @@ func _roof_study(place: String, landmark: Vector3, doorways: bool) -> void:
 				target = Vector3(0., .54, 2.65)
 				view = Vector3(-1.4, 2.7, 4.65)
 			camera.position = building * (target + view)
-			camera.look_at(building * target)
+			_focus_study(building * target)
 			await get_tree().create_timer(.35).timeout
 			await _window(place + "-" + kind.to_lower() + "-" + angle, 900, _benchmark_camera())
 		if doorways:
@@ -754,7 +766,7 @@ func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool,
 	if kind == "Atoll":
 		approach = -approach
 	camera.position = focus + approach * 4.6 + Vector3.UP * 2.8
-	camera.look_at(focus)
+	_focus_study(focus)
 	await get_tree().create_timer(.35).timeout
 	await _window(place + "-" + kind.to_lower(), 1200, _benchmark_camera())
 	if bounce and kind == "Basalt":
@@ -800,7 +812,7 @@ func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> 
 			distance = 5.3 - 2.9 * sin(t * PI)
 			elevation += .97 * sin(t * PI)
 		camera.global_position = focus + distance * (arm.rotated(Vector3.UP, yaw) + Vector3.UP * elevation)
-		camera.look_at(focus)
+		_focus_study(focus)
 		await RenderingServer.frame_post_draw
 		poses.append({"camera": _benchmark_camera(), "hud": game.hud.visible})
 		if game.hud.visible or game.sky.visible:
@@ -900,7 +912,7 @@ func _reef_sweep(camera: Camera3D, focus: Vector3) -> void:
 	var arm := (camera.global_position - center).normalized()
 	for frame in range(181):
 		camera.global_position = center + arm * lerpf(3.5, 5., frame / 180.)
-		camera.look_at(focus)
+		_focus_study(focus)
 		await RenderingServer.frame_post_draw
 		if frame % 12 != 0:
 			continue

@@ -60,11 +60,12 @@ const arcViews = arcs.flatMap((prefix) =>
   Array.from({ length: 9 }, (_, i) => prefix + "0" + i),
 );
 
-function checkView(key, sample) {
+function checkView(key, sample, requireFog = true) {
   const camera = sample?.camera;
   if (
     !Array.isArray(camera) ||
-    camera.length !== 15 ||
+    (camera.length !== 17 && (requireFog || camera.length !== 15)) ||
+    (camera.length === 17 && (camera[15] < 0 || camera[16] <= camera[15])) ||
     !camera.every(Number.isFinite) ||
     camera[0] <= 0 ||
     camera[0] >= 180 ||
@@ -114,7 +115,7 @@ async function readViews(path, expected, platform, prefix) {
     if (!match || !expected.includes(match[1])) continue;
     const [, key, json] = match;
     if (views.has(key)) throw Error("Duplicate pose " + key);
-    views.set(key, checkView(key, JSON.parse(json)));
+    views.set(key, checkView(key, JSON.parse(json), Boolean(platform)));
   }
   for (const key of expected) {
     if (!views.has(key) || (report && !report.shots.includes(key)))
@@ -165,12 +166,26 @@ async function readViews(path, expected, platform, prefix) {
             label,
             JSON.parse(sample.slice(label.length)),
           );
+          const wave = Math.sin((i * Math.PI) / 144);
+          const reef = arc === "fenn-coast";
+          const vent = arc === "rook-vent";
+          const radius = (reef ? 3.8 : 5.3) - (vent ? 2.9 : 1.2) * wave;
+          const height = 0.54 + (vent ? 0.97 * wave : 0);
+          const distance = radius * Math.hypot(1, height);
+          const clear = Math.max(0.2, distance - (reef ? 2.5 : 4));
+          if (
+            Math.abs(camera[15] - clear) > 0.026 ||
+            Math.abs(camera[16] - clear - (reef ? 25.5 : 23)) > 0.026
+          )
+            throw Error("Stale fog depth " + label);
           if (
             camera[1] !== 1280 ||
             camera[2] !== 720 ||
             (previous &&
               (camera[0] !== previous[0] ||
-                camera.slice(3).every((value, k) => value === previous[k + 3])))
+                camera
+                  .slice(3, 15)
+                  .every((value, k) => value === previous[k + 3])))
           )
             throw Error("Invalid camera movement " + label);
           if (
@@ -239,6 +254,7 @@ if (
   for (const [key, camera] of first) {
     const other = second.get(key);
     if (
+      camera.length !== other.length ||
       camera.some(
         (value, i) =>
           Math.abs(value - other[i]) > (i < 3 ? 0 : i < 6 ? 0.001 : 0.0001),
