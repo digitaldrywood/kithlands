@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Bracing through a strike
+
+In 9985d924 the [reef mantis](proofs/expedition-brace-q1sGEewE/fenn.mp4) and [kiln newt](proofs/expedition-brace-q1sGEewE/rook.mp4) drive the torso over planted feet. The newt lowers its body as it bites. The original is on the left and the revision is on the right. Each clip slows 20 frames taken 35 ms apart to ten frames a second. Inspected both side views in Chrome and compared the attack phase and heading logs for exact agreement across all 40 pairs. These are staged stationary strikes in the two benchmark regions. Moving attacks still need separate visual review.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_bank_test.gd" and repeated with field_creature_contact_test.gd. The new check samples eight breathing phases across preparation, impact, recoil and recovery. Both species previously slid 16.9 cm as hatchlings, 21.7 cm as hunters and 29.6 cm as guardians. All six now stay within 2 mm, retaining 27.7, 35.6 and 48.5 cm of torso travel respectively. Ran FIELD_STANDING_LUNGE=1 node client/e2e/expedition-benchmark.mjs 22674 and repeated on 22675 using private FIELD_PROFILE=1 builds. Ran node client/e2e/expedition-turn.mjs 22676 --hero=fenn --opening --attack-range on the regular export and verified the preview pack byte for byte. The 22677 app passed signature, headless creation, arrival and shutdown checks. Native visual inspection remains open.
+
 ## December 21 · Seeing the target before engaging
 
 With a target selected, press End to face it without moving. The earlier [nymph](proofs/expedition-sighting-GLraQnYy/a.webp) put an extra message over the world. The [cinderling](proofs/expedition-sighting-GLraQnYy/b.webp) and [bat](proofs/expedition-sighting-GLraQnYy/c.webp) changed the target heading. In d33ab594 the name stays in place throughout the pull. Compare [Fenn](proofs/expedition-sighting-GLraQnYy/d.webp), [Rook](proofs/expedition-sighting-GLraQnYy/e.webp) and [Alden](proofs/expedition-sighting-GLraQnYy/f.webp) after Tab, End and Enter. A solo detection uses the targeting row when available. Casts and party threat keep priority, and other enemies can still announce themselves separately.

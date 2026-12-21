@@ -1,8 +1,8 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves and includes [attack range previews](proofs/expedition-range-uiQzNIea/e.webp) and [tank positioning during healer sidesteps](EXPEDITION_PROGRESS.md#december-21--holding-the-line-during-a-sidestep) from 714b4fd5.
+[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves and includes [attack range previews](proofs/expedition-range-uiQzNIea/e.webp) and [tank positioning during healer sidesteps](EXPEDITION_PROGRESS.md#december-21--holding-the-line-during-a-sidestep) plus [planted predator strikes](EXPEDITION_PROGRESS.md#december-21--bracing-through-a-strike) from 9985d924. Select a foe with Tab, press End to [frame it without moving](proofs/expedition-sighting-GLraQnYy/d.webp), then press Enter to attack.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22671/Kithlands.app) to play the latest quest, camera and combat changes from 714b4fd5. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22677/Kithlands.app) to play the latest quest, camera and combat changes from 9985d924. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Start Fenn’s investigation
 
