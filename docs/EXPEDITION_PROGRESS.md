@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Framing a quest conversation
+
+In dcb896eb, [Fenn and Kes](proofs/expedition-speakers-W3UOkfzX/fenn.webp) and [Rook and Seta](proofs/expedition-speakers-W3UOkfzX/rook.webp) share the space beside the quest page. When the hero stands directly on a stationary speaker, the speaker model takes a temporary position beside the hero for the conversation. Dismissal restores the model. In the two benchmark regions the placement checks nearby large props to [keep Kes clear of coral](proofs/expedition-speakers-W3UOkfzX/coral.webp). It tries six positions, so a crowded location can still obstruct a speaker. The camera leaves reduced motion views alone. Portrait layouts reserve the available space for the page.
+
+Ran `node client/e2e/expedition-council.mjs 22792 fenn --keyboard --speaker-orbit` and repeated with rook. Inspected all eight angles each in [Glasshouse Hollow](proofs/expedition-speakers-W3UOkfzX/fenn-angles.webp) and [Ashfall Orchard](proofs/expedition-speakers-W3UOkfzX/rook-angles.webp). Every dismissal preserved the visitor’s server position. Ran the same fixture with `fenn --portrait` and checked [the reward](proofs/expedition-speakers-W3UOkfzX/answered.webp) and [journal](proofs/expedition-speakers-W3UOkfzX/journal.webp). The first scenery build failed to load terrain. The final browser export retained valley_tiles.scn, and both raw and compressed preview packs matched. Headless field_dialogue_test.gd and field_pick_test.gd passed including 720 framing checks. Five client tests, build and Prettier passed. This covers browser dialogue, leaving native visual checks and combat sightlines open.
+
 ## December 21 · Reading Rockfall before impact
 
 In 8a02a35e, [the plain ring](proofs/expedition-seams-bhDt0XKx/before.webp) now shows [the ground splitting](proofs/expedition-seams-bhDt0XKx/peak.webp) before [the stone breaks loose](proofs/expedition-seams-bhDt0XKx/release.webp). The bright expanding circle still shows timing. The distance beside the hero’s name measures the shortest distance to the edge, rounded up to a tenth of a metre. Walls and other spells can make a longer route necessary. A ready counter keeps its shortcut. Only the server decides who is exposed.
