@@ -606,6 +606,64 @@ func TestCombatPositionSafeMeleeHandoff(t *testing.T) {
 	}
 }
 
+func TestCombatPositionMeleeOverlap(t *testing.T) {
+	for _, lead := range []int{tank, striker, healer} {
+		for _, angle := range []float64{0, 1.2, 3.1, 5.4} {
+			f := marchingTrio(t)
+			f.unlock("vara")
+			f.swap("vara")
+			axis := point{math.Cos(angle), math.Sin(angle)}
+			e := positionParty(f, axis.mul(1.25))
+			f.Members[healer] = axis.mul(-5)
+			f.Members[striker] = f.Members[tank]
+			f.Leader = striker
+			if lead != striker {
+				f.handoff(lead)
+			}
+			anchor := f.anchor()
+			settleParty(t, f)
+			if f.anchor() != anchor || e.dist(f.Members[healer]) < 4.5 {
+				t.Fatal("moved leader or exposed healer", lead, f.Members)
+			}
+			for _, role := range []int{tank, striker} {
+				if e.dist(f.Members[role]) >= f.attackReach(role) {
+					t.Fatal("lost melee contact", role, f.Members)
+				}
+			}
+			if gap := f.Members[tank].dist(f.Members[striker]); gap < 1.1 {
+				t.Errorf("leader %d at %.1f radians left %.3fm between fighters", lead, angle, gap)
+			}
+		}
+	}
+}
+
+func TestCombatPositionMeleeLeaderNearPatrol(t *testing.T) {
+	for _, side := range []float64{-1, 1} {
+		f := marchingTrio(t)
+		f.unlock("vara")
+		f.swap("vara")
+		idle := f.Foes[1]
+		f.Leader = striker
+		positionParty(f, point{X: 1.25})
+		f.Members[healer] = point{X: -5}
+		idle.point = point{Z: side * (idle.Aggro + .8)}
+		f.world.Patrols = append([]patrol(nil), f.world.Patrols[:2]...)
+		f.world.Patrols[1].point = idle.point
+		f.world.Patrols[1].Group = ""
+		f.Foes = append(f.Foes, idle)
+		settleParty(t, f)
+		guard := f.Members[tank]
+		if guard.Z*side >= 0 || guard.dist(f.anchor()) < 1.1 || f.Foes[0].dist(guard) >= f.attackReach(tank) {
+			t.Fatal("tank missed the clear flank", side, f.Members)
+		}
+		f.handoff(tank)
+		f.advanceFoe(1, .05)
+		if f.Foes[1].Chasing {
+			t.Fatal("handoff pulled the idle patrol", side, guard)
+		}
+	}
+}
+
 func TestCombatPositionSharedFlank(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		f := marchingTrio(t)

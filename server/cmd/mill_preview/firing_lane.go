@@ -57,35 +57,40 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 	at := f.Members[i]
 	keep := e.ID != "" && f.handoffLine != nil && f.handoffLine.target == e.ID && f.handoffLine.members[i] == at
 	if reach <= 3 {
-		if keep && at.dist(lead) > .7 && e.dist(at) >= .8 && e.dist(at) < reach-.1 && f.mesh.clear(at, e.point) {
+		front := f.frontliner()
+		const meleeGap = 1.1
+		crowded := func(p point) bool {
+			return p.dist(lead) < meleeGap || front >= 0 && i != front && p.dist(f.Members[front]) < meleeGap
+		}
+		if keep && !crowded(at) && e.dist(at) >= .8 && e.dist(at) < reach-.1 && f.mesh.clear(at, e.point) {
 			return at
 		}
 		// A second melee fighter attacks from the flank, leaving the
 		// shortest position to the tank or the designated substitute.
-		front := f.frontliner()
-		depth, offset := reach*.55, .55
-		lanes := []float64{offset, -offset, 0}
+		type lane struct{ depth, lateral float64 }
+		depth := reach * .55
+		lanes := [...]lane{{depth, .55}, {depth, -.55}, {depth, 0}, {.8, 1.2}, {.8, -1.2}}
 		if i != front {
-			depth, offset = reach*.7, reach*.63
-			lanes = []float64{1.05, -1.05, offset, -offset, 0}
+			depth = reach * .7
+			offset := reach * .63
+			lanes = [...]lane{{depth, 1.05}, {depth, -1.05}, {depth, offset}, {depth, -offset}, {depth, 0}}
 		}
-		goal := e.add(back.mul(depth))
 		var idle []patrolZone
 		for j := range f.Foes {
 			other := &f.Foes[j]
 			if other.HP > 0 && !other.Chasing && !other.Returning && other.ID != e.ID {
-				idle = f.nearbyPatrol(idle, j, goal, offset)
+				idle = f.nearbyPatrol(idle, j, e.point, reach)
 			}
 		}
 		best := e.toward(lead, depth)
 		lowest := 2 * (len(idle) + 1)
-		for _, lateral := range lanes {
-			p := goal.add(side.mul(lateral))
+		for _, slot := range lanes {
+			p := e.add(back.mul(slot.depth)).add(side.mul(slot.lateral))
 			if !f.mesh.clear(e.point, p) || !f.mesh.clear(lead, p) || p.dist(lead) <= .7 {
 				continue
 			}
 			risk := 2 * f.patrolRisk(at, p, idle)
-			if front >= 0 && i != front && p.dist(f.Members[front]) < 1.1 {
+			if crowded(p) {
 				risk++
 			}
 			if risk == 0 {

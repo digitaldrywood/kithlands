@@ -18,6 +18,7 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
+const melee = process.argv.includes("--melee");
 const flank = process.argv.includes("--flank");
 const groundSpells = [
   {
@@ -78,8 +79,9 @@ if (briar)
 const detour = process.argv.includes("--detour");
 const reckoning = process.argv.includes("--reckoning");
 assert(
-  [lane, hybrids, court, detour, reckoning, ...groundSpells].filter(Boolean)
-    .length <= 1,
+  [melee, lane, hybrids, court, detour, reckoning, ...groundSpells].filter(
+    Boolean,
+  ).length <= 1,
   "Choose one encounter fixture",
 );
 const guardianKind = process.env.FIELD_RECKONING_BOSS || "wake_lord";
@@ -126,10 +128,12 @@ const [fixture, destination] = reckoning
           ? ["TestRicochetDrill", "KITHLANDS_RICOCHET_FIXTURE"]
           : lane
             ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
-            : (groundSpell?.fixture ?? [
-                "TestPartyBattleFixture",
-                "KITHLANDS_BATTLE_FIXTURE",
-              ]);
+            : melee
+              ? ["TestMeleeFixture", "KITHLANDS_MELEE_FIXTURE"]
+              : (groundSpell?.fixture ?? [
+                  "TestPartyBattleFixture",
+                  "KITHLANDS_BATTLE_FIXTURE",
+                ]);
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
@@ -368,6 +372,22 @@ try {
     if (f.section_tags) {
       recipes.frames++;
       if (Object.hasOwn(f, "recipes")) recipes.received++;
+    }
+    if (melee) {
+      const [tank, striker, healer] = f.party;
+      const enemy = f.enemies.find((e) => e.id === f.target);
+      if (!enemy) return;
+      const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+      trace.push({
+        leader: f.leader,
+        party: f.party.map((m) => m.hero_id),
+        gap: distance(tank, striker),
+        tank: distance(tank, enemy),
+        striker: distance(striker, enemy),
+        healer: distance(healer, enemy),
+        combat: f.combat,
+      });
+      return;
     }
     if (preview) {
       const next = f.enemies.find((enemy) => enemy.id === f.scout_id);
@@ -619,7 +639,15 @@ try {
     await page.evaluate(() => {
       window.combatProbe.arrival = performance.now();
     });
-  if (!groundSpell && !lane && !hybrids && !court && !detour && !reckoning)
+  if (
+    !melee &&
+    !groundSpell &&
+    !lane &&
+    !hybrids &&
+    !court &&
+    !detour &&
+    !reckoning
+  )
     await waitFor((f) => f.active === "boss" && f.leader === 0);
   const useSkill = async (key) => {
     if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
@@ -765,6 +793,30 @@ try {
     assert.equal(commands[0].leader, 1);
     assert.deepEqual(errors, []);
     console.log("PASS · Fresh click required after a fall or revival");
+  } else if (melee) {
+    await waitFor((f) => f.leader === 1 && trace.length >= 5);
+    await page.waitForTimeout(650);
+    await shot("vara");
+    const settled = trace.length - 1;
+    await page.keyboard.press("F3");
+    await waitFor((f) => f.leader === 2);
+    await page.waitForTimeout(650);
+    await shot("mira");
+    const samples = trace.slice(settled);
+    assert.equal(samples[0].leader, 1);
+    assert.equal(samples.at(-1).leader, 2);
+    for (const f of samples) {
+      assert.deepEqual(f.party, ["alden", "vara", "mira"]);
+      assert(f.combat && f.tank < 2.3 && f.striker < 2.55 && f.healer > 4.5);
+      assert(f.gap >= 1.1, "Melee companions overlap");
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · melee handoff",
+      samples.length,
+      "samples",
+      samples.at(-1),
+    );
   } else if (groundSpell) {
     const warning = await openingWarning();
     assert.equal(warning.cast, groundSpell.cast);

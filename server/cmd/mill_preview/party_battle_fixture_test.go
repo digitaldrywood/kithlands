@@ -193,6 +193,50 @@ func TestPartyBattleFixture(t *testing.T) {
 	}
 }
 
+func TestMeleeFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_MELEE_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_MELEE_FIXTURE")
+	}
+	if err := meleeCompany(t).save(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func meleeCompany(t *testing.T) *fieldSession {
+	t.Helper()
+	f := marchingTrio(t)
+	f.unlock("vara")
+	f.swap("vara")
+	f.journalAction("guide:seen")
+	e := f.foe("wood_wolf")
+	f.warp(e.add(point{X: 1.25}))
+	f.Leader, f.Target = striker, e.ID
+	f.Members[tank] = e.add(point{X: 1.25, Z: .35})
+	f.Members[healer] = e.add(point{X: 6})
+	e.Chasing, e.Threat[tank], e.Timer = true, 300, 5
+	f.Attack = [3]float64{5, 5, 5}
+	return f
+}
+
+func TestMeleePursuitHandoff(t *testing.T) {
+	f := meleeCompany(t)
+	e := f.foe(f.Target)
+	for tick := range 36 {
+		if tick == 18 {
+			f.handoff(healer)
+		}
+		pulse(f, fieldCommand{})
+		if tick < 5 {
+			continue
+		}
+		gap := f.Members[tank].dist(f.Members[striker])
+		if gap < 1.1 || e.dist(f.Members[tank]) >= f.attackReach(tank) || e.dist(f.Members[striker]) >= f.attackReach(striker) || e.dist(f.Members[healer]) < 4.5 {
+			t.Fatalf("lost formation at tick %d, gap %.3f, enemy %v, heroes %v", tick, gap, e.point, f.Members)
+		}
+	}
+}
+
 func TestWolfBreakContact(t *testing.T) {
 	f := marchingTrio(t)
 	f.journalAction("guide:seen")
