@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Keeping the chosen objective at camp
+
+In 8a4f0ff0, [Rook’s rescue](proofs/expedition-checkpoint-t62UHoq8/rook.webp) retains the next task and puzzle instructions at 7/10. [Fenn’s pledge](proofs/expedition-checkpoint-t62UHoq8/fenn.webp) retains A mark in the dark, the shell clue and evidence count. Compared the journal and arrival panels in headless Chrome with `node client/e2e/expedition-council.mjs 22759 rook --resume-rescue --keyboard` and `node client/e2e/expedition-council.mjs 22759 fenn --resume-pledge --portrait`. The latter uses emulated touch. Build 22759 matches the preview package.
+
+Track visit now survives standing at a town job and reloading. A later explicit job selection still takes priority. Reproduced the three failures before fixing them. Passed `go test ./cmd/mill_preview -run '^Test(GuardianCampReturn|PledgeCampCheckpoint|TownProjectTracking|StoryAndGuideCheckpoints|GuardianHomecoming)$' -count=1` under server, plus `make balance-sim`, the two targeted client suites and `npm run build`. The full `make test` run was still in progress at publication.
+
 ## December 21 · Resuming a solo chapter
 
 In a68a2edf, open the journal at camp or an inn, select a paused story and choose Resume solo. The game saves your party and restores the hero’s next objective. Outside camp the journal directs you back to safety.
