@@ -6,6 +6,7 @@ import (
 )
 
 const formationTether = 6.8
+const interceptionRange = 8
 
 // A different leader starts from a different point. Reuse the destination
 // instead of following a stale first segment through the nearest wall.
@@ -102,7 +103,7 @@ func (f *fieldSession) siteRoute(site fieldSite) []point {
 
 func (f *fieldSession) canIntercept(e *foeState) bool {
 	return e != nil && e.Chasing && !e.Returning && e.HP > 0 &&
-		e.dist(f.anchor()) <= max(8, f.attackReach(f.Leader)) && f.mesh.clear(f.anchor(), e.point)
+		e.dist(f.anchor()) <= max(interceptionRange, f.attackReach(f.Leader)) && f.mesh.clear(f.anchor(), e.point)
 }
 
 // A move order brings the company along, even when retreating from a fight.
@@ -131,6 +132,9 @@ func (f *fieldSession) marchingTarget(e *foeState) *foeState {
 	reach := f.attackReach(f.Leader)
 	distance := e.dist(f.anchor())
 	limit := max(reach, 4.5)
+	if reach > 3 && reach < interceptionRange && f.frontInContact(e) {
+		limit = interceptionRange
+	}
 	if distance > limit {
 		return nil
 	}
@@ -214,6 +218,10 @@ func (f *fieldSession) holdingFront(e *foeState) bool {
 	if e == nil || !e.Chasing || e.Returning || e.HP <= 0 || f.direction != (point{}) || len(f.path) != 0 || f.engaging != "" {
 		return false
 	}
+	return f.frontInContact(e)
+}
+
+func (f *fieldSession) frontInContact(e *foeState) bool {
 	i := f.frontliner()
 	if i < 0 || i == f.Leader {
 		return false

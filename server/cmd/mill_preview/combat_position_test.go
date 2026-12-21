@@ -538,6 +538,44 @@ func TestCombatPositionMovingCaster(t *testing.T) {
 	}
 }
 
+func TestCombatPositionHealerEdgeStrafe(t *testing.T) {
+	f := marchingTrio(t)
+	f.Leader = healer
+	reach := f.attackReach(healer)
+	e := positionParty(f, point{X: reach - .2})
+	settleParty(t, f)
+	f.direction = point{Z: 1}
+	for range 12 {
+		f.move(.05)
+	}
+	if e.dist(f.anchor()) <= reach || !f.canIntercept(e) {
+		t.Fatal("sidestep missed the edge of healing caster range", f.Members)
+	}
+	if d := e.dist(f.Members[tank]); d >= f.attackReach(tank) {
+		t.Fatalf("healer sidestep recalled tank to %.2fm from foe at %.2fm healer range", d, e.dist(f.anchor()))
+	}
+	f.direction = point{}
+	f.path = []point{{Z: 3}}
+	if f.formationTarget() != e {
+		t.Fatal("short lateral click recalled tank")
+	}
+	f.path = []point{{Z: 10}}
+	if f.formationTarget() != nil {
+		t.Fatal("long move left tank behind")
+	}
+	f.path = nil
+	f.direction = point{X: 1}
+	if f.formationTarget() != e {
+		t.Fatal("return to range recalled tank")
+	}
+	f.direction = point{X: -1}
+	before := f.Members[tank]
+	f.move(.05)
+	if f.Members[tank].X >= before.X {
+		t.Fatal("retreat left tank behind", f.Members)
+	}
+}
+
 func TestCombatPositionEngage(t *testing.T) {
 	for _, lead := range []int{striker, healer, tank} {
 		f := marchingTrio(t)
