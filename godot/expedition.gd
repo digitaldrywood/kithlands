@@ -2406,8 +2406,11 @@ func _follow_party(dt: float) -> void:
 				visitors.append(region.residents.visitor_bounds(ally.position))
 				if ally.mount:
 					ally.mount.append_footprint(visitors)
-		if council.speaker and actor.bones and is_instance_valid(council.speaker.get("eyes")):
-			council.speaker.listener = actor.bones.face_position()
+		var visitor_face: Vector3 = actor.bones.face_position() if actor.bones and not actor.down else Vector3.INF
+		for population in [region.residents, frontier.residents, wilderness.residents]:
+			population.visitor_face = visitor_face
+		if council.speaker and visitor_face.is_finite() and is_instance_valid(council.speaker.get("eyes")):
+			council.speaker.listener = visitor_face
 			var eyes: MeshInstance3D = council.speaker.eyes
 			actor.bones.speaker = eyes.to_global(eyes.get_aabb().get_center())
 		region.follow(center, visitors)

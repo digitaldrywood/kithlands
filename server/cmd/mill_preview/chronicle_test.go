@@ -808,6 +808,12 @@ func TestCouncilFixture(t *testing.T) {
 		f.warp(f.place(d.stepID(councilVisit)).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_KEPT") == "1" {
 		replayKeptPledge(f, d, 0)
+	} else if os.Getenv("KITHLANDS_COUNCIL_MERCHANT") == "1" && os.Getenv("KITHLANDS_COUNCIL_MOUNTED") == "1" {
+		f = mountedVisitor(t)
+		f.warp(f.place("market").point.add(point{1.6, .65}))
+		if !f.near(f.place("market")) || f.mountCard("market", false).RideBlocked != "" {
+			t.Fatal("cannot ride up to the merchant")
+		}
 	} else if os.Getenv("KITHLANDS_COUNCIL_MERCHANT") == "1" {
 		pulse(f, fieldCommand{Action: "story:" + id})
 		if id == "fenn" {

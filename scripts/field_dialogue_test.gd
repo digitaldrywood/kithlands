@@ -398,6 +398,30 @@ func _run() -> void:
 	for frame in 60:
 		people._receive(panel.speaker, Vector3(0., 0., 2.), 1. + frame / 60., 1. / 60.)
 	check(original.global_basis.z.normalized().y > .25, "speaker missed raised visitor")
+	var trader: Dictionary = people.locals.back()
+	var merchant_head: Node3D = trader.body.get_node("Cowl")
+	var customer: Vector3 = trader.rig.position + Vector3.BACK * 2.
+	visitor.position = customer + Vector3.UP * 1.25
+	people.visitor_face = bones.face_position()
+	trader.greeted = 2.
+	for frame in 60:
+		people._receive(trader, customer, 2. + frame / 60., 1. / 60.)
+	check(merchant_head.global_basis.z.normalized().y > .32, "trader greeted the saddle instead of the rider")
+	for frame in 120:
+		people._receive(trader, customer, 3. + frame / 60., 1. / 60.)
+	check(merchant_head.global_basis.z.normalized().y > .32, "trader lost raised visitor at the counter")
+	visitor.position = customer - Vector3.UP * .58
+	people.visitor_face = bones.face_position()
+	var previous_pitch := merchant_head.rotation.x
+	for frame in 60:
+		people._receive(trader, customer, 5. + frame / 60., 1. / 60.)
+		check(absf(angle_difference(previous_pitch, merchant_head.rotation.x)) < .09, "trader snapped during dismount")
+		previous_pitch = merchant_head.rotation.x
+	check(merchant_head.global_basis.z.normalized().y < -.1, "trader missed shorter visitor")
+	people.visitor_face += Vector3.BACK * 6.
+	for frame in 60:
+		people._receive(trader, customer + Vector3.BACK * 6., 6. + frame / 60., 1. / 60.)
+	check(not trader.has("inclination") and not trader.has("listener") and not trader.has("glance"), "trader kept tracking after departure")
 	visitor.free()
 	panel.refresh({"combat":true})
 	check(not people.locals[0].get("speaking", false), "combat left resident waiting")

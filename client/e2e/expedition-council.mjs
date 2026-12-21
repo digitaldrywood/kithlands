@@ -449,6 +449,35 @@ async function run() {
     assert.deepEqual(errors, []);
     return;
   }
+  if (merchant && mounted) {
+    const first = await frame((f) => f.mount?.owned);
+    assert.equal(first.nearby[0].id, "market");
+    await press("z");
+    const unobstructed = async (label) => {
+      await press("h");
+      await shot(label);
+      await press("h");
+    };
+    await unobstructed("standing");
+    const riding = frame((f) => f.mount?.riding);
+    await press("F4");
+    await riding;
+    await page.waitForTimeout(900);
+    await unobstructed("mounted");
+    const trade = frame((f) =>
+      f.events?.some((e) => e.kind === "open" && e.target === "market"),
+    );
+    await press("f");
+    const opened = await trade;
+    assert.equal(opened.mount.riding, false);
+    assert(!opened.path?.length);
+    await shot("trade");
+    await press("Escape");
+    await unobstructed("farewell");
+    assert.deepEqual(errors, []);
+    console.log("PASS dismount at the merchant");
+    return;
+  }
   if (merchant) {
     await page.waitForTimeout(1400);
     await shot("counter");

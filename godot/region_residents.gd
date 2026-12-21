@@ -27,6 +27,7 @@ const CUTS := {
 	"Warden": "010233"
 }
 var elevation: Callable
+var visitor_face := Vector3.INF
 var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
 var _at_bridge := false
@@ -792,11 +793,23 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	entry.attention = attention
 	var listen := smoothstep(0., 1., attention)
 	entry.pause = entry.get("pause", 0.) + dt * listen
+	var greeting := 0.
+	if visitor_face.is_finite() and distance < 25.:
+		greeting = 1. - smoothstep(4., 9., distance)
+		if t - entry.greeted < 2.25:
+			greeting = 1. - smoothstep(12., 25., distance)
+	var glance := move_toward(float(entry.get("glance", 0.)), greeting, dt * 3.)
+	if glance > 0.:
+		entry.glance = glance
+	else:
+		entry.erase("glance")
+	var gaze := maxf(listen, smoothstep(0., 1., glance))
 	var pitch := 0.
-	if entry.has("listener"):
+	if entry.has("listener") or greeting > 0.:
+		var face: Vector3 = entry.get("listener", visitor_face)
 		var eyes: MeshInstance3D = entry.eyes
-		var sight: Vector3 = entry.listener - eyes.to_global(eyes.get_aabb().get_center())
-		diff = entry.listener - rig.position
+		var sight: Vector3 = face - eyes.to_global(eyes.get_aabb().get_center())
+		diff = face - rig.position
 		var local := rig.global_basis.inverse() * sight
 		pitch = clampf(-atan2(local.y, maxf(.6, Vector2(local.x, local.z).length())), -.65, .51)
 	var yaw := atan2(diff.x, diff.z) if distance < 66. or speaking else .46 * sin(.57 * t)
@@ -821,11 +834,11 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	body.rotation.y += look * .36 * focus
 	var head: Node3D = body.get_node("Cowl")
 	head.rotation.y = lerp_angle(head.rotation.y, look - body.rotation.y, focus)
-	if entry.has("listener") or entry.has("inclination"):
+	if gaze > 0. or entry.has("inclination"):
 		var previous := float(entry.get("inclination", 0.))
 		var inclination := move_toward(previous, lerpf(previous, pitch, 1. - exp(-dt * 8.)), 3.6 * dt)
-		head.rotation.x = lerp_angle(head.rotation.x, inclination - body.rotation.x, listen)
-		if listen > 0.:
+		head.rotation.x = lerp_angle(head.rotation.x, inclination - body.rotation.x, gaze)
+		if gaze > 0.:
 			entry.inclination = inclination
 		else:
 			entry.erase("inclination")
