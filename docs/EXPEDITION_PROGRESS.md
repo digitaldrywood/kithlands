@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Inspecting upgrades and swapping kits
+
+In 76a3e08c press I and select a slot labeled [Upgrade](proofs/expedition-kit-8Csrv7sL/slot-upgrade.webp). It opens the first eligible improvement in the existing item order. Previous returns to the [worn piece](proofs/expedition-kit-8Csrv7sL/worn-body.webp). Equipment now names the piece being replaced. A direct selection from Bags still opens that exact item. Store a spare in the hero’s pack, then use [Swap kit](proofs/expedition-kit-8Csrv7sL/review-kit.webp) to review each incoming and outgoing piece. The review identifies conflicting slots and requirements. If a different piece with an identical name replaces a reviewed item, the panel closes.
+
+Ran `node client/e2e/expedition-loot.mjs 22770 --upgrade-slot` against a disposable three-hero save. In headless Chrome the mouse and simulated touch reached the same upgrade. Inspected the [swap](proofs/expedition-kit-8Csrv7sL/kit-swapped.webp) and [reverse exchange](proofs/expedition-kit-8Csrv7sL/reverse-kit.webp). Verified both directions by server item ID, returned the spare to the company, then checked Last loot, inventory and gold across two restarts. The first version used an arrow the font could not display. Removed it and checked the final slot labels.
+
+Ran headless Godot gear_tooltip_test.gd and field_gear_test.gd, covering stale selections, conflicts, incompatible pieces, comparison ordering and 2,098 models. Under server, `go test ./cmd/mill_preview -run '^Test(PersonalPacks|PackedKit|ActiveOutfitRepeatedCommands|ReserveFitting|ReserveAccess|ReserveProficiency|ReserveGearReview|ClassGearReview|LootPreview.*)$' -count=1` passed. Under client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-loot.mjs` passed. The full `make test` run was still in progress when the preview went live. Verified the preview pack against build 22770. Native and physical touch review remain open.
+
 ## December 21 · Predators coming to rest
 
 In 37df4689, the [reef mantis](proofs/expedition-braziers-tWM8Q2R7/fenn.webp) and [kiln newt](proofs/expedition-braziers-tWM8Q2R7/rook.webp) step back into stance in alternating groups. Read each row left to right. The near hind foot moves while the forward foot holds, then the forward foot steps in. A foreground lantern partially obscures the mantis’s rear legs. Revival clears the previous stride.
