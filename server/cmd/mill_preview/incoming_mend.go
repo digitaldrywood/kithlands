@@ -43,6 +43,7 @@ func (f *fieldSession) previewDirectedMend(s fieldSkill, party []fieldMember) {
 			continue
 		}
 		gain := f.projectMend(s.Owner, false, f.Lineup[slot])[slot]
+		party[slot].MendGain = gain
 		party[slot].MendPreview = fmt.Sprintf("%s · +%d HP · %d → %d / %d", s.Name, gain, m.HP, m.HP+gain, m.MaxHP)
 	}
 }

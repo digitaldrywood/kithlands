@@ -14,6 +14,7 @@ var mend := Button.new()
 var _patient := ""
 var _mend_serial := 0
 var _mend_started := 0
+var _mend_blocked := false
 
 
 func begin_intercept(hud, slot: int) -> void:
@@ -53,9 +54,27 @@ func draw_intercept(hud, member: Dictionary) -> void:
 	hud._text(box, str(hud.attackers.get(member.id, []).size()), 14 if radius < 12 else 17, Color.WHITE)
 
 
+static func mend_blocked(member: Dictionary) -> bool:
+	return not str(member.get("mend_preview", "")).is_empty() and not member.get("mend_gain", 0)
+
+
+static func draw_mend(hud, rect: Rect2, member: Dictionary, compact: bool) -> void:
+	var blocked := mend_blocked(member)
+	var ink := Color("ffcea1") if blocked else Color("c3ffdb")
+	hud._box(rect, ink, Color("412228") if blocked else Color("113d36"), 4)
+	if blocked:
+		hud._text(rect, "Info", 13, ink)
+		return
+	if not compact:
+		hud._text(Rect2(rect.position, Vector2(rect.size.x, 15)), "Mend", 11, ink)
+		rect = rect.grow_side(SIDE_TOP, -13.)
+	hud._text(rect, "+%d" % int(member.mend_gain), 15, Color.WHITE)
+
+
 func begin_mend(hud, slot: int) -> void:
 	var m: Dictionary = hud.info.party[slot]
 	_patient = m.get("hero_id", m.id)
+	_mend_blocked = mend_blocked(m)
 	_mend_started = Time.get_ticks_msec()
 	hud.inspected_slot = -1
 	_mend_serial += 1
@@ -78,7 +97,7 @@ func request_mend(hud, slot: int) -> void:
 	var m: Dictionary = hud.info.party[slot]
 	if _patient != m.get("hero_id", m.id) or m.hp <= 0 or m.hp >= m.max_hp:
 		return
-	if Time.get_ticks_msec() - _mend_started >= 450:
+	if _mend_blocked or mend_blocked(m) or Time.get_ticks_msec() - _mend_started >= 450:
 		_inspect(hud, slot)
 	else:
 		hud.ordered.emit("mend:" + _patient)
@@ -192,7 +211,7 @@ static func hint(
 	if member.get("mend_preview", ""):
 		lines.append(member.mend_preview)
 		if touch:
-			lines.append("Heal icon   ·   Tap to request")
+			lines.append("Heal button   ·   Tap for details" if mend_blocked(member) else "Heal button   ·   Tap to request")
 	var details := summary(member, leading, party_size)
 	if details:
 		lines.append(details)
@@ -214,7 +233,8 @@ func begin(hud, slot: int) -> void:
 	_pressed_alive = m.hp > 0
 	_pressed_aid = m.get("aid", {}).get("state", "")
 	_switch_to = int(m.get("aid", {}).get("healer", 0)) - 1
-	_request_heal = not hud.touch and Input.is_key_pressed(KEY_SHIFT)
+	_request_heal = not hud.touch and hud.shift_click
+	_mend_blocked = mend_blocked(m)
 	if not hud.touch:
 		return
 	var ticket := _serial
@@ -325,6 +345,9 @@ func handoff(hud, slot: int) -> void:
 		hud.ordered.emit("help-up:" + _pressed_hero)
 		return
 	if _request_heal:
+		if _mend_blocked or mend_blocked(member):
+			_inspect(hud, slot)
+			return
 		hud.ordered.emit("mend:" + _pressed_hero)
 		return
 	# A second tap can reverse a switch before the first response arrives.
@@ -521,6 +544,9 @@ func badge(hud, member: Dictionary, leading: bool) -> void:
 	if post:
 		fill = Color("153836")
 	var rect := Rect2(position + Vector2(185, 26), Vector2(53, 32))
+	if hud.preview_mend and member.get("mend_preview", ""):
+		draw_mend(hud, rect, member, false)
+		return
 	hud._box(rect, color, fill, 4)
 	if post:
 		hud._text(rect, post, 12, Color("94f0da"))

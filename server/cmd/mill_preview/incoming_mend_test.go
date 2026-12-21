@@ -397,6 +397,9 @@ func TestDirectedMendPreview(t *testing.T) {
 	party := f.frame(false).Party
 	m := party[striker]
 	want := fmt.Sprintf("Mend · +5 HP · %d → %d / %d", m.MaxHP-5, m.MaxHP, m.MaxHP)
+	if m.MendGain != 5 || party[tank].MendGain <= 0 || party[healer].MendGain != 0 {
+		t.Fatal("wrong party healing amounts", party)
+	}
 	if m.MendPreview != want || party[tank].MendPreview == "" || party[healer].MendPreview != "" || f.Progress.HP != hp || f.Mana != mana {
 		t.Fatal("wrong directed preview", m.MendPreview, party[tank].MendPreview, party[healer].MendPreview)
 	}
@@ -404,7 +407,7 @@ func TestDirectedMendPreview(t *testing.T) {
 	if f.Progress.HP[striker] != m.MaxHP || f.Progress.HP[tank] != 1 {
 		t.Fatal("forecast disagrees with cast")
 	}
-	if got := f.frame(false).Party[tank].MendPreview; got != "Mend is recharging." {
+	if got := f.frame(false).Party[tank]; got.MendPreview != "Mend is recharging." || got.MendGain != 0 {
 		t.Fatal("expected cooldown", got)
 	}
 	blocked := aidBehindWall(t)
@@ -416,7 +419,11 @@ func TestDirectedMendPreview(t *testing.T) {
 	f.mesh, f.Members = blocked.mesh, blocked.Members
 	f.Progress.HP[tank] = 1
 	f.Progress.HP[striker] -= 3
-	hint := f.frame(false).Party[tank].MendPreview
+	blockedPatient := f.frame(false).Party[tank]
+	if blockedPatient.MendGain != 0 {
+		t.Fatal("offered healing through a wall")
+	}
+	hint := blockedPatient.MendPreview
 	f.castFor("mend", f.Lineup[tank])
 	if hint != "Mend · Mira needs a clear line to Alden." || hint != "Mend · "+f.Progress.Message {
 		t.Fatal("blocked preview", hint, f.Progress.Message)

@@ -552,13 +552,15 @@ for (const [hero, skill] of subjects) {
       const actions = [];
       page.on("request", (r) => {
         if (r.method() === "POST" && r.url().includes("/step?")) {
-          const action = r.postDataJSON()?.action;
-          if (action?.startsWith("mend")) actions.push(action);
+          const { action, leader } = r.postDataJSON();
+          if (action) actions.push(action);
+          if (leader != null) actions.push({ leader });
         }
       });
       const patient = first.party[1];
       console.log(first.leader, patient.mend_preview);
       assert.match(patient.mend_preview, /\+5 HP/);
+      assert.equal(patient.mend_gain, 5);
       assert.equal(first.leader, 2);
       const point = { x: 307, y: 143 };
       const input = await context.newCDPSession(page);
@@ -592,6 +594,8 @@ for (const [hero, skill] of subjects) {
       if (upright) await page.touchscreen.tap(point.x, point.y);
       else {
         await page.keyboard.down("Shift");
+        await page.waitForTimeout(200);
+        await page.screenshot({ path: join(dir, "shift.png") });
         await page.mouse.click(116, 109);
         await page.keyboard.up("Shift");
       }
@@ -610,6 +614,22 @@ for (const [hero, skill] of subjects) {
       assert(after.party[2].mana < before.party[2].mana);
       await page.waitForTimeout(400);
       await page.screenshot({ path: join(dir, "healed.png") });
+      const alden = after.party[0];
+      assert.equal(alden.hero_id, "alden");
+      assert.equal(alden.mend_preview, "Mend is recharging.");
+      assert.equal(alden.mend_gain, undefined);
+      if (upright) await page.touchscreen.tap(point.x, 68);
+      else {
+        await page.keyboard.down("Shift");
+        await page.mouse.click(116, 39);
+        await page.keyboard.up("Shift");
+      }
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: join(dir, "recharging.png") });
+      const blocked = await command("");
+      assert.equal(blocked.leader, 2);
+      assert.equal(blocked.party[0].mend_preview, alden.mend_preview);
+      assert.deepEqual(actions, ["mend:rook"]);
       assert.deepEqual(errors, []);
       console.log("PASS directed heal");
       continue;

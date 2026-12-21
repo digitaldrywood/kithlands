@@ -216,6 +216,8 @@ var attackers := {}
 var inspected_slot := -1
 var inspection_left := 0.
 var _portrait_hover := -1
+var shift_click := false
+var preview_mend := false
 var _portrait_delay := 0.
 var overlay_areas: Array[Rect2] = []
 var skill_obstacles: Array[Rect2] = []
@@ -240,6 +242,11 @@ static func portrait(id: String, fallback: Texture2D = null) -> Texture2D:
 func _init() -> void:
 	for i in 9:
 		slots.append(Node2D.new())
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		shift_click = event.pressed and event.shift_pressed
 
 
 func _ready() -> void:
@@ -889,6 +896,8 @@ func _layout() -> void:
 			heal.disabled = m.hp >= m.max_hp
 			var label: String = m.name + " at full health" if heal.disabled else "Heal " + m.name
 			if m.get("mend_preview", ""):
+				if PARTY_FRAME.mend_blocked(m):
+					label = "Inspect " + m.name
 				label += " · " + m.mend_preview
 			_place(heal, 265, (48 if stacked else 25) + i * 70, 44, 31 if stacked else 44, label)
 			heal.tooltip_text = ""
@@ -899,7 +908,7 @@ func _layout() -> void:
 		)
 		if not touch and m.hp > 0 and info.party.size() > 1:
 			for skill in info.skills:
-				if skill.id == "mend" and skill.learned and m.hp < m.max_hp:
+				if skill.id == "mend" and skill.learned and m.hp < m.max_hp and not PARTY_FRAME.mend_blocked(m):
 					hint += "\nShift-click to request " + skill.name
 					if not skill.get("basic", false):
 						hint += " (group)"
@@ -1045,6 +1054,10 @@ func _process(delta: float) -> void:
 		_redraw()
 	if not touch:
 		_advance_party_hover(delta)
+	var preview := not touch and _portrait_hover >= 0 and Input.is_key_pressed(KEY_SHIFT)
+	if preview != preview_mend:
+		preview_mend = preview
+		sheet.queue_redraw()
 	if inspected_slot >= 0:
 		if not members[inspected_slot].is_pressed() and not members[inspected_slot].mend.is_pressed():
 			inspection_left -= delta
@@ -1180,7 +1193,10 @@ func _member(i: int) -> void:
 		sheet.draw_rect(Rect2(center - Vector2(9, 3), Vector2(18, 6)), tint)
 		sheet.draw_rect(Rect2(center - Vector2(3, 9), Vector2(6, 18)), tint)
 	elif b.mend.visible:
-		BAR._icon(self, b.mend, "mend", false)
+		if m.get("mend_preview", ""):
+			PARTY_FRAME.draw_mend(self, b.mend.get_rect(), m, b.mend.size.y < 40.)
+		else:
+			BAR._icon(self, b.mend, "mend", false)
 		for skill in info.skills:
 			if skill.id == "mend" and skill.remaining > age and skill.cooldown > 0:
 				var left: float = skill.remaining - age

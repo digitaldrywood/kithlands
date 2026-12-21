@@ -11,8 +11,9 @@ static func countdown(seconds: float) -> String:
 static func _cooldown(hud, r: Rect2, fraction: float, seconds: float) -> void:
 	preload("res://field_cooldown.gd").draw(hud.canvas, r, fraction, hud.GOLD)
 	var c := r.get_center()
-	Frames.roundel(hud.canvas, c, 17, Color("080e1ef2"))
-	hud.canvas.draw_arc(c, 17, -PI / 2, TAU * fraction - PI / 2, 48, hud.GOLD, 2.0, true)
+	var radius := mini(17, int(r.size.y * .5) - 1)
+	Frames.roundel(hud.canvas, c, radius, Color("080e1ef2"))
+	hud.canvas.draw_arc(c, radius, -PI / 2, TAU * fraction - PI / 2, 48, hud.GOLD, 2.0, true)
 	hud._text(r, countdown(seconds), 17, Color.WHITE)
 
 

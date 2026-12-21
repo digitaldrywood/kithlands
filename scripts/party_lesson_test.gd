@@ -7,6 +7,12 @@ func _initialize() -> void:
 
 
 func _test() -> void:
+	for size in [Vector2(44, 31), Vector2(44, 44), Vector2(64, 64)]:
+		var box := Rect2(Vector2(265, 48), size)
+		for tick in range(1, 4000):
+			var points := preload("res://field_cooldown.gd").sector(box, tick / 4000.)
+			assert(box.grow(.001).has_point(points[-1]))
+			assert(Geometry2D.triangulate_polygon(points).size() == 3 * (points.size() - 2))
 	var hud := HUD.new()
 	root.add_child(hud)
 	var member := {"tactic": {"switch": "preset"}}
@@ -125,3 +131,22 @@ func _check_handoff(hud: HUD) -> void:
 	ally.hp -= 1
 	frame.handoff(hud, 1)
 	assert(hud.incoming_hero == "mira")
+	hud.touch = true
+	frame.mend.show()
+	ally.max_hp = 35
+	ally.mend_preview = "Mend is recharging."
+	frame.begin_mend(hud, 1)
+	ally.mend_gain = 5
+	ally.mend_preview = "Mend · +5 HP"
+	frame.request_mend(hud, 1)
+	assert(sent.size() == 5 and hud.inspected_slot == 1, "Blocked press became a cast on release")
+	frame.begin_mend(hud, 1)
+	ally.erase("mend_gain")
+	ally.mend_preview = "Mend is recharging."
+	frame.request_mend(hud, 1)
+	assert(sent.size() == 5 and hud.inspected_slot == 1, "Mend ignored a new block")
+	ally.mend_gain = 5
+	ally.mend_preview = "Mend · +5 HP"
+	frame.begin_mend(hud, 1)
+	frame.request_mend(hud, 1)
+	assert(sent.size() == 6 and sent.back() == "mend:mira")
