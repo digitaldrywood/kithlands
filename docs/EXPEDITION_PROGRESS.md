@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · First quest sightlines
+
+In the browser build for f459f115, I checked [Fenn](proofs/expedition-return-z8LlNoBx/fenn-start.webp) and [Glasshouse Hollow without the HUD](proofs/expedition-return-z8LlNoBx/fenn-start-clean.webp), then [Rook](proofs/expedition-return-z8LlNoBx/rook-start.webp) and [Ashfall Orchard without the HUD](proofs/expedition-return-z8LlNoBx/rook-start-clean.webp). The vial table and ember jar are visible five metres away at screen right. Each has its own marker, though another gold marker competes with it on the left. Both quest offers and acceptances passed in headless Chrome using node client/e2e/expedition-turn.mjs 22729 --hero=fenn --opening --arrival-pair and the same command with --hero=rook. These views still need matching native captures.
+
+## December 21 · Return to Miner Linn
+
+In f459f115, click the tracked exit when you reach it. The [tracker](proofs/expedition-return-z8LlNoBx/mine.webp) changed from Leave dungeon to a 22 m walk west, then Discuss reward. On a cleared Sunken Vault save in headless Chrome I clicked the exit, sent a walk command to the mine and clicked the tracker to open [Linn’s reward](proofs/expedition-return-z8LlNoBx/linn.webp). I stopped before claiming it. TestDungeonExitPrompts verified all four exits and their loot warnings, checked both boss doors and exercised each return trip. TestBossRoomLoot, TestTrackedCrossing, TestVaultBellGuidance, TestBellLiftLoot, Amber tests, headless field_journal_test.gd, five client tests and the client build passed.
+
 ## December 21 · Bells and escorts
 
 In bc94461d, clicking the tracker within reach rings a vault bell. In two isolated headless Chrome saves with the chambers cleared, [Dawn](proofs/expedition-crew-L5EBVobn/dawn.webp) directed the party to Dusk and [Dusk](proofs/expedition-crew-L5EBVobn/dusk.webp) opened the eastern door and pointed back to the mine. In 212a48d4, the tracker and F prompt use the same arrival check as the escort handoff. At [Coral crossing](proofs/expedition-crew-L5EBVobn/ford.webp), I waited for the divers to catch up and clicked to advance from step 3 to the root pump. TestRescueCrew checked all three escorts. The Godot field_journal_test.gd script passed for both bells, including distant map clicks and an unpitched sigil. The two client test files passed along with the client build.
