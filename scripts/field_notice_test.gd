@@ -88,7 +88,25 @@ func _run() -> void:
 	hud.info.incoming = {"remaining": .8, "exposed_slots": 1}
 	assert(FOCUS.lethal_combo(hud).is_empty())
 	hud.info.incoming.exposed_slots = 5
-	assert(FOCUS.lethal_combo(hud).is_empty())
+	assert(FOCUS.lethal_combo(hud) == "Lethal  ·  F3 −74")
+	hud.info.party[1].merge({"chain_lethal": true, "impact_total": 81, "impact": .9})
+	hud.info.incoming.exposed = "Rook, Mira (Healer)"
+	hud.info.incoming.exposed_slots = 6
+	assert(FOCUS.impact_prompt(hud).ends_with("F2 to take control"))
+	hud.info.party[1].impact = 1.4
+	assert(FOCUS.impact_prompt(hud).ends_with("F3 to take control"))
+	hud.info.party[1].chain_lethal = false
+	hud.touch = true
+	assert(FOCUS.impact_prompt(hud).ends_with("Tap portrait 3 to take control"))
+	hud.info.party[1].chain_lethal = true
+	hud.touch = false
+	hud.info.incoming.exposed_slots = 7
+	assert(FOCUS.impact_prompt(hud).begins_with("Everyone  •  "))
+	assert(FOCUS.lethal_combo(hud) == "Lethal  ·  Rook −81   F3 −74")
+	hud.touch = true
+	assert(FOCUS.lethal_combo(hud, true) == "Lethal  ·  #2 −81   #3 −74")
+	hud.touch = false
+	hud.info.party[1].chain_lethal = false
 	hud.info.incoming.exposed_slots = 4
 	assert(FOCUS.lethal_combo(hud) == "Lethal combo  ·  74 damage")
 	hud.info.erase("incoming")

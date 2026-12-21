@@ -185,6 +185,19 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   },
   stdio: "inherit",
 });
+const groupChain = process.argv.includes("--group-chain");
+if (groupChain) {
+  assert(chain && process.argv.includes("--break-chain"));
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.Progress.HP[1] = 64;
+  for (const id of ["rook", "mira"]) {
+    state.Profiles[id].boss.evade = false;
+    state.Profiles[id].boss.moves = [];
+  }
+  for (const foe of state.Foes)
+    if (["lock_captain", "lock_scribe"].includes(foe.id)) foe.radius = 9;
+  writeFileSync(save, JSON.stringify(state));
+}
 const marker = process.argv.includes("--target-marker");
 const enemyAim = process.argv.includes("--enemy-aim");
 if (enemyAim) {
@@ -557,6 +570,12 @@ try {
     };
     if (chain) {
       const hero = f.party[0];
+      if (groupChain) {
+        entry.exposed = f.incoming?.exposed_slots;
+        entry.totals = f.party.map((m) =>
+          m.chain_lethal ? m.impact_total : 0,
+        );
+      }
       entry.incoming = f.incoming?.id;
       entry.walk = f.path?.length;
       entry.chain = {
@@ -918,6 +937,11 @@ try {
       assert(recipes.frames >= 4);
       await page.waitForTimeout(350);
       await shot("warning");
+      if (groupChain) {
+        const view = trace.at(-1);
+        assert.equal(view.exposed, 7);
+        assert.deepEqual(view.totals, [74, 76, 0]);
+      }
       if (tall) await page.touchscreen.tap(527, 318);
       else if (process.argv.includes("--hold-warning")) {
         await page.mouse.move(1100, 296);
@@ -947,6 +971,7 @@ try {
       );
       assert.equal(broken.chain.hp, opening.chain.hp);
       assert(!broken.chain.fatal);
+      if (groupChain) assert.deepEqual(broken.totals, [0, 0, 0]);
       await shot("stopped");
       assert.equal(broken.walk, 0);
       assert.equal(broken.chain.next, opening.chain.hp - opening.chain.next);

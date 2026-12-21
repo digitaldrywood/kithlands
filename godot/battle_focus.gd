@@ -456,20 +456,30 @@ static func _escape_prompt(info: Dictionary, danger: Dictionary) -> String:
 	return "Move out  ·  %.1f m to edge" % (ceilf(gap * 10.) / 10.)
 
 
-static func lethal_combo(hud) -> String:
+static func lethal_combo(hud, compact := false) -> String:
 	var danger := incoming_cast(hud)
 	if not danger:
 		danger = hud.foe
 	var slots := int(danger.get("exposed_slots", 0))
-	if slots <= 0 or (slots & (slots - 1)) != 0 or danger.get("remaining", 0.) <= hud.age:
+	if slots <= 0 or danger.get("remaining", 0.) <= hud.age:
 		return ""
-	for i in hud.info.party.size():
-		if slots != (1 << i):
+	var totals := PackedStringArray()
+	var party: Array = hud.info.party
+	for i in party.size():
+		if not (slots & (1 << i)):
 			continue
-		var member: Dictionary = hud.info.party[i]
-		if member.get("chain_lethal", false) and member.get("impact", 0.) > hud.age:
+		var member: Dictionary = party[i]
+		if not member.get("chain_lethal", false) or member.get("impact", 0.) <= hud.age:
+			continue
+		if (slots & (slots - 1)) == 0:
 			return "Lethal combo  ·  %d damage" % int(member.impact_total)
-	return ""
+		var label: String = member.name
+		for j in party.size():
+			if compact or (i != j and label.nocasecmp_to(party[j].name) == 0):
+				label = ("#%d" if hud.touch else "F%d") % (i + 1)
+				break
+		totals.append("%s −%d" % [label, member.impact_total])
+	return "" if totals.is_empty() else "Lethal  ·  " + "   ".join(totals)
 
 
 static func impact_prompt(hud) -> String:
@@ -481,14 +491,28 @@ static func impact_prompt(hud) -> String:
 	var slots := int(danger.get("exposed_slots", 0))
 	if slots == 0:
 		return ""
+	var party: Array = hud.info.party
+	if party.size() > 1 and slots == (1 << party.size()) - 1:
+		exposed = "Everyone"
 	var threatened := (slots & (1 << int(hud.info.leader))) != 0
 	var response := _escape_prompt(hud.info, danger) if threatened else "Leave the circle"
 	if not threatened:
-		for i in hud.info.party.size():
-			if slots & (1 << i):
-				var switch_key := "Tap portrait %d" % (i + 1) if hud.touch else "F%d" % (i + 1)
-				response = "%s to take control" % switch_key
-				break
+		var priority := -1
+		var deadline := INF
+		for i in party.size():
+			if not (slots & (1 << i)):
+				continue
+			var member: Dictionary = party[i]
+			var impact := float(member.get("impact", 0.))
+			var fatal: bool = member.get("impact_lethal", false) or member.get("chain_lethal", false)
+			if priority < 0:
+				priority = i
+			if fatal and impact > hud.age and impact < deadline:
+				priority = i
+				deadline = impact
+		if priority >= 0:
+			var switch_key := "Tap portrait %d" % (priority + 1) if hud.touch else "F%d" % (priority + 1)
+			response = "%s to take control" % switch_key
 	if other:
 		return "%s  •  %s" % [exposed, response]
 	for i in hud.skills.size():
@@ -631,6 +655,9 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var combo := lethal_combo(hud) if action_rows else ""
 	if combo:
 		var span := font.get_string_size(combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		if span > width:
+			combo = lethal_combo(hud, true)
+			span = font.get_string_size(combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		if span <= width:
 			lines.insert(action_rows, combo)
 			widest = maxf(widest, span)
