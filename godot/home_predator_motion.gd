@@ -95,7 +95,7 @@ func travel(displacement: Vector3, turn: float, dt: float) -> void:
 	step = fposmod(step + TAU * distance / span, TAU)
 
 
-func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float, stagger := 0.) -> void:
+func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float, stagger := 0., cast_pose := Vector2.ZERO) -> void:
 	var body: Node3D = actor.body
 	var rig: Node3D = actor.rig
 	var motion := maxf(actor.motion, pivot)
@@ -118,6 +118,9 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	base_pose.origin += translation
 	for limb in limbs:
 		limb.place(base_pose, step / TAU, span, motion, bearing, curvature)
+	var bite := hit
+	opening = maxf(opening, cast_pose.x)
+	hit = maxf(hit, cast_pose.y)
 	joint.Mask.rotation = Vector3(
 		(.27 if mantis else .12) * hit - .11 * opening - .18 * flinch + breath * .018 + .226 * stagger,
 		.05 * sin(phase * 1.84) + stride * .08,
@@ -127,8 +130,9 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	if mantis:
 		joint.Fan.rotation = Vector3(.13 * breath + .35 * hit + .26 * stagger, .2 * stride - .16 * stagger, .07 * breath)
 	else:
-		joint.Chin.rotation.x = .048 + .031 * breath + .48 * opening + .21 * hit + .07 * stagger
+		joint.Chin.rotation.x = .048 + .031 * breath + .48 * opening + .21 * bite + .07 * stagger
 		for j in 4:
+			joint["Wake%d" % j].rotation.x = (.36 - .045 * j) * cast_pose.x + .047 * j * cast_pose.y
 			joint["Wake%d" % j].rotation.y = (
 				(.09 * sin(phase * 2.7 - j * .72) + .22 * motion * sin(step - .7 * j)) * (1. - .78 * stagger)
 				+ .08 * hit + (.16 - .035 * j) * stagger

@@ -443,6 +443,9 @@ func TestHabitatWarningFrame(t *testing.T) {
 			if v.WindupCue != cue {
 				t.Fatalf("cast %q cue %q, want %q", v.Cast, v.WindupCue, cue)
 			}
+			if v.Cast != "" && v.OpenerTravel != h.Travel || v.Cast == "" && v.OpenerTravel != 0 {
+				t.Fatal("cast travel window", v.Cast, v.OpenerTravel)
+			}
 			if v.CastWarning != want {
 				t.Fatalf("cast %q warning %q, want %q", v.Cast, v.CastWarning, want)
 			}

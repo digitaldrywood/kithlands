@@ -414,7 +414,7 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direc
 			_creature.prepare_dive(info, reduced_windup)
 		elif kind == "wolf":
 			_creature.prepare_rush(info, reduced_windup)
-		elif kind in ["goblin", "slime"]:
+		elif kind in NATIVE_FAUNA or kind in ["goblin", "slime"]:
 			_creature.prepare_spell(kind, info, reduced_windup)
 		if _livery != info.get("livery", "") or _identity != info.kind:
 			_coat(info.get("livery", ""), info.kind, info.get("variant") == "regional")
@@ -516,6 +516,8 @@ func jump(profile: Dictionary, reduced: bool) -> bool:
 
 
 func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
+	if hostile and kind in NATIVE_FAUNA and _creature.releasing_cast():
+		return
 	if event == "technique":
 		# Secondary combat labels arrive alongside the actual action.
 		return

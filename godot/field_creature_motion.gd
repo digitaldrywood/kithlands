@@ -159,16 +159,33 @@ func bind(body: Node3D) -> void:
 					_parts[str(part.name)] = part
 
 
+func releasing_cast() -> bool:
+	return _native != null and _spell.y > .12
+
+
 func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 	_spell_goal = Vector2.ZERO
-	var cue := "rockfall" if kind == "goblin" else "acid"
-	if info.get("windup_cue", "") != cue or stun_left > 0. or info.get("follow_up", false):
+	var cue: String = info.get("windup_cue", "")
+	if stun_left > 0. or info.get("follow_up", false):
 		return
 	var duration := float(info.get("duration", 0.))
 	var left := float(info.get("remaining", 0.))
 	if duration <= 0. or left <= 0. or info.get("radius", 0.) <= 0.:
 		return
 	var progress := clampf(1. - left / duration, 0., 1.)
+	if _native:
+		var release := float(info.get("opener_travel", 0.))
+		if kind == "reef_mantis" and cue == "surge" and release > 0.:
+			var launch := smoothstep(0., .72, 1. - left / release)
+			_spell_goal = Vector2(.92 * smoothstep(.05, .62, progress) * (1. - launch), .76 * launch)
+		elif kind == "kiln_newt" and cue in ["vent", "vent_pulse"]:
+			var spit := smoothstep(.74, .96, progress)
+			_spell_goal = Vector2(.7 * smoothstep(.05, .65, progress) * (1. - spit), .56 * spit)
+		if reduced:
+			_spell_goal *= .45
+		return
+	if cue != ("rockfall" if kind == "goblin" else "acid"):
+		return
 	var drive := smoothstep(.77, .96, progress)
 	_spell_goal = Vector2(smoothstep(.02, .60, progress) * (1. - drive), drive)
 	if reduced:
@@ -240,7 +257,7 @@ func advance(
 	var contact := lerpf(.59, .32, _running)
 	var reach := lerpf(.47, .708, _running) if kind == "wolf" else lerpf(.291, .362, _running)
 	var step := distance * contact / reach
-	if kind in ["goblin", "slime"]:
+	if _native or kind in ["goblin", "slime"]:
 		var target := Vector2.ZERO if actor.throwing else _spell_goal
 		_spell = _spell.lerp(target, 1. - exp(-dt * (18. if target != Vector2.ZERO else 10.)))
 		if _spell.length_squared() < .000001:
@@ -295,7 +312,7 @@ func advance(
 	if rig.has_meta("crownwater"):
 		_crownwater(rig.get_meta("crownwater"), phase, hit, flinch, motion)
 	if _native:
-		_native.advance(actor, hit, _opening, flinch, effort, stagger)
+		_native.advance(actor, hit, _opening, flinch, effort, stagger, _spell)
 		return
 	if not _contact:
 		_contact = CONTACT.new(body, kind)

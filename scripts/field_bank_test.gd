@@ -41,6 +41,9 @@ func _run() -> void:
 			for rate in [12, 30, 60, 120]:
 				for reduced in [false, true]:
 					_stagger(model, variant, rate, reduced)
+					_cast_pose(model, variant, rate, reduced)
+					if model == "kiln_newt":
+						_cast_pose(model, variant, rate, reduced, true)
 	quit(1 if failed else 0)
 
 
@@ -123,6 +126,52 @@ func _appendages(actor: ACTOR) -> Dictionary:
 			vertices.append_array(node.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
 		parts[node] = vertices
 	return parts
+
+
+func _cast_pose(model: String, variant: String, rate: int, reduced: bool, pulse := false) -> void:
+	var a := _predator(model, variant)
+	var mantis := model == "reef_mantis"
+	var dt := 1. / rate
+	var info := {"id": "study", "kind": "slime", "model": model, "variant": variant, "x": 0., "z": 0., "hp": 5, "level": 1, "name": "Study", "cast": "Strike", "duration": 2., "remaining": 2., "radius": 1.65, "aoe_x": 0., "aoe_z": 3., "windup_cue": "surge" if mantis else "vent", "opener_travel": .42 if mantis else 0.}
+	if pulse:
+		info.windup_cue = "vent_pulse"
+	a.reduced_windup = reduced
+	var driver = a._creature._native
+	var parts := _appendages(a)
+	var joint: Node3D = driver.joint.HammerL if mantis else driver.joint.Chin
+	var toes := PackedVector3Array()
+	var clearance := INF
+	var drift := 0.
+	var windup := 0.
+	var release := 0.
+	for tick in 3 * rate:
+		info.remaining = maxf(0., 2. - tick * dt)
+		if not info.remaining:
+			info.cast = ""
+		a.update(info, true, 2., null)
+		a._process(dt)
+		for i in driver.limbs.size():
+			var toe := _toe(driver.limbs[i])
+			if tick == 0:
+				toes.append(toe)
+			drift = maxf(drift, toes[i].distance_to(toe))
+		clearance = minf(clearance, _height(parts, Vector3.UP))
+		if tick == roundi(1.4 * rate):
+			windup = joint.rotation.x
+			if not mantis and driver.joint.Wake0.rotation.x < (.09 if reduced else .21):
+				push_error("Newt tail stayed down during " + info.windup_cue)
+				failed = true
+		if tick == 2 * rate - 1:
+			release = joint.rotation.x
+			a.gesture("attack")
+			if a.attack > 0.:
+				push_error(model + " repeated the strike at impact")
+				failed = true
+	var turn := (release - windup) * (1. if mantis else -1.)
+	if clearance < -.002 or drift > .002 or turn < (.09 if reduced else .14) or a._creature._spell.length() > .001:
+		push_error("%s %s %d Hz reduced %s turn %.4f floor %.4f drift %.4f" % [model, variant, rate, reduced, turn, clearance, drift])
+		failed = true
+	a.free()
 
 
 func _stagger(model: String, variant: String, rate: int, reduced: bool) -> void:

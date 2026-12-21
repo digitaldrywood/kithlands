@@ -136,7 +136,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool
 	if n := f.natives[e.ID]; n != nil {
 		h := n.habitat
 		if e.Cast == n.Cast {
-			warning = h.Warning
+			warning, travel = h.Warning, h.Travel
 			if h.Motion == "vent" {
 				clear = h.Clear
 				vent = h
