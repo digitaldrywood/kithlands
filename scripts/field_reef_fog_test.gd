@@ -31,6 +31,8 @@ func _study() -> void:
 	climate.environment = weather
 	climate.add_child(climate.daylight)
 	climate.add_child(climate.ground_weather)
+	climate.update(Vector3.ZERO, "", true, false, {"minute": 720, "weather": "Rain", "look": "rain"})
+	_check(weather.sky.fog_mode == Environment.FOG_MODE_DEPTH, "First rainy Vale frame exposed")
 	_check(weather.shelf.get_parent() == camera, "Shelf detached from camera")
 	var rim := weather.shelf.mesh as CylinderMesh
 	_check(rim.top_radius < 36. and rim.flip_faces, "Shelf outside Performance view")
@@ -86,8 +88,16 @@ func _study() -> void:
 				climate.camera_depth(arm, far_plane)
 				_check(sky.fog_depth_begin >= arm and sky.fog_depth_end < far_plane, "Road camera clips before horizon")
 	climate.update(Vector3.ZERO, "", true, false, clear)
-	_check(not weather.backdrop.get_shader_parameter("highlands"), "Road backdrop leaked into Vale")
-	_check(sky.fog_mode == Environment.FOG_MODE_EXPONENTIAL and is_equal_approx(sky.fog_density, valley_density), "Vale density not restored")
+	_check(weather.backdrop.get_shader_parameter("highlands"), "Missing Vale backdrop")
+	_check(sky.fog_mode == Environment.FOG_MODE_DEPTH and sky.fog_density == 1., "Vale horizon exposed")
+	_check(weather.backdrop.get_shader_parameter("horizon") == sky.fog_light_color, "Vale palette mismatch")
+	for far_plane in [36., 42., 112.]:
+		for arm in [5., 12., 20.7]:
+			climate.camera_depth(arm, far_plane)
+			_check(sky.fog_depth_begin >= arm and sky.fog_depth_end < far_plane, "Vale clips before horizon")
+	climate.update(Vector3.ZERO, "alden", true, false, clear)
+	_check(not weather.backdrop.get_shader_parameter("highlands"), "Vale backdrop leaked into origin")
+	_check(sky.fog_mode == Environment.FOG_MODE_EXPONENTIAL, "Origin fog did not reset")
 	climate.free()
 	weather.free()
 	print("Reef fog checks, failures ", failures)

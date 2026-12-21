@@ -34,6 +34,7 @@ var ground_weather := preload("res://ground_weather.gd").new()
 var daylight := preload("res://daylight.gd").new()
 var players: Dictionary = {}
 var environment
+var initialized := false
 var active := ""
 const ROAD_LIGHT := {
 	"brine": ["ffe0b9", "adcddd", "78a6b3", "ffce64", 1.52, .002],
@@ -42,8 +43,8 @@ const ROAD_LIGHT := {
 	"rime": ["e3efff", "b5cbe8", "97b0cb", "ffce64", 1.51, .002]
 }
 var district := ""
-var on_road: bool:
-	get: return not district.is_empty()
+var open_horizon: bool:
+	get: return active.is_empty() or not district.is_empty()
 var sound := ""
 var weather_sound := ""
 var weather_db := -16.
@@ -120,7 +121,8 @@ func update(
 		look = {"moon": 2, "rain": 0, "sun": 1}.get(report.look, look)
 	var place: String = report.get("place", "")
 	var road := place if place == "delta" or ROAD_LIGHT.has(place) else ""
-	if road != district or zone != active or look != environment.current:
+	if not initialized or road != district or zone != active or look != environment.current:
+		initialized = true
 		district = road
 		daylight.key.clear()
 		environment.current = look
@@ -128,7 +130,7 @@ func update(
 		change()
 	if report:
 		daylight.render(environment, zone, ROAD_LIGHT.get(district, PALETTES.get(zone, [])), pos, report, sheltered)
-	if on_road:
+	if open_horizon:
 		environment.sky.fog_density = 1.
 	# Match the visible front, including explicit look overrides and the
 	# local conversion of ordinary rain to mist or a clear tide.
@@ -193,12 +195,12 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 
 # Keep the hero's silhouette clear in fog as the camera pulls back.
 func camera_depth(distance: float, far_plane := 112.) -> void:
-	if not on_road and active not in daylight.HAZE_WIDTH:
+	if not open_horizon and active not in daylight.HAZE_WIDTH:
 		return
 	var sky: Environment = environment.sky
 	var start := maxf(.2, distance - (2.5 if active == "fenn" else 4.))
 	var end: float
-	if on_road:
+	if open_horizon:
 		end = minf(distance + 32., far_plane - 1.)
 		start = minf(distance + 3., end - 7.)
 	else:
@@ -216,12 +218,12 @@ func change() -> void:
 	environment.set_look(environment.current)
 	var sky: Environment = environment.sky
 	_grade(sky)
-	var layered: bool = on_road or active in daylight.HAZE_WIDTH
-	environment.backdrop.set_shader_parameter("highlands", on_road)
+	var layered: bool = open_horizon or active in daylight.HAZE_WIDTH
+	environment.backdrop.set_shader_parameter("highlands", open_horizon)
 	environment.backdrop.set_shader_parameter("cavern", active in ["vault", "court"])
 	sky.fog_mode = Environment.FOG_MODE_DEPTH if layered else Environment.FOG_MODE_EXPONENTIAL
-	if on_road:
-		sky.fog_depth_curve = 1.55
+	if open_horizon:
+		sky.fog_depth_curve = 1.85 if district.is_empty() else 1.55
 	elif active == "fenn":
 		daylight.reef_fog(sky, false)
 	elif layered:
@@ -233,7 +235,7 @@ func change() -> void:
 			surface.set_shader_parameter("submerged", active == "fenn")
 	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
 	environment.backdrop.set_shader_parameter("kiln", active == "rook")
-	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(district if on_road else active, Vector3.RIGHT))
+	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(district if not district.is_empty() else active, Vector3.RIGHT))
 	var flecks: CPUParticles3D = environment.motes
 	flecks.gravity = Vector3(0.035, 0.12, 0)
 	flecks.amount = 110

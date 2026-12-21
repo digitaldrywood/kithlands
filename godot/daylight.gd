@@ -1,6 +1,6 @@
 extends CPUParticles3D
 ## Time comes from the expedition. The override changes the view only.
-const VALLEY := ["ffdfb2", "bdceed", "b99a6f", "ffce64", 1.64, .002]
+const VALLEY := ["ffdfb2", "bdceed", "9eafbb", "ffce64", 1.64, .002]
 # Sun bearing and elevation through the pass or forest canopy.
 const LIGHT := {
 	"alden": Vector2(-7, -12),
