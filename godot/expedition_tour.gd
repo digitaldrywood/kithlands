@@ -141,6 +141,33 @@ func _lessons(creator) -> bool:
 	return true
 
 
+func _check_first_quest() -> bool:
+	var story: Dictionary = game.state.story
+	var site_id: String = story.get("action", "").trim_prefix("use:")
+	if not story.get("offer") or not game.sites.has(site_id):
+		push_error("Missing first quest site for " + story.id)
+		return false
+	if game.curtain.visible:
+		await key(KEY_SPACE)
+	var site: Dictionary = game.sites[site_id]
+	game.link.navigate(Vector2(site.x, site.z))
+	var in_reach := func():
+		return not game.state.get("path") and game.hud.options and game.hud.options[0].id == site_id
+	if not await _await_snapshot(in_reach, "first quest in reach " + story.id):
+		return false
+	await key(KEY_F)
+	var offered := func():
+		var replies = game.council.card.get("replies")
+		return game.council.visible and replies and replies[0].id == "opening:" + story.id
+	if not await _await_snapshot(offered, "first quest offer " + story.id):
+		return false
+	await key(KEY_ENTER)
+	var accepted := func():
+		var current: Dictionary = game.state.story
+		return not game.council.visible and current.id == story.id and not current.get("offer") and current.action != story.action
+	return await _await_snapshot(accepted, "first quest acceptance " + story.id)
+
+
 func run(parent: Node, file: String) -> void:
 	game = parent
 	prefix = file
@@ -175,7 +202,14 @@ func run(parent: Node, file: String) -> void:
 			creator.back_to_classes.pressed.emit()
 		var hunt := OS.get_environment("FIELD_RUPTURE")
 		var index := 4
-		if hunt:
+		var smoke_origin := OS.get_environment("FIELD_SMOKE_ORIGIN")
+		if DisplayServer.get_name() == "headless" and smoke_origin:
+			index = game.founding.roster.find_custom(func(hero): return hero.id == smoke_origin)
+			if index < 0:
+				push_error("Unknown starting hero " + smoke_origin)
+				await game.shutdown(1)
+				return
+		elif hunt:
 			index = game.founding.roster.find_custom(func(hero): return hero.id == hunt)
 			if index < 0 or hunt not in ["rook", "fenn"]:
 				push_error("FIELD_RUPTURE expects rook or fenn")
@@ -201,6 +235,8 @@ func run(parent: Node, file: String) -> void:
 				and game.state.level == 1
 				and game.state.story.id == game.state.party[0].hero_id
 			)
+			if ready and OS.has_environment("FIELD_SMOKE_ORIGIN"):
+				ready = await _check_first_quest()
 			if ready:
 				print("Kithlands headless arrival passed")
 			await game.shutdown(0 if ready else 1)

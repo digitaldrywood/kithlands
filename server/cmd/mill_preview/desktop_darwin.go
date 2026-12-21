@@ -39,6 +39,15 @@ func desktop() error {
 	}
 	profile := filepath.Join(home, "Kithlands")
 	smoke := slices.Contains(os.Args[1:], "--headless")
+	origin := ""
+	for _, arg := range os.Args[1:] {
+		if id, ok := strings.CutPrefix(arg, "--origin="); ok {
+			if !smoke || id == "" || origin != "" {
+				return errors.New("use --headless with one --origin=<hero> argument")
+			}
+			origin = id
+		}
+	}
 	if smoke || os.Getenv("FIELD_PROOF") != "" {
 		profile, err = os.MkdirTemp("", "kithlands-proof-*")
 		if err != nil {
@@ -68,20 +77,20 @@ func desktop() error {
 	defer func() { _ = output.Close() }()
 	log.SetOutput(output)
 	defer log.SetOutput(os.Stderr)
-	err = runDesktop(dir, resources, profile, output, smoke)
+	err = runDesktop(dir, resources, profile, output, smoke, origin)
 	if smoke {
 		data, readErr := os.ReadFile(output.Name())
 		if err != nil || readErr != nil || bytes.Contains(data, []byte("ERROR:")) || !bytes.Contains(data, []byte("Kithlands headless arrival passed")) {
 			return errors.Join(err, readErr, fmt.Errorf("desktop check failed\n%s", data))
 		}
-		fmt.Println("Desktop hero creation, homeland arrival and shutdown passed")
+		fmt.Println("Desktop hero creation, homeland arrival, first quest and save reload passed")
 	} else if err != nil {
 		log.Print(err)
 	}
 	return err
 }
 
-func runDesktop(dir, resources, profile string, output *os.File, smoke bool) error {
+func runDesktop(dir, resources, profile string, output *os.File, smoke bool, origin string) error {
 	var lc net.ListenConfig
 	listener, err := lc.Listen(context.Background(), "tcp4", "127.0.0.1:0")
 	if err != nil {
@@ -114,7 +123,7 @@ func runDesktop(dir, resources, profile string, output *os.File, smoke bool) err
 		defer cancel()
 		args = []string{"--headless", "--max-fps", "30", "--audio-driver", "Dummy"}
 		env = slices.DeleteFunc(env, func(v string) bool { return strings.HasPrefix(v, "FIELD_") })
-		env = append(env, "HOME="+profile, "FIELD_PROOF="+filepath.Join(profile, "arrival"), "FIELD_FOUNDER=1")
+		env = append(env, "HOME="+profile, "FIELD_PROOF="+filepath.Join(profile, "arrival"), "FIELD_FOUNDER=1", "FIELD_SMOKE_ORIGIN="+origin)
 	}
 	// #nosec G204 -- fixed sibling inside the locally signed bundle, no supplied arguments.
 	cmd := exec.CommandContext(renderCtx, filepath.Join(dir, "KithlandsRenderer"), args...)
@@ -135,6 +144,12 @@ func runDesktop(dir, resources, profile string, output *os.File, smoke bool) err
 		}
 		if saved.creating || saved.Founder == "" || saved.Progress.Size != 1 {
 			return errors.New("missing desktop founder on reload")
+		}
+		if origin != "" && saved.Founder != origin {
+			return fmt.Errorf("created %q instead of %q", saved.Founder, origin)
+		}
+		if saved.soloID() != saved.Founder || saved.Chapters[saved.Founder] != 1 || saved.Marks["opening:"+saved.Founder] != directOpening {
+			return fmt.Errorf("missing first quest for %s on reload", saved.Founder)
 		}
 	}
 	log.Print("Kithlands desktop closed")
