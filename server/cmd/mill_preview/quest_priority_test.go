@@ -672,6 +672,9 @@ func TestSmithStoryThreads(t *testing.T) {
 				t.Fatal("missing smith offer")
 			}
 			f.questItem("craft:oreblade", 1)
+			f.warp(f.place("quarry_road").point)
+			use(t, f, "quarry_road")
+			f.warp(f.place("shaft").point)
 			ready := pulse(f, fieldCommand{Action: "use:shaft"}).Council
 			if ready == nil || !strings.Contains(ready.Clue, "loose end") {
 				t.Fatal("expected hand-in dialogue", ready)
@@ -730,6 +733,25 @@ func TestSmithStoryThreads(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestLegacySmithTurnIn(t *testing.T) {
+	f := fresh(t)
+	f.questItem("accepted:smith", 1)
+	f.questItem("craft:oreblade", 1)
+	f = reloadOrders(t, f)
+	f.warp(f.place("shaft").point)
+	for _, q := range f.questBook {
+		if q.ID != "smith" {
+			continue
+		}
+		old := f.questDirections(q)
+		if old.ReturnNote != q.LegacyOrder.ReturnNote || old.ReadyLine != q.LegacyOrder.ReadyLine || old.Coda != q.LegacyOrder.Coda || f.investigationAt(q.WorkSite) != nil || !f.questAction("quest:smith") {
+			t.Fatal("legacy blade lost its original hand-in")
+		}
+		return
+	}
+	t.Fatal("missing smith order")
 }
 
 func TestLegacySmithJournal(t *testing.T) {

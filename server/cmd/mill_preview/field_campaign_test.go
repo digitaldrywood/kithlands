@@ -1011,6 +1011,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	c.visit("iron")
 	c.patrolQuests("mine")
 	c.acceptQuest("bells")
+	c.visit("quarry_road")
 	c.claim("smith")
 	c.visit("silver")
 	c.visit("crystal")

@@ -1100,6 +1100,10 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 				if camera.global_position.distance_to(base) < 40.:
 					supplies[source.id] = base
 		for option in state.nearby:
+			if option.id == "quarry_road" and option.has("inspection") and region.quarry_cart:
+				var cart: Node3D = region.quarry_cart.bed
+				if Pick._gap(camera, mouse, cart.to_global(Vector3(-1., .65, 0.)), cart.to_global(Vector3(.85, .75, 0.)), .82, hud.touch) < INF:
+					return {"order": "use:" + option.id}
 			if option.has("mark"):
 				var mark := point(option.mark)
 				mark.y = region.footing.height(mark)
@@ -1772,7 +1776,11 @@ func play_event(hit: Dictionary) -> void:
 				source.study_object(subject)
 				source.bones.job.preserve_framing = true
 				return
-			if subject.kind in ["dial", "sigil", "chest"]:
+			if subject.id == "quarry_road" and region.quarry_cart:
+				subject = subject.duplicate()
+				subject.prop = "treasure"
+				subject.work_spot = region.quarry_cart.bed.to_global(Vector3(-.42, .46, .87))
+			elif subject.kind in ["dial", "sigil", "chest"]:
 				subject = subject.duplicate()
 				subject.prop = "treasure" if subject.kind == "chest" else "gate"
 			elif subject.get("resource"):

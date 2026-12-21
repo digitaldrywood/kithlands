@@ -248,6 +248,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		label, _ := f.bellLiftLabel()
 		return option{ID: site.ID, Label: label}, f.bellLiftReady()
 	}
+	if q := f.investigationAt(site.ID); q != nil {
+		return option{ID: site.ID, Label: q.Investigate}, true
+	}
 	if site.Kind == "search" {
 		return option{}, false
 	}
@@ -272,9 +275,6 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	}
 	if strings.HasPrefix(site.ID, "rootbed_") && !f.springOpen(site.ID) {
 		return option{}, false
-	}
-	if q := f.investigationAt(site.ID); q != nil {
-		return option{ID: site.ID, Label: q.Investigate}, true
 	}
 	if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" {
 		return option{ID: site.ID, Label: site.Name}, f.Refill[site.ID] <= f.Elapsed
@@ -432,7 +432,7 @@ func (f *fieldSession) interact() {
 		if f.rider != "" && site.Kind != "npc" && !(site.Kind == "wild" && f.questHosts()[site.ID] != "") {
 			f.rider = ""
 		}
-		if site.Kind == "search" {
+		if site.Kind == "search" && f.investigationAt(site.ID) == nil {
 			f.Progress.Message = site.Name + " • Search the surrounding area."
 			return
 		}

@@ -217,6 +217,11 @@ func TestQuestTradeHandoff(t *testing.T) {
 	}
 	f.warp(f.place("smith").point)
 	pulse(f, fieldCommand{Action: "make:oreblade"})
+	if q := row(); q.Ready || q.Action != "use:quarry_road" || q.Helper != nil || q.Recipe != "" || q.Progress != "0 / 1" {
+		t.Fatal("missing repair directions", q)
+	}
+	f.warp(f.place("quarry_road").point)
+	use(t, f, "quarry_road")
 	f.warp(f.place("shaft").point)
 	if q := row(); !q.Ready || q.Helper != nil || !f.questAction("quest:smith") || !f.done("smith") {
 		t.Fatal("could not finish Linn's order", q)

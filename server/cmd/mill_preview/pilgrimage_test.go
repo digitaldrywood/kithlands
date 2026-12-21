@@ -586,7 +586,7 @@ func (p *pilgrimage) vale() {
 	p.route("abbey", "cache", "farm", "orchard", "herbbed", "hermit", "quest:nettle", "crossing", "iron")
 	p.patrolQuests("mine")
 	p.acceptQuest("bells")
-	p.route("quest:smith", "silver", "crystal")
+	p.route("quarry_road", "quest:smith", "silver", "crystal")
 	p.refit()
 	p.checkpoint("Valley trades")
 }

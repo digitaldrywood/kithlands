@@ -48,7 +48,11 @@ func (f *fieldSession) inspectionDirections(q questDef) questDef {
 	if to.dist(from.point) > 3 {
 		clue = "Look " + compassDirection(from.point, to.point) + " of " + from.Name
 	}
-	q.Description = clue + " for " + q.Landmark + ".\n" + f.handoffSummary(q) + "\n" + q.Description
+	if q.WorkSite != "" {
+		q.Description = clue + " for " + q.Landmark + ".\n" + q.Description
+	} else {
+		q.Description = clue + " for " + q.Landmark + ".\n" + f.handoffSummary(q) + "\n" + q.Description
+	}
 	return q
 }
 

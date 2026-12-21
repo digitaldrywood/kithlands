@@ -29,6 +29,7 @@ const spring = process.argv.includes("--spring");
 const supply = process.argv.includes("--route-supply");
 const sequence = process.argv.includes("--sequence");
 const garden = process.argv.includes("--garden");
+const cable = process.argv.includes("--cable");
 const commission = process.argv.includes("--commission");
 const benched = process.argv.includes("--benched");
 const relic = process.argv.includes("--relic");
@@ -79,6 +80,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
     KITHLANDS_COUNCIL_SEQUENCE: sequence ? "1" : "",
     KITHLANDS_COUNCIL_GARDEN: garden ? "1" : "",
+    KITHLANDS_COUNCIL_CABLE: cable ? "1" : "0",
     KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
     KITHLANDS_COUNCIL_HERO: hero,
@@ -180,6 +182,48 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (cable) {
+    const job = (f) => f.quests?.find((q) => q.id === "smith");
+    const start = await frame((f) => job(f)?.action === "use:quarry_road");
+    assert.equal(start.pinned, "smith");
+    assert.equal(start.gold, 7);
+    await shot("cable");
+    const cut = frame((f) => job(f)?.ready);
+    if (process.argv.includes("--mouse")) await page.mouse.click(594, 306);
+    else await press("f");
+    assert.equal(job(await cut).action, "use:shaft");
+    await shot("strand");
+    await page.waitForTimeout(800);
+    await shot("free");
+    const { sites } = JSON.parse(
+      readFileSync(join(root, "shared/field_world.json"), "utf8"),
+    );
+    const target = sites.find((s) => s.id === "shaft");
+    for (let i = 0; i < 60; i++) {
+      const state = await frame((f) => f.party?.length);
+      if (state.nearby?.[0]?.id === target.id) break;
+      const at = state.party[state.leader];
+      const angle = Math.atan2(target.z - at.z, target.x - at.x);
+      const index = Math.round((angle - 0.361) / (Math.PI / 4));
+      const keys = ["e", "es", "s", "qs", "q", "qw", "w", "ew"][
+        (index + 8) % 8
+      ];
+      for (const k of keys) await page.keyboard.down(k);
+      await page.waitForTimeout(160);
+      for (const k of keys) await page.keyboard.up(k);
+    }
+    await shot("linn");
+    const offer = await open();
+    assert.equal(offer.selected, "smith");
+    assert.equal(offer.errand.status, "ready");
+    await shot("loose-end");
+    const payment = frame((f) => f.council?.errand?.status === "done");
+    await press("1");
+    assert.equal((await payment).gold, 37);
+    await shot("paid");
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (process.argv.includes("--keepsake")) {
     const state = await frame((f) => f.recent?.length);
     assert.equal(state.recent[0].gear_hero_id, "alden");

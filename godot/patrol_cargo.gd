@@ -5,6 +5,13 @@ const CORD := "dbad66"
 const IRON := "455161"
 
 
+var bed: MeshInstance3D
+var _wheels: MeshInstance3D
+var _line: MeshInstance3D
+var _released := false
+var _roll: Tween
+
+
 func mount(site: Dictionary, wood: Material) -> MeshInstance3D:
 	var item := MeshInstance3D.new()
 	item.position = Vector3(site.x, 0., site.z)
@@ -18,9 +25,9 @@ func mount(site: Dictionary, wood: Material) -> MeshInstance3D:
 			item.rotation.y = -.48
 			_creel()
 		"quarry_road":
-			item.position += Vector3(.1, 0., -2.25)
+			item.position += Vector3(.1, 0., -1.55)
 			item.rotation.y = .15
-			_cart()
+			_cart(item, wood)
 	item.mesh = finish()
 	item.material_override = wood
 	item.visibility_range_end = 39.
@@ -76,9 +83,36 @@ func _creel() -> void:
 		beam(top - Y * .32, top, .067, "974424", .048, 6)
 
 
-func _cart() -> void:
+func _part(parent: Node3D, wood: Material) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = finish()
+	_points.clear()
+	_normals.clear()
+	_indices.clear()
+	_paint.clear()
+	part.material_override = wood
+	part.visibility_range_end = 39.
+	parent.add_child(part)
+	return part
+
+
+func _cart(item: MeshInstance3D, wood: Material) -> void:
+	var peg := Vector3(-2.65, .75, .91)
+	var snag := Vector3(.23, .58, .85)
+	for strand in 3:
+		var previous := peg
+		for n in range(1, 29):
+			var t := n / 28.
+			var twist := TAU * (t * 6. + strand / 3.)
+			var knot := peg.lerp(snag, t) + Vector3(0., cos(twist), sin(twist)) * .036
+			knot.y -= .13 * sin(t * PI)
+			beam(previous, knot, .034, "e6b960" if strand == 0 else CORD, .034, 5)
+			if n in [20, 21]:
+				beam(knot, knot + Vector3(-.2, .12 * strand, .13 * (strand - 1)), .024, CORD, .008)
+			previous = knot
+	_line = _part(item, wood)
 	for side in [-1., 1.]:
-		var hub := Vector3(.23, .58, side * .75)
+		var hub := Vector3(0., 0., side * .75)
 		beam(hub - Z * .15, hub + Z * .15, .13, IRON)
 		for i in 16:
 			var spoke := X.rotated(Z, TAU * i / 16.) * .53
@@ -86,16 +120,51 @@ func _cart() -> void:
 			if i % 2:
 				beam(hub, hub + spoke, .044, "ae763d")
 			beam(hub + spoke, hub + next, .078, IRON)
+	_wheels = _part(item, wood)
+	for side in [-1., 1.]:
 		for i in 3:
 			slab(Vector3(0, .62 + i * .18, side * .59), Vector3(2., .165, .086), "9b5934" if i % 2 else OAK, 0., .19)
 		for end in [-.8, .8]:
 			slab(Vector3(end, .73 + end * .19, side * .655), Vector3(.091, .79, .08), IRON, 0., .19)
 		beam(Vector3(-2.45, .08, side * .46), Vector3(.77, .62, side * .46), .081, OAK)
 	slab(Vector3(0, .52, 0), Vector3(2., .12, 1.24), OAK, 0., .19)
-	for i in 26:
+	for i in 19:
 		var x := rng.randf_range(-.81, .79)
 		var p := Vector3(x, .63 + x * .19, rng.randf_range(-.39, .39))
-		if i > 18:
-			p = Vector3(x - 1.9, 0., rng.randf_range(-.2, .86))
-		var height := rng.randf_range(.35, .64) if i <= 18 else rng.randf_range(.13, .29)
-		crag(p, Vector3(.25, height, .21), ["535569", "9a5b3d", "767686", "854428"], 6, .24)
+		crag(p, Vector3(.25, rng.randf_range(.35, .64), .21), ["535569", "9a5b3d", "767686", "854428"], 6, .24)
+	bed = _part(item, wood)
+	_wheels.reparent(bed, false)
+	_wheels.position = Vector3(.23, .58, 0.)
+	beam(peg - Y * .84, peg + Y * .21, .14, OAK)
+	for n in 4:
+		var base := peg - Y * n * .067
+		beam(base, base + Y * .065, .18, CORD)
+	for i in 7:
+		var p := Vector3(rng.randf_range(-2.71, -1.11), 0., rng.randf_range(-.2, .86))
+		crag(p, Vector3(.25, rng.randf_range(.13, .29), .21), ["535569", "9a5b3d", "767686", "854428"], 6, .24)
+
+
+func refresh(data: Dictionary, still: bool) -> void:
+	for row in data.quests:
+		if row.id != "smith":
+			continue
+		var released: bool = row.get("ready", false) or row.get("done", false)
+		if released == _released:
+			return
+		_released = released
+		if _roll and _roll.is_valid():
+			_roll.kill()
+		if released and not still and data.get("events", []).any(func(hit): return hit.kind == "inspect" and hit.target == "quarry_road"):
+			_roll = bed.create_tween()
+			_roll.tween_interval(.27)
+			_roll.tween_callback(_line.hide)
+			_roll.tween_method(_travel, 0., 1.35, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		else:
+			_line.visible = not released
+			_travel(1.35 if released else 0.)
+		return
+
+
+func _travel(distance: float) -> void:
+	bed.position.x = distance
+	_wheels.rotation.z = -distance / .53

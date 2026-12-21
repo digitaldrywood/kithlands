@@ -307,10 +307,18 @@ func (f *fieldSession) memoryActive(q questDef) bool {
 }
 
 func (f *fieldSession) needsInvestigation(q questDef) bool {
-	return q.Investigate != "" && f.Marks["investigate:"+q.ID] == 1
+	return q.Investigate != "" && f.Marks["investigate:"+q.ID] == 1 && (q.WorkSite == "" || f.progress(q) >= q.Goal)
 }
 
 func (f *fieldSession) investigationAt(site string) *questDef {
+	if site != "" {
+		for i := range f.questBook {
+			q := &f.questBook[i]
+			if q.WorkSite == site && f.needsInvestigation(*q) && f.hostStatus(*q) == "active" {
+				return q
+			}
+		}
+	}
 	if _, ok := f.economy.Nodes[site]; !ok && f.economy.Plots[site] == "" {
 		return nil
 	}

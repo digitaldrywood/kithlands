@@ -494,8 +494,32 @@ func TestVillageCommission(t *testing.T) {
 			if f.Gold != gold-q.Commission || f.progress(q) != 1 || f.done(q.ID) || f.stocked(r) || f.count(r.Output) != before || f.Marks[q.Event] != 0 {
 				t.Fatal("wrong cost or credit", f.Progress.Message)
 			}
+			if id == "smith" {
+				if q.WorkSite != "quarry_road" || f.questAction("quest:smith") || f.hostStatus(q) != "active" {
+					t.Fatal("commission skipped repair")
+				}
+				f.give("iron", 2)
+				f.reply("reply:commission:smith:1")
+				if f.Gold != gold-q.Commission || len(f.craftOrders(q.Event)) != 0 {
+					t.Fatal("reserved a second blade")
+				}
+				f = reloadOrders(t, f)
+				f.warp(f.place(q.WorkSite).point)
+				view := f.frame(false)
+				if len(view.Nearby) == 0 || view.Nearby[0].Inspection != id || view.Nearby[0].Label != q.Investigate {
+					t.Fatal("missing repair prompt", view.Nearby)
+				}
+				use(t, f, q.WorkSite)
+				f = reloadOrders(t, f)
+				if f.investigationAt(q.WorkSite) != nil || f.hostStatus(q) != "ready" {
+					t.Fatal("repair did not survive reload")
+				}
+				f.warp(f.place(q.NPC).point)
+				f.openQuestHost(q.NPC)
+				f.reply("reply:topic:" + id)
+			}
 			f.reply("reply:complete:" + id)
-			if !f.done(id) || f.Gold != gold-q.Commission+q.Gold {
+			if !f.done(id) || f.questAction("quest:"+id) || f.Gold != gold-q.Commission+q.Gold {
 				t.Fatal("turn-in failed")
 			}
 		})

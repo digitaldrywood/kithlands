@@ -83,7 +83,12 @@ type questLetter struct {
 	Request, Reply string
 }
 
+type questOrderHistory struct {
+	Description, ReturnNote, ReadyLine, Coda string
+}
+
 type questDef struct {
+	LegacyOrder                                                   *questOrderHistory
 	Letter                                                        *questLetter
 	Seals                                                         map[string]chestSeal
 	Rematch                                                       *huntRematch
@@ -94,7 +99,7 @@ type questDef struct {
 	Leads, Endings                                                []string
 	Campaign                                                      bool
 	guardName                                                     string
-	Landmark, Investigate, Finding                                string
+	WorkSite, Landmark, Investigate, Finding                      string
 	Keepsake                                                      *memoryKeepsake
 	pickup                                                        *lootPile
 	huntingGround                                                 *fieldSite
@@ -376,6 +381,9 @@ func (f *fieldSession) migratePatrols() {
 
 func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
+	if q.WorkSite != "" && (q.LegacyOrder == nil || !strings.HasPrefix(q.Event, "craft:") || f.place(q.WorkSite).Kind != "search" || q.Landmark == "" || q.Investigate == "" || q.Finding == "") {
+		return false
+	}
 	if p := q.Prepare; p != nil {
 		if f.place(p.Site).Kind != "craft" || p.Product == "" || p.Ready == "" || p.Action == "" || p.Description == "" || !slices.Contains(f.economy.Professions, p.Trade) || q.Item == "" || q.Goal <= 0 || q.LegacyDescription == "" || q.LegacyObjective == "" || len(q.Sources)+len(q.Salvage) > 0 {
 			return false
@@ -476,7 +484,7 @@ func (f *fieldSession) craftOrders(event string) []*questDef {
 	var orders []*questDef
 	for i := range f.questBook {
 		q := &f.questBook[i]
-		if matches(q) && f.hostStatus(*q) == "active" {
+		if matches(q) && f.hostStatus(*q) == "active" && f.progress(*q) < q.Goal {
 			orders = append(orders, q)
 		}
 	}
@@ -882,6 +890,9 @@ func (f *fieldSession) sealStory(q questDef) questDef {
 }
 
 func (f *fieldSession) questNarrative(q questDef) questDef {
+	if old := q.LegacyOrder; old != nil && f.Marks["investigate:"+q.ID] == 0 && (f.done(q.ID) || f.Marks["accepted:"+q.ID] > 0) {
+		q.Description, q.ReturnNote, q.ReadyLine, q.Coda = old.Description, old.ReturnNote, old.ReadyLine, old.Coda
+	}
 	if r := q.Revisit; f.revisiting(q) && r.ReturnNote != "" {
 		q.ReadyLine, q.Coda, q.ReturnNote = r.ReadyLine, r.Coda, r.ReturnNote
 	}
@@ -1502,7 +1513,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if offer {
 			row.Offer = true
 			row.Recommended = q.recommended(f.activeLevel())
-			if q.Investigate != "" {
+			if q.Investigate != "" && q.Companion != "" {
 				row.Description = f.hero(q.Companion).Name + " • " + premise + "\n" + task + "."
 				if row.Objective != task {
 					row.Description += " " + row.Objective + "."
@@ -1555,7 +1566,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				row.Recipe = recipe.ID
 			}
 		}
-		if active && !inside && strings.HasPrefix(q.Event, "craft:") {
+		if active && !inside && n < q.Goal && strings.HasPrefix(q.Event, "craft:") {
 			dest = f.craftLead(q, &row, dest)
 			if row.Recipe != "" {
 				f.describeCraftOrder(&row)
@@ -1628,7 +1639,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			if active && f.near(dest) && dest.ID == f.activeSpeaker(q) {
 				row.Speaker = dest.ID
 			}
-			if dest.Kind == "search" {
+			if dest.ID == q.WorkSite && f.needsInvestigation(q) {
+				row.Label = q.Investigate
+			} else if dest.Kind == "search" {
 				row.Label = "Search " + dest.Name
 			}
 			if dest.Kind == "dungeon" {

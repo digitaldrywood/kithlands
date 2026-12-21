@@ -115,6 +115,9 @@ func (f *fieldSession) approachAdvice(npc fieldSite) string {
 }
 
 func (f *fieldSession) questAdvice(q questDef) string {
+	if q.WorkSite != "" && f.needsInvestigation(q) {
+		return ""
+	}
 	if r, ok := f.commissionRecipe(q); ok {
 		return f.commissionBudget(q, r, true)
 	}
@@ -787,7 +790,15 @@ func (f *fieldSession) questDirections(q questDef) questDef {
 			q.To, q.Objective = p.Site, p.Action
 		}
 	}
-	if q.Investigate != "" && !f.done(q.ID) {
+	if q.WorkSite != "" && f.Marks["investigate:"+q.ID] == 2 {
+		q.Objective = q.Finding
+		return q
+	}
+	if q.WorkSite != "" && f.needsInvestigation(q) {
+		q.To = q.WorkSite
+		return f.inspectionDirections(q)
+	}
+	if q.Investigate != "" && q.WorkSite == "" && !f.done(q.ID) {
 		switch {
 		case f.Marks["investigate:"+q.ID] == 2:
 			q.Description = q.Finding
@@ -852,7 +863,7 @@ func (f *fieldSession) questRecipe(q questDef) (fieldRecipe, bool) {
 
 func (f *fieldSession) commissionOffer(q questDef) (answer, string, bool) {
 	r, ok := f.commissionRecipe(q)
-	if !ok || f.hostStatus(q) != "active" || q.Companion != "" && !f.memoryActive(q) || f.Gold < q.Commission || !f.stocked(r) {
+	if !ok || f.progress(q) >= q.Goal || f.hostStatus(q) != "active" || q.Companion != "" && !f.memoryActive(q) || f.Gold < q.Commission || !f.stocked(r) {
 		return answer{}, "", false
 	}
 	token, warning := f.supplyRisk(q.ID, r.Needs)

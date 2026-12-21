@@ -762,6 +762,19 @@ func TestCouncilFixture(t *testing.T) {
 		}
 		f.Beds["plot"] = farmBed{ID: "sage", Due: f.Elapsed, Watered: true}
 		f.Pinned = "brew"
+	} else if os.Getenv("KITHLANDS_COUNCIL_CABLE") == "1" {
+		f.openSchool()
+		f.Gold = 10
+		f.setCount("iron", 2)
+		f.warp(f.place("shaft").point)
+		f.openQuestHost("shaft")
+		f.reply("reply:topic:smith")
+		f.reply("reply:accept:smith")
+		f.reply("reply:commission:smith:0")
+		if f.Gold != 7 || f.investigationAt("quarry_road") == nil {
+			t.Fatal("missing commissioned blade")
+		}
+		visitTree(f.place("quarry_road").point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_COMMISSION") == "1" {
 		f = competingTopics(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_RELIC") == "1" {

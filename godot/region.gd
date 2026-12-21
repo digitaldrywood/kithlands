@@ -109,6 +109,7 @@ var story_bounds := {}
 var harvest: Dictionary = {}
 var _apiary: Node3D
 var _pasture: Node3D
+var quarry_cart: RefCounted
 var _inspection_until := {}
 var _lids := {}
 var _unopened := {}
@@ -239,7 +240,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			_ferries[site.id] = ferry
 			continue
 		if site.id in ["barley_ford", "reed_bend", "quarry_road"]:
-			var cargo := preload("res://patrol_cargo.gd").new(site.id).mount(site, materials.Wood)
+			var carving := preload("res://patrol_cargo.gd").new(site.id)
+			var cargo := carving.mount(site, materials.Wood)
+			if site.id == "quarry_road":
+				quarry_cart = carving
 			cargo.position.y = footing.height(cargo.position)
 			_scenery(cargo)
 		if site.id == "toll_road":
@@ -876,6 +880,8 @@ func ferry_hit(id: String, camera: Camera3D, mouse: Vector2) -> bool:
 
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
+	if quarry_cart and data.get("quests") != null:
+		quarry_cart.refresh(data, still_apparatus)
 	if _pasture and data.get("quests") != null:
 		_pasture.refresh(data.quests)
 	if watch_post:
