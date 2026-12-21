@@ -20,11 +20,35 @@ func TestResidentReunion(t *testing.T) {
 			for i, line := range d.Council.Reunion {
 				key := "pledge:" + d.ID + ":" + strconv.Itoa(i)
 				f.Marks[key] = 1
-				f.advanceStory(d.stepID(-2), false)
-				c := f.frame(false).Council
-				if c == nil || c.Clue != line || c.Reward != "" || len(c.Replies) < 2 {
-					t.Fatalf("lost reunion or training %+v", c)
+				check := func(want string) {
+					t.Helper()
+					f.advanceStory(d.stepID(-2), false)
+					c := f.frame(false).Council
+					if c == nil || c.Clue != want || c.Reward != "" || len(c.Replies) < 2 {
+						t.Fatalf("expected %q and training, got %+v", want, c)
+					}
 				}
+				waiting := d.Council.Waiting[i]
+				f.Chapters[d.ID] = fieldwork
+				f.Marks["vow:"+d.ID] = i + 1
+				check(waiting)
+				f.Chapters[d.ID] = restoration
+				f.Marks["kept:"+d.ID] = 1
+				check(waiting)
+				f.Chapters[d.ID] = homecoming
+				check(waiting)
+				f.Chapters[d.ID] = len(d.Steps)
+				check(line)
+				f.keepFinishedStory(d)
+				f.Chapters[d.ID] = 0
+				check(line)
+				delete(f.PriorStories, d.ID)
+				check(waiting)
+				delete(f.Marks, "kept:"+d.ID)
+				f.Chapters[d.ID] = len(d.Steps)
+				check(waiting)
+				delete(f.Marks, "vow:"+d.ID)
+				check(line)
 				delete(f.Marks, key)
 			}
 		})

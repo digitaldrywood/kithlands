@@ -37,7 +37,10 @@ const veteran = process.argv.includes("--veteran");
 const homecoming = veteran || process.argv.includes("--homecoming");
 const bench = process.argv.includes("--bench");
 const hints = process.argv.includes("--hints");
-const visit = process.argv.includes("--visit");
+const promise = ["waiting", "reunion"].find((s) =>
+  process.argv.includes("--" + s),
+);
+const visit = Boolean(promise) || process.argv.includes("--visit");
 const kept = process.argv.includes("--kept");
 const skip = process.argv.includes("--unpledged");
 const approach = process.argv.includes("--approach");
@@ -73,6 +76,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
     KITHLANDS_COUNCIL_BENCH: bench ? "1" : "0",
     KITHLANDS_COUNCIL_HINTS: hints ? "1" : "0",
+    KITHLANDS_COUNCIL_PROMISE: promise ?? "",
     KITHLANDS_COUNCIL_VISIT: visit ? "1" : "0",
     KITHLANDS_COUNCIL_CLEARED: process.argv.includes("--cleared") ? "1" : "0",
     KITHLANDS_COUNCIL_KEPT: kept ? "1" : "0",
@@ -1040,8 +1044,19 @@ async function run() {
     await shot("handoff");
     await press("Escape");
   }
+  const priorPromise = promise
+    ? (await frame((f) => f.story?.id === hero)).story.promise
+    : undefined;
+  if (promise === "waiting") assert(priorPromise);
   const card = await open();
   assert.equal(card.hero_id, hero);
+  if (promise) {
+    const { stories } = JSON.parse(
+      readFileSync(join(root, "shared/field_origins.json")),
+    );
+    const cfg = stories.find((s) => s.id === hero).council;
+    assert.equal(card.clue, cfg[promise][0]);
+  }
   if (visit) assert.equal(card.reward, "");
   assert.equal(card.replies.length, 2);
   assert.equal(card.dismiss, family + ":" + hero + ":decline");
@@ -1070,7 +1085,8 @@ async function run() {
   );
   await press("Escape");
   const closed = await (await dismissed).json();
-  assert(!closed.council && !closed.story.promise);
+  assert(!closed.council);
+  assert.equal(closed.story.promise, priorPromise);
   const stale = await fetch(base + "/step?slot=1", {
     method: "POST",
     body: JSON.stringify({
@@ -1079,7 +1095,8 @@ async function run() {
   });
   assert(stale.ok);
   const rejected = await stale.json();
-  assert(!rejected.council && !rejected.story.promise);
+  assert(!rejected.council);
+  assert.equal(rejected.story.promise, priorPromise);
   await shot("dismissed");
   const reviewSite = Object.keys(rejected.quest_hosts ?? {}).find(
     (key) => rejected.quest_hosts[key] === family,

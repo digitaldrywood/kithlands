@@ -7,7 +7,7 @@ import (
 
 type councilDef struct {
 	Question, Response, Item string
-	Reunion                  [2]string
+	Waiting, Reunion         [2]string
 	Answers, Hints           []string
 	Correct                  int
 }
@@ -173,7 +173,12 @@ func (f *fieldSession) conversation() *councilCard {
 		if c.Reward == "" {
 			for i, line := range cfg.Reunion {
 				if f.Marks["pledge:"+d.ID+":"+strconv.Itoa(i)] > 0 {
-					c.Response = line
+					c.Response = cfg.Waiting[i]
+					kept := f.vow(d) == nil || f.Marks["kept:"+d.ID] > 0
+					prior := f.PriorStories[d.ID]
+					if kept && (f.Chapters[d.ID] >= len(d.Steps) || prior["pledge:"+d.ID+":"+strconv.Itoa(i)] > 0) {
+						c.Response = line
+					}
 					break
 				}
 			}

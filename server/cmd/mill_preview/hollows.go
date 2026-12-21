@@ -146,6 +146,9 @@ func (f *fieldSession) checkHollows() error {
 		if k.Title == "" || k.Item == "" || k.Offer == "" || k.Finish == "" || k.Gold <= 0 {
 			return fmt.Errorf("invalid keepsake for %s", d.ID)
 		}
+		if d.Council.Waiting[0] == "" || d.Council.Waiting[1] == "" || d.Council.Waiting[0] == d.Council.Waiting[1] {
+			return fmt.Errorf("missing pledge dialogue for %s", d.ID)
+		}
 		if d.Council.Reunion[0] == "" || d.Council.Reunion[1] == "" || d.Council.Reunion[0] == d.Council.Reunion[1] {
 			return fmt.Errorf("missing reunion for %s", d.ID)
 		}

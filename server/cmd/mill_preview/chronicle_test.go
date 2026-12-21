@@ -652,7 +652,28 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if os.Getenv("KITHLANDS_COUNCIL_CLEARED") == "1" {
+	if stage := os.Getenv("KITHLANDS_COUNCIL_PROMISE"); stage != "" {
+		f.storyAction("story:" + id)
+		f.questItem("council:"+id, 1)
+		for step := 0; step <= councilVisit; step++ {
+			playChapter(t, f, d, step)
+		}
+		card := f.conversation()
+		pulse(f, fieldCommand{Action: "reply:" + card.Replies[0].ID})
+		if stage == "reunion" {
+			for step := fieldwork; step < len(d.Steps); step++ {
+				if step == restoration {
+					playVow(t, f, d, 0, false)
+				}
+				playChapter(t, f, d, step)
+			}
+			pulse(f, fieldCommand{Action: "story:visit:" + id})
+			if f.Visiting != id {
+				t.Fatal("missing return", id)
+			}
+		}
+		f.warp(f.place(d.stepID(-2)).point)
+	} else if os.Getenv("KITHLANDS_COUNCIL_CLEARED") == "1" {
 		f.storyAction("story:" + id)
 		f.Chapters[id] = len(d.Steps)
 		f.questItem("contract:"+id, 1)
