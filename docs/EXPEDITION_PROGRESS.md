@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Keeping idle skills on screen
+
+In 16356d63 the action bar retains its idle icons between snapshots. Using a disposable TestPartyBattleFixture frame with scripts/field_hud_cost.gd in headless Godot, [before](proofs/expedition-action-8hz3TGWb/before.txt) and [after](proofs/expedition-action-8hz3TGWb/after.txt) each show 120 redraws of the cooling skill in 120 frames. The eight idle skills, bag and rail dropped from 200 redraws combined to zero. The test also checks expiry, hiding a cooling skill, a lock change, coin receipt and restoring contrast after a full redraw. A short intermediate browser run on 22754 measured 56.7 FPS with Fenn and 50.3 with Rook. That does not establish a general FPS gain.
+
+In 28b074b7 Orders leaves room for Lockdown. Compare [previous spacing](proofs/expedition-action-8hz3TGWb/touch.webp), [touch on 22756](proofs/expedition-action-8hz3TGWb/taps.webp) and [keyboard](proofs/expedition-action-8hz3TGWb/keys.webp). Ran node client/e2e/expedition-party-battle.mjs 22756 --hybrids --touch and node client/e2e/expedition-party.mjs 22756 --quick-lead in headless Chrome. Taps activated all three signatures. Opening Orders and switching to Mira issued Moonwell. Also checked settings recovery on 22755 and the keyboard battle on 22754. Physical tablet review remains open.
+
 ## December 21 · Movement request timing
 
 In 21c7c5eb movement starts, stops and sharp turns can use the next free request while steady movement keeps the normal polling interval. The browser forwards completed responses directly to Godot. Native builds continue using HTTPRequest. Both paths share section validation, failure handling and the one-request limit.

@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+HUD draws { "sheet": 20, "overlay": 20, "slot0": 120 } callback_us 11642
+Cooldown, lock, gold, contrast and layout changes passed
