@@ -34,11 +34,93 @@ func _run() -> void:
 			if paths[path].starter_prop == "Longbow":
 				archers += 1
 				for hz in [24, 60, 120]:
+					for bearing in [-3.12, -1.5, .85, 3.12]:
+						_stationary_draw(hero.id, paths[path], hz, bearing)
+					if hero.id == "kest":
+						_stationary_draw(hero.id, paths[path], hz, 3.12, true)
+						_stationary_draw(hero.id, paths[path], hz, -3.12, true)
+						_stationary_draw(hero.id, paths[path], hz, PI - .0005, false, true)
 					for travel in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
 						for quiet in [false, true]:
 							_moving_draw(hero.id, paths[path], hz, travel, quiet)
 	_check(builds == 38 and archers == 7, "Missing career combinations")
 	quit(1 if failed else 0)
+
+
+func _stationary_draw(id: String, card: Dictionary, hz: int, bearing: float, braking := false, crossing := false) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.spawn({"hero_id": id, "id": "0", "x": 0., "z": 0.}, false)
+	actor.set_process(false)
+	actor.attire.refresh([], card.role, card.title, {"starter_armor": card.get("starter_armor", card.armor_type), "starter_prop": card.starter_prop})
+	var rig: Skeleton3D = actor.bones
+	var mark := Mark.new()
+	root.add_child(mark)
+	var dt := 1. / hz
+	actor.facing_target = true
+	actor.rotation.y = 0.
+	actor.aim = Vector3.BACK * 5.
+	for tick in hz:
+		if braking:
+			actor.goal += Vector3.BACK * dt * 3.5
+		actor._process(dt)
+	if braking:
+		actor.goal = actor.position
+		actor._stride.reset(actor.position)
+	mark.position = actor.position + actor.aim.rotated(Vector3.UP, bearing)
+	actor.aim = mark.position
+	actor.gesture("attack", "arrow")
+	actor.spell_recipient = mark
+	var last := {}
+	var slide := 0.
+	var airborne := 0
+	var lifted := {}
+	var planted := 0
+	var prior := {}
+	var peak_speed := 0.
+	var separation := INF
+	var mismatch := false
+	for tick in hz:
+		if crossing and tick == 1:
+			mark.position.x -= .05
+		var support := false
+		var feet := PackedFloat32Array()
+		for leg in actor.bones._legs:
+			var sole := rig.global_transform * rig.get_bone_global_pose(leg.foot)
+			feet.append(actor.to_local(sole.origin).x)
+			if prior.has(leg.foot):
+				peak_speed = maxf(peak_speed, sole.origin.distance_to(prior[leg.foot]) / dt)
+			prior[leg.foot] = sole.origin
+			if leg.last_goal.y > .12:
+				lifted[leg.foot] = true
+				last.erase(leg.foot)
+				continue
+			support = true
+			if last.has(leg.foot):
+				slide = maxf(slide, sole.origin.distance_to(last[leg.foot]))
+				planted += 1
+			else:
+				last[leg.foot] = sole.origin
+		if feet.size() == 2:
+			separation = minf(separation, feet[1] - feet[0])
+		if not support and (not braking or tick * dt > .07):
+			airborne += 1
+		actor._process(dt)
+		if crossing and absf(actor.rotation.y) > .2 and absf(actor.rotation.y) < 1.:
+			mismatch = mismatch or actor.rotation.y * actor.bones.draw_turn < 0.
+	_check(actor.bones._legs.size() == (0 if id == "fenn" else 2), id + " missing draw anatomy")
+	if not actor.bones._legs.is_empty():
+		var label := "%s %d %.2f" % [id, hz, bearing]
+		if braking:
+			label += " braking"
+		elif crossing:
+			label += " crossing"
+		print("Bow stance %s slide %.4f airborne %d lifts %d speed %.3f" % [label, slide, airborne, lifted.size(), peak_speed])
+		_check(not mismatch and airborne == 0, label + " transfer failed")
+		_check(separation > .10, label + " feet too close %.4f" % separation)
+		_check(slide < .022 and peak_speed < 8. and lifted.size() == 2 and planted > hz / 2., label + " sliding boots")
+	actor.free()
+	mark.free()
 
 
 func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet: bool) -> void:

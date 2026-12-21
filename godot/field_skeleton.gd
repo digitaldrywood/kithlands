@@ -76,6 +76,9 @@ var _bank := 0.
 var _brake := 0.
 var _old_facing := 0.
 var _turning := false
+var draw_turn := 0.
+var draw_start := 0.
+var _draw_landing := false
 var _pivot_step := 1.
 var _pivot_side := 1.
 var _pivot_angle := 0.
@@ -572,6 +575,10 @@ func _pace(dt: float, motion: float) -> void:
 	var delta := pose.basis.inverse() * change
 	var interval := maxf(dt, .001)
 	var advancing := (delta / interval).length_squared() > MOTION_SPEED_SQUARED
+	if advancing or _swimmer or riding or leap or fallen > 0. or swing_clock <= 0. or not volley or not volley.active:
+		draw_turn = 0.
+	if draw_turn == 0.:
+		_draw_landing = false
 	var facing := _rig.global_rotation.y
 	var yaw := angle_difference(_old_facing, facing) if _turning else 0.
 	_turning = true
@@ -587,7 +594,7 @@ func _pace(dt: float, motion: float) -> void:
 	# Start the pivot on actual arrival. Waiting for the run blend to
 	# fade turns the supporting foot with the hips for several frames.
 	if (
-		not advancing and not _swimmer
+		not advancing and not _swimmer and draw_turn == 0.
 		and (_moved or engaged or steering or _pivot_step < 1. or _replant)
 		and not riding
 		and fallen == 0. and _work < .05 and _plant < .05 and not study
@@ -692,6 +699,7 @@ func _settle(velocity: Vector3, dt: float) -> void:
 	if walking or fallen > .0:
 		_stopping = 1.
 	elif _flight and maxf(_move, _walk_weight) > .36:
+		_draw_landing = draw_turn != 0.
 		_stopping = 0.
 		_deceleration = clampf(_velocity.length() / 4., .25, 1.)
 		_landing_leg = 0 if _legs[0].last_goal.y > _legs[1].last_goal.y else 1
@@ -771,7 +779,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	# A sideways landing must start inside the support limits below.
 	# Leave a small margin for the round trip through world coordinates.
 	p.x = side * clampf(p.x * side, .045, absf(leg.hip.x) + .315)
-	if _stopping < SETTLE_TIME:
+	if _stopping < SETTLE_TIME and not _draw_landing:
 		var first := index == _landing_leg
 		var u := clampf((_stopping - (.0 if first else .164)) / .16, 0., 1.)
 		var span := minf(1., p.distance_to(leg.landing) / .15)
@@ -821,7 +829,9 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		p.x = side * maxf(.043, p.x * side)
 	# Keep the supporting heel on its old world mark while the leading
 	# foot turns, then release into the second swing without crossing knees.
-	if _pivot_step < 1. and _work < .05 and _plant < .05:
+	if draw_turn != 0. and 1. - swing_clock < 1.32 * release_phase():
+		p = _draw_step(leg, side, p)
+	elif _pivot_step < 1. and _work < .05 and _plant < .05:
 		var old := _rig.to_local(leg.pivot)
 		if old.length_squared() > .49:
 			old = p
@@ -847,7 +857,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	elif fallen > 0.:
 		leg.transfer = 1.
 	leg.pivot = _rig.to_global(Vector3(p.x, .114, p.z))
-	leg.roll = _toe_roll(leg, index)
+	leg.roll = 0. if _draw_landing else _toe_roll(leg, index)
 	var rocker := 0.
 	if not leap and not riding and _stopping >= SETTLE_TIME and fallen == 0.:
 		var forward_speed := absf(_velocity.z) * _rig.global_basis.z.length()
@@ -895,6 +905,42 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 # Cutting stance short moves the next target from the front of the
 # stride to the back. Start at the previous world contact and accelerate
 # through the swing. Keep the speed cap until we catch the moving target.
+func _draw_step(leg: Dictionary, side: float, p: Vector3) -> Vector3:
+	var phase := (1. - swing_clock) / release_phase()
+	var first := signf(draw_turn) == side
+	var start := 0. if first else .50
+	var end := .50 if first else 1.
+	var from := 0.
+	var to := 1.
+	var trailing: bool = _draw_landing and absf(draw_turn) > 1.6 and _legs[int(draw_turn < 0.)].landing.z < -.08
+	if absf(draw_turn) > 1.6:
+		start = 0. if first else .29
+		end = .29 if first else .66
+		to = (.18 if trailing else .46) if first else .72
+		if phase >= end:
+			start = .66 if first else 1.
+			end = 1. if first else 1.32
+			from = to
+			to = 1.
+	var step := clampf((phase - start) / (end - start), 0., 1.)
+	var bearing := draw_start + draw_turn * lerpf(from, to, smoothstep(0., 1., step))
+	var correction := angle_difference(draw_start + draw_turn * smoothstep(0., 1., phase), _old_facing)
+	leg.heading = bearing + correction * smoothstep(.58, 1., phase)
+	p = p.rotated(Vector3.UP, leg.heading - _old_facing)
+	if _draw_landing and from == 0.:
+		var plant: Vector3 = leg.landing.rotated(Vector3.UP, draw_start - _old_facing)
+		var destination := p.rotated(Vector3.UP, draw_start + draw_turn * to - leg.heading)
+		p = plant.lerp(destination, smoothstep(0., 1., step))
+		p.y = lerpf(leg.landing.y, .114, smoothstep(0., .065, _stopping))
+	var lift := sin(PI * step) * smoothstep(.0, 1.5, absf(draw_turn))
+	if trailing and first:
+		var stride := smoothstep(0., .29, phase) * (1. - smoothstep(.66, 1., phase))
+		p += Vector3.RIGHT.rotated(Vector3.UP, draw_start + .25 * draw_turn - _old_facing) * side * .075 * stride
+	p.x += side * (.071 if trailing and not first else .032) * lift
+	p.y += (.045 if _draw_landing and from == 0. and first else .084) * lift
+	return p
+
+
 func _redirect(leg: Dictionary, side: float, p: Vector3, dt: float) -> Vector3:
 	var from := _rig.to_local(leg.pivot)
 	from.y = leg.last_goal.y
@@ -926,7 +972,9 @@ func _toe_roll(leg: Dictionary, index: int) -> float:
 
 func _yaw(leg: Dictionary, index: int) -> float:
 	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
-	if _pivot_step < 1. and _work < .05 and _plant < .05:
+	if draw_turn != 0.:
+		outward += angle_difference(_old_facing, leg.heading)
+	elif _pivot_step < 1. and _work < .05 and _plant < .05:
 		outward += clampf(angle_difference(_old_facing, leg.heading), -.91, .91)
 	if leg.fixed:
 		outward += clampf(angle_difference(_old_facing, leg.heading), -.36, .36)
@@ -1030,6 +1078,8 @@ func _step_action(magic: bool) -> void:
 	)
 	var hold := (1. - _work) * (1. - fallen)
 	_plant = contact * hold * (1. - smoothstep(.035, .50, _move))
+	if draw_turn != 0.:
+		_plant = 0.
 	_step_side = -1. if magic or career in ["Pine Hunter", "Skald"] else 1.
 	_step_length = .115 if magic else .159
 	match career:

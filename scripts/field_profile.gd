@@ -429,9 +429,9 @@ func _strike_turn(rear_draw: bool) -> void:
 		actor.melee_recipient = mark
 	actor.aim = mark.position
 	var focus: Vector3 = actor.position + Vector3.UP * .96
-	if bow:
+	if bow and not rear_draw:
 		focus += Vector3(.0, .38, .65)
-	game.camera.position = focus + (Vector3(3.2, .48, -.2) if bow else Vector3(3.8, 2.35, 1.8))
+	game.camera.position = focus + (Vector3(3.2, .48, -.2) if bow and not rear_draw else Vector3(3.8, 2.35, 1.8))
 	game.camera.look_at(focus)
 	for frame in 13:
 		if frame:

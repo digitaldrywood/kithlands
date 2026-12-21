@@ -508,6 +508,7 @@ func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
 			if spell_recipient != null:
 				spell_release.emit(Vector3.INF, Color.WHITE)
 			bones.volley.target = Vector3.INF
+			bones.draw_turn = 0.
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		_finish_strike()
 		_recovering_bite = false
@@ -758,6 +759,15 @@ func _process(dt: float) -> void:
 					var portion := minf(1., dt * rate / maxf(.0001, left))
 					target = lerp_angle(rotation.y, facing, 1. - pow(1. - portion, 1.6))
 				else:
+					if attack == 1. and speed < .03 and not mount and not jumping:
+						var arc := angle_difference(rotation.y, facing)
+						if absf(arc) > .45:
+							bones.draw_turn = arc
+							bones.draw_start = rotation.y
+					elif attack > .9 and absf(bones.draw_turn) > 2.8:
+						var arc := angle_difference(rotation.y, facing)
+						if arc * bones.draw_turn < 0. and absf(arc) > 2.8:
+							bones.draw_turn = arc + angle_difference(bones.draw_start, rotation.y)
 					var remaining := smoothstep(0., 1. - release, left)
 					var next := smoothstep(0., 1. - release, left - dt * rate)
 					target = lerp_angle(rotation.y, facing, 1. - next / maxf(.000001, remaining))
