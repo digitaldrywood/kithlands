@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · One destination for F
+
+In 59103bb7, the [shortcut beside Isa](proofs/expedition-shortcut-TdYNFtqw/shortcut.webp) clears while the six-second prompt to approach the vials is visible. Pressing F too early used to open the shop. Now it leaves the player in the world. Escape [restores F for trade](proofs/expedition-shortcut-TdYNFtqw/trade.webp). Clicking another option still works during the prompt.
+
+Reproduced the shop opening on 22662. Ran node client/e2e/expedition-council.mjs 22664 fenn --merchant --keyboard in headless Chrome. The test counted zero trade requests while approaching, one after Escape and F, then checked the helm in Brin’s pack. Inspected the hint and the restored badge. Ran field_finds_test.gd and field_trade_test.gd under headless Godot, Prettier, 32 targeted client tests and npm run build. The separate preview served the verified pack. The connected game on port 19728 stayed on its existing build.
+
 ## December 21 · Looking over the distillery
 
 In 8723d2b0, an elevated camera checks where the view to the hero crosses the roof. On [approach](proofs/expedition-overlook-ZMMKpTlb/approach.webp) Fenn used to stand in a circular hole in the roof. The first correction still closed the roof on [the final step](proofs/expedition-overlook-ZMMKpTlb/arrival.webp). The lower image in each pair shows the updated view. The roof stays visible at spawn, off to the right of the route.
