@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Guardian loot at camp
+
+In 6049eca0 completing a homeland moves the guardian’s remaining pouch within reach at camp. Leaving early preserves the original spot. Already detached piles from earlier versions stay where they were. A [covered gear card](proofs/expedition-camp-pouch-Yybt0zH3/covered.webp) prompted a layout change. Headless Chrome checked Brin’s [recruitment, gear and pickup prompt](proofs/expedition-camp-pouch-Yybt0zH3/pouch.webp) and [receipt after Shift+Y](proofs/expedition-camp-pouch-Yybt0zH3/collected.webp) in a veteran company. Go loot tests passed including pause, reload, auto-loot, partial collection and duplicate prevention. Godot notice and pickup checks and the Mac signature and headless launch passed. Full regression runs are pending.
+
 ## December 21 · The Quarry Howler
 
 In d4f9c216 seven guardians have their own opening attacks alongside the reef surge and kiln newt’s double blast. Compare Brin’s [plan and gold](proofs/expedition-rail-UeOiQPbT/plan.webp) with the [marked siding](proofs/expedition-rail-UeOiQPbT/warning.webp), [sidestep](proofs/expedition-rail-UeOiQPbT/outside.webp) and [counterattack window](proofs/expedition-rail-UeOiQPbT/release.webp). Headless Chrome checked that Rail charge landed at its original mark and cost Brin no health. TestOriginOpening covered all 21 authored attacks with a hit, dodge and interrupt. TestGuardianVictoryNotice compared all nine live openings, XP and gold with the choice and checked that gold required pickup. The Mac build passed its headless launch and signature checks. Full regression testing continues.
