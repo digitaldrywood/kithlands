@@ -150,13 +150,36 @@ func TestPursuitHandoffGuard(t *testing.T) {
 			if mode == "exposed" {
 				want = healer
 			}
-			for _, leader := range []int{tank, striker, tank} {
+			for _, leader := range []int{tank, striker, healer, striker, tank} {
 				if leader != f.Leader {
 					f.handoff(leader)
 				}
 				if got := f.threatTarget(e, 0); got != want || f.pursuitVictim(e) != want || (f.liveThreat(healer, e) != nil) != (want == healer) {
 					t.Fatalf("leader %d changed pursuit to %d, want %d", leader, got, want)
 				}
+			}
+		})
+	}
+}
+
+func TestPursuitHandoffStrike(t *testing.T) {
+	for _, kind := range []string{"wolf", "goblin"} {
+		t.Run(kind, func(t *testing.T) {
+			f, e := profileParty(t)
+			f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, []fieldRect{{point: point{X: 3}, W: 1, D: 4}})
+			e.point, e.Kind, e.Timer = point{}, kind, 0
+			f.world.Patrols[0].point = e.point
+			f.Members = [3]point{{X: 1}, {Z: -2}, {X: 5}}
+			e.Threat = [3]float64{25, 0, 500}
+			before := f.Progress.HP
+			f.handoff(healer)
+			f.advanceFoe(0, .1)
+			if e.Hits != 1 || f.Progress.HP[tank] >= before[tank] || f.Progress.HP[healer] != before[healer] {
+				t.Fatal("switching to a hidden healer diverted the attack", e.Status, f.Progress.HP)
+			}
+			f.Members[healer] = point{Z: 4}
+			if f.pursuitVictim(e) != healer || f.threatTarget(e, 0) != healer {
+				t.Fatal("stepping back into view lost earned threat", e.Threat)
 			}
 		})
 	}
