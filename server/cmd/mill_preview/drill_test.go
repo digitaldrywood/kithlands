@@ -45,7 +45,7 @@ func TestDrillReplay(t *testing.T) {
 					t.Fatal(err)
 				}
 				limit := maxFieldStep
-				if practice && strings.Contains(body, `"init":true`) {
+				if strings.Contains(body, `"init":true`) {
 					limit = 0
 				}
 				if frame.StepLimit != limit {

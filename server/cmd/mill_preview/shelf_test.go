@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestIndependentCompanies(t *testing.T) {
@@ -210,6 +211,127 @@ func TestShelfReadyQuest(t *testing.T) {
 	check("Go to Warden Elin")
 	f.warp(f.place("warden").point)
 	check("Claim from Warden Elin")
+}
+
+func TestShelfContract(t *testing.T) {
+	f := contractParty(t, "brin")
+	f.questItem("contract:brin", 1)
+	f.questItem("relic:brin", 2)
+	f.Pinned = ""
+	v := pulse(f, fieldCommand{Action: "contract:brin"})
+	job := v.resumeBooking()
+	if job == nil || !strings.Contains(job.Objective, "pit hounds") {
+		t.Fatal("missing booked relic path", job)
+	}
+	f = reloadOrders(t, f)
+	v = f.frame(false)
+	if chapter, goal := v.resumeNote(); chapter != job.Name || goal != job.Objective || !strings.Contains(f.resumeRecap(&v), "Roster") {
+		t.Fatal("missing departure", chapter, goal, f.resumeRecap(&v))
+	}
+	v.Pinned, v.Guidance = "watch", "watch"
+	if v.resumeBooking() != nil {
+		t.Fatal("booking hid pinned quest")
+	}
+	f.contractCommand("depart:brin")
+	if f.Contract == nil {
+		t.Fatal("no departure")
+	}
+	for i, stage := range f.contract("brin").Stages {
+		if stage.Waves > 1 {
+			f.Contract.Index = i
+			break
+		}
+	}
+	f.warp(f.contractGoal().point)
+	f.spawnWave()
+	f = reloadOrders(t, f)
+	v = f.frame(false)
+	if !strings.Contains(f.resumeRecap(&v), "Wave 1 of") {
+		t.Fatal("missing active wave", f.resumeRecap(&v))
+	}
+	for _, e := range f.contractEnemies() {
+		if e.HP > 0 {
+			f.hit(e, tank, 2*e.HP, "link")
+		}
+	}
+	f = reloadOrders(t, f)
+	v = f.frame(false)
+	if !strings.Contains(f.resumeRecap(&v), "Wave 2") || !strings.Contains(f.resumeRecap(&v), "2.5 s") {
+		t.Fatal("missing reinforcement time", f.resumeRecap(&v))
+	}
+	f.Afterlife = &fieldRecovery{Stage: "fallen"}
+	if !strings.Contains(f.resumeRecap(&v), "graveyard") {
+		t.Fatal("battle hid recovery")
+	}
+	f = reloadOrders(t, lootContractAtReturn(t, "brin", false))
+	v = f.frame(false)
+	if !strings.Contains(f.resumeRecap(&v), "Choose a relic") || !strings.Contains(v.Story.Objective, f.story("brin").Resident) {
+		t.Fatal("missing reward handoff", f.resumeRecap(&v), v.Story.Objective)
+	}
+}
+
+func TestContractMenuPause(t *testing.T) {
+	f := contractParty(t, "brin")
+	f.contractAction("brin")
+	for index, stage := range f.contract("brin").Stages {
+		if stage.Elite != "" {
+			f.Contract.Index = index
+			break
+		}
+	}
+	f.warp(f.contractGoal().point)
+	f.contractSite(f.contractGoal())
+	if f.Contract.Delay == 0 {
+		t.Fatal("expected guardian warning")
+	}
+	f.Contract.Delay = .15
+	path := filepath.Join(t.TempDir(), "company.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g := testGame(t)
+	g.chooseFounder = true
+	h, err := g.fieldHandler(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	step := func(url, body string) fieldFrame {
+		t.Helper()
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("POST", url, strings.NewReader(body)))
+		if w.Code != 200 {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		var v fieldFrame
+		if !strings.Contains(url, "list") {
+			if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return v
+	}
+	check := func(label string, v fieldFrame) {
+		t.Helper()
+		if v.ContractID != "brin" || v.Reinforcements == nil || v.Reinforcements.Remaining != .15 || v.Combat {
+			t.Fatalf("%s consumed the warning: %+v", label, v.Reinforcements)
+		}
+	}
+	check("load", step("/step", `{"init":true}`))
+	time.Sleep(200 * time.Millisecond)
+	check("scene warmup", step("/step", "{}"))
+	step("/step?list&copy=2", "{}")
+	time.Sleep(200 * time.Millisecond)
+	check("continue", step("/step", "{}"))
+	check("copy", step("/step?slot=2", `{"init":true}`))
+	time.Sleep(200 * time.Millisecond)
+	check("cached slot", step("/step", `{"init":true}`))
+	check("loaded", step("/step", "{}"))
+	time.Sleep(200 * time.Millisecond)
+	check("settings", step("/step", `{"resume_menu":true}`))
+	time.Sleep(200 * time.Millisecond)
+	if v := step("/step", "{}"); v.Reinforcements != nil || !v.Combat {
+		t.Fatal("warning never resolved after play resumed")
+	}
 }
 
 func TestShelfJourney(t *testing.T) {

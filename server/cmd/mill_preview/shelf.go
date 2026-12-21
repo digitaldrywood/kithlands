@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -185,6 +186,43 @@ func shortRecap(text string) string {
 	return prefix + "…"
 }
 
+func (v *fieldFrame) resumeBooking() *contractCard {
+	if v.CampContract == "" || v.ContractID != "" || v.Frontier.Active || v.Afterlife != nil || v.Pinned != "" && v.Pinned == v.Guidance {
+		return nil
+	}
+	for i := range v.Contracts {
+		job := &v.Contracts[i]
+		if job.Booked && job.ID == v.CampContract {
+			return job
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) contractRecap(v *fieldFrame) string {
+	c := f.Contract
+	if c.Ready {
+		return "Victory · Choose a relic to claim your reward and return to camp."
+	}
+	if next := v.Reinforcements; next != nil {
+		return fmt.Sprintf("%s arrives in %.1f s when you resume.", next.Cast, math.Ceil(10*next.Remaining)/10)
+	}
+	if wave := v.Story.Wave; wave != nil {
+		return fmt.Sprintf("Wave %d of %d · %d remaining", wave.Number, wave.Total, wave.Left)
+	}
+	if c.Wave > 0 {
+		for _, enemy := range f.contractEnemies() {
+			if enemy.HP > 0 && enemy.Chasing {
+				return fmt.Sprintf("In combat · %s · %d/%d HP", enemy.Name, enemy.HP, enemy.MaxHP)
+			}
+		}
+	}
+	if c.Channel > 0 {
+		return fmt.Sprintf("Work in progress · %.1f s left. Stay in place to finish.", math.Ceil(10*c.Channel)/10)
+	}
+	return v.Story.Description
+}
+
 func (f *fieldSession) resumeRecap(v *fieldFrame) string {
 	if f.Afterlife != nil {
 		switch f.Afterlife.Stage {
@@ -196,10 +234,16 @@ func (f *fieldSession) resumeRecap(v *fieldFrame) string {
 			return "Your party revived at the graveyard and is recovering from weakness."
 		}
 	}
+	if job := v.resumeBooking(); job != nil {
+		return fmt.Sprintf("Level %d contract accepted · Open Roster and choose Contracts to depart.", job.Level)
+	}
 	if v.Guidance == "@frontier" && v.Frontier.Active {
 		return v.Frontier.Progress
 	}
 	if v.Guidance == "@story" {
+		if f.Contract != nil {
+			return f.contractRecap(v)
+		}
 		if n := len(v.Story.Notes); n > 0 {
 			return v.Story.Notes[n-1].Text
 		}
@@ -236,6 +280,9 @@ func (f *fieldSession) resumeRecap(v *fieldFrame) string {
 }
 
 func (v *fieldFrame) resumeNote() (string, string) {
+	if job := v.resumeBooking(); job != nil {
+		return job.Name, job.Objective
+	}
 	switch v.Guidance {
 	case "@frontier":
 		return v.Frontier.Name, v.Frontier.Objective

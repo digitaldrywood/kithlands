@@ -19,7 +19,7 @@ var menu_open := false
 var _failures := 0
 var arrived := false
 var _warming := false
-var _resuming_drill := false
+var _resuming := false
 var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
 var _tags := PackedStringArray()
@@ -59,12 +59,10 @@ func warm_scene() -> void:
 	_warming = false
 
 
-# The server advances at most one bounded step per reply. Practice also
-# discards the entire interval between opening the menu and resuming.
 func frame_age(data: Dictionary, previous: float, dt: float) -> float:
-	if data.get("drill_attempt", 0) > 0 and (menu_open or intent.has("resume_drill") or _resuming_drill):
+	if menu_open or intent.has("resume_menu") or intent.has("resume_drill") or _resuming:
 		return 0.
-	if menu_open or _warming or not initialized or not is_processing():
+	if _warming or not initialized or not is_processing():
 		return previous
 	return minf(previous + dt, data.get("step_limit", INF))
 
@@ -116,7 +114,7 @@ func _send(direction: Vector2) -> void:
 		payload.read_story = read_story
 	if not orders.is_empty():
 		payload.action = orders.pop_front()
-	_resuming_drill = payload.get("resume_drill", false)
+	_resuming = payload.get("resume_menu", false) or payload.get("resume_drill", false)
 	payload.init = not initialized
 	if initialized and survey_revision:
 		payload.survey_rev = survey_revision
@@ -151,7 +149,7 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 		pending_profile = {}
 		_sending_profile = false
 	initialized = true
-	_resuming_drill = false
+	_resuming = false
 	snapshot.emit(data)
 
 

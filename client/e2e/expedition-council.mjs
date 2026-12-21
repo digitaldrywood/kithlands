@@ -754,6 +754,33 @@ async function run() {
     return;
   }
   if (relic) {
+    const resume = async (key) => {
+      const resumed = page.waitForResponse(
+        (r) =>
+          r.url().startsWith(base + "/step?") &&
+          r.ok() &&
+          r.request().postDataJSON()?.resume_menu,
+      );
+      await press(key);
+      await resumed;
+    };
+    const adventure = async (label) => {
+      const listing = page.waitForResponse(
+        (r) => r.ok() && new URL(r.url()).searchParams.has("list"),
+      );
+      await press("F8");
+      const [saved] = await (await listing).json();
+      await shot(label);
+      await resume("F8");
+      return saved;
+    };
+    if (hero === "brin" && keyboard && !portrait) {
+      const saved = await adventure("reward-save");
+      assert.match(saved.recap, /Choose a relic/);
+      await press("F9");
+      await page.waitForTimeout(600);
+      await resume("Escape");
+    }
     const card = await open();
     assert.match(card.question, /Choose a relic.*Next contract · Lv 8/);
     assert.match(card.question, /glowing pouch/);
@@ -782,6 +809,15 @@ async function run() {
       const booking = (await booked).contracts.find((c) => c.id === hero);
       assert.equal(booking.objective, "Ready to depart · " + route);
       await shot("booked");
+      if (keyboard) {
+        await press("Escape");
+        const saved = await adventure("booked-save");
+        assert.equal(saved.objective, booking.objective);
+        assert.match(saved.recap, /Open Roster/);
+        await press("r");
+        await page.mouse.click(328, 183);
+        await page.waitForTimeout(450);
+      }
       const arrival = frame((f) => f.contract_id === hero);
       await page.mouse.click(760, 580);
       assert.equal((await arrival).story.objective, route);

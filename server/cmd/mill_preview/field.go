@@ -441,11 +441,12 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 				}
 			}
 			f.holdGuide = true
+			f.last = time.Time{}
 			saves.list(w, f, savePath)
 			return
 		}
 		now := time.Now()
-		if attempt > 0 && cmd.ResumeDrill {
+		if cmd.Init || cmd.ResumeMenu || attempt > 0 && cmd.ResumeDrill {
 			f.last = time.Time{}
 		}
 		f.graveyards = attempt == 0
@@ -458,9 +459,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		f.holdGuide = cmd.Init
 		frame.DrillAttempt = attempt
 		frame.StepLimit = maxFieldStep
-		if attempt > 0 && cmd.Init {
-			// The next request arrives after loading the arena. Don't charge
-			// that time against an already active warning in a practice save.
+		if cmd.Init {
 			frame.StepLimit = 0
 			f.last = time.Time{}
 		}

@@ -47,7 +47,12 @@ func _test() -> void:
 	assert(link.orders.size() == 3 and link.intent.leader == 1)
 	link._warming = false
 	assert(await link.prepare_save())
-	assert(link.frame_age(frame, .1, 3.) == .1)  # Ordinary adventure menu.
+	assert(link.frame_age(frame, .1, 3.) == 0.)
+	link.menu_open = false
+	link.intent.resume_menu = true
+	assert(link.frame_age(frame, .1, 3.) == 0.)
+	link.intent.clear()
+	link.menu_open = true
 	assert(link.frame_age({"drill_attempt": 1}, .1, 3.) == 0.)
 	assert(link.sent == [[1, "loot:a:gold"], [-1, "loot:a:gear-1"], [-1, "loot:b:all"]])
 	await process_frame

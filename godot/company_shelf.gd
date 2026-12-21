@@ -644,6 +644,8 @@ func _close() -> void:
 	veil.hide()
 	if drill:
 		game.link.intent.resume_drill = true
+	else:
+		game.link.intent.resume_menu = true
 	game.link.menu_open = false
 
 

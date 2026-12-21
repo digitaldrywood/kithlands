@@ -10,6 +10,7 @@ type fieldCommand struct {
 	InspectLoot string      `json:"inspect_loot,omitempty"`
 	StopLoot    string      `json:"stop_loot,omitempty"`
 	SurveyRev   int         `json:"survey_rev,omitempty"`
+	ResumeMenu  bool        `json:"resume_menu,omitempty"`
 	ResumeDrill bool        `json:"resume_drill,omitempty"`
 	Fitting     string      `json:"fitting,omitempty"`
 	ReadStory   string      `json:"read_story,omitempty"`
