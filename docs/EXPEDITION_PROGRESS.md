@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Crownwater actions
+
+In f618ea17 all 18 Crownwater Rescue stages have short action labels. The [tracker and F key](proofs/expedition-prompt-1MFt6IJq/guard.webp) name the live guard before offering a task. In headless Chrome, clicking the tracker [targeted the Furnace raider](proofs/expedition-prompt-1MFt6IJq/engaged.webp). On a separate save at the cleared forge, [Forge links changed to Stay still to finish](proofs/expedition-prompt-1MFt6IJq/stages.webp). Clicking again during the timer left the action alone. On completion the tracker pointed 79 metres south to the Chain bridge. TestFrontierPrompts covered all 18 steps and the reward handoff. Headless field_journal_test.gd and field_sign_test.gd, make validate-data and make balance-sim passed. Only the forge and its transition to the bridge were inspected visually in these two saves.
+
 ## December 21 · Timing the bridge repair
 
 In df0bddb0 the [Basalt forge countdown](proofs/expedition-timers-L0rL6wjf/forge.webp) stays visible beside the long objective. On [portrait touch screens](proofs/expedition-timers-L0rL6wjf/portrait.webp) the bar leaves space for Orders. In a disposable Chrome save, walking interrupted the task and three repeated interactions after restarting left 2.6, 2.0 and 1.4 seconds. Completing it advanced to rebuilding the span. The two salvage stops use mining tools, the forge uses [hammer strokes](proofs/expedition-timers-L0rL6wjf/strikes.webp) and the compass uses the crafting mallet. Only the forge was visually inspected in this sequence. The same clock shows [Rail charge](proofs/expedition-timers-L0rL6wjf/charge.webp) during `node client/e2e/expedition-party-battle.mjs 22725 --rail --dodge`. The dodge passed. Headless Godot passed field_finds_test.gd and 13,523 labor checks. TestFrontierWork checked the tool and completion event for every timed rescue stage.
