@@ -170,6 +170,9 @@ try {
     await page.waitForTimeout(450);
     await click(775, 427);
     await shot("seed");
+    await click(290, 132);
+    await shot("back-from-seed");
+    await click(775, 427);
     await click(865, 583);
     await frame((f) => plot(f)?.id === "flax");
     await key("Escape");

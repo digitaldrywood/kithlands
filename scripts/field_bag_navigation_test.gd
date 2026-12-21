@@ -127,6 +127,7 @@ func _check_craft_keys() -> void:
 		"leader": 0, "party": [{"name": "Mira", "primaries": []}], "primary_limit": 2,
 		"professions": [], "recipes": recipes
 	})
+	bag.state.seeds = [{"id": "flax", "name": "Flax", "quantity": -1, "level": 1, "duration": 24, "yield": 1, "description": "Weave cloth."}]
 	bag.notebook.notes = {"mint": {"name": "River mint", "hint": "Herbalism"}}
 	for recipe_data in recipes:
 		recipe_data.needs = {"mint": 1}
@@ -174,9 +175,22 @@ func _check_craft_keys() -> void:
 	await key(KEY_ENTER)
 	await bag.notebook.follow("tonic7", bag)
 	check(bag.rows["craft/tonic7"].has_focus(), "Linked recipe receives focus")
+	bag.notebook.follow("garden/flax", bag)
+	check(bag.selection == "garden/flax", "Open the matching seed")
+	var craft := bag.tabs.get_child(bag.PAGES.keys().find("craft")) as Button
+	check("Back to recipe" in craft.text, "Garden lacks a return to the recipe")
+	craft.pressed.emit()
+	await process_frame
+	check(bag.selection == "craft/tonic7" and bag.rows["craft/tonic7"].has_focus(), "Restore the linked recipe")
 	await bag.notebook.follow("back", bag)
 	check(bag.craft_search.text == "tonic 12" and bag.items.size() == 1, "Restore filtered results")
 	check(bag.rows["craft/tonic12"].has_focus(), "Restore recipe focus")
+	bag.notebook.follow("garden/flax", bag)
+	bag.handle_escape()
+	bag.show_page("craft")
+	await process_frame
+	check(bag.craft_search.text == "tonic 12" and bag.selection == "craft/tonic12", "Reopen filtered recipe after leaving the garden")
+	check(bag.notebook.garden_trail.is_empty(), "Consume the garden return only once")
 	await key(KEY_TAB, true)
 	bag.craft_search.text = "missing"
 	bag._search_craft("missing")

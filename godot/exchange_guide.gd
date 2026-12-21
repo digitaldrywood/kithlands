@@ -7,6 +7,16 @@ var notes: Dictionary = {}
 var gear: Dictionary = {}
 var expanded := ""
 var history: Array[Dictionary] = []
+var garden_trail: Array[Dictionary] = []
+
+
+func _recipe_trail(bag) -> Array[Dictionary]:
+	var trail := history.duplicate()
+	trail.append({
+		"key": bag.selection, "filter": bag.category, "title": bag.heading.text,
+		"query": bag.craft_search.text, "ingredient": bag.search_ingredient
+	})
+	return trail
 
 
 func follow(meta: Variant, bag) -> void:
@@ -33,6 +43,7 @@ func follow(meta: Variant, bag) -> void:
 				plot = crop.plot
 				if crop.ripe:
 					break
+		garden_trail = _recipe_trail(bag)
 		bag.show_page("garden")
 		bag._filter(1 if plot else 0, "garden/" + (plot if plot else seed))
 		bag.call_deferred("_reveal_selection")
@@ -65,10 +76,7 @@ func follow(meta: Variant, bag) -> void:
 		if str(meta).begins_with("trade/"):
 			category = 2
 			key = "craft/" + str(meta).trim_prefix("trade/")
-		trail.append({
-			"key": bag.selection, "filter": bag.category, "title": bag.heading.text,
-			"query": bag.craft_search.text, "ingredient": bag.search_ingredient
-		})
+		trail = _recipe_trail(bag)
 	bag._filter(category)
 	if query or ingredient:
 		bag.craft_search.text = query

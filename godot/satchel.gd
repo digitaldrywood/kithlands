@@ -792,11 +792,11 @@ func _navigation(expanded: bool) -> void:
 		var tab := tabs.get_child(i) as Button
 		var id: String = PAGES.keys()[i]
 		tab.visible = compact_bag or (id in section) != expanded
-		tab.text = PAGES[id]
+		tab.text = "Back to recipe" if id == "craft" and page == "garden" and not notebook.garden_trail.is_empty() else PAGES[id]
 		if MENU_KEYS.values().has(id):
 			var key := String.chr(MENU_KEYS.find_key(id))
 			if not action_keys.contains(key):
-				tab.tooltip_text = "%s  [%s]" % [PAGES[id], key]
+				tab.tooltip_text = "%s  [%s]" % [tab.text, key]
 				if not compact_bag and not expanded and not DisplayServer.is_touchscreen_available() and not OS.has_feature("mobile"):
 					tab.text = tab.tooltip_text
 			else:
@@ -1047,6 +1047,9 @@ func show_page(id: String, destination := "") -> void:
 	picker.refresh({}, state)
 	if not PAGES.has(id):
 		return
+	var returning := page == "garden" and id == "craft" and destination.is_empty()
+	if id != "garden" and not returning:
+		notebook.garden_trail.clear()
 	if compact_bag:
 		bag_selection = selection
 		bag_filter = category
@@ -1099,6 +1102,10 @@ func show_page(id: String, destination := "") -> void:
 			call_deferred("_reveal_selection")
 	planned_recipe = ""
 	bench_target = ""
+	if returning and not notebook.garden_trail.is_empty():
+		notebook.history = notebook.garden_trail
+		notebook.garden_trail = []
+		notebook.follow("back", self)
 
 
 func _filter(index: int, preferred := "") -> void:
