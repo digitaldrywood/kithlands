@@ -47,6 +47,7 @@ const watchSupper =
       ? "active"
       : "";
 const patrol = process.argv.includes("--patrol");
+const nettle = process.argv.includes("--nettle");
 const earlyPatrol = process.argv.includes("--early-patrol");
 const localStop = process.argv.includes("--local-stop")
   ? Number(process.argv.find((arg) => arg.startsWith("--stop="))?.slice(7) ?? 3)
@@ -105,7 +106,13 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       ? "1"
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
-    KITHLANDS_COUNCIL_EARLY: earlyPatrol ? (patrol ? "patrol" : "opening") : "",
+    KITHLANDS_COUNCIL_EARLY: nettle
+      ? "nettle"
+      : earlyPatrol
+        ? patrol
+          ? "patrol"
+          : "opening"
+        : "",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_VETERAN: veteran ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
@@ -1367,6 +1374,22 @@ async function run() {
     assert.match(council.clue, /empty stools/);
     assert.match(council.clue, /quarry/);
     assert.deepEqual(errors, []);
+    return;
+  }
+  if (nettle) {
+    const objective = (f) =>
+      f.quests?.find((q) => q.id === "nettle")?.objective;
+    const waiting = await frame((f) => /returns in [1-9]s/.test(objective(f)));
+    assert(!waiting.path?.length);
+    await shot("nettle-return");
+    const live = await frame(
+      (f) => /^Hunt the moss jelly/i.test(objective(f)),
+      30000,
+    );
+    assert(!live.path?.length);
+    await shot("nettle-hunt");
+    assert.deepEqual(errors, []);
+    console.log("PASS lantern patrol return");
     return;
   }
   if (earlyPatrol && !patrol) {

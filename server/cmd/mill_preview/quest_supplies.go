@@ -78,6 +78,18 @@ func (f *fieldSession) nextSupplyPatrol(q questDef) *foeState {
 }
 
 func (f *fieldSession) resumeSupplyHunt(q questDef) {
+	for _, source := range q.Sources {
+		if f.sourceTaken(q, source) || f.hasProfession(f.economy.Nodes[source.Site].Profession) || f.sourcePile(q, source) != nil {
+			continue
+		}
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.ID == source.Foe && e.HP == 0 {
+				e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
+				break
+			}
+		}
+	}
 	if q.Companion == "" || len(q.Salvage) == 0 || !f.memoryActive(q) || f.deliveryCount(q) >= q.Goal || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.salvageLoot(q) != nil {
 		return
 	}

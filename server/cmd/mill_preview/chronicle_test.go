@@ -940,6 +940,15 @@ func TestCouncilFixture(t *testing.T) {
 			t.Fatal("missing supper offer")
 		}
 		f.questItem("craft:broth", 1)
+	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "nettle" {
+		f.openSchool()
+		f.warp(f.place("hermit").point)
+		if !f.questAction("quest:accept:nettle") {
+			t.Fatal("missing nettle quest")
+		}
+		e := f.foe("ruin")
+		e.HP, e.Respawn = 0, f.rules.Foes[e.Kind].Respawn
+		f.warp(point{-40, 39})
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "opening" {
 		f.storyAction("story:" + id)
 		e := f.foe(d.stepID(1))

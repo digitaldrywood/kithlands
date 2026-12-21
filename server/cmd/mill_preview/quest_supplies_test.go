@@ -8,6 +8,80 @@ import (
 	"testing"
 )
 
+func TestNettlePatrolEndpoint(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	jelly := f.foe("ruin")
+	jelly.HP, jelly.Respawn = 0, f.rules.Foes[jelly.Kind].Respawn
+	f.warp(f.place("hermit").point)
+	if !f.questAction("quest:accept:nettle") {
+		t.Fatal("missing nettle quest")
+	}
+	f.warp(point{-40, 39})
+	check := func() {
+		t.Helper()
+		_, delay := f.patrolDelay("ruin")
+		if delay != f.rules.PatrolRelief {
+			t.Errorf("quest did not shorten the return, got %v", delay)
+		}
+		for _, row := range f.frame(false).Quests {
+			if row.ID == "nettle" && strings.Contains(row.Objective, "returns in 9s") && strings.Contains(row.Objective, "Lantern Ruins") {
+				return
+			}
+		}
+		t.Error("no return time at the patrol endpoint")
+	}
+	check()
+	jelly.Respawn = 32
+	f = reloadOrders(t, f)
+	check()
+	f.warp(f.place("hermit").point)
+	for _, row := range f.frame(false).Quests {
+		if row.ID == "nettle" && strings.Contains(row.Objective, "returns in") {
+			t.Fatal("distant patrol countdown", row.Objective)
+		}
+	}
+}
+
+func TestNettleAvailableSources(t *testing.T) {
+	for _, source := range []string{"herb", "loot", "collected"} {
+		t.Run(source, func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			f.AutoLoot = false
+			if source == "herb" {
+				f.schoolAction("learn:Herbalism")
+			}
+			f.warp(f.place("hermit").point)
+			if !f.questAction("quest:accept:nettle") {
+				t.Fatal("missing nettle quest")
+			}
+			jelly := f.foe("ruin")
+			f.warp(jelly.point)
+			if source == "herb" {
+				jelly.HP, jelly.Respawn = 0, f.rules.Foes[jelly.Kind].Respawn
+			} else {
+				f.hit(jelly, 0, jelly.HP+100, "attack")
+				if source == "collected" {
+					f.takeLoot(jelly.LootID + ":moss")
+				}
+			}
+			delay := jelly.Respawn
+			f = reloadOrders(t, f)
+			if _, got := f.patrolDelay("ruin"); got != delay || delay <= f.rules.PatrolRelief {
+				t.Fatalf("unexpected wait change from %v to %v", delay, got)
+			}
+			want := map[string]string{"herb": "Gather", "loot": "Loot", "collected": "Long Road"}[source]
+			for _, row := range f.frame(false).Quests {
+				if row.ID == "nettle" && strings.Contains(row.Objective, want) {
+					return
+				}
+			}
+			t.Fatal("missing objective", want)
+		})
+	}
+}
+
 func TestNettleReturnDirections(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()

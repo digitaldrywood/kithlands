@@ -100,17 +100,19 @@ func (f *fieldSession) sourceDirections(q questDef) questDef {
 			q.Objective = "Gather " + f.material(q.Item).Name + " · " + next.Name
 		} else {
 			pos := f.anchor()
+			nearby := f.place(next.Site).dist(pos) <= 12
 			delta := f.wild.Delta.Sunwash
 			for _, p := range f.world.Patrols {
 				if p.ID != next.Foe {
 					continue
 				}
 				if delta.inside(pos) && delta.inside(p.point) || !f.wild.Wilderness.inside(pos) && !f.wild.Wilderness.inside(p.point) && f.homelandID() == "" && pos.X <= 150 && pos.X >= -150 && f.Contract == nil {
+					nearby = nearby || guideClearance(p.point, point{p.ToX, p.ToZ}, pos) <= 12
 					q.huntingGround = &fieldSite{ID: "hunt_" + p.ID, Name: next.Name, Kind: "search", Prop: "quest", point: p.point}
 				}
 				break
 			}
-			if f.place(next.Site).dist(pos) > 12 {
+			if !nearby {
 				return q
 			}
 			for i := range f.Foes {

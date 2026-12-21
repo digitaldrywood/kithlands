@@ -1323,7 +1323,7 @@ func (f *fieldSession) resumeCompanyHunts() {
 		return
 	}
 	for _, q := range f.openBook() {
-		if (len(q.Patrols) > 0 || len(q.Salvage) > 0) && f.done(q.After) && f.hostStatus(q) == "active" {
+		if (len(q.Patrols) > 0 || len(q.Salvage) > 0 || len(q.Sources) > 0) && f.done(q.After) && f.hostStatus(q) == "active" {
 			f.resumeHunt(q)
 		}
 	}
