@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · The flock returns to Sunspool
+
+Build 10786488 shows [Tess’s farm across four saved games](proofs/expedition-sunspool-QHRPzAWW/README.md). The first pair drink after The tainted shallows. A second ewe and lamb return after A road for the flock. Visit after The second toll to see three sealed bales of wool. The final dialogue reflects whether you brought the stolen seal. The flock is visual and uses the server’s completed quest records without adding save fields.
+
+KITHLANDS_DROVER=all go test . -run '^TestFounderDroverRoad$' -count=1 -v passed for all nine founders with manual skill use. Each finished solo at level seven with 36–37 encounters and no wipes. TestSoloDroverRoad, TestFerryPassage, TestPatrolEvidence, TestDroverLeads, make validate-data and make balance-sim passed. The headless exterior test checked progress, hoof support, clearing a company and deactivating the distant flock. Inspected Chrome captures of all four saves. The signed local Mac build passed headless startup and shutdown. Native visual checks and the full make test run remain outstanding.
+
 ## December 20 · Foot placement through a bow reversal
 
 Build 8fdb3327 uses alternating foot support during stationary turns with a bow. [Kest at full height](proofs/expedition-stance-OQdxhNWu/stance.webp) and the [foot detail](proofs/expedition-stance-OQdxhNWu/feet.webp) show frames 0–9 at 24 Hz in headless Chrome. Compare the first two rows from 46deb977 with the last two from the new stationary turn. The view uses a wider camera in both exports. The arrow leaves on frame eight. Reproduce with FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=22413 bash scripts/expedition.command build and node client/e2e/expedition-turn.mjs 22413 --hero=kest --strike-turn --rear-draw.
