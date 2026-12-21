@@ -1,8 +1,12 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 357d5872. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build f44ae4af. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22638/Kithlands.app) to play the same changes as the browser build at 357d5872. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22641/Kithlands.app) to play the same changes as the browser build at f44ae4af. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
+## Compare a drop before taking it
+
+With auto-loot off, click a body and check the line under each piece of gear. [Trade-off for Brin](proofs/expedition-lootcompare-AiUecXXi/desktop-gear.webp) means he gains something and gives something up. Hover the item or press the i on the right to [see which helm it would replace](proofs/expedition-lootcompare-AiUecXXi/portrait-inspect.webp). Scroll for set bonuses. Back to loot leaves it there. Take item puts it in your bags.
 
 ## Try two classes together
 

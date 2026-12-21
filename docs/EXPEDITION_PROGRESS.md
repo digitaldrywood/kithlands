@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Comparing a drop with worn gear
+
+On f44ae4af a [helm on a body](proofs/expedition-lootcompare-AiUecXXi/desktop-gear.webp) shows who would benefit and whether the swap costs them a bonus. The [mouse tooltip](proofs/expedition-lootcompare-AiUecXXi/desktop-hint.webp) and [inspection panel](proofs/expedition-lootcompare-AiUecXXi/desktop-inspect.webp) name Brin’s worn helm. Here he gains Crag’s two-piece bonus and loses Weirguard’s. [Portrait touch](proofs/expedition-lootcompare-AiUecXXi/portrait-inspect.webp) uses the same comparison. The first browser run exposed a pickup above the inspect button when long names wrapped. The right edge now opens inspection along the entire row.
+
+Ran node client/e2e/expedition-loot.mjs 22640 --inspect --swap and repeated with --inspect --armor --long-name --return. The latter uses a synthetic long title. In 872bc94d the test checks proximity separately when walking to the next body. Both runs preserved drops during inspection and verified pickup, gold and auto-loot after restarting. Checked the frame data against inventory after pickup. From server ran go test ./cmd/mill_preview -run '^Test(Loot|Gear|TrinketCraftAndResume|FieldSections)' -count=1. Ran headless field_loot_window_test.gd, field_loot_select_test.gd, field_loot_order_test.gd, field_gear_test.gd and gear_tooltip_test.gd. Both development ports matched the build and both saves matched their backups.
+
 ## December 21 · Turning to face a moving hero
 
 Build 357d5872 lets the [reef mantis](proofs/expedition-steering-yUwAjI7b/fenn-01.webp), [kiln newt](proofs/expedition-steering-yUwAjI7b/rook-01.webp), [bat](proofs/expedition-steering-yUwAjI7b/fenn-23.webp) and [winged boss](proofs/expedition-steering-yUwAjI7b/rook-23.webp) turn into a melee hit and recover without snapping back. Each row runs left to right at 35 ms intervals. I inspected both Chrome sequences with FIELD_LOCAL_LUNGE=1 node client/e2e/expedition-benchmark.mjs 22636. In the first run a lantern obscured the boss. The second camera angle kept its wings in view. The two runs matched at 80 samples after accounting for the boss’s half turn in the new setup.
