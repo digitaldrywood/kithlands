@@ -53,6 +53,7 @@ const THROW_PEAK := .48
 var throwing := false
 const ENEMY_ATTACK_RATE := 2.7
 const WOLF_TURN_RATE := 7.2
+const LUNGE_TURN_RATE := {"wolf": WOLF_TURN_RATE, "lockjaw": 6.8, "tollkeeper": 6.4}
 const PATROL_TURN_RATE := {
 	"bat": 10., "boss": 6.5, "archivist": 5.5, "wolf": WOLF_TURN_RATE,
 	"reef_mantis": 7.8, "kiln_newt": 6.4, "goblin": 9., "slime": 6.,
@@ -338,7 +339,7 @@ static func enemy_focus(info: Dictionary, party: Array) -> Variant:
 
 func strike_at(at: Vector3, recipient: Node3D = null) -> void:
 	_strike_aim = at
-	_recovering_bite = kind == "wolf"
+	_recovering_bite = LUNGE_TURN_RATE.has(kind)
 	melee_recipient = recipient if _recovering_bite else null
 
 
@@ -760,16 +761,18 @@ func _process(dt: float) -> void:
 		if _strike_aim.is_finite():
 			var remaining := maxf(attack - LUNGE_PEAK, .0001)
 			var to_contact := remaining / ENEMY_ATTACK_RATE
-			if kind == "wolf":
-				var turn_time := absf(angle_difference(rotation.y, facing)) / WOLF_TURN_RATE
-				var delay := clampf(turn_time - to_contact, 0., minf(dt, PI / WOLF_TURN_RATE - _strike_delay))
+			if LUNGE_TURN_RATE.has(kind):
+				var limit: float = LUNGE_TURN_RATE[kind]
+				var turn_time := absf(angle_difference(rotation.y, facing)) / limit
+				var delay := clampf(turn_time - to_contact, 0., minf(dt, PI / limit - _strike_delay))
 				_strike_delay += delay
 				attack_dt -= delay
 				to_contact = maxf(to_contact, turn_time)
 			rotation.y = lerp_angle(rotation.y, facing, minf(1., dt / to_contact))
-		elif hostile and kind == "wolf":
+		elif hostile and LUNGE_TURN_RATE.has(kind):
+			var limit: float = LUNGE_TURN_RATE[kind] if attack > 0. else PATROL_TURN_RATE[kind]
 			var release := 1. - smoothstep(.16, .46, attack) if _recovering_bite else 1.
-			rotation.y = rotate_toward(rotation.y, target, dt * WOLF_TURN_RATE * release)
+			rotation.y = rotate_toward(rotation.y, target, dt * limit * release)
 		elif throwing or (not hostile and attack > 0. and attire.relics.volley.active):
 			if is_instance_valid(spell_recipient):
 				var release: float = THROW_PEAK if throwing else 1. - bones.release_phase()

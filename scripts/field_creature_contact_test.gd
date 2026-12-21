@@ -24,6 +24,10 @@ func _run() -> void:
 	if failed:
 		quit(1)
 		return
+	for rate in [12, 30, 60, 120]:
+		for kind in ["lockjaw", "tollkeeper"]:
+			for side in [-1., 1.]:
+				_guardian_lunge(kind, rate, side)
 	for land in ["fenn", "rook"]:
 		for kind in ["wolf", "goblin"]:
 			for size in [1., 1.52]:
@@ -60,6 +64,57 @@ func _check(ok: bool, message: String) -> void:
 	if not ok and not failed:
 		push_error(message)
 		failed = true
+
+
+func _guardian_lunge(kind: String, hz: int, side: float) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "guardian", "kind": kind, "x": 0., "z": 0.}, true)
+	var victim := Node3D.new()
+	root.add_child(victim)
+	var dt := 1. / hz
+	var contacts := []
+	actor.melee_contact.connect(func(_edge): contacts.append(actor.basis.z.dot(victim.position.normalized())))
+	for mode in ["ahead", "behind", "cross", "circle", "hidden", "interrupt"]:
+		contacts.clear()
+		actor.rotation.y = 0. if mode in ["ahead", "cross"] else side * 3.1
+		actor.facing_target = true
+		actor.aim = Vector3.FORWARD
+		victim.position = Vector3.BACK * 1.8
+		actor.gesture("hit")
+		victim.show()
+		actor.strike_at(victim.position, victim)
+		if mode == "hidden":
+			victim.hide()
+			victim.position = Vector3.RIGHT
+		var peak := 0.
+		var contact := 0.
+		for tick in hz:
+			if mode == "cross":
+				victim.position.x += side * 4.6 * dt
+			elif mode == "circle":
+				victim.position = victim.position.rotated(Vector3.UP, side * 8. * dt)
+			if mode == "interrupt" and tick == 1:
+				actor.gesture("hit")
+			var before := actor.rotation.y
+			actor._process(dt)
+			peak = maxf(peak, absf(angle_difference(before, actor.rotation.y)) * hz)
+			if contacts and contact == 0.:
+				contact = (tick + 1) * dt
+		var label := "%s %s %d Hz side %d peak %.3f contact %.3f" % [kind, mode, hz, side, peak, contact]
+		print(label)
+		_check(peak <= ACTOR.LUNGE_TURN_RATE[kind] + .001, label + " snapped")
+		_check(contacts.size() == 1 and actor.melee_recipient == null, label + " missed release")
+		_check(contact <= (.115 if mode == "ahead" else .6) + dt, label + " late hit")
+		if mode == "hidden":
+			_check(contacts and absf(contacts[0]) < .001, label + " chased hidden target")
+		elif mode == "interrupt":
+			_check(contact <= dt * 2.01, label + " pending contact after interruption")
+		elif mode != "circle":
+			_check(contacts and contacts[0] > .999, label + " missed target")
+	victim.free()
+	actor.free()
 
 
 func _heading(kind: String, rate: int, distance: float, angle: float, retarget := false) -> void:

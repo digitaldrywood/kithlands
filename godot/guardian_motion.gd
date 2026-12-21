@@ -34,7 +34,8 @@ func travel(actor, movement: Vector3, turn: float, dt: float) -> void:
 	var croc: bool = actor.kind == "lockjaw"
 	var length := .588 if croc else .412
 	var angle := 1.05 if croc else .78
-	var rotation := clampf(turn, -dt * 4.6, dt * 4.6)
+	var limit: float = dt * actor.LUNGE_TURN_RATE[actor.kind]
+	var rotation := clampf(turn, -limit, limit)
 	var straight := movement.length() * STANCE / length
 	var cycles := Vector2(straight, rotation / angle).length()
 	if cycles > .000001:

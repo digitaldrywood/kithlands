@@ -171,6 +171,7 @@ func _tour() -> void:
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var guardian_stride := false
 	var turning_guardian := false
+	var lunging_guardian := false
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
 	var school_shadows := OS.get_environment("FIELD_SCHOOL_SHADOWS") == "1"
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
@@ -232,7 +233,8 @@ func _tour() -> void:
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
 		guardian_stride = "guardian_stride=1" in flags and exhibit == "pack"
-		turning_guardian = "guardian_turn=1" in flags
+		lunging_guardian = "guardian_lunge=1" in flags
+		turning_guardian = lunging_guardian or "guardian_turn=1" in flags
 		if "wildlife=footing" in flags:
 			exhibit = "footing"
 		laps = 8 if "travel=1" in flags else 0
@@ -386,7 +388,7 @@ func _tour() -> void:
 			if exposures and not air:
 				await _exposure_study(place, snapshot)
 			if guardian_stride:
-				await _guardian_stride(place, visitor, turning_guardian)
+				await _guardian_stride(place, visitor, turning_guardian, lunging_guardian)
 			if visitor or hollow:
 				if visitor:
 					visitor.free()
@@ -1397,7 +1399,7 @@ func _wildlife(snapshot: Dictionary, footing := false) -> Node3D:
 	return visitor
 
 
-func _guardian_stride(place: String, group: Node3D, turning: bool) -> void:
+func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool) -> void:
 	var actor = group.get_child(-1)
 	for other in group.get_children():
 		if other != actor:
@@ -1413,6 +1415,9 @@ func _guardian_stride(place: String, group: Node3D, turning: bool) -> void:
 	if turning:
 		actor.facing_target = true
 		actor.aim = actor.position + actor.basis * Vector3(signf(side) * 2., 0., -.7)
+		if lunging:
+			actor.gesture("hit")
+			actor.strike_at(actor.position + actor.basis * Vector3(signf(side) * .6, 0., -1.85))
 	else:
 		actor.motion = 1.
 	for tick in range(0 if turning else -300, 100):
@@ -1425,7 +1430,7 @@ func _guardian_stride(place: String, group: Node3D, turning: bool) -> void:
 			continue
 		await RenderingServer.frame_post_draw
 		var key := "%s-stride%02d" % [place, tick / 5]
-		_capture_motion(key, {"kind": actor.kind, "phase": actor._creature._guardian._time, "yaw": actor.rotation.y})
+		_capture_motion(key, {"kind": actor.kind, "phase": actor._creature._guardian._time, "yaw": actor.rotation.y, "attack": actor.attack})
 		await _wait_for_capture(key)
 	camera.transform = original
 
