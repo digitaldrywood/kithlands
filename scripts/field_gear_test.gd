@@ -82,11 +82,32 @@ func test_keepsakes(root: String) -> void:
 	print(shapes.size(), " companion keepsakes")
 
 
+func test_supplies(materials: Array) -> void:
+	var relics := preload("res://field_relics.gd")
+	var distinct := {}
+	var atlas := relics.SUPPLIES.get_image()
+	for item in materials:
+		var icon := relics.gear_icon(item, null) as AtlasTexture
+		if not icon:
+			check(false, "Missing art for " + item.id)
+			continue
+		check(relics.gear_icon(item, null) == icon, "Rebuilt " + item.id)
+		var image := atlas.get_region(Rect2i(icon.region))
+		image.resize(36, 36, Image.INTERPOLATE_LANCZOS)
+		var pixels := hash(image.get_data())
+		check(not image.is_invisible() and not distinct.has(pixels), "Repeated art for " + item.id)
+		distinct[pixels] = true
+	check(distinct.size() == relics.SUPPLY_ORDER.size(), "Unassigned supply art")
+	check(relics.supply_icon("", relics.SUPPLIES) == relics.SUPPLIES, "Missing fallback")
+	print(distinct.size(), " distinct material icons at bag size")
+
+
 func _initialize() -> void:
 	var root: String = get_script().resource_path.get_base_dir().get_base_dir()
 	test_keepsakes(root)
 	var path := root.path_join("shared/field_economy.json")
 	var library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	test_supplies(library.materials)
 	var rows: Array = library.equipment
 	check(not rows.is_empty(), "empty equipment table")
 	for row in rows:

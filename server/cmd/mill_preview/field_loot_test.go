@@ -59,7 +59,11 @@ func TestLootFixture(t *testing.T) {
 				f.commerce("equip:" + worn.ID)
 			}
 		}
-		f.drop(lootPile{point: f.anchor().add(point{1, 0}), Name: "Moss wolf", Gold: 11, Items: []fieldItem{f.rollItem(base, 2)}})
+		items := []fieldItem{f.rollItem(base, 2)}
+		if os.Getenv("KITHLANDS_LOOT_SUPPLIES") == "1" {
+			items = []fieldItem{f.lootMaterial("mint", 2), f.lootMaterial("sage", 1), f.lootMaterial("fern", 1)}
+		}
+		f.drop(lootPile{point: f.anchor().add(point{1, 0}), Name: "Moss wolf", Gold: 11, Items: items})
 		f.drop(lootPile{point: f.anchor().add(point{-2, 0}), Name: "Cave bat", Gold: 7})
 		if v := f.frame(true); len(v.Loot) != 2 || !v.Loot[0].Near || !v.Loot[1].Near {
 			t.Fatal(v.Loot)

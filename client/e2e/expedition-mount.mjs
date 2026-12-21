@@ -263,6 +263,20 @@ async function exerciseMount() {
       assert(!opened.path?.length);
       assert.equal(opened.leader, 1);
       await shot("trade");
+      if (process.argv.includes("--supplies")) {
+        await page.mouse.move(370, 495);
+        await page.mouse.wheel(0, 475);
+        await page.mouse.click(315, 445);
+        await shot("stock");
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("b");
+        await page.waitForTimeout(360);
+        await page.mouse.click(918, 146);
+        await shot("goods");
+        await page.mouse.move(927, 322);
+        await page.mouse.wheel(0, 225);
+        await shot("bag");
+      }
     }
     assert.deepEqual(errors, []);
     console.log("PASS delayed switch to", leader.party[1].hero_id);

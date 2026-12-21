@@ -66,7 +66,7 @@ static func _reward_icon(reward: Dictionary) -> Texture2D:
 	var icon: String = reward.get("icon", "")
 	if reward.get("slot") in Equipment.SLOT_ART:
 		return HUD.RELICS.gear_icon(reward, Equipment.emblem(reward.slot))
-	return HUD.ART.get(icon, HUD.ICONS.get(icon, HUD.ART.armor))
+	return HUD.RELICS.supply_icon(reward.get("id", ""), HUD.ART.get(icon, HUD.ICONS.get(icon, HUD.ART.armor)))
 
 
 func _style(fill: Color, edge: Color, radius: int) -> StyleBoxFlat:

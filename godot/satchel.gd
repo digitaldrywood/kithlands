@@ -1754,7 +1754,9 @@ func _art(e: Dictionary) -> Texture2D:
 			if piece.slot in ["body", "charm"]:
 				return HUD.RELICS.gear_icon(piece, fallback)
 			return equipment.emblem(piece.slot)
-		return equipment.emblem(e.patron_slot) if e.get("patron_slot") else fallback
+		if e.get("patron_slot"):
+			return equipment.emblem(e.patron_slot)
+		return HUD.RELICS.supply_icon(e.get("output", e.get("id", "")), fallback)
 	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
 		return equipment.emblem(e.slot)
 	return HUD.RELICS.gear_icon(e, ART.get(e.get("icon", ""), ART.bag))

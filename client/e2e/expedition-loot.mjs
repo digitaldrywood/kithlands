@@ -31,12 +31,14 @@ const upgradeSlot = process.argv.includes("--upgrade-slot");
 const swap = process.argv.includes("--swap");
 const camp = process.argv.includes("--camp");
 const battle = process.argv.includes("--battle");
+const supplies = process.argv.includes("--supplies");
 const save = join(dir, "fixture.json");
 execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
     ...process.env,
     KITHLANDS_LOOT_FIXTURE: save,
+    KITHLANDS_LOOT_SUPPLIES: supplies ? "1" : "0",
     KITHLANDS_LOOT_ARMOR: upgradeSlot
       ? "upgrade"
       : swap
@@ -216,7 +218,7 @@ try {
 
   const start = await enter();
   assert.equal(start.auto_loot, clickLoot);
-  const walking = process.argv.includes("--walking");
+  const walking = supplies || process.argv.includes("--walking");
   if (process.argv.includes("--bearing")) {
     const [wolf, bat] = start.loot;
     assert(wolf.near && bat.near && !start.auto_loot);
@@ -276,6 +278,17 @@ try {
       page.keyboard.press("Shift+" + lootKey),
     ]);
     assert.equal(taken.gold, start.gold + start.loot[0].gold);
+    if (supplies) {
+      const count = (s, id) =>
+        s.inventory.find((item) => item.id === id)?.quantity ?? 0;
+      assert.equal(start.loot[0].items.length, 3);
+      for (const item of start.loot[0].items)
+        assert.equal(
+          count(taken, item.id),
+          count(start, item.id) + item.quantity,
+        );
+      await shot("collected");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS · Manual loot stops travel and waits for collection");
   } else if (camp) {

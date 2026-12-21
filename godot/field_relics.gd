@@ -15,6 +15,14 @@ const KEEPSAKES := {
 	"keepsake_oren": preload("res://items/keepsake_oren.svg"),
 	"keepsake_sol": preload("res://items/keepsake_sol.svg"),
 }
+const SUPPLIES := preload("res://items/ingredients.svg")
+const SUPPLY_ORDER := [
+	"mint", "sage", "fern", "blossom", "reed", "moss",
+	"flax", "sunroot", "apple", "pumpkin", "redcap", "honey",
+	"trout", "brook", "pike", "pumpkin_seed", "blossom_seed", "sunroot_seed",
+	"filings", "silver", "iron", "amber", "crystal", "potion",
+]
+static var _supplies := {}
 const MEDALS := {"Tank": "Sunrise", "DPS": "Smolder", "Healer": "Springtide"}
 
 const WORN := {
@@ -53,7 +61,21 @@ var _prop := ""
 var _staff_roll := 0.
 
 
+static func supply_icon(id: String, fallback: Texture2D) -> Texture2D:
+	if _supplies.is_empty():
+		var size := SUPPLIES.get_width() / 6.
+		for i in SUPPLY_ORDER.size():
+			var icon := AtlasTexture.new()
+			icon.atlas = SUPPLIES
+			icon.region = Rect2(i % 6 * size, floori(i / 6.) * size, size, size)
+			icon.filter_clip = true
+			_supplies[SUPPLY_ORDER[i]] = icon
+	return _supplies.get(id, fallback)
+
+
 static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
+	if not item.get("slot"):
+		return supply_icon(item.get("id", ""), fallback)
 	var key := ""
 	match item.get("slot", ""):
 		"body":
