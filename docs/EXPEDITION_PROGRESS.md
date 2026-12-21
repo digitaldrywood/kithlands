@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Pausing a contract
+
+Build 86e5c862 preserves the time left on an incoming attack when you open Adventures, switch slots, load the scene or use Settings. TestContractMenuPause reproduced a lost 150 ms warning after a 200 ms pause and now preserves it. The targeted shelf, drill, save, rested XP and Godot queue checks passed. Rested XP still uses time away.
+
+In headless Chrome, node client/e2e/expedition-council.mjs 22348 brin --relic --keyboard showed the [unclaimed relic](proofs/expedition-pause-cu1ohKyY/reward-save.webp), returned through Settings, chose the guards and saved the [booked defense](proofs/expedition-pause-cu1ohKyY/booked-save.webp). The selected card and arrival both described the pit hounds. Both local browser packages matched the export and both development saves matched their backups. The signed local Mac app passed headless creation, arrival and shutdown. Native visuals remain unchecked for this change.
+
 ## December 20 · The contract you chose
 
 Before this change, 69 of 243 booked objectives disagreed with the first task at arrival. The cases covered all nine heroes, three tiers, three settlement states and either a pledge or a relic choice including no choice. Pledges changed openings for Alden, Mira, Kest and Oren. Aid changed Fenn’s defense. Relics changed Brin, Vara and Sol’s later patrols. TestContractOpeningPreview now compares each offer and booking with the mission that actually starts. All 243 cases passed, as did the other ten targeted contract tests and make balance-sim.
