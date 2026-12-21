@@ -160,8 +160,13 @@ void fragment(){
 	if(focused){
 		// Warm reflected light on grazing facets. At portrait distance
 		// the existing shell ridges, wing veins and fur carry the outline.
-		float wide=smoothstep(5.2,11.4,-VERTEX.z);
-		float trace=1.-smoothstep(.01,.47,grazing);
+		float wide=smoothstep(2.8,8.8,-VERTEX.z);
+		float trace=1.-smoothstep(.01,.54+.10*wide,grazing);
+		if (wing && silk) {
+			float thin = smoothstep(.05, .29, COLOR.r);
+			vec3 transmitted = OUTPUT_IS_SRGB ? vec3(.38,.145,.051) : vec3(.25,.061,.017);
+			EMISSION += transmitted * wide * (.20 + .80 * thin) * (.73 + variation);
+		}
 		vec3 edge=OUTPUT_IS_SRGB ? vec3(.54,.31,.14) : vec3(.48,.26,.091);
 		EMISSION+=edge*(wide*trace);
 	}

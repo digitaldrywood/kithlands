@@ -26,7 +26,7 @@ func _skins(actor: ACTOR) -> Array:
 
 
 func _run() -> void:
-	for kind in ["wolf", "bat", "kiln_newt", "reef_mantis", "archivist", "boss"]:
+	for kind in ["wolf", "bat", "goblin", "slime", "kiln_newt", "reef_mantis", "archivist", "boss"]:
 		var info := {
 			"id": "one",
 			"name": "Trial",
@@ -94,6 +94,23 @@ func _run() -> void:
 		)
 		for skin in lit:
 			_check(skin.get_shader_parameter("focused") == true, kind + " focus")
+		if kind == "bat":
+			var wings := 0
+			for side in ["WingL", "WingR"]:
+				var limb := first.rig.find_child(side, true, false) as MeshInstance3D
+				for index in limb.mesh.get_surface_count():
+					var skin := limb.get_active_material(index) as ShaderMaterial
+					if skin and skin.get_shader_parameter("silk"):
+						_check(skin.get_shader_parameter("wing"), side + " membrane")
+						var colors: PackedColorArray = limb.mesh.surface_get_arrays(index)[Mesh.ARRAY_COLOR]
+						var minimum := 1.
+						var maximum := 0.
+						for tint in colors:
+							minimum = minf(minimum, tint.r)
+							maximum = maxf(maximum, tint.r)
+						_check(minimum <= .06 and maximum >= .28, side + " wing contrast")
+						wings += 1
+			_check(wings == 2, "selected wing membranes")
 		_check(_skins(second) == plain, kind + " untouched neighbor")
 		first.update(info, false, 1., null)
 		_check(not first.ring.visible and _skins(first) == plain, kind + " deselected")
