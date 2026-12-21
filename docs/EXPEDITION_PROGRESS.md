@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Interrupting the second caster
+
+In 747b55e8, [the wide portrait camera](proofs/expedition-counter-bywD53fU/touch.webp) includes nearby enemies targeting the party or casting, even while the tank keeps a different enemy selected. On [desktop](proofs/expedition-counter-bywD53fU/desktop.webp), a warning that would cover the fight can move to a clear side and stay there through selection. When the warning overlaps a duplicate health badge, the target card keeps the health reading. These comparisons use the same staged fight with different capture times and the initial party tooltip open only in the earlier shots.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22796 --chain --break-chain` and repeated with --hold-warning and --tall in headless Chrome. Both [mouse](proofs/expedition-counter-bywD53fU/desktop-stopped.webp) and [emulated touch](proofs/expedition-counter-bywD53fU/touch-stopped.webp) switched from the Ink moth to the Iron Steward without starting a walk. Daze stopped the 45 damage cast. Alden survived the moth’s 29 damage follow-up. Without an interrupt the original 74 HP chain defeated Alden. Native visuals and physical tablet input remain unchecked. Headless field_notice_test.gd, field_reticle_test.gd and field_target_test.gd passed along with five client tests, client build and Prettier. The full server run finished successfully (mill_preview 1381.742 s). Both preview packs matched.
+
 ## December 21 · Framing a quest conversation
 
 In dcb896eb, [Fenn and Kes](proofs/expedition-speakers-W3UOkfzX/fenn.webp) and [Rook and Seta](proofs/expedition-speakers-W3UOkfzX/rook.webp) share the space beside the quest page. When the hero stands directly on a stationary speaker, the speaker model takes a temporary position beside the hero for the conversation. Dismissal restores the model. In the two benchmark regions the placement checks nearby large props to [keep Kes clear of coral](proofs/expedition-speakers-W3UOkfzX/coral.webp). It tries six positions, so a crowded location can still obstruct a speaker. The camera leaves reduced motion views alone. Portrait layouts reserve the available space for the page.
