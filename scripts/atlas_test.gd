@@ -413,6 +413,26 @@ func _check_service_map() -> void:
 		"surveyed": [[-1, 0]], "hide_objective": true
 	})
 	chart.toggle(kitchen)
+	chart.story = {"id": "shore", "x": -12., "z": 19., "d": 260.}
+	chart.chart_switch = Rect2(chart.map.end + Vector2(5, -60), Vector2(90, 44))
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	tap.position = chart.chart_switch.get_center()
+	chart._gui_input(tap)
+	check(chart.nearby_chart and chart.project(chart.center) == chart.map.get_center(), "Nearby chart centers party")
+	var occupied: Array[Rect2] = []
+	preload("res://homeland_labels.gd")._trail(chart, occupied, {"name": "Jetty", "x": 2000., "z": 0.})
+	check(occupied.is_empty() and chart.shortcuts.is_empty(), "Offscreen trails must not cross the chart border")
+	check(not chart.fog.known(chart.world_point(kitchen)), "Nearby chart keeps undiscovered terrain hidden")
+	check(chart.unproject(chart.project(chart.world_point(kitchen))).is_equal_approx(chart.world_point(kitchen)), "Nearby projection")
+	chart._gui_input(tap)
+	check(not chart.nearby_chart and chart.project(chart.origin()) == chart.map.get_center(), "Restore region chart")
+	chart._gui_input(tap)
+	chart.toggle()
+	check(not chart.nearby_chart and not chart.expanded, "Close clears nearby view")
+	chart.story = {}
+	chart.toggle(kitchen)
 	chart.compass.inspect(chart)
 	check(chart.compass.target_id == kitchen.id, "Explicit map request with tracking off")
 	check(chart.compass.bearing == Vector2(37, 0), "Directions from current position")

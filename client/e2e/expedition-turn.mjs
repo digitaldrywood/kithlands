@@ -1490,6 +1490,26 @@ for (const [hero, skill] of subjects) {
             !(await heading()).equals(title),
             "Journal still covers the map",
           );
+          if (process.argv.includes("--nearby-map")) {
+            const switchMap = () =>
+              upright
+                ? page.touchscreen.tap(360, 922)
+                : page.mouse.click(1022, 356);
+            const chart = () =>
+              page.screenshot({
+                clip: upright
+                  ? { x: 80, y: 175, width: 540, height: 445 }
+                  : { x: 220, y: 120, width: 590, height: 455 },
+              });
+            const region = await chart();
+            await switchMap();
+            await shot("nearby-map");
+            assert(!(await chart()).equals(region), "Region view unchanged");
+            assert.deepEqual(await position(), at);
+            await switchMap();
+            await shot("region-return");
+            assert((await chart()).equals(region), "Region map did not return");
+          }
           const viewed = await command("");
           assert.equal(viewed.guidance, "@story");
           assert.equal(viewed.story.reminder_site, active.reminder_site);

@@ -72,8 +72,11 @@ static func _card(a, rect: Rect2):
 		var pt := 20 if a.portrait else 16
 		var width := rect.size.x - 14
 		_label(a, middle - Vector2(0, 13), a.service.name, pt, width, a.GOLD)
-		var known: bool = a.fog.known(a.world_point(a.service))
-		_label(a, middle + Vector2(0, 13), "Marked on map" if known else "Unexplored", pt - 1, width, a.IVORY)
+		var point: Vector2 = a.world_point(a.service)
+		var status := "Unexplored"
+		if a.fog.known(point):
+			status = "Marked on map" if a.map.grow(-5).has_point(a.project(point)) else "Outside view"
+		_label(a, middle + Vector2(0, 13), status, pt - 1, width, a.IVORY)
 		return
 	a.journal = rect
 	var hot: bool = rect.has_point(a.mouse)
@@ -306,6 +309,7 @@ static func draw(a):
 	if levels:
 		place = levels + ("  ·  " + place if place else "")
 	var wild: bool = a.expedition.get("id") == "wild"
+	var nearby: bool = not a.story.is_empty() and a.story.get("d", 0.) > 96.
 	a.chart_switch = Rect2()
 	if a.portrait:
 		var x: float = a.window.get_center().x
@@ -340,8 +344,9 @@ static func draw(a):
 				elif a.preview:
 					hint = "District preview"
 				_label(a, Vector2(x, y + 188), hint, 17, a.map.size.x, a.AQUA)
+		if wild or nearby:
 			a._switch_at(Rect2(a.map.position.x, y + 92 + 68 * slots, a.map.size.x, 59))
-		var footer := y + 92 + 68 * (slots + int(wild))
+		var footer := y + 92 + 68 * (slots + int(wild or nearby))
 		var free: float = a.window.end.y - footer - 12
 		if free >= 65:
 			_legend(a, Vector2(x, footer), free)
@@ -356,13 +361,13 @@ static func draw(a):
 			a, Vector2(x, y + 110), place if place else "Click open ground to move", 14, 204, a.AQUA
 		)
 		_card(a, Rect2(x - 100, y + 129, 200, 68))
-		var count := maxi(4, rows.size()) + 1 if wild else rows.size()
+		var count := maxi(4, rows.size()) + 1 if wild else rows.size() + int(nearby)
 		var height: float = a.map.size.y
 		var stride := minf(48., (height - 407.) / maxi(count, 1))
 		var top := y + 207.
 		for i in rows.size():
 			_button(a, Rect2(x - 100, top + i * stride, 200, stride - 4), rows[i])
-		if wild:
+		if wild or nearby:
 			a._switch_at(Rect2(x - 100, top + (count - 1) * stride, 200, stride - 4))
 		var line := top + stride * count + 9.
 		_legend(a, Vector2(x, line), a.map.end.y - line - 39.)

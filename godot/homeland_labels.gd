@@ -54,6 +54,8 @@ static func approach(areas: Array, i: int) -> Dictionary:
 static func _trail(chart, used: Array[Rect2], stop: Dictionary) -> void:
 	var at: Vector2 = chart.project(chart.world_point(stop))
 	var edge: Rect2 = chart.map.grow(-9)
+	if not edge.has_point(at):
+		return
 	var right := at.x > edge.get_center().x
 	var width := ThemeDB.fallback_font.get_string_size(stop.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 42.
 	var dim := Vector2(minf(width, edge.size.x * .46), 38. if chart.portrait else 34.)

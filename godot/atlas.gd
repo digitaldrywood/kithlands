@@ -59,6 +59,7 @@ var world: Dictionary = {}:
 var frame: Dictionary = {}
 var center := Vector2.ZERO
 var wide_chart := false
+var nearby_chart := false
 var preview: Dictionary = {}
 var district_tabs: Dictionary = {}
 var journal := Rect2()
@@ -151,6 +152,7 @@ func _map_site(site: Dictionary) -> Dictionary:
 func toggle(requested: Dictionary = {}) -> void:
 	coaches.reset()
 	expanded = not expanded
+	nearby_chart = false
 	service = _map_site(requested) if expanded and requested and _on_layer(requested) and not compass.resource(requested) else {}
 	wide_chart = false
 	preview = {}
@@ -280,6 +282,8 @@ func _spirit_chart() -> bool:
 func _map_center() -> Vector2:
 	if _spirit_chart():
 		return (center + world_point(frame.recovery)) * .5
+	if nearby_chart and story:
+		return center
 	return origin()
 
 
@@ -313,7 +317,7 @@ func _switch_at(box: Rect2) -> void:
 	draw_rect(box, GOLD, false, 1.2)
 	_caption(
 		box.get_center() + Vector2.DOWN * 6,
-		"Local map" if wide_chart else "All Far Roads",
+		("Region map" if nearby_chart else "Nearby map") if story else ("Local map" if wide_chart else "All Far Roads"),
 		18 if portrait else 15,
 		GOLD
 	)
@@ -342,6 +346,8 @@ func update_state(data: Dictionary) -> void:
 			story = section
 			break
 	if old != origin():
+		nearby_chart = false
+		chart_switch = Rect2()
 		service = {}
 		sketches.clear()
 		if expedition.get("id") != "wild":
@@ -438,6 +444,11 @@ func _gui_input(event: InputEvent) -> void:
 			elif journal.has_point(p):
 				open_journal.emit()
 			elif _inspect_district(p):
+				queue_redraw()
+			elif story and chart_switch.has_point(p):
+				nearby_chart = not nearby_chart
+				pins.clear()
+				shortcuts.clear()
 				queue_redraw()
 			elif expedition.get("id") == "wild" and chart_switch.has_point(p):
 				preview = {}
@@ -633,9 +644,19 @@ func _roads() -> void:
 			for zone: Rect2 in [a, b]:
 				var start := project(zone.get_center())
 				var end := project(join)
-				if not map.has_point(start) or not map.has_point(end):
+				var inset := map.grow(-maxf(2., factor * .3))
+				if nearby_chart:
+					var limits := preload("res://atlas_route.gd").clip(inset, false, start, end)
+					if limits.x >= limits.y:
+						continue
+					var clipped_start := start.lerp(end, limits.x)
+					end = start.lerp(end, limits.y)
+					start = clipped_start
+				elif not map.has_point(start) or not map.has_point(end):
 					continue
-				var mid := (start + end) / 2 + (start - end).orthogonal() * 0.09
+				var mid := (start + end) / 2 + (start - end).orthogonal() * .09
+				if nearby_chart:
+					mid = mid.clamp(inset.position, inset.end)
 				draw_polyline(
 					PackedVector2Array([start, mid, end]),
 					Color("dbba79c0"),
@@ -986,6 +1007,8 @@ func _draw() -> void:
 		if expedition
 		else (story.d if story else (116.0 if center.x > 150 else 138.0))
 	)
+	if expanded and nearby_chart and story:
+		extent = 96.
 	factor = map.size.y / extent if expanded else [2.1, 3.2, 5.2][options.magnification]
 	if _spirit_chart():
 		preload("res://atlas_route.gd").spirit(self)
@@ -1002,7 +1025,8 @@ func _draw() -> void:
 	if expanded:
 		fog.draw(self)
 		guide_arrow = Vector2.INF
-		if compass.target_id and not preview and not fog.known(center + compass.bearing):
+		var goal := center + compass.bearing
+		if compass.target_id and not preview and (not fog.known(goal) or not map.grow(-5).has_point(project(goal))):
 			var dir := compass.bearing.normalized()
 			var arrow := project(center) + dir * clampf(factor * 7., 27., 44.)
 			if map.grow(-14).has_point(arrow):
