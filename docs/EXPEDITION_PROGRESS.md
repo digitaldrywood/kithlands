@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · The vials and the ember jar
+
+In ff6bbe4f, [Fenn’s bottles](proofs/expedition-arrivals-KKxAgReh/fenn-start.webp) and [Rook’s ember jar](proofs/expedition-arrivals-KKxAgReh/rook-start.webp) have a mark above the model instead of at the interaction point. The trainer’s label clears a standing hero’s head. An intermediate pass lost the inspection caption against the minimap. The caption now shifts sideways within reach of its mark. Each pair shows the original opening at left and the revision at right. The same fresh characters appear without the HUD in [Glasshouse Hollow](proofs/expedition-arrivals-KKxAgReh/fenn-start-clean.webp) and [Ashfall Orchard](proofs/expedition-arrivals-KKxAgReh/rook-start-clean.webp). Fish and other moving objects vary across frames.
+
+Ran node client/e2e/expedition-turn.mjs 22535 --hero=fenn --opening --arrival-pair and repeated with rook. Inspected all eight 1280×720 arrival frames in headless Chrome, including the 22532 controls. Both tests hid and restored the HUD, opened the journal and accepted the first quest. Prettier, headless field_sign_test.gd and field_quest_hosts_test.gd passed. Verified both local pack downloads, both development saves and the signed Mac app’s headless launch. Metal rendering remains open. The review also found a fruit basket on the Ashfall side lane and a school of fish crossing residents’ faces near the dispensary.
+
+The full make test run at 025f9dc0 failed TestFieldActiveObjective and TestStarterInspection. They still expected the first speaker to stop offering conversation after acceptance. In a2f64091 the tests check the exact set of available interactions, the active chapter after speaking again and the difference between speakers and spent items. From server/cmd/mill_preview, go test . -run '^Test(FieldActiveObjective|StarterInspection|OpeningRecap.*)$' -count=1 passed. A new make test is running.
+
 ## December 21 · Keeping quest markers above hats
 
 In d11615a9, [Warden Elin’s exclamation mark](proofs/expedition-hats-8QBWcCyc/elin.webp) clears her straw hat at full zoom out. The old view is on the left. Each visible speaker’s head and headwear set the lower edge of the mark in screen space. The hover caption moves with it. A click or tap on the raised mark opens [the quest list](proofs/expedition-hats-8QBWcCyc/letter.webp) without moving Alden.

@@ -1419,7 +1419,7 @@ my explicit authorization.
 
 This goal is complete only when:
 
-- [ ] Both benchmark regions demonstrate exceptional visual improvement. [Inside the Glasshouse dome](EXPEDITION_PROGRESS.md#december-20--inside-the-glasshouse-dome).
+- [ ] Both benchmark regions demonstrate exceptional visual improvement. [Inside the Glasshouse dome](EXPEDITION_PROGRESS.md#december-20--inside-the-glasshouse-dome). [The vials and the ember jar](EXPEDITION_PROGRESS.md#december-21--the-vials-and-the-ember-jar).
 - [ ] The improved rendering pipeline is applied consistently across all
   playable regions.
 - [ ] Characters, equipment and enemies meet a cohesive visual standard, including the movement realism checks in section 5.
