@@ -26,9 +26,51 @@ func _run() -> void:
 				parts[part] = vertices
 		for slope in [Vector2.ZERO, Vector2(.17, -.13), Vector2(-.16, .19)]:
 			_sequence(actor, parts, slope)
+		_stride(actor)
 		actor.free()
 	print("Guardians attacking, recoiling and landing on 3 grades: ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _stride(actor: Node3D) -> void:
+	var croc: bool = actor.kind == "lockjaw"
+	for side in [-1., 1.]:
+		for leg in range(2 if croc else 3):
+			var key := ("Fore" if leg == 0 else "Hind") if croc else "Stilt" + str(leg)
+			key += "R" if side > 0. else "L"
+			var toe := Vector3((.692 - .036 * leg) * side, -.518, .391 - .446 * leg)
+			if croc:
+				toe = Vector3(.401 * side, -.415, .094 if leg == 0 else -.094)
+			var offset := .5 if (side < 0.) == (leg % 2 == 0) else 0.
+			_step(actor, key, toe, offset, .588 if croc else .412)
+
+
+func _step(actor: Node3D, key: String, toe: Vector3, offset: float, stride: float) -> void:
+	var travel := stride / (.57 * 200.)
+	var part := actor.body.find_child(key, true, false) as Node3D
+	actor.shadow.basis = Basis.IDENTITY
+	actor.motion = 1.
+	actor._creature._guardian._time = offset
+	actor.phase = 0.
+	var previous := 0.
+	var speed := 0.
+	var jump := 0.
+	var swing := 0.
+	for tick in range(-600, 202):
+		actor.phase += .0025
+		actor._creature.advance(actor, Vector3.BACK * travel, .0025, 0., 0.)
+		var point := part.to_global(toe)
+		var forward := point.z + tick * travel
+		var current := (forward - previous) / travel
+		if tick in [114, 200]:
+			jump = maxf(jump, absf(current - speed))
+		if tick >= 114 and tick < 200:
+			swing = maxf(swing, point.y)
+		previous = forward
+		speed = current
+	print(actor.kind, " ", key, " contact speed change ", jump, " relative to body, peak toe height ", swing)
+	if jump > .28 or swing < .07:
+		_fail("Abrupt or low step for " + actor.kind + " " + key)
 
 
 func _sequence(actor: Node3D, parts: Dictionary, slope: Vector2) -> void:

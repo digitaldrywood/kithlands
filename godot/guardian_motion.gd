@@ -1,6 +1,8 @@
 extends RefCounted
 ## Four low sprawled legs carry Lockjaw. The collector has two alternating
 ## tripods and handles both claws independently while the lantern sways.
+const STANCE := .57
+
 var _joints: Dictionary = {}
 var _time := 0.
 var _speed := 0.
@@ -33,7 +35,7 @@ func advance(
 	if travel.length_squared() > .000001:
 		_heading = _heading.lerp(travel.normalized(), 1. - exp(-dt * 24.))
 	var stride := .588 if lunge else .412
-	_time = fposmod(_time + travel.length() * .57 / stride, 1.)
+	_time = fposmod(_time + travel.length() * STANCE / stride, 1.)
 	_speed = lerpf(_speed, motion, 1. - exp(-dt * 13.))
 	var phase: float = actor.phase
 	# Choose the striking side while both claws are still at rest. Let the
@@ -78,8 +80,8 @@ func advance(
 
 func _plant(part: Node3D, rest: Vector3, offset: float, stride: float, croc: bool) -> void:
 	var t := fposmod(_time + offset, 1.)
-	var swing := clampf((t - .57) / .43, 0., 1.)
-	var step := (.5 - minf(t / .57, 1.) + smoothstep(0., 1., swing)) * stride * _speed
+	var swing := clampf((t - STANCE) / (1. - STANCE), 0., 1.)
+	var step := (.5 + (smoothstep(0., 1., swing) - t) / STANCE) * stride * _speed
 	var lift := sin(swing * PI) ** 2 * .125 * _speed
 	var target := rest + part.position + _heading * step - _offset
 	if croc:

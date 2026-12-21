@@ -14,6 +14,7 @@ const footBridge = process.env.FIELD_FOOT_BRIDGE === "1";
 const bridgeJump =
   footBridge || bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
+const guardianStride = process.env.FIELD_GUARDIAN_STRIDE === "1";
 const pivot = process.env.FIELD_PIVOT === "1";
 const lensPass = process.env.FIELD_LENS_PASS === "1";
 const schoolShadows = process.env.FIELD_SCHOOL_SHADOWS === "1";
@@ -494,7 +495,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -520,7 +521,7 @@ async function capture(dir) {
                 throw Error("Invalid buffer sample for " + key);
               buffers[key] = snapshot;
             }
-            if (tracked) {
+            if (tracked || key.includes("-stride")) {
               await page.evaluate((label) => {
                 window.benchmarkCaptured = label;
               }, key);
@@ -535,7 +536,7 @@ async function capture(dir) {
     });
     const hollow = process.env.FIELD_HOLLOW === "1" ? "&hollow=1" : "";
     const crossing = process.env.FIELD_CROSSING === "1" ? "&crossing=1" : "";
-    const exhibit = process.env.FIELD_WILDLIFE;
+    const exhibit = guardianStride ? "pack" : process.env.FIELD_WILDLIFE;
     const wildlife = ["1", "pack", "footing"].includes(exhibit)
       ? `&wildlife=${exhibit}`
       : "";
@@ -551,6 +552,7 @@ async function capture(dir) {
         (bounce ? "&lava_bounce=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
         (coast ? "&coast_motion=1" : "") +
+        (guardianStride ? "&guardian_stride=1" : "") +
         (pivot ? "&pivot=1" : "") +
         (lensPass ? "&lens_pass=1" : "") +
         (schoolShadows ? "&school_shadows=1" : "") +
@@ -667,6 +669,7 @@ async function capture(dir) {
                 (bounce ? 8 : 0) +
                 (sweep ? 16 : 0) +
                 (coast ? 27 : 0) +
+                (guardianStride ? 40 : 0) +
                 (pivot ? 14 : 0) +
                 (lensPass ? lensViews.length : 0) +
                 (schoolShadows ? 2 : 0) +

@@ -169,6 +169,7 @@ func _tour() -> void:
 	_foot_bridge = OS.get_environment("FIELD_FOOT_BRIDGE") == "1"
 	var bound := _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
+	var guardian_stride := false
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
 	var school_shadows := OS.get_environment("FIELD_SCHOOL_SHADOWS") == "1"
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
@@ -229,6 +230,7 @@ func _tour() -> void:
 		hollow = caches or "hollow=1" in flags
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
+		guardian_stride = "guardian_stride=1" in flags and exhibit == "pack"
 		if "wildlife=footing" in flags:
 			exhibit = "footing"
 		laps = 8 if "travel=1" in flags else 0
@@ -381,6 +383,8 @@ func _tour() -> void:
 				await _air_study(place, landmark, snapshot if exposures else {})
 			if exposures and not air:
 				await _exposure_study(place, snapshot)
+			if guardian_stride:
+				await _guardian_stride(place, visitor)
 			if visitor or hollow:
 				if visitor:
 					visitor.free()
@@ -1389,6 +1393,32 @@ func _wildlife(snapshot: Dictionary, footing := false) -> Node3D:
 	visitor.set_process(false)
 	print("PROFILE wildlife ", model, " ", visitor.position)
 	return visitor
+
+
+func _guardian_stride(place: String, group: Node3D) -> void:
+	var actor = group.get_child(-1)
+	for other in group.get_children():
+		if other != actor:
+			other.hide()
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var stride := .588 if actor.kind == "lockjaw" else .412
+	var step := stride / (.57 * 100.)
+	var center: Vector3 = actor.position + Vector3.UP * .57
+	var side := 3.1 if actor.kind == "lockjaw" else -3.6
+	camera.position = center + actor.basis * Vector3(side, .78, 1.18)
+	camera.look_at(center)
+	actor.motion = 1.
+	for tick in range(-300, 100):
+		actor.phase += .005
+		actor._creature.advance(actor, Vector3.BACK * step, .005, 0., 0.)
+		if tick < 0 or tick % 5 != 4:
+			continue
+		await RenderingServer.frame_post_draw
+		var key := "%s-stride%02d" % [place, tick / 5]
+		_capture_motion(key, {"kind": actor.kind, "phase": actor._creature._guardian._time})
+		await _wait_for_capture(key)
+	camera.transform = original
 
 
 func _pack(snapshot: Dictionary) -> Node3D:
