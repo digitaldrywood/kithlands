@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Returning at the council
+
+A five-step save with an unlocked hero keeps contracts and homeland visits. Roster now offers the next five chapters without replaying the opening. In [headless Chrome](proofs/expedition-continuation-NjTHzLpL/resume.webp), selecting Alden and clicking Resume story opened Ada’s objective. Saves already rewritten as ten completed steps by an earlier build retain that history because the original step count is unavailable.
+
+TestLegacyCouncilContinuation played from council to homecoming for all nine heroes. TestRecoverHomecomingGear checked two reloads of each interrupted handoff with a missing item, an existing bag item, a vaulted item and a recorded claim. TestRecruitCompletedSave, TestChronicleMigration and make balance-sim passed. The local app passed signature verification and headless creation, arrival and shutdown. Both dev save files matched their backups after restarting the browser servers.
+
 ## December 20 · Clearing the workshop corner
 
 The Pearl Distillery wall, awning and roof occupied much of the right side of Fenn’s view. The camera stopped just outside the workshop. Halls, galleries and workshops now check whether the sightline grazes a nearby corner, clearing both intervening walls while leaving the opposite walls in place. Opening this view does not put the visitor inside the building.
