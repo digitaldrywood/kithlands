@@ -92,7 +92,8 @@ func _face(side: float) -> void:
 
 func _fins(side: float) -> void:
 	# A cupped pectoral fan. A shorter base follows the gill plate.
-	var root := Vector3(.112, .005, .079 * side)
+	var root := Vector3(.112, .005, .082 * side)
+	var fan_start := _paint.size()
 	var edge := Vector3(-.067, -.041, .163 * side)
 	for j in range(1, 7):
 		var t := j / 6.
@@ -102,6 +103,8 @@ func _fins(side: float) -> void:
 		quad(root, edge, tip, base, "aa7240" if j % 2 else "c58c4d")
 		root = base
 		edge = tip
+	for i in range(fan_start, _paint.size()):
+		_paint[i].a = 0.
 	# Sweep the dorsal streamer back and fork the caudal fin into two lobes.
 	var ray := Vector3(-.273, .005, 0.)
 	var fork := Vector3(-.386, .005, 0.)

@@ -37,6 +37,18 @@ vec2 blend_rise(vec2 a, vec2 b) {
 	return mix(b, a, weight) + .08 * weight * (1. - weight) * (a + b);
 }
 
+void paddle(inout vec3 point, inout vec3 normal, float beat) {
+	float side = sign(point.z);
+	vec3 hinge = vec3(.112, .005, .082 * side);
+	vec3 axis = normalize(vec3(-.029, -.049, 0.));
+	float stroke = side * (.205 * sin(beat) + .035 * sin(2. * beat));
+	float s = sin(stroke);
+	float c = cos(stroke);
+	vec3 ray = point - hinge;
+	point = hinge + c * ray + s * cross(axis, ray) + (1. - c) * axis * dot(axis, ray);
+	normal = c * normal + s * cross(axis, normal) + (1. - c) * axis * dot(axis, normal);
+}
+
 varying vec3 pigment;
 varying vec2 flank;
 varying float variety;
@@ -59,6 +71,7 @@ void vertex() {
 	beat += .68 * sin(surge) + .86 * sin(turn_in);
 	flank = VERTEX.xy;
 	variety = INSTANCE_CUSTOM.b;
+	if (COLOR.a < .5) paddle(VERTEX, NORMAL, beat);
 	// A travelling wave grows from the shoulder to the fork. Transport
 	// normals through the same shear to keep highlights on bending scales.
 	float flex = clamp((.10 - VERTEX.x) / .62, 0., 1.);
@@ -69,10 +82,6 @@ void vertex() {
 	VERTEX.z += amplitude * sin(wave);
 	NORMAL.x -= slope * NORMAL.z;
 	NORMAL = normalize(NORMAL);
-	// Fold paired fins on the recovery stroke.
-	float paddle = smoothstep(.09, .175, abs(VERTEX.z)) * smoothstep(-.18, -.08, VERTEX.x);
-	VERTEX.z *= 1. + .21 * paddle * sin(beat);
-	VERTEX.y += .029 * paddle * cos(beat);
 	float wide = 3.45 + .74 * lane;
 	float deep = 2.12 + .74 * lane;
 	vec2 travel = vec2(-wide * sin(phase), deep * cos(phase));

@@ -53,6 +53,22 @@ try {
       void main(){
         int row=int(gl_FragCoord.y);
         float x=(floor(gl_FragCoord.x)-100.)*.002;
+        if(row==4) {
+          vec3 anchor=vec3(.112,.005,.082), edge=vec3(-.067,-.041,.163);
+          vec3 base=vec3(.083,-.044,.082), tip=edge, fixedPoint=base;
+          vec3 mirror=vec3(1.,1.,-1.), other=edge*mirror;
+          vec3 n=normalize(cross(edge-anchor,base-anchor)), m=n*mirror, q=n;
+          float beat=x*15.708;
+          paddle(tip,n,beat);
+          paddle(other,m,beat);
+          paddle(fixedPoint,q,beat);
+          float error=abs(distance(tip,anchor)-distance(edge,anchor))
+            +abs(distance(tip,base)-distance(edge,base))+distance(fixedPoint,base)
+            +distance(other,tip*mirror)+distance(m,n*mirror)
+            +abs(length(n)-1.)+abs(dot(n,tip-anchor));
+          sample_out=vec4(error>.00001?1.:0.,tip.z*4.,0.,1.);
+          return;
+        }
         vec3 center=vec3(x,0.,1.), eye=vec3(0.,0.,10.), velocity=vec3(1.,0.,0.);
         vec4 a=vec4(-1.35,0.,0.,1.), b=vec4(1.35,0.,0.,1.);
         vec4 field_lead=row==0||row==2?a:vec4(0.);
@@ -77,13 +93,21 @@ try {
       gl.useProgram(program);
       gl.disable(gl.DITHER);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const pixels = new Uint8Array(201 * 4 * 4);
-      gl.readPixels(0, 0, 201, 4, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      const pixels = new Uint8Array(201 * 5 * 4);
+      gl.readPixels(0, 0, 201, 5, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
       if (gl.getError()) throw Error("WebGL readback failed");
       return Array.from(pixels);
     },
     { functions, steer },
   );
+  const fin = data.slice(4 * 804);
+  assert(
+    fin.every((v, i) => i % 4 !== 0 || v === 0),
+    "Fin hinge drift",
+  );
+  const span = fin.filter((_, i) => i % 4 === 1).map((v) => v / 1020);
+  assert(Math.min(...span) < 0.14 && Math.max(...span) > 0.185);
+  console.log("Fin reach", Math.min(...span), Math.max(...span));
   for (const [row, label] of [
     "party",
     "residents",
