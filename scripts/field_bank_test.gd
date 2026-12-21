@@ -33,6 +33,10 @@ func _run() -> void:
 		a.free()
 	for model in ACTOR.NATIVE_FAUNA:
 		_stride(model)
+		for rate in [30, 60, 120]:
+			for at in [.04, .54, .77]:
+				for size in ["hatchling", "hunter", "guardian"]:
+					_brake(model, size, rate, at)
 		_deck(model)
 	for model in ACTOR.NATIVE_FAUNA:
 		for variant in ["hatchling", "hunter", "guardian"]:
@@ -370,7 +374,43 @@ func _stride(model: String) -> void:
 		a._creature.revive(a.rig, a._rest_scale)
 		a._creature.advance(a, Vector3.ZERO, .01, 0., 0.)
 		_check_feet(a)
+		for limb in driver.limbs:
+			var toe: Vector3 = limb.lower.to_global(limb.end)
+			if toe.distance_to(a.to_global(limb.foot * a._rest_scale)) > .002:
+				push_error("Revived mid-stride " + model + " " + variant)
+				failed = true
 		a.free()
+
+
+func _brake(model: String, variant: String, rate: int, at: float) -> void:
+	var a := _predator(model, variant)
+	var driver = a._creature._native
+	var dt := 1. / rate
+	a.motion = 1.
+	a._creature.advance(a, Vector3.BACK * driver.span * at, dt, 0., 0.)
+	var initial := PackedVector3Array()
+	for limb in driver.limbs:
+		initial.append(limb.lower.to_global(limb.end))
+	var drift := 0.
+	var landed := 0.
+	var lift := 0.
+	for tick in range(1, rate / 2 + 1):
+		a.motion = exp(-11. * tick * dt)
+		a._creature.advance(a, Vector3.ZERO, dt, 0., 0.)
+		_check_feet(a)
+		for j in driver.limbs.size():
+			var limb = driver.limbs[j]
+			var point: Vector3 = limb.lower.to_global(limb.end)
+			var rest: Vector3 = limb.foot * a._rest_scale
+			if fposmod(at + limb.offset, 1.) < .5 and tick * dt <= .14:
+				drift = maxf(drift, point.distance_to(initial[j]))
+			if tick == rate / 2:
+				landed = maxf(landed, point.distance_to(rest))
+			lift = maxf(lift, point.y - rest.y)
+	if drift > .002 or landed > .002 or lift < .025 * a._rest_scale.y:
+		push_error("%s %s at %d Hz phase %.2f drift %.4f rest %.4f lift %.4f" % [model, variant, rate, at, drift, landed, lift])
+		failed = true
+	a.free()
 
 
 func _deck(model: String) -> void:

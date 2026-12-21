@@ -8,6 +8,8 @@ var span := .77
 var bearing := Vector3.BACK
 var curvature := 0.
 var pivot := 0.
+var stopped := .4
+var stride_weight := 0.
 var limbs: Array[Limb] = []
 var _feet := PackedVector4Array()
 
@@ -43,13 +45,22 @@ class Limb:
 		length = knee.length()
 		reach = length + end.length() - .002
 
-	func place(frame: Transform3D, cycle: float, span: float, motion: float, bearing: Vector3, curvature: float) -> void:
+	func place(frame: Transform3D, cycle: float, span: float, motion: float, bearing: Vector3, curvature: float, halt: float) -> void:
 		var t := fposmod(cycle + offset, 1.)
 		var air := smoothstep(.56, 1., t)
 		var sweep := (.28 - t + air) * span
 		var lift := sin(PI * clampf((t - .56) / .44, 0., 1.))
 		var point := foot.rotated(Vector3.UP, sweep * motion * curvature)
 		point += bearing * sweep * motion + Vector3.UP * lift * .093 * motion
+		if halt >= .32:
+			point = foot
+			lift = 0.
+		elif halt > 0.:
+			var progress := clampf((halt - (.16 if t < .5 else 0.)) / .16, 0., 1.)
+			var swing := sin(PI * progress)
+			var height := .065 * motion * swing * (1. - lift)
+			point = point.lerp(foot, smoothstep(0., 1., progress)) + Vector3.UP * height
+			lift = lerpf(lift, 0., progress) + swing * (1. - lift) * .7
 		var toe := point - frame * upper.position
 		# Limit horizontal reach during a lunge without raising the sole.
 		var span_sq := toe.x * toe.x + toe.z * toe.z
@@ -85,13 +96,25 @@ func bind(body: Node3D) -> void:
 			))
 
 
+func reset() -> void:
+	step = 0.
+	pivot = 0.
+	curvature = 0.
+	bearing = Vector3.BACK
+	stopped = .4
+	stride_weight = 0.
+
+
 func travel(displacement: Vector3, turn: float, dt: float) -> void:
 	var distance := displacement.length() + absf(turn) * .59
 	var response := 1. - exp(-dt * 18.)
 	pivot = lerpf(pivot, smoothstep(.4, 3., absf(turn) / maxf(dt, .001)), response)
 	if distance > .00001:
+		stopped = 0.
 		bearing = bearing.lerp(displacement / distance, response)
 		curvature = lerpf(curvature, turn / distance, response)
+	else:
+		stopped = minf(.4, stopped + dt)
 	step = fposmod(step + TAU * distance / span, TAU)
 
 
@@ -116,8 +139,10 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	body.rotation = Vector3(.045 * hit - .08 * flinch + .062 * stagger, -.084 * stride, .025 * stride - .036 * stagger)
 	var base_pose := body.transform
 	base_pose.origin += translation
+	if stopped == 0.:
+		stride_weight = motion
 	for limb in limbs:
-		limb.place(base_pose, step / TAU, span, motion, bearing, curvature)
+		limb.place(base_pose, step / TAU, span, stride_weight, bearing, curvature, stopped)
 	var bite := hit
 	opening = maxf(opening, cast_pose.x)
 	hit = maxf(hit, cast_pose.y)

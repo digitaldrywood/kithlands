@@ -838,6 +838,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_last_hit = 0.
 	_running = 0.
 	_draft = 0.
+	if _native:
+		_native.reset()
 	if _guardian:
 		_guardian.reset()
 	_fall = 0.
