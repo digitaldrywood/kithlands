@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Opening a saved story from camp
+
+Pressing R at camp selects the controlled hero when they have a checkpoint. A new bond offer remains available alongside Resume story. An existing quest that can be turned in keeps its first action. Explicit recruitment links still use their specified hero.
+
+Headless Godot passed scripts/field_class_picker_test.gd for the leader, a recommended recruit, an optional offer and a turn-in. In [headless Chrome](proofs/expedition-resume-daAd4F00/roster.webp) the isolated five-step save opened Alden at 5/10 on R. Clicking Resume story showed Ada’s tower objective without selecting the portrait first. Both served packs matched build 22329 and both dev save files matched their backups.
+
 ## December 20 · Returning at the council
 
 A five-step save with an unlocked hero keeps contracts and homeland visits. Roster now offers the next five chapters without replaying the opening. In [headless Chrome](proofs/expedition-continuation-NjTHzLpL/resume.webp), selecting Alden and clicking Resume story opened Ada’s objective. Saves already rewritten as ten completed steps by an earlier build retain that history because the original step count is unavailable.
