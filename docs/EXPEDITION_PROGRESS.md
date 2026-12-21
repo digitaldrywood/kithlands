@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · The Quarry Howler
+
+In d4f9c216 seven guardians have their own opening attacks alongside the reef surge and kiln newt’s double blast. Compare Brin’s [plan and gold](proofs/expedition-rail-UeOiQPbT/plan.webp) with the [marked siding](proofs/expedition-rail-UeOiQPbT/warning.webp), [sidestep](proofs/expedition-rail-UeOiQPbT/outside.webp) and [counterattack window](proofs/expedition-rail-UeOiQPbT/release.webp). Headless Chrome checked that Rail charge landed at its original mark and cost Brin no health. TestOriginOpening covered all 21 authored attacks with a hit, dodge and interrupt. TestGuardianVictoryNotice compared all nine live openings, XP and gold with the choice and checked that gold required pickup. The Mac build passed its headless launch and signature checks. Full regression testing continues.
+
 ## December 21 · Guardian plans
 
 Build 00a81a7f shows [both plans](proofs/expedition-guardian-plans-toVhv72v/options.webp) with XP, loot or unaided mastery and the local contract benefit. Select either to read the puzzle objective or [the guardian’s opening warning](proofs/expedition-guardian-plans-toVhv72v/combat.webp) before confirming. Compare Fenn’s portrait view [before](proofs/expedition-guardian-plans-toVhv72v/rotation-before.webp) and [after](proofs/expedition-guardian-plans-toVhv72v/rotation-after.webp) refreshing text on rotation. Headless Chrome passed Fenn and Rook with keyboard selection and compact layouts. Targeted Go tests checked unaided payouts across all nine routes. The Godot dialogue test passed headlessly. Native rendering and physical touch remain unchecked for these panels.
