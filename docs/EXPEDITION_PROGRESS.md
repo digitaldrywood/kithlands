@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Seeing the tank through the Pilot
+
+Build 15b79b2f fades the parts of oversized archivists and winged bosses between a hero and the camera. Compare the same wedge [without](proofs/expedition-sight-3MStGB2w/baseline.jpg) and [with](proofs/expedition-sight-3MStGB2w/tall.jpg) the fade. The [landscape view](proofs/expedition-sight-3MStGB2w/wide.jpg) and [Ilyra](proofs/expedition-sight-3MStGB2w/singer.jpg) also show the tank. Close up, the fade has a stippled edge. A [touch dodge](proofs/expedition-sight-3MStGB2w/evaded.jpg) cleared Aftershock by 1.93 metres and restored the book. Only newly generated Aftershock practice saves start in the wedge. Existing positions and attack ranges are unchanged.
+
+Verified all three drill openings keep all heroes inside the first warning. Headless field_highlight_test.gd, field_pick_test.gd and field_reticle_test.gd passed. Go tests covered Reckoning, Aftershock delays and expired inputs. Inspected Chrome expedition-party-battle.mjs --reckoning --guard in both orientations and --tall --close --reduced --evade. Mac signature and headless launch passed, both browser packages matched, and both development saves were unchanged. The earlier make test passed. A fresh full run with the new fixture is underway. Native rendering remains unverified for this effect.
+
 ## December 20 · Damage beside incoming heals
 
 In build acddb165 Rook’s 70 HP, projected loss of 18 and automatic heal timer all fit in the [landscape](proofs/expedition-forecast-fz8FzgA6/wide.jpg) and [portrait](proofs/expedition-forecast-fz8FzgA6/tall.jpg) frames during Aftershock. Maximum HP drops out when it would crowd the current value. The danger rings at a hero’s feet and beside the portrait use the same cast duration. Expired rings and warnings clear together.
