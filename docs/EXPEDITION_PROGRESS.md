@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Reading ground spells
+
+In 5103c53f the Copper Thief raises both arms before [Rockfall](proofs/expedition-windup-6VLcWmDu/c.webp) and the Moss Jelly compresses before [Acid Surge](proofs/expedition-windup-6VLcWmDu/d.webp). Compare the earlier [thief](proofs/expedition-windup-6VLcWmDu/a.webp) and [jelly](proofs/expedition-windup-6VLcWmDu/b.webp). Both attacks keep their 1.6-second warning. Stepping clear of [falling rocks](proofs/expedition-windup-6VLcWmDu/e.jpg) or the [acid splash](proofs/expedition-windup-6VLcWmDu/f.jpg) preserved all 35 HP. Staying in range left 16 and 27 HP respectively.
+
+Ran node client/e2e/expedition-party-battle.mjs 22558 with --rockfall and --acid separately, each with --windup, --dodge and --windup --reduced. Inspected browser frames against 22556. Headless field_creature_contact_test.gd and field_motion_test.gd passed. The local Mac app passed signature verification and headless hero creation, arrival and shutdown. Native motion still needs visual review.
+
 ## December 21 · Tunnel rush
 
 In 4c28dfa6 Brin’s Shaft Wolf [loads its hind legs](proofs/expedition-rush-9hKLv9H3/brace.jpg) during the 1.46-second windup, pins its ears and pushes off for the last 0.64 seconds. The server supplies the travel duration from the active opening attack. Compare [before](proofs/expedition-rush-9hKLv9H3/a.webp), [after](proofs/expedition-rush-9hKLv9H3/b.webp) and [reduced motion](proofs/expedition-rush-9hKLv9H3/d.webp). Each strip shows the warning, crouch, launch, impact and recovery. Brin fell from 33 HP to 29 standing still. [Sidestepping](proofs/expedition-rush-9hKLv9H3/dodge.jpg) preserved all 33 HP and stunned the wolf.
