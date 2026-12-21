@@ -111,6 +111,47 @@ func TestGuildProjects(t *testing.T) {
 	}
 }
 
+func TestJointCraftSupplies(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.Gold = 500
+	f.Chapters = map[string]int{"mira": len(f.story("mira").Steps)}
+	f.Lineup[0] = "mira"
+	p := f.economy.Projects["Cooking"]
+	f.Marks = map[string]int{"craft:" + f.economy.Projects[p.Partner].Recipe.ID: 1}
+	site := workProject(t, f, p.Recipe, 1)
+	f.give(p.Catalyst, 1)
+	f.setCount("honey", 3)
+	before := f.finishQuote(p, site)
+	if before == nil {
+		t.Fatal("missing joint craft")
+	}
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:" + memoryID("mira", 0)) {
+		t.Fatal("missing honey quest")
+	}
+	f.warp(site.point)
+	var quoted *guildLot
+	book := f.openBook()
+	for _, recipe := range f.frame(false).Recipes {
+		if recipe.ID == p.Recipe.ID {
+			quoted = recipe.Lot
+		}
+	}
+	if quoted == nil || quoted.Command == before.Command || !strings.Contains(quoted.Detail, f.material("honey").Name+" · 3 to 2") || !strings.Contains(quoted.Detail, book[len(book)-1].Name) {
+		t.Fatal("missing honey warning", quoted)
+	}
+	items, gold := len(f.Equipment), f.Gold
+	f.commerce(before.Command)
+	if len(f.Equipment) != items || f.Gold != gold || f.count("honey") != 3 || f.count(p.Catalyst) != 1 {
+		t.Fatal("accepted the quote from before the quest")
+	}
+	f.commerce(quoted.Command)
+	if len(f.Equipment) != items+1 || f.Gold != gold-p.Fee || f.count("honey") != 2 || f.count(p.Catalyst) != 0 {
+		t.Fatal("reviewed craft failed", f.Progress.Message)
+	}
+}
+
 func TestGuildProjectPrices(t *testing.T) {
 	f := fresh(t)
 	x := f.economy.Exchange

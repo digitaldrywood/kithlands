@@ -605,8 +605,10 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			if claims == nil {
 				claims = f.ingredientClaims()
 			}
-			var hint string
-			r.Lot, hint = f.planRecipeLot(r, station.ID, claims)
+			lot, hint := f.planRecipeLot(r, station.ID, claims)
+			if r.Lot == nil {
+				r.Lot = lot
+			}
 			r.BatchReview = f.batchReview(r, station.ID, claims, false)
 			if r.CanKeep {
 				r.KeepReview = f.batchReview(r, station.ID, claims, true)

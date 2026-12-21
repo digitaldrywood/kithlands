@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -141,8 +142,15 @@ func (f *fieldSession) finishQuote(p craftProject, site fieldSite) *guildLot {
 		return nil
 	}
 	r.Quality++
-	return &guildLot{Command: fmt.Sprintf("finish:%s:%s:%d:%d", r.Profession, site.ID, f.Marks["craft:"+r.ID], f.Gold),
+	needs := maps.Clone(r.Needs)
+	needs[p.Catalyst]++
+	token, warning := f.supplyRisk("", needs)
+	offer := &guildLot{Command: fmt.Sprintf("finish:%s:%s:%d:%d", r.Profession, site.ID, f.Marks["craft:"+r.ID], f.Gold) + token,
 		Label: "Joint craft", Detail: fmt.Sprintf("%s with %s\n%s · %s\n\n%s\nPlus 1 %s and %d gold\nGold remaining   %d", r.Name, p.Partner, f.projectQuality(r), p.Boost.label(), r.Ingredients, f.material(p.Catalyst).Name, p.Fee, f.Gold-p.Fee)}
+	if warning != "" {
+		offer.Detail = warning + "\n\n" + offer.Detail
+	}
+	return offer
 }
 
 func (f *fieldSession) finishProject(command string, site fieldSite) {
