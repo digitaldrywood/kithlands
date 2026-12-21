@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Waiting for a promise
+
+Build 910e5afe gives each of the 18 choices a trainer greeting while the work is underway. Compare Ash’s [clay jars](proofs/expedition-promise-y0UUl86X/rook-waiting.webp) and [gift of a coal](proofs/expedition-promise-y0UUl86X/rook-reunion.webp) with Pip’s [unstamped bottles](proofs/expedition-promise-y0UUl86X/fenn-waiting.webp) and [first patient](proofs/expedition-promise-y0UUl86X/fenn-reunion.webp). Returning after homecoming preserves the result, including on replay. Training stays available throughout.
+
+TestResidentReunion checked both choices in nine homelands, replay and legacy saves. Data validation, balance simulation, Mac signature and headless launch passed. Inspected four headless Chrome runs of expedition-council.mjs with rook and fenn using --waiting and --reunion. Each dismissed, rejected a stale action, reopened and trained. Both local servers matched the exported pack and both development saves matched their backups. The full Go suite was still running at publication.
+
 ## December 20 · Ashfall fruiting branches
 
 Build 624876c2 adds supported emberfruit branches, follows changes in orchard elevation and keeps leaves visible when the camera looks away from the hero. See the [matched close-up, arrivals and camera angles](proofs/expedition-grafts-3x8cLijY/README.md). The supports and fruit share the existing root meshes. Fruit on the branches is decorative.
