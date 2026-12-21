@@ -14,7 +14,9 @@ const footBridge = process.env.FIELD_FOOT_BRIDGE === "1";
 const bridgeJump =
   footBridge || bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
-const guardianStride = process.env.FIELD_GUARDIAN_STRIDE === "1";
+const guardianTurn = process.env.FIELD_GUARDIAN_TURN === "1";
+const guardianStride =
+  guardianTurn || process.env.FIELD_GUARDIAN_STRIDE === "1";
 const pivot = process.env.FIELD_PIVOT === "1";
 const lensPass = process.env.FIELD_LENS_PASS === "1";
 const schoolShadows = process.env.FIELD_SCHOOL_SHADOWS === "1";
@@ -553,6 +555,7 @@ async function capture(dir) {
         (sweep ? "&reef_sweep=1" : "") +
         (coast ? "&coast_motion=1" : "") +
         (guardianStride ? "&guardian_stride=1" : "") +
+        (guardianTurn ? "&guardian_turn=1" : "") +
         (pivot ? "&pivot=1" : "") +
         (lensPass ? "&lens_pass=1" : "") +
         (schoolShadows ? "&school_shadows=1" : "") +

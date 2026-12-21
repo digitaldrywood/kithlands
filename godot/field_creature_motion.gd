@@ -272,6 +272,8 @@ func advance(
 		_draft = lerpf(_draft, bank_target, 1. - exp(-dt * 7.))
 	if _native:
 		_native.travel(displacement, turn, dt)
+	if _guardian:
+		_guardian.travel(actor, displacement, turn, dt)
 	# Movement, opening, heading and secondary motion advance even while
 	# the camera looks away. Re-entry uses this frame's exact pose.
 	if defer_pose:
@@ -292,7 +294,7 @@ func advance(
 	if not _contact:
 		_contact = CONTACT.new(body, kind)
 	if _guardian:
-		_guardian.advance(actor, displacement, dt, hit, _opening, effort, flinch)
+		_guardian.advance(actor, dt, hit, _opening, effort, flinch)
 		_contact.project(actor)
 		return
 	match kind:

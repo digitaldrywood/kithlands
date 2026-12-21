@@ -27,9 +27,78 @@ func _run() -> void:
 		for slope in [Vector2.ZERO, Vector2(.17, -.13), Vector2(-.16, .19)]:
 			_sequence(actor, parts, slope)
 		_stride(actor)
+		for hz in [30, 60, 120]:
+			for direction in [-1., 1.]:
+				_pivot(actor, hz, direction)
+		_retarget(actor, parts)
 		actor.free()
 	print("Guardians attacking, recoiling and landing on 3 grades: ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _retarget(actor: Node3D, parts: Dictionary) -> void:
+	actor.rotation = Vector3.ZERO
+	actor._creature._guardian.reset()
+	actor.facing_target = true
+	actor.aim = Vector3(2., 0., -.7)
+	var root_position := actor.position
+	var peak := 0.
+	for frame in 108:
+		if frame == 22:
+			actor.aim = Vector3.LEFT * 2.
+		var prior: float = actor.rotation.y
+		actor._process(STEP)
+		peak = maxf(peak, absf(angle_difference(prior, actor.rotation.y)) / STEP)
+		if frame % 3 == 0:
+			_contact(actor, parts, Vector2.ZERO, frame)
+	if peak > KIT.PATROL_TURN_RATE[actor.kind] + .01 or absf(angle_difference(actor.rotation.y, -PI / 2.)) > .01:
+		_fail("Lost turn target on " + actor.kind)
+	if actor.position.distance_to(root_position) > .001 or actor._creature._guardian._speed > .01:
+		_fail("Did not settle on " + actor.kind)
+
+
+func _pivot(actor: Node3D, hz: int, direction: float) -> void:
+	var croc: bool = actor.kind == "lockjaw"
+	var turn := direction * 3. / hz
+	actor.motion = 0.
+	actor.rotation = Vector3.ZERO
+	actor.shadow.basis = Basis.IDENTITY
+	actor._creature._guardian.reset()
+	var feet := []
+	for side in [-1., 1.]:
+		for i in range(2 if croc else 3):
+			var key := ("Fore" if i == 0 else "Hind") if croc else "Stilt" + str(i)
+			var part: Node3D = actor.body.find_child(key + ("L" if side < 0. else "R"), true, false)
+			var toe := Vector3((.692 - .036 * i) * side, -.518, .391 - .446 * i)
+			if croc:
+				toe = Vector3(.323 * side, -.414, .094 if i == 0 else -.094)
+			var offset := .5 if (side < 0.) == (i % 2 == 0) else 0.
+			feet.append({"part":part, "toe":toe, "offset":offset, "last":Vector3.ZERO, "plant":false, "lift":0., "slip":0., "arc":0.})
+	for frame in hz * 2:
+		actor.rotate_y(turn)
+		actor.phase += 1. / hz
+		actor._creature.advance(actor, Vector3.ZERO, 1. / hz, 0., 0., false, turn)
+		for foot in feet:
+			var point: Vector3 = foot.part.to_global(foot.toe)
+			var phase := fposmod(actor._creature._guardian._time + foot.offset, 1.)
+			var plant := phase <= .57
+			if frame >= hz / 2:
+				foot.lift = maxf(foot.lift, point.y)
+				if plant and foot.plant:
+					foot.slip += Vector2(point.x - foot.last.x, point.z - foot.last.z).length()
+					foot.arc += absf(turn) * Vector2(point.x, point.z).length()
+			foot.last = point
+			foot.plant = plant
+	var worst := 0.
+	var lift := INF
+	for foot in feet:
+		worst = maxf(worst, foot.slip / maxf(.001, foot.arc))
+		lift = minf(lift, foot.lift)
+		if foot.arc < .3:
+			_fail("No alternating stance on " + foot.part.name)
+	print(actor.kind, " pivot ", direction, " at ", hz, " Hz, slide ratio ", worst, " lift ", lift)
+	if worst > (.12 if croc else .01) or lift < .09:
+		_fail("Sliding turn on " + actor.kind)
 
 
 func _stride(actor: Node3D) -> void:

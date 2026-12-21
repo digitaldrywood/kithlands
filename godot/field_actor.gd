@@ -56,7 +56,7 @@ const WOLF_TURN_RATE := 7.2
 const PATROL_TURN_RATE := {
 	"bat": 10., "boss": 6.5, "archivist": 5.5, "wolf": WOLF_TURN_RATE,
 	"reef_mantis": 7.8, "kiln_newt": 6.4, "goblin": 9., "slime": 6.,
-	"lockjaw": 5.8, "tollkeeper": 6.2
+	"lockjaw": 4.6, "tollkeeper": 4.2
 }
 const STRIKE_TURN_RATE := 11.5
 const BOW_TURN_RATE := 16.5

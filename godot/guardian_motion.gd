@@ -12,6 +12,7 @@ var _sting := 0.
 var _lag := 0.
 var _offset := Vector3.ZERO
 var _heading := Vector3.BACK
+var _arc := 0.
 
 
 func bind(body: Node3D) -> void:
@@ -25,18 +26,31 @@ func reset() -> void:
 	_sting = 0.
 	_lag = 0.
 	_speed = 0.
+	_heading = Vector3.BACK
+	_arc = 0.
+
+
+func travel(actor, movement: Vector3, turn: float, dt: float) -> void:
+	var croc: bool = actor.kind == "lockjaw"
+	var length := .588 if croc else .412
+	var angle := 1.05 if croc else .78
+	var rotation := clampf(turn, -dt * 4.6, dt * 4.6)
+	var straight := movement.length() * STANCE / length
+	var cycles := Vector2(straight, rotation / angle).length()
+	if cycles > .000001:
+		var response := 1. - exp(-dt * 24.)
+		_heading = _heading.lerp(movement * (STANCE / (cycles * length)), response)
+		_arc = lerpf(_arc, rotation / cycles, response)
+	_time = fposmod(_time + cycles, 1.)
+	var pivot := smoothstep(.1, 1.8, absf(rotation) / maxf(.001, dt))
+	_speed = lerpf(_speed, maxf(actor.motion, pivot), 1. - exp(-dt * 13.))
 
 
 func advance(
-	actor, travel: Vector3, dt: float, hit: float, open: float, effort: float, flinch: float
+	actor, dt: float, hit: float, open: float, effort: float, flinch: float
 ) -> void:
 	var lunge: bool = actor.kind == "lockjaw"
-	var motion: float = actor.motion
-	if travel.length_squared() > .000001:
-		_heading = _heading.lerp(travel.normalized(), 1. - exp(-dt * 24.))
 	var stride := .588 if lunge else .412
-	_time = fposmod(_time + travel.length() * STANCE / stride, 1.)
-	_speed = lerpf(_speed, motion, 1. - exp(-dt * 13.))
 	var phase: float = actor.phase
 	# Choose the striking side while both claws are still at rest. Let the
 	# lantern and the linked tail carry on moving after the shell recovers.
@@ -83,7 +97,11 @@ func _plant(part: Node3D, rest: Vector3, offset: float, stride: float, croc: boo
 	var swing := clampf((t - STANCE) / (1. - STANCE), 0., 1.)
 	var step := (.5 + (smoothstep(0., 1., swing) - t) / STANCE) * stride * _speed
 	var lift := sin(swing * PI) ** 2 * .125 * _speed
-	var target := rest + part.position + _heading * step - _offset
+	var turning := smoothstep(.02, .82, absf(_arc)) * _speed if croc else 0.
+	if turning > 0.:
+		rest = rest.lerp(Vector3(.323 * signf(rest.x), -.414, rest.z), turning)
+	var contact := rest + part.position
+	var target := contact.rotated(Vector3.UP, _arc * STANCE * step / stride) + _heading * step - _offset
 	if croc:
 		# A splayed foot rolls over its outer toe during the lunge.
 		target.y += maxf(0., _offset.z) * (.277 if rest.z > 0. else .232)
@@ -101,7 +119,14 @@ func _plant(part: Node3D, rest: Vector3, offset: float, stride: float, croc: boo
 		for attempt in 3:
 			var down := part.quaternion.inverse() * -up
 			length = (base - lift) / maxf(.1, _depth(rest, down))
-			if length >= .8 or attempt == 2:
+			if attempt == 2:
+				break
+			if turning > 0. and length >= .8:
+				var error := reach.length() / rest.length() - length
+				reach += up * (turning * error * rest.length_squared() / maxf(.2, base))
+				part.quaternion = Quaternion(rest.normalized(), reach.normalized())
+				continue
+			if length >= .8:
 				break
 			# On a tight turn open the hip instead of compressing the
 			# entire trailing leg into the flank.
