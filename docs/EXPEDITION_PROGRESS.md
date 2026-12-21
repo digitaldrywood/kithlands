@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Watching a second attacker
+
+In the Ninth Lock, Alden kept the Ink moth selected while Rook cast Wildfire at Scrip. Hovering over Scrip [used to cover the moth](proofs/expedition-rival-4JPq5cqj/before.webp). In 42417be3 the [card sits below the fight](proofs/expedition-rival-4JPq5cqj/split.webp) and reports Scrip’s health and who he is attacking. The warning, card and overhead label agreed at [1.3 seconds](proofs/expedition-rival-4JPq5cqj/windup.webp) and [0.8 seconds](proofs/expedition-rival-4JPq5cqj/countdown.webp). [After release](proofs/expedition-rival-4JPq5cqj/released.webp) the card showed Alden again. When a card cannot fit, the brackets still identify the enemy.
+
+Inspected the headless Chrome run of node client/e2e/expedition-party-battle.mjs 22483 --split-cast --hover-rival. The disposable save staged the next attack at four seconds and one prior hit. The server handled targeting, casting and damage. The baseline used the earlier split fight without the timed follow-up. Godot headless field_cast_impact_test.gd, field_reticle_test.gd, field_pick_test.gd, field_sign_test.gd and field_target_test.gd passed, along with Node syntax and Prettier checks. The Mac app passed signature verification and headless creation, arrival and shutdown. Native graphics verification remains open. The full Go suite started at ae100a1c is still running.
+
 ## December 21 · Choosing a foe with the mouse
 
 In ae100a1c the same picker drives the [hover preview](proofs/expedition-hover-CGvHem4D/hover.webp) and mouse click. A pair of pale brackets shows the enemy. Its portrait, name, level and controls appear when there’s room. [Moving away](proofs/expedition-hover-CGvHem4D/clear.webp) clears the preview. [Selecting Vesper](proofs/expedition-hover-CGvHem4D/selected.webp) at 6.3 m left the party still and outside combat. [Right-clicking](proofs/expedition-hover-CGvHem4D/attack.webp) started pursuit. Normal attacks in reach and enemy aggression still apply.

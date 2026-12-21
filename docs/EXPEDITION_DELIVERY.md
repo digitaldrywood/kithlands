@@ -1,8 +1,8 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build ae100a1c. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build 42417be3. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-Hover over an unselected enemy to [check your aim](EXPEDITION_PROGRESS.md#december-21--choosing-a-foe-with-the-mouse). Left-click to select, right-click to attack. Use Tab to scout without ordering an attack. Enemies can still notice you.
+Hover over an unselected enemy to [check your aim](EXPEDITION_PROGRESS.md#december-21--choosing-a-foe-with-the-mouse). Left-click to select, right-click to attack. Use Tab to scout without ordering an attack. Enemies can still notice you. In combat, hover over [another attacker](EXPEDITION_PROGRESS.md#december-21--watching-a-second-attacker) to see health, target, and cast or stun time without changing your selection.
 
 At the mill, accept The night watch and Something warm from Elin. Cook mint broth and bring it back after one or both patrols. Choose Something warm first. Elin’s [reply](EXPEDITION_PROGRESS.md#december-21--supper-at-the-bridge) changes with your progress. You can review the watch before claiming its reward.
 
@@ -162,7 +162,7 @@ At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). Port 19728 uses expedition-dev.json, port 22114 uses expedition-preview.json and the Mac app keeps separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22478/Kithlands.app) to play the same changes as the browser build at ae100a1c. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22484/Kithlands.app) to play the same changes as the browser build at 42417be3. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
