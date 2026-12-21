@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Seeing nearby landmarks
+
+On homeland maps larger than 96 metres deep, choose Nearby map to center the chart on the party. In 732172f8, compare [Glasshouse Hollow](proofs/expedition-nearby-diDvE0WW/fenn-speaker-map.webp) with [the roads around Pip](proofs/expedition-nearby-diDvE0WW/fenn-nearby-map.webp), and [Ashfall Orchard](proofs/expedition-nearby-diDvE0WW/rook-speaker-map.webp) with [the shrine near Ash](proofs/expedition-nearby-diDvE0WW/rook-nearby-map.webp). Region map restores the overview. Closing the map also resets the view.
+
+Ran `node client/e2e/expedition-turn.mjs 22810 --hero=fenn --opening --resident-reminder --speaker-map --nearby-map` and repeated with `--hero=rook --portrait` in headless Chrome. Inspected both views. The tests compared the returned chart with the original, checked unchanged party position and guidance, and verified the resident’s reminder. Ran `godot --headless --path godot --script "$PWD/scripts/atlas_test.gd" --quit-after 150` for projection, hidden terrain, offscreen trails and closing. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-turn.mjs` passed.
+
 ## December 21 · Short steps on a mount
 
 In bbcacfa2, tap A or D while stationary. The stepping pair lifts according to the remaining angle between its planted heading and expected placement. The rider follows a smaller saddle rise. Compare the bay [before](proofs/expedition-pivot-0izTBFSa/before.webp), [after](proofs/expedition-pivot-0izTBFSa/after.webp) and [turning steadily](proofs/expedition-pivot-0izTBFSa/turn.webp).
