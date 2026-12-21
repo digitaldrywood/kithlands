@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Recognizing supplies
+
+Build 79ec0f5c uses one [sheet of 24 icons](proofs/expedition-supplies-b8WVeQ3a/sheet.png) for the materials catalog. Compared the artwork at [36 pixels per item](proofs/expedition-supplies-b8WVeQ3a/mini.png). Find [mint and sage at Bram’s](proofs/expedition-supplies-b8WVeQ3a/trade.webp), select [seed packets](proofs/expedition-supplies-b8WVeQ3a/stock.webp), or open Bags → Goods for [Moonblossom and amber](proofs/expedition-supplies-b8WVeQ3a/goods.webp) and [brown trout](proofs/expedition-supplies-b8WVeQ3a/bag.webp). Item artwork follows the material ID. Herbalism markers on maps retain the shared profession symbol.
+
+In headless Chrome ran `node client/e2e/expedition-mount.mjs 22777 --switch-jump --trade --supplies` using a copy of TestMountFixture. Ran `node client/e2e/expedition-loot.mjs 22777 --supplies` with a [three-herb test drop](proofs/expedition-supplies-b8WVeQ3a/reading.webp) and verified the quantities credited to the bags and [pickup receipt](proofs/expedition-supplies-b8WVeQ3a/collected.webp). This fixture has no effect on actual monster rewards. The same loot script passed with `--walking` and `--camp --inspect` for equipment and Bell ash. Ran headless field_gear_test.gd, field_loot_window_test.gd, field_satchel_compare_test.gd, gear_tooltip_test.gd and quest_sheet_test.gd. All 24 materials were distinct at bag size. Five targeted client tests, the client build and Prettier on both browser tests passed.
+
+The first 128 px tiles grew the core pack by 345,268 bytes. At 72 px the increase is 166,996 bytes raw and 165,962 bytes with Brotli compared with build 22775. Checked raw and compressed responses from the preview against build 22777.
+
 ## December 21 · Bram at the counter
 
 In b85985ad Bram is an interaction target from head to boots. Previously a close click at his head or legs missed and a click on his torso could hit the market marker instead. In headless Chrome, right-clicking [Bram’s head](proofs/expedition-bram-UbH4inKK/landed.webp) after switching to Rook opened [Trade](proofs/expedition-bram-UbH4inKK/trade.webp) without starting a route or changing leaders. His shoulder still partly overlaps Rook at close zoom in the test save, which starts the party on the market point.
