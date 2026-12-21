@@ -45,6 +45,50 @@ func TestStarterRewardsSurviveBulkDisposal(t *testing.T) {
 	}
 }
 
+func TestWatchRewardSurvivesBulkDisposal(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:letter", 1)
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:watch") {
+		t.Fatal("missing watch offer")
+	}
+	f.questKill(f.foe("mill_bat"))
+	f.questKill(f.foe("stalker"))
+	if !f.questAction("quest:watch") || len(f.Equipment) == 0 {
+		t.Fatal("missing watch reward")
+	}
+	f.Recent = nil
+	f = reloadOrders(t, f)
+	gift := f.Equipment[len(f.Equipment)-1]
+	if gift.ID == "" || f.PaidQuests["watch"].GearID != gift.ID || gift.Slot != "hands" {
+		t.Fatal("lost watch gloves receipt", gift.ID)
+	}
+	better, extra := gift, gift
+	better.ID, extra.ID = "gear-upgrade", "gear-extra"
+	better.Mana++
+	f.warp(f.place("market").point)
+	for _, action := range []string{"surplus:", "reclaim:"} {
+		f.Equipment = []fieldItem{better, gift, extra}
+		review := f.frame(false)
+		if !better.covers(gift) || !slices.Equal(review.Surplus, []string{extra.ID}) {
+			t.Fatal("expected only the ordinary gloves in bulk review", review.Surplus)
+		}
+		offer := f.gearOffer(gift, "market")
+		info := f.describeGear(gift, &review, nil, gearBills{})
+		if offer == nil || !strings.Contains(offer.Detail, "one-time") || !strings.Contains(info.SalvageHint, "one-time") {
+			t.Fatal("missing individual disposal warning", gift.ID)
+		}
+		f.commerce(action + gift.ID + "," + extra.ID)
+		if len(f.Equipment) != 3 {
+			t.Fatal("stale review removed the watch reward", action)
+		}
+		f.commerce(action + extra.ID)
+		if len(f.Equipment) != 2 || f.Equipment[1] != gift {
+			t.Fatal("expected to keep the watch reward", action)
+		}
+	}
+}
+
 func TestHeirloomReceiptMigration(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")

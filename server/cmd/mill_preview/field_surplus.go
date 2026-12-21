@@ -31,6 +31,11 @@ func (f *fieldSession) oneTimeReward(g fieldItem) string {
 	if f.companionKeepsake(g) != nil {
 		return "This is a one-time companion reward."
 	}
+	for _, paid := range f.PaidQuests {
+		if g.ID != "" && paid.GearID == g.ID {
+			return "This is a one-time reward from " + paid.Name + "."
+		}
+	}
 	return ""
 }
 
