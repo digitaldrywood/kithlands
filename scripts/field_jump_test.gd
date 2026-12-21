@@ -195,6 +195,15 @@ func _run() -> void:
 		if "--foot-bridge" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if OS.get_cmdline_user_args().is_empty() or "--jump-turns" in OS.get_cmdline_user_args():
+		for story in data.stories:
+			if story.id != "fenn":
+				for hz in [30, 60, 120]:
+					for side in [-1., 1.]:
+						_jump_turn(story.jump, hz, side)
+		if "--jump-turns" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--running" in OS.get_cmdline_user_args():
 		for story in data.stories:
 			if story.id != "fenn":
@@ -2388,6 +2397,47 @@ func _hillside(profile: Dictionary, rate: int, reverse: bool, turn: int, late: b
 	print("%s launch %.5f land %.5f low %.5f slip %.5f" % [label, gap_at_launch, gap_at_landing, low, drift])
 	check(absf(gap_at_launch) < .01 and absf(gap_at_landing) < .01 and low > -.002 and drift < .003, label + " bad support")
 	runner.free()
+
+
+func _jump_turn(profile: Dictionary, rate: int, side: float) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": profile.style, "x": 0., "z": 0.}, false)
+	var dt := 1. / rate
+	for tick in rate:
+		actor._process(dt)
+	var start := actor.rotation.y
+	check(actor.jump(profile, false), profile.style + " standing jump refused")
+	var arc = actor.bones.leap
+	var soles := _soles(actor)
+	var landing_gap := INF
+	var airborne_steps := 0
+	var planted_turn := 0.
+	var turn := 0.
+	for tick in rate * 2:
+		var before := actor.rotation.y
+		var goal := start + side * minf(2.45, (tick + 1) * dt * 3.5)
+		actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, goal)
+		actor._process(dt)
+		if actor.jumping:
+			if arc.flight > 0. and arc.flight < 1.:
+				if actor.bones._pivot_step < 1.:
+					airborne_steps += 1
+				turn += side * angle_difference(before, actor.rotation.y)
+			else:
+				planted_turn += absf(angle_difference(before, actor.rotation.y))
+				if arc.flight >= 1. and is_inf(landing_gap):
+					for leg in actor.bones._legs:
+						var boot: Transform3D = actor.bones.global_transform * actor.bones.get_bone_global_pose(leg.foot)
+						for sole in boot * soles[leg.foot]:
+							landing_gap = minf(landing_gap, sole.y)
+	var label := "%s %d Hz side %d air steps %d planted %.3f flight %.3f" % [profile.style, rate, side, airborne_steps, planted_turn, turn]
+	print(label)
+	check(absf(landing_gap) < .009, label + " landing gap " + str(landing_gap))
+	check(airborne_steps == 0 and planted_turn < .001 and turn > 1., label)
+	check(absf(angle_difference(actor.rotation.y, start + side * 2.45)) < .005, label + " missed heading")
+	actor.free()
 
 
 func _running_rates(profile: Dictionary) -> void:

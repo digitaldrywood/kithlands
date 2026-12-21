@@ -596,7 +596,7 @@ func _pace(dt: float, motion: float) -> void:
 	if (
 		not advancing and not _swimmer and draw_turn == 0.
 		and (_moved or engaged or steering or _pivot_step < 1. or _replant)
-		and not riding
+		and not riding and (not leap or leap.flight <= 0. or leap.flight >= 1.)
 		and fallen == 0. and _work < .05 and _plant < .05 and not study
 	):
 		_pivot_angle = _pivot_angle * exp(-dt * 3.) + yaw

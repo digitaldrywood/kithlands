@@ -1869,7 +1869,25 @@ for (const [hero, skill] of subjects) {
       await shot("ground");
       const start = await position();
       await page.keyboard.press("Space");
-      if (process.argv.includes("--arc")) {
+      if (process.argv.includes("--jump-turn")) {
+        const times = [];
+        const launched = performance.now();
+        await page.keyboard.down("a");
+        try {
+          while (performance.now() - launched < 940) {
+            times.push(Math.round(performance.now() - launched));
+            await page.screenshot({
+              path: join(dir, "pivot-" + times.length + ".jpg"),
+              clip: { x: 420, y: 80, width: 440, height: 540 },
+              quality: 92,
+            });
+          }
+        } finally {
+          await page.keyboard.up("a");
+        }
+        assert(times.length >= 5);
+        console.log(hero, "standing turn samples ms", times.join(" "));
+      } else if (process.argv.includes("--arc")) {
         for (let frame = 0; frame < 12; frame++) {
           await shot("arc-" + frame);
           await page.waitForTimeout(16);

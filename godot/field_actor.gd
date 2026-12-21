@@ -812,10 +812,11 @@ func _process(dt: float) -> void:
 			rotation.y = rotate_toward(rotation.y, target, dt * PATROL_TURN_RATE[kind])
 		elif hostile or working or attack > 0.:
 			rotation.y = target
-		elif mount and jumping and speed <= .06:
+		elif jumping and speed <= .06 and (mount or kind != "fenn"):
 			var flight: float = bones.leap.flight
 			var airborne := smoothstep(0., .14, flight) * (1. - smoothstep(.83, 1., flight))
-			rotation.y = rotate_toward(rotation.y, target, dt * 4. * airborne)
+			var air_rate := 4. if mount else 8.
+			rotation.y = rotate_toward(rotation.y, target, dt * air_rate * airborne)
 		elif mount and speed <= .06 and mount.settling():
 			glance = clampf(angle_difference(prior_yaw, facing), -.23, .23)
 		elif listening or (mount and speed <= .06):
