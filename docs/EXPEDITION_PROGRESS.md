@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · The vial table at close range
+
+The four blocks on the [Glasshouse return](proofs/expedition-coals-zyr2PFwt/feet.webp) were the legs of the table at Fenn’s first quest. The floor cutoff in the camera mask kept the feet of the table after the top disappeared. In a9efc9df the thirteen displays with this footprint fade as whole objects when someone overlaps them or the top obscures the party. Compare [normal distance](proofs/expedition-tables-Ck1qn22d/normal.webp) and [close zoom](proofs/expedition-tables-Ck1qn22d/zoom.webp). Each pair shows the older view above the new one. An intermediate version also faded the table at the interaction point. Narrowing the overlap fixed that [on approach](proofs/expedition-tables-Ck1qn22d/vials.webp).
+
+TestRenewalJourney supplied completed saves for node client/e2e/expedition-landmarks.mjs 22654. Inspected Ashfall and Glasshouse in headless Chrome. A distant click from spawn did not open the offer. Ran node client/e2e/expedition-turn.mjs 22654 --hero=fenn --opening --arrival-pair --vials to walk up, right-click the bottles and accept the quest. Checked the mesh corners and material assignment across all nine homelands with godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_exterior_test.gd" and a private init frame. Also passed field_sign_test.gd, Prettier, 32 client interaction and quest text tests, and npm run build. Both local servers served the updated pack and both saves matched their backups. The geometry check covers thirteen displays. The browser overlap comparison covers Fenn’s table.
+
 ## December 21 · Three coals in the road
 
 In b7e43ced the road through Ashfall shows [the mother tree’s three coals](proofs/expedition-coals-zyr2PFwt/road.webp). The first row shows the old brass markings. The next rows show the ember jar, the coal recovered from the Cinderling and the third coal from the Last Bloom. The existing chapter record supplies the count on reload and return. Reaching camp clears the chapter field. The pavement shares one mesh and keeps the ash prints separate.

@@ -1,8 +1,12 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build b7e43ced. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build a9efc9df. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22652/Kithlands.app) to play the same changes as the browser build at b7e43ced. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22655/Kithlands.app) to play the same changes as the browser build at a9efc9df. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
+## Start Fenn’s investigation
+
+Walk up to the [table of discarded vials](proofs/expedition-tables-Ck1qn22d/vials.webp) under the gold exclamation mark. Right-click a bottle or press F, then choose Accept quest. If you are standing inside the table, take a step back to see it again.
 
 ## Read the road in Ashfall Orchard
 
