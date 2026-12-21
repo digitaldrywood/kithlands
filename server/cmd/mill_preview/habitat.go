@@ -109,6 +109,22 @@ func (f *fieldSession) approachMark(e *foeState, travel, dt float64) {
 	}
 }
 
+func (f *fieldSession) isNewtPulse(e *foeState) bool {
+	n := f.natives[e.ID]
+	return n != nil && n.habitat.Motion == "vent" && e.Cast == n.habitat.Pulse.Name && !f.Contract.owns(e.ID)
+}
+
+func (f *fieldSession) pendingPulse(e *foeState) float64 {
+	if e == nil || !liveBlast(e) || e.Returning || f.Contract.owns(e.ID) {
+		return 0
+	}
+	n := f.natives[e.ID]
+	if n == nil || n.habitat.Motion != "vent" || e.Cast != n.Cast {
+		return 0
+	}
+	return n.habitat.Pulse.Radius
+}
+
 func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool, bool) {
 	if e.Returning || f.Contract.owns(e.ID) {
 		return "", 0, false, false

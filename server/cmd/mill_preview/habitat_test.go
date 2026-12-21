@@ -315,6 +315,59 @@ func TestHabitatWarningReentry(t *testing.T) {
 	}
 }
 
+func TestHabitatPulseHandoff(t *testing.T) {
+	for _, step := range []int{1, 3} {
+		f := contractParty(t, "rook")
+		pulse(f, fieldCommand{Action: "story:visit:rook"})
+		d := f.story("rook")
+		id := d.stepID(step)
+		e := f.foe(id)
+		if e == nil {
+			t.Fatal("missing newt on return visit", id)
+		}
+		f.warp(e.add(point{-3, 0}))
+		f.Target = id
+		f.Leader = tank
+		f.Members[tank] = e.add(point{-3, 0})
+		f.Members[healer] = e.add(point{-3, 3})
+		f.Members[striker] = e.add(point{-4, -3})
+		index := slices.IndexFunc(f.Foes, func(v foeState) bool { return v.ID == id })
+		f.advanceFoe(index, .1)
+		if f.Visiting != "rook" || f.Progress.Size != 3 || !liveBlast(e) {
+			t.Fatal(id, f.Visiting, f.Progress.Size, e.Cast)
+		}
+		f.handoff(healer)
+		leader := f.anchor()
+		first := point{e.AOEX, e.AOEZ}
+		firstRadius := e.Radius
+		hp := f.Progress.HP
+		for tick := 0; tick < 60 && e.Cast != d.Habitat.Pulse.Name; tick++ {
+			before := f.Members[tank]
+			f.move(.05)
+			if leader != f.anchor() || before.dist(f.Members[tank]) > .05*f.moveSpeed(tank)+1e-6 {
+				t.Fatal("lost manual control or exceeded movement budget", id, tick)
+			}
+			f.advanceFoe(index, .05)
+		}
+		if e.Cast != d.Habitat.Pulse.Name || f.pendingPulse(e) != 0 {
+			t.Fatal(id, "pulse failed to replace opening blast", e.Cast)
+		}
+		if f.insideImpact(tank, first, firstRadius) || f.insideImpact(tank, e.point, d.Habitat.Pulse.Radius) {
+			t.Fatalf("%s tank exposed after handoff at %.2f from first blast and %.2f from pulse", id, first.dist(f.Members[tank]), e.dist(f.Members[tank]))
+		}
+		for tick := 0; tick < 60 && liveBlast(e); tick++ {
+			f.move(.05)
+			if tick > 6 && e.dist(f.Members[tank]) < e.Radius+.35 {
+				t.Fatal(id, "tank crowded the pulse rim", e.dist(f.Members[tank]))
+			}
+			f.advanceFoe(index, .05)
+		}
+		if e.Stun <= 0 || hp != f.Progress.HP || leader != f.anchor() {
+			t.Fatal(id, "failed to dodge both blasts", hp, f.Progress.HP, e.Stun)
+		}
+	}
+}
+
 func TestHabitatPulseApproach(t *testing.T) {
 	f, i := nativeTrial(t, "rook")
 	e := &f.Foes[i]

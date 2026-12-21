@@ -265,6 +265,9 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 		const clearance = .55
 		if block := f.nearBlast(next, clearance); block != nil {
 			center := point{block.AOEX, block.AOEZ}
+			if block == focus && f.isNewtPulse(block) && next.dist(center) <= at.dist(center) {
+				return f.safeOutwardStep(at, center, block.Radius+clearance, step)
+			}
 			if reach > 3 && goal.dist(center) <= block.Radius && f.mesh.clear(center, goal) {
 				return f.safeOutwardStep(at, center, block.Radius+clearance, step)
 			}
@@ -277,8 +280,15 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 				return f.skirtBlast(at, goal, danger, step, reach > 3)
 			}
 		}
+		if radius := f.pendingPulse(focus); radius > 0 && focus.dist(next) <= radius+clearance && f.mesh.clear(focus.point, next) {
+			if focus.dist(next) > focus.dist(at) {
+				return next
+			}
+			return f.safeOutwardStep(at, focus.point, radius+clearance, step)
+		}
 		return next
 	}
+	pulse := f.pendingPulse(e)
 	speed := f.moveSpeed(member)
 	backline := reach > 3
 	var threats []point
@@ -309,6 +319,9 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 			end := center.add(point{c, s}.mul(warning.Radius + .22))
 			lead := end.dist(f.anchor())
 			score := at.dist(end) + .12*next.dist(end) + .06*lead
+			if pulse > 0 && e.dist(end) <= pulse+.22 && f.mesh.clear(e.point, end) {
+				score += pulse + .22 - e.dist(end)
+			}
 			if hits == 0 && outside == 0 && (lead > limit || exposed == 0 && pulls == 0 && score >= cost) {
 				continue
 			}
