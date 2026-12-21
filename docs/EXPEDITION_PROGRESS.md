@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Active techniques
+
+Build 950ccd57 marks the active technique and skips it with arrow keys. Choosing it again leaves the save and last message alone. Compare [Rime](proofs/expedition-lessons-Y4JPTXNy/vara-trained.webp) with [Icebreaker](proofs/expedition-lessons-Y4JPTXNy/vara-remembered.webp) and [Red tide](proofs/expedition-lessons-Y4JPTXNy/sol-trained.webp) with [Ebb](proofs/expedition-lessons-Y4JPTXNy/sol-remembered.webp). At level two the first pair of bonuses now reaches combat. Rime extends the root from 1.6 to 2 seconds and Red tide raises the drain cap from 4 to 6 health. Both disappear on retraining.
+
+TestApprenticeLessons exercised casts before, during and after the choice. Apprentice, homeland visit and training, migration, talent, threat and balance checks passed. Inspected four Chrome trainer flows including [Ashfall](proofs/expedition-lessons-Y4JPTXNy/rook-remembered.webp) and [Glasshouse](proofs/expedition-lessons-Y4JPTXNy/fenn-remembered.webp). One portrait run missed its first key. Capturing the reopened screen before input let both keyboard and emulated touch runs complete. The local Mac app passed signature and headless arrival checks. Both browser packages matched and both development saves were unchanged. The full Go run started before these changes.
+
 ## December 20 · Waiting for a promise
 
 Build 910e5afe gives each of the 18 choices a trainer greeting while the work is underway. Compare Ash’s [clay jars](proofs/expedition-promise-y0UUl86X/rook-waiting.webp) and [gift of a coal](proofs/expedition-promise-y0UUl86X/rook-reunion.webp) with Pip’s [unstamped bottles](proofs/expedition-promise-y0UUl86X/fenn-waiting.webp) and [first patient](proofs/expedition-promise-y0UUl86X/fenn-reunion.webp). Returning after homecoming preserves the result, including on replay. Training stays available throughout.
