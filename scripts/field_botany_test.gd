@@ -46,6 +46,22 @@ func _initialize() -> void:
 		return fail("Basalt columns would cover the vent")
 	if Shelves.fits_bluff(Vector2(-4.6, 4.), 1., vents) or not Shelves.fits_bluff(Vector2(-4.6, 4.), .8, vents):
 		return fail("Column clearance must respect both formation sizes")
+	var near_tree := Transform3D(Basis(Vector3.UP, .72), Vector3(-5., -.27, 4.))
+	var far_tree := near_tree.translated(Vector3(8., 0., 0.))
+	var trees := [near_tree, far_tree]
+	var lava := PackedVector2Array()
+	lava.resize(93 * 155)
+	Shelves.temper_orchard({["Cinder", 0, 0]: trees}, vents, Vector2.ZERO, lava)
+	if trees[0] != near_tree:
+		return fail("Keep the fruit-bearing orchard intact on solid ground")
+	lava.fill(Vector2(0., -.15))
+	Shelves.temper_orchard({["Cinder", 0, 0]: trees}, vents, Vector2.ZERO, lava)
+	if trees[0].origin != near_tree.origin or not trees[0].basis.is_equal_approx(near_tree.basis.scaled(Vector3.ONE * .52)) or trees[1] != far_tree:
+		return fail("Vent heat should stunt nearby trees without moving roots or changing distant trees")
+	var roots := preload("res://caldera_shores.gd").new("vent-roots")
+	roots._root_ball(Vector2(-5., 4.), trees[0], lava, 1.)
+	if roots._points.is_empty():
+		return fail("Short trees on hot banks need exposed roots")
 	if not _orchard_roots():
 		return fail("Check root clearance and independent orchard culling")
 	if not _ribbon_beds():

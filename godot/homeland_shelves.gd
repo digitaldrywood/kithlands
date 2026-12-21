@@ -96,6 +96,26 @@ static func vent_clearance(batches: Dictionary) -> PackedVector3Array:
 	return vents
 
 
+static func temper_orchard(batches: Dictionary, vents: PackedVector3Array, center: Vector2, shore: PackedVector2Array) -> void:
+	for key in batches:
+		if key[0] != "Cinder":
+			continue
+		var trees: Array = batches[key]
+		for i in trees.size():
+			var tree: Transform3D = trees[i]
+			var root := Vector2(tree.origin.x, tree.origin.z)
+			if LAND.height_at(root - center, shore) > LAND.LEVEL + .12:
+				continue
+			var clearance := INF
+			for vent in vents:
+				clearance = minf(clearance, root.distance_to(Vector2(vent.x, vent.y)) - vent.z)
+			if clearance < 3.8:
+				var height := lerpf(.52, 1.32, smoothstep(1.95, 3.8, clearance))
+				var factor := minf(1., height / tree.basis.y.length())
+				tree.basis = tree.basis.scaled(Vector3.ONE * factor)
+				trees[i] = tree
+
+
 static func fits_bluff(p: Vector2, scale: float, vents: PackedVector3Array) -> bool:
 	for vent in vents:
 		var radius := 2.25 * scale + vent.z
@@ -121,6 +141,8 @@ static func build(
 		PROFILE.new(id + "-low").carve(id, false), PROFILE.new(id + "-high").carve(id, true)
 	]
 	var vents := vent_clearance(region.batches) if id == "rook" else PackedVector3Array()
+	if not vents.is_empty():
+		temper_orchard(region.batches, vents, chapter.center, shore)
 	var batches := {}
 	for ix in range(-9, 10):
 		for iz in range(-14, 15):
