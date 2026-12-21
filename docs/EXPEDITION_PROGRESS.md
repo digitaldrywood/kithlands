@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Guardian irises
+
+In 3d7319e8 [Lockjaw’s slit pupils](proofs/expedition-irises-ustLQNno/fenn.webp) and [the Tollkeeper’s round pupils](proofs/expedition-irises-ustLQNno/rook.webp) catch light from the scene. Before is on the left. The old eyes shared the lantern’s emissive material. The Blender generator now builds the pupil and radial pigment into a continuous curved surface. The lantern keeps its glow. The Sunwash and frontier packs grew by 7,068 and 5,319 bytes respectively.
+
+Generated with Blender in the background using art/river_guardians.py and an isolated PREDATOR_DIR. Compared both GLBs, all node transforms and untouched mesh data against the previous assets. FIELD_GUARDIAN_TURN=1 node client/e2e/expedition-benchmark.mjs 22627 matched all 40 phase and yaw samples from 22623. Inspected three angles per creature in Chrome. The first export lost the horn colors. The regression check failed on twelve meshes until the renderer read the existing vertex color channel. Headless field_reactions_test.gd, field_creature_contact_test.gd, field_patrol_test.gd, field_motion_test.gd and field_landing_test.gd passed. Local Mac signature and headless launch passed. Both development saves matched their backups.
+
 ## December 21 · Footing through guardian turns
 
 In 159c46c9 [Lockjaw](proofs/expedition-guardian-turn-qPz8gICl/fenn.webp) and [the Tollkeeper](proofs/expedition-guardian-turn-qPz8gICl/rook.webp) step around their planted limbs while turning. Both sequences use 20 samples through a stationary target change. The crab alternates tripods and the crocodile shifts onto the heel pad while turning. Strike timing stays unchanged.

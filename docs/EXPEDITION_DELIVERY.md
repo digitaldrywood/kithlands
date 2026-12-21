@@ -1,6 +1,36 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 159c46c9. [Watch the guardians turn](EXPEDITION_PROGRESS.md#december-21--footing-through-guardian-turns) when you change sides. [Track the next lead](EXPEDITION_PROGRESS.md#december-21--following-a-lead-after-a-turn-in) when you hand in the cable. [Ask Linn about the cart](EXPEDITION_PROGRESS.md#december-21--linns-repair-instructions) once you have the edge. [Look for the brass leaves](EXPEDITION_PROGRESS.md#december-21--the-last-bloom-planter) around the Last Bloom. At Tess’s stall, [switch to a trained alchemist](EXPEDITION_PROGRESS.md#december-21--choosing-a-party-crafter) to save the commission fee. Check [the new brazier](EXPEDITION_PROGRESS.md#december-21--coals-at-the-bread-stall) after completing Kit’s bread route. [Talk to Kit at close zoom](EXPEDITION_PROGRESS.md#december-21--keeping-both-speakers-in-view) using F or the interaction button. Watch [Fenn’s school of fish](EXPEDITION_PROGRESS.md#december-21--swimming-across-sightlines) above the plaza. Hover or hold a party portrait to see [overlapping attacks](EXPEDITION_PROGRESS.md#december-21--overlapping-warnings). Watch the Copper Thief’s [Rockfall and stone throw](EXPEDITION_PROGRESS.md#december-21--one-impact-for-rockfall). Ask Miner Linn for A sharper edge to [free the quarry cart](EXPEDITION_PROGRESS.md#december-21--freeing-the-quarry-cart). After a late lesson, [watch the instructor walk around your party](EXPEDITION_PROGRESS.md#december-21--passing-the-party). [Check the target panel](EXPEDITION_PROGRESS.md#december-21--keeping-the-attacker-visible) when a creature notices you. Watch [Lockjaw and the Toll Collector step](EXPEDITION_PROGRESS.md#december-21--guardian-foot-contact). This build includes [longer journal titles](EXPEDITION_PROGRESS.md#december-21--quest-titles-in-the-journal) and [smaller browser graphics buffers](EXPEDITION_PROGRESS.md#december-21--browser-canvas-memory). Refresh an older tab to load the update. Press F1, F2 or F3 or tap a party portrait to switch heroes. The notice shows the new leader above the orders your previous hero resumed. When you move out of your target’s attack circle, look under the cast bar for “Outside the circle”. Keep watching the ground for other attacks. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build 3d7319e8. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+
+[Open the local Apple silicon app](../client/tmp/expedition-22629/Kithlands.app) to play the same changes as the browser build at 3d7319e8. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
+## Save and switch heroes
+
+Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it.
+
+Press F1, F2 or F3 or tap a party portrait to switch heroes. The notice shows the new leader above the orders your previous hero resumed.
+
+## Combat and creature movement
+
+[Check the target panel](EXPEDITION_PROGRESS.md#december-21--keeping-the-attacker-visible) when a creature notices you. When you move out of your target’s attack circle, look under the cast bar for “Outside the circle”. Keep watching the ground for other attacks.
+
+Hover or hold a party portrait to see [overlapping attacks](EXPEDITION_PROGRESS.md#december-21--overlapping-warnings). Watch the Copper Thief’s [Rockfall and stone throw](EXPEDITION_PROGRESS.md#december-21--one-impact-for-rockfall).
+
+Watch [Lockjaw and the Toll Collector step](EXPEDITION_PROGRESS.md#december-21--guardian-foot-contact). [Watch the guardians turn](EXPEDITION_PROGRESS.md#december-21--footing-through-guardian-turns) when you change sides. Compare [Lockjaw’s pupils](proofs/expedition-irises-ustLQNno/fenn.webp) and [the Tollkeeper’s irises](proofs/expedition-irises-ustLQNno/rook.webp) before and after the change.
+
+## Quest leads and crafting
+
+Ask Miner Linn for A sharper edge to [free the quarry cart](EXPEDITION_PROGRESS.md#december-21--freeing-the-quarry-cart). [Ask Linn about the cart](EXPEDITION_PROGRESS.md#december-21--linns-repair-instructions) once you have the edge. [Track the next lead](EXPEDITION_PROGRESS.md#december-21--following-a-lead-after-a-turn-in) when you hand in the cable.
+
+At Tess’s stall, [switch to a trained alchemist](EXPEDITION_PROGRESS.md#december-21--choosing-a-party-crafter) to save the commission fee. After a late lesson, [watch the instructor walk around your party](EXPEDITION_PROGRESS.md#december-21--passing-the-party).
+
+## Starter areas
+
+[Talk to Kit at close zoom](EXPEDITION_PROGRESS.md#december-21--keeping-both-speakers-in-view) using F or the interaction button. Check [the new brazier](EXPEDITION_PROGRESS.md#december-21--coals-at-the-bread-stall) after completing Kit’s bread route.
+
+Watch [Fenn’s school of fish](EXPEDITION_PROGRESS.md#december-21--swimming-across-sightlines) above the plaza. [Look for the brass leaves](EXPEDITION_PROGRESS.md#december-21--the-last-bloom-planter) around the Last Bloom.
+
+This build includes [longer journal titles](EXPEDITION_PROGRESS.md#december-21--quest-titles-in-the-journal) and [smaller browser graphics buffers](EXPEDITION_PROGRESS.md#december-21--browser-canvas-memory).
 
 Hover over Potion to [check the recipient and HP gain](EXPEDITION_PROGRESS.md#december-21--potion-targets-and-chapter-reminders). In Alden’s or Vara’s story, right-click the opening speaker again for a hint about your current chapter. Choose Track main story to switch back from a side quest.
 
@@ -177,8 +207,6 @@ In Crafting, check [missing ingredients](proofs/expedition-bindings-FjCvGZbc/sto
 At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost cuts into supplies for an accepted quest, [the bill names the quest](proofs/expedition-supplies-QCWXoR8L/forge.webp). Choose Back to keep the supplies. On [a guide route](proofs/expedition-supplies-QCWXoR8L/guide.webp), pause and open the journal to compare the company reward with each hero’s training.
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). Port 19728 uses expedition-dev.json, port 22114 uses expedition-preview.json and the Mac app keeps separate saves.
-
-[Open the local Apple silicon app](../client/tmp/expedition-22625/Kithlands.app) to play the same changes as the browser build at 159c46c9. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
