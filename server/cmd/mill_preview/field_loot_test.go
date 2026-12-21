@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -1138,6 +1139,103 @@ func TestLootChampionReturnsToCamp(t *testing.T) {
 			g.takeLoot(g.Drops[0].ID + ":all")
 			if len(g.Drops) != 0 || g.count(ash) != 1 {
 				t.Fatal("automatic pickup failed")
+			}
+		})
+	}
+}
+
+func TestLootGuardianHomecoming(t *testing.T) {
+	for _, mode := range []string{"manual", "auto", "partial", "claimed"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			f.AutoLoot = mode == "auto"
+			d := f.story("rook")
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			for step := range sentinel {
+				playChapter(t, f, d, step)
+				for _, pile := range slices.Clone(f.Drops) {
+					f.warp(pile.point)
+					f.takeLoot(pile.ID + ":all")
+				}
+			}
+			pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
+			e := f.foe(d.stepID(sentinel))
+			if e == nil {
+				t.Fatal("missing guardian")
+			}
+			f.warp(e.point)
+			f.hit(e, 0, e.MaxHP*10, "link")
+			id := e.LootID
+			if id == "" || len(f.Drops) != 1 || f.Drops[0].ID != id || f.Chapters[d.ID] != restoration {
+				t.Fatal("missing guardian pile", f.Drops)
+			}
+			switch mode {
+			case "claimed":
+				f.takeLoot(id + ":all")
+				if len(f.Drops) != 0 {
+					t.Fatal("could not empty the original pile")
+				}
+			case "partial":
+				f.takeLoot(id + ":gold")
+				if len(f.Drops) != 1 || f.Drops[0].Gold != 0 || len(f.Drops[0].Items) == 0 {
+					t.Fatal("expected items only")
+				}
+			}
+			other := f.drop(lootPile{point: e.point, Name: e.Name, Gold: 1})
+			before := slices.Clone(f.Drops)
+			if !f.storyAction("story:leave") || !reflect.DeepEqual(f.Drops, before) {
+				t.Fatal("leaving early must preserve loot at the fight")
+			}
+			f = reloadOrders(t, f)
+			if !f.storyAction("story:" + d.ID) {
+				t.Fatal("could not resume the story")
+			}
+			playChapter(t, f, d, restoration)
+			f.warp(f.place(d.stepID(homecoming)).point)
+			use(t, f, d.stepID(homecoming))
+			if !reflect.DeepEqual(f.Drops, before) || f.Chapters[d.ID] != homecoming {
+				t.Fatal("opening the homecoming card moved the loot", f.Drops)
+			}
+			arrival := pulse(f, fieldCommand{Action: "reply:homecoming:" + d.ID})
+			if f.anchor() != f.rules.Spawn || !f.completedOrigin(d.ID) || len(f.Drops) != len(before) {
+				t.Fatal("homecoming lost or duplicated loot", f.Drops)
+			}
+			if !slices.ContainsFunc(f.Drops, func(p lootPile) bool {
+				return p.ID == other && reflect.DeepEqual(p, before[len(before)-1])
+			}) {
+				t.Fatal("homecoming changed a different pile at the same spot")
+			}
+			notice := strings.Contains(f.Progress.Message, "pouch at camp")
+			if notice != (arrival.CampPouch != "") || !strings.Contains(arrival.Message, arrival.CampPouch) {
+				t.Fatal("camp pouch notice differs from arrival", arrival.CampPouch, arrival.Message)
+			}
+			if mode == "claimed" {
+				if notice {
+					t.Fatal("promised an empty pouch", f.Progress.Message)
+				}
+				return
+			}
+			if !notice || !strings.Contains(f.Progress.Message, d.Chronicle.Guard) {
+				t.Fatal("missing camp pickup directions", f.Progress.Message)
+			}
+			if slices.ContainsFunc(f.Foes, func(foe foeState) bool { return foe.LootID == id }) {
+				t.Fatal("guardian still owns the camp pouch")
+			}
+			want := before[0]
+			index := slices.IndexFunc(f.Drops, func(p lootPile) bool { return p.ID == id })
+			if index < 0 || !f.canLootFrom(f.rules.Spawn, f.Drops[index].point) {
+				t.Fatal("guardian loot missing or out of reach at camp")
+			}
+			want.point = f.Drops[index].point
+			if !reflect.DeepEqual(f.Drops[index], want) {
+				t.Fatal("expected the same unclaimed loot within reach at camp", f.Drops)
+			}
+			coins, potions := f.Gold, f.count("potion")
+			if len(f.takeLoot(id+":all")) == 0 || len(f.takeLoot(id+":all")) != 0 {
+				t.Fatal("expected exactly one successful pickup")
+			}
+			if f.Gold != coins+want.Gold || f.count("potion") != potions+1 || len(f.Drops) != 1 || f.Drops[0].ID != other {
+				t.Fatal("incorrect pickup or unrelated pile consumed", f.Drops)
 			}
 		})
 	}

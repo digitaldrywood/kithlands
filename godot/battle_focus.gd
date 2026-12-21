@@ -26,6 +26,8 @@ static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 			if paid.get("gear_hero_id") == data.new_recruit and paid.get("gold"):
 				var training: String = paid.get("training", "")
 				text = "%s+%d %s • +%d gold" % [training + " • " if training else "", paid.get("xp", 0), "company XP" if training else "XP", paid.gold]
+				if data.get("camp_pouch"):
+					text += "  •  " + data.camp_pouch
 		if text == "Reinforcements approaching!" and data.get("reinforcements") and not data.get("target"):
 			text = ""
 		if pickup:

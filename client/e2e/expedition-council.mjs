@@ -1422,7 +1422,18 @@ async function run() {
       assert.equal(result.recent[0].training, card.errand.training);
       assert(result.message.includes(card.errand.training));
       assert(result.message.includes("2 company XP"));
+      assert(result.camp_pouch.includes("Quarry Howler"));
+      assert(result.message.includes(result.camp_pouch));
+      assert(result.loot.some((p) => p.near && p.name === "Quarry Howler"));
       await shot("payout");
+      await page.waitForTimeout(1000);
+      await shot("pouch");
+      const pickup = frame((f) => f.loot_receipt?.length);
+      await press("Shift+y");
+      const collected = await pickup;
+      assert(collected.loot_receipt.includes("+10 gold"));
+      assert(!collected.loot?.some((p) => p.name === "Quarry Howler"));
+      await shot("collected");
       assert.deepEqual(errors, []);
       console.log("PASS veteran homecoming", hero);
       return;

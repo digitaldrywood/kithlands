@@ -329,6 +329,7 @@ type fieldFrame struct {
 	LastLoot       []string       `json:"last_loot,omitempty"`
 	LastLootGear   string         `json:"last_loot_gear,omitempty"`
 	LootReceipt    []string       `json:"loot_receipt,omitempty"`
+	CampPouch      string         `json:"camp_pouch,omitempty"`
 	AutoLoot       bool           `json:"auto_loot"`
 	Caster         string         `json:"caster,omitempty"`
 	PrimaryLimit   int            `json:"primary_limit"`
@@ -524,6 +525,7 @@ type fieldSession struct {
 	interrupted string
 	events      []fieldEvent
 	lootReceipt []string
+	campPouch   string
 	lootGear    string
 	dirty       bool
 }

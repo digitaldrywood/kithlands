@@ -536,8 +536,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.last = now
 	f.restedBonus = 0
 	f.lootReceipt = nil
+	f.campPouch = ""
 	f.lootGear = ""
 	defer func() {
+		result.CampPouch = f.campPouch
 		if len(f.lootReceipt) > 0 {
 			f.LastLoot = slices.Clone(f.lootReceipt)
 			f.LastLootGear = f.lootGear

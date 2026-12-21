@@ -261,6 +261,10 @@ func _run() -> void:
 	var returned := {"new_recruit": "brin", "recent": [payment], "message": "Return to camp"}
 	FOCUS.refresh_notice(self, returned)
 	assert(toast == "Brin 12 XP • +2 company XP • +10 gold")
+	returned.camp_pouch = "Open Quarry Howler’s pouch at camp"
+	FOCUS.refresh_notice(self, returned)
+	assert(toast == "Brin 12 XP • +2 company XP • +10 gold  •  Open Quarry Howler’s pouch at camp")
+	returned.erase("camp_pouch")
 	payment.erase("training")
 	FOCUS.refresh_notice(self, returned)
 	assert(toast == "+2 XP • +10 gold")

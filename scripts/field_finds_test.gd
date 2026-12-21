@@ -38,6 +38,20 @@ func _check_combat_notices(hud: Hud) -> void:
 					area.size.y += 8.
 				check(not area.grow(4.).intersects(badge), "notice hides combo at " + str(view))
 				check(not area.grow(4.).intersects(cast), "notice hides cast at " + str(view))
+	var previous := hud.steps.get_rect()
+	var showing := hud.steps.visible
+	hud.steps.show()
+	hud.touch = false
+	hud.sheet.size = Vector2(1280, 720)
+	hud.steps.position = Vector2(16, 410)
+	hud.steps.size = Vector2(280, 130)
+	for count in [0, 4]:
+		hud.receipt_lines.resize(count)
+		check(not hud._reward_rect().grow(8.).intersects(hud.steps.get_rect()), "recruitment covers the gear reward")
+	hud.steps.position = previous.position
+	hud.steps.size = previous.size
+	hud.steps.visible = showing
+	hud.sheet.size = Vector2(672, 1016)
 	hud.receipt_lines.clear()
 	var foe := hud.foe
 	hud.foe = {"id": "bat"}

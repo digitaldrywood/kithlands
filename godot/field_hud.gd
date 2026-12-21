@@ -1621,7 +1621,10 @@ func _reward_rect() -> Rect2:
 	if touch or size.x < 940:
 		return Rect2(size.x - 300, 278 if size.y > size.x * 1.25 else 244, 282, 76 + extra)
 	var width := minf(314., size.x * .5 - 177.)
-	return Rect2(16, size.y - 222 - extra, width, 76 + extra)
+	var area := Rect2(16, size.y - 222 - extra, width, 76 + extra)
+	if steps.visible and steps.get_rect().intersects(area.grow(8.)):
+		return Rect2(size.x - width - 16, 244, width, area.size.y)
+	return area
 
 
 func _receipt_heading(width: float) -> String:

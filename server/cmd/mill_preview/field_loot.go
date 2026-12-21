@@ -241,6 +241,30 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 	return receipt
 }
 
+func (f *fieldSession) bringGuardianLoot(d storyDef) bool {
+	if f.Marks["settled:"+d.ID] != standWatch {
+		return false
+	}
+	guardian := d.stepID(sentinel)
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID != guardian || e.HP != 0 || e.LootID == "" {
+			continue
+		}
+		id := e.LootID
+		e.LootID = ""
+		for j := range f.Drops {
+			p := &f.Drops[j]
+			if p.ID == id && !p.ContractDrop && (p.Gold > 0 || len(p.Items) > 0) {
+				p.point = f.campPouchPosition()
+				return true
+			}
+		}
+		break
+	}
+	return false
+}
+
 func (f *fieldSession) unlinkEmptyLoot(p *lootPile) {
 	if p.ID != "" && p.Gold == 0 && len(p.Items) == 0 {
 		// Contracts temporarily replace patrols. A pickup must not let a
