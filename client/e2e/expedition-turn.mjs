@@ -1444,37 +1444,89 @@ for (const [hero, skill] of subjects) {
             await page.keyboard.press("f");
             const started = await waitForFrame((f) => f.trial);
             const { start, goal, kind } = started.trial;
-            assert.equal(kind, "gears");
-            assert.equal(started.gear_board, start);
             await shot("trial");
-            let board = start;
-            let paused = false;
-            for (let i = 0; i < goal.length; i++) {
-              const turns = (4 + Number(goal[i]) - Number(board[i])) % 4;
-              for (let j = 0; j < turns; j++) {
-                const digits = [...board];
-                for (let k = i; k < Math.min(i + 2, digits.length); k++) {
-                  digits[k] = String((Number(digits[k]) + 1) % 4);
-                }
-                board = digits.join("");
-                await page.keyboard.press(String(i + 1));
-                await waitForFrame((f) => f.gear_board === board);
-                if (!paused && board !== goal) {
+            if (["push", "lamps", "trail", "pour"].includes(kind)) {
+              const route = {
+                rook: "2368",
+                mira: "14",
+                kest: "14112122334323",
+                brin: "12321",
+                vara: "41214341",
+                sol: "21443411",
+              }[hero];
+              assert(route);
+              if (kind === "push") assert(started.trial.cargo);
+              let resumed = false;
+              for (let i = 0; i < route.length; i++) {
+                await page.keyboard.press(route[i]);
+                if (i === route.length - 1) break;
+                const moved = await waitForFrame(
+                  (f) => f.trial?.count === i + 1,
+                );
+                if (
+                  !resumed &&
+                  (kind !== "push" ||
+                    moved.trial.board.indexOf("*") !== start.indexOf("*"))
+                ) {
                   await page.keyboard.press("Escape");
-                  const closed = await waitForFrame((f) => !f.trial);
-                  assert.equal(closed.gear_board, board);
-                  await shot("paused");
+                  await waitForFrame((f) => !f.trial);
                   await page.keyboard.press("f");
-                  await waitForFrame((f) => f.trial?.board === board);
-                  paused = true;
+                  await waitForFrame(
+                    (f) => f.trial?.board === moved.trial.board,
+                  );
+                  await shot("moved");
+                  resumed = true;
                 }
               }
+              assert(resumed);
+            } else if (kind === "signal") {
+              await page.keyboard.press("2");
+              let frame = await waitForFrame((f) => f.trial?.manual);
+              for (let i = 0; i < goal.length; i++) {
+                const steps = (7 + Number(goal[i]) - frame.trial.needle) % 7;
+                for (let j = 0; j < steps; j++) {
+                  const next = (frame.trial.needle + 1) % 7;
+                  await page.keyboard.press("3");
+                  frame = await waitForFrame((f) => f.trial?.needle === next);
+                }
+                await page.keyboard.press("1");
+                if (i + 1 < goal.length) {
+                  frame = await waitForFrame((f) => f.trial?.count === i + 1);
+                  if (i === 0) await shot("caught");
+                }
+              }
+            } else {
+              assert.equal(kind, "gears");
+              assert.equal(started.gear_board, start);
+              let board = start;
+              let paused = false;
+              for (let i = 0; i < goal.length; i++) {
+                const turns = (4 + Number(goal[i]) - Number(board[i])) % 4;
+                for (let j = 0; j < turns; j++) {
+                  const digits = [...board];
+                  for (let k = i; k < Math.min(i + 2, digits.length); k++) {
+                    digits[k] = String((Number(digits[k]) + 1) % 4);
+                  }
+                  board = digits.join("");
+                  await page.keyboard.press(String(i + 1));
+                  await waitForFrame((f) => f.gear_board === board);
+                  if (!paused && board !== goal) {
+                    await page.keyboard.press("Escape");
+                    const closed = await waitForFrame((f) => !f.trial);
+                    assert.equal(closed.gear_board, board);
+                    await shot("paused");
+                    await page.keyboard.press("f");
+                    await waitForFrame((f) => f.trial?.board === board);
+                    paused = true;
+                  }
+                }
+              }
+              assert(paused);
             }
-            assert(paused);
             const solved = await waitForFrame(
               (f) => !f.trial && f.story?.action !== won.story.action,
             );
-            assert.equal(solved.gear_board, goal);
+            if (kind === "gears") assert.equal(solved.gear_board, goal);
             assert(!solved.path?.length);
             await page.keyboard.press("h");
             await shot("solved");
