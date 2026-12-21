@@ -18,7 +18,7 @@ const pivot = process.env.FIELD_PIVOT === "1";
 const lensPass = process.env.FIELD_LENS_PASS === "1";
 const shoal = process.env.FIELD_SHOAL === "1";
 const flight = process.env.FIELD_FLIGHT === "1";
-const bends = ["rook-bend", "fenn-bend"];
+const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
 const ashTrail = process.env.FIELD_ASH_TRAIL === "1";
 const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
@@ -103,7 +103,7 @@ if (
   const survey = process.argv[2].slice("--compare-".length);
   const expected =
     survey === "buildings"
-      ? [...arrivals, ...buildingViews, ...(ashTrail ? bends : [])]
+      ? [...arrivals, ...buildingViews, ...(ashTrail ? orchardViews : [])]
       : survey === "lens"
         ? [...arrivals, ...lensViews]
         : [...arrivals, ...geologyViews, ...arcViews];
@@ -369,8 +369,7 @@ async function capture(dir) {
         (arrivals.includes(key) ||
           geologyViews.includes(key) ||
           buildingViews.includes(key) ||
-          bends.includes(key) ||
-          key === "rook-graft" ||
+          orchardViews.includes(key) ||
           lensViews.includes(key) ||
           arcViews.includes(key));
       if (tracked) views.set(key, JSON.parse(match[3]));
@@ -438,7 +437,7 @@ async function capture(dir) {
         ...arrivals,
         ...(geology ? geologyViews : []),
         ...(glass ? buildingViews : []),
-        ...(ashTrail ? [...bends, "rook-graft"] : []),
+        ...(ashTrail ? orchardViews : []),
         ...(lensPass ? lensViews : []),
         ...(coast ? arcViews : []),
       ])

@@ -259,6 +259,9 @@ func _orchard_roots() -> bool:
 	shore.fill(Vector2(0., -.25))
 	var stock := Transform3D(Basis.IDENTITY, Vector3(5., -.27, 0.))
 	tree._graft(Vector2(5., 0.), stock, shore, chapter)
+	var before_submerged := tree.rng.state
+	tree._understory(Vector2(5., 0.), stock, shore, chapter)
+	tree.rng.state = before_submerged
 	ok = ok and tree._points.is_empty()
 	shore.fill(Vector2.ZERO)
 	tree._graft(Vector2(5., 0.), stock, shore, chapter)
@@ -271,11 +274,27 @@ func _orchard_roots() -> bool:
 		ok = ok and normal.dot(tree._normals[a] + tree._normals[b] + tree._normals[c]) > 0.
 	for vertex: Vector3 in tree._points:
 		ok = ok and vertex.x > plaza.end.x
+	var before := tree._points.size()
+	var faces := tree._indices.size()
+	tree._understory(Vector2(5., 0.), stock, shore, chapter)
+	var added := tree._indices.size() - faces
+	ok = ok and added > 0 and added <= 672 * 3
+	ok = ok and tree._points.size() - before <= 624
+	for i in range(before, tree._points.size()):
+		var vertex: Vector3 = tree._points[i]
+		ok = ok and vertex.is_finite() and vertex.x > plaza.end.x and vertex.y < .94 and tree._normals[i].is_normalized()
+	for i in range(faces, tree._indices.size(), 3):
+		var a := tree._indices[i]
+		var b := tree._indices[i + 1]
+		var c := tree._indices[i + 2]
+		var normal := (tree._points[c] - tree._points[a]).cross(tree._points[b] - tree._points[a])
+		ok = ok and normal.dot(tree._normals[a] + tree._normals[b] + tree._normals[c]) > .000001
 	tree._root_ball(Vector2(5., 0.), stock, shore, 1.)
 	var high := preload("res://caldera_shores.gd").new("graft-test")
 	stock.origin.y += 1.17
 	shore.fill(Vector2(0., 1.17))
 	high._graft(Vector2(5., 0.), stock, shore, chapter)
+	high._understory(Vector2(5., 0.), stock, shore, chapter)
 	high._root_ball(Vector2(5., 0.), stock, shore, 1.)
 	if high._points.size() != tree._points.size():
 		return false

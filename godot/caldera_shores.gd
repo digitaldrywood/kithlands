@@ -34,6 +34,7 @@ static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array
 						if clearance > .8 and clearance < 5.5:
 							var previous := sequence.state
 							groves[cell]._graft(local, placement, shore, chapter)
+							groves[cell]._understory(local, placement, shore, chapter)
 							sequence.state = previous
 	for grove in groves.values():
 		grove._mount(region, chapter.center, "OrchardRoots")
@@ -204,6 +205,64 @@ func _root_ball(p: Vector2, placement: Transform3D, shore: PackedVector2Array, c
 			left = a
 			ridge = b
 			right = c
+
+
+func _understory(p: Vector2, placement: Transform3D, shore: PackedVector2Array, chapter: Dictionary) -> void:
+	var start := rng.randf_range(0., TAU)
+	var reach := clampf(placement.basis.x.length(), .85, 1.35)
+	for i in 6:
+		var axis := Z.rotated(Y, start + i * 2.4)
+		var site := p + Vector2(axis.x, axis.z) * reach * rng.randf_range(.71, 1.31)
+		var soil := LAND.height_at(site, shore)
+		if soil < LAVA + .08 or absf(soil - placement.origin.y) > .46:
+			continue
+		var size := rng.randf_range(.92, 1.17) * (1. if i < 3 else .68)
+		var width := .65 * size
+		var clear := true
+		for room in chapter.rooms:
+			if room.rect.grow(width).has_point(site + chapter.center):
+				clear = false
+				break
+		if not clear:
+			continue
+		var base := Vector3(site.x, soil - .045, site.y)
+		var warm := i % 3 == 0 or soil < LAVA + .13
+		for j in 8:
+			var length := size * rng.randf_range(.84, 1.)
+			var out := axis.rotated(Y, j * 2.4 + rng.randf_range(-.2, .2))
+			_frond(base, out, length, j / 7., warm)
+
+
+func _frond(base: Vector3, out: Vector3, size: float, rank: float, warm: bool) -> void:
+	var side := Y.cross(out)
+	var span := size * lerpf(.55, .13, rank)
+	var rise := size * lerpf(.36, .67, rank)
+	var curl := size * rng.randf_range(-.15, .15)
+	var root := base + out * (.047 * size)
+	var palette := ["37212a", "883a28", "cf5021", "f08b27", "ffce52"] if warm else ["222530", "42442a", "838033", "b3a64a", "e7c66a"]
+	var first := _points.size()
+	for k in 5:
+		var t := k * .25
+		var arc := 1.68 - .68 * rank
+		var spine := root + out * span * pow(t, 1.7) + side * curl * t * t + Y * rise * t * (2.2 - arc * t)
+		var tangent := out * (span * 1.7 * pow(t, .7)) + side * curl * (2. * t) + Y * rise * (2.2 - 2. * arc * t)
+		var normal := tangent.cross(side).normalized()
+		var width := size * (.016 + .071 * sin(t * PI))
+		var tone := paint(palette[k])
+		for edge in range(-1, 2):
+			if k == 4 and edge != 0:
+				continue
+			_points.append(spine + (side * edge - normal * .43 * absi(edge)) * width)
+			_normals.append((normal + side * edge * .43).normalized())
+			_paint.append(tone if edge == 0 else tone.lerp(paint("321928"), .39))
+		if k == 0:
+			continue
+		var a := first + (k - 1) * 3
+		if k == 4:
+			_indices.append_array(PackedInt32Array([a, a+1, a+3, a+1, a+2, a+3]))
+		else:
+			for b in [a, a+1]:
+				_indices.append_array(PackedInt32Array([b, b+1, b+4, b, b+4, b+3]))
 
 
 func _graft(p: Vector2, placement: Transform3D, shore: PackedVector2Array, chapter: Dictionary) -> void:
