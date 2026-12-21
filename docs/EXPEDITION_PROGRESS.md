@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Turning after a pinch
+
+In afb60255, pinch to frame the hero and lift either finger. Drag the remaining finger to orbit. Resting or replacing it keeps the current angle. On native Mac the field handles trackpad magnification independently of the scroll direction preference. Touchscreen events take precedence when a platform sends both.
+
+Ran `node client/e2e/expedition-turn.mjs PORT --analog` against 22759 and 22760. Compared [Alden before](proofs/expedition-gesture-6YUw9kCq/alden-turn-fkoHnh.webp) and [after](proofs/expedition-gesture-6YUw9kCq/alden-turn-o7swO8.webp), then [Rook before](proofs/expedition-gesture-6YUw9kCq/rook-turn-VdgWwV.webp) and [after](proofs/expedition-gesture-6YUw9kCq/rook-turn-EZ96KX.webp). Each pair shows the start and end of the drag. The headless Chrome test uses emulated touch and a synthetic finger release. Both heroes stayed in place. Only the new build rotated after release. The camera test in `scripts/field_travel_camera_test.gd` failed on the original code, then passed under headless Godot on a private TestMountFixture with simulated magnification, limits, jitter, finger replacement and course checks. Targeted client tests, Prettier and the client build passed. The preview package matches 22760. Physical trackpad, tablet and Metal motion checks remain open.
+
+Built the 153 MB Apple silicon app with `FIELD_PORT=22761 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. `codesign --verify --deep --strict` passed. Running the bundled launcher with `--headless` verified hero creation, homeland arrival and shutdown with temporary saves.
+
 ## December 21 · Keeping the chosen objective at camp
 
 In 8a4f0ff0, [Rook’s rescue](proofs/expedition-checkpoint-t62UHoq8/rook.webp) retains the next task and puzzle instructions at 7/10. [Fenn’s pledge](proofs/expedition-checkpoint-t62UHoq8/fenn.webp) retains A mark in the dark, the shell clue and evidence count. Compared the journal and arrival panels in headless Chrome with `node client/e2e/expedition-council.mjs 22759 rook --resume-rescue --keyboard` and `node client/e2e/expedition-council.mjs 22759 fenn --resume-pledge --portrait`. The latter uses emulated touch. Build 22759 matches the preview package.
