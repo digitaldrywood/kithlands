@@ -6,6 +6,17 @@ import (
 	"testing"
 )
 
+func TestFrontierRepeatedUse(t *testing.T) {
+	f := tideParty(t)
+	f.Rescue = rescueState{Active: true, Index: 1, Secured: map[string]bool{}}
+	stage := f.frontierStage()
+	f.Rescue.Secured[stage.Patrol] = true
+	checkRepeatedUse(t, f, f.place(stage.ID))
+	if f.Rescue.Index != 2 || f.Rescue.Channel != 0 {
+		t.Fatal("repeated input should sound the horn once", f.Rescue)
+	}
+}
+
 func TestFrontierBooking(t *testing.T) {
 	for _, trip := range []struct {
 		name, depart, other, wrongDeparture string

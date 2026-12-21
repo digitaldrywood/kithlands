@@ -26,6 +26,45 @@ func contractParty(t *testing.T, id string) *fieldSession {
 	return f
 }
 
+func TestContractRepeatedUse(t *testing.T) {
+	f := contractParty(t, "alden")
+	f.contractAction("alden")
+	checkRepeatedUse(t, f, f.contractGoal())
+	if f.Contract.Index != 1 || f.Contract.Channel != 0 || f.Contract.Wave != 0 {
+		t.Fatal("repeated input should complete exactly one inspection", f.Contract)
+	}
+}
+
+func checkRepeatedUse(t *testing.T, f *fieldSession, goal fieldSite) {
+	t.Helper()
+	f.warp(goal.point)
+	action := pulse(f, fieldCommand{}).Story.Action
+	start := pulse(f, fieldCommand{Action: action})
+	if start.Remaining <= 0 || start.Gathering != goal.ID {
+		t.Fatal("timed objective did not start", action)
+	}
+	pulse(f, fieldCommand{DX: 1})
+	if v := pulse(f, fieldCommand{}); v.Gathering != "" || v.Story.Action != action {
+		t.Fatal("walking away must interrupt the objective")
+	}
+	f.warp(goal.point)
+	start = pulse(f, fieldCommand{Action: action})
+	if start.Remaining != start.Duration || start.Gathering == "" {
+		t.Fatal("interrupted objective should restart at full duration")
+	}
+	for i := 0; i <= int(start.Duration/fieldPulse.Seconds()); i++ {
+		repeat := pulse(f, fieldCommand{Action: action})
+		if repeat.Gathering == "" {
+			return
+		}
+		if repeat.Remaining >= start.Remaining || repeat.Gathering != goal.ID {
+			t.Fatal("a second interaction restarted the objective", start.Remaining, repeat.Remaining)
+		}
+		start = repeat
+	}
+	t.Fatal("repeated input delayed completion")
+}
+
 func TestContractPatrolLayout(t *testing.T) {
 	f := contractParty(t, "alden")
 	before := f.Elapsed

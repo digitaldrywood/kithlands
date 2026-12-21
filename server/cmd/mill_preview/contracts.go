@@ -842,7 +842,7 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 		return true
 	}
 	stage := f.contractStage()
-	if f.Contract.Delay > 0 {
+	if f.Contract.Delay > 0 || f.Contract.Channel > 0 {
 		return true
 	}
 	if s.ID != f.contractGoal().ID || f.Contract.Wave > 0 {

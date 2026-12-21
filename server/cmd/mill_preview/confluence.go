@@ -346,6 +346,9 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 		f.Progress.Message = "Wait for your escort to arrive."
 		return true
 	}
+	if f.Rescue.Channel > 0 {
+		return true
+	}
 	if goal.Seconds > 0 {
 		f.Rescue.Channel = goal.Seconds
 		f.Progress.Message = f.archiveObjective(goal)
