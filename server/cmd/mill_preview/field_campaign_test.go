@@ -384,6 +384,16 @@ func (c *campaign) questReply(id, verb string) {
 		c.fail("missing conversation for " + id)
 	}
 	wanted := verb + ":" + id
+	if verb == "complete" && slices.ContainsFunc(card.Replies, func(a answer) bool { return a.ID == "review_clue:"+id }) {
+		gold, xp := c.f.Gold, c.f.Progress.XP
+		c.tick("reply:review_clue:" + id)
+		review := c.v.Council
+		if review == nil || review.Selected != id || review.Errand == nil || review.Errand.Status != "ready" || review.Errand.Work == "" || c.f.done(id) || c.f.Gold != gold || c.f.Progress.XP != xp {
+			c.fail("invalid missing clue review for " + id)
+		}
+		card = review
+		wanted = "forfeit:" + id
+	}
 	if verb == "complete" && len(card.Errand.Choices) > 0 {
 		for _, q := range c.f.memories {
 			if q.ID == id {
@@ -549,6 +559,9 @@ func TestSoloDroverRoad(t *testing.T) {
 			capture(id)
 		}
 		t.Logf("%s: level %d, %d fights, minimum HP %d%%, %.1f m", id, f.level(), c.encounters, c.low, c.walked)
+	}
+	if f.Marks["picked:levy:"+evidenceSource] != 0 {
+		c.fail("unlooted seal earned the coach discount")
 	}
 	if c.downs > 0 || c.wipes > 0 || f.Progress.Size != 1 {
 		c.fail("solo drover route required assistance or recovery")
