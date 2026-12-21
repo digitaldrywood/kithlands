@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Crossing plank seams
+
+Build 3ce64b8f gives the party the same footing across narrow joints as residents. At a missing grid sample with raised neighbors on both sides, the lower neighbor supports the foot. Wider openings remain clear. On a simulated sloping bridge with nine planks and 4 cm joints, [the largest planted foot error](proofs/expedition-deckstep-IcXiSWRn/contact.csv) fell from 117.91 mm to 0.01 mm. The test compares world positions against the known deck surface inside its edges. Comparing against the runtime sampler alone previously hid that drop.
+
+Ran Godot headlessly with scripts/field_stream_test.gd and scripts/field_jump_test.gd using --bridge-only, --foot-bridge, --pivot-only and --first-stance. All passed, including 40,224 interpolation checks and 864 starts. The earlier GOMAXPROCS=1 make test completed on 7573d483. The current app passed codesign --verify --deep --strict and headless creation, arrival and shutdown. Both local browser servers matched the normal export. Both development save files matched their backups.
+
+Ran node client/e2e/expedition-mount.mjs 22362 --stride and inspected purchase, movement, jumping and reload evidence. Ran client/e2e/expedition-benchmark.mjs with FIELD_BRIDGE_ANGLES=1 on 22365 and FIELD_BRIDGE_JUMP=1 on 22364 and 22366. The [Kest climb and descent](proofs/expedition-deckstep-IcXiSWRn/views.webp) show side, rear and gameplay views. These views check the horse in the world. The numerical seam test covers all nine mounts separately. The [lantern comparison](proofs/expedition-deckstep-IcXiSWRn/lantern.jpg) shows the old fixed mask, corrected side capture and follow-camera tracking from top to bottom. Only the capture script needed the camera correction in 7546b6f2. Native Metal motion still needs visual review.
+
 ## December 20 · The first mounted step
 
 A mount used to plant its running feet after the body had moved. Starting with a turn also borrowed the new heading. Build 2bfce744 anchors each grounded foot to the previous world pose until it lifts. The extra reach ends at lift-off. The launch phase adjusts for lateral movement.
