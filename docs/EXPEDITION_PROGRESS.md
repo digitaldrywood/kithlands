@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Passing the party
+
+In 17ab7640, compare the smith leaving a late lesson [beside a horse](proofs/expedition-instructor-qS2ymw2P/mounted.webp) and [on foot](proofs/expedition-instructor-qS2ymw2P/party.webp). Mounting during the turn used to leave just 0.62 m between the instructor and a party member. The instructor now checks the formation before stepping away and follows that route through a reload. Server interaction distance is unchanged. In Chrome, node client/e2e/expedition-party.mjs 22591 --instructor --crossing --mouse --mounted measured a minimum center distance of 0.98 m. Repeating without --mounted gave 1.38 m.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --instructor-crossing and again with --instructors. [All 54 crossings](proofs/expedition-instructor-qS2ymw2P/clearance.txt) cleared the animated footprints by at least 0.54 m. The largest ground gap was 4 mm. The test includes a narrowing lane and a stationary instructor waiting for a visitor to leave. A moving player can still step into the chosen route. In server, go test ./cmd/mill_preview -run '^(TestRound|TestGuildRounds|TestMillInstructorClearance)' -count=1 passed. Both local servers delivered the tested package and both development saves matched their backups. The signed local Mac app passed headless creation, arrival and shutdown. The full make test run is pending.
+
 ## December 21 · Keeping the attacker visible
 
 In df8b4be3, compare Saltmaw [before](proofs/expedition-saltmaw-CPnAxLUa/a.webp) and [after](proofs/expedition-saltmaw-CPnAxLUa/b.webp) with touch controls at 1024×640, then [at 1280×720](proofs/expedition-saltmaw-CPnAxLUa/c.webp). The selected foe’s detection message uses the name line while it fits. A different attacker, two living enemies with the same name or a long message still get a separate notice. The targeting arrow replaces the duplicate health bar when the panel would push it over the enemy in landscape. The target panel keeps the exact HP, victim and quest count.
