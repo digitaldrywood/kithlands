@@ -328,6 +328,12 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 			opt.Label = f.contractStage().Objective
 			return opt, site.ID == f.contractGoal().ID
 		}
+		if step == "0" {
+			if d := f.story(id); f.canRecap(d) {
+				opt.Label = "Talk to " + d.Opening.Speaker
+				return opt, true
+			}
+		}
 		if f.Chapters[id] == sentinel {
 			if step == strconv.Itoa(fieldwork) {
 				opt.Label = "Review your approach"

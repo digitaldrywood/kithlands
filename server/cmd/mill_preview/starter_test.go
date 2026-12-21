@@ -89,6 +89,137 @@ func TestStoryHostSpacing(t *testing.T) {
 	}
 }
 
+func TestOpeningRecap(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			host := d.stepID(0)
+			f.warp(f.place(host).point)
+			f.advanceStory(host, false)
+			f.reply("reply:opening:" + d.ID)
+			if f.Chapters[d.ID] != 1 {
+				t.Fatal("opening was not accepted")
+			}
+			if d.Steps[0][0] != "npc" {
+				if _, ok := f.siteAction(f.place(host)); ok || f.questHosts()[host] != "" {
+					t.Fatal("spent opening prop still prompts for a conversation", host)
+				}
+				f.advanceStory(host, false)
+				if f.conversation() != nil {
+					t.Fatal("spent prop offered a recap", host)
+				}
+				return
+			}
+			key := detourID(d.ID)
+			f.journalAction("pin:" + key)
+			f = reloadOrders(t, f)
+			f.warp(f.place(host).point)
+			view := f.frame(false)
+			if view.Guidance != key || view.QuestHosts[host] != "active" || !slices.ContainsFunc(view.Nearby, func(o fieldOption) bool {
+				return o.ID == host && o.Label != ""
+			}) {
+				t.Fatal("missing active speaker or lost side quest", view.Guidance, view.QuestHosts[host], view.Nearby)
+			}
+			gold, xp, gear, at := f.Gold, f.Progress.XP, len(f.Equipment), f.anchor()
+			recap := "recap:" + d.ID
+			open := func() {
+				t.Helper()
+				f.useSite(host)
+				f.interact()
+				card := f.conversation()
+				if card == nil || card.Errand == nil || card.Errand.Status != "active" || card.Name != d.Opening.Speaker ||
+					!strings.Contains(card.Question+" "+card.Clue+" "+card.Errand.Work, view.Story.Objective) {
+					t.Fatal("missing current objective at original speaker", card, view.Story.Objective)
+				}
+				if card.Dismiss != recap+":decline" || len(card.Replies) != 1 || card.Replies[0].ID != recap {
+					t.Fatal("expected tracking and dismissal only", card)
+				}
+			}
+			check := func(target string) {
+				t.Helper()
+				if v := f.frame(false); v.Guidance != target || f.Chapters[d.ID] != 1 || f.anchor() != at || len(f.path) != 0 ||
+					f.Gold != gold || f.Progress.XP != xp || len(f.Equipment) != gear {
+					t.Fatal("recap changed tracking, story progress, position or rewards", v.Guidance, target)
+				}
+			}
+			open()
+			check(key)
+			f.reply("reply:opening:" + d.ID)
+			check(key)
+			f.reply("reply:" + recap + ":decline")
+			if f.conversation() != nil {
+				t.Fatal("recap did not close")
+			}
+			f.reply("reply:" + recap)
+			check(key)
+			open()
+			f.reply("reply:" + recap)
+			check("@story")
+			if f.conversation() != nil {
+				t.Fatal("tracking did not close the recap")
+			}
+		})
+	}
+}
+
+func TestOpeningRecapProgress(t *testing.T) {
+	for _, id := range []string{"alden", "vara"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + id)
+			d := f.story(id)
+			host := d.stepID(0)
+			f.warp(f.place(host).point)
+			f.advanceStory(host, false)
+			offer := f.conversation().Errand
+			f.reply("reply:opening:" + id)
+			for step := 1; step <= homecoming; step++ {
+				f.Chapters[id] = step
+				want := f.currentStoryCard()
+				f.advanceStory(host, false)
+				card := f.conversation()
+				if card == nil || card.Quest != want.Name || card.Question != want.Objective {
+					t.Fatal("wrong chapter reminder", step, card, want)
+				}
+				if reward := card.Errand; reward == nil || reward.Gold != offer.Gold || reward.Item != offer.Item || reward.XP != offer.XP {
+					t.Fatal("changed the promised reward", step, reward, offer)
+				}
+				f.reply("reply:recap:" + id + ":decline")
+			}
+			f.Chapters[id] = 1
+			f.Fellows = map[string]*fellowshipRun{id: {Guide: d.Fellow.home}}
+			f.advanceStory(host, false)
+			card := f.conversation()
+			if card == nil || len(card.Replies) != 0 || card.Question != d.Steps[1][1] || !strings.Contains(card.Errand.Work, d.Fellow.Title) {
+				t.Fatal("guide displaced the story recap", card)
+			}
+			f.reply("reply:recap:" + id)
+			if f.Fellows[id].Paused || f.conversation() == nil {
+				t.Fatal("stale tracking reply interrupted the guide")
+			}
+		})
+	}
+}
+
+func TestOpeningRecapDuringVisit(t *testing.T) {
+	for _, id := range []string{"alden", "vara"} {
+		t.Run(id, func(t *testing.T) {
+			f := contractParty(t, id)
+			f.questItem("council:"+id, 1)
+			if v := pulse(f, fieldCommand{Action: "story:visit:" + id}); v.Visiting != id {
+				t.Fatal("visit did not start")
+			}
+			host := f.story(id).stepID(0)
+			f.warp(f.place(host).point)
+			f.advanceStory(host, false)
+			if _, ok := f.siteAction(f.place(host)); ok || f.questHosts()[host] != "" || f.conversation() != nil {
+				t.Fatal("visit reopened the original story", host)
+			}
+		})
+	}
+}
+
 func TestStoryFightPrompts(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

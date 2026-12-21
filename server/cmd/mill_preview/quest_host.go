@@ -177,6 +177,9 @@ func (f *fieldSession) questHosts() map[string]string {
 		hosts[f.contractGoal().ID] = "ready"
 	}
 	if d := f.story(f.soloID()); d.ID != "" {
+		if f.canRecap(d) {
+			hosts[d.stepID(0)] = "active"
+		}
 		if f.Chapters[d.ID] == 0 {
 			hosts[d.stepID(0)] = "offer"
 		} else if f.Chapters[d.ID] == homecoming {

@@ -383,6 +383,16 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	if step < 0 || step >= len(d.Steps) {
 		return
 	}
+	f.chapterFrame(d, step, frame)
+	f.fellowFrame(d, frame)
+	f.localErrandFrame(d, frame)
+	if frame.Fellow == nil || !frame.Fellow.Active {
+		frame.Story.CompletionReward = f.originRewardPreview(d)
+	}
+	frame.Objective = frame.Story.Objective
+}
+
+func (f *fieldSession) chapterFrame(d storyDef, step int, frame *fieldFrame) {
 	text := d.Intro
 	if step == 0 && f.done(detourID(d.ID)) {
 		text = d.Detour.OpeningIntro
@@ -420,12 +430,6 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	}
 	f.vowStory(d, &frame.Story)
 	frame.Story.Notes = f.journalNotes(d, step)
-	f.fellowFrame(d, frame)
-	f.localErrandFrame(d, frame)
-	if frame.Fellow == nil || !frame.Fellow.Active {
-		frame.Story.CompletionReward = f.originRewardPreview(d)
-	}
-	frame.Objective = frame.Story.Objective
 }
 func (f *fieldSession) currentStoryCard() storyCard {
 	var frame fieldFrame
@@ -550,6 +554,10 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	}
 	i := f.Chapters[d.ID]
 	if i < 0 || i >= len(d.Steps) {
+		return
+	}
+	if !kill && id == d.stepID(0) && f.canRecap(d) {
+		f.openStoryChoice(id)
 		return
 	}
 	if !kill && f.vowVisit(d, id) {

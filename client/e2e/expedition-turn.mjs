@@ -1220,7 +1220,7 @@ for (const [hero, skill] of subjects) {
       await page.waitForResponse(async (r) => {
         if (!r.url().includes("/step?") || !r.ok()) return false;
         const f = await r.json();
-        return f.nearby?.some((s) => s.id === firstSite.id);
+        return !f.path?.length && f.nearby?.some((s) => s.id === firstSite.id);
       });
       await page.keyboard.press("f");
       await shot("details");
@@ -1231,6 +1231,46 @@ for (const [hero, skill] of subjects) {
       const active = (await command("")).story;
       assert(!active.offer);
       assert.equal(active.completion_reward, first.story.completion_reward);
+      if (process.argv.includes("--recap")) {
+        const pin = "detour_" + hero;
+        const pinned = await command("pin:" + pin);
+        assert.equal(pinned.guidance, pin);
+        assert.equal(pinned.quest_hosts[firstSite.id], "active");
+        await shot("pinned");
+        await page.keyboard.press("f");
+        await shot("recap");
+        const repeat = await command("");
+        assert.equal(repeat.council?.errand.status, "active");
+        assert.equal(repeat.council.question, active.objective);
+        assert.equal(repeat.guidance, pin);
+        await page.keyboard.press("Escape");
+        await shot("dismissed");
+        assert.equal((await command("")).guidance, pin);
+        await page.reload();
+        await page
+          .locator("#arrival")
+          .waitFor({ state: "detached", timeout: 90000 });
+        await position();
+        await shot("restored");
+        await page.mouse.click(hero === "alden" ? 812 : 786, 350, {
+          button: "right",
+        });
+        await shot("clicked");
+        assert.equal(
+          (await command("")).council?.replies[0].id,
+          "recap:" + hero,
+        );
+        await page.keyboard.press("Enter");
+        await shot("tracking");
+        const tracked = await command("");
+        assert.equal(tracked.guidance, "@story");
+        assert.equal(tracked.story.action, active.action);
+        assert.equal(tracked.story.progress, active.progress);
+        assert(!tracked.council && !tracked.path?.length);
+        assert.deepEqual(errors, []);
+        console.log("PASS", hero, active.objective);
+        continue;
+      }
       if (process.argv.includes("--fight-prompt")) {
         const enemy = first.world.sites.find(
           (s) => "use:" + s.id === active.action,

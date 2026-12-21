@@ -39,9 +39,38 @@ type councilCard struct {
 	Reward   string         `json:"reward"`
 }
 
+func (f *fieldSession) canRecap(d storyDef) bool {
+	step := f.Chapters[d.ID]
+	if d.ID == "" || d.ID != f.soloID() || f.Visiting != "" || f.Contract != nil || step <= 0 || step >= len(d.Steps) || d.Steps[0][0] != "npc" {
+		return false
+	}
+	target, active := f.vowTarget(d)
+	return !active || target.Site != 0
+}
+
 func (f *fieldSession) openingCard(d storyDef) *councilCard {
-	if d.ID == "" || f.meeting.storySite != d.stepID(0) || f.Chapters[d.ID] != 0 || !f.near(f.place(d.stepID(0))) || f.inBattle() {
+	if d.ID == "" || f.meeting.storySite != d.stepID(0) || !f.near(f.place(d.stepID(0))) || f.inBattle() {
 		return nil
+	}
+	if step := f.Chapters[d.ID]; step != 0 {
+		if !f.canRecap(d) {
+			return nil
+		}
+		var frame fieldFrame
+		f.chapterFrame(d, step, &frame)
+		details := f.originDetails(d, "offer")
+		details.Status = "active"
+		card := &councilCard{
+			Dismiss: "recap:" + d.ID + ":decline", HeroID: d.ID, Name: d.Opening.Speaker,
+			Quest: frame.Story.Name, Clue: frame.Story.Description, Question: frame.Story.Objective, Errand: details,
+			Replies: []answer{},
+		}
+		if run, _ := f.activeFellow(); run != nil {
+			details.Work = strings.TrimSpace(details.Work + "\n" + journeyReminder(d))
+		} else {
+			card.Replies = []answer{{ID: "recap:" + d.ID, Label: "Track main story"}}
+		}
+		return card
 	}
 	details := f.originDetails(d, "offer")
 	label := "Accept quest"
@@ -252,6 +281,13 @@ func (f *fieldSession) reply(action string) {
 	}
 	if action == "reply:unpledged:"+c.HeroID && len(c.Replies) == 2 && action == "reply:"+c.Replies[1].ID {
 		f.finishChapter(f.story(c.HeroID), fieldwork, false)
+		return
+	}
+	if c.Dismiss == "recap:"+c.HeroID+":decline" {
+		if len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
+			f.journalAction("pin:story:" + c.HeroID)
+			f.meeting = questMeeting{}
+		}
 		return
 	}
 	if f.meeting.storySite != "" && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
