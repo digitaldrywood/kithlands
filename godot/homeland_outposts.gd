@@ -12,10 +12,12 @@ var rows: Array
 var lights: Array[MeshInstance3D] = []
 var fire: ShaderMaterial
 var bowl: ShaderMaterial
+var kiln_bowl: ShaderMaterial
+var coal_pan: ShaderMaterial
 var flame: QuadMesh
 
 
-func _kindle(light: MeshInstance3D) -> void:
+func _prepare_fire() -> void:
 	if not fire:
 		fire = ShaderMaterial.new()
 		fire.shader = preload("res://outpost_fire.gdshader")
@@ -26,10 +28,44 @@ func _kindle(light: MeshInstance3D) -> void:
 		flame = QuadMesh.new()
 		flame.size = Vector2(1.38, 1.48)
 		flame.material = fire
+
+
+static func flame_pose(post: Transform3D, pan := false) -> Transform3D:
+	if pan:
+		return post.translated_local(Vector3.UP * .49).scaled_local(Vector3.ONE * .89)
+	return post.translated_local(Vector3.UP * 1.68)
+
+
+func kindle_batch(lamps: MultiMeshInstance3D, posts: Array, pan: bool) -> void:
+	_prepare_fire()
+	if not kiln_bowl:
+		kiln_bowl = bowl.duplicate()
+		kiln_bowl.set_shader_parameter("kiln", true)
+		kiln_bowl.set_shader_parameter("forged", preload("res://surfaces/forged.png"))
+		coal_pan = kiln_bowl.duplicate()
+		coal_pan.set_shader_parameter("pan", true)
+	lamps.material_override = coal_pan if pan else kiln_bowl
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = flame
+	batch.instance_count = posts.size()
+	for i in posts.size():
+		batch.set_instance_transform(i, flame_pose(posts[i], pan))
+	var plumes := MultiMeshInstance3D.new()
+	plumes.multimesh = batch
+	plumes.extra_cull_margin = .95
+	plumes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plumes.visibility_range_end = lamps.visibility_range_end
+	plumes.visibility_range_end_margin = lamps.visibility_range_end_margin
+	lamps.add_child(plumes)
+
+
+func _kindle(light: MeshInstance3D) -> void:
+	_prepare_fire()
 	light.material_override = bowl
 	var plume := MeshInstance3D.new()
 	plume.mesh = flame
-	plume.position.y = 1.68
+	plume.transform = flame_pose(Transform3D.IDENTITY)
 	plume.extra_cull_margin = .95
 	plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	plume.visibility_range_end = light.visibility_range_end

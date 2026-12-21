@@ -1,6 +1,12 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://sightline.gdshaderinc"
 
+varying vec3 point;
+
+uniform sampler2D forged : repeat_enable, filter_linear_mipmap;
+uniform bool kiln = false;
+uniform bool pan = false;
 uniform bool coals = false;
 varying vec2 column;
 varying float height;
@@ -10,11 +16,15 @@ void vertex() {
 	column = VERTEX.xz;
 	height = VERTEX.y;
 	flame = step(.97, COLOR.r);
-	if (coals && flame > .5) VERTEX.y = 1.67 + (height - 1.72) * .15;
+	if (pan) {
+		flame = step(.434, height);
+		if (flame > .5) VERTEX.y = .46 + (height - .54) * .32;
+	} else if (coals && flame > .5) VERTEX.y = 1.67 + (height - 1.72) * .15;
+	point = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 }
 
 void fragment() {
-	float tip = smoothstep(1.53, 2.43, height);
+	float tip = pan ? smoothstep(.43, .91, height) : smoothstep(1.53, 2.43, height);
 	float facing = abs(dot(NORMAL, VIEW));
 	float facet = .65 + .35 * facing;
 	vec3 fire = mix(vec3(1.48, .89, .32), vec3(1.17, .14, .01), tip) * facet;
@@ -22,9 +32,10 @@ void fragment() {
 	float gilt = smoothstep(.25, .72, COLOR.r);
 	float seam = min(abs(height - .10), min(abs(height - 1.14), abs(height - 1.58)));
 	float width = max(.004, fwidth(height) * .6);
+	if (coals && cuts_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	float ring = 1. - smoothstep(.025 - width, .025 + width, seam);
 	vec3 metal = mix(COLOR.rgb, vec3(.81, .42, .11), ring);
-	if (coals && height < 1.18) {
+	if (coals && !pan && height < 1.18) {
 		float angle = atan(column.y, column.x + .00001);
 		float reed = .5 + .5 * cos(angle * 24.);
 		float shaft = smoothstep(.14, .26, height) * (1. - smoothstep(.97, 1.08, height));
@@ -42,5 +53,22 @@ void fragment() {
 	vec3 reflected = metal * (.24 + .30 * smoothstep(1.1, 1.9, height) + .38 * edge);
 	reflected += vec3(.018, .25, .27) * (1. - smoothstep(0., .69, height)) * (.46 + edge);
 	reflected += vec3(.16, .047, .008) * smoothstep(.74, 1.8, height) * (.5 + edge);
+	if (kiln) {
+		vec2 uv = point.xz + vec2(.37, .93) * point.y;
+		vec4 wear = texture(forged, uv * 1.8);
+		float patina = clamp(wear.b * .76 + wear.r * .55 - .19, .0, 1.);
+		float lip = pan ? smoothstep(.28, .43, height) : smoothstep(1.18, 1.67, height);
+		vec3 bronze = mix(vec3(.10,.067,.055), vec3(.61,.33,.13), patina);
+		metal = mix(metal * .71, bronze, .36 + .38 * lip);
+		ALBEDO = metal * (.45 + .63 * wear.b);
+		ROUGHNESS = .31 + .53 * wear.a;
+		reflected = metal * (.13 + .24 * edge) + vec3(.41,.095,.009) * lip * lip * (.32 + patina);
+		vec4 charred = texture(forged, uv * 3.6);
+		float crust = smoothstep(.35, .63, charred.r + .37 * (wear.g - .5));
+		float core = 1. - smoothstep(.06, pan ? .48 : .29, length(column));
+		fire = mix(vec3(.061,.014,.008), vec3(1.45,.22,.009), crust);
+		fire += vec3(.64,.23,.019) * core * (.23 + .77 * crust);
+		ALBEDO *= 1. - .82 * flame;
+	}
 	EMISSION = mix(reflected, fire, flame);
 }

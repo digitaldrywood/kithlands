@@ -450,12 +450,33 @@ func _run() -> void:
 							break
 				_check(sills.is_empty(), "Orphan kiln sill")
 			var crossing := false
+			var braziers := 0
+			var pans := 0
 			var kilns := 0
 			var basalt := 0
 			var vents := 0
 			var kelp := 0
 			var glazed := {}
 			for mesh in active.find_children("*", "MultiMeshInstance3D", true, false):
+				if id == "rook" and mesh.multimesh.mesh in [region.library.get("Ember"), region.library.get("Coal")]:
+					var pan: bool = mesh.multimesh.mesh == region.library.get("Coal")
+					var anchor := Vector3.UP * (.49 if pan else 1.68)
+					if pan:
+						pans += mesh.multimesh.instance_count
+					else:
+						braziers += mesh.multimesh.instance_count
+					_check(mesh.material_override == (posts.coal_pan if pan else posts.kiln_bowl) and mesh.get_child_count() == 1, "Missing orchard coal bowls")
+					var flames := mesh.get_child(0) as MultiMeshInstance3D
+					_check(flames.multimesh.mesh == posts.flame and flames.multimesh.instance_count == mesh.multimesh.instance_count, "Orchard flame batch mismatch")
+					_check(flames.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Solid orchard flame shadow")
+					var sample := Transform3D(Basis(Vector3.UP, 1.2).scaled(Vector3.ONE * .82), Vector3(-391., 1.3, -5.))
+					_check(posts.flame_pose(sample, pan).origin.is_equal_approx(sample * anchor), "Raised or rotated bowl lost its flame")
+					if DisplayServer.get_name() == "headless":
+						continue
+					for i in mesh.multimesh.instance_count:
+						var base: Transform3D = mesh.multimesh.get_instance_transform(i)
+						var plume := flames.multimesh.get_instance_transform(i)
+						_check(plume.origin.is_equal_approx(base * anchor), "Detached orchard flame")
 				if mesh.multimesh.mesh == region.library.get("Kiln"):
 					_check(mesh.material_override == materials.Furnace, "Kiln lacks furnace finish")
 					_check(mesh.multimesh.mesh.get_surface_count() == 1, "Split kiln batch")
@@ -483,6 +504,7 @@ func _run() -> void:
 				if mesh.material_override == materials.Kelp:
 					kelp += mesh.multimesh.instance_count
 			if id == "rook":
+				_check(pans == braziers and pans >= kilns and pans > 0, "Missing orchard braziers")
 				_check(kilns == region.bridge_lights.door_normals.size(), "Missing kiln source")
 			_check(glazed.size() == (2 if id == "fenn" else 0), id + " incorrect glass structures")
 			_check((vents > 0) == (id == "rook"), id + " misplaced lava vents")

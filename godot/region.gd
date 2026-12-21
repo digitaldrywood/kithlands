@@ -427,6 +427,8 @@ func flush() -> void:
 			instance.material_override = materials.Hearth
 		elif "Trace" in kind:
 			instance.material_override = materials.Tabletop if kind in TABLES else materials.Craft
+		elif _building_land and _active_land == "rook" and kind in ["Ember", "Coal"]:
+			_outposts.kindle_batch(instance, transforms, kind == "Coal")
 		elif kind == "Basalt" and _active_land == "rook":
 			instance.material_override = materials.HotBasalt
 		elif kind in ["Kelp", "Cinder", "Spring", "Basalt"]:

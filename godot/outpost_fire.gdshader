@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
 
+#include "res://sightline.gdshaderinc"
+
+varying vec3 point;
 uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 uniform bool still = false;
 varying flat float phase;
@@ -15,6 +18,7 @@ void vertex() {
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
 	vec3 world = base + size * (right * VERTEX.x + up * (VERTEX.y * (1. - .29 * overhead) + .34 * (1. - overhead)));
+	point = world;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.);
 }
 
@@ -39,6 +43,7 @@ void fragment() {
 	float core = smoothstep(.04,.57,intensity);
 	vec3 fire = mix(vec3(1.14,.147,.007), vec3(1.82,.58,.036), core);
 	fire += vec3(.26, .78, .37) * core * core;
+	if (cuts_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	ALBEDO = fire;
 	ALPHA = min(.98, body * (.57 + .43 * core) + glow * glow * .38);
 }
