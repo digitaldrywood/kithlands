@@ -96,15 +96,6 @@ func _height(cell: Vector2i) -> float:
 	return maxf(_land.get(cell, 0.), _town.get(cell, 0.))
 
 
-func sample(at: Vector3) -> float:
-	var xy := Vector2(at.x, at.z) * SCALE
-	var cell := Vector2i(xy.floor())
-	var f := xy - Vector2(cell)
-	var near := lerpf(_height(cell), _height(cell + Vector2i.RIGHT), f.x)
-	cell += Vector2i.DOWN
-	return lerpf(near, lerpf(_height(cell), _height(cell + Vector2i.RIGHT), f.x), f.y)
-
-
 func _supported(cell: Vector2i) -> float:
 	if _support.has(cell):
 		return _support[cell]
@@ -118,14 +109,18 @@ func _supported(cell: Vector2i) -> float:
 	return level
 
 
-func resident_height(at: Vector3) -> float:
+func sample(at: Vector3) -> float:
 	var xy := Vector2(at.x, at.z) * SCALE
 	var cell := Vector2i(xy.floor())
 	var f := xy - Vector2(cell)
 	var near := lerpf(_supported(cell), _supported(cell + Vector2i.RIGHT), f.x)
 	cell += Vector2i.DOWN
 	var far := lerpf(_supported(cell), _supported(cell + Vector2i.RIGHT), f.x)
-	return height(at) + lerpf(near, far, f.y)
+	return lerpf(near, far, f.y)
+
+
+func resident_height(at: Vector3) -> float:
+	return height(at) + sample(at)
 
 
 func configure(world: Dictionary, residents: Node3D) -> void:

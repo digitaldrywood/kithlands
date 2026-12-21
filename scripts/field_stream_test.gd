@@ -48,7 +48,8 @@ func _residents_on_decks(residents: Node3D) -> void:
 		var outside := start + Vector3.BACK * .75
 		check(is_equal_approx(residents.elevation.call(outside), map.height(outside)), id + " deck past edge")
 		if stone:
-			check(map.sample(start) < .001, id + " raw stone seam changed")
+			check(map._height(Vector2i(start.x * FloorMap.SCALE, 0)) < .001, id + " raw stone seam changed")
+		check(absf(map.sample(start) - top) < .002, id + " party dropped through seam")
 		residents._person(id, start, 2, "Courier")
 		var courier: Dictionary = residents.locals.back()
 		var rig: Node3D = courier.rig
@@ -125,6 +126,10 @@ func _run() -> void:
 		var at := Transform3D(Basis(Vector3.RIGHT, .027), Vector3(off, .075, 4.))
 		map.place(mesh, at, true)
 		eager._rasterize(mesh, at, eager._land)
+	var open_gap := FloorMap.new()
+	for direction in [-1, 1]:
+		open_gap.place(mesh, Transform3D(Basis.IDENTITY, Vector3(direction * 3., .1, 0.)), true)
+	check(open_gap.sample(Vector3.ZERO) == 0., "Filled open space between separate decks")
 	var crossing := Transform3D(Basis(Vector3.UP, .41), Vector3(-4., .09, 4.))
 	map.place(mesh, crossing, false)
 	eager._rasterize(mesh, crossing, eager._town)

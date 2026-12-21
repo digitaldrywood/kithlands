@@ -1953,12 +1953,25 @@ func _soles(runner: ACTOR) -> Dictionary:
 	return soles
 
 
-func _foot_bridge(profile: Dictionary, rate: int) -> void:
+func _raised_bridge(segmented: bool) -> RefCounted:
 	var field := preload("res://field_footing.gd").new()
 	field.grades.append(preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.)))
-	var deck := BoxMesh.new()
-	deck.size = Vector3(9., .12, 3.)
-	field.place(deck, Transform3D(Basis.IDENTITY, Vector3(-197.5, .06, 0.)), true)
+	if segmented:
+		for i in 9:
+			var left := -202. + i + (.02 if i > 0 else 0.)
+			var right := -201. + i - (.02 if i < 8 else 0.)
+			var plank := BoxMesh.new()
+			plank.size = Vector3(right - left, .12, 3.)
+			field.place(plank, Transform3D(Basis.IDENTITY, Vector3((left + right) * .5, .06, 0.)), true)
+	else:
+		var deck := BoxMesh.new()
+		deck.size = Vector3(9., .12, 3.)
+		field.place(deck, Transform3D(Basis.IDENTITY, Vector3(-197.5, .06, 0.)), true)
+	return field
+
+
+func _foot_bridge(profile: Dictionary, rate: int) -> void:
+	var field := _raised_bridge(rate == 60)
 	var dt := 1. / rate
 	var worst := Vector2.ZERO
 	for edge in [-202., -193.]:
@@ -2026,11 +2039,7 @@ func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, st
 
 
 func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := false) -> void:
-	var field := preload("res://field_footing.gd").new()
-	field.grades.append(preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.)))
-	var deck := BoxMesh.new()
-	deck.size = Vector3(9., .12, 3.)
-	field.place(deck, Transform3D(Basis.IDENTITY, Vector3(-197.5, .06, 0.)), true)
+	var field := _raised_bridge(variable)
 	check(field.sample(Vector3(-200., 0., 0.)) > .11, "Missing raised bridge deck")
 	var dt := 1. / rate
 	var worst := 0.
@@ -2076,7 +2085,9 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := fal
 								planted.erase(leg)
 								continue
 							var sole: Vector3 = leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
-							gap = maxf(gap, absf(sole.y - field.height(sole) - field.sample(sole)))
+							var inside := sole.x > -201.85 and sole.x < -193.15 and absf(sole.z) < 1.35
+							var deck_height: float = .12 if inside else field.sample(sole)
+							gap = maxf(gap, absf(sole.y - field.height(sole) - deck_height))
 							if planted.has(leg):
 								slide = maxf(slide, sole.distance_to(planted[leg]) / dt)
 								touched[leg] = true
