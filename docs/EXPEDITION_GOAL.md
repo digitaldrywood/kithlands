@@ -275,7 +275,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Give Elin’s three leads distinct voices and show each reply in the journal](EXPEDITION_PROGRESS.md#december-18--three-letters-from-the-vale)
 - [x] [Direct unfinished patrols toward nearby live enemies during respawns](EXPEDITION_PROGRESS.md#december-18--a-live-patrol-on-the-ore-road)
 - [x] [Warn of the Queen’s level at the door and teach each attack through the bell that triggers it](EXPEDITION_PROGRESS.md#december-18--reading-the-bells-before-the-queen)
-- [x] [Warn before leaving boss loot behind and show when each boss will return](EXPEDITION_PROGRESS.md#december-18--returning-for-boss-loot)
+- [x] [Warn before leaving boss loot behind and show when each boss will return](EXPEDITION_PROGRESS.md#december-18--returning-for-boss-loot) · [Before leaving the battlefield](EXPEDITION_PROGRESS.md#december-20--before-leaving-the-battlefield)
 - [x] [Let players discover Vesper’s history and counters by reading the three Amber Court trees](EXPEDITION_PROGRESS.md#december-18--tors-daughter-and-the-orchard-trees)
 - [x] [Replace stale instructions on the way back from seven patrols and four dungeon quests](EXPEDITION_PROGRESS.md#december-18--returning-from-the-belfry)
 - [x] [Offer banner tracking at the Queen’s handoff and the Ninth Lock lift](EXPEDITION_PROGRESS.md#december-18--recruiting-for-the-ninth-lock)

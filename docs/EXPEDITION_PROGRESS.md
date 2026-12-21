@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Before leaving the battlefield
+
+The [journal](proofs/expedition-pouch-AaAy4kTZ/pouch-journal.webp) and [exit review](proofs/expedition-pouch-AaAy4kTZ/pouch-exit.webp) now point to the nearest contract pouch with Bell ash, or the nearest other pouch from this run. Staying and claiming a relic moves those drops to camp. Forfeiting or recalling leaves them on the battlefield. Collected and unrelated loot do not trigger warnings.
+
+On build 7573d483, node client/e2e/expedition-council.mjs 22350 brin --relic --keyboard opened the journal, reviewed abandonment, stayed, chose the guards, verified Bell ash in a [glowing pouch within reach at camp](proofs/expedition-pouch-AaAy4kTZ/camp.webp), then booked and entered the next hunt. Both browser servers used the new Go binary with the unchanged 22348 web export. Both development saves matched their backups.
+
+The earlier make test run on 3955a867 failed TestTalentRoles. Its eastward shot crossed cover. Commit 9b6cc084 keeps the same distance and requires an open sightline. The 18 targeted Go tests for contract handoff, loot, talent roles, guard posts, pursuit and supply directions passed.
+
 ## December 20 · Pausing a contract
 
 Build 86e5c862 preserves the time left on an incoming attack when you open Adventures, switch slots, load the scene or use Settings. TestContractMenuPause reproduced a lost 150 ms warning after a 200 ms pause and now preserves it. The targeted shelf, drill, save, rested XP and Godot queue checks passed. Rested XP still uses time away.
