@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Amber Court torch detail
+
+Build c0a1be69 moves each light into the flame and excludes the torch itself from that light. [Matched browser views](proofs/expedition-lamps-FfKqlbCR/torches.webp) show the old and new torches in Elm, Ash and Yew order. The same 92 × 218 pixel rectangle at (476, 58) in each original 1280 × 720 PNG contained 7,131, 7,156 and 7,123 pixels with all three channels above 95% before the change and zero afterward. The [switch comparisons](proofs/expedition-lamps-FfKqlbCR/states.webp) show each dormant prism and the raised lit torch. [Reading Yew](proofs/expedition-lamps-FfKqlbCR/yew.webp) still unlocked the counter without moving the party.
+
+Inspected headless Chrome expedition-council.mjs 22449 and 22453 with rook --keyboard and --shrine=elm, --shrine=ash or --shrine=yew. These disposable fixtures start with no trees lit and ordinary enemies cleared. Each used F to turn one tree and Z for the close view. The final build also passed --carving --nearby. Headless field_heartwood_test.gd checked real mesh colors, light placement, masks and all eight puzzle states. Field picking, targeted Go carving tests, eight client tests, Prettier, Vite build, Mac signature and headless arrival passed. Both served packages matched the export and both saves remained byte-identical. Native Metal visual comparison remains open.
+
 ## December 20 · Learning a carving at the tree
 
 Build 93baf119 replaces [Show on map at zero metres](proofs/expedition-carvings-HB80jb6A/e-nearby.webp) with [Learn carving](proofs/expedition-carvings-HB80jb6A/i-nearby.webp). The click unlocked Yew and [returned the tracker to the den](proofs/expedition-carvings-HB80jb6A/i-read.webp) without starting a walk. The nearby fixture placed Rook’s party at the tree with the puzzle solved and ordinary enemies cleared. The boss remained alive. The old fixture also cleared the boss, so its respawn timer was misleading.
