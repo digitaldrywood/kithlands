@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Greeting a mounted visitor
+
+In da4a92e5 nearby residents follow the visitor’s actual face height during a greeting and at close range. Compare Bram looking toward [Alden on foot](proofs/expedition-greeting-DtgPOPge/standing.webp) and [in the saddle](proofs/expedition-greeting-DtgPOPge/mounted.webp). Opening [Trade](proofs/expedition-greeting-DtgPOPge/trade.webp) dismounts the rider. Bram [lowers his gaze](proofs/expedition-greeting-DtgPOPge/farewell.webp). I hid the HUD with H for the face comparisons. The [tracker overlap](proofs/expedition-greeting-DtgPOPge/overlap.webp) at close zoom remains open.
+
+Three headless checks failed before this change. Ran field_dialogue_test.gd, field_quest_hosts_test.gd with shared data, field_civic_test.gd --glance and `node client/e2e/expedition-council.mjs 22785 alden --merchant --mounted --keyboard`. Verified a raised visitor, shorter visitor, bounded pitch during a dismount and release on departure. Checked both preview packs. Five targeted client tests, build and Prettier passed.
+
 ## December 21 · Comparing skills by level
 
 In 0fac3900 open Compare and choose Skills. Compare the [starting moves](proofs/expedition-lessons-WVDtiXTa/skills-alden.webp), [first upgrades](proofs/expedition-lessons-WVDtiXTa/upgrade-alden.webp) or [three-hero signatures](proofs/expedition-lessons-WVDtiXTa/party-alden.webp). Each row gives the effect, base mana cost and cooldown for the selected stage. The [five-class layout](proofs/expedition-lessons-WVDtiXTa/skills-brin.webp) keeps longer descriptions inside their rows. Later talents can modify base values.
