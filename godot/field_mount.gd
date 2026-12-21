@@ -127,6 +127,9 @@ var _cycle := 0.
 var _weight := 0.
 var _gait: Dictionary
 var _strikes := PackedFloat64Array()
+var _mirror_lead := false
+var _previous_lead := false
+const LEAD_DECISION := .43
 var _wings: Array[Node3D] = []
 var _fronds: Array[Node3D] = []
 var _sapling: Node3D
@@ -306,7 +309,7 @@ class Leg:
 	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
 		var walk: float = mount._walk
 		var offset := (.0 if leading else .5) + (.25 if fore else .0)
-		var strike := lerpf(start * mount._spacing_scale, offset, walk)
+		var strike := lerpf(mount._canter_strike(self, cycle), offset, walk)
 		var step := fposmod(cycle - strike, 1.)
 		var corner := walk * smoothstep(.45, 1.45, absf(mount._curvature))
 		var stance := lerpf(.29, .61, walk) - .09 * corner
@@ -606,6 +609,21 @@ func turn_rate(rate: float) -> float:
 	return lerpf(rate, 5., smoothstep(0., .13, _turn_recovery))
 
 
+func _canter_strike(leg: Leg, cycle: float) -> float:
+	var normal := leg.start * _spacing_scale
+	var mirrored := normal + _strikes[1] * _spacing_scale * (1. if leg.leading else -1.)
+	var target := mirrored if _mirror_lead else normal
+	if _previous_lead == _mirror_lead:
+		return target
+	var prior := normal if _mirror_lead else mirrored
+	var phase := cycle if cycle >= LEAD_DECISION else cycle + 1.
+	var lift := maxf(LEAD_DECISION, prior + .29)
+	var swing := clampf(inverse_lerp(lift, 1. + target, phase), 0., 1.)
+	var arc := swing * (1. - swing)
+	var transfer := smoothstep(0., 1., swing) + 6. * arc * arc * (1. - 2. * swing)
+	return lerpf(prior, target, transfer)
+
+
 func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	if not _barrel:
 		return
@@ -690,6 +708,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var last_spacing := _spacing_scale
 	_spacing_scale = 1. - .28 * lateral
 	stride *= _gait.stride * (1. - .35 * lateral)
+	var outside_arc := absf(_curvature * _legs[1].rest.x) * (1. - _walk) * maxf(0., _direction.z)
+	stride /= 1. + minf(.14, outside_arc)
 	if _walk > 0.:
 		var stance := lerpf(.29, .61, _walk)
 		var curve := maxf(absf(_curvature), minf(2.4, absf(turn)) / maxf(.5, speed))
@@ -701,6 +721,16 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_cycle = fposmod(_cycle + progress, 1.)
 	if leap and leap.flight >= 1. and (leap.flight - 1.) * leap.airtime < dt:
 		_cycle = _strikes[2] * _spacing_scale
+	if _weight < .01 or _walk >= 1. or (leap and leap.blend >= .99):
+		_mirror_lead = false
+		_previous_lead = false
+	elif previous < LEAD_DECISION and _cycle >= LEAD_DECISION:
+		_previous_lead = _mirror_lead
+		if (
+			_grip and not leap and _walk == 0. and _direction.z > .85
+			and _turn_recovery <= 0. and _redirecting <= 0. and absf(_curvature) > .09
+		):
+			_mirror_lead = _legs[1].rest.x * _curvature > 0.
 	var beat := TAU * _cycle
 	var air := leap.blend if leap else 0.
 	var lift := leap.lift if leap else 0.
@@ -795,5 +825,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			var before := previous - _strikes[i] * last_spacing
 			var change := progress + _strikes[i] * (last_spacing - _spacing_scale)
 			if fposmod(before, 1.) + change >= 1.:
-				hoof_position = _legs[0 if i == 0 else 3 if i == 2 else 2].contact
+				var foot := 0 if i == 0 else 3 if i == 2 else 2
+				var mirrored := _previous_lead if _cycle >= LEAD_DECISION else _mirror_lead
+				hoof_position = _legs[foot ^ 2 if mirrored else foot].contact
 				hoofbeat.emit(i == 1)

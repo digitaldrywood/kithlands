@@ -226,6 +226,13 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if "--canter-lead" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for entry in economy.mounts.values():
+			for rate in [30, 60, 120]:
+				_canter_lead(entry.model, rate)
+		if "--canter-lead" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--switch-in-air" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for story in data.stories:
 			_switch_in_air(story, economy.mounts[story.id].model)
@@ -275,6 +282,7 @@ func _run() -> void:
 					_yaw_landing(card, profile, model, rate, "reverse", side)
 				if rate == 60:
 					_yaw_landing(card, profile, model, rate, "W+D", -1.)
+					_yaw_landing(card, profile, model, rate, "W+A", 1.)
 					_yaw_landing(card, profile, model, rate, "E", 1.)
 		if "--yaw-landings" in OS.get_cmdline_user_args():
 			quit(int(failed))
@@ -1175,6 +1183,73 @@ func _balance(actor: ACTOR, model: String, rate: int) -> void:
 	check(saddle.rider_balance.length() < .002 and absf(saddle._bank) < .001, label + " did not settle")
 
 
+func _canter_lead(model: String, rate: int) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	check(mount.setup(model), model)
+	mount.advance(0., Vector3.ZERO)
+	var soles := {}
+	for leg in mount._legs:
+		soles[leg] = leg.contact - leg.rest
+	var dt := 1. / rate
+	var travel := Vector3.BACK * 6.67 * dt
+	var previous := {}
+	var down := {}
+	var peak := 0.
+	var clearance := INF
+	var drift := 0.
+	var inside := 0.
+	var turns := PackedInt32Array()
+	var beats: Array[Vector3] = []
+	mount.hoofbeat.connect(func(_pair: bool): beats.append(mount.hoof_position))
+	for yaw in [-2., 0., 2., 0., -2., 2.]:
+		if yaw != 0.:
+			inside = signf(yaw)
+		var last_front := -rate
+		var last_side := 0.
+		var correct := 0
+		var wrong := 0
+		var final_beats := 0
+		for tick in rate * 3:
+			mount.rotation.y += yaw * dt
+			mount.position += mount.basis * travel
+			beats.clear()
+			mount.advance(dt, travel)
+			if tick >= rate and not beats.is_empty() and mount._cycle >= mount._strikes[2]:
+				var inside_leg = mount._legs[1] if inside < 0. else mount._legs[3]
+				check(beats.back() == inside_leg.contact, model + " final beat on outside hoof")
+				final_beats += 1
+			for leg in mount._legs:
+				var foot: Vector3 = leg.foot.to_global(soles[leg])
+				var grounded: bool = absf(leg.contact.y) < .00001
+				if previous.has(leg):
+					var speed := foot.distance_to(previous[leg]) / dt
+					peak = maxf(peak, speed)
+					if grounded and down[leg]:
+						drift = maxf(drift, speed)
+					if leg.fore and grounded and not down[leg]:
+						var side := signf(leg.rest.x)
+						if tick >= rate and (tick - last_front) * dt < .18:
+							if side == inside and last_side == -inside and tick > last_front:
+								correct += 1
+							else:
+								wrong += 1
+						last_front = tick
+						last_side = side
+				previous[leg] = foot
+				down[leg] = grounded
+			for i in 2:
+				var left: Vector3 = previous[mount._legs[i]]
+				clearance = minf(clearance, left.distance_to(previous[mount._legs[i + 2]]))
+		turns.append(correct)
+		check(abs(final_beats - correct) <= 1, model + " missing or extra final hoofbeat")
+		check(correct >= 3 and wrong == 0, "%s %d Hz yaw %.1f inside %.0f correct %d wrong %d" % [model, rate, yaw, inside, correct, wrong])
+	var label := "%s %d Hz canter leads %s peak %.2f m/s clearance %.3f m slide %.4f m/s" % [model, rate, turns, peak, clearance, drift]
+	print(label)
+	check(peak < 21. and clearance > .14 and drift < .08, label)
+	mount.free()
+
+
 func _first_stance(model: String, rate: int, speed: float, axis: Vector3, ramp: bool, turn := 0.) -> void:
 	var mount := preload("res://field_mount.gd").new()
 	root.add_child(mount)
@@ -1543,7 +1618,7 @@ func _yaw_landing(card: Dictionary, profile: Dictionary, model: String, rate: in
 		var heading := 0.
 		if steer >= 0.:
 			match command:
-				"W+D": heading = side * steer * 2.4
+				"W+D", "W+A": heading = side * steer * 2.4
 				"orbit": heading = side * PI * .5
 				"reverse": heading = side * 3.1
 		actor.manual_heading = Vector3.FORWARD.rotated(Vector3.UP, heading)
@@ -1581,10 +1656,10 @@ func _yaw_landing(card: Dictionary, profile: Dictionary, model: String, rate: in
 	var label := "%s yaw %d Hz %s %d slide %.3f peak %.3f socket %.3f seat %.4f gap %.3f gain %.3f error %.3f feet %d" % [model, rate, command, side, slide, peak, socket, saddle, gap, gain, error, planted.size()]
 	print(label)
 	check(slide < .08 and peak < 25. and socket < .37 and saddle < .002 and gap < .225 and planted.size() == 4, label)
-	check(error < (.16 if command == "W+D" else .015) and is_equal_approx(actor.mount.turn_rate(12.), 12.), label)
+	check(error < (.16 if command in ["W+D", "W+A"] else .015) and is_equal_approx(actor.mount.turn_rate(12.), 12.), label)
 	if command == "E":
 		check(absf(gain) < .01, label)
-	elif command == "W+D":
+	elif command in ["W+D", "W+A"]:
 		check(gain > .08 and gain < .25, label)
 	else:
 		check(gain > .35 and gain < .65, label)

@@ -110,9 +110,19 @@ async function rideKeys(label, keys) {
   for (const key of keys) {
     const before = await frame((f) => f.mount.riding);
     const from = before.party[before.leader];
+    const canter = label === "turn" && process.argv.includes("--canter-lead");
+    if (canter) {
+      await page.mouse.move(640, 330);
+      await page.mouse.down();
+      await page.mouse.move(664, 305, { steps: 5 });
+    }
     await page.keyboard.down(key);
     try {
       await shot(label + "-" + key, 460);
+      if (canter) {
+        await page.waitForTimeout(470);
+        for (let i = 0; i < 8; i++) await shot("lead-" + key + i, 0);
+      }
       if (label === "strafe" && sideJump) {
         await page.keyboard.press("Space");
         await shot("flight-" + key, 470);
@@ -123,6 +133,7 @@ async function rideKeys(label, keys) {
       assert(Math.hypot(to.x - from.x, to.z - from.z) > 0.5);
     } finally {
       await page.keyboard.up(key);
+      if (canter) await page.mouse.up();
     }
   }
 }
