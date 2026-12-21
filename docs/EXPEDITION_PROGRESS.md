@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Timing the bridge repair
+
+In df0bddb0 the [Basalt forge countdown](proofs/expedition-timers-L0rL6wjf/forge.webp) stays visible beside the long objective. On [portrait touch screens](proofs/expedition-timers-L0rL6wjf/portrait.webp) the bar leaves space for Orders. In a disposable Chrome save, walking interrupted the task and three repeated interactions after restarting left 2.6, 2.0 and 1.4 seconds. Completing it advanced to rebuilding the span. The two salvage stops use mining tools, the forge uses [hammer strokes](proofs/expedition-timers-L0rL6wjf/strikes.webp) and the compass uses the crafting mallet. Only the forge was visually inspected in this sequence. The same clock shows [Rail charge](proofs/expedition-timers-L0rL6wjf/charge.webp) during `node client/e2e/expedition-party-battle.mjs 22725 --rail --dodge`. The dodge passed. Headless Godot passed field_finds_test.gd and 13,523 labor checks. TestFrontierWork checked the tool and completion event for every timed rescue stage.
+
 ## December 21 · Finishing timed objectives
 
 In 9c813906 repeated clicks during a contract or rescue no longer reset the timer. The hinge and signal horn tests interrupt the action by walking away, restart it and repeat the input until the original deadline. In 4441a5a2 loading a save between the last chapter and the return to camp also brings the guardian’s unclaimed pouch. TestLootGuardianHomecoming checks two reloads, an unrelated pile, manual pickup and unchanged gold and XP. The [Chrome homecoming sequence](proofs/expedition-recovery-WBvLpdWH/return.webp) covers normal recruitment and pickup in build 22723 using `node client/e2e/expedition-council.mjs 22723 brin --veteran`. The legacy save and repeated inputs were tested in Go. Nine targeted tests and `make balance-sim` passed.
