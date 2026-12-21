@@ -65,6 +65,68 @@ func TestCourtCarvingRoute(t *testing.T) {
 	}
 }
 
+func TestCompanionCarvingLessons(t *testing.T) {
+	for _, hero := range []string{"rook", "vara"} {
+		t.Run(hero, func(t *testing.T) {
+			f := fresh(t)
+			f.unlock(hero)
+			f.swap(hero)
+			f.Chapters = map[string]int{hero: len(f.story(hero).Steps)}
+			bond := memoryID(hero, 3)
+			f.questItem("done:"+memoryID(hero, 0), 1)
+			f.questItem("done:"+memoryID(hero, 2), 1)
+			f.questItem("accepted:"+bond, 1)
+			f.questItem("done:orchard", 1)
+			f.questItem("accepted:vesper", 1)
+			f.questItem("amber:opened", 1)
+			f.questItem("carving:elm_key", 1)
+			lesson := func(prefix string) string {
+				t.Helper()
+				for _, row := range f.frame(false).Quests {
+					if row.ID == bond {
+						for _, choice := range row.Lessons {
+							if strings.HasPrefix(choice.ID, prefix) {
+								return choice.ID
+							}
+						}
+					}
+				}
+				t.Fatal("Missing companion lesson", bond, prefix)
+				return ""
+			}
+			track := lesson("lesson:track:yew_key")
+			prepare := lesson("lesson:elm_key")
+			f.unlock("kest")
+			f.swap("kest")
+			if slices.Contains(f.Lineup[:f.Progress.Size], hero) {
+				t.Fatal("Companion still in party")
+			}
+			pulse(f, fieldCommand{Action: track})
+			pulse(f, fieldCommand{Action: prepare})
+			if f.trackedCarving().ID != "" || f.Marks["lesson:elm_key"] != 0 {
+				t.Fatal("Benched companion changed the main hunt")
+			}
+			f.swap(hero)
+			f.Pinned = "vesper"
+			v := pulse(f, fieldCommand{Action: track})
+			if v.Pinned != bond || f.trackedCarving().ID != "yew_key" {
+				t.Fatal("Tracking a companion carving changed chapters", v.Pinned)
+			}
+			f.questItem("done:vesper", 1)
+			pulse(f, fieldCommand{Action: track})
+			pulse(f, fieldCommand{Action: prepare})
+			if f.trackedCarving().ID != "" || f.Marks["lesson:elm_key"] != 1 {
+				t.Fatal("Rematch lost carving controls")
+			}
+			f.questItem("memory:"+bond, 1)
+			pulse(f, fieldCommand{Action: track})
+			if f.trackedCarving().ID != "" {
+				t.Fatal("Ready chapter accepted a stale route")
+			}
+		})
+	}
+}
+
 func TestCourtLessonSelection(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:orchard", 1)

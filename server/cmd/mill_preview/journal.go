@@ -349,7 +349,8 @@ func (f *fieldSession) journalAction(action string) bool {
 		return true
 	}
 	if lesson, ok := strings.CutPrefix(action, "lesson:"); ok {
-		if _, carving := f.court.Carvings[strings.TrimPrefix(lesson, "track:")]; !carving {
+		site, _, _ := strings.Cut(strings.TrimPrefix(lesson, "track:"), ":")
+		if _, carving := f.court.Carvings[site]; !carving {
 			return false
 		}
 		f.chooseCarving(action)

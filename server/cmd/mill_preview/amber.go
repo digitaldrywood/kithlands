@@ -167,29 +167,36 @@ func (f *fieldSession) clearCarvingRoute() {
 	}
 }
 
+func (q questDef) carvingAction(id string) string {
+	if q.Companion != "" && id != "" {
+		return id + ":" + q.ID
+	}
+	return id
+}
+
 func (f *fieldSession) chooseCarving(action string) {
-	for _, q := range f.questBook {
+	for _, q := range f.openBook() {
 		if q.Event != "kill:"+f.court.Throne.Enemy || !f.done(q.After) || f.hostStatus(q) != "active" {
 			continue
 		}
 		for _, choice := range f.carvingLessons() {
-			if choice.ID != action || action == "" {
+			if choice.ID == "" || q.carvingAction(choice.ID) != action {
 				continue
 			}
-			if id, track := strings.CutPrefix(action, "lesson:track:"); track {
+			if id, track := strings.CutPrefix(choice.ID, "lesson:track:"); track {
 				f.journalAction("pin:" + q.ID)
-				stop := f.Marks[action] > 0
+				stop := f.Marks[choice.ID] > 0
 				f.clearCarvingRoute()
 				f.Progress.Message = "Tracking " + q.Name
 				if !stop {
-					f.Marks[action] = 1
+					f.Marks[choice.ID] = 1
 					f.Progress.Message = "Tracking " + f.place(id).Name + " carving"
 				}
 			} else {
 				for _, wing := range f.court.Wings {
 					delete(f.Marks, "lesson:"+wing.Site.ID)
 				}
-				f.Marks[action] = 1
+				f.Marks[choice.ID] = 1
 				f.Progress.Message = "Prepared · " + choice.Label
 			}
 			f.dirty = true

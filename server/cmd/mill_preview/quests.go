@@ -1508,6 +1508,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		active := !offer && !row.Ready
 		if active && q.Event == "kill:warden_hound" {
 			row.Lessons = f.carvingLessons()
+			for i := range row.Lessons {
+				row.Lessons[i].ID = q.carvingAction(row.Lessons[i].ID)
+			}
 			if tree := f.trackedCarving(); tree.ID != "" && !inside {
 				row.Objective = "Find the " + tree.Name + " carving in the Amber Court"
 			}
