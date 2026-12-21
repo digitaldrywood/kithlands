@@ -48,6 +48,91 @@ def frame(h=1.65):
         box((x, h - 0.38, 0), (0.77, 0.084, 0.084), oak[1], 0, -x * 1.38)
 
 
+def chain_link(center, along, across, color):
+    normal = along.cross(across)
+    rings = []
+    for i in range(12):
+        angle = i * tau / 12
+        outward = along * cos(angle) + across * sin(angle)
+        point = V(center) + along * (.142 * cos(angle)) + across * (.089 * sin(angle))
+        rings.append([point + .032 * (outward * cos(j * tau / 6) + normal * sin(j * tau / 6)) for j in range(6)])
+    for i, row in enumerate(rings):
+        last = rings[i - 1]
+        for j in range(6):
+            face(color, last[j - 1], row[j - 1], row[j], last[j])
+
+
+def fallen_arch():
+    stone = ["c98850", "d8995c", "e4ab71", "e7bb81"]
+    for side in [-1, 1]:
+        x = side * .816
+        box((x, .078, -.34), (.633, .156, .667), stone[1])
+        box((x, .204, -.34), (.527, .096, .579), stone[3])
+        if side < 0:
+            for h in [.256, .274]:
+                box((x, h, -.34), (.448 if h < .27 else .355, .018, .448 if h < .27 else .355), brass if h < .27 else ink)
+            continue
+        for i in range(4):
+            box((x, .398 + .305 * i, -.34), (.446, .297, .487), stone[i])
+        box((x, 1.494, -.34), (.585, .101, .603), stone[3])
+        box((x, 1.408, -.34), (.485, .07, .523), brass)
+        for i in range(4):
+            a, b = i * .26, (i + 1) * .26 - .009
+            levels = []
+            for z in [-.595, -.085]:
+                levels.append([V((r * cos(t), 1.547 + r * sin(t), z)) for r, t in [(.59, a), (1.036, a), (1.036, b), (.59, b)]])
+            shell(*levels, stone[3 - i])
+        for y in [.55, .87, 1.19]:
+            gem((x, y, -.09), .077, .136, brass)
+    for x, z, angle in [(-.461, -.499, -.177), (-.287, -.373, .202), (.342, -.464, .256)]:
+        box((x, .143, z), (.328, .273, .336), stone[0], angle)
+    box((-.088, .309, .27), (.756, .618, .696), stone[1])
+    box((-.088, .605, .27), (.799, .117, .743), stone[3])
+    for x in [-.389, .213]:
+        box((x, .294, .27), (.067, .495, .716), stone[2])
+    band(-.088, .304, .624, .157, brass, .031, True)
+    gem((-.088, .304, .649), .089, .122, ink)
+    gem((-.088, .304, .686), .048, .078, "ffd875")
+
+
+def chain_trolley():
+    steel = "8999a1"
+    for x in [-.96, -.48, 0, .48, .96]:
+        box((x, .028, 0), (.19, .095, 1.36), oak[2])
+    for side in [-1, 1]:
+        z = side * .438
+        box((0, .103, z), (2.26, .09, .095), iron)
+        box((0, .156, z), (2.26, .032, .126), steel)
+        for x in [-.45, .45]:
+            for start, end, r, color in [(-.09, -.045, .246, iron), (-.045, .057, .218, steel), (.057, .076, .176, ink), (.076, .134, .084, brass)]:
+                shaft((x, .39, z + side * start), (x, .39, z + side * end), r, color, 16)
+            for i in range(6):
+                a = i * tau / 6
+                shaft((x, .39, z + side * .08), (x + .17 * cos(a), .39 + .17 * sin(a), z + side * .08), .022, iron)
+    for x in [-.45, .45]:
+        shaft((x, .39, -.4), (x, .39, .4), .075, ink)
+    box((0, .53, 0), (1.48, .22, .68), iron)
+    for i, wood in enumerate([pick(oak), pick(oak), oak[3]]):
+        box((0, .71 + i * .147, 0), (1.32 + i * .08, .14, .86 + i * .046), wood)
+    for side in [-1, 1]:
+        box((0, 1.106, side * .46), (1.57, .098, .096), iron)
+        box((side * .736, 1.106, 0), (.1, .098, .92), iron)
+        for x in [-.55, .55]:
+            box((x, .86, side * .461), (.103, .52, .085), steel)
+            for y in [.69, 1.1]:
+                gem((x, y, side * .513), .036, .035, brass)
+    for row in range(3):
+        for i in range(6):
+            tilt = .39 if (row + i) % 2 else 1.49
+            chain_link((i * .207 - .53, 1.18 + .045 * sin(i + row), .255 * (row - 1)), V((1, 0, 0)), V((0, cos(tilt), sin(tilt))), steel if i % 2 else iron)
+    for i in range(6):
+        angle = min(i * .43, tau / 4)
+        axis = V((0, -sin(angle), cos(angle)))
+        across = V((1, 0, 0)) if i % 2 else V((0, cos(angle), sin(angle)))
+        chain_link((0, 1.385 - max(0, i - 2) * .194, min(.55, i * .204)), axis, across, brass)
+    band(0, .625, .55, .132, brass, .032, True)
+
+
 def bell():
     frame(2.05)
     for y, r, h, t in [
@@ -182,6 +267,46 @@ def retort(c):
         shaft(a, b, 0.033, brass, 9)
     shaft((-0.02, 1.613, 0), (0.203, 1.472, 0), 0.061, iron, 12)
     bottle(0.379, 0.716, 0, c, 1.19)
+
+
+def frozen_archive():
+    frost = "97d8ec"
+    enamel = "273655"
+    for side in (-1, 1):
+        x = side * 0.59
+        box((x, 0.083, 0), (0.152, 0.166, 1.24), iron)
+        for end in (-1, 1):
+            shaft((x, 0.073, end * 0.57), (x, 0.209, end * 0.745), 0.07, brass, 6)
+        for row in range(4):
+            box((0, 0.24 + row * 0.163, side * 0.455), (1.59, 0.158, 0.103), pick(oak))
+        box((side * 0.74, 0.483, 0), (0.111, 0.652, 0.812), enamel)
+        shaft((side * 0.787, 0.53, 0), (side * 0.84, 0.53, 0), 0.109, brass, 8)
+        for end in (-1, 1):
+            box((side * 0.75, 0.489, end * 0.47), (0.137, 0.67, 0.129), iron)
+    for y in (0.184, 0.798, 0.884):
+        box((0, y, 0), (1.643, 0.079, 1.076), enamel)
+    box((0, 0.84, 0), (1.665, 0.042, 1.099), frost)
+    box((0, 0.961, 0), (1.598, 0.102, 1.018), ink)
+    for side in (-1, 1):
+        x = side * 0.557
+        box((x, 1.011, 0), (0.123, 0.047, 1.103), brass)
+        for end in (-1, 1):
+            box((x, 0.583, end * 0.525), (0.123, 0.879, 0.059), brass)
+            for y in (0.298, 0.704, 0.949):
+                shaft((x, y, end * 0.55), (x, y, end * 0.573), 0.034, iron, 6)
+        box((side * 0.221, 1.038, 0), (0.449, 0.069, 0.663), "673945")
+        box((side * 0.211, 1.081, 0), (0.395, 0.034, 0.575), linen)
+        for j in range(4):
+            box((side * 0.21, 1.102, j * 0.113 - 0.177), (0.252, 0.012, 0.029), ink)
+    box((0, 0.715, 0.548), (0.204, 0.582, 0.062), brass)
+    shaft((0, 0.707, 0.578), (0, 0.707, 0.621), 0.203, enamel, 12)
+    shaft((0, 0.707, 0.62), (0, 0.707, 0.648), 0.164, "7d438b", 12)
+    for i in range(3):
+        box((0, 0.707, 0.657), (0.267, 0.032, 0.021), pearl, 0, i * tau / 6)
+    for x, length in [(-0.746, 0.26), (-0.658, 0.387), (-0.427, 0.124), (0.338, 0.23), (0.432, 0.166), (0.71, 0.43)]:
+        shaft((x, 0.861, 0.539), (x, 0.86 - length, 0.582), 0.067, frost, 5, 0.006)
+    for x, h in [(-0.73, 0.122), (-0.642, 0.226), (0.52, 0.205), (0.715, 0.32)]:
+        shaft((x, 0.971, -0.323), (x * 1.12, 1.019 + h, -0.373), 0.132, frost, 5, 0.011)
 
 
 def ledger(c):
@@ -575,6 +700,41 @@ def moon_bloom(p, r):
     gem(p + up * r * 0.66, r * 0.26, r * 0.51, "ffe77b")
 
 
+def reed_loom():
+    def warp(x, y, depth=0):
+        return V((x, y, 0.5 - 0.5 * y + depth))
+
+    jade = "328274"
+    for side in [-1, 1]:
+        x = side * 0.62
+        box((x, 0.07, 0), (0.17, 0.14, 1.05), oak[2])
+        shaft((x, 0.09, -0.44), warp(x, 1.36), 0.064, oak[3])
+        shaft(warp(x, 0.08), warp(x, 1.83), 0.093, oak[1], 9, 0.067)
+        for y in [0.34, 1.64]:
+            shaft(warp(x, y - 0.095), warp(x, y + 0.095), 0.106, jade, 9)
+            for dy in [-0.086, 0.086]:
+                shaft(warp(x, y + dy - 0.013), warp(x, y + dy + 0.013), 0.11, brass, 9)
+        gem(warp(x, 1.84), 0.084, 0.13, "afcc68")
+    for y in [0.34, 1.64]:
+        shaft(warp(-0.82, y), warp(0.82, y), 0.081, oak[4], 12)
+        for side in [-1, 1]:
+            shaft(warp(side * 0.74, y), warp(side * 0.79, y), 0.094, rope, 10)
+    for i in range(7):
+        x = (i - 3) * 0.146
+        shaft(warp(x, 0.34, 0.08), warp(x, 1.64, 0.08), 0.019, linen, 5)
+        shaft(warp(x, 1.64), warp(x, 1.64, 0.106), 0.047, brass, 8)
+        for j in range(6):
+            y = 0.46 + j * 0.069
+            relief = 0.033 if (i + j) % 2 else -0.033
+            reed = ["b1783b", "e4bd68", jade, "c9954c", "ebcc81", "8da14b"][j]
+            for side in [-1, 1]:
+                shaft(warp(x, y, 0.08 + relief), warp(x + side * 0.073, y, 0.08), 0.033, reed, 5)
+    shaft(warp(-0.55, 0.92, 0.115), warp(0.11, 0.92, 0.115), 0.024, "c4cf73")
+    for side in [-1, 1]:
+        shaft(warp(0.11, 0.92, 0.115), warp(0.11 + side * 0.31, 0.92, 0.115), 0.082, jade, 8, 0.012)
+    shaft(warp(0.024, 0.92, 0.115), warp(0.196, 0.92, 0.115), 0.086, linen, 10)
+
+
 def fen_portal():
     # Two roots curl around the stone. A blossom marks each tree's inner bend.
     for s in [-1, 1]:
@@ -866,17 +1026,7 @@ def build():
 
     crystal("ad9f83")
     bake("brinTrace0")
-    frame(1.91)
-    for i in range(9):
-        band(
-            0.187 * cos(i * 1.5),
-            0.246 + i * 0.178,
-            0,
-            0.145,
-            "9bb3bd" if i % 2 else brass,
-            0.046,
-            True,
-        )
+    chain_trolley()
     bake("brinTrace2")
     crystal("96aab7")
     bake("brinTrace6")
@@ -920,8 +1070,9 @@ def build():
     for name, c in [("mira", "588ed2"), ("fenn", "48b6af")]:
         retort(c)
         bake(name + "Trace8")
+    frozen_archive()
+    bake("varaTrace2")
     for name, c, n in [
-        ("vara", ink, 2),
         ("vara", "5b58a3", 8),
         ("brin", "9a4022", 9),
         ("sol", "603129", 0),
@@ -932,18 +1083,14 @@ def build():
     bake("varaTrace6")
     wind_shrine()
     bake("orenTrace0")
-    nest(0, False)
+    reed_loom()
     bake("orenTrace2")
     blooms("eff492")
     bake("orenTrace4")
     table()
     nest(0.715, True)
     bake("orenTrace8")
-    for x in [-0.643, 0.642]:
-        post(x, 0, 0, 0.351, 0.184, "aea498")
-    box((0, 0.492, 0), (1.804, 0.326, 0.48), "ccbb95")
-    for i in range(7):
-        gem((i * 0.217 - 0.643, 0.503, 0.243), 0.073, 0.118, brass)
+    fallen_arch()
     bake("solTrace2")
     crystal("c7d1ec")
     bake("solTrace6")

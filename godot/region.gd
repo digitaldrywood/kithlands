@@ -5,7 +5,7 @@ const SURFACES := preload("res://region_materials.gd")
 const CELL := 13.0
 const TABLES := [
 	"rookTrace8", "miraTrace8", "miraTrace9", "brinTrace8", "brinTrace9", "kestTrace8",
-	"fennTrace0", "fennTrace8", "varaTrace2", "varaTrace8", "orenTrace8", "solTrace0", "solTrace8"
+	"fennTrace0", "fennTrace8", "varaTrace8", "orenTrace8", "solTrace0", "solTrace8"
 ]
 const WOOD_JITTER := .8
 const KIT := preload("res://assets/region.glb")
