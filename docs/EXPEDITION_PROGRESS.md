@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Changing the canter lead
+
+In 1ab25fe9, mounts finish the three-beat canter on the inside foreleg in a sustained bend. The outside legs have farther to travel, so the mount takes shorter strides through the turn. Each hoof changes timing in the air. The mount keeps its lead on the straight and waits for landing recovery before changing again. The last hoofbeat and trail follow the new lead.
+
+The [contact data](proofs/expedition-leads-t8rmtQiX/canter.csv) covers nine mounts at 30, 60 and 120 Hz. Each run has six three-second sections at 6.67 m/s, with turns at ±2 radians per second, straight stretches and a direct reversal. After the first second of each section the test counts foreleg pairs ending on the expected side. The mount code from 418681fb missed 81 of 162 sections. All 693 measured pairs in this build ended on the expected side. Peak planted drift was 0.0019 m/s. The Groveback had stretched a shoulder too far on a turn after landing. The repeat measured 0.285 m and 0.349 m against the existing 0.37 m limit.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" with -- --canter-lead, -- --yaw-landings and the full suite. Ran node client/e2e/expedition-mount.mjs 22523 --turn --canter-lead --walk --walk-turns in headless Chrome. Inspected the Riverfolk Bay [turning with A and D](proofs/expedition-leads-t8rmtQiX/turn.webp) and [walking, jumping and remounting](proofs/expedition-leads-t8rmtQiX/ride.webp) on a disposable save. The other eight mounts have contact measurements here. Their lead changes still need visual review, as does native Metal.
+
 ## December 21 · Shadows beneath the school
 
 In ecca1be2, the Glasshouse school casts moving shadows using the same turn, climb and camera clearance as the visible fish. Look at the paving to the right of the starfish in the [fixed comparison](proofs/expedition-school-XDmstYwP/shadows.webp), casting off above and on below. The [difference image](proofs/expedition-school-XDmstYwP/change.webp) shows only darkening, amplified six times. The effect is subtle at normal zoom. [Moving school](proofs/expedition-school-XDmstYwP/fenn.webp) and [orchard control](proofs/expedition-school-XDmstYwP/rook.webp) show the HUD on and off at matching camera poses. The [close approach](proofs/expedition-school-XDmstYwP/approach.webp) keeps the hero visible.
