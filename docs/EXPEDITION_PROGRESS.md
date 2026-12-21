@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Reading the first victory
+
+In b6798599 the combat result and the clue have separate lines. Compare the fight with its pickup for [Fenn](proofs/expedition-dials-NwpLfPZz/fenn.webp), [Alden](proofs/expedition-dials-NwpLfPZz/alden.webp) and [Rook](proofs/expedition-dials-NwpLfPZz/rook.webp). In Chrome, each hero accepted the opening quest, fought, collected the drop and received the next objective without automatic travel. Walk to the [chalk reef](proofs/expedition-dials-NwpLfPZz/fenn-site.webp) or the [millstone](proofs/expedition-dials-NwpLfPZz/alden-site.webp), press F, turn the first pair and close the panel. The [shell cutters](proofs/expedition-dials-NwpLfPZz/fenn-turn.webp) and [brass pointers](proofs/expedition-dials-NwpLfPZz/alden-turn.webp) show the initial positions, the first move and the solution. Both puzzles resumed and advanced the quest after the last turn. The server retains the moves through the existing save format. The native launch check ran headlessly. Visual review of these changes on Mac and tablet remains open.
+
 ## December 21 · Comparing armor up close
 
 In 23e95595 choose Compare, Outfits, then [Inspect](proofs/expedition-paired-rdtPPsaA/desk-inspect.webp). Both heroes turn together. Handheld items disappear while zoomed so the sword and shield cannot cover the neighboring outfit. [Full view](proofs/expedition-paired-rdtPPsaA/desk-return.webp) and [skill previews](proofs/expedition-paired-rdtPPsaA/touch-duet.webp) restore the weapons. The [level-one character](proofs/expedition-paired-rdtPPsaA/touch-ready.webp) shows the ancestry ability’s level and party requirements separately.
