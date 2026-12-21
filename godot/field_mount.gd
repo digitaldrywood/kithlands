@@ -154,6 +154,7 @@ var _redirecting := 0.
 var _bend := 0.
 var _bank := 0.
 var _pivot := -1.
+var _pivot_strength := 0.
 var _pair := false
 var _lead := 0.
 var _finish := 0
@@ -242,7 +243,7 @@ class Leg:
 
 	func _pivot_step(mount: Node3D, home: Vector3) -> Vector3:
 		var phase: float = mount._pivot if (rest.x * rest.z > 0.) == mount._pair else 0.
-		var lift := sin(PI * phase)
+		var lift: float = sin(PI * phase) * mount._pivot_strength
 		var support: Leg = mount._legs[(2 if leading else 0) + int(fore)]
 		var side := signf(home.x * home.z)
 		var planted := angle_difference(mount._bearing, support.heading)
@@ -581,9 +582,15 @@ func _turn_steps(turn: float, dt: float, grounded: bool) -> void:
 			_pivot = -1.
 			return
 	if _pivot == 0.:
+		_pivot_strength = 0.
 		_lead = clampf(turn / 15., -.18, .18) if moving else 0.
 		if not moving:
 			_finish -= 1
+	var facing := _bearing + turn * dt
+	for leg in _legs:
+		if (leg.rest.x * leg.rest.z > 0.) == _pair:
+			var sweep := absf(angle_difference(leg.heading, facing + _lead * leg.pivot_lead_scale))
+			_pivot_strength = maxf(_pivot_strength, minf(1., sweep / .4))
 	_pivot = minf(1., _pivot + dt * 7.5)
 	if _pivot > .999:
 		_pivot = 1.
@@ -743,7 +750,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var response := lerpf(rider_lift, support, 1. - exp(-36. * dt))
 	rider_lift = move_toward(rider_lift, response, 6. * dt)
 	var brace := sin(PI * clampf(_braking / .31, 0., 1.)) * _pace
-	var shift := sin(_pivot * PI) if _pivot >= 0. else 0.
+	var shift := sin(_pivot * PI) * _pivot_strength if _pivot >= 0. else 0.
 	_barrel.position = _back + _air_offset + Vector3.UP * (breath + rise + lift - .053 * brace + .014 * shift)
 	_barrel.rotation.x = .066 * sin(beat - 1.) * bounce + .055 * brace * _direction.z + (leap.pitch if leap else 0.)
 	var lateral_accel := clampf(turn, -3., 3.) * travel.z / maxf(dt, .001)

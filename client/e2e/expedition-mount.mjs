@@ -492,6 +492,19 @@ async function exerciseMount() {
     if (close) await shot("before-pivot", 0);
     const still = await frame((f) => f.mount.riding);
     const from = still.party[still.leader];
+    if (process.argv.includes("--small-turn")) {
+      await page.keyboard.down("d");
+      try {
+        await page.waitForTimeout(52);
+      } finally {
+        await page.keyboard.up("d");
+      }
+      await shot("small-turn", 95);
+      await shot("small-rest", 800);
+      const stopped = await frame((f) => f.mount.riding);
+      const at = stopped.party[stopped.leader];
+      assert(Math.hypot(at.x - from.x, at.z - from.z) < 0.001);
+    }
     if (process.argv.includes("--reverse")) {
       for (const [index, key] of ["a", "d", "a", "d"].entries()) {
         await page.keyboard.down(key);

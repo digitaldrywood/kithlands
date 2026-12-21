@@ -376,6 +376,7 @@ func _run() -> void:
 		if contacts_only or bridge_only:
 			break
 		for rate in [30, 60, 120]:
+			_short_pivot(entry.model, rate)
 			for surface in ["flat", "dock", "hill"]:
 				_pivot(entry.model, rate, surface, false)
 				_pivot(entry.model, rate, surface, true)
@@ -638,6 +639,37 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 	check(neck.x - neck.y > (.08 if reduced else .22), label + " missing neck extension")
 	check(gaze < (.10 if reduced else .22), label + " excessive head pitch")
 	check(contacts > rate and drift < .002 and slide < .08 and speed < 8. and extension > .32 and drive > .3, label)
+	mount.free()
+
+
+func _short_pivot(model: String, rate: int) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	if not mount.setup(model):
+		check(false, model + " missing short pivot rig")
+		mount.free()
+		return
+	var dt := 1. / rate
+	var peaks := []
+	for degrees in [2., 8., 45.]:
+		var peak := 0.
+		for side in [1., -1.]:
+			var target: float = mount.rotation.y + side * deg_to_rad(degrees)
+			for frame in rate:
+				var heading := lerp_angle(mount.rotation.y, target, 1. - exp(-17. * dt))
+				mount.rotation.y = rotate_toward(mount.rotation.y, heading, 2.6 * dt)
+				mount.advance(dt, Vector3.ZERO)
+				var support := 0
+				for leg in mount._legs:
+					peak = maxf(peak, leg.contact.y / leg.limb_scale)
+					if leg.contact.y <= .0001:
+						support += 1
+				check(support >= 2, model + " short pivot lost support")
+			check(mount._pivot < 0., model + " kept stepping after short pivot")
+		peaks.append(peak)
+	var label := "%s %d Hz pivot lift 2/8/45 degrees %s" % [model, rate, peaks]
+	print(label)
+	check(peaks[0] > .005 and peaks[0] < .05 and peaks[0] < peaks[1] and peaks[1] < peaks[2] and peaks[2] > .11, label)
 	mount.free()
 
 
