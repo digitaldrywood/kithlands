@@ -317,6 +317,47 @@ func TestIncomingMendNectar(t *testing.T) {
 	})
 }
 
+func TestPotionForecast(t *testing.T) {
+	f, _ := profileParty(t)
+	f.Progress.Potions = 2
+	forecast := func() string {
+		t.Helper()
+		hp, stock := f.Progress.HP, f.Progress.Potions
+		frame := f.frame(false)
+		if hp != f.Progress.HP || stock != f.Progress.Potions {
+			t.Fatal("preview spent a potion or changed health")
+		}
+		for _, s := range frame.Skills {
+			if s.ID == "potion" {
+				return s.Forecast
+			}
+		}
+		t.Fatal("missing potion")
+		return ""
+	}
+	if got := forecast(); got != "Living allies at full health" {
+		t.Fatalf("healthy party: %q", got)
+	}
+	f.Progress.HP[1]--
+	f.Progress.HP[healer] -= 2
+	if got := forecast(); got != recoveryForecast(f.frame(false).Party[healer], 2) {
+		t.Fatalf("overheal: %q", got)
+	}
+	f.Progress.HP[1] = 0
+	f.Progress.HP[healer] = 1
+	before := f.frame(false).Party[healer]
+	got := forecast()
+	f.cast("potion")
+	gain := f.Progress.HP[healer] - before.HP
+	if gain <= 0 || got != recoveryForecast(before, gain) || f.Progress.Potions != 1 || f.Progress.HP[1] != 0 {
+		t.Fatalf("preview %q, restored %d", got, gain)
+	}
+	f.Progress.Potions = 0
+	if got := forecast(); got != "" {
+		t.Fatalf("empty stock: %q", got)
+	}
+}
+
 func TestMendForecast(t *testing.T) {
 	f := aidBehindWall(t)
 	f.rest(&f.Progress)

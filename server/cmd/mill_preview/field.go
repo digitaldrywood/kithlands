@@ -1037,7 +1037,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	for i, skill := range frame.Skills {
 		frame.Skills[i] = f.readiness(f.ability(skill))
 		f.linkHint(&frame.Skills[i])
-		if skill.ID == "mend" {
+		switch skill.ID {
+		case "potion":
+			frame.Skills[i].Forecast = f.potionForecast(frame.Skills[i], frame.Party)
+		case "mend":
 			frame.Skills[i].Forecast = f.mendForecast(frame.Skills[i], frame.Party)
 			f.previewDirectedMend(frame.Skills[i], frame.Party)
 		}

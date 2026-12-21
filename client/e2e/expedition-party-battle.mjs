@@ -180,7 +180,8 @@ if (splitThreat) {
   writeFileSync(save, JSON.stringify(state));
 }
 const basicHeal = process.argv.includes("--basic-heal");
-const incoming = basicHeal || process.argv.includes("--incoming");
+const potion = process.argv.includes("--potion");
+const incoming = basicHeal || potion || process.argv.includes("--incoming");
 if (incoming || marker) {
   assert(!court && !detour && !reckoning && !splitThreat);
   // Isolate a single ordered Springwell. Keep other damage and automatic
@@ -479,7 +480,9 @@ try {
       );
     }
     if (incoming) {
-      entry.forecast = f.skills?.find((s) => s.id === "mend")?.forecast;
+      entry.forecast = f.skills?.find(
+        (s) => s.id === (potion ? "potion" : "mend"),
+      )?.forecast;
       entry.recipient = f.party[0].name;
       entry.maximum = f.party[0].max_hp;
       entry.projection = f.party.map((h) => h.incoming_heal ?? 0);
@@ -1820,6 +1823,24 @@ try {
     await shot("restored");
     assert.deepEqual(errors, []);
     console.log("PASS · Basic heal reached Alden", start.hp, resolved.hp);
+  } else if (potion) {
+    assert(!portrait);
+    await page.waitForTimeout(200);
+    await page.mouse.move(703, 620);
+    await page.mouse.move(740, 650, { steps: 6 });
+    await page.waitForTimeout(450);
+    await shot("potion");
+    const before = trace.at(-1);
+    await page.mouse.click(740, 650);
+    const after = await waitFor((f) => f.hp[0] > before.hp[0]);
+    const gain = after.hp[0] - before.hp[0];
+    assert.equal(
+      before.forecast?.replace(/\s+/g, " "),
+      `${before.recipient} +${gain} HP · ${before.hp[0]} → ${after.hp[0]} / ${before.maximum}`,
+    );
+    await page.waitForTimeout(250);
+    await shot("restored");
+    console.log("PASS · Potion matched preview", gain);
   } else if (incoming) {
     await page.waitForTimeout(150);
     await shot("wounded");

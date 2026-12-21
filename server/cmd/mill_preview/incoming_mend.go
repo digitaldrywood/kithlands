@@ -67,11 +67,27 @@ func (f *fieldSession) mendForecast(s fieldSkill, party []fieldMember) string {
 		}
 		return ""
 	case 1:
-		m := party[recipient]
-		return fmt.Sprintf("%s   +%d HP   ·   %d → %d / %d", m.Name, total, m.HP, m.HP+total, m.MaxHP)
+		return recoveryForecast(party[recipient], total)
 	default:
 		return fmt.Sprintf("%d allies   ·   +%d HP total", count, total)
 	}
+}
+
+func recoveryForecast(m fieldMember, gain int) string {
+	return fmt.Sprintf("%s   +%d HP   ·   %d → %d / %d", m.Name, gain, m.HP, m.HP+gain, m.MaxHP)
+}
+
+func (f *fieldSession) potionForecast(s fieldSkill, party []fieldMember) string {
+	if !s.Learned || s.Locked || s.Reason != "" {
+		return ""
+	}
+	i := f.injured(f.Progress)
+	if i < 0 {
+		return "Living allies at full health"
+	}
+	projected := f.Progress
+	f.aid(&projected, i, i, f.healingAmount(i, i, f.data.ConsumableByID(f.Potion).Value))
+	return recoveryForecast(party[i], projected.HP[i]-f.Progress.HP[i])
 }
 
 func (f *fieldSession) projectMend(i int, automatic bool, patient string) (gain [enemyID]int) {
