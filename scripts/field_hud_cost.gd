@@ -51,6 +51,9 @@ func _run() -> void:
 			frame.skills[0].remaining = 2.5 - i / 60.
 			hud.refresh(frame)
 		hud._process(1. / 60.)
+		if DisplayServer.get_name() == "headless":
+			await process_frame
+			continue
 		await RenderingServer.frame_post_draw
 		if i == 39 or i == 111:
 			var image := root.get_texture().get_image()
@@ -59,18 +62,69 @@ func _run() -> void:
 				quit(1)
 				return
 	print("HUD draws ", draws, " callback_us ", elapsed)
-	if draws.has("slot0"):
-		if draws.slot0 != 120 or draws.sheet > 22 or draws.rail != 20 or draws.purse != 20:
-			push_error("Expected just the first skill to cool down")
-			quit(1)
-			return
-		for i in range(1, hud.slots.size()):
-			if draws["slot%d" % i] != 20:
-				push_error("Unexpected idle slot redraw " + str(i))
-				quit(1)
-				return
-	elif draws.has("overlay") and (draws.overlay != 120 or draws.sheet > 22):
-		push_error("Unexpected redraw count for the single-cooldown fixture")
+	if not draws.has("slot0") or not draws.has("sheet"):
+		push_error("No action bar samples")
 		quit(1)
 		return
+	if draws.slot0 != 120 or draws.sheet > 22 or draws.has("rail") or draws.has("purse"):
+		push_error("Expected just the first skill to cool down")
+		quit(1)
+		return
+	for i in range(1, hud.slots.size()):
+		if draws.has("slot%d" % i):
+			push_error("Unexpected idle slot redraw " + str(i))
+			quit(1)
+			return
+	draws.clear()
+	var update := frame.duplicate(true)
+	update.erase("world")
+	update.skills[0].remaining = 0.
+	update.skills[1].locked = not update.skills[1].locked
+	update.gold += 3
+	hud.refresh(update)
+	await process_frame
+	if draws.get("slot0") != 1 or draws.get("slot1") != 1 or draws.get("purse") != 1 or draws.has("rail"):
+		push_error("Missed the end of a cooldown, a lock change or a pickup")
+		quit(1)
+		return
+	draws.clear()
+	hud._process(3.)
+	await process_frame
+	if draws.get("purse") != 1:
+		push_error("Coin receipt did not clear")
+		quit(1)
+		return
+	draws.clear()
+	hud.high_contrast = true
+	hud._layout()
+	await process_frame
+	if draws.get("rail") != 1 or draws.get("purse") != 1 or draws.get("slot1") != 1:
+		push_error("Missed the contrast change")
+		quit(1)
+		return
+	draws.clear()
+	hud.high_contrast = false
+	hud._redraw()
+	await process_frame
+	draws.clear()
+	hud.high_contrast = true
+	hud._layout()
+	await process_frame
+	if draws.get("rail") != 1 or draws.get("purse") != 1 or draws.get("slot1") != 1:
+		push_error("Restored contrast retained a temporary style")
+		quit(1)
+		return
+	draws.clear()
+	update.skills[0].remaining = 1.
+	hud.refresh(update)
+	await process_frame
+	draws.clear()
+	update.skills[0].learned = false
+	hud.refresh(update)
+	await process_frame
+	if draws.get("slot0") != 1 or draws.get("rail") != 1 or draws.get("purse") != 1:
+		push_error("Stale cooling slot after a layout change")
+		quit(1)
+		return
+	print("Cooldown, lock, gold, contrast and layout changes passed")
 	quit()

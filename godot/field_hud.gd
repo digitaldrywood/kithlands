@@ -129,6 +129,9 @@ var sheet := Control.new()
 # Draw the action rail and timed notices above the retained party and quest
 # panels. Node2D inherits the sheet transform without capturing touch input.
 var rail := Node2D.new()
+var _rail_layout := []
+var _purse_display := []
+var _slot_display := []
 var slots: Array[Node2D] = []
 var purse := Node2D.new()
 var overlay := Node2D.new()
@@ -245,6 +248,7 @@ static func portrait(id: String, fallback: Texture2D = null) -> Texture2D:
 func _init() -> void:
 	for i in 9:
 		slots.append(Node2D.new())
+		_slot_display.append([])
 
 
 func _input(event: InputEvent) -> void:
@@ -1034,7 +1038,41 @@ func _layout() -> void:
 			_place(nearby[i], w - 283, base, 265, height, "")
 			nearby[i].accessibility_name = label
 	_layout_loot()
-	_redraw()
+	sheet.queue_redraw()
+	overlay.queue_redraw()
+	_refresh_bar()
+
+
+func _refresh_bar() -> void:
+	var layout := [sheet.size, bar_start, pack.get_rect(), high_contrast]
+	if layout != _rail_layout:
+		_rail_layout = layout
+		rail.queue_redraw()
+	var bag_display := [pack.get_rect(), touch, high_contrast, info.gold, gold_gain, gold_left > 0.]
+	if bag_display != _purse_display:
+		_purse_display = bag_display
+		purse.queue_redraw()
+	for i in slots.size():
+		var button := hotkeys[i]
+		var display := []
+		if button.visible and i < skills.size():
+			var skill: Dictionary = skills[i]
+			if skill.remaining > 0. or GUIDE.link_left(skill, 0.) > 0. or skill.get("counter") or (glow > 0 and i in gains):
+				_slot_display[i] = null
+				slots[i].queue_redraw()
+				continue
+			var owner := int(skill.get("owner", -1))
+			var face: Texture2D
+			if info.party.size() > 1 and owner >= 0 and owner < info.party.size():
+				face = portrait(info.party[owner].get("hero_id", ""), CRESTS[owner])
+			display = [
+				button.get_rect(), bar_start, touch, high_contrast, action_keys[i], info.leader, face,
+				skill.id, owner, skill.icon, skill.locked, skill.name, skill.get("short_name"),
+				skill.get("approach")
+			]
+		if display != _slot_display[i]:
+			_slot_display[i] = display
+			slots[i].queue_redraw()
 
 
 func _layout_loot() -> void:
@@ -1053,6 +1091,9 @@ func _layout_loot() -> void:
 
 
 func _redraw() -> void:
+	_rail_layout.clear()
+	_purse_display.clear()
+	_slot_display.fill(null)
 	sheet.queue_redraw()
 	rail.queue_redraw()
 	for slot in slots:
@@ -1096,6 +1137,7 @@ func _process(delta: float) -> void:
 	if gold_left > 0:
 		gold_left = maxf(0.0, gold_left - delta)
 		if gold_left == 0:
+			_purse_display.clear()
 			purse.queue_redraw()
 	var gaining := glow > 0
 	glow = maxf(0, glow - delta)
