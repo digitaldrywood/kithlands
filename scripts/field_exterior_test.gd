@@ -85,6 +85,38 @@ func _check_footing(mesh: Mesh, kind: String) -> void:
 	_check(edges.size() == sides * 2, kind + " footing pigments or geometry changed")
 
 
+func _check_furnace(mesh: Mesh) -> void:
+	var data := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var heat: Array[Vector3] = []
+	for rgb in [Vector3(248, 133, 50), Vector3(255, 180, 73), Vector3(236, 112, 43), Vector3(243, 140, 55)]:
+		heat.append(Vector3(pow(rgb.x / 255., 2.2), pow(rgb.y / 255., 2.2), pow(rgb.z / 255., 2.2)))
+	var gate := false
+	var lantern := false
+	var vents := {}
+	for i in vertices.size():
+		var c := colors[i]
+		var pigment := Vector3(c.r, c.g, c.b)
+		if not heat.any(func(color):
+			var delta: Vector3 = (pigment - color).abs()
+			return delta[delta.max_axis_index()] < .006
+		):
+			continue
+		var p := vertices[i]
+		if p.y > 4.6:
+			lantern = true
+			_check(Vector2(p.x, p.z).length() < .37, "Fire outside chimney")
+		elif p.z > 2.1:
+			gate = true
+			_check(absf(p.z - 2.178) < .006 and absf(p.x) < .79 and p.y < 1.92, "Fire outside grate")
+		else:
+			var point := Vector2(p.x, p.z)
+			_check(absf(point.length() - 1.96) < .025 and p.y < 1.54, "Fire outside inspection arch %s %s" % [p, c])
+			vents[floori(wrapf(atan2(p.x, p.z), 0., TAU) * 12. / TAU)] = true
+	_check(gate and lantern and vents.size() == 10, "Missing kiln grate, chimney or inspection arches %s %s %s" % [gate, lantern, vents])
+
+
 func _check_fanlight(mesh: Mesh, kind: String) -> void:
 	var data := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -313,6 +345,11 @@ func _run() -> void:
 			var glazed := {}
 			for mesh in active.find_children("*", "MultiMeshInstance3D", true, false):
 				if mesh.multimesh.mesh == region.library.get("Kiln"):
+					_check(mesh.material_override == materials.Furnace, "Kiln lacks furnace finish")
+					_check(mesh.multimesh.mesh.get_surface_count() == 1, "Split kiln batch")
+					_check(materials.Furnace.get_shader_parameter("furnace") == true, "Cold kiln")
+					if kilns == 0:
+						_check_furnace(mesh.multimesh.mesh)
 					kilns += mesh.multimesh.instance_count
 				if mesh.material_override == glass:
 					var model: Mesh = mesh.multimesh.mesh

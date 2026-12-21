@@ -7,6 +7,7 @@ uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
 uniform bool nursery;
 uniform bool conservatory;
+uniform bool furnace;
 uniform bool spring;
 uniform bool basalt;
 uniform bool caldera;
@@ -154,6 +155,10 @@ void vertex(){
 			float near_wall=max(clearance.y,max(clearance.x,clearance.z));
 			cutting.z=max(cut,1.-smoothstep(.04,.32,near_wall));
 		}
+	}
+	if(furnace){
+		finish=furnace_finish(COLOR.rgb);
+		cutting.xy=VERTEX.xz;
 	}
 	if(conservatory){
 		finish=conservatory_finish(COLOR.rgb,VERTEX);
@@ -638,6 +643,32 @@ void fragment(){
 		AO=relief.b;
 		ALBEDO*=(.61+.79*relief.a)*relief.b;
 		ROUGHNESS=clamp(ROUGHNESS+.28*(.52-relief.a)-.08*cover,.21,.97);
+	} else if(furnace && finish==EMBER){
+		vec2 face_uv=vec2(cutting.x+.61*cutting.y,cutting.w);
+		float draft=texture(grain,face_uv*vec2(.82,.34)-vec2(.012,.22)*TIME).r;
+		float plume=texture(grain,face_uv*vec2(1.52,.61)+vec2(.26*draft,-.32*TIME)).r;
+		float opening=length(vec2(cutting.x,max(0.,cutting.w-1.13)));
+		float throat=1.-smoothstep(.36,.80,opening);
+		float heat=.27+.28*draft+.65*plume+.19*throat-.31*cutting.w;
+		if(cutting.y<2.1 || cutting.w>2.1) heat=.37+.37*plume+.18*draft;
+		float coal=smoothstep(.07,.38,heat);
+		float core=smoothstep(.42,.91,heat);
+		ALBEDO=vec3(.11,.022,.007);
+		EMISSION=mix(vec3(.18,.009,.002),vec3(1.17,.16,.012),coal);
+		EMISSION+=vec3(.57,.61,.13)*core;
+		ROUGHNESS=.83;
+	} else if(furnace && (finish==IRON || finish==ALLOY)){
+		float scale=smoothstep(.26,.71,.52*stain+.48*detail);
+		float edge=1.-abs(dot(NORMAL,VIEW));
+		float gate=1.-smoothstep(.65,1.08,length(vec2(cutting.x,max(0.,cutting.w-1.13))));
+		float fire=gate*smoothstep(1.92,2.14,cutting.y);
+		float copper=finish==ALLOY ? 1. : 0.;
+		ALBEDO=mix(COLOR.rgb*1.18,vec3(.087,.029,.014),scale*.53);
+		METALLIC=mix(.86,.42,scale);
+		ROUGHNESS=.27+.34*scale-.056*copper;
+		SPECULAR=.55;
+		EMISSION=(.024+.17*edge*edge)*mix(vec3(.62,.48,.36),vec3(1.,.57,.19),copper);
+		EMISSION+=vec3(.84,.18,.024)*fire*(.061+.48*edge*edge+.055*detail);
 	} else if(conservatory && finish==REEF_LAMP){
 		vec3 lamp=reef_lamp_offset(cutting.xwy);
 		float rim=length(lamp.xz)/(.174+.07619*lamp.y);
@@ -746,7 +777,7 @@ void fragment(){
 		vec3 weights = n*n;
 		weights *= weights;
 		weights /= max(dot(weights,vec3(1.)),.0001);
-		vec3 uvw = position*.51;
+		vec3 uvw = position*(furnace ? 1.94 : .51);
 		vec4 side = texture(cleft,uvw.zy);
 		vec4 top = texture(cleft,uvw.xz);
 		vec4 face = texture(cleft,uvw.xy);
@@ -754,7 +785,7 @@ void fragment(){
 		vec3 slope = vec3(0.,side.g-.5,side.r-.5)*weights.x
 			+ vec3(top.r-.5,0.,top.g-.5)*weights.y
 			+ vec3(face.rg-.5,0.)*weights.z;
-		vec3 bump = mat3(VIEW_MATRIX)*slope*1.36;
+		vec3 bump = mat3(VIEW_MATRIX)*slope*(furnace ? .49 : 1.36);
 		NORMAL = normalize(NORMAL+bump-NORMAL*dot(bump,NORMAL));
 		AO = surface.x;
 		if(caldera && cutting.z>.5){
@@ -1080,6 +1111,16 @@ void fragment(){
 			}
 			EMISSION += bounce;
 		}
+	}
+	if(furnace && finish==CERAMIC){
+		float stack=smoothstep(2.25,4.64,cutting.w+.37*(stain-.5));
+		float soot=stack*(.39+.49*detail);
+		float glaze=smoothstep(.32,.68,.44*detail+.56*stain)*(1.-soot);
+		ALBEDO*=mix(vec3(1.08,.96,.84),vec3(.35,.38,.42),soot);
+		ROUGHNESS=mix(.83,.39,glaze);
+		SPECULAR=.24+.29*glaze;
+		float spill=length(vec3(cutting.x,max(0.,cutting.w-1.16),cutting.y-2.18));
+		EMISSION+=vec3(.31,.057,.006)*(1.-smoothstep(.65,1.43,spill))*(.42+detail);
 	}
 	if(conservatory && finish!=REEF_LAMP){
 		vec3 lamp=reef_lamp_offset(cutting.xwy);

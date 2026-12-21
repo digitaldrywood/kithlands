@@ -381,6 +381,8 @@ func flush() -> void:
 				)
 			elif _active_land == "fenn" and kind in ["Glasshouse", "Dispensary"]:
 				instance.material_override = materials.Conservatory
+			elif _active_land == "rook" and kind == "Kiln":
+				instance.material_override = materials.Furnace
 			elif kind == styles[3] or kind == styles[4]:
 				instance.material_override = SURFACES.expose(materials, instance.material_override)
 		instance.visibility_range_end = 56.0 if kind == "SunArch" else 38.0

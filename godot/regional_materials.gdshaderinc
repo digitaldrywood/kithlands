@@ -22,6 +22,16 @@ const int SKYLIGHT=8;
 const int REEF_FOOTING=9;
 const int FANLIGHT=10;
 const int REEF_LAMP=11;
+const int EMBER=12;
+const int IRON=13;
+
+int furnace_finish(vec3 c){
+	if(dyed(c,vec3(248.,133.,50.)) || dyed(c,vec3(255.,180.,73.)) ||
+			dyed(c,vec3(236.,112.,43.)) || dyed(c,vec3(243.,140.,55.))) return EMBER;
+	if(dyed(c,vec3(52.,60.,77.)) || dyed(c,vec3(38.,33.,43.))) return IRON;
+	if(dyed(c,vec3(169.,112.,62.)) || dyed(c,vec3(200.,148.,66.))) return ALLOY;
+	return CERAMIC;
+}
 
 vec3 reef_lamp_offset(vec3 point){
 	return vec3(abs(point.x)-.998,point.y-1.685,point.z-2.39);
