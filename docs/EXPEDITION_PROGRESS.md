@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Lifting the nets
+
+In 4cafe20d, [Fenn’s torn reef net](proofs/expedition-nets-1eb6kL4J/fenn.webp) catches green bottle glass. [Alden’s trout](proofs/expedition-nets-1eb6kL4J/alden.webp) trails a strand of bell wire. Both nets rise during the 1.5 second action. Interrupt it and the catch drops back. Finish and the raised ropes remain empty. Alden’s rack still stands on paving. Move it closer to the water in the next riverbank pass.
+
+I inspected both sequences in headless Chrome at 1280 × 720. Run `node client/e2e/expedition-council.mjs 22695 fenn --keyboard --fieldwork` and repeat with `alden`. The test checks that accepting a pledge leaves the path empty, walks to the site with a separate movement command, presses F, observes the channel and checks that the pledge survives the transition to the guardian. The Godot exterior test covers interruption, completion and unloading. A mesh comparison found only the two changed racks and their four moving pieces.
+
 ## December 21 · Comparing pledges
 
 In 99a677bc, compare [Fenn’s earlier conversation](proofs/expedition-pledges-rf72cLdk/before.webp) with [the two answers together](proofs/expedition-pledges-rf72cLdk/fenn.webp). Each row names what you receive now. Select either answer to see the work after the guardian, the reward for getting it right on your first try, the smaller reward after a repair, and the effect on your allies. Select it again to reread the question. You can leave with Escape and come back before finishing the named task. Confirming a pledge is permanent. Check [Alden’s water dispute](proofs/expedition-pledges-rf72cLdk/alden.webp) and [Rook’s choice in portrait orientation](proofs/expedition-pledges-rf72cLdk/rook.webp).
