@@ -61,6 +61,7 @@ type rescueView struct {
 	Escort         string    `json:"escort"`
 	Checkpoint     string    `json:"checkpoint"`
 	NextSite       string    `json:"next_site"`
+	Work           string    `json:"work,omitempty"`
 	Name           string    `json:"name"`
 	Description    string    `json:"description"`
 	Objective      string    `json:"objective"`
@@ -357,6 +358,18 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 	}
 	return true
 }
+func (s frontierStep) work() string {
+	switch {
+	case s.Forge:
+		return "forge"
+	case s.Keepsake:
+		return "craft"
+	case s.Salvage != "":
+		return "mine"
+	}
+	return ""
+}
+
 func (f *fieldSession) frontierTick(dt float64) {
 	if f.Rescue.Active {
 		f.walkCrew(dt)
@@ -372,7 +385,7 @@ func (f *fieldSession) frontierTick(dt float64) {
 	}
 	f.Rescue.Channel -= dt
 	if f.Rescue.Channel <= 0 {
-		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: goal.ID, Kind: "gather"})
+		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: goal.ID, Kind: "gather", Label: goal.work()})
 		f.advanceFrontier()
 	}
 }
@@ -561,6 +574,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		if f.Rescue.Channel > 0 {
 			v.fieldCast = fieldCast{r.Objective, f.Rescue.Channel, s.Seconds}
 			v.Gathering = s.ID
+			r.Work = s.work()
 		}
 		if f.Rescue.Ready {
 			r.Description = s.Text

@@ -27,7 +27,12 @@ func _check_combat_notices(hud: Hud) -> void:
 			var pitch := minf(72., (view.x - (40. if view.x < 940 else 580.)) / 10.)
 			var key := Rect2((view.x - pitch * 10.) * .5, view.y - 104, pitch - 6, pitch - 6)
 			var badge := Hud.GUIDE.badge_rect(hud, key, 132.)
-			var cast := Rect2(view.x * .5 - 153 if view.x >= 940 else view.x - 322, view.y - 154, 306, 25)
+			var cast := hud._cast_rect("Forge bridge links from both salvaged parts")
+			check(cast.size.x >= 306. and cast.end.x <= view.x - 16., "long cast escaped screen")
+			check(cast.end.y <= badge.position.y, "cast hides combo at " + str(view))
+			check(hud._cast_rect("Heal").size.x == 306., "short cast changed width")
+			if view.x >= 1100:
+				check(cast.size.x > 306., "long objective should use available space")
 			for rows in [0, 4]:
 				hud.receipt_lines.resize(rows)
 				var area := hud._reward_rect()

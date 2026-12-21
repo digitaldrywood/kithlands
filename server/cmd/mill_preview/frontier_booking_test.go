@@ -6,6 +6,39 @@ import (
 	"testing"
 )
 
+func TestFrontierWork(t *testing.T) {
+	f := tideParty(t)
+	f.Rescue = rescueState{Active: true, Secured: map[string]bool{}}
+	work := map[string]string{"cf06": "mine", "cf10": "mine", "cf12": "forge", "cf17": "craft"}
+	for i, stage := range f.rescue.Stages[:f.rescue.Boundary] {
+		if stage.Seconds == 0 {
+			continue
+		}
+		f.Rescue.Index = i
+		f.Rescue.Channel = stage.Seconds
+		var active, idle fieldFrame
+		f.frontierFrame(&active)
+		f.Rescue.Channel = 0
+		f.frontierFrame(&idle)
+		if active.Frontier.Work != work[stage.ID] || active.Gathering != stage.ID || idle.Frontier.Work != "" {
+			t.Fatalf("%s work while active %q, while idle %q", stage.ID, active.Frontier.Work, idle.Frontier.Work)
+		}
+		if active.Frontier.Work != "" {
+			f.warp(f.place(stage.ID).point)
+			f.Rescue.Channel = .05
+			f.events = nil
+			f.frontierTick(.1)
+			if len(f.events) == 0 || f.events[0].Target != stage.ID || f.events[0].Label != active.Frontier.Work {
+				t.Fatalf("%s completion did not match %s", stage.ID, active.Frontier.Work)
+			}
+		}
+		delete(work, stage.ID)
+	}
+	if len(work) != 0 {
+		t.Fatal("missing timed work", work)
+	}
+}
+
 func TestFrontierRepeatedUse(t *testing.T) {
 	f := tideParty(t)
 	f.Rescue = rescueState{Active: true, Index: 1, Secured: map[string]bool{}}

@@ -1494,8 +1494,11 @@ func receive(data: Dictionary) -> void:
 		var casting: bool = leading
 		if data.has("caster"):
 			casting = data.caster == data.party[i].hero_id
+		var job: Dictionary = region.work_site(sites.get(gather, {})) if gather else {}
+		if gather and data.get("frontier", {}).get("work") and data.frontier.next_site == gather:
+			job = job.merged({"field_action": data.frontier.work}, true)
 		player.channel(
-			gather, region.work_site(sites.get(gather, {})) if gather else {},
+			gather, job,
 			helping or (casting and data.cast != "" and gather == "")
 		)
 	# A response can arrive after _process. Place the camera before drawing
@@ -1810,9 +1813,12 @@ func play_event(hit: Dictionary) -> void:
 			frontier.ring_bell(hit.target)
 			feedback.chapel_bell(Vector2(sites[hit.target].x, sites[hit.target].z), .52)
 			return
+		var task: Dictionary = sites.get(hit.target, {})
+		if task.get("kind") == "frontier" and hit.get("label"):
+			task = task.merged({"kind": hit.label}, true)
 		if source and source.visible and not region.has_fieldwork_motion(hit.target):
-			source.collect(sites.get(hit.target, {}), bag, hit.get("label", ""))
-		feedback.gather(sites.get(hit.target, {}))
+			source.collect(task, bag, hit.get("label", ""))
+		feedback.gather(task)
 		return
 	if source and source.visible and not hit.get("passive", false):
 		source.gesture(hit.kind, hit.get("projectile", ""), target)

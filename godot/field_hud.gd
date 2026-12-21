@@ -1318,14 +1318,35 @@ func _member(i: int) -> void:
 			_text(bar, "%d / %d" % [amount, limit], 12, Color.WHITE)
 
 
+func _cast_rect(title: String) -> Rect2:
+	var size := sheet.size
+	var narrow := size.x < 940.
+	var available := size.x - (332. if narrow else 676.)
+	var wanted := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x) + 76.
+	var width := clampf(wanted, 306., clampf(available, 306., 424.))
+	var x := size.x - width - 16. if narrow else floorf((size.x - width) * .5)
+	return Rect2(x, size.y - 155., width, 25.)
+
+
 func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:
 	if not from.cast or from.duration <= 0:
 		return
 	overlay_areas.append(r)
 	_box(r)
 	var remaining := maxf(0, float(from.remaining) - age)
-	_bar(r.grow(-3), from.duration - remaining, from.duration, fill)
-	_text(r, "%s    %ss" % [from.cast, BAR.countdown(remaining)], 15)
+	var track := r.grow(-3)
+	var timer := Rect2(track.end.x - 52., track.position.y, 52., track.size.y)
+	track.size.x -= timer.size.x + 1.
+	_bar(track, from.duration - remaining, from.duration, fill)
+	var edge := track.position.x + track.size.x * clampf(1. - remaining / from.duration, 0., 1.)
+	canvas.draw_line(Vector2(edge, track.position.y), Vector2(edge, track.end.y), fill.lightened(.7), 2.)
+	var label := track.grow_individual(-7., 0., -5., 0.)
+	var pt := 15
+	while pt > 13 and font.get_string_size(from.cast, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > label.size.x:
+		pt -= 1
+	_text(label, from.cast, pt, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+	canvas.draw_rect(timer, DARK)
+	_text(timer, BAR.countdown(remaining) + " s", 15, GOLD)
 
 
 func pursue_target() -> void:
@@ -1785,17 +1806,14 @@ func _paint_overlay() -> void:
 	if info.is_empty():
 		return
 	canvas = overlay
-	var w := sheet.size.x
-	var h := sheet.size.y
-	# In portrait mode the lower-left shortcut row shares this strip.
-	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
-	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
+	if info.cast:
+		_cast(_cast_rect(info.cast), info, Color("947035") if info.get("gathering") else Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
 	var active_circle: bool = (foe.has("exposed") or cleared_circle) and foe.get("remaining", 0.) > age
 	if not bag_open and (active_circle or warning or FOCUS.selectable_cast(self) or (toast_left > 0 and toast and hovered < 0 and not FOCUS.spotting(self))):
 		FOCUS.draw_notice(self, warning)
 	if not bag_open and not info.get("combat") and not warning and not active_circle:
-		preload("res://amber_court.gd").guide(self, w)
+		preload("res://amber_court.gd").guide(self, sheet.size.x)
 	if not bag_open and reward_left > 0 and hovered < 0:
 		_reward()
 	if inspected_slot >= 0 and not bag_open and not receipt_covered and hovered < 0:
