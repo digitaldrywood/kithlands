@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Trying two skills together
+
+In 4db12305 open Compare, choose Outfits and press Preview both skills. Watch [Strike alongside Quickshot](proofs/expedition-paired-j2d8LDjT/desk-duet.webp), then use Next outfit to [compare Strike with Mend](proofs/expedition-paired-j2d8LDjT/desk-duet-heal.webp). The name under each model stays in place. Changing the pairing or switching tabs stops both actions. Only Begin adventure submits the character.
+
+Inspected [the bow draw](proofs/expedition-paired-j2d8LDjT/touch-duet.webp) and [the healer’s cast](proofs/expedition-paired-j2d8LDjT/touch-duet-heal.webp) in Chrome with simulated portrait touch. Ran node client/e2e/expedition-headwear.mjs 22633 --outfits with and without --touch. Both runs checked the captions, visited all nine races, selected a class and verified the level-one draft in the saved roster before reloading. Headless field_class_picker_test.gd verified both models advance and cancel independently of the server. Headless field_support_test.gd checked 48 offers. The release pack matched both local URLs and both development saves matched the backups.
+
 ## December 21 · Turning into a strike
 
 In d4a8ac19 [Lockjaw](proofs/expedition-lunges-qlyxGr3y/fenn.webp) and [the Toll Collector](proofs/expedition-lunges-qlyxGr3y/rook.webp) now step around toward a moving opponent, hold their facing through impact and recover toward the next target. Read each row from left to right. The [40 Chrome samples](proofs/expedition-lunges-qlyxGr3y/poses.txt) are 35 milliseconds apart. FIELD_GUARDIAN_LUNGE=1 node client/e2e/expedition-benchmark.mjs 22630 reproduced a 162 degree turn followed by recovery. I inspected both sequences. This controls presentation only. Server damage still resolves on the original tick, so a turn after an attack can delay visible contact relative to the health bar.

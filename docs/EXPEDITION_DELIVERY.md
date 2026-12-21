@@ -1,8 +1,12 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build d4a8ac19. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build 4db12305. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22632/Kithlands.app) to play the same changes as the browser build at d4a8ac19. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22634/Kithlands.app) to play the same changes as the browser build at 4db12305. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
+## Try two classes together
+
+On Choose Your Hero, open Compare and choose Outfits. Press [Preview both skills](EXPEDITION_PROGRESS.md#december-21--trying-two-skills-together) to see both level-one moves. Next outfit changes the model on the right. Select its class to move it to the left. Begin adventure starts with the class on the left.
 
 ## Save and switch heroes
 
