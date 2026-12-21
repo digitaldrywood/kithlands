@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Lantern Ruins patrol
+
+In 1262c097 the [Moss Jelly countdown](proofs/expedition-nettle-redTR3XC/nettle-return.webp) follows the patrol as well as the nettle patch. When the enemy returns the tracker [resumes the hunt](proofs/expedition-nettle-redTR3XC/nettle-hunt.webp). For outstanding sprigs that require hunting, accepting the job or resuming the company caps existing respawn timers at nine seconds. A trained herbalist, a sprig on a corpse or a completed pickup leaves the timer unchanged.
+
+TestNettlePatrolEndpoint reproduced the missing countdown and 42 and 32 second waits before the fix. Ran targeted Go tests for nettles, legacy saves, existing loot, supply hunts, chest inspections, revisits and homecomings, plus `make balance-sim`. Inspected both states in headless Chrome with `node client/e2e/expedition-council.mjs 22781 alden --nettle`. Five client tests, build and Prettier passed. Both preview pack checks passed. The ongoing full server run started before this change.
+
 ## December 21 · Finding a seller
 
 In 9c3ead09 click the [flax price](proofs/expedition-merchant-Um4yN29m/sources.webp) to [locate Bram](proofs/expedition-merchant-Um4yN29m/flax-merchant.webp). Press K after closing the map to [recover the recipe](proofs/expedition-merchant-Um4yN29m/back-from-market.webp), or walk over and open trade to select the quoted item. The server uses the same prices as the reachable shop. Starter workshops retain their local quotes.
