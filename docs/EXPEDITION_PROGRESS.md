@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · One cue for a successful dodge
+
+The [original Bubble skip warning](proofs/expedition-opening-dodge-XgXTjF8k/a.webp) repeated the same instruction. In 67ea4e11 the server marks a clear solo opening attack so the HUD shows [when to strike the nymph](proofs/expedition-opening-dodge-XgXTjF8k/b.webp) or [why to stay away from the newt](proofs/expedition-opening-dodge-XgXTjF8k/c.webp). Party warnings and overlapping enemy casts keep their own prompts.
+
+Ran go test . -run '^Test(OriginOpening|Habitat.*)$' -count=1 in server/cmd/mill_preview and godot --headless --path godot --script "$PWD/scripts/field_notice_test.gd" --quit-after 600. Checked dodge, reentry, interruption, reload and the follow-up blast. Ran node client/e2e/expedition-turn.mjs 22664 --hero=fenn --opening --fight-prompt and repeated on 22666 with Fenn and Rook. Inspected the prompts in Chrome. This test deliberately moves the hero onto the enemy’s position, so it does not measure normal ranged spacing. Both client interaction and quest text suites and npm run build passed. The local preview pack matched 22666. Full server tests for this change are queued behind the story run.
+
 ## December 21 · One destination for F
 
 In 59103bb7, the [shortcut beside Isa](proofs/expedition-shortcut-TdYNFtqw/shortcut.webp) clears while the six-second prompt to approach the vials is visible. Pressing F too early used to open the shop. Now it leaves the player in the world. Escape [restores F for trade](proofs/expedition-shortcut-TdYNFtqw/trade.webp). Clicking another option still works during the prompt.
