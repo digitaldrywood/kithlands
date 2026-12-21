@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Benchmark camera checks
+
+Inspected [Glasshouse Hollow](proofs/expedition-arrival-check-zi6aRvkP/fenn.webp) and [Ashfall Orchard](proofs/expedition-arrival-check-zi6aRvkP/rook.webp) with the interface on and off in isolated Chrome. The [browser report](proofs/expedition-arrival-check-zi6aRvkP/report.json) records matching cameras at 1280×720. The linked previews are scaled for review. The original PNGs remain in client/tmp/expedition-benchmark-Q2gHuc for the Mac comparison.
+
+Ran FIELD_PROFILE=1 FIELD_PORT=22560 bash scripts/expedition.command build and node client/e2e/expedition-benchmark.mjs against the private server. In 8dc58889 the [arrival check](EXPEDITION_ART.md#match-glasshouse-hollow-and-ashfall-orchard-across-renderers) rejected a second Chrome report in the native slot. Nine temporary fixture cases checked the comparison logic. The previous lens study still matches all eleven poses. No native visual verdict yet.
+
 ## December 21 · Reading ground spells
 
 In 5103c53f the Copper Thief raises both arms before [Rockfall](proofs/expedition-windup-6VLcWmDu/c.webp) and the Moss Jelly compresses before [Acid Surge](proofs/expedition-windup-6VLcWmDu/d.webp). Compare the earlier [thief](proofs/expedition-windup-6VLcWmDu/a.webp) and [jelly](proofs/expedition-windup-6VLcWmDu/b.webp). Both attacks keep their 1.6-second warning. Stepping clear of [falling rocks](proofs/expedition-windup-6VLcWmDu/e.jpg) or the [acid splash](proofs/expedition-windup-6VLcWmDu/f.jpg) preserved all 35 HP. Staying in range left 16 and 27 HP respectively.
