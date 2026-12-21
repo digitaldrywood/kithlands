@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Healing thresholds in HP
+
+In 025a6234 open Party orders, select your healer and edit Normal or Boss. Adjust Heal at to preview each ally’s HP cutoff. [Mira’s Boss settings](proofs/expedition-healing-LZNckiQZ/levels.webp) compare 80% and 75%. At 80% Rook qualifies at 44 HP in this party. At 75% he qualifies at 41 HP. The preview uses current maximum HP and rounds down. The server still decides who receives a heal. The [portrait layout](proofs/expedition-healing-LZNckiQZ/portrait.webp) keeps skill priority and Save visible.
+
+Ran `node client/e2e/expedition-party.mjs 22840 --reopen-profile` with touch enabled and again with --mouse. The latter included a pixel check for changed and restored HP limits, a portrait resize, then a mana edit and a check that Normal stayed unchanged. Ran `godot --headless --path godot --script "$PWD/scripts/field_profile_summary_test.gd" --quit-after 150` including duplicate names, long names, zero and full thresholds. In server, `go test ./cmd/mill_preview -run '^Test(ProfileHealerSafety|ProfileHealingWhileOutOfReach|ProfileBossReserve|ImpactCombinedRescue)$' -count=1` passed. Five client tests, the build and Prettier passed.
+
 ## December 21 · Switching from healer to damage
 
 In aca2bc4d, when Mira is clear and both allies are exposed, the warning says “F2 to control Rook” on [desktop](proofs/expedition-lifeline-Gpawf9d1/desktop.webp) or “Tap Rook’s portrait” on [emulated touch](proofs/expedition-lifeline-Gpawf9d1/touch.webp). The four frames show the warning, handoff, heal and survival. Rook has 60 HP against 76 combined damage. After handoff, Mira automatically casts Springwell for 19 HP using her boss profile. The lethal forecast clears when the heal lands. Rook remains under player control with 3 HP after both strikes.
