@@ -456,6 +456,21 @@ func _run() -> void:
 				house.follow(player)
 				_check(roof.visible and walls[side].visible, id + " did not restore " + side)
 			var extent := Vector2(5.37, 4.37) if house == region._heritage else Vector2(4.13, 3.73)
+			for side in normals:
+				var outward: Vector3 = normals[side]
+				var visitor: Vector3 = house.to_global(outward * 8.25)
+				camera.global_position = house.to_global(Vector3.UP * 9.2 - outward * 3.4)
+				house.follow(visitor)
+				_check(not house.inside and not roof.visible, id + " elevated roof blocked " + side)
+				_check(not walls[side].visible, id + " elevated wall blocked " + side)
+				camera.global_position = house.to_global(Vector3.UP * 9.2 + outward * 3.4)
+				house.follow(visitor)
+				_check(roof.visible and walls[side].visible, id + " elevated roof did not restore " + side)
+			if id == "fenn" and house == region._workshop:
+				var vials: Vector3 = house.to_global(Vector3(-3., 0., 9.5))
+				camera.global_position = vials + Vector3(-4.4, 8.77, 11.2)
+				house.follow(vials)
+				_check(not roof.visible, "Distillery roof returned at the vials")
 			for sign_x in [-1., 1.]:
 				for sign_z in [-1., 1.]:
 					var corner := Vector3(sign_x * (extent.x + .78), 3.76, sign_z * (extent.y - 2.25))

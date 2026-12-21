@@ -83,7 +83,18 @@ static func camera_in_room(eye: Vector3, subject: Vector3, extent: Vector2, clos
 	var pad := .18 if closed else .55
 	var gap := Vector2(absf(eye.x), absf(eye.z)) - extent
 	var distance := maxf(gap.x, gap.y)
-	if eye.y >= 4.5 + pad or distance >= 1.18 + pad:
+	if eye.y >= 4.68:
+		var chest := subject + Vector3.UP * .8
+		var roof_height := 4.2
+		if chest.y >= roof_height:
+			return false
+		var crossing := eye.lerp(chest, (eye.y - roof_height) / (eye.y - chest.y))
+		var edge := Vector2(absf(crossing.x), absf(crossing.z)) - extent
+		var across := -Vector2(eye.x, eye.z) * Vector2(crossing.x, crossing.z).sign()
+		var clearance := across.clampf(0., 1.) * 1.2
+		edge -= clearance
+		return maxf(edge.x, edge.y) < (.12 if closed else .36)
+	if distance >= 1.18 + pad:
 		return false
 	if distance < pad:
 		return true
