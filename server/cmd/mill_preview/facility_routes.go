@@ -66,3 +66,18 @@ func (f *fieldSession) serviceRoutes() map[string]fieldSite {
 	}
 	return out
 }
+
+func (f *fieldSession) merchantPrices(services map[string]fieldSite) map[string]int {
+	shop, ok := services["merchant"]
+	if !ok {
+		return nil
+	}
+	market := f.economy.Exchange.Markets[shop.ID]
+	prices := make(map[string]int, len(f.economy.Vendor))
+	for _, item := range f.economy.Materials {
+		if price, sold := f.ask(market, item.ID); sold {
+			prices[item.ID] = price
+		}
+	}
+	return prices
+}

@@ -792,7 +792,7 @@ func _navigation(expanded: bool) -> void:
 		var tab := tabs.get_child(i) as Button
 		var id: String = PAGES.keys()[i]
 		tab.visible = compact_bag or (id in section) != expanded
-		tab.text = "Back to recipe" if id == "craft" and page == "garden" and not notebook.garden_trail.is_empty() else PAGES[id]
+		tab.text = "Back to recipe" if id == "craft" and page in ["garden", "shop"] and not notebook.source_trail.is_empty() else PAGES[id]
 		if MENU_KEYS.values().has(id):
 			var key := String.chr(MENU_KEYS.find_key(id))
 			if not action_keys.contains(key):
@@ -1047,9 +1047,13 @@ func show_page(id: String, destination := "") -> void:
 	picker.refresh({}, state)
 	if not PAGES.has(id):
 		return
-	var returning := page == "garden" and id == "craft" and destination.is_empty()
-	if id != "garden" and not returning:
-		notebook.garden_trail.clear()
+	var returning := id == "craft" and destination.is_empty() and not notebook.source_trail.is_empty()
+	var visiting_seller := id == "shop" and not destination.is_empty() and destination == notebook.seller
+	if not visiting_seller and not returning and (id != "garden" or notebook.seller):
+		notebook.source_trail.clear()
+	if not visiting_seller:
+		notebook.seller = ""
+		notebook.supply = ""
 	if compact_bag:
 		bag_selection = selection
 		bag_filter = category
@@ -1087,7 +1091,10 @@ func show_page(id: String, destination := "") -> void:
 	if page == "shop" and destination:
 		var task := Journal.tracked(state)
 		var supply := "shop/" + str(task.get("supply", ""))
-		if task.get("action") == "use:" + destination and items.has(supply):
+		if visiting_seller and items.has("shop/" + notebook.supply):
+			_select("shop/" + notebook.supply)
+			call_deferred("_reveal_selection")
+		elif task.get("action") == "use:" + destination and items.has(supply):
 			_select(supply)
 			call_deferred("_reveal_selection")
 	if at_station and destination:
@@ -1102,9 +1109,9 @@ func show_page(id: String, destination := "") -> void:
 			call_deferred("_reveal_selection")
 	planned_recipe = ""
 	bench_target = ""
-	if returning and not notebook.garden_trail.is_empty():
-		notebook.history = notebook.garden_trail
-		notebook.garden_trail = []
+	if returning:
+		notebook.history = notebook.source_trail
+		notebook.source_trail = []
 		notebook.follow("back", self)
 
 

@@ -163,6 +163,15 @@ try {
       await page.mouse.move(1120, 625);
     };
     await shot("sources");
+    assert(start.services.merchant.id && start.merchant_prices.flax > 0);
+    await click(884, 427);
+    await shot("flax-merchant");
+    const mapped = await step({ init: true });
+    assert(!mapped.path?.length && !mapped.vendor);
+    assert.equal(mapped.gold, start.gold);
+    await key("Escape");
+    await key("k");
+    await shot("back-from-market");
     await inspectRecipe(0);
     await page.setViewportSize({ width: 800, height: 1100 });
     await shot("supplies-portrait");

@@ -7,7 +7,24 @@ var notes: Dictionary = {}
 var gear: Dictionary = {}
 var expanded := ""
 var history: Array[Dictionary] = []
-var garden_trail: Array[Dictionary] = []
+var source_trail: Array[Dictionary] = []
+var seller := ""
+var supply := ""
+
+
+func _seller(bag, id: String) -> String:
+	var local: Dictionary = bag.state.get("workshop", {})
+	if local.get("prices", {}).has(id):
+		return local.shop
+	if bag.state.get("merchant_prices", {}).has(id):
+		return bag.state.get("services", {}).get("merchant", {}).get("id", "")
+	return ""
+
+
+func _quote(bag, id: String, label: String) -> String:
+	if bag.state.get("combat") or _seller(bag, id).is_empty():
+		return label
+	return "[color=#8dd9ec][url=merchant/%s]%s[/url][/color]" % [id, label]
 
 
 func _recipe_trail(bag) -> Array[Dictionary]:
@@ -35,6 +52,16 @@ func follow(meta: Variant, bag) -> void:
 				bag.ordered.emit("survey:" + command.replace("/", ":"))
 				return
 		return
+	if str(meta).begins_with("merchant/"):
+		var id := str(meta).trim_prefix("merchant/")
+		var shop := _seller(bag, id)
+		var needs: Dictionary = bag.items.get(bag.selection, {}).get("needs", {})
+		if not bag.state.get("combat") and shop and needs.get(id, 0) > _held(bag, id):
+			source_trail = _recipe_trail(bag)
+			seller = shop
+			supply = id
+			bag.locate_service.emit(shop)
+		return
 	if str(meta).begins_with("garden/"):
 		var seed := str(meta).trim_prefix("garden/")
 		var plot := ""
@@ -43,7 +70,7 @@ func follow(meta: Variant, bag) -> void:
 				plot = crop.plot
 				if crop.ripe:
 					break
-		garden_trail = _recipe_trail(bag)
+		source_trail = _recipe_trail(bag)
 		bag.show_page("garden")
 		bag._filter(1 if plot else 0, "garden/" + (plot if plot else seed))
 		bag.call_deferred("_reveal_selection")
@@ -268,7 +295,7 @@ func ingredients(bag, e: Dictionary) -> String:
 		):
 			var cost := int(prices[id]) * (int(e.needs[id]) - held)
 			bill += cost
-			line += "   [color=#f3ce87]%dg to buy[/color]" % cost
+			line += "   [color=#f3ce87]%s[/color]" % _quote(bag, id, "%dg to buy" % cost)
 		elif note.has("recipe"):
 			var verb := "Hunt" if str(note.recipe).begins_with("call_") else "Recipe"
 			line += "   [color=#8dd9ec][url=%s]%s[/url][/color]" % [note.recipe, verb]
@@ -276,6 +303,10 @@ func ingredients(bag, e: Dictionary) -> String:
 			var hint: String = note.hint
 			if bag._array("seeds").any(func(seed): return seed.id == id):
 				hint = hint.replace("Garden", "[color=#8dd9ec][url=garden/%s]Garden[/url][/color]" % id)
+			var price := int(prices.get(id, bag.state.get("merchant_prices", {}).get(id, 0)))
+			if price and _seller(bag, id):
+				var quote := _quote(bag, id, "Merchant %dg each" % price)
+				hint = hint.replace("Merchant", quote) if hint.contains("Merchant") else hint + " or " + quote
 			var trade: String = note.get("trade", "")
 			if trade and hint.contains(trade):
 				var link := "[color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade, trade]

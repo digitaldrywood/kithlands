@@ -190,7 +190,38 @@ func _check_craft_keys() -> void:
 	bag.show_page("craft")
 	await process_frame
 	check(bag.craft_search.text == "tonic 12" and bag.selection == "craft/tonic12", "Reopen filtered recipe after leaving the garden")
-	check(bag.notebook.garden_trail.is_empty(), "Consume the garden return only once")
+	check(bag.notebook.source_trail.is_empty(), "Consume the garden return only once")
+	var markers: Array[String] = []
+	bag.locate_service.connect(func(site: String): markers.append(site))
+	bag.state.services = {"merchant": {"id": "dock"}}
+	bag.state.merchant_prices = {"mint": 3}
+	bag.notebook.notes.mint.hint = "Herbalism or Merchant"
+	var bill: String = bag.notebook.ingredients(bag, recipes[12])
+	check("[url=merchant/mint]" in bill and "3g" in bill, "Quote the merchant selling mint")
+	var before := commands.size()
+	bag.notebook.follow("merchant/mint", bag)
+	check(markers == ["dock"] and commands.size() == before, "Map the seller without walking or buying")
+	bag.handle_escape()
+	bag.show_page("craft")
+	await process_frame
+	check(bag.craft_search.text == "tonic 12" and bag.selection == "craft/tonic12", "Return from merchant map to recipe")
+	bag.notebook.follow("merchant/mint", bag)
+	bag.handle_escape()
+	bag.state.vendor = true
+	bag.state.market = "Dock"
+	bag.state.shop = [
+		{"id": "flax", "name": "Flax", "slot": "", "description": "Weave.", "icon": "herb", "value": 1, "quantity": 1, "equipped": false},
+		{"id": "mint", "name": "River mint", "slot": "", "description": "Steep.", "icon": "herb", "value": 3, "quantity": 1, "equipped": false}
+	]
+	bag.show_page("shop", "dock")
+	check(bag.selection == "shop/mint" and commands.size() == before, "Select only the requested supply without purchasing")
+	bag.show_page("craft")
+	await process_frame
+	check(bag.selection == "craft/tonic12", "Return from trade to the recipe")
+	markers.clear()
+	bag.state.services.clear()
+	bag.notebook.follow("merchant/mint", bag)
+	check(markers.is_empty() and "merchant/mint" not in bag.notebook.ingredients(bag, recipes[12]), "Ignore an unreachable seller")
 	await key(KEY_TAB, true)
 	bag.craft_search.text = "missing"
 	bag._search_craft("missing")

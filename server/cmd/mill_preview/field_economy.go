@@ -128,18 +128,19 @@ type fieldBank struct {
 }
 
 type marketView struct {
-	RecipePlan   *recipePlan          `json:"recipe_plan,omitempty"`
-	CraftWearers map[string]string    `json:"craft_wearers,omitempty"`
-	Storage      *storageView         `json:"storage,omitempty"`
-	Services     map[string]fieldSite `json:"services,omitempty"`
-	Workshop     *workshopGuide       `json:"workshop,omitempty"`
-	Benefits     []boonCard           `json:"benefits,omitempty"`
-	Kits         []kitCard            `json:"kits"`
-	Tools        []toolCard           `json:"tools,omitempty"`
-	Works        []worksCard          `json:"works,omitempty"`
-	Orders       []orderCard          `json:"orders,omitempty"`
-	Market       string               `json:"market,omitempty"`
-	Seals        int                  `json:"seals,omitempty"`
+	RecipePlan     *recipePlan          `json:"recipe_plan,omitempty"`
+	CraftWearers   map[string]string    `json:"craft_wearers,omitempty"`
+	Storage        *storageView         `json:"storage,omitempty"`
+	Services       map[string]fieldSite `json:"services,omitempty"`
+	MerchantPrices map[string]int       `json:"merchant_prices,omitempty"`
+	Workshop       *workshopGuide       `json:"workshop,omitempty"`
+	Benefits       []boonCard           `json:"benefits,omitempty"`
+	Kits           []kitCard            `json:"kits"`
+	Tools          []toolCard           `json:"tools,omitempty"`
+	Works          []worksCard          `json:"works,omitempty"`
+	Orders         []orderCard          `json:"orders,omitempty"`
+	Market         string               `json:"market,omitempty"`
+	Seals          int                  `json:"seals,omitempty"`
 
 	Rework      []affixChoice `json:"rework,omitempty"`
 	GearSlots   []gearSlot    `json:"gear_slots"`
@@ -659,6 +660,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 	}
 	v.Services = f.serviceRoutes()
+	v.MerchantPrices = f.merchantPrices(v.Services)
 	f.prioritizeHunts(v)
 	if station.Kind == "craft" {
 		for _, q := range f.questBook {
