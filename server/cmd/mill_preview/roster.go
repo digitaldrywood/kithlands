@@ -760,7 +760,7 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 			s.Basic = true
 			s.Name, s.Description, s.Icon = basic.Name, basic.Description, basic.Icon
 			if i >= 0 && f.activeLevel() >= f.rules.ApprenticeLevel {
-				rank := f.rules.Apprentice[hero.ClassID]
+				rank := f.trainedRank(i)
 				s.Name, s.Description = rank.Name, rank.Description
 			} else if i >= 0 {
 				rank := f.rules.Apprentice[hero.ClassID]
@@ -778,6 +778,23 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		}
 	}
 	return s
+}
+
+func (f *fieldSession) trainedRank(i int) apprenticeSkill {
+	id := f.Lineup[i]
+	rank := f.rules.Apprentice[f.hero(id).ClassID]
+	n := f.lesson(id)
+	switch n.Kind {
+	case "freeze":
+		base := rank.Seconds
+		rank.Seconds += n.Value
+		rank.Description = strings.Replace(rank.Description, fmt.Sprintf("%g s", base), fmt.Sprintf("%g s", rank.Seconds), 1)
+	case "siphon":
+		base := rank.Amount
+		rank.Amount += int(n.Value)
+		rank.Description = strings.Replace(rank.Description, fmt.Sprintf("%d health", base), fmt.Sprintf("%d health", rank.Amount), 1)
+	}
+	return rank
 }
 
 func (f *fieldSession) signatures() bool {
@@ -940,7 +957,7 @@ func (f *fieldSession) applySparkControl(target *foeState, i, level int) bool {
 		return true
 	}
 	if level >= f.rules.ApprenticeLevel {
-		target.Bind = max(target.Bind, f.rules.Apprentice[trait].Seconds)
+		target.Bind = max(target.Bind, f.trainedRank(i).Seconds)
 	}
 	return false
 }
@@ -999,7 +1016,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 	if !f.signatures() {
 		amount := 8 + f.power()
 		trait := f.hero(f.Lineup[tank]).ClassID
-		a := f.rules.Apprentice[trait]
+		a := f.trainedRank(tank)
 		trained := f.activeLevel() >= f.rules.ApprenticeLevel
 		if trained && trait == "cleave" && f.guarded(tank) {
 			amount += a.Amount

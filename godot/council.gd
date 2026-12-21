@@ -26,6 +26,8 @@ var selected := ""
 var cursor := -1
 var normal := _style(Color("503425"), Color("986539"))
 var hover := _style(Color("72452c"), GOLD)
+var equipped := _style(Color("18473f"), GOLD)
+var inactive := _style(INK, Color("3c4851"))
 var chosen := _style(RUST, GOLD)
 var replies: Array[Button] = []
 var speaker: Dictionary = {}
@@ -69,7 +71,7 @@ func _button(button: Button, caption: String, call: Callable) -> void:
 	button.add_theme_stylebox_override("normal", _style(Color("503425"), Color("986539")))
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", _style(Color("163e41"), GOLD))
-	button.add_theme_stylebox_override("disabled", _style(INK, Color("3c4851")))
+	button.add_theme_stylebox_override("disabled", inactive)
 	button.pressed.connect(call)
 
 
@@ -212,8 +214,13 @@ func _present() -> void:
 		var b := replies[i]
 		b.visible = i < card.replies.size()
 		if b.visible:
-			b.disabled = pending > 0
+			var active: bool = card.replies[i].get("active", false)
+			b.disabled = pending > 0 or active
+			b.add_theme_stylebox_override("disabled", equipped if active else inactive)
+			b.mouse_default_cursor_shape = Control.CURSOR_ARROW if active else Control.CURSOR_POINTING_HAND
 			var choice: String = card.replies[i].label
+			if active:
+				choice += "   ·   Active"
 			var preview: String = card.replies[i].get("preview", "")
 			b.get_child(3).text = preview
 			b.accessibility_name = choice + (". " + preview if preview else "")
@@ -382,6 +389,8 @@ func _submit_sheet() -> void:
 func _choose(i: int) -> void:
 	if not visible or pending > 0 or card.is_empty() or i < 0 or i >= card.replies.size():
 		return
+	if card.replies[i].get("active", false):
+		return
 	var id: String = card.replies[i].id
 	if _skipping_pledge() and id == card.dismiss:
 		handle_escape()
@@ -420,8 +429,8 @@ func _process(delta: float) -> void:
 		sheet.set_pending(false)
 		if not scroll.visible:
 			return
-		for b in replies:
-			b.disabled = false
+		for i in card.get("replies", []).size():
+			replies[i].disabled = card.replies[i].get("active", false)
 		_mark_choice()
 
 
@@ -457,7 +466,10 @@ func _input(event: InputEvent) -> void:
 	var count: int = card.replies.size()
 	if count and event.keycode in [KEY_UP, KEY_DOWN]:
 		var step := 1 if event.keycode == KEY_DOWN else -1
-		cursor = posmod(cursor + step, count) if cursor >= 0 else (0 if step > 0 else count - 1)
+		for attempt in count:
+			cursor = posmod(cursor + step, count) if cursor >= 0 else (0 if step > 0 else count - 1)
+			if not card.replies[cursor].get("active", false):
+				break
 		if confirm.visible:
 			selected = card.replies[cursor].id
 		_mark_choice()

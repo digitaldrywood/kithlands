@@ -1152,19 +1152,30 @@ async function run() {
     console.log("PASS", hero, result.council.reward);
   } else if (visit) {
     assert.equal(reopened.response, card.response);
-    const trained = frame((f) =>
-      f.council?.response?.startsWith("Practising "),
-    );
-    await press("1");
-    const lesson = (await trained).council.response;
-    assert(
-      lesson.startsWith(
-        "Practising " + card.replies[0].label.split("   ·   ")[0],
-      ),
-    );
+    assert(reopened.replies.every((r) => !r.active && r.preview));
+    const active = (index) => frame((f) => f.council?.replies?.[index]?.active);
+    await shot("training");
+    const trained = active(0);
+    if (process.argv.includes("--tap-training")) {
+      await page.touchscreen.tap(330, 796);
+    } else await press("1");
+    const first = (await trained).council;
+    assert(!first.replies[1].active);
+    assert.equal(first.replies[0].label, card.replies[0].label);
     await shot("trained");
+    await press("ArrowDown");
+    const switched = active(1);
+    await press("Enter");
+    const second = (await switched).council;
+    assert(!second.replies[0].active);
+    await shot("switched");
+    await press("Escape");
+    await page.waitForTimeout(500);
+    const saved = await open();
+    assert.deepEqual(saved.replies, second.replies);
+    await shot("remembered");
     assert.deepEqual(errors, []);
-    console.log("PASS", hero, lesson);
+    console.log("PASS", hero, ...saved.replies.map((r) => r.label));
   } else {
     await press("Enter");
     assert.equal((await frame((f) => f.council)).council.solved, false);

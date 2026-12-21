@@ -12,6 +12,7 @@ type councilDef struct {
 	Correct                  int
 }
 type answer struct {
+	Active  bool   `json:"active,omitempty"`
 	ID      string `json:"id"`
 	Label   string `json:"label"`
 	Preview string `json:"preview,omitempty"`

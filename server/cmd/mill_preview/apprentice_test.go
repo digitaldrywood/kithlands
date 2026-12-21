@@ -1,6 +1,65 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
+
+func TestApprenticeLessons(t *testing.T) {
+	for _, hero := range fresh(t).heroes {
+		if hero.Trait != "leech" && hero.Trait != "frost" {
+			continue
+		}
+		t.Run(hero.Trait, func(t *testing.T) {
+			f := fresh(t)
+			f.creating = true
+			f.creationStep(fieldCommand{Action: "create:" + hero.ID + ":" + hero.Trait})
+			f.awardXP(f.rules.Levels[f.rules.ApprenticeLevel-1])
+			base := f.rules.Apprentice[hero.Trait]
+			for choice := uint8(0); choice <= 2; choice++ {
+				track := f.Masteries[hero.ID]
+				track.Lessons[f.rules.Mastery.Trees.Classes[hero.Trait].Slot] = choice
+				f.Masteries[hero.ID] = track
+				var action, description string
+				for _, skill := range f.frame(false).Skills {
+					if skill.Basic && skill.Learned && skill.Name == base.Name {
+						action, description = skill.ID, skill.Description
+					}
+				}
+				target := &f.Foes[0]
+				target.point, target.HP, target.MaxHP, target.Bind = f.Members[0], 90, 200, 0
+				f.Progress.HP[0] = 1
+				f.resolveCast(action, target)
+				if choice != 1 && description != base.Description {
+					t.Fatal("unexpected lesson", description)
+				}
+				if hero.Trait == "frost" {
+					want := base.Seconds
+					if choice == 1 {
+						want += 0.4
+						if !strings.Contains(description, "2 s") {
+							t.Fatal(description)
+						}
+					}
+					if target.Bind != want || target.Stun != 0 {
+						t.Fatal(choice, target.Bind, target.Stun)
+					}
+				} else {
+					want := base.Amount
+					if choice == 1 {
+						want += 2
+						if !strings.Contains(description, "6 health") {
+							t.Fatal(description)
+						}
+					}
+					if f.Progress.HP[0] != 1+want {
+						t.Fatal(choice, f.Progress.HP[0])
+					}
+				}
+			}
+		})
+	}
+}
 
 func TestApprentice(t *testing.T) {
 	for _, hero := range fresh(t).heroes {

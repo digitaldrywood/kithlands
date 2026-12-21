@@ -78,11 +78,21 @@ func TestHomelandTraining(t *testing.T) {
 				}
 				node := f.rules.Mastery.Trees.Lessons[hero.ClassID][j]
 				before := f.talent(0, node.Kind)
-				pulse(f, fieldCommand{Action: reply.ID})
+				trained := pulse(f, fieldCommand{Action: reply.ID})
+				for k, option := range trained.Council.Replies {
+					if option.Active != (k == j) || option.Preview == "" {
+						t.Fatalf("wrong training choice %+v", option)
+					}
+				}
 				if f.lesson(hero.ID).Name != node.Name || f.talent(0, node.Kind) != before+node.Value {
 					t.Fatal("lesson missing", node.Name)
 				}
-				pulse(f, fieldCommand{Action: reply.ID})
+				f.dirty = false
+				f.Progress.Message = "Ready"
+				f.study(reply.ID)
+				if f.dirty || f.Progress.Message != "Ready" {
+					t.Fatal("relearned active technique")
+				}
 				if f.talent(0, node.Kind) != before+node.Value {
 					t.Fatal("stacked")
 				}

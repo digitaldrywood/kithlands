@@ -30,13 +30,13 @@ func (f *fieldSession) lessonCard(card *councilCard) {
 	h := f.hero(id)
 	current := f.lesson(id)
 	card.Clue = card.Response
-	card.Question = h.Title + " training • Choose one technique. Return here to change it."
-	card.Response = "Choose a technique below."
+	card.Question = h.Title + " training"
+	card.Response = "Choose one technique. You can switch here for free."
 	if current.Name != "" {
-		card.Response = "Practising " + current.Name + " · " + current.Detail
+		card.Response = "Choose another technique to replace " + current.Name + " for free."
 	}
 	for i, node := range f.rules.Mastery.Trees.Lessons[h.ClassID] {
-		card.Replies = append(card.Replies, answer{ID: "lesson:" + id + ":" + h.ClassID + ":" + strconv.Itoa(i), Label: node.Name + "   ·   " + node.Detail})
+		card.Replies = append(card.Replies, answer{ID: "lesson:" + id + ":" + h.ClassID + ":" + strconv.Itoa(i), Label: node.Name, Preview: node.Detail, Active: current == node})
 	}
 }
 
@@ -47,7 +47,7 @@ func (f *fieldSession) study(action string) {
 	}
 	f.lessonCard(card)
 	for i, reply := range card.Replies {
-		if reply.ID != action {
+		if reply.ID != action || reply.Active {
 			continue
 		}
 		id := card.HeroID
