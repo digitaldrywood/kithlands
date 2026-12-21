@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Back to the recipe
+
+In 40a10684 follow a Garden link and choose [Back to recipe](proofs/expedition-garden-kHQzkduN/seed.webp) or press K to restore [the original recipe](proofs/expedition-garden-kHQzkduN/back-from-seed.webp), its search and earlier links. Opening another menu clears the return.
+
+The regression failed before the fix. Ran `godot --headless --path godot --script "$PWD/scripts/field_bag_navigation_test.gd"` and `node client/e2e/expedition-gather.mjs 22779 --craft`. Both passed. Inspected the return and [equipped bindings](proofs/expedition-garden-kHQzkduN/worn.webp) after harvesting two flax. Five client tests, the client build and Prettier passed. Both raw and compressed packs on 22114 matched the export.
+
 ## December 21 · Bag totals before pickup
 
 In a346cd58 open a drop containing ordinary supplies. The [second line](proofs/expedition-totals-8rEZ3cDA/stack.webp) now previews the stack count in your bags before and after collection. The same totals appear on hover. Named quest deliveries, rarities and equipment retain their own descriptions. Text refreshes on the existing button so a pending click stays on the same item.
