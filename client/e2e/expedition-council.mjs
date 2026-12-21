@@ -29,7 +29,8 @@ const spring = process.argv.includes("--spring");
 const supply = process.argv.includes("--route-supply");
 const sequence = process.argv.includes("--sequence");
 const garden = process.argv.includes("--garden");
-const cable = process.argv.includes("--cable");
+const directions = process.argv.includes("--directions");
+const cable = directions || process.argv.includes("--cable");
 const shipment = process.argv.includes("--shipment");
 const crafter = shipment || process.argv.includes("--crafter");
 const commission = crafter || process.argv.includes("--commission");
@@ -82,7 +83,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
     KITHLANDS_COUNCIL_SEQUENCE: sequence ? "1" : "",
     KITHLANDS_COUNCIL_GARDEN: garden ? "1" : "",
-    KITHLANDS_COUNCIL_CABLE: cable ? "1" : "0",
+    KITHLANDS_COUNCIL_CABLE: directions ? "directions" : cable ? "1" : "0",
     KITHLANDS_COUNCIL_CRAFTER: shipment ? "shipment" : crafter ? "1" : "0",
     KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
@@ -190,6 +191,16 @@ async function run() {
     const start = await frame((f) => job(f)?.action === "use:quarry_road");
     assert.equal(start.pinned, "smith");
     assert.equal(start.gold, 7);
+    if (directions) {
+      const card = await open();
+      assert.equal(card.selected, "smith");
+      assert.equal(card.errand.status, "active");
+      assert.match(card.clue, /loose end/);
+      assert.doesNotMatch(card.clue, /3 gold/);
+      await shot("directions");
+      assert.deepEqual(errors, []);
+      return;
+    }
     await shot("cable");
     const cut = frame((f) => job(f)?.ready);
     if (process.argv.includes("--mouse")) await page.mouse.click(594, 306);

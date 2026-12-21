@@ -658,6 +658,29 @@ func TestWatchSupper(t *testing.T) {
 	}
 }
 
+func TestSmithRepairDirections(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:smith") {
+		t.Fatal("missing smith offer")
+	}
+	f.questItem("craft:oreblade", 1)
+	f = reloadOrders(t, f)
+	v := pulse(f, fieldCommand{Action: "use:shaft"})
+	if v.Council == nil || v.Council.Selected != "smith" || v.Council.Errand.Status != "active" {
+		t.Fatal("expected active repair", v.Council)
+	}
+	clue := v.Council.Clue
+	if !strings.Contains(clue, "west of the mine") || !strings.Contains(clue, "loose end") || strings.Contains(clue, "3 gold") {
+		t.Fatal("unexpected repair instructions", clue)
+	}
+	if !slices.ContainsFunc(v.Quests, func(row journalEntry) bool {
+		return row.ID == "smith" && !row.Ready && row.Description == clue
+	}) {
+		t.Fatal("journal and dialogue disagree")
+	}
+}
+
 func TestSmithStoryThreads(t *testing.T) {
 	chain := []string{"letter", "watch", "mine", "bells", "queen"}
 	for i, want := range append(slices.Clone(chain), "finished") {

@@ -99,7 +99,7 @@ type questDef struct {
 	Leads, Endings                                                []string
 	Campaign                                                      bool
 	guardName                                                     string
-	WorkSite, Landmark, Investigate, Finding                      string
+	WorkSite, WorkLine, Landmark, Investigate, Finding            string
 	Keepsake                                                      *memoryKeepsake
 	pickup                                                        *lootPile
 	huntingGround                                                 *fieldSite
@@ -381,7 +381,7 @@ func (f *fieldSession) migratePatrols() {
 
 func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
-	if q.WorkSite != "" && (q.LegacyOrder == nil || !strings.HasPrefix(q.Event, "craft:") || f.place(q.WorkSite).Kind != "search" || q.Landmark == "" || q.Investigate == "" || q.Finding == "") {
+	if q.WorkSite != "" && (q.LegacyOrder == nil || strings.TrimSpace(q.WorkLine) == "" || !strings.HasPrefix(q.Event, "craft:") || f.place(q.WorkSite).Kind != "search" || q.Landmark == "" || q.Investigate == "" || q.Finding == "") {
 		return false
 	}
 	if p := q.Prepare; p != nil {
