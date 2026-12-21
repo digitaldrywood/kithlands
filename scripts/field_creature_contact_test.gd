@@ -19,6 +19,8 @@ func _run() -> void:
 		for quiet in [true, false]:
 			_dive(rate, quiet)
 			_rush(rate, quiet)
+			for kind in ["bat", "slime", "goblin"]:
+				_cast_stun(kind, rate, quiet)
 			for shape in ["goblin", "slime"]:
 				_spell(shape, rate, quiet)
 	if failed:
@@ -373,6 +375,95 @@ func _dive(rate: int, quiet: bool) -> void:
 		bat._process(1. / rate)
 	_check(absf(bat.rig.position.y - .04) < .001, "Interrupted dive stayed aloft")
 	bat.free()
+
+
+func _stun_pose(actor: ACTOR) -> float:
+	match actor.kind:
+		"bat":
+			return -actor.rig.position.y
+		"slime":
+			return -actor.rig.scale.y
+		_:
+			return actor._creature._parts.Cowl.rotation.x
+
+
+func _cast_stun(kind: String, rate: int, quiet: bool) -> void:
+	var label := "%s stun %d Hz reduced %s" % [kind, rate, quiet]
+	var dt := 1. / rate
+	var idle := ACTOR.new()
+	var actor := ACTOR.new()
+	var record := {"id": "study", "kind": kind, "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "", "name": "Caster"}
+	for subject in [idle, actor]:
+		root.add_child(subject)
+		subject.set_process(false)
+		subject.reduced_windup = quiet
+		subject.spawn(record, true)
+		subject.phase = 0.
+		subject.update(record, true, 2., Vector3.BACK)
+	var cast := record.duplicate()
+	cast.merge({"cast": "Dive" if kind == "bat" else "Windup", "duration": 2., "remaining": 1., "radius": 2., "aoe_x": 0., "aoe_z": 3.}, true)
+	if kind != "bat":
+		cast.windup_cue = "rockfall" if kind == "goblin" else "acid"
+	actor.update(cast, true, 2., Vector3.BACK)
+	for tick in rate:
+		idle._process(dt)
+		actor._process(dt)
+	_check(not is_equal_approx(_stun_pose(actor), _stun_pose(idle)), label + " missing windup")
+	cast.stun_left = .8
+	actor.update(cast, true, 2., Vector3.BACK)
+	var boots := _feet(actor)
+	var wings := {}
+	if kind == "bat":
+		for side in ["WingL", "WingR"]:
+			var wing := actor.body.get_node(side)
+			var meshes := wing.find_children("*", "MeshInstance3D", true, false)
+			if wing is MeshInstance3D:
+				meshes.append(wing)
+			_check(not meshes.is_empty(), label + " missing wing mesh")
+			for mesh in meshes:
+				var vertices := PackedVector3Array()
+				for surface in mesh.mesh.get_surface_count():
+					vertices.append_array(mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+				wings[mesh] = vertices
+	var minimum: float = {"bat": .11, "slime": .09, "goblin": .12}[kind]
+	for tick in rate * 2:
+		idle._process(dt)
+		actor._process(dt)
+		if kind == "goblin":
+			var feet := _feet(actor)
+			for i in feet.size():
+				_check(boots[i].distance_to(feet[i]) < .003, label + " boot drift")
+		elif kind == "slime":
+			_check(absf(actor.rig.basis.determinant() - 1.) < .001, label + " volume drift")
+		else:
+			for mesh in wings:
+				var pose: Transform3D = actor.shadow.global_transform.affine_inverse() * mesh.global_transform
+				var points: PackedVector3Array = pose * wings[mesh]
+				for point in points:
+					if point.y + ACTOR.PATCH_HEIGHT < 0.:
+						_check(false, label + " wing below ground")
+						break
+		if tick + 1 == ceili(.45 * rate):
+			var change := _stun_pose(actor) - _stun_pose(idle)
+			_check(change > minimum, label + " missing interruption, pose change %.4f" % change)
+			_project(actor, actor.shadow.material_override)
+	_check(is_equal_approx(_stun_pose(actor), _stun_pose(idle)), label + " failed to recover")
+	var stunned := record.duplicate()
+	stunned.stun_left = .8
+	actor.update(stunned, true, 2., Vector3.BACK)
+	for tick in ceili(.45 * rate):
+		idle._process(dt)
+		actor._process(dt)
+	_check(_stun_pose(actor) - _stun_pose(idle) > minimum, label + " missing resting stun")
+	stunned.hp = 0
+	actor.update(stunned, true, 2., Vector3.BACK)
+	actor._process(dt)
+	actor.update(record, true, 2., Vector3.BACK)
+	idle._process(dt)
+	actor._process(dt)
+	_check(is_equal_approx(_stun_pose(actor), _stun_pose(idle)), label + " persisted after revival")
+	idle.free()
+	actor.free()
 
 
 func _stun(rate: int, size: float) -> void:

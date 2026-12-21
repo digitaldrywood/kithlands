@@ -21,14 +21,36 @@ assert(
 const chain = process.argv.includes("--chain");
 const melee = process.argv.includes("--melee");
 const flank = process.argv.includes("--flank");
-const guardianRush = process.argv.includes("--rail");
+const guardianOpeners = [
+  { flag: "rail", hero: "brin", kind: "wolf", label: "howl" },
+  { flag: "swoop", hero: "oren", kind: "bat", label: "dive" },
+  { flag: "seals", hero: "vara", kind: "goblin", label: "rockfall" },
+  { flag: "wash", hero: "alden", kind: "slime", label: "acid" },
+];
+const rushFixture = ["TestTunnelRushFixture", "KITHLANDS_RUSH_FIXTURE"];
 const groundSpells = [
+  ...guardianOpeners
+    .filter(({ flag }) => process.argv.includes("--" + flag))
+    .map((entry) => {
+      const { stories } = JSON.parse(
+        readFileSync(join(root, "shared/field_origins.json"), "utf8"),
+      );
+      const opener = stories.find((story) => story.id === entry.hero)
+        .openers[7];
+      return {
+        ...entry,
+        fixture: rushFixture,
+        opener,
+        cast: opener.name,
+        actor: "origin_" + entry.hero + "_7",
+      };
+    }),
   {
-    fixture: ["TestTunnelRushFixture", "KITHLANDS_RUSH_FIXTURE"],
+    fixture: rushFixture,
     kind: "wolf",
-    cast: guardianRush ? "Rail charge" : "Tunnel rush",
+    cast: "Tunnel rush",
     label: "howl",
-    flag: guardianRush ? "rail" : "rush",
+    flag: "rush",
   },
   {
     fixture: flank
@@ -151,7 +173,7 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   env: {
     ...process.env,
     [destination]: save,
-    KITHLANDS_GUARDIAN_RUSH: guardianRush ? "1" : "",
+    KITHLANDS_GUARDIAN_RUSH: groundSpell?.hero ?? "",
     KITHLANDS_PREVIEW_TARGET: preview ? previewTarget : "",
     KITHLANDS_COURT_HERITAGE: heritageCounter ? "1" : "",
   },
@@ -356,11 +378,19 @@ try {
     if (!r.url().includes("/step?") || !r.ok()) return;
     const f = await r.json().catch(() => null);
     if (groundSpell && f?.enemies) {
-      const caster = f.enemies.find(
-        (e) => e.kind === groundSpell.kind && e.remaining > 0,
+      const attacker = f.enemies.find(
+        (e) =>
+          e.kind === groundSpell.kind &&
+          (groundSpell.actor ? e.id === groundSpell.actor : e.remaining > 0),
       );
+      const caster = attacker?.remaining > 0 ? attacker : null;
       trace.push({
         received: Date.now(),
+        ...(groundSpell.actor && {
+          stunLeft: attacker?.stun_left ?? 0,
+          status: attacker?.status,
+          enemyHP: attacker?.hp,
+        }),
         hp: f.party[0].hp,
         predicted: f.party[0].impact_damage ?? 0,
         position: [f.party[0].x, f.party[0].z],
@@ -919,6 +949,7 @@ try {
     assert.equal(warning.cast, groundSpell.cast);
     assert(warning.radius > 0);
     const dodge = process.argv.includes("--dodge");
+    const strafe = groundSpell.opener?.travel === 0 ? "q" : "e";
     const outside = ({ position: [x, z] }) =>
       Math.hypot(x - warning.x, z - warning.z) > warning.radius;
     assert.equal(trace[0].predicted > 0, !flank);
@@ -928,7 +959,7 @@ try {
         type: "touchStart",
         touchPoints: [{ x: 104, y: 936 }],
       });
-    } else if (dodge) await page.keyboard.down("e");
+    } else if (dodge) await page.keyboard.down(strafe);
     await shot("warning");
     if (process.argv.includes("--windup")) {
       assert(!flank && !dodge);
@@ -945,11 +976,12 @@ try {
       }
     }
     if (groundSpell.flag === "rush") assert.equal(warning.travel, 0.64);
-    if (guardianRush) {
-      assert.equal(warning.travel, 0.6);
-      assert.equal(warning.cue, "Dodge the charge to stun the Howler.");
+    if (groundSpell.opener) {
+      assert.equal(warning.actor, groundSpell.actor);
+      assert.equal(warning.travel ?? 0, groundSpell.opener.travel);
+      assert.equal(warning.cue, groundSpell.opener.warning);
     }
-    if ((groundSpell.flag === "rush" || guardianRush) && !dodge) {
+    if (["rush", "rail"].includes(groundSpell.flag) && !dodge) {
       for (const [left, stage] of [
         [1.05, "brace"],
         [0.45, "charge"],
@@ -987,14 +1019,14 @@ try {
           type: "touchEnd",
           touchPoints: [],
         });
-      else await page.keyboard.up("e");
+      else await page.keyboard.up(strafe);
       assert.equal(safe.predicted, 0);
       assert(
         safe.warning && outside(safe),
         `did not clear the ${warning.cast} warning`,
       );
-      await page.waitForTimeout(75);
-      if (guardianRush) assert.equal(safe.warning.clear, true);
+      if (groundSpell.opener) assert.equal(safe.warning.clear, true);
+      else await page.waitForTimeout(75);
       await shot("outside");
     }
     const released = await waitFor((f) => f.waves.length || !f.warning);
@@ -1014,16 +1046,41 @@ try {
       assert.equal(released.hp, Math.max(0, trace[0].hp - trace[0].predicted));
     for (const key of ["actor", "x", "z", "radius"])
       assert.equal(wave[key], warning[key]);
-    for (const [ms, name] of [
-      [200, "release"],
-      [850, "settled"],
-    ]) {
-      await page.waitForTimeout(
-        Math.max(0, released.received + ms - Date.now()),
+    if (groundSpell.opener && dodge) {
+      assert.equal(released.status, "Stunned");
+      assert(released.stunLeft > 0);
+      for (const [elapsed, stage] of [
+        [0.2, "release"],
+        [0.55, "stunned"],
+        [0.85, "settled"],
+      ]) {
+        const state = await waitFor(
+          (f) => released.stunLeft - f.stunLeft >= elapsed,
+        );
+        assert(
+          state.enemyHP > 0 && state.stunLeft > 0,
+          "Stun ended before " + stage,
+        );
+        assert.equal(state.status, "Stunned");
+        await shot(stage);
+      }
+      const recovered = await waitFor(
+        (f) => !f.stunLeft && f.status !== "Stunned",
       );
-      await shot(name);
+      assert(recovered.enemyHP > 0, "Guardian vanished during recovery");
+      await shot("recovery");
+    } else {
+      for (const [ms, name] of [
+        [200, "release"],
+        [850, "settled"],
+      ]) {
+        await page.waitForTimeout(
+          Math.max(0, released.received + ms - Date.now()),
+        );
+        await shot(name);
+      }
+      assert.equal(trace.flatMap((f) => f.waves).length, 1);
     }
-    assert.equal(trace.flatMap((f) => f.waves).length, 1);
     assert.deepEqual(errors, []);
     if (measureShaders && groundSpell.label === "rockfall" && !flank) {
       const draws = await page.evaluate(() => window.combatProbe.draws);

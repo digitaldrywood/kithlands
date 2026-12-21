@@ -13,28 +13,36 @@ func TestTunnelRushFixture(t *testing.T) {
 	if path == "" {
 		t.Skip("no fixture requested")
 	}
-	f := fresh(t)
-	pulse(f, fieldCommand{Action: "story:brin"})
-	f.journalAction("guide:seen")
-	step := 3
-	if os.Getenv("KITHLANDS_GUARDIAN_RUSH") == "1" {
+	hero, step := "brin", 3
+	if id := os.Getenv("KITHLANDS_GUARDIAN_RUSH"); id != "" {
+		if id != "1" {
+			hero = id
+		}
 		step = sentinel
-		f.questItem("approach:brin", standWatch)
 	}
-	f.Chapters["brin"] = step
+	f := fresh(t)
+	pulse(f, fieldCommand{Action: "story:" + hero})
+	f.journalAction("guide:seen")
+	d := f.story(hero)
+	opener := d.Openers[step]
+	if opener == nil {
+		t.Fatalf("no opening attack for %s at step %d", hero, step)
+	}
+	f.Chapters[hero] = step
 	if step == sentinel {
+		f.questItem("approach:"+hero, standWatch)
 		pulse(f, fieldCommand{})
 	}
-	f.Target = f.story("brin").stepID(step)
+	f.Target = d.stepID(step)
 	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
 	if i < 0 {
-		t.Fatal("missing wolf")
+		t.Fatal("missing attacker", f.Target)
 	}
 	e := &f.Foes[i]
 	f.warp(e.add(point{-3, 0}))
 	f.advanceFoe(i, .1)
-	if !liveBlast(e) || e.Cast != f.story("brin").Openers[step].Name {
-		t.Fatal("missing rush", e)
+	if !liveBlast(e) || e.Cast != opener.Name {
+		t.Fatal("missing opener", opener.Name, e)
 	}
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
