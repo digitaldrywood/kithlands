@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Choosing a road at the mill
+
+After The night watch, Elin’s [three letters](proofs/expedition-bearings-cVgZFlpU/keyboard-letters.webp) show how far away each sender is and which direction to head. The mine and orchard still warn level two players about stronger patrols. Selecting Tess [pins her location](proofs/expedition-bearings-cVgZFlpU/keyboard-tracked.webp). You still have to travel and ask her about the water.
+
+On 9891d864, ran node client/e2e/expedition-council.mjs 22644 alden --letters --keyboard and repeated with --portrait. Inspected both layouts including the [touch choices](proofs/expedition-bearings-cVgZFlpU/portrait-letters.webp) and [tracker after tapping](proofs/expedition-bearings-cVgZFlpU/portrait-tracked.webp). Both left the hero in place with no path, unchanged gold and three unaccepted offers. From server/cmd/mill_preview, go test . -run 'TestWatch|Test.*(Lead|Thread|Followup|Warden)' -count=1 passed, including the patrol thresholds at levels two through four. Both local servers served the tested pack and both existing dev saves matched their backups.
+
 ## December 21 · Finding gear after a reload
 
 In b4ecc3b2 the [pickup notice](proofs/expedition-receipt-E2C39eSk/receipt.webp) can show a rating comparison for the party member who can wear the drop. After a restart, Bags → Last loot [replays the receipt](proofs/expedition-receipt-E2C39eSk/review.webp). View selects [the same piece](proofs/expedition-receipt-E2C39eSk/view-replay.webp). The server saves the last gear ID from that pickup. A later pickup of just gold replaces the receipt. An older save or a missing piece leaves only the text. No lookup by name.
