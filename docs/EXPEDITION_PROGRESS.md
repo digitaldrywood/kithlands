@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Three tree switches on a tablet
+
+Build 922558b6 restores the missing guide in [portrait before](proofs/expedition-court-W1V1BecV/a-guide.webp) and [after](proofs/expedition-court-W1V1BecV/f-guide.webp). The [map](proofs/expedition-court-W1V1BecV/f-map.webp) keeps the explored tree state beside the bearing. Dialogue leaves [two lit trees](proofs/expedition-court-W1V1BecV/g-lit.webp) and the [open arch](proofs/expedition-court-W1V1BecV/f-lit.webp) visible. Clicking the tracker on a return visit advances [Elm](proofs/expedition-court-W1V1BecV/h-sample.webp) to [Ash](proofs/expedition-court-W1V1BecV/h-sampled.webp). Chrome used staged saves at 820 × 1180 and 1280 × 720 with expedition-council.mjs and separate checks for the Yew carving. Godot journal, atlas, heartwood and notice tests, targeted Go tests, make validate-data, make balance-sim, client checks and headless Mac arrival passed. Full Go tests pending. Native visual and physical tablet review remain open.
+
 ## December 20 · Amber Court torch detail
 
 Build c0a1be69 moves each light into the flame and excludes the torch itself from that light. [Matched browser views](proofs/expedition-lamps-FfKqlbCR/torches.webp) show the old and new torches in Elm, Ash and Yew order. The same 92 × 218 pixel rectangle at (476, 58) in each original 1280 × 720 PNG contained 7,131, 7,156 and 7,123 pixels with all three channels above 95% before the change and zero afterward. The [switch comparisons](proofs/expedition-lamps-FfKqlbCR/states.webp) show each dormant prism and the raised lit torch. [Reading Yew](proofs/expedition-lamps-FfKqlbCR/yew.webp) still unlocked the counter without moving the party.
