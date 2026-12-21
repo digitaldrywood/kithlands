@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Light on a passing hero
+
+The reef lanterns and orchard grate share the three nearby lights used for bridge posts. The light fades behind the door face and switches off indoors. From left to right, compare the same staged pose without and with the local lights at the [Glasshouse](proofs/expedition-doorways-rDc6TLRE/fenn-glasshouse.webp), [Dispensary](proofs/expedition-doorways-rDc6TLRE/fenn-dispensary.webp) and [kiln](proofs/expedition-doorways-rDc6TLRE/rook-kiln.webp). The camera and draw counts matched in each pair at 261, 184 and 242 calls respectively.
+
+Headless Godot field_exterior_test.gd checked transitions, indoor cutoff, rear approach and light count. FIELD_DOORWAYS=1 node client/e2e/expedition-benchmark.mjs 22331 captured [19 views without browser errors](proofs/expedition-doorways-rDc6TLRE/report.json). The 13 shared camera poses matched the earlier reef lantern report using --compare-buildings. Inspected both [arrivals with and without the HUD](proofs/expedition-doorways-rDc6TLRE/arrival.webp) in Chrome. Native Metal image comparison remains open.
+
 ## December 20 · Opening a saved story from camp
 
 Pressing R at camp selects the controlled hero when they have a checkpoint. A new bond offer remains available alongside Resume story. An existing quest that can be turned in keeps its first action. Explicit recruitment links still use their specified hero.
