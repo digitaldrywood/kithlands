@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Why the first hunt matters
+
+In a9195c30 the first offer explains what [Fenn’s nymph](proofs/expedition-hunts-i5U9Aw4Q/fenn.webp), [Rook’s cinderling](proofs/expedition-hunts-i5U9Aw4Q/rook.webp), [Kest’s wolf](proofs/expedition-hunts-i5U9Aw4Q/kest.webp) and [Oren’s bat](proofs/expedition-hunts-i5U9Aw4Q/oren.webp) threaten. The nursery route also reveals the second coal. Inspecting the vials or petals opens an offer. Acceptance starts the hunt. Reviewed all nine openings and their alternate requests. The wider side quest audit remains open.
+
+Ran make validate-data and make balance-sim. Ran go test ./cmd/mill_preview with TestStarterInspection, TestJournalOpening, TestOpeningPriority, TestStoryFightPrompts, TestOpeningRecap, TestDetourSurveyJournal, TestDetourHostConversation, TestFirstBasket, TestStoryNotes and TestOriginsAsFirstUnlock. Inspected node client/e2e/expedition-turn.mjs 22656 --hero=NAME --opening for all four offers and checked Fenn and Rook’s journal entries. Both JSON files matched the signed local app resources. The full server suite is pending. The separate preview reloaded the data. The development game was in use and stayed connected.
+
 ## December 21 · Walking to a selected quest
 
 In 340cef72, right-clicking Fenn’s vial table from spawn shows [the bearing, distance and next input](proofs/expedition-reach-ybfezLsJ/b.webp). Compare [the old prompt](proofs/expedition-reach-ybfezLsJ/a.webp). Walk over yourself. If you reach it during the six-second prompt, F favors that site among the nearby options until you leave or interact. [At the table](proofs/expedition-reach-ybfezLsJ/near.webp), right-clicking opens the offer. Accepting is a separate decision.
