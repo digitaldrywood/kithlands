@@ -363,6 +363,33 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 	queue_redraw()
 
 
+func conversation(speaker: String, place: String, portrait: Texture2D, title: String, message: String, detail: String, replies: Array[String]) -> void:
+	begin({"name": speaker}, portrait, false, place)
+	var y := _write(title, 116, 24, INK, MARGIN, BODY, true) + 10
+	y = _write(message, y, 19) + 17
+	if detail:
+		y = _write(detail, y, 17, RUST) + 16
+	if replies:
+		rules.append(y)
+		y += 14
+		for i in replies.size():
+			var button := Button.new()
+			_button(button, lead_selected.emit.bind(i), RUST if i == 0 else INK, writing)
+			button.position = Vector2(MARGIN, y)
+			button.size = Vector2(BODY, 48)
+			button.text = "%d    %s" % [i + 1, replies[i]]
+			button.accessibility_name = replies[i]
+			lead_buttons.append(button)
+			y += 55
+	back.text = "Farewell"
+	back.position = Vector2(146, y + 20)
+	back.size = Vector2(168, 48)
+	back.show()
+	height = y + 90
+	stacked_height = height
+	size = Vector2(WIDTH, height)
+
+
 func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var data: Dictionary = card.errand
 	var level := int(data.get("level", 1))

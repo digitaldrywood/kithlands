@@ -248,8 +248,8 @@ static func instructor(tag: Label3D, camera: Camera3D, areas: Array[Rect2] = [])
 
 # Resolve the actual visible caption before nearby ground markers. Actor
 # bodies remain passable click targets when a conversation is unavailable.
-static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> String:
-	var page := ""
+static func resident_hit(people: Array, camera: Camera3D, cursor: Vector2) -> Dictionary:
+	var hit := {}
 	var nearest := INF
 	for person in people:
 		var speaker: Dictionary = person.get("partner", person)
@@ -278,10 +278,11 @@ static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> S
 		if score >= nearest:
 			continue
 		nearest = score
-		page = "mentor" if person.has("nameplate") else "circle"
+		var page := "mentor" if person.has("nameplate") else "circle"
 		if speaker.get("exchange", false):
 			page = "exchange"
-	return page
+		hit = {"page": page, "resident": person}
+	return hit
 
 
 func click_point() -> Vector3:

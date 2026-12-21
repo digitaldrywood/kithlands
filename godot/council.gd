@@ -102,7 +102,7 @@ func _ready() -> void:
 	_label(location, 21, RUST)
 	location.add_theme_font_override("font", sheet.TITLE)
 	_label(clue, 18, INK)
-	_label(question, 19, RUST)
+	_label(question, 18, RUST)
 	_label(response, 17, INK)
 	_label(gift, 17, RUST)
 	_label(follow_up, 17, INK)
@@ -305,6 +305,8 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 		line.visible = not line.text.is_empty()
 		if line.visible:
 			y += _fit(line, 0, y, width) + gap
+	if pledge_rows.visible and gift.visible:
+		y += _fit(gift, 0, y, width) + gap
 	var story_height := y
 	if pledge_rows.visible:
 		y = 0.
@@ -322,15 +324,19 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 		y += b.size.y + 8
 	var fit := sheet.page_fit(view, touch)
 	if pledge_rows.visible:
-		y += _fit(pledge_note, 0, y, width)
+		pledge_note.visible = confirm.visible
+		if pledge_note.visible:
+			y += _fit(pledge_note, 0, y, width)
 		var height := maxf(332. + y, minf(732., fit.y / minf(1., fit.x)))
+		if gift.visible:
+			height = maxf(height, 196. + y + story_height)
 		var body_height := height - 196. - y
 		panel.custom_minimum_size = Vector2(width, story_height)
 		_place(scroll, sheet.MARGIN, 102, width + 20, body_height)
 		_place(pledge_rows, sheet.MARGIN, 106 + body_height, width, y)
 		sheet.height = height
 		sheet.size = Vector2(sheet.WIDTH, height)
-		_place(confirm, 22, height - 72, sheet.WIDTH - 44, 50)
+		_place(confirm if confirm.visible else farewell, 22, height - 72, sheet.WIDTH - 44, 50)
 		_place_page(view)
 		sheet.queue_redraw()
 		return
@@ -369,7 +375,7 @@ static func _path(id: String) -> bool:
 func _mark_choice() -> void:
 	if pledge_rows.visible:
 		scroll.scroll_vertical = 0
-		gift.hide()
+		gift.visible = card.get("approach", false) and not card.replies[0].get("payout") and not gift.text.is_empty()
 		follow_up.hide()
 		clue.add_theme_font_size_override("font_size", 16 if cursor >= 0 else 18)
 		if card.get("approach"):

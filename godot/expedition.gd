@@ -1045,7 +1045,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 		return
 	if hit.has("page"):
 		link.talk_to_resident(almanac.sky.place)
-		almanac.open(hit.page)
+		almanac.converse(hit, mouse.x, hud.touch, shelf.settings.values.motion > 0)
 		return
 	if hit.has("order"):
 		order(hit.order)
@@ -1096,9 +1096,9 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		return {"order": "use:" + station}
 	for land in [region, wilderness, frontier]:
 		if land.visible and not land.residents.captions.is_empty():
-			var page := Sign.resident_page(land.residents.locals, camera, mouse)
-			if page:
-				return {"page": page}
+			var resident := Sign.resident_hit(land.residents.locals, camera, mouse)
+			if resident:
+				return resident
 	var meeting := envoy.pick(camera, mouse, hud.touch)
 	if meeting:
 		return {"order": meeting}

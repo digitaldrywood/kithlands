@@ -7,7 +7,49 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+func _local_stories() -> void:
+	var panel := preload("res://almanac.gd").new()
+	root.add_child(panel)
+	var commands := []
+	panel.ordered.connect(func(value): commands.append(value))
+	var almanac: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_almanac.json"))
+	almanac.circles = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
+	for id in almanac.circles:
+		var story: Dictionary = almanac.circles[id]
+		var state := {"place": id, "watch": story.begin, "gather": true, "minute": 480}
+		panel.refresh(state.duplicate(true), almanac)
+		panel.direct = "circle"
+		panel.paper.hide()
+		panel.open("circle")
+		var sheet := panel.dialogue
+		assert(sheet.visible and not panel.paper.visible and sheet.lead_buttons.size() == 2)
+		for view in [Vector2(1280, 720), Vector2(390, 844), Vector2(844, 390)]:
+			sheet.layout(view, view.x < 1000)
+			assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
+			assert(sheet.lead_buttons[1].get_rect().end.y < sheet.back.position.y)
+		commands.clear()
+		sheet.lead_buttons[1].pressed.emit()
+		sheet.lead_buttons[0].pressed.emit()
+		assert(commands == ["sky:circle:" + id + ":2"])
+		state.mementos = {id: 2}
+		panel.refresh(state.duplicate(true), almanac)
+		assert(sheet.lead_buttons.is_empty() and panel.note.text.contains(story.choices[1].label))
+		state.watch = story.end
+		panel.refresh(state.duplicate(true), almanac)
+		assert(sheet.lead_buttons.size() == 1 and panel.note.text == story.choices[1].reply)
+		sheet.lead_buttons[0].pressed.emit()
+		assert(commands.back() == "sky:circle:" + id + ":return")
+		state.mementos[id] = -2
+		panel.refresh(state.duplicate(true), almanac)
+		assert(sheet.lead_buttons.is_empty())
+		sheet.back.pressed.emit()
+		assert(not panel.visible and panel.paper.visible and not sheet.visible)
+	panel.free()
+	print("Local conversations passed ", almanac.circles.size())
+
+
 func _run() -> void:
+	_local_stories()
 	var council := Council.new()
 	root.add_child(council)
 	var orders := []
@@ -106,6 +148,8 @@ func _run() -> void:
 	council.show_dialogue()
 	for view in [Vector2(1280, 720), Vector2(720, 1440)]:
 		council._layout(view)
+		assert(not council.pledge_note.visible and council.farewell.visible)
+		assert(council.farewell.position.y >= council.pledge_rows.get_rect().end.y)
 		print("Ledger ", view, " payout ends ", council.gift.get_rect().end.y, " body ", council.scroll.size.y)
 		assert(council.gift.visible and council.gift.get_rect().end.y <= council.scroll.size.y, "Ledger reward below fold")
 	council.free()

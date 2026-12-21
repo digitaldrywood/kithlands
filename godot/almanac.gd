@@ -26,6 +26,13 @@ var pressed_craft := ""
 var duty := Button.new()
 var teaching := false
 var gathering := ""
+var dialogue := preload("res://quest_sheet.gd").new()
+var speaker := preload("res://speaker_portrait.gd").new()
+var direct := ""
+var right_side := false
+var touch := false
+var last_page := []
+var pending_until := 0
 
 
 func _ready() -> void:
@@ -69,6 +76,94 @@ func _ready() -> void:
 	choice_a.button_down.connect(func(): pressed_craft = craft.command)
 	choice_a.pressed.connect(_answer.bind(1))
 	choice_b.pressed.connect(_answer.bind(2))
+	veil.add_child(speaker)
+	veil.add_child(dialogue)
+	dialogue.dismissed.connect(hide)
+	dialogue.lead_selected.connect(_respond)
+	visibility_changed.connect(_end_conversation)
+
+
+func converse(hit: Dictionary, x: float, tapped: bool, still: bool) -> void:
+	if sky.is_empty():
+		return
+	direct = hit.page
+	touch = tapped
+	right_side = x < get_viewport().get_visible_rect().size.x * .5
+	paper.hide()
+	veil.color = Color("03080e28")
+	speaker.present(hit.resident, still)
+	open(direct)
+
+
+func _end_conversation() -> void:
+	if visible or not direct:
+		return
+	direct = ""
+	last_page.clear()
+	pending_until = 0
+	dialogue.face.texture = null
+	dialogue.hide()
+	speaker.clear()
+	paper.show()
+	veil.color = Color("03080e95")
+
+
+func _respond(index: int) -> void:
+	if not direct or index >= dialogue.lead_buttons.size() or Time.get_ticks_msec() < pending_until:
+		return
+	speaker.acknowledge()
+	pressed_craft = craft.command
+	pending_until = Time.get_ticks_msec() + 900
+	_answer(index + 1)
+
+
+func _conversation() -> void:
+	var local: Dictionary = book.circles[gathering]
+	var place: String = book.places[gathering].name
+	var names := " & ".join(local.hosts)
+	var title: String = local.title
+	var detail := ""
+	var replies: Array[String] = []
+	if teaching:
+		var guide: Dictionary = sky.instructor
+		names = guide.name
+		title = guide.trade + "   ·   " + guide.stop
+		detail = _lesson_hint(guide)
+	elif craft.town:
+		title = book.traditions.towns[gathering].title
+		detail = craft.timing
+	else:
+		var mark := int(sky.get("mementos", {}).get(gathering, 0))
+		if mark < 0:
+			detail = "%s   ·   %d gold received" % [local.choices[-mark - 1].token, book.reward]
+		elif mark == 0 and choice_a.visible:
+			var watch: Dictionary = book.watches[int(local.end)]
+			detail = "Return at %s (%02d:00) for %d gold." % [watch.name, watch.hour, book.reward]
+		elif not choice_a.visible:
+			detail = "Local time   ·   " + _time(sky.minute)
+	for button in [choice_a, choice_b]:
+		if button.visible:
+			replies.append(button.text)
+	var content := [names, place, title, note.text, detail, replies]
+	if content == last_page:
+		return
+	last_page = content
+	pending_until = 0
+	dialogue.conversation(names, place, speaker.texture, title, note.text, detail, replies)
+	_fit()
+
+
+func _lesson_hint(guide: Dictionary) -> String:
+	if guide.result > 0:
+		var prize: String = guide.trade + " practice" if guide.result == 1 else guide.prize
+		return prize + " earned. Rest for another watch."
+	if not guide.can:
+		if not guide.active:
+			return "Meet the guide or return to the arrival square when safe."
+		if guide.distance <= 2 and not guide.arrived:
+			return "Wait here for " + guide.name + " to arrive."
+		return preload("res://quest_route.gd").bearing(Vector2(guide.dx, guide.dz)) + "   ·   Meet the guide and reopen Guild rounds."
+	return "" if guide.active else guide.trade + " practice or " + guide.prize
 
 
 func _exchange() -> void:
@@ -176,6 +271,11 @@ func _neighbors() -> void:
 
 func _fit() -> void:
 	var screen := get_viewport().get_visible_rect().size
+	if direct and dialogue.visible:
+		dialogue.layout(screen, touch)
+		if right_side and screen.x >= screen.y:
+			dialogue.position.x = screen.x - dialogue.position.x - dialogue.size.x * dialogue.scale.x
+		return
 	var limit := 1.85 if screen.y > screen.x * 1.18 else 1.
 	paper.scale = (
 		Vector2.ONE * minf(limit, minf((screen.x - 16) / SIZE.x, (screen.y - 16) / SIZE.y))
@@ -206,6 +306,12 @@ func _button(b: Button, label: String, x: int, y: int, width: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if (visible and direct and event is InputEventKey and event.pressed
+			and not event.is_command_or_control_pressed() and event.keycode in [KEY_1, KEY_2]):
+		if not event.echo:
+			_respond(event.keycode - KEY_1)
+		get_viewport().set_input_as_handled()
+		return
 	if (
 		visible
 		and event is InputEventKey
@@ -277,6 +383,8 @@ func open(section := "") -> void:
 func refresh(report: Dictionary, almanac: Dictionary) -> void:
 	if report == sky:
 		return
+	if direct and (sky.place != report.place or (teaching and not report.has("instructor"))):
+		hide()
 	if sky.get("place", "") != report.place:
 		craft.town = ""
 		teaching = false
@@ -289,6 +397,15 @@ func refresh(report: Dictionary, almanac: Dictionary) -> void:
 
 
 func _update() -> void:
+	if direct:
+		if craft.town:
+			craft.refresh(self)
+		elif teaching:
+			_lesson()
+		else:
+			_neighbors()
+		_conversation()
+		return
 	for i in 4:
 		var w: Dictionary = book.watches[i]
 		waits[i].text = "%s  %02d:00" % [w.name, w.hour]
@@ -406,20 +523,7 @@ func _draw_page() -> void:
 		var guide: Dictionary = sky.instructor
 		_text(24, 294, guide.name + "   ·   " + guide.stop, IVORY, 19)
 		_text(469, 294, "%s    %d / 4" % [book.watches[int(guide.watch)].name, guide.count], BRASS)
-		if guide.result > 0:
-			var prize: String = guide.trade + " practice" if guide.result == 1 else guide.prize
-			_text(24, 405, prize + " earned. Rest for another watch.", BRASS)
-		elif not guide.can:
-			var hint := "Meet the guide or return to the arrival square when safe."
-			if guide.active:
-				var offset := Vector2(guide.dx, guide.dz)
-				var bearing := preload("res://quest_route.gd").bearing(offset)
-				hint = bearing + "   ·   Meet the guide and reopen Guild rounds."
-				if guide.distance <= 2 and not guide.arrived:
-					hint = "Wait here for " + guide.name + " to arrive."
-			_text(24, 405, hint, BRASS)
-		elif not guide.active:
-			_text(243, 405, guide.trade + " practice or " + guide.prize, BRASS)
+		_text(243 if guide.can and not guide.active else 24, 405, _lesson_hint(guide), BRASS)
 		return
 	if talking:
 		var c: Dictionary = book.circles[gathering]
