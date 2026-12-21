@@ -4,7 +4,8 @@
     "foeNames": {"1": "Sluice Bat", "3": "Floodgate Slime"},
     "openers": {
       "1": {"name": "Rope dive", "warning": "Dodge the dive to stun the bat.", "windup": 2.45, "radius": 1.45, "reach": 4, "travel": 0.68, "recovery": 1.8},
-      "3": {"name": "Sluice spray", "warning": "Dodge the spray to stun the slime.", "windup": 2.15, "radius": 1.85, "reach": 4.55, "travel": 0, "recovery": 1.45}
+      "3": {"name": "Sluice spray", "warning": "Dodge the spray to stun the slime.", "windup": 2.15, "radius": 1.85, "reach": 4.55, "travel": 0, "recovery": 1.45},
+      "7": {"name": "Bell wash", "warning": "Leave the spray to stun Siltbell.", "windup": 2.1, "radius": 2.3, "reach": 4.7, "travel": 0, "recovery": 1.5}
     },
     "opening": {
       "speaker": "Warden Elin",
@@ -66,7 +67,8 @@
     "foeNames": {"1": "Well Bat", "3": "Living Blight"},
     "openers": {
       "1": {"name": "Echo plunge", "warning": "Dodge the plunge to stun the bat.", "windup": 2.35, "radius": 1.5, "reach": 3.85, "travel": 0.5, "recovery": 1.75},
-      "3": {"name": "Spore pool", "warning": "Leave the pool to stun the blight.", "windup": 2.25, "radius": 2, "reach": 4.55, "travel": 0, "recovery": 1.55}
+      "3": {"name": "Spore pool", "warning": "Leave the pool to stun the blight.", "windup": 2.25, "radius": 2, "reach": 4.55, "travel": 0, "recovery": 1.55},
+      "7": {"name": "Well dive", "warning": "Sidestep the dive to stun the Echo.", "windup": 2.15, "radius": 1.8, "reach": 4.5, "travel": 0.7, "recovery": 1.45}
     },
     "opening": {"speaker":"Speckled petals","request":"The speckles rub off on your fingers. They smell of stagnant water. A bat shrieks from the well, drowning out the whisper of your name."},
     "jump": {"style": "mira", "height": 1.02, "duration": 0.82},
@@ -89,7 +91,8 @@
     "foeNames": {"1": "Mine Raider", "3": "Shaft Wolf"},
     "openers": {
       "1": {"name": "Loose shale", "warning": "Dodge the shale to stun the raider.", "windup": 2.55, "radius": 1.7, "reach": 5.8, "travel": 0, "recovery": 1.75},
-      "3": {"name": "Tunnel rush", "warning": "Sidestep the rush to stun the wolf.", "windup": 2.1, "radius": 1.55, "reach": 4.55, "travel": 0.64, "recovery": 1.6}
+      "3": {"name": "Tunnel rush", "warning": "Sidestep the rush to stun the wolf.", "windup": 2.1, "radius": 1.55, "reach": 4.55, "travel": 0.64, "recovery": 1.6},
+      "7": {"name": "Rail charge", "warning": "Dodge the charge to stun the Howler.", "windup": 2.05, "radius": 2.25, "reach": 5.5, "travel": 0.6, "recovery": 1.4}
     },
     "opening": {"speaker":"Rock face","request":"Three knocks answer yours through the stone. Get past the raiders and bring the children up in the lift."},
     "jump": {"style": "brin", "height": 0.58, "duration": 0.64},
@@ -112,7 +115,8 @@
     "foeNames": {"1": "Trail Wolf", "3": "Egg Poacher"},
     "openers": {
       "1": {"name": "Briar pounce", "warning": "Dodge the pounce to stun the wolf.", "windup": 2.4, "radius": 1.5, "reach": 4.25, "travel": 0.63, "recovery": 1.95},
-      "3": {"name": "Sling volley", "warning": "Dodge the volley to stun the poacher.", "windup": 2, "radius": 1.7, "reach": 5.8, "travel": 0, "recovery": 1.55}
+      "3": {"name": "Sling volley", "warning": "Dodge the volley to stun the poacher.", "windup": 2, "radius": 1.7, "reach": 5.8, "travel": 0, "recovery": 1.55},
+      "7": {"name": "Briar ambush", "warning": "Sidestep the leap to stun the Runner.", "windup": 1.85, "radius": 1.85, "reach": 5.5, "travel": 0.45, "recovery": 1.25}
     },
     "opening": {"speaker":"Flattened bracken","request":"A kestrel feather clings to a boot print beside the empty nest. A wolf has picked up the same trail. Get past it before it finds the eggs."},
     "jump": {"style": "kest", "height": 1.24, "duration": 0.94},
@@ -160,7 +164,8 @@
     "foeNames": {"1": "Court Lookout", "3": "Watch Hound"},
     "openers": {
       "1": {"name": "Slate shower", "warning": "Dodge the slate to stun the lookout.", "windup": 2.5, "radius": 1.65, "reach": 5.8, "travel": 0, "recovery": 1.85},
-      "3": {"name": "Gate lunge", "warning": "Sidestep the lunge to stun the hound.", "windup": 2.05, "radius": 1.55, "reach": 4.35, "travel": 0.51, "recovery": 1.5}
+      "3": {"name": "Gate lunge", "warning": "Sidestep the lunge to stun the hound.", "windup": 2.05, "radius": 1.55, "reach": 4.35, "travel": 0.51, "recovery": 1.5},
+      "7": {"name": "Falling seals", "warning": "Leave the circle to stun the Witness.", "windup": 2.2, "radius": 2.45, "reach": 5.8, "travel": 0, "recovery": 1.25}
     },
     "opening": {
       "speaker": "Court informant",
@@ -197,7 +202,8 @@
     "foeNames": {"1": "Reed Bat", "3": "Pool Blight"},
     "openers": {
       "1": {"name": "Reed swoop", "warning": "Dodge the swoop to stun the bat.", "windup": 2.45, "radius": 1.55, "reach": 4.2, "travel": 0.75, "recovery": 1.8},
-      "3": {"name": "Bitter bloom", "warning": "Leave the bloom to stun the blight.", "windup": 2.25, "radius": 1.95, "reach": 4.55, "travel": 0, "recovery": 1.55}
+      "3": {"name": "Bitter bloom", "warning": "Leave the bloom to stun the blight.", "windup": 2.25, "radius": 1.95, "reach": 4.55, "travel": 0, "recovery": 1.55},
+      "7": {"name": "Silent swoop", "warning": "Dodge the swoop to stun Hushwing.", "windup": 1.95, "radius": 2.05, "reach": 4.5, "travel": 0.62, "recovery": 1.45}
     },
     "opening": {"speaker":"Reed shrine","request":"The reeds part around a pale seed drifting upstream. A bat skims the water and doubles back for another pass. Keep the seed safe until it takes root."},
     "jump": {"style": "oren", "height": 0.66, "duration": 0.8},
@@ -220,7 +226,8 @@
     "foeNames": {"1": "Cloister Guardian", "3": "Oil Scavenger"},
     "openers": {
       "1": {"name": "Bell rush", "warning": "Sidestep the rush to stun the guardian.", "windup": 2.45, "radius": 1.6, "reach": 4.25, "travel": 0.68, "recovery": 1.85},
-      "3": {"name": "Broken tiles", "warning": "Dodge the tiles to stun the scavenger.", "windup": 2.05, "radius": 1.8, "reach": 5.8, "travel": 0, "recovery": 1.5}
+      "3": {"name": "Broken tiles", "warning": "Dodge the tiles to stun the scavenger.", "windup": 2.05, "radius": 1.8, "reach": 5.8, "travel": 0, "recovery": 1.5},
+      "7": {"name": "Lantern volley", "warning": "Dodge the volley to stun the Wick Thief.", "windup": 1.95, "radius": 2.15, "reach": 5.8, "travel": 0, "recovery": 1.4}
     },
     "opening": {"speaker":"Broken oath","request":"Only the last words of your oath survive the flood. Pass the guardian and find what remains of the cloister flame."},
     "jump": {"style": "sol", "height": 0.8, "duration": 0.78},

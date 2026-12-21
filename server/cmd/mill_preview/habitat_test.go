@@ -16,8 +16,16 @@ func TestTunnelRushFixture(t *testing.T) {
 	f := fresh(t)
 	pulse(f, fieldCommand{Action: "story:brin"})
 	f.journalAction("guide:seen")
-	f.Chapters["brin"] = 3
-	f.Target = f.story("brin").stepID(3)
+	step := 3
+	if os.Getenv("KITHLANDS_GUARDIAN_RUSH") == "1" {
+		step = sentinel
+		f.questItem("approach:brin", standWatch)
+	}
+	f.Chapters["brin"] = step
+	if step == sentinel {
+		pulse(f, fieldCommand{})
+	}
+	f.Target = f.story("brin").stepID(step)
 	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
 	if i < 0 {
 		t.Fatal("missing wolf")
@@ -25,7 +33,7 @@ func TestTunnelRushFixture(t *testing.T) {
 	e := &f.Foes[i]
 	f.warp(e.add(point{-3, 0}))
 	f.advanceFoe(i, .1)
-	if !liveBlast(e) || e.Cast != "Tunnel rush" {
+	if !liveBlast(e) || e.Cast != f.story("brin").Openers[step].Name {
 		t.Fatal("missing rush", e)
 	}
 	if err := f.save(path); err != nil {
@@ -43,6 +51,9 @@ func TestOriginOpening(t *testing.T) {
 					f := fresh(t)
 					pulse(f, fieldCommand{Action: "story:" + d.ID})
 					f.Chapters[d.ID] = step
+					if step == sentinel {
+						pulse(f, fieldCommand{})
+					}
 					i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == d.stepID(step) })
 					e := &f.Foes[i]
 					start := e.point
@@ -101,7 +112,7 @@ func TestOriginOpening(t *testing.T) {
 			}
 		}
 	}
-	if count != 14 {
+	if count != 21 {
 		t.Fatal("unexpected opening count", count)
 	}
 }

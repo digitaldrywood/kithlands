@@ -96,17 +96,10 @@ func TestGuardianAgreements(t *testing.T) {
 			if f.Marks[method] != 0 || c == nil || len(c.Replies) != 2 || c.Name != a.Voice {
 				t.Fatal("no decision", c)
 			}
-			if !strings.Contains(c.Question, "lock your choice") || !strings.Contains(c.Response, fmt.Sprintf("+%d mastery unaided", a.Trial.Mastery)) || !strings.Contains(c.Response, "• loot") {
+			if !strings.Contains(c.Question, "lock your choice") || !strings.Contains(c.Response, fmt.Sprintf("+%d mastery unaided", a.Trial.Mastery)) || !strings.HasSuffix(c.Response, fmt.Sprintf("• %d gold", f.rules.Foes[d.Chronicle.Foe].Gold)) {
 				t.Fatal("missing immediate reward comparison", c.Response)
 			}
 			trial, battle := c.Replies[0], c.Replies[1]
-			cast, warning := f.rules.Foes[d.Chronicle.Foe].Cast, f.rules.Origin.Warning
-			if n := f.natives[d.stepID(sentinel)]; n != nil {
-				cast, warning = n.Cast, n.habitat.Warning
-			}
-			if !strings.Contains(battle.Task, cast) || !strings.Contains(battle.Task, warning) {
-				t.Fatal("missing combat cue", battle.Task)
-			}
 			if trial.Task != a.Trial.Task || trial.Payout+"\n"+battle.Payout != c.Response {
 				t.Fatal("wrong guardian tasks or payouts", c.Replies)
 			}
@@ -443,30 +436,53 @@ func TestGuardianVictoryNotice(t *testing.T) {
 				f := fresh(t)
 				pulse(f, fieldCommand{Action: "story:" + d.ID})
 				f.Chapters[d.ID] = sentinel
-				f.warp(f.place(d.stepID(fieldwork)).point)
-				use(t, f, d.stepID(fieldwork))
-				pulse(f, fieldCommand{Action: "reply:approach:" + d.ID + ":watch"})
-				e := f.foe(d.stepID(sentinel))
-				if e == nil {
-					t.Fatal("missing guardian")
-				}
 				id := f.Lineup[0]
 				track := f.Masteries[id]
 				track.Rested = 3 * restUnit
 				f.Masteries[id] = track
-				preview := f.approachRewards(d)
+				f.warp(f.place(d.stepID(fieldwork)).point)
+				use(t, f, d.stepID(fieldwork))
+				card := f.conversation()
+				if card == nil || len(card.Replies) != 2 {
+					t.Fatal("missing guardian decision", card)
+				}
+				battle := card.Replies[1]
+				pulse(f, fieldCommand{Action: "reply:" + battle.ID})
+				site := d.stepID(sentinel)
+				i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == site })
+				if i < 0 || f.Marks["approach:"+d.ID] != standWatch {
+					t.Fatal("missing guardian or combat plan")
+				}
+				e := &f.Foes[i]
+				if (d.Openers[sentinel] == nil) == (f.natives[site] == nil) {
+					t.Fatal("expected exactly one story or native opener")
+				}
+				f.warp(e.add(point{-2, 0}))
+				f.advanceFoe(i, .1)
+				seen := f.frame(false).Enemies
+				j := slices.IndexFunc(seen, func(v fieldEnemy) bool { return v.ID == site })
+				if j < 0 || !liveBlast(e) || seen[j].Cast == "" || seen[j].CastWarning == "" {
+					t.Fatal("missing opening cast or warning", e.Cast)
+				}
+				if !strings.Contains(battle.Task, seen[j].Cast) || !strings.Contains(battle.Task, seen[j].CastWarning) {
+					t.Fatalf("decision %q differs from opening %q, %q", battle.Task, seen[j].Cast, seen[j].CastWarning)
+				}
 				if f.Masteries[id].Rested != track.Rested {
 					t.Fatal("preview spent rested XP")
 				}
 				f.HideObjective = hide
 				f.Progress.Wins = 2
 				potions := f.count("potion")
-				before := f.Progress.XP
+				before, coins := f.Progress.XP, f.Gold
 				f.hit(e, 0, e.MaxHP*10, "link")
 				v := f.frame(false)
 				gain := f.Progress.XP - before
-				if !strings.Contains(preview, fmt.Sprintf("Combat   %d XP + 3 rested", gain-3)) {
-					t.Fatal("combat XP differs from decision", preview, gain)
+				gold := f.rules.Foes[e.Kind].Gold
+				if want := fmt.Sprintf("Combat   %d XP + 3 rested • %d gold", gain-3, gold); battle.Payout != want {
+					t.Fatalf("combat payout %q, want %q", battle.Payout, want)
+				}
+				if gold <= 0 || f.Gold != coins {
+					t.Fatal("guardian gold missing or awarded before looting", gold, f.Gold-coins)
 				}
 				if f.Chapters[d.ID] != restoration || gain <= 0 || e.LootID == "" {
 					t.Fatal("guardian outcome", gain, v.Story)
@@ -485,6 +501,9 @@ func TestGuardianVictoryNotice(t *testing.T) {
 				}
 				f.warp(e.point)
 				receipt := f.takeLoot(e.LootID + ":all")
+				if f.Gold-coins != gold || !slices.Contains(receipt, fmt.Sprintf("+%d gold", gold)) {
+					t.Fatal("guardian gold differs from preview", battle.Payout, receipt)
+				}
 				if f.count("potion") != potions+1 || !slices.Contains(receipt, potion) {
 					t.Fatal("missing guardian potion on pickup", receipt)
 				}

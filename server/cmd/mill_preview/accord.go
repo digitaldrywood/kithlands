@@ -96,10 +96,13 @@ func (f *fieldSession) approachRewards(d storyDef) string {
 	if rest > 0 {
 		combat += fmt.Sprintf(" + %d rested", rest)
 	}
-	return trial + "\n" + combat + " • loot"
+	return trial + "\n" + fmt.Sprintf("%s • %d gold", combat, f.rules.Foes[d.Chronicle.Foe].Gold)
 }
 
 func (f *fieldSession) guardianTactic(d storyDef) string {
+	if s := d.Openers[sentinel]; s != nil {
+		return s.Name + "  ·  " + s.Warning
+	}
 	cast, warning := f.rules.Foes[d.Chronicle.Foe].Cast, f.rules.Origin.Warning
 	if n := f.natives[d.stepID(sentinel)]; n != nil {
 		cast, warning = n.Cast, n.habitat.Warning

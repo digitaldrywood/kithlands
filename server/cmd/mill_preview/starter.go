@@ -195,7 +195,7 @@ func (f *fieldSession) initStories(dir string) error {
 			}
 		}
 		for step, s := range d.Openers {
-			if !f.earlyStoryPatrol(d, step) || s == nil || d.Habitat != nil {
+			if (step != sentinel && !f.earlyStoryPatrol(d, step)) || s == nil || d.Habitat != nil {
 				return fmt.Errorf("unexpected opener in %s step %d", d.ID, step)
 			}
 		}
@@ -298,7 +298,7 @@ func (f *fieldSession) initStories(dir string) error {
 				name := d.FoeNames[j]
 				if native := f.natives[d.stepID(j)]; native != nil {
 					name = native.Name
-				} else if f.earlyStoryPatrol(d, j) && d.Openers[j] == nil {
+				} else if (j == sentinel || f.earlyStoryPatrol(d, j)) && d.Openers[j] == nil {
 					return fmt.Errorf("missing opener in %s step %d", d.ID, j)
 				}
 				if f.earlyStoryPatrol(d, j) && (name == "" || !strings.Contains(step[1], name)) {

@@ -21,13 +21,14 @@ assert(
 const chain = process.argv.includes("--chain");
 const melee = process.argv.includes("--melee");
 const flank = process.argv.includes("--flank");
+const guardianRush = process.argv.includes("--rail");
 const groundSpells = [
   {
     fixture: ["TestTunnelRushFixture", "KITHLANDS_RUSH_FIXTURE"],
     kind: "wolf",
-    cast: "Tunnel rush",
+    cast: guardianRush ? "Rail charge" : "Tunnel rush",
     label: "howl",
-    flag: "rush",
+    flag: guardianRush ? "rail" : "rush",
   },
   {
     fixture: flank
@@ -150,6 +151,7 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   env: {
     ...process.env,
     [destination]: save,
+    KITHLANDS_GUARDIAN_RUSH: guardianRush ? "1" : "",
     KITHLANDS_PREVIEW_TARGET: preview ? previewTarget : "",
     KITHLANDS_COURT_HERITAGE: heritageCounter ? "1" : "",
   },
@@ -371,6 +373,8 @@ try {
           actor: caster.id,
           cast: caster.cast,
           travel: caster.opener_travel,
+          cue: caster.cast_warning,
+          clear: caster.opening_clear,
           x: caster.aoe_x,
           z: caster.aoe_z,
           radius: caster.radius,
@@ -941,7 +945,11 @@ try {
       }
     }
     if (groundSpell.flag === "rush") assert.equal(warning.travel, 0.64);
-    if (groundSpell.flag === "rush" && !dodge) {
+    if (guardianRush) {
+      assert.equal(warning.travel, 0.6);
+      assert.equal(warning.cue, "Dodge the charge to stun the Howler.");
+    }
+    if ((groundSpell.flag === "rush" || guardianRush) && !dodge) {
       for (const [left, stage] of [
         [1.05, "brace"],
         [0.45, "charge"],
@@ -986,6 +994,7 @@ try {
         `did not clear the ${warning.cast} warning`,
       );
       await page.waitForTimeout(75);
+      if (guardianRush) assert.equal(safe.warning.clear, true);
       await shot("outside");
     }
     const released = await waitFor((f) => f.waves.length || !f.warning);
