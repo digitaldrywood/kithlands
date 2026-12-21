@@ -1,0 +1,138 @@
+{
+  "evidence": [
+    "PROFILE first_frame_ms 10913",
+    "PROFILE renderer opengl3 gl_compatibility",
+    "PROFILE transition fenn 1998 ms",
+    "PROFILE fenn {\"buffer_bytes\":155436092.0,\"calls\":347,\"camera\":[37.0,1280.0,720.0,-807.400024414062,8.77000045776367,8.19999980926514,0.935500979423523,0.0,0.353324234485626,0.195134252309799,0.833658039569855,-0.516659379005432,-0.294551581144333,0.552281022071838,0.779887855052948],\"combat_frames\":0,\"fps\":60.0,\"frames\":194,\"gpu_bytes\":228812579.0,\"hud\":true,\"median_ms\":16.6,\"nodes\":5462.0,\"p95_ms\":18.3,\"primitives\":294975,\"resources\":1131.0,\"slowest_ms\":21.5,\"static_bytes\":0,\"texture_bytes\":73376487.0}",
+    "PROFILE fenn-clean {\"buffer_bytes\":155436092.0,\"calls\":268,\"camera\":[37.0,1280.0,720.0,-807.400024414062,8.77000045776367,8.19999980926514,0.935500979423523,0.0,0.353324234485626,0.195134252309799,0.833658039569855,-0.516659379005432,-0.294551581144333,0.552281022071838,0.779887855052948],\"combat_frames\":0,\"fps\":60.1,\"frames\":98,\"gpu_bytes\":228812579.0,\"hud\":false,\"median_ms\":16.6,\"nodes\":5462.0,\"p95_ms\":18.4,\"primitives\":293640,\"resources\":1131.0,\"slowest_ms\":19.2,\"static_bytes\":0,\"texture_bytes\":73376487.0}",
+    "PROFILE fenn-glasshouse-entry {\"buffer_bytes\":193337180.0,\"calls\":118,\"camera\":[37.0,1280.0,720.0,-792.0,1.97800004482269,-4.30999946594238,0.887494325637817,0.0,-0.460818618535995,-0.0453944616019726,0.995136260986328,-0.08742555975914,0.458577305078506,0.0985082983970642,0.883177757263184],\"combat_frames\":0,\"fps\":60.0,\"frames\":55,\"gpu_bytes\":266713667.0,\"hud\":false,\"median_ms\":16.7,\"nodes\":5462.0,\"p95_ms\":18.2,\"primitives\":230368,\"resources\":1131.0,\"slowest_ms\":18.9,\"static_bytes\":0,\"texture_bytes\":73376487.0}",
+    "PROFILE fenn-glasshouse-roof {\"buffer_bytes\":193337180.0,\"calls\":105,\"camera\":[37.0,1280.0,720.0,-791.656005859375,5.59000015258789,-5.85799980163574,0.810223281383514,0.0,-0.586121320724487,-0.265686571598053,0.891359925270081,-0.36727112531662,0.52244508266449,0.453296184539795,0.722200572490692],\"combat_frames\":0,\"fps\":60.0,\"frames\":55,\"gpu_bytes\":266713667.0,\"hud\":false,\"median_ms\":16.5,\"nodes\":5462.0,\"p95_ms\":18.3,\"primitives\":209173,\"resources\":1131.0,\"slowest_ms\":18.7,\"static_bytes\":0,\"texture_bytes\":73376487.0}",
+    "PROFILE fenn-glasshouse-threshold {\"buffer_bytes\":193337180.0,\"calls\":98,\"camera\":[37.0,1280.0,720.0,-795.783996582031,2.78640007972717,-3.62199926376343,0.957543849945068,0.0,0.288287848234177,0.140089213848114,0.873994827270508,-0.465304255485535,-0.251962065696716,0.485935211181641,0.836888313293457],\"combat_frames\":0,\"fps\":60.0,\"frames\":56,\"gpu_bytes\":266713667.0,\"hud\":false,\"median_ms\":16.7,\"nodes\":5462.0,\"p95_ms\":18.5,\"primitives\":203446,\"resources\":1131.0,\"slowest_ms\":18.7,\"static_bytes\":0,\"texture_bytes\":73376487.0}",
+    "PROFILE fenn-dispensary-entry {\"buffer_bytes\":193337180.0,\"calls\":51,\"camera\":[37.0,1280.0,720.0,-771.690002441406,3.09800004959106,2.58000016212463,0.460811495780945,0.0,0.887498021125793,0.0874253958463669,0.995136260986328,-0.0453934818506241,-0.883181512355804,0.0985077098011971,0.458570241928101],\"combat_frames\":0,\"fps\":59.9,\"frames\":56,\"gpu_bytes\":266713667.0,\"hud\":false,\"median_ms\":16.6,\"nodes\":5462.0,\"p95_ms\":18.6,\"primitives\":191324,\"resources\":1131.0,\"slowest_ms\":18.7,\"static_bytes\":0,\"texture_bytes\":73376487.0}",
+    "PROFILE fenn-dispensary-roof {\"buffer_bytes\":193337180.0,\"calls\":53,\"camera\":[37.0,1280.0,720.0,-770.141967773438,7.6560001373291,2.92400026321411,0.586120545864105,0.0,0.810223937034607,0.367272198200226,0.891359448432922,-0.265686750411987,-0.722200751304626,0.453297168016434,0.522444069385529],\"combat_frames\":0,\"fps\":60.0,\"frames\":55,\"gpu_bytes\":266713667.0,\"hud\":false,\"median_ms\":16.7,\"nodes\":5462.0,\"p95_ms\":17.8,\"primitives\":192739,\"resources\":1131.0,\"slowest_ms\":18.6,\"static_bytes\":0,\"texture_bytes\":73376487.0}",
+    "PROFILE fenn-dispensary-threshold {\"buffer_bytes\":193337180.0,\"calls\":62,\"camera\":[37.0,1280.0,720.0,-772.377990722656,3.90640020370483,-1.20399975776672,-0.288290828466415,0.0,0.957542896270752,0.465301364660263,0.873996257781982,0.140089929103851,-0.836888909339905,0.485932648181915,-0.2519651055336],\"combat_frames\":0,\"fps\":59.9,\"frames\":55,\"gpu_bytes\":266713667.0,\"hud\":false,\"median_ms\":16.6,\"nodes\":5462.0,\"p95_ms\":18.2,\"primitives\":198939,\"resources\":1131.0,\"slowest_ms\":18.7,\"static_bytes\":0,\"texture_bytes\":73376487.0}",
+    "PROFILE transition rook 1477 ms",
+    "PROFILE rook {\"buffer_bytes\":189851082.0,\"calls\":286,\"camera\":[37.0,1280.0,720.0,-407.399993896484,8.77000045776367,8.19999980926514,0.935501754283905,0.0,0.353322058916092,0.195133209228516,0.833657741546631,-0.516660273075104,-0.2945496737957,0.552281439304352,0.779888272285461],\"combat_frames\":0,\"fps\":60.0,\"frames\":193,\"gpu_bytes\":267331069.0,\"hud\":true,\"median_ms\":16.7,\"nodes\":5538.0,\"p95_ms\":18.4,\"primitives\":238525,\"resources\":1137.0,\"slowest_ms\":20.8,\"static_bytes\":0,\"texture_bytes\":77479987.0}",
+    "PROFILE rook-clean {\"buffer_bytes\":189851082.0,\"calls\":210,\"camera\":[37.0,1280.0,720.0,-407.399993896484,8.77000045776367,8.19999980926514,0.935501754283905,0.0,0.353322058916092,0.195133209228516,0.833657741546631,-0.516660273075104,-0.2945496737957,0.552281439304352,0.779888272285461],\"combat_frames\":0,\"fps\":60.0,\"frames\":97,\"gpu_bytes\":267331069.0,\"hud\":false,\"median_ms\":16.7,\"nodes\":5538.0,\"p95_ms\":18.7,\"primitives\":237264,\"resources\":1137.0,\"slowest_ms\":19.0,\"static_bytes\":0,\"texture_bytes\":77479987.0}",
+    "PROFILE rook-kiln-entry {\"buffer_bytes\":189851082.0,\"calls\":115,\"camera\":[37.0,1280.0,720.0,-392.0,1.97800004482269,-4.30999946594238,0.887496829032898,0.0,-0.460813879966736,-0.0453941151499748,0.995136201381683,-0.0874260440468788,0.458572566509247,0.0985085740685463,0.883180201053619],\"combat_frames\":0,\"fps\":60.1,\"frames\":56,\"gpu_bytes\":267331069.0,\"hud\":false,\"median_ms\":16.6,\"nodes\":5538.0,\"p95_ms\":18.5,\"primitives\":184548,\"resources\":1137.0,\"slowest_ms\":18.8,\"static_bytes\":0,\"texture_bytes\":77479987.0}",
+    "PROFILE rook-kiln-roof {\"buffer_bytes\":189851082.0,\"calls\":121,\"camera\":[37.0,1280.0,720.0,-391.655975341797,5.59000015258789,-5.85799980163574,0.810223340988159,0.0,-0.586121320724487,-0.265686541795731,0.891359925270081,-0.367271155118942,0.522445142269135,0.453296214342117,0.722200632095337],\"combat_frames\":0,\"fps\":60.0,\"frames\":56,\"gpu_bytes\":267331069.0,\"hud\":false,\"median_ms\":16.7,\"nodes\":5538.0,\"p95_ms\":18.3,\"primitives\":186915,\"resources\":1137.0,\"slowest_ms\":18.8,\"static_bytes\":0,\"texture_bytes\":77479987.0}",
+    "PROFILE rook-kiln-threshold {\"buffer_bytes\":189851082.0,\"calls\":116,\"camera\":[37.0,1280.0,720.0,-395.783996582031,2.78640007972717,-3.62199926376343,0.957541823387146,0.0,0.288294553756714,0.140092238783836,0.873995304107666,-0.465302497148514,-0.251968085765839,0.485934376716614,0.836887001991272],\"combat_frames\":0,\"fps\":60.0,\"frames\":55,\"gpu_bytes\":267331069.0,\"hud\":false,\"median_ms\":16.7,\"nodes\":5538.0,\"p95_ms\":18.3,\"primitives\":175958,\"resources\":1137.0,\"slowest_ms\":18.4,\"static_bytes\":0,\"texture_bytes\":77479987.0}",
+    "PROFILE finished"
+  ],
+  "landscapes": [
+    "Landscape fenn download 123 ms",
+    "Landscape rook download 120 ms"
+  ],
+  "timing": {
+    "elapsed_ms": 47173,
+    "viewport": [
+      1280,
+      720
+    ],
+    "touch_points": 0,
+    "downloads": [
+      {
+        "file": "/kith-4587f8b09e02c9d78f1acc96cae2dc957dc546ef909a3bf235212aeb906d3376.wasm",
+        "start_ms": 94,
+        "end_ms": 317,
+        "transfer_bytes": 6902899,
+        "decoded_bytes": 39514754
+      },
+      {
+        "file": "/kith-9b304e3d8d1b9433170e28620e0272f189bf1e6945a1d284ce211550baf86c38.pck",
+        "start_ms": 95,
+        "end_ms": 318,
+        "transfer_bytes": 11709406,
+        "decoded_bytes": 12227064
+      },
+      {
+        "file": "/packs/6f14c7dc494ea6acdd302445c8bf00d710ad3cbb84e64fa9134f20ee4cc42099.zip",
+        "start_ms": 345,
+        "end_ms": 435,
+        "transfer_bytes": 12682317,
+        "decoded_bytes": 12682017
+      },
+      {
+        "file": "/packs/987dbff13a1ee60568d00f507353f824f5d232e74d4b85fde6909455c997fcb9.zip",
+        "start_ms": 11405,
+        "end_ms": 11503,
+        "transfer_bytes": 2470490,
+        "decoded_bytes": 2470190
+      },
+      {
+        "file": "/packs/e65304fafb2f00816a0a32d4cca9fb3fb55e822acc039f531fda603685ffac1f.zip",
+        "start_ms": 13408,
+        "end_ms": 13412,
+        "transfer_bytes": 1020255,
+        "decoded_bytes": 1019955
+      },
+      {
+        "file": "/packs/d7fa8fff42eee247f0f833dea4b24b0b5abeb2792c8240f9f0a089084c31c4cb.zip",
+        "start_ms": 13408,
+        "end_ms": 13413,
+        "transfer_bytes": 1312238,
+        "decoded_bytes": 1311938
+      },
+      {
+        "file": "/packs/c4dbe47db25d4e3d90a4644cadd9dc15b0797063ffc7106e277959ccae4c0fdf.zip",
+        "start_ms": 33399,
+        "end_ms": 33403,
+        "transfer_bytes": 927208,
+        "decoded_bytes": 926908
+      },
+      {
+        "file": "/packs/3439836b81bccca7bd9c4239bbb277cc6ce556db4803b9ca86ba2e19fc0141e7.zip",
+        "start_ms": 33399,
+        "end_ms": 33403,
+        "transfer_bytes": 717278,
+        "decoded_bytes": 716978
+      }
+    ],
+    "long_tasks_ms": [
+      [
+        27,
+        67
+      ],
+      [
+        473,
+        3316
+      ],
+      [
+        4500,
+        1812
+      ],
+      [
+        6313,
+        5081
+      ],
+      [
+        11404,
+        80
+      ],
+      [
+        13537,
+        1834
+      ],
+      [
+        33508,
+        1326
+      ]
+    ]
+  },
+  "errors": [],
+  "shots": [
+    "fenn",
+    "fenn-clean",
+    "fenn-glasshouse-entry",
+    "fenn-glasshouse-roof",
+    "fenn-glasshouse-threshold",
+    "fenn-dispensary-entry",
+    "fenn-dispensary-roof",
+    "fenn-dispensary-threshold",
+    "rook",
+    "rook-clean",
+    "rook-kiln-entry",
+    "rook-kiln-roof",
+    "rook-kiln-threshold"
+  ]
+}

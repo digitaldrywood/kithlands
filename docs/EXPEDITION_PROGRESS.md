@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Firing the orchard kilns
+
+In ffade0dc the [grate](proofs/expedition-furnace-S0Esxh8n/entry.webp), [roof](proofs/expedition-furnace-S0Esxh8n/roof.webp) and [threshold](proofs/expedition-furnace-S0Esxh8n/threshold.webp) show the original above the revision. Fire moves behind the bars, iron catches the heat and the glazed clay darkens up the chimney. Four authored pigments separate fire from bright tile edges. Inspected [Glasshouse Hollow](proofs/expedition-furnace-S0Esxh8n/fenn.webp) and [Ashfall Orchard](proofs/expedition-furnace-S0Esxh8n/rook.webp) in Chrome with and without the HUD. Metal comparison remains open.
+
+FIELD_GLASS=1 node client/e2e/expedition-benchmark.mjs and --compare-buildings matched all 13 poses from the [control](proofs/expedition-furnace-S0Esxh8n/before.json) on 22571 with the [new export](proofs/expedition-furnace-S0Esxh8n/after.json) on 22573 and a [repeat](proofs/expedition-furnace-S0Esxh8n/repeat.json). The kiln entrance used 115 draw calls in each sample. The web pack grew by 2,448 bytes. At the Glasshouse entrance the first revised run gained 37,901,088 buffer bytes, matching an earlier intermittent jump. The repeat held steady across the reef. Its cause remains open.
+
+Ran headless field_exterior_test.gd on the private init frame and checked 27 roofs, one kiln surface, the grate, chimney and ten inspection arches. Ran node client/e2e/expedition-turn.mjs 22574 --hero=rook --opening --arrival-pair and repeated with fenn. Both earned 12 XP, 10 gold and a rare item. The Mac app passed signature and headless arrival checks.
+
 ## December 21 · Quest steps on save cards
 
 In b70b03ef the three-column Adventures menu allows two lines for the next step. Compare [six slots before](proofs/expedition-next-U4rz4vhN/a.webp) and [after](proofs/expedition-next-U4rz4vhN/g.webp). The compact preview keeps the objective alongside the recap. With nine slots the ferry and Brann’s name are visible in [landscape](proofs/expedition-next-U4rz4vhN/copy-9.webp) and [portrait](proofs/expedition-next-U4rz4vhN/portrait-9.webp). Longer text can still end in an ellipsis.
