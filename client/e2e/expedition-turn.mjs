@@ -1249,7 +1249,11 @@ for (const [hero, skill] of subjects) {
         const f = await r.json();
         return !f.path?.length && f.nearby?.some((s) => s.id === firstSite.id);
       });
-      await page.keyboard.press("f");
+      if (process.argv.includes("--vials")) {
+        assert.equal(hero, "fenn");
+        await shot("near");
+        await page.mouse.click(604, 324, { button: "right" });
+      } else await page.keyboard.press("f");
       await shot("details");
       const council = (await command("")).council;
       assert.equal(council.replies[0].id, "opening:" + hero);

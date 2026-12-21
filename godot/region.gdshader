@@ -14,6 +14,7 @@ uniform bool caldera;
 uniform bool lava_bounce;
 uniform bool orchard_ash;
 uniform bool crafted;
+uniform bool tabletop;
 uniform bool hearth;
 uniform bool framed;
 uniform vec3 house_size;
@@ -81,6 +82,14 @@ float house_cover(vec3 eye, vec3 center, vec3 span, vec4 subject){
 	return smoothstep(-.22,.22,depth)*(1.-smoothstep(margin,margin+.36,gap));
 }
 
+float table_overlap(vec4 subject, mat4 model){
+	if(subject.w<=0.) return 0.;
+	vec2 offset=subject.xz-model[3].xz;
+	vec2 local=vec2(dot(offset,model[0].xz),dot(offset,model[2].xz));
+	vec2 gap=abs(local)-vec2(.68,.424);
+	return 1.-smoothstep(.025,.18,max(gap.x,gap.y));
+}
+
 void vertex(){
 	if(kiln && COLOR.a < .22){
 		float chapter = round(COLOR.a * 16.);
@@ -136,6 +145,16 @@ void vertex(){
 		finish=OAK;
 		cutting.xy=vec2(abs(NORMAL.x)>.8 ? VERTEX.z : VERTEX.x, VERTEX.y-.82*VERTEX.z);
 		cutting.z=1.;
+	}
+	if(tabletop){
+		cutting.w=0.;
+		if(PROJECTION_MATRIX[3][3]<.5 && field_lead.w>0.){
+			float overlap=max(table_overlap(field_lead,MODEL_MATRIX),table_overlap(field_second,MODEL_MATRIX));
+			overlap=max(overlap,table_overlap(field_third,MODEL_MATRIX));
+			vec3 top=MODEL_MATRIX[3].xyz+vec3(0.,.72,0.);
+			float cover=view_coverage(top,CAMERA_POSITION_WORLD,PROJECTION_MATRIX,vec2(1.44,6.25));
+			cutting.w=max(overlap,smoothstep(.18,.6,cover));
+		}
 	}
 	if(hearth && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
 		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,1.2,0.);
@@ -242,13 +261,14 @@ vec3 nursery_light(vec3 pane, vec3 eye, float grain_value){
 	return mix(glow,vec3(.025,.075,.09),rib*.87);
 }
 void fragment(){
+	if(tabletop && cutting.w>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,-INV_VIEW_MATRIX[2].xyz,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 clearance=vec2(1.44,6.25);
 	if(nursery) clearance=COLOR.r>.79 ? vec2(6.25,10.24) : vec2(.64,1.96);
 	bool upper=(framed && cutting.w>.22) || (spring && cutting.w>.41 && dot(cutting.xy,cutting.xy)<1.);
 	if(upper && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
-	if(!spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
+	if(!tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
 	if(natural_rock) p = position.xz + position.y * vec2(.47,.81);

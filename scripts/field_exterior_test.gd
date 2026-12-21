@@ -15,6 +15,32 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _check_tables(region: Node3D, id: String) -> void:
+	var displays := {}
+	var checked := []
+	for name: String in region.library:
+		if name.begins_with(id + "Trace"):
+			displays[region.library[name]] = name
+	for batch in region._landscape_root.find_children("*", "MultiMeshInstance3D", true, false):
+		var mesh: Mesh = batch.multimesh.mesh
+		if not displays.has(mesh):
+			continue
+		var corners := {}
+		for vertex: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if vertex.abs().distance_to(Vector3(.68, .7145, .4105)) < .004:
+				corners[Vector2(signf(vertex.x), signf(vertex.z))] = true
+		var table := corners.size() == 4
+		var surface: ShaderMaterial = batch.material_override
+		var masked: bool = surface.get_shader_parameter("tabletop") == true
+		_check(masked == table, displays[mesh] + " table visibility")
+		_check(surface.get_shader_parameter("crafted") == true, displays[mesh] + " lost evidence finish")
+		if table:
+			checked.append(displays[mesh])
+	for name: String in REGION.TABLES:
+		if name.begins_with(id + "Trace"):
+			_check(name in checked, name + " missing table mesh")
+
+
 func _check_lane(lane: MeshInstance3D, grade: RefCounted, rooms: Array) -> void:
 	_check(lane.mesh.get_surface_count() == 1, "Split orchard lane")
 	var data := lane.mesh.surface_get_arrays(0)
@@ -277,6 +303,7 @@ func _run() -> void:
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
+		_check_tables(region, id)
 		_check((region.refuge_school != null) == (id == "fenn"), id + " resident clearance lifecycle")
 		var posts = region._outposts
 		var warm: bool = id in ["alden", "rook", "kest"]

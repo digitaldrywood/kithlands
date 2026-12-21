@@ -3,6 +3,10 @@ extends Node3D
 # Foliage and small stones are deterministic, renderer-only dressing.
 const SURFACES := preload("res://region_materials.gd")
 const CELL := 13.0
+const TABLES := [
+	"rookTrace8", "miraTrace8", "miraTrace9", "brinTrace8", "brinTrace9", "kestTrace8",
+	"fennTrace0", "fennTrace8", "varaTrace2", "varaTrace8", "orenTrace8", "solTrace0", "solTrace8"
+]
 const WOOD_JITTER := .8
 const KIT := preload("res://assets/region.glb")
 const ORIGINS := "res://assets/region_origins.glb"
@@ -411,7 +415,7 @@ func flush() -> void:
 		elif kind.ends_with("Hearth"):
 			instance.material_override = materials.Hearth
 		elif "Trace" in kind:
-			instance.material_override = materials.Craft
+			instance.material_override = materials.Tabletop if kind in TABLES else materials.Craft
 		elif kind == "Basalt" and _active_land == "rook":
 			instance.material_override = materials.HotBasalt
 		elif kind in ["Kelp", "Cinder", "Spring", "Basalt"]:
