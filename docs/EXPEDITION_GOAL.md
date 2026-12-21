@@ -549,7 +549,7 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] Drifting embers and ash
 - [x] Heat distortion
 - [x] Smoke and atmospheric scattering
-- [x] Volcanic vegetation
+- [x] Volcanic vegetation · [Emberfruit leaves](EXPEDITION_PROGRESS.md#december-21--emberfruit-leaves)
 - [x] Distinctive architecture
 - [x] Detailed volcanic inhabitants and enemies
 - [x] Environmental storytelling
