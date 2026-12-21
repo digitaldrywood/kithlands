@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · A trail under the fern
+
+In 4d5b3063, [Kest brushes away fronds](proofs/expedition-plants-aOBfXtBA/f-action.webp) and [finds two paw prints](proofs/expedition-plants-aOBfXtBA/f.webp). [Mira brings white blossoms close to listen](proofs/expedition-plants-aOBfXtBA/j-action.webp). [Oren cuts flax on the wet bank](proofs/expedition-plants-aOBfXtBA/i-action.webp) and [leaves stubble](proofs/expedition-plants-aOBfXtBA/d.webp). The old reward cue repeated the bending motion during [Mira’s conversation](proofs/expedition-plants-aOBfXtBA/a.webp), [Oren’s on the boardwalk](proofs/expedition-plants-aOBfXtBA/b.webp) and [Kest’s investigation](proofs/expedition-plants-aOBfXtBA/c.webp). It now lets the hero stand up, including after [mining](proofs/expedition-plants-aOBfXtBA/g.webp) and [lifting a net](proofs/expedition-plants-aOBfXtBA/h.webp).
+
+I inspected the three routes in headless Chrome with `node client/e2e/expedition-council.mjs 22707 oren --keyboard --fieldwork --side-view` and the equivalent Mira and Kest runs. Compare the earlier steep angles for [flax](proofs/expedition-plants-aOBfXtBA/d-action.webp) and [blossoms](proofs/expedition-plants-aOBfXtBA/e-action.webp) with the lower views above. [Mira after gathering](proofs/expedition-plants-aOBfXtBA/e.webp) shows the cut stalks. Oren’s shoulder and the tall stems can still obscure the sickle. Kest, Rook and Fenn were checked on 22705 before the camera adjustment for Mira and Oren. Targeted Go tests included all seven approaches, pledge paths, flax rewards and guardian agreements. Data validation, balance simulation, 13,523 labor checks, exterior and notice checks, 32 client tests and the client build passed.
+
 ## December 21 · A pick against the seam
 
 In 9e879693, walk to the outcrop and press F. After you choose to work, the hero steps into reach and swings with both hands. Move away to interrupt. [Rook’s amber](proofs/expedition-outcrops-JJxWFcED/a.webp), [Brin’s iron](proofs/expedition-outcrops-JJxWFcED/b.webp), [Vara’s mirror crystal](proofs/expedition-outcrops-JJxWFcED/c.webp) and [Sol’s silver](proofs/expedition-outcrops-JJxWFcED/d.webp) come out of the rock when the server confirms the harvest. The cleared rock stays in place when you return. Quest IDs and rewards are unchanged.
