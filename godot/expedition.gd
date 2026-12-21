@@ -81,6 +81,7 @@ var steady_span := 0.
 var work_pull := 0.0
 var work_angle := 0.
 var study_site: Dictionary = {}
+var manual_study_site := ""
 var study_pull := 0.
 var study_bias := Vector3.ZERO
 var travel_pull := 0.0
@@ -580,6 +581,12 @@ func _notification(what: int) -> void:
 		travel_bearing = INF
 
 
+func _orbit_view(yaw: float, pitch: float) -> void:
+	if study_site and lens < .63:
+		manual_study_site = study_site.id
+	_turn_view(yaw, pitch)
+
+
 func _drag_view(at: Vector2) -> void:
 	var delta := at - view_start
 	if not looking:
@@ -594,7 +601,7 @@ func _drag_view(at: Vector2) -> void:
 		elif not is_finite(travel_bearing):
 			travel_bearing = atlas.bearing
 	view_start = at
-	_turn_view(-delta.x * .006, delta.y * .004)
+	_orbit_view(-delta.x * .006, delta.y * .004)
 	get_viewport().set_input_as_handled()
 
 
@@ -753,7 +760,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_BRACELEFT, KEY_BRACERIGHT:
 					if not looking:
 						travel_bearing = INF
-					_turn_view(.14 if event.keycode in [KEY_BRACKETLEFT, KEY_BRACELEFT] else -.14, 0.)
+					_orbit_view(.14 if event.keycode in [KEY_BRACKETLEFT, KEY_BRACELEFT] else -.14, 0.)
 					return
 				KEY_NUMLOCK:
 					if not event.echo:
@@ -974,6 +981,7 @@ func _advance_look(dt: float) -> void:
 
 
 func _reset_view() -> void:
+	manual_study_site = ""
 	var moving := link.axis != Vector2.ZERO or auto_run or running_with_mouse
 	var heading := travel_bearing if is_finite(travel_bearing) else atlas.bearing
 	_turn_view(angle_difference(atlas.bearing, heading) if moving else -orbit, -tilt)
@@ -1590,6 +1598,8 @@ func receive(data: Dictionary) -> void:
 						hud.objective_pointer = hud.sheet.get_global_transform_with_canvas().affine_inverse() * areas.back()
 					continue
 			marker.present(camera, site, objective, hud.touch, areas, head, cue, id == _hover_host)
+	if manual_study_site != study_site.get("id", ""):
+		manual_study_site = ""
 	herbs.visible = data.herbs
 	bag.refresh(data)
 	trial.refresh(data, link.orders)
@@ -2349,7 +2359,7 @@ func _follow_party(dt: float) -> void:
 				if not actor.bones.job.preserve_framing:
 					working = actor.bones.job.weight * near
 				traveling = actor.motion * near
-				if near > 0. and (working > 0. or study_site):
+				if near > 0. and (working > 0. or (study_site and manual_study_site.is_empty())):
 					var job = actor.bones.job
 					if working > 0. and job.at_ground():
 						var hands := actor.position.lerp(job.focus, .44) + Vector3.UP * .69

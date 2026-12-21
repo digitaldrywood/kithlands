@@ -70,10 +70,23 @@ try {
     const target = frame.story.action;
     let command = {};
     if (target === "use:" + site(0).id) {
-      if (!frame.path?.length) command = { action: target };
+      if (frame.council) {
+        const reply = frame.council.replies[0].id;
+        assert.equal(reply, "opening:rook");
+        command = { action: "reply:" + reply };
+      } else if (!frame.path?.length) {
+        const jar = site(0);
+        command = frame.nearby?.some((option) => option.id === jar.id)
+          ? { action: target }
+          : { go: true, x: jar.x, z: jar.z };
+      }
     } else if (target === "use:" + foe.id) {
       if (frame.combat) {
-        if (i % 4 === 0) command = { action: "spark" };
+        if (i % 4 === 0) {
+          const basic = frame.skills.find((s) => s.basic && !s.locked);
+          assert(basic);
+          command = { action: basic.id };
+        }
       } else if (!frame.path?.length)
         command = { go: true, x: foe.x, z: foe.z };
     } else if (target === "use:" + bed.id) {

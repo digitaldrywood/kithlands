@@ -62,6 +62,7 @@ func _run() -> void:
 	_check(game.lens == .315 and game.orbit == align, "Changed manual camera controls")
 	_bystanders(game)
 	_zoom(game)
+	_study_orbit(game)
 	_reset_course(game)
 	_mouse_exit(game, false)
 	_mouse_exit(game, true)
@@ -173,6 +174,25 @@ func _zoom(game) -> void:
 	game.lens = .315
 	game._advance_zoom(.01, true)
 	_check(game.zoom_distance == game.lens, "Reduced motion animated zoom")
+
+
+func _study_orbit(game) -> void:
+	var hero = game.actors[game.state.party[int(game.state.leader)].id]
+	var site := {"id": "study", "prop": "altar", "work_spot": hero.position + Vector3.RIGHT * 4.}
+	game.study_site = site
+	for i in 60:
+		game._follow_party(1. / 60.)
+	_check(game.study_pull > .98, "Approaching a tracked prop did not frame it")
+	game._orbit_view(.5, 0.)
+	for i in 60:
+		game._follow_party(1. / 60.)
+	_check(game.study_pull < .01 and game.study_bias.length() < .02, "Tracked prop pulled the view back after manual orbit")
+	game._reset_view()
+	game.lens = .315
+	for i in 60:
+		game._follow_party(1. / 60.)
+	_check(game.study_pull > .98, "Reset did not restore automatic framing")
+	game.study_site = {}
 
 
 func _reset_course(game) -> void:

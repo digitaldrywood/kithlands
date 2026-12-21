@@ -2395,8 +2395,14 @@ for (const [hero, skill] of subjects) {
         await page.keyboard.press("h");
         assert.deepEqual(await position(), start);
       }
+      const lookBack = front && process.argv.includes("--look-back");
       await page.keyboard.down("w");
       try {
+        if (lookBack) {
+          await page.mouse.move(505, 292);
+          await page.mouse.down();
+          await page.mouse.move(1028, 292, { steps: 8 });
+        }
         await page.waitForTimeout(250);
         await page.keyboard.press("Space");
         if (front) {
@@ -2434,6 +2440,7 @@ for (const [hero, skill] of subjects) {
         }
       } finally {
         await page.keyboard.up("w");
+        if (lookBack) await page.mouse.up();
       }
       await page.waitForTimeout(900);
       if (process.argv.includes("--arc")) await shot("settled");
