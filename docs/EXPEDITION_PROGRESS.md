@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Directions to discovered stops
+
+On f9d0b152, open M at Alden’s tower, choose Nearby map and select [Return to camp](proofs/expedition-landmark-KBXTENsR/camp-focus.webp). The map expands to the region, with camp highlighted in teal 59 m west. Switch to [Ferryman Ivo](proofs/expedition-landmark-KBXTENsR/trainer-focus.webp) for 54 m west. Select him again to clear. The quest to return to Kit stays gold. Inspected both Chrome views. `node client/e2e/expedition-turn.mjs 22825 --keepsake --camp-map` checked the quest, empty path, unchanged coordinates and restored map. `godot --headless --path godot --script "$PWD/scripts/atlas_test.gd" --quit-after 150`, five client tests, `npm run build` and `npx prettier --check e2e/expedition-turn.mjs` passed. Native rendering remains unverified for this change.
+
 ## December 21 · Keeping camp on the nearby map
 
 At Alden’s tower the camp gate sits 58 metres west. Switching to the nearby map removed its row, so clicking again in the same place missed the switch. In e1d8a1a5 [the shortcut stays visible](proofs/expedition-tower-f9FljB43/shortcuts.webp) even when its pin falls outside [the closer map](proofs/expedition-tower-f9FljB43/nearby.webp). Unavailable or unexplored services remain hidden.
