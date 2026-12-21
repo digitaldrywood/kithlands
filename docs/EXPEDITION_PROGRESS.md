@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Resuming orders
+
+In 1670e2dc [keyboard](proofs/expedition-orders-N8OCneyd/f.jpg) and [touch](proofs/expedition-orders-N8OCneyd/e.jpg) handoffs identify the controlled hero and role, then show the previous hero’s orders. A posted hero reports whether they’re moving or holding with automatic dodges off. A fallen hero keeps the recovery message. Compare [the old notice](proofs/expedition-orders-N8OCneyd/a.jpg) with [the new one](proofs/expedition-orders-N8OCneyd/c.jpg) and [the tablet layout](proofs/expedition-orders-N8OCneyd/d.jpg).
+
+Ran node client/e2e/expedition-party-battle.mjs 22566 --enemy-aim --show-orders with and without --touch. Inspected the three transitions in each run. The Iron Steward hit Alden while Mira led. Headless field_resume_test.gd, field_finds_test.gd and field_notice_test.gd passed, along with Prettier, Mac signature and headless arrival checks. The ongoing make test run from 4c28dfa6 also finished successfully. Physical touch and Metal visuals remain open.
+
 ## December 21 · Wings against the mill
 
 In 903f7dad a selected creature catches light along its edges at closer distances. The Mill Bat’s wing membranes also transmit amber light between the ribs. Compare [the same dodge before and after](proofs/expedition-wing-KO31yBFu/mill.webp) and [the full portrait view](proofs/expedition-wing-KO31yBFu/portrait.jpg). The [desktop dive](proofs/expedition-wing-KO31yBFu/desktop.jpg) still has a narrow silhouette when the wing turns edge-on. Review it in motion on Metal.
