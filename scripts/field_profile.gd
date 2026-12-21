@@ -494,6 +494,8 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 				actor._process(1. / 60.)
 				if _bridge_angles:
 					game._follow_party(1. / 60.)
+				else:
+					game.weather.track(game.state, game.actors)
 				if frame < 0:
 					continue
 				var play: Transform3D = game.camera.transform
