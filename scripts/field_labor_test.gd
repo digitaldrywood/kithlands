@@ -113,6 +113,7 @@ func _run() -> void:
 			actor.bones.robed = actor.attire._armor == "Cloth"
 			_check(actor.bones.job.career == career.title, actor, "work", "lost career")
 		await _review(index)
+		await _review_haul()
 	var separation := INF
 	for kind in WORK:
 		var poses: Dictionary = movements[kind]
@@ -129,6 +130,60 @@ func _run() -> void:
 	print("Closest peak elbow separation (rig mm): ", separation * 1000.)
 	print("Labor rig checks: ", checks, " failures: ", failed)
 	quit(int(failed != 0))
+
+
+func _review_haul() -> void:
+	var samples := {}
+	for actor in all:
+		actor.bones.job.begin("haul", actor.to_global(Vector3(0, .25, 2.4)))
+		samples[actor] = []
+	for frame in 31:
+		var progress := frame / 30.
+		for actor in all:
+			var job = actor.bones.job
+			job.haul_progress = progress
+			job.focus = actor.to_global(Vector3(.1, .25 + .75 * progress, 2.4 - .6 * progress))
+			var dt := 0. if frame == 0 else .05
+			job.advance(dt, true, false, false)
+			actor.bones.animate(dt, 0., 0., true, actor.attire.casting, false)
+		await process_frame
+		if frame < 4:
+			continue
+		for actor in all:
+			var job = actor.bones.job
+			var left: Vector3 = job._ik.left.to_global(job._ik.LEFT)
+			var right: Vector3 = job._ik.right.to_global(job._ik.RIGHT)
+			var points: Array[Vector3] = [job.focus, left, right]
+			var pose := Vector3(actor.rig.to_local(left).z, actor.rig.to_local(right).z, job.spine.x)
+			samples[actor].append(pose)
+			_check(job.weight >= .99, actor, "haul", "lost the pull")
+			_check(job._haul_lines.size() == 2, actor, "haul", "missing strands")
+			for i in mini(2, job._haul_lines.size()):
+				var line: MeshInstance3D = job._haul_lines[i]
+				_check(line.visible and line.top_level, actor, "haul", "hidden or inherited strand")
+				var rope := line.mesh as CylinderMesh
+				_check(
+					rope != null and is_equal_approx(rope.height, 1.),
+					actor, "haul", "unexpected rope mesh"
+				)
+				var start := line.to_global(Vector3.DOWN * .5)
+				var end := line.to_global(Vector3.UP * .5)
+				_check(
+					start.distance_to(points[i]) < .003 and end.distance_to(points[i + 1]) < .003,
+					actor, "haul", "detached strand %d at frame %d" % [i, frame]
+				)
+	for actor in all:
+		var job = actor.bones.job
+		var reach: Vector3 = samples[actor][0]
+		var draw := Vector3.ZERO
+		for pose: Vector3 in samples[actor]:
+			reach = reach.max(pose)
+			draw = draw.max(reach - pose)
+		_check(minf(draw.x, draw.y) > .12, actor, "haul", "weak hand draw " + str(draw))
+		_check(draw.z > .12, actor, "haul", "rigid back " + str(draw))
+		job.advance(.32, false, false, true)
+		for line in job._haul_lines:
+			_check(not line.visible, actor, "haul", "rope visible after cancellation")
 
 
 func _review(index: int) -> void:

@@ -337,6 +337,11 @@ func _run() -> void:
 				_check(is_equal_approx(bounds.position.y, REGION.LAND.LEVEL), "underwater net hitbox")
 			region._lift_net({"gathering": net, "duration": 1.5, "remaining": .75})
 			_check(is_equal_approx(region._net_ropes.scale.y, .73) and region._net_catch.visible, id + " partial lift")
+			var site := {"id": net}
+			var active: Dictionary = region.work_site(site)
+			_check(active.work_spot.is_equal_approx(region._net_ropes.to_global(Vector3(0., .15, .264))), id + " lower knot")
+			_check(is_equal_approx(active.haul_progress, .5) and not site.has("haul_progress"), id + " hand draw")
+			_check(not region.work_site({"id": "mint"}).has("haul_progress"), id + " unrelated harvest")
 			region._lift_net({"origin_step": 6})
 			_check(region._net_ropes.position.y == 0. and region._net_catch.position.y == 0., id + " cancelled lift")
 			region._lift_net({"origin_step": 7})

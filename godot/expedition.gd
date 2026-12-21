@@ -1495,7 +1495,8 @@ func receive(data: Dictionary) -> void:
 		if data.has("caster"):
 			casting = data.caster == data.party[i].hero_id
 		player.channel(
-			gather, sites.get(gather, {}), helping or (casting and data.cast != "" and gather == "")
+			gather, region.work_site(sites.get(gather, {})) if gather else {},
+			helping or (casting and data.cast != "" and gather == "")
 		)
 	# A response can arrive after _process. Place the camera before drawing
 	# even the first frame or projecting labels for a distant saved party.

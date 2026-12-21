@@ -31,6 +31,8 @@ var _stand := MeshInstance3D.new()
 var _ik := preload("res://work_contact.gd").new()
 var _line: MeshInstance3D
 var _bob: MeshInstance3D
+var _haul_lines: Array[MeshInstance3D] = []
+var haul_progress := 0.
 var _sprig: MeshInstance3D
 var _stroke := 0.
 var _kit_at := Vector3.ZERO
@@ -74,6 +76,27 @@ func handcraft(kind: String, target: Vector3, trade: String, deferred: bool) -> 
 
 func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> void:
 	_mode = kind
+	_stroke = 0.
+	haul_progress = 0.
+	if kind == "haul" and _haul_lines.is_empty():
+		var rope := CylinderMesh.new()
+		rope.top_radius = .017
+		rope.bottom_radius = .017
+		rope.height = 1.
+		rope.radial_segments = 6
+		rope.rings = 0
+		var hemp := StandardMaterial3D.new()
+		hemp.albedo_color = Color("d7a862")
+		rope.material = hemp
+		for i in 2:
+			var strand := MeshInstance3D.new()
+			strand.mesh = rope
+			strand.top_level = true
+			strand.hide()
+			_ik.rig.add_child(strand)
+			_haul_lines.append(strand)
+	for strand in _haul_lines:
+		strand.hide()
 	preserve_framing = false
 	if kind == "water" and not _pour:
 		_pour = WATER.new()
@@ -158,6 +181,9 @@ func line_after_pose(footing: Callable) -> void:
 		return
 	_ik.start()
 	var blend := smoothstep(.28, .93, weight)
+	if _mode == "haul":
+		_haul(blend)
+		return
 	if _mode == "water":
 		# The right hand carries the rear grip. The left steadies the bail.
 		var hand := Vector3(.092, .98 - .062 * _stroke, .39 + .164 * _stroke)
@@ -322,6 +348,27 @@ func _stamp() -> float:
 	return smoothstep(.17, .46, p) * (1. - smoothstep(.56, .97, p))
 
 
+func _haul(blend: float) -> void:
+	var draw := _stroke
+	var front := Vector3(-.094, .84 + .41 * draw, .66 - .31 * draw)
+	var rear := Vector3(.115, .98 + .31 * draw, .44 - .25 * draw)
+	_ik.reach(_ik.left, front, blend)
+	_ik.reach(_ik.right, rear, blend)
+	var guide := _ik.left.to_global(_ik.LEFT)
+	var grip_point := _ik.right.to_global(_ik.RIGHT)
+	_stretch(_haul_lines[0], focus, guide)
+	_stretch(_haul_lines[1], guide, grip_point)
+
+
+func _stretch(line: MeshInstance3D, start: Vector3, end: Vector3) -> void:
+	var strand := end - start
+	line.global_transform = Transform3D(
+		Basis(Quaternion(Vector3.UP, strand.normalized())) if strand.length() > .001 else Basis.IDENTITY,
+		start + strand * .5
+	)
+	line.scale = Vector3(1, maxf(.001, strand.length()), 1)
+
+
 func _cast(blend: float) -> void:
 	var release := smoothstep(.14, .44, _elapsed)
 	var reel := smoothstep(.67, 1.02, _elapsed)
@@ -337,17 +384,8 @@ func _cast(blend: float) -> void:
 	var cast := smoothstep(.19, .61, _elapsed)
 	var water := focus + Vector3.UP * (.032 + .025 * sin(_elapsed * 13.))
 	var bob := tip.lerp(water, cast) + Vector3.UP * .19 * sin(PI * cast)
-	var strand := bob - tip
 	_bob.global_position = bob
-	_line.global_transform = Transform3D(
-		(
-			Basis(Quaternion(Vector3.UP, strand.normalized()))
-			if strand.length() > .001
-			else Basis.IDENTITY
-		),
-		tip + strand * .5
-	)
-	_line.scale = Vector3(1, maxf(.001, strand.length()), 1)
+	_stretch(_line, tip, bob)
 
 
 func at_ground() -> bool:
@@ -373,6 +411,8 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 		_tail = maxf(0., _tail - dt)
 		_elapsed += dt
 	weight = move_toward(weight, 1. if active else 0., dt * (6. if active else 4.8))
+	for strand in _haul_lines:
+		strand.visible = _mode == "haul" and active and weight > .55
 	_tool.visible = _tool.mesh != null and weight > .1
 	_stand.visible = _stand.mesh != null and _tool.visible
 	if _stand.visible:
@@ -396,7 +436,8 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 	grip = 0.
 	opening = .26
 	pick = 0.
-	_stroke = 0.
+	if _mode != "haul":
+		_stroke = 0.
 	if _mode.begins_with("study_"):
 		_inspect_posture(t)
 		return true
@@ -473,6 +514,16 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			turn = -.29 + .045 * side
 			grip = .15 * side
 			_tool.rotation.x = -.24 - .12 * beat
+		"haul":
+			_stroke = lerpf(_stroke, haul_progress, 1. - exp(-dt * 24.))
+			var brace := sin(PI * _stroke)
+			spine = Vector3(.34 - .50 * _stroke, .13 - .26 * _stroke, -.045 * brace)
+			hips = Vector3(.024, -.093 - .058 * brace, -.123 * _stroke)
+			lead = Vector3(-.58, -.95, .035)
+			free = Vector3(-.82, -.44, -.035)
+			look = .22 - .11 * _stroke
+			opening = .04
+			turn = -.12
 		"fish":
 			var pull := smoothstep(.48, .8, t) * (1. - smoothstep(.80, 1.3, t))
 			spine = Vector3(.17 - .35 * pull, .18 + .07 * pull, -.05)

@@ -1651,6 +1651,13 @@ async function run() {
         (f) => !f.path?.length && f.nearby?.some((s) => s.id === site.id),
         45000,
       );
+      if (process.argv.includes("--side-view")) {
+        await page.mouse.move(540, 370);
+        await page.mouse.down();
+        await page.mouse.move(295, 370, { steps: 12 });
+        await page.mouse.up();
+        await press("z");
+      }
       await shot("work");
       await press("h");
       await shot("clear");
@@ -1665,6 +1672,7 @@ async function run() {
       } else await press("f");
       await lifting;
       await shot("lifting");
+      if (process.argv.includes("--side-view")) await shot("draw");
       const after = await completed;
       assert.equal(after.origin_step, 7);
       assert(!after.path?.length);

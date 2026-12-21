@@ -1082,6 +1082,15 @@ func _hang_net(site_id: String, evidence: String, pose: Transform3D) -> void:
 		story_bounds[site_id] = AABB(waterline, bounds.end - waterline)
 
 
+func work_site(site: Dictionary) -> Dictionary:
+	if not _net_ropes or site.get("id", "") != _net_site:
+		return site
+	var target := site.duplicate()
+	target.work_spot = _net_ropes.to_global(Vector3(0., .15, .264))
+	target.haul_progress = clampf((1. - _net_ropes.scale.y) / .54, 0., 1.)
+	return target
+
+
 func _lift_net(data: Dictionary) -> void:
 	var lifted := int(data.get("origin_step", 0)) > 6
 	var pull := 1. if lifted else 0.
