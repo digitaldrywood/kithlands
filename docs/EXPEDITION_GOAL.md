@@ -318,7 +318,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Show who must rejoin for an accepted companion boss quest and link the swap preview](EXPEDITION_PROGRESS.md#december-18--reserve-boss-credit)
 - [x] [Explain competing party slots before the Vesper fight and suggest a compatible class](EXPEDITION_PROGRESS.md#december-18--vesper-party-roles)
 - [x] [Review a single sale that would leave an active or paused quest short of supplies](EXPEDITION_PROGRESS.md#december-18--quest-sale-review)
-- [x] [Review single batches that would spend ingredients for an active or paused quest](EXPEDITION_PROGRESS.md#december-18--crafting-with-quest-supplies)
+- [x] [Review single batches that would spend ingredients for an active or paused quest](EXPEDITION_PROGRESS.md#december-18--crafting-with-quest-supplies) · [Show joint costs before approval](EXPEDITION_PROGRESS.md#december-21--the-price-of-a-joint-craft)
 - [x] [Keep Mira’s whispered name and the moths’ warning intact when starting Briarwell through Lume’s garden](EXPEDITION_PROGRESS.md#december-18--the-speckled-petals)
 - [x] [Keep the accepted opening and the council’s question in Story so far without lengthening the roster recap](EXPEDITION_PROGRESS.md#december-18--remembering-the-first-clue)
 - [x] [Read completed hero stories in Journal → Done and return to an active contract without abandoning it](EXPEDITION_PROGRESS.md#december-18--completed-hero-stories)

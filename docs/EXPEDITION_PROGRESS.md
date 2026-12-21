@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · The price of a joint craft
+
+In 97ddcc8a, open [Projects](proofs/expedition-joint-ALxe2OIe/project.webp) and select Joint craft. The [desktop review](proofs/expedition-joint-ALxe2OIe/review.webp) and [portrait review](proofs/expedition-joint-ALxe2OIe/portrait.webp) show the 45 gold fee, remaining 455 gold, Iron ink, recipe ingredients, honey warning and both stat gains together. The price stays on the craft button while scrolling.
+
+Ran node client/e2e/expedition-storage.mjs 22501 --joint in headless Chrome at 1280×720 and 800×1100. Tapping [Cancel](proofs/expedition-joint-ALxe2OIe/cancel.webp) preserved 500 gold and three honey. [Craft](proofs/expedition-joint-ALxe2OIe/crafted.webp) created one Cooking design. The disposable save showed one fewer honey, pike, sunfibre and ink. Inspected the five screens. The same command without --joint passed the equipment, mail and vault checks. Touch was emulated.
+
+TestGuildProjects checks the price, ingredients and catalyst for every joint offer. TestJointCraftSupplies, TestGuildProjectPrices, TestGuildLots, TestGuildQuestMaterials, TestWorkshopQuotes, TestFieldKitWorkshop and the headless Godot field_lessons_test.gd passed. The Mac app passed signature verification and headless arrival. Both dev saves matched their backups. The full Go run started before these presentation changes.
+
 ## December 21 · Quest rewards and joint projects
 
 In 274ee307, The night watch gloves survived bulk sale and salvage after reloading with an empty recent history. Only the ordinary duplicate qualified for disposal. The [individual salvage warning](proofs/expedition-pledges-mTo2Z8G8/watch.webp) names the quest. [Back](proofs/expedition-pledges-mTo2Z8G8/back.webp) kept the gloves. This uses the exact gear ID on the saved payout. A missing receipt cannot identify an older reward by appearance alone.
