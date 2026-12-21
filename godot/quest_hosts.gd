@@ -32,6 +32,7 @@ static func cue(site: Dictionary, hosts: Variant) -> Dictionary:
 
 
 static func align(marker: Label3D, id: String, residents: Array, camera: Camera3D) -> void:
+	marker.host_bounds = AABB()
 	for person in residents:
 		if person.get("talk_site") != id:
 			continue
@@ -41,10 +42,11 @@ static func align(marker: Label3D, id: String, residents: Array, camera: Camera3
 			marker.hide()
 			return
 		var head: MeshInstance3D = eyes.get_parent()
-		var crown := (head.global_transform * head.get_aabb()).end.y
+		var bounds := head.global_transform * head.get_aabb()
 		for child in head.get_children():
 			if child is MeshInstance3D and child.visible:
-				crown = maxf(crown, (child.global_transform * child.get_aabb()).end.y)
+				bounds = bounds.merge(child.global_transform * child.get_aabb())
 		marker.global_position = rig.global_position
-		marker.global_position.y = crown + .35
+		marker.global_position.y = bounds.end.y + .35
+		marker.host_bounds = bounds
 		return

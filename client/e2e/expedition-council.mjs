@@ -1168,6 +1168,26 @@ async function run() {
     await page.mouse.down();
     await page.mouse.move(700, 276, { steps: 10 });
     await page.mouse.up();
+    if (process.argv.includes("--marker")) {
+      await shot("near");
+      for (let i = 0; i < 16; i++) await page.mouse.wheel(0, -100);
+      await page.waitForTimeout(900);
+      await shot("far");
+      await page.mouse.move(728, 255);
+      await shot("marker-hover");
+      const arrived = frame((f) => f.council?.selected === "letter");
+      if (keyboard) await page.mouse.click(728, 255);
+      else await page.touchscreen.tap(728, 255);
+      const offer = (await arrived).council;
+      assert.equal(offer.selected, "letter");
+      await shot("marker-talk");
+      const current = await frame((f) => f.council?.selected === "letter");
+      assert.equal(current.party[current.leader].x, visitor.x);
+      assert.equal(current.party[current.leader].z, visitor.z);
+      assert.deepEqual(errors, []);
+      console.log("PASS distant quest marker");
+      return;
+    }
     for (const riding of [true, false]) {
       const mode = riding ? "mounted" : "standing";
       const changed = frame((f) => f.mount?.riding === riding);
@@ -1191,7 +1211,7 @@ async function run() {
     await open();
     await page.waitForTimeout(550);
     const accepted = frame((f) => f.council?.errand?.status === "active");
-    await page.mouse.click(151, 625);
+    await page.mouse.click(151, 663);
     const progress = await accepted;
     assert(progress.mount.riding);
     assert.equal(progress.council.selected, "letter");

@@ -12,6 +12,7 @@ const OBJECTIVE := preload("res://compass/quest.svg")
 
 const QuestMark := preload("res://quest_hosts.gd")
 var quest_mark: QuestMark
+var host_bounds := AABB()
 var badge: Sprite3D
 
 
@@ -364,7 +365,14 @@ func present(
 			if not quest_mark:
 				quest_mark = QuestMark.new()
 				add_child(quest_mark)
-			mark = Rect2(point, Vector2.ZERO).grow(22. if touch else 19.)
+			var radius := 24. if touch else 21.
+			var center := point
+			if host_bounds.has_volume():
+				for i in 8:
+					var corner := host_bounds.get_endpoint(i)
+					if not camera.is_position_behind(corner):
+						center.y = minf(center.y, camera.unproject_position(corner).y - radius - 5.)
+			mark = Rect2(center, Vector2.ZERO).grow(radius)
 			for area in areas:
 				if area.intersects(mark):
 					mark.position.y = area.position.y - mark.size.y - 4.
@@ -386,6 +394,8 @@ func present(
 	var bounds := Rect2(point - half, half * 2.)
 	offset = Vector2.ZERO
 	if errand:
+		if mark.has_area():
+			bounds.position.y = minf(bounds.position.y, mark.position.y - bounds.size.y - 4.)
 		for area in areas:
 			if area.intersects(bounds):
 				bounds.position.y = area.position.y - bounds.size.y - 4.

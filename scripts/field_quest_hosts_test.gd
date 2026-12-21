@@ -219,6 +219,22 @@ func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: Strin
 			tag.present(camera, site, "", touch, [tracker], Rect2(), cue)
 			check(tag.quest_mark.visible and tag.text.is_empty(), site.id + " caption behind tracker")
 			check(tag.click_point().is_equal_approx(tag.quest_mark.global_position), site.id + " hidden click")
+	for zoom: float in [5., 12., 20.7]:
+		for pitch: float in [.24, .94]:
+			camera.position = focus + Vector3(0., sin(pitch), cos(pitch)) * zoom
+			camera.look_at(focus)
+			QuestHosts.align(tag, site.id, people.locals, camera)
+			for touch in [false, true]:
+				tag.present(camera, site, "", touch, [], Rect2(), QuestHosts.cue(site, {site.id: "offer"}))
+				check(tag.quest_mark.visible, site.id + " missing projected marker")
+				var bottom := camera.unproject_position(tag.click_point()).y + (24. if touch else 21.)
+				for part in [head] + head.get_children():
+					if part is MeshInstance3D and part.visible:
+						var bounds: AABB = part.global_transform * part.get_aabb()
+						for i in 8:
+							if camera.unproject_position(bounds.get_endpoint(i)).y < bottom + 3.:
+								check(false, "%s marker covers head at %.1f m pitch %.2f touch %s" % [site.id, zoom, pitch, touch])
+								break
 	check(QuestHosts.cue(site, null).is_empty() and QuestHosts.cue(site, {}).is_empty(), "Absent state")
 	tag.present(camera, site, "", true)
 	check(not tag.quest_mark.visible and tag.text.is_empty() and tag.badge.visible and tag.badge.texture == Sign.PERSON, "No quest remaining")
