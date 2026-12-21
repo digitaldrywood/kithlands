@@ -116,6 +116,7 @@ var outfits: bool:
 var alternate := 1
 var twin: PreviewActor
 var inspect_pair: Button
+var turn_pair: Button
 var pair_zoom := 1.
 var next_outfit: Button
 var take_outfit: Button
@@ -245,6 +246,8 @@ func _ready() -> void:
 	arrival.hide()
 	inspect_pair = _button(func(): _frame_pair(1. if pair_zoom > 1. else 1.85))
 	inspect_pair.hide()
+	turn_pair = _button(_flip_pair)
+	turn_pair.hide()
 	edit_button = _button(_toggle_style)
 	zoom_button = _button(_toggle_zoom)
 	armor_button = _button(_toggle_armor)
@@ -400,6 +403,7 @@ func _sync_outfits() -> void:
 		if disk is MeshInstance3D:
 			disk.scale.x = 1.76 if outfits else 1.
 	inspect_pair.disabled = not actor
+	turn_pair.disabled = not actor
 	next_outfit.disabled = not actor
 	take_outfit.disabled = not actor
 	if not actor:
@@ -425,6 +429,17 @@ func _sync_outfits() -> void:
 	_frame_pair(pair_zoom)
 	next_outfit.accessibility_name = "Next outfit after " + option.title
 	take_outfit.accessibility_name = "Select " + option.title + ", " + option.starter_armor + ", " + _weapon(option)
+
+
+func _flip_pair() -> void:
+	manual_angle = true
+	turn = PI if cos(turn) > 0. else 0.
+	_pair_direction()
+
+
+func _pair_direction() -> void:
+	turn_pair.accessibility_name = "View both outfits from behind" if cos(turn) > 0. else "View both outfits from the front"
+	panel.queue_redraw()
 
 
 func _frame_pair(value: float) -> void:
@@ -631,6 +646,8 @@ func _rotate(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and drag:
 		manual_angle = true
 		turn += event.relative.x * 0.014
+		if outfits:
+			_pair_direction()
 	if event is InputEventScreenDrag and preview_touches.has(event.index):
 		preview_touches[event.index] = event.position
 		if preview_touches.size() == 2:
@@ -638,6 +655,8 @@ func _rotate(event: InputEvent) -> void:
 		elif pinch_span == 0.:
 			manual_angle = true
 			turn += event.relative.x * 0.014
+			if outfits:
+				_pair_direction()
 
 
 # The Web display server queues keystrokes until the next frame, but
@@ -1053,9 +1072,13 @@ func _layout_classes() -> void:
 	crop.position = card.position + Vector2(0, 48 if outfits else 0)
 	crop.size.y = 311 if outfits else 398
 	preview.position.y = -48 if outfits else 0
-	inspect_pair.visible = outfits and count > 1
-	inspect_pair.position = card.position + Vector2(181, 49)
-	inspect_pair.size = Vector2(96, 38)
+	for b in [inspect_pair, turn_pair]:
+		b.visible = outfits and count > 1
+		b.size = Vector2(96, 42)
+	inspect_pair.position = card.position + Vector2(129, 48)
+	turn_pair.position = card.position + Vector2(233, 48)
+	if outfits:
+		_pair_direction()
 	for b in [next_outfit, take_outfit]:
 		b.visible = outfits and count > 1
 		b.size = Vector2(213, 44)
@@ -1440,14 +1463,16 @@ func _draw_comparison(h: Dictionary) -> void:
 
 
 func _draw_outfits(h: Dictionary) -> void:
+	var flip := _plate(turn_pair, cos(turn) <= 0.)
+	_text("Back view" if cos(turn) > 0. else "Front view", flip.position.x, flip.position.y + 27, flip.size.x, 16, GOLD, true)
 	var inspect := _plate(inspect_pair, pair_zoom > 1.)
-	_text("Full view" if pair_zoom > 1. else "Inspect", inspect.position.x, inspect.position.y + 25, inspect.size.x, 16, GOLD, true)
+	_text("Full view" if pair_zoom > 1. else "Inspect", inspect.position.x, inspect.position.y + 27, inspect.size.x, 16, GOLD, true)
 	for i in 2:
 		var option: Dictionary = h.classes[path if i == 0 else alternate]
 		var x := card.position.x + 9 + 220 * i
 		var y := card.position.y + 380
 		var tint := GOLD if i == 0 else MILK
-		_text("Selected" if i == 0 else "Preview", x, card.position.y + 72, 220, 16, tint, true)
+		_text("Selected" if i == 0 else "Preview", card.position.x + 4 + 330 * i, card.position.y + 75, 120, 16, tint, true)
 		_text(option.title, x, y, 220, _fit_size(bold, option.title, 220, 19), tint, true)
 		var kit := "%s · %s" % [option.starter_armor, _weapon(option)]
 		_text(kit, x, y + 20, 220, _fit_size(regular, kit, 220, 16), DIM)

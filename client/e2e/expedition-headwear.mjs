@@ -406,7 +406,8 @@ try {
         await shot("outfits");
         const warden = await caption(true);
         const hunter = await caption(false);
-        const inspect = () => press(touch ? 595 : 640, 149);
+        const inspect = () => press(touch ? 543 : 588, 149);
+        const flip = () => press(touch ? 647 : 692, 149);
         if (touch) await pinch("pair-");
         else {
           await page.mouse.move(520, 245);
@@ -420,6 +421,12 @@ try {
         }
         await inspect();
         await shot("inspect-alden");
+        await flip();
+        await shot("back-alden", 950);
+        assert(warden.equals(await caption(true)));
+        assert(hunter.equals(await caption(false)));
+        await flip();
+        await shot("front-alden", 950);
         assert(warden.equals(await caption(true)));
         assert(hunter.equals(await caption(false)));
         const previewPair = async (name) => {

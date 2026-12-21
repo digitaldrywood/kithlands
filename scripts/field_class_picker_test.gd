@@ -351,6 +351,13 @@ func _check_paired_lessons(gallery: Founding) -> void:
 		assert(gallery.inspect_pair.visible and not gallery.inspect_pair.disabled)
 		gallery.inspect_pair.pressed.emit()
 		assert(gallery.camera.size < span * .6)
+		assert(gallery.turn_pair.visible and not gallery.turn_pair.disabled)
+		assert(not gallery.turn_pair.get_rect().intersects(gallery.inspect_pair.get_rect()))
+		gallery.turn_pair.pressed.emit()
+		assert(is_equal_approx(gallery.turn, PI) and gallery.manual_angle)
+		assert(gallery.pair_zoom == 1.85 and gallery.twin == twin)
+		gallery.turn_pair.pressed.emit()
+		assert(is_zero_approx(gallery.turn))
 		assert(gallery.actor.attire.relics.inspect_hands and twin.attire.relics.inspect_hands)
 		assert(is_equal_approx(gallery.actor.position.x, -twin.position.x))
 		assert(gallery.actor.position.x < 0. and gallery.actor.position.x == gallery.actor.goal.x)
@@ -381,7 +388,12 @@ func _check_paired_lessons(gallery: Founding) -> void:
 		for model in [gallery.actor, twin]:
 			model._process(.05)
 			assert(model.progress() > 0.)
+		gallery.turn_pair.pressed.emit()
 		action.pressed.emit()
+		assert(is_equal_approx(gallery.turn, PI))
+		if gallery.outfits:
+			gallery.turn_pair.pressed.emit()
+			assert(is_zero_approx(gallery.turn))
 		assert(not gallery.actor.practicing and not twin.practicing)
 		if action == gallery.next_outfit:
 			assert(gallery.path == selected and gallery.alternate == 2)
@@ -389,7 +401,7 @@ func _check_paired_lessons(gallery: Founding) -> void:
 			assert(gallery.path == other and gallery.alternate == selected)
 		else:
 			assert(not gallery.twin and gallery.comparison == Founding.Comparison.SKILLS)
-			assert(not gallery.inspect_pair.visible and not gallery.actor.attire.relics.inspect_hands)
+			assert(not gallery.turn_pair.visible and not gallery.inspect_pair.visible and not gallery.actor.attire.relics.inspect_hands)
 		assert(commands.is_empty())
 
 
