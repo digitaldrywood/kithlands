@@ -439,15 +439,15 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 	}
 	all := f.step(fieldCommand{Action: "loot:" + second + ":all"}, f.last)
 	lines := []string{"+4 gold", f.fitted(next).Name, f.material("potion").Name}
-	if !slices.Equal(all.LootReceipt, lines) || f.Progress.Message != "Looted Scout • "+strings.Join(lines, " • ") {
+	if all.LastLootGear != next.ID || !slices.Equal(all.LootReceipt, lines) || f.Progress.Message != "Looted Scout • "+strings.Join(lines, " • ") {
 		t.Fatal("combined loot receipt", f.Progress.Message)
 	}
 	check := func(g *fieldSession) {
 		t.Helper()
-		if v := g.frame(true); !slices.Equal(v.LastLoot, lines) || len(v.LootReceipt) != 0 {
+		if v := g.frame(true); v.LastLootGear != next.ID || !slices.Equal(v.LastLoot, lines) || len(v.LootReceipt) != 0 {
 			t.Fatal("expected only the latest pickup in loot history", v.LastLoot, v.LootReceipt)
 		}
-		if v := g.frame(false); len(v.LastLoot) != 0 || len(v.LootReceipt) != 0 {
+		if v := g.frame(false); v.LastLootGear != "" || len(v.LastLoot) != 0 || len(v.LootReceipt) != 0 {
 			t.Fatal("ordinary frame repeated pickup history or receipt", v.LastLoot, v.LootReceipt)
 		}
 		if !g.AutoLoot || len(g.Drops) != 0 || g.Gold != gold+11 || g.count("potion") != potions+3 {
@@ -463,6 +463,26 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 	}
 	reload()
 	check(f)
+}
+
+func TestLootReceiptIdentity(t *testing.T) {
+	f := fresh(t)
+	first, second := f.rollItem("", 1), f.rollItem("", 1)
+	second.Name = first.Name
+	f.storeGear(first)
+	id := f.drop(lootPile{point: f.anchor(), Items: []fieldItem{second}})
+	if v := f.step(fieldCommand{Action: "loot:" + id + ":all"}, f.last); v.LastLootGear != second.ID {
+		t.Fatal("wrong item on receipt", v.LastLootGear)
+	}
+	f.Equipment = f.Equipment[:1]
+	if v := f.frame(true); v.LastLootGear != "" || len(v.LastLoot) == 0 {
+		t.Fatal("missing item should leave a text-only receipt", v.LastLootGear)
+	}
+	f.storeGear(second)
+	id = f.drop(lootPile{point: f.anchor(), Gold: 1})
+	if v := f.step(fieldCommand{Action: "loot:" + id + ":all"}, f.last); v.LastLootGear != "" || f.LastLootGear != "" || !slices.Equal(v.LootReceipt, []string{"+1 gold"}) {
+		t.Fatal("gold kept previous item", v.LastLootGear, v.LootReceipt)
+	}
 }
 
 func TestLootClassPreview(t *testing.T) {

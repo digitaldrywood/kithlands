@@ -282,6 +282,28 @@ func _run() -> void:
 	check(bag.last_loot.visible, "missing saved loot")
 	bag.last_loot.pressed.emit()
 	check(hud.receipt_lines == PackedStringArray(coins.last_loot), "lost saved receipt")
+	check(hud.find_id.is_empty(), "legacy receipt opened unrelated gear")
+	var helm := old.duplicate()
+	helm.merge({"id": "gear-33", "name": "Helm", "slot": "head", "role": "Tank", "change": {"armor": 4}}, true)
+	var duplicate := helm.duplicate(true)
+	duplicate.id = "gear-34"
+	var saved := {"world": {}, "inventory": [duplicate, helm], "party": [{"role": "Tank", "name": "Brin"}],
+		"last_loot": ["Helm"], "last_loot_gear": helm.id}
+	hud.info = {}
+	hud._gain(saved)
+	hud.info = saved
+	hud.review_loot()
+	check(hud.find_id == helm.id and hud.finds.recent == PackedStringArray([helm.id]), "duplicate gear confused receipt")
+	check(hud._receipt_heading(208.) == "Upgrade for Brin", "missing upgrade")
+	helm.change.loss = "Crag 2pc"
+	check(hud._receipt_heading(208.) == "Trade-off for Brin", "set loss hidden")
+	helm.requirement = "Requires level 3"
+	check(hud._receipt_heading(208.) == "Last loot", "blocked gear marked upgrade")
+	saved.inventory = [duplicate]
+	hud.finds.collect({"inventory": [helm, duplicate]}, {"inventory": [duplicate]})
+	hud.reward_left = 0.
+	hud.review_loot()
+	check(hud.find_id.is_empty(), "missing gear redirected to namesake")
 	hud.queue_free()
 	bag.queue_free()
 	await process_frame

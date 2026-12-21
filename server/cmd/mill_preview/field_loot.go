@@ -211,6 +211,7 @@ func (f *fieldSession) collect(p *lootPile, what string) []string {
 			}
 		} else if strings.HasPrefix(m.ID, "gear-") {
 			f.storeGear(m)
+			f.lootGear = m.ID
 		} else {
 			f.give(m.ID, m.Quantity)
 			if m.Source != "" {

@@ -194,7 +194,8 @@ var options: Array = []
 var hovered := -1
 var age := 0.0
 var frame_age: Callable
-var finds := preload("res://field_finds.gd").new()
+const Finds := preload("res://field_finds.gd")
+var finds := Finds.new()
 var find_button := Button.new()
 var find_id := ""
 var pressed_find := ""
@@ -614,7 +615,7 @@ func review_loot() -> void:
 	if reward_left > 0. and not receipt_lines.is_empty():
 		reward_left = reward_duration
 	else:
-		_show_loot(finds.last_loot, {})
+		_show_loot(finds.last_loot, finds.last_piece(info))
 		reward_title = "Last loot"
 	_redraw()
 
@@ -703,6 +704,9 @@ func _gain(data: Dictionary) -> String:
 	var completed := _completed_quest(data)
 	if data.get("loot_receipt"):
 		finds.last_loot = data.loot_receipt.duplicate()
+		var piece := finds.last_piece(data)
+		if piece:
+			feature = piece
 		entries.append_array(data.loot_receipt)
 	elif live_receipt:
 		if names or completed:
@@ -1579,6 +1583,29 @@ func _reward_rect() -> Rect2:
 	return Rect2(16, size.y - 222 - extra, width, 76 + extra)
 
 
+func _receipt_heading(width: float) -> String:
+	if not find_id or find_id != finds.last_gear or receipt_lines.size() > RECEIPT_ROWS:
+		return reward_title
+	var item := finds.last_piece(info)
+	if not item or not item.has("change") or item.get("requirement"):
+		return reward_title
+	var label: String
+	match Finds.compare_ratings(item):
+		Finds.Comparison.GAIN:
+			label = "Upgrade"
+		Finds.Comparison.TRADEOFF:
+			label = "Trade-off"
+		Finds.Comparison.LOSS:
+			label = "Downgrade"
+		_:
+			label = "No stat change"
+	for member in info.get("party", []):
+		if member.role == item.role:
+			var full := "%s for %s" % [label, member.name]
+			return full if font.get_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x <= width else label
+	return label
+
+
 func _reward() -> void:
 	var r := _reward_rect()
 	if not find_button.visible and receipt_lines.is_empty():
@@ -1595,7 +1622,7 @@ func _reward() -> void:
 	if not receipt_lines.is_empty():
 		var first := _receipt_start()
 		var pages := ceili(float(receipt_lines.size()) / RECEIPT_ROWS)
-		var title := reward_title
+		var title := _receipt_heading(body.size.x)
 		if pages > 1:
 			title += "   %d/%d" % [1 + floori(float(first) / RECEIPT_ROWS), pages]
 		_text(body, title, 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)

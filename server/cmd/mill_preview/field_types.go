@@ -326,6 +326,7 @@ type fieldFrame struct {
 	DrillAttempt   int            `json:"drill_attempt,omitempty"`
 	Loot           []lootView     `json:"loot"`
 	LastLoot       []string       `json:"last_loot,omitempty"`
+	LastLootGear   string         `json:"last_loot_gear,omitempty"`
 	LootReceipt    []string       `json:"loot_receipt,omitempty"`
 	AutoLoot       bool           `json:"auto_loot"`
 	Caster         string         `json:"caster,omitempty"`
@@ -429,9 +430,10 @@ type expedition struct {
 	Support  [3]supportCast
 	Doctrine map[string]int `json:",omitempty"`
 	fieldJournal
-	LastLoot   []string          `json:"last_loot,omitempty"`
-	Priorities map[string]string `json:",omitempty"`
-	Rescue     rescueState
+	LastLoot     []string          `json:"last_loot,omitempty"`
+	LastLootGear string            `json:"last_loot_gear,omitempty"`
+	Priorities   map[string]string `json:",omitempty"`
+	Rescue       rescueState
 	fieldGrowth
 	Masteries map[string]masteryTrack
 	Haste     float64
@@ -521,5 +523,6 @@ type fieldSession struct {
 	interrupted string
 	events      []fieldEvent
 	lootReceipt []string
+	lootGear    string
 	dirty       bool
 }

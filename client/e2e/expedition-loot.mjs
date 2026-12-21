@@ -56,7 +56,9 @@ if (!camp && !battle && process.argv.includes("--long-name")) {
 }
 const rebound = process.argv.includes("--rebound");
 const lootKey = rebound ? "1" : "y";
-const clickLoot = fitting || process.argv.includes("--click-loot");
+const reviewGear = process.argv.includes("--review-gear");
+const clickLoot =
+  fitting || reviewGear || process.argv.includes("--click-loot");
 if (clickLoot) {
   const sample = JSON.parse(readFileSync(save, "utf8"));
   sample.auto_loot = true;
@@ -440,6 +442,19 @@ try {
       assert(level > 0.0001 && level < 1);
     }
     await shot("receipt");
+    const openGear = async (label) => {
+      await page.touchscreen.tap(1013, 281);
+      await shot(label);
+      return page.screenshot({
+        clip: { x: 810, y: 410, width: 350, height: 55 },
+      });
+    };
+    let featured;
+    if (reviewGear) {
+      assert.equal(one.last_loot_gear, wolf.items[0].id);
+      featured = await openGear("view-pickup");
+      await page.keyboard.press("Escape");
+    }
     if (fitting) {
       const item = wolf.items[0];
       const actions = [];
@@ -569,6 +584,20 @@ try {
       (still.loot ?? []).map((pile) => pile.id),
     );
     await shot("reconnected");
+    if (reviewGear) {
+      assert.equal(resumed.last_loot_gear, one.last_loot_gear);
+      await page.keyboard.press("b");
+      await shot("bag-return");
+      await page.touchscreen.tap(1190, 669);
+      await shot("review");
+      const replay = await openGear("view-replay");
+      assert(replay.equals(featured), "Last loot opened different gear");
+      await page.keyboard.press("Escape");
+      const after = await restart();
+      assert.equal(after.gold, one.gold);
+      assert.deepEqual(after.inventory, resumed.inventory);
+      assert(!after.loot_receipt);
+    }
     assert.deepEqual(errors, []);
     console.log("PASS · One click collected only the selected drop.");
   } else if (rebound || process.argv.includes("--quick")) {

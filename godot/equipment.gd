@@ -1134,9 +1134,8 @@ func _detail() -> void:
 		description.scroll_to_line(0)
 
 
-const RATINGS := {
-	"power": "Power", "armor": "Armor", "mana": "Mana/s", "haste": "Haste", "ward": "Ward"
-}
+const Finds := preload("res://field_finds.gd")
+const RATINGS := Finds.RATINGS
 
 
 static func base_stats(item: Dictionary) -> PackedStringArray:
@@ -1147,35 +1146,12 @@ static func base_stats(item: Dictionary) -> PackedStringArray:
 	return stats
 
 
-# Read the server's net change, which includes set thresholds and diminishing returns.
-static func _has_change(d: Dictionary, direction: int) -> bool:
-	if d.get("gain" if direction > 0 else "loss"):
-		return true
-	for key in RATINGS:
-		if d.get(key, 0) * direction > 0:
-			return true
-	return false
-
-
-enum Comparison { SAME, GAIN, LOSS, TRADEOFF }
-
-
-static func compare_ratings(item: Dictionary) -> Comparison:
-	var d: Dictionary = item.get("change", {})
-	if d.is_empty():
-		return Comparison.SAME
-	var loss := _has_change(d, -1)
-	if _has_change(d, 1):
-		return Comparison.TRADEOFF if loss else Comparison.GAIN
-	return Comparison.LOSS if loss else Comparison.SAME
-
-
 func is_upgrade(item: Dictionary) -> bool:
-	return compare_ratings(item) == Comparison.GAIN
+	return Finds.compare_ratings(item) == Finds.Comparison.GAIN
 
 
 func is_tradeoff(item: Dictionary) -> bool:
-	return compare_ratings(item) == Comparison.TRADEOFF
+	return Finds.compare_ratings(item) == Finds.Comparison.TRADEOFF
 
 
 func _choice_before(a: Dictionary, b: Dictionary) -> bool:

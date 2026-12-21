@@ -737,7 +737,10 @@ func (f *fieldSession) treasureLevel(site fieldSite) int {
 	return level
 }
 func (f *fieldSession) treasureGear(site fieldSite, quality int) string {
-	return f.rewardGear("", quality, f.economy.treasureLevels[site.ID])
+	item := f.rewardItem("", quality, f.economy.treasureLevels[site.ID])
+	f.storeGear(item)
+	f.lootGear = item.ID
+	return f.fitted(item).Name
 }
 func (f *fieldSession) rewardGear(base string, quality, level int) string {
 	m := f.rewardItem(base, quality, level)

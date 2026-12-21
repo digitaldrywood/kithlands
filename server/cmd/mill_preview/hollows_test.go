@@ -376,7 +376,7 @@ func TestChestPickupReceipt(t *testing.T) {
 	f.warp(f.place("abbey").point)
 	v := f.step(fieldCommand{Action: "use:abbey"}, f.last)
 	checkChestEvent(t, v, f.place("abbey"), "0")
-	if len(f.Equipment) != 1 || !slices.Equal(v.LootReceipt, []string{"+18 gold", f.fitted(f.Equipment[0]).Name}) {
+	if len(f.Equipment) != 1 || v.LastLootGear != f.Equipment[0].ID || !slices.Equal(v.LootReceipt, []string{"+18 gold", f.fitted(f.Equipment[0]).Name}) {
 		t.Fatal("ordinary chest", v.LootReceipt, v.Message)
 	}
 	save := filepath.Join(t.TempDir(), "company.json")
@@ -387,7 +387,7 @@ func TestChestPickupReceipt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if init := resumed.frame(true); !slices.Equal(init.LastLoot, v.LootReceipt) || len(init.LootReceipt) != 0 {
+	if init := resumed.frame(true); init.LastLootGear != v.LastLootGear || !slices.Equal(init.LastLoot, v.LootReceipt) || len(init.LootReceipt) != 0 {
 		t.Fatal("expected saved chest contents without a new pickup", init.LastLoot, init.LootReceipt)
 	}
 }

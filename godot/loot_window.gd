@@ -5,6 +5,7 @@ signal inspect(id: String, quick: bool)
 signal ordered(id: String)
 
 const Folio := preload("res://folio.gd")
+const Finds := preload("res://field_finds.gd")
 const Equipment := preload("res://equipment.gd")
 var _take := Button.new()
 var _single := Button.new()
@@ -491,14 +492,14 @@ func _comparison(row: Button, item: Dictionary) -> void:
 		color = Color("ffac99")
 	elif item.has("change") and item.get("loot_wearer"):
 		var wearer: String = item.loot_wearer
-		match Equipment.compare_ratings(item):
-			Equipment.Comparison.GAIN:
+		match Finds.compare_ratings(item):
+			Finds.Comparison.GAIN:
 				text = "Upgrade for " + wearer
 				color = Color("8de0b2")
-			Equipment.Comparison.TRADEOFF:
+			Finds.Comparison.TRADEOFF:
 				text = "Trade-off for " + wearer
 				color = GOLD
-			Equipment.Comparison.LOSS:
+			Finds.Comparison.LOSS:
 				text = "Downgrade for " + wearer
 				color = Color("ffac99")
 			_:

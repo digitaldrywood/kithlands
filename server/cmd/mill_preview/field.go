@@ -536,9 +536,12 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.last = now
 	f.restedBonus = 0
 	f.lootReceipt = nil
+	f.lootGear = ""
 	defer func() {
 		if len(f.lootReceipt) > 0 {
 			f.LastLoot = slices.Clone(f.lootReceipt)
+			f.LastLootGear = f.lootGear
+			result.LastLootGear = f.LastLootGear
 			f.dirty = true
 			result.LootReceipt = f.lootReceipt
 		}
@@ -822,6 +825,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	if init {
 		frame.LastLoot = slices.Clone(f.LastLoot)
+		if len(frame.LastLoot) > 0 && f.LastLootGear != "" && slices.ContainsFunc(f.Equipment, func(item fieldItem) bool { return item.ID == f.LastLootGear }) {
+			frame.LastLootGear = f.LastLootGear
+		}
 		frame.World = f.raw
 		frame.Customization = f.appearanceOptions
 		frame.Headwear = f.headwear

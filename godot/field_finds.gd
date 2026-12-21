@@ -1,9 +1,46 @@
 extends RefCounted
 ## Session-local arrival order. Retain only IDs still in this company's inventory.
 var last_loot: Array = []
+var last_gear := ""
 var recent := PackedStringArray()
 var latest_lesson := ""
 var new_lesson := false
+
+
+const RATINGS := {
+	"power": "Power", "armor": "Armor", "mana": "Mana/s", "haste": "Haste", "ward": "Ward"
+}
+
+
+# Read the server's net change, which includes set thresholds and diminishing returns.
+static func _has_change(d: Dictionary, direction: int) -> bool:
+	if d.get("gain" if direction > 0 else "loss"):
+		return true
+	for key in RATINGS:
+		if d.get(key, 0) * direction > 0:
+			return true
+	return false
+
+
+enum Comparison { SAME, GAIN, LOSS, TRADEOFF }
+
+
+static func compare_ratings(item: Dictionary) -> Comparison:
+	var d: Dictionary = item.get("change", {})
+	if d.is_empty():
+		return Comparison.SAME
+	var loss := _has_change(d, -1)
+	if _has_change(d, 1):
+		return Comparison.TRADEOFF if loss else Comparison.GAIN
+	return Comparison.LOSS if loss else Comparison.SAME
+
+
+func last_piece(data: Dictionary) -> Dictionary:
+	if last_gear and data.get("inventory"):
+		for item in data.inventory:
+			if item.id == last_gear and item.slot:
+				return item
+	return {}
 
 
 # Opening a second homeland cache should point at that recipe, even if
@@ -38,6 +75,11 @@ func collect(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 	var gains: Array[Dictionary] = []
 	if before.is_empty() or after.has("world"):
 		recent.clear()
+		last_gear = after.get("last_loot_gear", "")
+		if last_piece(after):
+			recent.append(last_gear)
+		else:
+			last_gear = ""
 		last_loot = after.get("loot_receipt", after.get("last_loot", [])).duplicate()
 		latest_lesson = ""
 		new_lesson = false
@@ -65,6 +107,10 @@ func collect(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 		if present.has(id):
 			ordered.append(id)
 	recent = ordered
+	if after.get("loot_receipt"):
+		last_gear = after.get("last_loot_gear", "")
+	if last_gear not in recent:
+		last_gear = ""
 	return gains
 
 
