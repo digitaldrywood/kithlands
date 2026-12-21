@@ -789,7 +789,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var leader: Dictionary = state.party[int(state.leader)]
 			var actor = actors.get(leader.id)
 			var profile: Dictionary = world.get("jumps", {}).get(leader.hero_id, {})
-			if actor and actor.jump(profile, shelf.settings.values.motion > 0):
+			if actor and not link.changing_mount() and not stable.landing_actor and actor.jump(profile, shelf.settings.values.motion > 0):
 				actor.bones.leap.contact.connect(_jump_contact.bind(actor, leader.hero_id))
 				if actor.mount:
 					actor.bones.leap.hoof_landed.connect(_mounted_landing.bind(actor))

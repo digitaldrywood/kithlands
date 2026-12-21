@@ -6,6 +6,85 @@ const CAREERS := preload("field_career_data.gd")
 var failed := false
 
 
+class RidingParty:
+	extends Node
+
+	var state := {"party": [{"id": "0"}], "leader": 0}
+	var actors := {}
+	var link := preload("res://field_link.gd").new()
+	var stable := preload("res://stable.gd").new()
+	var bag := {"visible": false}
+	var tactics := {"pending": false}
+	var spoils := {"visible": false}
+	var hud = self
+	var spirits = self
+	var incoming_hero := ""
+	var message := ""
+
+	func _ready() -> void:
+		add_child(link)
+		add_child(stable)
+
+	func departed() -> bool:
+		return false
+
+	func _field_open() -> bool:
+		return true
+
+	func notify(text: String) -> void:
+		message = text
+
+	func order(id: String) -> void:
+		link.enqueue(id)
+
+
+func _switch_in_air(story: Dictionary, model: String) -> void:
+	var party := RidingParty.new()
+	root.add_child(party)
+	party.process_mode = Node.PROCESS_MODE_DISABLED
+	var actor := ACTOR.new()
+	party.add_child(actor)
+	party.actors["0"] = actor
+	actor.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+	for riding in [false, true]:
+		actor.set_mount(model if riding else "")
+		actor._process(.016)
+		for hz in [30, 60, 120]:
+			var card := {"hero": story.id, "owned": true, "riding": riding}
+			party.state.mount = card
+			check(actor.jump(story.jump, false), "Jump refused")
+			for frame in int(hz * .25):
+				actor._process(1. / hz)
+			party.stable.toggle()
+			party.stable.toggle()
+			check(not party.stable.landing_actor and party.link.orders.is_empty(), "Second toggle failed to cancel")
+			party.stable.toggle()
+			party.hud.incoming_hero = "other"
+			party.stable._check_landing(card)
+			party.hud.incoming_hero = ""
+			check(not party.stable.landing_actor, "Pending handoff kept switch")
+			party.stable.toggle()
+			party.state.combat = true
+			party.stable._check_landing(card)
+			party.state.combat = false
+			check(not party.stable.landing_actor, "Combat kept switch")
+			party.stable.toggle()
+			party.stable._check_landing({"hero": "other"})
+			check(not party.stable.landing_actor, "Leader change kept switch")
+			party.stable.toggle()
+			for frame in 3 * hz:
+				if not actor.jumping:
+					break
+				party.stable._check_landing(card)
+				check(party.link.orders.is_empty(), "Midair mount order")
+				actor._process(1. / hz)
+			party.stable._check_landing(card)
+			check(party.link.orders == ["mount:off" if riding else "mount:ride:" + story.id], "Unexpected landing orders")
+			check(party.link.changing_mount(), "Queued order missing")
+			party.link.orders.clear()
+	party.free()
+
+
 class DockEdge:
 	extends "res://field_footing.gd"
 
@@ -147,6 +226,13 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if "--switch-in-air" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for story in data.stories:
+			_switch_in_air(story, economy.mounts[story.id].model)
+		if "--switch-in-air" in OS.get_cmdline_user_args():
+			print("Mount switches checked for ", data.stories.size(), " origins")
+			quit(int(failed))
+			return
 	if "--bracers" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)

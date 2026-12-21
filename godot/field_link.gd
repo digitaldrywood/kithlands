@@ -15,6 +15,8 @@ var axis := Vector2.ZERO
 var sent_movement := false
 var delay := 0.0
 var in_flight := false
+var sending_mount := false
+
 var menu_open := false
 var _failures := 0
 var arrived := false
@@ -24,6 +26,10 @@ var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
 var _tags := PackedStringArray()
 var _tables := {}
+
+
+func changing_mount() -> bool:
+	return (in_flight and sending_mount) or orders.any(func(id): return id.begins_with("mount:"))
 
 
 func _ready() -> void:
@@ -114,6 +120,7 @@ func _send(direction: Vector2) -> void:
 		payload.read_story = read_story
 	if not orders.is_empty():
 		payload.action = orders.pop_front()
+	sending_mount = payload.get("action", "").begins_with("mount:")
 	_resuming = payload.get("resume_menu", false) or payload.get("resume_drill", false)
 	payload.init = not initialized
 	if initialized and survey_revision:
@@ -232,11 +239,15 @@ static func _is_navigation(id: String) -> bool:
 	return id.begins_with("use:") or id.begins_with("engage:") or id.begins_with("approach-loot:")
 
 
+func orders_full() -> bool:
+	return orders.size() >= 3
+
+
 func enqueue(id: String) -> void:
 	if _is_navigation(id):
 		cancel_navigation()
 		intent.erase("go")
-	if orders.size() < 3:
+	if not orders_full():
 		orders.append(id)
 	delay = 0
 

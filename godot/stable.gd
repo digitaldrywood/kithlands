@@ -31,6 +31,9 @@ var offer := {}
 var from_party := false
 var reviewing := false
 var pending := false
+var landing_actor := 0
+var landing_hero := ""
+var landing_riding := false
 
 
 func _ready() -> void:
@@ -163,6 +166,8 @@ func _studio() -> void:
 
 func _process(dt: float) -> void:
 	var current: Dictionary = game.state.get("mount", {})
+	if landing_actor:
+		_check_landing(current)
 	if curtain.visible:
 		if current.get("hero") != offer.hero or game.state.get("combat") or game.spirits.departed():
 			_close()
@@ -192,6 +197,8 @@ func _process(dt: float) -> void:
 	game.shelf.place_shortcut(trigger, true)
 	trigger.position.y -= (trigger.size.y + 6.) * trigger.scale.y
 	trigger.text = "Dismount" if current.riding else "Ride" if current.owned else "Stable"
+	if landing_actor:
+		trigger.text = "Cancel"
 	if not game.hud.touch:
 		trigger.text += "  ·  F4"
 	var blocked: String = current.get("ride_blocked", "") if current.owned and not current.riding else ""
@@ -202,6 +209,49 @@ func _process(dt: float) -> void:
 			game.hud.toast_left = 0.
 			game.hud.toast = ""
 		last_block = ""
+
+
+func _leader():
+	if game.state.get("party"):
+		return game.actors.get(game.state.party[int(game.state.leader)].id)
+	return null
+
+
+func _cancel_landing() -> void:
+	landing_actor = 0
+	game.hud.notify("Dismount cancelled" if landing_riding else "Ride cancelled")
+
+
+func _switch_mount() -> void:
+	if landing_actor:
+		_cancel_landing()
+		return
+	if game.link.changing_mount() or game.link.orders_full() or game.hud.incoming_hero:
+		return
+	var actor = _leader()
+	if actor and actor.jumping:
+		landing_actor = actor.get_instance_id()
+		landing_hero = offer.hero
+		landing_riding = offer.riding
+		game.hud.notify("Dismount on landing" if landing_riding else "Ride on landing")
+	else:
+		game.order("mount:off" if offer.riding else "mount:ride:" + offer.hero)
+
+
+func _check_landing(current: Dictionary) -> void:
+	var actor = _leader()
+	if (
+		not actor or actor.get_instance_id() != landing_actor or actor.down
+		or current.get("hero") != landing_hero or current.riding != landing_riding
+		or game.hud.incoming_hero or game.link.orders_full()
+		or not current.owned or game.state.get("combat") or game.spirits.departed()
+		or not game._field_open() or game.tactics.pending or game.spoils.visible
+		or current.get("ride_blocked", "") or game.link.changing_mount()
+	):
+		_cancel_landing()
+	elif not actor.jumping:
+		landing_actor = 0
+		game.order("mount:off" if landing_riding else "mount:ride:" + landing_hero)
 
 
 func toggle() -> void:
@@ -216,7 +266,7 @@ func toggle() -> void:
 			last_block = offer.ride_blocked
 			game.hud.notify(last_block)
 		elif not game.state.get("combat", false):
-			game.order("mount:off" if offer.riding else "mount:ride:" + offer.hero)
+			_switch_mount()
 		return
 	if game.state.get("combat", false):
 		return
@@ -272,7 +322,7 @@ func _choose() -> void:
 		_request_preview()
 		return
 	if offer.owned:
-		game.order("mount:off" if offer.riding else "mount:ride:" + offer.hero)
+		_switch_mount()
 		_close()
 	elif reviewing:
 		pending = true

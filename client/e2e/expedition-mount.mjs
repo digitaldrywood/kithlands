@@ -606,7 +606,25 @@ async function exerciseMount() {
     const last = idle.party[idle.leader];
     assert(Math.hypot(last.x - at.x, last.z - at.z) < 0.01);
   }
+  const landing = process.argv.includes("--switch-in-air");
+  if (landing) {
+    await page.waitForTimeout(1500);
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(160);
+    await toggle();
+    await page.waitForTimeout(120);
+    await toggle();
+    await shot("cancelled", 200);
+    await page.waitForTimeout(1550);
+    assert.equal(actions.length, 2, "Cancelled switch reached server");
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(230);
+  }
   await toggle();
+  if (landing) {
+    await shot("waiting", 180);
+    assert.equal(actions.length, 2, "Dismounted before landing");
+  }
   await frame((f) => !f.mount.riding);
   await shot("dismounted");
   assert.deepEqual(actions, [
@@ -622,7 +640,15 @@ async function exerciseMount() {
   assert(resumed.mount.owned && !resumed.mount.riding);
   assert.equal(resumed.mount.hero, hero);
   assert.equal(resumed.gold, first.gold - cost);
+  if (landing) {
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(145);
+  }
   await toggle();
+  if (landing) {
+    await shot("waiting-ride", 110);
+    assert.equal(actions.length, 3, "Mounted before landing");
+  }
   await frame((f) => f.mount.riding);
   await shot("remounted", 650);
   assert(downloads.every((key) => key === model));
