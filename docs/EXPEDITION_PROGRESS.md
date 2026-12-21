@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Reading the evidence
+
+In a9fcb1b0 all nine Trails keep the first correct answer and remote completion. A wrong answer now opens a question about one of the notes the party collected. Check the evidence, then return to the original question. Existing unfinished attempts use the same saved reread mark. The first browser run buried the relevant note below the fold. [Rook and Alden in the revised Journal](proofs/expedition-evidence-NQWWso9O/trailFinal1334.webp) show the relevant evidence under the question and the two earned manuals. I clicked through both in headless Chrome at 1280×720 using an isolated save with clues already collected. Longer hints still scroll. The server test walked the stops in every region and checked premature guesses, direct retries, incorrect evidence, first answers, save recovery and single awards. Passed go test ./cmd/mill_preview -run '^TestWayside' -count=1, make validate-data, make balance-sim and the Godot web export. The broader quest audit remains open.
+
 ## December 21 · Claws before the lunge
 
 In f4bfae54 the [Tideglass Nymph](proofs/expedition-charge-YmYzYX7v/surge1331.webp) draws back its claws before the 0.42 s lunge. The [Cinderling](proofs/expedition-charge-YmYzYX7v/ash1332.webp) lifts its tail and opens its jaw before both Ash puff and Cooling crust. Inspected both fights in isolated headless Chrome at 1280×720. The first Ashfall pass was hard to read from above, so I added the tail lift and replayed it. Headless Godot field_bank_test.gd covered three sizes at 12, 30, 60 and 120 Hz with reduced motion on and off, checking toe drift, clearance, release and recovery. field_creature_contact_test.gd and field_rupture_test.gd passed, as did go test ./cmd/mill_preview -run '^Test(OriginOpening|Habitat.*)$' -count=1, make balance-sim, five HUD and terrain tests and the client build. Native Metal visual review remains open.
