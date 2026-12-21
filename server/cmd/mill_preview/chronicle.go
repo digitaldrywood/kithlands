@@ -21,6 +21,7 @@ const (
 )
 
 type chronicle struct {
+	FieldOffset                                                   *point
 	Accord                                                        *accordPlan
 	Vows                                                          []vowRoute
 	Title, Speaker, Clue, Question                                string
@@ -55,6 +56,9 @@ func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
 	}
 	if len(c.Steps) != 5 || len(c.Route) != 4 || len(c.Choices) != 2 || c.Title == "" || c.Speaker == "" || c.Clue == "" || c.Question == "" || c.Guard == "" {
 		return fmt.Errorf("incomplete chronicle for %s", d.ID)
+	}
+	if c.FieldOffset != nil && !(fieldRect{W: 13, D: 13}).inside(*c.FieldOffset) {
+		return fmt.Errorf("fieldwork outside the walkable room for %s", d.ID)
 	}
 	for _, r := range c.Rooms {
 		d.Points = append(d.Points, point{r[0], r[1]})
@@ -119,6 +123,9 @@ func (d storyDef) location(i int) point {
 	case fieldwork, sentinel, restoration, homecoming:
 		offsets := []point{{-2, -2}, {0, 0}, {-3, 2}, {3, 3}}
 		room := d.Chronicle.Route[i-fieldwork]
+		if i == fieldwork && d.Chronicle.FieldOffset != nil {
+			return d.Points[room].add(*d.Chronicle.FieldOffset)
+		}
 		// In the arrival square, leave the opening task accessible even
 		// after the last delivery has been set up.
 		if i == homecoming && room == 0 {

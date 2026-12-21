@@ -302,6 +302,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			if site.prop == "npc":
 				story_site(site)
 			else:
+				if site.id == "origin_alden_6":
+					site.work_spot = Vector3(site.x, 0., site.z - 1.36)
 				if site.id == "origin_rook_2":
 					var bed := preload("res://caldera_plaza.gd").BLOOM_OFFSET
 					site.work_spot = Vector3(site.x, 0., site.z) + bed
@@ -1074,6 +1076,10 @@ func _hang_net(site_id: String, evidence: String, pose: Transform3D) -> void:
 		part.visibility_range_end = 31.
 		rack.add_child(part)
 		story_bounds[site_id] = story_bounds[site_id].merge(pose * part.mesh.get_aabb())
+	if evidence == "aldenTrace6":
+		var bounds: AABB = story_bounds[site_id]
+		var waterline := Vector3(bounds.position.x, LAND.LEVEL, bounds.position.z)
+		story_bounds[site_id] = AABB(waterline, bounds.end - waterline)
 
 
 func _lift_net(data: Dictionary) -> void:

@@ -331,6 +331,10 @@ func _run() -> void:
 		if id in ["alden", "fenn"]:
 			var net: String = "origin_" + id + "_6"
 			_check(region._net_site == net, id + " net site")
+			if id == "alden":
+				var bounds: AABB = region.story_bounds[net]
+				_check(bounds.end.z < -32., "trout rack on walking surface")
+				_check(is_equal_approx(bounds.position.y, REGION.LAND.LEVEL), "underwater net hitbox")
 			region._lift_net({"gathering": net, "duration": 1.5, "remaining": .75})
 			_check(is_equal_approx(region._net_ropes.scale.y, .73) and region._net_catch.visible, id + " partial lift")
 			region._lift_net({"origin_step": 6})

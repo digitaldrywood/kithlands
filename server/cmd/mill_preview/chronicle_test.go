@@ -331,6 +331,25 @@ func TestCampDecisionReminder(t *testing.T) {
 	}
 }
 
+func TestAldenFieldworkAtNorthWaterline(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	d := f.story("alden")
+	site := f.place(d.stepID(fieldwork))
+	want := point{-278, -31.5}
+	if site.point != want {
+		t.Fatalf("%s at %v, want north waterline at %v", site.ID, site.point, want)
+	}
+	if projected, cell := f.mesh.project(site.point); cell < 0 || projected != site.point {
+		t.Fatalf("%s is off the walkable surface at %v, projected to %v", site.ID, site.point, projected)
+	}
+	council := f.place(d.stepID(councilVisit))
+	path := f.mesh.route(council.point, site.point)
+	if len(path) == 0 || path[len(path)-1] != site.point {
+		t.Fatalf("no route from %s to %s at %v, got %v", council.ID, site.ID, site.point, path)
+	}
+}
+
 func TestUnpledgedFieldwork(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {

@@ -1659,7 +1659,10 @@ async function run() {
         (f) => f.story?.action && f.story.action !== story.action,
       );
       const lifting = frame((f) => f.gathering === site.id && f.remaining > 0);
-      await press("f");
+      if (process.argv.includes("--click-net")) {
+        assert.equal(hero, "alden");
+        await page.mouse.click(685, 250, { button: "right" });
+      } else await press("f");
       await lifting;
       await shot("lifting");
       const after = await completed;

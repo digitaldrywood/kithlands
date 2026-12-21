@@ -422,6 +422,8 @@ def net(reef):
 
     for side in [-1, 1]:
         x = side * 0.72
+        if not reef:
+            post(x, -1.65, 0, 1.61, 0.11, oak[1], 0.094)
         post(x, -0.04, 0, 1.84, 0.094, "394d4c" if reef else oak[2], 0.064)
         post(x, 1.78, 0, 0.024, 0.065, "92ae90" if reef else rope)
         for j in [0, 8]:
