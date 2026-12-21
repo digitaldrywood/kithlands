@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Reversing under uneven updates
+
+A sharp reversal discarded the recent packet intervals. That left the hero at the end of a short segment waiting for the next update. Running and walking now preserve the timing history through turns, and one short response is insufficient to identify a pace change.
+
+Headless Godot field_cadence_test.gd passed all 420 cases. Of the [144 new reversal cases](proofs/expedition-switchback-WQ0CmLA4/timing.csv), 114 failed with the prior code. The revised run had zero counted stalls, peak speed of 5.674 m/s and peak lag of 0.817 m compared with 0.814 m before. A stall is movement below 5% of commanded speed. During a 180° reversal we allow slow movement within 5 mm of the confirmed endpoint, but still count a complete stop. A preliminary count of 28 frames at 60 Hz used the stricter speed threshold alone. With the final definition applied to both builds the same alternating arrival case fell from 21 to zero. field_stride_test.gd also passed.
+
+Headless Chrome expedition-turn.mjs PORT --hero=alden --switchback delayed alternating responses by 60 ms and switched from Q to E. The earlier build is above the new one in [normal play](proofs/expedition-switchback-WQ0CmLA4/play.webp) and [side view](proofs/expedition-switchback-WQ0CmLA4/side.webp) with --side-view. The captures follow the same key sequence and target times, though live inputs produce slightly different positions. All four runs reversed and settled. The Mac app passed signature and headless launch checks. Native motion review remains open.
+
 ## December 20 · Holding the line during a switch
 
 When a ranged companion moves back from melee after a switch, a tank already in a safe position can stay there. Target, formation, enemy and leader movement still trigger reassessment. An engaged tank can close a short gap when the enemy steps away. A nearby companion behind a wall or beyond 11 m no longer becomes a pursuit target just because the player took over the hero beside them.
