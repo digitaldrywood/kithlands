@@ -1,8 +1,8 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 3d7319e8. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build d4a8ac19. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22629/Kithlands.app) to play the same changes as the browser build at 3d7319e8. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22632/Kithlands.app) to play the same changes as the browser build at d4a8ac19. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Save and switch heroes
 
@@ -16,7 +16,7 @@ Press F1, F2 or F3 or tap a party portrait to switch heroes. The notice shows th
 
 Hover or hold a party portrait to see [overlapping attacks](EXPEDITION_PROGRESS.md#december-21--overlapping-warnings). Watch the Copper Thief’s [Rockfall and stone throw](EXPEDITION_PROGRESS.md#december-21--one-impact-for-rockfall).
 
-Watch [Lockjaw and the Toll Collector step](EXPEDITION_PROGRESS.md#december-21--guardian-foot-contact). [Watch the guardians turn](EXPEDITION_PROGRESS.md#december-21--footing-through-guardian-turns) when you change sides. Compare [Lockjaw’s pupils](proofs/expedition-irises-ustLQNno/fenn.webp) and [the Tollkeeper’s irises](proofs/expedition-irises-ustLQNno/rook.webp) before and after the change.
+Watch [Lockjaw and the Toll Collector step](EXPEDITION_PROGRESS.md#december-21--guardian-foot-contact). [Watch the guardians turn](EXPEDITION_PROGRESS.md#december-21--footing-through-guardian-turns) when you change sides. Circle behind either guardian during a fight to see [how it steps into a strike](EXPEDITION_PROGRESS.md#december-21--turning-into-a-strike). Compare [Lockjaw’s pupils](proofs/expedition-irises-ustLQNno/fenn.webp) and [the Toll Collector’s irises](proofs/expedition-irises-ustLQNno/rook.webp) before and after the change.
 
 ## Quest leads and crafting
 

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Turning into a strike
+
+In d4a8ac19 [Lockjaw](proofs/expedition-lunges-qlyxGr3y/fenn.webp) and [the Toll Collector](proofs/expedition-lunges-qlyxGr3y/rook.webp) now step around toward a moving opponent, hold their facing through impact and recover toward the next target. Read each row from left to right. The [40 Chrome samples](proofs/expedition-lunges-qlyxGr3y/poses.txt) are 35 milliseconds apart. FIELD_GUARDIAN_LUNGE=1 node client/e2e/expedition-benchmark.mjs 22630 reproduced a 162 degree turn followed by recovery. I inspected both sequences. This controls presentation only. Server damage still resolves on the original tick, so a turn after an attack can delay visible contact relative to the health bar.
+
+The old Lockjaw reversal and recovery reached 40.77 radians per second at 30 Hz. Peak angular speeds now stay within 6.8 for Lockjaw and 6.4 for the Toll Collector. At 60 Hz, turning through 3.1 radians took 0.467 and 0.500 seconds to contact. The headless field_creature_contact_test.gd covered six cases in both directions for both guardians at 12, 30, 60 and 120 Hz. Each of the 96 swings released once, including interruptions and targets that left view. The field_contacts, field_motion, field_reactions, field_patrol and field_landing test scripts passed. Both development ports served the release pack byte for byte and both save files matched their backups.
+
 ## December 21 · Guardian irises
 
 In 3d7319e8 [Lockjaw’s slit pupils](proofs/expedition-irises-ustLQNno/fenn.webp) and [the Tollkeeper’s round pupils](proofs/expedition-irises-ustLQNno/rook.webp) catch light from the scene. Before is on the left. The old eyes shared the lantern’s emissive material. The Blender generator now builds the pupil and radial pigment into a continuous curved surface. The lantern keeps its glow. The Sunwash and frontier packs grew by 7,068 and 5,319 bytes respectively.
