@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Threat by enemy
+
+In d796d34c [Rook’s portrait](proofs/expedition-threat-j7O3wUSx/rook.jpg) shows 91% threat on the Ink moth and 0% on Scrip. Mira leads while Rook attacks Scrip. Compare [Alden before](proofs/expedition-threat-j7O3wUSx/before.jpg) with [Alden after](proofs/expedition-threat-j7O3wUSx/alden.jpg). On [touch](proofs/expedition-threat-j7O3wUSx/touch.jpg), holding Rook’s portrait and releasing it kept Mira in control. Scrip’s overhead name clips against the left edge in this capture. The two readings show the current combat aim when available and the highest other eligible threat. A stunned or retreating foe drops out.
+
+Ran node client/e2e/expedition-party-battle.mjs 22548 --enemy-aim, then checked --watch-dps and --watch-dps --touch. All three runs passed in headless Chrome. Inspected the 22546 control and 22548 frames. From server/cmd/mill_preview, go test . -run 'Threat|^TestTactics' passed. Also checked scripts/field_resume_test.gd headlessly, Prettier, the signed Mac build’s headless arrival, the two served packs and both saves. The full make test in progress started before this change.
+
 ## December 21 · Potion targets and chapter reminders
 
 In 327ab445 hover over Potion to see which living ally is missing the most health. [Alden at 47 HP](proofs/expedition-remedies-gGOnE633/potion.jpg) would recover 30. Clicking the bottle [restored him to 77](proofs/expedition-remedies-gGOnE633/restored.jpg). The server recalculates the target when the action resolves. The Chrome test used node client/e2e/expedition-party-battle.mjs 22545 --potion. The first capture missed the hover, so the test now moves the mouse across the button before taking the picture. I inspected both states. The --incoming handoff test also passed.
