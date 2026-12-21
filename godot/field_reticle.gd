@@ -406,6 +406,9 @@ static func marker_rect(scene) -> Rect2:
 	var chest := view.unproject_position(at.lerp(enemy.global_position, .49)) / unit
 	if area.end.y > chest.y - 12. or not Rect2(Vector2(4, 8), edge - Vector2(8, 124)).encloses(area):
 		return Rect2()
+	for notice: Rect2 in overlay.overlay_areas:
+		if area.intersects(notice.grow(4.)):
+			return Rect2()
 	var marker := Rect2(area.position * unit, area.size * unit)
 	for body in preload("res://field_sign.gd").clearances(view, overlay.info.get("party", []), scene.actors):
 		if marker.intersects(body):

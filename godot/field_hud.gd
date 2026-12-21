@@ -228,6 +228,9 @@ var preview_mend := false
 var _portrait_delay := 0.
 var overlay_areas: Array[Rect2] = []
 var skill_obstacles: Array[Rect2] = []
+var warning_obstacles: Array[Rect2] = []
+var warning_source := ""
+var warning_view := Vector2.ZERO
 var toast := ""
 var approach_id := ""
 var arrival_id := ""
@@ -1878,6 +1881,7 @@ func _paint_overlay() -> void:
 	overlay_areas.clear()
 	if info.is_empty() or bag_open or FOCUS.selectable_cast(self).is_empty():
 		caster_button.hide()
+		warning_source = ""
 	if info.is_empty():
 		return
 	canvas = overlay

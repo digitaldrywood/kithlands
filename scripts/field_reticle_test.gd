@@ -86,6 +86,10 @@ func _run() -> void:
 		hud.sheet.size = Vector2(size) / unit
 		var head := camera.unproject_position(Vector3.UP * selected.anchor_height)
 		var marker := Focus.marker_rect(scene)
+		hud.overlay_areas.append(Rect2(marker.position / unit, marker.size / unit))
+		check(not Focus.marker_rect(scene).has_area(), "health badge behind incoming spell")
+		hud.overlay_areas.clear()
+		check(Focus.marker_rect(scene) == marker, "health badge missing after spell")
 		if unit <= 1.:
 			hud.target.position = head - Vector2(170., 130.)
 			hud.target.size = Vector2(340., 79.)

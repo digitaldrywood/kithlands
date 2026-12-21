@@ -45,6 +45,15 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check_spotting()
+	var plate := Rect2(490., 133., 300., 75.)
+	var moth := Rect2(651., 185., 78., 110.)
+	var steward := Rect2(389., 165., 123., 230.)
+	var moved := FOCUS.clear_warning(plate, 1280., [moth, steward], 300.)
+	assert(not moved.intersects(moth) and not moved.intersects(steward))
+	assert(moved.end.x <= 1264. and moved.position.y >= 250.)
+	assert(FOCUS.clear_warning(plate, 1280., [steward], 300.).position.x > 512.)
+	assert(FOCUS.clear_warning(plate, 1280., [], 300.) == plate)
+	assert(FOCUS.clear_warning(plate, 1280., [Rect2(320., 0., 960., 420.)], 300.) == plate)
 	var party := [{"id": "0", "name": "Alden"}, {"id": "1", "name": "Rook"}]
 	var duel := {"pursued": "0", "challenger": "1", "threat_pct": 93}
 	assert(FOCUS.threat_warning(duel, party) == "Rook 93% threat")

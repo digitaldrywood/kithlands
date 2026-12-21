@@ -2525,11 +2525,19 @@ func _follow_party(dt: float) -> void:
 		# falls off the side of a tablet. Frame the engaged group at the
 		# wide lens. Leave deliberate close-ups and distant posts alone.
 		var wide_lens := smoothstep(.72, .98, zoom_distance)
-		if reduced and wide_lens > 0. and aspect < 1. and state.party.size() > 1 and distance < 9.:
+		var group: Array = state.party
+		if wide_lens > 0. and aspect < 1. and distance < 9.:
+			for enemy in state.get("enemies", []):
+				if enemy.id == state.target or (not enemy.get("victim", "") and enemy.get("remaining", 0.) <= 0.):
+					continue
+				if group.size() == state.party.size():
+					group = state.party.duplicate()
+				group.append(enemy)
+		if reduced and wide_lens > 0. and aspect < 1. and group.size() > 1 and distance < 9.:
 			var positions := [Vector3.ZERO, line]
 			var lower := Vector3.ZERO.min(line)
 			var upper := Vector3.ZERO.max(line)
-			for member in state.party:
+			for member in group:
 				var ally = actors.get(member.id)
 				if not ally or ally == leader or ally.down or not ally.visible:
 					continue
@@ -2546,13 +2554,13 @@ func _follow_party(dt: float) -> void:
 			party_weight = wide_lens * (1. - smoothstep(.82, 1., aspect)) * (1. - smoothstep(8., 9., distance))
 			party_weight *= smoothstep(0., 1.3, radius - distance * .5)
 			span_needed = lerpf(span_needed, maxf(span_needed, (radius + 1.) / (4.35 * aspect)), party_weight)
-		elif not reduced and wide_lens > 0. and state.party.size() > 1 and distance < 9.:
+		elif not reduced and wide_lens > 0. and group.size() > 1 and distance < 9.:
 			var right := toward_eye.cross(Vector3.UP)
 			var low := minf(0., line.dot(right))
 			var high := maxf(0., line.dot(right))
 			var near_edge := maxf(0., line.dot(toward_eye))
 			var far_edge := minf(0., line.dot(toward_eye))
-			for member in state.party:
+			for member in group:
 				var ally = actors.get(member.id)
 				if not ally or ally == leader or ally.down or not ally.visible:
 					continue
@@ -2692,6 +2700,14 @@ func _follow_party(dt: float) -> void:
 	camera.look_at(focus)
 	if booted:
 		_clear_travel_view()
+		hud.warning_obstacles.clear()
+		if in_combat and hud.sheet.size.x >= 940 and hud.FOCUS.selectable_cast(hud):
+			var subjects: Array = state.party.duplicate()
+			if hud.foe:
+				subjects.append(hud.foe)
+			subjects.append(hud.FOCUS.selectable_cast(hud))
+			for rect in Sign.clearances(camera, subjects, actors):
+				hud.warning_obstacles.append(Rect2(rect.position / hud.sheet.scale, rect.size / hud.sheet.scale).grow(12.))
 		hud.skill_obstacles.clear()
 		if (hud.hovered >= 0 or hud.inspected_slot >= 0) and hud.visible and (state.get("combat") or hud.foe):
 			var subjects: Array = [state.party[int(state.leader)]]

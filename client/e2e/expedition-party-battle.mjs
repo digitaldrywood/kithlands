@@ -556,6 +556,8 @@ try {
     };
     if (chain) {
       const hero = f.party[0];
+      entry.incoming = f.incoming?.id;
+      entry.walk = f.path?.length;
       entry.chain = {
         hp: hero.hp,
         next: hero.impact_damage,
@@ -906,28 +908,85 @@ try {
     assert.equal(opening.chain.total, opening.chain.hp);
     assert(opening.chain.next > 0 && opening.chain.next < opening.chain.hp);
     assert(!opening.chain.lethal);
-    const touch = portrait ? await browser.newCDPSession(page) : null;
-    if (touch)
-      await touch.send("Input.dispatchTouchEvent", {
-        type: "touchStart",
-        touchPoints: [{ x: 55, y: 44 }],
-      });
-    else await page.mouse.move(75, 36);
-    await page.waitForTimeout(750);
-    await shot("chain");
-    if (touch)
-      await touch.send("Input.dispatchTouchEvent", {
-        type: "touchEnd",
-        touchPoints: [],
-      });
-    const second = await waitFor((f) => f.chain?.lethal && !f.chain.total);
-    assert.equal(second.chain.hp, opening.chain.hp - opening.chain.next);
-    assert.equal(second.chain.next, second.chain.hp);
-    await shot("follow-up");
-    const fallen = await waitFor((f) => f.chain?.hp === 0);
-    assert(!fallen.chain.total && !fallen.chain.fatal);
-    assert.deepEqual(errors, []);
-    console.log("PASS chain", opening.chain, second.chain);
+    if (process.argv.includes("--break-chain")) {
+      assert.equal(opening.focus, "lock_scribe");
+      assert.equal(opening.incoming, "lock_captain");
+      const readyBy = Date.now() + 60000;
+      while (recipes.frames < 4 && Date.now() < readyBy)
+        await page.waitForTimeout(25);
+      assert(recipes.frames >= 4);
+      await page.waitForTimeout(350);
+      await shot("warning");
+      if (tall) await page.touchscreen.tap(527, 318);
+      else if (process.argv.includes("--hold-warning")) {
+        await page.mouse.move(1100, 296);
+        await page.waitForTimeout(120);
+        await shot("hover");
+        await page.mouse.down();
+        await page.waitForTimeout(60);
+        await page.mouse.up();
+      } else await page.mouse.click(1100, 296);
+      const selected = await waitFor(
+        (f) => f.focus === opening.incoming || f.chain.hp < opening.chain.hp,
+      );
+      assert.equal(selected.focus, opening.incoming);
+      assert.equal(selected.counter, "interrupt");
+      await useSkill("5");
+      const broken = await waitFor(
+        (f) => f.stunLeft > 0 || f.chain.hp < opening.chain.hp,
+      );
+      assert(broken.stunLeft > 0);
+      assert(
+        broken.hits.some(
+          ([actor, kind, target]) =>
+            actor === "0" &&
+            kind === "interrupt" &&
+            target === opening.incoming,
+        ),
+      );
+      assert.equal(broken.chain.hp, opening.chain.hp);
+      assert(!broken.chain.fatal);
+      await shot("stopped");
+      assert.equal(broken.walk, 0);
+      assert.equal(broken.chain.next, opening.chain.hp - opening.chain.next);
+      const survivor = await waitFor(
+        (f) =>
+          f.chain.hp === 0 ||
+          f.hits.some(
+            ([actor, , target, amount]) =>
+              actor === opening.focus &&
+              target === "0" &&
+              amount === broken.chain.next,
+          ),
+      );
+      assert(survivor.chain.hp > 0);
+      assert.equal(survivor.walk, 0);
+      assert.deepEqual(errors, []);
+      console.log("PASS interrupted chain", survivor.chain.hp);
+    } else {
+      const touch = portrait ? await browser.newCDPSession(page) : null;
+      if (touch)
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x: 55, y: 44 }],
+        });
+      else await page.mouse.move(75, 36);
+      await page.waitForTimeout(750);
+      await shot("chain");
+      if (touch)
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      const second = await waitFor((f) => f.chain?.lethal && !f.chain.total);
+      assert.equal(second.chain.hp, opening.chain.hp - opening.chain.next);
+      assert.equal(second.chain.next, second.chain.hp);
+      await shot("follow-up");
+      const fallen = await waitFor((f) => f.chain?.hp === 0);
+      assert(!fallen.chain.total && !fallen.chain.fatal);
+      assert.deepEqual(errors, []);
+      console.log("PASS chain", opening.chain, second.chain);
+    }
   } else if (melee) {
     await waitFor((f) => f.leader === 1 && trace.length >= 5);
     await page.waitForTimeout(650);

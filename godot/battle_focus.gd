@@ -519,6 +519,20 @@ static func story_caption(info: Dictionary, text: String, pile_id: String) -> Di
 	return {"title": title, "clue": clue}
 
 
+static func clear_warning(rect: Rect2, width: float, obstacles: Array[Rect2], span: float) -> Rect2:
+	var occupied := Rect2(rect.get_center().x - span * .5, rect.position.y, span, rect.size.y)
+	if obstacles.all(func(area): return not occupied.intersects(area)):
+		return rect
+	for at: Vector2 in [Vector2(width - 266. - span, rect.position.y), Vector2(320., rect.position.y), Vector2(width - 16. - span, 254.)]:
+		if at.x < 320. or (at.y < 250. and at.x + span > width - 266.):
+			continue
+		var candidate := Rect2(at, occupied.size)
+		if obstacles.all(func(area): return not candidate.intersects(area)):
+			rect.position += at - occupied.position
+			break
+	return rect
+
+
 static func draw_notice(hud, warning: String = "") -> void:
 	var size: Vector2 = hud.sheet.size
 	var bottom := size.y - 162.
@@ -620,6 +634,22 @@ static func draw_notice(hud, warning: String = "") -> void:
 		if _show_credit(hud) or _ally_cue(hud):
 			top += 30.
 		rect.position = Vector2(plaque.get_center().x - rect.size.x * .5, top)
+	if above and (other or secondary) and not hud.warning_obstacles.is_empty():
+		var span := maxf(extent.x, minf(width + 28., 326.) if secondary else 0.)
+		var source: String = other.id if other else secondary.id
+		var held: Rect2 = hud.caster_button.get_rect()
+		var same: bool = hud.caster_button.visible and hud.warning_source == source and hud.warning_view == size
+		if same and (hud.caster_button.is_hovered() or hud.caster_button.button_pressed or absf(held.get_center().x - size.x * .5) > 3.):
+			var center := clampf(held.get_center().x, 320. + span * .5, size.x - 16. - span * .5)
+			rect.position.x = center - extent.x * .5
+			if held.position.y >= 254.:
+				rect.position.y = 254.
+		else:
+			rect = clear_warning(rect, size.x, hud.warning_obstacles, span)
+		hud.warning_source = source
+		hud.warning_view = size
+	else:
+		hud.warning_source = ""
 	rect.size.y -= extra
 	if secondary:
 		var span := minf(width + 28., 326.)
