@@ -109,11 +109,33 @@ func TestWaysideWalk(t *testing.T) {
 				t.Fatal("unexpected story progress")
 			}
 			pulse(f, fieldCommand{Action: "story:leave"})
+			saved := f
+			reload()
+			if first := cmd(w.Correct).Trails[card.ID]; !first.Solved || first.Review != nil || f.practiceXP(w.Trade, 2) != before+1 {
+				t.Fatal("correct first reading did not earn the manual", first)
+			}
+			f = saved
 			cmd(0)
+			review := func(index int) trailStatus {
+				return pulse(f, fieldCommand{Action: key + ":review:" + strconv.Itoa(index)}).Trails[card.ID]
+			}
+			if early := review(w.Review.Correct); early.Solved || early.Review != nil {
+				t.Fatal("premature review", early)
+			}
 			wrong := cmd(3 - w.Correct).Trails[card.ID]
 			if wrong.Solved || wrong.Reply != w.Hint || f.practiceXP(w.Trade, 2) != before {
 				t.Fatal("wrong answer", wrong)
 			}
+			reload()
+			for _, pending := range []trailStatus{cmd(w.Correct).Trails[card.ID], review(3 - w.Review.Correct), cmd(w.Correct).Trails[card.ID]} {
+				if pending.Solved || pending.Review == nil || pending.Review.Stop != w.Review.Stop || pending.Review.Question != w.Review.Question || !slices.Equal(pending.Review.Answers, w.Review.Answers) || f.practiceXP(w.Trade, 2) != before {
+					t.Fatal("missing or bypassed evidence check", pending)
+				}
+			}
+			if checked := review(w.Review.Correct); checked.Review != nil || checked.Solved || checked.Reply != "" || !f.dirty {
+				t.Fatal("expected original question after checking notes", checked)
+			}
+			reload()
 			correct := cmd(w.Correct).Trails[card.ID]
 			if !correct.Solved || correct.Reply != w.Finish {
 				t.Fatal("no conclusion", correct)

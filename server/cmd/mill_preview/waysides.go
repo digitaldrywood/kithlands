@@ -21,7 +21,17 @@ type roadsideBook struct {
 	Answers  []string `json:"answers"`
 }
 
+type clueReview struct {
+	Stop     string   `json:"stop"`
+	Question string   `json:"question"`
+	Answers  []string `json:"answers"`
+}
+
 type wayside struct {
+	Review struct {
+		clueReview
+		Correct int
+	}
 	roadsideBook
 	Notes        map[string]string
 	Hint, Finish string
@@ -42,9 +52,10 @@ type trailCard struct {
 }
 
 type trailStatus struct {
-	Seen   int    `json:"seen"`
-	Reply  string `json:"reply,omitempty"`
-	Solved bool   `json:"solved,omitempty"`
+	Review *clueReview `json:"review,omitempty"`
+	Seen   int         `json:"seen"`
+	Reply  string      `json:"reply,omitempty"`
+	Solved bool        `json:"solved,omitempty"`
 }
 
 func readWaysides(dir string) (map[string]*wayside, error) {
@@ -65,6 +76,10 @@ func (w *wayside) arrange(d storyDef, center point, cuts []crosscut) (trailCard,
 		len(w.Answers) != 2 || w.Answers[0] == "" || w.Answers[1] == "" || w.Answers[0] == w.Answers[1] ||
 		w.Correct < 1 || w.Correct > 2 || w.Hint == "" || w.Finish == "" || len(w.Notes) != len(cuts) {
 		return trailCard{}, fmt.Errorf("invalid wayside story for %s", d.ID)
+	}
+	r := w.Review
+	if w.Notes[r.Stop] == "" || r.Question == "" || len(r.Answers) != 2 || r.Answers[0] == "" || r.Answers[1] == "" || r.Answers[0] == r.Answers[1] || r.Correct < 1 || r.Correct > 2 {
+		return trailCard{}, fmt.Errorf("invalid clue review for %s", d.ID)
 	}
 	for _, cut := range cuts {
 		if w.Notes[cut.Name] == "" {
@@ -140,6 +155,7 @@ func (f *fieldSession) trailFrame(frame *fieldFrame) {
 				s.Reply = d.Wayside.Finish
 			} else if f.Marks["reread:"+d.ID] > 0 {
 				s.Reply = d.Wayside.Hint
+				s.Review = &d.Wayside.Review.clueReview
 			}
 		}
 		if frame.Trails == nil {
@@ -151,6 +167,7 @@ func (f *fieldSession) trailFrame(frame *fieldFrame) {
 
 func (f *fieldSession) readTrail(command string) {
 	id, choice, ok := strings.Cut(command, ":")
+	choice, review := strings.CutPrefix(choice, "review:")
 	if !ok || (choice != "1" && choice != "2") {
 		return
 	}
@@ -158,15 +175,25 @@ func (f *fieldSession) readTrail(command string) {
 	if w == nil || f.Marks["trail:"+id] != w.full() || f.Marks["manual:"+id] != 0 {
 		return
 	}
-	if choice != strconv.Itoa(w.Correct) {
-		if f.Marks["reread:"+id] == 0 {
-			f.questItem("reread:"+id, 1)
+	if review != (f.Marks["reread:"+id] > 0) {
+		return
+	}
+	if review {
+		if choice != strconv.Itoa(w.Review.Correct) {
+			f.Progress.Message = "Check the note from " + w.Review.Stop + " again."
+			return
 		}
+		delete(f.Marks, "reread:"+id)
+		f.dirty = true
+		f.Progress.Message = "Clue confirmed   ·   " + w.Question
+		return
+	}
+	if choice != strconv.Itoa(w.Correct) {
+		f.questItem("reread:"+id, 1)
 		f.Progress.Message = w.Hint
 		return
 	}
 	f.questItem("manual:"+id, 1)
-	delete(f.Marks, "reread:"+id)
 	text := "+1 " + w.Trade + " XP per practice"
 	f.receipt(w.Title, 0, 0, text, "")
 	f.Progress.Message = "Learned   ·   " + text

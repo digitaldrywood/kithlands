@@ -1,5 +1,6 @@
 {
   "alden": {
+    "review": {"stop": "Ferry Staithe", "question": "What marked the three circles on the tally?", "answers": ["Ferry knots", "Shoots"], "correct": 2},
     "title": "The missing grain",
     "trade": "Farming",
     "emblem": "waterwheel",
@@ -16,6 +17,7 @@
     "finish": "Ivo brings the miller a sheaf from each row. They strike out the debt and write a sowing date instead."
   },
   "rook": {
+    "review": {"stop": "Cinder Saddle", "question": "What lay beneath the blistered iron at Cinder Saddle?", "answers": ["Green buds", "Cold ash"], "correct": 1},
     "title": "The cold forge",
     "trade": "Blacksmithing",
     "emblem": "ember",
@@ -31,6 +33,7 @@
     "finish": "The orchard pays Cora by the basket each spring. She stamps a little leaf into the lip of every shield."
   },
   "mira": {
+    "review": {"stop": "Rain Terrace", "question": "What struck the reed at Rain Terrace?", "answers": ["A drop of water", "A singer’s breath"], "correct": 1},
     "title": "A well without a voice",
     "trade": "Herbalism",
     "emblem": "pink blossom",
@@ -47,6 +50,7 @@
     "finish": "The children fall quiet. From the hollow comes a nearly perfect third. Lyra writes the well into the choir roll."
   },
   "brin": {
+    "review": {"stop": "Windlass Spur", "question": "Where did the token holder wait with a meal?", "answers": ["At the carving bench", "By the rescue winch"], "correct": 2},
     "title": "The empty chair",
     "trade": "Mining",
     "emblem": "brass gear",
@@ -63,6 +67,7 @@
     "finish": "The cage lands. A watchkeeper comes down with the empty bowl and claims the chair. Tomorrow it is Tarn’s turn."
   },
   "kest": {
+    "review": {"stop": "Wolf Hollow", "question": "What was missing from the inlet at Wolf Hollow?", "answers": ["Silver scales", "Net stakes"], "correct": 2},
     "title": "A feather upstream",
     "trade": "Fishing",
     "emblem": "gold feather",
@@ -79,6 +84,7 @@
     "finish": "Sen cuts the first silver scale into the season staff. A year from now the young fish will come down on the thaw."
   },
   "fenn": {
+    "review": {"stop": "Nursery Shoal", "question": "What did you see inside the tube at Nursery Shoal?", "answers": ["Fish fry", "Pearls"], "correct": 1},
     "title": "The glass tide",
     "trade": "Alchemy",
     "emblem": "tide spiral",
@@ -95,6 +101,7 @@
     "finish": "A silver cloud darts from the last tube into the grass. Pip files the next batch under nursery windows."
   },
   "vara": {
+    "review": {"stop": "Dawn Steps", "question": "What does one blue stitch record?", "answers": ["A day served", "A day owed"], "correct": 1},
     "title": "A debt in blue thread",
     "trade": "Tailoring",
     "emblem": "crescent",
@@ -111,6 +118,7 @@
     "finish": "Vey signs a release in cloth. The wearer chooses a summer lining and keeps the stitches."
   },
   "oren": {
+    "review": {"stop": "Sapwell", "question": "What was wrapped around the live roots at Sapwell?", "answers": ["Dry twine", "Wet bark"], "correct": 2},
     "title": "A house adrift",
     "trade": "Weaving",
     "emblem": "leaf crown",
@@ -127,6 +135,7 @@
     "finish": "Two families take opposite ends of a rope. By moonrise they have woven their first shared doorstep."
   },
   "sol": {
+    "review": {"stop": "Pilgrim’s Cross", "question": "How many bowls stayed warm for the second bell?", "answers": ["Twelve", "Six"], "correct": 2},
     "title": "Supper after vespers",
     "trade": "Cooking",
     "emblem": "sun compass",

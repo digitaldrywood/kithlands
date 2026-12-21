@@ -18,7 +18,7 @@ func entries(state: Dictionary) -> Array:
 		var ready: bool = count == card.stops.size() and not complete
 		var caption := "%d/%d clues" % [count, card.stops.size()]
 		if ready:
-			caption = "Read clues"
+			caption = "Check evidence" if record.has("review") else "Read clues"
 		elif complete:
 			caption = "+1 " + card.trade
 		var row := {
@@ -59,22 +59,27 @@ func describe(book, entry: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("Learned   ·   " + title)
 		lines.append(record.reply)
 	elif entry.ready:
-		lines.append("[color=#f3ce87]%s[/color]" % card.question)
-		if record.get("reply"):
-			lines.append(record.reply)
+		var prompt: Dictionary = record.get("review", card)
 		var command := "trail:%s:" % card.id
-		book._action(command + "1", card.answers[0])
-		book._alternate(command + "2", card.answers[1])
+		if record.has("review"):
+			command += "review:"
+			lines.append("Check your notes to try again.")
+		lines.append("[color=#f3ce87]%s[/color]" % prompt.question)
+		book._action(command + "1", prompt.answers[0])
+		book._alternate(command + "2", prompt.answers[1])
 	else:
 		var where := "" if entry.local else "Open Roster → Hero stories to visit %s. " % card.region
 		lines.append(where + "Find the %s marks. Select Examine beside each one, in any order." % card.emblem)
 		for option in book.state.nearby:
 			if option.id.begins_with("examine:%s:" % card.id):
 				book._action(option.id, option.label)
-	lines.append(card.lead)
+	if not record.has("review"):
+		lines.append(card.lead)
 	var missing := PackedStringArray()
 	for i in card.stops.size():
 		var stop: Dictionary = card.stops[i]
+		if record.has("review") and stop.name != record.review.stop:
+			continue
 		var found := bool(int(record.get("seen", 0)) & (1 << i))
 		var label: String = stop.name
 		if not found and entry.local:
@@ -86,5 +91,7 @@ func describe(book, entry: Dictionary, lines: PackedStringArray) -> void:
 			missing.append(line)
 	if not missing.is_empty():
 		lines.append("\n".join(missing))
+	if record.has("review"):
+		lines.append(record.reply)
 	if not entry.done:
 		lines.append("Company reward   ·   " + title)
