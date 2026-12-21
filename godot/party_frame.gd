@@ -29,16 +29,21 @@ func select_attacker(hud, slot: int) -> void:
 		hud.target_attacker.emit(member.id)
 
 
+static func impact_fraction(member: Dictionary, age: float) -> float:
+	var remaining := float(member.get("impact", 0.))
+	var duration := float(member.get("impact_duration", 0.))
+	return clampf((remaining - age) / maxf(maxf(duration, remaining), .01), 0., 1.)
+
+
 func draw_intercept(hud, member: Dictionary) -> void:
 	var box := intercept.get_rect()
 	var center := box.get_center()
 	var radius := minf(box.size.y * 0.5 - 5, 15)
-	var casting: bool = member.get("impact", 0.) > hud.age
+	var fraction := impact_fraction(member, hud.age)
 	var gold := Color("fff1b2") if intercept.is_hovered() else Color("ffb380")
 	hud._box(box, gold, Color("3c131aff"), 5)
 	hud.sheet.draw_circle(center, radius, Color("992829"), true, -1, true)
-	if casting:
-		var fraction := clampf((float(member.impact) - hud.age) / maxf(.01, member.get("impact_duration", member.impact)), 0., 1.)
+	if fraction > 0.:
 		hud.sheet.draw_arc(center, radius + 1, 0, TAU, 40, Color("612325"), 4, true)
 		hud.sheet.draw_arc(center, radius + 1, -PI / 2, TAU * fraction - PI / 2, 40, Color("ffdd70"), 4, true)
 	else:
@@ -367,15 +372,22 @@ static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 			)
 			x += 6.
 		hud.canvas.draw_rect(Rect2(loss.position, Vector2(1., loss.size.y)), Color("ffe2a5"))
-	if draw_aid(hud, bar, member):
-		return
+	bar.size.x -= draw_aid(hud, bar, member)
 	if loss.has_area():
 		var amount := "−%d" % int(member.impact_damage)
 		var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 10.
 		var label := Rect2(bar.end.x - width, bar.position.y, width, bar.size.y)
+		hud.canvas.draw_rect(label.grow(-1.), Color("490d09ae"))
 		hud._text(label, amount, 13, Color("ffedbf"))
 		bar.size.x -= width
-	hud._text(bar, "%d / %d" % [member.hp, member.max_hp], 12, Color.WHITE)
+	hud._text(bar, health_label(hud.font, bar.size.x, member), 12, Color.WHITE)
+
+
+static func health_label(font: Font, width: float, member: Dictionary) -> String:
+	var health := "%d / %d" % [member.hp, member.max_hp]
+	if font.get_string_size(health, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x <= width:
+		return health
+	return str(int(member.hp))
 
 
 static func auto_heal_label(member: Dictionary, age: float) -> String:
@@ -385,21 +397,19 @@ static func auto_heal_label(member: Dictionary, age: float) -> String:
 	return "%.1fs" % (ceilf(left * 10.) / 10.) if left > 0. else "Now"
 
 
-static func draw_aid(hud, bar: Rect2, member: Dictionary) -> bool:
+static func draw_aid(hud, bar: Rect2, member: Dictionary) -> float:
 	var segment := aid_segment(bar, member)
 	if not segment.has_area():
 		var timer := auto_heal_label(member, hud.age)
 		if timer.is_empty():
-			return false
+			return 0.
 		var badge := Rect2(bar.end.x - 46., bar.position.y, 46., bar.size.y)
 		var mint := Color("c1ffda")
 		hud.canvas.draw_rect(badge, Color("041c254f"))
 		hud.canvas.draw_rect(Rect2(badge.position + Vector2(6, 3), Vector2(3, 9)), mint)
 		hud.canvas.draw_rect(Rect2(badge.position + Vector2(3, 6), Vector2(9, 3)), mint)
 		hud._text(badge.grow_side(SIDE_LEFT, -13.), timer, 12, mint)
-		bar.size.x -= badge.size.x
-		hud._text(bar, "%d / %d" % [member.hp, member.max_hp], 12, Color.WHITE)
-		return true
+		return badge.size.x
 	hud.canvas.draw_rect(segment, Color("11625f"))
 	var x := segment.position.x - segment.size.y
 	while x < segment.end.x:
@@ -415,11 +425,9 @@ static func draw_aid(hud, bar: Rect2, member: Dictionary) -> bool:
 	var pt := 15 if hud.touch else 13
 	var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 10.
 	var label := Rect2(bar.end.x - width, bar.position.y, width, bar.size.y)
-	bar.size.x -= width
-	hud._text(bar, "%d / %d" % [member.hp, member.max_hp], 12, Color.WHITE)
 	hud.canvas.draw_rect(label.grow_individual(-1., -1., -1., -1.), Color("031e277a"))
 	hud._text(label, amount, pt, Color("b5ffdc"))
-	return true
+	return width
 
 
 # A cast may continue on Auto after a handoff. Keep the mana reserve

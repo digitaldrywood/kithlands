@@ -3,6 +3,28 @@ extends SceneTree
 const Frame := preload("res://party_frame.gd")
 
 
+class HealthDisplay:
+	var font := ThemeDB.fallback_font
+	var touch := false
+	var age := 0.
+	var labels := {}
+	var canvas:
+		get:
+			return self
+
+	func draw_rect(_rect: Rect2, _color: Color) -> void:
+		pass
+
+	func draw_line(_from: Vector2, _to: Vector2, _color: Color, _width: float) -> void:
+		pass
+
+	func _text(rect: Rect2, text: String, pt: int, _color: Color) -> void:
+		assert(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x <= rect.size.x)
+		for other in labels.values():
+			assert(not rect.intersects(other))
+		labels[text] = rect
+
+
 func _initialize() -> void:
 	var plan := {"switch": "auto", "active": "normal", "threat": 74, "label": "Guard"}
 	var member := {"name": "Tank", "role": "Tank", "tactic": plan, "hp": 6}
@@ -60,6 +82,8 @@ func _initialize() -> void:
 	var bar := Rect2(81., 41., 114., 15.)
 	assert(Frame.aid_segment(bar, member) == Rect2())
 	member.max_hp = 24
+	assert(Frame.health_label(ThemeDB.fallback_font, 114., member) == "6 / 24")
+	assert(Frame.health_label(ThemeDB.fallback_font, 18., member) == "6")
 	member.impact_damage = 4
 	member.impact = .75
 	assert(Frame.impact_segment(bar, member, .2) == Rect2(90.5, 41., 19., 15.))
@@ -67,6 +91,22 @@ func _initialize() -> void:
 	assert(Frame.hint(member, true, 0, false, 3).contains("If hit   ·   −4 HP"))
 	member.incoming_heal = 3
 	assert(Frame.impact_segment(bar, member, 0.).end.x == Frame.aid_segment(bar, member).position.x)
+	var display := HealthDisplay.new()
+	for touch in [false, true]:
+		display.touch = touch
+		for support in [{"incoming_heal": 12}, {"auto_heal_in": .25}]:
+			var forecast := {"hp": 70, "max_hp": 91, "impact_damage": 18, "impact": 1.2}
+			forecast.merge(support)
+			display.labels.clear()
+			Frame.draw_health(display, bar, forecast)
+			assert(display.labels.has("−18"))
+			assert(display.labels.has("+12" if support.has("incoming_heal") else "0.3s"))
+			assert(display.labels.has("70") or display.labels.has("70 / 91"))
+			display.age = 1.25
+			display.labels.clear()
+			Frame.draw_health(display, bar, forecast)
+			assert(not display.labels.has("−18"))
+			display.age = 0.
 	member.impact_damage = 99
 	assert(Frame.impact_segment(bar, member, 0.).position == bar.position)
 	member.erase("incoming_heal")

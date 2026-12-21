@@ -1,5 +1,6 @@
 extends SceneTree
 ## Project a selected target and place real damage-number rooms around it.
+const Party := preload("res://party_frame.gd")
 const Focus := preload("res://field_reticle.gd")
 const CombatText := preload("res://combat_text.gd")
 var failures := 0
@@ -27,9 +28,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	check(Focus.impact_fraction(2.6, .2) == 1., "long warning")
-	check(Focus.impact_fraction(1.25, .25) == .5, "last second")
-	check(Focus.impact_fraction(.05, .1) == 0., "expired warning")
+	check(Party.impact_fraction({"impact": 3., "impact_duration": 4.}, 1.) == .5, "long warning")
+	check(Party.impact_fraction({"impact": .75, "impact_duration": 1.}, .25) == .5, "short warning")
+	check(Party.impact_fraction({"impact": .05}, .1) == 0., "expired warning")
+	check(Party.impact_fraction({}, 0.) == 0., "no warning")
 	for prominent in [false, true]:
 		var placed: Array[Vector2] = []
 		var area := Rect2(0., 0., 720., 1280.)

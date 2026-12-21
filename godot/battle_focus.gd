@@ -334,7 +334,7 @@ static func draw(hud) -> void:
 
 static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> void:
 	var rect := Rect2(x + 150, y + 1, 90, 23)
-	if hud.danger == 2 or not m.get("impact"):
+	if hud.danger == 2 or m.get("impact", 0.) <= hud.age:
 		# Incoming strikes take precedence. Keep the health tint while the
 		# dodge countdown temporarily occupies this corner.
 		if m.get("wound", 0.0) > 0.0:

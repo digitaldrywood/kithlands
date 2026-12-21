@@ -397,10 +397,6 @@ func _draw_marker(area: Rect2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-static func impact_fraction(remaining: float, age: float) -> float:
-	return clampf((remaining - age) / 2., 0., 1.)
-
-
 # The server accounts for line of sight and overlapping casts. A displaced
 # marker keeps a short pointer to the actual ground contact in a tight group.
 func _exposure() -> void:
@@ -411,7 +407,8 @@ func _exposure() -> void:
 	for i in hud.info.party.size():
 		var member: Dictionary = hud.info.party[i]
 		var actor = game.actors.get(member.id)
-		if not member.get("impact") or not actor or actor.down or not actor.visible:
+		var fraction: float = hud.PARTY_FRAME.impact_fraction(member, hud.age)
+		if fraction <= 0. or not actor or actor.down or not actor.visible:
 			continue
 		if camera.is_position_behind(actor.global_position):
 			continue
@@ -434,7 +431,7 @@ func _exposure() -> void:
 		var face: Texture2D = hud.portrait(member.hero_id, hud.CRESTS[i])
 		draw_texture_rect(face, Rect2(spot - Vector2.ONE * r, Vector2.ONE * r * 2.), false)
 		Frames.roundel(self, spot, r, Color("36a8cc") if covered else SCARLET, true)
-		var arc := TAU * impact_fraction(member.impact, hud.age)
+		var arc := TAU * fraction
 		if arc > .001:
 			draw_arc(spot, r + 3., -PI * .5, arc - PI * .5, 40, edge, 3., true)
 		if covered:
