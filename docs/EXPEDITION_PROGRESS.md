@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Switching behind cover
+
+Switching to a healer behind a wall used to make the enemy chase the healer instead of striking a visible tank. TestPursuitHandoffGuard reproduced this when control moved from the striker to the healer. Build 68cce1b1 applies the same sight check to all party members. TestPursuitHandoffStrike checks wolf and goblin attacks against the tank and verifies that stepping out restores the healer as the highest threat. TestEnemyShotRequiresSight covers a solo shooter finding a route around cover.
+
+All 72 targeted tests passed with go test ./cmd/mill_preview -run '^Test(Pursuit.*|.*Threat.*|Enemy.*|Focus.*|TalentRoles|CombatPositionHandoff.*|GuardianPursuit|Profile.*)$' -count=1 -v. The separate make balance-sim smoke check completed. In headless Chrome, node client/e2e/expedition-party-battle.mjs 22352 --enemy-aim switched from Alden through Rook to [Mira](proofs/expedition-cover-jNQhqAd9/healer.jpg). Scrip struck [Alden for 22](proofs/expedition-cover-jNQhqAd9/impact.jpg) while Mira led. This browser fight checks a visible party. The wall cases ran in Go. Both local servers matched the field binary and browser package and both development saves matched their backups.
+
 ## December 20 · Before leaving the battlefield
 
 The [journal](proofs/expedition-pouch-AaAy4kTZ/pouch-journal.webp) and [exit review](proofs/expedition-pouch-AaAy4kTZ/pouch-exit.webp) now point to the nearest contract pouch with Bell ash, or the nearest other pouch from this run. Staying and claiming a relic moves those drops to camp. Forfeiting or recalling leaves them on the battlefield. Collected and unrelated loot do not trigger warnings.

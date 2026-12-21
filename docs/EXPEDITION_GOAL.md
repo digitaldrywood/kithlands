@@ -955,7 +955,7 @@ Include:
 - [x] Intelligent movement into attack range
 - [x] Visible movement paths
 - [x] Obstacle-aware pathfinding
-- [x] Threat and aggro · [Threat while switching heroes](EXPEDITION_PROGRESS.md#december-20--threat-while-switching-heroes)
+- [x] Threat and aggro · [Threat while switching heroes](EXPEDITION_PROGRESS.md#december-20--threat-while-switching-heroes) · [Switching behind cover](EXPEDITION_PROGRESS.md#december-20--switching-behind-cover)
 - [x] Distinguish target distance from skill range. Check [manual approach](proofs/expedition-approach-WGykVc8v/web-short.webp) and patrol credit on Mac and Chrome.
 - [x] Enemy awareness and pursuit
 - [x] Enemy leashing
