@@ -2012,12 +2012,13 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 			Journal.objective_action(self, story)
 			_leave_mission()
 			return
-	if not main_story:
+	var guide: Dictionary = state.get("fellow", {})
+	var guide_quest: bool = page == "quests" and guide.get("active", false)
+	if not main_story and not guide_quest:
 		Roster.project(state, lines)
 	lines.append(story.description)
 	Journal.story_task(story, lines)
-	var guide: Dictionary = state.get("fellow", {})
-	if page == "quests" and guide.get("active"):
+	if guide_quest:
 		for source in guide.get("sources", []):
 			if "use:" + source.id != story.action:
 				lines.append("[url=guide:track:%s][color=#91dbef]Track %s instead[/color][/url]" % [source.id, source.name])
@@ -2025,6 +2026,9 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 			lines.append("[color=#8de0b2]Reward[/color]   " + guide.reward)
 		if guide.get("mode") == "rush":
 			lines.append("Pausing ends this attempt. You can restart at the last stop.")
+		if state.get("town_work"):
+			lines.append("")
+			Roster.project(state, lines)
 		Journal.objective_action(self, story)
 		var fighting: bool = state.get("combat", false)
 		_alternate("story:pause", "Escape combat first" if fighting else "Pause quest")

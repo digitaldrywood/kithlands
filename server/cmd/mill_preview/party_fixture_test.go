@@ -89,6 +89,15 @@ func TestPartyFixture(t *testing.T) {
 		f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
 	}
 	switch os.Getenv("KITHLANDS_PACK_FIXTURE") {
+	case "guide-supply":
+		id := os.Getenv("KITHLANDS_VISIT_FIXTURE")
+		d := f.story(id)
+		pulse(f, fieldCommand{Action: "story:visit:" + id})
+		run, _ := guideSupplyStage(t, d)
+		f.Fellows = map[string]*fellowshipRun{id: run}
+		if !f.trackProject(id + ":" + d.Project.Tasks[0].At) {
+			t.Fatal("failed to track town project")
+		}
 	case "tight":
 		f.unlock("brin")
 		f.commerce("bag:filter:brin:armor")
@@ -117,8 +126,12 @@ func TestPartyFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := pulse(g, fieldCommand{Init: true})
-	if v.Creating || v.Combat || !v.CanSwap || v.Level != 6 || v.Leader != tank || len(v.Party) != 3 {
-		t.Fatal("unexpected QA camp", v.Level, v.Leader, v.Message)
+	validLocation := v.CanSwap
+	if os.Getenv("KITHLANDS_PACK_FIXTURE") == "guide-supply" {
+		validLocation = v.Guidance == "@work" && v.Visiting == os.Getenv("KITHLANDS_VISIT_FIXTURE")
+	}
+	if v.Creating || v.Combat || !validLocation || v.Level != 6 || v.Leader != tank || len(v.Party) != 3 {
+		t.Fatal("unexpected QA location", v.Level, v.Leader, v.Message)
 	}
 	for i, id := range []string{"alden", "rook", "mira"} {
 		m := v.Party[i]

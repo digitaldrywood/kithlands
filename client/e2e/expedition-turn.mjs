@@ -33,7 +33,9 @@ const guardian =
 const bellLedger = process.argv.includes("--bell-ledger");
 const keepsakeCamp = process.argv.includes("--keepsake-camp");
 const directedMend = process.argv.includes("--directed-mend");
+const guideSupply = process.argv.includes("--guide-supply");
 const fromCamp =
+  guideSupply ||
   directedMend ||
   guardian ||
   targetTurn ||
@@ -156,6 +158,7 @@ for (const [hero, skill] of subjects) {
     bellLedger ||
     keepsakeCamp ||
     veteranGuide ||
+    guideSupply ||
     (fromCamp && process.argv.includes("--pause-guide"))
   ) {
     execFileSync(
@@ -171,7 +174,9 @@ for (const [hero, skill] of subjects) {
             ? "ledger"
             : keepsakeCamp
               ? "keepsake"
-              : "",
+              : guideSupply
+                ? "guide-supply"
+                : "",
         },
         stdio: "inherit",
       },
@@ -298,6 +303,40 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (guideSupply) {
+      assert.equal(first.guidance, "@work");
+      const shot = async (name) => {
+        await page.waitForTimeout(650);
+        await page.screenshot({ path: join(dir, name + ".png") });
+      };
+      await shot("town");
+      await page.keyboard.press("j");
+      await shot("journal");
+      const before = await command("");
+      const source = before.fellow.sources[1];
+      const selected = page.waitForResponse(
+        (response) =>
+          response.url().includes("/step?") &&
+          response.request().postDataJSON()?.action ===
+            "guide:track:" + source.id,
+        { timeout: 5000 },
+      );
+      await page.mouse.click(711, 361);
+      const next = await (await selected).json();
+      assert.equal(next.guidance, "@story");
+      assert.equal(next.story.action, "use:" + source.id);
+      assert.deepEqual(
+        next.party.map(({ x, z }) => [x, z]),
+        before.party.map(({ x, z }) => [x, z]),
+      );
+      await shot("selected");
+      await page.keyboard.press("Escape");
+      await shot("supply");
+      await page.keyboard.press("m");
+      await shot("map");
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (directedMend) {
       const actions = [];
       page.on("request", (r) => {

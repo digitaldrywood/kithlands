@@ -297,14 +297,14 @@ func (f *fieldSession) journalAction(action string) bool {
 		if id == "" || id != f.errandID() {
 			return true
 		}
-		f.clearProjectTrack(id)
-		delete(f.Marks, "track:"+rarePrefix+id)
 		f.HideObjective = false
 		f.dirty = true
 		if run, _ := f.activeFellow(); run != nil {
 			f.focusGuide(id)
 			f.Progress.Message = "Following " + f.story(id).Fellow.Title
 		} else {
+			f.clearProjectTrack(id)
+			delete(f.Marks, "track:"+rarePrefix+id)
 			f.focusOpening(id)
 			f.Progress.Message = "Following the main story."
 			if f.Visiting != "" {

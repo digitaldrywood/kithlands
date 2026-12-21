@@ -1041,6 +1041,57 @@ func TestFellowshipRoutes(t *testing.T) {
 	}
 }
 
+func guideSupplyStage(t *testing.T, d storyDef) (*fellowshipRun, fellowStop) {
+	t.Helper()
+	for index, path := range d.Fellow.Paths {
+		for stage, stop := range path.Stops {
+			if len(stop.Sources) == 2 {
+				return &fellowshipRun{Path: index, Stage: stage, Gather: true, Guide: d.Fellow.home}, stop
+			}
+		}
+	}
+	t.Fatal("missing supply stage")
+	return nil, fellowStop{}
+}
+
+func TestGuideSupplyFocus(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			home := f.frame(false).Quests[0].ID
+			f.journalAction("pin:" + home)
+			pulse(f, fieldCommand{Action: "story:visit:" + d.ID})
+			r, stop := guideSupplyStage(t, d)
+			f.Fellows = map[string]*fellowshipRun{d.ID: r}
+			hunt := rarePrefix + d.ID
+			level := f.economy.Hunts.bySite[hunt].baseLevel
+			f.Hunting = map[string]int{hunt: level}
+			start := f.anchor()
+			for i, action := range []string{"track:town:" + d.ID + ":" + d.Project.Tasks[0].At, "pin:" + hunt} {
+				want := []string{"@work", hunt}[i]
+				if v := pulse(f, fieldCommand{Action: action}); v.Guidance != want {
+					t.Fatal(action, v.Guidance)
+				}
+				if v := pulse(f, fieldCommand{Action: "guide:track:invalid"}); v.Guidance != want {
+					t.Fatal("invalid source changed active task", v.Guidance)
+				}
+				source := fellowID(d.ID, stop.Sources[1-i].At)
+				v := pulse(f, fieldCommand{Action: "guide:track:" + source})
+				if v.Guidance != "@story" || v.Story.Action != "use:"+source || v.HideObjective || f.Pinned != home {
+					t.Errorf("after %s tracking %s got %s %s pin %s", action, source, v.Guidance, v.Story.Action, f.Pinned)
+				}
+				if f.anchor() != start || len(f.path) != 0 || f.gathering != "" || r.Collected != 0 || f.Hunting[hunt] != level {
+					t.Fatal("changed travel, collection or hunt progress")
+				}
+			}
+			f = reloadOrders(t, f)
+			if v := f.frame(false); v.Guidance != "@story" || v.Story.Action != "use:"+fellowID(d.ID, stop.Sources[0].At) || f.Pinned != home {
+				t.Fatal("lost supply directions on reload", v.Guidance, v.Story.Action, f.Pinned)
+			}
+		})
+	}
+}
+
 func TestGuideSupplies(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		for index, path := range d.Fellow.Paths {

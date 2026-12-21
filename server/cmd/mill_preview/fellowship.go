@@ -329,6 +329,8 @@ func (r *fellowshipRun) returnParcel(path fellowPath) {
 }
 
 func (f *fieldSession) focusGuide(id string) {
+	f.clearProjectTrack(id)
+	delete(f.Marks, "track:"+rarePrefix+id)
 	f.Fellows[id].DeferDetour = f.Marks["track:"+detourID(id)] > 0
 }
 
