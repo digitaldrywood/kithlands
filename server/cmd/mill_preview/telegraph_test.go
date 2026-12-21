@@ -24,7 +24,7 @@ func TestImpactWarnings(t *testing.T) {
 		t.Fatal("lost second threat")
 	}
 	f.Members[0].X += 5
-	if f.frame(false).Party[0].Impact != 0 {
+	if m := f.frame(false).Party[0]; m.Impact != 0 || m.ImpactDamage != 0 {
 		t.Fatal("warning after dodging")
 	}
 }
@@ -82,12 +82,12 @@ func TestImpactCombinedRescue(t *testing.T) {
 	p := f.profilePair(healer).Normal
 	p.Heal = 85
 	setProfile(t, f, healer, "normal", p)
-	if !f.frame(false).Party[tank].ImpactLethal {
-		t.Fatal("missed combined lethal impact", total)
+	if m := f.frame(false).Party[tank]; !m.ImpactLethal || m.ImpactDamage != total {
+		t.Fatal("missed combined lethal impact", total, m.ImpactDamage)
 	}
 	second.Remaining += combatStep
-	if f.frame(false).Party[tank].ImpactLethal {
-		t.Fatal("included a later warning in the first hit")
+	if m := f.frame(false).Party[tank]; m.ImpactLethal || m.ImpactDamage != f.incomingDamage(first, tank, f.announcedPower(first), true, false) {
+		t.Fatal("included a later warning in the first hit", m.ImpactDamage)
 	}
 	level := f.heroLevel(f.Lineup[healer])
 	target := func() int { return f.basicHealPatient(healer, level, p.Heal) }
@@ -146,10 +146,11 @@ func TestImpactSharedProtection(t *testing.T) {
 	}
 	f.Cooldowns[key] = 2
 	second.Remaining = first.Remaining
+	predicted := f.Progress.HP[tank] - f.frame(false).Party[tank].ImpactDamage
 	for _, e := range []*foeState{first, second} {
 		f.applyHit(e, tank, f.announcedPower(e), true, e.Cast, 0)
 	}
-	if f.Progress.HP[tank] != 1 || f.Cooldowns[key] != 0 {
+	if f.Progress.HP[tank] != 1 || predicted != f.Progress.HP[tank] || f.Cooldowns[key] != 0 {
 		t.Fatal("forecast differed from actual damage", total, f.Progress.HP)
 	}
 }

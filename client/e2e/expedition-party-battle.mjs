@@ -315,6 +315,7 @@ try {
       trace.push({
         received: Date.now(),
         hp: f.party[0].hp,
+        predicted: f.party[0].impact_damage ?? 0,
         position: [f.party[0].x, f.party[0].z],
         healer: flank && [f.party[2].x, f.party[2].z],
         range:
@@ -458,8 +459,10 @@ try {
         briar ? e.id === "vault_hound" : e.kind === guardianKind,
       );
       if (briar) entry.received = Date.now();
-      if (reckoning)
+      if (reckoning) {
         entry.guarded = f.party.map((m) => m.impact_guarded ?? false);
+        entry.predicted = f.party.map((m) => m.impact_damage ?? 0);
+      }
       if (boss?.remaining > 0) {
         entry.warning = {
           actor: boss.id,
@@ -756,6 +759,7 @@ try {
     const dodge = process.argv.includes("--dodge");
     const outside = ({ position: [x, z] }) =>
       Math.hypot(x - warning.x, z - warning.z) > warning.radius;
+    assert.equal(trace[0].predicted > 0, !flank);
     if (dodge) await page.keyboard.down("e");
     await shot("warning");
     if (flank) {
@@ -773,6 +777,7 @@ try {
     if (dodge) {
       const safe = await waitFor((f) => outside(f) || !f.warning);
       await page.keyboard.up("e");
+      assert.equal(safe.predicted, 0);
       assert(
         safe.warning && outside(safe),
         `did not clear the ${warning.cast} warning`,
@@ -791,6 +796,8 @@ try {
     }
     assert.equal(outside(released), dodge || flank);
     assert.equal(released.hp < trace[0].hp, !dodge && !flank);
+    if (!dodge && !flank)
+      assert.equal(released.hp, Math.max(0, trace[0].hp - trace[0].predicted));
     for (const key of ["actor", "x", "z", "radius"])
       assert.equal(wave[key], warning[key]);
     for (const [ms, name] of [
@@ -962,8 +969,14 @@ try {
     }
     if (defend) assert(trace.at(-1).guarded.every((covered) => !covered));
     await useSkill(defend ? "2" : "5");
+    let covered;
     if (defend) {
-      await waitFor((f) => f.guarded.every(Boolean));
+      covered = await waitFor((f) => f.guarded.every(Boolean));
+      assert(
+        covered.predicted.every(
+          (loss, i) => loss > 0 && loss < trace[0].predicted[i],
+        ),
+      );
       await page.waitForTimeout(140);
       await shot("covered");
     }
@@ -973,6 +986,10 @@ try {
     assert(resolved.wounds.every(([duration]) => !duration));
     if (defend) {
       assert.equal(resolved.waves[0]?.actor, warning.actor);
+      assert.deepEqual(
+        resolved.hp,
+        covered.hp.map((hp, i) => hp - covered.predicted[i]),
+      );
       assert(
         resolved.hp.every(
           (hp, i) => hp < trace[0].hp[i] && hp >= trace[0].hp[i] * 0.8,
@@ -982,6 +999,7 @@ try {
       assert.equal(resolved.warning.followUp, true);
     } else {
       assert(!resolved.warning && !resolved.waves.length);
+      assert(resolved.predicted.every((loss) => loss === 0));
       assert.deepEqual(resolved.hp, trace[0].hp);
     }
     await page.waitForTimeout(180);

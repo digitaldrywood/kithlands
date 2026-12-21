@@ -60,6 +60,18 @@ func _initialize() -> void:
 	var bar := Rect2(81., 41., 114., 15.)
 	assert(Frame.aid_segment(bar, member) == Rect2())
 	member.max_hp = 24
+	member.impact_damage = 4
+	member.impact = .75
+	assert(Frame.impact_segment(bar, member, .2) == Rect2(90.5, 41., 19., 15.))
+	assert(Frame.impact_segment(bar, member, .75) == Rect2())
+	assert(Frame.hint(member, true, 0, false, 3).contains("If hit   ·   −4 HP"))
+	member.incoming_heal = 3
+	assert(Frame.impact_segment(bar, member, 0.).end.x == Frame.aid_segment(bar, member).position.x)
+	member.impact_damage = 99
+	assert(Frame.impact_segment(bar, member, 0.).position == bar.position)
+	member.erase("incoming_heal")
+	member.erase("impact_damage")
+	member.erase("impact")
 	plan.order_name = "Iron Steward"
 	plan.reason = "Waiting for tank"
 	member.auto_heal_in = 1.75

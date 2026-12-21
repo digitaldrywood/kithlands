@@ -1243,7 +1243,9 @@ func _member(i: int) -> void:
 		var limit: int = m.max_hp if life else m.max_mana
 		var health := Color("aa4637") if m.get("wound", 0.0) > 0.0 else Color("218554")
 		_bar(bar, amount, limit, health if life else Color("2467ae"))
-		if not life or not PARTY_FRAME.draw_aid(self, bar, m):
+		if life:
+			PARTY_FRAME.draw_health(self, bar, m)
+		else:
 			_text(bar, "%d / %d" % [amount, limit], 12, Color.WHITE)
 
 

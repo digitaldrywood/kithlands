@@ -168,6 +168,8 @@ static func hint(
 	var lines := PackedStringArray([title])
 	if member.hp > 0 and names:
 		lines.append(warning(names))
+	if member.hp > 0 and member.get("impact_damage", 0) > 0:
+		lines.append("If hit   ·   −%d HP" % int(member.impact_damage))
 	if not leading and member.hp > 0:
 		lines.append(
 			(
@@ -241,7 +243,7 @@ static func draw_inspection(hud, slot: int) -> void:
 		var ink: Color = hud.LIGHT
 		if lines.is_empty():
 			ink = hud.GOLD
-		elif line.begins_with("Targeted by") or line.begins_with("Also targeted by"):
+		elif line.begins_with("Targeted by") or line.begins_with("Also targeted by") or line.begins_with("If hit"):
 			ink = Color("ffb190")
 		elif line.begins_with("Incoming heal") or line.begins_with("First in line"):
 			ink = Color("96efbf")
@@ -340,6 +342,40 @@ static func aid_segment(bar: Rect2, member: Dictionary) -> Rect2:
 	var left := bar.position.x + unit * float(member.hp)
 	var right := minf(bar.end.x, left + unit * gain)
 	return Rect2(left, bar.position.y, right - left, bar.size.y)
+
+
+static func impact_segment(bar: Rect2, member: Dictionary, age: float) -> Rect2:
+	var loss := int(member.get("impact_damage", 0))
+	if loss <= 0 or member.hp <= 0 or member.get("impact", 0.) <= age:
+		return Rect2()
+	var unit := bar.size.x / float(member.max_hp)
+	var width := unit * mini(loss, member.hp)
+	return Rect2(bar.position.x + unit * member.hp - width, bar.position.y, width, bar.size.y)
+
+
+static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
+	var loss := impact_segment(bar, member, hud.age)
+	if loss.has_area():
+		hud.canvas.draw_rect(loss, Color("812112"))
+		var x := loss.position.x - loss.size.y
+		while x < loss.end.x:
+			var start := maxf(x, loss.position.x)
+			var end := minf(x + loss.size.y, loss.end.x)
+			hud.canvas.draw_line(
+				Vector2(start, loss.position.y + start - x),
+				Vector2(end, loss.position.y + end - x), Color("ce6339"), 2.
+			)
+			x += 6.
+		hud.canvas.draw_rect(Rect2(loss.position, Vector2(1., loss.size.y)), Color("ffe2a5"))
+	if draw_aid(hud, bar, member):
+		return
+	if loss.has_area():
+		var amount := "−%d" % int(member.impact_damage)
+		var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 10.
+		var label := Rect2(bar.end.x - width, bar.position.y, width, bar.size.y)
+		hud._text(label, amount, 13, Color("ffedbf"))
+		bar.size.x -= width
+	hud._text(bar, "%d / %d" % [member.hp, member.max_hp], 12, Color.WHITE)
 
 
 static func auto_heal_label(member: Dictionary, age: float) -> String:

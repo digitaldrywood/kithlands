@@ -53,9 +53,12 @@ func (f *fieldSession) predictedDamage(j int, at float64, hits impactDamage) int
 	return hits.total
 }
 
+func (f *fieldSession) impactLoss(j int, at float64) int {
+	return f.predictedDamage(j, at, f.simultaneousDamage(j, at))
+}
+
 func (f *fieldSession) lethalImpact(j int, at float64) bool {
-	hits := f.simultaneousDamage(j, at)
-	return f.predictedDamage(j, at, hits) >= f.Progress.HP[j]
+	return f.impactLoss(j, at) >= f.Progress.HP[j]
 }
 
 func (next impactNotice) precedes(current impactNotice, slot int, selected bool) bool {
@@ -84,8 +87,14 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 				m.Impact = e.Remaining
 				m.ImpactDuration = e.Duration
 				m.ImpactGuarded = f.guarded(j) && f.shieldCoversImpact(e)
-				m.ImpactLethal = f.lethalImpact(j, e.Remaining)
 			}
+		}
+	}
+	for j := range frame.Party {
+		m := &frame.Party[j]
+		if m.Impact > 0 {
+			m.ImpactDamage = f.impactLoss(j, m.Impact)
+			m.ImpactLethal = m.ImpactDamage >= f.Progress.HP[j]
 		}
 	}
 }
