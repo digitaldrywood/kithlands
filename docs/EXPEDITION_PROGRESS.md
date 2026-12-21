@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Keeping camp on the nearby map
+
+At Alden’s tower the camp gate sits 58 metres west. Switching to the nearby map removed its row, so clicking again in the same place missed the switch. In e1d8a1a5 [the shortcut stays visible](proofs/expedition-tower-f9FljB43/shortcuts.webp) even when its pin falls outside [the closer map](proofs/expedition-tower-f9FljB43/nearby.webp). Unavailable or unexplored services remain hidden.
+
+Ran `node client/e2e/expedition-turn.mjs 22824 --keepsake --camp-map` on a temporary return save positioned at the tower with the two service areas explored. Compared the original 22820 view with the revised controls, checked that the service rows stayed identical and switched back at the same coordinates. Ran `godot --headless --path godot --script "$PWD/scripts/atlas_test.gd" --quit-after 150`. Both missing shortcut checks failed before the fix and passed afterward. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-turn.mjs` passed.
+
+Built the 153 MB Apple silicon app through d4f49d14 using `FIELD_PORT=22823 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. Ran `codesign --verify --deep --strict client/tmp/expedition-22823/Kithlands.app` and compared all 206 JSON files. Ran `client/tmp/expedition-22823/Kithlands.app/Contents/MacOS/Kithlands --headless` with no origin and separately with `--origin=<id>` for all nine founders. All ten passed. The check uses the default class, opens the journal with J and emits the link event after finding its tag. It verifies the selected speaker, Escape, unchanged guidance and position, and quest persistence. It cannot verify native pointer placement, Metal or sound.
+
 ## December 21 · Light inside the reef beacons
 
 In 85169b66 the [Glasshouse](proofs/expedition-beacons-GP9SJwvo/glasshouse.webp) and [dispensary](proofs/expedition-beacons-GP9SJwvo/dispensary.webp) show the original on the left and the revised crystal on the right. The six ridges catch light around a refracted center. Local shading on the roof below each crystal simulates spill. The change adds 1,584 bytes to the uncompressed browser pack. Inspected both close-ups and the arrival cameras in [Glasshouse Hollow](proofs/expedition-beacons-GP9SJwvo/fenn.webp) and [Ashfall Orchard](proofs/expedition-beacons-GP9SJwvo/rook.webp) with and without the HUD.
