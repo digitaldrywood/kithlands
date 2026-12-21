@@ -73,6 +73,7 @@ var combat_leader := ""
 var handoff_age := 0.
 var scout_offset := Vector3.ZERO
 var dialogue_offset := Vector3.ZERO
+var dialogue_yaw := 0.
 var combat_pull := 0.0
 var melee_lift := 0.
 var ranged_view := 0.
@@ -2144,6 +2145,19 @@ func _advance_zoom(dt: float, reduced: bool) -> void:
 	zoom_velocity = (zoom_velocity - rate * slope * dt) * decay
 
 
+static func dialogue_turn(arm: Vector3, separation: Vector3) -> float:
+	var line := separation.slide(Vector3.UP)
+	var distance := line.length()
+	if distance < .4:
+		return 0.
+	var eye := arm.slide(Vector3.UP).normalized()
+	var side := line.dot(Vector3.UP.cross(eye))
+	var depth := line.dot(eye)
+	var spread := asin(minf(.92, 1.08 / distance))
+	var gap := maxf(0., spread - atan2(absf(side), absf(depth)))
+	return -gap * signf(depth) * (-1. if side < 0. else 1.)
+
+
 static func dialogue_clearance(arm: Vector3, visitor: Vector3, speaker: Vector3, screen: Vector2, page: Rect2, fov: float) -> Vector3:
 	var portrait := screen.x <= screen.y
 	if portrait and page.position.y < screen.y * .24:
@@ -2556,18 +2570,26 @@ func _follow_party(dt: float) -> void:
 		focus -= Vector3.UP.cross(arm).normalized() * scout_offset.z
 		view += scout_offset.y / arm.length()
 	var conversation := Vector3.ZERO
-	if booted and council.visible and not council.right_page and not reduced and not in_combat and is_instance_valid(council.speaker.get("eyes")):
-		var eyes: MeshInstance3D = council.speaker.eyes
-		var leader = actors[state.party[int(state.leader)].id]
-		if eyes.is_visible_in_tree() and leader.bones:
-			var visitor: Vector3 = leader.bones.face_position() - focus
-			var speaker := eyes.to_global(eyes.get_aabb().get_center()) - focus
-			var page := council.sheet.get_global_rect()
-			conversation = dialogue_clearance(arm * view, visitor, speaker, get_viewport().get_visible_rect().size, page, camera.fov)
+	var turn := 0.
 	if reduced or not hud.visible or not booted or in_combat:
 		dialogue_offset = Vector3.ZERO
+		dialogue_yaw = 0.
 	else:
-		dialogue_offset = dialogue_offset.lerp(conversation, 1. - exp(-dt * 9.))
+		if council.visible and not council.right_page and is_instance_valid(council.speaker.get("eyes")):
+			var eyes: MeshInstance3D = council.speaker.eyes
+			var leader = actors[state.party[int(state.leader)].id]
+			var rig: Node3D = council.speaker.rig
+			if rig.is_visible_in_tree() and leader.bones:
+				var visitor: Vector3 = leader.bones.face_position() - focus
+				var speaker := eyes.to_global(eyes.get_aabb().get_center()) - focus
+				var page := council.sheet.get_global_rect()
+				turn = dialogue_turn(arm, rig.global_position - leader.global_position)
+				var framing := arm.rotated(Vector3.UP, turn)
+				conversation = dialogue_clearance(framing * view, visitor, speaker, get_viewport().get_visible_rect().size, page, camera.fov)
+		var ease := 1. - exp(-dt * 9.)
+		dialogue_yaw = lerpf(dialogue_yaw, turn, ease)
+		dialogue_offset = dialogue_offset.lerp(conversation, ease)
+		arm = arm.rotated(Vector3.UP, dialogue_yaw)
 	if dialogue_offset.length_squared() > .000001:
 		focus += Vector3.UP.cross(arm).normalized() * dialogue_offset.x
 		focus += arm.cross(Vector3.UP.cross(arm)).normalized() * dialogue_offset.z

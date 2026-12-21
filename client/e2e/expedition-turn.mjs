@@ -713,8 +713,16 @@ for (const [hero, skill] of subjects) {
       }
       await page.keyboard.up(strafe);
       await page.keyboard.press("z");
+      const aligned = process.argv.includes("--speaker-front");
+      if (aligned) {
+        await page.mouse.move(590, 342);
+        await page.mouse.down();
+        await page.mouse.move(329, 342, { steps: 12 });
+        await page.mouse.up();
+      }
       await capture("approach");
-      await page.keyboard.press("f");
+      if (aligned && !upright) await page.mouse.click(1140, 676);
+      else await page.keyboard.press("f");
       await capture("offer");
       const offered = await command("");
       assert.equal(offered.council.quest, entry.name);
@@ -781,7 +789,7 @@ for (const [hero, skill] of subjects) {
       assert(after < 9, "Camera did not return after Escape");
       if (process.argv.includes("--reduced"))
         assert(during < 9, "Conversation moved the reduced motion view");
-      else if (strafe === "e")
+      else if (aligned || strafe === "e")
         assert(during > 12, "Speaker stayed behind the quest panel");
       assert.deepEqual(errors, []);
       continue;

@@ -137,10 +137,14 @@ func _test_dialogue_view() -> void:
 			for i in 16:
 				for distance: float in [1., 2., 3.5]:
 					var speaker := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.) * distance + Vector3.UP * 1.1
-					var offset := Expedition.dialogue_clearance(arm, visitor, speaker, size, page, camera.fov)
-					var focus := Vector3.UP.cross(arm).normalized() * offset.x
-					focus += arm.cross(Vector3.UP.cross(arm)).normalized() * offset.z
-					camera.position = focus + arm + arm.normalized() * offset.y
+					var turn := Expedition.dialogue_turn(arm, speaker - visitor)
+					var framing := arm.rotated(Vector3.UP, turn)
+					var across := Vector3.UP.cross(framing).normalized()
+					assert(absf((speaker - visitor).dot(across)) >= minf(.92 * distance, 1.08) - .001)
+					var offset := Expedition.dialogue_clearance(framing, visitor, speaker, size, page, camera.fov)
+					var focus := across * offset.x
+					focus += framing.cross(across).normalized() * offset.z
+					camera.position = focus + framing + framing.normalized() * offset.y
 					camera.look_at(focus)
 					for face: Vector3 in [visitor, speaker]:
 						var pixel := camera.unproject_position(face)
