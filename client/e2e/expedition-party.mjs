@@ -283,7 +283,8 @@ try {
     }
     assert.deepEqual(errors, []);
   } else if (process.argv.includes("--reopen-profile")) {
-    await page.keyboard.press("t");
+    if (process.argv.includes("--mouse")) await page.keyboard.press("t");
+    else await page.touchscreen.tap(271, 688);
     await shot("orders");
     await click(310, 483);
     await snapshot((f) => f.party.every((h) => h.tactic.switch === "auto"));

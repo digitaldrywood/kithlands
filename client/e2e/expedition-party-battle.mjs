@@ -1253,7 +1253,9 @@ try {
       else if (portrait) await page.touchscreen.tap(43, 30 + index * 47);
       else await page.keyboard.press("F" + (index + 1));
       if (index !== 0 || key === "2") await waitFor((f) => f.leader === index);
-      await useSkill(key);
+      if (portrait && !tall)
+        await page.touchscreen.tap(211 + 46 * (Number(key) - 1), 973);
+      else await useSkill(key);
       await page.waitForTimeout(650);
       await shot("hybrids-" + key);
     }
