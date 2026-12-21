@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Ashfall Orchard lanes
+
+Build bbc0ac94 carries the [orchard paving](proofs/expedition-orchardlane-h11KHum9/README.md) to the nursery and kiln rims. The curved lanes have irregular firebrick edges, staggered joints, dark stone centres and brass diamonds. They use the kiln surface without vent glow or straight wagon ruts. Navigation and saves are unchanged.
+
+The headless field_exterior_test.gd run checked path material assignment across nine homelands, both rim distances, slope alignment, finish channels and a single lane mesh surface. Browser comparisons matched 14 views, including the new bend camera. The two local servers returned matching release packs and both dev saves matched their backups. The Mac build passed signature verification and headless arrival. Native Metal visual comparison remains open.
+
 ## December 20 · Steering a spirit by touch
 
 Build 687622df restores the [movement stick](proofs/expedition-spiritstick-IXZMwPNl/steering.webp) without combat controls during the spirit walk. It sits above Saves in [portrait](proofs/expedition-spiritstick-IXZMwPNl/spirit-closed.webp). Opening the [map while steering](proofs/expedition-spiritstick-IXZMwPNl/steering-map.webp) releases the stick. Reclaiming returns the [field controls](proofs/expedition-spiritstick-IXZMwPNl/alive.webp).

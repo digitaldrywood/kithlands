@@ -873,7 +873,7 @@ Each region must feel like a distinct civilization with its own:
 
 Develop substantial, explorable regions containing:
 
-- [ ] Villages and settlements · [Ashfall’s kiln approaches](proofs/expedition-field-wTBBFae4/ashfall.webp) have uneven leaf and clinker deposits.
+- [ ] Villages and settlements · [Orchard paths meet both courtyards](EXPEDITION_PROGRESS.md#december-20--ashfall-orchard-lanes) · [Ashfall’s kiln approaches](proofs/expedition-field-wTBBFae4/ashfall.webp) have uneven leaf and clinker deposits.
 - [x] Roads and trails · [18 map shortcuts and nine level-one journeys](proofs/expedition-trails-ff7XRNb4/README.md).
 - [ ] Rivers and lakes · [Mill current and spray](proofs/expedition-foam-5SV2cHV4/README.md) reviewed on Mac and Chrome. Wider shoreline and lake review remains open.
 - [ ] Mountains and valleys · [Terrain edges and ridgelines](proofs/expedition-horizon-QarEUsVA/README.md) checked in the Far Roads.
