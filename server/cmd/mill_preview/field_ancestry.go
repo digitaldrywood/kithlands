@@ -77,7 +77,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 	default:
 		for i := range f.Foes {
 			e := &f.Foes[i]
-			if e.Returning || e.HP <= 0 || e.dist(center) > s.Radius || !f.mesh.clear(center, e.point) {
+			if !f.heritageHits(s, center, e) {
 				continue
 			}
 			switch s.ID {
@@ -96,6 +96,36 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 			f.hit(e, owner, s.Strength+f.heroLevel(f.Lineup[owner]), "attack")
 		}
 	}
+}
+
+func (f *fieldSession) heritageHits(s ancestralSkill, center point, e *foeState) bool {
+	return !e.Returning && e.HP > 0 && e.dist(center) <= s.Radius && f.mesh.clear(center, e.point)
+}
+
+func (f *fieldSession) heritageCounter(s ancestralSkill, target *foeState, avoidPull bool) bool {
+	switch s.ID {
+	case "bedrock", "tide":
+		return f.guardNeeded(target, s.fieldSkill) && s.Seconds >= target.Remaining+combatStep
+	case "gale", "quake", "rime":
+		center := f.anchor()
+		if s.Range > 0 {
+			center = target.point
+		}
+		if !f.heritageHits(s, center, target) {
+			return false
+		}
+		if !avoidPull {
+			return true
+		}
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if !e.Chasing && f.heritageHits(s, center, e) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func (f *fieldSession) emberTick(dt float64) {

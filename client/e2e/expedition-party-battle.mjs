@@ -48,7 +48,8 @@ const [groundSpell] = groundSpells;
 const ricochet = process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
-const court = process.argv.includes("--court");
+const heritageCounter = process.argv.includes("--heritage-counter");
+const court = heritageCounter || process.argv.includes("--court");
 const preview = process.argv.includes("--preview");
 if (preview) assert(court, "Use --preview with --court");
 const belfry = process.argv.includes("--belfry");
@@ -128,6 +129,7 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
     ...process.env,
     [destination]: save,
     KITHLANDS_PREVIEW_TARGET: preview ? previewTarget : "",
+    KITHLANDS_COURT_HERITAGE: heritageCounter ? "1" : "",
   },
   stdio: "inherit",
 });
@@ -1388,6 +1390,18 @@ try {
     }
     assert.deepEqual(errors, []);
     console.log("PASS · Preview matched selection without pursuit");
+  } else if (heritageCounter) {
+    await enterCourt();
+    const prompt = await waitFor((f) => f.counter === "quake");
+    assert.equal(prompt.focus, "vault_hound");
+    await shot("bell");
+    await useSkill("9");
+    const broken = await waitFor((f) => f.stunLeft > 0);
+    assert.equal(broken.focus, "vault_hound");
+    assert(!broken.counter && !broken.warning);
+    await shot("broken");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Sol interrupted Vesper with Cloister Bell");
   } else if (court) {
     const opening = await enterCourt();
     if (process.argv.includes("--inspect-party")) {

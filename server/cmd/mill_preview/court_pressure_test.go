@@ -406,12 +406,21 @@ func TestCourtFixture(t *testing.T) {
 		f.wakeLock("captain")
 		f.warp(f.place(steward).point.add(point{Z: -10.8}))
 	case "", "vault_hound":
-		p := arriveAtCourt(t, [3]string{"alden", "kest", "oren"}, 7331)
+		team := [3]string{"alden", "kest", "oren"}
+		heritage := os.Getenv("KITHLANDS_COURT_HERITAGE") == "1"
+		if heritage {
+			team[tank] = "sol"
+		}
+		p := arriveAtCourt(t, team, 7331)
 		p.visit("amber_arch")
 		if p.v.Combat || p.f.Marks["kill:warden_hound"] != 0 {
 			t.Fatal("expected an unengaged boss")
 		}
 		f = p.f
+		if heritage {
+			f.Cooldowns["interrupt"], f.Cooldowns["guard"] = 20, 20
+			f.Mana[tank] = 100
+		}
 	default:
 		t.Fatal("unknown preview target", want)
 	}

@@ -2,6 +2,110 @@ package main
 
 import "testing"
 
+func heritageWarning(t *testing.T, hero string) (*fieldSession, *foeState) {
+	t.Helper()
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.unlock(hero)
+	f.awardXP(f.rules.Levels[5])
+	f.swap(hero)
+	f.handoff(f.roleIndex(f.roleOrder(f.hero(hero).Role)))
+	e := positionParty(f, point{X: 2})
+	e.HP, e.MaxHP = 900, 900
+	f.Cooldowns["interrupt"], f.Cooldowns["guard"] = 8, 8
+	f.markCast(e, "Sweep", 1.5, 3, f.anchor())
+	return f, e
+}
+
+func TestHeritageCounter(t *testing.T) {
+	for _, hero := range []string{"brin", "fenn", "kest", "sol", "vara", "alden", "mira", "rook", "oren"} {
+		t.Run(hero, func(t *testing.T) {
+			f, e := heritageWarning(t, hero)
+			s := f.ancestralAbility()
+			check := func(want string) {
+				t.Helper()
+				got := ""
+				for _, skill := range f.frame(false).Skills {
+					if skill.Counter {
+						got += skill.ID
+					}
+				}
+				if got != want {
+					t.Fatalf("got %q, want %q, readiness %q", got, want, f.ancestralAbility().Reason)
+				}
+			}
+			switch s.ID {
+			case "bedrock", "tide":
+				f.Shield = 3
+				check("")
+				f.Shield = 0
+				e.Remaining = s.Seconds + .1
+				check("")
+				e.Remaining = 1.5
+			case "gale", "quake", "rime":
+				near := e.point
+				e.X = 12
+				check("")
+				e.point = near
+				f.mesh = makeMesh([]fieldRect{{W: 48, D: 48}}, []fieldRect{{point: point{X: 1}, W: .4, D: 2}})
+				check("")
+				f.mesh = makeMesh([]fieldRect{{W: 48, D: 48}}, nil)
+				idle := *e
+				idle.ID, idle.Chasing = "bystander", false
+				idle.endWindup()
+				f.Foes = append(f.Foes, idle)
+				check("")
+				f.Foes = f.Foes[:1]
+				e = &f.Foes[0]
+			default:
+				check("")
+				return
+			}
+			check(s.ID)
+			f.Cooldowns["interrupt"] = 0
+			check("interrupt")
+			f.Cooldowns["interrupt"] = 8
+			f.Cooldowns[s.ID] = 2
+			check("")
+			f.Cooldowns[s.ID] = 0
+			f.Mana[f.Leader] = 0
+			check("")
+			f.Mana[f.Leader] = 100
+			check(s.ID)
+			if !f.expiredCounter(s.ID, e.Remaining) || f.expiredCounter(s.ID, e.Remaining-.01) {
+				t.Fatal("incorrect heritage counter deadline", s.ID)
+			}
+			f.cast(s.ID)
+			if f.Cooldowns[s.ID] <= 0 || e.Remaining > 0 && !f.shieldCoversImpact(e) {
+				t.Fatal("suggested response failed", s.ID, e.Remaining, f.Shield)
+			}
+		})
+	}
+}
+
+func TestHeritageCounterDeadline(t *testing.T) {
+	for _, hero := range []string{"brin", "fenn", "kest", "sol", "vara"} {
+		t.Run(hero, func(t *testing.T) {
+			for _, early := range []bool{false, true} {
+				f, e := heritageWarning(t, hero)
+				f.Attack = [3]float64{10, 10, 10}
+				e.Remaining = fieldPulse.Seconds()
+				if early {
+					e.Remaining += .001
+				}
+				s := f.ancestralAbility()
+				hp := f.Progress.HP[f.Leader]
+				pulse(f, fieldCommand{Action: s.ID})
+				used := f.Cooldowns[s.ID] > 0
+				if used != early || !early && (f.Progress.HP[f.Leader] >= hp || f.Shield > 0 || e.Stun > 0) {
+					t.Fatalf("early=%t used=%t hp=%v shield=%v stun=%v", early, used, f.Progress.HP, f.Shield, e.Stun)
+				}
+			}
+		})
+	}
+}
+
 func TestFieldAncestry(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		t.Run(h.ID, func(t *testing.T) {

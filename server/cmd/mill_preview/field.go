@@ -1043,8 +1043,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			f.previewDirectedMend(frame.Skills[i], frame.Party)
 		}
 	}
-	f.counterHint(frame.Skills)
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
+	f.counterHint(frame.Skills)
 	for _, site := range f.world.Sites {
 		if action, ok := f.siteAction(site); ok {
 			site = f.guideSite(site)

@@ -273,6 +273,14 @@ func (f *fieldSession) expiredCounter(id string, dt float64) bool {
 				return true
 			}
 		}
+	default:
+		if id != "" && id == f.rules.Ancestry[f.Lineup[f.Leader]].ID {
+			e := f.foe(f.Target)
+			if e != nil && e.Remaining <= dt+impactTolerance && f.threatensParty(e) {
+				s := f.ancestralAbility()
+				return s.Reason == "" && f.heritageCounter(s, e, false)
+			}
+		}
 	}
 	return false
 }
@@ -1490,6 +1498,7 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 		return
 	}
 	fallback := -1
+	heritage := f.rules.Ancestry[f.Lineup[f.Leader]]
 	for i, s := range skills {
 		if !s.Learned || s.Locked || s.Reason != "" || s.Remaining > 0 {
 			continue
@@ -1500,6 +1509,10 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 			return
 		case "guard":
 			if f.guardNeeded(e, s) {
+				fallback = i
+			}
+		case heritage.ID:
+			if fallback < 0 && f.heritageCounter(heritage, e, true) {
 				fallback = i
 			}
 		}
