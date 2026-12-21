@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -206,6 +207,12 @@ func TestNearestTurnIn(t *testing.T) {
 		t.Helper()
 		v := f.frame(false)
 		_, note := f.resumeNote()
+		q := slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })
+		if q < 0 || f.questBook[q].ReturnNote == "" || !slices.ContainsFunc(v.Quests, func(row journalEntry) bool {
+			return row.ID == id && row.Ready && row.Description == f.questBook[q].ReturnNote
+		}) {
+			t.Fatalf("missing return directions for %s", id)
+		}
 		if v.Guidance != id || note != label {
 			t.Fatalf("expected %s / %s, got %s / %s", id, label, v.Guidance, note)
 		}
