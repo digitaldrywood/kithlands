@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Overlapping warnings
+
+In 133fe5bc Alden has 74 HP. The Steward will hit for 45 and the moth for 29. The striped segment shows the next loss, amber shows the rest, and the timer counts down to the first hit. Hover the party frame or press and hold to see both amounts. Compare [desktop](proofs/expedition-chain-FzPJUV8k/desktop-chain.webp) and [portrait](proofs/expedition-chain-FzPJUV8k/portrait-chain.webp) with the remaining lethal hit on [desktop](proofs/expedition-chain-FzPJUV8k/desktop-follow-up.webp) and [portrait](proofs/expedition-chain-FzPJUV8k/portrait-follow-up.webp). These forecasts assume everyone stays put and no heal intervenes. Hits due within the next full 50 ms combat step share one warning. Shorter steps can resolve them separately.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22599 --chain` with and without `--tall`, the headless `field_resume_test`, `field_notice_test` and `field_reticle_test`, six Vitest checks for battle layout and contact effects, the client build and a headless launch of the signed local Mac build. Both live browser packages matched the export and both development saves matched their backups.
+
 ## December 21 · One impact for Rockfall
 
 In bc8f096d the Copper Thief’s Rockfall no longer sends a second streak from the caster to a hero more than 2.7 m away. Compare [before](proofs/expedition-rockfall-8jHCS3Jo/before.webp) with [the ground impact](proofs/expedition-rockfall-8jHCS3Jo/impact.webp), [reduced motion](proofs/expedition-rockfall-8jHCS3Jo/reduced.webp) and [stepping clear on touch](proofs/expedition-rockfall-8jHCS3Jo/dodge.webp). The browser recorded [18 trail draws before and zero after](proofs/expedition-rockfall-8jHCS3Jo/draws.json). Standing still cost 19 HP in both builds. Moving clear preserved all 35 HP. The enemy's [ordinary throw](proofs/expedition-rockfall-8jHCS3Jo/lane.webp) and the hunter’s return shot still use projectiles. The probe samples the lane before replay because starting the drill again also draws the warmup materials.
