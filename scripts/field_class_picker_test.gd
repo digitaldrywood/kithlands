@@ -136,6 +136,7 @@ func _run() -> void:
 	for i in options.size():
 		options[i].lesson.merge({"max_hp": 35 - i, "power": 3, "armor": 4, "reach": 1.75})
 	gallery.roster = [hero]
+	gallery.race_names = ["Human"]
 	gallery.index = 0
 	var frame := {"creating": true, "roster": [hero]}
 	gallery._set_entering(true)
@@ -178,8 +179,14 @@ func _run() -> void:
 			for tab in gallery.compare_tabs:
 				assert(tab.visible and gallery.card.encloses(tab.get_rect()))
 				assert(not tab.get_rect().intersects(gallery.comparisons[0].get_rect()))
-			gallery.compare_tabs[1].pressed.emit()
-			assert(gallery.show_skills and "8 mana" in gallery.comparisons[0].accessibility_name)
+			gallery.compare_tabs[Founding.Comparison.OUTFITS].pressed.emit()
+			assert(gallery.crop.visible and gallery.outfits)
+			assert(gallery.next_outfit.disabled and gallery.take_outfit.disabled)
+			assert(not gallery.next_outfit.get_rect().intersects(gallery.take_outfit.get_rect()))
+			assert(gallery.card.encloses(gallery.take_outfit.get_rect()))
+			assert(not gallery.comparisons.any(func(row): return row.visible))
+			gallery.compare_tabs[Founding.Comparison.SKILLS].pressed.emit()
+			assert(gallery.comparison == Founding.Comparison.SKILLS and "8 mana" in gallery.comparisons[0].accessibility_name)
 			previous = Rect2()
 			for i in gallery.comparisons.size():
 				var row := gallery.comparisons[i]
@@ -197,7 +204,7 @@ func _run() -> void:
 				assert(gallery.path == i and gallery.comparing)
 				assert(row.accessibility_name == gallery.classes[i].accessibility_name)
 			gallery.compare_button.pressed.emit()
-			assert(not gallery.compare_tabs[0].visible and not gallery.show_skills)
+			assert(not gallery.compare_tabs[0].visible and gallery.comparison == Founding.Comparison.STATS)
 			assert(not gallery.comparing and gallery.crop.visible and gallery.armor_button.visible)
 			assert(gallery.path == count - 1)
 			gallery.show()

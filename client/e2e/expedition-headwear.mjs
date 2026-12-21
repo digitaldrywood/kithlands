@@ -88,7 +88,8 @@ try {
   const homelands = process.argv.includes("--homelands");
   const releases = process.argv.includes("--releases");
   const practice = releases || process.argv.includes("--practice");
-  const compare = process.argv.includes("--compare");
+  const outfits = process.argv.includes("--outfits");
+  const compare = outfits || process.argv.includes("--compare");
   const allPaths = process.argv.includes("--paths");
   const crests = process.argv.includes("--crests");
   const faces = crests || process.argv.includes("--faces");
@@ -383,6 +384,65 @@ try {
       if (touch) await toggle();
       else await page.keyboard.press("Escape");
       await shot("compare-model");
+      if (outfits) {
+        await choosePath(0, paths.length);
+        await toggle();
+        await press(touch ? 579 : 624, 101);
+        const caption = (selected) =>
+          page.screenshot({
+            clip: {
+              x: (touch ? 376 : 421) + (selected ? 0 : 220),
+              y: 448,
+              width: 218,
+              height: 36,
+            },
+          });
+        await shot("outfits");
+        const warden = await caption(true);
+        const hunter = await caption(false);
+        await press(touch ? 482 : 525, 511);
+        await shot("robe");
+        assert(warden.equals(await caption(true)), "Preview changed class");
+        assert(!hunter.equals(await caption(false)), "Preview did not advance");
+        await press(touch ? 482 : 525, 511);
+        await shot("plate");
+        if (!touch) {
+          await page.mouse.move(530, 310);
+          await page.mouse.down();
+          await page.mouse.move(738, 310, { steps: 12 });
+          await page.mouse.up();
+          await shot("reverse");
+        }
+        for (const [i, founder] of (
+          await (await first).json()
+        ).roster.entries()) {
+          if (i === 0) continue;
+          await press(
+            (touch ? 74 : 101) + 112 * (i % 3),
+            196 + 111 * Math.floor(i / 3),
+          );
+          await shot("pair-" + founder.id, 1100);
+          if (!touch) {
+            const previews = new Set();
+            const current = await caption(true);
+            for (let next = 1; next < founder.classes.length; next++) {
+              previews.add((await caption(false)).toString("base64"));
+              await press(525, 511);
+              await page.waitForTimeout(240);
+              assert(current.equals(await caption(true)), founder.id);
+            }
+            assert.equal(previews.size, founder.classes.length - 1, founder.id);
+          }
+        }
+        await press(touch ? 74 : 101, 196);
+        await shot("revisit");
+        await choosePath(0, paths.length);
+        await press(touch ? 482 : 525, 511);
+        await shot("choice");
+        assert(hunter.equals(await caption(false)), "Wrong outfit on return");
+        await press(touch ? 705 : 747, 511);
+        await shot("swapped");
+      }
     }
     if (homelands) {
       const roster = (await (await first).json()).roster;

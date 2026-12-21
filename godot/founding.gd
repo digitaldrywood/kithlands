@@ -103,7 +103,16 @@ var armor_button: Button
 var compare_button: Button
 var comparisons: Array[Button] = []
 var compare_tabs: Array[Button] = []
-var show_skills := false
+enum Comparison { OUTFITS, STATS, SKILLS }
+const PAGES := ["Outfits", "Stats", "Skills"]
+var comparison := Comparison.STATS
+var outfits: bool:
+	get:
+		return comparison == Comparison.OUTFITS
+var alternate := 1
+var twin: PreviewActor
+var next_outfit: Button
+var take_outfit: Button
 var comparing := false
 var heritage_button: Button
 var heritage := false
@@ -192,8 +201,12 @@ func _ready() -> void:
 		heroes.append(_button(_choose.bind(i)))
 	compare_button = _button(_toggle_comparison)
 	compare_button.accessibility_name = "Compare starting equipment and stats"
-	for label in ["Stats", "Skills"]:
-		var tab := _button(_compare_page.bind(label == "Skills"))
+	next_outfit = _button(_cycle_outfit)
+	take_outfit = _button(_take_outfit)
+	next_outfit.hide()
+	take_outfit.hide()
+	for label in PAGES:
+		var tab := _button(_compare_page.bind(compare_tabs.size()))
 		tab.accessibility_name = "Compare " + label.to_lower()
 		tab.hide()
 		compare_tabs.append(tab)
@@ -332,9 +345,81 @@ func _redress(distance: float) -> void:
 	_zoom(distance)
 
 
-func _compare_page(skills: bool) -> void:
-	show_skills = skills
+func _compare_page(page: Comparison) -> void:
+	comparison = page
+	_sync_outfits()
+	_layout_classes()
 	panel.queue_redraw()
+
+
+func _cycle_outfit() -> void:
+	var count: int = roster[index].classes.size()
+	alternate = (alternate + 1) % count
+	if alternate == path:
+		alternate = (alternate + 1) % count
+	_sync_outfits()
+	panel.queue_redraw()
+
+
+func _take_outfit() -> void:
+	var selected := alternate
+	alternate = path
+	_specialize(selected)
+
+
+func _sync_outfits() -> void:
+	if twin and (not outfits or not actor or twin.kind != actor.kind):
+		twin.hide()
+		twin.queue_free()
+		twin = null
+	crop.visible = not comparing or outfits
+	figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS if crop.visible else SubViewport.UPDATE_DISABLED
+	preview.tooltip_text = "Drag to turn both outfits" if outfits else "Drag to turn. Pinch or scroll to zoom."
+	for disk in figures.get_children():
+		if disk is MeshInstance3D:
+			disk.scale.x = 1.76 if outfits else 1.
+	next_outfit.disabled = not actor
+	take_outfit.disabled = not actor
+	if not actor:
+		return
+	if not outfits:
+		actor.position.x = 0.
+		actor.goal.x = 0.
+		_zoom(zoom)
+		return
+	var h: Dictionary = roster[index]
+	if alternate == path or alternate >= h.classes.size():
+		alternate = (path + 1) % h.classes.size()
+	var option: Dictionary = h.classes[alternate]
+	if not twin:
+		twin = _mannequin(h)
+	twin.attire.refresh([], option.role, option.title, option)
+	twin.rotation.y = actor.rotation.y
+	var span := maxf(4.12, height * 1.36) * (1.09 if h.id in ["sol", "brin"] else 1.)
+	camera.size = span
+	camera.h_offset = 0.
+	camera.v_offset = 0.
+	framing = 0.
+	var focus := Vector3.UP * (span * .182)
+	camera.position = focus + Vector3(0., 1., 7.)
+	camera.look_at(focus)
+	camera.environment.ambient_light_energy = studio_ambient
+	actor.position.x = -span * .224
+	actor.goal.x = actor.position.x
+	twin.position.x = -actor.position.x
+	twin.goal.x = twin.position.x
+	next_outfit.accessibility_name = "Next outfit after " + option.title
+	take_outfit.accessibility_name = "Select " + option.title + ", " + option.starter_armor + ", " + _weapon(option)
+
+
+func _mannequin(h: Dictionary) -> PreviewActor:
+	var model := PreviewActor.new()
+	figures.add_child(model)
+	model.spawn({"id": h.id, "hero_id": h.id, "appearance": _code(), "x": 0, "z": 0}, false)
+	model.set_headwear(headwear[accessory].id)
+	model.ring.hide()
+	model.badge.hide()
+	return model
 
 
 func _toggle_comparison() -> void:
@@ -342,12 +427,12 @@ func _toggle_comparison() -> void:
 	if editing:
 		_toggle_style()
 	comparing = not comparing
-	show_skills = false
-	drag = false
+	comparison = Comparison.STATS
+	_reset_gesture()
 	compare_button.accessibility_name = "Show hero" if comparing else "Compare starting equipment and stats"
 	for b in turns + [armor_button, zoom_button, crop]:
 		b.visible = not comparing
-	figures.render_target_update_mode = SubViewport.UPDATE_DISABLED if comparing else SubViewport.UPDATE_ALWAYS
+	_sync_outfits()
 	_layout_classes()
 	panel.queue_redraw()
 
@@ -484,10 +569,10 @@ func _rotate(event: InputEvent) -> void:
 		if preview_touches.size() == 2:
 			pinch_span = maxf(1., _touch_span())
 			pinch_zoom = zoom
-	if event is InputEventMagnifyGesture and preview_touches.is_empty():
+	if not outfits and event is InputEventMagnifyGesture and preview_touches.is_empty():
 		_zoom(zoom * event.factor)
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if not outfits and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			_zoom(zoom + (.22 if event.button_index == zoom_in_button else -.22))
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		drag = event.pressed
@@ -496,7 +581,7 @@ func _rotate(event: InputEvent) -> void:
 		turn += event.relative.x * 0.014
 	if event is InputEventScreenDrag and preview_touches.has(event.index):
 		preview_touches[event.index] = event.position
-		if preview_touches.size() == 2:
+		if not outfits and preview_touches.size() == 2:
 			_zoom(pinch_zoom * _touch_span() / pinch_span)
 		elif pinch_span == 0.:
 			manual_angle = true
@@ -547,6 +632,11 @@ func _process(dt: float) -> void:
 	if actor and visible:
 		if not actor.practicing and resume_zoom > 0.:
 			_zoom(resume_zoom)
+		if twin:
+			actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-16 * dt))
+			twin.rotation.y = actor.rotation.y
+			actor.bones.portrait_weight = 0.
+			return
 		var heading := turn
 		# Make room for the extended arms. Keep the pedestal planted while
 		# the upper edge opens up for the longbow and raised staves.
@@ -594,6 +684,8 @@ func _set_entering(active: bool) -> void:
 func refresh(data: Dictionary, queued := false) -> void:
 	visible = data.get("creating", false) and not data.get("roster", []).is_empty()
 	if not visible:
+		if outfits:
+			_toggle_comparison()
 		figures.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	if begin.disabled and not queued:
@@ -645,6 +737,8 @@ func _choose(i: int) -> void:
 	if actor:
 		actor.queue_free()
 		actor = null
+		if outfits:
+			_sync_outfits()
 	manual_angle = false
 	turn = 0.55 if h.id == "fenn" else 0.19
 	nickname.placeholder_text = h.name
@@ -696,13 +790,8 @@ func _arrived(id: String, success: bool) -> void:
 	arrival.hide()
 	preview.show()
 	var h: Dictionary = roster[index]
-	actor = PreviewActor.new()
+	actor = _mannequin(h)
 	actor.sampled.connect(practice.queue_redraw)
-	figures.add_child(actor)
-	actor.spawn({"id": h.id, "hero_id": h.id, "appearance": _code(), "x": 0, "z": 0}, false)
-	actor.set_headwear(headwear[accessory].id)
-	actor.ring.hide()
-	actor.badge.hide()
 	actor.rotation.y = -0.22
 	height = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93, "rook": 3.32}.get(h.id, 3.19)
 	_head = actor.rig.find_child("Cowl", true, false) as MeshInstance3D
@@ -762,6 +851,8 @@ func _specialize(i: int) -> void:
 	var c: Dictionary = h.classes[i]
 	if actor:
 		actor.attire.refresh([], c.role, c.title, c)
+		if outfits:
+			_sync_outfits()
 	practice.disabled = not actor
 	practice.accessibility_name = "Preview " + c.lesson.name + ". " + c.lesson.description
 	practice.tooltip_text = "Preview " + c.lesson.name
@@ -887,14 +978,22 @@ func _layout_classes() -> void:
 		panel.move_child(button, practice.get_index())
 		comparisons.append(_button(_specialize.bind(classes.size())))
 		classes.append(button)
+	crop.position = card.position + Vector2(0, 48 if outfits else 0)
+	crop.size.y = 318 if outfits else 398
+	preview.position.y = -48 if outfits else 0
+	for b in [next_outfit, take_outfit]:
+		b.visible = outfits and count > 1
+		b.size = Vector2(213, 44)
+	next_outfit.position = card.position + Vector2(12, 409)
+	take_outfit.position = card.position + Vector2(233, 409)
 	for i in compare_tabs.size():
 		compare_tabs[i].visible = comparing
-		compare_tabs[i].position = card.position + Vector2(263 + 95 * i, 1)
+		compare_tabs[i].position = card.position + Vector2(168 + 95 * i, 1)
 		compare_tabs[i].size = Vector2(91, 44)
 	var stride := 382. / count
 	for i in comparisons.size():
 		var row := comparisons[i]
-		row.visible = comparing and i < count
+		row.visible = comparing and not outfits and i < count
 		row.position = card.position + Vector2(9, 70 + stride * i)
 		row.size = Vector2(card.size.x - 18, stride - 5)
 	var gap := 12. if count <= 3 else 6.
@@ -1206,12 +1305,16 @@ func _draw_comparison(h: Dictionary) -> void:
 	panel.draw_style_box(_style(INK, EDGE, 7), card.grow(4))
 	var x := card.position.x
 	var y := card.position.y
-	var title := "Lv %d   ·   %s" % [starting_level, h.ancestry]
-	_text(title, x + 8, y + 29, 247, _fit_size(bold, title, 247, 19), GOLD, true)
+	var title := "Lv %d   ·   %s" % [starting_level, race_names[index]]
+	_text(title, x + 8, y + 29, 150, _fit_size(bold, title, 150, 19), GOLD, true)
 	for i in compare_tabs.size():
-		var tab := _plate(compare_tabs[i], show_skills == (i == 1))
-		_text(["Stats", "Skills"][i], tab.position.x, tab.position.y + 28, tab.size.x, 17, GOLD, true)
-	if show_skills:
+		var tab := _plate(compare_tabs[i], i == comparison)
+		_text(PAGES[i], tab.position.x, tab.position.y + 28, tab.size.x, 17, GOLD, true)
+	if outfits:
+		if actor:
+			_draw_outfits(h)
+		return
+	if comparison == Comparison.SKILLS:
 		_draw_skill_comparison(h)
 		return
 	var labels := ["Class", "HP", "Power", "Armor", "Reach"]
@@ -1241,6 +1344,22 @@ func _draw_comparison(h: Dictionary) -> void:
 			armor += " (up to " + option.armor_type + ")"
 		var gear := "%s   ·   %s   ·   %s" % [option.role, _weapon(option), armor]
 		_text(gear, x + 18, mid + 27, 422, _fit_size(regular, gear, 422, 16), Color(ROLE[option.role]))
+
+
+func _draw_outfits(h: Dictionary) -> void:
+	for i in 2:
+		var option: Dictionary = h.classes[path if i == 0 else alternate]
+		var x := card.position.x + 9 + 220 * i
+		var y := card.position.y + 380
+		var tint := GOLD if i == 0 else MILK
+		_text("Selected" if i == 0 else "Preview", x, card.position.y + 72, 220, 16, tint, true)
+		_text(option.title, x, y, 220, _fit_size(bold, option.title, 220, 19), tint, true)
+		var kit := "%s · %s" % [option.starter_armor, _weapon(option)]
+		_text(kit, x, y + 20, 220, _fit_size(regular, kit, 220, 16), DIM)
+	for b in [next_outfit, take_outfit]:
+		var box := _plate(b, false)
+		var label := "Next outfit" if b == next_outfit else "Select " + str(h.classes[alternate].title)
+		_text(label, box.position.x, box.position.y + 28, box.size.x, _fit_size(bold, label, 200, 17), GOLD, true)
 
 
 func _draw_skill_comparison(h: Dictionary) -> void:
