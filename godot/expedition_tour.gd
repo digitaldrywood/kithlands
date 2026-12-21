@@ -165,7 +165,34 @@ func _check_first_quest() -> bool:
 	var accepted := func():
 		var current: Dictionary = game.state.story
 		return not game.council.visible and current.id == story.id and not current.get("offer") and current.action != story.action
-	return await _await_snapshot(accepted, "first quest acceptance " + story.id)
+	if not await _await_snapshot(accepted, "first quest acceptance " + story.id):
+		return false
+	return await _check_story_map()
+
+
+func _check_story_map() -> bool:
+	var story: Dictionary = game.state.story
+	var speaker: String = story.get("reminder_site", "")
+	var link := "reminder:" + speaker
+	var chart = game.atlas
+	var book = game.bag
+	var start: Vector2 = chart.center
+	var guidance: String = game.state.guidance
+	await key(KEY_J)
+	if not speaker or not book.visible or book.selection != "quests/" + story.id or ("[url=" + link + "]") not in book.lore.text:
+		push_error("Missing story help in first quest journal for " + story.id)
+		return false
+	book.lore.meta_clicked.emit(link)
+	await get_tree().process_frame
+	chart.compass.inspect(chart)
+	if book.visible or not chart.expanded or chart.service.get("id") != speaker or chart.compass.target_id != speaker:
+		push_error("Missing story speaker on map for " + story.id)
+		return false
+	await key(KEY_ESCAPE)
+	if chart.expanded or book.visible or chart.service or chart.center != start or game.state.get("path") or game.state.guidance != guidance:
+		push_error("Story help changed position, guidance or open panels for " + story.id)
+		return false
+	return true
 
 
 func run(parent: Node, file: String) -> void:
