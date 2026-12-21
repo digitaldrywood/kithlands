@@ -123,19 +123,52 @@ func garden(region: Node, room: Dictionary) -> void:
 		)
 
 
+static func tracker(info: Dictionary, quest: Dictionary, fallback: String) -> String:
+	var lights := int(info.get("lights", 0))
+	if not info.get("court") or lights == 7 or quest.get("action", "").trim_prefix("use:") not in TREES:
+		return fallback
+	var count := 0
+	for bit in TREES.size():
+		if lights & (1 << bit):
+			count += 1
+	return "Trees lit    %d/%d" % [count, TREES.size()]
+
+
+static func guide_box(w: float, height: float, notice: bool) -> Rect2:
+	if w < 940:
+		var width := minf(386., w - 326.)
+		return Rect2(w - width - 14., 220., width, height)
+	var width := minf(484., w - 630.)
+	return Rect2((w - width) * .5, 96. if notice else 66., width, height)
+
+
 static func guide(hud: Node, w: float) -> void:
-	if hud.info.get("court", "") and hud.foe.is_empty() and w > 855:
-		var extent := minf(520, w - 558)
-		var row := Rect2((w - extent) / 2, 70, extent, 24)
-		var text := str(hud.info.court).split("   •   ", true, 1)
-		hud._box(
-			Rect2(
-				row.position - Vector2(8, 4), Vector2(extent + 16, 80 if text.size() > 1 else 32)
-			),
-			hud.BRASS
-		)
-		hud._text(row, text[0], 16, hud.GOLD)
-		if text.size() > 1:
-			for line in hud._lines(text[1], extent, 15):
-				row.position.y += 22
-				hud._text(row, line, 15, hud.LIGHT)
+	if not hud.info.get("court") or not hud.foe.is_empty():
+		return
+	var text := str(hud.info.court).split("   •   ", true, 1)
+	var notice: bool = hud.toast_left > 0. and hud.toast and hud.hovered < 0
+	var box := guide_box(w, 34., notice)
+	if text.size() == 1:
+		hud._box(box, hud.BRASS)
+		hud._text(box, text[0], 16, hud.GOLD)
+		return
+	var lines: PackedStringArray = hud._lines(text[1], box.size.x - 20., 14)
+	box.size.y += 42. if lines[1] else 24.
+	hud._box(box, hud.BRASS)
+	var lights := int(hud.info.get("lights", 0))
+	var step := (box.size.x - 12.) / TREES.size()
+	for bit in TREES.size():
+		var lit := (lights & (1 << bit)) != 0
+		var at := box.position + Vector2(6. + step * (bit + .5), 18.)
+		var icon := at - Vector2(38., 0.)
+		var tint: Color = hud.GOLD if lit else hud.LIGHT
+		hud.canvas.draw_circle(icon, 6., tint, lit, -1. if lit else 1.5, true)
+		if lit:
+			hud.canvas.draw_circle(icon, 2.5, Color("fff8d4"))
+		var label: String = hud.sites.get(TREES[bit], {}).get("name", str(bit + 1)) + (" lit" if lit else " off")
+		hud._text(Rect2(at - Vector2(25., 11.), Vector2(69., 22.)), label, 15, tint, HORIZONTAL_ALIGNMENT_LEFT)
+	var line := Rect2(box.position + Vector2(10., 30.), Vector2(box.size.x - 20., 19.))
+	for part in lines:
+		if part:
+			hud._text(line, part, 14, hud.LIGHT)
+			line.position.y += 18.

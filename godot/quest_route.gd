@@ -100,7 +100,7 @@ func refresh(hud, y: float) -> void:
 		order = command
 		caption = nearby.label + "  ›"
 		if site.kind == "dial" and quest.get("objective") == nearby.label and hud.info.get("lights") == 7:
-			caption = "Learn carving  ›"
+			caption = "Learn carving  ›" if quest.get("lessons") else "Interact here  ›"
 	else:
 		order = "map:" + destination
 		if nearby.is_empty() and site.get("kind") not in preload("res://wayfinder.gd").RESOURCE_KINDS:

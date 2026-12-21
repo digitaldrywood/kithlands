@@ -427,9 +427,16 @@ func _check_tracking() -> void:
 	route.refresh(hud, 10)
 	assert(route.caption == "Read Yew carving  ›" and route.order == "use:inn")
 	hud.info.lights = 7
+	hud.tracked.objective = "Sample Yew"
+	hud.info.nearby[0].label = hud.tracked.objective
+	route.refresh(hud, 10)
+	assert(route.caption == "Interact here  ›" and route.order == "use:inn")
+	hud.tracked.lessons = [{"id":"lesson:elm_key"}]
 	hud.tracked.objective = "Read Yew carving"
+	hud.info.nearby[0].label = hud.tracked.objective
 	route.refresh(hud, 10)
 	assert(route.caption == "Learn carving  ›" and route.order == "use:inn")
+	hud.tracked.erase("lessons")
 	hud.info.erase("lights")
 	hud.tracked.erase("objective")
 	route.pressed_order = route.order

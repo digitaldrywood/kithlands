@@ -14,5 +14,5 @@
     "yew_key":{"cast":"Snap of winter","counter":"dodge","opening":2.0,"line":"He waits for me under the yew. When his breath turns white, move at once. The frost comes fast."}
   },
   "links":[3,7,6],
-  "inscription":"Light all three. Turning a tree also toggles its neighbours in the row above."
+  "inscription":"Light all three. Each turn flips its neighbors too."
 }

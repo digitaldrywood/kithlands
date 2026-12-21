@@ -66,6 +66,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_SUPPER: supper ? "1" : "0",
     KITHLANDS_COUNCIL_TREE: shrine ?? "",
+    KITHLANDS_COUNCIL_SAP: process.argv.includes("--sap") ? "1" : "",
     KITHLANDS_COUNCIL_CARVING: carving ? carvingStage : "",
     KITHLANDS_COUNCIL_MERCHANT: merchant ? "1" : "0",
     KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
@@ -172,7 +173,34 @@ async function run() {
   if (shrine) {
     const site = shrine + "_key";
     const initial = await frame((f) => f.nearby?.some((s) => s.id === site));
+    assert.equal(initial.pinned, "orchard");
+    if (process.argv.includes("--sap")) {
+      assert.equal(initial.lights, 7);
+      const sample = initial.nearby.find((s) => s.id === site);
+      assert.equal(sample.label, "Sample Elm");
+      await shot("sample");
+      const next = frame(
+        (f) =>
+          f.quests?.some(
+            (q) => q.id === "orchard" && q.action === "use:ash_key",
+          ),
+        6000,
+      );
+      await page.mouse.click(130, 232);
+      assert.equal((await next).lights, 7);
+      await shot("sampled");
+      assert.deepEqual(errors, []);
+      return;
+    }
     assert(!initial.lights);
+    const guide = process.argv.includes("--court-guide");
+    if (guide) {
+      await page.waitForTimeout(1500);
+      await shot("guide");
+      await press("m");
+      await shot("map");
+      await press("m");
+    }
     await shot("dormant");
     const turned = frame((f) => f.lights > 0, 6000);
     await press("f");
@@ -182,6 +210,14 @@ async function run() {
     assert.equal(active.party[0].x, initial.party[0].x);
     assert.equal(active.party[0].z, initial.party[0].z);
     await shot("lit");
+    if (guide) {
+      await page.waitForTimeout(6900);
+      await shot("result");
+      await press("m");
+      await shot("map-after");
+      assert.deepEqual(errors, []);
+      return;
+    }
     await press("z");
     await page.waitForTimeout(900);
     await shot("detail");

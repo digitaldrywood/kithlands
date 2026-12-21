@@ -29,6 +29,10 @@ func _run() -> void:
 		assert(normal.is_normalized())
 	court.refresh(data)
 	assert(court.roots == roots, "Rebuilt the mesh on the next snapshot")
+	for width in [672., 688., 820., 939., 940., 1024., 1280.]:
+		var box := Court.guide_box(width, 76., true)
+		assert(box.position.x > 309. and box.end.x <= width - 12. and box.size.x >= 310.)
+		assert(box.position.y >= (220. if width < 940. else 96.))
 	_check_trees(court, data)
 	_check_caverns()
 	court.free()
@@ -106,6 +110,10 @@ func _check_trees(court, data: Dictionary) -> void:
 	var trees: Dictionary = court.shrines.duplicate()
 	for mask in 8:
 		data.lights = mask
+		var tracker := Court.tracker(data, {"action": "use:ash_key"}, "Sample Ash")
+		var count := [0, 1, 1, 2, 1, 2, 2, 3][mask] as int
+		assert(tracker == ("Sample Ash" if mask == 7 else "Trees lit    %d/3" % count))
+		assert(Court.tracker(data, {"action": "use:amber_exit"}, "Leave") == "Leave")
 		court.refresh(data)
 		for bit in Court.TREES.size():
 			assert(court.shrines[bit] == trees[bit])

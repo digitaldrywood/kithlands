@@ -1420,7 +1420,7 @@ func _guide() -> void:
 	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
 	if route.visible:
 		guide_bottom = route.get_rect().end.y
-		route.draw_goal(self, objective)
+		route.draw_goal(self, preload("res://amber_court.gd").tracker(info, tracked, objective))
 	else:
 		var lines := _lines(objective, area.size.x - 16, 15)
 		var box := Rect2(area.position, Vector2(276, 52 if lines[1] else 31))
@@ -1699,8 +1699,7 @@ func _paint_overlay() -> void:
 	var at_risk: bool = foe.has("exposed") and foe.get("remaining", 0.) > age
 	if not bag_open and (at_risk or warning or FOCUS.selectable_cast(self) or (toast_left > 0 and toast and hovered < 0)):
 		FOCUS.draw_notice(self, warning)
-	else:
-		# The room guide occupies the same strip as the victory message.
+	if not bag_open and not info.get("combat") and not warning and not at_risk:
 		preload("res://amber_court.gd").guide(self, w)
 	if not bag_open and reward_left > 0 and hovered < 0:
 		_reward()

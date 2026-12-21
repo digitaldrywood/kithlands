@@ -665,8 +665,18 @@ func TestCouncilFixture(t *testing.T) {
 		if site.Kind != "dial" {
 			t.Fatal("invalid court tree", tree)
 		}
-		f.questItem("accepted:orchard", 1)
+		f.questItem("done:watch", 1)
 		f.Marks["amber:turns"] = int(f.Seed % 7)
+		if os.Getenv("KITHLANDS_COUNCIL_SAP") == "1" {
+			f.questSite(f.place("ash_key"))
+			f.warp(f.place("hermit").point)
+			if f.lights() != 7 || !f.questAction("quest:accept:orchard") {
+				t.Fatal("missing sap offer")
+			}
+		} else {
+			f.questItem("accepted:orchard", 1)
+		}
+		f.Pinned = "orchard"
 		visitTree(site.point.add(point{Z: 1.6}))
 	} else if hunt := os.Getenv("KITHLANDS_COUNCIL_CARVING"); hunt != "" {
 		if id != "rook" && id != "vara" {

@@ -160,10 +160,17 @@ static func _button(a, box: Rect2, site: Dictionary):
 		text = preload("res://quest_route.gd").bearing(a.compass.bearing)
 		if not a.service and icon not in a.HOST_LABELS:
 			icon = "quest"
-	if not active and site.kind == "dial" and a.fog.known(a.world_point(site)):
+	if site.kind == "dial" and a.fog.known(a.world_point(site)):
 		var tree := _tree_status(site, int(a.frame.get("lights", 0)))
 		if tree:
-			text = tree
+			if active and box.size.y >= 38:
+				var center := box.get_center() + Vector2.RIGHT * (inset - 3)
+				var width := box.size.x - inset * 2 - 6
+				a.compass.icon(a, icon, ip, 29 if a.portrait else 22)
+				_label(a, center - Vector2(0, box.size.y * .22), tree, 17 if a.portrait else 14, width, a.GOLD)
+				_label(a, center + Vector2(0, box.size.y * .22), text, 15 if a.portrait else 12, width, a.IVORY)
+				return
+			text = tree + "   " + text if active else tree
 	a.compass.icon(a, icon, ip, 29 if a.portrait else 22)
 	_label(
 		a,
