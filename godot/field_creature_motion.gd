@@ -9,6 +9,10 @@ var _guardian: RefCounted
 var _native: RefCounted
 var _airborne := false
 var _draft := 0.
+var _climb := 0.
+var _fold := 0.
+var _climb_goal := 0.
+var _fold_goal := 0.
 var _recede := 0.
 var _cycle := 0.
 var _running := 0.
@@ -149,6 +153,19 @@ func bind(body: Node3D) -> void:
 					_parts[str(part.name)] = part
 
 
+func prepare_dive(info: Dictionary, reduced: bool) -> void:
+	var duration := float(info.get("duration", 0.))
+	var left := float(info.get("remaining", 0.))
+	if duration <= 0. or left <= 0. or info.get("radius", 0.) <= 0. or stun_left > 0.:
+		_climb_goal = 0.
+		_fold_goal = 0.
+		return
+	var progress := clampf(1. - left / duration, 0., 1.)
+	var weight := .32 if reduced else 1.
+	_climb_goal = smoothstep(0., .48, progress) * (1. - smoothstep(.72, 1., progress)) * weight
+	_fold_goal = smoothstep(.55, .92, progress) * weight
+
+
 func advance(
 	actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch: float, defer_pose := false, turn := 0.
 ) -> void:
@@ -171,6 +188,9 @@ func advance(
 	var contact := lerpf(.59, .32, _running)
 	var reach := lerpf(.47, .708, _running) if kind == "wolf" else lerpf(.291, .362, _running)
 	var step := distance * contact / reach
+	if kind == "bat":
+		_climb = lerpf(_climb, _climb_goal, 1. - exp(-dt * 14.))
+		_fold = lerpf(_fold, _fold_goal, 1. - exp(-dt * 19.))
 	if kind == "wolf":
 		stun_left = maxf(0., stun_left - dt)
 		_sag = lerpf(_sag, smoothstep(0., .23, stun_left), 1. - exp(-dt * 13.))
@@ -226,7 +246,8 @@ func advance(
 				pulse = phase * 9.6 + .72 * sin(phase * 3.) - .51 * _opening
 			elif actor.actor_id == "vault_ash":
 				pulse = phase * 19. + .41 * sin(phase * 5.)
-			var wing := sin(pulse) * .69 + .135 * sin(pulse * 2. + .4)
+			var wing := (sin(pulse) * .69 + .135 * sin(pulse * 2. + .4)) * (1. - .72 * _fold)
+			wing += .19 * _climb - .26 * _fold
 			body.position.y = (
 				sin(pulse * .5) * .053
 				- cos(pulse - .4) * .047
@@ -234,7 +255,7 @@ func advance(
 				+ _opening * .124
 			)
 			var listen := .17 * sin(phase * 2.3) + .21 * _opening
-			var flatten := .39 * hit + .17 * motion
+			var flatten := .39 * hit + .17 * motion + .34 * _fold
 			_parts.PinnaL.rotation = Vector3(
 				-flatten, listen, .18 * sin(phase * 3.) - .16 * _opening
 			)
@@ -243,15 +264,17 @@ func advance(
 			)
 			# Rotate around the chest instead of the point on the floor below.
 			var dip := hit * .38 - _opening * .19 - .27 * flinch
+			dip += .39 * _fold - .21 * _climb
 			body.rotation.x = dip
 			body.position.z = -.74 * sin(dip)
 			body.position.y += .75 * (1. - cos(dip)) + .13 * flinch
-			rig.position.y = .04 + .13 * absf(_draft)
+			rig.position.y = .04 + .13 * absf(_draft) + .49 * _climb
+			rig.position.z += (.26 * _fold - .12 * _climb) * actor._rest_scale.z
 			body.rotation.z = sin(phase * 3.) * .081 - _draft * .26
 			var bank := .21 * flinch + .12 * motion * sin(phase * 3.6)
 			body.rotation.z += bank
 			body.position.x = .74 * sin(body.rotation.z)
-			var tuck := -.34 * hit - .13 * _opening - .12 * motion - .17 * maxf(0., cos(pulse))
+			var tuck := -.34 * hit - .13 * _opening - .12 * motion - .17 * maxf(0., cos(pulse)) - .68 * _fold
 			_parts.WingL.rotation = Vector3(
 				.14 * cos(pulse), tuck, -wing + .6 * bank - .34 * flinch
 			)
@@ -686,6 +709,10 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 func revive(rig: Node3D, size: Vector3) -> void:
 	_sag = 0.
+	_climb = 0.
+	_fold = 0.
+	_climb_goal = 0.
+	_fold_goal = 0.
 	stun_left = 0.
 	_tracking = false
 	_braking = 0.

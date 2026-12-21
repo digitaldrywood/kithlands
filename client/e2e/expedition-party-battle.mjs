@@ -836,6 +836,13 @@ try {
     assert.equal(trace[0].predicted > 0, !flank);
     if (dodge) await page.keyboard.down("e");
     await shot("warning");
+    if (groundSpell.label === "dive" && !dodge) {
+      const rise = await waitFor(
+        (f) => !f.warning || f.warning.remaining <= warning.remaining * 0.48,
+      );
+      assert(rise.warning && rise.warning.remaining > 0);
+      await shot("rise");
+    }
     if (flank) {
       assert(trace[0].range > 7);
       const flanked = await waitFor((f) => f.range < 7 || !f.warning);

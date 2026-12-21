@@ -15,6 +15,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for rate in [12, 30, 60, 120]:
+		for quiet in [true, false]:
+			_dive(rate, quiet)
+	if failed:
+		quit(1)
+		return
 	for land in ["fenn", "rook"]:
 		for kind in ["wolf", "goblin"]:
 			for size in [1., 1.52]:
@@ -172,6 +178,44 @@ func _track(rate: int, size: float, bite := false) -> void:
 	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
 	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
 	actor.free()
+
+
+func _dive(rate: int, quiet: bool) -> void:
+	var bat := ACTOR.new()
+	root.add_child(bat)
+	bat.set_process(false)
+	bat.reduced_dive = quiet
+	var record := {"id": "diver", "kind": "bat", "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "Dive", "name": "Bat", "radius": 2., "duration": 2., "aoe_x": 0., "aoe_z": 1.}
+	bat.spawn(record, true)
+	var strength := .32 if quiet else 1.
+	for tick in range(rate * 3):
+		record.remaining = maxf(0., 2. - float(tick) / rate)
+		if tick == 2 * rate:
+			record.cast = ""
+			record.radius = 0.
+		bat.update(record, true, 2., Vector3.BACK)
+		bat._process(1. / rate)
+		if tick == rate:
+			_check(absf(bat.rig.position.y - .04 - strength * .49) < .025, "Dive climb")
+			_check(bat.body.rotation.x < -.14 * strength, "Dive ascent pitch")
+		if tick == rate * 2 - 1:
+			_check(bat._creature._parts.WingL.rotation.y < -.52 * strength, "Dive wing sweep")
+			_check(bat.body.rotation.x > .24 * strength, "Dive pitch")
+			_project(bat, bat.shadow.material_override)
+	_check(absf(bat.rig.position.y - .04) < .001 and absf(bat.body.rotation.x) < .001, "Dive recovery")
+	record.cast = "Dive"
+	record.remaining = 1.
+	record.radius = 2.
+	bat.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		bat._process(1. / rate)
+	_check(absf(bat.rig.position.y - .04 - strength * .49) < .001, "Mid-cast arrival")
+	record.stun_left = .8
+	bat.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		bat._process(1. / rate)
+	_check(absf(bat.rig.position.y - .04) < .001, "Interrupted dive stayed aloft")
+	bat.free()
 
 
 func _stun(rate: int, size: float) -> void:

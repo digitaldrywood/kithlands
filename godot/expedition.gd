@@ -1440,6 +1440,8 @@ func receive(data: Dictionary) -> void:
 			)
 			var focus: Variant = null
 			if hostile:
+				if actors[entity.id].kind == "bat":
+					actors[entity.id].reduced_dive = shelf.settings.values.motion > 0
 				focus = Actor.enemy_focus(entity, data.party)
 				if focus == null and not data.combat and dist < 2.6:
 					focus = hero

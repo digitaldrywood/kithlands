@@ -42,6 +42,7 @@ var actor_id: String
 var _warning_title := ""
 var _warning_remaining := 0.
 var hostile: bool
+var reduced_dive := false
 var ground: RefCounted
 const PATCH_HEIGHT := .038
 var shadow := MeshInstance3D.new()
@@ -404,6 +405,8 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direc
 			attack = 0.
 		_observed = true
 		_creature.stun_left = info.get("stun_left", 0.)
+		if kind == "bat":
+			_creature.prepare_dive(info, reduced_dive)
 		if _livery != info.get("livery", "") or _identity != info.kind:
 			_coat(info.get("livery", ""), info.kind, info.get("variant") == "regional")
 			if ground:

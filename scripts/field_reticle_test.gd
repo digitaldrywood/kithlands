@@ -86,6 +86,13 @@ func _run() -> void:
 		hud.sheet.size = Vector2(size) / unit
 		var head := camera.unproject_position(Vector3.UP * selected.anchor_height)
 		var marker := Focus.marker_rect(scene)
+		hud.foe.merge({"kind": "bat", "remaining": .9, "radius": 2.})
+		var lifted := Focus.marker_rect(scene)
+		check(lifted.has_area() and lifted.end.y < marker.end.y, "bat dive headroom")
+		hud.foe.remaining = 0.
+		check(Focus.marker_rect(scene) == marker, "bat marker stayed raised")
+		for key in ["kind", "remaining", "radius"]:
+			hud.foe.erase(key)
 		var caster := {"id": "1", "name": "Rook", "hero_id": "rook", "hp": 70, "tactic": {"cast_target": "b", "channel": {"duration": 1., "remaining": .8}}}
 		hud.age = .2
 		hud.info.target = "a"
