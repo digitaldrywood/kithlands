@@ -3,6 +3,17 @@ extends SceneTree
 
 func _initialize() -> void:
 	var editor := preload("res://companion_profiles.gd").new()
+	var party := [
+		{"name": "Alden", "max_hp": 89.}, {"name": "Rook", "max_hp": 79.}, {"name": "Mira", "max_hp": 82.}
+	]
+	assert(editor.heal_limits(party, 80, 570.) == "Heal at or below   ·   Alden 71 HP   ·   Rook 63 HP   ·   Mira 65 HP")
+	assert(editor.heal_limits(party, 75, 570.).contains("Rook 59 HP"))
+	assert(editor.heal_limits(party, 100, 570.) == "Heal any injured ally")
+	assert(editor.heal_limits(party, 0, 570.).contains("off"))
+	party[0].name = "ROOK"
+	assert(editor.heal_limits(party, 80, 570.).contains("#1 71 HP   ·   #2 63 HP"))
+	party[0].name = "An exceptionally long display name"
+	assert(editor.heal_limits(party, 80, 570.).ends_with("#3 65 HP"))
 	var plan := {
 		"moves": ["guard", "mend"], "heal": 60., "threat": 75., "mana": 40., "avoid": true, "damage": true, "cooldowns": "burst"
 	}

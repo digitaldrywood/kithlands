@@ -323,6 +323,19 @@ try {
     await shot("saved");
     await click(875, 468);
     await shot("reopened");
+    const limits = () =>
+      page.screenshot({ clip: { x: 190, y: 374, width: 900, height: 28 } });
+    const savedLimits = await limits();
+    await click(675, 213);
+    await shot("lower-threshold");
+    assert(!savedLimits.equals(await limits()), "Healing preview stayed fixed");
+    await click(1103, 213);
+    await shot("restored-threshold");
+    assert(savedLimits.equals(await limits()), "Healing preview did not reset");
+    await page.setViewportSize({ width: 790, height: 1120 });
+    await shot("threshold-portrait");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await snapshot();
     await click(612, 213);
     await click(970, 668);
     const boss = saved.party[2].tactic.boss;

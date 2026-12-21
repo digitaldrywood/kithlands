@@ -94,6 +94,7 @@ func _process(delta: float) -> void:
 					else ""
 				)
 				+ str(member.hp <= 0)
+				+ (str(member.max_hp) if profiles.hero else "")
 			)
 			if member.hero_id == selected and not profiles.hero and member.tactic.has("normal"):
 				# Save returns asynchronously and may leave the active mode unchanged.

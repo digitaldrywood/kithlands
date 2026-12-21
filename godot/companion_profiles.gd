@@ -153,6 +153,32 @@ func _move(id: String, up: bool) -> void:
 	panel.refresh()
 
 
+static func heal_limits(party: Array, percent: int, width: float) -> String:
+	if percent == 0:
+		return "Automatic healing off in combat"
+	if percent == 100:
+		return "Heal any injured ally"
+	var names := PackedStringArray()
+	for member in party:
+		names.append(str(member.name).to_lower())
+	var limits := PackedStringArray()
+	var compact := PackedStringArray()
+	for i in party.size():
+		var member: Dictionary = party[i]
+		var label: String = member.name
+		var slot := "#%d" % (i + 1)
+		var amount := floori(float(member.max_hp) * percent / 100.)
+		if names.count(names[i]) > 1:
+			label = slot
+		limits.append("%s %d HP" % [label, amount])
+		compact.append("%s %d HP" % [slot, amount])
+	var prefix := "Heal at or below   ·   "
+	var text := prefix + "   ·   ".join(limits)
+	if ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > width:
+		return prefix + "   ·   ".join(compact)
+	return text
+
+
 static func tank_response(plan: Dictionary, names: Dictionary) -> String:
 	var guard: int = plan.moves.find("guard")
 	var stop: int = plan.moves.find("interrupt")
@@ -254,13 +280,13 @@ func draw(member: Dictionary) -> void:
 		names[skill.id] = skill.name
 	var note := "Offense uses only spare mana. Healing and defense may use the reserve."
 	if medic:
-		note = "Basic heals can spend the reserve even when special skills are on hold."
-		if draft.heal == 0:
-			note = "No automatic healing during combat at 0%."
+		note = heal_limits(panel.game.state.party, int(draft.heal), width)
+		if draft.heal > 0:
+			note += "\nBasic heals can use reserved mana even on Hold."
 	elif tank:
 		note = tank_response(draft, names)
-	panel._label(note, Rect2(0, y, width, 50 if tall or tank else 33), 16)
-	y += 64. if tall or tank else 36.
+	panel._label(note, Rect2(0, y, width, 50 if tall or tank or medic else 33), 16)
+	y += 64. if tall or tank else (52. if medic else 36.)
 	panel._label(SPENDING_HINTS[draft.cooldowns], Rect2(0, y, width, 29), 16)
 	for i in SPENDING.size():
 		var key: String = SPENDING.keys()[i]
