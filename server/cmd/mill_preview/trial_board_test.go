@@ -24,7 +24,7 @@ func TestTrialStatus(t *testing.T) {
 		{"pour", "", "440", "800", "1/3 at the mark"},
 		{"signal", "", "421", "42", "2/3 caught"},
 		{"trail", "@...#", "", "++@.#", "3/4 tiles visited"},
-		{"push", "", "10", "@.*..", "Ring from crate: 2 west, 2 south"},
+		{"push", "", "10", "@.*..", "Load to target · 2 west, 2 south"},
 	} {
 		d := trialDef{Kind: test.kind, Start: test.start, Goal: test.goal}
 		if got := d.status(test.board); got != test.want {

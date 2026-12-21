@@ -20,6 +20,7 @@ type trialDef struct {
 	Start   string `json:"start"`
 	Goal    string `json:"goal"`
 	Vessels string `json:"vessels"`
+	Cargo   string `json:"cargo,omitempty"`
 }
 
 func readTrials(dir string, stories []storyDef) error {
@@ -108,7 +109,7 @@ func (d trialDef) status(board string) string {
 				parts = append(parts, fmt.Sprintf("%d %s", -delta, []string{"west", "north"}[i]))
 			}
 		}
-		return "Ring from crate: " + strings.Join(parts, ", ")
+		return "Load to target · " + strings.Join(parts, ", ")
 	case "signal":
 		return fmt.Sprintf("%d/%d caught", len(board), len(d.Goal))
 	}

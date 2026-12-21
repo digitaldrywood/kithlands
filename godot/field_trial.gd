@@ -19,7 +19,7 @@ const KEYS := {
 }
 const RULES := {
 	"push":
-	"Tap beside the white piece or use arrows. Push the crate to the ring. You cannot pull.",
+	"Tap beside the white piece or use arrows. Push from behind. You cannot pull.",
 	"trail":
 	"Tap beside the white piece or use arrows. Visit every open square without crossing your path.",
 	"pour": "Tap two vessels to pour until empty or full. Match all three dashed marks.",
@@ -42,6 +42,8 @@ var buttons: Array[Button] = []
 var data: Dictionary = {}
 var accent := BRASS
 var ack_deadline := 0
+var closing := false
+var reopen_site := ""
 var buffered: Array[String] = []
 var opening := ""
 var opening_until := 0
@@ -175,6 +177,7 @@ func _choose(key: String) -> void:
 
 
 func _send(key: String) -> void:
+	closing = key == "close"
 	ack_deadline = Time.get_ticks_msec() + 1400
 	ordered.emit(data.serial + key)
 
@@ -264,6 +267,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var code: int = event.keycode
+	if code == KEY_F and not event.echo and not event.shift_pressed and ack_deadline > Time.get_ticks_msec() and (closing or buffered.has("close")):
+		reopen_site = str(data.serial).get_slice(":", 1)
 	var k: String = {KEY_ESCAPE: "close", KEY_Z: "undo", KEY_R: "reset", KEY_G: "guide"}.get(
 		code, ""
 	)
@@ -280,21 +285,30 @@ func _input(event: InputEvent) -> void:
 func refresh(frame: Dictionary, queued: Array = []) -> void:
 	if opening and (frame.has("world") or frame.get("combat") or (not frame.has("trial") and not queued.has("use:" + opening))):
 		expect("")
+	if frame.has("world") or frame.get("combat") or Time.get_ticks_msec() >= ack_deadline:
+		reopen_site = ""
 	if frame.has("world") or not frame.has("trial"):
+		closing = false
 		confirming_guide = false
 		buffered.clear()
 		ack_deadline = 0
 	if not frame.has("trial"):
 		data = {}
 		hide()
+		var resume := reopen_site
+		reopen_site = ""
+		if resume and frame.get("nearby") and frame.nearby.any(func(option): return option.id == resume and option.get("trial")):
+			ordered.emit("use:" + resume)
 		return
 	var next: Dictionary = frame.trial
 	if data == next:
 		return
 	if data.get("serial", "") != next.serial:
 		confirming_guide = false
-		if not _acknowledged(next.serial):
+		if not _acknowledged(next.serial) or closing:
+			reopen_site = ""
 			buffered.clear()
+		closing = false
 		ack_deadline = 0
 		source = -1
 	data = next
@@ -414,10 +428,10 @@ func _map() -> void:
 				board.draw_line(
 					cell + Vector2(-10, j + 6), cell + Vector2(10, j - 6), Color("34424d"), 3, true
 				)
+		if str(i) == data.goal:
+			_destination(cell, data.get("cargo", ""))
 		if mark == "*":
-			board.draw_rect(tile.grow(-7), Color("916439"))
-			board.draw_rect(tile.grow(-7), BRASS, false, 3)
-			board.draw_line(cell - Vector2.ONE * 16, cell + Vector2.ONE * 16, BRASS, 4, true)
+			_cargo(cell, data.get("cargo", ""))
 		if mark == "+":
 			board.draw_circle(cell, 13, accent, true, -1, true)
 			board.draw_line(cell - Vector2(5, 0), cell + Vector2(1, 5), INK, 3, true)
@@ -425,8 +439,57 @@ func _map() -> void:
 		if mark == "@":
 			board.draw_circle(cell, 16, PAPER, true, -1, true)
 			board.draw_circle(cell, 9, INK, true, -1, true)
-		if str(i) == data.goal:
-			board.draw_circle(cell, 22, BRASS, false, 4, true)
+
+
+func _destination(cell: Vector2, cargo: String) -> void:
+	var glow := accent if cargo == "ice_chest" else BRASS
+	board.draw_rect(Rect2(cell - Vector2.ONE * 25, Vector2.ONE * 50), glow, false, 2)
+	if cargo == "sandstone":
+		for step in 3:
+			var width := 34 - step * 8
+			board.draw_rect(Rect2(cell + Vector2(-width * .5, 10 - step * 9), Vector2(width, 7)), BRASS)
+	elif cargo == "ice_chest":
+		board.draw_circle(cell, 16, PAPER, true, -1, true)
+		board.draw_circle(cell + Vector2(6, -5), 14, Color("223443"), true, -1, true)
+		board.draw_line(cell + Vector2(7, -12), cell + Vector2(7, 0), accent, 3)
+		board.draw_line(cell + Vector2(2, -6), cell + Vector2(12, -6), PAPER, 2)
+	else:
+		board.draw_circle(cell, 17, BRASS, false, 5, true)
+		board.draw_arc(cell, 17, PI, TAU * .8, 15, PAPER, 2, true)
+
+
+func _cargo(cell: Vector2, cargo: String) -> void:
+	var body := Rect2(cell - Vector2(19, 15), Vector2(38, 30))
+	match cargo:
+		"trolley":
+			for x in [-11, 11]:
+				var hub := cell + Vector2(x, 15)
+				board.draw_circle(hub, 7, INK, true, -1, true)
+				board.draw_circle(hub, 6, MIST, false, 2, true)
+				board.draw_circle(hub, 2, BRASS)
+			for link in [Vector2(-11, -9), Vector2(0, -14), Vector2(11, -9)]:
+				board.draw_circle(cell + link, 7, PAPER if link.x == 0 else MIST, false, 4, true)
+			board.draw_rect(Rect2(cell + Vector2(-17, -5), Vector2(34, 16)), Color("945029"))
+			board.draw_line(cell + Vector2(-21, -5), cell + Vector2(21, -5), BRASS, 5)
+			for x in [-13, 13]:
+				board.draw_line(cell + Vector2(x, -3), cell + Vector2(x, 11), BRASS, 3)
+		"ice_chest":
+			board.draw_style_box(_style(Color("4a5388"), accent), body)
+			for x in [-12, 12]:
+				board.draw_line(cell + Vector2(x, -14), cell + Vector2(x, 14), MIST, 3)
+			board.draw_line(cell + Vector2(-19, -3), cell + Vector2(19, -3), PAPER, 3)
+			board.draw_circle(cell, 7, INK, true, -1, true)
+			board.draw_circle(cell, 5, BRASS, true, -1, true)
+			board.draw_line(cell + Vector2(0, -2), cell + Vector2(0, 3), INK, 3)
+		"sandstone":
+			board.draw_rect(body, Color("b87a48"))
+			board.draw_rect(body, BRASS, false, 3)
+			board.draw_rect(Rect2(body.position, Vector2(38, 8)), accent)
+			board.draw_line(cell + Vector2(-10, 3), cell + Vector2(4, 3), BRASS, 3)
+		_:
+			board.draw_rect(body, Color("916439"))
+			board.draw_rect(body, BRASS, false, 3)
+			board.draw_line(body.position, body.end, BRASS, 4, true)
 
 
 func _lamps() -> void:

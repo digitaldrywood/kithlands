@@ -64,6 +64,7 @@
   "brin": [
     {
       "kind": "push",
+      "cargo": "trolley",
       "title": "The chain trolley",
       "task": "Push the packed chain onto the brass ring.",
       "tint": "c7a788",
@@ -125,6 +126,7 @@
   "vara": [
     {
       "kind": "push",
+      "cargo": "ice_chest",
       "title": "An archive on ice",
       "task": "Slide the ledger chest into the moonlight to read its seal.",
       "tint": "cba6ff",
@@ -165,6 +167,7 @@
   "sol": [
     {
       "kind": "push",
+      "cargo": "sandstone",
       "title": "Weight of the arch",
       "task": "Move the sandstone block onto the plinth to brace the door.",
       "tint": "ffe7a3",

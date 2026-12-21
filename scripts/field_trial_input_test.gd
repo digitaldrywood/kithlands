@@ -28,7 +28,7 @@ func snapshot(serial: int, needle: int = 0, xp := 0, guided := false) -> void:
 		"story": {"id": "oren", "name": "The mill below the water"},
 		"trial": {
 			"serial": "trial:origin_oren_0:%d:" % serial, "kind": "signal",
-			"status": "Ring from crate: 1 east, 1 north",
+			"status": "Load to target · 1 east, 1 north",
 			"needle": needle, "manual": true, "goal": "421", "board": "", "count": 0,
 			"tint": "b5e38a", "title": "A woven cradle", "task": "Catch",
 			"note": "", "guided": guided, "award": 0 if guided else 3, "xp": xp,
@@ -125,5 +125,39 @@ func _run() -> void:
 	key(KEY_1)
 	snapshot(20)
 	check(commands.size() == 3 and commands.back().ends_with(":20:close"), "Escape cancels queued opening moves")
+	var near := {"nearby": [{"id": "origin_oren_0", "trial": true}]}
+	for reason in ["resume", "combat", "world", "timeout", "different"]:
+		commands.clear()
+		snapshot(21)
+		key(KEY_ESCAPE)
+		key(KEY_F)
+		key(KEY_F)
+		var after := near.duplicate(true)
+		if reason == "timeout":
+			trial.ack_deadline = 0
+		elif reason == "different":
+			after.nearby[0].id = "elsewhere"
+		elif reason != "resume":
+			after[reason] = true
+		trial.refresh(after)
+		trial.refresh(near)
+		var expected := ["trial:origin_oren_0:21:close"]
+		if reason == "resume":
+			expected.append("use:origin_oren_0")
+		check(commands == expected, "Quick resume after " + reason)
+	commands.clear()
+	snapshot(22)
+	key(KEY_3)
+	key(KEY_ESCAPE)
+	key(KEY_F)
+	snapshot(23)
+	trial.refresh(near)
+	check(commands == ["trial:origin_oren_0:22:3", "trial:origin_oren_0:23:close", "use:origin_oren_0"], "Reopen after a pending move")
+	commands.clear()
+	snapshot(24)
+	key(KEY_F)
+	key(KEY_ESCAPE)
+	trial.refresh(near)
+	check(commands == ["trial:origin_oren_0:24:close"], "Ignore F before closing")
 	print("Trial input failures: ", failures)
 	quit(failures)
