@@ -2131,6 +2131,14 @@ func TestOfferMigration(t *testing.T) {
 						t.Fatal(id, f.Marks)
 					}
 					f.questItem(event, 1)
+					if q.WorkSite != "" {
+						if !f.needsInvestigation(q) || f.questAction("quest:"+id) {
+							t.Fatal("new order skipped work site", id)
+						}
+						f.warp(f.place(q.WorkSite).point)
+						use(t, f, q.WorkSite)
+						f.warp(f.place(q.NPC).point)
+					}
 					if len(q.Patrols) > 0 {
 						if f.progress(q) != 0 {
 							t.Fatal(id, "visit earned patrol credit")
@@ -2780,6 +2788,16 @@ func TestCraftQuestDirections(t *testing.T) {
 				}
 				if len(f.Equipment) != gear || f.count(r.Output) != stock || f.PackedMeal != meal || f.Buffs[r.Output] > f.Elapsed || f.Progress.HP[0] != 1 || f.Mana[0] != 1 {
 					t.Fatal("order also paid personal output", r.ID)
+				}
+			}
+			if q.WorkSite != "" {
+				if got := row(); got.Ready || got.Action != "use:"+q.WorkSite || got.Recipe != "" || got.Supply != "" {
+					t.Fatal("expected work site after crafting", got)
+				}
+				f.warp(f.place(q.WorkSite).point)
+				f.step(fieldCommand{Action: "use:" + q.WorkSite}, f.last)
+				if f.needsInvestigation(q) {
+					t.Fatal("repair failed", f.Progress.Message, f.hostStatus(q), f.Marks, f.Progress.HP)
 				}
 			}
 			f.warp(f.place(q.NPC).point)
