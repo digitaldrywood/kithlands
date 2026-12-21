@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Bells and escorts
+
+In bc94461d, clicking the tracker within reach rings a vault bell. In two isolated headless Chrome saves with the chambers cleared, [Dawn](proofs/expedition-crew-L5EBVobn/dawn.webp) directed the party to Dusk and [Dusk](proofs/expedition-crew-L5EBVobn/dusk.webp) opened the eastern door and pointed back to the mine. In 212a48d4, the tracker and F prompt use the same arrival check as the escort handoff. At [Coral crossing](proofs/expedition-crew-L5EBVobn/ford.webp), I waited for the divers to catch up and clicked to advance from step 3 to the root pump. TestRescueCrew checked all three escorts. The Godot field_journal_test.gd script passed for both bells, including distant map clicks and an unpitched sigil. The two client test files passed along with the client build.
+
 ## December 21 · Crownwater actions
 
 In f618ea17 all 18 Crownwater Rescue stages have short action labels. The [tracker and F key](proofs/expedition-prompt-1MFt6IJq/guard.webp) name the live guard before offering a task. In headless Chrome, clicking the tracker [targeted the Furnace raider](proofs/expedition-prompt-1MFt6IJq/engaged.webp). On a separate save at the cleared forge, [Forge links changed to Stay still to finish](proofs/expedition-prompt-1MFt6IJq/stages.webp). Clicking again during the timer left the action alone. On completion the tracker pointed 79 metres south to the Chain bridge. TestFrontierPrompts covered all 18 steps and the reward handoff. Headless field_journal_test.gd and field_sign_test.gd, make validate-data and make balance-sim passed. Only the forge and its transition to the bridge were inspected visually in these two saves.
