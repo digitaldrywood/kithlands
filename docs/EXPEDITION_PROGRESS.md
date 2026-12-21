@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Turning during a standing jump
+
+[Alden turns left at the mill](proofs/expedition-pivot-OPuan9J5/alden.webp). The upper row shows 9891d864 and the lower row shows dd8da715. Hold A as you press Space. The eight walking races now turn in the air and finish any remaining turn after recovering. Previously the shuffle for a grounded pivot continued in the air, and the hero turned another 0.345 to 0.610 radians during the two grounded parts of the jump. Fenn keeps the swimming gesture.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --jump-turns before and after. All 48 new cases passed at 30, 60 and 120 Hz in both directions. Each checked the flight turn, final heading and a boot within 9 mm of the ground on the first landing frame. Also passed --running, --standing-turns and --foot-bridge. Ran node client/e2e/expedition-turn.mjs 22646 --hero=alden --jump --jump-turn and repeated on 22644. Inspected frames 1, 3, 5, 7, 9 and 11 in each run. Browser frames were sampled at different intervals. Both runs checked stationary coordinates followed by a running jump. Both local servers returned the updated pack and both player saves matched their backups. Native visual review remains open.
+
 ## December 21 · Choosing a road at the mill
 
 After The night watch, Elin’s [three letters](proofs/expedition-bearings-cVgZFlpU/keyboard-letters.webp) show how far away each sender is and which direction to head. The mine and orchard still warn level two players about stronger patrols. Selecting Tess [pins her location](proofs/expedition-bearings-cVgZFlpU/keyboard-tracked.webp). You still have to travel and ask her about the water.
