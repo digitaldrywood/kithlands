@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Switching during Coal spit
+
+In 43c481ce a companion allowed to dodge avoids running straight back into a newt’s second blast. TestHabitatPulseHandoff first reproduced Alden returning to 1.38 m inside a 2.05 m pulse, then verified the Cinderling and Bellows Newt on an Ashfall return visit. Both fights ended the second cast with the enemy stunned, the party unharmed and the manually controlled healer stationary.
+
+I pressed [F3 for Mira](proofs/expedition-dodge-MfwuZNI9/handoff.webp) during Coal spit in headless Chrome. The first party killed the newt before the second cast. On a separate save I started party attacks and skills on six seconds of cooldown. [Alden stepped out, waited and returned](proofs/expedition-dodge-MfwuZNI9/movement.webp). He was 2.60 m from the newt just before impact and 1.38 m afterward. All three heroes retained their health. Ran make balance-sim and go test ./cmd/mill_preview -run '^Test(Habitat|CombatPosition|Tactics|HomelandVisit|OriginOpening)' -count=1 from the appropriate directories. The previous make test passed. The next full run began before the final spacing adjustment.
+
 ## December 21 · Two blasts at the orchard
 
 In 8a9da47c the opening recap describes the ash beneath Rook’s feet. During the solo fight, the server checks the next pulse against the same radius and line of sight used for impact. Compare [Ash puff](proofs/expedition-pulse-TTpxQpS7/ring1.webp) and [Cooling crust](proofs/expedition-pulse-TTpxQpS7/ring2.webp) in three isolated headless Chrome saves. The top row stood in the first ring. The middle row avoided it but was 1.4 m from the Cinderling and still needed to move. The bottom row stood clear of both at 2.7 m. Only the last position earned the blue hold instruction during Ash puff. Party impact prompts still identify the threatened heroes.
