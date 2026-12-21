@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Short steps on a mount
+
+In bbcacfa2, tap A or D while stationary. The stepping pair lifts according to the remaining angle between its planted heading and expected placement. The rider follows a smaller saddle rise. Compare the bay [before](proofs/expedition-pivot-0izTBFSa/before.webp), [after](proofs/expedition-pivot-0izTBFSa/after.webp) and [turning steadily](proofs/expedition-pivot-0izTBFSa/turn.webp).
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 200 -- --pivot-only`. [Peak lift divided by leg scale](proofs/expedition-pivot-0izTBFSa/lift.csv) used both directions and three frame rates for all nine mounts. The original lift stayed at 13 cm regardless of angle. The final test also limits body rotation to the actor’s standing turn rate and checks two-foot support. All 162 sustained turns and reversals passed on level ground, hills and docks.
+
+Ran `node client/e2e/expedition-mount.mjs 22808 --pivot --close --profile --small-turn` and repeated on baseline 22807. Both passed purchase, turning in place, dismount and remount. Inspected the short tap and sustained turn in Chrome. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-mount.mjs` passed.
+
 ## December 21 · Turning both outfits
 
 In d40846c4, open Compare and choose Outfits. Switch between [front](proofs/expedition-turn-5Ftb34Yf/front.webp) and [back](proofs/expedition-turn-5Ftb34Yf/back.webp) with one press. Inspect keeps the close view while you turn both heroes. Next outfit keeps the angle so you can compare the Warden’s cape with the Hunter’s quiver.
