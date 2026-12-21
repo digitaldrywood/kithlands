@@ -19,9 +19,6 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 			if a.supply_name(source.id):
 				ids.append(source.id)
 		ids.append(a.frame.get("detour", {}).get("destination", ""))
-		for pin in a.pins:
-			if pin.site.get("prop") == "gate" or pin.site.id.ends_with("_-2"):
-				ids.append(pin.site.id)
 	elif not below:
 		ids = ["camp", "warden", "market", "recruit", "gateway", "roads"]
 	elif a._dungeon(a.center) == "Ninth Lock":
@@ -40,6 +37,8 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 	if a.compass.field_target and not a.preview:
 		sites[a.compass.field_target.id] = a.compass.field_target
 	for site in a.world.sites:
+		if a.story and site.get("story") == a.story.id and (site.get("prop") == "gate" or site.id.ends_with("_-2")):
+			ids.append(site.id)
 		if site.id in ids and a._on_layer(site) and not a.compass.resource(site):
 			if not a.expanded or site.id == a.compass.target_id or a.fog.known(a.world_point(site)):
 				sites[site.id] = site

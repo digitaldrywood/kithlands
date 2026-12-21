@@ -64,6 +64,25 @@ func _check_companions() -> void:
 	check(map.allies.is_empty(), "Party overlay disabled")
 
 
+func _check_homeland_shortcuts() -> void:
+	var chart := ATLAS.new()
+	root.add_child(chart)
+	var camp := {"id": "home", "prop": "gate", "kind": "story", "story": "shore", "x": -330., "z": 2.}
+	var trainer := {"id": "shore_-2", "prop": "npc", "kind": "story", "story": "shore", "x": -324., "z": -12.}
+	chart.expanded = true
+	chart.world = {"areas": [], "sites": [camp, trainer]}
+	chart.frame = {"available": [camp.id, trainer.id]}
+	chart.story = {"id": "shore"}
+	chart.center = Vector2(-272, -2)
+	chart.nearby_chart = true
+	check(PANEL._rows(chart, false).is_empty(), "Do not reveal unexplored services")
+	chart.fog.receive({"survey_rev": 2, "surveyed": [[-83, 0], [-81, -3]]})
+	check(PANEL._rows(chart, false) == [camp, trainer], "Keep discovered services beyond the nearby map")
+	chart.frame.available = [camp.id]
+	check(PANEL._rows(chart, false) == [camp], "Hide unavailable services")
+	chart.free()
+
+
 func _check_trail() -> void:
 	const Labels := preload("res://homeland_labels.gd")
 	var tiles := [
@@ -605,6 +624,7 @@ func _run() -> void:
 	_check_puzzle()
 	_check_supplies()
 	_check_trail()
+	_check_homeland_shortcuts()
 	_check_parked_guide()
 	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)

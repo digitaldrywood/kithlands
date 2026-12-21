@@ -161,6 +161,15 @@ for (const [hero, skill] of subjects) {
         stdio: "inherit",
       },
     );
+    if (process.argv.includes("--camp-map")) {
+      const company = JSON.parse(readFileSync(save, "utf8"));
+      for (const member of company.Members) {
+        member.x = -272;
+        member.z = -2;
+      }
+      company.surveyed.push([-83, 0], [-81, -3]);
+      writeFileSync(save, JSON.stringify(company));
+    }
   } else if (guardian) {
     execFileSync(
       "go",
@@ -844,6 +853,31 @@ for (const [hero, skill] of subjects) {
         await page.waitForTimeout(900);
         await page.screenshot({ path: join(dir, name + ".png") });
       };
+      if (process.argv.includes("--camp-map")) {
+        const at = await position();
+        assert.deepEqual(at, [-272, -2]);
+        await page.mouse.move(850, 595);
+        await page.keyboard.press("m");
+        await capture("tower-region");
+        const services = () =>
+          page.screenshot({ clip: { x: 925, y: 285, width: 190, height: 94 } });
+        const chart = () =>
+          page.screenshot({ clip: { x: 192, y: 89, width: 650, height: 515 } });
+        const rows = await services();
+        const region = await chart();
+        await page.mouse.click(1020, 402);
+        await page.mouse.move(850, 595);
+        await capture("tower-nearby");
+        assert(!(await chart()).equals(region), "Region view unchanged");
+        assert(rows.equals(await services()), "Lost a discovered shortcut");
+        await page.mouse.click(1020, 402);
+        await page.mouse.move(850, 595);
+        await capture("tower-return");
+        assert(region.equals(await chart()), "Map switch moved");
+        assert.deepEqual(await position(), at);
+        assert.deepEqual(errors, []);
+        continue;
+      }
       await capture("pinned");
       await page.keyboard.press("j");
       await capture("journal");
