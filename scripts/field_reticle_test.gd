@@ -86,6 +86,14 @@ func _run() -> void:
 		hud.sheet.size = Vector2(size) / unit
 		var head := camera.unproject_position(Vector3.UP * selected.anchor_height)
 		var marker := Focus.marker_rect(scene)
+		if unit <= 1.:
+			hud.target.position = head - Vector2(170., 130.)
+			hud.target.size = Vector2(340., 79.)
+			hud.pursue.position = hud.target.position
+			check(not Focus.marker_rect(scene).has_area(), "target panel pushed health onto the enemy")
+			hud.target.position = Vector2.ZERO
+			hud.target.size = Vector2.ZERO
+			hud.pursue.position = Vector2.ZERO
 		hud.foe.merge({"kind": "bat", "remaining": .9, "radius": 2.})
 		var lifted := Focus.marker_rect(scene)
 		check(lifted.has_area() and lifted.end.y < marker.end.y, "bat dive headroom")

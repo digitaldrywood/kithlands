@@ -20,6 +20,8 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const build = join(root, "client/tmp", "expedition-" + port);
 
+const tabletFight =
+  process.argv.includes("--wild-guardian") && process.argv.includes("--tablet");
 const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
@@ -288,10 +290,12 @@ for (const [hero, skill] of subjects) {
     await command("guide:seen");
     context = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
-      hasTouch: analog || upright || touchRecovery,
-      viewport: upright
-        ? { width: 720, height: 1152 }
-        : { width: 1280, height: 720 },
+      hasTouch: analog || upright || touchRecovery || tabletFight,
+      viewport: tabletFight
+        ? { width: 1024, height: 640 }
+        : upright
+          ? { width: 720, height: 1152 }
+          : { width: 1280, height: 720 },
       ...(process.platform === "darwin"
         ? { channel: "chrome", args: ["--use-angle=metal"] }
         : {}),

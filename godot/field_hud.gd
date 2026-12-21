@@ -1721,7 +1721,7 @@ func _paint_overlay() -> void:
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
 	var active_circle: bool = (foe.has("exposed") or cleared_circle) and foe.get("remaining", 0.) > age
-	if not bag_open and (active_circle or warning or FOCUS.selectable_cast(self) or (toast_left > 0 and toast and hovered < 0)):
+	if not bag_open and (active_circle or warning or FOCUS.selectable_cast(self) or (toast_left > 0 and toast and hovered < 0 and not FOCUS.spotting(self))):
 		FOCUS.draw_notice(self, warning)
 	if not bag_open and not info.get("combat") and not warning and not active_circle:
 		preload("res://amber_court.gd").guide(self, w)

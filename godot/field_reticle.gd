@@ -401,7 +401,7 @@ static func marker_rect(scene) -> Rect2:
 	focus = focus.grow(8).grow_side(SIDE_BOTTOM, 34 if unit > 1 else 90)
 	if area.intersects(focus):
 		area.position.y = focus.end.y
-	if diving and area.end.y > head.y + 14. * factor:
+	if (diving or unit <= 1.) and area.end.y > head.y + 14. * factor:
 		return Rect2()
 	var chest := view.unproject_position(at.lerp(enemy.global_position, .49)) / unit
 	if area.end.y > chest.y - 12. or not Rect2(Vector2(4, 8), edge - Vector2(8, 124)).encloses(area):

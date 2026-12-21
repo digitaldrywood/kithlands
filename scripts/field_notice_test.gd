@@ -13,7 +13,32 @@ func notify(value: String) -> void:
 	toast_left = 3.4
 
 
+func _check_spotting() -> void:
+	var foe := {"id": "first", "name": "Saltmaw", "hp": 100}
+	var target := Button.new()
+	var data := {"combat": true, "enemies": [foe]}
+	var panel := {
+		"foe": foe, "info": data, "target": target, "font": ThemeDB.fallback_font,
+		"toast_left": 2., "toast": "Saltmaw spotted you!"
+	}
+	assert(FOCUS.spotting(panel))
+	target.hide()
+	assert(not FOCUS.spotting(panel))
+	target.show()
+	data.enemies.append({"id": "second", "name": "Saltmaw", "hp": 4})
+	assert(not FOCUS.spotting(panel))
+	data.enemies[1].hp = 0
+	assert(FOCUS.spotting(panel))
+	panel.toast = "Wolf spotted you!"
+	assert(not FOCUS.spotting(panel))
+	foe.name = "A very long guardian name that cannot fit"
+	panel.toast = foe.name + " spotted you!"
+	assert(not FOCUS.spotting(panel))
+	target.free()
+
+
 func _initialize() -> void:
+	_check_spotting()
 	var party := [{"id": "0", "name": "Alden"}, {"id": "1", "name": "Rook"}]
 	var duel := {"pursued": "0", "challenger": "1", "threat_pct": 93}
 	assert(FOCUS.threat_warning(duel, party) == "Rook 93% threat")

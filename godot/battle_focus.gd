@@ -218,6 +218,17 @@ static func _show_credit(hud) -> bool:
 	)
 
 
+static func spotting(hud) -> bool:
+	if hud.toast_left <= 0. or not hud.target.visible or not hud.info.get("combat") or not hud.foe:
+		return false
+	if hud.toast != hud.foe.name + " spotted you!":
+		return false
+	for enemy in hud.info.get("enemies", []):
+		if enemy.id != hud.foe.id and enemy.name == hud.foe.name and enemy.hp > 0:
+			return false
+	return hud.font.get_string_size(hud.toast, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x <= 190.
+
+
 static func _name_size(hud, title: String, width: float, pt: int) -> int:
 	while pt > 12 and hud.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > width:
 		pt -= 1
@@ -270,9 +281,10 @@ static func draw(hud) -> void:
 	)
 	hud._text(Rect2(x + 270, y + 39, 74, 28), "Next", 15, hud.LIGHT)
 	preload("res://quarry_portrait.gd").draw(hud, r.position, foe)
-	var title: String = foe.name
+	var detected := spotting(hud)
+	var title: String = hud.toast if detected else foe.name
 	var pt := _name_size(hud, title, 190., 18)
-	hud._text(Rect2(x + 65, y + 2, 193, 27), title, pt, Color("ffd2ad"))
+	hud._text(Rect2(x + 65, y + 2, 193, 27), title, pt, hud.GOLD if detected else Color("ffd2ad"))
 	var bar := Rect2(x + 66, y + 30, 191, 18)
 	hud._bar(bar, foe.hp, foe.max_hp, Color("ac303b"))
 	hud._text(bar, "%d / %d" % [foe.hp, foe.max_hp], 14, Color.WHITE)
