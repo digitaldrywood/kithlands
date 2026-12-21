@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · The contract you chose
+
+Before this change, 69 of 243 booked objectives disagreed with the first task at arrival. The cases covered all nine heroes, three tiers, three settlement states and either a pledge or a relic choice including no choice. Pledges changed openings for Alden, Mira, Kest and Oren. Aid changed Fenn’s defense. Relics changed Brin, Vara and Sol’s later patrols. TestContractOpeningPreview now compares each offer and booking with the mission that actually starts. All 243 cases passed, as did the other ten targeted contract tests and make balance-sim.
+
+In headless Chrome, node client/e2e/expedition-council.mjs 22346 brin --relic --keyboard took the [Crag Quarry guards](proofs/expedition-booking-BPRaCPWM/alternative.webp). With no level recommendation, Roster opened Contracts on [Brin’s available defense](proofs/expedition-booking-BPRaCPWM/offer.webp). The [booking](proofs/expedition-booking-BPRaCPWM/booked.webp) kept the party at camp. After Depart, [arrival](proofs/expedition-booking-BPRaCPWM/arrival.webp) and the [level eight tracker](proofs/expedition-booking-BPRaCPWM/tracker.webp) both named the cage door and pit hounds. The browser run stopped at the first objective. Headless field_class_picker_test.gd checked active missions, bookings, camp recommendations and leader selection.
+
 ## December 20 · Firebrick under the grate
 
 Ashfall’s six kiln grates spanned a gap above the lava. Their new brickwork meets the sloped room edge and catches the furnace light. The server’s movement boundaries are unchanged. The [paired Chrome views](proofs/expedition-firebrick-mKq3deca/README.md) include the grate, entrance and both benchmark arrivals with and without the HUD. All 13 pairs matched in camera and HUD state. The six published pairs were inspected at 1280 × 720. Native Metal comparison remains open.
