@@ -34,6 +34,9 @@ func _run() -> void:
 	for model in ACTOR.NATIVE_FAUNA:
 		_stride(model)
 		_deck(model)
+	for model in ACTOR.NATIVE_FAUNA:
+		for variant in ["hatchling", "hunter", "guardian"]:
+			_stationary(model, variant)
 	quit(1 if failed else 0)
 
 
@@ -90,6 +93,48 @@ func _height(parts: Dictionary, normal: Vector3) -> float:
 	return low
 
 
+func _toe(limb) -> Vector3:
+	if limb.pad:
+		return limb.pad.to_global(Vector3(0., -.05, .10))
+	return limb.lower.to_global(limb.end)
+
+
+func _stationary(model: String, variant: String) -> void:
+	var a := ACTOR.new()
+	root.add_child(a)
+	a.set_process(false)
+	a.spawn({"id": "study", "kind": "slime", "model": model, "variant": variant, "x": 0., "z": 0.}, true)
+	a.rotation = Vector3.ZERO
+	a.motion = 0.
+	a.phase = 0.
+	var driver = a._creature._native
+	driver.advance(a, 0., 0., 0., 0.)
+	var rest := PackedVector3Array()
+	for limb in driver.limbs:
+		rest.append(_toe(limb))
+	var origin: Vector3 = a.body.global_position
+	var drift := 0.
+	var strike := INF
+	for phase in 8:
+		a.phase = TAU * phase / (8. * 3.2)
+		for tick in 33:
+			var opening := maxf(0., 1. - absf(tick - 8.) / 8.)
+			var hit := maxf(0., 1. - absf(tick - 16.) / 8.)
+			var flinch := maxf(0., 1. - absf(tick - 24.) / 8.)
+			driver.advance(a, hit, opening, flinch, 0.)
+			_check_feet(a)
+			if tick == 16:
+				strike = minf(strike, a.body.global_position.z - origin.z)
+			for i in rest.size():
+				drift = maxf(drift, rest[i].distance_to(_toe(driver.limbs[i])))
+	var label := "%s %s stationary toe drift %.6f m, forward strike %.4f m" % [model, variant, drift, strike]
+	print(label)
+	if not is_finite(drift) or drift > .002 or not is_finite(strike) or strike < .10 * a._rest_scale.y:
+		push_error(label)
+		failed = true
+	a.free()
+
+
 func _check_feet(a: Node3D) -> void:
 	var mat := a.shadow.material_override as ShaderMaterial
 	var marks = mat.get_shader_parameter("feet")
@@ -106,10 +151,7 @@ func _check_feet(a: Node3D) -> void:
 				push_error(a.kind + " stray shadow on unused leg")
 				failed = true
 			continue
-		var limb = limbs[i]
-		var toe: Vector3 = limb.lower.to_global(limb.end)
-		if limb.pad:
-			toe = limb.pad.to_global(Vector3(0., -.05, .10))
+		var toe := _toe(limbs[i])
 		var point := Vector3(mark.x, mark.z - ACTOR.PATCH_HEIGHT, mark.y)
 		var projected: Vector3 = a.shadow.to_global(point)
 		if not mark.is_finite() or mark.w <= 0. or projected.distance_to(toe) > .002:

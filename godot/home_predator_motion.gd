@@ -43,13 +43,13 @@ class Limb:
 		length = knee.length()
 		reach = length + end.length() - .002
 
-	func place(frame: Transform3D, cycle: float, span: float, motion: float, lunge: float, bearing: Vector3, curvature: float) -> void:
+	func place(frame: Transform3D, cycle: float, span: float, motion: float, bearing: Vector3, curvature: float) -> void:
 		var t := fposmod(cycle + offset, 1.)
 		var air := smoothstep(.56, 1., t)
 		var sweep := (.28 - t + air) * span
 		var lift := sin(PI * clampf((t - .56) / .44, 0., 1.))
 		var point := foot.rotated(Vector3.UP, sweep * motion * curvature)
-		point += bearing * sweep * motion + Vector3(0., lift * .093 * motion, lunge)
+		point += bearing * sweep * motion + Vector3.UP * lift * .093 * motion
 		var toe := point - frame * upper.position
 		# Limit horizontal reach during a lunge without raising the sole.
 		var span_sq := toe.x * toe.x + toe.z * toe.z
@@ -109,13 +109,14 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	var grade := Quaternion(Vector3.UP, normal)
 	rig.quaternion = grade
 	var shift := .33 * hit - .15 * flinch - .1 * opening
-	var translation := Vector3(0., pulse, shift)
+	var brace := .025 * hit if not mantis else 0.
+	var translation := Vector3(0., pulse - brace, shift * (1. - .61 * motion))
 	rig.position = grade * translation * size
 	body.rotation = Vector3(.045 * hit - .08 * flinch, -.084 * stride, .025 * stride)
 	var base_pose := body.transform
 	base_pose.origin += translation
 	for limb in limbs:
-		limb.place(base_pose, step / TAU, span, motion, shift * .61, bearing, curvature)
+		limb.place(base_pose, step / TAU, span, motion, bearing, curvature)
 	joint.Mask.rotation = Vector3(
 		(.27 if mantis else .12) * hit - .11 * opening - .18 * flinch + breath * .018,
 		.05 * sin(phase * 1.84) + stride * .08,

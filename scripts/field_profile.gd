@@ -173,6 +173,7 @@ func _tour() -> void:
 	var turning_guardian := false
 	var lunging_guardian := false
 	var local_lunge := false
+	var standing_lunge := false
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
 	var school_shadows := OS.get_environment("FIELD_SCHOOL_SHADOWS") == "1"
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
@@ -234,7 +235,8 @@ func _tour() -> void:
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
 		guardian_stride = "guardian_stride=1" in flags and exhibit == "pack"
-		local_lunge = "local_lunge=1" in flags
+		standing_lunge = "standing_lunge=1" in flags
+		local_lunge = standing_lunge or "local_lunge=1" in flags
 		lunging_guardian = local_lunge or "guardian_lunge=1" in flags
 		turning_guardian = lunging_guardian or "guardian_turn=1" in flags
 		if "wildlife=footing" in flags:
@@ -393,8 +395,9 @@ func _tour() -> void:
 				if local_lunge:
 					var local := _wildlife(snapshot)
 					local.reparent(visitor)
-					await _guardian_stride(place, visitor, true, true)
-					await _guardian_stride(place, visitor, true, true, 0)
+					await _guardian_stride(place, visitor, not standing_lunge, true)
+					if not standing_lunge:
+						await _guardian_stride(place, visitor, true, true, 0)
 				else:
 					await _guardian_stride(place, visitor, turning_guardian, lunging_guardian)
 			if visitor or hollow:
@@ -1439,10 +1442,13 @@ func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool
 		if lunging:
 			actor.gesture("hit")
 			actor.strike_at(actor.position + actor.basis * Vector3(signf(side) * .6, 0., -1.85))
-	else:
+	elif not lunging:
 		actor.motion = 1.
-	for tick in range(0 if turning else -300, 100):
-		if turning:
+	else:
+		actor.motion = 0.
+		actor.gesture("hit")
+	for tick in range(0 if turning or lunging else -300, 100):
+		if turning or lunging:
 			actor._process(.007)
 		else:
 			actor.phase += .005
