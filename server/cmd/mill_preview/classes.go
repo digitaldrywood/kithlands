@@ -10,20 +10,23 @@ import (
 )
 
 type firstLesson struct {
-	Weapon          string  `json:"weapon"`
-	MaxHP           int     `json:"max_hp"`
-	Power           int     `json:"power"`
-	Armor           int     `json:"armor"`
-	Reach           float64 `json:"reach"`
-	Cost            int     `json:"cost"`
-	Cooldown        float64 `json:"cooldown"`
-	RankName        string  `json:"rank_name"`
-	RankDescription string  `json:"rank_description"`
-	RankLevel       int     `json:"rank_level"`
-	Name            string  `json:"name"`
-	Description     string  `json:"description"`
-	Level           int     `json:"level"`
-	Party           int     `json:"party"`
+	SignatureDescription string  `json:"signature_description"`
+	SignatureCost        int     `json:"signature_cost"`
+	SignatureCooldown    float64 `json:"signature_cooldown"`
+	Weapon               string  `json:"weapon"`
+	MaxHP                int     `json:"max_hp"`
+	Power                int     `json:"power"`
+	Armor                int     `json:"armor"`
+	Reach                float64 `json:"reach"`
+	Cost                 int     `json:"cost"`
+	Cooldown             float64 `json:"cooldown"`
+	RankName             string  `json:"rank_name"`
+	RankDescription      string  `json:"rank_description"`
+	RankLevel            int     `json:"rank_level"`
+	Name                 string  `json:"name"`
+	Description          string  `json:"description"`
+	Level                int     `json:"level"`
+	Party                int     `json:"party"`
 }
 
 // ClassGuide describes learning effort independently of campaign difficulty.
@@ -380,6 +383,8 @@ func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classC
 				power, armor, _ := f.startingBonuses(c.Trait, passive)
 				rank := f.rules.Apprentice[c.ID]
 				out[i].Lesson = &firstLesson{
+					SignatureDescription: f.signatureDescription(c.ID, c.Trait, c.Description, s.Description),
+					SignatureCost:        s.Cost, SignatureCooldown: s.Cooldown,
 					Weapon: f.regalia(fieldHero{ClassID: c.ID, StarterProp: c.StarterProp}).Main,
 					MaxHP:  member.MaxHP, Power: member.WeaponPower + power, Armor: member.ArmorAbsorb + armor,
 					Reach: basicReach(s.Owner, f.rules.Mastery.Trees.Classes[c.Trait].Melee, false),
@@ -392,6 +397,16 @@ func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classC
 		}
 	}
 	return out
+}
+
+func (f *fieldSession) signatureDescription(id, trait, description, fallback string) string {
+	if id != trait {
+		return description
+	}
+	if mod, ok := f.rules.Traits[trait]; ok {
+		return mod.Description
+	}
+	return fallback
 }
 
 func (f *fieldSession) openingSkill(id, trait string) (fieldSkill, bool) {

@@ -749,11 +749,8 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		s.Name = hero.Signature
 		if mod, ok := f.rules.Traits[hero.Trait]; ok {
 			s.Icon = mod.Icon
-			s.Description = mod.Description
 		}
-		if hero.ClassID != hero.Trait {
-			s.Description = hero.Description
-		}
+		s.Description = f.signatureDescription(hero.ClassID, hero.Trait, hero.Description, s.Description)
 		s.UpgradeName, s.UpgradeDescription = s.Name, s.Description
 		s.UpgradeLevel, s.UpgradeParty = f.rules.SignatureLevel, enemyID
 		s.Upgraded = f.signatures() && i >= 0

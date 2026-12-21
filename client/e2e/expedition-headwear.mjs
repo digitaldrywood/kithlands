@@ -374,6 +374,11 @@ try {
       await shot("compare-alden");
       await press(touch ? 770 : 815, 102);
       await shot("skills-alden");
+      await press(touch ? 565 : 611, 151);
+      await shot("upgrade-alden");
+      await press(touch ? 720 : 771, 151);
+      await shot("party-alden");
+      assert.deepEqual(creations, []);
       await press(touch ? 74 : 101, 307);
       await shot("skills-brin");
       await press(touch ? 672 : 715, 102);

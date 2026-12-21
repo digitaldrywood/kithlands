@@ -104,6 +104,7 @@ func _run() -> void:
 			"starter_armor": info[3], "armor_type": info[3],
 			"difficulty": "Easy", "playstyle": "Hold the front line",
 			"lesson": {"name": "Lesson", "description": "Preview an ability.", "cost": 8, "cooldown": 3.8,
+				"level": 4, "party": 3, "signature_description": "Protect the party.", "signature_cost": 12, "signature_cooldown": 7.,
 				"rank_name": "Pledge", "rank_level": 2, "rank_description": "Heal one ally. Reduce their next hit by up to 3 within 4 s."},
 			"signature": "Signature", "starter_prop": "Equipment",
 			"description": "A sweeping strike keeps packs at bay."
@@ -187,6 +188,15 @@ func _run() -> void:
 			assert(not gallery.comparisons.any(func(row): return row.visible))
 			gallery.compare_tabs[Founding.Comparison.SKILLS].pressed.emit()
 			assert(gallery.comparison == Founding.Comparison.SKILLS and "8 mana" in gallery.comparisons[0].accessibility_name)
+			var selected := gallery.path
+			for stage in gallery.skill_tabs.size():
+				var tab := gallery.skill_tabs[stage] as Button
+				assert(tab.visible and gallery.card.encloses(tab.get_rect()))
+				assert(not tab.get_rect().intersects(gallery.comparisons[0].get_rect()))
+				tab.pressed.emit()
+				assert(gallery.skill_stage == stage and gallery.path == selected)
+				assert(tab.accessibility_name.begins_with("Selected, "))
+			assert("12 mana" in gallery.comparisons[0].accessibility_name)
 			previous = Rect2()
 			for i in gallery.comparisons.size():
 				var row := gallery.comparisons[i]
@@ -206,6 +216,8 @@ func _run() -> void:
 			gallery.compare_button.pressed.emit()
 			assert(not gallery.compare_tabs[0].visible and gallery.comparison == Founding.Comparison.STATS)
 			assert(not gallery.comparing and gallery.crop.visible and gallery.armor_button.visible)
+			assert(gallery.skill_stage == Founding.SkillStage.START)
+			assert(not gallery.skill_tabs.any(func(tab): return tab.visible))
 			assert(gallery.path == count - 1)
 			gallery.show()
 			gallery.classes[0].grab_focus()
