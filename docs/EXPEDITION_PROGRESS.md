@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Linn’s repair instructions
+
+In e0d9c2cc, after forging or commissioning the edge, [Linn explains how to free the cart](proofs/expedition-linn-C1ojuaVw/directions.webp). The journal carries the same directions west of the mine. After the cut, [the tracker points back to Linn](proofs/expedition-linn-C1ojuaVw/free.webp). [Handing in the loose end](proofs/expedition-linn-C1ojuaVw/paid.webp) yields 30 gold and a lead about brass in the sluice.
+
+Inspected node client/e2e/expedition-council.mjs 22619 alden with --directions and --cable --keyboard. The fixtures start at the mine and at the cart respectively with patrols cleared. The mouse route passed on 22617 before the last dialogue revision. TestSmithRepairDirections, TestSmithStoryThreads, TestResumeQuarryRepair, TestLegacySmith, TestNearestTurnIn and TestCraftQuestDirections passed, as did make validate-data and make balance-sim. The full make test run started before this dialogue change. Verified the local Mac launcher build ID, quest definitions, signature and headless launch. Both local browser packs matched the build and the development saves matched their backups.
+
 ## December 21 · The Last Bloom planter
 
 In 6854ae44 eight iron lobes and folded brass leaves mark the planting bed on Ashfall’s kiln. Compare [the two rims](proofs/expedition-bloom-bed-UCcfAoFS/rim.webp) at a matched camera angle and [the full plaza with and without the interface](proofs/expedition-bloom-bed-UCcfAoFS/rook.webp). The bed uses the existing kiln mesh and material. Its high points stay below 6 cm and its inner edge clears the wheel hub.
