@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Two blasts at the orchard
+
+In 8a9da47c the opening recap describes the ash beneath Rook’s feet. During the solo fight, the server checks the next pulse against the same radius and line of sight used for impact. Compare [Ash puff](proofs/expedition-pulse-TTpxQpS7/ring1.webp) and [Cooling crust](proofs/expedition-pulse-TTpxQpS7/ring2.webp) in three isolated headless Chrome saves. The top row stood in the first ring. The middle row avoided it but was 1.4 m from the Cinderling and still needed to move. The bottom row stood clear of both at 2.7 m. Only the last position earned the blue hold instruction during Ash puff. Party impact prompts still identify the threatened heroes.
+
+TestHabitatPulseApproach crosses the pulse boundary in both directions before the first impact. Ran go test ./cmd/mill_preview -run '^Test(OriginOpening|Habitat.*)$' -count=1 in server, make validate-data, make balance-sim, five client tests and npm run build. The notice test needs the shared directory beside the Godot project. It failed from the standalone export and passed with godot --headless --path godot --script "$PWD/scripts/field_notice_test.gd" --quit-after 600.
+
 ## December 21 · The last coal
 
 In a315ba98 the [ember jar](proofs/expedition-jar-axXWfXG0/rook.webp) has a rolled lip, broad handles and one coal visible inside. Compare the old jar on the left with the new one on the right [from the plaza](proofs/expedition-jar-axXWfXG0/approach.webp) and [up close](proofs/expedition-jar-axXWfXG0/close.webp). [The first offer](proofs/expedition-jar-axXWfXG0/start.webp) remains visible. I inspected the before and after views in headless Chrome using node client/e2e/expedition-turn.mjs 22732 --hero=rook --opening --jar and the same command on 22731. Both runs reached acceptance. Native visual review is pending.
