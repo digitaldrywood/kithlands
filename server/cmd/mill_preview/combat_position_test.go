@@ -146,6 +146,41 @@ func TestCombatPositionInspectBeyondReach(t *testing.T) {
 	}
 }
 
+func TestCombatPositionRushRoute(t *testing.T) {
+	for _, lead := range []int{tank, striker, healer} {
+		t.Run(fmt.Sprint(lead), func(t *testing.T) {
+			f := marchingTrio(t)
+			f.awardXP(f.rules.Levels[5])
+			e := positionParty(f, point{X: 5})
+			e.HP, e.MaxHP = 1000, 1000
+			if lead != tank {
+				f.handoff(lead)
+			}
+			dest := point{X: -6}
+			f.path = f.groundRoute(dest)
+			f.walkLeader(.05)
+			before := f.anchor()
+			if before.X >= 0 || len(f.path) == 0 {
+				t.Fatal("retreat never started", before, f.path)
+			}
+			f.cast("rush")
+			if e.HP >= e.MaxHP || math.Abs(e.dist(f.Members[tank])-1.1) > 1e-6 {
+				t.Fatal("tank failed to rush", f.Members, f.Progress.Message)
+			}
+			if lead == tank {
+				if len(f.path) != 0 {
+					t.Fatal("direct rush kept the old destination", f.path)
+				}
+				return
+			}
+			f.walkLeader(.05)
+			if f.anchor().X >= before.X || len(f.path) == 0 || f.path[len(f.path)-1] != dest {
+				t.Fatal("companion rush stopped the leader", before, f.anchor(), f.path)
+			}
+		})
+	}
+}
+
 func TestCombatPositionHandoff(t *testing.T) {
 	for _, shape := range []string{"wedge", "column", "spread"} {
 		t.Run(shape, func(t *testing.T) {

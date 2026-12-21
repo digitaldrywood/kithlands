@@ -363,8 +363,9 @@ func (f *fieldSession) skirtMelee(at, next, goal point) point {
 			return escape
 		}
 	}
+	idle := f.detourPatrols(block.point, max(meleeBuffer+.15, at.dist(block.point)+step))
 	return f.skirtCircle(at, goal, block.point, meleeBuffer, step, func(p point) bool {
-		return f.meleeAt(at, p, block) == nil
+		return f.meleeAt(at, p, block) == nil && f.patrolRisk(at, p, idle) == 0
 	})
 }
 

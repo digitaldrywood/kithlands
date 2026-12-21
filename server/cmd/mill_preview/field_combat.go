@@ -436,7 +436,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		}
 	case "rush":
 		if target != nil {
-			f.path = nil
+			if f.Leader == tank {
+				f.path = nil
+			}
 			f.Members[tank] = f.Members[tank].toward(target.point, max(0, target.dist(f.Members[tank])-1.1))
 			f.hit(target, tank, f.power()+8, id)
 		}

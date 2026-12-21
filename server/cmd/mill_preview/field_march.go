@@ -262,11 +262,11 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 			}
 			if danger := f.blastAt(next); danger != nil {
 				if focus != nil && reach > 3 && focus.dist(at) >= reach {
-					if flank := f.skirtBlast(at, f.anchor(), danger, step); flank != at && f.meleeAt(at, flank, nil) == nil {
+					if flank := f.skirtBlast(at, f.anchor(), danger, step, true); flank != at {
 						return flank
 					}
 				}
-				return f.skirtBlast(at, goal, danger, step)
+				return f.skirtBlast(at, goal, danger, step, reach > 3)
 			}
 		}
 		return next
@@ -373,16 +373,28 @@ func (f *fieldSession) escapeRisk(at, end point, speed float64, warnings []*foeS
 	return risk
 }
 
+func (f *fieldSession) detourPatrols(center point, radius float64) []patrolZone {
+	var idle []patrolZone
+	for j := range f.Foes {
+		e := &f.Foes[j]
+		if e.HP > 0 && !e.Chasing && !e.Returning {
+			idle = f.nearbyPatrol(idle, j, center, radius)
+		}
+	}
+	return idle
+}
+
 // Move tangentially rather than cutting across the warning. The nearer
 // side remains preferred on later ticks, including after a handoff.
 // Leave navigation around walls to the normal route planner.
-func (f *fieldSession) skirtBlast(at, goal point, block *foeState, step float64) point {
+func (f *fieldSession) skirtBlast(at, goal point, block *foeState, step float64, ranged bool) point {
 	center := point{block.AOEX, block.AOEZ}
 	if at.dist(center) <= block.Radius || f.blastAt(goal) != nil || !f.mesh.clear(at, goal) {
 		return at
 	}
+	idle := f.detourPatrols(center, at.dist(center)+max(.15, step))
 	return f.skirtCircle(at, goal, center, block.Radius, step, func(p point) bool {
-		return f.blastAt(p) == nil
+		return f.blastAt(p) == nil && (!ranged || f.meleeAt(at, p, nil) == nil) && f.patrolRisk(at, p, idle) == 0
 	})
 }
 

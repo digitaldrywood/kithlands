@@ -473,6 +473,31 @@ func (p *pilgrimage) enableProfiles() {
 	}
 }
 
+func TestHandoffNearestPursuer(t *testing.T) {
+	f := marchingTrio(t)
+	f.warp(point{})
+	f.Members[healer] = point{X: 6}
+	f.Foes = f.Foes[:3]
+	for i, at := range []point{{X: 1}, {X: 5}, {Z: 3}} {
+		e := &f.Foes[i]
+		e.point, e.Chasing, e.Returning, e.HP = at, i < 2, false, 10
+	}
+	f.Target, f.Scouting = f.Foes[2].ID, f.Foes[2].ID
+	f.handoff(healer)
+	if f.Target != f.Foes[1].ID {
+		t.Fatalf("healer inherited %q instead of nearby %q", f.Target, f.Foes[1].ID)
+	}
+	f.handoff(tank)
+	if f.Target != f.Foes[1].ID {
+		t.Fatal("lost active focus on return")
+	}
+	f.Target, f.engaging = f.Foes[2].ID, f.Foes[2].ID
+	f.handoff(healer)
+	if f.Target != f.engaging {
+		t.Fatal("replaced an explicit approach")
+	}
+}
+
 func TestProfileEmergencyHandoff(t *testing.T) {
 	f, e := profileParty(t)
 	f.Progress.HP[tank] = 4

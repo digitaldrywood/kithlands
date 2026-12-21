@@ -174,6 +174,75 @@ func TestTacticsDodgeNearPatrol(t *testing.T) {
 	}
 }
 
+func TestBacklineDetourAvoidsPatrol(t *testing.T) {
+	f := marchingTrio(t)
+	positionParty(f, point{})
+	f.Foes[0].Kind = "wolf"
+	guard := f.Foes[0]
+	guard.ID, guard.Chasing, guard.Aggro = "patrol", false, 5.5
+	at, goal := point{X: -meleeBuffer - .04}, point{X: 4}
+	guard.point = at.add(point{Z: -guard.Aggro - .18})
+	f.Foes = append(f.Foes, guard)
+	if next := f.skirtMelee(at, at.toward(goal, .25), goal); next.Z <= 0 || next.dist(guard.point) <= guard.Aggro {
+		t.Fatal("melee detour entered idle patrol", next)
+	}
+}
+
+func TestTacticsWarningDetour(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		role int
+		idle bool
+	}{
+		{"healer avoids melee", healer, false},
+		{"hunter avoids melee", striker, false},
+		{"healer avoids patrol", healer, true},
+		{"tank avoids patrol", tank, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Leader = tank
+			if tc.role == tank {
+				f.Leader = striker
+			}
+			caster := positionParty(f, point{X: 4})
+			f.markCast(caster, "Rockfall", 2, 2.35, point{})
+			at, goal := point{X: -2.4}, point{X: 3}
+			blocker := *caster
+			blocker.endWindup()
+			blocker.ID, blocker.Kind = "flanker", "wolf"
+			blocker.Chasing, blocker.Aggro = !tc.idle, 5.5
+			radius := meleeBuffer
+			if tc.idle {
+				radius = blocker.Aggro
+			}
+			blocker.point = at.add(point{Z: -radius - .18})
+			f.Foes = append(f.Foes, blocker)
+			f.Members[tc.role] = at
+			step := .25
+			next := f.evade(tc.role, at, at.toward(goal, step), goal, step, nil)
+			if next.Z <= 0 || at.dist(next) > step+1e-6 || f.blastAt(next) != nil {
+				t.Fatalf("failed to take the clear flank from %v to %v, threat at %v", at, next, blocker.point)
+			}
+			for tick := 1; tick < 40 && next != goal; tick++ {
+				before := next
+				next = f.evade(tc.role, before, before.toward(goal, step), goal, step, nil)
+				if next.dist(before) > step+1e-6 || next.dist(blocker.point) <= radius || f.blastAt(next) != nil {
+					t.Fatalf("unsafe detour at tick %d: %v to %v", tick, before, next)
+				}
+			}
+			if next != goal {
+				t.Fatal("failed to finish detour", next)
+			}
+			blocker.ID, blocker.Z = "second", -blocker.Z
+			f.Foes = append(f.Foes, blocker)
+			if next := f.evade(tc.role, at, at.toward(goal, step), goal, step, nil); next != at {
+				t.Fatalf("walked into a threat with both exits blocked: %v", next)
+			}
+		})
+	}
+}
+
 func TestTacticsWarningRim(t *testing.T) {
 	f := marchingTrio(t)
 	e := positionParty(f, point{X: -4})

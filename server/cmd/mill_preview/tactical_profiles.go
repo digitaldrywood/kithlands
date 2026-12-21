@@ -296,6 +296,9 @@ func (f *fieldSession) defaultAuto(i int) {
 func (f *fieldSession) transferLeadership(next int) {
 	f.cancelHelp()
 	pursuing := f.engaging == f.Target && f.Progress.HP[f.Leader] > 0
+	f.rider = ""
+	f.defaultAuto(f.Leader)
+	f.Leader = next
 	if focus := f.foe(f.Target); focus != nil && !focus.Chasing && !pursuing {
 		if f.inBattle() {
 			f.Target = ""
@@ -304,9 +307,6 @@ func (f *fieldSession) transferLeadership(next int) {
 			f.Scouting = f.Target
 		}
 	}
-	f.rider = ""
-	f.defaultAuto(f.Leader)
-	f.Leader = next
 	delete(f.posts, f.Lineup[next])
 	f.handoffLine = nil
 	f.dirty = true
