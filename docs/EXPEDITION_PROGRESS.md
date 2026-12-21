@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Bag totals before pickup
+
+In a346cd58 open a drop containing ordinary supplies. The [second line](proofs/expedition-totals-8rEZ3cDA/stack.webp) now previews the stack count in your bags before and after collection. The same totals appear on hover. Named quest deliveries, rarities and equipment retain their own descriptions. Text refreshes on the existing button so a pending click stays on the same item.
+
+The regression checks for a missing row preview and a stale count failed before this change. Headless field_loot_window_test.gd, field_loot_select_test.gd and field_loot_order_test.gd passed. In headless Chrome ran `node client/e2e/expedition-loot.mjs 22778 --supplies` and inspected three stack previews. The grouped pickup credited exactly two mint, one sage and one fern. Both targeted client suites, client build and Prettier passed. Checked the raw and compressed preview pack against build 22778.
+
 ## December 21 · Recognizing supplies
 
 Build 79ec0f5c uses one [sheet of 24 icons](proofs/expedition-supplies-b8WVeQ3a/sheet.png) for the materials catalog. Compared the artwork at [36 pixels per item](proofs/expedition-supplies-b8WVeQ3a/mini.png). Find [mint and sage at Bram’s](proofs/expedition-supplies-b8WVeQ3a/trade.webp), select [seed packets](proofs/expedition-supplies-b8WVeQ3a/stock.webp), or open Bags → Goods for [Moonblossom and amber](proofs/expedition-supplies-b8WVeQ3a/goods.webp) and [brown trout](proofs/expedition-supplies-b8WVeQ3a/bag.webp). Item artwork follows the material ID. Herbalism markers on maps retain the shared profession symbol.
@@ -26,7 +32,7 @@ In f03053f0 the healer can withdraw along the open side of a narrow passage when
 
 In headless Chrome I loaded a disposable Wheelhouse Landing encounter on build 22773 and pressed F1 to [switch from Mira](proofs/expedition-patrol-CHWbdCrp/wolf-before.webp) to [Alden during the fight](proofs/expedition-patrol-CHWbdCrp/wolf-after.webp). A first browser check assumed the healer must cross x = 9. Replaced that coordinate assumption in the temporary check with distances from the actual wolf, separation and formation reach. Alden held at 1.38 m, Rook at 5.41 m and Mira at 4.51 m. The roof cutaways remain obvious at this angle.
 
-Under server, `go test ./cmd/mill_preview -run '^Test(Backline.*|CombatPosition.*|WolfDeadEndHandoff|WolfBreakContact|MeleePursuitHandoff)$' -count=1` passed. Includes crossing hazards, patrols and overlapping melee. Ran `make balance-sim` and started the full `make test` run. Verified the preview pack against build 22773. No personal save was loaded.
+Under server, `go test ./cmd/mill_preview -run '^Test(Backline.*|CombatPosition.*|WolfDeadEndHandoff|WolfBreakContact|MeleePursuitHandoff)$' -count=1` passed. Includes crossing hazards, patrols and overlapping melee. `make balance-sim` and `GOMAXPROCS=2 nice -n19 make test` passed on the server changes through f03053f0. The mill_preview package took 1,359.388 seconds. Verified the preview pack against build 22773. No personal save was loaded.
 
 ## December 21 · Patrol returns
 

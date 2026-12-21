@@ -1201,7 +1201,7 @@ Improve:
 - [x] Party frames [Resuming orders](EXPEDITION_PROGRESS.md#december-21--resuming-orders)
 - [x] [Preview the first Tab or touch target](EXPEDITION_PROGRESS.md#december-19--scouting-a-patrol) with its level and distance before choosing to pursue.
 - [x] [Target frames](proofs/expedition-targets/README.md)
-- [x] Inventory · [Recognizing supplies](EXPEDITION_PROGRESS.md#december-21--recognizing-supplies) · [Reserve packing at camp](proofs/expedition-reserve-HKIuxk/README.md), [per-hero filters](proofs/expedition-filters-0Gs1y6/README.md), [Stacks, sorting, pack routing and protected overflow](proofs/expedition-packs-osfp7i/README.md) and [sort order across reloads](proofs/expedition-satchel-T8ll4E/README.md) verified.
+- [x] Inventory · [Bag totals before pickup](EXPEDITION_PROGRESS.md#december-21--bag-totals-before-pickup) · [Recognizing supplies](EXPEDITION_PROGRESS.md#december-21--recognizing-supplies) · [Reserve packing at camp](proofs/expedition-reserve-HKIuxk/README.md), [per-hero filters](proofs/expedition-filters-0Gs1y6/README.md), [Stacks, sorting, pack routing and protected overflow](proofs/expedition-packs-osfp7i/README.md) and [sort order across reloads](proofs/expedition-satchel-T8ll4E/README.md) verified.
 - [x] Equipment inspection
 - [x] [Talent selection](proofs/expedition-talents/README.md)
 - [x] [Spellbook](proofs/expedition-powers/README.md)
