@@ -22,6 +22,10 @@ var _travel := Vector3.BACK
 var _parts := {}
 var stun_left := 0.
 var _sag := 0.
+var _brace := 0.
+var _brace_goal := 0.
+var _rushing := false
+var _finishing_rush := false
 var _opening := 0.
 var _last_hit := 0.
 var _pads := {}
@@ -153,6 +157,23 @@ func bind(body: Node3D) -> void:
 					_parts[str(part.name)] = part
 
 
+func prepare_rush(info: Dictionary, reduced: bool) -> void:
+	var travel := float(info.get("opener_travel", 0.))
+	var windup := float(info.get("duration", 0.)) - travel
+	var left := float(info.get("remaining", 0.))
+	_brace_goal = 0.
+	if travel <= 0. or left <= 0. or windup <= 0. or stun_left > 0.:
+		if _rushing:
+			_finishing_rush = true
+		_rushing = false
+		return
+	var until_launch := left - travel
+	var windup_weight := smoothstep(0., .76, 1. - until_launch / windup)
+	_brace_goal = windup_weight * smoothstep(-.18, 0., until_launch) * (.45 if reduced else 1.)
+	_rushing = true
+	_finishing_rush = false
+
+
 func prepare_dive(info: Dictionary, reduced: bool) -> void:
 	var duration := float(info.get("duration", 0.))
 	var left := float(info.get("remaining", 0.))
@@ -192,6 +213,9 @@ func advance(
 		_climb = lerpf(_climb, _climb_goal, 1. - exp(-dt * 14.))
 		_fold = lerpf(_fold, _fold_goal, 1. - exp(-dt * 19.))
 	if kind == "wolf":
+		if _finishing_rush and actor.attack <= 0. and _brace < .001 and _opening < .001:
+			_finishing_rush = false
+		_brace = lerpf(_brace, _brace_goal, 1. - exp(-dt * (22. if _brace_goal < _brace else 12.)))
 		stun_left = maxf(0., stun_left - dt)
 		_sag = lerpf(_sag, smoothstep(0., .23, stun_left), 1. - exp(-dt * 13.))
 	if kind == "wolf" and not _pads.is_empty():
@@ -339,7 +363,7 @@ func advance(
 				var lock_on := smoothstep(0., .93, hit) if actor._recovering_bite else 0.
 				body.rotation.y *= 1. - lock_on
 				var hind := cos(angle - .46) * motion
-				var coil := _opening * (1. - hit)
+				var coil := _brace if _rushing or _finishing_rush else _opening * (1. - hit)
 				body.rotation.x = .043 * motion * sin(angle * 2. + .4) - .106 * hit + .087 * coil
 				rig.position.z -= .094 * size * coil
 				_plant -= .094 * coil
@@ -351,12 +375,13 @@ func advance(
 					+ (.066 * gait + .093 * hit if actor.actor_id == "vault_yew" else 0.)
 				)
 				body.rotation.x -= .094 * flinch
-				rig.position.y -= .052 * coil * size
-				rise -= .052 * coil
+				var crouch := .052 * coil + .057 * _brace
+				rig.position.y -= crouch * size
+				rise -= crouch
 				_parts.Brush.rotation.x = .15 * cos(phase * 3.7) + .17 * hind + .18 * hit
 				_parts.Brush.rotation.y = .24 * sin(phase * 3.7) - hind * .21
 				var glance := .18 * sin(phase * 1.9) * (1. - motion) - .11 * gait
-				_parts.Snout.rotation.y = glance * (1. - lock_on)
+				_parts.Snout.rotation.y = glance * (1. - lock_on) * (1. - _brace)
 				_parts.Snout.rotation.x = (
 					.059 * sin(phase * 3) + .45 * hit - .044 * gait - .11 * flinch
 				)
@@ -374,7 +399,7 @@ func advance(
 					_parts.Brush.rotation.x -= .23 * _sag
 					_parts.Brush.rotation.y *= 1. - .82 * _sag
 					prick *= 1. - _sag
-				var pin := .26 * motion + .31 * hit + .08 * float(elite) + .53 * _sag
+				var pin := .26 * motion + .31 * hit + .08 * float(elite) + .53 * _sag + .66 * _brace
 				_parts.PinnaL.rotation = Vector3(-pin, .14 * prick, .25 * prick + .19 * hit)
 				_parts.PinnaR.rotation = Vector3(
 					-pin, -.14 * prick, -.18 * hit + .095 * sin(phase * 3.3)
@@ -568,7 +593,8 @@ func _paw(
 	var pad: Node3D = mark.pad if mark else null
 	var anchor := mark.anchor if mark else Vector3.DOWN * height
 	var back := mark != null and mark.direction < 0.
-	var brace := _plant * (1. if back or not pad else .29)
+	var hold := _plant < 0. and (_rushing or _finishing_rush)
+	var brace := _plant * (1. if back or not pad or hold else .29)
 	if pad:
 		lift += .06 * sin(PI * clampf(_plant / .28, 0., 1.)) if not back else 0.
 	elif part == _parts.ForeL:
@@ -709,6 +735,10 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 func revive(rig: Node3D, size: Vector3) -> void:
 	_sag = 0.
+	_brace = 0.
+	_brace_goal = 0.
+	_rushing = false
+	_finishing_rush = false
 	_climb = 0.
 	_fold = 0.
 	_climb_goal = 0.

@@ -243,6 +243,7 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	OpenerTravel  float64 `json:"opener_travel,omitempty"`
 	ImpactSlots   int     `json:"impact_slots,omitempty"`
 	ExposedSlots  int     `json:"exposed_slots,omitempty"`
 	Exposed       string  `json:"exposed,omitempty"`

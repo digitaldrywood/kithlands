@@ -18,6 +18,7 @@ func _run() -> void:
 	for rate in [12, 30, 60, 120]:
 		for quiet in [true, false]:
 			_dive(rate, quiet)
+			_rush(rate, quiet)
 	if failed:
 		quit(1)
 		return
@@ -180,11 +181,58 @@ func _track(rate: int, size: float, bite := false) -> void:
 	actor.free()
 
 
+func _rush(rate: int, quiet: bool) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	wolf.reduced_windup = quiet
+	var record := {"id": "charger", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "Rush", "name": "Wolf", "duration": 2.1, "opener_travel": .64}
+	wolf.spawn(record, true)
+	wolf.rotation.y = 0.
+	var feet := {}
+	var drift := 0.
+	var weight := .45 if quiet else 1.
+	for tick in range(rate * 3):
+		var now := float(tick) / rate
+		record.remaining = maxf(0., 2.1 - now)
+		if record.remaining == 0. and record.cast:
+			record.cast = ""
+			record.erase("opener_travel")
+			wolf.gesture("rupture")
+		wolf.update(record, true, 2., Vector3.BACK)
+		wolf._process(1. / rate)
+		if now < 1.46:
+			for pad in wolf._creature._pads.values():
+				var foot: Vector3 = pad.to_global(Vector3(0., -.094, .075))
+				if tick == 0:
+					feet[pad] = foot
+				drift = maxf(drift, feet[pad].distance_to(foot))
+		if tick == rate:
+			_check(wolf.rig.position.y < -.08 * weight, "No brace before launch")
+			_check(wolf._creature._parts.PinnaL.rotation.x < -.48 * weight, "No ear pin")
+		if now > 1.9:
+			_check(wolf.rig.position.y > -.008, "Repeated brace at impact")
+	_check(feet.size() == 4 and drift < .003, "Rush paw drift %.5f" % drift)
+	record.cast = "Rush"
+	record.remaining = 1.
+	record.opener_travel = .64
+	wolf.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		wolf._process(1. / rate)
+	_check(wolf.rig.position.y < -.07 * weight, "Missing saved brace")
+	record.stun_left = .8
+	wolf.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		wolf._process(1. / rate)
+	_check(wolf._creature._brace < .001, "Interrupted rush stayed braced")
+	wolf.free()
+
+
 func _dive(rate: int, quiet: bool) -> void:
 	var bat := ACTOR.new()
 	root.add_child(bat)
 	bat.set_process(false)
-	bat.reduced_dive = quiet
+	bat.reduced_windup = quiet
 	var record := {"id": "diver", "kind": "bat", "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "Dive", "name": "Bat", "radius": 2., "duration": 2., "aoe_x": 0., "aoe_z": 1.}
 	bat.spawn(record, true)
 	var strength := .32 if quiet else 1.

@@ -22,6 +22,13 @@ const melee = process.argv.includes("--melee");
 const flank = process.argv.includes("--flank");
 const groundSpells = [
   {
+    fixture: ["TestTunnelRushFixture", "KITHLANDS_RUSH_FIXTURE"],
+    kind: "wolf",
+    cast: "Tunnel rush",
+    label: "howl",
+    flag: "rush",
+  },
+  {
     fixture: flank
       ? ["TestRockfallFlank", "KITHLANDS_FLANK_FIXTURE"]
       : ["TestRockfallFixture", "KITHLANDS_ROCKFALL_FIXTURE"],
@@ -47,7 +54,7 @@ const groundSpells = [
     cast: "Howling leap",
     label: "howl",
   },
-].filter(({ label }) => process.argv.includes("--" + label));
+].filter(({ label, flag }) => process.argv.includes("--" + (flag ?? label)));
 const [groundSpell] = groundSpells;
 if (flank) {
   assert.equal(groundSpell?.label, "rockfall");
@@ -337,6 +344,7 @@ try {
         warning: caster && {
           actor: caster.id,
           cast: caster.cast,
+          travel: caster.opener_travel,
           x: caster.aoe_x,
           z: caster.aoe_z,
           radius: caster.radius,
@@ -836,6 +844,19 @@ try {
     assert.equal(trace[0].predicted > 0, !flank);
     if (dodge) await page.keyboard.down("e");
     await shot("warning");
+    if (groundSpell.flag === "rush") assert.equal(warning.travel, 0.64);
+    if (groundSpell.flag === "rush" && !dodge) {
+      for (const [left, stage] of [
+        [1.05, "brace"],
+        [0.45, "charge"],
+      ]) {
+        const frame = await waitFor(
+          (f) => !f.warning || f.warning.remaining <= left,
+        );
+        assert(frame.warning);
+        await shot(stage);
+      }
+    }
     if (groundSpell.label === "dive" && !dodge) {
       const rise = await waitFor(
         (f) => !f.warning || f.warning.remaining <= warning.remaining * 0.48,

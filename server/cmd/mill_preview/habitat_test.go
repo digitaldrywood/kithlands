@@ -2,10 +2,36 @@ package main
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 )
+
+func TestTunnelRushFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_RUSH_FIXTURE")
+	if path == "" {
+		t.Skip("no fixture requested")
+	}
+	f := fresh(t)
+	pulse(f, fieldCommand{Action: "story:brin"})
+	f.journalAction("guide:seen")
+	f.Chapters["brin"] = 3
+	f.Target = f.story("brin").stepID(3)
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
+	if i < 0 {
+		t.Fatal("missing wolf")
+	}
+	e := &f.Foes[i]
+	f.warp(e.add(point{-3, 0}))
+	f.advanceFoe(i, .1)
+	if !liveBlast(e) || e.Cast != "Tunnel rush" {
+		t.Fatal("missing rush", e)
+	}
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func TestOriginOpening(t *testing.T) {
 	count := 0
@@ -37,13 +63,16 @@ func TestOriginOpening(t *testing.T) {
 						want = f.rules.Origin.Clear
 					}
 					if !slices.ContainsFunc(f.frame(false).Enemies, func(v fieldEnemy) bool {
-						return v.ID == e.ID && v.CastWarning == want && v.WindupCue == f.rules.Foes[e.Kind].Release
+						return v.ID == e.ID && v.OpenerTravel == s.Travel && v.CastWarning == want && v.WindupCue == f.rules.Foes[e.Kind].Release
 					}) {
 						t.Fatal("missing warning", e)
 					}
 					if mode == "interrupt" {
 						f.stopCast(e)
 						f.advanceFoe(i, .1)
+						if slices.ContainsFunc(f.frame(false).Enemies, func(v fieldEnemy) bool { return v.ID == e.ID && v.OpenerTravel != 0 }) {
+							t.Fatal("interrupted strike kept travel timing")
+						}
 						if liveBlast(e) || e.Marked != 0 || e.dist(start) > .1*f.rules.Foes[e.Kind].Speed+1e-6 || hp != f.Progress.HP[0] {
 							t.Fatal("interrupted strike continued", e)
 						}
