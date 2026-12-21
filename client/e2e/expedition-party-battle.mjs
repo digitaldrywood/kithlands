@@ -279,7 +279,22 @@ try {
       const sources = new WeakMap();
       const kinds = new WeakMap();
       const { shaderSource, attachShader, getProgramParameter } = gl;
-      const probe = (window.combatProbe = { frames: [], links: [] });
+      const probe = (window.combatProbe = {
+        frames: [],
+        links: [],
+        draws: { trail: 0, projectile: 0, ground: 0 },
+      });
+      const { useProgram, drawElements } = gl;
+      let active;
+      gl.useProgram = function (program) {
+        active = kinds.get(program);
+        return useProgram.call(this, program);
+      };
+      gl.drawElements = function (...args) {
+        if (probe.arrival && Object.hasOwn(probe.draws, active))
+          probe.draws[active]++;
+        return drawElements.apply(this, args);
+      };
       function frame(t) {
         probe.frames.push(Math.round(t));
         requestAnimationFrame(frame);
@@ -287,13 +302,20 @@ try {
       requestAnimationFrame(frame);
       gl.shaderSource = function (shader, code) {
         let kind;
-        if (code.includes("m_guarded")) kind = "support";
+        if (code.includes("m_travel") && code.includes("m_lift"))
+          kind = code.includes("m_contact") ? "trail" : "projectile";
+        else if (
+          code.includes("m_age") &&
+          code.includes("m_reduced") &&
+          code.includes("m_shelf") &&
+          code.includes("m_bounds")
+        )
+          kind = "ground";
+        else if (code.includes("m_guarded")) kind = "support";
         else if (code.includes("m_hostile")) kind = "selection";
         else if (code.includes("m_charge")) kind = "warning";
         else if (code.includes("m_style") && code.includes("m_still"))
           kind = "impact";
-        else if (code.includes("m_travel") && code.includes("m_lift"))
-          kind = "trail";
         else if (code.includes("m_progress") && code.includes("m_front"))
           kind = "release";
         else if (code.includes("m_tone") && code.includes("m_phase"))
@@ -940,6 +962,13 @@ try {
     }
     assert.equal(trace.flatMap((f) => f.waves).length, 1);
     assert.deepEqual(errors, []);
+    if (measureShaders && groundSpell.label === "rockfall" && !flank) {
+      const draws = await page.evaluate(() => window.combatProbe.draws);
+      console.log("Rockfall draws", draws);
+      assert(draws.ground > 0);
+      assert.equal(draws.trail, 0);
+      assert.equal(draws.projectile, 0);
+    }
     console.log("PASS", warning.cast, wave);
   } else if (ricochet) {
     await waitFor((f) => f.leader === 1);
@@ -1020,6 +1049,11 @@ try {
           await shot(style + "-contact-" + i);
         }
       }
+    }
+    if (measureShaders) {
+      const draws = await page.evaluate(() => window.combatProbe.draws);
+      console.log("Lane draws", draws);
+      assert(draws.projectile > 0);
     }
     if (portrait) await page.touchscreen.tap(72, tall ? 956 : 990);
     else await page.keyboard.press("F8");
