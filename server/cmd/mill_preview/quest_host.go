@@ -182,11 +182,7 @@ func (f *fieldSession) questHosts() map[string]string {
 		hosts[f.contractGoal().ID] = "ready"
 	}
 	if d := f.story(f.soloID()); d.ID != "" {
-		if f.hasReminder(d) {
-			site := d.stepID(0)
-			if d.Steps[0][0] != "npc" {
-				site = d.stepID(-2)
-			}
+		if site := f.reminderSite(d); site != "" {
 			hosts[site] = "active"
 		}
 		if f.Chapters[d.ID] == 0 {

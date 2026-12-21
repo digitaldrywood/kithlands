@@ -31,6 +31,7 @@ class Tracker:
 
 
 class Page:
+	signal locate_service(id: String)
 	signal ordered(action: String)
 	signal locate_clue(site: Dictionary)
 	var items := {}
@@ -47,7 +48,7 @@ class Page:
 	var comparing_reward := false
 
 	func _story() -> Dictionary:
-		return {}
+		return state.get("story", {})
 
 	func _quest_prize(piece: Dictionary) -> String:
 		return piece.name
@@ -503,13 +504,31 @@ func _check_tracking() -> void:
 	route.secondary.pressed.emit()
 	assert(events.back() == "use:inn")
 	hud.tracked.erase("choice_site")
+	hud.tracked.reminder_site = "inn"
+	hud.options = [{"id":"inn"}]
+	hud.sites.inn.name = "Blower Pip"
+	route.context_button(hud, 64)
+	assert(route.secondary_label == "Talk to Blower Pip" and route.secondary_detail == "Story help")
+	hud.tracked.instructor = "use:inn"
+	route.context_button(hud, 64)
+	assert(route.secondary_detail.contains("Class trainer"))
+	hud.tracked.lesson = "Tidal pulse"
+	route.context_button(hud, 64)
+	assert(route.secondary_detail.contains("Tidal pulse"))
+	hud.tracked.erase("instructor")
+	hud.tracked.erase("lesson")
+	route.secondary.button_down.emit()
+	route.secondary.pressed.emit()
+	assert(events.back() == "use:inn")
+	hud.tracked.erase("reminder_site")
+	hud.options.clear()
 	route.context_button(hud, 64)
 	assert(not route.secondary.visible)
 	hud.info.recipe_plan = {"name":"Stonecut edge"}
 	hud.tracked.optional_loot = {"id":"drop-9", "x":-2, "z":6, "name":"Ledger", "bonus":5}
 	route.context_button(hud, 64)
 	assert(route.secondary.visible and route.secondary_label == "Optional  ·  Ledger  +5g")
-	assert(route.loot_caption == "SW  ·  5 m   ·   Show on map")
+	assert(route.secondary_detail == "SW  ·  5 m   ·   Show on map")
 	route.secondary.button_down.emit()
 	route.secondary.pressed.emit()
 	assert(events.back() == "locate:drop-9")
@@ -844,6 +863,18 @@ func _check_story_tracking() -> void:
 	var page := Page.new()
 	var story := {"id": "alden", "prologue": true, "action": "use:origin_alden_0"}
 	page.state = {"story": story, "guidance": "detour_alden"}
+	page.selection = "quests/alden"
+	story.reminder_site = "speaker"
+	var targets := []
+	page.locate_service.connect(func(id): targets.append(id))
+	Journal.direct_crew("reminder:other", page)
+	Journal.direct_crew("reminder:speaker", page)
+	page.selection = "quests/detour_alden"
+	Journal.direct_crew("reminder:speaker", page)
+	story.erase("reminder_site")
+	page.selection = "quests/alden"
+	Journal.direct_crew("reminder:speaker", page)
+	assert(targets == ["speaker"] and page.state.guidance == "detour_alden")
 	for route in ["detour_alden", "aid_alden_0", "keepsake_alden", "rare_alden", "@work"]:
 		page.state.guidance = route
 		Journal.objective_action(page, story)

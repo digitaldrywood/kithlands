@@ -118,7 +118,7 @@ func TestOpeningRecap(t *testing.T) {
 			f = reloadOrders(t, f)
 			f.warp(f.place(host).point)
 			view := f.frame(false)
-			if view.Guidance != key || view.QuestHosts[host] != "active" || !slices.ContainsFunc(view.Nearby, func(o fieldOption) bool {
+			if view.Guidance != key || view.Story.ReminderSite != host || view.QuestHosts[host] != "active" || !slices.ContainsFunc(view.Nearby, func(o fieldOption) bool {
 				return o.ID == host && o.Label != ""
 			}) {
 				t.Fatal("missing active speaker or lost side quest", view.Guidance, view.QuestHosts[host], view.Nearby)
@@ -185,7 +185,7 @@ func TestResidentReminder(t *testing.T) {
 				}
 				return card
 			}
-			if open().Reminder != "" {
+			if open().Reminder != "" || f.frame(false).Story.ReminderSite != "" {
 				t.Fatal("offered reminder before acceptance")
 			}
 			f.reply("reply:resident:" + d.ID + ":decline")
@@ -197,7 +197,7 @@ func TestResidentReminder(t *testing.T) {
 			f = reloadOrders(t, f)
 			original := open()
 			at, gold, xp, gear := f.anchor(), f.Gold, f.Progress.XP, len(f.Equipment)
-			if original.Reminder != "reminder:"+d.ID || len(original.Replies) != 3 || f.questHosts()[site] != "active" {
+			if f.frame(false).Story.ReminderSite != site || original.Reminder != "reminder:"+d.ID || len(original.Replies) != 3 || f.questHosts()[site] != "active" {
 				t.Fatal("missing question or reminder", original)
 			}
 			for step := 1; step <= homecoming; step++ {

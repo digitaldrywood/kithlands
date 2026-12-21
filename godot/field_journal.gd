@@ -678,6 +678,10 @@ static func direct_crew(meta: Variant, book) -> void:
 			book.reading_story = "" if book.reading_story == section else section
 			book._update()
 			book.lore.scroll_to_line(0)
+	elif book.page == "quests" and str(meta).begins_with("reminder:"):
+		var story: Dictionary = book._story()
+		if story.get("reminder_site") and book.selection == "quests/" + story.id and meta == "reminder:" + story.reminder_site:
+			book.locate_service.emit(story.reminder_site)
 	elif str(meta).begins_with("choice:"):
 		var story: Dictionary = book._story()
 		if story.get("choice_site") and meta == "choice:" + story.choice_site:

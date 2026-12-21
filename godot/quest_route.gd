@@ -8,7 +8,7 @@ var secondary: Button
 var held_action := ""
 var secondary_action := ""
 var secondary_label := ""
-var loot_caption := ""
+var secondary_detail := ""
 var order := ""
 var caption := ""
 var pressed_order := ""
@@ -199,7 +199,7 @@ func _context_action(hud) -> String:
 	if choice and Journal.nearby(hud.info, choice):
 		return "use:" + choice
 	for option in hud.options:
-		if "use:" + option.id == hud.tracked.get("instructor", ""):
+		if option.id == hud.tracked.get("reminder_site") or "use:" + option.id == hud.tracked.get("instructor", ""):
 			return "use:" + option.id
 	return "map:" + choice if choice and hud.sites.has(choice) else ""
 
@@ -218,13 +218,20 @@ func context_button(hud, y: float) -> void:
 	if not secondary.visible:
 		held_action = ""
 		return
-	loot_caption = ""
+	secondary_detail = ""
 	if hud.tracked.get("optional_loot") and secondary_action == "map:" + hud.tracked.optional_loot.id:
 		var loot: Dictionary = hud.tracked.optional_loot
 		var hero: Dictionary = hud.info.party[int(hud.info.leader)]
 		var offset := Vector2(loot.x - hero.x, loot.z - hero.z)
 		secondary_label = "Optional  ·  %s  +%dg" % [loot.name, loot.bonus]
-		loot_caption = bearing(offset) + "   ·   Show on map"
+		secondary_detail = bearing(offset) + "   ·   Show on map"
+	elif hud.tracked.get("reminder_site") and secondary_action == "use:" + hud.tracked.reminder_site:
+		var speaker: Dictionary = hud.sites.get(hud.tracked.reminder_site, {})
+		secondary_label = "Talk to " + str(speaker.get("name", "your guide"))
+		secondary_detail = "Story help"
+		if secondary_action == hud.tracked.get("instructor", ""):
+			var lesson: String = hud.tracked.get("lesson", "")
+			secondary_detail += "   ·   " + ("Class trainer" if lesson.is_empty() else "Training: " + lesson)
 	elif secondary_action == hud.tracked.get("instructor", ""):
 		var lesson: String = hud.tracked.get("lesson", "")
 		secondary_label = "Visit class trainer" if lesson.is_empty() else "Training   ·   " + lesson
@@ -250,10 +257,10 @@ func _visit(hud) -> void:
 func draw_context(hud) -> void:
 	var r := secondary.get_rect()
 	hud._box(r, hud.GOLD if secondary.is_hovered() else hud.BRASS)
-	if loot_caption:
+	if secondary_detail:
 		var line := Rect2(r.position + Vector2(8, 3), Vector2(r.size.x - 16, 19))
 		hud._text(line, secondary_label, 15, hud.GOLD)
 		line.position.y += 19
-		hud._text(line, loot_caption, 13, hud.LIGHT)
+		hud._text(line, secondary_detail, 13, hud.LIGHT)
 	else:
 		hud._text(r, secondary_label + "   ›", 15, hud.GOLD)

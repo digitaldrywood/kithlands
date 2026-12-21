@@ -44,16 +44,21 @@ type councilCard struct {
 }
 
 func (f *fieldSession) canRecap(d storyDef) bool {
-	return f.hasReminder(d) && d.Steps[0][0] == "npc"
+	return f.reminderSite(d) == d.stepID(0)
 }
 
-func (f *fieldSession) hasReminder(d storyDef) bool {
+func (f *fieldSession) reminderSite(d storyDef) string {
 	step := f.Chapters[d.ID]
 	if d.ID == "" || d.ID != f.soloID() || f.Visiting != "" || f.Contract != nil || step <= 0 || step >= len(d.Steps) || f.inBattle() {
-		return false
+		return ""
 	}
-	target, active := f.vowTarget(d)
-	return !active || target.Site != 0
+	if target, active := f.vowTarget(d); active && target.Site == 0 {
+		return ""
+	}
+	if d.Steps[0][0] == "npc" {
+		return d.stepID(0)
+	}
+	return d.stepID(-2)
 }
 
 func (f *fieldSession) openingCard(d storyDef) *councilCard {
@@ -219,7 +224,7 @@ func (f *fieldSession) conversation() *councilCard {
 	}
 	cfg := d.Council
 	c := &councilCard{Dismiss: "resident:" + d.ID + ":decline", HeroID: d.ID, Name: d.Resident, Clue: d.Greeting, Question: cfg.Question, Replies: []answer{}, Solved: f.Marks["council:"+d.ID] > 0}
-	if d.Steps[0][0] != "npc" && f.hasReminder(d) {
+	if f.reminderSite(d) == d.stepID(-2) {
 		if f.meeting.reminder {
 			return f.reminderCard(d, d.Resident)
 		}

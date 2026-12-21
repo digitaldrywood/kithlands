@@ -2061,6 +2061,8 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		Journal.objective_action(self, story)
 		_leave_mission()
 		return
+	if main_story and story.get("reminder_site") and site_names.has(story.reminder_site):
+		lines.append("[url=reminder:%s][color=#91dbef]Story help  ·  Show %s on map[/color][/url]" % [story.reminder_site, site_names[story.reminder_site]])
 	if story.get("choice_site"):
 		lines.append("[url=choice:%s][color=#91dbef]Show %s on map[/color][/url]" % [story.choice_site, story.choice_name])
 	if story.get("contract_bonus"):

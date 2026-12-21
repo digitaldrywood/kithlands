@@ -1468,6 +1468,36 @@ for (const [hero, skill] of subjects) {
       assert(!active.offer);
       assert.equal(active.completion_reward, first.story.completion_reward);
       if (process.argv.includes("--resident-reminder")) {
+        assert.equal("use:" + active.reminder_site, active.instructor);
+        if (process.argv.includes("--speaker-map")) {
+          await page.keyboard.press("j");
+          await shot("speaker-journal");
+          const at = await position();
+          const heading = () =>
+            page.screenshot({
+              clip: {
+                x: upright ? 80 : 215,
+                y: upright ? 30 : 50,
+                width: 115,
+                height: 24,
+              },
+            });
+          const title = await heading();
+          if (upright) await page.touchscreen.tap(245, 850);
+          else await page.mouse.click(780, 436);
+          await shot("speaker-map");
+          assert(
+            !(await heading()).equals(title),
+            "Journal still covers the map",
+          );
+          const viewed = await command("");
+          assert.equal(viewed.guidance, "@story");
+          assert.equal(viewed.story.reminder_site, active.reminder_site);
+          assert.deepEqual(await position(), at);
+          assert(!viewed.path?.length && !viewed.council);
+          await page.keyboard.press("Escape");
+          await shot("speaker-return");
+        }
         const pin = "detour_" + hero;
         const pinned = await command("pin:" + pin);
         assert.equal(pinned.guidance, pin);
