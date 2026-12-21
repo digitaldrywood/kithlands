@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Reading a dive
+
+In d46f09a4 a bat [rises into its windup](proofs/expedition-batflight-LRuQgjBl/rise.jpg), draws back its wings and pitches toward the marked spot. The health marker yields when it would conceal the climb. Compare the [previous hover](proofs/expedition-batflight-LRuQgjBl/a.webp), [new dive](proofs/expedition-batflight-LRuQgjBl/e.webp) and [reduced motion](proofs/expedition-batflight-LRuQgjBl/g.webp). Each strip samples the warning, climb, release and recovery. Wingbeat phases vary. Alden lost 8 of 35 HP standing in the circle and [kept all 35 after strafing out](proofs/expedition-batflight-LRuQgjBl/dodge.jpg).
+
+Ran node client/e2e/expedition-party-battle.mjs 22554 --dive with default settings, --dodge and --reduced. Inspected all three Chrome runs and compared the earlier 22550 fight. The first revision let the marker cover the bat’s ears. Headless field_reticle_test.gd checked marker clearance and return. Headless field_creature_contact_test.gd checked ascent, sweep, pitch, contact shadows, recovery, mid-cast arrival and stun at 12, 30, 60 and 120 Hz with both motion settings. Both served packs and development saves matched. The local Mac app passed signature verification and a headless launch. Native rendering remains unchecked.
+
+Brin’s Tunnel rush still needs an earlier crouch. The server holds the wolf for 1.46 seconds and moves it for the last 0.64 seconds. The body currently coils on the server’s impact event. Check the opening and recovery against the authored travel time and keep the paws planted before launch.
+
 ## December 21 · Names at the screen edge
 
 Build eb46ae42 places enemy captions when a server response arrives as well as when the camera moves. Names can shift inward while the enemy is on screen. When there is no space over the group, the caption yields to the fight. Compare the [clipped name](proofs/expedition-threat-j7O3wUSx/touch.jpg) with the [new touch view](proofs/expedition-caption-KI32amnO/e.jpg). The inspection panel still identifies Scrip. In the [desktop view](proofs/expedition-caption-KI32amnO/f.jpg) his name fits over the wheel.
