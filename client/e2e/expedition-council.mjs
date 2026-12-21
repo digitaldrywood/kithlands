@@ -35,6 +35,11 @@ const relic = process.argv.includes("--relic");
 const reward = process.argv.includes("--reward");
 const seal = process.argv.includes("--seal");
 const supper = process.argv.includes("--supper");
+const watchSupper = process.argv.includes("--watch-ready")
+  ? "ready"
+  : process.argv.includes("--watch-active")
+    ? "active"
+    : "";
 const patrol = process.argv.includes("--patrol");
 const localStop = process.argv.includes("--local-stop")
   ? Number(process.argv.find((arg) => arg.startsWith("--stop="))?.slice(7) ?? 3)
@@ -65,6 +70,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_SUPPER: supper ? "1" : "0",
+    KITHLANDS_COUNCIL_WATCH_SUPPER: watchSupper,
     KITHLANDS_COUNCIL_TREE: shrine ?? "",
     KITHLANDS_COUNCIL_SAP: process.argv.includes("--sap") ? "1" : "",
     KITHLANDS_COUNCIL_CARVING: carving ? carvingStage : "",
@@ -1091,7 +1097,7 @@ async function run() {
     console.log("PASS recovered toll seal");
     return;
   }
-  if (supper) {
+  if (supper || watchSupper) {
     const card = await open();
     await shot("supper");
     assert.equal(card.selected, "soup");
@@ -1099,6 +1105,22 @@ async function run() {
     const paid = frame((f) => f.council?.errand?.status === "done");
     await press("1");
     const { council } = await paid;
+    if (watchSupper) {
+      const ready = watchSupper === "ready";
+      assert.match(council.clue, ready ? /Lamps bob/ : /Keep a bowl/);
+      assert.doesNotMatch(council.clue, /still on the far bank/);
+      await shot("receipt");
+      const review = frame(
+        (f) =>
+          f.council?.selected === "watch" &&
+          f.council.errand?.status === watchSupper,
+      );
+      await press("1");
+      await review;
+      await shot("watch");
+      assert.deepEqual(errors, []);
+      return;
+    }
     await shot("quarry");
     assert.match(council.clue, /empty stools/);
     assert.match(council.clue, /quarry/);

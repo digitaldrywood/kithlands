@@ -815,6 +815,8 @@ func TestCouncilFixture(t *testing.T) {
 		} else {
 			f.questItem("picked:levy:evidence", 1)
 		}
+	} else if stage := os.Getenv("KITHLANDS_COUNCIL_WATCH_SUPPER"); stage != "" {
+		watchSupper(t, f, stage == "ready")
 	} else if os.Getenv("KITHLANDS_COUNCIL_SUPPER") == "1" {
 		f.questItem("done:letter", 1)
 		f.questItem("done:watch", 1)

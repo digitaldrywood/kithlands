@@ -556,6 +556,108 @@ func watchReceipt(t *testing.T, level int) (*fieldSession, *councilCard) {
 	return f, card
 }
 
+func watchSupper(t *testing.T, f *fieldSession, ready bool) {
+	t.Helper()
+	f.questItem("done:letter", 1)
+	f.warp(f.place("warden").point.add(point{-1.62, .73}))
+	if !f.questAction("quest:accept:watch") || !f.questAction("quest:accept:soup") {
+		t.Fatal("missing watch or supper offer")
+	}
+	f.questKill(f.foe("mill_bat"))
+	if ready {
+		f.questKill(f.foe("stalker"))
+	}
+	f.questItem("craft:broth", 1)
+}
+
+func TestStoryThreadStages(t *testing.T) {
+	for _, q := range fresh(t).questBook {
+		for _, thread := range q.Threads {
+			t.Run(q.ID+"/"+thread.Quest, func(t *testing.T) {
+				f := fresh(t)
+				for _, next := range f.questBook {
+					if next.ID != thread.Quest {
+						continue
+					}
+					f.questItem("done:"+next.After, 1)
+					check := func(stage int, want string) {
+						t.Helper()
+						lead, line := f.storyThread([]questThread{thread})
+						if lead == nil || lead.ID != next.ID || line != want || f.threadStage(*lead) != stage {
+							t.Fatalf("stage %d expected %q, got %q", stage, want, line)
+						}
+						f.meeting.host = q.NPC
+						var card councilCard
+						f.offerStoryThread(&card, &errandDetails{}, []questThread{thread})
+						action := "track:" + next.ID
+						if q.NPC == next.NPC {
+							action = "topic:" + next.ID
+						}
+						if len(card.Replies) != 1 || card.Replies[0].ID != action || !strings.Contains(card.Clue, want) {
+							t.Fatal("wrong handoff", card)
+						}
+					}
+					check(threadOffer, thread.Line)
+					f.questItem("accepted:"+next.ID, 1)
+					check(threadActive, thread.Active)
+					switch {
+					case len(next.Patrols) > 0:
+						f.questItem("patrol:"+next.ID, next.Goal)
+					case len(next.Chests) > 0:
+						f.questItem("legacy:"+next.ID, next.Goal)
+					case next.Item != "":
+						f.questItem("delivery:"+next.ID, next.Goal)
+					default:
+						f.questItem(next.Event, next.Goal)
+					}
+					check(threadReady, thread.Ready)
+					f.questItem("done:"+next.ID, 1)
+					if lead, _ := f.storyThread([]questThread{thread}); lead != nil {
+						t.Fatal("reopened a completed quest")
+					}
+					return
+				}
+				t.Fatal("missing story destination")
+			})
+		}
+	}
+}
+
+func TestWatchSupper(t *testing.T) {
+	for _, tc := range []struct{ status, line, label string }{
+		{"active", "Keep a bowl", "Review progress"},
+		{"ready", "Lamps bob", "Review turn-in"},
+	} {
+		t.Run(tc.status, func(t *testing.T) {
+			f := fresh(t)
+			watchSupper(t, f, tc.status == "ready")
+			pulse(f, fieldCommand{Action: "use:warden"})
+			card := pulse(f, fieldCommand{Action: "reply:complete:soup"}).Council
+			if card == nil || !card.Solved || !strings.Contains(card.Clue, tc.line) || strings.Contains(card.Clue, "still on the far bank") || len(card.Replies) != 1 || card.Replies[0].Label != tc.label {
+				t.Fatalf("wrong watch handoff %+v", card)
+			}
+			gold, at := f.Gold, f.anchor()
+			next := pulse(f, fieldCommand{Action: "reply:" + card.Replies[0].ID}).Council
+			if next == nil || next.Selected != "watch" || next.Errand.Status != tc.status || f.Gold != gold || f.done("watch") || f.anchor() != at {
+				t.Fatal("review changed progress or failed to open the watch", next)
+			}
+			if tc.status == "active" {
+				f.questKill(f.foe("stalker"))
+			}
+			f = reloadOrders(t, f)
+			if f.questAction("quest:soup") || f.Gold != gold || !f.questAction("quest:watch") || f.questAction("quest:watch") {
+				t.Fatal("expected only the watch payout after reload")
+			}
+			f = reloadOrders(t, f)
+			if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+				return row.ID == "soup" && row.Lead == "mine" && strings.ReplaceAll(row.Description, "\n\n", " ") == card.Clue
+			}) {
+				t.Fatal("supper account changed after completing watch")
+			}
+		})
+	}
+}
+
 func TestSmithStoryThreads(t *testing.T) {
 	chain := []string{"letter", "watch", "mine", "bells", "queen"}
 	for i, want := range append(slices.Clone(chain), "finished") {

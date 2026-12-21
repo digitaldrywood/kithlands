@@ -29,8 +29,36 @@ type questPreparation struct {
 	Site, Product, Action, Trade, Description, Ready string
 }
 
+const (
+	threadOffer = iota + 1
+	threadActive
+	threadReady
+)
+
 type questThread struct {
-	Quest, Line string
+	Quest, Line, Active, Ready string
+}
+
+func (t questThread) account(stage int) string {
+	switch stage {
+	case threadActive:
+		return t.Active
+	case threadReady:
+		return t.Ready
+	default:
+		return t.Line
+	}
+}
+
+func (f *fieldSession) threadStage(q questDef) int {
+	switch f.hostStatus(q) {
+	case "ready":
+		return threadReady
+	case "active":
+		return threadActive
+	default:
+		return threadOffer
+	}
 }
 
 type patrolEvidence struct {
@@ -255,7 +283,7 @@ func (f *fieldSession) initQuests(dir string) error {
 	for _, q := range f.questBook {
 		seen := map[string]bool{}
 		for _, thread := range q.Threads {
-			if thread.Quest == "" || !known[thread.Quest] || thread.Quest == q.ID || seen[thread.Quest] || strings.TrimSpace(thread.Line) == "" {
+			if thread.Quest == "" || !known[thread.Quest] || thread.Quest == q.ID || seen[thread.Quest] || strings.TrimSpace(thread.Line) == "" || strings.TrimSpace(thread.Active) == "" || strings.TrimSpace(thread.Ready) == "" {
 				return fmt.Errorf("invalid story thread %q for %q", thread.Quest, q.ID)
 			}
 			seen[thread.Quest] = true
@@ -1436,8 +1464,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				row.Lead = next.ID
 			}
 			for _, thread := range q.Threads {
-				if f.Marks["thread:"+q.ID+":"+thread.Quest] > 0 {
-					row.Description += "\n\n" + thread.Line
+				if stage := f.Marks["thread:"+q.ID+":"+thread.Quest]; stage > 0 {
+					row.Description += "\n\n" + thread.account(stage)
 					break
 				}
 			}
@@ -1739,7 +1767,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		q = f.questNarrative(q)
 		f.questItem("done:"+q.ID, 1)
 		if next, _ := f.storyThread(q.Threads); next != nil {
-			f.Marks["thread:"+q.ID+":"+next.ID] = 1
+			f.Marks["thread:"+q.ID+":"+next.ID] = f.threadStage(*next)
 		}
 		if q.Evidence != nil || q.Item != "" {
 			f.retirePickedDrops()
