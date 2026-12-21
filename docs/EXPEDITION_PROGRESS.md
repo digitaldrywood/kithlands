@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Asking a resident for a reminder
+
+In 064aa3b2 the seven campaigns that start with an object have a local speaker for all nine later chapters. [Pip’s question](proofs/expedition-reminders-0hJq8dor/fenn-resident.webp) stays available alongside [a clue about the Tideglass Nymph](proofs/expedition-reminders-0hJq8dor/fenn-reminder.webp). Dismiss it to keep the detour pinned or [track the main story](proofs/expedition-reminders-0hJq8dor/fenn-tracking.webp). The first portrait layout [covered both faces](proofs/expedition-reminders-0hJq8dor/covered.webp). The revised [conversation](proofs/expedition-reminders-0hJq8dor/rook-resident.webp) and [Cinderling clue](proofs/expedition-reminders-0hJq8dor/rook-reminder.webp) leave space above the page. [Tracking](proofs/expedition-reminders-0hJq8dor/rook-tracking.webp) leaves Rook beside Ash.
+
+Verified in headless Chrome with `node client/e2e/expedition-turn.mjs 22801 --hero=fenn --opening --resident-reminder` using mouse and keyboard and `node client/e2e/expedition-turn.mjs 22802 --hero=rook --portrait --opening --resident-reminder` using emulated touch and keyboard. Physical tablets remain unchecked. Ran `go test ./cmd/mill_preview -run '^Test(OpeningRecap.*|ResidentReminder|Residents|ResidentReunion|HomelandTraining)$' -count=1` from server, `make validate-data`, `make balance-sim`, `godot --headless --path godot --script "$PWD/scripts/field_pick_test.gd"`, the HUD and terrain Vitest tests, client build and Prettier check. Full `make test` was running at publication.
+
 ## December 21 · Braking into a turn
 
 In a675e460 the boot already in the air leads the turn. The supporting boot stays down while the leading foot settles. Compare the [side](proofs/expedition-brake-gafNP13M/align280.webp), [rear](proofs/expedition-brake-gafNP13M/align281.webp) and [play camera](proofs/expedition-brake-gafNP13M/align282.webp) in Chrome. Each strip shows the prior motion above the revision at ticks 59, 63, 67, 71, 75, 79 and 89. At tick 63 the lower ankle now stays at its initial 0.1215 m instead of rising to 0.1681 m.
