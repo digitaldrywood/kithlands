@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Quest rewards and joint projects
+
+In 274ee307, The night watch gloves survived bulk sale and salvage after reloading with an empty recent history. Only the ordinary duplicate qualified for disposal. The [individual salvage warning](proofs/expedition-pledges-mTo2Z8G8/watch.webp) names the quest. [Back](proofs/expedition-pledges-mTo2Z8G8/back.webp) kept the gloves. This uses the exact gear ID on the saved payout. A missing receipt cannot identify an older reward by appearance alone.
+
+In aa6f5d18, the [Joint craft button](proofs/expedition-pledges-mTo2Z8G8/project.webp) survives the ordinary batch calculation. In a disposable company at the hearth, Cooking and Enchanting could produce Vintner’s chain. The [review](proofs/expedition-pledges-mTo2Z8G8/review.webp) showed that spending one Suncomb honey would leave two of the three needed for A garden of names. [Cancel](proofs/expedition-pledges-mTo2Z8G8/cancel.webp) kept 500 gold. [Confirm](proofs/expedition-pledges-mTo2Z8G8/view.webp) left 455 gold and created one chain with the Cooking design. The catalyst and ingredients both participate in the supply check.
+
+Inspected both flows in headless Chrome using disposable saves staged from TestWatchRewardSurvivesBulkDisposal and TestJointCraftSupplies. The first test caught the original gloves in the bulk list. The second caught the missing warning and then the missing joint offer in the player frame. Both passed with the guild project, surplus, trade loop, heirloom and keepsake tests. The local Mac app passed signature and headless creation, arrival and shutdown checks. Both browser saves matched their backups. Stopped the earlier make test run after the browser revealed the missing button and started a full run with the corrected offer.
+
 ## December 21 · Under the emberfruit trees
 
 In 57d9d14e, folded copper and olive fronds grow beside the [emberfruit graft](proofs/expedition-understory-SQKrVDww/rook-graft.webp). The roots and leaves share a mesh. The new growth avoids the lava and the plaza. The [approach](proofs/expedition-understory-SQKrVDww/rook-bend.webp) shows the change at walking distance. Each pair shows the earlier build on the left.
