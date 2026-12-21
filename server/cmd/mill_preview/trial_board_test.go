@@ -33,6 +33,75 @@ func TestTrialStatus(t *testing.T) {
 	}
 }
 
+func TestWorldGearBoard(t *testing.T) {
+	for _, land := range fresh(t).storyDefs {
+		t.Run(land.ID, func(t *testing.T) {
+			f := fresh(t)
+			v := pulse(f, fieldCommand{Action: "story:" + land.ID})
+			step := 0
+			var gears trialDef
+			for i, q := range land.Trials {
+				if q.Kind == "gears" {
+					step, gears = 2*i+2, q
+					break
+				}
+			}
+			if v.GearBoard != gears.Start {
+				t.Fatalf("arrival board %q, want %q", v.GearBoard, gears.Start)
+			}
+			if step == 0 {
+				return
+			}
+			open := func(i int) {
+				f.Chapters[land.ID] = i
+				site := land.stepID(i)
+				f.warp(f.place(site).point)
+				v = pulse(f, fieldCommand{Action: "use:" + site})
+				if v.Trial == nil {
+					t.Fatalf("trial %d did not open", i)
+				}
+			}
+			open(step)
+			route := gears.solution(gears.Start)
+			if len(route) < 2 {
+				t.Fatal("expected a multi-move gear trial")
+			}
+			v = pulse(f, fieldCommand{Action: v.Trial.Serial + route[:1]})
+			partial, _ := gears.replay(route[:1])
+			if v.Trial == nil || v.GearBoard != partial {
+				t.Fatalf("first move board %q, want %q", v.GearBoard, partial)
+			}
+			v = pulse(f, fieldCommand{Action: v.Trial.Serial + "close"})
+			if v.Trial != nil || v.GearBoard != partial {
+				t.Fatalf("closed board %q, want %q", v.GearBoard, partial)
+			}
+			f = reloadOrders(t, f)
+			v = f.frame(false)
+			if v.Trial != nil || v.GearBoard != partial {
+				t.Fatalf("reloaded board %q, want %q", v.GearBoard, partial)
+			}
+			open(step)
+			for _, move := range route[1:] {
+				v = pulse(f, fieldCommand{Action: v.Trial.Serial + string(move)})
+			}
+			if v.Trial != nil || v.GearBoard != gears.Goal {
+				t.Fatalf("solved board %q, want %q", v.GearBoard, gears.Goal)
+			}
+			if step == 2 {
+				open(4)
+				if v.GearBoard != gears.Goal {
+					t.Fatalf("later trial lost solved board %q", v.GearBoard)
+				}
+			}
+			f = contractParty(t, land.ID)
+			v = pulse(f, fieldCommand{Action: "story:visit:" + land.ID})
+			if f.Visiting != land.ID || v.GearBoard != gears.Goal {
+				t.Fatalf("visiting %q with board %q, want %q", f.Visiting, v.GearBoard, gears.Goal)
+			}
+		})
+	}
+}
+
 func TestTrialSolutions(t *testing.T) {
 	for _, s := range fresh(t).storyDefs {
 		for i, d := range s.Trials {

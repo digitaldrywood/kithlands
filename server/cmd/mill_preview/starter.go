@@ -66,6 +66,7 @@ type storyView struct {
 	Fellow     *fellowshipView        `json:"fellow,omitempty"`
 	Legacy     *heritageView          `json:"legacy,omitempty"`
 	Tending    int                    `json:"tending,omitempty"`
+	GearBoard  string                 `json:"gear_board,omitempty"`
 	OriginStep int                    `json:"origin_step,omitempty"`
 	Renewal    int                    `json:"renewal,omitempty"`
 	Story      storyCard              `json:"story"`
@@ -386,6 +387,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 			frame.OriginStep = len(land.Steps)
 		}
 	}
+	frame.GearBoard = f.gearBoard(land, frame.OriginStep)
 	if frame.Renewal >= 2 && f.Marks["kept:"+land.ID] > 0 && f.vow(land) != nil {
 		frame.Tending = f.Marks["vow:"+land.ID]
 	}

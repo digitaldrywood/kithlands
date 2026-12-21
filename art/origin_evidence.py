@@ -1,7 +1,7 @@
 """Objects at the actual sites where the company's founders work and investigate."""
 
 from math import cos, sin, tau
-from region import V, bake, face, box, brass, gem, geometry, oak, oval, pick, radial, shaft, up
+from region import V, bake, face, box, brass, gem, geometry, oak, oval, pick, radial, shaft, shell, up
 
 iron = "45515c"
 rope = "d99854"
@@ -224,7 +224,7 @@ def nest(y, eggs):
         band(0, y + 0.393, 0, 0.501, rope, 0.044, True)
 
 
-def crystal(c):
+def crystal(c, height=1):
     for i in range(7):
         p = radial(i * tau / 7) * 0.46
         oval(
@@ -234,8 +234,56 @@ def crystal(c):
             0.28,
             pick([iron, "887874", "6e6063"]),
         )
-        gem(p * 0.69 + up * 0.446, 0.173, 0.263 + (i % 3) * 0.14, c)
-    gem((0, 0.64, 0), 0.264, 0.635, c)
+        gem(p * 0.69 + up * 0.446, 0.173, (0.263 + (i % 3) * 0.14) * height, c)
+    gem((0, 0.64, 0), 0.264, 0.635 * height, c)
+
+
+def spindle_bank(reef):
+    right = V((1, 0, 0))
+    rise = V((0, 1, -1)).normalized()
+    front = right.cross(rise)
+    center = up * 0.94
+    frame, rim, ground = ("216365", "80c6b6", "133b4b") if reef else (oak[2], brass, ink)
+    post(0, 0.31 if reef else 0.501, 0, 0.59 if reef else 0.399, 0.159, frame)
+    shaft(center - front * 0.155, center - front * 0.058, 0.55, frame, 24, 0.601)
+    shaft(center - front * 0.059, center - front * 0.04, 0.601, rim, 24)
+    for x in (-0.28, 0.28):
+        for y in (-0.28, 0.28):
+            p = center + right * x + rise * y
+            shaft(p - front * 0.12, p, 0.263, frame, 16, 0.246)
+            for i in range(12):
+                a = i * tau / 12
+                d = rise * cos(a) + right * sin(a)
+                if reef:
+                    shaft(p + d * 0.202, p + d * 0.26, 0.064, "e9cda2", 6, 0.04)
+                else:
+                    shaft(p + d * 0.22, p + d * 0.265, 0.05, iron, 4)
+            shaft(p, p + front * 0.034, 0.247, rim, 16, 0.229)
+            shaft(p + front * 0.033, p + front * 0.052, 0.206, ground, 16)
+            shaft(p + front * 0.052, p + front * 0.06, 0.079, rim, 12)
+            mark = p + rise * 0.222
+            shaft(mark, mark + front * 0.073, 0.047, ground, 4)
+            shaft(mark + front * 0.073, mark + front * 0.094, 0.034, pearl if reef else linen, 4, 0.014)
+
+
+def spindle_hand(reef):
+    front = V((0, 0, 1))
+    rim, metal, edge = ("308781", "80ecf5", "effff3") if reef else ("96542c", brass, "ffed99")
+    if reef:
+        outline = [(-0.055, -0.019), (0.014, -0.068), (0.074, 0.059), (0, 0.189), (-0.018, 0.085)]
+    else:
+        outline = [(-0.032, -0.08), (0.032, -0.08), (0.032, 0.081), (0.08, 0.081),
+                   (0, 0.189), (-0.08, 0.081), (-0.032, 0.081)]
+    base = [V((x, y, 0.003)) for x, y in outline]
+    top = [v + front * 0.026 for v in base]
+    shell(base, top, metal)
+    tip = top[3 if reef else 4]
+    crest = V((0.012 if reef else 0, 0.086, 0.052))
+    face(edge, tip, top[-1 if reef else 5], crest)
+    face(metal, top[2 if reef else 3], tip, crest)
+    shaft(front * 0.029, crest, 0.018, edge, 5, 0.011)
+    shaft(front * -0.004, front * 0.049, 0.054, rim, 10, 0.045)
+    shaft(front * 0.049, front * 0.072, 0.033, edge, 8, 0.013)
 
 
 def net():
@@ -749,8 +797,10 @@ def build():
     for i in range(16):
         a = tau * i / 16
         box(radial(a) * 0.475 + up * 0.505, (0.431, 0.012, 0.021), iron, a)
-    post(0, 0.501, 0, 0.21, 0.159, iron)
+    spindle_bank(False)
     bake("aldenTrace2")
+    spindle_hand(False)
+    bake("aldenPointer")
     frame()
     wheel(0, 0.78, 0.204, 0.538)
     bake("aldenTrace4")
@@ -860,8 +910,11 @@ def build():
                 bottle(i * 0.306 - 0.461, height, j * 0.334 - 0.163, c, 1.331 if not j else 0.845)
     leaking_draught()
     bake("fennTrace0")
-    crystal("f1e3c2")
+    crystal("f1e3c2", 0.31)
+    spindle_bank(True)
     bake("fennTrace2")
+    spindle_hand(True)
+    bake("fennPointer")
     net()
     bake("fennTrace6")
     for name, c in [("mira", "588ed2"), ("fenn", "48b6af")]:

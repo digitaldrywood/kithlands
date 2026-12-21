@@ -38,6 +38,25 @@ func (d storyDef) trial(i int) (trialDef, bool) {
 	return trialDef{}, false
 }
 
+func (f *fieldSession) gearBoard(land storyDef, chapter int) string {
+	for _, step := range []int{2, 4} {
+		q, ok := land.trial(step)
+		if !ok || q.Kind != "gears" {
+			continue
+		}
+		if chapter > step {
+			return q.Goal
+		}
+		if run := f.Practice[land.ID]; chapter == step && run != nil {
+			if board, legal := q.replay(run.Trace); legal {
+				return board
+			}
+		}
+		return q.Start
+	}
+	return ""
+}
+
 func (d storyDef) currentTrial(s *expedition) (trialDef, bool) {
 	if d.ID != "" && d.preparing(s) {
 		return d.Chronicle.Accord.Trial, true

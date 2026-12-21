@@ -15,6 +15,30 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _check_dials(region: Node3D, id: String) -> void:
+	var dials: MultiMeshInstance3D = region._trial_dials
+	if id not in ["alden", "fenn"]:
+		_check(dials == null, id + " retained another homeland's dials")
+		return
+	_check(dials != null, id + " missing dials")
+	if not dials:
+		return
+	var hands := dials.multimesh
+	_check(hands.instance_count == 4 and hands.mesh == region.library[id + "Pointer"], id + " pointer mesh")
+	var trials: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_trials.json"))
+	var trial: Dictionary = trials[id][0]
+	for board: String in [trial.start, trial.goal]:
+		region._set_dials(board)
+		_check(dials.visible and region._gear_board == board, id + " missing pointer update")
+		for i in 4:
+			var pose := REGION.dial_pose(i, int(board[i]))
+			if DisplayServer.get_name() != "headless":
+				_check(hands.get_instance_transform(i).is_equal_approx(pose), id + " mounted pointer " + str(i))
+			var direction: Vector3 = [Vector3.UP, Vector3.RIGHT, Vector3.DOWN, Vector3.LEFT][int(board[i])]
+			_check(pose.basis.y.is_equal_approx(direction), id + " pointer direction " + str(i))
+			_check(pose.origin.is_equal_approx(Vector3([-.28, .28][i % 2], .28 if i < 2 else -.28, .06)), id + " pointer offset " + str(i))
+
+
 func _check_tables(region: Node3D, id: String) -> void:
 	var displays := {}
 	var checked := []
@@ -304,6 +328,7 @@ func _run() -> void:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
 		_check_tables(region, id)
+		_check_dials(region, id)
 		_check((region.refuge_school != null) == (id == "fenn"), id + " resident clearance lifecycle")
 		var posts = region._outposts
 		var warm: bool = id in ["alden", "rook", "kest"]

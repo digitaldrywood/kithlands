@@ -174,7 +174,7 @@ func build() -> Dictionary:
 				parts.append(guardian)
 		else:
 			for prop in origin.get_children():
-				if str(prop.name).begins_with(id + "Trace") or prop.name == id + "Hearth":
+				if str(prop.name).begins_with(id + "Trace") or prop.name in [id + "Hearth", id + "Pointer"]:
 					keys.append(prop.name)
 			for suffix in [
 				"Court",

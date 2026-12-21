@@ -1397,6 +1397,96 @@ for (const [hero, skill] of subjects) {
           displacement,
         });
         await shot("closing");
+        if (process.argv.includes("--first-victory")) {
+          const won = await waitForFrame(
+            (f) =>
+              !f.combat && f.story?.action && f.story.action !== active.action,
+          );
+          const note = won.story.notes.at(-1);
+          assert.equal(note.title, active.objective);
+          assert(won.message.includes(note.text));
+          assert.equal(won.loot.length, 1);
+          assert(!won.path?.length);
+          const [drop] = won.loot;
+          await shot("victory");
+          if (!drop.near) {
+            await page.keyboard.press("y");
+            await waitForFrame((f) =>
+              f.loot?.some((p) => p.id === drop.id && p.near),
+            );
+            await page.waitForTimeout(400);
+          }
+          await page.keyboard.press("Shift+y");
+          const looted = await waitForFrame((f) => f.gold > won.gold);
+          assert.equal(looted.gold, won.gold + drop.gold);
+          assert(!looted.loot?.some((p) => p.id === drop.id));
+          assert(looted.loot_receipt.includes("+" + drop.gold + " gold"));
+          assert.equal(looted.story.action, won.story.action);
+          assert.deepEqual(looted.story.notes.at(-1), note);
+          await shot("pickup");
+          await page.waitForTimeout(3400);
+          await shot("next-step");
+          if (process.argv.includes("--first-trial")) {
+            const site = first.world.sites.find(
+              (s) => "use:" + s.id === won.story.action,
+            );
+            assert(site);
+            await page.keyboard.press("Home");
+            await walk({ x: site.x - 1.25, z: site.z + 1.1 });
+            await waitForFrame(
+              (f) => !f.path?.length && f.nearby?.some((s) => s.id === site.id),
+            );
+            await shot("trial-site");
+            await page.keyboard.press("h");
+            await shot("trial-clean");
+            await page.keyboard.press("h");
+            assert(!(await command("")).trial);
+            await page.keyboard.press("f");
+            const started = await waitForFrame((f) => f.trial);
+            const { start, goal, kind } = started.trial;
+            assert.equal(kind, "gears");
+            assert.equal(started.gear_board, start);
+            await shot("trial");
+            let board = start;
+            let paused = false;
+            for (let i = 0; i < goal.length; i++) {
+              const turns = (4 + Number(goal[i]) - Number(board[i])) % 4;
+              for (let j = 0; j < turns; j++) {
+                const digits = [...board];
+                for (let k = i; k < Math.min(i + 2, digits.length); k++) {
+                  digits[k] = String((Number(digits[k]) + 1) % 4);
+                }
+                board = digits.join("");
+                await page.keyboard.press(String(i + 1));
+                await waitForFrame((f) => f.gear_board === board);
+                if (!paused && board !== goal) {
+                  await page.keyboard.press("Escape");
+                  const closed = await waitForFrame((f) => !f.trial);
+                  assert.equal(closed.gear_board, board);
+                  await shot("paused");
+                  await page.keyboard.press("f");
+                  await waitForFrame((f) => f.trial?.board === board);
+                  paused = true;
+                }
+              }
+            }
+            assert(paused);
+            const solved = await waitForFrame(
+              (f) => !f.trial && f.story?.action !== won.story.action,
+            );
+            assert.equal(solved.gear_board, goal);
+            assert(!solved.path?.length);
+            await page.keyboard.press("h");
+            await shot("solved");
+            console.log("Trial", site.id, start, goal, solved.story?.action);
+          }
+          console.log(
+            "Next",
+            won.story.objective,
+            drop.near,
+            looted.loot_receipt,
+          );
+        }
         assert.deepEqual(errors, []);
         console.log("PASS", hero, active.objective);
         continue;

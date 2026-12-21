@@ -110,6 +110,8 @@ var _garden := GARDEN.new()
 var prologues: Dictionary = {}
 var story_patrols := {}
 var story_bounds := {}
+var _trial_dials: MultiMeshInstance3D
+var _gear_board := ""
 var harvest: Dictionary = {}
 var _apiary: Node3D
 var _pasture: Node3D
@@ -649,6 +651,8 @@ func _stream_homeland(point: Vector3) -> void:
 			_hollow_lands.erase(site.id)
 			_inspection_until.erase(site.id)
 		story_bounds.clear()
+		_trial_dials = null
+		_gear_board = ""
 		millwheels.clear()
 		renewal = null
 		_season = -1
@@ -901,6 +905,8 @@ func refresh(data: Dictionary) -> void:
 			_ferries[id].set_open(id in data.get("open_ferries", []), patched)
 	if _active_land == "rook":
 		set_orchard_chapter(int(data.get("origin_step", 0)))
+	if _trial_dials:
+		_set_dials(data.get("gear_board", ""))
 	if renewal:
 		restore_site(int(data.get("renewal", 0)), int(data.get("tending", 0)))
 	residents.fellow.refresh(data, indoors())
@@ -1047,6 +1053,34 @@ static func patrol_remains(site: Dictionary, patrol: Dictionary, grade: RefCount
 	return remains
 
 
+func _mount_dials(pose: Transform3D, mesh: Mesh) -> void:
+	var hands := MultiMesh.new()
+	hands.transform_format = MultiMesh.TRANSFORM_3D
+	hands.mesh = mesh
+	hands.instance_count = 4
+	_trial_dials = MultiMeshInstance3D.new()
+	_trial_dials.multimesh = hands
+	_trial_dials.material_override = materials.Craft
+	_trial_dials.transform = pose * Transform3D(Basis(Vector3.RIGHT, -PI / 4.), Vector3.UP * .94)
+	_trial_dials.visibility_range_end = 31.
+	_trial_dials.hide()
+	_scenery(_trial_dials)
+
+
+func _set_dials(board: String) -> void:
+	if board == _gear_board or board.length() != 4:
+		return
+	_gear_board = board
+	for i in 4:
+		_trial_dials.multimesh.set_instance_transform(i, dial_pose(i, int(board[i])))
+	_trial_dials.show()
+
+
+static func dial_pose(i: int, direction: int) -> Transform3D:
+	var hub := Vector3((i % 2 - .5) * .56, (.5 - floori(i / 2.)) * .56, .06)
+	return Transform3D(Basis(Vector3.BACK, -direction * PI / 2.), hub)
+
+
 func story_site(site: Dictionary) -> void:
 	var x: float = site.x
 	var z: float = site.z
@@ -1073,6 +1107,8 @@ func story_site(site: Dictionary) -> void:
 					offset = 0.
 				var pose := place(evidence, x, z + offset, 1, -.18)
 				story_bounds[site.id] = pose * (library[evidence] as Mesh).get_aabb()
+				if evidence.ends_with("Trace2") and library.has(site.story + "Pointer"):
+					_mount_dials(pose, library[site.story + "Pointer"])
 				if evidence in ["rookTrace4", "fennTrace9"]:
 					renewal = MeshInstance3D.new()
 					renewal.name = "RestoredSite"
