@@ -1780,7 +1780,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			loot = append(loot, gear.Name)
 			f.Progress.Message += "  •  " + gear.Name
 		}
-		f.questReceipt(q.ID, q.Name, xp, q.Gold, strings.Join(loot, " • "), training, gear.ID)
+		f.questReceiptFor(q.ID, q.Name, xp, q.Gold, strings.Join(loot, " • "), training, gear.ID, q.Companion)
 		return true
 	}
 	return false

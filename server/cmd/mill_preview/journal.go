@@ -70,12 +70,19 @@ func (f *fieldSession) travelReward(id, loot string) string {
 }
 
 func (f *fieldSession) questReceipt(id, name string, xp, gold int, loot, training, gearID string) {
-	f.receipt(name, xp, gold, f.travelReward(id, loot), training).GearID = gearID
-	f.recordPayout(id, f.Recent[0])
+	f.questReceiptFor(id, name, xp, gold, loot, training, gearID, "")
+}
+
+func (f *fieldSession) questReceiptFor(id, name string, xp, gold int, loot, training, gearID, heroID string) {
+	paid := f.receipt(name, xp, gold, f.travelReward(id, loot), training)
+	if gearID != "" {
+		paid.GearID, paid.GearHeroID = gearID, heroID
+	}
+	f.recordPayout(id, *paid)
 }
 
 func (f *fieldSession) restorePayouts() {
-	if len(f.Recent) == 0 {
+	if len(f.Recent) == 0 && len(f.PaidQuests) == 0 {
 		return
 	}
 	restore := func(id, name string, done bool) {
@@ -92,6 +99,22 @@ func (f *fieldSession) restorePayouts() {
 	for _, book := range [][]questDef{f.questBook, f.court.Dock.Homecoming, f.memories} {
 		for _, q := range book {
 			restore(q.ID, q.Name, f.done(q.ID))
+		}
+	}
+	for _, q := range f.memories {
+		paid := f.PaidQuests[q.ID]
+		if q.Keepsake == nil || !f.done(q.ID) || paid.GearID == "" || paid.Name != q.Name || !strings.Contains(paid.Loot, q.Keepsake.Name) {
+			continue
+		}
+		if paid.GearHeroID == "" {
+			paid.GearHeroID = q.Companion
+			f.recordPayout(q.ID, paid)
+		}
+		for i := range f.Recent {
+			recent := &f.Recent[i]
+			if recent.GearID == paid.GearID && recent.Name == paid.Name && recent.GearHeroID == "" {
+				recent.GearHeroID = paid.GearHeroID
+			}
 		}
 	}
 	for _, d := range f.storyDefs {

@@ -793,6 +793,8 @@ func TestCouncilFixture(t *testing.T) {
 		}
 	} else if os.Getenv("KITHLANDS_COUNCIL_FIRST") == "1" {
 		f = firstOffer(t, testGame(t))
+	} else if os.Getenv("KITHLANDS_COUNCIL_KEEPSAKE") == "1" {
+		f, _ = benchedKeepsake(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_SEAL") == "1" {
 		f.questItem("done:drovers", 1)
 		f.warp(f.place("shaft").point)
@@ -803,7 +805,16 @@ func TestCouncilFixture(t *testing.T) {
 			f.questKill(f.foe("archer"))
 			f.questKill(f.foe("watch"))
 		}
-		f.questItem("picked:levy:evidence", 1)
+		if os.Getenv("KITHLANDS_COUNCIL_UNCLAIMED") == "1" {
+			enemy := f.foe("archer")
+			pile := lootPile{point: enemy.point, Name: enemy.Name}
+			f.evidenceDrop(enemy, &pile)
+			if f.drop(pile) == "" {
+				t.Fatal("missing seal")
+			}
+		} else {
+			f.questItem("picked:levy:evidence", 1)
+		}
 	} else if os.Getenv("KITHLANDS_COUNCIL_SUPPER") == "1" {
 		f.questItem("done:letter", 1)
 		f.questItem("done:watch", 1)

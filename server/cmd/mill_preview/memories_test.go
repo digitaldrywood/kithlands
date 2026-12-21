@@ -41,6 +41,9 @@ func claimMemory(t *testing.T, f *fieldSession, q questDef, index int) {
 		t.Fatal("expected exactly one reward", q.ID)
 	}
 	g := f.Equipment[count]
+	if paid := f.Recent[0]; paid.GearID != g.ID || paid.GearHeroID != q.Companion || f.PaidQuests[q.ID] != paid {
+		t.Fatal("missing keepsake recipient", q.ID, paid)
+	}
 	selected := card.Errand.Choices[index]
 	if selected.Icon != q.Keepsake.Icon || g.Icon != selected.Icon || f.conversation().Errand.Icon != selected.Icon {
 		t.Fatal("keepsake icon mismatch", q.ID)
@@ -558,6 +561,60 @@ func TestKeepsakeReceiptBags(t *testing.T) {
 		if receipt.GearID != g.ID || receipt.GearBag != tc.label || g.Equipped {
 			t.Fatalf("expected %s, got %s in %s", tc.label, receipt.GearID, receipt.GearBag)
 		}
+	}
+}
+
+func benchedKeepsake(t *testing.T) (*fieldSession, questDef) {
+	t.Helper()
+	f := fresh(t)
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	f.questItem("done:bond_alden_2", 1)
+	book := f.openBook()
+	q := book[len(book)-1]
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("missing finale")
+	}
+	f.questItem(q.Event, q.Goal)
+	claimMemory(t, f, q, 0)
+	f.unlock("brin")
+	f.warp(f.rules.Spawn)
+	f.swap("brin")
+	if f.Lineup[0] != "brin" {
+		t.Fatal("expected Alden in reserve")
+	}
+	return f, q
+}
+
+func TestKeepsakeRecipientReload(t *testing.T) {
+	f, q := benchedKeepsake(t)
+	want := f.Recent[0]
+	legacy := want
+	legacy.GearHeroID = ""
+	for _, mode := range []string{"current", "missing hero", "recent only", "archived only"} {
+		t.Run(mode, func(t *testing.T) {
+			f.Recent = []questPayout{legacy}
+			f.PaidQuests[q.ID] = legacy
+			switch mode {
+			case "current":
+				f.Recent[0], f.PaidQuests[q.ID] = want, want
+			case "recent only":
+				delete(f.PaidQuests, q.ID)
+			case "archived only":
+				f.Recent = nil
+			}
+			g := reloadOrders(t, f)
+			if g.PaidQuests[q.ID] != want || len(g.Recent) != len(f.Recent) || len(g.Recent) > 0 && g.Recent[0] != want {
+				t.Fatal("lost recipient after swap", g.Recent, g.PaidQuests[q.ID])
+			}
+		})
+	}
+	f.Recent = []questPayout{legacy, legacy}
+	f.Recent[0].GearID = "another-item"
+	f.Recent[1].GearHeroID = "brin"
+	f.restorePayouts()
+	if f.Recent[0].GearHeroID != "" || f.Recent[1].GearHeroID != "brin" {
+		t.Fatal("changed unrelated or assigned recipient", f.Recent)
 	}
 }
 

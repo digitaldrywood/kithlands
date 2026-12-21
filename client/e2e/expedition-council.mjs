@@ -81,7 +81,11 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
     KITHLANDS_COUNCIL_LOCAL: localStop ? String(localStop) : "",
     KITHLANDS_COUNCIL_FIRST: firstOffer ? "1" : "0",
+    KITHLANDS_COUNCIL_KEEPSAKE: process.argv.includes("--keepsake") ? "1" : "0",
     KITHLANDS_COUNCIL_SEAL: seal ? "1" : "0",
+    KITHLANDS_COUNCIL_UNCLAIMED: process.argv.includes("--unclaimed")
+      ? "1"
+      : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_VETERAN: veteran ? "1" : "0",
@@ -170,6 +174,17 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (process.argv.includes("--keepsake")) {
+    const state = await frame((f) => f.recent?.length);
+    assert.equal(state.recent[0].gear_hero_id, "alden");
+    await press("j");
+    await page.mouse.click(355, 184);
+    await shot("journal");
+    await page.mouse.click(734, 428);
+    await shot("inspect");
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (shrine) {
     const site = shrine + "_key";
     const initial = await frame((f) => f.nearby?.some((s) => s.id === site));
@@ -1043,6 +1058,28 @@ async function run() {
     await shot("seal");
     assert.equal(card.selected, "levy");
     assert.equal(card.errand.status, "ready");
+    if (process.argv.includes("--unclaimed")) {
+      assert.equal(card.replies[0].id, "review_clue:levy");
+      assert.equal(card.errand.optional_loot.name, "Stolen toll seal");
+      const review = frame(
+        (f) => f.council?.replies?.[0]?.id === "forfeit:levy",
+      );
+      await press("1");
+      const choice = (await review).council;
+      assert.match(choice.errand.work, /8 bonus gold.*saving 3 gold/);
+      await shot("review");
+      if (portrait) {
+        await press("m");
+        await shot("map");
+      } else {
+        const paid = frame((f) => f.council?.errand?.status === "done");
+        await press("Enter");
+        assert.equal((await paid).council.errand.gold, 36);
+        await shot("declined");
+      }
+      assert.deepEqual(errors, []);
+      return;
+    }
     assert.match(card.clue, /3 gold less for each single coach ride/);
     assert.doesNotMatch(card.clue, /bring me/i);
     const paid = frame((f) => f.council?.errand?.status === "done");

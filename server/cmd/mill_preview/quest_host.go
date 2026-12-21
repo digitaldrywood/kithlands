@@ -73,6 +73,7 @@ type questMeeting struct {
 	brush             *brushPuzzle
 	puzzleHint        string
 	host, selected    string
+	reviewClue        string
 	paid              *councilCard
 }
 
@@ -436,6 +437,15 @@ func (f *fieldSession) hostCard() *councilCard {
 	case "offer":
 		c.Replies = append(c.Replies, answer{ID: "accept:" + q.ID, Label: "Accept quest"})
 	case "ready":
+		if q.Evidence != nil && q.Evidence.CoachDiscount > 0 && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
+			if m.reviewClue != q.ID {
+				c.Replies = append(c.Replies, answer{ID: "review_clue:" + q.ID, Label: "Review missing clue"})
+			} else {
+				details.Work = fmt.Sprintf("Finish now and you lose %d bonus gold. You’ll pay full fare on every ride instead of saving %d gold per trip.", q.Evidence.Gold, q.Evidence.CoachDiscount)
+				c.Replies = append(c.Replies, answer{ID: "forfeit:" + q.ID, Label: "Give up discount"})
+			}
+			return c
+		}
 		token, warning := f.handoffReview(q)
 		if warning != "" {
 			c.Question += "\n" + warning
@@ -475,6 +485,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	if id, ok := strings.CutPrefix(action, "reply:topic:"); ok {
 		if slices.ContainsFunc(c.Topics, func(t questTopic) bool { return t.ID == id && t.Status != "done" }) {
 			m.selected = id
+			m.reviewClue = ""
 			m.paid = nil
 		}
 		return
@@ -484,6 +495,13 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		return
 	}
 	verb, id, _ := strings.Cut(c.Replies[index].ID, ":")
+	if verb == "review_clue" {
+		m.reviewClue = id
+		return
+	}
+	if verb == "forfeit" {
+		verb = "complete"
+	}
 	if verb == "witness" {
 		for _, q := range f.openBook() {
 			if w, ok := f.nextWitness(q); ok && q.ID == id && w.NPC == m.host && f.near(f.place(w.NPC)) && !f.inBattle() {

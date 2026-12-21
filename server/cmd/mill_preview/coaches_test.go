@@ -5,6 +5,44 @@ import (
 	"testing"
 )
 
+func TestCoachSealReview(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:drovers", 1)
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:levy") {
+		t.Fatal("missing toll quest")
+	}
+	for range 3 {
+		f.questKill(f.foe("archer"))
+		f.questKill(f.foe("watch"))
+	}
+	gold := f.Gold
+	open := func() {
+		t.Helper()
+		if !f.openQuestHost("shaft") || f.hostCard().Replies[0].ID != "review_clue:levy" {
+			t.Fatal("missing fare review")
+		}
+	}
+	open()
+	f.reply("reply:complete:levy")
+	f.reply("reply:forfeit:levy")
+	f.reply("reply:review_clue:levy")
+	f.reply("reply:review_clue:levy")
+	if f.done("levy") || f.Gold != gold || f.hostCard().Replies[0].ID != "forfeit:levy" {
+		t.Fatal("review must leave the quest open")
+	}
+	open()
+	f.reply("reply:forfeit:levy")
+	if f.done("levy") {
+		t.Fatal("stale confirmation after reopening")
+	}
+	f.reply("reply:review_clue:levy")
+	f.reply("reply:forfeit:levy")
+	if !f.done("levy") || f.Gold != gold+36 {
+		t.Fatal("explicit refusal should pay only the base reward")
+	}
+}
+
 func TestCoachSeal(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("camp").point)
