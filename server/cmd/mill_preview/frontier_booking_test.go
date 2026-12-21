@@ -2,9 +2,45 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
+
+func TestFrontierPrompts(t *testing.T) {
+	f := tideParty(t)
+	f.Rescue = rescueState{Active: true, Secured: map[string]bool{}}
+	for i, stage := range f.rescue.Stages[:f.rescue.Boundary] {
+		f.Rescue.Index = i
+		view := func(near bool) rescueView {
+			var frame fieldFrame
+			if near {
+				frame.Nearby = []fieldOption{{ID: stage.ID}}
+			}
+			f.frontierFrame(&frame)
+			return frame.Frontier
+		}
+		if got := view(false).Label; got != "Track objective" {
+			t.Fatal(stage.ID, "distant prompt", got)
+		}
+		for _, id := range append(slices.Clone(stage.Wardens), stage.Patrol) {
+			if id == "" {
+				continue
+			}
+			if got := view(true).Label; !strings.HasPrefix(got, "Engage ") {
+				t.Fatal(stage.ID, "guarded prompt", got)
+			}
+			f.Rescue.Secured[id] = true
+		}
+		if got := view(true); got.Label != stage.Prompt || got.Action != "use:"+stage.ID || stage.Prompt == "" {
+			t.Fatal(stage.ID, "cleared prompt", got.Label, got.Action)
+		}
+	}
+	f.Rescue.Ready = true
+	if got := f.frontierPrompt(f.frontierStage()); got != "Review reward" {
+		t.Fatal("turn-in prompt", got)
+	}
+}
 
 func TestFrontierWork(t *testing.T) {
 	f := tideParty(t)

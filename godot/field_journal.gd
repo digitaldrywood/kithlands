@@ -571,13 +571,16 @@ static func objective_action(book, entry: Dictionary) -> void:
 		book._action(entry.action, entry.label)
 		return
 	var destination: String = entry.action.trim_prefix("use:")
+	if destination and destination == book.state.get("gathering"):
+		book._action(entry.action, "Stay still to finish", false)
+		return
 	var option := nearby(book.state, destination)
 	if option.get("inspection") and option.inspection != entry.id:
 		return
 	if book.search_areas.has(destination) and (not option or option.get("missing_trade")):
 		return
 	if option:
-		book._action(entry.action, option.label)
+		book._action(entry.action, entry.label if entry.get("expedition") and entry.get("active") else option.label)
 		return
 	if route_id(book.state) == entry.id:
 		book._action("show_map", "Show on map")

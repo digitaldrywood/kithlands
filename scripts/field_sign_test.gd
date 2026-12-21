@@ -213,6 +213,12 @@ func _run() -> void:
 	assert(Sign.resident_page([lesson], camera, cursor) == "")
 	assert(Sign.resident_page([lesson], camera, body) == "")
 	var site_prompt := preload("res://site_prompt.gd")
+	var rescue := {"active": true, "next_site": "forge", "label": "Engage guard"}
+	var task := {"id": "forge", "label": "Forge links"}
+	assert(site_prompt.describe(task, {}, rescue) == "Engage guard")
+	assert(site_prompt.describe({"id": "camp", "label": "Leave"}, {}, rescue) == "Leave")
+	rescue.active = false
+	assert(site_prompt.describe(task, {}, rescue) == "Forge links")
 	var deposit := {"node": {"kind": "mine", "name": "Silver"}}
 	var option := {"id": "node", "label": "Silver"}
 	assert(site_prompt.describe(option, deposit) == "Mine Silver")

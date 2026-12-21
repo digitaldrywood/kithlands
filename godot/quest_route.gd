@@ -59,7 +59,11 @@ func refresh(hud, y: float) -> void:
 		destination = site.id
 		command = ""
 	var nearby := Journal.nearby(hud.info, destination)
-	if command.begins_with("use:") and nearby.get("inspection") == quest.id:
+	if destination and destination == hud.info.get("gathering"):
+		caption = "Stay still to finish"
+		hud._place(self, 17, y, 276, 54, caption)
+		return
+	if command.begins_with("use:") and nearby.get("inspection") and nearby.inspection == quest.get("id"):
 		order = command
 		caption = "Inspect here  ›"
 		hud._place(self, 17, y, 276, 54, caption)
@@ -78,7 +82,10 @@ func refresh(hud, y: float) -> void:
 	var hosts = hud.info.get("quest_hosts")
 	var errand = hud.info.get("detour")
 	var can_use: bool = command.begins_with("use:") and not nearby.is_empty() and not nearby.get("missing_trade")
-	if can_use and nearby.get("travel"):
+	if can_use and site.get("kind") == "frontier" and quest.get("active"):
+		order = command
+		caption = quest.label + "  ›"
+	elif can_use and nearby.get("travel"):
 		order = command
 		caption = "Travel now  ›"
 	elif can_use and nearby.get("trial") and site.get("kind") == "story":
@@ -137,8 +144,9 @@ func _draw_needle(sheet: Control, center: Vector2, axis: Vector2, radius: float)
 
 func draw_goal(hud, objective: String) -> void:
 	var box := get_rect()
-	var shade := Color("193b41") if is_hovered() else Color("0b1b26ed")
-	hud._box(box, hud.GOLD if is_hovered() else hud.BRASS, shade)
+	var hover := is_hovered() and not order.is_empty()
+	var shade := Color("193b41") if hover else Color("0b1b26ed")
+	hud._box(box, hud.GOLD if hover else hud.BRASS, shade)
 	var badge := Rect2(box.position + Vector2(7, 11), Vector2(32, 32))
 	var axis := direction()
 	var marked := true

@@ -13,7 +13,7 @@ import (
 
 type frontierStep struct {
 	Pilot, Bell                                                              bool
-	Assist, Cargo                                                            string
+	Assist, Cargo, Prompt                                                    string
 	Relief                                                                   int
 	Spawn                                                                    []string
 	ID, Objective, Text, FollowUp, Aftermath, Patrol, Enemy, Rescue, Salvage string
@@ -96,7 +96,7 @@ func (f *fieldSession) initConfluence(dir string) error {
 	f.rescue.Boundary = len(f.rescue.Stages)
 	f.rescue.Stages = append(f.rescue.Stages, f.rescue.Return.Stages...)
 	for stageIndex, s := range f.rescue.Stages {
-		if f.place(s.ID).Kind != "frontier" || s.Objective == "" {
+		if f.place(s.ID).Kind != "frontier" || s.Objective == "" || (stageIndex < f.rescue.Boundary && strings.TrimSpace(s.Prompt) == "") {
 			return fmt.Errorf("missing Confluence stage %q", s.ID)
 		}
 		if s.Escort && (f.material(s.Cargo).ID == "" || s.Assist == "" || s.Relief < 1 || s.Patrol == "") {
@@ -516,6 +516,27 @@ func (f *fieldSession) claimLanding(action string) {
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, xp, f.rescue.Gold)
 }
 
+func (f *fieldSession) frontierPrompt(s frontierStep) string {
+	if id := f.frontierOpponent(s); id != "" {
+		if enemy := f.foe(id); enemy != nil {
+			return "Engage " + enemy.Name
+		}
+		return "Engage guard"
+	}
+	switch {
+	case f.Rescue.Ready:
+		return "Review reward"
+	case s.Prompt != "":
+		return s.Prompt
+	case s.Bell:
+		return "Ring bell"
+	case s.Seconds > 0:
+		return "Start task"
+	default:
+		return "Continue voyage"
+	}
+}
+
 func (f *fieldSession) frontierFrame(v *fieldFrame) {
 	plan := f.rescue
 	s := f.frontierStage()
@@ -583,6 +604,9 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		v.Objective = r.Objective
 		r.Action = "use:" + s.ID
 		r.Label = "Track objective"
+		if slices.ContainsFunc(v.Nearby, func(option fieldOption) bool { return option.ID == s.ID }) {
+			r.Label = f.frontierPrompt(s)
+		}
 		v.Story = storyCard{Level: 10, ID: "confluence", Name: r.Name, Objective: r.Objective, Description: r.Description, Progress: r.Progress, Label: r.Label, Action: r.Action}
 	case !r.Available:
 		r.Objective = "Defeat the Belfry Queen and assemble three heroes."

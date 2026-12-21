@@ -1026,7 +1026,7 @@ func _layout() -> void:
 			nearby[i].hide()
 		else:
 			nearby[i].set_meta("site_id", options[i].id)
-			var label := preload("res://site_prompt.gd").describe(options[i], sites)
+			var label := preload("res://site_prompt.gd").describe(options[i], sites, info.get("frontier", {}))
 			if options[i].get("preview"):
 				label += "\n" + options[i].preview
 			var height := 45 + maxi(0, label.count("\n") - 1) * 20

@@ -548,6 +548,34 @@ func _check_tracking() -> void:
 		assert(page.action == "talk:one")
 
 
+func _check_rescue_actions() -> void:
+	var hud := Tracker.new()
+	hud.sites.inn.kind = "frontier"
+	hud.info.frontier = {"active": true, "action": "use:inn", "next_site": "inn", "label": "Forge links"}
+	hud.tracked = Journal.tracked(hud.info)
+	var route := preload("res://quest_route.gd").new()
+	var events := []
+	hud.ordered.connect(func(id): events.append(id))
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn" and route.caption.ends_with("Show on map"))
+	hud.info.nearby = [{"id": "inn", "label": "Forge bridge links"}]
+	route.refresh(hud, 10)
+	assert(route.order == "use:inn" and route.caption == "Forge links  ›")
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["use:inn"])
+	hud.info.nearby.clear()
+	hud.info.gathering = "inn"
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(route.order.is_empty() and route.caption == "Stay still to finish" and events.size() == 1)
+	var book := Page.new()
+	book.state = hud.info
+	Journal.objective_action(book, hud.tracked.merged({"id": "confluence", "expedition": true}))
+	assert(not book.enabled)
+	route.free()
+
+
 func _check_search_area() -> void:
 	var areas := [{"name": "Barley Lane", "x": -32, "z": -17, "w": 10, "d": 18}]
 	var wayfinder := preload("res://wayfinder.gd")
@@ -824,6 +852,7 @@ func _check_journal_rows() -> void:
 func _initialize() -> void:
 	await process_frame
 	_check_journal_rows()
+	_check_rescue_actions()
 	_check_story_tracking()
 	_check_story_notes()
 	var errand := {"id": "detour_alden", "region": "Quay", "done": false, "ready": true, "objective": "Kit", "description": "Three deliveries", "progress": "3 / 3", "action": ""}

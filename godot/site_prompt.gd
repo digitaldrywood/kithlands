@@ -41,7 +41,9 @@ class GatherFocus:
 		options.push_front({"id": site_id, "label": harvest if harvest else site.name, "preview": "%d m" % distance})
 
 
-static func describe(option: Dictionary, sites: Dictionary) -> String:
+static func describe(option: Dictionary, sites: Dictionary, frontier: Dictionary = {}) -> String:
+	if frontier.get("active") and frontier.get("next_site") == option.id and frontier.get("label"):
+		return frontier.label
 	var site: Dictionary = sites.get(option.id, {})
 	if site.is_empty() or site.get("kind") == "detour" or option.get("trial"):
 		return option.label
