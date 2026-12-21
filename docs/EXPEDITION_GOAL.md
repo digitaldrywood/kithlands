@@ -971,7 +971,7 @@ Include:
 - [x] Damage over time
 - [x] Healing over time
 - [x] Area-of-effect attacks
-- [x] Telegraphs for dangerous abilities
+- [x] Telegraphs for dangerous abilities · [Health at risk during casts](EXPEDITION_PROGRESS.md#december-20--health-at-risk-during-casts)
 - [x] [Show the remaining stun time after an interrupt](EXPEDITION_PROGRESS.md#december-17--enemy-stun-countdown) and restore the targeting alert on recovery.
 - [x] Meaningful movement during combat
 - [x] Check [overlapping attacks with different deadlines](EXPEDITION_PROGRESS.md#december-17--staggered-attacks) at full movement speed and while casting.

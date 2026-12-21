@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 20 · Health at risk during casts
+
+Red stripes show the health each hero stands to lose from the next ground impact. In Chrome, [Rockfall](proofs/expedition-impactbar-fCMuyR0R/a-warning.webp) predicted 19 damage. Alden went from 35 to [16 HP](proofs/expedition-impactbar-fCMuyR0R/a-release.webp) or kept [35 HP after dodging](proofs/expedition-impactbar-fCMuyR0R/b-release.webp). Bulwark reduced the three forecasts to 8, 9 and 9 HP on [desktop](proofs/expedition-impactbar-fCMuyR0R/c-covered.webp) and [emulated touch](proofs/expedition-impactbar-fCMuyR0R/d-guarded.webp). [Interrupting](proofs/expedition-impactbar-fCMuyR0R/e-interrupted.webp) cleared the warning. Focused Go tests, headless Godot field resume and Mac launch checks passed. Native rendering remains unverified for this change.
+
 ## December 20 · Flanking a blocked firing position
 
 Build 63014d15 lets dodge-enabled ranged companions who lack a shot search for positions outside cast warnings. A companion circling a blast from beyond attack range can turn toward the leader to get around the rim. Ranged allies with an existing shot keep their normal dodge and formation behavior.
