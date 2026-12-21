@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Matching fog to the camera
+
+In c8d77e28, the camera tour uses the gameplay fog calculation on building and outcrop close-ups and during all three sweeps. It restores the arrival depth afterward. Compared full-resolution captures from 22763 and 22764. Left is the old fixed arrival haze and right is the actual gameplay calculation. Fog starts at 3.10 m over the [Glasshouse roof](proofs/expedition-focus-KBIdRCAt/fenn-glasshouse-roof.webp) and 1.06 m at the [kiln entry](proofs/expedition-focus-KBIdRCAt/rook-kiln-entry.webp). The [kelp close-up](proofs/expedition-focus-KBIdRCAt/fenn-coast04.webp) retains the foreground while reducing contrast in the distance.
+
+Ran `FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs PORT` against each isolated profile build. All 43 views and all 435 intermediate and endpoint samples had identical transforms and lenses. The revised `--verify-route` passed and rejected a copy of each path with the arrival haze substituted at frame 71. Headless field_reef_fog_test.gd, the client build, two targeted client suites and formatting passed. The live game already updated fog at these distances. The Mac comparison requires a fresh capture with fog values. Headless Godot on this Mac offers only the dummy renderer.
+
 ## December 21 · Keeping manual orbits on the hero
 
 In ea3260cf, zoom in and rotate by dragging or using the bracket keys. The camera releases the nearby story object and follows the hero. Home restores automatic framing. Leaving the site also clears the override. Compare [Fenn](proofs/expedition-orbit-fcYiluua/fenn.webp) and [Rook](proofs/expedition-orbit-fcYiluua/rook.webp) in the opening squares on 22760 and 22762, left to right. Inspected standing and moving jump samples in headless Chrome with `node client/e2e/expedition-turn.mjs PORT --jump --front-view --arc --hero=HERO` for both heroes. The regular run faces away while running. Adding `--look-back` on 22762 holds free look through the moving jump and strafe. See [Rook](proofs/expedition-orbit-fcYiluua/rook-front.webp) and [Fenn](proofs/expedition-orbit-fcYiluua/fenn-front.webp). Samples are unevenly spaced. This checks framing, not frame pacing.
