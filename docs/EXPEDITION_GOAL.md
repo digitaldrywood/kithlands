@@ -214,7 +214,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Preview the actual crop and timber amounts on shared woodland sites](EXPEDITION_PROGRESS.md#december-18--what-a-logger-collects)
 - [x] [Show fallen wood where plants also yield timber](EXPEDITION_PROGRESS.md#december-18--fallen-wood-at-the-roots)
 - [x] [Offer a trained companion for quest supplies and commissions](EXPEDITION_PROGRESS.md#december-17--a-sharper-edge) and keep gathering and forging under player control.
-- [x] [Keep adventure cards and field guidance consistent](EXPEDITION_PROGRESS.md#december-17--the-next-quest-after-a-reload) through automatic recommendations, explicit pins and reopening a save.
+- [x] [Keep adventure cards and field guidance consistent](EXPEDITION_PROGRESS.md#december-17--the-next-quest-after-a-reload) ([save card layout](EXPEDITION_PROGRESS.md#december-21--quest-steps-on-save-cards)) through automatic recommendations, explicit pins and reopening a save.
 - [x] [Review the party before changing class](EXPEDITION_PROGRESS.md#december-17--class-changes-at-camp) when someone would join or move to reserve. Show the next leader and any open roles.
 - [x] [Restore an in-flight Recall after a leadership change](EXPEDITION_PROGRESS.md#december-17--recall-across-a-handoff) and prevent losing a paid cast when replacing its owner at camp.
 - [x] [Resume unfinished recruitments from the roster](EXPEDITION_PROGRESS.md#december-17--returning-to-a-story) with a chapter recap. Prevent carrying timed parcels through camp while switching heroes.

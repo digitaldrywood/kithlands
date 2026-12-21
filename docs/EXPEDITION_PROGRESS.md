@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Quest steps on save cards
+
+In b70b03ef the three-column Adventures menu allows two lines for the next step. Compare [six slots before](proofs/expedition-next-U4rz4vhN/a.webp) and [after](proofs/expedition-next-U4rz4vhN/g.webp). The compact preview keeps the objective alongside the recap. With nine slots the ferry and Brann’s name are visible in [landscape](proofs/expedition-next-U4rz4vhN/copy-9.webp) and [portrait](proofs/expedition-next-U4rz4vhN/portrait-9.webp). Longer text can still end in an ellipsis.
+
+Ran node client/e2e/expedition-quick-save.mjs 22569 in headless Chrome and inspected the three, six and nine slot layouts against 22566. A switch to Rook survived immediate save, copy and reload. Headless field_save_queue_test.gd checked visible line counts across rotation, single lines, wrapping and empty cards. The Go shelf, copy, recovery and guidance tests passed, as did local app signature and headless startup checks. Physical touch and native rendering remain open.
+
 ## December 21 · Resuming orders
 
 In 1670e2dc [keyboard](proofs/expedition-orders-N8OCneyd/f.jpg) and [touch](proofs/expedition-orders-N8OCneyd/e.jpg) handoffs identify the controlled hero and role, then show the previous hero’s orders. A posted hero reports whether they’re moving or holding with automatic dodges off. A fallen hero keeps the recovery message. Compare [the old notice](proofs/expedition-orders-N8OCneyd/a.jpg) with [the new one](proofs/expedition-orders-N8OCneyd/c.jpg) and [the tablet layout](proofs/expedition-orders-N8OCneyd/d.jpg).
