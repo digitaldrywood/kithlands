@@ -18,6 +18,8 @@ var _style: Array
 var _grade: RefCounted
 var _layer := 0.
 var _firebrick := false
+var _spans: Array[Rect2] = []
+var _seams: Array[PackedVector2Array] = []
 
 
 func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector2]) -> void:
@@ -30,6 +32,9 @@ func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector
 	for room in chapter.rooms:
 		var key: String = room.key
 		var rect: Rect2 = room.rect
+		if id == "fenn" and key.begins_with("path_"):
+			var inset := Vector2(6., -.18) if rect.size.x > rect.size.y else Vector2(-.18, 6.)
+			_spans.append(Rect2(rect.position + inset, rect.size - inset * 2.))
 		if key.begins_with("landing_"):
 			var number := key.get_slice("_", 1)
 			stops[number] = rect.get_center()
@@ -125,13 +130,49 @@ func _pave(path: Curve2D, stops: Array) -> void:
 					wood
 				)
 			"fenn":
-				for j in range(-2, 3):
-					var ray := along.rotated(j * .53)
-					_leaf(p + ray * .41, ray, .39, .13, _style[(j + i + 2) % 3])
+				_shell_course(left, right, u, v, i)
 			"vara":
 				for s in [-.79, .79]:
 					_leaf(p + side * float(s), along, .52, .26, _style[2])
 					_leaf(p + side * float(s), along, .38, .14, _style[0], .004)
+
+
+func _shell_course(a: Vector2, b: Vector2, u: Vector2, v: Vector2, index: int) -> void:
+	const STONE := ["224955", "294d5b", "284956", "30565e"]
+	const SHELL := ["6eafa8", "b6cbae", "cfba88", "83bbbb", "508f91"]
+	for span in _spans:
+		if span.grow(1.55).has_point(a.lerp(b, .5)):
+			_seams.append(PackedVector2Array([
+				span.position, Vector2(span.end.x, span.position.y),
+				span.end, Vector2(span.position.x, span.end.y)
+			]))
+	_band(a, b, u, v, 0., .82, STONE[index % STONE.size()])
+	for side: float in [-1., 1.]:
+		_band(a, b, u, v, .86 * side, .026, "b9a166")
+		for j in 3:
+			var start := (j + .049) / 3.
+			var stop := (j + .951) / 3.
+			_band(
+				a.lerp(b, start), a.lerp(b, stop), u.lerp(v, start), u.lerp(v, stop),
+				.985 * side, .074, SHELL[(index + j + int(side) + 1) % SHELL.size()]
+			)
+	var root := a.lerp(b, .11)
+	var axis := a.direction_to(b)
+	var across := axis.orthogonal()
+	for j in range(-3, 4):
+		var left := (j - .445) * .21
+		var right := (j + .445) * .21
+		var tip := root + axis * (.668 - .039 * j * j)
+		var lip := tip + axis * .042 + across * (j * .21)
+		_patch(
+			[
+				root + across * left * .19, root + across * right * .19,
+				tip + across * right, lip, tip + across * left
+			],
+			SHELL[absi(j) + index % 2], .004
+		)
+	_leaf(root, across, .197, .067, "dbbe82", .008)
+	_seams.clear()
 
 
 func _join_courts(path: Curve2D, rooms: Array) -> void:
@@ -324,8 +365,24 @@ func _leaf(p: Vector2, dir: Vector2, w: float, h: float, c: String, bias := 0.) 
 
 
 func _patch(poly: Array, c: String, bias: float) -> void:
+	if _seams.is_empty():
+		_on_grade(PackedVector2Array(poly), c, bias)
+		return
+	var pieces: Array[PackedVector2Array] = [PackedVector2Array(poly)]
+	for seam in _seams:
+		var trimmed: Array[PackedVector2Array] = []
+		for piece in pieces:
+			trimmed.append_array(Geometry2D.clip_polygons(piece, seam))
+		pieces = trimmed
+	for piece in pieces:
+		var faces := Geometry2D.triangulate_polygon(piece)
+		for i in range(0, faces.size(), 3):
+			var triangle := PackedVector2Array([piece[faces[i]], piece[faces[i + 1]], piece[faces[i + 2]]])
+			_on_grade(triangle, c, bias)
+
+
+func _on_grade(clip: PackedVector2Array, c: String, bias: float) -> void:
 	# Corners on opposite sides of a break cannot share a flat triangle.
-	var clip := PackedVector2Array(poly)
 	for limit: float in [_grade.offset, _grade.offset + _grade.rise]:
 		var low := PackedVector2Array()
 		var high := PackedVector2Array()

@@ -226,6 +226,7 @@ func change() -> void:
 		daylight.reef_fog(sky, false)
 	elif layered:
 		sky.fog_depth_curve = 1.28
+	environment.sun.shadow_opacity = .68 if active == "fenn" else 1.
 	environment.shelf.visible = active == "fenn"
 	for surface in environment.surfaces:
 		if surface.shader == preload("res://region.gdshader"):

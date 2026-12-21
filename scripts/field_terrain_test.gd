@@ -83,7 +83,7 @@ func run() -> void:
 				var extent := Vector2(area.w, area.d)
 				var rect := Rect2(Vector2(area.x, area.z) - extent * .5, extent)
 				rooms.append({"key": area.id.trim_prefix(origin.id + "_"), "rect": rect})
-		region.materials = {"Craft": null, "Pool": null, "Lava": null, "Rock": null}
+		region.materials = {"Craft": null, "Pool": null, "Lava": null, "Rock": null, "Firebrick": null}
 		region.materials[origin.id] = null
 		region.rng.seed = origin.id.hash()
 		var chapter := {"rooms": rooms, "center": focus}
@@ -302,7 +302,12 @@ func _check_vista(region: Node3D, id: String, chapter: Dictionary) -> void:
 
 
 func _check_paving(region: Node3D, id: String, kind: String) -> void:
-	var mesh: Mesh = region.get_node(kind).mesh
+	var paving_node := region.get_node_or_null(kind) as MeshInstance3D
+	if not paving_node or not paving_node.mesh or paving_node.mesh.get_surface_count() != 1:
+		push_error(id + " missing or split " + kind)
+		failed = true
+		return
+	var mesh: Mesh = paving_node.mesh
 	var faces := mesh.get_faces()
 	print(id, " ", kind, " ", faces.size() / 3, " triangles")
 	paving += faces.size() / 3
@@ -315,10 +320,36 @@ func _check_paving(region: Node3D, id: String, kind: String) -> void:
 			break
 
 
+func _check_shell_joint(region: Node3D, rooms: Array) -> void:
+	var crossing := Rect2()
+	for room in rooms:
+		if room.key == "path_7":
+			crossing = room.rect
+	var edge := crossing.position.x
+	var joints := PackedFloat32Array()
+	var lane := region.get_node_or_null("Crosscuts") as MeshInstance3D
+	if lane and lane.mesh:
+		for vertex in lane.mesh.get_faces():
+			if absf(vertex.z - crossing.get_center().y) >= 5.98:
+				continue
+			if absf(vertex.x - edge + .18) < .005:
+				joints.append(vertex.z)
+			if crossing.has_point(Vector2(vertex.x, vertex.z)):
+				push_error("Shell mosaic overlaps the Nursery Shoal crossing")
+				failed = true
+				return
+	joints.sort()
+	if joints.is_empty() or joints[-1] - joints[0] < 1.6:
+		push_error("Shell mosaic stops short of the Nursery Shoal crossing")
+		failed = true
+
+
 func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) -> void:
 	if not chapter.rooms.any(func(r): return r.key.begins_with("cut_")):
 		return
 	_check_paving(region, id, "Crosscuts")
+	if id == "fenn":
+		_check_shell_joint(region, chapter.rooms)
 	var key: String = TRADES.SPANS[id]
 	region.library[key] = kit.find_child(key, true, false).mesh
 	for room in chapter.rooms:

@@ -363,6 +363,8 @@ func _tour() -> void:
 				await _lens_pass(landmark)
 			if shoal and place == "fenn":
 				await _flight_study(place, landmark, true)
+			if ash_trail and place == "fenn":
+				await _shell_study()
 			if ash_trail and place == "rook":
 				await _ash_study()
 			if square and place in ["rook", "fenn"]:
@@ -1043,6 +1045,25 @@ func _flight_study(place: String, landmark: Vector3, shoal := false) -> void:
 			_capture_motion("%s-%s%02d" % [place, "shoal" if shoal else "flight", frame / 20], sample)
 	await get_tree().create_timer(.5).timeout
 	camera.transform = original
+
+
+func _shell_study() -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.global_transform
+	for room in game.region.prologues.fenn.rooms:
+		if room.key != "cut_0_1":
+			continue
+		var p: Vector2 = room.rect.get_center()
+		var bend := Vector3(p.x, 0., p.y)
+		bend.y = game.region.footing.grade(bend).height(p)
+		camera.position = bend + original.basis.z * 7.8
+		camera.look_at(bend)
+		await get_tree().create_timer(.35).timeout
+		await _window("fenn-bend", 950, _benchmark_camera())
+		camera.global_transform = original
+		return
+	_failed = true
+	push_error("Missing Glasshouse bend")
 
 
 func _ash_study() -> void:
