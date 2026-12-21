@@ -1,8 +1,8 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves and includes the revised opening clues from a9195c30.
+[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves and includes the [leaking vial](proofs/expedition-draught-f0mZQj4k/inspect.webp) from 333d18c6.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22658/Kithlands.app) to play the revised opening stories from a9195c30. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22660/Kithlands.app) to play the revised opening stories and Glasshouse model from 333d18c6. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Start Fenn’s investigation
 

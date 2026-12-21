@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · A stain on the vial table
+
+In 333d18c6 the [front row of sealed bottles](proofs/expedition-draught-f0mZQj4k/bottles.webp) gives way to a tipped draught, a stained cork and blue dye spilling down the counter. Compared [the distant prompt](proofs/expedition-draught-f0mZQj4k/approach.webp) with [the walk up without labels](proofs/expedition-draught-f0mZQj4k/inspect.webp). The foreground roof is still conspicuous around the cutout in that view. Native visual comparison remains open.
+
+Ran Blender 4.2.2 in background with art/region_origins.py. Compared index and vertex attributes on all 281 meshes. Only fennTrace0 changed, from 2,988 to 2,844 triangles. The distributed Glasshouse archive grew from 1,311,938 to 1,316,012 bytes. Ran node client/e2e/expedition-turn.mjs 22656 --hero=fenn --opening --arrival-pair --vials and repeated on 22659. Inspected both views at the same position and checked the new pack and Fenn archive on port 22114. Ran godot --headless --path godot --import and field_exterior_test.gd with a private init frame covering the nine homeland table materials and 27 roofs. Prettier, 32 targeted client tests and npm run build passed.
+
 ## December 21 · Why the first hunt matters
 
 In a9195c30 the first offer explains what [Fenn’s nymph](proofs/expedition-hunts-i5U9Aw4Q/fenn.webp), [Rook’s cinderling](proofs/expedition-hunts-i5U9Aw4Q/rook.webp), [Kest’s wolf](proofs/expedition-hunts-i5U9Aw4Q/kest.webp) and [Oren’s bat](proofs/expedition-hunts-i5U9Aw4Q/oren.webp) threaten. The nursery route also reveals the second coal. Inspecting the vials or petals opens an offer. Acceptance starts the hunt. Reviewed all nine openings and their alternate requests. The wider side quest audit remains open.
