@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · The last coal
+
+In a315ba98 the [ember jar](proofs/expedition-jar-axXWfXG0/rook.webp) has a rolled lip, broad handles and one coal visible inside. Compare the old jar on the left with the new one on the right [from the plaza](proofs/expedition-jar-axXWfXG0/approach.webp) and [up close](proofs/expedition-jar-axXWfXG0/close.webp). [The first offer](proofs/expedition-jar-axXWfXG0/start.webp) remains visible. I inspected the before and after views in headless Chrome using node client/e2e/expedition-turn.mjs 22732 --hero=rook --opening --jar and the same command on 22731. Both runs reached acceptance. Native visual review is pending.
+
+Blender 4.2.2 rebuilt art/region_origins.py in the background. Comparing every vertex attribute and index buffer found only rookTrace0 changed across 294 meshes. Triangle count fell from 1,724 to 1,432. The Rook landscape pack grew from 1,076,778 to 1,079,288 bytes. python3 scripts/rebuild_field_art.py --only region_origins produced an identical GLB. Five client tests, Prettier and the client build passed.
+
 ## December 21 · Tracked offer shield
 
 In 3e5cb1ea the tracked offer carries the tracker’s gold shield in the world, on the minimap and on the atlas. Other offers retain a plain exclamation mark. I inspected [Fenn’s vials](proofs/expedition-crest-w1PmcxOi/fenn-start.webp), [map](proofs/expedition-crest-w1PmcxOi/fenn-start-map.webp) and [clean view](proofs/expedition-crest-w1PmcxOi/fenn-start-clean.webp), then [Rook’s jar](proofs/expedition-crest-w1PmcxOi/rook-start.webp), [map](proofs/expedition-crest-w1PmcxOi/rook-start-map.webp) and [clean view](proofs/expedition-crest-w1PmcxOi/rook-start-clean.webp) in headless Chrome. Both opening offers were accepted after toggling the HUD and map using node client/e2e/expedition-turn.mjs 22731 --hero=fenn --opening --arrival-pair and the same command for rook. Headless atlas_test.gd, field_sign_test.gd and field_quest_hosts_test.gd passed, as did five client tests, Prettier and the client build. Native visual comparison remains open.
