@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Live movement through the starter squares
+
+On 1c921058 the [Glasshouse Hollow](proofs/expedition-live-3kTHku5i/fenn.webp) and [Ashfall Orchard](proofs/expedition-live-3kTHku5i/rook.webp) cameras matched with the HUD on and off. Inspected all four 1280 × 720 originals. The [fixed tour](proofs/expedition-live-3kTHku5i/fixed.json) with Alden measured 60 FPS in each window using FIELD_PROFILE=1 FIELD_PORT=22751 bash scripts/expedition.command build and node client/e2e/expedition-benchmark.mjs 22751 on a private server. That tour suspends polling and holds the camera fixed.
+
+Repeated node client/e2e/expedition-turn.mjs 22750 --live-frames twice in headless Chrome on the [playable build](proofs/expedition-live-3kTHku5i/live.webp). Each pass creates new characters and walks backward and forward twice using S and W. [Frame intervals and server positions](proofs/expedition-live-3kTHku5i/live.json) cover about five seconds per run. Fenn reached 59.0 and 58.2 FPS with 95th percentile intervals of 22.8 and 23.3 ms. Rook reached 52.7 and 53.1 FPS with intervals of 25.5 and 25.9 ms. Seven intervals across all four runs exceeded 33.34 ms. The browser test counts animation frames containing WebGL draws. Physical display timing, sustained battles, other devices and native Metal remain unverified. The starting squares, characters and camera paths differ from the fixed tour.
+
 ## December 21 · Returning to Mo
 
 In 1c921058 choose the kitchen at Kingfisher Camp. [Rest options](proofs/expedition-keepsake-gqoPsQaO/rest.webp) opens the Almanac when the party has shelter. Choose Dusk or return on foot at that time. Click [Mo · Collect](proofs/expedition-keepsake-gqoPsQaO/collect.webp) to read the baker’s reply. Press 1 to receive three gold and the apple pip. The panel points to the exchange at The First Watch at dawn. Verified in headless Chromium with node client/e2e/expedition-gather.mjs 22750 --keepsake. Pressing 1 again left the balance at three gold. Inspected the conversation, Almanac, camp marker, reply and receipt. Godot ran scripts/quest_sheet_test.gd across all 15 stories with and without shelter. The browser run covered Mo’s kitchen branch only.

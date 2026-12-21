@@ -1304,7 +1304,7 @@ Measure performance instead of assuming improvements.
 Target:
 
 - [ ] 60 FPS on the native Mac at an appropriate quality setting
-- [ ] 30–60 FPS in supported browsers
+- [ ] 30–60 FPS in supported browsers · [Live movement through the starter squares](EXPEDITION_PROGRESS.md#december-21--live-movement-through-the-starter-squares)
 - [ ] Playable performance on Android tablets · [API 36 emulator dodge and recovery](proofs/expedition-wounds-xnB84o82/android.webp) verified. Physical tablet performance remains open.
 - [x] [Compress browser game updates and compare two cold starts and reloads](EXPEDITION_PROGRESS.md#december-17--browser-game-state-compression) with tablet input and simulated network limits.
 - [ ] Reasonable initial downloads · [17.33 MB compressed core including engine and JS, 12.42 MB shared field](proofs/expedition-amber-NYl0iNOC/README.md#when-the-field-opens). Physical mobile transfer and cold loading time still need measurement.

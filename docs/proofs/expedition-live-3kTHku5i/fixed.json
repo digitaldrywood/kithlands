@@ -1,0 +1,120 @@
+{
+  "evidence": [
+    "PROFILE first_frame_ms 9452",
+    "PROFILE renderer opengl3 gl_compatibility",
+    "PROFILE transition fenn 1545 ms",
+    "PROFILE fenn {\"buffer_bytes\":98950028.0,\"calls\":347,\"camera\":[37.0,1280.0,720.0,-807.400024414062,8.77000045776367,8.19999980926514,0.935500979423523,0.0,0.353324234485626,0.195134252309799,0.833658039569855,-0.516659379005432,-0.294551581144333,0.552281022071838,0.779887855052948],\"combat_frames\":0,\"fps\":60.0,\"frames\":193,\"gpu_bytes\":172457586.0,\"hud\":true,\"median_ms\":16.7,\"nodes\":5471.0,\"p95_ms\":18.4,\"primitives\":294975,\"resources\":1138.0,\"slowest_ms\":20.4,\"static_bytes\":0,\"texture_bytes\":73507558.0}",
+    "PROFILE fenn-clean {\"buffer_bytes\":98950028.0,\"calls\":268,\"camera\":[37.0,1280.0,720.0,-807.400024414062,8.77000045776367,8.19999980926514,0.935500979423523,0.0,0.353324234485626,0.195134252309799,0.833658039569855,-0.516659379005432,-0.294551581144333,0.552281022071838,0.779887855052948],\"combat_frames\":0,\"fps\":60.0,\"frames\":98,\"gpu_bytes\":172457586.0,\"hud\":false,\"median_ms\":16.8,\"nodes\":5471.0,\"p95_ms\":18.1,\"primitives\":293640,\"resources\":1138.0,\"slowest_ms\":19.2,\"static_bytes\":0,\"texture_bytes\":73507558.0}",
+    "PROFILE transition rook 1388 ms",
+    "PROFILE rook {\"buffer_bytes\":95487410.0,\"calls\":286,\"camera\":[37.0,1280.0,720.0,-407.399993896484,8.77000045776367,8.19999980926514,0.935501754283905,0.0,0.353322058916092,0.195133209228516,0.833657741546631,-0.516660273075104,-0.2945496737957,0.552281439304352,0.779888272285461],\"combat_frames\":0,\"fps\":60.0,\"frames\":193,\"gpu_bytes\":173098468.0,\"hud\":true,\"median_ms\":16.6,\"nodes\":5548.0,\"p95_ms\":18.2,\"primitives\":238893,\"resources\":1139.0,\"slowest_ms\":24.7,\"static_bytes\":0,\"texture_bytes\":77611058.0}",
+    "PROFILE rook-clean {\"buffer_bytes\":95487410.0,\"calls\":210,\"camera\":[37.0,1280.0,720.0,-407.399993896484,8.77000045776367,8.19999980926514,0.935501754283905,0.0,0.353322058916092,0.195133209228516,0.833657741546631,-0.516660273075104,-0.2945496737957,0.552281439304352,0.779888272285461],\"combat_frames\":0,\"fps\":60.0,\"frames\":97,\"gpu_bytes\":173098468.0,\"hud\":false,\"median_ms\":16.7,\"nodes\":5548.0,\"p95_ms\":18.2,\"primitives\":237632,\"resources\":1139.0,\"slowest_ms\":18.7,\"static_bytes\":0,\"texture_bytes\":77611058.0}",
+    "PROFILE finished"
+  ],
+  "landscapes": [
+    "Landscape fenn download 124 ms",
+    "Landscape rook download 121 ms"
+  ],
+  "timing": {
+    "elapsed_ms": 28220,
+    "viewport": [
+      1280,
+      720
+    ],
+    "touch_points": 0,
+    "downloads": [
+      {
+        "file": "/kith-4587f8b09e02c9d78f1acc96cae2dc957dc546ef909a3bf235212aeb906d3376.wasm",
+        "start_ms": 119,
+        "end_ms": 330,
+        "transfer_bytes": 6902899,
+        "decoded_bytes": 39514754
+      },
+      {
+        "file": "/kith-cbd52c8735e9f246dc132af31390ea2fef44966b307f808fc42f2522267d7e58.pck",
+        "start_ms": 119,
+        "end_ms": 340,
+        "transfer_bytes": 11759703,
+        "decoded_bytes": 12280984
+      },
+      {
+        "file": "/packs/dd1f1a831fc495c5f39b988379ca16d2d82f8d3c69010846b37399f54962e598.zip",
+        "start_ms": 354,
+        "end_ms": 3880,
+        "transfer_bytes": 12682325,
+        "decoded_bytes": 12682025
+      },
+      {
+        "file": "/packs/987dbff13a1ee60568d00f507353f824f5d232e74d4b85fde6909455c997fcb9.zip",
+        "start_ms": 9892,
+        "end_ms": 10002,
+        "transfer_bytes": 2470490,
+        "decoded_bytes": 2470190
+      },
+      {
+        "file": "/packs/4daa332052be4981bbe04afd07267d2931ee17bdb2b6176cfda3a74100b52af1.zip",
+        "start_ms": 11904,
+        "end_ms": 11909,
+        "transfer_bytes": 1020254,
+        "decoded_bytes": 1019954
+      },
+      {
+        "file": "/packs/4e8df226343ebc1b3267743350b70bf420fa39d2d72b83ec9580ecc769e8d469.zip",
+        "start_ms": 11904,
+        "end_ms": 11910,
+        "transfer_bytes": 1341727,
+        "decoded_bytes": 1341427
+      },
+      {
+        "file": "/packs/d34d98fd8e0c85f3968b2e841770339af7664db21b259ae32165580b30c05d2d.zip",
+        "start_ms": 20164,
+        "end_ms": 20169,
+        "transfer_bytes": 927206,
+        "decoded_bytes": 926906
+      },
+      {
+        "file": "/packs/46995806e35d5944c5a88f765762f37bcc6427993542e952f661a60e5b1084a9.zip",
+        "start_ms": 20164,
+        "end_ms": 20168,
+        "transfer_bytes": 741096,
+        "decoded_bytes": 740796
+      }
+    ],
+    "long_tasks_ms": [
+      [
+        25,
+        94
+      ],
+      [
+        420,
+        3439
+      ],
+      [
+        4563,
+        1858
+      ],
+      [
+        6421,
+        3457
+      ],
+      [
+        9890,
+        90
+      ],
+      [
+        12032,
+        1381
+      ],
+      [
+        20272,
+        1233
+      ]
+    ]
+  },
+  "errors": [],
+  "shots": [
+    "fenn",
+    "fenn-clean",
+    "rook",
+    "rook-clean"
+  ]
+}

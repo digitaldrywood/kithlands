@@ -20,6 +20,7 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const build = join(root, "client/tmp", "expedition-" + port);
 
+const liveFrames = process.argv.includes("--live-frames");
 const combatClick = process.argv.includes("--combat-click");
 const tabletFight =
   (combatClick || process.argv.includes("--wild-guardian")) &&
@@ -69,16 +70,20 @@ const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
-const subjects =
-  combatClick ||
-  pasture ||
-  recoverySave ||
-  directedMend ||
-  guardian ||
-  targetTurn ||
-  bellLedger ||
-  keepsake ||
-  keepsakeCamp
+const subjects = liveFrames
+  ? [
+      ["fenn", "barrier"],
+      ["rook", "flame"],
+    ]
+  : combatClick ||
+      pasture ||
+      recoverySave ||
+      directedMend ||
+      guardian ||
+      targetTurn ||
+      bellLedger ||
+      keepsake ||
+      keepsakeCamp
     ? [
         [
           recoverySave || directedMend || guardian || keepsake || keepsakeCamp
@@ -372,11 +377,86 @@ for (const [hero, skill] of subjects) {
       }
       continue;
     }
+    if (liveFrames) {
+      await page.addInitScript(() => {
+        const api = WebGL2RenderingContext.prototype;
+        let drawn = false;
+        window.sceneFrames = [];
+        for (const method of [
+          "drawElements",
+          "drawArrays",
+          "drawElementsInstanced",
+          "drawArraysInstanced",
+        ]) {
+          const draw = api[method];
+          api[method] = function () {
+            if (!drawn && this.canvas.id === "canvas") drawn = true;
+            return draw.apply(this, arguments);
+          };
+        }
+        function sample() {
+          if (drawn) window.sceneFrames.push(performance.now());
+          drawn = false;
+          requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      });
+    }
     await page.goto(base + "/");
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     const arrival = await position();
+    if (liveFrames) {
+      await page.waitForTimeout(1600);
+      await page.screenshot({ path: join(dir, "start.png") });
+      const path = [];
+      const track = async (response) => {
+        if (response.ok() && response.url().includes("/step?")) {
+          const { party } = await response.json();
+          const { x, z } = party[0];
+          path.push([x, z]);
+        }
+      };
+      page.on("response", track);
+      await page.evaluate(() => {
+        window.sceneFrames.length = 0;
+      });
+      for (const key of ["s", "w", "s", "w"]) {
+        await page.keyboard.down(key);
+        await page.waitForTimeout(1250);
+        await page.keyboard.up(key);
+      }
+      const stamps = await page.evaluate(() => window.sceneFrames);
+      page.off("response", track);
+      await page.screenshot({ path: join(dir, "finish.png") });
+      const intervals = stamps
+        .slice(1)
+        .map((t, i) => t - stamps[i])
+        .sort((a, b) => a - b);
+      const elapsed = stamps.at(-1) - stamps[0];
+      const distance = Math.max(
+        ...path.map(([x, z]) => Math.hypot(x - arrival[0], z - arrival[1])),
+      );
+      const stats = {
+        hero,
+        frames: stamps.length,
+        elapsed,
+        fps: (1000 * intervals.length) / elapsed,
+        p95_ms: intervals[Math.floor(0.95 * intervals.length)],
+        slowest_ms: intervals.at(-1),
+        snapshots: path.length,
+        distance,
+      };
+      console.log(stats);
+      writeFileSync(
+        join(dir, "live.json"),
+        JSON.stringify({ stats, stamps, path }),
+      );
+      assert.deepEqual(errors, []);
+      assert(elapsed > 4400 && path.length > 20 && distance > 1);
+      continue;
+    }
     if (combatClick) {
       assert(first.combat && first.target === "origin_rook_1");
       const aim = tabletFight ? [570, 302] : [705, 340];
