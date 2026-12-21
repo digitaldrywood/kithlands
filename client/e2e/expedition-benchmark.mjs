@@ -2,7 +2,7 @@
 // For the death study set FIELD_DEATH=1 on this capture as well.
 import { chromium } from "@playwright/test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { markProofCaptures } from "./expedition-cleanup.mjs";
 
@@ -67,10 +67,26 @@ function checkView(key, sample) {
   return camera;
 }
 
-async function readViews(path, expected) {
+async function readViews(path, expected, platform, prefix) {
   const text = await readFile(path, "utf8");
   const report = text.trimStart().startsWith("{") ? JSON.parse(text) : null;
   const lines = report ? report.evidence : text.split(/\r?\n/);
+  if (platform) {
+    const native = platform === "mac";
+    const driver = native ? "metal forward_plus" : "opengl3 gl_compatibility";
+    const renderers = lines.filter((line) =>
+      line.includes("PROFILE renderer "),
+    );
+    if (
+      native === Boolean(report) ||
+      lines.some((line) =>
+        /SCRIPT ERROR:|SHADER ERROR:|Expedition QA failed/.test(line),
+      ) ||
+      renderers.length !== 1 ||
+      renderers[0].trim() !== "PROFILE renderer " + driver
+    )
+      throw Error("Expected a " + driver + " capture in " + path);
+  }
   const views = new Map();
   if (
     report?.errors.length ||
@@ -94,23 +110,72 @@ async function readViews(path, expected) {
     if (!views.has(key) || (report && !report.shots.includes(key)))
       throw Error("Missing " + key + " in " + path);
   }
+  if (platform) {
+    for (const key of ["fenn", "rook"]) {
+      const camera = views.get(key);
+      if (
+        camera[1] !== 1280 ||
+        camera[2] !== 720 ||
+        JSON.stringify(camera) !== JSON.stringify(views.get(key + "-clean"))
+      )
+        throw Error("Expected a matching 1280x720 HUD pair for " + key);
+      const frames = await Promise.all(
+        [key, key + "-clean"].map(async (label) => {
+          const file = report
+            ? join(dirname(path), label + ".png")
+            : prefix + "-" + label + ".png";
+          const image = await readFile(file);
+          if (
+            image.length < 45 ||
+            image.toString("hex", 0, 8) !== "89504e470d0a1a0a" ||
+            image.readUInt32BE(16) !== camera[1] ||
+            image.readUInt32BE(20) !== camera[2] ||
+            image.subarray(-8, -4).toString("ascii") !== "IEND"
+          )
+            throw Error("Invalid benchmark PNG " + file);
+          return image;
+        }),
+      );
+      if (frames[0].equals(frames[1]))
+        throw Error("Duplicate HUD frames for " + key);
+    }
+  }
   return views;
 }
 
 if (
-  ["--compare-geology", "--compare-buildings", "--compare-lens"].includes(
-    process.argv[2],
-  )
+  [
+    "--compare-arrivals",
+    "--compare-geology",
+    "--compare-buildings",
+    "--compare-lens",
+  ].includes(process.argv[2])
 ) {
   const survey = process.argv[2].slice("--compare-".length);
   const expected =
-    survey === "buildings"
-      ? [...arrivals, ...buildingViews, ...(ashTrail ? orchardViews : [])]
-      : survey === "lens"
-        ? [...arrivals, ...lensViews]
-        : [...arrivals, ...geologyViews, ...arcViews];
-  const first = await readViews(process.argv[3], expected);
-  const second = await readViews(process.argv[4], expected);
+    survey === "arrivals"
+      ? arrivals
+      : survey === "buildings"
+        ? [...arrivals, ...buildingViews, ...(ashTrail ? orchardViews : [])]
+        : survey === "lens"
+          ? [...arrivals, ...lensViews]
+          : [...arrivals, ...geologyViews, ...arcViews];
+  const strict = survey === "arrivals";
+  if (strict && !process.argv[5])
+    throw Error(
+      "Expected browser report.json, Metal log and native PROFILE_OUT prefix",
+    );
+  const first = await readViews(
+    process.argv[3],
+    expected,
+    strict ? "web" : null,
+  );
+  const second = await readViews(
+    process.argv[4],
+    expected,
+    strict ? "mac" : null,
+    process.argv[5],
+  );
   for (const [key, camera] of first) {
     const other = second.get(key);
     if (

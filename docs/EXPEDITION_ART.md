@@ -1,5 +1,11 @@
 # The Old Mill visual benchmark
 
+## Match Glasshouse Hollow and Ashfall Orchard across renderers
+
+Keep the four original PNG files alongside the browser report from `node client/e2e/expedition-benchmark.mjs PORT` on a private FIELD_PROFILE export. For a native capture, use FIELD_PROFILE=1, FIELD_BENCHMARK=1 and a fresh PROFILE_OUT prefix with the Mac launcher at 1280×720. Save its terminal output to a separate log. This step requires a visible window. Headless Godot disables Metal.
+
+Run `node client/e2e/expedition-benchmark.mjs --compare-arrivals PATH_TO_REPORT_JSON PATH_TO_MAC_LOG PROFILE_OUT_PREFIX`. The browser report comes first. The command checks the renderer records, HUD state, camera alignment, PNG dimensions and duplicate HUD frames. Inspect the eight images side by side for visibility, lighting, materials and framing before approving either region. Use the other comparison commands for before and after studies on the same renderer.
+
 ## December 13 · The old toll road
 
 [Compare the road in four directions](proofs/expedition-watch-TEp2JUWE/README.md).
