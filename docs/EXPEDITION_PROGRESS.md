@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Keeping a retreat open
+
+Build 471a2abf keeps the healer or striker moving when the tank uses Rush. When a handoff replaces a neutral selection during combat, the next target is the closest pursuer to the incoming leader. Active targets and deliberate approaches stay selected. Companions check both sides of a blast for idle patrols, and ranged heroes avoid stepping into melee. When both exits are dangerous they wait outside the blast.
+
+The new server tests reproduced four unsafe turns, a lost retreat for each of two leaders and a healer inheriting the tank’s nearest enemy. The corrected detour test followed up to 40 steps. Targeted Go movement, tactics, handoff and recovery tests passed, along with go vet . in server/cmd/mill_preview and make balance-sim. The [browser checks](proofs/expedition-detours-ppPP90aR/party.webp) used expedition-party-battle.mjs 22467 with --rockfall --flank and --handoff-run in headless Chrome. The healer moved from 9.30 to 6.93 m with 0.77 s left and avoided Rockfall. The lower row shows control transferring to the healer and back. The blocked exits and Rush route were tested in Go. Mac signature and headless arrival passed. Full Go regression is pending.
+
 ## December 21 · Keeping the seal and the keepsake
 
 Build 040e540b gives Linn a [second question](proofs/expedition-turnin-qJipR8G3/a-review.webp) before giving up a permanent discount. On a [portrait screen](proofs/expedition-turnin-qJipR8G3/b-review.webp), [Map clue](proofs/expedition-turnin-qJipR8G3/b-map.webp) keeps the seal recoverable. [Declining](proofs/expedition-turnin-qJipR8G3/a-declined.webp) earns 36 gold. [Bringing the seal back](proofs/expedition-turnin-qJipR8G3/c-discount.webp) earns 44 gold and saves 3 gold per single coach ride. Switching topics or leaving clears the review. Companion gear receipts now keep the intended recipient. With Brin leading, [Recent rewards](proofs/expedition-turnin-qJipR8G3/f-journal.webp) still opens [Alden’s equipment](proofs/expedition-turnin-qJipR8G3/f-inspect.webp). Older saves can recover the recipient when the completed quest, title, gear ID and keepsake name match.
