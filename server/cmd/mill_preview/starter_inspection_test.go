@@ -68,8 +68,15 @@ func TestStarterInspection(t *testing.T) {
 			if f.Progress.Message != "Quest accepted • "+card.Question || card.Question != f.currentStoryCard().Objective {
 				t.Fatal("opening confirmation does not match the hunt", f.Progress.Message, card.Question)
 			}
-			if f.Chapters[story.ID] != 1 || f.questHosts()[first] != "" {
+			if f.Chapters[story.ID] != 1 {
 				t.Fatal("opening did not advance exactly once")
+			}
+			wantMarker := ""
+			if story.Steps[0][0] == "npc" {
+				wantMarker = "active"
+			}
+			if got := f.questHosts()[first]; got != wantMarker {
+				t.Fatalf("opening marker after acceptance = %q, want %q", got, wantMarker)
 			}
 			if len(f.events) != 1 || f.events[0] != (fieldEvent{Kind: "inspect", Actor: "0", Target: first}) {
 				t.Fatalf("expected a single cue at %s, got %+v", first, f.events)

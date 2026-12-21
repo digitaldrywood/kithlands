@@ -423,37 +423,47 @@ func TestFieldFirstStoryAuto(t *testing.T) {
 func TestFieldActiveObjective(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")
-	check := func(want string) {
+	check := func(want string, recap bool) {
 		t.Helper()
-		n := 0
+		expected := map[string]bool{d.stepID(-1): true, d.stepID(-2): true, want: true}
+		if recap {
+			expected[d.stepID(0)] = true
+		}
 		for _, s := range f.world.Sites {
 			if s.Kind != "story" {
 				continue
 			}
-			if _, ok := f.siteAction(s); ok {
-				if s.ID != d.stepID(-1) && s.ID != d.stepID(-2) && s.ID != want {
+			if action, ok := f.siteAction(s); ok {
+				if !expected[s.ID] {
 					t.Fatal("stale objective", s.ID)
 				}
-				n++
+				if recap && s.ID == d.stepID(0) && action.Label != "Talk to "+d.Opening.Speaker {
+					t.Fatal("expected a conversation with the opening speaker", action.Label)
+				}
+				delete(expected, s.ID)
 			}
 		}
-		if n != 3 {
-			t.Fatal("expected resident, exit and objective", n)
+		if len(expected) != 0 {
+			t.Fatal("missing story interactions", expected)
 		}
 	}
 	pulse(f, fieldCommand{Action: "story:alden"})
-	check(d.stepID(0))
+	check(d.stepID(0), false)
 	use(t, f, d.stepID(-2))
 	if f.Chapters["alden"] != 0 {
 		t.Fatal("resident advanced story")
 	}
 	use(t, f, d.stepID(0))
-	check(d.stepID(0))
+	check(d.stepID(0), false)
 	pulse(f, fieldCommand{Action: chapterReply(d.ID, f.conversation())})
-	check(d.stepID(1))
+	check(d.stepID(1), true)
+	use(t, f, d.stepID(0))
+	if f.Chapters[d.ID] != 1 || f.currentStoryCard().Action != "use:"+d.stepID(1) {
+		t.Fatal("reminder displaced the active objective")
+	}
 	f = contractParty(t, "alden")
 	f.contractAction("alden")
-	check(f.contractGoal().ID)
+	check(f.contractGoal().ID, false)
 	use(t, f, d.stepID(-2))
 	if f.Contract.Index != 0 || f.Contract.Wave != 0 {
 		t.Fatal("resident advanced contract")
