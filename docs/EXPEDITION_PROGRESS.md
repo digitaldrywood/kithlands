@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Comparing skills by level
+
+In 0fac3900 open Compare and choose Skills. Compare the [starting moves](proofs/expedition-lessons-WVDtiXTa/skills-alden.webp), [first upgrades](proofs/expedition-lessons-WVDtiXTa/upgrade-alden.webp) or [three-hero signatures](proofs/expedition-lessons-WVDtiXTa/party-alden.webp). Each row gives the effect, base mana cost and cooldown for the selected stage. The [five-class layout](proofs/expedition-lessons-WVDtiXTa/skills-brin.webp) keeps longer descriptions inside their rows. Later talents can modify base values.
+
+Ran `node client/e2e/expedition-headwear.mjs 22783 --compare` on desktop and with `--touch` for [portrait](proofs/expedition-lessons-WVDtiXTa/portrait.webp). Both created a level-one Pine Hunter and reloaded with the expected name, equipment and stats. Inspected all three stages and adjusted wrapped text. Ran `godot --headless --path godot --script "$PWD/scripts/field_class_picker_test.gd" --quit-after 600`, targeted Go tests for all class lessons, founders, apprentice skills and starter defense, five client tests, build and Prettier. Both preview pack checks passed. Physical tablet review remains open.
+
 ## December 21 · Lantern Ruins patrol
 
 In 1262c097 the [Moss Jelly countdown](proofs/expedition-nettle-redTR3XC/nettle-return.webp) follows the patrol as well as the nettle patch. When the enemy returns the tracker [resumes the hunt](proofs/expedition-nettle-redTR3XC/nettle-hunt.webp). For outstanding sprigs that require hunting, accepting the job or resuming the company caps existing respawn timers at nine seconds. A trained herbalist, a sprig on a corpse or a completed pickup leaves the timer unchanged.
