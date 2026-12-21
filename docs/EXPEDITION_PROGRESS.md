@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Freeing the quarry cart
+
+In f42113b0, accept A sharper edge from Miner Linn, then forge the Stonecut edge or commission it with two iron ore and 3 gold. Walk west to [the cart on Quarry Road](proofs/expedition-cable-VOgCRWhl/road.webp). Click the cart or press F. [The cable breaks and the cart rolls free](proofs/expedition-cable-VOgCRWhl/cart.webp). Take the loose end to [Linn for the reward and a lead](proofs/expedition-cable-VOgCRWhl/linn.webp). Orders accepted before this change keep the original hand-in. A second commission cannot charge you while the cable is waiting.
+
+Ran node client/e2e/expedition-council.mjs 22594 --cable --keyboard and repeated with --mouse. The fixture commissions the edge and places the hero beside the cart with patrols cleared. Both runs repaired it, walked back by keyboard and collected 30 gold. Inspected both sequences. In server, go test ./cmd/mill_preview -count=1 -run '^Test(VillageCommission|QuestTradeHandoff|SmithStoryThreads|LegacySmith|WildSupply)' passed, including reloads before and after cutting and a legacy order. Ran make validate-data and make balance-sim. In client, npm test -- src/scenes/quest_text.test.js src/scenes/questJournalModel.test.js src/ui/quest_milestone.test.js --maxWorkers=1 passed all 16 tests and npm run build with a temporary output directory passed with the chunk size warning. The local Mac app passed signature and headless startup checks. Both servers served the verified browser package and both development saves matched their backups. The full make test run for this change is queued behind the earlier suite.
+
 ## December 21 · Passing the party
 
 In 17ab7640, compare the smith leaving a late lesson [beside a horse](proofs/expedition-instructor-qS2ymw2P/mounted.webp) and [on foot](proofs/expedition-instructor-qS2ymw2P/party.webp). Mounting during the turn used to leave just 0.62 m between the instructor and a party member. The instructor now checks the formation before stepping away and follows that route through a reload. Server interaction distance is unchanged. In Chrome, node client/e2e/expedition-party.mjs 22591 --instructor --crossing --mouse --mounted measured a minimum center distance of 0.98 m. Repeating without --mounted gave 1.38 m.
