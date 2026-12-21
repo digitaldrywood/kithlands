@@ -439,6 +439,23 @@ static func clear_instruction(foe: Dictionary, warning: String) -> String:
 	return "Outside the circle"
 
 
+static func _escape_prompt(info: Dictionary, danger: Dictionary) -> String:
+	var ring := danger
+	if not ring.has("radius") and danger.has("id"):
+		for enemy in info.get("enemies", []):
+			if enemy.id == danger.id and enemy.get("cast") == danger.get("cast"):
+				ring = enemy
+				break
+	if ring.get("radius", 0.) <= 0. or not ring.has("aoe_x") or not ring.has("aoe_z"):
+		return "Leave the circle"
+	var hero: Dictionary = info.party[int(info.leader)]
+	var offset := Vector2(hero.x - ring.aoe_x, hero.z - ring.aoe_z)
+	var gap := float(ring.radius) - offset.length()
+	if gap < .1:
+		return "Step past the edge"
+	return "Move out  ·  %.1f m to edge" % (ceilf(gap * 10.) / 10.)
+
+
 static func impact_prompt(hud) -> String:
 	var other := incoming_cast(hud)
 	var danger: Dictionary = other if other else hud.foe
@@ -449,7 +466,7 @@ static func impact_prompt(hud) -> String:
 	if slots == 0:
 		return ""
 	var threatened := (slots & (1 << int(hud.info.leader))) != 0
-	var response := "Leave the circle"
+	var response := _escape_prompt(hud.info, danger) if threatened else "Leave the circle"
 	if not threatened:
 		for i in hud.info.party.size():
 			if slots & (1 << i):

@@ -405,6 +405,8 @@ func _cast_stun(kind: String, rate: int, quiet: bool) -> void:
 	if kind != "bat":
 		cast.windup_cue = "rockfall" if kind == "goblin" else "acid"
 	actor.update(cast, true, 2., Vector3.BACK)
+	var pattern: int = actor.warning.material_override.get_shader_parameter("pattern")
+	_check((pattern == 5) == (kind == "goblin"), label + " rockfall seams")
 	for tick in rate:
 		idle._process(dt)
 		actor._process(dt)

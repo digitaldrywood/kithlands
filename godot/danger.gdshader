@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
+#include "res://rock_seam.gdshaderinc"
+
 uniform bool follow_up = false;
 uniform bool rebound = false;
 uniform int pattern = 0;
@@ -43,6 +45,16 @@ void fragment() {
 		ink = mix(ink, mix(vec3(.05, .008, .018), light, glyph), border);
 		opacity = max(opacity, border);
 		wave *= 1. - border;
+	}
+	if (pattern == 5 && !follow_up && !rebound) {
+		float gap = rock_seam(UV * 2. - 1.);
+		float reach = .49 + .37 * charge;
+		float depth = 1. - smoothstep(reach - .18, reach, d);
+		float split = 1. - smoothstep(.009, .018 + aa, gap);
+		float lip = 1. - smoothstep(.027, .038 + aa, gap);
+		vec3 ember = mix(vec3(.76, .23, .046), vec3(1., .78, .35), charge);
+		ink = mix(ink, mix(ember, vec3(.062, .018, .012), split), lip * depth);
+		opacity = max(opacity, .9 * lip * depth);
 	}
 	if (rebound && !follow_up) {
 		vec2 p = abs(UV * 2. - 1.);

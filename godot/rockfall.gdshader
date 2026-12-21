@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
+#include "res://rock_seam.gdshaderinc"
+
 uniform float age;
 uniform bool reduced;
 uniform vec4 shelf;
@@ -53,11 +55,7 @@ void fragment() {
 		float r = UV.y;
 		float grit = sin(31. * a + 4. * sin(7. * a) + 36. * r);
 		vec2 p = vec2(cos(a), sin(a)) * r;
-		p += .047 * sin(p.yx * 14. + .8 * sin(p * 24.));
-		vec2 fold = abs(mat2(vec2(.81, .59), vec2(-.59, .81)) * (p - vec2(.056, -.091)));
-		float seam = min(abs(fold.x - .39 * fold.y), abs(fold.y - .16 * fold.x));
-		seam = min(seam, abs(p.x * .64 + p.y - .1));
-		seam = min(seam, abs(p.x - p.y - .31) * .72);
+		float seam = rock_seam(p);
 		float crack = (1. - smoothstep(.003, .012 + min(.025, fwidth(seam)), seam)) * (1. - smoothstep(.32, .78, r + .09 * grit));
 		float cloud = smoothstep(.39, .84, r) * (1. - smoothstep(.83, 1., r));
 		float dust = cloud * (.42 + .36 * ridge + .11 * grit);

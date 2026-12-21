@@ -1069,7 +1069,8 @@ func telegraph(info: Dictionary) -> void:
 	var duration := maxf(.001, info.get("duration", 0.))
 	var progress := clampf(1. - float(info.get("remaining", 0.)) / duration, 0., 1.)
 	warning.material_override.set_shader_parameter("charge", progress)
-	warning.material_override.set_shader_parameter("pattern", WARNING_PATTERNS.get(kind, 0))
+	var pattern := 5 if info.get("windup_cue") == "rockfall" else int(WARNING_PATTERNS.get(kind, 0))
+	warning.material_override.set_shader_parameter("pattern", pattern)
 	warning.material_override.set_shader_parameter("follow_up", info.get("follow_up", false))
 	warning.material_override.set_shader_parameter("rebound", info.has("rebound_target"))
 	if _surge:

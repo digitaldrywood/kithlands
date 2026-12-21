@@ -65,13 +65,13 @@ GROUPS = [
         "compass",
         "svg",
         None,
-        "ally chest claw defender folk heritage house leader leaf lens mender portal quest rose route striker tune",
+        "ally chest claw defender ferry folk heritage house leader leaf lens mender portal quest rose route striker tune",
     ),
     (
         "items",
         "svg",
         None,
-        "armor beacon belfry blade breakwater charm coffer crop fish food gem herb keepsake_alden keepsake_brin keepsake_fenn keepsake_kest keepsake_mira keepsake_oren keepsake_rook keepsake_sol keepsake_vara ore pearl_return potion robe slots staff sunken_star timber",
+        "armor beacon belfry blade breakwater charm coffer crop fish food gem herb ingredients keepsake_alden keepsake_brin keepsake_fenn keepsake_kest keepsake_mira keepsake_oren keepsake_rook keepsake_sol keepsake_vara ore pearl_return potion robe slots staff sunken_star timber",
     ),
     (
         "icons",
@@ -79,12 +79,12 @@ GROUPS = [
         None,
         "alden_land anchor bag barrier bedrock bezel bloom brin brin_land caldera chain compass confluence_land disc ember fenn fenn_land folio frost gale guard interrupt kest kest_land leech mend mira_land moonwell oath oren oren_land potion quake rally retreat rime rook_land roots rush sage scroll slash sol sol_land song spark tide vanguard vara vara_land vault_land ward",
     ),
-    ("", "gdshaderinc", None, "sightline regional_materials stream_bed millrace refracted_light"),
+    ("", "gdshaderinc", None, "sightline regional_materials stream_bed millrace refracted_light rock_seam"),
     (
         "",
         "gdshader",
         None,
-        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom bell_inlay buoy_signal court_mirror tide_lamp tide_pool vent_signal shell_font choir_chart",
+        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom bell_inlay buoy_signal court_mirror tide_lamp tide_pool vent_signal shell_font choir_chart acid_surge amber_lamp cavern_face field_trail levy mount_coat outpost_fire pounce rockfall toll undertow",
     ),
 ]
 

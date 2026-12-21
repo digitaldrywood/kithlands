@@ -77,9 +77,21 @@ func _run() -> void:
 	assert(FOCUS.impact_prompt(hud) == "Protect Mira (Healer)  •  Tap Daze")
 	hud.touch = false
 	hud.info.leader = 2
+	hud.info.party[2].merge({"x": 11., "z": -33.})
+	hud.foe.merge({"aoe_x": 11., "aoe_z": -33., "radius": 2.35})
+	hud.skills = []
+	assert(FOCUS.impact_prompt(hud).ends_with("2.4 m to edge"))
+	hud.info.party[2].z += 2.35
+	assert(FOCUS.impact_prompt(hud).ends_with("Step past the edge"))
+	hud.skills = [{"counter": true, "name": "Daze", "id": "interrupt"}]
 	assert(FOCUS.impact_prompt(hud).contains("[5] Daze  or move clear"))
 	hud.info.incoming = {"source": "Wolf", "cast": "Rush", "remaining": .8, "exposed_slots": 4, "exposed": "Mira (Healer)"}
 	assert(FOCUS.impact_prompt(hud) == "Mira (Healer)  •  Leave the circle")
+	hud.info.incoming.id = "north"
+	hud.info.enemies = [{"id": "north", "cast": "Rush", "radius": 2., "aoe_x": 11., "aoe_z": -31.}]
+	assert(FOCUS.impact_prompt(hud).ends_with("1.7 m to edge"))
+	hud.info.enemies[0].cast = "Bite"
+	assert(FOCUS.impact_prompt(hud).ends_with("Leave the circle"))
 	hud.touch = true
 	hud.info.leader = 0
 	assert(FOCUS.impact_prompt(hud) == "Mira (Healer)  •  Tap portrait 3 to take control")
