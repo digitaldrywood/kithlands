@@ -145,6 +145,18 @@ func nativeTrial(t *testing.T, id string) (*fieldSession, int) {
 	return f, ix
 }
 
+func TestCombatClickFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_COMBAT_CLICK_FIXTURE")
+	if path == "" {
+		t.Skip("no fixture requested")
+	}
+	f, i := nativeTrial(t, "rook")
+	f.Target = f.Foes[i].ID
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestHabitatDodge(t *testing.T) {
 	for _, id := range []string{"rook", "fenn"} {
 		for _, evade := range []bool{false, true} {

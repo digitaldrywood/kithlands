@@ -20,8 +20,10 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const build = join(root, "client/tmp", "expedition-" + port);
 
+const combatClick = process.argv.includes("--combat-click");
 const tabletFight =
-  process.argv.includes("--wild-guardian") && process.argv.includes("--tablet");
+  (combatClick || process.argv.includes("--wild-guardian")) &&
+  process.argv.includes("--tablet");
 const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
@@ -45,6 +47,7 @@ const turnIns = process.argv.includes("--turn-ins");
 const touchRecovery = process.argv.includes("--touch-recovery");
 const recoverySave = touchRecovery || process.argv.includes("--recovery-save");
 const fromCamp =
+  combatClick ||
   pasture ||
   recoverySave ||
   watchLead ||
@@ -67,6 +70,7 @@ const returning =
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const subjects =
+  combatClick ||
   pasture ||
   recoverySave ||
   directedMend ||
@@ -102,7 +106,17 @@ for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const save = join(dir, "company.json");
-  if (pasture) {
+  if (combatClick) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestCombatClickFixture$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: { ...process.env, KITHLANDS_COMBAT_CLICK_FIXTURE: save },
+        stdio: "inherit",
+      },
+    );
+  } else if (pasture) {
     assert(["dry", "waterline", "drovers", "levy"].includes(pasture));
     copyFileSync(
       join(process.env.KITHLANDS_PASTURE_DIR, pasture + ".json"),
@@ -362,7 +376,33 @@ for (const [hero, skill] of subjects) {
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
-    await position();
+    const arrival = await position();
+    if (combatClick) {
+      assert(first.combat && first.target === "origin_rook_1");
+      const aim = tabletFight ? [570, 302] : [705, 340];
+      if (!tabletFight) await page.mouse.move(...aim);
+      await page.screenshot({ path: join(dir, "windup.png") });
+      const [request] = await Promise.all([
+        page.waitForRequest(
+          (r) => r.url().includes("/step?") && r.postDataJSON().go,
+          { timeout: 4000 },
+        ),
+        tabletFight ? page.touchscreen.tap(...aim) : page.mouse.click(...aim),
+      ]);
+      const { x, z } = request.postDataJSON();
+      assert(Math.hypot(x - arrival[0], z - arrival[1]) > 1);
+      await page.waitForTimeout(600);
+      const [a, b] = await position();
+      const distance = Math.hypot(a - arrival[0], b - arrival[1]);
+      console.log("Ground movement", distance, "m");
+      assert(distance > 0.5);
+      assert(
+        Math.hypot(x - a, z - b) < Math.hypot(x - arrival[0], z - arrival[1]),
+      );
+      await page.screenshot({ path: join(dir, "movement.png") });
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (recoverySave) {
       const review = async (label, expected) => {
         const listing = page.waitForResponse(

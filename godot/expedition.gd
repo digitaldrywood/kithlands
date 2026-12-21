@@ -1074,35 +1074,36 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	var pile := drops.pick(camera, mouse, hud.touch, prior)
 	if pile != "":
 		return {"pile": pile}
-	if not state.combat:
-		var pickup: String = region.residents.fellow.pick_station(camera, mouse, state.available, hud.touch)
-		if pickup:
-			return {"order": "use:" + pickup}
-		var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
-		if not host and frontier.visible:
-			host = Pick.host(camera, frontier.residents.locals, mouse, hud.touch)
-			if not host:
-				host = frontier.pick_bell(camera, mouse, hud.touch)
-		if not host and wilderness.visible:
-			host = Pick.host(camera, wilderness.residents.locals, mouse, hud.touch)
-		if host:
-			return {"order": "use:" + host}
-		var stations: Array = state.available if state.available else []
-		if state.has("site_hints"):
-			stations = stations + state.site_hints.keys()
-		var station: String = region._outposts.pick(camera, mouse, stations, hud.touch)
-		if station:
-			return {"order": "use:" + station}
-		for land in [region, wilderness, frontier]:
-			if land.visible and not land.residents.captions.is_empty():
-				var page := Sign.resident_page(land.residents.locals, camera, mouse)
-				if page:
-					return {"page": page}
+	if state.combat:
+		return {}
+	var pickup: String = region.residents.fellow.pick_station(camera, mouse, state.available, hud.touch)
+	if pickup:
+		return {"order": "use:" + pickup}
+	var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
+	if not host and frontier.visible:
+		host = Pick.host(camera, frontier.residents.locals, mouse, hud.touch)
+		if not host:
+			host = frontier.pick_bell(camera, mouse, hud.touch)
+	if not host and wilderness.visible:
+		host = Pick.host(camera, wilderness.residents.locals, mouse, hud.touch)
+	if host:
+		return {"order": "use:" + host}
+	var stations: Array = state.available if state.available else []
+	if state.has("site_hints"):
+		stations = stations + state.site_hints.keys()
+	var station: String = region._outposts.pick(camera, mouse, stations, hud.touch)
+	if station:
+		return {"order": "use:" + station}
+	for land in [region, wilderness, frontier]:
+		if land.visible and not land.residents.captions.is_empty():
+			var page := Sign.resident_page(land.residents.locals, camera, mouse)
+			if page:
+				return {"page": page}
 	var meeting := envoy.pick(camera, mouse, hud.touch)
-	if meeting and not state.combat:
+	if meeting:
 		return {"order": meeting}
 	var supplies := {}
-	if not state.combat and not region.indoors():
+	if not region.indoors():
 		for source in state.get("fellow", {}).get("sources", []):
 			if source.id in state.available and sites.has(source.id):
 				var base := point(sites[source.id])
@@ -1158,7 +1159,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
 				mouse
 			)
-		if id in region.story_bounds and id in state.available and not state.combat:
+		if id in region.story_bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.story_bounds[id], hud.touch):
 				distance = 0.
 		if id == "bench" and camp.is_visible_in_tree() and Pick.workbench(camera, mouse, camp.global_position, hud.touch):
@@ -1206,7 +1207,7 @@ func _field_pointer(dt: float, field_open: bool) -> void:
 	hud.reticle.hover_id = hit.get("target", "")
 	var site: String = hit.get("site", "")
 	_hover_host = str(hit.get("order", site)).trim_prefix("use:")
-	if not look and not hit.has("target") and (hit.is_empty() or (state.combat and not hit.has("pile"))):
+	if not look and hit.is_empty():
 		_clear_pointer()
 		return
 	if not _pointing:
