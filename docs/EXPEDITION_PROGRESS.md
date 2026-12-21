@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Seeing the target before engaging
+
+With a target selected, press End to face it without moving. The earlier [nymph](proofs/expedition-sighting-GLraQnYy/a.webp) put an extra message over the world. The [cinderling](proofs/expedition-sighting-GLraQnYy/b.webp) and [bat](proofs/expedition-sighting-GLraQnYy/c.webp) changed the target heading. In d33ab594 the name stays in place throughout the pull. Compare [Fenn](proofs/expedition-sighting-GLraQnYy/d.webp), [Rook](proofs/expedition-sighting-GLraQnYy/e.webp) and [Alden](proofs/expedition-sighting-GLraQnYy/f.webp) after Tab, End and Enter. A solo detection uses the targeting row when available. Casts and party threat keep priority, and other enemies can still announce themselves separately.
+
+Ran node client/e2e/expedition-turn.mjs 22670 --hero=fenn --opening --attack-range and repeated with rook and alden on 22670 and 22672. Inspected the three views for each hero in headless Chrome. The hero stayed still through End. Ran godot --headless --path godot --script "$PWD/scripts/field_notice_test.gd" --quit-after 600 and repeated with field_target_test.gd and field_reticle_test.gd. Both client suites passed 32 tests and npm run build passed. The 22673 Mac app passed signature and headless arrival checks.
+
 ## December 21 · Holding the line during a sidestep
 
 At 7.34 m a healer’s sidestep used to pull the tank 2.71 m away from the enemy, beyond melee reach. In 714b4fd5 an engaged frontliner holds position through a short sidestep or a return toward the target within interception range. A retreat or distant click still calls the tank back. In server/cmd/mill_preview, go test . -run '^TestCombatPositionHealerEdgeStrafe$' -count=1 failed before the change and passed afterward. Ran go test . -run '^Test(CombatPosition|Backline|TacticsEscape).*' -count=1 and make balance-sim. The full story run passed make test. The new full run including this change is in progress.
