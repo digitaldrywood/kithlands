@@ -375,7 +375,7 @@ static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> 
 	var label := "Guard %ss" if guarded else "!  %s s"
 	if lethal or chain:
 		light = Color.WHITE
-		label = "Chain %ss" if chain else "Lethal %ss"
+		label = "Combo %ss" if chain else "Lethal %ss"
 	hud._box(rect, light, Color("155266") if guarded else Color("812112"), 3)
 	hud._text(rect, label % hud.BAR.countdown(left), 14 if guarded or lethal or chain else 16, light)
 	if hud.danger == 1:
@@ -454,6 +454,22 @@ static func _escape_prompt(info: Dictionary, danger: Dictionary) -> String:
 	if gap < .1:
 		return "Step past the edge"
 	return "Move out  ·  %.1f m to edge" % (ceilf(gap * 10.) / 10.)
+
+
+static func lethal_combo(hud) -> String:
+	var danger := incoming_cast(hud)
+	if not danger:
+		danger = hud.foe
+	var slots := int(danger.get("exposed_slots", 0))
+	if slots <= 0 or (slots & (slots - 1)) != 0 or danger.get("remaining", 0.) <= hud.age:
+		return ""
+	for i in hud.info.party.size():
+		if slots != (1 << i):
+			continue
+		var member: Dictionary = hud.info.party[i]
+		if member.get("chain_lethal", false) and member.get("impact", 0.) > hud.age:
+			return "Lethal combo  ·  %d damage" % int(member.impact_total)
+	return ""
 
 
 static func impact_prompt(hud) -> String:
@@ -612,6 +628,12 @@ static func draw_notice(hud, warning: String = "") -> void:
 		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(line)
 		text = pair[1]
+	var combo := lethal_combo(hud) if action_rows else ""
+	if combo:
+		var span := font.get_string_size(combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		if span <= width:
+			lines.insert(action_rows, combo)
+			widest = maxf(widest, span)
 	var hint := "" if warning or action_rows else approach_hint(hud.info, hud.skills, hud.toast, hud.touch)
 	if not warning and not action_rows and hud.approach_id:
 		hint = hud.approach_hint()
@@ -678,6 +700,8 @@ static func draw_notice(hud, warning: String = "") -> void:
 				row.position.y += 8.
 		if (clear and not hud.foe.get("pulse_risk") and i < action_rows) or (other and i == lines.size() - 1):
 			color = Color("8aebec")
+		if combo and lines[i] == combo:
+			color = Color("ffad99")
 		hud._text(row, lines[i], 16, color)
 		row.position.y += 21
 

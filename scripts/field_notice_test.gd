@@ -79,6 +79,21 @@ func _run() -> void:
 		"info": {"leader": 0, "party": [{"name":"Mira"}, {"name":"Rook"}, {"name":"Mira"}]},
 		"skills": [], "touch": false, "age": 0., "action_keys": "5"
 	}
+	assert(FOCUS.lethal_combo(hud).is_empty())
+	hud.info.party[2].merge({"chain_lethal": true, "impact_total": 74, "impact": 1.2})
+	assert(FOCUS.lethal_combo(hud) == "Lethal combo  ·  74 damage")
+	hud.age = 1.2
+	assert(FOCUS.lethal_combo(hud).is_empty())
+	hud.age = 0.
+	hud.info.incoming = {"remaining": .8, "exposed_slots": 1}
+	assert(FOCUS.lethal_combo(hud).is_empty())
+	hud.info.incoming.exposed_slots = 5
+	assert(FOCUS.lethal_combo(hud).is_empty())
+	hud.info.incoming.exposed_slots = 4
+	assert(FOCUS.lethal_combo(hud) == "Lethal combo  ·  74 damage")
+	hud.info.erase("incoming")
+	hud.info.party[2].chain_lethal = false
+	assert(FOCUS.lethal_combo(hud).is_empty())
 	assert(FOCUS.impact_prompt(hud) == "Mira (Healer)  •  F3 to take control")
 	hud.touch = true
 	assert(FOCUS.impact_prompt(hud).contains("Tap portrait 3"))
