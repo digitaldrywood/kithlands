@@ -445,6 +445,18 @@ try {
       ...(release && {
         nearby: f.nearby?.map((site) => [site.id, site.label]),
         loot: f.loot?.map((pile) => pile.name),
+        drops: f.loot
+          ?.filter((p) => p.near)
+          .map((p) => ({
+            name: p.name,
+            distance: Math.hypot(
+              p.x - f.party[f.leader].x,
+              p.z - f.party[f.leader].z,
+            ),
+            gold: p.gold,
+            items: p.items?.length ?? 0,
+          }))
+          .sort((a, b) => a.distance - b.distance),
         combat: f.combat,
         gold: f.gold,
         receipt: f.loot_receipt,
@@ -2159,15 +2171,21 @@ try {
       assert.deepEqual(clear.nearby, [
         ["amber_lock_steward", "Release the counterweight"],
       ]);
-      assert.equal(clear.loot.length, 2);
+      assert.deepEqual(clear.loot, ["Scrip, the Iron Steward", "Ink moth"]);
+      const [nearest] = clear.drops;
+      assert(nearest);
       assert.equal(clear.gold, 0);
       await page.keyboard.press("y");
       const collected = await waitFor((f) => f.gold > 0);
       await page.waitForTimeout(250);
       await shot("receipt");
-      assert.deepEqual(collected.loot, ["Ink moth"]);
+      assert.deepEqual(
+        collected.loot,
+        clear.loot.filter((name) => name !== nearest.name),
+      );
+      assert.equal(collected.gold, nearest.gold);
       assert(collected.receipt.includes("+" + collected.gold + " gold"));
-      assert(collected.receipt.length >= 2);
+      assert.equal(collected.receipt.length, 1 + nearest.items);
       await page.keyboard.press("f");
       const home = await waitFor(
         (f) => f.objective === "Return to Quaymaster Senn",
@@ -2177,6 +2195,14 @@ try {
       assert(!home.nearby.some(([id]) => id === "amber_lock_steward"));
       await page.waitForTimeout(450);
       await shot("after");
+      const [remaining] = home.drops;
+      assert(remaining);
+      await page.keyboard.press("y");
+      const last = await waitFor((f) => f.loot.length === 0);
+      assert.equal(last.gold, nearest.gold + remaining.gold);
+      assert(last.receipt.includes("+" + remaining.gold + " gold"));
+      assert.equal(last.receipt.length, 1 + remaining.items);
+      await shot("second");
     }
     assert.deepEqual(errors, []);
     console.log(
