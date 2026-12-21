@@ -1,8 +1,12 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build f44ae4af. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build b4ecc3b2. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22641/Kithlands.app) to play the same changes as the browser build at f44ae4af. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22643/Kithlands.app) to play the same changes as the browser build at b4ecc3b2. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
+## Find a pickup after the notice fades
+
+Press B for Bags and choose Last loot. When the latest pickup included gear, press [View](proofs/expedition-receipt-E2C39eSk/review.webp) outside combat to select [the exact piece](proofs/expedition-receipt-E2C39eSk/view-replay.webp). This works after saving and restarting. Older receipts and items you no longer carry show text only.
 
 ## Compare a drop before taking it
 

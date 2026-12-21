@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Finding gear after a reload
+
+In b4ecc3b2 the [pickup notice](proofs/expedition-receipt-E2C39eSk/receipt.webp) can show a rating comparison for the party member who can wear the drop. After a restart, Bags → Last loot [replays the receipt](proofs/expedition-receipt-E2C39eSk/review.webp). View selects [the same piece](proofs/expedition-receipt-E2C39eSk/view-replay.webp). The server saves the last gear ID from that pickup. A later pickup of just gold replaces the receipt. An older save or a missing piece leaves only the text. No lookup by name.
+
+Inspected the initial and replayed views from node client/e2e/expedition-loot.mjs 22642 --review-gear --armor. Compared the selected item heading before and after the first restart. The second restart confirmed inventory and gold were unchanged. An earlier check read an incremental frame which omits unchanged inventory. Tested identical names, absent items, gold-only replacement and chest and enemy pickups with go test . -run '^Test(LootReceiptIdentity|LootAutoFullBagsReload|ChestPickupReceipt|LootLifecycle|LootPreview.*)$' -count=1 in server/cmd/mill_preview. Headless field_finds_test.gd, field_loot_window_test.gd, field_loot_select_test.gd, field_loot_order_test.gd, field_gear_test.gd and gear_tooltip_test.gd passed. Verified both served browser packs and both existing saves byte for byte.
+
 ## December 21 · Comparing a drop with worn gear
 
 On f44ae4af a [helm on a body](proofs/expedition-lootcompare-AiUecXXi/desktop-gear.webp) shows who would benefit and whether the swap costs them a bonus. The [mouse tooltip](proofs/expedition-lootcompare-AiUecXXi/desktop-hint.webp) and [inspection panel](proofs/expedition-lootcompare-AiUecXXi/desktop-inspect.webp) name Brin’s worn helm. Here he gains Crag’s two-piece bonus and loses Weirguard’s. [Portrait touch](proofs/expedition-lootcompare-AiUecXXi/portrait-inspect.webp) uses the same comparison. The first browser run exposed a pickup above the inspect button when long names wrapped. The right edge now opens inspection along the entire row.
