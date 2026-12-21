@@ -200,6 +200,32 @@ vec2 lava_flow(vec2 at, float clock){
 	float heat=texture(grain,stream*.62+vec2(.09,-.05)*clock+crust*.31).r;
 	return vec2(crust,heat);
 }
+vec3 nursery_light(vec3 pane, vec3 eye, float grain_value){
+	vec3 shell=pane-vec3(0.,2.489,0.);
+	vec3 inward=refract(-eye,normalize(shell),.71);
+	float b=dot(shell,inward);
+	float depth=-b-sqrt(max(.0,b*b+4.-dot(shell,shell)));
+	vec3 bed=shell+inward*depth;
+	float sector=atan(bed.z,bed.x+.00001)*14./TAU;
+	float edge=clamp(length(fwidth(bed))*.56,.009,.14);
+	float frame=abs(fract(sector+.5)-.5)*length(bed.xz)*TAU/14.;
+	float rib=1.-smoothstep(.025,.037+edge,min(frame,abs(bed.y-.94)));
+	float height=bed.y+.18;
+	float stem=fract(sector)-.5;
+	float phase=floor(sector)*(TAU*5./14.);
+	float growth=.5+.5*sin(phase);
+	float lean=.14*sin(height*3.7+phase);
+	float spine=abs(stem-lean*(1.-4.*stem*stem));
+	float blade=fract(height*(3.6+growth)+step(lean,stem)*.5-spine*2.3+growth);
+	float leaf=sin(PI*blade)*(.235+.035*growth-.081*height);
+	float frond=1.-smoothstep(max(.012,leaf),max(.012,leaf)+edge,spine);
+	frond*=1.-smoothstep(1.04,1.23,height-.53*growth+spine*.65);
+	float backlight=smoothstep(.55,1.95,bed.y);
+	vec3 glow=mix(vec3(.04,.26,.23),vec3(.25,.62,.54),backlight);
+	glow*=.81+.4*grain_value;
+	glow=mix(glow,vec3(.01,.083,.088),frond*.89);
+	return mix(glow,vec3(.025,.075,.09),rib*.87);
+}
 void fragment(){
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,-INV_VIEW_MATRIX[2].xyz,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
@@ -677,6 +703,13 @@ void fragment(){
 		vec3 tint=mix(COLOR.rgb,vec3(.047,.54,.55),.24);
 		ALBEDO=tint*(.31+.16*detail);
 		EMISSION=tint*transmission*(.69-.36*crown)+reflection*(fresnel+.17*glint+.26*band);
+		if(finish==SKYLIGHT){
+			vec3 eye=normalize(transpose(mat3(MODEL_MATRIX))*(mat3(INV_VIEW_MATRIX)*VIEW));
+			vec3 inside=nursery_light(cutting.xwy,eye,stain);
+			float clear=.71*(1.-fresnel);
+			ALBEDO*=1.-clear*.68;
+			EMISSION+=clear*(inside-tint*transmission*.33);
+		}
 		ROUGHNESS=.115+.12*stain;
 		SPECULAR=.5;
 	} else if(conservatory && finish==ALLOY){

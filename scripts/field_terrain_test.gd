@@ -65,6 +65,11 @@ func run() -> void:
 		push_error("Expected all nine homelands")
 		quit(1)
 		return
+	var uniforms := preload("res://region.gdshader").get_shader_uniform_list()
+	if not uniforms.any(func(info): return info.name == "conservatory"):
+		push_error("Region shader failed to expose the conservatory material")
+		quit(1)
+		return
 	_check_shore_extremes()
 	_check_spill()
 	_check_pearl_and_basalt()
