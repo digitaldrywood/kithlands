@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 21 · Predators coming to rest
+
+In 37df4689, the [reef mantis](proofs/expedition-braziers-tWM8Q2R7/fenn.webp) and [kiln newt](proofs/expedition-braziers-tWM8Q2R7/rook.webp) step back into stance in alternating groups. Read each row left to right. The near hind foot moves while the forward foot holds, then the forward foot steps in. A foreground lantern partially obscures the mantis’s rear legs. Revival clears the previous stride.
+
+At both 0.04 and 0.54 of a stride, the original hunter-size mantis dragged a planted foot 14.16 cm and the newt 15.35 cm in 133 ms. The new test caps drift at 2 mm during the first 140 ms for the supporting group. It checks lift and return to rest across both species, three sizes, three stop phases and 30, 60 and 120 Hz. Ran `godot --headless --path godot --script "$PWD/scripts/field_bank_test.gd"` plus field_creature_contact_test.gd and field_rupture_test.gd. All passed.
+
+Inspected headless Chrome sequences from `FIELD_PREDATOR_STOP=1 FIELD_GLASS=1 FIELD_DOORWAYS=1 node client/e2e/expedition-benchmark.mjs PORT` on isolated profile build 22768. The capture samples 20 poses per animal at 20 ms intervals. The separate revival reset was checked headlessly. Under client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-benchmark.mjs` passed. Native rendering remains open.
+
+## December 21 · Fire at the orchard gates
+
+In bc6f101d, each Ashfall doorway has a low coal pan and a tall brazier. The [kiln entrance before and after](proofs/expedition-braziers-tWM8Q2R7/entry.webp) shows the change from fixed crystals to burning coals. The [gate from the square](proofs/expedition-braziers-tWM8Q2R7/gate.webp) shows both heights. The fire reuses the existing forged metal and plume textures, honors reduced motion and fades across the party sightline. The coals still have angular silhouettes at close range.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_exterior_test.gd" --quit-after 4000 -- "$d/init.json"` with an isolated first frame. All 27 roofs passed, including checks for paired batches and the two mounting heights. The dummy renderer cannot read individual instance positions. Inspected the actual placements in Chrome using the same capture run as the predator study. A matched native view is pending.
+
 ## December 21 · Matching fog to the camera
 
 In c8d77e28, the camera tour uses the gameplay fog calculation on building and outcrop close-ups and during all three sweeps. It restores the arrival depth afterward. Compared full-resolution captures from 22763 and 22764. Left is the old fixed arrival haze and right is the actual gameplay calculation. Fog starts at 3.10 m over the [Glasshouse roof](proofs/expedition-focus-KBIdRCAt/fenn-glasshouse-roof.webp) and 1.06 m at the [kiln entry](proofs/expedition-focus-KBIdRCAt/rook-kiln-entry.webp). The [kelp close-up](proofs/expedition-focus-KBIdRCAt/fenn-coast04.webp) retains the foreground while reducing contrast in the distance.
@@ -24,7 +38,7 @@ Built the 153 MB Apple silicon app with `FIELD_PORT=22761 FIELD_TEMP_APP=1 bash 
 
 In 8a4f0ff0, [Rook’s rescue](proofs/expedition-checkpoint-t62UHoq8/rook.webp) retains the next task and puzzle instructions at 7/10. [Fenn’s pledge](proofs/expedition-checkpoint-t62UHoq8/fenn.webp) retains A mark in the dark, the shell clue and evidence count. Compared the journal and arrival panels in headless Chrome with `node client/e2e/expedition-council.mjs 22759 rook --resume-rescue --keyboard` and `node client/e2e/expedition-council.mjs 22759 fenn --resume-pledge --portrait`. The latter uses emulated touch. Build 22759 matches the preview package.
 
-Track visit now survives standing at a town job and reloading. A later explicit job selection still takes priority. Reproduced the three failures before fixing them. Passed `go test ./cmd/mill_preview -run '^Test(GuardianCampReturn|PledgeCampCheckpoint|TownProjectTracking|StoryAndGuideCheckpoints|GuardianHomecoming)$' -count=1` under server, plus `make balance-sim`, the two targeted client suites and `npm run build`. The full `make test` run was still in progress at publication.
+Track visit now survives standing at a town job and reloading. A later explicit job selection still takes priority. Reproduced the three failures before fixing them. Passed `go test ./cmd/mill_preview -run '^Test(GuardianCampReturn|PledgeCampCheckpoint|TownProjectTracking|StoryAndGuideCheckpoints|GuardianHomecoming)$' -count=1` under server, plus `make balance-sim`, the two targeted client suites and `npm run build`. The subsequent full `make test` run passed, including `cmd/mill_preview` in 1355.823 seconds.
 
 ## December 21 · Resuming a solo chapter
 
