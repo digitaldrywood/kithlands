@@ -6,6 +6,7 @@ const Pose = preload("res://pose.gd")
 const SHADOW = preload("res://contact.gdshader")
 const FOREARM := Vector3(.036, -.323, .132)
 const GUIDE_CATCHUP_SPEED := 6.5
+const PASSING_LIMIT := 2.85
 const COURIER_RAMP := .28
 const COURIER_BRAKE := .26
 const SIZE := {
@@ -35,6 +36,8 @@ var report: Dictionary = {}
 var circles: Dictionary = {}
 var traditions: Dictionary = {}
 var habitats: Dictionary = {}
+var _paths: Array[Rect2] = []
+var _blocks: Array[Rect2] = []
 var _critters := preload("res://hedgerow.gd").new()
 var _wildlife := preload("res://plaza_fauna.gd").new()
 var _paint := StandardMaterial3D.new()
@@ -266,6 +269,13 @@ func configure(world: Dictionary) -> void:
 	circles = world.almanac.circles
 	traditions = world.almanac.get("traditions", {}).get("towns", {})
 	habitats = world.almanac.places
+	_paths.clear()
+	_blocks.clear()
+	for key in ["areas", "blocks"]:
+		var rectangles := _paths if key == "areas" else _blocks
+		for zone in world.get(key, []):
+			var size := Vector2(zone.w, zone.d)
+			rectangles.append(Rect2(Vector2(zone.x, zone.z) - size * .5, size))
 	for site in world.sites:
 		if site.id == "camp":
 			var square := Vector2(site.x, site.z)
@@ -684,7 +694,7 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 		if rig.visible:
 			_glance(entry, point, clock, blend)
 		if entry.has("duty"):
-			_round(entry, point, clock, clampf(get_process_delta_time(), .0001, .1))
+			_round(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), visitors)
 			_ground(entry, point)
 			continue
 		if entry.has("guide"):
@@ -1026,6 +1036,8 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			head.rotation.z = -lean
 	var clearance := absf(bank.x.y) * .18 + absf(bank.z.y) * unit * .5 * spread * spread
 	var crouch := .062 if step_length > 1. else .029
+	if entry.has("round_offset"):
+		crouch += .034 * smoothstep(0., .3, entry.round_offset.length())
 	if entry.has("settle"):
 		var support := 1. - smoothstep(.12, .24, entry.settle)
 		weight = maxf(weight, support)
@@ -1124,7 +1136,97 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 	return true
 
 
-func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
+func _lane_width(center: Vector2, side: Vector2) -> float:
+	if _paths.is_empty():
+		return PASSING_LIMIT
+	var width := 0.
+	for i in 19:
+		var point := center + side * (.15 * (i + 1))
+		var supported := false
+		for path in _paths:
+			if path.has_point(point):
+				supported = true
+				break
+		if not supported:
+			break
+		for block in _blocks:
+			if block.has_point(point):
+				return width
+		width = .15 * (i + 1)
+	return width
+
+
+func _passing_width(center: Vector2, side: Vector2, forward: Vector2) -> float:
+	var width := _lane_width(center, side)
+	for step in 3:
+		var ahead := center + forward * (1.25 * (step + 1))
+		width = minf(width, _lane_width(ahead, side))
+	return width
+
+
+func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt: float) -> Vector3:
+	var center := Vector2(at.x, at.z)
+	var travel: Vector2 = center - entry.get("round_center", center)
+	entry.round_center = center
+	if travel.length_squared() >= 9.:
+		entry.erase("round_offset")
+		entry.erase("round_direction")
+	elif travel.length_squared() > .00001:
+		entry.round_direction = travel.normalized()
+		entry.round_idle = 0.
+	else:
+		entry.round_idle = entry.get("round_idle", 0.) + dt
+	if not entry.has("round_direction"):
+		return Vector3.ZERO
+	var forward: Vector2 = entry.round_direction
+	var right := forward.orthogonal()
+	var current: Vector2 = entry.get("round_offset", Vector2.ZERO)
+	if entry.round_idle > .3 and current.length_squared() < .00001:
+		entry.erase("round_direction")
+		entry.erase("round_offset")
+		return Vector3.ZERO
+	var left_gap := 0.
+	var right_gap := 0.
+	var left_cost := 0.
+	var right_cost := 0.
+	var blocked := false
+	for box in visitors:
+		var relative := box.get_center() - center
+		var distance := absf(relative.dot(forward)) - .5 * box.size.dot(forward.abs())
+		if distance >= 5.8:
+			continue
+		var side := relative.dot(right)
+		var width := .5 * box.size.dot(right.abs()) + .55
+		if absf(side) < width and (entry.round_idle <= .3 or distance < .55):
+			blocked = true
+		var weight := 1. - smoothstep(.85, 4.4 if relative.dot(forward) > 0. else 3.65, distance)
+		if side + width > 0. and side - width < PASSING_LIMIT:
+			right_cost = maxf(right_cost, side + width)
+			right_gap = maxf(right_gap, (side + width) * weight)
+		if side - width < 0. and side + width > -PASSING_LIMIT:
+			left_cost = maxf(left_cost, width - side)
+			left_gap = maxf(left_gap, (width - side) * weight)
+	if blocked and not _paths.is_empty() and entry.get("lane_origin") != center:
+		entry.lane_origin = center
+		entry.lane_width = Vector2(_passing_width(center, -right, forward), _passing_width(center, right, forward))
+	var lane: Vector2 = entry.get("lane_width", Vector2.ONE * PASSING_LIMIT)
+	var target := Vector2.ZERO
+	if blocked and entry.round_idle > .3:
+		target = current
+	elif blocked:
+		var lateral := current.dot(right)
+		var pass_right := lateral > 0. if absf(lateral) > .1 else right_cost < left_cost
+		if absf(lateral) <= .1 and (right_cost > lane.y or left_cost > lane.x):
+			pass_right = lane.y - right_cost > lane.x - left_cost
+		target = right * clampf(right_gap if pass_right else -left_gap, -lane.x, lane.y)
+	current += ((target - current) * (1. - exp(-dt * 8.))).limit_length(dt * 2.75)
+	if not _paths.is_empty() and current.length_squared() > .00001:
+		current = current.limit_length(_lane_width(center, current.normalized()))
+	entry.round_offset = current
+	return Vector3(current.x, 0., current.y)
+
+
+func _round(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> void:
 	var rig: Node3D = entry.rig
 	if entry.duty != report.get("place", "") or not report.has("instructor"):
 		rig.hide()
@@ -1140,7 +1242,7 @@ func _round(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
 	if tag.visible:
 		tag.text = str(guide.name).get_slice(" ", 0) + "  ·  Train" if guide.can else guide.name
 		captions.append(tag)
-	_pursue(entry, guide, at, player, t, dt, false)
+	_pursue(entry, guide, at + _passing_offset(entry, at, visitors, dt), player, t, dt, false)
 
 
 func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3, t: float, dt: float, escorting: bool) -> void:
@@ -1195,6 +1297,9 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	var speed := velocity.length()
 	var weight := smoothstep(.03, 1.65, speed)
 	var step_length := 1.14 if escorting else (.5 if swimmer else .8)
+	var passing := smoothstep(0., .35, entry.get("round_offset", Vector2.ZERO).length())
+	if not swimmer and not escorting:
+		step_length -= .055 * passing
 	entry.stride = fmod(entry.stride + step.length() / step_length, 2.)
 	if not swimmer:
 		var threshold := 1.65 if escorting else 1.2
@@ -1215,6 +1320,8 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	var yaw := rig.rotation.y
 	if moving:
 		yaw = atan2(velocity.x, velocity.z)
+		if passing > 0.:
+			yaw = lerp_angle(rig.rotation.y, yaw, 1. - passing * exp(-dt * 10.))
 	elif guide.has("heading"):
 		yaw = atan2(guide.heading.x, guide.heading.z)
 	elif change.length_squared() < .0001:

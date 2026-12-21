@@ -39,6 +39,7 @@ type roundWork struct {
 	HomeFrom int     `json:"home_from,omitempty"`
 	HomeAt   float64 `json:"home_at,omitempty"`
 	HomeArc  int     `json:"home_arc,omitempty"`
+	HomeWide int     `json:"home_wide,omitempty"`
 }
 type roundView struct {
 	offset     float64
@@ -107,6 +108,15 @@ func (f *fieldSession) initRounds(dir string) error {
 	return f.checkTraditionGoods()
 }
 
+func (w *roundWork) setReturnArc(arc int) {
+	w.HomeArc = max(-3, min(3, arc))
+	w.HomeWide = arc - w.HomeArc
+}
+
+func (w roundWork) returnArc() int {
+	return w.HomeArc + w.HomeWide
+}
+
 func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {
 	for id, j := range rounds {
 		if _, ok := f.almanac.rounds.Towns[id]; !ok || j.Start < 0 || j.Offset < 0 || j.Pending < 0 || j.Pending > 4 || (j.Pending > 0 && j.Results[j.Pending-1] != 0) {
@@ -116,6 +126,9 @@ func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {
 			return false
 		}
 		if j.HomeArc < -3 || j.HomeArc > 3 || j.HomeFrom == 0 && j.HomeArc != 0 {
+			return false
+		}
+		if j.HomeWide != 0 && !(j.HomeArc == 3 && j.HomeWide >= 1 && j.HomeWide <= 2 || j.HomeArc == -3 && j.HomeWide <= -1 && j.HomeWide >= -2) {
 			return false
 		}
 		for _, n := range j.Results {
@@ -200,7 +213,7 @@ func (w *roundShift) homePath(m navMesh, arc int) *roundShift {
 
 func (f *fieldSession) returnArc(w *roundShift) int {
 	best, margin := 0, math.Inf(-1)
-	for _, arc := range [...]int{0, 1, -1, 2, -2, 3, -3} {
+	for _, arc := range [...]int{0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5} {
 		path := w.homePath(f.mesh, arc)
 		if arc != 0 && path == w {
 			continue
@@ -228,6 +241,34 @@ func (f *fieldSession) returnArc(w *roundShift) int {
 		}
 	}
 	return best
+}
+
+func (f *fieldSession) refreshRoundDeparture() {
+	now := f.Elapsed + float64(f.RestMinutes)
+	for place, work := range f.Rounds {
+		if work.HomeFrom == 0 || work.HomeAt <= now {
+			continue
+		}
+		town := f.almanac.rounds.Towns[place]
+		shift := &town.Shifts[work.HomeFrom-1]
+		shift.prepare(f.mesh, f.almanac.Places[place].center, town.HomeOffset)
+		previous := shift.homePath(f.mesh, work.returnArc())
+		if work.HomeAt-now <= previous.length/f.almanac.rounds.Speed {
+			continue
+		}
+		arc := f.returnArc(shift)
+		if arc == work.returnArc() {
+			continue
+		}
+		change := (shift.homePath(f.mesh, arc).length - previous.length) / f.almanac.rounds.Speed
+		work.setReturnArc(arc)
+		work.HomeAt += change
+		if work.Pending != 0 {
+			work.Start += change
+		}
+		f.Rounds[place] = work
+		f.dirty = true
+	}
 }
 
 func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
@@ -300,7 +341,7 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 	if v.returnTime > 0 {
 		previous := &town.Shifts[j.HomeFrom-1]
 		previous.prepare(f.mesh, f.almanac.Places[r.Place].center, town.HomeOffset)
-		previous = previous.homePath(f.mesh, j.HomeArc)
+		previous = previous.homePath(f.mesh, j.returnArc())
 		left := v.returnTime * b.Speed
 		v.point = previous.position(min(left, previous.length))
 		v.Heading = nil
@@ -363,8 +404,8 @@ func (f *fieldSession) roundAction(r skyReport, action string) {
 	shift := &f.almanac.rounds.Towns[r.Place].Shifts[v.Watch]
 	if j.Pending == 0 {
 		j.HomeFrom = v.Watch + 1
-		j.HomeArc = f.returnArc(shift)
-		path := shift.homePath(f.mesh, j.HomeArc)
+		j.setReturnArc(f.returnArc(shift))
+		path := shift.homePath(f.mesh, j.returnArc())
 		j.HomeAt = f.Elapsed + float64(f.RestMinutes) + f.almanac.rounds.Turn + path.length/f.almanac.rounds.Speed
 	}
 	if name := shift.pattern; name != "" && j.Pending == 0 {

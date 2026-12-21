@@ -21,6 +21,7 @@ const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
 const instructor = process.argv.includes("--instructor");
+const mountedCrossing = instructor && process.argv.includes("--mounted");
 const recruit = process.argv.includes("--recruit");
 const reserve = process.argv.includes("--reserve");
 const supplies = process.argv.includes("--bag-supplies");
@@ -47,6 +48,11 @@ execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   },
   stdio: "inherit",
 });
+if (mountedCrossing) {
+  const fixture = JSON.parse(readFileSync(save, "utf8"));
+  fixture.marks = { ...fixture.marks, "mount:alden": 1 };
+  writeFileSync(save, JSON.stringify(fixture));
+}
 if (workshop) {
   const fixture = JSON.parse(readFileSync(save, "utf8"));
   fixture.rested_at = Math.floor(Date.now() / 1000) - 86400;
@@ -896,6 +902,15 @@ try {
     const next = (await response.json()).sky.instructor;
     assert(next.watch === 2 && !next.active && next.count === prior.count + 1);
     assert(distance(next) < 0.01 && next.heading);
+    if (mountedCrossing) {
+      const ride = await fetch("http://127.0.0.1:" + bound + "/step?slot=1", {
+        method: "POST",
+        body: JSON.stringify({ action: "mount:ride:alden" }),
+      });
+      assert(ride.ok);
+      const mounted = await ride.json();
+      assert(mounted.mount.riding, mounted.message);
+    }
     await shot("handoff");
     if (crossing) {
       const gaps = [];

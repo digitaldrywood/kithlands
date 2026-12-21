@@ -790,6 +790,106 @@ func _turns(id: String, hz: int, grade: Vector2, rain: bool) -> void:
 	check(gap < .008 and slip < .09 and rise.min() > .023 and rate < 2.4 * pace, label)
 
 
+func _instructor_lane() -> void:
+	residents._paths.assign([Rect2(-8., -2., 16., 3.5)])
+	for start in [-8., -.75]:
+		residents._blocks.assign([Rect2(start, -.9, 16., .6)])
+		_check_instructor_lane(start)
+	residents._blocks.clear()
+	residents._paths.clear()
+	var visitors: Array[Rect2] = [residents.visitor_bounds(Vector3.ZERO)]
+	var entry := {}
+	var offset := Vector3.ZERO
+	for frame in 300:
+		if frame == 180:
+			visitors[0] = residents.visitor_bounds(Vector3(5., 0., 0.))
+		offset = residents._passing_offset(entry, Vector3(minf(0., -4. + frame / 30.), 0., 0.), visitors, 1. / 60.)
+		if frame == 179:
+			check(offset.length() > .7, "Instructor stepped through a stationary visitor")
+	check(offset.length() < .01, "Instructor stayed displaced after a visitor moved away")
+
+
+func _check_instructor_lane(start: float) -> void:
+	var visitors: Array[Rect2] = [residents.visitor_bounds(Vector3(0., 0., .15))]
+	var entry := {}
+	var gap := INF
+	var outside := false
+	for frame in 360:
+		var at := Vector3(-6. + frame / 30., 0., 0.)
+		at += residents._passing_offset(entry, at, visitors, 1. / 60.)
+		outside = outside or (at.x >= start and at.z < -.3) or at.z >= 1.5
+		gap = minf(gap, at.distance_to(Vector3(0., 0., .15)))
+	check(not outside and gap > .7, "Instructor took the blocked side at %s" % start)
+
+
+func _instructor_crossing(model: String, hz: int, direction: float) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	check(mount.setup(model), model + " missing mount")
+	mount.position.z = .6 * direction
+	mount.rotation.y = .4
+	residents._person("alden", Vector3(-6. * direction, 0., 0.), 2, "Courier")
+	residents._instructor("alden")
+	var entry: Dictionary = residents.locals.back()
+	var rig: Node3D = entry.rig
+	rig.rotation.y = PI * .5 * direction
+	var patch: WARDROBE.Contact = entry.contact
+	patch.bind(entry.body)
+	var guide := {"x": 0., "z": 0., "active": false, "result": 0, "name": "Guide", "can": false}
+	residents.report = {"place": "alden", "watch": 2, "instructor": guide}
+	var dt := 1. / hz
+	var gap := INF
+	var speed := 0.
+	var deviation := 0.
+	var support := 0.
+	var last := {}
+	var slip := 0.
+	for frame in 7 * hz:
+		var t := frame * dt
+		guide.x = minf(6., floorf(t * 10.) * .225 - 6.) * direction
+		var at := Vector3(guide.x, 0., 0.)
+		guide.can = at.distance_to(mount.position) <= 3.3
+		mount.advance(dt, Vector3.ZERO)
+		var visitors: Array[Rect2] = [residents.visitor_bounds(mount.position), residents.visitor_bounds(Vector3(2. * direction, 0., .15 * direction))]
+		mount.append_footprint(visitors)
+		var before := rig.position
+		residents._round(entry, mount.position, t, dt, visitors)
+		residents._ground(entry, mount.position)
+		residents.captions.clear()
+		var pos := Vector2(rig.position.x, rig.position.z)
+		for box in visitors:
+			gap = minf(gap, pos.distance_to(pos.clamp(box.position, box.end)))
+		speed = maxf(speed, before.distance_to(rig.position) * hz)
+		deviation = maxf(deviation, at.distance_to(rig.position))
+		var height := INF
+		var drift := INF
+		for side in ["l", "r"]:
+			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
+			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
+			height = minf(height, maxf(absf(heel.z), absf(toe.z)))
+			var foot := patch.to_global(Vector3(heel.x, heel.z - patch.HEIGHT, heel.y))
+			if last.has(side):
+				drift = minf(drift, foot.distance_to(last[side]) * hz)
+			last[side] = foot
+		support = maxf(support, height)
+		if t >= .6 and t < 5.3:
+			slip = maxf(slip, drift)
+	var label := "%s %d Hz dir %d clearance %.3f speed %.3f deviation %.3f gap %.3f slip %.3f" % [model, hz, direction, gap, speed, deviation, support, slip]
+	print(label)
+	check(gap > .32 and speed < 4.5 and deviation < 2.95 and support < .01 and slip < .2, label)
+	var stop := Vector3(6. * direction, 0., 0.)
+	check(rig.position.distance_to(stop) < .01, label + " missed stop")
+	var learner := stop + Vector3.RIGHT * direction
+	var nearby: Array[Rect2] = [residents.visitor_bounds(learner)]
+	guide.can = true
+	for tick in hz:
+		residents._round(entry, learner, 7. + tick * dt, dt, nearby)
+		residents.captions.clear()
+	check(entry.nameplate.visible and "Train" in entry.nameplate.text and rig.position.distance_to(stop) < .01, label + " moved during training")
+	residents.report = {}
+	mount.free()
+
+
 func _instructor_return(id: String, hz: int) -> void:
 	residents._person(id, Vector3.ZERO, 2, "Courier")
 	residents._instructor(id)
@@ -1388,6 +1488,14 @@ func _run() -> void:
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [30, 60, 120]:
 				_escort_route(id, hz)
+		quit(int(failed))
+		return
+	if "--instructor-crossing" in OS.get_cmdline_user_args():
+		_instructor_lane()
+		for model in preload("res://field_mount.gd").GAITS:
+			for hz in [30, 60, 120]:
+				for direction in [-1., 1.]:
+					_instructor_crossing(model, hz, direction)
 		quit(int(failed))
 		return
 	if "--instructors" in OS.get_cmdline_user_args():

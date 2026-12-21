@@ -528,6 +528,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 			}
 		}()
 	}
+	priorMembers, priorRider := f.Members, f.rider
 	dt := min(maxFieldStep, max(0.0, now.Sub(f.last).Seconds()))
 	if f.last.IsZero() {
 		dt = 0
@@ -753,6 +754,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.contractTick(h)
 		f.frontierTick(h)
 		dt -= h
+	}
+	if len(f.Rounds) > 0 && (f.Members != priorMembers || f.rider != priorRider) {
+		f.refreshRoundDeparture()
 	}
 	for _, id := range pendingGuard {
 		if f.guardNeeded(f.foe(id), f.ability(f.tacticSkill("guard"))) {

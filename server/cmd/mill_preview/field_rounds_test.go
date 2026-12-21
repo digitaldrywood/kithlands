@@ -169,7 +169,7 @@ func TestRoundPartyClearance(t *testing.T) {
 			last = at
 		}
 		w := f.almanac.rounds.Towns["vale"].Shifts[1]
-		t.Logf("%d Hz, arc %d, closest passes %v", hz, f.Rounds["vale"].HomeArc, clearance)
+		t.Logf("%d Hz, arc %d, closest passes %v", hz, f.Rounds["vale"].returnArc(), clearance)
 		for i, gap := range clearance {
 			if gap < residentRoom {
 				t.Errorf("passed within %.3f m of hero %d", gap, i)
@@ -179,6 +179,54 @@ func TestRoundPartyClearance(t *testing.T) {
 			t.Fatal("instructor did not return home", last)
 		}
 	}
+}
+
+func TestRoundMountAfterTraining(t *testing.T) {
+	f := marchingTrio(t)
+	lateSmithLesson(t, f)
+	f.questItem("mount:alden", 1)
+	f.skyAction("round:vale:1:train")
+	last := f.skyReport().Instructor.point
+	for tick := range 160 {
+		var cmd fieldCommand
+		if tick == 2 {
+			cmd.Action = "mount:ride:alden"
+		}
+		pulse(f, cmd)
+		if tick == 12 {
+			if f.rider != "alden" {
+				t.Fatal("mount failed", f.Progress.Message)
+			}
+			before := f.skyReport().Instructor
+			restored := reloadOrders(t, f)
+			if back := restored.skyReport().Instructor; back == nil || back.dist(before.point) > .001 || math.Abs(before.returnTime-back.returnTime) > .001 {
+				t.Fatal("reload changed the instructor's route")
+			}
+		}
+		view := f.skyReport().Instructor
+		if view == nil || view.dist(last) > f.almanac.rounds.Speed*.1+.001 {
+			t.Fatal("instructor jumped after mount", tick, last, view)
+		}
+		if view.returnTime == 0 {
+			if tick <= 12 || view.dist(f.almanac.rounds.Towns["vale"].Shifts[1].position(0)) > .001 {
+				t.Fatal("instructor missed the end of the route", tick, view)
+			}
+			return
+		}
+		if view.Heading == nil {
+			for i, p := range f.Members {
+				room := residentRoom
+				if i == f.Leader {
+					room = 1.5
+				}
+				if gap := guideClearance(last, view.point, p); gap < room {
+					t.Fatalf("tick %d passed hero %d at %.3f m, want %.2f", tick, i, gap, room)
+				}
+			}
+		}
+		last = view.point
+	}
+	t.Fatal("instructor did not return")
 }
 
 func TestRoundPassingRoom(t *testing.T) {
@@ -389,7 +437,7 @@ func TestRoundMigration(t *testing.T) {
 	if !f.validRounds(nil) {
 		t.Fatal("missing calendar must remain valid")
 	}
-	for _, bad := range []roundWork{{HomeArc: 1}, {HomeFrom: 1, HomeAt: 10, HomeArc: -4, Results: [4]int{1}}, {HomeFrom: -1}, {HomeFrom: 5, HomeAt: 10}, {HomeFrom: 1, HomeAt: 10}, {HomeAt: -1}, {Pending: 5}, {Start: -2}, {Offset: -1}, {Pending: 1, Results: [4]int{1}}, {Results: [4]int{0, 3}}} {
+	for _, bad := range []roundWork{{HomeArc: 1}, {HomeFrom: 1, HomeAt: 10, HomeArc: -4, Results: [4]int{1}}, {HomeFrom: 1, HomeAt: 10, HomeArc: 3, HomeWide: 3, Results: [4]int{1}}, {HomeFrom: -1}, {HomeFrom: 5, HomeAt: 10}, {HomeFrom: 1, HomeAt: 10}, {HomeAt: -1}, {Pending: 5}, {Start: -2}, {Offset: -1}, {Pending: 1, Results: [4]int{1}}, {Results: [4]int{0, 3}}} {
 		if f.validRounds(map[string]roundWork{"vale": bad}) {
 			t.Errorf("accepted malformed %+v", bad)
 		}
