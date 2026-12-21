@@ -652,18 +652,29 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if hunt := os.Getenv("KITHLANDS_COUNCIL_CARVING"); hunt != "" {
+	visitTree := func(at point) {
+		f.warp(at)
+		for i := range f.Foes {
+			if f.Foes[i].Kind != f.court.Throne.Enemy {
+				f.Foes[i].HP, f.Foes[i].Respawn = 0, 600
+			}
+		}
+	}
+	if tree := os.Getenv("KITHLANDS_COUNCIL_TREE"); tree != "" {
+		site := f.place(tree + "_key")
+		if site.Kind != "dial" {
+			t.Fatal("invalid court tree", tree)
+		}
+		f.questItem("accepted:orchard", 1)
+		f.Marks["amber:turns"] = int(f.Seed % 7)
+		visitTree(site.point.add(point{Z: 1.6}))
+	} else if hunt := os.Getenv("KITHLANDS_COUNCIL_CARVING"); hunt != "" {
 		if id != "rook" && id != "vara" {
 			t.Fatal("invalid carving companion", id)
 		}
 		f.Pinned = companionCarvingHunt(f, id)
 		if hunt == "nearby" {
-			f.warp(f.place("yew_key").point)
-			for i := range f.Foes {
-				if f.Foes[i].Kind != f.court.Throne.Enemy {
-					f.Foes[i].HP, f.Foes[i].Respawn = 0, 600
-				}
-			}
+			visitTree(f.place("yew_key").point)
 			f.chooseCarving("lesson:track:yew_key:" + f.Pinned)
 		}
 		if hunt == "rematch" {

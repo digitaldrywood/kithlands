@@ -60,11 +60,33 @@ func _check_caverns() -> void:
 
 
 func _check_trees(court, data: Dictionary) -> void:
+	var region := preload("res://region.gd").new()
+	court.add_child(region)
+	region.add_child(region.residents)
+	region.materials.Rock = StandardMaterial3D.new()
+	var kit := region.VAULT.instantiate()
+	for item in kit.find_children("*", "MeshInstance3D", true, false):
+		region.library[str(item.name)] = item.mesh
+	kit.free()
 	for bit in Court.TREES.size():
-		var lamp := MeshInstance3D.new()
-		lamp.position = Vector3(328. + bit * 22., 1.32, -.36)
-		court.add_child(lamp)
-		court.lamps[bit] = lamp
+		court.site(region, {"id": Court.TREES[bit], "kind": "dial", "x": 328. + bit * 22., "z": 0.})
+		var lamp: MeshInstance3D = court.lamps[bit]
+		assert(lamp.mesh == region.library.Ember and lamp.material_override == court.torch)
+		var light := lamp.get_child(0) as OmniLight3D
+		assert(light and not (light.light_cull_mask & lamp.layers))
+		assert(light.light_cull_mask & 1 and light.light_energy > 0.)
+		var arrays := lamp.mesh.surface_get_arrays(0)
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var height := Vector2(INF, -INF)
+		var fire := 0
+		for i in colors.size():
+			if colors[i].r >= .97:
+				var y: float = arrays[Mesh.ARRAY_VERTEX][i].y
+				height = Vector2(minf(height.x, y), maxf(height.y, y))
+				fire += 1
+		assert(fire > 0 and fire < colors.size() and height.x < light.position.y and height.y > light.position.y)
+		var crown: float = region.library.Prism.get_aabb().end.y * .68
+		assert(lamp.position.y < crown and lamp.position.y > crown - .24)
 	court.refresh(data)
 	assert(court.shrines.is_empty(), "Distant shrines loaded inside the den")
 	for bit in Court.TREES.size():

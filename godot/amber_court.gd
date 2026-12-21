@@ -2,6 +2,8 @@ extends Node3D
 ## Living amber lamps follow the server puzzle mask. Dormant trees still have
 ## an unlit prism, so a player without colour vision can read the change.
 const TREES := ["elm_key", "ash_key", "yew_key"]
+const TORCH_MASK := 1 << 17
+var torch := ShaderMaterial.new()
 var lamps := {}
 var shrines := {}
 var den: Vector3
@@ -10,6 +12,7 @@ var fleet := preload("res://ninth_lock.gd").new()
 
 
 func _ready() -> void:
+	torch.shader = preload("res://amber_lamp.gdshader")
 	add_child(fleet)
 	fleet.set_process(false)
 
@@ -25,14 +28,16 @@ func site(region: Node, s: Dictionary) -> void:
 		region.place("Seal", x, z, .72, 0, .015)
 		region.place("Prism", x, z - .36, .68, 0)
 		var beacon: MeshInstance3D = region.prop("Ember", x, z - .36)
-		beacon.material_override = null
-		beacon.position.y = 1.32
+		beacon.material_override = torch
+		beacon.layers = TORCH_MASK
+		beacon.position.y = 1.18
 		beacon.scale = Vector3.ONE * .52
 		var glow := OmniLight3D.new()
 		glow.light_color = Color("ffac42")
 		glow.light_energy = 3.2
 		glow.omni_range = 4.6
-		glow.position.y = 1.2
+		glow.light_cull_mask &= ~TORCH_MASK
+		glow.position.y = 1.92
 		glow.distance_fade_enabled = true
 		glow.distance_fade_begin = 18
 		glow.distance_fade_length = 6

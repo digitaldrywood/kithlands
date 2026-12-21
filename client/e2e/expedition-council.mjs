@@ -15,6 +15,9 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const ledger = process.argv.includes("--ledger");
+const shrine = process.argv
+  .find((arg) => arg.startsWith("--shrine="))
+  ?.slice(9);
 const carving = process.argv.includes("--carving");
 const carvingStage = process.argv.includes("--nearby")
   ? "nearby"
@@ -62,6 +65,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_SUPPER: supper ? "1" : "0",
+    KITHLANDS_COUNCIL_TREE: shrine ?? "",
     KITHLANDS_COUNCIL_CARVING: carving ? carvingStage : "",
     KITHLANDS_COUNCIL_MERCHANT: merchant ? "1" : "0",
     KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
@@ -165,6 +169,25 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (shrine) {
+    const site = shrine + "_key";
+    const initial = await frame((f) => f.nearby?.some((s) => s.id === site));
+    assert(!initial.lights);
+    await shot("dormant");
+    const turned = frame((f) => f.lights > 0, 6000);
+    await press("f");
+    const active = await turned;
+    const bit = ["elm", "ash", "yew"].indexOf(shrine);
+    assert(bit >= 0 && active.lights & (1 << bit));
+    assert.equal(active.party[0].x, initial.party[0].x);
+    assert.equal(active.party[0].z, initial.party[0].z);
+    await shot("lit");
+    await press("z");
+    await page.waitForTimeout(900);
+    await shot("detail");
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (carving) {
     const chapter = "bond_" + hero + "_3";
     const initial = await frame((f) => f.party?.length);
