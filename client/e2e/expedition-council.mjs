@@ -15,6 +15,12 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
 const ledger = process.argv.includes("--ledger");
+const carving = process.argv.includes("--carving");
+const carvingStage = process.argv.includes("--nearby")
+  ? "nearby"
+  : process.argv.includes("--rematch")
+    ? "rematch"
+    : "shared";
 const merchant = process.argv.includes("--merchant");
 const spring = process.argv.includes("--spring");
 const supply = process.argv.includes("--route-supply");
@@ -56,6 +62,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_SUPPER: supper ? "1" : "0",
+    KITHLANDS_COUNCIL_CARVING: carving ? carvingStage : "",
     KITHLANDS_COUNCIL_MERCHANT: merchant ? "1" : "0",
     KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
@@ -158,6 +165,76 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (carving) {
+    const chapter = "bond_" + hero + "_3";
+    const initial = await frame((f) => f.party?.length);
+    const hunt = initial.quests.find((q) => q.id === chapter);
+    const handIn = carvingStage === "rematch";
+    if (carvingStage === "nearby") {
+      assert.equal(hunt.action, "use:yew_key");
+      assert(initial.nearby.some((site) => site.id === "yew_key"));
+      await shot("nearby");
+      const read = frame(
+        (f) =>
+          f.quests?.some(
+            (q) => q.id === chapter && q.action === "use:amber_arch",
+          ),
+        6000,
+      );
+      await page.mouse.click(140, 308);
+      const after = await read;
+      assert.equal(after.pinned, chapter);
+      const row = after.quests.find((q) => q.id === chapter);
+      assert(row.lessons.some((l) => l.id === "lesson:yew_key:" + chapter));
+      assert(!after.path?.length);
+      await shot("read");
+      assert.deepEqual(errors, []);
+      return;
+    }
+    const prepare = "lesson:elm_key:" + chapter;
+    const track = "lesson:track:yew_key:" + chapter;
+    assert.equal(initial.pinned, chapter);
+    assert(hunt.lessons.some((lesson) => lesson.id === prepare));
+    assert(hunt.lessons.some((lesson) => lesson.id === track));
+    const choose = async (id, y) => {
+      const response = page.waitForResponse(
+        (r) =>
+          r.url().startsWith(base + "/step?") &&
+          r.ok() &&
+          r.request().postDataJSON()?.action === id,
+        { timeout: 6000 },
+      );
+      await page.mouse.click(780, y);
+      const state = await (await response).json();
+      assert.equal(state.pinned, chapter);
+      return state.quests.find((q) => q.id === chapter);
+    };
+    await press("j");
+    await page.mouse.move(854, 453);
+    await page.mouse.wheel(0, 110);
+    await shot("carvings");
+    const prepared = await choose(prepare, handIn ? 348 : 404);
+    assert(prepared.lessons.some((l) => l.label.startsWith("Prepared · Elm")));
+    await shot("prepared");
+    const tracked = await choose(track, handIn ? 404 : 460);
+    assert.match(tracked.objective, /Yew/);
+    assert(
+      tracked.lessons.some((l) => l.label === "Stop tracking Yew carving"),
+    );
+    await shot("tracking-yew");
+    await page.reload({ waitUntil: "commit" });
+    await page
+      .locator("#arrival")
+      .waitFor({ state: "detached", timeout: 120000 });
+    const restored = await frame((f) => f.party?.length, 60000);
+    assert.equal(restored.pinned, chapter);
+    const resumed = restored.quests.find((q) => q.id === chapter);
+    assert.match(resumed.objective, /Yew/);
+    assert(resumed.lessons.some((l) => l.label.startsWith("Prepared · Elm")));
+    await shot("restored");
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (merchant) {
     await page.waitForTimeout(1400);
     await shot("counter");

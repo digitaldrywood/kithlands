@@ -652,7 +652,24 @@ func TestCouncilFixture(t *testing.T) {
 	f := fresh(t)
 	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
 	d := f.story(id)
-	if stage := os.Getenv("KITHLANDS_COUNCIL_PROMISE"); stage != "" {
+	if hunt := os.Getenv("KITHLANDS_COUNCIL_CARVING"); hunt != "" {
+		if id != "rook" && id != "vara" {
+			t.Fatal("invalid carving companion", id)
+		}
+		f.Pinned = companionCarvingHunt(f, id)
+		if hunt == "nearby" {
+			f.warp(f.place("yew_key").point)
+			for i := range f.Foes {
+				if f.Foes[i].Kind != f.court.Throne.Enemy {
+					f.Foes[i].HP, f.Foes[i].Respawn = 0, 600
+				}
+			}
+			f.chooseCarving("lesson:track:yew_key:" + f.Pinned)
+		}
+		if hunt == "rematch" {
+			f.questItem("done:vesper", 1)
+		}
+	} else if stage := os.Getenv("KITHLANDS_COUNCIL_PROMISE"); stage != "" {
 		f.storyAction("story:" + id)
 		f.questItem("council:"+id, 1)
 		for step := 0; step <= councilVisit; step++ {

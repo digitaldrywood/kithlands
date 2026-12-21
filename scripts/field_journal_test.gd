@@ -422,6 +422,22 @@ func _check_tracking() -> void:
 	route.follow(hud)
 	assert(events == ["map", "use:inn"] and route.caption.ends_with("Show on map"))
 	route.pressed_order = route.order
+	hud.sites.inn.kind = "dial"
+	hud.info.nearby = [{"id":"inn", "label":"Read Yew carving"}]
+	route.refresh(hud, 10)
+	assert(route.caption == "Read Yew carving  ›" and route.order == "use:inn")
+	hud.info.lights = 7
+	hud.tracked.objective = "Read Yew carving"
+	route.refresh(hud, 10)
+	assert(route.caption == "Learn carving  ›" and route.order == "use:inn")
+	hud.info.erase("lights")
+	hud.tracked.erase("objective")
+	route.pressed_order = route.order
+	hud.info.nearby = []
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events == ["map", "use:inn"] and route.order == "map:inn")
+	route.pressed_order = route.order
 	hud.sites.inn.kind = "wild"
 	hud.info.nearby = [{"id":"inn", "label":"Return to Vale", "travel":true}]
 	route.refresh(hud, 10)

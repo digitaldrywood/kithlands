@@ -65,21 +65,27 @@ func TestCourtCarvingRoute(t *testing.T) {
 	}
 }
 
+func companionCarvingHunt(f *fieldSession, hero string) string {
+	f.unlock(hero)
+	f.swap(hero)
+	f.Chapters = map[string]int{hero: len(f.story(hero).Steps)}
+	bond := memoryID(hero, 3)
+	f.questItem("done:"+memoryID(hero, 0), 1)
+	f.questItem("done:"+memoryID(hero, 2), 1)
+	f.questItem("accepted:"+bond, 1)
+	f.questItem("done:orchard", 1)
+	f.questItem("accepted:vesper", 1)
+	f.questItem("amber:opened", 1)
+	f.Marks["amber:turns"] = int(f.Seed%7) ^ 7
+	f.questItem("carving:elm_key", 1)
+	return bond
+}
+
 func TestCompanionCarvingLessons(t *testing.T) {
 	for _, hero := range []string{"rook", "vara"} {
 		t.Run(hero, func(t *testing.T) {
 			f := fresh(t)
-			f.unlock(hero)
-			f.swap(hero)
-			f.Chapters = map[string]int{hero: len(f.story(hero).Steps)}
-			bond := memoryID(hero, 3)
-			f.questItem("done:"+memoryID(hero, 0), 1)
-			f.questItem("done:"+memoryID(hero, 2), 1)
-			f.questItem("accepted:"+bond, 1)
-			f.questItem("done:orchard", 1)
-			f.questItem("accepted:vesper", 1)
-			f.questItem("amber:opened", 1)
-			f.questItem("carving:elm_key", 1)
+			bond := companionCarvingHunt(f, hero)
 			lesson := func(prefix string) string {
 				t.Helper()
 				for _, row := range f.frame(false).Quests {

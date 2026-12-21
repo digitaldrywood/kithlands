@@ -96,9 +96,11 @@ func refresh(hud, y: float) -> void:
 		else:
 			var talk_to := "Talk to %s" % (errand.speaker if errand and errand.host == destination else site.name)
 			caption = "Start conversation  ›" if quest.get("objective") == talk_to else talk_to + "  ›"
-	elif can_use and site.get("kind") in ["detour_work", "detour"] and nearby.get("label"):
+	elif can_use and site.get("kind") in ["detour_work", "detour", "dial"] and nearby.get("label"):
 		order = command
 		caption = nearby.label + "  ›"
+		if site.kind == "dial" and quest.get("objective") == nearby.label and hud.info.get("lights") == 7:
+			caption = "Learn carving  ›"
 	else:
 		order = "map:" + destination
 		if nearby.is_empty() and site.get("kind") not in preload("res://wayfinder.gd").RESOURCE_KINDS:
