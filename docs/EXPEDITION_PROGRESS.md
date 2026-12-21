@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Comparing outfits side by side
+
+Build 6b4239a8 adds [Outfits](proofs/expedition-outfits-HQW7jFMx/outfits.webp) to Compare. The left model stays selected as the right cycles through the other classes. Both [turn together](proofs/expedition-outfits-HQW7jFMx/reverse.webp). [Selecting a class](proofs/expedition-outfits-HQW7jFMx/swapped.webp) swaps the models. Inspected [all nine races](proofs/expedition-outfits-HQW7jFMx/races.webp), [cloth](proofs/expedition-outfits-HQW7jFMx/touch-robe.webp) and [plate](proofs/expedition-outfits-HQW7jFMx/touch-plate.webp) on the portrait layout and [the resumed hunter](proofs/expedition-outfits-HQW7jFMx/restored.webp). The headless class picker test, eight client tests and client build passed. Both runs of node client/e2e/expedition-headwear.mjs 22471 --outfits (desktop and --touch) created and restored a level-one Pine Hunter using disposable saves. Mac startup, creation, arrival and shutdown passed headlessly. Native rendering and physical tablet checks remain open. Both local servers returned the tested package and both existing saves matched their backups.
+
 ## December 21 · Keeping a retreat open
 
 Build 471a2abf keeps the healer or striker moving when the tank uses Rush. When a handoff replaces a neutral selection during combat, the next target is the closest pursuer to the incoming leader. Active targets and deliberate approaches stay selected. Companions check both sides of a blast for idle patrols, and ranged heroes avoid stepping into melee. When both exits are dangerous they wait outside the blast.
