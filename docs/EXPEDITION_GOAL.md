@@ -819,7 +819,7 @@ Develop:
 - [x] Salvaging
 - [x] Appearance customization · [Equipment portrait and return to cloak](proofs/expedition-mirror-izUmP0KE/choices.webp)
 - [x] Equipment tooltips
-- [x] [Give quest conversations more reach and prioritize tracked speakers beside workbenches](EXPEDITION_PROGRESS.md#december-18--talking-beside-emberforge) while preserving explicit crafting and reward selection.
+- [x] [Give quest conversations more reach and prioritize tracked speakers beside workbenches](EXPEDITION_PROGRESS.md#december-18--talking-beside-emberforge) while preserving explicit crafting and reward selection. [Keeping quest markers above hats](EXPEDITION_PROGRESS.md#december-21--keeping-quest-markers-above-hats).
 - [x] [Make evidence matter in Elin’s and Linn’s follow-up conversations](EXPEDITION_PROGRESS.md#december-18--the-bell-rim) and give directions to unclaimed clues without requiring pickup.
 - [x] [Connect all nine local errands to their main story openings](EXPEDITION_PROGRESS.md#december-18--from-the-quay-to-the-mill) and identify all 18 early combat targets by name.
 - [x] [Match all five rare hunt clues and trophies to their map labels](EXPEDITION_PROGRESS.md#december-18--calling-a-rare-hunt) and check a paid summon through reload in the browser.

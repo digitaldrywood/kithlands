@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Keeping quest markers above hats
+
+In d11615a9, [Warden Elin’s exclamation mark](proofs/expedition-hats-8QBWcCyc/elin.webp) clears her straw hat at full zoom out. The old view is on the left. Each visible speaker’s head and headwear set the lower edge of the mark in screen space. The hover caption moves with it. A click or tap on the raised mark opens [the quest list](proofs/expedition-hats-8QBWcCyc/letter.webp) without moving Alden.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_quest_hosts_test.gd" -- "$PWD/shared" across thirteen hosts, three distances, two pitches and both pointer sizes. The first run reported 87 intersections with projected head or headwear bounds. The revised run passed, including nine merchant checks. The headless field_sign_test.gd also passed.
+
+Ran node client/e2e/expedition-council.mjs 22532 alden --mounted --keyboard --marker and repeated without --keyboard for simulated touch. Ran the same desktop command without --marker to verify [mounted acceptance](proofs/expedition-hats-8QBWcCyc/mounted.webp). The previous mounted test clicked above the current button and timed out. Repeating with the button center passed. The browser test passed Prettier. Both local previews matched the web export and both development saves matched their backups. The Mac app passed signing and headless arrival. Native visuals and physical touch input remain unverified.
+
 ## December 21 · Looking through a turn
 
 In 33652116 every mount angles its head and neck into a moving turn. The horse, stag, ram, Groveback and Nightfin also bend their tails with a slight delay at the tip. In a sustained turn of two radians per second at a canter the head leads the torso by about eight degrees. The response fades during a jump.
