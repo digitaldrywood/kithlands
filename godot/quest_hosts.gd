@@ -1,5 +1,7 @@
 extends Label3D
 
+var crest: Sprite3D
+
 
 func _ready() -> void:
 	layers = get_parent().layers
@@ -10,7 +12,22 @@ func _ready() -> void:
 	no_depth_test = true
 
 
-func stamp(status: String, px: float, touch: bool) -> void:
+func stamp(status: String, px: float, touch: bool, tracked: bool) -> void:
+	if tracked and status == "offer":
+		if not crest:
+			crest = Sprite3D.new()
+			crest.texture = preload("res://compass/quest.svg")
+			crest.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			crest.layers = layers
+			crest.no_depth_test = true
+			add_child(crest)
+		crest.pixel_size = px * (48. if touch else 42.) / crest.texture.get_width()
+		crest.show()
+		text = ""
+		show()
+		return
+	if crest:
+		crest.hide()
 	text = "!" if status == "offer" else "?"
 	modulate = Color("c1d0df" if status == "active" else "ffdb55")
 	pixel_size = px * (48. if touch else 42.) / font_size

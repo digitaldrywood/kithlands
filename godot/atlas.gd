@@ -744,6 +744,8 @@ func _site_badge(site: Dictionary) -> String:
 	if site.get("prop") == "quest" or (site.id == compass.target_id and tracked.get("next_site") == site.id):
 		return "quest"
 	var status := _host_status(site)
+	if status == "offer" and site.id == compass.target_id and tracked.get("action") == "use:" + site.id:
+		return "quest"
 	if status:
 		return status
 	if site.kind == "aid" and supply_name(site.id):

@@ -401,7 +401,7 @@ func present(
 			if screen.encloses(mark) and _clear(mark, areas):
 				areas.append(mark)
 				quest_mark.global_position = camera.project_position(mark.get_center(), depth)
-				quest_mark.stamp(errand.status, px, touch)
+				quest_mark.stamp(errand.status, px, touch, not objective.is_empty())
 				if depth >= 15. and not over:
 					caption = ""
 				elif errand.status == "active":

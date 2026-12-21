@@ -235,7 +235,10 @@ func local(a) -> void:
 		if site.kind == "ferry" and not a.fog.known(a.world_point(site)):
 			continue
 		if a._host_status(site) or site.kind == "ferry":
-			hosts.append(site)
+			if site.id == target_id:
+				hosts.push_front(site)
+			else:
+				hosts.append(site)
 		else:
 			ordinary.append(site)
 	for site in hosts + ordinary:

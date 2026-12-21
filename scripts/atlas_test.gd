@@ -350,6 +350,12 @@ func _check_hosts() -> void:
 			data.quest_hosts.warden = status
 			check(a._site_badge(host) == status, "Current quest status")
 			check(PANEL._hint(a).contains(ATLAS.HOST_LABELS[status]), "Host hover status")
+			a.compass.target_id = host.id
+			check(a._site_badge(host) == status, "Service lookup keeps host status")
+			a.tracked = {"action": "use:warden"}
+			check(a._site_badge(host) == ("quest" if status == "offer" else status), "Tracked offer matches the field crest")
+			a.compass.target_id = ""
+			a.tracked = {}
 		data.hide_objective = true
 		check(a._site_badge(host) == "folk", "Journal tracking off")
 		data.hide_objective = false

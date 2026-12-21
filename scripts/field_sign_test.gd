@@ -70,6 +70,15 @@ func _run() -> void:
 	assert(marker.text == "Talk to Kit" and marker.offset.y > 0.)
 	assert(marker.quest_mark.visible and marker.quest_mark.text == "!")
 	assert(marker.click_point().is_equal_approx(marker.quest_mark.global_position))
+	marker.present(camera, site, objective, false, [], Rect2(), errand)
+	var crest: Sprite3D = marker.quest_mark.crest
+	assert(crest.visible and crest.texture == Sign.OBJECTIVE and crest.layers == marker.layers)
+	assert(marker.quest_mark.text.is_empty() and marker.click_point().is_equal_approx(crest.global_position))
+	var desktop := crest.pixel_size
+	marker.present(camera, site, objective, true, [], Rect2(), errand)
+	assert(crest.pixel_size > desktop)
+	marker.present(camera, site, "", false, [], Rect2(), errand)
+	assert(not crest.visible and marker.quest_mark.text == "!")
 	errand.status = "active"
 	marker.present(camera, site, "", true, [], Rect2(), errand)
 	assert(marker.text == "Kit  ·  In progress" and marker.offset.y > 0.)

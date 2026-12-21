@@ -1247,6 +1247,9 @@ for (const [hero, skill] of subjects) {
         }
         await page.keyboard.press("h");
         await shot("start-restored");
+        await page.keyboard.press("m");
+        await shot("start-map");
+        await page.keyboard.press("m");
       }
       await page.keyboard.press("j");
       await shot("offer");
