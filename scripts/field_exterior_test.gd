@@ -305,7 +305,16 @@ func _check_layers(ground: RefCounted) -> void:
 
 
 func _check_lamps(rig: BRIDGE) -> void:
-	_check(rig.sources.size() == rig.multimesh.instance_count, "Lamp source mismatch")
+	_check(rig.sources.size() == rig.multimesh.instance_count + rig.door_normals.size(), "Lamp source mismatch")
+	_check(not rig.door_normals.is_empty(), "Missing entrance lights")
+	for index in rig.door_normals:
+		var origin := rig.sources[index] - Vector3.UP * .9
+		var front: Vector3 = rig.door_normals[index]
+		rig.follow(origin, true, .1)
+		rig.follow(origin + front, false, .25)
+		_check(index in rig._assigned, "Dark entrance")
+		rig.follow(origin - front, false, .25)
+		_check(index not in rig._assigned, "Through-wall light")
 	_check(rig.lamps.size() == mini(3, rig.sources.size()), "Light budget")
 	for source in rig.sources:
 		var at: Vector3 = source - Vector3.UP * .9

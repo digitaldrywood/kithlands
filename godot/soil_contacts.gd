@@ -228,6 +228,7 @@ static func apply(region: Node3D, id: String, center: Vector2, batches: Dictiona
 		var lamps := span_lights(batches, "NacreSpan" if pearl else "KilnSpan")
 		if not lamps.is_empty():
 			region.bridge_lights = _haze(lamps, pearl)
+			region.bridge_lights.add_doorways(batches)
 			region._scenery(region.bridge_lights)
 			# Keep these synthetic light anchors out of the mesh batcher.
 			batches = batches.duplicate()

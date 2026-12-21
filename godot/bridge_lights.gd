@@ -6,6 +6,7 @@ const LIMIT := 3
 const REACH := 4.1
 var sources := PackedVector3Array()
 var lamps: Array[OmniLight3D] = []
+var door_normals := {}
 var _desired: Array[int] = []
 var _assigned: Array[int] = []
 var _last := Vector3.INF
@@ -32,11 +33,25 @@ func configure(anchors: Array[Transform3D], pearl: bool) -> void:
 		_assigned.append(-1)
 
 
+func add_doorways(batches: Dictionary) -> void:
+	for key in batches:
+		var kind: String = key[0]
+		if kind not in ["Glasshouse", "Dispensary", "Kiln"]:
+			continue
+		for house: Transform3D in batches[key]:
+			for side: float in ([0.] if kind == "Kiln" else [-1., 1.]):
+				var bulb := Vector3(0., .96, 2.26) if kind == "Kiln" else Vector3(side * .998, 1.685, 2.39)
+				door_normals[sources.size()] = house.basis.z.normalized()
+				sources.append(house * bulb)
+
+
 func _nearest(at: Vector3) -> void:
 	_last = at
 	_desired.clear()
 	for i in sources.size():
 		var d := at.distance_squared_to(sources[i])
+		if i in door_normals and (at - sources[i]).dot(door_normals[i]) <= -.12:
+			continue
 		if d >= REACH * REACH:
 			continue
 		var rank := 0
@@ -77,4 +92,6 @@ func follow(center: Vector3, indoors: bool, dt: float) -> void:
 					break
 		if id >= 0:
 			var weight := 1. - smoothstep(2.3, REACH, at.distance_to(sources[id]))
+			if id in door_normals:
+				weight *= smoothstep(-.12, .43, (at - sources[id]).dot(door_normals[id]))
 			lamp.light_energy = move_toward(lamp.light_energy, weight * _power, dt * _power * 6.)

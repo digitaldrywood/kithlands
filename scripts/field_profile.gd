@@ -177,6 +177,7 @@ func _tour() -> void:
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
 	var conversation := OS.get_environment("FIELD_CONVERSATION") == "1"
 	var glass := OS.get_environment("FIELD_GLASS") == "1"
+	var doorways := OS.get_environment("FIELD_DOORWAYS") == "1"
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
 	var bounce := OS.get_environment("FIELD_LAVA_BOUNCE") == "1"
 	_coast_motion = OS.get_environment("FIELD_COAST_MOTION") == "1"
@@ -210,6 +211,7 @@ func _tour() -> void:
 		square = "square=1" in flags
 		conversation = "conversation=1" in flags
 		glass = "glass=1" in flags
+		doorways = "doorways=1" in flags
 		sweep = "reef_sweep=1" in flags
 		bounce = "lava_bounce=1" in flags
 		_coast_motion = "coast_motion=1" in flags
@@ -348,8 +350,8 @@ func _tour() -> void:
 				await _sediment_study(place, landmark)
 			if conversation:
 				await _conversation_study(place)
-			if glass:
-				await _roof_study(place, landmark)
+			if glass or doorways:
+				await _roof_study(place, landmark, doorways)
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
 					await _geology_study(place, kind, landmark, sweep, bounce)
@@ -662,7 +664,29 @@ func _nearest_instance(kind: String, landmark: Vector3) -> Transform3D:
 	return found
 
 
-func _roof_study(place: String, landmark: Vector3) -> void:
+func _doorway_study(label: String, building: Transform3D) -> void:
+	var actor: Node3D = game.actors[game.state.party[int(game.state.leader)].id]
+	var saved := actor.global_transform
+	var rig = game.region.bridge_lights
+	var processing := actor.is_processing()
+	actor.set_process(false)
+	actor.global_position = building * Vector3(.38, .02, 3.52)
+	actor.rotation.y = building.basis.get_euler().y + 2.58
+	var camera: Camera3D = game.camera
+	var focus := actor.global_position + Vector3.UP * 1.02
+	camera.position = focus + building.basis.orthonormalized() * Vector3(2.85, .53, .94)
+	camera.look_at(focus)
+	var view := _benchmark_camera()
+	for stage in ["unlit", "lit"]:
+		rig.follow(actor.global_position, stage == "unlit", .3)
+		await get_tree().create_timer(.35).timeout
+		await _window(label + "-" + stage, 950, view)
+	actor.global_transform = saved
+	actor.set_process(processing)
+	rig.follow(actor.global_position, false, .3)
+
+
+func _roof_study(place: String, landmark: Vector3, doorways: bool) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
 	for kind in (["Glasshouse", "Dispensary"] if place == "fenn" else ["Kiln"]):
@@ -683,6 +707,8 @@ func _roof_study(place: String, landmark: Vector3) -> void:
 			camera.look_at(building * target)
 			await get_tree().create_timer(.35).timeout
 			await _window(place + "-" + kind.to_lower() + "-" + angle, 900, _benchmark_camera())
+		if doorways:
+			await _doorway_study(place + "-" + kind.to_lower(), building)
 	camera.transform = original
 
 

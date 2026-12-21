@@ -22,7 +22,8 @@ const ashTrail = process.env.FIELD_ASH_TRAIL === "1";
 const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
 const conversation = process.env.FIELD_CONVERSATION === "1";
-const glass = process.env.FIELD_GLASS === "1";
+const doorways = process.env.FIELD_DOORWAYS === "1";
+const glass = doorways || process.env.FIELD_GLASS === "1";
 const bounce = process.env.FIELD_LAVA_BOUNCE === "1";
 const coast = process.env.FIELD_COAST_MOTION === "1";
 const geology = process.env.FIELD_GEOLOGY === "1" || sweep || bounce || coast;
@@ -38,7 +39,9 @@ const buildingViews = [
   "fenn-dispensary",
   "rook-kiln",
 ].flatMap((prefix) =>
-  ["entry", "roof", "threshold"].map((key) => prefix + "-" + key),
+  ["entry", "roof", "threshold", ...(doorways ? ["unlit", "lit"] : [])].map(
+    (key) => prefix + "-" + key,
+  ),
 );
 const arcViews = ["fenn-coast", "rook-coast", "rook-vent"].flatMap((prefix) =>
   Array.from({ length: 9 }, (_, i) => prefix + "0" + i),
@@ -356,7 +359,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold)|-atoll|-speaker\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -400,6 +403,7 @@ async function capture(dir) {
         (air ? "&air=1" : "") +
         (conversation ? "&conversation=1" : "") +
         (glass ? "&glass=1" : "") +
+        (doorways ? "&doorways=1" : "") +
         (geology ? "&geology=1" : "") +
         (bounce ? "&lava_bounce=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
@@ -499,7 +503,7 @@ async function capture(dir) {
               ? 8
               : (bridgeAngles ? 78 : bridgeJump ? 26 : orbit ? 12 : 4) +
                 (conversation ? 18 : 0) +
-                (glass ? 9 : 0) +
+                (glass ? buildingViews.length : 0) +
                 (geology ? 3 : 0) +
                 (bounce ? 8 : 0) +
                 (sweep ? 16 : 0) +
