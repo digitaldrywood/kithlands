@@ -924,11 +924,15 @@ for (const [hero, skill] of subjects) {
       continue;
     }
     if (targetTurn) {
+      const samples = [];
       let bearing;
       page.on("request", (r) => {
         if (!r.url().includes("/step?") || r.method() !== "POST") return;
         const { dx, dz } = r.postDataJSON();
-        if (Math.hypot(dx, dz) > 0.1) bearing = Math.atan2(dx, dz);
+        if (Math.hypot(dx, dz) > 0.1) {
+          bearing = Math.atan2(dx, dz);
+          samples.push(bearing);
+        }
       });
       const view = async (label, delay = 700) => {
         await page.waitForTimeout(delay);
@@ -937,6 +941,46 @@ for (const [hero, skill] of subjects) {
         console.log(label, bearing);
         return bearing;
       };
+      if (process.argv.includes("--reset-course")) {
+        const auto = process.argv.includes("--autorun");
+        const toggle = () => page.mouse.click(890, 353, { button: "middle" });
+        if (auto) await toggle();
+        else await page.keyboard.down("w");
+        try {
+          const initial = await view("initial", 300);
+          await page.mouse.move(890, 353);
+          await page.mouse.down({ button: "right" });
+          await page.mouse.move(681, 402, { steps: 8 });
+          await page.mouse.up({ button: "right" });
+          const turned = await view("steered", 250);
+          assert(Math.cos(turned - initial) < 0.5);
+          await page.mouse.move(890, 353);
+          await page.mouse.down();
+          await page.mouse.move(366, 305, { steps: 8 });
+          assert.equal(await view("behind", 200), turned);
+          samples.length = 0;
+          bearing = undefined;
+          await page.keyboard.press(auto ? "Backslash" : "Home");
+          const reset = await view("reset", 250);
+          await page.mouse.move(487, 330, { steps: 5 });
+          await page.mouse.up();
+          bearing = undefined;
+          const resumed = await view("released", 400);
+          assert(
+            samples.length > 1 &&
+              samples.every((v) => Math.cos(v - turned) > 0.999),
+          );
+          assert(Math.cos(reset - turned) > 0.999, "Reset changed route");
+          assert(Math.cos(resumed - turned) > 0.999, "Release changed route");
+        } finally {
+          await page.mouse.up();
+          if (auto) await toggle();
+          else await page.keyboard.up("w");
+        }
+        assert.deepEqual(errors, []);
+        console.log("PASS reset during free look");
+        continue;
+      }
       if (process.argv.includes("--rear-view")) {
         await page.keyboard.down("w");
         try {

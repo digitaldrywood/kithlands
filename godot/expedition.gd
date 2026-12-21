@@ -752,9 +752,8 @@ func _unhandled_input(event: InputEvent) -> void:
 						_look_at_enemy()
 					return
 				KEY_HOME, KEY_BACKSLASH:
-					_turn_view(-orbit, -tilt)
-					travel_bearing = atlas.bearing if looking and view_button == MOUSE_BUTTON_LEFT else INF
-					lens = 1.
+					if not event.echo:
+						_reset_view()
 					return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if spirits.stage == "spirit" and (event.keycode == KEY_M or atlas.expanded):
@@ -952,6 +951,15 @@ func _advance_look(dt: float) -> void:
 	_apply_view(step.x, step.y)
 	if done:
 		look_goal = Vector2.INF
+
+
+func _reset_view() -> void:
+	var moving := link.axis != Vector2.ZERO or auto_run or running_with_mouse
+	var heading := travel_bearing if is_finite(travel_bearing) else atlas.bearing
+	_turn_view(angle_difference(atlas.bearing, heading) if moving else -orbit, -tilt)
+	var scanning := looking and not running_with_mouse and (view_button == MOUSE_BUTTON_LEFT or orbit_finger >= 0)
+	travel_bearing = atlas.bearing if scanning else INF
+	lens = 1.
 
 
 func _turn_view(yaw: float, pitch: float) -> void:

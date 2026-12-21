@@ -62,6 +62,7 @@ func _run() -> void:
 	_check(game.lens == .315 and game.orbit == align, "Changed manual camera controls")
 	_bystanders(game)
 	_zoom(game)
+	_reset_course(game)
 	_mouse_exit(game, false)
 	_mouse_exit(game, true)
 	_touch_view(game)
@@ -171,6 +172,39 @@ func _zoom(game) -> void:
 	game.lens = .315
 	game._advance_zoom(.01, true)
 	_check(game.zoom_distance == game.lens, "Reduced motion animated zoom")
+
+
+func _reset_course(game) -> void:
+	var reset := InputEventKey.new()
+	reset.keycode = KEY_HOME
+	reset.pressed = true
+	game._turn_view(2.9 - game.orbit, 0.)
+	var bearing: float = game.atlas.bearing
+	game.lens = .315
+	game.link.axis = Vector2.RIGHT.rotated(-bearing)
+	game.looking = true
+	game.view_button = MOUSE_BUTTON_LEFT
+	game.travel_bearing = bearing
+	game._turn_view(PI, .2)
+	game._unhandled_input(reset)
+	_check(is_equal_approx(game.orbit, 2.9) and is_zero_approx(game.tilt) and game.lens == 1., "Reset steered a strafing hero")
+	_check(is_equal_approx(game.travel_bearing, bearing), "Reset released free look")
+	game.orbit_finger = 1
+	game.view_button = MOUSE_BUTTON_NONE
+	game._turn_view(1., .1)
+	game._unhandled_input(reset)
+	_check(is_equal_approx(game.travel_bearing, bearing), "Reset released second finger look")
+	game._end_look()
+	game.view_button = MOUSE_BUTTON_LEFT
+	game.looking = true
+	game.running_with_mouse = true
+	game.link.axis = Vector2.ZERO
+	game.travel_bearing = INF
+	game._unhandled_input(reset)
+	_check(is_inf(game.travel_bearing) and is_equal_approx(game.orbit, 2.9), "Reset locked two-button steering")
+	game._end_look()
+	game._unhandled_input(reset)
+	_check(is_zero_approx(game.orbit) and is_inf(game.travel_bearing), "Idle reset lost the default bearing")
 
 
 func _mouse_exit(game, touch: bool) -> void:
