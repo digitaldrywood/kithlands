@@ -37,6 +37,7 @@ func _run() -> void:
 	for model in ACTOR.NATIVE_FAUNA:
 		for variant in ["hatchling", "hunter", "guardian"]:
 			_stationary(model, variant)
+			_moving_strike(model, variant)
 	quit(1 if failed else 0)
 
 
@@ -99,14 +100,55 @@ func _toe(limb) -> Vector3:
 	return limb.lower.to_global(limb.end)
 
 
-func _stationary(model: String, variant: String) -> void:
+func _predator(model: String, variant: String) -> ACTOR:
 	var a := ACTOR.new()
 	root.add_child(a)
 	a.set_process(false)
 	a.spawn({"id": "study", "kind": "slime", "model": model, "variant": variant, "x": 0., "z": 0.}, true)
 	a.rotation = Vector3.ZERO
-	a.motion = 0.
 	a.phase = 0.
+	return a
+
+
+func _moving_strike(model: String, variant: String) -> void:
+	var a := _predator(model, variant)
+	a.motion = 1.
+	var driver = a._creature._native
+	var span: float = driver.span
+	var delta := Vector3.BACK * span * .01
+	var drift := 0.
+	for cycle in 10:
+		a.position = Vector3.ZERO
+		driver.step = 0.
+		for i in range(1, 101):
+			a.position += delta * a._rest_scale
+			a.phase += .01
+			driver.travel(delta, 0., .01)
+			var tick := (i + cycle * 10) % 100
+			var opening := maxf(0., 1. - absf(tick - 20.) / 20.)
+			var hit := maxf(0., 1. - absf(tick - 40.) / 20.)
+			var flinch := maxf(0., 1. - absf(tick - 60.) / 20.)
+			driver.advance(a, hit, opening, flinch, 0.)
+			_check_feet(a)
+			for limb in driver.limbs:
+				var t := fposmod(i * .01 + limb.offset, 1.)
+				if t > .55:
+					continue
+				var mark: Vector3 = limb.foot + Vector3.BACK * (i * .01 + .28 - t) * span
+				if limb.pad:
+					mark += Vector3(0., -.05, .10)
+				drift = maxf(drift, _toe(limb).distance_to(mark * a._rest_scale))
+	var label := "%s %s moving strike toe drift %.6f m" % [model, variant, drift]
+	print(label)
+	if not is_finite(drift) or drift > .002:
+		push_error(label)
+		failed = true
+	a.free()
+
+
+func _stationary(model: String, variant: String) -> void:
+	var a := _predator(model, variant)
+	a.motion = 0.
 	var driver = a._creature._native
 	driver.advance(a, 0., 0., 0., 0.)
 	var rest := PackedVector3Array()
