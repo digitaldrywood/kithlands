@@ -29,7 +29,7 @@
   },
   "rook": {
     "openingIntro":"The nursery windows have steamed up again. Evre says the children found ash prints outside. I’ll check the ember jar.",
-    "openingRequest":"A child has drawn a circle in the soot around the jar. Only one of the mother tree’s three coals is inside. Fresh ash prints lead away from it.",
+    "openingRequest":"A child drew a circle in the soot around the jar. One coal is still inside. A cinderling has tracked ash across the circle, a second coal glowing under its chin.",
     "openingLead":"“The children found ash prints by the nursery. Look for the ember jar.”",
     "rewards":[{"slot":"wrists","affix":"Fox"},{"slot":"shoulders","affix":"Oak"}],
     "puzzle":"Open all three vents",
