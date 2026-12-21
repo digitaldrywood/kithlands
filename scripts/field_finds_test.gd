@@ -211,8 +211,34 @@ func _run() -> void:
 	hud.approach_site(speaker)
 	hud._check_approach({"nearby": []})
 	check(hud.toast.contains("talk to Elin") and hud.receipt_lines == receipt, "speaker replaced loot")
+	var original_info = hud.info
+	var original_touch = hud.touch
+	hud.info = {"party": [{"x": 0., "z": 0.}, {"x": 2., "z": 3.}], "leader": 1}
+	hud.sites[speaker.id] = {"x": 2., "z": -4.}
+	hud.touch = false
+	check(hud.approach_hint() == "N  ·  7 m  ·  Then press F", "wrong leader or binding")
+	hud.info.party[1].z = -1.
+	hud.touch = true
+	check(hud.approach_hint() == "N  ·  3 m  ·  Then tap again", "stale touch distance")
+	hud.touch = original_touch
+	hud.info = original_info
+	hud.sites.erase(speaker.id)
 	hud._check_approach({"nearby": [speaker]})
 	check(hud.toast.is_empty() and hud.receipt_lines == receipt, "prompt stayed after arrival")
+	var original_options = hud.options
+	hud.options = [{"id": "other"}, speaker]
+	hud._prioritize_arrival()
+	check(hud.options[0] == speaker, "F ignored chosen speaker")
+	hud.options = original_options
+	hud._check_approach({"nearby": []})
+	check(not hud.arrival_id, "retained speaker after leaving")
+	hud.approach_site(speaker)
+	hud._check_approach({"combat": true, "nearby": [speaker]})
+	check(not hud.arrival_id and not hud.toast, "combat kept speaker")
+	hud.approach_site(speaker)
+	hud.toast_left = 0.
+	hud._check_approach({"nearby": [speaker]})
+	check(not hud.arrival_id, "expired click changed interaction")
 	hud.approach_site(speaker)
 	hud.notify("New message")
 	hud._check_approach({"nearby": [speaker]})

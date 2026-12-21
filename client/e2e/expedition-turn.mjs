@@ -1221,6 +1221,16 @@ for (const [hero, skill] of subjects) {
         (s) => "use:" + s.id === first.story.action,
       );
       await shot("start");
+      if (process.argv.includes("--vials")) {
+        const from = await position();
+        await page.mouse.click(962, 354, { button: "right" });
+        await shot("distant");
+        assert.deepEqual(await position(), from);
+        const distant = await command("");
+        assert(
+          distant.story.offer && !distant.path?.length && !distant.council,
+        );
+      }
       if (process.argv.includes("--arrival-pair")) {
         await page.keyboard.press("h");
         await shot("start-clean");

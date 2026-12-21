@@ -225,6 +225,7 @@ var overlay_areas: Array[Rect2] = []
 var skill_obstacles: Array[Rect2] = []
 var toast := ""
 var approach_id := ""
+var arrival_id := ""
 var objective_pointer := Rect2()
 var toast_left := 0.0
 var bag_open := false
@@ -526,6 +527,10 @@ func _party_shortcut() -> void:
 
 
 func interact_option(option: Dictionary) -> void:
+	arrival_id = ""
+	if approach_id:
+		toast_left = 0.
+		_check_approach(info)
 	gather_focus.select(option)
 	var id: String = option.id
 	if option.get("trade_helper"):
@@ -580,18 +585,44 @@ func approach_site(site: Dictionary) -> void:
 
 
 func _check_approach(data: Dictionary) -> void:
-	if not approach_id:
+	if not approach_id and not arrival_id:
 		return
-	if toast_left <= 0. or data.get("combat") or data.get("world") or data.get("council") or (
-		data.nearby and data.nearby.any(func(option): return option.id == approach_id)
-	):
+	var cancel: bool = data.get("combat") or data.get("world") or data.get("council") or data.get("gathering")
+	var target := approach_id if approach_id else arrival_id
+	var nearby: bool = not cancel and data.nearby and data.nearby.any(func(option): return option.id == target)
+	if arrival_id:
+		if not nearby:
+			arrival_id = ""
+		return
+	if cancel or toast_left <= 0. or nearby:
+		if nearby and toast_left > 0.:
+			arrival_id = approach_id
 		approach_id = ""
 		toast_left = 0.
 		toast = ""
 
 
+func approach_hint() -> String:
+	if not approach_id or not sites.has(approach_id) or not info.get("party"):
+		return ""
+	var site: Dictionary = sites[approach_id]
+	var leader: Dictionary = info.party[int(info.leader)]
+	var offset := Vector2(site.x - leader.x, site.z - leader.z)
+	return route.bearing(offset) + ("  ·  Then tap again" if touch else "  ·  Then press F")
+
+
+func _prioritize_arrival() -> void:
+	if not arrival_id or gather_focus.site_id:
+		return
+	for i in options.size():
+		if options[i].id == arrival_id:
+			options.push_front(options.pop_at(i))
+			return
+
+
 func notify(message: String) -> void:
 	approach_id = ""
+	arrival_id = ""
 	toast = message
 	toast_left = clampf(message.length() * .055, 3.4, 9.)
 	_redraw()
@@ -832,6 +863,7 @@ func refresh(data: Dictionary) -> void:
 		):
 			options.append(option)
 	gather_focus.prioritize(data, sites, options)
+	_prioritize_arrival()
 	var storage: Dictionary = data.get("storage", {})
 	if storage.get("mailbox"):
 		options.append({"id": "@mail", "label": "Town mailbox"})

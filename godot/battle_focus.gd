@@ -520,6 +520,8 @@ static func draw_notice(hud, warning: String = "") -> void:
 		lines.append(line)
 		text = pair[1]
 	var hint := "" if warning or action_rows else approach_hint(hud.info, hud.skills, hud.toast, hud.touch)
+	if not warning and not action_rows and hud.approach_id:
+		hint = hud.approach_hint()
 	if hint and lines.size() < 3:
 		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(hint)
