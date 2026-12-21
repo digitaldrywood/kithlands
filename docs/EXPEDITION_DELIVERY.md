@@ -1,8 +1,12 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build dd8da715. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build b7e43ced. Refresh an older tab to load the update. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22647/Kithlands.app) to play the same changes as the browser build at dd8da715. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22652/Kithlands.app) to play the same changes as the browser build at b7e43ced. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+
+## Read the road in Ashfall Orchard
+
+Look for [three coals set into iron](proofs/expedition-coals-zyr2PFwt/road.webp) along the path from the kiln. One glows when you arrive. Defeat the Cinderling to light the second, then light every petal on the Last Bloom for the third. Follow the ash prints to find the Cinderling.
 
 ## Find a pickup after the notice fades
 

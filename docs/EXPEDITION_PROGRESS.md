@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Three coals in the road
+
+In b7e43ced the road through Ashfall shows [the mother tree’s three coals](proofs/expedition-coals-zyr2PFwt/road.webp). The first row shows the old brass markings. The next rows show the ember jar, the coal recovered from the Cinderling and the third coal from the Last Bloom. The existing chapter record supplies the count on reload and return. Reaching camp clears the chapter field. The pavement shares one mesh and keeps the ash prints separate.
+
+Compared [the original run](proofs/expedition-coals-zyr2PFwt/before.json) with [the new run](proofs/expedition-coals-zyr2PFwt/after.json) using FIELD_GLASS=1 FIELD_ASH_TRAIL=1 node client/e2e/expedition-benchmark.mjs on profile builds 22648 and 22650. FIELD_ASH_TRAIL=1 node client/e2e/expedition-benchmark.mjs --compare-buildings matched all 16 shared poses. Inspected the [Ashfall](proofs/expedition-coals-zyr2PFwt/rook.webp) and [Glasshouse](proofs/expedition-coals-zyr2PFwt/fenn.webp) arrival pairs and the three simulated chapter views. At the bend the new inlays added 272 primitives. Draw calls held at 143. The median frame time for each stage was between 16.5 and 16.7 ms in this Chrome run. The native Metal comparison remains open.
+
+From server/cmd/mill_preview ran go test . -run 'Test.*Renewal' -count=1. Repeated TestRenewalJourney with FIELD_RENEWAL_FIXTURES to create completed company saves. Inspected [both return visits](proofs/expedition-coals-zyr2PFwt/returns.webp) with node client/e2e/expedition-landmarks.mjs 22651 and the fixture directory. The Glasshouse close view shows [four dark blocks at Alden’s feet](proofs/expedition-coals-zyr2PFwt/feet.webp). Their source needs investigation. Ran godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_exterior_test.gd" with an isolated initialization frame to check the mesh and material resets. Passed 22 client terrain and journal tests, npm run build, Prettier, Mac signing and headless launch. Both web servers returned the tested pack and both saved companies matched their backups.
+
 ## December 21 · Turning during a standing jump
 
 [Alden turns left at the mill](proofs/expedition-pivot-OPuan9J5/alden.webp). The upper row shows 9891d864 and the lower row shows dd8da715. Hold A as you press Space. The eight walking races now turn in the air and finish any remaining turn after recovering. Previously the shuffle for a grounded pivot continued in the air, and the hero turned another 0.345 to 0.610 radians during the two grounded parts of the jump. Fenn keeps the swimming gesture.
