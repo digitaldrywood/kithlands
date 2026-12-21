@@ -96,10 +96,21 @@ func TestTalentRoles(t *testing.T) {
 		}
 	}
 	e := &f.Foes[0]
-	e.point = f.Members[1].add(point{X: 5})
 	e.Chasing = true
-	if f.attackImpact(e, 1, 40, "spark") != 42 || f.threatTarget(e, 0) != 1 {
-		t.Fatal("ranged damage or earned threat", e.Threat)
+	for _, offset := range []point{{5, 0}, {-5, 0}, {0, 5}, {0, -5}} {
+		e.point = f.Members[striker].add(offset)
+		if f.mesh.clear(f.Members[striker], e.point) {
+			break
+		}
+	}
+	if !f.mesh.clear(f.Members[striker], e.point) {
+		t.Fatal("no clear five-metre shot for Rook")
+	}
+	if damage := f.attackImpact(e, striker, 40, "spark"); damage != 42 {
+		t.Fatal("ranged damage", damage)
+	}
+	if f.threatTarget(e, 0) != striker {
+		t.Fatal("earned threat", e.Threat)
 	}
 	f.challenge()
 	if f.threatTarget(e, 0) != 0 {
