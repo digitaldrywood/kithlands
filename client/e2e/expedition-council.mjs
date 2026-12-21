@@ -474,8 +474,23 @@ async function run() {
     await shot("trade");
     await press("Escape");
     await unobstructed("farewell");
+    await shot("tracker");
+    const reopened = frame((f) =>
+      f.events?.some((e) => e.kind === "open" && e.target === "market"),
+    );
+    await page.mouse.click(235, 202, { button: "right" });
+    const clicked = await reopened;
+    assert(!clicked.path?.length);
+    await shot("clicked");
+    await press("Escape");
+    await page.mouse.click(92, 326);
+    await shot("moved-journal");
+    await press("Escape");
+    await press("z");
+    await page.waitForTimeout(1100);
+    await shot("normal");
     assert.deepEqual(errors, []);
-    console.log("PASS dismount at the merchant");
+    console.log("PASS trade through the cleared tracker");
     return;
   }
   if (merchant) {

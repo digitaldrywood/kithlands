@@ -2136,9 +2136,11 @@ func _clear_travel_view() -> void:
 		)
 		guardian.rig.visible = not hidden
 		guardian.shadow.visible = not hidden
+	hud.guide_faces.clear()
 	for land in [region, frontier, wilderness]:
 		if land.visible:
 			_clear_bystanders(land.residents.locals, anchor, traveling)
+	hud.avoid_residents()
 
 
 func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
@@ -2174,6 +2176,17 @@ func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
 			entry.contact.visible = not covered
 		if covered and entry.has("cue"):
 			entry.cue.hide()
+		if traveling and interactive and not covered and hud.visible and entry.has("eyes") and rig.position.distance_squared_to(anchor) < 25.:
+			var eyes: MeshInstance3D = entry.eyes
+			var face := eyes.to_global(eyes.get_aabb().get_center())
+			if camera.is_position_behind(face):
+				continue
+			var screen := camera.unproject_position(face)
+			var crown := camera.unproject_position(face + camera.global_basis.y * .28 * rig.scale.y)
+			var radius := clampf(screen.distance_to(crown), 18., 82.)
+			if screen.x - radius <= 315. * hud.sheet.scale.x and screen.x + radius >= 0.:
+				var bounds := Rect2(screen, Vector2.ZERO).grow(radius)
+				hud.guide_faces.append(hud.sheet.get_global_transform_with_canvas().affine_inverse() * bounds)
 
 
 func _chest_in_view(actor: Node3D, chest: MeshInstance3D) -> bool:

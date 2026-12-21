@@ -163,6 +163,8 @@ var recipe_button := preload("res://field_hint_button.gd").new()
 # Bottom edge in sheet units of the last guide actually drawn. Reticles
 # and floating numbers reserve the same room as the retained HUD.
 var guide_bottom := 0.
+var guide_faces: Array[Rect2] = []
+var guide_offset := 0.
 var fold := preload("res://field_hint_button.gd").new()
 var party_tip := Button.new()
 var tip_leader := -1
@@ -913,6 +915,35 @@ func _place(b: Button, x: float, y: float, w: float, h: float, tip: String) -> v
 	b.visible = true
 
 
+static func guide_clearance(home: Rect2, faces: Array[Rect2], limit: float, current: float) -> float:
+	var candidate := home
+	var available := floorf(limit - home.end.y)
+	for pass_index in faces.size() + 1:
+		var top := candidate.position.y
+		for face in faces:
+			if candidate.intersects(face.grow(8. if current > 0. and pass_index == 0 else 0.)):
+				top = maxf(top, face.end.y + 6.)
+		if top == candidate.position.y:
+			return top - home.position.y
+		var shift := minf(available, maxf(current, ceilf((top - home.position.y) / 48.) * 48.))
+		if shift < top - home.position.y:
+			return 0.
+		candidate.position.y = home.position.y + shift
+	return 0.
+
+
+func avoid_residents() -> void:
+	if info.is_empty() or (guide_faces.is_empty() and guide_offset == 0.):
+		return
+	var home := Rect2(16., journal_button.position.y - guide_offset, 278., maxf(39., guide_bottom - journal_button.position.y))
+	var limit := joystick.position.y - 8. if touch else sheet.size.y - 153.
+	var shift := guide_clearance(home, guide_faces, limit, guide_offset)
+	if shift != guide_offset:
+		guide_bottom += shift - guide_offset
+		guide_offset = shift
+		_layout()
+
+
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var portrait := view.y > view.x * 1.25
@@ -984,7 +1015,9 @@ func _layout() -> void:
 	march.refresh_hint()
 	var compact: bool = portrait and info.combat
 	power_button.visible = not compact
-	var dy := march.position.y + (48 if compact else 79)
+	if info.combat:
+		guide_offset = 0.
+	var dy := march.position.y + (48 if compact else 79) + guide_offset
 	_place(journal_button, 17, dy, 233, 39, "Open the journal  [J]")
 	_place(fold, 254, dy, 39, 39, "Show guidance" if collapsed else "Hide guidance")
 	journal_button.visible = not compact or tracked.get("wave") != null
