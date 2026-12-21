@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Turning both outfits
+
+In d40846c4, open Compare and choose Outfits. Switch between [front](proofs/expedition-turn-5Ftb34Yf/front.webp) and [back](proofs/expedition-turn-5Ftb34Yf/back.webp) with one press. Inspect keeps the close view while you turn both heroes. Next outfit keeps the angle so you can compare the Warden’s cape with the Hunter’s quiver.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_class_picker_test.gd" --quit-after 150` including rear views across class and tab changes. Ran `node client/e2e/expedition-headwear.mjs 22807 --outfits` with and without `--touch`. Inspected desktop and [emulated portrait touch](proofs/expedition-turn-5Ftb34Yf/touch.webp) views. Both runs switched outfits, created a hero and reloaded the save. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-headwear.mjs` passed. Physical tablet review remains open.
+
 ## December 21 · Reloading the first quest on Mac
 
 Built the 153 MB Apple silicon application from the changes in 581ed9e5 with `FIELD_PORT=22806 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. Verified its local ad hoc signature with `codesign --verify --deep --strict client/tmp/expedition-22806/Kithlands.app`. Both executables are arm64. All 206 bundled JSON files matched the working tree byte for byte.
