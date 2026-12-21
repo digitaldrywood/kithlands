@@ -1249,6 +1249,23 @@ for (const [hero, skill] of subjects) {
       await page.keyboard.press("j");
       await shot("offer");
       await page.keyboard.press("Escape");
+      if (process.argv.includes("--vials")) {
+        const x = firstSite.x - 1.15;
+        const z = firstSite.z + 1.25;
+        const walk = await fetch(base + "/step?slot=1", {
+          method: "POST",
+          body: JSON.stringify({ go: true, x, z }),
+        });
+        assert(walk.ok);
+        await page.waitForResponse(async (r) => {
+          if (!r.url().includes("/step?") || !r.ok()) return false;
+          const f = await r.json();
+          return Math.hypot(f.party[0].x - x, f.party[0].z - z) < 0.2;
+        });
+        await page.keyboard.press("h");
+        await shot("evidence");
+        await page.keyboard.press("h");
+      }
       const route = await fetch(base + "/step?slot=1", {
         method: "POST",
         body: JSON.stringify({ go: true, x: firstSite.x, z: firstSite.z }),

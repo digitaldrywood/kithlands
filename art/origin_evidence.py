@@ -102,6 +102,42 @@ def bottle(x, y, z, c, s=1.0):
     shaft(p, p + a * 0.009 * s, 0.024 * s, "b9412a", 8)
 
 
+def leaking_draught():
+    heel = V((-0.192, 0.873, 0.184))
+    axis = V((1, -0.115, 0.128)).normalized()
+    side = V((-axis.z, 0, axis.x)).normalized()
+    front = side.cross(axis)
+    start = len(geometry)
+    bottle(0, 0, 0, "218eab", 1.255)
+    for i in range(start, len(geometry)):
+        color, corners = geometry[i]
+        geometry[i] = (
+            color,
+            tuple(heel + side * x + axis * y + front * z for x, y, z in corners),
+        )
+    neck = heel + axis * 0.57
+    shaft(neck - axis * 0.028, neck + axis * 0.028, 0.048, "164aa5", 10)
+    pool = V((neck.x, 0.72, neck.z))
+    shaft(neck - up * 0.032, pool, 0.022, "287dee", 7, 0.031)
+
+    def edge(j):
+        a = j * tau / 20
+        r = 1 + 0.14 * sin(5 * a) + 0.08 * cos(3 * a)
+        return pool + V((0.236 * cos(a), 0, 0.129 * sin(a))) * r
+
+    for i in range(20):
+        a, b = edge(i), edge(i + 1)
+        u, v = pool.lerp(a, 0.74), pool.lerp(b, 0.74)
+        face("142e89", pool, v, u)
+        face("278fd5" if i % 4 else "54bddb", u, v, b, a)
+    for x, width, length in [(0.329, 0.019, 0.09), (0.384, 0.046, 0.23), (0.441, 0.012, 0.058)]:
+        lip = V((x, 0.721, 0.416))
+        shaft(lip - V((0, 0, 0.125)), lip, width * 0.48, "2365c6", 7)
+        end = lip - up * length
+        shaft(lip, end, width * 0.48, "194caa", 7, width * 0.23)
+        oval(end, width * 0.38, width * 0.59, width * 0.38, "368fe9")
+
+
 def retort(c):
     table()
     p = (-0.29, 0.717, 0)
@@ -819,9 +855,10 @@ def build():
     table()
     for j in range(2):
         for i, c in enumerate(["55c2a2", "218eab", "7659a9", "e98548"]):
-            bottle(
-                i * 0.306 - 0.461, 0.72, j * 0.334 - 0.163, c, 1.331 if not j else 0.845
-            )
+            if not j or not i:
+                height = 0.729 if i == 1 else 0.715
+                bottle(i * 0.306 - 0.461, height, j * 0.334 - 0.163, c, 1.331 if not j else 0.845)
+    leaking_draught()
     bake("fennTrace0")
     crystal("f1e3c2")
     bake("fennTrace2")
