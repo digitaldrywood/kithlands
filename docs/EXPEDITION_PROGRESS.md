@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Following a lead after a turn-in
+
+In 48798534 the [next lead](proofs/expedition-lead-XA2KpiF8/paid.webp) has its own heading and no progress count from the previous quest. After freeing Linn’s cart, see where to find Warden Elin before deciding whether to [track the lead](proofs/expedition-lead-XA2KpiF8/lead.webp). Nearby offers can open in place. For work already underway, the lead shows the objective. Remote offers and turn-ins show a compass direction and the distance rounded up to match the tracker.
+
+Ran node client/e2e/expedition-council.mjs 22621 alden --cable with --keyboard and --portrait. Inspected both and checked the [portrait layout](proofs/expedition-lead-XA2KpiF8/portrait.webp). Both used keyboard input. After tracking, the offer still required acceptance and the company retained 37 gold. Headless field_dialogue_test.gd covered three layouts, a local follow-up and a receipt without a lead. Targeted Go tests covered bearings, companion branches, story threads, road patrols and wilderness offers. The 18 client tests, Vite build, Prettier, make balance-sim and Mac signature and headless launch checks passed. Both local browser packs and development saves matched their expected bytes. The full server run started before this change.
+
 ## December 21 · Linn’s repair instructions
 
 In e0d9c2cc, after forging or commissioning the edge, [Linn explains how to free the cart](proofs/expedition-linn-C1ojuaVw/directions.webp). The journal carries the same directions west of the mine. After the cut, [the tracker points back to Linn](proofs/expedition-linn-C1ojuaVw/free.webp). [Handing in the loose end](proofs/expedition-linn-C1ojuaVw/paid.webp) yields 30 gold and a lead about brass in the sluice.
