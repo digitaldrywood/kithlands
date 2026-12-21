@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Flanking a blocked firing position
+
+Build 63014d15 lets dodge-enabled ranged companions who lack a shot search for positions outside cast warnings. A companion circling a blast from beyond attack range can turn toward the leader to get around the rim. Ranged allies with an existing shot keep their normal dodge and formation behavior.
+
+In the saved Slate Pass encounter, [Rockfall covers the healer’s usual spot](proofs/expedition-rockfall-4fulV3wG/warning.webp). Mira [gets into range](proofs/expedition-rockfall-4fulV3wG/flank.webp), stays outside [the impact](proofs/expedition-rockfall-4fulV3wG/release.webp) and [regroups](proofs/expedition-rockfall-4fulV3wG/settled.webp). The [server positions](proofs/expedition-rockfall-4fulV3wG/events.json) show a stationary tank and healer distance closing from 9.30 to 6.87 m with 0.65 seconds left. The fixture delays party attacks to isolate movement.
+
+Ran `go test . -run '^Test(RockfallFlank|MobileFiringLane|FiringLane|SpreadAtSpan|Backline|CombatPosition|Tactics|Frontline|NormalProfileRockfall)' -count=1`, `make balance-sim` and `node client/e2e/expedition-party-battle.mjs 22394 --rockfall --flank` in headless Chrome. Verified the Mac signature and headless entry, both local web packs and both dev saves. The full suite in progress started before this combat change.
+
 ## December 20 · Following the watch seals
 
 Build 21f4d204 connects the six discoveries in Hoard of the lost watch. The journal suggests the newest lead that still has an unchecked chest in the current region. An explicit route takes priority. In the Vale, [the stitching on a ferry ticket](proofs/expedition-watchlead-ax7Bx0hj/lead.webp) points to the Silver Reed offering. The party can [choose the watchman’s hoard instead](proofs/expedition-watchlead-ax7Bx0hj/override.webp) without losing the clue or starting travel.
