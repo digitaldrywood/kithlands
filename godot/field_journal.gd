@@ -371,9 +371,13 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		if e.objective:
 			lines.append("[color=#8de0b2]Next[/color]   " + e.objective)
 		lines.append("\n" + e.description)
-		if not book.state.get("can_swap"):
+		if book.state.get("can_swap"):
+			lines.append("\nContinue as %s. Your current lineup is saved." % e.label)
+			book._action("story:chapter:" + e.paused_story, "Resume solo")
+			book._alternate("bond_hero:" + e.paused_story, "View in roster")
+		else:
 			lines.append("\nReturn to camp or an inn to resume this story.")
-		book._action("bond_hero:" + e.paused_story, "View in roster")
+			book._action("bond_hero:" + e.paused_story, "View in roster")
 		return
 	if e.get("archive"):
 		if e.history.is_empty():

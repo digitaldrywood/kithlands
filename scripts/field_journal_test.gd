@@ -825,6 +825,11 @@ func _check_story_notes() -> void:
 	Journal.describe(page, paused[0], entries)
 	assert(page.action == "bond_hero:alden" and "Return to the ferry" in entries[1] and "camp" in entries[-1])
 	entries.clear()
+	page.state.can_swap = true
+	Journal.describe(page, paused[0], entries)
+	assert(page.action == "story:chapter:alden" and page.alternate == "bond_hero:alden")
+	assert("Continue as Alden" in entries[-1])
+	entries.clear()
 	Journal.describe(page, archive[0], entries)
 	assert("Second" in entries[0] and "First" in entries[1] and page.action == "bond_hero:mira")
 	entries.clear()

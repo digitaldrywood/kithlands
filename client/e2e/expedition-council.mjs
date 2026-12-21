@@ -183,11 +183,55 @@ async function run() {
     else await press("f");
     return (await arrived).council;
   };
+  const resumeChapter = process.argv.includes("--resume-chapter");
+  let checkpoint;
+  if (resumeChapter) {
+    const step = async (action) => {
+      const response = await fetch(base + "/step?slot=1", {
+        method: "POST",
+        body: JSON.stringify({ action }),
+      });
+      assert(response.ok);
+      return response.json();
+    };
+    const previous = await step("guide:seen");
+    assert.equal(previous.story.id, hero);
+    const camp = await step("story:leave");
+    assert(camp.can_swap && !camp.story?.id);
+    checkpoint = camp.roster.find((entry) => entry.id === hero).checkpoint;
+    assert.equal(checkpoint.objective, previous.story.objective);
+  }
   await page.goto(base + "/", { waitUntil: "commit" });
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (resumeChapter) {
+    await press("j");
+    await shot("journal");
+    if (portrait) await page.touchscreen.tap(315, 265);
+    else await page.mouse.click(315, 248);
+    await shot("paused");
+    const resumed = frame((f) => f.story?.id === hero);
+    const request = page.waitForRequest(
+      (r) =>
+        r.url().includes("/step?") &&
+        r.postDataJSON()?.action === "story:chapter:" + hero,
+      { timeout: 7000 },
+    );
+    if (portrait) await page.touchscreen.tap(230, 1044);
+    else await page.mouse.click(755, 580);
+    const [story] = await Promise.all([resumed, request]);
+    assert.equal(story.party.length, 1);
+    assert.equal(story.party[0].hero_id, hero);
+    assert.equal(story.story.objective, checkpoint.objective);
+    assert.equal(story.guidance, "@story");
+    await page.waitForTimeout(2600);
+    await shot("resumed");
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, checkpoint.progress, checkpoint.objective);
+    return;
+  }
   if (cable) {
     const job = (f) => f.quests?.find((q) => q.id === "smith");
     const start = await frame((f) => job(f)?.action === "use:quarry_road");
