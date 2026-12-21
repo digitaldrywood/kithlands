@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Quest titles in the journal
+
+Compare Fenn’s journal [before](proofs/expedition-journal-pOTVfpFW/a.webp) and [after](proofs/expedition-journal-pOTVfpFW/b.webp) 4368b100. A bell beneath the river now fits on the first line. The status sits beside the objective and only takes the width it needs. Longer titles can use a second line. The [last offers](proofs/expedition-journal-pOTVfpFW/lower.webp) stay reachable by scrolling.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd" for wrapping, changing status, returning to one line and existing journal checks. Ran node client/e2e/expedition-turn.mjs 22579 --hero=fenn --opening --arrival-pair against the new build and 22578 as control. Inspected [portrait](proofs/expedition-journal-pOTVfpFW/tall.webp) and [landscape](proofs/expedition-journal-pOTVfpFW/wide.webp) after resizing the same Chrome session. Both local web servers match the tested pack. Both dev save files were unchanged. The Mac app passed codesign verification and headless startup.
+
 ## December 21 · Browser canvas memory
 
 In 140961bb the browser requests 4,096 items per canvas buffer. [Godot’s canvas renderer](https://github.com/godotengine/godot/blob/4.7-stable/drivers/gles3/rasterizer_canvas_gles3.cpp#L2520-L2529) allocates 128 bytes per item. On a return visit the old build requested 18 more 2 MiB stream buffers at the Glasshouse door, accounting for 36 MiB of the 37,901,088 byte increase. The new buffers cost 512 KiB each. The renderer still chooses how many it needs.
