@@ -63,6 +63,9 @@ const promise = ["waiting", "reunion"].find((s) =>
 const visit = Boolean(promise) || process.argv.includes("--visit");
 const kept = process.argv.includes("--kept");
 const skip = process.argv.includes("--unpledged");
+const checkpointStage = ["pledge", "rescue"].find((stage) =>
+  process.argv.includes("--resume-" + stage),
+);
 const approach = process.argv.includes("--approach");
 const family = visit ? "resident" : approach ? "approach" : "pledge";
 const keyboard = process.argv.includes("--keyboard");
@@ -111,6 +114,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_CLEARED: process.argv.includes("--cleared") ? "1" : "0",
     KITHLANDS_COUNCIL_KEPT: kept ? "1" : "0",
     KITHLANDS_COUNCIL_SKIP: skip ? "1" : "0",
+    KITHLANDS_COUNCIL_CHECKPOINT: checkpointStage ?? "",
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
   },
   stdio: "inherit",
@@ -183,7 +187,8 @@ async function run() {
     else await press("f");
     return (await arrived).council;
   };
-  const resumeChapter = process.argv.includes("--resume-chapter");
+  const resumeChapter =
+    checkpointStage || process.argv.includes("--resume-chapter");
   let checkpoint;
   if (resumeChapter) {
     const step = async (action) => {
@@ -199,6 +204,8 @@ async function run() {
     const camp = await step("story:leave");
     assert(camp.can_swap && !camp.story?.id);
     checkpoint = camp.roster.find((entry) => entry.id === hero).checkpoint;
+    assert.equal(checkpoint.story, previous.story.name);
+    assert.equal(checkpoint.progress, previous.story.progress);
     assert.equal(checkpoint.objective, previous.story.objective);
   }
   await page.goto(base + "/", { waitUntil: "commit" });
@@ -224,6 +231,8 @@ async function run() {
     const [story] = await Promise.all([resumed, request]);
     assert.equal(story.party.length, 1);
     assert.equal(story.party[0].hero_id, hero);
+    assert.equal(story.story.name, checkpoint.story);
+    assert.equal(story.story.progress, checkpoint.progress);
     assert.equal(story.story.objective, checkpoint.objective);
     assert.equal(story.guidance, "@story");
     await page.waitForTimeout(2600);

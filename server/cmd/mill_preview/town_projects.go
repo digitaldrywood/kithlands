@@ -199,11 +199,11 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 			break
 		}
 	}
-	guidePinned := f.journalView().Pinned == fellowID(d.ID, 0)
+	pinnedElsewhere := f.journalView().Pinned == fellowID(d.ID, 0) || f.Marks["track:town:"+d.ID+":visit"] > 0 || f.Marks["track:"+detourID(d.ID)] > 0
 	for _, w := range v.Tasks {
 		travel := w.place.routeEndsHere(f.path)
-		arrived := len(f.path) == 0 && len(w.Options) > 0 && f.Marks["track:"+detourID(d.ID)] == 0
-		if v.Route == nil && !guidePinned && f.pending == "" && w.Ready && (travel || arrived) {
+		arrived := len(f.path) == 0 && len(w.Options) > 0
+		if v.Route == nil && !pinnedElsewhere && f.pending == "" && w.Ready && (travel || arrived) {
 			v.Route = &workBearing{Name: p.Title, Progress: w.Role, Objective: w.Site, NextSite: w.place.ID}
 		}
 		if len(w.Options) > 0 {

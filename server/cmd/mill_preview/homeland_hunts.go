@@ -141,6 +141,7 @@ func (f *fieldSession) endVisit() {
 	}
 	f.parkVisitingGuide()
 	id := rarePrefix + f.Visiting
+	delete(f.Marks, "track:town:"+f.Visiting+":visit")
 	f.Visiting = ""
 	if f.Hunting[id] == 0 {
 		return

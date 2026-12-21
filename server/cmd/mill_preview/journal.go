@@ -334,6 +334,10 @@ func (f *fieldSession) journalAction(action string) bool {
 			f.focusOpening(id)
 			f.Progress.Message = "Following the main story."
 			if f.Visiting != "" {
+				if f.Marks == nil {
+					f.Marks = map[string]int{}
+				}
+				f.Marks["track:town:"+id+":visit"] = 1
 				f.Progress.Message = "Following the homeland visit."
 			}
 		}

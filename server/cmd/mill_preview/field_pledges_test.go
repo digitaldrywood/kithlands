@@ -404,7 +404,7 @@ func TestPledgeCampCheckpoint(t *testing.T) {
 		}
 		f = g
 		c := f.storyCheckpoint(d.ID)
-		if c == nil || c.Progress != before.Progress || c.Objective != want || c.Recap != before.Description {
+		if c == nil || c.Story != before.Name || c.Progress != before.Progress || c.Objective != want || c.Recap != before.Description {
 			t.Fatal("wrong checkpoint", c, before)
 		}
 		if !f.storyAction("story:"+d.ID) || f.currentStoryCard().Objective != want {

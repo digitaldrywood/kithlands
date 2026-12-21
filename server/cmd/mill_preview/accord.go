@@ -200,6 +200,10 @@ func (f *fieldSession) resolveAccord(d storyDef) {
 	delete(f.Marks, "approach:"+d.ID)
 }
 
+func (a *accordPlan) rescueBrief() string {
+	return a.Clue + " " + a.Trial.Task
+}
+
 func (f *fieldSession) accordStory(d storyDef, v *fieldFrame) {
 	a := d.Chronicle.Accord
 	switch f.Chapters[d.ID] {
@@ -207,7 +211,7 @@ func (f *fieldSession) accordStory(d storyDef, v *fieldFrame) {
 		v.Story.ContractBonus = f.guardianBonus(d, f.guardianPlan(d.ID))
 		if d.preparing(&f.expedition) {
 			v.Story.Objective = a.Offer
-			v.Story.Description = a.Clue + " " + a.Trial.Task
+			v.Story.Description = a.rescueBrief()
 			if f.Marks["approach:"+d.ID] == 0 {
 				v.Story.Description += " To switch to combat, return to " + a.Voice + " before starting the trial."
 			}

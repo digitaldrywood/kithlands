@@ -546,9 +546,10 @@ func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
 		Objective: d.Steps[step][1],
 	}
 	if d.preparing(&f.expedition) {
-		checkpoint.Recap = d.Chronicle.Accord.Offer
-		checkpoint.Objective = ""
+		checkpoint.Recap = d.Chronicle.Accord.rescueBrief()
+		checkpoint.Objective = d.Chronicle.Accord.Offer
 	} else if target, ok := f.vowTarget(d); ok {
+		checkpoint.Story = f.vow(d).Title
 		checkpoint.Objective = target.Action
 		checkpoint.Progress = f.vowProgress(d)
 	}

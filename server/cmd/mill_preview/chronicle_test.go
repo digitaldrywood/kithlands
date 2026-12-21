@@ -1001,7 +1001,14 @@ func TestCouncilFixture(t *testing.T) {
 		if !f.storyAction("story:" + id) {
 			t.Fatal("invalid origin", id)
 		}
-		if os.Getenv("KITHLANDS_COUNCIL_SKIP") == "1" {
+		if stage := os.Getenv("KITHLANDS_COUNCIL_CHECKPOINT"); stage == "pledge" {
+			f.Chapters[id] = restoration
+			f.questItem("vow:"+id, 1)
+			f.questItem("evidence:"+id, 1)
+		} else if stage == "rescue" {
+			f.Chapters[id] = sentinel
+			f.questItem("approach:"+id, offerAid)
+		} else if os.Getenv("KITHLANDS_COUNCIL_SKIP") == "1" {
 			f.Chapters[id] = fieldwork
 			f.warp(f.place(d.stepID(fieldwork)).point)
 		} else if os.Getenv("KITHLANDS_COUNCIL_APPROACH") == "1" {

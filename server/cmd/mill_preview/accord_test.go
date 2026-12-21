@@ -20,11 +20,12 @@ func TestGuardianCampReturn(t *testing.T) {
 			f.questItem("approach:"+d.ID, offerAid)
 			resume := func(want string) {
 				t.Helper()
+				before := f.currentStoryCard()
 				if !f.storyAction("story:leave") {
 					t.Fatal("leave")
 				}
 				f = reloadOrders(t, f)
-				if c := f.storyCheckpoint(d.ID); c == nil || c.Recap != want {
+				if c := f.storyCheckpoint(d.ID); c == nil || c.Recap != want || c.Objective != before.Objective || c.Story != before.Name {
 					t.Errorf("camp showed %v, want %s", c, want)
 				}
 				if !f.storyAction("story:" + d.ID) {
@@ -34,7 +35,7 @@ func TestGuardianCampReturn(t *testing.T) {
 					t.Errorf("resume showed %q, want %q", f.Progress.Message, goal)
 				}
 			}
-			resume(d.Chronicle.Accord.Offer)
+			resume(d.Chronicle.Accord.Clue + " " + d.Chronicle.Accord.Trial.Task)
 			f.advanceStory(d.stepID(1), false)
 			if f.Progress.Message != d.Chronicle.Accord.Offer {
 				t.Fatal("wrong directions at a previous stop", f.Progress.Message)
