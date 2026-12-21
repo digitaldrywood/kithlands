@@ -344,11 +344,18 @@ func present(
 	var screen := viewport.get_visible_rect()
 	var anchor := camera.unproject_position(position)
 	var point := anchor
-	if errand and site.kind == "story" and site.get("prop") != "npc" and host_bounds.has_volume():
+	var tracked_prop: bool = not objective.is_empty() and errand.is_empty() and site.kind == "story" and host_bounds.has_volume()
+	if (errand or tracked_prop) and site.kind == "story" and site.get("prop") != "npc" and host_bounds.has_volume():
 		var middle := host_bounds.get_center()
 		middle.y = host_bounds.end.y
 		if not camera.is_position_behind(middle):
 			point = camera.unproject_position(middle)
+			if tracked_prop:
+				for i in 8:
+					var corner := host_bounds.get_endpoint(i)
+					if not camera.is_position_behind(corner):
+						point.y = minf(point.y, camera.unproject_position(corner).y)
+				point.y -= maxf(15. if touch else 12., screen.size.y * .02) + 5.
 	if not screen.grow(-12).has_point(point):
 		hide()
 		return
@@ -408,6 +415,8 @@ func present(
 	var half := Vector2((.34 * caption.length() + .27) * glyph, glyph * .8)
 	var bounds := Rect2(point - half, half * 2.)
 	offset = Vector2.ZERO
+	if tracked_prop:
+		offset = (point - anchor) * Vector2(1., -1.) * px / pixel_size
 	if errand:
 		if mark.has_area():
 			bounds.position.y = minf(bounds.position.y, mark.position.y - bounds.size.y - 4.)
@@ -440,6 +449,8 @@ func present(
 	var radius := badge.pixel_size * badge.texture.get_width() * .5 / px
 	var box := Rect2(point, Vector2.ZERO).grow(radius)
 	badge.position = Vector3.ZERO
+	if tracked_prop:
+		badge.global_position = camera.project_position(point, depth)
 	if head.intersects(box):
 		var gap := radius + 5.
 		var above := Vector2(point.x, head.position.y - gap)

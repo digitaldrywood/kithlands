@@ -107,6 +107,11 @@ func _run() -> void:
 		var corner_panel := Rect2(Vector2(symbol.x + 60., 0.), Vector2(300., symbol.y + 10.))
 		marker.present(camera, opening, "", touch, [corner_panel], Rect2(), offer)
 		assert(marker.text.contains("Vials") and not Sign.caption_bounds(camera, marker).intersects(corner_panel))
+		var occupied: Array[Rect2] = []
+		marker.present(camera, opening, "Align the cutters", touch, occupied, Rect2())
+		assert(occupied.size() == 1)
+		for corner in 8:
+			assert(occupied[0].end.y < camera.unproject_position(marker.host_bounds.get_endpoint(corner)).y)
 	marker.host_bounds = AABB()
 	opening.prop = "npc"
 	offer.speaker = "Elin"
