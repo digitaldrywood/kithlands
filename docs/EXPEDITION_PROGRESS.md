@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Under the emberfruit trees
+
+In 57d9d14e, folded copper and olive fronds grow beside the [emberfruit graft](proofs/expedition-understory-SQKrVDww/rook-graft.webp). The roots and leaves share a mesh. The new growth avoids the lava and the plaza. The [approach](proofs/expedition-understory-SQKrVDww/rook-bend.webp) shows the change at walking distance. Each pair shows the earlier build on the left.
+
+Inspected headless Chrome arrivals at [Ashfall](proofs/expedition-understory-SQKrVDww/rook.webp) and [Glasshouse](proofs/expedition-understory-SQKrVDww/fenn.webp) with the HUD and [Ashfall](proofs/expedition-understory-SQKrVDww/rook-clean.webp) and [Glasshouse](proofs/expedition-understory-SQKrVDww/fenn-clean.webp) without it. FIELD_ASH_TRAIL=1 node client/e2e/expedition-benchmark.mjs --compare-buildings matched [16 camera positions](proofs/expedition-understory-SQKrVDww/poses.json) and rejected a missing graft view. Ashfall arrival added 224 primitives and 97,680 buffer bytes. Draw calls stayed at 287 with the HUD and 211 without it. The HUD frame time at the 95th percentile rose from 17.2 to 18.4 ms in this pair. Headless Godot passed field_botany_test.gd, field_terrain_test.gd and field_exterior_test.gd. The local Mac app passed signature verification and headless hero creation, arrival and shutdown. Both dev saves matched their backups after the browser update. Native Metal appearance and motion remain unchecked.
+
 ## December 21 · Watching a second attacker
 
 In the Ninth Lock, Alden kept the Ink moth selected while Rook cast Wildfire at Scrip. Hovering over Scrip [used to cover the moth](proofs/expedition-rival-4JPq5cqj/before.webp). In 42417be3 the [card sits below the fight](proofs/expedition-rival-4JPq5cqj/split.webp) and reports Scrip’s health and who he is attacking. The warning, card and overhead label agreed at [1.3 seconds](proofs/expedition-rival-4JPq5cqj/windup.webp) and [0.8 seconds](proofs/expedition-rival-4JPq5cqj/countdown.webp). [After release](proofs/expedition-rival-4JPq5cqj/released.webp) the card showed Alden again. When a card cannot fit, the brackets still identify the enemy.
@@ -12,7 +18,7 @@ In ae100a1c the same picker drives the [hover preview](proofs/expedition-hover-C
 
 Inspected headless Chrome node client/e2e/expedition-party-battle.mjs 22477 --court --preview --hover-target and repeated without --hover-target to check Tab. Godot headless field_pick_test.gd and field_target_test.gd covered screen edges, overlapping targets, 720 camera positions and 26 enemy records. The Mac app passed signature verification and headless creation, arrival and shutdown. Native visuals remain open.
 
-The full suite at 67a99d57 exposed a missing confirmation in TestSoloDroverRoad. In 0a98a9ed the campaign follows the offered seal review before choosing to forfeit the coach discount. TestSoloDroverRoad finished 34 fights at level seven without a wipe. TestCoachSealReview and TestCoachSeal also passed. Stopped the redundant pre-fix run at e6f80907 and started make test at ae100a1c.
+The full suite at 67a99d57 exposed a missing confirmation in TestSoloDroverRoad. In 0a98a9ed the campaign follows the offered seal review before choosing to forfeit the coach discount. TestSoloDroverRoad finished 34 fights at level seven without a wipe. TestCoachSealReview and TestCoachSeal also passed. Stopped the redundant pre-fix run at e6f80907 and ran make test at ae100a1c. The full suite passed, including cmd/mill_preview in 1,259 seconds.
 
 ## December 21 · Supper at the bridge
 
