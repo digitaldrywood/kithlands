@@ -36,6 +36,7 @@ var column_top := 0.
 var column_start := 0.
 var progress_label: Label
 var stacked_height := 0.
+var _text_scale := Vector2.ZERO
 var split := false
 var hero_level := 1
 var topics: Array = []
@@ -523,6 +524,13 @@ func layout(view: Vector2, touch: bool) -> void:
 	scale = Vector2.ONE * minf(fit.x, fit.y / height)
 	var left := (view.x - size.x * scale.x) * .5 if view.y > view.x else minf(22, view.x * .025)
 	position = Vector2(left, (view.y - height * scale.y) * .5).round()
+	var effective_scale := get_screen_transform().get_scale()
+	if not _text_scale.is_equal_approx(effective_scale):
+		_text_scale = effective_scale
+		for label: Label in find_children("*", "Label", true, false):
+			label.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
+			label.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+			label.queue_redraw()
 	for control in get_children():
 		if control is Button or control == counter:
 			control.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED

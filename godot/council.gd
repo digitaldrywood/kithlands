@@ -169,7 +169,10 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 func _present() -> void:
 	var face: Texture2D = host.texture if host.visible else HUD.SCROLL
 	scroll.visible = not card.has("errand")
-	pledge_rows.visible = scroll.visible and not card.replies.is_empty() and card.replies[0].id.begins_with("pledge:")
+	pledge_rows.visible = scroll.visible and not card.replies.is_empty() and (
+		card.replies[0].id.begins_with("pledge:") or card.get("approach", false)
+	)
+	pledge_note.text = "Confirm to lock your choice for this run." if card.get("approach") else "Confirmed choices are permanent."
 	if not scroll.visible:
 		confirm.hide()
 		farewell.hide()
@@ -234,14 +237,18 @@ func _present() -> void:
 			if active:
 				choice += "   ·   Active"
 			var preview: String = card.replies[i].get("preview", "")
-			b.get_child(3).text = "" if pledge_rows.visible else preview
+			b.get_child(3).text = "" if pledge_rows.visible and not card.get("approach") else preview
 			b.accessibility_name = choice + (". " + preview if preview else "")
 			b.get_child(0).text = str(i + 1)
 			# Permanent routes pair the answer and its named reward in the server label.
 			var cut := choice.rfind("·") if confirm.visible else -1
 			b.get_child(1).text = choice.left(cut).strip_edges() if cut >= 0 else choice
 			b.get_child(2).text = choice.substr(cut + 1).strip_edges() if cut >= 0 else ""
-			if pledge_rows.visible and cut >= 0:
+			if card.get("approach") and card.replies[i].get("payout"):
+				var payout: String = card.replies[i].payout
+				b.get_child(2).text = payout
+				b.accessibility_name = choice + ". " + payout + ". " + preview
+			elif pledge_rows.visible and not card.get("approach") and cut >= 0:
 				b.get_child(2).text = "Now  ·  " + b.get_child(2).text + " ×1"
 	_mark_choice()
 	var dismiss_in_list: bool = not card.replies.is_empty() and card.replies[0].id == card.get("dismiss")
@@ -316,7 +323,7 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	var fit := sheet.page_fit(view, touch)
 	if pledge_rows.visible:
 		y += _fit(pledge_note, 0, y, width)
-		var height := minf(732., fit.y / minf(1., fit.x))
+		var height := maxf(332. + y, minf(732., fit.y / minf(1., fit.x)))
 		var body_height := height - 196. - y
 		panel.custom_minimum_size = Vector2(width, story_height)
 		_place(scroll, sheet.MARGIN, 102, width + 20, body_height)
@@ -365,7 +372,15 @@ func _mark_choice() -> void:
 		gift.hide()
 		follow_up.hide()
 		clue.add_theme_font_size_override("font_size", 16 if cursor >= 0 else 18)
-		if cursor >= 0 and card.replies[cursor].get("preview"):
+		if card.get("approach"):
+			location.text = card.place
+			clue.text = card.clue
+			question.text = card.question.trim_prefix(pledge_note.text).strip_edges()
+			response.text = "" if card.replies[0].get("payout") else card.response
+			if cursor >= 0 and card.replies[cursor].get("task"):
+				location.text = replies[cursor].get_child(1).text
+				clue.text = card.replies[cursor].task
+		elif cursor >= 0 and card.replies[cursor].get("preview"):
 			var details: String = card.replies[cursor].preview
 			location.text = details.get_slice("\n", 0)
 			clue.text = details.trim_prefix(location.text).strip_edges()
@@ -380,7 +395,7 @@ func _mark_choice() -> void:
 	confirm.disabled = selected.is_empty() or pending > 0
 	confirm.text = "Choose trial or combat" if card.get("approach") else "Select a path above"
 	if pledge_rows.visible:
-		confirm.text = "Select a pledge to compare rewards"
+		confirm.text = "Select a plan to review it" if card.get("approach") else "Select a pledge to compare rewards"
 	elif _skipping_pledge():
 		confirm.text = "Select an answer above"
 	elif _answering_vow():
@@ -405,7 +420,7 @@ func _mark_choice() -> void:
 			elif card.get("pilots"):
 				confirm.text = "Send " + card.replies[i].label
 			elif card.get("approach"):
-				confirm.text = "Confirm " + prize.to_lower()
+				confirm.text = "Confirm " + card.replies[i].label.get_slice("·", 1).strip_edges().to_lower()
 			elif pledge_rows.visible:
 				confirm.text = "Confirm path %d    ·    %s" % [i + 1, prize.get_slice("·", 1).strip_edges()]
 			elif prize:

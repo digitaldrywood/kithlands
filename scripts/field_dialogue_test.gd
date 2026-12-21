@@ -42,7 +42,10 @@ func check_layout() -> void:
 			if panel.pledge_rows.visible:
 				check(b.get_parent() == panel.pledge_rows, "pledge in scrolling text")
 				check(b.get_rect().end.y <= panel.pledge_note.position.y, "pledge covers warning")
-				check("Now" in b.get_child(2).text and "×1" in b.get_child(2).text, "unclear immediate gift")
+				if panel.card.get("approach"):
+					check("XP" in b.get_child(2).text and b.get_child(3).visible, "missing plan rewards")
+				else:
+					check("Now" in b.get_child(2).text and "×1" in b.get_child(2).text, "unclear immediate gift")
 			check(y <= b.position.y, "overlapping replies")
 			check_copy(b.get_child(1))
 			check_copy(b.get_child(2))
@@ -231,9 +234,10 @@ func _run() -> void:
 	plan.dismiss = "approach:kest:decline"
 	plan.reward = ""
 	plan.replies = [
-		{"id":"approach:kest:aid", "label":"Free the hounds  ·  Trial", "preview":"One fewer wave in local contracts"},
-		{"id":"approach:kest:watch", "label":"Defend the trail  ·  Combat", "preview":"Fern ×1 per local contract"},
+		{"id":"approach:kest:aid", "label":"Free the hounds  ·  Trial", "preview":"One fewer wave in local contracts", "task":"Open the corral gate.", "payout":"Trial   13 XP • +5 mastery unaided"},
+		{"id":"approach:kest:watch", "label":"Defend the trail  ·  Combat", "preview":"Fern ×1 per local contract", "task":"Guard the trail.", "payout":"Combat   13 XP + 6 rested • loot"},
 	]
+	plan.question = "Confirm to lock your choice for this run. Close to decide later."
 	panel.refresh({"council":plan})
 	panel.show_dialogue()
 	await process_frame
@@ -241,6 +245,14 @@ func _run() -> void:
 	press(KEY_ENTER)
 	press(KEY_2)
 	check(actions.size() == 2 and "Confirm combat" in panel.confirm.text, "combat requires confirmation")
+	check(panel.clue.text == plan.replies[1].task and panel.response.text == "", "combat preview")
+	for size in [Vector2(940, 540), Vector2(390, 844), Vector2(844, 390), Vector2(1280, 720)]:
+		panel._layout(size)
+		check_layout()
+		check(panel.scroll.size.y >= 135., "no space for instructions")
+		check(panel.confirm.get_global_rect().end.y <= size.y, "offscreen confirmation")
+	panel._choose(1)
+	check(panel.clue.text == plan.clue and panel.confirm.disabled, "restore the plan question")
 	press(KEY_ESCAPE)
 	check(actions.size() == 3 and actions[-1] == "reply:approach:kest:decline", "leave plan undecided")
 	panel.show_dialogue()

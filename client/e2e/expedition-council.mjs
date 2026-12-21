@@ -1544,6 +1544,23 @@ async function run() {
   assert.equal(reopened.solved, visit);
   if (approach) {
     assert(reopened.approach);
+    assert.equal(
+      reopened.replies.map((r) => r.payout).join("\n"),
+      reopened.response,
+    );
+    assert(reopened.replies.every((r) => r.task && r.preview));
+    if (process.argv.includes("--compact-plan")) {
+      await page.setViewportSize({ width: 940, height: 540 });
+      await shot("compact");
+      await press("2");
+      await shot("combat");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await press("1");
+      await shot("trial");
+      await press("1");
+      await shot("undecided");
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
     await shot("reopened");
     const watch = process.argv.includes("--watch");
     const mouse = click && !process.argv.includes("--key-answer");

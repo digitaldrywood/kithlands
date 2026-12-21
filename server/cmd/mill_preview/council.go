@@ -16,6 +16,8 @@ type answer struct {
 	ID      string `json:"id"`
 	Label   string `json:"label"`
 	Preview string `json:"preview,omitempty"`
+	Task    string `json:"task,omitempty"`
+	Payout  string `json:"payout,omitempty"`
 }
 type councilCard struct {
 	FollowUp string         `json:"follow_up,omitempty"`

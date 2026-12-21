@@ -99,6 +99,17 @@ func TestGuardianAgreements(t *testing.T) {
 			if !strings.Contains(c.Question, "lock your choice") || !strings.Contains(c.Response, fmt.Sprintf("+%d mastery unaided", a.Trial.Mastery)) || !strings.Contains(c.Response, "• loot") {
 				t.Fatal("missing immediate reward comparison", c.Response)
 			}
+			trial, battle := c.Replies[0], c.Replies[1]
+			cast, warning := f.rules.Foes[d.Chronicle.Foe].Cast, f.rules.Origin.Warning
+			if n := f.natives[d.stepID(sentinel)]; n != nil {
+				cast, warning = n.Cast, n.habitat.Warning
+			}
+			if !strings.Contains(battle.Task, cast) || !strings.Contains(battle.Task, warning) {
+				t.Fatal("missing combat cue", battle.Task)
+			}
+			if trial.Task != a.Trial.Task || trial.Payout+"\n"+battle.Payout != c.Response {
+				t.Fatal("wrong guardian tasks or payouts", c.Replies)
+			}
 			if c.Reward != "" || !strings.Contains(c.Replies[0].Preview, "fewer wave") || !strings.Contains(c.Replies[1].Preview, f.material(d.Chronicle.Resource).Name+" ×1") {
 				t.Fatal("missing contract comparison", c)
 			}
@@ -323,6 +334,58 @@ func TestGuardianReplayTraining(t *testing.T) {
 	}
 	if f.rescueXP(d) != 0 {
 		t.Fatal("trial still offers training after payout")
+	}
+}
+
+func TestGuardianUnaidedReward(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			f.Chapters[d.ID] = sentinel
+			f.warp(f.place(d.stepID(fieldwork)).point)
+			use(t, f, d.stepID(fieldwork))
+			c := f.conversation()
+			if c == nil || len(c.Replies) != 2 {
+				t.Fatal("missing guardian decision", c)
+			}
+			aid := c.Replies[0]
+			pulse(f, fieldCommand{Action: "reply:" + aid.ID})
+			site := d.stepID(sentinel)
+			f.warp(f.place(site).point)
+			v := pulse(f, fieldCommand{Action: "use:" + site})
+			if v.Trial == nil || v.Trial.Task != aid.Task || v.Trial.XP <= 0 || v.Trial.Award <= 0 {
+				t.Fatal("missing unaided trial", v.Trial)
+			}
+			base, extra := v.Trial.XP, v.Trial.Award
+			if aid.Payout != fmt.Sprintf("Trial   %d XP • +%d mastery unaided", base, extra) {
+				t.Fatal("trial payout mismatch", aid.Payout)
+			}
+			before := f.Masteries[d.ID]
+			act := func(key string) {
+				t.Helper()
+				if v.Trial == nil {
+					t.Fatal("trial closed early")
+				}
+				v = pulse(f, fieldCommand{Action: v.Trial.Serial + key})
+			}
+			q := d.Chronicle.Accord.Trial
+			if q.Kind == "signal" {
+				act("2")
+			}
+			for i, key := range q.solution(q.Start) {
+				if q.Kind == "signal" {
+					for n := 0; n < 7 && v.Trial.Needle != int(q.Goal[i]-'0'); n++ {
+						act("3")
+					}
+				}
+				act(string(key))
+			}
+			after := f.Masteries[d.ID]
+			if f.Chapters[d.ID] != restoration || after.Training-before.Training != base || after.XP-before.XP != base+extra {
+				t.Fatalf("promised %s, gained %d training and %d mastery", aid.Payout, after.Training-before.Training, after.XP-before.XP)
+			}
+		})
 	}
 }
 

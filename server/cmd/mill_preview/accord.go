@@ -99,6 +99,14 @@ func (f *fieldSession) approachRewards(d storyDef) string {
 	return trial + "\n" + combat + " • loot"
 }
 
+func (f *fieldSession) guardianTactic(d storyDef) string {
+	cast, warning := f.rules.Foes[d.Chronicle.Foe].Cast, f.rules.Origin.Warning
+	if n := f.natives[d.stepID(sentinel)]; n != nil {
+		cast, warning = n.Cast, n.habitat.Warning
+	}
+	return cast + "  ·  " + warning
+}
+
 func (f *fieldSession) approachCard(d storyDef) *councilCard {
 	if d.ID == "" || f.Chapters[d.ID] != sentinel || !f.near(f.place(d.stepID(fieldwork))) {
 		return nil
@@ -106,12 +114,14 @@ func (f *fieldSession) approachCard(d storyDef) *councilCard {
 	a := d.Chronicle.Accord
 	trialBonus := f.guardianBonus(d, offerAid)
 	combatBonus := f.guardianBonus(d, standWatch)
+	rewards := f.approachRewards(d)
+	trialPay, combatPay, _ := strings.Cut(rewards, "\n")
 	c := &councilCard{Approach: true, HeroID: d.ID, Place: d.Chronicle.Title, Name: a.Voice, Clue: a.Clue,
 		Question: "Confirm to lock your choice for this run. Close to decide later. Winning the fight rules out the trial.",
-		Response: f.approachRewards(d),
+		Response: rewards,
 		Replies: []answer{
-			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  Trial", Preview: trialBonus},
-			{ID: "approach:" + d.ID + ":watch", Label: d.Steps[sentinel][1] + "  ·  Combat", Preview: combatBonus},
+			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  Trial", Preview: trialBonus, Task: a.Trial.Task, Payout: trialPay},
+			{ID: "approach:" + d.ID + ":watch", Label: d.Steps[sentinel][1] + "  ·  Combat", Preview: combatBonus, Task: f.guardianTactic(d), Payout: combatPay},
 		}}
 	switch f.Marks["settled:"+d.ID] {
 	case offerAid:
