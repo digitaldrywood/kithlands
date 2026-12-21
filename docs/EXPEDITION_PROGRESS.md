@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Seeing the second blast
+
+In b0be3722, a dashed amber line marks Cooling crust around the newt during the first cast. Compare the [previous windup](proofs/expedition-second-blast-CHBSgzxx/before.webp) with [the same fight showing both areas](proofs/expedition-second-blast-CHBSgzxx/after.webp). The solid ring takes priority where the two overlap. The server sends the same pending radius it uses for party dodges. The second outline disappears when interrupted or when the pulse becomes the current attack.
+
+In the Cinder Tollman encounter Rook [stepped clear](proofs/expedition-second-blast-CHBSgzxx/clear-outside.webp), [held outside the pulse](proofs/expedition-second-blast-CHBSgzxx/clear-pulse.webp) and [kept 25 HP](proofs/expedition-second-blast-CHBSgzxx/clear-release.webp). The first touch test went the other way and exposed an incomplete dodge. It now also tests [crossing into the dashed area](proofs/expedition-second-blast-CHBSgzxx/caught-outside.webp), [the second warning](proofs/expedition-second-blast-CHBSgzxx/caught-pulse.webp) and [taking 8 damage](proofs/expedition-second-blast-CHBSgzxx/caught-release.webp). The latter leaves the newt able to attack.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22805 --vent --windup`, `--vent --touch --reduced --dodge`, the same with `--catch-pulse`, and `--surge --windup` in headless Chrome. Baseline was 22804. Ran `go test ./cmd/mill_preview -run '^TestHabitat.*$' -count=1` in server, `godot --headless --path godot --script "$PWD/scripts/field_rupture_test.gd" --quit-after 200`, the asset inventory, five client tests, client build and Prettier. Full Go suite pending. Native GPU and physical touch checks remain open.
+
 ## December 21 · Finding the story speaker
 
 In 88b4969d the server supplies one reminder location for the current chapter. The [Glasshouse Hollow journal](proofs/expedition-speakers-VB66aSXN/fenn-speaker-journal.webp) opens [Pip’s map marker](proofs/expedition-speakers-VB66aSXN/fenn-speaker-map.webp). The [nearby button](proofs/expedition-speakers-VB66aSXN/fenn-tracking.webp) names the speaker and retains training information. Compare [Rook’s journal](proofs/expedition-speakers-VB66aSXN/rook-speaker-journal.webp), [Ash’s marker](proofs/expedition-speakers-VB66aSXN/rook-speaker-map.webp) and [the tracker](proofs/expedition-speakers-VB66aSXN/rook-tracking.webp) in portrait. Both maps kept the fog and showed the speaker 16 m away. Looking at the map left the character still and the story pinned. Asking for a reminder afterward left a separately pinned detour intact until the player chose Track main story.
