@@ -31,6 +31,7 @@ func points_to(mouse: Vector2, target: String) -> bool:
 func _process(_delta: float) -> void:
 	visible = hud.sheet.visible and (
 		not hud.foe.is_empty() or hud.info.get("combat", false) or hud.info.has("caster")
+		or (hud.loot_button and hud.loot_button.is_visible_in_tree())
 	)
 	if visible:
 		queue_redraw()
@@ -39,6 +40,10 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	look_target = ""
 	_marked = ""
+	if hud.loot_button and not hud.info.get("combat", false):
+		var drop = game.drops.shortcut_marker(hud.loot_button)
+		if drop:
+			_draw_loot(drop.center(), game.camera, hud.sheet.scale.x)
 	for mark in cast_marks(game):
 		_draw_cast(mark)
 	if hud.danger != 2 and hud.info.get("combat"):
@@ -130,6 +135,30 @@ func _draw() -> void:
 		draw_polyline(bracket, GOLD, 3 * scale_ui, true)
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 3.5 * scale_ui, INK)
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 2.5 * scale_ui, SCARLET)
+
+
+func _draw_loot(at: Vector3, camera: Camera3D, unit: float) -> void:
+	var pos := camera.unproject_position(at) if camera.is_position_in_frustum(at) else Vector2.INF
+	var button: Rect2 = hud.loot_button.get_global_rect()
+	if get_viewport_rect().grow(-24. * unit).has_point(pos) and not button.grow(24. * unit).has_point(pos):
+		draw_set_transform(pos, 0., Vector2.ONE * unit)
+		for side in [-1., 1.]:
+			var start: float = 0. if side > 0. else PI
+			draw_arc(Vector2.ZERO, 19., start - .71, start + .71, 14, INK, 5., true)
+			draw_arc(Vector2.ZERO, 19., start - .71, start + .71, 14, GOLD, 2., true)
+			draw_circle(Vector2.RIGHT * 19. * side, 3.2, INK, true, -1., true)
+			draw_circle(Vector2.RIGHT * 19. * side, 2., Color("fff5d4"), true, -1., true)
+	else:
+		var offset: Vector3 = at - game.center
+		var right := camera.global_basis.x.slide(Vector3.UP).normalized()
+		var direction := Vector2(offset.dot(right), offset.dot(right.cross(Vector3.UP)))
+		var pin := button.position + Vector2(28., -10.) * unit
+		draw_set_transform(pin, direction.angle(), Vector2.ONE * unit)
+		var arrow := PackedVector2Array([Vector2(9, 0), Vector2(-6, 7), Vector2(-3, 0), Vector2(-6, -7)])
+		draw_colored_polygon(arrow, GOLD)
+		arrow.append(arrow[0])
+		draw_polyline(arrow, INK, 2., true)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_assist(actor, camera: Camera3D, unit: float) -> void:

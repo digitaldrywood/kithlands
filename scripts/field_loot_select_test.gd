@@ -178,6 +178,16 @@ func _run() -> void:
 	camera.position = Vector3(1, 4, 5)
 	camera.look_at(Vector3.RIGHT)
 	lights.refresh({"loot": piles, "enemies": []}, func(_at): return 0., {})
+	var key := Button.new()
+	root.add_child(key)
+	key.set_meta("pile", "jelly")
+	_check(lights.shortcut_marker(key) == lights._drops.jelly, "Cue missed the selected bag")
+	key.hide()
+	_check(not lights.shortcut_marker(key), "Hidden prompt retained a cue")
+	key.show()
+	key.set_meta("pile", "gone")
+	_check(not lights.shortcut_marker(key), "Missing pile showed a cue")
+	key.free()
 	var pixel := camera.unproject_position(Vector3(1, .5, 0))
 	var current := ""
 	for id in ["jelly", "rat", "jelly"]:
@@ -187,6 +197,14 @@ func _run() -> void:
 	lights.refresh({"loot": piles, "enemies": []}, func(_at): return 0., {})
 	_check(lights.pick(camera, pixel, false) == "rat", "Quest marker lost an overlapping click")
 	_check(lights.pick(camera, pixel, false, "rat") == "jelly", "Quest marker blocked cycling")
+	piles[1].near = true
+	lights.refresh({"loot": piles, "enemies": []}, func(_at): return 0., {})
+	for touch in [false, true]:
+		_check(lights.pick(camera, pixel, touch) == "jelly", "Remote quest bag stole a reachable drop")
+		_check(lights.pick(camera, pixel, touch, "jelly") == "rat", "Could not cycle to remote bag")
+	piles[2].near = true
+	lights.refresh({"loot": piles, "enemies": []}, func(_at): return 0., {})
+	_check(lights.pick(camera, pixel, false) == "rat", "Reachable quest bag lost priority")
 	piles[2].erase("quest_items")
 	lights.refresh({"loot": piles, "enemies": []}, func(_at): return 0., {})
 	_check(not lights._drops.rat.badge.visible, "Badge lingered after quest pickup")

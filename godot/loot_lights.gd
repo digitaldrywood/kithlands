@@ -2,7 +2,11 @@ extends Node3D
 ## A drop outlives its actor. Both surfaces are shared by all visible drops.
 class Marker extends MeshInstance3D:
 	var lift := 0.
+	var priority := 0
 	var badge: Sprite3D
+
+	func center() -> Vector3:
+		return global_position + Vector3.UP * .22 * scale.x
 
 	func show_quest(needed: bool) -> void:
 		if needed and not badge:
@@ -78,12 +82,20 @@ func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
 			marker.scale = Vector3.ONE
 			marker.lift = 0.
 			marker.position = at
-		marker.show_quest(not drop.get("quest_items", {}).is_empty())
+		var quest: bool = not drop.get("quest_items", {}).is_empty()
+		marker.priority = (2 if drop.get("near", false) else 0) + int(quest)
+		marker.show_quest(quest)
 	for id in _drops.keys():
 		if not remaining.has(id):
 			_drops[id].hide()
 			_drops[id].queue_free()
 			_drops.erase(id)
+
+
+func shortcut_marker(prompt: Button) -> Marker:
+	if not prompt or not prompt.is_visible_in_tree():
+		return null
+	return _drops.get(prompt.get_meta("pile", ""))
 
 
 func pick(camera: Camera3D, mouse: Vector2, touch: bool, current := "") -> String:
@@ -93,7 +105,7 @@ func pick(camera: Camera3D, mouse: Vector2, touch: bool, current := "") -> Strin
 		var marker := _drops[id]
 		var span := marker.scale.x
 		var radius := .64 * span if marker.mesh == _glints else .32
-		var center := marker.global_position + Vector3.UP * .22 * span
+		var center := marker.center()
 		if not marker.is_visible_in_tree() or not camera.is_position_in_frustum(center):
 			continue
 		var low := camera.unproject_position(center - Vector3.UP * marker.lift)
@@ -110,12 +122,13 @@ func pick(camera: Camera3D, mouse: Vector2, touch: bool, current := "") -> Strin
 			tied.append(id)
 	if tied.is_empty():
 		return ""
-	if current not in tied:
-		for id in tied:
-			var badge := _drops[id].badge
-			if badge and badge.visible:
-				return id
-	return tied[(tied.find(current) + 1) % tied.size()]
+	if current in tied:
+		return tied[(tied.find(current) + 1) % tied.size()]
+	var preferred := tied[0]
+	for id in tied:
+		if _drops[id].priority > _drops[preferred].priority:
+			preferred = id
+	return preferred
 
 
 # Radius and height of the leather body, gathered neck, brass tie and turned lip.

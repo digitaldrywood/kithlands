@@ -208,7 +208,36 @@ try {
   const start = await enter();
   assert.equal(start.auto_loot, clickLoot);
   const walking = process.argv.includes("--walking");
-  if (walking || process.argv.includes("--auto-run")) {
+  if (process.argv.includes("--bearing")) {
+    const [wolf, bat] = start.loot;
+    assert(wolf.near && bat.near && !start.auto_loot);
+    const gap = (f, drop) => {
+      const hero = f.party[f.leader];
+      return Math.hypot(hero.x - drop.x, hero.z - drop.z);
+    };
+    await shot("beside");
+    await page.keyboard.down("w");
+    try {
+      await frame((f) => gap(f, wolf) > 6, 7000);
+    } finally {
+      await page.keyboard.up("w");
+    }
+    await shot("behind");
+    const away = await frame(() => true);
+    assert(!away.loot.some((p) => p.near));
+    assert(gap(away, wolf) < 12 && gap(away, wolf) < gap(away, bat));
+    assert.equal(away.gold, start.gold);
+    await page.keyboard.press(lootKey);
+    await frame((f) => f.loot.some((p) => p.id === wolf.id && p.near), 9000);
+    await shot("inspecting");
+    const taken = await choose(310, 352, (f) => f.loot.length === 1);
+    assert.equal(taken.loot[0].id, bat.id);
+    assert.equal(taken.gold, start.gold + wolf.gold);
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Return to the indicated drop and leave the other intact.",
+    );
+  } else if (walking || process.argv.includes("--auto-run")) {
     const position = (f) => [f.party[f.leader].x, f.party[f.leader].z];
     const distance = (f, g) => {
       const [x, z] = position(f);
