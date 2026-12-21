@@ -79,6 +79,7 @@ func _ready() -> void:
 	veil.add_child(speaker)
 	veil.add_child(dialogue)
 	dialogue.dismissed.connect(hide)
+	dialogue.submitted.connect(_visit_almanac)
 	dialogue.lead_selected.connect(_respond)
 	visibility_changed.connect(_end_conversation)
 
@@ -117,6 +118,23 @@ func _respond(index: int) -> void:
 	_answer(index + 1)
 
 
+func _visit_almanac() -> void:
+	if not direct or not dialogue.accept.visible:
+		return
+	hide()
+	open("circle")
+	_fit()
+
+
+func _exchange_hint(id: String) -> String:
+	var towns: Dictionary = book.get("traditions", {}).get("towns", {})
+	for destination in towns:
+		var work: Dictionary = towns[destination]
+		if work.source == id:
+			return "Exchange at %s   ·   %s" % [book.places[destination].name, book.watches[int(work.watch)].name]
+	return ""
+
+
 func _conversation() -> void:
 	var local: Dictionary = book.circles[gathering]
 	var place: String = book.places[gathering].name
@@ -124,6 +142,7 @@ func _conversation() -> void:
 	var title: String = local.title
 	var detail := ""
 	var replies: Array[String] = []
+	var rest := false
 	if teaching:
 		var guide: Dictionary = sky.instructor
 		names = guide.name
@@ -136,20 +155,24 @@ func _conversation() -> void:
 		var mark := int(sky.get("mementos", {}).get(gathering, 0))
 		if mark < 0:
 			detail = "%s   ·   %d gold received" % [local.choices[-mark - 1].token, book.reward]
+			var exchange_hint := _exchange_hint(gathering)
+			if exchange_hint:
+				detail += "\n" + exchange_hint
 		elif mark == 0 and choice_a.visible:
 			var watch: Dictionary = book.watches[int(local.end)]
 			detail = "Return at %s (%02d:00) for %d gold." % [watch.name, watch.hour, book.reward]
 		elif not choice_a.visible:
 			detail = "Local time   ·   " + _time(sky.minute)
+			rest = mark > 0 and sky.get("shelter", false) and sky.watch != local.end
 	for button in [choice_a, choice_b]:
 		if button.visible:
 			replies.append(button.text)
-	var content := [names, place, title, note.text, detail, replies]
+	var content := [names, place, title, note.text, detail, replies, rest]
 	if content == last_page:
 		return
 	last_page = content
 	pending_until = 0
-	dialogue.conversation(names, place, speaker.texture, title, note.text, detail, replies)
+	dialogue.conversation(names, place, speaker.texture, title, note.text, detail, replies, rest)
 	_fit()
 
 
@@ -533,17 +556,9 @@ func _draw_page() -> void:
 		if mark < 0:
 			var a: Dictionary = c.choices[-mark - 1]
 			paper.draw_circle(Vector2(37, 399), 10, Color(a.tint), true, -1, true)
-			var hint: String = book.places[gathering].name
-			for id in book.get("traditions", {}).get("towns", {}):
-				var work: Dictionary = book.traditions.towns[id]
-				if work.source == gathering:
-					hint = (
-						"Exchange at "
-						+ book.places[id].name
-						+ "   ·   "
-						+ book.watches[int(work.watch)].name
-					)
-					break
+			var hint := _exchange_hint(gathering)
+			if not hint:
+				hint = book.places[gathering].name
 			_text(56, 405, a.token + "   ·   " + hint, IVORY, 14)
 		elif not choice_a.visible:
 			var here: bool = gathering == sky.place and sky.get("gather", false)

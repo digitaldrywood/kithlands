@@ -363,7 +363,7 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 	queue_redraw()
 
 
-func conversation(speaker: String, place: String, portrait: Texture2D, title: String, message: String, detail: String, replies: Array[String]) -> void:
+func conversation(speaker: String, place: String, portrait: Texture2D, title: String, message: String, detail: String, replies: Array[String], rest := false) -> void:
 	begin({"name": speaker}, portrait, false, place)
 	var y := _write(title, 116, 24, INK, MARGIN, BODY, true) + 10
 	y = _write(message, y, 19) + 17
@@ -382,7 +382,13 @@ func conversation(speaker: String, place: String, portrait: Texture2D, title: St
 			lead_buttons.append(button)
 			y += 55
 	back.text = "Farewell"
-	back.position = Vector2(146, y + 20)
+	if rest:
+		accept.text = "Rest options"
+		accept.position = Vector2(28, y + 20)
+		accept.size = Vector2(216, 48)
+		accept.disabled = false
+		accept.show()
+	back.position = Vector2(264 if rest else 146, y + 20)
 	back.size = Vector2(168, 48)
 	back.show()
 	height = y + 90

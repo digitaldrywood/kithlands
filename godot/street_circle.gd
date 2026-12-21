@@ -80,7 +80,7 @@ static func advance(
 	if side < 0:
 		a.cue.visible = met and mark >= 0 and watch == int(c.begin if mark == 0 else c.end)
 		if a.cue.visible:
-			a.cue.text = c.hosts[0] + "  ·  Talk" if mark == 0 else "Keepsake"
+			a.cue.text = c.hosts[0] + ("  ·  Talk" if mark == 0 else "  ·  Collect")
 	a.pin.visible = mark < 0
 	if mark < 0:
 		var tint := Color(c.choices[-mark - 1].tint)

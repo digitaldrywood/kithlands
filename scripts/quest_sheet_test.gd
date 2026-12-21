@@ -14,9 +14,10 @@ func _local_stories() -> void:
 	panel.ordered.connect(func(value): commands.append(value))
 	var almanac: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_almanac.json"))
 	almanac.circles = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
+	almanac.traditions = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_traditions.json"))
 	for id in almanac.circles:
 		var story: Dictionary = almanac.circles[id]
-		var state := {"place": id, "watch": story.begin, "gather": true, "minute": 480}
+		var state := {"place": id, "watch": story.begin, "gather": true, "minute": 480, "shelter": true, "look": ""}
 		panel.refresh(state.duplicate(true), almanac)
 		panel.direct = "circle"
 		panel.paper.hide()
@@ -34,9 +35,21 @@ func _local_stories() -> void:
 		state.mementos = {id: 2}
 		panel.refresh(state.duplicate(true), almanac)
 		assert(sheet.lead_buttons.is_empty() and panel.note.text.contains(story.choices[1].label))
+		state.shelter = false
+		panel.refresh(state.duplicate(true), almanac)
+		assert(not sheet.accept.visible)
+		state.shelter = true
+		panel.refresh(state.duplicate(true), almanac)
+		assert(sheet.accept.visible and not sheet.accept.get_rect().intersects(sheet.back.get_rect()))
+		sheet.accept.pressed.emit()
+		assert(panel.paper.visible and panel.visible and not sheet.visible and commands.size() == 1)
+		panel.hide()
+		panel.direct = "circle"
+		panel.paper.hide()
+		panel.open("circle")
 		state.watch = story.end
 		panel.refresh(state.duplicate(true), almanac)
-		assert(sheet.lead_buttons.size() == 1 and panel.note.text == story.choices[1].reply)
+		assert(not sheet.accept.visible and sheet.lead_buttons.size() == 1 and panel.note.text == story.choices[1].reply)
 		sheet.lead_buttons[0].pressed.emit()
 		assert(commands.back() == "sky:circle:" + id + ":return")
 		state.mementos[id] = -2

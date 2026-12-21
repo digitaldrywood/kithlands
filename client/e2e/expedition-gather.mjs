@@ -268,84 +268,115 @@ try {
     await page.mouse.click(1024, 443);
     await frame((f) => f.sky.mementos?.[start.sky.place] === 1);
     await shot("return-watch");
-    await page.keyboard.press("Escape");
-    await shot("field");
-    await page.mouse.move(210, 415);
-    await page.waitForTimeout(350);
-    assert.equal(await cursor(), "pointer");
-    await page.mouse.click(210, 415);
-    await shot("mentor");
-    await page.keyboard.press("Escape");
-    await page.keyboard.press("l");
-    await shot("almanac");
-    await page.keyboard.press("Escape");
-    await page.mouse.move(814, 428);
-    await shot("discover");
-    assert.equal(await cursor(), "pointer");
-    await page.mouse.move(636, 480);
-    await page.waitForTimeout(350);
-    assert.equal(await cursor(), "default");
-    assert((await step({ init: true })).available.includes("mint"));
-    const [arrival] = await Promise.all([
-      frame((f) =>
-        f.events?.some((e) => e.kind === "review_trade" && e.target === "mint"),
-      ),
-      page.mouse.click(814, 428),
-    ]);
-    assert.equal(mint(arrival)?.missing_trade, "Herbalism");
-    assert.deepEqual(arrival.party[0].primaries, []);
-    await shot("trade");
-    await page.mouse.click(861, 582);
-    const learned = await frame((f) =>
-      f.party[0].primaries.includes("Herbalism"),
-    );
-    assert(mint(learned) && !mint(learned).missing_trade);
-    await page.keyboard.press("Escape");
-    await shot("learned");
-    await page.keyboard.press("k");
-    await page.waitForTimeout(450);
-    await page.mouse.click(913, 126);
-    await shot("field-guide");
-    if (process.argv.includes("--release")) {
-      await page.mouse.dblclick(960, 582, { delay: 90 });
-      await shot("repeat-click");
-      assert.deepEqual((await step({ init: true })).party[0].primaries, [
-        "Herbalism",
+    if (process.argv.includes("--keepsake")) {
+      await page.mouse.click(942, 495);
+      await shot("rest-options");
+      const [dusk] = await Promise.all([
+        frame((f) => f.sky.watch === 2),
+        page.mouse.click(712, 325),
       ]);
-      await page.mouse.click(861, 582);
-      await shot("review-release");
-      await page.mouse.click(745, 582);
-      await shot("kept");
-      assert.deepEqual((await step({ init: true })).party[0].primaries, [
-        "Herbalism",
+      assert.equal(dusk.sky.mementos[start.sky.place], 1);
+      assert.equal(dusk.gold, start.gold);
+      await shot("collect");
+      await page.mouse.move(212, 540);
+      await page.waitForTimeout(350);
+      assert.equal(await cursor(), "pointer");
+      await page.mouse.click(212, 540);
+      await shot("reply");
+      const [paid] = await Promise.all([
+        frame((f) => f.sky.mementos?.[start.sky.place] === -1),
+        page.keyboard.press("1"),
       ]);
+      assert.equal(paid.gold, start.gold + 3);
+      await shot("keepsake");
+      await page.keyboard.press("1");
+      await page.keyboard.press("Escape");
+      await shot("claimed");
+      assert.equal((await step({ init: true })).gold, paid.gold);
+      assert.deepEqual(errors, []);
+      console.log("PASS · rest at camp, return at dusk and collect once");
+    } else {
+      await page.keyboard.press("Escape");
+      await shot("field");
+      await page.mouse.move(210, 415);
+      await page.waitForTimeout(350);
+      assert.equal(await cursor(), "pointer");
+      await page.mouse.click(210, 415);
+      await shot("mentor");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("l");
+      await shot("almanac");
+      await page.keyboard.press("Escape");
+      await page.mouse.move(814, 428);
+      await shot("discover");
+      assert.equal(await cursor(), "pointer");
+      await page.mouse.move(636, 480);
+      await page.waitForTimeout(350);
+      assert.equal(await cursor(), "default");
+      assert((await step({ init: true })).available.includes("mint"));
+      const [arrival] = await Promise.all([
+        frame((f) =>
+          f.events?.some(
+            (e) => e.kind === "review_trade" && e.target === "mint",
+          ),
+        ),
+        page.mouse.click(814, 428),
+      ]);
+      assert.equal(mint(arrival)?.missing_trade, "Herbalism");
+      assert.deepEqual(arrival.party[0].primaries, []);
+      await shot("trade");
       await page.mouse.click(861, 582);
+      const learned = await frame((f) =>
+        f.party[0].primaries.includes("Herbalism"),
+      );
+      assert(mint(learned) && !mint(learned).missing_trade);
+      await page.keyboard.press("Escape");
+      await shot("learned");
+      await page.keyboard.press("k");
       await page.waitForTimeout(450);
-      await page.mouse.click(960, 527);
-      const released = await frame((f) => f.party[0].primaries.length === 0);
-      assert.equal(mint(released)?.missing_trade, "Herbalism");
-      await shot("released");
-      await page.mouse.click(861, 582);
-      await frame((f) => f.party[0].primaries.includes("Herbalism"));
+      await page.mouse.click(913, 126);
+      await shot("field-guide");
+      if (process.argv.includes("--release")) {
+        await page.mouse.dblclick(960, 582, { delay: 90 });
+        await shot("repeat-click");
+        assert.deepEqual((await step({ init: true })).party[0].primaries, [
+          "Herbalism",
+        ]);
+        await page.mouse.click(861, 582);
+        await shot("review-release");
+        await page.mouse.click(745, 582);
+        await shot("kept");
+        assert.deepEqual((await step({ init: true })).party[0].primaries, [
+          "Herbalism",
+        ]);
+        await page.mouse.click(861, 582);
+        await page.waitForTimeout(450);
+        await page.mouse.click(960, 527);
+        const released = await frame((f) => f.party[0].primaries.length === 0);
+        assert.equal(mint(released)?.missing_trade, "Herbalism");
+        await shot("released");
+        await page.mouse.click(861, 582);
+        await frame((f) => f.party[0].primaries.includes("Herbalism"));
+      }
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(450);
+      await page.mouse.move(770, 410);
+      await shot("gather");
+      assert.equal(await cursor(), "pointer");
+      const [harvest] = await Promise.all([
+        frame((f) => !f.available.includes("mint")),
+        page.mouse.click(770, 410, { button: "right" }),
+      ]);
+      assert(!harvest.nearby.some((o) => o.id === "mint"));
+      await shot("done");
+      assert.equal(await cursor(), "default");
+      const saved = await step({ init: true });
+      assert.equal(saved.inventory.find((i) => i.id === "mint")?.quantity, 1);
+      assert.deepEqual(errors, []);
+      console.log(
+        "PASS · conversation by body click, trade review, training and first harvest",
+      );
     }
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(450);
-    await page.mouse.move(770, 410);
-    await shot("gather");
-    assert.equal(await cursor(), "pointer");
-    const [harvest] = await Promise.all([
-      frame((f) => !f.available.includes("mint")),
-      page.mouse.click(770, 410, { button: "right" }),
-    ]);
-    assert(!harvest.nearby.some((o) => o.id === "mint"));
-    await shot("done");
-    assert.equal(await cursor(), "default");
-    const saved = await step({ init: true });
-    assert.equal(saved.inventory.find((i) => i.id === "mint")?.quantity, 1);
-    assert.deepEqual(errors, []);
-    console.log(
-      "PASS · conversation by body click, trade review, training and first harvest",
-    );
   }
 } catch (error) {
   if (page) await page.screenshot({ path: join(dir, "failed.png") });
