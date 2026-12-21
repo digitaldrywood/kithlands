@@ -328,6 +328,17 @@ func _run() -> void:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
 		_check_tables(region, id)
+		if id in ["alden", "fenn"]:
+			var net: String = "origin_" + id + "_6"
+			_check(region._net_site == net, id + " net site")
+			region._lift_net({"gathering": net, "duration": 1.5, "remaining": .75})
+			_check(is_equal_approx(region._net_ropes.scale.y, .73) and region._net_catch.visible, id + " partial lift")
+			region._lift_net({"origin_step": 6})
+			_check(region._net_ropes.position.y == 0. and region._net_catch.position.y == 0., id + " cancelled lift")
+			region._lift_net({"origin_step": 7})
+			_check(not region._net_catch.visible and region._net_ropes.position.y > .8, id + " emptied net")
+		else:
+			_check(region._net_ropes == null, id + " retained fishing net")
 		_check_dials(region, id)
 		_check((region.refuge_school != null) == (id == "fenn"), id + " resident clearance lifecycle")
 		var posts = region._outposts

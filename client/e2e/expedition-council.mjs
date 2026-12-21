@@ -1632,6 +1632,42 @@ async function run() {
     await shot("pledge-history");
     await page.mouse.click(352, 181);
     await shot("pledge-receipt");
+    if (process.argv.includes("--fieldwork")) {
+      await press("Escape");
+      const step = async (input) => {
+        const response = await fetch(base + "/step?slot=1", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+        assert(response.ok);
+        return response.json();
+      };
+      const { world, path } = await step({ init: true });
+      assert(!path?.length);
+      const site = world.sites.find((s) => story.action === "use:" + s.id);
+      assert(site, story.action);
+      await step({ go: true, x: site.x - 1.25, z: site.z + 1.1 });
+      await frame(
+        (f) => !f.path?.length && f.nearby?.some((s) => s.id === site.id),
+        45000,
+      );
+      await shot("work");
+      await press("h");
+      await shot("clear");
+      await press("h");
+      const completed = frame(
+        (f) => f.story?.action && f.story.action !== story.action,
+      );
+      const lifting = frame((f) => f.gathering === site.id && f.remaining > 0);
+      await press("f");
+      await lifting;
+      await shot("lifting");
+      const after = await completed;
+      assert.equal(after.origin_step, 7);
+      assert(!after.path?.length);
+      assert.equal(after.story.promise, story.promise);
+      await shot("finished");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS", hero, result.reward);
   }

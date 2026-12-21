@@ -411,28 +411,99 @@ def spindle_hand(reef):
     shaft(front * 0.049, front * 0.072, 0.033, edge, 8, 0.013)
 
 
-def net():
-    for x in [-0.6, 0.6]:
-        post(x, 0, 0, 1.52, 0.068, oak[2])
-        band(x, 1.33, 0, 0.077, rope, 0.04)
-    for n in range(9):
-        x = -0.56 + n * 0.14
-        dy = 0.62 * x * x
-        shaft((x, 0.12 + dy, 0), (x, 1.126 + dy, 0), 0.014, linen)
-        if n % 2 == 0:
-            oval((x, 1.153 + dy, 0), 0.085, 0.11, 0.073, rope)
-        if n < 8:
-            for i in range(7):
-                y = 0.12 + i * 0.166
-                shaft(
-                    (x, y + dy, 0),
-                    (x + 0.14, y + 0.62 * (x + 0.14) ** 2, 0),
-                    0.014,
-                    linen,
-                )
-    oval((0, 0.697, 0.124), 0.347, 0.129, 0.087, "80b9ba")
-    box((-0.364, 0.69, 0.12), (0.238, 0.217, 0.031), pearl, 0, 0.72)
-    gem((0.21, 0.724, 0.208), 0.034, 0.044, ink)
+def net(reef):
+    twine = "669388" if reef else "966536"
+    tether = "c3dfbd" if reef else rope
+
+    def knot(i, j):
+        slack = 1 - (i / 4) ** 2
+        sag = 0.30 + (0.033 * i if reef else 0)
+        return V((i * 0.18, 0.45 + j * 0.143 - slack * sag, slack * (8 - j) * 0.033))
+
+    for side in [-1, 1]:
+        x = side * 0.72
+        post(x, -0.04, 0, 1.84, 0.094, "394d4c" if reef else oak[2], 0.064)
+        post(x, 1.78, 0, 0.024, 0.065, "92ae90" if reef else rope)
+        for j in [0, 8]:
+            p = knot(side * 4, j)
+            post(x, p.y - 0.076, 0, 0.152, 0.104, twine)
+            for dy in [-0.05, 0.016, 0.054]:
+                post(x, p.y + dy, 0, 0.026, 0.11, tether)
+    name = "fennTrace6" if reef else "aldenTrace6"
+    bake(name)
+    for i in range(-4, 4, 2):
+        for j in [0, 8]:
+            shaft(knot(i, j), knot(i + 2, j), 0.029, tether, 6)
+    for i in [-3, -1, 1, 3]:
+        p = (knot(i - 1, 8) + knot(i + 1, 8)) / 2
+        oval(p, 0.074, 0.103, 0.076, "ce8463" if reef else "d79c59")
+        post(p.x, p.y - 0.018, p.z, 0.036, 0.077, linen)
+        gem(knot(i + 1, 0), 0.06, 0.09, iron)
+    for j in range(8):
+        for i in range(-4 + j % 2, 5, 2):
+            for end in [i - 1, i + 1]:
+                if abs(end) > 4:
+                    continue
+                if reef and abs(i + end) <= 3 and 3 <= j <= 5:
+                    continue
+                shaft(knot(i, j), knot(end, j + 1), 0.013, twine, 5)
+
+    bake(name + "Ropes")
+    if reef:
+        for i in [-1, 1]:
+            p = knot(0, 6)
+            q = p + V((0.134 * i, -0.155, 0.052))
+            shaft(p, q, 0.02, tether, 6)
+            for n in [-1, 0, 1]:
+                shaft(q, q + V((n * 0.047, -0.105 + 0.035 * n, n * 0.031)), 0.012, linen, 4, 0.004)
+        for i, j, lean in [(-2, 4, -0.13), (-1, 1, 0.09), (1, 3, 0.12), (2, 4, 0.05)]:
+            p = knot(i, j)
+            blade = [
+                p + V((-0.09, -0.038, 0)),
+                p + V((0.02, -0.12, 0)),
+                p + V((0.105, 0.017, 0)),
+                p + V((lean, 0.25, 0)),
+            ]
+            for side in [-1, 1]:
+                tip = p + V((0.012, 0.03, side * 0.094))
+                for k, color in enumerate(["bdffbc", "096648", "23d968", "83ff81"]):
+                    edge = (blade[k - 1], blade[k])
+                    face(color, *edge[::side], tip)
+                gem(tip, 0.022, 0.061, "f1ffd2")
+        return
+
+    center = knot(0, 4)
+    previous = []
+    for x, lift, r in [
+        (-0.57, 0.045, 0.018), (-0.34, 0.012, 0.055), (-0.18, 0, 0.115),
+        (0.04, 0, 0.168), (0.24, 0.008, 0.147), (0.37, 0.014, 0.093),
+        (0.466, 0.01, 0.015),
+    ]:
+        row = [
+            center + V((x, lift + r * cos(k * tau / 10), r * 0.73 * sin(k * tau / 10)))
+            for k in range(10)
+        ]
+        if previous:
+            for k in range(10):
+                color = ["a8ced6", "cff1fa", "659597", "b17461", "ced9c4"][min(k, 9 - k)]
+                face(color, previous[k], previous[(k + 1) % 10], row[(k + 1) % 10], row[k])
+        else:
+            face(iron, *reversed(row))
+        previous = row
+    face(iron, *previous)
+    for side in [-1, 1]:
+        shaft(center + V((-0.335, 0.02, 0)), center + V((-0.55, 0.04 + side * 0.136, 0)), 0.059, "607d77", 6, 0.014)
+        eye = center + V((0.32, 0.047, side * 0.078))
+        gem(eye, 0.038, 0.04, brass)
+        gem(eye + V((0, 0, side * 0.018)), 0.026, 0.028, ink)
+        shaft(center + V((0.21, 0, side * 0.104)), center + V((0.049, -0.106, side * 0.154)), 0.043, "b67956", 6, 0.009)
+        for i in range(5):
+            gem(center + V((0.15 - i * 0.073, 0.072 + 0.018 * (i % 2), side * (0.105 - 0.013 * abs(i - 2)))), 0.016, 0.014, ink)
+    shaft(center + V((-0.046, 0.116, 0)), center + V((-0.155, 0.249, 0)), 0.061, "4f7776", 6, 0.013)
+    wire = [(-0.51, -0.082, 0), (-0.49, -0.215, 0.075), (-0.39, -0.336, 0.189),
+            (-0.22, -0.443, 0.235), (-0.163, -0.585, 0.303), (-0.296, -0.71, 0.38)]
+    for a, b in zip(wire, wire[1:]):
+        shaft(center + V(a), center + V(b), 0.021, "ffc148", 6)
 
 
 def petal(p, reach, side, tip, c):
@@ -964,8 +1035,8 @@ def build():
     frame()
     wheel(0, 0.78, 0.204, 0.538)
     bake("aldenTrace4")
-    net()
-    bake("aldenTrace6")
+    net(reef=False)
+    bake("aldenTrace6Catch")
     bell()
     bake("aldenTrace8")
     for z in [-0.452, 0.452]:
@@ -1065,8 +1136,8 @@ def build():
     bake("fennTrace2")
     spindle_hand(True)
     bake("fennPointer")
-    net()
-    bake("fennTrace6")
+    net(reef=True)
+    bake("fennTrace6Catch")
     for name, c in [("mira", "588ed2"), ("fenn", "48b6af")]:
         retort(c)
         bake(name + "Trace8")

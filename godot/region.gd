@@ -143,6 +143,9 @@ var _pearl_displays: Array[Transform3D] = []
 var footing := preload("res://field_footing.gd").new()
 var land_keys: Array[String] = []
 var _active_land := ""
+var _net_site := ""
+var _net_ropes: MeshInstance3D
+var _net_catch: MeshInstance3D
 var renewal: MeshInstance3D
 var _season := -1
 var _orchard_coals := 0
@@ -654,6 +657,9 @@ func _stream_homeland(point: Vector3) -> void:
 		_trial_dials = null
 		_gear_board = ""
 		millwheels.clear()
+		_net_site = ""
+		_net_ropes = null
+		_net_catch = null
 		renewal = null
 		_season = -1
 		bridge_lights = null
@@ -907,6 +913,8 @@ func refresh(data: Dictionary) -> void:
 		set_orchard_chapter(int(data.get("origin_step", 0)))
 	if _trial_dials:
 		_set_dials(data.get("gear_board", ""))
+	if _net_ropes:
+		_lift_net(data)
 	if renewal:
 		restore_site(int(data.get("renewal", 0)), int(data.get("tending", 0)))
 	residents.fellow.refresh(data, indoors())
@@ -1053,6 +1061,32 @@ static func patrol_remains(site: Dictionary, patrol: Dictionary, grade: RefCount
 	return remains
 
 
+func _hang_net(site_id: String, evidence: String, pose: Transform3D) -> void:
+	_net_site = site_id
+	var rack := Node3D.new()
+	rack.transform = pose
+	_scenery(rack)
+	_net_ropes = MeshInstance3D.new()
+	_net_catch = MeshInstance3D.new()
+	for part in [_net_ropes, _net_catch]:
+		part.mesh = library[evidence + ("Ropes" if part == _net_ropes else "Catch")]
+		part.material_override = materials.Craft
+		part.visibility_range_end = 31.
+		rack.add_child(part)
+		story_bounds[site_id] = story_bounds[site_id].merge(pose * part.mesh.get_aabb())
+
+
+func _lift_net(data: Dictionary) -> void:
+	var lifted := int(data.get("origin_step", 0)) > 6
+	var pull := 1. if lifted else 0.
+	if not lifted and data.get("gathering", "") == _net_site and data.get("duration", 0.) > 0.:
+		pull = smoothstep(0., 1., 1. - float(data.remaining) / float(data.duration))
+	_net_ropes.scale.y = 1. - .54 * pull
+	_net_ropes.position.y = 1.594 * (1. - _net_ropes.scale.y)
+	_net_catch.position.y = .45 * pull
+	_net_catch.visible = not lifted
+
+
 func _mount_dials(pose: Transform3D, mesh: Mesh) -> void:
 	var hands := MultiMesh.new()
 	hands.transform_format = MultiMesh.TRANSFORM_3D
@@ -1107,6 +1141,8 @@ func story_site(site: Dictionary) -> void:
 					offset = 0.
 				var pose := place(evidence, x, z + offset, 1, -.18)
 				story_bounds[site.id] = pose * (library[evidence] as Mesh).get_aabb()
+				if library.has(evidence + "Ropes") and library.has(evidence + "Catch"):
+					_hang_net(site.id, evidence, pose)
 				if evidence.ends_with("Trace2") and library.has(site.story + "Pointer"):
 					_mount_dials(pose, library[site.story + "Pointer"])
 				if evidence in ["rookTrace4", "fennTrace9"]:
