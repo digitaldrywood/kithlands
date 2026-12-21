@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Surviving overlapping attacks
+
+In fc5d0385 the [desktop warning](proofs/expedition-combo-Hw8E3Kju/desktop.webp) and [portrait touch warning](proofs/expedition-combo-Hw8E3Kju/touch.webp) show the server’s combined damage below the escape instruction when one exposed hero would die if all hits landed. Combo counts down to the first hit. Lethal means the first hit alone could kill. The extra line stays off for multiple exposed heroes or insufficient width. The party frames and individual tooltips still apply.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22836 --chain --break-chain --hold-warning` and replaced --hold-warning with --tall for emulated touch. Inspected both warnings before and after Daze. With 74 HP, Alden interrupted the 45 damage cast and survived the 29 damage follow-up. Both inputs selected the Iron Steward without walking. Ran `godot --headless --path godot --script "$PWD/scripts/field_notice_test.gd" --quit-after 150`, `go test ./cmd/mill_preview -run '^TestImpact' -count=1` in server, five client tests, the client build and Prettier. Automated input cannot establish human reaction time.
+
 ## December 21 · Pectoral fin movement
 
 In c140fb73 the [pennantfish](proofs/expedition-fins-lmaEi0LR/fish.webp) rotate their paired fins around the gill plate. Compare [seven points in the stroke](proofs/expedition-fins-lmaEi0LR/stroke.webp), original above and revised below. The WebGL check in `node client/e2e/expedition-shoal.mjs` samples 201 angles for attachment drift, edge lengths, mirrored movement and normal rotation before body flex. Lateral reach ranged from 0.133 to 0.189 model units. The playable pack grew by 400 bytes before compression.
