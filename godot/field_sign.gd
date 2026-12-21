@@ -158,14 +158,19 @@ static func enemy_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2]) -
 	if not bounds.has_area() or scale <= 0.:
 		tag.hide()
 		return
+	var origin := bounds.position
+	if bounds.size.x > screen.size.x or not screen.has_point(bounds.get_center()):
+		tag.hide()
+		return
+	bounds.position.x = clampf(origin.x, screen.position.x, screen.end.x - bounds.size.x)
 	for index in 4:
 		if not screen.encloses(bounds):
 			break
 		if _clear(bounds, areas):
-			if index:
+			if bounds.position != origin:
 				var at := tag.global_position
 				var pixels := camera.unproject_position(at).distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
-				tag.offset.y = row * index / maxf(.001, pixels * scale)
+				tag.offset = (bounds.position - origin) * Vector2(1., -1.) / maxf(.001, pixels * scale)
 			tag.show()
 			areas.append(bounds)
 			return

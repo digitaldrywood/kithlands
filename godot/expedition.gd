@@ -1574,6 +1574,8 @@ func receive(data: Dictionary) -> void:
 
 	atlas.tracked = hud.tracked
 	atlas.update_state(data)
+	if not enemy_names.is_empty() or not enemy_warnings.is_empty():
+		_place_battle_captions(0.)
 	link.survey_revision = atlas.fog.revision
 	draw_route(hero, data.path)
 	for hit in Feedback.flights(data.events, actors):
@@ -2226,6 +2228,44 @@ func _combat_ease(dt: float) -> float:
 	return 1. - exp(-6. * elapsed)
 
 
+func _place_battle_captions(dt: float) -> void:
+	# Ordinary names yield to the party panel as the camera moves. Cast
+	# warnings and the selected target have their own presentation.
+	if booted and (envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
+		var panel := Rect2(Vector2.ZERO, hud.journal_button.get_rect().end)
+		if not hud.journal_button.visible:
+			panel.size.y = hud.march.get_rect().end.y
+		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
+		panel.size *= hud.sheet.scale
+		var reserved: Array[Rect2] = [panel]
+		if hud.visible and hud.pack.is_visible_in_tree():
+			for area: Rect2 in hud.overlay_areas:
+				reserved.append(Rect2(area.position * hud.sheet.scale, area.size * hud.sheet.scale))
+			var left: float = maxf(0., hud.bar_start - 36.)
+			var top: float = hud.pack.position.y - 30.
+			var size := Vector2(hud.pack.get_rect().end.x - left + 8., hud.sheet.size.y - top)
+			reserved.append(Rect2(Vector2(left, top) * hud.sheet.scale, size * hud.sheet.scale))
+		var marker := preload("res://field_reticle.gd").marker_rect(self)
+		if marker.has_area():
+			reserved.append(marker)
+		reserved.append_array(Sign.clearances(camera, state.party, actors))
+		if not enemy_warnings.is_empty():
+			for button in [hud.target, hud.pursue]:
+				if button.is_visible_in_tree():
+					reserved.append(button.get_global_rect())
+			var warning_age := link.frame_age(state, hud.age, dt) if dt > 0. else 0.
+			for warning in enemy_warnings:
+				if is_instance_valid(warning) and warning.update_warning(warning_age):
+					Sign.cast_caption(camera, warning.badge, reserved, hud.touch)
+		if envoy.show_name:
+			if atlas.is_visible_in_tree() and not atlas.expanded:
+				reserved.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
+			envoy.caption(camera, reserved)
+		for tag in enemy_names:
+			if is_instance_valid(tag):
+				Sign.enemy_caption(camera, tag, reserved)
+
+
 func _follow_party(dt: float) -> void:
 	var framing_ease := _combat_ease(dt)
 	if dt == 0. and combat_leader:
@@ -2545,41 +2585,7 @@ func _follow_party(dt: float) -> void:
 			if land.visible and not land.residents.captions.is_empty():
 				var leader: Node3D = actors[state.party[int(state.leader)].id]
 				Sign.arrange_captions(camera, land.residents.captions, leader)
-	# Ordinary names yield to the party panel as the camera moves. Cast
-	# warnings and the selected target have their own presentation.
-	if booted and (envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
-		var panel := Rect2(Vector2.ZERO, hud.journal_button.get_rect().end)
-		if not hud.journal_button.visible:
-			panel.size.y = hud.march.get_rect().end.y
-		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
-		panel.size *= hud.sheet.scale
-		var reserved: Array[Rect2] = [panel]
-		if hud.visible and hud.pack.is_visible_in_tree():
-			for area: Rect2 in hud.overlay_areas:
-				reserved.append(Rect2(area.position * hud.sheet.scale, area.size * hud.sheet.scale))
-			var left: float = maxf(0., hud.bar_start - 36.)
-			var top: float = hud.pack.position.y - 30.
-			var size := Vector2(hud.pack.get_rect().end.x - left + 8., hud.sheet.size.y - top)
-			reserved.append(Rect2(Vector2(left, top) * hud.sheet.scale, size * hud.sheet.scale))
-		var marker := preload("res://field_reticle.gd").marker_rect(self)
-		if marker.has_area():
-			reserved.append(marker)
-		reserved.append_array(Sign.clearances(camera, state.party, actors))
-		if not enemy_warnings.is_empty():
-			for button in [hud.target, hud.pursue]:
-				if button.is_visible_in_tree():
-					reserved.append(button.get_global_rect())
-			var warning_age := link.frame_age(state, hud.age, dt) if dt > 0. else 0.
-			for warning in enemy_warnings:
-				if is_instance_valid(warning) and warning.update_warning(warning_age):
-					Sign.cast_caption(camera, warning.badge, reserved, hud.touch)
-		if envoy.show_name:
-			if atlas.is_visible_in_tree() and not atlas.expanded:
-				reserved.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
-			envoy.caption(camera, reserved)
-		for tag in enemy_names:
-			if is_instance_valid(tag):
-				Sign.enemy_caption(camera, tag, reserved)
+	_place_battle_captions(dt)
 	if booted:
 		climate.camera_depth(camera.position.distance_to(focus), camera.far)
 	# Reuse the portrait light for diffuse reef and lava bounce. Keep

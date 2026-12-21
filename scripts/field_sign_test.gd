@@ -129,6 +129,16 @@ func _run() -> void:
 				assert(not actual.intersects(enemy_area[previous]))
 		Sign.enemy_caption(camera, name_tag, [])
 		assert(name_tag.visible and name_tag.offset.is_zero_approx())
+		var screen := root.get_visible_rect()
+		for edge in [8., screen.end.x - 8.]:
+			name_tag.position = camera.project_position(Vector2(edge, screen.get_center().y), 4.)
+			var labels: Array[Rect2] = []
+			Sign.enemy_caption(camera, name_tag, labels)
+			assert(name_tag.visible and screen.encloses(Sign.caption_bounds(camera, name_tag)))
+			assert(labels[0].is_equal_approx(Sign.caption_bounds(camera, name_tag)))
+		name_tag.position = camera.project_position(Vector2(-10., screen.get_center().y), 4.)
+		Sign.enemy_caption(camera, name_tag, [])
+		assert(not name_tag.visible)
 		name_tag.queue_free()
 	var instructor := Label3D.new()
 	root.add_child(instructor)
