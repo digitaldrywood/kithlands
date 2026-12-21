@@ -380,7 +380,7 @@ def culture():
     craft.paddle()
     bake("FamilyWheel")
     origin_cinder.build()
-    bake("Cinder")
+    bake("Cinder", face_uv=origin_cinder.blade_uv)
     for i in range(6):
         d = radial(i * tau / 6)
         shaft(d * 0.262, d * 0.369 + up * 0.41, 0.15, pick(oak), 6)

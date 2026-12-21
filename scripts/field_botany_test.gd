@@ -28,6 +28,8 @@ func _initialize() -> void:
 				if not vertices[i].is_finite() or not normals[i].is_finite() or normals[i].length() < 0.9:
 					return fail("Broken geometry on " + kind)
 			var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+			if kind == "Cinder" and not _orchard_blades(data[Mesh.ARRAY_TEX_UV], indices):
+				return fail("Cinder leaves need independent veins from bud to tip")
 			if kind == "Caldera" and not _vent_faces(vertices, normals, colors, indices):
 				return fail("Caldera needs a separate molten center surrounded by inward-facing rock")
 			if kind == "Scallop" and not _pearl(vertices, normals, colors, indices):
@@ -101,6 +103,23 @@ func _initialize() -> void:
 	weather.free()
 	print("Verified vegetation, basalt and isolated materials ", counts)
 	quit()
+
+
+func _orchard_blades(uv: Variant, indices: PackedInt32Array) -> bool:
+	if not uv is PackedVector2Array or uv.is_empty():
+		return false
+	var blades := 0
+	for i in range(0, indices.size(), 3):
+		var a: Vector2 = uv[indices[i]]
+		var b: Vector2 = uv[indices[i + 1]]
+		var c: Vector2 = uv[indices[i + 2]]
+		if maxf(a.x, maxf(b.x, c.x)) < .001:
+			continue
+		var area := absf((b - a).cross(c - a))
+		if area < .42 or area > .58:
+			return false
+		blades += 1
+	return blades == 48 * 12 * 2
 
 
 func _vent_faces(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:

@@ -56,7 +56,7 @@ def export(name):
         filepath=str(out / (name + ".glb")),
         export_format="GLB",
         export_yup=True,
-        export_texcoords=False,
+        export_texcoords=name == "region_origins",
     )
 
 
@@ -86,6 +86,7 @@ def make_mesh(name, coords, faces, colors):
     mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
+    return mesh
 
 
 geometry = []
@@ -95,7 +96,7 @@ def face(c, *ps):
     geometry.append((c, ps))
 
 
-def bake(name):
+def bake(name, face_uv=None):
     indices = {}
     faces = []
     colors = []
@@ -111,7 +112,14 @@ def bake(name):
                 colors.extend(rgb(tint))
             poly.append(indices[key])
         faces.append(poly)
-    make_mesh(name, coords, faces, colors)
+    mesh = make_mesh(name, coords, faces, colors)
+    if face_uv:
+        layer = mesh.uv_layers.new(name="Leaf", do_init=False)
+        for poly, (tint, points) in zip(mesh.polygons, geometry, strict=True):
+            uv = face_uv(tint, points)
+            if uv:
+                for index, pair in zip(poly.loop_indices, uv, strict=True):
+                    layer.data[index].uv = pair
     geometry.clear()
 
 

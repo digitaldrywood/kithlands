@@ -214,18 +214,19 @@ void vertex(){
 // A tall copse close to the camera can hide the road on either side of
 // the narrow party sight cones. Drop only high foreground branches. Keep
 // the understorey, the far bank, buildings and shadow pass intact.
-bool foreground_growth(vec3 p,vec3 eye,vec3 forward,vec2 pixel,mat4 projection){
+bool foreground_growth(vec3 p,vec3 eye,mat3 view,vec2 pixel,mat4 projection){
 	if(field_lead.w<=0. || projection[3][3]>.5) return false;
 	float high=p.y-field_lead.y;
 	if(high<=-.54) return false;
 	vec3 path=field_lead.xyz-eye;
 	float squared=max(.001,dot(path,path));
-	float facing=dot(path,forward);
-	if(facing<=0.) return false;
+	vec3 leader=view*path;
+	if(leader.z>=-.001) return false;
 	float along=dot(p-eye,path)/squared;
 	if(along>.78) return false;
 	float amount=(1.-smoothstep(.61,.78,along))*smoothstep(-.54,.28,high);
-	amount*=smoothstep(0.,.16,facing*facing/squared);
+	vec2 projected=abs(leader.xy*vec2(projection[0][0],projection[1][1]));
+	amount*=1.-smoothstep(-leader.z,-1.18*leader.z,max(projected.x,projected.y));
 	return amount>fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
 }
 vec2 lava_flow(vec2 at, float clock){
@@ -263,7 +264,7 @@ vec3 nursery_light(vec3 pane, vec3 eye, float grain_value){
 void fragment(){
 	if(tabletop && cutting.w>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
-	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,-INV_VIEW_MATRIX[2].xyz,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,mat3(VIEW_MATRIX),FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 clearance=vec2(1.44,6.25);
 	if(nursery) clearance=COLOR.r>.79 ? vec2(6.25,10.24) : vec2(.64,1.96);
 	bool upper=(framed && cutting.w>.22) || (spring && cutting.w>.41 && dot(cutting.xy,cutting.xy)<1.);
@@ -556,7 +557,28 @@ void fragment(){
 			// veins and notches travel with the vertex wind motion.
 			vec4 leaf=texture(canopy_or_bed,position.xz*.46+position.y*vec2(.31,.19));
 			bool wood=COLOR.r>COLOR.g*1.24 && COLOR.b<COLOR.g*.81 && COLOR.r<.19;
-			if(!wood && position.y>1.23){
+			if(cinder && UV.x>.001){
+				float side=UV.x*2.-1.;
+				float midrib=abs(side);
+				float spread=min(UV.y/.43,(1.-UV.y)/.57);
+				float width=max(.001,spread*(1.-.23*spread*spread*spread));
+				float edge=midrib/width;
+				float scale=max(fwidth(UV.x),fwidth(UV.y));
+				float close=1.-smoothstep(.035,.165,scale);
+				float branch=UV.y-.31*midrib-.13*side*side;
+				float rib=abs(fract(branch*6.5+.5)-.5);
+				float bevel=smoothstep(.75,1.,edge);
+				float margin=.054*close*(rib*2.+.45-stain);
+				if(edge>1.-margin)discard;
+				float spine=1.-smoothstep(.018,.055+scale,midrib);
+				float veins=(1.-smoothstep(.02,.095+scale,rib))*(1.-bevel);
+				float gold=close*(.50*spine+.21*veins+.24*bevel);
+				ALBEDO*=mix(vec3(.77,.65,.57),vec3(1.19,1.28,1.08),UV.y)*(.86+.34*leaf.b);
+				ALBEDO=mix(ALBEDO,vec3(.96,.39,.075),gold);
+				NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(leaf.r-.5,0.,leaf.g-.5,0.)).xyz*.32);
+				ROUGHNESS=clamp(.79-.23*leaf.b-.32*sheen,.29,.96);
+				EMISSION+=ALBEDO*(.09+.14*bevel+.16*gold);
+			}else if(!wood && position.y>1.23){
 				if(leaf.a<.21)discard;
 				ALBEDO*=.73+.66*leaf.b;
 				NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(leaf.r-.5,0.,leaf.g-.5,0.)).xyz*.54);

@@ -34,6 +34,11 @@ def limb(path, sides):
         prev = ring
 
 
+def blade_uv(tint, points):
+    if isinstance(tint, tuple) and len(points) == 4:
+        return ((0.5, 1), (1, 0.57), (0.5, 0), (0, 0.57))
+
+
 def spray(tip, angle, colors):
     # Alternate arching and pendant shoots. Cupped, lighter tips catch the
     # light over the deep red leaf bases, particularly from the high camera.
