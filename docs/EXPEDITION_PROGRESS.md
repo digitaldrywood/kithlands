@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · Returning completed orders
+
+At Kingfisher Camp with three finished orders, automatic guidance used to send the party to Miner Linn because his quest came first in the file. Build fdb03a9c sorts direct Vale turn-ins by straight-line distance from the leader. Local objectives, immediate claims, campaign routes and explicit pins keep their existing priority. The journal lists distances beside the names. Build bd0adc3b adds return notes for the finished broth, medicine and blade so the journal stops asking for ingredients.
+
+In headless Chrome, node client/e2e/expedition-turn.mjs 22372 --hero=alden --turn-ins showed [the journal, map and saved adventure](proofs/expedition-turnins-LOyG0Yyf/route.webp) pointing to Warden Elin. The journal displayed 24 m, 60 m and 61 m for Elin, Linn and Tess. The server test checks a manual override, automatic selection after reload, claiming at Elin and the next closest destination from there.
+
+Ran go test ./cmd/mill_preview -run '^Test(NearestTurnIn|Shelf|AdventureGuidance|Journal|QuestHost|PatrolCampChoice)' -count=1 from server, make validate-data, headless scripts/field_journal_test.gd and Prettier on the browser test. The local Mac app passed signature verification and headless startup, and its embedded quest data matched shared/field_quests.json. Both local browser builds matched the web export and both saves matched their backups.
+
 ## December 20 · Choosing a guide supply
 
 With a town project or a rare hunt pinned, all nine homelands accepted a different supply destination but kept the previous tracker, even after reloading. Build 47d67409 clears those competing markers when the guide takes focus. The selected guide’s task and supply link now appear above the town project. The previous Vale pin stays with the company.
