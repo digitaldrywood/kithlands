@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · After a missed strike
+
+In 3ddbacf4 [Hushwing](proofs/expedition-stagger-YS1Ej72j/swoop.webp) loses altitude, [the False Witness](proofs/expedition-stagger-YS1Ej72j/seals.webp) bends at the knees and [Siltbell](proofs/expedition-stagger-YS1Ej72j/wash.webp) flattens after a dodge. Each strip shows the previous stunned pose, the new stunned pose and recovery in headless Chrome. The browser checked missed openings and recovery in all three fights and Brin’s Rail charge. Godot checked interruption, recovery and revival at 12, 30, 60 and 120 Hz with both motion settings. Checks included bat wing clearance, goblin boot drift, slime volume and projected shadows. The Mac app passed local signature and headless arrival checks. Its motion still needs native visual inspection.
+
 ## December 21 · Guardian loot at camp
 
 In 6049eca0 completing a homeland moves the guardian’s remaining pouch within reach at camp. Leaving early preserves the original spot. Already detached piles from earlier versions stay where they were. A [covered gear card](proofs/expedition-camp-pouch-Yybt0zH3/covered.webp) prompted a layout change. Headless Chrome checked Brin’s [recruitment, gear and pickup prompt](proofs/expedition-camp-pouch-Yybt0zH3/pouch.webp) and [receipt after Shift+Y](proofs/expedition-camp-pouch-Yybt0zH3/collected.webp) in a veteran company. Go loot tests passed including pause, reload, auto-loot, partial collection and duplicate prevention. Godot notice and pickup checks and the Mac signature and headless launch passed. Full regression runs are pending.
