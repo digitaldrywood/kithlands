@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Turning into a rear shot
+
+In [Kest’s turn](proofs/expedition-reardraw-LAqeeNgN/turn.webp), read the first two rows for the previous motion and the last two for 46deb977. The first step turns 9.1° instead of 37.4° at 24 Hz. The bow now gathers speed through the middle of the draw. The archer faces the uphill mark when the arrow leaves on frame eight in both runs. The nearby resident is behind the action. This is a staged test with an invisible mark. Reproduce with FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=22405 bash scripts/expedition.command build and node client/e2e/expedition-turn.mjs 22405 --hero=kest --strike-turn --rear-draw.
+
+All 126 moving draws exceeded the new starting speed limit on the baseline. The revised turn passed for seven archers at 24, 60 and 120 Hz with three travel directions and both motion settings. Headless volley, limb, support, contacts and pivot tests passed through scripts/expedition_qa.awk. The camera shows the upper body. Foot placement under a rear draw and native Metal playback still need visual checks.
+
 ## December 20 · Nursery Shoal mosaic
 
 Build a57b37d9 adds shell inlays to the Glasshouse paths and softens underwater shadows. A new camera caught the first draft crossing the edge of the bridge. The [final comparison](proofs/expedition-shellwalk-BF470yZy/README.md) shows the trimmed junction and both arrivals. Headless Chrome matched 15 poses. The Mac app passed signature and headless arrival checks. Native Metal images are still pending.
