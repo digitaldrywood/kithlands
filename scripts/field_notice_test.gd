@@ -206,6 +206,16 @@ func _initialize() -> void:
 		for index in [1, 3]:
 			var clue: String = origin.steps[index][2]
 			var story := {"id": origin.id, "notes": [{"text": clue}]}
+			var title := "Guardian defeated • +12 XP"
+			var victory := title + " • Loot the body  •  " + clue
+			var snapshot := {"story": story, "loot": [{"id": "one", "name": "Guardian"}]}
+			story.name = origin.name
+			assert(FOCUS.story_caption(snapshot, victory, "one") == {"title": title, "clue": clue})
+			assert(FOCUS.story_caption(snapshot, victory, "two").title.ends_with("Loot the body"))
+			assert(FOCUS.story_caption(snapshot, clue, "") == {"title": origin.name, "clue": clue})
+			assert(FOCUS.story_caption(snapshot, victory + "  •  Another objective", "").is_empty())
+			assert(FOCUS.story_caption(snapshot.merged({"combat": true}), victory, "").is_empty())
+			assert(FOCUS.story_caption(snapshot.merged({"hide_objective": true}), victory, "").is_empty())
 			info = {"story": story, "message": "Victory"}
 			var receipt := {"story": story, "loot_receipt": ["+6 gold"], "message": "Looted enemy • +6 gold"}
 			toast = "Victory • Loot [Y]  •  " + clue

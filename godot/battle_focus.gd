@@ -470,6 +470,31 @@ static func impact_prompt(hud) -> String:
 	return "%s  •  %s" % [exposed, response]
 
 
+static func story_caption(info: Dictionary, text: String, pile_id: String) -> Dictionary:
+	if info.get("combat") or info.get("hide_objective"):
+		return {}
+	var story: Dictionary = info.get("story", {})
+	if not story.get("notes"):
+		return {}
+	var clue: String = story.notes.back().text
+	if not clue or clue.contains("\n"):
+		return {}
+	if text == clue and story.get("name"):
+		return {"title": story.name, "clue": clue}
+	var ending := "  •  " + clue
+	if not text.ends_with(ending):
+		return {}
+	var title := text.trim_suffix(ending)
+	if not title.contains(" defeated • "):
+		return {}
+	if pile_id:
+		for pile in info.get("loot", []):
+			if pile.id == pile_id and title.begins_with(pile.name + " defeated • "):
+				title = title.trim_suffix(" • Loot the body")
+				break
+	return {"title": title, "clue": clue}
+
+
 static func draw_notice(hud, warning: String = "") -> void:
 	var size: Vector2 = hud.sheet.size
 	var bottom := size.y - 162.
@@ -520,18 +545,29 @@ static func draw_notice(hud, warning: String = "") -> void:
 		text = "" if prompt == warning else warning
 	var lines := PackedStringArray()
 	var widest := 0.
+	var caption := {}
+	if not warning and not other and not prompt and not hud.approach_id and text:
+		var pile: String = hud.loot_button.get_meta("pile", "") if hud.loot_button and hud.loot_button.visible else ""
+		caption = story_caption(hud.info, text, pile)
+		if caption and font.get_string_size(caption.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > width:
+			caption = {}
+		if caption:
+			text = caption.clue
+			lines.append(caption.title)
+			widest = font.get_string_size(caption.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	while prompt and lines.size() < 3:
 		var parts: PackedStringArray = hud._lines(prompt, width, 16)
 		lines.append(parts[0])
 		widest = maxf(widest, font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		prompt = parts[1]
-	var action_rows := lines.size()
-	while text and lines.size() < 3:
+	var action_rows := 0 if caption else lines.size()
+	var limit := 4 if caption else 3
+	while text and lines.size() < limit:
 		var pair: PackedStringArray = hud._lines(text, width, 16)
 		if action_rows > 0 and lines.size() == 2 and pair[1]:
 			lines.resize(action_rows)
 			break
-		var line := pair[0] if lines.size() < 2 else text
+		var line := pair[0] if lines.size() < limit - 1 else text
 		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(line)
 		text = pair[1]
@@ -546,6 +582,8 @@ static func draw_notice(hud, warning: String = "") -> void:
 		widest = maxf(widest, font.get_string_size(select, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(select)
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
+	if caption:
+		extent.y += 8.
 	var secondary := selectable_cast(hud) if not other else {}
 	var extra := 46. if secondary else 0.
 	var rect := notice_rect(hud, extent + Vector2(0., extra), above, bottom, inset)
@@ -575,6 +613,12 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
 	for i in lines.size():
 		var color: Color = hud.LIGHT if lines[i] == hint or (action_rows and i >= action_rows) else hud.GOLD
+		if caption and i > 0:
+			color = hud.LIGHT
+			if i == 1:
+				var divider := row.position + Vector2(0., 4.)
+				hud.canvas.draw_line(divider, divider + Vector2(row.size.x, 0.), hud.BRASS)
+				row.position.y += 8.
 		if (clear and i < action_rows) or (other and i == lines.size() - 1):
 			color = Color("8aebec")
 		hud._text(row, lines[i], 16, color)
