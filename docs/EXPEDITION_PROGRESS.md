@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Nursery Shoal mosaic
+
+Build a57b37d9 adds shell inlays to the Glasshouse paths and softens underwater shadows. A new camera caught the first draft crossing the edge of the bridge. The [final comparison](proofs/expedition-shellwalk-BF470yZy/README.md) shows the trimmed junction and both arrivals. Headless Chrome matched 15 poses. The Mac app passed signature and headless arrival checks. Native Metal images are still pending.
+
+The terrain fixture lacked the Firebrick material and could exit successfully after a script error. Added the fixture entry and explicit failures for missing paving, split batches, overlap and gaps. Headless field_terrain_test.gd and field_exterior_test.gd ran against a private init frame. All nine homelands passed with 40,194 paving faces, 22 bridge openings and 27 roofs. The earlier make test run passed on 21f4d204.
+
 ## December 20 · Health at risk during casts
 
 Red stripes show the health each hero stands to lose from the next ground impact. In Chrome, [Rockfall](proofs/expedition-impactbar-fCMuyR0R/a-warning.webp) predicted 19 damage. Alden went from 35 to [16 HP](proofs/expedition-impactbar-fCMuyR0R/a-release.webp) or kept [35 HP after dodging](proofs/expedition-impactbar-fCMuyR0R/b-release.webp). Bulwark reduced the three forecasts to 8, 9 and 9 HP on [desktop](proofs/expedition-impactbar-fCMuyR0R/c-covered.webp) and [emulated touch](proofs/expedition-impactbar-fCMuyR0R/d-guarded.webp). [Interrupting](proofs/expedition-impactbar-fCMuyR0R/e-interrupted.webp) cleared the warning. Focused Go tests, headless Godot field resume and Mac launch checks passed. Native rendering remains unverified for this change.
