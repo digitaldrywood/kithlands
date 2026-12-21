@@ -296,6 +296,8 @@ async function capture(dir) {
   const evidence = [];
   const errors = [];
   const shots = new Map();
+  const traceBuffers = process.env.FIELD_BUFFERS === "1";
+  const buffers = {};
   const paired =
     !death && !garden && !patrolSites && !riderGrade && !bridgeJump;
   const views = new Map();
@@ -303,6 +305,71 @@ async function capture(dir) {
   let timing = {};
   try {
     const page = browser.pages()[0] || (await browser.newPage());
+    if (traceBuffers)
+      await page.addInitScript(() => {
+        const api = WebGL2RenderingContext.prototype;
+        const bindings = new Map();
+        for (const name of [
+          "ARRAY_BUFFER",
+          "ELEMENT_ARRAY_BUFFER",
+          "UNIFORM_BUFFER",
+          "TRANSFORM_FEEDBACK_BUFFER",
+          "COPY_READ_BUFFER",
+          "COPY_WRITE_BUFFER",
+          "PIXEL_PACK_BUFFER",
+          "PIXEL_UNPACK_BUFFER",
+        ])
+          bindings.set(api[name], [name, api[name + "_BINDING"]]);
+        const allocations = new WeakMap();
+        const groups = new Map();
+        const failures = [];
+        const remove = (buffer) => {
+          const group = allocations.get(buffer);
+          if (!group) return;
+          group.count--;
+          allocations.delete(buffer);
+        };
+        const upload = api.bufferData;
+        api.bufferData = function (...args) {
+          upload.apply(this, args);
+          const [target, source, usage, start = 0, length = 0] = args;
+          const [name, binding] = bindings.get(target);
+          const buffer = this.getParameter(binding);
+          if (!buffer) {
+            failures.push("No bound " + name);
+            return;
+          }
+          const stride = source?.BYTES_PER_ELEMENT ?? 1;
+          const bytes =
+            typeof source === "number"
+              ? source
+              : length
+                ? length * stride
+                : (source?.byteLength ?? 0) - start * stride;
+          remove(buffer);
+          const key = [name, usage, bytes].join("/");
+          if (!groups.has(key))
+            groups.set(key, { name, usage, bytes, count: 0 });
+          const group = groups.get(key);
+          group.count++;
+          allocations.set(buffer, group);
+        };
+        const release = api.deleteBuffer;
+        api.deleteBuffer = function (buffer) {
+          release.call(this, buffer);
+          remove(buffer);
+        };
+        window.liveBuffers = () => {
+          const sizes = [...groups.values()]
+            .filter((g) => g.count > 0)
+            .sort((a, b) => b.count * b.bytes - a.count * a.bytes);
+          return {
+            total: sizes.reduce((sum, g) => sum + g.count * g.bytes, 0),
+            sizes,
+            failures,
+          };
+        };
+      });
     if (paired)
       await page.addInitScript(() => {
         window.benchmarkCaptured = "";
@@ -447,6 +514,12 @@ async function capture(dir) {
         page
           .screenshot({ path: join(dir, key + ".png") })
           .then(async () => {
+            if (traceBuffers) {
+              const snapshot = await page.evaluate(() => window.liveBuffers());
+              if (!snapshot.total || snapshot.failures.length)
+                throw Error("Invalid buffer sample for " + key);
+              buffers[key] = snapshot;
+            }
             if (tracked) {
               await page.evaluate((label) => {
                 window.benchmarkCaptured = label;
@@ -611,7 +684,14 @@ async function capture(dir) {
     await writeFile(
       join(dir, "report.json"),
       JSON.stringify(
-        { evidence, landscapes, timing, errors, shots: [...shots.keys()] },
+        {
+          evidence,
+          landscapes,
+          timing,
+          errors,
+          shots: [...shots.keys()],
+          buffers: traceBuffers ? buffers : undefined,
+        },
         null,
         2,
       ),
