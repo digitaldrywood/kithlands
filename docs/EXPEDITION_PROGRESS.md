@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Names at the screen edge
+
+Build eb46ae42 places enemy captions when a server response arrives as well as when the camera moves. Names can shift inward while the enemy is on screen. When there is no space over the group, the caption yields to the fight. Compare the [clipped name](proofs/expedition-threat-j7O3wUSx/touch.jpg) with the [new touch view](proofs/expedition-caption-KI32amnO/e.jpg). The inspection panel still identifies Scrip. In the [desktop view](proofs/expedition-caption-KI32amnO/f.jpg) his name fits over the wheel.
+
+Ran node client/e2e/expedition-party-battle.mjs 22550 --enemy-aim --watch-dps with and without --touch in isolated headless Chrome. Inspected both runs. Headless field_sign_test.gd checked both edges and an offscreen enemy. field_pick_test.gd, field_cast_impact_test.gd and field_reticle_test.gd passed. Both served packs and both development saves matched their expected files. The local Mac signature, headless creation and arrival checks passed. Native visual verification is still pending.
+
 ## December 21 · Threat by enemy
 
 In d796d34c [Rook’s portrait](proofs/expedition-threat-j7O3wUSx/rook.jpg) shows 91% threat on the Ink moth and 0% on Scrip. Mira leads while Rook attacks Scrip. Compare [Alden before](proofs/expedition-threat-j7O3wUSx/before.jpg) with [Alden after](proofs/expedition-threat-j7O3wUSx/alden.jpg). On [touch](proofs/expedition-threat-j7O3wUSx/touch.jpg), holding Rook’s portrait and releasing it kept Mira in control. Scrip’s overhead name clips against the left edge in this capture. The two readings show the current combat aim when available and the highest other eligible threat. A stunned or retreating foe drops out.
