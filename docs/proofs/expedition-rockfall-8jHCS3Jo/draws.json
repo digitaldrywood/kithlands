@@ -1,0 +1,48 @@
+{
+  "before": {
+    "trail": 18,
+    "projectile": 0,
+    "ground": 36,
+    "startHP": 35,
+    "onImpactHP": 16,
+    "cast": "Rockfall",
+    "bursts": 1
+  },
+  "impact": {
+    "trail": 0,
+    "projectile": 0,
+    "ground": 36,
+    "startHP": 35,
+    "onImpactHP": 16,
+    "cast": "Rockfall",
+    "bursts": 1
+  },
+  "dodge": {
+    "trail": 0,
+    "projectile": 0,
+    "ground": 37,
+    "startHP": 35,
+    "onImpactHP": 35,
+    "cast": "Rockfall",
+    "bursts": 1
+  },
+  "laneBeforeReplay": {
+    "trail": 0,
+    "projectile": 15,
+    "ground": 0
+  },
+  "laneIncludingReplay": {
+    "trail": 1,
+    "projectile": 32,
+    "ground": 4
+  },
+  "reduced": {
+    "trail": 0,
+    "projectile": 0,
+    "ground": 36,
+    "startHP": 35,
+    "onImpactHP": 16,
+    "cast": "Rockfall",
+    "bursts": 1
+  }
+}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · One impact for Rockfall
+
+In bc8f096d the Copper Thief’s Rockfall no longer sends a second streak from the caster to a hero more than 2.7 m away. Compare [before](proofs/expedition-rockfall-8jHCS3Jo/before.webp) with [the ground impact](proofs/expedition-rockfall-8jHCS3Jo/impact.webp), [reduced motion](proofs/expedition-rockfall-8jHCS3Jo/reduced.webp) and [stepping clear on touch](proofs/expedition-rockfall-8jHCS3Jo/dodge.webp). The browser recorded [18 trail draws before and zero after](proofs/expedition-rockfall-8jHCS3Jo/draws.json). Standing still cost 19 HP in both builds. Moving clear preserved all 35 HP. The enemy's [ordinary throw](proofs/expedition-rockfall-8jHCS3Jo/lane.webp) and the hunter’s return shot still use projectiles. The probe samples the lane before replay because starting the drill again also draws the warmup materials.
+
+Ran FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs 22594 --rockfall and reproduced the unwanted trail. On 22596 ran --rockfall, --rockfall --touch --dodge, --rockfall --reduced, --lane and --lane --throw. Inspected impact, dodge and flight frames. Headless field_flight_test.gd, field_bloom_test.gd and field_cast_impact_test.gd passed. Ran the same 16 client tests as the quarry change, npm run build with a temporary output directory and Prettier on expedition-party-battle.mjs. The local Apple silicon app passed signature verification, headless hero creation, arrival and shutdown. Verified both local web packages and both unchanged development saves. No combat rules changed.
+
 ## December 21 · Freeing the quarry cart
 
 In f42113b0, accept A sharper edge from Miner Linn, then forge the Stonecut edge or commission it with two iron ore and 3 gold. Walk west to [the cart on Quarry Road](proofs/expedition-cable-VOgCRWhl/road.webp). Click the cart or press F. [The cable breaks and the cart rolls free](proofs/expedition-cable-VOgCRWhl/cart.webp). Take the loose end to [Linn for the reward and a lead](proofs/expedition-cable-VOgCRWhl/linn.webp). Orders accepted before this change keep the original hand-in. A second commission cannot charge you while the cable is waiting.
