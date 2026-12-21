@@ -46,6 +46,19 @@ func _run() -> void:
 	check(Focus.health_percent(124, 1944) == 6, "elite")
 	check(Focus.health_percent(1943, 1944) == 99, "injured target rounded to full")
 	check(Focus.health_percent(214, 214) == 100, "full")
+	var fight := {"combat":true, "party":[{"id":"1", "name":"Rook", "hp":33}]}
+	var rival := {"hp":124, "max_hp":1944, "victim":"1"}
+	check(Focus.preview_detail({}, rival, 0.).contains("Right-click"), "missing exploration controls")
+	check(Focus.preview_detail(fight, rival, 0.) == "6% HP  ·  Targeting Rook", "wrong rival victim")
+	fight.party[0].hp = 0
+	check(Focus.preview_detail(fight, rival, 0.) == "6% HP", "downed target")
+	rival.erase("victim")
+	rival.cast = "Tempest"
+	rival.remaining = 1.
+	check(Focus.preview_detail(fight, rival, .25) == "6% HP  ·  Tempest 0.8s", "wrong rival cast")
+	check(Focus.preview_detail(fight, rival, 1.) == "6% HP", "expired cast")
+	rival.stun_left = 1.5
+	check(Focus.preview_detail(fight, rival, 1.) == "6% HP  ·  Stunned 0.5s", "missed stun")
 	var view := SubViewport.new()
 	root.add_child(view)
 	var camera := Camera3D.new()
@@ -54,7 +67,7 @@ func _run() -> void:
 	var neighbor := Foe.new()
 	var hud := {
 		"sheet":Control.new(), "target":Button.new(), "pursue":Button.new(),
-		"guide_bottom": 0., "journal_button":Button.new(), "info":{"combat":true}, "foe":{"id":"a", "hp":124, "max_hp":1944}
+		"guide_bottom": 0., "overlay_areas":[], "journal_button":Button.new(), "info":{"combat":true}, "foe":{"id":"a", "hp":124, "max_hp":1944}
 	}
 	for node in [camera, selected, neighbor, numbers, hud.sheet, hud.target, hud.pursue, hud.journal_button]:
 		view.add_child(node)
@@ -89,6 +102,22 @@ func _run() -> void:
 		if marks:
 			var badge: Rect2 = marks[0].box
 			check(not badge.intersects(marker) and is_equal_approx(marks[0].progress, .4), "split target label")
+			hud.overlay_areas.append(Rect2(badge.position / unit, badge.size / unit))
+			var alternate := Focus.cast_marks(scene)
+			check(alternate.size() == 1 and not alternate[0].box.intersects(badge), "cast overlaps impact warning")
+			hud.overlay_areas.clear()
+			var blockers: Array[Rect2] = []
+			Focus.reserve_combatants(blockers, scene, unit, marks)
+			check(blockers.size() == 3, "expected two silhouettes and one cast")
+			var pointer := camera.unproject_position(neighbor.position + Vector3.UP * .85) / unit
+			var card := Focus.preview_rect(Rect2(Vector2.ZERO, hud.sheet.size), pointer, pointer, Vector2(250, 63), blockers)
+			check(card.has_area() and not blockers.any(func(box): return box.intersects(card)), "preview covered combatants or cast")
+			neighbor.badge.text = "Tempest"
+			neighbor.badge.show()
+			blockers.clear()
+			Focus.reserve_combatants(blockers, scene, unit, marks)
+			check(blockers.size() == 4, "missing windup caption")
+			neighbor.badge.hide()
 			var companion := Foe.new()
 			view.add_child(companion)
 			scene.actors[caster.id] = companion

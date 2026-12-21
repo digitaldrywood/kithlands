@@ -39,6 +39,8 @@ var _seat_height := 0.
 var body: Node3D
 var kind: String
 var actor_id: String
+var _warning_title := ""
+var _warning_remaining := 0.
 var hostile: bool
 var ground: RefCounted
 const PATCH_HEIGHT := .038
@@ -424,14 +426,24 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direc
 			badge.pixel_size = .006
 			badge.text = "%s  ·  %d" % [info.name, info.level]
 		else:
-			var seconds := preload("res://field_action_bar.gd").countdown(info.remaining)
-			badge.text = "%s\n%s  ·  %ss" % [info.name, info.cast, seconds]
+			_warning_title = "%s\n%s  ·  " % [info.name, info.cast]
+			_warning_remaining = info.remaining
+			update_warning(0.)
 			badge.modulate = Color("ffcd85")
 	else:
 		# Timed effects already appear beside each party health bar.
 		badge.visible = down
 		badge.modulate = Color("80e5da")
 		badge.text = "Reviving" if info.get("aid", {}).get("state") == "casting" else "Fallen"
+
+
+func update_warning(age: float) -> bool:
+	var left := _warning_remaining - age
+	if left <= 0.:
+		badge.hide()
+		return false
+	badge.text = _warning_title + preload("res://field_action_bar.gd").countdown(left) + "s"
+	return true
 
 
 # Use consecutive server positions, not rendered drift. An outward step is

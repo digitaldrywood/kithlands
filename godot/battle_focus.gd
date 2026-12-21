@@ -468,7 +468,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var text: String = warning if prompt or warning else hud.toast
 	var other := incoming_cast(hud)
 	if other:
-		text = "%s  ·  %.1fs" % [other.cast, maxf(.1, other.remaining - hud.age)]
+		text = "%s  ·  %ss" % [other.cast, hud.BAR.countdown(other.remaining - hud.age)]
 	elif prompt and hud.foe.get("rebound_target", ""):
 		text = "If hit, Aftershock targets %s" % hud.foe.rebound_target
 	var lines := PackedStringArray()

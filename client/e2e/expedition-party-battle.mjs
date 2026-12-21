@@ -149,13 +149,20 @@ if (enemyAim) {
   state.Foes.find((e) => e.id === "lock_captain").Timer = 3;
   writeFileSync(save, JSON.stringify(state));
 }
+const hoverRival = process.argv.includes("--hover-rival");
 const splitCast = process.argv.includes("--split-cast");
+if (hoverRival) assert(splitCast && !portrait);
 if (splitCast) {
   assert(!lane && !hybrids && !court && !detour && !reckoning);
   const state = JSON.parse(readFileSync(save, "utf8"));
   state.Profiles.rook.boss.moves = ["spark"];
   state.Cooldowns.spark = 2.5;
-  state.Foes.find((e) => e.id === "lock_captain").Threat[0] = 500;
+  const captain = state.Foes.find((e) => e.id === "lock_captain");
+  captain.Threat[0] = 500;
+  if (hoverRival) {
+    captain.Timer = 4;
+    captain.Hits = 1;
+  }
   writeFileSync(save, JSON.stringify(state));
 }
 const splitThreat = process.argv.includes("--split-threat");
@@ -438,6 +445,11 @@ try {
         .filter((e) => e.amount)
         .map((e) => [e.actor, e.kind, e.target, e.amount]),
     };
+    if (hoverRival) {
+      const rival = f.enemies.find((e) => e.id === "lock_captain");
+      entry.rival = rival?.victim;
+      entry.windup = rival?.cast;
+    }
     if (enemyAim) {
       entry.pressure = f.focus;
       entry.threat = f.party.map((h) => h.tactic.threat);
@@ -506,6 +518,7 @@ try {
       Boolean(last.stunLeft) !== Boolean(entry.stunLeft) ||
       last.cast !== entry.cast ||
       last.channel !== entry.channel ||
+      last.windup !== entry.windup ||
       last.castTarget !== entry.castTarget ||
       last.focus !== entry.focus ||
       (release &&
@@ -1207,6 +1220,12 @@ try {
     assert.deepEqual(errors, []);
     console.log("PASS · Scrip struck the tank while the healer led");
   } else if (splitCast) {
+    if (hoverRival) {
+      assert.equal(trace.at(-1).rival, "0");
+      await page.mouse.move(497, 279);
+      await page.waitForTimeout(350);
+      await shot("rival");
+    }
     const casting = await waitFor((f) => !!f.channel);
     assert.equal(casting.castTarget, "lock_captain");
     assert.equal(casting.focus, "lock_scribe");
@@ -1225,6 +1244,19 @@ try {
     );
     await page.waitForTimeout(180);
     await shot("resolved");
+    if (hoverRival) {
+      const windup = await waitFor((f) => !!f.windup);
+      assert.equal(windup.focus, casting.focus);
+      assert.equal(windup.rival, undefined);
+      await page.waitForTimeout(240);
+      await shot("windup");
+      await page.waitForTimeout(380);
+      await shot("countdown");
+      const settled = await waitFor((f) => !f.windup);
+      assert.equal(settled.focus, casting.focus);
+      await page.waitForTimeout(190);
+      await shot("released");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS · Rook struck the marked enemy without changing focus");
   } else if (splitThreat) {

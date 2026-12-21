@@ -42,7 +42,7 @@ static func preview_rect(screen: Rect2, center: Vector2, pointer: Vector2, size:
 	if screen.size.x < size.x or screen.size.y < size.y:
 		return Rect2()
 	var extent := size * .5 + Vector2(45., 34.)
-	for side in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+	for side in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2(1, 1.6), Vector2(-1, 1.6), Vector2(1, -1.6), Vector2(-1, -1.6), Vector2(0, 2.3), Vector2(0, -2.3), Vector2(1, 2.7), Vector2(-1, 2.7)]:
 		var corner: Vector2 = center + side * extent - size * .5
 		var area := Rect2(corner.clamp(screen.position, screen.end - size).round(), size)
 		if area.grow(26.).has_point(center) or area.grow(16.).has_point(pointer):
@@ -57,7 +57,47 @@ static func preview_rect(screen: Rect2, center: Vector2, pointer: Vector2, size:
 	return Rect2()
 
 
-func _draw_preview() -> void:
+static func preview_detail(info: Dictionary, foe: Dictionary, age: float) -> String:
+	if not info.get("combat"):
+		return "Click to select  ·  Right-click to attack"
+	var hp := "%d%% HP" % health_percent(foe.hp, foe.max_hp)
+	var remaining: float = foe.get("remaining", 0.) - age
+	if foe.get("cast") and remaining > 0.:
+		return "%s  ·  %s %ss" % [hp, foe.cast, preload("res://field_action_bar.gd").countdown(remaining)]
+	var stun: float = foe.get("stun_left", 0.) - age
+	if stun > 0.:
+		return "%s  ·  Stunned %ss" % [hp, preload("res://field_action_bar.gd").countdown(stun)]
+	var victim: String = foe.get("victim", "")
+	if victim:
+		for member in info.party:
+			if member.id == victim and member.hp > 0:
+				return "%s  ·  Targeting %s" % [hp, member.name]
+	return hp
+
+
+static func reserve_combatants(reserved: Array[Rect2], scene, unit: float, marks: Array[Dictionary]) -> void:
+	var camera: Camera3D = scene.camera
+	for mark in marks:
+		reserved.append(Rect2(mark.box.position / unit, mark.box.size / unit).grow(5.))
+	for actor in scene.actors.values():
+		if not actor.is_visible_in_tree() or actor.down:
+			continue
+		var tag: Label3D = actor.badge
+		if tag.is_visible_in_tree() and tag.text:
+			var box := preload("res://field_sign.gd").caption_bounds(camera, tag)
+			if box.has_area():
+				reserved.append(Rect2(box.position / unit, box.size / unit).grow(4.))
+		var foot: Vector3 = actor.global_position
+		var head: Vector3 = foot + Vector3.UP * actor.anchor_height
+		if camera.is_position_behind(head) or camera.is_position_behind(foot):
+			continue
+		var top := camera.unproject_position(head) / unit
+		var base := camera.unproject_position(foot) / unit
+		var width := clampf(top.distance_to(base) * .3, 25., 96.)
+		reserved.append(Rect2(base, Vector2.ZERO).expand(top).grow_individual(width, 6., width, 6.))
+
+
+func _draw_preview(marks: Array[Dictionary]) -> void:
 	if not hover_id or hud.touch or hover_id == hud.foe.get("id", ""):
 		return
 	var actor = game.actors.get(hover_id)
@@ -90,14 +130,16 @@ func _draw_preview() -> void:
 	if game.atlas.is_visible_in_tree():
 		var map: Rect2 = game.atlas.get_global_transform_with_canvas() * game.atlas.window
 		reserved.append(Rect2(map.position / unit, map.size / unit))
-	if actor.badge.is_visible_in_tree():
+	if hud.info.get("combat") or not marks.is_empty():
+		reserve_combatants(reserved, game, unit, marks)
+	elif actor.badge.is_visible_in_tree():
 		var tag := preload("res://field_sign.gd").caption_bounds(camera, actor.badge)
 		reserved.append(Rect2(tag.position / unit, tag.size / unit))
 	if _marker.has_area() and _marked:
 		reserved.append(Rect2(_marker.position / unit, _marker.size / unit))
 	var title := "Lv %d  ·  %s" % [foe.level, foe.name]
 	var label: float = hud.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var hint := "Click to select  ·  Right-click to attack"
+	var hint := preview_detail(hud.info, foe, hud.age)
 	var hint_width: float = hud.font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	var area := preview_rect(frame, center, mouse, Vector2(ceilf(maxf(label, hint_width)) + 70., 63.), reserved)
 	draw_set_transform(center * unit, 0., Vector2.ONE * unit)
@@ -116,18 +158,19 @@ func _draw_preview() -> void:
 
 
 func _draw() -> void:
-	_draw_focus()
-	_draw_preview()
+	var marks := cast_marks(game)
+	_draw_focus(marks)
+	_draw_preview(marks)
 
 
-func _draw_focus() -> void:
+func _draw_focus(marks: Array[Dictionary]) -> void:
 	look_target = ""
 	_marked = ""
 	if hud.loot_button and not hud.info.get("combat", false):
 		var drop = game.drops.shortcut_marker(hud.loot_button)
 		if drop:
 			_draw_loot(drop.center(), game.camera, hud.sheet.scale.x)
-	for mark in cast_marks(game):
+	for mark in marks:
 		_draw_cast(mark)
 	if hud.danger != 2 and hud.info.get("combat"):
 		_exposure()
@@ -393,6 +436,8 @@ static func cast_marks(scene) -> Array[Dictionary]:
 			continue
 		if reserved.is_empty():
 			reserved.append(guide_rect(overlay))
+			for panel: Rect2 in overlay.overlay_areas:
+				reserved.append(panel.grow(5.))
 			reserved.append(Rect2(screen.end.x - 246., 0., 254., 245.))
 			reserved.append(overlay.target.get_rect().merge(overlay.pursue.get_rect()).grow(8.).grow_side(SIDE_BOTTOM, 90.))
 			var plaque := marker_rect(scene)
@@ -407,7 +452,7 @@ static func cast_marks(scene) -> Array[Dictionary]:
 					reserved.append(Rect2(box.position / unit, box.size / unit).grow(4.))
 		var side := -1. if point.x < screen.get_center().x else 1.
 		var size := Vector2(100, 34) * minf(1., 1.4 / unit)
-		for shift in [Vector2(side, -.5), Vector2(-side, -.5), Vector2(side, .5), Vector2(-side, .5), Vector2(0, -1.5)]:
+		for shift in [Vector2(side, -.5), Vector2(-side, -.5), Vector2(side, .5), Vector2(-side, .5), Vector2(0, -1.5), Vector2(side, 1.4), Vector2(-side, 1.4), Vector2(side * 1.6, .5), Vector2(-side * 1.6, .5)]:
 			var pos: Vector2 = point + shift * Vector2(size.x, size.y * 1.8)
 			var area := Rect2(pos.round() - size * .5, size)
 			if not screen.encloses(area) or reserved.any(func(rect: Rect2): return rect.intersects(area)):

@@ -38,7 +38,7 @@ var actors: Dictionary = {}
 var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
 var enemy_names: Array[Label3D] = []
-var enemy_warnings: Array[Label3D] = []
+var enemy_warnings: Array[Node3D] = []
 var wave_marks: Array[MeshInstance3D] = []
 var sign_index := Sign.Index.new()
 var sites: Dictionary = {}
@@ -1454,7 +1454,7 @@ func receive(data: Dictionary) -> void:
 					enemy_names.append(actors[entity.id].badge)
 				else:
 					actors[entity.id].badge.offset = Vector2.ZERO
-					enemy_warnings.append(actors[entity.id].badge)
+					enemy_warnings.append(actors[entity.id])
 	_refresh_loot(data)
 	var errand: Dictionary = data.get("detour") if data.get("detour") else {}
 	for i in data.party.size():
@@ -2559,9 +2559,10 @@ func _follow_party(dt: float) -> void:
 			for button in [hud.target, hud.pursue]:
 				if button.is_visible_in_tree():
 					reserved.append(button.get_global_rect())
+			var warning_age := link.frame_age(state, hud.age, dt) if dt > 0. else 0.
 			for warning in enemy_warnings:
-				if is_instance_valid(warning):
-					Sign.cast_caption(camera, warning, reserved, hud.touch)
+				if is_instance_valid(warning) and warning.update_warning(warning_age):
+					Sign.cast_caption(camera, warning.badge, reserved, hud.touch)
 		if envoy.show_name:
 			if atlas.is_visible_in_tree() and not atlas.expanded:
 				reserved.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
