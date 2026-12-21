@@ -14,6 +14,7 @@ var look_tip := Rect2()
 var look_target := ""
 var _marker := Rect2()
 var _marked := ""
+var hover_id := ""
 
 
 func hits_marker(mouse: Vector2, target: String) -> bool:
@@ -30,14 +31,96 @@ func points_to(mouse: Vector2, target: String) -> bool:
 
 func _process(_delta: float) -> void:
 	visible = hud.sheet.visible and (
-		not hud.foe.is_empty() or hud.info.get("combat", false) or hud.info.has("caster")
+		not hover_id.is_empty() or not hud.foe.is_empty() or hud.info.get("combat", false) or hud.info.has("caster")
 		or (hud.loot_button and hud.loot_button.is_visible_in_tree())
 	)
 	if visible:
 		queue_redraw()
 
 
+static func preview_rect(screen: Rect2, center: Vector2, pointer: Vector2, size: Vector2, reserved: Array[Rect2]) -> Rect2:
+	if screen.size.x < size.x or screen.size.y < size.y:
+		return Rect2()
+	var extent := size * .5 + Vector2(45., 34.)
+	for side in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+		var corner: Vector2 = center + side * extent - size * .5
+		var area := Rect2(corner.clamp(screen.position, screen.end - size).round(), size)
+		if area.grow(26.).has_point(center) or area.grow(16.).has_point(pointer):
+			continue
+		var clear := true
+		for box in reserved:
+			if box.intersects(area):
+				clear = false
+				break
+		if clear:
+			return area
+	return Rect2()
+
+
+func _draw_preview() -> void:
+	if not hover_id or hud.touch or hover_id == hud.foe.get("id", ""):
+		return
+	var actor = game.actors.get(hover_id)
+	if not actor or not actor.is_visible_in_tree() or actor.down:
+		return
+	var camera: Camera3D = game.camera
+	var chest: Vector3 = actor.global_position + Vector3.UP * actor.anchor_height * .51
+	if not camera.is_position_in_frustum(chest):
+		return
+	var foe: Dictionary = {}
+	for entry in hud.info.enemies:
+		if entry.id == hover_id:
+			foe = entry
+			break
+	if foe.is_empty() or foe.hp <= 0:
+		return
+	var unit: float = hud.sheet.scale.x
+	var center := camera.unproject_position(chest) / unit
+	var mouse := get_viewport().get_mouse_position() / unit
+	var frame := Rect2(Vector2.ZERO, hud.sheet.size).grow(-8.)
+	var reserved: Array[Rect2] = []
+	reserved.append_array(hud.overlay_areas)
+	reserved.append(guide_rect(hud))
+	if hud.pack.is_visible_in_tree():
+		var start := Vector2(hud.bar_start - 10., hud.pack.position.y - 28.)
+		reserved.append(Rect2(start, Vector2(hud.pack.get_rect().end.x + 10., hud.sheet.size.y) - start))
+	for button in [hud.target, hud.pursue]:
+		if button.is_visible_in_tree():
+			reserved.append(button.get_rect().grow(6.))
+	if game.atlas.is_visible_in_tree():
+		var map: Rect2 = game.atlas.get_global_transform_with_canvas() * game.atlas.window
+		reserved.append(Rect2(map.position / unit, map.size / unit))
+	if actor.badge.is_visible_in_tree():
+		var tag := preload("res://field_sign.gd").caption_bounds(camera, actor.badge)
+		reserved.append(Rect2(tag.position / unit, tag.size / unit))
+	if _marker.has_area() and _marked:
+		reserved.append(Rect2(_marker.position / unit, _marker.size / unit))
+	var title := "Lv %d  ·  %s" % [foe.level, foe.name]
+	var label: float = hud.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var hint := "Click to select  ·  Right-click to attack"
+	var hint_width: float = hud.font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var area := preview_rect(frame, center, mouse, Vector2(ceilf(maxf(label, hint_width)) + 70., 63.), reserved)
+	draw_set_transform(center * unit, 0., Vector2.ONE * unit)
+	for side in [-1., 1.]:
+		var arc := PackedVector2Array([Vector2(19 * side, -9), Vector2(25 * side, 0), Vector2(19 * side, 9)])
+		draw_polyline(arc, INK, 5., true)
+		draw_polyline(arc, Color("fff3bf"), 2., true)
+	if area.has_area():
+		draw_set_transform(area.position * unit, 0., Vector2.ONE * unit)
+		hud.panels.draw(self, Rect2(Vector2.ZERO, area.size), Color("d59b52"), Color("091522"), 7)
+		draw_string(hud.font, Vector2(55, 23), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Quarry.target_color(hud.info, foe.level))
+		draw_string(hud.font, Vector2(55, 46), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("fff2d9"))
+		draw_set_transform((area.position + Vector2(28, 31)) * unit, 0., Vector2.ONE * unit * .8)
+		Quarry.medallion(self, Vector2.ZERO, foe, false)
+	draw_set_transform(Vector2.ZERO)
+
+
 func _draw() -> void:
+	_draw_focus()
+	_draw_preview()
+
+
+func _draw_focus() -> void:
 	look_target = ""
 	_marked = ""
 	if hud.loot_button and not hud.info.get("combat", false):

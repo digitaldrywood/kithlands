@@ -1391,7 +1391,25 @@ try {
     }
     await page.waitForTimeout(200);
     await shot("preview");
-    if (tall) await page.touchscreen.tap(550, 150);
+    const hovering = process.argv.includes("--hover-target");
+    if (hovering) {
+      assert(!tall && !steward && !belfry);
+      const start = trace.length;
+      await page.mouse.move(639, 158);
+      await page.waitForTimeout(500);
+      await shot("hover");
+      await page.mouse.move(910, 408);
+      await page.waitForTimeout(240);
+      await shot("clear");
+      await page.mouse.move(639, 158);
+      await page.waitForTimeout(300);
+      assert(trace.length > start + 1);
+      for (const frame of trace.slice(start)) {
+        assert(!frame.focus && !frame.closing && !frame.combat);
+        assert.deepEqual(frame.position, before.position);
+      }
+      await page.mouse.click(639, 158);
+    } else if (tall) await page.touchscreen.tap(550, 150);
     else await page.keyboard.press("Tab");
     const selected = await waitFor((f) => !!f.focus);
     assert.equal(selected.focus, before.scout);
@@ -1401,11 +1419,17 @@ try {
     assert(trace.length > start + 2);
     for (const frame of trace.slice(start)) {
       assert.equal(frame.focus, before.scout);
-      assert(!frame.scout && frame.scouting && !frame.closing && !frame.combat);
+      assert.equal(Boolean(frame.scouting), !hovering);
+      assert(!frame.scout && !frame.closing && !frame.combat);
       assert.deepEqual(frame.position, before.position);
     }
     await shot("selected");
-    if (process.argv.includes("--inspect-skill")) {
+    if (hovering) {
+      await page.mouse.click(639, 158, { button: "right" });
+      const attack = await waitFor((f) => f.closing || f.combat);
+      assert.equal(attack.focus, before.scout);
+      await shot("attack");
+    } else if (process.argv.includes("--inspect-skill")) {
       const orders = [];
       const collect = (request) => {
         if (request.method() === "POST" && request.url().includes("/step?")) {
@@ -1438,7 +1462,11 @@ try {
       assert.equal(trace.at(-1).focus, before.scout);
     }
     assert.deepEqual(errors, []);
-    console.log("PASS · Preview matched selection without pursuit");
+    console.log(
+      hovering
+        ? "PASS · Hover, select and attack"
+        : "PASS · Preview matched selection without pursuit",
+    );
   } else if (heritageCounter) {
     await enterCourt();
     const prompt = await waitFor((f) => f.counter === "quake");

@@ -1158,6 +1158,8 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 
 func _clear_pointer() -> void:
 	_hover_host = ""
+	if is_instance_valid(hud) and is_instance_valid(hud.reticle):
+		hud.reticle.hover_id = ""
 	if _pointing:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 		_pointing = false
@@ -1179,6 +1181,7 @@ func _field_pointer(dt: float, field_open: bool) -> void:
 	var mouse := get_viewport().get_mouse_position()
 	var look: bool = hud.reticle.points_to(mouse, state.get("target", ""))
 	var hit := {} if look else _pick_field(mouse, "")
+	hud.reticle.hover_id = hit.get("target", "")
 	var site: String = hit.get("site", "")
 	_hover_host = str(hit.get("order", site)).trim_prefix("use:")
 	if not look and not hit.has("target") and (hit.is_empty() or (state.combat and not hit.has("pile"))):

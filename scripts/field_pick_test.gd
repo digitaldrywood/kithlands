@@ -262,7 +262,26 @@ func _test_wings() -> void:
 	stage.free()
 
 
+func _test_hover_placement() -> void:
+	const Reticle := preload("res://field_reticle.gd")
+	var area := Rect2(8, 8, 1264, 704)
+	var size := Vector2(310, 63)
+	var center := area.get_center()
+	var right := Reticle.preview_rect(area, center, center, size, [])
+	assert(right.position.x > center.x and area.encloses(right))
+	var left := Reticle.preview_rect(area, center, center, size, [right])
+	assert(left.end.x < center.x and area.encloses(left))
+	var below := Reticle.preview_rect(area, center, left.get_center(), size, [right])
+	assert(below.position.y > center.y and area.encloses(below))
+	assert(not Reticle.preview_rect(area, center, center, size, [area]).has_area())
+	assert(not Reticle.preview_rect(area, center, center, area.size * 2., []).has_area())
+	for corner in [area.position, area.end, Vector2(area.end.x, 8), Vector2(8, area.end.y)]:
+		var rect := Reticle.preview_rect(area, corner, corner, size, [])
+		assert(rect.has_area() and area.encloses(rect) and not rect.has_point(corner))
+
+
 func _test() -> void:
+	_test_hover_placement()
 	_test_dialogue_view()
 	_test_scout_view()
 	var camera := Camera3D.new()
