@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · A pick against the seam
+
+In 9e879693, walk to the outcrop and press F. After you choose to work, the hero steps into reach and swings with both hands. Move away to interrupt. [Rook’s amber](proofs/expedition-outcrops-JJxWFcED/a.webp), [Brin’s iron](proofs/expedition-outcrops-JJxWFcED/b.webp), [Vara’s mirror crystal](proofs/expedition-outcrops-JJxWFcED/c.webp) and [Sol’s silver](proofs/expedition-outcrops-JJxWFcED/d.webp) come out of the rock when the server confirms the harvest. The cleared rock stays in place when you return. Quest IDs and rewards are unchanged.
+
+I checked all four routes in headless Chrome with `node client/e2e/expedition-council.mjs 22702 rook --keyboard --fieldwork --side-view`, repeating with brin, vara and sol. TestOreFieldworkApproach covers blocked access, cancellation during approach and during mining, then a successful harvest. Chronicle choices, unpledged fieldwork, guardian agreements, homecoming, camp return, the balance simulator, field exterior and notice checks, 13,469 labor checks and 32 client tests passed. The full server suite is separate.
+
 ## December 21 · Hauling a net
 
 In 9867782d, [Alden reaches forward](proofs/expedition-haul-FIpRGwNM/e-lifting.webp) and [draws the line in](proofs/expedition-haul-FIpRGwNM/e-draw.webp). [Fenn braces with the tail](proofs/expedition-haul-FIpRGwNM/f-lifting.webp) and [straightens as the glass rises](proofs/expedition-haul-FIpRGwNM/f-draw.webp). A line runs from the moving lower knot through both palms. Release it by moving away. The server still decides how much time the lift takes.

@@ -746,7 +746,7 @@ Implement convincing, smoothly blended animations for:
 - [ ] Death · [Free arm and cloak](EXPEDITION_PROGRESS.md#december-19--shoulder-and-cloak-during-a-fall) settle during the roll. [Fitted coats](EXPEDITION_PROGRESS.md#december-19--landing-in-fitted-armor) now use visible surfaces. [Starter and equipped falls on three slopes](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) now include the new combinations. [Held loot poses](proofs/expedition-fallen-SX2uFAaF/README.md) reviewed on ten enemy rigs and live on Mac and Chrome for the bat and jelly. Wider live encounter and party coverage remains open.
 - [x] Revival
 - [x] Gathering
-- [x] Mining
+- [x] Mining · [A pick against the seam](EXPEDITION_PROGRESS.md#december-21--a-pick-against-the-seam)
 - [x] Fishing · [Hauling a net](EXPEDITION_PROGRESS.md#december-21--hauling-a-net)
 - [x] Crafting
 - [x] Interacting with objects
