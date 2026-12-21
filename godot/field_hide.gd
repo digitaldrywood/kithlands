@@ -37,7 +37,7 @@ static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> 
 		if mesh.has_meta("regalia"):
 			mesh.free()
 			continue
-		_surface(mesh, kind, tint, kind == "bat" and str(mesh.name).begins_with("Wing"))
+		_surface(mesh, kind, tint, kind == "bat" and str(mesh.name).begins_with("Wing"), kind in ["archivist", "boss"] and rig.scale.y > 1.3)
 	_dress(rig, livery, identity)
 
 
@@ -105,7 +105,7 @@ static func _dress(rig: Node3D, livery: String, identity: String) -> void:
 			part.hide()
 		joint.add_child(part)
 		if rescue:
-			_surface(part, "regalia", "", str(outfit.bone).begins_with("Wing"))
+			_surface(part, "regalia", "", str(outfit.bone).begins_with("Wing"), rig.scale.y > 1.3)
 			if outfit.style != "Still":
 				appendages[outfit.style] = part
 		else:
@@ -116,7 +116,7 @@ static func _dress(rig: Node3D, livery: String, identity: String) -> void:
 
 # The finishing pass also bends the attached leading edge with the wing.
 # Enamel and brass retain their own colour and roughness.
-static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: bool) -> void:
+static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: bool, towering: bool) -> void:
 	for i in mesh.mesh.get_surface_count():
 		var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 		if not source or source.emission_enabled or not source.vertex_color_use_as_albedo:
@@ -125,10 +125,11 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 		var bell := kind == "slime" and mesh.name == &"Beast"
 		# The smooth stalk eyes share a base material with the hard shell.
 		var shell := kind == "reef_mantis" and not str(mesh.name).begins_with("Lens")
-		var key := [kind, source, livery, wing, bell, shell]
+		var key := [kind, source, livery, wing, bell, shell, towering]
 		if not cache.has(key):
 			var finish := ShaderMaterial.new()
 			finish.shader = DETAIL
+			finish.set_shader_parameter("towering", towering)
 			finish.set_shader_parameter("wing", wing)
 			finish.set_shader_parameter("bell", bell)
 			finish.set_shader_parameter("silk", source.resource_name == "Wine silk")

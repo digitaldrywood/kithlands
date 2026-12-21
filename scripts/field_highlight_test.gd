@@ -26,7 +26,7 @@ func _skins(actor: ACTOR) -> Array:
 
 
 func _run() -> void:
-	for kind in ["wolf", "bat", "kiln_newt", "reef_mantis"]:
+	for kind in ["wolf", "bat", "kiln_newt", "reef_mantis", "archivist", "boss"]:
 		var info := {
 			"id": "one",
 			"name": "Trial",
@@ -48,6 +48,21 @@ func _run() -> void:
 		second.spawn(other, true)
 		var plain := _skins(first)
 		_check(not plain.is_empty() and plain == _skins(second), kind + " shared base")
+		for skin in plain:
+			_check(not skin.get_shader_parameter("towering"), kind + " normal sightline")
+		if kind in ["archivist", "boss"]:
+			var giant := ACTOR.new()
+			root.add_child(giant)
+			var scaled := info.duplicate()
+			scaled.id = "giant"
+			scaled.model = kind
+			giant.spawn(scaled, true)
+			giant.update(scaled, true, 1., null)
+			var finishes := _skins(giant)
+			_check(not finishes.is_empty(), kind + " large materials")
+			for skin in finishes:
+				_check(skin.get_shader_parameter("towering"), kind + " large sightline")
+			giant.free()
 		var grain := false
 		var shell := false
 		for skin in plain:

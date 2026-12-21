@@ -24,12 +24,23 @@ func tideWindup(t *testing.T, kind string) (*fieldSession, int) {
 		f.deployFrontier()
 		i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == stage.Patrol })
 		e := &f.Foes[i]
-		f.warp(e.add(point{0, 1}))
+		f.Facing = point{Z: -1}
+		f.warpInFormation(e.add(point{0, 1}))
 		f.Target = e.ID
 		e.Chasing, e.Hits = true, 1
 		f.advanceFoe(i, .01)
 		if !liveBlast(e) {
 			t.Fatal("expected opening warning", e)
+		}
+		for j := range f.Progress.Size {
+			if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+				t.Fatal("party outside opening attack", j)
+			}
+			for k := 0; k < j; k++ {
+				if f.Members[j].dist(f.Members[k]) < .7 {
+					t.Fatal("overlapping drill positions", j, k)
+				}
+			}
 		}
 		return f, i
 	}

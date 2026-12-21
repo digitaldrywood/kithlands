@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://sightline.gdshaderinc"
+uniform bool towering;
 uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool pelt;
 uniform bool newt;
@@ -54,7 +56,21 @@ vec3 relief_normal(vec3 n, mat3 axes, vec3 w, vec2 side, vec2 top, vec2 front, f
 	return normalize(n + (bump - n * dot(bump, n)) * strength);
 }
 
+float party_cover(vec3 eye, vec3 ray, vec4 member) {
+	member.w = min(.74, member.w * .59);
+	member.y += .24;
+	return sight_cone(eye, ray, member);
+}
+
 void fragment(){
+	if (towering && !lootable && PROJECTION_MATRIX[3][3] < .5 && field_lead.w > 0.) {
+		vec3 ray = mat3(INV_VIEW_MATRIX) * VERTEX;
+		float cover = party_cover(CAMERA_POSITION_WORLD, ray, field_lead);
+		cover = max(cover, party_cover(CAMERA_POSITION_WORLD, ray, field_second));
+		cover = max(cover, party_cover(CAMERA_POSITION_WORLD, ray, field_third));
+		float pattern = fract(52.982 * fract(dot(FRAGCOORD.xy, vec2(.06711, .00583))));
+		if (cover > .14 + .75 * pattern) discard;
+	}
 	// Use the smooth authored silhouette before detail normals add fibre noise.
 	float grazing=abs(dot(NORMAL,VIEW));
 	// The coordinate frame follows each articulated mesh. Vary the lay of
