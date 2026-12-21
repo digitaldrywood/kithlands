@@ -493,8 +493,18 @@ async function exerciseMount() {
     await page.keyboard.press("z");
   }
   await page.mouse.move(stride ? 455 : 558, 265, { steps: 16 });
+  if (stride) await shot("rest", 250);
   await page.keyboard.down("w");
   try {
+    if (stride && !process.argv.includes("--walk")) {
+      await frame((f) => {
+        const at = f.party[f.leader];
+        return (
+          f.mount.riding && Math.hypot(at.x - start.x, at.z - start.z) > 0.01
+        );
+      });
+      for (let i = 0; i < 4; i++) await shot("start-" + i, 0);
+    }
     if (process.argv.includes("--walk")) {
       await page.keyboard.down("Shift");
       try {

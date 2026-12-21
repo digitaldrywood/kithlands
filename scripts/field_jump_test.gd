@@ -193,6 +193,18 @@ func _run() -> void:
 		if "--yaw-landings" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if OS.get_cmdline_user_args().is_empty() or "--first-stance" in OS.get_cmdline_user_args():
+		for entry in economy.mounts.values():
+			for rate in [30, 60, 120]:
+				for speed in [1.47, 2.5, 3.4, 4.2, 6.67]:
+					for axis in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3(1., 0., 1.).normalized(), Vector3(-1., 0., 1.).normalized()]:
+						_first_stance(entry.model, rate, speed, axis, false)
+					_first_stance(entry.model, rate, speed, Vector3.BACK, true)
+				for turn in [-4.5, 4.5]:
+					_first_stance(entry.model, rate, 6.67, Vector3.BACK, false, turn)
+		if "--first-stance" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--walk-only" in OS.get_cmdline_user_args():
 		for entry in economy.mounts.values():
 			for rate in [30, 60, 120]:
@@ -1075,6 +1087,40 @@ func _balance(actor: ACTOR, model: String, rate: int) -> void:
 	for tick in rate:
 		saddle.advance(dt, Vector3.ZERO)
 	check(saddle.rider_balance.length() < .002 and absf(saddle._bank) < .001, label + " did not settle")
+
+
+func _first_stance(model: String, rate: int, speed: float, axis: Vector3, ramp: bool, turn := 0.) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	check(mount.setup(model), model)
+	mount.advance(0., Vector3.ZERO)
+	var soles := {}
+	var resting := {}
+	for leg in mount._legs:
+		soles[leg] = leg.contact - leg.rest
+		resting[leg] = leg.foot.to_global(soles[leg])
+	var dt := 1. / rate
+	var drift := 0.
+	for tick in rate:
+		var travel := axis * speed * dt
+		if ramp:
+			travel *= smoothstep(0., .16, (tick + 1) * dt)
+		if tick == 0:
+			mount.rotation.y += turn * dt
+		mount.position += mount.basis * travel
+		mount.advance(dt, travel)
+		for leg in resting.keys():
+			var foot: Vector3 = leg.foot.to_global(soles[leg])
+			if foot.y > .0001:
+				resting.erase(leg)
+			else:
+				drift = maxf(drift, foot.distance_to(resting[leg]))
+		if resting.is_empty():
+			break
+	var label := "%s %d Hz %.2f m/s %s ramp=%s turn=%.1f first stance %.5f m" % [model, rate, speed, axis, ramp, turn, drift]
+	print(label)
+	check(drift < .002 and resting.is_empty(), label)
+	mount.free()
 
 
 func _mounted_walk(model: String, rate: int, speed: float) -> void:

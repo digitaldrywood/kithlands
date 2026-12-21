@@ -134,7 +134,7 @@ var _plumes: Array[Node3D] = []
 var _tail: Array[Node3D] = []
 var _tendrils: Array[Node3D] = []
 var _air_offset := Vector3.ZERO
-var _previous_position := Vector3.ZERO
+var _previous_pose := Transform3D.IDENTITY
 var _grip := false
 var _landing_speed := 0.
 var _braking := -1.
@@ -172,6 +172,7 @@ class Leg:
 	var socket: Vector3
 	var contact: Vector3
 	var planted := false
+	var first_stance := false
 	var anchor := Vector3.ZERO
 	var correction := Vector3.ZERO
 	var redirect_time := 0.
@@ -291,7 +292,7 @@ class Leg:
 		yaw = clampf(angle_difference(mount._bearing, heading), -swivel, swivel)
 		twist = yaw - lead
 		local.y = target.y
-		var max_reach := .55 if landing else .32 + .16 * walk
+		var max_reach := .55 if landing or first_stance else .32 + .16 * walk
 		var span := Vector2(local.x - rest.x, local.z - rest.z)
 		if mount._redirecting > 0. and (local.distance_to(target) > max_reach or absf(yaw) >= swivel or span.length_squared() > .60 * .60):
 			redirect_time = REDIRECT_STEP
@@ -385,6 +386,8 @@ class Leg:
 				yaw = move_toward(last_yaw, yaw, 8. * mount._step_time)
 				planted = false
 			toe = (1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y)
+		if not planted or leap:
+			first_stance = false
 		if mount._braced_jump:
 			var release := smoothstep(-.07 if fore else 0., .3, leap.flight)
 			var height := leap.fore.y if fore else leap.hind.y
@@ -591,7 +594,7 @@ func _flight_offset(leap: Jump, dt: float) -> Vector3:
 	if not ground or not leap or leap.flight <= 0. or leap.flight >= 1. or dt <= 0.:
 		return Vector3.ZERO
 	var at := global_position
-	var velocity := (at - _previous_position) / dt
+	var velocity := (at - _previous_pose.origin) / dt
 	velocity.y = 0.
 	var floor_y := leap.flight_floor(at, velocity, dt, ground)
 	var up := global_basis.transposed() * Vector3.UP
@@ -659,24 +662,26 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_redirecting = .2 if _turn_recovery > 0. and absf(turn) > 2.5 else maxf(0., _redirecting - dt)
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
 	_air_offset = _flight_offset(leap, dt)
-	var movement := global_position.distance_to(_previous_position)
-	_grip = (not leap or leap.flight >= 1.) and speed > .28 and movement > .0001 and movement < .95 and absf(turn * dt) < .35
+	var movement := global_position.distance_to(_previous_pose.origin)
+	_grip = (not leap or leap.flight >= 1.) and speed > .06 and movement > .0001 and movement < .95 and absf(turn * dt) < .35
 	var curve_limit := .5 + 3. * _walk
 	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, .5), -curve_limit, curve_limit) if _grip else 0., 1. - exp(-dt * 14.))
 	_turn_steps(turn, dt, not leap and not _moving and _braking < 0. and movement < .01)
-	_bearing = facing
 	if speed > .06:
 		var target_walk := 1. - smoothstep(1.85, 2.95, speed)
 		if not leap and _weight >= .01 and absf(target_walk - _walk) > .01:
 			_gait_change = .21
 		_walk = target_walk if _weight < .01 else move_toward(_walk, target_walk, dt * 3.)
-	if _grip and not leap and _walk > .99 and _weight < .01:
-		_cycle = .18
+	if _grip and not leap and _weight < .01:
+		var lateral_start := smoothstep(0., .6, absf(travel.x) / distance)
+		_cycle = lerpf(.09 * (1. - lateral_start), .18, _walk)
 		for leg in _legs:
 			leg.planted = true
-			leg.anchor = _previous_position + global_basis * leg.contact
-			leg.heading = facing
-	_previous_position = global_position
+			leg.first_stance = true
+			leg.anchor = _previous_pose * leg.contact
+			leg.heading = _bearing
+	_bearing = facing
+	_previous_pose = global_transform
 	var stride := lerpf(lerpf(2.28, 3.48, smoothstep(2., 6.2, speed)), 1.44, _walk)
 	if distance > .00001:
 		var heading := Vector3(travel.x, 0., travel.z) / distance
