@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Keeping the attacker visible
+
+In df8b4be3, compare Saltmaw [before](proofs/expedition-saltmaw-CPnAxLUa/a.webp) and [after](proofs/expedition-saltmaw-CPnAxLUa/b.webp) with touch controls at 1024×640, then [at 1280×720](proofs/expedition-saltmaw-CPnAxLUa/c.webp). The selected foe’s detection message uses the name line while it fits. A different attacker, two living enemies with the same name or a long message still get a separate notice. The targeting arrow replaces the duplicate health bar when the panel would push it over the enemy in landscape. The target panel keeps the exact HP, victim and quest count.
+
+Ran node client/e2e/expedition-turn.mjs 22586 --wild-guardian with and without --tablet and checked the original with --tablet on 22584. All three reached the bell and returned. Ran node client/e2e/expedition-party-battle.mjs 22586 --rockfall --touch --dodge and checked the [warning and safe position](proofs/expedition-saltmaw-CPnAxLUa/dodge.webp). Headless field_reticle_test.gd, field_notice_test.gd and field_loot_select_test.gd passed, along with node --check and Prettier for expedition-turn.mjs. The signed Mac app passed headless startup and shutdown. Both served web packs matched the release and both dev saves were byte-identical.
+
 ## December 21 · Guardian foot contact
 
 [Lockjaw the Silt Eater](proofs/expedition-stride-vCWwz62k/fenn.webp) in Sunwash and [the Toll Collector](proofs/expedition-stride-vCWwz62k/rook.webp) at the crossing now ease their feet off the ground and back into contact. In 97f2cffd the leg continues to compensate for the body’s forward travel during the swing. At a steady stride the [largest sudden change in toe speed](proofs/expedition-stride-vCWwz62k/feet.csv) across the lift and landing boundaries fell from 105% of body speed to 8.3% in a 200-sample cycle. That measures the transition at the contact points, not sliding over a complete stride.
