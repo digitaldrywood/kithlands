@@ -184,14 +184,12 @@ func (f *fieldSession) initStories(dir string) error {
 		if err = f.extendStory(&d, chronicles[d.ID]); err != nil {
 			return err
 		}
-		if d.Steps[0][0] == "npc" {
-			if len(d.Opening.Recaps) != len(d.Steps)-1 {
-				return fmt.Errorf("missing opening speaker recaps for %q", d.ID)
-			}
-			for j, line := range d.Opening.Recaps {
-				if strings.TrimSpace(line) == "" {
-					return fmt.Errorf("empty opening speaker recap for %q step %d", d.ID, j+1)
-				}
+		if len(d.Opening.Recaps) != len(d.Steps)-1 {
+			return fmt.Errorf("missing opening speaker recaps for %q", d.ID)
+		}
+		for j, line := range d.Opening.Recaps {
+			if strings.TrimSpace(line) == "" {
+				return fmt.Errorf("empty opening speaker recap for %q step %d", d.ID, j+1)
 			}
 		}
 		for step, s := range d.Openers {

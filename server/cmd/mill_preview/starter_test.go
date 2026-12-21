@@ -165,6 +165,76 @@ func TestOpeningRecap(t *testing.T) {
 	}
 }
 
+func TestResidentReminder(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		if d.Steps[0][0] == "npc" {
+			continue
+		}
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			site := d.stepID(-2)
+			open := func() *councilCard {
+				t.Helper()
+				f.warp(f.place(site).point)
+				f.useSite(site)
+				f.interact()
+				card := f.conversation()
+				if card == nil || card.Name != d.Resident {
+					t.Fatal("missing resident", card)
+				}
+				return card
+			}
+			if open().Reminder != "" {
+				t.Fatal("offered reminder before acceptance")
+			}
+			f.reply("reply:resident:" + d.ID + ":decline")
+			f.warp(f.place(d.stepID(0)).point)
+			f.advanceStory(d.stepID(0), false)
+			f.reply("reply:opening:" + d.ID)
+			key := detourID(d.ID)
+			f.journalAction("pin:" + key)
+			f = reloadOrders(t, f)
+			original := open()
+			at, gold, xp, gear := f.anchor(), f.Gold, f.Progress.XP, len(f.Equipment)
+			if original.Reminder != "reminder:"+d.ID || len(original.Replies) != 3 || f.questHosts()[site] != "active" {
+				t.Fatal("missing question or reminder", original)
+			}
+			for step := 1; step <= homecoming; step++ {
+				f.Chapters[d.ID] = step
+				want := f.currentStoryCard()
+				f.reply("reply:" + original.Reminder)
+				c := f.conversation()
+				if c == nil || c.Name != d.Resident || c.Clue != d.Opening.Recaps[step-1] || c.Question != want.Objective || c.Errand == nil || c.Errand.Status != "active" {
+					t.Fatal("wrong chapter reminder", step, c)
+				}
+				f.reply("reply:" + original.Replies[d.Council.Correct].ID)
+				f.reply("reply:" + c.Dismiss)
+				f.reply("reply:recap:" + d.ID)
+				if f.conversation() != nil || f.Chapters[d.ID] != step || f.anchor() != at || len(f.path) != 0 || f.Gold != gold || f.Progress.XP != xp || len(f.Equipment) != gear || f.Marks["council:"+d.ID] != 0 {
+					t.Fatal("reminder altered gameplay", step)
+				}
+				if step == 1 && f.frame(false).Guidance != key {
+					t.Fatal("lost pinned detour")
+				}
+				if !slices.Equal(open().Replies, original.Replies) {
+					t.Fatal("council answers changed")
+				}
+			}
+			f.Chapters[d.ID] = 1
+			f.reply("reply:" + original.Replies[d.Council.Correct].ID)
+			if !f.conversation().Solved || f.conversation().Reminder == "" {
+				t.Fatal("training displaced reminder")
+			}
+			f.reply("reply:" + original.Reminder)
+			f.reply("reply:recap:" + d.ID)
+			if f.conversation() != nil || f.frame(false).Guidance != "@story" || len(f.Equipment) != gear+1 {
+				t.Fatal("failed to resume story after training")
+			}
+		})
+	}
+}
+
 func TestOpeningRecapProgress(t *testing.T) {
 	for _, origin := range fresh(t).storyDefs {
 		if origin.Steps[0][0] != "npc" {

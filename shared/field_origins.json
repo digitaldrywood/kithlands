@@ -39,7 +39,21 @@
   },
   {
     "id": "rook",
-    "opening": {"speaker":"Ember jar","request":"One coal rattles in the jar. A cinderling scampers off on hot feet, a second coal wedged under its chin. Get it back before the mother tree’s roots freeze."},
+    "opening": {
+      "speaker": "Ember jar",
+      "request": "One coal rattles in the jar. A cinderling scampers off on hot feet, a second coal wedged under its chin. Get it back before the mother tree’s roots freeze.",
+      "recaps": [
+        "See how the ash gathers round your boots? Step clear before that little thief blows on our coal.",
+        "Follow the apple smoke to the last bloom. Every petal needs a spark.",
+        "That tail’s wound tight round the brazier. Give the newt room when it draws breath.",
+        "Save some sap for the mother tree. I’d give a whole winter’s apples to see one green leaf.",
+        "You felt it too? Ask Seta why that child’s pot of ash has a heartbeat.",
+        "A coal needs a shell to grow in. Try the cracked terraces for a piece of amber.",
+        "Easy with the Tollman. He’s keeping those seeds warm. Draw him away from the nest.",
+        "There’s your seed, blinking up at you. Seal the living coal in amber while it’s warm.",
+        "See the line where the ash has melted? Follow it back and set the nursery stone."
+      ]
+    },
     "jump": {"style": "rook", "height": 0.71, "duration": 0.68},
     "habitat": {"model": "kiln_newt", "motion": "vent", "warning": "Next blast surrounds the newt.", "recovery": 0.85, "clear": "Clear of both blasts. Hold here.", "pulse": {"name": "Cooling crust", "approach": "First ring clear. Back away from the newt.", "warning": "If everyone dodges, the newt is stunned.", "radius": 2.05, "windup": 1.65},
       "encounters": [
@@ -70,7 +84,21 @@
       "3": {"name": "Spore pool", "warning": "Leave the pool to stun the blight.", "windup": 2.25, "radius": 2, "reach": 4.55, "travel": 0, "recovery": 1.55},
       "7": {"name": "Well dive", "warning": "Sidestep the dive to stun the Echo.", "windup": 2.15, "radius": 1.8, "reach": 4.5, "travel": 0.7, "recovery": 1.45}
     },
-    "opening": {"speaker":"Speckled petals","request":"The speckles rub off on your fingers. They smell of stagnant water. A bat shrieks from the well, drowning out the whisper of your name."},
+    "opening": {
+      "speaker": "Speckled petals",
+      "request": "The speckles rub off on your fingers. They smell of stagnant water. A bat shrieks from the well, drowning out the whisper of your name.",
+      "recaps": [
+        "I can hear that bat all the way down the well. Dodge its plunge and catch it by the pump.",
+        "Dry roots in a well! Measure out the water at the pump. I’ll listen for the pitch to change.",
+        "That dark pool’s moving on its own. Step clear of it before you take on the blight.",
+        "Fill your jug while the water’s clear. One drink for each garden bed will do.",
+        "The fountain’s gone quiet. Iris has a map a child drew after hearing it in a dream.",
+        "Find the white blossom on the map. Hold it to your ear and you’ll hear the first name.",
+        "Two voices in one flower? Listen for the echo by the far arch. Step aside when it dives.",
+        "A single drop of ink can hold a whole song. Brew it into clear water.",
+        "You heard your own name too? Take the names to the nursery. The children need their sleep."
+      ]
+    },
     "jump": {"style": "mira", "height": 1.02, "duration": 0.82},
     "heritage": {"anchor": 2, "x": -1, "z": 0, "name": "The Hollow Well", "mode": "links", "pattern": [0, 1, 0], "controls": ["Rain", "Mist", "Root"], "hint": "Fill all three wells. Rain feeds Mist, Mist feeds Root. Root feeds only itself.", "finish": "Three notes join. A spring long thought dry stirs beneath your feet.", "reward": "sage"},
     "technique": {"name": "Wellflower pressing", "profession": "Alchemy", "output": "blueoil", "bonus": "blotter", "method": "Press moon petals between sage leaves. The blue oil fixes mirror dye."},
@@ -94,7 +122,21 @@
       "3": {"name": "Tunnel rush", "warning": "Sidestep the rush to stun the wolf.", "windup": 2.1, "radius": 1.55, "reach": 4.55, "travel": 0.64, "recovery": 1.6},
       "7": {"name": "Rail charge", "warning": "Dodge the charge to stun the Howler.", "windup": 2.05, "radius": 2.25, "reach": 5.5, "travel": 0.6, "recovery": 1.4}
     },
-    "opening": {"speaker":"Rock face","request":"Three knocks answer yours through the stone. Get past the raiders and bring the children up in the lift."},
+    "opening": {
+      "speaker": "Rock face",
+      "request": "Three knocks answer yours through the stone. Get past the raiders and bring the children up in the lift.",
+      "recaps": [
+        "I know the sound of loose shale. Duck out of the raider’s way when you hear it come down.",
+        "Follow those crumbs along the rails. Push the trolley up to the ring so we can reach the chain.",
+        "I hear claws on the rails. Step aside when the wolf rushes and catch it as it turns.",
+        "I can see little hands on the rails. Set the tally wheels so we can bring all three home.",
+        "Three children, four lunch boxes. Have a look under that spare lid with Ulla.",
+        "I can feel the tapping through my chisel. Cut iron from the eastern seam for the brake.",
+        "That howl came from the lower siding. Let the Howler charge past you, then strike.",
+        "The chalk arrow points right at the lift. Forge a catch before we try moving it.",
+        "I’ll set another place at supper. Post the corrected roll where the night shift can see it."
+      ]
+    },
     "jump": {"style": "brin", "height": 0.58, "duration": 0.64},
     "heritage": {"anchor": 3, "x": 0, "z": -1, "name": "The Supper Lift", "mode": "sequence", "pattern": [1, 2, 0], "controls": ["Crank", "Chain", "Latch"], "hint": "Seat the chain, slide the latch, then turn the crank.", "finish": "The lift brings two copper bowls up from the sealed seam. Someone kept the table set.", "reward": "iron"},
     "technique": {"name": "Bell engraving", "profession": "Enchanting", "output": "ironink", "bonus": "filings", "method": "Collect conductive ink from the cuts in a silver bell. Use it to inscribe seals."},
@@ -118,7 +160,21 @@
       "3": {"name": "Sling volley", "warning": "Dodge the volley to stun the poacher.", "windup": 2, "radius": 1.7, "reach": 5.8, "travel": 0, "recovery": 1.55},
       "7": {"name": "Briar ambush", "warning": "Sidestep the leap to stun the Runner.", "windup": 1.85, "radius": 1.85, "reach": 5.5, "travel": 0.45, "recovery": 1.25}
     },
-    "opening": {"speaker":"Flattened bracken","request":"A kestrel feather clings to a boot print beside the empty nest. A wolf has picked up the same trail. Get past it before it finds the eggs."},
+    "opening": {
+      "speaker": "Flattened bracken",
+      "request": "A kestrel feather clings to a boot print beside the empty nest. A wolf has picked up the same trail. Get past it before it finds the eggs.",
+      "recaps": [
+        "Watch the bracken. When the wolf springs, step out of its path and turn on it.",
+        "The shells are whole! Sweep up the scattered down before the wind takes it.",
+        "Keep the basket low. Dodge the volley and catch the poacher before that snare closes.",
+        "Four little taps. Wait for the wind to drop before you put the eggs back in the nest.",
+        "See what the mother brought in her beak? Yara might know who stitched that cloth.",
+        "Look under the north boughs for rusted fern. A scout’s boot leaves a lovely print in it.",
+        "Those tracks end at the pack. Let the Runner leap past you before you go near it.",
+        "Mend the strap on that whistle. I’ve seen scouts lose one to a single thorn.",
+        "Two short calls! They’ve heard you. Guide them back to the eyrie."
+      ]
+    },
     "jump": {"style": "kest", "height": 1.24, "duration": 0.94},
     "heritage": {"anchor": 6, "x": 0, "z": -1, "name": "The Returning Wind", "mode": "dials", "pattern": [1, 2, 2], "controls": ["Gale", "Wing", "Tail"], "hint": "One gust, two folded wings, two tail feathers. Set the kite to fly.", "finish": "A strip of blue cloth flutters on the line. The lost scout has seen your signal.", "reward": "honey"},
     "technique": {"name": "High pine waxing", "profession": "Logging", "output": "pitch", "bonus": "fly", "method": "Bind fern resin with honey. The waxed pitch protects wood and seals export staves."},
@@ -136,7 +192,21 @@
   },
   {
     "id": "fenn",
-    "opening": {"speaker":"Discarded vials","request":"Blue dye leaks from a vial bearing your own fever draught label. A tideglass nymph lunges for the glass. Drive it back before it breaks the vial."},
+    "opening": {
+      "speaker": "Discarded vials",
+      "request": "Blue dye leaks from a vial bearing your own fever draught label. A tideglass nymph lunges for the glass. Drive it back before it breaks the vial.",
+      "recaps": [
+        "That nymph sees a rival in the vial. Swim clear of the ring when it snaps at the glass.",
+        "Blue on its claw? Line up the cutters at the chalk reef. Chalk will catch the dye.",
+        "Keep an eye on the vial. Every time it catches the light, Prismclaw turns our way.",
+        "The dye’s settled. Split the balm for the apprentice while the glass is still clear.",
+        "Green glass, you say? Ask Kes what came up in the nets. I know every bottle we made this week.",
+        "Lift the reef nets before the tide turns. Even a sliver of glass can tear a gill.",
+        "Glassback follows the glint of green glass. Draw it away from the crate.",
+        "The whole label came off? Distill a seal that’ll keep the tide out of my lettering.",
+        "The mark held under water! Stock the ferry dispensary. Kes is waiting."
+      ]
+    },
     "jump": {"style": "fenn", "height": 0.93, "duration": 0.79},
     "habitat": {"model": "reef_mantis", "motion": "surge", "travel": 0.42, "warning": "A missed lunge stuns the mantis.", "recovery": 1.2,
       "encounters": [
@@ -205,7 +275,21 @@
       "3": {"name": "Bitter bloom", "warning": "Leave the bloom to stun the blight.", "windup": 2.25, "radius": 1.95, "reach": 4.55, "travel": 0, "recovery": 1.55},
       "7": {"name": "Silent swoop", "warning": "Dodge the swoop to stun Hushwing.", "windup": 1.95, "radius": 2.05, "reach": 4.5, "travel": 0.62, "recovery": 1.45}
     },
-    "opening": {"speaker":"Reed shrine","request":"The reeds part around a pale seed drifting upstream. A bat skims the water and doubles back for another pass. Keep the seed safe until it takes root."},
+    "opening": {
+      "speaker": "Reed shrine",
+      "request": "The reeds part around a pale seed drifting upstream. A bat skims the water and doubles back for another pass. Keep the seed safe until it takes root.",
+      "recaps": [
+        "The bat’s coming round again. Draw its swoop away from the seed and slip aside.",
+        "A sleeve will do for now. Catch some reeds on the loom and we’ll make a proper cradle.",
+        "The quiet bank’s good for roots. Step clear of the bloom and drive the blight out of the pool.",
+        "Those roots have a fine grip! Guide them through the silt while the water’s clear.",
+        "Mind your step. There’s a whole line of frogs on the road. Nim’s waving over by the moon reed.",
+        "Cut flax by the pools. How small a boat can we make? Small enough for a frog, I reckon.",
+        "That shadow belongs to Hushwing. Duck clear of the swoop and send it back to the caves.",
+        "Look at all those silver tails! Weave the baskets tight enough to keep the little ones afloat.",
+        "The baskets are riding high. Let the brood out at the crossing and listen for the first song."
+      ]
+    },
     "jump": {"style": "oren", "height": 0.66, "duration": 0.8},
     "heritage": {"anchor": 5, "x": 1, "z": 0, "name": "The Floating Cradle", "mode": "dials", "pattern": [2, 2, 1], "controls": ["Reed", "Vine", "Seed"], "hint": "Two rings of reed, two twists of vine and one seed will hold a new home.", "finish": "A reed island breaks free. Its roots carry the name of the newest child.", "reward": "reed"},
     "technique": {"name": "Sleeper’s varnish", "profession": "Weaving", "output": "mireoil", "bonus": "fly", "method": "Press reeds through warm honeycomb. The reed oil treats hides and carries infusions."},
@@ -229,7 +313,21 @@
       "3": {"name": "Broken tiles", "warning": "Dodge the tiles to stun the scavenger.", "windup": 2.05, "radius": 1.8, "reach": 5.8, "travel": 0, "recovery": 1.5},
       "7": {"name": "Lantern volley", "warning": "Dodge the volley to stun the Wick Thief.", "windup": 1.95, "radius": 2.15, "reach": 5.8, "travel": 0, "recovery": 1.4}
     },
-    "opening": {"speaker":"Broken oath","request":"Only the last words of your oath survive the flood. Pass the guardian and find what remains of the cloister flame."},
+    "opening": {
+      "speaker": "Broken oath",
+      "request": "Only the last words of your oath survive the flood. Pass the guardian and find what remains of the cloister flame.",
+      "recaps": [
+        "I remember those words too. Sidestep the guardian’s charge. You can keep your oath and still move your feet.",
+        "The arch came down in the flood. Push the block onto the plinth so we can see beneath it.",
+        "I smell smoke. Watch for flying tiles when you go after the scavenger.",
+        "An empty flask? Then we’ll need your strength to light all nine bowls.",
+        "I saw a light across the water when Rua raised the lantern. Answer the signal.",
+        "Rua’s right about silver. Pry a piece from the upper quay and we’ll make that light travel.",
+        "Follow the wicks down to the boats. Wait out the thief’s volley before you close in.",
+        "I’ll see to those wet wicks. Hammer the silver into a reflector up on the signal shelf.",
+        "They’ve cast off! Meet them at the quay. I’ll ring the bell for each boat that comes in."
+      ]
+    },
     "jump": {"style": "sol", "height": 0.8, "duration": 0.78},
     "heritage": {"anchor": 4, "x": 0, "z": -1, "name": "The Hearth Choir", "mode": "links", "pattern": [1, 0, 1], "controls": ["Wick", "Oil", "Coal"], "hint": "Kindle every lamp. Wick also turns Oil. Oil also turns Coal. Coal turns alone.", "finish": "The bronze bell hums. Candlelight reaches the empty seats along the nave.", "reward": "sunroot"},
     "technique": {"name": "Cloister reduction", "profession": "Alchemy", "output": "rootgold", "bonus": "compost", "method": "Steep sunroot in sage at low tide. The golden sap seals hides and dresses a roast."},

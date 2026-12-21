@@ -23,6 +23,7 @@ var response := Label.new()
 var gift := Label.new()
 var follow_up := Label.new()
 var farewell := Button.new()
+var reminder := Button.new()
 var confirm := Button.new()
 var selected := ""
 var cursor := -1
@@ -108,6 +109,8 @@ func _ready() -> void:
 	_label(gift, 17, RUST)
 	_label(follow_up, 17, INK)
 	sheet._button(farewell, handle_escape, Color("493025"))
+	sheet._button(reminder, _ask_reminder, RUST)
+	reminder.text = "Where was I?  [R]"
 	sheet._button(confirm, _commit, RUST)
 	confirm.add_theme_stylebox_override("disabled", normal)
 	confirm.add_theme_color_override("font_disabled_color", MIST)
@@ -198,6 +201,8 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 func _present() -> void:
 	var face: Texture2D = host.texture if host.visible else HUD.SCROLL
 	scroll.visible = not card.has("errand")
+	reminder.visible = scroll.visible and card.has("reminder")
+	reminder.disabled = pending > 0
 	pledge_rows.visible = scroll.visible and not card.replies.is_empty() and (
 		card.replies[0].id.begins_with("pledge:") or card.get("approach", false)
 	)
@@ -312,6 +317,10 @@ func _fit(label: Label, x: float, y: float, width: float) -> float:
 func _place_page(view: Vector2) -> void:
 	sheet.layout(view, touch)
 	if view.x <= view.y and is_instance_valid(speaker.get("eyes")):
+		var readable := maxf(1., view.y * .68 / sheet.size.y)
+		if sheet.scale.y > readable:
+			sheet.scale = Vector2.ONE * readable
+			sheet.position.x = roundf((view.x - sheet.size.x * readable) * .5)
 		sheet.position.y = roundf(view.y * .975 - sheet.size.y * sheet.scale.y)
 	var width := sheet.size.x * sheet.scale.x
 	if right_page and view.x > view.y and view.x - width >= view.y * .68:
@@ -384,7 +393,11 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	_place(scroll, sheet.MARGIN, 102, width + 20, body)
 	sheet.height = body + chrome_height
 	sheet.size = Vector2(sheet.WIDTH, sheet.height)
-	_place(confirm if confirm.visible else farewell, 22, sheet.height - 72, sheet.WIDTH - 44, 50)
+	if reminder.visible:
+		_place(reminder, 22, sheet.height - 72, 246, 50)
+		_place(farewell, 278, sheet.height - 72, sheet.WIDTH - 300, 50)
+	else:
+		_place(confirm if confirm.visible else farewell, 22, sheet.height - 72, sheet.WIDTH - 44, 50)
 	_place_page(view)
 	sheet.queue_redraw()
 
@@ -516,7 +529,13 @@ func _select_topic(id: String) -> void:
 			return
 
 
+func _ask_reminder() -> void:
+	if visible and pending <= 0 and card.has("reminder"):
+		_submit(card.reminder)
+
+
 func _submit(id: String) -> void:
+	reminder.disabled = true
 	pending = 0.48
 	sheet.set_pending(true)
 	confirm.disabled = true
@@ -531,6 +550,7 @@ func _process(delta: float) -> void:
 	if pending <= 0:
 		set_process(false)
 		sheet.set_pending(false)
+		reminder.disabled = false
 		if not scroll.visible:
 			return
 		for i in card.get("replies", []).size():
@@ -548,6 +568,9 @@ func _input(event: InputEvent) -> void:
 		handle_escape()
 		return
 	if pending > 0:
+		return
+	if event.keycode == KEY_R and reminder.visible:
+		_ask_reminder()
 		return
 	if not scroll.visible:
 		if event.keycode == KEY_M and not sheet.clue.is_empty():

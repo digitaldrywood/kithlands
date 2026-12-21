@@ -21,6 +21,7 @@ type answer struct {
 	Payout  string `json:"payout,omitempty"`
 }
 type councilCard struct {
+	Reminder string         `json:"reminder,omitempty"`
 	FollowUp string         `json:"follow_up,omitempty"`
 	Pilots   bool           `json:"pilots,omitempty"`
 	Dismiss  string         `json:"dismiss,omitempty"`
@@ -43,8 +44,12 @@ type councilCard struct {
 }
 
 func (f *fieldSession) canRecap(d storyDef) bool {
+	return f.hasReminder(d) && d.Steps[0][0] == "npc"
+}
+
+func (f *fieldSession) hasReminder(d storyDef) bool {
 	step := f.Chapters[d.ID]
-	if d.ID == "" || d.ID != f.soloID() || f.Visiting != "" || f.Contract != nil || step <= 0 || step >= len(d.Steps) || d.Steps[0][0] != "npc" {
+	if d.ID == "" || d.ID != f.soloID() || f.Visiting != "" || f.Contract != nil || step <= 0 || step >= len(d.Steps) || f.inBattle() {
 		return false
 	}
 	target, active := f.vowTarget(d)
@@ -59,22 +64,31 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 		if !f.canRecap(d) {
 			return nil
 		}
-		var frame fieldFrame
-		f.chapterFrame(d, step, &frame)
-		details := f.originDetails(d, "offer")
-		details.Status = "active"
-		card := &councilCard{
-			Dismiss: "recap:" + d.ID + ":decline", HeroID: d.ID, Name: d.Opening.Speaker,
-			Quest: frame.Story.Name, Clue: d.Opening.Recaps[step-1], Question: frame.Story.Objective, Errand: details,
-			Replies: []answer{},
-		}
-		if run, _ := f.activeFellow(); run != nil {
-			details.Work = strings.TrimSpace(details.Work + "\n" + journeyReminder(d))
-		} else {
-			card.Replies = []answer{{ID: "recap:" + d.ID, Label: "Track main story"}}
-		}
-		return card
+		return f.reminderCard(d, d.Opening.Speaker)
 	}
+	return f.openingOffer(d)
+}
+
+func (f *fieldSession) reminderCard(d storyDef, speaker string) *councilCard {
+	step := f.Chapters[d.ID]
+	var frame fieldFrame
+	f.chapterFrame(d, step, &frame)
+	details := f.originDetails(d, "offer")
+	details.Status = "active"
+	card := &councilCard{
+		Dismiss: "recap:" + d.ID + ":decline", HeroID: d.ID, Name: speaker,
+		Quest: frame.Story.Name, Clue: d.Opening.Recaps[step-1], Question: frame.Story.Objective, Errand: details,
+		Replies: []answer{},
+	}
+	if run, _ := f.activeFellow(); run != nil {
+		details.Work = strings.TrimSpace(details.Work + "\n" + journeyReminder(d))
+	} else {
+		card.Replies = []answer{{ID: "recap:" + d.ID, Label: "Track main story"}}
+	}
+	return card
+}
+
+func (f *fieldSession) openingOffer(d storyDef) *councilCard {
 	details := f.originDetails(d, "offer")
 	label := "Accept quest"
 	if run, _ := f.activeFellow(); run != nil {
@@ -205,6 +219,12 @@ func (f *fieldSession) conversation() *councilCard {
 	}
 	cfg := d.Council
 	c := &councilCard{Dismiss: "resident:" + d.ID + ":decline", HeroID: d.ID, Name: d.Resident, Clue: d.Greeting, Question: cfg.Question, Replies: []answer{}, Solved: f.Marks["council:"+d.ID] > 0}
+	if d.Steps[0][0] != "npc" && f.hasReminder(d) {
+		if f.meeting.reminder {
+			return f.reminderCard(d, d.Resident)
+		}
+		c.Reminder = "reminder:" + d.ID
+	}
 	if c.Solved {
 		c.Reward = f.meeting.residentReward
 		c.Response = cfg.Response
@@ -269,6 +289,10 @@ func (f *fieldSession) reply(action string) {
 			f.meeting = questMeeting{}
 			f.advanceRoute(*r, f.wildStep(*r))
 		}
+		return
+	}
+	if c.Reminder != "" && action == "reply:"+c.Reminder {
+		f.meeting.reminder = true
 		return
 	}
 	if c.Solved {

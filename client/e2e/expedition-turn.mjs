@@ -66,7 +66,8 @@ const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
 const keepsake = process.argv.includes("--keepsake");
 const upright =
-  (keepsake || directedMend) && process.argv.includes("--portrait");
+  (keepsake || directedMend || process.argv.includes("--resident-reminder")) &&
+  process.argv.includes("--portrait");
 const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
@@ -1466,6 +1467,61 @@ for (const [hero, skill] of subjects) {
       const active = (await command("")).story;
       assert(!active.offer);
       assert.equal(active.completion_reward, first.story.completion_reward);
+      if (process.argv.includes("--resident-reminder")) {
+        const pin = "detour_" + hero;
+        const pinned = await command("pin:" + pin);
+        assert.equal(pinned.guidance, pin);
+        assert(!pinned.quest_hosts[firstSite.id]);
+        const site = first.world.sites.find(
+          (s) => "use:" + s.id === active.instructor,
+        );
+        assert.equal(pinned.quest_hosts[site.id], "active");
+        const response = await fetch(base + "/step?slot=1", {
+          method: "POST",
+          body: JSON.stringify({ go: true, x: site.x, z: site.z }),
+        });
+        assert(response.ok);
+        await page.waitForResponse(async (r) => {
+          if (!r.url().includes("/step?") || !r.ok()) return false;
+          const f = await r.json();
+          return !f.path?.length && f.nearby?.some((s) => s.id === site.id);
+        });
+        await page.keyboard.press("f");
+        await shot("resident");
+        const start = await command("");
+        assert.equal(start.council?.reminder, "reminder:" + hero);
+        const here = await position();
+        if (upright) await page.touchscreen.tap(240, 1052);
+        else if (hero === "fenn") await page.mouse.click(154, 626);
+        else await page.keyboard.press("r");
+        await shot("reminder");
+        const repeat = await command("");
+        assert.equal(repeat.council?.name, start.council.name);
+        assert.equal(repeat.council?.question, active.objective);
+        assert.equal(repeat.council?.errand.status, "active");
+        assert.equal(repeat.guidance, pin);
+        await page.keyboard.press("Escape");
+        await shot("dismissed");
+        assert.equal((await command("")).guidance, pin);
+        await page.keyboard.press("f");
+        await shot("reopened");
+        assert.deepEqual(
+          (await command("")).council.replies,
+          start.council.replies,
+        );
+        await page.keyboard.press("r");
+        await shot("review");
+        await page.keyboard.press("Enter");
+        await shot("tracking");
+        const result = await command("");
+        assert.equal(result.guidance, "@story");
+        assert.equal(result.story.progress, active.progress);
+        assert.deepEqual(await position(), here);
+        assert(!result.council && !result.path?.length);
+        assert.deepEqual(errors, []);
+        console.log("PASS", hero, repeat.council.clue);
+        continue;
+      }
       if (process.argv.includes("--recap")) {
         const pin = "detour_" + hero;
         const pinned = await command("pin:" + pin);
