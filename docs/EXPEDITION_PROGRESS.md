@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Keeping both speakers in view
+
+With the camera directly behind Kit at close zoom, the game hid him to keep Alden visible. Opening his quest then left him invisible because framing depended on seeing his eyes. In 9e6eed2b the camera uses the two standing positions to ease sideways, then fits both faces around the page. Compare [before and after](proofs/expedition-speaker-jqv6iB7g/kit.webp), the [portrait hand-in](proofs/expedition-speaker-jqv6iB7g/portrait.webp) and the [view restored on dismissal](proofs/expedition-speaker-jqv6iB7g/return.webp). The camera stays still with Reduced Motion. Kit can remain hidden in that case, with his portrait visible in the page. Click the nearby interaction button or press F if his model is hidden.
+
+Ran `node client/e2e/expedition-turn.mjs 22603 --keepsake --speaker-front` on desktop, with `--portrait` and with `--reduced`. The desktop check clicked the interaction button. The portrait check used F and tapped the reward. A separate `--keepsake --speaker-left` checked the opposite approach. All four paid the promised gold without starting a path. Headless `field_pick_test.gd` checked 720 framing cases. `field_dialogue_test.gd`, 18 client checks, Prettier and the client build passed. Verified both local browser packs and compared the two dev saves to their backups.
+
 ## December 21 · Swimming across sightlines
 
 In 7d18ca2a the Glasshouse fish blend their climbing angles when two people line up behind them. In `node client/e2e/expedition-shoal.mjs`, two party sightlines produced a 55.09° pitch change between adjacent samples before the change. The largest step is now 2.25° for the party pair and 1.80° for two residents. The test samples the shader every 2 mm across a synthetic crossing. It checks that neither person loses clearance and that the blend adds no height for a lone hero or an empty lane. These angles describe the test path, not a frame rate measurement.
